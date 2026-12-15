@@ -158,6 +158,7 @@ let first_owner: OwnerKey;
 let later_owner: OwnerKey;
 let first_keys: Keys;
 let later_keys: Keys;
+let third_keys: Keys;
 
 async function make_owner(): Promise<OwnerKey> {
   return openpgp.generateKey({
@@ -230,6 +231,7 @@ beforeAll(async () => {
   } as unknown as EncryptedVault;
   first_keys = (await generate_ratchet_keys())!;
   later_keys = (await generate_ratchet_keys())!;
+  third_keys = (await generate_ratchet_keys())!;
   first_owner = await make_owner();
   later_owner = await make_owner();
 }, 30000);
@@ -472,7 +474,7 @@ describe("pins saved by an earlier version", () => {
       expect(await send("one")).not.toBeNull();
       expect((await stored_owner_pin())?.saved_late).toBe(false);
 
-      await publish(later_owner, first_keys);
+      await publish(later_owner, third_keys);
       expect(await send("two")).not.toBeNull();
     },
   );

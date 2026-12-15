@@ -87,6 +87,11 @@ import {
   type OwnerPinOrigin,
   type OwnerPinRecord,
 } from "./owner_pin_order";
+import {
+  entry_endorser_fingerprints,
+  is_retired_key,
+  replaced_pin_field,
+} from "./retired_identity_keys";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 
@@ -137,7 +142,7 @@ export interface RecipientBundleBinding {
 type BundleKeys = Pick<
   RecipientBundleBinding,
   "signed_prekey" | "pq_kem_public_key"
->;
+> & { signed_prekey_signature?: string };
 
 export type IdentityPinStatus =
   "first" | "ok" | "rotated" | "drift" | "unreadable" | "unknown";
@@ -396,6 +401,7 @@ async function pin_identity_in_lock(
   signed_at: number | null,
   endorsed: boolean,
   keys_digest: string | null,
+  endorsers: string[] = [],
 ): Promise<IdentityPinStatus> {
   let read = await load_identity_pin(slot);
 
@@ -410,6 +416,7 @@ async function pin_identity_in_lock(
       ...rooted_field(address_rooted),
       ...signed_at_field(undefined, signed_at),
       ...keys_digest_field(null, keys_digest, signed_at),
+      ...replaced_pin_field(null, fingerprint, endorsers),
     } satisfies StoredIdentityPin);
 
     if (created) return "first";
@@ -429,9 +436,10 @@ async function pin_identity_in_lock(
   if (existing.fingerprint !== fingerprint) {
     if (!verified && !endorsed) return "drift";
     if (
-      endorsed
+      is_retired_key(existing, fingerprint) ||
+      (endorsed
         ? is_signed_before_pin(existing.signed_at, signed_at)
-        : !is_signed_after_pin(existing, signed_at)
+        : !is_signed_after_pin(existing, signed_at))
     ) {
       return "drift";
     }
@@ -449,6 +457,7 @@ async function pin_identity_in_lock(
       ...rooted_field(rooted),
       ...signed_at_field(existing.signed_at, signed_at),
       ...keys_digest_field(null, keys_digest, signed_at),
+      ...replaced_pin_field(existing, fingerprint, endorsers),
     } satisfies StoredIdentityPin);
     await write_contact_entry(IDENTITY_CHANGE_PREFIX, slot, {
       previous_fingerprint: existing.fingerprint,
@@ -464,6 +473,7 @@ async function pin_identity_in_lock(
   if (is_rolled_back_bundle(existing, keys_digest, signed_at)) return "drift";
 
   const latest_keys = keys_digest_field(existing, keys_digest, signed_at);
+  const retired = replaced_pin_field(existing, fingerprint, endorsers);
 
   if (
     (verified && !existing.verified) ||
@@ -473,7 +483,8 @@ async function pin_identity_in_lock(
     x3dh_seen !== highest_x3dh_seen(existing.x3dh_seen, null) ||
     rooted !== Boolean(existing.address_rooted) ||
     signed_at_field(existing.signed_at, signed_at).signed_at !==
-      existing.signed_at
+      existing.signed_at ||
+    String(retired.retired) !== String(existing.retired ?? [])
   ) {
     await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       ...existing,
@@ -484,6 +495,7 @@ async function pin_identity_in_lock(
       ...rooted_field(rooted),
       ...signed_at_field(existing.signed_at, signed_at),
       ...latest_keys,
+      ...retired,
     } satisfies StoredIdentityPin);
   }
 
@@ -515,6 +527,10 @@ export async function check_and_pin_identity(
           ),
         )
       : null;
+    const endorsers = await entry_endorser_fingerprints(
+      pin_id,
+      bundle_keys && { ...bundle_keys, kem_identity_key },
+    );
     const slot = await open_pins(pin_id);
 
     if (!slot) return "unknown";
@@ -532,6 +548,7 @@ export async function check_and_pin_identity(
         signed_at,
         endorsed,
         keys_digest,
+        endorsers,
       ),
     );
   } catch {
@@ -1177,6 +1194,13 @@ export async function trust_recipient_keys(
           address_rooted || (same_key && known_pin?.address_rooted === true),
         ),
         ...signed_at_field(known_pin?.signed_at, signed_at),
+        ...replaced_pin_field(
+          known_pin,
+          fingerprint,
+          accepted_bundle?.kem_identity_key === kem_identity_key
+            ? await entry_endorser_fingerprints(pin_id, accepted_bundle)
+            : [],
+        ),
       } satisfies StoredIdentityPin);
     } else if (!known || worst_health([known]) !== "settled") {
       await delete_contact_entry(IDENTITY_PIN_PREFIX, slot);

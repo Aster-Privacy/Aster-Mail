@@ -28,6 +28,7 @@ import {
   type ContactRead,
   type ContactSlot,
 } from "./contact_entries";
+import { retired_field } from "./retired_identity_keys";
 
 export interface StoredOwnerKeyPin {
   fingerprint: string;
@@ -51,6 +52,7 @@ export interface StoredIdentityPin {
   address_rooted?: boolean;
   signed_at?: number;
   keys_digest?: string;
+  retired?: string[];
 }
 
 export function rooted_field(address_rooted: boolean): { address_rooted?: true } {
@@ -180,6 +182,7 @@ export function merge_identity_pins(
       right.keys_digest ?? null,
       right.signed_at ?? null,
     ),
+    ...retired_field(left.fingerprint, left.retired, right.retired),
     ...(left.missing_accepted_at && right.missing_accepted_at
       ? {
           missing_accepted_at: Math.max(
