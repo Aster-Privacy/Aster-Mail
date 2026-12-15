@@ -6096,6 +6096,7 @@ export const pl = {
     special_offer_button: "Oferta specjalna",
     special_offer_title: "Prywatna poczta o połowę taniej",
     special_offer_subtitle: "50% zniżki przez pierwsze 12 miesięcy",
+    special_offer_terms: "{{percent}}% zniżki przez pierwsze {{months}} mies.",
     special_offer_price_period: "miesięcznie",
     special_offer_save_badge: "Oszczędź {{percent}}%",
     special_offer_unavailable:

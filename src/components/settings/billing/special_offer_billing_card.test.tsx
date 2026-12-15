@@ -33,7 +33,15 @@ let offer_status: {
 let pricing_available = true;
 
 vi.mock("@/lib/i18n/context", () => ({
-  use_i18n: () => ({ t: (key: string) => key, language: "en" }),
+  use_i18n: () => ({
+    t: (key: string, params?: Record<string, string | number>) =>
+      params
+        ? `${key}(${Object.entries(params)
+            .map(([name, value]) => `${name}=${value}`)
+            .join(",")})`
+        : key,
+    language: "en",
+  }),
 }));
 
 vi.mock("@/lib/special_offer", () => ({
@@ -123,6 +131,39 @@ describe("SpecialOfferBillingCard", () => {
     expect(
       node.querySelector('[data-testid="offer_countdown"]'),
     ).not.toBeNull();
+  });
+
+  it("shows the holiday terms with the live percent and months", async () => {
+    offer_status = {
+      available: true,
+      theme: "holiday",
+      ends_at: "2099-01-01T07:59:59Z",
+      percent_off: 40,
+      duration_months: 12,
+    };
+    const node = await render_card("free");
+    const text = node.textContent ?? "";
+
+    expect(text).toContain(
+      "settings.holiday_offer_title(percent=40,months=12)",
+    );
+    expect(text).toContain("settings.holiday_offer_body(percent=40,months=12)");
+    expect(text).not.toContain("settings.special_offer_title");
+    expect(text).not.toContain("settings.special_offer_subtitle");
+  });
+
+  it("uses the server terms for a default campaign that is not 50% for 12 months", async () => {
+    offer_status = {
+      available: true,
+      percent_off: 30,
+      duration_months: 6,
+    };
+    const node = await render_card("free");
+    const text = node.textContent ?? "";
+
+    expect(text).toContain("settings.special_offer_terms(percent=30,months=6)");
+    expect(text).not.toContain("settings.special_offer_title");
+    expect(text).not.toContain("settings.special_offer_subtitle");
   });
 
   it("stays hidden after the offer has ended", async () => {

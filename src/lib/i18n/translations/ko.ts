@@ -5856,6 +5856,7 @@ export const ko = {
     special_offer_button: "특별 혜택",
     special_offer_title: "프라이빗 메일을 반값에",
     special_offer_subtitle: "첫 12개월 50% 할인",
+    special_offer_terms: "첫 {{months}}개월 {{percent}}% 할인",
     special_offer_price_period: "월",
     special_offer_save_badge: "{{percent}}% 할인",
     special_offer_unavailable:

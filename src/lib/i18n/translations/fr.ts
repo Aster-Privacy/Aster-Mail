@@ -6016,6 +6016,7 @@ export const fr = {
     special_offer_button: "Offre spéciale",
     special_offer_title: "La messagerie privée à moitié prix",
     special_offer_subtitle: "50 % de réduction sur les 12 premiers mois",
+    special_offer_terms: "{{percent}} % de réduction sur les {{months}} premiers mois",
     special_offer_price_period: "par mois",
     special_offer_save_badge: "Économisez {{percent}} %",
     special_offer_unavailable:

@@ -5865,6 +5865,7 @@ export const tr = {
     special_offer_button: "Özel teklif",
     special_offer_title: "Gizli e-posta, yarı fiyatına",
     special_offer_subtitle: "İlk 12 ayda %50 indirim",
+    special_offer_terms: "İlk {{months}} ayda %{{percent}} indirim",
     special_offer_price_period: "aylık",
     special_offer_save_badge: "%{{percent}} tasarruf edin",
     special_offer_unavailable:

@@ -7071,6 +7071,7 @@ export const hi = {
     special_offer_button: "विशेष ऑफ़र",
     special_offer_title: "निजी मेल, आधी कीमत में",
     special_offer_subtitle: "पहले 12 महीनों पर 50% की छूट",
+    special_offer_terms: "पहले {{months}} महीनों पर {{percent}}% की छूट",
     special_offer_price_period: "प्रति माह",
     special_offer_save_badge: "{{percent}}% बचाएँ",
     special_offer_unavailable:

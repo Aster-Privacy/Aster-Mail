@@ -5885,6 +5885,7 @@ export const pt_br = {
     special_offer_button: "Oferta especial",
     special_offer_title: "E-mail privado pela metade do preço",
     special_offer_subtitle: "50% de desconto nos primeiros 12 meses",
+    special_offer_terms: "{{percent}}% de desconto nos primeiros {{months}} meses",
     special_offer_price_period: "por mês",
     special_offer_save_badge: "Economize {{percent}}%",
     special_offer_unavailable:

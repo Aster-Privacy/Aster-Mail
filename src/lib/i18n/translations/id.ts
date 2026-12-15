@@ -3646,6 +3646,7 @@ const settings_id_additional = {
   special_offer_button: "Penawaran khusus",
   special_offer_title: "Email privat, setengah harga",
   special_offer_subtitle: "Diskon 50% untuk 12 bulan pertama",
+  special_offer_terms: "Diskon {{percent}}% untuk {{months}} bulan pertama",
   special_offer_price_period: "per bulan",
   special_offer_save_badge: "Hemat {{percent}}%",
   special_offer_unavailable:
