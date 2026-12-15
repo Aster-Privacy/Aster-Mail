@@ -248,6 +248,68 @@ describe("list previews for sealed bodies", () => {
   });
 });
 
+function reserve(id: string, envelope: Record<string, unknown>): void {
+  const item = h.items.find((entry) => entry.id === id)!;
+  const key = `${item.encrypted_envelope as string}-next`;
+
+  h.envelopes.set(key, {
+    ...h.envelopes.get(item.encrypted_envelope as string),
+    ...envelope,
+  });
+  item.encrypted_envelope = key;
+}
+
+function same_length_text(): string {
+  return "Sign in at relay.example now ".padEnd(h.sealed_text.length, "x");
+}
+
+describe("previews after the same id is served again", () => {
+  beforeEach(() => {
+    clear_mail_cache();
+    clear_list_decrypt_cache();
+    h.items = [];
+    h.envelopes.clear();
+    h.sealed = true;
+  });
+
+  it("rebuilds the list preview when a sealed body replaces earlier text", async () => {
+    const text = same_length_text();
+
+    expect(text.length).toBe(h.sealed_text.length);
+    const id = add_item({ body_text: text });
+
+    expect((await list_previews()).get(id)).toContain("relay.example");
+
+    reserve(id, { body_text: RATCHET_BODY });
+    const preview = (await list_previews()).get(id) ?? "";
+
+    expect(preview).toContain("Your account is ready");
+    expect(preview).not.toContain("relay.example");
+  });
+
+  it("rebuilds the preview fetched by id when a sealed body replaces earlier text", async () => {
+    const id = add_item({ body_text: same_length_text() });
+
+    expect((await id_previews([id])).get(id)).toContain("relay.example");
+
+    reserve(id, { body_text: RATCHET_BODY });
+    const preview = (await id_previews([id])).get(id) ?? "";
+
+    expect(preview).toContain("Your account is ready");
+    expect(preview).not.toContain("relay.example");
+  });
+
+  it("rebuilds the preview when only the subject changes", async () => {
+    const id = add_item({ subject: "Weekly", body_text: "Weekly notes" });
+
+    expect((await list_previews()).get(id)).not.toContain("Weekly");
+
+    reserve(id, { subject: "Monthly" });
+
+    expect((await list_previews()).get(id)).toContain("Weekly notes");
+  });
+});
+
 describe("drop_sealed_server_body", () => {
   it("clears served html and text beside a sealed body", () => {
     const envelope = {

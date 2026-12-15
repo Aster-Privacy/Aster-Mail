@@ -81,10 +81,9 @@ export function summarize_list_body(
   const preview = is_undecryptable
     ? RATCHET_UNDECRYPTABLE_SENTINEL
     : build_body_preview_cached(
-        `${item_id}:${resolved_text.length}:${resolved_html.length}`,
+        item_id,
         resolved_text,
         resolved_html,
-
         envelope.subject ?? "",
       );
 

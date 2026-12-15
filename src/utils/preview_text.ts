@@ -28,6 +28,7 @@ import {
 import { repair_comment_markup } from "@/lib/html_sanitizer_utils";
 import { with_inert_html } from "@/lib/inert_html";
 import { strip_plain_quote_markers } from "@/lib/quoted_history_clean";
+import { content_digest } from "@/utils/content_digest";
 
 export const PREVIEW_SOURCE_CHAR_CAP = 600;
 
@@ -438,13 +439,14 @@ const PREVIEW_MEMO_LIMIT = 4000;
 const preview_memo = new Map<string, string>();
 
 export function build_body_preview_cached(
-  cache_key: string,
+  scope: string,
   body_text: string,
   body_html: string,
   subject = "",
 ): string {
-  if (!cache_key) return build_body_preview(body_text, body_html, subject);
+  if (!scope) return build_body_preview(body_text, body_html, subject);
 
+  const cache_key = `${scope}:${content_digest(body_text, body_html, subject)}`;
   const cached = preview_memo.get(cache_key);
 
   if (cached !== undefined) return cached;
