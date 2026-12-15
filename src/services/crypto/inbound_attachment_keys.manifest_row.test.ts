@@ -82,12 +82,13 @@ describe("sealed manifest attachment rows", () => {
     expect(is_sealed_manifest_row("mail_1", 1)).toBe(false);
   });
 
-  it("refuses rows again once the sealed manifest is gone", () => {
+  it("keeps the sealed rows when a later copy has no manifest", () => {
     register_sealed_attachment_manifest("mail_1", [
       { seq: 0, key: "key_sealed" },
     ]);
     register_sealed_attachment_manifest("mail_1", undefined);
 
-    expect(is_sealed_manifest_row("mail_1", 0)).toBe(false);
+    expect(is_sealed_manifest_row("mail_1", 0)).toBe(true);
+    expect(is_sealed_manifest_row("mail_1", 1)).toBe(false);
   });
 });

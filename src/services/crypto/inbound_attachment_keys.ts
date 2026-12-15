@@ -43,6 +43,11 @@ const unsealed_entries = new Set<string>();
 
 const sealed_items = new Set<string>();
 
+const verified_manifests = new Map<
+  string,
+  { seq: number; entry: InboundAttachmentEntry }[]
+>();
+
 const item_fingerprints = new Map<string, string>();
 
 const entry_fingerprints = new Map<string, string>();
@@ -455,23 +460,13 @@ const holds_same_manifest = (
   );
 };
 
-export const register_sealed_attachment_manifest = (
-  mail_item_id: string | undefined,
-  manifest: unknown,
-): boolean => {
-  if (!mail_item_id) return false;
-
-  const entries = read_sealed_manifest(manifest);
-
-  if (entries === null) {
-    drop_sealed_entries(mail_item_id);
-
-    return false;
-  }
-
+const apply_sealed_manifest = (
+  mail_item_id: string,
+  entries: { seq: number; entry: InboundAttachmentEntry }[],
+): void => {
   pending_envelopes.delete(mail_item_id);
 
-  if (holds_same_manifest(mail_item_id, entries)) return true;
+  if (holds_same_manifest(mail_item_id, entries)) return;
 
   reset_item(mail_item_id);
 
@@ -482,6 +477,30 @@ export const register_sealed_attachment_manifest = (
   sealed_items.add(mail_item_id);
   listed_items.add(mail_item_id);
   if (entries.length === 0) mark_item_changed(mail_item_id);
+};
+
+export const register_sealed_attachment_manifest = (
+  mail_item_id: string | undefined,
+  manifest: unknown,
+): boolean => {
+  if (!mail_item_id) return false;
+
+  const entries = read_sealed_manifest(manifest);
+
+  if (entries === null) {
+    const verified = verified_manifests.get(mail_item_id);
+
+    if (verified === undefined) {
+      drop_sealed_entries(mail_item_id);
+    } else {
+      apply_sealed_manifest(mail_item_id, verified);
+    }
+
+    return false;
+  }
+
+  verified_manifests.set(mail_item_id, entries);
+  apply_sealed_manifest(mail_item_id, entries);
 
   return true;
 };
@@ -535,6 +554,7 @@ export const clear_attachment_keys = (): void => {
   item_seqs.clear();
   listed_items.clear();
   sealed_items.clear();
+  verified_manifests.clear();
   item_versions.clear();
   item_fingerprints.clear();
   entry_fingerprints.clear();
