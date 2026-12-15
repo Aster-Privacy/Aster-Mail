@@ -552,14 +552,14 @@ export const is_row_of_mail_item = (
   typeof row_mail_item_id === "string" &&
   typeof mail_item_id === "string" &&
   mail_item_id.length > 0 &&
-  row_mail_item_id.toLowerCase() === mail_item_id.toLowerCase();
+  row_mail_item_id === mail_item_id;
 
 export const is_attachment_row_shown = (
   row: { mail_item_id: string; seq_num: number },
   mail_item_id: string,
 ): boolean =>
   is_row_of_mail_item(row.mail_item_id, mail_item_id) &&
-  is_attachment_row_listed(row.mail_item_id, row.seq_num);
+  is_attachment_row_listed(mail_item_id, row.seq_num);
 
 export const listed_attachment_rows = <
   Row extends { mail_item_id: string; seq_num: number },

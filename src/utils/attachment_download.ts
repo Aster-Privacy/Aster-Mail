@@ -75,7 +75,7 @@ export async function download_attachment_by_id(
   const meta = await decrypt_attachment_meta(
     attachment.encrypted_meta,
     attachment.meta_nonce,
-    attachment.mail_item_id,
+    mail_item_id,
     attachment.seq_num,
   );
 
@@ -83,7 +83,7 @@ export async function download_attachment_by_id(
     attachment.encrypted_data,
     attachment.data_nonce,
     meta.session_key,
-    attachment.mail_item_id,
+    mail_item_id,
     attachment.seq_num,
   );
 
