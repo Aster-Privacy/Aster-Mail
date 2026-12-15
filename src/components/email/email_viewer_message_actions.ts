@@ -305,11 +305,7 @@ export function use_message_actions(
       }
 
       if (message_id === deps.email_id) {
-        if (deps.keep_open_on_unread) {
-          deps.set_is_read(new_read);
-        } else if (!new_read) {
-          deps.on_dismiss();
-        }
+        deps.set_is_read(new_read);
       }
 
       const read_ticket = begin_read_change([message_id]);
@@ -356,14 +352,7 @@ export function use_message_actions(
         }
       });
     },
-    [
-      deps.thread_messages,
-      deps.on_dismiss,
-      deps.keep_open_on_unread,
-      deps.mail_item,
-      deps.is_read,
-      deps.t,
-    ],
+    [deps.thread_messages, deps.mail_item, deps.is_read, deps.t],
   );
 
   return {
