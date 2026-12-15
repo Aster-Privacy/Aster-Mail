@@ -55,10 +55,36 @@ export interface ParseProgress {
 
 export type ParseProgressCallback = (progress: ParseProgress) => void;
 
+export type ImportSkipReason =
+  | "too_large"
+  | "unreadable_encoding"
+  | "missing_sender"
+  | "empty_message"
+  | "unsupported_file"
+  | "unrecognized_format"
+  | "no_messages"
+  | "parse_failed"
+  | "read_failed"
+  | "duplicate"
+  | "draft_skipped"
+  | "trash_skipped"
+  | "encryption_failed"
+  | "upload_failed"
+  | "server_rejected"
+  | "unconfirmed"
+  | "storage_full"
+  | "cancelled";
+
+export interface ParseSkip {
+  message_number?: number;
+  reason: ImportSkipReason;
+}
+
 export interface ParseResult {
   emails: ParsedEmail[];
   errors: string[];
   warnings: string[];
+  skipped?: ParseSkip[];
 }
 
 export interface PstAttachment {

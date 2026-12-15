@@ -115,7 +115,10 @@ export interface StoreEmailsResponse {
   attachments_filled_count?: number;
   attachments_allowed?: boolean;
   attachment_daily_limit_reached?: boolean;
+  results?: StoreEmailResult[];
 }
+
+export type StoreEmailResult = "stored" | "duplicate" | "quota" | "too_large" | "rejected";
 
 export interface CheckDuplicatesRequest {
   message_id_hashes: string[];
