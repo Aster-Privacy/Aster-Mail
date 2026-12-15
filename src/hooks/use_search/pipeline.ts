@@ -67,7 +67,10 @@ import {
   is_ratchet_envelope,
 } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
-import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
+import {
+  drop_sealed_server_body,
+  settle_bundle_subject,
+} from "@/services/crypto/sealed_message_fields";
 import { is_expired_mail } from "@/services/search/index_removals";
 import {
   bound_index_body,
@@ -280,6 +283,7 @@ export async function run_index_pipeline(
     );
 
     if (envelope?.body_text) {
+      drop_sealed_server_body(envelope);
       if (
         include_body ||
         !envelope.subject ||

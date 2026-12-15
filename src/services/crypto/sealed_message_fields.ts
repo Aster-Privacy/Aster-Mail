@@ -21,6 +21,13 @@ import type { SubjectBundle } from "@/utils/email_crypto";
 import type { SealedAddress } from "@/utils/sealed_message_details";
 
 import { register_sealed_attachment_manifest } from "./inbound_attachment_keys";
+import { parse_ratchet_envelope } from "./ratchet_types";
+
+interface ServedBodyFields {
+  text_body?: string;
+  body_html?: string;
+  html_body?: string | null;
+}
 
 export interface SealedFieldTarget {
   subject: string;
@@ -101,7 +108,7 @@ export function settle_sealed_fields(
 }
 
 export function settle_bundle_subject(
-  envelope: {
+  envelope: ServedBodyFields & {
     subject: string;
     from?: { name: string; email: string };
     raw_headers?: { name: string; value: string }[];
@@ -124,6 +131,8 @@ export function settle_bundle_subject(
     );
   }
 
+  if (bundle.sealed === true) clear_served_body(envelope);
+
   if (bundle.sealed === true && envelope.raw_headers) {
     envelope.raw_headers = without_reply_to(envelope.raw_headers);
   }
@@ -144,4 +153,18 @@ export function sealed_html_source(
   sealed: boolean,
 ): string | undefined {
   return sealed ? undefined : envelope_html;
+}
+
+function clear_served_body(envelope: ServedBodyFields): void {
+  envelope.text_body = undefined;
+  envelope.body_html = undefined;
+  envelope.html_body = undefined;
+}
+
+export function drop_sealed_server_body(
+  envelope: ServedBodyFields & { body_text?: string },
+): void {
+  if (envelope.body_text && parse_ratchet_envelope(envelope.body_text)) {
+    clear_served_body(envelope);
+  }
 }

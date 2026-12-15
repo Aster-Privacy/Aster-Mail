@@ -35,7 +35,10 @@ import { type FormatOptions } from "@/utils/date_format";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
 import { sender_identity_digest as identity_digest_of } from "@/services/crypto/sender_identity_binding";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
-import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
+import {
+  drop_sealed_server_body,
+  settle_bundle_subject,
+} from "@/services/crypto/sealed_message_fields";
 import { apply_flag_intents } from "@/services/read_intent";
 
 const MAP_CHUNK_SIZE = 25;
@@ -110,6 +113,7 @@ export async function fetch_mail_by_ids_reconciled(
           }
 
           if (envelope?.body_text) {
+            drop_sealed_server_body(envelope);
             try {
               sender_identity_digest = identity_digest_of(envelope.body_text);
               const bundle = await decrypt_body_text_with_bundle(
