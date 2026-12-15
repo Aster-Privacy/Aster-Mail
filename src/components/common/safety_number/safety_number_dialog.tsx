@@ -38,6 +38,10 @@ import {
   mark_safety_number_verified,
   type SafetyNumberView,
 } from "@/services/crypto/safety_number_status";
+import {
+  allow_replaced_contact_keys,
+  needs_replaced_key_recovery,
+} from "@/services/crypto/retired_key_recovery";
 
 interface SafetyNumberDialogProps {
   is_open: boolean;
@@ -57,6 +61,7 @@ export function SafetyNumberDialog({
   const { t } = use_i18n();
   const [loaded, set_loaded] = useState<Loaded>(null);
   const [is_saving, set_is_saving] = useState(false);
+  const [needs_recovery, set_needs_recovery] = useState(false);
   const label = name.trim() || email;
 
   useEffect(() => {
@@ -75,6 +80,41 @@ export function SafetyNumberDialog({
   }, [is_open, email]);
 
   const view = loaded && loaded !== "unavailable" ? loaded : null;
+  const verified = view?.state === "verified";
+
+  useEffect(() => {
+    let live = true;
+
+    set_needs_recovery(false);
+    if (verified) {
+      void needs_replaced_key_recovery(email).then((needed) => {
+        if (live) set_needs_recovery(needed);
+      });
+    }
+
+    return () => {
+      live = false;
+    };
+  }, [verified, email]);
+
+  const allow_replaced = async () => {
+    if (!verified || is_saving) return;
+
+    set_is_saving(true);
+
+    const outcome = await allow_replaced_contact_keys(email);
+
+    set_is_saving(false);
+    show_toast(
+      t(
+        outcome === "allowed"
+          ? "common.safety_number_replaced_allowed"
+          : "common.safety_number_save_failed",
+      ),
+      outcome === "allowed" ? "success" : "error",
+    );
+    if (outcome === "allowed") on_close();
+  };
 
   const copy_number = async () => {
     if (!view) return;
@@ -193,6 +233,17 @@ export function SafetyNumberDialog({
         >
           {t("common.cancel")}
         </button>
+        {verified && needs_recovery && (
+          <button
+            className="aster_btn aster_btn_secondary aster_btn_sm"
+            data-testid="safety_number_allow_replaced"
+            disabled={is_saving}
+            type="button"
+            onClick={() => void allow_replaced()}
+          >
+            {t("common.safety_number_allow_replaced")}
+          </button>
+        )}
         {view && (
           <button
             className="aster_btn aster_btn_primary aster_btn_sm"

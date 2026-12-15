@@ -37,6 +37,8 @@ export const en: Translations = {
     safety_number_clear: "Remove verification",
     safety_number_save_failed: "The verification wasn’t saved. Try again.",
     safety_number_unbound: "You can’t verify this safety number yet because this contact’s encryption keys don’t match their account. Send them a message, then try again.",
+    safety_number_allow_replaced: "Allow replaced key",
+    safety_number_replaced_allowed: "You can trust this contact’s replaced key again. To use it, choose Trust new key.",
     couldnt_load: "Couldn't load.",
     try_again_action: "Try again",
     merge_primary_label: "Primary",

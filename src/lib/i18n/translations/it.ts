@@ -36,6 +36,8 @@ export const it = {
     safety_number_clear: "Rimuovi verifica",
     safety_number_save_failed: "La verifica non è stata salvata. Riprova.",
     safety_number_unbound: "Non puoi ancora verificare questo numero di sicurezza perché le chiavi di crittografia di questo contatto non corrispondono al suo account. Inviagli un messaggio, poi riprova.",
+    safety_number_allow_replaced: "Consenti la chiave sostituita",
+    safety_number_replaced_allowed: "Puoi di nuovo considerare attendibile la chiave sostituita di questo contatto. Per usarla, scegli Considera attendibile la nuova chiave.",
     couldnt_load: "Impossibile caricare.",
     try_again_action: "Riprova",
     merge_primary_label: "Principale",

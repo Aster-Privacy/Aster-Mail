@@ -35,6 +35,8 @@ export const tr = {
     safety_number_clear: "Doğrulamayı kaldır",
     safety_number_save_failed: "Doğrulama kaydedilmedi. Yeniden deneyin.",
     safety_number_unbound: "Bu kişinin şifreleme anahtarları hesabıyla eşleşmediği için bu güvenlik numarasını henüz doğrulayamazsınız. Kişiye bir mesaj gönderin, ardından yeniden deneyin.",
+    safety_number_allow_replaced: "Değiştirilen anahtara izin ver",
+    safety_number_replaced_allowed: "Bu kişinin değiştirilen anahtarına yeniden güvenebilirsiniz. Kullanmak için Yeni anahtara güven seçeneğini belirleyin.",
     couldnt_load: "Yüklenemedi.",
     try_again_action: "Tekrar dene",
     merge_primary_label: "Birincil",

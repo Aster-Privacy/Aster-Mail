@@ -35,6 +35,8 @@ export const de = {
     safety_number_clear: "Verifizierung entfernen",
     safety_number_save_failed: "Die Verifizierung wurde nicht gespeichert. Versuchen Sie es erneut.",
     safety_number_unbound: "Sie können diese Sicherheitsnummer noch nicht verifizieren, weil die Verschlüsselungsschlüssel dieses Kontakts nicht zu seinem Konto passen. Senden Sie ihm eine Nachricht und versuchen Sie es dann erneut.",
+    safety_number_allow_replaced: "Ersetzten Schlüssel zulassen",
+    safety_number_replaced_allowed: "Sie können dem ersetzten Schlüssel dieses Kontakts wieder vertrauen. Um ihn zu verwenden, wählen Sie Neuem Schlüssel vertrauen.",
     couldnt_load: "Laden fehlgeschlagen.",
     try_again_action: "Erneut versuchen",
     merge_primary_label: "Hauptkontakt",

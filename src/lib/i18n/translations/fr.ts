@@ -35,6 +35,8 @@ export const fr = {
     safety_number_clear: "Retirer la vérification",
     safety_number_save_failed: "La vérification n’a pas été enregistrée. Réessayez.",
     safety_number_unbound: "Vous ne pouvez pas encore vérifier ce numéro de sécurité, car les clés de chiffrement de ce contact ne correspondent pas à son compte. Envoyez-lui un message, puis réessayez.",
+    safety_number_allow_replaced: "Autoriser la clé remplacée",
+    safety_number_replaced_allowed: "Vous pouvez de nouveau faire confiance à la clé remplacée de ce contact. Pour l’utiliser, choisissez Faire confiance à la nouvelle clé.",
     couldnt_load: "Échec du chargement.",
     try_again_action: "Réessayer",
     merge_primary_label: "Principal",

@@ -47,6 +47,7 @@ export interface OwnerPinRecord {
   fingerprint: string;
   conflict: boolean;
   late?: true;
+  retired?: string[];
 }
 
 interface OwnerPinUse {
@@ -159,7 +160,11 @@ export async function owner_pin_record(
   owner: StoredOwnerKeyPin,
   conflict: boolean,
 ): Promise<OwnerPinRecord> {
-  const record = { fingerprint: owner.fingerprint, conflict };
+  const record = {
+    fingerprint: owner.fingerprint,
+    conflict,
+    ...(owner.retired ? { retired: owner.retired } : {}),
+  };
 
   return (await is_late_owner_pin(slot, owner))
     ? { ...record, late: true }

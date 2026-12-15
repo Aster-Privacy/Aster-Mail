@@ -51,6 +51,7 @@ import {
   type RecipientKeyFingerprint,
   type RecipientKeySnapshot,
 } from "./crypto/recipient_identity_check";
+import { is_replaced_key } from "./crypto/retired_identity_keys";
 
 import { get_active_translations } from "@/lib/i18n/translations";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
@@ -130,6 +131,14 @@ async function local_pin_change(
 
   if (!pinned.owner) {
     return { ...observed, prior_fingerprint: "", unconfirmed: true };
+  }
+
+  const owner = await lookup_owner_key_pin(email);
+
+  if (owner && owner !== "unreadable" && is_replaced_key(owner, current)) {
+    const prior_fingerprint = owner.fingerprint.toUpperCase();
+
+    return { ...observed, prior_fingerprint, retired: true };
   }
 
   if (!pinned.conflict && pinned.fingerprint === current) {
@@ -305,9 +314,10 @@ async function pin_external_keys(
       const email = key_info.email.trim().toLowerCase();
 
       if (await was_shown(shown, email, key_info.public_key)) {
-        await replace_owner_key_pin(email, key_info.public_key);
-
-        return true;
+        return (
+          (await replace_owner_key_pin(email, key_info.public_key)) ===
+          "trusted"
+        );
       }
 
       return (
@@ -421,6 +431,7 @@ export async function ensure_external_key_trust(
     }
 
     if (!prompt_handler) return false;
+    if (review.changes.some((change) => change.retired)) return false;
 
     const trusted = await prompt_handler(review.changes);
 
@@ -574,6 +585,7 @@ export async function confirm_internal_key_trust(
     for (const change of offered) {
       const result = await trust_recipient_identity(change.email, change.keys);
 
+      if (result === "unreadable") throw new KeyTrustCheckError();
       if (result === "retired") refused = true;
     }
   } catch {
@@ -602,7 +614,7 @@ async function accept_shown_keys(
     try {
       const result = await trust_recipient_identity(change.email, change.keys);
 
-      if (result === "retired") throw new KeyTrustCheckError();
+      if (result && result !== "trusted") throw new KeyTrustCheckError();
     } catch (error) {
       if (!(error instanceof RecipientKeysChangedError)) throw error;
 

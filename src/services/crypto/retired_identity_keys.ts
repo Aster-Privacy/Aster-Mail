@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 import type { StoredIdentityPin } from "./ratchet_pin_records";
+import type { ContactRead } from "./contact_entries";
 
 import { verify_address_entry } from "./address_identity_entry";
 import { base64_to_array, compute_hash } from "./key_manager_core";
@@ -75,8 +76,23 @@ export function retired_field(
   return retired.length > 0 ? { retired } : {};
 }
 
+interface RetiredHistory {
+  fingerprint: string;
+  retired?: string[];
+}
+
+export function with_retired_of<T extends RetiredHistory>(
+  kept: T,
+  other: T,
+): T {
+  return {
+    ...kept,
+    ...retired_field(kept.fingerprint, kept.retired, other.retired),
+  };
+}
+
 export function replaced_pin_field(
-  existing: StoredIdentityPin | null | undefined,
+  existing: RetiredHistory | null | undefined,
   fingerprint: string,
 ): { retired?: string[] } {
   return retired_field(
@@ -87,7 +103,7 @@ export function replaced_pin_field(
 }
 
 export function is_retired_key(
-  existing: StoredIdentityPin,
+  existing: RetiredHistory,
   fingerprint: string,
 ): boolean {
   return (
@@ -95,10 +111,10 @@ export function is_retired_key(
   );
 }
 
-export type TrustRecipientKeysResult = "trusted" | "retired";
+export type TrustRecipientKeysResult = "trusted" | "retired" | "unreadable";
 
 export function is_replaced_key(
-  existing: StoredIdentityPin | null | undefined,
+  existing: RetiredHistory | null | undefined,
   fingerprint: string,
 ): boolean {
   return (
@@ -139,14 +155,53 @@ export function retired_fingerprints(
   return with_change_history(existing, change)?.retired ?? [];
 }
 
-export function is_offered_key_retired(
-  pins: { identity_fingerprint: string | null; retired?: string[] },
-  fingerprint: string | null,
+export function trust_refusal(
+  reads: (ContactRead<unknown> | null)[],
+  offered: [RetiredHistory | null, string | null][],
+): "retired" | "unreadable" | null {
+  const settled = reads.every(
+    (read) => read?.state === "found" || read?.state === "absent",
+  );
+
+  if (!settled) return "unreadable";
+
+  return offered.some(
+    ([existing, fingerprint]) =>
+      fingerprint !== null && is_replaced_key(existing, fingerprint),
+  )
+    ? "retired"
+    : null;
+}
+
+interface OfferedPins {
+  identity_fingerprint: string | null;
+  owner_fingerprint?: string | null;
+  retired?: string[];
+  owner_retired?: string[];
+}
+
+function offers_retired(
+  pinned: string | null | undefined,
+  retired: string[] | undefined,
+  offered: string | null,
 ): boolean {
   return (
-    fingerprint !== null &&
-    fingerprint !== pins.identity_fingerprint &&
-    (pins.retired ?? []).includes(fingerprint)
+    offered !== null && offered !== pinned && (retired ?? []).includes(offered)
+  );
+}
+
+export function is_offered_key_retired(
+  pins: OfferedPins,
+  fingerprint: string | null,
+  owner_fingerprint: string | null = null,
+): boolean {
+  return (
+    offers_retired(pins.identity_fingerprint, pins.retired, fingerprint) ||
+    offers_retired(
+      pins.owner_fingerprint,
+      pins.owner_retired,
+      owner_fingerprint,
+    )
   );
 }
 

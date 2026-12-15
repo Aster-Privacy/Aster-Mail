@@ -91,10 +91,10 @@ import {
 import {
   entry_endorser_fingerprints,
   is_identity_break,
-  is_replaced_key,
   is_retired_key,
   replaced_pin_field,
   retired_fingerprints,
+  trust_refusal,
   with_change_history,
   type TrustRecipientKeysResult,
 } from "./retired_identity_keys";
@@ -114,6 +114,7 @@ export interface RecipientPinSnapshot {
   flagged: boolean;
   change: IdentityChangeRecord | null;
   retired?: string[];
+  owner_retired?: string[];
 }
 
 export interface PinnedIdentity {
@@ -374,7 +375,7 @@ export async function is_first_contact_unconfirmed(
   return !(await is_identity_confirmed_by_user(pin_id, identity_key));
 }
 
-function load_identity_change(
+export function load_identity_change(
   slot: ContactSlot,
 ): Promise<ContactRead<IdentityChangeRecord>> {
   return read_contact_entry<IdentityChangeRecord>(
@@ -1088,22 +1089,31 @@ export function restore_missing_key_check(email: string): Promise<void> {
 export async function replace_owner_key_pin(
   pin_id: string,
   armored_public_key: string,
-): Promise<void> {
+): Promise<TrustRecipientKeysResult> {
   const slot = await open_pins(pin_id);
 
   if (!slot) throw new KeyPinUnavailableError(pin_id);
 
   const fingerprint = await owner_key_fingerprint(armored_public_key);
 
-  await with_contact_lock(slot, async () => {
+  return with_contact_lock(slot, async () => {
+    const read = await load_owner_pin(slot).catch(() => null);
+    const existing = read && settled_value(read);
+    const refusal = trust_refusal([], [[existing, fingerprint]]);
+
+    if (refusal) return refusal;
+
     await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
       fingerprint,
       pinned_at: Date.now(),
       ...hosted_field(slot),
       saved_late: false,
       confirmed: true,
+      ...replaced_pin_field(existing, fingerprint),
     } satisfies StoredOwnerKeyPin);
     await mark_contact_reviewed(slot);
+
+    return "trusted" as const;
   });
 }
 
@@ -1147,6 +1157,7 @@ export async function read_recipient_pins(
         settled_value(identity),
         settled_value(change),
       ),
+      owner_retired: settled_value(owner)?.retired,
     };
   } catch {
     return unreadable;
@@ -1177,6 +1188,8 @@ export async function trust_recipient_keys(
   const result = await with_contact_lock(slot, async () => {
     const known = await load_identity_pin(slot).catch(() => null);
     const change = await load_identity_change(slot).catch(() => null);
+    const owner = await load_owner_pin(slot).catch(() => null);
+    const owner_pin = owner && settled_value(owner);
     const known_pin = with_change_history(
       known ? settled_value(known) : null,
       change && settled_value(change),
@@ -1189,10 +1202,18 @@ export async function trust_recipient_keys(
     const fingerprint = kem_identity_key
       ? await compute_hash(base64_to_array(kem_identity_key))
       : null;
+    const owner_fingerprint = armored_public_key
+      ? await owner_key_fingerprint(armored_public_key)
+      : null;
+    const refusal = trust_refusal(
+      [known, change],
+      [
+        [known_pin, fingerprint],
+        [owner_pin, owner_fingerprint],
+      ],
+    );
 
-    if (fingerprint && is_replaced_key(known_pin, fingerprint)) {
-      return "retired" as const;
-    }
+    if (refusal) return refusal;
 
     if (!armored_public_key) {
       await settle_owner_pin_order_in_lock(slot);
@@ -1227,23 +1248,20 @@ export async function trust_recipient_keys(
           confirmed_by_user || (same_key && known_pin?.confirmed === true),
         ),
       } satisfies StoredIdentityPin);
-    } else if (!known || worst_health([known]) !== "settled") {
+    } else if (known?.state === "found" && known.conflict) {
       await delete_contact_entry(IDENTITY_PIN_PREFIX, slot);
     }
 
-    if (armored_public_key) {
+    if (owner_fingerprint) {
       await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
-        fingerprint: await owner_key_fingerprint(armored_public_key),
+        fingerprint: owner_fingerprint,
         pinned_at: Date.now(),
         ...hosted_field(slot),
         saved_late: false,
+        ...replaced_pin_field(owner_pin, owner_fingerprint),
       } satisfies StoredOwnerKeyPin);
-    } else {
-      const owner = await load_owner_pin(slot).catch(() => null);
-
-      if (!owner || worst_health([owner]) !== "settled") {
-        await delete_contact_entry(OWNER_KEY_PIN_PREFIX, slot);
-      }
+    } else if (!owner || worst_health([owner]) !== "settled") {
+      await delete_contact_entry(OWNER_KEY_PIN_PREFIX, slot);
     }
 
     const history = await read_sender_history(slot).catch(() => null);

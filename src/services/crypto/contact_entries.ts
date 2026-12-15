@@ -217,6 +217,7 @@ export async function read_contact_entry<T>(
   slot: ContactSlot,
   same: (left: T, right: T) => boolean,
   merge: (left: T, right: T) => T = (left) => left,
+  fold: (left: T, right: T) => T = (left) => left,
 ): Promise<ContactRead<T>> {
   const name = await canonical_storage_name(prefix, slot.uid, slot.contact.id);
   const current = await stored_read<T>(name, slot.storage_key);
@@ -246,7 +247,9 @@ export async function read_contact_entry<T>(
   const [first, ...rest] = values;
 
   if (rest.some((value) => !same(first, value))) {
-    return { state: "found", value: first, conflict: true };
+    const value = rest.reduce((kept, other) => fold(kept, other), first);
+
+    return { state: "found", value, conflict: true };
   }
 
   if (readable.length === 0) {

@@ -636,7 +636,7 @@ describe("contacts on other domains", () => {
 });
 
 describe("unreadable pin entries", () => {
-  it("clears the block for good once the new keys are trusted", async () => {
+  it("keeps the block when new keys are trusted over them", async () => {
     const shared_flag = place(`${IDENTITY_UNTRUSTED_PREFIX}${PLAIN}`, {
       flagged_at: 1,
       version: 2,
@@ -655,13 +655,14 @@ describe("unreadable pin entries", () => {
     expect(await get_recipient_pin_health(PLAIN)).toBe("unreadable");
     expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("unreadable");
 
-    await trust_recipient_keys(PLAIN, KEY_B, null);
+    await expect(trust_recipient_keys(PLAIN, KEY_B, null)).resolves.toBe(
+      "unreadable",
+    );
     reset_contact_entry_state();
 
-    expect(await is_recipient_flagged_untrusted(PLAIN)).toBe(false);
-    expect(await get_recipient_pin_health(PLAIN)).toBe("settled");
-    expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("ok");
-    expect(await check_and_pin_identity(VARIANT, KEY_B)).toBe("ok");
+    expect(h.store.has(shared_pin)).toBe(true);
+    expect(await get_recipient_pin_health(PLAIN)).toBe("unreadable");
+    expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("unreadable");
   });
 
   it("ignores an untrusted flag it cannot read", async () => {
@@ -767,13 +768,18 @@ describe("unreadable pin entries", () => {
     expect(await is_recipient_flagged_untrusted(PLAIN)).toBe(true);
   });
 
-  it("recovers once the current keys are trusted", async () => {
-    h.unreadable.add(await seed_current_pin(PLAIN, KEY_A));
+  it("refuses to trust over a record it cannot read", async () => {
+    const name = await seed_current_pin(PLAIN, KEY_A);
 
-    await trust_recipient_keys(PLAIN, KEY_B, null);
+    h.unreadable.add(name);
 
-    expect(await get_recipient_pin_health(PLAIN)).toBe("settled");
-    expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("ok");
+    await expect(trust_recipient_keys(PLAIN, KEY_B, null)).resolves.toBe(
+      "unreadable",
+    );
+
+    expect(h.store.has(name)).toBe(true);
+    expect(await get_recipient_pin_health(PLAIN)).toBe("unreadable");
+    expect(await check_and_pin_identity(PLAIN, KEY_B)).not.toBe("ok");
   });
 });
 

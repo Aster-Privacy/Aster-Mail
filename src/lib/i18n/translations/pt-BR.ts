@@ -35,6 +35,8 @@ export const pt_br = {
     safety_number_clear: "Remover verificação",
     safety_number_save_failed: "A verificação não foi salva. Tente novamente.",
     safety_number_unbound: "Você ainda não pode verificar este número de segurança porque as chaves de criptografia deste contato não correspondem à conta dele. Envie uma mensagem e tente novamente.",
+    safety_number_allow_replaced: "Permitir chave substituída",
+    safety_number_replaced_allowed: "Você pode confiar novamente na chave substituída deste contato. Para usá-la, escolha Confiar na nova chave.",
     couldnt_load: "Não foi possível carregar.",
     try_again_action: "Tentar novamente",
     merge_primary_label: "Principal",

@@ -35,6 +35,8 @@ export const pl = {
     safety_number_clear: "Usuń weryfikację",
     safety_number_save_failed: "Weryfikacja nie została zapisana. Spróbuj ponownie.",
     safety_number_unbound: "Nie możesz jeszcze zweryfikować tego numeru bezpieczeństwa, ponieważ klucze szyfrowania tego kontaktu nie pasują do jego konta. Wyślij mu wiadomość, a potem spróbuj ponownie.",
+    safety_number_allow_replaced: "Zezwól na zastąpiony klucz",
+    safety_number_replaced_allowed: "Możesz znowu zaufać zastąpionemu kluczowi tego kontaktu. Aby go użyć, wybierz Zaufaj nowemu kluczowi.",
     couldnt_load: "Nie udało się wczytać.",
     try_again_action: "Spróbuj ponownie",
     merge_primary_label: "Główny",

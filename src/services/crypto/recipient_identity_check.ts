@@ -126,13 +126,17 @@ async function snapshot_recipient_identity(
       : null;
     const kem_changed =
       pinned_kem !== null && served_kem !== null && served_kem !== pinned_kem;
+    const served_owner =
+      owner_public_key && (pinned_owner || pins.owner_retired?.length)
+        ? await owner_key_fingerprint(owner_public_key)
+        : null;
     const owner_changed =
       pinned_owner !== null &&
-      owner_public_key !== null &&
-      (await owner_key_fingerprint(owner_public_key)) !== pinned_owner;
+      served_owner !== null &&
+      served_owner !== pinned_owner;
     const served = { kem_identity_key, owner_public_key, published_bundle };
 
-    if (is_offered_key_retired(pins, served_kem)) {
+    if (is_offered_key_retired(pins, served_kem, served_owner)) {
       return { status: "retired", ...served };
     }
 
@@ -288,7 +292,7 @@ export async function describe_recipient_identity_change(
     ? await compute_hash(base64_to_array(keys.binding.kem_identity_key))
     : null;
   const fingerprints: RecipientKeyFingerprint[] = [];
-  const retired = is_offered_key_retired(pins, current_kem);
+  const retired = is_offered_key_retired(pins, current_kem, current_owner);
 
   if (
     pins.owner_fingerprint &&

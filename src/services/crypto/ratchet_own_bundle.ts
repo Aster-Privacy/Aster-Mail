@@ -98,8 +98,10 @@ async function refresh_own_identity_pins(
   if (!pinned && !(await is_repairable_own_address(pin_id)))
     return verification;
 
-  if (pinned && commit)
-    await trust_recipient_keys(
+  const trusted =
+    !pinned ||
+    !commit ||
+    (await trust_recipient_keys(
       pin_id,
       bundle.kem_identity_key,
       own.public_key,
@@ -107,7 +109,9 @@ async function refresh_own_identity_pins(
       false,
       false,
       verification.signed_at ?? null,
-    );
+    )) === "trusted";
+
+  if (!trusted) return verification;
 
   return {
     ...verification,

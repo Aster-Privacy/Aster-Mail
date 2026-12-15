@@ -35,6 +35,8 @@ export const zh_CN = {
     safety_number_clear: "移除验证",
     safety_number_save_failed: "验证未保存。请重试。",
     safety_number_unbound: "此联系人的加密密钥与其帐户不匹配，因此你暂时无法验证此安全码。请先给对方发送一封邮件，然后重试。",
+    safety_number_allow_replaced: "允许已替换的密钥",
+    safety_number_replaced_allowed: "你可以再次信任此联系人已替换的密钥。要使用它，请选择“信任新密钥”。",
     couldnt_load: "无法加载。",
     try_again_action: "重试",
     merge_primary_label: "主要",
