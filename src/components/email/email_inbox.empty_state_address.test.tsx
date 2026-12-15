@@ -52,7 +52,11 @@ vi.mock("@/hooks/use_sender_aliases", () => ({
 vi.mock("@/services/api/client", () => ({
   api_client: {
     get: vi.fn(async () => ({ data: { sender_id: null } })),
-    put: vi.fn(async () => ({ data: {} })),
+    put: vi.fn(
+      async (_url: string, body: { display_sender_id: string | null }) => ({
+        data: { display_sender_id: body.display_sender_id, entitled: true },
+      }),
+    ),
   },
 }));
 
@@ -222,6 +226,14 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
 const { EmailInbox } = await import("@/components/email/email_inbox");
 const { set_preferred_sender_id, clear_preferred_sender_local } =
   await import("@/lib/preferred_sender");
+const { set_display_sender_id, clear_display_address_local } =
+  await import("@/lib/display_address_preference");
+
+async function choose_display(id: string | null): Promise<void> {
+  await act(async () => {
+    await set_display_sender_id(id);
+  });
+}
 
 const OPTIONS: SenderOption[] = [
   { id: "primary", email: ACCOUNT_EMAIL, type: "primary", is_enabled: true },
@@ -267,6 +279,7 @@ function empty_inbox_address(): string {
 beforeEach(() => {
   hoisted.sender_options = OPTIONS;
   clear_preferred_sender_local();
+  clear_display_address_local();
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -276,54 +289,61 @@ afterEach(() => {
   act(() => root.unmount());
   host.remove();
   clear_preferred_sender_local();
+  clear_display_address_local();
 });
 
 describe("EmailInbox empty Inbox address", () => {
-  it("shows a custom domain default sender instead of the sign-in address", () => {
-    act(() => set_preferred_sender_id("domain-abc"));
+  it("shows a custom domain display address instead of the sign-in address", async () => {
+    await choose_display("domain-abc");
 
     expect(empty_inbox_address()).toBe("info@example.com");
   });
 
-  it("shows an alias default sender", () => {
-    act(() => set_preferred_sender_id("alias-1"));
+  it("shows an alias display address", async () => {
+    await choose_display("alias-1");
 
     expect(empty_inbox_address()).toBe("shop@astermail.org");
   });
 
-  it("shows the sign-in address when no default sender is set", () => {
+  it("shows the sign-in address when no display address is set", () => {
     expect(empty_inbox_address()).toBe(ACCOUNT_EMAIL);
   });
 
-  it("shows the sign-in address when the default sender is disabled", () => {
-    act(() => set_preferred_sender_id("alias-2"));
-
-    expect(empty_inbox_address()).toBe(ACCOUNT_EMAIL);
-  });
-
-  it("shows the sign-in address when the default sender was deleted", () => {
-    act(() => set_preferred_sender_id("alias-deleted"));
+  it("keeps the sign-in address when only a default sender is set", () => {
+    act(() => set_preferred_sender_id("domain-abc"));
 
     expect(empty_inbox_address()).toBe(ACCOUNT_EMAIL);
   });
 
-  it("shows the sign-in address when the default sender is a ghost alias", () => {
-    act(() => set_preferred_sender_id("ghost-1"));
+  it("shows the sign-in address when the display address is disabled", async () => {
+    await choose_display("alias-2");
 
     expect(empty_inbox_address()).toBe(ACCOUNT_EMAIL);
   });
 
-  it("shows the sign-in address before sender options load", () => {
+  it("shows the sign-in address when the display address was deleted", async () => {
+    await choose_display("alias-deleted");
+
+    expect(empty_inbox_address()).toBe(ACCOUNT_EMAIL);
+  });
+
+  it("shows the sign-in address when the display address is a ghost alias", async () => {
+    await choose_display("ghost-1");
+
+    expect(empty_inbox_address()).toBe(ACCOUNT_EMAIL);
+  });
+
+  it("shows the sign-in address before sender options load", async () => {
     hoisted.sender_options = [];
-    act(() => set_preferred_sender_id("domain-abc"));
+    await choose_display("domain-abc");
 
     expect(empty_inbox_address()).toBe(ACCOUNT_EMAIL);
   });
 
-  it("follows a default sender change while the Inbox is open", () => {
+  it("follows a display address change while the Inbox is open", async () => {
     expect(empty_inbox_address()).toBe(ACCOUNT_EMAIL);
 
-    act(() => set_preferred_sender_id("domain-abc"));
+    await choose_display("domain-abc");
 
     expect(host.querySelector('[data-testid="empty-state"]')?.textContent).toBe(
       "info@example.com",

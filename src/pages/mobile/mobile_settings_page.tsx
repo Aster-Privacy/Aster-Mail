@@ -568,6 +568,11 @@ function MobileSettingsPage() {
                         <p className="truncate text-[13px] text-[var(--text-muted)]">
                           {primary_identity.email || (user?.email ?? "")}
                         </p>
+                        {primary_identity.is_custom && user?.email && (
+                          <p className="truncate text-[12px] text-[var(--text-muted)]">
+                            {t("common.signs_in_as", { email: user.email })}
+                          </p>
+                        )}
                       </div>
                       <ChevronRightIcon className="h-5 w-5 shrink-0 text-[var(--text-muted)] rtl:-scale-x-100" />
                     </button>

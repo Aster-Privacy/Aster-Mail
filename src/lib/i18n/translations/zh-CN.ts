@@ -276,6 +276,7 @@ export const zh_CN = {
     app_you_are_here: "正在使用",
     app_description_calendar: "端到端加密日历",
     aster_account: "我的 Aster 账户",
+    signs_in_as: "Aster 地址：{{email}}",
     workspace_title: "{{name}}的工作区 | Aster Mail",
     create_folder: "创建文件夹",
     create_label: "创建标签",
@@ -4358,6 +4359,13 @@ export const zh_CN = {
     default_sender_description:
       "新邮件从该地址发出。回复时使用邮件原本寄达的地址。",
     default_sender_no_addresses: "没有其他地址",
+    display_address_title: "显示地址",
+    display_address_description: "在您的账户上显示别名或域名地址。",
+    display_address_info:
+      "选择您的账户显示的别名或域名地址。您仍然使用 Aster 地址登录。适用于 Supernova 和 Family 套餐。",
+    display_address_no_addresses: "添加别名或自定义域名地址后即可选择显示地址。",
+    display_address_locked_description: "适用于 Supernova 和 Family 套餐。",
+    display_address_owner_only: "只有 Family 套餐的所有者可以选择显示地址。",
     compose_defaults_title: "默认格式",
     compose_defaults_description: "选择开始撰写新邮件、回复和转发时的外观。",
     compose_default_font_size: "默认字号",
@@ -7980,6 +7988,7 @@ export const zh_CN = {
     plan_required_for_early_access: "抢先体验需要 {{plan}} 套餐",
     plan_required_for_receipt_tracking: "收据和物流跟踪需要 {{plan}} 套餐",
     plan_required_for_primary_renames: "更改主地址需要 {{plan}} 套餐",
+    plan_required_for_display_address: "选择显示地址需要 {{plan}} 套餐",
     plan_required_for_sender_pinning: "发件人绑定需要 {{plan}} 套餐",
     plan_required_for_reverse_contacts: "增加反向联系人需要 {{plan}} 套餐",
     upgrade_modal_description_generic:
@@ -12224,6 +12233,7 @@ export const zh_CN = {
     reply_include_quoted: "包含引用文本, 引用, 引用原文, 原始邮件, 回复",
     reply_prefix_subject: "在主题中添加 Re:, Re, 主题前缀, 回复主题",
     default_sender_title: "默认发件人, 发件地址, 发送身份, 别名, 身份",
+    display_address_title: "显示地址, 账户地址, 自定义域名, 别名",
     build_info: "构建信息, 版本, 构建, 发行版, 构建号",
     session_account: "会话与账户, 会话, 账户 ID, 调试会话",
     performance: "性能, 内存, 速度, 指标",

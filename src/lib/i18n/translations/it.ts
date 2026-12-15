@@ -255,6 +255,7 @@ export const it = {
     app_you_are_here: "Sei qui",
     app_description_calendar: "Calendario con crittografia end-to-end",
     aster_account: "Il mio account Aster",
+    signs_in_as: "Indirizzo Aster: {{email}}",
     workspace_title: "Spazio di lavoro di {{name}} | Aster Mail",
     create_folder: "Crea cartella",
     create_label: "Crea etichetta",
@@ -4900,6 +4901,17 @@ export const it = {
     default_sender_description:
       "I nuovi messaggi partono da questo indirizzo. Le risposte usano l'indirizzo a cui è stato inviato il messaggio.",
     default_sender_no_addresses: "Nessun altro indirizzo",
+    display_address_title: "Indirizzo visualizzato",
+    display_address_description:
+      "Mostra un alias o un indirizzo di dominio sul tuo account.",
+    display_address_info:
+      "Scegli l'alias o l'indirizzo di dominio che il tuo account mostra. Continui ad accedere con il tuo indirizzo Aster. Disponibile con i piani Supernova e Family.",
+    display_address_no_addresses:
+      "Aggiungi un alias o un indirizzo di un dominio personalizzato per scegliere un indirizzo visualizzato.",
+    display_address_locked_description:
+      "Disponibile con i piani Supernova e Family.",
+    display_address_owner_only:
+      "Solo il titolare del piano Family può scegliere un indirizzo visualizzato.",
     compose_defaults_title: "Formattazione predefinita",
     compose_defaults_description:
       "Scegli l'aspetto dei nuovi messaggi, delle risposte e degli inoltri quando inizi a scrivere.",
@@ -8913,6 +8925,7 @@ export const it = {
     plan_required_for_early_access: "Piano {{plan}} necessario per l’accesso anticipato",
     plan_required_for_receipt_tracking: "Piano {{plan}} necessario per il monitoraggio di ricevute e spedizioni",
     plan_required_for_primary_renames: "Piano {{plan}} necessario per cambiare l’indirizzo principale",
+    plan_required_for_display_address: "Piano {{plan}} richiesto per scegliere un indirizzo visualizzato",
     plan_required_for_sender_pinning: "Piano {{plan}} necessario per il blocco del mittente",
     plan_required_for_reverse_contacts: "Piano {{plan}} necessario per più contatti inversi",
     upgrade_modal_description_specific:
@@ -13636,6 +13649,7 @@ export const it = {
     reply_include_quoted: "includi testo citato, citazione, testo citato, messaggio originale, risposta",
     reply_prefix_subject: "Re, prefisso oggetto, oggetto risposta, aggiungi Re",
     default_sender_title: "mittente predefinito, indirizzo mittente, invia come, alias, identità",
+    display_address_title: "indirizzo visualizzato, indirizzo dell'account, dominio personalizzato, alias",
     build_info: "info build, versione, build, release, numero build",
     session_account: "sessione e account, sessione, ID account, sessione di debug",
     performance: "prestazioni, memoria, velocità, metriche",

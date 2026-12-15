@@ -42,7 +42,7 @@ export function account_row_label(
   if (account.kind !== "shared") {
     return {
       title: name,
-      subtitle: account.user.email,
+      subtitle: account.user.display_email || account.user.email,
       awaiting_review: false,
       unverified: false,
     };

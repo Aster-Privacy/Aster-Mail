@@ -70,7 +70,7 @@ When you bump the `openpgp` version, apply the same change to the new `dist/open
 
 ## `@aster+ui+0.2.2.patch`
 
-The patch adds two optional props: `show_cipher` on `EncryptionInfoDropdownView` and `address_row` on `SenderProfileCardView`, both in `@aster/ui`. It changes `dist/index.js`, `dist/index.cjs`, and the two type declaration files. Nothing else in the package differs from the published `@aster-privacy/ui@0.2.2`.
+The patch adds optional props to four views in `@aster/ui`: `show_cipher` on `EncryptionInfoDropdownView`, `address_row` on `SenderProfileCardView`, `sign_in_text`, `on_copy_sign_in`, and `copy_label` on `WorkspaceSwitcherView`, and `sign_in_text`, `on_copy_email`, `on_copy_sign_in`, and `copy_label` on `AccountMenuSheetView`. It changes `dist/index.js`, `dist/index.cjs`, and the two type declaration files. Nothing else in the package differs from the published `@aster-privacy/ui@0.2.2`.
 
 ### What it changes
 
@@ -78,6 +78,8 @@ The dropdown always printed the cipher line (`AES-256-GCM` with `KEM-768` or `ML
 
 The sender card always drew its own button for copying an outside sender's address. With the patch, when `address_row` is set, the card renders that node in the button's place, and without it the card keeps the original button. The app passes `SenderAddressCopyRow` from `src/components/profile/sender_address_copy_row.tsx`, a menu row that uses the same radius, hover color, and icon size as the other items in the card.
 
+The account menu and the mobile account sheet showed one address. With the patch, when `sign_in_text` is set, each view shows it as a second, smaller line under the address, which the app uses for the Aster address when a Display address is set. When `on_copy_sign_in` is set, that line is a button that copies the Aster address, and without it the line is plain text. On the mobile account sheet, `on_copy_email` turns the address line into a button that copies it, as the account menu already does. `copy_label` gives each address button an accessible name that reads the address followed by the label, and each address shows in full as a tooltip.
+
 ### Updating `@aster/ui`
 
-When a published `@aster/ui` release includes the `show_cipher` and `address_row` props, delete this patch file and this section. Until then, apply the same change to the new `dist` files, run `npx patch-package @aster/ui`, delete the old patch file, and update the file name in this document.
+When a published `@aster/ui` release includes the `show_cipher`, `address_row`, `sign_in_text`, `on_copy_sign_in`, `on_copy_email`, and `copy_label` props, delete this patch file and this section. Until then, apply the same change to the new `dist` files, run `npx patch-package @aster/ui`, delete the old patch file, and update the file name in this document.

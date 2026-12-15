@@ -988,7 +988,7 @@ function LinkDeviceFlow({
                     : "auth.link_device_grant_notice",
                   {
                     device: device_info.machine_name,
-                    email: identity.display_email,
+                    email: identity.account_email,
                   },
                 )}
               </p>

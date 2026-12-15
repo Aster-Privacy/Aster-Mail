@@ -302,6 +302,7 @@ export const ja = {
     app_you_are_here: "表示中",
     app_description_calendar: "エンドツーエンド暗号化カレンダー",
     aster_account: "マイ Aster アカウント",
+    signs_in_as: "Aster アドレス: {{email}}",
     workspace_title: "{{name}}のワークスペース | Aster Mail",
     create_folder: "フォルダを作成",
     create_label: "ラベルを作成",
@@ -4721,6 +4722,13 @@ export const ja = {
     default_sender_description:
       "新しいメッセージはこのアドレスから送信されます。返信には、メッセージが届いたアドレスが使われます。",
     default_sender_no_addresses: "ほかのアドレスがありません",
+    display_address_title: "表示アドレス",
+    display_address_description: "エイリアスまたはドメインのアドレスをアカウントに表示します。",
+    display_address_info:
+      "アカウントに表示するエイリアスまたはドメインのアドレスを選択します。サインインには引き続き Aster アドレスを使います。Supernova プランと Family プランで利用できます。",
+    display_address_no_addresses: "表示アドレスを選ぶには、エイリアスまたはカスタムドメインのアドレスを追加してください。",
+    display_address_locked_description: "Supernova プランと Family プランで利用できます。",
+    display_address_owner_only: "表示アドレスを選択できるのは Family プランの所有者のみです。",
     compose_defaults_title: "デフォルトの書式",
     compose_defaults_description:
       "新規メッセージ、返信、転送を書き始めるときの見た目を選択します。",
@@ -9098,6 +9106,7 @@ export const ja = {
     plan_required_for_early_access: "早期アクセスに{{plan}}プランが必要です",
     plan_required_for_receipt_tracking: "領収書と配送の追跡に{{plan}}プランが必要です",
     plan_required_for_primary_renames: "メインアドレスの変更に{{plan}}プランが必要です",
+    plan_required_for_display_address: "表示アドレスを選ぶには {{plan}} プランが必要です",
     plan_required_for_sender_pinning: "差出人の固定に{{plan}}プランが必要です",
     plan_required_for_reverse_contacts: "リバース連絡先を増やすには{{plan}}プランが必要です",
     upgrade_perk_aliases: "より多くのエイリアスとカスタムドメイン",
@@ -13266,6 +13275,7 @@ export const ja = {
     reply_include_quoted: "引用テキストを含める, 引用, 引用テキスト, 元のメッセージ, 返信",
     reply_prefix_subject: "件名にRe:を付ける, Re, 件名の接頭辞, 返信の件名",
     default_sender_title: "デフォルトの差出人, 差出人アドレス, 送信者として送信, エイリアス, ID",
+    display_address_title: "表示アドレス, 表示されるアドレス, アカウントのアドレス, カスタムドメイン, エイリアス",
     build_info: "ビルド情報, バージョン, ビルド, リリース, ビルド番号",
     session_account: "セッションとアカウント, セッション, アカウントID, デバッグセッション",
     performance: "パフォーマンス, メモリ, 速度, 指標",

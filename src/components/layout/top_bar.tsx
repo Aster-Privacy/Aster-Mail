@@ -465,6 +465,11 @@ function top_bar_base({
               <p className="text-[var(--text-muted)]">
                 {primary_identity.email || account_email}
               </p>
+              {primary_identity.is_custom && account_email && (
+                <p className="text-[var(--text-muted)]">
+                  {t("common.signs_in_as", { email: account_email })}
+                </p>
+              )}
             </div>
           )}
         </div>

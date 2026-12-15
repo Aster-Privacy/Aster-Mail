@@ -150,6 +150,7 @@ export const en: Translations = {
     app_you_are_here: "You're here",
     app_description_calendar: "End-to-end encrypted calendar",
     aster_account: "My Aster account",
+    signs_in_as: "Aster address: {{email}}",
     workspace_title: "{{name}}'s workspace | Aster Mail",
     create_folder: "Create folder",
     create_label: "Create label",
@@ -3749,6 +3750,17 @@ export const en: Translations = {
     default_sender_description:
       "New messages start from this address. Replies use the address the message was sent to.",
     default_sender_no_addresses: "No other addresses",
+    display_address_title: "Display address",
+    display_address_description:
+      "Show an alias or domain address on your account.",
+    display_address_info:
+      "Choose the alias or domain address your account shows. You still sign in with your Aster address. Available on Supernova and Family plans.",
+    display_address_no_addresses:
+      "Add an alias or a custom domain address to choose a display address.",
+    display_address_locked_description:
+      "Available on Supernova and Family plans.",
+    display_address_owner_only:
+      "Only the Family plan owner can choose a display address.",
     compose_defaults_title: "Default formatting",
     compose_defaults_description:
       "Choose how new messages, replies, and forwards look when you start writing.",
@@ -5477,6 +5489,7 @@ export const en: Translations = {
     plan_required_for_early_access: "{{plan}} plan required for early access",
     plan_required_for_receipt_tracking: "{{plan}} plan required for receipt and shipping tracking",
     plan_required_for_primary_renames: "{{plan}} plan required for changing your primary address",
+    plan_required_for_display_address: "{{plan}} plan required for choosing a display address",
     plan_required_for_sender_pinning: "{{plan}} plan required for sender pinning",
     plan_required_for_reverse_contacts: "{{plan}} plan required for more reverse contacts",
     upgrade_modal_description_specific:
@@ -13275,6 +13288,7 @@ export const en: Translations = {
     reply_include_quoted: "quote, quoted text, original message, reply",
     reply_prefix_subject: "re, subject prefix, reply subject",
     default_sender_title: "default sender, from address, send as, alias, identity",
+    display_address_title: "display address, shown address, account address, custom domain, alias, header",
     build_info: "version, build, release, build number",
     session_account: "session, account id, debug session",
     performance: "performance, memory, speed, metrics",

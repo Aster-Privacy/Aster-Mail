@@ -44,6 +44,7 @@ import { clear_attachment_keys } from "@/services/crypto/inbound_attachment_keys
 import { clear_unreadable_attachment_rows } from "@/services/crypto/attachment_crypto";
 import { clear_all_ratchet_states } from "@/services/crypto/ratchet_state_store";
 import { clear_preferred_sender_local } from "@/lib/preferred_sender";
+import { clear_display_address_local } from "@/lib/display_address_preference";
 import { clear_search_index } from "@/hooks/use_search";
 import { clear_never_correct_terms } from "@/services/search/spelling";
 import { clear_undo_send_state } from "@/hooks/use_undo_send";
@@ -128,6 +129,7 @@ export async function clear_account_scoped_caches(
   clear_never_correct_terms();
   clear_recovery_email_cache();
   clear_preferred_sender_local();
+  clear_display_address_local();
   clear_preferences_cache();
   clear_category_index_memory();
   reset_opened_mail_scope();

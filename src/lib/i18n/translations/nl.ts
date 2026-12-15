@@ -254,6 +254,7 @@ export const nl = {
     app_you_are_here: "Je bent hier",
     app_description_calendar: "End-to-end versleutelde agenda",
     aster_account: "Mijn Aster-account",
+    signs_in_as: "Aster-adres: {{email}}",
     workspace_title: "Werkruimte van {{name}} | Aster Mail",
     create_folder: "Map aanmaken",
     create_label: "Label aanmaken",
@@ -6911,6 +6912,15 @@ export const nl = {
     default_sender_description:
       "Nieuwe berichten vertrekken vanaf dit adres. Antwoorden gebruiken het adres waarnaar het bericht is verstuurd.",
     default_sender_no_addresses: "Geen andere adressen",
+    display_address_title: "Weergaveadres",
+    display_address_description: "Toon een alias of domeinadres op je account.",
+    display_address_info:
+      "Kies de alias of het domeinadres dat je account toont. Je logt nog steeds in met je Aster-adres. Beschikbaar met Supernova en Family.",
+    display_address_no_addresses:
+      "Voeg een alias of een adres van een eigen domein toe om een weergaveadres te kiezen.",
+    display_address_locked_description: "Beschikbaar met Supernova en Family.",
+    display_address_owner_only:
+      "Alleen de eigenaar van het Family-abonnement kan een weergaveadres kiezen.",
     compose_defaults_title: "Standaardopmaak",
     compose_defaults_description:
       "Kies hoe nieuwe berichten, antwoorden en doorgestuurde berichten eruitzien wanneer je begint te schrijven.",
@@ -9390,6 +9400,7 @@ export const nl = {
     plan_required_for_early_access: "Abonnement {{plan}} vereist voor vroege toegang",
     plan_required_for_receipt_tracking: "Abonnement {{plan}} vereist voor het volgen van bonnen en zendingen",
     plan_required_for_primary_renames: "Abonnement {{plan}} vereist om je hoofdadres te wijzigen",
+    plan_required_for_display_address: "{{plan}}-abonnement vereist om een weergaveadres te kiezen",
     plan_required_for_sender_pinning: "Abonnement {{plan}} vereist voor het vastzetten van afzenders",
     plan_required_for_reverse_contacts: "Abonnement {{plan}} vereist voor meer omgekeerde contacten",
     upgrade_perk_aliases: "Meer e-mailaliassen",
@@ -13558,6 +13569,7 @@ export const nl = {
     reply_include_quoted: "citaat, geciteerde tekst, oorspronkelijk bericht, beantwoorden",
     reply_prefix_subject: "re, onderwerpvoorvoegsel, antwoordonderwerp, Re: toevoegen",
     default_sender_title: "standaardafzender, van-adres, verzenden als, alias, identiteit",
+    display_address_title: "weergaveadres, getoond adres, accountadres, eigen domein, alias",
     build_info: "versie, build, release, buildnummer",
     session_account: "sessie, account-id, debugsessie",
     performance: "prestaties, geheugen, snelheid, statistieken",

@@ -148,6 +148,7 @@ export interface User {
   profile_color?: string;
   profile_picture?: string;
   is_paid_plan?: boolean;
+  display_email?: string | null;
 }
 
 export interface StoredAccount {
@@ -822,6 +823,8 @@ function merge_user(base: User, updates: Partial<User>): User {
     key("profile_picture", updates.profile_picture);
   if (updates.is_paid_plan !== undefined)
     key("is_paid_plan", updates.is_paid_plan);
+  if (updates.display_email !== undefined)
+    key("display_email", updates.display_email);
 
   return result;
 }
@@ -847,6 +850,24 @@ export async function set_account_plan_flag(
     if (!account || account.user.is_paid_plan === is_paid_plan) return false;
 
     account.user = { ...account.user, is_paid_plan };
+    await save_accounts_data(data);
+
+    return true;
+  });
+}
+
+export async function set_account_display_email(
+  account_id: string,
+  display_email: string | null,
+): Promise<boolean> {
+  return serialize_account_write(async () => {
+    const data = await get_accounts_data_async();
+    const account = data.accounts.find((a) => a.id === account_id);
+
+    if (!account) return false;
+    if ((account.user.display_email ?? null) === display_email) return false;
+
+    account.user = { ...account.user, display_email };
     await save_accounts_data(data);
 
     return true;

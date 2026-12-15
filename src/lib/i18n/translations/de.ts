@@ -168,6 +168,7 @@ export const de = {
     app_you_are_here: "Du bist hier",
     app_description_calendar: "Ende-zu-Ende-verschlüsselter Kalender",
     aster_account: "Mein Aster-Konto",
+    signs_in_as: "Aster-Adresse: {{email}}",
     workspace_title: "Workspace von {{name}} | Aster Mail",
     create_folder: "Ordner erstellen",
     create_label: "Label erstellen",
@@ -6937,6 +6938,16 @@ export const de = {
     default_sender_description:
       "Neue Nachrichten starten mit dieser Adresse. Antworten verwenden die Adresse, an die die Nachricht gesendet wurde.",
     default_sender_no_addresses: "Keine weiteren Adressen",
+    display_address_title: "Anzeigeadresse",
+    display_address_description:
+      "Zeigen Sie einen Alias oder eine Domain-Adresse in Ihrem Konto an.",
+    display_address_info:
+      "Wählen Sie den Alias oder die Domain-Adresse, die Ihr Konto anzeigt. Sie melden sich weiterhin mit Ihrer Aster-Adresse an. Verfügbar mit Supernova und Family.",
+    display_address_no_addresses:
+      "Fügen Sie einen Alias oder eine Adresse einer eigenen Domain hinzu, um eine Anzeigeadresse zu wählen.",
+    display_address_locked_description: "Verfügbar mit Supernova und Family.",
+    display_address_owner_only:
+      "Nur die Inhaberin oder der Inhaber des Family-Tarifs kann eine Anzeigeadresse auswählen.",
     compose_defaults_title: "Standardformatierung",
     compose_defaults_description:
       "Legen Sie fest, wie neue Nachrichten, Antworten und Weiterleitungen aussehen, wenn Sie mit dem Schreiben beginnen.",
@@ -9368,6 +9379,7 @@ export const de = {
     plan_required_for_early_access: "Tarif {{plan}} erforderlich für frühen Zugang",
     plan_required_for_receipt_tracking: "Tarif {{plan}} erforderlich für Beleg- und Sendungsverfolgung",
     plan_required_for_primary_renames: "Tarif {{plan}} erforderlich, um Ihre Hauptadresse zu ändern",
+    plan_required_for_display_address: "{{plan}}-Tarif für eine Anzeigeadresse erforderlich",
     plan_required_for_sender_pinning: "Tarif {{plan}} erforderlich für Absenderbindung",
     plan_required_for_reverse_contacts: "Tarif {{plan}} erforderlich für mehr Rückkontakte",
     upgrade_perk_aliases: "Mehr Aliase und benutzerdefinierte Domains",
@@ -13731,6 +13743,7 @@ export const de = {
     reply_include_quoted: "Zitierten Text einfügen, Zitat, zitierter Text, Originalnachricht, Antwort",
     reply_prefix_subject: "Re: zum Betreff hinzufügen, Re, AW, Betreffpräfix, Antwortbetreff",
     default_sender_title: "Standardabsender, Absenderadresse, senden als, Alias, Identität",
+    display_address_title: "Anzeigeadresse, angezeigte Adresse, Kontoadresse, eigene Domain, Alias",
     build_info: "Build-Info, Version, Build, Release, Build-Nummer",
     session_account: "Sitzung und Konto, Sitzung, Konto-ID, Debug-Sitzung",
     performance: "Leistung, Speicher, Arbeitsspeicher, Geschwindigkeit, Metriken",

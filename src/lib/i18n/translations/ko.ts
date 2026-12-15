@@ -300,6 +300,7 @@ export const ko = {
     app_you_are_here: "사용 중",
     app_description_calendar: "종단 간 암호화 캘린더",
     aster_account: "내 Aster 계정",
+    signs_in_as: "Aster 주소: {{email}}",
     workspace_title: "{{name}}의 워크스페이스 | Aster Mail",
     create_folder: "폴더 만들기",
     create_label: "라벨 만들기",
@@ -4779,6 +4780,13 @@ export const ko = {
     default_sender_description:
       "새 메일은 이 주소에서 시작합니다. 답장에는 메일을 받은 주소를 사용합니다.",
     default_sender_no_addresses: "다른 주소 없음",
+    display_address_title: "표시 주소",
+    display_address_description: "계정에 별칭이나 도메인 주소를 표시합니다.",
+    display_address_info:
+      "계정에 표시할 별칭이나 도메인 주소를 선택합니다. 로그인은 계속 Aster 주소로 합니다. Supernova 및 Family 요금제에서 사용할 수 있습니다.",
+    display_address_no_addresses: "표시 주소를 선택하려면 별칭이나 맞춤 도메인 주소를 추가하세요.",
+    display_address_locked_description: "Supernova 및 Family 요금제에서 사용할 수 있습니다.",
+    display_address_owner_only: "Family 요금제 소유자만 표시 주소를 선택할 수 있습니다.",
     compose_defaults_title: "기본 서식",
     compose_defaults_description:
       "새 메시지, 답장, 전달을 쓰기 시작할 때의 모양을 선택하세요.",
@@ -8558,6 +8566,7 @@ export const ko = {
     plan_required_for_early_access: "얼리 액세스에 {{plan}} 플랜 필요",
     plan_required_for_receipt_tracking: "영수증 및 배송 추적에 {{plan}} 플랜 필요",
     plan_required_for_primary_renames: "기본 주소 변경에 {{plan}} 플랜 필요",
+    plan_required_for_display_address: "표시 주소를 선택하려면 {{plan}} 요금제가 필요합니다",
     plan_required_for_sender_pinning: "발신자 고정에 {{plan}} 플랜 필요",
     plan_required_for_reverse_contacts: "역방향 연락처를 늘리려면 {{plan}} 플랜 필요",
     upgrade_modal_description_specific:
@@ -13052,6 +13061,7 @@ export const ko = {
     reply_include_quoted: "인용문 포함, 인용, 인용된 텍스트, 원본 메시지, 답장",
     reply_prefix_subject: "제목에 Re: 추가, Re, 제목 접두사, 답장 제목",
     default_sender_title: "기본 발신자, 보낸 사람 주소, 다른 이름으로 보내기, 별칭, ID",
+    display_address_title: "표시 주소, 계정 주소, 사용자 지정 도메인, 별칭",
     build_info: "빌드 정보, 버전, 빌드, 릴리스, 빌드 번호",
     session_account: "세션 및 계정, 세션, 계정 ID, 디버그 세션",
     performance: "성능, 메모리, 속도, 지표",

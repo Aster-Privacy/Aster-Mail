@@ -2135,6 +2135,7 @@ const settings_id_additional = {
     "Paket {{plan}} diperlukan untuk pelacakan tanda terima dan pengiriman",
   plan_required_for_primary_renames:
     "Paket {{plan}} diperlukan untuk mengubah alamat utama",
+  plan_required_for_display_address: "Paket {{plan}} diperlukan untuk memilih alamat tampilan",
   plan_required_for_sender_pinning:
     "Paket {{plan}} diperlukan untuk menyematkan pengirim",
   plan_required_for_reverse_contacts:
@@ -6562,6 +6563,7 @@ export const id: Translations = {
     app_description_mail: "Email terenkripsi ujung ke ujung",
     app_description_calendar: "Kalender terenkripsi ujung ke ujung",
     aster_account: "Akun Aster saya",
+    signs_in_as: "Alamat Aster: {{email}}",
     workspace_title: "Ruang kerja {{name}} | Aster Mail",
     create_folder: "Buat folder",
     create_label: "Buat label",
@@ -11437,6 +11439,10 @@ export const id: Translations = {
       "re, subject prefix, reply subject",
       "re, awalan subjek, subjek balasan",
     ),
+    display_address_title: with_id_keywords(
+      "display address, shown address, account address, custom domain, alias",
+      "alamat tampilan, alamat yang ditampilkan, alamat akun, domain khusus, alias",
+    ),
     default_sender_title: with_id_keywords(
       "default sender, from address, send as, alias, identity",
       "pengirim default, alamat dari, kirim sebagai, alias, identitas",
@@ -13383,6 +13389,17 @@ export const id: Translations = {
     default_sender_description:
       "Pesan baru dimulai dari alamat ini. Balasan menggunakan alamat yang menerima pesan.",
     default_sender_no_addresses: "Tidak ada alamat lain",
+    display_address_title: "Alamat tampilan",
+    display_address_description:
+      "Tampilkan alias atau alamat domain di akun Anda.",
+    display_address_info:
+      "Pilih alias atau alamat domain yang ditampilkan akun Anda. Anda tetap masuk dengan alamat Aster Anda. Tersedia di paket Supernova dan Family.",
+    display_address_no_addresses:
+      "Tambahkan alias atau alamat domain kustom untuk memilih alamat tampilan.",
+    display_address_locked_description:
+      "Tersedia di paket Supernova dan Family.",
+    display_address_owner_only:
+      "Hanya pemilik paket Family yang dapat memilih alamat tampilan.",
     compose_defaults_title: "Pemformatan default",
     compose_defaults_description:
       "Pilih tampilan pesan baru, balasan, dan email terusan saat mulai ditulis.",

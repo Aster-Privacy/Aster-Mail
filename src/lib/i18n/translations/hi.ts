@@ -148,6 +148,7 @@ export const hi = {
     app_you_are_here: "आप यहाँ हैं",
     app_description_calendar: "एंड-टू-एंड एन्क्रिप्टेड कैलेंडर",
     aster_account: "मेरा Aster खाता",
+    signs_in_as: "Aster पता: {{email}}",
     workspace_title: "{{name}} का वर्कस्पेस | Aster Mail",
     create_folder: "फ़ोल्डर बनाएं",
     create_label: "लेबल बनाएं",
@@ -3840,6 +3841,15 @@ export const hi = {
     default_sender_description:
       "नए संदेश इसी पते से शुरू होते हैं। उत्तर उसी पते का उपयोग करते हैं जिस पर संदेश आया था।",
     default_sender_no_addresses: "कोई अन्य पता नहीं",
+    display_address_title: "प्रदर्शित पता",
+    display_address_description: "अपने खाते पर कोई उपनाम या डोमेन पता दिखाएं।",
+    display_address_info:
+      "वह उपनाम या डोमेन पता चुनें जो आपका खाता दिखाता है। आप अब भी अपने Aster पते से साइन इन करते हैं। Supernova और Family प्लान पर उपलब्ध।",
+    display_address_no_addresses:
+      "प्रदर्शित पता चुनने के लिए कोई उपनाम या कस्टम डोमेन पता जोड़ें।",
+    display_address_locked_description: "Supernova और Family प्लान पर उपलब्ध।",
+    display_address_owner_only:
+      "केवल Family प्लान का मालिक ही डिस्प्ले पता चुन सकता है।",
     compose_defaults_title: "डिफ़ॉल्ट फ़ॉर्मैटिंग",
     compose_defaults_description:
       "चुनें कि लिखना शुरू करने पर नए संदेश, जवाब और फ़ॉरवर्ड कैसे दिखें।",
@@ -5581,6 +5591,7 @@ export const hi = {
     plan_required_for_early_access: "अर्ली एक्सेस के लिए {{plan}} प्लान आवश्यक",
     plan_required_for_receipt_tracking: "रसीद और शिपिंग ट्रैकिंग के लिए {{plan}} प्लान आवश्यक",
     plan_required_for_primary_renames: "अपना प्राथमिक पता बदलने के लिए {{plan}} प्लान आवश्यक",
+    plan_required_for_display_address: "प्रदर्शित पता चुनने के लिए {{plan}} प्लान आवश्यक है",
     plan_required_for_sender_pinning: "प्रेषक पिनिंग के लिए {{plan}} प्लान आवश्यक",
     plan_required_for_reverse_contacts: "अधिक रिवर्स संपर्कों के लिए {{plan}} प्लान आवश्यक",
     upgrade_modal_description_specific:
@@ -13330,6 +13341,7 @@ export const hi = {
     reply_include_quoted: "उद्धृत टेक्स्ट शामिल करें, उद्धरण, उद्धृत टेक्स्ट, मूल संदेश, जवाब",
     reply_prefix_subject: "विषय में Re जोड़ें, re, विषय उपसर्ग, जवाब का विषय",
     default_sender_title: "डिफ़ॉल्ट प्रेषक, प्रेषक पता, इस रूप में भेजें, उपनाम, पहचान",
+    display_address_title: "प्रदर्शित पता, खाते का पता, कस्टम डोमेन, उपनाम",
     build_info: "बिल्ड जानकारी, वर्शन, बिल्ड, रिलीज़, बिल्ड नंबर",
     session_account: "सेशन और खाता, सेशन, खाता आईडी, डीबग सेशन",
     performance: "प्रदर्शन, मेमोरी, गति, मेट्रिक्स",

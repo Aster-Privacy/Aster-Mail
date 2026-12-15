@@ -140,6 +140,7 @@ import { ensure_pgp_key_published } from "@/services/crypto/ensure_pgp_key_publi
 import { prime_server_recovery_email } from "@/services/api/recovery_email";
 import { connection_store } from "@/services/routing/connection_store";
 import { load_preferred_sender_from_server } from "@/lib/preferred_sender";
+import { load_display_address_from_server } from "@/lib/display_address_preference";
 import { show_toast } from "@/components/toast/simple_toast";
 import { hard_redirect } from "@/lib/hard_redirect";
 import {
@@ -849,6 +850,9 @@ export function use_auth_account_state() {
           load_preferred_sender_from_server().catch((caught) =>
             ignore_error("contexts/auth/use_auth_account_state:init", caught),
           );
+          load_display_address_from_server().catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:init", caught),
+          );
           sync_client.connect().catch((e) => {
             safe_log_error(e);
           });
@@ -1325,6 +1329,9 @@ export function use_auth_account_state() {
         load_preferred_sender_from_server().catch((caught) =>
           ignore_error("contexts/auth/use_auth_account_state:init", caught),
         );
+        load_display_address_from_server().catch((caught) =>
+          ignore_error("contexts/auth/use_auth_account_state:init", caught),
+        );
         sync_client.connect().catch((e) => {
           safe_log_error(e);
         });
@@ -1508,6 +1515,9 @@ export function use_auth_account_state() {
             ),
           );
         load_preferred_sender_from_server().catch((caught) =>
+          ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+        );
+        load_display_address_from_server().catch((caught) =>
           ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
         );
         sync_client.connect().catch((e) => {
