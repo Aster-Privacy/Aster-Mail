@@ -68,6 +68,7 @@ import { HolidayOfferHero } from "@/components/upgrade/holiday_offer_hero";
 import {
   GiftPlanPicker,
   gift_campaign_plan_codes,
+  gift_offer_end_date,
   gift_plan_tier,
   gift_price_labels,
   use_gift_selection,
@@ -356,10 +357,7 @@ export function SpecialOfferModal() {
   const selected_gift_labels = selected_gift_plan
     ? gift_price_labels(selected_gift_plan, gift_term, gift_percent_off)
     : null;
-  const hero_plan_name =
-    is_gift_mode && selected_gift_tier
-      ? selected_gift_tier.name
-      : offer_tier.name;
+  const gift_ends_on = gift_offer_end_date(status);
   const is_family_plan = selected_plan === "duo" || selected_plan === "family";
   const is_covered = offer_checkout.covers(selected_plan, interval);
   const is_plan_list = plan_codes.length > 1;
@@ -604,10 +602,11 @@ export function SpecialOfferModal() {
         {show_holiday_hero ? (
           <HolidayOfferHero
             duration_months={duration_months}
+            ends_on={is_gift_mode ? gift_ends_on : null}
             is_gift={is_gift_mode}
             on_ready={() => set_is_hero_loaded(true)}
             percent_off={is_gift_mode ? gift_percent_off : percent_off}
-            plan_name={hero_plan_name}
+            plan_name={is_gift_mode ? undefined : offer_tier.name}
           />
         ) : (
           <div
@@ -642,24 +641,6 @@ export function SpecialOfferModal() {
         </button>
 
         <div className="px-6 pb-6 pt-5">
-          <ModalTitle className="text-[22px] font-semibold leading-[1.2] tracking-[-0.015em] text-txt-primary">
-            {is_gift_mode
-              ? t("settings.holiday_gift_title", {
-                  percent: String(gift_percent_off),
-                })
-              : is_holiday
-                ? t("settings.holiday_offer_title", {
-                    percent: String(percent_off),
-                    months: String(duration_months),
-                  })
-                : is_black_friday
-                  ? t("settings.special_offer_black_friday_title", {
-                      percent: String(percent_off),
-                      months: String(duration_months),
-                    })
-                  : t(fallback_copy.title_key, fallback_copy.params)}
-          </ModalTitle>
-
           {can_gift && !is_gift_only && (
             <div
               aria-label={t("settings.holiday_offer_mode_label")}
@@ -667,6 +648,7 @@ export function SpecialOfferModal() {
               role="group"
             >
               <Segmented
+                neutral
                 on_change={(next: offer_mode) => set_mode(next)}
                 options={[
                   { id: "self", label: t("settings.holiday_offer_for_me") },
@@ -677,14 +659,35 @@ export function SpecialOfferModal() {
             </div>
           )}
 
+          <div className="flex items-center gap-1.5">
+            <ModalTitle className="text-[22px] font-semibold leading-[1.2] tracking-[-0.015em] text-txt-primary">
+              {is_gift_mode
+                ? t("settings.gift_modal_title")
+                : is_holiday
+                  ? t("settings.holiday_offer_title", {
+                      percent: String(percent_off),
+                      months: String(duration_months),
+                    })
+                  : is_black_friday
+                    ? t("settings.special_offer_black_friday_title", {
+                        percent: String(percent_off),
+                        months: String(duration_months),
+                      })
+                    : t(fallback_copy.title_key, fallback_copy.params)}
+            </ModalTitle>
+          </div>
+
           {(is_seasonal || is_gift_mode) && (
             <>
-              <p className="mt-2 text-[13px] leading-relaxed text-txt-secondary">
+              <p
+                className={
+                  is_gift_mode
+                    ? "mt-1 text-[13px] leading-5 text-txt-secondary"
+                    : "mt-2 text-[13px] leading-relaxed text-txt-secondary"
+                }
+              >
                 {is_gift_mode
-                  ? t("settings.holiday_gift_body", {
-                      percent: String(gift_percent_off),
-                      term: gift_term_label,
-                    })
+                  ? t("settings.gift_recipient_benefit")
                   : t(
                       is_holiday
                         ? "settings.holiday_offer_body"
@@ -695,7 +698,7 @@ export function SpecialOfferModal() {
                       },
                     )}
               </p>
-              {status?.ends_at && (
+              {!is_gift_mode && status?.ends_at && (
                 <OfferCountdown
                   class_name="mt-2 block text-[12px] font-medium text-txt-tertiary"
                   ends_at={status.ends_at}
@@ -832,7 +835,7 @@ export function SpecialOfferModal() {
             </>
           )}
 
-          {!is_gift_only && (
+          {!is_gift_mode && (
             <div className="mt-4">
               <button
                 aria-controls="special_offer_why_body"
@@ -872,15 +875,14 @@ export function SpecialOfferModal() {
                 onClick={() => void give_gift()}
               >
                 <GiftIcon aria-hidden="true" className="h-[18px] w-[18px]" />
-                {t("settings.holiday_gift_cta", {
+                {t("settings.gift_cta_full", {
                   plan: selected_gift_tier.name,
+                  term: gift_term_label,
                   price: selected_gift_labels.offer,
                 })}
               </Button>
-              <p className="mt-4 text-center text-[12px] leading-relaxed text-txt-tertiary">
-                {t("settings.holiday_gift_fine_print", {
-                  term: gift_term_label,
-                })}
+              <p className="mt-2 text-center text-[12px] leading-relaxed text-txt-tertiary">
+                {t("settings.gift_how_it_works")}
               </p>
             </>
           )}
@@ -922,12 +924,14 @@ export function SpecialOfferModal() {
             </p>
           )}
 
-          <p className="mt-2 text-center text-[12px] leading-relaxed text-txt-tertiary">
-            {t("settings.special_offer_prices_in_usd")}
-          </p>
+          {!is_gift_mode && (
+            <p className="mt-2 text-center text-[12px] leading-relaxed text-txt-tertiary">
+              {t("settings.special_offer_prices_in_usd")}
+            </p>
+          )}
 
           <button
-            className="mt-3.5 w-full text-center text-[12px] text-txt-secondary underline underline-offset-2 transition-colors hover:text-txt-primary disabled:pointer-events-none disabled:opacity-50"
+            className={`${is_gift_mode ? "mt-4" : "mt-3.5"} w-full text-center text-[12px] text-txt-secondary underline underline-offset-2 transition-colors hover:text-txt-primary disabled:pointer-events-none disabled:opacity-50`}
             disabled={is_accepting}
             type="button"
             onClick={dismiss_forever}

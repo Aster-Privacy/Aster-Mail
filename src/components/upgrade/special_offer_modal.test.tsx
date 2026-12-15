@@ -73,12 +73,18 @@ vi.mock("@/components/upgrade/holiday_offer_hero", async () => {
   const { useEffect } = await vi.importActual<typeof import("react")>("react");
 
   return {
-    HolidayOfferHero: ({ on_ready }: { on_ready?: () => void }) => {
+    HolidayOfferHero: ({
+      on_ready,
+      ends_on,
+    }: {
+      on_ready?: () => void;
+      ends_on?: string | null;
+    }) => {
       useEffect(() => {
         on_ready?.();
       }, [on_ready]);
 
-      return null;
+      return ends_on ? <p data-testid="hero_ends">{ends_on}</p> : null;
     },
   };
 });
@@ -645,10 +651,29 @@ describe("SpecialOfferModal gifts", () => {
     expect(get_special_offer_snapshot().is_open).toBe(true);
     expect(text).not.toContain("settings.holiday_offer_for_me");
     expect(text).not.toContain("settings.holiday_offer_as_gift");
-    expect(text).toContain("settings.holiday_gift_title");
-    expect(text).toContain("settings.holiday_gift_cta");
+    expect(text).toContain("settings.gift_modal_title");
+    expect(text).toContain("settings.gift_recipient_benefit");
+    expect(text).toContain("settings.gift_cta_full");
+    expect(text).toContain("settings.gift_how_it_works");
+    expect(text).not.toContain("settings.gift_support_line");
     expect(text).not.toContain("settings.special_offer_cta");
     expect(text).toContain("usd:5219");
+  });
+
+  it("shows the gift offer end date", async () => {
+    h.plan_code = "nova";
+    h.status = {
+      status: { ...GIFT_STATUS, ends_at: "2099-01-04T07:59:59Z" },
+      is_loaded: true,
+    };
+    await open_then_mount();
+
+    expect(
+      document.body.querySelector('[data-testid="hero_ends"]')?.textContent,
+    ).toBeTruthy();
+    expect(document.body.textContent).not.toContain(
+      "settings.gift_offer_ends_on",
+    );
   });
 
   it("keeps both options for a free user", async () => {
@@ -676,7 +701,7 @@ describe("SpecialOfferModal gifts", () => {
     expect(document.body.textContent).toContain("settings.gift_star_min_term");
     expect(document.body.textContent).toContain("usd:539");
 
-    await click_button_with_text("settings.holiday_gift_cta");
+    await click_button_with_text("settings.gift_cta_full");
     expect(h.open_gift_checkout).toHaveBeenCalledWith("nova", 1);
   });
 

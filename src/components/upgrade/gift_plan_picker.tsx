@@ -20,6 +20,7 @@
 import type { SpecialOfferStatus } from "@/services/api/offers";
 
 import { useCallback, useState } from "react";
+import { IslandRow, IslandSection } from "@aster/ui";
 
 import { Segmented } from "@/components/settings/billing/plan_card";
 import {
@@ -38,6 +39,8 @@ import {
   gift_term_price_cents,
 } from "@/lib/gift_checkout";
 import { SPECIAL_OFFER_BILLED_CURRENCY } from "@/lib/special_offer";
+import { checkout_tier_highlights } from "@/components/settings/billing/checkout_highlights";
+import { app_locale } from "@/utils/date_format";
 
 export const GIFT_PLAN_ORDER = ["star", "nova", "supernova", "duo", "family"];
 
@@ -85,6 +88,126 @@ export function gift_price_labels(
       SPECIAL_OFFER_BILLED_CURRENCY,
     ),
   };
+}
+
+const GIFT_OFFER_TIME_ZONE = "America/Los_Angeles";
+
+export function gift_offer_end_date(
+  status:
+    Pick<SpecialOfferStatus, "gift_ends_at" | "ends_at"> | null | undefined,
+) {
+  const ends_at = status?.gift_ends_at ?? status?.ends_at;
+
+  if (!ends_at) return null;
+
+  const ends_ms = Date.parse(ends_at);
+
+  if (Number.isNaN(ends_ms) || ends_ms <= Date.now()) return null;
+
+  return new Intl.DateTimeFormat(app_locale(), {
+    month: "long",
+    day: "numeric",
+    timeZone: GIFT_OFFER_TIME_ZONE,
+  }).format(new Date(ends_ms));
+}
+
+type translate = ReturnType<typeof use_i18n>["t"];
+
+function row_label(text: string): string {
+  const trimmed = text.trim();
+
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
+
+export interface GiftFeatureRow {
+  value?: string;
+  label: string;
+}
+
+export function gift_plan_features(
+  code: string,
+  t: translate,
+): GiftFeatureRow[] {
+  const shared: GiftFeatureRow[] = [
+    { label: t("settings.f_e2ee") },
+    { label: t("settings.f_zero_knowledge") },
+  ];
+
+  if (code === "duo" || code === "family") {
+    const is_duo = code === "duo";
+
+    return [
+      {
+        label: t(
+          is_duo
+            ? "settings.family_feat_members_2"
+            : "settings.family_feat_members_6",
+        ),
+      },
+      {
+        label: t(
+          is_duo
+            ? "settings.family_feat_pool_1tb"
+            : "settings.family_feat_pool_3tb",
+        ),
+      },
+      {
+        label: t(
+          is_duo
+            ? "settings.family_feat_everything_nova"
+            : "settings.family_feat_everything_supernova",
+        ),
+      },
+      ...shared,
+    ];
+  }
+
+  const tier = checkout_tier_highlights(code);
+
+  if (!tier) return [];
+
+  const unlimited = t("settings.unlimited");
+
+  return [
+    {
+      value: tier.storage,
+      label: row_label(t("settings.plan_f_storage", { value: "" })),
+    },
+    {
+      value: tier.aliases ?? unlimited,
+      label: row_label(t("settings.plan_f_aliases", { value: "" })),
+    },
+    {
+      value: tier.domains ?? unlimited,
+      label: row_label(t("settings.plan_f_domains", { value: "" })),
+    },
+    {
+      value: tier.attachments,
+      label: row_label(t("settings.attachments_suffix")),
+    },
+    ...shared,
+    { label: t("settings.plan_f_imap_smtp_bridge") },
+    { label: t("settings.plan_f_support_priority") },
+  ];
+}
+
+export function GiftPlanFeatures({ code }: { code: string }) {
+  const { t } = use_i18n();
+  const tier = gift_plan_tier(code);
+  const rows = gift_plan_features(code, t);
+
+  if (!tier || rows.length === 0) return null;
+
+  return (
+    <IslandSection
+      divided
+      title={t("settings.gift_features_title", { plan: tier.name })}
+    >
+      {rows.map((row) => (
+        <IslandRow key={row.label} label={row.label} value={row.value} />
+      ))}
+    </IslandSection>
+  );
 }
 
 export function use_gift_selection(plan_codes: string[]) {
@@ -140,6 +263,7 @@ export function GiftPlanPicker({
       >
         <Segmented
           compact
+          neutral
           class_name="max-w-none"
           on_change={(next: string) => on_term_change(Number(next) as GiftTerm)}
           options={GIFT_TERMS.map((value) => ({
@@ -150,7 +274,7 @@ export function GiftPlanPicker({
         />
       </div>
       <p
-        className="mt-4 text-[13px] font-medium text-txt-secondary"
+        className="mt-5 text-[13px] font-medium text-txt-secondary"
         id={plan_label_id}
       >
         {t("settings.holiday_gift_choose_plan")}

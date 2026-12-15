@@ -25,7 +25,7 @@ type translate = (
   params?: Record<string, string | number>,
 ) => string;
 
-interface tier_highlights {
+export interface tier_highlights {
   storage: string;
   aliases: string | null;
   domains: string | null;
@@ -52,6 +52,12 @@ const TIER_HIGHLIGHTS: Record<string, tier_highlights> = {
     attachments: "250 MB",
   },
 };
+
+export function checkout_tier_highlights(
+  plan_code: string,
+): tier_highlights | null {
+  return TIER_HIGHLIGHTS[plan_code] ?? null;
+}
 
 export function checkout_highlights(plan_code: string, t: translate): string[] {
   const tier = TIER_HIGHLIGHTS[plan_code];
