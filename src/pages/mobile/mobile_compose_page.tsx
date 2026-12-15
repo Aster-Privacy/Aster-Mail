@@ -510,6 +510,7 @@ function MobileComposePage({
         <RecipientIdentityNotice
           class_name="border-b border-[var(--border-primary)] px-4 py-2"
           is_sending={is_sending || compose.is_scheduling}
+          lane_viewer={compose.lane_viewer}
           recipients={[
             ...compose.recipients.to,
             ...compose.recipients.cc,

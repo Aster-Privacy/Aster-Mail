@@ -53,6 +53,7 @@ import { get_active_translations } from "@/lib/i18n/translations";
 import { resolve_reply_prefix } from "@/lib/reply_defaults";
 import { ignore_error } from "@/lib/ignore_error";
 import { safe_sender_name } from "@/lib/sender_trust_store";
+import { hold_lane_arms } from "@/services/crypto/ratchet_verification_status";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
 import {
   build_reply_subject as build_reply_subject_value,
@@ -126,6 +127,42 @@ export interface MailActionCallbacks {
   on_cancel: () => void;
   on_error?: (error: string) => void;
   on_dispatch?: (thread_token: string | undefined) => void;
+  lane_viewer?: string;
+}
+
+async function with_lane_arm_hold(
+  callbacks: MailActionCallbacks,
+  run: (held: MailActionCallbacks) => Promise<MailActionResult>,
+): Promise<MailActionResult> {
+  const release = hold_lane_arms(callbacks.lane_viewer);
+  const on_error = callbacks.on_error;
+  const held: MailActionCallbacks = {
+    ...callbacks,
+    on_complete: (sent_id?: string) => {
+      release();
+      callbacks.on_complete(sent_id);
+    },
+    on_cancel: () => {
+      release();
+      callbacks.on_cancel();
+    },
+    on_error: (error: string) => {
+      release();
+      on_error?.(error);
+    },
+  };
+  let seals_later = false;
+
+  try {
+    const result = await run(held);
+
+    seals_later =
+      result.success && !!result.queued_id && !result.is_server_queued;
+
+    return result;
+  } finally {
+    if (!seals_later) release();
+  }
 }
 
 function build_reply_subject(original_subject: string): string {
@@ -305,10 +342,20 @@ function track_queue_errors(callbacks: MailActionCallbacks) {
   };
 }
 
-export async function send_reply(
+export function send_reply(
   params: ReplyParams,
   callbacks: MailActionCallbacks,
   undo_send_delay_ms: number = 0,
+): Promise<MailActionResult> {
+  return with_lane_arm_hold(callbacks, (held) =>
+    dispatch_reply(params, held, undo_send_delay_ms),
+  );
+}
+
+async function dispatch_reply(
+  params: ReplyParams,
+  callbacks: MailActionCallbacks,
+  undo_send_delay_ms: number,
 ): Promise<MailActionResult> {
   const { resolve_current_user } = await import("./current_identity");
   const current_user = await resolve_current_user();
@@ -515,11 +562,22 @@ export async function send_reply(
   return { success: true, queued_id, thread_token };
 }
 
-export async function send_forward(
+export function send_forward(
   params: ForwardParams,
   callbacks: MailActionCallbacks,
   undo_send_delay_ms: number = 0,
   show_aster_branding: boolean = true,
+): Promise<MailActionResult> {
+  return with_lane_arm_hold(callbacks, (held) =>
+    dispatch_forward(params, held, undo_send_delay_ms, show_aster_branding),
+  );
+}
+
+async function dispatch_forward(
+  params: ForwardParams,
+  callbacks: MailActionCallbacks,
+  undo_send_delay_ms: number,
+  show_aster_branding: boolean,
 ): Promise<MailActionResult> {
   if (params.recipients.length === 0) {
     const error = get_active_translations().errors.no_recipients;

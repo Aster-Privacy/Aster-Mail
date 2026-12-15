@@ -56,6 +56,7 @@ interface RecipientIdentityNoticeProps {
   recipients: string[];
   class_name?: string;
   is_sending: boolean;
+  lane_viewer?: string;
 }
 
 const LANE_DROP_SEEN_AFTER_MS = 2000;
@@ -105,13 +106,15 @@ export function RecipientIdentityNotice({
   recipients,
   class_name,
   is_sending,
+  lane_viewer,
 }: RecipientIdentityNoticeProps) {
   const { t } = use_i18n();
   const [changed, set_changed] = useState<ChangedRecipient[]>([]);
   const [dismissed, set_dismissed] = useState<Set<string>>(() => new Set());
   const [event_tick, set_event_tick] = useState(0);
   const [has_sent, set_has_sent] = useState(false);
-  const viewer = useId();
+  const own_viewer = useId();
+  const viewer = lane_viewer || own_viewer;
   const is_foreground = useContext(ComposeForegroundContext);
   const notice_ref = useRef<HTMLDivElement>(null);
 

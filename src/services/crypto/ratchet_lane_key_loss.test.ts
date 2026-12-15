@@ -83,6 +83,8 @@ import {
   has_lane_drop,
   arm_lane_drop,
   disarm_lane_drop,
+  hold_lane_arms,
+  LANE_ARM_HOLD_MS,
   mark_lane_drop_seen,
   note_peer_alias,
   note_unbound_opening,
@@ -269,6 +271,87 @@ describe("a pinned recipient whose lane key goes missing", () => {
 
     expect((await send())?.v).toBe(2);
     expect(has_lane_drop(PEER)).toBe(false);
+  });
+
+  it("keeps the acknowledgment while that compose's send is still sealing", async () => {
+    server.lane_key_pins.add(PEER);
+    expect(await send()).toBeUndefined();
+
+    acknowledge_in_compose(PEER);
+    const release = hold_lane_arms("compose-a");
+
+    disarm_lane_drop(PEER, "compose-a");
+    serve_key_again();
+
+    expect((await send())?.v).toBe(2);
+    expect(has_lane_drop(PEER)).toBe(false);
+    release();
+  });
+
+  it("releases a held acknowledgment once that send settles", async () => {
+    server.lane_key_pins.add(PEER);
+    expect(await send()).toBeUndefined();
+
+    acknowledge_in_compose(PEER);
+    const release = hold_lane_arms("compose-a");
+
+    disarm_lane_drop(PEER, "compose-a");
+    release();
+    release();
+    serve_key_again();
+
+    expect((await send())?.v).toBe(2);
+    expect(has_lane_drop(PEER)).toBe(true);
+  });
+
+  it("keeps a held acknowledgment that the same compose armed again", async () => {
+    server.lane_key_pins.add(PEER);
+    expect(await send()).toBeUndefined();
+
+    acknowledge_in_compose(PEER);
+    const release = hold_lane_arms("compose-a");
+
+    disarm_lane_drop(PEER, "compose-a");
+    arm_lane_drop(PEER, "compose-a");
+    release();
+    serve_key_again();
+
+    expect((await send())?.v).toBe(2);
+    expect(has_lane_drop(PEER)).toBe(false);
+  });
+
+  it("does not let another compose's send hold this acknowledgment", async () => {
+    server.lane_key_pins.add(PEER);
+    expect(await send()).toBeUndefined();
+
+    acknowledge_in_compose(PEER);
+    const release = hold_lane_arms("compose-b");
+
+    disarm_lane_drop(PEER, "compose-a");
+    serve_key_again();
+
+    expect((await send())?.v).toBe(2);
+    expect(has_lane_drop(PEER)).toBe(true);
+    release();
+  });
+
+  it("releases a held acknowledgment when a send never settles", async () => {
+    server.lane_key_pins.add(PEER);
+    expect(await send()).toBeUndefined();
+
+    acknowledge_in_compose(PEER);
+    vi.useFakeTimers({
+      now: NOW * 1000,
+      toFake: ["Date", "setTimeout", "clearTimeout"],
+    });
+    hold_lane_arms("compose-a");
+    disarm_lane_drop(PEER, "compose-a");
+    vi.advanceTimersByTime(LANE_ARM_HOLD_MS);
+    clear_vault_from_memory();
+    server.recipient_record = expected.record;
+
+    expect((await send())?.v).toBe(2);
+    expect(has_lane_drop(PEER)).toBe(true);
   });
 
   it("keeps a notice that was seen but not sent from", async () => {

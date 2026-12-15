@@ -1339,6 +1339,7 @@ export function ComposeFormFields({
       <RecipientIdentityNotice
         class_name="px-4 py-2 border-b border-[var(--aster-floating-divider)]"
         is_sending={compose.is_sending || compose.is_scheduling}
+        lane_viewer={compose.lane_viewer}
         recipients={compose_all_recipients}
       />
 

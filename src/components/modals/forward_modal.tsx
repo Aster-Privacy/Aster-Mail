@@ -152,6 +152,7 @@ export function ForwardModal({
               contacts={modal.contacts}
               dispatch_recipients={modal.dispatch_recipients}
               is_sending={modal.is_sending || modal.is_scheduling}
+              lane_viewer={modal.lane_viewer}
               lock_scope={modal.lock_scope}
               email_subject={modal.email_subject}
               ghost_error={modal.ghost_mode.error}

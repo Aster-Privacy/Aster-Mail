@@ -72,8 +72,15 @@ interface LaneDropState {
   armed_by: Set<string>;
 }
 
+interface LaneArmHold {
+  count: number;
+  pending: Map<string, string>;
+}
+
 const MAX_LANE_DROP_VIEWERS = 16;
+export const LANE_ARM_HOLD_MS = 120_000;
 const lane_drops = new Map<string, LaneDropState>();
+const lane_arm_holds = new Map<string, LaneArmHold>();
 const peer_identity_listeners = new Set<() => void>();
 const message_identity_listeners = new Set<() => void>();
 
@@ -241,11 +248,50 @@ export function mark_lane_drop_seen(peer: string, viewer: string): void {
 export function arm_lane_drop(peer: string, viewer: string): void {
   const state = lane_drops.get(event_key(peer));
 
-  if (state && viewer && state.seen_by.has(viewer)) state.armed_by.add(viewer);
+  if (!state || !viewer || !state.seen_by.has(viewer)) return;
+
+  state.armed_by.add(viewer);
+  lane_arm_holds.get(viewer)?.pending.delete(event_key(peer));
 }
 
 export function disarm_lane_drop(peer: string, viewer: string): void {
+  const hold = lane_arm_holds.get(viewer);
+
+  if (hold) {
+    hold.pending.set(event_key(peer), peer);
+
+    return;
+  }
+
   lane_drops.get(event_key(peer))?.armed_by.delete(viewer);
+}
+
+export function hold_lane_arms(
+  viewer: string | null | undefined,
+  max_ms: number = LANE_ARM_HOLD_MS,
+): () => void {
+  if (!viewer) return () => undefined;
+
+  const hold = lane_arm_holds.get(viewer) ?? { count: 0, pending: new Map() };
+
+  hold.count += 1;
+  lane_arm_holds.set(viewer, hold);
+
+  let released = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const release = () => {
+    if (released) return;
+    released = true;
+    clearTimeout(timer);
+    hold.count -= 1;
+    if (hold.count > 0 || lane_arm_holds.get(viewer) !== hold) return;
+
+    lane_arm_holds.delete(viewer);
+    for (const peer of hold.pending.values()) disarm_lane_drop(peer, viewer);
+  };
+  timer = setTimeout(release, max_ms);
+
+  return release;
 }
 
 export function settle_lane_drop(peer: string): void {
@@ -584,6 +630,7 @@ export function clear_ratchet_verification_status(): void {
   peer_identity_events.clear();
   warned_peers.clear();
   lane_drops.clear();
+  lane_arm_holds.clear();
   notify_peer_identity_listeners();
   notify_message_identity_listeners();
 }

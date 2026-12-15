@@ -19,7 +19,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
-import { useEffect, useCallback, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useCallback,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import {
   UseReplyModalProps,
@@ -138,6 +145,7 @@ import {
 } from "@/components/compose/expiry_plan_gate";
 
 export function use_reply_modal(props: UseReplyModalProps) {
+  const lane_viewer = useId();
   const {
     is_open,
     on_close,
@@ -782,6 +790,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     };
 
     const callbacks = {
+      lane_viewer,
       on_dispatch: (dispatched_thread_token: string | undefined) => {
         const reply_thread_token = dispatched_thread_token || thread_token;
 
@@ -1029,6 +1038,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
     await run_attempt();
   }, [
+    lane_viewer,
     lock_scope,
     save_thread_draft,
     t,
@@ -1745,6 +1755,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
   const can_send = is_valid && !is_sending;
 
   return {
+    lane_viewer,
     lock_scope,
     t,
     reduce_motion,
