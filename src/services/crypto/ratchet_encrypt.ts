@@ -205,6 +205,7 @@ async function verify_address_entry_bundle(
     accepted_by_user: false,
     owner_public_key: directory.owner_public_key ?? null,
     self_bound: true,
+    signed_at: directory.signed_at ?? null,
   };
 }
 

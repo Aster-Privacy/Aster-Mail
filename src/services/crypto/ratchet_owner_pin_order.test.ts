@@ -20,7 +20,15 @@
 //
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 
-import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  vi,
+} from "vitest";
 import * as openpgp from "openpgp";
 
 const h = vi.hoisted(() => ({
@@ -161,7 +169,12 @@ async function make_owner(): Promise<OwnerKey> {
   });
 }
 
+function advance_clock(): void {
+  vi.setSystemTime(Date.now() + 2000);
+}
+
 async function publish(owner: OwnerKey, keys: Keys): Promise<void> {
+  advance_clock();
   h.owner = owner.publicKey;
   h.bundle = {
     kem_identity_key: keys.identity_public,
@@ -221,7 +234,12 @@ beforeAll(async () => {
   later_owner = await make_owner();
 }, 30000);
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
   h.vault = sender_vault;
   h.bundle = null;
   h.address_bundle = null;
@@ -303,6 +321,7 @@ async function publish_address_entry(
   owner: OwnerKey,
   keys: Keys,
 ): Promise<string> {
+  advance_clock();
   const entry = sign_address_entry(
     {
       identity_key: "",

@@ -37,6 +37,7 @@ import {
 } from "./ratchet_identity_pin";
 import { KeyPinUnavailableError } from "./ratchet_types";
 import { lookup_parts } from "./recipient_lookup_parts";
+import { published_signed_at } from "./published_signed_at";
 
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 
@@ -383,5 +384,6 @@ export async function trust_recipient_identity(
     keys.binding,
     keys.scoped,
     true,
+    await published_signed_at(username, keys),
   );
 }

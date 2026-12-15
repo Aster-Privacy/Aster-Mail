@@ -125,17 +125,25 @@ describe("address entry owner binding", () => {
 
   it("accepts an entry signed by the published owner key", async () => {
     const vault = { identity_key: owner.privateKey } as EncryptedVault;
+    const signed_from = Math.floor(Date.now() / 1000) * 1000;
     const signature = await sign_entry_owner(vault, ENTRY);
 
     h.public_keys.set(ADDRESS, owner.publicKey);
 
     expect(signature).toBeTruthy();
-    expect(
-      await verify_entry_owner(ADDRESS, "shop", {
-        ...ENTRY,
-        owner_signature: signature,
-      }),
-    ).toEqual({ status: "first", owner_public_key: owner.publicKey });
+
+    const verdict = await verify_entry_owner(ADDRESS, "shop", {
+      ...ENTRY,
+      owner_signature: signature,
+    });
+
+    expect(verdict).toEqual({
+      status: "first",
+      owner_public_key: owner.publicKey,
+      signed_at: expect.any(Number),
+    });
+    expect(verdict?.signed_at).toBeGreaterThanOrEqual(signed_from);
+    expect(verdict?.signed_at).toBeLessThanOrEqual(Date.now());
     expect(h.pin_checks).toEqual([ADDRESS]);
     expect(h.pin_identities).toEqual([ENTRY.kem_identity_key]);
     expect(h.pin_commits).toEqual([false]);

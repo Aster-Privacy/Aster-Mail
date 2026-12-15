@@ -276,6 +276,19 @@ export function is_rolled_back_bundle(
   );
 }
 
+export function is_signed_after_pin(
+  existing: StoredIdentityPin,
+  signed_at: number | null,
+): boolean {
+  const reference = existing.signed_at ?? existing.pinned_at;
+
+  return (
+    signed_at !== null &&
+    typeof reference === "number" &&
+    signed_at > Math.min(reference, Date.now())
+  );
+}
+
 export function is_signed_before_pin(
   previous: number | undefined,
   signed_at: number | null,

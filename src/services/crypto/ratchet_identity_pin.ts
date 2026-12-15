@@ -62,6 +62,7 @@ import {
   is_hosted_owner_pin,
   is_rolled_back_bundle,
   is_settled,
+  is_signed_after_pin,
   is_signed_before_pin,
   keys_digest_field,
   load_identity_pin,
@@ -428,8 +429,9 @@ async function pin_identity_in_lock(
   if (existing.fingerprint !== fingerprint) {
     if (!verified && !endorsed) return "drift";
     if (
-      is_signed_before_pin(existing.signed_at, signed_at) ||
-      (!endorsed && signed_at === null && existing.signed_at !== undefined)
+      endorsed
+        ? is_signed_before_pin(existing.signed_at, signed_at)
+        : !is_signed_after_pin(existing, signed_at)
     ) {
       return "drift";
     }
@@ -1131,6 +1133,7 @@ export async function trust_recipient_keys(
   accepted_bundle: RecipientBundleBinding | null = null,
   address_rooted: boolean = false,
   confirmed_by_user: boolean = false,
+  signed_at: number | null = null,
 ): Promise<void> {
   const slot = await open_pins(pin_id);
 
@@ -1173,7 +1176,7 @@ export async function trust_recipient_keys(
         ...rooted_field(
           address_rooted || (same_key && known_pin?.address_rooted === true),
         ),
-        ...signed_at_field(known_pin?.signed_at, null),
+        ...signed_at_field(known_pin?.signed_at, signed_at),
       } satisfies StoredIdentityPin);
     } else if (!known || worst_health([known]) !== "settled") {
       await delete_contact_entry(IDENTITY_PIN_PREFIX, slot);
