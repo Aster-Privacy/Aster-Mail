@@ -81,6 +81,8 @@ export const MAIL_ROW_LAYOUT = {
   meta: "hidden sm:flex items-center gap-2 flex-shrink-0 ms-auto",
 } as const;
 
+export const FORWARDED_VIA_LABEL_CLASS = "min-w-0 shrink-[1000] truncate";
+
 export const PREVIEW_CHAR_CAP = 140;
 
 export function truncate_preview(preview: string, max_cap?: number): string {

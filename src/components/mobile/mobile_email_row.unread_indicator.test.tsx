@@ -165,3 +165,23 @@ describe("MobileEmailRow unread indicator", () => {
     expect(row.querySelector(".sr-only")?.textContent).toBe("mail.unread");
   });
 });
+
+describe("MobileEmailRow forwarded via label", () => {
+  it("lets the via label shrink before the sender name", () => {
+    const row = render({
+      sender_name: "Grace Hopper",
+      sender_email: "alias+grace=example.com@customdomain.com",
+      display_sender_name: "Grace Hopper",
+      display_sender_email: "grace@example.com",
+    } as Partial<InboxEmail>);
+    const via = row.querySelector<HTMLElement>(
+      '[data-testid="row-forwarded-via"]',
+    );
+
+    expect(via).not.toBeNull();
+    expect(via!.classList.contains("shrink-0")).toBe(false);
+    expect(via!.classList.contains("min-w-0")).toBe(true);
+    expect(via!.classList.contains("shrink-[1000]")).toBe(true);
+    expect(via!.classList.contains("truncate")).toBe(true);
+  });
+});
