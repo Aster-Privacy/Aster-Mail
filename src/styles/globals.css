@@ -7257,6 +7257,7 @@ html:root
   border-start-end-radius: inherit;
   container-type: inline-size;
   aspect-ratio: 5 / 2;
+  flex-shrink: 0;
   background-color: #e9edf8;
   -webkit-user-select: none;
   user-select: none;
