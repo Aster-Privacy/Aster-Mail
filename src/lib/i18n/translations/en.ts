@@ -12791,6 +12791,7 @@ export const en: Translations = {
     switches_paused_until: "Approval prompts are paused until {{time}} because of repeated denied requests.",
     switches_recovery_wait_pending: "The recovery wait starts protecting account recovery after the waiting period ends.",
     switches_no_rescue_code: "Your account has no rescue code. Without one, you can't get back in if you lose every approving device.",
+    switches_single_approver: "Only one device can approve sign-ins. If you lose it, you need your rescue code to get back in. To keep access to your account, add a second approving device and store your rescue code somewhere safe.",
     rescue_row_title: "Rescue code",
     rescue_row_body: "Create a new code if you lost yours or think someone else has seen it.",
     rescue_rotate_button: "Create new code",

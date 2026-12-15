@@ -13152,6 +13152,7 @@ export const it = {
     switches_paused_until: "Le richieste di approvazione sono in pausa fino alle {{time}} a causa di richieste rifiutate ripetute.",
     switches_recovery_wait_pending: "L'attesa di recupero inizierà a proteggere il recupero dell'account al termine del periodo di attesa.",
     switches_no_rescue_code: "Il tuo account non ha un codice di soccorso. Senza, non potrai rientrare se perdi tutti i dispositivi di approvazione.",
+    switches_single_approver: "Solo un dispositivo può approvare gli accessi. Se lo perdi, ti servirà il codice di soccorso per rientrare. Per non perdere l'accesso al tuo account, aggiungi un secondo dispositivo di approvazione e conserva il codice di soccorso in un luogo sicuro.",
     rescue_row_title: "Codice di soccorso",
     rescue_row_body: "Crea un nuovo codice se hai perso il tuo o pensi che qualcun altro lo abbia visto.",
     rescue_rotate_button: "Crea nuovo codice",

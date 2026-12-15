@@ -11740,6 +11740,7 @@ export const zh_CN = {
     switches_paused_until: "由于多次请求被拒绝，批准提示已暂停至 {{time}}。",
     switches_recovery_wait_pending: "等待期结束后，恢复等待期将开始保护账户恢复。",
     switches_no_rescue_code: "您的账户没有救援代码。如果没有救援代码，在丢失所有用于批准的设备后您将无法重新进入账户。",
+    switches_single_approver: "只有一台设备可以批准登录。如果丢失这台设备，您需要使用救援代码才能重新进入账户。为了保持对账户的访问，请添加第二台用于批准的设备，并将救援代码保存在安全的地方。",
     rescue_row_title: "救援码",
     rescue_row_body: "如果你丢失了救援码，或认为其他人看到过它，请创建一个新的救援码。",
     rescue_rotate_button: "创建新救援码",

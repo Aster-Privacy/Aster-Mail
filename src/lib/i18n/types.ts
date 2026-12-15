@@ -10988,6 +10988,7 @@ export interface GuardTranslations {
   switches_paused_until: string;
   switches_recovery_wait_pending: string;
   switches_no_rescue_code: string;
+  switches_single_approver: string;
   rescue_row_title: string;
   rescue_row_body: string;
   rescue_rotate_button: string;

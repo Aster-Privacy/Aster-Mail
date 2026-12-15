@@ -13074,6 +13074,7 @@ export const nl = {
     switches_paused_until: "Goedkeuringsverzoeken zijn gepauzeerd tot {{time}} vanwege herhaaldelijk geweigerde verzoeken.",
     switches_recovery_wait_pending: "De herstelwachttijd beschermt accountherstel zodra de wachtperiode voorbij is.",
     switches_no_rescue_code: "Je account heeft geen herstelcode. Zonder code kom je er niet meer in als je alle goedkeurende apparaten kwijtraakt.",
+    switches_single_approver: "Maar één apparaat kan aanmeldingen goedkeuren. Als je het kwijtraakt, heb je je herstelcode nodig om er weer in te komen. Voeg een tweede goedkeurend apparaat toe en bewaar je herstelcode op een veilige plek, zodat je toegang tot je account houdt.",
     rescue_row_title: "Herstelcode",
     rescue_row_body: "Maak een nieuwe code als je de jouwe kwijt bent of denkt dat iemand anders hem heeft gezien.",
     rescue_rotate_button: "Nieuwe code maken",

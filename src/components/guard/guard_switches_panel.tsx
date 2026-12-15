@@ -48,6 +48,22 @@ import { sign_guard_action } from "@/services/guard/sign_action";
 
 export const GUARD_JOIN_POLL_MS = 2000;
 
+const GUARD_APPROVER_TYPES: ReadonlySet<string> = new Set([
+  "web",
+  "desktop",
+  "mobile",
+]);
+
+export function has_single_approver(status: GuardStatus): boolean {
+  if (status.switches === 0) return false;
+
+  return (
+    status.devices.filter((device) =>
+      GUARD_APPROVER_TYPES.has(device.device_type),
+    ).length === 1
+  );
+}
+
 export interface GuardHeldOff {
   id: string;
   apply_after: string;
@@ -280,6 +296,13 @@ export function GuardSwitchesPanel({
         <div className="px-4 py-3">
           <SettingNote tone="warning">
             {t("guard.switches_no_rescue_code")}
+          </SettingNote>
+        </div>
+      )}
+      {has_single_approver(status) && (
+        <div className="px-4 py-3" data-testid="guard_single_approver">
+          <SettingNote tone="warning">
+            {t("guard.switches_single_approver")}
           </SettingNote>
         </div>
       )}

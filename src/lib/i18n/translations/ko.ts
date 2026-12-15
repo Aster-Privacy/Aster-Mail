@@ -12568,6 +12568,7 @@ export const ko = {
     switches_paused_until: "거부된 요청이 반복되어 승인 알림이 {{time}}까지 일시 중지되었습니다.",
     switches_recovery_wait_pending: "대기 기간이 끝나면 복구 대기 시간이 계정 복구를 보호하기 시작합니다.",
     switches_no_rescue_code: "계정에 복구 코드가 없습니다. 복구 코드가 없으면 승인 기기를 모두 잃어버렸을 때 다시 들어갈 수 없습니다.",
+    switches_single_approver: "로그인을 승인할 수 있는 기기가 한 대뿐입니다. 이 기기를 잃어버리면 다시 들어가려면 복구 코드가 필요합니다. 계정에 계속 접근하려면 두 번째 승인 기기를 추가하고 복구 코드를 안전한 곳에 보관하세요.",
     rescue_row_title: "복구 코드",
     rescue_row_body: "코드를 잃어버렸거나 다른 사람이 봤다고 생각되면 새 코드를 만드세요.",
     rescue_rotate_button: "새 코드 만들기",

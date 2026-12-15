@@ -8854,6 +8854,7 @@ export const id: Translations = {
       "Masa tunggu pemulihan akan mulai melindungi pemulihan akun setelah periode tunggu berakhir.",
     switches_no_rescue_code:
       "Akun Anda tidak memiliki kode penyelamatan. Tanpa kode ini, Anda tidak dapat masuk kembali jika kehilangan semua perangkat yang dapat menyetujui.",
+    switches_single_approver: "Hanya satu perangkat yang dapat menyetujui proses masuk. Jika Anda kehilangan perangkat itu, Anda memerlukan kode penyelamatan untuk masuk kembali. Agar tetap dapat mengakses akun Anda, tambahkan perangkat kedua yang dapat menyetujui dan simpan kode penyelamatan Anda di tempat yang aman.",
     rescue_row_title: "Kode penyelamatan",
     rescue_row_body:
       "Buat kode baru jika kode Anda hilang atau Anda menduga orang lain pernah melihatnya.",
