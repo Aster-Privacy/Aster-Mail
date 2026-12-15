@@ -456,6 +456,7 @@ async function decode_thread_envelope(
     ratchet_sealed,
     msg.id,
     ratchet_opened,
+    identity_digest,
   );
 
   const content_is_html = is_html_content(body_content);
@@ -514,7 +515,11 @@ async function decode_thread_envelope(
     raw_headers: envelope.raw_headers,
     attachment_keys: envelope.attachment_keys,
     ...(attachments_sealed
-      ? { sealed_attachment_manifest: sealed_attachment_list(subject_bundle) }
+      ? {
+          sealed_attachment_manifest: sealed_attachment_list(subject_bundle),
+          sealed_attachment_trusted: ratchet_sealed,
+          sealed_attachment_source: identity_digest,
+        }
       : {}),
   };
   const cacheable =
@@ -1070,6 +1075,7 @@ export async function fetch_and_decrypt_virtual_group(
       ratchet_sealed,
       item.id,
       ratchet_opened,
+      identity_digest,
     );
 
     const content_is_html = is_html_content(body_content);

@@ -161,6 +161,13 @@ function listed_entry(seq: number) {
   };
 }
 
+function serve_body(body_text: string) {
+  envelope_mocks.decrypt_mail_envelope.mockResolvedValue({
+    ...ratchet_envelope(),
+    body_text,
+  });
+}
+
 function open_unconfirmed(id: string, plaintext: string) {
   ratchet_mocks.decrypt_ratchet_message.mockImplementation(async () => {
     mark_unconfirmed_sender_plaintext(plaintext, id);
@@ -231,5 +238,48 @@ describe("sealed attachment list in a thread from a sender that is not confirmed
 
     expect(has_sealed_attachment_manifest("legacy")).toBe(false);
     expect(is_attachment_row_listed("legacy", 7)).toBe(true);
+  });
+});
+
+describe("one message id across thread, group, and cache", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clear_thread_decrypt_cache();
+    clear_ratchet_verification_status();
+    clear_attachment_keys();
+    envelope_mocks.decrypt_mail_envelope.mockResolvedValue(ratchet_envelope());
+    ratchet_mocks.parse_ratchet_envelope.mockReturnValue({
+      version: "double_ratchet_v2",
+    });
+  });
+
+  it("keeps the list when the group shows the same body as the thread", async () => {
+    open_unconfirmed("same", sealed_plaintext([listed_entry(0)]));
+
+    await thread_message("same");
+    await group_message("same");
+
+    expect(is_attachment_row_listed("same", 0)).toBe(true);
+    expect(is_attachment_row_listed("same", 7)).toBe(false);
+  });
+
+  it("hides every row when the group serves another body under the same id", async () => {
+    open_unconfirmed("swap", sealed_plaintext([listed_entry(0)]));
+    await thread_message("swap");
+
+    serve_body(
+      JSON.stringify({
+        type: "double_ratchet_v2",
+        sender_identity_key: "sender-identity",
+        header: "other",
+        recipients: {},
+      }),
+    );
+    open_unconfirmed("swap", sealed_plaintext([listed_entry(7)]));
+    await group_message("swap");
+
+    expect(has_sealed_attachment_manifest("swap")).toBe(true);
+    expect(is_attachment_row_listed("swap", 0)).toBe(false);
+    expect(is_attachment_row_listed("swap", 7)).toBe(false);
   });
 });

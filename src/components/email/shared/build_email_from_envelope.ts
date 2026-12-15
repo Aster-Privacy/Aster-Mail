@@ -212,6 +212,7 @@ async function resolve_envelope_body(
   }
 
   const ratchet_opened = is_decrypted_ratchet_body(resolved_text, body_text);
+  const identity_digest = sender_identity_digest(resolved_text);
   const ratchet_verified = is_ratchet_verified_body(
     resolved_text,
     body_text,
@@ -223,7 +224,7 @@ async function resolve_envelope_body(
       message_id,
       is_untrusted_ratchet_body(resolved_text, body_text, message_id),
     ),
-    sender_identity_digest(resolved_text),
+    identity_digest,
   );
 
   const ratchet_end_to_end = is_ratchet_end_to_end_body(
@@ -285,6 +286,7 @@ async function resolve_envelope_body(
     ratchet_verified,
     message_id,
     ratchet_opened,
+    identity_digest,
   );
   const e2e_details_sealed = has_sealed_details(bundle, ratchet_verified);
 

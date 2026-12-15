@@ -50,6 +50,10 @@ const verified_manifests = new Map<
 
 const trusted_manifest_items = new Set<string>();
 
+const manifest_sources = new Map<string, string>();
+
+const conflicted_items = new Set<string>();
+
 const item_fingerprints = new Map<string, string>();
 
 const entry_fingerprints = new Map<string, string>();
@@ -487,10 +491,29 @@ export const register_sealed_attachment_manifest = (
   mail_item_id: string | undefined,
   manifest: unknown,
   trusted = true,
+  source?: string,
 ): boolean => {
   arm_vault_listener();
 
   if (!mail_item_id) return false;
+
+  const seen_source = manifest_sources.get(mail_item_id);
+
+  if (
+    conflicted_items.has(mail_item_id) ||
+    (source !== undefined &&
+      seen_source !== undefined &&
+      seen_source !== source)
+  ) {
+    conflicted_items.add(mail_item_id);
+    trusted_manifest_items.delete(mail_item_id);
+    verified_manifests.set(mail_item_id, []);
+    apply_sealed_manifest(mail_item_id, []);
+
+    return false;
+  }
+
+  if (source !== undefined) manifest_sources.set(mail_item_id, source);
 
   const entries = read_sealed_manifest(manifest);
   const verified = verified_manifests.get(mail_item_id);
@@ -527,8 +550,7 @@ export const has_sealed_attachment_manifest = (mail_item_id: string): boolean =>
 export const get_attachment_entry = (
   mail_item_id: string,
   seq: number,
-): InboundAttachmentEntry | null =>
-  touch_entry(mail_item_id, seq) ?? null;
+): InboundAttachmentEntry | null => touch_entry(mail_item_id, seq) ?? null;
 
 export const get_attachment_key = (mail_item_id: string, seq: number): string =>
   touch_entry(mail_item_id, seq)?.key ?? "";
@@ -588,6 +610,8 @@ export const clear_attachment_keys = (): void => {
   sealed_items.clear();
   verified_manifests.clear();
   trusted_manifest_items.clear();
+  manifest_sources.clear();
+  conflicted_items.clear();
   item_versions.clear();
   item_fingerprints.clear();
   entry_fingerprints.clear();

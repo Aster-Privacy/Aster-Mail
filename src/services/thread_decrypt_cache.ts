@@ -49,6 +49,8 @@ export type ThreadMessageContent = Pick<
   sent_at?: string;
   attachment_keys?: unknown;
   sealed_attachment_manifest?: unknown;
+  sealed_attachment_trusted?: boolean;
+  sealed_attachment_source?: string;
 };
 
 export type ThreadMessageFlags = Pick<
@@ -424,7 +426,12 @@ function reuse_content(
   }
 
   register_envelope_attachment_keys(msg_id, hit);
-  register_sealed_attachment_manifest(msg_id, hit.sealed_attachment_manifest);
+  register_sealed_attachment_manifest(
+    msg_id,
+    hit.sealed_attachment_manifest,
+    hit.sealed_attachment_trusted === true,
+    hit.sealed_attachment_source,
+  );
 
   return hit;
 }

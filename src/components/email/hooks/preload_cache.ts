@@ -682,6 +682,7 @@ export async function preload_email_detail(
         ratchet_sealed,
         item.id,
         ratchet_opened,
+        identity_digest,
       );
       const attachment_meta_ready = prefetch_attachment_meta([target_id]);
       const e2e_details_sealed = has_sealed_details(

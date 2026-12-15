@@ -98,6 +98,14 @@ const ratchet_body = JSON.stringify({
   recipients: {},
 });
 
+const other_ratchet_body = JSON.stringify({
+  type: "double_ratchet_v2",
+  header: "h2",
+  ciphertext: "c2",
+  sender_identity_key: "k",
+  recipients: {},
+});
+
 function listed_entry(seq: number) {
   return {
     seq,
@@ -313,6 +321,84 @@ describe("sealed attachment list from a sender that is not confirmed", () => {
     );
 
     expect(is_attachment_row_listed(ITEM, 0)).toBe(true);
+    await expect_injected_row_hidden(7);
+  });
+});
+
+describe("a second ratchet body served under the same message", () => {
+  it("keeps the list when the same body is opened again", async () => {
+    await open_message(
+      sealed_plaintext({ attachment_manifest: [listed_entry(0)] }),
+    );
+    await open_message(
+      sealed_plaintext({ attachment_manifest: [listed_entry(0)] }),
+    );
+
+    expect(is_attachment_row_listed(ITEM, 0)).toBe(true);
+    expect(is_attachment_row_listed(ITEM, 7)).toBe(false);
+  });
+
+  it("hides every row when another body brings a different list", async () => {
+    await open_message(
+      sealed_plaintext({ attachment_manifest: [listed_entry(0)] }),
+    );
+    await open_message(
+      sealed_plaintext({ attachment_manifest: [listed_entry(7)] }),
+      {},
+      served_envelope(other_ratchet_body),
+    );
+
+    expect(has_sealed_attachment_manifest(ITEM)).toBe(true);
+    expect(is_attachment_row_listed(ITEM, 0)).toBe(false);
+    await expect_injected_row_hidden(7);
+  });
+
+  it("keeps every row hidden when the first body is opened again", async () => {
+    await open_message(
+      sealed_plaintext({ attachment_manifest: [listed_entry(0)] }),
+    );
+    await open_message(
+      sealed_plaintext({ attachment_manifest: [listed_entry(7)] }),
+      {},
+      served_envelope(other_ratchet_body),
+    );
+    await open_message(
+      sealed_plaintext({ attachment_manifest: [listed_entry(0)] }),
+    );
+
+    expect(is_attachment_row_listed(ITEM, 0)).toBe(false);
+    expect(is_attachment_row_listed(ITEM, 7)).toBe(false);
+  });
+
+  it("hides every row when another body carries no list", async () => {
+    await open_message(
+      sealed_plaintext({ attachment_manifest: [listed_entry(0)] }),
+    );
+    await open_message(
+      sealed_plaintext({}),
+      {},
+      served_envelope(other_ratchet_body),
+    );
+
+    expect(is_attachment_row_listed(ITEM, 0)).toBe(false);
+    expect(is_attachment_row_listed(ITEM, 7)).toBe(false);
+  });
+
+  it("hides every row when another body follows a confirmed list", async () => {
+    await open_message(
+      sealed_plaintext({ attachment_manifest: [listed_entry(0)] }),
+      {
+        unconfirmed: false,
+      },
+    );
+    clear_ratchet_verification_status();
+    await open_message(
+      sealed_plaintext({ attachment_manifest: [listed_entry(7)] }),
+      {},
+      served_envelope(other_ratchet_body),
+    );
+
+    expect(is_attachment_row_listed(ITEM, 0)).toBe(false);
     await expect_injected_row_hidden(7);
   });
 });

@@ -99,11 +99,13 @@ export function settle_sealed_fields(
   sealed: boolean,
   mail_item_id?: string,
   opened_from_ratchet = false,
+  ratchet_source?: string,
 ): boolean {
   const listed = register_sealed_attachment_manifest(
     mail_item_id,
     sealed || opened_from_ratchet ? sealed_attachment_list(bundle) : undefined,
     sealed,
+    sealed || opened_from_ratchet ? ratchet_source : undefined,
   );
 
   if (!sealed) return listed;
