@@ -26,12 +26,14 @@ import {
   RatchetStateUnconfirmedError,
 } from "./crypto/ratchet_sync";
 import { SendError } from "./send_queue_types";
+import { BundleUnreadableError } from "./crypto/bundle_decode";
 
 const h = vi.hoisted(() => ({
   pgp_calls: [] as string[][],
   ratchet_for: [] as string[],
   preflight_calls: [] as string[][],
   preflight_error: null as Error | null,
+  ratchet_error: null as Error | null,
 }));
 
 const FIRST = "first@astermail.org";
@@ -123,6 +125,8 @@ vi.mock("./crypto/ratchet_manager", async () => {
     ) => {
       h.ratchet_for.push(recipient);
 
+      if (h.ratchet_error) throw h.ratchet_error;
+
       return { recipient };
     },
     is_post_quantum_recipient_data: () => true,
@@ -154,6 +158,7 @@ describe("a send whose conversation state cannot be confirmed", () => {
     h.ratchet_for = [];
     h.preflight_calls = [];
     h.preflight_error = null;
+    h.ratchet_error = null;
   });
 
   it.each([
@@ -189,5 +194,24 @@ describe("a send whose conversation state cannot be confirmed", () => {
       ["me@astermail.org", FIRST, SECOND, "me@astermail.org"],
     ]);
     expect(h.ratchet_for).toEqual([FIRST, SECOND, "me@astermail.org"]);
+  });
+
+  it("explains an unreadable recipient bundle with its own message", async () => {
+    h.ratchet_error = new BundleUnreadableError("kem_identity_key");
+
+    const error = await encrypt_for_recipients(
+      "body",
+      [FIRST],
+      "me@astermail.org",
+      issue_post_quantum_grant([], {}),
+    ).catch((err: unknown) => err);
+
+    expect(error).toBeInstanceOf(SendError);
+    expect((error as SendError).message).toMatch(
+      /published encryption keys couldn't be read/,
+    );
+    expect((error as SendError).message).not.toMatch(
+      /didn't pass verification/,
+    );
   });
 });

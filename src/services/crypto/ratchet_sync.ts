@@ -129,6 +129,13 @@ export class RatchetStateRetiredKeyError extends Error {
   }
 }
 
+export class RatchetStateLegacyCopyError extends Error {
+  constructor() {
+    super("Synced ratchet state refused: legacy_after_bound");
+    this.name = "RatchetStateLegacyCopyError";
+  }
+}
+
 const bound_server_copies = new Set<string>();
 
 async function encrypt_legacy_state_for_server(
@@ -481,7 +488,7 @@ async function read_server_state_record(
   }
 
   if (!header && vault_requires_bound_state()) {
-    throw new Error("Synced ratchet state refused: legacy_after_bound");
+    throw new RatchetStateLegacyCopyError();
   }
 
   if (header) bound_server_copies.add(conversation_id);
@@ -929,13 +936,36 @@ export async function confirm_server_state_for_send(
     if (read) return read;
   } catch (error) {
     if (error instanceof RatchetLookupUnavailableError) throw error;
-    if (error instanceof RatchetStateRetiredKeyError) return null;
-    if (error instanceof RatchetStateRefusedError && error.own_pending_write) {
-      return null;
+    if (error instanceof RatchetStateLegacyCopyError) return null;
+    if (
+      error instanceof RatchetStateRetiredKeyError ||
+      (error instanceof RatchetStateRefusedError && error.own_pending_write)
+    ) {
+      return reupload_before_send(conversation_id, encryption_key);
     }
   }
 
   throw new RatchetStateUnconfirmedError();
+}
+
+async function reupload_before_send(
+  conversation_id: string,
+  encryption_key: RatchetSyncKey,
+): Promise<ServerStateRead> {
+  const local = await load_ratchet_state(conversation_id).catch(() => null);
+
+  if (!local) throw new RatchetStateUnconfirmedError();
+
+  try {
+    await sync_ratchet_to_server(local, encryption_key);
+  } catch {
+    throw new RatchetStateUnconfirmedError();
+  }
+
+  local.mark_synced();
+  await save_ratchet_state(local).catch(() => undefined);
+
+  return { state: await local.serialize(), versioned: true };
 }
 
 async function load_listed_ratchet_state(

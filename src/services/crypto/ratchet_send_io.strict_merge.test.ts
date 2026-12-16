@@ -23,6 +23,15 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const floors = vi.hoisted(() => new Map<string, number>());
 const counters = vi.hoisted(() => new Map<string, number>());
 const stored = vi.hoisted(() => new Set<string>());
+const uploadable = vi.hoisted(() => new Map<string, unknown>());
+const retired = vi.hoisted(() => ({ opens: false }));
+
+vi.mock("@/services/crypto/legacy_keks", async (actual) => ({
+  ...(await actual<typeof import("@/services/crypto/legacy_keks")>()),
+  decrypt_with_legacy_derived_keys: vi.fn(async () =>
+    retired.opens ? new TextEncoder().encode("retired").buffer : null,
+  ),
+}));
 
 vi.mock("./ratchet_sync_format", () => ({
   ratchet_sync_writes_bound: vi.fn(async () => true),
@@ -42,7 +51,9 @@ vi.mock("./ratchet_conversation", () => ({
 
 vi.mock("./ratchet_state_store", () => ({
   save_ratchet_state: vi.fn(async () => undefined),
-  load_ratchet_state: vi.fn(async (id: string) => (stored.has(id) ? {} : null)),
+  load_ratchet_state: vi.fn(
+    async (id: string) => uploadable.get(id) ?? (stored.has(id) ? {} : null),
+  ),
   list_ratchet_conversations: vi.fn(),
   archive_ratchet_state: vi.fn(),
 }));
@@ -63,6 +74,7 @@ vi.mock("./ratchet_sync_counter", () => ({
 
 import * as send_io from "./ratchet_send_io";
 import { get_sync_encryption_key } from "./ratchet_conversation";
+import { vault_requires_bound_state } from "./ratchet_sync_format";
 import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import { type RatchetSyncKey } from "./ratchet_sync";
 import { RATCHET_SYNC_SEALED_PREFIX } from "./storage_key_names";
@@ -72,6 +84,20 @@ import { type DoubleRatchet } from "./double_ratchet";
 import { api_client } from "@/services/api/client";
 
 const mock_get = api_client.get as unknown as ReturnType<typeof vi.fn>;
+const mock_put = api_client.put as unknown as ReturnType<typeof vi.fn>;
+
+function stored_ratchet(conversation_id: string) {
+  return {
+    get_conversation_id: () => conversation_id,
+    serialize: vi.fn(async () => ({
+      state: ratchet_state(9),
+      conversation_id,
+    })),
+    mark_synced: vi.fn(),
+    adopt_state: vi.fn(),
+    advance_send_chain_to: vi.fn(),
+  };
+}
 
 async function sync_key(): Promise<RatchetSyncKey> {
   const key = await crypto.subtle.importKey(
@@ -136,6 +162,33 @@ async function server_copy(
   };
 }
 
+async function android_copy(key: RatchetSyncKey, conversation_id: string) {
+  const nonce = crypto.getRandomValues(new Uint8Array(12));
+  const sealed = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: nonce },
+    key.compat_key,
+    new TextEncoder().encode(
+      JSON.stringify({
+        state: { ...ratchet_state(4), conversation_id },
+        conversation_id,
+      }),
+    ),
+  );
+
+  return {
+    data: {
+      id: "1",
+      conversation_id: array_to_base64(
+        new TextEncoder().encode(conversation_id),
+      ),
+      encrypted_state: array_to_base64(new Uint8Array(sealed)),
+      state_nonce: array_to_base64(nonce),
+      state_version: 9,
+      updated_at: "now",
+    },
+  };
+}
+
 function local_ratchet(conversation_id = conv) {
   return {
     serialize: vi.fn(async () => ({
@@ -156,7 +209,11 @@ describe("adopting the synced state before a send", () => {
     floors.clear();
     counters.clear();
     stored.clear();
+    uploadable.clear();
+    retired.opens = false;
+    vi.mocked(vault_requires_bound_state).mockReturnValue(false);
     mock_get.mockReset();
+    mock_put.mockReset();
     vi.mocked(get_sync_encryption_key).mockResolvedValue(key);
     conv_counter += 1;
     conv = `conv-${conv_counter}`;
@@ -237,17 +294,88 @@ describe("adopting the synced state before a send", () => {
       expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
     });
 
-    it("keeps sending when the server holds the last confirmed copy after this device's upload failed", async () => {
+    it("fails the send while this device's failed upload cannot be repeated", async () => {
       counters.set(RATCHET_SYNC_SEALED_PREFIX + conv, 6);
       mock_get.mockResolvedValue(await server_copy(key, conv, 5));
+      uploadable.set(conv, stored_ratchet(conv));
+      mock_put.mockResolvedValue({ error: "Unavailable", status: 503 });
 
       const ratchet = local_ratchet();
 
       await expect(
         send_io.adopt_server_state_before_send(conv, ratchet),
-      ).resolves.toBeUndefined();
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
       expect(ratchet.adopt_state).not.toHaveBeenCalled();
     });
+
+    it("repeats this device's failed upload before it sends", async () => {
+      counters.set(RATCHET_SYNC_SEALED_PREFIX + conv, 6);
+      mock_get.mockResolvedValue(await server_copy(key, conv, 5));
+      uploadable.set(conv, stored_ratchet(conv));
+      mock_put.mockResolvedValue({ data: { state_version: 7 } });
+
+      const ratchet = local_ratchet();
+
+      await send_io.adopt_server_state_before_send(conv, ratchet);
+
+      expect(mock_put).toHaveBeenCalledTimes(1);
+      expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    });
+
+    it("fails the send when the only copy is sealed under a retired key", async () => {
+      const valid = await server_copy(key, conv, 5);
+
+      retired.opens = true;
+      mock_get.mockResolvedValue({
+        data: {
+          ...valid.data,
+          encrypted_state: array_to_base64(new Uint8Array(64)),
+        },
+      });
+
+      const ratchet = local_ratchet();
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+      expect(ratchet.adopt_state).not.toHaveBeenCalled();
+    });
+
+    it("replaces a copy sealed under a retired key before it sends", async () => {
+      const valid = await server_copy(key, conv, 5);
+
+      retired.opens = true;
+      mock_get.mockResolvedValue({
+        data: {
+          ...valid.data,
+          encrypted_state: array_to_base64(new Uint8Array(64)),
+        },
+      });
+      uploadable.set(conv, stored_ratchet(conv));
+      mock_put.mockResolvedValue({ data: { state_version: 6 } });
+
+      const ratchet = local_ratchet();
+
+      await send_io.adopt_server_state_before_send(conv, ratchet);
+
+      expect(mock_put).toHaveBeenCalledTimes(1);
+      expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ["an older vault", false],
+      ["a vault that requires bound copies", true],
+    ])(
+      "keeps sending when another app wrote an unversioned copy for %s",
+      async (_label, requires_bound) => {
+        vi.mocked(vault_requires_bound_state).mockReturnValue(requires_bound);
+        mock_get.mockResolvedValue(await android_copy(key, conv));
+
+        await expect(
+          send_io.adopt_server_state_before_send(conv, local_ratchet()),
+        ).resolves.toBeUndefined();
+      },
+    );
 
     it("fails the send when an older copy follows this device's failed upload", async () => {
       counters.set(RATCHET_SYNC_SEALED_PREFIX + conv, 6);

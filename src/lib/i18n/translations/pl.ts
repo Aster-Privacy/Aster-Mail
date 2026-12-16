@@ -12246,6 +12246,8 @@ export const pl = {
       "Zapisanego klucza szyfrowania odbiorcy nie można odczytać na tym urządzeniu, więc wiadomość nie została wysłana. Aby ją wysłać, potwierdź klucz z tą osobą w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
     conversation_state_unconfirmed:
       "Nie udało się potwierdzić najnowszego stanu szyfrowania tej rozmowy, więc wiadomość nie została wysłana. Sprawdź połączenie i spróbuj ponownie. Wersja robocza została zapisana.",
+    recipient_bundle_unreadable:
+      "Nie udało się odczytać opublikowanych kluczy szyfrowania odbiorcy, więc wiadomość nie została wysłana. Spróbuj ponownie później. Wersja robocza została zapisana.",
     key_trust_check_failed:
       "Nie udało się sprawdzić kluczy szyfrowania odbiorców, więc wiadomość nie została wysłana. Sprawdź połączenie i spróbuj ponownie.",
     recipient_classification_unavailable:

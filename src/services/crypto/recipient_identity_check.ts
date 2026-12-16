@@ -36,7 +36,7 @@ import {
   type RecipientBundleBinding,
 } from "./ratchet_identity_pin";
 import { KeyPinUnavailableError } from "./ratchet_types";
-import { lookup_parts, owner_key_withheld } from "./recipient_lookup_parts";
+import { lookup_parts, owner_unconfirmed } from "./recipient_lookup_parts";
 import { published_signed_at } from "./published_signed_at";
 import {
   is_offered_key_retired,
@@ -143,7 +143,7 @@ async function snapshot_recipient_identity(
     if (
       pins_unsettled ||
       owner_changed ||
-      (pinned_owner !== null && owner_key_withheld(owner)) ||
+      owner_unconfirmed(owner, pinned_owner, kem_changed || !!pins.change) ||
       pins.flagged ||
       directory_rejected ||
       (!resolved?.scoped &&

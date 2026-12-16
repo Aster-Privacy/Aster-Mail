@@ -11891,6 +11891,8 @@ export const tr = {
       "Bir alıcının kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden ileti gönderilmedi. Göndermek için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
     conversation_state_unconfirmed:
       "Bu konuşmanın en son şifreleme durumu doğrulanamadı, bu yüzden ileti gönderilmedi. Bağlantınızı denetleyip yeniden deneyin. Taslağınız kaydedildi.",
+    recipient_bundle_unreadable:
+      "Bir alıcının yayımladığı şifreleme anahtarları okunamadı, bu yüzden ileti gönderilmedi. Daha sonra yeniden deneyin. Taslağınız kaydedildi.",
     key_trust_check_failed:
       "Alıcıların şifreleme anahtarları denetlenemedi, bu yüzden ileti gönderilmedi. Bağlantınızı denetleyip yeniden deneyin.",
     recipient_classification_unavailable:

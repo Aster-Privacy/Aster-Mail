@@ -95,6 +95,7 @@ import { check_envelope_coverage } from "./crypto/envelope_coverage";
 import { note_undecryptable_signal } from "./crypto/undecryptable_signals";
 import { preflight_server_state } from "./crypto/ratchet_send_io";
 import { RatchetStateLookupUnavailableError } from "./crypto/ratchet_sync";
+import { BundleUnreadableError } from "./crypto/bundle_decode";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { normalize_address_ignoring_dots } from "@/utils/address_dots";
 
@@ -103,6 +104,13 @@ function map_ratchet_error(err: unknown): unknown {
     return create_error(
       "encryption_failed",
       get_active_translations().errors.recipient_handshake_weaker,
+    );
+  }
+
+  if (err instanceof BundleUnreadableError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_bundle_unreadable,
     );
   }
 

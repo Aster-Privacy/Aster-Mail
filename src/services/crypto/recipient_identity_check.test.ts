@@ -419,6 +419,25 @@ describe("get_recipient_identity_status", () => {
     },
   );
 
+  it.each([
+    ["a server error", { status: 503 }],
+    ["a timeout", { code: "TIMEOUT_ERROR" }],
+    ["rate limiting", { status: 429 }],
+  ])(
+    "never calls a swapped key rotated when the owner key lookup fails with %s",
+    async (_label, miss) => {
+      h.pinned = "key-one";
+      h.pinned_owner = "fp:owner";
+      h.identity = published_identity("key-two");
+      h.verdict = "unknown";
+      h.owner_miss = miss;
+
+      expect(await get_recipient_identity_status("alice@astermail.org")).toBe(
+        "untrusted",
+      );
+    },
+  );
+
   it("does not look up the bundle of a recipient you never sent to", async () => {
     h.identity = published_identity("key-one");
     h.verdict = "tampered";

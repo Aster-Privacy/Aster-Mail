@@ -42,3 +42,13 @@ export function owner_key_withheld(lookup: OwnerKeyLookup | null): boolean {
 
   return lookup.data ? true : !is_lookup_unsettled(lookup);
 }
+
+export function owner_unconfirmed(
+  lookup: OwnerKeyLookup | null,
+  pinned_owner: string | null,
+  key_changed: boolean,
+): boolean {
+  if (pinned_owner === null || lookup?.data?.public_key) return false;
+
+  return key_changed || owner_key_withheld(lookup);
+}

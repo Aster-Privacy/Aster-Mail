@@ -12042,6 +12042,8 @@ export const it = {
       "La chiave di crittografia salvata di un destinatario non può essere letta su questo dispositivo, quindi il messaggio non è stato inviato. Per inviarlo, conferma la chiave con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
     conversation_state_unconfirmed:
       "Impossibile confermare lo stato di crittografia più recente di questa conversazione, quindi il messaggio non è stato inviato. Controlla la connessione e riprova. La bozza è stata salvata.",
+    recipient_bundle_unreadable:
+      "Impossibile leggere le chiavi di crittografia pubblicate da un destinatario, quindi il messaggio non è stato inviato. Riprova più tardi. La bozza è stata salvata.",
     key_trust_check_failed:
       "Impossibile verificare le chiavi di crittografia dei destinatari, quindi il messaggio non è stato inviato. Controlla la connessione e riprova.",
     recipient_classification_unavailable:
