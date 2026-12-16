@@ -898,6 +898,7 @@ export default function IndexPage() {
       {!state.is_settings_route && (
         <>
           <RailAwareOnboardingChecklist
+            dismiss_on_close={is_mobile}
             hidden={
               is_quick_settings_open || state.compose_instances.length > 0
             }

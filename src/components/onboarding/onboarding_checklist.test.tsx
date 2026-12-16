@@ -94,13 +94,18 @@ type Handlers = ReturnType<typeof make_handlers>;
 
 async function render(
   handlers: Handlers,
-  extra: { hidden?: boolean; without_shortcuts?: boolean } = {},
+  extra: {
+    hidden?: boolean;
+    without_shortcuts?: boolean;
+    dismiss_on_close?: boolean;
+  } = {},
 ): Promise<void> {
   const { OnboardingChecklist } = await import("./onboarding_checklist");
 
   await act(async () => {
     root.render(
       <OnboardingChecklist
+        dismiss_on_close={extra.dismiss_on_close}
         hidden={extra.hidden}
         on_all_tasks_done={handlers.on_all_tasks_done}
         on_compose={handlers.on_compose}
@@ -337,6 +342,29 @@ describe("OnboardingChecklist", () => {
     await click(find_button("common.onboarding_checklist_hide_forever"));
 
     expect(mocks.checklist.dismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("dismisses permanently from the close button on mobile", async () => {
+    await render(make_handlers(), { dismiss_on_close: true });
+
+    expect(launcher().getAttribute("aria-label")).toBe(
+      "common.onboarding_checklist_hide_forever",
+    );
+
+    await click(launcher());
+
+    expect(mocks.checklist.dismiss).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem(COLLAPSED_KEY)).toBeNull();
+  });
+
+  it("reopens a collapsed list on mobile without dismissing it", async () => {
+    localStorage.setItem(COLLAPSED_KEY, "1");
+    await render(make_handlers(), { dismiss_on_close: true });
+
+    await click(launcher());
+
+    expect(launcher().getAttribute("aria-expanded")).toBe("true");
+    expect(mocks.checklist.dismiss).not.toHaveBeenCalled();
   });
 
   it("renders nothing once dismissed", async () => {
