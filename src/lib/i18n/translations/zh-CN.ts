@@ -753,6 +753,10 @@ export const zh_CN = {
       "要撤销此邮件，请切换回发送它的帐户。",
     undo_send_held_for_account:
       "邮件未发送。切换回撰写它的帐户后，它会重新打开。",
+    send_now_other_account:
+      "要立即发送此邮件，请切换回撰写它的帐户。",
+    draft_account_unknown:
+      "Aster 无法确定此草稿属于哪个帐户，因此未保存。请在关闭前复制你的邮件内容。",
     undo_send_failed_offline: "撤销失败。请检查网络连接。",
     undo_send_too_late: "此邮件已发送，无法撤回。",
     email_sent_successfully: "邮件发送成功",

@@ -862,6 +862,10 @@ export const es = {
       "Para deshacer este mensaje, vuelve a la cuenta que lo envió.",
     undo_send_held_for_account:
       "El mensaje no se envió. Se volverá a abrir cuando vuelvas a la cuenta que lo escribió.",
+    send_now_other_account:
+      "Para enviar este mensaje ahora, vuelve a la cuenta que lo escribió.",
+    draft_account_unknown:
+      "Aster no puede saber a qué cuenta pertenece este borrador, así que no se guardó. Copia tu mensaje antes de cerrarlo.",
     undo_send_failed_offline: "No se pudo deshacer. Comprueba tu conexión.",
     undo_send_too_late: "Este mensaje ya se envió y no se puede recuperar.",
     email_sent_successfully: "Correo enviado exitosamente",

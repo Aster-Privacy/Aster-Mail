@@ -747,6 +747,10 @@ export const pt = {
       "Para anular esta mensagem, volte à conta que a enviou.",
     undo_send_held_for_account:
       "A mensagem não foi enviada. Volta a abrir quando regressar à conta que a escreveu.",
+    send_now_other_account:
+      "Para enviar esta mensagem agora, volte à conta que a escreveu.",
+    draft_account_unknown:
+      "O Aster não consegue saber a que conta pertence este rascunho, por isso não foi guardado. Copie a sua mensagem antes de a fechar.",
     undo_send_failed_offline:
       "Não foi possível desfazer. Verifique a sua ligação.",
     undo_send_too_late:

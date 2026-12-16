@@ -615,6 +615,10 @@ const common_id_additional = {
     "Untuk membatalkan pesan ini, beralih kembali ke akun yang mengirimnya.",
   undo_send_held_for_account:
     "Pesan tidak terkirim. Pesan akan terbuka lagi saat Anda beralih kembali ke akun yang menulisnya.",
+  send_now_other_account:
+    "Untuk mengirim pesan ini sekarang, beralih kembali ke akun yang menulisnya.",
+  draft_account_unknown:
+    "Aster tidak dapat mengetahui akun pemilik draf ini, jadi draf tidak disimpan. Salin pesan Anda sebelum menutupnya.",
   undo_send_failed_offline:
     "Gagal membatalkan pengiriman. Periksa koneksi Anda.",
   undo_send_too_late:

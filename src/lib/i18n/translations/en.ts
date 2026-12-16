@@ -854,6 +854,10 @@ export const en: Translations = {
       "To undo this message, switch back to the account that sent it.",
     undo_send_held_for_account:
       "The message wasn't sent. It reopens when you switch back to the account that wrote it.",
+    send_now_other_account:
+      "To send this message now, switch back to the account that wrote it.",
+    draft_account_unknown:
+      "Aster can't tell which account this draft belongs to, so it wasn't saved. Copy your message before you close it.",
     undo_send_failed_offline: "Undo failed. Check your connection.",
     undo_send_too_late: "This message was already sent and can’t be recalled.",
     email_sent_successfully: "Email sent successfully",

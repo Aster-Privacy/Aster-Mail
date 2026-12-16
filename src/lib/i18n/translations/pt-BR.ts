@@ -743,6 +743,10 @@ export const pt_br = {
       "Para desfazer esta mensagem, volte para a conta que a enviou.",
     undo_send_held_for_account:
       "A mensagem não foi enviada. Ela será reaberta quando você voltar para a conta que a escreveu.",
+    send_now_other_account:
+      "Para enviar esta mensagem agora, volte para a conta que a escreveu.",
+    draft_account_unknown:
+      "O Aster não consegue identificar a qual conta este rascunho pertence, então ele não foi salvo. Copie sua mensagem antes de fechá-la.",
     undo_send_failed_offline:
       "Não foi possível desfazer. Verifique sua conexão.",
     undo_send_too_late:

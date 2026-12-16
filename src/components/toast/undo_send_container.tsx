@@ -211,7 +211,12 @@ export function UndoSendContainer({
           {
             label: t("common.send_now"),
             on_press: () => {
-              void send_immediately(pending_data.id);
+              if (send_immediately(pending_data.id) === "other_account") {
+                show_toast(
+                  get_active_translations().common.send_now_other_account,
+                  "info",
+                );
+              }
             },
           },
         ],

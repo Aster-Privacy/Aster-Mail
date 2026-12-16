@@ -891,6 +891,10 @@ export const ja = {
       "このメッセージを取り消すには、送信したアカウントに切り替えてください。",
     undo_send_held_for_account:
       "メッセージは送信されませんでした。作成したアカウントに切り替えると、再び開きます。",
+    send_now_other_account:
+      "このメッセージを今すぐ送信するには、作成したアカウントに切り替えてください。",
+    draft_account_unknown:
+      "この下書きがどのアカウントのものか判別できないため、保存されませんでした。閉じる前にメッセージをコピーしてください。",
     undo_send_failed_offline: "元に戻せませんでした。接続を確認してください。",
     undo_send_too_late: "このメッセージは送信済みのため、取り消せません。",
     email_sent_successfully: "メールの送信に成功しました",

@@ -837,6 +837,10 @@ export const nl = {
       "Schakel terug naar het account dat dit bericht heeft verzonden om het ongedaan te maken.",
     undo_send_held_for_account:
       "Het bericht is niet verzonden. Het wordt opnieuw geopend wanneer je terugschakelt naar het account dat het heeft geschreven.",
+    send_now_other_account:
+      "Schakel terug naar het account dat dit bericht heeft geschreven om het nu te verzenden.",
+    draft_account_unknown:
+      "Aster kan niet bepalen bij welk account dit concept hoort, dus het is niet opgeslagen. Kopieer je bericht voordat je het sluit.",
     undo_send_failed_offline:
       "Ongedaan maken mislukt. Controleer je verbinding.",
     undo_send_too_late:

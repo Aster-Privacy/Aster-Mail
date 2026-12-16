@@ -137,6 +137,7 @@ import {
 import { release_app_lock } from "@/services/app_lock_unlock";
 import { delete_category_index_for_account } from "@/services/category_index";
 import { ignore_error } from "@/lib/ignore_error";
+import { begin_account_transition } from "@/services/compose_owner";
 import { leave_guard_on_sign_out } from "@/services/guard/guard_leave";
 import {
   announce_sign_out,
@@ -340,6 +341,7 @@ export function use_auth_provider_state() {
           : null;
 
         let switched: Awaited<ReturnType<typeof storage_switch_account>>;
+        const end_account_transition = begin_account_transition();
 
         try {
           set_is_adding_account(true);
@@ -364,11 +366,13 @@ export function use_auth_provider_state() {
 
           switched = await storage_switch_account(target.id);
         } catch (e) {
+          end_account_transition();
           if (shared_switch) end_shared_sign_in(target.id, switch_mark);
           throw e;
         }
 
         api_client.set_expected_user_id(target.user.id);
+        end_account_transition();
 
         if (shared_switch) {
           try {

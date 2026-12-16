@@ -844,6 +844,10 @@ export const tr = {
       "Bu iletiyi geri almak için iletiyi gönderen hesaba geri geçin.",
     undo_send_held_for_account:
       "İleti gönderilmedi. İletiyi yazan hesaba geri geçtiğinizde yeniden açılır.",
+    send_now_other_account:
+      "Bu iletiyi şimdi göndermek için iletiyi yazan hesaba geri geçin.",
+    draft_account_unknown:
+      "Aster bu taslağın hangi hesaba ait olduğunu belirleyemediği için taslak kaydedilmedi. Kapatmadan önce iletinizi kopyalayın.",
     undo_send_failed_offline: "Geri alınamadı. Bağlantınızı kontrol edin.",
     undo_send_too_late: "Bu ileti zaten gönderildi ve geri alınamaz.",
     email_sent_successfully: "E-posta başarıyla gönderildi",

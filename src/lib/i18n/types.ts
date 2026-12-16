@@ -1961,6 +1961,8 @@ export interface CommonTranslations {
   draft_held_for_account: string;
   undo_send_other_account: string;
   undo_send_held_for_account: string;
+  send_now_other_account: string;
+  draft_account_unknown: string;
   undo_send_failed_offline: string;
   undo_send_too_late: string;
   email_sent_successfully: string;

@@ -95,7 +95,10 @@ import {
   settle_recipient_routes,
 } from "@/services/key_trust_consent";
 import { carries_files } from "@/services/outgoing_files";
-import { save_failed_send_as_draft } from "@/components/compose/compose_failed_send_draft";
+import {
+  capture_send_owner,
+  save_failed_send_as_draft,
+} from "@/components/compose/compose_failed_send_draft";
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import { sanitize_header_value } from "@/services/pgp_protected_mime";
 import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
@@ -246,13 +249,10 @@ export function use_compose_send({
     async (
       failed: FailedSendData,
       kept_draft: { id: string; version: number } | null,
+      owner_account_id: string | null,
     ) => {
       if (!vault) return;
 
-      const open_context_id = draft_context_id_ref.current;
-      const owner_account_id = open_context_id
-        ? draft_manager.get_context_account(open_context_id)
-        : undefined;
       const { saved, held } = await save_failed_send_as_draft(
         draft_manager,
         vault,
@@ -269,7 +269,7 @@ export function use_compose_send({
         show_toast(t("common.failed_to_save"), "error");
       }
     },
-    [vault, edit_draft, is_plain_text, t, draft_context_id_ref],
+    [vault, edit_draft, is_plain_text, t],
   );
 
   const build_send_context = useCallback(
@@ -309,6 +309,11 @@ export function use_compose_send({
   );
 
   const handle_send = useCallback(async () => {
+    const send_owner = capture_send_owner(
+      draft_manager,
+      draft_context_id_ref.current,
+    );
+
     if (
       !can_acquire_send_lock(
         {
@@ -798,6 +803,7 @@ export function use_compose_send({
           return restore_failed_send_to_drafts(
             failed,
             draft_deleted ? null : kept_draft,
+            send_owner,
           );
         },
         get_kept_draft: () => {

@@ -20,7 +20,36 @@
 //
 import { api_client } from "@/services/api/client";
 
+let account_count_source: (() => number) | null = null;
+let transitions_open = 0;
+
+export function register_account_count_source(source: () => number): void {
+  account_count_source = source;
+}
+
+export function known_account_count(): number {
+  try {
+    return account_count_source?.() ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function begin_account_transition(): () => void {
+  let ended = false;
+
+  transitions_open += 1;
+
+  return () => {
+    if (ended) return;
+    ended = true;
+    transitions_open = Math.max(0, transitions_open - 1);
+  };
+}
+
 export function live_account_id(): string | null {
+  if (transitions_open > 0) return null;
+
   try {
     return api_client.get_expected_user_id() || null;
   } catch {
@@ -29,7 +58,7 @@ export function live_account_id(): string | null {
 }
 
 export function owner_is_live(owner: string | null | undefined): boolean {
-  if (!owner) return true;
+  if (!owner) return known_account_count() <= 1;
 
   return live_account_id() === owner;
 }

@@ -21,8 +21,14 @@
 import { useEffect } from "react";
 
 import { use_auth } from "@/contexts/auth_context";
-import { draft_manager } from "@/services/crypto/encrypted_drafts";
-import { release_held_undo_sends } from "@/hooks/use_undo_send";
+import {
+  draft_manager,
+  HELD_DRAFT_PREFIX,
+} from "@/services/crypto/encrypted_drafts";
+import {
+  release_held_undo_sends,
+  restore_held_compose_for_live_account,
+} from "@/hooks/use_undo_send";
 import { ignore_error } from "@/lib/ignore_error";
 
 export function use_held_compose_release(): void {
@@ -38,8 +44,20 @@ export function use_held_compose_release(): void {
 
     draft_manager
       .release_held_saves(vault)
+      .catch((caught) => {
+        ignore_error("hooks/use_held_compose_release:release", caught);
+
+        return 0;
+      })
+      .then(() =>
+        restore_held_compose_for_live_account(
+          (id) =>
+            id.startsWith(HELD_DRAFT_PREFIX) &&
+            draft_manager.has_held_save(id.slice(HELD_DRAFT_PREFIX.length)),
+        ),
+      )
       .catch((caught) =>
-        ignore_error("hooks/use_held_compose_release:release", caught),
+        ignore_error("hooks/use_held_compose_release:restore", caught),
       );
   }, [is_authenticated, user_id, vault]);
 }

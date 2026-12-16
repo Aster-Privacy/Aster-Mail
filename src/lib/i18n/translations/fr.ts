@@ -863,6 +863,10 @@ export const fr = {
       "Pour annuler ce message, revenez au compte qui l’a envoyé.",
     undo_send_held_for_account:
       "Le message n’a pas été envoyé. Il se rouvrira lorsque vous reviendrez au compte qui l’a rédigé.",
+    send_now_other_account:
+      "Pour envoyer ce message maintenant, revenez au compte qui l’a rédigé.",
+    draft_account_unknown:
+      "Aster ne peut pas déterminer à quel compte appartient ce brouillon, il n’a donc pas été enregistré. Copiez votre message avant de le fermer.",
     undo_send_failed_offline: "Impossible d’annuler. Vérifiez votre connexion.",
     undo_send_too_late:
       "Ce message a déjà été envoyé et ne peut pas être rappelé.",

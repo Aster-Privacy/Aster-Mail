@@ -751,6 +751,10 @@ export const de = {
       "Um diese Nachricht rückgängig zu machen, wechseln Sie zurück zu dem Konto, das sie gesendet hat.",
     undo_send_held_for_account:
       "Die Nachricht wurde nicht gesendet. Sie wird wieder geöffnet, wenn Sie zu dem Konto zurückwechseln, das sie verfasst hat.",
+    send_now_other_account:
+      "Um diese Nachricht jetzt zu senden, wechseln Sie zurück zu dem Konto, das sie verfasst hat.",
+    draft_account_unknown:
+      "Aster kann nicht erkennen, zu welchem Konto dieser Entwurf gehört, daher wurde er nicht gespeichert. Kopieren Sie Ihre Nachricht, bevor Sie sie schließen.",
     undo_send_failed_offline:
       "Rückgängig fehlgeschlagen. Prüfen Sie Ihre Verbindung.",
     undo_send_too_late:

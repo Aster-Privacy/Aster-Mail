@@ -32,6 +32,7 @@ import { logout_user } from "@/services/api/auth";
 import { purge_favicon_cache } from "@/lib/favicon_cache_db";
 import { clear_icon_cache } from "@/lib/icon_cache";
 import { wipe_all_storage } from "@/services/crypto/secure_storage";
+import { clear_held_compose_memory } from "@/services/held_compose_store";
 import {
   is_account_contact_key_entry,
   is_contact_key_entry,
@@ -135,6 +136,7 @@ const STORE_STEPS: readonly WipeStep[] = [
   ["ratchet_states", () => clear_all_ratchet_states()],
   ["plaintext_cache", () => clear_plaintext_cache()],
   ["session_data", () => clear_all_session_data()],
+  ["held_compose", () => clear_held_compose_memory()],
 ];
 
 const DEVICE_RECOVERY_STEPS: readonly WipeStep[] = [

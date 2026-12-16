@@ -24,6 +24,7 @@ import {
   device_retrieve_strict,
 } from "@/services/crypto/secure_storage";
 import { api_client } from "@/services/api/client";
+import { register_account_count_source } from "@/services/compose_owner";
 import { is_tauri_env } from "@/services/api/client/helpers";
 import {
   account_index_routing_enabled,
@@ -169,6 +170,10 @@ export interface AccountsData {
 }
 
 let cached_data: AccountsData | null = null;
+
+register_account_count_source(
+  () => (cached_data ?? session_roster)?.accounts.length ?? 0,
+);
 
 const DESKTOP_REFRESH_SET_ATTEMPTS = 2;
 

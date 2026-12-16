@@ -135,7 +135,7 @@ export async function clear_account_scoped_caches(
   reset_opened_mail_scope();
   clear_own_mail_mutations();
   reset_unseen_reactions();
-  clear_undo_send_state();
+  const undo_sends_kept = clear_undo_send_state();
   clear_sender_aliases_cache();
   clear_persisted_draft_deletes();
   clear_drafts_cache();
@@ -161,6 +161,7 @@ export async function clear_account_scoped_caches(
     mail_cache_cleared,
     calendar_cache_cleared,
     search_index_cleared,
+    undo_sends_kept,
     clear_all_ratchet_states(),
   ]);
 }

@@ -858,6 +858,10 @@ export const pl = {
       "Aby cofnąć tę wiadomość, przełącz się z powrotem na konto, z którego została wysłana.",
     undo_send_held_for_account:
       "Wiadomość nie została wysłana. Otworzy się ponownie po powrocie na konto, na którym została napisana.",
+    send_now_other_account:
+      "Aby wysłać tę wiadomość teraz, przełącz się z powrotem na konto, na którym została napisana.",
+    draft_account_unknown:
+      "Aster nie może ustalić, do którego konta należy ta wersja robocza, więc nie została zapisana. Skopiuj wiadomość przed jej zamknięciem.",
     undo_send_failed_offline: "Nie udało się cofnąć. Sprawdź połączenie.",
     undo_send_too_late:
       "Ta wiadomość została już wysłana i nie można jej wycofać.",

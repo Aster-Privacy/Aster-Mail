@@ -856,6 +856,10 @@ export const it = {
       "Per annullare questo messaggio, torna all’account che lo ha inviato.",
     undo_send_held_for_account:
       "Il messaggio non è stato inviato. Si riaprirà quando tornerai all’account che lo ha scritto.",
+    send_now_other_account:
+      "Per inviare ora questo messaggio, torna all’account che lo ha scritto.",
+    draft_account_unknown:
+      "Aster non riesce a capire a quale account appartiene questa bozza, quindi non è stata salvata. Copia il messaggio prima di chiuderlo.",
     undo_send_failed_offline:
       "Annullamento non riuscito. Controlla la connessione.",
     undo_send_too_late:

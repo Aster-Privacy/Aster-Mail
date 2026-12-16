@@ -25,6 +25,22 @@ import type { FailedSendData } from "@/components/compose/compose_send_actions";
 import type { EditDraftData } from "@/components/compose/compose_shared";
 
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
+import { live_account_id } from "@/services/compose_owner";
+
+export interface SendOwnerSource {
+  get_context_account(context_id: string): string | null;
+}
+
+export function capture_send_owner(
+  source: SendOwnerSource,
+  context_id: string | null,
+): string | null {
+  const from_context = context_id
+    ? source.get_context_account(context_id)
+    : null;
+
+  return from_context ?? live_account_id();
+}
 
 export interface FailedSendDraftStore {
   create_context(
