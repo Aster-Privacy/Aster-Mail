@@ -477,6 +477,27 @@ describe("guard switches panel", () => {
     expect(container.textContent).toContain("guard.switches_paused_until");
   });
 
+  it("hides the pause note when the pause ends while the panel is open", async () => {
+    const device = await create_guard_device(USER_ID, "Firefox on Windows");
+
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    try {
+      const soon = new Date(Date.now() + 5_000).toISOString();
+
+      render_panel(make_status({ paused_until: soon }), device);
+      expect(container.textContent).toContain("guard.switches_paused_until");
+
+      act(() => {
+        vi.advanceTimersByTime(6_000);
+      });
+      expect(container.textContent).not.toContain(
+        "guard.switches_paused_until",
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("shows a held switch-off and keeps the toggle on", async () => {
     const device = await create_guard_device(USER_ID, "Firefox on Windows");
 

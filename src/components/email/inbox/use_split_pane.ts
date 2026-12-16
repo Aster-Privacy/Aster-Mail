@@ -20,7 +20,13 @@
 //
 import type { UserPreferences } from "@/services/api/preferences";
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import {
+  useState,
+  useCallback,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+} from "react";
 
 import { detect_platform } from "@/lib/utils";
 import { is_desktop } from "@/native/invoke_bridge";
@@ -141,9 +147,19 @@ export function use_split_pane({
     [],
   );
 
+  const [container_element, set_container_element] =
+    useState<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    const next = is_split_view
+      ? (get_resize_target()?.parentElement ?? null)
+      : null;
+
+    if (next !== container_element) set_container_element(next);
+  });
+
   useEffect(() => {
-    if (!is_split_view) return;
-    const container = get_resize_target()?.parentElement;
+    const container = container_element;
 
     if (!container || typeof ResizeObserver === "undefined") return;
 
@@ -174,7 +190,7 @@ export function use_split_pane({
       observer.disconnect();
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [is_split_view, is_bottom_pane, get_resize_target]);
+  }, [container_element, is_bottom_pane]);
 
   const default_height = Math.floor(
     (container_size?.height ?? window.innerHeight - 120) * 0.5,
