@@ -11710,6 +11710,8 @@ export const en: Translations = {
       "A recipient's published encryption key didn't pass verification, so the message wasn't sent. Sending again won't work until they open Aster and publish new keys. Your draft is saved.",
     recipient_key_unreadable:
       "A recipient's saved encryption key can't be read on this device, so the message wasn't sent. To send it, confirm their key with them another way, then choose Trust new key.",
+    conversation_state_unconfirmed:
+      "Couldn't confirm the latest encryption state for this conversation, so the message wasn't sent. Check your connection and try again. Your draft is saved.",
     key_trust_check_failed:
       "Couldn't check the recipients' encryption keys, so the message wasn't sent. Check your connection and try again.",
     recipient_classification_unavailable:

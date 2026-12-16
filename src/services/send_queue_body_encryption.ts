@@ -93,6 +93,8 @@ import { derive_own_public_key } from "@/utils/email_crypto";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import { check_envelope_coverage } from "./crypto/envelope_coverage";
 import { note_undecryptable_signal } from "./crypto/undecryptable_signals";
+import { preflight_server_state } from "./crypto/ratchet_send_io";
+import { RatchetStateLookupUnavailableError } from "./crypto/ratchet_sync";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { normalize_address_ignoring_dots } from "@/utils/address_dots";
 
@@ -129,6 +131,13 @@ function map_ratchet_error(err: unknown): unknown {
     return create_error(
       "encryption_failed",
       get_active_translations().errors.recipient_key_unreadable,
+    );
+  }
+
+  if (err instanceof RatchetStateLookupUnavailableError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.conversation_state_unconfirmed,
     );
   }
 
@@ -468,6 +477,15 @@ export async function encrypt_for_recipients(
     }
 
     const ratchet_sender = await resolve_ratchet_sender(sender_email);
+
+    try {
+      await preflight_server_state(ratchet_sender, [
+        ...internal_recipients,
+        ratchet_sender,
+      ]);
+    } catch (err) {
+      throw map_ratchet_error(err);
+    }
     const sender_identity = await resolve_sender_identity(
       ratchet_sender,
       vault,

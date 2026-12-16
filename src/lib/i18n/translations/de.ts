@@ -12123,6 +12123,8 @@ export const de = {
       "Der veröffentlichte Verschlüsselungsschlüssel eines Empfängers hat die Prüfung nicht bestanden, daher wurde die Nachricht nicht gesendet. Erneutes Senden funktioniert erst, wenn die Person Aster öffnet und neue Schlüssel veröffentlicht. Dein Entwurf ist gespeichert.",
     recipient_key_unreadable:
       "Der gespeicherte Verschlüsselungsschlüssel eines Empfängers kann auf diesem Gerät nicht gelesen werden, daher wurde die Nachricht nicht gesendet. Bestätigen Sie den Schlüssel auf anderem Weg und wählen Sie dann „Neuem Schlüssel vertrauen“.",
+    conversation_state_unconfirmed:
+      "Der aktuelle Verschlüsselungsstatus dieser Unterhaltung konnte nicht bestätigt werden, daher wurde die Nachricht nicht gesendet. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Ihr Entwurf ist gespeichert.",
     key_trust_check_failed:
       "Die Verschlüsselungsschlüssel der Empfänger konnten nicht geprüft werden, daher wurde die Nachricht nicht gesendet. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     recipient_classification_unavailable:

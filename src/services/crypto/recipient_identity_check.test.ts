@@ -33,6 +33,7 @@ const h = vi.hoisted(() => ({
     pq_kem_public_key?: string | null;
   } | null,
   owner_key: null as string | null,
+  owner_miss: {} as Record<string, unknown>,
   fetch_calls: [] as Array<[string, string | undefined]>,
   owner_calls: [] as Array<[string, string]>,
   trusted: [] as Array<[string, string | null, string | null, unknown]>,
@@ -74,7 +75,9 @@ vi.mock("@/services/api/keys", () => ({
   get_recipient_public_key: vi.fn(async (username: string, email: string) => {
     h.owner_calls.push([username, email]);
 
-    return h.owner_key ? { data: { public_key: h.owner_key } } : { error: "x" };
+    return h.owner_key
+      ? { data: { public_key: h.owner_key } }
+      : { error: "x", ...h.owner_miss };
   }),
 }));
 
@@ -129,6 +132,7 @@ describe("get_recipient_identity_status", () => {
     h.pin_health = "settled";
     h.identity = null;
     h.owner_key = null;
+    h.owner_miss = { code: "NOT_FOUND", status: 404 };
     h.fetch_calls = [];
     h.owner_calls = [];
     h.trusted = [];
@@ -396,6 +400,25 @@ describe("get_recipient_identity_status", () => {
     );
   });
 
+  it.each([
+    ["a server error", { status: 503 }],
+    ["a timeout", { code: "TIMEOUT_ERROR" }],
+    ["a dropped connection", { code: "NETWORK_ERROR" }],
+  ])(
+    "does not report untrusted when the owner key lookup fails with %s",
+    async (_label, miss) => {
+      h.pinned = "key-one";
+      h.pinned_owner = "fp:owner";
+      h.identity = published_identity("key-one");
+      h.verdict = "unknown";
+      h.owner_miss = miss;
+
+      expect(await get_recipient_identity_status("alice@astermail.org")).toBe(
+        "unchanged",
+      );
+    },
+  );
+
   it("does not look up the bundle of a recipient you never sent to", async () => {
     h.identity = published_identity("key-one");
     h.verdict = "tampered";
@@ -459,6 +482,7 @@ describe("describe_recipient_identity_change", () => {
     h.pinned_owner = null;
     h.identity = null;
     h.owner_key = null;
+    h.owner_miss = { code: "NOT_FOUND", status: 404 };
     h.flagged = false;
     h.pin_health = "settled";
     h.bundle = null;

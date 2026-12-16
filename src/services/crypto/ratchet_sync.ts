@@ -76,6 +76,23 @@ export class RatchetStateLookupUnavailableError extends RatchetLookupUnavailable
   }
 }
 
+export class RatchetStateUnconfirmedError extends RatchetStateLookupUnavailableError {
+  constructor() {
+    super();
+    this.name = "RatchetStateUnconfirmedError";
+  }
+}
+
+export class RatchetStateRefusedError extends Error {
+  readonly own_pending_write: boolean;
+
+  constructor(kind: string, own_pending_write: boolean) {
+    super(`Synced ratchet state refused: ${kind}`);
+    this.name = "RatchetStateRefusedError";
+    this.own_pending_write = own_pending_write;
+  }
+}
+
 export class RatchetStateUnreadableError extends Error {
   constructor() {
     super("Synced ratchet state is not readable with any available key");
@@ -371,7 +388,7 @@ async function open_state_from_server(
   throw new RatchetStateUnreadableError();
 }
 
-interface ServerStateRead {
+export interface ServerStateRead {
   state: SerializedState;
   versioned: boolean;
 }
@@ -447,7 +464,20 @@ async function read_server_state_record(
   );
 
   if (decoded.kind !== "accepted") {
-    throw new Error(`Synced ratchet state refused: ${decoded.kind}`);
+    const own_pending_write =
+      merging &&
+      decoded.kind === "rolled_back" &&
+      sealed > confirmed &&
+      decode_ratchet_state_container(
+        plaintext,
+        conversation_id,
+        confirmed,
+        opened_bound,
+        established,
+        !opened_bound,
+      ).kind === "accepted";
+
+    throw new RatchetStateRefusedError(decoded.kind, own_pending_write);
   }
 
   if (!header && vault_requires_bound_state()) {
@@ -875,6 +905,37 @@ export async function load_ratchet_for_merge(
     encryption_key,
     conversation_id,
   );
+}
+
+export async function confirm_server_state_for_send(
+  conversation_id: string,
+  encryption_key: RatchetSyncKey,
+): Promise<ServerStateRead | null> {
+  if ((await read_sync_floor(conversation_id)) === 0) {
+    try {
+      return await load_ratchet_for_merge(conversation_id, encryption_key);
+    } catch (error) {
+      if (error instanceof RatchetLookupUnavailableError) throw error;
+
+      return null;
+    }
+  }
+
+  not_found_cache.delete(conversation_id);
+
+  try {
+    const read = await load_ratchet_for_merge(conversation_id, encryption_key);
+
+    if (read) return read;
+  } catch (error) {
+    if (error instanceof RatchetLookupUnavailableError) throw error;
+    if (error instanceof RatchetStateRetiredKeyError) return null;
+    if (error instanceof RatchetStateRefusedError && error.own_pending_write) {
+      return null;
+    }
+  }
+
+  throw new RatchetStateUnconfirmedError();
 }
 
 async function load_listed_ratchet_state(

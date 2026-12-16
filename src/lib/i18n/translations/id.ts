@@ -7928,6 +7928,8 @@ export const id: Translations = {
       "Kunci enkripsi penerima kini memberikan perlindungan yang lebih lemah daripada sebelumnya, sehingga pesan tidak dikirim. Minta penerima membuka Aster atau memperbarui aplikasinya, lalu coba lagi.",
     recipient_key_unreadable:
       "Kunci enkripsi penerima yang tersimpan tidak dapat dibaca di perangkat ini, sehingga pesan tidak dikirim. Untuk mengirimnya, konfirmasikan kunci tersebut dengan penerima melalui cara lain, lalu pilih Percayai kunci baru.",
+    conversation_state_unconfirmed:
+      "Status enkripsi terbaru untuk percakapan ini tidak dapat dikonfirmasi, sehingga pesan tidak dikirim. Periksa koneksi, lalu coba lagi. Draf Anda telah disimpan.",
     key_trust_check_failed:
       "Kunci enkripsi penerima tidak dapat diperiksa, sehingga pesan tidak dikirim. Periksa koneksi, lalu coba lagi.",
     recipient_classification_unavailable:

@@ -24,7 +24,10 @@ import {
 } from "./address_sender_identity";
 import { type DoubleRatchet } from "./double_ratchet";
 import { get_vault_from_memory } from "./memory_key_store";
-import { get_sync_encryption_key } from "./ratchet_conversation";
+import {
+  derive_conversation_id,
+  get_sync_encryption_key,
+} from "./ratchet_conversation";
 import {
   long_term_lane_allowed,
   note_lane_key_present,
@@ -44,21 +47,89 @@ import {
   merge_discards_local_epoch,
   merge_ratchet_states,
 } from "./ratchet_state_merge";
-import { archive_ratchet_state } from "./ratchet_state_store";
-import { load_ratchet_for_merge } from "./ratchet_sync";
+import {
+  archive_ratchet_state,
+  load_ratchet_state,
+} from "./ratchet_state_store";
+import {
+  confirm_server_state_for_send,
+  type RatchetSyncKey,
+  type ServerStateRead,
+} from "./ratchet_sync";
+
+const PREFLIGHT_TTL_MS = 30_000;
+const preflight_reads = new Map<
+  string,
+  { read: ServerStateRead | null; expires: number }
+>();
+
+async function has_stored_ratchet(conversation_id: string): Promise<boolean> {
+  try {
+    return Boolean(await load_ratchet_state(conversation_id));
+  } catch {
+    return false;
+  }
+}
+
+export async function preflight_server_state(
+  sender_email: string,
+  recipients: string[],
+): Promise<void> {
+  let sync_key: RatchetSyncKey | null;
+
+  try {
+    sync_key = await get_sync_encryption_key();
+  } catch {
+    return;
+  }
+
+  if (!sync_key) return;
+
+  const now = Date.now();
+
+  for (const [id, entry] of preflight_reads) {
+    if (entry.expires <= now) preflight_reads.delete(id);
+  }
+
+  for (const recipient of new Set(recipients.map((r) => r.toLowerCase()))) {
+    const conversation_id = await derive_conversation_id(
+      sender_email,
+      recipient,
+    );
+
+    if (!(await has_stored_ratchet(conversation_id))) continue;
+
+    const read = await confirm_server_state_for_send(conversation_id, sync_key);
+
+    preflight_reads.set(conversation_id, {
+      read,
+      expires: Date.now() + PREFLIGHT_TTL_MS,
+    });
+  }
+}
+
+async function server_state_for_send(
+  conversation_id: string,
+): Promise<ServerStateRead | null> {
+  const preflight = preflight_reads.get(conversation_id);
+
+  preflight_reads.delete(conversation_id);
+
+  if (preflight && preflight.expires > Date.now()) return preflight.read;
+
+  const sync_key = await get_sync_encryption_key();
+
+  if (!sync_key) return null;
+
+  return confirm_server_state_for_send(conversation_id, sync_key);
+}
 
 export async function adopt_server_state_before_send(
   conversation_id: string,
   ratchet: DoubleRatchet,
 ): Promise<void> {
   try {
-    const sync_key = await get_sync_encryption_key();
-
-    if (!sync_key) {
-      return;
-    }
-
-    const server = await load_ratchet_for_merge(conversation_id, sync_key);
+    const server = await server_state_for_send(conversation_id);
 
     if (!server) {
       return;

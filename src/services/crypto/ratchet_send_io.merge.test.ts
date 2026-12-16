@@ -25,7 +25,7 @@ vi.mock("./ratchet_conversation", () => ({
 }));
 
 vi.mock("./ratchet_sync", () => ({
-  load_ratchet_for_merge: vi.fn(),
+  confirm_server_state_for_send: vi.fn(),
 }));
 
 vi.mock("./ratchet_state_store", () => ({
@@ -34,7 +34,7 @@ vi.mock("./ratchet_state_store", () => ({
 
 import { adopt_server_state_before_send } from "./ratchet_send_io";
 import { get_sync_encryption_key } from "./ratchet_conversation";
-import { load_ratchet_for_merge } from "./ratchet_sync";
+import { confirm_server_state_for_send } from "./ratchet_sync";
 import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import { type DoubleRatchet } from "./double_ratchet";
 
@@ -48,11 +48,11 @@ describe("adopt_server_state_before_send", () => {
     vi.mocked(get_sync_encryption_key).mockResolvedValue(
       {} as Awaited<ReturnType<typeof get_sync_encryption_key>>,
     );
-    vi.mocked(load_ratchet_for_merge).mockReset();
+    vi.mocked(confirm_server_state_for_send).mockReset();
   });
 
   it("fails the send when the synced copy could not be fetched", async () => {
-    vi.mocked(load_ratchet_for_merge).mockRejectedValue(
+    vi.mocked(confirm_server_state_for_send).mockRejectedValue(
       new RatchetLookupUnavailableError(),
     );
 
@@ -62,7 +62,7 @@ describe("adopt_server_state_before_send", () => {
   });
 
   it("keeps sending on the local state when the synced copy is refused", async () => {
-    vi.mocked(load_ratchet_for_merge).mockRejectedValue(
+    vi.mocked(confirm_server_state_for_send).mockRejectedValue(
       new Error("Synced ratchet state refused"),
     );
 
@@ -72,7 +72,7 @@ describe("adopt_server_state_before_send", () => {
   });
 
   it("keeps sending when no synced copy exists", async () => {
-    vi.mocked(load_ratchet_for_merge).mockResolvedValue(null);
+    vi.mocked(confirm_server_state_for_send).mockResolvedValue(null);
 
     await expect(
       adopt_server_state_before_send("conv", fake_ratchet),

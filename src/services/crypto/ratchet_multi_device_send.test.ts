@@ -45,6 +45,7 @@ const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   server_state: null as ServerStateRecord | null,
   serve_state: true,
+  accept_writes: true,
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -107,6 +108,10 @@ vi.mock("@/services/api/client", () => ({
         url: string,
         body: { encrypted_state?: string; state_nonce?: string },
       ) => {
+        if (url.includes("/state") && !h.accept_writes) {
+          return { error: "Unavailable", status: 503 };
+        }
+
         if (url.includes("/state") && body?.encrypted_state) {
           const state_version = (h.server_state?.state_version ?? 0) + 1;
 
@@ -127,6 +132,10 @@ vi.mock("@/services/api/client", () => ({
         url: string,
         body: { encrypted_state?: string; state_nonce?: string },
       ) => {
+        if (url.includes("/state") && !h.accept_writes) {
+          return { error: "Unavailable", status: 503 };
+        }
+
         if (url.includes("/state") && body?.encrypted_state) {
           h.server_state = {
             encrypted_state: body.encrypted_state,
@@ -156,6 +165,7 @@ import {
   parse_ratchet_envelope,
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
+import { RatchetLookupUnavailableError } from "@/services/crypto/ratchet_lookup_outcome";
 
 const SENDER = "sender@astermail.org";
 const RECIPIENT = "recipient@astermail.org";
@@ -232,6 +242,7 @@ describe("multi-device send collision avoidance", () => {
     h.store.clear();
     h.server_state = null;
     h.serve_state = true;
+    h.accept_writes = true;
   });
 
   it("a stale device adopts the synced send chain instead of reusing a message key", async () => {
@@ -274,11 +285,33 @@ describe("multi-device send collision avoidance", () => {
 
     h.bundle = bundle_for(recipient_vault);
     h.serve_state = false;
+    h.accept_writes = false;
 
     const first = await send("offline first", sender_vault);
     const second = await send("offline second", sender_vault);
 
     expect(first.data.header.message_number).toBe(0);
     expect(second.data.header.message_number).toBe(1);
+  });
+
+  it("stops sending when the server hides a copy it confirmed", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+
+    await send("first", sender_vault);
+    h.serve_state = false;
+
+    h.vault = sender_vault;
+    await expect(
+      encrypt_for_ratchet_recipient(
+        SENDER,
+        RECIPIENT,
+        "recipient",
+        "second",
+        sender_vault,
+      ),
+    ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
   });
 });

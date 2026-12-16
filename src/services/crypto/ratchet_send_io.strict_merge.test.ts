@@ -1,0 +1,327 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+const floors = vi.hoisted(() => new Map<string, number>());
+const counters = vi.hoisted(() => new Map<string, number>());
+const stored = vi.hoisted(() => new Set<string>());
+
+vi.mock("./ratchet_sync_format", () => ({
+  ratchet_sync_writes_bound: vi.fn(async () => true),
+  vault_requires_bound_state: vi.fn(() => false),
+}));
+
+vi.mock("@/services/api/client", () => ({
+  api_client: { post: vi.fn(), put: vi.fn(), get: vi.fn(), delete: vi.fn() },
+}));
+
+vi.mock("./ratchet_conversation", () => ({
+  get_sync_encryption_key: vi.fn(),
+  derive_conversation_id: vi.fn(async (a: string, b: string) =>
+    [a, b].sort().join("|"),
+  ),
+}));
+
+vi.mock("./ratchet_state_store", () => ({
+  save_ratchet_state: vi.fn(async () => undefined),
+  load_ratchet_state: vi.fn(async (id: string) => (stored.has(id) ? {} : null)),
+  list_ratchet_conversations: vi.fn(),
+  archive_ratchet_state: vi.fn(),
+}));
+
+vi.mock("./ratchet_sync_floor", () => ({
+  read_sync_floor: vi.fn(async (id: string) => floors.get(id) ?? 0),
+  raise_sync_floor: vi.fn(async (id: string, version: number) => {
+    floors.set(id, Math.max(floors.get(id) ?? 0, version));
+  }),
+}));
+
+vi.mock("./ratchet_sync_counter", () => ({
+  read_sync_counter: vi.fn(
+    async (prefix: string, id: string) => counters.get(prefix + id) ?? 0,
+  ),
+  raise_sync_counter: vi.fn(),
+}));
+
+import * as send_io from "./ratchet_send_io";
+import { get_sync_encryption_key } from "./ratchet_conversation";
+import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
+import { type RatchetSyncKey } from "./ratchet_sync";
+import { RATCHET_SYNC_SEALED_PREFIX } from "./storage_key_names";
+import { array_to_base64 } from "./base64";
+import { type DoubleRatchet } from "./double_ratchet";
+
+import { api_client } from "@/services/api/client";
+
+const mock_get = api_client.get as unknown as ReturnType<typeof vi.fn>;
+
+async function sync_key(): Promise<RatchetSyncKey> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new Uint8Array(32).map((_, index) => index),
+    { name: "AES-GCM" },
+    false,
+    ["encrypt", "decrypt"],
+  );
+
+  return { state_key: key, compat_key: key, user_id: "user-1" };
+}
+
+function ratchet_state(send_message_number: number) {
+  return {
+    dh_keypair: { public_key: "pub", secret_key: "sec" },
+    dh_remote_public: "remote",
+    root_key: "root",
+    chain_key_send: "send",
+    chain_key_recv: "recv",
+    send_message_number,
+    recv_message_number: 2,
+    previous_chain_length: 0,
+    epoch: 3,
+    skipped_message_keys: [],
+    version: 1,
+    dirty_since_sync: false,
+    created_at: 1,
+    updated_at: 100,
+  };
+}
+
+async function server_copy(
+  key: RatchetSyncKey,
+  conversation_id: string,
+  sync_version: number,
+) {
+  const nonce = crypto.getRandomValues(new Uint8Array(12));
+  const sealed = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: nonce },
+    key.compat_key,
+    new TextEncoder().encode(
+      JSON.stringify({
+        state: { ...ratchet_state(4), conversation_id },
+        conversation_id,
+        sync_version,
+      }),
+    ),
+  );
+
+  return {
+    data: {
+      id: "1",
+      conversation_id: array_to_base64(
+        new TextEncoder().encode(conversation_id),
+      ),
+      encrypted_state: array_to_base64(new Uint8Array(sealed)),
+      state_nonce: array_to_base64(nonce),
+      state_version: sync_version,
+      updated_at: "now",
+    },
+  };
+}
+
+function local_ratchet(conversation_id = conv) {
+  return {
+    serialize: vi.fn(async () => ({
+      state: ratchet_state(9),
+      conversation_id,
+    })),
+    adopt_state: vi.fn(),
+  } as unknown as DoubleRatchet & { adopt_state: ReturnType<typeof vi.fn> };
+}
+
+let key: RatchetSyncKey;
+let conv_counter = 0;
+let conv: string;
+
+describe("adopting the synced state before a send", () => {
+  beforeEach(async () => {
+    key = await sync_key();
+    floors.clear();
+    counters.clear();
+    stored.clear();
+    mock_get.mockReset();
+    vi.mocked(get_sync_encryption_key).mockResolvedValue(key);
+    conv_counter += 1;
+    conv = `conv-${conv_counter}`;
+  });
+
+  describe("for a conversation this device has confirmed on the server", () => {
+    beforeEach(() => {
+      floors.set(conv, 5);
+    });
+
+    it.each([
+      [
+        "the copy is missing",
+        { error: "Not found", code: "NOT_FOUND", status: 404 },
+      ],
+      ["the server refuses the lookup", { error: "Forbidden", status: 403 }],
+      ["the server reports a conflict", { error: "Conflict", status: 409 }],
+      ["the server sends an empty body", { data: null }],
+    ])("fails the send when %s", async (_label, response) => {
+      mock_get.mockResolvedValue(response);
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, local_ratchet()),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+    });
+
+    it("fails the send when the server returns an unreadable copy", async () => {
+      const valid = await server_copy(key, conv, 5);
+
+      mock_get.mockResolvedValue({
+        data: {
+          ...valid.data,
+          encrypted_state: array_to_base64(new Uint8Array(64)),
+        },
+      });
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, local_ratchet()),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+    });
+
+    it("fails the send when the server replays an older copy", async () => {
+      mock_get.mockResolvedValue(await server_copy(key, conv, 3));
+
+      const ratchet = local_ratchet();
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+      expect(ratchet.adopt_state).not.toHaveBeenCalled();
+    });
+
+    it("does not trust a missing copy remembered from an earlier lookup", async () => {
+      floors.delete(conv);
+      mock_get.mockResolvedValue({
+        error: "Not found",
+        code: "NOT_FOUND",
+        status: 404,
+      });
+      await send_io.adopt_server_state_before_send(conv, local_ratchet());
+      floors.set(conv, 5);
+      mock_get.mockResolvedValue(await server_copy(key, conv, 6));
+
+      const ratchet = local_ratchet();
+
+      await send_io.adopt_server_state_before_send(conv, ratchet);
+
+      expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    });
+
+    it("merges the current copy", async () => {
+      mock_get.mockResolvedValue(await server_copy(key, conv, 5));
+
+      const ratchet = local_ratchet();
+
+      await send_io.adopt_server_state_before_send(conv, ratchet);
+
+      expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps sending when the server holds the last confirmed copy after this device's upload failed", async () => {
+      counters.set(RATCHET_SYNC_SEALED_PREFIX + conv, 6);
+      mock_get.mockResolvedValue(await server_copy(key, conv, 5));
+
+      const ratchet = local_ratchet();
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).resolves.toBeUndefined();
+      expect(ratchet.adopt_state).not.toHaveBeenCalled();
+    });
+
+    it("fails the send when an older copy follows this device's failed upload", async () => {
+      counters.set(RATCHET_SYNC_SEALED_PREFIX + conv, 6);
+      mock_get.mockResolvedValue(await server_copy(key, conv, 4));
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, local_ratchet()),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+    });
+  });
+
+  describe("for a conversation never confirmed on the server", () => {
+    it.each([
+      [
+        "no copy exists",
+        { error: "Not found", code: "NOT_FOUND", status: 404 },
+      ],
+      ["the server refuses the lookup", { error: "Forbidden", status: 403 }],
+    ])("keeps sending when %s", async (_label, response) => {
+      mock_get.mockResolvedValue(response);
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, local_ratchet()),
+      ).resolves.toBeUndefined();
+    });
+
+    it("still fails the send when the lookup is unavailable", async () => {
+      mock_get.mockResolvedValue({ error: "Unavailable", status: 503 });
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, local_ratchet()),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+    });
+  });
+
+  describe("the check before sealing", () => {
+    it("fails before any sealing when one conversation cannot be confirmed", async () => {
+      const ok = "a@x|me@x";
+      const broken = "b@x|me@x";
+
+      stored.add(ok);
+      stored.add(broken);
+      floors.set(ok, 2);
+      floors.set(broken, 2);
+      mock_get.mockImplementation(async (url: string) =>
+        url.includes(
+          encodeURIComponent(array_to_base64(new TextEncoder().encode(broken))),
+        )
+          ? { error: "Unavailable", status: 503 }
+          : server_copy(key, ok, 2),
+      );
+
+      await expect(
+        send_io.preflight_server_state("me@x", ["a@x", "b@x"]),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+    });
+
+    it("reuses the confirmed copy for the send that follows", async () => {
+      const ok = "a@x|me@x";
+
+      stored.add(ok);
+      floors.set(ok, 2);
+      mock_get.mockResolvedValue(await server_copy(key, ok, 2));
+
+      await send_io.preflight_server_state("me@x", ["a@x", "me@x"]);
+
+      expect(mock_get).toHaveBeenCalledTimes(1);
+
+      const ratchet = local_ratchet(ok);
+
+      await send_io.adopt_server_state_before_send(ok, ratchet);
+
+      expect(mock_get).toHaveBeenCalledTimes(1);
+      expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    });
+  });
+});
