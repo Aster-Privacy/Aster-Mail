@@ -33,6 +33,13 @@ import {
   scoped_get,
   scoped_set,
 } from "./storage_key_names";
+import {
+  next_write_revision,
+  remember_revision,
+  stored_revision,
+  without_revision,
+  type StoredRatchetState,
+} from "./ratchet_state_revision";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
@@ -123,14 +130,22 @@ export async function save_ratchet_state(
   const serialized = await ratchet.serialize();
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
+  const stored = await scoped_get<StoredRatchetState>(
+    RATCHET_STATE_PREFIX,
+    uid,
+    serialized.conversation_id,
+    storage_key,
+  );
+  const write_revision = next_write_revision(ratchet, stored);
 
   await scoped_set(
     RATCHET_STATE_PREFIX,
     uid,
     serialized.conversation_id,
-    serialized,
+    { ...serialized, write_revision },
     storage_key,
   );
+  remember_revision(ratchet, write_revision);
   await add_conversation_to_index(storage_key, uid, serialized.conversation_id);
 }
 
@@ -300,7 +315,7 @@ export async function load_ratchet_state(
 ): Promise<DoubleRatchet | null> {
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
-  const state = await scoped_get<SerializedState>(
+  const state = await scoped_get<StoredRatchetState>(
     RATCHET_STATE_PREFIX,
     uid,
     conversation_id,
@@ -313,7 +328,11 @@ export async function load_ratchet_state(
 
   if (!state) return null;
 
-  return deserialize_or_null(state);
+  const ratchet = deserialize_or_null(without_revision(state));
+
+  if (ratchet) remember_revision(ratchet, stored_revision(state));
+
+  return ratchet;
 }
 
 export async function delete_ratchet_state(

@@ -21,11 +21,9 @@
 import { array_to_base64 } from "./base64";
 import { load_storage_write_key_bytes } from "./storage_write_key";
 import { get_vault_from_memory } from "./memory_key_store";
-import { with_cross_tab_lock } from "./ratchet_cross_tab_lock";
 import { derive_ratchet_sync_key, type RatchetSyncKey } from "./ratchet_sync";
 
 import { HASH_ALG } from "@/services/crypto/constants";
-import { ignore_error } from "@/lib/ignore_error";
 
 export async function derive_conversation_id(
   email_a: string,
@@ -38,33 +36,7 @@ export async function derive_conversation_id(
   return array_to_base64(new Uint8Array(hash));
 }
 
-const conversation_queues = new Map<string, Promise<unknown>>();
-
-export async function run_serialized_for_conversation<T>(
-  conversation_id: string,
-  task: () => Promise<T>,
-): Promise<T> {
-  const previous =
-    conversation_queues.get(conversation_id) ?? Promise.resolve();
-  const locked = (): Promise<T> => with_cross_tab_lock(conversation_id, task);
-  const current = previous.then(locked, locked);
-  const settled: Promise<void> = current
-    .catch((caught) =>
-      ignore_error(
-        "services/crypto/ratchet_conversation:run_serialized_for_conversation",
-        caught,
-      ),
-    )
-    .then(() => {
-      if (conversation_queues.get(conversation_id) === settled) {
-        conversation_queues.delete(conversation_id);
-      }
-    });
-
-  conversation_queues.set(conversation_id, settled);
-
-  return current;
-}
+export { run_serialized_for_conversation } from "./ratchet_conversation_queue";
 
 export async function get_sync_encryption_key(): Promise<RatchetSyncKey | null> {
   const { get_current_account } = await import("@/services/account_manager");
