@@ -324,27 +324,13 @@ export function is_signed_before_pin(
 
 export function is_stale_trust_offer(
   identity: StoredIdentityPin | null,
-  owner_pinned_at: number | undefined,
   signed_at: number | null,
   fingerprint: string | null,
-  reinstate: boolean,
 ): boolean {
-  if (!reinstate) {
-    return (
-      !!identity &&
-      fingerprint !== null &&
-      identity.fingerprint !== fingerprint &&
-      is_signed_before_pin(identity.signed_at, signed_at)
-    );
-  }
-
-  const reference =
-    identity?.signed_at ?? identity?.pinned_at ?? owner_pinned_at;
-
   return (
+    !!identity &&
     fingerprint !== null &&
-    (signed_at === null ||
-      typeof reference !== "number" ||
-      signed_at <= Math.min(reference, Date.now()))
+    identity.fingerprint !== fingerprint &&
+    is_signed_before_pin(identity.signed_at, signed_at)
   );
 }

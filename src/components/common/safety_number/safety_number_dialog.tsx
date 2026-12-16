@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { DocumentDuplicateIcon } from "@heroicons/react/24/outline";
 
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
@@ -38,11 +38,6 @@ import {
   mark_safety_number_verified,
   type SafetyNumberView,
 } from "@/services/crypto/safety_number_status";
-import {
-  allow_replaced_contact_keys,
-  load_replaced_key_view,
-  type ReplacedKeyView,
-} from "@/services/crypto/retired_key_recovery";
 
 interface SafetyNumberDialogProps {
   is_open: boolean;
@@ -62,63 +57,24 @@ export function SafetyNumberDialog({
   const { t } = use_i18n();
   const [loaded, set_loaded] = useState<Loaded>(null);
   const [is_saving, set_is_saving] = useState(false);
-  const [replaced, set_replaced] = useState<ReplacedKeyView | null>(null);
   const label = name.trim() || email;
-  const opened = useRef(0);
 
   useEffect(() => {
     if (!is_open) return;
 
-    const generation = ++opened.current;
-    const live = () => opened.current === generation;
+    let live = true;
 
     set_loaded(null);
-    set_replaced(null);
     void load_safety_number(email).then((view) => {
-      if (live()) set_loaded(view ?? "unavailable");
-    });
-    void load_replaced_key_view(email).then((found) => {
-      if (live()) set_replaced(found);
+      if (live) set_loaded(view ?? "unavailable");
     });
 
     return () => {
-      opened.current += 1;
+      live = false;
     };
   }, [is_open, email]);
 
   const view = loaded && loaded !== "unavailable" ? loaded : null;
-
-  const allow_replaced = async (shown: ReplacedKeyView) => {
-    if (is_saving) return;
-
-    set_is_saving(true);
-
-    const generation = opened.current;
-    const outcome = await allow_replaced_contact_keys(shown);
-
-    set_is_saving(false);
-    if (opened.current !== generation) return;
-    show_toast(
-      t(
-        outcome === "allowed"
-          ? "common.safety_number_replaced_allowed"
-          : outcome === "changed"
-            ? "common.safety_number_replaced_changed"
-            : "common.safety_number_save_failed",
-      ),
-      outcome === "allowed" ? "success" : "error",
-    );
-    if (outcome === "allowed") {
-      on_close();
-
-      return;
-    }
-    set_replaced(null);
-
-    const reloaded = await load_replaced_key_view(email);
-
-    if (opened.current === generation) set_replaced(reloaded);
-  };
 
   const copy_number = async () => {
     if (!view) return;
@@ -136,7 +92,6 @@ export function SafetyNumberDialog({
 
     set_is_saving(true);
 
-    const generation = opened.current;
     const outcome =
       view.state === "verified"
         ? (await clear_safety_number_verification(view.email))
@@ -145,7 +100,6 @@ export function SafetyNumberDialog({
         : await mark_safety_number_verified(view);
 
     set_is_saving(false);
-    if (opened.current !== generation) return;
 
     if (outcome !== "verified") {
       show_toast(
@@ -157,10 +111,7 @@ export function SafetyNumberDialog({
         "error",
       );
       set_loaded(null);
-
-      const reloaded = await load_safety_number(email);
-
-      if (opened.current === generation) set_loaded(reloaded ?? "unavailable");
+      set_loaded((await load_safety_number(email)) ?? "unavailable");
 
       return;
     }
@@ -233,46 +184,6 @@ export function SafetyNumberDialog({
             </button>
           </>
         )}
-        {replaced && (
-          <div className="mt-6" data-testid="safety_number_replaced">
-            <p className="text-[14px] leading-relaxed text-txt-secondary">
-              {t("common.safety_number_replaced_description", { name: label })}
-            </p>
-            <div
-              aria-label={t("common.safety_number")}
-              className="mt-3 grid grid-cols-4 gap-x-4 gap-y-3 rounded-2xl bg-surf-secondary px-5 py-4 font-mono text-[17px] tabular-nums tracking-wide text-txt-primary select-text"
-              data-testid="safety_number_replaced_groups"
-              dir="ltr"
-              role="group"
-            >
-              {replaced.safety.groups.map((group, index) => (
-                <span key={index} className="text-center">
-                  {group}
-                </span>
-              ))}
-            </div>
-            {replaced.identity_groups.length > 0 && (
-              <>
-                <p className="mt-3 text-[13px] text-txt-muted">
-                  {t("common.safety_number_identity_key")}
-                </p>
-                <div
-                  aria-label={t("common.safety_number_identity_key")}
-                  className="mt-2 grid grid-cols-4 gap-x-4 gap-y-2 rounded-2xl bg-surf-secondary px-5 py-4 font-mono text-[15px] tracking-wide text-txt-primary select-text"
-                  data-testid="safety_number_replaced_identity"
-                  dir="ltr"
-                  role="group"
-                >
-                  {replaced.identity_groups.map((group, index) => (
-                    <span key={index} className="text-center">
-                      {group}
-                    </span>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        )}
       </ModalBody>
       <ModalFooter>
         <button
@@ -282,17 +193,6 @@ export function SafetyNumberDialog({
         >
           {t("common.cancel")}
         </button>
-        {replaced && (
-          <button
-            className="aster_btn aster_btn_secondary aster_btn_sm"
-            data-testid="safety_number_allow_replaced"
-            disabled={is_saving}
-            type="button"
-            onClick={() => void allow_replaced(replaced)}
-          >
-            {t("common.safety_number_allow_replaced")}
-          </button>
-        )}
         {view && (
           <button
             className="aster_btn aster_btn_primary aster_btn_sm"

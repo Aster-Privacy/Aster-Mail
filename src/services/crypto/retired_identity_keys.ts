@@ -23,8 +23,6 @@ import type { ContactRead } from "./contact_entries";
 import { verify_address_entry } from "./address_identity_entry";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 
-export const RETIRED_KEYS_LIMIT = 64;
-
 interface EntryKeys {
   kem_identity_key: string;
   signed_prekey: string;
@@ -71,9 +69,7 @@ export function retired_field(
     }
   }
 
-  const retired = kept.slice(-RETIRED_KEYS_LIMIT);
-
-  return retired.length > 0 ? { retired } : {};
+  return kept.length > 0 ? { retired: kept } : {};
 }
 
 interface RetiredHistory {
@@ -100,23 +96,6 @@ export function replaced_pin_field(
     existing?.retired,
     existing ? [existing.fingerprint] : [],
   );
-}
-
-export function without_retired_key<T extends RetiredHistory>(
-  pin: T | null,
-  fingerprint: string | null,
-): T | null {
-  if (!pin || !fingerprint) return pin;
-
-  const { retired, ...rest } = pin;
-
-  return {
-    ...rest,
-    ...retired_field(
-      pin.fingerprint,
-      retired?.filter((value) => value !== fingerprint),
-    ),
-  } as T;
 }
 
 export function is_retired_key(

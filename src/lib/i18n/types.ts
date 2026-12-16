@@ -1193,11 +1193,6 @@ export interface CommonTranslations {
   safety_number_clear: string;
   safety_number_save_failed: string;
   safety_number_unbound: string;
-  safety_number_allow_replaced: string;
-  safety_number_replaced_allowed: string;
-  safety_number_replaced_description: string;
-  safety_number_identity_key: string;
-  safety_number_replaced_changed: string;
   couldnt_load: string;
   try_again_action: string;
   post_quantum_unavailable_title: string;

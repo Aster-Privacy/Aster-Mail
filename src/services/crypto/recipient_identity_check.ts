@@ -369,7 +369,6 @@ function same_published_keys(
 export async function trust_recipient_identity(
   email: string,
   shown: RecipientKeySnapshot | null | undefined,
-  reinstate: boolean = false,
 ): Promise<TrustRecipientKeysResult | null> {
   const { pin_id, username } = lookup_parts(email);
 
@@ -399,6 +398,5 @@ export async function trust_recipient_identity(
     keys.scoped,
     true,
     await published_signed_at(username, keys),
-    reinstate,
   );
 }

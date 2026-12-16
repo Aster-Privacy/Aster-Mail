@@ -97,7 +97,6 @@ import {
   retired_fingerprints,
   trust_refusal,
   with_change_history,
-  without_retired_key,
   type TrustRecipientKeysResult,
 } from "./retired_identity_keys";
 
@@ -1182,7 +1181,6 @@ export async function trust_recipient_keys(
   address_rooted: boolean = false,
   confirmed_by_user: boolean = false,
   signed_at: number | null = null,
-  reinstate: boolean = false,
 ): Promise<TrustRecipientKeysResult> {
   const slot = await open_pins(pin_id);
 
@@ -1198,16 +1196,10 @@ export async function trust_recipient_keys(
     const owner_fingerprint = armored_public_key
       ? await owner_key_fingerprint(armored_public_key)
       : null;
-    const owner_pin = without_retired_key(
-      owner && settled_value(owner),
-      reinstate ? owner_fingerprint : null,
-    );
-    const known_pin = without_retired_key(
-      with_change_history(
-        known ? settled_value(known) : null,
-        change && settled_value(change),
-      ),
-      reinstate ? fingerprint : null,
+    const owner_pin = owner && settled_value(owner);
+    const known_pin = with_change_history(
+      known ? settled_value(known) : null,
+      change && settled_value(change),
     );
     const pq_seen = Boolean(known && settled_value(known)?.pq_seen);
     const pq_signed_seen = Boolean(
@@ -1215,18 +1207,17 @@ export async function trust_recipient_keys(
     );
     const x3dh_seen = known ? settled_value(known)?.x3dh_seen : undefined;
     const refusal = trust_refusal(
-      reinstate ? [known, change, owner] : [known, change],
+      [known, change],
       [
         [known_pin, fingerprint],
         [owner_pin, owner_fingerprint],
       ],
     );
 
-    const floor = [known_pin, owner_pin?.pinned_at, signed_at] as const;
-
     if (refusal) return refusal;
-    if (is_stale_trust_offer(...floor, fingerprint, reinstate))
+    if (is_stale_trust_offer(known_pin, signed_at, fingerprint)) {
       return "retired";
+    }
 
     if (!armored_public_key) {
       await settle_owner_pin_order_in_lock(slot);
