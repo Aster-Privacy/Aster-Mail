@@ -51,8 +51,14 @@ vi.mock("@aster/ui", async (import_original) => {
         {label}
       </h3>
     ),
-    MobileSidebarNavButton: ({ label }: { label: string }) => (
-      <button data-item={label} type="button">
+    MobileSidebarNavButton: ({
+      label,
+      count,
+    }: {
+      label: string;
+      count?: number;
+    }) => (
+      <button data-count={count ?? ""} data-item={label} type="button">
         {label}
       </button>
     ),
@@ -86,7 +92,11 @@ describe("mobile drawer sidebar layout", () => {
   let container: HTMLDivElement;
   let root: Root;
 
-  const render_nav = (preferences: Record<string, unknown>) => {
+  const render_nav = (
+    preferences: Record<string, unknown>,
+    nav_stats: typeof stats = stats,
+    spam_unread: number | null = null,
+  ) => {
     hoisted.preferences = preferences;
     act(() => {
       root.render(
@@ -100,10 +110,6 @@ describe("mobile drawer sidebar layout", () => {
           handle_nav={() => {}}
           indicator_style={{ y: 0, height: 0, opacity: 0 }}
           nav_container_ref={null}
-          stats={stats}
-          tag_counts={{}}
-          tags={[]}
-          tags_loading={false}
           on_open_create_alias={() => {}}
           on_open_create_folder={() => {}}
           on_open_create_label={() => {}}
@@ -111,6 +117,11 @@ describe("mobile drawer sidebar layout", () => {
           on_open_edit_tag={() => {}}
           on_password_modal={() => {}}
           on_toggle_lock={() => {}}
+          spam_unread={spam_unread}
+          stats={nav_stats}
+          tag_counts={{}}
+          tags={[]}
+          tags_loading={false}
         />,
       );
     });
@@ -120,6 +131,11 @@ describe("mobile drawer sidebar layout", () => {
     Array.from(container.querySelectorAll("h3")).map((node) =>
       node.getAttribute("data-section"),
     );
+
+  const spam_count = () =>
+    container
+      .querySelector('button[data-item="mail.spam"]')
+      ?.getAttribute("data-count");
 
   const item_labels = () =>
     Array.from(container.querySelectorAll("button[data-item]")).map((node) =>
@@ -213,5 +229,17 @@ describe("mobile drawer sidebar layout", () => {
       "common.aliases",
     ]);
     expect(item_labels()).toContain("mail.spam");
+  });
+
+  it("keeps the Spam total when there is no unread count", () => {
+    render_nav({}, { ...stats, spam: 8 });
+
+    expect(spam_count()).toBe("8");
+  });
+
+  it("shows the Spam unread count when there is one", () => {
+    render_nav({}, { ...stats, spam: 8 }, 3);
+
+    expect(spam_count()).toBe("3");
   });
 });

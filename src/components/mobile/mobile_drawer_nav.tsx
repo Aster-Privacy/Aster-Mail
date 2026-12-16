@@ -111,6 +111,7 @@ interface DrawerNavContentProps {
   aliases_hidden_count?: number;
   on_retry_aliases?: () => void;
   alias_unread_counts?: Record<string, number>;
+  spam_unread?: number | null;
   stats: {
     inbox: number;
     scheduled: number;
@@ -159,6 +160,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
   aliases_hidden_count = 0,
   on_retry_aliases,
   alias_unread_counts = {},
+  spam_unread = null,
   stats,
   on_open_create_folder,
   on_sort_folders,
@@ -256,7 +258,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
       label: t("mail.spam"),
       icon: ExclamationTriangleIcon,
       path: "/spam",
-      count: stats.spam,
+      count: spam_unread ?? stats.spam,
     },
     {
       id: "trash",

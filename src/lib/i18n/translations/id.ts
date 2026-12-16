@@ -5915,6 +5915,9 @@ const settings_id_additional = {
   sidebar_show_all_folders: "Tampilkan semua folder",
   sidebar_show_all_folders_description:
     "Tampilkan setiap folder di bilah samping, bukan hanya lima folder pertama.",
+  sidebar_spam_unread_count: "Tampilkan jumlah belum dibaca di Spam",
+  sidebar_spam_unread_count_description:
+    "Tampilkan berapa pesan di Spam yang belum dibaca, agar email asli yang masuk ke sana tidak terlewat.",
   sidebar_move_section_up: "Pindahkan {{name}} ke atas",
   sidebar_move_section_down: "Pindahkan {{name}} ke bawah",
   "connection.title": "Koneksi",
@@ -11288,6 +11291,10 @@ export const id: Translations = {
     sidebar_show_all_folders: with_id_keywords(
       "folders, show all folders, more folders, expand folders, sidebar",
       "folder, tampilkan semua folder, folder lainnya, perluas folder, bilah samping",
+    ),
+    sidebar_spam_unread_count: with_id_keywords(
+      "spam, junk, unread, count, badge, sidebar",
+      "spam, sampah, belum dibaca, jumlah, penghitung, bilah samping",
     ),
     quick_preview_text: with_id_keywords(
       "preview, snippet, message preview, preview lines",
