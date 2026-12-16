@@ -70,6 +70,14 @@ jobs:
             libssl-dev \
             build-essential \
             file \
+            binutils \
+            patchelf \
+            libgstreamer1.0-0 \
+            gstreamer1.0-plugins-base \
+            gstreamer1.0-plugins-good \
+            gstreamer1.0-plugins-bad \
+            gstreamer1.0-alsa \
+            gstreamer1.0-pulseaudio \
             xdg-utils \
             libfuse2 \
             desktop-file-utils
@@ -119,6 +127,15 @@ jobs:
           shopt -s nullglob
           for img in src-tauri/target/release/bundle/appimage/*.AppImage; do
             bash scripts/appimage_font_smoke.sh "$img"
+          done
+
+      - name: Check that the new mail sound plays in the AppImage on current Fedora
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for img in src-tauri/target/release/bundle/appimage/*.AppImage; do
+            bash scripts/appimage_audio_smoke.sh "$img"
           done
 
       - name: Collect the unsigned AppImage
