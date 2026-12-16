@@ -948,7 +948,7 @@ describe("opening message for a new conversation", () => {
     expect(h.discarded).toBe(0);
   });
 
-  it("adopts a first session whose replay check cannot decide but marks it unauthenticated", async () => {
+  it("shows a first session whose replay check cannot decide without adopting it", async () => {
     const result = await open_first(() => {
       h.replay_claim = "unknown";
     });
@@ -956,6 +956,6 @@ describe("opening message for a new conversation", () => {
     expect(result.shown).toBe("first");
     expect(result.unauthenticated).toBe(true);
     expect(get_message_sender_identity("m1")).toBe("unverified");
-    expect(result.saved).toBe(true);
+    expect(result.saved).toBe(false);
   });
 });

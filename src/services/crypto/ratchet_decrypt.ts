@@ -88,6 +88,7 @@ import {
   lookup_lane_sender_pin,
 } from "./ratchet_lane_sender_pin";
 import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
+import { note_escrow_sender, settle_escrow_marks } from "./escrow_marks";
 import { recovery_lane_verdict } from "./recovery_lane_trust";
 import { lane_commitment, settle_lane_pin } from "./ratchet_lane_commitment";
 import {
@@ -319,7 +320,7 @@ async function prefer_escrowed_plaintext(
   message_id: string | undefined,
   binding: PlaintextBinding,
 ): Promise<string> {
-  if (!is_unauthenticated_plaintext(plaintext)) return plaintext;
+  if (!is_unauthenticated_plaintext(plaintext, dedupe_key)) return plaintext;
   if (escrow_upgrade_misses.has(dedupe_key)) return plaintext;
 
   let escrowed: string | null;
@@ -342,7 +343,7 @@ async function prefer_escrowed_plaintext(
 
   clear_unauthenticated_plaintext(escrowed, dedupe_key);
 
-  if (is_unconfirmed_sender_plaintext(escrowed)) {
+  if (is_unconfirmed_sender_plaintext(escrowed, dedupe_key)) {
     record_message_sender_identity(message_id ?? dedupe_key, "unverified");
   } else {
     note_message_sender_identity(message_id ?? dedupe_key);
@@ -537,8 +538,8 @@ async function settle_cached_plaintext(
   }
 
   if (
-    is_unconfirmed_sender_plaintext(plaintext) &&
-    !is_unauthenticated_plaintext(plaintext)
+    is_unconfirmed_sender_plaintext(plaintext, dedupe_key) &&
+    !is_unauthenticated_plaintext(plaintext, dedupe_key)
   ) {
     const judged_key = await get_cached_ratchet_sender_key(dedupe_key, binding);
     const continuity = judged_key
@@ -602,6 +603,8 @@ async function attempt_ratchet_decrypt(
   const conversation_id = await derive_conversation_id(our_email, sender_email);
   const binding: PlaintextBinding = { sender: sender_email, conversation_id };
   const bound = await bind_delivery(binding, data);
+  const unproven = (text: string) =>
+    is_unauthenticated_plaintext(text, dedupe_key);
 
   const from_cache = plaintext_cache_reader(dedupe_key, bound, (cached, key) =>
     settle_cached_plaintext(
@@ -665,7 +668,7 @@ async function attempt_ratchet_decrypt(
     if (decrypted !== null) {
       forget_skip_limited_conversation(conversation_id);
       let plaintext = decrypted.plaintext;
-      const lane_plaintext = is_unauthenticated_plaintext(plaintext);
+      const lane_plaintext = unproven(plaintext);
       const bound_identity_key = lane_plaintext
         ? null
         : decrypted.sender_identity_key;
@@ -756,7 +759,7 @@ async function attempt_ratchet_decrypt(
         );
       }
 
-      const unauthenticated = is_unauthenticated_plaintext(plaintext);
+      const unauthenticated = unproven(plaintext);
       const from_escrow = lane_plaintext && !unauthenticated;
       const opened_at = Date.now();
       const { standing, saved_sent_at: server_sent_at } =
@@ -773,7 +776,7 @@ async function attempt_ratchet_decrypt(
         standing !== "clean" ||
         directory_unconfirmed ||
         (from_escrow
-          ? is_unconfirmed_sender_plaintext(plaintext)
+          ? is_unconfirmed_sender_plaintext(plaintext, dedupe_key)
           : continuity !== "known" ||
             decrypted.weak_bootstrap ||
             first_contact);
@@ -904,9 +907,9 @@ async function attempt_ratchet_decrypt(
               escrowed.server_sent_at,
             );
 
-        if (escrowed_standing !== "clean") {
-          clear_unauthenticated_plaintext(escrowed.plaintext, dedupe_key);
+        settle_escrow_marks(escrowed, dedupe_key);
 
+        if (escrowed_standing !== "clean") {
           if (escrowed_standing === "downgraded") {
             await mark_cached_downgraded(dedupe_key, binding);
             mark_downgraded_plaintext(escrowed.plaintext, dedupe_key);
@@ -922,22 +925,7 @@ async function attempt_ratchet_decrypt(
           return { plaintext: escrowed.plaintext, error: null };
         }
 
-        if (escrowed.verified && !escrowed.unconfirmed_sender) {
-          clear_unauthenticated_plaintext(escrowed.plaintext, dedupe_key);
-          note_message_sender_identity(message_id ?? dedupe_key);
-        } else if (escrowed.verified) {
-          clear_unauthenticated_plaintext(escrowed.plaintext, dedupe_key);
-          record_message_sender_identity(
-            message_id ?? dedupe_key,
-            "unverified",
-          );
-        } else {
-          mark_unauthenticated_plaintext(escrowed.plaintext, dedupe_key);
-          record_message_sender_identity(
-            message_id ?? dedupe_key,
-            "unverified",
-          );
-        }
+        note_escrow_sender(escrowed, message_id ?? dedupe_key);
 
         return { plaintext: escrowed.plaintext, error: null };
       }
@@ -1989,6 +1977,11 @@ async function decrypt_ratchet_for_recipient(
       throw new SenderIdentityUnverifiedError(sender_email, "mismatch");
     }
 
+    if ((plaintext === null || !ratchet) && identity_unverified) {
+      record_message_sender_identity(message_key, "unverified");
+      throw new SenderIdentityUnverifiedError(sender_email, identity_status);
+    }
+
     if (plaintext === null || !ratchet) {
       const lane_conversation_ids =
         data.recovery && identity_status === "verified"
@@ -2067,11 +2060,6 @@ async function decrypt_ratchet_for_recipient(
         }
       }
 
-      if (identity_unverified) {
-        record_message_sender_identity(message_key, "unverified");
-        throw new SenderIdentityUnverifiedError(sender_email, identity_status);
-      }
-
       if (last_error) {
         throw last_error;
       }
@@ -2104,6 +2092,7 @@ async function decrypt_ratchet_for_recipient(
   if (
     ratchet_origin === "bootstrap" &&
     (disputed ||
+      bootstrap_seen.claim === "unknown" ||
       (loaded_snapshot &&
         (bootstrap_seen.claim !== "first" ||
           session_already_on_chain(loaded_snapshot, data.header.dh_public))))
@@ -2175,11 +2164,6 @@ async function decrypt_ratchet_for_recipient(
       session_created_at: ratchet.get_created_at(),
       first_contact: false,
     };
-  }
-
-  if (ratchet_origin === "bootstrap" && bootstrap_seen.claim === "unknown") {
-    record_message_sender_identity(message_key, "unverified");
-    mark_unauthenticated_plaintext(plaintext, message_key);
   }
 
   if (
