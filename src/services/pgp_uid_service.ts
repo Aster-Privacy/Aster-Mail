@@ -338,7 +338,7 @@ export async function ensure_published_key_has_account_addresses(
   email: string,
   display_name: string,
 ): Promise<IdentityAddressResult> {
-  if (identity_addresses_for(email).length < 2) return "unchanged";
+  if (!email.includes("@")) return "unchanged";
 
   const openpgp = await load_openpgp();
   const published_key = await openpgp.readKey({

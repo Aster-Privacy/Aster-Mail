@@ -269,7 +269,7 @@ describe("ensure_published_key_has_account_addresses", () => {
     expect(state.republished).toHaveLength(0);
   });
 
-  it("leaves accounts without dots and custom domains alone", async () => {
+  it("leaves a key that already carries the account address alone", async () => {
     const identity = await make_identity(["alice@astermail.org"]);
 
     state.vault = vault_for(identity.privateKey);
@@ -281,14 +281,37 @@ describe("ensure_published_key_has_account_addresses", () => {
         "",
       ),
     ).toBe("unchanged");
+    expect(state.republished).toHaveLength(0);
+  });
+
+  it("adds a changed primary address on another domain to the same key", async () => {
+    const identity = await make_identity(["mhutton@astermail.org"]);
+
+    state.vault = vault_for(identity.privateKey);
+
     expect(
       await ensure_published_key_has_account_addresses(
         identity.publicKey,
-        "first.last@example.com",
-        "",
+        "mhutton@aster.cx",
+        "mhutton",
       ),
-    ).toBe("unchanged");
-    expect(state.republished).toHaveLength(0);
+    ).toBe("updated");
+    expect(state.republished).toHaveLength(1);
+
+    const published = state.republished[0].public_key_armored as string;
+    const before = await openpgp.readKey({ armoredKey: identity.publicKey });
+    const after = await openpgp.readKey({ armoredKey: published });
+
+    expect(after.getFingerprint()).toBe(before.getFingerprint());
+    expect(await user_emails(published)).toEqual([
+      "mhutton@aster.cx",
+      "mhutton@astermail.org",
+    ]);
+
+    const primary = await after.getPrimaryUser();
+
+    expect(primary.user.userID?.email).toBe("mhutton@aster.cx");
+    await expect(after.verifyPrimaryKey()).resolves.toBeUndefined();
   });
 
   it("tries a failing heal only once per session", async () => {
