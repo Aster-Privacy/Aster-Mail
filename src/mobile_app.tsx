@@ -19,7 +19,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { EditDraftData } from "@/components/compose/compose_shared";
-import type { UndoSendEvent } from "@/hooks/use_undo_send";
 
 import { Suspense, useState, useCallback, useRef, useEffect } from "react";
 import {
@@ -35,7 +34,6 @@ import { AnimatePresence } from "framer-motion";
 
 import { use_auth } from "@/contexts/auth_context";
 import { use_background_subscription_scan } from "@/hooks/use_background_subscription_scan";
-import { announce_undo_send_consumer } from "@/hooks/use_undo_send";
 import { use_account_data_conversion } from "@/hooks/use_account_data_conversion";
 import { use_mail_rule_local_apply } from "@/hooks/use_mail_rule_local_apply";
 import { use_device_recovery } from "@/hooks/use_device_recovery";
@@ -88,7 +86,8 @@ import { escape_mailto_body } from "@/lib/mailto_link";
 import { read_settings_navigation } from "@/lib/settings_links";
 import { use_upgrade_prompt_events } from "@/stores/upgrade_store";
 import { safe_local_get } from "@/lib/safe_storage";
-import { draft_from_mobile_undo } from "@/components/toast/undone_send_draft";
+import { abandon_restored_compose } from "@/hooks/restored_compose_tickets";
+import { use_mobile_undo_restore } from "@/hooks/use_mobile_undo_restore";
 import { selected_alias_from_location } from "@/components/compose/selected_alias";
 import { PUBLIC_CANCEL_ENABLED } from "@/pages/public_cancel/enabled";
 
@@ -275,6 +274,9 @@ function MobileApp() {
   const navigate = useNavigate();
   const location = useLocation();
   const [is_compose_open, set_is_compose_open] = useState(false);
+  const compose_open_ref = useRef(false);
+
+  compose_open_ref.current = compose_open_ref.current || is_compose_open;
   const [compose_session, set_compose_session] = useState(0);
   const [is_drawer_open, set_is_drawer_open] = useState(false);
   const [is_selection_active, set_is_selection_active] = useState(false);
@@ -328,6 +330,8 @@ function MobileApp() {
   }, []);
 
   const handle_compose_close = useCallback(() => {
+    abandon_restored_compose(edit_draft_ref.current?.restore_key);
+    compose_open_ref.current = false;
     edit_draft_ref.current = null;
     compose_alias_ref.current = null;
     set_is_compose_open(false);
@@ -551,32 +555,16 @@ function MobileApp() {
     [navigate],
   );
 
-  useEffect(() => {
-    const handle_undo_send = (event: Event) => {
-      if (is_compose_open) return;
+  const open_restored_compose = useCallback((draft: EditDraftData) => {
+    edit_draft_ref.current = draft;
+    set_is_compose_open(true);
+  }, []);
 
-      const { pending, payload, accept } = (event as CustomEvent<UndoSendEvent>)
-        .detail;
-      const draft = draft_from_mobile_undo(
-        pending,
-        payload,
-        sessionStorage.getItem("astermail_mobile_compose"),
-      );
-
-      if (!draft) return;
-
-      accept?.();
-      sessionStorage.removeItem("astermail_mobile_compose");
-      edit_draft_ref.current = draft;
-      set_is_compose_open(true);
-    };
-
-    window.addEventListener("astermail:undo-send", handle_undo_send);
-    if (!is_compose_open) announce_undo_send_consumer();
-
-    return () =>
-      window.removeEventListener("astermail:undo-send", handle_undo_send);
-  }, [is_compose_open]);
+  use_mobile_undo_restore({
+    is_compose_open,
+    compose_open_ref,
+    open_restored: open_restored_compose,
+  });
 
   useEffect(() => {
     const handle_back = (e: Event) => {

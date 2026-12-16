@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { confirm_restored_compose } from "@/hooks/restored_compose_tickets";
 
 const cancel_send = vi.fn();
 const cancel_server = vi.fn();
@@ -34,6 +35,17 @@ vi.mock("@/services/send_queue", () => ({
 
 vi.mock("@/components/toast/simple_toast", () => ({
   show_toast: vi.fn(),
+}));
+
+vi.mock("@/services/crypto/secure_storage", () => ({
+  device_store: async (key: string, value: unknown) => {
+    localStorage.setItem(key, JSON.stringify(value));
+  },
+  device_retrieve: async (key: string) => {
+    const raw = localStorage.getItem(key);
+
+    return raw ? JSON.parse(raw) : null;
+  },
 }));
 
 const { api_client } = await import("@/services/api/client");
@@ -54,9 +66,14 @@ function add_server_send(id: string): void {
 }
 
 describe("undo send stays with the account that sent it", () => {
-  const listener = vi.fn((event: Event) =>
-  (event as CustomEvent<{ accept?: () => void }>).detail.accept?.(),
-);
+  const listener = vi.fn((event: Event) => {
+    const detail = (
+      event as CustomEvent<{ restore_key?: string; opening?: () => void }>
+    ).detail;
+
+    detail.opening?.();
+    confirm_restored_compose(detail.restore_key);
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -99,14 +116,14 @@ describe("undo send stays with the account that sent it", () => {
     expect(listener).not.toHaveBeenCalled();
     expect(undo_send_manager.get("s2")).toBeUndefined();
 
-    expect(undo_module.release_held_undo_sends()).toBe(0);
+    expect(await undo_module.release_held_undo_sends()).toBe(0);
     expect(listener).not.toHaveBeenCalled();
 
     account.live = "account-a";
 
-    expect(undo_module.release_held_undo_sends()).toBe(1);
+    expect(await undo_module.release_held_undo_sends()).toBe(1);
     expect(listener).toHaveBeenCalledTimes(1);
-    expect(undo_module.release_held_undo_sends()).toBe(0);
+    expect(await undo_module.release_held_undo_sends()).toBe(0);
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
@@ -118,6 +135,7 @@ describe("undo send stays with the account that sent it", () => {
 
     expect(outcome).toBe("cancelled");
     expect(cancel_server).toHaveBeenCalledTimes(1);
-    expect(listener).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(undo_module.held_undo_send_count()).toBe(0));
   });
 });

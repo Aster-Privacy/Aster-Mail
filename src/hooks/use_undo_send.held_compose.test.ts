@@ -54,12 +54,19 @@ vi.mock("@/services/crypto/secure_storage", () => ({
 
 type UndoModule = typeof import("./use_undo_send");
 type OwnerModule = typeof import("@/services/compose_owner");
+type TicketsModule = typeof import("@/hooks/restored_compose_tickets");
 
 let undo: UndoModule;
 let owner: OwnerModule;
-const listener = vi.fn((event: Event) =>
-  (event as CustomEvent<{ accept?: () => void }>).detail.accept?.(),
-);
+let tickets: TicketsModule;
+const listener = vi.fn((event: Event) => {
+  const detail = (
+    event as CustomEvent<{ restore_key?: string; opening?: () => void }>
+  ).detail;
+
+  detail.opening?.();
+  tickets.confirm_restored_compose(detail.restore_key);
+});
 
 async function load_fresh(): Promise<void> {
   vi.resetModules();
@@ -70,6 +77,7 @@ async function load_fresh(): Promise<void> {
   );
   undo = await import("./use_undo_send");
   owner = await import("@/services/compose_owner");
+  tickets = await import("@/hooks/restored_compose_tickets");
 }
 
 function add_tab_send(id: string, body = "tab body"): void {

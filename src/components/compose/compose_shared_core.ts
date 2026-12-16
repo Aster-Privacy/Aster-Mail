@@ -150,6 +150,7 @@ export interface EditDraftData {
   attachments?: DraftAttachmentData[];
   is_restored_send?: boolean;
   is_plain_text?: boolean;
+  restore_key?: string;
 }
 
 export interface DraftRefData {

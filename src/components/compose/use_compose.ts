@@ -62,6 +62,7 @@ import {
 } from "@/hooks/use_ghost_mode";
 import { use_ghost_sender_binding } from "@/hooks/use_ghost_sender_binding";
 import { type UndoSendEvent } from "@/hooks/use_undo_send";
+import { confirm_restored_compose } from "@/hooks/restored_compose_tickets";
 import { use_i18n } from "@/lib/i18n/context";
 import { fetch_my_badges } from "@/services/api/user";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -1478,6 +1479,12 @@ export function use_compose({
     handle_send,
     handle_scheduled_send,
   ]);
+
+  const restore_key = edit_draft?.restore_key;
+
+  useEffect(() => {
+    confirm_restored_compose(restore_key);
+  }, [restore_key]);
 
   useEffect(() => {
     const handle_undo_event = (event: CustomEvent<UndoSendEvent>) => {

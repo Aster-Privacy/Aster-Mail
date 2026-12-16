@@ -50,6 +50,7 @@ import { LazyLoadBoundary } from "@/components/ui/lazy_load_boundary";
 import { Spinner } from "@/components/ui/spinner";
 import { ignore_error } from "@/lib/ignore_error";
 import { draft_manager } from "@/services/crypto/encrypted_drafts";
+import { abandon_restored_compose } from "@/hooks/restored_compose_tickets";
 import { compose_instance_storage_key } from "@/components/compose/compose_instance_key";
 import {
   ComposeForegroundContext,
@@ -135,7 +136,10 @@ export interface EditDraftData {
   attachments?: DraftAttachmentData[];
   is_restored_send?: boolean;
   is_plain_text?: boolean;
+  restore_key?: string;
 }
+
+export type ComposeOpenResult = "opened" | "focused" | "refused";
 
 export interface ComposeInstance {
   id: string;
@@ -182,16 +186,21 @@ export function use_compose_manager() {
       initial_to?: string,
       initial_ghost_mode?: boolean,
       extras?: ComposeOpenExtras,
-    ) => {
+    ): ComposeOpenResult => {
       const current = instances_ref.current;
-      const draft_owner = edit_draft
-        ? draft_manager.find_draft_owner(edit_draft.id)
+      const restore_key = edit_draft?.restore_key;
+      const draft_id = edit_draft?.id;
+      const draft_owner = draft_id
+        ? draft_manager.find_draft_owner(draft_id)
         : undefined;
       const existing = edit_draft
         ? current.find(
             (instance) =>
-              instance.edit_draft?.id === edit_draft.id ||
-              compose_instance_storage_key(instance.id) === draft_owner,
+              (!!restore_key &&
+                instance.edit_draft?.restore_key === restore_key) ||
+              (!!draft_id && instance.edit_draft?.id === draft_id) ||
+              (!!draft_owner &&
+                compose_instance_storage_key(instance.id) === draft_owner),
           )
         : initial_to
           ? current.find(
@@ -201,6 +210,8 @@ export function use_compose_manager() {
           : undefined;
 
       if (existing) {
+        if (restore_key) return "refused";
+
         const next = current.map((instance) =>
           instance.id === existing.id
             ? { ...instance, is_minimized: false }
@@ -210,13 +221,13 @@ export function use_compose_manager() {
         instances_ref.current = next;
         set_instances(next);
 
-        return;
+        return "focused";
       }
 
       if (current.length >= MAX_COMPOSE_INSTANCES) {
         show_toast(t("mail.max_composers_warning"), "error");
 
-        return;
+        return "refused";
       }
 
       const next = [
@@ -242,16 +253,31 @@ export function use_compose_manager() {
       instances_ref.current = next;
       set_instances(next);
       play_iconic_sound("compose");
+
+      return "opened";
     },
     [t, preferences.compose_window_mode],
   );
 
   const close_compose = useCallback((id: string) => {
+    const closing = instances_ref.current.find(
+      (instance) => instance.id === id,
+    );
     const next = instances_ref.current.filter((instance) => instance.id !== id);
 
     instances_ref.current = next;
     set_instances(next);
+    abandon_restored_compose(closing?.edit_draft?.restore_key);
   }, []);
+
+  useEffect(
+    () => () => {
+      for (const instance of instances_ref.current) {
+        abandon_restored_compose(instance.edit_draft?.restore_key);
+      }
+    },
+    [],
+  );
 
   const toggle_minimize = useCallback((id: string) => {
     const next = instances_ref.current.map((instance) =>

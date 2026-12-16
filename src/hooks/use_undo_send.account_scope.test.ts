@@ -59,12 +59,19 @@ vi.mock("@/services/crypto/secure_storage", () => ({
 
 type UndoModule = typeof import("./use_undo_send");
 type OwnerModule = typeof import("@/services/compose_owner");
+type TicketsModule = typeof import("@/hooks/restored_compose_tickets");
 
 let undo: UndoModule;
 let owner: OwnerModule;
-const listener = vi.fn((event: Event) =>
-  (event as CustomEvent<{ accept?: () => void }>).detail.accept?.(),
-);
+let tickets: TicketsModule;
+const listener = vi.fn((event: Event) => {
+  const detail = (
+    event as CustomEvent<{ restore_key?: string; opening?: () => void }>
+  ).detail;
+
+  detail.opening?.();
+  tickets.confirm_restored_compose(detail.restore_key);
+});
 
 async function load_fresh(): Promise<void> {
   vi.resetModules();
@@ -75,6 +82,7 @@ async function load_fresh(): Promise<void> {
   );
   undo = await import("./use_undo_send");
   owner = await import("@/services/compose_owner");
+  tickets = await import("@/hooks/restored_compose_tickets");
 }
 
 function add_tab_send(id: string, body = "tab body"): void {
@@ -163,7 +171,7 @@ describe("held composes stay scoped to one account", () => {
     expect(await undo.cancel_undo_send("u1")).toBe("account_unknown");
     expect(listener).not.toHaveBeenCalled();
     expect(undo.held_undo_send_count()).toBe(0);
-    expect(undo.release_held_undo_sends()).toBe(0);
+    expect(await undo.release_held_undo_sends()).toBe(0);
     expect(listener).not.toHaveBeenCalled();
   });
 
@@ -175,7 +183,7 @@ describe("held composes stay scoped to one account", () => {
     expect(undo.held_undo_send_count()).toBe(0);
 
     owner.register_account_count_source(() => 1);
-    expect(undo.release_held_undo_sends()).toBe(0);
+    expect(await undo.release_held_undo_sends()).toBe(0);
     expect(listener).not.toHaveBeenCalled();
   });
 
@@ -256,12 +264,12 @@ describe("held composes wait for a compose host", () => {
 
     account.live = "account-a";
 
-    expect(undo.release_held_undo_sends()).toBe(0);
+    expect(await undo.release_held_undo_sends()).toBe(0);
     expect(undo.held_undo_send_count()).toBe(1);
 
     window.addEventListener("astermail:undo-send", listener);
 
-    expect(undo.release_held_undo_sends()).toBe(1);
+    expect(await undo.release_held_undo_sends()).toBe(1);
     expect(restored_bodies()).toEqual(["held for a"]);
     await vi.waitFor(() =>
       expect(
