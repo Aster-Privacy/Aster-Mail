@@ -400,6 +400,32 @@ function collapse_proton_forward(
   body.appendChild(details);
 }
 
+function outermost_class_quote(body: Element): Element | null {
+  return (
+    Array.from(
+      body.querySelectorAll("div.aster_quote, div.gmail_quote, div.yahoo_quoted"),
+    ).find((el) => !el.parentElement?.closest(NESTING_QUOTE_SELECTOR)) ?? null
+  );
+}
+
+function line_quote_precedes(body: Element, wrapper: Element): boolean {
+  const lines = collect_lines(body).filter(
+    (line) => !in_literal_text(line.first),
+  );
+  const found = find_quote_start(lines);
+
+  if (!found) return false;
+
+  const first = lines[found.start].first;
+
+  return (
+    !wrapper.contains(first) &&
+    !!(
+      first.compareDocumentPosition(wrapper) & Node.DOCUMENT_POSITION_FOLLOWING
+    )
+  );
+}
+
 export function collapse_forwarded_content(
   doc: Document,
   t: translate_fn,
@@ -424,10 +450,13 @@ export function collapse_forwarded_content(
     return;
   }
 
-  const gmail_wrapper =
-    body.querySelector("div.aster_quote") ||
-    body.querySelector("div.gmail_quote") ||
-    body.querySelector("div.yahoo_quoted");
+  const gmail_wrapper = outermost_class_quote(body);
+
+  if (gmail_wrapper && line_quote_precedes(body, gmail_wrapper)) {
+    collapse_quoted_replies(doc, t);
+
+    if (body.querySelector(".aster-quote-toggle")) return;
+  }
 
   if (gmail_wrapper) {
     if (is_quote_without_content(gmail_wrapper, has_visible_content)) {
