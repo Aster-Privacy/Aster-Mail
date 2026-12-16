@@ -44,7 +44,6 @@ import {
 } from "./cid_resolver";
 
 import { extract_inline_images } from "@/components/compose/compose_shared_core";
-import { register_sealed_attachment_manifest } from "@/services/crypto/inbound_attachment_keys";
 import { list_attachments } from "@/services/api/attachments";
 import {
   decrypt_attachment_meta,
@@ -261,26 +260,6 @@ describe("cid resolution across a thread", () => {
     expect(result.unresolved).toBe(0);
     expect(result.html).toContain(`data:image/png;base64,${PNG_A_B64}`);
     expect(result.html).toContain(`data:image/png;base64,${PNG_B_B64}`);
-  });
-
-  it("fills a sealed message's inline images only from its own files", async () => {
-    const original_id = next_mail_id();
-    const reply_id = next_mail_id();
-
-    serve_attachments({ [original_id]: original_parts(), [reply_id]: [] });
-    expect(register_sealed_attachment_manifest(reply_id, [])).toBe(true);
-
-    const result = await resolve_cid_references(
-      `<p>Reply</p><blockquote>${ORIGINAL_BODY}</blockquote>`,
-      reply_id,
-      "data",
-      [reply_id, original_id],
-    );
-
-    expect(result.unresolved).toBe(2);
-    expect(result.html).not.toContain(PNG_A_B64);
-    expect(result.html).not.toContain(PNG_B_B64);
-    expect(decrypt_attachment_data).not.toHaveBeenCalled();
   });
 
   it("skips related images over the size cap", async () => {

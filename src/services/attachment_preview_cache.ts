@@ -47,7 +47,6 @@ const HARD_MAX_CACHED_PREVIEWS = 400;
 const PREVIEW_EVICT_GRACE_MS = 5000;
 
 const preview_touched_at = new Map<string, number>();
-const preview_versions = new Map<string, number>();
 const MAX_CACHED_BYTE_MAPS = 20;
 
 const preview_urls = new Map<string, string>();
@@ -61,64 +60,34 @@ function touch<T>(store: Map<string, T>, key: string, value: T): void {
   store.set(key, value);
 }
 
-function preview_key(mail_item_id: string, attachment_id: string): string {
-  return `${mail_item_id}/${attachment_id}`;
-}
-
-function drop_preview(key: string): void {
-  const url = preview_urls.get(key);
-
-  preview_urls.delete(key);
-  preview_touched_at.delete(key);
-  preview_versions.delete(key);
-  if (url) URL.revokeObjectURL(url);
-}
-
 export function get_cached_preview_url(
-  mail_item_id: string,
   attachment_id: string,
 ): string | undefined {
-  const key = preview_key(mail_item_id, attachment_id);
-  const url = preview_urls.get(key);
+  const url = preview_urls.get(attachment_id);
 
-  if (!url) return undefined;
-
-  if (preview_versions.get(key) !== attachment_keys_version(mail_item_id)) {
-    drop_preview(key);
-
-    return undefined;
+  if (url) {
+    touch(preview_urls, attachment_id, url);
+    preview_touched_at.set(attachment_id, Date.now());
   }
-
-  touch(preview_urls, key, url);
-  preview_touched_at.set(key, Date.now());
 
   return url;
 }
 
 export function set_cached_preview_url(
-  mail_item_id: string,
   attachment_id: string,
   url: string,
-  keys_version: number = attachment_keys_version(mail_item_id),
-): string | undefined {
-  if (keys_version !== attachment_keys_version(mail_item_id)) {
-    URL.revokeObjectURL(url);
-
-    return undefined;
-  }
-
-  const key = preview_key(mail_item_id, attachment_id);
-  const existing = get_cached_preview_url(mail_item_id, attachment_id);
+): string {
+  const existing = preview_urls.get(attachment_id);
 
   if (existing) {
     if (existing !== url) URL.revokeObjectURL(url);
+    touch(preview_urls, attachment_id, existing);
 
     return existing;
   }
 
-  touch(preview_urls, key, url);
-  preview_touched_at.set(key, Date.now());
-  preview_versions.set(key, keys_version);
+  touch(preview_urls, attachment_id, url);
+  preview_touched_at.set(attachment_id, Date.now());
   evict_stale_previews();
 
   return url;
@@ -146,7 +115,6 @@ function evict_stale_previews(): void {
 
     preview_urls.delete(victim);
     preview_touched_at.delete(victim);
-    preview_versions.delete(victim);
     if (evicted) URL.revokeObjectURL(evicted);
   }
 }
@@ -176,7 +144,7 @@ function fetch_records(mail_item_id: string): Promise<MailAttachment[]> {
   ) {
     touch(record_lists, mail_item_id, cached);
 
-    return Promise.resolve(listed_attachment_rows(cached, mail_item_id));
+    return Promise.resolve(listed_attachment_rows(cached));
   }
 
   if (cached) {
@@ -199,10 +167,7 @@ function fetch_records(mail_item_id: string): Promise<MailAttachment[]> {
         return [];
       }
 
-      const records = listed_attachment_rows(
-        response.data.attachments ?? [],
-        mail_item_id,
-      );
+      const records = listed_attachment_rows(response.data.attachments ?? []);
 
       if (records.length > 0) {
         const byte_map = new Map<string, AttachmentBytes>(
@@ -277,15 +242,13 @@ export async function prefetch_attachment_previews(
 
   await Promise.all(
     records.map(async (att) => {
-      if (get_cached_preview_url(mail_item_id, att.id)) return;
-
-      const keys_version = attachment_keys_version(mail_item_id);
+      if (get_cached_preview_url(att.id)) return;
 
       try {
         const meta = await decrypt_attachment_meta(
           att.encrypted_meta,
           att.meta_nonce,
-          mail_item_id,
+          att.mail_item_id,
           att.seq_num,
         );
 
@@ -295,17 +258,15 @@ export async function prefetch_attachment_previews(
           att.encrypted_data,
           att.data_nonce,
           meta.session_key,
-          mail_item_id,
+          att.mail_item_id,
           att.seq_num,
         );
 
         set_cached_preview_url(
-          mail_item_id,
           att.id,
           URL.createObjectURL(
             build_previewable_image_blob(data, meta.content_type),
           ),
-          keys_version,
         );
       } catch {
         return;
@@ -317,7 +278,6 @@ export async function prefetch_attachment_previews(
 export function clear_attachment_preview_cache(): void {
   for (const url of preview_urls.values()) URL.revokeObjectURL(url);
   preview_touched_at.clear();
-  preview_versions.clear();
   preview_urls.clear();
   byte_maps.clear();
   record_lists.clear();

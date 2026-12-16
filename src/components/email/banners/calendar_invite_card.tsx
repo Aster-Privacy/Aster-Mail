@@ -55,13 +55,7 @@ import {
 } from "@/services/attachment_meta_cache";
 import { get_mail_item } from "@/services/api/mail";
 import { as_sent_encryption_scope } from "@/services/crypto/sent_encryption_evidence";
-import { is_own_sealed_attachment } from "@/services/crypto/own_sealed_attachment_meta";
-import { bound_sender_identity } from "@/services/crypto/sender_identity_binding";
-import {
-  is_manifest_listed_row,
-  is_sealed_manifest_row,
-} from "@/services/crypto/inbound_attachment_keys";
-import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
+import { get_message_sender_identity } from "@/services/crypto/ratchet_verification_status";
 import {
   live_sender_identity_reader,
   no_live_sender_identity,
@@ -132,7 +126,6 @@ interface CalendarInviteCardProps {
   body?: string;
   html_content?: string;
   sender_identity?: string;
-  sender_identity_digest?: string;
   sent_encryption_scope?: string;
   className?: string;
 }
@@ -192,15 +185,9 @@ async function has_itip_attachment_meta(email_id: string): Promise<boolean> {
   );
 }
 
-interface AttachedInvite {
-  message: ItipMessage;
-  own_sealed: boolean;
-  seq: number;
-}
-
 async function read_itip_from_attachments(
   email_id: string,
-): Promise<AttachedInvite | null> {
+): Promise<ItipMessage | null> {
   const records = await fetch_attachment_records(email_id);
 
   for (const record of records.slice(0, MAX_ATTACHMENT_RECORDS)) {
@@ -234,13 +221,7 @@ async function read_itip_from_attachments(
       const message = parse_itip_message(new TextDecoder().decode(data));
 
       if (message) {
-        const own_sealed = await is_own_sealed_attachment(
-          record,
-          meta.session_key,
-          email_id,
-        ).catch(() => false);
-
-        return { message, own_sealed, seq: record.seq_num };
+        return message;
       }
     } catch {
       continue;
@@ -312,7 +293,6 @@ export function CalendarInviteCard({
   attachments,
   has_attachment,
   sender_identity,
-  sender_identity_digest,
   sent_encryption_scope,
   className,
 }: CalendarInviteCardProps) {
@@ -335,8 +315,6 @@ export function CalendarInviteCard({
   const [series, set_series] = useState<DecryptedCalendarEvent | null>(null);
   const [provenance, set_provenance] = useState(UNTRUSTED_PROVENANCE);
   const [is_own_copy, set_is_own_copy] = useState(false);
-  const [invite_seq, set_invite_seq] = useState<number | null>(null);
-  const [sealed_row_required, set_sealed_row_required] = useState(true);
   const [calendar_ok, set_calendar_ok] = useState(false);
   const [stored_answer, set_stored_answer] = useState<InviteAnswer | null>(
     null,
@@ -360,14 +338,7 @@ export function CalendarInviteCard({
     sender_identity,
     live_identity,
   );
-  use_attachment_keys_version(email_id);
-  const manifest_listed =
-    invite_seq !== null &&
-    (sealed_row_required
-      ? is_sealed_manifest_row(email_id, invite_seq)
-      : is_manifest_listed_row(email_id, invite_seq));
-  const sender_trusted =
-    provenance.trusted && !identity_notice && manifest_listed;
+  const sender_trusted = provenance.trusted && !identity_notice;
   const proven_own_copy =
     is_own_copy &&
     !identity_notice &&
@@ -383,8 +354,6 @@ export function CalendarInviteCard({
     set_series(null);
     set_provenance(UNTRUSTED_PROVENANCE);
     set_is_own_copy(false);
-    set_invite_seq(null);
-    set_sealed_row_required(true);
     set_calendar_ok(false);
     set_stored_answer(null);
     set_optimistic(null);
@@ -393,7 +362,7 @@ export function CalendarInviteCard({
     set_pending_response(null);
 
     const run = async () => {
-      let attached: AttachedInvite | null = null;
+      let parsed: ItipMessage | null = null;
 
       const read_attachments =
         probe ||
@@ -407,9 +376,9 @@ export function CalendarInviteCard({
 
       if (read_attachments) {
         try {
-          attached = await read_itip_from_attachments(email_id);
+          parsed = await read_itip_from_attachments(email_id);
         } catch {
-          attached = null;
+          parsed = null;
         }
       }
 
@@ -417,9 +386,7 @@ export function CalendarInviteCard({
         return;
       }
 
-      const parsed = attached?.message ?? null;
-
-      if (!attached || !parsed) {
+      if (!parsed) {
         set_state("none");
 
         return;
@@ -442,17 +409,11 @@ export function CalendarInviteCard({
         return;
       }
 
-      const bound_identity = bound_sender_identity({
-        id: email_id,
-        sender_email,
-        sender_identity_digest,
-      });
-
       set_message(parsed);
-      set_provenance(mail_item_provenance(item, bound_identity));
-      set_sealed_row_required(bound_identity === "verified");
-      set_invite_seq(attached.seq);
-      set_is_own_copy(item?.item_type === "sent" && attached.own_sealed);
+      set_provenance(
+        mail_item_provenance(item, get_message_sender_identity(email_id)),
+      );
+      set_is_own_copy(item?.item_type === "sent");
       set_calendar_ok(available);
       set_stored_answer(answer);
 
@@ -482,15 +443,7 @@ export function CalendarInviteCard({
     return () => {
       cancelled = true;
     };
-  }, [
-    account_id,
-    candidate,
-    email_id,
-    itip_named,
-    probe,
-    sender_email,
-    sender_identity_digest,
-  ]);
+  }, [account_id, candidate, email_id, itip_named, probe]);
 
   useEffect(() => {
     active_email.current = email_id;
@@ -1278,13 +1231,13 @@ export function CalendarInviteCard({
         has_organizer &&
         !can_respond &&
         !foreign_update && (
-          <>
-            <IslandDivider />
-            <div className="px-4 py-3 text-[12px] text-txt-muted">
-              {t("calendar.invite_card_organizer_self")}
-            </div>
-          </>
-        )}
+        <>
+          <IslandDivider />
+          <div className="px-4 py-3 text-[12px] text-txt-muted">
+            {t("calendar.invite_card_organizer_self")}
+          </div>
+        </>
+      )}
 
       {foreign_update && (
         <>

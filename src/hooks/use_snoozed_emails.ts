@@ -48,10 +48,7 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
-import {
-  drop_sealed_server_body,
-  settle_bundle_subject,
-} from "@/services/crypto/sealed_message_fields";
+import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import {
   format_email_list_timestamp,
@@ -320,7 +317,6 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
           let body_pending = false;
 
           if (envelope?.body_text) {
-            drop_sealed_server_body(envelope);
             const bundle = await decrypt_body_text_with_bundle(
               envelope.body_text,
               user?.email || "",

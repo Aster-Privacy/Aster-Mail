@@ -27,7 +27,6 @@ import { MAIL_METADATA_CONTEXT } from "./constants";
 import { with_cached_envelope_key } from "./envelope_key_cache";
 import {
   normalize_envelope_from,
-  normalize_raw_headers,
   normalize_envelope_recipients,
 } from "./envelope_normalize";
 import { settle_fallback_plaintext } from "./server_derivable_keks";
@@ -105,7 +104,6 @@ export function normalize_parsed_envelope<T>(parsed: T): T {
   if ("to" in record) record.to = normalize_envelope_recipients(record.to);
   if ("cc" in record) record.cc = normalize_envelope_recipients(record.cc);
   if ("bcc" in record) record.bcc = normalize_envelope_recipients(record.bcc);
-  normalize_raw_headers(record);
 
   return parsed;
 }

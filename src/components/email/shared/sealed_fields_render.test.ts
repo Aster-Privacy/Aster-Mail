@@ -115,10 +115,7 @@ import {
   encrypt_for_ratchet_recipient,
   build_ratchet_envelope,
 } from "@/services/crypto/ratchet_manager";
-import {
-  ASTER_SUBJECT_BUNDLE_PREFIX,
-  build_subject_bundle,
-} from "@/utils/email_crypto";
+import { build_subject_bundle } from "@/utils/email_crypto";
 import { build_sealed_details } from "@/utils/sealed_message_details";
 import {
   clear_attachment_keys,
@@ -334,8 +331,7 @@ describe("sealed message fields", () => {
   it("still opens a message sealed without an attachment list", async () => {
     const { envelope_json, receiver_vault } =
       await build_real_internal_envelope(
-        ASTER_SUBJECT_BUNDLE_PREFIX +
-          JSON.stringify({ s: "Older subject", b: "<p>Older body</p>" }),
+        build_subject_bundle("Older subject", "<p>Older body</p>"),
       );
 
     h.vault = receiver_vault;

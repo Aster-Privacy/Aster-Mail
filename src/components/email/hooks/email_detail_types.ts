@@ -61,7 +61,6 @@ export interface DecryptedEmail {
   e2e_details_sealed?: boolean;
   sent_encryption_scope?: SentEncryptionScope;
   sender_identity?: "unverified" | "mismatch";
-  sender_identity_digest?: string;
   sender_verified_domain?: string;
   sender_aligned?: boolean;
   send_status?: string;

@@ -302,7 +302,6 @@ const item_late = v7_id(FLOOR_AT + 600_000, "00000000000e");
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(FLOOR_AT + 86_400_000);
-  vi.stubEnv("VITE_INBOUND_ITEM_FLOOR_ARMED", "1");
 });
 
 afterEach(() => {

@@ -29,7 +29,6 @@ const FLOOR_CLASS = "inbound_pq_floor";
 const ITEM_FLOOR_CLASS = "inbound_item_floor";
 const ITEM_FLOOR_KEY_PREFIX = "aster_format_floor";
 const ITEM_FLOOR_EPOCH_ENV = "VITE_INBOUND_ITEM_FLOOR_EPOCH";
-const ITEM_FLOOR_ARMED_ENV = "VITE_INBOUND_ITEM_FLOOR_ARMED";
 const FLOOR_LOOKBACK_MS = 30 * 86_400_000;
 const BELOW_FLOOR_MARKERS: ReadonlySet<number> = new Set([
   0x02, 0x03, 0x04, 0x05,
@@ -54,12 +53,6 @@ function item_created_at(mail_item_id: string | undefined): number | null {
   const match = UUID_V7.exec(mail_item_id ?? "");
 
   return match ? parseInt(match[1] + match[2], 16) : null;
-}
-
-function item_floor_armed(): boolean {
-  return (
-    (import.meta.env as Record<string, unknown>)[ITEM_FLOOR_ARMED_ENV] === "1"
-  );
 }
 
 function floor_epoch(): string | null {
@@ -120,8 +113,6 @@ function keep_at(kind: string, combine: Combine, at: number): void {
 }
 
 export function item_floor_at(): number | null {
-  if (!item_floor_armed()) return null;
-
   const kept = kept_at(ITEM_FLOOR_CLASS, Math.min);
 
   if (kept === null) return null;
@@ -166,8 +157,6 @@ function settle_unbound(mail_item_id: string): void {
 }
 
 async function record_item_floor(mail_item_id?: string): Promise<void> {
-  if (!item_floor_armed()) return;
-
   const now = Date.now();
   const created_at = item_created_at(mail_item_id);
   const armed = item_floor_at() !== null;

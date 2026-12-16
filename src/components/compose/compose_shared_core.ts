@@ -76,7 +76,6 @@ export interface Attachment {
   data: ArrayBuffer;
   content_id?: string;
   is_inline?: boolean;
-  client_generated?: boolean;
 }
 
 export interface InlineImage {

@@ -59,7 +59,6 @@ const ALLOWED_PASSPHRASE_KEY_SITES: Record<string, number> = {
   "services/crypto/locked_folder_rekey.ts": 1,
   "services/crypto/mail_legacy_migration.ts": 2,
   "services/crypto/memory_key_store.ts": 12,
-  "services/crypto/own_sealed_attachment_meta.ts": 2,
   "services/crypto/password_change_reencrypt.ts": 6,
   "services/crypto/published_signing_key.ts": 2,
   "services/crypto/ratchet_prekey_bundle.ts": 2,

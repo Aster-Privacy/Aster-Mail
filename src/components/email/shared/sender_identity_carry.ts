@@ -105,36 +105,21 @@ export function carried_sender_identity(
 
 export function sender_identity_field(
   kind: SenderIdentityNoticeKind | undefined,
-  digest?: string,
-): Pick<DecryptedThreadMessage, "sender_identity" | "sender_identity_digest"> {
-  return {
-    ...(kind ? { sender_identity: kind } : {}),
-    ...(digest ? { sender_identity_digest: digest } : {}),
-  };
+): Pick<DecryptedThreadMessage, "sender_identity"> {
+  return kind ? { sender_identity: kind } : {};
 }
 
 export function invite_sender_proof(
   messages: readonly Pick<
     DecryptedThreadMessage,
-    "id" | "sender_identity" | "sender_identity_digest" | "sent_encryption_scope"
+    "id" | "sender_identity" | "sent_encryption_scope"
   >[],
-  email: {
-    id: string;
-    sent_encryption_scope?: string;
-    sender_identity_digest?: string;
-  },
-): {
-  sender_identity?: string;
-  sender_identity_digest?: string;
-  sent_encryption_scope?: string;
-} {
+  email: { id: string; sent_encryption_scope?: string },
+): { sender_identity?: string; sent_encryption_scope?: string } {
   const entry = messages.find((message) => message.id === email.id);
 
   return {
     sender_identity: entry?.sender_identity,
-    sender_identity_digest: entry
-      ? entry.sender_identity_digest
-      : email.sender_identity_digest,
     sent_encryption_scope: entry
       ? entry.sent_encryption_scope
       : email.sent_encryption_scope,

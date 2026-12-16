@@ -330,12 +330,12 @@ export function mail_item_provenance(
   }
 
   const received = Date.parse(item.created_at);
-  const authenticated = item.is_external
-    ? sender_identity !== "mismatch" &&
-      sender_identity !== "unverified" &&
-      typeof item.dmarc_result === "string" &&
-      item.dmarc_result.trim().toLowerCase() === "pass"
-    : sender_identity === "verified";
+  const authenticated =
+    sender_identity !== "mismatch" &&
+    sender_identity !== "unverified" &&
+    (!item.is_external ||
+      (typeof item.dmarc_result === "string" &&
+        item.dmarc_result.trim().toLowerCase() === "pass"));
 
   return {
     trusted: authenticated,

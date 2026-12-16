@@ -34,14 +34,10 @@ import {
   unwrap_bundle_html,
   is_ratchet_envelope,
   is_password_protected_body,
-  is_decrypted_ratchet_body,
   is_ratchet_end_to_end_body,
   is_ratchet_verified_body,
 } from "@/utils/email_crypto";
-import {
-  is_pending_decrypt_body,
-  RATCHET_UNDECRYPTABLE_SENTINEL,
-} from "@/utils/undecryptable_body";
+import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import { detect_unsubscribe_info } from "@/utils/unsubscribe_detector";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import { build_body_preview } from "@/utils/preview_text";
@@ -66,11 +62,6 @@ import {
   sender_identity_field,
   type SenderIdentityNoticeKind,
 } from "@/components/email/shared/sender_identity_carry";
-import { normalize_envelope_headers } from "@/services/crypto/envelope_normalize";
-import {
-  forget_message_sender_identity,
-  sender_identity_digest,
-} from "@/services/crypto/sender_identity_binding";
 
 export interface ProcessedEnvelope {
   body_text: string;
@@ -82,7 +73,6 @@ export interface ProcessedEnvelope {
   sent_encryption_scope?: SentEncryptionScope;
   decrypted_content_tag?: string;
   sender_identity?: SenderIdentityNoticeKind;
-  sender_identity_digest?: string;
 }
 
 function as_displayable(value: unknown): string | undefined {
@@ -111,20 +101,6 @@ export function raw_envelope_body(
   envelope: DecryptedEnvelope,
   message_id?: string,
 ): ProcessedEnvelope {
-  const raw_text = envelope?.body_text ?? envelope?.text_body;
-
-  if (typeof raw_text === "string" && is_ratchet_envelope(raw_text)) {
-    forget_message_sender_identity(message_id);
-
-    return {
-      body_text: RATCHET_UNDECRYPTABLE_SENTINEL,
-      safe_html: undefined,
-      unsubscribe_info: undefined,
-      e2e_verified: false,
-      e2e_sender_bound: false,
-    };
-  }
-
   return {
     body_text:
       as_displayable(envelope?.body_text) ??
@@ -137,7 +113,6 @@ export function raw_envelope_body(
     ...sent_scope_fields(envelope),
     ...sender_identity_field(
       carried_sender_identity(envelope, message_id, false),
-      sender_identity_digest(envelope?.body_text ?? envelope?.text_body),
     ),
   };
 }
@@ -151,8 +126,6 @@ export async function process_envelope_body(
   origin?: MailOrigin,
 ): Promise<ProcessedEnvelope> {
   try {
-    envelope.raw_headers = normalize_envelope_headers(envelope.raw_headers);
-
     return await resolve_envelope_body(
       envelope,
       user_email,
@@ -166,7 +139,6 @@ export async function process_envelope_body(
       "components/email/shared/build_email_from_envelope:process",
       caught,
     );
-    forget_message_sender_identity(message_id);
 
     return raw_envelope_body(envelope, message_id);
   }
@@ -211,8 +183,6 @@ async function resolve_envelope_body(
     };
   }
 
-  const ratchet_opened = is_decrypted_ratchet_body(resolved_text, body_text);
-  const identity_digest = sender_identity_digest(resolved_text);
   const ratchet_verified = is_ratchet_verified_body(
     resolved_text,
     body_text,
@@ -224,7 +194,6 @@ async function resolve_envelope_body(
       message_id,
       is_untrusted_ratchet_body(resolved_text, body_text, message_id),
     ),
-    identity_digest,
   );
 
   const ratchet_end_to_end = is_ratchet_end_to_end_body(
@@ -280,14 +249,7 @@ async function resolve_envelope_body(
     }
   }
 
-  settle_sealed_fields(
-    envelope,
-    bundle,
-    ratchet_verified,
-    message_id,
-    ratchet_opened,
-    identity_digest,
-  );
+  settle_sealed_fields(envelope, bundle, ratchet_verified, message_id);
   const e2e_details_sealed = has_sealed_details(bundle, ratchet_verified);
 
   const pgp_was_decrypted = body_text !== pre_pgp_text;
@@ -394,7 +356,6 @@ export function build_single_thread_message(
   e2e_details_sealed = false,
   decrypted_content_tag?: string,
   sender_identity?: SenderIdentityNoticeKind,
-  identity_digest?: string,
 ): DecryptedThreadMessage {
   const forwarding = resolve_forwarding_display(
     envelope.from,
@@ -430,7 +391,7 @@ export function build_single_thread_message(
     e2e_details_sealed,
     ...(sent_encryption_scope ? { sent_encryption_scope } : {}),
     ...(decrypted_content_tag ? { decrypted_content_tag } : {}),
-    ...sender_identity_field(sender_identity, identity_digest),
+    ...sender_identity_field(sender_identity),
     sender_verified_domain: item.sender_verified
       ? item.sender_verified_domain
       : undefined,

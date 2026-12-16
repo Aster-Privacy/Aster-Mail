@@ -60,9 +60,7 @@ import {
 import { get_cached_attachment_meta } from "@/services/attachment_meta_cache";
 import { stored_attachment_encryption } from "./encryption_state";
 import {
-  attachment_keys_version,
-  is_attachment_row_shown,
-  is_row_of_mail_item,
+  is_attachment_row_listed,
   listed_attachment_rows,
 } from "@/services/crypto/inbound_attachment_keys";
 import { without_pgp_mime_placeholders } from "@/lib/pgp_mime_placeholders";
@@ -185,7 +183,7 @@ function ServerAttachmentList({
 }: AttachmentListProps): React.ReactElement | null {
   const { t } = use_i18n();
 
-  const keys_version = use_attachment_keys_version(mail_item_id);
+  use_attachment_keys_version(mail_item_id);
   const {
     files_e2e_verified,
     files_outside_encrypted,
@@ -209,7 +207,7 @@ function ServerAttachmentList({
 
       return cached
         ? build_cards_from_cached_meta(
-            listed_attachment_rows(cached, mail_item_id),
+            listed_attachment_rows(cached),
             t("common.encrypted_attachment"),
           )
         : [];
@@ -249,10 +247,8 @@ function ServerAttachmentList({
       await Promise.all(
         infos.map(async (info) => {
           if (!is_previewable_image(info.content_type)) return;
-          if (get_cached_preview_url(mail_item_id, info.id)) return;
+          if (get_cached_preview_url(info.id)) return;
           if (!info.encrypted_data) return;
-
-          const preview_keys_version = attachment_keys_version(mail_item_id);
 
           try {
             const meta = await decrypt_attachment_meta(
@@ -270,13 +266,11 @@ function ServerAttachmentList({
             );
             const blob = build_previewable_image_blob(data, info.content_type);
             const url = set_cached_preview_url(
-              mail_item_id,
               info.id,
               URL.createObjectURL(blob),
-              preview_keys_version,
             );
 
-            if (!url || is_cancelled()) return;
+            if (is_cancelled()) return;
 
             set_attachments((prev) =>
               prev.map((a) =>
@@ -303,7 +297,7 @@ function ServerAttachmentList({
         (a) =>
           is_previewable_pdf(a.content_type, a.filename) &&
           !a.preview_url &&
-          !get_cached_preview_url(mail_item_id, a.id) &&
+          !get_cached_preview_url(a.id) &&
           a.encrypted_data &&
           !pdf_attempted_ref.current.has(a.id),
       );
@@ -328,8 +322,6 @@ function ServerAttachmentList({
         if (is_cancelled()) return;
 
         pdf_attempted_ref.current.add(att.id);
-
-        const preview_keys_version = attachment_keys_version(mail_item_id);
 
         try {
           const meta = await decrypt_attachment_meta(
@@ -377,18 +369,7 @@ function ServerAttachmentList({
             return;
           }
 
-          const url = set_cached_preview_url(
-            mail_item_id,
-            att.id,
-            raw_url,
-            preview_keys_version,
-          );
-
-          if (!url) {
-            pdf_attempted_ref.current.delete(att.id);
-
-            return;
-          }
+          const url = set_cached_preview_url(att.id, raw_url);
 
           set_attachments((prev) =>
             prev.map((a) => (a.id === att.id ? { ...a, preview_url: url } : a)),
@@ -426,11 +407,7 @@ function ServerAttachmentList({
         throw new AttachmentTemporarilyUnavailableError();
       }
 
-      if (
-        !response.data?.encrypted_data ||
-        !is_row_of_mail_item(response.data.mail_item_id, att.mail_item_id) ||
-        response.data.seq_num !== att.seq_num
-      ) {
+      if (!response.data?.encrypted_data) {
         throw new Error("attachment_bytes_unavailable");
       }
 
@@ -475,19 +452,19 @@ function ServerAttachmentList({
       encrypted_data: string,
       data_nonce: string,
     ): Promise<DecryptedAttachmentInfo | null> {
-      if (!is_attachment_row_shown(att, mail_item_id)) return null;
+      if (!is_attachment_row_listed(att.mail_item_id, att.seq_num)) return null;
 
       try {
         const meta = await decrypt_attachment_meta(
           att.encrypted_meta,
           att.meta_nonce,
-          mail_item_id,
+          att.mail_item_id,
           att.seq_num,
         );
 
         return {
           id: att.id,
-          mail_item_id,
+          mail_item_id: att.mail_item_id,
           seq_num: att.seq_num,
           filename: meta.filename,
           content_type: meta.content_type,
@@ -496,7 +473,7 @@ function ServerAttachmentList({
           data_nonce,
           encrypted_meta: att.encrypted_meta,
           meta_nonce: att.meta_nonce,
-          preview_url: get_cached_preview_url(mail_item_id, att.id),
+          preview_url: get_cached_preview_url(att.id),
           content_id: meta.content_id,
         };
       } catch (error) {
@@ -504,7 +481,7 @@ function ServerAttachmentList({
 
         return {
           id: att.id,
-          mail_item_id,
+          mail_item_id: att.mail_item_id,
           seq_num: att.seq_num,
           filename: t("common.encrypted_attachment"),
           content_type: "application/octet-stream",
@@ -513,7 +490,7 @@ function ServerAttachmentList({
           data_nonce,
           encrypted_meta: att.encrypted_meta,
           meta_nonce: att.meta_nonce,
-          preview_url: get_cached_preview_url(mail_item_id, att.id),
+          preview_url: get_cached_preview_url(att.id),
         };
       }
     }
@@ -573,7 +550,7 @@ function ServerAttachmentList({
 
       if (cached_meta && cached_meta_is_trustworthy) {
         const cards = build_cards_from_cached_meta(
-          listed_attachment_rows(cached_meta, mail_item_id),
+          listed_attachment_rows(cached_meta),
           t("common.encrypted_attachment"),
         );
 
@@ -700,40 +677,6 @@ function ServerAttachmentList({
     generate_pdf_thumbnails,
   ]);
 
-  const shown_keys_ref = useRef({ mail_item_id, keys_version, token: 0 });
-
-  useEffect(() => {
-    const seen = shown_keys_ref.current;
-
-    if (seen.mail_item_id !== mail_item_id) {
-      shown_keys_ref.current = { mail_item_id, keys_version, token: 0 };
-
-      return;
-    }
-
-    if (seen.keys_version === keys_version) return;
-
-    const token = seen.token + 1;
-
-    shown_keys_ref.current = { mail_item_id, keys_version, token };
-
-    const refresh = (list: DecryptedAttachmentInfo[]) =>
-      list
-        .filter((a) => is_attachment_row_shown(a, mail_item_id))
-        .map((a) => {
-          const preview_url = get_cached_preview_url(mail_item_id, a.id);
-
-          return preview_url === a.preview_url ? a : { ...a, preview_url };
-        });
-
-    pdf_attempted_ref.current = new Set();
-    set_attachments((prev) => refresh(prev));
-    void decrypt_image_previews(
-      refresh(attachments),
-      () => shown_keys_ref.current.token !== token,
-    );
-  }, [mail_item_id, keys_version, attachments, decrypt_image_previews]);
-
   useEffect(() => {
     if (loading || preparing || attachments.length === 0) return;
     if (preferences.low_network_mode && !user_expanded) return;
@@ -847,8 +790,6 @@ function ServerAttachmentList({
           att,
         });
       } else if (is_previewable_image(att.content_type)) {
-        const preview_keys_version = attachment_keys_version(mail_item_id);
-
         ensure_attachment_bytes(att)
           .then(async (hydrated) => {
             const meta = await decrypt_attachment_meta(
@@ -869,13 +810,9 @@ function ServerAttachmentList({
               hydrated.content_type,
             );
             const url = set_cached_preview_url(
-              mail_item_id,
               att.id,
               URL.createObjectURL(blob),
-              preview_keys_version,
             );
-
-            if (!url) return;
 
             set_attachments((prev) =>
               prev.map((a) =>

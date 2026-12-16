@@ -44,7 +44,6 @@ export interface DecryptedThreadMessage {
   forwarding_service?: string;
   sender_verification?: SenderVerificationStatus;
   sender_identity?: "unverified" | "mismatch";
-  sender_identity_digest?: string;
   sender_verified_domain?: string;
   sender_aligned?: boolean;
   subject: string;

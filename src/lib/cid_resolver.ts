@@ -31,7 +31,6 @@ import {
 } from "@/services/attachment_preview_cache";
 import { get_cached_attachment_meta } from "@/services/attachment_meta_cache";
 import { get_decrypted_mime_attachments } from "@/services/decrypted_mime_attachments";
-import { has_sealed_attachment_manifest } from "@/services/crypto/inbound_attachment_keys";
 import {
   char_set_predicate,
   trim_end_index,
@@ -831,7 +830,7 @@ async function plan_related_cid_replacements(
         const meta = await decrypt_attachment_meta(
           att.encrypted_meta,
           att.meta_nonce,
-          related_id,
+          att.mail_item_id,
           att.seq_num,
         );
 
@@ -847,7 +846,7 @@ async function plan_related_cid_replacements(
           att.encrypted_data,
           att.data_nonce,
           meta.session_key,
-          related_id,
+          att.mail_item_id,
           att.seq_num,
         );
         const data_bytes = data.byteLength;
@@ -885,13 +884,7 @@ async function with_related_replacements(
     (id) => id.length > 0 && id !== mail_item_id,
   );
 
-  if (
-    related.length === 0 ||
-    plan.records_unavailable ||
-    has_sealed_attachment_manifest(mail_item_id)
-  ) {
-    return plan;
-  }
+  if (related.length === 0 || plan.records_unavailable) return plan;
 
   const own_replacements = plan.is_final ? [] : plan.replacements;
   const matched = new Set(
@@ -1043,7 +1036,7 @@ async function plan_cid_resolution(
         decrypt_attachment_meta(
           att.encrypted_meta,
           att.meta_nonce,
-          mail_item_id,
+          att.mail_item_id,
           att.seq_num,
         ).then((meta) => ({ att, meta })),
       ),
@@ -1121,7 +1114,7 @@ async function plan_cid_resolution(
         (await decrypt_attachment_meta(
           att.encrypted_meta,
           att.meta_nonce,
-          mail_item_id,
+          att.mail_item_id,
           att.seq_num,
         ));
 
@@ -1129,7 +1122,7 @@ async function plan_cid_resolution(
         att.encrypted_data,
         att.data_nonce,
         meta.session_key,
-        mail_item_id,
+        att.mail_item_id,
         att.seq_num,
       );
 

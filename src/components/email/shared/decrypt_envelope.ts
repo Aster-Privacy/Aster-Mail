@@ -34,7 +34,6 @@ import { settle_envelope_binding } from "./sender_identity_carry";
 
 import { vault_identity_key_materials } from "@/services/crypto/identity_key_materials";
 import { note_if_transient_error } from "@/services/crypto/decrypt_readiness";
-import { note_item_attachment_binding } from "@/services/crypto/own_attachment_binding";
 import { register_envelope_attachment_keys } from "@/services/crypto/inbound_attachment_keys";
 import { with_cached_envelope_key } from "@/services/crypto/envelope_key_cache";
 import { array_to_base64 } from "@/services/crypto/base64";
@@ -673,11 +672,7 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
     binding.unbound ||= created_after_item_floor(mail_item_id);
   }
 
-  const settled = settle_envelope_binding(opened, binding.unbound);
-
-  note_item_attachment_binding(mail_item_id, settled);
-
-  return settled;
+  return settle_envelope_binding(opened, binding.unbound);
 }
 
 async function open_mail_envelope<T>(
