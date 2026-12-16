@@ -207,7 +207,7 @@ describe("InboxEmailListItem attachment indicator", () => {
     expect(indicators(row)[0].classList.contains("md:hidden")).toBe(false);
   });
 
-  it("hides the paperclip when every listed file is inline", () => {
+  it("keeps the paperclip when every listed file is inline, like the mobile apps", () => {
     const row = render_row(
       {},
       {
@@ -216,7 +216,30 @@ describe("InboxEmailListItem attachment indicator", () => {
       },
     );
 
-    expect(indicators(row)).toHaveLength(0);
+    expect(indicators(row)).toHaveLength(1);
+    expect(
+      row.querySelector('[data-testid="attachment-chips-container"]'),
+    ).toBeNull();
+  });
+
+  it("shows the same paperclip whether an inline file is locked or readable", () => {
+    const locked = render_row(
+      {},
+      {
+        state: "loaded",
+        attachments: [{ ...loaded.attachments[0], is_inline: false }],
+      },
+    );
+    const locked_count = indicators(locked).length;
+    const readable = render_row(
+      {},
+      {
+        state: "loaded",
+        attachments: [{ ...loaded.attachments[0], is_inline: true }],
+      },
+    );
+
+    expect(indicators(readable)).toHaveLength(locked_count);
   });
 
   it("keeps the paperclip beside the loaded chips", () => {
