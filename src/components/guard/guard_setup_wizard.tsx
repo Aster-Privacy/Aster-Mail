@@ -130,6 +130,7 @@ interface GuardSetupWizardProps {
   is_open: boolean;
   on_close: () => void;
   on_changed: () => void;
+  can_set_up_here?: boolean;
 }
 
 interface SwitchRowsProps {
@@ -320,6 +321,7 @@ export function GuardSetupWizard({
   is_open,
   on_close,
   on_changed,
+  can_set_up_here = false,
 }: GuardSetupWizardProps) {
   const { t } = use_i18n();
   const step_up = use_guard_step_up();
@@ -452,24 +454,45 @@ export function GuardSetupWizard({
                   </li>
                 ))}
               </ul>
-              <p className="mt-10 text-[12.5px] text-txt-muted">
-                {t("guard.intro_note")}
-              </p>
-              <Button
-                className="mt-3 h-[52px] w-full rounded-xl text-base"
-                data-testid="guard_setup_start"
-                variant="depth"
-                onClick={() => set_step("choose")}
-              >
-                {t("guard.intro_start")}
-              </Button>
-              <Button
-                className="mt-2.5 h-[52px] w-full rounded-xl text-base"
-                variant="ghost"
-                onClick={on_close}
-              >
-                {t("guard.intro_not_now")}
-              </Button>
+              {can_set_up_here ? (
+                <>
+                  <p className="mt-10 text-[12.5px] text-txt-muted">
+                    {t("guard.intro_note")}
+                  </p>
+                  <Button
+                    className="mt-3 h-[52px] w-full rounded-xl text-base"
+                    data-testid="guard_setup_start"
+                    variant="depth"
+                    onClick={() => set_step("choose")}
+                  >
+                    {t("guard.intro_start")}
+                  </Button>
+                  <Button
+                    className="mt-2.5 h-[52px] w-full rounded-xl text-base"
+                    variant="ghost"
+                    onClick={on_close}
+                  >
+                    {t("guard.intro_not_now")}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p
+                    className="mt-10 text-sm leading-5 text-txt-secondary"
+                    data-testid="guard_setup_on_phone"
+                  >
+                    {t("guard.setup_on_phone")}
+                  </p>
+                  <Button
+                    className="mt-4 h-[52px] w-full rounded-xl text-base"
+                    data-testid="guard_setup_on_phone_done"
+                    variant="depth"
+                    onClick={on_close}
+                  >
+                    {t("guard.setup_on_phone_done")}
+                  </Button>
+                </>
+              )}
             </div>
           )}
           {step === "choose" && (

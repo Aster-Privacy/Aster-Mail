@@ -8752,6 +8752,12 @@ export const id: Translations = {
       "Pemulihan darurat tidak dapat dimulai. Periksa koneksi, lalu coba lagi.",
     sign_in_rescue_only:
       "Tidak ada perangkat Anda yang dapat menyetujui proses masuk ini. Masukkan kode penyelamatan untuk mendapatkan kembali akses.",
+    sign_in_code_or_rescue: "None of your devices can approve this sign-in. Enter a code from Aster Guard on one of your devices, or use your rescue code.",
+    setup_on_phone: "To turn on Aster Guard, open the Aster Mail app on your phone and go to Settings > Aster Guard. Your phone then approves new sign-ins.",
+    setup_on_phone_done: "OK",
+    error_setup_on_phone: "To turn on Aster Guard, open the Aster Mail app on your phone and go to Settings > Aster Guard. You can't turn it on here.",
+    error_phone_device_required: "To turn on this setting, first add your phone to Aster Guard in the Aster Mail app.",
+    error_no_approver: "None of your Aster Guard devices can approve this. Sign out, sign in again, and use your rescue code.",
     sign_in_no_method:
       "Tidak ada perangkat yang dapat menyetujui proses masuk ini dan akun Anda tidak memiliki kode penyelamatan. Untuk mendapatkan kembali akses, atur ulang kata sandi dengan kunci pemulihan.",
     sign_in_on_hold:

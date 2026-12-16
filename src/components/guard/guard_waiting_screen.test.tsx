@@ -156,6 +156,19 @@ describe("GuardWaitingScreen", () => {
     expect(container.querySelector('[data-testid="guard_number"]')).toBeNull();
   });
 
+  it("offers a Guard code and the rescue code when no device can approve", () => {
+    render(state({ methods: ["code", "rescue"] }));
+    expect(container.textContent).toContain("guard.sign_in_code_or_rescue");
+    expect(container.querySelector('[data-testid="guard_number"]')).toBeNull();
+    expect(container.querySelector("#guard_code_input_0")).not.toBeNull();
+    act(() => button("guard.sign_in_use_rescue").click());
+    expect(
+      container.querySelector('[data-testid="guard_rescue_entry"]'),
+    ).not.toBeNull();
+    act(() => button("guard.sign_in_use_code").click());
+    expect(container.querySelector("#guard_code_input_0")).not.toBeNull();
+  });
+
   it("ends when the account has no way to finish", () => {
     render(state({ methods: [] }));
     expect(container.textContent).toContain("guard.sign_in_no_method");

@@ -261,7 +261,7 @@ export function GuardWaitingScreen({
   const can_use_code = state.methods.includes("code");
   const can_rescue = state.methods.includes("rescue");
   const [mode, set_mode] = useState<"approve" | "code" | "rescue">(
-    can_approve ? "approve" : "rescue",
+    can_approve ? "approve" : can_use_code ? "code" : "rescue",
   );
 
   const header = (
@@ -317,7 +317,7 @@ export function GuardWaitingScreen({
     );
   } else if (state.phase === "rescue") {
     body = <GuardRescueProgress rescue={state.rescue} on_back={on_back} />;
-  } else if (!can_approve && !can_rescue) {
+  } else if (!can_approve && !can_use_code && !can_rescue) {
     body = (
       <EndedState
         kind="error"
@@ -326,16 +326,67 @@ export function GuardWaitingScreen({
       />
     );
   } else if (!can_approve) {
+    const show_code = can_use_code && (mode === "code" || !can_rescue);
+    const show_rescue = can_rescue && !show_code;
+
     body = (
-      <div className="space-y-5">
+      <div className="space-y-5" data-testid="guard_no_approver">
         <p className="text-sm text-center text-txt-muted">
-          {t("guard.sign_in_rescue_only")}
+          {t(
+            can_use_code
+              ? "guard.sign_in_code_or_rescue"
+              : "guard.sign_in_rescue_only",
+          )}
         </p>
-        <GuardRescueEntry
-          error={state.rescue_error}
-          on_submit={on_start_rescue}
-        />
+        {state.phase === "paused" && (
+          <p
+            className="rounded-xl bg-red-500/10 px-3 py-2 text-center text-sm text-red-600 dark:text-red-400"
+            role="alert"
+          >
+            {paused_until
+              ? t("guard.sign_in_paused_until", { time: paused_until })
+              : t("guard.sign_in_paused")}
+          </p>
+        )}
+        {show_code && (
+          <GuardCodeEntry
+            disabled={state.phase !== "waiting"}
+            has_error={state.code_error}
+            on_submit={on_submit_code}
+          />
+        )}
+        {state.phase === "completing" && (
+          <p className="text-sm text-center text-txt-muted" role="status">
+            {t("guard.sign_in_completing")}
+          </p>
+        )}
+        {show_rescue && (
+          <GuardRescueEntry
+            error={state.rescue_error}
+            on_submit={on_start_rescue}
+          />
+        )}
         <div className="flex flex-col items-center gap-2 pt-1">
+          {show_code && can_rescue && (
+            <button
+              className="text-sm font-medium text-txt-accent hover:underline"
+              data-testid="guard_switch_to_rescue"
+              type="button"
+              onClick={() => set_mode("rescue")}
+            >
+              {t("guard.sign_in_use_rescue")}
+            </button>
+          )}
+          {show_rescue && can_use_code && (
+            <button
+              className="text-sm font-medium text-txt-accent hover:underline"
+              data-testid="guard_switch_to_code"
+              type="button"
+              onClick={() => set_mode("code")}
+            >
+              {t("guard.sign_in_use_code")}
+            </button>
+          )}
           <button
             className="text-sm text-txt-muted hover:underline"
             type="button"

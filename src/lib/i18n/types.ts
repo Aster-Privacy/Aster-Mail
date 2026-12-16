@@ -10954,6 +10954,12 @@ export interface GuardTranslations {
   sign_in_rescue_in_progress: string;
   sign_in_rescue_failed: string;
   sign_in_rescue_only: string;
+  sign_in_code_or_rescue: string;
+  setup_on_phone: string;
+  setup_on_phone_done: string;
+  error_setup_on_phone: string;
+  error_phone_device_required: string;
+  error_no_approver: string;
   sign_in_no_method: string;
   sign_in_on_hold: string;
   sign_in_rescue_started: string;

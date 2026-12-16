@@ -105,6 +105,31 @@ describe("guard_error_message", () => {
     );
   });
 
+  it("points Guard setup to the phone instead of asking for an update", () => {
+    expect(
+      guard_error_message({
+        server_code: "GUARD_SETUP_UPDATE_REQUIRED",
+        status: 426,
+      })?.key,
+    ).toBe("guard.error_setup_on_phone");
+    expect(
+      guard_error_message({
+        server_code: "GUARD_MOBILE_SETUP_REQUIRED",
+        status: 409,
+      })?.key,
+    ).toBe("guard.error_setup_on_phone");
+    expect(
+      guard_error_message({
+        server_code: "GUARD_MOBILE_DEVICE_REQUIRED",
+        status: 409,
+      })?.key,
+    ).toBe("guard.error_phone_device_required");
+    expect(
+      guard_error_message({ server_code: "GUARD_NO_APPROVER", status: 409 })
+        ?.key,
+    ).toBe("guard.error_no_approver");
+  });
+
   it("reports offline for network failures", () => {
     expect(guard_error_message({ code: "NETWORK_ERROR" })?.key).toBe(
       "guard.error_offline",
