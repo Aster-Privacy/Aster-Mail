@@ -1019,6 +1019,32 @@ describe("recovery lane trust", () => {
     expect(get_message_sender_identity("lane-pin-2")).toBe("unverified");
   });
 
+  it("refuses a mismatched sender before opening its recovery lane", async () => {
+    const { parsed_list, receiver_vault } = await lane_messages([
+      "approve the payment",
+    ]);
+    const original = vi
+      .mocked(authenticate_sender_identity)
+      .getMockImplementation();
+
+    vi.mocked(authenticate_sender_identity).mockResolvedValue("mismatch");
+
+    try {
+      await expect(
+        decrypt_ratchet_message(
+          RECIPIENT,
+          SENDER,
+          parsed_list[0],
+          receiver_vault,
+          "lane-mismatch",
+        ),
+      ).rejects.toBeInstanceOf(SenderIdentityUnverifiedError);
+      expect(get_message_sender_identity("lane-mismatch")).toBe("unverified");
+    } finally {
+      vi.mocked(authenticate_sender_identity).mockImplementation(original!);
+    }
+  });
+
   async function as_legacy_lane(
     parsed: NonNullable<ReturnType<typeof parse_ratchet_envelope>>,
     sender_vault: EncryptedVault,
