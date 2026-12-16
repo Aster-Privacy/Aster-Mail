@@ -51,6 +51,7 @@ import {
   type RecipientKeyFingerprint,
   type RecipientKeySnapshot,
 } from "./crypto/recipient_identity_check";
+import { is_replaced_key } from "./crypto/retired_identity_keys";
 
 import { get_active_translations } from "@/lib/i18n/translations";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
@@ -66,6 +67,7 @@ export interface KeyFingerprintChange {
   now_external?: boolean;
   own?: boolean;
   unconfirmed?: boolean;
+  retired?: boolean;
   fingerprints?: RecipientKeyFingerprint[];
   keys?: RecipientKeySnapshot;
 }
@@ -82,6 +84,18 @@ export class KeyTrustCheckError extends Error {
   constructor() {
     super(get_active_translations().errors.key_trust_check_failed);
     this.name = "KeyTrustCheckError";
+  }
+}
+
+export class RetiredRecipientKeyError extends KeyTrustCheckError {
+  constructor(email: string) {
+    super();
+    this.message =
+      get_active_translations().mail.recipient_identity_retired.replace(
+        "{{email}}",
+        email,
+      );
+    this.name = "RetiredRecipientKeyError";
   }
 }
 
@@ -129,6 +143,14 @@ async function local_pin_change(
 
   if (!pinned.owner) {
     return { ...observed, prior_fingerprint: "", unconfirmed: true };
+  }
+
+  const owner = await lookup_owner_key_pin(email);
+
+  if (owner && owner !== "unreadable" && is_replaced_key(owner, current)) {
+    const prior_fingerprint = owner.fingerprint.toUpperCase();
+
+    return { ...observed, prior_fingerprint, retired: true };
   }
 
   if (!pinned.conflict && pinned.fingerprint === current) {
@@ -304,9 +326,10 @@ async function pin_external_keys(
       const email = key_info.email.trim().toLowerCase();
 
       if (await was_shown(shown, email, key_info.public_key)) {
-        await replace_owner_key_pin(email, key_info.public_key);
-
-        return true;
+        return (
+          (await replace_owner_key_pin(email, key_info.public_key)) ===
+          "trusted"
+        );
       }
 
       return (
@@ -419,6 +442,9 @@ export async function ensure_external_key_trust(
       return await pin_external_keys(review.keys);
     }
 
+    const retired = review.changes.find((change) => change.retired);
+
+    if (retired) throw new RetiredRecipientKeyError(retired.email);
     if (!prompt_handler) return false;
 
     const trusted = await prompt_handler(review.changes);
@@ -525,6 +551,7 @@ async function internal_key_change(
     observed_at,
     ...(unreadable ? { unreadable: true } : {}),
     ...(own ? { own: true } : {}),
+    ...(described?.retired ? { retired: true } : {}),
     ...(described && described.fingerprints.length > 1
       ? { fingerprints: described.fingerprints }
       : {}),
@@ -560,19 +587,26 @@ export async function confirm_internal_key_trust(
     ),
   );
 
-  if (!(await prompt_handler(changes))) return "declined";
+  const offered = changes.filter((change) => !change.retired);
+  let refused = offered.length < changes.length;
 
-  if (changes.some((change) => !change.keys)) throw new KeyTrustCheckError();
+  if (offered.length === 0) return "declined";
+  if (!(await prompt_handler(offered))) return "declined";
+
+  if (offered.some((change) => !change.keys)) throw new KeyTrustCheckError();
 
   try {
-    for (const change of changes) {
-      await trust_recipient_identity(change.email, change.keys);
+    for (const change of offered) {
+      const result = await trust_recipient_identity(change.email, change.keys);
+
+      if (result === "retired") refused = true;
+      else if (result !== "trusted") throw new KeyTrustCheckError();
     }
   } catch {
     throw new KeyTrustCheckError();
   }
 
-  return "trusted";
+  return refused ? "declined" : "trusted";
 }
 
 async function unconfirmed_key_change(
@@ -592,7 +626,9 @@ async function accept_shown_keys(
 
   for (const change of changes) {
     try {
-      await trust_recipient_identity(change.email, change.keys);
+      const result = await trust_recipient_identity(change.email, change.keys);
+
+      if (result !== "trusted") throw new KeyTrustCheckError();
     } catch (error) {
       if (!(error instanceof RecipientKeysChangedError)) throw error;
 
@@ -614,6 +650,7 @@ export async function confirm_unconfirmed_keys(
 
       const changes = await Promise.all(pending.map(unconfirmed_key_change));
 
+      if (changes.some((change) => change.retired)) return "declined";
       if (!(await prompt_handler(changes))) return "declined";
 
       pending = await accept_shown_keys(changes);

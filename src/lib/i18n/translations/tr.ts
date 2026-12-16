@@ -9883,6 +9883,10 @@ export const tr = {
       "En az 12 karakter kullanın ve bir rakam, bir sembol ya da büyük ve küçük harfler ekleyin.",
     recipient_identity_untrusted:
       "{{email}} için şifreleme anahtarı değişti ve yeni anahtar doğrulanamıyor. Bu adrese göndermek için değişikliği bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
+    recipient_identity_retired:
+      "{{email}} için sunulan şifreleme anahtarı değiştirilmiş eski bir anahtar olduğundan güvenilemez. Bu adrese göndermek için güncel anahtarı başka bir yolla doğrulayın.",
+    sender_identity_retired:
+      "Bu gönderenin şifreleme anahtarı değiştirilmiş eski bir anahtar olduğundan güvenilemez. Güncel anahtarı başka bir yolla doğrulayın.",
     trust_new_key: "Yeni anahtara güven",
     trust_new_key_failed:
       "Şifreleme anahtarı değişti veya denetlenemedi, bu yüzden güvenilir olarak işaretlenmedi. Geçerli anahtarı incelemek için yeniden deneyin.",

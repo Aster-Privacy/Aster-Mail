@@ -28,7 +28,7 @@ import {
   type ContactRead,
   type ContactSlot,
 } from "./contact_entries";
-import { retired_field } from "./retired_identity_keys";
+import { retired_field, with_retired_of } from "./retired_identity_keys";
 
 export interface StoredOwnerKeyPin {
   fingerprint: string;
@@ -37,6 +37,7 @@ export interface StoredOwnerKeyPin {
   missing_accepted_at?: number;
   saved_late?: boolean;
   confirmed?: boolean;
+  retired?: string[];
 }
 
 export interface StoredIdentityPin {
@@ -208,10 +209,21 @@ export function load_identity_pin(
     slot,
     same_fingerprint,
     merge_identity_pins,
+    with_retired_of,
   );
 }
 
 export function merge_owner_pins(
+  left: StoredOwnerKeyPin,
+  right: StoredOwnerKeyPin,
+): StoredOwnerKeyPin {
+  return {
+    ...merge_owner_states(left, right),
+    ...retired_field(left.fingerprint, left.retired, right.retired),
+  };
+}
+
+function merge_owner_states(
   left: StoredOwnerKeyPin,
   right: StoredOwnerKeyPin,
 ): StoredOwnerKeyPin {
@@ -232,6 +244,7 @@ export function load_owner_pin(
     slot,
     same_fingerprint,
     merge_owner_pins,
+    with_retired_of,
   );
 }
 
@@ -306,5 +319,18 @@ export function is_signed_before_pin(
     previous !== undefined &&
     signed_at !== null &&
     signed_at + SIGNED_AT_SKEW_MS < Math.min(previous, Date.now())
+  );
+}
+
+export function is_stale_trust_offer(
+  identity: StoredIdentityPin | null,
+  signed_at: number | null,
+  fingerprint: string | null,
+): boolean {
+  return (
+    !!identity &&
+    fingerprint !== null &&
+    identity.fingerprint !== fingerprint &&
+    is_signed_before_pin(identity.signed_at, signed_at)
   );
 }

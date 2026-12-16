@@ -9958,6 +9958,10 @@ export const nl = {
       "Gebruik minstens 12 tekens met een cijfer, een symbool of hoofdletters en kleine letters.",
     recipient_identity_untrusted:
       "De versleutelingssleutel voor {{email}} is gewijzigd en de nieuwe sleutel kan niet worden bevestigd. Bevestig de wijziging op een andere manier en kies daarna Nieuwe sleutel vertrouwen om naar dit adres te versturen.",
+    recipient_identity_retired:
+      "De versleutelingssleutel voor {{email}} is een oudere sleutel die is vervangen en kan daarom niet worden vertrouwd. Bevestig de huidige sleutel op een andere manier om naar dit adres te verzenden.",
+    sender_identity_retired:
+      "De versleutelingssleutel van deze afzender is een oudere sleutel die is vervangen en kan daarom niet worden vertrouwd. Bevestig de huidige sleutel op een andere manier.",
     trust_new_key: "Nieuwe sleutel vertrouwen",
     trust_new_key_failed:
       "De versleutelingssleutel is gewijzigd of kon niet worden gecontroleerd, dus deze is niet vertrouwd. Probeer het opnieuw om de huidige sleutel te bekijken.",

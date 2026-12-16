@@ -20,7 +20,6 @@
 import { describe, it, expect } from "vitest";
 
 import {
-  RETIRED_KEYS_LIMIT,
   is_identity_break,
   is_retired_key,
   replaced_pin_field,
@@ -37,16 +36,13 @@ describe("retired identity keys", () => {
     expect(retired_field("k1", ["k1"], [])).toEqual({});
   });
 
-  it("keeps the most recent keys when the list is full", () => {
-    const many = Array.from(
-      { length: RETIRED_KEYS_LIMIT + 5 },
-      (_, i) => `k${i}`,
-    );
+  it("never drops a replaced key however long the list grows", () => {
+    const many = Array.from({ length: 300 }, (_, i) => `k${i}`);
     const { retired } = retired_field("current", many);
 
-    expect(retired).toHaveLength(RETIRED_KEYS_LIMIT);
-    expect(retired?.[0]).toBe("k5");
-    expect(retired?.at(-1)).toBe(`k${RETIRED_KEYS_LIMIT + 4}`);
+    expect(retired).toHaveLength(300);
+    expect(retired?.[0]).toBe("k0");
+    expect(retired?.at(-1)).toBe("k299");
   });
 
   it("adds only the replaced key on a change", () => {

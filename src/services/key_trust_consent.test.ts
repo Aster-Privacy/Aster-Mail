@@ -165,6 +165,7 @@ import {
   ensure_external_key_trust,
   find_key_fingerprint_changes,
   KeyTrustCheckError,
+  RetiredRecipientKeyError,
   set_key_trust_prompt_handler,
   type KeyFingerprintChange,
 } from "@/services/key_trust_consent";
@@ -626,6 +627,29 @@ describe("external key trust consent", () => {
     await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
     expect(await pinned_fingerprint(settled)).toBe("fp_swapped");
     expect(h.acknowledged).toEqual([]);
+  });
+
+  it("stops the send and names the recipient when a replaced key returns", async () => {
+    await check_owner_key_pin(settled, "key");
+    h.public_keys.set(settled, "swapped");
+    set_key_trust_prompt_handler(async () => true);
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
+
+    let prompted = false;
+
+    set_key_trust_prompt_handler(async () => {
+      prompted = true;
+
+      return true;
+    });
+    h.public_keys.set(settled, "key");
+
+    const outcome = ensure_external_key_trust([settled]);
+
+    await expect(outcome).rejects.toBeInstanceOf(RetiredRecipientKeyError);
+    await expect(outcome).rejects.toThrow(settled);
+    expect(prompted).toBe(false);
+    expect(await pinned_fingerprint(settled)).toBe("fp_swapped");
   });
 
   it("repins a server-reported change once trusted", async () => {

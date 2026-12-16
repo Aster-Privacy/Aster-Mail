@@ -41,6 +41,7 @@ const h = vi.hoisted(() => ({
   verdict: "verified" as string,
   verify_calls: [] as unknown[][],
   accepted: false,
+  retired: [] as string[],
 }));
 
 vi.mock("@/services/crypto/key_manager_pgp", () => ({
@@ -84,6 +85,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
     owner_fingerprint: h.pinned_owner,
     flagged: h.flagged,
     change: h.change,
+    retired: h.retired,
   })),
   is_recipient_bundle_accepted: vi.fn(async () => h.accepted),
   owner_key_fingerprint: vi.fn(async (armored: string) => `fp:${armored}`),
@@ -135,6 +137,28 @@ describe("get_recipient_identity_status", () => {
     h.verdict = "verified";
     h.verify_calls = [];
     h.accepted = false;
+    h.retired = [];
+  });
+
+  it("reports a published key that was already replaced as retired", async () => {
+    h.pinned = "key-two";
+    h.retired = ["key-one"];
+    h.flagged = true;
+    h.identity = { kem_identity_key: "key-one" };
+
+    expect(await get_recipient_identity_status("Alice@astermail.org")).toBe(
+      "retired",
+    );
+  });
+
+  it("does not call a never-replaced new key retired", async () => {
+    h.pinned = "key-two";
+    h.retired = ["key-one"];
+    h.identity = { kem_identity_key: "key-three" };
+
+    expect(await get_recipient_identity_status("Alice@astermail.org")).toBe(
+      "rotated",
+    );
   });
 
   it("reports a recorded key change as rotated without a network request", async () => {
@@ -421,6 +445,29 @@ describe("describe_recipient_identity_change", () => {
     h.bundle = null;
     h.fail_bundle_fetch = false;
     h.trusted = [];
+    h.retired = [];
+  });
+
+  it("marks a change back to a replaced key as retired", async () => {
+    h.pinned = "cd";
+    h.retired = ["ab"];
+    h.identity = published_identity("ab");
+
+    await expect(
+      describe_recipient_identity_change("alice@astermail.org"),
+    ).resolves.toMatchObject({ retired: true });
+  });
+
+  it("does not mark a change to a never-replaced key as retired", async () => {
+    h.pinned = "cd";
+    h.retired = ["ab"];
+    h.identity = published_identity("ef");
+
+    const change = await describe_recipient_identity_change(
+      "alice@astermail.org",
+    );
+
+    expect(change.retired).toBeUndefined();
   });
 
   it("reports the old and new owner key fingerprints", async () => {

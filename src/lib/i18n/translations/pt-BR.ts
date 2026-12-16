@@ -10019,6 +10019,10 @@ export const pt_br = {
       "Use pelo menos 12 caracteres e inclua um número, um símbolo ou letras maiúsculas e minúsculas.",
     recipient_identity_untrusted:
       "A chave de criptografia de {{email}} mudou e não é possível confirmar a nova chave. Para enviar para este endereço, confirme a mudança com essa pessoa por outro meio e escolha Confiar na nova chave.",
+    recipient_identity_retired:
+      "A chave de criptografia oferecida para {{email}} é uma chave antiga que foi substituída, então não pode ser confiável. Para enviar para este endereço, confirme a chave atual por outro meio.",
+    sender_identity_retired:
+      "A chave de criptografia deste remetente é uma chave antiga que foi substituída, então não pode ser confiável. Confirme a chave atual por outro meio.",
     trust_new_key: "Confiar na nova chave",
     trust_new_key_failed:
       "A chave de criptografia mudou ou não pôde ser verificada, então ela não foi marcada como confiável. Para revisar a chave atual, tente novamente.",

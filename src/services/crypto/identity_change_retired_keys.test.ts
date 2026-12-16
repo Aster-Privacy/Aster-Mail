@@ -601,7 +601,7 @@ describe("identity change retired keys", () => {
     );
   });
 
-  it("drops a retired key from the list when the user confirms it again", async () => {
+  it("refuses to confirm a retired key again", async () => {
     expect((await send_entry(alice_k1, t0 - 2 * DAY, "k1")).sent).toBe(true);
     vi.setSystemTime(t0 + DAY);
 
@@ -610,7 +610,7 @@ describe("identity change retired keys", () => {
 
     expect(await stored_retired()).toContain(await fp(k1_key));
 
-    await trust_recipient_keys(
+    const result = await trust_recipient_keys(
       ALIAS,
       k1_key,
       owner_public,
@@ -620,10 +620,11 @@ describe("identity change retired keys", () => {
       t0 + DAY - 30_000,
     );
 
-    const retired = await stored_retired();
-
-    expect(retired).not.toContain(await fp(k1_key));
-    expect(retired).toContain(await fp(k2.served.entry.kem_identity_key));
+    expect(result).toBe("retired");
+    expect(await stored_retired()).toContain(await fp(k1_key));
+    expect((await pin_now()).fingerprint).toBe(
+      await fp(k2.served.entry.kem_identity_key),
+    );
   });
 
   it("keeps a pin record without a retired list working", async () => {

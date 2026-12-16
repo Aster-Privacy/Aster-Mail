@@ -9186,6 +9186,10 @@ export const id: Translations = {
       "Gunakan setidaknya 12 karakter dan sertakan angka, simbol, atau kombinasi huruf kapital dan huruf kecil.",
     recipient_identity_untrusted:
       "Kunci enkripsi untuk {{email}} berubah dan kunci baru tidak dapat dikonfirmasi. Untuk mengirim ke alamat ini, konfirmasikan perubahan tersebut kepada penerima melalui cara lain, lalu pilih Percayai kunci baru.",
+    recipient_identity_retired:
+      "Kunci enkripsi yang ditawarkan untuk {{email}} adalah kunci lama yang sudah diganti, sehingga tidak dapat dipercaya. Untuk mengirim ke alamat ini, konfirmasikan kunci saat ini dengan cara lain.",
+    sender_identity_retired:
+      "Kunci enkripsi pengirim ini adalah kunci lama yang sudah diganti, sehingga tidak dapat dipercaya. Konfirmasikan kunci saat ini dengan cara lain.",
     trust_new_key: "Percayai kunci baru",
     trust_new_key_failed:
       "Kunci enkripsi berubah atau tidak dapat diperiksa, sehingga tidak dipercaya. Untuk memeriksa kunci saat ini, coba lagi.",

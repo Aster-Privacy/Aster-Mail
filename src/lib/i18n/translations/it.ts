@@ -10024,6 +10024,10 @@ export const it = {
       "Usa almeno 12 caratteri e includi un numero, un simbolo oppure lettere maiuscole e minuscole.",
     recipient_identity_untrusted:
       "La chiave di crittografia di {{email}} è cambiata e la nuova chiave non può essere confermata. Per scrivere a questo indirizzo, conferma la modifica con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
+    recipient_identity_retired:
+      "La chiave di crittografia offerta per {{email}} è una chiave precedente già sostituita, quindi non può essere considerata attendibile. Per inviare a questo indirizzo, conferma la chiave attuale in un altro modo.",
+    sender_identity_retired:
+      "La chiave di crittografia di questo mittente è una chiave precedente già sostituita, quindi non può essere considerata attendibile. Conferma la chiave attuale in un altro modo.",
     trust_new_key: "Considera attendibile la nuova chiave",
     trust_new_key_failed:
       "La chiave di crittografia è cambiata o non è stato possibile verificarla, quindi non è stata considerata attendibile. Per esaminare la chiave attuale, riprova.",
