@@ -82,6 +82,8 @@ vi.mock("@/services/locked_data", () => ({
 const { LockedDataBanner } = await import("./locked_data_banner");
 const { LOCKED_DATA_CHANGED_EVENT } =
   await import("@/services/locked_sent_mail_store");
+const { request_recover_data } =
+  await import("@/services/locked_attachment_store");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -218,6 +220,20 @@ describe("LockedDataBanner", () => {
       true,
     );
     expect(view.textContent).not.toContain("common.locked_data_banner_message");
+  });
+
+  it("opens the recovery dialog from a locked item while the banner is hidden", async () => {
+    h.status = { inactive_key_sets: 0, locked_sent_mail: 0, signature: "|" };
+
+    const view = await render();
+
+    expect(view.querySelector("[data-testid='recover-modal']")).toBeNull();
+
+    await act(async () => {
+      request_recover_data();
+    });
+
+    expect(view.querySelector("[data-testid='recover-modal']")).not.toBeNull();
   });
 
   it("opens the recovery dialog", async () => {

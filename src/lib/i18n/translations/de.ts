@@ -1466,6 +1466,8 @@ export const de = {
     recover_data_success: "Ihre älteren Daten sind entsperrt.",
     recover_data_no_match:
       "Mit diesem Passwort wurden keine Daten entsperrt. Versuchen Sie ein anderes früheres Passwort.",
+    recover_data_current_password: "Das ist dein aktuelles Passwort. Gib ein Passwort ein, das du vor deiner letzten Passwortänderung verwendet hast.",
+    recover_data_unrecoverable_note: "Die Wiederherstellung funktioniert nur für Daten, die durch eine Passwortänderung oder ein Zurücksetzen gesperrt wurden. Wenn du dein Passwort nie geändert oder zurückgesetzt hast, lassen sich gesperrte Elemente nicht wiederherstellen. Du kannst den Absender bitten, sie erneut zu senden.",
     recover_data_code_description:
       "Um E-Mails aus der Zeit vor einer Passwortzurücksetzung zu entsperren, geben Sie einen der Wiederherstellungscodes ein, die Sie vor der Zurücksetzung gespeichert haben.",
     recover_data_code_no_match:

@@ -24,6 +24,13 @@ import { createRoot, type Root } from "react-dom/client";
 
 const list_attachments_mock = vi.fn();
 const show_toast_mock = vi.fn();
+const auth_state = vi.hoisted(() => ({
+  user: null as { id: string } | null,
+}));
+
+vi.mock("@/contexts/auth/use_auth_hook", () => ({
+  use_auth: () => ({ user: auth_state.user }),
+}));
 
 vi.mock("@/services/api/attachments", () => ({
   list_attachments: (...args: unknown[]) => list_attachments_mock(...args),
@@ -159,6 +166,8 @@ describe("AttachmentList download of an imported unencrypted attachment", () => 
     list_attachments_mock.mockReset();
     show_toast_mock.mockReset();
     captured = { blob: null, filename: "" };
+    auth_state.user = null;
+    localStorage.clear();
 
     Object.defineProperty(URL, "createObjectURL", {
       configurable: true,
@@ -249,5 +258,51 @@ describe("AttachmentList download of an imported unencrypted attachment", () => 
       "error",
     );
     expect(captured.blob).toBeNull();
+  });
+
+  it("offers recovery on the locked toast and remembers the locked file", async () => {
+    auth_state.user = { id: "account-1" };
+
+    const payload = imported_attachment_payload();
+
+    payload.data.attachments[0].data_nonce = array_to_base64(
+      crypto.getRandomValues(new Uint8Array(12)),
+    );
+
+    list_attachments_mock.mockResolvedValue(payload);
+
+    const el = await render_list();
+    const button = el.querySelector<HTMLButtonElement>(
+      'button[title="Download statement.pdf"]',
+    );
+    const opened = vi.fn();
+
+    window.addEventListener("aster:open-recover-data", opened);
+
+    await act(async () => {
+      button!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+
+    await flush();
+    await flush();
+
+    const call = show_toast_mock.mock.calls.find(
+      (args) => args[0] === "common.attachment_locked",
+    );
+
+    expect(call?.[1]).toBe("error");
+    expect(call?.[3]?.label).toBe("common.locked_data_banner_action");
+
+    call?.[3]?.on_click();
+    window.removeEventListener("aster:open-recover-data", opened);
+
+    expect(opened).toHaveBeenCalledTimes(1);
+    expect(
+      Object.keys(
+        JSON.parse(
+          localStorage.getItem("aster_locked_attachments_v1_account-1") ?? "{}",
+        ),
+      ),
+    ).toHaveLength(1);
   });
 });

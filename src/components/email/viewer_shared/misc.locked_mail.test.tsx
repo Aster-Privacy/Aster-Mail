@@ -158,7 +158,7 @@ describe("ViewerErrorState for mail locked by a password reset", () => {
     expect(view.querySelector("[data-testid='recover-modal']")).not.toBeNull();
   });
 
-  it("keeps the plain error without recovery when there are no archived keys", async () => {
+  it("still offers recovery for locked imported mail when there are no archived keys", async () => {
     h.inactive_key_sets = 0;
 
     const view = await render(true);
@@ -167,7 +167,7 @@ describe("ViewerErrorState for mail locked by a password reset", () => {
     expect(view.textContent).not.toContain("common.locked_mail_after_reset");
     expect(
       find_button(view, "common.locked_data_banner_action"),
-    ).toBeUndefined();
+    ).toBeDefined();
   });
 
   it("offers recovery when sent mail is still sealed with a previous password", async () => {

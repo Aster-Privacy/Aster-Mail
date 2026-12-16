@@ -1317,6 +1317,8 @@ export const zh_CN = {
     recover_data_button: "恢复",
     recover_data_success: "您的较早数据已解锁。",
     recover_data_no_match: "该密码未解锁任何数据。请尝试其他以前的密码。",
+    recover_data_current_password: "这是你当前的密码。请输入你上次更改密码之前使用的密码。",
+    recover_data_unrecoverable_note: "恢复仅适用于因更改或重置密码而锁定的数据。如果你从未更改或重置过密码，锁定的项目将无法恢复，你可以请发件人重新发送。",
     recover_data_code_description:
       "要解锁密码重置之前的邮件，请输入您在重置前保存的恢复代码之一。",
     recover_data_code_no_match:

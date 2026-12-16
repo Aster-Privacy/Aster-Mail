@@ -43,6 +43,7 @@ import {
   KEY_FILE_MAX_BYTES,
   type KeyFileImportResult,
 } from "@/services/crypto/restore_inactive_keys";
+import { clear_locked_attachments } from "@/services/locked_attachment_store";
 import {
   recover_locked_data,
   recover_locked_data_with_code,
@@ -213,9 +214,11 @@ export function RecoverDataModal({
       t(
         result.failed
           ? "common.recover_data_failed"
-          : result.wrong_password
-            ? "common.incorrect_password"
-            : "common.recover_data_no_match",
+          : result.current_password
+            ? "common.recover_data_current_password"
+            : result.wrong_password
+              ? "common.incorrect_password"
+              : "common.recover_data_no_match",
       ),
       "error",
     );
@@ -251,6 +254,7 @@ export function RecoverDataModal({
     }
 
     if (result.status === "imported") {
+      clear_locked_attachments(account_id);
       show_toast(
         t(
           result.unlocked
@@ -281,7 +285,7 @@ export function RecoverDataModal({
       ),
       "error",
     );
-  }, [recovering, key_file, password, t, reset_fields, on_close]);
+  }, [recovering, key_file, password, account_id, t, reset_fields, on_close]);
 
   const handle_recover =
     method === "code"
@@ -442,6 +446,9 @@ export function RecoverDataModal({
             )}
           </>
         )}
+        <p className="mt-4 text-xs text-txt-muted">
+          {t("common.recover_data_unrecoverable_note")}
+        </p>
       </ModalBody>
       <ModalFooter>
         <Button disabled={recovering} variant="outline" onClick={close}>

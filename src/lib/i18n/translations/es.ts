@@ -1562,6 +1562,8 @@ export const es = {
     recover_data_success: "Tus datos más antiguos están desbloqueados.",
     recover_data_no_match:
       "Esa contraseña no desbloqueó ningún dato. Prueba con otra contraseña anterior.",
+    recover_data_current_password: "Esa es tu contraseña actual. Introduce una contraseña que usabas antes de tu último cambio de contraseña.",
+    recover_data_unrecoverable_note: "La recuperación solo funciona con datos bloqueados por un cambio o restablecimiento de contraseña. Si nunca cambiaste ni restableciste tu contraseña, los elementos bloqueados no se pueden recuperar y puedes pedir al remitente que los vuelva a enviar.",
     recover_data_code_description:
       "Para desbloquear el correo anterior a un restablecimiento de contraseña, introduce uno de los códigos de recuperación que guardaste antes del restablecimiento.",
     recover_data_code_no_match:

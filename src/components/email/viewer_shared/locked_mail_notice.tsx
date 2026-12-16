@@ -130,8 +130,7 @@ export function LockedMailNotice({
   on_recovered,
 }: LockedMailNoticeProps): React.ReactElement {
   const { t } = use_i18n();
-  const { account_id, has_archived_keys, has_locked_sent_mail, cutoff } =
-    use_pre_reset_cutoff();
+  const { account_id, cutoff } = use_pre_reset_cutoff();
   const [is_modal_open, set_is_modal_open] = useState(false);
 
   useEffect(() => {
@@ -154,7 +153,7 @@ export function LockedMailNotice({
     />
   ) : null;
 
-  if (!account_id || (!has_archived_keys && !has_locked_sent_mail)) {
+  if (!account_id) {
     return (
       <>
         <p className={text_class_name}>{error}</p>

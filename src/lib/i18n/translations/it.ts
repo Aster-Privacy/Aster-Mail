@@ -1544,6 +1544,8 @@ export const it = {
     recover_data_success: "I tuoi dati meno recenti sono sbloccati.",
     recover_data_no_match:
       "Questa password non ha sbloccato alcun dato. Prova un'altra password precedente.",
+    recover_data_current_password: "Questa è la tua password attuale. Inserisci una password che usavi prima dell'ultima modifica della password.",
+    recover_data_unrecoverable_note: "Il recupero funziona solo per i dati bloccati da una modifica o reimpostazione della password. Se non hai mai modificato o reimpostato la password, gli elementi bloccati non possono essere recuperati e puoi chiedere al mittente di inviarli di nuovo.",
     recover_data_code_description:
       "Per sbloccare le email precedenti a una reimpostazione della password, inserisci uno dei codici di recupero che hai salvato prima della reimpostazione.",
     recover_data_code_no_match:

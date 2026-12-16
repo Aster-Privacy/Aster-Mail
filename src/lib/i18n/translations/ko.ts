@@ -1565,6 +1565,8 @@ export const ko = {
     recover_data_success: "이전 데이터의 잠금이 해제되었습니다.",
     recover_data_no_match:
       "이 비밀번호로 잠금 해제된 데이터가 없습니다. 다른 이전 비밀번호를 사용해 보세요.",
+    recover_data_current_password: "현재 비밀번호입니다. 마지막으로 비밀번호를 변경하기 전에 사용하던 비밀번호를 입력하세요.",
+    recover_data_unrecoverable_note: "복구는 비밀번호 변경 또는 재설정으로 잠긴 데이터에만 적용됩니다. 비밀번호를 변경하거나 재설정한 적이 없다면 잠긴 항목은 복구할 수 없으며, 보낸 사람에게 다시 보내 달라고 요청할 수 있습니다.",
     recover_data_code_description:
       "비밀번호 재설정 이전의 메일을 잠금 해제하려면 재설정 전에 저장한 복구 코드 중 하나를 입력하세요.",
     recover_data_code_no_match:

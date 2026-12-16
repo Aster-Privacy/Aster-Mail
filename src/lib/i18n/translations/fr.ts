@@ -1572,6 +1572,8 @@ export const fr = {
     recover_data_success: "Vos anciennes données sont déverrouillées.",
     recover_data_no_match:
       "Ce mot de passe n'a déverrouillé aucune donnée. Essayez un autre ancien mot de passe.",
+    recover_data_current_password: "C'est votre mot de passe actuel. Saisissez un mot de passe que vous utilisiez avant votre dernier changement de mot de passe.",
+    recover_data_unrecoverable_note: "La récupération ne fonctionne que pour les données verrouillées par un changement ou une réinitialisation du mot de passe. Si vous n'avez jamais changé ni réinitialisé votre mot de passe, les éléments verrouillés ne peuvent pas être récupérés, et vous pouvez demander à l'expéditeur de les renvoyer.",
     recover_data_code_description:
       "Pour déverrouiller les e-mails antérieurs à une réinitialisation du mot de passe, saisissez l'un des codes de récupération que vous avez enregistrés avant la réinitialisation.",
     recover_data_code_no_match:

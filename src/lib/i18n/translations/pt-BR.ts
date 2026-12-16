@@ -1425,6 +1425,8 @@ export const pt_br = {
     recover_data_success: "Seus dados mais antigos foram desbloqueados.",
     recover_data_no_match:
       "Essa senha não desbloqueou nenhum dado. Tente outra senha anterior.",
+    recover_data_current_password: "Essa é a sua senha atual. Digite uma senha que você usava antes da última alteração de senha.",
+    recover_data_unrecoverable_note: "A recuperação só funciona para dados bloqueados por uma alteração ou redefinição de senha. Se você nunca alterou nem redefiniu sua senha, os itens bloqueados não podem ser recuperados, e você pode pedir ao remetente que os envie novamente.",
     recover_data_code_description:
       "Para desbloquear e-mails anteriores a uma redefinição de senha, digite um dos códigos de recuperação que você salvou antes da redefinição.",
     recover_data_code_no_match:

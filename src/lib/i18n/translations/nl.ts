@@ -1548,6 +1548,8 @@ export const nl = {
     recover_data_success: "Je oudere gegevens zijn ontgrendeld.",
     recover_data_no_match:
       "Met dat wachtwoord zijn geen gegevens ontgrendeld. Probeer een ander eerder wachtwoord.",
+    recover_data_current_password: "Dat is je huidige wachtwoord. Voer een wachtwoord in dat je gebruikte vóór je laatste wachtwoordwijziging.",
+    recover_data_unrecoverable_note: "Herstel werkt alleen voor gegevens die zijn vergrendeld door een wachtwoordwijziging of -reset. Als je je wachtwoord nooit hebt gewijzigd of gereset, kunnen vergrendelde items niet worden hersteld en kun je de afzender vragen ze opnieuw te sturen.",
     recover_data_code_description:
       "Om e-mail van vóór een wachtwoordherstel te ontgrendelen, voer je een van de herstelcodes in die je vóór het herstel hebt opgeslagen.",
     recover_data_code_no_match:

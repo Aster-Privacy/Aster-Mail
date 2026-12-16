@@ -1532,6 +1532,8 @@ export const tr = {
     recover_data_success: "Eski verilerinizin kilidi açıldı.",
     recover_data_no_match:
       "Bu parola hiçbir verinin kilidini açmadı. Başka bir eski parola deneyin.",
+    recover_data_current_password: "Bu, mevcut parolanız. Son parola değişikliğinizden önce kullandığınız bir parolayı girin.",
+    recover_data_unrecoverable_note: "Kurtarma yalnızca parola değişikliği veya sıfırlamasıyla kilitlenen veriler için çalışır. Parolanızı hiç değiştirmediyseniz veya sıfırlamadıysanız kilitli öğeler kurtarılamaz ve gönderenden bunları yeniden göndermesini isteyebilirsiniz.",
     recover_data_code_description:
       "Parola sıfırlamadan önceki postaların kilidini açmak için sıfırlamadan önce kaydettiğiniz kurtarma kodlarından birini girin.",
     recover_data_code_no_match:

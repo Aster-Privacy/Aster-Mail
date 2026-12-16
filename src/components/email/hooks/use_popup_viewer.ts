@@ -53,6 +53,10 @@ import { get_external_content_mode } from "@/components/email/viewer_shared";
 import { use_auth } from "@/contexts/auth_context";
 import { is_inline_sentinel } from "@/services/account_data_conversion";
 import { note_password_sealed_failure } from "@/services/locked_sent_mail_store";
+import {
+  note_locked_message,
+  note_message_opened,
+} from "@/services/locked_attachment_store";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_remote_content_grants } from "@/hooks/use_remote_content_grants";
 import { use_i18n } from "@/lib/i18n/context";
@@ -748,6 +752,10 @@ export function use_popup_viewer({
 
       if (!envelope && is_inline_sentinel(response.data.envelope_nonce)) {
         note_password_sealed_failure(account_id_ref.current);
+      } else if (!envelope) {
+        note_locked_message(account_id_ref.current, response.data.id);
+      } else {
+        note_message_opened(account_id_ref.current, response.data.id);
       }
 
       if (!envelope && !is_same_email) {

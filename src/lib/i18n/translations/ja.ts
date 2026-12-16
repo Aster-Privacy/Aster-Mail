@@ -1568,6 +1568,8 @@ export const ja = {
     recover_data_success: "以前のデータのロックが解除されました。",
     recover_data_no_match:
       "そのパスワードではデータのロックを解除できませんでした。別の以前のパスワードをお試しください。",
+    recover_data_current_password: "これは現在のパスワードです。最後にパスワードを変更する前に使っていたパスワードを入力してください。",
+    recover_data_unrecoverable_note: "復元できるのは、パスワードの変更またはリセットによってロックされたデータだけです。パスワードを一度も変更またはリセットしていない場合、ロックされた項目は復元できません。送信者に再送を依頼してください。",
     recover_data_code_description:
       "パスワードのリセット前のメールのロックを解除するには、リセット前に保存したリカバリーコードのいずれかを入力してください。",
     recover_data_code_no_match:
