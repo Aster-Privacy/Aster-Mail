@@ -50,6 +50,7 @@ import type { EncryptionOptions } from "./send_queue_types";
 import { get_aster_footer } from "@/components/compose/compose_shared_core";
 import { sanitize_outgoing_html } from "@/lib/html_sanitizer";
 import { get_active_translations } from "@/lib/i18n/translations";
+import { refuse_send_for_owner } from "@/services/compose_owner";
 import { resolve_reply_prefix } from "@/lib/reply_defaults";
 import { ignore_error } from "@/lib/ignore_error";
 import { safe_sender_name } from "@/lib/sender_trust_store";
@@ -92,6 +93,7 @@ export interface ReplyParams {
   is_plain_text?: boolean;
   priority?: OutgoingPriority;
   lock_scope?: RecipientLockScope | null;
+  owner_account_id?: string | null;
 }
 
 export interface ForwardParams {
@@ -112,6 +114,7 @@ export interface ForwardParams {
   is_plain_text?: boolean;
   priority?: OutgoingPriority;
   lock_scope?: RecipientLockScope | null;
+  owner_account_id?: string | null;
 }
 
 export interface MailActionResult {
@@ -120,6 +123,7 @@ export interface MailActionResult {
   thread_token?: string;
   error?: string;
   is_server_queued?: boolean;
+  owner_refused?: boolean;
 }
 
 export interface MailActionCallbacks {
@@ -319,6 +323,20 @@ export function server_queue_seconds(
   return recipients.some((r) => !is_internal_recipient(r)) ? 1 : 0;
 }
 
+function refused_for_owner(
+  owner_account_id: string | null | undefined,
+  callbacks: MailActionCallbacks,
+): MailActionResult | null {
+  if (owner_account_id === undefined) return null;
+
+  const error = refuse_send_for_owner(owner_account_id);
+
+  if (!error) return null;
+  callbacks.on_error?.(error);
+
+  return { success: false, error, owner_refused: true };
+}
+
 function track_queue_errors(callbacks: MailActionCallbacks) {
   const reported: { error?: string } = {};
 
@@ -354,6 +372,10 @@ async function dispatch_reply(
   callbacks: MailActionCallbacks,
   undo_send_delay_ms: number,
 ): Promise<MailActionResult> {
+  const refused_at_start = refused_for_owner(params.owner_account_id, callbacks);
+
+  if (refused_at_start) return refused_at_start;
+
   const { resolve_current_user } = await import("./current_identity");
   const current_user = await resolve_current_user();
 
@@ -466,6 +488,13 @@ async function dispatch_reply(
     return { success: false, error: message };
   }
 
+  const refused_before_send = refused_for_owner(
+    params.owner_account_id,
+    callbacks,
+  );
+
+  if (refused_before_send) return refused_before_send;
+
   callbacks.on_dispatch?.(thread_token);
 
   const reply_queue_seconds = server_queue_seconds(
@@ -498,6 +527,7 @@ async function dispatch_reply(
         pgp_recipients,
         is_plain_text: params.is_plain_text,
         priority: params.priority,
+        owner_account_id: params.owner_account_id,
       },
       reply_queue_seconds,
       {
@@ -541,6 +571,7 @@ async function dispatch_reply(
       pgp_recipients,
       is_plain_text: params.is_plain_text,
       priority: params.priority,
+      owner_account_id: params.owner_account_id,
       on_complete: callbacks.on_complete,
       on_cancel: callbacks.on_cancel,
       on_error: callbacks.on_error,
@@ -576,6 +607,10 @@ async function dispatch_forward(
   undo_send_delay_ms: number,
   show_aster_branding: boolean,
 ): Promise<MailActionResult> {
+  const refused_at_start = refused_for_owner(params.owner_account_id, callbacks);
+
+  if (refused_at_start) return refused_at_start;
+
   if (params.recipients.length === 0) {
     const error = get_active_translations().errors.no_recipients;
 
@@ -692,6 +727,13 @@ async function dispatch_forward(
     return { success: false, error: message };
   }
 
+  const refused_before_send = refused_for_owner(
+    params.owner_account_id,
+    callbacks,
+  );
+
+  if (refused_before_send) return refused_before_send;
+
   const forward_queue_seconds = server_queue_seconds(
     [
       ...params.recipients,
@@ -725,6 +767,7 @@ async function dispatch_forward(
         pgp_recipients,
         is_plain_text: params.is_plain_text,
         priority: params.priority,
+        owner_account_id: params.owner_account_id,
       },
       forward_queue_seconds,
       {
@@ -766,6 +809,7 @@ async function dispatch_forward(
       pgp_recipients,
       is_plain_text: params.is_plain_text,
       priority: params.priority,
+      owner_account_id: params.owner_account_id,
       on_complete: callbacks.on_complete,
       on_cancel: callbacks.on_cancel,
       on_error: callbacks.on_error,

@@ -23,7 +23,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { beforeEach, afterEach, it, expect, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   t: (key: string) => key,
-  user: { email: "me@astermail.org" },
+  user: { email: "me@astermail.org" } as { email: string; id?: string },
+  schedule: vi.fn(),
+  delete_draft: vi.fn(),
+  gate: vi.fn(),
   vault: {},
   send: vi.fn(),
   toast: vi.fn(),
@@ -86,6 +89,15 @@ vi.mock("@/components/compose/compose_failed_send_draft", () => ({
 vi.mock("@/services/post_quantum_consent", () => ({
   ensure_post_quantum_consent: async () => ({ proceed: true }),
 }));
+vi.mock("@/services/api/scheduled", () => ({
+  create_scheduled_email: mocks.schedule,
+}));
+vi.mock("@/services/api/multi_drafts", () => ({
+  delete_draft: mocks.delete_draft,
+}));
+vi.mock("@/services/scheduled_send_gate", () => ({
+  check_scheduled_send: mocks.gate,
+}));
 vi.mock("@/components/compose/expiry_plan_gate", () => ({
   find_locked_expiry_feature: () => null,
   prompt_expiry_upgrade: vi.fn(),
@@ -101,6 +113,7 @@ import {
   begin_account_transition,
   register_account_count_source,
 } from "@/services/compose_owner";
+import { get_translations_async } from "@/lib/i18n/translations";
 
 let root: Root;
 let hook: UseComposeSendReturn;
@@ -117,6 +130,10 @@ async function render() {
   await act(async () => root.render(<Probe />));
 }
 
+async function notice(key: "send_now_other_account" | "send_kept_as_draft") {
+  return (await get_translations_async("en")).common[key];
+}
+
 function sent_owner(): string | null | undefined {
   const ctx = mocks.send.mock.calls[0]?.[0] as
     { send_owner?: string | null } | undefined;
@@ -130,6 +147,12 @@ beforeEach(() => {
   mocks.send.mockReset();
   mocks.send.mockResolvedValue(true);
   mocks.toast.mockClear();
+  mocks.schedule.mockReset();
+  mocks.schedule.mockResolvedValue({ data: { id: "scheduled-1" } });
+  mocks.delete_draft.mockReset();
+  mocks.gate.mockReset();
+  mocks.gate.mockResolvedValue({ proceed: true });
+  mocks.user = { email: "me@astermail.org" };
   mocks.live = "account-a";
   vi.spyOn(api_client, "get_expected_user_id").mockImplementation(
     () => mocks.live as string,
@@ -188,7 +211,10 @@ it("keeps the compose open while the account is switching", async () => {
   await act(async () => hook.handle_send());
 
   expect(mocks.send).not.toHaveBeenCalled();
-  expect(mocks.toast).toHaveBeenCalledWith("common.send_kept_as_draft", "info");
+  expect(mocks.toast).toHaveBeenCalledWith(
+    await notice("send_kept_as_draft"),
+    "info",
+  );
   expect(options.on_close).not.toHaveBeenCalled();
 });
 
@@ -200,7 +226,7 @@ it("refuses to send from another account once the switch ends", async () => {
 
   expect(mocks.send).not.toHaveBeenCalled();
   expect(mocks.toast).toHaveBeenCalledWith(
-    "common.send_now_other_account",
+    await notice("send_now_other_account"),
     "info",
   );
   expect(options.on_close).not.toHaveBeenCalled();
@@ -213,7 +239,10 @@ it("keeps the compose open when no account owns it yet", async () => {
   await act(async () => hook.handle_send());
 
   expect(mocks.send).not.toHaveBeenCalled();
-  expect(mocks.toast).toHaveBeenCalledWith("common.send_kept_as_draft", "info");
+  expect(mocks.toast).toHaveBeenCalledWith(
+    await notice("send_kept_as_draft"),
+    "info",
+  );
   expect(options.on_close).not.toHaveBeenCalled();
 
   end_transition();
@@ -224,4 +253,65 @@ it("keeps the compose open when no account owns it yet", async () => {
 
   expect(mocks.send).toHaveBeenCalledTimes(1);
   expect(sent_owner()).toBe("account-b");
+});
+
+it("keeps the visible account as owner when a compose opens mid switch", async () => {
+  mocks.user = { email: "me@astermail.org", id: "account-a" };
+  mocks.live = "account-b";
+  await render();
+
+  await act(async () => hook.handle_send());
+
+  expect(mocks.send).not.toHaveBeenCalled();
+  expect(mocks.toast).toHaveBeenCalledWith(
+    await notice("send_now_other_account"),
+    "info",
+  );
+  expect(options.on_close).not.toHaveBeenCalled();
+});
+
+it("refuses a scheduled send while the account is switching", async () => {
+  options = { ...options, scheduled_time: new Date(Date.now() + 3_600_000) };
+  await render();
+  end_transition = begin_account_transition();
+
+  await act(async () => hook.handle_scheduled_send());
+
+  expect(mocks.schedule).not.toHaveBeenCalled();
+  expect(mocks.delete_draft).not.toHaveBeenCalled();
+  expect(mocks.toast).toHaveBeenCalledWith(
+    await notice("send_kept_as_draft"),
+    "info",
+  );
+  expect(options.on_close).not.toHaveBeenCalled();
+});
+
+it("checks the scheduled send owner again after the schedule check waits", async () => {
+  options = { ...options, scheduled_time: new Date(Date.now() + 3_600_000) };
+  mocks.gate.mockImplementationOnce(async () => {
+    mocks.live = "account-b";
+
+    return { proceed: true };
+  });
+  await render();
+
+  await act(async () => hook.handle_scheduled_send());
+
+  expect(mocks.gate).toHaveBeenCalledTimes(1);
+  expect(mocks.schedule).not.toHaveBeenCalled();
+  expect(mocks.delete_draft).not.toHaveBeenCalled();
+  expect(mocks.toast).toHaveBeenCalledWith(
+    await notice("send_now_other_account"),
+    "info",
+  );
+  expect(options.on_close).not.toHaveBeenCalled();
+});
+
+it("schedules for the account that is still live", async () => {
+  options = { ...options, scheduled_time: new Date(Date.now() + 3_600_000) };
+  await render();
+
+  await act(async () => hook.handle_scheduled_send());
+
+  expect(mocks.schedule).toHaveBeenCalledTimes(1);
 });

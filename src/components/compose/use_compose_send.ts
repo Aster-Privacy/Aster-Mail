@@ -95,9 +95,9 @@ import { carries_files } from "@/services/outgoing_files";
 import { save_failed_send_as_draft } from "@/components/compose/compose_failed_send_draft";
 import {
   capture_send_owner,
-  known_account_count,
-  live_account_id,
+  refuse_send_for_owner,
 } from "@/services/compose_owner";
+import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import { sanitize_header_value } from "@/services/pgp_protected_mime";
 import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
@@ -192,7 +192,7 @@ export function use_compose_send({
   });
   const { limits, is_feature_locked } = use_plan_limits();
 
-  const opened_owner_ref = useRef<string | null>(live_account_id());
+  const opened_owner = use_send_owner_snapshot(user?.id);
   const [queued_email_id, set_queued_email_id] = useState<string | null>(null);
   const [is_sending, set_is_sending] = useState(false);
   const lane_viewer = useId();
@@ -308,15 +308,11 @@ export function use_compose_send({
     ],
   );
 
-  useEffect(() => {
-    if (!opened_owner_ref.current) opened_owner_ref.current = live_account_id();
-  });
-
   const handle_send = useCallback(async () => {
     const send_owner = capture_send_owner(
       draft_manager,
       draft_context_id_ref.current,
-      opened_owner_ref.current,
+      opened_owner(),
     );
 
     if (
@@ -342,16 +338,10 @@ export function use_compose_send({
       return;
     }
 
-    const live_owner = live_account_id();
+    const owner_refusal = refuse_send_for_owner(send_owner);
 
-    if (send_owner && live_owner && send_owner !== live_owner) {
-      show_toast(t("common.send_now_other_account"), "info");
-
-      return;
-    }
-
-    if ((!send_owner || !live_owner) && known_account_count() > 1) {
-      show_toast(t("common.send_kept_as_draft"), "info");
+    if (owner_refusal) {
+      show_toast(owner_refusal, "info");
 
       return;
     }
@@ -1081,6 +1071,7 @@ export function use_compose_send({
     lock_scope,
     limits,
     is_feature_locked,
+    opened_owner,
     t,
   ]);
 
@@ -1110,6 +1101,19 @@ export function use_compose_send({
       !scheduled_time
     )
       return;
+
+    const scheduled_owner = capture_send_owner(
+      draft_manager,
+      draft_context_id_ref.current,
+      opened_owner(),
+    );
+    const scheduled_owner_refusal = refuse_send_for_owner(scheduled_owner);
+
+    if (scheduled_owner_refusal) {
+      show_toast(scheduled_owner_refusal, "info");
+
+      return;
+    }
 
     if (is_sender_pending?.()) {
       show_toast(t("common.loading"), "info");
@@ -1302,6 +1306,17 @@ export function use_compose_send({
       );
     }
 
+    const late_owner_refusal = refuse_send_for_owner(scheduled_owner);
+
+    if (late_owner_refusal) {
+      show_toast(late_owner_refusal, "info");
+      set_is_scheduling(false);
+      is_sending_ref.current = false;
+      send_lock_started_at_ref.current = 0;
+
+      return;
+    }
+
     try {
       const response = await create_scheduled_email(vault, content, {
         sender_alias_hash:
@@ -1383,6 +1398,7 @@ export function use_compose_send({
     expires_at,
     expiry_password,
     is_plain_text,
+    opened_owner,
     t,
   ]);
 

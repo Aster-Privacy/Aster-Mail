@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { api_client } from "@/services/api/client";
+import { get_active_translations } from "@/lib/i18n/translations";
 
 let account_count_source: (() => number) | null = null;
 let transitions_open = 0;
@@ -80,4 +81,41 @@ export function capture_send_owner(
   if (known_account_count() > 1) return null;
 
   return live_account_id();
+}
+
+export type SendOwnerRefusal = "other_account" | "account_switching";
+
+export function send_owner_refusal(
+  owner: string | null | undefined,
+): SendOwnerRefusal | null {
+  const live = live_account_id();
+
+  if (owner && live && owner !== live) return "other_account";
+  if ((!owner || !live) && known_account_count() > 1) {
+    return "account_switching";
+  }
+
+  return null;
+}
+
+export function send_owner_refusal_text(refusal: SendOwnerRefusal): string {
+  const common = get_active_translations().common;
+
+  return refusal === "other_account"
+    ? common.send_now_other_account
+    : common.send_kept_as_draft;
+}
+
+export function refuse_send_for_owner(
+  owner: string | null | undefined,
+): string | null {
+  const refusal = send_owner_refusal(owner);
+
+  return refusal ? send_owner_refusal_text(refusal) : null;
+}
+
+export function opened_send_owner(
+  visible_account_id: string | null | undefined,
+): string | null {
+  return visible_account_id || live_account_id();
 }

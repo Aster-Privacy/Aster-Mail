@@ -155,6 +155,7 @@ export interface EmailParams {
   client_send_id?: string;
   is_plain_text?: boolean;
   priority?: OutgoingPriority;
+  owner_account_id?: string | null;
 }
 
 export interface QueueCallbacks {
