@@ -138,8 +138,17 @@ vi.mock("@/services/crypto/legacy_keks", () => ({
   decrypt_with_legacy_derived_keys: vi.fn(async () => null),
 }));
 
-import { sync_all_ratchet_states, type RatchetSyncKey } from "./ratchet_sync";
-import { load_ratchet_state, save_ratchet_state } from "./ratchet_state_store";
+import {
+  hand_off_sync,
+  sync_all_ratchet_states,
+  sync_ratchet_to_server,
+  type RatchetSyncKey,
+} from "./ratchet_sync";
+import {
+  clear_all_ratchet_states,
+  load_ratchet_state,
+  save_ratchet_state,
+} from "./ratchet_state_store";
 import { run_serialized_for_conversation } from "./ratchet_conversation";
 import {
   RATCHET_STATE_PREFIX,
@@ -338,6 +347,77 @@ describe("ratchet state sync ordering", () => {
 
     expect(final.send_message_number).toBe(6);
     expect(final.receive_message_number).toBe(7);
+  });
+
+  it("lets only one of two overlapping saves from the same revision land", async () => {
+    await seed(false);
+
+    const first = (await load_ratchet_state(CONVERSATION)) as unknown as Fake;
+    const second = (await load_ratchet_state(CONVERSATION)) as unknown as Fake;
+
+    first.advance_send();
+    second.advance_receive();
+
+    const outcomes = await Promise.allSettled([
+      save_ratchet_state(first as never),
+      save_ratchet_state(second as never),
+    ]);
+    const rejected = outcomes.filter((o) => o.status === "rejected");
+
+    expect(rejected).toHaveLength(1);
+    expect((rejected[0] as PromiseRejectedResult).reason).toMatchObject({
+      name: "StaleRatchetStateError",
+    });
+
+    const final = await stored_state();
+
+    expect(final.send_message_number + final.receive_message_number).toBe(12);
+  });
+
+  it("refuses a copy loaded before a clear once a new session is saved", async () => {
+    await seed(false);
+
+    const old_copy = (await load_ratchet_state(
+      CONVERSATION,
+    )) as unknown as Fake;
+
+    await clear_all_ratchet_states();
+
+    const new_session = h.FakeRatchet.deserialize({
+      conversation_id: CONVERSATION,
+      state: {
+        send_message_number: 0,
+        receive_message_number: 0,
+        dirty_since_sync: false,
+        version: 1,
+      },
+    });
+
+    await save_ratchet_state(new_session as never);
+
+    old_copy.advance_send();
+
+    await expect(
+      save_ratchet_state(old_copy as never),
+    ).rejects.toMatchObject({ name: "StaleRatchetStateError" });
+
+    const final = await stored_state();
+
+    expect(final.send_message_number).toBe(0);
+    expect(final.receive_message_number).toBe(0);
+  });
+
+  it("skips a server sync for a session handed off to its own lock", async () => {
+    await seed(true);
+
+    const ratchet = (await load_ratchet_state(CONVERSATION)) as unknown as Fake;
+
+    hand_off_sync(ratchet as never);
+    await sync_ratchet_to_server(ratchet as never, await sync_key());
+
+    expect(mock_get).not.toHaveBeenCalled();
+    expect(mock_put).not.toHaveBeenCalled();
+    expect(mock_post).not.toHaveBeenCalled();
   });
 
   it("loads and saves a stored state written before revisions existed", async () => {

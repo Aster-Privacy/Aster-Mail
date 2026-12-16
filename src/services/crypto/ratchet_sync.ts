@@ -502,6 +502,12 @@ async function seal_state_for_server(
   return { ...sealed, sync_version };
 }
 
+const handed_off_syncs = new WeakSet<DoubleRatchet>();
+
+export function hand_off_sync(ratchet: DoubleRatchet): void {
+  handed_off_syncs.add(ratchet);
+}
+
 const sync_locks = new Map<string, Promise<number>>();
 const sync_lock_owners = new Map<string, symbol>();
 const known_server_versions = new Map<string, number>();
@@ -731,6 +737,11 @@ export async function sync_ratchet_to_server(
   server_version?: number,
 ): Promise<number> {
   const conversation_id = ratchet.get_conversation_id();
+
+  if (handed_off_syncs.has(ratchet)) {
+    return known_server_versions.get(conversation_id) ?? 0;
+  }
+
   const pending = sync_locks.get(conversation_id);
 
   const run = (async () => {

@@ -32,12 +32,15 @@ import {
   scoped_delete,
   scoped_get,
   scoped_set,
+  scoped_update,
 } from "./storage_key_names";
 import {
-  next_write_revision,
-  remember_revision,
-  stored_revision,
+  next_write_stamp,
+  remember_stamp,
+  stamp_of_write,
+  stored_stamp,
   without_revision,
+  type RatchetWriteStamp,
   type StoredRatchetState,
 } from "./ratchet_state_revision";
 
@@ -130,22 +133,28 @@ export async function save_ratchet_state(
   const serialized = await ratchet.serialize();
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
-  const stored = await scoped_get<StoredRatchetState>(
-    RATCHET_STATE_PREFIX,
-    uid,
-    serialized.conversation_id,
-    storage_key,
-  );
-  const write_revision = next_write_revision(ratchet, stored);
+  const written: { stamp?: RatchetWriteStamp } = {};
 
-  await scoped_set(
+  await scoped_get<StoredRatchetState>(
     RATCHET_STATE_PREFIX,
     uid,
     serialized.conversation_id,
-    { ...serialized, write_revision },
     storage_key,
   );
-  remember_revision(ratchet, write_revision);
+  await scoped_update<StoredRatchetState>(
+    RATCHET_STATE_PREFIX,
+    uid,
+    serialized.conversation_id,
+    (current) => {
+      written.stamp = next_write_stamp(ratchet, current);
+
+      return { ...serialized, ...written.stamp };
+    },
+    storage_key,
+  );
+  if (written.stamp) {
+    remember_stamp(ratchet, stamp_of_write(written.stamp));
+  }
   await add_conversation_to_index(storage_key, uid, serialized.conversation_id);
 }
 
@@ -330,7 +339,7 @@ export async function load_ratchet_state(
 
   const ratchet = deserialize_or_null(without_revision(state));
 
-  if (ratchet) remember_revision(ratchet, stored_revision(state));
+  if (ratchet) remember_stamp(ratchet, stored_stamp(state));
 
   return ratchet;
 }

@@ -27,6 +27,7 @@ import {
   encrypted_move,
   encrypted_set,
   encrypted_set_if_absent,
+  encrypted_update,
   type EncryptedMoveOutcome,
 } from "./encrypted_storage";
 import {
@@ -707,6 +708,19 @@ export async function scoped_set(
   const name = await scoped_storage_name(prefix, uid, rest);
 
   await encrypted_set(name, value, storage_key);
+  note_stored_name(name, true);
+}
+
+export async function scoped_update<T>(
+  prefix: string,
+  uid: string | null,
+  rest: string,
+  build: (current: T | null) => unknown,
+  storage_key: CryptoKey,
+): Promise<void> {
+  const name = await scoped_storage_name(prefix, uid, rest);
+
+  await encrypted_update<T>(name, build, storage_key);
   note_stored_name(name, true);
 }
 

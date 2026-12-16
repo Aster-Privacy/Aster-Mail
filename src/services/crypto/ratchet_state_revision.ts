@@ -20,7 +20,17 @@
 //
 import type { SerializedState } from "./double_ratchet";
 
-export type StoredRatchetState = SerializedState & { write_revision?: number };
+import { array_to_base64 } from "./base64";
+
+export type StoredRatchetState = SerializedState & {
+  write_revision?: number;
+  write_token?: string;
+};
+
+export interface RatchetWriteStamp {
+  write_revision: number;
+  write_token: string;
+}
 
 export class StaleRatchetStateError extends Error {
   constructor() {
@@ -29,7 +39,8 @@ export class StaleRatchetStateError extends Error {
   }
 }
 
-const loaded_revisions = new WeakMap<object, number>();
+const ABSENT_STAMP = "absent";
+const loaded_stamps = new WeakMap<object, string>();
 
 export function stored_revision(stored: StoredRatchetState | null): number {
   const revision = stored?.write_revision;
@@ -41,22 +52,42 @@ export function stored_revision(stored: StoredRatchetState | null): number {
     : 0;
 }
 
-export function remember_revision(ratchet: object, revision: number): void {
-  loaded_revisions.set(ratchet, revision);
+export function stored_stamp(stored: StoredRatchetState | null): string {
+  if (!stored) return ABSENT_STAMP;
+
+  const token = stored.write_token;
+
+  return typeof token === "string" && token.length > 0
+    ? `token:${token}`
+    : `legacy:${stored_revision(stored)}`;
 }
 
-export function next_write_revision(
+export function remember_stamp(ratchet: object, stamp: string): void {
+  loaded_stamps.set(ratchet, stamp);
+}
+
+function fresh_write_token(): string {
+  return array_to_base64(crypto.getRandomValues(new Uint8Array(16)));
+}
+
+export function next_write_stamp(
   ratchet: object,
   stored: StoredRatchetState | null,
-): number {
-  const current = stored_revision(stored);
-  const loaded = loaded_revisions.get(ratchet);
+): RatchetWriteStamp {
+  const loaded = loaded_stamps.get(ratchet);
 
-  if (loaded !== undefined && loaded !== current) {
+  if (loaded !== undefined && loaded !== stored_stamp(stored)) {
     throw new StaleRatchetStateError();
   }
 
-  return current + 1;
+  return {
+    write_revision: stored_revision(stored) + 1,
+    write_token: fresh_write_token(),
+  };
+}
+
+export function stamp_of_write(stamp: RatchetWriteStamp): string {
+  return `token:${stamp.write_token}`;
 }
 
 export function without_revision(stored: StoredRatchetState): SerializedState {
