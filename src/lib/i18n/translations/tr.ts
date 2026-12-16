@@ -11893,6 +11893,8 @@ export const tr = {
       "Bu konuşmanın en son şifreleme durumu doğrulanamadı, bu yüzden ileti gönderilmedi. Bağlantınızı denetleyip yeniden deneyin. Taslağınız kaydedildi.",
     recipient_bundle_unreadable:
       "Bir alıcının yayımladığı şifreleme anahtarları okunamadı, bu yüzden ileti gönderilmedi. Daha sonra yeniden deneyin. Taslağınız kaydedildi.",
+    conversation_state_missing:
+      "Bu konuşmanın şifreleme durumu sunucuda bulunamadı, bu yüzden ileti gönderilmedi. Geri yüklemek için oturumu kapatıp yeniden açın. Taslağınız kaydedildi.",
     key_trust_check_failed:
       "Alıcıların şifreleme anahtarları denetlenemedi, bu yüzden ileti gönderilmedi. Bağlantınızı denetleyip yeniden deneyin.",
     recipient_classification_unavailable:

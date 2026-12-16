@@ -7932,6 +7932,8 @@ export const id: Translations = {
       "Status enkripsi terbaru untuk percakapan ini tidak dapat dikonfirmasi, sehingga pesan tidak dikirim. Periksa koneksi, lalu coba lagi. Draf Anda telah disimpan.",
     recipient_bundle_unreadable:
       "Kunci enkripsi yang dipublikasikan penerima tidak dapat dibaca, sehingga pesan tidak dikirim. Coba lagi nanti. Draf Anda telah disimpan.",
+    conversation_state_missing:
+      "Status enkripsi untuk percakapan ini tidak ada di server, sehingga pesan tidak dikirim. Keluar lalu masuk lagi untuk memulihkannya. Draf Anda telah disimpan.",
     key_trust_check_failed:
       "Kunci enkripsi penerima tidak dapat diperiksa, sehingga pesan tidak dikirim. Periksa koneksi, lalu coba lagi.",
     recipient_classification_unavailable:

@@ -12248,6 +12248,8 @@ export const pl = {
       "Nie udało się potwierdzić najnowszego stanu szyfrowania tej rozmowy, więc wiadomość nie została wysłana. Sprawdź połączenie i spróbuj ponownie. Wersja robocza została zapisana.",
     recipient_bundle_unreadable:
       "Nie udało się odczytać opublikowanych kluczy szyfrowania odbiorcy, więc wiadomość nie została wysłana. Spróbuj ponownie później. Wersja robocza została zapisana.",
+    conversation_state_missing:
+      "Na serwerze brakuje stanu szyfrowania tej rozmowy, więc wiadomość nie została wysłana. Wyloguj się i zaloguj ponownie, aby go przywrócić. Wersja robocza została zapisana.",
     key_trust_check_failed:
       "Nie udało się sprawdzić kluczy szyfrowania odbiorców, więc wiadomość nie została wysłana. Sprawdź połączenie i spróbuj ponownie.",
     recipient_classification_unavailable:

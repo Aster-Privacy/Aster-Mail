@@ -10752,6 +10752,8 @@ export const zh_CN = {
       "无法确认此会话的最新加密状态，因此未发送邮件。请检查网络连接后重试。草稿已保存。",
     recipient_bundle_unreadable:
       "无法读取某位收件人发布的加密密钥，因此未发送邮件。请稍后重试。草稿已保存。",
+    conversation_state_missing:
+      "服务器上缺少此对话的加密状态，因此未发送邮件。请退出登录后重新登录以恢复。草稿已保存。",
     key_trust_check_failed:
       "无法检查收件人的加密密钥，因此未发送邮件。请检查网络连接后重试。",
     recipient_classification_unavailable:

@@ -12127,6 +12127,8 @@ export const de = {
       "Der aktuelle Verschlüsselungsstatus dieser Unterhaltung konnte nicht bestätigt werden, daher wurde die Nachricht nicht gesendet. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Ihr Entwurf ist gespeichert.",
     recipient_bundle_unreadable:
       "Die veröffentlichten Verschlüsselungsschlüssel eines Empfängers konnten nicht gelesen werden, daher wurde die Nachricht nicht gesendet. Versuchen Sie es später erneut. Ihr Entwurf ist gespeichert.",
+    conversation_state_missing:
+      "Der Verschlüsselungsstatus dieser Unterhaltung fehlt auf dem Server, daher wurde die Nachricht nicht gesendet. Melden Sie sich ab und wieder an, um ihn wiederherzustellen. Ihr Entwurf ist gespeichert.",
     key_trust_check_failed:
       "Die Verschlüsselungsschlüssel der Empfänger konnten nicht geprüft werden, daher wurde die Nachricht nicht gesendet. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     recipient_classification_unavailable:

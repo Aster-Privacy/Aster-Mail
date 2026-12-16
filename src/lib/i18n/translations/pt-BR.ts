@@ -12040,6 +12040,8 @@ export const pt_br = {
       "Não foi possível confirmar o estado de criptografia mais recente desta conversa, então a mensagem não foi enviada. Verifique sua conexão e tente novamente. Seu rascunho foi salvo.",
     recipient_bundle_unreadable:
       "Não foi possível ler as chaves de criptografia publicadas de um destinatário, então a mensagem não foi enviada. Tente novamente mais tarde. Seu rascunho foi salvo.",
+    conversation_state_missing:
+      "O estado de criptografia desta conversa não está no servidor, então a mensagem não foi enviada. Saia e entre novamente para restaurá-lo. Seu rascunho foi salvo.",
     key_trust_check_failed:
       "Não foi possível verificar as chaves de criptografia dos destinatários, então a mensagem não foi enviada. Verifique sua conexão e tente novamente.",
     recipient_classification_unavailable:

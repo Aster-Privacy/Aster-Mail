@@ -12101,6 +12101,8 @@ export const pt = {
       "Não foi possível confirmar o estado de encriptação mais recente desta conversa, por isso a mensagem não foi enviada. Verifique a ligação e tente novamente. O seu rascunho foi guardado.",
     recipient_bundle_unreadable:
       "Não foi possível ler as chaves de encriptação publicadas de um destinatário, por isso a mensagem não foi enviada. Tente novamente mais tarde. O seu rascunho foi guardado.",
+    conversation_state_missing:
+      "O estado de encriptação desta conversa não está no servidor, por isso a mensagem não foi enviada. Termine sessão e inicie sessão novamente para o restaurar. O seu rascunho foi guardado.",
     key_trust_check_failed:
       "Não foi possível verificar as chaves de encriptação dos destinatários, por isso a mensagem não foi enviada. Verifique a ligação e tente novamente.",
     recipient_classification_unavailable:

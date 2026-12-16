@@ -100,6 +100,13 @@ vi.mock("@/services/crypto/ratchet_manager", () => ({
   recipient_post_quantum_status: vi.fn(async () => "unsupported"),
 }));
 
+vi.mock("@/services/crypto/ratchet_send_io", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_send_io")
+  >()),
+  preflight_server_state: vi.fn(async () => {}),
+}));
+
 vi.mock("@/utils/email_crypto", () => ({
   derive_own_public_key: vi.fn(async () => "OWN_KEY"),
 }));

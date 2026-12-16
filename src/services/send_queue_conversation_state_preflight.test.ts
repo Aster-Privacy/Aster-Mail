@@ -23,6 +23,7 @@ import { encrypt_for_recipients } from "./send_queue_body_encryption";
 import { issue_post_quantum_grant } from "./crypto/post_quantum_grant";
 import {
   RatchetStateLookupUnavailableError,
+  RatchetStateMissingError,
   RatchetStateUnconfirmedError,
 } from "./crypto/ratchet_sync";
 import { SendError } from "./send_queue_types";
@@ -213,5 +214,20 @@ describe("a send whose conversation state cannot be confirmed", () => {
     expect((error as SendError).message).not.toMatch(
       /didn't pass verification/,
     );
+  });
+
+  it("asks the user to sign in again when the synced state is missing", async () => {
+    h.ratchet_error = new RatchetStateMissingError();
+
+    const error = await encrypt_for_recipients(
+      "body",
+      [FIRST],
+      "me@astermail.org",
+      issue_post_quantum_grant([], {}),
+    ).catch((err: unknown) => err);
+
+    expect(error).toBeInstanceOf(SendError);
+    expect((error as SendError).message).toMatch(/sign in again/);
+    expect((error as SendError).message).not.toMatch(/try again/i);
   });
 });

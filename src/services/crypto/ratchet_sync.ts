@@ -83,6 +83,13 @@ export class RatchetStateUnconfirmedError extends RatchetStateLookupUnavailableE
   }
 }
 
+export class RatchetStateMissingError extends RatchetStateUnconfirmedError {
+  constructor() {
+    super();
+    this.name = "RatchetStateMissingError";
+  }
+}
+
 export class RatchetStateRefusedError extends Error {
   readonly own_pending_write: boolean;
 
@@ -930,10 +937,10 @@ export async function confirm_server_state_for_send(
 
   not_found_cache.delete(conversation_id);
 
-  try {
-    const read = await load_ratchet_for_merge(conversation_id, encryption_key);
+  let read: ServerStateRead | null;
 
-    if (read) return read;
+  try {
+    read = await load_ratchet_for_merge(conversation_id, encryption_key);
   } catch (error) {
     if (error instanceof RatchetLookupUnavailableError) throw error;
     if (error instanceof RatchetStateLegacyCopyError) return null;
@@ -943,9 +950,23 @@ export async function confirm_server_state_for_send(
     ) {
       return reupload_before_send(conversation_id, encryption_key);
     }
+
+    throw new RatchetStateUnconfirmedError();
   }
 
-  throw new RatchetStateUnconfirmedError();
+  if (!read) throw new RatchetStateMissingError();
+
+  return read;
+}
+
+export async function confirm_without_sync_key(
+  conversation_id: string,
+): Promise<null> {
+  if ((await read_sync_floor(conversation_id)) > 0) {
+    throw new RatchetStateUnconfirmedError();
+  }
+
+  return null;
 }
 
 async function reupload_before_send(
@@ -961,9 +982,6 @@ async function reupload_before_send(
   } catch {
     throw new RatchetStateUnconfirmedError();
   }
-
-  local.mark_synced();
-  await save_ratchet_state(local).catch(() => undefined);
 
   return { state: await local.serialize(), versioned: true };
 }

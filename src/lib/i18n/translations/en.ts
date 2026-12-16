@@ -11714,6 +11714,8 @@ export const en: Translations = {
       "Couldn't confirm the latest encryption state for this conversation, so the message wasn't sent. Check your connection and try again. Your draft is saved.",
     recipient_bundle_unreadable:
       "A recipient's published encryption keys couldn't be read, so the message wasn't sent. Try again later. Your draft is saved.",
+    conversation_state_missing:
+      "The encryption state for this conversation is missing from the server, so the message wasn't sent. Sign out and sign in again to restore it. Your draft is saved.",
     key_trust_check_failed:
       "Couldn't check the recipients' encryption keys, so the message wasn't sent. Check your connection and try again.",
     recipient_classification_unavailable:

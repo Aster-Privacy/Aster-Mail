@@ -12044,6 +12044,8 @@ export const it = {
       "Impossibile confermare lo stato di crittografia più recente di questa conversazione, quindi il messaggio non è stato inviato. Controlla la connessione e riprova. La bozza è stata salvata.",
     recipient_bundle_unreadable:
       "Impossibile leggere le chiavi di crittografia pubblicate da un destinatario, quindi il messaggio non è stato inviato. Riprova più tardi. La bozza è stata salvata.",
+    conversation_state_missing:
+      "Lo stato di crittografia di questa conversazione manca sul server, quindi il messaggio non è stato inviato. Esci e accedi di nuovo per ripristinarlo. La bozza è stata salvata.",
     key_trust_check_failed:
       "Impossibile verificare le chiavi di crittografia dei destinatari, quindi il messaggio non è stato inviato. Controlla la connessione e riprova.",
     recipient_classification_unavailable:

@@ -52,7 +52,8 @@ vi.mock("./ratchet_conversation", () => ({
 vi.mock("./ratchet_state_store", () => ({
   save_ratchet_state: vi.fn(async () => undefined),
   load_ratchet_state: vi.fn(
-    async (id: string) => uploadable.get(id) ?? (stored.has(id) ? {} : null),
+    async (id: string) =>
+      uploadable.get(id) ?? (stored.has(id) ? stored_ratchet(id) : null),
   ),
   list_ratchet_conversations: vi.fn(),
   archive_ratchet_state: vi.fn(),
@@ -80,6 +81,8 @@ import { type RatchetSyncKey } from "./ratchet_sync";
 import { RATCHET_SYNC_SEALED_PREFIX } from "./storage_key_names";
 import { array_to_base64 } from "./base64";
 import { type DoubleRatchet } from "./double_ratchet";
+import { save_ratchet_state } from "./ratchet_state_store";
+import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
 
 import { api_client } from "@/services/api/client";
 
@@ -214,6 +217,7 @@ describe("adopting the synced state before a send", () => {
     vi.mocked(vault_requires_bound_state).mockReturnValue(false);
     mock_get.mockReset();
     mock_put.mockReset();
+    vi.mocked(save_ratchet_state).mockClear();
     vi.mocked(get_sync_encryption_key).mockResolvedValue(key);
     conv_counter += 1;
     conv = `conv-${conv_counter}`;
@@ -377,6 +381,26 @@ describe("adopting the synced state before a send", () => {
       },
     );
 
+    it.each([
+      ["when the copy was never confirmed", 0, undefined],
+      ["when the copy was confirmed", 5, RatchetLookupUnavailableError],
+    ])("handles a missing sync key %s", async (_label, floor, rejection) => {
+      floors.set(conv, floor);
+      vi.mocked(get_sync_encryption_key).mockResolvedValue(null);
+
+      const send = send_io.adopt_server_state_before_send(
+        conv,
+        local_ratchet(),
+      );
+
+      if (rejection) {
+        await expect(send).rejects.toBeInstanceOf(rejection);
+      } else {
+        await expect(send).resolves.toBeUndefined();
+      }
+      expect(mock_get).not.toHaveBeenCalled();
+    });
+
     it("fails the send when an older copy follows this device's failed upload", async () => {
       counters.set(RATCHET_SYNC_SEALED_PREFIX + conv, 6);
       mock_get.mockResolvedValue(await server_copy(key, conv, 4));
@@ -450,6 +474,69 @@ describe("adopting the synced state before a send", () => {
 
       expect(mock_get).toHaveBeenCalledTimes(1);
       expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    });
+
+    it("fails the check before sealing when the sync key is missing", async () => {
+      const ok = "a@x|me@x";
+
+      stored.add(ok);
+      floors.set(ok, 2);
+      vi.mocked(get_sync_encryption_key).mockResolvedValue(null);
+
+      await expect(
+        send_io.preflight_server_state("me@x", ["a@x"]),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+    });
+
+    it("keeps a newer state from another send while it repeats a failed upload", async () => {
+      const id = "a@x|me@x";
+      const stale = stored_ratchet(id);
+      const events: string[] = [];
+      let finish_put: (value: unknown) => void = () => undefined;
+
+      uploadable.set(id, stale);
+      floors.set(id, 5);
+      counters.set(RATCHET_SYNC_SEALED_PREFIX + id, 6);
+      mock_get.mockResolvedValue(await server_copy(key, id, 5));
+      mock_put.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            finish_put = (value) => {
+              events.push("upload");
+              resolve(value);
+            };
+          }),
+      );
+
+      const first = send_io.preflight_server_state("me@x", ["a@x"]);
+
+      await vi.waitFor(() => expect(mock_put).toHaveBeenCalledTimes(1));
+
+      const second = run_serialized_for_conversation(id, async () => {
+        events.push("other send");
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      finish_put({ data: { state_version: 7 } });
+      await Promise.all([first, second]);
+
+      expect(events).toEqual(["upload", "other send"]);
+      expect(save_ratchet_state).not.toHaveBeenCalledWith(stale);
+      expect(stale.mark_synced).not.toHaveBeenCalled();
+
+      const advanced = {
+        serialize: vi.fn(async () => ({
+          state: ratchet_state(10),
+          conversation_id: id,
+        })),
+        adopt_state: vi.fn(),
+      } as unknown as DoubleRatchet;
+      const reads = mock_get.mock.calls.length;
+
+      mock_get.mockResolvedValue(await server_copy(key, id, 7));
+      await send_io.adopt_server_state_before_send(id, advanced);
+
+      expect(mock_get.mock.calls.length).toBe(reads + 1);
     });
   });
 });
