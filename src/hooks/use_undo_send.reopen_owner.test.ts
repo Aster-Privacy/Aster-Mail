@@ -132,10 +132,11 @@ describe("reopened sends keep an owner", () => {
     expect(toast.show).toHaveBeenCalledWith(notice, "error");
   });
 
-  it("never claims a send without an owner for the live account", async () => {
-    owner.register_account_count_source(() => 1);
+  it("never claims a send without an owner for the live account later", async () => {
+    owner.register_account_count_source(() => 2);
 
     undo.reopen_undone_send("u2", pending("u2"));
+    owner.register_account_count_source(() => 1);
     await undo.release_held_undo_sends();
 
     expect(listener).not.toHaveBeenCalled();

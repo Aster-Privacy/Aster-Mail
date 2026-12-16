@@ -342,7 +342,15 @@ export function use_compose_send({
       return;
     }
 
-    if (!send_owner && known_account_count() > 1) {
+    const live_owner = live_account_id();
+
+    if (send_owner && live_owner && send_owner !== live_owner) {
+      show_toast(t("common.send_now_other_account"), "info");
+
+      return;
+    }
+
+    if ((!send_owner || !live_owner) && known_account_count() > 1) {
       show_toast(t("common.send_kept_as_draft"), "info");
 
       return;

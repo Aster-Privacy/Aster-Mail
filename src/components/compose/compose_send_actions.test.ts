@@ -1173,3 +1173,53 @@ describe("an immediate internal send keeps the lane notice until it seals", () =
     expect(release).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("undo entries keep the account that wrote the message", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    undo_send_delay_ms = 30000;
+    clear_pending_send_stash("compose_test");
+  });
+
+  function added_owner(): string | undefined {
+    const pending = undo_send_add.mock.calls[0][0] as {
+      owner_account_id?: string;
+      timeout_id?: number;
+    };
+
+    if (pending.timeout_id !== undefined) {
+      window.clearTimeout(pending.timeout_id);
+    }
+
+    return pending.owner_account_id;
+  }
+
+  it("records the owner on a queued internal send", async () => {
+    queue_email_to_server.mockResolvedValue({ queue_id: "queue_owned" });
+
+    await execute_internal_send(
+      make_ctx({ send_owner: "account-a" }),
+      email_data,
+    );
+
+    expect(added_owner()).toBe("account-a");
+  });
+
+  it("records the owner on a scheduled external send", async () => {
+    await execute_external_email_send(make_ctx({ send_owner: "account-a" }), {
+      ...email_data,
+      secure_external: true,
+    });
+
+    expect(added_owner()).toBe("account-a");
+  });
+
+  it("records the owner on a connected account send", async () => {
+    await execute_external_account_email_send(
+      make_ctx({ send_owner: "account-a" }),
+      { ...email_data, sender_alias_hash: "account_token" },
+    );
+
+    expect(added_owner()).toBe("account-a");
+  });
+});

@@ -872,7 +872,7 @@ export const fr = {
     send_lost_on_switch:
       "Un message que vous envoyiez a été annulé lors du changement de compte, et Aster n'a pas pu le rouvrir.",
     undo_send_opens_in_mailbox:
-      "Votre message n'a pas été envoyé. Il s'ouvrira de nouveau lorsque vous reviendrez à votre boîte de réception.",
+      "Votre message n'a pas été envoyé. Aster le rouvrira dès que possible.",
     send_kept_as_draft:
       "Votre message n'a pas été envoyé, car le changement de compte n'est pas terminé. Il reste ouvert comme brouillon, et vous pourrez l'envoyer dans un instant.",
     held_send_attachments_missing:

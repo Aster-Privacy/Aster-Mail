@@ -308,3 +308,74 @@ describe("signing out one account leaves the others running", () => {
     expect(localStorage.getItem("astermail_held_compose_account-a")).toBeNull();
   });
 });
+
+describe("one signed in account can undo a send with no recorded owner", () => {
+  beforeEach(() => {
+    owner.register_account_count_source(() => 1);
+  });
+
+  it("reopens the undone send instead of dropping it", async () => {
+    add_unowned_send("s1");
+
+    expect(await undo.cancel_undo_send("s1")).toBe("cancelled");
+    await undo.release_held_undo_sends();
+
+    expect(restored_bodies()).toEqual(["unowned body"]);
+    expect(undo.held_undo_send_count()).toBe(0);
+  });
+
+  it("keeps the send pending when no account is live yet", async () => {
+    add_unowned_send("s2");
+    account.live = null;
+
+    expect(await undo.cancel_undo_send("s2")).toBe("failed");
+    expect(undo.undo_send_manager.get("s2")).toBeDefined();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it("reopens a returned send with no recorded owner", async () => {
+    undo.reopen_undone_send(
+      "s3",
+      {
+        id: "s3",
+        to: ["a@example.com"],
+        subject: "subject",
+        body: "returned body",
+        scheduled_time: Date.now(),
+        total_seconds: 5,
+      },
+      { to: ["a@example.com"], subject: "subject", body: "returned body" },
+    );
+    await undo.release_held_undo_sends();
+
+    expect(restored_bodies()).toEqual(["returned body"]);
+    expect(toast.show).not.toHaveBeenCalled();
+  });
+});
+
+describe("restoring saved sends skips one that cannot open", () => {
+  it("opens the later saved send when an earlier one is kept", async () => {
+    add_tab_send("k1", "first");
+    add_tab_send("k2", "second");
+    await undo.clear_undo_send_state();
+    listener.mockImplementation((event: Event) => {
+      const detail = (
+        event as CustomEvent<{
+          restore_key?: string;
+          payload?: { body: string };
+          report_open?: (result: "opened") => void;
+        }>
+      ).detail;
+
+      if (detail.payload?.body === "first") return;
+      detail.report_open?.("opened");
+      tickets.confirm_restored_compose(detail.restore_key);
+    });
+
+    expect(await undo.restore_held_compose_for_live_account()).toBe(1);
+    expect(restored_bodies()).toEqual(["first", "second"]);
+    expect(localStorage.getItem("astermail_held_compose_account-a")).toContain(
+      "first",
+    );
+  });
+});

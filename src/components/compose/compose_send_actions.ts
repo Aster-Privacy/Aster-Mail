@@ -479,6 +479,7 @@ export async function execute_internal_send(
     track_queued_draft(ctx, result.queue_id);
 
     undo_send_manager.add({
+      owner_account_id: ctx.send_owner ?? undefined,
       id: result.queue_id,
       to: email_data.to,
       cc: email_data.cc,
@@ -641,6 +642,7 @@ export async function execute_mixed_send(
 
   if (delay_seconds > 0) {
     undo_send_manager.add({
+      owner_account_id: ctx.send_owner ?? undefined,
       id: result.queue_id,
       to: email_data.to,
       cc: email_data.cc,
@@ -762,6 +764,7 @@ export async function execute_external_email_send(
     track_queued_draft(ctx, result.queue_id);
 
     undo_send_manager.add({
+      owner_account_id: ctx.send_owner ?? undefined,
       id: result.queue_id,
       to: email_data.to,
       cc: email_data.cc,
@@ -818,6 +821,7 @@ export async function execute_external_email_send(
     }, delay_ms);
 
     undo_send_manager.add({
+      owner_account_id: ctx.send_owner ?? undefined,
       id: email_id,
       to: email_data.to,
       cc: email_data.cc,
@@ -1063,6 +1067,7 @@ export async function execute_external_account_email_send(
     }, delay_ms);
 
     undo_send_manager.add({
+      owner_account_id: ctx.send_owner ?? undefined,
       id: email_id,
       to: email_data.to,
       cc: email_data.cc,

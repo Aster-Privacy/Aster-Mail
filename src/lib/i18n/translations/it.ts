@@ -865,7 +865,7 @@ export const it = {
     send_lost_on_switch:
       "Un messaggio che stavi inviando è stato annullato quando hai cambiato account e Aster non è riuscito a riaprirlo.",
     undo_send_opens_in_mailbox:
-      "Il tuo messaggio non è stato inviato. Si riaprirà quando tornerai alla tua casella di posta.",
+      "Il tuo messaggio non è stato inviato. Aster lo riaprirà appena possibile.",
     send_kept_as_draft:
       "Il tuo messaggio non è stato inviato perché il cambio di account è ancora in corso. Resta aperto come bozza, così puoi inviarlo tra poco.",
     held_send_attachments_missing:

@@ -900,7 +900,7 @@ export const ja = {
     send_lost_on_switch:
       "アカウントの切り替え時に送信中のメッセージがキャンセルされ、Aster はそれを再度開けませんでした。",
     undo_send_opens_in_mailbox:
-      "メッセージは送信されませんでした。メールボックスに戻ると、もう一度開きます。",
+      "メッセージは送信されませんでした。準備ができ次第、Aster がもう一度開きます。",
     send_kept_as_draft:
       "アカウントの切り替え中のため、メッセージは送信されませんでした。下書きとして開いたままなので、少し待ってから送信できます。",
     held_send_attachments_missing:

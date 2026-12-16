@@ -756,7 +756,7 @@ export const pt = {
     send_lost_on_switch:
       "Uma mensagem que estava a enviar foi cancelada quando mudou de conta, e o Aster não conseguiu reabri-la.",
     undo_send_opens_in_mailbox:
-      "A sua mensagem não foi enviada. Será aberta novamente quando voltar à sua caixa de correio.",
+      "A sua mensagem não foi enviada. O Aster volta a abri-la assim que possível.",
     send_kept_as_draft:
       "A sua mensagem não foi enviada porque a sua conta ainda está a mudar. Continua aberta como rascunho, para que a possa enviar dentro de momentos.",
     held_send_attachments_missing:

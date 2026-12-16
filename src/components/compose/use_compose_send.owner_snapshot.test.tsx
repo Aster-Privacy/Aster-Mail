@@ -173,13 +173,37 @@ afterEach(async () => {
 
 it("sends under the account that was live when the compose opened", async () => {
   await render();
-  end_transition = begin_account_transition();
-  mocks.live = "account-b";
 
   await act(async () => hook.handle_send());
 
   expect(mocks.send).toHaveBeenCalledTimes(1);
   expect(sent_owner()).toBe("account-a");
+});
+
+it("keeps the compose open while the account is switching", async () => {
+  await render();
+  end_transition = begin_account_transition();
+  mocks.live = "account-b";
+
+  await act(async () => hook.handle_send());
+
+  expect(mocks.send).not.toHaveBeenCalled();
+  expect(mocks.toast).toHaveBeenCalledWith("common.send_kept_as_draft", "info");
+  expect(options.on_close).not.toHaveBeenCalled();
+});
+
+it("refuses to send from another account once the switch ends", async () => {
+  await render();
+  mocks.live = "account-b";
+
+  await act(async () => hook.handle_send());
+
+  expect(mocks.send).not.toHaveBeenCalled();
+  expect(mocks.toast).toHaveBeenCalledWith(
+    "common.send_now_other_account",
+    "info",
+  );
+  expect(options.on_close).not.toHaveBeenCalled();
 });
 
 it("keeps the compose open when no account owns it yet", async () => {

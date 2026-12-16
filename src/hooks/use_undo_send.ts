@@ -38,7 +38,11 @@ import {
 } from "@/services/send_queue";
 import { play_iconic_sound } from "@/services/iconic_sounds";
 import { settle_queued_send_drafts } from "@/services/queued_send_drafts";
-import { live_account_id, owner_is_live } from "@/services/compose_owner";
+import {
+  known_account_count,
+  live_account_id,
+  owner_is_live,
+} from "@/services/compose_owner";
 import {
   claim_held_compose,
   forget_account_held_compose,
@@ -838,7 +842,6 @@ async function restore_held_compose_now(
       entry.payload,
     );
 
-    if (attempt === "kept") break;
     if (attempt !== "reopened") continue;
 
     reopened++;
@@ -879,6 +882,13 @@ function outcome_from_server(
   return result;
 }
 
+function undo_owner(pending: PendingSend): string | null {
+  if (pending.owner_account_id) return pending.owner_account_id;
+  if (known_account_count() > 1) return null;
+
+  return live_account_id();
+}
+
 async function cancel_pending_send(id: string): Promise<UndoSendCancelOutcome> {
   const pending = undo_send_manager.get(id);
 
@@ -887,6 +897,10 @@ async function cancel_pending_send(id: string): Promise<UndoSendCancelOutcome> {
   if (pending.owner_account_id && !owner_is_live(pending.owner_account_id)) {
     return "other_account";
   }
+
+  const owner = undo_owner(pending);
+
+  if (!owner && known_account_count() <= 1) return "failed";
 
   let payload: PendingSendPayload | undefined;
 
@@ -924,15 +938,17 @@ async function cancel_pending_send(id: string): Promise<UndoSendCancelOutcome> {
   remove_pending_thread_reply(id);
   play_iconic_sound("undo_send");
 
-  if (!pending.owner_account_id) return "account_unknown";
+  if (!owner) return "account_unknown";
 
-  if (!owner_is_live(pending.owner_account_id)) {
-    hold_undo_event({ id, pending, payload });
+  const owned = { ...pending, owner_account_id: owner };
+
+  if (!owner_is_live(owner)) {
+    hold_undo_event({ id, pending: owned, payload });
 
     return "held_for_account";
   }
 
-  reopen_undone_send(id, pending, payload, true);
+  reopen_undone_send(id, owned, payload, true);
 
   return "cancelled";
 }
@@ -943,7 +959,7 @@ export function reopen_undone_send(
   payload?: PendingSendPayload,
   interactive = false,
 ): void {
-  const owner = pending.owner_account_id;
+  const owner = undo_owner(pending);
 
   if (!owner) {
     show_toast(

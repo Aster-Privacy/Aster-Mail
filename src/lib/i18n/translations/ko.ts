@@ -896,7 +896,7 @@ export const ko = {
     send_lost_on_switch:
       "계정을 전환할 때 보내던 메시지가 취소되었으며 Aster가 이를 다시 열 수 없었습니다.",
     undo_send_opens_in_mailbox:
-      "메시지가 전송되지 않았습니다. 메일함으로 돌아가면 다시 열립니다.",
+      "메시지가 전송되지 않았습니다. Aster가 가능한 한 빨리 다시 엽니다.",
     send_kept_as_draft:
       "계정을 전환하는 중이어서 메시지가 전송되지 않았습니다. 임시 보관함 상태로 열려 있으니 잠시 후에 보낼 수 있습니다.",
     held_send_attachments_missing:
