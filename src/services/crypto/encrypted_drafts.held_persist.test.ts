@@ -55,11 +55,11 @@ vi.mock("@/services/crypto/secure_storage", () => ({
 import { draft_manager, type DraftData } from "./encrypted_drafts";
 
 import { api_client } from "@/services/api/client";
-import { register_account_count_source } from "@/services/compose_owner";
 import {
   capture_send_owner,
-  save_failed_send_as_draft,
-} from "@/components/compose/compose_failed_send_draft";
+  register_account_count_source,
+} from "@/services/compose_owner";
+import { save_failed_send_as_draft } from "@/components/compose/compose_failed_send_draft";
 import { take_held_compose } from "@/services/held_compose_store";
 
 const vault = {} as EncryptedVault;

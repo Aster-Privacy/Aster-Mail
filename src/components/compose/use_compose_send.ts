@@ -95,10 +95,8 @@ import {
   settle_recipient_routes,
 } from "@/services/key_trust_consent";
 import { carries_files } from "@/services/outgoing_files";
-import {
-  capture_send_owner,
-  save_failed_send_as_draft,
-} from "@/components/compose/compose_failed_send_draft";
+import { save_failed_send_as_draft } from "@/components/compose/compose_failed_send_draft";
+import { capture_send_owner } from "@/services/compose_owner";
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import { sanitize_header_value } from "@/services/pgp_protected_mime";
 import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";

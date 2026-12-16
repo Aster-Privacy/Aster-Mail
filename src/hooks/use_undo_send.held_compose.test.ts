@@ -179,17 +179,15 @@ describe("held composes follow their account", () => {
   it("keeps a held compose in memory when the device has no key", async () => {
     storage.has_device_key = false;
     add_tab_send("t3", "no device key");
-    account.live = "account-b";
 
-    expect(undo.undo_send_manager.begin_tab_timer_send("t3")).toBe(false);
-    await vi.waitFor(() =>
-      expect(localStorage.getItem("astermail_held_compose_account-a")).toBe(
-        "[]",
-      ),
-    );
+    await undo.clear_undo_send_state();
+
+    expect(localStorage.getItem("astermail_held_compose_account-a")).toBe("[]");
+
+    account.live = "account-b";
+    expect(await undo.restore_held_compose_for_live_account()).toBe(0);
 
     account.live = "account-a";
-
     expect(await undo.restore_held_compose_for_live_account()).toBe(1);
     expect(restored_bodies()).toEqual(["no device key"]);
   });

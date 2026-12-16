@@ -62,3 +62,18 @@ export function owner_is_live(owner: string | null | undefined): boolean {
 
   return live_account_id() === owner;
 }
+
+export interface SendOwnerSource {
+  get_context_account?(context_id: string): string | null;
+}
+
+export function capture_send_owner(
+  source: SendOwnerSource,
+  context_id: string | null,
+): string | null {
+  const from_context = context_id
+    ? (source.get_context_account?.(context_id) ?? null)
+    : null;
+
+  return from_context ?? live_account_id();
+}
