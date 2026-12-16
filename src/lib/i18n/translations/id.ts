@@ -623,6 +623,10 @@ const common_id_additional = {
     "Pesan Anda tidak terkirim karena Anda beralih akun. Pesan dibuka kembali agar Anda dapat meninjau dan mengirimnya.",
   send_lost_on_switch:
     "Pesan yang sedang Anda kirim dibatalkan saat Anda beralih akun, dan Aster tidak dapat membukanya kembali.",
+  undo_send_opens_in_mailbox:
+    "Pesan Anda tidak terkirim. Pesan akan terbuka lagi saat Anda kembali ke kotak surat.",
+  send_kept_as_draft:
+    "Pesan Anda tidak terkirim karena akun Anda masih beralih. Pesan tetap terbuka sebagai draf, sehingga Anda dapat mengirimnya sebentar lagi.",
   held_send_attachments_missing:
     "Pesan Anda terbuka kembali, tetapi lampirannya tidak dapat disimpan. Tambahkan lagi sebelum Anda mengirimnya.",
   undo_send_account_unknown:

@@ -852,6 +852,10 @@ export const tr = {
       "Hesap değiştirdiğiniz için mesajınız gönderilmedi. İnceleyip gönderebilmeniz için yeniden açıldı.",
     send_lost_on_switch:
       "Hesap değiştirdiğinizde gönderdiğiniz bir mesaj iptal edildi ve Aster onu yeniden açamadı.",
+    undo_send_opens_in_mailbox:
+      "Mesajınız gönderilmedi. Posta kutunuza döndüğünüzde yeniden açılır.",
+    send_kept_as_draft:
+      "Hesabınız hâlâ değiştirildiği için mesajınız gönderilmedi. Taslak olarak açık kalır, böylece birazdan gönderebilirsiniz.",
     held_send_attachments_missing:
       "Mesajınız yeniden açıldı ancak ekleri korunamadı. Göndermeden önce ekleri yeniden ekleyin.",
     undo_send_account_unknown:

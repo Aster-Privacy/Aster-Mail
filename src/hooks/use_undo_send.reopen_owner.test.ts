@@ -106,8 +106,16 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+async function common_text(key: "undo_send_account_unknown") {
+  const { get_translations_async } = await import("@/lib/i18n/translations");
+
+  return (await get_translations_async("en")).common[key];
+}
+
 describe("reopened sends keep an owner", () => {
-  it("holds a reopen with no owner during a switch instead of dispatching it", async () => {
+  it("never holds a reopen without an owner in memory", async () => {
+    const notice = await common_text("undo_send_account_unknown");
+
     owner.register_account_count_source(() => 2);
     const end = owner.begin_account_transition();
 
@@ -116,37 +124,49 @@ describe("reopened sends keep an owner", () => {
       subject: "subject",
       body: "body",
     });
+    end();
     await undo.release_held_undo_sends();
 
     expect(listener).not.toHaveBeenCalled();
-    expect(undo.held_undo_send_count()).toBe(1);
+    expect(undo.held_undo_send_count()).toBe(0);
+    expect(toast.show).toHaveBeenCalledWith(notice, "error");
+  });
 
-    end();
-
-    expect(await undo.release_held_undo_sends()).toBe(0);
-    expect(listener).not.toHaveBeenCalled();
-    expect(undo.held_undo_send_count()).toBe(1);
-
+  it("never claims a send without an owner for the live account", async () => {
     owner.register_account_count_source(() => 1);
+
+    undo.reopen_undone_send("u2", pending("u2"));
+    await undo.release_held_undo_sends();
+
+    expect(listener).not.toHaveBeenCalled();
+    expect(undo.held_undo_send_count()).toBe(0);
+  });
+
+  it("keeps a held send when a different account signs out", async () => {
+    owner.register_account_count_source(() => 2);
+    account.live = "account-b";
+
+    undo.reopen_undone_send("u3", pending("u3", "account-a"), {
+      to: ["a@example.com"],
+      subject: "subject",
+      body: "body",
+    });
+    await undo.release_held_undo_sends();
+    await undo.drop_account_undo_state("account-b");
+
+    expect(undo.held_undo_send_count()).toBe(1);
+    await vi.waitFor(() =>
+      expect(
+        localStorage.getItem("astermail_held_compose_account-a"),
+      ).toContain("u3"),
+    );
+
+    account.live = "account-a";
 
     expect(await undo.release_held_undo_sends()).toBe(1);
     expect(details().map((detail) => detail.restore_owner)).toEqual([
       "account-a",
     ]);
-    expect(undo.held_undo_send_count()).toBe(0);
-  });
-
-  it("never dispatches a reopen without an owner stamp", async () => {
-    owner.register_account_count_source(() => 1);
-    const end = owner.begin_account_transition();
-
-    undo.reopen_undone_send("u2", pending("u2"));
-    await undo.release_held_undo_sends();
-    end();
-    await undo.release_held_undo_sends();
-
-    expect(details().length).toBe(1);
-    expect(details().every((detail) => !!detail.restore_owner)).toBe(true);
   });
 });
 
@@ -168,7 +188,7 @@ describe("only the user's undo may navigate", () => {
     expect(details()[0]?.interactive).toBe(true);
   });
 
-  it("does not mark automatic retries as interactive", async () => {
+  it("keeps the interactive mark until the send opens", async () => {
     owner.register_account_count_source(() => 2);
     account.live = "account-b";
 
@@ -180,7 +200,7 @@ describe("only the user's undo may navigate", () => {
     account.live = "account-a";
 
     expect(await undo.release_held_undo_sends()).toBe(1);
-    expect(details()[0]?.interactive).toBe(false);
+    expect(details()[0]?.interactive).toBe(true);
   });
 });
 

@@ -862,6 +862,10 @@ export const en: Translations = {
       "Your message wasn't sent because you switched accounts. It's open again so you can review and send it.",
     send_lost_on_switch:
       "A message you were sending was canceled when you switched accounts, and Aster couldn't reopen it.",
+    undo_send_opens_in_mailbox:
+      "Your message wasn't sent. It opens again when you go back to your mailbox.",
+    send_kept_as_draft:
+      "Your message wasn't sent because your account is still switching. It stays open as a draft, so you can send it in a moment.",
     held_send_attachments_missing:
       "Your message is open again, but its attachments couldn't be kept. Add them again before you send it.",
     undo_send_account_unknown:

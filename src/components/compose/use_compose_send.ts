@@ -93,7 +93,11 @@ import {
 } from "@/services/key_trust_consent";
 import { carries_files } from "@/services/outgoing_files";
 import { save_failed_send_as_draft } from "@/components/compose/compose_failed_send_draft";
-import { capture_send_owner } from "@/services/compose_owner";
+import {
+  capture_send_owner,
+  known_account_count,
+  live_account_id,
+} from "@/services/compose_owner";
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import { sanitize_header_value } from "@/services/pgp_protected_mime";
 import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
@@ -188,6 +192,7 @@ export function use_compose_send({
   });
   const { limits, is_feature_locked } = use_plan_limits();
 
+  const opened_owner_ref = useRef<string | null>(live_account_id());
   const [queued_email_id, set_queued_email_id] = useState<string | null>(null);
   const [is_sending, set_is_sending] = useState(false);
   const lane_viewer = useId();
@@ -303,10 +308,15 @@ export function use_compose_send({
     ],
   );
 
+  useEffect(() => {
+    if (!opened_owner_ref.current) opened_owner_ref.current = live_account_id();
+  });
+
   const handle_send = useCallback(async () => {
     const send_owner = capture_send_owner(
       draft_manager,
       draft_context_id_ref.current,
+      opened_owner_ref.current,
     );
 
     if (
@@ -328,6 +338,12 @@ export function use_compose_send({
 
     if (!user) {
       show_toast(t("errors.session_expired_send"), "error");
+
+      return;
+    }
+
+    if (!send_owner && known_account_count() > 1) {
+      show_toast(t("common.send_kept_as_draft"), "info");
 
       return;
     }

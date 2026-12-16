@@ -70,10 +70,14 @@ export interface SendOwnerSource {
 export function capture_send_owner(
   source: SendOwnerSource,
   context_id: string | null,
+  opened_owner: string | null = null,
 ): string | null {
   const from_context = context_id
     ? (source.get_context_account?.(context_id) ?? null)
     : null;
 
-  return from_context ?? live_account_id();
+  if (from_context ?? opened_owner) return from_context ?? opened_owner;
+  if (known_account_count() > 1) return null;
+
+  return live_account_id();
 }

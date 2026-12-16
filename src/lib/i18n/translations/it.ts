@@ -864,6 +864,10 @@ export const it = {
       "Il messaggio non è stato inviato perché hai cambiato account. È di nuovo aperto, così puoi controllarlo e inviarlo.",
     send_lost_on_switch:
       "Un messaggio che stavi inviando è stato annullato quando hai cambiato account e Aster non è riuscito a riaprirlo.",
+    undo_send_opens_in_mailbox:
+      "Il tuo messaggio non è stato inviato. Si riaprirà quando tornerai alla tua casella di posta.",
+    send_kept_as_draft:
+      "Il tuo messaggio non è stato inviato perché il cambio di account è ancora in corso. Resta aperto come bozza, così puoi inviarlo tra poco.",
     held_send_attachments_missing:
       "Il messaggio è di nuovo aperto, ma non è stato possibile conservare gli allegati. Aggiungili di nuovo prima di inviarlo.",
     undo_send_account_unknown:

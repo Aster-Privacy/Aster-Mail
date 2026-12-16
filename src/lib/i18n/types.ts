@@ -1965,6 +1965,8 @@ export interface CommonTranslations {
   draft_account_unknown: string;
   send_reopened_on_switch: string;
   send_lost_on_switch: string;
+  undo_send_opens_in_mailbox: string;
+  send_kept_as_draft: string;
   held_send_attachments_missing: string;
   undo_send_account_unknown: string;
   undo_send_failed_offline: string;

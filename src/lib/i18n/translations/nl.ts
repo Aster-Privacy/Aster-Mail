@@ -845,6 +845,10 @@ export const nl = {
       "Je bericht is niet verzonden omdat je van account bent gewisseld. Het is opnieuw geopend zodat je het kunt controleren en verzenden.",
     send_lost_on_switch:
       "Een bericht dat je aan het verzenden was, is geannuleerd toen je van account wisselde, en Aster kon het niet opnieuw openen.",
+    undo_send_opens_in_mailbox:
+      "Je bericht is niet verzonden. Het wordt opnieuw geopend wanneer je teruggaat naar je postvak.",
+    send_kept_as_draft:
+      "Je bericht is niet verzonden omdat je account nog wordt gewisseld. Het blijft open als concept, zodat je het zo meteen kunt verzenden.",
     held_send_attachments_missing:
       "Je bericht is weer geopend, maar de bijlagen konden niet worden bewaard. Voeg ze opnieuw toe voordat je het verzendt.",
     undo_send_account_unknown:

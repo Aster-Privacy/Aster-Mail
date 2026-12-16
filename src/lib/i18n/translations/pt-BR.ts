@@ -751,6 +751,10 @@ export const pt_br = {
       "Sua mensagem não foi enviada porque você trocou de conta. Ela foi aberta novamente para que você possa revisá-la e enviá-la.",
     send_lost_on_switch:
       "Uma mensagem que você estava enviando foi cancelada quando você trocou de conta, e o Aster não conseguiu reabri-la.",
+    undo_send_opens_in_mailbox:
+      "Sua mensagem não foi enviada. Ela será aberta de novo quando você voltar para sua caixa de entrada.",
+    send_kept_as_draft:
+      "Sua mensagem não foi enviada porque sua conta ainda está sendo trocada. Ela continua aberta como rascunho para você enviar em instantes.",
     held_send_attachments_missing:
       "Sua mensagem foi reaberta, mas os anexos não puderam ser mantidos. Adicione-os novamente antes de enviar.",
     undo_send_account_unknown:

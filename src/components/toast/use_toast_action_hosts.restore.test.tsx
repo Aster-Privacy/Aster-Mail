@@ -24,6 +24,7 @@ import { createRoot, type Root } from "react-dom/client";
 
 const toast = vi.hoisted(() => ({ show: vi.fn() }));
 const account = vi.hoisted(() => ({ live: "account-a" as string | null }));
+const nav = vi.hoisted(() => ({ go: vi.fn() }));
 const bridge = vi.hoisted(() => ({
   hold_confirm: false,
   confirm: (_key?: string, _owner?: string): boolean => true,
@@ -53,7 +54,7 @@ vi.mock("@/services/crypto/secure_storage", () => ({
 
 vi.mock("react-router-dom", () => ({
   useLocation: () => ({ pathname: "/email/1", state: null }),
-  useNavigate: () => () => undefined,
+  useNavigate: () => nav.go,
 }));
 
 vi.mock("@/components/compose/compose_window", () => ({
@@ -116,6 +117,12 @@ bridge.confirm = (key?: string, owner?: string) =>
 
 type Manager = ReturnType<typeof use_compose_manager>;
 
+function SettingsPage() {
+  use_toast_action_bridge({ is_mobile_app: false });
+
+  return null;
+}
+
 const manager_ref: { current: Manager | null } = { current: null };
 
 function DetailPage() {
@@ -176,12 +183,12 @@ function held_count(): number {
   return raw ? (JSON.parse(raw) as unknown[]).length : 0;
 }
 
-async function mount_page(): Promise<void> {
+async function mount_page(page = <DetailPage />): Promise<void> {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root!.render(<DetailPage />);
+    root!.render(page);
   });
 }
 
@@ -208,6 +215,7 @@ beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = false;
   localStorage.clear();
   toast.show.mockReset();
+  nav.go.mockReset();
   bridge.hold_confirm = false;
   account.live = "account-a";
   vi.spyOn(api_client, "get_expected_user_id").mockImplementation(
@@ -364,5 +372,46 @@ describe("the message page reopens held sends through the toast bridge", () => {
     expect(
       open_bodies().filter((body) => body === "unnamed body"),
     ).toHaveLength(1);
+  });
+
+  it("opens the user's undo even when an earlier held send cannot open", async () => {
+    const { get_translations_async } = await import("@/lib/i18n/translations");
+    const notice = (await get_translations_async("en")).common
+      .undo_send_opens_in_mailbox;
+
+    await mount_page(<SettingsPage />);
+    undo.reopen_undone_send(
+      "failed-1",
+      {
+        id: "failed-1",
+        to: ["a@example.com"],
+        subject: "subject",
+        body: "failed body",
+        scheduled_time: Date.now(),
+        total_seconds: 0,
+        owner_account_id: "account-a",
+      },
+      { to: ["a@example.com"], subject: "subject", body: "failed body" },
+    );
+    await undo.release_held_undo_sends();
+    expect(nav.go).not.toHaveBeenCalled();
+
+    add_tab_send("u1", "undone body");
+    expect(await undo.cancel_undo_send("u1")).toBe("cancelled");
+
+    await vi.waitFor(() => expect(nav.go.mock.calls[0]?.[0]).toBe("/"));
+    await vi.waitFor(() =>
+      expect(toast.show).toHaveBeenCalledWith(notice, "info"),
+    );
+    expect(undo.held_undo_send_count()).toBe(2);
+
+    await act(async () => {
+      root!.render(<DetailPage />);
+    });
+
+    await vi.waitFor(() =>
+      expect(open_bodies().sort()).toEqual(["failed body", "undone body"]),
+    );
+    await vi.waitFor(() => expect(undo.held_undo_send_count()).toBe(0));
   });
 });
