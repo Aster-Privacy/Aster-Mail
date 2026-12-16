@@ -107,6 +107,12 @@ vi.mock("@/hooks/email_list_cache", () => ({
   mark_view_stale: vi.fn(),
 }));
 
+vi.mock("@/hooks/view_prefetch", () => ({
+  PREFETCH_VIEWS: [],
+  prefetch_views_when_idle: () => () => {},
+  set_view_prefetch_context: () => {},
+}));
+
 vi.mock("@/hooks/use_email_list_actions", () => ({
   use_email_list_actions: () => ({}),
 }));
