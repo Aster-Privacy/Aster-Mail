@@ -18,7 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { get_vault_from_memory } from "./memory_key_store";
+import {
+  get_vault_from_memory,
+  get_vault_owner_id,
+  on_vault_cleared,
+} from "./memory_key_store";
 import {
   raise_sync_counter,
   read_known_sync_counter,
@@ -29,9 +33,44 @@ import { RATCHET_SYNC_FLOOR_PREFIX } from "./storage_key_names";
 import { ignore_error } from "@/lib/ignore_error";
 
 const VAULT_FLUSH_DELAY_MS = 2000;
-const pending_vault_floors = new Map<string, number>();
-const unwritten_vault_floors = new Map<string, number>();
+type HeldFloors = Map<string, Map<string, number>>;
+
+const pending_by_owner: HeldFloors = new Map();
+const unwritten_by_owner: HeldFloors = new Map();
 let flush_timer: ReturnType<typeof setTimeout> | null = null;
+let reset_armed = false;
+
+function floor_owner(): string {
+  try {
+    return get_vault_owner_id() ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function held_for(floors: HeldFloors, owner: string): Map<string, number> {
+  let held = floors.get(owner);
+
+  if (!held) {
+    held = new Map();
+    floors.set(owner, held);
+  }
+
+  return held;
+}
+
+function arm_floor_reset(): void {
+  if (reset_armed) return;
+
+  try {
+    on_vault_cleared(({ same_owner }) => {
+      if (!same_owner) forget_held_sync_floors();
+    });
+    reset_armed = true;
+  } catch (caught) {
+    ignore_error("services/crypto/ratchet_sync_floor:arm", caught);
+  }
+}
 
 export function read_vault_sync_floor(conversation_id: string): number {
   const value = get_vault_from_memory()?.ratchet_sync_floors?.[conversation_id];
@@ -44,6 +83,9 @@ export function read_vault_sync_floor(conversation_id: string): number {
 export async function flush_vault_sync_floors(): Promise<void> {
   flush_timer = null;
 
+  const owner = floor_owner();
+  const pending_vault_floors = held_for(pending_by_owner, owner);
+  const unwritten_vault_floors = held_for(unwritten_by_owner, owner);
   const vault = get_vault_from_memory();
 
   if (!vault || pending_vault_floors.size === 0) return;
@@ -81,6 +123,8 @@ export async function flush_vault_sync_floors(): Promise<void> {
     ignore_error("services/crypto/ratchet_sync_floor:vault", caught);
   }
 
+  if (unwritten_by_owner.get(owner) !== unwritten_vault_floors) return;
+
   for (const [conversation_id, value] of queued) {
     if (value > read_vault_sync_floor(conversation_id)) {
       unwritten_vault_floors.set(
@@ -94,23 +138,29 @@ export async function flush_vault_sync_floors(): Promise<void> {
 }
 
 export function forget_held_sync_floors(): void {
-  pending_vault_floors.clear();
-  unwritten_vault_floors.clear();
+  pending_by_owner.clear();
+  unwritten_by_owner.clear();
 }
 
 function held_floor(conversation_id: string): number {
+  const owner = floor_owner();
+
   return Math.max(
     read_vault_sync_floor(conversation_id),
-    pending_vault_floors.get(conversation_id) ?? 0,
-    unwritten_vault_floors.get(conversation_id) ?? 0,
+    pending_by_owner.get(owner)?.get(conversation_id) ?? 0,
+    unwritten_by_owner.get(owner)?.get(conversation_id) ?? 0,
   );
 }
 
 function queue_vault_floor(conversation_id: string, sync_version: number) {
   if (!Number.isSafeInteger(sync_version) || sync_version <= 0) return;
   if (sync_version <= read_vault_sync_floor(conversation_id)) return;
+
+  const pending_vault_floors = held_for(pending_by_owner, floor_owner());
+
   if (sync_version <= (pending_vault_floors.get(conversation_id) ?? 0)) return;
 
+  arm_floor_reset();
   pending_vault_floors.set(conversation_id, sync_version);
 
   if (!flush_timer) {

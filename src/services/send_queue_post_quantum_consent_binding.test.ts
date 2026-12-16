@@ -48,6 +48,12 @@ vi.mock("./api/keys", () => ({
   }),
 }));
 
+vi.mock("@/services/crypto/ratchet_sync_counter", () => ({
+  read_sync_counter: vi.fn(async () => 0),
+  read_known_sync_counter: vi.fn(async () => 0),
+  raise_sync_counter: vi.fn(async () => undefined),
+}));
+
 vi.mock("./crypto/ensure_ratchet_keys", () => ({
   ensure_ratchet_keys: async () => undefined,
 }));

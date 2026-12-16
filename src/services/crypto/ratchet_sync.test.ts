@@ -25,6 +25,12 @@ vi.mock("./ratchet_sync_format", () => ({
   vault_requires_bound_state: vi.fn(() => false),
 }));
 
+vi.mock("./ratchet_sync_counter", () => ({
+  read_sync_counter: vi.fn(async () => 0),
+  read_known_sync_counter: vi.fn(async () => 0),
+  raise_sync_counter: vi.fn(async () => undefined),
+}));
+
 vi.mock("@/services/api/client", () => {
   return {
     api_client: {

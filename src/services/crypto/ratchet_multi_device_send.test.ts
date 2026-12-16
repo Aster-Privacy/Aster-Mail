@@ -54,6 +54,7 @@ const h = vi.hoisted(() => ({
   seal_fails: false,
   lose_write_responses: false,
   index_write_fails: false,
+  sealed_write_fails: false,
 }));
 
 vi.mock("@/services/crypto/ratchet_send_io", async (import_original) => {
@@ -126,6 +127,10 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
   encrypted_set: vi.fn(async (key: string, value: unknown) => {
     if (h.index_write_fails && key.startsWith("ratchet_conversation_index")) {
       throw new Error("quota exceeded");
+    }
+
+    if (h.sealed_write_fails && key.startsWith("ratchet_sync_sealed_")) {
+      throw new Error("storage unavailable");
     }
 
     h.store.set(key, JSON.parse(JSON.stringify(value)));
@@ -335,6 +340,7 @@ describe("multi-device send collision avoidance", () => {
     h.seal_fails = false;
     h.lose_write_responses = false;
     h.index_write_fails = false;
+    h.sealed_write_fails = false;
     forget_held_sync_floors();
   });
 
@@ -385,6 +391,47 @@ describe("multi-device send collision avoidance", () => {
 
     expect(first.data.header.message_number).toBe(0);
     expect(second.data.header.message_number).toBe(1);
+  });
+
+  it("keeps sending and uploads later when this device cannot record an upload", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+    h.sealed_write_fails = true;
+
+    const first = await send("first without storage", sender_vault);
+
+    expect(first.data.header.message_number).toBe(0);
+    expect(h.server_state).toBeNull();
+
+    h.state_lookup_status = 503;
+
+    const second = await send("second during an outage", sender_vault);
+
+    expect(second.data.header.message_number).toBe(1);
+    expect(h.server_state).toBeNull();
+
+    h.state_lookup_status = null;
+    h.sealed_write_fails = false;
+
+    const third = await send("third after storage recovers", sender_vault);
+
+    expect(third.data.header.message_number).toBe(2);
+    expect(h.server_state?.state_version).toBeGreaterThan(0);
+
+    h.serve_state = false;
+    h.store.clear();
+
+    expect(await receive(first.envelope, recipient_vault)).toBe(
+      "first without storage",
+    );
+    expect(await receive(second.envelope, recipient_vault)).toBe(
+      "second during an outage",
+    );
+    expect(await receive(third.envelope, recipient_vault)).toBe(
+      "third after storage recovers",
+    );
   });
 
   it("keeps the first encrypted send on local state when an unconfirmed lookup stays unavailable", async () => {
