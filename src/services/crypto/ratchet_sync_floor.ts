@@ -18,7 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { get_vault_from_memory, get_vault_owner_id } from "./memory_key_store";
+import {
+  get_last_vault_owner_id,
+  get_vault_from_memory,
+  get_vault_owner_id,
+} from "./memory_key_store";
 import {
   raise_sync_counter,
   read_known_sync_counter,
@@ -37,7 +41,7 @@ let flush_timer: ReturnType<typeof setTimeout> | null = null;
 
 function floor_owner(): string {
   try {
-    return get_vault_owner_id() ?? "";
+    return get_vault_owner_id() ?? get_last_vault_owner_id() ?? "";
   } catch {
     return "";
   }
@@ -120,15 +124,12 @@ export async function flush_vault_sync_floors(): Promise<void> {
     ignore_error("services/crypto/ratchet_sync_floor:vault", caught);
   }
 
-  if (
-    floor_owner() !== owner ||
-    unwritten_by_owner.get(owner) !== unwritten_vault_floors
-  ) {
-    return;
-  }
+  if (unwritten_by_owner.get(owner) !== unwritten_vault_floors) return;
+
+  const same_vault = floor_owner() === owner && get_vault_from_memory();
 
   for (const [conversation_id, value] of queued) {
-    if (value > read_vault_sync_floor(conversation_id)) {
+    if (!same_vault || value > read_vault_sync_floor(conversation_id)) {
       unwritten_vault_floors.set(
         conversation_id,
         Math.max(unwritten_vault_floors.get(conversation_id) ?? 0, value),
@@ -139,9 +140,16 @@ export async function flush_vault_sync_floors(): Promise<void> {
   }
 }
 
-export function forget_held_sync_floors(): void {
-  pending_by_owner.clear();
-  unwritten_by_owner.clear();
+export function forget_held_sync_floors(owner?: string): void {
+  if (owner === undefined) {
+    pending_by_owner.clear();
+    unwritten_by_owner.clear();
+
+    return;
+  }
+
+  pending_by_owner.delete(owner);
+  unwritten_by_owner.delete(owner);
 }
 
 function held_floor(conversation_id: string): number {

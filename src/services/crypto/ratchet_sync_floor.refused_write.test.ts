@@ -25,6 +25,8 @@ type Vault = { ratchet_sync_floors: Record<string, number> };
 const vault = vi.hoisted(() => ({
   current: { ratchet_sync_floors: {} } as Vault | null,
   owner: "account-a" as string | null,
+  last_owner: "account-a" as string | null,
+  during_write: null as (() => void) | null,
   refuse_writes: true,
   writes: 0,
   cleared: [] as ((event: { same_owner: boolean }) => void)[],
@@ -33,6 +35,7 @@ const vault = vi.hoisted(() => ({
 vi.mock("./memory_key_store", () => ({
   get_vault_from_memory: () => vault.current,
   get_vault_owner_id: () => vault.owner,
+  get_last_vault_owner_id: () => vault.last_owner,
   on_vault_cleared: (callback: (event: { same_owner: boolean }) => void) => {
     vault.cleared.push(callback);
 
@@ -43,6 +46,10 @@ vi.mock("./memory_key_store", () => ({
 vi.mock("./vault_cas_write", () => ({
   write_vault_merged: vi.fn(async ({ next }: { next: Vault }) => {
     vault.writes += 1;
+    const during_write = vault.during_write;
+
+    vault.during_write = null;
+    during_write?.();
     if (vault.refuse_writes) throw new Error("vault write refused");
     vault.current = next;
   }),
@@ -85,6 +92,7 @@ function clear_vault_like_the_app(): void {
 
 function unlock(owner: string): void {
   vault.owner = owner;
+  vault.last_owner = owner;
   vault.current = vault_for(owner);
 }
 
@@ -94,6 +102,7 @@ describe("the sync floor when its writes are refused", () => {
     vaults.clear();
     vault.refuse_writes = true;
     vault.writes = 0;
+    vault.during_write = null;
     unlock("account-a");
   });
 
@@ -161,5 +170,61 @@ describe("the sync floor when its writes are refused", () => {
     forget_held_sync_floors();
 
     expect(await read_sync_floor("conv-signed-out")).toBe(0);
+  });
+
+  it("keeps a floor whose first vault write is in flight during a lock", async () => {
+    await raise_sync_floor("conv-in-flight", 6);
+    vault.during_write = clear_vault_like_the_app;
+    await flush_vault_sync_floors();
+
+    unlock("account-a");
+
+    expect(await read_sync_floor("conv-in-flight")).toBe(6);
+  });
+
+  it("keeps a floor whose first vault write is in flight during an account switch", async () => {
+    await raise_sync_floor("conv-switched", 5);
+    vault.during_write = () => {
+      clear_vault_like_the_app();
+      unlock("account-b");
+    };
+    await flush_vault_sync_floors();
+
+    expect(await read_sync_floor("conv-switched")).toBe(0);
+
+    clear_vault_like_the_app();
+    unlock("account-a");
+
+    expect(await read_sync_floor("conv-switched")).toBe(5);
+  });
+
+  it("keeps a floor raised while the vault is locked for the locked account", async () => {
+    clear_vault_like_the_app();
+    await raise_sync_floor("conv-late", 4);
+
+    unlock("account-b");
+
+    expect(await read_sync_floor("conv-late")).toBe(0);
+
+    clear_vault_like_the_app();
+    unlock("account-a");
+
+    expect(await read_sync_floor("conv-late")).toBe(4);
+  });
+
+  it("forgets only the removed account's held floors", async () => {
+    await raise_sync_floor("conv-removed", 3);
+    clear_vault_like_the_app();
+    unlock("account-b");
+    await raise_sync_floor("conv-kept", 2);
+
+    forget_held_sync_floors("account-a");
+
+    expect(await read_sync_floor("conv-kept")).toBe(2);
+
+    clear_vault_like_the_app();
+    unlock("account-a");
+
+    expect(await read_sync_floor("conv-removed")).toBe(0);
   });
 });

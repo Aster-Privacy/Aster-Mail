@@ -50,6 +50,7 @@ import { clear_expanded_tags } from "@/services/expanded_tags_store";
 import { forget_totp_required } from "@/services/api/step_up_cache";
 import { forget_own_addresses } from "@/services/own_address_registry";
 import { revoke_post_quantum_grants } from "@/services/crypto/post_quantum_grant";
+import { forget_held_sync_floors } from "@/services/crypto/ratchet_sync_floor";
 import {
   holds_current_shared_session,
   shared_sign_in_withdrawn,
@@ -1323,6 +1324,7 @@ export async function remove_account(
   await clear_account_scoped_preferences_cache(account_id);
   await clear_account_scoped_contact_index();
   forget_own_addresses(account_id);
+  forget_held_sync_floors(account_id);
 
   return { removed: true, switched_to };
 }
