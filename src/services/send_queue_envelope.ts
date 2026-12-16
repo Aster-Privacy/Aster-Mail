@@ -21,6 +21,8 @@
 import { priority_headers } from "@/services/mail_priority";
 import DOMPurify from "dompurify";
 
+import { count_embedded_images } from "@/lib/embedded_images";
+
 import {
   array_to_base64,
   encrypt_envelope_with_bytes,
@@ -177,6 +179,8 @@ export async function create_sent_envelope(
     const folder_material = encoder.encode(vault.identity_key + "folder:sent");
     const folder_hash = await crypto.subtle.digest(HASH_ALG, folder_material);
 
+    const attachment_count =
+      (email.attachments?.length ?? 0) + count_embedded_images(email.body);
     const metadata: MailItemMetadata = {
       is_read: true,
       is_starred: false,
@@ -185,8 +189,8 @@ export async function create_sent_envelope(
       is_archived: false,
       is_spam: false,
       size_bytes: new TextEncoder().encode(email.body).length,
-      has_attachments: (email.attachments?.length ?? 0) > 0,
-      attachment_count: email.attachments?.length ?? 0,
+      has_attachments: attachment_count > 0,
+      attachment_count,
       message_ts: new Date().toISOString(),
       item_type: "sent",
     };
