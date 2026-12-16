@@ -958,4 +958,34 @@ describe("opening message for a new conversation", () => {
     expect(get_message_sender_identity("m1")).toBe("unverified");
     expect(result.saved).toBe(false);
   });
+
+  it("adopts a verified follow-up on a chain whose start stayed undecided", async () => {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+
+    restore(new Map());
+    const first = await send("first", sender_vault);
+    const second = await send("second", sender_vault);
+
+    restore(new Map());
+    clear_ratchet_verification_status();
+    h.vault = receiver_vault;
+    h.replay_claim = "unknown";
+
+    const opened = await settle(receive(first, receiver_vault, "m1"));
+
+    expect(opened).toBe("first");
+    expect(is_unauthenticated_plaintext(opened!, "m1")).toBe(true);
+    expect(stored_ratchet_states()).toHaveLength(0);
+
+    const followed = await settle(receive(second, receiver_vault, "m2"));
+
+    expect(followed).toBe("second");
+    expect(is_unauthenticated_plaintext(followed!, "m2")).toBe(false);
+    expect(get_message_sender_identity("m2")).toBe("verified");
+    expect(stored_ratchet_states().length).toBeGreaterThan(0);
+  });
 });

@@ -82,7 +82,11 @@ import {
   type SenderIdentityStatus,
 } from "./ratchet_verification_status";
 import { claim_rotation_notice } from "./rotation_notice";
-import { claim_bootstrap, type BootstrapClaim } from "./bootstrap_replay";
+import {
+  claim_bootstrap,
+  opening_stays_undecided,
+  type BootstrapClaim,
+} from "./bootstrap_replay";
 import {
   claim_lane_nonce,
   lookup_lane_sender_pin,
@@ -2092,7 +2096,7 @@ async function decrypt_ratchet_for_recipient(
   if (
     ratchet_origin === "bootstrap" &&
     (disputed ||
-      bootstrap_seen.claim === "unknown" ||
+      opening_stays_undecided(bootstrap_seen.claim, identity_status, data) ||
       (loaded_snapshot &&
         (bootstrap_seen.claim !== "first" ||
           session_already_on_chain(loaded_snapshot, data.header.dh_public))))
