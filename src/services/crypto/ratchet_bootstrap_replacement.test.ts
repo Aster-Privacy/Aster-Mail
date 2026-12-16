@@ -40,8 +40,29 @@ const h = vi.hoisted(() => ({
     late?: true;
   } | null,
   owner_check: "ok" as "ok" | "changed",
-  replay_claim: null as null | "unknown",
+  replay_claim: null as null | "unknown" | "disputed",
+  discarded: 0,
 }));
+
+vi.mock("@/services/crypto/ratchet_receive_io", async (import_original) => {
+  const actual =
+    await import_original<
+      typeof import("@/services/crypto/ratchet_receive_io")
+    >();
+
+  return {
+    ...actual,
+    discard_used_one_time_prekey: vi.fn(
+      async (
+        ...args: Parameters<typeof actual.discard_used_one_time_prekey>
+      ) => {
+        h.discarded += 1;
+
+        return actual.discard_used_one_time_prekey(...args);
+      },
+    ),
+  };
+});
 
 vi.mock("@/services/crypto/bootstrap_replay", async (import_original) => {
   const actual =
@@ -721,6 +742,35 @@ describe("bootstrap message for an established session", () => {
     }
   });
 
+  it("keeps the session and the one-time prekey when the opening record is disputed", async () => {
+    const { receiver_vault, sender_vault, sender_store, receiver_store } =
+      await establish();
+
+    restore(sender_store);
+    clear_local_ratchet_states();
+    const restarted = await send("disputed restart", sender_vault);
+
+    restore(receiver_store);
+    const before = JSON.stringify(stored_ratchet_states());
+
+    h.replay_claim = "disputed";
+    h.discarded = 0;
+
+    try {
+      const shown = await settle(
+        receive(restarted, receiver_vault, "m-disputed"),
+      );
+
+      expect(shown).toBe("disputed restart");
+      expect(is_unauthenticated_plaintext(shown!, "m-disputed")).toBe(true);
+      expect(get_message_sender_identity("m-disputed")).toBe("unverified");
+      expect(JSON.stringify(stored_ratchet_states())).toBe(before);
+      expect(h.discarded).toBe(0);
+    } finally {
+      h.replay_claim = null;
+    }
+  });
+
   it("replaces the session when the same identity starts a new chain", async () => {
     const { receiver_vault, sender_vault, sender_store, receiver_store } =
       await establish();
@@ -871,6 +921,32 @@ describe("opening message for a new conversation", () => {
       expect(result.saved).toBe(false);
     },
   );
+
+  it("discards the one-time prekey when it adopts a first session", async () => {
+    h.discarded = 0;
+
+    const result = await open_first(() => {
+      h.binding = "legacy";
+    });
+
+    expect(result.saved).toBe(true);
+    expect(h.discarded).toBe(1);
+  });
+
+  it("opens a disputed first session unverified and keeps its one-time prekey", async () => {
+    h.discarded = 0;
+
+    const result = await open_first(() => {
+      h.binding = "legacy";
+      h.replay_claim = "disputed";
+    });
+
+    expect(result.shown).toBe("first");
+    expect(result.unauthenticated).toBe(true);
+    expect(get_message_sender_identity("m1")).toBe("unverified");
+    expect(result.saved).toBe(false);
+    expect(h.discarded).toBe(0);
+  });
 
   it("adopts a first session whose replay check cannot decide but marks it unauthenticated", async () => {
     const result = await open_first(() => {

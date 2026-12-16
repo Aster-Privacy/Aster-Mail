@@ -153,8 +153,8 @@ import {
 import { fingerprint_from_hex } from "./handshake_keys/bundle_signing";
 import { opened_below_handshake_floor } from "./handshake_version_memory";
 import { note_persistent_downgrade } from "./handshake_keys/downgrade_marker";
+import { discard_opening_one_time_prekey } from "./opening_prekey";
 import {
-  discard_used_one_time_prekey,
   published_owner_fingerprint,
   responder_binding,
 } from "./ratchet_receive_io";
@@ -2108,7 +2108,7 @@ async function decrypt_ratchet_for_recipient(
         (bootstrap_seen.claim !== "first" ||
           session_already_on_chain(loaded_snapshot, data.header.dh_public))))
   ) {
-    await discard_used_one_time_prekey(data);
+    await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
 
     if (bootstrap_seen.claim === "unknown" || disputed) {
       record_message_sender_identity(message_key, "unverified");
@@ -2162,7 +2162,7 @@ async function decrypt_ratchet_for_recipient(
           ratchet.get_remote_identity_key(),
         )))
   ) {
-    await discard_used_one_time_prekey(data);
+    await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
     record_message_sender_identity(message_key, "unverified");
     mark_unauthenticated_plaintext(plaintext, message_key);
 
@@ -2203,7 +2203,7 @@ async function decrypt_ratchet_for_recipient(
   }
 
   if (ratchet_origin === "bootstrap") {
-    await discard_used_one_time_prekey(data);
+    await discard_opening_one_time_prekey(data, bootstrap_seen.claim);
 
     const remote_identity_key = ratchet.get_remote_identity_key();
 
@@ -2315,7 +2315,7 @@ async function trusted_lane_plaintext(
   };
 }
 
-export { discard_used_one_time_prekey };
+export { discard_used_one_time_prekey } from "./ratchet_receive_io";
 export {
   escrow_account_bound,
   plausible_server_sent_at,
