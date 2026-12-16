@@ -30,6 +30,7 @@ import {
   note_lane_key_present,
 } from "./ratchet_lane_key_loss";
 import { fetch_recipient_lane_key } from "./ratchet_lane_key_store";
+import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import {
   seal_recovery_lane,
   RecoveryLaneSenderKeyMissingError,
@@ -72,8 +73,8 @@ export async function adopt_server_state_before_send(
     ratchet.adopt_state(
       merge_ratchet_states(local, server.state, server.versioned),
     );
-  } catch {
-    return;
+  } catch (error) {
+    if (error instanceof RatchetLookupUnavailableError) throw error;
   }
 }
 

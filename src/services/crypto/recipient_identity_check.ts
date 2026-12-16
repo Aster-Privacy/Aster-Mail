@@ -143,6 +143,7 @@ async function snapshot_recipient_identity(
     if (
       pins_unsettled ||
       owner_changed ||
+      (pinned_owner !== null && owner_public_key === null) ||
       pins.flagged ||
       directory_rejected ||
       (!resolved?.scoped &&

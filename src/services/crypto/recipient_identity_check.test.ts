@@ -368,12 +368,31 @@ describe("get_recipient_identity_status", () => {
   });
 
   it("does not treat an unknown signer as untrusted", async () => {
-    h.pinned_owner = "fp:owner";
+    h.pinned = "key-one";
     h.identity = published_identity("key-one");
     h.verdict = "unknown";
 
     expect(await get_recipient_identity_status("alice@astermail.org")).toBe(
       "unchanged",
+    );
+  });
+
+  it("reports untrusted when a pinned owner key is no longer served", async () => {
+    h.pinned = "key-one";
+    h.pinned_owner = "fp:owner";
+    h.identity = published_identity("key-one");
+    h.verdict = "unknown";
+
+    expect(await get_recipient_identity_status("alice@astermail.org")).toBe(
+      "untrusted",
+    );
+  });
+
+  it("reports untrusted when a pinned owner key is withheld and the bundle is gone", async () => {
+    h.pinned_owner = "fp:owner";
+
+    expect(await get_recipient_identity_status("alice@astermail.org")).toBe(
+      "untrusted",
     );
   });
 

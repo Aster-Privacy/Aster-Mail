@@ -28,7 +28,10 @@ import {
   is_internal_recipient,
   use_recipient_classification,
 } from "@/services/recipient_classification";
-import { acknowledge_identity_change } from "@/services/crypto/ratchet_identity_pin";
+import {
+  acknowledge_identity_change,
+  lookup_identity_pin_record,
+} from "@/services/crypto/ratchet_identity_pin";
 import {
   get_recipient_identity_status,
   type RecipientIdentityStatus,
@@ -94,6 +97,29 @@ interface ChangedRecipient {
     | "downgraded"
     | "lane_dropped";
   change?: HandshakeChangeKind;
+  shown_fingerprint?: string | null;
+}
+
+async function shown_pin_fingerprint(
+  email: string,
+  status: RecipientIdentityStatus,
+): Promise<string | null> {
+  if (status !== "rotated") return null;
+
+  const record = await Promise.resolve()
+    .then(() => lookup_identity_pin_record(email))
+    .catch(() => "unreadable" as const);
+
+  return record && record !== "unreadable" ? record.fingerprint : null;
+}
+
+async function identity_status_with_pin(email: string) {
+  const status = await get_recipient_identity_status(email);
+
+  return {
+    status,
+    shown_fingerprint: await shown_pin_fingerprint(email, status),
+  };
 }
 
 const CHANGE_MESSAGE_KEYS = {
@@ -152,7 +178,7 @@ export function RecipientIdentityNotice({
     Promise.all(
       candidates.map(async (email) => ({
         email,
-        status: await get_recipient_identity_status(email),
+        ...(await identity_status_with_pin(email)),
         downgraded: await restore_handshake_downgrade(email),
       })),
     )
@@ -166,7 +192,14 @@ export function RecipientIdentityNotice({
               : [];
 
             if (entry.status !== "unchanged") {
-              return [{ email: entry.email, status: entry.status }, ...lane];
+              return [
+                {
+                  email: entry.email,
+                  status: entry.status,
+                  shown_fingerprint: entry.shown_fingerprint,
+                },
+                ...lane,
+              ];
             }
 
             return entry.downgraded
@@ -298,7 +331,7 @@ export function RecipientIdentityNotice({
           : "status"
       }
     >
-      {visible.map(({ email, status, change }) =>
+      {visible.map(({ email, status, change, shown_fingerprint }) =>
         status === "retired" ? (
           <div
             key={`${status}:${email}`}
@@ -400,7 +433,10 @@ export function RecipientIdentityNotice({
                   return;
                 }
 
-                acknowledge_identity_change(email).catch(() => undefined);
+                acknowledge_identity_change(
+                  email,
+                  shown_fingerprint ?? null,
+                ).catch(() => undefined);
               }}
             >
               {t("common.dismiss")}

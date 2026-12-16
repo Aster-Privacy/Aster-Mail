@@ -32,6 +32,7 @@ import {
   type AddressEntryKeys,
 } from "./crypto/address_identity_entry";
 import { ensure_ratchet_keys } from "./crypto/ensure_ratchet_keys";
+import { with_remembered_post_quantum } from "./crypto/post_quantum_floor_status";
 import type { IdentityPinPresence } from "./crypto/ratchet_identity_pin";
 import type { PrekeyBundle } from "./crypto/x3dh";
 import {
@@ -220,15 +221,26 @@ export async function check_post_quantum_status(
 
     if (!username) {
       coverage.missing.push(recipient);
+
+      if (
+        (await with_remembered_post_quantum(recipient, "unsupported")) ===
+        "downgraded"
+      ) {
+        coverage.downgraded.push(recipient);
+      }
+
       continue;
     }
 
     try {
-      const status = await recipient_post_quantum_status(
-        ratchet_sender,
+      const status = await with_remembered_post_quantum(
         recipient,
-        username,
-        coverage.identities,
+        await recipient_post_quantum_status(
+          ratchet_sender,
+          recipient,
+          username,
+          coverage.identities,
+        ),
       );
 
       if (status === "supported") continue;

@@ -43,6 +43,10 @@ import {
   split_ratchet_state_payload,
   type RatchetStateHeader,
 } from "./ratchet_state_container";
+import {
+  is_lookup_unsettled,
+  RatchetLookupUnavailableError,
+} from "./ratchet_lookup_outcome";
 import { raise_sync_counter, read_sync_counter } from "./ratchet_sync_counter";
 import { raise_sync_floor, read_sync_floor } from "./ratchet_sync_floor";
 import { RATCHET_SYNC_SEALED_PREFIX } from "./storage_key_names";
@@ -64,6 +68,13 @@ import { trim_map_to_size } from "@/lib/bounded_map";
 const API_BASE = "/crypto/v1/ratchet";
 
 const NOT_FOUND_TTL_MS = 5 * 60 * 1000;
+
+export class RatchetStateLookupUnavailableError extends RatchetLookupUnavailableError {
+  constructor() {
+    super();
+    this.name = "RatchetStateLookupUnavailableError";
+  }
+}
 
 export class RatchetStateUnreadableError extends Error {
   constructor() {
@@ -797,6 +808,10 @@ async function fetch_server_state_record(
   }
 
   if (response.error || !response.data) {
+    if (is_lookup_unsettled(response)) {
+      throw new RatchetStateLookupUnavailableError();
+    }
+
     throw new Error(response.error || "Failed to load ratchet state");
   }
 
