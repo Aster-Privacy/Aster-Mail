@@ -46,6 +46,7 @@ import {
 import { raise_sync_counter, read_sync_counter } from "./ratchet_sync_counter";
 import { raise_sync_floor, read_sync_floor } from "./ratchet_sync_floor";
 import { RATCHET_SYNC_SEALED_PREFIX } from "./storage_key_names";
+import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
 import {
   ratchet_sync_writes_bound,
   vault_requires_bound_state,
@@ -501,6 +502,12 @@ async function seal_state_for_server(
   return { ...sealed, sync_version };
 }
 
+const handed_off_syncs = new WeakSet<DoubleRatchet>();
+
+export function hand_off_sync(ratchet: DoubleRatchet): void {
+  handed_off_syncs.add(ratchet);
+}
+
 const sync_locks = new Map<string, Promise<number>>();
 const sync_lock_owners = new Map<string, symbol>();
 const known_server_versions = new Map<string, number>();
@@ -730,6 +737,11 @@ export async function sync_ratchet_to_server(
   server_version?: number,
 ): Promise<number> {
   const conversation_id = ratchet.get_conversation_id();
+
+  if (handed_off_syncs.has(ratchet)) {
+    return known_server_versions.get(conversation_id) ?? 0;
+  }
+
   const pending = sync_locks.get(conversation_id);
 
   const run = (async () => {
@@ -935,6 +947,67 @@ interface SyncResult {
   errors: Array<{ conversation_id: string; error: string }>;
 }
 
+async function sync_one_conversation(
+  conversation_id: string,
+  server_info: ListedRatchetState | undefined,
+  encryption_key: RatchetSyncKey,
+  result: SyncResult,
+): Promise<void> {
+  const local_ratchet = await load_ratchet_state(conversation_id);
+
+  if (!local_ratchet) {
+    if (!server_info) return;
+
+    const loaded = await load_listed_ratchet_state(server_info, encryption_key);
+
+    if (loaded) {
+      loaded.ratchet.mark_synced();
+      await save_ratchet_state(loaded.ratchet);
+      result.synced.push(conversation_id);
+    }
+
+    return;
+  }
+
+  if (!server_info) {
+    await sync_ratchet_to_server(local_ratchet, encryption_key);
+    local_ratchet.mark_synced();
+    await save_ratchet_state(local_ratchet);
+    result.synced.push(conversation_id);
+  } else if (local_ratchet.is_dirty_since_sync()) {
+    try {
+      if (server_info.encrypted_state && server_info.state_nonce) {
+        await absorb_or_refuse_overwrite(local_ratchet, encryption_key, {
+          encrypted_state: server_info.encrypted_state,
+          state_nonce: server_info.state_nonce,
+        });
+      }
+      await sync_ratchet_to_server(
+        local_ratchet,
+        encryption_key,
+        server_info.version,
+      );
+      local_ratchet.mark_synced();
+      await save_ratchet_state(local_ratchet);
+      result.synced.push(conversation_id);
+    } catch {
+      result.conflicts.push(conversation_id);
+    }
+  } else if (server_info.version > local_ratchet.get_state_version()) {
+    const absorbed = await absorb_listed_into_local(
+      local_ratchet,
+      server_info,
+      encryption_key,
+    );
+
+    if (absorbed) {
+      absorbed.mark_synced();
+      await save_ratchet_state(absorbed);
+      result.synced.push(conversation_id);
+    }
+  }
+}
+
 export async function sync_all_ratchet_states(
   encryption_key: RatchetSyncKey,
 ): Promise<SyncResult> {
@@ -949,81 +1022,20 @@ export async function sync_all_ratchet_states(
     const local_states = await import("./ratchet_state_store").then((m) =>
       m.list_ratchet_conversations(),
     );
+    const conversation_ids = [
+      ...new Set([...local_states, ...server_map.keys()]),
+    ];
 
-    for (const conversation_id of local_states) {
+    for (const conversation_id of conversation_ids) {
       try {
-        const local_ratchet = await load_ratchet_state(conversation_id);
-
-        if (!local_ratchet) continue;
-
-        const server_info = server_map.get(conversation_id);
-
-        if (!server_info) {
-          await sync_ratchet_to_server(local_ratchet, encryption_key);
-          local_ratchet.mark_synced();
-          await save_ratchet_state(local_ratchet);
-          result.synced.push(conversation_id);
-        } else if (local_ratchet.is_dirty_since_sync()) {
-          try {
-            if (server_info.encrypted_state && server_info.state_nonce) {
-              await absorb_or_refuse_overwrite(local_ratchet, encryption_key, {
-                encrypted_state: server_info.encrypted_state,
-                state_nonce: server_info.state_nonce,
-              });
-            }
-            await sync_ratchet_to_server(
-              local_ratchet,
-              encryption_key,
-              server_info.version,
-            );
-            local_ratchet.mark_synced();
-            await save_ratchet_state(local_ratchet);
-            result.synced.push(conversation_id);
-          } catch {
-            result.conflicts.push(conversation_id);
-          }
-        } else if (server_info.version > local_ratchet.get_state_version()) {
-          try {
-            const absorbed = await absorb_listed_into_local(
-              local_ratchet,
-              server_info,
-              encryption_key,
-            );
-
-            if (absorbed) {
-              absorbed.mark_synced();
-              await save_ratchet_state(absorbed);
-              result.synced.push(conversation_id);
-            }
-          } catch (e) {
-            result.errors.push({
-              conversation_id,
-              error: user_facing_error(e, "Unknown error"),
-            });
-          }
-        }
-
-        server_map.delete(conversation_id);
-      } catch (e) {
-        result.errors.push({
-          conversation_id,
-          error: user_facing_error(e, "Unknown error"),
-        });
-      }
-    }
-
-    for (const [conversation_id, server_info] of server_map) {
-      try {
-        const loaded = await load_listed_ratchet_state(
-          server_info,
-          encryption_key,
+        await run_serialized_for_conversation(conversation_id, () =>
+          sync_one_conversation(
+            conversation_id,
+            server_map.get(conversation_id),
+            encryption_key,
+            result,
+          ),
         );
-
-        if (loaded) {
-          loaded.ratchet.mark_synced();
-          await save_ratchet_state(loaded.ratchet);
-          result.synced.push(conversation_id);
-        }
       } catch (e) {
         result.errors.push({
           conversation_id,

@@ -567,7 +567,7 @@ async function opens_under(
 function replace_if_unchanged(
   db: IDBDatabase,
   key: string,
-  expected: EncryptedEntry,
+  expected: EncryptedEntry | null,
   sealed: EncryptedEntry,
 ): Promise<boolean> {
   return new Promise((resolve, reject) => {
@@ -585,7 +585,11 @@ function replace_if_unchanged(
     request.onsuccess = () => {
       const live = request.result as EncryptedEntry | undefined;
 
-      if (!live || !same_stored_entry(live, expected)) return;
+      const unchanged = expected
+        ? !!live && same_stored_entry(live, expected)
+        : !live;
+
+      if (!unchanged) return;
 
       store.put(sealed, key);
       replaced = true;
@@ -623,6 +627,34 @@ async function rewrap_entry(
   return (await replace_if_unchanged(db, key, entry, sealed))
     ? "rewrapped"
     : "changed";
+}
+
+const MAX_UPDATE_ATTEMPTS = 8;
+
+export class EncryptedUpdateContentionError extends Error {
+  constructor() {
+    super("Stored entry kept changing during update");
+    this.name = "EncryptedUpdateContentionError";
+  }
+}
+
+export async function encrypted_update<T>(
+  key: string,
+  build: (current: T | null) => unknown,
+  _storage_key: CryptoKey,
+): Promise<void> {
+  for (let attempt = 0; attempt < MAX_UPDATE_ATTEMPTS; attempt++) {
+    const snapshot = await read_raw_entry(key);
+    const current = snapshot ? await open_entry<T>(key, snapshot) : null;
+    const sealed = await seal_entry(key, build(current));
+    const replaced = await with_connection((db) =>
+      replace_if_unchanged(db, key, snapshot, sealed),
+    );
+
+    if (replaced) return;
+  }
+
+  throw new EncryptedUpdateContentionError();
 }
 
 export async function rewrap_legacy_entries(): Promise<LegacyRewrapCounts> {

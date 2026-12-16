@@ -37,6 +37,17 @@ vi.mock("./storage_key_names", async (original) => ({
       h.keys.push(key);
     },
   ),
+  scoped_update: vi.fn(
+    async (
+      _prefix: string,
+      _uid: string | null,
+      _rest: string,
+      _build: unknown,
+      key: CryptoKey,
+    ) => {
+      h.keys.push(key);
+    },
+  ),
 }));
 
 vi.mock("./encrypted_storage", () => ({
