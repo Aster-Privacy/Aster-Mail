@@ -327,7 +327,9 @@ describe("recipient bundle trust", () => {
 
     h.seal_fails = true;
 
-    expect(await send(h.vault as EncryptedVault)).toBeNull();
+    await expect(send(h.vault as EncryptedVault)).rejects.toMatchObject({
+      name: "RatchetSendIncompleteError",
+    });
 
     const counters = [...h.store.values()]
       .map((value) => value as { state?: { send_message_number?: number } })

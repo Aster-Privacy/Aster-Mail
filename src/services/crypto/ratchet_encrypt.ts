@@ -84,14 +84,13 @@ import {
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
-import { StaleRatchetStateError, sync_ratchet_to_server } from "./ratchet_sync";
+import { sync_ratchet_to_server } from "./ratchet_sync";
+import { throw_if_send_must_fail_closed } from "./ratchet_send_failure";
 import {
   KeyPinUnavailableError,
-  LaneKeyRecordRefusedError,
   PublishedEntryMissingError,
   RecipientPinUnreadableError,
   RecipientKeyUntrustedError,
-  RecoveryLaneUnavailableError,
   type RatchetRecipientData,
 } from "./ratchet_types";
 import {
@@ -129,13 +128,9 @@ import {
   commit_bundle_owner_pin,
   commit_owner_pin_on_reuse,
 } from "./ratchet_owner_pin_reuse";
-import {
-  RatchetLookupUnavailableError,
-  null_unless_unavailable,
-} from "./ratchet_lookup_outcome";
+import { null_unless_unavailable } from "./ratchet_lookup_outcome";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
-import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 
 export async function encrypt_for_ratchet_recipient(
   sender_email: string,
@@ -561,6 +556,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       (recipient_email ?? recipient_username).toLowerCase(),
       local_bundle,
     );
+  let state_committed = false;
 
   try {
     if (!sender_identity) {
@@ -922,6 +918,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
     }
 
     await save_ratchet_state(ratchet);
+    state_committed = true;
 
     let recovery: RecoveryLaneData | undefined;
     const lane_message_key = array_to_base64_bytes(message_key);
@@ -989,17 +986,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
 
     return recipient_data;
   } catch (err) {
-    if (
-      err instanceof RecoveryLaneUnavailableError ||
-      err instanceof LaneKeyRecordRefusedError ||
-      err instanceof RecipientKeyUntrustedError ||
-      err instanceof KeyPinUnavailableError ||
-      err instanceof RatchetLookupUnavailableError ||
-      err instanceof StaleRatchetStateError ||
-      is_crypto_module_load_error(err)
-    ) {
-      throw err;
-    }
+    throw_if_send_must_fail_closed(err, state_committed);
 
     if (import.meta.env.DEV) {
       console.warn("ratchet encrypt failed; routing via PGP fallback", err);

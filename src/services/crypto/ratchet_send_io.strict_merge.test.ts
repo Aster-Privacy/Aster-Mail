@@ -424,6 +424,20 @@ describe("adopting the synced state before a send", () => {
       expect(mock_get).not.toHaveBeenCalled();
     });
 
+    it("waits for the sync key after unlock before it seals", async () => {
+      vi.mocked(get_sync_encryption_key).mockResolvedValue(null);
+      vi.mocked(wait_for_sync_encryption_key).mockResolvedValue(key);
+      mock_get.mockResolvedValue(await server_copy(key, conv, 5));
+
+      const ratchet = local_ratchet();
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).resolves.toBeUndefined();
+      expect(wait_for_sync_encryption_key).toHaveBeenCalledTimes(1);
+      expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    });
+
     it("fails the send when an older copy follows this device's failed upload", async () => {
       counters.set(RATCHET_SYNC_SEALED_PREFIX + conv, 6);
       mock_get.mockResolvedValue(await server_copy(key, conv, 4));
@@ -449,12 +463,29 @@ describe("adopting the synced state before a send", () => {
       ).resolves.toBeUndefined();
     });
 
-    it("still fails the send when the lookup is unavailable", async () => {
+    it("keeps sending on the local state when the lookup stays unavailable", async () => {
       mock_get.mockResolvedValue({ error: "Unavailable", status: 503 });
 
+      const ratchet = local_ratchet();
+
       await expect(
-        send_io.adopt_server_state_before_send(conv, local_ratchet()),
-      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).resolves.toBeUndefined();
+      expect(mock_get).toHaveBeenCalledTimes(3);
+      expect(ratchet.adopt_state).not.toHaveBeenCalled();
+    });
+
+    it("merges a copy that appears once the lookup recovers", async () => {
+      mock_get
+        .mockResolvedValueOnce({ error: "Timeout", code: "TIMEOUT_ERROR" })
+        .mockResolvedValueOnce(await server_copy(key, conv, 1));
+
+      const ratchet = local_ratchet();
+
+      await send_io.adopt_server_state_before_send(conv, ratchet);
+
+      expect(mock_get).toHaveBeenCalledTimes(2);
+      expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
     });
   });
 

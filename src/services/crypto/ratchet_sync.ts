@@ -927,13 +927,7 @@ export async function confirm_server_state_for_send(
   ratchet: DoubleRatchet,
 ): Promise<ServerStateRead | null> {
   if ((await read_sync_floor(conversation_id)) === 0) {
-    try {
-      return await load_ratchet_for_merge(conversation_id, encryption_key);
-    } catch (error) {
-      if (error instanceof RatchetLookupUnavailableError) throw error;
-
-      return null;
-    }
+    return read_unconfirmed_conversation(conversation_id, encryption_key);
   }
 
   not_found_cache.delete(conversation_id);
@@ -958,6 +952,27 @@ export async function confirm_server_state_for_send(
   if (!read) throw new RatchetStateMissingError();
 
   return read;
+}
+
+const UNCONFIRMED_LOOKUP_RETRY_DELAYS_MS = [250, 750];
+
+async function read_unconfirmed_conversation(
+  conversation_id: string,
+  encryption_key: RatchetSyncKey,
+): Promise<ServerStateRead | null> {
+  for (const delay of [...UNCONFIRMED_LOOKUP_RETRY_DELAYS_MS, null]) {
+    try {
+      return await load_ratchet_for_merge(conversation_id, encryption_key);
+    } catch (error) {
+      if (!(error instanceof RatchetLookupUnavailableError) || delay === null) {
+        return null;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+
+  return null;
 }
 
 export async function confirm_without_sync_key(
@@ -1236,5 +1251,3 @@ export async function derive_ratchet_sync_key(
     user_id,
   };
 }
-
-export { StaleRatchetStateError } from "./ratchet_state_revision";

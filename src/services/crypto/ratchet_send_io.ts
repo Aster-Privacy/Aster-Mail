@@ -88,10 +88,13 @@ async function local_fingerprint(ratchet: DoubleRatchet): Promise<string> {
   return array_to_base64(new Uint8Array(digest));
 }
 
-async function needs_sync_key(conversation_id: string): Promise<boolean> {
+async function needs_sync_key(
+  conversation_id: string,
+  holds_state: boolean,
+): Promise<boolean> {
   return (
     (await read_sync_floor(conversation_id)) > 0 &&
-    Boolean(await stored_ratchet_or_null(conversation_id))
+    (holds_state || Boolean(await stored_ratchet_or_null(conversation_id)))
   );
 }
 
@@ -101,6 +104,21 @@ async function sync_key_or_null(): Promise<RatchetSyncKey | null> {
   } catch {
     return null;
   }
+}
+
+async function sync_key_for_send(
+  conversation_id: string,
+  loaded: RatchetSyncKey | null,
+  holds_state = false,
+): Promise<RatchetSyncKey | null> {
+  if (loaded) return loaded;
+  if (!(await needs_sync_key(conversation_id, holds_state))) return null;
+
+  const waited = await wait_for_sync_encryption_key().catch(() => null);
+
+  if (!waited) throw new RatchetStateUnconfirmedError();
+
+  return waited;
 }
 
 export async function preflight_server_state(
@@ -120,15 +138,11 @@ export async function preflight_server_state(
       recipient,
     );
 
-    if (!sync_key) {
-      if (!(await needs_sync_key(conversation_id))) continue;
+    const key = await sync_key_for_send(conversation_id, sync_key);
 
-      sync_key = await wait_for_sync_encryption_key().catch(() => null);
+    if (!key) continue;
 
-      if (!sync_key) throw new RatchetStateUnconfirmedError();
-    }
-
-    const key = sync_key;
+    sync_key = key;
 
     await run_serialized_for_conversation(conversation_id, async () => {
       const local = await stored_ratchet_or_null(conversation_id);
@@ -166,7 +180,11 @@ async function server_state_for_send(
     return preflight.read;
   }
 
-  const sync_key = await sync_key_or_null();
+  const sync_key = await sync_key_for_send(
+    conversation_id,
+    await sync_key_or_null(),
+    true,
+  );
 
   if (!sync_key) return confirm_without_sync_key(conversation_id);
 

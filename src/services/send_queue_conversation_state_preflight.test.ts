@@ -30,6 +30,7 @@ import { SendError } from "./send_queue_types";
 import { BundleUnreadableError } from "./crypto/bundle_decode";
 import { CrossTabLockTimeoutError } from "./crypto/ratchet_cross_tab_lock";
 import { StaleRatchetStateError } from "./crypto/ratchet_state_revision";
+import { RatchetSendIncompleteError } from "./crypto/ratchet_send_failure";
 
 const h = vi.hoisted(() => ({
   pgp_calls: [] as string[][],
@@ -214,6 +215,46 @@ describe("a send whose conversation state cannot be confirmed", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("asks to send again when the saved state keeps changing underneath", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    h.ratchet_error = new StaleRatchetStateError();
+
+    try {
+      const sent = encrypt_for_recipients(
+        "body",
+        [FIRST],
+        "me@astermail.org",
+        issue_post_quantum_grant([], {}),
+      ).catch((err: unknown) => err);
+
+      await vi.runAllTimersAsync();
+
+      const error = await sent;
+
+      expect(error).toBeInstanceOf(SendError);
+      expect((error as SendError).message).toMatch(
+        /updated this conversation while you were sending/,
+      );
+      expect(h.pgp_calls).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("fails without a classical copy when a seal stops after the state advanced", async () => {
+    h.ratchet_error = new RatchetSendIncompleteError();
+
+    const error = await encrypt_for_recipients(
+      "body",
+      [FIRST],
+      "me@astermail.org",
+      issue_post_quantum_grant([], {}),
+    ).catch((err: unknown) => err);
+
+    expect(error).toBeInstanceOf(SendError);
+    expect(h.pgp_calls).toEqual([]);
   });
 
   it.each([

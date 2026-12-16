@@ -12038,6 +12038,8 @@ export const pt_br = {
       "A chave de criptografia salva de um destinatário não pode ser lida neste dispositivo, então a mensagem não foi enviada. Para enviá-la, confirme a chave com essa pessoa por outro meio e escolha Confiar na nova chave.",
     conversation_state_unconfirmed:
       "Não foi possível confirmar o estado de criptografia mais recente desta conversa, então a mensagem não foi enviada. Verifique sua conexão e tente novamente. Seu rascunho foi salvo.",
+    conversation_state_busy:
+      "Outra janela ou dispositivo atualizou esta conversa durante o envio, então a mensagem não foi enviada. Tente enviar novamente. Seu rascunho foi salvo.",
     recipient_bundle_unreadable:
       "Não foi possível ler as chaves de criptografia publicadas de um destinatário, então a mensagem não foi enviada. Tente novamente mais tarde. Seu rascunho foi salvo.",
     conversation_state_missing:

@@ -12125,6 +12125,8 @@ export const de = {
       "Der gespeicherte Verschlüsselungsschlüssel eines Empfängers kann auf diesem Gerät nicht gelesen werden, daher wurde die Nachricht nicht gesendet. Bestätigen Sie den Schlüssel auf anderem Weg und wählen Sie dann „Neuem Schlüssel vertrauen“.",
     conversation_state_unconfirmed:
       "Der aktuelle Verschlüsselungsstatus dieser Unterhaltung konnte nicht bestätigt werden, daher wurde die Nachricht nicht gesendet. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Ihr Entwurf ist gespeichert.",
+    conversation_state_busy:
+      "Ein anderes Fenster oder Gerät hat diese Unterhaltung während des Sendens aktualisiert, daher wurde die Nachricht nicht gesendet. Senden Sie sie erneut. Ihr Entwurf ist gespeichert.",
     recipient_bundle_unreadable:
       "Die veröffentlichten Verschlüsselungsschlüssel eines Empfängers konnten nicht gelesen werden, daher wurde die Nachricht nicht gesendet. Versuchen Sie es später erneut. Ihr Entwurf ist gespeichert.",
     conversation_state_missing:

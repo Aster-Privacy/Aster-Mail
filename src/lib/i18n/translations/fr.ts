@@ -12128,6 +12128,8 @@ export const fr = {
       "La clé de chiffrement enregistrée d'un destinataire est illisible sur cet appareil, le message n'a donc pas été envoyé. Pour l'envoyer, confirmez la clé avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
     conversation_state_unconfirmed:
       "Impossible de confirmer le dernier état de chiffrement de cette conversation, le message n'a donc pas été envoyé. Vérifiez votre connexion et réessayez. Votre brouillon est enregistré.",
+    conversation_state_busy:
+      "Une autre fenêtre ou un autre appareil a mis à jour cette conversation pendant l'envoi, le message n'a donc pas été envoyé. Renvoyez-le. Votre brouillon est enregistré.",
     recipient_bundle_unreadable:
       "Impossible de lire les clés de chiffrement publiées d'un destinataire, le message n'a donc pas été envoyé. Réessayez plus tard. Votre brouillon est enregistré.",
     conversation_state_missing:

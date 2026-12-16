@@ -49,7 +49,26 @@ const h = vi.hoisted(() => ({
   failed_writes: 0,
   retired_cipher: null as Uint8Array | null,
   retired_plaintext: null as Uint8Array | null,
+  state_lookup_status: null as number | null,
+  state_lookups: 0,
+  seal_fails: false,
 }));
+
+vi.mock("@/services/crypto/ratchet_send_io", async (import_original) => {
+  const original =
+    await import_original<typeof import("@/services/crypto/ratchet_send_io")>();
+
+  return {
+    ...original,
+    seal_lane_with_heal: vi.fn(
+      async (...args: Parameters<typeof original.seal_lane_with_heal>) => {
+        if (h.seal_fails) throw new Error("lane seal failed");
+
+        return original.seal_lane_with_heal(...args);
+      },
+    ),
+  };
+});
 
 vi.mock("@/services/crypto/legacy_keks", async (import_original) => {
   const original =
@@ -125,6 +144,12 @@ vi.mock("@/services/api/client", () => ({
       }
 
       if (url.includes("/state/")) {
+        h.state_lookups += 1;
+
+        if (h.state_lookup_status) {
+          return { error: "Unavailable", status: h.state_lookup_status };
+        }
+
         if (h.serve_state && h.server_state) {
           return { data: { ...h.server_state } };
         }
@@ -286,6 +311,9 @@ describe("multi-device send collision avoidance", () => {
     h.failed_writes = 0;
     h.retired_cipher = null;
     h.retired_plaintext = null;
+    h.state_lookup_status = null;
+    h.state_lookups = 0;
+    h.seal_fails = false;
   });
 
   it("a stale device adopts the synced send chain instead of reusing a message key", async () => {
@@ -335,6 +363,63 @@ describe("multi-device send collision avoidance", () => {
 
     expect(first.data.header.message_number).toBe(0);
     expect(second.data.header.message_number).toBe(1);
+  });
+
+  it("keeps the encrypted send on local state when an unconfirmed lookup stays unavailable", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+    h.accept_writes = false;
+    h.state_lookup_status = 503;
+
+    const first = await send("offline first", sender_vault);
+
+    h.state_lookups = 0;
+
+    const second = await send("second during an outage", sender_vault);
+
+    expect(first.data.header.message_number).toBe(0);
+    expect(second.data.header.message_number).toBe(1);
+    expect(h.state_lookups).toBeGreaterThanOrEqual(3);
+
+    h.state_lookup_status = null;
+    h.serve_state = false;
+    h.store.clear();
+
+    expect(await receive(first.envelope, recipient_vault)).toBe(
+      "offline first",
+    );
+    expect(await receive(second.envelope, recipient_vault)).toBe(
+      "second during an outage",
+    );
+  });
+
+  it("fails closed instead of falling back once the advanced state is saved", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+
+    await send("first", sender_vault);
+    h.seal_fails = true;
+    h.vault = sender_vault;
+
+    await expect(
+      encrypt_for_ratchet_recipient(
+        SENDER,
+        RECIPIENT,
+        "recipient",
+        "second",
+        sender_vault,
+      ),
+    ).rejects.toMatchObject({ name: "RatchetSendIncompleteError" });
+
+    h.seal_fails = false;
+
+    const third = await send("third", sender_vault);
+
+    expect(third.data.header.message_number).toBe(2);
   });
 
   it("stops sending when the server hides a copy it confirmed", async () => {

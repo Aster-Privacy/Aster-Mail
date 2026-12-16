@@ -10711,6 +10711,7 @@ export interface ErrorTranslations {
   sent_copy_keys_missing: string;
   recipient_lane_key_refused: string;
   conversation_state_unconfirmed: string;
+  conversation_state_busy: string;
   recipient_bundle_unreadable: string;
   conversation_state_missing: string;
   key_trust_check_failed: string;

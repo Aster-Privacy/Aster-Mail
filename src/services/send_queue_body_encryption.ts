@@ -70,6 +70,8 @@ import {
 } from "./crypto/ratchet_types";
 import { HandshakeFloorRefusedError } from "./crypto/handshake_version_memory";
 import { CrossTabLockTimeoutError } from "./crypto/ratchet_cross_tab_lock";
+import { StaleRatchetStateError } from "./crypto/ratchet_state_revision";
+import { RatchetSendIncompleteError } from "./crypto/ratchet_send_failure";
 import { retry_on_ratchet_lock_timeout } from "./send_queue_ratchet_lock_retry";
 import { find_consent_mismatches } from "./crypto/post_quantum_consent_binding";
 import {
@@ -169,7 +171,17 @@ function map_ratchet_error(err: unknown): unknown {
     );
   }
 
-  if (err instanceof CrossTabLockTimeoutError) {
+  if (err instanceof StaleRatchetStateError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.conversation_state_busy,
+    );
+  }
+
+  if (
+    err instanceof CrossTabLockTimeoutError ||
+    err instanceof RatchetSendIncompleteError
+  ) {
     return create_error(
       "encryption_failed",
       get_active_translations().common.something_went_wrong_try_again,
