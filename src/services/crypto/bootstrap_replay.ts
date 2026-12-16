@@ -305,6 +305,10 @@ function adopt_legacy(
   };
 }
 
+function owners_disagree(entries: readonly LaneReplayEntry[]): boolean {
+  return new Set(entries.map((entry) => entry.m)).size > 1;
+}
+
 export function claim_bootstrap_record(
   stored: unknown,
   keys: string | readonly string[],
@@ -336,38 +340,24 @@ export function claim_bootstrap_record(
     };
   }
 
-  for (const old_key of legacy) {
-    const old = normalized.e.find((entry) => entry.k === old_key);
+  const old_entries = normalized.e.filter((entry) => legacy.includes(entry.k));
 
-    if (old) {
-      return adopt_legacy(
-        normalized,
-        filter,
-        key,
-        old.m,
-        old.t,
-        old.m === message ? "same_message" : "replayed",
-        may_evict,
-      );
-    }
+  if (owners_disagree(old_entries)) {
+    return { claim: "replayed", record: current, changed: false };
   }
 
-  for (const old_key of legacy) {
-    if (!evicted_filter_has(filter, old_key)) continue;
+  const old = old_entries[0];
 
-    if (!evicted_filter_has(filter, evicted_pair(old_key, message))) {
-      return { claim: "replayed", record: current, changed: false };
-    }
-
-    evicted_filter_add(filter, key);
-    evicted_filter_add(filter, evicted_pair(key, message));
-
-    return {
-      claim: "same_message",
-      record: seen_record(normalized, filter),
-      changed: true,
-      adopted: message,
-    };
+  if (old) {
+    return adopt_legacy(
+      normalized,
+      filter,
+      key,
+      old.m,
+      old.t,
+      old.m === message ? "same_message" : "replayed",
+      may_evict,
+    );
   }
 
   if (!may_evict && normalized.e.length >= MAX_LANE_REPLAY_ENTRIES) {
@@ -402,9 +392,20 @@ export function claim_synced_bootstrap_record(
   const [key, legacy] = key_list(keys);
   const synced_entries = normalize_lane_replay(synced).e;
   const prior = synced_entries.find((entry) => entry.k === key);
-  const prior_legacy: LaneReplayEntry | undefined = prior
-    ? undefined
-    : synced_entries.find((entry) => legacy.includes(entry.k));
+  const synced_legacy = prior
+    ? []
+    : synced_entries.filter((entry) => legacy.includes(entry.k));
+
+  if (owners_disagree(synced_legacy)) {
+    return {
+      claim: "replayed",
+      record: normalize_lane_replay(stored),
+      changed: false,
+      shared: null,
+    };
+  }
+
+  const prior_legacy: LaneReplayEntry | undefined = synced_legacy[0];
   const share = (owner: string): LaneReplayRecord => ({
     f: 0,
     e: [{ k: key, m: owner, t: now }],

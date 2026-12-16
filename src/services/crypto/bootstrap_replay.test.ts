@@ -349,23 +349,74 @@ describe("session start recorded by an older client", () => {
     });
   });
 
-  it("refuses an evicted opening recorded under the old key", async () => {
-    const old = await legacy_bootstrap_record_key(IDENTITY, opening());
-    let record: unknown = claim_bootstrap_record(null, old, "m1", NOW).record;
+  async function split_record() {
+    const genuine = await legacy_bootstrap_record_key(IDENTITY, opening());
+    const respelled = await legacy_bootstrap_record_key(
+      IDENTITY,
+      opening({ header: { dh_public: ` ${DH}\n`, message_number: 7 } }),
+    );
 
-    for (let i = 0; i < MAX_LANE_REPLAY_ENTRIES + 10; i++) {
-      record = claim_bootstrap_record(record, `k${i}`, `m${i}`, NOW + i + 1)
-        .record;
-    }
+    return {
+      f: 0,
+      e: [
+        { k: genuine, m: "m1", t: NOW },
+        { k: respelled, m: "m2", t: NOW + 1 },
+      ],
+    };
+  }
 
+  it("does not let a respelled copy recorded by an older client take the opening", async () => {
+    const keys = await bootstrap_record_keys(
+      IDENTITY,
+      opening({ header: { dh_public: ` ${DH}\n`, message_number: 7 } }),
+    );
+    const outcome = claim_bootstrap_record(
+      await split_record(),
+      keys!,
+      "m2",
+      NOW + 2,
+    );
+
+    expect(outcome.claim).toBe("replayed");
+    expect(outcome.changed).toBe(false);
+  });
+
+  it("still opens the original once a respelled copy was recorded", async () => {
+    const stored = await split_record();
+    const respelled = await bootstrap_record_keys(
+      IDENTITY,
+      opening({ header: { dh_public: ` ${DH}\n`, message_number: 7 } }),
+    );
+    const first_try = claim_bootstrap_record(stored, respelled!, "m2", NOW + 2);
     const keys = await bootstrap_record_keys(IDENTITY, opening());
+    const outcome = claim_bootstrap_record(
+      first_try.record,
+      keys!,
+      "m1",
+      NOW + 3,
+    );
 
-    expect(claim_bootstrap_record(record, keys!, "m2", NOW + 9000).claim).toBe(
-      "replayed",
+    expect(outcome.claim).toBe("same_message");
+    expect(
+      claim_bootstrap_record(outcome.record, respelled!, "m2", NOW + 4).claim,
+    ).toBe("replayed");
+  });
+
+  it("does not let a respelled copy another device recorded take the opening", async () => {
+    const keys = await bootstrap_record_keys(
+      IDENTITY,
+      opening({ header: { dh_public: ` ${DH}\n`, message_number: 7 } }),
     );
-    expect(claim_bootstrap_record(record, keys!, "m1", NOW + 9000).claim).toBe(
-      "same_message",
+    const outcome = claim_synced_bootstrap_record(
+      null,
+      await split_record(),
+      keys!,
+      "m2",
+      NOW + 2,
     );
+
+    expect(outcome.claim).toBe("replayed");
+    expect(outcome.shared).toBeNull();
   });
 });
 
