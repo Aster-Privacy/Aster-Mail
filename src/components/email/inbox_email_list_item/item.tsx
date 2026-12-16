@@ -884,7 +884,7 @@ export const InboxEmailListItem = memo(
                 </div>
               )}
 
-              {email.has_attachment && listed_attachments?.length !== 0 && (
+              {email.has_attachment && (
                 <span
                   aria-label={t("mail.has_attachments")}
                   className={cn(
