@@ -18,12 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { merge_lane_replay, type LaneReplayRecord } from "./lane_replay";
 import {
-  lane_replay_for_sender,
-  merge_lane_replay,
-  merge_lane_replay_maps,
-  type LaneReplayRecord,
-} from "./lane_replay";
+  bootstrap_replay_for_sender,
+  merge_bootstrap_replay_maps,
+  type BootstrapReplayRecord,
+} from "./bootstrap_replay_map";
 import { get_vault_from_memory } from "./memory_key_store";
 import { with_vault_write_lock } from "./vault_write_lock";
 
@@ -34,8 +34,10 @@ const pending = new Map<string, LaneReplayRecord>();
 let timer: ReturnType<typeof setTimeout> | null = null;
 let attempts = 0;
 
-export function vault_bootstrap_replay(sender_email: string): LaneReplayRecord {
-  return lane_replay_for_sender(
+export function vault_bootstrap_replay(
+  sender_email: string,
+): BootstrapReplayRecord {
+  return bootstrap_replay_for_sender(
     get_vault_from_memory()?.bootstrap_replay,
     sender_email,
   );
@@ -97,7 +99,7 @@ export async function flush_bootstrap_replay(): Promise<boolean> {
 
       if (!vault) return false;
 
-      const bootstrap_replay = merge_lane_replay_maps(
+      const bootstrap_replay = merge_bootstrap_replay_maps(
         vault.bootstrap_replay,
         Object.fromEntries(batch),
       );

@@ -26,6 +26,7 @@ export const MAX_LANE_REPLAY_ENTRIES = 1024;
 export const MAX_LANE_REPLAY_TOTAL_ENTRIES = 4096;
 export const MAX_LANE_REPLAY_SENDERS = 256;
 export const LANE_REPLAY_GLOBAL_FLOOR_KEY = "*";
+export const LANE_REPLAY_FUTURE_MS = 24 * 60 * 60 * 1000;
 
 export interface LaneReplayEntry {
   k: string;
@@ -125,6 +126,22 @@ export function cap_lane_replay(record: LaneReplayRecord): LaneReplayRecord {
   return {
     f: Math.max(record.f, highest, 1),
     e: sorted.slice(sorted.length - MAX_LANE_REPLAY_ENTRIES),
+  };
+}
+
+function lane_replay_horizon(): number {
+  return Date.now() + LANE_REPLAY_FUTURE_MS;
+}
+
+export function settle_lane_replay_times(stored: unknown): LaneReplayRecord {
+  const record = normalize_lane_replay(stored);
+  const horizon = lane_replay_horizon();
+  const entries = record.e.filter((entry) => entry.t <= horizon);
+  const floor = record.f > horizon ? 1 : record.f;
+
+  return {
+    f: entries.length < record.e.length ? Math.max(floor, 1) : floor,
+    e: entries,
   };
 }
 
@@ -258,12 +275,21 @@ export function merge_lane_replay_maps(
   for (const sender of new Set([...Object.keys(left), ...Object.keys(right)])) {
     if (!sender || sender === LANE_REPLAY_GLOBAL_FLOOR_KEY) continue;
 
-    records.set(sender, merge_lane_replay(left[sender], right[sender]));
+    records.set(
+      sender,
+      settle_lane_replay_times(merge_lane_replay(left[sender], right[sender])),
+    );
   }
 
   const { kept, floor } = bound_lane_replay(
     records,
-    Math.max(lane_replay_global_floor(left), lane_replay_global_floor(right)),
+    settle_lane_replay_times({
+      f: Math.max(
+        lane_replay_global_floor(left),
+        lane_replay_global_floor(right),
+      ),
+      e: [],
+    }).f,
   );
   const merged: LaneReplayMap = {};
 
@@ -280,7 +306,7 @@ export function claim_lane_replay(
   message: string,
   sent_at: number,
 ): LaneReplayClaim {
-  const record = normalize_lane_replay(stored);
+  const record = settle_lane_replay_times(stored);
   const prior = record.e.find((entry) => entry.k === key);
 
   if (prior) {
@@ -291,7 +317,11 @@ export function claim_lane_replay(
     };
   }
 
-  if (!is_count(sent_at) || (record.f > 0 && sent_at <= record.f)) {
+  if (
+    !is_count(sent_at) ||
+    sent_at > lane_replay_horizon() ||
+    (record.f > 0 && sent_at <= record.f)
+  ) {
     return { freshness: "replayed", record, changed: false };
   }
 

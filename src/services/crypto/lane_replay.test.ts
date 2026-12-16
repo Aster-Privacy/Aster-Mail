@@ -22,8 +22,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   MAX_LANE_REPLAY_ENTRIES,
+  MAX_LANE_REPLAY_SENDERS,
   cap_lane_replay,
   claim_lane_replay,
+  lane_replay_for_sender,
   lane_replay_key,
   lane_replay_message,
   merge_lane_replay,
@@ -245,5 +247,45 @@ describe("lane replay record", () => {
     expect(JSON.stringify(merge_lane_replay_maps(again, null)).length).toBe(
       JSON.stringify(merged).length,
     );
+  });
+});
+
+describe("lane replay times", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  it("refuses to record a send time far in the future", () => {
+    const now = Date.now();
+    const ahead = claim_lane_replay(null, "k1", "m1", now + 30 * DAY);
+
+    expect(ahead.freshness).toBe("replayed");
+    expect(ahead.changed).toBe(false);
+    expect(claim_lane_replay(ahead.record, "k2", "m2", now).freshness).toBe(
+      "fresh",
+    );
+  });
+
+  it("ignores a stored floor that lies far in the future", () => {
+    const stored = { f: Date.now() + 365 * DAY, e: [] };
+
+    expect(claim_lane_replay(stored, "k1", "m1", Date.now()).freshness).toBe(
+      "fresh",
+    );
+  });
+
+  it("keeps future send times from raising the floor for other senders", () => {
+    const now = Date.now();
+    const crowded: LaneReplayMap = {};
+
+    for (let sender = 0; sender < MAX_LANE_REPLAY_SENDERS + 1; sender++) {
+      crowded[`s${sender}@example.org`] = {
+        f: 0,
+        e: [{ k: `k${sender}`, m: `m${sender}`, t: now + 3650 * DAY }],
+      };
+    }
+
+    const merged = merge_lane_replay_maps(crowded, {});
+    const honest = lane_replay_for_sender(merged, "honest@example.org");
+
+    expect(claim_lane_replay(honest, "k", "m", now).freshness).toBe("fresh");
   });
 });

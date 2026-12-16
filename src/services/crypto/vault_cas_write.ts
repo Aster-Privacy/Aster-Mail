@@ -40,6 +40,7 @@ import { collect_vault_key_fingerprints } from "./vault_key_fingerprints";
 import { collect_storage_key_ids } from "./storage_key_ids";
 import { notify_vault_written } from "./vault_write_events";
 import { merge_lane_replay_maps } from "./lane_replay";
+import { merge_bootstrap_replay_maps } from "./bootstrap_replay_map";
 import { DELIVERY_LOG_VAULT_LIMIT, merge_delivery_logs } from "./delivery_log";
 import { hold_vault_open_floor } from "./vault_open_floor_check";
 import {
@@ -434,7 +435,7 @@ export function merge_vault_for_write(
     server.bootstrap_replay !== undefined ||
     next.bootstrap_replay !== undefined
   ) {
-    merged.bootstrap_replay = merge_lane_replay_maps(
+    merged.bootstrap_replay = merge_bootstrap_replay_maps(
       server.bootstrap_replay,
       next.bootstrap_replay,
     );

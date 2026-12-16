@@ -41,13 +41,12 @@ import {
   vault_bootstrap_replay,
 } from "./bootstrap_replay_sync";
 import {
-  decode_evicted_filter,
   encode_evicted_filter,
-  evicted_filter_add,
   evicted_filter_has,
   evicted_filter_union,
   evicted_pair,
 } from "./bootstrap_evicted_filter";
+import { remember_evicted, stored_filter } from "./bootstrap_replay_map";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 
@@ -217,24 +216,6 @@ function key_list(keys: string | readonly string[]): [string, string[]] {
   const [key, ...legacy] = keys;
 
   return [key, legacy.filter((old) => old !== key)];
-}
-
-function stored_filter(stored: unknown): Uint8Array {
-  return decode_evicted_filter(
-    stored && typeof stored === "object" && !Array.isArray(stored)
-      ? (stored as Record<string, unknown>).x
-      : undefined,
-  );
-}
-
-function remember_evicted(
-  filter: Uint8Array,
-  entries: LaneReplayRecord["e"],
-): void {
-  for (const entry of entries) {
-    evicted_filter_add(filter, entry.k);
-    evicted_filter_add(filter, evicted_pair(entry.k, entry.m));
-  }
 }
 
 function seen_record(

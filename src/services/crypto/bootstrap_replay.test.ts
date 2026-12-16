@@ -28,6 +28,10 @@ import {
   merge_bootstrap_seen,
   opening_record_key,
 } from "./bootstrap_replay";
+import {
+  bootstrap_replay_for_sender,
+  merge_bootstrap_replay_maps,
+} from "./bootstrap_replay_map";
 import { MAX_LANE_REPLAY_ENTRIES } from "./lane_replay";
 
 const NOW = 1_800_000_000_000;
@@ -630,5 +634,73 @@ describe("bootstrap record shared across devices", () => {
       f: 0,
       e: [{ k: "k1", m: "m1", t: NOW + 1 }],
     });
+  });
+});
+
+describe("bootstrap record shared across devices after eviction", () => {
+  function fill(count: number): unknown {
+    let record: unknown = null;
+
+    for (let i = 0; i < count; i++) {
+      record = claim_bootstrap_record(record, `k${i}`, `m${i}`, NOW + i).record;
+    }
+
+    return record;
+  }
+
+  it("refuses a session start that another device only remembers as evicted", () => {
+    const synced = fill(MAX_LANE_REPLAY_ENTRIES + 10);
+    const outcome = claim_synced_bootstrap_record(
+      null,
+      synced,
+      "k0",
+      "m-replay",
+      NOW + 9000,
+    );
+
+    expect(outcome.claim).toBe("replayed");
+    expect(outcome.changed).toBe(false);
+    expect(outcome.shared).toBeNull();
+  });
+
+  it("still opens the evicted message itself on another device", () => {
+    const synced = fill(MAX_LANE_REPLAY_ENTRIES + 10);
+    const outcome = claim_synced_bootstrap_record(
+      null,
+      synced,
+      "k0",
+      "m0",
+      NOW + 9000,
+    );
+
+    expect(outcome.claim).not.toBe("replayed");
+    expect(outcome.shared).toBeNull();
+  });
+
+  it("keeps evicted session starts when the synced copies merge", () => {
+    const merged = merge_bootstrap_replay_maps(
+      { "a@example.org": fill(MAX_LANE_REPLAY_ENTRIES + 10) },
+      {},
+    );
+    const synced = bootstrap_replay_for_sender(merged, "a@example.org");
+
+    expect(
+      claim_synced_bootstrap_record(null, synced, "k0", "m-replay", NOW + 9000)
+        .claim,
+    ).toBe("replayed");
+  });
+
+  it("does not share a session start from an unverified sender", () => {
+    const outcome = claim_synced_bootstrap_record(
+      null,
+      null,
+      "k1",
+      "m1",
+      NOW,
+      false,
+    );
+
+    expect(outcome.claim).toBe("first");
+    expect(outcome.shared).toBeNull();
   });
 });
