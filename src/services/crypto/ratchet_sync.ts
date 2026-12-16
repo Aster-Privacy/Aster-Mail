@@ -53,6 +53,7 @@ import {
   read_sync_counter,
 } from "./ratchet_sync_counter";
 import {
+  note_sync_floor_origin,
   raise_sync_floor,
   read_known_sync_floor,
   read_sync_floor,
@@ -518,7 +519,11 @@ async function read_server_state_record(
   const versioned = decoded.sync_version !== null;
 
   if (versioned || !established) {
-    await raise_sync_floor(conversation_id, decoded.sync_version ?? 1);
+    await raise_sync_floor(
+      conversation_id,
+      decoded.sync_version ?? 1,
+      sync_key,
+    );
   }
 
   return { state: decoded.state, versioned };
@@ -730,7 +735,11 @@ async function do_sync(
             response.data.state_version,
           );
           not_found_cache.delete(conversation_id);
-          await raise_sync_floor(conversation_id, sealed.sync_version);
+          await raise_sync_floor(
+            conversation_id,
+            sealed.sync_version,
+            encryption_key,
+          );
 
           return response.data.state_version;
         }
@@ -764,7 +773,11 @@ async function do_sync(
         conversation_id,
         put_response.data.state_version,
       );
-      await raise_sync_floor(conversation_id, sealed.sync_version);
+      await raise_sync_floor(
+        conversation_id,
+        sealed.sync_version,
+        encryption_key,
+      );
 
       return put_response.data.state_version;
     }
@@ -1302,9 +1315,9 @@ export async function derive_ratchet_sync_key(
 
   const base = await import_hkdf_base(master_key);
 
-  return {
+  return note_sync_floor_origin({
     state_key: await derive_ratchet_state_key_from_base(base),
     compat_key: await derive_ratchet_encryption_key_from_base(base),
     user_id,
-  };
+  });
 }

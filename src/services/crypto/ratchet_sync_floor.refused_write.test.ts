@@ -66,10 +66,12 @@ vi.mock("./ratchet_sync_counter", () => ({
 import {
   flush_vault_sync_floors,
   forget_held_sync_floors,
+  note_sync_floor_origin,
   raise_sync_floor,
   read_known_sync_floor,
   read_sync_floor,
 } from "./ratchet_sync_floor";
+import { raise_sync_counter } from "./ratchet_sync_counter";
 
 const vaults = new Map<string, Vault>();
 
@@ -103,6 +105,7 @@ describe("the sync floor when its writes are refused", () => {
     vault.refuse_writes = true;
     vault.writes = 0;
     vault.during_write = null;
+    vi.mocked(raise_sync_counter).mockClear();
     unlock("account-a");
   });
 
@@ -226,5 +229,44 @@ describe("the sync floor when its writes are refused", () => {
     unlock("account-a");
 
     expect(await read_sync_floor("conv-removed")).toBe(0);
+  });
+
+  it("files a late reply under the account that started the sync", async () => {
+    const started_by_a = note_sync_floor_origin({ user_id: "account-a" });
+
+    clear_vault_like_the_app();
+    unlock("account-b");
+    await raise_sync_floor("conv-late-reply", 9, started_by_a);
+
+    expect(await read_sync_floor("conv-late-reply")).toBe(0);
+    expect(raise_sync_counter).not.toHaveBeenCalled();
+
+    vault.refuse_writes = false;
+    await flush_vault_sync_floors();
+
+    expect(vault_for("account-b").ratchet_sync_floors["conv-late-reply"]).toBe(
+      undefined,
+    );
+
+    clear_vault_like_the_app();
+    unlock("account-a");
+
+    expect(await read_sync_floor("conv-late-reply")).toBe(9);
+  });
+
+  it("drops a reply that lands after its account signed out", async () => {
+    const before_sign_out = note_sync_floor_origin({ user_id: "account-a" });
+
+    forget_held_sync_floors();
+    await raise_sync_floor("conv-purged", 9, before_sign_out);
+
+    const before_removal = note_sync_floor_origin({ user_id: "account-a" });
+
+    forget_held_sync_floors("account-a");
+    await raise_sync_floor("conv-removed-late", 4, before_removal);
+
+    expect(await read_sync_floor("conv-purged")).toBe(0);
+    expect(await read_sync_floor("conv-removed-late")).toBe(0);
+    expect(raise_sync_counter).not.toHaveBeenCalled();
   });
 });

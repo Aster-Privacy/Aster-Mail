@@ -35,8 +35,16 @@ import { ignore_error } from "@/lib/ignore_error";
 const VAULT_FLUSH_DELAY_MS = 2000;
 type HeldFloors = Map<string, Map<string, number>>;
 
+interface SyncFloorOrigin {
+  user_id: string;
+}
+
 const pending_by_owner: HeldFloors = new Map();
 const unwritten_by_owner: HeldFloors = new Map();
+const origin_marks = new WeakMap<SyncFloorOrigin, number>();
+const forgotten_at = new Map<string, number>();
+let forget_count = 0;
+let all_forgotten_at = 0;
 let flush_timer: ReturnType<typeof setTimeout> | null = null;
 
 function floor_owner(): string {
@@ -141,15 +149,43 @@ export async function flush_vault_sync_floors(): Promise<void> {
 }
 
 export function forget_held_sync_floors(owner?: string): void {
+  forget_count += 1;
+
   if (owner === undefined) {
+    all_forgotten_at = forget_count;
     pending_by_owner.clear();
     unwritten_by_owner.clear();
 
     return;
   }
 
+  forgotten_at.set(owner, forget_count);
   pending_by_owner.delete(owner);
   unwritten_by_owner.delete(owner);
+}
+
+export function note_sync_floor_origin<T extends SyncFloorOrigin>(
+  origin: T,
+): T {
+  origin_marks.set(origin, forget_count);
+
+  return origin;
+}
+
+function forgotten_since(origin: SyncFloorOrigin): boolean {
+  const mark = origin_marks.get(origin) ?? forget_count;
+
+  return (
+    all_forgotten_at > mark || (forgotten_at.get(origin.user_id) ?? 0) > mark
+  );
+}
+
+function active_vault_owner(): string | null {
+  try {
+    return get_vault_owner_id();
+  } catch {
+    return null;
+  }
 }
 
 function held_floor(conversation_id: string): number {
@@ -162,11 +198,20 @@ function held_floor(conversation_id: string): number {
   );
 }
 
-function queue_vault_floor(conversation_id: string, sync_version: number) {
+function queue_vault_floor(
+  conversation_id: string,
+  sync_version: number,
+  owner: string,
+) {
   if (!Number.isSafeInteger(sync_version) || sync_version <= 0) return;
-  if (sync_version <= read_vault_sync_floor(conversation_id)) return;
+  if (
+    owner === floor_owner() &&
+    sync_version <= read_vault_sync_floor(conversation_id)
+  ) {
+    return;
+  }
 
-  const pending_vault_floors = held_for(pending_by_owner, floor_owner());
+  const pending_vault_floors = held_for(pending_by_owner, owner);
 
   if (sync_version <= (pending_vault_floors.get(conversation_id) ?? 0)) return;
 
@@ -204,8 +249,17 @@ export async function read_known_sync_floor(
 export async function raise_sync_floor(
   conversation_id: string,
   sync_version: number,
+  origin?: SyncFloorOrigin,
 ): Promise<void> {
-  queue_vault_floor(conversation_id, sync_version);
+  if (origin && forgotten_since(origin)) return;
+
+  const active_owner = active_vault_owner();
+  const owner_known = active_owner !== null || !get_vault_from_memory();
+  const owner = origin && owner_known ? origin.user_id : floor_owner();
+
+  queue_vault_floor(conversation_id, sync_version, owner);
+
+  if (owner_known && origin && origin.user_id !== active_owner) return;
 
   await raise_sync_counter(
     RATCHET_SYNC_FLOOR_PREFIX,

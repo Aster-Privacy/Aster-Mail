@@ -62,6 +62,7 @@ vi.mock("./ratchet_state_store", () => ({
 }));
 
 vi.mock("./ratchet_sync_floor", () => ({
+  note_sync_floor_origin: <T>(key: T) => key,
   read_sync_floor: vi.fn(async (id: string) => floors.get(id) ?? 0),
   read_known_sync_floor: vi.fn(async (id: string) => {
     if (unreadable.counter) throw new Error("unreadable");

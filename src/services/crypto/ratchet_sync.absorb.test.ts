@@ -52,6 +52,7 @@ vi.mock("./ratchet_state_store", () => ({
 }));
 
 vi.mock("./ratchet_sync_floor", () => ({
+  note_sync_floor_origin: <T>(key: T) => key,
   read_sync_floor: vi.fn(async () => 0),
   raise_sync_floor: vi.fn(async () => undefined),
 }));
