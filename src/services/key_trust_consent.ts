@@ -87,6 +87,18 @@ export class KeyTrustCheckError extends Error {
   }
 }
 
+export class RetiredRecipientKeyError extends KeyTrustCheckError {
+  constructor(email: string) {
+    super();
+    this.message =
+      get_active_translations().mail.recipient_identity_retired.replace(
+        "{{email}}",
+        email,
+      );
+    this.name = "RetiredRecipientKeyError";
+  }
+}
+
 export function set_key_trust_prompt_handler(
   handler: KeyTrustPromptHandler | null,
 ): void {
@@ -430,8 +442,10 @@ export async function ensure_external_key_trust(
       return await pin_external_keys(review.keys);
     }
 
+    const retired = review.changes.find((change) => change.retired);
+
+    if (retired) throw new RetiredRecipientKeyError(retired.email);
     if (!prompt_handler) return false;
-    if (review.changes.some((change) => change.retired)) return false;
 
     const trusted = await prompt_handler(review.changes);
 
