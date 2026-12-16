@@ -217,7 +217,7 @@ export async function load_forward_attachments(
   }
 
   const items = response.data?.attachments
-    ? listed_attachment_rows(response.data.attachments)
+    ? listed_attachment_rows(response.data.attachments, mail_item_id)
     : undefined;
 
   if (response.error) {

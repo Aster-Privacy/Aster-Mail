@@ -66,6 +66,7 @@ import {
   settle_decrypt_success,
   type DecryptReadiness,
 } from "@/services/crypto/decrypt_readiness";
+import { content_digest } from "@/utils/content_digest";
 
 export async function try_decrypt_with_identity_key(
   encrypted: string | Uint8Array,
@@ -128,7 +129,11 @@ function envelope_cache_key(
 ): string | null {
   if (!mail_item_id || !encrypted) return null;
 
-  return `${mail_item_id}|${nonce}|${encrypted.length}|${encrypted.slice(-ENVELOPE_CACHE_TAIL)}`;
+  const content = nonce
+    ? encrypted.slice(-ENVELOPE_CACHE_TAIL)
+    : content_digest(encrypted);
+
+  return `${mail_item_id}|${nonce}|${encrypted.length}|${content}`;
 }
 
 function drop_cached_envelope(key: string): void {

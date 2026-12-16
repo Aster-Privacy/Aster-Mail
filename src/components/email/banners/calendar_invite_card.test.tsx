@@ -82,7 +82,6 @@ vi.mock("@/services/attachment_meta_cache", () => ({
   get_cached_attachment_meta: (id: string) => cached_meta.get(id) ?? null,
 }));
 
-
 vi.mock("@/services/crypto/attachment_crypto", () => ({
   decrypt_attachment_meta: vi.fn(async () => ({
     filename: "invite.ics",
@@ -93,6 +92,29 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
   decrypt_attachment_data: vi.fn(
     async () => new TextEncoder().encode(attached_ics).buffer,
   ),
+}));
+
+const is_own_sealed_attachment = vi.fn(
+  async (_row: unknown, _session_key: string, _shown_item_id: string) => true,
+);
+
+vi.mock("@/services/crypto/own_sealed_attachment_meta", () => ({
+  is_own_sealed_attachment: (
+    row: unknown,
+    session_key: string,
+    shown_item_id: string,
+  ) => is_own_sealed_attachment(row, session_key, shown_item_id),
+}));
+
+let row_listed = true;
+let row_sealed = true;
+
+vi.mock("@/services/crypto/inbound_attachment_keys", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/inbound_attachment_keys")
+  >()),
+  is_manifest_listed_row: () => row_listed,
+  is_sealed_manifest_row: () => row_sealed,
 }));
 
 let calendar_on = true;
@@ -208,6 +230,8 @@ const { CalendarInviteCard } = await import("./calendar_invite_card");
 const { EXTERNAL_LINK_EVENT } = await import("@/utils/external_link_request");
 const { record_message_sender_identity } =
   await import("@/services/crypto/ratchet_verification_status");
+const { bind_message_sender_identity, sender_identity_digest } =
+  await import("@/services/crypto/sender_identity_binding");
 const { get_mail_item } = await import("@/services/api/mail");
 const { apply_reply, mail_item_provenance } =
   await import("@/services/calendar/invite_store");
@@ -271,6 +295,8 @@ async function tap(button: HTMLButtonElement): Promise<void> {
 
 beforeEach(() => {
   attached_ics = "";
+  row_listed = true;
+  row_sealed = true;
   calendar_on = true;
   answers.clear();
   cached_meta.clear();
@@ -472,7 +498,9 @@ describe("CalendarInviteCard", () => {
   it("links only http and https meeting addresses", async () => {
     const safe = await render(
       <CalendarInviteCard
-        {...attached(request("uid-6", ["LOCATION:https://meet.example.com/abc-def"]))}
+        {...attached(
+          request("uid-6", ["LOCATION:https://meet.example.com/abc-def"]),
+        )}
         email_id="mail-6"
       />,
     );
@@ -597,9 +625,9 @@ describe("CalendarInviteCard", () => {
     try {
       const view = await render(
         <CalendarInviteCard
-          {...attached(request("uid-20", [
-            "LOCATION:https://meet.example.com/abc-def",
-          ]))}
+          {...attached(
+            request("uid-20", ["LOCATION:https://meet.example.com/abc-def"]),
+          )}
           email_id="mail-20"
         />,
       );
@@ -739,6 +767,128 @@ describe("CalendarInviteCard", () => {
     ).not.toBeNull();
   });
 
+  it("treats an invite file the message's key list does not name as unverified", async () => {
+    row_listed = false;
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-41"))}
+        email_id="mail-41"
+        sender_email="olivia@example.com"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).not.toBeNull();
+  });
+
+  it("gives the provenance no verified result that is bound to another body", async () => {
+    const item = { item_type: "received", is_external: false };
+
+    vi.mocked(get_mail_item).mockResolvedValueOnce({
+      data: item,
+    } as unknown as Awaited<ReturnType<typeof get_mail_item>>);
+    bind_message_sender_identity(
+      "mail-42",
+      "olivia@example.com",
+      '{"type":"double_ratchet","header":"a","ciphertext":"a"}',
+    );
+    record_message_sender_identity("mail-42", "verified");
+
+    await render(
+      <CalendarInviteCard
+        {...attached(request("uid-42"))}
+        email_id="mail-42"
+        sender_email="olivia@example.com"
+        sender_identity_digest={sender_identity_digest(
+          '{"type":"double_ratchet","header":"b","ciphertext":"b"}',
+        )}
+      />,
+    );
+
+    expect(mail_item_provenance).toHaveBeenCalledWith(item, "unverified");
+  });
+
+  it("gives the provenance a verified result bound to the shown body", async () => {
+    const raw = '{"type":"double_ratchet","header":"c","ciphertext":"c"}';
+    const item = { item_type: "received", is_external: false };
+
+    vi.mocked(get_mail_item).mockResolvedValueOnce({
+      data: item,
+    } as unknown as Awaited<ReturnType<typeof get_mail_item>>);
+    bind_message_sender_identity("mail-43", "olivia@example.com", raw);
+    record_message_sender_identity("mail-43", "verified");
+
+    await render(
+      <CalendarInviteCard
+        {...attached(request("uid-43"))}
+        email_id="mail-43"
+        sender_email="olivia@example.com"
+        sender_identity_digest={sender_identity_digest(raw)}
+      />,
+    );
+
+    expect(mail_item_provenance).toHaveBeenCalledWith(item, "verified");
+  });
+
+  it("treats a checked invite file the sealed key list does not name as unverified", async () => {
+    const raw = '{"type":"double_ratchet","header":"d","ciphertext":"d"}';
+
+    row_sealed = false;
+    bind_message_sender_identity("mail-44", "olivia@example.com", raw);
+    record_message_sender_identity("mail-44", "verified");
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-44"))}
+        email_id="mail-44"
+        sender_email="olivia@example.com"
+        sender_identity_digest={sender_identity_digest(raw)}
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).not.toBeNull();
+  });
+
+  it("trusts a checked invite file the sealed key list names", async () => {
+    const raw = '{"type":"double_ratchet","header":"e","ciphertext":"e"}';
+
+    row_listed = false;
+    bind_message_sender_identity("mail-45", "olivia@example.com", raw);
+    record_message_sender_identity("mail-45", "verified");
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-45"))}
+        email_id="mail-45"
+        sender_email="olivia@example.com"
+        sender_identity_digest={sender_identity_digest(raw)}
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).toBeNull();
+  });
+
+  it("keeps the delivered key list for a sender checked by the server", async () => {
+    row_sealed = false;
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-46"))}
+        email_id="mail-46"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).toBeNull();
+  });
+
   it("keeps a trusted sender without a sender identity record", async () => {
     const view = await render(
       <CalendarInviteCard
@@ -826,6 +976,51 @@ describe("CalendarInviteCard", () => {
     expect(
       view.querySelector('[data-testid="calendar-invite-unverified"]'),
     ).not.toBeNull();
+  });
+
+  it("warns on a sealed sent copy whose invite file the client did not seal", async () => {
+    stored_as_sent();
+    is_own_sealed_attachment.mockResolvedValueOnce(false);
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(self_request("uid-42"))}
+        email_id="mail-42"
+        sender_email="me@example.com"
+        sent_encryption_scope="internal"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).not.toBeNull();
+    expect(is_own_sealed_attachment).toHaveBeenCalledWith(
+      expect.objectContaining({ mail_item_id: "mail-42", seq_num: 0 }),
+      "session",
+      "mail-42",
+    );
+  });
+
+  it("checks the invite file seal against the key that opened it", async () => {
+    stored_as_sent();
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(self_request("uid-43"))}
+        email_id="mail-43"
+        sender_email="me@example.com"
+        sent_encryption_scope="internal"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).toBeNull();
+    expect(is_own_sealed_attachment).toHaveBeenLastCalledWith(
+      expect.objectContaining({ mail_item_id: "mail-43" }),
+      "session",
+      "mail-43",
+    );
   });
 
   it("ignores a sent encryption scope that is not a known value", async () => {

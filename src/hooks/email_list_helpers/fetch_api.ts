@@ -55,8 +55,12 @@ import { type ApiResponse } from "@/services/api/client";
 import { decrypt_mail_metadata } from "@/services/crypto/mail_metadata";
 import { type FormatOptions } from "@/utils/date_format";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
+import { sender_identity_digest as identity_digest_of } from "@/services/crypto/sender_identity_binding";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
-import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
+import {
+  drop_sealed_server_body,
+  settle_bundle_subject,
+} from "@/services/crypto/sealed_message_fields";
 import { is_reaction_payload_body } from "@/lib/reaction_payload";
 import {
   filter_locked_mail_items,
@@ -236,6 +240,7 @@ export async function fetch_mail_from_api(
           await decrypt_list_item_cached(item, user_email, async () => {
             const payload_unavailable = item.payload_unavailable === true;
             let cacheable = !payload_unavailable;
+            let sender_identity_digest: string | undefined;
             const has_metadata = !!(
               item.encrypted_metadata && item.metadata_nonce
             );
@@ -258,6 +263,8 @@ export async function fetch_mail_from_api(
             ]);
 
             if (envelope?.body_text) {
+              drop_sealed_server_body(envelope);
+              sender_identity_digest = identity_digest_of(envelope.body_text);
               const bundle = await decrypt_body_text_with_bundle(
                 envelope.body_text,
                 user_email,
@@ -276,7 +283,7 @@ export async function fetch_mail_from_api(
               }
             }
 
-            return { envelope, metadata, cacheable };
+            return { envelope, metadata, cacheable, sender_identity_digest };
           });
 
         return { item, envelope, metadata, body_summary };

@@ -66,6 +66,12 @@ export async function encrypt_import_attachments(
 
   const encrypted = await encrypt_attachments_for_send(
     attachments.map(to_compose_attachment),
+    undefined,
+    false,
+    {},
+    null,
+    null,
+    { origin: "imported" },
   );
 
   return encrypted.map((item, seq_num) => ({

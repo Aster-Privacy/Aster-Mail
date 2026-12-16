@@ -71,6 +71,7 @@ import {
   clear_unreadable_attachment_rows,
 } from "./attachment_crypto";
 import { base64_to_array } from "./envelope";
+import { open_own_sealed_attachment_meta } from "./own_sealed_attachment_meta";
 
 import { reset_account_key_capabilities_cache } from "@/services/api/account_key";
 
@@ -284,5 +285,80 @@ describe("legacy sender attachment metadata", () => {
   it("is written when the identity key does not open with the passphrase", async () => {
     h.identity_key = JSON.stringify({ kty: "EC" });
     await expect_legacy();
+  });
+});
+
+describe("sender attachment origin", () => {
+  async function send_with(
+    attachment: Attachment,
+    sealing: Parameters<typeof encrypt_attachments_for_send>[6],
+  ) {
+    const [att] = await encrypt_attachments_for_send(
+      [attachment],
+      undefined,
+      false,
+      {},
+      null,
+      null,
+      sealing,
+    );
+    const own = await open_own_sealed_attachment_meta({
+      encrypted_meta: att.sender_encrypted_meta,
+      meta_nonce: att.sender_meta_nonce,
+      mail_item_id: "sent-1",
+      seq_num: 0,
+    });
+    const shared = JSON.parse(decode_text(att.recipient_encrypted_meta ?? ""));
+
+    return { own, shared };
+  }
+
+  it("binds a generated attachment to its message in the sender copy only", async () => {
+    const generated = {
+      ...make_attachment("invite.ics", new Uint8Array([1])),
+      client_generated: true,
+    };
+    const { own, shared } = await send_with(generated, { binding: "b-1" });
+
+    expect(own?.origin).toBe("own");
+    expect(own?.binding).toBe("b-1");
+    expect(shared.origin).toBeUndefined();
+    expect(shared.binding).toBeUndefined();
+  });
+
+  it("marks a user attachment as attached with no binding", async () => {
+    const { own } = await send_with(
+      make_attachment("forwarded.ics", new Uint8Array([2])),
+      { binding: "b-2" },
+    );
+
+    expect(own?.origin).toBe("attached");
+    expect(own?.binding).toBeUndefined();
+  });
+
+  it("marks a generated attachment without a binding as attached", async () => {
+    const { own } = await send_with(
+      {
+        ...make_attachment("invite.ics", new Uint8Array([3])),
+        client_generated: true,
+      },
+      {},
+    );
+
+    expect(own?.origin).toBe("attached");
+    expect(own?.binding).toBeUndefined();
+  });
+
+  it("marks imported attachments as imported", async () => {
+    const { own } = await send_with(
+      {
+        ...make_attachment("old.ics", new Uint8Array([4])),
+        client_generated: true,
+      },
+      { origin: "imported", binding: "b-4" },
+    );
+
+    expect(own?.origin).toBe("imported");
+    expect(own?.binding).toBeUndefined();
   });
 });

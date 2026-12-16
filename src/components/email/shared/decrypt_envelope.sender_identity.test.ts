@@ -163,6 +163,7 @@ async function open_sealed(id?: string): Promise<DecryptedEnvelope | null> {
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(FLOOR_AT + DAY);
+  vi.stubEnv("VITE_INBOUND_ITEM_FLOOR_ARMED", "1");
   clear_vault_from_memory();
   reset_vault_refresh_state();
   reset_format_retirements();

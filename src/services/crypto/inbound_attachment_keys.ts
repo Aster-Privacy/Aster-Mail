@@ -43,6 +43,17 @@ const unsealed_entries = new Set<string>();
 
 const sealed_items = new Set<string>();
 
+const verified_manifests = new Map<
+  string,
+  { seq: number; entry: InboundAttachmentEntry }[]
+>();
+
+const trusted_manifest_items = new Set<string>();
+
+const manifest_sources = new Map<string, string>();
+
+const conflicted_items = new Set<string>();
+
 const item_fingerprints = new Map<string, string>();
 
 const entry_fingerprints = new Map<string, string>();
@@ -80,8 +91,6 @@ const evict_item = (mail_item_id: string): void => {
   }
 
   item_seqs.delete(mail_item_id);
-  listed_items.delete(mail_item_id);
-  sealed_items.delete(mail_item_id);
   item_versions.delete(mail_item_id);
   item_fingerprints.delete(mail_item_id);
   pending_envelopes.delete(mail_item_id);
@@ -299,6 +308,8 @@ export const register_envelope_attachment_keys = (
   envelope: unknown,
   options: AttachmentKeySource = {},
 ): void => {
+  arm_vault_listener();
+
   if (!mail_item_id || typeof envelope !== "object" || envelope === null) {
     return;
   }
@@ -413,7 +424,7 @@ const read_sealed_entry = (
 const read_sealed_manifest = (
   manifest: unknown,
 ): { seq: number; entry: InboundAttachmentEntry }[] | null => {
-  if (!Array.isArray(manifest) || manifest.length === 0) return null;
+  if (!Array.isArray(manifest)) return null;
 
   const entries: { seq: number; entry: InboundAttachmentEntry }[] = [];
 
@@ -449,30 +460,21 @@ const holds_same_manifest = (
 
   const seqs = item_seqs.get(mail_item_id);
 
-  if (seqs === undefined || seqs.size !== entries.length) return false;
+  if (seqs === undefined) return entries.length === 0;
+  if (seqs.size !== entries.length) return false;
 
   return entries.every(({ seq, entry }) =>
     same_sealed_entry(current_entry(mail_item_id, seq), entry),
   );
 };
 
-export const register_sealed_attachment_manifest = (
-  mail_item_id: string | undefined,
-  manifest: unknown,
-): boolean => {
-  if (!mail_item_id) return false;
-
-  const entries = read_sealed_manifest(manifest);
-
-  if (entries === null) {
-    drop_sealed_entries(mail_item_id);
-
-    return false;
-  }
-
+const apply_sealed_manifest = (
+  mail_item_id: string,
+  entries: { seq: number; entry: InboundAttachmentEntry }[],
+): void => {
   pending_envelopes.delete(mail_item_id);
 
-  if (holds_same_manifest(mail_item_id, entries)) return true;
+  if (holds_same_manifest(mail_item_id, entries)) return;
 
   reset_item(mail_item_id);
 
@@ -480,10 +482,64 @@ export const register_sealed_attachment_manifest = (
     register_attachment_entry(mail_item_id, seq, entry);
   }
 
-  if (!item_seqs.has(mail_item_id)) return false;
-
   sealed_items.add(mail_item_id);
   listed_items.add(mail_item_id);
+  if (entries.length === 0) mark_item_changed(mail_item_id);
+};
+
+export const register_sealed_attachment_manifest = (
+  mail_item_id: string | undefined,
+  manifest: unknown,
+  trusted = true,
+  source?: string,
+): boolean => {
+  arm_vault_listener();
+
+  if (!mail_item_id) return false;
+
+  const seen_source = manifest_sources.get(mail_item_id);
+
+  if (
+    conflicted_items.has(mail_item_id) ||
+    (source !== undefined &&
+      seen_source !== undefined &&
+      seen_source !== source)
+  ) {
+    conflicted_items.add(mail_item_id);
+    trusted_manifest_items.delete(mail_item_id);
+    verified_manifests.set(mail_item_id, []);
+    apply_sealed_manifest(mail_item_id, []);
+
+    return false;
+  }
+
+  if (source !== undefined) manifest_sources.set(mail_item_id, source);
+
+  const entries = read_sealed_manifest(manifest);
+  const verified = verified_manifests.get(mail_item_id);
+
+  if (
+    entries === null ||
+    (!trusted &&
+      verified !== undefined &&
+      trusted_manifest_items.has(mail_item_id))
+  ) {
+    if (verified === undefined) {
+      drop_sealed_entries(mail_item_id);
+    } else {
+      apply_sealed_manifest(mail_item_id, verified);
+    }
+
+    return false;
+  }
+
+  verified_manifests.set(mail_item_id, entries);
+  if (trusted) {
+    trusted_manifest_items.add(mail_item_id);
+  } else {
+    trusted_manifest_items.delete(mail_item_id);
+  }
+  apply_sealed_manifest(mail_item_id, entries);
 
   return true;
 };
@@ -494,8 +550,7 @@ export const has_sealed_attachment_manifest = (mail_item_id: string): boolean =>
 export const get_attachment_entry = (
   mail_item_id: string,
   seq: number,
-): InboundAttachmentEntry | null =>
-  touch_entry(mail_item_id, seq) ?? null;
+): InboundAttachmentEntry | null => touch_entry(mail_item_id, seq) ?? null;
 
 export const get_attachment_key = (mail_item_id: string, seq: number): string =>
   touch_entry(mail_item_id, seq)?.key ?? "";
@@ -510,12 +565,42 @@ export const is_attachment_row_listed = (
   !listed_items.has(mail_item_id) ||
   current_entry(mail_item_id, seq) !== undefined;
 
+export const is_manifest_listed_row = (
+  mail_item_id: string,
+  seq: number,
+): boolean =>
+  listed_items.has(mail_item_id) &&
+  current_entry(mail_item_id, seq) !== undefined;
+
+export const is_sealed_manifest_row = (
+  mail_item_id: string,
+  seq: number,
+): boolean =>
+  sealed_items.has(mail_item_id) &&
+  current_entry(mail_item_id, seq)?.sealed === true;
+
+export const is_row_of_mail_item = (
+  row_mail_item_id: unknown,
+  mail_item_id: string,
+): boolean =>
+  typeof row_mail_item_id === "string" &&
+  typeof mail_item_id === "string" &&
+  mail_item_id.length > 0 &&
+  row_mail_item_id === mail_item_id;
+
+export const is_attachment_row_shown = (
+  row: { mail_item_id: string; seq_num: number },
+  mail_item_id: string,
+): boolean =>
+  is_row_of_mail_item(row.mail_item_id, mail_item_id) &&
+  is_attachment_row_listed(mail_item_id, row.seq_num);
+
 export const listed_attachment_rows = <
   Row extends { mail_item_id: string; seq_num: number },
 >(
   rows: Row[],
-): Row[] =>
-  rows.filter((row) => is_attachment_row_listed(row.mail_item_id, row.seq_num));
+  mail_item_id: string,
+): Row[] => rows.filter((row) => is_attachment_row_shown(row, mail_item_id));
 
 export const clear_attachment_keys = (): void => {
   registry.clear();
@@ -523,6 +608,10 @@ export const clear_attachment_keys = (): void => {
   item_seqs.clear();
   listed_items.clear();
   sealed_items.clear();
+  verified_manifests.clear();
+  trusted_manifest_items.clear();
+  manifest_sources.clear();
+  conflicted_items.clear();
   item_versions.clear();
   item_fingerprints.clear();
   entry_fingerprints.clear();

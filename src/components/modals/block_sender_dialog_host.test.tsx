@@ -311,4 +311,20 @@ describe("BlockSenderDialogHost", () => {
       true,
     );
   });
+
+  it("offers Block for a system-marked sender whose identity is in doubt", () => {
+    const marked = {
+      email: "news@shop.example",
+      system_origin: true,
+      is_external: false,
+    };
+
+    expect(can_offer_block(marked)).toBe(false);
+    expect(can_offer_block({ ...marked, sender_identity: "unverified" })).toBe(
+      true,
+    );
+    expect(can_offer_block({ ...marked, sender_identity: "mismatch" })).toBe(
+      true,
+    );
+  });
 });

@@ -38,6 +38,7 @@ import {
 import { type QueueEmailRequest } from "./api/undo_send";
 import { array_to_base64 } from "./crypto/envelope";
 import { build_sent_encryption_evidence } from "./crypto/sent_encryption_evidence";
+import { new_attachment_binding } from "./crypto/own_attachment_binding";
 import {
   SendError,
   PostQuantumUnavailableError,
@@ -669,6 +670,8 @@ async function prepare_email_with_plans(
     },
   };
 
+  const attachment_binding =
+    all_attachments.length > 0 ? new_attachment_binding() : undefined;
   const envelope_data = await create_sent_envelope(
     internal_email,
     sender_email,
@@ -678,6 +681,7 @@ async function prepare_email_with_plans(
       client_copies,
       internal_copy_is_encrypted,
     }),
+    attachment_binding,
   );
 
   let effective_thread_id = email.thread_id;
@@ -699,6 +703,7 @@ async function prepare_email_with_plans(
       attachment_plan?.session_keys,
       sender_email,
       first_contacts,
+      { binding: attachment_binding },
     );
   }
 

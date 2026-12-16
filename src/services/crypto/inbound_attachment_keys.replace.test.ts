@@ -69,30 +69,31 @@ describe("each decrypt replaces the attachments of its mail id", () => {
     expect(has_sealed_attachment_manifest("mail_x")).toBe(true);
   });
 
-  it("clears the sealed mark and entries for an empty manifest", () => {
+  it("keeps the message sealed with no rows for an empty manifest", () => {
     register_sealed_attachment_manifest("mail_x", [
       manifest_entry(0, "key_one", "invoice.pdf"),
     ]);
 
-    expect(register_sealed_attachment_manifest("mail_x", [])).toBe(false);
+    expect(register_sealed_attachment_manifest("mail_x", [])).toBe(true);
 
-    expect(has_sealed_attachment_manifest("mail_x")).toBe(false);
+    expect(has_sealed_attachment_manifest("mail_x")).toBe(true);
     expect(get_attachment_entry("mail_x", 0)).toBeNull();
     expect(get_attachment_key("mail_x", 0)).toBe("");
+    expect(is_attachment_row_listed("mail_x", 0)).toBe(false);
   });
 
-  it("clears the sealed mark when the message has no manifest", () => {
+  it("keeps the sealed mark when a later copy has no manifest", () => {
     register_sealed_attachment_manifest("mail_x", [
       manifest_entry(0, "key_one", "invoice.pdf"),
     ]);
 
     register_sealed_attachment_manifest("mail_x", undefined);
 
-    expect(has_sealed_attachment_manifest("mail_x")).toBe(false);
-    expect(get_attachment_entry("mail_x", 0)).toBeNull();
+    expect(has_sealed_attachment_manifest("mail_x")).toBe(true);
+    expect(get_attachment_entry("mail_x", 0)?.key).toBe("key_one");
   });
 
-  it("clears the sealed mark when a later decrypt is not sealed", () => {
+  it("keeps the sealed mark when a later decrypt is not sealed", () => {
     register_sealed_attachment_manifest("mail_x", [
       manifest_entry(0, "key_one", "invoice.pdf"),
     ]);
@@ -101,8 +102,8 @@ describe("each decrypt replaces the attachments of its mail id", () => {
 
     settle_sealed_fields({ subject: "Later" }, bundle, false, "mail_x");
 
-    expect(has_sealed_attachment_manifest("mail_x")).toBe(false);
-    expect(get_attachment_entry("mail_x", 0)).toBeNull();
+    expect(has_sealed_attachment_manifest("mail_x")).toBe(true);
+    expect(get_attachment_entry("mail_x", 0)?.key).toBe("key_one");
   });
 
   it("replaces envelope keys from a different envelope", () => {
@@ -118,7 +119,7 @@ describe("each decrypt replaces the attachments of its mail id", () => {
     expect(get_attachment_key("mail_y", 1)).toBe("key_b");
   });
 
-  it("takes a different envelope's keys once a decrypt finds no manifest", () => {
+  it("keeps a different envelope's keys out when a decrypt finds no manifest", () => {
     register_envelope_attachment_keys("mail_z", { attachment_keys: [] });
     register_sealed_attachment_manifest("mail_z", [
       manifest_entry(0, "key_one", "invoice.pdf"),
@@ -134,9 +135,9 @@ describe("each decrypt replaces the attachments of its mail id", () => {
 
     register_sealed_attachment_manifest("mail_z", undefined);
 
-    expect(has_sealed_attachment_manifest("mail_z")).toBe(false);
-    expect(get_attachment_entry("mail_z", 0)).toBeNull();
-    expect(get_attachment_key("mail_z", 3)).toBe("key_c");
+    expect(has_sealed_attachment_manifest("mail_z")).toBe(true);
+    expect(get_attachment_key("mail_z", 0)).toBe("key_one");
+    expect(get_attachment_key("mail_z", 3)).toBe("");
   });
 
   it("keeps the manifest when the same envelope is registered again", () => {

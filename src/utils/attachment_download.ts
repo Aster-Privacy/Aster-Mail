@@ -28,6 +28,7 @@ import {
   AttachmentIntegrityError,
   AttachmentKeyUnavailableError,
 } from "@/services/crypto/attachment_crypto";
+import { is_attachment_row_shown } from "@/services/crypto/inbound_attachment_keys";
 
 export class AttachmentTemporarilyUnavailableError extends Error {
   constructor() {
@@ -64,10 +65,17 @@ export async function download_attachment_by_id(
     throw new Error("attachment_bytes_unavailable");
   }
 
+  if (
+    attachment.id !== attachment_id ||
+    !is_attachment_row_shown(attachment, mail_item_id)
+  ) {
+    throw new Error("attachment_not_in_message");
+  }
+
   const meta = await decrypt_attachment_meta(
     attachment.encrypted_meta,
     attachment.meta_nonce,
-    attachment.mail_item_id,
+    mail_item_id,
     attachment.seq_num,
   );
 
@@ -75,7 +83,7 @@ export async function download_attachment_by_id(
     attachment.encrypted_data,
     attachment.data_nonce,
     meta.session_key,
-    attachment.mail_item_id,
+    mail_item_id,
     attachment.seq_num,
   );
 

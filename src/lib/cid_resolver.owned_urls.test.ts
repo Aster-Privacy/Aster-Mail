@@ -141,7 +141,7 @@ describe("resolve_cid_references blob urls for old received mail", () => {
     vi.setSystemTime(Date.now() + 60_000);
     try {
       for (let i = 0; i < 500; i++) {
-        set_cached_preview_url(`other_${i}`, `blob:other/${i}`);
+        set_cached_preview_url("mail_old", `other_${i}`, `blob:other/${i}`);
       }
     } finally {
       vi.useRealTimers();
@@ -156,11 +156,11 @@ describe("resolve_cid_references blob urls for old received mail", () => {
     const result = await resolve_cid_references(OLD_MAIL_BODY, "mail_old");
 
     expect(result.blob_urls.sort()).toEqual(body_blob_urls(result.html).sort());
-    expect(get_cached_preview_url("att_0")).toBeUndefined();
+    expect(get_cached_preview_url("mail_old", "att_0")).toBeUndefined();
   });
 
   it("does not reuse a preview url the attachment list owns", async () => {
-    set_cached_preview_url("att_0", "blob:preview/att_0");
+    set_cached_preview_url("mail_old", "att_0", "blob:preview/att_0");
 
     const result = await resolve_cid_references(OLD_MAIL_BODY, "mail_old");
 

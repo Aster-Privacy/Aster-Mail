@@ -51,6 +51,7 @@ import {
   unwrap_bundle_html,
   is_ratchet_envelope,
   is_password_protected_body,
+  is_decrypted_ratchet_body,
   is_ratchet_end_to_end_body,
   is_ratchet_verified_body,
 } from "@/utils/email_crypto";
@@ -81,6 +82,10 @@ import {
   is_untrusted_ratchet_body,
   sender_identity_field,
 } from "@/components/email/shared/sender_identity_carry";
+import {
+  forget_message_sender_identity,
+  sender_identity_digest,
+} from "@/services/crypto/sender_identity_binding";
 import {
   sanitize_html,
   sanitize_preview_html,
@@ -619,6 +624,10 @@ export async function preload_email_detail(
       if (is_pending_decrypt_body(body_text)) return;
 
       const sent_encryption_scope = sent_copy_encryption_scope(envelope);
+      const ratchet_opened = is_decrypted_ratchet_body(
+        resolved_text,
+        body_text,
+      );
       const ratchet_sealed = is_ratchet_verified_body(
         resolved_text,
         body_text,
@@ -629,6 +638,7 @@ export async function preload_email_detail(
         item.id,
         is_untrusted_ratchet_body(resolved_text, body_text, item.id),
       );
+      const identity_digest = sender_identity_digest(resolved_text);
 
       resolved_html = sealed_html_source(resolved_html, ratchet_sealed);
       body_text = pgp_body_source(body_text, resolved_html, resolved_text);
@@ -666,7 +676,14 @@ export async function preload_email_detail(
         }
       }
 
-      settle_sealed_fields(envelope, subject_bundle, ratchet_sealed, item.id);
+      settle_sealed_fields(
+        envelope,
+        subject_bundle,
+        ratchet_sealed,
+        item.id,
+        ratchet_opened,
+        identity_digest,
+      );
       const attachment_meta_ready = prefetch_attachment_meta([target_id]);
       const e2e_details_sealed = has_sealed_details(
         subject_bundle,
@@ -728,6 +745,7 @@ export async function preload_email_detail(
         e2e_sender_bound,
         e2e_details_sealed,
         sent_encryption_scope,
+        sender_identity_digest: identity_digest,
         sender_verified_domain: item.sender_verified
           ? item.sender_verified_domain
           : undefined,
@@ -793,7 +811,7 @@ export async function preload_email_detail(
         e2e_sender_bound,
         e2e_details_sealed,
         sent_encryption_scope,
-        ...sender_identity_field(sender_identity),
+        ...sender_identity_field(sender_identity, identity_digest),
         sender_verified_domain: item.sender_verified
           ? item.sender_verified_domain
           : undefined,
@@ -997,6 +1015,7 @@ export async function preload_email_detail(
       if (cid_resolved) entry.cid_resolved = cid_resolved;
     } catch (caught) {
       ignore_error("components/email/hooks/preload_cache:task", caught);
+      forget_message_sender_identity(target_id);
     } finally {
       if (preload_in_flight.get(target_id) === task) {
         release_speculative_preload(target_id);

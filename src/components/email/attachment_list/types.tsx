@@ -58,7 +58,7 @@ export function build_cards_from_cached_meta(
       data_nonce: "",
       encrypted_meta: item.encrypted_meta,
       meta_nonce: item.meta_nonce,
-      preview_url: get_cached_preview_url(item.id),
+      preview_url: get_cached_preview_url(item.mail_item_id, item.id),
       content_id: item.content_id,
     });
   }

@@ -29,7 +29,10 @@ import {
   resolve_attachment_meta,
   DEFAULT_ATTACHMENT_CONTENT_TYPE,
 } from "@/services/crypto/attachment_crypto";
-import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
+import {
+  attachment_keys_version as current_keys_version,
+  listed_attachment_rows,
+} from "@/services/crypto/inbound_attachment_keys";
 import { get_type_label, get_type_color } from "@/lib/attachment_utils";
 
 export interface AttachmentPreviewInfo {
@@ -50,6 +53,7 @@ export interface AttachmentPreviewEntry {
 interface CacheEntry {
   entry: AttachmentPreviewEntry;
   timestamp: number;
+  keys_version: number;
 }
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -83,6 +87,26 @@ function evict_stale_entries(): void {
   }
 }
 
+function fresh_cache_entry(
+  mail_id: string,
+  now: number,
+): AttachmentPreviewEntry | undefined {
+  const cached = preview_cache.get(mail_id);
+
+  if (!cached) return undefined;
+
+  if (
+    now - cached.timestamp >= CACHE_TTL_MS ||
+    cached.keys_version !== current_keys_version(mail_id)
+  ) {
+    preview_cache.delete(mail_id);
+
+    return undefined;
+  }
+
+  return cached.entry;
+}
+
 function build_initial_state(
   ids: string[],
 ): Map<string, AttachmentPreviewEntry> {
@@ -90,11 +114,9 @@ function build_initial_state(
   const now = Date.now();
 
   for (const id of ids) {
-    const cached = preview_cache.get(id);
+    const cached = fresh_cache_entry(id, now);
 
-    if (cached && now - cached.timestamp < CACHE_TTL_MS) {
-      map.set(id, cached.entry);
-    }
+    if (cached) map.set(id, cached);
   }
 
   return map;
@@ -172,6 +194,8 @@ export function use_attachment_previews(
   >(() => (enabled ? build_initial_state(all_ids) : new Map()));
   const abort_ref = useRef<AbortController | null>(null);
   const fetching_ref = useRef<Set<string>>(new Set());
+  const [stale_tick, set_stale_tick] = useState(0);
+  const shown_versions_ref = useRef<Map<string, number>>(new Map());
   const merged_ref = useRef<Map<string, AttachmentPreviewEntry>>(new Map());
 
   const fetch_previews = useCallback(
@@ -181,6 +205,10 @@ export function use_attachment_previews(
       const controller = new AbortController();
 
       abort_ref.current = controller;
+
+      const versions_at_start = new Map(
+        ids_to_fetch.map((id) => [id, current_keys_version(id)]),
+      );
 
       try {
         const response = await batch_attachment_meta(ids_to_fetch);
@@ -211,6 +239,7 @@ export function use_attachment_previews(
         const decrypt_promises = ids_to_fetch.map(async (mail_id) => {
           const items = listed_attachment_rows(
             response.data!.items[mail_id] || [],
+            mail_id,
           );
 
           if (items.length === 0) {
@@ -224,7 +253,7 @@ export function use_attachment_previews(
               const meta = await resolve_attachment_meta({
                 encrypted_meta: item.encrypted_meta,
                 meta_nonce: item.meta_nonce,
-                mail_item_id: item.mail_item_id,
+                mail_item_id: mail_id,
                 seq_num: item.seq_num,
                 size_bytes: item.size_bytes,
               });
@@ -256,9 +285,26 @@ export function use_attachment_previews(
         if (controller.signal.aborted) return;
 
         const now = Date.now();
+        let any_stale = false;
 
         for (const id of ids_to_fetch) {
           fetching_ref.current.delete(id);
+        }
+
+        for (const [mail_id, entry] of results) {
+          const keys_version = versions_at_start.get(mail_id) ?? 0;
+
+          if (keys_version !== current_keys_version(mail_id)) {
+            results.delete(mail_id);
+            any_stale = true;
+            continue;
+          }
+
+          shown_versions_ref.current.set(mail_id, keys_version);
+
+          if (!unresolved.has(mail_id)) {
+            preview_cache.set(mail_id, { entry, timestamp: now, keys_version });
+          }
         }
 
         set_raw_previews((prev) => {
@@ -266,16 +312,14 @@ export function use_attachment_previews(
 
           for (const [mail_id, entry] of results) {
             next.set(mail_id, entry);
-
-            if (!unresolved.has(mail_id)) {
-              preview_cache.set(mail_id, { entry, timestamp: now });
-            }
           }
 
           return next;
         });
 
         evict_stale_entries();
+
+        if (any_stale) set_stale_tick((tick) => tick + 1);
       } catch {
         if (controller.signal.aborted) return;
 
@@ -304,22 +348,38 @@ export function use_attachment_previews(
 
     const uncached_ids: string[] = [];
     const cached_updates = new Map<string, AttachmentPreviewEntry>();
+    const outdated_ids: string[] = [];
 
     for (const id of email_ids) {
+      const shown_version = shown_versions_ref.current.get(id);
+
+      if (
+        shown_version !== undefined &&
+        shown_version !== current_keys_version(id)
+      ) {
+        shown_versions_ref.current.delete(id);
+        outdated_ids.push(id);
+      }
+
       if (fetching_ref.current.has(id)) continue;
 
-      const cached = preview_cache.get(id);
+      const cached = fresh_cache_entry(id, now);
 
-      if (cached && now - cached.timestamp < CACHE_TTL_MS) {
-        cached_updates.set(id, cached.entry);
+      if (cached) {
+        cached_updates.set(id, cached);
+        shown_versions_ref.current.set(id, current_keys_version(id));
       } else {
         uncached_ids.push(id);
       }
     }
 
-    if (cached_updates.size > 0) {
+    if (cached_updates.size > 0 || outdated_ids.length > 0) {
       set_raw_previews((prev) => {
         const next = new Map(prev);
+
+        for (const id of outdated_ids) {
+          if (!cached_updates.has(id)) next.delete(id);
+        }
 
         for (const [id, entry] of cached_updates) {
           next.set(id, entry);
@@ -336,7 +396,7 @@ export function use_attachment_previews(
 
       fetch_previews(uncached_ids);
     }
-  }, [ids_key, fetch_previews, enabled, attachment_keys_version]);
+  }, [ids_key, fetch_previews, enabled, attachment_keys_version, stale_tick]);
 
   useEffect(() => {
     return () => {

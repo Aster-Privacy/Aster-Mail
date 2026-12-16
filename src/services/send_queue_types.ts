@@ -191,6 +191,7 @@ export interface MailEnvelope {
   sent_at: string;
   sent_encryption?: SentEncryptionEvidence;
   raw_headers?: PriorityHeader[];
+  attachment_binding?: string;
 }
 
 export interface EncryptionResult {

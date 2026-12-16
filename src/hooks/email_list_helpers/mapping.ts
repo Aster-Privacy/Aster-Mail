@@ -52,6 +52,7 @@ export interface MailToEmailOptions {
 export interface ListBodySummary {
   preview: string;
   is_undecryptable: boolean;
+  sender_identity_digest?: string;
 }
 
 const MASKED_PREVIEW = "•••••••••••••••••••••••••••";
@@ -80,10 +81,9 @@ export function summarize_list_body(
   const preview = is_undecryptable
     ? RATCHET_UNDECRYPTABLE_SENTINEL
     : build_body_preview_cached(
-        `${item_id}:${resolved_text.length}:${resolved_html.length}`,
+        item_id,
         resolved_text,
         resolved_html,
-
         envelope.subject ?? "",
       );
 
@@ -245,6 +245,7 @@ export function mail_to_email(
       : undefined,
     sender_aligned: item.sender_aligned,
     sender_verification: envelope.sender_verification,
+    sender_identity_digest: options.body_summary?.sender_identity_digest,
     folders,
     tags,
     snoozed_until: effective_metadata.snoozed_until,

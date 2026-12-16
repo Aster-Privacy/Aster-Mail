@@ -1110,6 +1110,7 @@ export function use_email_detail_load() {
           sent_encryption_scope,
           decrypted_content_tag,
           sender_identity,
+          sender_identity_digest,
         } = await process_envelope_body(
           envelope,
           user?.email,
@@ -1156,6 +1157,7 @@ export function use_email_detail_load() {
             e2e_verified,
             e2e_sender_bound,
             e2e_details_sealed,
+            sender_identity_digest,
             sent_encryption_scope,
             reply_to: (() => {
               const parsed = extract_reply_to(envelope.raw_headers);
@@ -1182,6 +1184,7 @@ export function use_email_detail_load() {
           e2e_details_sealed,
           decrypted_content_tag,
           sender_identity,
+          sender_identity_digest,
         );
 
         if (should_load_thread) {
