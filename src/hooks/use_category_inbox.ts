@@ -1648,8 +1648,7 @@ export function use_category_inbox(
       ) {
         return;
       }
-      last_arrival_fetch_ref.current = Date.now();
-      void fetch_page(page, page_size, { silent: true });
+      follow_count_growth();
     };
 
     window.addEventListener(
@@ -1664,6 +1663,8 @@ export function use_category_inbox(
     window.addEventListener(MAIL_EVENTS.EMAIL_RECEIVED, handle_email_received);
     window.addEventListener(MAIL_EVENTS.INBOX_COUNT_GREW, handle_count_grew);
     document.addEventListener("visibilitychange", handle_visible);
+    window.addEventListener("focus", handle_visible);
+    window.addEventListener("online", handle_visible);
 
     return () => {
       cancelled = true;
@@ -1680,6 +1681,8 @@ export function use_category_inbox(
         remote_refetch_timer = null;
       }
       document.removeEventListener("visibilitychange", handle_visible);
+      window.removeEventListener("focus", handle_visible);
+      window.removeEventListener("online", handle_visible);
       window.removeEventListener(
         MAIL_EVENTS.INBOX_COUNT_GREW,
         handle_count_grew,

@@ -3256,6 +3256,14 @@ let recent_sync: {
 let sync_run_seq = 0;
 let applied_sync_seq = 0;
 
+function revive_stalled_sync(): void {
+  resync_failures = 0;
+  if (!is_build_stalled()) return;
+  build_token += 1;
+  build_in_progress = false;
+  if (!fully_built) void build_index();
+}
+
 // Cheap incremental sync: only the newest page, never the whole mailbox.
 // This is what runs on routine mail changes, so it stays O(page) even with
 // a million messages. Deletions are handled by the event listeners.
@@ -3263,6 +3271,7 @@ export function sync_recent(
   notify_new = false,
   force = false,
 ): Promise<SyncOutcome> {
+  if (force) revive_stalled_sync();
   if (
     recent_sync &&
     (!force || now_ms() - recent_sync.started_at < SYNC_JOIN_MAX_AGE_MS) &&
@@ -4524,9 +4533,8 @@ export function start_event_listeners(): void {
     void note_server_unread(detail.server_unread);
   });
 
-  subscribe_page_resume((info) => {
-    if (!info.reasons.has("visible") && !info.reasons.has("pageshow")) return;
-
+  subscribe_page_resume(() => {
+    resync_failures = 0;
     resync_skip_throttle = true;
 
     // Returning to a backgrounded tab: a build that stalled while the tab was
