@@ -895,6 +895,8 @@ export const ko = {
       "계정을 전환하여 메시지가 전송되지 않았습니다. 검토 후 보낼 수 있도록 다시 열었습니다.",
     send_lost_on_switch:
       "계정을 전환할 때 보내던 메시지가 취소되었으며 Aster가 이를 다시 열 수 없었습니다.",
+    held_send_attachments_missing:
+      "메시지가 다시 열렸지만 첨부 파일을 유지하지 못했습니다. 보내기 전에 다시 추가하세요.",
     undo_send_account_unknown:
       "메시지가 전송되지 않았습니다. Aster가 어느 계정의 메시지인지 알 수 없어 다시 열 수 없었습니다.",
     undo_send_failed_offline: "실행 취소하지 못했습니다. 연결을 확인하세요.",

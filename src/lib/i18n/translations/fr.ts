@@ -871,6 +871,8 @@ export const fr = {
       "Votre message n'a pas été envoyé, car vous avez changé de compte. Il est de nouveau ouvert pour que vous puissiez le vérifier et l'envoyer.",
     send_lost_on_switch:
       "Un message que vous envoyiez a été annulé lors du changement de compte, et Aster n'a pas pu le rouvrir.",
+    held_send_attachments_missing:
+      "Votre message est de nouveau ouvert, mais ses pièces jointes n'ont pas pu être conservées. Ajoutez-les à nouveau avant de l'envoyer.",
     undo_send_account_unknown:
       "Votre message n'a pas été envoyé. Aster ne peut pas déterminer à quel compte il appartient, il n'a donc pas pu être rouvert.",
     undo_send_failed_offline: "Impossible d’annuler. Vérifiez votre connexion.",

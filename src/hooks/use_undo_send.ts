@@ -110,6 +110,7 @@ export interface PendingSendPayload {
   is_plain_text?: boolean;
   draft_id?: string;
   draft_version?: number;
+  attachments_missing?: boolean;
 }
 
 const pending_send_payloads = new Map<string, PendingSendPayload>();
@@ -548,6 +549,7 @@ export interface UndoSendEvent {
   payload?: PendingSendPayload;
   restore_key?: string;
   restore_owner?: string;
+  interactive?: boolean;
   report_open?: (result: RestoreOpenResult) => void;
   consume?: () => void;
 }
@@ -572,6 +574,7 @@ export function dispatch_undo_send_event(
   id: string,
   pending: PendingSend,
   payload?: PendingSendPayload,
+  interactive = false,
 ): UndoSendDispatch {
   const restore_key = restore_key_for(id);
 
@@ -608,6 +611,7 @@ export function dispatch_undo_send_event(
           payload,
           restore_key,
           restore_owner: pending.owner_account_id ?? undefined,
+          interactive,
           report_open: ticket.report_open,
           consume: () => {
             if (state.status === "unhandled") state.status = "consumed";
@@ -634,6 +638,7 @@ export function dispatch_undo_send_event(
 }
 
 const held_undo_events = new Map<string, UndoSendEvent>();
+const interactive_restores = new Set<string>();
 
 function hold_undo_event(source: UndoSendEvent): boolean {
   const owner = source.pending.owner_account_id;
@@ -723,7 +728,12 @@ async function restore_one(
   pending: PendingSend,
   payload: PendingSendPayload | undefined,
 ): Promise<RestoreAttempt> {
-  const dispatch = dispatch_undo_send_event(id, pending, payload);
+  const dispatch = dispatch_undo_send_event(
+    id,
+    pending,
+    payload,
+    interactive_restores.delete(id),
+  );
 
   if (dispatch.status !== "opening") {
     if (dispatch.status === "unhandled") return "kept";
@@ -749,7 +759,31 @@ async function restore_one(
 
   await forget_restored(account_id, id);
 
+  if (payload?.attachments_missing) {
+    show_toast(
+      get_active_translations().common.held_send_attachments_missing,
+      "info",
+    );
+  }
+
   return "reopened";
+}
+
+function claim_unowned_event(
+  id: string,
+  event: UndoSendEvent,
+  live: string,
+): UndoSendEvent {
+  if (event.pending.owner_account_id || !owner_is_live(null)) return event;
+
+  const claimed = {
+    ...event,
+    pending: { ...event.pending, owner_account_id: live },
+  };
+
+  held_undo_events.set(id, claimed);
+
+  return claimed;
 }
 
 async function release_held_undo_sends_now(): Promise<number> {
@@ -758,8 +792,11 @@ async function release_held_undo_sends_now(): Promise<number> {
 
   if (!live) return 0;
 
-  for (const [id, event] of Array.from(held_undo_events.entries())) {
+  for (const [id, held] of Array.from(held_undo_events.entries())) {
     if (live_account_id() !== live) break;
+
+    const event = claim_unowned_event(id, held, live);
+
     if (event.pending.owner_account_id !== live) continue;
 
     const attempt = await restore_one(live, id, event.pending, event.payload);
@@ -904,7 +941,7 @@ async function cancel_pending_send(id: string): Promise<UndoSendCancelOutcome> {
     return "held_for_account";
   }
 
-  reopen_undone_send(id, pending, payload);
+  reopen_undone_send(id, pending, payload, true);
 
   return "cancelled";
 }
@@ -913,26 +950,24 @@ export function reopen_undone_send(
   id: string,
   pending: PendingSend,
   payload?: PendingSendPayload,
+  interactive = false,
 ): void {
   const owner = pending.owner_account_id ?? live_account_id();
   const held_id = id || `held-${crypto.randomUUID()}`;
+  const event: UndoSendEvent = {
+    id: held_id,
+    pending: { ...pending, id: held_id, owner_account_id: owner },
+    payload,
+  };
 
-  if (
-    owner &&
-    hold_undo_event({
-      id: held_id,
-      pending: { ...pending, id: held_id, owner_account_id: owner },
-      payload,
-    })
-  ) {
-    release_held_undo_sends().catch((caught) =>
+  if (!hold_undo_event(event)) held_undo_events.set(held_id, event);
+  if (interactive) interactive_restores.add(held_id);
+
+  release_held_undo_sends()
+    .catch((caught) =>
       ignore_error("hooks/use_undo_send:reopen_release", caught),
-    );
-
-    return;
-  }
-
-  dispatch_undo_send_event(held_id, { ...pending, id: held_id }, payload);
+    )
+    .finally(() => interactive_restores.delete(held_id));
 }
 
 const cancels_in_flight = new Map<string, Promise<UndoSendCancelOutcome>>();

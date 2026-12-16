@@ -250,6 +250,7 @@ export function open_pending_send_preview(data: LocalEmailData): boolean {
 
 export function restore_undone_send_draft(
   draft: EditDraftData,
+  navigate_home = false,
 ): RestoreOpenResult {
   if (active_navigator?.is_mobile_app) return "refused";
   if (active_compose_host?.restores_undone_sends) return "refused";
@@ -266,7 +267,7 @@ export function restore_undone_send_draft(
       expires_at: Date.now() + PENDING_REQUEST_TTL_MS,
     };
   }
-  go(HOME_ROUTE);
+  if (!draft.restore_key || navigate_home) go(HOME_ROUTE);
 
   return "refused";
 }

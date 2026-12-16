@@ -866,6 +866,8 @@ export const pl = {
       "Wiadomość nie została wysłana, ponieważ przełączono konto. Otwarto ją ponownie, aby można ją było sprawdzić i wysłać.",
     send_lost_on_switch:
       "Wysyłana wiadomość została anulowana podczas przełączania konta, a Aster nie mógł jej ponownie otworzyć.",
+    held_send_attachments_missing:
+      "Wiadomość została ponownie otwarta, ale nie udało się zachować załączników. Dodaj je ponownie przed wysłaniem.",
     undo_send_account_unknown:
       "Wiadomość nie została wysłana. Aster nie może ustalić, do którego konta należy, więc nie można jej ponownie otworzyć.",
     undo_send_failed_offline: "Nie udało się cofnąć. Sprawdź połączenie.",

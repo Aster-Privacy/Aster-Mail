@@ -516,6 +516,26 @@ describe("restore_undone_send_draft", () => {
 
     expect(open_draft).not.toHaveBeenCalled();
   });
+
+  it("stays on the page when an automatic retry finds no compose host", () => {
+    mount("/crypto-invoice/1", { has_view_host: false });
+
+    act(() => {
+      restore_undone_send_draft({ ...sample_draft(), restore_key: "k3" });
+    });
+
+    expect(current_href).toBe("/u/2/crypto-invoice/1");
+  });
+
+  it("goes to the mailbox when the user's undo finds no compose host", () => {
+    mount("/crypto-invoice/1", { has_view_host: false });
+
+    act(() => {
+      restore_undone_send_draft({ ...sample_draft(), restore_key: "k4" }, true);
+    });
+
+    expect(current_href).toMatch(ACCOUNT_ROOT_PATTERN);
+  });
 });
 
 describe("draft_from_undone_send", () => {

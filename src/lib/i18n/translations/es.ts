@@ -870,6 +870,8 @@ export const es = {
       "Tu mensaje no se envió porque cambiaste de cuenta. Se volvió a abrir para que puedas revisarlo y enviarlo.",
     send_lost_on_switch:
       "Se canceló un mensaje que estabas enviando al cambiar de cuenta y Aster no pudo volver a abrirlo.",
+    held_send_attachments_missing:
+      "Tu mensaje está abierto de nuevo, pero no se pudieron conservar sus archivos adjuntos. Vuelve a añadirlos antes de enviarlo.",
     undo_send_account_unknown:
       "Tu mensaje no se envió. Aster no puede saber a qué cuenta pertenece, así que no se pudo volver a abrir.",
     undo_send_failed_offline: "No se pudo deshacer. Comprueba tu conexión.",

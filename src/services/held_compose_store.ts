@@ -220,7 +220,14 @@ async function write_entries(
       encode_value({
         ...entry,
         payload: entry.payload
-          ? { ...entry.payload, attachments: undefined }
+          ? {
+              ...entry.payload,
+              attachments: undefined,
+              attachments_missing:
+                entry.payload.attachments_missing ||
+                (entry.payload.attachments?.length ?? 0) > 0 ||
+                undefined,
+            }
           : undefined,
       }),
     );
@@ -302,9 +309,7 @@ export function take_held_compose(account_id: string): Promise<HeldCompose[]> {
     const merged = new Map<string, HeldCompose>();
 
     for (const entry of stored) merged.set(entry.id, entry);
-    for (const [id, entry] of in_memory ?? []) {
-      if (!merged.has(id)) merged.set(id, entry);
-    }
+    for (const [id, entry] of in_memory ?? []) merged.set(id, entry);
 
     return [...merged.values()];
   });
@@ -334,7 +339,7 @@ export function claim_held_compose(account_id: string): Promise<HeldCompose[]> {
 
     for (const entry of claimed) merged.set(entry.id, entry);
     for (const [id, entry] of kept_in_memory.get(account_id) ?? []) {
-      if (!merged.has(id)) merged.set(id, entry);
+      merged.set(id, entry);
     }
 
     return [...merged.values()];

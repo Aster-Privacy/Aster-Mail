@@ -761,6 +761,8 @@ export const zh_CN = {
       "由于你切换了账户，邮件未发送。邮件已重新打开，你可以检查后发送。",
     send_lost_on_switch:
       "切换账户时，一封正在发送的邮件已被取消，Aster 无法重新打开它。",
+    held_send_attachments_missing:
+      "邮件已重新打开，但无法保留其附件。请在发送前重新添加附件。",
     undo_send_account_unknown:
       "邮件未发送。Aster 无法确定它属于哪个账户，因此无法重新打开。",
     undo_send_failed_offline: "撤销失败。请检查网络连接。",

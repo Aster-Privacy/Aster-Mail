@@ -108,6 +108,7 @@ export function use_toast_action_bridge({
         payload,
         restore_key,
         restore_owner,
+        interactive,
         report_open,
         consume,
       } = (event as CustomEvent<UndoSendEvent>).detail;
@@ -123,11 +124,14 @@ export function use_toast_action_bridge({
       }
 
       report_open?.(
-        restore_undone_send_draft({
-          ...draft_from_undone_send(pending, payload),
-          restore_key,
-          restore_owner,
-        }),
+        restore_undone_send_draft(
+          {
+            ...draft_from_undone_send(pending, payload),
+            restore_key,
+            restore_owner,
+          },
+          interactive === true,
+        ),
       );
     };
 

@@ -759,6 +759,8 @@ export const de = {
       "Ihre Nachricht wurde nicht gesendet, weil Sie das Konto gewechselt haben. Sie ist wieder geöffnet, damit Sie sie prüfen und senden können.",
     send_lost_on_switch:
       "Eine Nachricht, die Sie gerade gesendet haben, wurde beim Kontowechsel abgebrochen, und Aster konnte sie nicht wieder öffnen.",
+    held_send_attachments_missing:
+      "Ihre Nachricht ist wieder geöffnet, aber ihre Anhänge konnten nicht behalten werden. Fügen Sie sie vor dem Senden erneut hinzu.",
     undo_send_account_unknown:
       "Ihre Nachricht wurde nicht gesendet. Aster kann nicht erkennen, zu welchem Konto sie gehört, daher konnte sie nicht wieder geöffnet werden.",
     undo_send_failed_offline:
