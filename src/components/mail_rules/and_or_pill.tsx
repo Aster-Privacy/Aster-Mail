@@ -54,7 +54,10 @@ export function AndOrPill({ mode, on_change, read_only }: AndOrPillProps) {
 
   const trigger = (
     <DropdownMenuTrigger asChild>
-      <button className="cursor-pointer" type="button">
+      <button
+        className="cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,var(--color-blue-500))]"
+        type="button"
+      >
         {pill}
       </button>
     </DropdownMenuTrigger>

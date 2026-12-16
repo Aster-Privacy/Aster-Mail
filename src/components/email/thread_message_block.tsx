@@ -32,6 +32,7 @@ import {
   ShieldExclamationIcon,
   NoSymbolIcon,
   CodeBracketIcon,
+  FunnelIcon,
   DocumentTextIcon,
   ClipboardDocumentIcon,
   FolderIcon,
@@ -130,6 +131,8 @@ import { GhostMaskIcon } from "@/components/icons/alias_icons";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { MessageHeaderDate } from "@/components/email/message_header_date";
 import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
+import { queue_rule_seed } from "@/stores/mail_rules_store";
+import { sender_to_rule_seed } from "@/components/mail_rules/search_filter_seed";
 import {
   build_recipient_summary_labels,
   is_primary_address,
@@ -798,6 +801,27 @@ export function ThreadMessageBlock(
                 <CodeBracketIcon className="w-4 h-4 me-2" />
                 {viewing_source ? t("mail.hide_source") : t("mail.view_source")}
               </DropdownMenuItem>
+              {!is_own_message && message.sender_email && (
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    queue_rule_seed(
+                      sender_to_rule_seed(
+                        message.sender_email,
+                        t("mail_rules.untitled_rule_name"),
+                      ),
+                    );
+                    window.dispatchEvent(
+                      new CustomEvent("navigate-settings", {
+                        detail: "filters",
+                      }),
+                    );
+                  }}
+                >
+                  <FunnelIcon className="w-4 h-4 me-2" />
+                  {t("mail_rules.create_from_message")}
+                </DropdownMenuItem>
+              )}
               {show_report_group && <DropdownMenuSeparator />}
               {show_report_spam && on_spam && (
                 <DropdownMenuItem
