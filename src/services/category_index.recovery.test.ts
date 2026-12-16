@@ -76,6 +76,7 @@ import {
   get_page_ids,
   get_category_total,
   clear_category_index,
+  sync_recent,
 } from "@/services/category_index";
 
 const BASE_NOW = 1_700_000_000_000;
@@ -258,6 +259,44 @@ describe("category_index build recovery", () => {
     // no manual page refresh required.
     expect(is_build_in_progress()).toBe(false);
     expect(is_build_stalled()).toBe(false);
+    expect(is_fully_built()).toBe(true);
+    expect(get_page_ids("primary", 0, 50)).toEqual(["m1"]);
+  });
+
+  it("a stalled build recovers when the desktop window regains focus without a visibility change", async () => {
+    list_mail_items.mockReturnValue(never_resolves());
+
+    await init_category_index();
+    await flush();
+    expect(is_build_in_progress()).toBe(true);
+
+    vi.setSystemTime(BASE_NOW + 120_000);
+    expect(is_build_stalled()).toBe(true);
+
+    list_mail_items.mockReturnValue(Promise.resolve(one_page()));
+    window.dispatchEvent(new Event("focus"));
+    await flush(400);
+
+    expect(is_build_in_progress()).toBe(false);
+    expect(is_fully_built()).toBe(true);
+    expect(get_page_ids("primary", 0, 50)).toEqual(["m1"]);
+  });
+
+  it("a forced sync from the Refresh button takes over a stalled build", async () => {
+    list_mail_items.mockReturnValue(never_resolves());
+
+    await init_category_index();
+    await flush();
+
+    vi.setSystemTime(BASE_NOW + 91_000);
+    expect(is_build_stalled()).toBe(true);
+
+    list_mail_items.mockReturnValue(Promise.resolve(one_page()));
+    await sync_recent(false, true);
+    await flush(50);
+
+    expect(is_build_stalled()).toBe(false);
+    expect(is_build_in_progress()).toBe(false);
     expect(is_fully_built()).toBe(true);
     expect(get_page_ids("primary", 0, 50)).toEqual(["m1"]);
   });
