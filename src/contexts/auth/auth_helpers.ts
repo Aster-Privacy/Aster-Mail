@@ -95,6 +95,7 @@ function search_snapshots_to_clear(
 
 export async function clear_account_scoped_caches(
   snapshots: SnapshotClearScope = "none",
+  signed_out_account_id?: string,
 ): Promise<void> {
   const search_snapshots = search_snapshots_to_clear(snapshots);
 
@@ -135,7 +136,7 @@ export async function clear_account_scoped_caches(
   reset_opened_mail_scope();
   clear_own_mail_mutations();
   reset_unseen_reactions();
-  const undo_sends_kept = clear_undo_send_state();
+  const undo_sends_kept = clear_undo_send_state(signed_out_account_id);
   clear_sender_aliases_cache();
   clear_persisted_draft_deletes();
   clear_drafts_cache();

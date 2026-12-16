@@ -57,7 +57,9 @@ type OwnerModule = typeof import("@/services/compose_owner");
 
 let undo: UndoModule;
 let owner: OwnerModule;
-const listener = vi.fn();
+const listener = vi.fn((event: Event) =>
+  (event as CustomEvent<{ accept?: () => void }>).detail.accept?.(),
+);
 
 async function load_fresh(): Promise<void> {
   vi.resetModules();

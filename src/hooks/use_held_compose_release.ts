@@ -26,6 +26,7 @@ import {
   HELD_DRAFT_PREFIX,
 } from "@/services/crypto/encrypted_drafts";
 import {
+  on_undo_send_consumer_ready,
   release_held_undo_sends,
   restore_held_compose_for_live_account,
 } from "@/hooks/use_undo_send";
@@ -34,9 +35,27 @@ import { ignore_error } from "@/lib/ignore_error";
 const RELEASE_RETRY_MS = 30_000;
 const RELEASE_RETRY_LIMIT = 5;
 
+function still_held_save(id: string): boolean {
+  return (
+    id.startsWith(HELD_DRAFT_PREFIX) &&
+    draft_manager.has_held_save(id.slice(HELD_DRAFT_PREFIX.length))
+  );
+}
+
 export function use_held_compose_release(): void {
   const { user, vault, is_authenticated } = use_auth();
   const user_id = user?.id ?? null;
+
+  useEffect(() => {
+    if (!is_authenticated || !user_id) return;
+
+    return on_undo_send_consumer_ready(() => {
+      release_held_undo_sends();
+      restore_held_compose_for_live_account(still_held_save).catch((caught) =>
+        ignore_error("hooks/use_held_compose_release:consumer_ready", caught),
+      );
+    });
+  }, [is_authenticated, user_id]);
 
   useEffect(() => {
     if (!is_authenticated || !user_id) return;
@@ -66,13 +85,7 @@ export function use_held_compose_release(): void {
     };
 
     release()
-      .then(() =>
-        restore_held_compose_for_live_account(
-          (id) =>
-            id.startsWith(HELD_DRAFT_PREFIX) &&
-            draft_manager.has_held_save(id.slice(HELD_DRAFT_PREFIX.length)),
-        ),
-      )
+      .then(() => restore_held_compose_for_live_account(still_held_save))
       .catch((caught) =>
         ignore_error("hooks/use_held_compose_release:restore", caught),
       )

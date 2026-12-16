@@ -35,6 +35,7 @@ import { AnimatePresence } from "framer-motion";
 
 import { use_auth } from "@/contexts/auth_context";
 import { use_background_subscription_scan } from "@/hooks/use_background_subscription_scan";
+import { announce_undo_send_consumer } from "@/hooks/use_undo_send";
 import { use_account_data_conversion } from "@/hooks/use_account_data_conversion";
 import { use_mail_rule_local_apply } from "@/hooks/use_mail_rule_local_apply";
 import { use_device_recovery } from "@/hooks/use_device_recovery";
@@ -554,7 +555,8 @@ function MobileApp() {
     const handle_undo_send = (event: Event) => {
       if (is_compose_open) return;
 
-      const { pending, payload } = (event as CustomEvent<UndoSendEvent>).detail;
+      const { pending, payload, accept } = (event as CustomEvent<UndoSendEvent>)
+        .detail;
       const draft = draft_from_mobile_undo(
         pending,
         payload,
@@ -563,12 +565,14 @@ function MobileApp() {
 
       if (!draft) return;
 
+      accept?.();
       sessionStorage.removeItem("astermail_mobile_compose");
       edit_draft_ref.current = draft;
       set_is_compose_open(true);
     };
 
     window.addEventListener("astermail:undo-send", handle_undo_send);
+    if (!is_compose_open) announce_undo_send_consumer();
 
     return () =>
       window.removeEventListener("astermail:undo-send", handle_undo_send);

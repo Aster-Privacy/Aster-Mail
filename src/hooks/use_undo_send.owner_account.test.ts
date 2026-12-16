@@ -54,7 +54,9 @@ function add_server_send(id: string): void {
 }
 
 describe("undo send stays with the account that sent it", () => {
-  const listener = vi.fn();
+  const listener = vi.fn((event: Event) =>
+  (event as CustomEvent<{ accept?: () => void }>).detail.accept?.(),
+);
 
   beforeEach(() => {
     vi.clearAllMocks();

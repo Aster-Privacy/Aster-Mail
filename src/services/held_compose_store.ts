@@ -310,6 +310,37 @@ export function take_held_compose(account_id: string): Promise<HeldCompose[]> {
   });
 }
 
+export function claim_held_compose(account_id: string): Promise<HeldCompose[]> {
+  return serialize(account_id, async () => {
+    const all_stored = await read_entries(account_id);
+    const alive = await live_tabs();
+    const held_elsewhere = (entry: HeldCompose): boolean =>
+      !!alive &&
+      !!entry.holder_tab &&
+      entry.holder_tab !== TAB_ID &&
+      alive.has(entry.holder_tab);
+    const claimed = all_stored.filter((entry) => !held_elsewhere(entry));
+
+    if (claimed.some((entry) => entry.holder_tab !== TAB_ID)) {
+      await write_entries(
+        account_id,
+        all_stored.map((entry) =>
+          held_elsewhere(entry) ? entry : { ...entry, holder_tab: TAB_ID },
+        ),
+      );
+    }
+
+    const merged = new Map<string, HeldCompose>();
+
+    for (const entry of claimed) merged.set(entry.id, entry);
+    for (const [id, entry] of kept_in_memory.get(account_id) ?? []) {
+      if (!merged.has(id)) merged.set(id, entry);
+    }
+
+    return [...merged.values()];
+  });
+}
+
 export function clear_held_compose_memory(): void {
   kept_in_memory.clear();
 }

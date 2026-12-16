@@ -62,7 +62,9 @@ type OwnerModule = typeof import("@/services/compose_owner");
 
 let undo: UndoModule;
 let owner: OwnerModule;
-const listener = vi.fn();
+const listener = vi.fn((event: Event) =>
+  (event as CustomEvent<{ accept?: () => void }>).detail.accept?.(),
+);
 
 async function load_fresh(): Promise<void> {
   vi.resetModules();
@@ -204,5 +206,94 @@ describe("held composes stay scoped to one account", () => {
     expect(toast_tones()).toEqual(["error"]);
     expect(await undo.restore_held_compose_for_live_account()).toBe(0);
     expect(toast_tones()).toEqual(["error"]);
+  });
+});
+
+describe("held composes wait for a compose host", () => {
+  const ignoring = vi.fn();
+
+  beforeEach(() => {
+    window.removeEventListener("astermail:undo-send", listener);
+    window.addEventListener("astermail:undo-send", ignoring);
+  });
+
+  afterEach(() => {
+    window.removeEventListener("astermail:undo-send", ignoring);
+    ignoring.mockReset();
+  });
+
+  it("keeps the stored copy when no compose host takes a restored send", async () => {
+    add_tab_send("t1", "waits for a host");
+    await undo.clear_undo_send_state();
+    await load_fresh();
+    toast.show.mockReset();
+
+    expect(await undo.restore_held_compose_for_live_account()).toBe(0);
+    expect(ignoring).toHaveBeenCalledTimes(1);
+    expect(toast.show).not.toHaveBeenCalled();
+    expect(
+      localStorage.getItem("astermail_held_compose_account-a"),
+    ).not.toBeNull();
+
+    window.addEventListener("astermail:undo-send", listener);
+
+    expect(await undo.restore_held_compose_for_live_account()).toBe(1);
+    expect(restored_bodies()).toEqual(["waits for a host"]);
+    expect(toast_tones()).toEqual(["info"]);
+    expect(localStorage.getItem("astermail_held_compose_account-a")).toBeNull();
+  });
+
+  it("keeps a held undo until a compose host takes it", async () => {
+    add_tab_send("t1", "held for a");
+    account.live = "account-b";
+
+    expect(undo.undo_send_manager.begin_tab_timer_send("t1")).toBe(false);
+    await vi.waitFor(() =>
+      expect(
+        localStorage.getItem("astermail_held_compose_account-a"),
+      ).not.toBeNull(),
+    );
+
+    account.live = "account-a";
+
+    expect(undo.release_held_undo_sends()).toBe(0);
+    expect(undo.held_undo_send_count()).toBe(1);
+
+    window.addEventListener("astermail:undo-send", listener);
+
+    expect(undo.release_held_undo_sends()).toBe(1);
+    expect(restored_bodies()).toEqual(["held for a"]);
+    await vi.waitFor(() =>
+      expect(
+        localStorage.getItem("astermail_held_compose_account-a"),
+      ).toBeNull(),
+    );
+  });
+
+  it("tells waiting hosts when a compose host mounts", () => {
+    const ready = vi.fn();
+    const stop = undo.on_undo_send_consumer_ready(ready);
+
+    undo.announce_undo_send_consumer();
+    stop();
+    undo.announce_undo_send_consumer();
+
+    expect(ready).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("signing out one account leaves the others running", () => {
+  it("keeps the remaining account's undo countdown when another account signs out", async () => {
+    account.live = "account-b";
+    add_tab_send("b1", "belongs to b");
+    account.live = "account-a";
+    add_tab_send("a1", "belongs to a");
+
+    await undo.clear_undo_send_state("account-a");
+
+    expect(undo.undo_send_manager.get("b1")).toBeDefined();
+    expect(undo.undo_send_manager.get("a1")).toBeUndefined();
+    expect(localStorage.getItem("astermail_held_compose_account-b")).toBeNull();
+    expect(localStorage.getItem("astermail_held_compose_account-a")).toBeNull();
   });
 });

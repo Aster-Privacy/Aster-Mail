@@ -43,6 +43,7 @@ import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_auto_advance } from "@/components/email/hooks/use_auto_advance";
 import { use_metadata_migration } from "@/hooks/use_metadata_migration";
+import { announce_undo_send_consumer } from "@/hooks/use_undo_send";
 import { use_background_subscription_scan } from "@/hooks/use_background_subscription_scan";
 import { use_account_data_conversion } from "@/hooks/use_account_data_conversion";
 import { use_mail_rule_local_apply } from "@/hooks/use_mail_rule_local_apply";
@@ -1255,9 +1256,12 @@ export function use_index_page_state() {
     if (is_mobile) return;
 
     const handle_undo_send = (e: Event) => {
-      const { pending, payload } = (e as CustomEvent<UndoSendEvent>).detail;
+      const { pending, payload, accept } = (e as CustomEvent<UndoSendEvent>)
+        .detail;
 
       if (!pending) return;
+
+      accept?.();
 
       if (!payload && pending.is_restored) {
         show_toast(t("common.scheduled_email_cancelled"));
@@ -1293,6 +1297,7 @@ export function use_index_page_state() {
     };
 
     window.addEventListener("astermail:undo-send", handle_undo_send);
+    announce_undo_send_consumer();
 
     return () =>
       window.removeEventListener("astermail:undo-send", handle_undo_send);
