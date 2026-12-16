@@ -26,6 +26,8 @@ const h = vi.hoisted(() => ({
   loads: 0,
   allowed: [] as unknown[],
   toasts: [] as string[],
+  hold_reload: false,
+  release: null as (() => void) | null,
 }));
 
 const VIEW = {
@@ -82,8 +84,15 @@ vi.mock("@/services/crypto/safety_number_status", () => ({
 }));
 
 vi.mock("@/services/crypto/retired_key_recovery", () => ({
-  load_replaced_key_view: async () => {
+  load_replaced_key_view: async (email: string) => {
     h.loads += 1;
+
+    if (email !== VIEW.shown.pin_id) return null;
+    if (h.hold_reload && h.loads > 1) {
+      await new Promise<void>((resolve) => {
+        h.release = resolve;
+      });
+    }
 
     return h.replaced ? VIEW : null;
   },
@@ -101,13 +110,17 @@ const EMAIL = "bob@astermail.org";
 let container: HTMLDivElement;
 let root: Root;
 
-async function render_dialog(on_close = () => {}): Promise<void> {
+async function render_dialog(
+  on_close = () => {},
+  email = EMAIL,
+  name = "Bob",
+): Promise<void> {
   await act(async () => {
     root.render(
       <SafetyNumberDialog
         is_open
-        email={EMAIL}
-        name="Bob"
+        email={email}
+        name={name}
         on_close={on_close}
       />,
     );
@@ -135,6 +148,8 @@ beforeEach(() => {
   h.loads = 0;
   h.allowed = [];
   h.toasts = [];
+  h.hold_reload = false;
+  h.release = null;
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -192,6 +207,29 @@ describe("allowing a replaced key from the safety number", () => {
     expect(h.toasts).toEqual(["common.safety_number_replaced_changed"]);
     expect(on_close).not.toHaveBeenCalled();
     expect(h.loads).toBe(2);
+  });
+
+  it("drops a late reload once the dialog shows another contact", async () => {
+    h.outcome = "changed";
+    h.hold_reload = true;
+    await render_dialog();
+    await act(async () => {
+      allow_button()?.click();
+    });
+    await render_dialog(() => {}, "carol@astermail.org", "Carol");
+
+    expect(h.release).not.toBeNull();
+
+    await act(async () => {
+      h.release?.();
+      await Promise.resolve();
+    });
+    await render_dialog(() => {}, "carol@astermail.org", "Carol");
+
+    expect(allow_button()).toBeNull();
+    expect(
+      container.querySelector('[data-testid="safety_number_replaced"]'),
+    ).toBeNull();
   });
 
   it("hides the step when no served key was replaced", async () => {

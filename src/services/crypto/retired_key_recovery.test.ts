@@ -23,27 +23,26 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   unreadable: new Set<string>(),
-  served: null as { kem: string | null; owner: string | null } | null,
+  served: null as {
+    kem: string | null;
+    owner: string | null;
+    signed_at?: number;
+  } | null,
   own: "0123456789abcdef0123456789abcdef01234567" as string | null,
   verified: [] as unknown[],
 }));
 
-function served_snapshot(pin_id: string) {
-  return (
-    h.served && {
-      pin_id,
-      scoped: false,
-      binding: h.served.kem
-        ? {
-            kem_identity_key: h.served.kem,
-            signed_prekey: "prekey",
-            signed_prekey_signature: "signature",
-            pq_kem_public_key: null,
-          }
-        : null,
-      owner_public_key: h.served.owner,
-    }
-  );
+const FRESH = Date.now() + 30 * 60 * 1000;
+
+function served_binding() {
+  return h.served?.kem
+    ? {
+        kem_identity_key: h.served.kem,
+        signed_prekey: "prekey",
+        signed_prekey_signature: `signed:${h.served.owner}:${h.served.signed_at ?? FRESH}`,
+        pq_kem_public_key: null,
+      }
+    : null;
 }
 
 vi.mock("@/services/crypto/safety_number_status", () => ({
@@ -55,42 +54,30 @@ vi.mock("@/services/crypto/safety_number_status", () => ({
   },
 }));
 
-vi.mock("@/services/crypto/recipient_identity_check", async () => {
-  const { trust_recipient_keys } = await import(
-    "@/services/crypto/ratchet_identity_pin"
-  );
+vi.mock("@/services/crypto/address_identity_directory", () => ({
+  is_directory_trust_rejected: () => false,
+  resolve_recipient_identity: async () => null,
+  resolve_recipient_bundle: async () => {
+    const entry = served_binding();
 
-  class RecipientKeysChangedError extends Error {}
+    return entry ? { entry, scoped: false } : null;
+  },
+}));
 
-  return {
-    RecipientKeysChangedError,
-    base64_to_hex: (value: string) =>
-      Array.from(atob(value), (c) =>
-        c.charCodeAt(0).toString(16).padStart(2, "0"),
-      ).join(""),
-    snapshot_recipient_keys: async (pin_id: string) => served_snapshot(pin_id),
-    trust_recipient_identity: async (
-      pin_id: string,
-      shown: ReturnType<typeof served_snapshot>,
-      reinstate: boolean,
-    ) => {
-      if (JSON.stringify(shown) !== JSON.stringify(served_snapshot(pin_id))) {
-        throw new RecipientKeysChangedError();
-      }
+vi.mock("@/services/crypto/key_manager_pgp", () => ({
+  verify_ratchet_prekey_bundle_detailed: async (
+    signature: string,
+    _kem: string,
+    _prekey: string,
+    owner: string | null,
+  ) => {
+    const [, signer, at] = signature.split(":");
 
-      return trust_recipient_keys(
-        pin_id,
-        shown?.binding?.kem_identity_key ?? null,
-        shown?.owner_public_key ?? null,
-        shown?.binding ?? null,
-        false,
-        true,
-        null,
-        reinstate,
-      );
-    },
-  };
-});
+    return signer === owner
+      ? { verdict: "verified", signed_at: Number(at) }
+      : { verdict: "invalid" };
+  },
+}));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_derived_encryption_key: () => new Uint8Array(32).fill(7),
@@ -98,6 +85,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 }));
 
 vi.mock("@/services/crypto/openpgp_loader", () => ({
+  is_crypto_module_load_error: () => false,
   load_openpgp: async () => ({
     readKey: async ({ armoredKey }: { armoredKey: string }) => ({
       getFingerprint: () => armoredKey,
@@ -129,6 +117,8 @@ vi.mock("@/services/account_manager", () => ({
 }));
 
 vi.mock("@/services/api/keys", () => ({
+  get_recipient_public_key: async () =>
+    h.served?.owner ? { data: { public_key: h.served.owner } } : { error: "x" },
   is_internal_email: (email: string) =>
     (email.split("@")[1] ?? "") === "astermail.org",
 }));
@@ -165,6 +155,8 @@ import {
 const KEY_A = btoa("identity-key-aaaaaaaaaaaaaaaaaaaaaaaa");
 const KEY_B = btoa("identity-key-bbbbbbbbbbbbbbbbbbbbbbbb");
 const KEY_C = btoa("identity-key-cccccccccccccccccccccccc");
+const KEY_D = btoa("identity-key-dddddddddddddddddddddddd");
+const DAY = 24 * 60 * 60 * 1000;
 const OWNER = "00aa".repeat(10);
 const OWNER_NEW = "00bb".repeat(10);
 const PLAIN = "ab@astermail.org";
@@ -337,5 +329,65 @@ describe("allowing a contact's replaced key again", () => {
     await expect(allow_replaced_contact_keys(view!)).resolves.toBe("failed");
     expect(h.unreadable.has(name)).toBe(true);
     expect(h.verified).toEqual([]);
+  });
+
+  it("refuses a replaced key served with its earlier signature", async () => {
+    await replace_a_then_b_with_c();
+    h.served = { kem: KEY_A, owner: OWNER, signed_at: Date.now() - DAY };
+
+    const view = await load_replaced_key_view(PLAIN);
+
+    await expect(allow_replaced_contact_keys(view!)).resolves.toBe("failed");
+    expect(await pinned_fingerprint()).toBe(await fingerprint_of(KEY_C));
+    expect(h.verified).toEqual([]);
+    await expect(
+      trust_recipient_keys(PLAIN, KEY_C, null, null, false, true),
+    ).resolves.toBe("trusted");
+  });
+
+  it("refuses a replaced key signed before the current key", async () => {
+    await replace_a_then_b_with_c();
+    h.served = { kem: KEY_A, owner: OWNER, signed_at: Date.now() - 1000 };
+
+    const view = await load_replaced_key_view(PLAIN);
+
+    await expect(allow_replaced_contact_keys(view!)).resolves.toBe("failed");
+    expect(await pinned_fingerprint()).toBe(await fingerprint_of(KEY_C));
+  });
+
+  it("refuses a replaced key whose signing time is unknown", async () => {
+    await replace_a_then_b_with_c();
+    await expect(
+      trust_recipient_keys(PLAIN, KEY_A, null, null, false, true, null, true),
+    ).resolves.toBe("retired");
+    expect(await pinned_fingerprint()).toBe(await fingerprint_of(KEY_C));
+  });
+
+  it("keeps the newest signing time after allowing a key", async () => {
+    await replace_a_then_b_with_c();
+    await allow_replaced_contact_keys((await load_replaced_key_view(PLAIN))!);
+
+    await expect(
+      trust_recipient_keys(
+        PLAIN,
+        KEY_D,
+        null,
+        null,
+        false,
+        true,
+        Date.now() - DAY,
+      ),
+    ).resolves.toBe("retired");
+    expect(await pinned_fingerprint()).toBe(await fingerprint_of(KEY_A));
+  });
+
+  it("still trusts a newer key after a replaced key is allowed", async () => {
+    await replace_a_then_b_with_c();
+    await allow_replaced_contact_keys((await load_replaced_key_view(PLAIN))!);
+
+    await expect(
+      trust_recipient_keys(PLAIN, KEY_D, null, null, false, true, FRESH + 1),
+    ).resolves.toBe("trusted");
+    expect(await pinned_fingerprint()).toBe(await fingerprint_of(KEY_D));
   });
 });

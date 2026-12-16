@@ -65,6 +65,7 @@ import {
   is_settled,
   is_signed_after_pin,
   is_signed_before_pin,
+  is_stale_trust_offer,
   keys_digest_field,
   load_identity_pin,
   load_owner_pin,
@@ -1221,7 +1222,11 @@ export async function trust_recipient_keys(
       ],
     );
 
+    const floor = [known_pin, owner_pin?.pinned_at, signed_at] as const;
+
     if (refusal) return refusal;
+    if (is_stale_trust_offer(...floor, fingerprint, reinstate))
+      return "retired";
 
     if (!armored_public_key) {
       await settle_owner_pin_order_in_lock(slot);
@@ -1250,7 +1255,7 @@ export async function trust_recipient_keys(
         ...rooted_field(
           address_rooted || (same_key && known_pin?.address_rooted === true),
         ),
-        ...signed_at_field(reinstate ? 0 : known_pin?.signed_at, signed_at),
+        ...signed_at_field(known_pin?.signed_at, signed_at),
         ...replaced_pin_field(known_pin, fingerprint),
         ...confirmed_field(
           confirmed_by_user || (same_key && known_pin?.confirmed === true),

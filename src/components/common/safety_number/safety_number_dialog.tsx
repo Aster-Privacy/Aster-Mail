@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DocumentDuplicateIcon } from "@heroicons/react/24/outline";
 
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
@@ -64,23 +64,25 @@ export function SafetyNumberDialog({
   const [is_saving, set_is_saving] = useState(false);
   const [replaced, set_replaced] = useState<ReplacedKeyView | null>(null);
   const label = name.trim() || email;
+  const opened = useRef(0);
 
   useEffect(() => {
     if (!is_open) return;
 
-    let live = true;
+    const generation = ++opened.current;
+    const live = () => opened.current === generation;
 
     set_loaded(null);
     set_replaced(null);
     void load_safety_number(email).then((view) => {
-      if (live) set_loaded(view ?? "unavailable");
+      if (live()) set_loaded(view ?? "unavailable");
     });
     void load_replaced_key_view(email).then((found) => {
-      if (live) set_replaced(found);
+      if (live()) set_replaced(found);
     });
 
     return () => {
-      live = false;
+      opened.current += 1;
     };
   }, [is_open, email]);
 
@@ -91,9 +93,11 @@ export function SafetyNumberDialog({
 
     set_is_saving(true);
 
+    const generation = opened.current;
     const outcome = await allow_replaced_contact_keys(shown);
 
     set_is_saving(false);
+    if (opened.current !== generation) return;
     show_toast(
       t(
         outcome === "allowed"
@@ -110,7 +114,10 @@ export function SafetyNumberDialog({
       return;
     }
     set_replaced(null);
-    set_replaced(await load_replaced_key_view(email));
+
+    const reloaded = await load_replaced_key_view(email);
+
+    if (opened.current === generation) set_replaced(reloaded);
   };
 
   const copy_number = async () => {
@@ -129,6 +136,7 @@ export function SafetyNumberDialog({
 
     set_is_saving(true);
 
+    const generation = opened.current;
     const outcome =
       view.state === "verified"
         ? (await clear_safety_number_verification(view.email))
@@ -137,6 +145,7 @@ export function SafetyNumberDialog({
         : await mark_safety_number_verified(view);
 
     set_is_saving(false);
+    if (opened.current !== generation) return;
 
     if (outcome !== "verified") {
       show_toast(
@@ -148,7 +157,10 @@ export function SafetyNumberDialog({
         "error",
       );
       set_loaded(null);
-      set_loaded((await load_safety_number(email)) ?? "unavailable");
+
+      const reloaded = await load_safety_number(email);
+
+      if (opened.current === generation) set_loaded(reloaded ?? "unavailable");
 
       return;
     }
