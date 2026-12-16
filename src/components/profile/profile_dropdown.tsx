@@ -26,6 +26,7 @@ import { ProfileDropdownView } from "@aster/ui";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
+import { SENDER_CARD_AVATAR_CLASS } from "@/components/profile/sender_profile_card";
 import { ProfileNotesInline } from "@/components/profile/profile_notes_inline";
 import { show_toast } from "@/components/toast/simple_toast";
 import { get_email_username, get_email_domain } from "@/lib/utils";
@@ -208,7 +209,7 @@ export function ProfileDropdown({
       avatar={
         <ProfileAvatar
           use_domain_logo
-          className="ring-1 ring-black/5 dark:ring-white/10 flex-shrink-0"
+          className={SENDER_CARD_AVATAR_CLASS}
           email={email}
           name={display_name}
           size="md"

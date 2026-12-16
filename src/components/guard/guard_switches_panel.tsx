@@ -270,9 +270,28 @@ export function GuardSwitchesPanel({
   );
 
   const recovery_wait_on = (status.switches & GUARD_SWITCH.recovery_wait) !== 0;
+  const pause_ends_at = status.paused_until
+    ? new Date(status.paused_until).getTime()
+    : NaN;
+  const [pause_clock, set_pause_clock] = useState(() => Date.now());
+
+  useEffect(() => {
+    set_pause_clock(Date.now());
+    if (!Number.isFinite(pause_ends_at)) return;
+    const remaining = pause_ends_at - Date.now();
+
+    if (remaining <= 0) return;
+    const timer = window.setTimeout(
+      () => set_pause_clock(Date.now()),
+      Math.min(remaining + 250, 2_147_000_000),
+    );
+
+    return () => window.clearTimeout(timer);
+  }, [pause_ends_at]);
+
   const pause_active =
-    !!status.paused_until &&
-    new Date(status.paused_until).getTime() > Date.now();
+    Number.isFinite(pause_ends_at) &&
+    pause_ends_at > Math.max(pause_clock, Date.now());
 
   return (
     <>

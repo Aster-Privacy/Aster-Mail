@@ -26,6 +26,21 @@ const emit_folders_changed = vi.fn();
 
 vi.mock("@/services/api/folders", () => ({
   list_folders: (...args: unknown[]) => list_folders(...args),
+  list_all_folders: async (params: Record<string, unknown> = {}) => {
+    const folders: unknown[] = [];
+    let total = 0;
+
+    for (let offset = 0; ; offset += 500) {
+      const page = await list_folders({ ...params, limit: 500, offset });
+
+      if (page.error || !page.data) return page;
+      folders.push(...page.data.folders);
+      total = page.data.total ?? folders.length;
+      if (!page.data.has_more || page.data.folders.length === 0) break;
+    }
+
+    return { data: { folders, total, has_more: false } };
+  },
   create_folder: (...args: unknown[]) => create_folder(...args),
 }));
 
@@ -87,6 +102,36 @@ describe("ensure_default_labels", () => {
     const created = create_folder.mock.calls.map((c) => c[0].folder_type);
     expect(created).toEqual(["sent", "trash", "spam", "archive"]);
     expect(emit_folders_changed).toHaveBeenCalledTimes(1);
+  });
+
+  it("sees system folders that sit past the first page of folders", async () => {
+    const custom = Array.from({ length: 245 }, (_, i) =>
+      folder("folder", `custom_${i}`),
+    );
+    const system = ["inbox", "sent", "drafts", "trash", "spam", "archive"].map(
+      (type) => folder(type),
+    );
+    const all = [...custom, ...system];
+
+    list_folders.mockImplementation(
+      async (params: { limit?: number; offset?: number }) => {
+        const limit = Math.min(params.limit ?? 100, 500);
+        const offset = params.offset ?? 0;
+
+        return {
+          data: {
+            folders: all.slice(offset, offset + limit),
+            total: all.length,
+            has_more: offset + limit < all.length,
+          },
+        };
+      },
+    );
+
+    await ensure_default_labels(vault);
+
+    expect(create_folder).not.toHaveBeenCalled();
+    expect(emit_folders_changed).not.toHaveBeenCalled();
   });
 
   it("does nothing when every system folder exists", async () => {
