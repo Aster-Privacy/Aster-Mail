@@ -24,6 +24,23 @@ const h = vi.hoisted(() => ({
   vault: null as Record<string, unknown> | null,
   writes: [] as Array<{ next: Record<string, unknown>; base: unknown }>,
   status: "written" as string,
+  merged: null as Record<string, unknown> | null,
+  secrets: new Map<string, { secret: string; generation: number }>(),
+}));
+
+vi.mock("./bootstrap_seen_local", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  recall_bootstrap_seen_secret: vi.fn(async (scope: string | null) =>
+    scope ? (h.secrets.get(scope) ?? null) : null,
+  ),
+  remember_bootstrap_seen_secret: vi.fn(
+    async (
+      scope: string | null,
+      value: { secret: string; generation: number } | null,
+    ) => {
+      if (scope && value) h.secrets.set(scope, value);
+    },
+  ),
 }));
 
 vi.mock("./memory_key_store", () => ({
@@ -39,7 +56,9 @@ vi.mock("./vault_cas_write", () => ({
     async (request: { next: Record<string, unknown>; base: unknown }) => {
       h.writes.push(request);
 
-      return { status: h.status };
+      return h.merged
+        ? { status: h.status, vault: h.merged }
+        : { status: h.status };
     },
   ),
 }));
@@ -50,6 +69,7 @@ import {
   flush_bootstrap_replay,
   pending_bootstrap_seen,
   queue_bootstrap_seen,
+  stash_bootstrap_seen,
   vault_bootstrap_replay,
   vault_bootstrap_seen,
 } from "./bootstrap_replay_sync";
@@ -57,6 +77,9 @@ import {
   add_bootstrap_seen,
   BOOTSTRAP_SEEN_ENTRIES,
   bootstrap_seen_count,
+  bootstrap_seen_secret,
+  bootstrap_seen_view,
+  merge_bootstrap_seen_maps,
   pack_bootstrap_seen_entry,
   shrink_bootstrap_seen,
 } from "./bootstrap_seen_map";
@@ -101,6 +124,9 @@ describe("bootstrap replay sync", () => {
     h.vault = { identity_key: "id" } as unknown as Record<string, unknown>;
     h.writes = [];
     h.status = "written";
+    h.merged = null;
+    h.secrets.clear();
+    localStorage.clear();
     await flush_bootstrap_replay();
     h.writes = [];
   });
@@ -252,5 +278,132 @@ describe("bootstrap replay sync", () => {
     expect(
       vault_bootstrap_seen(SENDER, digest("k9"), digest("m9")).complete,
     ).toBe(false);
+  });
+
+  it("keeps a dropped sender incomplete after a reload", async () => {
+    h.vault = {
+      identity_key: "id",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+    h.status = "conflict";
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+
+    for (
+      let attempt = 0;
+      attempt < MAX_BOOTSTRAP_REPLAY_FLUSH_ATTEMPTS;
+      attempt++
+    ) {
+      await flush_bootstrap_replay();
+    }
+
+    vi.resetModules();
+
+    const reloaded = await import("./bootstrap_replay_sync");
+
+    expect(
+      reloaded.vault_bootstrap_seen(SENDER, digest("k2"), digest("m2"))
+        .complete,
+    ).toBe(false);
+    expect(
+      reloaded.vault_bootstrap_seen(
+        "other@example.com",
+        digest("k2"),
+        digest("m2"),
+      ).complete,
+    ).toBe(true);
+  });
+
+  it("marks queued senders lost when the page is hidden before a flush", async () => {
+    h.vault = {
+      identity_key: "id",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+    h.status = "conflict";
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+    window.dispatchEvent(new Event("pagehide"));
+
+    vi.resetModules();
+
+    const reloaded = await import("./bootstrap_replay_sync");
+
+    expect(
+      reloaded.vault_bootstrap_seen(SENDER, digest("k2"), digest("m2"))
+        .complete,
+    ).toBe(false);
+  });
+
+  it("clears the stashed senders once the queued starts are written", async () => {
+    h.vault = {
+      identity_key: "id",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+    stash_bootstrap_seen();
+
+    expect(await flush_bootstrap_replay()).toBe(true);
+
+    vi.resetModules();
+
+    const reloaded = await import("./bootstrap_replay_sync");
+
+    expect(
+      reloaded.vault_bootstrap_seen(SENDER, digest("k2"), digest("m2"))
+        .complete,
+    ).toBe(true);
+  });
+
+  it("restores the remembered secret when the vault record lost it", async () => {
+    h.vault = { identity_key: "id" };
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+
+    expect(await flush_bootstrap_replay()).toBe(true);
+
+    const first = h.writes[h.writes.length - 1].next.bootstrap_seen;
+
+    h.vault = {
+      identity_key: "id",
+      bootstrap_seen: { v: 1, e: "" },
+    };
+    queue_bootstrap_seen(SENDER, digest("k2"), digest("m2"));
+
+    expect(await flush_bootstrap_replay()).toBe(true);
+
+    const second = h.writes[h.writes.length - 1].next.bootstrap_seen;
+
+    expect(bootstrap_seen_secret(second)).toEqual(bootstrap_seen_secret(first));
+    expect(
+      bootstrap_seen_view(
+        merge_bootstrap_seen_maps(first, second),
+        SENDER,
+        digest("k1"),
+        digest("m1"),
+      ),
+    ).toEqual({ prior: "same_message", complete: true });
+  });
+
+  it("rewrites the batch under the secret the merged vault kept", async () => {
+    const remote: Record<string, unknown> = {
+      ...(add_bootstrap_seen(null, []) as unknown as Record<string, unknown>),
+      n: 5,
+    };
+
+    h.vault = { identity_key: "id", bootstrap_seen: add_bootstrap_seen(null, []) };
+    h.merged = { identity_key: "id", bootstrap_seen: remote };
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+
+    expect(await flush_bootstrap_replay()).toBe(true);
+    expect(pending_bootstrap_seen()).toHaveLength(1);
+
+    h.vault = h.merged;
+    h.merged = null;
+
+    expect(await flush_bootstrap_replay()).toBe(true);
+
+    const seen = h.writes[h.writes.length - 1].next.bootstrap_seen;
+
+    expect(bootstrap_seen_secret(seen)?.secret).toBe(remote.s);
+    expect(
+      bootstrap_seen_view(seen, SENDER, digest("k1"), digest("m1")),
+    ).toEqual({ prior: "same_message", complete: true });
   });
 });

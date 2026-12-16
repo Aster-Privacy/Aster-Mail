@@ -26,12 +26,20 @@ import {
   add_bootstrap_seen,
   bootstrap_seen_keyed,
   bootstrap_seen_prekey_history,
+  bootstrap_seen_secret,
   bootstrap_seen_tag,
   bootstrap_seen_view,
   pack_bootstrap_seen_entry,
   type BootstrapSeenItem,
   type BootstrapSeenView,
 } from "./bootstrap_seen_map";
+import {
+  bootstrap_seen_scope,
+  load_lost_bootstrap_tags,
+  recall_bootstrap_seen_secret,
+  remember_bootstrap_seen_secret,
+  save_lost_bootstrap_tags,
+} from "./bootstrap_seen_local";
 import { get_vault_from_memory } from "./memory_key_store";
 import { with_vault_write_lock } from "./vault_write_lock";
 
@@ -43,6 +51,23 @@ const dropped = new Set<number>();
 let timer: ReturnType<typeof setTimeout> | null = null;
 let attempts = 0;
 let needs_init = false;
+let rekeyed = false;
+let loaded_scope: string | null = null;
+
+function absorb_lost_tags(vault: Parameters<typeof bootstrap_seen_scope>[0]) {
+  const scope = bootstrap_seen_scope(vault);
+
+  if (scope === loaded_scope) return scope;
+
+  loaded_scope = scope;
+
+  const stored = load_lost_bootstrap_tags(scope);
+
+  for (const tag of stored) dropped.add(tag);
+  if (stored.length) schedule();
+
+  return scope;
+}
 
 export function vault_bootstrap_replay(
   sender_email: string,
@@ -63,6 +88,8 @@ export function vault_bootstrap_seen(
 
   if (!vault) return { prior: "absent", complete: false };
 
+  absorb_lost_tags(vault);
+
   if (!bootstrap_seen_keyed(vault.bootstrap_seen)) {
     needs_init = true;
     schedule();
@@ -73,7 +100,11 @@ export function vault_bootstrap_seen(
     sender_email,
     key,
     message,
-    { history: bootstrap_seen_prekey_history(vault), opened: opened_prekey },
+    {
+      current: vault.ratchet_signed_prekey_public,
+      history: bootstrap_seen_prekey_history(vault),
+      opened: opened_prekey,
+    },
   );
 
   return dropped.has(bootstrap_seen_tag(sender_email))
@@ -101,6 +132,25 @@ function requeue(batch: BootstrapSeenItem[]): void {
   }
 
   for (const item of batch) dropped.add(item.tag);
+
+  save_lost_bootstrap_tags(loaded_scope, dropped);
+}
+
+export function stash_bootstrap_seen(): void {
+  if (pending.length === 0 && dropped.size === 0) return;
+
+  save_lost_bootstrap_tags(loaded_scope, [
+    ...dropped,
+    ...pending.map((item) => item.tag),
+  ]);
+  void flush_bootstrap_replay();
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", stash_bootstrap_seen);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") stash_bootstrap_seen();
+  });
 }
 
 export function queue_bootstrap_seen(
@@ -129,6 +179,8 @@ export async function flush_bootstrap_replay(): Promise<boolean> {
     timer = null;
   }
 
+  absorb_lost_tags(get_vault_from_memory());
+
   if (pending.length === 0 && dropped.size === 0 && !needs_init) return true;
 
   const batch = pending.splice(0, pending.length);
@@ -139,17 +191,32 @@ export async function flush_bootstrap_replay(): Promise<boolean> {
     const written = await with_vault_write_lock(async () => {
       const vault = get_vault_from_memory();
 
-      if (!vault) return false;
+      if (!vault) return null;
 
+      const scope = absorb_lost_tags(vault);
+      const fallback = bootstrap_seen_keyed(vault.bootstrap_seen)
+        ? null
+        : await recall_bootstrap_seen_secret(scope);
+      const next = add_bootstrap_seen(
+        vault.bootstrap_seen,
+        batch,
+        lost,
+        fallback,
+      );
       const result = await write_vault_merged({
-        next: {
-          ...vault,
-          bootstrap_seen: add_bootstrap_seen(vault.bootstrap_seen, batch, lost),
-        },
+        next: { ...vault, bootstrap_seen: next },
         base: vault,
       });
 
-      return result.status === "written";
+      if (result.status !== "written") return null;
+
+      const kept = bootstrap_seen_secret(
+        result.vault?.bootstrap_seen ?? next,
+      );
+
+      await remember_bootstrap_seen_secret(scope, kept);
+
+      return { scope, moved: kept?.secret !== next.s };
     });
 
     if (written) {
@@ -157,11 +224,21 @@ export async function flush_bootstrap_replay(): Promise<boolean> {
       needs_init = false;
 
       for (const tag of lost) dropped.delete(tag);
+
+      save_lost_bootstrap_tags(written.scope, dropped);
+
+      if (written.moved && batch.length && !rekeyed) {
+        rekeyed = true;
+        pending.unshift(...batch);
+        schedule();
+      } else {
+        rekeyed = false;
+      }
     } else {
       requeue(batch);
     }
 
-    return written;
+    return written !== null;
   } catch {
     requeue(batch);
 

@@ -199,7 +199,7 @@ describe("vault upload size", () => {
         EVICTED,
         digest("fresh"),
         digest("fresh-m"),
-        { history: [PREKEY_NEW, PREKEY_OLD], opened },
+        { current: PREKEY_NEW, history: [PREKEY_NEW, PREKEY_OLD], opened },
       );
 
     expect(bootstrap_seen_count(fitted.bootstrap_seen)).toBe(

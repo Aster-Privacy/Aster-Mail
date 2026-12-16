@@ -32,7 +32,6 @@ import {
 import {
   BOOTSTRAP_SEEN_ENTRIES,
   bootstrap_seen_count,
-  bootstrap_seen_prekey_history,
   fold_legacy_bootstrap_replay,
   shrink_bootstrap_seen,
 } from "./bootstrap_seen_map";
@@ -209,7 +208,6 @@ function cap_seen(vault: EncryptedVault, limit: number): EncryptedVault {
       vault.bootstrap_seen,
       limit,
       vault.ratchet_signed_prekey_public,
-      bootstrap_seen_prekey_history(vault),
     ),
   };
 }

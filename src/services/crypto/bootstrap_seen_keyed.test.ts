@@ -24,6 +24,8 @@ import { claim_synced_bootstrap_record } from "./bootstrap_replay";
 import {
   add_bootstrap_seen,
   BOOTSTRAP_SEEN_ENTRIES,
+  bootstrap_seen_count,
+  bootstrap_seen_secret,
   bootstrap_seen_tag,
   bootstrap_seen_view,
   merge_bootstrap_seen_maps,
@@ -80,7 +82,7 @@ function crowded(evicted = [KEY]) {
 }
 
 function history(...prekeys: string[]) {
-  return { history: prekeys, opened: prekeys[0] };
+  return { current: prekeys[0], history: prekeys, opened: prekeys[0] };
 }
 
 describe("keyed session start record", () => {
@@ -136,21 +138,151 @@ describe("keyed session start record", () => {
   });
 
   it("leaves entries keyed with another copy's secret undecided", () => {
+    const left = add_bootstrap_seen(null, [
+      pack_bootstrap_seen_entry(SENDER, KEY, FIRST)!,
+    ]);
+    const right = add_bootstrap_seen(null, [
+      pack_bootstrap_seen_entry(SENDER, OTHER_KEY, SECOND)!,
+    ]);
+    const merged = merge_bootstrap_seen_maps(left, right);
+    const current = bootstrap_seen_secret(merged)!.secret;
+    const [kept_key, kept_message, older_key, older_message] =
+      current === bootstrap_seen_secret(left)!.secret
+        ? [KEY, FIRST, OTHER_KEY, SECOND]
+        : [OTHER_KEY, SECOND, KEY, FIRST];
+
+    expect(
+      bootstrap_seen_view(merged, SENDER, kept_key, kept_message),
+    ).toEqual({ prior: "same_message", complete: true });
+    expect(
+      bootstrap_seen_view(merged, SENDER, older_key, older_message),
+    ).toEqual({ prior: "same_message", complete: false });
+    expect(
+      claim_synced_bootstrap_record(
+        null,
+        null,
+        older_key,
+        older_message,
+        NOW,
+        true,
+        (key, message) => bootstrap_seen_view(merged, SENDER, key, message),
+      ).claim,
+    ).toBe("unknown");
+    expect(bootstrap_seen_count(merged)).toBe(2);
+  });
+
+  it("disputes one key recorded with different messages under two secrets", () => {
     const merged = merge_bootstrap_seen_maps(
       add_bootstrap_seen(null, [pack_bootstrap_seen_entry(SENDER, KEY, FIRST)!]),
       add_bootstrap_seen(null, [
-        pack_bootstrap_seen_entry(SENDER, OTHER_KEY, SECOND)!,
+        pack_bootstrap_seen_entry(SENDER, KEY, SECOND)!,
       ]),
     );
 
-    expect(bootstrap_seen_view(merged, SENDER, KEY, FIRST)).toEqual({
+    for (const message of [FIRST, SECOND]) {
+      expect(bootstrap_seen_view(merged, SENDER, KEY, message).prior).toBe(
+        "replayed",
+      );
+      expect(
+        claim_synced_bootstrap_record(
+          null,
+          null,
+          KEY,
+          message,
+          NOW,
+          true,
+          (key, text) => bootstrap_seen_view(merged, SENDER, key, text),
+        ).claim,
+      ).not.toBe("same_message");
+    }
+  });
+
+  it("disputes a key recorded keyed and unkeyed with different messages", () => {
+    const seen = add_bootstrap_seen(older_format(SENDER, KEY, SECOND), [
+      pack_bootstrap_seen_entry(SENDER, KEY, FIRST)!,
+    ]);
+
+    expect(bootstrap_seen_view(seen, SENDER, KEY, FIRST).prior).toBe(
+      "replayed",
+    );
+    expect(bootstrap_seen_view(seen, SENDER, KEY, SECOND).prior).toBe(
+      "replayed",
+    );
+  });
+
+  it("does not settle a key recorded keyed and unkeyed with one message", () => {
+    const seen = add_bootstrap_seen(older_format(SENDER, KEY, FIRST), [
+      pack_bootstrap_seen_entry(SENDER, KEY, FIRST)!,
+    ]);
+
+    expect(bootstrap_seen_view(seen, SENDER, KEY, FIRST)).toEqual({
       prior: "same_message",
-      complete: true,
-    });
-    expect(bootstrap_seen_view(merged, SENDER, OTHER_KEY, SECOND)).toEqual({
-      prior: "absent",
       complete: false,
     });
+  });
+
+  it("picks the same secret whichever copy merges first", () => {
+    const left = add_bootstrap_seen(null, [
+      pack_bootstrap_seen_entry(SENDER, KEY, FIRST)!,
+    ]);
+    const right = add_bootstrap_seen(null, [
+      pack_bootstrap_seen_entry(SENDER, OTHER_KEY, SECOND)!,
+    ]);
+
+    expect(bootstrap_seen_secret(merge_bootstrap_seen_maps(left, right))).toEqual(
+      bootstrap_seen_secret(merge_bootstrap_seen_maps(right, left)),
+    );
+  });
+
+  it("prefers the newer secret generation and keeps the older history", () => {
+    const older = add_bootstrap_seen(null, [
+      pack_bootstrap_seen_entry(SENDER, KEY, FIRST)!,
+    ]);
+    const newer: Record<string, unknown> = {
+      ...(add_bootstrap_seen(null, [
+        pack_bootstrap_seen_entry(SENDER, OTHER_KEY, SECOND)!,
+      ]) as unknown as Record<string, unknown>),
+      n: 1,
+    };
+
+    for (const merged of [
+      merge_bootstrap_seen_maps(older, newer),
+      merge_bootstrap_seen_maps(newer, older),
+    ]) {
+      expect(bootstrap_seen_secret(merged)).toEqual({
+        secret: newer.s,
+        generation: 1,
+      });
+      expect(bootstrap_seen_view(merged, SENDER, OTHER_KEY, SECOND)).toEqual({
+        prior: "same_message",
+        complete: true,
+      });
+      expect(bootstrap_seen_view(merged, SENDER, KEY, FIRST)).toEqual({
+        prior: "same_message",
+        complete: false,
+      });
+      expect(bootstrap_seen_view(merged, SENDER, KEY, SECOND).prior).toBe(
+        "replayed",
+      );
+    }
+  });
+
+  it("reuses a remembered secret instead of minting one", () => {
+    const remembered = bootstrap_seen_secret(
+      add_bootstrap_seen(null, [pack_bootstrap_seen_entry(SENDER, KEY, FIRST)!]),
+    )!;
+    const rolled_back = older_format(SENDER, KEY, FIRST);
+    const seen = add_bootstrap_seen(
+      rolled_back,
+      [pack_bootstrap_seen_entry(SENDER, OTHER_KEY, SECOND)!],
+      [],
+      remembered,
+    );
+
+    expect(bootstrap_seen_secret(seen)).toEqual(remembered);
+    expect(
+      bootstrap_seen_secret(add_bootstrap_seen(rolled_back, [])),
+    ).not.toEqual(remembered);
   });
 });
 
@@ -227,6 +359,7 @@ describe("cut sender buckets", () => {
     ).toEqual({ prior: "absent", complete: true });
     expect(
       bootstrap_seen_view(seen, EVICTED, OTHER_KEY, SECOND, {
+        current: PREKEY_NEW,
         history: [PREKEY_NEW, PREKEY_OLD],
         opened: PREKEY_OLD,
       }).complete,
@@ -237,7 +370,38 @@ describe("cut sender buckets", () => {
     expect(
       bootstrap_seen_view(seen, EVICTED, OTHER_KEY, SECOND, history(PREKEY_NEW))
         .complete,
+    ).toBe(true);
+    expect(
+      bootstrap_seen_view(seen, EVICTED, OTHER_KEY, SECOND, {
+        current: PREKEY_NEWEST,
+        history: [PREKEY_NEWEST],
+        opened: PREKEY_NEW,
+      }).complete,
     ).toBe(false);
+  });
+
+  it("reads the prekey history as a set", () => {
+    const seen = shrink_bootstrap_seen(
+      crowded(),
+      BOOTSTRAP_SEEN_ENTRIES,
+      PREKEY_OLD,
+    );
+    const view = (history: string[], opened: string) =>
+      bootstrap_seen_view(seen, EVICTED, OTHER_KEY, SECOND, {
+        current: PREKEY_NEWEST,
+        history,
+        opened,
+      }).complete;
+
+    for (const order of [
+      [PREKEY_NEWEST, PREKEY_NEW, PREKEY_OLD],
+      [PREKEY_OLD, PREKEY_NEW, PREKEY_NEWEST],
+      [PREKEY_NEW, PREKEY_OLD, PREKEY_NEWEST],
+    ]) {
+      expect(view(order, PREKEY_NEWEST)).toBe(true);
+      expect(view(order, PREKEY_NEW)).toBe(false);
+      expect(view(order, PREKEY_OLD)).toBe(false);
+    }
   });
 
   it("uses the newer cut when copies disagree", () => {
@@ -247,6 +411,7 @@ describe("cut sender buckets", () => {
     );
     const view = (opened: string) =>
       bootstrap_seen_view(merged, EVICTED, OTHER_KEY, SECOND, {
+        current: PREKEY_NEWEST,
         history: [PREKEY_NEWEST, PREKEY_NEW, PREKEY_OLD],
         opened,
       });
@@ -261,20 +426,17 @@ describe("cut sender buckets", () => {
       BOOTSTRAP_SEEN_ENTRIES,
       PREKEY_OLD,
     );
-    const cut_with = (history: string[]) =>
-      atob(
-        (
-          shrink_bootstrap_seen(
-            first_cut,
-            BOOTSTRAP_SEEN_ENTRIES - 1,
-            PREKEY_NEW,
-            history,
-          ) as unknown as Record<string, string>
-        ).c,
-      );
+    const cut = atob(
+      (
+        shrink_bootstrap_seen(
+          first_cut,
+          BOOTSTRAP_SEEN_ENTRIES - 1,
+          PREKEY_NEW,
+        ) as unknown as Record<string, string>
+      ).c,
+    );
 
-    expect(cut_with([PREKEY_NEW, PREKEY_OLD])).toHaveLength(10);
-    expect(cut_with([])).toHaveLength(20);
+    expect(cut).toHaveLength(10);
   });
 
   it("leaves the bucket undecided when it was cut without a prekey", () => {

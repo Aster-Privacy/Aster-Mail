@@ -42,6 +42,7 @@ const PREKEY_ID_BYTES = 8;
 const CUT_BYTES = TAG_BYTES + PREKEY_ID_BYTES;
 const MAX_CUT_RECORDS = 512;
 const MAX_CUTS_PER_TAG = 4;
+const MAX_OLDER_GENERATIONS = 3;
 
 export interface BootstrapSeenMap {
   v: number;
@@ -51,6 +52,25 @@ export interface BootstrapSeenMap {
   d?: string;
   c?: string;
   g?: number;
+  n?: number;
+  o?: BootstrapSeenStoredGeneration[];
+}
+
+export interface BootstrapSeenStoredGeneration {
+  s: string;
+  e: string;
+  n: number;
+}
+
+export interface BootstrapSeenSecret {
+  secret: string;
+  generation: number;
+}
+
+interface SeenGeneration {
+  secret: Uint8Array;
+  entries: Uint8Array[];
+  generation: number;
 }
 
 export interface BootstrapSeenItem {
@@ -61,7 +81,9 @@ export interface BootstrapSeenItem {
 
 export interface BootstrapSeenState {
   secret: Uint8Array | null;
+  generation: number;
   entries: Uint8Array[];
+  older: SeenGeneration[];
   unkeyed: Uint8Array[];
   lost: Uint8Array | null;
   cuts: Map<number, string[]>;
@@ -70,6 +92,7 @@ export interface BootstrapSeenState {
 }
 
 export interface BootstrapSeenPrekeys {
+  current?: string;
   history: string[];
   opened?: string;
 }
@@ -178,10 +201,6 @@ function matches(entry: Uint8Array, offset: number, part: Uint8Array): boolean {
   return part.every((byte, index) => entry[offset + index] === byte);
 }
 
-function same_bytes(left: Uint8Array, right: Uint8Array): boolean {
-  return left.length === right.length && matches(left, 0, right);
-}
-
 function is_lost(lost: Uint8Array | null, tag: number): boolean {
   return Boolean(lost && lost[tag >>> 3] & (1 << (tag & 7)));
 }
@@ -231,13 +250,45 @@ function read_cuts(stored: unknown): Map<number, string[]> | null {
 function empty_state(missing: boolean, global: boolean): BootstrapSeenState {
   return {
     secret: null,
+    generation: 0,
     entries: [],
+    older: [],
     unkeyed: [],
     lost: null,
     cuts: new Map(),
     global,
     missing,
   };
+}
+
+function read_generation_number(value: unknown): number | null {
+  if (value === undefined) return 0;
+
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0
+    ? value
+    : null;
+}
+
+function read_older(stored: unknown): SeenGeneration[] | null {
+  if (stored === undefined) return [];
+  if (!Array.isArray(stored)) return null;
+
+  const older: SeenGeneration[] = [];
+
+  for (const item of stored) {
+    const record = as_record(item);
+    const secret = record ? decode(record.s) : null;
+    const entries = record ? split(decode(record.e), ENTRY_BYTES) : null;
+    const generation = record ? read_generation_number(record.n) : null;
+
+    if (secret?.length !== SECRET_BYTES || !entries || generation === null) {
+      return null;
+    }
+
+    older.push({ secret, entries, generation });
+  }
+
+  return older;
 }
 
 export function read_bootstrap_seen(stored: unknown): BootstrapSeenState {
@@ -260,8 +311,12 @@ export function read_bootstrap_seen(stored: unknown): BootstrapSeenState {
   const cuts =
     keyed_format && record.c !== undefined ? read_cuts(record.c) : new Map();
   const lost = record.d === undefined ? null : decode(record.d);
+  const generation = keyed_format ? read_generation_number(record.n) : 0;
+  const older = keyed_format ? read_older(record.o) : [];
   const intact =
     entries !== null &&
+    generation !== null &&
+    older !== null &&
     unkeyed !== null &&
     cuts !== null &&
     (!keyed_format || secret_ok) &&
@@ -269,7 +324,9 @@ export function read_bootstrap_seen(stored: unknown): BootstrapSeenState {
 
   return {
     secret: secret_ok ? secret : null,
+    generation: generation ?? 0,
     entries: secret_ok ? (entries ?? []) : [],
+    older: older ?? [],
     unkeyed: [...(unkeyed ?? []), ...(secret_ok ? [] : (entries ?? []))],
     lost: lost?.length === LOST_BYTES ? lost : null,
     cuts: cuts ?? new Map(),
@@ -320,6 +377,16 @@ export function write_bootstrap_seen(
     v: BOOTSTRAP_SEEN_VERSION,
     s: array_to_base64(secret),
     e: join_bytes(state.entries),
+    ...(state.generation > 0 ? { n: state.generation } : {}),
+    ...(state.older.length
+      ? {
+          o: state.older.map((older) => ({
+            s: array_to_base64(older.secret),
+            e: join_bytes(older.entries),
+            n: older.generation,
+          })),
+        }
+      : {}),
     ...(state.unkeyed.length ? { u: join_bytes(state.unkeyed) } : {}),
     ...(state.lost?.some((byte) => byte !== 0)
       ? { d: array_to_base64(state.lost) }
@@ -329,13 +396,10 @@ export function write_bootstrap_seen(
   };
 }
 
-function newest_cuts(ids: string[], history: string[]): string[] | null {
+function newest_cuts(ids: string[], current: string): string[] | null {
   const unique = [...new Set(ids)];
-  const positions = unique.map((id) => history.indexOf(id));
 
-  if (positions.every((position) => position >= 0)) {
-    return [unique[positions.indexOf(Math.min(...positions))]];
-  }
+  if (unique.includes(current)) return [current];
 
   return unique.length <= MAX_CUTS_PER_TAG ? unique : null;
 }
@@ -344,7 +408,6 @@ function mark_lost(
   state: BootstrapSeenState,
   tags: number[],
   generation: string | null,
-  history: string[] = [],
 ): Pick<BootstrapSeenState, "lost" | "cuts"> {
   if (!tags.length) return { lost: state.lost, cuts: state.cuts };
 
@@ -358,7 +421,7 @@ function mark_lost(
     lost[tag >>> 3] |= 1 << (tag & 7);
 
     const next =
-      generation && prior ? newest_cuts([...prior, generation], history) : null;
+      generation && prior ? newest_cuts([...prior, generation], generation) : null;
 
     if (next) cuts.set(tag, next);
   }
@@ -408,54 +471,126 @@ function unique_entries(entries: Uint8Array[]): Uint8Array[] {
   });
 }
 
+function compare_bytes(left: Uint8Array, right: Uint8Array): number {
+  for (let index = 0; index < Math.min(left.length, right.length); index++) {
+    if (left[index] !== right[index]) return left[index] - right[index];
+  }
+
+  return left.length - right.length;
+}
+
+function ranks_above(left: SeenGeneration, right: SeenGeneration): number {
+  return left.generation !== right.generation
+    ? right.generation - left.generation
+    : compare_bytes(right.secret, left.secret);
+}
+
+function generations_of(state: BootstrapSeenState): SeenGeneration[] {
+  return [
+    ...(state.secret
+      ? [
+          {
+            secret: state.secret,
+            entries: state.entries,
+            generation: state.generation,
+          },
+        ]
+      : []),
+    ...state.older,
+  ];
+}
+
+function join_generations(list: SeenGeneration[]): SeenGeneration[] {
+  const groups = new Map<string, SeenGeneration>();
+
+  for (const item of list) {
+    const id = bytesToHex(item.secret);
+    const known = groups.get(id);
+
+    groups.set(
+      id,
+      known
+        ? {
+            secret: known.secret,
+            entries: unique_entries([...known.entries, ...item.entries]),
+            generation: Math.max(known.generation, item.generation),
+          }
+        : { ...item, entries: unique_entries(item.entries) },
+    );
+  }
+
+  return [...groups.values()].sort(ranks_above);
+}
+
 function join_seen(
   left: BootstrapSeenState,
   right: BootstrapSeenState,
 ): BootstrapSeenState {
-  const secret = left.secret ?? right.secret;
-  const keeps = (side: BootstrapSeenState) =>
-    Boolean(side.secret && secret && same_bytes(side.secret, secret));
-
-  return {
-    secret,
-    entries: unique_entries([
-      ...(keeps(left) ? left.entries : []),
-      ...(keeps(right) ? right.entries : []),
-    ]),
-    unkeyed: unique_entries([
-      ...left.unkeyed,
-      ...(keeps(left) ? [] : left.entries),
-      ...right.unkeyed,
-      ...(keeps(right) ? [] : right.entries),
-    ]),
+  const [current, ...rest] = join_generations([
+    ...generations_of(left),
+    ...generations_of(right),
+  ]);
+  const overflow = rest
+    .slice(MAX_OLDER_GENERATIONS)
+    .flatMap((older) => older.entries.map(entry_tag));
+  const joined: BootstrapSeenState = {
+    secret: current?.secret ?? null,
+    generation:
+      current?.generation ?? Math.max(left.generation, right.generation),
+    entries: current?.entries ?? [],
+    older: rest.slice(0, MAX_OLDER_GENERATIONS),
+    unkeyed: unique_entries([...left.unkeyed, ...right.unkeyed]),
     lost: union_lost(left.lost, right.lost),
     cuts: join_cuts(left, right),
     global: left.global || right.global,
     missing: left.missing && right.missing,
   };
+
+  return overflow.length
+    ? { ...joined, ...mark_lost(joined, overflow, null) }
+    : joined;
+}
+
+function seen_size(state: BootstrapSeenState): number {
+  return (
+    state.entries.length +
+    state.unkeyed.length +
+    state.older.reduce((sum, older) => sum + older.entries.length, 0)
+  );
 }
 
 function bound_seen(
   state: BootstrapSeenState,
   limit: number,
   generation: string | null,
-  history: string[],
 ): BootstrapSeenState {
-  const cut = state.unkeyed.length + state.entries.length - Math.max(limit, 0);
+  let cut = seen_size(state) - Math.max(limit, 0);
 
   if (cut <= 0) return state;
 
-  const unkeyed_cut = Math.min(cut, state.unkeyed.length);
-  const removed = [
-    ...state.unkeyed.slice(0, unkeyed_cut),
-    ...state.entries.slice(0, cut - unkeyed_cut),
-  ];
+  const removed: Uint8Array[] = [];
+  const take = (entries: Uint8Array[]): Uint8Array[] => {
+    const count = Math.min(cut, entries.length);
+
+    removed.push(...entries.slice(0, count));
+    cut -= count;
+
+    return entries.slice(count);
+  };
+  const older = [...state.older]
+    .reverse()
+    .map((item) => ({ ...item, entries: take(item.entries) }))
+    .reverse()
+    .filter((item) => item.entries.length > 0);
+  const unkeyed = take(state.unkeyed);
+  const entries = take(state.entries);
 
   return {
     ...state,
-    unkeyed: state.unkeyed.slice(unkeyed_cut),
-    entries: state.entries.slice(cut - unkeyed_cut),
-    ...mark_lost(state, removed.map(entry_tag), generation, history),
+    older,
+    unkeyed,
+    entries,
+    ...mark_lost(state, removed.map(entry_tag), generation),
   };
 }
 
@@ -472,18 +607,67 @@ export function bootstrap_seen_keyed(stored: unknown): boolean {
   return read_bootstrap_seen(stored).secret !== null;
 }
 
+export function bootstrap_seen_secret(
+  stored: unknown,
+): BootstrapSeenSecret | null {
+  const state = read_bootstrap_seen(stored);
+
+  return state.secret
+    ? { secret: array_to_base64(state.secret), generation: state.generation }
+    : null;
+}
+
+function remembered_generation(
+  state: BootstrapSeenState,
+  fallback: BootstrapSeenSecret | null | undefined,
+): SeenGeneration | null {
+  const secret = fallback ? decode(fallback.secret) : null;
+  const generation = fallback
+    ? read_generation_number(fallback.generation)
+    : null;
+
+  if (secret?.length !== SECRET_BYTES || generation === null) return null;
+
+  const remembered = { secret, entries: [], generation };
+
+  return state.older.every((older) => ranks_above(remembered, older) < 0)
+    ? remembered
+    : null;
+}
+
+function writing_generation(
+  state: BootstrapSeenState,
+  fallback: BootstrapSeenSecret | null | undefined,
+): { secret: Uint8Array; generation: number } {
+  if (state.secret) {
+    return { secret: state.secret, generation: state.generation };
+  }
+
+  return (
+    remembered_generation(state, fallback) ?? {
+      secret: randomBytes(SECRET_BYTES),
+      generation: Math.max(
+        state.generation,
+        ...state.older.map((older) => older.generation + 1),
+      ),
+    }
+  );
+}
+
 export function add_bootstrap_seen(
   stored: unknown,
   items: BootstrapSeenItem[],
   lost_tags: number[] = [],
+  fallback?: BootstrapSeenSecret | null,
 ): BootstrapSeenMap {
   const state = read_bootstrap_seen(stored);
-  const secret = state.secret ?? randomBytes(SECRET_BYTES);
+  const { secret, generation } = writing_generation(state, fallback);
   const joined = join_seen(
-    { ...state, secret },
+    { ...state, secret, generation },
     {
       ...empty_state(false, false),
       secret,
+      generation,
       entries: items.map((item) => key_item(secret, item)),
     },
   );
@@ -498,7 +682,6 @@ export function shrink_bootstrap_seen(
   stored: unknown,
   limit: number,
   generation?: string,
-  history: string[] = [],
 ): BootstrapSeenMap {
   const state = read_bootstrap_seen(stored);
 
@@ -506,23 +689,17 @@ export function shrink_bootstrap_seen(
     return write_bootstrap_seen({
       ...empty_state(false, true),
       secret: state.secret,
+      generation: state.generation,
     });
   }
 
   return write_bootstrap_seen(
-    bound_seen(
-      state,
-      limit,
-      bootstrap_seen_prekey_id(generation),
-      history.map(bootstrap_seen_prekey_id).filter((id) => id !== null),
-    ),
+    bound_seen(state, limit, bootstrap_seen_prekey_id(generation)),
   );
 }
 
 export function bootstrap_seen_count(stored: unknown): number {
-  const state = read_bootstrap_seen(stored);
-
-  return state.entries.length + state.unkeyed.length;
+  return seen_size(read_bootstrap_seen(stored));
 }
 
 function cut_passes(
@@ -531,18 +708,42 @@ function cut_passes(
 ): boolean {
   if (!ids?.length || !prekeys?.opened) return false;
 
-  const history = prekeys.history.map(bootstrap_seen_prekey_id);
-  const opened = bootstrap_seen_prekey_id(prekeys.opened);
-  const position = opened ? history.indexOf(opened) : -1;
-
-  return (
-    position >= 0 &&
-    ids.every((id) => {
-      const cut_position = history.indexOf(id);
-
-      return cut_position >= 0 && position < cut_position;
-    })
+  const history = new Set(
+    prekeys.history
+      .map(bootstrap_seen_prekey_id)
+      .filter((id): id is string => id !== null),
   );
+  const current = bootstrap_seen_prekey_id(prekeys.current);
+  const opened = bootstrap_seen_prekey_id(prekeys.opened);
+
+  if (!opened || !history.has(opened) || ids.includes(opened)) return false;
+
+  return ids.every(
+    (id) =>
+      !history.has(id) ||
+      (current !== null && opened === current && id !== current),
+  );
+}
+
+function key_matches(
+  generation: SeenGeneration,
+  key_part: Uint8Array | null,
+  message_part: Uint8Array | null,
+): "none" | "same" | "different" {
+  const matched = key_part
+    ? generation.entries.filter((entry) => matches(entry, TAG_BYTES, key_part))
+    : [];
+
+  if (!matched.length) return "none";
+
+  const mac = message_part
+    ? keyed_message(generation.secret, message_part)
+    : null;
+
+  return mac &&
+    matched.every((entry) => matches(entry, TAG_BYTES + KEY_BYTES, mac))
+    ? "same"
+    : "different";
 }
 
 export function bootstrap_seen_view(
@@ -561,31 +762,43 @@ export function bootstrap_seen_view(
     !state.global &&
     !state.missing &&
     (!is_lost(state.lost, tag) || cut_passes(state.cuts.get(tag), prekeys));
-  const keyed = key_part
-    ? state.entries.filter((entry) => matches(entry, TAG_BYTES, key_part))
-    : [];
-  const unkeyed_match = Boolean(
-    key_part &&
-      state.unkeyed.some((entry) => matches(entry, TAG_BYTES, key_part)),
+  const current = state.secret
+    ? key_matches(
+        { secret: state.secret, entries: state.entries, generation: 0 },
+        key_part,
+        message_part,
+      )
+    : "none";
+  const older = state.older.map((item) =>
+    key_matches(item, key_part, message_part),
   );
+  const unkeyed = key_part
+    ? state.unkeyed.filter((entry) => matches(entry, TAG_BYTES, key_part))
+    : [];
+  const plain = message_part?.slice(0, MESSAGE_BYTES) ?? null;
+  const unkeyed_plain =
+    unkeyed.length > 0 &&
+    plain !== null &&
+    unkeyed.every((entry) => matches(entry, TAG_BYTES + KEY_BYTES, plain));
+  const keyed_same = current === "same" || older.includes("same");
 
-  if (keyed.length) {
-    const mac =
-      state.secret && message_part
-        ? keyed_message(state.secret, message_part)
-        : null;
-
-    return {
-      prior:
-        mac &&
-        keyed.every((entry) => matches(entry, TAG_BYTES + KEY_BYTES, mac))
-          ? "same_message"
-          : "replayed",
-      complete: complete && !unkeyed_match,
-    };
+  if (
+    current === "different" ||
+    older.includes("different") ||
+    (keyed_same && unkeyed.length > 0 && !unkeyed_plain)
+  ) {
+    return { prior: "replayed", complete: complete && !unkeyed.length };
   }
 
-  return { prior: "absent", complete: complete && !unkeyed_match };
+  if (current === "same" && !unkeyed.length) {
+    return { prior: "same_message", complete };
+  }
+
+  if (keyed_same) {
+    return { prior: "same_message", complete: false };
+  }
+
+  return { prior: "absent", complete: complete && !unkeyed.length };
 }
 
 export function fold_legacy_bootstrap_replay(

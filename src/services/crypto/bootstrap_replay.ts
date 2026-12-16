@@ -313,7 +313,8 @@ function synced_prior(
     return "replayed";
   }
 
-  return legacy_prior === "same_message" || seen.prior === "same_message"
+  return legacy_prior === "same_message" ||
+    (seen.prior === "same_message" && seen.complete)
     ? "same_message"
     : "absent";
 }
