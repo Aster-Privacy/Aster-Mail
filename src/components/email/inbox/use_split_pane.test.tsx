@@ -21,6 +21,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   act,
+  useCallback,
+  useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
@@ -437,4 +439,158 @@ describe("use_split_pane resizing", () => {
       expect(frame?.style.width).toBe("100%");
     },
   );
+});
+
+let live_observers = new Set<() => void>();
+
+class TrackedResizeObserver {
+  private readonly callback: () => void;
+
+  constructor(callback: () => void) {
+    this.callback = callback;
+  }
+  observe() {
+    live_observers.add(this.callback);
+  }
+  disconnect() {
+    live_observers.delete(this.callback);
+  }
+}
+
+async function notify_live_observers() {
+  await act(async () => {
+    for (const callback of live_observers) callback();
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => resolve()),
+    );
+  });
+}
+
+function InboxRowProbe({
+  is_open,
+  shows_row,
+}: {
+  is_open: boolean;
+  shows_row: boolean;
+}) {
+  const [prefs, set_prefs] = useState({
+    split_pane_width: 0,
+    split_pane_ratio: 0.4,
+  });
+  const update_preference = useCallback(
+    (key: string, value: unknown) =>
+      set_prefs((prev) => ({ ...prev, [key]: value })),
+    [],
+  );
+  const pane = use_split_pane({
+    is_split_view: is_open,
+    is_bottom_pane: false,
+    split_pane_width: prefs.split_pane_width,
+    split_pane_ratio: prefs.split_pane_ratio,
+    split_pane_height: 0,
+    update_preference: update_preference as never,
+  });
+
+  latest_pane = pane;
+
+  return (
+    <div
+      ref={(node) => {
+        if (node) {
+          node.getBoundingClientRect = () =>
+            ({ width: container_width, height: 800 }) as DOMRect;
+        }
+      }}
+    >
+      {shows_row ? (
+        <div
+          ref={(node) => {
+            (
+              pane.list_column_ref as { current: HTMLDivElement | null }
+            ).current = node;
+            if (node) {
+              node.getBoundingClientRect = () =>
+                ({
+                  width: parseFloat(node.style.width) || 0,
+                  height: 800,
+                }) as DOMRect;
+            }
+          }}
+          data-list-column=""
+          style={
+            is_open
+              ? { width: pane.pane_width, flexShrink: 0, flexGrow: 0 }
+              : undefined
+          }
+        >
+          <div ref={pane.list_panel_ref} />
+        </div>
+      ) : (
+        <div data-full-viewer="" />
+      )}
+      {shows_row && is_open && <div ref={pane.detail_panel_ref} />}
+    </div>
+  );
+}
+
+describe("use_split_pane when the reading pane opens without the list", () => {
+  afterEach(() => {
+    act(() => root?.unmount());
+    root = null;
+    latest_pane = null;
+    live_observers = new Set();
+    document.body.replaceChildren();
+    container_width = 1600;
+    vi.unstubAllGlobals();
+    document.body.style.cursor = "";
+    document.body.style.userSelect = "";
+  });
+
+  function render_inbox(is_open: boolean, shows_row: boolean) {
+    act(() =>
+      root?.render(<InboxRowProbe is_open={is_open} shows_row={shows_row} />),
+    );
+  }
+
+  function list_width(): number {
+    return parseFloat(
+      document.querySelector<HTMLDivElement>("[data-list-column]")?.style
+        .width ?? "0",
+    );
+  }
+
+  it("keeps the dragged width after the window shrinks and a message opens in the full view", async () => {
+    vi.stubGlobal("ResizeObserver", TrackedResizeObserver);
+    const host = document.createElement("div");
+
+    document.body.appendChild(host);
+    root = createRoot(host);
+    container_width = 2300;
+    render_inbox(true, true);
+
+    expect(list_width()).toBe(920);
+
+    render_inbox(false, true);
+    container_width = 1350;
+    await notify_live_observers();
+    render_inbox(true, false);
+    render_inbox(true, true);
+    await notify_live_observers();
+
+    expect(list_width()).toBe(540);
+
+    const first_start = list_width();
+
+    drag_by(-200);
+    await notify_live_observers();
+
+    expect(list_width()).toBe(first_start - 200);
+
+    const second_start = list_width();
+
+    drag_by(-60);
+    await notify_live_observers();
+
+    expect(list_width()).toBe(Math.max(256, second_start - 60));
+  });
 });
