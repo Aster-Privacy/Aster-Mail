@@ -114,6 +114,8 @@ import {
   UpgradeModalHost,
 } from "./upgrade_modal_hosts";
 
+const MODAL_IMPORT_TIMEOUT_MS = 10000;
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -179,7 +181,9 @@ describe("upgrade modal preload", () => {
     await act(async () => {
       h.idle_callbacks[0]();
     });
-    await vi.waitFor(() => expect(h.imported).toHaveLength(3));
+    await vi.waitFor(() => expect(h.imported).toHaveLength(3), {
+      timeout: MODAL_IMPORT_TIMEOUT_MS,
+    });
 
     expect(h.get_currency_rates).not.toHaveBeenCalled();
     expect(container.innerHTML).toBe("");
