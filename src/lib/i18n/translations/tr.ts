@@ -11889,6 +11889,14 @@ export const tr = {
       "Bir alıcının yayımladığı şifreleme anahtarı doğrulamayı geçemedi, bu yüzden ileti gönderilmedi. Alıcı Aster'ı açıp yeni anahtarlar yayımlayana kadar yeniden göndermek işe yaramaz. Taslağınız kaydedildi.",
     recipient_key_unreadable:
       "Bir alıcının kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden ileti gönderilmedi. Göndermek için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
+    conversation_state_unconfirmed:
+      "Bu konuşmanın en son şifreleme durumu doğrulanamadı, bu yüzden ileti gönderilmedi. Bağlantınızı denetleyip yeniden deneyin. Taslağınız kaydedildi.",
+    conversation_state_busy:
+      "Gönderim sırasında başka bir pencere veya cihaz bu konuşmayı güncelledi, bu yüzden ileti gönderilmedi. Yeniden göndermeyi deneyin. Taslağınız kaydedildi.",
+    recipient_bundle_unreadable:
+      "Bir alıcının yayımladığı şifreleme anahtarları okunamadı, bu yüzden ileti gönderilmedi. Daha sonra yeniden deneyin. Taslağınız kaydedildi.",
+    conversation_state_missing:
+      "Bu konuşmanın şifreleme durumu sunucuda bulunamadı, bu yüzden ileti gönderilmedi. Geri yüklemek için oturumu kapatıp yeniden açın. Taslağınız kaydedildi.",
     key_trust_check_failed:
       "Alıcıların şifreleme anahtarları denetlenemedi, bu yüzden ileti gönderilmedi. Bağlantınızı denetleyip yeniden deneyin.",
     recipient_classification_unavailable:

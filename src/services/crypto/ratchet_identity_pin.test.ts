@@ -265,6 +265,27 @@ describe("ratchet identity pin", () => {
     expect(await check_and_pin_identity("alice", KEY_B, true)).toBe("ok");
   });
 
+  it("keeps a key change the sender has not seen yet", async () => {
+    await check_and_pin_identity("alice", KEY_A, true);
+
+    const shown = await get_pinned_identity_fingerprint("alice");
+
+    await rotate_to("alice", KEY_B);
+    await acknowledge_identity_change("alice", shown);
+
+    expect(await get_identity_change("alice")).not.toBeNull();
+    expect(get_peer_identity_event("alice")?.event).toBe("rotated");
+    expect((await get_identity_pin_record("alice"))?.rotated).toBe(true);
+
+    await acknowledge_identity_change(
+      "alice",
+      await get_pinned_identity_fingerprint("alice"),
+    );
+
+    expect(await get_identity_change("alice")).toBeNull();
+    expect((await get_identity_pin_record("alice"))?.rotated).toBe(false);
+  });
+
   it("does not record a change for drift or first contact", async () => {
     await check_and_pin_identity("alice", KEY_A);
     await check_and_pin_identity("alice", KEY_B);

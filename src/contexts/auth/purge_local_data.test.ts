@@ -25,6 +25,7 @@ const {
   delete_device_recovery_database,
   local_keys,
   removed_keys,
+  forget_held_sync_floors,
 } = vi.hoisted(() => {
   const skip = (key: string | symbol) =>
     typeof key === "symbol" || key === "then";
@@ -47,6 +48,7 @@ const {
     delete_device_recovery_database: vi.fn(async () => undefined),
     local_keys: [] as string[],
     removed_keys: [] as string[],
+    forget_held_sync_floors: vi.fn(),
   };
 });
 
@@ -75,6 +77,9 @@ vi.mock("@/services/app_lock_store", () => stub_module());
 vi.mock("@/services/category_index", () => stub_module());
 vi.mock("@/services/crypto/memory_key_store", () => stub_module());
 vi.mock("@/services/crypto/ratchet_state_store", () => stub_module());
+vi.mock("@/services/crypto/ratchet_sync_floor", () => ({
+  forget_held_sync_floors,
+}));
 vi.mock("@/services/crypto/device_recovery_store", () => ({
   delete_device_recovery_database,
 }));
@@ -114,6 +119,13 @@ describe("purge_all_local_data device recovery", () => {
     delete_device_recovery_database.mockResolvedValue(undefined);
     local_keys.length = 0;
     removed_keys.length = 0;
+    forget_held_sync_floors.mockReset();
+  });
+
+  it("forgets held sync floors on sign-out", async () => {
+    await purge_all_local_data();
+
+    expect(forget_held_sync_floors).toHaveBeenCalledTimes(1);
   });
 
   it("forgets a pending Aster Guard rescue on sign-out", async () => {

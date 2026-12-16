@@ -10710,6 +10710,10 @@ export interface ErrorTranslations {
   recipient_key_unreadable: string;
   sent_copy_keys_missing: string;
   recipient_lane_key_refused: string;
+  conversation_state_unconfirmed: string;
+  conversation_state_busy: string;
+  recipient_bundle_unreadable: string;
+  conversation_state_missing: string;
   key_trust_check_failed: string;
   recipient_classification_unavailable: string;
   failed_send_external: string;

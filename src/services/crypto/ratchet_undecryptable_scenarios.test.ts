@@ -624,7 +624,7 @@ describe("undecryptable-message failure modes", () => {
     }
   });
 
-  it("routes via the fallback when the recovery lane cannot be sealed", async () => {
+  it("fails closed when the recovery lane cannot be sealed after the state advanced", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
 
@@ -636,15 +636,15 @@ describe("undecryptable-message failure modes", () => {
       .mockRejectedValueOnce(new Error("seal failed"));
 
     try {
-      const data = await encrypt_for_ratchet_recipient(
-        SENDER,
-        RECIPIENT,
-        "recipient",
-        "must never ship",
-        sender_vault,
-      );
-
-      expect(data).toBeNull();
+      await expect(
+        encrypt_for_ratchet_recipient(
+          SENDER,
+          RECIPIENT,
+          "recipient",
+          "must never ship",
+          sender_vault,
+        ),
+      ).rejects.toMatchObject({ name: "RatchetSendIncompleteError" });
       expect(seal).toHaveBeenCalledTimes(1);
     } finally {
       seal.mockRestore();

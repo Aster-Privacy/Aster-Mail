@@ -1,0 +1,105 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+const h = vi.hoisted(() => ({
+  get: vi.fn(),
+  set: vi.fn(),
+  has: vi.fn(),
+  key: true,
+}));
+
+vi.mock("./memory_key_store", () => ({
+  has_vault_in_memory: () => true,
+}));
+
+vi.mock("./storage_write_key", async (actual) => ({
+  ...(await actual<typeof import("./storage_write_key")>()),
+  load_storage_write_key_bytes: async () =>
+    h.key ? new Uint8Array(32).fill(7) : null,
+}));
+
+vi.mock("./encrypted_storage", () => ({
+  encrypted_has: (name: string) => h.has(name),
+}));
+
+vi.mock("./storage_key_names", () => ({
+  scoped_get: (...args: unknown[]) => h.get(...args),
+  scoped_set: (...args: unknown[]) => h.set(...args),
+  scoped_storage_name: async (prefix: string, uid: string, id: string) =>
+    `${prefix}${uid}_${id}`,
+}));
+
+vi.mock("@/services/account_manager", () => ({
+  get_current_account_id: async () => "user-1",
+}));
+
+import {
+  raise_sync_counter,
+  read_known_sync_counter,
+  SyncCounterUnknownError,
+} from "./ratchet_sync_counter";
+
+describe("reading the sync counter for a send", () => {
+  beforeEach(() => {
+    h.get.mockReset();
+    h.set.mockReset();
+    h.has.mockReset();
+    h.key = true;
+  });
+
+  it("reports zero only when no counter was ever stored", async () => {
+    h.get.mockResolvedValue(null);
+    h.has.mockResolvedValue(false);
+
+    await expect(read_known_sync_counter("p_", "conv")).resolves.toBe(0);
+  });
+
+  it("treats a stored counter that cannot be read as unknown", async () => {
+    h.get.mockResolvedValue(null);
+    h.has.mockResolvedValue(true);
+
+    await expect(read_known_sync_counter("p_", "conv")).rejects.toBeInstanceOf(
+      SyncCounterUnknownError,
+    );
+  });
+
+  it("treats a failed read as unknown", async () => {
+    h.get.mockRejectedValue(new Error("storage unavailable"));
+
+    await expect(read_known_sync_counter("p_", "conv")).rejects.toThrow();
+  });
+
+  it("treats a missing storage key as unknown", async () => {
+    h.key = false;
+
+    await expect(read_known_sync_counter("p_", "conv")).rejects.toBeInstanceOf(
+      SyncCounterUnknownError,
+    );
+  });
+
+  it("reports a refused counter write", async () => {
+    h.get.mockResolvedValue(1);
+    h.set.mockRejectedValue(new Error("quota exceeded"));
+
+    await expect(raise_sync_counter("p_", "conv", 2)).rejects.toThrow();
+  });
+});

@@ -40,6 +40,7 @@ import {
   is_signed_ratchet_keys_required,
 } from "./crypto_enforcement_policy";
 import { base64url_decode } from "./address_sender_identity";
+import { decode_bundle_keys, decode_optional_field } from "./bundle_decode";
 
 import { ignore_error } from "@/lib/ignore_error";
 
@@ -432,9 +433,9 @@ function select_pq_encapsulation_target(
     is_valid_one_time_prekey_id(prekey.key_id) &&
     (!require_signed || is_one_time_prekey_signed(recipient_bundle, "pq"))
   ) {
-    const onetime = base64_to_array(prekey.public_key);
+    const onetime = decode_optional_field(prekey.public_key);
 
-    if (onetime.length === ML_KEM_768_EK_LEN) {
+    if (onetime?.length === ML_KEM_768_EK_LEN) {
       return { public_key: onetime, key_id: prekey.key_id, mode: "onetime" };
     }
   }
@@ -487,15 +488,13 @@ function select_one_time_prekey(
     return null;
   }
 
-  let public_key: Uint8Array;
+  const public_key = decode_optional_field(offered.public_key);
 
-  try {
-    public_key = base64_to_array(offered.public_key);
-  } catch {
-    return null;
-  }
-
-  if (public_key.length !== P256_RAW_PUBLIC_KEY_LEN || public_key[0] !== 0x04) {
+  if (
+    !public_key ||
+    public_key.length !== P256_RAW_PUBLIC_KEY_LEN ||
+    public_key[0] !== 0x04
+  ) {
     return null;
   }
 
@@ -614,12 +613,8 @@ export async function perform_x3dh_sender(
   remembered_x3dh_version?: number | null,
   binding?: HandshakeBinding | null,
 ): Promise<X3dhSenderResult> {
-  const recipient_identity_raw = base64_to_array(
-    recipient_bundle.kem_identity_key,
-  );
-  const recipient_signed_prekey_raw = base64_to_array(
-    recipient_bundle.signed_prekey,
-  );
+  const [recipient_identity_raw, recipient_signed_prekey_raw] =
+    decode_bundle_keys(recipient_bundle);
   const [own_ik_private, ik_public, spk_public] = await Promise.all([
     import_ke_private_key(sender_identity_jwk),
     import_ke_public_key(recipient_identity_raw),

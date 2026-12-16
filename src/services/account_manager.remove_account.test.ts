@@ -66,6 +66,15 @@ vi.mock("@/services/crypto/guard_key_store", () => ({
   delete_guard_hints_for: vi.fn(async () => undefined),
 }));
 
+const forget_held_sync_floors = vi.hoisted(() => vi.fn());
+
+vi.mock("@/services/crypto/ratchet_sync_floor", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_sync_floor")
+  >()),
+  forget_held_sync_floors,
+}));
+
 vi.mock("@/services/api/client", () => ({
   api_client: {
     can_persist_session: () => true,
@@ -209,6 +218,15 @@ describe("remove_account", () => {
     expect(result.removed).toBe(true);
     expect(localStorage.getItem(`aster_vault_open_floor:${SECOND}`)).toBeNull();
     expect(localStorage.getItem(`aster_vault_open_floor:${FIRST}`)).toBe("{}");
+  });
+
+  it("forgets the removed account's held sync floors", async () => {
+    await reload_accounts_from_storage();
+    forget_held_sync_floors.mockClear();
+
+    await remove_account(SECOND);
+
+    expect(forget_held_sync_floors.mock.calls).toEqual([[SECOND]]);
   });
 
   it("leaves stored material alone when the account is not on the roster", async () => {

@@ -11993,6 +11993,14 @@ export const es = {
       "La clave de cifrado publicada de un destinatario no superó la verificación, así que el mensaje no se envió. Volver a enviarlo no funcionará hasta que abra Aster y publique claves nuevas. Tu borrador está guardado.",
     recipient_key_unreadable:
       "La clave de cifrado guardada de un destinatario no se puede leer en este dispositivo, así que el mensaje no se envió. Para enviarlo, confirma la clave con esa persona por otro medio y elige Confiar en la nueva clave.",
+    conversation_state_unconfirmed:
+      "No se pudo confirmar el estado de cifrado más reciente de esta conversación, así que el mensaje no se envió. Comprueba tu conexión y vuelve a intentarlo. Tu borrador está guardado.",
+    conversation_state_busy:
+      "Otra ventana u otro dispositivo actualizó esta conversación mientras enviabas, así que el mensaje no se envió. Vuelve a enviarlo. Tu borrador está guardado.",
+    recipient_bundle_unreadable:
+      "No se pudieron leer las claves de cifrado publicadas de un destinatario, así que el mensaje no se envió. Vuelve a intentarlo más tarde. Tu borrador está guardado.",
+    conversation_state_missing:
+      "Falta en el servidor el estado de cifrado de esta conversación, así que el mensaje no se envió. Cierra sesión y vuelve a iniciarla para restaurarlo. Tu borrador está guardado.",
     key_trust_check_failed:
       "No se pudieron comprobar las claves de cifrado de los destinatarios, así que el mensaje no se envió. Comprueba tu conexión y vuelve a intentarlo.",
     recipient_classification_unavailable:

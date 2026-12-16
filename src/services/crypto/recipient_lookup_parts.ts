@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_lookup_unsettled } from "./ratchet_lookup_outcome";
+
 import { strip_plus_tag } from "@/utils/address_dots";
 
 export function lookup_parts(email: string): {
@@ -27,4 +29,26 @@ export function lookup_parts(email: string): {
   const pin_id = email.trim().toLowerCase();
 
   return { pin_id, username: strip_plus_tag(pin_id).split("@")[0] ?? "" };
+}
+
+interface OwnerKeyLookup {
+  data?: { public_key?: string | null } | null;
+  code?: string;
+  status?: number;
+}
+
+export function owner_key_withheld(lookup: OwnerKeyLookup | null): boolean {
+  if (!lookup || lookup.data?.public_key) return false;
+
+  return lookup.data ? true : !is_lookup_unsettled(lookup);
+}
+
+export function owner_unconfirmed(
+  lookup: OwnerKeyLookup | null,
+  pinned_owner: string | null,
+  key_changed: boolean,
+): boolean {
+  if (pinned_owner === null || lookup?.data?.public_key) return false;
+
+  return key_changed || owner_key_withheld(lookup);
 }

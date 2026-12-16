@@ -21,10 +21,17 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const floors = vi.hoisted(() => new Map<string, number>());
+const raised_by = vi.hoisted(() => new Map<string, string | undefined>());
 
 vi.mock("./ratchet_sync_format", () => ({
   ratchet_sync_writes_bound: vi.fn(async () => true),
   vault_requires_bound_state: vi.fn(() => false),
+}));
+
+vi.mock("./ratchet_sync_counter", () => ({
+  read_sync_counter: vi.fn(async () => 0),
+  read_known_sync_counter: vi.fn(async () => 0),
+  raise_sync_counter: vi.fn(async () => undefined),
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -49,9 +56,13 @@ vi.mock("./ratchet_state_store", () => ({
 
 vi.mock("./ratchet_sync_floor", () => ({
   read_sync_floor: vi.fn(async (id: string) => floors.get(id) ?? 0),
-  raise_sync_floor: vi.fn(async (id: string, version: number) => {
-    floors.set(id, Math.max(floors.get(id) ?? 0, version));
-  }),
+  raise_sync_floor: vi.fn(
+    async (id: string, version: number, origin?: { user_id: string }) => {
+      floors.set(id, Math.max(floors.get(id) ?? 0, version));
+      raised_by.set(id, origin?.user_id);
+    },
+  ),
+  note_sync_floor_origin: <T>(key: T) => key,
 }));
 
 import {
@@ -190,6 +201,7 @@ function fake_ratchet(conversation_id: string) {
 describe("synced ratchet state container", () => {
   beforeEach(() => {
     floors.clear();
+    raised_by.clear();
     mock_get.mockReset();
     mock_put.mockReset();
     mock_post.mockReset();
@@ -218,6 +230,7 @@ describe("synced ratchet state container", () => {
     expect(restored.state.root_key).toBe("root");
     expect(restored.state.send_message_number).toBe(4);
     expect(floors.get(ANDROID_CONVERSATION)).toBe(ANDROID_SYNC_VERSION);
+    expect(raised_by.get(ANDROID_CONVERSATION)).toBe(USER_ID);
   });
 
   it("reads the container sealed to its conversation", async () => {
@@ -293,6 +306,7 @@ describe("synced ratchet state container", () => {
       sync_version: FAR_FUTURE + 1,
     });
     expect(floors.get("conv-write")).toBe(FAR_FUTURE + 1);
+    expect(raised_by.get("conv-write")).toBe(USER_ID);
   });
 
   it("writes above the version already on the server", async () => {

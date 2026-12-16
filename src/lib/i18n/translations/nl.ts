@@ -12002,6 +12002,14 @@ export const nl = {
       "De gepubliceerde versleutelingssleutel van een ontvanger is niet door de controle gekomen, dus het bericht is niet verzonden. Opnieuw verzenden werkt pas als diegene Aster opent en nieuwe sleutels publiceert. Je concept is opgeslagen.",
     recipient_key_unreadable:
       "De opgeslagen versleutelingssleutel van een ontvanger kan op dit apparaat niet worden gelezen, dus het bericht is niet verstuurd. Bevestig de sleutel op een andere manier en kies daarna Nieuwe sleutel vertrouwen.",
+    conversation_state_unconfirmed:
+      "De nieuwste versleutelingsstatus van dit gesprek kon niet worden bevestigd, dus het bericht is niet verstuurd. Controleer je verbinding en probeer het opnieuw. Je concept is opgeslagen.",
+    conversation_state_busy:
+      "Een ander venster of apparaat heeft dit gesprek tijdens het versturen bijgewerkt, dus het bericht is niet verstuurd. Verstuur het opnieuw. Je concept is opgeslagen.",
+    recipient_bundle_unreadable:
+      "De gepubliceerde versleutelingssleutels van een ontvanger konden niet worden gelezen, dus het bericht is niet verstuurd. Probeer het later opnieuw. Je concept is opgeslagen.",
+    conversation_state_missing:
+      "De versleutelingsstatus van dit gesprek ontbreekt op de server, dus het bericht is niet verstuurd. Meld je af en weer aan om deze te herstellen. Je concept is opgeslagen.",
     key_trust_check_failed:
       "De versleutelingssleutels van de ontvangers konden niet worden gecontroleerd, dus het bericht is niet verstuurd. Controleer je verbinding en probeer het opnieuw.",
     recipient_classification_unavailable:

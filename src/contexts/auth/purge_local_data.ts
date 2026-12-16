@@ -73,6 +73,7 @@ import { clear_all_app_lock_data } from "@/services/app_lock_store";
 import { clear_category_index } from "@/services/category_index";
 import { clear_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { clear_all_ratchet_states } from "@/services/crypto/ratchet_state_store";
+import { forget_held_sync_floors } from "@/services/crypto/ratchet_sync_floor";
 import { delete_device_recovery_database } from "@/services/crypto/device_recovery_store";
 import { clear_attachment_keys } from "@/services/crypto/inbound_attachment_keys";
 import { clear_unreadable_attachment_rows } from "@/services/crypto/attachment_crypto";
@@ -133,6 +134,7 @@ const GUARD_DEVICE_STEPS: readonly WipeStep[] = [
 const STORE_STEPS: readonly WipeStep[] = [
   ["category_index", () => clear_category_index()],
   ["ratchet_states", () => clear_all_ratchet_states()],
+  ["sync_floors", () => forget_held_sync_floors()],
   ["plaintext_cache", () => clear_plaintext_cache()],
   ["session_data", () => clear_all_session_data()],
 ];

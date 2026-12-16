@@ -35,6 +35,8 @@ const h = vi.hoisted(() => ({
   retired: new Set<string>(),
   trusted: [] as string[],
   acknowledged: [] as string[],
+  acknowledged_fingerprints: [] as (string | null | undefined)[],
+  pinned_fingerprint: "fp-shown" as string | null,
   lowered: [] as string[],
   refuse_lower: false,
   reviewed: [] as string[][],
@@ -99,9 +101,22 @@ vi.mock("@/components/toast/simple_toast", () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
-  acknowledge_identity_change: vi.fn(async (email: string) => {
-    h.acknowledged.push(email);
-  }),
+  acknowledge_identity_change: vi.fn(
+    async (email: string, fingerprint?: string | null) => {
+      h.acknowledged.push(email);
+      h.acknowledged_fingerprints.push(fingerprint);
+    },
+  ),
+  lookup_identity_pin_record: vi.fn(async () =>
+    h.pinned_fingerprint === null
+      ? null
+      : {
+          fingerprint: h.pinned_fingerprint,
+          rotated: true,
+          address_rooted: false,
+          verified: false,
+        },
+  ),
   lower_remembered_handshake: vi.fn(async (email: string) => {
     if (h.refuse_lower) throw new Error("unavailable");
 
@@ -187,6 +202,8 @@ beforeEach(() => {
   h.retired = new Set();
   h.trusted = [];
   h.acknowledged = [];
+  h.acknowledged_fingerprints = [];
+  h.pinned_fingerprint = "fp-shown";
   h.lowered = [];
   h.refuse_lower = false;
   h.reviewed = [];
@@ -246,6 +263,22 @@ describe("RecipientIdentityNotice", () => {
 
     expect(container.querySelector('[role="status"]')).toBeNull();
     expect(h.acknowledged).toEqual(["alice@astermail.org"]);
+  });
+
+  it("acknowledges only the key that was on screen", async () => {
+    h.changed.add("alice@astermail.org");
+
+    const { container } = await render(["alice@astermail.org"]);
+
+    h.pinned_fingerprint = "fp-newer";
+
+    await act(async () => {
+      container
+        .querySelector("button")
+        ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+
+    expect(h.acknowledged_fingerprints).toEqual(["fp-shown"]);
   });
 
   it("rechecks when a new key change is reported", async () => {

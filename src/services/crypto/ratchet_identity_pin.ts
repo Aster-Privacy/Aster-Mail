@@ -1527,6 +1527,7 @@ export async function get_identity_change(
 
 export async function acknowledge_identity_change(
   pin_id: string,
+  shown?: string | null,
 ): Promise<void> {
   if (!pin_id) return;
 
@@ -1534,28 +1535,28 @@ export async function acknowledge_identity_change(
 
   if (!slot) throw new KeyPinUnavailableError(pin_id);
 
-  await with_contact_lock(slot, async () => {
+  const settled = await with_contact_lock(slot, async () => {
     const loaded = await load_identity_change(slot).catch(() => null);
     const change = loaded && settled_value(loaded);
     const read = await load_identity_pin(slot).catch(() => null);
+    const pinned = read?.state === "found" ? read.value.fingerprint : null;
 
+    if (shown !== undefined && pinned !== shown) return false;
     if (
       read?.state === "found" &&
       !read.conflict &&
       (read.value.rotated || change)
     ) {
-      const acknowledged: StoredIdentityPin = {
-        ...with_change_history(read.value, change),
-      };
+      const acknowledged = { ...with_change_history(read.value, change) };
 
       delete acknowledged.rotated;
       await write_contact_entry(IDENTITY_PIN_PREFIX, slot, acknowledged);
     }
 
-    await delete_contact_entry(IDENTITY_CHANGE_PREFIX, slot);
+    return delete_contact_entry(IDENTITY_CHANGE_PREFIX, slot).then(() => true);
   });
 
-  dismiss_peer_identity_event(pin_id);
+  if (settled) dismiss_peer_identity_event(pin_id);
 }
 
 export async function reset_identity_pin(pin_id: string): Promise<void> {
