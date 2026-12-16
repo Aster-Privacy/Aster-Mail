@@ -19,8 +19,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { has_vault_in_memory } from "./memory_key_store";
-import { load_storage_write_key_bytes } from "./storage_write_key";
-import { scoped_get, scoped_set } from "./storage_key_names";
+import {
+  load_storage_write_key_bytes,
+  StorageWriteKeyUnavailableError,
+} from "./storage_write_key";
+import { encrypted_has } from "./encrypted_storage";
+import {
+  scoped_get,
+  scoped_set,
+  scoped_storage_name,
+} from "./storage_key_names";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
@@ -51,6 +59,13 @@ async function counter_scope(): Promise<CounterScope | null> {
   return { storage_key, uid: await get_current_account_id() };
 }
 
+export class SyncCounterUnknownError extends Error {
+  constructor() {
+    super("Sync counter could not be read");
+    this.name = "SyncCounterUnknownError";
+  }
+}
+
 async function stored_counter(
   scope: CounterScope,
   prefix: string,
@@ -64,9 +79,66 @@ async function stored_counter(
     { include_unscoped: false },
   );
 
-  return typeof stored === "number" && Number.isSafeInteger(stored)
-    ? stored
-    : 0;
+  if (stored === null || stored === undefined) {
+    const name = await scoped_storage_name(prefix, scope.uid, conversation_id);
+
+    if (await encrypted_has(name)) throw new SyncCounterUnknownError();
+
+    return 0;
+  }
+
+  if (typeof stored !== "number" || !Number.isSafeInteger(stored)) {
+    throw new SyncCounterUnknownError();
+  }
+
+  return stored;
+}
+
+async function known_scope(): Promise<CounterScope> {
+  const scope = await counter_scope();
+
+  if (!scope) throw new SyncCounterUnknownError();
+
+  return scope;
+}
+
+async function counter_without_storage_key(
+  prefix: string,
+  conversation_id: string,
+): Promise<number> {
+  const { get_current_account_id } = await import("@/services/account_manager");
+  const name = await scoped_storage_name(
+    prefix,
+    await get_current_account_id(),
+    conversation_id,
+  );
+
+  if (await encrypted_has(name)) throw new SyncCounterUnknownError();
+
+  return 0;
+}
+
+export async function read_known_sync_counter(
+  prefix: string,
+  conversation_id: string,
+): Promise<number> {
+  let scope: CounterScope;
+
+  try {
+    scope = await known_scope();
+  } catch (caught) {
+    if (
+      has_vault_in_memory() &&
+      caught instanceof StorageWriteKeyUnavailableError &&
+      caught.reason === "missing_data_kek"
+    ) {
+      return counter_without_storage_key(prefix, conversation_id);
+    }
+
+    throw caught;
+  }
+
+  return stored_counter(scope, prefix, conversation_id);
 }
 
 export async function read_sync_counter(
@@ -74,9 +146,7 @@ export async function read_sync_counter(
   conversation_id: string,
 ): Promise<number> {
   try {
-    const scope = await counter_scope();
-
-    return scope ? await stored_counter(scope, prefix, conversation_id) : 0;
+    return await read_known_sync_counter(prefix, conversation_id);
   } catch {
     return 0;
   }
@@ -89,23 +159,18 @@ export async function raise_sync_counter(
 ): Promise<void> {
   if (!Number.isSafeInteger(sync_version)) return;
 
-  try {
-    const scope = await counter_scope();
+  const scope = await known_scope();
+  const current = await stored_counter(scope, prefix, conversation_id).catch(
+    () => 0,
+  );
 
-    if (!scope) return;
+  if (sync_version <= current) return;
 
-    if (sync_version <= (await stored_counter(scope, prefix, conversation_id))) {
-      return;
-    }
-
-    await scoped_set(
-      prefix,
-      scope.uid,
-      conversation_id,
-      sync_version,
-      scope.storage_key,
-    );
-  } catch {
-    return;
-  }
+  await scoped_set(
+    prefix,
+    scope.uid,
+    conversation_id,
+    sync_version,
+    scope.storage_key,
+  );
 }

@@ -25,6 +25,7 @@ const counters = vi.hoisted(() => new Map<string, number>());
 const stored = vi.hoisted(() => new Set<string>());
 const uploadable = vi.hoisted(() => new Map<string, unknown>());
 const retired = vi.hoisted(() => ({ opens: false }));
+const unreadable = vi.hoisted(() => ({ counter: false }));
 
 vi.mock("@/services/crypto/legacy_keks", async (actual) => ({
   ...(await actual<typeof import("@/services/crypto/legacy_keks")>()),
@@ -62,6 +63,11 @@ vi.mock("./ratchet_state_store", () => ({
 
 vi.mock("./ratchet_sync_floor", () => ({
   read_sync_floor: vi.fn(async (id: string) => floors.get(id) ?? 0),
+  read_known_sync_floor: vi.fn(async (id: string) => {
+    if (unreadable.counter) throw new Error("unreadable");
+
+    return floors.get(id) ?? 0;
+  }),
   raise_sync_floor: vi.fn(async (id: string, version: number) => {
     floors.set(id, Math.max(floors.get(id) ?? 0, version));
   }),
@@ -71,6 +77,11 @@ vi.mock("./ratchet_sync_counter", () => ({
   read_sync_counter: vi.fn(
     async (prefix: string, id: string) => counters.get(prefix + id) ?? 0,
   ),
+  read_known_sync_counter: vi.fn(async (prefix: string, id: string) => {
+    if (unreadable.counter) throw new Error("unreadable");
+
+    return counters.get(prefix + id) ?? 0;
+  }),
   raise_sync_counter: vi.fn(),
 }));
 
@@ -221,6 +232,7 @@ describe("adopting the synced state before a send", () => {
     stored.clear();
     uploadable.clear();
     retired.opens = false;
+    unreadable.counter = false;
     vi.mocked(vault_requires_bound_state).mockReturnValue(false);
     mock_get.mockReset();
     mock_put.mockReset();
@@ -473,6 +485,48 @@ describe("adopting the synced state before a send", () => {
       ).resolves.toBeUndefined();
       expect(mock_get).toHaveBeenCalledTimes(3);
       expect(ratchet.adopt_state).not.toHaveBeenCalled();
+    });
+
+    it("fails the send when this device already tried to upload and the lookup stays unavailable", async () => {
+      counters.set(RATCHET_SYNC_SEALED_PREFIX + conv, 1);
+      mock_get.mockResolvedValue({ error: "Unavailable", status: 503 });
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, local_ratchet()),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+    });
+
+    it("does not trust a remembered missing copy once this device tried to upload", async () => {
+      mock_get.mockResolvedValue({
+        error: "Not found",
+        code: "NOT_FOUND",
+        status: 404,
+      });
+      await send_io.adopt_server_state_before_send(conv, local_ratchet());
+      counters.set(RATCHET_SYNC_SEALED_PREFIX + conv, 1);
+      mock_get.mockResolvedValue({ error: "Unavailable", status: 503 });
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, local_ratchet()),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+    });
+
+    it("fails the send when the local upload record cannot be read", async () => {
+      unreadable.counter = true;
+      mock_get.mockResolvedValue({ error: "Unavailable", status: 503 });
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, local_ratchet()),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+    });
+
+    it("fails the send without a sync key once this device tried to upload", async () => {
+      counters.set(RATCHET_SYNC_SEALED_PREFIX + conv, 1);
+      vi.mocked(get_sync_encryption_key).mockResolvedValue(null);
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, local_ratchet()),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
     });
 
     it("merges a copy that appears once the lookup recovers", async () => {

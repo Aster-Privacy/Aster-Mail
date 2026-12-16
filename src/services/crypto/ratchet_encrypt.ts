@@ -78,6 +78,7 @@ import {
 import {
   adopt_server_state_before_send,
   seal_lane_with_heal,
+  wait_for_send_sync_key,
 } from "./ratchet_send_io";
 import {
   archive_ratchet_state,
@@ -146,6 +147,8 @@ export async function encrypt_for_ratchet_recipient(
     sender_email,
     recipient_email,
   );
+
+  await wait_for_send_sync_key(conversation_id);
 
   return run_serialized_for_conversation(conversation_id, () =>
     encrypt_for_ratchet_recipient_unlocked(
@@ -917,8 +920,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
         .catch(() => undefined);
     }
 
-    await save_ratchet_state(ratchet);
     state_committed = true;
+    await save_ratchet_state(ratchet);
 
     let recovery: RecoveryLaneData | undefined;
     const lane_message_key = array_to_base64_bytes(message_key);
@@ -1004,7 +1007,10 @@ async function encrypt_for_ratchet_recipient_unlocked(
 }
 
 export type PostQuantumRecipientStatus =
-  "supported" | "unsupported" | "downgraded" | "untrusted";
+  | "supported"
+  | "unsupported"
+  | "downgraded"
+  | "untrusted";
 
 type SessionPostQuantumStatus = "signed" | "unsigned" | "renewing";
 

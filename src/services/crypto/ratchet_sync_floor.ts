@@ -19,13 +19,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { get_vault_from_memory } from "./memory_key_store";
-import { raise_sync_counter, read_sync_counter } from "./ratchet_sync_counter";
+import {
+  raise_sync_counter,
+  read_known_sync_counter,
+  read_sync_counter,
+} from "./ratchet_sync_counter";
 import { RATCHET_SYNC_FLOOR_PREFIX } from "./storage_key_names";
 
 import { ignore_error } from "@/lib/ignore_error";
 
 const VAULT_FLUSH_DELAY_MS = 2000;
 const pending_vault_floors = new Map<string, number>();
+const unwritten_vault_floors = new Map<string, number>();
 let flush_timer: ReturnType<typeof setTimeout> | null = null;
 
 export function read_vault_sync_floor(conversation_id: string): number {
@@ -43,6 +48,12 @@ export async function flush_vault_sync_floors(): Promise<void> {
 
   if (!vault || pending_vault_floors.size === 0) return;
 
+  for (const [conversation_id, value] of unwritten_vault_floors) {
+    if (value > (pending_vault_floors.get(conversation_id) ?? 0)) {
+      pending_vault_floors.set(conversation_id, value);
+    }
+  }
+
   const floors = { ...(vault.ratchet_sync_floors ?? {}) };
   let changed = false;
 
@@ -52,6 +63,8 @@ export async function flush_vault_sync_floors(): Promise<void> {
       changed = true;
     }
   }
+
+  const queued = new Map(pending_vault_floors);
 
   pending_vault_floors.clear();
 
@@ -67,6 +80,30 @@ export async function flush_vault_sync_floors(): Promise<void> {
   } catch (caught) {
     ignore_error("services/crypto/ratchet_sync_floor:vault", caught);
   }
+
+  for (const [conversation_id, value] of queued) {
+    if (value > read_vault_sync_floor(conversation_id)) {
+      unwritten_vault_floors.set(
+        conversation_id,
+        Math.max(unwritten_vault_floors.get(conversation_id) ?? 0, value),
+      );
+    } else {
+      unwritten_vault_floors.delete(conversation_id);
+    }
+  }
+}
+
+export function forget_held_sync_floors(): void {
+  pending_vault_floors.clear();
+  unwritten_vault_floors.clear();
+}
+
+function held_floor(conversation_id: string): number {
+  return Math.max(
+    read_vault_sync_floor(conversation_id),
+    pending_vault_floors.get(conversation_id) ?? 0,
+    unwritten_vault_floors.get(conversation_id) ?? 0,
+  );
 }
 
 function queue_vault_floor(conversation_id: string, sync_version: number) {
@@ -88,19 +125,30 @@ export async function read_sync_floor(
 ): Promise<number> {
   return Math.max(
     await read_sync_counter(RATCHET_SYNC_FLOOR_PREFIX, conversation_id),
-    read_vault_sync_floor(conversation_id),
+    held_floor(conversation_id),
   );
 }
 
-export function raise_sync_floor(
+export async function read_known_sync_floor(
+  conversation_id: string,
+): Promise<number> {
+  return Math.max(
+    await read_known_sync_counter(RATCHET_SYNC_FLOOR_PREFIX, conversation_id),
+    held_floor(conversation_id),
+  );
+}
+
+export async function raise_sync_floor(
   conversation_id: string,
   sync_version: number,
 ): Promise<void> {
   queue_vault_floor(conversation_id, sync_version);
 
-  return raise_sync_counter(
+  await raise_sync_counter(
     RATCHET_SYNC_FLOOR_PREFIX,
     conversation_id,
     sync_version,
+  ).catch((caught) =>
+    ignore_error("services/crypto/ratchet_sync_floor:local", caught),
   );
 }

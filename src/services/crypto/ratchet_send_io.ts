@@ -54,10 +54,10 @@ import {
   load_ratchet_state,
 } from "./ratchet_state_store";
 import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
-import { read_sync_floor } from "./ratchet_sync_floor";
 import {
   confirm_server_state_for_send,
   confirm_without_sync_key,
+  read_send_evidence_floor,
   RatchetStateUnconfirmedError,
   type RatchetSyncKey,
   type ServerStateRead,
@@ -93,8 +93,8 @@ async function needs_sync_key(
   holds_state: boolean,
 ): Promise<boolean> {
   return (
-    (await read_sync_floor(conversation_id)) > 0 &&
-    (holds_state || Boolean(await stored_ratchet_or_null(conversation_id)))
+    (holds_state || Boolean(await stored_ratchet_or_null(conversation_id))) &&
+    (await read_send_evidence_floor(conversation_id)) > 0
   );
 }
 
@@ -119,6 +119,12 @@ async function sync_key_for_send(
   if (!waited) throw new RatchetStateUnconfirmedError();
 
   return waited;
+}
+
+export async function wait_for_send_sync_key(
+  conversation_id: string,
+): Promise<void> {
+  await sync_key_for_send(conversation_id, await sync_key_or_null());
 }
 
 export async function preflight_server_state(

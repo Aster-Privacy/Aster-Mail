@@ -47,8 +47,16 @@ import {
   is_lookup_unsettled,
   RatchetLookupUnavailableError,
 } from "./ratchet_lookup_outcome";
-import { raise_sync_counter, read_sync_counter } from "./ratchet_sync_counter";
-import { raise_sync_floor, read_sync_floor } from "./ratchet_sync_floor";
+import {
+  raise_sync_counter,
+  read_known_sync_counter,
+  read_sync_counter,
+} from "./ratchet_sync_counter";
+import {
+  raise_sync_floor,
+  read_known_sync_floor,
+  read_sync_floor,
+} from "./ratchet_sync_floor";
 import { RATCHET_SYNC_SEALED_PREFIX } from "./storage_key_names";
 import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
 import {
@@ -921,13 +929,43 @@ export async function load_ratchet_for_merge(
   );
 }
 
+async function read_send_evidence(
+  conversation_id: string,
+): Promise<{ floor: number; sealed: number }> {
+  try {
+    return {
+      floor: await read_known_sync_floor(conversation_id),
+      sealed: await read_known_sync_counter(
+        RATCHET_SYNC_SEALED_PREFIX,
+        conversation_id,
+      ),
+    };
+  } catch {
+    throw new RatchetStateUnconfirmedError();
+  }
+}
+
+export async function read_send_evidence_floor(
+  conversation_id: string,
+): Promise<number> {
+  const { floor, sealed } = await read_send_evidence(conversation_id);
+
+  return Math.max(floor, sealed);
+}
+
 export async function confirm_server_state_for_send(
   conversation_id: string,
   encryption_key: RatchetSyncKey,
   ratchet: DoubleRatchet,
 ): Promise<ServerStateRead | null> {
-  if ((await read_sync_floor(conversation_id)) === 0) {
-    return read_unconfirmed_conversation(conversation_id, encryption_key);
+  const { floor, sealed } = await read_send_evidence(conversation_id);
+
+  if (floor === 0) {
+    return read_unconfirmed_conversation(
+      conversation_id,
+      encryption_key,
+      sealed === 0,
+    );
   }
 
   not_found_cache.delete(conversation_id);
@@ -959,13 +997,18 @@ const UNCONFIRMED_LOOKUP_RETRY_DELAYS_MS = [250, 750];
 async function read_unconfirmed_conversation(
   conversation_id: string,
   encryption_key: RatchetSyncKey,
+  never_uploaded: boolean,
 ): Promise<ServerStateRead | null> {
+  if (!never_uploaded) not_found_cache.delete(conversation_id);
+
   for (const delay of [...UNCONFIRMED_LOOKUP_RETRY_DELAYS_MS, null]) {
     try {
       return await load_ratchet_for_merge(conversation_id, encryption_key);
     } catch (error) {
-      if (!(error instanceof RatchetLookupUnavailableError) || delay === null) {
-        return null;
+      if (!(error instanceof RatchetLookupUnavailableError)) return null;
+      if (delay === null) {
+        if (never_uploaded) return null;
+        throw error;
       }
 
       await new Promise((resolve) => setTimeout(resolve, delay));
@@ -978,7 +1021,7 @@ async function read_unconfirmed_conversation(
 export async function confirm_without_sync_key(
   conversation_id: string,
 ): Promise<null> {
-  if ((await read_sync_floor(conversation_id)) > 0) {
+  if ((await read_send_evidence_floor(conversation_id)) > 0) {
     throw new RatchetStateUnconfirmedError();
   }
 
