@@ -96,6 +96,7 @@ import {
   retired_fingerprints,
   trust_refusal,
   with_change_history,
+  without_retired_key,
   type TrustRecipientKeysResult,
 } from "./retired_identity_keys";
 
@@ -1180,6 +1181,7 @@ export async function trust_recipient_keys(
   address_rooted: boolean = false,
   confirmed_by_user: boolean = false,
   signed_at: number | null = null,
+  reinstate: boolean = false,
 ): Promise<TrustRecipientKeysResult> {
   const slot = await open_pins(pin_id);
 
@@ -1189,24 +1191,30 @@ export async function trust_recipient_keys(
     const known = await load_identity_pin(slot).catch(() => null);
     const change = await load_identity_change(slot).catch(() => null);
     const owner = await load_owner_pin(slot).catch(() => null);
-    const owner_pin = owner && settled_value(owner);
-    const known_pin = with_change_history(
-      known ? settled_value(known) : null,
-      change && settled_value(change),
-    );
-    const pq_seen = Boolean(known && settled_value(known)?.pq_seen);
-    const pq_signed_seen = Boolean(
-      known && settled_value(known)?.pq_signed_seen,
-    );
-    const x3dh_seen = known ? settled_value(known)?.x3dh_seen : undefined;
     const fingerprint = kem_identity_key
       ? await compute_hash(base64_to_array(kem_identity_key))
       : null;
     const owner_fingerprint = armored_public_key
       ? await owner_key_fingerprint(armored_public_key)
       : null;
+    const owner_pin = without_retired_key(
+      owner && settled_value(owner),
+      reinstate ? owner_fingerprint : null,
+    );
+    const known_pin = without_retired_key(
+      with_change_history(
+        known ? settled_value(known) : null,
+        change && settled_value(change),
+      ),
+      reinstate ? fingerprint : null,
+    );
+    const pq_seen = Boolean(known && settled_value(known)?.pq_seen);
+    const pq_signed_seen = Boolean(
+      known && settled_value(known)?.pq_signed_seen,
+    );
+    const x3dh_seen = known ? settled_value(known)?.x3dh_seen : undefined;
     const refusal = trust_refusal(
-      [known, change],
+      reinstate ? [known, change, owner] : [known, change],
       [
         [known_pin, fingerprint],
         [owner_pin, owner_fingerprint],
@@ -1242,14 +1250,14 @@ export async function trust_recipient_keys(
         ...rooted_field(
           address_rooted || (same_key && known_pin?.address_rooted === true),
         ),
-        ...signed_at_field(known_pin?.signed_at, signed_at),
+        ...signed_at_field(reinstate ? 0 : known_pin?.signed_at, signed_at),
         ...replaced_pin_field(known_pin, fingerprint),
         ...confirmed_field(
           confirmed_by_user || (same_key && known_pin?.confirmed === true),
         ),
       } satisfies StoredIdentityPin);
-    } else if (known?.state === "found" && known.conflict) {
-      await delete_contact_entry(IDENTITY_PIN_PREFIX, slot);
+    } else if (known?.state === "found" && known.conflict && known_pin) {
+      await write_contact_entry(IDENTITY_PIN_PREFIX, slot, known_pin);
     }
 
     if (owner_fingerprint) {

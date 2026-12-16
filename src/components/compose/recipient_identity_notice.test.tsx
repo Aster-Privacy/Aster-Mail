@@ -72,6 +72,8 @@ vi.mock("@/services/crypto/recipient_identity_check", () => ({
   trust_recipient_identity: vi.fn(async (email: string) => {
     h.trusted.push(email);
     h.untrusted.delete(email);
+
+    return "trusted";
   }),
 }));
 

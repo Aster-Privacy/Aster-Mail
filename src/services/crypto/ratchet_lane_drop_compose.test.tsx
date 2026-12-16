@@ -73,7 +73,7 @@ vi.mock("@/services/recipient_classification", () => ({
 
 vi.mock("@/services/crypto/recipient_identity_check", () => ({
   get_recipient_identity_status: vi.fn(async () => "unchanged"),
-  trust_recipient_identity: vi.fn(async () => {}),
+  trust_recipient_identity: vi.fn(async () => "trusted"),
 }));
 
 vi.mock("@/services/key_trust_consent", () => ({

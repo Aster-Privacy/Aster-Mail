@@ -212,6 +212,14 @@ export async function mark_contact_reviewed(slot: ContactSlot): Promise<void> {
   );
 }
 
+function is_shared_legacy(
+  prefix: string,
+  slot: ContactSlot,
+  legacy: string,
+): boolean {
+  return Boolean(slot.uid) && !legacy.startsWith(`${prefix}${slot.uid}_`);
+}
+
 export async function read_contact_entry<T>(
   prefix: string,
   slot: ContactSlot,
@@ -232,7 +240,13 @@ export async function read_contact_entry<T>(
   for (const legacy of legacy_names) {
     const entry = await stored_read<T>(legacy, slot.storage_key);
 
-    if (entry.state === "unreadable") unreadable = true;
+    if (entry.state === "unreadable") {
+      unreadable = true;
+
+      if (!is_shared_legacy(prefix, slot, legacy)) {
+        return { state: "unreadable" };
+      }
+    }
 
     if (entry.state === "found") {
       values.push(entry.value);
@@ -269,10 +283,7 @@ export async function read_contact_entry<T>(
 
 async function remove_legacy(prefix: string, slot: ContactSlot): Promise<void> {
   for (const legacy of await survey_legacy(prefix, slot)) {
-    const shared =
-      Boolean(slot.uid) && !legacy.startsWith(`${prefix}${slot.uid}_`);
-
-    if (shared) {
+    if (is_shared_legacy(prefix, slot, legacy)) {
       const entry = await stored_read<unknown>(legacy, slot.storage_key);
 
       if (entry.state === "unreadable") continue;

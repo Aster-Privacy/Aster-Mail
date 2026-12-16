@@ -18,155 +18,111 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import {
-  IDENTITY_CHANGE_PREFIX,
-  IDENTITY_PIN_PREFIX,
-  OWNER_KEY_PIN_PREFIX,
-} from "./storage_key_names";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import {
-  delete_contact_entry,
-  with_contact_lock,
-  write_contact_entry,
-  type ContactSlot,
-} from "./contact_entries";
-import {
-  is_settled,
-  load_identity_pin,
-  load_owner_pin,
-  settled_value,
-} from "./ratchet_pin_records";
-import {
-  load_identity_change,
-  open_pin_contact,
   owner_key_fingerprint,
   read_recipient_pins,
 } from "./ratchet_identity_pin";
-import { dismiss_peer_identity_event } from "./ratchet_verification_status";
 import {
-  get_recipient_identity_status,
+  RecipientKeysChangedError,
+  base64_to_hex,
   snapshot_recipient_keys,
+  trust_recipient_identity,
+  type RecipientKeySnapshot,
 } from "./recipient_identity_check";
 import { lookup_parts } from "./recipient_lookup_parts";
-import { retired_field, with_change_history } from "./retired_identity_keys";
-import { read_safety_number_state } from "./safety_number_status";
+import { is_offered_key_retired } from "./retired_identity_keys";
+import { compute_safety_number, hex_fingerprint_bytes } from "./safety_number";
+import {
+  mark_safety_number_verified,
+  own_account_fingerprint,
+  type SafetyNumberView,
+} from "./safety_number_status";
 
-export type ReplacedKeyRecovery = "allowed" | "unverified" | "failed";
+export type ReplacedKeyRecovery = "allowed" | "changed" | "failed";
 
-function without_retired<T extends { fingerprint: string; retired?: string[] }>(
-  pin: T,
-  allowed: string | null,
-): T {
-  const { retired, ...rest } = pin;
-
-  return {
-    ...rest,
-    ...retired_field(
-      pin.fingerprint,
-      retired?.filter((value) => value !== allowed),
-    ),
-  } as T;
+export interface ReplacedKeyView {
+  shown: RecipientKeySnapshot;
+  safety: SafetyNumberView;
+  identity_groups: string[];
 }
 
-async function allow_in_lock(
-  slot: ContactSlot,
-  allowed_kem: string | null,
-  allowed_owner: string | null,
-): Promise<boolean> {
-  const identity = await load_identity_pin(slot).catch(() => null);
-  const change = await load_identity_change(slot).catch(() => null);
-  const owner = await load_owner_pin(slot).catch(() => null);
-  const pin = identity && settled_value(identity);
-  const owner_pin = owner && settled_value(owner);
-
-  if (pin) {
-    const folded = with_change_history(pin, change && settled_value(change));
-
-    await write_contact_entry(
-      IDENTITY_PIN_PREFIX,
-      slot,
-      without_retired(folded, allowed_kem),
-    );
-  } else if (allowed_kem && (!identity || !is_settled(identity))) {
-    await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
-      fingerprint: allowed_kem,
-      verified: false,
-      pinned_at: Date.now(),
-    });
-  } else if (!identity || !is_settled(identity)) {
-    await delete_contact_entry(IDENTITY_PIN_PREFIX, slot);
-  }
-
-  if (pin || !change || !is_settled(change)) {
-    await delete_contact_entry(IDENTITY_CHANGE_PREFIX, slot);
-  }
-
-  if (owner_pin) {
-    await write_contact_entry(
-      OWNER_KEY_PIN_PREFIX,
-      slot,
-      without_retired(owner_pin, allowed_owner),
-    );
-  } else if (!owner || !is_settled(owner)) {
-    await delete_contact_entry(OWNER_KEY_PIN_PREFIX, slot);
-  }
-
-  return (
-    is_settled(await load_identity_pin(slot)) &&
-    is_settled(await load_identity_change(slot))
-  );
+function hex_groups(hex: string): string[] {
+  return hex.match(/.{1,4}/g) ?? [];
 }
 
-export async function needs_replaced_key_recovery(
-  email: string,
-): Promise<boolean> {
-  const { pin_id } = lookup_parts(email);
+export async function load_replaced_key_view(
+  raw_email: string,
+): Promise<ReplacedKeyView | null> {
+  const { pin_id } = lookup_parts(raw_email);
 
-  if (!pin_id) return false;
+  if (!pin_id) return null;
 
   try {
-    if ((await read_recipient_pins(pin_id)).health === "unreadable") {
-      return true;
+    const pins = await read_recipient_pins(pin_id);
+
+    if (pins.health === "unreadable") return null;
+
+    const shown = await snapshot_recipient_keys(pin_id);
+
+    if (!shown?.owner_public_key) return null;
+
+    const kem_fingerprint = shown.binding
+      ? await compute_hash(base64_to_array(shown.binding.kem_identity_key))
+      : null;
+    const owner_fingerprint = await owner_key_fingerprint(
+      shown.owner_public_key,
+    );
+
+    if (!is_offered_key_retired(pins, kem_fingerprint, owner_fingerprint)) {
+      return null;
     }
 
-    return (await get_recipient_identity_status(pin_id)) === "retired";
+    const own = await own_account_fingerprint();
+    const own_bytes = hex_fingerprint_bytes(own);
+    const contact_bytes = hex_fingerprint_bytes(owner_fingerprint);
+
+    if (!own || !own_bytes || !contact_bytes) return null;
+
+    return {
+      shown,
+      safety: {
+        email: pin_id,
+        groups: await compute_safety_number(own_bytes, contact_bytes),
+        state: "unverified",
+        own_fingerprint: own,
+        contact_fingerprint: owner_fingerprint,
+        unpinned_key: null,
+      },
+      identity_groups: kem_fingerprint
+        ? hex_groups(base64_to_hex(kem_fingerprint))
+        : [],
+    };
   } catch {
-    return false;
+    return null;
   }
 }
 
 export async function allow_replaced_contact_keys(
-  email: string,
+  view: ReplacedKeyView,
 ): Promise<ReplacedKeyRecovery> {
-  const { pin_id } = lookup_parts(email);
-
-  if ((await read_safety_number_state(pin_id)) !== "verified") {
-    return "unverified";
-  }
-
   try {
-    const keys = await snapshot_recipient_keys(pin_id);
-    const slot = await open_pin_contact(pin_id);
+    if ((await own_account_fingerprint()) !== view.safety.own_fingerprint) {
+      return "failed";
+    }
 
-    if (!keys || !slot) return "failed";
-
-    const allowed_kem = keys.binding
-      ? await compute_hash(base64_to_array(keys.binding.kem_identity_key))
-      : null;
-    const allowed_owner = keys.owner_public_key
-      ? await owner_key_fingerprint(keys.owner_public_key)
-      : null;
-
-    const settled = await with_contact_lock(slot, () =>
-      allow_in_lock(slot, allowed_kem, allowed_owner),
+    const result = await trust_recipient_identity(
+      view.safety.email,
+      view.shown,
+      true,
     );
 
-    if (!settled) return "failed";
-  } catch {
-    return "failed";
+    if (result !== "trusted") return "failed";
+  } catch (error) {
+    return error instanceof RecipientKeysChangedError ? "changed" : "failed";
   }
 
-  dismiss_peer_identity_event(pin_id);
+  await mark_safety_number_verified(view.safety);
 
   return "allowed";
 }

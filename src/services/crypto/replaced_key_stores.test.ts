@@ -303,3 +303,71 @@ describe("replaced owner keys", () => {
     );
   });
 });
+
+describe("conflicting entries without an identity key", () => {
+  it("keeps the replaced keys of every entry", async () => {
+    place(await current_name(IDENTITY_PIN_PREFIX), {
+      fingerprint: await fingerprint_of(KEY_B),
+      verified: false,
+      pinned_at: 1,
+      retired: [await fingerprint_of(KEY_A)],
+    });
+    place(await earlier_name(IDENTITY_PIN_PREFIX), {
+      fingerprint: await fingerprint_of(KEY_C),
+      verified: false,
+      pinned_at: 2,
+      retired: [await fingerprint_of(KEY_D)],
+    });
+
+    await trust_recipient_keys(PLAIN, null, "owner", null, false, true);
+    reset_contact_entry_state();
+
+    for (const key of [KEY_A, KEY_D]) {
+      await expect(
+        trust_recipient_keys(PLAIN, key, null, null, false, true),
+      ).resolves.toBe("retired");
+    }
+  });
+});
+
+describe("earlier entries that cannot be read", () => {
+  it("refuses while an earlier entry of this account cannot be read", async () => {
+    await replace_a_with_b();
+
+    const name = place(await earlier_name(IDENTITY_PIN_PREFIX), {
+      fingerprint: await fingerprint_of(KEY_C),
+      verified: false,
+      pinned_at: 2,
+      retired: [await fingerprint_of(KEY_D)],
+    });
+
+    h.unreadable.add(name);
+
+    const before = snapshot_store();
+
+    await expect(
+      trust_recipient_keys(PLAIN, KEY_D, null, null, false, true),
+    ).resolves.toBe("unreadable");
+    expect(snapshot_store()).toBe(before);
+  });
+
+  it("skips and keeps a shared earlier entry that cannot be read", async () => {
+    await replace_a_with_b();
+
+    const name = place(`${IDENTITY_PIN_PREFIX}${PLAIN}`, {
+      fingerprint: await fingerprint_of(KEY_A),
+      verified: false,
+      pinned_at: 1,
+    });
+
+    h.unreadable.add(name);
+
+    await expect(
+      trust_recipient_keys(PLAIN, KEY_A, null, null, false, true),
+    ).resolves.toBe("retired");
+    await expect(
+      trust_recipient_keys(PLAIN, KEY_C, null, null, false, true),
+    ).resolves.toBe("trusted");
+    expect(h.store.has(name)).toBe(true);
+  });
+});

@@ -21,10 +21,18 @@ import { createRoot, type Root } from "react-dom/client";
 
 const h = vi.hoisted(() => ({
   state: "verified" as "unverified" | "verified" | "changed",
-  needed: true,
-  allowed: [] as string[],
+  replaced: true,
+  outcome: "allowed" as "allowed" | "changed" | "failed",
+  loads: 0,
+  allowed: [] as unknown[],
   toasts: [] as string[],
 }));
+
+const VIEW = {
+  shown: { pin_id: "bob@astermail.org" },
+  safety: { email: "bob@astermail.org", groups: ["33333", "44444"] },
+  identity_groups: ["abcd", "ef01"],
+};
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
@@ -74,11 +82,15 @@ vi.mock("@/services/crypto/safety_number_status", () => ({
 }));
 
 vi.mock("@/services/crypto/retired_key_recovery", () => ({
-  needs_replaced_key_recovery: async () => h.needed,
-  allow_replaced_contact_keys: async (email: string) => {
-    h.allowed.push(email);
+  load_replaced_key_view: async () => {
+    h.loads += 1;
 
-    return "allowed";
+    return h.replaced ? VIEW : null;
+  },
+  allow_replaced_contact_keys: async (view: unknown) => {
+    h.allowed.push(view);
+
+    return h.outcome;
   },
 }));
 
@@ -118,7 +130,9 @@ beforeEach(() => {
     globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
   ).IS_REACT_ACT_ENVIRONMENT = true;
   h.state = "verified";
-  h.needed = true;
+  h.replaced = true;
+  h.outcome = "allowed";
+  h.loads = 0;
   h.allowed = [];
   h.toasts = [];
   container = document.createElement("div");
@@ -131,11 +145,18 @@ afterEach(() => {
   container.remove();
 });
 
+function text_of(testid: string): string | null | undefined {
+  return container.querySelector(`[data-testid="${testid}"]`)?.textContent;
+}
+
 describe("allowing a replaced key from the safety number", () => {
-  it("offers the step for a verified contact whose key was replaced", async () => {
+  it("shows the replaced keys and allows exactly what it showed", async () => {
     const on_close = vi.fn();
 
     await render_dialog(on_close);
+
+    expect(text_of("safety_number_replaced_groups")).toBe("3333344444");
+    expect(text_of("safety_number_replaced_identity")).toBe("abcdef01");
 
     const button = allow_button();
 
@@ -145,25 +166,39 @@ describe("allowing a replaced key from the safety number", () => {
       button?.click();
     });
 
-    expect(h.allowed).toEqual([EMAIL]);
+    expect(h.allowed).toEqual([VIEW]);
     expect(h.toasts).toEqual(["common.safety_number_replaced_allowed"]);
     expect(on_close).toHaveBeenCalled();
   });
 
   for (const state of ["unverified", "changed"] as const) {
-    it(`hides the step while the safety number is ${state}`, async () => {
+    it(`offers the step while the current number is ${state}`, async () => {
       h.state = state;
       await render_dialog();
 
-      expect(allow_button()).toBeNull();
-      expect(h.allowed).toEqual([]);
+      expect(allow_button()).not.toBeNull();
     });
   }
 
-  it("hides the step when no key needs it", async () => {
-    h.needed = false;
+  it("reports changed keys and shows them again", async () => {
+    const on_close = vi.fn();
+
+    h.outcome = "changed";
+    await render_dialog(on_close);
+    await act(async () => {
+      allow_button()?.click();
+    });
+
+    expect(h.toasts).toEqual(["common.safety_number_replaced_changed"]);
+    expect(on_close).not.toHaveBeenCalled();
+    expect(h.loads).toBe(2);
+  });
+
+  it("hides the step when no served key was replaced", async () => {
+    h.replaced = false;
     await render_dialog();
 
     expect(allow_button()).toBeNull();
+    expect(container.querySelector('[data-testid="safety_number_replaced"]')).toBeNull();
   });
 });

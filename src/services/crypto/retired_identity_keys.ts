@@ -102,6 +102,23 @@ export function replaced_pin_field(
   );
 }
 
+export function without_retired_key<T extends RetiredHistory>(
+  pin: T | null,
+  fingerprint: string | null,
+): T | null {
+  if (!pin || !fingerprint) return pin;
+
+  const { retired, ...rest } = pin;
+
+  return {
+    ...rest,
+    ...retired_field(
+      pin.fingerprint,
+      retired?.filter((value) => value !== fingerprint),
+    ),
+  } as T;
+}
+
 export function is_retired_key(
   existing: RetiredHistory,
   fingerprint: string,

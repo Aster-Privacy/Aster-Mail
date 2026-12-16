@@ -40,7 +40,8 @@ import {
 } from "@/services/crypto/safety_number_status";
 import {
   allow_replaced_contact_keys,
-  needs_replaced_key_recovery,
+  load_replaced_key_view,
+  type ReplacedKeyView,
 } from "@/services/crypto/retired_key_recovery";
 
 interface SafetyNumberDialogProps {
@@ -61,7 +62,7 @@ export function SafetyNumberDialog({
   const { t } = use_i18n();
   const [loaded, set_loaded] = useState<Loaded>(null);
   const [is_saving, set_is_saving] = useState(false);
-  const [needs_recovery, set_needs_recovery] = useState(false);
+  const [replaced, set_replaced] = useState<ReplacedKeyView | null>(null);
   const label = name.trim() || email;
 
   useEffect(() => {
@@ -70,8 +71,12 @@ export function SafetyNumberDialog({
     let live = true;
 
     set_loaded(null);
+    set_replaced(null);
     void load_safety_number(email).then((view) => {
       if (live) set_loaded(view ?? "unavailable");
+    });
+    void load_replaced_key_view(email).then((found) => {
+      if (live) set_replaced(found);
     });
 
     return () => {
@@ -80,40 +85,32 @@ export function SafetyNumberDialog({
   }, [is_open, email]);
 
   const view = loaded && loaded !== "unavailable" ? loaded : null;
-  const verified = view?.state === "verified";
 
-  useEffect(() => {
-    let live = true;
-
-    set_needs_recovery(false);
-    if (verified) {
-      void needs_replaced_key_recovery(email).then((needed) => {
-        if (live) set_needs_recovery(needed);
-      });
-    }
-
-    return () => {
-      live = false;
-    };
-  }, [verified, email]);
-
-  const allow_replaced = async () => {
-    if (!verified || is_saving) return;
+  const allow_replaced = async (shown: ReplacedKeyView) => {
+    if (is_saving) return;
 
     set_is_saving(true);
 
-    const outcome = await allow_replaced_contact_keys(email);
+    const outcome = await allow_replaced_contact_keys(shown);
 
     set_is_saving(false);
     show_toast(
       t(
         outcome === "allowed"
           ? "common.safety_number_replaced_allowed"
-          : "common.safety_number_save_failed",
+          : outcome === "changed"
+            ? "common.safety_number_replaced_changed"
+            : "common.safety_number_save_failed",
       ),
       outcome === "allowed" ? "success" : "error",
     );
-    if (outcome === "allowed") on_close();
+    if (outcome === "allowed") {
+      on_close();
+
+      return;
+    }
+    set_replaced(null);
+    set_replaced(await load_replaced_key_view(email));
   };
 
   const copy_number = async () => {
@@ -224,6 +221,46 @@ export function SafetyNumberDialog({
             </button>
           </>
         )}
+        {replaced && (
+          <div className="mt-6" data-testid="safety_number_replaced">
+            <p className="text-[14px] leading-relaxed text-txt-secondary">
+              {t("common.safety_number_replaced_description", { name: label })}
+            </p>
+            <div
+              aria-label={t("common.safety_number")}
+              className="mt-3 grid grid-cols-4 gap-x-4 gap-y-3 rounded-2xl bg-surf-secondary px-5 py-4 font-mono text-[17px] tabular-nums tracking-wide text-txt-primary select-text"
+              data-testid="safety_number_replaced_groups"
+              dir="ltr"
+              role="group"
+            >
+              {replaced.safety.groups.map((group, index) => (
+                <span key={index} className="text-center">
+                  {group}
+                </span>
+              ))}
+            </div>
+            {replaced.identity_groups.length > 0 && (
+              <>
+                <p className="mt-3 text-[13px] text-txt-muted">
+                  {t("common.safety_number_identity_key")}
+                </p>
+                <div
+                  aria-label={t("common.safety_number_identity_key")}
+                  className="mt-2 grid grid-cols-4 gap-x-4 gap-y-2 rounded-2xl bg-surf-secondary px-5 py-4 font-mono text-[15px] tracking-wide text-txt-primary select-text"
+                  data-testid="safety_number_replaced_identity"
+                  dir="ltr"
+                  role="group"
+                >
+                  {replaced.identity_groups.map((group, index) => (
+                    <span key={index} className="text-center">
+                      {group}
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </ModalBody>
       <ModalFooter>
         <button
@@ -233,13 +270,13 @@ export function SafetyNumberDialog({
         >
           {t("common.cancel")}
         </button>
-        {verified && needs_recovery && (
+        {replaced && (
           <button
             className="aster_btn aster_btn_secondary aster_btn_sm"
             data-testid="safety_number_allow_replaced"
             disabled={is_saving}
             type="button"
-            onClick={() => void allow_replaced()}
+            onClick={() => void allow_replaced(replaced)}
           >
             {t("common.safety_number_allow_replaced")}
           </button>

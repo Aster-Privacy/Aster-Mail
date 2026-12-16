@@ -585,8 +585,8 @@ export async function confirm_internal_key_trust(
     for (const change of offered) {
       const result = await trust_recipient_identity(change.email, change.keys);
 
-      if (result === "unreadable") throw new KeyTrustCheckError();
       if (result === "retired") refused = true;
+      else if (result !== "trusted") throw new KeyTrustCheckError();
     }
   } catch {
     throw new KeyTrustCheckError();
@@ -614,7 +614,7 @@ async function accept_shown_keys(
     try {
       const result = await trust_recipient_identity(change.email, change.keys);
 
-      if (result && result !== "trusted") throw new KeyTrustCheckError();
+      if (result !== "trusted") throw new KeyTrustCheckError();
     } catch (error) {
       if (!(error instanceof RecipientKeysChangedError)) throw error;
 

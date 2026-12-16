@@ -23,18 +23,13 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   unreadable: new Set<string>(),
-  safety: "unverified" as string | null,
   served: null as { kem: string | null; owner: string | null } | null,
-  status: "retired" as string,
+  own: "0123456789abcdef0123456789abcdef01234567" as string | null,
+  verified: [] as unknown[],
 }));
 
-vi.mock("@/services/crypto/safety_number_status", () => ({
-  read_safety_number_state: async () => h.safety,
-}));
-
-vi.mock("@/services/crypto/recipient_identity_check", () => ({
-  get_recipient_identity_status: async () => h.status,
-  snapshot_recipient_keys: async (pin_id: string) =>
+function served_snapshot(pin_id: string) {
+  return (
     h.served && {
       pin_id,
       scoped: false,
@@ -47,8 +42,55 @@ vi.mock("@/services/crypto/recipient_identity_check", () => ({
           }
         : null,
       owner_public_key: h.served.owner,
-    },
+    }
+  );
+}
+
+vi.mock("@/services/crypto/safety_number_status", () => ({
+  own_account_fingerprint: async () => h.own,
+  mark_safety_number_verified: async (view: unknown) => {
+    h.verified.push(view);
+
+    return "verified";
+  },
 }));
+
+vi.mock("@/services/crypto/recipient_identity_check", async () => {
+  const { trust_recipient_keys } = await import(
+    "@/services/crypto/ratchet_identity_pin"
+  );
+
+  class RecipientKeysChangedError extends Error {}
+
+  return {
+    RecipientKeysChangedError,
+    base64_to_hex: (value: string) =>
+      Array.from(atob(value), (c) =>
+        c.charCodeAt(0).toString(16).padStart(2, "0"),
+      ).join(""),
+    snapshot_recipient_keys: async (pin_id: string) => served_snapshot(pin_id),
+    trust_recipient_identity: async (
+      pin_id: string,
+      shown: ReturnType<typeof served_snapshot>,
+      reinstate: boolean,
+    ) => {
+      if (JSON.stringify(shown) !== JSON.stringify(served_snapshot(pin_id))) {
+        throw new RecipientKeysChangedError();
+      }
+
+      return trust_recipient_keys(
+        pin_id,
+        shown?.binding?.kem_identity_key ?? null,
+        shown?.owner_public_key ?? null,
+        shown?.binding ?? null,
+        false,
+        true,
+        null,
+        reinstate,
+      );
+    },
+  };
+});
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_derived_encryption_key: () => new Uint8Array(32).fill(7),
@@ -58,7 +100,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 vi.mock("@/services/crypto/openpgp_loader", () => ({
   load_openpgp: async () => ({
     readKey: async ({ armoredKey }: { armoredKey: string }) => ({
-      getFingerprint: () => `fp_${armoredKey}`,
+      getFingerprint: () => armoredKey,
     }),
   }),
 }));
@@ -105,8 +147,6 @@ import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
 import {
   check_and_pin_identity,
   check_owner_key_pin,
-  get_recipient_pin_health,
-  is_recipient_flagged_untrusted,
   lookup_identity_pin_record,
   replace_owner_key_pin,
   trust_recipient_keys,
@@ -114,22 +154,20 @@ import {
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
 import {
   allow_replaced_contact_keys,
-  needs_replaced_key_recovery,
+  load_replaced_key_view,
 } from "@/services/crypto/retired_key_recovery";
 import {
-  IDENTITY_CHANGE_PREFIX,
   IDENTITY_PIN_PREFIX,
-  IDENTITY_UNTRUSTED_PREFIX,
-  SENDER_HISTORY_PREFIX,
   canonical_storage_name,
-  forget_stored_names,
   reset_storage_name_state,
 } from "@/services/crypto/storage_key_names";
 
 const KEY_A = btoa("identity-key-aaaaaaaaaaaaaaaaaaaaaaaa");
 const KEY_B = btoa("identity-key-bbbbbbbbbbbbbbbbbbbbbbbb");
+const KEY_C = btoa("identity-key-cccccccccccccccccccccccc");
+const OWNER = "00aa".repeat(10);
+const OWNER_NEW = "00bb".repeat(10);
 const PLAIN = "ab@astermail.org";
-const VARIANT = " A.B+news@Astermail.org";
 
 const fingerprint_of = (key: string) => compute_hash(base64_to_array(key));
 
@@ -143,97 +181,150 @@ async function pinned_fingerprint(): Promise<string | null> {
   return found && found !== "unreadable" ? found.fingerprint : null;
 }
 
-async function replace_a_with_b(): Promise<void> {
-  await check_and_pin_identity(PLAIN, KEY_A, true);
+async function rotate_to(key: string, at: number): Promise<void> {
   expect(
     await check_and_pin_identity(
       PLAIN,
-      KEY_B,
+      key,
       true,
       false,
       false,
       null,
       false,
-      Date.now() + 1000,
+      at,
     ),
   ).toBe("rotated");
+}
+
+async function replace_a_then_b_with_c(): Promise<void> {
+  await check_and_pin_identity(PLAIN, KEY_A, true);
+  await rotate_to(KEY_B, Date.now() + 1000);
+  await rotate_to(KEY_C, Date.now() + 2000);
 }
 
 beforeEach(() => {
   h.store.clear();
   h.unreadable.clear();
-  h.safety = "unverified";
-  h.served = { kem: KEY_A, owner: null };
-  h.status = "retired";
+  h.served = { kem: KEY_A, owner: OWNER };
+  h.own = "0123456789abcdef0123456789abcdef01234567";
+  h.verified = [];
   reset_storage_name_state();
   reset_contact_entry_state();
   clear_ratchet_verification_status();
 });
 
 describe("allowing a contact's replaced key again", () => {
-  it("does nothing until the safety number is verified", async () => {
-    await replace_a_with_b();
+  it("shows the replaced keys it would allow", async () => {
+    await replace_a_then_b_with_c();
 
-    for (const state of ["unverified", null]) {
-      h.safety = state;
+    const view = await load_replaced_key_view(PLAIN);
 
-      const before = snapshot_store();
-
-      await expect(allow_replaced_contact_keys(PLAIN)).resolves.toBe(
-        "unverified",
-      );
-      expect(snapshot_store()).toBe(before);
-      await expect(
-        trust_recipient_keys(PLAIN, KEY_A, null, null, false, true),
-      ).resolves.toBe("retired");
-    }
-  });
-
-  it("lets the user trust the replaced key after verifying", async () => {
-    await replace_a_with_b();
-    h.safety = "verified";
-
-    await expect(allow_replaced_contact_keys(PLAIN)).resolves.toBe("allowed");
-    expect(await pinned_fingerprint()).toBe(await fingerprint_of(KEY_B));
-    await expect(
-      trust_recipient_keys(PLAIN, KEY_A, null, null, false, true),
-    ).resolves.toBe("trusted");
-    expect(await pinned_fingerprint()).toBe(await fingerprint_of(KEY_A));
-  });
-
-  it("allows only the key the server serves now", async () => {
-    await replace_a_with_b();
-    await trust_recipient_keys(
-      PLAIN,
-      btoa("identity-key-cccccccccccccccccccccccc"),
-      null,
+    expect(view?.shown.binding?.kem_identity_key).toBe(KEY_A);
+    expect(view?.shown.owner_public_key).toBe(OWNER);
+    expect(view?.safety.contact_fingerprint).toBe(OWNER);
+    expect(view?.safety.groups.length).toBeGreaterThan(0);
+    expect(view?.identity_groups.join("")).toBe(
+      atob(await fingerprint_of(KEY_A))
+        .split("")
+        .map((c) => c.charCodeAt(0).toString(16).padStart(2, "0"))
+        .join(""),
     );
-    h.safety = "verified";
-    h.served = { kem: KEY_B, owner: null };
+  });
 
-    await expect(allow_replaced_contact_keys(PLAIN)).resolves.toBe("allowed");
+  it("offers nothing when no served key was replaced", async () => {
+    await check_and_pin_identity(PLAIN, KEY_A, true);
+
+    await expect(load_replaced_key_view(PLAIN)).resolves.toBeNull();
+  });
+
+  it("pins the shown replaced key in one step", async () => {
+    await replace_a_then_b_with_c();
+
+    const view = await load_replaced_key_view(PLAIN);
+
+    await expect(allow_replaced_contact_keys(view!)).resolves.toBe("allowed");
+    expect(await pinned_fingerprint()).toBe(await fingerprint_of(KEY_A));
+    await expect(check_and_pin_identity(PLAIN, KEY_A)).resolves.toBe("ok");
+    expect(h.verified).toEqual([view!.safety]);
+  });
+
+  it("keeps every other replaced key refused", async () => {
+    await replace_a_then_b_with_c();
+    await allow_replaced_contact_keys((await load_replaced_key_view(PLAIN))!);
+
+    await expect(
+      trust_recipient_keys(PLAIN, KEY_B, null, null, false, true),
+    ).resolves.toBe("retired");
+  });
+
+  it("refuses when the served keys change after they were shown", async () => {
+    await replace_a_then_b_with_c();
+
+    const view = await load_replaced_key_view(PLAIN);
+
+    h.served = { kem: KEY_B, owner: OWNER };
+
+    const before = snapshot_store();
+
+    await expect(allow_replaced_contact_keys(view!)).resolves.toBe("changed");
+    expect(snapshot_store()).toBe(before);
+    expect(h.verified).toEqual([]);
+    await expect(
+      trust_recipient_keys(PLAIN, KEY_B, null, null, false, true),
+    ).resolves.toBe("retired");
     await expect(
       trust_recipient_keys(PLAIN, KEY_A, null, null, false, true),
     ).resolves.toBe("retired");
-    await expect(
-      trust_recipient_keys(PLAIN, KEY_B, null, null, false, true),
-    ).resolves.toBe("trusted");
   });
 
-  it("allows a replaced owner key after verifying", async () => {
-    await check_owner_key_pin(PLAIN, "old");
-    await replace_owner_key_pin(PLAIN, "new");
-    h.safety = "verified";
-    h.served = { kem: null, owner: "old" };
+  it("refuses when the served owner key changes after it was shown", async () => {
+    await replace_a_then_b_with_c();
 
-    await expect(replace_owner_key_pin(PLAIN, "old")).resolves.toBe("retired");
-    await expect(allow_replaced_contact_keys(PLAIN)).resolves.toBe("allowed");
-    await expect(replace_owner_key_pin(PLAIN, "old")).resolves.toBe("trusted");
+    const view = await load_replaced_key_view(PLAIN);
+
+    h.served = { kem: KEY_A, owner: "00cc".repeat(10) };
+
+    await expect(allow_replaced_contact_keys(view!)).resolves.toBe("changed");
+    expect(await pinned_fingerprint()).toBe(await fingerprint_of(KEY_C));
   });
 
-  it("clears an unreadable identity pin after verifying", async () => {
-    await replace_a_with_b();
+  it("refuses when your own key changed after it was shown", async () => {
+    await replace_a_then_b_with_c();
 
+    const view = await load_replaced_key_view(PLAIN);
+
+    h.own = "fedcba9876543210fedcba9876543210fedcba98";
+
+    await expect(allow_replaced_contact_keys(view!)).resolves.toBe("failed");
+    expect(await pinned_fingerprint()).toBe(await fingerprint_of(KEY_C));
+  });
+
+  it("allows a replaced owner key the same way", async () => {
+    h.served = { kem: null, owner: OWNER };
+    await check_owner_key_pin(PLAIN, OWNER);
+    await replace_owner_key_pin(PLAIN, OWNER_NEW);
+
+    const view = await load_replaced_key_view(PLAIN);
+
+    expect(view?.identity_groups).toEqual([]);
+    await expect(allow_replaced_contact_keys(view!)).resolves.toBe("allowed");
+    await expect(check_owner_key_pin(PLAIN, OWNER)).resolves.toBe("ok");
+  });
+
+  it("offers nothing while the identity pin is unreadable", async () => {
+    await replace_a_then_b_with_c();
+    h.unreadable.add(
+      await canonical_storage_name(IDENTITY_PIN_PREFIX, "acct-1", PLAIN),
+    );
+    reset_contact_entry_state();
+
+    await expect(load_replaced_key_view(PLAIN)).resolves.toBeNull();
+  });
+
+  it("refuses when the identity pin turns unreadable after it was shown", async () => {
+    await replace_a_then_b_with_c();
+
+    const view = await load_replaced_key_view(PLAIN);
     const name = await canonical_storage_name(
       IDENTITY_PIN_PREFIX,
       "acct-1",
@@ -241,81 +332,10 @@ describe("allowing a contact's replaced key again", () => {
     );
 
     h.unreadable.add(name);
-    await expect(needs_replaced_key_recovery(PLAIN)).resolves.toBe(true);
-    await expect(
-      trust_recipient_keys(PLAIN, KEY_B, null, null, false, true),
-    ).resolves.toBe("unreadable");
-
-    h.safety = "verified";
-
-    h.served = { kem: KEY_B, owner: null };
-
-    await expect(allow_replaced_contact_keys(PLAIN)).resolves.toBe("allowed");
-    expect(h.unreadable.has(name)).toBe(false);
-    expect(await pinned_fingerprint()).toBe(await fingerprint_of(KEY_B));
-    await expect(
-      trust_recipient_keys(PLAIN, KEY_B, null, null, false, true),
-    ).resolves.toBe("trusted");
-  });
-
-  it("clears unreadable entries for good after verifying", async () => {
-    const names = [
-      `${IDENTITY_UNTRUSTED_PREFIX}${PLAIN}`,
-      `${SENDER_HISTORY_PREFIX}${PLAIN}`,
-      `${IDENTITY_PIN_PREFIX}${PLAIN}`,
-    ];
-
-    h.store.set(names[0], { flagged_at: 1, version: 2 });
-    h.store.set(names[1], [KEY_A]);
-    h.store.set(names[2], {
-      fingerprint: await fingerprint_of(KEY_A),
-      verified: false,
-      pinned_at: 1,
-    });
-    names.forEach((name) => h.unreadable.add(name));
-    forget_stored_names();
-    reset_contact_entry_state();
-    h.safety = "verified";
-    h.served = { kem: KEY_B, owner: null };
-
-    await expect(allow_replaced_contact_keys(PLAIN)).resolves.toBe("allowed");
-    await expect(trust_recipient_keys(PLAIN, KEY_B, null)).resolves.toBe(
-      "trusted",
-    );
     reset_contact_entry_state();
 
-    expect(await is_recipient_flagged_untrusted(PLAIN)).toBe(false);
-    expect(await get_recipient_pin_health(PLAIN)).toBe("settled");
-    expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("ok");
-    expect(await check_and_pin_identity(VARIANT, KEY_B)).toBe("ok");
-  });
-
-  it("reports a failure when a pending change stays unreadable", async () => {
-    await replace_a_with_b();
-
-    const shared = `${IDENTITY_CHANGE_PREFIX}${PLAIN}`;
-
-    h.store.set(shared, { previous_fingerprint: "x", fingerprint: "y" });
-    h.unreadable.add(shared);
-    await canonical_storage_name(IDENTITY_CHANGE_PREFIX, "acct-1", PLAIN).then(
-      (name) => h.store.delete(name),
-    );
-    forget_stored_names();
-    reset_contact_entry_state();
-    h.safety = "verified";
-    h.served = { kem: KEY_B, owner: null };
-
-    await expect(allow_replaced_contact_keys(PLAIN)).resolves.toBe("failed");
-    await expect(
-      trust_recipient_keys(PLAIN, KEY_A, null, null, false, true),
-    ).resolves.toBe("unreadable");
-  });
-
-  it("offers the step only when it is needed", async () => {
-    await replace_a_with_b();
-
-    await expect(needs_replaced_key_recovery(PLAIN)).resolves.toBe(true);
-    h.status = "ok";
-    await expect(needs_replaced_key_recovery(PLAIN)).resolves.toBe(false);
+    await expect(allow_replaced_contact_keys(view!)).resolves.toBe("failed");
+    expect(h.unreadable.has(name)).toBe(true);
+    expect(h.verified).toEqual([]);
   });
 });

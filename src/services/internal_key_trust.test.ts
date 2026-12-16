@@ -42,6 +42,7 @@ const h = vi.hoisted(() => ({
   pq_prompts: [] as string[][],
   retired: new Set<string>(),
   refused: new Set<string>(),
+  unsaved: new Set<string>(),
 }));
 
 vi.mock("@/services/send_queue_encryption", () => ({
@@ -81,6 +82,7 @@ vi.mock("@/services/crypto/recipient_identity_check", () => ({
     if (h.fail_trust) throw new Error("store unavailable");
 
     if (h.refused.has(email)) return "retired";
+    if (h.unsaved.has(email)) return null;
 
     h.trusted.push(email);
     h.shown.push(shown);
@@ -107,6 +109,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
 
 import {
   confirm_internal_key_trust,
+  confirm_unconfirmed_keys,
   set_key_trust_prompt_handler,
 } from "@/services/key_trust_consent";
 import {
@@ -139,6 +142,7 @@ beforeEach(() => {
   h.pq_prompts = [];
   h.retired = new Set();
   h.refused = new Set();
+  h.unsaved = new Set();
   set_key_trust_prompt_handler(async (changes) => {
     h.prompts.push(changes);
 
@@ -348,6 +352,15 @@ describe("confirm_internal_key_trust", () => {
     ).rejects.toThrow();
     expect(h.prompts).toHaveLength(1);
     expect(h.trusted).toEqual([]);
+  });
+
+  it("blocks when the key could not be saved", async () => {
+    h.unsaved.add("bob@astermail.org");
+
+    await expect(
+      confirm_internal_key_trust(["bob@astermail.org"]),
+    ).rejects.toThrow();
+    await expect(confirm_unconfirmed_keys(["bob@astermail.org"])).rejects.toThrow();
   });
 
   it("does nothing when there is nothing to confirm", async () => {
