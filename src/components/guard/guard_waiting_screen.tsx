@@ -69,6 +69,7 @@ export function format_guard_short_time(iso: string): string {
 
 const RESCUE_ERROR_KEYS = {
   invalid: "guard.sign_in_rescue_invalid",
+  incomplete: "guard.sign_in_rescue_incomplete",
   not_allowed: "guard.sign_in_rescue_not_allowed",
   paused: "guard.sign_in_rescue_paused",
   in_progress: "guard.sign_in_rescue_in_progress",

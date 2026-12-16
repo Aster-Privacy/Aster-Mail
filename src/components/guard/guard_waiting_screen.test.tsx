@@ -144,6 +144,12 @@ describe("GuardWaitingScreen", () => {
     ).not.toBeNull();
   });
 
+  it("asks for the whole rescue code after a partial entry", () => {
+    render(state({ methods: ["rescue"], rescue_error: "incomplete" }));
+    expect(container.textContent).toContain("guard.sign_in_rescue_incomplete");
+    expect(container.textContent).not.toContain("guard.sign_in_rescue_invalid");
+  });
+
   it("shows only the rescue entry when no device can approve", () => {
     render(state({ methods: ["rescue"] }));
     expect(container.textContent).toContain("guard.sign_in_rescue_only");

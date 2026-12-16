@@ -51,6 +51,7 @@ import {
   format_rescue_code,
   generate_rescue_code,
   normalize_rescue_code,
+  rescue_code_problem,
 } from "./guard_rescue_code";
 
 const USER_ID = "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0";
@@ -286,6 +287,23 @@ describe("rescue code", () => {
   it("rejects letters outside the alphabet and wrong lengths", () => {
     expect(normalize_rescue_code("OCDFG-HJKMN-23456-789BC-DFGHJ")).toBeNull();
     expect(normalize_rescue_code("BCDFG-HJKMN-23456-789BC-DFGH")).toBeNull();
+  });
+
+  it("flags one group or a partial code as incomplete", () => {
+    expect(rescue_code_problem("BCDFG")).toBe("incomplete");
+    expect(rescue_code_problem(" bcdfg ")).toBe("incomplete");
+    expect(rescue_code_problem("BCDFG-HJKMN-23456-789BC")).toBe("incomplete");
+    expect(rescue_code_problem("")).toBe("incomplete");
+  });
+
+  it("separates a wrong code from a partial one", () => {
+    expect(rescue_code_problem("bcdfg-hjkmn 23456-789bc-dfghj")).toBeNull();
+    expect(rescue_code_problem("OCDFG-HJKMN-23456-789BC-DFGHJ")).toBe(
+      "invalid",
+    );
+    expect(rescue_code_problem("BCDFG-HJKMN-23456-789BC-DFGHJK")).toBe(
+      "invalid",
+    );
   });
 
   it("generates 25 alphabet characters in five groups", () => {

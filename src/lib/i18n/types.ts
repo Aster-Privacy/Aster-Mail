@@ -10948,6 +10948,7 @@ export interface GuardTranslations {
   sign_in_rescue_hint: string;
   sign_in_rescue_submit: string;
   sign_in_rescue_invalid: string;
+  sign_in_rescue_incomplete: string;
   sign_in_rescue_not_allowed: string;
   sign_in_rescue_paused: string;
   sign_in_rescue_in_progress: string;
@@ -11016,6 +11017,7 @@ export interface GuardTranslations {
   setup_rescue_description: string;
   setup_rescue_copied: string;
   setup_rescue_file_heading: string;
+  setup_rescue_one_code: string;
   setup_rescue_saved: string;
   setup_rescue_confirm_label: string;
   setup_confirm_title: string;

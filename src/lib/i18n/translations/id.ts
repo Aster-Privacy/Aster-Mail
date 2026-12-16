@@ -8737,10 +8737,11 @@ export const id: Translations = {
     sign_in_use_rescue: "Gunakan kode penyelamatan",
     sign_in_rescue_label: "Kode penyelamatan",
     sign_in_rescue_hint:
-      "Masukkan kode penyelamatan yang Anda simpan saat menyiapkan Guard. Akun Anda akan terbuka setelah masa tunggu 72 jam, dan perangkat Anda dapat menghentikan proses ini.",
+      "Masukkan seluruh kode penyelamatan Anda, kelima grupnya sekaligus. Akun Anda terbuka setelah menunggu 72 jam, dan perangkat Anda dapat menghentikannya.",
     sign_in_rescue_submit: "Mulai pemulihan darurat",
     sign_in_rescue_invalid:
       "Kode penyelamatan tersebut tidak berhasil. Periksa, lalu coba lagi.",
+    sign_in_rescue_incomplete: "Itu baru sebagian dari kode penyelamatan Anda. Kode ini adalah satu kode berisi 25 karakter, jadi masukkan kelima grupnya sekaligus.",
     sign_in_rescue_not_allowed:
       "Pemulihan darurat tidak dapat dimulai dari proses masuk ini. Kembali, masuk dengan kata sandi, lalu coba lagi.",
     sign_in_rescue_paused:
@@ -8838,10 +8839,11 @@ export const id: Translations = {
       "Jika Anda kehilangan semua perangkat yang disetujui, kode ini dapat digunakan untuk menonaktifkan Aster Guard setelah masa tunggu 72 jam. Simpan di tempat yang aman karena Aster tidak dapat menampilkannya lagi.",
     setup_rescue_copied: "Kode penyelamatan disalin",
     setup_rescue_file_heading: "Kode penyelamatan Aster Guard",
+    setup_rescue_one_code: "Ini adalah satu kode, bukan lima kode terpisah. Saat menggunakannya, masukkan ke-25 karakternya.",
     setup_rescue_saved:
       "Saya sudah menyimpan kode penyelamatan di tempat yang aman",
     setup_rescue_confirm_label:
-      "Untuk mengonfirmasi, masukkan kelompok karakter terakhir dari kode penyelamatan",
+      "Untuk mengonfirmasi bahwa Anda telah menyimpannya, masukkan 5 karakter terakhir kode penyelamatan Anda",
     setup_confirm_title: "Aktifkan Aster Guard",
     setup_confirm_description:
       "Untuk menyelesaikan penyiapan, konfirmasikan identitas Anda. Perangkat ini akan menjadi perangkat pertama yang disetujui.",

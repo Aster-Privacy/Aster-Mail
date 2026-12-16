@@ -87,6 +87,8 @@ export function GuardRescueCodeBlock({
     const text = `${t("guard.setup_rescue_file_heading")}
 
 ${format_rescue_code(rescue_code)}
+
+${t("guard.setup_rescue_one_code")}
 `;
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
     const link = document.createElement("a");
@@ -104,19 +106,25 @@ ${format_rescue_code(rescue_code)}
       <div className="rounded-2xl bg-surf-secondary px-3 pb-3 pt-4 sm:px-4">
         <div
           aria-label={t("guard.setup_rescue_title")}
-          className="grid grid-cols-5 gap-1 font-mono text-[13px] font-semibold text-txt-primary min-[400px]:text-[15px] sm:gap-2 sm:text-base"
+          className="flex select-all justify-center whitespace-nowrap font-mono text-[13px] font-semibold text-txt-primary min-[400px]:text-[15px] sm:text-base"
           data-testid="guard_rescue_code"
           role="group"
         >
           {groups.map((group, index) => (
             <span
               key={index}
-              className="select-all text-center tracking-[0.08em] sm:tracking-[0.14em]"
+              className="tracking-[0.06em] not-last:after:text-txt-tertiary not-last:after:content-['-'] sm:tracking-[0.1em]"
             >
               {group}
             </span>
           ))}
         </div>
+        <p
+          className="mt-3 text-center text-xs text-txt-secondary"
+          data-testid="guard_rescue_one_code"
+        >
+          {t("guard.setup_rescue_one_code")}
+        </p>
         <div className="mt-3 flex items-center justify-center gap-2">
           <Button
             className="gap-1.5"
