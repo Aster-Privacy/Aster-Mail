@@ -33,6 +33,7 @@ import {
 import { batch_archive, batch_unarchive } from "@/services/api/archive";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
+import { show_read_state_toast } from "@/components/email/read_state_toast";
 import {
   emit_mail_changed,
   emit_mail_item_updated,
@@ -348,6 +349,11 @@ export function use_message_actions(
             is_read: new_read,
             encrypted_metadata: result.encrypted?.encrypted_metadata,
             metadata_nonce: result.encrypted?.metadata_nonce,
+          });
+          show_read_state_toast({
+            t: deps.t,
+            is_read: new_read,
+            email_ids: [message_id],
           });
         }
       });

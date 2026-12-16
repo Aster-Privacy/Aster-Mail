@@ -59,6 +59,10 @@ import {
 import { batch_archive, batch_unarchive } from "@/services/api/archive";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
+import {
+  revert_read_change,
+  show_read_state_toast,
+} from "@/components/email/read_state_toast";
 import { begin_detail_action } from "@/lib/detail_action_gate";
 import { restore_detail_rows } from "@/hooks/restore_detail_rows";
 import { forget_removed_ids } from "@/services/removed_items";
@@ -424,6 +428,28 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
       if (new_state && is_received) {
         mark_conversation_read(conversation_options);
       }
+      show_read_state_toast({
+        t: deps.t,
+        is_read: new_state,
+        email_ids: [acted_id],
+        on_undo: () =>
+          revert_read_change({
+            id: acted_id,
+            applied_state: new_state,
+            should_adjust_unread,
+            encrypted_metadata:
+              result.encrypted?.encrypted_metadata ??
+              current_mail_item.encrypted_metadata,
+            metadata_nonce:
+              result.encrypted?.metadata_nonce ??
+              current_mail_item.metadata_nonce,
+            on_reverted: () => {
+              if (open_id_ref.current === acted_id) {
+                deps.set_is_read(!new_state);
+              }
+            },
+          }),
+      });
       if (!new_state && still_open && !deps.keep_open_on_unread) {
         deps.on_dismiss();
       }
@@ -435,6 +461,7 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
     deps.on_dismiss,
     deps.keep_open_on_unread,
     deps.preferences_conversation_grouping,
+    deps.t,
   ]);
 
   const handle_pin_toggle = useCallback(async () => {
