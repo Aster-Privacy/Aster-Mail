@@ -35,6 +35,7 @@ import {
   LOCKED_DATA_CHANGED_EVENT,
   read_locked_sent_mail,
 } from "@/services/locked_sent_mail_store";
+import { imported_attachments_need_recovery } from "@/services/locked_data";
 import {
   RecoveryCodesModal,
   RecoveryCodesModalMode,
@@ -90,15 +91,29 @@ export function AccountRecoverySection({
     account_id ? read_locked_sent_mail(account_id) : 0,
   );
 
+  const [locked_imported, set_locked_imported] = useState(false);
+
   useEffect(() => {
     if (!account_id) return;
 
-    const refresh = () => set_locked_sent_mail(read_locked_sent_mail(account_id));
+    let cancelled = false;
+
+    const refresh = () => {
+      set_locked_sent_mail(read_locked_sent_mail(account_id));
+      void imported_attachments_need_recovery(account_id)
+        .catch(() => false)
+        .then((locked) => {
+          if (!cancelled) set_locked_imported(locked);
+        });
+    };
 
     refresh();
     window.addEventListener(LOCKED_DATA_CHANGED_EVENT, refresh);
 
-    return () => window.removeEventListener(LOCKED_DATA_CHANGED_EVENT, refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(LOCKED_DATA_CHANGED_EVENT, refresh);
+    };
   }, [account_id]);
 
   const fetch_methods = useCallback(async () => {
@@ -130,7 +145,8 @@ export function AccountRecoverySection({
   const has_locked_data =
     (methods?.inactive_key_sets ?? 0) > 0 ||
     locked_vault_keys ||
-    locked_sent_mail > 0;
+    locked_sent_mail > 0 ||
+    locked_imported;
   const has_offline_method = has_codes || (methods?.has_phrase ?? false);
   const remaining = status?.remaining ?? 0;
   const is_low =

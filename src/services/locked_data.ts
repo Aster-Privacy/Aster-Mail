@@ -111,6 +111,14 @@ function probe_imported_attachments(account_id: string): Promise<boolean> {
   return probe;
 }
 
+export function imported_attachments_need_recovery(
+  account_id: string,
+): Promise<boolean> {
+  if (!account_id) return Promise.resolve(false);
+
+  return probe_imported_attachments(account_id);
+}
+
 export function announce_locked_data_changed(keys_restored: boolean): void {
   if (typeof window === "undefined") return;
 
