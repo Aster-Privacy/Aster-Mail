@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   claim_bootstrap_record,
@@ -33,6 +33,11 @@ import {
   merge_bootstrap_replay_maps,
 } from "./bootstrap_replay_map";
 import { MAX_LANE_REPLAY_ENTRIES } from "./lane_replay";
+import {
+  evicted_filters_have,
+  evicted_pair,
+  read_evicted_filters,
+} from "./bootstrap_evicted_filter";
 
 const NOW = 1_800_000_000_000;
 const IDENTITY =
@@ -55,6 +60,15 @@ function opening(overrides: Partial<OpeningData> = {}): OpeningData {
     ...overrides,
   };
 }
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW + 10_000);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("bootstrap record", () => {
   it("accepts a bootstrap once and remembers the message that used it", () => {
@@ -103,10 +117,10 @@ describe("bootstrap record", () => {
       NOW + 6000,
     );
 
-    expect(evicted.claim).toBe("replayed");
+    expect(evicted.claim).toBe("unknown");
     expect(
       claim_bootstrap_record(evicted.record, "k0", "m-third", NOW + 7000).claim,
-    ).toBe("replayed");
+    ).toBe("unknown");
     expect(
       claim_bootstrap_record({ f: 5, e: [] }, "other", "m", NOW).claim,
     ).toBe("unknown");
@@ -493,21 +507,21 @@ describe("bootstrap record after eviction", () => {
     return record;
   }
 
-  it("refuses a session start that was evicted by newer entries", () => {
+  it("leaves a session start that was evicted by newer entries undecided", () => {
     const record = fill(MAX_LANE_REPLAY_ENTRIES + 10);
 
     expect(
       claim_bootstrap_record(record, "k0", "m-replay", NOW + 9000).claim,
-    ).toBe("replayed");
+    ).toBe("unknown");
   });
 
-  it("refuses an evicted session start from an unverified sender", () => {
+  it("leaves an evicted session start from an unverified sender undecided", () => {
     const record = fill(MAX_LANE_REPLAY_ENTRIES + 10);
 
     expect(
       claim_bootstrap_record(record, "k0", "m-replay", NOW + 9000, false)
         .claim,
-    ).toBe("replayed");
+    ).toBe("unknown");
   });
 
   it("still opens the evicted message itself again", () => {
@@ -535,9 +549,12 @@ describe("bootstrap record after eviction", () => {
     const evicted = fill(MAX_LANE_REPLAY_ENTRIES + 10);
     const merged = merge_bootstrap_seen(null, evicted);
 
+    expect(claim_bootstrap_record(merged, "k0", "m0", NOW + 9000).claim).toBe(
+      "same_message",
+    );
     expect(
       claim_bootstrap_record(merged, "k0", "m-replay", NOW + 9000).claim,
-    ).toBe("replayed");
+    ).toBe("unknown");
   });
 
   it("remembers entries that a merge drops over the size limit", () => {
@@ -556,9 +573,9 @@ describe("bootstrap record after eviction", () => {
     const merged = merge_bootstrap_seen(left, right);
 
     expect(merged.e.length).toBe(MAX_LANE_REPLAY_ENTRIES);
-    expect(
-      claim_bootstrap_record(merged, "k0", "m-replay", NOW + 9000).claim,
-    ).toBe("replayed");
+    expect(claim_bootstrap_record(merged, "k0", "m0", NOW + 9000).claim).toBe(
+      "same_message",
+    );
   });
 
   it("leaves a record without evictions in its old shape", () => {
@@ -648,7 +665,7 @@ describe("bootstrap record shared across devices after eviction", () => {
     return record;
   }
 
-  it("refuses a session start that another device only remembers as evicted", () => {
+  it("leaves a session start that another device only remembers as evicted undecided", () => {
     const synced = fill(MAX_LANE_REPLAY_ENTRIES + 10);
     const outcome = claim_synced_bootstrap_record(
       null,
@@ -658,7 +675,7 @@ describe("bootstrap record shared across devices after eviction", () => {
       NOW + 9000,
     );
 
-    expect(outcome.claim).toBe("replayed");
+    expect(outcome.claim).toBe("unknown");
     expect(outcome.changed).toBe(false);
     expect(outcome.shared).toBeNull();
   });
@@ -685,9 +702,12 @@ describe("bootstrap record shared across devices after eviction", () => {
     const synced = bootstrap_replay_for_sender(merged, "a@example.org");
 
     expect(
+      evicted_filters_have(read_evicted_filters(synced), evicted_pair("k0", "m0")),
+    ).toBe(true);
+    expect(
       claim_synced_bootstrap_record(null, synced, "k0", "m-replay", NOW + 9000)
         .claim,
-    ).toBe("replayed");
+    ).toBe("unknown");
   });
 
   it("does not share a session start from an unverified sender", () => {

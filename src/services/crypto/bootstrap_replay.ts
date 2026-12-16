@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { RatchetRecipientData } from "./ratchet_types";
+import type { SenderIdentityStatus } from "./ratchet_verification_status";
 
 import { array_to_base64, base64_to_array } from "./base64";
 import { BOOTSTRAP_SEEN_PREFIX } from "./storage_key_names";
@@ -41,12 +42,14 @@ import {
   vault_bootstrap_replay,
 } from "./bootstrap_replay_sync";
 import {
-  encode_evicted_filter,
-  evicted_filter_has,
-  evicted_filter_union,
+  evicted_filters_have,
   evicted_pair,
+  remember_evicted_entries,
+  union_evicted_filters,
+  write_evicted_filters,
+  type EvictedFilters,
 } from "./bootstrap_evicted_filter";
-import { remember_evicted, stored_filter } from "./bootstrap_replay_map";
+import { dropped_entries, stored_filters } from "./bootstrap_replay_map";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 
@@ -59,6 +62,7 @@ export type BootstrapClaim =
 
 export interface BootstrapSeenRecord extends LaneReplayRecord {
   x?: string;
+  y?: string;
 }
 
 export interface BootstrapRecordClaim {
@@ -218,28 +222,34 @@ function key_list(keys: string | readonly string[]): [string, string[]] {
   return [key, legacy.filter((old) => old !== key)];
 }
 
+export function opening_stays_undecided(
+  claim: BootstrapClaim | null,
+  identity_status: SenderIdentityStatus,
+  data: BootstrapRecordData,
+): boolean {
+  return (
+    claim === "unknown" &&
+    !(identity_status === "verified" && data.header.message_number > 0)
+  );
+}
+
 function seen_record(
   record: LaneReplayRecord,
-  filter: Uint8Array,
+  filters: EvictedFilters,
 ): BootstrapSeenRecord {
-  const x = encode_evicted_filter(filter);
-
-  return x ? { f: record.f, e: record.e, x } : { f: record.f, e: record.e };
+  return { f: record.f, e: record.e, ...write_evicted_filters(filters) };
 }
 
 function capped_seen_record(
   record: LaneReplayRecord,
-  filter: Uint8Array,
+  filters: EvictedFilters,
 ): BootstrapSeenRecord {
   const capped = cap_lane_replay(record);
-  const kept = new Set(capped.e.map((entry) => entry.k));
 
-  remember_evicted(
-    filter,
-    record.e.filter((entry) => !kept.has(entry.k)),
+  return seen_record(
+    capped,
+    remember_evicted_entries(filters, dropped_entries(record, capped)),
   );
-
-  return seen_record(capped, filter);
 }
 
 export function merge_bootstrap_seen(
@@ -255,7 +265,7 @@ export function merge_bootstrap_seen(
       f: Math.max(first.f, second.f),
       e: [...first.e, ...second.e.filter((entry) => !keys.has(entry.k))],
     },
-    evicted_filter_union(stored_filter(primary), stored_filter(secondary)),
+    union_evicted_filters(stored_filters(primary), stored_filters(secondary)),
   );
 }
 
@@ -304,8 +314,8 @@ export function claim_bootstrap_record(
 ): BootstrapRecordClaim {
   const [key, legacy] = key_list(keys);
   const normalized = normalize_lane_replay(stored);
-  const filter = stored_filter(stored);
-  const current = seen_record(normalized, filter);
+  const filters = stored_filters(stored);
+  const current = seen_record(normalized, filters);
   const prior = normalized.e.find((entry) => entry.k === key);
 
   if (prior) {
@@ -316,11 +326,11 @@ export function claim_bootstrap_record(
     };
   }
 
-  if (evicted_filter_has(filter, key)) {
+  if (evicted_filters_have(filters, key)) {
     return {
-      claim: evicted_filter_has(filter, evicted_pair(key, message))
+      claim: evicted_filters_have(filters, evicted_pair(key, message))
         ? "same_message"
-        : "replayed",
+        : "unknown",
       record: current,
       changed: false,
     };
@@ -357,7 +367,7 @@ export function claim_bootstrap_record(
         f: normalized.f,
         e: [...normalized.e, { k: key, m: message, t: Math.max(now, 1) }],
       },
-      filter,
+      filters,
     ),
     changed: true,
   };
@@ -399,7 +409,7 @@ export function claim_synced_bootstrap_record(
 
   if (owners_disagree(synced_legacy)) {
     return {
-      claim: "replayed",
+      claim: undecided ? "unknown" : "replayed",
       record: normalize_lane_replay(stored),
       changed: false,
       shared: null,
