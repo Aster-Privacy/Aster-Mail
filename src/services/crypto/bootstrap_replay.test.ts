@@ -21,14 +21,36 @@
 import { describe, it, expect } from "vitest";
 
 import {
-  bootstrap_record_key,
   claim_bootstrap_record,
   claim_synced_bootstrap_record,
+  bootstrap_record_keys,
+  legacy_bootstrap_record_key,
   merge_bootstrap_seen,
+  opening_record_key,
 } from "./bootstrap_replay";
 import { MAX_LANE_REPLAY_ENTRIES } from "./lane_replay";
 
 const NOW = 1_800_000_000_000;
+const IDENTITY =
+  "BAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=";
+const EPHEMERAL =
+  "BAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=";
+const DH =
+  "BAMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=";
+const OTHER_POINT =
+  "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=";
+
+type OpeningData = Parameters<typeof opening_record_key>[1];
+
+function opening(overrides: Partial<OpeningData> = {}): OpeningData {
+  return {
+    ephemeral_key: EPHEMERAL,
+    header: { dh_public: DH, message_number: 7 },
+    nonce: "BQUFBQUFBQUFBQUF",
+    ciphertext: "BgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY=",
+    ...overrides,
+  };
+}
 
 describe("bootstrap record", () => {
   it("accepts a bootstrap once and remembers the message that used it", () => {
@@ -126,53 +148,224 @@ describe("bootstrap record", () => {
     expect(kept.record.e.length).toBeLessThanOrEqual(MAX_LANE_REPLAY_ENTRIES);
   });
 
-  it("tells bootstraps apart by sender, ephemeral key, and post-quantum ciphertext", async () => {
-    const header = { dh_public: "d", message_number: 0 };
-    const base = await bootstrap_record_key("id", { ephemeral_key: "e", header });
+  it("tells bootstraps apart by sender, ephemeral key, nonce, and ciphertext", async () => {
+    const base = await opening_record_key(IDENTITY, opening());
 
+    expect(await opening_record_key(IDENTITY, opening())).toBe(base);
+    expect(await opening_record_key(OTHER_POINT, opening())).not.toBe(base);
     expect(
-      await bootstrap_record_key("id", { ephemeral_key: "e", header }),
+      await opening_record_key(IDENTITY, opening({ ephemeral_key: OTHER_POINT })),
+    ).not.toBe(base);
+    expect(
+      await opening_record_key(IDENTITY, opening({ nonce: "BwcHBwcHBwcHBwcH" })),
+    ).not.toBe(base);
+    expect(
+      await opening_record_key(IDENTITY, opening({ ciphertext: "CAgICAgI" })),
+    ).not.toBe(base);
+    expect(
+      await opening_record_key(IDENTITY, opening({ pq_ciphertext: "CQkJ" })),
     ).toBe(base);
-    expect(
-      await bootstrap_record_key("id2", { ephemeral_key: "e", header }),
-    ).not.toBe(base);
-    expect(
-      await bootstrap_record_key("id", { ephemeral_key: "e2", header }),
-    ).not.toBe(base);
-    expect(
-      await bootstrap_record_key("id", {
-        ephemeral_key: "e",
-        pq_ciphertext: "c",
-        header,
-      }),
-    ).not.toBe(base);
   });
 
   it("treats later messages that repeat the session start as new", async () => {
-    const first = await bootstrap_record_key("id", {
-      ephemeral_key: "e",
-      header: { dh_public: "d", message_number: 0 },
-    });
-    const second = await bootstrap_record_key("id", {
-      ephemeral_key: "e",
-      header: { dh_public: "d", message_number: 1 },
-    });
-    const next_chain = await bootstrap_record_key("id", {
-      ephemeral_key: "e",
-      header: { dh_public: "d2", message_number: 0 },
-    });
+    const first = await opening_record_key(IDENTITY, opening());
+    const second = await opening_record_key(
+      IDENTITY,
+      opening({ header: { dh_public: DH, message_number: 1 } }),
+    );
+    const next_chain = await opening_record_key(
+      IDENTITY,
+      opening({ header: { dh_public: OTHER_POINT, message_number: 7 } }),
+    );
 
+    expect(first).not.toBeNull();
     expect(second).not.toBe(first);
     expect(next_chain).not.toBe(first);
 
-    const opened = claim_bootstrap_record(null, first, "m1", NOW);
+    const opened = claim_bootstrap_record(null, first!, "m1", NOW);
 
     expect(
-      claim_bootstrap_record(opened.record, second, "m2", NOW + 1).claim,
+      claim_bootstrap_record(opened.record, second!, "m2", NOW + 1).claim,
     ).toBe("first");
     expect(
-      claim_bootstrap_record(opened.record, first, "m2", NOW + 1).claim,
+      claim_bootstrap_record(opened.record, first!, "m2", NOW + 1).claim,
     ).toBe("replayed");
+  });
+});
+
+describe("session start respelled by the server", () => {
+  it("keys on the bytes Bridge keys on", async () => {
+    expect(await opening_record_key(IDENTITY, opening())).toBe(
+      "LhkFz+P0Q69CJrNhpYmcIw==",
+    );
+  });
+
+  it("ignores whitespace around the ephemeral key", async () => {
+    expect(
+      await opening_record_key(
+        IDENTITY,
+        opening({ ephemeral_key: ` ${EPHEMERAL}\n` }),
+      ),
+    ).toBe(await opening_record_key(IDENTITY, opening()));
+  });
+
+  it("ignores spare bits in the ephemeral key and the ciphertext", async () => {
+    const base = await opening_record_key(IDENTITY, opening());
+
+    expect(
+      await opening_record_key(
+        IDENTITY,
+        opening({ ephemeral_key: EPHEMERAL.replace(/gI=$/, "gJ=") }),
+      ),
+    ).toBe(base);
+    expect(
+      await opening_record_key(
+        IDENTITY,
+        opening({ ciphertext: opening().ciphertext.replace(/gY=$/, "gZ=") }),
+      ),
+    ).toBe(base);
+  });
+
+  it("reads the message number as a 32-bit counter", async () => {
+    expect(
+      await opening_record_key(
+        IDENTITY,
+        opening({ header: { dh_public: DH, message_number: 7 + 2 ** 32 } }),
+      ),
+    ).toBe(await opening_record_key(IDENTITY, opening()));
+  });
+
+  it("ignores a post-quantum ciphertext the opening never uses", async () => {
+    expect(
+      await opening_record_key(IDENTITY, opening({ pq_ciphertext: "!" })),
+    ).toBe(await opening_record_key(IDENTITY, opening()));
+  });
+
+  it("refuses each respelling once the opening was used", async () => {
+    const keys = await bootstrap_record_keys(IDENTITY, opening());
+    const opened = claim_bootstrap_record(null, keys!, "m1", NOW);
+    const respelled: OpeningData[] = [
+      opening({ ephemeral_key: ` ${EPHEMERAL}\n` }),
+      opening({ ephemeral_key: EPHEMERAL.replace(/gI=$/, "gJ=") }),
+      opening({ header: { dh_public: DH, message_number: 7 + 2 ** 32 } }),
+      opening({ pq_ciphertext: "!" }),
+    ];
+
+    for (const data of respelled) {
+      const again = await bootstrap_record_keys(IDENTITY, data);
+
+      expect(
+        claim_bootstrap_record(opened.record, again!, "m2", NOW + 1).claim,
+      ).toBe("replayed");
+    }
+  });
+
+  it("gives no key for an opening it cannot decode", async () => {
+    expect(
+      await opening_record_key(IDENTITY, opening({ ephemeral_key: "!!" })),
+    ).toBeNull();
+    expect(
+      await bootstrap_record_keys(
+        IDENTITY,
+        opening({ header: { dh_public: DH, message_number: -1 } }),
+      ),
+    ).toBeNull();
+  });
+});
+
+describe("session start recorded by an older client", () => {
+  async function legacy_record(data: OpeningData) {
+    const old = await legacy_bootstrap_record_key(IDENTITY, data);
+
+    return { f: 0, e: [{ k: old, m: "m1", t: NOW }] };
+  }
+
+  it("refuses a different message for an opening recorded under the old key", async () => {
+    const stored = await legacy_record(opening());
+    const keys = await bootstrap_record_keys(IDENTITY, opening());
+
+    expect(claim_bootstrap_record(stored, keys!, "m2", NOW + 1).claim).toBe(
+      "replayed",
+    );
+  });
+
+  it("refuses a respelled copy of an opening recorded under the old key", async () => {
+    const stored = await legacy_record(opening());
+    const keys = await bootstrap_record_keys(
+      IDENTITY,
+      opening({
+        ephemeral_key: ` ${EPHEMERAL}\n`,
+        header: { dh_public: DH, message_number: 7 + 2 ** 32 },
+      }),
+    );
+
+    expect(claim_bootstrap_record(stored, keys!, "m2", NOW + 1).claim).toBe(
+      "replayed",
+    );
+  });
+
+  it("still opens the message the older client recorded", async () => {
+    const stored = await legacy_record(opening());
+    const keys = await bootstrap_record_keys(IDENTITY, opening());
+
+    expect(claim_bootstrap_record(stored, keys!, "m1", NOW + 1).claim).toBe(
+      "same_message",
+    );
+  });
+
+  it("records the new key next to the old one", async () => {
+    const stored = await legacy_record(opening());
+    const keys = await bootstrap_record_keys(IDENTITY, opening());
+    const outcome = claim_bootstrap_record(stored, keys!, "m1", NOW + 1);
+
+    expect(outcome.changed).toBe(true);
+    expect(outcome.record.e).toContainEqual({ k: keys![0], m: "m1", t: NOW });
+
+    const later = await bootstrap_record_keys(
+      IDENTITY,
+      opening({ pq_ciphertext: "!" }),
+    );
+
+    expect(
+      claim_bootstrap_record(outcome.record, later!, "m2", NOW + 2).claim,
+    ).toBe("replayed");
+  });
+
+  it("refuses an opening another device recorded under the old key", async () => {
+    const synced = await legacy_record(opening());
+    const keys = await bootstrap_record_keys(IDENTITY, opening());
+    const outcome = claim_synced_bootstrap_record(
+      null,
+      synced,
+      keys!,
+      "m2",
+      NOW + 1,
+    );
+
+    expect(outcome.claim).toBe("replayed");
+    expect(outcome.shared).toEqual({
+      f: 0,
+      e: [{ k: keys![0], m: "m1", t: NOW + 1 }],
+    });
+  });
+
+  it("refuses an evicted opening recorded under the old key", async () => {
+    const old = await legacy_bootstrap_record_key(IDENTITY, opening());
+    let record: unknown = claim_bootstrap_record(null, old, "m1", NOW).record;
+
+    for (let i = 0; i < MAX_LANE_REPLAY_ENTRIES + 10; i++) {
+      record = claim_bootstrap_record(record, `k${i}`, `m${i}`, NOW + i + 1)
+        .record;
+    }
+
+    const keys = await bootstrap_record_keys(IDENTITY, opening());
+
+    expect(claim_bootstrap_record(record, keys!, "m2", NOW + 9000).claim).toBe(
+      "replayed",
+    );
+    expect(claim_bootstrap_record(record, keys!, "m1", NOW + 9000).claim).toBe(
+      "same_message",
+    );
   });
 });
 
