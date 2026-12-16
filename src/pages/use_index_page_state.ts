@@ -1256,9 +1256,14 @@ export function use_index_page_state() {
     if (is_mobile) return;
 
     const handle_undo_send = (e: Event) => {
-      const { pending, payload, restore_key, opening, consume } = (
-        e as CustomEvent<UndoSendEvent>
-      ).detail;
+      const {
+        pending,
+        payload,
+        restore_key,
+        restore_owner,
+        report_open,
+        consume,
+      } = (e as CustomEvent<UndoSendEvent>).detail;
 
       if (!pending) return;
 
@@ -1294,9 +1299,10 @@ export function use_index_page_state() {
         is_restored_send: payload?.restore_verbatim,
         is_plain_text: payload?.is_plain_text,
         restore_key,
+        restore_owner,
       });
 
-      if (result === "opened") opening?.();
+      report_open?.(result);
     };
 
     window.addEventListener("astermail:undo-send", handle_undo_send);
@@ -1305,18 +1311,6 @@ export function use_index_page_state() {
     return () =>
       window.removeEventListener("astermail:undo-send", handle_undo_send);
   }, [is_mobile, open_compose_instance, t]);
-
-  const compose_instance_count = compose_instances.length;
-  const previous_compose_count_ref = useRef(compose_instance_count);
-
-  useEffect(() => {
-    const previous = previous_compose_count_ref.current;
-
-    previous_compose_count_ref.current = compose_instance_count;
-    if (is_mobile || compose_instance_count >= previous) return;
-
-    announce_undo_send_consumer();
-  }, [is_mobile, compose_instance_count]);
 
   useEffect(() => {
     const handle_forward_as_attachment = (e: Event) => {

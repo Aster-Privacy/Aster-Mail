@@ -1049,6 +1049,7 @@ export function use_compose({
         edit_draft.draft_type || "new",
         edit_draft.reply_to_id,
         edit_draft.forward_from_id,
+        edit_draft.restore_owner,
       );
       if (session_storage_key) {
         draft_manager.set_context_owner(
@@ -1481,10 +1482,20 @@ export function use_compose({
   ]);
 
   const restore_key = edit_draft?.restore_key;
+  const restore_owner = edit_draft?.restore_owner;
+  const close_ref = useRef(on_close);
+
+  close_ref.current = on_close;
 
   useEffect(() => {
-    confirm_restored_compose(restore_key);
-  }, [restore_key]);
+    if (confirm_restored_compose(restore_key, restore_owner)) return;
+
+    if (draft_context_id_ref.current) {
+      draft_manager.clear_context(draft_context_id_ref.current);
+      draft_context_id_ref.current = null;
+    }
+    close_ref.current();
+  }, [restore_key, restore_owner]);
 
   useEffect(() => {
     const handle_undo_event = (event: CustomEvent<UndoSendEvent>) => {

@@ -25,15 +25,14 @@ import type { MutableRefObject } from "react";
 import { useEffect, useRef } from "react";
 
 import {
+  clear_foreign_mobile_compose_stash,
+  clear_mobile_compose_stash,
   draft_from_mobile_undo,
-  draft_from_undone_send,
-  undone_send_has_content,
+  read_mobile_compose_stash,
 } from "@/components/toast/undone_send_draft";
 import { announce_undo_send_consumer } from "@/hooks/use_undo_send";
 import { show_toast } from "@/components/toast/simple_toast";
 import { get_active_translations } from "@/lib/i18n/translations";
-
-export const MOBILE_COMPOSE_STASH_KEY = "astermail_mobile_compose";
 
 interface MobileUndoRestoreOptions {
   is_compose_open: boolean;
@@ -51,21 +50,29 @@ export function use_mobile_undo_restore({
   open_ref.current = open_restored;
 
   useEffect(() => {
-    const handle_undo_send = (event: Event) => {
-      if (compose_open_ref.current) return;
+    clear_foreign_mobile_compose_stash();
 
-      const { pending, payload, restore_key, opening, consume } = (
-        event as CustomEvent<UndoSendEvent>
-      ).detail;
-      const draft =
-        draft_from_mobile_undo(
-          pending,
-          payload,
-          sessionStorage.getItem(MOBILE_COMPOSE_STASH_KEY),
-        ) ??
-        (pending && undone_send_has_content(pending, payload)
-          ? draft_from_undone_send(pending, payload)
-          : null);
+    const handle_undo_send = (event: Event) => {
+      const {
+        pending,
+        payload,
+        restore_key,
+        restore_owner,
+        report_open,
+        consume,
+      } = (event as CustomEvent<UndoSendEvent>).detail;
+
+      if (compose_open_ref.current) {
+        report_open?.("refused");
+
+        return;
+      }
+
+      const draft = draft_from_mobile_undo(
+        pending,
+        payload,
+        read_mobile_compose_stash(),
+      );
 
       if (!draft) {
         consume?.();
@@ -74,10 +81,10 @@ export function use_mobile_undo_restore({
         return;
       }
 
-      opening?.();
       compose_open_ref.current = true;
-      sessionStorage.removeItem(MOBILE_COMPOSE_STASH_KEY);
-      open_ref.current({ ...draft, restore_key });
+      clear_mobile_compose_stash();
+      open_ref.current({ ...draft, restore_key, restore_owner });
+      report_open?.("opened");
     };
 
     window.addEventListener("astermail:undo-send", handle_undo_send);

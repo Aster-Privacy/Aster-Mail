@@ -21,9 +21,11 @@
 import type { NavigateOptions } from "react-router-dom";
 import type { LocalEmailData } from "@/components/email/email_viewer_types";
 import type { EditDraftData } from "@/components/compose/compose_manager";
+import type { RestoreOpenResult } from "@/hooks/restored_compose_tickets";
 
 import { UNDO_SEND_PREVIEW_ID } from "@/components/email/email_viewer_types";
 import { set_pending_send_attachments } from "@/services/pending_send_attachments";
+import { announce_undo_send_consumer } from "@/hooks/restored_compose_tickets";
 
 import {
   account_index_path,
@@ -58,7 +60,7 @@ export interface MessageViewHost {
 
 export interface ComposeHost {
   restores_undone_sends: boolean;
-  open_draft: (draft: EditDraftData) => void;
+  open_draft: (draft: EditDraftData) => RestoreOpenResult;
 }
 
 type PendingView =
@@ -161,6 +163,7 @@ export function register_message_view_host(host: MessageViewHost): () => void {
 export function register_compose_host(host: ComposeHost): () => void {
   active_compose_host = host;
   flush_pending_draft();
+  announce_undo_send_consumer();
 
   return () => {
     if (active_compose_host === host) active_compose_host = null;
@@ -245,22 +248,27 @@ export function open_pending_send_preview(data: LocalEmailData): boolean {
   return true;
 }
 
-export function restore_undone_send_draft(draft: EditDraftData): void {
-  if (active_navigator?.is_mobile_app) return;
-  if (active_compose_host?.restores_undone_sends) return;
+export function restore_undone_send_draft(
+  draft: EditDraftData,
+): RestoreOpenResult {
+  if (active_navigator?.is_mobile_app) return "refused";
+  if (active_compose_host?.restores_undone_sends) return "refused";
 
   if (active_compose_host) {
     pending_draft = null;
-    active_compose_host.open_draft(draft);
 
-    return;
+    return active_compose_host.open_draft(draft);
   }
 
-  pending_draft = {
-    draft,
-    expires_at: Date.now() + PENDING_REQUEST_TTL_MS,
-  };
+  if (!draft.restore_key) {
+    pending_draft = {
+      draft,
+      expires_at: Date.now() + PENDING_REQUEST_TTL_MS,
+    };
+  }
   go(HOME_ROUTE);
+
+  return "refused";
 }
 
 export function undone_send_is_restored_by_host(): boolean {

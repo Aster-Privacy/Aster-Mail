@@ -199,3 +199,82 @@ describe("mobile reopens held sends one at a time", () => {
     expect(undo.held_undo_send_count()).toBe(0);
   });
 });
+
+const STASH_KEY = "astermail_mobile_compose";
+
+function write_stash(owner: string, body: string): void {
+  sessionStorage.setItem(
+    STASH_KEY,
+    JSON.stringify({
+      owner_account_id: owner,
+      to_recipients: ["b@example.com"],
+      cc_recipients: [],
+      bcc_recipients: [],
+      subject: "stash subject",
+      message: body,
+    }),
+  );
+}
+
+function add_restored_send(id: string): void {
+  undo.undo_send_manager.add({
+    id,
+    to: [],
+    subject: "",
+    body: "",
+    scheduled_time: Date.now() + 5_000,
+    total_seconds: 5,
+    is_server_queued: true,
+    server_queue_id: `queue-${id}`,
+    is_restored: true,
+    owner_account_id: account.live,
+  });
+}
+
+async function remount(): Promise<void> {
+  await act(async () => {
+    root?.unmount();
+  });
+  root = createRoot(container!);
+  await act(async () => {
+    root!.render(<MobileHost />);
+  });
+}
+
+describe("the mobile compose stash belongs to one account", () => {
+  it("never opens another account's stash", async () => {
+    cancel_server.mockResolvedValue("cancelled");
+    write_stash("account-b", "account b body");
+    add_restored_send("r1");
+
+    expect(await undo.cancel_undo_send("r1")).toBe("cancelled");
+    await vi.waitFor(() => expect(toast.show).toHaveBeenCalledTimes(1));
+    await undo.release_held_undo_sends();
+
+    expect(opened).not.toContain("account b body");
+  });
+
+  it("opens the stash of the account that wrote it", async () => {
+    cancel_server.mockResolvedValue("cancelled");
+    write_stash("account-a", "account a body");
+    add_restored_send("r2");
+
+    expect(await undo.cancel_undo_send("r2")).toBe("cancelled");
+    await vi.waitFor(() => expect(opened).toEqual(["account a body"]));
+    expect(sessionStorage.getItem(STASH_KEY)).toBeNull();
+  });
+
+  it("clears another account's stash when the mobile app mounts", async () => {
+    write_stash("account-b", "account b body");
+    await remount();
+
+    expect(sessionStorage.getItem(STASH_KEY)).toBeNull();
+  });
+
+  it("clears the stash when its account signs out", async () => {
+    write_stash("account-a", "account a body");
+    await undo.drop_account_undo_state("account-a");
+
+    expect(sessionStorage.getItem(STASH_KEY)).toBeNull();
+  });
+});

@@ -50,7 +50,11 @@ import { LazyLoadBoundary } from "@/components/ui/lazy_load_boundary";
 import { Spinner } from "@/components/ui/spinner";
 import { ignore_error } from "@/lib/ignore_error";
 import { draft_manager } from "@/services/crypto/encrypted_drafts";
-import { abandon_restored_compose } from "@/hooks/restored_compose_tickets";
+import {
+  abandon_restored_compose,
+  announce_undo_send_consumer,
+  type RestoreOpenResult,
+} from "@/hooks/restored_compose_tickets";
 import { compose_instance_storage_key } from "@/components/compose/compose_instance_key";
 import {
   ComposeForegroundContext,
@@ -137,9 +141,10 @@ export interface EditDraftData {
   is_restored_send?: boolean;
   is_plain_text?: boolean;
   restore_key?: string;
+  restore_owner?: string;
 }
 
-export type ComposeOpenResult = "opened" | "focused" | "refused";
+export type ComposeOpenResult = RestoreOpenResult;
 
 export interface ComposeInstance {
   id: string;
@@ -225,7 +230,7 @@ export function use_compose_manager() {
       }
 
       if (current.length >= MAX_COMPOSE_INSTANCES) {
-        show_toast(t("mail.max_composers_warning"), "error");
+        if (!restore_key) show_toast(t("mail.max_composers_warning"), "error");
 
         return "refused";
       }
@@ -268,6 +273,7 @@ export function use_compose_manager() {
     instances_ref.current = next;
     set_instances(next);
     abandon_restored_compose(closing?.edit_draft?.restore_key);
+    if (closing) announce_undo_send_consumer();
   }, []);
 
   useEffect(

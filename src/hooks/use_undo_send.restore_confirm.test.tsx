@@ -142,7 +142,7 @@ function Host() {
         restore_key: detail.restore_key,
       });
 
-      if (result === "opened") detail.opening?.();
+      detail.report_open?.(result);
     };
 
     window.addEventListener("astermail:undo-send", handle);

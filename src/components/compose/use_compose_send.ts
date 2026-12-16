@@ -18,10 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import {
-  outgoing_priority,
-  type MailPriority,
-} from "@/services/mail_priority";
+import { outgoing_priority, type MailPriority } from "@/services/mail_priority";
 import type { DecryptedContact } from "@/types/contacts";
 import type { SenderOption } from "@/hooks/use_sender_aliases";
 
@@ -781,6 +778,7 @@ export function use_compose_send({
       };
       const ctx: SendActionContext = {
         ...base_ctx,
+        send_owner,
         reset_form: () => {
           release_compose();
           base_ctx.reset_form();
@@ -830,10 +828,7 @@ export function use_compose_send({
       };
 
       if (selected_sender?.type === "external") {
-        const sent = await execute_external_account_email_send(
-          ctx,
-          email_data,
-        );
+        const sent = await execute_external_account_email_send(ctx, email_data);
 
         if (sent) {
           await confirm_draft_deleted();

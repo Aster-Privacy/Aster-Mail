@@ -68,10 +68,13 @@ function add_server_send(id: string): void {
 describe("undo send stays with the account that sent it", () => {
   const listener = vi.fn((event: Event) => {
     const detail = (
-      event as CustomEvent<{ restore_key?: string; opening?: () => void }>
+      event as CustomEvent<{
+        restore_key?: string;
+        report_open?: (result: "opened") => void;
+      }>
     ).detail;
 
-    detail.opening?.();
+    detail.report_open?.("opened");
     confirm_restored_compose(detail.restore_key);
   });
 

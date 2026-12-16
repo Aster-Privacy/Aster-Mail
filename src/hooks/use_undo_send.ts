@@ -50,17 +50,22 @@ import {
   take_lost_switch_sends,
 } from "@/services/held_compose_store";
 import { show_toast } from "@/components/toast/simple_toast";
+import { clear_account_mobile_compose_stash } from "@/components/toast/undone_send_draft";
 import { get_active_translations } from "@/lib/i18n/translations";
 import {
+  expire_restored_compose,
   register_restored_compose,
   release_restored_compose,
   restored_compose_is_opening,
   type RestoredComposeOutcome,
+  type RestoreOpenResult,
 } from "@/hooks/restored_compose_tickets";
 
 export {
   abandon_restored_compose,
+  announce_undo_send_consumer,
   confirm_restored_compose,
+  on_undo_send_consumer_ready,
 } from "@/hooks/restored_compose_tickets";
 
 export interface PendingSend {
@@ -542,7 +547,8 @@ export interface UndoSendEvent {
   pending: PendingSend;
   payload?: PendingSendPayload;
   restore_key?: string;
-  opening?: () => void;
+  restore_owner?: string;
+  report_open?: (result: RestoreOpenResult) => void;
   consume?: () => void;
 }
 
@@ -550,17 +556,16 @@ type UndoSendDispatchStatus = "unhandled" | "consumed" | "opening";
 
 export type UndoSendDispatch =
   | { status: "unhandled" | "consumed" }
-  | { status: "opening"; settled: Promise<RestoredComposeOutcome> };
+  | {
+      status: "opening";
+      settled: Promise<RestoredComposeOutcome>;
+      expire: (on_late_confirm: () => void) => void;
+    };
 
 const RESTORE_KEY_PREFIX = "undo-restore:";
-let anonymous_restore_keys = 0;
 
 export function restore_key_for(id: string): string {
-  if (id) return `${RESTORE_KEY_PREFIX}${id}`;
-
-  anonymous_restore_keys += 1;
-
-  return `${RESTORE_KEY_PREFIX}anonymous-${Date.now()}-${anonymous_restore_keys}`;
+  return `${RESTORE_KEY_PREFIX}${id || "unnamed"}`;
 }
 
 export function dispatch_undo_send_event(
@@ -579,10 +584,17 @@ export function dispatch_undo_send_event(
     resolve_settled = resolve;
   });
   const ticket = {
-    mark_opening: () => {
-      if (state.status === "unhandled") state.status = "opening";
+    report_open: (result: RestoreOpenResult) => {
+      if (result === "opened" && state.status === "unhandled") {
+        state.status = "opening";
+      }
     },
-    settle: (outcome: RestoredComposeOutcome) => resolve_settled(outcome),
+    settle: (outcome: RestoredComposeOutcome) => {
+      if (outcome === "confirmed" && state.status === "unhandled") {
+        state.status = "opening";
+      }
+      resolve_settled(outcome);
+    },
   };
 
   register_restored_compose(restore_key, ticket);
@@ -595,7 +607,8 @@ export function dispatch_undo_send_event(
           pending,
           payload,
           restore_key,
-          opening: ticket.mark_opening,
+          restore_owner: pending.owner_account_id ?? undefined,
+          report_open: ticket.report_open,
           consume: () => {
             if (state.status === "unhandled") state.status = "consumed";
           },
@@ -608,39 +621,29 @@ export function dispatch_undo_send_event(
     }
   }
 
-  if (state.status === "opening") return { status: "opening", settled };
+  if (state.status === "opening") {
+    return {
+      status: "opening",
+      settled,
+      expire: (on_late_confirm) =>
+        expire_restored_compose(restore_key, ticket, on_late_confirm),
+    };
+  }
 
   return { status: state.status };
 }
 
-const consumer_ready_listeners = new Set<() => void>();
-
-export function on_undo_send_consumer_ready(listener: () => void): () => void {
-  consumer_ready_listeners.add(listener);
-
-  return () => {
-    consumer_ready_listeners.delete(listener);
-  };
-}
-
-export function announce_undo_send_consumer(): void {
-  for (const listener of Array.from(consumer_ready_listeners)) {
-    try {
-      listener();
-    } catch (caught) {
-      ignore_error("hooks/use_undo_send:announce_undo_send_consumer", caught);
-    }
-  }
-}
-
 const held_undo_events = new Map<string, UndoSendEvent>();
 
-function hold_undo_event(event: UndoSendEvent): boolean {
-  const owner = event.pending.owner_account_id;
+function hold_undo_event(source: UndoSendEvent): boolean {
+  const owner = source.pending.owner_account_id;
 
   if (!owner) return false;
 
-  held_undo_events.set(event.id, event);
+  const id = source.id || `held-${crypto.randomUUID()}`;
+  const event = { ...source, id, pending: { ...source.pending, id } };
+
+  held_undo_events.set(id, event);
   keep_held_compose(owner, event).catch((caught) =>
     ignore_error("hooks/use_undo_send:hold_undo_event", caught),
   );
@@ -665,6 +668,8 @@ export function drop_account_undo_state(account_id: string): Promise<void> {
     undo_send_manager.remove(pending.id);
     remove_pending_thread_reply(pending.id);
   }
+
+  clear_account_mobile_compose_stash(account_id);
 
   return forget_account_held_compose(account_id);
 }
@@ -728,17 +733,14 @@ async function restore_one(
     return "consumed";
   }
 
-  const settled = dispatch.settled;
-  const outcome = await wait_for_restore(settled);
+  const outcome = await wait_for_restore(dispatch.settled);
 
   if (outcome === "timeout") {
-    settled
-      .then((late) =>
-        late === "confirmed" ? forget_restored(account_id, id) : undefined,
-      )
-      .catch((caught) =>
+    dispatch.expire(() => {
+      forget_restored(account_id, id).catch((caught) =>
         ignore_error("hooks/use_undo_send:restore_late_confirm", caught),
       );
+    });
 
     return "kept";
   }
@@ -902,26 +904,35 @@ async function cancel_pending_send(id: string): Promise<UndoSendCancelOutcome> {
     return "held_for_account";
   }
 
+  reopen_undone_send(id, pending, payload);
+
+  return "cancelled";
+}
+
+export function reopen_undone_send(
+  id: string,
+  pending: PendingSend,
+  payload?: PendingSendPayload,
+): void {
   const owner = pending.owner_account_id ?? live_account_id();
+  const held_id = id || `held-${crypto.randomUUID()}`;
 
   if (
     owner &&
     hold_undo_event({
-      id,
-      pending: { ...pending, owner_account_id: owner },
+      id: held_id,
+      pending: { ...pending, id: held_id, owner_account_id: owner },
       payload,
     })
   ) {
     release_held_undo_sends().catch((caught) =>
-      ignore_error("hooks/use_undo_send:cancel_release", caught),
+      ignore_error("hooks/use_undo_send:reopen_release", caught),
     );
 
-    return "cancelled";
+    return;
   }
 
-  dispatch_undo_send_event(id, pending, payload);
-
-  return "cancelled";
+  dispatch_undo_send_event(held_id, { ...pending, id: held_id }, payload);
 }
 
 const cancels_in_flight = new Map<string, Promise<UndoSendCancelOutcome>>();

@@ -23,6 +23,82 @@ import type { PendingSend, PendingSendPayload } from "@/hooks/use_undo_send";
 
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import { ignore_error } from "@/lib/ignore_error";
+import { live_account_id } from "@/services/compose_owner";
+
+export const MOBILE_COMPOSE_STASH_KEY = "astermail_mobile_compose";
+
+export interface MobileComposeStash {
+  owner_account_id: string | null;
+  to_recipients: string[];
+  cc_recipients: string[];
+  bcc_recipients: string[];
+  subject: string;
+  message: string;
+}
+
+export function write_mobile_compose_stash(
+  stash: Omit<MobileComposeStash, "owner_account_id">,
+  owner: string | null = live_account_id(),
+): void {
+  try {
+    sessionStorage.setItem(
+      MOBILE_COMPOSE_STASH_KEY,
+      JSON.stringify({ ...stash, owner_account_id: owner }),
+    );
+  } catch (caught) {
+    ignore_error("undone_send_draft:write_mobile_compose_stash", caught);
+  }
+}
+
+export function read_mobile_compose_stash(): string | null {
+  try {
+    return sessionStorage.getItem(MOBILE_COMPOSE_STASH_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function stash_owner(saved_stash: string): string | null {
+  try {
+    const data = JSON.parse(saved_stash) as { owner_account_id?: unknown };
+
+    return typeof data.owner_account_id === "string"
+      ? data.owner_account_id
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clear_mobile_compose_stash(): void {
+  try {
+    sessionStorage.removeItem(MOBILE_COMPOSE_STASH_KEY);
+  } catch (caught) {
+    ignore_error("undone_send_draft:clear_mobile_compose_stash", caught);
+  }
+}
+
+export function clear_foreign_mobile_compose_stash(
+  keep_owner: string | null = live_account_id(),
+): void {
+  const saved = read_mobile_compose_stash();
+
+  if (!saved) return;
+
+  const owner = stash_owner(saved);
+
+  if (!owner || owner !== keep_owner) clear_mobile_compose_stash();
+}
+
+export function clear_account_mobile_compose_stash(account_id: string): void {
+  const saved = read_mobile_compose_stash();
+
+  if (!saved) return;
+
+  const owner = stash_owner(saved);
+
+  if (!owner || owner === account_id) clear_mobile_compose_stash();
+}
 
 export function undone_send_has_content(
   pending: PendingSend,
@@ -67,8 +143,14 @@ export function draft_from_mobile_undo(
   payload: PendingSendPayload | undefined,
   saved_stash: string | null,
 ): EditDraftData | null {
-  if (pending && payload) return draft_from_undone_send(pending, payload);
+  if (pending && undone_send_has_content(pending, payload)) {
+    return draft_from_undone_send(pending, payload);
+  }
   if (!saved_stash) return null;
+
+  const owner = stash_owner(saved_stash);
+
+  if (!owner || owner !== pending?.owner_account_id) return null;
 
   try {
     const data = JSON.parse(saved_stash) as {

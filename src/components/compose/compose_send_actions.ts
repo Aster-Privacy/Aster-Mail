@@ -29,8 +29,12 @@ import {
   undo_send_manager,
   store_pending_send_payload,
   peek_pending_send_payload,
-  dispatch_undo_send_event,
+  reopen_undone_send,
 } from "@/hooks/use_undo_send";
+import {
+  MOBILE_COMPOSE_STASH_KEY,
+  write_mobile_compose_stash,
+} from "@/components/toast/undone_send_draft";
 import {
   forget_queued_send_draft,
   mark_queued_send_delivered,
@@ -105,6 +109,7 @@ export interface SendActionContext {
   ) => Promise<{ id: string; version: number } | null>;
   echo_sender?: { name: string; email: string };
   defer_lane_release?: () => () => void;
+  send_owner?: string | null;
 }
 
 interface ReplyEchoData {
@@ -687,7 +692,9 @@ export async function execute_external_email_send(
 
   const { delay_ms, delay_seconds } = compute_delay(ctx);
 
-  const link_send = Boolean(email_data.secure_external || email_data.expires_at);
+  const link_send = Boolean(
+    email_data.secure_external || email_data.expires_at,
+  );
   const use_pgp = pgp_enabled && !link_send;
   let handed_off = false;
   let reply_id: string | null = null;
@@ -709,9 +716,7 @@ export async function execute_external_email_send(
       require_encryption: needs_encryption,
       obscure_subject: obscure_subject && !link_send,
     },
-    ...(pgp_override !== null && !link_send
-      ? { force_pgp: pgp_override }
-      : {}),
+    ...(pgp_override !== null && !link_send ? { force_pgp: pgp_override } : {}),
   };
 
   if (delay_seconds > 0 && !link_send) {
@@ -909,8 +914,6 @@ export async function execute_external_email_send(
   }
 }
 
-const MOBILE_COMPOSE_STORAGE_KEY = "astermail_mobile_compose";
-
 function reopen_failed_send(
   ctx: SendActionContext,
   email_data: {
@@ -929,24 +932,20 @@ function reopen_failed_send(
   const failed_id = `failed_${Date.now()}`;
   const body = email_data.body || message;
 
-  if (ctx.session_storage_key === MOBILE_COMPOSE_STORAGE_KEY) {
-    try {
-      sessionStorage.setItem(
-        MOBILE_COMPOSE_STORAGE_KEY,
-        JSON.stringify({
-          to_recipients: email_data.to,
-          cc_recipients: email_data.cc || [],
-          bcc_recipients: email_data.bcc || [],
-          subject: email_data.subject,
-          message: body,
-        }),
-      );
-    } catch {
-      return;
-    }
+  if (ctx.session_storage_key === MOBILE_COMPOSE_STASH_KEY) {
+    write_mobile_compose_stash(
+      {
+        to_recipients: email_data.to,
+        cc_recipients: email_data.cc || [],
+        bcc_recipients: email_data.bcc || [],
+        subject: email_data.subject,
+        message: body,
+      },
+      ctx.send_owner ?? undefined,
+    );
   }
 
-  dispatch_undo_send_event(
+  reopen_undone_send(
     failed_id,
     {
       id: failed_id,
@@ -960,6 +959,7 @@ function reopen_failed_send(
       scheduled_time: Date.now(),
       total_seconds: 0,
       is_external: true,
+      owner_account_id: ctx.send_owner ?? undefined,
     },
     {
       to: email_data.to,

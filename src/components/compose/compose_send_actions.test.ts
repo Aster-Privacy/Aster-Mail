@@ -32,7 +32,7 @@ let undo_send_delay_ms = 0;
 const undo_send_add = vi.fn();
 const store_pending_send_payload = vi.fn();
 const peek_pending_send_payload = vi.fn();
-const dispatch_undo_send_event = vi.fn();
+const reopen_undone_send = vi.fn();
 const remember_queued_send_draft = vi.fn();
 const forget_queued_send_draft = vi.fn();
 let waiting_drafts = 0;
@@ -65,8 +65,7 @@ vi.mock("@/hooks/use_undo_send", () => ({
     store_pending_send_payload(...args),
   peek_pending_send_payload: (...args: unknown[]) =>
     peek_pending_send_payload(...args),
-  dispatch_undo_send_event: (...args: unknown[]) =>
-    dispatch_undo_send_event(...args),
+  reopen_undone_send: (...args: unknown[]) => reopen_undone_send(...args),
 }));
 
 vi.mock("@/services/api/external_accounts", () => ({
@@ -174,8 +173,8 @@ describe("send actions report whether the message was handed off", () => {
 
     await execute_external_email_send(make_ctx(), email_data);
 
-    expect(dispatch_undo_send_event).toHaveBeenCalledTimes(1);
-    const [, pending, payload] = dispatch_undo_send_event.mock.calls[0];
+    expect(reopen_undone_send).toHaveBeenCalledTimes(1);
+    const [, pending, payload] = reopen_undone_send.mock.calls[0];
 
     expect(pending.to).toEqual(email_data.to);
     expect(payload.subject).toBe("hello");
@@ -187,7 +186,7 @@ describe("send actions report whether the message was handed off", () => {
 
     await execute_external_email_send(make_ctx(), email_data);
 
-    expect(dispatch_undo_send_event).not.toHaveBeenCalled();
+    expect(reopen_undone_send).not.toHaveBeenCalled();
   });
 
   it("closes the window before an immediate external send finishes", async () => {
@@ -860,7 +859,10 @@ describe("undo and queued sends keep the draft until delivery", () => {
     queue_email_to_server.mockResolvedValue({ queue_id: "queue_c" });
     const confirm_draft_deleted = vi.fn(async () => {});
 
-    await execute_internal_send(make_ctx({ confirm_draft_deleted }), email_data);
+    await execute_internal_send(
+      make_ctx({ confirm_draft_deleted }),
+      email_data,
+    );
 
     const callbacks = queue_email_to_server.mock.calls[0][2] as {
       on_cancelled: () => void;
@@ -879,7 +881,10 @@ describe("undo and queued sends keep the draft until delivery", () => {
     const confirm_draft_deleted = vi.fn(async () => {});
 
     await expect(
-      execute_external_email_send(make_ctx({ confirm_draft_deleted }), email_data),
+      execute_external_email_send(
+        make_ctx({ confirm_draft_deleted }),
+        email_data,
+      ),
     ).resolves.toBe(true);
 
     expect(confirm_draft_deleted).not.toHaveBeenCalled();
@@ -898,7 +903,10 @@ describe("undo and queued sends keep the draft until delivery", () => {
     queue_email.mockReturnValue("local_1");
     const confirm_draft_deleted = vi.fn(async () => {});
 
-    await execute_internal_send(make_ctx({ confirm_draft_deleted }), email_data);
+    await execute_internal_send(
+      make_ctx({ confirm_draft_deleted }),
+      email_data,
+    );
 
     expect(confirm_draft_deleted).not.toHaveBeenCalled();
 

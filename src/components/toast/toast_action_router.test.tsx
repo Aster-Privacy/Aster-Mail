@@ -484,6 +484,38 @@ describe("restore_undone_send_draft", () => {
 
     expect(open_draft).toHaveBeenCalledTimes(1);
   });
+
+  it("reports the host's open result", () => {
+    const open_draft = vi.fn(() => "refused" as const);
+
+    mount("/email/other", { has_view_host: false });
+    register_compose_host({ restores_undone_sends: false, open_draft });
+
+    expect(
+      restore_undone_send_draft({ ...sample_draft(), restore_key: "k1" }),
+    ).toBe("refused");
+  });
+
+  it("refuses a held send with no compose host instead of parking it", () => {
+    const open_draft = vi.fn(() => "opened" as const);
+
+    mount("/crypto-invoice/1", { has_view_host: false });
+
+    let result: string | undefined;
+
+    act(() => {
+      result = restore_undone_send_draft({
+        ...sample_draft(),
+        restore_key: "k2",
+      });
+    });
+
+    expect(result).toBe("refused");
+
+    register_compose_host({ restores_undone_sends: false, open_draft });
+
+    expect(open_draft).not.toHaveBeenCalled();
+  });
 });
 
 describe("draft_from_undone_send", () => {

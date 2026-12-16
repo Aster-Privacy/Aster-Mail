@@ -151,6 +151,7 @@ export interface EditDraftData {
   is_restored_send?: boolean;
   is_plain_text?: boolean;
   restore_key?: string;
+  restore_owner?: string;
 }
 
 export interface DraftRefData {

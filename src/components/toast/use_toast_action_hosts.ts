@@ -103,9 +103,14 @@ export function use_toast_action_bridge({
     if (is_mobile_app) return;
 
     const handle_undo_send = (event: Event) => {
-      const { pending, payload, restore_key, opening, consume } = (
-        event as CustomEvent<UndoSendEvent>
-      ).detail;
+      const {
+        pending,
+        payload,
+        restore_key,
+        restore_owner,
+        report_open,
+        consume,
+      } = (event as CustomEvent<UndoSendEvent>).detail;
 
       if (!pending) return;
       if (undone_send_is_restored_by_host()) return;
@@ -117,11 +122,13 @@ export function use_toast_action_bridge({
         return;
       }
 
-      opening?.();
-      restore_undone_send_draft({
-        ...draft_from_undone_send(pending, payload),
-        restore_key,
-      });
+      report_open?.(
+        restore_undone_send_draft({
+          ...draft_from_undone_send(pending, payload),
+          restore_key,
+          restore_owner,
+        }),
+      );
     };
 
     window.addEventListener(MAIL_EVENTS.UNDO_SEND, handle_undo_send);
