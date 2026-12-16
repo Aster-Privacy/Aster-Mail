@@ -29,9 +29,13 @@ import * as updater from "@/services/updates/updater";
 const MANIFEST_NOTES =
   "## What's new\n- Your session ended. Enter your password at the sign-in page to finish updating.";
 
+const RELEASE_BODY =
+  "> [!NOTE]\n> These files are for new installations.\n\n## What's new\n\n- Search has new filter chips.\n\n## Fixed\n\n- Printing works reliably.";
+
 const h = vi.hoisted(() => ({
   version: "1.5.0",
   open_external: vi.fn(),
+  fetch: vi.fn(),
 }));
 
 vi.mock("@tauri-apps/plugin-updater", () => ({
@@ -92,6 +96,9 @@ describe("update notes", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     h.version = "1.5.0";
     h.open_external.mockReset();
+    h.fetch.mockReset();
+    h.fetch.mockRejectedValue(new Error("offline"));
+    vi.stubGlobal("fetch", h.fetch);
     localStorage.clear();
     (
       window as unknown as { __TAURI_INTERNALS__?: unknown }
@@ -109,6 +116,7 @@ describe("update notes", () => {
     delete (window as unknown as { __TAURI_INTERNALS__?: unknown })
       .__TAURI_INTERNALS__;
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it("drops the unsigned manifest notes from the update check", async () => {
@@ -133,6 +141,33 @@ describe("update notes", () => {
     expect(h.open_external).toHaveBeenCalledWith(
       "https://github.com/Aster-Privacy/Aster-Mail/releases/tag/v1.5.0",
     );
+  });
+
+  it("shows the release notes from GitHub inside the card", async () => {
+    h.version = "1.5.7";
+    h.fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({ body: RELEASE_BODY }),
+    });
+    await mount();
+
+    expect(h.fetch).toHaveBeenCalledWith(
+      "https://api.github.com/repos/Aster-Privacy/Aster-Mail/releases/tags/v1.5.7",
+      expect.objectContaining({ credentials: "omit" }),
+    );
+    const whats_new = button_with("settings.updates_whats_new");
+
+    expect(whats_new?.getAttribute("aria-expanded")).toBe("false");
+    await act(async () => {
+      whats_new!.click();
+    });
+    await act(async () => {});
+
+    expect(container.textContent).toContain("Search has new filter chips.");
+    expect(container.textContent).toContain("Printing works reliably.");
+    expect(container.textContent).not.toContain("new installations");
+    expect(container.textContent).not.toContain("password");
+    expect(h.open_external).not.toHaveBeenCalled();
   });
 
   it("hides the link when the version is not a plain release number", async () => {

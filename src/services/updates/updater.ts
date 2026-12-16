@@ -61,6 +61,56 @@ export function release_notes_url(version: string): string | null {
   return `${RELEASES_URL}v${trimmed}`;
 }
 
+const RELEASE_API_URL =
+  "https://api.github.com/repos/Aster-Privacy/Aster-Mail/releases/tags/";
+const MAX_RELEASE_NOTES_LENGTH = 20000;
+const release_notes_cache = new Map<string, Promise<string | null>>();
+
+export function release_notes_api_url(version: string): string | null {
+  const trimmed = version.trim().replace(/^v/, "");
+
+  if (!RELEASE_VERSION_PATTERN.test(trimmed)) return null;
+
+  return `${RELEASE_API_URL}v${trimmed}`;
+}
+
+async function request_release_notes(url: string): Promise<string | null> {
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "application/vnd.github+json" },
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    });
+
+    if (!response.ok) return null;
+    const data = (await response.json()) as { body?: unknown };
+
+    if (typeof data.body !== "string") return null;
+
+    return data.body.slice(0, MAX_RELEASE_NOTES_LENGTH);
+  } catch {
+    return null;
+  }
+}
+
+export function fetch_release_notes(version: string): Promise<string | null> {
+  const url = release_notes_api_url(version);
+
+  if (!url) return Promise.resolve(null);
+  const cached = release_notes_cache.get(url);
+
+  if (cached) return cached;
+  const pending = request_release_notes(url).then((notes) => {
+    if (notes === null) release_notes_cache.delete(url);
+
+    return notes;
+  });
+
+  release_notes_cache.set(url, pending);
+
+  return pending;
+}
+
 export function is_desktop_runtime(): boolean {
   if (typeof window === "undefined") return false;
   const w = window as unknown as {
