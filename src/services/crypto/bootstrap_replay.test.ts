@@ -418,6 +418,64 @@ describe("session start recorded by an older client", () => {
     expect(outcome.claim).toBe("replayed");
     expect(outcome.shared).toBeNull();
   });
+
+  async function respelled_share() {
+    const respelled = await legacy_bootstrap_record_key(
+      IDENTITY,
+      opening({ header: { dh_public: ` ${DH}\n`, message_number: 7 } }),
+    );
+
+    return { f: 0, e: [{ k: respelled, m: "m2", t: NOW + 1 }] };
+  }
+
+  it("starts no session when the shared record names a different owner than this device", async () => {
+    const keys = await bootstrap_record_keys(
+      IDENTITY,
+      opening({ header: { dh_public: ` ${DH}\n`, message_number: 7 } }),
+    );
+    const outcome = claim_synced_bootstrap_record(
+      await legacy_record(opening()),
+      await respelled_share(),
+      keys!,
+      "m2",
+      NOW + 2,
+    );
+
+    expect(outcome.claim).toBe("disputed");
+    expect(outcome.changed).toBe(false);
+    expect(outcome.shared).toBeNull();
+  });
+
+  it("starts no session for the original when the shared record already names another owner", async () => {
+    const keys = await bootstrap_record_keys(IDENTITY, opening());
+    const outcome = claim_synced_bootstrap_record(
+      await legacy_record(opening()),
+      { f: 0, e: [{ k: keys![0], m: "m2", t: NOW + 1 }] },
+      keys!,
+      "m1",
+      NOW + 2,
+    );
+
+    expect(outcome.claim).toBe("disputed");
+    expect(outcome.shared).toBeNull();
+  });
+
+  it("shares this device's owner when the shared record has none", async () => {
+    const keys = await bootstrap_record_keys(IDENTITY, opening());
+    const outcome = claim_synced_bootstrap_record(
+      await legacy_record(opening()),
+      await respelled_share(),
+      keys!,
+      "m1",
+      NOW + 2,
+    );
+
+    expect(outcome.claim).toBe("same_message");
+    expect(outcome.shared).toEqual({
+      f: 0,
+      e: [{ k: keys![0], m: "m1", t: NOW + 2 }],
+    });
+  });
 });
 
 describe("bootstrap record after eviction", () => {
@@ -568,6 +626,9 @@ describe("bootstrap record shared across devices", () => {
     const outcome = claim_synced_bootstrap_record(first.record, null, "k1", "m2", NOW + 1);
 
     expect(outcome.claim).toBe("replayed");
-    expect(outcome.shared).toBeNull();
+    expect(outcome.shared).toEqual({
+      f: 0,
+      e: [{ k: "k1", m: "m1", t: NOW + 1 }],
+    });
   });
 });

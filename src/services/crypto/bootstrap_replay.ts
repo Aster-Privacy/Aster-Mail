@@ -51,7 +51,12 @@ import {
 
 import { HASH_ALG } from "@/services/crypto/constants";
 
-export type BootstrapClaim = "first" | "same_message" | "replayed" | "unknown";
+export type BootstrapClaim =
+  | "first"
+  | "same_message"
+  | "replayed"
+  | "disputed"
+  | "unknown";
 
 export interface BootstrapSeenRecord extends LaneReplayRecord {
   x?: string;
@@ -381,6 +386,21 @@ export interface SyncedBootstrapClaim extends BootstrapRecordClaim {
   shared: LaneReplayRecord | null;
 }
 
+function device_owner(
+  stored: unknown,
+  key: string,
+  legacy: readonly string[],
+): string | undefined {
+  const entries = normalize_lane_replay(stored).e;
+  const current = entries.find((entry) => entry.k === key);
+
+  if (current) return current.m;
+
+  const old_entries = entries.filter((entry) => legacy.includes(entry.k));
+
+  return owners_disagree(old_entries) ? undefined : old_entries[0]?.m;
+}
+
 export function claim_synced_bootstrap_record(
   stored: unknown,
   synced: unknown,
@@ -411,6 +431,16 @@ export function claim_synced_bootstrap_record(
     e: [{ k: key, m: owner, t: now }],
   });
   const earlier = prior ?? prior_legacy;
+  const device = device_owner(stored, key, legacy);
+
+  if (earlier && device !== undefined && earlier.m !== device) {
+    return {
+      claim: "disputed",
+      record: normalize_lane_replay(stored),
+      changed: false,
+      shared: null,
+    };
+  }
 
   if (earlier && earlier.m !== message) {
     return {
@@ -432,6 +462,8 @@ export function claim_synced_bootstrap_record(
 
   if (prior_legacy) {
     owner = prior_legacy.m;
+  } else if (!prior && device !== undefined) {
+    owner = device;
   } else if (!prior && outcome.claim === "first") {
     owner = message;
   } else if (!prior && outcome.adopted !== undefined) {

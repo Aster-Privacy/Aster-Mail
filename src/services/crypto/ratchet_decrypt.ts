@@ -2099,16 +2099,18 @@ async function decrypt_ratchet_for_recipient(
         )
       : undefined;
   const retired_key = standing_is_retired(key_standing ?? null);
+  const disputed = bootstrap_seen.claim === "disputed";
 
   if (
     ratchet_origin === "bootstrap" &&
-    loaded_snapshot &&
-    (bootstrap_seen.claim !== "first" ||
-      session_already_on_chain(loaded_snapshot, data.header.dh_public))
+    (disputed ||
+      (loaded_snapshot &&
+        (bootstrap_seen.claim !== "first" ||
+          session_already_on_chain(loaded_snapshot, data.header.dh_public))))
   ) {
     await discard_used_one_time_prekey(data);
 
-    if (bootstrap_seen.claim === "unknown") {
+    if (bootstrap_seen.claim === "unknown" || disputed) {
       record_message_sender_identity(message_key, "unverified");
       mark_unauthenticated_plaintext(plaintext, message_key);
 
