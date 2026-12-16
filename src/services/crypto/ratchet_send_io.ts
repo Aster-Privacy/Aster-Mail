@@ -22,11 +22,13 @@ import {
   account_sender_identity,
   type SenderIdentity,
 } from "./address_sender_identity";
+import { array_to_base64 } from "./base64";
 import { type DoubleRatchet } from "./double_ratchet";
 import { get_vault_from_memory } from "./memory_key_store";
 import {
   derive_conversation_id,
   get_sync_encryption_key,
+  wait_for_sync_encryption_key,
 } from "./ratchet_conversation";
 import {
   long_term_lane_allowed,
@@ -56,6 +58,7 @@ import { read_sync_floor } from "./ratchet_sync_floor";
 import {
   confirm_server_state_for_send,
   confirm_without_sync_key,
+  RatchetStateUnconfirmedError,
   type RatchetSyncKey,
   type ServerStateRead,
 } from "./ratchet_sync";
@@ -77,7 +80,19 @@ async function stored_ratchet_or_null(
 }
 
 async function local_fingerprint(ratchet: DoubleRatchet): Promise<string> {
-  return JSON.stringify((await ratchet.serialize()).state);
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(JSON.stringify((await ratchet.serialize()).state)),
+  );
+
+  return array_to_base64(new Uint8Array(digest));
+}
+
+async function needs_sync_key(conversation_id: string): Promise<boolean> {
+  return (
+    (await read_sync_floor(conversation_id)) > 0 &&
+    Boolean(await stored_ratchet_or_null(conversation_id))
+  );
 }
 
 async function sync_key_or_null(): Promise<RatchetSyncKey | null> {
@@ -92,7 +107,7 @@ export async function preflight_server_state(
   sender_email: string,
   recipients: string[],
 ): Promise<void> {
-  const sync_key = await sync_key_or_null();
+  let sync_key = await sync_key_or_null();
   const now = Date.now();
 
   for (const [id, entry] of preflight_reads) {
@@ -106,15 +121,14 @@ export async function preflight_server_state(
     );
 
     if (!sync_key) {
-      if (
-        (await read_sync_floor(conversation_id)) > 0 &&
-        (await stored_ratchet_or_null(conversation_id))
-      ) {
-        await confirm_without_sync_key(conversation_id);
-      }
+      if (!(await needs_sync_key(conversation_id))) continue;
 
-      continue;
+      sync_key = await wait_for_sync_encryption_key().catch(() => null);
+
+      if (!sync_key) throw new RatchetStateUnconfirmedError();
     }
+
+    const key = sync_key;
 
     await run_serialized_for_conversation(conversation_id, async () => {
       const local = await stored_ratchet_or_null(conversation_id);
@@ -123,7 +137,8 @@ export async function preflight_server_state(
 
       const read = await confirm_server_state_for_send(
         conversation_id,
-        sync_key,
+        key,
+        local,
       );
 
       preflight_reads.set(conversation_id, {
@@ -155,7 +170,7 @@ async function server_state_for_send(
 
   if (!sync_key) return confirm_without_sync_key(conversation_id);
 
-  return confirm_server_state_for_send(conversation_id, sync_key);
+  return confirm_server_state_for_send(conversation_id, sync_key, ratchet);
 }
 
 export async function adopt_server_state_before_send(

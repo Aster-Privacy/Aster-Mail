@@ -100,13 +100,6 @@ vi.mock("@/services/crypto/ratchet_manager", () => ({
   recipient_post_quantum_status: vi.fn(async () => "unsupported"),
 }));
 
-vi.mock("@/services/crypto/ratchet_send_io", async (import_original) => ({
-  ...(await import_original<
-    typeof import("@/services/crypto/ratchet_send_io")
-  >()),
-  preflight_server_state: vi.fn(async () => {}),
-}));
-
 vi.mock("@/utils/email_crypto", () => ({
   derive_own_public_key: vi.fn(async () => "OWN_KEY"),
 }));
@@ -121,6 +114,20 @@ import { encrypt_for_ratchet_recipient } from "@/services/crypto/ratchet_manager
 import { en } from "@/lib/i18n/translations/en";
 
 const PEER = "friend@astermail.org";
+
+async function run_timers_until_settled(task: Promise<unknown>) {
+  let settled = false;
+
+  task.then(
+    () => (settled = true),
+    () => (settled = true),
+  );
+
+  while (!settled) {
+    await new Promise((resolve) => setImmediate(resolve));
+    await vi.advanceTimersByTimeAsync(100);
+  }
+}
 
 function send(): Promise<unknown> {
   return encrypt_for_recipients(
@@ -218,7 +225,7 @@ describe("the legacy key fallback for a peer the sender already knows", () => {
   });
 
   it("waits and retries the ratchet when another tab holds its lock", async () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     vi.mocked(encrypt_for_ratchet_recipient)
       .mockClear()
       .mockRejectedValueOnce(new CrossTabLockTimeoutError());
@@ -226,7 +233,7 @@ describe("the legacy key fallback for a peer the sender already knows", () => {
     try {
       const sent = send();
 
-      await vi.runAllTimersAsync();
+      await run_timers_until_settled(sent);
       await expect(sent).resolves.toMatchObject({ is_encrypted: true });
       expect(encrypt_for_ratchet_recipient).toHaveBeenCalledTimes(2);
     } finally {
@@ -235,7 +242,7 @@ describe("the legacy key fallback for a peer the sender already knows", () => {
   });
 
   it("stops with a readable error and no legacy key when the lock never frees", async () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     vi.mocked(encrypt_for_ratchet_recipient)
       .mockClear()
       .mockRejectedValue(new CrossTabLockTimeoutError());
@@ -244,7 +251,7 @@ describe("the legacy key fallback for a peer the sender already knows", () => {
       const sent = send();
 
       sent.catch(() => undefined);
-      await vi.runAllTimersAsync();
+      await run_timers_until_settled(sent);
       await expect(sent).rejects.toMatchObject({
         message: en.common.something_went_wrong_try_again,
       });

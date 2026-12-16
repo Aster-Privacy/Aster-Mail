@@ -28,13 +28,17 @@ import {
 } from "./crypto/ratchet_sync";
 import { SendError } from "./send_queue_types";
 import { BundleUnreadableError } from "./crypto/bundle_decode";
+import { CrossTabLockTimeoutError } from "./crypto/ratchet_cross_tab_lock";
+import { StaleRatchetStateError } from "./crypto/ratchet_state_revision";
 
 const h = vi.hoisted(() => ({
   pgp_calls: [] as string[][],
   ratchet_for: [] as string[],
   preflight_calls: [] as string[][],
   preflight_error: null as Error | null,
+  preflight_failures: [] as Error[],
   ratchet_error: null as Error | null,
+  ratchet_failures: [] as Error[],
 }));
 
 const FIRST = "first@astermail.org";
@@ -44,6 +48,9 @@ vi.mock("./crypto/ratchet_send_io", () => ({
   preflight_server_state: async (sender: string, recipients: string[]) => {
     h.preflight_calls.push([sender, ...recipients]);
 
+    const queued = h.preflight_failures.shift();
+
+    if (queued) throw queued;
     if (h.preflight_error) throw h.preflight_error;
   },
 }));
@@ -126,6 +133,9 @@ vi.mock("./crypto/ratchet_manager", async () => {
     ) => {
       h.ratchet_for.push(recipient);
 
+      const queued = h.ratchet_failures.shift();
+
+      if (queued) throw queued;
       if (h.ratchet_error) throw h.ratchet_error;
 
       return { recipient };
@@ -159,7 +169,51 @@ describe("a send whose conversation state cannot be confirmed", () => {
     h.ratchet_for = [];
     h.preflight_calls = [];
     h.preflight_error = null;
+    h.preflight_failures = [];
     h.ratchet_error = null;
+    h.ratchet_failures = [];
+  });
+
+  it("waits and checks again when another tab holds the conversation lock", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    h.preflight_failures = [new CrossTabLockTimeoutError()];
+
+    try {
+      const sent = encrypt_for_recipients(
+        "body",
+        [FIRST],
+        "me@astermail.org",
+        issue_post_quantum_grant([], {}),
+      );
+
+      await vi.runAllTimersAsync();
+      await expect(sent).resolves.toMatchObject({ is_encrypted: true });
+      expect(h.preflight_calls).toHaveLength(2);
+      expect(h.pgp_calls).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("seals again instead of falling back when the saved state changed underneath", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    h.ratchet_failures = [new StaleRatchetStateError()];
+
+    try {
+      const sent = encrypt_for_recipients(
+        "body",
+        [FIRST],
+        "me@astermail.org",
+        issue_post_quantum_grant([], {}),
+      );
+
+      await vi.runAllTimersAsync();
+      await expect(sent).resolves.toMatchObject({ is_encrypted: true });
+      expect(h.ratchet_for.filter((r) => r === FIRST)).toHaveLength(2);
+      expect(h.pgp_calls).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it.each([

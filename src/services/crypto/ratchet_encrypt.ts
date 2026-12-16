@@ -84,7 +84,7 @@ import {
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
-import { sync_ratchet_to_server } from "./ratchet_sync";
+import { StaleRatchetStateError, sync_ratchet_to_server } from "./ratchet_sync";
 import {
   KeyPinUnavailableError,
   LaneKeyRecordRefusedError,
@@ -995,6 +995,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       err instanceof RecipientKeyUntrustedError ||
       err instanceof KeyPinUnavailableError ||
       err instanceof RatchetLookupUnavailableError ||
+      err instanceof StaleRatchetStateError ||
       is_crypto_module_load_error(err)
     ) {
       throw err;

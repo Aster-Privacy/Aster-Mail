@@ -924,6 +924,7 @@ export async function load_ratchet_for_merge(
 export async function confirm_server_state_for_send(
   conversation_id: string,
   encryption_key: RatchetSyncKey,
+  ratchet: DoubleRatchet,
 ): Promise<ServerStateRead | null> {
   if ((await read_sync_floor(conversation_id)) === 0) {
     try {
@@ -948,7 +949,7 @@ export async function confirm_server_state_for_send(
       error instanceof RatchetStateRetiredKeyError ||
       (error instanceof RatchetStateRefusedError && error.own_pending_write)
     ) {
-      return reupload_before_send(conversation_id, encryption_key);
+      return reupload_before_send(ratchet, encryption_key);
     }
 
     throw new RatchetStateUnconfirmedError();
@@ -970,20 +971,16 @@ export async function confirm_without_sync_key(
 }
 
 async function reupload_before_send(
-  conversation_id: string,
+  ratchet: DoubleRatchet,
   encryption_key: RatchetSyncKey,
 ): Promise<ServerStateRead> {
-  const local = await load_ratchet_state(conversation_id).catch(() => null);
-
-  if (!local) throw new RatchetStateUnconfirmedError();
-
   try {
-    await sync_ratchet_to_server(local, encryption_key);
+    await sync_ratchet_to_server(ratchet, encryption_key);
   } catch {
     throw new RatchetStateUnconfirmedError();
   }
 
-  return { state: await local.serialize(), versioned: true };
+  return { state: await ratchet.serialize(), versioned: true };
 }
 
 async function load_listed_ratchet_state(
@@ -1239,3 +1236,5 @@ export async function derive_ratchet_sync_key(
     user_id,
   };
 }
+
+export { StaleRatchetStateError } from "./ratchet_state_revision";

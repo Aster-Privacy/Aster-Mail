@@ -497,10 +497,12 @@ export async function encrypt_for_recipients(
     const ratchet_sender = await resolve_ratchet_sender(sender_email);
 
     try {
-      await preflight_server_state(ratchet_sender, [
-        ...internal_recipients,
-        ratchet_sender,
-      ]);
+      await retry_on_ratchet_lock_timeout(() =>
+        preflight_server_state(ratchet_sender, [
+          ...internal_recipients,
+          ratchet_sender,
+        ]),
+      );
     } catch (err) {
       throw map_ratchet_error(err);
     }

@@ -44,6 +44,7 @@ vi.mock("@/services/api/client", () => ({
 
 vi.mock("./ratchet_conversation", () => ({
   get_sync_encryption_key: vi.fn(),
+  wait_for_sync_encryption_key: vi.fn(),
   derive_conversation_id: vi.fn(async (a: string, b: string) =>
     [a, b].sort().join("|"),
   ),
@@ -74,7 +75,10 @@ vi.mock("./ratchet_sync_counter", () => ({
 }));
 
 import * as send_io from "./ratchet_send_io";
-import { get_sync_encryption_key } from "./ratchet_conversation";
+import {
+  get_sync_encryption_key,
+  wait_for_sync_encryption_key,
+} from "./ratchet_conversation";
 import { vault_requires_bound_state } from "./ratchet_sync_format";
 import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import { type RatchetSyncKey } from "./ratchet_sync";
@@ -194,6 +198,9 @@ async function android_copy(key: RatchetSyncKey, conversation_id: string) {
 
 function local_ratchet(conversation_id = conv) {
   return {
+    get_conversation_id: () => conversation_id,
+    mark_synced: vi.fn(),
+    advance_send_chain_to: vi.fn(),
     serialize: vi.fn(async () => ({
       state: ratchet_state(9),
       conversation_id,
@@ -219,6 +226,7 @@ describe("adopting the synced state before a send", () => {
     mock_put.mockReset();
     vi.mocked(save_ratchet_state).mockClear();
     vi.mocked(get_sync_encryption_key).mockResolvedValue(key);
+    vi.mocked(wait_for_sync_encryption_key).mockResolvedValue(null);
     conv_counter += 1;
     conv = `conv-${conv_counter}`;
   });
@@ -315,7 +323,6 @@ describe("adopting the synced state before a send", () => {
     it("repeats this device's failed upload before it sends", async () => {
       counters.set(RATCHET_SYNC_SEALED_PREFIX + conv, 6);
       mock_get.mockResolvedValue(await server_copy(key, conv, 5));
-      uploadable.set(conv, stored_ratchet(conv));
       mock_put.mockResolvedValue({ data: { state_version: 7 } });
 
       const ratchet = local_ratchet();
@@ -324,6 +331,23 @@ describe("adopting the synced state before a send", () => {
 
       expect(mock_put).toHaveBeenCalledTimes(1);
       expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    });
+
+    it("uploads the state the send holds rather than a second loaded copy", async () => {
+      const other = stored_ratchet(conv);
+
+      counters.set(RATCHET_SYNC_SEALED_PREFIX + conv, 6);
+      mock_get.mockResolvedValue(await server_copy(key, conv, 5));
+      uploadable.set(conv, other);
+      mock_put.mockResolvedValue({ data: { state_version: 7 } });
+
+      const ratchet = local_ratchet();
+
+      await send_io.adopt_server_state_before_send(conv, ratchet);
+
+      expect(mock_put).toHaveBeenCalledTimes(1);
+      expect(other.serialize).not.toHaveBeenCalled();
+      expect(save_ratchet_state).not.toHaveBeenCalledWith(other);
     });
 
     it("fails the send when the only copy is sealed under a retired key", async () => {
@@ -355,7 +379,6 @@ describe("adopting the synced state before a send", () => {
           encrypted_state: array_to_base64(new Uint8Array(64)),
         },
       });
-      uploadable.set(conv, stored_ratchet(conv));
       mock_put.mockResolvedValue({ data: { state_version: 6 } });
 
       const ratchet = local_ratchet();
@@ -486,6 +509,21 @@ describe("adopting the synced state before a send", () => {
       await expect(
         send_io.preflight_server_state("me@x", ["a@x"]),
       ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+    });
+
+    it("waits for the sync key after unlock before it fails the check", async () => {
+      const ok = "a@x|me@x";
+
+      stored.add(ok);
+      floors.set(ok, 2);
+      vi.mocked(get_sync_encryption_key).mockResolvedValue(null);
+      vi.mocked(wait_for_sync_encryption_key).mockResolvedValue(key);
+      mock_get.mockResolvedValue(await server_copy(key, ok, 2));
+
+      await expect(
+        send_io.preflight_server_state("me@x", ["a@x"]),
+      ).resolves.toBeUndefined();
+      expect(mock_get).toHaveBeenCalledTimes(1);
     });
 
     it("keeps a newer state from another send while it repeats a failed upload", async () => {

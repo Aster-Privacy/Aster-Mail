@@ -46,7 +46,38 @@ const h = vi.hoisted(() => ({
   server_state: null as ServerStateRecord | null,
   serve_state: true,
   accept_writes: true,
+  failed_writes: 0,
+  retired_cipher: null as Uint8Array | null,
+  retired_plaintext: null as Uint8Array | null,
 }));
+
+vi.mock("@/services/crypto/legacy_keks", async (import_original) => {
+  const original =
+    await import_original<typeof import("@/services/crypto/legacy_keks")>();
+
+  return {
+    ...original,
+    decrypt_with_legacy_derived_keys: vi.fn(
+      async (
+        ...args: Parameters<typeof original.decrypt_with_legacy_derived_keys>
+      ) => {
+        const bytes = new Uint8Array(args[1] as ArrayBuffer);
+        const cipher = h.retired_cipher;
+
+        if (
+          cipher &&
+          h.retired_plaintext &&
+          bytes.length === cipher.length &&
+          bytes.every((value, index) => value === cipher[index])
+        ) {
+          return h.retired_plaintext.slice().buffer;
+        }
+
+        return original.decrypt_with_legacy_derived_keys(...args);
+      },
+    ),
+  };
+});
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_cleared: () => () => {},
@@ -112,6 +143,12 @@ vi.mock("@/services/api/client", () => ({
           return { error: "Unavailable", status: 503 };
         }
 
+        if (url.includes("/state") && h.failed_writes > 0) {
+          h.failed_writes -= 1;
+
+          return { error: "Conflict", status: 409 };
+        }
+
         if (url.includes("/state") && body?.encrypted_state) {
           const state_version = (h.server_state?.state_version ?? 0) + 1;
 
@@ -166,6 +203,9 @@ import {
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
 import { RatchetLookupUnavailableError } from "@/services/crypto/ratchet_lookup_outcome";
+import { derive_conversation_id } from "@/services/crypto/ratchet_conversation";
+import { load_ratchet_state } from "@/services/crypto/ratchet_state_store";
+import { array_to_base64 } from "@/services/crypto/base64";
 
 const SENDER = "sender@astermail.org";
 const RECIPIENT = "recipient@astermail.org";
@@ -243,6 +283,9 @@ describe("multi-device send collision avoidance", () => {
     h.server_state = null;
     h.serve_state = true;
     h.accept_writes = true;
+    h.failed_writes = 0;
+    h.retired_cipher = null;
+    h.retired_plaintext = null;
   });
 
   it("a stale device adopts the synced send chain instead of reusing a message key", async () => {
@@ -313,5 +356,34 @@ describe("multi-device send collision avoidance", () => {
         sender_vault,
       ),
     ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+  });
+
+  it("stays on the encrypted path when another device left a copy under a retired key", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+
+    await send("first", sender_vault);
+
+    const conversation_id = await derive_conversation_id(SENDER, RECIPIENT);
+    const local = await load_ratchet_state(conversation_id);
+    const cipher = crypto.getRandomValues(new Uint8Array(96));
+
+    h.retired_cipher = cipher;
+    h.retired_plaintext = new TextEncoder().encode(
+      JSON.stringify(await local!.serialize()),
+    );
+    h.server_state = {
+      encrypted_state: array_to_base64(cipher),
+      state_nonce: array_to_base64(crypto.getRandomValues(new Uint8Array(12))),
+      state_version: (h.server_state?.state_version ?? 1) + 1,
+    };
+    h.failed_writes = 1;
+
+    const second = await send("second", sender_vault);
+
+    expect(second.data.header.message_number).toBe(1);
+    expect(h.server_state?.encrypted_state).not.toBe(array_to_base64(cipher));
   });
 });
