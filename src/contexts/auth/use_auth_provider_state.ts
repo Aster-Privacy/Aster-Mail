@@ -283,6 +283,7 @@ export function use_auth_provider_state() {
       if (switch_in_flight.current) return;
       switch_in_flight.current = true;
       session_expired_muted_until.current = Date.now() + 30000;
+      let end_account_transition = (): void => {};
 
       try {
         const accounts = await get_all_accounts();
@@ -341,7 +342,7 @@ export function use_auth_provider_state() {
           : null;
 
         let switched: Awaited<ReturnType<typeof storage_switch_account>>;
-        const end_account_transition = begin_account_transition();
+        end_account_transition = begin_account_transition();
 
         try {
           set_is_adding_account(true);
@@ -366,7 +367,6 @@ export function use_auth_provider_state() {
 
           switched = await storage_switch_account(target.id);
         } catch (e) {
-          end_account_transition();
           if (shared_switch) end_shared_sign_in(target.id, switch_mark);
           throw e;
         }
@@ -500,6 +500,7 @@ export function use_auth_provider_state() {
         }));
         begin_account_reauth(target, previous_account_id);
       } finally {
+        end_account_transition();
         switch_in_flight.current = false;
         session_expired_muted_until.current = Date.now() + 5000;
       }

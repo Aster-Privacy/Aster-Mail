@@ -1204,6 +1204,7 @@ export function use_auth_account_state() {
 
       let shared_sign_in_open = shared_sign_in !== null;
       const close_shared_sign_in = (): void => {
+        end_account_transition();
         if (!shared_sign_in_open) return;
         shared_sign_in_open = false;
         end_shared_sign_in(user.id, shared_sign_in?.mark);
@@ -1247,8 +1248,8 @@ export function use_auth_account_state() {
           );
           await store_vault_in_memory(vault, passphrase, user.id);
           api_client.set_expected_user_id(user.id);
-          end_account_transition();
           ensure_level2_storage(user.id);
+          end_account_transition();
           if (!same_session) forget_reported_capability(user.id);
           record_password_strength_from_input(passphrase);
 
@@ -1394,7 +1395,6 @@ export function use_auth_account_state() {
             ),
           );
       } finally {
-        end_account_transition();
         close_shared_sign_in();
       }
     },
