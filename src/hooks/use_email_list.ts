@@ -88,6 +88,13 @@ import {
 import { use_online_status } from "@/hooks/use_online_status";
 import { request_cache } from "@/services/api/request_cache";
 import { ignore_error } from "@/lib/ignore_error";
+import { subscribe_index_refresh } from "@/hooks/use_search/progress";
+import { cached_index } from "@/hooks/use_search/index_cache";
+import {
+  start_sorted_index_sync,
+  track_sort_changes_for,
+} from "@/services/mail_sort/index_sync";
+import { is_index_sortable_view } from "@/services/mail_sort/view_membership";
 
 export type { UseEmailListReturn } from "./email_list_types";
 
@@ -283,6 +290,8 @@ export function use_email_list(
     read_filter === "all" ? current_view : `${current_view}#${read_filter}`;
   const is_read_param =
     read_filter === "all" ? undefined : read_filter === "read";
+  const sort_field = preferences.inbox_sort_field ?? "date";
+  const categories_enabled = preferences.inbox_categories_enabled !== false;
   const read_filter_ref = useRef(read_filter);
 
   read_filter_ref.current = read_filter;
@@ -445,6 +454,10 @@ export function use_email_list(
     owner: user?.email || "",
     signature: `${(preferences.conversation_grouping ?? true) ? "g1" : "g0"}|${
       preferences.inbox_sort_order ?? "newest_first"
+    }${
+      sort_field === "date"
+        ? ""
+        : `|${sort_field}|${categories_enabled ? "c1" : "c0"}`
     }`,
     format_options,
   };
@@ -593,7 +606,7 @@ export function use_email_list(
                 return { ...prev, emails: surviving };
               });
             },
-            { is_read: is_read_param },
+            { is_read: is_read_param, sort_field, categories_enabled },
           );
 
         const load_page_in_time = () =>
@@ -763,7 +776,7 @@ export function use_email_list(
                   preferences.conversation_grouping ?? true,
                   preferences.inbox_sort_order ?? "newest_first",
                   undefined,
-                  { is_read: is_read_param },
+                  { is_read: is_read_param, sort_field, categories_enabled },
                 ),
             }).then((prefetched) => {
               if (
@@ -809,6 +822,8 @@ export function use_email_list(
       user?.email,
       preferences.conversation_grouping,
       preferences.inbox_sort_order,
+      sort_field,
+      categories_enabled,
     ],
   );
 
@@ -881,7 +896,12 @@ export function use_email_list(
         preferences.conversation_grouping ?? true,
         preferences.inbox_sort_order ?? "newest_first",
         undefined,
-        { reuse_known_envelopes: true, is_read: is_read_param },
+        {
+          reuse_known_envelopes: true,
+          is_read: is_read_param,
+          sort_field,
+          categories_enabled,
+        },
       );
 
       if (signal.aborted || !result || committed_view_ref.current !== list_key)
@@ -963,9 +983,48 @@ export function use_email_list(
     page_size,
     preferences.conversation_grouping,
     preferences.inbox_sort_order,
+    sort_field,
+    categories_enabled,
   ]);
 
   silent_fetch_ref.current = silent_fetch;
+
+  const sorts_from_index =
+    sort_field !== "date" &&
+    is_mail_view &&
+    is_read_param === undefined &&
+    is_index_sortable_view(current_view, { categories_enabled });
+
+  useEffect(() => {
+    if (user?.email) track_sort_changes_for(user.email);
+  }, [user?.email]);
+
+  useEffect(() => {
+    if (!sorts_from_index || !user?.email) return;
+
+    const user_email = user.email;
+    const finished_index_key = () => {
+      const index = cached_index;
+
+      return index && index.user_email === user_email && index.complete
+        ? index.built_at
+        : null;
+    };
+    let last_key = finished_index_key();
+    const stop_sync = start_sorted_index_sync(user_email);
+    const stop_refresh = subscribe_index_refresh(() => {
+      const key = finished_index_key();
+
+      if (key === null || key === last_key) return;
+      last_key = key;
+      void silent_fetch_ref.current?.();
+    });
+
+    return () => {
+      stop_refresh();
+      stop_sync();
+    };
+  }, [sorts_from_index, user?.email]);
 
   const load_more = useCallback(async (): Promise<void> => {
     if (!is_mail_view || !has_passphrase_in_memory()) return;
@@ -1005,7 +1064,7 @@ export function use_email_list(
         preferences.conversation_grouping ?? true,
         preferences.inbox_sort_order ?? "newest_first",
         undefined,
-        { is_read: is_read_param },
+        { is_read: is_read_param, sort_field, categories_enabled },
       );
 
       if (
@@ -1063,6 +1122,8 @@ export function use_email_list(
     page_size,
     preferences.conversation_grouping,
     preferences.inbox_sort_order,
+    sort_field,
+    categories_enabled,
     state.has_more,
     state.is_loading_more,
   ]);
@@ -1121,16 +1182,21 @@ export function use_email_list(
     }
   }, [preferences.conversation_grouping, refresh]);
 
-  const prev_sort_order_ref = useRef(preferences.inbox_sort_order);
+  const sort_signature = `${preferences.inbox_sort_order}|${sort_field}${
+    sort_field === "date" ? "" : categories_enabled ? "|c1" : "|c0"
+  }`;
+  const prev_sort_order_ref = useRef<string>(sort_signature);
 
   useEffect(() => {
-    if (prev_sort_order_ref.current !== preferences.inbox_sort_order) {
-      prev_sort_order_ref.current = preferences.inbox_sort_order;
+    const signature = sort_signature;
+
+    if (prev_sort_order_ref.current !== signature) {
+      prev_sort_order_ref.current = signature;
       invalidate_mail_cache();
       clear_preload_cache();
       refresh();
     }
-  }, [preferences.inbox_sort_order, refresh]);
+  }, [sort_signature, refresh]);
 
   useEffect(() => {
     mounted_ref.current = true;
@@ -1196,6 +1262,8 @@ export function use_email_list(
       format_options,
       conversation_grouping: preferences.conversation_grouping ?? true,
       sort_order: preferences.inbox_sort_order ?? "newest_first",
+      sort_field,
+      categories_enabled,
       page_size,
     });
   }, [
@@ -1205,6 +1273,8 @@ export function use_email_list(
     format_options,
     preferences.conversation_grouping,
     preferences.inbox_sort_order,
+    sort_field,
+    categories_enabled,
     page_size,
   ]);
 

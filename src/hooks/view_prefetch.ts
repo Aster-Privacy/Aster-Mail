@@ -30,6 +30,7 @@ import { drop_removed_after } from "@/services/removed_items";
 import { apply_flag_intents } from "@/services/read_intent";
 import { has_passphrase_in_memory } from "@/services/crypto/memory_key_store";
 import { ignore_error } from "@/lib/ignore_error";
+import { type InboxSortField } from "@/services/api/preferences";
 
 export const PREFETCH_VIEWS: readonly string[] = [
   "sent",
@@ -54,6 +55,8 @@ export interface ViewPrefetchContext {
   format_options: FormatOptions;
   conversation_grouping: boolean;
   sort_order: "newest_first" | "oldest_first";
+  sort_field?: InboxSortField;
+  categories_enabled?: boolean;
   page_size: number;
 }
 
@@ -69,6 +72,8 @@ function same_context(a: ViewPrefetchContext, b: ViewPrefetchContext): boolean {
     a.format_options === b.format_options &&
     a.conversation_grouping === b.conversation_grouping &&
     a.sort_order === b.sort_order &&
+    a.sort_field === b.sort_field &&
+    a.categories_enabled === b.categories_enabled &&
     a.page_size === b.page_size
   );
 }
@@ -119,6 +124,11 @@ async function run_prefetch(
       0,
       ctx.conversation_grouping,
       ctx.sort_order,
+      undefined,
+      {
+        sort_field: ctx.sort_field,
+        categories_enabled: ctx.categories_enabled,
+      },
     );
 
     if (!result || controller.signal.aborted) return false;

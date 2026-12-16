@@ -92,6 +92,15 @@ export function sanitize_notification_content(
   return value === "sender_only" || value === "hidden" ? value : "full";
 }
 
+export type InboxSortField = "date" | "sender" | "subject" | "size";
+
+const INBOX_SORT_FIELDS: readonly InboxSortField[] = [
+  "date",
+  "sender",
+  "subject",
+  "size",
+];
+
 export interface UserPreferences {
   theme: "light" | "dark" | "system";
   language: string;
@@ -282,6 +291,7 @@ export interface UserPreferences {
   conversation_grouping: boolean;
   conversation_order: "asc" | "desc";
   inbox_sort_order: "newest_first" | "oldest_first";
+  inbox_sort_field: InboxSortField;
   inbox_categories_enabled: boolean;
   enabled_categories: string[];
   custom_categories: CustomCategoryRule[];
@@ -1032,6 +1042,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   conversation_grouping: true,
   conversation_order: "asc",
   inbox_sort_order: "newest_first",
+  inbox_sort_field: "date",
   inbox_categories_enabled: true,
   enabled_categories: [...DEFAULT_ENABLED_CATEGORIES],
   custom_categories: [],
@@ -1301,6 +1312,10 @@ export function build_merged_preferences(
   merged.sidebar_folders_show_all = merged.sidebar_folders_show_all === true;
   merged.sidebar_labels_show_all = merged.sidebar_labels_show_all === true;
   merged.sidebar_aliases_show_all = merged.sidebar_aliases_show_all === true;
+
+  if (!INBOX_SORT_FIELDS.includes(merged.inbox_sort_field)) {
+    merged.inbox_sort_field = DEFAULT_PREFERENCES.inbox_sort_field;
+  }
 
   if (
     merged.inbox_sort_order !== "newest_first" &&

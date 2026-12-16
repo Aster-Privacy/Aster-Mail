@@ -60,9 +60,7 @@ export function FilterDropdown({
   alias_direction,
 }: FilterDropdownProps) {
   const { t } = use_i18n();
-  const { preferences, update_preference, update_preferences } =
-    use_preferences();
-  const sort_order = preferences.inbox_sort_order ?? "newest_first";
+  const { preferences, update_preferences } = use_preferences();
   const reading_pane = active_reading_pane(preferences);
 
   return (
@@ -112,28 +110,6 @@ export function FilterDropdown({
             )}
           </span>
           {t("mail.with_attachments")}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuLabel>{t("mail.sort_by")}</DropdownMenuLabel>
-        <DropdownMenuItem
-          onClick={() =>
-            update_preference("inbox_sort_order", "newest_first", true)
-          }
-        >
-          <span className="w-4 me-2">
-            {sort_order === "newest_first" && <CheckIcon className="w-4 h-4" />}
-          </span>
-          {t("mail.newest_first")}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() =>
-            update_preference("inbox_sort_order", "oldest_first", true)
-          }
-        >
-          <span className="w-4 me-2">
-            {sort_order === "oldest_first" && <CheckIcon className="w-4 h-4" />}
-          </span>
-          {t("mail.oldest_first")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuLabel>

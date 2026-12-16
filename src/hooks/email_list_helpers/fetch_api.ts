@@ -33,6 +33,7 @@ import {
 } from "./decrypt_cache";
 import { should_keep_email_in_view } from "./display";
 import { group_emails_by_thread, sort_emails_by_timestamp } from "./grouping";
+import { fetch_index_sorted_page } from "./index_sorted_page";
 import { mail_to_email_safe, type ListBodySummary } from "./mapping";
 import {
   build_list_page_params,
@@ -44,6 +45,8 @@ import {
 } from "./views";
 
 import { classify } from "@/services/mail_categorizer";
+import { type InboxSortField } from "@/services/api/preferences";
+import { is_index_sortable_view } from "@/services/mail_sort/view_membership";
 import { is_primary_locked_sender } from "@/services/learned_sender_gate";
 import {
   list_mail_items,
@@ -77,6 +80,8 @@ const ENVELOPE_BATCH_SIZE = 100;
 export interface FetchMailOptions {
   reuse_known_envelopes?: boolean;
   is_read?: boolean;
+  sort_field?: InboxSortField;
+  categories_enabled?: boolean;
 }
 
 async function list_reusing_known_envelopes(
@@ -165,6 +170,31 @@ export async function fetch_mail_from_api(
 } | null> {
   const should_group =
     conversation_grouping && view !== "scheduled" && view !== "snoozed";
+  const sort_field = options.sort_field ?? "date";
+
+  if (
+    sort_field !== "date" &&
+    options.is_read === undefined &&
+    is_index_sortable_view(view, {
+      categories_enabled: options.categories_enabled !== false,
+    })
+  ) {
+    const sorted = await fetch_index_sorted_page(
+      view,
+      signal,
+      format_options,
+      user_email,
+      limit,
+      offset ?? 0,
+      should_group,
+      sort_field,
+      sort_order,
+    );
+
+    if (sorted !== "unavailable") return sorted;
+    if ((offset ?? 0) > 0) return null;
+  }
+
   const order = sort_order === "oldest_first" ? "asc" : "desc";
   const category_index_module =
     view === "inbox" ? await import("@/services/category_index") : null;
