@@ -964,6 +964,7 @@ export async function confirm_server_state_for_send(
     return read_unconfirmed_conversation(
       conversation_id,
       encryption_key,
+      ratchet,
       sealed === 0,
     );
   }
@@ -975,16 +976,7 @@ export async function confirm_server_state_for_send(
   try {
     read = await load_ratchet_for_merge(conversation_id, encryption_key);
   } catch (error) {
-    if (error instanceof RatchetLookupUnavailableError) throw error;
-    if (error instanceof RatchetStateLegacyCopyError) return null;
-    if (
-      error instanceof RatchetStateRetiredKeyError ||
-      (error instanceof RatchetStateRefusedError && error.own_pending_write)
-    ) {
-      return reupload_before_send(ratchet, encryption_key);
-    }
-
-    throw new RatchetStateUnconfirmedError();
+    return settle_confirm_error(error, ratchet, encryption_key);
   }
 
   if (!read) throw new RatchetStateMissingError();
@@ -992,11 +984,29 @@ export async function confirm_server_state_for_send(
   return read;
 }
 
+async function settle_confirm_error(
+  error: unknown,
+  ratchet: DoubleRatchet,
+  encryption_key: RatchetSyncKey,
+): Promise<ServerStateRead | null> {
+  if (error instanceof RatchetLookupUnavailableError) throw error;
+  if (error instanceof RatchetStateLegacyCopyError) return null;
+  if (
+    error instanceof RatchetStateRetiredKeyError ||
+    (error instanceof RatchetStateRefusedError && error.own_pending_write)
+  ) {
+    return reupload_before_send(ratchet, encryption_key);
+  }
+
+  throw new RatchetStateUnconfirmedError();
+}
+
 const UNCONFIRMED_LOOKUP_RETRY_DELAYS_MS = [250, 750];
 
 async function read_unconfirmed_conversation(
   conversation_id: string,
   encryption_key: RatchetSyncKey,
+  ratchet: DoubleRatchet,
   never_uploaded: boolean,
 ): Promise<ServerStateRead | null> {
   if (!never_uploaded) not_found_cache.delete(conversation_id);
@@ -1005,7 +1015,11 @@ async function read_unconfirmed_conversation(
     try {
       return await load_ratchet_for_merge(conversation_id, encryption_key);
     } catch (error) {
-      if (!(error instanceof RatchetLookupUnavailableError)) return null;
+      if (!(error instanceof RatchetLookupUnavailableError)) {
+        if (never_uploaded) return null;
+
+        return settle_confirm_error(error, ratchet, encryption_key);
+      }
       if (delay === null) {
         if (never_uploaded) return null;
         throw error;

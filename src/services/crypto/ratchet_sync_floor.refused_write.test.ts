@@ -20,11 +20,13 @@
 //
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+type Vault = { ratchet_sync_floors: Record<string, number> };
+
 const vault = vi.hoisted(() => ({
-  current: { ratchet_sync_floors: {} } as {
-    ratchet_sync_floors: Record<string, number>;
-  },
+  current: { ratchet_sync_floors: {} } as Vault | null,
   owner: "account-a" as string | null,
+  refuse_writes: true,
+  writes: 0,
   cleared: [] as ((event: { same_owner: boolean }) => void)[],
 }));
 
@@ -39,8 +41,10 @@ vi.mock("./memory_key_store", () => ({
 }));
 
 vi.mock("./vault_cas_write", () => ({
-  write_vault_merged: vi.fn(async () => {
-    throw new Error("vault write refused");
+  write_vault_merged: vi.fn(async ({ next }: { next: Vault }) => {
+    vault.writes += 1;
+    if (vault.refuse_writes) throw new Error("vault write refused");
+    vault.current = next;
   }),
 }));
 
@@ -54,18 +58,43 @@ vi.mock("./ratchet_sync_counter", () => ({
 
 import {
   flush_vault_sync_floors,
+  forget_held_sync_floors,
   raise_sync_floor,
   read_known_sync_floor,
   read_sync_floor,
 } from "./ratchet_sync_floor";
 
-function clear_vault(same_owner: boolean): void {
-  for (const callback of vault.cleared) callback({ same_owner });
+const vaults = new Map<string, Vault>();
+
+function vault_for(owner: string): Vault {
+  let held = vaults.get(owner);
+
+  if (!held) {
+    held = { ratchet_sync_floors: {} };
+    vaults.set(owner, held);
+  }
+
+  return held;
+}
+
+function clear_vault_like_the_app(): void {
+  vault.current = null;
+  vault.owner = null;
+  for (const callback of vault.cleared) callback({ same_owner: false });
+}
+
+function unlock(owner: string): void {
+  vault.owner = owner;
+  vault.current = vault_for(owner);
 }
 
 describe("the sync floor when its writes are refused", () => {
   beforeEach(() => {
-    vault.owner = "account-a";
+    forget_held_sync_floors();
+    vaults.clear();
+    vault.refuse_writes = true;
+    vault.writes = 0;
+    unlock("account-a");
   });
 
   it("keeps the raised floor after the vault refuses it", async () => {
@@ -85,33 +114,52 @@ describe("the sync floor when its writes are refused", () => {
     expect(await read_sync_floor("conv-later")).toBe(3);
   });
 
-  it("holds a refused floor only for the account that raised it", async () => {
+  it("keeps a refused floor across a lock or a session timeout", async () => {
+    await raise_sync_floor("conv-locked", 6);
+    await flush_vault_sync_floors();
+
+    clear_vault_like_the_app();
+    unlock("account-a");
+
+    expect(await read_sync_floor("conv-locked")).toBe(6);
+    expect(await read_known_sync_floor("conv-locked")).toBe(6);
+  });
+
+  it("keeps each account's floor across an account switch", async () => {
     await raise_sync_floor("conv-owned", 5);
     await flush_vault_sync_floors();
 
-    vault.owner = "account-b";
+    clear_vault_like_the_app();
+    unlock("account-b");
 
     expect(await read_sync_floor("conv-owned")).toBe(0);
     expect(await read_known_sync_floor("conv-owned")).toBe(0);
 
-    vault.owner = "account-a";
+    clear_vault_like_the_app();
+    unlock("account-a");
 
     expect(await read_sync_floor("conv-owned")).toBe(5);
   });
 
-  it("forgets held floors on sign-out or an account switch but not on a lock", async () => {
-    await raise_sync_floor("conv-session", 6);
+  it("retries an unwritten floor on a flush with nothing new pending", async () => {
+    await raise_sync_floor("conv-retry", 7);
     await flush_vault_sync_floors();
 
-    expect(vault.cleared.length).toBeGreaterThan(0);
+    expect(vault.writes).toBe(1);
 
-    clear_vault(true);
+    vault.refuse_writes = false;
+    await flush_vault_sync_floors();
 
-    expect(await read_sync_floor("conv-session")).toBe(6);
+    expect(vault.writes).toBe(2);
+    expect(vault.current?.ratchet_sync_floors["conv-retry"]).toBe(7);
+  });
 
-    clear_vault(false);
+  it("forgets held floors on sign-out", async () => {
+    await raise_sync_floor("conv-signed-out", 8);
+    await flush_vault_sync_floors();
 
-    expect(await read_sync_floor("conv-session")).toBe(0);
-    expect(await read_known_sync_floor("conv-session")).toBe(0);
+    forget_held_sync_floors();
+
+    expect(await read_sync_floor("conv-signed-out")).toBe(0);
   });
 });

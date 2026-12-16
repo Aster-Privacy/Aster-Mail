@@ -478,6 +478,55 @@ describe("multi-device send collision avoidance", () => {
     ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
   });
 
+  it("fails closed on a refused lookup once this device has tried to upload its state", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+    h.accept_writes = false;
+
+    await send("first", sender_vault);
+    h.state_lookup_status = 403;
+    h.vault = sender_vault;
+
+    await expect(
+      encrypt_for_ratchet_recipient(
+        SENDER,
+        RECIPIENT,
+        "recipient",
+        "second while refused",
+        sender_vault,
+      ),
+    ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+
+    h.state_lookup_status = null;
+    h.accept_writes = true;
+
+    const retried = await send("second after the refusal", sender_vault);
+
+    expect(retried.data.header.message_number).toBe(1);
+    expect(h.server_state).not.toBeNull();
+  });
+
+  it("uploads its state before sending when an earlier upload never landed", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+    h.accept_writes = false;
+
+    await send("first", sender_vault);
+
+    expect(h.server_state).toBeNull();
+
+    h.accept_writes = true;
+
+    const second = await send("second", sender_vault);
+
+    expect(second.data.header.message_number).toBe(1);
+    expect(h.server_state?.state_version).toBeGreaterThan(0);
+  });
+
   it("does not reuse a chain position when an upload landed without its response", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
     const recipient_vault = make_vault((await generate_ratchet_keys())!);
