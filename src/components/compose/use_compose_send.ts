@@ -249,20 +249,27 @@ export function use_compose_send({
     ) => {
       if (!vault) return;
 
-      const { saved } = await save_failed_send_as_draft(
+      const open_context_id = draft_context_id_ref.current;
+      const owner_account_id = open_context_id
+        ? draft_manager.get_context_account(open_context_id)
+        : undefined;
+      const { saved, held } = await save_failed_send_as_draft(
         draft_manager,
         vault,
         failed,
         kept_draft,
         edit_draft,
         is_plain_text,
+        owner_account_id ?? undefined,
       );
 
-      if (!saved) {
+      if (held) {
+        show_toast(t("common.draft_held_for_account"), "info");
+      } else if (!saved) {
         show_toast(t("common.failed_to_save"), "error");
       }
     },
-    [vault, edit_draft, is_plain_text, t],
+    [vault, edit_draft, is_plain_text, t, draft_context_id_ref],
   );
 
   const build_send_context = useCallback(
@@ -569,6 +576,7 @@ export function use_compose_send({
       if (!open_context || open_context.is_deleted) return;
 
       let kept = false;
+      let held = false;
 
       try {
         const result = await draft_manager.save_draft(
@@ -590,11 +598,14 @@ export function use_compose_send({
         );
 
         kept = result.success;
+        held = result.held === true;
       } catch {
         kept = false;
       }
 
-      if (!kept) {
+      if (held) {
+        show_toast(t("common.draft_held_for_account"), "info");
+      } else if (!kept) {
         show_toast(t("common.save_failed"), "error");
       }
     };

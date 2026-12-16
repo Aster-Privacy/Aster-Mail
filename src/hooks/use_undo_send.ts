@@ -38,6 +38,7 @@ import {
 } from "@/services/send_queue";
 import { play_iconic_sound } from "@/services/iconic_sounds";
 import { settle_queued_send_drafts } from "@/services/queued_send_drafts";
+import { live_account_id, owner_is_live } from "@/services/compose_owner";
 
 export interface PendingSend {
   id: string;
@@ -59,6 +60,7 @@ export interface PendingSend {
   thread_token?: string;
   is_restored?: boolean;
   is_in_flight?: boolean;
+  owner_account_id?: string | null;
 }
 
 export interface PendingSendPayload {
@@ -274,6 +276,11 @@ class UndoSendManager {
   }
 
   add(pending: PendingSend): void {
+    const live = live_account_id();
+
+    if (pending.owner_account_id === undefined && live) {
+      pending.owner_account_id = live;
+    }
     this.pending_sends.set(pending.id, pending);
     if (is_tab_timer_send(pending)) {
       remember_waiting_tab_send(pending.id, pending.scheduled_time);
@@ -470,8 +477,36 @@ export function dispatch_undo_send_event(
   );
 }
 
+const held_undo_events = new Map<string, UndoSendEvent>();
+
+export function held_undo_send_count(): number {
+  return held_undo_events.size;
+}
+
+export function release_held_undo_sends(): number {
+  const live = live_account_id();
+  let released = 0;
+
+  if (!live) return 0;
+
+  for (const [id, event] of Array.from(held_undo_events.entries())) {
+    if (event.pending.owner_account_id !== live) continue;
+
+    held_undo_events.delete(id);
+    dispatch_undo_send_event(event.id, event.pending, event.payload);
+    released++;
+  }
+
+  return released;
+}
+
 export type UndoSendCancelOutcome =
-  "cancelled" | "too_late" | "failed" | "offline";
+  | "cancelled"
+  | "too_late"
+  | "failed"
+  | "offline"
+  | "other_account"
+  | "held_for_account";
 
 function outcome_from_server(
   result: "cancelled" | "expired" | "failed" | "offline",
@@ -485,6 +520,8 @@ async function cancel_pending_send(id: string): Promise<UndoSendCancelOutcome> {
   const pending = undo_send_manager.get(id);
 
   if (!pending) return "too_late";
+
+  if (!owner_is_live(pending.owner_account_id)) return "other_account";
 
   let payload: PendingSendPayload | undefined;
 
@@ -521,6 +558,13 @@ async function cancel_pending_send(id: string): Promise<UndoSendCancelOutcome> {
 
   remove_pending_thread_reply(id);
   play_iconic_sound("undo_send");
+
+  if (!owner_is_live(pending.owner_account_id)) {
+    held_undo_events.set(id, { id, pending, payload });
+
+    return "held_for_account";
+  }
+
   dispatch_undo_send_event(id, pending, payload);
 
   return "cancelled";

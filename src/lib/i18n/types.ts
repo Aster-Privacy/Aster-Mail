@@ -1958,6 +1958,9 @@ export interface CommonTranslations {
   email_sent: string;
   undo_send_already_sent: string;
   undo_send_failed: string;
+  draft_held_for_account: string;
+  undo_send_other_account: string;
+  undo_send_held_for_account: string;
   undo_send_failed_offline: string;
   undo_send_too_late: string;
   email_sent_successfully: string;

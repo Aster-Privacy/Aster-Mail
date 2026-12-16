@@ -831,6 +831,12 @@ export const nl = {
     email_sent: "E-mail verzonden.",
     undo_send_already_sent: "Ongedaan maken mislukt. Al verzonden.",
     undo_send_failed: "Ongedaan maken mislukt. Probeer het opnieuw.",
+    draft_held_for_account:
+      "Dit concept hoort bij een ander account. Schakel terug naar dat account om het op te slaan.",
+    undo_send_other_account:
+      "Schakel terug naar het account dat dit bericht heeft verzonden om het ongedaan te maken.",
+    undo_send_held_for_account:
+      "Het bericht is niet verzonden. Het wordt opnieuw geopend wanneer je terugschakelt naar het account dat het heeft geschreven.",
     undo_send_failed_offline:
       "Ongedaan maken mislukt. Controleer je verbinding.",
     undo_send_too_late:

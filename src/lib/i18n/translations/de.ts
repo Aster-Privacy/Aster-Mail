@@ -745,6 +745,12 @@ export const de = {
     email_sent: "E-Mail gesendet.",
     undo_send_already_sent: "Rückgängig fehlgeschlagen. Bereits gesendet.",
     undo_send_failed: "Rückgängig fehlgeschlagen. Versuchen Sie es erneut.",
+    draft_held_for_account:
+      "Dieser Entwurf gehört zu einem anderen Konto. Wechseln Sie zurück zu diesem Konto, um ihn zu speichern.",
+    undo_send_other_account:
+      "Um diese Nachricht rückgängig zu machen, wechseln Sie zurück zu dem Konto, das sie gesendet hat.",
+    undo_send_held_for_account:
+      "Die Nachricht wurde nicht gesendet. Sie wird wieder geöffnet, wenn Sie zu dem Konto zurückwechseln, das sie verfasst hat.",
     undo_send_failed_offline:
       "Rückgängig fehlgeschlagen. Prüfen Sie Ihre Verbindung.",
     undo_send_too_late:

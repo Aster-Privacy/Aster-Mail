@@ -885,6 +885,12 @@ export const ja = {
     email_sent: "メールを送信しました。",
     undo_send_already_sent: "元に戻せませんでした。送信済みです。",
     undo_send_failed: "元に戻せませんでした。もう一度お試しください。",
+    draft_held_for_account:
+      "この下書きは別のアカウントのものです。保存するには、そのアカウントに切り替えてください。",
+    undo_send_other_account:
+      "このメッセージを取り消すには、送信したアカウントに切り替えてください。",
+    undo_send_held_for_account:
+      "メッセージは送信されませんでした。作成したアカウントに切り替えると、再び開きます。",
     undo_send_failed_offline: "元に戻せませんでした。接続を確認してください。",
     undo_send_too_late: "このメッセージは送信済みのため、取り消せません。",
     email_sent_successfully: "メールの送信に成功しました",

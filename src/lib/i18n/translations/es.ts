@@ -856,6 +856,12 @@ export const es = {
     email_sent: "Correo enviado.",
     undo_send_already_sent: "No se pudo deshacer. Ya se envió.",
     undo_send_failed: "No se pudo deshacer. Inténtalo de nuevo.",
+    draft_held_for_account:
+      "Este borrador pertenece a otra cuenta. Vuelve a esa cuenta para guardarlo.",
+    undo_send_other_account:
+      "Para deshacer este mensaje, vuelve a la cuenta que lo envió.",
+    undo_send_held_for_account:
+      "El mensaje no se envió. Se volverá a abrir cuando vuelvas a la cuenta que lo escribió.",
     undo_send_failed_offline: "No se pudo deshacer. Comprueba tu conexión.",
     undo_send_too_late: "Este mensaje ya se envió y no se puede recuperar.",
     email_sent_successfully: "Correo enviado exitosamente",

@@ -852,6 +852,12 @@ export const pl = {
     email_sent: "E-mail wysłany.",
     undo_send_already_sent: "Nie udało się cofnąć. Już wysłano.",
     undo_send_failed: "Nie udało się cofnąć. Spróbuj ponownie.",
+    draft_held_for_account:
+      "Ta wersja robocza należy do innego konta. Przełącz się z powrotem na to konto, aby ją zapisać.",
+    undo_send_other_account:
+      "Aby cofnąć tę wiadomość, przełącz się z powrotem na konto, z którego została wysłana.",
+    undo_send_held_for_account:
+      "Wiadomość nie została wysłana. Otworzy się ponownie po powrocie na konto, na którym została napisana.",
     undo_send_failed_offline: "Nie udało się cofnąć. Sprawdź połączenie.",
     undo_send_too_late:
       "Ta wiadomość została już wysłana i nie można jej wycofać.",

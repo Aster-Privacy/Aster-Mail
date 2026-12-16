@@ -881,6 +881,12 @@ export const ko = {
     email_sent: "이메일 전송됨.",
     undo_send_already_sent: "실행 취소하지 못했습니다. 이미 전송되었습니다.",
     undo_send_failed: "실행 취소하지 못했습니다. 다시 시도하세요.",
+    draft_held_for_account:
+      "이 임시 보관 메일은 다른 계정에 속합니다. 저장하려면 해당 계정으로 다시 전환하세요.",
+    undo_send_other_account:
+      "이 메일을 실행 취소하려면 보낸 계정으로 다시 전환하세요.",
+    undo_send_held_for_account:
+      "메일이 전송되지 않았습니다. 작성한 계정으로 다시 전환하면 다시 열립니다.",
     undo_send_failed_offline: "실행 취소하지 못했습니다. 연결을 확인하세요.",
     undo_send_too_late: "이 메시지는 이미 전송되어 취소할 수 없습니다.",
     email_sent_successfully: "이메일이 성공적으로 전송되었습니다",

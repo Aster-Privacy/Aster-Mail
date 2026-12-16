@@ -838,6 +838,12 @@ export const tr = {
     email_sent: "E-posta gönderildi.",
     undo_send_already_sent: "Geri alınamadı. Zaten gönderildi.",
     undo_send_failed: "Geri alınamadı. Tekrar deneyin.",
+    draft_held_for_account:
+      "Bu taslak başka bir hesaba ait. Kaydetmek için o hesaba geri geçin.",
+    undo_send_other_account:
+      "Bu iletiyi geri almak için iletiyi gönderen hesaba geri geçin.",
+    undo_send_held_for_account:
+      "İleti gönderilmedi. İletiyi yazan hesaba geri geçtiğinizde yeniden açılır.",
     undo_send_failed_offline: "Geri alınamadı. Bağlantınızı kontrol edin.",
     undo_send_too_late: "Bu ileti zaten gönderildi ve geri alınamaz.",
     email_sent_successfully: "E-posta başarıyla gönderildi",

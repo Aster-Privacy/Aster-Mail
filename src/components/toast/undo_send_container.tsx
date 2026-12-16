@@ -49,6 +49,7 @@ import {
   undo_send_toast_key,
 } from "@/components/toast/undo_send_result";
 import { use_toast_action_bridge } from "@/components/toast/use_toast_action_hosts";
+import { use_held_compose_release } from "@/hooks/use_held_compose_release";
 import { ignore_error } from "@/lib/ignore_error";
 import { show_toast } from "@/components/toast/simple_toast";
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -67,6 +68,7 @@ export function UndoSendContainer({
   const { t } = use_i18n();
 
   use_toast_action_bridge({ is_mobile_app: is_mobile });
+  use_held_compose_release();
 
   const { is_authenticated } = use_auth();
   const { pending_sends, cancel_send, send_immediately, get_time_remaining } =

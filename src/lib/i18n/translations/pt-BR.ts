@@ -737,6 +737,12 @@ export const pt_br = {
     email_sent: "E-mail enviado.",
     undo_send_already_sent: "Não foi possível desfazer. Já enviado.",
     undo_send_failed: "Não foi possível desfazer. Tente novamente.",
+    draft_held_for_account:
+      "Este rascunho pertence a outra conta. Volte para essa conta para salvá-lo.",
+    undo_send_other_account:
+      "Para desfazer esta mensagem, volte para a conta que a enviou.",
+    undo_send_held_for_account:
+      "A mensagem não foi enviada. Ela será reaberta quando você voltar para a conta que a escreveu.",
     undo_send_failed_offline:
       "Não foi possível desfazer. Verifique sua conexão.",
     undo_send_too_late:

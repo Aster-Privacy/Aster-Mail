@@ -848,6 +848,12 @@ export const en: Translations = {
     email_sent: "Email sent.",
     undo_send_already_sent: "Undo failed. Already sent.",
     undo_send_failed: "Undo failed. Try again.",
+    draft_held_for_account:
+      "This draft belongs to another account. Switch back to that account to save it.",
+    undo_send_other_account:
+      "To undo this message, switch back to the account that sent it.",
+    undo_send_held_for_account:
+      "The message wasn't sent. It reopens when you switch back to the account that wrote it.",
     undo_send_failed_offline: "Undo failed. Check your connection.",
     undo_send_too_late: "This message was already sent and can’t be recalled.",
     email_sent_successfully: "Email sent successfully",

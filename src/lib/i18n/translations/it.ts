@@ -850,6 +850,12 @@ export const it = {
     email_sent: "Email inviata.",
     undo_send_already_sent: "Annullamento non riuscito. Già inviato.",
     undo_send_failed: "Annullamento non riuscito. Riprova.",
+    draft_held_for_account:
+      "Questa bozza appartiene a un altro account. Torna a quell’account per salvarla.",
+    undo_send_other_account:
+      "Per annullare questo messaggio, torna all’account che lo ha inviato.",
+    undo_send_held_for_account:
+      "Il messaggio non è stato inviato. Si riaprirà quando tornerai all’account che lo ha scritto.",
     undo_send_failed_offline:
       "Annullamento non riuscito. Controlla la connessione.",
     undo_send_too_late:

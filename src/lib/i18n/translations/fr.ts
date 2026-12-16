@@ -857,6 +857,12 @@ export const fr = {
     email_sent: "E-mail envoyé.",
     undo_send_already_sent: "Impossible d’annuler. Déjà envoyé.",
     undo_send_failed: "Impossible d’annuler. Réessayez.",
+    draft_held_for_account:
+      "Ce brouillon appartient à un autre compte. Revenez à ce compte pour l’enregistrer.",
+    undo_send_other_account:
+      "Pour annuler ce message, revenez au compte qui l’a envoyé.",
+    undo_send_held_for_account:
+      "Le message n’a pas été envoyé. Il se rouvrira lorsque vous reviendrez au compte qui l’a rédigé.",
     undo_send_failed_offline: "Impossible d’annuler. Vérifiez votre connexion.",
     undo_send_too_late:
       "Ce message a déjà été envoyé et ne peut pas être rappelé.",
