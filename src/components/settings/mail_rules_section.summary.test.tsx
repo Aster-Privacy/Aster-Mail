@@ -444,9 +444,15 @@ describe("MailRulesSection", () => {
     expect(mocks.show_toast).toHaveBeenCalledWith("Rule duplicated", "success");
   });
 
-  it("shows the plan limit when the plan caps rules", () => {
+  it("shows the plan limit once you reach it", () => {
     store.limit = 2;
     render_rules([make_rule("a")]);
+
+    expect(
+      container.querySelector("[data-testid='rules_limit_notice']"),
+    ).toBeNull();
+
+    render_rules([make_rule("a"), make_rule("b")]);
 
     expect(
       container.querySelector("[data-testid='rules_limit_notice']")?.textContent,
