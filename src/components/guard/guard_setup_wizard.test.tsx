@@ -460,6 +460,9 @@ describe("guard setup wizard", () => {
     const next = by_test_id("guard_rescue_continue") as HTMLButtonElement;
 
     expect(code).toHaveLength(25);
+    expect(by_test_id("guard_rescue_one_code").textContent).toBe(
+      "guard.setup_rescue_one_code",
+    );
     expect(next.disabled).toBe(true);
     click(by_test_id("guard_rescue_saved"));
     expect(next.disabled).toBe(true);

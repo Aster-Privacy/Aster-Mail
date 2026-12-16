@@ -43,7 +43,10 @@ import {
 } from "@/lib/crypto/guard_action";
 import { ALL_GUARD_SIGN_IN_METHODS } from "@/services/api/client/helpers";
 import { GUARD_ALPHABET, GUARD_CODE_LENGTH } from "@/lib/crypto/guard_code";
-import { normalize_rescue_code } from "@/lib/crypto/guard_rescue_code";
+import {
+  normalize_rescue_code,
+  rescue_code_problem,
+} from "@/lib/crypto/guard_rescue_code";
 import { server_now } from "@/lib/server_clock";
 import { default_guard_device_name } from "@/services/guard/guard_device_label";
 import { code_secret_aad } from "@/lib/crypto/guard_seal";
@@ -83,6 +86,7 @@ export type GuardSignInPhase =
 
 export type GuardRescueError =
   | "invalid"
+  | "incomplete"
   | "not_allowed"
   | "paused"
   | "in_progress"
@@ -122,6 +126,7 @@ export function rescue_error_for(
   status: number | undefined,
 ): GuardRescueError {
   if (server_code === "GUARD_RESCUE_CODE_INVALID") return "invalid";
+  if (server_code === "GUARD_RESCUE_CODE_INCOMPLETE") return "incomplete";
   if (server_code === "GUARD_NOT_ALLOWED") return "not_allowed";
   if (server_code === "GUARD_REQUEST_CONFLICT") return "in_progress";
   if (
@@ -794,10 +799,11 @@ export class GuardSignInController {
 
   async start_rescue(input: string): Promise<boolean> {
     if (this.stopped || this.finishing) return false;
+    const problem = rescue_code_problem(input);
     const code = normalize_rescue_code(input);
 
-    if (!code) {
-      this.update({ rescue_error: "invalid" });
+    if (problem || !code) {
+      this.update({ rescue_error: problem ?? "invalid" });
 
       return false;
     }

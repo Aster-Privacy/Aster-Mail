@@ -39,6 +39,7 @@ import {
   GuardSignInController,
   normalize_guard_code,
   read_stored_guard_sign_in,
+  rescue_error_for,
 } from "@/services/guard/guard_sign_in";
 
 vi.mock("@/services/guard/guard_device", () => ({
@@ -761,17 +762,39 @@ describe("GuardSignInController codes", () => {
     controller.stop();
   });
 
+  it("asks for the whole code when only part of it is entered", async () => {
+    const { controller } = make();
+
+    controller.start();
+    await flush();
+    for (const partial of ["23456-789BC", "23456", "rtvwx"]) {
+      const ok = await controller.start_rescue(partial);
+
+      expect(ok).toBe(false);
+      expect(controller.get_state().rescue_error).toBe("incomplete");
+    }
+    expect(api.guard_sign_in_rescue).not.toHaveBeenCalled();
+    controller.stop();
+  });
+
   it("rejects a malformed rescue code without calling the server", async () => {
     const { controller } = make();
 
     controller.start();
     await flush();
-    const ok = await controller.start_rescue("23456-789BC");
+    const ok = await controller.start_rescue("O3456-789BC-DFGHJ-KMNPQ-RTVWX");
 
     expect(ok).toBe(false);
     expect(api.guard_sign_in_rescue).not.toHaveBeenCalled();
     expect(controller.get_state().rescue_error).toBe("invalid");
     controller.stop();
+  });
+
+  it("maps the server's partial code answer to the whole code message", () => {
+    expect(rescue_error_for("GUARD_RESCUE_CODE_INCOMPLETE", 400)).toBe(
+      "incomplete",
+    );
+    expect(rescue_error_for("GUARD_RESCUE_CODE_INVALID", 400)).toBe("invalid");
   });
 
   it("starts a rescue and stops polling", async () => {
