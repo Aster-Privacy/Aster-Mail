@@ -41,6 +41,7 @@ export type ImportedResealOutcome =
 
 export const IMPORTED_META_PAGE_SIZE = 100;
 export const IMPORTED_META_PROBE_SIZE = 5;
+export const IMPORTED_RESEAL_CONCURRENCY = 4;
 
 const LISTING_ATTEMPTS = 3;
 const META_NONCE_LENGTH = 12;
@@ -157,20 +158,58 @@ export async function reseal_imported_attachments(
   envelope_has_key: EnvelopeKeyCheck = envelope_carries_attachment_key,
 ): Promise<void> {
   try {
-    for await (const row of imported_password_meta_rows()) {
-      on_outcome(
-        await reseal_imported_attachment_row(
-          row,
-          old_bytes,
-          new_bytes,
-          kek,
-          envelope_has_key,
-        ),
+    let after: string | undefined;
+
+    for (;;) {
+      const page = await list_imported_password_meta_page(after);
+      const outcomes = await map_with_limit(
+        page.attachments ?? [],
+        IMPORTED_RESEAL_CONCURRENCY,
+        (row) =>
+          reseal_imported_attachment_row(
+            row,
+            old_bytes,
+            new_bytes,
+            kek,
+            envelope_has_key,
+          ),
       );
+
+      for (const outcome of outcomes) on_outcome(outcome);
+
+      const next = page.next_cursor ?? undefined;
+
+      if (!next || next === after) return;
+
+      after = next;
     }
   } catch {
     on_outcome("failed");
   }
+}
+
+export async function map_with_limit<T, R>(
+  items: T[],
+  limit: number,
+  task: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let cursor = 0;
+
+  const worker = async () => {
+    while (cursor < items.length) {
+      const index = cursor;
+
+      cursor += 1;
+      results[index] = await task(items[index]);
+    }
+  };
+
+  await Promise.all(
+    Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker),
+  );
+
+  return results;
 }
 
 async function opens_with_current_keys(

@@ -31,6 +31,11 @@ import {
 } from "@/services/api/recovery";
 import { vault_keys_need_previous_password } from "@/services/crypto/restore_inactive_keys";
 import { write_locked_sent_mail } from "@/services/locked_sent_mail_store";
+import { imported_attachments_need_recovery } from "@/services/locked_data";
+
+vi.mock("@/services/locked_data", () => ({
+  imported_attachments_need_recovery: vi.fn(),
+}));
 
 vi.mock("@/services/crypto/restore_inactive_keys", () => ({
   vault_keys_need_previous_password: vi.fn(),
@@ -87,6 +92,7 @@ describe("AccountRecoverySection", () => {
     document.body.appendChild(container);
     root = createRoot(container);
     vi.mocked(vault_keys_need_previous_password).mockResolvedValue(false);
+    vi.mocked(imported_attachments_need_recovery).mockResolvedValue(false);
     vi.mocked(get_codes_status).mockResolvedValue({
       data: {
         created_at: "2026-10-07T00:00:00Z",
@@ -207,6 +213,15 @@ describe("AccountRecoverySection", () => {
       write_locked_sent_mail("account-1", 1);
     });
 
+    expect(recover_button()).toBeDefined();
+  });
+
+  it("offers to recover data while imported attachments are sealed with a previous password", async () => {
+    vi.mocked(get_recovery_methods).mockResolvedValue(methods(0) as never);
+    vi.mocked(imported_attachments_need_recovery).mockResolvedValue(true);
+    await render();
+
+    expect(container.textContent).toContain("common.recover_data_title");
     expect(recover_button()).toBeDefined();
   });
 });
