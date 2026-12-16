@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
   status: "written" as string,
   merged: null as Record<string, unknown> | null,
   secrets: new Map<string, { secret: string; generation: number }>(),
+  gate: null as Promise<void> | null,
 }));
 
 vi.mock("./bootstrap_seen_local", async (import_original) => ({
@@ -56,6 +57,8 @@ vi.mock("./vault_cas_write", () => ({
     async (request: { next: Record<string, unknown>; base: unknown }) => {
       h.writes.push(request);
 
+      if (h.gate) await h.gate;
+
       return h.merged
         ? { status: h.status, vault: h.merged }
         : { status: h.status };
@@ -69,6 +72,7 @@ import {
   flush_bootstrap_replay,
   pending_bootstrap_seen,
   queue_bootstrap_seen,
+  reset_bootstrap_seen_queue,
   stash_bootstrap_seen,
   vault_bootstrap_replay,
   vault_bootstrap_seen,
@@ -77,6 +81,7 @@ import {
   add_bootstrap_seen,
   BOOTSTRAP_SEEN_ENTRIES,
   bootstrap_seen_count,
+  bootstrap_seen_provisional,
   bootstrap_seen_secret,
   bootstrap_seen_view,
   merge_bootstrap_seen_maps,
@@ -85,6 +90,15 @@ import {
 } from "./bootstrap_seen_map";
 
 const SENDER = "sender@example.com";
+const reloads: Array<typeof import("./bootstrap_replay_sync")> = [];
+
+async function reload(): Promise<typeof import("./bootstrap_replay_sync")> {
+  const module = await import("./bootstrap_replay_sync");
+
+  reloads.push(module);
+
+  return module;
+}
 
 function digest(label: string): string {
   return btoa(label.padEnd(16, "#").slice(-16));
@@ -126,12 +140,13 @@ describe("bootstrap replay sync", () => {
     h.status = "written";
     h.merged = null;
     h.secrets.clear();
+    h.gate = null;
+    reset_bootstrap_seen_queue();
     localStorage.clear();
-    await flush_bootstrap_replay();
-    h.writes = [];
   });
 
   afterEach(() => {
+    for (const module of reloads.splice(0)) module.reset_bootstrap_seen_queue();
     vi.useRealTimers();
   });
 
@@ -229,7 +244,7 @@ describe("bootstrap replay sync", () => {
     });
   });
 
-  it("marks the sender incomplete once queued session starts are dropped", async () => {
+  it("holds the sender incomplete until failed session starts are written", async () => {
     h.vault = {
       identity_key: "id",
       bootstrap_seen: add_bootstrap_seen(null, []),
@@ -245,7 +260,7 @@ describe("bootstrap replay sync", () => {
       expect(await flush_bootstrap_replay()).toBe(false);
     }
 
-    expect(pending_bootstrap_seen()).toHaveLength(0);
+    expect(pending_bootstrap_seen()).toHaveLength(1);
     expect(
       vault_bootstrap_seen(SENDER, digest("k2"), digest("m2")).complete,
     ).toBe(false);
@@ -260,9 +275,13 @@ describe("bootstrap replay sync", () => {
 
     h.vault = h.writes[h.writes.length - 1].next;
 
+    expect(pending_bootstrap_seen()).toHaveLength(0);
+    expect(
+      vault_bootstrap_seen(SENDER, digest("k1"), digest("m2")).prior,
+    ).toBe("replayed");
     expect(
       vault_bootstrap_seen(SENDER, digest("k2"), digest("m2")).complete,
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("checks a cut sender when the opening used a newer signed prekey", () => {
@@ -280,7 +299,7 @@ describe("bootstrap replay sync", () => {
     ).toBe(false);
   });
 
-  it("keeps a dropped sender incomplete after a reload", async () => {
+  it("keeps a failed sender incomplete after a reload", async () => {
     h.vault = {
       identity_key: "id",
       bootstrap_seen: add_bootstrap_seen(null, []),
@@ -298,7 +317,7 @@ describe("bootstrap replay sync", () => {
 
     vi.resetModules();
 
-    const reloaded = await import("./bootstrap_replay_sync");
+    const reloaded = await reload();
 
     expect(
       reloaded.vault_bootstrap_seen(SENDER, digest("k2"), digest("m2"))
@@ -324,7 +343,7 @@ describe("bootstrap replay sync", () => {
 
     vi.resetModules();
 
-    const reloaded = await import("./bootstrap_replay_sync");
+    const reloaded = await reload();
 
     expect(
       reloaded.vault_bootstrap_seen(SENDER, digest("k2"), digest("m2"))
@@ -344,7 +363,7 @@ describe("bootstrap replay sync", () => {
 
     vi.resetModules();
 
-    const reloaded = await import("./bootstrap_replay_sync");
+    const reloaded = await reload();
 
     expect(
       reloaded.vault_bootstrap_seen(SENDER, digest("k2"), digest("m2"))
@@ -405,5 +424,195 @@ describe("bootstrap replay sync", () => {
     expect(
       bootstrap_seen_view(seen, SENDER, digest("k1"), digest("m1")),
     ).toEqual({ prior: "same_message", complete: true });
+  });
+
+  it("keeps an unfinished write when the page is hidden during it", async () => {
+    let release = (): void => undefined;
+
+    h.vault = {
+      identity_key: "id",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+    h.status = "conflict";
+    h.gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+
+    const running = flush_bootstrap_replay();
+
+    await vi.waitFor(() => expect(h.writes).toHaveLength(1));
+    window.dispatchEvent(new Event("pagehide"));
+    h.gate = null;
+    release();
+
+    expect(await running).toBe(false);
+
+    vi.resetModules();
+
+    const reloaded = await reload();
+
+    expect(
+      reloaded.vault_bootstrap_seen(SENDER, digest("k2"), digest("m2"))
+        .complete,
+    ).toBe(false);
+
+    h.status = "written";
+    h.writes = [];
+
+    expect(await reloaded.flush_bootstrap_replay()).toBe(true);
+
+    h.vault = h.writes[h.writes.length - 1].next;
+
+    expect(
+      reloaded.vault_bootstrap_seen(SENDER, digest("k1"), digest("m2")).prior,
+    ).toBe("replayed");
+  });
+
+  it("keeps a stalled write stashed across a reload", async () => {
+    h.vault = {
+      identity_key: "id",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+    h.gate = new Promise<void>(() => undefined);
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+    void flush_bootstrap_replay();
+    await vi.waitFor(() => expect(h.writes).toHaveLength(1));
+    stash_bootstrap_seen();
+
+    vi.resetModules();
+    h.gate = null;
+
+    const reloaded = await reload();
+
+    expect(
+      reloaded.vault_bootstrap_seen(SENDER, digest("k2"), digest("m2"))
+        .complete,
+    ).toBe(false);
+    expect(reloaded.pending_bootstrap_seen()).toHaveLength(1);
+  });
+
+  it("leaves other stashed senders when one write lands", async () => {
+    const other = "other@example.com";
+    let release = (): void => undefined;
+
+    h.vault = {
+      identity_key: "id",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+    h.gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+
+    const running = flush_bootstrap_replay();
+
+    await vi.waitFor(() => expect(h.writes).toHaveLength(1));
+    h.gate = null;
+    queue_bootstrap_seen(other, digest("k3"), digest("m3"));
+    release();
+
+    expect(await running).toBe(true);
+
+    vi.resetModules();
+
+    const reloaded = await reload();
+
+    expect(
+      reloaded.vault_bootstrap_seen(other, digest("k4"), digest("m4"))
+        .complete,
+    ).toBe(false);
+  });
+
+  it("clears the mark once a stashed start is written after a reload", async () => {
+    h.vault = {
+      identity_key: "id",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+    h.status = "conflict";
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+    window.dispatchEvent(new Event("pagehide"));
+    await vi.waitFor(() => expect(h.writes).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    vi.resetModules();
+    h.status = "written";
+    h.writes = [];
+
+    const reloaded = await reload();
+
+    expect(await reloaded.flush_bootstrap_replay()).toBe(true);
+
+    h.vault = h.writes[h.writes.length - 1].next;
+
+    expect(
+      reloaded.vault_bootstrap_seen(SENDER, digest("k2"), digest("m2"))
+        .complete,
+    ).toBe(true);
+
+    vi.resetModules();
+
+    const again = await reload();
+
+    expect(
+      again.vault_bootstrap_seen(SENDER, digest("k2"), digest("m2")).complete,
+    ).toBe(true);
+  });
+
+  it("does not carry queued starts into another account", async () => {
+    h.vault = {
+      identity_key: "id",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+    h.status = "conflict";
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+
+    expect(await flush_bootstrap_replay()).toBe(false);
+
+    h.vault = {
+      identity_key: "second",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+    h.status = "written";
+    h.writes = [];
+
+    expect(pending_bootstrap_seen()).toHaveLength(1);
+    expect(
+      vault_bootstrap_seen(SENDER, digest("k2"), digest("m2")).complete,
+    ).toBe(true);
+    expect(pending_bootstrap_seen()).toHaveLength(0);
+
+    await flush_bootstrap_replay();
+
+    for (const write of h.writes) {
+      expect(
+        bootstrap_seen_view(
+          write.next.bootstrap_seen,
+          SENDER,
+          digest("k1"),
+          digest("m2"),
+        ).prior,
+      ).toBe("absent");
+    }
+  });
+
+  it("confirms a freshly made secret with a second write", async () => {
+    vi.useFakeTimers();
+    h.vault = { identity_key: "id" };
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+    await vi.advanceTimersByTimeAsync(BOOTSTRAP_REPLAY_FLUSH_DELAY_MS);
+
+    expect(h.writes).toHaveLength(1);
+    expect(bootstrap_seen_provisional(h.writes[0].next.bootstrap_seen)).toBe(
+      true,
+    );
+
+    h.vault = h.writes[0].next;
+    await vi.advanceTimersByTimeAsync(BOOTSTRAP_REPLAY_FLUSH_DELAY_MS);
+
+    expect(h.writes).toHaveLength(2);
+    expect(bootstrap_seen_provisional(h.writes[1].next.bootstrap_seen)).toBe(
+      false,
+    );
   });
 });

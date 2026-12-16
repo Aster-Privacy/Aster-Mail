@@ -19,15 +19,21 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex } from "@noble/hashes/utils.js";
+import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
 
-import type { BootstrapSeenSecret } from "./bootstrap_seen_map";
+import type {
+  BootstrapSeenItem,
+  BootstrapSeenSecret,
+} from "./bootstrap_seen_map";
 import { encrypted_get, encrypted_set } from "./encrypted_storage";
 import { load_storage_write_key_bytes } from "./storage_write_key";
 
 const SECRET_STORE_PREFIX = "ratchet_bootstrap_seen_secret_";
-const LOST_STORE_PREFIX = "astermail_bootstrap_seen_lost_";
+const STASH_STORE_PREFIX = "astermail_bootstrap_seen_queue_";
 const MAX_TAG = 0xffff;
+const MAX_STASHED_ITEMS = 1024;
+const KEY_PART = /^[0-9a-f]{14}$/;
+const MESSAGE_PART = /^(?:[0-9a-f]{2}){7,64}$/;
 
 export function bootstrap_seen_scope(
   vault: { ratchet_identity_public?: string; identity_key?: string } | null,
@@ -98,40 +104,132 @@ export async function remember_bootstrap_seen_secret(
   }
 }
 
-export function load_lost_bootstrap_tags(scope: string | null): number[] {
-  if (!scope) return [];
+export interface BootstrapSeenStash {
+  items: BootstrapSeenItem[];
+  lost: number[];
+}
+
+export function bootstrap_seen_item_id(item: BootstrapSeenItem): string {
+  return `${item.tag}:${bytesToHex(item.key)}:${bytesToHex(item.message)}`;
+}
+
+function valid_tag(tag: unknown): tag is number {
+  return (
+    typeof tag === "number" && Number.isInteger(tag) && tag >= 0 && tag <= MAX_TAG
+  );
+}
+
+function read_item(value: unknown): BootstrapSeenItem | null {
+  if (!Array.isArray(value) || value.length !== 3) return null;
+
+  const [tag, key, message] = value;
+
+  if (
+    !valid_tag(tag) ||
+    typeof key !== "string" ||
+    typeof message !== "string" ||
+    !KEY_PART.test(key) ||
+    !MESSAGE_PART.test(message)
+  ) {
+    return null;
+  }
+
+  return { tag, key: hexToBytes(key), message: hexToBytes(message) };
+}
+
+export function load_bootstrap_seen_stash(
+  scope: string | null,
+): BootstrapSeenStash {
+  if (!scope) return { items: [], lost: [] };
 
   try {
     const stored: unknown = JSON.parse(
-      localStorage.getItem(`${LOST_STORE_PREFIX}${scope}`) ?? "[]",
+      localStorage.getItem(`${STASH_STORE_PREFIX}${scope}`) ?? "{}",
     );
+    const record =
+      stored && typeof stored === "object"
+        ? (stored as Record<string, unknown>)
+        : {};
+    const raw: unknown[] = Array.isArray(record.i) ? record.i : [];
+    const items = raw.map(read_item);
+    const unreadable = raw
+      .filter((_, index) => items[index] === null)
+      .map((value) => (Array.isArray(value) ? value[0] : null))
+      .filter(valid_tag);
+    const lost = Array.isArray(record.l) ? record.l.filter(valid_tag) : [];
 
-    return Array.isArray(stored)
-      ? stored.filter(
-          (tag): tag is number =>
-            Number.isInteger(tag) && tag >= 0 && tag <= MAX_TAG,
-        )
-      : [];
+    return {
+      items: items.filter((item): item is BootstrapSeenItem => item !== null),
+      lost: [...lost, ...unreadable],
+    };
   } catch {
-    return [];
+    return { items: [], lost: [] };
   }
 }
 
-export function save_lost_bootstrap_tags(
-  scope: string | null,
-  tags: Iterable<number>,
-): void {
-  if (!scope) return;
+function write_stash(scope: string, stash: BootstrapSeenStash): void {
+  const unique = new Map<string, BootstrapSeenItem>();
 
-  const list = [...new Set(tags)];
+  for (const item of stash.items) unique.set(bootstrap_seen_item_id(item), item);
+
+  const items = [...unique.values()];
+  const overflow = items.slice(0, Math.max(0, items.length - MAX_STASHED_ITEMS));
+  const kept = items.slice(overflow.length);
+  const lost = [
+    ...new Set([...stash.lost, ...overflow.map((item) => item.tag)]),
+  ];
 
   try {
-    if (list.length) {
-      localStorage.setItem(`${LOST_STORE_PREFIX}${scope}`, JSON.stringify(list));
+    if (kept.length || lost.length) {
+      localStorage.setItem(
+        `${STASH_STORE_PREFIX}${scope}`,
+        JSON.stringify({
+          i: kept.map((item) => [
+            item.tag,
+            bytesToHex(item.key),
+            bytesToHex(item.message),
+          ]),
+          l: lost,
+        }),
+      );
     } else {
-      localStorage.removeItem(`${LOST_STORE_PREFIX}${scope}`);
+      localStorage.removeItem(`${STASH_STORE_PREFIX}${scope}`);
     }
   } catch {
     return;
   }
+}
+
+export function stash_bootstrap_seen_items(
+  scope: string | null,
+  items: BootstrapSeenItem[],
+  lost: Iterable<number>,
+): void {
+  if (!scope) return;
+
+  const stored = load_bootstrap_seen_stash(scope);
+
+  write_stash(scope, {
+    items: [...stored.items, ...items],
+    lost: [...stored.lost, ...lost],
+  });
+}
+
+export function settle_bootstrap_seen_stash(
+  scope: string | null,
+  items: BootstrapSeenItem[],
+  lost: Iterable<number>,
+): void {
+  if (!scope) return;
+
+  const stored = load_bootstrap_seen_stash(scope);
+  const written = new Set(items.map(bootstrap_seen_item_id));
+  const cleared = new Set(lost);
+
+  write_stash(scope, {
+    items: stored.items.filter(
+      (item) => !written.has(bootstrap_seen_item_id(item)),
+    ),
+    lost: stored.lost.filter((tag) => !cleared.has(tag)),
+  });
 }

@@ -1169,6 +1169,18 @@ async function clear_account_scoped_contact_index(): Promise<void> {
   }
 }
 
+async function reset_bootstrap_seen_for_switch(): Promise<void> {
+  try {
+    const { reset_bootstrap_seen_queue } = await import(
+      "@/services/crypto/bootstrap_replay_sync"
+    );
+
+    reset_bootstrap_seen_queue();
+  } catch (caught) {
+    ignore_error("services/account_manager:reset_bootstrap_seen", caught);
+  }
+}
+
 export async function switch_account(
   account_id: string,
 ): Promise<StoredAccount | null> {
@@ -1201,6 +1213,7 @@ export async function switch_account(
 
   forget_totp_required();
   revoke_post_quantum_grants();
+  await reset_bootstrap_seen_for_switch();
   await clear_offline_email_cache();
   await clear_account_scoped_preferences_cache();
   await clear_account_scoped_contact_index();

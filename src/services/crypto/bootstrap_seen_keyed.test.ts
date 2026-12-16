@@ -25,6 +25,7 @@ import {
   add_bootstrap_seen,
   BOOTSTRAP_SEEN_ENTRIES,
   bootstrap_seen_count,
+  bootstrap_seen_provisional,
   bootstrap_seen_secret,
   bootstrap_seen_tag,
   bootstrap_seen_view,
@@ -47,6 +48,7 @@ function series(start: number, length = 16): number[] {
 
 const KEY = bytes_digest(series(1));
 const OTHER_KEY = bytes_digest(series(40));
+const THIRD_KEY = bytes_digest(series(80));
 const FIRST = bytes_digest(series(100));
 const SECOND = bytes_digest(series(160));
 const NEAR = bytes_digest([...series(100, 7), ...series(220, 9)]);
@@ -283,6 +285,115 @@ describe("keyed session start record", () => {
     expect(
       bootstrap_seen_secret(add_bootstrap_seen(rolled_back, [])),
     ).not.toEqual(remembered);
+  });
+
+  it("never lets a freshly made secret outrank one already written", () => {
+    for (let round = 0; round < 24; round++) {
+      const existing = add_bootstrap_seen(
+        add_bootstrap_seen(null, [
+          pack_bootstrap_seen_entry(SENDER, KEY, FIRST)!,
+        ]),
+        [],
+      );
+      const fresh = add_bootstrap_seen(null, [
+        pack_bootstrap_seen_entry(SENDER, OTHER_KEY, SECOND)!,
+      ]);
+
+      expect(bootstrap_seen_provisional(existing)).toBe(false);
+      expect(bootstrap_seen_provisional(fresh)).toBe(true);
+
+      for (const merged of [
+        merge_bootstrap_seen_maps(existing, fresh),
+        merge_bootstrap_seen_maps(fresh, existing),
+      ]) {
+        expect(bootstrap_seen_secret(merged)).toEqual(
+          bootstrap_seen_secret(existing),
+        );
+        expect(bootstrap_seen_provisional(merged)).toBe(false);
+        expect(bootstrap_seen_view(merged, SENDER, KEY, FIRST)).toEqual({
+          prior: "same_message",
+          complete: true,
+        });
+      }
+    }
+  });
+
+  it("marks senders lost once more than three older secrets pile up", () => {
+    const copies = [0, 1, 2, 3, 4].map(
+      (generation) =>
+        ({
+          ...(add_bootstrap_seen(null, [
+            pack_bootstrap_seen_entry(
+              generation === 0 ? SENDER : `copy${generation}@example.net`,
+              KEY,
+              FIRST,
+            )!,
+          ]) as unknown as Record<string, unknown>),
+          n: generation,
+        }) as unknown,
+    );
+    const merged = copies.reduce((left, right) =>
+      merge_bootstrap_seen_maps(left, right),
+    );
+
+    expect(bootstrap_seen_secret(merged)?.generation).toBe(4);
+    expect(
+      bootstrap_seen_view(merged, SENDER, OTHER_KEY, SECOND).complete,
+    ).toBe(false);
+    expect(
+      bootstrap_seen_view(merged, "copy1@example.net", KEY, SECOND).prior,
+    ).toBe("replayed");
+    expect(
+      bootstrap_seen_view(merged, "copy4@example.net", OTHER_KEY, SECOND),
+    ).toEqual({ prior: "absent", complete: true });
+  });
+
+  it("merges three or more copies the same way in any order", () => {
+    const copies = [
+      [SENDER, KEY, FIRST],
+      [EVICTED, OTHER_KEY, SECOND],
+      ["third@example.net", THIRD_KEY, SECOND],
+    ].map(([sender, key, message]) =>
+      add_bootstrap_seen(null, [
+        pack_bootstrap_seen_entry(sender, key, message)!,
+      ]),
+    );
+    const orders = [
+      [0, 1, 2],
+      [0, 2, 1],
+      [1, 0, 2],
+      [1, 2, 0],
+      [2, 0, 1],
+      [2, 1, 0],
+    ];
+    const results = orders.map((order) =>
+      order
+        .map((index) => copies[index] as unknown)
+        .reduce((left, right) => merge_bootstrap_seen_maps(left, right)),
+    );
+    const nested = merge_bootstrap_seen_maps(
+      copies[0],
+      merge_bootstrap_seen_maps(copies[1], copies[2]),
+    );
+
+    for (const merged of [...results, nested]) {
+      expect(bootstrap_seen_secret(merged)).toEqual(
+        bootstrap_seen_secret(results[0]),
+      );
+
+      for (const [sender, key, message] of [
+        [SENDER, KEY, FIRST],
+        [EVICTED, OTHER_KEY, SECOND],
+        ["third@example.net", THIRD_KEY, SECOND],
+      ]) {
+        expect(bootstrap_seen_view(merged, sender, key, message)).toEqual(
+          bootstrap_seen_view(results[0], sender, key, message),
+        );
+        expect(bootstrap_seen_view(merged, sender, key, message).prior).toBe(
+          "same_message",
+        );
+      }
+    }
   });
 });
 

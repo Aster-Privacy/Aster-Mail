@@ -53,6 +53,7 @@ export interface BootstrapSeenMap {
   c?: string;
   g?: number;
   n?: number;
+  p?: number;
   o?: BootstrapSeenStoredGeneration[];
 }
 
@@ -60,6 +61,7 @@ export interface BootstrapSeenStoredGeneration {
   s: string;
   e: string;
   n: number;
+  p?: number;
 }
 
 export interface BootstrapSeenSecret {
@@ -71,6 +73,7 @@ interface SeenGeneration {
   secret: Uint8Array;
   entries: Uint8Array[];
   generation: number;
+  provisional: boolean;
 }
 
 export interface BootstrapSeenItem {
@@ -82,6 +85,7 @@ export interface BootstrapSeenItem {
 export interface BootstrapSeenState {
   secret: Uint8Array | null;
   generation: number;
+  provisional: boolean;
   entries: Uint8Array[];
   older: SeenGeneration[];
   unkeyed: Uint8Array[];
@@ -251,6 +255,7 @@ function empty_state(missing: boolean, global: boolean): BootstrapSeenState {
   return {
     secret: null,
     generation: 0,
+    provisional: false,
     entries: [],
     older: [],
     unkeyed: [],
@@ -269,6 +274,12 @@ function read_generation_number(value: unknown): number | null {
     : null;
 }
 
+function read_provisional(value: unknown): boolean | null {
+  if (value === undefined) return false;
+
+  return value === 1 ? true : null;
+}
+
 function read_older(stored: unknown): SeenGeneration[] | null {
   if (stored === undefined) return [];
   if (!Array.isArray(stored)) return null;
@@ -280,12 +291,18 @@ function read_older(stored: unknown): SeenGeneration[] | null {
     const secret = record ? decode(record.s) : null;
     const entries = record ? split(decode(record.e), ENTRY_BYTES) : null;
     const generation = record ? read_generation_number(record.n) : null;
+    const provisional = record ? read_provisional(record.p) : null;
 
-    if (secret?.length !== SECRET_BYTES || !entries || generation === null) {
+    if (
+      secret?.length !== SECRET_BYTES ||
+      !entries ||
+      generation === null ||
+      provisional === null
+    ) {
       return null;
     }
 
-    older.push({ secret, entries, generation });
+    older.push({ secret, entries, generation, provisional });
   }
 
   return older;
@@ -312,10 +329,12 @@ export function read_bootstrap_seen(stored: unknown): BootstrapSeenState {
     keyed_format && record.c !== undefined ? read_cuts(record.c) : new Map();
   const lost = record.d === undefined ? null : decode(record.d);
   const generation = keyed_format ? read_generation_number(record.n) : 0;
+  const provisional = keyed_format ? read_provisional(record.p) : false;
   const older = keyed_format ? read_older(record.o) : [];
   const intact =
     entries !== null &&
     generation !== null &&
+    provisional !== null &&
     older !== null &&
     unkeyed !== null &&
     cuts !== null &&
@@ -325,6 +344,7 @@ export function read_bootstrap_seen(stored: unknown): BootstrapSeenState {
   return {
     secret: secret_ok ? secret : null,
     generation: generation ?? 0,
+    provisional: secret_ok && provisional === true,
     entries: secret_ok ? (entries ?? []) : [],
     older: older ?? [],
     unkeyed: [...(unkeyed ?? []), ...(secret_ok ? [] : (entries ?? []))],
@@ -378,12 +398,14 @@ export function write_bootstrap_seen(
     s: array_to_base64(secret),
     e: join_bytes(state.entries),
     ...(state.generation > 0 ? { n: state.generation } : {}),
+    ...(state.provisional || !state.secret ? { p: 1 } : {}),
     ...(state.older.length
       ? {
           o: state.older.map((older) => ({
             s: array_to_base64(older.secret),
             e: join_bytes(older.entries),
             n: older.generation,
+            ...(older.provisional ? { p: 1 } : {}),
           })),
         }
       : {}),
@@ -480,9 +502,13 @@ function compare_bytes(left: Uint8Array, right: Uint8Array): number {
 }
 
 function ranks_above(left: SeenGeneration, right: SeenGeneration): number {
-  return left.generation !== right.generation
-    ? right.generation - left.generation
-    : compare_bytes(right.secret, left.secret);
+  if (left.generation !== right.generation) {
+    return right.generation - left.generation;
+  }
+
+  if (left.provisional !== right.provisional) return left.provisional ? 1 : -1;
+
+  return compare_bytes(right.secret, left.secret);
 }
 
 function generations_of(state: BootstrapSeenState): SeenGeneration[] {
@@ -493,6 +519,7 @@ function generations_of(state: BootstrapSeenState): SeenGeneration[] {
             secret: state.secret,
             entries: state.entries,
             generation: state.generation,
+            provisional: state.provisional,
           },
         ]
       : []),
@@ -514,6 +541,7 @@ function join_generations(list: SeenGeneration[]): SeenGeneration[] {
             secret: known.secret,
             entries: unique_entries([...known.entries, ...item.entries]),
             generation: Math.max(known.generation, item.generation),
+            provisional: known.provisional && item.provisional,
           }
         : { ...item, entries: unique_entries(item.entries) },
     );
@@ -537,6 +565,7 @@ function join_seen(
     secret: current?.secret ?? null,
     generation:
       current?.generation ?? Math.max(left.generation, right.generation),
+    provisional: current?.provisional ?? false,
     entries: current?.entries ?? [],
     older: rest.slice(0, MAX_OLDER_GENERATIONS),
     unkeyed: unique_entries([...left.unkeyed, ...right.unkeyed]),
@@ -607,6 +636,12 @@ export function bootstrap_seen_keyed(stored: unknown): boolean {
   return read_bootstrap_seen(stored).secret !== null;
 }
 
+export function bootstrap_seen_provisional(stored: unknown): boolean {
+  const state = read_bootstrap_seen(stored);
+
+  return state.secret !== null && state.provisional;
+}
+
 export function bootstrap_seen_secret(
   stored: unknown,
 ): BootstrapSeenSecret | null {
@@ -628,7 +663,7 @@ function remembered_generation(
 
   if (secret?.length !== SECRET_BYTES || generation === null) return null;
 
-  const remembered = { secret, entries: [], generation };
+  const remembered = { secret, entries: [], generation, provisional: true };
 
   return state.older.every((older) => ranks_above(remembered, older) < 0)
     ? remembered
@@ -638,9 +673,13 @@ function remembered_generation(
 function writing_generation(
   state: BootstrapSeenState,
   fallback: BootstrapSeenSecret | null | undefined,
-): { secret: Uint8Array; generation: number } {
+): { secret: Uint8Array; generation: number; provisional: boolean } {
   if (state.secret) {
-    return { secret: state.secret, generation: state.generation };
+    return {
+      secret: state.secret,
+      generation: state.generation,
+      provisional: false,
+    };
   }
 
   return (
@@ -650,6 +689,7 @@ function writing_generation(
         state.generation,
         ...state.older.map((older) => older.generation + 1),
       ),
+      provisional: true,
     }
   );
 }
@@ -661,13 +701,17 @@ export function add_bootstrap_seen(
   fallback?: BootstrapSeenSecret | null,
 ): BootstrapSeenMap {
   const state = read_bootstrap_seen(stored);
-  const { secret, generation } = writing_generation(state, fallback);
+  const { secret, generation, provisional } = writing_generation(
+    state,
+    fallback,
+  );
   const joined = join_seen(
-    { ...state, secret, generation },
+    { ...state, secret, generation, provisional },
     {
       ...empty_state(false, false),
       secret,
       generation,
+      provisional,
       entries: items.map((item) => key_item(secret, item)),
     },
   );
@@ -690,6 +734,7 @@ export function shrink_bootstrap_seen(
       ...empty_state(false, true),
       secret: state.secret,
       generation: state.generation,
+      provisional: state.provisional,
     });
   }
 
@@ -764,7 +809,12 @@ export function bootstrap_seen_view(
     (!is_lost(state.lost, tag) || cut_passes(state.cuts.get(tag), prekeys));
   const current = state.secret
     ? key_matches(
-        { secret: state.secret, entries: state.entries, generation: 0 },
+        {
+          secret: state.secret,
+          entries: state.entries,
+          generation: 0,
+          provisional: false,
+        },
         key_part,
         message_part,
       )
