@@ -40,7 +40,7 @@ const h = vi.hoisted(() => ({
     late?: true;
   } | null,
   owner_check: "ok" as "ok" | "changed",
-  replay_claim: null as null | "unknown" | "disputed",
+  replay_claim: null as null | "unknown" | "disputed" | "first",
   discarded: 0,
 }));
 
@@ -959,7 +959,9 @@ describe("opening message for a new conversation", () => {
     expect(result.saved).toBe(false);
   });
 
-  it("adopts a verified follow-up on a chain whose start stayed undecided", async () => {
+  async function open_chain_after_undecided_start(
+    follow_up_claim: "unknown" | "first",
+  ) {
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
     const sender_vault = make_vault((await generate_ratchet_keys())!);
 
@@ -981,7 +983,24 @@ describe("opening message for a new conversation", () => {
     expect(is_unauthenticated_plaintext(opened!, "m1")).toBe(true);
     expect(stored_ratchet_states()).toHaveLength(0);
 
+    h.replay_claim = follow_up_claim;
+
     const followed = await settle(receive(second, receiver_vault, "m2"));
+
+    return { followed };
+  }
+
+  it("does not adopt or verify a follow-up whose own replay check cannot decide", async () => {
+    const { followed } = await open_chain_after_undecided_start("unknown");
+
+    expect(followed).toBe("second");
+    expect(is_unauthenticated_plaintext(followed!, "m2")).toBe(true);
+    expect(get_message_sender_identity("m2")).toBe("unverified");
+    expect(stored_ratchet_states()).toHaveLength(0);
+  });
+
+  it("adopts a verified follow-up whose own replay check finds it new", async () => {
+    const { followed } = await open_chain_after_undecided_start("first");
 
     expect(followed).toBe("second");
     expect(is_unauthenticated_plaintext(followed!, "m2")).toBe(false);

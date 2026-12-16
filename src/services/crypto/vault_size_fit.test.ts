@@ -1,0 +1,157 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import type { EncryptedVault } from "./key_manager_core";
+
+import { describe, expect, it } from "vitest";
+
+import {
+  fit_vault_sections,
+  json_bytes,
+  LANE_REPLAY_VAULT_BYTES,
+  sealed_upload_bytes,
+  VAULT_UPLOAD_HEADROOM_BYTES,
+  VAULT_UPLOAD_LIMIT_BYTES,
+} from "./vault_size_fit";
+import {
+  add_bootstrap_seen,
+  BOOTSTRAP_SEEN_ENTRIES,
+  bootstrap_seen_view,
+  pack_bootstrap_seen_entry,
+} from "./bootstrap_seen_map";
+import { ROTATION_VAULT_MAX_BYTES } from "./rotation_history";
+import { lane_replay_for_sender } from "./lane_replay";
+
+const NOW = 1_800_000_000_000;
+
+function digest(label: string): string {
+  return btoa(label.padEnd(16, "#").slice(-16));
+}
+
+function long_sender(index: number): string {
+  const local = `sender${index}`.padEnd(64, "x");
+  const domain = `${"d".repeat(60)}.${"e".repeat(60)}.${"f".repeat(60)}.org`;
+
+  return `${local}@${domain}`.slice(0, 254);
+}
+
+function crowded_map(senders: number, per_sender: number) {
+  const map: Record<string, unknown> = {};
+
+  for (let sender = 0; sender < senders; sender++) {
+    map[long_sender(sender)] = {
+      f: 0,
+      e: Array.from({ length: per_sender }, (_, index) => ({
+        k: digest(`k${sender}.${index}`),
+        m: digest(`m${sender}.${index}`),
+        t: NOW - 100_000 + sender * per_sender + index,
+      })),
+    };
+  }
+
+  return map;
+}
+
+function full_seen() {
+  return add_bootstrap_seen(
+    null,
+    Array.from(
+      { length: BOOTSTRAP_SEEN_ENTRIES },
+      (_, index) =>
+        pack_bootstrap_seen_entry(
+          long_sender(index % 256),
+          digest(`s${index}`),
+          digest(`t${index}`),
+        )!,
+    ),
+  );
+}
+
+function filler(bytes: number): string {
+  return "A".repeat(bytes);
+}
+
+function worst_case_vault(): EncryptedVault {
+  return {
+    identity_key: filler(4096),
+    previous_keys: [filler(ROTATION_VAULT_MAX_BYTES - 4096 - 64)],
+    delivery_log: filler(109 * 1024),
+    lane_replay: crowded_map(256, 16),
+    bootstrap_replay: crowded_map(256, 16),
+    bootstrap_seen: full_seen(),
+  } as unknown as EncryptedVault;
+}
+
+describe("vault upload size", () => {
+  it("stays under the upload limit with every section full", () => {
+    const vault = worst_case_vault();
+
+    expect(sealed_upload_bytes(vault)).toBeGreaterThan(VAULT_UPLOAD_LIMIT_BYTES);
+
+    const fitted = fit_vault_sections(vault);
+
+    expect(sealed_upload_bytes(fitted)).toBeLessThanOrEqual(
+      VAULT_UPLOAD_LIMIT_BYTES - VAULT_UPLOAD_HEADROOM_BYTES / 2,
+    );
+    expect(fitted.previous_keys).toBe(vault.previous_keys);
+    expect(fitted.identity_key).toBe(vault.identity_key);
+    expect(
+      (fitted as unknown as Record<string, unknown>).delivery_log,
+    ).toBe((vault as unknown as Record<string, unknown>).delivery_log);
+  });
+
+  it("leaves every sender undecided rather than first once the record is cut to fit", () => {
+    const fitted = fit_vault_sections(worst_case_vault());
+
+    expect(
+      bootstrap_seen_view(
+        fitted.bootstrap_seen,
+        long_sender(3),
+        digest("fresh"),
+        digest("fresh-m"),
+      ).complete,
+    ).toBe(false);
+  });
+
+  it("bounds the lane record to its budget and keeps a floor for what it drops", () => {
+    const lane = crowded_map(256, 16);
+    const fitted = fit_vault_sections({
+      identity_key: "id",
+      lane_replay: lane,
+    } as unknown as EncryptedVault);
+
+    expect(json_bytes(lane)).toBeGreaterThan(300 * 1024);
+    expect(json_bytes(fitted.lane_replay)).toBeLessThanOrEqual(
+      LANE_REPLAY_VAULT_BYTES,
+    );
+    expect(lane_replay_for_sender(fitted.lane_replay, long_sender(0)).f).toBeGreaterThan(0);
+  });
+
+  it("keeps small sections as they are", () => {
+    const vault = {
+      identity_key: "id",
+      lane_replay: crowded_map(2, 3),
+      bootstrap_replay: crowded_map(2, 3),
+      bootstrap_seen: full_seen(),
+    } as unknown as EncryptedVault;
+
+    expect(fit_vault_sections(vault)).toEqual(vault);
+  });
+});

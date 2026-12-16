@@ -28,10 +28,6 @@ import {
   merge_bootstrap_seen,
   opening_record_key,
 } from "./bootstrap_replay";
-import {
-  bootstrap_replay_for_sender,
-  merge_bootstrap_replay_maps,
-} from "./bootstrap_replay_map";
 import { MAX_LANE_REPLAY_ENTRIES } from "./lane_replay";
 import {
   evicted_filters_have,
@@ -361,10 +357,7 @@ describe("session start recorded by an older client", () => {
     );
 
     expect(outcome.claim).toBe("replayed");
-    expect(outcome.shared).toEqual({
-      f: 0,
-      e: [{ k: keys![0], m: "m1", t: NOW + 1 }],
-    });
+    expect(outcome.shared).toBe("m1");
   });
 
   async function split_record() {
@@ -489,10 +482,7 @@ describe("session start recorded by an older client", () => {
     );
 
     expect(outcome.claim).toBe("same_message");
-    expect(outcome.shared).toEqual({
-      f: 0,
-      e: [{ k: keys![0], m: "m1", t: NOW + 2 }],
-    });
+    expect(outcome.shared).toBe("m1");
   });
 });
 
@@ -524,11 +514,11 @@ describe("bootstrap record after eviction", () => {
     ).toBe("unknown");
   });
 
-  it("still opens the evicted message itself again", () => {
+  it("leaves the evicted message itself undecided when it opens again", () => {
     const record = fill(MAX_LANE_REPLAY_ENTRIES + 10);
 
     expect(claim_bootstrap_record(record, "k0", "m0", NOW + 9000).claim).toBe(
-      "same_message",
+      "unknown",
     );
   });
 
@@ -549,8 +539,11 @@ describe("bootstrap record after eviction", () => {
     const evicted = fill(MAX_LANE_REPLAY_ENTRIES + 10);
     const merged = merge_bootstrap_seen(null, evicted);
 
+    expect(
+      evicted_filters_have(read_evicted_filters(merged), evicted_pair("k0", "m0")),
+    ).toBe(true);
     expect(claim_bootstrap_record(merged, "k0", "m0", NOW + 9000).claim).toBe(
-      "same_message",
+      "unknown",
     );
     expect(
       claim_bootstrap_record(merged, "k0", "m-replay", NOW + 9000).claim,
@@ -573,8 +566,11 @@ describe("bootstrap record after eviction", () => {
     const merged = merge_bootstrap_seen(left, right);
 
     expect(merged.e.length).toBe(MAX_LANE_REPLAY_ENTRIES);
+    expect(
+      evicted_filters_have(read_evicted_filters(merged), evicted_pair("k0", "m0")),
+    ).toBe(true);
     expect(claim_bootstrap_record(merged, "k0", "m0", NOW + 9000).claim).toBe(
-      "same_message",
+      "unknown",
     );
   });
 
@@ -600,7 +596,7 @@ describe("bootstrap record shared across devices", () => {
     const synced = { f: 0, e: [{ k: "k1", m: "m1", t: NOW }] };
     const outcome = claim_synced_bootstrap_record(null, synced, "k1", "m1", NOW + 1);
 
-    expect(outcome.claim).toBe("first");
+    expect(outcome.claim).toBe("same_message");
     expect(outcome.shared).toBeNull();
   });
 
@@ -608,7 +604,7 @@ describe("bootstrap record shared across devices", () => {
     const outcome = claim_synced_bootstrap_record(null, null, "k1", "m1", NOW);
 
     expect(outcome.claim).toBe("first");
-    expect(outcome.shared).toEqual({ f: 0, e: [{ k: "k1", m: "m1", t: NOW }] });
+    expect(outcome.shared).toBe("m1");
   });
 
   it("keeps refusing a shared session start however old it is", () => {
@@ -647,10 +643,7 @@ describe("bootstrap record shared across devices", () => {
     const outcome = claim_synced_bootstrap_record(first.record, null, "k1", "m2", NOW + 1);
 
     expect(outcome.claim).toBe("replayed");
-    expect(outcome.shared).toEqual({
-      f: 0,
-      e: [{ k: "k1", m: "m1", t: NOW + 1 }],
-    });
+    expect(outcome.shared).toBe("m1");
   });
 });
 
@@ -680,7 +673,7 @@ describe("bootstrap record shared across devices after eviction", () => {
     expect(outcome.shared).toBeNull();
   });
 
-  it("still opens the evicted message itself on another device", () => {
+  it("leaves the evicted message itself undecided on another device", () => {
     const synced = fill(MAX_LANE_REPLAY_ENTRIES + 10);
     const outcome = claim_synced_bootstrap_record(
       null,
@@ -690,24 +683,8 @@ describe("bootstrap record shared across devices after eviction", () => {
       NOW + 9000,
     );
 
-    expect(outcome.claim).not.toBe("replayed");
+    expect(outcome.claim).toBe("unknown");
     expect(outcome.shared).toBeNull();
-  });
-
-  it("keeps evicted session starts when the synced copies merge", () => {
-    const merged = merge_bootstrap_replay_maps(
-      { "a@example.org": fill(MAX_LANE_REPLAY_ENTRIES + 10) },
-      {},
-    );
-    const synced = bootstrap_replay_for_sender(merged, "a@example.org");
-
-    expect(
-      evicted_filters_have(read_evicted_filters(synced), evicted_pair("k0", "m0")),
-    ).toBe(true);
-    expect(
-      claim_synced_bootstrap_record(null, synced, "k0", "m-replay", NOW + 9000)
-        .claim,
-    ).toBe("unknown");
   });
 
   it("does not share a session start from an unverified sender", () => {

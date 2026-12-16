@@ -47,12 +47,18 @@ vi.mock("./vault_cas_write", () => ({
 import {
   BOOTSTRAP_REPLAY_FLUSH_DELAY_MS,
   flush_bootstrap_replay,
-  pending_bootstrap_replay,
-  queue_bootstrap_replay,
+  pending_bootstrap_seen,
+  queue_bootstrap_seen,
   vault_bootstrap_replay,
+  vault_bootstrap_seen,
 } from "./bootstrap_replay_sync";
+import { bootstrap_seen_count } from "./bootstrap_seen_map";
 
 const SENDER = "sender@example.com";
+
+function digest(label: string): string {
+  return btoa(label.padEnd(16, "#").slice(-16));
+}
 
 describe("bootstrap replay sync", () => {
   beforeEach(async () => {
@@ -79,13 +85,10 @@ describe("bootstrap replay sync", () => {
     expect(vault_bootstrap_replay("other@example.com")).toEqual({ f: 0, e: [] });
   });
 
-  it("writes queued records merged into the vault", async () => {
-    h.vault = {
-      identity_key: "id",
-      bootstrap_replay: { [SENDER]: { f: 2, e: [{ k: "k1", m: "m1", t: 3 }] } },
-    };
+  it("writes queued session starts into the vault", async () => {
+    h.vault = { identity_key: "id" };
 
-    queue_bootstrap_replay(SENDER, { f: 0, e: [{ k: "k2", m: "m2", t: 4 }] });
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
 
     expect(await flush_bootstrap_replay()).toBe(true);
     expect(h.writes).toHaveLength(1);
@@ -94,34 +97,46 @@ describe("bootstrap replay sync", () => {
 
     expect(write.base).toBe(h.vault);
     expect(write.next.identity_key).toBe("id");
-    expect(write.next.bootstrap_replay).toEqual({
-      [SENDER]: {
-        f: 2,
-        e: [
-          { k: "k1", m: "m1", t: 3 },
-          { k: "k2", m: "m2", t: 4 },
-        ],
-      },
+    expect(bootstrap_seen_count(write.next.bootstrap_seen)).toBe(1);
+    expect(pending_bootstrap_seen()).toHaveLength(0);
+
+    h.vault = write.next;
+
+    expect(vault_bootstrap_seen(SENDER, digest("k1"), digest("m1"))).toEqual({
+      prior: "same_message",
+      complete: true,
     });
-    expect(pending_bootstrap_replay().size).toBe(0);
+    expect(vault_bootstrap_seen(SENDER, digest("k1"), digest("m2"))).toEqual({
+      prior: "replayed",
+      complete: true,
+    });
   });
 
-  it("keeps the queued record when the write does not land", async () => {
+  it("treats a missing vault as incomplete", () => {
+    h.vault = null;
+
+    expect(vault_bootstrap_seen(SENDER, digest("k1"), digest("m1"))).toEqual({
+      prior: "absent",
+      complete: false,
+    });
+  });
+
+  it("keeps the queued session start when the write does not land", async () => {
     h.status = "conflict";
-    queue_bootstrap_replay(SENDER, { f: 0, e: [{ k: "k1", m: "m1", t: 3 }] });
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
 
     expect(await flush_bootstrap_replay()).toBe(false);
-    expect(pending_bootstrap_replay().get(SENDER)?.e).toHaveLength(1);
+    expect(pending_bootstrap_seen()).toHaveLength(1);
 
     h.status = "written";
 
     expect(await flush_bootstrap_replay()).toBe(true);
-    expect(pending_bootstrap_replay().size).toBe(0);
+    expect(pending_bootstrap_seen()).toHaveLength(0);
   });
 
   it("flushes on its own after the delay", async () => {
     vi.useFakeTimers();
-    queue_bootstrap_replay(SENDER, { f: 0, e: [{ k: "k1", m: "m1", t: 3 }] });
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
 
     expect(h.writes).toHaveLength(0);
 

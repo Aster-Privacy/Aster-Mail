@@ -40,7 +40,8 @@ import { collect_vault_key_fingerprints } from "./vault_key_fingerprints";
 import { collect_storage_key_ids } from "./storage_key_ids";
 import { notify_vault_written } from "./vault_write_events";
 import { merge_lane_replay_maps } from "./lane_replay";
-import { merge_bootstrap_replay_maps } from "./bootstrap_replay_map";
+import { merge_bootstrap_seen_maps } from "./bootstrap_seen_map";
+import { fit_vault_sections } from "./vault_size_fit";
 import { DELIVERY_LOG_VAULT_LIMIT, merge_delivery_logs } from "./delivery_log";
 import { hold_vault_open_floor } from "./vault_open_floor_check";
 import {
@@ -325,6 +326,7 @@ export function merge_vault_for_write(
       key === RETIRED_STORAGE_HASHES_FIELD ||
       key === "lane_replay" ||
       key === "bootstrap_replay" ||
+      key === "bootstrap_seen" ||
       key === "delivery_log" ||
       key === OWN_ADDRESS_VAULT_FIELD ||
       key === CONFIRMED_OWN_ADDRESS_FIELD
@@ -435,9 +437,19 @@ export function merge_vault_for_write(
     server.bootstrap_replay !== undefined ||
     next.bootstrap_replay !== undefined
   ) {
-    merged.bootstrap_replay = merge_bootstrap_replay_maps(
+    merged.bootstrap_replay = merge_lane_replay_maps(
       server.bootstrap_replay,
       next.bootstrap_replay,
+    );
+  }
+
+  if (
+    server.bootstrap_seen !== undefined ||
+    next.bootstrap_seen !== undefined
+  ) {
+    merged.bootstrap_seen = merge_bootstrap_seen_maps(
+      server.bootstrap_seen,
+      next.bootstrap_seen,
     );
   }
 
@@ -728,9 +740,11 @@ async function write_once(
       request.drop_legacy_keks,
     ),
   );
-  const merged = with_legacy_identity_texts(
-    combined,
-    await missing_same_key_texts(combined, [server, base]),
+  const merged = fit_vault_sections(
+    with_legacy_identity_texts(
+      combined,
+      await missing_same_key_texts(combined, [server, base]),
+    ),
   );
 
   merged.vault_generation = next_vault_generation(

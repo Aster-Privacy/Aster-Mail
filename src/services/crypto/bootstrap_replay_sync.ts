@@ -18,19 +18,23 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { merge_lane_replay, type LaneReplayRecord } from "./lane_replay";
 import {
   bootstrap_replay_for_sender,
-  merge_bootstrap_replay_maps,
   type BootstrapReplayRecord,
 } from "./bootstrap_replay_map";
+import {
+  add_bootstrap_seen,
+  bootstrap_seen_view,
+  pack_bootstrap_seen_entry,
+  type BootstrapSeenView,
+} from "./bootstrap_seen_map";
 import { get_vault_from_memory } from "./memory_key_store";
 import { with_vault_write_lock } from "./vault_write_lock";
 
 export const BOOTSTRAP_REPLAY_FLUSH_DELAY_MS = 2000;
 export const MAX_BOOTSTRAP_REPLAY_FLUSH_ATTEMPTS = 5;
 
-const pending = new Map<string, LaneReplayRecord>();
+const pending: Uint8Array[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
 let attempts = 0;
 
@@ -43,6 +47,18 @@ export function vault_bootstrap_replay(
   );
 }
 
+export function vault_bootstrap_seen(
+  sender_email: string,
+  key: string,
+  message: string,
+): BootstrapSeenView {
+  const vault = get_vault_from_memory();
+
+  if (!vault) return { prior: "absent", complete: false };
+
+  return bootstrap_seen_view(vault.bootstrap_seen, sender_email, key, message);
+}
+
 function schedule(): void {
   if (timer !== null) return;
 
@@ -52,32 +68,31 @@ function schedule(): void {
   }, BOOTSTRAP_REPLAY_FLUSH_DELAY_MS);
 }
 
-function requeue(batch: Map<string, LaneReplayRecord>): void {
-  for (const [sender, record] of batch) {
-    pending.set(sender, merge_lane_replay(pending.get(sender), record));
-  }
-
+function requeue(batch: Uint8Array[]): void {
+  pending.unshift(...batch);
   attempts += 1;
 
   if (attempts < MAX_BOOTSTRAP_REPLAY_FLUSH_ATTEMPTS) schedule();
 }
 
-export function queue_bootstrap_replay(
+export function queue_bootstrap_seen(
   sender_email: string,
-  record: LaneReplayRecord,
+  key: string,
+  message: string,
 ): void {
-  if (!sender_email) return;
+  const entry = sender_email
+    ? pack_bootstrap_seen_entry(sender_email, key, message)
+    : null;
 
-  pending.set(
-    sender_email,
-    merge_lane_replay(record, pending.get(sender_email)),
-  );
+  if (!entry) return;
+
+  pending.push(entry);
   attempts = 0;
   schedule();
 }
 
-export function pending_bootstrap_replay(): Map<string, LaneReplayRecord> {
-  return new Map(pending);
+export function pending_bootstrap_seen(): Uint8Array[] {
+  return [...pending];
 }
 
 export async function flush_bootstrap_replay(): Promise<boolean> {
@@ -86,11 +101,9 @@ export async function flush_bootstrap_replay(): Promise<boolean> {
     timer = null;
   }
 
-  if (pending.size === 0) return true;
+  if (pending.length === 0) return true;
 
-  const batch = new Map(pending);
-
-  pending.clear();
+  const batch = pending.splice(0, pending.length);
 
   try {
     const { write_vault_merged } = await import("./vault_cas_write");
@@ -99,12 +112,11 @@ export async function flush_bootstrap_replay(): Promise<boolean> {
 
       if (!vault) return false;
 
-      const bootstrap_replay = merge_bootstrap_replay_maps(
-        vault.bootstrap_replay,
-        Object.fromEntries(batch),
-      );
       const result = await write_vault_merged({
-        next: { ...vault, bootstrap_replay },
+        next: {
+          ...vault,
+          bootstrap_seen: add_bootstrap_seen(vault.bootstrap_seen, batch),
+        },
         base: vault,
       });
 

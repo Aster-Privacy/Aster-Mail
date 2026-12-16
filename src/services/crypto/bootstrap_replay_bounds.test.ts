@@ -24,12 +24,8 @@ import {
   claim_bootstrap_record,
   claim_synced_bootstrap_record,
 } from "./bootstrap_replay";
-import { merge_bootstrap_replay_maps } from "./bootstrap_replay_map";
-import { MAX_LANE_REPLAY_ENTRIES } from "./lane_replay";
 
 const NOW = 1_800_000_000_000;
-const DAY = 24 * 60 * 60 * 1000;
-const SYNC_BUDGET = 64 * 1024;
 const FILTER_BYTES = 4096;
 
 beforeEach(() => {
@@ -41,36 +37,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function sealed_size(map: unknown): number {
-  return Math.ceil(JSON.stringify(map).length / 3) * 4 + 28;
-}
-
-function long_sender(index: number): string {
-  const local = `sender${index}`.padEnd(64, "x");
-  const domain = `${"d".repeat(60)}.${"e".repeat(60)}.${"f".repeat(60)}.org`;
-
-  return `${local}@${domain}`.slice(0, 254);
-}
-
 function digest(label: string): string {
   return btoa(label.padEnd(16, "#").slice(-16));
-}
-
-function crowded_map(round: number, senders: number, per_sender: number) {
-  const map: Record<string, unknown> = {};
-
-  for (let sender = 0; sender < senders; sender++) {
-    map[long_sender(sender)] = {
-      f: 0,
-      e: Array.from({ length: per_sender }, (_, index) => ({
-        k: digest(`${round}k${sender}.${index}`),
-        m: digest(`${round}m${sender}.${index}`),
-        t: NOW - DAY + round * 10_000 + index,
-      })),
-    };
-  }
-
-  return map;
 }
 
 function dense_filter(fill: number, seed: number): string {
@@ -96,26 +64,6 @@ function dense_filter(fill: number, seed: number): string {
 
   return btoa(text);
 }
-
-describe("synced session start record size", () => {
-  it("stays far under the backup limit with every sender at its limit", () => {
-    let map = merge_bootstrap_replay_maps(
-      crowded_map(0, 300, MAX_LANE_REPLAY_ENTRIES + 80),
-      {},
-    );
-
-    expect(sealed_size(map)).toBeLessThanOrEqual(SYNC_BUDGET);
-
-    for (let round = 1; round < 4; round++) {
-      map = merge_bootstrap_replay_maps(
-        map,
-        crowded_map(round, 300, MAX_LANE_REPLAY_ENTRIES + 80),
-      );
-
-      expect(sealed_size(map)).toBeLessThanOrEqual(SYNC_BUDGET);
-    }
-  });
-});
 
 describe("session start filter saturation", () => {
   it.each([0.45, 0.6, 0.95])(
@@ -170,26 +118,5 @@ describe("session start filter saturation", () => {
     }
 
     expect(matches).toBeLessThanOrEqual(5);
-  });
-});
-
-describe("synced session start times", () => {
-  it("clamps far-future times when synced copies merge", () => {
-    const merged = merge_bootstrap_replay_maps(
-      {
-        "*": { f: NOW + 365 * DAY, e: [] },
-        "a@example.org": {
-          f: NOW + 365 * DAY,
-          e: [{ k: "k1", m: "m1", t: NOW + 365 * DAY }],
-        },
-      },
-      {},
-    );
-
-    expect(merged["*"].f).toBe(NOW + DAY);
-    expect(merged["a@example.org"].f).toBe(NOW + DAY);
-    expect(merged["a@example.org"].e).toEqual([
-      { k: "k1", m: "m1", t: NOW + DAY },
-    ]);
   });
 });

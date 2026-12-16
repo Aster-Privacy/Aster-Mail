@@ -183,10 +183,10 @@ export function union_evicted_filters(
   left: EvictedFilters,
   right: EvictedFilters,
 ): EvictedFilters {
-  return settle_evicted_filters({
+  return {
     current: evicted_filter_union(left.current, right.current),
     previous: evicted_filter_union(left.previous, right.previous),
-  });
+  };
 }
 
 export function remember_evicted_entries(
