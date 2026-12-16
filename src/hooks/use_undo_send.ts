@@ -40,9 +40,14 @@ import { play_iconic_sound } from "@/services/iconic_sounds";
 import { settle_queued_send_drafts } from "@/services/queued_send_drafts";
 import { live_account_id, owner_is_live } from "@/services/compose_owner";
 import {
+  forget_account_held_compose,
   forget_held_compose,
+  HELD_DRAFT_ID_PREFIX,
   keep_held_compose,
+  mark_switch_send,
+  settle_switch_send,
   take_held_compose,
+  take_lost_switch_sends,
 } from "@/services/held_compose_store";
 import { show_toast } from "@/components/toast/simple_toast";
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -331,7 +336,7 @@ class UndoSendManager {
       show_toast(
         pending.owner_account_id
           ? get_active_translations().common.undo_send_held_for_account
-          : get_active_translations().common.draft_account_unknown,
+          : get_active_translations().common.undo_send_account_unknown,
         pending.owner_account_id ? "info" : "error",
       );
 
@@ -488,11 +493,13 @@ export async function clear_undo_send_state(): Promise<void> {
 
     if (!owner) continue;
 
+    mark_switch_send(owner, pending.id);
     kept.push(
-      keep_held_compose(owner, { id: pending.id, pending, payload }).catch(
-        (caught) =>
+      keep_held_compose(owner, { id: pending.id, pending, payload })
+        .then(() => settle_switch_send(owner, pending.id))
+        .catch((caught) =>
           ignore_error("hooks/use_undo_send:clear_undo_send_state", caught),
-      ),
+        ),
     );
   }
 
@@ -522,15 +529,38 @@ export function dispatch_undo_send_event(
 
 const held_undo_events = new Map<string, UndoSendEvent>();
 
-function hold_undo_event(event: UndoSendEvent): void {
+function hold_undo_event(event: UndoSendEvent): boolean {
   const owner = event.pending.owner_account_id;
 
-  held_undo_events.set(event.id, event);
-  if (!owner) return;
+  if (!owner) return false;
 
+  held_undo_events.set(event.id, event);
   keep_held_compose(owner, event).catch((caught) =>
     ignore_error("hooks/use_undo_send:hold_undo_event", caught),
   );
+
+  return true;
+}
+
+export function drop_account_undo_state(account_id: string): Promise<void> {
+  for (const [id, event] of Array.from(held_undo_events.entries())) {
+    const owner = event.pending.owner_account_id;
+
+    if (!owner || owner === account_id) held_undo_events.delete(id);
+  }
+
+  for (const pending of undo_send_manager.get_all()) {
+    const owner = pending.owner_account_id;
+
+    if (pending.is_in_flight || pending.is_server_queued) continue;
+    if (owner && owner !== account_id) continue;
+
+    take_pending_send_payload(pending.id);
+    undo_send_manager.remove(pending.id);
+    remove_pending_thread_reply(pending.id);
+  }
+
+  return forget_account_held_compose(account_id);
 }
 
 export function held_undo_send_count(): number {
@@ -546,7 +576,7 @@ export function release_held_undo_sends(): number {
   for (const [id, event] of Array.from(held_undo_events.entries())) {
     const owner = event.pending.owner_account_id;
 
-    if (owner ? owner !== live : !owner_is_live(owner)) continue;
+    if (!owner || owner !== live) continue;
 
     held_undo_events.delete(id);
     forget_held_compose(live, id).catch((caught) =>
@@ -590,6 +620,20 @@ export async function restore_held_compose_for_live_account(
     );
   }
 
+  const lost = take_lost_switch_sends(
+    live,
+    new Set(entries.map((entry) => entry.id)),
+  );
+  const reopened_sends = pending_here.filter(
+    (entry) => !entry.id.startsWith(HELD_DRAFT_ID_PREFIX),
+  ).length;
+
+  if (lost > 0) {
+    show_toast(get_active_translations().common.send_lost_on_switch, "error");
+  } else if (reopened_sends > 0) {
+    show_toast(get_active_translations().common.send_reopened_on_switch, "info");
+  }
+
   return pending_here.length;
 }
 
@@ -599,7 +643,8 @@ export type UndoSendCancelOutcome =
   | "failed"
   | "offline"
   | "other_account"
-  | "held_for_account";
+  | "held_for_account"
+  | "account_unknown";
 
 function outcome_from_server(
   result: "cancelled" | "expired" | "failed" | "offline",
@@ -614,7 +659,9 @@ async function cancel_pending_send(id: string): Promise<UndoSendCancelOutcome> {
 
   if (!pending) return "too_late";
 
-  if (!owner_is_live(pending.owner_account_id)) return "other_account";
+  if (pending.owner_account_id && !owner_is_live(pending.owner_account_id)) {
+    return "other_account";
+  }
 
   let payload: PendingSendPayload | undefined;
 
@@ -652,16 +699,14 @@ async function cancel_pending_send(id: string): Promise<UndoSendCancelOutcome> {
   remove_pending_thread_reply(id);
   play_iconic_sound("undo_send");
 
-  if (!owner_is_live(pending.owner_account_id)) {
-    if (pending.owner_account_id) {
-      hold_undo_event({ id, pending, payload });
+  if (!pending.owner_account_id && !owner_is_live(null)) {
+    return "account_unknown";
+  }
 
-      return "held_for_account";
-    }
+  if (pending.owner_account_id && !owner_is_live(pending.owner_account_id)) {
+    hold_undo_event({ id, pending, payload });
 
-    dispatch_undo_send_event(id, pending, payload);
-
-    return "cancelled";
+    return "held_for_account";
   }
 
   dispatch_undo_send_event(id, pending, payload);

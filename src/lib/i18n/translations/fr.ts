@@ -867,6 +867,12 @@ export const fr = {
       "Pour envoyer ce message maintenant, revenez au compte qui l’a rédigé.",
     draft_account_unknown:
       "Aster ne peut pas déterminer à quel compte appartient ce brouillon, il n’a donc pas été enregistré. Copiez votre message avant de le fermer.",
+    send_reopened_on_switch:
+      "Votre message n'a pas été envoyé, car vous avez changé de compte. Il est de nouveau ouvert pour que vous puissiez le vérifier et l'envoyer.",
+    send_lost_on_switch:
+      "Un message que vous envoyiez a été annulé lors du changement de compte, et Aster n'a pas pu le rouvrir.",
+    undo_send_account_unknown:
+      "Votre message n'a pas été envoyé. Aster ne peut pas déterminer à quel compte il appartient, il n'a donc pas pu être rouvert.",
     undo_send_failed_offline: "Impossible d’annuler. Vérifiez votre connexion.",
     undo_send_too_late:
       "Ce message a déjà été envoyé et ne peut pas être rappelé.",

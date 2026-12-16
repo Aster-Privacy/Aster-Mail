@@ -848,6 +848,12 @@ export const tr = {
       "Bu iletiyi şimdi göndermek için iletiyi yazan hesaba geri geçin.",
     draft_account_unknown:
       "Aster bu taslağın hangi hesaba ait olduğunu belirleyemediği için taslak kaydedilmedi. Kapatmadan önce iletinizi kopyalayın.",
+    send_reopened_on_switch:
+      "Hesap değiştirdiğiniz için mesajınız gönderilmedi. İnceleyip gönderebilmeniz için yeniden açıldı.",
+    send_lost_on_switch:
+      "Hesap değiştirdiğinizde gönderdiğiniz bir mesaj iptal edildi ve Aster onu yeniden açamadı.",
+    undo_send_account_unknown:
+      "Mesajınız gönderilmedi. Aster mesajın hangi hesaba ait olduğunu belirleyemediği için yeniden açılamadı.",
     undo_send_failed_offline: "Geri alınamadı. Bağlantınızı kontrol edin.",
     undo_send_too_late: "Bu ileti zaten gönderildi ve geri alınamaz.",
     email_sent_successfully: "E-posta başarıyla gönderildi",

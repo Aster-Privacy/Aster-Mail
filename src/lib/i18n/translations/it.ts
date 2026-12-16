@@ -860,6 +860,12 @@ export const it = {
       "Per inviare ora questo messaggio, torna all’account che lo ha scritto.",
     draft_account_unknown:
       "Aster non riesce a capire a quale account appartiene questa bozza, quindi non è stata salvata. Copia il messaggio prima di chiuderlo.",
+    send_reopened_on_switch:
+      "Il messaggio non è stato inviato perché hai cambiato account. È di nuovo aperto, così puoi controllarlo e inviarlo.",
+    send_lost_on_switch:
+      "Un messaggio che stavi inviando è stato annullato quando hai cambiato account e Aster non è riuscito a riaprirlo.",
+    undo_send_account_unknown:
+      "Il messaggio non è stato inviato. Aster non riesce a capire a quale account appartiene, quindi non è stato possibile riaprirlo.",
     undo_send_failed_offline:
       "Annullamento non riuscito. Controlla la connessione.",
     undo_send_too_late:

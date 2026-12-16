@@ -862,6 +862,12 @@ export const pl = {
       "Aby wysłać tę wiadomość teraz, przełącz się z powrotem na konto, na którym została napisana.",
     draft_account_unknown:
       "Aster nie może ustalić, do którego konta należy ta wersja robocza, więc nie została zapisana. Skopiuj wiadomość przed jej zamknięciem.",
+    send_reopened_on_switch:
+      "Wiadomość nie została wysłana, ponieważ przełączono konto. Otwarto ją ponownie, aby można ją było sprawdzić i wysłać.",
+    send_lost_on_switch:
+      "Wysyłana wiadomość została anulowana podczas przełączania konta, a Aster nie mógł jej ponownie otworzyć.",
+    undo_send_account_unknown:
+      "Wiadomość nie została wysłana. Aster nie może ustalić, do którego konta należy, więc nie można jej ponownie otworzyć.",
     undo_send_failed_offline: "Nie udało się cofnąć. Sprawdź połączenie.",
     undo_send_too_late:
       "Ta wiadomość została już wysłana i nie można jej wycofać.",

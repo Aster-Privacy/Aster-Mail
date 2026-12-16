@@ -891,6 +891,12 @@ export const ko = {
       "이 메일을 지금 보내려면 작성한 계정으로 다시 전환하세요.",
     draft_account_unknown:
       "이 임시 보관 메일이 어느 계정에 속하는지 알 수 없어 저장되지 않았습니다. 닫기 전에 메일 내용을 복사하세요.",
+    send_reopened_on_switch:
+      "계정을 전환하여 메시지가 전송되지 않았습니다. 검토 후 보낼 수 있도록 다시 열었습니다.",
+    send_lost_on_switch:
+      "계정을 전환할 때 보내던 메시지가 취소되었으며 Aster가 이를 다시 열 수 없었습니다.",
+    undo_send_account_unknown:
+      "메시지가 전송되지 않았습니다. Aster가 어느 계정의 메시지인지 알 수 없어 다시 열 수 없었습니다.",
     undo_send_failed_offline: "실행 취소하지 못했습니다. 연결을 확인하세요.",
     undo_send_too_late: "이 메시지는 이미 전송되어 취소할 수 없습니다.",
     email_sent_successfully: "이메일이 성공적으로 전송되었습니다",

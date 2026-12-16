@@ -31,6 +31,9 @@ import {
 } from "@/hooks/use_undo_send";
 import { ignore_error } from "@/lib/ignore_error";
 
+const RELEASE_RETRY_MS = 30_000;
+const RELEASE_RETRY_LIMIT = 5;
+
 export function use_held_compose_release(): void {
   const { user, vault, is_authenticated } = use_auth();
   const user_id = user?.id ?? null;
@@ -42,13 +45,27 @@ export function use_held_compose_release(): void {
 
     if (!vault) return;
 
-    draft_manager
-      .release_held_saves(vault)
-      .catch((caught) => {
+    let cancelled = false;
+    let retry_timer: number | undefined;
+    let attempts = 0;
+
+    const release = (): Promise<number> =>
+      draft_manager.release_held_saves(vault).catch((caught) => {
         ignore_error("hooks/use_held_compose_release:release", caught);
 
         return 0;
-      })
+      });
+
+    const retry_later = (): void => {
+      if (cancelled || attempts >= RELEASE_RETRY_LIMIT) return;
+      if (draft_manager.held_save_count_for(user_id) === 0) return;
+      attempts++;
+      retry_timer = window.setTimeout(() => {
+        release().then(retry_later, retry_later);
+      }, RELEASE_RETRY_MS);
+    };
+
+    release()
       .then(() =>
         restore_held_compose_for_live_account(
           (id) =>
@@ -58,6 +75,12 @@ export function use_held_compose_release(): void {
       )
       .catch((caught) =>
         ignore_error("hooks/use_held_compose_release:restore", caught),
-      );
+      )
+      .finally(retry_later);
+
+    return () => {
+      cancelled = true;
+      if (retry_timer !== undefined) window.clearTimeout(retry_timer);
+    };
   }, [is_authenticated, user_id, vault]);
 }

@@ -858,6 +858,12 @@ export const en: Translations = {
       "To send this message now, switch back to the account that wrote it.",
     draft_account_unknown:
       "Aster can't tell which account this draft belongs to, so it wasn't saved. Copy your message before you close it.",
+    send_reopened_on_switch:
+      "Your message wasn't sent because you switched accounts. It's open again so you can review and send it.",
+    send_lost_on_switch:
+      "A message you were sending was canceled when you switched accounts, and Aster couldn't reopen it.",
+    undo_send_account_unknown:
+      "Your message wasn't sent. Aster can't tell which account it belongs to, so it couldn't be reopened.",
     undo_send_failed_offline: "Undo failed. Check your connection.",
     undo_send_too_late: "This message was already sent and can’t be recalled.",
     email_sent_successfully: "Email sent successfully",

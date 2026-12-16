@@ -755,6 +755,12 @@ export const de = {
       "Um diese Nachricht jetzt zu senden, wechseln Sie zurück zu dem Konto, das sie verfasst hat.",
     draft_account_unknown:
       "Aster kann nicht erkennen, zu welchem Konto dieser Entwurf gehört, daher wurde er nicht gespeichert. Kopieren Sie Ihre Nachricht, bevor Sie sie schließen.",
+    send_reopened_on_switch:
+      "Ihre Nachricht wurde nicht gesendet, weil Sie das Konto gewechselt haben. Sie ist wieder geöffnet, damit Sie sie prüfen und senden können.",
+    send_lost_on_switch:
+      "Eine Nachricht, die Sie gerade gesendet haben, wurde beim Kontowechsel abgebrochen, und Aster konnte sie nicht wieder öffnen.",
+    undo_send_account_unknown:
+      "Ihre Nachricht wurde nicht gesendet. Aster kann nicht erkennen, zu welchem Konto sie gehört, daher konnte sie nicht wieder geöffnet werden.",
     undo_send_failed_offline:
       "Rückgängig fehlgeschlagen. Prüfen Sie Ihre Verbindung.",
     undo_send_too_late:

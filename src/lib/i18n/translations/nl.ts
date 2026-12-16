@@ -841,6 +841,12 @@ export const nl = {
       "Schakel terug naar het account dat dit bericht heeft geschreven om het nu te verzenden.",
     draft_account_unknown:
       "Aster kan niet bepalen bij welk account dit concept hoort, dus het is niet opgeslagen. Kopieer je bericht voordat je het sluit.",
+    send_reopened_on_switch:
+      "Je bericht is niet verzonden omdat je van account bent gewisseld. Het is opnieuw geopend zodat je het kunt controleren en verzenden.",
+    send_lost_on_switch:
+      "Een bericht dat je aan het verzenden was, is geannuleerd toen je van account wisselde, en Aster kon het niet opnieuw openen.",
+    undo_send_account_unknown:
+      "Je bericht is niet verzonden. Aster kan niet bepalen bij welk account het hoort, dus het kon niet opnieuw worden geopend.",
     undo_send_failed_offline:
       "Ongedaan maken mislukt. Controleer je verbinding.",
     undo_send_too_late:

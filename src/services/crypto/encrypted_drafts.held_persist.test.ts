@@ -156,4 +156,45 @@ describe("held drafts survive a reload and fail closed", () => {
     expect(result.saved).toBe(false);
     expect(create_draft).not.toHaveBeenCalled();
   });
+
+  it("keeps the stored copy until the held draft saves", async () => {
+    const context_id = draft_manager.create_context();
+
+    account.live = "account-b";
+    await draft_manager.save_draft(context_id, draft("retry me"), vault);
+    account.live = "account-a";
+
+    const stored_ids = (): string[] =>
+      (
+        JSON.parse(
+          localStorage.getItem("astermail_held_compose_account-a") ?? "[]",
+        ) as { id: string }[]
+      ).map((item) => item.id);
+
+    await vi.waitFor(() => expect(stored_ids()).toHaveLength(1));
+
+    create_draft.mockResolvedValue({ error: "offline" });
+    expect(await draft_manager.release_held_saves(vault)).toBe(0);
+    await Promise.resolve();
+    expect(stored_ids()).toHaveLength(1);
+    expect(draft_manager.has_held_save(context_id)).toBe(true);
+
+    create_draft.mockResolvedValue({ data: { id: "d1", version: 1 } });
+    expect(await draft_manager.release_held_saves(vault)).toBe(1);
+    await vi.waitFor(() => expect(stored_ids()).toHaveLength(0));
+    expect(draft_manager.has_held_save(context_id)).toBe(false);
+  });
+
+  it("drops a signed out account's held drafts", async () => {
+    const context_id = draft_manager.create_context();
+
+    account.live = "account-b";
+    await draft_manager.save_draft(context_id, draft("signed out"), vault);
+    draft_manager.drop_account_holds("account-a");
+    account.live = "account-a";
+
+    expect(draft_manager.has_held_save(context_id)).toBe(false);
+    expect(await draft_manager.release_held_saves(vault)).toBe(0);
+    expect(create_draft).not.toHaveBeenCalled();
+  });
 });

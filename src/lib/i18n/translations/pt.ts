@@ -751,6 +751,12 @@ export const pt = {
       "Para enviar esta mensagem agora, volte à conta que a escreveu.",
     draft_account_unknown:
       "O Aster não consegue saber a que conta pertence este rascunho, por isso não foi guardado. Copie a sua mensagem antes de a fechar.",
+    send_reopened_on_switch:
+      "A sua mensagem não foi enviada porque mudou de conta. Foi aberta novamente para que a possa rever e enviar.",
+    send_lost_on_switch:
+      "Uma mensagem que estava a enviar foi cancelada quando mudou de conta, e o Aster não conseguiu reabri-la.",
+    undo_send_account_unknown:
+      "A sua mensagem não foi enviada. O Aster não consegue identificar a que conta pertence, por isso não foi possível reabri-la.",
     undo_send_failed_offline:
       "Não foi possível desfazer. Verifique a sua ligação.",
     undo_send_too_late:

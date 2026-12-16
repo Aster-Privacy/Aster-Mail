@@ -866,6 +866,12 @@ export const es = {
       "Para enviar este mensaje ahora, vuelve a la cuenta que lo escribió.",
     draft_account_unknown:
       "Aster no puede saber a qué cuenta pertenece este borrador, así que no se guardó. Copia tu mensaje antes de cerrarlo.",
+    send_reopened_on_switch:
+      "Tu mensaje no se envió porque cambiaste de cuenta. Se volvió a abrir para que puedas revisarlo y enviarlo.",
+    send_lost_on_switch:
+      "Se canceló un mensaje que estabas enviando al cambiar de cuenta y Aster no pudo volver a abrirlo.",
+    undo_send_account_unknown:
+      "Tu mensaje no se envió. Aster no puede saber a qué cuenta pertenece, así que no se pudo volver a abrir.",
     undo_send_failed_offline: "No se pudo deshacer. Comprueba tu conexión.",
     undo_send_too_late: "Este mensaje ya se envió y no se puede recuperar.",
     email_sent_successfully: "Correo enviado exitosamente",

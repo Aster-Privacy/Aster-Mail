@@ -50,6 +50,12 @@ export function plan_undo_send_result(
         tone: "error",
         keep_undo: false,
       };
+    case "account_unknown":
+      return {
+        message_key: "common.undo_send_account_unknown",
+        tone: "error",
+        keep_undo: false,
+      };
     case "held_for_account":
       return {
         message_key: "common.undo_send_held_for_account",

@@ -27,13 +27,73 @@ export interface HeldCompose {
   id: string;
   pending: PendingSend;
   payload?: PendingSendPayload;
+  holder_tab?: string;
 }
 
+export const HELD_DRAFT_ID_PREFIX = "draft:";
 const HELD_COMPOSE_KEY_PREFIX = "astermail_held_compose_";
+const SWITCH_SENDS_KEY_PREFIX = "astermail_switch_sends_";
+const TAB_LOCK_PREFIX = "astermail_held_compose_tab_";
+const STORE_LOCK_PREFIX = "astermail_held_compose_lock_";
 const BUFFER_TAG = "$held_buffer";
 
 let write_chain: Promise<unknown> = Promise.resolve();
 const kept_in_memory = new Map<string, Map<string, HeldCompose>>();
+
+function new_tab_id(): string {
+  const bytes = new Uint8Array(12);
+
+  crypto.getRandomValues(bytes);
+
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const TAB_ID = new_tab_id();
+
+function tab_locks(): LockManager | null {
+  try {
+    return typeof navigator !== "undefined" && navigator.locks
+      ? navigator.locks
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function hold_tab_presence(): void {
+  const locks = tab_locks();
+
+  if (!locks) return;
+
+  locks
+    .request(`${TAB_LOCK_PREFIX}${TAB_ID}`, () => new Promise<never>(() => {}))
+    .catch((caught) =>
+      ignore_error("services/held_compose_store:tab_presence", caught),
+    );
+}
+
+hold_tab_presence();
+
+async function live_tabs(): Promise<Set<string> | null> {
+  const locks = tab_locks();
+
+  if (!locks) return null;
+
+  try {
+    const snapshot = await locks.query();
+    const tabs = new Set<string>();
+
+    for (const lock of snapshot.held ?? []) {
+      if (lock.name?.startsWith(TAB_LOCK_PREFIX)) {
+        tabs.add(lock.name.slice(TAB_LOCK_PREFIX.length));
+      }
+    }
+
+    return tabs;
+  } catch {
+    return null;
+  }
+}
 
 function memory_for(account_id: string): Map<string, HeldCompose> {
   let entries = kept_in_memory.get(account_id);
@@ -169,8 +229,12 @@ async function write_entries(
   }
 }
 
-function serialize<T>(task: () => Promise<T>): Promise<T> {
-  const run = write_chain.then(task, task);
+function serialize<T>(account_id: string, task: () => Promise<T>): Promise<T> {
+  const locks = tab_locks();
+  const locked = locks
+    ? () => locks.request(`${STORE_LOCK_PREFIX}${account_id}`, task)
+    : task;
+  const run = write_chain.then(locked, locked) as Promise<T>;
 
   write_chain = run.catch((caught) =>
     ignore_error("services/held_compose_store:serialize", caught),
@@ -187,11 +251,12 @@ export function keep_held_compose(
     id: held.id,
     pending: strip_pending(held.pending),
     payload: held.payload,
+    holder_tab: TAB_ID,
   };
 
   memory_for(account_id).set(entry.id, entry);
 
-  return serialize(async () => {
+  return serialize(account_id, async () => {
     const entries = (await read_entries(account_id)).filter(
       (existing) => existing.id !== entry.id,
     );
@@ -207,7 +272,7 @@ export function forget_held_compose(
 ): Promise<void> {
   kept_in_memory.get(account_id)?.delete(id);
 
-  return serialize(async () => {
+  return serialize(account_id, async () => {
     const entries = await read_entries(account_id);
     const remaining = entries.filter((entry) => entry.id !== id);
 
@@ -218,12 +283,21 @@ export function forget_held_compose(
 }
 
 export function take_held_compose(account_id: string): Promise<HeldCompose[]> {
-  return serialize(async () => {
-    const stored = await read_entries(account_id);
+  return serialize(account_id, async () => {
+    const all_stored = await read_entries(account_id);
+    const alive = await live_tabs();
+    const held_elsewhere = (entry: HeldCompose): boolean =>
+      !!alive &&
+      !!entry.holder_tab &&
+      entry.holder_tab !== TAB_ID &&
+      alive.has(entry.holder_tab);
+    const stored = all_stored.filter((entry) => !held_elsewhere(entry));
     const in_memory = kept_in_memory.get(account_id);
 
     kept_in_memory.delete(account_id);
-    if (stored.length > 0) await write_entries(account_id, []);
+    if (stored.length > 0) {
+      await write_entries(account_id, all_stored.filter(held_elsewhere));
+    }
 
     const merged = new Map<string, HeldCompose>();
 
@@ -238,4 +312,76 @@ export function take_held_compose(account_id: string): Promise<HeldCompose[]> {
 
 export function clear_held_compose_memory(): void {
   kept_in_memory.clear();
+}
+
+export function forget_account_held_compose(account_id: string): Promise<void> {
+  kept_in_memory.delete(account_id);
+  remove_local(switch_sends_key(account_id));
+
+  return serialize(account_id, async () => {
+    remove_local(storage_key(account_id));
+    remove_local(switch_sends_key(account_id));
+  });
+}
+
+function remove_local(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    return;
+  }
+}
+
+function switch_sends_key(account_id: string): string {
+  return `${SWITCH_SENDS_KEY_PREFIX}${account_id}`;
+}
+
+function read_switch_sends(account_id: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(
+      localStorage.getItem(switch_sends_key(account_id)) ?? "[]",
+    );
+
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function write_switch_sends(account_id: string, ids: string[]): void {
+  try {
+    if (ids.length === 0) {
+      localStorage.removeItem(switch_sends_key(account_id));
+    } else {
+      localStorage.setItem(switch_sends_key(account_id), JSON.stringify(ids));
+    }
+  } catch {
+    return;
+  }
+}
+
+export function mark_switch_send(account_id: string, id: string): void {
+  const ids = read_switch_sends(account_id);
+
+  if (!ids.includes(id)) write_switch_sends(account_id, [...ids, id]);
+}
+
+export function settle_switch_send(account_id: string, id: string): void {
+  write_switch_sends(
+    account_id,
+    read_switch_sends(account_id).filter((existing) => existing !== id),
+  );
+}
+
+export function take_lost_switch_sends(
+  account_id: string,
+  found: ReadonlySet<string>,
+): number {
+  const lost = read_switch_sends(account_id).filter((id) => !found.has(id));
+
+  write_switch_sends(account_id, []);
+
+  return lost.length;
 }

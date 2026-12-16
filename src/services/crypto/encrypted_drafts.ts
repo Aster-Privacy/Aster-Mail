@@ -35,13 +35,14 @@ import { get_active_translations } from "@/lib/i18n/translations";
 import { register_open_draft_check } from "@/services/draft_activity";
 import { live_account_id, owner_is_live } from "@/services/compose_owner";
 import {
+  HELD_DRAFT_ID_PREFIX,
   forget_held_compose,
   keep_held_compose,
 } from "@/services/held_compose_store";
 import { base64_to_array } from "@/services/crypto/base64";
 import { ignore_error } from "@/lib/ignore_error";
 
-export const HELD_DRAFT_PREFIX = "draft:";
+export const HELD_DRAFT_PREFIX = HELD_DRAFT_ID_PREFIX;
 
 export function held_draft_key(context_id: string): string {
   return `${HELD_DRAFT_PREFIX}${context_id}`;
@@ -225,6 +226,16 @@ class DraftManager {
     return this.held_saves.size;
   }
 
+  held_save_count_for(account_id: string): number {
+    let count = 0;
+
+    for (const held of this.held_saves.values()) {
+      if (held.account_id === account_id) count++;
+    }
+
+    return count;
+  }
+
   private forget_held(context_id: string): void {
     const held = this.held_saves.get(context_id);
 
@@ -323,16 +334,19 @@ class DraftManager {
       if (live_account_id() !== held.account_id) continue;
       if (this.held_saves.get(context_id) !== held) continue;
 
-      this.forget_held(context_id);
-
       const existing = this.contexts.get(context_id);
 
-      if (existing?.is_deleted) continue;
+      if (existing?.is_deleted) {
+        this.forget_held(context_id);
+        continue;
+      }
+
+      this.held_saves.delete(context_id);
 
       if (existing) {
         const result = await this.save_draft(context_id, held.data, vault);
 
-        if (result.success) released++;
+        if (this.settle_release(context_id, held, result)) released++;
         continue;
       }
 
@@ -353,11 +367,43 @@ class DraftManager {
           );
       const result = await this.save_draft(temp_id, held.data, vault);
 
-      if (result.success) released++;
       this.contexts.delete(temp_id);
+      if (this.held_saves.has(temp_id)) this.forget_held(temp_id);
+      if (this.settle_release(context_id, held, result)) released++;
     }
 
     return released;
+  }
+
+  private settle_release(
+    context_id: string,
+    held: HeldSave,
+    result: SaveResult,
+  ): boolean {
+    if (result.success) {
+      if (!this.held_saves.has(context_id)) {
+        forget_held_compose(
+          held.account_id,
+          held_draft_key(context_id),
+        ).catch((caught) =>
+          ignore_error("services/encrypted_drafts:settle_release", caught),
+        );
+      }
+
+      return true;
+    }
+
+    if (!this.held_saves.has(context_id)) {
+      this.held_saves.set(context_id, held);
+    }
+
+    return false;
+  }
+
+  drop_account_holds(account_id: string): void {
+    for (const [context_id, held] of Array.from(this.held_saves.entries())) {
+      if (held.account_id === account_id) this.held_saves.delete(context_id);
+    }
   }
 
   set_context_owner(context_id: string, owner: string): void {
