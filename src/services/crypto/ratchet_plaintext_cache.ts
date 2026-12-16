@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { encrypted_delete_where } from "./encrypted_storage";
+import { is_undecided_opening } from "./opening_claims";
 import {
   get_derived_encryption_key,
   has_vault_in_memory,
@@ -67,6 +68,7 @@ interface CachedPlaintext {
   server_sent_at?: number;
   first_seen?: number;
   claimed?: boolean;
+  undecided?: boolean;
 }
 
 export interface CachedOpening {
@@ -74,6 +76,7 @@ export interface CachedOpening {
   account_unbound?: boolean;
   sent_at?: number;
   server_sent_at?: number;
+  undecided?: boolean;
 }
 
 export interface CachedOpeningState {
@@ -81,6 +84,7 @@ export interface CachedOpeningState {
   account_unbound: boolean;
   sent_at: number | undefined;
   server_sent_at: number | undefined;
+  undecided: boolean;
 }
 
 function valid_sent_at(value: unknown): number | undefined {
@@ -97,6 +101,7 @@ function opening_fields(opening: CachedOpening): CachedOpening {
   return {
     ...(opening.downgraded ? { downgraded: true } : {}),
     ...(opening.account_unbound ? { account_unbound: true } : {}),
+    ...(opening.undecided ? { undecided: true } : {}),
     ...(sent_at !== undefined ? { sent_at } : {}),
     ...(server_sent_at !== undefined ? { server_sent_at } : {}),
   };
@@ -535,6 +540,7 @@ function next_written_entry(
         downgraded: opening.downgraded || heir.downgraded === true,
         account_unbound:
           opening.account_unbound || heir.account_unbound === true,
+        undecided: opening.undecided || heir.undecided === true,
         ...(valid_sent_at(heir.sent_at) !== undefined
           ? { sent_at: heir.sent_at, server_sent_at: heir.server_sent_at }
           : {
@@ -583,6 +589,9 @@ export async function set_cached_ratchet_plaintext(
     if (!key) return;
 
     const scope = await current_cache_scope();
+    const marked: CachedOpening = is_undecided_opening(message_id)
+      ? { ...opening, undecided: true }
+      : opening;
 
     if (!scope) return;
 
@@ -607,7 +616,7 @@ export async function set_cached_ratchet_plaintext(
         binding,
         unconfirmed_sender,
         sender_identity_key,
-        opening,
+        marked,
         seen,
       );
 
@@ -651,6 +660,7 @@ export async function read_cached_opening(
     return {
       downgraded: found.entry.downgraded === true,
       account_unbound: found.entry.account_unbound === true,
+      undecided: found.entry.undecided === true,
       sent_at,
       server_sent_at:
         sent_at !== undefined

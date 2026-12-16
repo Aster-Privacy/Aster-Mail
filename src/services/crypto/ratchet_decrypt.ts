@@ -89,6 +89,8 @@ import {
 } from "./ratchet_lane_sender_pin";
 import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
 import { note_escrow_sender, settle_escrow_marks } from "./escrow_marks";
+import { held_escrow, opening_undecided } from "./undecided_openings";
+import { note_opening_claim } from "./opening_claims";
 import { recovery_lane_verdict } from "./recovery_lane_trust";
 import { lane_commitment, settle_lane_pin } from "./ratchet_lane_commitment";
 import {
@@ -322,6 +324,7 @@ async function prefer_escrowed_plaintext(
 ): Promise<string> {
   if (!is_unauthenticated_plaintext(plaintext, dedupe_key)) return plaintext;
   if (escrow_upgrade_misses.has(dedupe_key)) return plaintext;
+  if (await opening_undecided(dedupe_key, binding)) return plaintext;
 
   let escrowed: string | null;
 
@@ -908,6 +911,10 @@ async function attempt_ratchet_decrypt(
             );
 
         settle_escrow_marks(escrowed, dedupe_key);
+
+        if (await held_escrow(escrowed, dedupe_key, binding, message_id)) {
+          return { plaintext: escrowed.plaintext, error: null };
+        }
 
         if (escrowed_standing !== "clean") {
           if (escrowed_standing === "downgraded") {
@@ -1658,6 +1665,7 @@ async function decrypt_ratchet_for_recipient(
       identity_status === "verified",
       bootstrap_prekey,
     );
+    note_opening_claim(message_key, bootstrap_seen.claim);
 
     if (bootstrap_seen.claim !== "replayed") return true;
 
