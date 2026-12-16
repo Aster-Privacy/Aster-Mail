@@ -495,6 +495,7 @@ export async function claim_bootstrap(
   data: BootstrapRecordData,
   message_id: string,
   sender_verified = true,
+  opened_prekey?: string,
 ): Promise<BootstrapClaim> {
   const sender = sender_email.trim().toLowerCase();
 
@@ -537,7 +538,7 @@ export async function claim_bootstrap(
         message,
         Date.now(),
         sender_verified,
-        (k, m) => vault_bootstrap_seen(sender, k, m),
+        (k, m) => vault_bootstrap_seen(sender, k, m, opened_prekey),
       );
 
       if (outcome.changed) {

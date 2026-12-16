@@ -18,6 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { hmac } from "@noble/hashes/hmac.js";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex, hexToBytes, randomBytes } from "@noble/hashes/utils.js";
+
 import { array_to_base64, canonical_base64_to_array } from "./base64";
 import {
   LANE_REPLAY_GLOBAL_FLOOR_KEY,
@@ -25,25 +29,49 @@ import {
 } from "./lane_replay";
 
 export const BOOTSTRAP_SEEN_ENTRIES = 4096;
-export const BOOTSTRAP_SEEN_VERSION = 1;
+export const BOOTSTRAP_SEEN_VERSION = 2;
 
+const UNKEYED_VERSION = 1;
 const TAG_BYTES = 2;
 const KEY_BYTES = 7;
 const MESSAGE_BYTES = 7;
 const ENTRY_BYTES = TAG_BYTES + KEY_BYTES + MESSAGE_BYTES;
 const LOST_BYTES = (1 << (TAG_BYTES * 8)) / 8;
+const SECRET_BYTES = 32;
+const PREKEY_ID_BYTES = 8;
+const CUT_BYTES = TAG_BYTES + PREKEY_ID_BYTES;
+const MAX_CUT_RECORDS = 512;
+const MAX_CUTS_PER_TAG = 4;
 
 export interface BootstrapSeenMap {
   v: number;
+  s: string;
   e: string;
+  u?: string;
   d?: string;
+  c?: string;
   g?: number;
 }
 
+export interface BootstrapSeenItem {
+  tag: number;
+  key: Uint8Array;
+  message: Uint8Array;
+}
+
 export interface BootstrapSeenState {
+  secret: Uint8Array | null;
   entries: Uint8Array[];
+  unkeyed: Uint8Array[];
   lost: Uint8Array | null;
+  cuts: Map<number, string[]>;
   global: boolean;
+  missing: boolean;
+}
+
+export interface BootstrapSeenPrekeys {
+  history: string[];
+  opened?: string;
 }
 
 export type BootstrapSeenPrior = "absent" | "same_message" | "replayed";
@@ -78,102 +106,264 @@ export function bootstrap_seen_tag(sender_email: string): number {
   return (hash ^ (hash >>> 16)) & 0xffff;
 }
 
-function digest_prefix(value: string, length: number): Uint8Array | null {
+export function bootstrap_seen_prekey_id(
+  public_key: string | undefined,
+): string | null {
+  const bytes = public_key ? decode(public_key) : null;
+
+  return bytes && bytes.length > 0
+    ? bytesToHex(sha256(bytes).slice(0, PREKEY_ID_BYTES))
+    : null;
+}
+
+export function bootstrap_seen_prekey_history(vault: {
+  ratchet_signed_prekey_public?: string;
+  ratchet_previous_keys?: { ratchet_signed_prekey_public?: string }[];
+}): string[] {
+  return [
+    vault.ratchet_signed_prekey_public,
+    ...(vault.ratchet_previous_keys ?? []).map(
+      (keys) => keys.ratchet_signed_prekey_public,
+    ),
+  ].filter((key): key is string => Boolean(key));
+}
+
+function digest_bytes(value: string, length: number): Uint8Array | null {
   const bytes = decode(value);
 
-  return bytes && bytes.length >= length ? bytes.slice(0, length) : null;
+  return bytes && bytes.length >= length ? bytes : null;
+}
+
+function digest_prefix(value: string, length: number): Uint8Array | null {
+  return digest_bytes(value, length)?.slice(0, length) ?? null;
+}
+
+function keyed_message(secret: Uint8Array, message: Uint8Array): Uint8Array {
+  return hmac(sha256, secret, message).slice(0, MESSAGE_BYTES);
 }
 
 export function pack_bootstrap_seen_entry(
   sender_email: string,
   key: string,
   message: string,
-): Uint8Array | null {
+): BootstrapSeenItem | null {
   const key_part = digest_prefix(key, KEY_BYTES);
-  const message_part = digest_prefix(message, MESSAGE_BYTES);
+  const message_part = digest_bytes(message, MESSAGE_BYTES);
 
   if (!key_part || !message_part) return null;
 
-  const tag = bootstrap_seen_tag(sender_email);
+  return {
+    tag: bootstrap_seen_tag(sender_email),
+    key: key_part,
+    message: message_part,
+  };
+}
+
+function key_item(secret: Uint8Array, item: BootstrapSeenItem): Uint8Array {
   const entry = new Uint8Array(ENTRY_BYTES);
 
-  entry[0] = tag >>> 8;
-  entry[1] = tag & 0xff;
-  entry.set(key_part, TAG_BYTES);
-  entry.set(message_part, TAG_BYTES + KEY_BYTES);
+  entry[0] = item.tag >>> 8;
+  entry[1] = item.tag & 0xff;
+  entry.set(item.key, TAG_BYTES);
+  entry.set(keyed_message(secret, item.message), TAG_BYTES + KEY_BYTES);
 
   return entry;
 }
 
-function entry_key(entry: Uint8Array): string {
-  return String.fromCharCode(...entry.subarray(TAG_BYTES, TAG_BYTES + KEY_BYTES));
+function entry_tag(entry: Uint8Array): number {
+  return (entry[0] << 8) | entry[1];
 }
 
 function matches(entry: Uint8Array, offset: number, part: Uint8Array): boolean {
   return part.every((byte, index) => entry[offset + index] === byte);
 }
 
-export function read_bootstrap_seen(stored: unknown): BootstrapSeenState {
-  const record = as_record(stored);
+function same_bytes(left: Uint8Array, right: Uint8Array): boolean {
+  return left.length === right.length && matches(left, 0, right);
+}
 
-  if (!record) return { entries: [], lost: null, global: false };
+function is_lost(lost: Uint8Array | null, tag: number): boolean {
+  return Boolean(lost && lost[tag >>> 3] & (1 << (tag & 7)));
+}
 
-  const packed = decode(record.e);
-  const lost = record.d === undefined ? null : decode(record.d);
-  const entries: Uint8Array[] = [];
-  const intact =
-    record.v === BOOTSTRAP_SEEN_VERSION &&
-    packed !== null &&
-    packed.length % ENTRY_BYTES === 0 &&
-    (record.d === undefined || lost?.length === LOST_BYTES);
+function split(packed: Uint8Array | null, size: number): Uint8Array[] | null {
+  if (!packed || packed.length % size !== 0) return null;
 
-  if (packed && packed.length % ENTRY_BYTES === 0) {
-    for (let offset = 0; offset < packed.length; offset += ENTRY_BYTES) {
-      entries.push(packed.slice(offset, offset + ENTRY_BYTES));
-    }
+  const parts: Uint8Array[] = [];
+
+  for (let offset = 0; offset < packed.length; offset += size) {
+    parts.push(packed.slice(offset, offset + size));
   }
 
+  return parts;
+}
+
+function join_bytes(parts: Uint8Array[]): string {
+  const packed = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let offset = 0;
+
+  for (const part of parts) {
+    packed.set(part, offset);
+    offset += part.length;
+  }
+
+  return packed.length ? array_to_base64(packed) : "";
+}
+
+function read_cuts(stored: unknown): Map<number, string[]> | null {
+  const records = split(decode(stored), CUT_BYTES);
+
+  if (!records) return null;
+
+  const cuts = new Map<number, string[]>();
+
+  for (const record of records) {
+    const tag = entry_tag(record);
+    const id = bytesToHex(record.slice(TAG_BYTES));
+    const ids = cuts.get(tag) ?? [];
+
+    if (!ids.includes(id)) cuts.set(tag, [...ids, id]);
+  }
+
+  return cuts;
+}
+
+function empty_state(missing: boolean, global: boolean): BootstrapSeenState {
   return {
-    entries,
-    lost: lost?.length === LOST_BYTES ? lost : null,
-    global: record.g === 1 || !intact,
+    secret: null,
+    entries: [],
+    unkeyed: [],
+    lost: null,
+    cuts: new Map(),
+    global,
+    missing,
   };
+}
+
+export function read_bootstrap_seen(stored: unknown): BootstrapSeenState {
+  if (stored === undefined || stored === null) return empty_state(true, false);
+
+  const record = as_record(stored);
+  const keyed_format = record?.v === BOOTSTRAP_SEEN_VERSION;
+
+  if (!record || (!keyed_format && record.v !== UNKEYED_VERSION)) {
+    return empty_state(false, true);
+  }
+
+  const secret = keyed_format ? decode(record.s) : null;
+  const secret_ok = secret?.length === SECRET_BYTES;
+  const entries = split(decode(record.e), ENTRY_BYTES);
+  const unkeyed =
+    keyed_format && record.u !== undefined
+      ? split(decode(record.u), ENTRY_BYTES)
+      : [];
+  const cuts =
+    keyed_format && record.c !== undefined ? read_cuts(record.c) : new Map();
+  const lost = record.d === undefined ? null : decode(record.d);
+  const intact =
+    entries !== null &&
+    unkeyed !== null &&
+    cuts !== null &&
+    (!keyed_format || secret_ok) &&
+    (record.d === undefined || lost?.length === LOST_BYTES);
+
+  return {
+    secret: secret_ok ? secret : null,
+    entries: secret_ok ? (entries ?? []) : [],
+    unkeyed: [...(unkeyed ?? []), ...(secret_ok ? [] : (entries ?? []))],
+    lost: lost?.length === LOST_BYTES ? lost : null,
+    cuts: cuts ?? new Map(),
+    global: record.g === 1 || !intact,
+    missing: false,
+  };
+}
+
+function write_cuts(state: BootstrapSeenState): string {
+  const groups: Uint8Array[][] = [];
+
+  for (const [tag, ids] of state.cuts) {
+    if (!is_lost(state.lost, tag)) continue;
+
+    groups.push(
+      ids.map((id) => {
+        const record = new Uint8Array(CUT_BYTES);
+
+        record[0] = tag >>> 8;
+        record[1] = tag & 0xff;
+        record.set(hexToBytes(id), TAG_BYTES);
+
+        return record;
+      }),
+    );
+  }
+
+  const kept: Uint8Array[][] = [];
+  let total = 0;
+
+  for (const group of groups.reverse()) {
+    if (total + group.length > MAX_CUT_RECORDS) break;
+
+    kept.unshift(group);
+    total += group.length;
+  }
+
+  return join_bytes(kept.flat());
 }
 
 export function write_bootstrap_seen(
   state: BootstrapSeenState,
 ): BootstrapSeenMap {
-  const packed = new Uint8Array(state.entries.length * ENTRY_BYTES);
-
-  state.entries.forEach((entry, index) =>
-    packed.set(entry, index * ENTRY_BYTES),
-  );
+  const secret = state.secret ?? randomBytes(SECRET_BYTES);
+  const cuts = state.global ? "" : write_cuts(state);
 
   return {
     v: BOOTSTRAP_SEEN_VERSION,
-    e: packed.length ? array_to_base64(packed) : "",
+    s: array_to_base64(secret),
+    e: join_bytes(state.entries),
+    ...(state.unkeyed.length ? { u: join_bytes(state.unkeyed) } : {}),
     ...(state.lost?.some((byte) => byte !== 0)
       ? { d: array_to_base64(state.lost) }
       : {}),
+    ...(cuts ? { c: cuts } : {}),
     ...(state.global ? { g: 1 } : {}),
   };
 }
 
-function mark_lost(
-  lost: Uint8Array | null,
-  tags: number[],
-): Uint8Array | null {
-  if (!tags.length) return lost;
+function newest_cuts(ids: string[], history: string[]): string[] | null {
+  const unique = [...new Set(ids)];
+  const positions = unique.map((id) => history.indexOf(id));
 
-  const next = lost ? lost.slice() : new Uint8Array(LOST_BYTES);
+  if (positions.every((position) => position >= 0)) {
+    return [unique[positions.indexOf(Math.min(...positions))]];
+  }
 
-  for (const tag of tags) next[tag >>> 3] |= 1 << (tag & 7);
-
-  return next;
+  return unique.length <= MAX_CUTS_PER_TAG ? unique : null;
 }
 
-function entry_tag(entry: Uint8Array): number {
-  return (entry[0] << 8) | entry[1];
+function mark_lost(
+  state: BootstrapSeenState,
+  tags: number[],
+  generation: string | null,
+  history: string[] = [],
+): Pick<BootstrapSeenState, "lost" | "cuts"> {
+  if (!tags.length) return { lost: state.lost, cuts: state.cuts };
+
+  const lost = state.lost ? state.lost.slice() : new Uint8Array(LOST_BYTES);
+  const cuts = new Map(state.cuts);
+
+  for (const tag of new Set(tags)) {
+    const prior = is_lost(lost, tag) ? cuts.get(tag) : [];
+
+    cuts.delete(tag);
+    lost[tag >>> 3] |= 1 << (tag & 7);
+
+    const next =
+      generation && prior ? newest_cuts([...prior, generation], history) : null;
+
+    if (next) cuts.set(tag, next);
+  }
+
+  return { lost, cuts };
 }
 
 function union_lost(
@@ -185,84 +375,174 @@ function union_lost(
   return left.map((byte, index) => byte | right[index]);
 }
 
-function bound_seen(
-  state: BootstrapSeenState,
-  limit: number,
-): BootstrapSeenState {
-  const cut = state.entries.length - Math.max(limit, 0);
+function join_cuts(
+  left: BootstrapSeenState,
+  right: BootstrapSeenState,
+): Map<number, string[]> {
+  const cuts = new Map<number, string[]>();
 
-  if (cut <= 0) return state;
+  for (const tag of new Set([...left.cuts.keys(), ...right.cuts.keys()])) {
+    const sides = [left, right].filter((side) => is_lost(side.lost, tag));
 
-  return {
-    entries: state.entries.slice(cut),
-    lost: mark_lost(state.lost, state.entries.slice(0, cut).map(entry_tag)),
-    global: state.global,
-  };
+    if (sides.some((side) => !side.cuts.has(tag))) continue;
+
+    const ids = [...new Set(sides.flatMap((side) => side.cuts.get(tag)!))];
+
+    if (ids.length && ids.length <= MAX_CUTS_PER_TAG) cuts.set(tag, ids);
+  }
+
+  return cuts;
+}
+
+function unique_entries(entries: Uint8Array[]): Uint8Array[] {
+  const seen = new Set<string>();
+
+  return entries.filter((entry) => {
+    const text = String.fromCharCode(...entry);
+
+    if (seen.has(text)) return false;
+
+    seen.add(text);
+
+    return true;
+  });
 }
 
 function join_seen(
   left: BootstrapSeenState,
   right: BootstrapSeenState,
-  limit: number,
 ): BootstrapSeenState {
-  const keys = new Set<string>();
-  const entries: Uint8Array[] = [];
+  const secret = left.secret ?? right.secret;
+  const keeps = (side: BootstrapSeenState) =>
+    Boolean(side.secret && secret && same_bytes(side.secret, secret));
 
-  for (const entry of [...left.entries, ...right.entries]) {
-    const key = entry_key(entry);
+  return {
+    secret,
+    entries: unique_entries([
+      ...(keeps(left) ? left.entries : []),
+      ...(keeps(right) ? right.entries : []),
+    ]),
+    unkeyed: unique_entries([
+      ...left.unkeyed,
+      ...(keeps(left) ? [] : left.entries),
+      ...right.unkeyed,
+      ...(keeps(right) ? [] : right.entries),
+    ]),
+    lost: union_lost(left.lost, right.lost),
+    cuts: join_cuts(left, right),
+    global: left.global || right.global,
+    missing: left.missing && right.missing,
+  };
+}
 
-    if (keys.has(key)) continue;
+function bound_seen(
+  state: BootstrapSeenState,
+  limit: number,
+  generation: string | null,
+  history: string[],
+): BootstrapSeenState {
+  const cut = state.unkeyed.length + state.entries.length - Math.max(limit, 0);
 
-    keys.add(key);
-    entries.push(entry);
-  }
+  if (cut <= 0) return state;
 
-  return bound_seen(
-    {
-      entries,
-      lost: union_lost(left.lost, right.lost),
-      global: left.global || right.global,
-    },
-    limit,
-  );
+  const unkeyed_cut = Math.min(cut, state.unkeyed.length);
+  const removed = [
+    ...state.unkeyed.slice(0, unkeyed_cut),
+    ...state.entries.slice(0, cut - unkeyed_cut),
+  ];
+
+  return {
+    ...state,
+    unkeyed: state.unkeyed.slice(unkeyed_cut),
+    entries: state.entries.slice(cut - unkeyed_cut),
+    ...mark_lost(state, removed.map(entry_tag), generation, history),
+  };
 }
 
 export function merge_bootstrap_seen_maps(
   primary: unknown,
   secondary: unknown,
-  limit = BOOTSTRAP_SEEN_ENTRIES,
 ): BootstrapSeenMap {
   return write_bootstrap_seen(
-    join_seen(read_bootstrap_seen(primary), read_bootstrap_seen(secondary), limit),
+    join_seen(read_bootstrap_seen(primary), read_bootstrap_seen(secondary)),
   );
+}
+
+export function bootstrap_seen_keyed(stored: unknown): boolean {
+  return read_bootstrap_seen(stored).secret !== null;
 }
 
 export function add_bootstrap_seen(
   stored: unknown,
-  entries: Uint8Array[],
+  items: BootstrapSeenItem[],
+  lost_tags: number[] = [],
 ): BootstrapSeenMap {
-  return write_bootstrap_seen(
-    join_seen(
-      read_bootstrap_seen(stored),
-      { entries, lost: null, global: false },
-      BOOTSTRAP_SEEN_ENTRIES,
-    ),
+  const state = read_bootstrap_seen(stored);
+  const secret = state.secret ?? randomBytes(SECRET_BYTES);
+  const joined = join_seen(
+    { ...state, secret },
+    {
+      ...empty_state(false, false),
+      secret,
+      entries: items.map((item) => key_item(secret, item)),
+    },
   );
+
+  return write_bootstrap_seen({
+    ...joined,
+    ...mark_lost(joined, lost_tags, null),
+  });
 }
 
 export function shrink_bootstrap_seen(
   stored: unknown,
   limit: number,
+  generation?: string,
+  history: string[] = [],
 ): BootstrapSeenMap {
-  const bounded = bound_seen(read_bootstrap_seen(stored), limit);
+  const state = read_bootstrap_seen(stored);
+
+  if (limit <= 0) {
+    return write_bootstrap_seen({
+      ...empty_state(false, true),
+      secret: state.secret,
+    });
+  }
 
   return write_bootstrap_seen(
-    limit > 0 ? bounded : { entries: [], lost: null, global: true },
+    bound_seen(
+      state,
+      limit,
+      bootstrap_seen_prekey_id(generation),
+      history.map(bootstrap_seen_prekey_id).filter((id) => id !== null),
+    ),
   );
 }
 
 export function bootstrap_seen_count(stored: unknown): number {
-  return read_bootstrap_seen(stored).entries.length;
+  const state = read_bootstrap_seen(stored);
+
+  return state.entries.length + state.unkeyed.length;
+}
+
+function cut_passes(
+  ids: string[] | undefined,
+  prekeys: BootstrapSeenPrekeys | undefined,
+): boolean {
+  if (!ids?.length || !prekeys?.opened) return false;
+
+  const history = prekeys.history.map(bootstrap_seen_prekey_id);
+  const opened = bootstrap_seen_prekey_id(prekeys.opened);
+  const position = opened ? history.indexOf(opened) : -1;
+
+  return (
+    position >= 0 &&
+    ids.every((id) => {
+      const cut_position = history.indexOf(id);
+
+      return cut_position >= 0 && position < cut_position;
+    })
+  );
 }
 
 export function bootstrap_seen_view(
@@ -270,26 +550,42 @@ export function bootstrap_seen_view(
   sender_email: string,
   key: string,
   message: string,
+  prekeys?: BootstrapSeenPrekeys,
 ): BootstrapSeenView {
   const state = read_bootstrap_seen(stored);
   const tag = bootstrap_seen_tag(sender_email);
   const key_part = digest_prefix(key, KEY_BYTES);
-  const message_part = digest_prefix(message, MESSAGE_BYTES);
-  const prior = key_part
-    ? state.entries.find((entry) => matches(entry, TAG_BYTES, key_part))
-    : undefined;
+  const message_part = digest_bytes(message, MESSAGE_BYTES);
+  const complete =
+    key_part !== null &&
+    !state.global &&
+    !state.missing &&
+    (!is_lost(state.lost, tag) || cut_passes(state.cuts.get(tag), prekeys));
+  const keyed = key_part
+    ? state.entries.filter((entry) => matches(entry, TAG_BYTES, key_part))
+    : [];
+  const unkeyed_match = Boolean(
+    key_part &&
+      state.unkeyed.some((entry) => matches(entry, TAG_BYTES, key_part)),
+  );
 
-  return {
-    prior: !prior
-      ? "absent"
-      : message_part && matches(prior, TAG_BYTES + KEY_BYTES, message_part)
-        ? "same_message"
-        : "replayed",
-    complete:
-      key_part !== null &&
-      !state.global &&
-      !(state.lost && state.lost[tag >>> 3] & (1 << (tag & 7))),
-  };
+  if (keyed.length) {
+    const mac =
+      state.secret && message_part
+        ? keyed_message(state.secret, message_part)
+        : null;
+
+    return {
+      prior:
+        mac &&
+        keyed.every((entry) => matches(entry, TAG_BYTES + KEY_BYTES, mac))
+          ? "same_message"
+          : "replayed",
+      complete: complete && !unkeyed_match,
+    };
+  }
+
+  return { prior: "absent", complete: complete && !unkeyed_match };
 }
 
 export function fold_legacy_bootstrap_replay(
@@ -297,6 +593,8 @@ export function fold_legacy_bootstrap_replay(
   legacy: unknown,
 ): BootstrapSeenMap {
   const map = as_record(legacy) ?? {};
+  const current = read_bootstrap_seen(seen);
+  const secret = current.secret ?? randomBytes(SECRET_BYTES);
   const dated: [number, Uint8Array][] = [];
   const lost_tags: number[] = [];
   let global = false;
@@ -315,22 +613,23 @@ export function fold_legacy_bootstrap_replay(
     for (const entry of record.e) {
       const packed = pack_bootstrap_seen_entry(sender, entry.k, entry.m);
 
-      if (packed) dated.push([entry.t, packed]);
+      if (packed) dated.push([entry.t, key_item(secret, packed)]);
       else lost_tags.push(bootstrap_seen_tag(sender));
     }
   }
 
   dated.sort((left, right) => left[0] - right[0]);
 
+  const folded = {
+    ...empty_state(false, global),
+    secret,
+    entries: dated.map(([, entry]) => entry),
+  };
+
   return write_bootstrap_seen(
     join_seen(
-      {
-        entries: dated.map(([, entry]) => entry),
-        lost: mark_lost(null, lost_tags),
-        global,
-      },
-      read_bootstrap_seen(seen),
-      BOOTSTRAP_SEEN_ENTRIES,
+      { ...folded, ...mark_lost(folded, lost_tags, null) },
+      { ...current, secret: current.secret ?? secret, missing: false },
     ),
   );
 }

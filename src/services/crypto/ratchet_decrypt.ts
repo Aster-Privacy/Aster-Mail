@@ -1630,11 +1630,13 @@ async function decrypt_ratchet_for_recipient(
 
   let plaintext: string | null = null;
   let bootstrap_primary = false;
+  let bootstrap_prekey: string | undefined;
   const open_bootstrap = (
     candidate: DoubleRatchet,
     source: EncryptedVault,
     keys: RatchetKeySet,
   ): void => {
+    bootstrap_prekey = keys.ratchet_signed_prekey_public;
     bootstrap_primary = is_own_identity_key(
       source,
       keys.ratchet_identity_public,
@@ -1654,6 +1656,7 @@ async function decrypt_ratchet_for_recipient(
       data,
       message_key,
       identity_status === "verified",
+      bootstrap_prekey,
     );
 
     if (bootstrap_seen.claim !== "replayed") return true;

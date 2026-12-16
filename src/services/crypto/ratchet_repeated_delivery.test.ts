@@ -60,6 +60,11 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
     h.vault
       ? {
           data_kek: Buffer.from(new Uint8Array(32).fill(7)).toString("base64"),
+          bootstrap_seen: {
+            v: 2,
+            s: btoa(String.fromCharCode(...new Uint8Array(32).fill(3))),
+            e: "",
+          },
           ...(h.vault as object),
         }
       : null,
@@ -71,6 +76,31 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
     h.vault = vault;
   }),
 }));
+
+vi.mock("@/services/crypto/vault_cas_write", async (import_original) => {
+  const real =
+    await import_original<
+      typeof import("@/services/crypto/vault_cas_write")
+    >();
+
+  return {
+    ...real,
+    write_vault_merged: async (
+      request: Parameters<typeof real.write_vault_merged>[0],
+    ) => {
+      const next = request.next as { bootstrap_seen?: unknown };
+      const base = request.base as { bootstrap_seen?: unknown } | null;
+
+      if (next.bootstrap_seen !== base?.bootstrap_seen) {
+        return { status: "written" } as Awaited<
+          ReturnType<typeof real.write_vault_merged>
+        >;
+      }
+
+      return real.write_vault_merged(request);
+    },
+  };
+});
 
 vi.mock("@/services/crypto/encrypted_storage", async () => ({
   ...(

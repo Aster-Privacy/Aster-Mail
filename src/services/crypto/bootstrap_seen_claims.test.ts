@@ -31,6 +31,7 @@ import {
   pack_bootstrap_seen_entry,
   add_bootstrap_seen,
   read_bootstrap_seen,
+  shrink_bootstrap_seen,
 } from "./bootstrap_seen_map";
 import {
   empty_evicted_filter,
@@ -237,9 +238,12 @@ describe("account-wide session start record", () => {
   });
 
   it("leaves a start undecided once its sender lost entries to the size limit", () => {
-    const seen = add_bootstrap_seen(seen_with(BOOTSTRAP_SEEN_ENTRIES), [
-      pack_bootstrap_seen_entry("late@example.org", digest("late"), digest("lm"))!,
-    ]);
+    const seen = shrink_bootstrap_seen(
+      add_bootstrap_seen(seen_with(BOOTSTRAP_SEEN_ENTRIES), [
+        pack_bootstrap_seen_entry("late@example.org", digest("late"), digest("lm"))!,
+      ]),
+      BOOTSTRAP_SEEN_ENTRIES,
+    );
     const view = bootstrap_seen_view(seen, `${SENDER}0`, digest("k0"), digest("x"));
 
     expect(view).toEqual({ prior: "absent", complete: false });
@@ -261,9 +265,12 @@ describe("account-wide session start record", () => {
   });
 
   it("keeps lost senders and the global mark when copies merge", () => {
-    const crowded = add_bootstrap_seen(seen_with(BOOTSTRAP_SEEN_ENTRIES), [
-      pack_bootstrap_seen_entry("late@example.org", digest("late"), digest("lm"))!,
-    ]);
+    const crowded = shrink_bootstrap_seen(
+      add_bootstrap_seen(seen_with(BOOTSTRAP_SEEN_ENTRIES), [
+        pack_bootstrap_seen_entry("late@example.org", digest("late"), digest("lm"))!,
+      ]),
+      BOOTSTRAP_SEEN_ENTRIES,
+    );
     const merged = merge_bootstrap_seen_maps(seen_with(3), crowded);
 
     expect(

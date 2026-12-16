@@ -30,7 +30,9 @@ import {
   type LaneReplayRecord,
 } from "./lane_replay";
 import {
+  BOOTSTRAP_SEEN_ENTRIES,
   bootstrap_seen_count,
+  bootstrap_seen_prekey_history,
   fold_legacy_bootstrap_replay,
   shrink_bootstrap_seen,
 } from "./bootstrap_seen_map";
@@ -100,7 +102,7 @@ function floor_only_lane(
   let raised = floor;
 
   for (const record of records.values()) {
-    if (record.f > 0 || record.e.length > 0) {
+    if (holds_entries(record)) {
       raised = Math.max(raised, lane_replay_recency(record), 1);
     }
   }
@@ -115,12 +117,15 @@ function entry_count(records: Map<string, LaneReplayRecord>): number {
   );
 }
 
-export function fit_lane_replay(stored: unknown, limit: number): unknown {
-  if (stored === undefined || json_bytes(stored) <= limit) return stored;
+function holds_entries(record: LaneReplayRecord): boolean {
+  return record.f > 0 || record.e.length > 0;
+}
 
-  const map = as_map(stored);
-  const records = lane_records(map);
-  const floor = lane_replay_global_floor(map);
+function fit_records(
+  records: Map<string, LaneReplayRecord>,
+  floor: number,
+  limit: number,
+): LaneReplayMap | null {
   const bounded = (total: number): LaneReplayMap => {
     const result = bound_lane_replay(records, floor, total);
 
@@ -141,15 +146,76 @@ export function fit_lane_replay(stored: unknown, limit: number): unknown {
 
   const lane = bounded(low);
 
-  return json_bytes(lane) <= limit ? lane : floor_only_lane(records, floor);
+  return json_bytes(lane) <= limit ? lane : null;
+}
+
+export function fit_lane_replay(stored: unknown, limit: number): unknown {
+  if (stored === undefined || json_bytes(stored) <= limit) return stored;
+
+  const map = as_map(stored);
+  const records = lane_records(map);
+  const floor = lane_replay_global_floor(map);
+  const whole = fit_records(records, floor, limit);
+
+  if (whole) return whole;
+
+  const ranked = [...records].sort(
+    ([left_sender, left], [right_sender, right]) =>
+      lane_replay_recency(right) - lane_replay_recency(left) ||
+      (left_sender < right_sender ? -1 : left_sender > right_sender ? 1 : 0),
+  );
+  const newest = (count: number): LaneReplayMap | null => {
+    let raised = floor;
+
+    for (const [, record] of ranked.slice(count)) {
+      if (holds_entries(record)) {
+        raised = Math.max(raised, lane_replay_recency(record), 1);
+      }
+    }
+
+    return fit_records(new Map(ranked.slice(0, count)), raised, limit);
+  };
+  let low = 0;
+  let high = Math.max(ranked.length - 1, 0);
+
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+
+    if (newest(middle)) {
+      low = middle;
+    } else {
+      high = middle - 1;
+    }
+  }
+
+  return newest(low) ?? floor_only_lane(records, floor);
 }
 
 function excess(vault: EncryptedVault): number {
   return json_bytes(vault) - VAULT_JSON_LIMIT_BYTES;
 }
 
+function cap_seen(vault: EncryptedVault, limit: number): EncryptedVault {
+  if (
+    vault.bootstrap_seen === undefined ||
+    bootstrap_seen_count(vault.bootstrap_seen) <= limit
+  ) {
+    return vault;
+  }
+
+  return {
+    ...vault,
+    bootstrap_seen: shrink_bootstrap_seen(
+      vault.bootstrap_seen,
+      limit,
+      vault.ratchet_signed_prekey_public,
+      bootstrap_seen_prekey_history(vault),
+    ),
+  };
+}
+
 export function fit_vault_sections(vault: EncryptedVault): EncryptedVault {
-  let fitted: EncryptedVault =
+  let fitted: EncryptedVault = cap_seen(
     vault.lane_replay === undefined
       ? vault
       : {
@@ -158,20 +224,25 @@ export function fit_vault_sections(vault: EncryptedVault): EncryptedVault {
             vault.lane_replay,
             LANE_REPLAY_VAULT_BYTES,
           ) as EncryptedVault["lane_replay"],
-        };
+        },
+    BOOTSTRAP_SEEN_ENTRIES,
+  );
 
   if (excess(fitted) <= 0) return fitted;
 
   if (fitted.bootstrap_replay !== undefined) {
     const { bootstrap_replay, ...rest } = fitted;
 
-    fitted = {
-      ...rest,
-      bootstrap_seen: fold_legacy_bootstrap_replay(
-        fitted.bootstrap_seen,
-        bootstrap_replay,
-      ),
-    };
+    fitted = cap_seen(
+      {
+        ...rest,
+        bootstrap_seen: fold_legacy_bootstrap_replay(
+          fitted.bootstrap_seen,
+          bootstrap_replay,
+        ),
+      },
+      BOOTSTRAP_SEEN_ENTRIES,
+    );
   }
 
   if (excess(fitted) <= 0) return fitted;
@@ -196,13 +267,13 @@ export function fit_vault_sections(vault: EncryptedVault): EncryptedVault {
     const count = bootstrap_seen_count(fitted.bootstrap_seen);
     const cut = Math.ceil(excess(fitted) / SEEN_ENTRY_CHARS) + 1;
 
-    fitted = {
-      ...fitted,
-      bootstrap_seen: shrink_bootstrap_seen(
-        fitted.bootstrap_seen,
-        round === 3 ? 0 : count - cut,
-      ),
-    };
+    fitted =
+      round === 3 || count - cut <= 0
+        ? {
+            ...fitted,
+            bootstrap_seen: shrink_bootstrap_seen(fitted.bootstrap_seen, 0),
+          }
+        : cap_seen(fitted, count - cut);
   }
 
   return fitted;

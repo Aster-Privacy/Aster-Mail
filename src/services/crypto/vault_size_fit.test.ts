@@ -33,6 +33,7 @@ import {
 import {
   add_bootstrap_seen,
   BOOTSTRAP_SEEN_ENTRIES,
+  bootstrap_seen_count,
   bootstrap_seen_view,
   pack_bootstrap_seen_entry,
 } from "./bootstrap_seen_map";
@@ -40,6 +41,9 @@ import { ROTATION_VAULT_MAX_BYTES } from "./rotation_history";
 import { lane_replay_for_sender } from "./lane_replay";
 
 const NOW = 1_800_000_000_000;
+const EVICTED = "evicted@example.org";
+const PREKEY_OLD = btoa("old".padEnd(32, "#"));
+const PREKEY_NEW = btoa("new".padEnd(32, "#"));
 
 function digest(label: string): string {
   return btoa(label.padEnd(16, "#").slice(-16));
@@ -153,5 +157,55 @@ describe("vault upload size", () => {
     } as unknown as EncryptedVault;
 
     expect(fit_vault_sections(vault)).toEqual(vault);
+  });
+  it("keeps the newest senders when long addresses crowd the lane record", () => {
+    const fitted = fit_vault_sections({
+      identity_key: "id",
+      lane_replay: crowded_map(256, 1),
+    } as unknown as EncryptedVault);
+    const newest = lane_replay_for_sender(fitted.lane_replay, long_sender(255));
+
+    expect(json_bytes(fitted.lane_replay)).toBeLessThanOrEqual(
+      LANE_REPLAY_VAULT_BYTES,
+    );
+    expect(newest.f).toBeLessThan(NOW - 100_000 + 255);
+    expect(newest.e).toHaveLength(1);
+    expect(
+      lane_replay_for_sender(fitted.lane_replay, long_sender(0)).f,
+    ).toBeGreaterThan(0);
+  });
+
+  it("records the current signed prekey when the session start record is cut", () => {
+    const seen = add_bootstrap_seen(null, [
+      pack_bootstrap_seen_entry(EVICTED, digest("gone"), digest("gone-m"))!,
+      ...Array.from(
+        { length: BOOTSTRAP_SEEN_ENTRIES },
+        (_, index) =>
+          pack_bootstrap_seen_entry(
+            long_sender(index % 256),
+            digest(`s${index}`),
+            digest(`t${index}`),
+          )!,
+      ),
+    ]);
+    const fitted = fit_vault_sections({
+      identity_key: "id",
+      ratchet_signed_prekey_public: PREKEY_OLD,
+      bootstrap_seen: seen,
+    } as unknown as EncryptedVault);
+    const view = (opened: string) =>
+      bootstrap_seen_view(
+        fitted.bootstrap_seen,
+        EVICTED,
+        digest("fresh"),
+        digest("fresh-m"),
+        { history: [PREKEY_NEW, PREKEY_OLD], opened },
+      );
+
+    expect(bootstrap_seen_count(fitted.bootstrap_seen)).toBe(
+      BOOTSTRAP_SEEN_ENTRIES,
+    );
+    expect(view(PREKEY_NEW).complete).toBe(true);
+    expect(view(PREKEY_OLD).complete).toBe(false);
   });
 });

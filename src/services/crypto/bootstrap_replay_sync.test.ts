@@ -46,18 +46,54 @@ vi.mock("./vault_cas_write", () => ({
 
 import {
   BOOTSTRAP_REPLAY_FLUSH_DELAY_MS,
+  MAX_BOOTSTRAP_REPLAY_FLUSH_ATTEMPTS,
   flush_bootstrap_replay,
   pending_bootstrap_seen,
   queue_bootstrap_seen,
   vault_bootstrap_replay,
   vault_bootstrap_seen,
 } from "./bootstrap_replay_sync";
-import { bootstrap_seen_count } from "./bootstrap_seen_map";
+import {
+  add_bootstrap_seen,
+  BOOTSTRAP_SEEN_ENTRIES,
+  bootstrap_seen_count,
+  pack_bootstrap_seen_entry,
+  shrink_bootstrap_seen,
+} from "./bootstrap_seen_map";
 
 const SENDER = "sender@example.com";
 
 function digest(label: string): string {
   return btoa(label.padEnd(16, "#").slice(-16));
+}
+
+const PREKEY_OLD = btoa("old".padEnd(32, "#"));
+const PREKEY_NEW = btoa("new".padEnd(32, "#"));
+
+function cut_sender_vault(): Record<string, unknown> {
+  const crowded = add_bootstrap_seen(null, [
+    pack_bootstrap_seen_entry(SENDER, digest("k0"), digest("m0"))!,
+    ...Array.from(
+      { length: BOOTSTRAP_SEEN_ENTRIES },
+      (_, index) =>
+        pack_bootstrap_seen_entry(
+          `filler${index}@example.net`,
+          digest(`f${index}`),
+          digest(`g${index}`),
+        )!,
+    ),
+  ]);
+
+  return {
+    identity_key: "id",
+    ratchet_signed_prekey_public: PREKEY_NEW,
+    ratchet_previous_keys: [{ ratchet_signed_prekey_public: PREKEY_OLD }],
+    bootstrap_seen: shrink_bootstrap_seen(
+      crowded,
+      BOOTSTRAP_SEEN_ENTRIES,
+      PREKEY_OLD,
+    ),
+  };
 }
 
 describe("bootstrap replay sync", () => {
@@ -143,5 +179,78 @@ describe("bootstrap replay sync", () => {
     await vi.advanceTimersByTimeAsync(BOOTSTRAP_REPLAY_FLUSH_DELAY_MS);
 
     expect(h.writes).toHaveLength(1);
+  });
+
+  it("treats a vault without the record as incomplete and creates the record", async () => {
+    h.vault = { identity_key: "id" };
+
+    expect(vault_bootstrap_seen(SENDER, digest("k1"), digest("m1"))).toEqual({
+      prior: "absent",
+      complete: false,
+    });
+    expect(await flush_bootstrap_replay()).toBe(true);
+    expect(h.writes).toHaveLength(1);
+
+    const seen = h.writes[0].next.bootstrap_seen as Record<string, unknown>;
+
+    expect(typeof seen.s).toBe("string");
+
+    h.vault = h.writes[0].next;
+
+    expect(vault_bootstrap_seen(SENDER, digest("k1"), digest("m1"))).toEqual({
+      prior: "absent",
+      complete: true,
+    });
+  });
+
+  it("marks the sender incomplete once queued session starts are dropped", async () => {
+    h.vault = {
+      identity_key: "id",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+    h.status = "conflict";
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+
+    for (
+      let attempt = 0;
+      attempt < MAX_BOOTSTRAP_REPLAY_FLUSH_ATTEMPTS;
+      attempt++
+    ) {
+      expect(await flush_bootstrap_replay()).toBe(false);
+    }
+
+    expect(pending_bootstrap_seen()).toHaveLength(0);
+    expect(
+      vault_bootstrap_seen(SENDER, digest("k2"), digest("m2")).complete,
+    ).toBe(false);
+    expect(
+      vault_bootstrap_seen("other@example.com", digest("k2"), digest("m2"))
+        .complete,
+    ).toBe(true);
+
+    h.status = "written";
+
+    expect(await flush_bootstrap_replay()).toBe(true);
+
+    h.vault = h.writes[h.writes.length - 1].next;
+
+    expect(
+      vault_bootstrap_seen(SENDER, digest("k2"), digest("m2")).complete,
+    ).toBe(false);
+  });
+
+  it("checks a cut sender when the opening used a newer signed prekey", () => {
+    h.vault = cut_sender_vault();
+
+    expect(
+      vault_bootstrap_seen(SENDER, digest("k9"), digest("m9"), PREKEY_NEW),
+    ).toEqual({ prior: "absent", complete: true });
+    expect(
+      vault_bootstrap_seen(SENDER, digest("k9"), digest("m9"), PREKEY_OLD)
+        .complete,
+    ).toBe(false);
+    expect(
+      vault_bootstrap_seen(SENDER, digest("k9"), digest("m9")).complete,
+    ).toBe(false);
   });
 });
