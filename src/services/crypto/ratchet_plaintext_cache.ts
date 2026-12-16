@@ -84,7 +84,7 @@ export interface CachedOpeningState {
   account_unbound: boolean;
   sent_at: number | undefined;
   server_sent_at: number | undefined;
-  undecided: boolean;
+  undecided?: boolean;
 }
 
 function valid_sent_at(value: unknown): number | undefined {
@@ -540,7 +540,9 @@ function next_written_entry(
         downgraded: opening.downgraded || heir.downgraded === true,
         account_unbound:
           opening.account_unbound || heir.account_unbound === true,
-        undecided: opening.undecided || heir.undecided === true,
+        ...(opening.undecided || heir.undecided === true
+          ? { undecided: true }
+          : {}),
         ...(valid_sent_at(heir.sent_at) !== undefined
           ? { sent_at: heir.sent_at, server_sent_at: heir.server_sent_at }
           : {
@@ -660,7 +662,7 @@ export async function read_cached_opening(
     return {
       downgraded: found.entry.downgraded === true,
       account_unbound: found.entry.account_unbound === true,
-      undecided: found.entry.undecided === true,
+      ...(found.entry.undecided === true ? { undecided: true } : {}),
       sent_at,
       server_sent_at:
         sent_at !== undefined
