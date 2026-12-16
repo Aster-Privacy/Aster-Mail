@@ -55,7 +55,6 @@ import { HASH_ALG } from "@/services/crypto/constants";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { repair_comment_markup } from "@/lib/html_sanitizer_utils";
 import { outgoing_html_to_plain_text } from "@/lib/outgoing_plain_text";
-import { attachment_binding_field } from "@/services/crypto/own_attachment_binding";
 
 export function has_html_tag_probe(body: string): boolean {
   const last_close = body.lastIndexOf(">");
@@ -106,7 +105,6 @@ export async function create_sent_envelope(
   email: QueuedEmailInternal,
   sender_email: string,
   sent_encryption?: SentEncryptionEvidence,
-  attachment_binding?: string,
 ): Promise<EnvelopeData> {
   const vault = get_vault_from_memory();
   const passphrase_bytes = get_passphrase_bytes();
@@ -155,7 +153,6 @@ export async function create_sent_envelope(
     bcc: (email.bcc || []).map((e) => ({ name: "", email: e })),
     sent_at: new Date().toISOString(),
     ...(sent_encryption ? { sent_encryption } : {}),
-    ...attachment_binding_field(attachment_binding),
     ...(priority_header_list.length > 0
       ? { raw_headers: priority_header_list }
       : {}),

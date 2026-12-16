@@ -173,7 +173,6 @@ function ics_attachment(ics: string, method: ItipMethod): Attachment {
     size_bytes: bytes.byteLength,
     mime_type: itip_mime_type(method),
     data: bytes.buffer.slice(0),
-    client_generated: true,
   };
 }
 

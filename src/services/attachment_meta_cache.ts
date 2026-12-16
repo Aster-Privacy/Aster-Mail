@@ -101,9 +101,7 @@ export function get_cached_attachment_meta(
 
   if (!entry) return null;
 
-  return listed_attachment_rows(entry.items, mail_item_id).map(
-    with_sealed_fields,
-  );
+  return listed_attachment_rows(entry.items).map(with_sealed_fields);
 }
 
 export function get_unresolved_attachment_meta(
@@ -113,7 +111,7 @@ export function get_unresolved_attachment_meta(
 
   if (!items) return null;
 
-  return listed_attachment_rows(items, mail_item_id).map(with_sealed_fields);
+  return listed_attachment_rows(items).map(with_sealed_fields);
 }
 
 export function clear_attachment_meta_cache(): void {
@@ -230,10 +228,7 @@ export function prefetch_attachment_meta(
           if (!items) continue;
 
           for (const mail_item_id of chunk) {
-            const list = listed_attachment_rows(
-              items[mail_item_id] ?? [],
-              mail_item_id,
-            );
+            const list = listed_attachment_rows(items[mail_item_id] ?? []);
             const cached = await Promise.all(list.map(to_cached_meta));
 
             store_cached_meta(

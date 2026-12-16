@@ -21,13 +21,6 @@ import type { SubjectBundle } from "@/utils/email_crypto";
 import type { SealedAddress } from "@/utils/sealed_message_details";
 
 import { register_sealed_attachment_manifest } from "./inbound_attachment_keys";
-import { parse_ratchet_envelope } from "./ratchet_types";
-
-interface ServedBodyFields {
-  text_body?: string;
-  body_html?: string;
-  html_body?: string | null;
-}
 
 export interface SealedFieldTarget {
   subject: string;
@@ -76,21 +69,11 @@ export function sealed_timestamp(
 export function without_reply_to<Header extends { name: string }>(
   raw_headers: Header[] | undefined,
 ): Header[] | undefined {
-  if (!Array.isArray(raw_headers)) return undefined;
+  if (!raw_headers) return raw_headers;
 
   return raw_headers.filter(
-    (header) =>
-      typeof header?.name === "string" &&
-      header.name.trim().toLowerCase() !== "reply-to",
+    (header) => header.name.trim().toLowerCase() !== "reply-to",
   );
-}
-
-export function sealed_attachment_list(
-  bundle: Pick<SubjectBundle, "attachment_manifest">,
-): unknown[] | undefined {
-  return Array.isArray(bundle.attachment_manifest)
-    ? bundle.attachment_manifest
-    : undefined;
 }
 
 export function settle_sealed_fields(
@@ -98,27 +81,25 @@ export function settle_sealed_fields(
   bundle: SubjectBundle,
   sealed: boolean,
   mail_item_id?: string,
-  opened_from_ratchet = false,
-  ratchet_source?: string,
 ): boolean {
-  const listed = register_sealed_attachment_manifest(
-    mail_item_id,
-    sealed || opened_from_ratchet ? sealed_attachment_list(bundle) : undefined,
-    sealed,
-    sealed || opened_from_ratchet ? ratchet_source : undefined,
-  );
+  if (!sealed) {
+    register_sealed_attachment_manifest(mail_item_id, undefined);
 
-  if (!sealed) return listed;
+    return false;
+  }
 
   if (bundle.subject !== null) envelope.subject = bundle.subject;
   envelope.raw_headers = without_reply_to(envelope.raw_headers);
   settle_sealed_details(envelope, bundle);
 
-  return listed;
+  return register_sealed_attachment_manifest(
+    mail_item_id,
+    bundle.attachment_manifest,
+  );
 }
 
 export function settle_bundle_subject(
-  envelope: ServedBodyFields & {
+  envelope: {
     subject: string;
     from?: { name: string; email: string };
     raw_headers?: { name: string; value: string }[];
@@ -141,8 +122,6 @@ export function settle_bundle_subject(
     );
   }
 
-  if (bundle.sealed === true) clear_served_body(envelope);
-
   if (bundle.sealed === true && envelope.raw_headers) {
     envelope.raw_headers = without_reply_to(envelope.raw_headers);
   }
@@ -163,18 +142,4 @@ export function sealed_html_source(
   sealed: boolean,
 ): string | undefined {
   return sealed ? undefined : envelope_html;
-}
-
-function clear_served_body(envelope: ServedBodyFields): void {
-  envelope.text_body = undefined;
-  envelope.body_html = undefined;
-  envelope.html_body = undefined;
-}
-
-export function drop_sealed_server_body(
-  envelope: ServedBodyFields & { body_text?: string },
-): void {
-  if (envelope.body_text && parse_ratchet_envelope(envelope.body_text)) {
-    clear_served_body(envelope);
-  }
 }

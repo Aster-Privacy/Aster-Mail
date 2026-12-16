@@ -87,10 +87,6 @@ import {
 } from "@/services/crypto/decrypt_readiness";
 
 import { note_undecryptable_signal } from "@/services/crypto/undecryptable_signals";
-import {
-  forget_message_sender_identity,
-  with_sender_binding,
-} from "@/services/crypto/sender_identity_binding";
 
 export {
   RATCHET_UNDECRYPTABLE_SENTINEL,
@@ -121,14 +117,12 @@ export async function try_decrypt_ratchet_body(
   message_id?: string,
   created_at?: string,
 ): Promise<string> {
+  if (!body_text.startsWith("{")) return body_text;
+
   const envelope = parse_ratchet_envelope(body_text);
 
   if (!envelope) {
-    forget_message_sender_identity(message_id);
-    if (
-      body_text.startsWith("{") &&
-      body_text.includes('"type":"double_ratchet')
-    ) {
+    if (body_text.includes('"type":"double_ratchet')) {
       note_undecryptable_signal("unparseable_envelope");
 
       return RATCHET_UNDECRYPTABLE_SENTINEL;
@@ -151,16 +145,14 @@ export async function try_decrypt_ratchet_body(
     return RATCHET_PENDING_SENTINEL;
   }
 
-  return with_sender_binding(message_id, sender_email, body_text, () =>
-    settle_ratchet_attempt(message_id, before, () =>
-      decrypt_ratchet_message(
-        our_email,
-        sender_email,
-        envelope,
-        vault,
-        message_id,
-        server_sent_at(created_at),
-      ),
+  return settle_ratchet_attempt(message_id, before, () =>
+    decrypt_ratchet_message(
+      our_email,
+      sender_email,
+      envelope,
+      vault,
+      message_id,
+      server_sent_at(created_at),
     ),
   );
 }
@@ -194,7 +186,7 @@ export async function settle_ratchet_attempt(
   return RATCHET_UNDECRYPTABLE_SENTINEL;
 }
 
-export function is_decrypted_ratchet_body(
+function is_decrypted_ratchet_body(
   raw_body: string | null | undefined,
   decrypted_body: string | null | undefined,
 ): decrypted_body is string {
@@ -982,7 +974,7 @@ export function build_subject_bundle(
     JSON.stringify({
       s: subject || (existing.subject ?? ""),
       b: existing.body,
-      attachment_manifest,
+      ...(attachment_manifest.length > 0 ? { attachment_manifest } : {}),
       ...(details ? { details: serialize_sealed_details(details) } : {}),
     })
   );

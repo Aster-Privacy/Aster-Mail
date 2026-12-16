@@ -560,7 +560,6 @@ export function use_popup_viewer({
         e2e_verified: !!pe.e2e_verified,
         e2e_sender_bound: !!pe.e2e_sender_bound,
         e2e_details_sealed: !!pe.e2e_details_sealed,
-        sender_identity_digest: pe.sender_identity_digest,
         sent_encryption_scope: pe.sent_encryption_scope,
         send_status: pe.send_status,
         send_error: pe.send_error,
@@ -777,7 +776,6 @@ export function use_popup_viewer({
           sent_encryption_scope,
           decrypted_content_tag,
           sender_identity,
-          sender_identity_digest,
         } = await process_envelope_body(
           envelope,
           user?.email,
@@ -828,7 +826,6 @@ export function use_popup_viewer({
           e2e_verified,
           e2e_sender_bound,
           e2e_details_sealed,
-          sender_identity_digest,
           sent_encryption_scope,
           send_status: response.data.send_status,
           send_error: response.data.send_error,
@@ -850,7 +847,6 @@ export function use_popup_viewer({
           e2e_details_sealed,
           decrypted_content_tag,
           sender_identity,
-          sender_identity_digest,
         );
 
         if (should_load_thread) {

@@ -45,12 +45,12 @@ describe("preview cache never revokes a url that was just rendered", () => {
 
   it("keeps every thumbnail of a message with more than the soft cap", () => {
     for (let index = 0; index < 200; index++) {
-      set_cached_preview_url("mail_1", `att_${index}`, `blob:att_${index}`);
+      set_cached_preview_url(`att_${index}`, `blob:att_${index}`);
     }
 
     expect(revoked).toEqual([]);
-    expect(get_cached_preview_url("mail_1", "att_0")).toBe("blob:att_0");
-    expect(get_cached_preview_url("mail_1", "att_199")).toBe("blob:att_199");
+    expect(get_cached_preview_url("att_0")).toBe("blob:att_0");
+    expect(get_cached_preview_url("att_199")).toBe("blob:att_199");
   });
 
   it("still evicts entries that have gone cold", () => {
@@ -60,27 +60,27 @@ describe("preview cache never revokes a url that was just rendered", () => {
     clock.mockReturnValue(now);
 
     for (let index = 0; index < 100; index++) {
-      set_cached_preview_url("mail_1", `cold_${index}`, `blob:cold_${index}`);
+      set_cached_preview_url(`cold_${index}`, `blob:cold_${index}`);
     }
 
     expect(revoked).toEqual([]);
 
     clock.mockReturnValue(now + 60_000);
-    set_cached_preview_url("mail_1", "warm", "blob:warm");
+    set_cached_preview_url("warm", "blob:warm");
 
     expect(revoked.length).toBeGreaterThan(0);
     expect(revoked).toContain("blob:cold_0");
-    expect(get_cached_preview_url("mail_1", "warm")).toBe("blob:warm");
+    expect(get_cached_preview_url("warm")).toBe("blob:warm");
 
     clock.mockRestore();
   });
 
   it("enforces a hard ceiling even under sustained pressure", () => {
     for (let index = 0; index < 600; index++) {
-      set_cached_preview_url("mail_1", `burst_${index}`, `blob:burst_${index}`);
+      set_cached_preview_url(`burst_${index}`, `blob:burst_${index}`);
     }
 
     expect(revoked.length).toBeGreaterThan(0);
-    expect(get_cached_preview_url("mail_1", "burst_599")).toBe("blob:burst_599");
+    expect(get_cached_preview_url("burst_599")).toBe("blob:burst_599");
   });
 });

@@ -33,7 +33,6 @@ export interface EmailRecipient {
 export interface DecryptedEmail {
   id: string;
   sender_identity?: "unverified" | "mismatch";
-  sender_identity_digest?: string;
   sender: string;
   sender_email: string;
   display_sender_name?: string;

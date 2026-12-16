@@ -31,7 +31,6 @@ import {
   is_undecryptable_body,
 } from "@/utils/undecryptable_body";
 import { FORWARDING_HEADER_NAMES } from "@/utils/forwarding_alias";
-import { content_digest } from "@/utils/content_digest";
 
 const MAX_ENTRIES = 2000;
 const MAX_CACHED_CHARS = 8_000_000;
@@ -63,17 +62,6 @@ export interface DecryptedListItem {
   metadata: MailItemMetadata | null;
   body_summary?: ListBodySummary;
   cacheable?: boolean;
-  sender_identity_digest?: string;
-}
-
-function list_body_summary(
-  item_id: string,
-  envelope: DecryptedEnvelope,
-  digest: string | undefined,
-): ListBodySummary {
-  const summary = summarize_list_body(item_id, envelope);
-
-  return digest ? { ...summary, sender_identity_digest: digest } : summary;
 }
 
 interface CacheEntry {
@@ -115,6 +103,25 @@ function has_metadata(item: MailItem): boolean {
   return !!(item.encrypted_metadata && item.metadata_nonce);
 }
 
+function hash_fingerprint(text: string): string {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+
+    h1 = Math.imul(h1 ^ code, 2654435761);
+    h2 = Math.imul(h2 ^ code, 1597334677);
+  }
+
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
+  h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
+  h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+
+  return `${text.length}:${(h1 >>> 0).toString(36)}:${(h2 >>> 0).toString(36)}`;
+}
+
 function fingerprint(value: string | undefined, nonce: string): string {
   const text = value ?? "";
 
@@ -130,7 +137,7 @@ function fingerprint(value: string | undefined, nonce: string): string {
     return `${text.length}:${text.slice(0, PASSPHRASE_ENVELOPE_HEAD_CHARS)}:${text.slice(-CIPHERTEXT_TAIL_CHARS)}`;
   }
 
-  return `${text.length}:${content_digest(text)}`;
+  return hash_fingerprint(text);
 }
 
 function envelope_fingerprint(item: MailItem): string {
@@ -219,11 +226,7 @@ function store(item: MailItem, user_email: string, result: DecryptedListItem) {
     return;
   }
 
-  const body_summary = list_body_summary(
-    item.id,
-    envelope,
-    result.sender_identity_digest,
-  );
+  const body_summary = summarize_list_body(item.id, envelope);
 
   if (body_summary.is_undecryptable) return;
 
@@ -289,16 +292,7 @@ export async function decrypt_list_item_cached(
     }
   }
 
-  return result.envelope && !result.body_summary
-    ? {
-        ...result,
-        body_summary: list_body_summary(
-          item.id,
-          result.envelope,
-          result.sender_identity_digest,
-        ),
-      }
-    : result;
+  return result;
 }
 
 export function has_reusable_list_items(): boolean {

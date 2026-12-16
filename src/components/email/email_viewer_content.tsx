@@ -38,7 +38,6 @@ import {
   subscribe_message_sender_identity,
   subscribe_peer_identity_events,
 } from "@/services/crypto/ratchet_verification_status";
-import { bound_sender_identity } from "@/services/crypto/sender_identity_binding";
 import { confirm_internal_key_trust } from "@/services/key_trust_consent";
 import { show_toast } from "@/components/toast/simple_toast";
 import { should_retry_cid, cid_retry_delay_ms } from "@/lib/cid_retry";
@@ -135,11 +134,6 @@ export function EmailViewerContent({
     () => get_message_sender_identity(email.id),
     () => null,
   );
-  const bound_identity = useSyncExternalStore(
-    subscribe_message_sender_identity,
-    () => bound_sender_identity(email),
-    () => null,
-  );
   const { preferences } = use_preferences();
   const auth = use_auth_safe();
   const [force_load_content, set_force_load_content] = useState(false);
@@ -219,7 +213,7 @@ export function EmailViewerContent({
 
   const is_system = is_system_email({
     ...email,
-    sender_identity: bound_identity,
+    sender_identity: message_sender_identity,
   });
   const is_plain_text = !raw_content || !has_rich_html(raw_content);
   const is_literal_plain_text = !raw_content || !is_html_content(raw_content);
@@ -610,7 +604,6 @@ export function EmailViewerContent({
         has_attachment={email.has_attachment}
         html_content={email.html_content}
         sender_email={email.sender.email}
-        sender_identity_digest={email.sender_identity_digest}
       />
       {extraction.has_purchase_details && extraction.purchase && (
         <PurchaseDetailsBanner

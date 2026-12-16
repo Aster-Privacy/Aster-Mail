@@ -553,7 +553,7 @@ describe("round 16 invite hardening", () => {
     expect(update_event).not.toHaveBeenCalled();
   });
 
-  it("trusts only client-checked internal mail or mail that passed DMARC", () => {
+  it("trusts only internal mail or mail that passed DMARC", () => {
     const item = {
       item_type: "received" as const,
       is_external: true,
@@ -575,29 +575,12 @@ describe("round 16 invite hardening", () => {
       mail_item_provenance({ ...item, dmarc_result: "none" }).trusted,
     ).toBe(false);
     expect(
-      mail_item_provenance(
-        {
-          ...item,
-          is_external: false,
-          dmarc_result: undefined,
-        },
-        "verified",
-      ).trusted,
-    ).toBe(true);
-    expect(
       mail_item_provenance({
         ...item,
         is_external: false,
         dmarc_result: undefined,
       }).trusted,
-    ).toBe(false);
-    expect(
-      mail_item_provenance({
-        ...item,
-        is_external: false,
-        dmarc_result: "pass",
-      }).trusted,
-    ).toBe(false);
+    ).toBe(true);
     expect(mail_item_provenance({ ...item, item_type: "sent" }).trusted).toBe(
       false,
     );
@@ -1459,8 +1442,7 @@ describe("organizer and sender checks", () => {
       received_at: REPLY_AT,
     });
     expect(mail_item_provenance(item, "verified").trusted).toBe(true);
-    expect(mail_item_provenance(item, null).trusted).toBe(false);
-    expect(mail_item_provenance(item).trusted).toBe(false);
+    expect(mail_item_provenance(item, null).trusted).toBe(true);
   });
 });
 

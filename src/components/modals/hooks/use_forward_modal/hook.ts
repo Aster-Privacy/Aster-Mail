@@ -635,7 +635,6 @@ export function use_forward_modal({
 
         const original_attachments = listed_attachment_rows(
           response.data.attachments,
-          mail_id,
         );
 
         for (let index = 0; index < original_attachments.length; index++) {

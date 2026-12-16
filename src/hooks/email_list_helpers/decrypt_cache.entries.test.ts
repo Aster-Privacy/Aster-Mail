@@ -104,37 +104,6 @@ describe("list decrypt cache entries", () => {
     ).toEqual(mail_to_email(item, fresh.envelope, fresh.metadata, FORMAT));
   });
 
-  it("carries the checked body digest to the list row, fresh and cached", async () => {
-    const fresh = await decrypt_list_item_cached(
-      item,
-      "me@example.test",
-      async () => ({
-        envelope: full_envelope(),
-        metadata,
-        sender_identity_digest: "digest-1",
-      }),
-    );
-    const cached = await decrypt_list_item_cached(
-      item,
-      "me@example.test",
-      async () => {
-        throw new Error("should be a cache hit");
-      },
-    );
-
-    for (const result of [fresh, cached]) {
-      expect(
-        mail_to_email(item, result.envelope, result.metadata, FORMAT, {
-          body_summary: result.body_summary,
-        }).sender_identity_digest,
-      ).toBe("digest-1");
-    }
-    expect(
-      mail_to_email(item, fresh.envelope, fresh.metadata, FORMAT)
-        .sender_identity_digest,
-    ).toBeUndefined();
-  });
-
   it("keeps only what the list needs, not the message bodies", async () => {
     await decrypt_list_item_cached(item, "me@example.test", async () => ({
       envelope: full_envelope(),

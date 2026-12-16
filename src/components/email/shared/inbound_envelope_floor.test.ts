@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const recorded = vi.hoisted(() => vi.fn(async () => true));
 const owner = vi.hoisted(() => ({ id: null as string | null }));
@@ -56,10 +56,6 @@ function set_floor(): void {
     format_retirements: with_format_retired({}, "inbound_pq_floor", 1, 0),
   });
 }
-
-beforeEach(() => {
-  vi.stubEnv("VITE_INBOUND_ITEM_FLOOR_ARMED", "1");
-});
 
 afterEach(() => {
   vi.unstubAllEnvs();

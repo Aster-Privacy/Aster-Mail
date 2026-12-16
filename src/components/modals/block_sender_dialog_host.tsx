@@ -61,7 +61,6 @@ export interface BlockSenderDialogInput {
   editable?: boolean;
   system_origin?: boolean;
   is_external?: boolean;
-  sender_identity?: string | null;
 }
 
 interface BlockSenderDialogRequest extends BlockSenderDialogInput {
@@ -114,7 +113,6 @@ export function can_offer_block(input: BlockSenderDialogInput): boolean {
     sender_email: target.value,
     system_origin: input.system_origin,
     is_external: input.is_external,
-    sender_identity: input.sender_identity,
   });
 }
 
@@ -255,7 +253,6 @@ export function BlockSenderDialogHost() {
       is_domain: target.is_domain,
       system_origin: request.system_origin,
       is_external: request.is_external,
-      sender_identity: request.sender_identity,
     });
 
     if (!allowed) {

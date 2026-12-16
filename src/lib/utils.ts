@@ -134,7 +134,6 @@ export interface SenderTrustSource {
   is_external?: boolean;
   sender_verification?: SenderVerificationStatus;
   sender_identity?: string | null;
-  sender_identity_digest?: string;
 }
 
 export function has_sender_identity_doubt(
@@ -238,9 +237,7 @@ export function is_official_sender(source: SenderTrustSource): boolean {
   if (!is_official_address(trust_source_address(source))) return false;
   if (has_sender_identity_doubt(source)) return false;
 
-  if (has_system_origin(source) && source.sender_identity === "verified") {
-    return true;
-  }
+  if (has_system_origin(source)) return true;
 
   return (
     source.is_external === false && source.sender_verification === "verified"
