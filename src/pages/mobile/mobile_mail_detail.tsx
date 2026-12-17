@@ -509,6 +509,7 @@ function MobileMailDetail() {
                   menu_message.sender_name,
                   menu_message.sender_email,
                 ) || menu_message.sender_email,
+              system_origin: menu_message.system_origin,
               is_external: menu_message.is_external,
             });
           }

@@ -160,12 +160,14 @@ export function BlockSenderDialogHost() {
     result: SenderMailSearch;
   } | null>(null);
   const closing_ref = useRef(false);
+  const mode_chosen_ref = useRef(false);
 
   useEffect(() => {
     const listener = (next: BlockSenderDialogRequest | null) => {
       if (!next) return;
 
       closing_ref.current = false;
+      mode_chosen_ref.current = false;
       set_request(next);
       set_mode(DEFAULT_BLOCK_MODE);
       set_move_existing(true);
@@ -177,7 +179,8 @@ export function BlockSenderDialogHost() {
       set_is_open(true);
 
       void get_default_block_mode().then((value) => {
-        if (current_request === next) set_mode(value);
+        if (current_request !== next || mode_chosen_ref.current) return;
+        set_mode(value);
       });
       void get_spam_settings()
         .then((response) => {
@@ -187,6 +190,7 @@ export function BlockSenderDialogHost() {
     };
 
     listeners.push(listener);
+    listener(current_request);
 
     return () => {
       listeners = listeners.filter((entry) => entry !== listener);
@@ -220,6 +224,11 @@ export function BlockSenderDialogHost() {
       controller.abort();
     };
   }, [is_open, target, request?.editable]);
+
+  const handle_mode_change = useCallback((next: BlockMode) => {
+    mode_chosen_ref.current = true;
+    set_mode(next);
+  }, []);
 
   const close = useCallback(
     (entry: DecryptedBlockedSender | null) => {
@@ -373,7 +382,7 @@ export function BlockSenderDialogHost() {
       title={title}
       on_cancel={() => close(null)}
       on_confirm={() => void handle_confirm()}
-      on_mode_change={set_mode}
+      on_mode_change={handle_mode_change}
       on_move_existing_change={set_move_existing}
       on_report_spam_change={set_report_spam}
     />
