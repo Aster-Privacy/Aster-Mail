@@ -1641,6 +1641,12 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.sidebar_show_all_folders_description",
   },
   {
+    id: "sidebar_spam_unread_count",
+    label_key: "settings.sidebar_spam_unread_count",
+    section: "behavior",
+    description_key: "settings.sidebar_spam_unread_count_description",
+  },
+  {
     id: "quick_preview_text",
     label_key: "settings.quick_preview_text",
     section: "behavior",

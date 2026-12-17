@@ -61,13 +61,17 @@ let container: HTMLDivElement | null = null;
 let navigate: ReturnType<typeof vi.fn>;
 let set_selected_item: ReturnType<typeof vi.fn>;
 
-function render_nav(stats: Partial<typeof BASE_STATS> = {}) {
+function render_nav(
+  stats: Partial<typeof BASE_STATS> = {},
+  spam_unread: number | null = null,
+) {
   act(() => {
     root!.render(
       createElement(SidebarNavSection, {
         is_collapsed: false,
         effective_selected: "inbox",
         stats: { ...BASE_STATS, ...stats },
+        spam_unread,
         section_collapsed: false,
         on_toggle_section: () => {},
         handle_nav_click: (cb: () => void) => cb(),
@@ -235,5 +239,33 @@ describe("SidebarNavSection Trash count", () => {
     render_nav({ trash: 0 });
 
     expect(row("mail.trash").textContent).toBe("mail.trash");
+  });
+});
+
+describe("SidebarNavSection Spam unread count", () => {
+  it("shows how many Spam messages are unread when the setting is on", () => {
+    render_nav({ spam: 8 }, 3);
+
+    expect(row("mail.spam").textContent).toContain("3");
+    expect(row("mail.spam").textContent).not.toContain("8");
+  });
+
+  it("follows the unread count as it changes", () => {
+    render_nav({ spam: 8 }, 3);
+    render_nav({ spam: 8 }, 1);
+
+    expect(row("mail.spam").textContent).toContain("1");
+  });
+
+  it("shows no number with the setting off", () => {
+    render_nav({ spam: 8 }, null);
+
+    expect(row("mail.spam").textContent).toBe("mail.spam");
+  });
+
+  it("shows no number when nothing in Spam is unread", () => {
+    render_nav({ spam: 8 }, 0);
+
+    expect(row("mail.spam").textContent).toBe("mail.spam");
   });
 });

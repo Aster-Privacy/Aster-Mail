@@ -270,6 +270,7 @@ export interface UserPreferences {
   sidebar_labels_collapsed: boolean;
   sidebar_aliases_collapsed: boolean;
   sidebar_folders_show_all: boolean;
+  sidebar_spam_unread_count: boolean;
   sidebar_labels_show_all: boolean;
   sidebar_aliases_show_all: boolean;
   sidebar_minimized: boolean;
@@ -1020,6 +1021,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   sidebar_labels_collapsed: false,
   sidebar_aliases_collapsed: true,
   sidebar_folders_show_all: false,
+  sidebar_spam_unread_count: false,
   sidebar_labels_show_all: false,
   sidebar_aliases_show_all: false,
   sidebar_minimized: false,
@@ -1299,6 +1301,7 @@ export function build_merged_preferences(
     merged.notification_content,
   );
   merged.sidebar_folders_show_all = merged.sidebar_folders_show_all === true;
+  merged.sidebar_spam_unread_count = merged.sidebar_spam_unread_count === true;
   merged.sidebar_labels_show_all = merged.sidebar_labels_show_all === true;
   merged.sidebar_aliases_show_all = merged.sidebar_aliases_show_all === true;
 
