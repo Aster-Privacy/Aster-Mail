@@ -18,13 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type {
-  Condition,
-  LeafCondition,
-  Rule,
-  RuleRun,
-} from "@/services/api/mail_rules";
+import type { Condition, Rule, RuleRun } from "@/services/api/mail_rules";
 import type { RetentionPolicy } from "@/services/api/retention_policies";
+import type { DecryptedFolder } from "@/hooks/use_folders";
 
 import * as React from "react";
 import {
@@ -33,6 +29,8 @@ import {
   BoltIcon,
   Squares2X2Icon,
   ClockIcon,
+  EllipsisHorizontalIcon,
+  MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
 import {
   Button,
@@ -40,6 +38,7 @@ import {
   IslandEmpty,
   IslandSection,
   IslandSections,
+  Switch,
 } from "@aster/ui";
 
 import {
@@ -49,12 +48,21 @@ import {
   ModalDescription,
   ModalFooter,
 } from "@/components/ui/modal";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown_menu";
+import { Input } from "@/components/ui/input";
 import { use_i18n } from "@/lib/i18n/context";
 import { format_number } from "@/lib/utils";
 import { ELLIPSIS } from "@/utils/preview_text";
 import { use_folders } from "@/hooks/use_folders";
 import { use_tags } from "@/hooks/use_tags";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
+import { use_external_sources } from "@/hooks/use_external_sources";
 import {
   use_mail_rules_store,
   load_rules,
@@ -62,17 +70,20 @@ import {
   stop_all_run_polls,
   reorder,
   take_rule_seed,
+  create_rule,
+  update_rule,
+  delete_rule,
 } from "@/stores/mail_rules_store";
 import {
   use_local_applies,
   type LocalApplyState,
 } from "@/services/mail_rules_local_apply";
-import { ConditionChip } from "@/components/mail_rules/condition_chip";
-import { ActionChip } from "@/components/mail_rules/action_chip";
-import { AndOrPill } from "@/components/mail_rules/and_or_pill";
+import {
+  summarize_actions,
+  summarize_conditions,
+  type RuleSummaryContext,
+} from "@/components/mail_rules/rule_summary";
 import { RuleEditorModal } from "@/components/modals/rule_editor_modal";
-import { has_nested_logic } from "@/components/modals/rule_editor_helpers";
-import { serialize as serialize_expression } from "@/lib/mail_rules/expression_parser";
 import { TemplateGalleryModal } from "@/components/mail_rules/template_gallery_modal";
 import {
   template_to_seed,
@@ -80,6 +91,7 @@ import {
   type RuleTemplate,
 } from "@/components/mail_rules/rule_templates";
 import { show_toast } from "@/components/toast/simple_toast";
+import { show_action_toast } from "@/components/toast/action_toast";
 import {
   use_folder_retention,
   RetentionPolicyCard,
@@ -89,14 +101,76 @@ import {
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 
+const DELETE_UNDO_MS = 6000;
+const SEARCH_MIN_RULES = 4;
+
+const pending_deletes = new Map<string, ReturnType<typeof setTimeout>>();
+const pending_listeners = new Set<() => void>();
+
+function notify_pending() {
+  pending_listeners.forEach((fn) => fn());
+}
+
+function use_pending_deletes(): Set<string> {
+  const [, force] = React.useReducer((n: number) => n + 1, 0);
+
+  React.useEffect(() => {
+    pending_listeners.add(force);
+
+    return () => {
+      pending_listeners.delete(force);
+    };
+  }, []);
+
+  return new Set(pending_deletes.keys());
+}
+
+function schedule_rule_delete(id: string, on_failed: () => void) {
+  const timer = setTimeout(() => {
+    void delete_rule(id).then((ok) => {
+      pending_deletes.delete(id);
+      notify_pending();
+      if (!ok) on_failed();
+    });
+  }, DELETE_UNDO_MS);
+
+  pending_deletes.set(id, timer);
+  notify_pending();
+}
+
+function cancel_rule_delete(id: string) {
+  const timer = pending_deletes.get(id);
+
+  if (timer) clearTimeout(timer);
+  pending_deletes.delete(id);
+  notify_pending();
+}
+
+function contains_source(conditions: Condition[]): boolean {
+  return conditions.some((c) => {
+    if (c.type === "source") return true;
+    if (c.type === "and" || c.type === "or") return contains_source(c.conditions);
+    if (c.type === "not") return contains_source([c.condition]);
+
+    return false;
+  });
+}
+
 export function MailRulesSection() {
   const { t } = use_i18n();
-  const { rules, loading, loaded, runs, error } = use_mail_rules_store();
+  const { rules: store_rules, loading, loaded, runs, error } =
+    use_mail_rules_store();
   const local_applies = use_local_applies();
   const { state: folders_state, fetch_folders } = use_folders();
   const { state: tags_state, fetch_tags } = use_tags();
   const { limits, is_loading: limits_loading } = use_plan_limits();
   const retention = use_folder_retention();
+  const hidden_ids = use_pending_deletes();
+  const hidden_key = [...hidden_ids].join(",");
+  const rules = React.useMemo(
+    () => store_rules.filter((r) => !hidden_ids.has(r.id)),
+    [store_rules, hidden_key],
+  );
   const rules_limit = limits?.limits["max_custom_filters"]?.limit ?? -1;
   const rules_limit_label =
     rules_limit === -1 ? "∞" : format_number(rules_limit);
@@ -114,6 +188,7 @@ export function MailRulesSection() {
   );
   const [confirm_delete_policy, set_confirm_delete_policy] =
     React.useState<RetentionPolicy | null>(null);
+  const [search_query, set_search_query] = React.useState("");
 
   React.useEffect(() => {
     load_rules();
@@ -145,6 +220,29 @@ export function MailRulesSection() {
     set_seed(pending_seed);
     set_editor_open(true);
   }, [pending_seed, loaded, loading, limits_loading, at_limit]);
+
+  const summary_ctx = React.useMemo<RuleSummaryContext>(
+    () => ({ t, folders: folders_state.folders, tags: tags_state.tags }),
+    [t, folders_state.folders, tags_state.tags],
+  );
+
+  const search_active =
+    rules.length >= SEARCH_MIN_RULES && search_query.trim().length > 0;
+  const visible_rules = React.useMemo(() => {
+    if (!search_active) return rules;
+    const needle = search_query.trim().toLocaleLowerCase();
+
+    return rules.filter((rule) =>
+      [
+        rule.name,
+        summarize_conditions(rule.conditions, rule.match_mode, summary_ctx),
+        summarize_actions(rule.actions, summary_ctx),
+      ]
+        .join(" ")
+        .toLocaleLowerCase()
+        .includes(needle),
+    );
+  }, [rules, search_active, search_query, summary_ctx]);
 
   const open_new = () => {
     set_editing_rule(null);
@@ -179,6 +277,18 @@ export function MailRulesSection() {
     set_editor_open(true);
   };
 
+  const save_order = async (next: Rule[]) => {
+    const visible_ids = next.map((r) => r.id);
+    const hidden = store_rules
+      .filter((r) => hidden_ids.has(r.id))
+      .map((r) => r.id);
+    const ok = await reorder([...visible_ids, ...hidden]);
+
+    if (!ok) {
+      show_toast(t("mail_rules.reorder_failed"), "error");
+    }
+  };
+
   const handle_drag_end = () => {
     set_drag_index(null);
     set_drag_over_index(null);
@@ -202,12 +312,68 @@ export function MailRulesSection() {
     next.splice(drag_over_index, 0, moved);
     set_drag_index(null);
     set_drag_over_index(null);
-    const ok = await reorder(next.map((r) => r.id));
+    await save_order(next);
+  };
 
-    if (!ok) {
-      show_toast(t("mail_rules.reorder_failed"), "error");
+  const handle_move = (rule: Rule, delta: number) => {
+    const from = rules.findIndex((r) => r.id === rule.id);
+    const to = from + delta;
+
+    if (from < 0 || to < 0 || to >= rules.length) return;
+    const next = [...rules];
+    const [moved] = next.splice(from, 1);
+
+    next.splice(to, 0, moved);
+    void save_order(next);
+  };
+
+  const handle_toggle = async (rule: Rule, enabled: boolean) => {
+    const result = await update_rule(rule.id, { enabled });
+
+    if (!result) {
+      show_toast(t("mail_rules.toggle_failed"), "error");
     }
   };
+
+  const handle_duplicate = async (rule: Rule) => {
+    if (at_limit) {
+      set_show_upgrade_modal(true);
+
+      return;
+    }
+    const created = await create_rule({
+      name: t("mail_rules.copy_name", { name: rule.name }).slice(0, 200),
+      color: rule.color,
+      enabled: false,
+      match_mode: rule.match_mode,
+      conditions: rule.conditions,
+      actions: rule.actions,
+      expression: rule.expression ?? null,
+    });
+
+    if (created) {
+      show_toast(t("mail_rules.rule_duplicated"), "success");
+    } else {
+      show_toast(t("mail_rules.duplicate_failed"), "error");
+    }
+  };
+
+  const handle_delete = (rule: Rule) => {
+    schedule_rule_delete(rule.id, () => {
+      show_toast(t("mail_rules.delete_failed"), "error");
+    });
+    show_action_toast({
+      message: t("mail_rules.rule_deleted", { name: rule.name }),
+      action_type: "trash",
+      email_ids: [],
+      duration_ms: DELETE_UNDO_MS,
+      on_undo: async () => {
+        cancel_rule_delete(rule.id);
+      },
+    });
+  };
+
+  const show_list = rules.length > 0;
 
   return (
     <IslandSections>
@@ -254,14 +420,37 @@ export function MailRulesSection() {
             {t("mail_rules.new_rule")}
           </Button>
         </div>
+        {at_limit && !loading && (
+          <p
+            className="mt-3 text-[13px] text-txt-secondary"
+            data-testid="rules_limit_notice"
+          >
+            {t("mail_rules.limit_notice", { limit: rules_limit })}{" "}
+            <button
+              className="font-medium text-[var(--accent-color,var(--color-blue-500))] rounded-[var(--aster-radius-control)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,var(--color-blue-500))]"
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("navigate-settings", { detail: "billing" }),
+                )
+              }
+            >
+              {t("common.upgrade_plan")}
+            </button>
+          </p>
+        )}
       </IslandSection>
 
       {(loading || retention.loading) &&
         rules.length === 0 &&
         retention.policies.length === 0 && (
-          <div className="flex flex-col gap-2">
+          <div
+            aria-busy="true"
+            aria-label={t("common.loading")}
+            className="flex flex-col gap-2"
+          >
             {[0, 1, 2].map((i) => (
-              <Island key={i} className="h-20 animate-pulse" />
+              <Island key={i} className="h-20" />
             ))}
           </div>
         )}
@@ -294,31 +483,78 @@ export function MailRulesSection() {
         rules.length === 0 &&
         retention.policies.length === 0 && (
           <IslandEmpty
+            action={
+              <Button size="sm" variant="outline" onClick={open_templates}>
+                {t("mail_rules.templates_button")}
+              </Button>
+            }
             description={t("mail_rules.empty_description")}
             icon={<BoltIcon />}
             title={t("mail_rules.empty_title")}
           />
         )}
 
-      {rules.length > 0 && (
+      {show_list && rules.length >= SEARCH_MIN_RULES && (
+        <div className="relative w-full max-w-xs">
+          <MagnifyingGlassIcon
+            aria-hidden="true"
+            className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-txt-muted"
+          />
+          <Input
+            aria-label={t("mail_rules.search_placeholder")}
+            className="aster_input_tonal"
+            placeholder={t("mail_rules.search_placeholder")}
+            size="md"
+            style={{ paddingInlineStart: "38px" }}
+            type="search"
+            value={search_query}
+            onChange={(e) => set_search_query(e.target.value)}
+          />
+        </div>
+      )}
+
+      {show_list && search_active && visible_rules.length === 0 && (
+        <p
+          className="px-1 text-[13px] text-txt-muted"
+          data-testid="rules_no_results"
+          role="status"
+        >
+          {t("mail_rules.no_search_results")}
+        </p>
+      )}
+
+      {show_list && visible_rules.length > 0 && (
         <div className="flex flex-col gap-2">
-          {rules.map((rule, idx) => (
-            <RuleCard
-              key={rule.id}
-              is_drag_over={drag_over_index === idx && drag_index !== idx}
-              on_drag_end={handle_drag_end}
-              on_drag_over={(e) => {
-                e.preventDefault();
-                set_drag_over_index(idx);
-              }}
-              on_drag_start={() => set_drag_index(idx)}
-              on_drop={handle_drop}
-              on_edit={() => open_edit(rule)}
-              rule={rule}
-              local_apply={local_applies[rule.id] ?? null}
-              run={runs[rule.id] ?? null}
-            />
-          ))}
+          {visible_rules.map((rule) => {
+            const idx = rules.indexOf(rule);
+
+            return (
+              <RuleCard
+                key={rule.id}
+                can_drag={!search_active}
+                can_move_down={idx < rules.length - 1}
+                can_move_up={idx > 0}
+                folders={folders_state.folders}
+                is_drag_over={drag_over_index === idx && drag_index !== idx}
+                local_apply={local_applies[rule.id] ?? null}
+                on_delete={() => handle_delete(rule)}
+                on_drag_end={handle_drag_end}
+                on_drag_over={(e) => {
+                  e.preventDefault();
+                  set_drag_over_index(idx);
+                }}
+                on_drag_start={() => set_drag_index(idx)}
+                on_drop={handle_drop}
+                on_duplicate={() => void handle_duplicate(rule)}
+                on_edit={() => open_edit(rule)}
+                on_move={(delta) => handle_move(rule, delta)}
+                on_toggle={(enabled) => void handle_toggle(rule, enabled)}
+                rule={rule}
+                run={runs[rule.id] ?? null}
+                summary_ctx={summary_ctx}
+              />
+            );
+          })}
         </div>
       )}
 
@@ -414,40 +650,89 @@ export function MailRulesSection() {
   );
 }
 
+interface RuleSummaryLinesProps {
+  rule: Rule;
+  ctx: RuleSummaryContext;
+}
+
+function RuleSummaryLines({ rule, ctx }: RuleSummaryLinesProps) {
+  const when = summarize_conditions(rule.conditions, rule.match_mode, ctx);
+  const then = summarize_actions(rule.actions, ctx);
+
+  return (
+    <div className="flex flex-col gap-0.5 text-[12.5px] leading-5">
+      <p className="min-w-0 break-words text-txt-secondary" data-summary="when">
+        <span className="font-medium text-txt-primary">
+          {ctx.t("mail_rules.summary_when")}
+        </span>{" "}
+        {when}
+      </p>
+      <p className="min-w-0 break-words text-txt-secondary" data-summary="then">
+        <span className="font-medium text-txt-primary">
+          {ctx.t("mail_rules.summary_then")}
+        </span>{" "}
+        {then}
+      </p>
+    </div>
+  );
+}
+
+function SourceAwareSummaryLines({ rule, ctx }: RuleSummaryLinesProps) {
+  const { label_for } = use_external_sources();
+  const merged = React.useMemo(
+    () => ({ ...ctx, source_label: label_for }),
+    [ctx, label_for],
+  );
+
+  return <RuleSummaryLines ctx={merged} rule={rule} />;
+}
+
 interface RuleCardProps {
   rule: Rule;
   run: RuleRun | null;
   local_apply: LocalApplyState | null;
+  folders: DecryptedFolder[];
+  summary_ctx: RuleSummaryContext;
   is_drag_over: boolean;
+  can_drag: boolean;
+  can_move_up: boolean;
+  can_move_down: boolean;
   on_drag_start: () => void;
   on_drag_over: (e: React.DragEvent) => void;
   on_drag_end: () => void;
   on_drop: () => void;
   on_edit: () => void;
+  on_toggle: (enabled: boolean) => void;
+  on_duplicate: () => void;
+  on_delete: () => void;
+  on_move: (delta: number) => void;
 }
 
 function RuleCard({
   rule,
   run,
   local_apply,
+  summary_ctx,
   is_drag_over,
+  can_drag,
+  can_move_up,
+  can_move_down,
   on_drag_start,
   on_drag_over,
   on_drag_end,
   on_drop,
   on_edit,
+  on_toggle,
+  on_duplicate,
+  on_delete,
+  on_move,
 }: RuleCardProps) {
   const { t } = use_i18n();
   const [draggable_on, set_draggable_on] = React.useState(false);
-  const nested_expression = React.useMemo(() => {
-    if (!has_nested_logic(rule.conditions)) return null;
-    const root: Condition =
-      rule.match_mode === "any"
-        ? { type: "or", conditions: rule.conditions }
-        : { type: "and", conditions: rule.conditions };
-
-    return serialize_expression(root);
-  }, [rule.conditions, rule.match_mode]);
+  const uses_source = React.useMemo(
+    () => contains_source(rule.conditions),
+    [rule.conditions],
+  );
   const server_run_label =
     run === null
       ? null
@@ -474,17 +759,19 @@ function RuleCard({
           applied: local_apply.applied,
         })
       : null);
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
   return (
     <Island
       data-ripple-row
       interactive
-      className={`group relative cursor-pointer [&_*]:cursor-pointer ${
+      className={`group relative cursor-pointer ${
         is_drag_over ? "ring-2 ring-[var(--accent-color)]/40" : ""
-      } ${!rule.enabled ? "opacity-60" : ""}`}
+      }`}
+      data-rule-id={rule.id}
+      draggable={can_drag && draggable_on}
       padding="md"
       selected={is_drag_over}
-      draggable={draggable_on}
       onClick={on_edit}
       onDragEnd={() => {
         set_draggable_on(false);
@@ -497,81 +784,114 @@ function RuleCard({
       <div className="flex items-start gap-3">
         <button
           data-row-primary
-          className="aster_row_stretch flex-1 text-start min-w-0 cursor-pointer"
+          aria-label={t("mail_rules.edit_rule_named", { name: rule.name })}
+          className="aster_row_stretch flex-1 text-start min-w-0 cursor-pointer rounded-[var(--aster-radius-control)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,var(--color-blue-500))]"
           type="button"
         >
-          <div
-            className={`flex items-center gap-1.5 ${run_label !== null ? "mb-0.5" : "mb-1.5"}`}
+          <span
+            className={`flex items-center gap-1.5 ${run_label !== null ? "mb-0.5" : "mb-1"}`}
           >
             <span
+              aria-hidden="true"
               className="w-2 h-2 rounded-full flex-shrink-0"
               style={{ backgroundColor: rule.color }}
             />
-            <span className="text-[13px] font-medium text-txt-primary truncate">
+            <span
+              className={`text-[13px] font-medium truncate ${rule.enabled ? "text-txt-primary" : "text-txt-muted"}`}
+              title={rule.name}
+            >
               {rule.name}
             </span>
+            {!rule.enabled && (
+              <span className="text-[11px] text-txt-muted flex-shrink-0">
+                · {t("mail_rules.status_off")}
+              </span>
+            )}
             {rule.applied_count > 0 && (
               <span className="text-[11px] text-txt-tertiary flex-shrink-0">
                 · {t("mail_rules.applied_count", { count: rule.applied_count })}
               </span>
             )}
-          </div>
+          </span>
           {run_label !== null && (
-            <p
-              className="text-[11px] text-txt-tertiary ps-3.5 mb-1.5 break-words"
+            <span
+              className="block text-[11px] text-txt-tertiary ps-3.5 mb-1 break-words"
               data-testid="rule_run_label"
             >
               {run_label}
-            </p>
+            </span>
           )}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {nested_expression !== null && (
-              <span
-                className="inline-flex items-center h-7 min-w-0 max-w-full px-2.5 rounded-lg bg-[var(--aster-field-bg)] text-txt-primary font-mono text-[12px]"
-                title={nested_expression}
-              >
-                <span className="truncate">{nested_expression}</span>
-              </span>
+          <span className={`block ps-3.5 ${rule.enabled ? "" : "opacity-70"}`}>
+            {uses_source ? (
+              <SourceAwareSummaryLines ctx={summary_ctx} rule={rule} />
+            ) : (
+              <RuleSummaryLines ctx={summary_ctx} rule={rule} />
             )}
-            {nested_expression === null &&
-              (rule.conditions as LeafCondition[]).map((c, i) => (
-                <React.Fragment key={`c-${i}`}>
-                  {i > 0 && (
-                    <AndOrPill
-                      read_only
-                      mode={rule.match_mode}
-                      on_change={() => {}}
-                    />
-                  )}
-                  <ConditionChip
-                    read_only
-                    condition={c}
-                    on_change={() => {}}
-                    on_remove={() => {}}
-                  />
-                </React.Fragment>
-              ))}
-            <span className="text-txt-muted text-[12px] px-0.5">→</span>
-            {rule.actions.map((a, i) => (
-              <ActionChip
-                key={`a-${i}`}
-                read_only
-                action={a}
-                on_change={() => {}}
-                on_remove={() => {}}
-              />
-            ))}
-          </div>
-        </button>
-        <div className="relative z-[1] flex items-center gap-1 flex-shrink-0">
-          <span
-            aria-label={t("mail_rules.drag_handle")}
-            className="text-txt-muted cursor-grab transition-opacity opacity-0 group-hover:opacity-100"
-            onMouseDown={() => set_draggable_on(true)}
-            onMouseUp={() => set_draggable_on(false)}
-          >
-            <Bars3Icon className="w-4 h-4" />
           </span>
+        </button>
+        <div
+          className="relative z-[1] flex items-center gap-1 flex-shrink-0"
+          onClick={stop}
+          onKeyDown={stop}
+        >
+          {can_drag && (
+            <span
+              aria-hidden="true"
+              className="hidden sm:inline-flex text-txt-muted cursor-grab transition-opacity opacity-0 group-hover:opacity-100"
+              title={t("mail_rules.drag_handle")}
+              onMouseDown={() => set_draggable_on(true)}
+              onMouseUp={() => set_draggable_on(false)}
+            >
+              <Bars3Icon className="w-4 h-4" />
+            </span>
+          )}
+          <Switch
+            aria-label={t("mail_rules.toggle_rule_named", { name: rule.name })}
+            checked={rule.enabled}
+            size="md"
+            onCheckedChange={(checked) => on_toggle(checked)}
+          />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                aria-label={t("mail_rules.more_actions_named", {
+                  name: rule.name,
+                })}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--aster-radius-control)] text-txt-muted hover:bg-[var(--aster-field-hover)] hover:text-txt-primary data-[state=open]:bg-[var(--aster-field-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,var(--color-blue-500))]"
+                data-testid="rule_menu_trigger"
+                type="button"
+              >
+                <EllipsisHorizontalIcon className="w-5 h-5" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={on_edit}>
+                {t("common.edit")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={on_duplicate}>
+                {t("mail_rules.menu_duplicate")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={!can_move_up}
+                onClick={() => on_move(-1)}
+              >
+                {t("mail_rules.move_up")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={!can_move_down}
+                onClick={() => on_move(1)}
+              >
+                {t("mail_rules.move_down")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="text-rose-500 focus:text-rose-500"
+                onClick={on_delete}
+              >
+                {t("mail_rules.menu_delete")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </Island>

@@ -34,7 +34,7 @@ import type { ParseResult } from "@/lib/mail_rules/expression_parser";
 import type { DecryptedFolder } from "@/hooks/use_folders";
 
 import * as React from "react";
-import { Button } from "@aster/ui";
+import { Button, Checkbox } from "@aster/ui";
 
 import {
   Modal,
@@ -119,6 +119,9 @@ import {
 } from "@/services/mail_rules_local_apply";
 
 const MAX_RULE_CONDITIONS = 32;
+const TAB_CLASS =
+  "px-3 py-1 text-xs font-semibold rounded-[var(--aster-radius-item)] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,var(--color-blue-500))]";
+const FIELD_HINT_CLASS = "mt-1.5 text-[12px] leading-snug text-txt-muted";
 
 interface RuleEditorModalProps {
   is_open: boolean;
@@ -176,6 +179,8 @@ export function RuleEditorModal({
   const [reset_token, set_reset_token] = React.useState(0);
   const [baseline_snapshot, set_baseline_snapshot] = React.useState("");
   const [running_existing, set_running_existing] = React.useState(false);
+  const [apply_existing_on_save, set_apply_existing_on_save] =
+    React.useState(false);
   const local_applies = use_local_applies();
   const local_result = rule ? (local_applies[rule.id] ?? null) : null;
   const local_running = local_result?.status === "running";
@@ -266,6 +271,7 @@ export function RuleEditorModal({
     set_new_indices(new Set());
     set_pending_blank_open(false);
     set_confirm_discard_open(false);
+    set_apply_existing_on_save(false);
     set_reset_token((token) => token + 1);
   }, [is_open, rule, seed]);
 
@@ -607,6 +613,17 @@ export function RuleEditorModal({
         return;
       }
       set_saving(false);
+      if (!is_edit && apply_existing_on_save && "id" in result) {
+        const created = result as Rule;
+        const started = await run_on_existing(created.id);
+
+        if (started) {
+          start_local_apply(created);
+          show_toast(t("mail_rules.apply_to_existing_started"), "success");
+        } else {
+          show_toast(t("mail_rules.apply_to_existing_failed"), "error");
+        }
+      }
       on_close();
     } catch {
       show_toast(t("mail_rules.save_failed"), "error");
@@ -690,49 +707,7 @@ export function RuleEditorModal({
         )
       : null;
 
-  const disabled_hint: string | null = (() => {
-    if (!name.trim()) return t("mail_rules.hint_name_required");
-    if (tab === "expression") {
-      if (!expression_text.trim())
-        return t("mail_rules.hint_conditions_required");
-      if (expression_error) return t("mail_rules.expression_parse_error");
-      const parsed = parse_expression(expression_text);
-
-      if (parsed.ok) {
-        const hint = regex_hint(find_regex_condition_error([parsed.ast]));
-
-        if (hint) return hint;
-      }
-      if (
-        actions.length + preserved_actions.length === 0 ||
-        !has_any_action_value([...actions, ...preserved_actions])
-      ) {
-        return t("mail_rules.hint_actions_required");
-      }
-      if (forward_action && !forward_action.to.trim()) {
-        return t("mail_rules.hint_forward_required");
-      }
-      if (snooze_action && !snooze_action.until_iso8601) {
-        return t("mail_rules.hint_snooze_required");
-      }
-      if (categorize_action && !categorize_action.category) {
-        return t("mail_rules.hint_categorize_required");
-      }
-      if (incomplete_move_to) return t("mail_rules.hint_move_to_required");
-      if (incomplete_apply_labels) return t("mail_rules.hint_labels_required");
-
-      return null;
-    }
-    if (conditions.length === 0)
-      return t("mail_rules.hint_conditions_required");
-    const any_incomplete = conditions
-      .filter((c) => c.type !== "and" && c.type !== "or" && c.type !== "not")
-      .some((c) => !condition_ready_to_save(c));
-
-    if (any_incomplete) return t("mail_rules.hint_condition_incomplete");
-    const regex_problem = regex_hint(find_regex_condition_error(conditions));
-
-    if (regex_problem) return regex_problem;
+  const action_hint = (): string | null => {
     if (
       actions.length + preserved_actions.length === 0 ||
       !has_any_action_value([...actions, ...preserved_actions])
@@ -752,7 +727,47 @@ export function RuleEditorModal({
     if (incomplete_apply_labels) return t("mail_rules.hint_labels_required");
 
     return null;
-  })();
+  };
+
+  const condition_hint = (): string | null => {
+    if (tab === "expression") {
+      if (!expression_text.trim())
+        return t("mail_rules.hint_conditions_required");
+      if (expression_error) return t("mail_rules.expression_parse_error");
+      const parsed = parse_expression(expression_text);
+
+      if (parsed.ok) {
+        return regex_hint(find_regex_condition_error([parsed.ast]));
+      }
+
+      return null;
+    }
+    if (conditions.length === 0)
+      return t("mail_rules.hint_conditions_required");
+    const any_incomplete = conditions
+      .filter((c) => c.type !== "and" && c.type !== "or" && c.type !== "not")
+      .some((c) => !condition_ready_to_save(c));
+
+    if (any_incomplete) return t("mail_rules.hint_condition_incomplete");
+
+    return regex_hint(find_regex_condition_error(conditions));
+  };
+
+  const name_hint = name.trim() ? null : t("mail_rules.hint_name_required");
+  const conditions_hint = condition_hint();
+  const actions_hint = action_hint();
+  const disabled_hint = name_hint ?? conditions_hint ?? actions_hint;
+  const show_hints = is_edit || !!seed || is_dirty;
+  const visible_name_hint = show_hints ? name_hint : null;
+  const visible_conditions_hint = show_hints ? conditions_hint : null;
+  const visible_actions_hint = show_hints ? actions_hint : null;
+  const name_hint_id = React.useId();
+  const conditions_hint_id = React.useId();
+  const actions_hint_id = React.useId();
+  const name_input_id = React.useId();
+  const visual_tab_id = React.useId();
+  const expression_tab_id = React.useId();
+  const tab_panel_id = React.useId();
 
   return (
     <Modal
@@ -774,32 +789,96 @@ export function RuleEditorModal({
         <p className="text-xs text-txt-muted">
           {t("mail_rules.editor_server_notice")}
         </p>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Input
-            className="w-full sm:flex-1"
-            maxLength={200}
-            placeholder={t("mail_rules.rule_name_placeholder")}
-            size="md"
-            value={name}
-            onChange={(e) => set_name(e.target.value)}
-          />
-          <ColorSwatchRow
-            class_name="shrink-0"
-            label={t("common.color")}
-            max_swatch_size={20}
-            value={color}
-            on_change={set_color}
-          />
+        <div>
+          <label
+            className="mb-2 block text-[11px] font-semibold uppercase tracking-wide text-txt-muted"
+            htmlFor={name_input_id}
+          >
+            {t("mail_rules.name_label")}
+          </label>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Input
+              aria-describedby={visible_name_hint ? name_hint_id : undefined}
+              aria-invalid={visible_name_hint ? true : undefined}
+              className="w-full sm:flex-1"
+              id={name_input_id}
+              maxLength={200}
+              placeholder={t("mail_rules.rule_name_placeholder")}
+              size="md"
+              value={name}
+              onChange={(e) => set_name(e.target.value)}
+            />
+            <ColorSwatchRow
+              class_name="shrink-0"
+              label={t("common.color")}
+              max_swatch_size={20}
+              value={color}
+              on_change={set_color}
+            />
+          </div>
+          {visible_name_hint && (
+            <p
+              className={FIELD_HINT_CLASS}
+              data-testid="rule_name_hint"
+              id={name_hint_id}
+            >
+              {visible_name_hint}
+            </p>
+          )}
         </div>
 
         <div>
-          <div className="flex items-center gap-1 mb-3">
+          <div
+            aria-label={t("mail_rules.editor_mode_label")}
+            className="flex items-center gap-1 mb-3"
+            role="tablist"
+            onKeyDown={(e) => {
+              if (
+                e.key !== "ArrowLeft" &&
+                e.key !== "ArrowRight" &&
+                e.key !== "Home" &&
+                e.key !== "End"
+              ) {
+                return;
+              }
+              const tabs = Array.from(
+                e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                  '[role="tab"]',
+                ),
+              );
+              const current = tabs.indexOf(
+                document.activeElement as HTMLButtonElement,
+              );
+
+              if (current === -1) return;
+              e.preventDefault();
+              const rtl =
+                getComputedStyle(e.currentTarget).direction === "rtl";
+              const forward = rtl ? "ArrowLeft" : "ArrowRight";
+              const next =
+                e.key === "Home"
+                  ? 0
+                  : e.key === "End"
+                    ? tabs.length - 1
+                    : e.key === forward
+                      ? (current + 1) % tabs.length
+                      : (current - 1 + tabs.length) % tabs.length;
+
+              tabs[next].focus();
+              tabs[next].click();
+            }}
+          >
             <button
-              className={`px-3 py-1 text-xs font-semibold rounded-[var(--aster-radius-item)] cursor-pointer transition-colors ${
+              aria-controls={tab_panel_id}
+              aria-selected={tab === "visual"}
+              className={`${TAB_CLASS} ${
                 tab === "visual"
                   ? "bg-[var(--aster-field-hover)] text-txt-primary"
                   : "text-txt-muted hover:text-txt-primary"
               }`}
+              id={visual_tab_id}
+              role="tab"
+              tabIndex={tab === "visual" ? 0 : -1}
               type="button"
               onClick={() => {
                 if (tab === "expression" && expression_text.trim()) {
@@ -824,11 +903,16 @@ export function RuleEditorModal({
               {t("mail_rules.tab_visual")}
             </button>
             <button
-              className={`px-3 py-1 text-xs font-semibold rounded-[var(--aster-radius-item)] cursor-pointer transition-colors ${
+              aria-controls={tab_panel_id}
+              aria-selected={tab === "expression"}
+              className={`${TAB_CLASS} ${
                 tab === "expression"
                   ? "bg-[var(--aster-field-hover)] text-txt-primary"
                   : "text-txt-muted hover:text-txt-primary"
               }`}
+              id={expression_tab_id}
+              role="tab"
+              tabIndex={tab === "expression" ? 0 : -1}
               type="button"
               onClick={() => {
                 if (tab !== "expression") {
@@ -853,6 +937,13 @@ export function RuleEditorModal({
               {t("mail_rules.tab_expression")}
             </button>
           </div>
+          <div
+            aria-labelledby={
+              tab === "visual" ? visual_tab_id : expression_tab_id
+            }
+            id={tab_panel_id}
+            role="tabpanel"
+          >
           {tab === "visual" ? (
             <>
               <div className="text-[11px] font-semibold uppercase tracking-wide text-txt-muted mb-2">
@@ -870,6 +961,9 @@ export function RuleEditorModal({
               )}
               <ChipLayoutContext.Provider value="row">
                 <div
+                  aria-describedby={
+                    visible_conditions_hint ? conditions_hint_id : undefined
+                  }
                   className={`flex flex-col rounded-[var(--aster-radius-field)] border border-[var(--aster-floating-divider,var(--border-secondary))] ${
                     nested_logic_present ? "opacity-60 pointer-events-none" : ""
                   }`}
@@ -901,21 +995,13 @@ export function RuleEditorModal({
                   ))}
                   {!nested_logic_present &&
                     conditions.length < MAX_RULE_CONDITIONS && (
-                      <div
-                        className={
-                          visual_flat_view.length > 0
-                            ? "border-t border-[var(--aster-floating-divider,var(--border-secondary))]"
-                            : ""
+                      <AddConditionChip
+                        force_open={pending_blank_open}
+                        on_force_open_handled={() =>
+                          set_pending_blank_open(false)
                         }
-                      >
-                        <AddConditionChip
-                          force_open={pending_blank_open}
-                          on_force_open_handled={() =>
-                            set_pending_blank_open(false)
-                          }
-                          on_pick={handle_add_condition}
-                        />
-                      </div>
+                        on_pick={handle_add_condition}
+                      />
                     )}
                 </div>
               </ChipLayoutContext.Provider>
@@ -923,6 +1009,11 @@ export function RuleEditorModal({
           ) : (
             <div>
               <textarea
+                aria-describedby={
+                  visible_conditions_hint ? conditions_hint_id : undefined
+                }
+                aria-invalid={visible_conditions_hint ? true : undefined}
+                aria-label={t("mail_rules.tab_expression")}
                 className="aster_input w-full h-[160px] font-mono text-[13px] leading-relaxed resize-none overflow-auto"
                 placeholder={t("mail_rules.expression_placeholder")}
                 rows={6}
@@ -932,7 +1023,7 @@ export function RuleEditorModal({
                 onChange={(e) => set_expression_text(e.target.value)}
               />
               {expression_error && (
-                <div className="mt-1 text-[12px] text-rose-500">
+                <div className="mt-1.5 text-[12px] text-rose-500" role="alert">
                   {friendly_error(expression_error.message, t)}{" "}
                   <span className="text-rose-400/70">
                     {t("mail_rules.expr_line_col", {
@@ -944,6 +1035,16 @@ export function RuleEditorModal({
               )}
             </div>
           )}
+          </div>
+          {visible_conditions_hint && !expression_error && (
+            <p
+              className={FIELD_HINT_CLASS}
+              data-testid="rule_conditions_hint"
+              id={conditions_hint_id}
+            >
+              {visible_conditions_hint}
+            </p>
+          )}
         </div>
 
         <div className="border-t border-[var(--aster-floating-divider,var(--border-secondary))]" />
@@ -954,6 +1055,9 @@ export function RuleEditorModal({
           </div>
           <ChipLayoutContext.Provider value="row">
             <div
+              aria-describedby={
+                visible_actions_hint ? actions_hint_id : undefined
+              }
               className="flex flex-col divide-y divide-[var(--aster-floating-divider,var(--border-secondary))] rounded-[var(--aster-radius-field)] border border-[var(--aster-floating-divider,var(--border-secondary))]"
               data-testid="rule_then_group"
             >
@@ -974,6 +1078,15 @@ export function RuleEditorModal({
               )}
             </div>
           </ChipLayoutContext.Provider>
+          {visible_actions_hint && (
+            <p
+              className={FIELD_HINT_CLASS}
+              data-testid="rule_actions_hint"
+              id={actions_hint_id}
+            >
+              {visible_actions_hint}
+            </p>
+          )}
           {delivery_conflict && (
             <div
               className="mt-3 rounded-lg bg-amber-500/10 px-3 py-2 text-[13px] text-amber-600 dark:text-amber-400"
@@ -1025,6 +1138,16 @@ export function RuleEditorModal({
           )}
           <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="grid w-full grid-cols-1 gap-2 empty:hidden min-[400px]:grid-cols-[auto_1fr] sm:flex sm:w-auto sm:items-center">
+              {!is_edit && (
+                <Checkbox
+                  checked={apply_existing_on_save}
+                  data-testid="rule_apply_existing_on_save"
+                  label={t("mail_rules.apply_existing_on_create")}
+                  onCheckedChange={(checked) =>
+                    set_apply_existing_on_save(checked === true)
+                  }
+                />
+              )}
               {is_edit && (
                 <>
                   <Button
@@ -1076,11 +1199,6 @@ export function RuleEditorModal({
               </Button>
             </div>
           </div>
-          {disabled_hint && (
-            <p className="w-full text-left text-[12px] leading-snug text-txt-muted sm:text-right">
-              {disabled_hint}
-            </p>
-          )}
         </div>
       </ModalFooter>
       <ConfirmationModal

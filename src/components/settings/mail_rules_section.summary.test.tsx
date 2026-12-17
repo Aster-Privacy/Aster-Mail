@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { Rule } from "@/services/api/mail_rules";
+import type { ReactNode } from "react";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
@@ -26,6 +27,16 @@ import { createRoot, type Root } from "react-dom/client";
 
 const store = vi.hoisted(() => ({
   state: { rules: [] as unknown[], loading: false, loaded: true, runs: {} },
+  limit: -1,
+}));
+
+const mocks = vi.hoisted(() => ({
+  reorder: vi.fn(async (_ids: string[]) => true),
+  create_rule: vi.fn(async (_input: unknown) => ({ id: "new" }) as unknown),
+  update_rule: vi.fn(async (_id: string, _patch: unknown) => ({}) as unknown),
+  delete_rule: vi.fn(async (_id: string) => true),
+  show_toast: vi.fn(),
+  show_action_toast: vi.fn(),
 }));
 
 vi.mock("@/stores/mail_rules_store", () => ({
@@ -33,19 +44,87 @@ vi.mock("@/stores/mail_rules_store", () => ({
   load_rules: vi.fn(async () => undefined),
   load_runs: vi.fn(async () => undefined),
   stop_all_run_polls: vi.fn(),
-  reorder: vi.fn(async () => true),
+  reorder: mocks.reorder,
   take_rule_seed: () => null,
+  create_rule: mocks.create_rule,
+  update_rule: mocks.update_rule,
+  delete_rule: mocks.delete_rule,
 }));
 
-vi.mock("@/lib/i18n/context", () => {
-  const t = (key: string) => key;
+vi.mock("@/lib/i18n/context", async () => {
+  const { en_translate } = await import("@/tests/en_translate");
 
-  return { use_i18n: () => ({ t }) };
+  return { use_i18n: () => ({ t: en_translate }) };
+});
+
+vi.mock("@/components/toast/simple_toast", () => ({
+  show_toast: mocks.show_toast,
+}));
+
+vi.mock("@/components/toast/action_toast", () => ({
+  show_action_toast: mocks.show_action_toast,
+}));
+
+vi.mock("@aster/ui", async (import_original) => {
+  const actual = await import_original<typeof import("@aster/ui")>();
+
+  return {
+    ...actual,
+    Switch: ({
+      checked,
+      onCheckedChange,
+      "aria-label": aria_label,
+    }: {
+      checked: boolean;
+      onCheckedChange: (checked: boolean) => void;
+      "aria-label"?: string;
+    }) => (
+      <button
+        aria-checked={checked}
+        aria-label={aria_label}
+        role="switch"
+        type="button"
+        onClick={() => onCheckedChange(!checked)}
+      />
+    ),
+  };
+});
+
+vi.mock("@/components/ui/dropdown_menu", () => {
+  const Pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
+  const Item = ({
+    children,
+    onClick,
+    disabled,
+  }: {
+    children?: ReactNode;
+    onClick?: () => void;
+    disabled?: boolean;
+  }) => (
+    <div
+      aria-disabled={disabled}
+      role="menuitem"
+      tabIndex={-1}
+      onClick={() => {
+        if (!disabled) onClick?.();
+      }}
+    >
+      {children}
+    </div>
+  );
+
+  return {
+    DropdownMenu: Pass,
+    DropdownMenuTrigger: Pass,
+    DropdownMenuContent: Pass,
+    DropdownMenuItem: Item,
+    DropdownMenuSeparator: () => null,
+  };
 });
 
 vi.mock("@/hooks/use_plan_limits", () => ({
   use_plan_limits: () => ({
-    limits: { limits: { max_custom_filters: { limit: 10, used: 0 } } },
+    limits: { limits: { max_custom_filters: { limit: store.limit, used: 0 } } },
     is_loading: false,
   }),
 }));
@@ -111,8 +190,10 @@ let root: Root;
 
 function make_rule(
   name: string,
-  match_mode: Rule["match_mode"],
-  conditions: Rule["conditions"],
+  conditions: Rule["conditions"] = [
+    { type: "from", operator: "contains", value: `${name}@example.com` },
+  ],
+  match_mode: Rule["match_mode"] = "all",
 ): Rule {
   return {
     id: name,
@@ -137,17 +218,46 @@ function render_rules(rules: Rule[]) {
   });
 }
 
-function card_text(name: string): string {
-  const title = Array.from(container.querySelectorAll("span")).find(
-    (s) => s.textContent === name,
-  );
-  const card = title?.closest("button");
-
-  return card?.textContent ?? "";
+function card(name: string): HTMLElement | null {
+  return container.querySelector<HTMLElement>(`[data-rule-id='${name}']`);
 }
 
-describe("MailRulesSection rule summary", () => {
+function card_names(): string[] {
+  return Array.from(container.querySelectorAll("[data-rule-id]")).map(
+    (el) => el.getAttribute("data-rule-id") ?? "",
+  );
+}
+
+function menu_item(name: string, label: string): HTMLElement {
+  const item = Array.from(
+    card(name)!.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+  ).find((el) => el.textContent === label);
+
+  if (!item) throw new Error(`missing menu item ${label}`);
+
+  return item;
+}
+
+function type_into(input: HTMLInputElement, value: string) {
+  const setter = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    "value",
+  )!.set!;
+
+  act(() => {
+    setter.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
+async function flush() {
+  await act(async () => {});
+}
+
+describe("MailRulesSection", () => {
   beforeEach(() => {
+    Object.values(mocks).forEach((m) => m.mockClear());
+    store.limit = -1;
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -158,11 +268,12 @@ describe("MailRulesSection rule summary", () => {
       root.unmount();
     });
     container.remove();
+    vi.useRealTimers();
   });
 
-  it("shows the conditions inside a nested any-of group", () => {
+  it("describes each rule in plain language", () => {
     render_rules([
-      make_rule("Nested", "all", [
+      make_rule("Nested", [
         { type: "from", operator: "contains", value: "a" },
         {
           type: "or",
@@ -174,16 +285,18 @@ describe("MailRulesSection rule summary", () => {
       ]),
     ]);
 
-    const text = card_text("Nested");
+    const when = card("Nested")!.querySelector("[data-summary='when']");
+    const then = card("Nested")!.querySelector("[data-summary='then']");
 
-    expect(text).toContain(
-      'from.address contains "a" and (subject contains "x" or subject contains "y")',
+    expect(when?.textContent).toBe(
+      'When From contains "a" and (Subject contains "x" or Subject contains "y")',
     );
+    expect(then?.textContent).toBe("Then Mark as read");
   });
 
-  it("shows a negated condition instead of an empty summary", () => {
+  it("describes a negated condition instead of leaving it empty", () => {
     render_rules([
-      make_rule("Not boss", "all", [
+      make_rule("Not boss", [
         {
           type: "not",
           condition: { type: "from", operator: "contains", value: "boss" },
@@ -191,43 +304,158 @@ describe("MailRulesSection rule summary", () => {
       ]),
     ]);
 
-    const text = card_text("Not boss");
-
-    expect(text).toContain('not from.address contains "boss"');
+    expect(
+      card("Not boss")!.querySelector("[data-summary='when']")?.textContent,
+    ).toBe('When not From contains "boss"');
   });
 
-  it("puts the full expression in a tooltip for truncated summaries", () => {
-    render_rules([
-      make_rule("Any", "any", [
-        { type: "from", operator: "contains", value: "a" },
-        {
-          type: "and",
-          conditions: [
-            { type: "subject", operator: "contains", value: "x" },
-            { type: "has_attachment", value: true },
-          ],
-        },
-      ]),
-    ]);
+  it("hides search until there are enough rules", () => {
+    render_rules([make_rule("a"), make_rule("b"), make_rule("c")]);
 
-    const expected =
-      'from.address contains "a" or subject contains "x" and has_attachment';
-
-    expect(container.querySelector(`[title='${expected}']`)).not.toBeNull();
+    expect(container.querySelector("input[type='search']")).toBeNull();
   });
 
-  it("keeps flat rules as condition chips", () => {
+  it("filters rules by name and summary", () => {
     render_rules([
-      make_rule("Flat", "all", [
-        { type: "from", operator: "contains", value: "news@shop.example" },
-        { type: "subject", operator: "contains", value: "sale" },
+      make_rule("Receipts"),
+      make_rule("Newsletters"),
+      make_rule("Family", [
+        { type: "subject", operator: "contains", value: "reunion" },
       ]),
+      make_rule("Work"),
     ]);
 
-    const text = card_text("Flat");
+    const search = container.querySelector<HTMLInputElement>(
+      "input[type='search']",
+    )!;
 
-    expect(text).not.toContain("from.address");
-    expect(text).toContain("news@shop.example");
-    expect(text).toContain("mail_rules.and_label");
+    type_into(search, "reunion");
+    expect(card_names()).toEqual(["Family"]);
+
+    type_into(search, "zzz");
+    expect(card_names()).toEqual([]);
+    expect(
+      container.querySelector("[data-testid='rules_no_results']")?.textContent,
+    ).toBe("No rules match your search.");
+  });
+
+  it("turns a rule off from the switch", async () => {
+    render_rules([make_rule("Receipts")]);
+
+    const toggle = container.querySelector<HTMLElement>(
+      "[aria-label='Turn rule Receipts on or off']",
+    )!;
+
+    act(() => toggle.click());
+    await flush();
+
+    expect(mocks.update_rule).toHaveBeenCalledWith("Receipts", {
+      enabled: false,
+    });
+    expect(mocks.show_toast).not.toHaveBeenCalled();
+  });
+
+  it("tells you when the switch could not save", async () => {
+    mocks.update_rule.mockResolvedValueOnce(null);
+    render_rules([make_rule("Receipts")]);
+
+    act(() =>
+      container
+        .querySelector<HTMLElement>("[aria-label='Turn rule Receipts on or off']")!
+        .click(),
+    );
+    await flush();
+
+    expect(mocks.show_toast).toHaveBeenCalledWith(
+      "Couldn't update the rule. Try again.",
+      "error",
+    );
+  });
+
+  it("hides a deleted rule and restores it on undo", async () => {
+    vi.useFakeTimers();
+    render_rules([make_rule("Receipts"), make_rule("Work")]);
+
+    act(() => menu_item("Receipts", "Delete").click());
+
+    expect(card_names()).toEqual(["Work"]);
+    expect(mocks.show_action_toast).toHaveBeenCalledTimes(1);
+
+    const { on_undo, message } = mocks.show_action_toast.mock.calls[0][0] as {
+      on_undo: () => Promise<void>;
+      message: string;
+    };
+
+    expect(message).toBe("Rule Receipts deleted");
+
+    await act(async () => {
+      await on_undo();
+    });
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+
+    expect(card_names()).toEqual(["Receipts", "Work"]);
+    expect(mocks.delete_rule).not.toHaveBeenCalled();
+  });
+
+  it("deletes the rule once the undo window ends", async () => {
+    vi.useFakeTimers();
+    render_rules([make_rule("Receipts"), make_rule("Work")]);
+
+    act(() => menu_item("Receipts", "Delete").click());
+    await act(async () => {
+      vi.advanceTimersByTime(10000);
+    });
+
+    expect(mocks.delete_rule).toHaveBeenCalledWith("Receipts");
+  });
+
+  it("moves a rule down from the menu", async () => {
+    render_rules([make_rule("a"), make_rule("b"), make_rule("c")]);
+
+    act(() => menu_item("a", "Move down").click());
+    await flush();
+
+    expect(mocks.reorder).toHaveBeenCalledWith(["b", "a", "c"]);
+  });
+
+  it("does not move the first rule up", async () => {
+    render_rules([make_rule("a"), make_rule("b")]);
+
+    expect(menu_item("a", "Move up").getAttribute("aria-disabled")).toBe(
+      "true",
+    );
+    act(() => menu_item("a", "Move up").click());
+    await flush();
+
+    expect(mocks.reorder).not.toHaveBeenCalled();
+  });
+
+  it("duplicates a rule as a turned-off copy", async () => {
+    render_rules([make_rule("Receipts")]);
+
+    act(() => menu_item("Receipts", "Duplicate").click());
+    await flush();
+
+    expect(mocks.create_rule).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Receipts (copy)", enabled: false }),
+    );
+    expect(mocks.show_toast).toHaveBeenCalledWith("Rule duplicated", "success");
+  });
+
+  it("shows the plan limit once you reach it", () => {
+    store.limit = 2;
+    render_rules([make_rule("a")]);
+
+    expect(
+      container.querySelector("[data-testid='rules_limit_notice']"),
+    ).toBeNull();
+
+    render_rules([make_rule("a"), make_rule("b")]);
+
+    expect(
+      container.querySelector("[data-testid='rules_limit_notice']")?.textContent,
+    ).toContain("Your plan includes up to 2 rules.");
   });
 });

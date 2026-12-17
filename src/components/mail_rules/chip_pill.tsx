@@ -33,6 +33,23 @@ export function use_chip_layout(): ChipLayout {
   return useContext(ChipLayoutContext);
 }
 
+export const ADD_ROW_SLOT_CLASS =
+  "p-1.5 border-t border-[var(--aster-floating-divider,var(--border-secondary))] first:border-t-0";
+
+export const ADD_ROW_TRIGGER_CLASS = cn(
+  "flex h-9 w-full items-center gap-2 px-1.5 text-start text-[13px] font-medium",
+  "rounded-[var(--aster-radius-control)] text-[var(--accent-color,var(--color-blue-500))]",
+  "hover:bg-[var(--aster-field-hover)] data-[state=open]:bg-[var(--aster-field-hover)]",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,var(--color-blue-500))]",
+  "transition-colors",
+);
+
+export const CHIP_ADD_TRIGGER_CLASS = cn(
+  "inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)]",
+  "text-[12.5px] text-txt-secondary hover:bg-[var(--aster-field-hover)] hover:text-txt-primary transition-colors",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,var(--color-blue-500))]",
+);
+
 export interface ChipSegmentProps {
   children: React.ReactNode;
   on_click?: () => void;
@@ -81,6 +98,7 @@ export const ChipSegment = React.forwardRef<
           className={cn(
             "h-9 min-w-0 flex-1 flex items-center gap-2 px-3 text-start text-[13px] font-medium only:col-span-2",
             "rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)] text-txt-primary transition-colors",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,var(--color-blue-500))]",
             on_click
               ? "cursor-pointer hover:bg-[var(--aster-field-hover)]"
               : "cursor-default",
@@ -157,6 +175,7 @@ export const ChipPill = React.forwardRef<HTMLDivElement, ChipPillProps>(
               className={cn(
                 "h-8 w-8 flex-shrink-0 flex items-center justify-center rounded-full transition-colors",
                 "text-txt-muted hover:bg-[var(--aster-field-hover)] hover:text-txt-primary",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,var(--color-blue-500))]",
               )}
               type="button"
               onClick={on_remove}

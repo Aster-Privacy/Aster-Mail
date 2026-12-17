@@ -101,3 +101,20 @@ export function search_filters_to_rule_seed(
     actions: [],
   };
 }
+
+export function sender_to_rule_seed(
+  sender_email: string,
+  fallback_name: string,
+): RuleEditorSeed {
+  const address = clean(sender_email).toLowerCase();
+
+  return {
+    name: (address || fallback_name).slice(0, MAX_NAME_LEN),
+    color: RULE_COLORS[0],
+    match_mode: "all",
+    conditions: address
+      ? [{ type: "from", operator: "is", value: address }]
+      : [],
+    actions: [],
+  };
+}

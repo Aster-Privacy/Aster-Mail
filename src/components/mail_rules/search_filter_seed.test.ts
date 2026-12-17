@@ -22,7 +22,10 @@ import type { FilterState } from "@/components/search/search_modal_types";
 
 import { describe, it, expect } from "vitest";
 
-import { search_filters_to_rule_seed } from "@/components/mail_rules/search_filter_seed";
+import {
+  search_filters_to_rule_seed,
+  sender_to_rule_seed,
+} from "@/components/mail_rules/search_filter_seed";
 
 function filters(overrides: Partial<FilterState> = {}): FilterState {
   return {
@@ -103,5 +106,25 @@ describe("search_filters_to_rule_seed", () => {
       operator: "greater_than",
       value: 500 * 1024,
     });
+  });
+});
+
+describe("sender_to_rule_seed", () => {
+  it("matches the sender address exactly and leaves actions for you to pick", () => {
+    const seed = sender_to_rule_seed(" News@Shop.Example ", "Untitled rule");
+
+    expect(seed.name).toBe("news@shop.example");
+    expect(seed.match_mode).toBe("all");
+    expect(seed.conditions).toEqual([
+      { type: "from", operator: "is", value: "news@shop.example" },
+    ]);
+    expect(seed.actions).toEqual([]);
+  });
+
+  it("falls back to the given name when the address is blank", () => {
+    const seed = sender_to_rule_seed("   ", "Untitled rule");
+
+    expect(seed.name).toBe("Untitled rule");
+    expect(seed.conditions).toEqual([]);
   });
 });
