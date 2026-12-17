@@ -25,6 +25,10 @@ import {
 } from "./storage_write_key";
 import { encrypted_has } from "./encrypted_storage";
 import {
+  account_write_epoch,
+  account_write_refused,
+} from "./account_write_gate";
+import {
   scoped_get,
   scoped_set,
   scoped_storage_name,
@@ -156,15 +160,20 @@ export async function raise_sync_counter(
   prefix: string,
   conversation_id: string,
   sync_version: number,
+  since: number = account_write_epoch(),
 ): Promise<void> {
   if (!Number.isSafeInteger(sync_version)) return;
 
   const scope = await known_scope();
+
+  if (account_write_refused(scope.uid, since)) return;
+
   const current = await stored_counter(scope, prefix, conversation_id).catch(
     () => 0,
   );
 
   if (sync_version <= current) return;
+  if (account_write_refused(scope.uid, since)) return;
 
   await scoped_set(
     prefix,
@@ -172,5 +181,6 @@ export async function raise_sync_counter(
     conversation_id,
     sync_version,
     scope.storage_key,
+    since,
   );
 }

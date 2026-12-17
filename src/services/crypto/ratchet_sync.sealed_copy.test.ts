@@ -78,6 +78,12 @@ import {
 import { DoubleRatchet } from "./double_ratchet";
 import { load_ratchet_state } from "./ratchet_state_store";
 import { RATCHET_SYNC_SEALED_PREFIX } from "./storage_key_names";
+import { raise_sync_counter } from "./ratchet_sync_counter";
+import {
+  account_write_refused,
+  begin_account_write_block,
+  end_account_write_block,
+} from "./account_write_gate";
 import { array_to_base64 } from "./base64";
 
 import { api_client } from "@/services/api/client";
@@ -252,6 +258,34 @@ describe("copies this device already sealed", () => {
 
     expect(first).toBeGreaterThan(0);
     expect(counters.get(SEALED_KEY) ?? 0).toBeGreaterThan(first);
+  });
+
+  it("ties the sealed counter to the moment sealing started", async () => {
+    const key = await sync_key();
+    const ratchet = local_ratchet();
+    const owner = "sealing-owner";
+
+    ratchet.serialize.mockImplementation(async () => {
+      begin_account_write_block(owner);
+      end_account_write_block(owner);
+
+      return { state: ratchet_state(9), conversation_id: CONV };
+    });
+    vi.mocked(raise_sync_counter).mockClear();
+    mock_get.mockResolvedValue({ code: "NOT_FOUND", error: "not found" });
+    mock_post.mockResolvedValue({ error: "unavailable" });
+
+    await expect(
+      sync_ratchet_to_server(as_ratchet(ratchet), key),
+    ).rejects.toThrow();
+    mock_get.mockReset();
+
+    const sealed_call = vi
+      .mocked(raise_sync_counter)
+      .mock.calls.find((call) => call[0] === RATCHET_SYNC_SEALED_PREFIX);
+
+    expect(sealed_call).toBeDefined();
+    expect(account_write_refused(owner, sealed_call?.[3])).toBe(true);
   });
 
   it("still merges a copy from another device that is older than the last sealed copy", async () => {

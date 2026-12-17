@@ -190,6 +190,46 @@ describe("remove_account", () => {
     expect([...key_entries.keys()]).toEqual(kept);
   });
 
+  it("clears an account that another tab removed", async () => {
+    store_encrypted_vault(SECOND, "vault_second", "nonce_second");
+    key_entries.clear();
+    key_entries.set(`ratchet_state_${SECOND}_h1_aaaa`, 1);
+    key_entries.set(`ratchet_state_${FIRST}_h1_aaaa`, 1);
+    localStorage.setItem(
+      "astermail_accounts_removed",
+      JSON.stringify([SECOND]),
+    );
+    floor_events.length = 0;
+
+    const other_tab = new BroadcastChannel("aster-account-removal");
+
+    other_tab.postMessage({ user_id: SECOND, erase_contact_keys: false });
+    other_tab.close();
+
+    await vi.waitFor(() => expect(floor_events).toContain(`end:${SECOND}`));
+
+    expect(floor_events[0]).toBe(`begin:${SECOND}`);
+    expect(floor_events).toContain("delete");
+    expect(floor_events.at(-1)).toBe(`end:${SECOND}`);
+    expect(get_stored_encrypted_vault(SECOND)).toBeNull();
+    expect([...key_entries.keys()]).toEqual([`ratchet_state_${FIRST}_h1_aaaa`]);
+  });
+
+  it("blocks writes but keeps data when another tab reports a removal it did not record", async () => {
+    store_encrypted_vault(SECOND, "vault_second", "nonce_second");
+    floor_events.length = 0;
+
+    const other_tab = new BroadcastChannel("aster-account-removal");
+
+    other_tab.postMessage({ user_id: SECOND, erase_contact_keys: false });
+    other_tab.close();
+
+    await vi.waitFor(() => expect(floor_events).toContain(`end:${SECOND}`));
+
+    expect(floor_events).toEqual([`begin:${SECOND}`, `end:${SECOND}`]);
+    expect(get_stored_encrypted_vault(SECOND)).not.toBeNull();
+  });
+
   it("deletes only the removed account's saved search index", async () => {
     await reload_accounts_from_storage();
     vi.mocked(clear_search_snapshots).mockClear();

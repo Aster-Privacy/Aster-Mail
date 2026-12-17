@@ -55,6 +55,12 @@ import {
   end_sync_floor_removal,
 } from "@/services/crypto/ratchet_sync_floor";
 import {
+  announce_account_removal,
+  watch_account_removals,
+  type AccountRemovalNotice,
+} from "@/services/crypto/account_write_gate";
+import { announce_sign_out } from "@/services/sign_out_signal";
+import {
   holds_current_shared_session,
   shared_sign_in_withdrawn,
   take_shared_sign_in,
@@ -291,6 +297,39 @@ if (typeof window !== "undefined") {
     forget_cookie_owner();
     window.dispatchEvent(new CustomEvent(ACCOUNTS_CHANGED_EVENT));
   });
+  watch_account_removals((notice) => {
+    void sweep_account_removed_elsewhere(notice);
+  });
+}
+
+export async function sweep_account_removed_elsewhere(
+  notice: AccountRemovalNotice,
+): Promise<void> {
+  const account_id = notice.user_id;
+
+  begin_sync_floor_removal(account_id);
+
+  try {
+    if (!read_string_list(REMOVED_ACCOUNTS_KEY).includes(account_id)) return;
+
+    const { delete_account_storage } = await import(
+      "@/services/crypto/storage_key_names"
+    );
+
+    await delete_account_storage(account_id, {
+      erase_contact_keys: notice.erase_contact_keys,
+    });
+
+    const { clear_stored_encrypted_vault } = await import(
+      "@/contexts/auth/session_passphrase"
+    );
+
+    clear_stored_encrypted_vault(account_id);
+  } catch (caught) {
+    ignore_error("services/account_manager:sweep_removed_account", caught);
+  } finally {
+    end_sync_floor_removal(account_id);
+  }
 }
 
 function is_undecryptable_error(error: unknown): boolean {
@@ -1315,6 +1354,13 @@ export async function remove_account(
   const switched_to = outcome.switched_to;
 
   begin_sync_floor_removal(account_id);
+  announce_account_removal({
+    user_id: account_id,
+    erase_contact_keys: options.erase_contact_keys === true,
+  });
+  void announce_sign_out([account_id]).catch((caught) =>
+    ignore_error("services/account_manager:announce_removal", caught),
+  );
 
   try {
     revoke_post_quantum_grants();

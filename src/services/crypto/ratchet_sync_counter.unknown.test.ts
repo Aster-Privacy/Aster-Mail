@@ -57,6 +57,11 @@ import {
   read_known_sync_counter,
   SyncCounterUnknownError,
 } from "./ratchet_sync_counter";
+import {
+  begin_account_write_block,
+  end_account_write_block,
+  reset_account_write_gate,
+} from "./account_write_gate";
 
 describe("reading the sync counter for a send", () => {
   beforeEach(() => {
@@ -101,5 +106,33 @@ describe("reading the sync counter for a send", () => {
     h.set.mockRejectedValue(new Error("quota exceeded"));
 
     await expect(raise_sync_counter("p_", "conv", 2)).rejects.toThrow();
+  });
+
+  it("drops a counter raise when the account starts removal during the read", async () => {
+    reset_account_write_gate();
+    h.get.mockImplementation(async () => {
+      begin_account_write_block("user-1");
+
+      return 1;
+    });
+
+    await raise_sync_counter("p_", "conv", 2);
+    end_account_write_block("user-1");
+
+    expect(h.set).not.toHaveBeenCalled();
+  });
+
+  it("drops a counter raise when a removal ran while it was in flight", async () => {
+    reset_account_write_gate();
+    h.get.mockImplementation(async () => {
+      begin_account_write_block("user-1");
+      end_account_write_block("user-1");
+
+      return 1;
+    });
+
+    await raise_sync_counter("p_", "conv", 2);
+
+    expect(h.set).not.toHaveBeenCalled();
   });
 });

@@ -74,6 +74,10 @@ import {
   read_sync_floor,
 } from "./ratchet_sync_floor";
 import { raise_sync_counter } from "./ratchet_sync_counter";
+import {
+  account_write_refused,
+  reset_account_write_gate,
+} from "./account_write_gate";
 
 const vaults = new Map<string, Vault>();
 
@@ -108,6 +112,7 @@ describe("the sync floor when its writes are refused", () => {
     vault.writes = 0;
     vault.during_write = null;
     vi.mocked(raise_sync_counter).mockClear();
+    reset_account_write_gate();
     unlock("account-a");
   });
 
@@ -304,6 +309,35 @@ describe("the sync floor when its writes are refused", () => {
       note_sync_floor_origin({ user_id: "account-a" }),
     );
 
+    expect(raise_sync_counter).not.toHaveBeenCalled();
+
+    clear_vault_like_the_app();
+    unlock("account-a");
+    await raise_sync_floor(
+      "conv-removing",
+      9,
+      note_sync_floor_origin({ user_id: "account-a" }),
+    );
+
     expect(raise_sync_counter).toHaveBeenCalledTimes(1);
+  });
+
+  it("hands the counter the moment the floor raise started", async () => {
+    vault.refuse_writes = false;
+    vi.mocked(raise_sync_counter).mockImplementationOnce(async () => undefined);
+
+    await raise_sync_floor(
+      "conv-epoch",
+      5,
+      note_sync_floor_origin({ user_id: "account-a" }),
+    );
+
+    const since = vi.mocked(raise_sync_counter).mock.calls[0]?.[3];
+
+    begin_sync_floor_removal("account-a");
+    end_sync_floor_removal("account-a");
+    clear_vault_like_the_app();
+
+    expect(account_write_refused("account-a", since)).toBe(true);
   });
 });

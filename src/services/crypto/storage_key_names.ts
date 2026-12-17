@@ -36,6 +36,10 @@ import {
   on_vault_cleared,
 } from "./memory_key_store";
 import { on_account_keys_added } from "./account_key_events";
+import {
+  account_write_epoch,
+  account_write_refused,
+} from "./account_write_gate";
 import { array_to_base64, base64_to_array } from "./base64";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
@@ -704,11 +708,14 @@ export async function scoped_set(
   rest: string,
   value: unknown,
   storage_key: CryptoKey,
+  since: number = account_write_epoch(),
 ): Promise<void> {
+  if (account_write_refused(uid, since)) return;
+
   const name = await scoped_storage_name(prefix, uid, rest);
 
-  await encrypted_set(name, value, storage_key);
-  note_stored_name(name, true);
+  await encrypted_set(name, value, storage_key, since);
+  if (!account_write_refused(uid, since)) note_stored_name(name, true);
 }
 
 export async function scoped_update<T>(
@@ -717,11 +724,14 @@ export async function scoped_update<T>(
   rest: string,
   build: (current: T | null) => unknown,
   storage_key: CryptoKey,
+  since: number = account_write_epoch(),
 ): Promise<void> {
+  if (account_write_refused(uid, since)) return;
+
   const name = await scoped_storage_name(prefix, uid, rest);
 
-  await encrypted_update<T>(name, build, storage_key);
-  note_stored_name(name, true);
+  await encrypted_update<T>(name, build, storage_key, since);
+  if (!account_write_refused(uid, since)) note_stored_name(name, true);
 }
 
 export async function scoped_delete(

@@ -126,6 +126,10 @@ import {
   clear_vault_from_memory,
   get_vault_from_memory,
 } from "./memory_key_store";
+import {
+  begin_account_write_block,
+  end_account_write_block,
+} from "./account_write_gate";
 import { all_retired_kek_values } from "./retired_identity_keks";
 import { mark_keks_for_retirement } from "./retired_storage_keks";
 import {
@@ -834,6 +838,32 @@ describe("write_vault_merged", () => {
     expect(stored.ratchet_identity_public).toBe("other-device");
     expect(stored.data_kek).toBe(RANDOM_KEK);
     expect(stored.recovery_codes).toEqual(["c2"]);
+  });
+
+  it("keeps no local copy when the account is removed during the upload", LONG_TEST, async () => {
+    await put_server_vault(stale_local_vault());
+
+    const local = stale_local_vault();
+
+    server.before_put = async () => {
+      begin_account_write_block(USER_ID);
+    };
+
+    const result = await write_vault_merged({
+      next: { ...local, recovery_codes: ["c4"] },
+      base: local,
+      passphrase: PASSWORD,
+      user_id: USER_ID,
+    });
+
+    end_account_write_block(USER_ID);
+
+    expect(result).toEqual({ status: "failed", error: "account_changed" });
+    expect(
+      localStorage.getItem(`astermail_encrypted_vault_${USER_ID}`),
+    ).toBeNull();
+    expect(localStorage.getItem(`astermail_vault_nonce_${USER_ID}`)).toBeNull();
+    expect(get_vault_from_memory()).toBeNull();
   });
 
   it("gives up after a bounded number of conflicts", LONG_TEST, async () => {

@@ -43,6 +43,10 @@ import { merge_lane_replay_maps } from "./lane_replay";
 import { DELIVERY_LOG_VAULT_LIMIT, merge_delivery_logs } from "./delivery_log";
 import { hold_vault_open_floor } from "./vault_open_floor_check";
 import {
+  account_write_epoch,
+  account_write_refused,
+} from "./account_write_gate";
+import {
   accept_recovered_vault,
   server_reports_new_recovery,
   apply_generation_markers,
@@ -607,6 +611,7 @@ export async function read_latest_vault(
 export async function adopt_latest_vault_when(
   accept: (vault: EncryptedVault) => boolean,
 ): Promise<EncryptedVault | null> {
+  const since = account_write_epoch();
   const passphrase = vault_passphrase();
   const owner_id = get_vault_owner_id();
 
@@ -618,7 +623,8 @@ export async function adopt_latest_vault_when(
     !latest ||
     is_rolled_back_vault(owner_id, latest.vault) ||
     !accept(latest.vault) ||
-    get_vault_owner_id() !== owner_id
+    get_vault_owner_id() !== owner_id ||
+    account_write_refused(owner_id, since)
   ) {
     return null;
   }
@@ -671,7 +677,13 @@ async function write_once(
   passphrase: string,
   user_id: string,
   fetched: FetchResult,
+  since: number,
 ): Promise<VaultWriteResult> {
+  const account_changed = (): VaultWriteResult | null =>
+    account_write_refused(user_id, since)
+      ? { status: "failed", error: "account_changed" }
+      : null;
+
   if (fetched.kind === "error") {
     return { status: "failed", error: "vault_unavailable" };
   }
@@ -687,6 +699,10 @@ async function write_once(
     server = await open_snapshot(fetched.snapshot, passphrase, new_recovery);
     if (!server) return { status: "failed", error: "vault_unreadable" };
   }
+
+  const refused_before_markers = account_changed();
+
+  if (refused_before_markers) return refused_before_markers;
 
   if (server) {
     const recovered = accept_recovered_vault(
@@ -731,6 +747,9 @@ async function write_once(
     combined,
     await missing_same_key_texts(combined, [server, base]),
   );
+  const refused_before_generation = account_changed();
+
+  if (refused_before_generation) return refused_before_generation;
 
   merged.vault_generation = next_vault_generation(
     user_id,
@@ -803,6 +822,10 @@ async function write_once(
   if (is_conflict(response)) return { status: "conflict" };
   if (response.error) return { status: "failed", error: response.error };
 
+  const refused_after_upload = account_changed();
+
+  if (refused_after_upload) return refused_after_upload;
+
   const { encrypted_vault, vault_nonce } = written.sealed;
 
   note_vault_written(written.sealed, written.iterations);
@@ -849,6 +872,7 @@ export async function open_vault_for_write(
 export async function write_vault_merged(
   request: VaultWriteRequest,
 ): Promise<VaultWriteResult> {
+  const since = account_write_epoch();
   const passphrase = request.passphrase ?? vault_passphrase();
   const account = await get_current_account();
   const account_id = account?.user?.id ?? null;
@@ -856,6 +880,9 @@ export async function write_vault_merged(
 
   if (!passphrase || !user_id) return { status: "failed", error: "no_session" };
   if (account_id && account_id !== user_id) {
+    return { status: "failed", error: "account_changed" };
+  }
+  if (account_write_refused(user_id, since)) {
     return { status: "failed", error: "account_changed" };
   }
 
@@ -874,6 +901,7 @@ export async function write_vault_merged(
       passphrase,
       user_id,
       fetched,
+      since,
     );
 
     if (result.status !== "conflict") return result;

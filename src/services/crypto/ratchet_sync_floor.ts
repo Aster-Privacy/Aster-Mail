@@ -22,7 +22,15 @@ import {
   get_last_vault_owner_id,
   get_vault_from_memory,
   get_vault_owner_id,
+  on_vault_cleared,
 } from "./memory_key_store";
+import {
+  account_write_epoch,
+  account_write_refused,
+  begin_account_write_block,
+  end_account_write_block,
+  release_lingering_account_blocks,
+} from "./account_write_gate";
 import {
   raise_sync_counter,
   read_known_sync_counter,
@@ -43,7 +51,7 @@ const pending_by_owner: HeldFloors = new Map();
 const unwritten_by_owner: HeldFloors = new Map();
 const origin_marks = new WeakMap<SyncFloorOrigin, number>();
 const forgotten_at = new Map<string, number>();
-const removing_owners = new Set<string>();
+let watching_vault_clears = false;
 let forget_count = 0;
 let all_forgotten_at = 0;
 let flush_timer: ReturnType<typeof setTimeout> | null = null;
@@ -91,7 +99,7 @@ export async function flush_vault_sync_floors(): Promise<void> {
   const unwritten_vault_floors = held_for(unwritten_by_owner, owner);
   const vault = get_vault_from_memory();
 
-  if (!vault) return;
+  if (!vault || account_write_refused(owner)) return;
   if (pending_vault_floors.size === 0 && unwritten_vault_floors.size === 0) {
     return;
   }
@@ -165,14 +173,33 @@ export function forget_held_sync_floors(owner?: string): void {
   unwritten_by_owner.delete(owner);
 }
 
+function watch_vault_clears(): void {
+  if (watching_vault_clears) return;
+
+  watching_vault_clears = true;
+  on_vault_cleared(() => release_lingering_account_blocks());
+}
+
+function vault_held_by(owner: string): boolean {
+  try {
+    return get_vault_owner_id() === owner && get_vault_from_memory() !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function begin_sync_floor_removal(owner: string): void {
-  removing_owners.add(owner);
+  begin_account_write_block(owner);
   forget_held_sync_floors(owner);
 }
 
 export function end_sync_floor_removal(owner: string): void {
   forget_held_sync_floors(owner);
-  removing_owners.delete(owner);
+
+  const keep_blocked = vault_held_by(owner);
+
+  if (keep_blocked) watch_vault_clears();
+  end_account_write_block(owner, { keep_blocked });
 }
 
 export function note_sync_floor_origin<T extends SyncFloorOrigin>(
@@ -262,6 +289,8 @@ export async function raise_sync_floor(
   sync_version: number,
   origin?: SyncFloorOrigin,
 ): Promise<void> {
+  const since = account_write_epoch();
+
   if (origin && forgotten_since(origin)) return;
 
   const active_owner = active_vault_owner();
@@ -269,8 +298,8 @@ export async function raise_sync_floor(
   const owner = origin && owner_known ? origin.user_id : floor_owner();
 
   if (
-    removing_owners.has(owner) ||
-    (origin && removing_owners.has(origin.user_id))
+    account_write_refused(owner, since) ||
+    (origin && account_write_refused(origin.user_id, since))
   ) {
     return;
   }
@@ -283,6 +312,7 @@ export async function raise_sync_floor(
     RATCHET_SYNC_FLOOR_PREFIX,
     conversation_id,
     sync_version,
+    since,
   ).catch((caught) =>
     ignore_error("services/crypto/ratchet_sync_floor:local", caught),
   );
