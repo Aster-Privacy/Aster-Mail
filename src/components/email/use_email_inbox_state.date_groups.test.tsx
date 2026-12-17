@@ -97,7 +97,9 @@ const harness: {
   state: InboxState | null;
   server_total: number | null;
   has_more: boolean;
+  view: string;
 } = {
+  view: "inbox",
   initial_emails: [],
   email_state: null,
   set_emails: null,
@@ -204,7 +206,7 @@ function Probe({ open_id }: { open_id: string | null }): null {
     [emails],
   );
   harness.state = use_email_inbox_state({
-    current_view: "inbox",
+    current_view: harness.view,
     on_settings_click: noop,
     active_email_id: open_id,
     split_email_id: open_id,
@@ -277,6 +279,8 @@ describe("use_email_inbox_state date groups", () => {
     harness.email_state = null;
     harness.set_emails = null;
     view_state.preferences.show_date_headers = true;
+    delete view_state.preferences.inbox_sort_field;
+    harness.view = "inbox";
     view_state.is_snoozed_view = false;
     view_state.is_scheduled_view = false;
   });
@@ -301,6 +305,34 @@ describe("use_email_inbox_state date groups", () => {
   });
 
   it("shows headers when the setting is on", async () => {
+    await mount([email("new1"), email("old1")], "all");
+
+    expect(state().date_groups.groups?.map((g) => g.key)).toEqual([
+      "today",
+      "older",
+    ]);
+  });
+
+  it("hides date headers when sorting by sender", async () => {
+    view_state.preferences.inbox_sort_field = "sender";
+    await mount([email("new1"), email("old1")], "all");
+
+    expect(state().date_groups.groups).toBeNull();
+  });
+
+  it("keeps date headers when sorting by date", async () => {
+    view_state.preferences.inbox_sort_field = "date";
+    await mount([email("new1"), email("old1")], "all");
+
+    expect(state().date_groups.groups?.map((g) => g.key)).toEqual([
+      "today",
+      "older",
+    ]);
+  });
+
+  it("keeps date headers where sorting by sender is not offered", async () => {
+    view_state.preferences.inbox_sort_field = "sender";
+    harness.view = "tag-t1";
     await mount([email("new1"), email("old1")], "all");
 
     expect(state().date_groups.groups?.map((g) => g.key)).toEqual([

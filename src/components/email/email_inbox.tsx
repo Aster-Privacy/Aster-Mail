@@ -370,6 +370,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           can_go_prev={nav.local_can_go_prev}
           current_email_index={nav.message_position.index}
           current_page={current_page}
+          current_view={current_view}
           display_count={header_display_count}
           excluded_count={selection.excluded_ids.length}
           filtered_count={pager_total}

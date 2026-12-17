@@ -52,6 +52,7 @@ import {
 } from "@/hooks/use_delayed_flag";
 import { builtin_category_def } from "@/data/category_catalog";
 import { type BulkScopeFilter } from "@/services/api/mail";
+import { sorts_by_date_in_view } from "@/services/mail_sort/view_membership";
 import {
   filter_emails_by_view,
   apply_active_filter,
@@ -341,7 +342,10 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     all_primary_emails,
     preferences.show_date_headers === true &&
       !is_scheduled_view &&
-      !is_snoozed_view,
+      !is_snoozed_view &&
+      sorts_by_date_in_view(preferences.inbox_sort_field, current_view, {
+        categories_enabled: categories.enabled,
+      }),
     {
       oldest_first: preferences.inbox_sort_order === "oldest_first",
       reveal: [active_email_id, split_email_id],
