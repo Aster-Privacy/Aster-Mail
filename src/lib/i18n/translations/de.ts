@@ -11226,6 +11226,12 @@ export const de = {
     screener_result_spam_one: "{{who}} als Spam markiert. {{count}} E-Mail nach Spam verschoben.",
     screener_sender_gone: "Dieser Absender wurde bereits auf einem anderen Gerät bearbeitet.",
     screener_undo_failed: "Rückgängig machen fehlgeschlagen. Versuchen Sie es erneut.",
+    screener_banner_title: "{{count}} neue Absender warten",
+    screener_banner_title_one: "{{count}} neuer Absender wartet",
+    screener_banner_body: "Ihre E-Mails werden zurückgehalten, bis Sie entscheiden. Der älteste wartet seit {{count}} Tagen.",
+    screener_banner_body_one: "Ihre E-Mails werden zurückgehalten, bis Sie entscheiden. Der älteste wartet seit {{count}} Tag.",
+    screener_banner_body_today: "Ihre E-Mails werden zurückgehalten, bis Sie entscheiden. Der älteste kam heute an.",
+    screener_review: "Absender prüfen",
   },
   auth: {
     mail_mobile_platforms: "iPhone, iPad und Android",

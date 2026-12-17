@@ -10650,6 +10650,12 @@ export const ko = {
     screener_result_spam_one: "{{who}}을(를) 스팸으로 보냈습니다. 이메일 {{count}}개를 스팸으로 옮겼습니다.",
     screener_sender_gone: "이 발신자는 다른 기기에서 이미 처리되었습니다.",
     screener_undo_failed: "실행 취소하지 못했습니다. 다시 시도하세요.",
+    screener_banner_title: "새 발신자 {{count}}명이 기다리고 있습니다",
+    screener_banner_title_one: "새 발신자 {{count}}명이 기다리고 있습니다",
+    screener_banner_body: "결정할 때까지 메일이 보류됩니다. 가장 오래된 메일은 {{count}}일째 기다리고 있습니다.",
+    screener_banner_body_one: "결정할 때까지 메일이 보류됩니다. 가장 오래된 메일은 {{count}}일째 기다리고 있습니다.",
+    screener_banner_body_today: "결정할 때까지 메일이 보류됩니다. 가장 오래된 메일은 오늘 도착했습니다.",
+    screener_review: "발신자 검토",
   },
   auth: {
     mail_mobile_platforms: "iPhone, iPad 및 Android",

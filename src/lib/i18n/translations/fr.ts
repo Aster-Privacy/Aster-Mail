@@ -11235,6 +11235,12 @@ export const fr = {
     screener_result_spam_one: "{{who}} envoyé vers Indésirables. {{count}} e-mail déplacé vers Indésirables.",
     screener_sender_gone: "Cet expéditeur a déjà été traité sur un autre appareil.",
     screener_undo_failed: "Impossible d'annuler. Réessayez.",
+    screener_banner_title: "{{count}} nouveaux expéditeurs attendent",
+    screener_banner_title_one: "{{count}} nouvel expéditeur attend",
+    screener_banner_body: "Leurs e-mails sont retenus jusqu'à votre décision. Le plus ancien attend depuis {{count}} jours.",
+    screener_banner_body_one: "Leurs e-mails sont retenus jusqu'à votre décision. Le plus ancien attend depuis {{count}} jour.",
+    screener_banner_body_today: "Leurs e-mails sont retenus jusqu'à votre décision. Le plus ancien est arrivé aujourd'hui.",
+    screener_review: "Examiner les expéditeurs",
   },
   auth: {
     mail_mobile_platforms: "iPhone, iPad et Android",

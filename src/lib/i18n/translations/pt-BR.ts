@@ -11153,6 +11153,12 @@ export const pt_br = {
     screener_result_spam_one: "Você enviou {{who}} para Spam. {{count}} e-mail movido para Spam.",
     screener_sender_gone: "Este remetente já foi tratado em outro dispositivo.",
     screener_undo_failed: "Não foi possível desfazer. Tente novamente.",
+    screener_banner_title: "{{count}} novos remetentes aguardando",
+    screener_banner_title_one: "{{count}} novo remetente aguardando",
+    screener_banner_body: "Os e-mails ficam retidos até você decidir. O mais antigo espera há {{count}} dias.",
+    screener_banner_body_one: "Os e-mails ficam retidos até você decidir. O mais antigo espera há {{count}} dia.",
+    screener_banner_body_today: "Os e-mails ficam retidos até você decidir. O mais antigo chegou hoje.",
+    screener_review: "Revisar remetentes",
   },
   auth: {
     mail_mobile_platforms: "iPhone, iPad e Android",

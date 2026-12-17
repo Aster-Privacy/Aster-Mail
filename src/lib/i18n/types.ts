@@ -10183,6 +10183,12 @@ export interface MailTranslations {
   screener_result_spam_one?: string;
   screener_sender_gone: string;
   screener_undo_failed: string;
+  screener_banner_title: string;
+  screener_banner_title_one?: string;
+  screener_banner_body: string;
+  screener_banner_body_one?: string;
+  screener_banner_body_today: string;
+  screener_review: string;
 }
 
 export interface AuthTranslations {

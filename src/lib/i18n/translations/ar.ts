@@ -10926,6 +10926,12 @@ export const ar = {
     screener_result_spam_one: "أرسلت {{who}} إلى الرسائل المزعجة. نُقلت رسالة واحدة إلى الرسائل المزعجة.",
     screener_sender_gone: "تمت معالجة هذا المرسل بالفعل على جهاز آخر.",
     screener_undo_failed: "تعذّر التراجع. حاول مرة أخرى.",
+    screener_banner_title: "{{count}} مرسلين جدد في الانتظار",
+    screener_banner_title_one: "مرسل جديد واحد في الانتظار",
+    screener_banner_body: "تُحتجز رسائلهم حتى تقرر. أقدمها ينتظر منذ {{count}} أيام.",
+    screener_banner_body_one: "تُحتجز رسائلهم حتى تقرر. أقدمها ينتظر منذ يوم واحد.",
+    screener_banner_body_today: "تُحتجز رسائلهم حتى تقرر. وصل أقدمها اليوم.",
+    screener_review: "مراجعة المرسلين",
   },
   auth: {
     mail_mobile_platforms: "iPhone وiPad وAndroid",

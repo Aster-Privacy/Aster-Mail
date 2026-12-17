@@ -11122,6 +11122,12 @@ export const es = {
     screener_result_spam_one: "Has enviado a {{who}} a Spam. {{count}} correo movido a Spam.",
     screener_sender_gone: "Este remitente ya se gestionó en otro dispositivo.",
     screener_undo_failed: "No se pudo deshacer. Inténtalo de nuevo.",
+    screener_banner_title: "{{count}} remitentes nuevos esperan",
+    screener_banner_title_one: "{{count}} remitente nuevo espera",
+    screener_banner_body: "Sus correos se retienen hasta que decidas. El más antiguo lleva {{count}} días esperando.",
+    screener_banner_body_one: "Sus correos se retienen hasta que decidas. El más antiguo lleva {{count}} día esperando.",
+    screener_banner_body_today: "Sus correos se retienen hasta que decidas. El más antiguo llegó hoy.",
+    screener_review: "Revisar remitentes",
   },
   auth: {
     mail_mobile_platforms: "iPhone, iPad y Android",

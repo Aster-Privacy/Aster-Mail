@@ -9942,6 +9942,12 @@ export const zh_CN = {
     screener_result_spam_one: "已将 {{who}} 标为垃圾邮件。{{count}} 封邮件已移至垃圾邮件。",
     screener_sender_gone: "此发件人已在其他设备上处理。",
     screener_undo_failed: "无法撤销，请重试。",
+    screener_banner_title: "{{count}} 位新发件人正在等待",
+    screener_banner_title_one: "{{count}} 位新发件人正在等待",
+    screener_banner_body: "在您决定之前，他们的邮件会被暂存。最早的已等待 {{count}} 天。",
+    screener_banner_body_one: "在您决定之前，他们的邮件会被暂存。最早的已等待 {{count}} 天。",
+    screener_banner_body_today: "在您决定之前，他们的邮件会被暂存。最早的今天刚到。",
+    screener_review: "查看发件人",
   },
   auth: {
     mail_mobile_platforms: "iPhone、iPad 和 Android",

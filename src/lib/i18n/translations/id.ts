@@ -10422,6 +10422,12 @@ export const id: Translations = {
     screener_result_spam_one: "{{who}} dikirim ke Spam. {{count}} email dipindahkan ke Spam.",
     screener_sender_gone: "Pengirim ini sudah ditangani di perangkat lain.",
     screener_undo_failed: "Tidak dapat membatalkan. Coba lagi.",
+    screener_banner_title: "{{count}} pengirim baru menunggu",
+    screener_banner_title_one: "{{count}} pengirim baru menunggu",
+    screener_banner_body: "Email mereka ditahan sampai Anda memutuskan. Yang terlama sudah menunggu {{count}} hari.",
+    screener_banner_body_one: "Email mereka ditahan sampai Anda memutuskan. Yang terlama sudah menunggu {{count}} hari.",
+    screener_banner_body_today: "Email mereka ditahan sampai Anda memutuskan. Yang terlama tiba hari ini.",
+    screener_review: "Tinjau pengirim",
   },
 
   settings_keywords: {

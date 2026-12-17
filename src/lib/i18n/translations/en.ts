@@ -10855,6 +10855,12 @@ export const en: Translations = {
     screener_result_spam_one: "Sent {{who}} to Spam. {{count}} email moved to Spam.",
     screener_sender_gone: "This sender was already handled on another device.",
     screener_undo_failed: "Couldn't undo. Try again.",
+    screener_banner_title: "{{count}} new senders are waiting",
+    screener_banner_title_one: "{{count}} new sender is waiting",
+    screener_banner_body: "Their mail is held until you decide. The oldest has waited {{count}} days.",
+    screener_banner_body_one: "Their mail is held until you decide. The oldest has waited {{count}} day.",
+    screener_banner_body_today: "Their mail is held until you decide. The oldest arrived today.",
+    screener_review: "Review senders",
   },
   auth: {
     mail_mobile_platforms: "iPhone, iPad, and Android",

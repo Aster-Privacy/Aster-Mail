@@ -10996,6 +10996,12 @@ export const tr = {
     screener_result_spam_one: "{{who}} Önemsiz'e gönderildi. {{count}} e-posta Önemsiz'e taşındı.",
     screener_sender_gone: "Bu gönderen başka bir cihazda zaten işlendi.",
     screener_undo_failed: "Geri alınamadı. Tekrar deneyin.",
+    screener_banner_title: "{{count}} yeni gönderen bekliyor",
+    screener_banner_title_one: "{{count}} yeni gönderen bekliyor",
+    screener_banner_body: "Siz karar verene kadar e-postaları bekletiliyor. En eskisi {{count}} gündür bekliyor.",
+    screener_banner_body_one: "Siz karar verene kadar e-postaları bekletiliyor. En eskisi {{count}} gündür bekliyor.",
+    screener_banner_body_today: "Siz karar verene kadar e-postaları bekletiliyor. En eskisi bugün geldi.",
+    screener_review: "Gönderenleri incele",
   },
   auth: {
     mail_mobile_platforms: "iPhone, iPad ve Android",

@@ -10903,6 +10903,12 @@ export const hi = {
     screener_result_spam_one: "{{who}} को स्पैम में भेजा। {{count}} ईमेल स्पैम में ले जाया गया।",
     screener_sender_gone: "यह प्रेषक पहले ही किसी दूसरे डिवाइस पर संभाला जा चुका है।",
     screener_undo_failed: "पूर्ववत नहीं किया जा सका। फिर से कोशिश करें।",
+    screener_banner_title: "{{count}} नए प्रेषक इंतज़ार कर रहे हैं",
+    screener_banner_title_one: "{{count}} नया प्रेषक इंतज़ार कर रहा है",
+    screener_banner_body: "जब तक आप तय नहीं करते, उनके ईमेल रोके रहते हैं। सबसे पुराना {{count}} दिनों से इंतज़ार कर रहा है।",
+    screener_banner_body_one: "जब तक आप तय नहीं करते, उनके ईमेल रोके रहते हैं। सबसे पुराना {{count}} दिन से इंतज़ार कर रहा है।",
+    screener_banner_body_today: "जब तक आप तय नहीं करते, उनके ईमेल रोके रहते हैं। सबसे पुराना आज आया।",
+    screener_review: "प्रेषकों की समीक्षा करें",
   },
   auth: {
     mail_mobile_platforms: "iPhone, iPad और Android",

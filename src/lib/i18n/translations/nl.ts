@@ -11089,6 +11089,12 @@ export const nl = {
     screener_result_spam_one: "{{who}} naar Spam gestuurd. {{count}} e-mail verplaatst naar Spam.",
     screener_sender_gone: "Deze afzender is al op een ander apparaat afgehandeld.",
     screener_undo_failed: "Ongedaan maken mislukt. Probeer het opnieuw.",
+    screener_banner_title: "{{count}} nieuwe afzenders wachten",
+    screener_banner_title_one: "{{count}} nieuwe afzender wacht",
+    screener_banner_body: "Hun e-mail wordt vastgehouden tot je beslist. De oudste wacht al {{count}} dagen.",
+    screener_banner_body_one: "Hun e-mail wordt vastgehouden tot je beslist. De oudste wacht al {{count}} dag.",
+    screener_banner_body_today: "Hun e-mail wordt vastgehouden tot je beslist. De oudste is vandaag binnengekomen.",
+    screener_review: "Afzenders bekijken",
   },
   auth: {
     mail_mobile_platforms: "iPhone, iPad en Android",

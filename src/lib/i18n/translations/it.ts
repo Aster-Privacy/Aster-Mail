@@ -11157,6 +11157,12 @@ export const it = {
     screener_result_spam_one: "Hai inviato {{who}} in Spam. {{count}} email spostata in Spam.",
     screener_sender_gone: "Questo mittente è già stato gestito su un altro dispositivo.",
     screener_undo_failed: "Impossibile annullare. Riprova.",
+    screener_banner_title: "{{count}} nuovi mittenti in attesa",
+    screener_banner_title_one: "{{count}} nuovo mittente in attesa",
+    screener_banner_body: "Le loro email restano in attesa finché non decidi. Il più vecchio aspetta da {{count}} giorni.",
+    screener_banner_body_one: "Le loro email restano in attesa finché non decidi. Il più vecchio aspetta da {{count}} giorno.",
+    screener_banner_body_today: "Le loro email restano in attesa finché non decidi. Il più vecchio è arrivato oggi.",
+    screener_review: "Esamina mittenti",
   },
   auth: {
     mail_mobile_platforms: "iPhone, iPad e Android",

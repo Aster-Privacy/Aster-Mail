@@ -10822,6 +10822,12 @@ export const ja = {
     screener_result_spam_one: "{{who}} をスパムにしました。{{count}} 件のメールをスパムに移動しました。",
     screener_sender_gone: "この送信者は別のデバイスで処理済みです。",
     screener_undo_failed: "元に戻せませんでした。もう一度お試しください。",
+    screener_banner_title: "{{count}} 人の新しい送信者が待っています",
+    screener_banner_title_one: "{{count}} 人の新しい送信者が待っています",
+    screener_banner_body: "判断するまでメールは保留されます。最も古いものは {{count}} 日待っています。",
+    screener_banner_body_one: "判断するまでメールは保留されます。最も古いものは {{count}} 日待っています。",
+    screener_banner_body_today: "判断するまでメールは保留されます。最も古いものは今日届きました。",
+    screener_review: "送信者を確認",
   },
   auth: {
     mail_mobile_platforms: "iPhone、iPad、Android",
