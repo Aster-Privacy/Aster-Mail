@@ -74,6 +74,7 @@ import {
 import { is_compact_density } from "@/lib/list_density";
 import { use_preferences } from "@/contexts/preferences_context";
 import { FilterDropdown } from "@/components/inbox/header/header_filters";
+import { SortDropdown } from "@/components/inbox/header/sort_menu_items";
 import { HeaderPagination } from "@/components/inbox/header/header_pagination";
 import { resolve_select_all_banner } from "@/components/inbox/header/select_all_banner";
 import { SelectAllControl } from "@/components/inbox/header/select_all_control";
@@ -165,6 +166,7 @@ interface InboxHeaderProps {
   hide_refresh?: boolean;
   hide_quick_actions?: boolean;
   hide_filter?: boolean;
+  current_view?: string;
   leading_toolbar_slot?: React.ReactNode;
   leading_left_slot?: React.ReactNode;
   overflow_menu_slot?: React.ReactNode;
@@ -183,6 +185,7 @@ export function InboxHeader({
   on_quick_settings_click,
   view_title,
   alias_direction,
+  current_view,
   on_compose: _on_compose,
   active_filter = "all",
   on_filter_change,
@@ -980,11 +983,17 @@ export function InboxHeader({
           <HeaderToolbar
             filter_slot={
               hide_filter ? undefined : (
-                <FilterDropdown
-                  active_filter={active_filter}
-                  alias_direction={alias_direction}
-                  on_filter_change={on_filter_change}
-                />
+                <>
+                  <SortDropdown
+                    active_filter={active_filter}
+                    current_view={current_view}
+                  />
+                  <FilterDropdown
+                    active_filter={active_filter}
+                    alias_direction={alias_direction}
+                    on_filter_change={on_filter_change}
+                  />
+                </>
               )
             }
             handle_batch_action={handle_batch_action}
@@ -1024,6 +1033,7 @@ export function InboxHeader({
           <div className="md:hidden @max-[360px]/listbar:block!">
             <MobileOverflowMenu
               active_filter={active_filter}
+              current_view={current_view}
               handle_batch_action={handle_batch_action}
               handle_refresh={handle_refresh}
               on_filter_change={on_filter_change}

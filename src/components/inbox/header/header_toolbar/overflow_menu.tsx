@@ -37,7 +37,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown_menu";
 import { use_i18n } from "@/lib/i18n/context";
-import { use_preferences } from "@/contexts/preferences_context";
+import { SortMenuItems } from "@/components/inbox/header/sort_menu_items";
 
 export interface MobileOverflowMenuProps {
   handle_refresh: () => void;
@@ -45,6 +45,7 @@ export interface MobileOverflowMenuProps {
   on_filter_change?: (filter: InboxFilterType) => void;
   handle_batch_action: (action: string) => Promise<void>;
   on_settings_click: () => void;
+  current_view?: string;
 }
 
 export function MobileOverflowMenu({
@@ -53,10 +54,9 @@ export function MobileOverflowMenu({
   on_filter_change,
   handle_batch_action,
   on_settings_click,
+  current_view,
 }: MobileOverflowMenuProps) {
   const { t } = use_i18n();
-  const { preferences, update_preference } = use_preferences();
-  const sort_order = preferences.inbox_sort_order ?? "newest_first";
 
   return (
     <DropdownMenu>
@@ -99,27 +99,10 @@ export function MobileOverflowMenu({
           {t("mail.with_attachments")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>{t("mail.sort_by")}</DropdownMenuLabel>
-        <DropdownMenuItem
-          onClick={() =>
-            update_preference("inbox_sort_order", "newest_first", true)
-          }
-        >
-          <span className="w-4 me-2">
-            {sort_order === "newest_first" && <CheckIcon className="w-4 h-4" />}
-          </span>
-          {t("mail.newest_first")}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() =>
-            update_preference("inbox_sort_order", "oldest_first", true)
-          }
-        >
-          <span className="w-4 me-2">
-            {sort_order === "oldest_first" && <CheckIcon className="w-4 h-4" />}
-          </span>
-          {t("mail.oldest_first")}
-        </DropdownMenuItem>
+        <SortMenuItems
+          active_filter={active_filter}
+          current_view={current_view}
+        />
         <DropdownMenuSeparator />
         <DropdownMenuLabel>{t("mail.quick_actions")}</DropdownMenuLabel>
         <DropdownMenuItem onClick={() => handle_batch_action("mark_all_read")}>

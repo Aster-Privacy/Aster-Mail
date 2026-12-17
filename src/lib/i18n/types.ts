@@ -9405,6 +9405,17 @@ export interface MailTranslations {
   with_attachments: string;
   filter: string;
   sort_by: string;
+  sort_date: string;
+  sort_field_sender: string;
+  sort_field_subject: string;
+  sort_field_size: string;
+  sort_a_to_z: string;
+  sort_z_to_a: string;
+  sort_largest_first: string;
+  sort_smallest_first: string;
+  sort_waiting_for_index: string;
+  sort_not_with_categories: string;
+  sort_only_by_date_here: string;
   newest_first: string;
   oldest_first: string;
   views: string;
