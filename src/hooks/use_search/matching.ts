@@ -28,6 +28,7 @@ import { type MailItem } from "@/services/api/mail";
 import { strip_html_tags } from "@/lib/html_sanitizer";
 import { has_leading_css_rules } from "@/lib/html_text";
 import { build_body_preview } from "@/utils/preview_text";
+import { envelope_shows_attachment } from "@/lib/embedded_images";
 import { get_email_username } from "@/lib/utils";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import {
@@ -125,9 +126,7 @@ export function envelope_has_attachments(
   envelope: DecryptedEnvelope | null | undefined,
   metadata: { has_attachments?: boolean } | null | undefined,
 ): boolean {
-  if (metadata?.has_attachments) return true;
-
-  return (envelope?.attachment_metadata?.length ?? 0) > 0;
+  return envelope_shows_attachment(metadata?.has_attachments, envelope);
 }
 
 export function operator_needs_attachment_details(op: ParsedOperator): boolean {

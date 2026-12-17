@@ -42,6 +42,7 @@ import { normalize_envelope_recipients } from "@/services/crypto/envelope";
 import { extract_metadata_from_server } from "@/services/crypto/mail_metadata";
 import { type FormatOptions } from "@/utils/date_format";
 import { get_cached_profile } from "@/services/api/sender_profiles";
+import { envelope_shows_attachment } from "@/lib/embedded_images";
 
 export interface MailToEmailOptions {
   collapsed_threads?: boolean;
@@ -227,9 +228,10 @@ export function mail_to_email(
     is_trashed: effective_metadata.is_trashed,
     is_archived: effective_metadata.is_archived,
     is_spam: effective_metadata.is_spam,
-    has_attachment:
-      effective_metadata.has_attachments ||
-      (envelope.attachment_metadata?.length ?? 0) > 0,
+    has_attachment: envelope_shows_attachment(
+      effective_metadata.has_attachments,
+      envelope,
+    ),
     category: "",
     category_color: "",
     mail_category: classify(envelope, metadata, {

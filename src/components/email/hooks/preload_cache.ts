@@ -89,6 +89,7 @@ import {
   plain_text_to_html,
 } from "@/lib/html_sanitizer";
 import { get_image_proxy_url } from "@/lib/image_proxy";
+import { envelope_shows_attachment } from "@/lib/embedded_images";
 import { strip_remote_css_fetches } from "@/lib/html_sanitizer_css";
 import { should_defer_proxied_images } from "@/lib/image_proxy_grant";
 import { defer_proxied_images } from "@/lib/deferred_proxy_images";
@@ -752,8 +753,10 @@ export async function preload_email_detail(
         is_read: item.is_read ?? decrypted_metadata?.is_read ?? false,
         is_starred: decrypted_metadata?.is_starred ?? false,
         has_attachment:
-          (decrypted_metadata?.has_attachments ?? false) ||
-          (pgp.decrypted_attachments?.length ?? 0) > 0,
+          envelope_shows_attachment(
+            decrypted_metadata?.has_attachments,
+            envelope,
+          ) || (pgp.decrypted_attachments?.length ?? 0) > 0,
         thread_count: 1,
         body: body_text,
         html_content: safe_html,
