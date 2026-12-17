@@ -44,6 +44,7 @@ import {
   settle_bootstrap_seen_stash,
   stash_bootstrap_seen_items,
 } from "./bootstrap_seen_local";
+import { note_decrypt_scope_owner } from "./decrypt_scope_owners";
 import { get_vault_from_memory } from "./memory_key_store";
 import { with_vault_write_lock } from "./vault_write_lock";
 
@@ -108,6 +109,7 @@ function absorb_stash(
   }
 
   loaded_scope = scope;
+  note_decrypt_scope_owner(scope);
 
   const stash = load_bootstrap_seen_stash(scope);
   const known = new Set(queued_items().map(bootstrap_seen_item_id));

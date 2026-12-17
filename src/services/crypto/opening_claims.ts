@@ -21,13 +21,16 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 
-import { bootstrap_seen_scope } from "./bootstrap_seen_local";
+import {
+  bootstrap_seen_scope,
+  bootstrap_seen_scope_keys,
+} from "./bootstrap_seen_local";
+import { note_decrypt_scope_owner } from "./decrypt_scope_owners";
 import { get_vault_from_memory } from "./memory_key_store";
 
 const MAX_UNDECIDED_OPENINGS = 2048;
 const UNDECIDED_CLAIMS = new Set(["unknown", "disputed", "replayed"]);
 const LEGACY_STORE_KEY = "astermail_undecided_openings";
-const STORE_PREFIX = "astermail_undecided_openings_";
 const DIGEST_PATTERN = /^[0-9a-f]{32}$/;
 const undecided = new Map<string, string>();
 let loaded_key: string | null | undefined;
@@ -44,7 +47,11 @@ function current_store_key(): string | null {
   try {
     const scope = bootstrap_seen_scope(get_vault_from_memory());
 
-    return scope ? `${STORE_PREFIX}${scope}` : null;
+    if (!scope) return null;
+
+    note_decrypt_scope_owner(scope);
+
+    return bootstrap_seen_scope_keys(scope).undecided;
   } catch {
     return null;
   }

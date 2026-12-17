@@ -1448,6 +1448,20 @@ async function clear_account_key_storage(
   } catch (caught) {
     ignore_error("services/account_manager:clear_guard_record", caught);
   }
+
+  try {
+    const { forget_account_decrypt_scopes } = await import(
+      "@/services/crypto/decrypt_scope_owners"
+    );
+    const data = await get_accounts_data_async();
+
+    await forget_account_decrypt_scopes(
+      account_id,
+      data.accounts.map((account) => account.id),
+    );
+  } catch (caught) {
+    ignore_error("services/account_manager:clear_decrypt_scopes", caught);
+  }
 }
 
 export async function remove_account(
@@ -1513,6 +1527,7 @@ export async function remove_account(
     ignore_error("services/account_manager:announce_removal", caught),
   );
 
+  if (outcome.was_current) await reset_bootstrap_seen_for_switch();
   if (outcome.was_current || outcome.none_left) {
     await forget_undecided_openings(outcome.none_left);
   }

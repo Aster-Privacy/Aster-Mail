@@ -95,6 +95,19 @@ vi.mock("@/services/crypto/ratchet_sync_floor", async (import_original) => ({
   end_sync_floor_removal,
 }));
 
+const vault_state = vi.hoisted(() => ({
+  owner: null as string | null,
+  vault: null as { identity_key: string } | null,
+}));
+
+vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/memory_key_store")
+  >()),
+  get_vault_owner_id: () => vault_state.owner,
+  get_vault_from_memory: () => vault_state.vault,
+}));
+
 vi.mock("@/services/api/client", () => ({
   api_client: {
     can_persist_session: () => true,
@@ -108,12 +121,21 @@ const { clear_search_snapshots } =
 const { store_encrypted_vault, get_stored_encrypted_vault } =
   await import("@/contexts/auth/session_passphrase");
 
+const { note_opening_claim } = await import(
+  "@/services/crypto/opening_claims"
+);
+const { bootstrap_seen_scope } = await import(
+  "@/services/crypto/bootstrap_seen_local"
+);
+
 const ACCOUNTS_KEY = "astermail_accounts_v6";
 const FIRST = "3c74a773-b6e8-40ed-a375-c9a26fe97d04";
 const SECOND = "1c2eabd0-ebdf-4f68-90d9-305cab7bc69a";
 
 describe("remove_account", () => {
   beforeEach(() => {
+    vault_state.owner = null;
+    vault_state.vault = null;
     store.clear();
     localStorage.clear();
     delete_hook.run = () => {};
@@ -140,6 +162,49 @@ describe("remove_account", () => {
         key.startsWith("astermail_undecided_openings"),
       ),
     ).toEqual([]);
+
+    store.set(ACCOUNTS_KEY, {
+      accounts: [
+        { id: FIRST, user: { id: FIRST }, added_at: 1 },
+        { id: SECOND, user: { id: SECOND }, added_at: 2 },
+      ],
+      current_account_id: FIRST,
+    });
+    await reload_accounts_from_storage();
+  });
+
+  it("clears a removed account's opening stores while another account is current", async () => {
+    await reload_accounts_from_storage();
+    key_entries.clear();
+
+    const scopes: Record<string, string> = {};
+
+    for (const account of [SECOND, FIRST]) {
+      vault_state.owner = account;
+      vault_state.vault = { identity_key: `identity_${account}` };
+      scopes[account] = bootstrap_seen_scope(vault_state.vault)!;
+      await note_opening_claim(`message_${account}`, "unknown", "a:b");
+      localStorage.setItem(
+        `astermail_bootstrap_seen_queue_${scopes[account]}`,
+        "{}",
+      );
+      key_entries.set(`ratchet_bootstrap_seen_secret_${scopes[account]}`, 1);
+    }
+
+    await remove_account(SECOND);
+
+    const stores = (scope: string) => [
+      localStorage.getItem(`astermail_undecided_openings_${scope}`),
+      localStorage.getItem(`astermail_bootstrap_seen_queue_${scope}`),
+      key_entries.has(`ratchet_bootstrap_seen_secret_${scope}`),
+    ];
+
+    expect(stores(scopes[SECOND])).toEqual([null, null, false]);
+    expect(stores(scopes[FIRST])).toEqual([
+      expect.any(String),
+      "{}",
+      true,
+    ]);
 
     store.set(ACCOUNTS_KEY, {
       accounts: [

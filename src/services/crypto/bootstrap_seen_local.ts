@@ -30,6 +30,7 @@ import { load_storage_write_key_bytes } from "./storage_write_key";
 
 const SECRET_STORE_PREFIX = "ratchet_bootstrap_seen_secret_";
 const STASH_STORE_PREFIX = "astermail_bootstrap_seen_queue_";
+const UNDECIDED_STORE_PREFIX = "astermail_undecided_openings_";
 const MAX_TAG = 0xffff;
 const MAX_STASHED_ITEMS = 1024;
 const KEY_PART = /^[0-9a-f]{14}$/;
@@ -37,6 +38,18 @@ const MESSAGE_PART = /^(?:[0-9a-f]{2}){7,64}$/;
 
 export function is_bootstrap_seen_stash_key(key: string | null): boolean {
   return key !== null && key.startsWith(STASH_STORE_PREFIX);
+}
+
+export function bootstrap_seen_scope_keys(scope: string): {
+  secret: string;
+  stash: string;
+  undecided: string;
+} {
+  return {
+    secret: `${SECRET_STORE_PREFIX}${scope}`,
+    stash: `${STASH_STORE_PREFIX}${scope}`,
+    undecided: `${UNDECIDED_STORE_PREFIX}${scope}`,
+  };
 }
 
 export function bootstrap_seen_scope(
