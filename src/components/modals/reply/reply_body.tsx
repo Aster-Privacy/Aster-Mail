@@ -194,10 +194,10 @@ export function ReplyBody({
               visible={!!from_mismatch.banner_visible}
             />
           )}
-          <div className="flex-1 px-4 pt-2 pb-2 overflow-hidden flex flex-col min-h-0">
+          <div className="flex-1 overflow-hidden flex flex-col min-h-0">
             <div
               ref={editor_scroll_ref}
-              className="relative flex-1 overflow-auto"
+              className="relative flex-1 overflow-auto px-4 pt-2 pb-2"
             >
               <div
                 ref={message_editor_ref}
