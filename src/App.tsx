@@ -717,6 +717,8 @@ function App() {
       </OverlayBoundary>
       <OverlayBoundary reset_key={pathname}>
         <UnsubscribeConfirmationModal />
+      </OverlayBoundary>
+      <OverlayBoundary reset_key={pathname}>
         <BlockSenderDialogHost />
       </OverlayBoundary>
       <KeyTrustChangePrompt />

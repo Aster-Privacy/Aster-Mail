@@ -503,6 +503,42 @@ describe("per-address key directory entries", () => {
     }
   });
 
+  it("verifies an alias message against its signed entry with the mode off", async () => {
+    await verify_alias_message();
+  });
+
+  it("does not accept an alias entry whose signature is wrong with the mode off", async () => {
+    const alias_identity = derive_address_sender_identity(
+      sender_vault.ratchet_identity_key,
+      SHOP_EMAIL,
+    )!;
+    const entry = serve_entry(SHOP_EMAIL, sender_vault);
+
+    const forged = {
+      ...entry,
+      signed_prekey_signature: serve_entry(NEWS_EMAIL, sender_vault)
+        .signed_prekey_signature,
+    };
+
+    for (const kind of ["prekey-bundle", "identity"]) {
+      h.routes.set(
+        lookup(kind, SHOP_EMAIL, true),
+        scoped_bundle(forged, false),
+      );
+    }
+    h.routes.set(lookup("identity", SHOP_EMAIL), account_bundle(sender_vault));
+
+    expect(
+      await as_party(reader_store, () =>
+        authenticate_sender_identity(
+          SHOP_EMAIL,
+          alias_identity.identity_public,
+          Date.now(),
+        ),
+      ),
+    ).not.toBe("verified");
+  });
+
   async function verify_alias_message(): Promise<void> {
     const alias_identity = derive_address_sender_identity(
       sender_vault.ratchet_identity_key,

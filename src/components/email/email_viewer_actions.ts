@@ -45,7 +45,11 @@ import {
   build_reply_from_address,
   resolve_received_on_alias,
 } from "@/components/email/build_reply_from_address";
-import { get_cached_aliases } from "@/components/settings/hooks/use_aliases";
+import {
+  ensure_aliases_and_domains_loaded,
+  get_cached_aliases,
+} from "@/components/settings/hooks/use_aliases";
+import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
 import { resolve_delivery_reply_address } from "@/components/email/delivery_reply_address";
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
 import {
@@ -1114,10 +1118,23 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
       return;
     }
 
-    const aliases = get_cached_aliases();
-    const matched = aliases.find((a) => a.alias_address_hash === routing_token);
+    const find_alias = () =>
+      get_cached_aliases().find((a) => a.alias_address_hash === routing_token);
 
-    if (!matched) return;
+    if (!find_alias()) await ensure_aliases_and_domains_loaded();
+
+    const matched = find_alias();
+
+    if (!matched) {
+      void open_block_sender_dialog({
+        email: sender,
+        name: deps.email?.sender,
+        system_origin: deps.mail_item?.system_origin,
+        is_external: deps.mail_item?.is_external,
+      });
+
+      return;
+    }
 
     const response = await add_alias_pin(matched.id, sender, true);
 

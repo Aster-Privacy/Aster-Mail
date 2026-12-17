@@ -181,6 +181,8 @@ import {
   open_block_sender_dialog,
 } from "@/components/modals/block_sender_dialog_host";
 
+import { get_default_block_mode } from "@/services/api/blocked_senders";
+
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
 }
@@ -301,6 +303,48 @@ describe("BlockSenderDialogHost", () => {
     ]);
     expect(h.moved).toEqual([{ id: "m1" }]);
     expect(h.reported).toEqual([]);
+  });
+
+  it("keeps the mode you picked when the saved default loads late", async () => {
+    let finish: (value: "block" | "spam") => void = () => undefined;
+
+    vi.mocked(get_default_block_mode).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+
+    void open_block_sender_dialog({ email: "news@shop.example" });
+    await flush();
+    await act(async () => radio("Send to Spam").click());
+    await act(async () => finish("block"));
+    await flush();
+
+    expect(radio("Send to Spam").getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("shows a request that arrived before the host was mounted", async () => {
+    await act(async () => root.unmount());
+
+    const pending = open_block_sender_dialog({ email: "news@shop.example" });
+
+    root = createRoot(container);
+    await act(async () => root.render(<BlockSenderDialogHost />));
+    await flush();
+
+    expect(document.querySelector("h2")?.textContent).toBe(
+      "Block news@shop.example?",
+    );
+
+    await act(async () =>
+      Array.from(document.querySelectorAll("button"))
+        .find((node) => node.textContent === "Cancel")!
+        .click(),
+    );
+    await flush(200);
+
+    expect(await pending).toBeNull();
   });
 
   it("never offers Block for Aster system senders", () => {

@@ -26,6 +26,7 @@ import {
 } from "./crypto/address_sender_identity";
 import { resolve_address_send_state } from "./crypto/address_identity_directory";
 import {
+  canonical_address_form,
   is_primary_address,
   local_account_bundle,
   local_address_bundle,
@@ -235,6 +236,27 @@ export interface PostQuantumCoverage {
   identities?: Record<string, string>;
 }
 
+async function without_own_addresses(
+  recipients: string[],
+  sender_email: string,
+): Promise<string[]> {
+  try {
+    const { learn_own_addresses, own_address_forms } = await import(
+      "./send_private_bcc"
+    );
+
+    await learn_own_addresses(recipients, sender_email);
+
+    const own_forms = await own_address_forms(sender_email);
+
+    return recipients.filter(
+      (recipient) => !own_forms.has(canonical_address_form(recipient)),
+    );
+  } catch {
+    return recipients;
+  }
+}
+
 export async function check_post_quantum_status(
   recipients: string[],
   sender_email?: string,
@@ -254,8 +276,12 @@ export async function check_post_quantum_status(
   if (internal_recipients.length === 0) return coverage;
 
   const ratchet_sender = await resolve_ratchet_sender(sender_email);
+  const checked_recipients = await without_own_addresses(
+    internal_recipients,
+    sender_email,
+  );
 
-  for (const recipient of internal_recipients) {
+  for (const recipient of checked_recipients) {
     const username = await resolve_username_for_key_lookup(recipient);
 
     if (!username) {
@@ -302,7 +328,7 @@ export async function check_post_quantum_status(
     }
   }
 
-  await check_self_copy_trust(sender_email, internal_recipients, coverage);
+  await check_self_copy_trust(sender_email, checked_recipients, coverage);
 
   return coverage;
 }

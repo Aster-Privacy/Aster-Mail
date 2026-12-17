@@ -32,6 +32,7 @@ const h = vi.hoisted(() => ({
     history_complete: boolean;
   } | null,
   identity_calls: 0,
+  address_calls: 0,
   history_calls: 0,
   fail_identity: false,
   gate: null as Promise<void> | null,
@@ -67,8 +68,10 @@ vi.mock("@/services/api/keys", () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_prekey_bundle", () => ({
-  fetch_ratchet_identity: vi.fn(async () => {
-    h.identity_calls += 1;
+  fetch_ratchet_identity: vi.fn(
+    async (_username: string, _address: string, address_scoped?: boolean) => {
+    if (address_scoped) h.address_calls += 1;
+    else h.identity_calls += 1;
     if (h.gate) await h.gate;
     if (h.fail_identity) throw new Error("lookup unavailable");
 
@@ -140,6 +143,7 @@ describe("sender key lookups", () => {
     h.current = OLD_KEY;
     h.history = only_old();
     h.identity_calls = 0;
+    h.address_calls = 0;
     h.history_calls = 0;
     h.fail_identity = false;
     h.gate = null;
@@ -156,6 +160,7 @@ describe("sender key lookups", () => {
     }
 
     expect(h.identity_calls).toBe(1);
+    expect(h.address_calls).toBe(1);
     expect(h.history_calls).toBe(1);
   });
 
@@ -221,6 +226,7 @@ describe("sender key lookups", () => {
     expect(await standing(OLD_KEY)).toBe("unavailable");
     expect(await standing(OLD_KEY)).toBe("unavailable");
     expect(h.identity_calls).toBe(1);
+    expect(h.address_calls).toBe(1);
 
     h.fail_identity = false;
     h.history = only_old();

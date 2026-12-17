@@ -21,6 +21,8 @@
 import { useCallback } from "react";
 
 import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
+import { show_toast } from "@/components/toast/simple_toast";
+import { use_i18n } from "@/lib/i18n/context";
 import { is_spam_reportable } from "@/lib/utils";
 
 export interface BlockSenderTarget {
@@ -36,16 +38,30 @@ interface BlockSenderConfirmResult {
 }
 
 export function use_block_sender_confirm(): BlockSenderConfirmResult {
-  const request_block_sender = useCallback((next: BlockSenderTarget) => {
-    if (!next.sender_email || !is_spam_reportable(next)) return;
+  const { t } = use_i18n();
+  const request_block_sender = useCallback(
+    (next: BlockSenderTarget) => {
+      if (!next.sender_email) {
+        show_toast(t("common.failed_to_block_sender"), "error");
 
-    void open_block_sender_dialog({
-      email: next.sender_email,
-      name: next.sender_name,
-      system_origin: next.system_origin,
-      is_external: next.is_external,
-    });
-  }, []);
+        return;
+      }
+
+      if (!is_spam_reportable(next)) {
+        show_toast(t("settings.block_system_sender_refused"), "error");
+
+        return;
+      }
+
+      void open_block_sender_dialog({
+        email: next.sender_email,
+        name: next.sender_name,
+        system_origin: next.system_origin,
+        is_external: next.is_external,
+      });
+    },
+    [t],
+  );
 
   return { request_block_sender, block_sender_dialog: null };
 }
