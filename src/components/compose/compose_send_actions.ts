@@ -994,6 +994,7 @@ export async function execute_external_account_email_send(
     body: string;
     sender_email?: string;
     sender_alias_hash?: string;
+    sender_display_name?: string;
     attachments?: Attachment[];
     in_reply_to?: string;
   },
@@ -1031,6 +1032,7 @@ export async function execute_external_account_email_send(
           external_attachments,
           email_data.in_reply_to,
           ctx.is_plain_text,
+          email_data.sender_display_name,
         );
 
         undo_send_manager.remove(email_id);
@@ -1088,6 +1090,7 @@ export async function execute_external_account_email_send(
             external_attachments,
             email_data.in_reply_to,
             ctx.is_plain_text,
+            email_data.sender_display_name,
           );
 
           ctx.set_queued_email_id(null);
@@ -1136,6 +1139,7 @@ export async function execute_external_account_email_send(
       external_attachments,
       email_data.in_reply_to,
       ctx.is_plain_text,
+      email_data.sender_display_name,
     );
 
     if (!result.data?.success) {
