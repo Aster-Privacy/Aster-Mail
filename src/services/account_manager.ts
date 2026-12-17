@@ -1335,6 +1335,30 @@ async function clear_account_scoped_contact_index(): Promise<void> {
   }
 }
 
+async function forget_undecided_openings(all: boolean): Promise<void> {
+  try {
+    const { clear_all_undecided_openings, clear_undecided_openings } =
+      await import("@/services/crypto/opening_claims");
+
+    if (all) clear_all_undecided_openings();
+    else clear_undecided_openings();
+  } catch (caught) {
+    ignore_error("services/account_manager:forget_undecided_openings", caught);
+  }
+}
+
+async function tab_vault_belongs_to(account_id: string): Promise<boolean> {
+  try {
+    const { get_vault_owner_id } = await import(
+      "@/services/crypto/memory_key_store"
+    );
+
+    return get_vault_owner_id() === account_id;
+  } catch {
+    return false;
+  }
+}
+
 async function reset_bootstrap_seen_for_switch(): Promise<void> {
   try {
     const { reset_bootstrap_seen_queue } = await import(
@@ -1441,6 +1465,20 @@ async function clear_account_key_storage(
   } catch (caught) {
     ignore_error("services/account_manager:clear_guard_record", caught);
   }
+
+  try {
+    const { forget_account_decrypt_scopes } = await import(
+      "@/services/crypto/decrypt_scope_owners"
+    );
+    const data = await get_accounts_data_async();
+
+    await forget_account_decrypt_scopes(
+      account_id,
+      data.accounts.map((account) => account.id),
+    );
+  } catch (caught) {
+    ignore_error("services/account_manager:clear_decrypt_scopes", caught);
+  }
 }
 
 export async function remove_account(
@@ -1467,8 +1505,9 @@ export async function remove_account(
     note_removed_accounts([account_id]);
 
     let next: StoredAccount | null = null;
+    const was_current = data.current_account_id === account_id;
 
-    if (data.current_account_id === account_id) {
+    if (was_current) {
       if (data.accounts.length > 0) {
         data.current_account_id = data.accounts[0].id;
         next = data.accounts[0];
@@ -1480,7 +1519,10 @@ export async function remove_account(
     await save_accounts_data(data);
     await desktop_refresh_remove(account_id);
 
-    return { switched_to: next };
+    return {
+      switched_to: next,
+      none_left: data.accounts.length === 0,
+    };
   });
 
   if (!outcome) {
@@ -1500,6 +1542,13 @@ export async function remove_account(
   void announce_sign_out([account_id]).catch((caught) =>
     ignore_error("services/account_manager:announce_removal", caught),
   );
+
+  const held_here = await tab_vault_belongs_to(account_id);
+
+  if (held_here) await reset_bootstrap_seen_for_switch();
+  if (held_here || outcome.none_left) {
+    await forget_undecided_openings(outcome.none_left);
+  }
 
   try {
     revoke_post_quantum_grants();
@@ -1738,6 +1787,7 @@ export async function update_account_user(
 }
 
 export async function logout_all(): Promise<void> {
+  await forget_undecided_openings(true);
   forget_totp_required();
   forget_own_addresses();
   revoke_post_quantum_grants();

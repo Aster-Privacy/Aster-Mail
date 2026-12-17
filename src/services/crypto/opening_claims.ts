@@ -21,78 +21,213 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 
+import {
+  bootstrap_seen_scope,
+  bootstrap_seen_scope_keys,
+  decrypt_scope_write_refused,
+  decrypt_write_ticket,
+  type DecryptWriteTicket,
+} from "./bootstrap_seen_local";
+import { note_decrypt_scope_owner } from "./decrypt_scope_owners";
+import { get_vault_from_memory } from "./memory_key_store";
+
 const MAX_UNDECIDED_OPENINGS = 2048;
 const UNDECIDED_CLAIMS = new Set(["unknown", "disputed", "replayed"]);
-const UNDECIDED_STORE_KEY = "astermail_undecided_openings";
+const LEGACY_STORE_KEY = "astermail_undecided_openings";
 const DIGEST_PATTERN = /^[0-9a-f]{32}$/;
-const undecided = new Set<string>();
-let loaded = false;
+const undecided = new Map<string, string>();
+let loaded_key: string | null | undefined;
 
-function opening_digest(message_key: string): string {
-  return bytesToHex(
-    sha256(new TextEncoder().encode(`undecided_opening:${message_key}`)).slice(
-      0,
-      16,
-    ),
-  );
+function digest(label: string): string {
+  return bytesToHex(sha256(new TextEncoder().encode(label)).slice(0, 16));
 }
 
-function load_undecided(): void {
-  if (loaded) return;
+function opening_digest(message_key: string): string {
+  return digest(`undecided_opening:${message_key}`);
+}
 
-  loaded = true;
+function current_store_key(): string | null {
+  try {
+    const scope = bootstrap_seen_scope(get_vault_from_memory());
+
+    if (!scope) return null;
+
+    note_decrypt_scope_owner(scope);
+
+    return bootstrap_seen_scope_keys(scope).undecided;
+  } catch {
+    return null;
+  }
+}
+
+function read_entry(value: unknown): [string, string] | null {
+  if (typeof value === "string") {
+    return DIGEST_PATTERN.test(value) ? [value, value] : null;
+  }
+
+  if (!Array.isArray(value) || value.length !== 2) return null;
+
+  const [item, group] = value as unknown[];
+
+  return typeof item === "string" &&
+    typeof group === "string" &&
+    DIGEST_PATTERN.test(item) &&
+    DIGEST_PATTERN.test(group)
+    ? [item, group]
+    : null;
+}
+
+function read_store(key: string): [string, string][] {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+
+    if (!Array.isArray(stored)) return [];
+
+    return stored
+      .map(read_entry)
+      .filter((entry): entry is [string, string] => entry !== null);
+  } catch {
+    return [];
+  }
+}
+
+function evict_one(): void {
+  const counts = new Map<string, number>();
+  let crowded: string | null = null;
+
+  for (const group of undecided.values()) {
+    const count = (counts.get(group) ?? 0) + 1;
+
+    counts.set(group, count);
+
+    if (crowded === null || count > (counts.get(crowded) ?? 0)) {
+      crowded = group;
+    }
+  }
+
+  let first = true;
+  let oldest: string | null = null;
+
+  for (const [item, group] of undecided) {
+    oldest ??= item;
+
+    if (group !== crowded || (counts.get(crowded) ?? 0) < 2) continue;
+    if (first) {
+      first = false;
+      continue;
+    }
+
+    undecided.delete(item);
+
+    return;
+  }
+
+  if (oldest !== null) undecided.delete(oldest);
+}
+
+function absorb(entries: [string, string][]): void {
+  for (const [item, group] of entries) {
+    if (!undecided.has(item)) undecided.set(item, group);
+  }
+
+  while (undecided.size > MAX_UNDECIDED_OPENINGS) evict_one();
+}
+
+function load_undecided(): string | null {
+  const key = current_store_key();
+
+  if (key === loaded_key) return key;
+
+  undecided.clear();
+  loaded_key = key;
+
+  if (key === null) return key;
+
+  const legacy = read_store(LEGACY_STORE_KEY);
+
+  absorb(read_store(key));
+
+  if (legacy.length) {
+    absorb(legacy);
+    write_store(key, decrypt_write_ticket());
+  }
+
+  return key;
+}
+
+function write_store(key: string, ticket: DecryptWriteTicket): void {
+  if (decrypt_scope_write_refused(ticket)) return;
 
   try {
-    const stored: unknown = JSON.parse(
-      localStorage.getItem(UNDECIDED_STORE_KEY) ?? "[]",
+    localStorage.setItem(
+      key,
+      JSON.stringify(
+        [...undecided].map(([item, group]) =>
+          item === group ? item : [item, group],
+        ),
+      ),
     );
-
-    if (!Array.isArray(stored)) return;
-
-    const restored = stored.filter(
-      (value): value is string =>
-        typeof value === "string" && DIGEST_PATTERN.test(value),
-    );
-
-    for (const digest of [...restored, ...undecided]) {
-      undecided.delete(digest);
-      undecided.add(digest);
-    }
   } catch {
     return;
   }
 }
 
-function save_undecided(): void {
-  try {
-    localStorage.setItem(UNDECIDED_STORE_KEY, JSON.stringify([...undecided]));
-  } catch {
+function merge_into_store(
+  key: string,
+  ticket: DecryptWriteTicket,
+): void {
+  const kept = [...undecided];
+
+  undecided.clear();
+  absorb(read_store(key));
+  absorb(kept);
+  write_store(key, ticket);
+}
+
+async function save_undecided(
+  key: string,
+  ticket: DecryptWriteTicket,
+): Promise<void> {
+  const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
+
+  if (!locks) {
+    merge_into_store(key, ticket);
+
     return;
+  }
+
+  try {
+    await locks.request(key, () => {
+      if (loaded_key === key) merge_into_store(key, ticket);
+    });
+  } catch {
+    if (loaded_key === key) merge_into_store(key, ticket);
   }
 }
 
 export function note_opening_claim(
   message_key: string,
   claim: string | null,
-): void {
-  if (!message_key || claim === null || !UNDECIDED_CLAIMS.has(claim)) return;
-
-  load_undecided();
-
-  const digest = opening_digest(message_key);
-
-  undecided.delete(digest);
-  undecided.add(digest);
-
-  while (undecided.size > MAX_UNDECIDED_OPENINGS) {
-    const oldest = undecided.values().next();
-
-    if (oldest.done) break;
-
-    undecided.delete(oldest.value);
+  opening?: string,
+): Promise<void> {
+  if (!message_key || claim === null || !UNDECIDED_CLAIMS.has(claim)) {
+    return Promise.resolve();
   }
 
-  save_undecided();
+  const ticket = decrypt_write_ticket();
+  const key = load_undecided();
+  const item = opening_digest(message_key);
+
+  if (!undecided.has(item)) {
+    undecided.set(
+      item,
+      opening ? digest(`undecided_opening_group:${opening}`) : item,
+    );
+  }
+
+  while (undecided.size > MAX_UNDECIDED_OPENINGS) evict_one();
+
+  return key === null ? Promise.resolve() : save_undecided(key, ticket);
 }
 
 export function is_undecided_opening(message_key: string): boolean {
@@ -103,13 +238,45 @@ export function is_undecided_opening(message_key: string): boolean {
   return undecided.has(opening_digest(message_key));
 }
 
+export function absorb_undecided_store(key: string | null): void {
+  if (key === null || key !== load_undecided()) return;
+
+  absorb(read_store(key));
+}
+
 export function clear_undecided_openings(): void {
+  const key = load_undecided();
+
   undecided.clear();
-  loaded = true;
 
   try {
-    localStorage.removeItem(UNDECIDED_STORE_KEY);
+    if (key !== null) localStorage.removeItem(key);
   } catch {
     return;
   }
+}
+
+export function clear_all_undecided_openings(): void {
+  undecided.clear();
+  loaded_key = undefined;
+
+  try {
+    const keys: string[] = [];
+
+    for (let index = 0; index < localStorage.length; index++) {
+      const key = localStorage.key(index);
+
+      if (key?.startsWith(LEGACY_STORE_KEY)) keys.push(key);
+    }
+
+    for (const key of keys) localStorage.removeItem(key);
+  } catch {
+    return;
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) =>
+    absorb_undecided_store(event.key),
+  );
 }

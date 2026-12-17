@@ -25,15 +25,60 @@ import type {
   BootstrapSeenItem,
   BootstrapSeenSecret,
 } from "./bootstrap_seen_map";
+import {
+  account_write_epoch,
+  account_write_refused,
+} from "./account_write_gate";
 import { encrypted_get, encrypted_set } from "./encrypted_storage";
+import { get_vault_owner_id } from "./memory_key_store";
 import { load_storage_write_key_bytes } from "./storage_write_key";
 
 const SECRET_STORE_PREFIX = "ratchet_bootstrap_seen_secret_";
 const STASH_STORE_PREFIX = "astermail_bootstrap_seen_queue_";
+const UNDECIDED_STORE_PREFIX = "astermail_undecided_openings_";
 const MAX_TAG = 0xffff;
 const MAX_STASHED_ITEMS = 1024;
 const KEY_PART = /^[0-9a-f]{14}$/;
 const MESSAGE_PART = /^(?:[0-9a-f]{2}){7,64}$/;
+
+export interface DecryptWriteTicket {
+  owner: string | null;
+  since: number;
+}
+
+export function decrypt_write_ticket(): DecryptWriteTicket {
+  let owner: string | null;
+
+  try {
+    owner = get_vault_owner_id();
+  } catch {
+    owner = null;
+  }
+
+  return { owner, since: account_write_epoch() };
+}
+
+export function decrypt_scope_write_refused(
+  ticket: DecryptWriteTicket,
+): boolean {
+  return !ticket.owner || account_write_refused(ticket.owner, ticket.since);
+}
+
+export function is_bootstrap_seen_stash_key(key: string | null): boolean {
+  return key !== null && key.startsWith(STASH_STORE_PREFIX);
+}
+
+export function bootstrap_seen_scope_keys(scope: string): {
+  secret: string;
+  stash: string;
+  undecided: string;
+} {
+  return {
+    secret: `${SECRET_STORE_PREFIX}${scope}`,
+    stash: `${STASH_STORE_PREFIX}${scope}`,
+    undecided: `${UNDECIDED_STORE_PREFIX}${scope}`,
+  };
+}
 
 export function bootstrap_seen_scope(
   vault: { ratchet_identity_public?: string; identity_key?: string } | null,
@@ -92,13 +137,16 @@ export async function recall_bootstrap_seen_secret(
 export async function remember_bootstrap_seen_secret(
   scope: string | null,
   value: BootstrapSeenSecret | null,
+  ticket: DecryptWriteTicket = decrypt_write_ticket(),
 ): Promise<void> {
-  if (!scope || !value) return;
+  if (!scope || !value || decrypt_scope_write_refused(ticket)) return;
 
   try {
     const key = await storage_key();
 
-    if (key) await encrypted_set(`${SECRET_STORE_PREFIX}${scope}`, value, key);
+    if (key && !decrypt_scope_write_refused(ticket)) {
+      await encrypted_set(`${SECRET_STORE_PREFIX}${scope}`, value, key);
+    }
   } catch {
     return;
   }
@@ -167,7 +215,13 @@ export function load_bootstrap_seen_stash(
   }
 }
 
-function write_stash(scope: string, stash: BootstrapSeenStash): void {
+function write_stash(
+  scope: string,
+  stash: BootstrapSeenStash,
+  ticket: DecryptWriteTicket,
+): void {
+  if (decrypt_scope_write_refused(ticket)) return;
+
   const unique = new Map<string, BootstrapSeenItem>();
 
   for (const item of stash.items) unique.set(bootstrap_seen_item_id(item), item);
@@ -204,21 +258,24 @@ export function stash_bootstrap_seen_items(
   scope: string | null,
   items: BootstrapSeenItem[],
   lost: Iterable<number>,
+  ticket: DecryptWriteTicket = decrypt_write_ticket(),
 ): void {
   if (!scope) return;
 
   const stored = load_bootstrap_seen_stash(scope);
 
-  write_stash(scope, {
-    items: [...stored.items, ...items],
-    lost: [...stored.lost, ...lost],
-  });
+  write_stash(
+    scope,
+    { items: [...stored.items, ...items], lost: [...stored.lost, ...lost] },
+    ticket,
+  );
 }
 
 export function settle_bootstrap_seen_stash(
   scope: string | null,
   items: BootstrapSeenItem[],
   lost: Iterable<number>,
+  ticket: DecryptWriteTicket = decrypt_write_ticket(),
 ): void {
   if (!scope) return;
 
@@ -226,10 +283,14 @@ export function settle_bootstrap_seen_stash(
   const written = new Set(items.map(bootstrap_seen_item_id));
   const cleared = new Set(lost);
 
-  write_stash(scope, {
-    items: stored.items.filter(
-      (item) => !written.has(bootstrap_seen_item_id(item)),
-    ),
-    lost: stored.lost.filter((tag) => !cleared.has(tag)),
-  });
+  write_stash(
+    scope,
+    {
+      items: stored.items.filter(
+        (item) => !written.has(bootstrap_seen_item_id(item)),
+      ),
+      lost: stored.lost.filter((tag) => !cleared.has(tag)),
+    },
+    ticket,
+  );
 }

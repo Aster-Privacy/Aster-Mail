@@ -1665,7 +1665,11 @@ async function decrypt_ratchet_for_recipient(
       identity_status === "verified",
       bootstrap_prekey,
     );
-    note_opening_claim(message_key, bootstrap_seen.claim);
+    void note_opening_claim(
+      message_key,
+      bootstrap_seen.claim,
+      `${sender_email}:${data.ephemeral_key ?? ""}`,
+    );
 
     if (bootstrap_seen.claim !== "replayed") return true;
 

@@ -29,6 +29,7 @@ import {
   bootstrap_seen_secret,
   bootstrap_seen_tag,
   bootstrap_seen_view,
+  fold_legacy_bootstrap_replay,
   merge_bootstrap_seen_maps,
   pack_bootstrap_seen_entry,
   shrink_bootstrap_seen,
@@ -562,5 +563,32 @@ describe("cut sender buckets", () => {
         history(PREKEY_NEW, PREKEY_OLD),
       ).complete,
     ).toBe(false);
+  });
+
+  it("folds an old replay list under a secret that a written one outranks", () => {
+    const existing = add_bootstrap_seen(
+      add_bootstrap_seen(null, [
+        pack_bootstrap_seen_entry(SENDER, KEY, FIRST)!,
+      ]),
+      [],
+    );
+    const folded = fold_legacy_bootstrap_replay(null, {
+      [SENDER]: { e: [{ k: OTHER_KEY, m: SECOND, t: NOW }], f: 0 },
+    });
+
+    expect(bootstrap_seen_provisional(folded)).toBe(true);
+    expect(
+      bootstrap_seen_provisional(fold_legacy_bootstrap_replay(existing, {})),
+    ).toBe(false);
+
+    for (const merged of [
+      merge_bootstrap_seen_maps(existing, folded),
+      merge_bootstrap_seen_maps(folded, existing),
+    ]) {
+      expect(bootstrap_seen_secret(merged)).toEqual(
+        bootstrap_seen_secret(existing),
+      );
+      expect(bootstrap_seen_provisional(merged)).toBe(false);
+    }
   });
 });

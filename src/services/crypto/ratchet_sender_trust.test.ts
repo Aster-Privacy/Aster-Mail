@@ -63,6 +63,29 @@ vi.mock(
   }),
 );
 
+vi.mock("@/services/crypto/vault_cas_write", async (import_original) => {
+  const original =
+    await import_original<typeof import("@/services/crypto/vault_cas_write")>();
+  const other_fields = (vault: unknown) =>
+    JSON.stringify({ ...(vault as object), bootstrap_seen: null });
+
+  return {
+    ...original,
+    write_vault_merged: vi.fn(
+      async (request: Parameters<typeof original.write_vault_merged>[0]) => {
+        if (!h.vault || other_fields(request.next) !== other_fields(request.base)) {
+          return original.write_vault_merged(request);
+        }
+
+        (h.vault as Record<string, unknown>).bootstrap_seen =
+          request.next.bootstrap_seen;
+
+        return { status: "written" as const, vault: request.next };
+      },
+    ),
+  };
+});
+
 vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_cleared: () => () => {},
   on_vault_stored: () => () => {},
@@ -214,6 +237,7 @@ import {
   parse_ratchet_envelope,
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
+import { flush_bootstrap_replay } from "@/services/crypto/bootstrap_replay_sync";
 import {
   authenticate_sender_identity,
   clear_sender_identity_authentication_cache,
@@ -327,13 +351,17 @@ async function receive(
 ) {
   h.vault = receiver_vault;
 
-  return decrypt_ratchet_message(
+  const result = await decrypt_ratchet_message(
     RECIPIENT,
     SENDER,
     parse_ratchet_envelope(envelope_json)!,
     receiver_vault,
     message_id,
   );
+
+  await flush_bootstrap_replay();
+
+  return result;
 }
 
 async function reply(body: string, receiver_vault: EncryptedVault) {
@@ -361,13 +389,17 @@ async function read_reply(
 ) {
   h.vault = sender_vault;
 
-  return decrypt_ratchet_message(
+  const result = await decrypt_ratchet_message(
     SENDER,
     RECIPIENT,
     parse_ratchet_envelope(envelope_json)!,
     sender_vault,
     message_id,
   );
+
+  await flush_bootstrap_replay();
+
+  return result;
 }
 
 describe("sender trust for ratchet mail", () => {

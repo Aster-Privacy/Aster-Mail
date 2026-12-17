@@ -883,16 +883,18 @@ export function fold_legacy_bootstrap_replay(
 
   dated.sort((left, right) => left[0] - right[0]);
 
+  const provisional = current.secret === null || current.provisional;
   const folded = {
     ...empty_state(false, global),
     secret,
+    provisional,
     entries: dated.map(([, entry]) => entry),
   };
 
   return write_bootstrap_seen(
     join_seen(
       { ...folded, ...mark_lost(folded, lost_tags, null) },
-      { ...current, secret: current.secret ?? secret, missing: false },
+      { ...current, secret, provisional, missing: false },
     ),
   );
 }

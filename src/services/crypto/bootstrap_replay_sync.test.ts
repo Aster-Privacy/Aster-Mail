@@ -22,7 +22,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   vault: null as Record<string, unknown> | null,
-  writes: [] as Array<{ next: Record<string, unknown>; base: unknown }>,
+  writes: [] as Array<{
+    next: Record<string, unknown>;
+    base: unknown;
+    user_id?: string;
+  }>,
+  account: "first-account" as string | null,
+  on_recall: null as (() => void) | null,
   status: "written" as string,
   merged: null as Record<string, unknown> | null,
   secrets: new Map<string, { secret: string; generation: number }>(),
@@ -31,9 +37,11 @@ const h = vi.hoisted(() => ({
 
 vi.mock("./bootstrap_seen_local", async (import_original) => ({
   ...(await import_original<Record<string, unknown>>()),
-  recall_bootstrap_seen_secret: vi.fn(async (scope: string | null) =>
-    scope ? (h.secrets.get(scope) ?? null) : null,
-  ),
+  recall_bootstrap_seen_secret: vi.fn(async (scope: string | null) => {
+    h.on_recall?.();
+
+    return scope ? (h.secrets.get(scope) ?? null) : null;
+  }),
   remember_bootstrap_seen_secret: vi.fn(
     async (
       scope: string | null,
@@ -46,6 +54,11 @@ vi.mock("./bootstrap_seen_local", async (import_original) => ({
 
 vi.mock("./memory_key_store", () => ({
   get_vault_from_memory: () => h.vault,
+  get_vault_owner_id: () => "tab_owner",
+}));
+
+vi.mock("@/services/account_manager", () => ({
+  get_current_account_id: async () => h.account,
 }));
 
 vi.mock("./vault_write_lock", () => ({
@@ -54,7 +67,11 @@ vi.mock("./vault_write_lock", () => ({
 
 vi.mock("./vault_cas_write", () => ({
   write_vault_merged: vi.fn(
-    async (request: { next: Record<string, unknown>; base: unknown }) => {
+    async (request: {
+      next: Record<string, unknown>;
+      base: unknown;
+      user_id?: string;
+    }) => {
       h.writes.push(request);
 
       if (h.gate) await h.gate;
@@ -88,6 +105,10 @@ import {
   pack_bootstrap_seen_entry,
   shrink_bootstrap_seen,
 } from "./bootstrap_seen_map";
+import {
+  bootstrap_seen_scope,
+  stash_bootstrap_seen_items,
+} from "./bootstrap_seen_local";
 
 const SENDER = "sender@example.com";
 const reloads: Array<typeof import("./bootstrap_replay_sync")> = [];
@@ -141,6 +162,8 @@ describe("bootstrap replay sync", () => {
     h.merged = null;
     h.secrets.clear();
     h.gate = null;
+    h.account = "first-account";
+    h.on_recall = null;
     reset_bootstrap_seen_queue();
     localStorage.clear();
   });
@@ -614,5 +637,111 @@ describe("bootstrap replay sync", () => {
     expect(bootstrap_seen_provisional(h.writes[1].next.bootstrap_seen)).toBe(
       false,
     );
+  });
+
+  it("holds a start queued before switching away and back", () => {
+    const first = {
+      identity_key: "id",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+
+    h.vault = first;
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+    reset_bootstrap_seen_queue();
+    h.vault = {
+      identity_key: "second",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+    vault_bootstrap_seen(SENDER, digest("k2"), digest("m2"));
+    reset_bootstrap_seen_queue();
+    h.vault = first;
+
+    expect(
+      vault_bootstrap_seen(SENDER, digest("k2"), digest("m2")).complete,
+    ).toBe(false);
+  });
+
+  it("writes under the account that started the flush", async () => {
+    h.vault = {
+      identity_key: "id",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+
+    expect(await flush_bootstrap_replay()).toBe(true);
+    expect(h.writes[0].user_id).toBe("first-account");
+  });
+
+  it("skips the write when the account changes mid flush", async () => {
+    h.vault = { identity_key: "id" };
+    h.on_recall = () => {
+      h.account = "second-account";
+    };
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+
+    expect(await flush_bootstrap_replay()).toBe(false);
+    expect(h.writes).toHaveLength(0);
+  });
+
+  it("skips the write when the queue resets mid flush", async () => {
+    h.vault = { identity_key: "id" };
+    h.on_recall = () => reset_bootstrap_seen_queue();
+    queue_bootstrap_seen(SENDER, digest("k1"), digest("m1"));
+
+    await flush_bootstrap_replay();
+
+    expect(h.writes).toHaveLength(0);
+  });
+
+  it("writes starts that a closed tab left stashed", async () => {
+    const other = "other@example.com";
+    const vault = {
+      identity_key: "id",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+
+    h.vault = vault;
+    vault_bootstrap_seen(SENDER, digest("k0"), digest("m0"));
+    stash_bootstrap_seen_items(
+      bootstrap_seen_scope(vault),
+      [pack_bootstrap_seen_entry(other, digest("k3"), digest("m3"))!],
+      new Set(),
+    );
+
+    expect(await flush_bootstrap_replay()).toBe(true);
+    expect(h.writes).toHaveLength(1);
+    expect(
+      bootstrap_seen_view(
+        h.writes[0].next.bootstrap_seen,
+        other,
+        digest("k3"),
+        digest("m4"),
+      ).prior,
+    ).toBe("replayed");
+  });
+
+  it("holds a sender another tab stashed once the storage event arrives", () => {
+    const other = "other@example.com";
+    const vault = {
+      identity_key: "id",
+      bootstrap_seen: add_bootstrap_seen(null, []),
+    };
+
+    h.vault = vault;
+    vault_bootstrap_seen(SENDER, digest("k0"), digest("m0"));
+    stash_bootstrap_seen_items(
+      bootstrap_seen_scope(vault),
+      [pack_bootstrap_seen_entry(other, digest("k3"), digest("m3"))!],
+      new Set(),
+    );
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: `astermail_bootstrap_seen_queue_${bootstrap_seen_scope(vault)}`,
+      }),
+    );
+
+    expect(
+      vault_bootstrap_seen(other, digest("k4"), digest("m4")).complete,
+    ).toBe(false);
   });
 });

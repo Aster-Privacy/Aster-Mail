@@ -82,6 +82,7 @@ vi.mock("@/components/email/hooks/preload_cache", () => ({
 vi.mock("@/services/crypto/memory_key_store", () => ({
   has_passphrase_in_memory: () => true,
   on_keys_ready: () => () => {},
+  get_vault_from_memory: () => null,
 }));
 
 vi.mock("@/contexts/auth_context", () => ({
