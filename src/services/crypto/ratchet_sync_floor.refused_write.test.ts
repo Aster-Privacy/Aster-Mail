@@ -65,6 +65,8 @@ vi.mock("./ratchet_sync_counter", () => ({
 
 import {
   flush_vault_sync_floors,
+  begin_sync_floor_removal,
+  end_sync_floor_removal,
   forget_held_sync_floors,
   note_sync_floor_origin,
   raise_sync_floor,
@@ -268,5 +270,40 @@ describe("the sync floor when its writes are refused", () => {
     expect(await read_sync_floor("conv-purged")).toBe(0);
     expect(await read_sync_floor("conv-removed-late")).toBe(0);
     expect(raise_sync_counter).not.toHaveBeenCalled();
+  });
+
+  it("refuses floor writes for an account while it is being removed", async () => {
+    vault.refuse_writes = false;
+    const before_removal = note_sync_floor_origin({ user_id: "account-a" });
+
+    begin_sync_floor_removal("account-a");
+    const during_removal = note_sync_floor_origin({ user_id: "account-a" });
+
+    await raise_sync_floor("conv-removing", 6, before_removal);
+    await raise_sync_floor("conv-removing", 7, during_removal);
+    await raise_sync_floor("conv-removing-plain", 3);
+    await flush_vault_sync_floors();
+
+    expect(raise_sync_counter).not.toHaveBeenCalled();
+    expect(vault_for("account-a").ratchet_sync_floors["conv-removing"]).toBe(
+      undefined,
+    );
+    expect(
+      vault_for("account-a").ratchet_sync_floors["conv-removing-plain"],
+    ).toBe(undefined);
+
+    end_sync_floor_removal("account-a");
+    await raise_sync_floor("conv-removing", 8, during_removal);
+
+    expect(raise_sync_counter).not.toHaveBeenCalled();
+    expect(await read_sync_floor("conv-removing")).toBe(0);
+
+    await raise_sync_floor(
+      "conv-removing",
+      9,
+      note_sync_floor_origin({ user_id: "account-a" }),
+    );
+
+    expect(raise_sync_counter).toHaveBeenCalledTimes(1);
   });
 });

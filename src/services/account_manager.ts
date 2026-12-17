@@ -50,7 +50,10 @@ import { clear_expanded_tags } from "@/services/expanded_tags_store";
 import { forget_totp_required } from "@/services/api/step_up_cache";
 import { forget_own_addresses } from "@/services/own_address_registry";
 import { revoke_post_quantum_grants } from "@/services/crypto/post_quantum_grant";
-import { forget_held_sync_floors } from "@/services/crypto/ratchet_sync_floor";
+import {
+  begin_sync_floor_removal,
+  end_sync_floor_removal,
+} from "@/services/crypto/ratchet_sync_floor";
 import {
   holds_current_shared_session,
   shared_sign_in_withdrawn,
@@ -1311,20 +1314,25 @@ export async function remove_account(
 
   const switched_to = outcome.switched_to;
 
-  revoke_post_quantum_grants();
-  await clear_account_session_material(account_id);
-  await clear_account_key_storage(
-    account_id,
-    !options.keep_vault_open_floor,
-    options.erase_contact_keys === true,
-  );
-  clear_expanded_folders(account_id);
-  clear_expanded_tags(account_id);
-  await clear_offline_email_cache(account_id);
-  await clear_account_scoped_preferences_cache(account_id);
-  await clear_account_scoped_contact_index();
-  forget_own_addresses(account_id);
-  forget_held_sync_floors(account_id);
+  begin_sync_floor_removal(account_id);
+
+  try {
+    revoke_post_quantum_grants();
+    await clear_account_session_material(account_id);
+    await clear_account_key_storage(
+      account_id,
+      !options.keep_vault_open_floor,
+      options.erase_contact_keys === true,
+    );
+    clear_expanded_folders(account_id);
+    clear_expanded_tags(account_id);
+    await clear_offline_email_cache(account_id);
+    await clear_account_scoped_preferences_cache(account_id);
+    await clear_account_scoped_contact_index();
+    forget_own_addresses(account_id);
+  } finally {
+    end_sync_floor_removal(account_id);
+  }
 
   return { removed: true, switched_to };
 }

@@ -33,16 +33,25 @@ vi.mock("@/services/crypto/secure_storage", () => ({
 
 const key_entries = new Map<string, unknown>();
 
-vi.mock("@/services/crypto/encrypted_storage", async () => ({
-  ...(
+vi.mock("@/services/crypto/encrypted_storage", async () => {
+  const support = (
     await import("@/tests/fixtures/storage_name_support")
-  ).storage_name_support(key_entries),
-  encrypted_get: vi.fn(async () => null),
-  encrypted_set: vi.fn(async () => undefined),
-  encrypted_delete: vi.fn(async (key: string) => {
-    key_entries.delete(key);
-  }),
-}));
+  ).storage_name_support(key_entries);
+
+  return {
+    ...support,
+    encrypted_delete_where: async (matches: (key: string) => boolean) => {
+      floor_events.push("delete");
+
+      return support.encrypted_delete_where(matches);
+    },
+    encrypted_get: vi.fn(async () => null),
+    encrypted_set: vi.fn(async () => undefined),
+    encrypted_delete: vi.fn(async (key: string) => {
+      key_entries.delete(key);
+    }),
+  };
+});
 
 vi.mock("@/services/offline_email_cache", () => ({
   clear_email_cache: vi.fn(async () => undefined),
@@ -66,13 +75,20 @@ vi.mock("@/services/crypto/guard_key_store", () => ({
   delete_guard_hints_for: vi.fn(async () => undefined),
 }));
 
-const forget_held_sync_floors = vi.hoisted(() => vi.fn());
+const floor_events = vi.hoisted(() => [] as string[]);
+const begin_sync_floor_removal = vi.hoisted(() =>
+  vi.fn((owner: string) => floor_events.push(`begin:${owner}`)),
+);
+const end_sync_floor_removal = vi.hoisted(() =>
+  vi.fn((owner: string) => floor_events.push(`end:${owner}`)),
+);
 
 vi.mock("@/services/crypto/ratchet_sync_floor", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/ratchet_sync_floor")
   >()),
-  forget_held_sync_floors,
+  begin_sync_floor_removal,
+  end_sync_floor_removal,
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -203,9 +219,7 @@ describe("remove_account", () => {
     });
 
     expect(result.removed).toBe(true);
-    expect(localStorage.getItem(`aster_vault_open_floor:${SECOND}`)).toBe(
-      "{}",
-    );
+    expect(localStorage.getItem(`aster_vault_open_floor:${SECOND}`)).toBe("{}");
   });
 
   it("forgets the floor when the account is removed", async () => {
@@ -222,11 +236,15 @@ describe("remove_account", () => {
 
   it("forgets the removed account's held sync floors", async () => {
     await reload_accounts_from_storage();
-    forget_held_sync_floors.mockClear();
+    key_entries.clear();
+    key_entries.set(`ratchet_state_${SECOND}_h1_aaaa`, 1);
+    floor_events.length = 0;
 
     await remove_account(SECOND);
 
-    expect(forget_held_sync_floors.mock.calls).toEqual([[SECOND]]);
+    expect(floor_events[0]).toBe(`begin:${SECOND}`);
+    expect(floor_events).toContain("delete");
+    expect(floor_events[floor_events.length - 1]).toBe(`end:${SECOND}`);
   });
 
   it("leaves stored material alone when the account is not on the roster", async () => {

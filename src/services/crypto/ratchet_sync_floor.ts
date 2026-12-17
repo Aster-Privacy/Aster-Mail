@@ -43,6 +43,7 @@ const pending_by_owner: HeldFloors = new Map();
 const unwritten_by_owner: HeldFloors = new Map();
 const origin_marks = new WeakMap<SyncFloorOrigin, number>();
 const forgotten_at = new Map<string, number>();
+const removing_owners = new Set<string>();
 let forget_count = 0;
 let all_forgotten_at = 0;
 let flush_timer: ReturnType<typeof setTimeout> | null = null;
@@ -164,6 +165,16 @@ export function forget_held_sync_floors(owner?: string): void {
   unwritten_by_owner.delete(owner);
 }
 
+export function begin_sync_floor_removal(owner: string): void {
+  removing_owners.add(owner);
+  forget_held_sync_floors(owner);
+}
+
+export function end_sync_floor_removal(owner: string): void {
+  forget_held_sync_floors(owner);
+  removing_owners.delete(owner);
+}
+
 export function note_sync_floor_origin<T extends SyncFloorOrigin>(
   origin: T,
 ): T {
@@ -256,6 +267,13 @@ export async function raise_sync_floor(
   const active_owner = active_vault_owner();
   const owner_known = active_owner !== null || !get_vault_from_memory();
   const owner = origin && owner_known ? origin.user_id : floor_owner();
+
+  if (
+    removing_owners.has(owner) ||
+    (origin && removing_owners.has(origin.user_id))
+  ) {
+    return;
+  }
 
   queue_vault_floor(conversation_id, sync_version, owner);
 
