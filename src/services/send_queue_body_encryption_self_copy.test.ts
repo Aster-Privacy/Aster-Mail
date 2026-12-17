@@ -25,17 +25,33 @@ import {
   encrypt_for_recipients,
 } from "./send_queue_body_encryption";
 
+import { forget_own_addresses } from "./own_address_registry";
+
 const h = vi.hoisted(() => ({
   primary: "me@astermail.org" as string | null,
   encrypt_calls: [] as { keys: string[]; signing: unknown }[],
   status: {} as Record<string, string>,
   status_calls: [] as string[],
   status_senders: [] as string[],
+  aliases: [] as string[],
 }));
 
 vi.mock("@/services/account_manager", () => ({
   get_current_account: async () =>
     h.primary ? { user: { email: h.primary } } : null,
+  get_current_account_id: async () => "acct-1",
+}));
+
+vi.mock("@/services/api/aliases", () => ({
+  list_all_aliases: async () => ({ aliases: h.aliases, error: null }),
+  decrypt_aliases: async (list: string[]) =>
+    list.map((full_address) => ({ full_address })),
+}));
+
+vi.mock("@/services/api/domains", () => ({
+  list_domains: async () => ({ data: { domains: [] } }),
+  list_domain_addresses: async () => ({ data: { addresses: [] } }),
+  decrypt_domain_addresses: async () => [],
 }));
 
 vi.mock("./api/keys", () => ({
@@ -157,6 +173,8 @@ describe("check_post_quantum_status for the sender's own copy", () => {
     h.status = {};
     h.status_calls = [];
     h.status_senders = [];
+    h.aliases = [];
+    forget_own_addresses();
   });
 
   it("checks each recipient from the same normalized sender the send uses", async () => {
@@ -201,6 +219,39 @@ describe("check_post_quantum_status for the sender's own copy", () => {
       unreadable: [],
       identities: {},
     });
+  });
+
+  it("does not ask about post-quantum keys for another address you own", async () => {
+    h.aliases = ["shop@my-domain.example"];
+    h.status = { "me@astermail.org": "supported" };
+
+    const coverage = await check_post_quantum_status(
+      ["shop@my-domain.example"],
+      "me@astermail.org",
+    );
+
+    expect(coverage.missing).toEqual([]);
+    expect(h.status_calls).toEqual(["me@astermail.org"]);
+  });
+
+  it("does not ask when you write to the address you send from", async () => {
+    const coverage = await check_post_quantum_status(
+      ["shop@my-domain.example"],
+      "shop@my-domain.example",
+    );
+
+    expect(coverage.missing).toEqual([]);
+  });
+
+  it("still asks about other recipients next to your own address", async () => {
+    h.aliases = ["shop@my-domain.example"];
+
+    const coverage = await check_post_quantum_status(
+      ["shop@my-domain.example", "friend@astermail.org"],
+      "me@astermail.org",
+    );
+
+    expect(coverage.missing).toEqual(["friend@astermail.org"]);
   });
 
   it("checks the sender only once when they are also a recipient", async () => {
