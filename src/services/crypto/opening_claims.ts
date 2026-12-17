@@ -21,11 +21,12 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 
-import { account_write_epoch } from "./account_write_gate";
 import {
   bootstrap_seen_scope,
   bootstrap_seen_scope_keys,
   decrypt_scope_write_refused,
+  decrypt_write_ticket,
+  type DecryptWriteTicket,
 } from "./bootstrap_seen_local";
 import { note_decrypt_scope_owner } from "./decrypt_scope_owners";
 import { get_vault_from_memory } from "./memory_key_store";
@@ -148,14 +149,14 @@ function load_undecided(): string | null {
 
   if (legacy.length) {
     absorb(legacy);
-    write_store(key, account_write_epoch());
+    write_store(key, decrypt_write_ticket());
   }
 
   return key;
 }
 
-function write_store(key: string, since: number): void {
-  if (decrypt_scope_write_refused(since)) return;
+function write_store(key: string, ticket: DecryptWriteTicket): void {
+  if (decrypt_scope_write_refused(ticket)) return;
 
   try {
     localStorage.setItem(
@@ -171,30 +172,36 @@ function write_store(key: string, since: number): void {
   }
 }
 
-function merge_into_store(key: string, since: number): void {
+function merge_into_store(
+  key: string,
+  ticket: DecryptWriteTicket,
+): void {
   const kept = [...undecided];
 
   undecided.clear();
   absorb(read_store(key));
   absorb(kept);
-  write_store(key, since);
+  write_store(key, ticket);
 }
 
-async function save_undecided(key: string, since: number): Promise<void> {
+async function save_undecided(
+  key: string,
+  ticket: DecryptWriteTicket,
+): Promise<void> {
   const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
 
   if (!locks) {
-    merge_into_store(key, since);
+    merge_into_store(key, ticket);
 
     return;
   }
 
   try {
     await locks.request(key, () => {
-      if (loaded_key === key) merge_into_store(key, since);
+      if (loaded_key === key) merge_into_store(key, ticket);
     });
   } catch {
-    if (loaded_key === key) merge_into_store(key, since);
+    if (loaded_key === key) merge_into_store(key, ticket);
   }
 }
 
@@ -207,7 +214,7 @@ export function note_opening_claim(
     return Promise.resolve();
   }
 
-  const since = account_write_epoch();
+  const ticket = decrypt_write_ticket();
   const key = load_undecided();
   const item = opening_digest(message_key);
 
@@ -220,7 +227,7 @@ export function note_opening_claim(
 
   while (undecided.size > MAX_UNDECIDED_OPENINGS) evict_one();
 
-  return key === null ? Promise.resolve() : save_undecided(key, since);
+  return key === null ? Promise.resolve() : save_undecided(key, ticket);
 }
 
 export function is_undecided_opening(message_key: string): boolean {

@@ -54,6 +54,7 @@ vi.mock("./bootstrap_seen_local", async (import_original) => ({
 
 vi.mock("./memory_key_store", () => ({
   get_vault_from_memory: () => h.vault,
+  get_vault_owner_id: () => "tab_owner",
 }));
 
 vi.mock("@/services/account_manager", () => ({

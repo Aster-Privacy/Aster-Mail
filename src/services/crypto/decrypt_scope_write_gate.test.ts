@@ -74,6 +74,7 @@ describe("scoped decrypt writes for a removed account", () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     localStorage.clear();
   });
 
@@ -112,16 +113,73 @@ describe("scoped decrypt writes for a removed account", () => {
   it("drops writes that began before the removal", async () => {
     const { gate, local } = await load();
     const scope = local.bootstrap_seen_scope(h.vault as never);
-    const since = gate.account_write_epoch();
+    const ticket = local.decrypt_write_ticket();
 
     gate.begin_account_write_block("held");
     gate.end_account_write_block("held");
-    local.stash_bootstrap_seen_items(scope, [ITEM], [], since);
+    local.stash_bootstrap_seen_items(scope, [ITEM], [], ticket);
     await local.remember_bootstrap_seen_secret(
       scope,
       { secret: "ab", generation: 1 },
-      since,
+      ticket,
     );
+
+    expect(Object.keys(localStorage)).toEqual([]);
+    expect(h.sets).toEqual([]);
+  });
+
+  it("drops the replay secret once the owner clears", async () => {
+    const { gate, local } = await load();
+    const scope = local.bootstrap_seen_scope(h.vault as never);
+    const pending = local.remember_bootstrap_seen_secret(scope, {
+      secret: "ab",
+      generation: 1,
+    });
+
+    gate.begin_account_write_block("held");
+    h.owner = null;
+    await pending;
+
+    expect(h.sets).toEqual([]);
+  });
+
+  it("drops undecided openings once the owner clears", async () => {
+    vi.stubGlobal("navigator", {
+      ...navigator,
+      locks: {
+        request: async (_name: string, run: () => unknown) => {
+          await Promise.resolve();
+
+          return run();
+        },
+      },
+    });
+
+    const { gate, local, claims } = await load();
+    const scope = local.bootstrap_seen_scope(h.vault as never);
+    const pending = claims.note_opening_claim("m1:dh:0", "replayed");
+
+    gate.begin_account_write_block("held");
+    h.owner = null;
+    await pending;
+
+    const keys = local.bootstrap_seen_scope_keys(scope as string);
+
+    expect(localStorage.getItem(keys.undecided)).toBeNull();
+  });
+
+  it("refuses scoped writes when no owner holds the vault", async () => {
+    h.owner = null;
+
+    const { local, claims } = await load();
+    const scope = local.bootstrap_seen_scope(h.vault as never);
+
+    await claims.note_opening_claim("m1:dh:0", "replayed");
+    local.stash_bootstrap_seen_items(scope, [ITEM], [9]);
+    await local.remember_bootstrap_seen_secret(scope, {
+      secret: "ab",
+      generation: 1,
+    });
 
     expect(Object.keys(localStorage)).toEqual([]);
     expect(h.sets).toEqual([]);
@@ -142,7 +200,9 @@ describe("scoped decrypt writes for a removed account", () => {
 
     expect(localStorage.getItem(keys.undecided)).not.toBeNull();
     expect(localStorage.getItem(keys.stash)).not.toBeNull();
-    expect(localStorage.getItem("astermail_decrypt_scopes_held")).not.toBeNull();
+    expect(
+      localStorage.getItem("astermail_decrypt_scopes_held"),
+    ).not.toBeNull();
     expect(h.sets).toEqual([keys.secret]);
   });
 });

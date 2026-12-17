@@ -33,6 +33,7 @@ vi.mock("./ratchet_plaintext_cache", () => ({
 
 vi.mock("./memory_key_store", () => ({
   get_vault_from_memory: () => h.vault,
+  get_vault_owner_id: () => "tab_owner",
 }));
 
 const BINDING = { sender: "sender@example.com" } as never;

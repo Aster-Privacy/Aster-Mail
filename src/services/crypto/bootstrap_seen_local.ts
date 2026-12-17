@@ -41,9 +41,12 @@ const MAX_STASHED_ITEMS = 1024;
 const KEY_PART = /^[0-9a-f]{14}$/;
 const MESSAGE_PART = /^(?:[0-9a-f]{2}){7,64}$/;
 
-export function decrypt_scope_write_refused(
-  since: number = account_write_epoch(),
-): boolean {
+export interface DecryptWriteTicket {
+  owner: string | null;
+  since: number;
+}
+
+export function decrypt_write_ticket(): DecryptWriteTicket {
   let owner: string | null;
 
   try {
@@ -52,7 +55,13 @@ export function decrypt_scope_write_refused(
     owner = null;
   }
 
-  return account_write_refused(owner, since);
+  return { owner, since: account_write_epoch() };
+}
+
+export function decrypt_scope_write_refused(
+  ticket: DecryptWriteTicket,
+): boolean {
+  return !ticket.owner || account_write_refused(ticket.owner, ticket.since);
 }
 
 export function is_bootstrap_seen_stash_key(key: string | null): boolean {
@@ -128,14 +137,16 @@ export async function recall_bootstrap_seen_secret(
 export async function remember_bootstrap_seen_secret(
   scope: string | null,
   value: BootstrapSeenSecret | null,
-  since: number = account_write_epoch(),
+  ticket: DecryptWriteTicket = decrypt_write_ticket(),
 ): Promise<void> {
-  if (!scope || !value || decrypt_scope_write_refused(since)) return;
+  if (!scope || !value || decrypt_scope_write_refused(ticket)) return;
 
   try {
     const key = await storage_key();
 
-    if (key && !decrypt_scope_write_refused(since)) await encrypted_set(`${SECRET_STORE_PREFIX}${scope}`, value, key);
+    if (key && !decrypt_scope_write_refused(ticket)) {
+      await encrypted_set(`${SECRET_STORE_PREFIX}${scope}`, value, key);
+    }
   } catch {
     return;
   }
@@ -207,9 +218,9 @@ export function load_bootstrap_seen_stash(
 function write_stash(
   scope: string,
   stash: BootstrapSeenStash,
-  since: number,
+  ticket: DecryptWriteTicket,
 ): void {
-  if (decrypt_scope_write_refused(since)) return;
+  if (decrypt_scope_write_refused(ticket)) return;
 
   const unique = new Map<string, BootstrapSeenItem>();
 
@@ -247,7 +258,7 @@ export function stash_bootstrap_seen_items(
   scope: string | null,
   items: BootstrapSeenItem[],
   lost: Iterable<number>,
-  since: number = account_write_epoch(),
+  ticket: DecryptWriteTicket = decrypt_write_ticket(),
 ): void {
   if (!scope) return;
 
@@ -256,7 +267,7 @@ export function stash_bootstrap_seen_items(
   write_stash(
     scope,
     { items: [...stored.items, ...items], lost: [...stored.lost, ...lost] },
-    since,
+    ticket,
   );
 }
 
@@ -264,7 +275,7 @@ export function settle_bootstrap_seen_stash(
   scope: string | null,
   items: BootstrapSeenItem[],
   lost: Iterable<number>,
-  since: number = account_write_epoch(),
+  ticket: DecryptWriteTicket = decrypt_write_ticket(),
 ): void {
   if (!scope) return;
 
@@ -280,6 +291,6 @@ export function settle_bootstrap_seen_stash(
       ),
       lost: stored.lost.filter((tag) => !cleared.has(tag)),
     },
-    since,
+    ticket,
   );
 }

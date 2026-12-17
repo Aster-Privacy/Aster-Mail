@@ -21,9 +21,9 @@
 import {
   bootstrap_seen_scope_keys,
   decrypt_scope_write_refused,
+  decrypt_write_ticket,
 } from "./bootstrap_seen_local";
 import { encrypted_delete } from "./encrypted_storage";
-import { get_vault_owner_id } from "./memory_key_store";
 
 const OWNER_PREFIX = "astermail_decrypt_scopes_";
 const MAX_SCOPES_PER_ACCOUNT = 8;
@@ -59,19 +59,12 @@ function read_scopes(account_id: string): string[] {
   }
 }
 
-function vault_owner(): string | null {
-  try {
-    return get_vault_owner_id();
-  } catch {
-    return null;
-  }
-}
-
 export function note_decrypt_scope_owner(scope: string | null): void {
-  const owner = vault_owner();
+  const ticket = decrypt_write_ticket();
+  const owner = ticket.owner;
 
   if (!owner || !scope || noted.has(`${owner}:${scope}`)) return;
-  if (decrypt_scope_write_refused()) return;
+  if (decrypt_scope_write_refused(ticket)) return;
 
   const scopes = read_scopes(owner).filter((known) => known !== scope);
 
