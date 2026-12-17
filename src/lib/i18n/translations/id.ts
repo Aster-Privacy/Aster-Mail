@@ -10413,6 +10413,15 @@ export const id: Translations = {
       "Pesan ini dienkripsi dengan kunci yang tidak cocok dengan kunci yang dipublikasikan pengirim ini. Jangan percayai pesan ini sebelum Anda mengonfirmasi kunci mereka melalui cara lain.",
     code_card_title: "Kode Anda",
     code_card_caption: "Aster menemukan kode ini di perangkat Anda.",
+    screener_everyone_at: "semua di @{{domain}}",
+    screener_result_let_in: "{{who}} diizinkan masuk. {{count}} email dipindahkan ke {{place}}.",
+    screener_result_let_in_one: "{{who}} diizinkan masuk. {{count}} email dipindahkan ke {{place}}.",
+    screener_result_blocked: "{{who}} diblokir. {{count}} email dipindahkan ke Sampah.",
+    screener_result_blocked_one: "{{who}} diblokir. {{count}} email dipindahkan ke Sampah.",
+    screener_result_spam: "{{who}} dikirim ke Spam. {{count}} email dipindahkan ke Spam.",
+    screener_result_spam_one: "{{who}} dikirim ke Spam. {{count}} email dipindahkan ke Spam.",
+    screener_sender_gone: "Pengirim ini sudah ditangani di perangkat lain.",
+    screener_undo_failed: "Tidak dapat membatalkan. Coba lagi.",
   },
 
   settings_keywords: {

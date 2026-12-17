@@ -10917,6 +10917,15 @@ export const ar = {
       "يؤثر هذا في {{count}} رسالة كلها.",
     confirm_bulk_action_scope_description_other:
       "يؤثر هذا في {{count}} رسالة كلها في {{scope}}.",
+    screener_everyone_at: "الجميع في @{{domain}}",
+    screener_result_let_in: "سمحت لـ {{who}}. نُقلت {{count}} رسائل إلى {{place}}.",
+    screener_result_let_in_one: "سمحت لـ {{who}}. نُقلت رسالة واحدة إلى {{place}}.",
+    screener_result_blocked: "حظرت {{who}}. نُقلت {{count}} رسائل إلى سلة المهملات.",
+    screener_result_blocked_one: "حظرت {{who}}. نُقلت رسالة واحدة إلى سلة المهملات.",
+    screener_result_spam: "أرسلت {{who}} إلى الرسائل المزعجة. نُقلت {{count}} رسائل إلى الرسائل المزعجة.",
+    screener_result_spam_one: "أرسلت {{who}} إلى الرسائل المزعجة. نُقلت رسالة واحدة إلى الرسائل المزعجة.",
+    screener_sender_gone: "تمت معالجة هذا المرسل بالفعل على جهاز آخر.",
+    screener_undo_failed: "تعذّر التراجع. حاول مرة أخرى.",
   },
   auth: {
     mail_mobile_platforms: "iPhone وiPad وAndroid",

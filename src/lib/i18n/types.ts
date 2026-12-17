@@ -10174,6 +10174,15 @@ export interface MailTranslations {
   block_sender_on_alias_success: string;
   block_sender_on_alias_failed: string;
   block_sender_on_alias_tooltip: string;
+  screener_everyone_at: string;
+  screener_result_let_in: string;
+  screener_result_let_in_one?: string;
+  screener_result_blocked: string;
+  screener_result_blocked_one?: string;
+  screener_result_spam: string;
+  screener_result_spam_one?: string;
+  screener_sender_gone: string;
+  screener_undo_failed: string;
 }
 
 export interface AuthTranslations {
