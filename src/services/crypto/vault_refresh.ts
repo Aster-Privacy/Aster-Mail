@@ -37,6 +37,10 @@ import {
 } from "./vault_generation";
 import { hold_vault_open_floor } from "./vault_open_floor_check";
 import { with_vault_write_lock } from "./vault_write_lock";
+import {
+  account_write_epoch,
+  account_write_refused,
+} from "./account_write_gate";
 
 import { ignore_error } from "@/lib/ignore_error";
 
@@ -299,16 +303,19 @@ function read_session(): { epoch: number; passphrase: string } | null {
 
 interface WatchedSession {
   passphrase: string;
+  since: number;
   is_unchanged: () => boolean;
 }
 
 function watch_session(): WatchedSession | null {
+  const since = account_write_epoch();
   const started = read_session();
 
   if (!started) return null;
 
   return {
     passphrase: started.passphrase,
+    since,
     is_unchanged: () => {
       const session = read_session();
 
@@ -325,13 +332,18 @@ async function store_adopted_vault(
   current: EncryptedVault | null,
   session: WatchedSession,
 ): Promise<boolean> {
+  const refused = () =>
+    account_write_refused(refreshed.user_id, session.since);
+
+  if (refused()) return false;
+
   await store_vault_in_memory(
     carry_displaced_ratchet_keys(refreshed.vault, current),
     session.passphrase,
     refreshed.user_id,
   );
 
-  if (!session.is_unchanged()) return false;
+  if (!session.is_unchanged() || refused()) return false;
 
   try {
     localStorage.setItem(

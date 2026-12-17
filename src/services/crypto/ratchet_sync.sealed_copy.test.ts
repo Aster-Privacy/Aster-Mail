@@ -56,6 +56,13 @@ vi.mock("./ratchet_sync_floor", () => ({
   }),
 }));
 
+const vault_owner = vi.hoisted(() => ({ id: null as string | null }));
+
+vi.mock("./memory_key_store", async (import_original) => ({
+  ...(await import_original<typeof import("./memory_key_store")>()),
+  get_vault_owner_id: () => vault_owner.id,
+}));
+
 vi.mock("./ratchet_sync_counter", () => ({
   read_sync_counter: vi.fn(
     async (prefix: string, id: string) => counters.get(prefix + id) ?? 0,
@@ -265,9 +272,11 @@ describe("copies this device already sealed", () => {
     const ratchet = local_ratchet();
     const owner = "sealing-owner";
 
+    vault_owner.id = owner;
     ratchet.serialize.mockImplementation(async () => {
       begin_account_write_block(owner);
       end_account_write_block(owner);
+      vault_owner.id = "next-owner";
 
       return { state: ratchet_state(9), conversation_id: CONV };
     });
@@ -284,8 +293,11 @@ describe("copies this device already sealed", () => {
       .mocked(raise_sync_counter)
       .mock.calls.find((call) => call[0] === RATCHET_SYNC_SEALED_PREFIX);
 
+    vault_owner.id = null;
+
     expect(sealed_call).toBeDefined();
     expect(account_write_refused(owner, sealed_call?.[3])).toBe(true);
+    expect(sealed_call?.[4]).toBe(owner);
   });
 
   it("still merges a copy from another device that is older than the last sealed copy", async () => {

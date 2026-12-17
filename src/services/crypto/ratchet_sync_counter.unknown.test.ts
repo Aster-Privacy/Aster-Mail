@@ -25,10 +25,13 @@ const h = vi.hoisted(() => ({
   set: vi.fn(),
   has: vi.fn(),
   key: true,
+  owner: "user-1" as string | null,
+  current: "user-1",
 }));
 
 vi.mock("./memory_key_store", () => ({
   has_vault_in_memory: () => true,
+  get_vault_owner_id: () => h.owner,
 }));
 
 vi.mock("./storage_write_key", async (actual) => ({
@@ -49,7 +52,7 @@ vi.mock("./storage_key_names", () => ({
 }));
 
 vi.mock("@/services/account_manager", () => ({
-  get_current_account_id: async () => "user-1",
+  get_current_account_id: async () => h.current,
 }));
 
 import {
@@ -58,6 +61,7 @@ import {
   SyncCounterUnknownError,
 } from "./ratchet_sync_counter";
 import {
+  account_write_epoch,
   begin_account_write_block,
   end_account_write_block,
   reset_account_write_gate,
@@ -69,6 +73,8 @@ describe("reading the sync counter for a send", () => {
     h.set.mockReset();
     h.has.mockReset();
     h.key = true;
+    h.owner = "user-1";
+    h.current = "user-1";
   });
 
   it("reports zero only when no counter was ever stored", async () => {
@@ -134,5 +140,41 @@ describe("reading the sync counter for a send", () => {
     await raise_sync_counter("p_", "conv", 2);
 
     expect(h.set).not.toHaveBeenCalled();
+  });
+
+  it("files nothing under another account when the current account changes", async () => {
+    reset_account_write_gate();
+    h.get.mockResolvedValue(1);
+    h.current = "user-2";
+
+    await raise_sync_counter("p_", "conv", 2);
+
+    expect(h.set).not.toHaveBeenCalled();
+  });
+
+  it("gates the raise on the account it was started for", async () => {
+    reset_account_write_gate();
+    h.get.mockResolvedValue(1);
+
+    const since = account_write_epoch();
+
+    h.owner = "user-2";
+    h.current = "user-2";
+    begin_account_write_block("user-1");
+
+    await raise_sync_counter("p_", "conv", 2, since, "user-1");
+    end_account_write_block("user-1");
+
+    expect(h.set).not.toHaveBeenCalled();
+  });
+
+  it("writes the raise for the account that owns it", async () => {
+    reset_account_write_gate();
+    h.get.mockResolvedValue(1);
+
+    await raise_sync_counter("p_", "conv", 2);
+
+    expect(h.set).toHaveBeenCalledTimes(1);
+    expect(h.set.mock.calls[0]?.[1]).toBe("user-1");
   });
 });

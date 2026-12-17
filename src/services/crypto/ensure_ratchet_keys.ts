@@ -62,6 +62,10 @@ import { is_account_bound_bundle_current } from "./handshake_keys/account_bound_
 import { track_own_report } from "./handshake_keys/own_version_report";
 import { hold_vault_open_floor } from "./vault_open_floor_check";
 import {
+  account_write_epoch,
+  account_write_refused,
+} from "./account_write_gate";
+import {
   accept_recovered_vault,
   server_reports_new_recovery,
   is_rolled_back_vault,
@@ -500,10 +504,12 @@ export async function server_vault_matches_stored(
 }
 
 export async function sync_vault_with_server(): Promise<VaultFreshness> {
+  const since = account_write_epoch();
   const account = await get_current_account();
   const user_id = account?.user?.id;
 
   if (!user_id) return { status: "unverified" };
+  if (account_write_refused(user_id, since)) return { status: "unverified" };
 
   const server_vault = await fetch_server_vault();
 
@@ -563,7 +569,11 @@ export async function sync_vault_with_server(): Promise<VaultFreshness> {
     get_vault_from_memory(),
   );
 
+  if (account_write_refused(user_id, since)) return { status: "unverified" };
+
   await store_vault_in_memory(adopted, passphrase, user_id);
+
+  if (account_write_refused(user_id, since)) return { status: "unverified" };
 
   try {
     localStorage.setItem(

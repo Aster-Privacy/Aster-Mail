@@ -76,6 +76,7 @@ import {
 import { raise_sync_counter } from "./ratchet_sync_counter";
 import {
   account_write_refused,
+  release_account_write_block,
   reset_account_write_gate,
 } from "./account_write_gate";
 
@@ -311,8 +312,7 @@ describe("the sync floor when its writes are refused", () => {
 
     expect(raise_sync_counter).not.toHaveBeenCalled();
 
-    clear_vault_like_the_app();
-    unlock("account-a");
+    release_account_write_block("account-a");
     await raise_sync_floor(
       "conv-removing",
       9,
@@ -320,6 +320,50 @@ describe("the sync floor when its writes are refused", () => {
     );
 
     expect(raise_sync_counter).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a removed account blocked when its vault is stored again or cleared", async () => {
+    vault.refuse_writes = false;
+
+    unlock("account-a");
+    begin_sync_floor_removal("account-a");
+    end_sync_floor_removal("account-a");
+
+    for (const callback of vault.cleared) callback({ same_owner: true });
+    clear_vault_like_the_app();
+    unlock("account-a");
+    await raise_sync_floor(
+      "conv-removed-restored",
+      4,
+      note_sync_floor_origin({ user_id: "account-a" }),
+    );
+    await flush_vault_sync_floors();
+
+    expect(account_write_refused("account-a")).toBe(true);
+    expect(raise_sync_counter).not.toHaveBeenCalled();
+    expect(
+      vault_for("account-a").ratchet_sync_floors["conv-removed-restored"],
+    ).toBe(undefined);
+  });
+
+  it("stops blocking a removed account only when it is added again", async () => {
+    unlock("account-a");
+    begin_sync_floor_removal("account-a");
+    end_sync_floor_removal("account-a");
+
+    expect(account_write_refused("account-a")).toBe(true);
+
+    release_account_write_block("account-a");
+
+    expect(account_write_refused("account-a")).toBe(false);
+  });
+
+  it("does not keep blocking an account that was added again during removal", () => {
+    unlock("account-a");
+    begin_sync_floor_removal("account-a");
+    end_sync_floor_removal("account-a", { still_removed: false });
+
+    expect(account_write_refused("account-a")).toBe(false);
   });
 
   it("hands the counter the moment the floor raise started", async () => {
@@ -333,6 +377,8 @@ describe("the sync floor when its writes are refused", () => {
     );
 
     const since = vi.mocked(raise_sync_counter).mock.calls[0]?.[3];
+
+    expect(vi.mocked(raise_sync_counter).mock.calls[0]?.[4]).toBe("account-a");
 
     begin_sync_floor_removal("account-a");
     end_sync_floor_removal("account-a");

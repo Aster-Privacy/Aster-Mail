@@ -42,6 +42,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => {
     ...support,
     encrypted_delete_where: async (matches: (key: string) => boolean) => {
       floor_events.push("delete");
+      delete_hook.run();
 
       return support.encrypted_delete_where(matches);
     },
@@ -76,11 +77,14 @@ vi.mock("@/services/crypto/guard_key_store", () => ({
 }));
 
 const floor_events = vi.hoisted(() => [] as string[]);
+const delete_hook = vi.hoisted(() => ({ run: (() => {}) as () => void }));
 const begin_sync_floor_removal = vi.hoisted(() =>
   vi.fn((owner: string) => floor_events.push(`begin:${owner}`)),
 );
 const end_sync_floor_removal = vi.hoisted(() =>
-  vi.fn((owner: string) => floor_events.push(`end:${owner}`)),
+  vi.fn((owner: string, _options?: { still_removed?: boolean }) =>
+    floor_events.push(`end:${owner}`),
+  ),
 );
 
 vi.mock("@/services/crypto/ratchet_sync_floor", async (import_original) => ({
@@ -112,6 +116,8 @@ describe("remove_account", () => {
   beforeEach(() => {
     store.clear();
     localStorage.clear();
+    delete_hook.run = () => {};
+    end_sync_floor_removal.mockClear();
     store.set(ACCOUNTS_KEY, {
       accounts: [
         { id: FIRST, user: { id: FIRST }, added_at: 1 },
@@ -203,7 +209,11 @@ describe("remove_account", () => {
 
     const other_tab = new BroadcastChannel("aster-account-removal");
 
-    other_tab.postMessage({ user_id: SECOND, erase_contact_keys: false });
+    other_tab.postMessage({
+      user_id: SECOND,
+      erase_contact_keys: false,
+      removed_at: Date.now(),
+    });
     other_tab.close();
 
     await vi.waitFor(() => expect(floor_events).toContain(`end:${SECOND}`));
@@ -221,13 +231,81 @@ describe("remove_account", () => {
 
     const other_tab = new BroadcastChannel("aster-account-removal");
 
-    other_tab.postMessage({ user_id: SECOND, erase_contact_keys: false });
+    other_tab.postMessage({
+      user_id: SECOND,
+      erase_contact_keys: false,
+      removed_at: Date.now(),
+    });
     other_tab.close();
 
     await vi.waitFor(() => expect(floor_events).toContain(`end:${SECOND}`));
 
     expect(floor_events).toEqual([`begin:${SECOND}`, `end:${SECOND}`]);
     expect(get_stored_encrypted_vault(SECOND)).not.toBeNull();
+  });
+
+  it("ignores a removal notice older than the account's latest re-add", async () => {
+    store_encrypted_vault(SECOND, "vault_second", "nonce_second");
+    localStorage.setItem(
+      "astermail_accounts_removed",
+      JSON.stringify([SECOND]),
+    );
+    localStorage.setItem(
+      "astermail_accounts_readded",
+      JSON.stringify({ [SECOND]: 2000 }),
+    );
+    floor_events.length = 0;
+
+    const other_tab = new BroadcastChannel("aster-account-removal");
+
+    other_tab.postMessage({
+      user_id: SECOND,
+      erase_contact_keys: false,
+      removed_at: 1000,
+    });
+    other_tab.postMessage({
+      user_id: SECOND,
+      erase_contact_keys: false,
+      removed_at: 3000,
+    });
+    other_tab.close();
+
+    await vi.waitFor(() => expect(floor_events).toContain(`end:${SECOND}`));
+
+    expect(floor_events.filter((e) => e === `begin:${SECOND}`)).toHaveLength(
+      1,
+    );
+    expect(get_stored_encrypted_vault(SECOND)).toBeNull();
+  });
+
+  it("does not keep blocking an account added again while its removal ran", async () => {
+    store_encrypted_vault(SECOND, "vault_second", "nonce_second");
+    localStorage.setItem(
+      "astermail_accounts_removed",
+      JSON.stringify([SECOND]),
+    );
+    delete_hook.run = () => {
+      localStorage.setItem(
+        "astermail_accounts_readded",
+        JSON.stringify({ [SECOND]: 5000 }),
+      );
+    };
+    floor_events.length = 0;
+
+    const other_tab = new BroadcastChannel("aster-account-removal");
+
+    other_tab.postMessage({
+      user_id: SECOND,
+      erase_contact_keys: false,
+      removed_at: 1000,
+    });
+    other_tab.close();
+
+    await vi.waitFor(() => expect(floor_events).toContain(`end:${SECOND}`));
+
+    expect(end_sync_floor_removal).toHaveBeenLastCalledWith(SECOND, {
+      still_removed: false,
+    });
   });
 
   it("deletes only the removed account's saved search index", async () => {

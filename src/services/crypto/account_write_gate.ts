@@ -23,6 +23,7 @@ export const ACCOUNT_REMOVAL_CHANNEL = "aster-account-removal";
 export interface AccountRemovalNotice {
   user_id: string;
   erase_contact_keys: boolean;
+  removed_at: number;
 }
 
 const removal_marks = new Map<string, number>();
@@ -93,11 +94,14 @@ export function end_account_write_block(
   mark(user_id);
 }
 
-export function release_lingering_account_blocks(): void {
-  for (const user_id of [...lingering]) {
-    lingering.delete(user_id);
-    mark(user_id);
-  }
+export function release_account_write_block(user_id: string): void {
+  if (!lingering.delete(user_id)) return;
+
+  mark(user_id);
+}
+
+export function lingering_account_ids(): string[] {
+  return [...lingering];
 }
 
 function open_channel(): BroadcastChannel | null {
@@ -126,10 +130,17 @@ function read_notice(data: unknown): AccountRemovalNotice | null {
   const record = data as Record<string, unknown>;
 
   if (typeof record.user_id !== "string" || !record.user_id) return null;
+  if (
+    typeof record.removed_at !== "number" ||
+    !Number.isFinite(record.removed_at)
+  ) {
+    return null;
+  }
 
   return {
     user_id: record.user_id,
     erase_contact_keys: record.erase_contact_keys === true,
+    removed_at: record.removed_at,
   };
 }
 

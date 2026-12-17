@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { has_vault_in_memory } from "./memory_key_store";
+import { get_vault_owner_id, has_vault_in_memory } from "./memory_key_store";
 import {
   load_storage_write_key_bytes,
   StorageWriteKeyUnavailableError,
@@ -98,6 +98,27 @@ async function stored_counter(
   return stored;
 }
 
+function vault_owner_now(): string | null {
+  try {
+    return get_vault_owner_id();
+  } catch {
+    return null;
+  }
+}
+
+function counter_write_refused(
+  scope: CounterScope,
+  owner: string | null,
+  since: number,
+): boolean {
+  if (owner !== null && scope.uid !== owner) return true;
+
+  return (
+    account_write_refused(owner, since) ||
+    account_write_refused(scope.uid, since)
+  );
+}
+
 async function known_scope(): Promise<CounterScope> {
   const scope = await counter_scope();
 
@@ -161,19 +182,20 @@ export async function raise_sync_counter(
   conversation_id: string,
   sync_version: number,
   since: number = account_write_epoch(),
+  owner: string | null = vault_owner_now(),
 ): Promise<void> {
   if (!Number.isSafeInteger(sync_version)) return;
 
   const scope = await known_scope();
 
-  if (account_write_refused(scope.uid, since)) return;
+  if (counter_write_refused(scope, owner, since)) return;
 
   const current = await stored_counter(scope, prefix, conversation_id).catch(
     () => 0,
   );
 
   if (sync_version <= current) return;
-  if (account_write_refused(scope.uid, since)) return;
+  if (counter_write_refused(scope, owner, since)) return;
 
   await scoped_set(
     prefix,
