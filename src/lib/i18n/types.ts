@@ -291,6 +291,7 @@ export interface SettingsKeywordsTranslations {
   reading_and_conversations: string;
   mark_as_read: string;
   emails_per_page: string;
+  continuous_scrolling: string;
   relative_dates: string;
   show_alias_indicators: string;
   sender_pictures: string;
@@ -4035,6 +4036,8 @@ export interface SettingsTranslations {
   mark_as_read_description: string;
   emails_per_page: string;
   emails_per_page_description: string;
+  continuous_scrolling: string;
+  continuous_scrolling_description: string;
   immediately: string;
   after_1_second: string;
   after_3_seconds: string;
@@ -9465,6 +9468,7 @@ export interface MailTranslations {
   sort_waiting_for_index: string;
   sort_not_with_categories: string;
   sort_only_by_date_here: string;
+  list_load_more_failed: string;
   newest_first: string;
   oldest_first: string;
   views: string;

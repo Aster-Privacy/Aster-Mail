@@ -1459,6 +1459,13 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.emails_per_page_description",
   },
   {
+    id: "continuous_scrolling",
+    label_key: "settings.continuous_scrolling",
+    section: "behavior",
+    crumb_key: "settings.reading_and_conversations",
+    description_key: "settings.continuous_scrolling_description",
+  },
+  {
     id: "relative_dates",
     label_key: "settings.relative_dates",
     section: "behavior",

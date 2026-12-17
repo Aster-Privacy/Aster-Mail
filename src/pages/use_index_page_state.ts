@@ -109,6 +109,11 @@ import {
 } from "@/hooks/email_list_helpers/alias_view";
 import { OAUTH_EXTERNAL_LIMIT_REASON } from "@/lib/external_account_modes";
 import { show_plan_limit_upgrade } from "@/stores/upgrade_store";
+import {
+  request_more_rows,
+  use_more_rows_available,
+  use_pending_next,
+} from "@/components/email/inbox/use_pending_next";
 
 export interface ForwardData {
   sender_name: string;
@@ -520,10 +525,12 @@ export function use_index_page_state() {
     return visible_email_ids.indexOf(active_id);
   }, [popup_email_id, split_email_id, visible_email_ids]);
 
+  const more_rows = use_more_rows_available();
+  const defer_next = use_pending_next(visible_email_ids, location.pathname);
   const can_go_prev = current_email_index > 0;
   const can_go_next =
     current_email_index !== -1 &&
-    current_email_index < visible_email_ids.length - 1;
+    (current_email_index < visible_email_ids.length - 1 || more_rows);
 
   const handle_navigate_prev = useCallback(() => {
     if (can_go_prev) {
@@ -551,10 +558,8 @@ export function use_index_page_state() {
     navigate,
   ]);
 
-  const handle_navigate_next = useCallback(() => {
-    if (can_go_next) {
-      const next_id = visible_email_ids[current_email_index + 1];
-
+  const go_to_message = useCallback(
+    (next_id: string) => {
       if (popup_email_id) {
         set_popup_email_id(next_id);
       } else if (split_email_id) {
@@ -565,17 +570,22 @@ export function use_index_page_state() {
           replace: true,
         });
       }
+    },
+    [popup_email_id, split_email_id, is_mobile, location, navigate],
+  );
+
+  const handle_navigate_next = useCallback(() => {
+    if (current_email_index === -1) return;
+    if (current_email_index < visible_email_ids.length - 1) {
+      go_to_message(visible_email_ids[current_email_index + 1]);
+
+      return;
     }
-  }, [
-    can_go_next,
-    current_email_index,
-    visible_email_ids,
-    popup_email_id,
-    split_email_id,
-    is_mobile,
-    location,
-    navigate,
-  ]);
+
+    const last_id = visible_email_ids[visible_email_ids.length - 1];
+
+    if (last_id && request_more_rows()) defer_next(last_id, go_to_message);
+  }, [current_email_index, visible_email_ids, go_to_message, defer_next]);
 
   const advance_navigate_to = useCallback(
     (id: string) => {
@@ -1602,16 +1612,28 @@ export function use_index_page_state() {
     : null;
 
   const handle_keyboard_next = useCallback(() => {
+    const last_id = visible_email_ids[visible_email_ids.length - 1];
+
     if (has_viewed_email) {
       handle_navigate_next();
     } else if (visible_email_ids.length > 0) {
+      if (
+        focused_index_ref.current === visible_email_ids.length - 1 &&
+        request_more_rows()
+      ) {
+        defer_next(last_id, (next_id) => {
+          const index = visible_email_ids_ref.current.indexOf(next_id);
+
+          if (index !== -1) set_focused_email_index(index);
+        });
+      }
       set_focused_email_index((prev) => {
         if (prev < 0) return 0;
 
         return Math.min(prev + 1, visible_email_ids.length - 1);
       });
     }
-  }, [has_viewed_email, handle_navigate_next, visible_email_ids.length]);
+  }, [has_viewed_email, handle_navigate_next, visible_email_ids, defer_next]);
 
   const handle_keyboard_prev = useCallback(() => {
     if (has_viewed_email) {

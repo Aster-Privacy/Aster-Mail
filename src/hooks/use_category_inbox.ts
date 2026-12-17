@@ -427,9 +427,10 @@ function keep_index_in_step(result: BulkActionResult): BulkActionResult {
 
 export function use_category_inbox(
   active_category: EmailCategory,
-  page: number,
+  requested_page: number,
   enabled: boolean,
   read_filter: ListReadFilter = "all",
+  window_batches = 0,
 ): UseEmailListReturn {
   const { has_keys, user } = use_auth();
   const { preferences } = use_preferences();
@@ -450,11 +451,19 @@ export function use_category_inbox(
     set_thread_grouping(preferences.conversation_grouping !== false);
   }, [preferences.conversation_grouping]);
 
-  const page_size = resolve_effective_page_size(
+  const batch_size = resolve_effective_page_size(
     preferences.inbox_page_size,
     preferences.low_network_mode,
     DEFAULT_PAGE_SIZE,
   );
+  const windowed = window_batches >= 1;
+  const windowed_ref = useRef(windowed);
+
+  windowed_ref.current = windowed;
+  const page = windowed ? 0 : requested_page;
+  const page_size = windowed
+    ? batch_size * Math.floor(window_batches)
+    : batch_size;
 
   const format_options: FormatOptions = useMemo(
     () => ({
@@ -1062,7 +1071,38 @@ export function use_category_inbox(
         pending_retry_ref.current.attempts === 0
           ? ids.filter((id) => !row_store.current.has(id))
           : [];
+      const reuse_known =
+        windowed_ref.current &&
+        silent &&
+        !force &&
+        category_row_cache.owner === owner &&
+        pending_retry_ref.current.attempts === 0;
+      const fetch_ids = reuse_known ? unknown_ids : ids;
+
+      if (reuse_known && fetch_ids.length === 0) {
+        const known = assemble_known_rows(
+          row_store.current,
+          ids,
+          is_representative_unread,
+        );
+
+        if (known) {
+          fetch_settled = true;
+          set_state((prev) =>
+            build_list_state(
+              prev,
+              correct_received_rows(known),
+              total,
+              has_more,
+            ),
+          );
+
+          return true;
+        }
+      }
+
       const arrival_ids =
+        !reuse_known &&
         unknown_ids.length <= MAX_EARLY_ARRIVAL_ROWS &&
         unknown_ids.length < ids.length
           ? unknown_ids
@@ -1098,7 +1138,7 @@ export function use_category_inbox(
           request_ok,
         } = await within_deadline(
           fetch_arrivals_first(
-            ids,
+            fetch_ids,
             arrival_ids,
             (wanted) =>
               fetch_mail_by_ids_reconciled(wanted, format_options, owner),
@@ -1158,7 +1198,17 @@ export function use_category_inbox(
           }
         });
 
-        const grouped = to_rows(fetched);
+        const fresh_rows = to_rows(fetched);
+        const fresh_by_id = new Map(fresh_rows.map((row) => [row.id, row]));
+        const grouped = reuse_known
+          ? correct_received_rows(
+              ids.flatMap((id) => {
+                const row = fresh_by_id.get(id) ?? row_store.current.get(id);
+
+                return row ? [row] : [];
+              }),
+            )
+          : fresh_rows;
         const pending = has_pending_rows(grouped);
         const pruned =
           missing_ids.length > 0 ||
@@ -1340,7 +1390,7 @@ export function use_category_inbox(
           }
           if (cancelled) return;
 
-          const ids = get_page_ids(tab, 0, page_size);
+          const ids = get_page_ids(tab, 0, batch_size);
 
           if (ids.length === 0) continue;
 
@@ -1400,6 +1450,7 @@ export function use_category_inbox(
     read_filter,
     page,
     page_size,
+    batch_size,
     page_variant,
     state.has_initial_load,
     state.is_loading,
@@ -1796,9 +1847,7 @@ export function use_category_inbox(
 
   fetch_page_ref.current = fetch_page;
 
-  const load_more = useCallback(async (): Promise<void> => {
-    return;
-  }, []);
+  const load_more = useCallback(async (): Promise<boolean | null> => null, []);
 
   const {
     toggle_star,

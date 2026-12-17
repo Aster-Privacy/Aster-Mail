@@ -41,6 +41,7 @@ interface HeaderPaginationProps {
   on_page_change?: (page: number) => void;
   on_jump_to_page?: (page: number) => void;
   list_empty?: boolean;
+  continuous?: boolean;
 }
 
 export function HeaderPagination({
@@ -58,6 +59,7 @@ export function HeaderPagination({
   on_page_change,
   on_jump_to_page,
   list_empty = false,
+  continuous = false,
 }: HeaderPaginationProps) {
   const { t } = use_i18n();
 
@@ -66,6 +68,8 @@ export function HeaderPagination({
   }
 
   const is_message_mode = Boolean(on_navigate_prev || on_navigate_next);
+
+  if (continuous && !is_message_mode) return null;
   const total_pages =
     known_total_pages ??
     (page_size > 0 ? Math.ceil(filtered_count / page_size) : 0);
@@ -134,7 +138,7 @@ export function HeaderPagination({
     total_email_count > 0
       ? `${(current_email_index ?? 0) + 1} ${t("common.of")} ${total_email_count}`
       : `${(current_email_index ?? 0) + 1}`;
-  const show_label = !is_message_mode || message_index_known;
+  const show_label = !continuous && (!is_message_mode || message_index_known);
 
   return (
     <div className="hidden select-none md:flex items-center gap-0.5 text-sm text-[var(--text-muted)] ms-1">
