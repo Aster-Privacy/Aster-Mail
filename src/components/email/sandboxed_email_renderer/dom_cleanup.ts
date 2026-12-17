@@ -403,7 +403,9 @@ function collapse_proton_forward(
 function outermost_class_quote(body: Element): Element | null {
   return (
     Array.from(
-      body.querySelectorAll("div.aster_quote, div.gmail_quote, div.yahoo_quoted"),
+      body.querySelectorAll(
+        "div.aster_quote, div.gmail_quote, div.yahoo_quoted",
+      ),
     ).find((el) => !el.parentElement?.closest(NESTING_QUOTE_SELECTOR)) ?? null
   );
 }
@@ -541,6 +543,15 @@ export function collapse_forwarded_content(
 
     return false;
   })();
+
+  if (
+    has_content_before_marker &&
+    !FORWARD_HEADER_RE.test(marker_text.textContent || "")
+  ) {
+    collapse_quoted_replies(doc, t);
+
+    if (body.querySelector(".aster-quote-toggle")) return;
+  }
 
   const to_collapse: Node[] = [marker_block];
   let sib: Node | null = marker_block.nextSibling;
