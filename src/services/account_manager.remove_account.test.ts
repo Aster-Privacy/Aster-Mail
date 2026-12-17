@@ -121,7 +121,7 @@ const { clear_search_snapshots } =
 const { store_encrypted_vault, get_stored_encrypted_vault } =
   await import("@/contexts/auth/session_passphrase");
 
-const { note_opening_claim } = await import(
+const { is_undecided_opening, note_opening_claim } = await import(
   "@/services/crypto/opening_claims"
 );
 const { bootstrap_seen_scope } = await import(
@@ -205,6 +205,60 @@ describe("remove_account", () => {
       "{}",
       true,
     ]);
+
+    store.set(ACCOUNTS_KEY, {
+      accounts: [
+        { id: FIRST, user: { id: FIRST }, added_at: 1 },
+        { id: SECOND, user: { id: SECOND }, added_at: 2 },
+      ],
+      current_account_id: FIRST,
+    });
+    await reload_accounts_from_storage();
+  });
+
+  it("keeps this tab's account stores when another tab's current account is removed", async () => {
+    await reload_accounts_from_storage();
+    key_entries.clear();
+
+    const scopes: Record<string, string> = {};
+
+    for (const account of [FIRST, SECOND]) {
+      vault_state.owner = account;
+      vault_state.vault = { identity_key: `tab_${account}` };
+      scopes[account] = bootstrap_seen_scope(vault_state.vault)!;
+      await note_opening_claim(`message_${account}`, "unknown", "a:b");
+    }
+
+    await remove_account(FIRST);
+
+    expect(
+      localStorage.getItem(`astermail_undecided_openings_${scopes[FIRST]}`),
+    ).toBeNull();
+    expect(
+      localStorage.getItem(`astermail_undecided_openings_${scopes[SECOND]}`),
+    ).toEqual(expect.any(String));
+    expect(is_undecided_opening(`message_${SECOND}`)).toBe(true);
+
+    store.set(ACCOUNTS_KEY, {
+      accounts: [
+        { id: FIRST, user: { id: FIRST }, added_at: 1 },
+        { id: SECOND, user: { id: SECOND }, added_at: 2 },
+      ],
+      current_account_id: FIRST,
+    });
+    await reload_accounts_from_storage();
+  });
+
+  it("drops this tab's held openings when its account is removed while another is current", async () => {
+    await reload_accounts_from_storage();
+
+    vault_state.owner = SECOND;
+    vault_state.vault = { identity_key: `tab_${SECOND}` };
+    await note_opening_claim(`message_${SECOND}`, "unknown", "a:b");
+
+    await remove_account(SECOND);
+
+    expect(is_undecided_opening(`message_${SECOND}`)).toBe(false);
 
     store.set(ACCOUNTS_KEY, {
       accounts: [

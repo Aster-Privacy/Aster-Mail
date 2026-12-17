@@ -217,6 +217,31 @@ describe("undecided openings", () => {
     expect(localStorage.getItem("astermail_undecided_openings")).toBeNull();
   });
 
+  it("carries the shared pre-upgrade openings into every account", async () => {
+    h.vault = { identity_key: "earlier" };
+    const seeding = await open_tab();
+
+    await seeding.note_opening_claim("old", "replayed");
+
+    const scoped = stored_keys();
+
+    expect(scoped).toHaveLength(1);
+    localStorage.setItem(
+      "astermail_undecided_openings",
+      localStorage.getItem(scoped[0])!,
+    );
+    localStorage.removeItem(scoped[0]);
+
+    h.vault = { identity_key: "first" };
+    const claims = await open_tab();
+
+    expect(claims.is_undecided_opening("old")).toBe(true);
+
+    h.vault = { identity_key: "second" };
+
+    expect(claims.is_undecided_opening("old")).toBe(true);
+  });
+
   it("clears the current account's openings", async () => {
     const claims = await open_tab();
 

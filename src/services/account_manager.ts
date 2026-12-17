@@ -1342,6 +1342,18 @@ async function forget_undecided_openings(all: boolean): Promise<void> {
   }
 }
 
+async function tab_vault_belongs_to(account_id: string): Promise<boolean> {
+  try {
+    const { get_vault_owner_id } = await import(
+      "@/services/crypto/memory_key_store"
+    );
+
+    return get_vault_owner_id() === account_id;
+  } catch {
+    return false;
+  }
+}
+
 async function reset_bootstrap_seen_for_switch(): Promise<void> {
   try {
     const { reset_bootstrap_seen_queue } = await import(
@@ -1504,7 +1516,6 @@ export async function remove_account(
 
     return {
       switched_to: next,
-      was_current,
       none_left: data.accounts.length === 0,
     };
   });
@@ -1527,8 +1538,10 @@ export async function remove_account(
     ignore_error("services/account_manager:announce_removal", caught),
   );
 
-  if (outcome.was_current) await reset_bootstrap_seen_for_switch();
-  if (outcome.was_current || outcome.none_left) {
+  const held_here = await tab_vault_belongs_to(account_id);
+
+  if (held_here) await reset_bootstrap_seen_for_switch();
+  if (held_here || outcome.none_left) {
     await forget_undecided_openings(outcome.none_left);
   }
 

@@ -147,12 +147,6 @@ function load_undecided(): string | null {
   if (legacy.length) {
     absorb(legacy);
     write_store(key);
-
-    try {
-      localStorage.removeItem(LEGACY_STORE_KEY);
-    } catch {
-      return key;
-    }
   }
 
   return key;
@@ -244,7 +238,6 @@ export function clear_undecided_openings(): void {
   undecided.clear();
 
   try {
-    localStorage.removeItem(LEGACY_STORE_KEY);
     if (key !== null) localStorage.removeItem(key);
   } catch {
     return;
