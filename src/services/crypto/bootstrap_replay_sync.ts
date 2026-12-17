@@ -37,6 +37,7 @@ import {
 import {
   bootstrap_seen_item_id,
   bootstrap_seen_scope,
+  is_bootstrap_seen_stash_key,
   load_bootstrap_seen_stash,
   recall_bootstrap_seen_secret,
   remember_bootstrap_seen_secret,
@@ -86,6 +87,7 @@ export function reset_bootstrap_seen_queue(): void {
   inflight.clear();
   dropped.clear();
   held.clear();
+  queued_here.clear();
   attempts = 0;
   needs_init = false;
   rekeyed = false;
@@ -95,30 +97,46 @@ export function reset_bootstrap_seen_queue(): void {
 
 function absorb_stash(
   vault: Parameters<typeof bootstrap_seen_scope>[0],
+  refresh = false,
 ): string | null {
   const scope = bootstrap_seen_scope(vault);
 
-  if (scope === null || scope === loaded_scope) return loaded_scope;
-  if (loaded_scope !== null) reset_bootstrap_seen_queue();
+  if (scope === null) return loaded_scope;
+  if (scope === loaded_scope && !refresh) return loaded_scope;
+  if (scope !== loaded_scope && loaded_scope !== null) {
+    reset_bootstrap_seen_queue();
+  }
 
   loaded_scope = scope;
 
   const stash = load_bootstrap_seen_stash(scope);
+  const known = new Set(queued_items().map(bootstrap_seen_item_id));
+  let added = false;
 
-  for (const tag of stash.lost) dropped.add(tag);
+  for (const tag of stash.lost) {
+    if (!dropped.has(tag)) added = true;
+
+    dropped.add(tag);
+  }
 
   for (const item of stash.items) {
     const id = bootstrap_seen_item_id(item);
 
-    if (held.has(id)) continue;
+    if (held.has(id) || known.has(id)) continue;
     if (!queued_here.has(id)) held.set(id, item.tag);
 
+    known.add(id);
     pending.push(item);
+    added = true;
   }
 
-  if (stash.items.length || stash.lost.length) schedule();
+  if (added) schedule();
 
   return scope;
+}
+
+export function absorb_bootstrap_seen_stash(): void {
+  absorb_stash(get_vault_from_memory(), true);
 }
 
 function held_tag(tag: number): boolean {
@@ -205,6 +223,10 @@ export function stash_bootstrap_seen(): void {
 
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", stash_bootstrap_seen);
+  window.addEventListener("focus", absorb_bootstrap_seen_stash);
+  window.addEventListener("storage", (event) => {
+    if (is_bootstrap_seen_stash_key(event.key)) absorb_bootstrap_seen_stash();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") stash_bootstrap_seen();
   });
@@ -285,18 +307,33 @@ export function flush_bootstrap_replay(): Promise<boolean> {
   return next;
 }
 
+async function flush_account(): Promise<string | null> {
+  try {
+    const { get_current_account_id } = await import(
+      "@/services/account_manager"
+    );
+
+    return await get_current_account_id();
+  } catch {
+    return null;
+  }
+}
+
 async function write_queue(): Promise<boolean> {
   if (timer !== null) {
     clearTimeout(timer);
     timer = null;
   }
 
-  absorb_stash(get_vault_from_memory());
+  absorb_stash(get_vault_from_memory(), true);
 
   if (pending.length === 0 && dropped.size === 0 && !needs_init) return true;
 
   const started = epoch;
   const scope = loaded_scope;
+  const account = await flush_account();
+
+  if (epoch !== started) return false;
   const batch = pending.splice(0, pending.length);
   const lost = [...dropped];
 
@@ -320,9 +357,15 @@ async function write_queue(): Promise<boolean> {
         lost,
         fallback,
       );
+
+      if (epoch !== started || account !== (await flush_account())) {
+        return null;
+      }
+
       const result = await write_vault_merged({
         next: { ...vault, bootstrap_seen: next },
         base: vault,
+        user_id: account ?? undefined,
       });
 
       if (result.status !== "written") return null;

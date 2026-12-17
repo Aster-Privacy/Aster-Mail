@@ -127,6 +127,30 @@ describe("remove_account", () => {
     });
   });
 
+  it("forgets undecided openings once the last account is removed", async () => {
+    await reload_accounts_from_storage();
+    localStorage.setItem("astermail_undecided_openings_0011223344556677", "[]");
+    localStorage.setItem("astermail_undecided_openings", "[]");
+
+    await remove_account(SECOND);
+    await remove_account(FIRST);
+
+    expect(
+      Object.keys(localStorage).filter((key) =>
+        key.startsWith("astermail_undecided_openings"),
+      ),
+    ).toEqual([]);
+
+    store.set(ACCOUNTS_KEY, {
+      accounts: [
+        { id: FIRST, user: { id: FIRST }, added_at: 1 },
+        { id: SECOND, user: { id: SECOND }, added_at: 2 },
+      ],
+      current_account_id: FIRST,
+    });
+    await reload_accounts_from_storage();
+  });
+
   it("wipes the stored vault and password for the removed account only", async () => {
     store_encrypted_vault(FIRST, "vault_first", "nonce_first");
     store_encrypted_vault(SECOND, "vault_second", "nonce_second");

@@ -35,6 +35,10 @@ const MAX_STASHED_ITEMS = 1024;
 const KEY_PART = /^[0-9a-f]{14}$/;
 const MESSAGE_PART = /^(?:[0-9a-f]{2}){7,64}$/;
 
+export function is_bootstrap_seen_stash_key(key: string | null): boolean {
+  return key !== null && key.startsWith(STASH_STORE_PREFIX);
+}
+
 export function bootstrap_seen_scope(
   vault: { ratchet_identity_public?: string; identity_key?: string } | null,
 ): string | null {
