@@ -45,6 +45,7 @@ import { SimpleToast } from "@/components/toast/simple_toast";
 import { KeyTrustChangePrompt } from "@/components/compose/key_trust_change_prompt";
 import { KeptContactKeysPrompt } from "@/components/common/kept_contact_keys_prompt";
 import { SharedGrantPrompt } from "@/components/settings/billing/shared_grant_prompt";
+import { KeyPublishPrompt } from "@/components/crypto/key_publish_prompt";
 import { SessionPasswordPrompt } from "@/components/crypto/session_password_prompt";
 import { GuardApprovalHost } from "@/components/guard/guard_approval_sheet";
 import { TotpRequirementWarmup } from "@/hooks/use_totp_required";
@@ -947,6 +948,7 @@ function MobileApp() {
         <SharedGrantPrompt />
         <SessionPasswordPrompt />
         <KeptContactKeysPrompt />
+        <KeyPublishPrompt />
         <ErrorBoundary fallback={null}>
           <GuardApprovalHost show_rescue_banner />
           <TotpRequirementWarmup />

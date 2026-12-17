@@ -129,6 +129,7 @@ export async function generate_identity_keypair(
   name: string,
   email: string,
   passphrase: string,
+  date?: Date,
 ): Promise<KeyPair> {
   const entropy_test = generate_random_bytes(1024);
   const entropy_check = verify_entropy_quality(entropy_test);
@@ -153,6 +154,7 @@ export async function generate_identity_keypair(
     })),
     passphrase,
     format: "armored",
+    ...(date ? { date } : {}),
   });
 
   const public_key_obj = await openpgp.readKey({ armoredKey: publicKey });

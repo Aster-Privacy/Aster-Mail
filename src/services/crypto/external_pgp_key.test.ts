@@ -40,6 +40,8 @@ const h = vi.hoisted(() => ({
   on_challenge: null as null | (() => void),
   on_put: null as null | (() => void),
   verifying: true,
+  prompts: [] as string[],
+  declines: false,
 }));
 
 vi.mock("@/services/crypto/storage_write_key", () => ({
@@ -104,6 +106,11 @@ vi.mock("@/services/api/client", () => ({
 import { api_client } from "@/services/api/client";
 import { reset_pgp_decrypt_pool } from "@/workers/pgp_decrypt_pool";
 import {
+  KEY_PUBLISH_DECLINED,
+  KEY_PUBLISH_NO_PROMPT,
+  register_key_publish_prompt,
+} from "@/services/crypto/key_publish_step_up";
+import {
   clear_external_pgp_key,
   delete_external_key,
   export_external_public_key,
@@ -120,6 +127,7 @@ import {
 
 let first_armored: string;
 let second_armored: string;
+let unregister_prompt: () => void = () => undefined;
 
 async function make_armored(): Promise<string> {
   const { privateKey } = await openpgp.generateKey({
@@ -157,6 +165,13 @@ beforeEach(() => {
   h.on_challenge = null;
   h.on_put = null;
   h.verifying = true;
+  h.prompts = [];
+  h.declines = false;
+  unregister_prompt = register_key_publish_prompt(async (purpose, submit) => {
+    h.prompts.push(purpose);
+    if (h.declines) return;
+    await submit({ password_hash: "hash-1", totp_code: "123456" });
+  });
   vi.mocked(api_client.put).mockClear();
   vi.mocked(api_client.post).mockClear();
   vi.mocked(api_client.delete).mockClear();
@@ -165,6 +180,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  unregister_prompt();
   vi.restoreAllMocks();
 });
 
@@ -584,5 +600,95 @@ describe("submitting a revocation for the stored key", () => {
 
     expect(await submit_external_key_revocation(encode(public_only))).toBeNull();
     expect(api_client.put).not.toHaveBeenCalled();
+  });
+});
+
+describe("publishing an external key", () => {
+  function publish_bodies(): unknown[] {
+    return vi
+      .mocked(api_client.post)
+      .mock.calls.filter(([url]) => String(url).endsWith("/publish"))
+      .map(([, body]) => body);
+  }
+
+  async function uploaded(): Promise<void> {
+    expect((await upload_external_key(await prepare(first_armored))).ok).toBe(
+      true,
+    );
+    vi.mocked(api_client.post).mockClear();
+  }
+
+  function refuse_once(server_code: string): void {
+    vi.mocked(api_client.post).mockImplementationOnce(
+      async () =>
+        ({ error: "Confirm your password", server_code, status: 403 }) as never,
+    );
+  }
+
+  it("publishes without a prompt while the server accepts the session", async () => {
+    await uploaded();
+
+    expect((await set_external_key_published(true)).ok).toBe(true);
+    expect(h.prompts).toEqual([]);
+    expect(publish_bodies()).toEqual([{ publish: true }]);
+  });
+
+  it("asks once refused and sends the proof with the request", async () => {
+    await uploaded();
+    refuse_once("STEP_UP_REQUIRED");
+
+    expect((await set_external_key_published(true)).ok).toBe(true);
+    expect(h.prompts).toEqual(["external_publish"]);
+    expect(publish_bodies()).toEqual([
+      { publish: true },
+      { publish: true, password_hash: "hash-1", totp_code: "123456" },
+    ]);
+    expect(get_external_key_state().record?.published).toBe(true);
+  });
+
+  it("stays unpublished when the password prompt is closed", async () => {
+    await uploaded();
+    refuse_once("STEP_UP_REQUIRED");
+    h.declines = true;
+
+    expect(await set_external_key_published(true)).toEqual({
+      ok: false,
+      code: KEY_PUBLISH_DECLINED,
+    });
+    expect(publish_bodies()).toEqual([{ publish: true }]);
+    expect(get_external_key_state().record?.published).toBe(false);
+  });
+
+  it("stays unpublished when no prompt is available", async () => {
+    await uploaded();
+    refuse_once("STEP_UP_REQUIRED");
+    unregister_prompt();
+
+    expect(await set_external_key_published(true)).toEqual({
+      ok: false,
+      code: KEY_PUBLISH_NO_PROMPT,
+    });
+    expect(get_external_key_state().record?.published).toBe(false);
+  });
+
+  it("keeps the key unpublished when the password is wrong", async () => {
+    await uploaded();
+    refuse_once("STEP_UP_REQUIRED");
+    refuse_once("INVALID_CREDENTIALS");
+
+    expect((await set_external_key_published(true)).ok).toBe(false);
+    expect(publish_bodies()).toHaveLength(2);
+    expect(get_external_key_state().record?.published).toBe(false);
+  });
+
+  it("unpublishes without asking for the password", async () => {
+    await uploaded();
+    await set_external_key_published(true);
+    h.prompts = [];
+    vi.mocked(api_client.post).mockClear();
+
+    expect((await set_external_key_published(false)).ok).toBe(true);
+    expect(h.prompts).toEqual([]);
+    expect(publish_bodies()).toEqual([{ publish: false }]);
   });
 });

@@ -20,8 +20,10 @@
 //
 import type {
   EncryptedVault,
+  KeyPair,
   PgpKeyData,
 } from "@/services/crypto/key_manager_core";
+import type { ReauthProof } from "@/services/api/step_up";
 
 import { user_facing_error } from "@/utils/user_facing_error";
 import {
@@ -29,6 +31,7 @@ import {
   prepare_pgp_key_data,
   encrypt_vault,
 } from "@/services/crypto/key_manager";
+import { api_client } from "@/services/api/client";
 import { update_vault, republish_pgp_key } from "@/services/api/key_rotation";
 import {
   get_vault_from_memory,
@@ -37,24 +40,80 @@ import {
   MASTER_KEY_VAULT_FORMAT,
 } from "@/services/crypto/memory_key_store";
 import { with_vault_write_lock } from "@/services/crypto/vault_write_lock";
-import { begin_gated_vault_write } from "@/services/crypto/gated_vault_write";
+import {
+  begin_gated_vault_write,
+  type GatedVaultWrite,
+} from "@/services/crypto/gated_vault_write";
 import {
   session_password_needed,
   with_session_password,
 } from "@/services/crypto/session_password_access";
 import { get_current_account } from "@/services/account_manager";
+import {
+  is_step_up_refusal,
+  with_key_publish_proof,
+  type KeyPublishAttempt,
+} from "@/services/crypto/key_publish_step_up";
+import { renewal_key_date } from "@/services/crypto/renewal_key_date";
 import { ignore_error } from "@/lib/ignore_error";
 import {
   MAX_PREVIOUS_KEYS,
   PreviousKeysFullError,
   ensure_previous_keys_fit,
 } from "@/services/crypto/identity_key_materials";
+import { unlock_private_key } from "@/services/crypto/key_manager_pgp_unlocked_cache";
+import { load_openpgp } from "@/services/crypto/openpgp_loader";
+import { is_known_bad_key } from "@/services/crypto/pgp_key_policy";
+import {
+  identity_addresses_missing_from_key,
+  identity_key_needs_renewal,
+} from "@/services/pgp_uid_service";
 
 let rekey_in_progress = false;
 
 export interface RekeyBuild {
   new_vault: EncryptedVault;
   pgp_key_data: PgpKeyData;
+  secret_key: string;
+}
+
+async function find_prepared_key(
+  vault: EncryptedVault,
+  password: string,
+  user_email: string,
+): Promise<KeyPair | null> {
+  const fingerprint = vault.pending_rekey_fingerprint;
+
+  if (!fingerprint) return null;
+
+  const openpgp = await load_openpgp();
+
+  for (const secret_key of vault.previous_keys ?? []) {
+    try {
+      const key = await openpgp.readPrivateKey({ armoredKey: secret_key });
+
+      if (key.getFingerprint().toUpperCase() !== fingerprint) continue;
+      if (
+        key.isDecrypted() ||
+        is_known_bad_key(key) ||
+        identity_addresses_missing_from_key(key, user_email, "").length > 0 ||
+        (await identity_key_needs_renewal(
+          key,
+          new Date(Math.max(Date.now(), key.getCreationTime().getTime())),
+        ))
+      ) {
+        continue;
+      }
+
+      await unlock_private_key(secret_key, password);
+
+      return { public_key: key.toPublic().armor(), secret_key, fingerprint };
+    } catch {
+      continue;
+    }
+  }
+
+  return null;
 }
 
 export async function build_pgp_rekey(
@@ -63,6 +122,16 @@ export async function build_pgp_rekey(
   user_email: string,
   user_name: string,
 ): Promise<RekeyBuild> {
+  const prepared = await find_prepared_key(current_vault, password, user_email);
+
+  if (prepared) {
+    return {
+      new_vault: current_vault,
+      pgp_key_data: await prepare_pgp_key_data(prepared, password),
+      secret_key: prepared.secret_key,
+    };
+  }
+
   const existing_previous = current_vault.previous_keys ?? [];
 
   if (existing_previous.length >= MAX_PREVIOUS_KEYS) {
@@ -73,6 +142,7 @@ export async function build_pgp_rekey(
     user_name,
     user_email,
     password,
+    await renewal_key_date(current_vault),
   );
 
   const deduped = ensure_previous_keys_fit([
@@ -80,14 +150,54 @@ export async function build_pgp_rekey(
     ...existing_previous.filter((k) => k !== new_keypair.secret_key),
   ]);
 
+  const pgp_key_data = await prepare_pgp_key_data(new_keypair, password);
+
   const new_vault: EncryptedVault = {
     ...current_vault,
     previous_keys: deduped,
+    pending_rekey_fingerprint: pgp_key_data.fingerprint,
   };
 
-  const pgp_key_data = await prepare_pgp_key_data(new_keypair, password);
+  return { new_vault, pgp_key_data, secret_key: new_keypair.secret_key };
+}
 
-  return { new_vault, pgp_key_data };
+async function save_vault(
+  next: EncryptedVault,
+  base: EncryptedVault,
+  password: string,
+  user_id: string | undefined,
+): ReturnType<typeof update_vault> {
+  const { encrypted_vault, vault_nonce } = await encrypt_vault(next, password);
+
+  return update_vault(
+    encrypted_vault,
+    vault_nonce,
+    base.data_kek ? MASTER_KEY_VAULT_FORMAT : next.vault_format,
+    user_id,
+    true,
+    next,
+    base,
+  );
+}
+
+async function clear_pending_rekey(
+  vault: EncryptedVault,
+  password: string,
+  user_id: string | undefined,
+): Promise<EncryptedVault> {
+  const cleared = { ...vault };
+
+  delete cleared.pending_rekey_fingerprint;
+
+  try {
+    const saved = await save_vault(cleared, vault, password, user_id);
+
+    return saved.success ? (saved.vault ?? cleared) : vault;
+  } catch (caught) {
+    ignore_error("services/pgp_rekey_service:clear_pending_rekey", caught);
+
+    return vault;
+  }
 }
 
 export interface RekeyResult {
@@ -95,6 +205,7 @@ export interface RekeyResult {
   error?: string;
   new_vault?: EncryptedVault;
   fingerprint?: string;
+  step_up_refused?: boolean;
 }
 
 export async function perform_pgp_rekey(
@@ -102,29 +213,22 @@ export async function perform_pgp_rekey(
   password: string,
   user_email: string,
   user_name: string,
+  proof?: ReauthProof,
 ): Promise<RekeyResult> {
   try {
-    const { new_vault, pgp_key_data } = await build_pgp_rekey(
+    const { new_vault, pgp_key_data, secret_key } = await build_pgp_rekey(
       current_vault,
       password,
       user_email,
       user_name,
     );
 
-    const { encrypted_vault, vault_nonce } = await encrypt_vault(
-      new_vault,
-      password,
-    );
-
-    const current_account = await get_current_account();
-    const vault_saved = await update_vault(
-      encrypted_vault,
-      vault_nonce,
-      current_vault.data_kek ? MASTER_KEY_VAULT_FORMAT : new_vault.vault_format,
-      current_account?.user?.id,
-      true,
+    const user_id = (await get_current_account())?.user?.id;
+    const vault_saved = await save_vault(
       new_vault,
       current_vault,
+      password,
+      user_id,
     );
 
     if (!vault_saved.success) {
@@ -134,20 +238,32 @@ export async function perform_pgp_rekey(
       };
     }
 
+    const saved_vault = vault_saved.vault ?? new_vault;
+
+    if (
+      !saved_vault.previous_keys?.includes(secret_key) ||
+      (await get_current_account())?.user?.id !== user_id
+    ) {
+      return { success: false, error: "Failed to persist vault" };
+    }
+
     const published = await republish_pgp_key(
       pgp_key_data as unknown as Record<string, unknown>,
+      proof,
     );
 
     if (published.error || !published.data?.success) {
       return {
         success: false,
         error: published.error ?? "Failed to republish key",
+        new_vault: saved_vault,
+        step_up_refused: is_step_up_refusal(published),
       };
     }
 
     return {
       success: true,
-      new_vault,
+      new_vault: await clear_pending_rekey(saved_vault, password, user_id),
       fingerprint: published.data.fingerprint,
     };
   } catch (error) {
@@ -156,6 +272,28 @@ export async function perform_pgp_rekey(
       error: user_facing_error(error, "Unknown re-key error"),
     };
   }
+}
+
+async function with_synced_vault(
+  run: (vault: EncryptedVault, passphrase: string) => Promise<boolean>,
+): Promise<boolean> {
+  return with_vault_write_lock(async () => {
+    const { sync_vault_with_server } =
+      await import("@/services/crypto/ensure_ratchet_keys");
+    const freshness = await sync_vault_with_server();
+
+    if (freshness.status === "unverified") return false;
+
+    const vault =
+      freshness.status === "adopted"
+        ? freshness.vault
+        : get_vault_from_memory();
+    const passphrase = get_raw_passphrase_from_memory();
+
+    if (!vault || !passphrase) return false;
+
+    return run(vault, passphrase);
+  });
 }
 
 export async function rekey_pgp_if_needed(
@@ -185,47 +323,126 @@ export async function rekey_pgp_if_needed(
   const vault_gate = begin_gated_vault_write(owner_user_id);
 
   try {
-    return await with_vault_write_lock(async () => {
-      const { sync_vault_with_server } = await import(
-        "@/services/crypto/ensure_ratchet_keys"
-      );
-      const freshness = await sync_vault_with_server();
+    const outcome = await with_key_publish_proof<boolean>(
+      "identity_renewal",
+      async (proof) => {
+        let attempt: KeyPublishAttempt<boolean> = {
+          status: "finished",
+          value: false,
+        };
 
-      if (freshness.status === "unverified") return false;
+        await with_synced_vault(async (vault, passphrase) => {
+          if (vault_gate.refused()) return false;
+          attempt = await renew_identity_key(
+            vault,
+            passphrase,
+            user_email,
+            user_name,
+            vault_gate,
+            proof,
+          );
 
-      const vault =
-        freshness.status === "adopted"
-          ? freshness.vault
-          : get_vault_from_memory();
-      const passphrase = get_raw_passphrase_from_memory();
+          return true;
+        });
 
-      if (!vault || !passphrase) return false;
+        return attempt;
+      },
+      {
+        key: "pgp_rekey",
+        job: () => rekey_pgp_if_needed(user_email, user_name),
+      },
+    );
 
-      const result = await perform_pgp_rekey(
-        vault,
-        passphrase,
-        user_email,
-        user_name || user_email,
-      );
-
-      if (!result.success || !result.new_vault) return false;
-      if (!(await vault_gate.adopt(result.new_vault, passphrase))) return false;
-
-      const { upload_prekey_bundle } = await import(
-        "@/services/crypto/ratchet_manager"
-      );
-
-      await upload_prekey_bundle(result.new_vault, owner_user_id).catch((caught) =>
-        ignore_error("services/pgp_rekey_service:rekey_pgp_if_needed", caught),
-      );
-
-      return true;
-    });
+    return outcome.status === "finished" && outcome.value;
   } catch (caught) {
     ignore_error("services/pgp_rekey_service:rekey_pgp_if_needed", caught);
 
     return false;
   } finally {
     rekey_in_progress = false;
+  }
+}
+
+async function renew_identity_key(
+  vault: EncryptedVault,
+  passphrase: string,
+  user_email: string,
+  user_name: string | null,
+  vault_gate: GatedVaultWrite,
+  proof: ReauthProof | undefined,
+): Promise<KeyPublishAttempt<boolean>> {
+  const result = await perform_pgp_rekey(
+    vault,
+    passphrase,
+    user_email,
+    user_name || user_email,
+    proof,
+  );
+  const adopted =
+    !!result.new_vault &&
+    (await vault_gate.adopt(result.new_vault, passphrase));
+
+  if (!adopted || !result.new_vault)
+    return { status: "finished", value: false };
+  if (result.step_up_refused) return { status: "step_up_refused" };
+  if (!result.success) return { status: "finished", value: false };
+
+  const { upload_prekey_bundle } =
+    await import("@/services/crypto/ratchet_manager");
+
+  await upload_prekey_bundle(
+    result.new_vault,
+    get_vault_owner_id() ?? undefined,
+  ).catch((caught) =>
+    ignore_error("services/pgp_rekey_service:rekey_pgp_if_needed", caught),
+  );
+
+  return { status: "finished", value: true };
+}
+
+async function published_fingerprint(): Promise<string | null> {
+  const published = await api_client.get<{ public_key_armored?: string }>(
+    "/crypto/v1/encryption/pgp-key",
+  );
+
+  if (!published.data?.public_key_armored) return null;
+
+  const openpgp = await load_openpgp();
+  const key = await openpgp.readKey({
+    armoredKey: published.data.public_key_armored,
+  });
+
+  return key.getFingerprint().toUpperCase();
+}
+
+export async function settle_pending_rekey(): Promise<void> {
+  if (!get_vault_from_memory()?.pending_rekey_fingerprint) return;
+  if (!get_raw_passphrase_from_memory()) {
+    if (!session_password_needed()) return;
+
+    await with_session_password(settle_pending_rekey, {
+      interactive: false,
+      defer_key: "pgp_rekey_settle",
+    });
+
+    return;
+  }
+
+  const owner_user_id = get_vault_owner_id();
+
+  if (!owner_user_id) return;
+
+  try {
+    await with_synced_vault(async (vault, passphrase) => {
+      const pending = vault.pending_rekey_fingerprint;
+
+      if (!pending || (await published_fingerprint()) !== pending) return false;
+
+      await clear_pending_rekey(vault, passphrase, owner_user_id);
+
+      return true;
+    });
+  } catch (caught) {
+    ignore_error("services/pgp_rekey_service:settle_pending_rekey", caught);
   }
 }

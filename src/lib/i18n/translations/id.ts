@@ -12749,6 +12749,11 @@ export const id: Translations = {
       "Anda sudah memiliki kunci yang diimpor. Untuk menggunakan kunci lain, ganti kunci yang ada.",
 
     external_key_error_generic: "Terjadi kesalahan. Coba lagi.",
+    key_publish_step_up_title: "Konfirmasi kata sandi Anda",
+    key_publish_step_up_renewal_description: "Kunci enkripsi Anda telah diperbarui. Untuk memublikasikan kunci baru agar orang lain dapat mengirimi Anda email terenkripsi, masukkan kata sandi Anda.",
+    key_publish_step_up_external_description: "Untuk memublikasikan kunci Anda agar orang lain dapat menemukannya, masukkan kata sandi Anda.",
+    key_publish_step_up_confirm: "Publikasikan kunci",
+    external_key_error_step_up: "Untuk memublikasikan kunci Anda, konfirmasi kata sandi Anda lalu coba lagi.",
     external_key_error_file_too_large:
       "File ini lebih besar dari 1 MB. Pilih file yang hanya berisi kunci Anda.",
     external_key_error_rsa_too_large:

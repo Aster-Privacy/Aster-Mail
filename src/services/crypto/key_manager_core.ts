@@ -185,6 +185,7 @@ export interface EncryptedVault {
   data_kek_random?: boolean;
   storage_rekey?: StorageRekeyState;
   identity_rotation_pending?: boolean;
+  pending_rekey_fingerprint?: string;
   server_known_kek_ids?: string[];
   server_known_swept_ids?: string[];
   pending_retire_kek_ids?: string[];

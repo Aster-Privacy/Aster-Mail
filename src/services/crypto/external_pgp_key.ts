@@ -20,6 +20,7 @@
 //
 import type { PrivateKey } from "openpgp";
 import type { ApiResponse } from "@/services/api/client/helpers";
+import type { ReauthProof } from "@/services/api/step_up";
 
 import { api_client } from "@/services/api/client";
 import { get_account_key_capabilities } from "@/services/api/account_key";
@@ -52,6 +53,12 @@ import {
   write_cached_external_key,
 } from "@/services/crypto/external_pgp_cache";
 import { reset_pgp_decrypt_pool } from "@/workers/pgp_decrypt_pool";
+import {
+  KEY_PUBLISH_DECLINED,
+  KEY_PUBLISH_NO_PROMPT,
+  is_step_up_refusal,
+  with_key_publish_proof,
+} from "@/services/crypto/key_publish_step_up";
 
 export const EXTERNAL_PGP_ENDPOINT = "/crypto/v1/keys/pgp/external";
 
@@ -799,12 +806,40 @@ export async function replace_external_key(
 export async function set_external_key_published(
   publish: boolean,
 ): Promise<external_key_action_result> {
+  if (!publish) return send_external_publish(false);
+
+  const outcome = await with_key_publish_proof<external_key_action_result>(
+    "external_publish",
+    async (proof) => {
+      const result = await send_external_publish(true, proof);
+
+      return !result.ok && is_step_up_refusal({ code: result.code })
+        ? { status: "step_up_refused" as const }
+        : { status: "finished" as const, value: result };
+    },
+  );
+
+  if (outcome.status === "finished") return outcome.value;
+
+  return {
+    ok: false,
+    code:
+      outcome.status === "declined"
+        ? KEY_PUBLISH_DECLINED
+        : KEY_PUBLISH_NO_PROMPT,
+  };
+}
+
+async function send_external_publish(
+  publish: boolean,
+  proof?: ReauthProof,
+): Promise<external_key_action_result> {
   const user_id = current_owner();
   const data_kek_b64 = current_data_kek();
   const current = state.record;
   const response = await api_client.post<unknown>(
     `${EXTERNAL_PGP_ENDPOINT}/publish`,
-    { publish },
+    proof ? { publish, ...proof } : { publish },
   );
 
   if (response.error) return failure(response);
