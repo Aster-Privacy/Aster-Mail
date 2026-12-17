@@ -47,6 +47,7 @@ import { IslandDivider } from "@aster/ui";
 import { cn } from "@/lib/utils";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_auth } from "@/contexts/auth/use_auth_hook";
+import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { show_toast } from "@/components/toast/simple_toast";
 import { fetch_attachment_records } from "@/services/attachment_preview_cache";
 import {
@@ -298,6 +299,7 @@ export function CalendarInviteCard({
 }: CalendarInviteCardProps) {
   const { t, language } = use_i18n();
   const { user } = use_auth();
+  const send_owner = use_send_owner_snapshot(user?.id);
   const self_email = (user?.email ?? "").trim().toLowerCase();
   const self_name = user?.display_name ?? null;
   const account_id = user?.id ?? "";
@@ -810,6 +812,7 @@ export function CalendarInviteCard({
             },
             sender: identity.sender,
             response: next,
+            owner_account_id: send_owner(),
             t,
             language,
           }).catch(() => false);

@@ -881,6 +881,30 @@ export const ko = {
     email_sent: "이메일 전송됨.",
     undo_send_already_sent: "실행 취소하지 못했습니다. 이미 전송되었습니다.",
     undo_send_failed: "실행 취소하지 못했습니다. 다시 시도하세요.",
+    draft_held_for_account:
+      "이 임시 보관 메일은 다른 계정에 속합니다. 저장하려면 해당 계정으로 다시 전환하세요.",
+    undo_send_other_account:
+      "이 메일을 실행 취소하려면 보낸 계정으로 다시 전환하세요.",
+    scheduled_edit_other_account:
+      "이 예약 메시지를 편집하려면 예약한 계정으로 다시 전환하세요.",
+    undo_send_held_for_account:
+      "메일이 전송되지 않았습니다. 작성한 계정으로 다시 전환하면 다시 열립니다.",
+    send_now_other_account:
+      "이 메일을 지금 보내려면 작성한 계정으로 다시 전환하세요.",
+    draft_account_unknown:
+      "이 임시 보관 메일이 어느 계정에 속하는지 알 수 없어 저장되지 않았습니다. 닫기 전에 메일 내용을 복사하세요.",
+    send_reopened_on_switch:
+      "계정을 전환하여 메시지가 전송되지 않았습니다. 검토 후 보낼 수 있도록 다시 열었습니다.",
+    send_lost_on_switch:
+      "계정을 전환할 때 보내던 메시지가 취소되었으며 Aster가 이를 다시 열 수 없었습니다.",
+    undo_send_opens_in_mailbox:
+      "메시지가 전송되지 않았습니다. Aster가 가능한 한 빨리 다시 엽니다.",
+    send_kept_as_draft:
+      "계정을 전환하는 중이어서 메시지가 전송되지 않았습니다. 임시 보관함 상태로 열려 있으니 잠시 후에 보낼 수 있습니다.",
+    held_send_attachments_missing:
+      "메시지가 다시 열렸지만 첨부 파일을 유지하지 못했습니다. 보내기 전에 다시 추가하세요.",
+    undo_send_account_unknown:
+      "메시지가 전송되지 않았습니다. Aster가 어느 계정의 메시지인지 알 수 없어 다시 열 수 없었습니다.",
     undo_send_failed_offline: "실행 취소하지 못했습니다. 연결을 확인하세요.",
     undo_send_too_late: "이 메시지는 이미 전송되어 취소할 수 없습니다.",
     email_sent_successfully: "이메일이 성공적으로 전송되었습니다",

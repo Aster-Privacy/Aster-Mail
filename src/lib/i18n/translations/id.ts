@@ -609,6 +609,30 @@ const common_id_additional = {
   email_sent: "Email terkirim.",
   undo_send_already_sent: "Gagal membatalkan pengiriman. Email sudah terkirim.",
   undo_send_failed: "Gagal membatalkan pengiriman. Coba lagi.",
+  draft_held_for_account:
+    "Draf ini milik akun lain. Beralih kembali ke akun tersebut untuk menyimpannya.",
+  undo_send_other_account:
+    "Untuk membatalkan pesan ini, beralih kembali ke akun yang mengirimnya.",
+  scheduled_edit_other_account:
+    "Untuk mengedit pesan terjadwal ini, beralih kembali ke akun yang menjadwalkannya.",
+  undo_send_held_for_account:
+    "Pesan tidak terkirim. Pesan akan terbuka lagi saat Anda beralih kembali ke akun yang menulisnya.",
+  send_now_other_account:
+    "Untuk mengirim pesan ini sekarang, beralih kembali ke akun yang menulisnya.",
+  draft_account_unknown:
+    "Aster tidak dapat mengetahui akun pemilik draf ini, jadi draf tidak disimpan. Salin pesan Anda sebelum menutupnya.",
+  send_reopened_on_switch:
+    "Pesan Anda tidak terkirim karena Anda beralih akun. Pesan dibuka kembali agar Anda dapat meninjau dan mengirimnya.",
+  send_lost_on_switch:
+    "Pesan yang sedang Anda kirim dibatalkan saat Anda beralih akun, dan Aster tidak dapat membukanya kembali.",
+  undo_send_opens_in_mailbox:
+    "Pesan Anda tidak terkirim. Aster akan membukanya lagi secepat mungkin.",
+  send_kept_as_draft:
+    "Pesan Anda tidak terkirim karena akun Anda masih beralih. Pesan tetap terbuka sebagai draf, sehingga Anda dapat mengirimnya sebentar lagi.",
+  held_send_attachments_missing:
+    "Pesan Anda terbuka kembali, tetapi lampirannya tidak dapat disimpan. Tambahkan lagi sebelum Anda mengirimnya.",
+  undo_send_account_unknown:
+    "Pesan Anda tidak terkirim. Aster tidak dapat mengetahui akun pemiliknya, jadi pesan tidak dapat dibuka kembali.",
   undo_send_failed_offline:
     "Gagal membatalkan pengiriman. Periksa koneksi Anda.",
   undo_send_too_late:

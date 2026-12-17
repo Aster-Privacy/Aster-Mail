@@ -32,6 +32,8 @@ import {
   type OriginalEmail,
 } from "@/services/mail_actions";
 import { use_auth } from "@/contexts/auth_context";
+import { refuse_send_for_owner } from "@/services/compose_owner";
+import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { use_preferences } from "@/contexts/preferences_context";
 import {
   build_send_fingerprint,
@@ -72,6 +74,7 @@ export function EmailReplySection({
   const { t } = use_i18n();
   const spellcheck = use_compose_spellcheck();
   const { user } = use_auth();
+  const send_owner = use_send_owner_snapshot(user?.id);
   const { preferences } = use_preferences();
   const { default_signature, get_formatted_signature } = use_signatures();
   const [show_emoji_picker, set_show_emoji_picker] = useState(false);
@@ -142,6 +145,14 @@ export function EmailReplySection({
 
     if (now - last_send_time_ref.current < 2000) return;
 
+    const owner_refusal = refuse_send_for_owner(send_owner());
+
+    if (owner_refusal) {
+      show_toast(owner_refusal, "info");
+
+      return;
+    }
+
     const send_fingerprint = build_send_fingerprint(
       [email.sender.email],
       email.subject,
@@ -186,6 +197,7 @@ export function EmailReplySection({
         original,
         message: message_with_signature,
         require_encryption: preferences.require_encryption === true,
+        owner_account_id: send_owner(),
       },
       {
         on_complete: () => {
@@ -234,6 +246,7 @@ export function EmailReplySection({
     preferences.show_aster_branding,
     set_reply_text,
     set_show_reply_menu,
+    send_owner,
     t,
   ]);
 

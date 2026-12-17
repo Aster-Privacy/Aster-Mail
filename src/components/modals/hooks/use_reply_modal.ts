@@ -123,6 +123,11 @@ import {
   prompt_attachment_upgrade,
 } from "@/services/attachment_rejection";
 import { send_via_external_account } from "@/services/api/external_accounts";
+import {
+  draft_save_refused,
+  refuse_send_for_owner,
+} from "@/services/compose_owner";
+import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { prepare_external_account_send } from "@/components/compose/external_account_send_content";
 import {
   editor_plain_text,
@@ -135,10 +140,7 @@ import { read_file_bytes } from "@/lib/read_file_bytes";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
-import {
-  QUOTE_IMAGE_WAIT_MS,
-  settle_within,
-} from "@/lib/quoted_inline_images";
+import { QUOTE_IMAGE_WAIT_MS, settle_within } from "@/lib/quoted_inline_images";
 import {
   find_locked_expiry_feature,
   prompt_expiry_upgrade,
@@ -428,6 +430,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     is_sender_pending,
     is_open,
   );
+  const send_owner = use_send_owner_snapshot(user?.id, is_open);
 
   const handle_send = useCallback(async () => {
     const now = Date.now();
@@ -445,6 +448,14 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
     if (!reply_message.trim()) {
       set_error_message(t("common.empty_body_error"));
+
+      return;
+    }
+
+    const opened_owner_refusal = refuse_send_for_owner(send_owner());
+
+    if (opened_owner_refusal) {
+      show_toast(opened_owner_refusal, "info");
 
       return;
     }
@@ -590,6 +601,19 @@ export function use_reply_modal(props: UseReplyModalProps) {
       resolve_placement,
     );
 
+    const late_owner_refusal = refuse_send_for_owner(send_owner());
+
+    if (late_owner_refusal) {
+      is_sending_ref.current = false;
+      send_lock_started_at_ref.current = 0;
+      last_send_time_ref.current = 0;
+      forget_send(send_fingerprint);
+      set_error_message(late_owner_refusal);
+      set_is_sending(false);
+
+      return;
+    }
+
     if (selected_sender?.type === "external" && selected_sender.address_hash) {
       const subject = build_reply_subject(
         original_subject,
@@ -685,8 +709,11 @@ export function use_reply_modal(props: UseReplyModalProps) {
     let attempt = 0;
     let attempt_reported = false;
     let kept_draft_id: string | null = null;
+    const failed_reply_owner = send_owner();
 
     const keep_failed_reply = async (): Promise<string | null> => {
+      if (draft_save_refused(failed_reply_owner)) return null;
+
       const draft_vault = get_vault_from_memory();
 
       if (!draft_vault) return null;
@@ -714,6 +741,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
           original_email_id,
           undefined,
           handed_off_thread_token,
+          failed_reply_owner,
         );
       } catch {
         saved = null;
@@ -878,6 +906,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
       queued_id?: string;
       thread_token?: string;
       is_server_queued?: boolean;
+      owner_refused?: boolean;
     }) => {
       if (result.success && result.queued_id) {
         const reply_thread_token =
@@ -946,6 +975,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
               : undefined,
             optimistic_id: bubble_token ? reply_id : undefined,
             thread_token: reply_thread_token || undefined,
+            owner_account_id: send_owner() ?? undefined,
           });
         }
 
@@ -976,7 +1006,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
       set_error_message(result.error ?? null);
       last_send_time_ref.current = 0;
       forget_send(send_fingerprint);
-      void save_thread_draft(reply_message);
+      if (!result.owner_refused) void save_thread_draft(reply_message);
     };
 
     const run_attempt = async () => {
@@ -1004,6 +1034,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
           is_plain_text: is_plain_text_mode,
           priority: outgoing_priority(priority),
           lock_scope,
+          owner_account_id: send_owner(),
         },
         callbacks,
         delay_ms,
@@ -1081,6 +1112,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     reply_from_mismatch,
     is_sender_pending,
     wait_for_sender,
+    send_owner,
   ]);
 
   const schedule_gate_pending_ref = useRef(false);
@@ -1089,6 +1121,14 @@ export function use_reply_modal(props: UseReplyModalProps) {
     if (schedule_gate_pending_ref.current || is_sending_ref.current) return;
 
     if (!reply_message.trim() || !user || !vault || !scheduled_time) return;
+
+    const scheduled_owner_refusal = refuse_send_for_owner(send_owner());
+
+    if (scheduled_owner_refusal) {
+      show_toast(scheduled_owner_refusal, "info");
+
+      return;
+    }
 
     if (attachments.length > 0) {
       set_error_message(t("common.scheduled_no_attachments"));
@@ -1262,6 +1302,17 @@ export function use_reply_modal(props: UseReplyModalProps) {
         : {}),
     };
 
+    const late_scheduled_refusal = refuse_send_for_owner(send_owner());
+
+    if (late_scheduled_refusal) {
+      set_error_message(late_scheduled_refusal);
+      set_is_scheduling(false);
+      is_sending_ref.current = false;
+      send_lock_started_at_ref.current = 0;
+
+      return;
+    }
+
     try {
       const response = await create_scheduled_email(vault, content, {
         sender_alias_hash: scheduled_alias?.address_hash,
@@ -1308,6 +1359,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     user,
     vault,
     scheduled_time,
+    send_owner,
     selected_sender,
     commit_pending_recipient_inputs,
     inputs,

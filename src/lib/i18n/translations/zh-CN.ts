@@ -747,6 +747,30 @@ export const zh_CN = {
     email_sent: "邮件已发送。",
     undo_send_already_sent: "撤销失败。邮件已发送。",
     undo_send_failed: "撤销失败。请重试。",
+    draft_held_for_account:
+      "此草稿属于另一个帐户。请切换回该帐户以保存它。",
+    undo_send_other_account:
+      "要撤销此邮件，请切换回发送它的帐户。",
+    scheduled_edit_other_account:
+      "要编辑这封定时邮件，请切换回安排它的账户。",
+    undo_send_held_for_account:
+      "邮件未发送。切换回撰写它的帐户后，它会重新打开。",
+    send_now_other_account:
+      "要立即发送此邮件，请切换回撰写它的帐户。",
+    draft_account_unknown:
+      "Aster 无法确定此草稿属于哪个帐户，因此未保存。请在关闭前复制你的邮件内容。",
+    send_reopened_on_switch:
+      "由于你切换了账户，邮件未发送。邮件已重新打开，你可以检查后发送。",
+    send_lost_on_switch:
+      "切换账户时，一封正在发送的邮件已被取消，Aster 无法重新打开它。",
+    undo_send_opens_in_mailbox:
+      "你的邮件未发送。Aster 会尽快再次打开它。",
+    send_kept_as_draft:
+      "由于账户仍在切换，你的邮件未发送。它会作为草稿保持打开，你稍后即可发送。",
+    held_send_attachments_missing:
+      "邮件已重新打开，但无法保留其附件。请在发送前重新添加附件。",
+    undo_send_account_unknown:
+      "邮件未发送。Aster 无法确定它属于哪个账户，因此无法重新打开。",
     undo_send_failed_offline: "撤销失败。请检查网络连接。",
     undo_send_too_late: "此邮件已发送，无法撤回。",
     email_sent_successfully: "邮件发送成功",

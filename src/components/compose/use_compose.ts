@@ -62,6 +62,7 @@ import {
 } from "@/hooks/use_ghost_mode";
 import { use_ghost_sender_binding } from "@/hooks/use_ghost_sender_binding";
 import { type UndoSendEvent } from "@/hooks/use_undo_send";
+import { confirm_restored_compose } from "@/hooks/restored_compose_tickets";
 import { use_i18n } from "@/lib/i18n/context";
 import { fetch_my_badges } from "@/services/api/user";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -1048,6 +1049,7 @@ export function use_compose({
         edit_draft.draft_type || "new",
         edit_draft.reply_to_id,
         edit_draft.forward_from_id,
+        edit_draft.restore_owner,
       );
       if (session_storage_key) {
         draft_manager.set_context_owner(
@@ -1478,6 +1480,22 @@ export function use_compose({
     handle_send,
     handle_scheduled_send,
   ]);
+
+  const restore_key = edit_draft?.restore_key;
+  const restore_owner = edit_draft?.restore_owner;
+  const close_ref = useRef(on_close);
+
+  close_ref.current = on_close;
+
+  useEffect(() => {
+    if (confirm_restored_compose(restore_key, restore_owner)) return;
+
+    if (draft_context_id_ref.current) {
+      draft_manager.clear_context(draft_context_id_ref.current);
+      draft_context_id_ref.current = null;
+    }
+    close_ref.current();
+  }, [restore_key, restore_owner]);
 
   useEffect(() => {
     const handle_undo_event = (event: CustomEvent<UndoSendEvent>) => {

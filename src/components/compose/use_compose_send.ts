@@ -18,10 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import {
-  outgoing_priority,
-  type MailPriority,
-} from "@/services/mail_priority";
+import { outgoing_priority, type MailPriority } from "@/services/mail_priority";
 import type { DecryptedContact } from "@/types/contacts";
 import type { SenderOption } from "@/hooks/use_sender_aliases";
 
@@ -96,6 +93,11 @@ import {
 } from "@/services/key_trust_consent";
 import { carries_files } from "@/services/outgoing_files";
 import { save_failed_send_as_draft } from "@/components/compose/compose_failed_send_draft";
+import {
+  capture_send_owner,
+  refuse_send_for_owner,
+} from "@/services/compose_owner";
+import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import { sanitize_header_value } from "@/services/pgp_protected_mime";
 import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
@@ -190,6 +192,7 @@ export function use_compose_send({
   });
   const { limits, is_feature_locked } = use_plan_limits();
 
+  const opened_owner = use_send_owner_snapshot(user?.id);
   const [queued_email_id, set_queued_email_id] = useState<string | null>(null);
   const [is_sending, set_is_sending] = useState(false);
   const lane_viewer = useId();
@@ -246,19 +249,23 @@ export function use_compose_send({
     async (
       failed: FailedSendData,
       kept_draft: { id: string; version: number } | null,
+      owner_account_id: string | null,
     ) => {
       if (!vault) return;
 
-      const { saved } = await save_failed_send_as_draft(
+      const { saved, held } = await save_failed_send_as_draft(
         draft_manager,
         vault,
         failed,
         kept_draft,
         edit_draft,
         is_plain_text,
+        owner_account_id ?? undefined,
       );
 
-      if (!saved) {
+      if (held) {
+        show_toast(t("common.draft_held_for_account"), "info");
+      } else if (!saved) {
         show_toast(t("common.failed_to_save"), "error");
       }
     },
@@ -302,6 +309,12 @@ export function use_compose_send({
   );
 
   const handle_send = useCallback(async () => {
+    const send_owner = capture_send_owner(
+      draft_manager,
+      draft_context_id_ref.current,
+      opened_owner(),
+    );
+
     if (
       !can_acquire_send_lock(
         {
@@ -321,6 +334,14 @@ export function use_compose_send({
 
     if (!user) {
       show_toast(t("errors.session_expired_send"), "error");
+
+      return;
+    }
+
+    const owner_refusal = refuse_send_for_owner(send_owner);
+
+    if (owner_refusal) {
+      show_toast(owner_refusal, "info");
 
       return;
     }
@@ -569,6 +590,7 @@ export function use_compose_send({
       if (!open_context || open_context.is_deleted) return;
 
       let kept = false;
+      let held = false;
 
       try {
         const result = await draft_manager.save_draft(
@@ -590,11 +612,14 @@ export function use_compose_send({
         );
 
         kept = result.success;
+        held = result.held === true;
       } catch {
         kept = false;
       }
 
-      if (!kept) {
+      if (held) {
+        show_toast(t("common.draft_held_for_account"), "info");
+      } else if (!kept) {
         show_toast(t("common.save_failed"), "error");
       }
     };
@@ -767,6 +792,7 @@ export function use_compose_send({
       };
       const ctx: SendActionContext = {
         ...base_ctx,
+        send_owner,
         reset_form: () => {
           release_compose();
           base_ctx.reset_form();
@@ -787,6 +813,7 @@ export function use_compose_send({
           return restore_failed_send_to_drafts(
             failed,
             draft_deleted ? null : kept_draft,
+            send_owner,
           );
         },
         get_kept_draft: () => {
@@ -815,10 +842,7 @@ export function use_compose_send({
       };
 
       if (selected_sender?.type === "external") {
-        const sent = await execute_external_account_email_send(
-          ctx,
-          email_data,
-        );
+        const sent = await execute_external_account_email_send(ctx, email_data);
 
         if (sent) {
           await confirm_draft_deleted();
@@ -1047,6 +1071,7 @@ export function use_compose_send({
     lock_scope,
     limits,
     is_feature_locked,
+    opened_owner,
     t,
   ]);
 
@@ -1076,6 +1101,19 @@ export function use_compose_send({
       !scheduled_time
     )
       return;
+
+    const scheduled_owner = capture_send_owner(
+      draft_manager,
+      draft_context_id_ref.current,
+      opened_owner(),
+    );
+    const scheduled_owner_refusal = refuse_send_for_owner(scheduled_owner);
+
+    if (scheduled_owner_refusal) {
+      show_toast(scheduled_owner_refusal, "info");
+
+      return;
+    }
 
     if (is_sender_pending?.()) {
       show_toast(t("common.loading"), "info");
@@ -1268,6 +1306,17 @@ export function use_compose_send({
       );
     }
 
+    const late_owner_refusal = refuse_send_for_owner(scheduled_owner);
+
+    if (late_owner_refusal) {
+      show_toast(late_owner_refusal, "info");
+      set_is_scheduling(false);
+      is_sending_ref.current = false;
+      send_lock_started_at_ref.current = 0;
+
+      return;
+    }
+
     try {
       const response = await create_scheduled_email(vault, content, {
         sender_alias_hash:
@@ -1349,6 +1398,7 @@ export function use_compose_send({
     expires_at,
     expiry_password,
     is_plain_text,
+    opened_owner,
     t,
   ]);
 

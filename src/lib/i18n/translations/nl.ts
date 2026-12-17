@@ -831,6 +831,30 @@ export const nl = {
     email_sent: "E-mail verzonden.",
     undo_send_already_sent: "Ongedaan maken mislukt. Al verzonden.",
     undo_send_failed: "Ongedaan maken mislukt. Probeer het opnieuw.",
+    draft_held_for_account:
+      "Dit concept hoort bij een ander account. Schakel terug naar dat account om het op te slaan.",
+    undo_send_other_account:
+      "Schakel terug naar het account dat dit bericht heeft verzonden om het ongedaan te maken.",
+    scheduled_edit_other_account:
+      "Als je dit ingeplande bericht wilt bewerken, schakel je terug naar het account dat het heeft ingepland.",
+    undo_send_held_for_account:
+      "Het bericht is niet verzonden. Het wordt opnieuw geopend wanneer je terugschakelt naar het account dat het heeft geschreven.",
+    send_now_other_account:
+      "Schakel terug naar het account dat dit bericht heeft geschreven om het nu te verzenden.",
+    draft_account_unknown:
+      "Aster kan niet bepalen bij welk account dit concept hoort, dus het is niet opgeslagen. Kopieer je bericht voordat je het sluit.",
+    send_reopened_on_switch:
+      "Je bericht is niet verzonden omdat je van account bent gewisseld. Het is opnieuw geopend zodat je het kunt controleren en verzenden.",
+    send_lost_on_switch:
+      "Een bericht dat je aan het verzenden was, is geannuleerd toen je van account wisselde, en Aster kon het niet opnieuw openen.",
+    undo_send_opens_in_mailbox:
+      "Je bericht is niet verzonden. Aster opent het opnieuw zodra dat kan.",
+    send_kept_as_draft:
+      "Je bericht is niet verzonden omdat je account nog wordt gewisseld. Het blijft open als concept, zodat je het zo meteen kunt verzenden.",
+    held_send_attachments_missing:
+      "Je bericht is weer geopend, maar de bijlagen konden niet worden bewaard. Voeg ze opnieuw toe voordat je het verzendt.",
+    undo_send_account_unknown:
+      "Je bericht is niet verzonden. Aster kan niet bepalen bij welk account het hoort, dus het kon niet opnieuw worden geopend.",
     undo_send_failed_offline:
       "Ongedaan maken mislukt. Controleer je verbinding.",
     undo_send_too_late:

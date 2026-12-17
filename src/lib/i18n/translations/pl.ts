@@ -852,6 +852,30 @@ export const pl = {
     email_sent: "E-mail wysłany.",
     undo_send_already_sent: "Nie udało się cofnąć. Już wysłano.",
     undo_send_failed: "Nie udało się cofnąć. Spróbuj ponownie.",
+    draft_held_for_account:
+      "Ta wersja robocza należy do innego konta. Przełącz się z powrotem na to konto, aby ją zapisać.",
+    undo_send_other_account:
+      "Aby cofnąć tę wiadomość, przełącz się z powrotem na konto, z którego została wysłana.",
+    scheduled_edit_other_account:
+      "Aby edytować tę zaplanowaną wiadomość, przełącz się z powrotem na konto, które ją zaplanowało.",
+    undo_send_held_for_account:
+      "Wiadomość nie została wysłana. Otworzy się ponownie po powrocie na konto, na którym została napisana.",
+    send_now_other_account:
+      "Aby wysłać tę wiadomość teraz, przełącz się z powrotem na konto, na którym została napisana.",
+    draft_account_unknown:
+      "Aster nie może ustalić, do którego konta należy ta wersja robocza, więc nie została zapisana. Skopiuj wiadomość przed jej zamknięciem.",
+    send_reopened_on_switch:
+      "Wiadomość nie została wysłana, ponieważ przełączono konto. Otwarto ją ponownie, aby można ją było sprawdzić i wysłać.",
+    send_lost_on_switch:
+      "Wysyłana wiadomość została anulowana podczas przełączania konta, a Aster nie mógł jej ponownie otworzyć.",
+    undo_send_opens_in_mailbox:
+      "Twoja wiadomość nie została wysłana. Aster otworzy ją ponownie, gdy tylko będzie to możliwe.",
+    send_kept_as_draft:
+      "Twoja wiadomość nie została wysłana, ponieważ konto jest nadal przełączane. Pozostaje otwarta jako wersja robocza, więc możesz ją wysłać za chwilę.",
+    held_send_attachments_missing:
+      "Wiadomość została ponownie otwarta, ale nie udało się zachować załączników. Dodaj je ponownie przed wysłaniem.",
+    undo_send_account_unknown:
+      "Wiadomość nie została wysłana. Aster nie może ustalić, do którego konta należy, więc nie można jej ponownie otworzyć.",
     undo_send_failed_offline: "Nie udało się cofnąć. Sprawdź połączenie.",
     undo_send_too_late:
       "Ta wiadomość została już wysłana i nie można jej wycofać.",

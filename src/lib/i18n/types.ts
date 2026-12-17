@@ -2004,6 +2004,18 @@ export interface CommonTranslations {
   email_sent: string;
   undo_send_already_sent: string;
   undo_send_failed: string;
+  draft_held_for_account: string;
+  undo_send_other_account: string;
+  scheduled_edit_other_account: string;
+  undo_send_held_for_account: string;
+  send_now_other_account: string;
+  draft_account_unknown: string;
+  send_reopened_on_switch: string;
+  send_lost_on_switch: string;
+  undo_send_opens_in_mailbox: string;
+  send_kept_as_draft: string;
+  held_send_attachments_missing: string;
+  undo_send_account_unknown: string;
   undo_send_failed_offline: string;
   undo_send_too_late: string;
   email_sent_successfully: string;

@@ -136,6 +136,8 @@ import { use_sender_signature } from "@/hooks/use_sender_signature";
 import { use_ghost_mode } from "@/hooks/use_ghost_mode";
 import { use_ghost_sender_binding } from "@/hooks/use_ghost_sender_binding";
 import { send_via_external_account } from "@/services/api/external_accounts";
+import { refuse_send_for_owner } from "@/services/compose_owner";
+import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { list_attachments } from "@/services/api/attachments";
 import {
   decrypt_attachment_meta,
@@ -864,6 +866,7 @@ export function use_forward_modal({
     is_sender_pending,
     is_open,
   );
+  const send_owner = use_send_owner_snapshot(user?.id, is_open);
 
   const handle_forward = useCallback(async () => {
     if (
@@ -876,6 +879,14 @@ export function use_forward_modal({
       )
     )
       return;
+
+    const owner_refusal = refuse_send_for_owner(send_owner());
+
+    if (owner_refusal) {
+      show_toast(owner_refusal, "info");
+
+      return;
+    }
 
     if (has_invalid_pending_recipient(inputs)) {
       set_error_message(t("common.please_enter_valid_email"));
@@ -1082,6 +1093,7 @@ export function use_forward_modal({
     );
     let handed_off = false;
     const failed_draft = failed_draft_ref.current;
+    const failed_forward_owner = send_owner();
     const keep_failed_forward = async (): Promise<boolean> => {
       if (!vault) return false;
 
@@ -1102,11 +1114,13 @@ export function use_forward_modal({
         },
         failed_draft.draft,
         { draft_type: "forward", forward_from_id: fwd_mail_id || undefined },
+        false,
+        failed_forward_owner,
       ).catch(() => ({ saved: false, draft: null }));
 
       if (kept.draft) failed_draft.draft = kept.draft;
 
-      return kept.saved;
+      return kept.saved || ("held" in kept && kept.held === true);
     };
 
     const result = await send_forward(
@@ -1127,6 +1141,7 @@ export function use_forward_modal({
         is_plain_text: is_plain_text_mode,
         priority: outgoing_priority(priority),
         lock_scope,
+        owner_account_id: send_owner(),
       },
       {
         lane_viewer,
@@ -1226,6 +1241,7 @@ export function use_forward_modal({
           server_queue_id: result.is_server_queued
             ? result.queued_id
             : undefined,
+          owner_account_id: send_owner() ?? undefined,
         });
       }
 
@@ -1235,7 +1251,10 @@ export function use_forward_modal({
       send_lock_started_at_ref.current = 0;
       set_error_message(result.error ?? null);
       set_is_sending(false);
-      if (result.error) {
+      if (
+        result.error &&
+        !("owner_refused" in result && result.owner_refused)
+      ) {
         void keep_failed_forward().then((kept) => {
           if (!kept) show_toast(t("common.failed_to_save"), "error");
         });
@@ -1276,6 +1295,7 @@ export function use_forward_modal({
     attachment_session,
     is_sender_pending,
     wait_for_sender,
+    send_owner,
   ]);
 
   forward_send_ref.current = handle_forward;
@@ -1286,6 +1306,14 @@ export function use_forward_modal({
     if (schedule_gate_pending_ref.current || is_sending_ref.current) return;
 
     if (!user || !vault || !scheduled_time) return;
+
+    const scheduled_owner_refusal = refuse_send_for_owner(send_owner());
+
+    if (scheduled_owner_refusal) {
+      show_toast(scheduled_owner_refusal, "info");
+
+      return;
+    }
 
     if (has_invalid_pending_recipient(inputs)) {
       set_error_message(t("common.please_enter_valid_email"));
@@ -1404,6 +1432,7 @@ export function use_forward_modal({
     const scheduled_body =
       scheduled_message + get_aster_footer(t, preferences.show_aster_branding);
     const failed_draft = failed_draft_ref.current;
+    const failed_schedule_owner = send_owner();
     const keep_failed_schedule = async (): Promise<void> => {
       const kept = await save_failed_send_as_draft(
         draft_manager,
@@ -1422,6 +1451,8 @@ export function use_forward_modal({
           forward_from_id:
             original_mail_id_ref.current || original_mail_id || undefined,
         },
+        false,
+        failed_schedule_owner,
       ).catch(() => ({ saved: false, draft: null }));
 
       if (kept.draft) failed_draft.draft = kept.draft;
@@ -1446,6 +1477,17 @@ export function use_forward_modal({
           }
         : {}),
     };
+
+    const late_scheduled_refusal = refuse_send_for_owner(send_owner());
+
+    if (late_scheduled_refusal) {
+      set_error_message(late_scheduled_refusal);
+      set_is_scheduling(false);
+      is_sending_ref.current = false;
+      send_lock_started_at_ref.current = 0;
+
+      return;
+    }
 
     try {
       const response = await create_scheduled_email(vault, content, {
@@ -1510,6 +1552,7 @@ export function use_forward_modal({
     attachment_session,
     is_sender_pending,
     wait_for_sender,
+    send_owner,
   ]);
 
   forward_scheduled_ref.current = handle_scheduled_send;

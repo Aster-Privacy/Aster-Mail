@@ -737,6 +737,30 @@ export const pt_br = {
     email_sent: "E-mail enviado.",
     undo_send_already_sent: "Não foi possível desfazer. Já enviado.",
     undo_send_failed: "Não foi possível desfazer. Tente novamente.",
+    draft_held_for_account:
+      "Este rascunho pertence a outra conta. Volte para essa conta para salvá-lo.",
+    undo_send_other_account:
+      "Para desfazer esta mensagem, volte para a conta que a enviou.",
+    scheduled_edit_other_account:
+      "Para editar esta mensagem agendada, volte para a conta que a agendou.",
+    undo_send_held_for_account:
+      "A mensagem não foi enviada. Ela será reaberta quando você voltar para a conta que a escreveu.",
+    send_now_other_account:
+      "Para enviar esta mensagem agora, volte para a conta que a escreveu.",
+    draft_account_unknown:
+      "O Aster não consegue identificar a qual conta este rascunho pertence, então ele não foi salvo. Copie sua mensagem antes de fechá-la.",
+    send_reopened_on_switch:
+      "Sua mensagem não foi enviada porque você trocou de conta. Ela foi aberta novamente para que você possa revisá-la e enviá-la.",
+    send_lost_on_switch:
+      "Uma mensagem que você estava enviando foi cancelada quando você trocou de conta, e o Aster não conseguiu reabri-la.",
+    undo_send_opens_in_mailbox:
+      "Sua mensagem não foi enviada. O Aster vai abri-la de novo assim que possível.",
+    send_kept_as_draft:
+      "Sua mensagem não foi enviada porque sua conta ainda está sendo trocada. Ela continua aberta como rascunho para você enviar em instantes.",
+    held_send_attachments_missing:
+      "Sua mensagem foi reaberta, mas os anexos não puderam ser mantidos. Adicione-os novamente antes de enviar.",
+    undo_send_account_unknown:
+      "Sua mensagem não foi enviada. O Aster não consegue identificar a qual conta ela pertence, então não foi possível reabri-la.",
     undo_send_failed_offline:
       "Não foi possível desfazer. Verifique sua conexão.",
     undo_send_too_late:

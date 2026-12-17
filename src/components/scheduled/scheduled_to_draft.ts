@@ -32,6 +32,7 @@ import {
 } from "@/hooks/mail_events";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import { get_active_translations } from "@/lib/i18n/translations";
+import { draft_save_refused } from "@/services/compose_owner";
 
 export type ScheduledToDraftResult =
   { data: DraftClickData } | { error: string | undefined };
@@ -39,10 +40,17 @@ export type ScheduledToDraftResult =
 export async function scheduled_to_draft(
   email: ScheduledEmailWithContent,
   vault: EncryptedVault,
+  owner_account_id?: string | null,
 ): Promise<ScheduledToDraftResult> {
   if (email.content_verified === false) {
     return { error: get_active_translations().errors.scheduled_unverifiable };
   }
+
+  const owner = owner_account_id ?? null;
+  const refused_error =
+    get_active_translations().common.scheduled_edit_other_account;
+
+  if (draft_save_refused(owner)) return { error: refused_error };
 
   const { content } = email;
   const is_reply = Boolean(
@@ -69,7 +77,10 @@ export async function scheduled_to_draft(
     content.reply_to_id,
     undefined,
     content.thread_id,
+    owner,
   );
+
+  if (created.owner_refused) return { error: refused_error };
 
   if (created.error || !created.data) {
     return { error: created.error };

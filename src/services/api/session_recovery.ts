@@ -30,6 +30,7 @@ export function is_session_failure(response: ApiResponse<unknown>): boolean {
 
 export async function with_session_recovery<T>(
   run: () => Promise<ApiResponse<T>>,
+  may_retry: () => boolean = () => true,
 ): Promise<ApiResponse<T>> {
   const first = await run();
 
@@ -43,7 +44,7 @@ export async function with_session_recovery<T>(
     recovered = false;
   }
 
-  if (!recovered) return first;
+  if (!recovered || !may_retry()) return first;
 
   return run();
 }

@@ -82,6 +82,16 @@ vi.mock("@/services/category_index", () => ({
     calls.push(`category_index:${id}`);
   },
 }));
+vi.mock("@/hooks/use_undo_send", () => ({
+  drop_account_undo_state: async (id: string) => {
+    calls.push(`held_sends:${id}`);
+  },
+}));
+vi.mock("@/services/crypto/encrypted_drafts", () => ({
+  draft_manager: {
+    drop_account_holds: (id: string) => calls.push(`held_drafts:${id}`),
+  },
+}));
 vi.mock("@/services/app_lock_store", () => ({
   clear_app_lock_config: (id: string) => calls.push(`app_lock:${id}`),
   clear_session_unlock: (id: string) => calls.push(`unlock:${id}`),
@@ -166,6 +176,23 @@ describe("pending sign-out", () => {
     expect(calls).toContain("keep_floor:acct-a");
     expect(calls.some((call) => call.startsWith("switch:"))).toBe(false);
     expect(localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBeNull();
+  });
+
+  it("drops a signed out account's held composes after its caches", async () => {
+    mark_sign_out_pending({
+      kind: "account",
+      account_id: "acct-a",
+      survivor_id: "acct-b",
+    });
+
+    expect(await finish_pending_sign_out()).toBe(true);
+    expect(calls).toEqual(
+      expect.arrayContaining(["held_drafts:acct-a", "held_sends:acct-a"]),
+    );
+    expect(calls).not.toContain("held_sends:acct-b");
+    expect(calls.indexOf("caches:acct-a")).toBeLessThan(
+      calls.indexOf("held_sends:acct-a"),
+    );
   });
 
   it("treats an unreadable marker as a full wipe", () => {

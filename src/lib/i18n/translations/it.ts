@@ -850,6 +850,30 @@ export const it = {
     email_sent: "Email inviata.",
     undo_send_already_sent: "Annullamento non riuscito. Già inviato.",
     undo_send_failed: "Annullamento non riuscito. Riprova.",
+    draft_held_for_account:
+      "Questa bozza appartiene a un altro account. Torna a quell’account per salvarla.",
+    undo_send_other_account:
+      "Per annullare questo messaggio, torna all’account che lo ha inviato.",
+    scheduled_edit_other_account:
+      "Per modificare questo messaggio programmato, torna all'account che lo ha programmato.",
+    undo_send_held_for_account:
+      "Il messaggio non è stato inviato. Si riaprirà quando tornerai all’account che lo ha scritto.",
+    send_now_other_account:
+      "Per inviare ora questo messaggio, torna all’account che lo ha scritto.",
+    draft_account_unknown:
+      "Aster non riesce a capire a quale account appartiene questa bozza, quindi non è stata salvata. Copia il messaggio prima di chiuderlo.",
+    send_reopened_on_switch:
+      "Il messaggio non è stato inviato perché hai cambiato account. È di nuovo aperto, così puoi controllarlo e inviarlo.",
+    send_lost_on_switch:
+      "Un messaggio che stavi inviando è stato annullato quando hai cambiato account e Aster non è riuscito a riaprirlo.",
+    undo_send_opens_in_mailbox:
+      "Il tuo messaggio non è stato inviato. Aster lo riaprirà appena possibile.",
+    send_kept_as_draft:
+      "Il tuo messaggio non è stato inviato perché il cambio di account è ancora in corso. Resta aperto come bozza, così puoi inviarlo tra poco.",
+    held_send_attachments_missing:
+      "Il messaggio è di nuovo aperto, ma non è stato possibile conservare gli allegati. Aggiungili di nuovo prima di inviarlo.",
+    undo_send_account_unknown:
+      "Il messaggio non è stato inviato. Aster non riesce a capire a quale account appartiene, quindi non è stato possibile riaprirlo.",
     undo_send_failed_offline:
       "Annullamento non riuscito. Controlla la connessione.",
     undo_send_too_late:

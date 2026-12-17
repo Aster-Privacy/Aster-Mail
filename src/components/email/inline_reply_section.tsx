@@ -34,6 +34,11 @@ import {
   type OriginalEmail,
 } from "@/services/mail_actions";
 import { use_auth } from "@/contexts/auth_context";
+import {
+  draft_save_refused,
+  refuse_send_for_owner,
+} from "@/services/compose_owner";
+import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { use_preferences } from "@/contexts/preferences_context";
 import {
   build_send_fingerprint,
@@ -128,6 +133,13 @@ export const InlineReplySection = forwardRef<
   const { t } = use_i18n();
   const spellcheck = use_compose_spellcheck();
   const { user } = use_auth();
+  const send_owner = use_send_owner_snapshot(user?.id, is_visible);
+  const draft_owner_ref = useRef<string | null>(null);
+  const visible_send_owner = send_owner();
+
+  if (is_visible && visible_send_owner) {
+    draft_owner_ref.current = visible_send_owner;
+  }
   const { preferences } = use_preferences();
   const { default_signature, get_formatted_signature } = use_signatures();
   const reduce_motion = use_should_reduce_motion();
@@ -239,6 +251,10 @@ export const InlineReplySection = forwardRef<
       if (!thread_token || !text.trim()) return;
       if (has_sent_ref.current) return;
 
+      const draft_owner = draft_owner_ref.current;
+
+      if (draft_save_refused(draft_owner)) return;
+
       const vault = get_vault_from_memory();
 
       if (!vault) return;
@@ -267,6 +283,7 @@ export const InlineReplySection = forwardRef<
             email_id,
             undefined,
             thread_token,
+            draft_owner,
           );
 
         let result = await push_update(draft_version);
@@ -275,6 +292,8 @@ export const InlineReplySection = forwardRef<
           set_draft_version(result.data.version);
           result = await push_update(result.data.version);
         }
+
+        if (result.owner_refused) return;
 
         is_draft_missing = result.code === "NOT_FOUND";
 
@@ -303,6 +322,7 @@ export const InlineReplySection = forwardRef<
           email_id,
           undefined,
           thread_token,
+          draft_owner,
         );
 
         if (result.data) {
@@ -443,6 +463,14 @@ export const InlineReplySection = forwardRef<
 
     if (now - last_send_time_ref.current < 2000) return;
 
+    const owner_refusal = refuse_send_for_owner(send_owner());
+
+    if (owner_refusal) {
+      show_toast(owner_refusal, "info");
+
+      return;
+    }
+
     const send_fingerprint = build_send_fingerprint(
       [sender_email],
       subject,
@@ -515,6 +543,7 @@ export const InlineReplySection = forwardRef<
         thread_token,
         original_email_id: email_id,
         require_encryption: preferences.require_encryption === true,
+        owner_account_id: send_owner(),
       },
       {
         on_complete: (sent_id?: string) => {
@@ -626,6 +655,7 @@ export const InlineReplySection = forwardRef<
     on_close,
     on_sending_start,
     on_sending_end,
+    send_owner,
     t,
   ]);
 

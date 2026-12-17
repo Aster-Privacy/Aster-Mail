@@ -745,6 +745,30 @@ export const de = {
     email_sent: "E-Mail gesendet.",
     undo_send_already_sent: "Rückgängig fehlgeschlagen. Bereits gesendet.",
     undo_send_failed: "Rückgängig fehlgeschlagen. Versuchen Sie es erneut.",
+    draft_held_for_account:
+      "Dieser Entwurf gehört zu einem anderen Konto. Wechseln Sie zurück zu diesem Konto, um ihn zu speichern.",
+    undo_send_other_account:
+      "Um diese Nachricht rückgängig zu machen, wechseln Sie zurück zu dem Konto, das sie gesendet hat.",
+    scheduled_edit_other_account:
+      "Um diese geplante Nachricht zu bearbeiten, wechseln Sie zurück zu dem Konto, das sie geplant hat.",
+    undo_send_held_for_account:
+      "Die Nachricht wurde nicht gesendet. Sie wird wieder geöffnet, wenn Sie zu dem Konto zurückwechseln, das sie verfasst hat.",
+    send_now_other_account:
+      "Um diese Nachricht jetzt zu senden, wechseln Sie zurück zu dem Konto, das sie verfasst hat.",
+    draft_account_unknown:
+      "Aster kann nicht erkennen, zu welchem Konto dieser Entwurf gehört, daher wurde er nicht gespeichert. Kopieren Sie Ihre Nachricht, bevor Sie sie schließen.",
+    send_reopened_on_switch:
+      "Ihre Nachricht wurde nicht gesendet, weil Sie das Konto gewechselt haben. Sie ist wieder geöffnet, damit Sie sie prüfen und senden können.",
+    send_lost_on_switch:
+      "Eine Nachricht, die Sie gerade gesendet haben, wurde beim Kontowechsel abgebrochen, und Aster konnte sie nicht wieder öffnen.",
+    undo_send_opens_in_mailbox:
+      "Ihre Nachricht wurde nicht gesendet. Aster öffnet sie wieder, sobald es möglich ist.",
+    send_kept_as_draft:
+      "Ihre Nachricht wurde nicht gesendet, weil Ihr Konto noch gewechselt wird. Sie bleibt als Entwurf geöffnet, sodass Sie sie gleich senden können.",
+    held_send_attachments_missing:
+      "Ihre Nachricht ist wieder geöffnet, aber ihre Anhänge konnten nicht behalten werden. Fügen Sie sie vor dem Senden erneut hinzu.",
+    undo_send_account_unknown:
+      "Ihre Nachricht wurde nicht gesendet. Aster kann nicht erkennen, zu welchem Konto sie gehört, daher konnte sie nicht wieder geöffnet werden.",
     undo_send_failed_offline:
       "Rückgängig fehlgeschlagen. Prüfen Sie Ihre Verbindung.",
     undo_send_too_late:

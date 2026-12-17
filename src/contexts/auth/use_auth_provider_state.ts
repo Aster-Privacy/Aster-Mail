@@ -138,6 +138,7 @@ import {
 import { release_app_lock } from "@/services/app_lock_unlock";
 import { delete_category_index_for_account } from "@/services/category_index";
 import { ignore_error } from "@/lib/ignore_error";
+import { begin_account_transition } from "@/services/compose_owner";
 import { leave_guard_on_sign_out } from "@/services/guard/guard_leave";
 import {
   announce_sign_out,
@@ -283,6 +284,7 @@ export function use_auth_provider_state() {
       if (switch_in_flight.current) return;
       switch_in_flight.current = true;
       session_expired_muted_until.current = Date.now() + 30000;
+      let end_account_transition = (): void => {};
 
       try {
         const accounts = await get_all_accounts();
@@ -341,6 +343,7 @@ export function use_auth_provider_state() {
           : null;
 
         let switched: Awaited<ReturnType<typeof storage_switch_account>>;
+        end_account_transition = begin_account_transition();
 
         try {
           set_is_adding_account(true);
@@ -370,6 +373,7 @@ export function use_auth_provider_state() {
         }
 
         api_client.set_expected_user_id(target.user.id);
+        end_account_transition();
 
         if (shared_switch) {
           try {
@@ -497,6 +501,7 @@ export function use_auth_provider_state() {
         }));
         begin_account_reauth(target, previous_account_id);
       } finally {
+        end_account_transition();
         switch_in_flight.current = false;
         session_expired_muted_until.current = Date.now() + 5000;
       }

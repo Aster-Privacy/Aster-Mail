@@ -42,6 +42,7 @@ import {
   type ScheduledEmailStatus,
 } from "@/services/api/scheduled";
 import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
+import { live_account_id } from "@/services/compose_owner";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
@@ -72,6 +73,7 @@ export interface ScheduledListItem extends InboxEmail {
   bcc_recipients: string[];
   full_body: string;
   content_verified: boolean;
+  owner_account_id?: string | null;
 }
 
 export interface ScheduledListState {
@@ -129,6 +131,7 @@ function transform_scheduled(
   format_options: FormatOptions,
   labels: ScheduledTimestampLabels,
   t: (key: TranslationKey) => string,
+  owner_account_id: string | null,
 ): ScheduledListItem {
   const recipients =
     scheduled.content.to_recipients.join(", ") || t("common.no_recipients");
@@ -167,6 +170,7 @@ function transform_scheduled(
     bcc_recipients: scheduled.content.bcc_recipients,
     full_body: scheduled.content.body,
     content_verified: scheduled.content_verified !== false,
+    owner_account_id,
   };
 }
 
@@ -295,6 +299,7 @@ async function fetch_scheduled_from_api(
 
   if (!vault) return null;
 
+  const owner_account_id = live_account_id();
   const listing = await list_all_scheduled(signal, on_progress);
 
   if (signal.aborted || !listing) return null;
@@ -310,7 +315,13 @@ async function fetch_scheduled_from_api(
         const detail = await get_scheduled_email(email.id, vault);
 
         if (detail.data) {
-          return transform_scheduled(detail.data, format_options, labels, t);
+          return transform_scheduled(
+            detail.data,
+            format_options,
+            labels,
+            t,
+            owner_account_id,
+          );
         }
         if (detail.code === "NOT_FOUND") return null;
         if (detail.unreadable) {
@@ -319,6 +330,7 @@ async function fetch_scheduled_from_api(
             format_options,
             labels,
             t,
+            owner_account_id,
           );
         }
         throw new Error("detail unavailable");

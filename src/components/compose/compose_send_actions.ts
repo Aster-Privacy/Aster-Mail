@@ -29,8 +29,12 @@ import {
   undo_send_manager,
   store_pending_send_payload,
   peek_pending_send_payload,
-  dispatch_undo_send_event,
+  reopen_undone_send,
 } from "@/hooks/use_undo_send";
+import {
+  MOBILE_COMPOSE_STASH_KEY,
+  write_mobile_compose_stash,
+} from "@/components/toast/undone_send_draft";
 import {
   forget_queued_send_draft,
   mark_queued_send_delivered,
@@ -46,6 +50,7 @@ import {
 import { send_via_external_account } from "@/services/api/external_accounts";
 import { prepare_external_account_send } from "@/components/compose/external_account_send_content";
 import { dismiss_toast, show_toast } from "@/components/toast/simple_toast";
+import { refuse_send_for_owner } from "@/services/compose_owner";
 import {
   play_email_sent_sound,
   show_email_sent_toast,
@@ -105,6 +110,7 @@ export interface SendActionContext {
   ) => Promise<{ id: string; version: number } | null>;
   echo_sender?: { name: string; email: string };
   defer_lane_release?: () => () => void;
+  send_owner?: string | null;
 }
 
 interface ReplyEchoData {
@@ -119,6 +125,15 @@ interface ReplyEchoData {
 interface ReplyEcho {
   thread_token: string;
   original_email_id?: string;
+}
+
+function refused_for_owner(ctx: SendActionContext): boolean {
+  const refusal = refuse_send_for_owner(ctx.send_owner);
+
+  if (!refusal) return false;
+  show_toast(refusal, "info");
+
+  return true;
 }
 
 function blocked_by_plan(
@@ -415,6 +430,7 @@ export async function execute_internal_send(
     thread_id?: string;
   },
 ): Promise<boolean> {
+  if (refused_for_owner(ctx)) return false;
   if (blocked_by_plan(ctx, email_data)) return false;
 
   const { delay_ms, delay_seconds } = compute_delay(ctx);
@@ -432,6 +448,7 @@ export async function execute_internal_send(
     const result = await queue_email_to_server(
       {
         ...email_data,
+        owner_account_id: ctx.send_owner,
       },
       delay_seconds,
       {
@@ -474,6 +491,7 @@ export async function execute_internal_send(
     track_queued_draft(ctx, result.queue_id);
 
     undo_send_manager.add({
+      owner_account_id: ctx.send_owner ?? undefined,
       id: result.queue_id,
       to: email_data.to,
       cc: email_data.cc,
@@ -500,6 +518,7 @@ export async function execute_internal_send(
     const email_id = queue_email(
       {
         ...email_data,
+        owner_account_id: ctx.send_owner,
         on_complete: (sent_id?: string) => {
           release_lane();
           settle_reply(sent_id);
@@ -565,6 +584,7 @@ export async function execute_mixed_send(
   require_encryption = false,
   obscure_subject = false,
 ): Promise<boolean> {
+  if (refused_for_owner(ctx)) return false;
   if (blocked_by_plan(ctx, email_data)) return false;
 
   const { delay_ms, delay_seconds } = compute_delay(ctx);
@@ -585,6 +605,7 @@ export async function execute_mixed_send(
   const result = await queue_email_to_server(
     {
       ...email_data,
+      owner_account_id: ctx.send_owner,
       client_send_id: crypto.randomUUID(),
       encryption_options: {
         auto_discover_keys: pgp_enabled || require_encryption,
@@ -636,6 +657,7 @@ export async function execute_mixed_send(
 
   if (delay_seconds > 0) {
     undo_send_manager.add({
+      owner_account_id: ctx.send_owner ?? undefined,
       id: result.queue_id,
       to: email_data.to,
       cc: email_data.cc,
@@ -683,11 +705,14 @@ export async function execute_external_email_send(
   require_encryption = false,
   obscure_subject = false,
 ): Promise<boolean> {
+  if (refused_for_owner(ctx)) return false;
   if (blocked_by_plan(ctx, email_data)) return false;
 
   const { delay_ms, delay_seconds } = compute_delay(ctx);
 
-  const link_send = Boolean(email_data.secure_external || email_data.expires_at);
+  const link_send = Boolean(
+    email_data.secure_external || email_data.expires_at,
+  );
   const use_pgp = pgp_enabled && !link_send;
   let handed_off = false;
   let reply_id: string | null = null;
@@ -702,6 +727,7 @@ export async function execute_external_email_send(
 
   const external_email_data = {
     ...email_data,
+    owner_account_id: ctx.send_owner,
     client_send_id: crypto.randomUUID(),
     encryption_options: {
       auto_discover_keys: use_pgp || needs_encryption,
@@ -709,9 +735,7 @@ export async function execute_external_email_send(
       require_encryption: needs_encryption,
       obscure_subject: obscure_subject && !link_send,
     },
-    ...(pgp_override !== null && !link_send
-      ? { force_pgp: pgp_override }
-      : {}),
+    ...(pgp_override !== null && !link_send ? { force_pgp: pgp_override } : {}),
   };
 
   if (delay_seconds > 0 && !link_send) {
@@ -757,6 +781,7 @@ export async function execute_external_email_send(
     track_queued_draft(ctx, result.queue_id);
 
     undo_send_manager.add({
+      owner_account_id: ctx.send_owner ?? undefined,
       id: result.queue_id,
       to: email_data.to,
       cc: email_data.cc,
@@ -813,6 +838,7 @@ export async function execute_external_email_send(
     }, delay_ms);
 
     undo_send_manager.add({
+      owner_account_id: ctx.send_owner ?? undefined,
       id: email_id,
       to: email_data.to,
       cc: email_data.cc,
@@ -909,8 +935,6 @@ export async function execute_external_email_send(
   }
 }
 
-const MOBILE_COMPOSE_STORAGE_KEY = "astermail_mobile_compose";
-
 function reopen_failed_send(
   ctx: SendActionContext,
   email_data: {
@@ -929,24 +953,20 @@ function reopen_failed_send(
   const failed_id = `failed_${Date.now()}`;
   const body = email_data.body || message;
 
-  if (ctx.session_storage_key === MOBILE_COMPOSE_STORAGE_KEY) {
-    try {
-      sessionStorage.setItem(
-        MOBILE_COMPOSE_STORAGE_KEY,
-        JSON.stringify({
-          to_recipients: email_data.to,
-          cc_recipients: email_data.cc || [],
-          bcc_recipients: email_data.bcc || [],
-          subject: email_data.subject,
-          message: body,
-        }),
-      );
-    } catch {
-      return;
-    }
+  if (ctx.session_storage_key === MOBILE_COMPOSE_STASH_KEY) {
+    write_mobile_compose_stash(
+      {
+        to_recipients: email_data.to,
+        cc_recipients: email_data.cc || [],
+        bcc_recipients: email_data.bcc || [],
+        subject: email_data.subject,
+        message: body,
+      },
+      ctx.send_owner ?? undefined,
+    );
   }
 
-  dispatch_undo_send_event(
+  reopen_undone_send(
     failed_id,
     {
       id: failed_id,
@@ -960,6 +980,7 @@ function reopen_failed_send(
       scheduled_time: Date.now(),
       total_seconds: 0,
       is_external: true,
+      owner_account_id: ctx.send_owner ?? undefined,
     },
     {
       to: email_data.to,
@@ -999,6 +1020,8 @@ export async function execute_external_account_email_send(
     in_reply_to?: string;
   },
 ): Promise<boolean> {
+  if (refused_for_owner(ctx)) return false;
+
   if (!email_data.sender_alias_hash) {
     show_toast(ctx.t("common.external_account_token_missing"), "error");
 
@@ -1065,6 +1088,7 @@ export async function execute_external_account_email_send(
     }, delay_ms);
 
     undo_send_manager.add({
+      owner_account_id: ctx.send_owner ?? undefined,
       id: email_id,
       to: email_data.to,
       cc: email_data.cc,

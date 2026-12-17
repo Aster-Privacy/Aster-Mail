@@ -31,6 +31,8 @@ import { note_pending_contact_cleanup } from "@/services/crypto/pending_contact_
 import { clear_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { delete_user_device_snapshots } from "@/services/crypto/device_recovery_store";
 import { delete_category_index_for_account } from "@/services/category_index";
+import { draft_manager } from "@/services/crypto/encrypted_drafts";
+import { drop_account_undo_state } from "@/hooks/use_undo_send";
 import {
   clear_app_lock_config,
   clear_session_unlock,
@@ -118,6 +120,8 @@ export async function wipe_signed_out_account(
   );
   await with_timeout(delete_user_device_snapshots(account_id), 2000);
   await with_timeout(delete_category_index_for_account(account_id), 2000);
+  draft_manager.drop_account_holds(account_id);
+  await with_timeout(drop_account_undo_state(account_id), 2000);
   clear_stored_encrypted_vault(account_id);
   await with_timeout(clear_session_passphrase(account_id), 2000);
   clear_session_timeout_data(account_id);

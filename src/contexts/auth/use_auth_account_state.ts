@@ -158,6 +158,7 @@ import { delete_category_index_for_account } from "@/services/category_index";
 import { delete_user_device_snapshots } from "@/services/crypto/device_recovery_store";
 import { use_i18n } from "@/lib/i18n/context";
 import { ignore_error } from "@/lib/ignore_error";
+import { begin_account_transition } from "@/services/compose_owner";
 import { remember_current_user } from "@/services/current_identity";
 import {
   flush_pending_login_enrollment,
@@ -1196,18 +1197,24 @@ export function use_auth_account_state() {
       same_session: boolean = false,
     ) => {
       const previous_owner_id = get_last_vault_owner_id();
+      let end_account_transition = (): void => {};
       const shared_sign_in = take_shared_sign_in(user.id);
 
       if (shared_sign_in) begin_shared_sign_in(user.id, shared_sign_in.mark);
 
       let shared_sign_in_open = shared_sign_in !== null;
       const close_shared_sign_in = (): void => {
+        end_account_transition();
         if (!shared_sign_in_open) return;
         shared_sign_in_open = false;
         end_shared_sign_in(user.id, shared_sign_in?.mark);
       };
 
       try {
+        if (previous_owner_id !== user.id) {
+          end_account_transition = begin_account_transition();
+        }
+
         const fail_shared_sign_in = async (): Promise<void> => {
           close_shared_sign_in();
           clear_vault_from_memory();
@@ -1242,6 +1249,7 @@ export function use_auth_account_state() {
           await store_vault_in_memory(vault, passphrase, user.id);
           api_client.set_expected_user_id(user.id);
           ensure_level2_storage(user.id);
+          end_account_transition();
           if (!same_session) forget_reported_capability(user.id);
           record_password_strength_from_input(passphrase);
 

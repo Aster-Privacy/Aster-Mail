@@ -40,6 +40,17 @@ vi.mock("@/components/toast/simple_toast", () => ({
   show_toast: (...args: unknown[]) => show_toast(...args),
 }));
 
+vi.mock("@/services/crypto/secure_storage", () => ({
+  device_store: async (key: string, value: unknown) => {
+    localStorage.setItem(key, JSON.stringify(value));
+  },
+  device_retrieve: async (key: string) => {
+    const raw = localStorage.getItem(key);
+
+    return raw ? JSON.parse(raw) : null;
+  },
+}));
+
 const latch = vi.hoisted(() => ({ erased: false }));
 
 vi.mock("@/lib/device_erase_latch", async (original) => ({
@@ -57,7 +68,27 @@ const {
   has_tab_timer_sends,
   take_interrupted_tab_sends,
   clear_undo_send_state,
+  drop_account_undo_state,
 } = await import("./use_undo_send");
+
+const { api_client } = await import("@/services/api/client");
+
+const { confirm_restored_compose } =
+  await import("@/hooks/restored_compose_tickets");
+
+function confirming_listener() {
+  return vi.fn((event: Event) => {
+    const detail = (
+      event as CustomEvent<{
+        restore_key?: string;
+        report_open?: (result: "opened") => void;
+      }>
+    ).detail;
+
+    detail.report_open?.("opened");
+    confirm_restored_compose(detail.restore_key);
+  });
+}
 
 type UndoHook = ReturnType<typeof use_undo_send>;
 
@@ -83,6 +114,8 @@ async function mount_hook(): Promise<{ current: UndoHook }> {
 describe("undoing a locally queued send", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    vi.spyOn(api_client, "get_expected_user_id").mockReturnValue("account-a");
+    await drop_account_undo_state("account-a");
     await act(async () => {
       mounted_roots.splice(0).forEach((root) => root.unmount());
     });
@@ -131,7 +164,7 @@ describe("undoing a locally queued send", () => {
       total_seconds: 5,
     });
     cancel_send.mockReturnValue({ id: "local-2" });
-    const listener = vi.fn();
+    const listener = confirming_listener();
 
     window.addEventListener("astermail:undo-send", listener);
     const result = await mount_hook();
@@ -140,6 +173,7 @@ describe("undoing a locally queued send", () => {
     await act(async () => {
       outcome = await result.current.cancel_send("local-2");
     });
+    await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(1));
     window.removeEventListener("astermail:undo-send", listener);
 
     expect(outcome).toBe("cancelled");
@@ -170,6 +204,8 @@ function add_tab_timer_send(
 describe("sends that wait on a timer in this tab", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    vi.spyOn(api_client, "get_expected_user_id").mockReturnValue("account-a");
+    await drop_account_undo_state("account-a");
     await act(async () => {
       mounted_roots.splice(0).forEach((root) => root.unmount());
     });
@@ -186,7 +222,7 @@ describe("sends that wait on a timer in this tab", () => {
     const on_timer = vi.fn();
 
     add_tab_timer_send("tab-1", on_timer);
-    const listener = vi.fn();
+    const listener = confirming_listener();
 
     window.addEventListener("astermail:undo-send", listener);
     const result = await mount_hook();
@@ -195,6 +231,7 @@ describe("sends that wait on a timer in this tab", () => {
     await act(async () => {
       outcome = await result.current.cancel_send("tab-1");
     });
+    await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(1));
     window.removeEventListener("astermail:undo-send", listener);
     vi.advanceTimersByTime(10_000);
 
@@ -415,6 +452,8 @@ function add_server_queued_send(id: string) {
 describe("undoing a send the server holds", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    vi.spyOn(api_client, "get_expected_user_id").mockReturnValue("account-a");
+    await drop_account_undo_state("account-a");
     await act(async () => {
       mounted_roots.splice(0).forEach((root) => root.unmount());
     });
@@ -465,7 +504,7 @@ describe("undoing a send the server holds", () => {
         finish = done;
       }),
     );
-    const listener = vi.fn();
+    const listener = confirming_listener();
 
     window.addEventListener("astermail:undo-send", listener);
     const result = await mount_hook();
@@ -478,6 +517,7 @@ describe("undoing a send the server holds", () => {
       finish("cancelled");
       outcomes = await Promise.all([first, second]);
     });
+    await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(1));
     window.removeEventListener("astermail:undo-send", listener);
 
     expect(cancel_server).toHaveBeenCalledTimes(1);

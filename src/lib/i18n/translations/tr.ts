@@ -838,6 +838,30 @@ export const tr = {
     email_sent: "E-posta gönderildi.",
     undo_send_already_sent: "Geri alınamadı. Zaten gönderildi.",
     undo_send_failed: "Geri alınamadı. Tekrar deneyin.",
+    draft_held_for_account:
+      "Bu taslak başka bir hesaba ait. Kaydetmek için o hesaba geri geçin.",
+    undo_send_other_account:
+      "Bu iletiyi geri almak için iletiyi gönderen hesaba geri geçin.",
+    scheduled_edit_other_account:
+      "Bu zamanlanmış mesajı düzenlemek için onu zamanlayan hesaba geri dönün.",
+    undo_send_held_for_account:
+      "İleti gönderilmedi. İletiyi yazan hesaba geri geçtiğinizde yeniden açılır.",
+    send_now_other_account:
+      "Bu iletiyi şimdi göndermek için iletiyi yazan hesaba geri geçin.",
+    draft_account_unknown:
+      "Aster bu taslağın hangi hesaba ait olduğunu belirleyemediği için taslak kaydedilmedi. Kapatmadan önce iletinizi kopyalayın.",
+    send_reopened_on_switch:
+      "Hesap değiştirdiğiniz için mesajınız gönderilmedi. İnceleyip gönderebilmeniz için yeniden açıldı.",
+    send_lost_on_switch:
+      "Hesap değiştirdiğinizde gönderdiğiniz bir mesaj iptal edildi ve Aster onu yeniden açamadı.",
+    undo_send_opens_in_mailbox:
+      "Mesajınız gönderilmedi. Aster mümkün olan en kısa sürede yeniden açar.",
+    send_kept_as_draft:
+      "Hesabınız hâlâ değiştirildiği için mesajınız gönderilmedi. Taslak olarak açık kalır, böylece birazdan gönderebilirsiniz.",
+    held_send_attachments_missing:
+      "Mesajınız yeniden açıldı ancak ekleri korunamadı. Göndermeden önce ekleri yeniden ekleyin.",
+    undo_send_account_unknown:
+      "Mesajınız gönderilmedi. Aster mesajın hangi hesaba ait olduğunu belirleyemediği için yeniden açılamadı.",
     undo_send_failed_offline: "Geri alınamadı. Bağlantınızı kontrol edin.",
     undo_send_too_late: "Bu ileti zaten gönderildi ve geri alınamaz.",
     email_sent_successfully: "E-posta başarıyla gönderildi",

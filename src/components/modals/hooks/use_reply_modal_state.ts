@@ -47,6 +47,8 @@ import {
 } from "@/lib/reply_defaults";
 import { SEND_LOCK_STALL_MS } from "@/components/compose/send_lock";
 import { use_auth } from "@/contexts/auth_context";
+import { draft_save_refused } from "@/services/compose_owner";
+import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_signatures } from "@/contexts/signatures_context";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -166,6 +168,13 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
   const { user, vault } = use_auth();
+  const draft_owner_snapshot = use_send_owner_snapshot(user?.id, is_open);
+  const draft_owner_ref = useRef<string | null>(null);
+  const visible_draft_owner = draft_owner_snapshot();
+
+  if (is_open && visible_draft_owner) {
+    draft_owner_ref.current = visible_draft_owner;
+  }
   const { preferences, is_loading: preferences_loading } = use_preferences();
   const {
     default_signature,
@@ -1013,9 +1022,15 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       if (is_sending_ref.current || has_sent_ref.current) return;
       if (!has_user_content(text) && attachments.length === 0) return;
 
+      const draft_owner = draft_owner_ref.current;
+
+      if (draft_save_refused(draft_owner)) return;
+
       if (!are_keys_ready()) {
         await wait_for_keys_ready();
       }
+
+      if (draft_save_refused(draft_owner)) return;
 
       const draft_vault = get_vault_from_memory();
 
@@ -1077,6 +1092,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             original_email_id,
             undefined,
             thread_token,
+            draft_owner,
           );
 
         let is_draft_missing = false;
@@ -1091,6 +1107,12 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             result = await push_update(existing_id);
 
             if (has_sent_ref.current) return;
+          }
+
+          if (result.owner_refused) {
+            set_draft_status("idle");
+
+            return;
           }
 
           is_draft_missing = result.code === "NOT_FOUND";
@@ -1129,7 +1151,14 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
           original_email_id,
           undefined,
           thread_token,
+          draft_owner,
         );
+
+        if (result.owner_refused) {
+          set_draft_status("idle");
+
+          return;
+        }
 
         if (!result.data) {
           if (!has_sent_ref.current) set_draft_status("error");

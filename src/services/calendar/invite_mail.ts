@@ -62,6 +62,7 @@ export interface SendInvitationsOptions {
   sender?: InviteSender | null;
   sequence: number;
   is_update?: boolean;
+  owner_account_id?: string | null;
   t: Translate;
   language: string;
 }
@@ -72,6 +73,7 @@ export interface SendReplyOptions {
   attendee: ItipParty;
   sender?: InviteSender | null;
   response: CalendarAttendeeResponse;
+  owner_account_id?: string | null;
   t: Translate;
   language: string;
 }
@@ -203,6 +205,7 @@ async function send_one(
   attachment: Attachment,
   sender_display_name?: string,
   sender?: InviteSender | null,
+  owner_account_id?: string | null,
 ): Promise<boolean> {
   const safe_display_name =
     sender_display_name === undefined
@@ -222,6 +225,7 @@ async function send_one(
         sender_display_name: safe_display_name,
         sender_email: sender?.email,
         sender_alias_hash: sender?.address_hash,
+        owner_account_id,
         on_complete: () => resolve(true),
         on_cancel: () => resolve(false),
         on_error: () => resolve(false),
@@ -315,6 +319,7 @@ export async function send_invitations(
       ics_attachment(ics, method),
       organizer.display_name ?? undefined,
       options.sender,
+      options.owner_account_id,
     );
 
     if (ok) {
@@ -361,5 +366,6 @@ export async function send_reply(options: SendReplyOptions): Promise<boolean> {
     ics_attachment(ics, "REPLY"),
     attendee.display_name ?? undefined,
     options.sender,
+    options.owner_account_id,
   );
 }

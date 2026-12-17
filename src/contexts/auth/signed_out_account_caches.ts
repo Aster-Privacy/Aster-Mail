@@ -87,13 +87,14 @@ export async function clear_signed_out_account_caches(
   );
 
   if (options.keep_search_snapshots && account_id) {
-    await clear_account_scoped_caches("none");
+    await clear_account_scoped_caches("none", account_id);
 
     return stored_cleared;
   }
 
   await clear_account_scoped_caches(
     account_id ? { account_id } : "current_account",
+    account_id ?? undefined,
   );
 
   return stored_cleared;

@@ -848,6 +848,30 @@ export const en: Translations = {
     email_sent: "Email sent.",
     undo_send_already_sent: "Undo failed. Already sent.",
     undo_send_failed: "Undo failed. Try again.",
+    draft_held_for_account:
+      "This draft belongs to another account. Switch back to that account to save it.",
+    undo_send_other_account:
+      "To undo this message, switch back to the account that sent it.",
+    scheduled_edit_other_account:
+      "To edit this scheduled message, switch back to the account that scheduled it.",
+    undo_send_held_for_account:
+      "The message wasn't sent. It reopens when you switch back to the account that wrote it.",
+    send_now_other_account:
+      "To send this message now, switch back to the account that wrote it.",
+    draft_account_unknown:
+      "Aster can't tell which account this draft belongs to, so it wasn't saved. Copy your message before you close it.",
+    send_reopened_on_switch:
+      "Your message wasn't sent because you switched accounts. It's open again so you can review and send it.",
+    send_lost_on_switch:
+      "A message you were sending was canceled when you switched accounts, and Aster couldn't reopen it.",
+    undo_send_opens_in_mailbox:
+      "Your message wasn't sent. Aster opens it again as soon as it can.",
+    send_kept_as_draft:
+      "Your message wasn't sent because your account is still switching. It stays open as a draft, so you can send it in a moment.",
+    held_send_attachments_missing:
+      "Your message is open again, but its attachments couldn't be kept. Add them again before you send it.",
+    undo_send_account_unknown:
+      "Your message wasn't sent. Aster can't tell which account it belongs to, so it couldn't be reopened.",
     undo_send_failed_offline: "Undo failed. Check your connection.",
     undo_send_too_late: "This message was already sent and can’t be recalled.",
     email_sent_successfully: "Email sent successfully",

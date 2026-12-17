@@ -27,7 +27,7 @@ export function undo_send_toast_key(id: string): string {
 
 export interface PlannedUndoSendResult {
   message_key: TranslationKey;
-  tone: "error";
+  tone: "error" | "info";
   keep_undo: boolean;
 }
 
@@ -42,6 +42,24 @@ export function plan_undo_send_result(
       return {
         message_key: "common.undo_send_already_sent",
         tone: "error",
+        keep_undo: false,
+      };
+    case "other_account":
+      return {
+        message_key: "common.undo_send_other_account",
+        tone: "error",
+        keep_undo: false,
+      };
+    case "account_unknown":
+      return {
+        message_key: "common.undo_send_account_unknown",
+        tone: "error",
+        keep_undo: false,
+      };
+    case "held_for_account":
+      return {
+        message_key: "common.undo_send_held_for_account",
+        tone: "info",
         keep_undo: false,
       };
     case "offline":

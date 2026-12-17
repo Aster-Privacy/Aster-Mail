@@ -43,6 +43,7 @@ import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_auto_advance } from "@/components/email/hooks/use_auto_advance";
 import { use_metadata_migration } from "@/hooks/use_metadata_migration";
+import { announce_undo_send_consumer } from "@/hooks/use_undo_send";
 import { use_background_subscription_scan } from "@/hooks/use_background_subscription_scan";
 import { use_account_data_conversion } from "@/hooks/use_account_data_conversion";
 import { use_mail_rule_local_apply } from "@/hooks/use_mail_rule_local_apply";
@@ -403,10 +404,17 @@ export function use_index_page_state() {
   );
 
   const handle_scheduled_edit = useCallback(
-    async (email: ScheduledEmailWithContent) => {
+    async (
+      email: ScheduledEmailWithContent,
+      owner_account_id?: string | null,
+    ) => {
       if (!vault) return;
 
-      const result = await scheduled_to_draft(email, vault);
+      const result = await scheduled_to_draft(
+        email,
+        vault,
+        owner_account_id ?? null,
+      );
 
       if ("error" in result) {
         show_toast(result.error || t("common.something_went_wrong"), "error");
@@ -1265,11 +1273,19 @@ export function use_index_page_state() {
     if (is_mobile) return;
 
     const handle_undo_send = (e: Event) => {
-      const { pending, payload } = (e as CustomEvent<UndoSendEvent>).detail;
+      const {
+        pending,
+        payload,
+        restore_key,
+        restore_owner,
+        report_open,
+        consume,
+      } = (e as CustomEvent<UndoSendEvent>).detail;
 
       if (!pending) return;
 
       if (!payload && pending.is_restored) {
+        consume?.();
         show_toast(t("common.scheduled_email_cancelled"));
 
         return;
@@ -1279,7 +1295,7 @@ export function use_index_page_state() {
         ? attachments_to_draft_data(payload.attachments)
         : undefined;
 
-      open_compose_instance({
+      const result = open_compose_instance({
         id: payload?.draft_id ?? "",
         version: payload?.draft_version ?? 0,
         draft_type: payload?.draft_type ?? "new",
@@ -1299,10 +1315,15 @@ export function use_index_page_state() {
         attachments,
         is_restored_send: payload?.restore_verbatim,
         is_plain_text: payload?.is_plain_text,
+        restore_key,
+        restore_owner,
       });
+
+      report_open?.(result);
     };
 
     window.addEventListener("astermail:undo-send", handle_undo_send);
+    announce_undo_send_consumer();
 
     return () =>
       window.removeEventListener("astermail:undo-send", handle_undo_send);

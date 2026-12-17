@@ -38,6 +38,39 @@ import {
 } from "@/services/send_queue";
 import { play_iconic_sound } from "@/services/iconic_sounds";
 import { settle_queued_send_drafts } from "@/services/queued_send_drafts";
+import {
+  known_account_count,
+  live_account_id,
+  owner_is_live,
+} from "@/services/compose_owner";
+import {
+  claim_held_compose,
+  forget_account_held_compose,
+  forget_held_compose,
+  HELD_DRAFT_ID_PREFIX,
+  keep_held_compose,
+  mark_switch_send,
+  settle_switch_send,
+  take_lost_switch_sends,
+} from "@/services/held_compose_store";
+import { show_toast } from "@/components/toast/simple_toast";
+import { clear_account_mobile_compose_stash } from "@/components/toast/undone_send_draft";
+import { get_active_translations } from "@/lib/i18n/translations";
+import {
+  expire_restored_compose,
+  register_restored_compose,
+  release_restored_compose,
+  restored_compose_is_opening,
+  type RestoredComposeOutcome,
+  type RestoreOpenResult,
+} from "@/hooks/restored_compose_tickets";
+
+export {
+  abandon_restored_compose,
+  announce_undo_send_consumer,
+  confirm_restored_compose,
+  on_undo_send_consumer_ready,
+} from "@/hooks/restored_compose_tickets";
 
 export interface PendingSend {
   id: string;
@@ -59,6 +92,7 @@ export interface PendingSend {
   thread_token?: string;
   is_restored?: boolean;
   is_in_flight?: boolean;
+  owner_account_id?: string | null;
 }
 
 export interface PendingSendPayload {
@@ -80,6 +114,7 @@ export interface PendingSendPayload {
   is_plain_text?: boolean;
   draft_id?: string;
   draft_version?: number;
+  attachments_missing?: boolean;
 }
 
 const pending_send_payloads = new Map<string, PendingSendPayload>();
@@ -274,6 +309,11 @@ class UndoSendManager {
   }
 
   add(pending: PendingSend): void {
+    const live = live_account_id();
+
+    if (pending.owner_account_id === undefined && live) {
+      pending.owner_account_id = live;
+    }
     this.pending_sends.set(pending.id, pending);
     if (is_tab_timer_send(pending)) {
       remember_waiting_tab_send(pending.id, pending.scheduled_time);
@@ -306,6 +346,23 @@ class UndoSendManager {
     const pending = this.pending_sends.get(id);
 
     if (!pending || pending.is_in_flight) return false;
+
+    if (!owner_is_live(pending.owner_account_id)) {
+      const payload = take_pending_send_payload(id);
+
+      this.remove(id);
+      remove_pending_thread_reply(id);
+      pending.on_undo?.();
+      hold_undo_event({ id, pending, payload });
+      show_toast(
+        pending.owner_account_id
+          ? get_active_translations().common.undo_send_held_for_account
+          : get_active_translations().common.undo_send_account_unknown,
+        pending.owner_account_id ? "info" : "error",
+      );
+
+      return false;
+    }
 
     if (pending.timeout_id !== undefined) {
       window.clearTimeout(pending.timeout_id);
@@ -446,32 +503,376 @@ function install_tab_timer_unload_guards(): void {
 
 install_tab_timer_unload_guards();
 
-export function clear_undo_send_state(): void {
+export async function clear_undo_send_state(
+  signed_out_account_id?: string,
+): Promise<void> {
+  if (signed_out_account_id) {
+    for (const pending of undo_send_manager.get_all()) {
+      const owner = pending.owner_account_id;
+
+      if (pending.is_in_flight || pending.is_server_queued) continue;
+      if (owner && owner !== signed_out_account_id) continue;
+
+      take_pending_send_payload(pending.id);
+      undo_send_manager.remove(pending.id);
+      remove_pending_thread_reply(pending.id);
+    }
+
+    return;
+  }
+
+  const kept: Promise<void>[] = [];
+
+  for (const pending of undo_send_manager.get_all()) {
+    if (!is_tab_timer_send(pending) || pending.is_in_flight) continue;
+
+    const payload = take_pending_send_payload(pending.id);
+    const owner = pending.owner_account_id;
+
+    if (!owner) continue;
+
+    mark_switch_send(owner, pending.id);
+    kept.push(
+      keep_held_compose(owner, { id: pending.id, pending, payload })
+        .then(() => settle_switch_send(owner, pending.id))
+        .catch((caught) =>
+          ignore_error("hooks/use_undo_send:clear_undo_send_state", caught),
+        ),
+    );
+  }
+
   undo_send_manager.clear();
   clear_storage();
   write_waiting_tab_sends([]);
+  await Promise.all(kept);
 }
 
 export interface UndoSendEvent {
   id: string;
   pending: PendingSend;
   payload?: PendingSendPayload;
+  restore_key?: string;
+  restore_owner?: string;
+  interactive?: boolean;
+  report_open?: (result: RestoreOpenResult) => void;
+  consume?: () => void;
+}
+
+type UndoSendDispatchStatus = "unhandled" | "consumed" | "opening";
+
+export type UndoSendDispatch =
+  | { status: "unhandled" | "consumed" }
+  | {
+      status: "opening";
+      settled: Promise<RestoredComposeOutcome>;
+      expire: (on_late_confirm: () => void) => void;
+    };
+
+const RESTORE_KEY_PREFIX = "undo-restore:";
+
+export function restore_key_for(id: string): string {
+  return `${RESTORE_KEY_PREFIX}${id || "unnamed"}`;
 }
 
 export function dispatch_undo_send_event(
   id: string,
   pending: PendingSend,
   payload?: PendingSendPayload,
-): void {
-  window.dispatchEvent(
-    new CustomEvent<UndoSendEvent>("astermail:undo-send", {
-      detail: { id, pending, payload },
-    }),
+  interactive = false,
+): UndoSendDispatch {
+  const restore_key = restore_key_for(id);
+
+  if (restored_compose_is_opening(restore_key)) return { status: "unhandled" };
+
+  const state: { status: UndoSendDispatchStatus } = { status: "unhandled" };
+  let resolve_settled: (outcome: RestoredComposeOutcome) => void = () =>
+    undefined;
+  const settled = new Promise<RestoredComposeOutcome>((resolve) => {
+    resolve_settled = resolve;
+  });
+  const ticket = {
+    report_open: (result: RestoreOpenResult) => {
+      if (result === "opened" && state.status === "unhandled") {
+        state.status = "opening";
+      }
+    },
+    settle: (outcome: RestoredComposeOutcome) => {
+      if (outcome === "confirmed" && state.status === "unhandled") {
+        state.status = "opening";
+      }
+      resolve_settled(outcome);
+    },
+  };
+
+  register_restored_compose(restore_key, ticket);
+
+  try {
+    window.dispatchEvent(
+      new CustomEvent<UndoSendEvent>("astermail:undo-send", {
+        detail: {
+          id,
+          pending,
+          payload,
+          restore_key,
+          restore_owner: pending.owner_account_id ?? undefined,
+          interactive,
+          report_open: ticket.report_open,
+          consume: () => {
+            if (state.status === "unhandled") state.status = "consumed";
+          },
+        },
+      }),
+    );
+  } finally {
+    if (state.status !== "opening") {
+      release_restored_compose(restore_key, ticket);
+    }
+  }
+
+  if (state.status === "opening") {
+    return {
+      status: "opening",
+      settled,
+      expire: (on_late_confirm) =>
+        expire_restored_compose(restore_key, ticket, on_late_confirm),
+    };
+  }
+
+  return { status: state.status };
+}
+
+const held_undo_events = new Map<string, UndoSendEvent>();
+const interactive_restores = new Set<string>();
+
+function hold_undo_event(source: UndoSendEvent): boolean {
+  const owner = source.pending.owner_account_id;
+
+  if (!owner) return false;
+
+  const id = source.id || `held-${crypto.randomUUID()}`;
+  const event = { ...source, id, pending: { ...source.pending, id } };
+
+  held_undo_events.set(id, event);
+  keep_held_compose(owner, event).catch((caught) =>
+    ignore_error("hooks/use_undo_send:hold_undo_event", caught),
+  );
+
+  return true;
+}
+
+export function drop_account_undo_state(account_id: string): Promise<void> {
+  for (const [id, event] of Array.from(held_undo_events.entries())) {
+    const owner = event.pending.owner_account_id;
+
+    if (owner === account_id) {
+      held_undo_events.delete(id);
+      interactive_restores.delete(id);
+    }
+  }
+
+  for (const pending of undo_send_manager.get_all()) {
+    const owner = pending.owner_account_id;
+
+    if (pending.is_in_flight || pending.is_server_queued) continue;
+    if (owner && owner !== account_id) continue;
+
+    take_pending_send_payload(pending.id);
+    undo_send_manager.remove(pending.id);
+    remove_pending_thread_reply(pending.id);
+  }
+
+  clear_account_mobile_compose_stash(account_id);
+
+  return forget_account_held_compose(account_id);
+}
+
+export function held_undo_send_count(): number {
+  return held_undo_events.size;
+}
+
+const RESTORE_CONFIRM_TIMEOUT_MS = 15_000;
+
+type RestoreAttempt = "reopened" | "consumed" | "kept";
+
+let restore_chain: Promise<unknown> = Promise.resolve();
+
+function chain_restore(task: () => Promise<number>): Promise<number> {
+  const run = restore_chain.then(task, task);
+
+  restore_chain = run.catch((caught) =>
+    ignore_error("hooks/use_undo_send:restore_held_compose", caught),
+  );
+
+  return run;
+}
+
+function wait_for_restore(
+  settled: Promise<RestoredComposeOutcome>,
+): Promise<RestoredComposeOutcome | "timeout"> {
+  let timer: number | undefined;
+  const timeout = new Promise<"timeout">((resolve) => {
+    timer = window.setTimeout(
+      () => resolve("timeout"),
+      RESTORE_CONFIRM_TIMEOUT_MS,
+    );
+  });
+
+  return Promise.race([settled, timeout]).finally(() => {
+    if (timer !== undefined) window.clearTimeout(timer);
+  });
+}
+
+async function forget_restored(account_id: string, id: string): Promise<void> {
+  held_undo_events.delete(id);
+  interactive_restores.delete(id);
+  await forget_held_compose(account_id, id).catch((caught) =>
+    ignore_error("hooks/use_undo_send:restore_forget", caught),
   );
 }
 
+async function restore_one(
+  account_id: string,
+  id: string,
+  pending: PendingSend,
+  payload: PendingSendPayload | undefined,
+): Promise<RestoreAttempt> {
+  const dispatch = dispatch_undo_send_event(
+    id,
+    pending,
+    payload,
+    interactive_restores.has(id),
+  );
+
+  if (dispatch.status !== "opening") {
+    if (dispatch.status === "unhandled") return "kept";
+
+    await forget_restored(account_id, id);
+
+    return "consumed";
+  }
+
+  const outcome = await wait_for_restore(dispatch.settled);
+
+  if (outcome === "timeout") {
+    dispatch.expire(() => {
+      forget_restored(account_id, id).catch((caught) =>
+        ignore_error("hooks/use_undo_send:restore_late_confirm", caught),
+      );
+    });
+
+    return "kept";
+  }
+
+  if (outcome !== "confirmed") return "kept";
+
+  await forget_restored(account_id, id);
+
+  if (payload?.attachments_missing) {
+    show_toast(
+      get_active_translations().common.held_send_attachments_missing,
+      "info",
+    );
+  }
+
+  return "reopened";
+}
+
+function held_in_restore_order(): [string, UndoSendEvent][] {
+  const entries = Array.from(held_undo_events.entries());
+
+  return [
+    ...entries.filter(([id]) => interactive_restores.has(id)),
+    ...entries.filter(([id]) => !interactive_restores.has(id)),
+  ];
+}
+
+async function release_held_undo_sends_now(): Promise<number> {
+  const live = live_account_id();
+  let released = 0;
+
+  if (!live) return 0;
+
+  for (const [id, event] of held_in_restore_order()) {
+    if (live_account_id() !== live) break;
+    if (!held_undo_events.has(id)) continue;
+    if (event.pending.owner_account_id !== live) continue;
+
+    const attempt = await restore_one(live, id, event.pending, event.payload);
+
+    if (attempt === "reopened") released++;
+  }
+
+  return released;
+}
+
+export function release_held_undo_sends(): Promise<number> {
+  return chain_restore(release_held_undo_sends_now);
+}
+
+export function restore_held_compose_for_live_account(
+  still_held: (id: string) => boolean = () => false,
+): Promise<number> {
+  return chain_restore(() => restore_held_compose_now(still_held));
+}
+
+async function restore_held_compose_now(
+  still_held: (id: string) => boolean,
+): Promise<number> {
+  const live = live_account_id();
+
+  if (!live) return 0;
+
+  const entries = await claim_held_compose(live);
+
+  if (live_account_id() !== live) return 0;
+
+  const pending_here = entries.filter(
+    (entry) => !held_undo_events.has(entry.id) && !still_held(entry.id),
+  );
+  let reopened = 0;
+  let reopened_sends = 0;
+
+  for (const entry of pending_here) {
+    if (live_account_id() !== live) break;
+
+    const attempt = await restore_one(
+      live,
+      entry.id,
+      { ...entry.pending, is_restored: false, owner_account_id: live },
+      entry.payload,
+    );
+
+    if (attempt !== "reopened") continue;
+
+    reopened++;
+    if (!entry.id.startsWith(HELD_DRAFT_ID_PREFIX)) reopened_sends++;
+  }
+
+  const lost = take_lost_switch_sends(
+    live,
+    new Set(entries.map((entry) => entry.id)),
+  );
+
+  if (lost > 0) {
+    show_toast(get_active_translations().common.send_lost_on_switch, "error");
+  } else if (reopened_sends > 0) {
+    show_toast(
+      get_active_translations().common.send_reopened_on_switch,
+      "info",
+    );
+  }
+
+  return reopened;
+}
+
 export type UndoSendCancelOutcome =
-  "cancelled" | "too_late" | "failed" | "offline";
+  | "cancelled"
+  | "too_late"
+  | "failed"
+  | "offline"
+  | "other_account"
+  | "held_for_account"
+  | "account_unknown";
 
 function outcome_from_server(
   result: "cancelled" | "expired" | "failed" | "offline",
@@ -481,10 +882,25 @@ function outcome_from_server(
   return result;
 }
 
+function undo_owner(pending: PendingSend): string | null {
+  if (pending.owner_account_id) return pending.owner_account_id;
+  if (known_account_count() > 1) return null;
+
+  return live_account_id();
+}
+
 async function cancel_pending_send(id: string): Promise<UndoSendCancelOutcome> {
   const pending = undo_send_manager.get(id);
 
   if (!pending) return "too_late";
+
+  if (pending.owner_account_id && !owner_is_live(pending.owner_account_id)) {
+    return "other_account";
+  }
+
+  const owner = undo_owner(pending);
+
+  if (!owner && known_account_count() <= 1) return "failed";
 
   let payload: PendingSendPayload | undefined;
 
@@ -521,9 +937,60 @@ async function cancel_pending_send(id: string): Promise<UndoSendCancelOutcome> {
 
   remove_pending_thread_reply(id);
   play_iconic_sound("undo_send");
-  dispatch_undo_send_event(id, pending, payload);
+
+  if (!owner) return "account_unknown";
+
+  const owned = { ...pending, owner_account_id: owner };
+
+  if (!owner_is_live(owner)) {
+    hold_undo_event({ id, pending: owned, payload });
+
+    return "held_for_account";
+  }
+
+  reopen_undone_send(id, owned, payload, true);
 
   return "cancelled";
+}
+
+export function reopen_undone_send(
+  id: string,
+  pending: PendingSend,
+  payload?: PendingSendPayload,
+  interactive = false,
+): void {
+  const owner = undo_owner(pending);
+
+  if (!owner) {
+    show_toast(
+      get_active_translations().common.undo_send_account_unknown,
+      "error",
+    );
+
+    return;
+  }
+
+  const held_id = id || `held-${crypto.randomUUID()}`;
+
+  hold_undo_event({
+    id: held_id,
+    pending: { ...pending, id: held_id, owner_account_id: owner },
+    payload,
+  });
+  if (interactive) interactive_restores.add(held_id);
+
+  release_held_undo_sends()
+    .then(() => {
+      if (interactive && held_undo_events.has(held_id)) {
+        show_toast(
+          get_active_translations().common.undo_send_opens_in_mailbox,
+          "info",
+        );
+      }
+    })
+    .catch((caught) =>
+      ignore_error("hooks/use_undo_send:reopen_release", caught),
+    );
 }
 
 const cancels_in_flight = new Map<string, Promise<UndoSendCancelOutcome>>();
@@ -542,10 +1009,34 @@ export function cancel_undo_send(id: string): Promise<UndoSendCancelOutcome> {
   return run;
 }
 
+export type SendNowOutcome = "sent" | "missing" | "other_account";
+
+export function send_undo_now(id: string): SendNowOutcome {
+  const pending = undo_send_manager.get(id);
+
+  if (!pending || pending.is_in_flight) return "missing";
+
+  if (!owner_is_live(pending.owner_account_id)) return "other_account";
+
+  undo_send_manager.remove(id);
+
+  if (pending.is_server_queued && pending.server_queue_id) {
+    send_server_queued_immediately(pending.server_queue_id).catch((caught) =>
+      ignore_error("hooks/use_undo_send:use_undo_send", caught),
+    );
+  } else if (pending.on_send_immediately) {
+    pending.on_send_immediately();
+  } else {
+    send_queue_now(id);
+  }
+
+  return "sent";
+}
+
 interface UseUndoSendReturn {
   pending_sends: PendingSend[];
   cancel_send: (id: string) => Promise<UndoSendCancelOutcome>;
-  send_immediately: (id: string) => void;
+  send_immediately: (id: string) => SendNowOutcome;
   get_time_remaining: (id: string) => number;
   remove_pending: (id: string) => void;
 }
@@ -564,23 +1055,10 @@ export function use_undo_send(): UseUndoSendReturn {
     [],
   );
 
-  const send_immediately = useCallback((id: string): void => {
-    const pending = undo_send_manager.get(id);
-
-    if (!pending || pending.is_in_flight) return;
-
-    undo_send_manager.remove(id);
-
-    if (pending.is_server_queued && pending.server_queue_id) {
-      send_server_queued_immediately(pending.server_queue_id).catch((caught) =>
-        ignore_error("hooks/use_undo_send:use_undo_send", caught),
-      );
-    } else if (pending.on_send_immediately) {
-      pending.on_send_immediately();
-    } else {
-      send_queue_now(id);
-    }
-  }, []);
+  const send_immediately = useCallback(
+    (id: string): SendNowOutcome => send_undo_now(id),
+    [],
+  );
 
   const get_time_remaining = useCallback((id: string): number => {
     return undo_send_manager.get_time_remaining(id);

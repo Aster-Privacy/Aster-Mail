@@ -318,9 +318,8 @@ vi.mock("@/lib/ignore_error", () => ({ ignore_error: () => undefined }));
 
 const { use_reply_modal } = await import("./use_reply_modal");
 const { store_pending_send_payload } = await import("@/hooks/use_undo_send");
-const { editor_plain_text, escaped_html_to_plain_text } = await import(
-  "@/hooks/editor_utils",
-);
+const { editor_plain_text, escaped_html_to_plain_text } =
+  await import("@/hooks/editor_utils");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -1022,6 +1021,7 @@ describe("reply modal drafts around a send", () => {
         "email_1",
         undefined,
         "thread_1",
+        null,
       ]);
       expect(show_toast).toHaveBeenCalledWith(
         "Sender not allowed",
@@ -1085,6 +1085,7 @@ describe("reply modal drafts around a send", () => {
       "email_1",
       undefined,
       "thread_1",
+      null,
     ]);
     expect(show_toast).toHaveBeenCalledWith(
       "common.failed_to_send_reply",
@@ -1129,8 +1130,8 @@ describe("reply modal drafts around a send", () => {
       (detail) => store.add_pending_reply_message(detail),
     );
     vi.mocked(events.emit_thread_reply_cancelled).mockReset();
-    vi.mocked(events.emit_thread_reply_cancelled).mockImplementation(
-      (detail) => store.remove_pending_reply_message(detail.optimistic_id),
+    vi.mocked(events.emit_thread_reply_cancelled).mockImplementation((detail) =>
+      store.remove_pending_reply_message(detail.optimistic_id),
     );
 
     return { events, store };

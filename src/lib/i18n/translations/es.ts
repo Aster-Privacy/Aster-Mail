@@ -856,6 +856,30 @@ export const es = {
     email_sent: "Correo enviado.",
     undo_send_already_sent: "No se pudo deshacer. Ya se envió.",
     undo_send_failed: "No se pudo deshacer. Inténtalo de nuevo.",
+    draft_held_for_account:
+      "Este borrador pertenece a otra cuenta. Vuelve a esa cuenta para guardarlo.",
+    undo_send_other_account:
+      "Para deshacer este mensaje, vuelve a la cuenta que lo envió.",
+    scheduled_edit_other_account:
+      "Para editar este mensaje programado, vuelve a la cuenta que lo programó.",
+    undo_send_held_for_account:
+      "El mensaje no se envió. Se volverá a abrir cuando vuelvas a la cuenta que lo escribió.",
+    send_now_other_account:
+      "Para enviar este mensaje ahora, vuelve a la cuenta que lo escribió.",
+    draft_account_unknown:
+      "Aster no puede saber a qué cuenta pertenece este borrador, así que no se guardó. Copia tu mensaje antes de cerrarlo.",
+    send_reopened_on_switch:
+      "Tu mensaje no se envió porque cambiaste de cuenta. Se volvió a abrir para que puedas revisarlo y enviarlo.",
+    send_lost_on_switch:
+      "Se canceló un mensaje que estabas enviando al cambiar de cuenta y Aster no pudo volver a abrirlo.",
+    undo_send_opens_in_mailbox:
+      "Tu mensaje no se envió. Aster lo abrirá de nuevo en cuanto pueda.",
+    send_kept_as_draft:
+      "Tu mensaje no se envió porque tu cuenta aún se está cambiando. Sigue abierto como borrador para que puedas enviarlo en un momento.",
+    held_send_attachments_missing:
+      "Tu mensaje está abierto de nuevo, pero no se pudieron conservar sus archivos adjuntos. Vuelve a añadirlos antes de enviarlo.",
+    undo_send_account_unknown:
+      "Tu mensaje no se envió. Aster no puede saber a qué cuenta pertenece, así que no se pudo volver a abrir.",
     undo_send_failed_offline: "No se pudo deshacer. Comprueba tu conexión.",
     undo_send_too_late: "Este mensaje ya se envió y no se puede recuperar.",
     email_sent_successfully: "Correo enviado exitosamente",

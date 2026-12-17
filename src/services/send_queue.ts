@@ -94,6 +94,7 @@ import { device_traces_erased } from "@/lib/device_erase_latch";
 import { emit_email_sent } from "@/hooks/mail_events";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import { show_toast } from "@/components/toast/simple_toast";
+import { refuse_send_for_owner } from "@/services/compose_owner";
 import {
   extract_inline_images,
   type Attachment,
@@ -169,6 +170,16 @@ class SendQueue {
     );
   }
 
+  private refuse_for_owner(email: QueuedEmailInternal): boolean {
+    const refusal = owner_refusal_for(email);
+
+    if (!refusal) return false;
+    email.callbacks.on_error?.(create_error("send_failed", refusal));
+    show_toast(refusal, "info");
+
+    return true;
+  }
+
   private find_and_remove(id: string): QueuedEmailInternal | null {
     const index = this.queued_emails.findIndex((e) => e.id === id);
 
@@ -186,6 +197,8 @@ class SendQueue {
       if (!current_email) {
         return;
       }
+
+      if (this.refuse_for_owner(current_email)) return;
 
       try {
         const sent_id = await execute_send(current_email);
@@ -222,6 +235,14 @@ class SendQueue {
       return null;
     }
 
+    const owner_refusal = owner_refusal_for(email);
+
+    if (owner_refusal) {
+      email.on_error?.(create_error("send_failed", owner_refusal));
+
+      return null;
+    }
+
     const id = crypto.randomUUID();
     const scheduled_time = Date.now() + delay_ms;
 
@@ -248,6 +269,7 @@ class SendQueue {
       force_pgp: email.force_pgp,
       pgp_recipients: email.pgp_recipients,
       post_quantum_grant: email.post_quantum_grant,
+      owner_account_id: email.owner_account_id,
       scheduled_time,
       timeout_id,
       callbacks: {
@@ -282,6 +304,8 @@ class SendQueue {
     window.clearTimeout(current_email.timeout_id);
 
     await this.with_send_lock(async () => {
+      if (this.refuse_for_owner(current_email)) return;
+
       try {
         const sent_id = await execute_send(current_email);
 
@@ -784,12 +808,32 @@ async function prepare_email_with_plans(
   return { request, is_encrypted };
 }
 
+function owner_refusal_for(email: EmailParams): string | null {
+  if (email.owner_account_id === undefined) return null;
+
+  return refuse_send_for_owner(email.owner_account_id);
+}
+
+function refuse_server_queue_for_owner(
+  email: EmailParams,
+  callbacks: ServerQueueCallbacks,
+): boolean {
+  const refusal = owner_refusal_for(email);
+
+  if (!refusal) return false;
+  callbacks.on_error?.(refusal);
+
+  return true;
+}
+
 export async function queue_email_to_server(
   email: ServerQueueEmailParams,
   delay_seconds: number,
   callbacks: ServerQueueCallbacks = {},
 ): Promise<ServerQueueResult | null> {
   try {
+    if (refuse_server_queue_for_owner(email, callbacks)) return null;
+
     const prepared = await prepare_email_for_server_queue({
       ...email,
       body: prepare_outgoing_html(email.body),
@@ -798,6 +842,8 @@ export async function queue_email_to_server(
     if (!prepared) {
       return null;
     }
+
+    if (refuse_server_queue_for_owner(email, callbacks)) return null;
 
     prepared.request.delay_seconds = delay_seconds;
 
