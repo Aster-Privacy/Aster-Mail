@@ -111,6 +111,13 @@ const STABLE_VIEW_STATE = {
   folders_state: { folders: [] },
   tags_state: { tags: [] },
   page_size: 50,
+  continuous: {
+    active: false,
+    window_batches: 0,
+    status: "idle",
+    request_more: noop,
+    retry: noop,
+  },
   is_drafts_view: false,
   is_scheduled_view: false,
   is_snoozed_view: false,

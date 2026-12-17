@@ -22,7 +22,6 @@ import type { InboxEmail, EmailCategory } from "@/types/email";
 import type { MailDateGroup, MailDateGroupKey } from "@/lib/mail_date_groups";
 
 import {
-  Fragment,
   useState,
   useRef,
   useEffect,
@@ -54,6 +53,7 @@ import {
 } from "@/components/email/inbox_email_list_item";
 import { EmailContextMenuContent } from "@/components/email/email_context_menu";
 import { MailDateGroupHeader } from "@/components/email/inbox/mail_date_group_header";
+import { use_desktop_list_window } from "@/components/email/inbox/use_desktop_list_window";
 import {
   is_compact_density,
   list_select_control_layout,
@@ -189,7 +189,19 @@ export interface EmailListProps {
   date_groups?: MailDateGroup<InboxEmail>[] | null;
   collapsed_date_groups?: ReadonlySet<MailDateGroupKey>;
   on_toggle_date_group?: (group: MailDateGroupKey) => void;
+  windowed?: boolean;
+  scroller?: HTMLElement | null;
 }
+
+type ListEntry =
+  | { key: string; email: InboxEmail; group?: undefined }
+  | {
+      key: string;
+      email?: undefined;
+      group: MailDateGroupKey;
+      group_index: number;
+      collapsed: boolean;
+    };
 
 export function EmailList({
   pinned_emails,
@@ -233,6 +245,8 @@ export function EmailList({
   date_groups,
   collapsed_date_groups,
   on_toggle_date_group,
+  windowed = false,
+  scroller = null,
 }: EmailListProps): React.ReactElement {
   const { user } = use_auth();
   const { t: translate } = use_i18n();
@@ -752,6 +766,114 @@ export function EmailList({
     />
   );
 
+  const entries = useMemo<ListEntry[]>(() => {
+    const pinned: ListEntry[] = pinned_emails.map((email) => ({
+      key: email.id,
+      email,
+    }));
+
+    if (!date_groups || !on_toggle_date_group) {
+      return [
+        ...pinned,
+        ...primary_emails.map((email) => ({ key: email.id, email })),
+      ];
+    }
+
+    return [
+      ...pinned,
+      ...date_groups.flatMap((group, group_index): ListEntry[] => {
+        const collapsed = collapsed_date_groups?.has(group.key) === true;
+        const header: ListEntry = {
+          key: `date-group-${group.key}`,
+          group: group.key,
+          group_index,
+          collapsed,
+        };
+
+        return collapsed
+          ? [header]
+          : [header, ...group.items.map((email) => ({ key: email.id, email }))];
+      }),
+    ];
+  }, [
+    pinned_emails,
+    primary_emails,
+    date_groups,
+    collapsed_date_groups,
+    on_toggle_date_group,
+  ]);
+  const desktop_window = use_desktop_list_window({
+    entries_count: entries.length,
+    scroller,
+    enabled: windowed,
+    reset_key: current_view,
+  });
+  const list_window = {
+    ...desktop_window.window,
+    windowing: desktop_window.windowing,
+  };
+  const entries_ref = useRef(entries);
+  const reveal_ref = useRef(desktop_window.reveal);
+
+  entries_ref.current = entries;
+  reveal_ref.current = desktop_window.reveal;
+
+  useEffect(() => {
+    if (!desktop_window.windowing) return;
+
+    for (const id of [focused_email_id, selected_email_id]) {
+      if (!id) continue;
+      const index = entries_ref.current.findIndex(
+        (entry) => entry.email?.id === id,
+      );
+
+      if (index >= 0) {
+        reveal_ref.current(index);
+
+        return;
+      }
+    }
+  }, [focused_email_id, selected_email_id, desktop_window.windowing]);
+
+  const render_entry = (entry: ListEntry, index: number) => {
+    const measure = list_window.windowing
+      ? desktop_window.measure_ref(index)
+      : undefined;
+
+    if (entry.email) {
+      return (
+        <div key={entry.key} ref={measure} data-row-email-id={entry.email.id}>
+          {render_email_item(entry.email)}
+        </div>
+      );
+    }
+
+    const group_items =
+      date_groups?.[entry.group_index]?.items ?? ([] as InboxEmail[]);
+    const header = (
+      <MailDateGroupHeader
+        key={entry.key}
+        avatar_slot_px={date_group_avatar_slot_px}
+        collapsed={entry.collapsed}
+        first_row_unread={
+          !entry.collapsed && group_items.length > 0 && !group_items[0].is_read
+        }
+        group={entry.group}
+        is_first={entry.group_index === 0 && pinned_emails.length === 0}
+        on_toggle={on_toggle_date_group!}
+        variant="desktop"
+      />
+    );
+
+    return measure ? (
+      <div key={entry.key} ref={measure}>
+        {header}
+      </div>
+    ) : (
+      header
+    );
+  };
+
   const request_phishing_report = (perform: () => void, in_spam: boolean) =>
     request_spam(perform, in_spam);
 
@@ -772,59 +894,24 @@ export function EmailList({
             onPointerMove={handle_list_pointer_move}
             onPointerUp={press_prefetch.onPointerUp}
           >
-            {pinned_emails.length > 0 && (
-              <>
-                {pinned_emails.map((email) => (
-                  <div
-                    key={email.id}
-                    data-row-email-id={email.id}
-                  >
-                    {render_email_item(email)}
-                  </div>
-                ))}
-              </>
+            {list_window.windowing && (
+              <div
+                ref={desktop_window.anchor_ref}
+                data-list-spacer=""
+                style={{ height: list_window.top_pad }}
+              />
             )}
-
-            {date_groups && on_toggle_date_group
-              ? date_groups.map((group, group_index) => {
-                  const collapsed =
-                    collapsed_date_groups?.has(group.key) === true;
-
-                  return (
-                    <Fragment key={group.key}>
-                      <MailDateGroupHeader
-                        avatar_slot_px={date_group_avatar_slot_px}
-                        collapsed={collapsed}
-                        group={group.key}
-                        first_row_unread={
-                          !collapsed &&
-                          group.items.length > 0 &&
-                          !group.items[0].is_read
-                        }
-                        is_first={
-                          group_index === 0 && pinned_emails.length === 0
-                        }
-                        variant="desktop"
-                        on_toggle={on_toggle_date_group}
-                      />
-                      {!collapsed &&
-                        group.items.map((email) => (
-                          <div key={email.id} data-row-email-id={email.id}>
-                            {render_email_item(email)}
-                          </div>
-                        ))}
-                    </Fragment>
-                  );
-                })
-              : primary_emails.length > 0 && (
-                  <>
-                    {primary_emails.map((email) => (
-                      <div key={email.id} data-row-email-id={email.id}>
-                        {render_email_item(email)}
-                      </div>
-                    ))}
-                  </>
-                )}
+            {entries
+              .slice(list_window.start, list_window.end)
+              .map((entry, offset) =>
+                render_entry(entry, list_window.start + offset),
+              )}
+            {list_window.windowing && list_window.bottom_pad > 0 && (
+              <div
+                data-list-spacer=""
+                style={{ height: list_window.bottom_pad }}
+              />
+            )}
           </div>
         </ContextMenuTrigger>
 

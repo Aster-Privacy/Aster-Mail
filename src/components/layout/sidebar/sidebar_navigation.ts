@@ -20,6 +20,8 @@
 //
 import { useCallback, useLayoutEffect, useRef } from "react";
 
+import { request_list_scroll_top } from "@/components/email/inbox/list_events";
+
 export interface SidebarLocation {
   key?: string;
   pathname: string;
@@ -71,6 +73,8 @@ export function use_sidebar_navigate(
       if (
         should_skip_navigation(location_ref.current, pending_ref.current, path)
       ) {
+        if (pending_ref.current === null) request_list_scroll_top();
+
         return;
       }
       pending_ref.current = path;

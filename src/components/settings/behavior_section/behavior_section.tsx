@@ -710,6 +710,23 @@ export function BehaviorSection() {
           value={String(clamp_inbox_page_size(preferences.inbox_page_size))}
         />
 
+        <ToggleSetting
+          description={t("settings.continuous_scrolling_description")}
+          enabled={preferences.inbox_continuous_scroll === true}
+          info={{
+            title: t("settings.continuous_scrolling"),
+            description: t("settings.continuous_scrolling_description"),
+          }}
+          on_toggle={() =>
+            update_preference(
+              "inbox_continuous_scroll",
+              preferences.inbox_continuous_scroll !== true,
+              true,
+            )
+          }
+          title={t("settings.continuous_scrolling")}
+        />
+
         <SelectSetting
           description={t("settings.auto_advance_description")}
           on_change={(v) => update_preference("auto_advance", v, true)}

@@ -4639,6 +4639,8 @@ export const de = {
     emails_per_page: "E-Mails pro Seite",
     emails_per_page_description:
       "Anzahl der pro Seite angezeigten E-Mails im Posteingang, Archiv und anderen Ordnern",
+    continuous_scrolling: "Endloses Scrollen",
+    continuous_scrolling_description: "Lädt beim Scrollen weitere E-Mails, statt sie seitenweise anzuzeigen",
     immediately: "Sofort",
     after_1_second: "Nach 1 Sekunde",
     after_3_seconds: "Nach 3 Sekunden",
@@ -11130,6 +11132,7 @@ export const de = {
     sort_waiting_for_index: "Verfügbar, sobald die Suche fertig indexiert hat ({{percent}} %)",
     sort_not_with_categories: "Nicht verfügbar mit Posteingangskategorien",
     sort_only_by_date_here: "Hier nur nach Datum sortiert",
+    list_load_more_failed: "Weitere E-Mails konnten nicht geladen werden.",
     newest_first: "Neueste zuerst",
     oldest_first: "Älteste zuerst",
     archive_conversation_count:
@@ -13792,6 +13795,7 @@ export const de = {
     reading_and_conversations: "Lesen und Konversationen, Lesen, Konversationen, Threads, Posteingangsanzeige",
     mark_as_read: "Als gelesen markieren, Lesestatus, ungelesen, gelesen markieren, Lesebestätigung, Verzögerung",
     emails_per_page: "E-Mails pro Seite, Seitengröße, pro Seite, Seitenumbruch, Ergebnisse, Listenlänge",
+    continuous_scrolling: "endloses scrollen, unendliches scrollen, fortlaufende liste, seiten, seitenumbruch, mehr laden",
     relative_dates: "Relative Datumsangaben, relativ, heute, gestern, Zeitstempel, Datum, Uhrzeit",
     show_alias_indicators: "Alias-Hinweise anzeigen, Alias, Hinweis, Badge, zugestellt an",
     sender_pictures: "Absenderbilder, Avatar, Bild, Foto, Initialen, Absenderbild, Profil",

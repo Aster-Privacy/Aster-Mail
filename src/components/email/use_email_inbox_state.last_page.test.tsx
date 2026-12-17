@@ -129,6 +129,13 @@ const view_state = {
   folders_state: { folders: [] },
   tags_state: { tags: [] },
   page_size: 50,
+  continuous: {
+    active: false,
+    window_batches: 0,
+    status: "idle",
+    request_more: noop,
+    retry: noop,
+  },
   categories: { enabled: false, active_category: "primary", counts: {} },
   is_drafts_view: false,
   is_scheduled_view: false,
