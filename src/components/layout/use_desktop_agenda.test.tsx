@@ -41,6 +41,11 @@ const engine = vi.hoisted(() => ({
 }));
 
 const identity = vi.hoisted(() => ({ reset: vi.fn() }));
+const seeding = vi.hoisted(() => ({ ensure_default_calendars: vi.fn() }));
+
+vi.mock("@/services/api/calendar", () => ({
+  ensure_default_calendars: seeding.ensure_default_calendars,
+}));
 
 vi.mock("@/services/calendar/sync_engine", () => ({
   calendar_sync_engine: engine,
@@ -63,26 +68,30 @@ describe("derive_agenda_status", () => {
   it("covers every sync outcome", () => {
     expect(derive_agenda_status(null, 0).status).toBe("loading");
     expect(derive_agenda_status(null, 2).status).toBe("ready");
-    expect(derive_agenda_status({ ok: true, failure_status: null }, 0).status).toBe(
-      "empty",
+    expect(
+      derive_agenda_status({ ok: true, failure_status: null }, 0).status,
+    ).toBe("empty");
+    expect(derive_agenda_status({ ok: true, failure_status: null }, 1)).toEqual(
+      {
+        status: "ready",
+        refresh_failed: false,
+      },
     );
-    expect(derive_agenda_status({ ok: true, failure_status: null }, 1)).toEqual({
-      status: "ready",
-      refresh_failed: false,
-    });
-    expect(derive_agenda_status({ ok: false, failure_status: 503 }, 1)).toEqual({
-      status: "ready",
-      refresh_failed: true,
-    });
-    expect(derive_agenda_status({ ok: false, failure_status: 404 }, 0).status).toBe(
-      "unavailable",
+    expect(derive_agenda_status({ ok: false, failure_status: 503 }, 1)).toEqual(
+      {
+        status: "ready",
+        refresh_failed: true,
+      },
     );
-    expect(derive_agenda_status({ ok: false, failure_status: 503 }, 0).status).toBe(
-      "failed",
-    );
-    expect(derive_agenda_status({ ok: false, failure_status: null }, 0).status).toBe(
-      "failed",
-    );
+    expect(
+      derive_agenda_status({ ok: false, failure_status: 404 }, 0).status,
+    ).toBe("unavailable");
+    expect(
+      derive_agenda_status({ ok: false, failure_status: 503 }, 0).status,
+    ).toBe("failed");
+    expect(
+      derive_agenda_status({ ok: false, failure_status: null }, 0).status,
+    ).toBe("failed");
     expect(
       derive_agenda_status(
         { ok: false, failure_status: null, account_mismatch: true },
@@ -141,6 +150,7 @@ describe("use_desktop_agenda", () => {
       .mockReset()
       .mockImplementation(() => rendered_account);
     identity.reset.mockReset();
+    seeding.ensure_default_calendars.mockReset().mockResolvedValue(false);
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -159,6 +169,38 @@ describe("use_desktop_agenda", () => {
     await flush();
 
     expect(latest?.status).toBe("empty");
+  });
+
+  it("creates the default calendars for an account that has none", async () => {
+    seeding.ensure_default_calendars.mockImplementation(async () => {
+      engine.calendar_count.mockReturnValue(3);
+
+      return true;
+    });
+    await render();
+    await flush();
+    await flush();
+
+    expect(seeding.ensure_default_calendars).toHaveBeenCalledTimes(1);
+    expect(engine.pull_delta).toHaveBeenCalledTimes(2);
+    expect(latest?.status).toBe("ready");
+  });
+
+  it("never creates calendars when the account already has one", async () => {
+    engine.calendar_count.mockReturnValue(1);
+    await render();
+    await flush();
+
+    expect(seeding.ensure_default_calendars).not.toHaveBeenCalled();
+    expect(latest?.status).toBe("ready");
+  });
+
+  it("never creates calendars when the sync fails", async () => {
+    engine.pull_delta.mockResolvedValue(false);
+    await render();
+    await flush();
+
+    expect(seeding.ensure_default_calendars).not.toHaveBeenCalled();
   });
 
   it("reports the service as unavailable on a 404", async () => {

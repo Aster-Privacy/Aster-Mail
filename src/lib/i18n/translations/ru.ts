@@ -13062,6 +13062,9 @@ export const ru = {
     panel_locked: "Чтобы увидеть календарь, разблокируйте Aster Mail.",
     panel_no_calendars:
       "У вас пока нет календарей. Чтобы создать календарь, откройте Aster Calendar.",
+    panel_no_calendars_title: "Календарей пока нет",
+    panel_no_calendars_hint:
+      "Чтобы видеть здесь свое расписание, создайте календарь в Aster Calendar.",
     panel_unavailable: "Aster Calendar сейчас недоступен.",
     panel_refresh_failed:
       "Не удалось обновить календарь. Показаны сохраненные события.",

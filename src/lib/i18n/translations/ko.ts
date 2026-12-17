@@ -12335,6 +12335,9 @@ export const ko = {
     panel_keys_loading: "계정 잠금 해제가 끝나면 캘린더가 표시됩니다.",
     panel_locked: "캘린더를 보려면 Aster Mail 잠금을 해제하세요.",
     panel_no_calendars: "아직 캘린더가 없습니다. 캘린더를 만들려면 Aster Calendar를 여세요.",
+    panel_no_calendars_title: "아직 캘린더가 없습니다",
+    panel_no_calendars_hint:
+      "여기에서 일정을 보려면 Aster Calendar에서 캘린더를 만드세요.",
     panel_unavailable: "지금은 Aster Calendar를 사용할 수 없습니다.",
     panel_refresh_failed: "캘린더를 새로 고치지 못했습니다. 저장된 일정을 보고 있습니다.",
     panel_up_next: "다음 일정",

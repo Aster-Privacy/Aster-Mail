@@ -12609,6 +12609,9 @@ export const ar = {
     panel_locked: "لعرض التقويم، افتح قفل Aster Mail.",
     panel_no_calendars:
       "ليس لديك أي تقويمات بعد. لإنشاء تقويم، افتح Aster Calendar.",
+    panel_no_calendars_title: "لا توجد تقويمات بعد",
+    panel_no_calendars_hint:
+      "لعرض جدولك هنا، أنشئ تقويمًا في Aster Calendar.",
     panel_unavailable: "Aster Calendar غير متاح الآن.",
     panel_refresh_failed: "تعذّر تحديث التقويم. أنت ترى الأحداث المحفوظة.",
     panel_up_next: "التالي",

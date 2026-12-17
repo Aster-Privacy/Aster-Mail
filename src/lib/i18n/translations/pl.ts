@@ -13088,6 +13088,9 @@ export const pl = {
     panel_locked: "Aby zobaczyć kalendarz, odblokuj Aster Mail.",
     panel_no_calendars:
       "Nie masz jeszcze żadnych kalendarzy. Aby utworzyć kalendarz, otwórz Aster Calendar.",
+    panel_no_calendars_title: "Nie masz jeszcze kalendarzy",
+    panel_no_calendars_hint:
+      "Aby zobaczyć tutaj swój plan, utwórz kalendarz w Aster Calendar.",
     panel_unavailable: "Aster Calendar jest teraz niedostępny.",
     panel_refresh_failed:
       "Nie udało się odświeżyć kalendarza. Widzisz zapisane wydarzenia.",
