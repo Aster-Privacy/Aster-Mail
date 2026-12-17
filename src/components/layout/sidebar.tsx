@@ -61,6 +61,7 @@ import { CreateTagModal } from "@/components/tags/create_tag_modal";
 import { TagManagementModal } from "@/components/tags/tag_management_modal";
 import { ContactsModal } from "@/components/modals/contacts_modal";
 import { use_mail_stats } from "@/hooks/use_mail_stats";
+import { use_spam_unread_count } from "@/hooks/use_spam_unread_count";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -188,6 +189,7 @@ const sidebar_base = ({
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
   const { stats, has_initialized } = use_mail_stats();
+  const spam_unread = use_spam_unread_count(stats.spam);
   const {
     state: folders_state,
     unread_counts: folder_unread_counts,
@@ -842,6 +844,7 @@ const sidebar_base = ({
         set_selected_item={set_selected_item}
         snoozed_ref={snoozed_ref}
         spam_ref={spam_ref}
+        spam_unread={spam_unread}
         starred_ref={starred_ref}
         stats={stats}
         stats_loading={!has_initialized}
