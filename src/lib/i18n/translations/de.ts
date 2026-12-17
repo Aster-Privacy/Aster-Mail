@@ -749,6 +749,8 @@ export const de = {
       "Dieser Entwurf gehört zu einem anderen Konto. Wechseln Sie zurück zu diesem Konto, um ihn zu speichern.",
     undo_send_other_account:
       "Um diese Nachricht rückgängig zu machen, wechseln Sie zurück zu dem Konto, das sie gesendet hat.",
+    scheduled_edit_other_account:
+      "Um diese geplante Nachricht zu bearbeiten, wechseln Sie zurück zu dem Konto, das sie geplant hat.",
     undo_send_held_for_account:
       "Die Nachricht wurde nicht gesendet. Sie wird wieder geöffnet, wenn Sie zu dem Konto zurückwechseln, das sie verfasst hat.",
     send_now_other_account:

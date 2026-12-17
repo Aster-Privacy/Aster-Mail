@@ -741,6 +741,8 @@ export const pt_br = {
       "Este rascunho pertence a outra conta. Volte para essa conta para salvá-lo.",
     undo_send_other_account:
       "Para desfazer esta mensagem, volte para a conta que a enviou.",
+    scheduled_edit_other_account:
+      "Para editar esta mensagem agendada, volte para a conta que a agendou.",
     undo_send_held_for_account:
       "A mensagem não foi enviada. Ela será reaberta quando você voltar para a conta que a escreveu.",
     send_now_other_account:

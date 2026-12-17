@@ -382,11 +382,9 @@ class DraftManager {
   ): boolean {
     if (result.success) {
       if (!this.held_saves.has(context_id)) {
-        forget_held_compose(
-          held.account_id,
-          held_draft_key(context_id),
-        ).catch((caught) =>
-          ignore_error("services/encrypted_drafts:settle_release", caught),
+        forget_held_compose(held.account_id, held_draft_key(context_id)).catch(
+          (caught) =>
+            ignore_error("services/encrypted_drafts:settle_release", caught),
         );
       }
 

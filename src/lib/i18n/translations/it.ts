@@ -854,6 +854,8 @@ export const it = {
       "Questa bozza appartiene a un altro account. Torna a quell’account per salvarla.",
     undo_send_other_account:
       "Per annullare questo messaggio, torna all’account che lo ha inviato.",
+    scheduled_edit_other_account:
+      "Per modificare questo messaggio programmato, torna all'account che lo ha programmato.",
     undo_send_held_for_account:
       "Il messaggio non è stato inviato. Si riaprirà quando tornerai all’account che lo ha scritto.",
     send_now_other_account:

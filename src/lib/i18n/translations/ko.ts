@@ -885,6 +885,8 @@ export const ko = {
       "이 임시 보관 메일은 다른 계정에 속합니다. 저장하려면 해당 계정으로 다시 전환하세요.",
     undo_send_other_account:
       "이 메일을 실행 취소하려면 보낸 계정으로 다시 전환하세요.",
+    scheduled_edit_other_account:
+      "이 예약 메시지를 편집하려면 예약한 계정으로 다시 전환하세요.",
     undo_send_held_for_account:
       "메일이 전송되지 않았습니다. 작성한 계정으로 다시 전환하면 다시 열립니다.",
     send_now_other_account:

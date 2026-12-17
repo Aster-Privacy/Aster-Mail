@@ -860,6 +860,8 @@ export const es = {
       "Este borrador pertenece a otra cuenta. Vuelve a esa cuenta para guardarlo.",
     undo_send_other_account:
       "Para deshacer este mensaje, vuelve a la cuenta que lo envió.",
+    scheduled_edit_other_account:
+      "Para editar este mensaje programado, vuelve a la cuenta que lo programó.",
     undo_send_held_for_account:
       "El mensaje no se envió. Se volverá a abrir cuando vuelvas a la cuenta que lo escribió.",
     send_now_other_account:

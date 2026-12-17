@@ -399,10 +399,17 @@ export function use_index_page_state() {
   );
 
   const handle_scheduled_edit = useCallback(
-    async (email: ScheduledEmailWithContent) => {
+    async (
+      email: ScheduledEmailWithContent,
+      owner_account_id?: string | null,
+    ) => {
       if (!vault) return;
 
-      const result = await scheduled_to_draft(email, vault);
+      const result = await scheduled_to_draft(
+        email,
+        vault,
+        owner_account_id ?? null,
+      );
 
       if ("error" in result) {
         show_toast(result.error || t("common.something_went_wrong"), "error");

@@ -889,6 +889,8 @@ export const ja = {
       "この下書きは別のアカウントのものです。保存するには、そのアカウントに切り替えてください。",
     undo_send_other_account:
       "このメッセージを取り消すには、送信したアカウントに切り替えてください。",
+    scheduled_edit_other_account:
+      "この予約メッセージを編集するには、予約したアカウントに切り替えてください。",
     undo_send_held_for_account:
       "メッセージは送信されませんでした。作成したアカウントに切り替えると、再び開きます。",
     send_now_other_account:

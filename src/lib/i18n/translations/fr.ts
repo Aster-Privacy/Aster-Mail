@@ -861,6 +861,8 @@ export const fr = {
       "Ce brouillon appartient à un autre compte. Revenez à ce compte pour l’enregistrer.",
     undo_send_other_account:
       "Pour annuler ce message, revenez au compte qui l’a envoyé.",
+    scheduled_edit_other_account:
+      "Pour modifier ce message programmé, revenez au compte qui l'a programmé.",
     undo_send_held_for_account:
       "Le message n’a pas été envoyé. Il se rouvrira lorsque vous reviendrez au compte qui l’a rédigé.",
     send_now_other_account:

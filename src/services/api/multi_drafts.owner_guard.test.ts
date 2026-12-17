@@ -25,6 +25,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 const post = vi.fn();
 const put = vi.fn();
 const expected_user = vi.fn();
+const recover_session = vi.fn();
 
 vi.mock("./client", () => ({
   api_client: {
@@ -33,6 +34,7 @@ vi.mock("./client", () => ({
     delete: vi.fn(),
     get: vi.fn(),
     get_expected_user_id: () => expected_user(),
+    recover_session: () => recover_session(),
   },
 }));
 
@@ -61,6 +63,8 @@ describe("draft saves stay with their account", () => {
     post.mockReset();
     put.mockReset();
     expected_user.mockReset();
+    recover_session.mockReset();
+    recover_session.mockResolvedValue(true);
     expected_user.mockReturnValue("account-a");
     post.mockResolvedValue({ data: { id: "draft_1", version: 1 } });
     put.mockResolvedValue({ data: { success: true, version: 2 } });
@@ -160,5 +164,68 @@ describe("draft saves stay with their account", () => {
 
     expect(result.data?.id).toBe("draft_1");
     expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not retry a create in another account after the session recovers", async () => {
+    post.mockResolvedValueOnce({ error: "expired", status: 401 });
+    recover_session.mockImplementation(async () => {
+      expected_user.mockReturnValue("account-b");
+
+      return true;
+    });
+
+    const result = await create_draft(
+      content,
+      vault,
+      "reply",
+      "email_1",
+      undefined,
+      "thread_1",
+      "account-a",
+    );
+
+    expect(result.owner_refused).toBe(true);
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not retry an update in another account after the session recovers", async () => {
+    put.mockResolvedValueOnce({ error: "expired", status: 401 });
+    recover_session.mockImplementation(async () => {
+      expected_user.mockReturnValue("account-b");
+
+      return true;
+    });
+
+    const result = await update_draft(
+      "draft_1",
+      content,
+      1,
+      vault,
+      "reply",
+      "email_1",
+      undefined,
+      "thread_1",
+      "account-a",
+    );
+
+    expect(result.owner_refused).toBe(true);
+    expect(put).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries a save for the same owner after the session recovers", async () => {
+    post.mockResolvedValueOnce({ error: "expired", status: 401 });
+
+    const result = await create_draft(
+      content,
+      vault,
+      "reply",
+      "email_1",
+      undefined,
+      "thread_1",
+      "account-a",
+    );
+
+    expect(result.data?.id).toBe("draft_1");
+    expect(post).toHaveBeenCalledTimes(2);
   });
 });

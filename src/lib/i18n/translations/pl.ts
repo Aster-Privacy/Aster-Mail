@@ -856,6 +856,8 @@ export const pl = {
       "Ta wersja robocza należy do innego konta. Przełącz się z powrotem na to konto, aby ją zapisać.",
     undo_send_other_account:
       "Aby cofnąć tę wiadomość, przełącz się z powrotem na konto, z którego została wysłana.",
+    scheduled_edit_other_account:
+      "Aby edytować tę zaplanowaną wiadomość, przełącz się z powrotem na konto, które ją zaplanowało.",
     undo_send_held_for_account:
       "Wiadomość nie została wysłana. Otworzy się ponownie po powrocie na konto, na którym została napisana.",
     send_now_other_account:

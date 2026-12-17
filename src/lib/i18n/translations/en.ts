@@ -852,6 +852,8 @@ export const en: Translations = {
       "This draft belongs to another account. Switch back to that account to save it.",
     undo_send_other_account:
       "To undo this message, switch back to the account that sent it.",
+    scheduled_edit_other_account:
+      "To edit this scheduled message, switch back to the account that scheduled it.",
     undo_send_held_for_account:
       "The message wasn't sent. It reopens when you switch back to the account that wrote it.",
     send_now_other_account:

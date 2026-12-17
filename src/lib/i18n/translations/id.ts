@@ -613,6 +613,8 @@ const common_id_additional = {
     "Draf ini milik akun lain. Beralih kembali ke akun tersebut untuk menyimpannya.",
   undo_send_other_account:
     "Untuk membatalkan pesan ini, beralih kembali ke akun yang mengirimnya.",
+  scheduled_edit_other_account:
+    "Untuk mengedit pesan terjadwal ini, beralih kembali ke akun yang menjadwalkannya.",
   undo_send_held_for_account:
     "Pesan tidak terkirim. Pesan akan terbuka lagi saat Anda beralih kembali ke akun yang menulisnya.",
   send_now_other_account:

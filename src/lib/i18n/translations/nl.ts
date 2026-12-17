@@ -835,6 +835,8 @@ export const nl = {
       "Dit concept hoort bij een ander account. Schakel terug naar dat account om het op te slaan.",
     undo_send_other_account:
       "Schakel terug naar het account dat dit bericht heeft verzonden om het ongedaan te maken.",
+    scheduled_edit_other_account:
+      "Als je dit ingeplande bericht wilt bewerken, schakel je terug naar het account dat het heeft ingepland.",
     undo_send_held_for_account:
       "Het bericht is niet verzonden. Het wordt opnieuw geopend wanneer je terugschakelt naar het account dat het heeft geschreven.",
     send_now_other_account:

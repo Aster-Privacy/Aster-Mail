@@ -45,6 +45,7 @@ interface ScheduledEmail {
   status?: string;
   failure_reason?: string;
   content_verified?: boolean;
+  owner_account_id?: string | null;
 }
 
 interface UseInboxNavigationOptions {
@@ -303,6 +304,7 @@ export function use_inbox_navigation({
               status: scheduled.status,
               failure_reason: scheduled.failure_reason,
               content_verified: scheduled.content_verified,
+              owner_account_id: scheduled.owner_account_id,
             });
           }
         }

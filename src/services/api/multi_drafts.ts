@@ -23,7 +23,7 @@ import type { EncryptedVault } from "@/services/crypto/key_manager";
 import { api_client, type ApiResponse, type ApiErrorCode } from "./client";
 import { upload_timeout_ms } from "./upload_timeout";
 import { draft_save_refused } from "@/services/compose_owner";
-import { with_session_recovery } from "./session_recovery";
+import { is_session_failure, with_session_recovery } from "./session_recovery";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 import {
@@ -870,11 +870,17 @@ async function create_draft_unguarded(
     attachment_count: att_count,
   };
 
-  const response = await with_session_recovery(() =>
-    api_client.post<CreateDraftApiResponse>("/mail/v1/drafts", request, {
-      timeout: upload_timeout_ms(payload.encrypted.length),
-    }),
+  const response = await with_session_recovery(
+    () =>
+      api_client.post<CreateDraftApiResponse>("/mail/v1/drafts", request, {
+        timeout: upload_timeout_ms(payload.encrypted.length),
+      }),
+    () => !draft_save_refused(owner_account_id),
   );
+
+  if (is_session_failure(response) && draft_save_refused(owner_account_id)) {
+    return owner_refused_response();
+  }
 
   if (response.error || !response.data) {
     return create_error_response(response.error, response.code);
@@ -942,13 +948,19 @@ async function update_draft_unguarded(
     attachment_count: update_att_count,
   };
 
-  const response = await with_session_recovery(() =>
-    api_client.put<UpdateDraftApiResponse>(
-      `/mail/v1/drafts/${draft_id}`,
-      request,
-      { timeout: upload_timeout_ms(payload.encrypted.length) },
-    ),
+  const response = await with_session_recovery(
+    () =>
+      api_client.put<UpdateDraftApiResponse>(
+        `/mail/v1/drafts/${draft_id}`,
+        request,
+        { timeout: upload_timeout_ms(payload.encrypted.length) },
+      ),
+    () => !draft_save_refused(owner_account_id),
   );
+
+  if (is_session_failure(response) && draft_save_refused(owner_account_id)) {
+    return owner_refused_response();
+  }
 
   if (response.error) {
     return create_error_response(response.error, response.code);

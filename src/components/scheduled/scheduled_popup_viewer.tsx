@@ -90,12 +90,16 @@ interface ScheduledData {
   status?: string;
   failure_reason?: string;
   content_verified?: boolean;
+  owner_account_id?: string | null;
 }
 
 interface ScheduledPopupViewerProps {
   scheduled_data: ScheduledData;
   on_close: () => void;
-  on_edit?: (email: ScheduledEmailWithContent) => void;
+  on_edit?: (
+    email: ScheduledEmailWithContent,
+    owner_account_id?: string | null,
+  ) => void;
 }
 
 function format_scheduled_time(
@@ -278,12 +282,20 @@ export function ScheduledPopupViewer({
     set_is_loading_content(false);
 
     if (!response.error && response.data) {
-      on_edit(response.data);
+      on_edit(response.data, scheduled_data.owner_account_id ?? null);
       on_close();
     } else {
       show_toast(response.error || t("common.something_went_wrong"), "error");
     }
-  }, [scheduled_data.id, vault, on_edit, on_close, t, is_unreadable]);
+  }, [
+    scheduled_data.id,
+    scheduled_data.owner_account_id,
+    vault,
+    on_edit,
+    on_close,
+    t,
+    is_unreadable,
+  ]);
 
   const primary_recipient = scheduled_data.to_recipients[0] || "";
   const recipient_name =

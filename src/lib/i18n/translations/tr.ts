@@ -842,6 +842,8 @@ export const tr = {
       "Bu taslak başka bir hesaba ait. Kaydetmek için o hesaba geri geçin.",
     undo_send_other_account:
       "Bu iletiyi geri almak için iletiyi gönderen hesaba geri geçin.",
+    scheduled_edit_other_account:
+      "Bu zamanlanmış mesajı düzenlemek için onu zamanlayan hesaba geri dönün.",
     undo_send_held_for_account:
       "İleti gönderilmedi. İletiyi yazan hesaba geri geçtiğinizde yeniden açılır.",
     send_now_other_account:
