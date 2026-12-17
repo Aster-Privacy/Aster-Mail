@@ -16,7 +16,7 @@ The TypeScript client in `src/services/crypto/` is the reference implementation.
 | 4 | Retiring | Plain concatenation | `ik_a ik_b spk ek opk opk_id kem_ct` |
 | 5 | Current | Length-prefixed fields | `label version ifp_a ifp_b ik_a ik_b spk ek opk_id opk pq_ik_hash pq_opk_id pq_opk_hash kem_ct_hash` |
 
-For version 5, the fields `ifp_a ifp_b ik_a ik_b spk` are required. A missing required field is an error, not an empty field.
+For version 4, the fields `ik_a ik_b spk opk opk_id` are required. For version 5, the fields `ifp_a ifp_b ik_a ik_b spk` are required. A missing required field is an error, not an empty field.
 
 ## Field encoding
 
@@ -119,7 +119,7 @@ A session that a version 5 handshake started stores its `session_binding`. Such 
 
 1. A client advertises version 5 only after its bundle upload with `signing_public_key` and `account_signature` succeeds (`mark_account_bound_published` and `is_account_bound_published`).
 2. A sender uses version 5 only when the recipient bundle advertises it. The sender first checks `account_signature` against the recipient's verified owner key (`account_binding_verdict` in `src/services/crypto/handshake_keys/send_binding.ts`). It rebuilds the format 3 text with the version field set to the constant `5`, so the served `x3dh_max_version` value is never trusted on its own. If the signature is missing or does not verify, if the bundle is address-scoped, or if the peer's trust is downgraded, the sender strips `signing_public_key` and does not use version 5. The handshake then runs at version 4 when it uses a P-256 one-time prekey, and otherwise at the negotiated version, which `negotiate_x3dh_version` in `x3dh.ts` caps at 3.
-3. At version 5, the sender uses a one-time prekey only when its signature verifies. An unsigned or forged one-time prekey is skipped, and the handshake runs without it.
+3. The sender uses a P-256 one-time prekey only when the served `x3dh_max_version` is 4 or higher. At version 5, the sender uses a one-time prekey only when its signature verifies. An unsigned or forged one-time prekey is skipped, and the handshake runs without it.
 4. The sender remembers the highest version it saw from each contact, up to 5. When a contact that reached version 5 is verified by a saved key and now serves a bundle without the account binding, `lowest_accepted_handshake` in `src/services/crypto/handshake_version_memory.ts` decides what happens:
    - If the bundle still carries `signing_public_key`, the sender accepts version 3, or version 4 with a P-256 one-time prekey, and saves a lasting `lowered` marker for the contact. Compose shows the change, and **Accept change** lowers the remembered version for that contact. When this client does not advertise version 5 itself, the sender accepts the lower version without saving the marker.
    - If the bundle carries no `signing_public_key`, the sender saves a lasting `unsigned` marker. With `ENFORCE_REMEMBERED_HANDSHAKE_FLOOR` on, the send fails with `HandshakeFloorRefusedError`, which the send queue shows as `errors.recipient_handshake_weaker`. With the switch off, the handshake fails with `HANDSHAKE_DOWNGRADE_ERROR` and the message is sent over OpenPGP instead. An `unsigned` marker can be dismissed but cannot be accepted.
