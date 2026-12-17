@@ -382,12 +382,6 @@ async function type_reply(text: string) {
   });
 }
 
-async function advance(ms: number) {
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(ms);
-  });
-}
-
 function queued_send_result() {
   return {
     success: true,

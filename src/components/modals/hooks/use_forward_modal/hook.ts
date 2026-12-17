@@ -1248,7 +1248,10 @@ export function use_forward_modal({
       send_lock_started_at_ref.current = 0;
       set_error_message(result.error ?? null);
       set_is_sending(false);
-      if (result.error && !result.owner_refused) {
+      if (
+        result.error &&
+        !("owner_refused" in result && result.owner_refused)
+      ) {
         void keep_failed_forward().then((kept) => {
           if (!kept) show_toast(t("common.failed_to_save"), "error");
         });

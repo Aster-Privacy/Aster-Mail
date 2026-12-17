@@ -372,7 +372,10 @@ async function dispatch_reply(
   callbacks: MailActionCallbacks,
   undo_send_delay_ms: number,
 ): Promise<MailActionResult> {
-  const refused_at_start = refused_for_owner(params.owner_account_id, callbacks);
+  const refused_at_start = refused_for_owner(
+    params.owner_account_id,
+    callbacks,
+  );
 
   if (refused_at_start) return refused_at_start;
 
@@ -521,9 +524,7 @@ async function dispatch_reply(
         sender_alias_hash: params.sender_alias_hash,
         sender_display_name: params.sender_display_name,
         attachments: params.attachments,
-        encryption_options: reply_encryption_options(
-          params.require_encryption,
-        ),
+        encryption_options: reply_encryption_options(params.require_encryption),
         pgp_recipients,
         is_plain_text: params.is_plain_text,
         priority: params.priority,
@@ -607,7 +608,10 @@ async function dispatch_forward(
   undo_send_delay_ms: number,
   show_aster_branding: boolean,
 ): Promise<MailActionResult> {
-  const refused_at_start = refused_for_owner(params.owner_account_id, callbacks);
+  const refused_at_start = refused_for_owner(
+    params.owner_account_id,
+    callbacks,
+  );
 
   if (refused_at_start) return refused_at_start;
 
@@ -761,9 +765,7 @@ async function dispatch_forward(
         sender_display_name: params.sender_display_name,
         attachments: params.attachments,
         forward_original_mail_id: params.forward_original_mail_id,
-        encryption_options: reply_encryption_options(
-          params.require_encryption,
-        ),
+        encryption_options: reply_encryption_options(params.require_encryption),
         pgp_recipients,
         is_plain_text: params.is_plain_text,
         priority: params.priority,

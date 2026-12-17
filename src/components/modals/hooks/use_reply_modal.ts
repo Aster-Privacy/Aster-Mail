@@ -137,10 +137,7 @@ import { read_file_bytes } from "@/lib/read_file_bytes";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
-import {
-  QUOTE_IMAGE_WAIT_MS,
-  settle_within,
-} from "@/lib/quoted_inline_images";
+import { QUOTE_IMAGE_WAIT_MS, settle_within } from "@/lib/quoted_inline_images";
 import {
   find_locked_expiry_feature,
   prompt_expiry_upgrade,

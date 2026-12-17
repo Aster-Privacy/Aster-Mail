@@ -24,7 +24,7 @@ import { createRoot, type Root } from "react-dom/client";
 
 import { InlineReplySection } from "./inline_reply_section";
 
-import { delete_draft } from "@/services/api/multi_drafts";
+import { create_draft, delete_draft } from "@/services/api/multi_drafts";
 import { send_reply } from "@/services/mail_actions";
 import { show_toast } from "@/components/toast/simple_toast";
 import { api_client } from "@/services/api/client";
@@ -151,6 +151,7 @@ vi.mock("@/lib/ignore_error", () => ({ ignore_error: vi.fn() }));
 vi.mock("@/utils/ime", () => ({ is_composing: () => false }));
 
 const mocked_delete = vi.mocked(delete_draft);
+const mocked_create = vi.mocked(create_draft);
 const mocked_send = vi.mocked(send_reply);
 
 declare global {
@@ -225,6 +226,7 @@ describe("inline replies stay with the account that opened them", () => {
     root = createRoot(container);
     mocked_send.mockResolvedValue({ success: true, queued_id: "queued_1" });
     mocked_delete.mockResolvedValue({ data: { success: true } });
+    mocked_create.mockResolvedValue({ data: null } as never);
   });
 
   afterEach(async () => {
