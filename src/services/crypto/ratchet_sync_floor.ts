@@ -24,6 +24,12 @@ import {
   get_vault_owner_id,
 } from "./memory_key_store";
 import {
+  account_write_epoch,
+  account_write_refused,
+  begin_account_write_block,
+  end_account_write_block,
+} from "./account_write_gate";
+import {
   raise_sync_counter,
   read_known_sync_counter,
   read_sync_counter,
@@ -90,7 +96,7 @@ export async function flush_vault_sync_floors(): Promise<void> {
   const unwritten_vault_floors = held_for(unwritten_by_owner, owner);
   const vault = get_vault_from_memory();
 
-  if (!vault) return;
+  if (!vault || account_write_refused(owner)) return;
   if (pending_vault_floors.size === 0 && unwritten_vault_floors.size === 0) {
     return;
   }
@@ -162,6 +168,29 @@ export function forget_held_sync_floors(owner?: string): void {
   forgotten_at.set(owner, forget_count);
   pending_by_owner.delete(owner);
   unwritten_by_owner.delete(owner);
+}
+
+function vault_held_by(owner: string): boolean {
+  try {
+    return get_vault_owner_id() === owner && get_vault_from_memory() !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function begin_sync_floor_removal(owner: string): void {
+  begin_account_write_block(owner);
+  forget_held_sync_floors(owner);
+}
+
+export function end_sync_floor_removal(
+  owner: string,
+  options: { still_removed?: boolean } = {},
+): void {
+  forget_held_sync_floors(owner);
+  end_account_write_block(owner, {
+    keep_blocked: (options.still_removed ?? true) && vault_held_by(owner),
+  });
 }
 
 export function note_sync_floor_origin<T extends SyncFloorOrigin>(
@@ -251,11 +280,20 @@ export async function raise_sync_floor(
   sync_version: number,
   origin?: SyncFloorOrigin,
 ): Promise<void> {
+  const since = account_write_epoch();
+
   if (origin && forgotten_since(origin)) return;
 
   const active_owner = active_vault_owner();
   const owner_known = active_owner !== null || !get_vault_from_memory();
   const owner = origin && owner_known ? origin.user_id : floor_owner();
+
+  if (
+    account_write_refused(owner, since) ||
+    (origin && account_write_refused(origin.user_id, since))
+  ) {
+    return;
+  }
 
   queue_vault_floor(conversation_id, sync_version, owner);
 
@@ -265,6 +303,8 @@ export async function raise_sync_floor(
     RATCHET_SYNC_FLOOR_PREFIX,
     conversation_id,
     sync_version,
+    since,
+    active_owner,
   ).catch((caught) =>
     ignore_error("services/crypto/ratchet_sync_floor:local", caught),
   );

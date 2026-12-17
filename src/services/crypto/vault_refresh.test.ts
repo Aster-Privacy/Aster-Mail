@@ -67,6 +67,12 @@ import {
   pin_vault_generation,
   read_vault_generation_pin,
 } from "./vault_generation";
+import {
+  begin_account_write_block,
+  end_account_write_block,
+  reset_account_write_gate,
+} from "./account_write_gate";
+import { store_vault_in_memory } from "./memory_key_store";
 
 function vault_at(generation: number, identity: string): EncryptedVault {
   return {
@@ -78,6 +84,7 @@ function vault_at(generation: number, identity: string): EncryptedVault {
 
 beforeEach(() => {
   reset_vault_refresh_state();
+  reset_account_write_gate();
   state.stored = [];
   state.marker = undefined;
   state.memory = vault_at(5, "current-identity");
@@ -124,5 +131,40 @@ describe("vault refresh", () => {
     expect(read_vault_generation_pin("user-refresh")).toBe(2);
     await expect(adopt_refreshed_vault(refreshed as NonNullable<typeof refreshed>)).resolves.toBe(true);
     expect(state.stored).toHaveLength(1);
+  });
+
+  it("never loads the vault of an account that was removed", async () => {
+    state.server_vault = vault_at(6, "new-identity");
+
+    const refreshed = await fetch_refreshed_vault();
+
+    begin_account_write_block("user-refresh");
+    end_account_write_block("user-refresh", { keep_blocked: true });
+
+    await expect(
+      adopt_refreshed_vault(refreshed as NonNullable<typeof refreshed>),
+    ).resolves.toBe(false);
+    expect(state.stored).toHaveLength(0);
+    expect(
+      localStorage.getItem("astermail_encrypted_vault_user-refresh"),
+    ).toBeNull();
+  });
+
+  it("keeps a refreshed vault out of storage when removal starts during the adopt", async () => {
+    state.server_vault = vault_at(6, "new-identity");
+
+    const refreshed = await fetch_refreshed_vault();
+
+    vi.mocked(store_vault_in_memory).mockImplementationOnce(async () => {
+      begin_account_write_block("user-refresh");
+    });
+
+    await expect(
+      adopt_refreshed_vault(refreshed as NonNullable<typeof refreshed>),
+    ).resolves.toBe(false);
+    end_account_write_block("user-refresh");
+    expect(
+      localStorage.getItem("astermail_encrypted_vault_user-refresh"),
+    ).toBeNull();
   });
 });

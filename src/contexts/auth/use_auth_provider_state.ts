@@ -60,6 +60,7 @@ import {
   clear_vault_from_memory,
   re_trigger_keys_ready,
 } from "@/services/crypto/memory_key_store";
+import { account_write_refused } from "@/services/crypto/account_write_gate";
 import { refuse_rolled_back_vault } from "@/services/crypto/vault_generation";
 import { hold_vault_open_floor } from "@/services/crypto/vault_open_floor_check";
 import {
@@ -1374,6 +1375,8 @@ export function use_auth_provider_state() {
   const set_vault = useCallback(
     async (vault: EncryptedVault, passphrase: string) => {
       const owner_id = state.user?.id ?? state.current_account_id ?? undefined;
+
+      if (owner_id && account_write_refused(owner_id)) return;
 
       hold_vault_open_floor(owner_id);
       refuse_rolled_back_vault(owner_id, vault);

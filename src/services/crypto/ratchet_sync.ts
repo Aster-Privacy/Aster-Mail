@@ -59,6 +59,8 @@ import {
   read_sync_floor,
 } from "./ratchet_sync_floor";
 import { RATCHET_SYNC_SEALED_PREFIX } from "./storage_key_names";
+import { account_write_epoch } from "./account_write_gate";
+import { get_vault_owner_id } from "./memory_key_store";
 import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
 import {
   ratchet_sync_writes_bound,
@@ -537,10 +539,20 @@ async function has_local_state(conversation_id: string): Promise<boolean> {
   }
 }
 
+function sealing_owner(): string | null {
+  try {
+    return get_vault_owner_id();
+  } catch {
+    return null;
+  }
+}
+
 async function seal_state_for_server(
   ratchet: DoubleRatchet,
   sync_key: RatchetSyncKey,
 ): Promise<EncryptedStatePayload & { sync_version: number }> {
+  const since = account_write_epoch();
+  const owner = sealing_owner();
   const conversation_id = ratchet.get_conversation_id();
   const sync_version = next_sync_version(
     Math.max(
@@ -565,6 +577,8 @@ async function seal_state_for_server(
     RATCHET_SYNC_SEALED_PREFIX,
     conversation_id,
     sync_version,
+    since,
+    owner,
   );
 
   return { ...sealed, sync_version };

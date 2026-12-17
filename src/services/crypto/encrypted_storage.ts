@@ -5,6 +5,10 @@ import {
   decrypt_with_legacy_derived_keys,
 } from "@/services/crypto/legacy_keks";
 import { get_derived_encryption_key } from "@/services/crypto/memory_key_store";
+import {
+  account_write_epoch,
+  storage_write_refused,
+} from "@/services/crypto/account_write_gate";
 //
 // Aster Communications Inc.
 //
@@ -303,16 +307,22 @@ export async function encrypted_set(
   key: string,
   value: unknown,
   _storage_key: CryptoKey,
+  since: number = account_write_epoch(),
 ): Promise<void> {
   const entry = await seal_entry(key, value);
 
-  return with_connection((db) => put_entry(db, key, entry));
+  return with_connection((db) =>
+    storage_write_refused(key, since)
+      ? Promise.resolve()
+      : put_entry(db, key, entry),
+  );
 }
 
 export async function encrypted_set_plaintext(
   key: string,
   plaintext: Uint8Array,
   _storage_key: CryptoKey,
+  since: number = account_write_epoch(),
 ): Promise<void> {
   try {
     const storage_key = await derive_current_storage_key(key);
@@ -322,7 +332,11 @@ export async function encrypted_set_plaintext(
       Date.now(),
     );
 
-    return await with_connection((db) => put_entry(db, key, entry));
+    return await with_connection((db) =>
+      storage_write_refused(key, since)
+        ? Promise.resolve()
+        : put_entry(db, key, entry),
+    );
   } finally {
     zero_uint8_array(plaintext);
   }
@@ -382,6 +396,7 @@ export async function encrypted_move(
   from_key: string,
   to_key: string,
   _storage_key: CryptoKey,
+  since: number = account_write_epoch(),
 ): Promise<EncryptedMoveOutcome> {
   if (from_key === to_key) return "kept_existing";
 
@@ -397,6 +412,8 @@ export async function encrypted_move(
     if (value === null) return "unreadable";
 
     const sealed = await seal_entry(to_key, value, source.timestamp);
+
+    if (storage_write_refused(to_key, since)) return "unreadable";
 
     const step = await new Promise<MoveStep>((resolve, reject) => {
       const transaction = db.transaction(STORE_NAME, "readwrite");
@@ -453,9 +470,12 @@ export async function encrypted_set_if_absent(
   key: string,
   value: unknown,
   _storage_key: CryptoKey,
+  since: number = account_write_epoch(),
 ): Promise<boolean> {
   const db = await open_database();
   const entry = await seal_entry(key, value);
+
+  if (storage_write_refused(key, since)) return false;
 
   return new Promise<boolean>((resolve, reject) => {
     const transaction = db.transaction(STORE_NAME, "readwrite");
@@ -642,13 +662,16 @@ export async function encrypted_update<T>(
   key: string,
   build: (current: T | null) => unknown,
   _storage_key: CryptoKey,
+  since: number = account_write_epoch(),
 ): Promise<void> {
   for (let attempt = 0; attempt < MAX_UPDATE_ATTEMPTS; attempt++) {
     const snapshot = await read_raw_entry(key);
     const current = snapshot ? await open_entry<T>(key, snapshot) : null;
     const sealed = await seal_entry(key, build(current));
     const replaced = await with_connection((db) =>
-      replace_if_unchanged(db, key, snapshot, sealed),
+      storage_write_refused(key, since)
+        ? Promise.resolve(true)
+        : replace_if_unchanged(db, key, snapshot, sealed),
     );
 
     if (replaced) return;

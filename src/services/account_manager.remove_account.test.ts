@@ -33,16 +33,26 @@ vi.mock("@/services/crypto/secure_storage", () => ({
 
 const key_entries = new Map<string, unknown>();
 
-vi.mock("@/services/crypto/encrypted_storage", async () => ({
-  ...(
+vi.mock("@/services/crypto/encrypted_storage", async () => {
+  const support = (
     await import("@/tests/fixtures/storage_name_support")
-  ).storage_name_support(key_entries),
-  encrypted_get: vi.fn(async () => null),
-  encrypted_set: vi.fn(async () => undefined),
-  encrypted_delete: vi.fn(async (key: string) => {
-    key_entries.delete(key);
-  }),
-}));
+  ).storage_name_support(key_entries);
+
+  return {
+    ...support,
+    encrypted_delete_where: async (matches: (key: string) => boolean) => {
+      floor_events.push("delete");
+      delete_hook.run();
+
+      return support.encrypted_delete_where(matches);
+    },
+    encrypted_get: vi.fn(async () => null),
+    encrypted_set: vi.fn(async () => undefined),
+    encrypted_delete: vi.fn(async (key: string) => {
+      key_entries.delete(key);
+    }),
+  };
+});
 
 vi.mock("@/services/offline_email_cache", () => ({
   clear_email_cache: vi.fn(async () => undefined),
@@ -66,13 +76,23 @@ vi.mock("@/services/crypto/guard_key_store", () => ({
   delete_guard_hints_for: vi.fn(async () => undefined),
 }));
 
-const forget_held_sync_floors = vi.hoisted(() => vi.fn());
+const floor_events = vi.hoisted(() => [] as string[]);
+const delete_hook = vi.hoisted(() => ({ run: (() => {}) as () => void }));
+const begin_sync_floor_removal = vi.hoisted(() =>
+  vi.fn((owner: string) => floor_events.push(`begin:${owner}`)),
+);
+const end_sync_floor_removal = vi.hoisted(() =>
+  vi.fn((owner: string, _options?: { still_removed?: boolean }) =>
+    floor_events.push(`end:${owner}`),
+  ),
+);
 
 vi.mock("@/services/crypto/ratchet_sync_floor", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/ratchet_sync_floor")
   >()),
-  forget_held_sync_floors,
+  begin_sync_floor_removal,
+  end_sync_floor_removal,
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -96,6 +116,8 @@ describe("remove_account", () => {
   beforeEach(() => {
     store.clear();
     localStorage.clear();
+    delete_hook.run = () => {};
+    end_sync_floor_removal.mockClear();
     store.set(ACCOUNTS_KEY, {
       accounts: [
         { id: FIRST, user: { id: FIRST }, added_at: 1 },
@@ -174,6 +196,173 @@ describe("remove_account", () => {
     expect([...key_entries.keys()]).toEqual(kept);
   });
 
+  it("clears an account that another tab removed", async () => {
+    store_encrypted_vault(SECOND, "vault_second", "nonce_second");
+    key_entries.clear();
+    key_entries.set(`ratchet_state_${SECOND}_h1_aaaa`, 1);
+    key_entries.set(`ratchet_state_${FIRST}_h1_aaaa`, 1);
+    localStorage.setItem(
+      "astermail_accounts_removed",
+      JSON.stringify([SECOND]),
+    );
+    floor_events.length = 0;
+
+    const other_tab = new BroadcastChannel("aster-account-removal");
+
+    other_tab.postMessage({
+      user_id: SECOND,
+      erase_contact_keys: false,
+      removed_at: Date.now(),
+    });
+    other_tab.close();
+
+    await vi.waitFor(() => expect(floor_events).toContain(`end:${SECOND}`));
+
+    expect(floor_events[0]).toBe(`begin:${SECOND}`);
+    expect(floor_events).toContain("delete");
+    expect(floor_events.at(-1)).toBe(`end:${SECOND}`);
+    expect(get_stored_encrypted_vault(SECOND)).toBeNull();
+    expect([...key_entries.keys()]).toEqual([`ratchet_state_${FIRST}_h1_aaaa`]);
+  });
+
+  it("blocks writes but keeps data when another tab reports a removal it did not record", async () => {
+    store_encrypted_vault(SECOND, "vault_second", "nonce_second");
+    floor_events.length = 0;
+
+    const other_tab = new BroadcastChannel("aster-account-removal");
+
+    other_tab.postMessage({
+      user_id: SECOND,
+      erase_contact_keys: false,
+      removed_at: Date.now(),
+    });
+    other_tab.close();
+
+    await vi.waitFor(() => expect(floor_events).toContain(`end:${SECOND}`));
+
+    expect(floor_events).toEqual([`begin:${SECOND}`, `end:${SECOND}`]);
+    expect(get_stored_encrypted_vault(SECOND)).not.toBeNull();
+  });
+
+  it("ignores a removal notice older than the account's latest re-add", async () => {
+    store_encrypted_vault(SECOND, "vault_second", "nonce_second");
+    localStorage.setItem(
+      "astermail_accounts_removed",
+      JSON.stringify([SECOND]),
+    );
+    localStorage.setItem(
+      "astermail_accounts_readded",
+      JSON.stringify({ [SECOND]: 2000 }),
+    );
+    floor_events.length = 0;
+
+    const other_tab = new BroadcastChannel("aster-account-removal");
+
+    other_tab.postMessage({
+      user_id: SECOND,
+      erase_contact_keys: false,
+      removed_at: 1000,
+    });
+    other_tab.postMessage({
+      user_id: SECOND,
+      erase_contact_keys: false,
+      removed_at: 3000,
+    });
+    other_tab.close();
+
+    await vi.waitFor(() => expect(floor_events).toContain(`end:${SECOND}`));
+
+    expect(floor_events.filter((e) => e === `begin:${SECOND}`)).toHaveLength(
+      1,
+    );
+    expect(get_stored_encrypted_vault(SECOND)).toBeNull();
+  });
+
+  it("does not keep blocking an account added again while its removal ran", async () => {
+    store_encrypted_vault(SECOND, "vault_second", "nonce_second");
+    localStorage.setItem(
+      "astermail_accounts_removed",
+      JSON.stringify([SECOND]),
+    );
+    delete_hook.run = () => {
+      localStorage.setItem(
+        "astermail_accounts_readded",
+        JSON.stringify({ [SECOND]: 5000 }),
+      );
+    };
+    floor_events.length = 0;
+
+    const other_tab = new BroadcastChannel("aster-account-removal");
+
+    other_tab.postMessage({
+      user_id: SECOND,
+      erase_contact_keys: false,
+      removed_at: 1000,
+    });
+    other_tab.close();
+
+    await vi.waitFor(() => expect(floor_events).toContain(`end:${SECOND}`));
+
+    expect(end_sync_floor_removal).toHaveBeenLastCalledWith(SECOND, {
+      still_removed: false,
+    });
+  });
+
+  it("ignores a removal notice older than a re-add another tab announced", async () => {
+    store_encrypted_vault(SECOND, "vault_second", "nonce_second");
+    floor_events.length = 0;
+
+    const other_tab = new BroadcastChannel("aster-account-removal");
+
+    other_tab.postMessage({ kind: "readded", user_id: SECOND, readded_at: 5000 });
+    other_tab.postMessage({
+      user_id: SECOND,
+      erase_contact_keys: false,
+      removed_at: 4000,
+    });
+    other_tab.postMessage({
+      user_id: FIRST,
+      erase_contact_keys: false,
+      removed_at: 6000,
+    });
+    other_tab.close();
+
+    await vi.waitFor(() => expect(floor_events).toContain(`end:${FIRST}`));
+
+    expect(floor_events).not.toContain(`begin:${SECOND}`);
+  });
+
+  it("orders a removal after an earlier re-add even when the clock goes back", async () => {
+    localStorage.setItem(
+      "astermail_accounts_readded",
+      JSON.stringify({ [SECOND]: 2000 }),
+    );
+
+    const heard: number[] = [];
+    const listener = new BroadcastChannel("aster-account-removal");
+
+    listener.onmessage = (event: MessageEvent) => {
+      if (event.data?.user_id === SECOND && "removed_at" in event.data) {
+        heard.push(event.data.removed_at);
+      }
+    };
+
+    await reload_accounts_from_storage();
+
+    const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
+
+    try {
+      await remove_account(SECOND);
+    } finally {
+      clock.mockRestore();
+    }
+
+    await vi.waitFor(() => expect(heard).toHaveLength(1));
+    listener.close();
+
+    expect(heard[0]).toBeGreaterThan(2000);
+  });
+
   it("deletes only the removed account's saved search index", async () => {
     await reload_accounts_from_storage();
     vi.mocked(clear_search_snapshots).mockClear();
@@ -203,9 +392,7 @@ describe("remove_account", () => {
     });
 
     expect(result.removed).toBe(true);
-    expect(localStorage.getItem(`aster_vault_open_floor:${SECOND}`)).toBe(
-      "{}",
-    );
+    expect(localStorage.getItem(`aster_vault_open_floor:${SECOND}`)).toBe("{}");
   });
 
   it("forgets the floor when the account is removed", async () => {
@@ -222,11 +409,15 @@ describe("remove_account", () => {
 
   it("forgets the removed account's held sync floors", async () => {
     await reload_accounts_from_storage();
-    forget_held_sync_floors.mockClear();
+    key_entries.clear();
+    key_entries.set(`ratchet_state_${SECOND}_h1_aaaa`, 1);
+    floor_events.length = 0;
 
     await remove_account(SECOND);
 
-    expect(forget_held_sync_floors.mock.calls).toEqual([[SECOND]]);
+    expect(floor_events[0]).toBe(`begin:${SECOND}`);
+    expect(floor_events).toContain("delete");
+    expect(floor_events[floor_events.length - 1]).toBe(`end:${SECOND}`);
   });
 
   it("leaves stored material alone when the account is not on the roster", async () => {

@@ -32,11 +32,11 @@ import {
 } from "@/services/key_rotation_service";
 import { get_identity_key_status } from "@/services/api/key_rotation";
 import {
-  store_vault_in_memory,
   get_vault_from_memory,
   get_raw_passphrase_from_memory,
 } from "@/services/crypto/memory_key_store";
 import { store_encrypted_vault } from "@/contexts/auth/session_passphrase";
+import { begin_gated_vault_write } from "@/services/crypto/gated_vault_write";
 import {
   session_password_needed,
   with_session_password,
@@ -177,6 +177,7 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
         }
 
         let rotation_public_key = server_public_key;
+        const vault_gate = begin_gated_vault_write(user.id);
 
         const rotate_from_server_vault = () =>
           with_vault_write_lock(async () => {
@@ -193,7 +194,7 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
             );
 
             if (rotation.success && rotation.new_vault) {
-              await store_vault_in_memory(rotation.new_vault, password, user.id);
+              await vault_gate.adopt(rotation.new_vault, password);
             }
 
             return rotation;
@@ -215,10 +216,12 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
 
         if (result.success && result.new_vault) {
           if (result.encrypted_vault && result.vault_nonce) {
-            store_encrypted_vault(
-              user.id,
-              result.encrypted_vault,
-              result.vault_nonce,
+            vault_gate.persist(
+              {
+                encrypted_vault: result.encrypted_vault,
+                vault_nonce: result.vault_nonce,
+              },
+              store_encrypted_vault,
             );
           }
 

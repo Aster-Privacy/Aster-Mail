@@ -50,7 +50,20 @@ import { clear_expanded_tags } from "@/services/expanded_tags_store";
 import { forget_totp_required } from "@/services/api/step_up_cache";
 import { forget_own_addresses } from "@/services/own_address_registry";
 import { revoke_post_quantum_grants } from "@/services/crypto/post_quantum_grant";
-import { forget_held_sync_floors } from "@/services/crypto/ratchet_sync_floor";
+import {
+  begin_sync_floor_removal,
+  end_sync_floor_removal,
+} from "@/services/crypto/ratchet_sync_floor";
+import {
+  announce_account_readded,
+  announce_account_removal,
+  lingering_account_ids,
+  release_account_write_block,
+  watch_account_readds,
+  watch_account_removals,
+  type AccountRemovalNotice,
+} from "@/services/crypto/account_write_gate";
+import { announce_sign_out } from "@/services/sign_out_signal";
 import {
   holds_current_shared_session,
   shared_sign_in_withdrawn,
@@ -126,6 +139,8 @@ const ACCOUNTS_KEY = "astermail_accounts_v6";
 const LEGACY_ACCOUNTS_KEY = "astermail_accounts_v5";
 const HELD_ROSTERS_KEY = "astermail_accounts_held";
 const REMOVED_ACCOUNTS_KEY = "astermail_accounts_removed";
+const READDED_ACCOUNTS_KEY = "astermail_accounts_readded";
+const ROSTER_SEQ_KEY = "astermail_accounts_roster_seq";
 const MAX_HELD_ROSTERS = 5;
 const MAX_REMOVED_ACCOUNTS = 50;
 const ROSTER_RETRY_DELAYS_MS = [300, 1000, 2500];
@@ -288,6 +303,147 @@ if (typeof window !== "undefined") {
     forget_cookie_owner();
     window.dispatchEvent(new CustomEvent(ACCOUNTS_CHANGED_EVENT));
   });
+  window.addEventListener("storage", (event: StorageEvent) => {
+    if (event.key !== null && event.key !== READDED_ACCOUNTS_KEY) return;
+    if (!is_local_storage_area(event.storageArea)) return;
+
+    release_readded_account_blocks();
+  });
+  watch_account_removals((notice) => {
+    void sweep_account_removed_elsewhere(notice);
+  });
+  watch_account_readds((notice) => {
+    note_readded_elsewhere(notice.user_id, notice.readded_at);
+  });
+}
+
+const removal_times = new Map<string, number>();
+const readded_seen = new Map<string, number>();
+let roster_seq = 0;
+
+function observe_roster_seq(seq: number): void {
+  if (Number.isFinite(seq) && seq > roster_seq) roster_seq = seq;
+}
+
+function next_roster_seq(): number {
+  const stored = Number(safe_local_get(ROSTER_SEQ_KEY) ?? 0);
+
+  observe_roster_seq(Number.isFinite(stored) ? stored : 0);
+  for (const seen of Object.values(read_readded_times())) {
+    observe_roster_seq(seen);
+  }
+  roster_seq += 1;
+  safe_local_set(ROSTER_SEQ_KEY, String(roster_seq));
+
+  return roster_seq;
+}
+
+function note_readded_elsewhere(account_id: string, readded_at: number): void {
+  observe_roster_seq(readded_at);
+  readded_seen.set(
+    account_id,
+    Math.max(readded_seen.get(account_id) ?? 0, readded_at),
+  );
+  release_readded_account_blocks();
+}
+
+function read_readded_times(): Record<string, number> {
+  try {
+    const parsed = JSON.parse(
+      safe_local_get(READDED_ACCOUNTS_KEY) ?? "{}",
+    ) as unknown;
+
+    if (typeof parsed !== "object" || parsed === null) return {};
+
+    return Object.fromEntries(
+      Object.entries(parsed).filter(
+        (entry): entry is [string, number] =>
+          typeof entry[1] === "number" && Number.isFinite(entry[1]),
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function readded_after(account_id: string, removed_at: number): boolean {
+  const readded_at = Math.max(
+    read_readded_times()[account_id] ?? 0,
+    readded_seen.get(account_id) ?? 0,
+  );
+
+  return readded_at > 0 && readded_at > removed_at;
+}
+
+function note_readded_account(account_id: string): void {
+  const readded_at = next_roster_seq();
+
+  readded_seen.set(account_id, readded_at);
+  announce_account_readded({ user_id: account_id, readded_at });
+
+  const times = { ...read_readded_times(), [account_id]: readded_at };
+  const kept = Object.entries(times)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, MAX_REMOVED_ACCOUNTS);
+
+  safe_local_set(
+    READDED_ACCOUNTS_KEY,
+    JSON.stringify(Object.fromEntries(kept)),
+  );
+}
+
+function note_removal_time(account_id: string, removed_at: number): void {
+  removal_times.set(
+    account_id,
+    Math.max(removal_times.get(account_id) ?? 0, removed_at),
+  );
+}
+
+export function release_readded_account_blocks(): void {
+  for (const account_id of lingering_account_ids()) {
+    if (!readded_after(account_id, removal_times.get(account_id) ?? 0)) {
+      continue;
+    }
+
+    removal_times.delete(account_id);
+    release_account_write_block(account_id);
+  }
+}
+
+export async function sweep_account_removed_elsewhere(
+  notice: AccountRemovalNotice,
+): Promise<void> {
+  const account_id = notice.user_id;
+
+  observe_roster_seq(notice.removed_at);
+  if (readded_after(account_id, notice.removed_at)) return;
+
+  note_removal_time(account_id, notice.removed_at);
+  begin_sync_floor_removal(account_id);
+
+  try {
+    if (!read_string_list(REMOVED_ACCOUNTS_KEY).includes(account_id)) return;
+
+    const { delete_account_storage } = await import(
+      "@/services/crypto/storage_key_names"
+    );
+
+    await delete_account_storage(account_id, {
+      erase_contact_keys: notice.erase_contact_keys,
+    });
+
+    const { clear_stored_encrypted_vault } = await import(
+      "@/contexts/auth/session_passphrase"
+    );
+
+    clear_stored_encrypted_vault(account_id);
+  } catch (caught) {
+    ignore_error("services/account_manager:sweep_removed_account", caught);
+  } finally {
+    end_sync_floor_removal(account_id, {
+      still_removed: !readded_after(account_id, notice.removed_at),
+    });
+  }
 }
 
 function is_undecryptable_error(error: unknown): boolean {
@@ -390,6 +546,10 @@ function note_removed_accounts(account_ids: string[]): void {
 }
 
 function forget_removed_account(account_id: string): void {
+  note_readded_account(account_id);
+  removal_times.delete(account_id);
+  release_account_write_block(account_id);
+
   const removed = read_string_list(REMOVED_ACCOUNTS_KEY);
 
   if (!removed.includes(account_id)) return;
@@ -1323,21 +1483,38 @@ export async function remove_account(
   }
 
   const switched_to = outcome.switched_to;
+  const removed_at = next_roster_seq();
 
-  revoke_post_quantum_grants();
-  await clear_account_session_material(account_id);
-  await clear_account_key_storage(
-    account_id,
-    !options.keep_vault_open_floor,
-    options.erase_contact_keys === true,
+  note_removal_time(account_id, removed_at);
+  begin_sync_floor_removal(account_id);
+  announce_account_removal({
+    user_id: account_id,
+    erase_contact_keys: options.erase_contact_keys === true,
+    removed_at,
+  });
+  void announce_sign_out([account_id]).catch((caught) =>
+    ignore_error("services/account_manager:announce_removal", caught),
   );
-  clear_expanded_folders(account_id);
-  clear_expanded_tags(account_id);
-  await clear_offline_email_cache(account_id);
-  await clear_account_scoped_preferences_cache(account_id);
-  await clear_account_scoped_contact_index();
-  forget_own_addresses(account_id);
-  forget_held_sync_floors(account_id);
+
+  try {
+    revoke_post_quantum_grants();
+    await clear_account_session_material(account_id);
+    await clear_account_key_storage(
+      account_id,
+      !options.keep_vault_open_floor,
+      options.erase_contact_keys === true,
+    );
+    clear_expanded_folders(account_id);
+    clear_expanded_tags(account_id);
+    await clear_offline_email_cache(account_id);
+    await clear_account_scoped_preferences_cache(account_id);
+    await clear_account_scoped_contact_index();
+    forget_own_addresses(account_id);
+  } finally {
+    end_sync_floor_removal(account_id, {
+      still_removed: !readded_after(account_id, removed_at),
+    });
+  }
 
   return { removed: true, switched_to };
 }

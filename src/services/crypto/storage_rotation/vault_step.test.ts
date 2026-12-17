@@ -87,7 +87,14 @@ import {
   clear_vault_from_memory,
   derive_encryption_key_from_passphrase,
   get_vault_from_memory,
+  store_vault_in_memory,
 } from "../memory_key_store";
+import {
+  begin_account_write_block,
+  end_account_write_block,
+  reset_account_write_gate,
+} from "../account_write_gate";
+import { get_stored_encrypted_vault } from "@/contexts/auth/session_passphrase";
 import {
   ensure_random_storage_key,
   mark_storage_rekey_done,
@@ -95,6 +102,8 @@ import {
 } from "./vault_step";
 
 const PASSWORD = "Vault-Step-Passw0rd-19";
+const USER_ID = "11111111-2222-4333-8444-555555555555";
+const OTHER_ID = "99999999-2222-4333-8444-555555555555";
 const LONG_TEST = { timeout: 120000 };
 
 let password_key_b64: string;
@@ -155,16 +164,44 @@ describe("storage key vault step", () => {
     password_key_b64 = array_to_base64(raw);
   }, 120000);
 
-  beforeEach(() => {
+  beforeEach(async () => {
     localStorage.clear();
     server.vault = null;
     server.puts = 0;
     server.before_put = undefined;
+    reset_account_write_gate();
     clear_vault_from_memory();
+    await store_vault_in_memory(base_vault(), PASSWORD, USER_ID);
   });
 
   afterEach(() => {
     clear_vault_from_memory();
+  });
+
+  it("does not adopt the server vault for a removed account", LONG_TEST, async () => {
+    const vault = random_vault();
+
+    await put_server_vault(vault);
+    begin_account_write_block(USER_ID);
+    end_account_write_block(USER_ID, { keep_blocked: true });
+
+    await ensure_random_storage_key(PASSWORD);
+
+    expect(get_vault_from_memory()?.data_kek).not.toBe(vault.data_kek);
+    expect(get_stored_encrypted_vault(USER_ID)).toBeNull();
+  });
+
+  it("does not adopt the server vault into another account's session", LONG_TEST, async () => {
+    const vault = random_vault();
+
+    await put_server_vault(vault);
+    clear_vault_from_memory();
+    await store_vault_in_memory(base_vault(), PASSWORD, OTHER_ID);
+
+    await ensure_random_storage_key(PASSWORD);
+
+    expect(get_vault_from_memory()?.data_kek).not.toBe(vault.data_kek);
+    expect(get_stored_encrypted_vault(USER_ID)).toBeNull();
   });
 
   it("rotates a password-derived storage key", LONG_TEST, async () => {

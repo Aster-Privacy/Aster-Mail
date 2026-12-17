@@ -103,6 +103,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   MASTER_KEY_VAULT_FORMAT: 2,
   get_vault_from_memory: vi.fn(),
   get_passphrase_from_memory: vi.fn(() => "correct horse battery staple"),
+  get_vault_owner_id: vi.fn(() => "user-1"),
   store_vault_in_memory: vi.fn(),
 }));
 
