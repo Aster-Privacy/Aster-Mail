@@ -24,7 +24,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const captured: MailItemMetadata[] = [];
 
-vi.mock("./crypto/memory_key_store", () => ({
+vi.mock("./crypto/memory_key_store", async (import_original) => ({
+  ...(await import_original<typeof import("./crypto/memory_key_store")>()),
   get_vault_from_memory: () => ({ identity_key: "identity" }),
   get_passphrase_bytes: () => new Uint8Array([1, 2, 3]),
   get_passphrase_from_memory: () => "passphrase",
