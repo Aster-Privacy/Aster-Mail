@@ -1093,6 +1093,7 @@ export function use_forward_modal({
     );
     let handed_off = false;
     const failed_draft = failed_draft_ref.current;
+    const failed_forward_owner = send_owner();
     const keep_failed_forward = async (): Promise<boolean> => {
       if (!vault) return false;
 
@@ -1113,11 +1114,13 @@ export function use_forward_modal({
         },
         failed_draft.draft,
         { draft_type: "forward", forward_from_id: fwd_mail_id || undefined },
+        false,
+        failed_forward_owner,
       ).catch(() => ({ saved: false, draft: null }));
 
       if (kept.draft) failed_draft.draft = kept.draft;
 
-      return kept.saved;
+      return kept.saved || ("held" in kept && kept.held === true);
     };
 
     const result = await send_forward(
@@ -1429,6 +1432,7 @@ export function use_forward_modal({
     const scheduled_body =
       scheduled_message + get_aster_footer(t, preferences.show_aster_branding);
     const failed_draft = failed_draft_ref.current;
+    const failed_schedule_owner = send_owner();
     const keep_failed_schedule = async (): Promise<void> => {
       const kept = await save_failed_send_as_draft(
         draft_manager,
@@ -1447,6 +1451,8 @@ export function use_forward_modal({
           forward_from_id:
             original_mail_id_ref.current || original_mail_id || undefined,
         },
+        false,
+        failed_schedule_owner,
       ).catch(() => ({ saved: false, draft: null }));
 
       if (kept.draft) failed_draft.draft = kept.draft;

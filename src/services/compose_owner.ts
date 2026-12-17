@@ -114,6 +114,10 @@ export function refuse_send_for_owner(
   return refusal ? send_owner_refusal_text(refusal) : null;
 }
 
+export function draft_save_refused(owner: string | null | undefined): boolean {
+  return owner !== undefined && !owner_is_live(owner);
+}
+
 export function opened_send_owner(
   visible_account_id: string | null | undefined,
 ): string | null {

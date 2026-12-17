@@ -123,7 +123,10 @@ import {
   prompt_attachment_upgrade,
 } from "@/services/attachment_rejection";
 import { send_via_external_account } from "@/services/api/external_accounts";
-import { refuse_send_for_owner } from "@/services/compose_owner";
+import {
+  draft_save_refused,
+  refuse_send_for_owner,
+} from "@/services/compose_owner";
 import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { prepare_external_account_send } from "@/components/compose/external_account_send_content";
 import {
@@ -705,8 +708,11 @@ export function use_reply_modal(props: UseReplyModalProps) {
     let attempt = 0;
     let attempt_reported = false;
     let kept_draft_id: string | null = null;
+    const failed_reply_owner = send_owner();
 
     const keep_failed_reply = async (): Promise<string | null> => {
+      if (draft_save_refused(failed_reply_owner)) return null;
+
       const draft_vault = get_vault_from_memory();
 
       if (!draft_vault) return null;
@@ -734,6 +740,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
           original_email_id,
           undefined,
           handed_off_thread_token,
+          failed_reply_owner,
         );
       } catch {
         saved = null;

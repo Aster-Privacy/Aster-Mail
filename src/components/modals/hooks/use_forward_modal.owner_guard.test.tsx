@@ -413,4 +413,20 @@ describe("forwards stay with the account that opened them", () => {
       expect.objectContaining({ owner_account_id: "account-a" }),
     );
   });
+
+  it("keeps a failed forward under the opening account", async () => {
+    mocks.save_failed.mockResolvedValue({ saved: true, draft: null });
+    await setup("FYI", false);
+    await act(async () => {
+      await latest.handle_forward();
+    });
+    live = "account-b";
+    await act(async () => {
+      mocks.send_forward.mock.calls[0][1].on_error("failed");
+      await vi.advanceTimersByTimeAsync(10);
+    });
+
+    expect(mocks.save_failed).toHaveBeenCalledTimes(1);
+    expect(mocks.save_failed.mock.calls[0][6]).toBe("account-a");
+  });
 });

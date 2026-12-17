@@ -502,4 +502,77 @@ describe("reply modal sends stay with the account that opened them", () => {
       expect.objectContaining({ owner_account_id: "account-a" }),
     );
   });
+
+  it("skips the reply autosave once another account is live", async () => {
+    mocks.create_draft.mockResolvedValue({ data: { id: "d1", version: 1 } });
+    await render_hook(base_props());
+    await type_reply("<p>Draft text</p>");
+    mocks.live = "account-b";
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+
+    expect(mocks.create_draft).not.toHaveBeenCalled();
+    expect(mocks.update_draft).not.toHaveBeenCalled();
+  });
+
+  it("skips the reply autosave while the account is switching", async () => {
+    mocks.create_draft.mockResolvedValue({ data: { id: "d1", version: 1 } });
+    await render_hook(base_props());
+    await type_reply("<p>Draft text</p>");
+    end_transition = begin_account_transition();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+
+    expect(mocks.create_draft).not.toHaveBeenCalled();
+  });
+
+  it("binds the reply autosave to the opening account", async () => {
+    mocks.create_draft.mockResolvedValue({ data: { id: "d1", version: 1 } });
+    await render_hook(base_props());
+    await type_reply("<p>Draft text</p>");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+
+    expect(mocks.create_draft).toHaveBeenCalledTimes(1);
+    expect(mocks.create_draft.mock.calls[0][6]).toBe("account-a");
+  });
+
+  it("does not keep a failed reply in another account", async () => {
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    mocks.create_draft.mockResolvedValue({ data: { id: "d1", version: 1 } });
+    await render_hook(base_props());
+    await type_reply("<p>See you on Friday</p>");
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    mocks.create_draft.mockClear();
+    mocks.live = "account-b";
+    await act(async () => {
+      mocks.send_reply.mock.calls[0][1].on_error("failed");
+      await vi.advanceTimersByTimeAsync(10);
+    });
+
+    expect(mocks.create_draft).not.toHaveBeenCalled();
+  });
+
+  it("keeps a failed reply under the opening account", async () => {
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    mocks.create_draft.mockResolvedValue({ data: { id: "d1", version: 1 } });
+    await render_hook(base_props());
+    await type_reply("<p>See you on Friday</p>");
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    mocks.create_draft.mockClear();
+    await act(async () => {
+      mocks.send_reply.mock.calls[0][1].on_error("failed");
+      await vi.advanceTimersByTimeAsync(10);
+    });
+
+    expect(mocks.create_draft).toHaveBeenCalledTimes(1);
+    expect(mocks.create_draft.mock.calls[0][6]).toBe("account-a");
+  });
 });

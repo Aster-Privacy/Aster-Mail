@@ -543,7 +543,11 @@ class DraftManager {
           context.draft_type,
           context.reply_to_id,
           context.forward_from_id,
+          undefined,
+          context.account_id,
         );
+
+        if (response.owner_refused) throw new AccountNotLiveError();
 
         if (context.is_deleted) {
           return;
@@ -569,7 +573,11 @@ class DraftManager {
               context.draft_type,
               context.reply_to_id,
               context.forward_from_id,
+              undefined,
+              context.account_id,
             );
+
+            if (retry_response.owner_refused) throw new AccountNotLiveError();
 
             if (context.is_deleted) {
               return;
@@ -605,7 +613,11 @@ class DraftManager {
             context.draft_type,
             context.reply_to_id,
             context.forward_from_id,
+            undefined,
+            context.account_id,
           );
+
+          if (new_response.owner_refused) throw new AccountNotLiveError();
 
           if (context.is_deleted) {
             if (new_response.data) {
@@ -656,7 +668,11 @@ class DraftManager {
           context.draft_type,
           context.reply_to_id,
           context.forward_from_id,
+          undefined,
+          context.account_id,
         );
+
+        if (response.owner_refused) throw new AccountNotLiveError();
 
         if (context.is_deleted) {
           if (response.data) {

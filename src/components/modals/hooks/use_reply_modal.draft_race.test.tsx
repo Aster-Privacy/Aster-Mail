@@ -1022,6 +1022,7 @@ describe("reply modal drafts around a send", () => {
         "email_1",
         undefined,
         "thread_1",
+        null,
       ]);
       expect(show_toast).toHaveBeenCalledWith(
         "Sender not allowed",
@@ -1085,6 +1086,7 @@ describe("reply modal drafts around a send", () => {
       "email_1",
       undefined,
       "thread_1",
+      null,
     ]);
     expect(show_toast).toHaveBeenCalledWith(
       "common.failed_to_send_reply",

@@ -280,4 +280,40 @@ describe("inline replies stay with the account that opened them", () => {
 
     expect(mocked_send.mock.calls[0][0].owner_account_id).toBe("account-a");
   });
+
+  it("skips the autosave once another account is live", async () => {
+    await render_section();
+    await type_text("a draft reply");
+    live = "account-b";
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+
+    expect(mocked_create).not.toHaveBeenCalled();
+  });
+
+  it("skips the autosave while the account is switching", async () => {
+    await render_section();
+    await type_text("a draft reply");
+    end_transition = begin_account_transition();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+
+    expect(mocked_create).not.toHaveBeenCalled();
+  });
+
+  it("binds the autosave to the opening account", async () => {
+    await render_section();
+    await type_text("a draft reply");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+
+    expect(mocked_create).toHaveBeenCalledTimes(1);
+    expect(mocked_create.mock.calls[0][6]).toBe("account-a");
+  });
 });

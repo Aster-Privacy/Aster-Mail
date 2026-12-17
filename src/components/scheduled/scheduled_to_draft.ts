@@ -32,6 +32,7 @@ import {
 } from "@/hooks/mail_events";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import { get_active_translations } from "@/lib/i18n/translations";
+import { live_account_id } from "@/services/compose_owner";
 
 export type ScheduledToDraftResult =
   { data: DraftClickData } | { error: string | undefined };
@@ -44,6 +45,7 @@ export async function scheduled_to_draft(
     return { error: get_active_translations().errors.scheduled_unverifiable };
   }
 
+  const owner = live_account_id();
   const { content } = email;
   const is_reply = Boolean(
     content.in_reply_to || content.thread_id || content.reply_to_id,
@@ -69,6 +71,7 @@ export async function scheduled_to_draft(
     content.reply_to_id,
     undefined,
     content.thread_id,
+    owner,
   );
 
   if (created.error || !created.data) {
