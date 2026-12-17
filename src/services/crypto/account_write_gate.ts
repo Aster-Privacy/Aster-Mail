@@ -32,6 +32,12 @@ const lingering = new Set<string>();
 let generation = 0;
 let channel: BroadcastChannel | null = null;
 let removal_handler: ((notice: AccountRemovalNotice) => void) | null = null;
+let readd_handler: ((notice: AccountReaddNotice) => void) | null = null;
+
+export interface AccountReaddNotice {
+  user_id: string;
+  readded_at: number;
+}
 
 function mark(user_id: string): void {
   generation += 1;
@@ -116,6 +122,14 @@ function open_channel(): BroadcastChannel | null {
 
   (channel as { unref?: () => void }).unref?.();
   channel.onmessage = (event: MessageEvent) => {
+    const readd = read_readd_notice(event.data);
+
+    if (readd) {
+      readd_handler?.(readd);
+
+      return;
+    }
+
     const notice = read_notice(event.data);
 
     if (notice) removal_handler?.(notice);
@@ -144,16 +158,48 @@ function read_notice(data: unknown): AccountRemovalNotice | null {
   };
 }
 
-export function announce_account_removal(notice: AccountRemovalNotice): void {
+function read_readd_notice(data: unknown): AccountReaddNotice | null {
+  if (typeof data !== "object" || data === null) return null;
+
+  const record = data as Record<string, unknown>;
+
+  if (record.kind !== "readded") return null;
+  if (typeof record.user_id !== "string" || !record.user_id) return null;
+  if (
+    typeof record.readded_at !== "number" ||
+    !Number.isFinite(record.readded_at)
+  ) {
+    return null;
+  }
+
+  return { user_id: record.user_id, readded_at: record.readded_at };
+}
+
+function post_notice(message: object): void {
   const open = open_channel();
 
   if (!open) return;
 
   try {
-    open.postMessage(notice);
+    open.postMessage(message);
   } catch {
     return;
   }
+}
+
+export function announce_account_removal(notice: AccountRemovalNotice): void {
+  post_notice(notice);
+}
+
+export function announce_account_readded(notice: AccountReaddNotice): void {
+  post_notice({ kind: "readded", ...notice });
+}
+
+export function watch_account_readds(
+  handler: (notice: AccountReaddNotice) => void,
+): void {
+  readd_handler = handler;
+  open_channel();
 }
 
 export function watch_account_removals(

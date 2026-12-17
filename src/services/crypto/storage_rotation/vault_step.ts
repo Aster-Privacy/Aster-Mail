@@ -23,10 +23,12 @@ import type { EncryptedVault } from "../key_manager";
 import type { ServerVaultSnapshot } from "../vault_cas_write";
 
 import { decrypt_vault } from "../key_manager";
+import { account_write_epoch } from "../account_write_gate";
 import {
-  get_vault_from_memory,
-  store_vault_in_memory,
-} from "../memory_key_store";
+  begin_gated_vault_write,
+  type GatedVaultWrite,
+} from "../gated_vault_write";
+import { get_vault_from_memory } from "../memory_key_store";
 import {
   is_vault_write_lock_timeout,
   with_vault_write_lock_bounded,
@@ -35,7 +37,6 @@ import {
   fetch_latest_vault,
   fetch_server_vault_snapshot,
   MAX_VAULT_CONFLICT_RETRIES,
-  persist_local_vault,
   write_vault_merged,
 } from "../vault_cas_write";
 import { zero_uint8_array } from "../secure_memory";
@@ -127,7 +128,7 @@ async function adopt_server_vault(
   vault: EncryptedVault,
   snapshot: ServerVaultSnapshot,
   passphrase: string,
-  user_id: string,
+  gate: GatedVaultWrite,
 ): Promise<void> {
   const memory = get_vault_from_memory();
 
@@ -140,8 +141,7 @@ async function adopt_server_vault(
     return;
   }
 
-  persist_local_vault(user_id, snapshot.encrypted_vault, snapshot.vault_nonce);
-  await store_vault_in_memory(vault, passphrase, user_id);
+  await gate.commit(vault, snapshot, passphrase);
 }
 
 async function write_vault_with_cas(
@@ -170,9 +170,12 @@ async function write_vault_with_cas(
 }
 
 async function rotate_locked(passphrase: string): Promise<StorageVaultOutcome> {
+  const since = account_write_epoch();
   const user_id = await current_user_id();
 
   if (!user_id) return { status: "skipped", reason: "no_account" };
+
+  const gate = begin_gated_vault_write(user_id, since);
 
   await note_server_known_storage_keys(passphrase);
 
@@ -198,7 +201,7 @@ async function rotate_locked(passphrase: string): Promise<StorageVaultOutcome> {
     const weak = await is_weak_storage_vault(vault, passphrase);
 
     if (!weak && !needs_cleanup(vault)) {
-      await adopt_server_vault(vault, snapshot, passphrase, user_id);
+      await adopt_server_vault(vault, snapshot, passphrase, gate);
 
       return { status: attempt > 0 ? "adopted" : "current", vault };
     }
@@ -262,9 +265,12 @@ async function finish_locked(
   passphrase: string,
   expected_data_kek: string,
 ): Promise<StorageRekeyFinish> {
+  const since = account_write_epoch();
   const user_id = await current_user_id();
 
   if (!user_id) return "failed";
+
+  const gate = begin_gated_vault_write(user_id, since);
 
   for (let attempt = 0; attempt <= MAX_VAULT_CONFLICT_RETRIES; attempt++) {
     const snapshot = await fetch_server_vault_snapshot();
@@ -276,13 +282,13 @@ async function finish_locked(
     if (!vault) return "failed";
 
     if (vault.data_kek !== expected_data_kek) {
-      await adopt_server_vault(vault, snapshot, passphrase, user_id);
+      await adopt_server_vault(vault, snapshot, passphrase, gate);
 
       return "superseded";
     }
 
     if (vault.storage_rekey?.state !== "pending") {
-      await adopt_server_vault(vault, snapshot, passphrase, user_id);
+      await adopt_server_vault(vault, snapshot, passphrase, gate);
 
       return "done";
     }

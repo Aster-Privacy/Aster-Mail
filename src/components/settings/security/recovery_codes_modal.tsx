@@ -60,9 +60,9 @@ import {
 import {
   get_vault_from_memory,
   get_passphrase_from_memory,
-  store_vault_in_memory,
 } from "@/services/crypto/memory_key_store";
 import { store_encrypted_vault } from "@/contexts/auth/session_passphrase";
+import { begin_gated_vault_write } from "@/services/crypto/gated_vault_write";
 import { has_outdated_recovery_codes } from "@/services/crypto/recovery_code_refresh";
 import { is_rolled_back_vault } from "@/services/crypto/vault_generation";
 import {
@@ -636,6 +636,7 @@ export function RecoveryCodesModal({
       ? plain_codes
       : generate_recovery_codes(RECOVERY_CODE_SET_SIZE);
     const recovery_key = generate_recovery_key();
+    const vault_gate = begin_gated_vault_write(user?.id);
 
     try {
       const saved = await save_codes_with_vault(
@@ -647,17 +648,18 @@ export function RecoveryCodesModal({
       );
 
       if (saved.status === "replaced") {
-        await store_vault_in_memory(
+        const adopted = await vault_gate.adopt(
           saved.already_replaced,
           passphrase,
-          user?.id,
         );
 
-        if (user?.id && saved.encrypted_vault && saved.vault_nonce) {
-          store_encrypted_vault(
-            user.id,
-            saved.encrypted_vault,
-            saved.vault_nonce,
+        if (adopted && saved.encrypted_vault && saved.vault_nonce) {
+          vault_gate.persist(
+            {
+              encrypted_vault: saved.encrypted_vault,
+              vault_nonce: saved.vault_nonce,
+            },
+            store_encrypted_vault,
           );
         }
 
@@ -691,10 +693,8 @@ export function RecoveryCodesModal({
       const { updated_vault, encrypted_vault, vault_nonce, archived_kept } =
         saved;
 
-      await store_vault_in_memory(updated_vault, passphrase, user?.id);
-
-      if (user?.id) {
-        store_encrypted_vault(user.id, encrypted_vault, vault_nonce);
+      if (await vault_gate.adopt(updated_vault, passphrase)) {
+        vault_gate.persist({ encrypted_vault, vault_nonce }, store_encrypted_vault);
       }
 
       if (archived_kept) {

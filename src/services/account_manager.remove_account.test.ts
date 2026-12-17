@@ -308,6 +308,61 @@ describe("remove_account", () => {
     });
   });
 
+  it("ignores a removal notice older than a re-add another tab announced", async () => {
+    store_encrypted_vault(SECOND, "vault_second", "nonce_second");
+    floor_events.length = 0;
+
+    const other_tab = new BroadcastChannel("aster-account-removal");
+
+    other_tab.postMessage({ kind: "readded", user_id: SECOND, readded_at: 5000 });
+    other_tab.postMessage({
+      user_id: SECOND,
+      erase_contact_keys: false,
+      removed_at: 4000,
+    });
+    other_tab.postMessage({
+      user_id: FIRST,
+      erase_contact_keys: false,
+      removed_at: 6000,
+    });
+    other_tab.close();
+
+    await vi.waitFor(() => expect(floor_events).toContain(`end:${FIRST}`));
+
+    expect(floor_events).not.toContain(`begin:${SECOND}`);
+  });
+
+  it("orders a removal after an earlier re-add even when the clock goes back", async () => {
+    localStorage.setItem(
+      "astermail_accounts_readded",
+      JSON.stringify({ [SECOND]: 2000 }),
+    );
+
+    const heard: number[] = [];
+    const listener = new BroadcastChannel("aster-account-removal");
+
+    listener.onmessage = (event: MessageEvent) => {
+      if (event.data?.user_id === SECOND && "removed_at" in event.data) {
+        heard.push(event.data.removed_at);
+      }
+    };
+
+    await reload_accounts_from_storage();
+
+    const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
+
+    try {
+      await remove_account(SECOND);
+    } finally {
+      clock.mockRestore();
+    }
+
+    await vi.waitFor(() => expect(heard).toHaveLength(1));
+    listener.close();
+
+    expect(heard[0]).toBeGreaterThan(2000);
+  });
+
   it("deletes only the removed account's saved search index", async () => {
     await reload_accounts_from_storage();
     vi.mocked(clear_search_snapshots).mockClear();

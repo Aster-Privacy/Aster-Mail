@@ -48,13 +48,13 @@ import {
 } from "@/services/crypto/vault_work_factor";
 import {
   VAULT_PATH,
-  persist_local_vault,
   put_vault_with_expected_hash,
   vault_passphrase,
   vault_passphrase_bytes,
   write_vault_merged,
 } from "@/services/crypto/vault_cas_write";
 import { collect_vault_key_fingerprints } from "@/services/crypto/vault_key_fingerprints";
+import { begin_gated_vault_write } from "@/services/crypto/gated_vault_write";
 import {
   accept_recovered_vault,
   refuse_rolled_back_vault,
@@ -288,6 +288,8 @@ function mail_legacy_migration_deps(user_id: string): MailLegacyMigrationDeps {
 }
 
 function vault_work_factor_deps(user_id: string): VaultWorkFactorDeps {
+  const gate = begin_gated_vault_write(user_id);
+
   return {
     fetch_vault: () =>
       api_client.get<CurrentVaultView>(VAULT_PATH, {
@@ -302,8 +304,7 @@ function vault_work_factor_deps(user_id: string): VaultWorkFactorDeps {
       encrypt_vault(vault, passphrase, iterations),
     key_fingerprints: (vault) => collect_vault_key_fingerprints(vault),
     on_written: async (vault, sealed, passphrase) => {
-      persist_local_vault(user_id, sealed.encrypted_vault, sealed.vault_nonce);
-      await store_vault_in_memory(vault, passphrase, user_id);
+      await gate.commit(vault, sealed, passphrase);
     },
     storage: () => {
       try {

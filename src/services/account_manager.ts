@@ -55,9 +55,11 @@ import {
   end_sync_floor_removal,
 } from "@/services/crypto/ratchet_sync_floor";
 import {
+  announce_account_readded,
   announce_account_removal,
   lingering_account_ids,
   release_account_write_block,
+  watch_account_readds,
   watch_account_removals,
   type AccountRemovalNotice,
 } from "@/services/crypto/account_write_gate";
@@ -138,6 +140,7 @@ const LEGACY_ACCOUNTS_KEY = "astermail_accounts_v5";
 const HELD_ROSTERS_KEY = "astermail_accounts_held";
 const REMOVED_ACCOUNTS_KEY = "astermail_accounts_removed";
 const READDED_ACCOUNTS_KEY = "astermail_accounts_readded";
+const ROSTER_SEQ_KEY = "astermail_accounts_roster_seq";
 const MAX_HELD_ROSTERS = 5;
 const MAX_REMOVED_ACCOUNTS = 50;
 const ROSTER_RETRY_DELAYS_MS = [300, 1000, 2500];
@@ -309,9 +312,40 @@ if (typeof window !== "undefined") {
   watch_account_removals((notice) => {
     void sweep_account_removed_elsewhere(notice);
   });
+  watch_account_readds((notice) => {
+    note_readded_elsewhere(notice.user_id, notice.readded_at);
+  });
 }
 
 const removal_times = new Map<string, number>();
+const readded_seen = new Map<string, number>();
+let roster_seq = 0;
+
+function observe_roster_seq(seq: number): void {
+  if (Number.isFinite(seq) && seq > roster_seq) roster_seq = seq;
+}
+
+function next_roster_seq(): number {
+  const stored = Number(safe_local_get(ROSTER_SEQ_KEY) ?? 0);
+
+  observe_roster_seq(Number.isFinite(stored) ? stored : 0);
+  for (const seen of Object.values(read_readded_times())) {
+    observe_roster_seq(seen);
+  }
+  roster_seq += 1;
+  safe_local_set(ROSTER_SEQ_KEY, String(roster_seq));
+
+  return roster_seq;
+}
+
+function note_readded_elsewhere(account_id: string, readded_at: number): void {
+  observe_roster_seq(readded_at);
+  readded_seen.set(
+    account_id,
+    Math.max(readded_seen.get(account_id) ?? 0, readded_at),
+  );
+  release_readded_account_blocks();
+}
 
 function read_readded_times(): Record<string, number> {
   try {
@@ -333,13 +367,21 @@ function read_readded_times(): Record<string, number> {
 }
 
 function readded_after(account_id: string, removed_at: number): boolean {
-  const readded_at = read_readded_times()[account_id];
+  const readded_at = Math.max(
+    read_readded_times()[account_id] ?? 0,
+    readded_seen.get(account_id) ?? 0,
+  );
 
-  return readded_at !== undefined && readded_at > removed_at;
+  return readded_at > 0 && readded_at > removed_at;
 }
 
 function note_readded_account(account_id: string): void {
-  const times = { ...read_readded_times(), [account_id]: Date.now() };
+  const readded_at = next_roster_seq();
+
+  readded_seen.set(account_id, readded_at);
+  announce_account_readded({ user_id: account_id, readded_at });
+
+  const times = { ...read_readded_times(), [account_id]: readded_at };
   const kept = Object.entries(times)
     .sort((a, b) => b[1] - a[1])
     .slice(0, MAX_REMOVED_ACCOUNTS);
@@ -373,6 +415,7 @@ export async function sweep_account_removed_elsewhere(
 ): Promise<void> {
   const account_id = notice.user_id;
 
+  observe_roster_seq(notice.removed_at);
   if (readded_after(account_id, notice.removed_at)) return;
 
   note_removal_time(account_id, notice.removed_at);
@@ -1427,7 +1470,7 @@ export async function remove_account(
   }
 
   const switched_to = outcome.switched_to;
-  const removed_at = Date.now();
+  const removed_at = next_roster_seq();
 
   note_removal_time(account_id, removed_at);
   begin_sync_floor_removal(account_id);

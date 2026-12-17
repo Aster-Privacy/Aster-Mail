@@ -34,6 +34,7 @@ import {
   PASSWORD_CHANGE_VAULT_ERROR_KEYS,
 } from "./password_change_vault";
 
+import { begin_gated_vault_write } from "@/services/crypto/gated_vault_write";
 import { reprotect_vault_keys_for_password_change } from "@/services/crypto/identity_key_materials";
 import { collect_vault_key_fingerprints } from "@/services/crypto/vault_key_fingerprints";
 import { collect_storage_key_ids } from "@/services/crypto/storage_key_ids";
@@ -81,7 +82,6 @@ import {
 import { reencrypt_identity_scoped_password_change } from "@/services/crypto/recovery_reencrypt";
 import {
   get_vault_from_memory,
-  store_vault_in_memory,
   is_master_key_vault,
   MASTER_KEY_VAULT_FORMAT,
 } from "@/services/crypto/memory_key_store";
@@ -248,6 +248,7 @@ export async function run_password_change(
   const password_strength_tier = compute_password_strength_tier(new_password);
 
   const derived_raws: Uint8Array[] = [];
+  const vault_gate = begin_gated_vault_write(user_id);
   const committed = await with_vault_write_lock(async () => {
     const archived_history = await absorb_vault_history_locked(
       current_password,
@@ -413,11 +414,7 @@ export async function run_password_change(
     note_vault_written(written.sealed, written.iterations);
 
     try {
-      store_encrypted_vault(
-        user_id,
-        written.sealed.encrypted_vault,
-        written.sealed.vault_nonce,
-      );
+      vault_gate.persist(written.sealed, store_encrypted_vault);
     } catch (caught) {
       ignore_error(ERROR_SOURCE, caught);
     }
@@ -429,7 +426,7 @@ export async function run_password_change(
       new_password_hash_v2,
     );
     reset_vault_refresh_state();
-    await store_vault_in_memory(vault, new_password, user_id);
+    await vault_gate.adopt(vault, new_password);
     void refresh_recovery_backup(vault, new_password);
 
     return true;
