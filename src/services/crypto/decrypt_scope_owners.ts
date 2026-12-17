@@ -18,7 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { bootstrap_seen_scope_keys } from "./bootstrap_seen_local";
+import {
+  bootstrap_seen_scope_keys,
+  decrypt_scope_write_refused,
+} from "./bootstrap_seen_local";
 import { encrypted_delete } from "./encrypted_storage";
 import { get_vault_owner_id } from "./memory_key_store";
 
@@ -68,6 +71,7 @@ export function note_decrypt_scope_owner(scope: string | null): void {
   const owner = vault_owner();
 
   if (!owner || !scope || noted.has(`${owner}:${scope}`)) return;
+  if (decrypt_scope_write_refused()) return;
 
   const scopes = read_scopes(owner).filter((known) => known !== scope);
 

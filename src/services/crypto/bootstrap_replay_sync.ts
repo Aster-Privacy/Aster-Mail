@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { account_write_epoch } from "./account_write_gate";
 import {
   bootstrap_replay_for_sender,
   type BootstrapReplayRecord,
@@ -332,6 +333,7 @@ async function write_queue(): Promise<boolean> {
   if (pending.length === 0 && dropped.size === 0 && !needs_init) return true;
 
   const started = epoch;
+  const since = account_write_epoch();
   const scope = loaded_scope;
   const account = await flush_account();
 
@@ -375,7 +377,7 @@ async function write_queue(): Promise<boolean> {
       const merged = result.vault?.bootstrap_seen ?? next;
       const kept = bootstrap_seen_secret(merged);
 
-      await remember_bootstrap_seen_secret(scope, kept);
+      await remember_bootstrap_seen_secret(scope, kept, since);
 
       return {
         moved: kept?.secret !== next.s,
@@ -385,7 +387,7 @@ async function write_queue(): Promise<boolean> {
 
     inflight.delete(batch);
 
-    if (written) settle_bootstrap_seen_stash(scope, batch, lost);
+    if (written) settle_bootstrap_seen_stash(scope, batch, lost, since);
     if (epoch !== started) return written !== null;
 
     if (written) {
