@@ -63,6 +63,10 @@ import { use_auth } from "@/contexts/auth_context";
 import { is_inline_sentinel } from "@/services/account_data_conversion";
 import { note_password_sealed_failure } from "@/services/locked_sent_mail_store";
 import {
+  note_locked_message,
+  note_message_opened,
+} from "@/services/locked_attachment_store";
+import {
   type ThreadMessagesListRef,
   type ThreadExpandState,
 } from "@/components/email/thread_message_block";
@@ -874,6 +878,8 @@ export function use_email_viewer({
         if (outcome === "pending") return;
         if (is_inline_sentinel(item.envelope_nonce)) {
           note_password_sealed_failure(account_id_ref.current);
+        } else {
+          note_locked_message(account_id_ref.current, item.id);
         }
         if (!cancelled && !reloading_same_email) {
           set_error(t("common.failed_to_decrypt_email"));
@@ -886,6 +892,8 @@ export function use_email_viewer({
 
         return;
       }
+
+      note_message_opened(account_id_ref.current, item.id);
 
       let user_email: string | undefined;
 

@@ -42,6 +42,7 @@ import {
 } from "./types";
 
 import { use_preferences } from "@/contexts/preferences_context";
+import { use_auth } from "@/contexts/auth/use_auth_hook";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
@@ -94,6 +95,15 @@ import {
   retain_decrypted_mime_attachments,
   subscribe_decrypted_mime_attachments,
 } from "@/services/decrypted_mime_attachments";
+
+import {
+  is_locked_attachment_error,
+  show_locked_attachment_notice,
+} from "@/utils/locked_attachment_notice";
+import {
+  note_attachment_opened,
+  note_locked_attachment,
+} from "@/services/locked_attachment_store";
 
 const UNAVAILABLE_TOAST_MS = 8000;
 
@@ -198,6 +208,10 @@ function ServerAttachmentList({
   });
   const shows_end_to_end = files_label === "end_to_end";
   const { preferences } = use_preferences();
+  const account_id = use_auth().user?.id ?? null;
+  const account_id_ref = useRef(account_id);
+
+  account_id_ref.current = account_id;
   const reduce_motion = use_should_reduce_motion();
   const [attachments, set_attachments] = useState<DecryptedAttachmentInfo[]>(
     () => {
@@ -478,6 +492,9 @@ function ServerAttachmentList({
         };
       } catch (error) {
         if (import.meta.env.DEV) console.error(error);
+        if (is_locked_attachment_error(error)) {
+          note_locked_attachment(account_id_ref.current, att.id);
+        }
 
         return {
           id: att.id,
@@ -702,7 +719,12 @@ function ServerAttachmentList({
   >(null);
 
   const show_attachment_error = useCallback(
-    (error: unknown, on_retry: () => void) => {
+    (error: unknown, on_retry: () => void, attachment_id: string) => {
+      if (is_locked_attachment_error(error)) {
+        show_locked_attachment_notice(t, account_id_ref.current, attachment_id);
+
+        return;
+      }
       if (error instanceof AttachmentTemporarilyUnavailableError) {
         show_toast(
           t("common.attachment_temporarily_unavailable"),
@@ -745,11 +767,16 @@ function ServerAttachmentList({
         );
 
         download_decrypted_attachment(data, meta.filename, meta.content_type);
+        note_attachment_opened(account_id_ref.current, att.id);
       } catch (error) {
         if (import.meta.env.DEV) console.error(error);
-        show_attachment_error(error, () => {
-          void handle_download(att);
-        });
+        show_attachment_error(
+          error,
+          () => {
+            void handle_download(att);
+          },
+          att.id,
+        );
       } finally {
         set_downloading(null);
       }
@@ -829,7 +856,11 @@ function ServerAttachmentList({
             });
           })
           .catch((error) => {
-            show_attachment_error(error, () => handle_click_ref.current?.(att));
+            show_attachment_error(
+              error,
+              () => handle_click_ref.current?.(att),
+              att.id,
+            );
           });
       } else if (is_previewable_pdf(att.content_type, att.filename)) {
         ensure_attachment_bytes(att)
@@ -848,7 +879,11 @@ function ServerAttachmentList({
             });
           })
           .catch((error) => {
-            show_attachment_error(error, () => handle_click_ref.current?.(att));
+            show_attachment_error(
+              error,
+              () => handle_click_ref.current?.(att),
+              att.id,
+            );
           });
       } else {
         handle_download(att);

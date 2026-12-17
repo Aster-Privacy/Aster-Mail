@@ -1572,6 +1572,8 @@ export const pl = {
     recover_data_success: "Twoje starsze dane zostały odblokowane.",
     recover_data_no_match:
       "To hasło nie odblokowało żadnych danych. Spróbuj innego wcześniejszego hasła.",
+    recover_data_current_password: "To jest Twoje obecne hasło. Wpisz hasło, którego używałeś przed ostatnią zmianą hasła.",
+    recover_data_unrecoverable_note: "Odzyskiwanie działa tylko w przypadku danych zablokowanych przez zmianę lub zresetowanie hasła. Jeśli nigdy nie zmieniałeś ani nie resetowałeś hasła, zablokowanych elementów nie da się odzyskać i możesz poprosić nadawcę o ponowne wysłanie.",
     recover_data_code_description:
       "Aby odblokować pocztę sprzed resetowania hasła, wpisz jeden z kodów odzyskiwania zapisanych przed resetowaniem.",
     recover_data_code_no_match:

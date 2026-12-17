@@ -38,6 +38,10 @@ import { zero_uint8_array } from "./crypto/secure_memory";
 import { recover_storage_keys_from_history } from "./crypto/vault_key_recovery";
 import { imported_attachments_locked } from "./imported_attachment_meta";
 import {
+  clear_locked_attachments,
+  read_locked_attachments,
+} from "./locked_attachment_store";
+import {
   LOCKED_DATA_CHANGED_EVENT,
   read_locked_sent_mail,
   write_locked_sent_mail,
@@ -55,6 +59,7 @@ export interface LockedDataStatus {
   locked_sent_mail: number;
   locked_vault_keys: boolean;
   locked_imported_attachments: boolean;
+  locked_attachments: number;
   signature: string;
   latest_retired_at: number | null;
 }
@@ -66,6 +71,7 @@ export interface LockedDataRecovery {
   incomplete: boolean;
   rate_limited: boolean;
   wrong_password: boolean;
+  current_password?: boolean;
 }
 
 export function has_locked_data(status: LockedDataStatus | null): boolean {
@@ -74,41 +80,66 @@ export function has_locked_data(status: LockedDataStatus | null): boolean {
     (status.inactive_key_sets > 0 ||
       status.locked_sent_mail > 0 ||
       status.locked_vault_keys ||
-      status.locked_imported_attachments)
+      status.locked_imported_attachments ||
+      status.locked_attachments > 0)
   );
 }
 
-const imported_probes = new Map<string, Promise<boolean>>();
+export const IMPORTED_PROBE_TTL_MS = 10 * 60 * 1000;
+
+interface ImportedProbe {
+  result: Promise<boolean>;
+  checked_at: number;
+}
+
+const imported_probes = new Map<string, ImportedProbe>();
 
 export function forget_imported_attachment_probe(account_id?: string): void {
   if (account_id) imported_probes.delete(account_id);
   else imported_probes.clear();
 }
 
-async function run_imported_probe(passphrase_bytes: Uint8Array) {
+async function run_imported_probe(
+  account_id: string,
+  probe: ImportedProbe,
+): Promise<boolean> {
+  const passphrase_bytes = get_passphrase_bytes();
+
   try {
-    return await imported_attachments_locked(passphrase_bytes);
+    const locked = await imported_attachments_locked(passphrase_bytes);
+
+    if (locked === null && imported_probes.get(account_id) === probe) {
+      imported_probes.delete(account_id);
+    }
+
+    return locked === true;
   } catch {
+    if (imported_probes.get(account_id) === probe) {
+      imported_probes.delete(account_id);
+    }
+
     return false;
   } finally {
-    zero_uint8_array(passphrase_bytes);
+    if (passphrase_bytes) zero_uint8_array(passphrase_bytes);
   }
 }
 
 function probe_imported_attachments(account_id: string): Promise<boolean> {
   const cached = imported_probes.get(account_id);
 
-  if (cached) return cached;
+  if (cached && Date.now() - cached.checked_at < IMPORTED_PROBE_TTL_MS) {
+    return cached.result;
+  }
 
-  const passphrase_bytes = get_passphrase_bytes();
-
-  if (!passphrase_bytes) return Promise.resolve(false);
-
-  const probe = run_imported_probe(passphrase_bytes);
+  const probe: ImportedProbe = {
+    result: Promise.resolve(false),
+    checked_at: Date.now(),
+  };
 
   imported_probes.set(account_id, probe);
+  probe.result = run_imported_probe(account_id, probe);
 
-  return probe;
+  return probe.result;
 }
 
 export function imported_attachments_need_recovery(
@@ -151,10 +182,12 @@ export async function get_locked_data_status(
   );
   const locked_imported_attachments =
     await probe_imported_attachments(account_id);
+  const locked_attachments = read_locked_attachments(account_id);
   const signature = [
     `${ids.join(",")}|${locked_sent_mail > 0 ? "sent" : ""}`,
     locked_vault_keys ? "keys" : "",
     locked_imported_attachments ? "imported" : "",
+    locked_attachments > 0 ? "attachments" : "",
   ]
     .filter((part, index) => index === 0 || part.length > 0)
     .join("|");
@@ -164,6 +197,7 @@ export async function get_locked_data_status(
     locked_sent_mail,
     locked_vault_keys,
     locked_imported_attachments,
+    locked_attachments,
     signature,
     latest_retired_at:
       retired_times.length > 0 ? Math.max(...retired_times) : null,
@@ -173,12 +207,12 @@ export async function get_locked_data_status(
 async function recover_sent_mail(
   account_id: string,
   password: string,
-): Promise<{ recovered: number; failed: boolean }> {
+): Promise<{ recovered: number; failed: boolean; current?: boolean }> {
   const current = get_passphrase_from_memory();
 
   if (!current) return { recovered: 0, failed: true };
   if (await matches_passphrase_in_memory(password)) {
-    return { recovered: 0, failed: false };
+    return { recovered: 0, failed: false, current: true };
   }
 
   const converted = await recover_sent_mail_with_password(account_id, password);
@@ -233,6 +267,7 @@ export async function recover_locked_data(
 
     result.recovered_sent_mail = sent.recovered;
     result.failed = result.failed || sent.failed;
+    if (sent.current) result.current_password = true;
   } catch (caught) {
     result.failed = true;
     ignore_error("services/locked_data:recover_sent_mail", caught);
@@ -240,9 +275,11 @@ export async function recover_locked_data(
 
   forget_imported_attachment_probe(account_id);
 
-  announce_locked_data_changed(
-    result.restored_key_sets > 0 || result.recovered_sent_mail > 0,
-  );
+  const recovered =
+    result.restored_key_sets > 0 || result.recovered_sent_mail > 0;
+
+  if (recovered) clear_locked_attachments(account_id);
+  announce_locked_data_changed(recovered);
 
   return result;
 }
@@ -276,6 +313,10 @@ export async function recover_locked_data_with_code(
     ignore_error("services/locked_data:restore_key_sets_with_code", caught);
   }
 
+  if (result.restored_key_sets > 0) {
+    forget_imported_attachment_probe(account_id);
+    clear_locked_attachments(account_id);
+  }
   announce_locked_data_changed(result.restored_key_sets > 0);
 
   return result;

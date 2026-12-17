@@ -310,7 +310,73 @@ describe("imported attachment details", () => {
     expect(
       await imported_attachments_locked(encode("pw"), no_envelope_key),
     ).toBe(true);
-    expect(list_imported_password_meta).toHaveBeenCalledWith(undefined, 5);
+    expect(list_imported_password_meta).toHaveBeenCalledWith(undefined, 100);
+  });
+
+  it("finds a locked row past the first page of details", async () => {
+    const opened = Array.from({ length: 100 }, (_, index) =>
+      row(`a${index}`, sealed_with("pw")),
+    );
+
+    list_imported_password_meta
+      .mockResolvedValueOnce({
+        data: { attachments: opened, next_cursor: "a99" },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          attachments: [row("b1", sealed_with("old-pw"))],
+          next_cursor: null,
+        },
+      });
+
+    expect(
+      await imported_attachments_locked(encode("pw"), no_envelope_key),
+    ).toBe(true);
+    expect(
+      list_imported_password_meta.mock.calls.map((call) => call[0]),
+    ).toEqual([undefined, "a99"]);
+  });
+
+  it("checks details while the password is not in memory", async () => {
+    list_imported_password_meta.mockResolvedValue({
+      data: {
+        attachments: [row("a1", "key-sealed:identity")],
+        next_cursor: null,
+      },
+    });
+
+    expect(await imported_attachments_locked(null, no_envelope_key)).toBe(
+      false,
+    );
+
+    list_imported_password_meta.mockResolvedValue({
+      data: {
+        attachments: [row("a2", sealed_with("old-pw"))],
+        next_cursor: null,
+      },
+    });
+
+    expect(await imported_attachments_locked(null, no_envelope_key)).toBe(
+      true,
+    );
+  });
+
+  it("stops reading the message envelopes after a bounded number", async () => {
+    const envelope_checks = vi.fn(async () => true);
+
+    list_imported_password_meta.mockResolvedValue({
+      data: {
+        attachments: Array.from({ length: 50 }, (_, index) =>
+          row(`a${index}`, server_sealed_meta(88)),
+        ),
+        next_cursor: null,
+      },
+    });
+
+    expect(await imported_attachments_locked(encode("pw"), envelope_checks)).toBe(
+      false,
+    );
+    expect(envelope_checks).toHaveBeenCalledTimes(20);
   });
 
   it("ignores details the server sealed during an import", async () => {
@@ -420,13 +486,14 @@ describe("imported attachment details", () => {
     expect(await imported_attachments_locked(encode("pw"))).toBe(false);
   });
 
-  it("reports nothing locked while the account keys are not loaded", async () => {
+  it("reports an unknown state while the account keys are not loaded", async () => {
     vault_in_memory.mockReturnValueOnce(null);
     list_imported_password_meta.mockResolvedValue({
       data: { attachments: [row("a1", "sealed:old-pw")], next_cursor: null },
     });
 
-    expect(await imported_attachments_locked(encode("pw"))).toBe(false);
+    expect(await imported_attachments_locked(encode("pw"))).toBeNull();
+    expect(list_imported_password_meta).not.toHaveBeenCalled();
   });
 
   it("reseals several rows of a page at the same time", async () => {

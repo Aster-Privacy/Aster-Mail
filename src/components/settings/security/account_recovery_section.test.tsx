@@ -32,6 +32,10 @@ import {
 import { vault_keys_need_previous_password } from "@/services/crypto/restore_inactive_keys";
 import { write_locked_sent_mail } from "@/services/locked_sent_mail_store";
 import { imported_attachments_need_recovery } from "@/services/locked_data";
+import {
+  note_locked_attachment,
+  note_locked_message,
+} from "@/services/locked_attachment_store";
 
 vi.mock("@/services/locked_data", () => ({
   imported_attachments_need_recovery: vi.fn(),
@@ -222,6 +226,28 @@ describe("AccountRecoverySection", () => {
     await render();
 
     expect(container.textContent).toContain("common.recover_data_title");
+    expect(recover_button()).toBeDefined();
+  });
+
+  it("offers to recover data once a locked imported message was seen on this device", async () => {
+    vi.mocked(get_recovery_methods).mockResolvedValue(methods(0) as never);
+    note_locked_message("account-1", "imported-1");
+    await render();
+
+    expect(container.textContent).toContain("common.recover_data_title");
+    expect(recover_button()).toBeDefined();
+  });
+
+  it("shows the row when a locked attachment is seen after loading", async () => {
+    vi.mocked(get_recovery_methods).mockResolvedValue(methods(0) as never);
+    await render();
+
+    expect(recover_button()).toBeUndefined();
+
+    await act(async () => {
+      note_locked_attachment("account-1", "att-1");
+    });
+
     expect(recover_button()).toBeDefined();
   });
 });

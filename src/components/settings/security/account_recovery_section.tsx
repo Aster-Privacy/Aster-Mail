@@ -36,6 +36,7 @@ import {
   read_locked_sent_mail,
 } from "@/services/locked_sent_mail_store";
 import { imported_attachments_need_recovery } from "@/services/locked_data";
+import { read_locked_attachments } from "@/services/locked_attachment_store";
 import {
   RecoveryCodesModal,
   RecoveryCodesModalMode,
@@ -92,6 +93,9 @@ export function AccountRecoverySection({
   );
 
   const [locked_imported, set_locked_imported] = useState(false);
+  const [locked_attachments, set_locked_attachments] = useState(() =>
+    read_locked_attachments(account_id),
+  );
 
   useEffect(() => {
     if (!account_id) return;
@@ -100,6 +104,7 @@ export function AccountRecoverySection({
 
     const refresh = () => {
       set_locked_sent_mail(read_locked_sent_mail(account_id));
+      set_locked_attachments(read_locked_attachments(account_id));
       void imported_attachments_need_recovery(account_id)
         .catch(() => false)
         .then((locked) => {
@@ -146,7 +151,8 @@ export function AccountRecoverySection({
     (methods?.inactive_key_sets ?? 0) > 0 ||
     locked_vault_keys ||
     locked_sent_mail > 0 ||
-    locked_imported;
+    locked_imported ||
+    locked_attachments > 0;
   const has_offline_method = has_codes || (methods?.has_phrase ?? false);
   const remaining = status?.remaining ?? 0;
   const is_low =

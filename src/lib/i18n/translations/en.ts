@@ -1601,6 +1601,8 @@ export const en: Translations = {
     recover_data_success: "Your older data is unlocked.",
     recover_data_no_match:
       "That password didn't unlock any data. Try another previous password.",
+    recover_data_current_password: "That's your current password. Enter a password you used before your last password change.",
+    recover_data_unrecoverable_note: "Recovery works only for data locked by a password change or reset. If you never changed or reset your password, locked items can't be recovered, and you can ask the sender to send them again.",
     recover_data_code_description:
       "To unlock mail from before a password reset, enter one of the recovery codes you saved before the reset.",
     recover_data_code_no_match:

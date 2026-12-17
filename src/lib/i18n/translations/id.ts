@@ -1372,6 +1372,8 @@ const common_id_additional = {
   recover_data_success: "Data lama Anda berhasil dibuka.",
   recover_data_no_match:
     "Kata sandi tersebut tidak dapat membuka data apa pun. Coba kata sandi lama lainnya.",
+  recover_data_current_password: "Itu adalah kata sandi Anda saat ini. Masukkan kata sandi yang Anda gunakan sebelum perubahan kata sandi terakhir.",
+  recover_data_unrecoverable_note: "Pemulihan hanya berfungsi untuk data yang terkunci karena perubahan atau reset kata sandi. Jika Anda tidak pernah mengubah atau mereset kata sandi, item yang terkunci tidak dapat dipulihkan, dan Anda dapat meminta pengirim untuk mengirimkannya lagi.",
   recover_data_code_description:
     "Untuk membuka email dari sebelum pengaturan ulang kata sandi, masukkan salah satu kode pemulihan yang Anda simpan sebelum pengaturan ulang.",
   recover_data_code_no_match:

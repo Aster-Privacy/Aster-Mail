@@ -34,6 +34,7 @@ import {
   type LockedDataStatus,
 } from "@/services/locked_data";
 import { LOCKED_DATA_CHANGED_EVENT } from "@/services/locked_sent_mail_store";
+import { OPEN_RECOVER_DATA_EVENT } from "@/services/locked_attachment_store";
 
 export function LockedDataBanner() {
   const reduce_motion = use_should_reduce_motion();
@@ -99,6 +100,14 @@ export function LockedDataBanner() {
 
   const open_modal = useCallback(() => set_is_modal_open(true), []);
   const close_modal = useCallback(() => set_is_modal_open(false), []);
+
+  useEffect(() => {
+    if (!account_id) return;
+
+    window.addEventListener(OPEN_RECOVER_DATA_EVENT, open_modal);
+
+    return () => window.removeEventListener(OPEN_RECOVER_DATA_EVENT, open_modal);
+  }, [account_id, open_modal]);
 
   return (
     <>

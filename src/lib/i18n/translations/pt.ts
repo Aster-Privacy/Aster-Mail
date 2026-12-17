@@ -1435,6 +1435,8 @@ export const pt = {
     recover_data_success: "Os seus dados mais antigos foram desbloqueados.",
     recover_data_no_match:
       "Essa palavra-passe não desbloqueou nenhum dado. Experimente outra palavra-passe anterior.",
+    recover_data_current_password: "Essa é a sua palavra-passe atual. Introduza uma palavra-passe que usava antes da última alteração da palavra-passe.",
+    recover_data_unrecoverable_note: "A recuperação só funciona para dados bloqueados por uma alteração ou reposição da palavra-passe. Se nunca alterou nem repôs a sua palavra-passe, os itens bloqueados não podem ser recuperados e pode pedir ao remetente que os envie novamente.",
     recover_data_code_description:
       "Para desbloquear correio anterior a uma reposição da palavra-passe, introduza um dos códigos de recuperação que guardou antes da reposição.",
     recover_data_code_no_match:

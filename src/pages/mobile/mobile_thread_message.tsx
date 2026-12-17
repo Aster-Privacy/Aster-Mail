@@ -88,6 +88,11 @@ import {
 } from "@/hooks/use_sender_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { use_preferences } from "@/contexts/preferences_context";
+import {
+  is_locked_attachment_error,
+  show_locked_attachment_notice,
+} from "@/utils/locked_attachment_notice";
+import { note_attachment_opened } from "@/services/locked_attachment_store";
 import { clip_with_ellipsis } from "@/utils/preview_text";
 import {
   RATCHET_UNDECRYPTABLE_SENTINEL,
@@ -195,6 +200,7 @@ function MobileThreadMessageContent({
 }) {
   const { preferences } = use_preferences();
   const auth = use_auth_safe();
+  const user_id = auth?.user?.id ?? null;
   const account_id = auth?.current_account_id ?? "";
   const [lockdown_active, set_lockdown_active] = useState(() =>
     is_lockdown_enabled(account_id),
@@ -866,8 +872,13 @@ function MobileThreadMessageContent({
 
                 try {
                   await download_attachment_by_id(att.id, message.id);
+                  note_attachment_opened(user_id, att.id);
                 } catch (error) {
-                  show_toast(t(attachment_error_key(error)), "error");
+                  if (is_locked_attachment_error(error)) {
+                    show_locked_attachment_notice(t, user_id, att.id);
+                  } else {
+                    show_toast(t(attachment_error_key(error)), "error");
+                  }
                 } finally {
                   set_downloading_attachment_id(null);
                 }
