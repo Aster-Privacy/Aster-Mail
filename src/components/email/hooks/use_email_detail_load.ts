@@ -126,6 +126,7 @@ import {
   with_read_intents,
 } from "@/components/email/hooks/detail_read_state";
 import { use_thread_decrypt_hold } from "@/hooks/use_thread_decrypt_hold";
+import { envelope_shows_attachment } from "@/lib/embedded_images";
 import {
   claim_auto_read,
   is_read_ticket_current,
@@ -1140,7 +1141,10 @@ export function use_email_detail_load() {
             ),
             is_read: is_read_on_server,
             is_starred: decrypted_metadata?.is_starred ?? false,
-            has_attachment: decrypted_metadata?.has_attachments ?? false,
+            has_attachment: envelope_shows_attachment(
+              decrypted_metadata?.has_attachments,
+              envelope,
+            ),
             thread_count: 1,
             body: body_text,
             html_content: safe_html,

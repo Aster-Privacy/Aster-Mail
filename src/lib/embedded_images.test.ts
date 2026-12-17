@@ -20,7 +20,11 @@
 //
 import { describe, expect, it } from "vitest";
 
-import { count_embedded_images, has_embedded_images } from "./embedded_images";
+import {
+  count_embedded_images,
+  envelope_shows_attachment,
+  has_embedded_images,
+} from "./embedded_images";
 
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
@@ -60,5 +64,38 @@ describe("count_embedded_images", () => {
     ]) {
       expect(elapsed_ms(() => count_embedded_images(attack))).toBeLessThan(500);
     }
+  });
+});
+
+describe("envelope_shows_attachment", () => {
+  it("trusts the stored flag", () => {
+    expect(envelope_shows_attachment(true, null)).toBe(true);
+  });
+
+  it("counts attachment metadata", () => {
+    expect(
+      envelope_shows_attachment(false, { attachment_metadata: [{}] }),
+    ).toBe(true);
+  });
+
+  it("counts an embedded image in either html field", () => {
+    expect(
+      envelope_shows_attachment(false, { body_html: `<img src="${PNG}">` }),
+    ).toBe(true);
+    expect(
+      envelope_shows_attachment(undefined, {
+        html_body: '<img src="cid:a@b">',
+      }),
+    ).toBe(true);
+  });
+
+  it("ignores remote images and empty envelopes", () => {
+    expect(
+      envelope_shows_attachment(false, {
+        body_html: '<img src="https://example.com/a.png">',
+        attachment_metadata: [],
+      }),
+    ).toBe(false);
+    expect(envelope_shows_attachment(undefined, undefined)).toBe(false);
   });
 });

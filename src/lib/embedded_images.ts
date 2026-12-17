@@ -53,3 +53,19 @@ export function count_embedded_images(html: string | null | undefined): number {
 export function has_embedded_images(html: string | null | undefined): boolean {
   return count_embedded_images(html) > 0;
 }
+
+export interface AttachmentSignalEnvelope {
+  attachment_metadata?: readonly unknown[] | null;
+  body_html?: string | null;
+  html_body?: string | null;
+}
+
+export function envelope_shows_attachment(
+  flagged: boolean | null | undefined,
+  envelope: AttachmentSignalEnvelope | null | undefined,
+): boolean {
+  if (flagged) return true;
+  if ((envelope?.attachment_metadata?.length ?? 0) > 0) return true;
+
+  return has_embedded_images(envelope?.body_html || envelope?.html_body);
+}
