@@ -12752,6 +12752,7 @@ export const ja = {
     sign_in_rescue_failed: "レスキューを開始できませんでした。接続を確認して、もう一度お試しください。",
     sign_in_rescue_only: "このサインインを承認できるデバイスがありません。アカウントに戻るには、レスキューコードを入力してください。",
     sign_in_code_or_rescue: "None of your devices can approve this sign-in. Enter a code from Aster Guard on one of your devices, or use your rescue code.",
+    sign_in_no_approver_title: "本人確認",
     setup_on_phone: "To turn on Aster Guard, open the Aster Mail app on your phone and go to Settings > Aster Guard. Your phone then approves new sign-ins.",
     setup_on_phone_done: "OK",
     error_setup_on_phone: "To turn on Aster Guard, open the Aster Mail app on your phone and go to Settings > Aster Guard. You can't turn it on here.",

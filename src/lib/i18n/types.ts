@@ -10955,6 +10955,7 @@ export interface GuardTranslations {
   sign_in_rescue_failed: string;
   sign_in_rescue_only: string;
   sign_in_code_or_rescue: string;
+  sign_in_no_approver_title: string;
   setup_on_phone: string;
   setup_on_phone_done: string;
   error_setup_on_phone: string;

@@ -12538,6 +12538,7 @@ export const ko = {
     sign_in_rescue_failed: "복구를 시작하지 못했습니다. 연결을 확인하고 다시 시도하세요.",
     sign_in_rescue_only: "이 로그인을 승인할 수 있는 기기가 없으므로 복구 코드를 입력해 다시 로그인하세요.",
     sign_in_code_or_rescue: "None of your devices can approve this sign-in. Enter a code from Aster Guard on one of your devices, or use your rescue code.",
+    sign_in_no_approver_title: "본인 확인",
     setup_on_phone: "To turn on Aster Guard, open the Aster Mail app on your phone and go to Settings > Aster Guard. Your phone then approves new sign-ins.",
     setup_on_phone_done: "OK",
     error_setup_on_phone: "To turn on Aster Guard, open the Aster Mail app on your phone and go to Settings > Aster Guard. You can't turn it on here.",

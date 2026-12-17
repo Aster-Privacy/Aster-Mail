@@ -13172,6 +13172,7 @@ export const pt = {
     sign_in_rescue_failed: "Não foi possível iniciar o resgate. Verifique a sua ligação e tente novamente.",
     sign_in_rescue_only: "Nenhum dos seus dispositivos pode aprovar este início de sessão, por isso introduza o seu código de resgate para voltar a entrar.",
     sign_in_code_or_rescue: "None of your devices can approve this sign-in. Enter a code from Aster Guard on one of your devices, or use your rescue code.",
+    sign_in_no_approver_title: "Confirme a sua identidade",
     setup_on_phone: "To turn on Aster Guard, open the Aster Mail app on your phone and go to Settings > Aster Guard. Your phone then approves new sign-ins.",
     setup_on_phone_done: "OK",
     error_setup_on_phone: "To turn on Aster Guard, open the Aster Mail app on your phone and go to Settings > Aster Guard. You can't turn it on here.",

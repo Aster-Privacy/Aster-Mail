@@ -12808,6 +12808,7 @@ export const ar = {
     sign_in_rescue_failed: "تعذّر بدء الإنقاذ. تحقّق من اتصالك وحاول مرة أخرى.",
     sign_in_rescue_only: "لا يمكن لأي من أجهزتك الموافقة على تسجيل الدخول هذا، لذا أدخل رمز الإنقاذ للعودة إلى حسابك.",
     sign_in_code_or_rescue: "None of your devices can approve this sign-in. Enter a code from Aster Guard on one of your devices, or use your rescue code.",
+    sign_in_no_approver_title: "أكّد هويتك",
     setup_on_phone: "To turn on Aster Guard, open the Aster Mail app on your phone and go to Settings > Aster Guard. Your phone then approves new sign-ins.",
     setup_on_phone_done: "OK",
     error_setup_on_phone: "To turn on Aster Guard, open the Aster Mail app on your phone and go to Settings > Aster Guard. You can't turn it on here.",

@@ -268,11 +268,17 @@ export function GuardWaitingScreen({
     <div className="text-center mb-6">
       <GuardLogo className="mb-6" />
       <h2 className="text-xl font-semibold mb-2 text-txt-primary">
-        {t("guard.sign_in_waiting_title")}
+        {t(
+          can_approve
+            ? "guard.sign_in_waiting_title"
+            : "guard.sign_in_no_approver_title",
+        )}
       </h2>
-      <p className="text-sm text-txt-muted">
-        {t("guard.sign_in_where_to_approve")}
-      </p>
+      {can_approve && (
+        <p className="text-sm text-txt-muted">
+          {t("guard.sign_in_where_to_approve")}
+        </p>
+      )}
     </div>
   );
 
