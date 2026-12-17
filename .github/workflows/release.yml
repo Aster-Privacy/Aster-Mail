@@ -147,6 +147,14 @@ jobs:
             libssl-dev \
             build-essential \
             file \
+            binutils \
+            patchelf \
+            libgstreamer1.0-0 \
+            gstreamer1.0-plugins-base \
+            gstreamer1.0-plugins-good \
+            gstreamer1.0-plugins-bad \
+            gstreamer1.0-alsa \
+            gstreamer1.0-pulseaudio \
             xdg-utils
 
       - name: Install frontend dependencies
@@ -324,17 +332,11 @@ jobs:
         if: startsWith(matrix.leg, 'linux')
         shell: bash
         run: |
-          set -uo pipefail
+          set -euo pipefail
           sudo apt-get install -y squashfs-tools
           shopt -s nullglob
           for img in src-tauri/target/release/bundle/appimage/*.AppImage; do
-            cp "$img" "$img.orig"
-            if ! bash scripts/fix_appimage_libs.sh "$img"; then
-              echo "::warning::could not unbundle $img, keeping the original build"
-              mv "$img.orig" "$img"
-              continue
-            fi
-            rm -f "$img.orig"
+            bash scripts/fix_appimage_libs.sh "$img"
           done
 
       - name: Check that color emoji render in the AppImage on current Fedora
@@ -345,6 +347,16 @@ jobs:
           shopt -s nullglob
           for img in src-tauri/target/release/bundle/appimage/*.AppImage; do
             bash scripts/appimage_font_smoke.sh "$img"
+          done
+
+      - name: Check that the new mail sound plays in the AppImage on current Fedora
+        if: startsWith(matrix.leg, 'linux')
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for img in src-tauri/target/release/bundle/appimage/*.AppImage; do
+            bash scripts/appimage_audio_smoke.sh "$img"
           done
 
       - name: Collect the unsigned bundles

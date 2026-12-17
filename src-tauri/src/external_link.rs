@@ -26,7 +26,14 @@ use ashpd::desktop::open_uri::OpenFileRequest;
 
 const PORTAL_TIMEOUT: Duration = Duration::from_secs(10);
 
-const APPIMAGE_ONLY_VARS: &[&str] = &["APPDIR", "APPIMAGE", "ARGV0", "OWD", "_ASTER_REEXEC"];
+const APPIMAGE_ONLY_VARS: &[&str] = &[
+    "APPDIR",
+    "APPIMAGE",
+    "ARGV0",
+    "OWD",
+    "_ASTER_REEXEC",
+    "GST_REGISTRY_1_0",
+];
 
 const PATH_LIST_VARS: &[&str] = &[
     "LD_LIBRARY_PATH",
@@ -40,6 +47,8 @@ const PATH_LIST_VARS: &[&str] = &[
     "PERLLIB",
     "GST_PLUGIN_PATH",
     "GST_PLUGIN_SYSTEM_PATH",
+    "GST_PLUGIN_PATH_1_0",
+    "GST_PLUGIN_SYSTEM_PATH_1_0",
 ];
 
 const OPENERS: &[(&str, &[&str])] = &[("xdg-open", &[]), ("gio", &["open"])];
@@ -246,6 +255,38 @@ mod tests {
         assert!(changes.contains(&EnvChange::Remove("GTK_DATA_PREFIX".into())));
         assert!(!touches(&changes, "HOME"));
         assert!(!touches(&changes, "BROWSER"));
+    }
+
+    #[test]
+    fn strips_bundled_media_plugin_settings() {
+        let vars = env(&[
+            ("APPDIR", "/tmp/.mount_Aster"),
+            (
+                "GST_PLUGIN_SYSTEM_PATH_1_0",
+                "/tmp/.mount_Aster/usr/lib/gstreamer-1.0",
+            ),
+            (
+                "GST_PLUGIN_PATH_1_0",
+                "/tmp/.mount_Aster/usr/lib/gstreamer-1.0:/opt/gst",
+            ),
+            (
+                "GST_PLUGIN_SCANNER_1_0",
+                "/tmp/.mount_Aster/usr/lib/gstreamer1.0/gst-plugin-scanner",
+            ),
+            (
+                "GST_REGISTRY_1_0",
+                "/home/u/.cache/aster-mail/gstreamer-1.0/registry-x86_64.bin",
+            ),
+        ]);
+        let changes = clean_env_changes(&vars);
+
+        assert!(changes.contains(&EnvChange::Remove("GST_PLUGIN_SYSTEM_PATH_1_0".into())));
+        assert!(changes.contains(&EnvChange::Set(
+            "GST_PLUGIN_PATH_1_0".into(),
+            "/opt/gst".into()
+        )));
+        assert!(changes.contains(&EnvChange::Remove("GST_PLUGIN_SCANNER_1_0".into())));
+        assert!(changes.contains(&EnvChange::Remove("GST_REGISTRY_1_0".into())));
     }
 
     #[test]

@@ -48,7 +48,13 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y squashfs-tools libfreetype6
+          sudo apt-get install -y squashfs-tools libfreetype6 patchelf \
+            libgstreamer1.0-0 \
+            gstreamer1.0-plugins-base \
+            gstreamer1.0-plugins-good \
+            gstreamer1.0-plugins-bad \
+            gstreamer1.0-alsa \
+            gstreamer1.0-pulseaudio
           bash scripts/fix_appimage_libs.sh "$RUNNER_TEMP/fixed.AppImage"
 
       - name: Render with the fixed AppImage
