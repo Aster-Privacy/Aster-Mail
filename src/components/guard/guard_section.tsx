@@ -144,6 +144,14 @@ export function GuardSection() {
               {is_on
                 ? t("guard.section_header_on_description")
                 : t("guard.section_description")}
+              {!is_on && (
+                <span
+                  className="mt-1.5 block text-[13px] text-txt-muted"
+                  data-testid="guard_setup_on_phone_hint"
+                >
+                  {t("guard.setup_on_phone")}
+                </span>
+              )}
               {waiting_for_backup && (
                 <span
                   className="mt-1.5 block text-[13px] text-txt-muted"
