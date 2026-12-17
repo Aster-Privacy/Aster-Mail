@@ -105,7 +105,7 @@ async function open_message(): Promise<{
   const errors: (string | null)[] = [];
 
   function Harness() {
-    const view = use_email_viewer({ email_id: "imported-1" });
+    const view = use_email_viewer({ email_id: "imported-1", on_dismiss: () => {} });
 
     errors.push(view.error);
 

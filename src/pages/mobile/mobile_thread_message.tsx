@@ -200,7 +200,7 @@ function MobileThreadMessageContent({
 }) {
   const { preferences } = use_preferences();
   const auth = use_auth_safe();
-  const account_id = auth?.user?.id ?? null;
+  const user_id = auth?.user?.id ?? null;
   const account_id = auth?.current_account_id ?? "";
   const [lockdown_active, set_lockdown_active] = useState(() =>
     is_lockdown_enabled(account_id),
@@ -872,10 +872,10 @@ function MobileThreadMessageContent({
 
                 try {
                   await download_attachment_by_id(att.id, message.id);
-                  note_attachment_opened(account_id, att.id);
+                  note_attachment_opened(user_id, att.id);
                 } catch (error) {
                   if (is_locked_attachment_error(error)) {
-                    show_locked_attachment_notice(t, account_id, att.id);
+                    show_locked_attachment_notice(t, user_id, att.id);
                   } else {
                     show_toast(t(attachment_error_key(error)), "error");
                   }
