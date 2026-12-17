@@ -1114,6 +1114,24 @@ describe("connected account sends carry pasted images as inline parts", () => {
     expect(call[5]).toBe("plain words");
     expect(call[6]).toBeUndefined();
   });
+
+  it("sends the account display name as the sender name", async () => {
+    const accounts = await import("@/services/api/external_accounts");
+
+    vi.mocked(accounts.send_via_external_account).mockResolvedValue({
+      data: {},
+    } as never);
+
+    await execute_external_account_email_send(make_ctx(), {
+      ...email_data,
+      sender_alias_hash: "account_token",
+      sender_display_name: "Jane Doe",
+    });
+
+    const call = await sent_call();
+
+    expect(call[9]).toBe("Jane Doe");
+  });
 });
 
 describe("an immediate internal send keeps the lane notice until it seals", () => {

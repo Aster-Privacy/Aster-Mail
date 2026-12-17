@@ -611,6 +611,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
         external_attachments,
         undefined,
         is_plain_text_mode,
+        selected_sender.display_name,
       ).catch((error: unknown) => ({
         error:
           error instanceof Error

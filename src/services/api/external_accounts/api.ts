@@ -736,6 +736,7 @@ export async function send_via_external_account(
   }[],
   in_reply_to?: string,
   plain_text?: boolean,
+  from_name?: string,
 ): Promise<ApiResponse<{ success: boolean; message: string }>> {
   const token_error = validate_account_token(account_token);
 
@@ -767,6 +768,12 @@ export async function send_via_external_account(
 
     if (plain_text) {
       payload.plain_text = true;
+    }
+
+    const trimmed_from_name = from_name?.trim();
+
+    if (trimmed_from_name) {
+      payload.from_name = trimmed_from_name;
     }
 
     const response = await api_client.post<{

@@ -1006,6 +1006,7 @@ export function use_forward_modal({
         external_attachments,
         undefined,
         is_plain_text_ref.current,
+        selected_sender.display_name,
       ).catch((error: unknown) => ({
         error:
           error instanceof Error
