@@ -55,10 +55,16 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_cleared: () => () => {},
   on_vault_stored: () => () => {},
   get_vault_account_epoch: () => 0,
+  has_passphrase_in_memory: () => false,
   get_vault_from_memory: () =>
     h.vault
       ? {
           data_kek: Buffer.from(new Uint8Array(32).fill(7)).toString("base64"),
+          bootstrap_seen: {
+            v: 2,
+            s: btoa(String.fromCharCode(...new Uint8Array(32).fill(3))),
+            e: "",
+          },
           ...(h.vault as object),
         }
       : null,
@@ -70,6 +76,31 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
     h.vault = vault;
   }),
 }));
+
+vi.mock("@/services/crypto/vault_cas_write", async (import_original) => {
+  const real =
+    await import_original<
+      typeof import("@/services/crypto/vault_cas_write")
+    >();
+
+  return {
+    ...real,
+    write_vault_merged: async (
+      request: Parameters<typeof real.write_vault_merged>[0],
+    ) => {
+      const next = request.next as { bootstrap_seen?: unknown };
+      const base = request.base as { bootstrap_seen?: unknown } | null;
+
+      if (next.bootstrap_seen !== base?.bootstrap_seen) {
+        return { status: "written" } as Awaited<
+          ReturnType<typeof real.write_vault_merged>
+        >;
+      }
+
+      return real.write_vault_merged(request);
+    },
+  };
+});
 
 vi.mock("@/services/crypto/encrypted_storage", async () => ({
   ...(
@@ -224,6 +255,7 @@ import {
   is_repeated_delivery,
   is_trusted_ratchet_plaintext,
   is_unauthenticated_plaintext,
+  mark_unauthenticated_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
 import { set_trust_own_addresses } from "@/lib/sender_trust_store";
 import { encode_ratchet_header_ad } from "@/services/crypto/handshake_encoding";
@@ -1485,5 +1517,75 @@ describe("repeated deliveries of one message", () => {
 
     expect(kept).toBe("older body");
     expect(is_unauthenticated_plaintext(kept, "item-1")).toBe(true);
+  });
+
+  it("keeps a clean opening clean when the same text was marked for another item", async () => {
+    const { envelopes, receiver_vault } = await mailbox([
+      "first note",
+      "approve the payment",
+    ]);
+
+    expect(await open(envelopes[0], receiver_vault, "item-0")).toBe(
+      "first note",
+    );
+
+    mark_unauthenticated_plaintext("approve the payment", "other-item:abc:0");
+
+    const text = await open(envelopes[1], receiver_vault, "item-1");
+
+    expect(text).toBe("approve the payment");
+    expect(is_unauthenticated_plaintext(text, "item-1")).toBe(false);
+    expect(is_end_to_end_ratchet_plaintext(text!, "item-1")).toBe(true);
+    expect(get_message_sender_identity("item-1")).toBe(
+      get_message_sender_identity("item-0"),
+    );
+    expect(
+      [...h.cache.values()].some(
+        (entry) => entry.plaintext === "approve the payment",
+      ),
+    ).toBe(true);
+    expect(
+      is_unauthenticated_plaintext("approve the payment", "other-item:abc:0"),
+    ).toBe(true);
+  });
+
+  it("keeps the unverified mark on an escrow copy that is also flagged", async () => {
+    const { envelopes, receiver_vault } = await mailbox([
+      "first note",
+      "pay the invoice",
+    ]);
+
+    expect(await open(envelopes[0], receiver_vault, "item-0")).toBe(
+      "first note",
+    );
+
+    h.escrow = {
+      plaintext: "stored body",
+      verified: false,
+      unconfirmed_sender: false,
+      downgraded: true,
+      account_unbound: false,
+    };
+
+    const text = await open(
+      envelopes[1],
+      receiver_vault,
+      "item-1",
+      (envelope) => {
+        const target = envelope.recipients[RECIPIENT];
+        const bytes = Uint8Array.from(atob(target.ciphertext), (c) =>
+          c.charCodeAt(0),
+        );
+
+        bytes[0] ^= 1;
+        target.ciphertext = btoa(String.fromCharCode(...bytes));
+        Reflect.deleteProperty(target, "recovery");
+      },
+    );
+
+    expect(text).toBe("stored body");
+    expect(is_unauthenticated_plaintext(text, "item-1")).toBe(true);
+    expect(is_end_to_end_ratchet_plaintext(text!, "item-1")).toBe(false);
+    expect(get_message_sender_identity("item-1")).toBe("unverified");
   });
 });

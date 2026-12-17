@@ -176,6 +176,7 @@ export interface EncryptedVault {
   escrow_seed?: string;
   lane_replay?: Record<string, unknown>;
   bootstrap_replay?: Record<string, unknown>;
+  bootstrap_seen?: unknown;
   delivery_log?: string[];
   escrow_format?: number;
   vault_format?: number;

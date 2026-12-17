@@ -37,17 +37,19 @@ import {
   type LaneReplayRecord,
 } from "./lane_replay";
 import {
-  queue_bootstrap_replay,
+  queue_bootstrap_seen,
   vault_bootstrap_replay,
+  vault_bootstrap_seen,
 } from "./bootstrap_replay_sync";
+import type { BootstrapSeenView } from "./bootstrap_seen_map";
 import {
-  decode_evicted_filter,
-  encode_evicted_filter,
-  evicted_filter_add,
-  evicted_filter_has,
-  evicted_filter_union,
-  evicted_pair,
+  evicted_filters_have,
+  remember_evicted_entries,
+  union_evicted_filters,
+  write_evicted_filters,
+  type EvictedFilters,
 } from "./bootstrap_evicted_filter";
+import { dropped_entries, stored_filters } from "./bootstrap_replay_map";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 
@@ -60,13 +62,13 @@ export type BootstrapClaim =
 
 export interface BootstrapSeenRecord extends LaneReplayRecord {
   x?: string;
+  y?: string;
 }
 
 export interface BootstrapRecordClaim {
   claim: BootstrapClaim;
   record: BootstrapSeenRecord;
   changed: boolean;
-  adopted?: string;
 }
 
 type LegacyRecordData = Pick<
@@ -219,46 +221,24 @@ function key_list(keys: string | readonly string[]): [string, string[]] {
   return [key, legacy.filter((old) => old !== key)];
 }
 
-function stored_filter(stored: unknown): Uint8Array {
-  return decode_evicted_filter(
-    stored && typeof stored === "object" && !Array.isArray(stored)
-      ? (stored as Record<string, unknown>).x
-      : undefined,
-  );
-}
-
-function remember_evicted(
-  filter: Uint8Array,
-  entries: LaneReplayRecord["e"],
-): void {
-  for (const entry of entries) {
-    evicted_filter_add(filter, entry.k);
-    evicted_filter_add(filter, evicted_pair(entry.k, entry.m));
-  }
-}
 
 function seen_record(
   record: LaneReplayRecord,
-  filter: Uint8Array,
+  filters: EvictedFilters,
 ): BootstrapSeenRecord {
-  const x = encode_evicted_filter(filter);
-
-  return x ? { f: record.f, e: record.e, x } : { f: record.f, e: record.e };
+  return { f: record.f, e: record.e, ...write_evicted_filters(filters) };
 }
 
 function capped_seen_record(
   record: LaneReplayRecord,
-  filter: Uint8Array,
+  filters: EvictedFilters,
 ): BootstrapSeenRecord {
   const capped = cap_lane_replay(record);
-  const kept = new Set(capped.e.map((entry) => entry.k));
 
-  remember_evicted(
-    filter,
-    record.e.filter((entry) => !kept.has(entry.k)),
+  return seen_record(
+    capped,
+    remember_evicted_entries(filters, dropped_entries(record, capped)),
   );
-
-  return seen_record(capped, filter);
 }
 
 export function merge_bootstrap_seen(
@@ -274,131 +254,101 @@ export function merge_bootstrap_seen(
       f: Math.max(first.f, second.f),
       e: [...first.e, ...second.e.filter((entry) => !keys.has(entry.k))],
     },
-    evicted_filter_union(stored_filter(primary), stored_filter(secondary)),
+    union_evicted_filters(stored_filters(primary), stored_filters(secondary)),
   );
 }
 
-function adopt_legacy(
-  normalized: LaneReplayRecord,
-  filter: Uint8Array,
+export type BootstrapSeenLookup = (
   key: string,
-  owner: string,
-  t: number,
-  claim: BootstrapClaim,
-  may_evict: boolean,
-): BootstrapRecordClaim {
-  if (!may_evict && normalized.e.length >= MAX_LANE_REPLAY_ENTRIES) {
-    evicted_filter_add(filter, key);
-    evicted_filter_add(filter, evicted_pair(key, owner));
+  message: string,
+) => BootstrapSeenView;
 
-    return {
-      claim,
-      record: seen_record(normalized, filter),
-      changed: true,
-      adopted: owner,
-    };
-  }
+type SyncedPrior = BootstrapSeenView["prior"];
 
-  return {
-    claim,
-    record: capped_seen_record(
-      { f: normalized.f, e: [...normalized.e, { k: key, m: owner, t }] },
-      filter,
-    ),
-    changed: true,
-    adopted: owner,
-  };
+const OPEN_VIEW: BootstrapSeenView = { prior: "absent", complete: true };
+
+function pending_message(message: string): string {
+  return `?${message}`;
+}
+
+function is_pending(stored_message: string): boolean {
+  return stored_message.startsWith("?");
 }
 
 function owners_disagree(entries: readonly LaneReplayEntry[]): boolean {
   return new Set(entries.map((entry) => entry.m)).size > 1;
 }
 
-export function claim_bootstrap_record(
-  stored: unknown,
-  keys: string | readonly string[],
-  message: string,
-  now: number,
-  may_evict = true,
-): BootstrapRecordClaim {
-  const [key, legacy] = key_list(keys);
-  const normalized = normalize_lane_replay(stored);
-  const filter = stored_filter(stored);
-  const current = seen_record(normalized, filter);
-  const prior = normalized.e.find((entry) => entry.k === key);
-
-  if (prior) {
-    return {
-      claim: prior.m === message ? "same_message" : "replayed",
-      record: current,
-      changed: false,
-    };
-  }
-
-  if (evicted_filter_has(filter, key)) {
-    return {
-      claim: evicted_filter_has(filter, evicted_pair(key, message))
-        ? "same_message"
-        : "replayed",
-      record: current,
-      changed: false,
-    };
-  }
-
-  const old_entries = normalized.e.filter((entry) => legacy.includes(entry.k));
-
-  if (owners_disagree(old_entries)) {
-    return { claim: "replayed", record: current, changed: false };
-  }
-
-  const old = old_entries[0];
-
-  if (old) {
-    return adopt_legacy(
-      normalized,
-      filter,
-      key,
-      old.m,
-      old.t,
-      old.m === message ? "same_message" : "replayed",
-      may_evict,
-    );
-  }
-
-  if (!may_evict && normalized.e.length >= MAX_LANE_REPLAY_ENTRIES) {
-    return { claim: "unknown", record: current, changed: false };
-  }
-
-  return {
-    claim: normalized.f > 0 ? "unknown" : "first",
-    record: capped_seen_record(
-      {
-        f: normalized.f,
-        e: [...normalized.e, { k: key, m: message, t: Math.max(now, 1) }],
-      },
-      filter,
-    ),
-    changed: true,
-  };
-}
-
 export interface SyncedBootstrapClaim extends BootstrapRecordClaim {
-  shared: LaneReplayRecord | null;
+  shared: string | null;
 }
 
-function device_owner(
-  stored: unknown,
+function seen_lookup(
+  seen: BootstrapSeenView | BootstrapSeenLookup,
   key: string,
-  legacy: readonly string[],
-): string | undefined {
-  const entries = normalize_lane_replay(stored).e;
-  const current = entries.find((entry) => entry.k === key);
+  message: string,
+): BootstrapSeenLookup {
+  if (typeof seen === "function") return seen;
 
-  if (current) return current.m;
+  return (k, m) =>
+    k === key && m === message
+      ? seen
+      : { prior: "absent", complete: seen.complete };
+}
 
-  const old_entries = entries.filter((entry) => legacy.includes(entry.k));
+function synced_prior(
+  legacy: LaneReplayRecord,
+  key: string,
+  message: string,
+  seen: BootstrapSeenView,
+): SyncedPrior {
+  const prior = legacy.e.find((entry) => entry.k === key);
+  const legacy_prior = !prior
+    ? "absent"
+    : prior.m === message
+      ? "same_message"
+      : "replayed";
 
-  return owners_disagree(old_entries) ? undefined : old_entries[0]?.m;
+  if (legacy_prior === "replayed" || seen.prior === "replayed") {
+    return "replayed";
+  }
+
+  return legacy_prior === "same_message" ||
+    (seen.prior === "same_message" && seen.complete)
+    ? "same_message"
+    : "absent";
+}
+
+function synced_verdict(
+  legacy: LaneReplayRecord,
+  key: string,
+  old_keys: readonly string[],
+  message: string,
+  lookup: BootstrapSeenLookup,
+): SyncedPrior {
+  const own = synced_prior(legacy, key, message, lookup(key, message));
+
+  if (own !== "absent") return own;
+
+  const priors = old_keys.map((old) =>
+    synced_prior(legacy, old, message, lookup(old, message)),
+  );
+
+  if (priors.includes("replayed")) return "replayed";
+
+  return priors.includes("same_message") ? "same_message" : "absent";
+}
+
+function local_prior_claim(
+  stored_message: string,
+  message: string,
+  synced: SyncedPrior,
+): BootstrapClaim {
+  if (stored_message === message) return "same_message";
+  if (stored_message !== pending_message(message)) return "replayed";
+  if (synced === "absent") return "unknown";
+
+  return synced;
 }
 
 export function claim_synced_bootstrap_record(
@@ -408,69 +358,136 @@ export function claim_synced_bootstrap_record(
   message: string,
   now: number,
   may_evict = true,
+  seen: BootstrapSeenView | BootstrapSeenLookup = OPEN_VIEW,
 ): SyncedBootstrapClaim {
-  const [key, legacy] = key_list(keys);
-  const synced_entries = normalize_lane_replay(synced).e;
-  const prior = synced_entries.find((entry) => entry.k === key);
-  const synced_legacy = prior
-    ? []
-    : synced_entries.filter((entry) => legacy.includes(entry.k));
-
-  if (owners_disagree(synced_legacy)) {
-    return {
-      claim: "replayed",
-      record: normalize_lane_replay(stored),
-      changed: false,
-      shared: null,
-    };
-  }
-
-  const prior_legacy: LaneReplayEntry | undefined = synced_legacy[0];
-  const share = (owner: string): LaneReplayRecord => ({
-    f: 0,
-    e: [{ k: key, m: owner, t: now }],
+  const [key, old_keys] = key_list(keys);
+  const local = normalize_lane_replay(stored);
+  const filters = stored_filters(stored);
+  const current = seen_record(local, filters);
+  const legacy = normalize_lane_replay(synced);
+  const lookup = seen_lookup(seen, key, message);
+  const verdict = (m: string): SyncedPrior =>
+    synced_verdict(legacy, key, old_keys, m, lookup);
+  const unchanged = (claim: BootstrapClaim): SyncedBootstrapClaim => ({
+    claim,
+    record: current,
+    changed: false,
+    shared: null,
   });
-  const earlier = prior ?? prior_legacy;
-  const device = device_owner(stored, key, legacy);
+  const exact = local.e.find((entry) => entry.k === key);
+  const old_entries = exact
+    ? []
+    : local.e.filter((entry) => old_keys.includes(entry.k));
+  const synced_old = legacy.e.some((entry) => entry.k === key)
+    ? []
+    : legacy.e.filter((entry) => old_keys.includes(entry.k));
 
-  if (earlier && device !== undefined && earlier.m !== device) {
+  if (owners_disagree(synced_old) || owners_disagree(old_entries)) {
+    return unchanged("replayed");
+  }
+
+  const owner = exact ?? old_entries[0];
+  const settled = owner && !is_pending(owner.m) ? owner.m : null;
+
+  if (settled !== null && verdict(settled) === "replayed") {
+    return unchanged("disputed");
+  }
+
+  const prior = verdict(message);
+  const share =
+    synced_old[0]?.m ??
+    (settled !== null &&
+    !legacy.e.some((entry) => entry.k === key) &&
+    lookup(key, settled).prior === "absent"
+      ? settled
+      : null);
+
+  if (exact) {
     return {
-      claim: "disputed",
-      record: normalize_lane_replay(stored),
-      changed: false,
-      shared: null,
+      ...unchanged(local_prior_claim(exact.m, message, prior)),
+      shared: share,
     };
   }
 
-  if (earlier && earlier.m !== message) {
+  if (owner) {
+    const claim = local_prior_claim(owner.m, message, prior);
+
+    if (!may_evict && local.e.length >= MAX_LANE_REPLAY_ENTRIES) {
+      return { ...unchanged(claim), shared: share };
+    }
+
     return {
-      claim: "replayed",
-      record: normalize_lane_replay(stored),
-      changed: false,
-      shared: prior_legacy ? share(prior_legacy.m) : null,
+      claim,
+      record: capped_seen_record(
+        { f: local.f, e: [...local.e, { k: key, m: owner.m, t: owner.t }] },
+        filters,
+      ),
+      changed: true,
+      shared: share,
     };
   }
 
-  const outcome = claim_bootstrap_record(
+  if (prior === "replayed") {
+    return { ...unchanged("replayed"), shared: synced_old[0]?.m ?? null };
+  }
+
+  const synced_filters = stored_filters(synced);
+  const filtered =
+    evicted_filters_have(filters, key) ||
+    evicted_filters_have(synced_filters, key);
+
+  if (filtered && prior !== "same_message") return unchanged("unknown");
+
+  const claim: BootstrapClaim =
+    prior === "same_message"
+      ? "same_message"
+      : local.f > 0 || legacy.f > 0 || !lookup(key, message).complete
+        ? "unknown"
+        : "first";
+
+  if (!may_evict && local.e.length >= MAX_LANE_REPLAY_ENTRIES) {
+    return unchanged(claim === "first" ? "unknown" : claim);
+  }
+
+  return {
+    claim,
+    record: capped_seen_record(
+      {
+        f: local.f,
+        e: [
+          ...local.e,
+          {
+            k: key,
+            m: claim === "unknown" ? pending_message(message) : message,
+            t: Math.max(now, 1),
+          },
+        ],
+      },
+      filters,
+    ),
+    changed: true,
+    shared:
+      synced_old[0]?.m ?? (claim === "first" && may_evict ? message : null),
+  };
+}
+
+export function claim_bootstrap_record(
+  stored: unknown,
+  keys: string | readonly string[],
+  message: string,
+  now: number,
+  may_evict = true,
+): BootstrapRecordClaim {
+  const { claim, record, changed } = claim_synced_bootstrap_record(
     stored,
-    [key, ...legacy],
+    null,
+    keys,
     message,
     now,
     may_evict,
   );
-  let owner: string | null = null;
 
-  if (prior_legacy) {
-    owner = prior_legacy.m;
-  } else if (!prior && device !== undefined) {
-    owner = device;
-  } else if (!prior && outcome.claim === "first") {
-    owner = message;
-  } else if (!prior && outcome.adopted !== undefined) {
-    owner = outcome.adopted;
-  }
-
-  return { ...outcome, shared: owner === null ? null : share(owner) };
+  return { claim, record, changed };
 }
 
 export async function claim_bootstrap(
@@ -479,6 +496,7 @@ export async function claim_bootstrap(
   data: BootstrapRecordData,
   message_id: string,
   sender_verified = true,
+  opened_prekey?: string,
 ): Promise<BootstrapClaim> {
   const sender = sender_email.trim().toLowerCase();
 
@@ -501,6 +519,7 @@ export async function claim_bootstrap(
 
     if (!keys) return "unknown";
 
+    const key = keys[0];
     const message = await lane_replay_message(message_id);
 
     return await with_contact_lock(slot, async () => {
@@ -520,13 +539,16 @@ export async function claim_bootstrap(
         message,
         Date.now(),
         sender_verified,
+        (k, m) => vault_bootstrap_seen(sender, k, m, opened_prekey),
       );
 
       if (outcome.changed) {
         await write_contact_entry(BOOTSTRAP_SEEN_PREFIX, slot, outcome.record);
       }
 
-      if (outcome.shared) queue_bootstrap_replay(sender, outcome.shared);
+      if (outcome.shared !== null) {
+        queue_bootstrap_seen(sender, key, outcome.shared);
+      }
 
       return outcome.claim;
     });

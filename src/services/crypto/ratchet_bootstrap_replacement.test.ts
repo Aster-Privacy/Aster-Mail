@@ -40,7 +40,7 @@ const h = vi.hoisted(() => ({
     late?: true;
   } | null,
   owner_check: "ok" as "ok" | "changed",
-  replay_claim: null as null | "unknown" | "disputed",
+  replay_claim: null as null | "unknown" | "disputed" | "first",
   discarded: 0,
 }));
 
@@ -106,6 +106,11 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
     h.vault
       ? {
           data_kek: Buffer.from(new Uint8Array(32).fill(7)).toString("base64"),
+          bootstrap_seen: {
+            v: 2,
+            s: btoa(String.fromCharCode(...new Uint8Array(32).fill(3))),
+            e: "",
+          },
           ...(h.vault as object),
         }
       : null,
@@ -948,7 +953,7 @@ describe("opening message for a new conversation", () => {
     expect(h.discarded).toBe(0);
   });
 
-  it("adopts a first session whose replay check cannot decide but marks it unauthenticated", async () => {
+  it("shows a first session whose replay check cannot decide without adopting it", async () => {
     const result = await open_first(() => {
       h.replay_claim = "unknown";
     });
@@ -956,6 +961,55 @@ describe("opening message for a new conversation", () => {
     expect(result.shown).toBe("first");
     expect(result.unauthenticated).toBe(true);
     expect(get_message_sender_identity("m1")).toBe("unverified");
-    expect(result.saved).toBe(true);
+    expect(result.saved).toBe(false);
+  });
+
+  async function open_chain_after_undecided_start(
+    follow_up_claim: "unknown" | "first",
+  ) {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+
+    restore(new Map());
+    const first = await send("first", sender_vault);
+    const second = await send("second", sender_vault);
+
+    restore(new Map());
+    clear_ratchet_verification_status();
+    h.vault = receiver_vault;
+    h.replay_claim = "unknown";
+
+    const opened = await settle(receive(first, receiver_vault, "m1"));
+
+    expect(opened).toBe("first");
+    expect(is_unauthenticated_plaintext(opened!, "m1")).toBe(true);
+    expect(stored_ratchet_states()).toHaveLength(0);
+
+    h.replay_claim = follow_up_claim;
+
+    const followed = await settle(receive(second, receiver_vault, "m2"));
+
+    return { followed };
+  }
+
+  it("does not adopt or verify a follow-up whose own replay check cannot decide", async () => {
+    const { followed } = await open_chain_after_undecided_start("unknown");
+
+    expect(followed).toBe("second");
+    expect(is_unauthenticated_plaintext(followed!, "m2")).toBe(true);
+    expect(get_message_sender_identity("m2")).toBe("unverified");
+    expect(stored_ratchet_states()).toHaveLength(0);
+  });
+
+  it("adopts a verified follow-up whose own replay check finds it new", async () => {
+    const { followed } = await open_chain_after_undecided_start("first");
+
+    expect(followed).toBe("second");
+    expect(is_unauthenticated_plaintext(followed!, "m2")).toBe(false);
+    expect(get_message_sender_identity("m2")).toBe("verified");
+    expect(stored_ratchet_states().length).toBeGreaterThan(0);
   });
 });

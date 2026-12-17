@@ -32,7 +32,7 @@ vi.mock("./bootstrap_evicted_filter", async (import_original) => {
   const actual =
     await import_original<typeof import("./bootstrap_evicted_filter")>();
 
-  return { ...actual, evicted_filter_has: vi.fn(actual.evicted_filter_has) };
+  return { ...actual, evicted_filters_have: vi.fn(actual.evicted_filters_have) };
 });
 
 const NOW = 1_800_000_000_000;
@@ -53,7 +53,7 @@ const OPENING = {
 
 describe("evicted filter lookups for a session start", () => {
   beforeEach(() => {
-    vi.mocked(evicted.evicted_filter_has).mockClear();
+    vi.mocked(evicted.evicted_filters_have).mockClear();
   });
 
   it("asks the evicted filter about the decoded key only", async () => {
@@ -67,17 +67,18 @@ describe("evicted filter lookups for a session start", () => {
     const legacy = await legacy_bootstrap_record_key(IDENTITY, OPENING);
 
     expect(keys!.length).toBeGreaterThan(1);
-    vi.mocked(evicted.evicted_filter_has).mockClear();
+    vi.mocked(evicted.evicted_filters_have).mockClear();
 
     expect(claim_bootstrap_record(record, keys!, "m-new", NOW + 9000).claim).toBe(
       "unknown",
     );
 
     const asked = vi
-      .mocked(evicted.evicted_filter_has)
+      .mocked(evicted.evicted_filters_have)
       .mock.calls.map(([, value]) => value);
 
-    expect(asked).toEqual([keys![0]]);
+    expect(asked.length).toBeGreaterThan(0);
+    expect(new Set(asked)).toEqual(new Set([keys![0]]));
     expect(asked).not.toContain(legacy);
   });
 });
