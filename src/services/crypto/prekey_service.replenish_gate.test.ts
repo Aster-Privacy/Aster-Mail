@@ -175,3 +175,79 @@ describe("prekey replenishment only uploads when the pool is actually low", () =
     ).toHaveLength(0);
   });
 });
+
+describe("prekey replenishment after the server reports a low pool", () => {
+  it("refills when the server reports a low pool above the status threshold", async () => {
+    const service_mod = await fresh_prekey_service();
+
+    set_status({
+      data: { pq_prekeys_available: 8, needs_pq_replenishment: false },
+    });
+
+    await service_mod.check_and_replenish_prekeys(8);
+
+    expect(prekey_uploads()).toHaveLength(1);
+  });
+
+  it("refills when the server reports an empty pool", async () => {
+    const service_mod = await fresh_prekey_service();
+
+    set_status({
+      data: { pq_prekeys_available: 0, needs_pq_replenishment: false },
+    });
+
+    await service_mod.check_and_replenish_prekeys(0);
+
+    expect(prekey_uploads()).toHaveLength(1);
+  });
+
+  it("refills at sign in when the low pool report was missed", async () => {
+    for (const [available, uploads] of [
+      [5, 1],
+      [8, 1],
+      [9, 0],
+    ]) {
+      const service_mod = await fresh_prekey_service();
+
+      post_mock.mockClear();
+      set_status({
+        data: {
+          pq_prekeys_available: available,
+          needs_pq_replenishment: false,
+        },
+      });
+
+      await service_mod.check_and_replenish_prekeys();
+
+      expect(prekey_uploads()).toHaveLength(uploads);
+    }
+  });
+
+  it("asks for the status when only the one time pool is reported low", async () => {
+    const service_mod = await fresh_prekey_service();
+
+    set_status({
+      data: { pq_prekeys_available: 260, needs_pq_replenishment: false },
+    });
+
+    await service_mod.check_and_replenish_prekeys(-1);
+    await service_mod.check_and_replenish_prekeys(undefined);
+
+    expect(prekey_uploads()).toHaveLength(0);
+  });
+
+  it("ignores a reported count that is not a small whole number", async () => {
+    for (const remaining of [500, 2.5, "3", null, Number.NaN]) {
+      const service_mod = await fresh_prekey_service();
+
+      post_mock.mockClear();
+      set_status({
+        data: { pq_prekeys_available: 260, needs_pq_replenishment: false },
+      });
+
+      await service_mod.check_and_replenish_prekeys(remaining);
+
+      expect(prekey_uploads()).toHaveLength(0);
+    }
+  });
+});

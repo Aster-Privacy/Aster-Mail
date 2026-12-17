@@ -32,6 +32,7 @@ import {
 } from "./pq_prekey_store";
 
 const PQ_PREKEY_BATCH_SIZE = 20;
+const PQ_PREKEY_LOW_POOL = 8;
 const REPLENISHMENT_DEBOUNCE_MS = 5000;
 const PENDING_ROLLBACK_MAX = 200;
 const ROLLBACK_DRAIN_BATCH = 20;
@@ -265,14 +266,31 @@ async function pq_replenishment_needed(): Promise<boolean> {
 
     if (response.error || !response.data) return true;
 
-    return response.data.needs_pq_replenishment === true;
+    const { pq_prekeys_available, needs_pq_replenishment } = response.data;
+
+    return (
+      needs_pq_replenishment === true ||
+      (Number.isInteger(pq_prekeys_available) &&
+        pq_prekeys_available >= 0 &&
+        pq_prekeys_available <= PQ_PREKEY_LOW_POOL)
+    );
   } catch {
     return true;
   }
 }
 
+function reports_low_pq_pool(remaining: unknown): boolean {
+  return (
+    typeof remaining === "number" &&
+    Number.isInteger(remaining) &&
+    remaining >= 0 &&
+    remaining < PQ_PREKEY_BATCH_SIZE
+  );
+}
+
 export async function generate_and_upload_prekeys(
   force: boolean = false,
+  pool_reported_low: boolean = false,
 ): Promise<boolean> {
   if (is_pq_upload_rate_limited()) {
     return false;
@@ -300,7 +318,7 @@ export async function generate_and_upload_prekeys(
   try {
     await drain_pending_rollbacks();
 
-    if (!force && !(await pq_replenishment_needed())) {
+    if (!force && !pool_reported_low && !(await pq_replenishment_needed())) {
       return false;
     }
 
@@ -343,9 +361,14 @@ export async function generate_and_upload_prekeys(
   }
 }
 
-export async function check_and_replenish_prekeys(): Promise<void> {
+export async function check_and_replenish_prekeys(
+  pq_prekeys_remaining?: unknown,
+): Promise<void> {
   try {
-    await generate_and_upload_prekeys();
+    await generate_and_upload_prekeys(
+      false,
+      reports_low_pq_pool(pq_prekeys_remaining),
+    );
   } catch {
     /* best-effort */
   }

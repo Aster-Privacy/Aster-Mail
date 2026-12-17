@@ -126,6 +126,7 @@ interface ServerMessage {
   origin_device?: string | null;
   id?: string;
   account_id?: string;
+  pq_prekeys_remaining?: number;
 }
 
 const HEARTBEAT_INTERVAL_MS = 30000;
@@ -779,7 +780,7 @@ class SyncClient {
     }
 
     if (data.type === "prekey_low") {
-      check_and_replenish_prekeys();
+      void check_and_replenish_prekeys(data.pq_prekeys_remaining);
 
       return;
     }

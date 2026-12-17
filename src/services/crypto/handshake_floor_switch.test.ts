@@ -521,7 +521,7 @@ describe("contact remembered below the account bound handshake", () => {
     expect(h.events).toEqual([]);
   });
 
-  it("notes a lowered advertised version for a version 4 contact", async () => {
+  it("notes a version 4 contact that is offered a version 3 bundle", async () => {
     for (const enforced of [false, true]) {
       h.enforced = enforced;
       h.events = [];
@@ -535,6 +535,29 @@ describe("contact remembered below the account bound handshake", () => {
       ).resolves.toBeUndefined();
       expect(h.events).toEqual([[PEER, "downgraded"]]);
     }
+  });
+
+  it("stays quiet for a version 4 bundle served without a one time key", async () => {
+    for (const enforced of [false, true]) {
+      h.enforced = enforced;
+      h.events = [];
+
+      await expect(
+        enforce_started_handshake_floor(
+          PEER,
+          started({ x3dh_version: 3 }, 4),
+          4,
+        ),
+      ).resolves.toBeUndefined();
+      expect(h.events).toEqual([]);
+    }
+  });
+
+  it("notes a version 4 contact served a bundle below the key bound version", async () => {
+    await expect(
+      enforce_started_handshake_floor(PEER, started({ x3dh_version: 2 }, 2), 4),
+    ).resolves.toBeUndefined();
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
   it("refuses a version 4 contact pushed to version 2 while the switch is on", async () => {
