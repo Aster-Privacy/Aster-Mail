@@ -97,6 +97,13 @@ const view_state = {
   current_page: 0,
   set_current_page: noop,
   page_size: 50,
+  continuous: {
+    active: false,
+    window_batches: 0,
+    status: "idle",
+    request_more: noop,
+    retry: noop,
+  },
   categories: { enabled: false, active_category: "primary", counts: {} },
   is_drafts_view: false,
   is_scheduled_view: false,

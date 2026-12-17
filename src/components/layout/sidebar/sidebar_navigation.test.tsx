@@ -28,6 +28,8 @@ import {
   use_sidebar_navigate,
 } from "./sidebar_navigation";
 
+import { LIST_SCROLL_TOP_EVENT } from "@/components/email/inbox/list_events";
+
 (
   globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
@@ -106,6 +108,19 @@ describe("use_sidebar_navigate", () => {
     });
 
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("asks the open list to scroll to the top when the active folder is clicked", () => {
+    const heard = vi.fn();
+    const handle = mount(INBOX, vi.fn());
+
+    window.addEventListener(LIST_SCROLL_TOP_EVENT, heard);
+    act(() => handle.current?.("/inbox"));
+    act(() => handle.current?.("/sent"));
+    act(() => handle.current?.("/sent"));
+    window.removeEventListener(LIST_SCROLL_TOP_EVENT, heard);
+
+    expect(heard).toHaveBeenCalledTimes(1);
   });
 
   it("navigates once when another folder is spam clicked", () => {

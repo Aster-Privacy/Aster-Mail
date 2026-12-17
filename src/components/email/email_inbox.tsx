@@ -21,7 +21,7 @@
 import type { EmailInboxProps } from "@/components/email/inbox/inbox_types";
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { use_email_inbox_state } from "./use_email_inbox_state";
 
@@ -29,6 +29,8 @@ import { EmailListHeader } from "@/components/email/email_list_header";
 import { CategoryTabs } from "@/components/email/inbox/category_tabs";
 import { MailFilterChips } from "@/components/email/inbox/mail_filter_chips";
 import { AliasIndexingNotice } from "@/components/email/inbox/alias_indexing_notice";
+import { ListEndStatus } from "@/components/email/inbox/list_end_status";
+import { LIST_SCROLL_TOP_EVENT } from "@/components/email/inbox/list_events";
 import { use_sender_alias_backfill } from "@/hooks/use_sender_alias_backfill";
 import {
   alias_direction_of,
@@ -112,6 +114,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     tags_state,
     current_page,
     page_size,
+    continuous,
     categories,
     is_drafts_view,
     is_scheduled_view,
@@ -214,6 +217,30 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     is_split_view && !is_full_view_mode && !is_reading_pane_expanded;
   const selected_email_id = active_email_id ?? split_scheduled_data?.id;
   const reading_pane_was_open_ref = useRef(show_reading_pane);
+  const [list_panel, set_list_panel] = useState<HTMLDivElement | null>(null);
+
+  useLayoutEffect(() => {
+    set_list_panel(split_pane.list_panel_ref.current);
+  });
+
+  useEffect(() => {
+    if (!continuous.active || !list_panel) return;
+
+    const scroll_to_top = () => {
+      list_panel.scrollTop = 0;
+    };
+
+    window.addEventListener(LIST_SCROLL_TOP_EVENT, scroll_to_top);
+
+    return () =>
+      window.removeEventListener(LIST_SCROLL_TOP_EVENT, scroll_to_top);
+  }, [continuous.active, list_panel]);
+
+  useEffect(() => {
+    if (manual_refresh_active && continuous.active && list_panel) {
+      list_panel.scrollTop = 0;
+    }
+  }, [manual_refresh_active, continuous.active, list_panel]);
 
   useLayoutEffect(() => {
     const was_open = reading_pane_was_open_ref.current;
@@ -340,10 +367,22 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
                 show_email_preview={preferences.show_email_preview}
                 show_message_size={preferences.show_message_size}
                 show_profile_pictures={preferences.show_profile_pictures}
+                scroller={list_panel}
                 show_thread_count={preferences.conversation_grouping !== false}
                 tags={list_tags}
+                windowed={continuous.active}
               />
             )}
+            {continuous.active &&
+              filtered_emails.length > 0 &&
+              !skeleton_visible && (
+                <ListEndStatus
+                  on_near_end={continuous.request_more}
+                  on_retry={continuous.retry}
+                  root={list_panel}
+                  status={continuous.status}
+                />
+              )}
             {show_indexing_notice && <AliasIndexingNotice />}
             {filtered_emails.length > 0 && !skeleton_visible && list_footer}
           </div>
@@ -368,6 +407,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           all_selected={selection.all_selected}
           can_go_next={nav.local_can_go_next}
           can_go_prev={nav.local_can_go_prev}
+          continuous={continuous.active}
           current_email_index={nav.message_position.index}
           current_page={current_page}
           display_count={header_display_count}

@@ -967,9 +967,9 @@ export function use_email_list(
 
   silent_fetch_ref.current = silent_fetch;
 
-  const load_more = useCallback(async (): Promise<void> => {
-    if (!is_mail_view || !has_passphrase_in_memory()) return;
-    if (!state.has_more || state.is_loading_more) return;
+  const load_more = useCallback(async (): Promise<boolean | null> => {
+    if (!is_mail_view || !has_passphrase_in_memory()) return null;
+    if (!state.has_more || state.is_loading_more) return null;
 
     const fetch_view = list_key;
     const next_page = page_ref.current + 1;
@@ -1012,10 +1012,10 @@ export function use_email_list(
         controller.signal.aborted ||
         committed_view_ref.current !== fetch_view
       )
-        return;
+        return null;
 
       if (!result) {
-        return;
+        return false;
       }
 
       page_ref.current = next_page;
@@ -1042,8 +1042,10 @@ export function use_email_list(
           has_initial_load: true,
         };
       });
+
+      return true;
     } catch {
-      return;
+      return false;
     } finally {
       if (load_more_abort_ref.current === controller) {
         load_more_abort_ref.current = null;

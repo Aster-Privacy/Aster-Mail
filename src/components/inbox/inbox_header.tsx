@@ -175,6 +175,7 @@ interface InboxHeaderProps {
   page_selected_count?: number;
   excluded_count?: number;
   list_empty?: boolean;
+  continuous?: boolean;
   select_all_disabled?: boolean;
 }
 
@@ -250,6 +251,7 @@ export function InboxHeader({
   excluded_count = 0,
   total_messages = 0,
   list_empty = false,
+  continuous = false,
   select_all_disabled,
 }: InboxHeaderProps) {
   const { t } = use_i18n();
@@ -1007,6 +1009,7 @@ export function InboxHeader({
           <HeaderPagination
             can_go_next={can_go_next}
             can_go_prev={can_go_prev}
+            continuous={continuous}
             current_email_index={current_email_index}
             current_page={current_page}
             filtered_count={filtered_count}

@@ -164,6 +164,13 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
         tags_state: { tags: [] },
         current_page: 0,
         page_size: 100,
+        continuous: {
+          active: false,
+          window_batches: 0,
+          status: "idle",
+          request_more: noop,
+          retry: noop,
+        },
         categories: { enabled: false, restored: true },
         is_drafts_view: false,
         is_scheduled_view: false,

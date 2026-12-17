@@ -9486,6 +9486,7 @@ export const id: Translations = {
     with_attachments: "Dengan lampiran",
     filter: "Filter",
     sort_by: "Urutkan berdasarkan",
+    list_load_more_failed: "Tidak dapat memuat email lainnya.",
     newest_first: "Terbaru lebih dahulu",
     oldest_first: "Terlama lebih dahulu",
     views: "Tampilan",
@@ -11184,6 +11185,10 @@ export const id: Translations = {
     emails_per_page: with_id_keywords(
       "page size, per page, pagination, results, list length",
       "ukuran halaman, per halaman, paginasi, hasil, panjang daftar",
+    ),
+    continuous_scrolling: with_id_keywords(
+      "infinite scroll, continuous scrolling, endless list, pages, pagination, load more",
+      "gulir tanpa batas, gulir berkelanjutan, daftar berkelanjutan, halaman, paginasi, muat lebih banyak",
     ),
     relative_dates: with_id_keywords(
       "relative, today, yesterday, timestamp, date, time",
@@ -13001,6 +13006,8 @@ export const id: Translations = {
     emails_per_page: "Email per halaman",
     emails_per_page_description:
       "Jumlah email yang ditampilkan per halaman di Kotak masuk, Arsip, dan folder lainnya",
+    continuous_scrolling: "Gulir berkelanjutan",
+    continuous_scrolling_description: "Muat lebih banyak email saat Anda menggulir, alih-alih menampilkannya per halaman",
     immediately: "Langsung",
     after_1_second: "Setelah 1 detik",
     after_3_seconds: "Setelah 3 detik",
