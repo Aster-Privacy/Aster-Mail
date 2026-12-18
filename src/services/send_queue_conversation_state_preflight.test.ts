@@ -142,6 +142,7 @@ vi.mock("./crypto/ratchet_manager", async () => {
       return { recipient };
     },
     is_post_quantum_recipient_data: () => true,
+    is_authenticated_post_quantum_recipient_data: () => true,
     recipient_post_quantum_status: async () => "supported",
   };
 });

@@ -111,6 +111,7 @@ vi.mock("./crypto/ratchet_manager", async () => {
       recipient: string,
     ) => ({ recipient }),
     is_post_quantum_recipient_data: () => false,
+    is_authenticated_post_quantum_recipient_data: () => false,
     recipient_post_quantum_status: async (
       _sender: string,
       recipient: string,

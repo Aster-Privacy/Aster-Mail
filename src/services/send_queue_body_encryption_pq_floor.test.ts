@@ -77,6 +77,7 @@ vi.mock("./crypto/ratchet_manager", () => ({
   build_ratchet_envelope: () => "",
   encrypt_for_ratchet_recipient: async () => null,
   is_post_quantum_recipient_data: () => false,
+  is_authenticated_post_quantum_recipient_data: () => false,
   recipient_post_quantum_status: async (_sender: string, recipient: string) =>
     h.status[recipient] ?? "supported",
 }));

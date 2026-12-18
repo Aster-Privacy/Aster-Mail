@@ -107,12 +107,16 @@ import {
   check_post_quantum_coverage,
 } from "@/services/send_queue_encryption";
 import { PostQuantumUnavailableError } from "@/services/send_queue_types";
+import {
+  mark_authenticated_post_quantum,
+  type RatchetRecipientData,
+} from "@/services/crypto/ratchet_types";
 
 const sender = "sender@astermail.org";
 const recipient = "recipient@astermail.org";
 
 function post_quantum_result() {
-  return {
+  const result = {
     header: { n: 0, pn: 0, dh: "dh" },
     ciphertext: "ct",
     nonce: "nonce",
@@ -120,6 +124,12 @@ function post_quantum_result() {
     pq_key_id: -1,
     recovery: { ciphertext: "rc", nonce: "rn" },
   };
+
+  mark_authenticated_post_quantum(
+    result as unknown as RatchetRecipientData,
+  );
+
+  return result;
 }
 
 function classical_result() {

@@ -146,6 +146,11 @@ vi.mock("@/services/account_manager", async (import_original) => ({
   get_current_account_id: vi.fn(async () => "user-1"),
 }));
 
+vi.mock("@/services/recipient_existence", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/recipient_existence")>()),
+  find_unregistered_aster_addresses: vi.fn(async () => []),
+}));
+
 vi.mock("@/services/send_queue_recipients", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/send_queue_recipients")
@@ -156,6 +161,12 @@ vi.mock("@/services/send_queue_recipients", async (import_original) => ({
 
 import { generate_ratchet_keys } from "@/services/crypto/ratchet_manager";
 import { encrypt_for_recipients } from "@/services/send_queue_encryption";
+import {
+  ensure_post_quantum_consent,
+  set_post_quantum_prompt_handler,
+} from "@/services/post_quantum_consent";
+import { revoke_post_quantum_grants } from "@/services/crypto/post_quantum_grant";
+import { PostQuantumUnavailableError } from "@/services/send_queue_types";
 
 const SENDER = "sender@astermail.org";
 const RECIPIENT = "recipient@astermail.org";
@@ -187,29 +198,94 @@ function pq_bundle_for(vault: EncryptedVault) {
   };
 }
 
+function pq_ciphertext_of(encrypted_body: string): string | undefined {
+  const envelope = JSON.parse(encrypted_body) as {
+    recipients: Record<string, { pq_ciphertext?: string }>;
+  };
+
+  return envelope.recipients[RECIPIENT]?.pq_ciphertext;
+}
+
 describe("post-quantum send gate for v1-signed recipient bundles", () => {
+  const prompts: { missing: string[]; downgraded: string[] }[] = [];
+
   beforeEach(() => {
     h.vault = null;
     h.bundle = null;
     h.trust = null;
     h.store.clear();
     h.bundle_verification = { verdict: "verified", format: "v1", strict: false };
+    prompts.length = 0;
+    revoke_post_quantum_grants();
+    set_post_quantum_prompt_handler(async (missing, downgraded) => {
+      prompts.push({ missing, downgraded });
+
+      return true;
+    });
   });
 
-  it("sends to a v1-signed bundle with a post-quantum key without an override", async () => {
+  it("asks for consent before sending to a v1-signed bundle with a post-quantum key", async () => {
     h.vault = await make_vault();
     h.bundle = pq_bundle_for(await make_vault());
 
-    const result = await encrypt_for_recipients("body", [RECIPIENT], SENDER);
+    await expect(
+      encrypt_for_recipients("body", [RECIPIENT], SENDER),
+    ).rejects.toBeInstanceOf(PostQuantumUnavailableError);
+  });
 
-    expect(result.is_encrypted).toBe(true);
+  it("keeps the post-quantum encapsulation once the user consents, and asks again on the next send", async () => {
+    h.vault = await make_vault();
+    h.bundle = pq_bundle_for(await make_vault());
 
-    const envelope = JSON.parse(result.encrypted_body) as {
-      type: string;
-      recipients: Record<string, { pq_ciphertext?: string }>;
+    for (let send = 0; send < 2; send++) {
+      const consent = await ensure_post_quantum_consent([RECIPIENT], SENDER);
+
+      expect(consent.proceed).toBe(true);
+
+      const result = await encrypt_for_recipients(
+        "body",
+        [RECIPIENT],
+        SENDER,
+        consent.post_quantum_grant,
+      );
+
+      expect(result.is_encrypted).toBe(true);
+      expect(pq_ciphertext_of(result.encrypted_body)).toBeDefined();
+    }
+
+    expect(prompts).toEqual([
+      { missing: [RECIPIENT], downgraded: [] },
+      { missing: [RECIPIENT], downgraded: [RECIPIENT] },
+    ]);
+  });
+
+  it("sends to a bundle whose signature covers the post-quantum key without a grant", async () => {
+    h.vault = await make_vault();
+    h.bundle = pq_bundle_for(await make_vault());
+    h.bundle_verification = { verdict: "verified", format: "v2", strict: true };
+
+    for (let send = 0; send < 2; send++) {
+      const result = await encrypt_for_recipients("body", [RECIPIENT], SENDER);
+
+      expect(pq_ciphertext_of(result.encrypted_body)).toBeDefined();
+    }
+  });
+
+  it("reports a downgrade when a recipient seen with a covered post-quantum key turns up v1-signed", async () => {
+    h.vault = await make_vault();
+    h.bundle = pq_bundle_for(await make_vault());
+    h.bundle_verification = { verdict: "verified", format: "v2", strict: true };
+
+    await encrypt_for_recipients("body", [RECIPIENT], SENDER);
+
+    h.bundle = {
+      ...(h.bundle as object),
+      pq_kem_public_key: to_base64(ml_kem768.keygen().publicKey),
     };
+    h.bundle_verification = { verdict: "verified", format: "v1", strict: false };
 
-    expect(envelope.type).toBe("double_ratchet_v2");
-    expect(envelope.recipients[RECIPIENT]?.pq_ciphertext).toBeDefined();
+    await ensure_post_quantum_consent([RECIPIENT], SENDER);
+
+    expect(prompts).toEqual([{ missing: [RECIPIENT], downgraded: [RECIPIENT] }]);
   });
 });
