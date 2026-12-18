@@ -134,7 +134,7 @@ export function ScreenerSection() {
   const screener = use_screener();
   const settings = screener.settings;
   const decisions = use_decisions();
-  const [addresses, set_addresses] = useState<ScreenAddress[]>([]);
+  const [addresses, set_addresses] = useState<ScreenAddress[] | null>(null);
   const [query, set_query] = useState("");
   const [scope_warning, set_scope_warning] = useState(false);
   const [changing, set_changing] = useState<string | null>(null);
@@ -148,9 +148,11 @@ export function ScreenerSection() {
     if (!primary_email) return;
     let cancelled = false;
 
-    load_screen_addresses(primary_email).then((list) => {
-      if (!cancelled) set_addresses(list);
-    });
+    load_screen_addresses(primary_email)
+      .catch(() => [])
+      .then((list) => {
+        if (!cancelled) set_addresses(list);
+      });
 
     return () => {
       cancelled = true;
@@ -158,7 +160,10 @@ export function ScreenerSection() {
   }, [primary_email]);
 
   const unpinned = useMemo(
-    () => addresses.filter((entry) => !entry.pinned).map((entry) => entry.id),
+    () =>
+      (addresses ?? [])
+        .filter((entry) => !entry.pinned)
+        .map((entry) => entry.id),
     [addresses],
   );
   const shown = useMemo(
@@ -192,11 +197,18 @@ export function ScreenerSection() {
 
       return;
     }
+    const address_ids = settings.address_ids.length
+      ? settings.address_ids
+      : unpinned;
+
+    if (address_ids.length === 0) {
+      set_scope_warning(true);
+
+      return;
+    }
     void update_screener_settings({
       screen_all_addresses: false,
-      address_ids: settings.address_ids.length
-        ? settings.address_ids
-        : unpinned,
+      address_ids,
     });
   };
 
@@ -251,7 +263,7 @@ export function ScreenerSection() {
         <SettingControlRow
           control={
             <Select
-              disabled={off}
+              disabled={off || addresses === null}
               value={settings.screen_all_addresses ? "all" : "some"}
               onValueChange={set_scope}
             >
@@ -277,7 +289,7 @@ export function ScreenerSection() {
         />
         {!settings.screen_all_addresses && (
           <div className="ms-4 border-s border-edge-secondary ps-3">
-            {addresses.map((entry) => (
+            {(addresses ?? []).map((entry) => (
               <SettingToggleRow
                 key={entry.id}
                 checked={
@@ -292,15 +304,15 @@ export function ScreenerSection() {
                 size="sm"
               />
             ))}
-            {scope_warning && (
-              <p
-                className="px-1 py-2 text-[13px] leading-[18px] text-[var(--cat-amber-text,#b45309)]"
-                role="alert"
-              >
-                {t("settings.screener_scope_none")}
-              </p>
-            )}
           </div>
+        )}
+        {scope_warning && (
+          <p
+            className="ms-4 px-1 py-2 text-[13px] leading-[18px] text-[var(--cat-amber-text,#b45309)]"
+            role="alert"
+          >
+            {t("settings.screener_scope_none")}
+          </p>
         )}
         <SettingControlRow
           control={

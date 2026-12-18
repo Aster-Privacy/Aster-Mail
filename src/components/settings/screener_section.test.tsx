@@ -314,6 +314,30 @@ describe("ScreenerSection", () => {
     );
   });
 
+  it("waits for the address list before the scope can change", async () => {
+    addresses.load_screen_addresses.mockReturnValue(new Promise(() => {}));
+
+    await render();
+
+    expect(select_with("some").disabled).toBe(true);
+  });
+
+  it("warns instead of screening no address when every alias is pinned", async () => {
+    addresses.load_screen_addresses.mockResolvedValue([
+      { id: "a2", address: "shop@me.example", pinned: true },
+    ]);
+
+    await render();
+    api.save_screener_settings.mockClear();
+
+    await choose(select_with("some"), "some");
+
+    expect(api.save_screener_settings).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(
+      "Pick at least one address, or screen all of them.",
+    );
+  });
+
   it("warns instead of saving an empty address list", async () => {
     api.get_screener_settings.mockResolvedValue({
       status: "ok",
