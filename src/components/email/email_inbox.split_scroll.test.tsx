@@ -37,6 +37,7 @@ const hoisted = vi.hoisted(() => ({
     reading_pane_position: "right" as "right" | "bottom",
   },
   list_mounts: 0,
+  inbox_renders: 0,
   scroller: null as HTMLElement | null,
   continuous: false,
   refreshing: false,
@@ -166,6 +167,7 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
 
   return {
     use_email_inbox_state: (props: EmailInboxProps) => {
+      hoisted.inbox_renders += 1;
       const { view_mode, reading_pane_position } = hoisted.layout;
       const split_email_id = props.split_email_id ?? null;
       const is_split_view = !!split_email_id;
@@ -356,6 +358,7 @@ beforeEach(() => {
   hoisted.layout.view_mode = "split";
   hoisted.layout.reading_pane_position = "right";
   hoisted.list_mounts = 0;
+  hoisted.inbox_renders = 0;
   hoisted.continuous = false;
   hoisted.refreshing = false;
   stub_layout();
@@ -493,5 +496,17 @@ describe("EmailInbox list scroll across the reading pane", () => {
       host.querySelector<HTMLElement>('[data-testid="next-page"]')!.click();
     });
     expect(open_list.scrollTop).toBe(0);
+  });
+
+  it("renders the inbox once per update while mail opens and closes", () => {
+    render_inbox(null);
+    render_inbox("e10");
+    hoisted.inbox_renders = 0;
+
+    render_inbox("e11");
+    render_inbox("e12");
+    render_inbox("e13");
+
+    expect(hoisted.inbox_renders).toBe(3);
   });
 });

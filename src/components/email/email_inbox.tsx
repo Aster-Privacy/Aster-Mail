@@ -21,7 +21,13 @@
 import type { EmailInboxProps } from "@/components/email/inbox/inbox_types";
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { use_email_inbox_state } from "./use_email_inbox_state";
 
@@ -218,10 +224,14 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
   const selected_email_id = active_email_id ?? split_scheduled_data?.id;
   const reading_pane_was_open_ref = useRef(show_reading_pane);
   const [list_panel, set_list_panel] = useState<HTMLDivElement | null>(null);
-
-  useLayoutEffect(() => {
-    set_list_panel(split_pane.list_panel_ref.current);
-  });
+  const list_panel_ref = split_pane.list_panel_ref;
+  const attach_list_panel = useCallback(
+    (node: HTMLDivElement | null) => {
+      list_panel_ref.current = node;
+      set_list_panel(node);
+    },
+    [list_panel_ref],
+  );
 
   useEffect(() => {
     if (!continuous.active || !list_panel) return;
@@ -690,7 +700,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
             >
               {chrome_in_list_column && list_chrome}
               <div
-                ref={split_pane.list_panel_ref}
+                ref={attach_list_panel}
                 className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden relative"
                 style={{ overflowAnchor: "none" }}
                 onScroll={handle_list_scroll}
