@@ -37,6 +37,19 @@ const hoisted = vi.hoisted(() => ({
     ): Promise<unknown> => ({ queue_id: "q1", pending_send: {} }),
   ),
   key_changes: { value: [] as unknown[] },
+  can_ask: { value: true },
+  ensure_post_quantum_consent: vi.fn(
+    async (
+      _recipients: string[],
+      _sender?: string,
+      _options?: unknown,
+    ): Promise<{
+      proceed: boolean;
+      post_quantum_grant?: unknown;
+      blocked_by?: string;
+      message?: string;
+    }> => ({ proceed: true }),
+  ),
   classify_recipients: vi.fn(
     async (_emails: string[], _options?: unknown): Promise<void> => {},
   ),
@@ -110,6 +123,12 @@ vi.mock("@/services/recipient_classification", () => ({
 
 vi.mock("@/services/key_trust_consent", () => ({
   find_key_fingerprint_changes: async () => hoisted.key_changes.value,
+}));
+
+vi.mock("@/services/post_quantum_consent", () => ({
+  can_ask_post_quantum_consent: () => hoisted.can_ask.value,
+  ensure_post_quantum_consent: hoisted.ensure_post_quantum_consent,
+  describe_consent_block: (block: string) => block,
 }));
 
 vi.mock("@/services/api/preferences", () => ({
@@ -489,6 +508,9 @@ describe("offline queue replay gates", () => {
     hoisted.classify_recipients.mockReset();
     hoisted.classify_recipients.mockResolvedValue(undefined);
     hoisted.key_changes.value = [];
+    hoisted.can_ask.value = true;
+    hoisted.ensure_post_quantum_consent.mockReset();
+    hoisted.ensure_post_quantum_consent.mockResolvedValue({ proceed: true });
     hoisted.preferences.value = {
       encrypt_emails: false,
       require_encryption: false,
@@ -791,6 +813,107 @@ describe("offline queue replay gates", () => {
       (hoisted.execute_send.mock.calls[0][0] as Record<string, unknown>)
         .post_quantum_grant,
     ).toBeUndefined();
+  });
+
+  it("asks for post-quantum consent on replay and sends with the grant", async () => {
+    const grant = { epoch: "e", recipients: ["friend@astermail.org"] };
+
+    hoisted.ensure_post_quantum_consent.mockResolvedValue({
+      proceed: true,
+      post_quantum_grant: grant,
+    });
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([
+        send_payload({
+          to: ["friend@astermail.org"],
+          sender_email: "me@astermail.org",
+        }),
+      ]),
+    );
+
+    await process_offline_queue();
+
+    expect(hoisted.ensure_post_quantum_consent).toHaveBeenCalledWith(
+      ["friend@astermail.org"],
+      "me@astermail.org",
+      { has_attachments: false },
+    );
+    expect(
+      (hoisted.execute_send.mock.calls[0][0] as Record<string, unknown>)
+        .post_quantum_grant,
+    ).toBe(grant);
+    expect(await get_failed_actions()).toHaveLength(0);
+  });
+
+  it("asks for post-quantum consent for the Aster part of a mixed replay", async () => {
+    const grant = { epoch: "e", recipients: ["friend@astermail.org"] };
+
+    hoisted.ensure_post_quantum_consent.mockResolvedValue({
+      proceed: true,
+      post_quantum_grant: grant,
+    });
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([
+        send_payload({
+          to: ["friend@astermail.org"],
+          cc: ["friend@example.com"],
+        }),
+      ]),
+    );
+
+    await process_offline_queue();
+
+    expect(hoisted.ensure_post_quantum_consent.mock.calls[0][0]).toEqual([
+      "friend@astermail.org",
+    ]);
+    expect(
+      (hoisted.queue_email_to_server.mock.calls[0][0] as Record<string, unknown>)
+        .post_quantum_grant,
+    ).toBe(grant);
+  });
+
+  it("fails a replay for good when post-quantum consent is declined", async () => {
+    hoisted.ensure_post_quantum_consent.mockResolvedValue({ proceed: false });
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([
+        send_payload({
+          to: ["friend@astermail.org"],
+          cc: ["friend@example.com"],
+        }),
+        { ...send_payload({ to: ["friend@astermail.org"] }), id: "g2" },
+      ]),
+    );
+
+    await process_offline_queue();
+
+    expect(hoisted.execute_send).not.toHaveBeenCalled();
+    expect(hoisted.queue_email_to_server).not.toHaveBeenCalled();
+    expect(await get_queue()).toHaveLength(0);
+    expect(await get_failed_actions()).toHaveLength(2);
+  });
+
+  it.each([
+    ["the key check is unavailable", true, "errors.key_trust_check_failed"],
+    ["nothing can show the consent prompt", false, undefined],
+  ])("keeps a replay queued while %s", async (_name, can_ask, blocked_by) => {
+    hoisted.can_ask.value = can_ask;
+    hoisted.ensure_post_quantum_consent.mockResolvedValue({
+      proceed: false,
+      blocked_by,
+    });
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([send_payload({ to: ["friend@astermail.org"] })]),
+    );
+
+    await process_offline_queue();
+
+    expect(hoisted.execute_send).not.toHaveBeenCalled();
+    expect(await get_queue()).toHaveLength(1);
+    expect(await get_failed_actions()).toHaveLength(0);
   });
 
   it("reuses the queued action id on every replay of the same send", async () => {
