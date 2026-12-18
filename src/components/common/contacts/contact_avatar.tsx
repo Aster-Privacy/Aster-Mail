@@ -39,6 +39,7 @@ import {
   get_contrast_text,
 } from "@/lib/avatar_color";
 import { get_root_domain } from "@/lib/utils";
+import { use_contact_photo } from "@/hooks/use_contact_photo";
 import { use_peer_profile } from "@/hooks/use_peer_profile";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_sender_logos_allowed } from "@/contexts/sender_logo_context";
@@ -59,6 +60,7 @@ interface ContactAvatarProps {
   size_px: number;
   rounded?: string;
   className?: string;
+  show_stored_photo?: boolean;
 }
 
 export function ContactAvatar({
@@ -68,6 +70,7 @@ export function ContactAvatar({
   size_px,
   rounded = "rounded-full",
   className = "",
+  show_stored_photo = false,
 }: ContactAvatarProps) {
   const domain = useMemo(() => {
     if (!email) return "";
@@ -92,9 +95,13 @@ export function ContactAvatar({
   const peer_profile = use_peer_profile(
     is_aster && !low_network ? email : null,
   );
+  const stored_photo = use_contact_photo(
+    show_stored_photo && !low_network && !avatar_url ? email : null,
+  );
   const effective_avatar_url = low_network
     ? undefined
     : avatar_url ||
+      stored_photo ||
       (is_aster ? (peer_profile?.profile_picture ?? undefined) : undefined);
 
   const favicon_enabled =

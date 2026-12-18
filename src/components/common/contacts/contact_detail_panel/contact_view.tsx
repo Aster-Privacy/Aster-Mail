@@ -255,6 +255,7 @@ export function ContactView({
           avatar_url={draft.avatar_url}
           email={draft.email_entries[0]?.value}
           name={`${draft.first_name || ""} ${draft.last_name || ""}`.trim()}
+          show_stored_photo
           size_px={72}
         />
         <div className="min-w-0 flex-1">

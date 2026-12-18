@@ -41,6 +41,7 @@ import type {
 } from "@/types/contacts";
 
 import { api_client, type ApiResponse } from "./client";
+import { delete_contact_photo } from "./contact_photos";
 
 import { user_facing_error } from "@/utils/user_facing_error";
 import { HASH_ALG } from "@/services/crypto/constants";
@@ -676,13 +677,14 @@ export async function update_contact(
 export async function update_contact_encrypted(
   contact_id: string,
   form_data: ContactFormData,
+  previous?: { avatar_url?: string },
 ): Promise<ApiResponse<UpdateContactResponse>> {
   try {
     const { encrypted_data, data_nonce, integrity_hash } =
       await encrypt_contact_data(form_data);
     const search_tokens = await generate_search_tokens(form_data);
 
-    return update_contact(contact_id, {
+    const response = await update_contact(contact_id, {
       encrypted_data,
       data_nonce,
       integrity_hash,
@@ -691,6 +693,12 @@ export async function update_contact_encrypted(
       email_search_token: search_tokens.email_token ?? null,
       company_search_token: search_tokens.company_token ?? null,
     });
+
+    if (!response.error && previous?.avatar_url && !form_data.avatar_url) {
+      await delete_contact_photo(contact_id);
+    }
+
+    return response;
   } catch (err) {
     return {
       error: user_facing_error(

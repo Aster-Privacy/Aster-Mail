@@ -133,6 +133,24 @@ describe("contact photo cache", () => {
     expect(get_contact_photo).not.toHaveBeenCalled();
   });
 
+  it("shows a stored photo whose meta names the type content_type", async () => {
+    const mod = await load();
+    const response = photo_response([1, 2, 3]);
+
+    get_contact_photo.mockResolvedValue({
+      data: {
+        ...response.data,
+        meta: { filename: "photo.jpg", content_type: "image/jpeg" },
+      },
+    });
+
+    await settle(mod, "stored@example.com");
+
+    expect(mod.get_contact_photo_src("stored@example.com")).toBe(
+      "data:image/jpeg;base64,AQID",
+    );
+  });
+
   it("fetches a stored photo once and shares it across addresses", async () => {
     const mod = await load();
 

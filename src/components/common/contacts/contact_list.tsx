@@ -1064,6 +1064,7 @@ export function ContactList({
                     className="flex-shrink-0"
                     email={primary_email}
                     name={`${contact.first_name || ""} ${contact.last_name || ""}`.trim()}
+                    show_stored_photo
                     size_px={avatar_px}
                   />
                   <div className="flex-1 min-w-0">

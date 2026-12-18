@@ -626,6 +626,7 @@ export function QuickContactsPanel({
           const response = await update_contact_encrypted(
             editor_contact.id,
             data,
+            editor_contact,
           );
 
           if (response.error) {
@@ -1304,6 +1305,7 @@ export function QuickContactsPanel({
                   avatar_url={detail_contact.avatar_url}
                   email={detail_contact.emails[0]}
                   name={display_name(detail_contact)}
+                  show_stored_photo
                   size_px={64}
                 />
                 <div className="mt-3 flex min-w-0 max-w-full items-center gap-1.5">
@@ -1540,6 +1542,7 @@ export function QuickContactsPanel({
                                 avatar_url={contact.avatar_url}
                                 email={contact.emails[0]}
                                 name={display_name(contact)}
+                                show_stored_photo
                                 size_px={30}
                               />
                               <span

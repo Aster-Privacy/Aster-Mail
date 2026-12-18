@@ -48,6 +48,11 @@ vi.mock("@/hooks/use_favicon_src", () => ({
   store_favicon_if_api_url: () => undefined,
 }));
 
+vi.mock("@/hooks/use_contact_photo", () => ({
+  use_contact_photo: (email: string | null | undefined) =>
+    email === "stored@mail.achriom.com" ? "data:image/png;base64,AAAA" : null,
+}));
+
 const { ContactAvatar } = await import("./contact_avatar");
 
 declare global {
@@ -121,6 +126,21 @@ describe("ContactAvatar logo fill", () => {
       "https://example.com/photo.png",
     );
     expect(avatar.className).not.toMatch(/sender_logo_/);
+  });
+
+  it("shows a photo stored apart from the contact details when asked", () => {
+    const avatar = render(
+      <ContactAvatar
+        show_stored_photo
+        email="stored@mail.achriom.com"
+        name="Achriom"
+        size_px={40}
+      />,
+    );
+
+    expect(avatar.querySelector("img")?.getAttribute("src")).toBe(
+      "data:image/png;base64,AAAA",
+    );
   });
 
   it("does not scale a logo that already reaches the edge", () => {

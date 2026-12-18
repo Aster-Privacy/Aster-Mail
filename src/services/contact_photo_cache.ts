@@ -109,7 +109,10 @@ async function fetch_photo(contact_id: string): Promise<void> {
     if (response.data.blob_url) revoke_photo_blob_url(response.data.blob_url);
     photo_cache.set(
       contact_id,
-      photo_to_data_url(response.data.data, response.data.meta?.mime_type),
+      photo_to_data_url(
+        response.data.data,
+        response.data.meta?.mime_type || response.data.meta?.content_type,
+      ),
     );
     photo_failures.delete(contact_id);
     notify_photo_change();
