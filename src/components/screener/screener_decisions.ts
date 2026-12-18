@@ -54,10 +54,13 @@ export type DecisionPage =
 async function open_decision(
   wire: ScreenerDecisionWire,
 ): Promise<DecisionView | null> {
+  if (!wire.integrity_hash) return null;
+
   try {
     const data = await decrypt_block_data(
       wire.encrypted_sender,
       wire.sender_nonce,
+      wire.integrity_hash,
     );
 
     if (!data?.email) return null;

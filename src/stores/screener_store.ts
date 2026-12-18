@@ -357,7 +357,11 @@ export async function decide_sender(
           destination,
           address: sender.address,
         })
-      : await block_held_sender(id, { scope: input.scope, mode: draft.mode });
+      : await block_held_sender(id, {
+          scope: input.scope,
+          mode: draft.mode,
+          address: sender.address,
+        });
 
   if (result.status !== "ok") {
     if (draft.blocked_token) {

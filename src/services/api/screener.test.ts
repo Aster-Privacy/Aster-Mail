@@ -161,12 +161,40 @@ describe("decisions", () => {
   it("blocks with the scope and mode", async () => {
     post_mock.mockResolvedValue({ data: { decision_id: "d3", moved: 2 } });
 
-    await block_held_sender("h 2", { scope: "address", mode: "spam" });
+    await block_held_sender("h 2", {
+      scope: "address",
+      mode: "spam",
+      address: "deals@northwind.example",
+    });
 
-    expect(post_mock).toHaveBeenCalledWith(
-      "/mail/v1/screener/senders/h%202/block",
-      { scope: "address", mode: "spam" },
-    );
+    const [path, body] = post_mock.mock.calls[0];
+
+    expect(path).toBe("/mail/v1/screener/senders/h%202/block");
+    expect(body).toMatchObject({
+      scope: "address",
+      mode: "spam",
+      is_domain: false,
+      encrypted_sender_data: "sealed",
+      sender_data_nonce: "nonce",
+      integrity_hash: "integrity",
+      sender_hash: await sha256_hex("deals@northwind.example"),
+    });
+    expect(JSON.stringify(body)).not.toContain("northwind");
+  });
+
+  it("a domain block seals the domain", async () => {
+    post_mock.mockResolvedValue({ data: { decision_id: "d4", moved: 5 } });
+
+    await block_held_sender("h1", {
+      scope: "domain",
+      mode: "block",
+      address: "deals@northwind.example",
+    });
+
+    const body = post_mock.mock.calls[0][1];
+
+    expect(body.is_domain).toBe(true);
+    expect(body.sender_hash).toBe(await sha256_hex("northwind.example"));
   });
 
   it("undoes a decision", async () => {

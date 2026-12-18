@@ -51,6 +51,7 @@ function wire(id: string, kind: "let_in" | "block", mode: string | null) {
     is_domain: false,
     encrypted_sender: `enc-${id}`,
     sender_nonce: "n",
+    integrity_hash: `ih-${id}`,
     decided_at: "2026-12-16T09:00:00Z",
   };
 }
@@ -119,6 +120,35 @@ describe("load_decisions", () => {
       "x@other.example",
     ]);
     expect(page.next_cursor).toBe("c2");
+  });
+
+  it("checks each record's integrity hash", async () => {
+    api.list_screener_decisions.mockResolvedValue({
+      status: "ok",
+      data: {
+        decisions: [
+          wire("d1", "let_in", null),
+          { ...wire("d2", "block", "spam"), integrity_hash: "" },
+        ],
+        next_cursor: null,
+      },
+    });
+    blocked.decrypt_block_data.mockResolvedValue({
+      email: "deals@northwind.example",
+      is_domain: false,
+    });
+
+    const page = await load_decisions();
+
+    expect(blocked.decrypt_block_data).toHaveBeenCalledWith(
+      "enc-d1",
+      "n",
+      "ih-d1",
+    );
+    expect(blocked.decrypt_block_data).toHaveBeenCalledTimes(1);
+    expect(page.status === "ok" && page.items.map((item) => item.id)).toEqual([
+      "d1",
+    ]);
   });
 
   it("skips entries it cannot decrypt", async () => {

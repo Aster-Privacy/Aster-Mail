@@ -278,6 +278,7 @@ describe("decide_sender", () => {
     expect(api.block_held_sender).toHaveBeenCalledWith("h1", {
       scope: "address",
       mode: "spam",
+      address: "deals@northwind.example",
     });
   });
 
@@ -289,6 +290,7 @@ describe("decide_sender", () => {
     expect(api.block_held_sender).toHaveBeenCalledWith("h1", {
       scope: "address",
       mode: "spam",
+      address: "deals@northwind.example",
     });
   });
 

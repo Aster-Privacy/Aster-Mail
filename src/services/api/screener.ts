@@ -63,6 +63,7 @@ export interface ScreenerDecisionWire {
   is_domain: boolean;
   encrypted_sender: string;
   sender_nonce: string;
+  integrity_hash: string;
   decided_at: string;
 }
 
@@ -135,42 +136,38 @@ export async function list_held_senders(): Promise<
   return { status: "ok", data: result.data.senders ?? [] };
 }
 
-export async function release_held_sender(
-  id: string,
-  input: { scope: ScreenerScope; destination: string; address: string },
-): Promise<ScreenerResult<ScreenerDecisionResult>> {
-  const parsed = normalize_block_target(input.address);
+async function seal_sender(address: string, scope: ScreenerScope) {
+  const parsed = normalize_block_target(address);
 
-  if (!parsed || parsed.is_domain) {
-    return { status: "error", message: "invalid_sender" };
-  }
+  if (!parsed || parsed.is_domain) return null;
 
-  const is_domain = input.scope === "domain";
+  const is_domain = scope === "domain";
   const value = is_domain ? parsed.domain : parsed.value;
+  const [sender_token, sender_hash, sealed] = await Promise.all([
+    generate_sender_token(value, is_domain),
+    sha256_hex(value),
+    encrypt_block_data({
+      email: value,
+      blocked_at: new Date().toISOString(),
+      is_domain,
+    }),
+  ]);
 
+  return { is_domain, sender_token, sender_hash, ...sealed };
+}
+
+async function post_decision(
+  path: string,
+  address: string,
+  body: { scope: ScreenerScope } & Record<string, unknown>,
+): Promise<ScreenerResult<ScreenerDecisionResult>> {
   try {
-    const [sender_token, sender_hash, sealed] = await Promise.all([
-      generate_sender_token(value, is_domain),
-      sha256_hex(value),
-      encrypt_block_data({
-        email: value,
-        blocked_at: new Date().toISOString(),
-        is_domain,
-      }),
-    ]);
+    const sealed = await seal_sender(address, body.scope);
+
+    if (!sealed) return { status: "error", message: "invalid_sender" };
 
     return await run(() =>
-      api_client.post<ScreenerDecisionResult>(
-        `${BASE}/senders/${segment(id)}/release`,
-        {
-          scope: input.scope,
-          destination: input.destination,
-          is_domain,
-          sender_token,
-          sender_hash,
-          ...sealed,
-        },
-      ),
+      api_client.post<ScreenerDecisionResult>(path, { ...body, ...sealed }),
     );
   } catch (error) {
     return {
@@ -180,16 +177,28 @@ export async function release_held_sender(
   }
 }
 
+export function release_held_sender(
+  id: string,
+  input: { scope: ScreenerScope; destination: string; address: string },
+): Promise<ScreenerResult<ScreenerDecisionResult>> {
+  return post_decision(
+    `${BASE}/senders/${segment(id)}/release`,
+    input.address,
+    {
+      scope: input.scope,
+      destination: input.destination,
+    },
+  );
+}
+
 export function block_held_sender(
   id: string,
-  input: { scope: ScreenerScope; mode: BlockMode },
+  input: { scope: ScreenerScope; mode: BlockMode; address: string },
 ): Promise<ScreenerResult<ScreenerDecisionResult>> {
-  return run(() =>
-    api_client.post<ScreenerDecisionResult>(
-      `${BASE}/senders/${segment(id)}/block`,
-      { scope: input.scope, mode: input.mode },
-    ),
-  );
+  return post_decision(`${BASE}/senders/${segment(id)}/block`, input.address, {
+    scope: input.scope,
+    mode: input.mode,
+  });
 }
 
 export function undo_screener_decision(

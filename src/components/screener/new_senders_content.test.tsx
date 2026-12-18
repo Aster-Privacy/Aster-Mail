@@ -420,6 +420,7 @@ describe("NewSendersContent", () => {
     expect(api.block_held_sender).toHaveBeenCalledWith("h1", {
       scope: "address",
       mode: "block",
+      address: expect.any(String),
     });
     expect(card(0).textContent).toContain(
       "Blocked Northwind Travel. 4 emails moved to Trash.",
@@ -440,6 +441,7 @@ describe("NewSendersContent", () => {
     expect(api.block_held_sender).toHaveBeenCalledWith("h1", {
       scope: "address",
       mode: "spam",
+      address: expect.any(String),
     });
   });
 
