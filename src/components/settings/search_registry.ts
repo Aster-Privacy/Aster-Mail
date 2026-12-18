@@ -27,6 +27,7 @@ import type { SettingsSection } from "@/lib/settings_section_names";
 export type SettingsSearchTarget =
   | SettingsSection
   | "allowlist"
+  | "screener"
   | "auto_forward"
   | "vacation_reply"
   | "external_accounts"
@@ -1396,6 +1397,69 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     label_key: "settings.alias_directories_title",
     section: "alias_directories",
     description_key: "settings.alias_directories_description",
+  },
+  {
+    id: "screener_title",
+    label_key: "settings.screener_title",
+    section: "screener",
+    description_key: "settings.screener_description",
+  },
+  {
+    id: "screener_hold",
+    label_key: "settings.screener_hold",
+    section: "screener",
+    description_key: "settings.screener_hold_description",
+  },
+  {
+    id: "screener_scope",
+    label_key: "settings.screener_scope",
+    section: "screener",
+    description_key: "settings.screener_scope_description",
+  },
+  {
+    id: "screener_undecided",
+    label_key: "settings.screener_undecided",
+    section: "screener",
+    description_key: "settings.screener_undecided_description",
+  },
+  {
+    id: "screener_notify",
+    label_key: "settings.screener_notify",
+    section: "screener",
+    description_key: "settings.screener_notify_description",
+  },
+  {
+    id: "screener_bypass_title",
+    label_key: "settings.screener_bypass_title",
+    section: "screener",
+    description_key: "settings.screener_bypass_description",
+  },
+  {
+    id: "screener_bypass_contacts",
+    label_key: "settings.screener_bypass_contacts",
+    section: "screener",
+    description_key: "settings.screener_bypass_contacts_description",
+  },
+  {
+    id: "screener_bypass_sent_to",
+    label_key: "settings.screener_bypass_sent_to",
+    section: "screener",
+  },
+  {
+    id: "screener_bypass_replies",
+    label_key: "settings.screener_bypass_replies",
+    section: "screener",
+  },
+  {
+    id: "screener_bypass_allowlist",
+    label_key: "settings.screener_bypass_allowlist",
+    section: "screener",
+  },
+  {
+    id: "screener_decisions_title",
+    label_key: "settings.screener_decisions_title",
+    section: "screener",
+    description_key: "settings.screener_decisions_description",
   },
   {
     id: "allowlist_title",

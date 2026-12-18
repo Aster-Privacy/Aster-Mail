@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { SettingsHeader, chip_selected_style } from "./shared";
 import { BlockedSendersTab } from "./blocked_senders_tab";
@@ -29,6 +29,8 @@ import { type SenderFiltersTab } from "./section_routing";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { ExportSection } from "@/components/settings/export_section";
+import { ScreenerSection } from "@/components/settings/screener_section";
+import { load_screener, use_screener } from "@/stores/screener_store";
 
 type MailManagementTab = SenderFiltersTab;
 
@@ -46,9 +48,28 @@ export function SenderFiltersSection({
     initial_tab ?? "blocked",
   );
 
+  useEffect(() => {
+    void load_screener();
+  }, []);
+
+  const screener = use_screener();
+  const screener_available = screener.availability === "available";
+  const screener_missing =
+    screener.availability === "unsupported" ||
+    (!screener_available && screener.load_error);
+
+  useEffect(() => {
+    if (active_tab === "screener" && screener_missing) {
+      set_active_tab("blocked");
+    }
+  }, [active_tab, screener_missing]);
+
   const tabs: { key: MailManagementTab; label: string }[] = [
     { key: "blocked", label: t("settings.blocked") },
     { key: "allowlist", label: t("settings.allowlist_title") },
+    ...(screener_available
+      ? [{ key: "screener" as const, label: t("settings.screener_tab") }]
+      : []),
     { key: "auto_forward", label: t("settings.auto_forward_title") },
     { key: "vacation_reply", label: t("settings.vacation_reply_title") },
     { key: "export", label: t("settings.export_title") },
@@ -80,6 +101,11 @@ export function SenderFiltersSection({
 
         {active_tab === "blocked" && <BlockedSendersTab />}
         {active_tab === "allowlist" && <AllowlistTab />}
+        {active_tab === "screener" && screener_available && (
+          <div className="px-4 pt-4">
+            <ScreenerSection />
+          </div>
+        )}
         {active_tab === "auto_forward" && <AutoForwardTab />}
         {active_tab === "vacation_reply" && <VacationReplyTab />}
         {active_tab === "export" && (

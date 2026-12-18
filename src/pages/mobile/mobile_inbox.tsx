@@ -119,6 +119,10 @@ import {
 import { AliasDirectionMenuItems } from "@/components/email/inbox/alias_direction_menu_items";
 import { AliasIndexingNotice } from "@/components/email/inbox/alias_indexing_notice";
 import { StorageBanner } from "@/components/email/inbox/inbox_storage_banner";
+import {
+  NewSendersBanner,
+  should_show_screener_banner,
+} from "@/components/screener/new_senders_banner";
 import { FoundUsPrompt } from "@/components/survey/found_us_prompt";
 import { TwoFactorBanner } from "@/components/onboarding/two_factor_banner";
 import { scheduled_failure_message_key } from "@/components/scheduled/scheduled_failure";
@@ -1538,6 +1542,14 @@ function MobileInbox({
           storage_used_bytes={mail_stats.storage_used_bytes}
         />
       )}
+
+      {should_show_screener_banner({
+        view: current_view,
+        categories_enabled: categories.enabled,
+        active_category: categories.active_category,
+        full_viewer_open: false,
+        selection_mode,
+      }) && <NewSendersBanner on_review={() => navigate("/new-senders")} />}
 
       {folder_not_found ? (
         <div className="flex flex-col items-center justify-center flex-1 px-4 py-20">

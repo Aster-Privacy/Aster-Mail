@@ -122,6 +122,7 @@ const ALLOWED_APP_ROUTE_SPECS: ReadonlyArray<
   ["/alias/:alias_address", MAILBOX_QUERY_KEYS],
   ["/search", []],
   ["/subscriptions", []],
+  ["/new-senders", []],
   ["/welcome", SIGN_IN_QUERY_KEYS],
   ["/sign-in", SIGN_IN_QUERY_KEYS],
   ["/register", SIGN_IN_QUERY_KEYS],
