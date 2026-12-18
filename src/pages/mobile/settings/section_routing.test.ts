@@ -78,6 +78,7 @@ describe("resolve_mobile_section_tab", () => {
     expect(resolve_mobile_section_tab("auto_forward")).toBe("auto_forward");
     expect(resolve_mobile_section_tab("blocked")).toBe("blocked");
     expect(resolve_mobile_section_tab("allowlist")).toBe("allowlist");
+    expect(resolve_mobile_section_tab("screener")).toBe("screener");
     expect(resolve_mobile_section_tab("vacation_reply")).toBe("vacation_reply");
   });
 

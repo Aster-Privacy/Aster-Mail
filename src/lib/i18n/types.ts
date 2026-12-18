@@ -469,6 +469,17 @@ export interface SettingsKeywordsTranslations {
   auth_terms_of_service: string;
   mail_view_keyboard_shortcuts: string;
   trusted_devices_revoke_all: string;
+  screener_title: string;
+  screener_hold: string;
+  screener_scope: string;
+  screener_undecided: string;
+  screener_notify: string;
+  screener_bypass_title: string;
+  screener_bypass_contacts: string;
+  screener_bypass_sent_to: string;
+  screener_bypass_replies: string;
+  screener_bypass_allowlist: string;
+  screener_decisions_title: string;
 }
 
 export interface SettingsSearchTranslations {
@@ -9162,6 +9173,45 @@ export interface SettingsTranslations {
   sidebar_spam_unread_count_description: string;
   sidebar_move_section_up: string;
   sidebar_move_section_down: string;
+  screener_tab: string;
+  screener_title: string;
+  screener_description: string;
+  screener_hold: string;
+  screener_hold_description: string;
+  screener_scope: string;
+  screener_scope_description: string;
+  screener_scope_all: string;
+  screener_scope_some: string;
+  screener_scope_pinned: string;
+  screener_scope_none: string;
+  screener_undecided: string;
+  screener_undecided_description: string;
+  screener_undecided_keep: string;
+  screener_undecided_30: string;
+  screener_undecided_90: string;
+  screener_notify: string;
+  screener_notify_description: string;
+  screener_bypass_title: string;
+  screener_bypass_description: string;
+  screener_bypass_contacts: string;
+  screener_bypass_contacts_description: string;
+  screener_bypass_sent_to: string;
+  screener_bypass_replies: string;
+  screener_bypass_allowlist: string;
+  screener_decisions_title: string;
+  screener_decisions_description: string;
+  screener_decisions_search: string;
+  screener_decisions_empty: string;
+  screener_decisions_no_match: string;
+  screener_decision_let_in: string;
+  screener_decision_block: string;
+  screener_decision_spam: string;
+  screener_decision_label: string;
+  screener_decisions_more: string;
+  screener_decisions_failed: string;
+  screener_decision_changed: string;
+  screener_footer: string;
+  screener_settings_failed: string;
 }
 
 export interface MailTranslations {

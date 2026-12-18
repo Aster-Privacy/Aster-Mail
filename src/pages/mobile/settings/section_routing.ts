@@ -65,6 +65,7 @@ const SECTION_ALIASES: Record<string, SettingsSection> = {
   rules: "mail_rules",
   blocked: "sender_filters",
   allowlist: "sender_filters",
+  screener: "sender_filters",
   auto_forward: "sender_filters",
   vacation_reply: "sender_filters",
   export: "import",
@@ -74,6 +75,7 @@ const SECTION_ALIASES: Record<string, SettingsSection> = {
 export type SenderFiltersTab =
   | "blocked"
   | "allowlist"
+  | "screener"
   | "auto_forward"
   | "vacation_reply"
   | "export";
@@ -81,6 +83,7 @@ export type SenderFiltersTab =
 const SECTION_TABS: Record<string, SenderFiltersTab> = {
   blocked: "blocked",
   allowlist: "allowlist",
+  screener: "screener",
   auto_forward: "auto_forward",
   vacation_reply: "vacation_reply",
 };
