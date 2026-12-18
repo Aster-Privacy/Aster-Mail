@@ -26,7 +26,7 @@ import {
   RatchetStateMissingError,
   RatchetStateUnconfirmedError,
 } from "./crypto/ratchet_sync";
-import { SendError } from "./send_queue_types";
+import { SendError, recipient_not_on_aster_message } from "./send_queue_types";
 import { BundleUnreadableError } from "./crypto/bundle_decode";
 import { CrossTabLockTimeoutError } from "./crypto/ratchet_cross_tab_lock";
 import { StaleRatchetStateError } from "./crypto/ratchet_state_revision";
@@ -40,6 +40,7 @@ const h = vi.hoisted(() => ({
   preflight_failures: [] as Error[],
   ratchet_error: null as Error | null,
   ratchet_failures: [] as Error[],
+  unregistered: [] as string[],
 }));
 
 const FIRST = "first@astermail.org";
@@ -68,9 +69,11 @@ vi.mock("@/services/account_manager", () => ({
 
 vi.mock("./api/keys", () => ({
   is_internal_email: () => true,
-  get_recipient_public_key: async (username: string) => ({
-    data: { public_key: `${username}-pgp-key` },
-  }),
+  extract_username_from_email: (email: string) => email.split("@")[0],
+  get_recipient_public_key: async (username: string) =>
+    h.unregistered.includes(username)
+      ? { error: "Not found", code: "NOT_FOUND" }
+      : { data: { public_key: `${username}-pgp-key` } },
 }));
 
 vi.mock("./crypto/ensure_ratchet_keys", () => ({
@@ -173,7 +176,31 @@ describe("a send whose conversation state cannot be confirmed", () => {
     h.preflight_failures = [];
     h.ratchet_error = null;
     h.ratchet_failures = [];
+    h.unregistered = [];
   });
+
+  it.each([
+    new RatchetStateUnconfirmedError(),
+    new RatchetStateMissingError(),
+    new RatchetStateLookupUnavailableError(),
+  ])(
+    "names an address with no account instead of reporting %o",
+    async (state_error) => {
+      h.unregistered = ["first"];
+      h.preflight_error = state_error;
+
+      await expect(
+        encrypt_for_recipients(
+          "body",
+          [FIRST],
+          "me@astermail.org",
+          issue_post_quantum_grant([], {}),
+        ),
+      ).rejects.toThrow(recipient_not_on_aster_message([FIRST]));
+      expect(h.pgp_calls).toEqual([]);
+      expect(h.ratchet_for).toEqual([]);
+    },
+  );
 
   it("waits and checks again when another tab holds the conversation lock", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
