@@ -50,6 +50,7 @@ import {
   type EvictedFilters,
 } from "./bootstrap_evicted_filter";
 import { dropped_entries, stored_filters } from "./bootstrap_replay_map";
+import { other_point_form } from "./p256_point_form";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 
@@ -196,21 +197,79 @@ export async function bootstrap_record_keys(
   if (!key) return null;
 
   const as_sent = await legacy_bootstrap_record_key(sender_identity_key, data);
-  const as_encoded = await legacy_bootstrap_record_key(
-    canonical_text(sender_identity_key),
-    {
-      ephemeral_key: canonical_text(data.ephemeral_key),
-      pq_ciphertext: handshake_pq_ciphertext(data),
-      header: {
-        dh_public: canonical_text(data.header.dh_public),
-        message_number:
-          wire_message_number(data.header.message_number) ??
-          data.header.message_number,
-      },
-    },
-  );
+  const keys = [
+    key,
+    as_sent,
+    await encoded_record_key(sender_identity_key, data),
+  ];
 
-  return [...new Set([key, as_sent, as_encoded])];
+  for (const [identity, form] of other_point_forms(sender_identity_key, data)) {
+    const other = await opening_record_key(identity, form);
+
+    if (other) keys.push(other, await encoded_record_key(identity, form));
+  }
+
+  return [...new Set(keys)];
+}
+
+export async function other_form_record_keys(
+  sender_identity_key: string,
+  data: BootstrapRecordData,
+): Promise<string[]> {
+  const keys: string[] = [];
+
+  for (const [identity, form] of other_point_forms(sender_identity_key, data)) {
+    const other = await opening_record_key(identity, form);
+
+    if (other) keys.push(other);
+  }
+
+  return keys;
+}
+
+function encoded_record_key(
+  sender_identity_key: string,
+  data: BootstrapRecordData,
+): Promise<string> {
+  return legacy_bootstrap_record_key(canonical_text(sender_identity_key), {
+    ephemeral_key: canonical_text(data.ephemeral_key),
+    pq_ciphertext: handshake_pq_ciphertext(data),
+    header: {
+      dh_public: canonical_text(data.header.dh_public),
+      message_number:
+        wire_message_number(data.header.message_number) ??
+        data.header.message_number,
+    },
+  });
+}
+
+function other_point_forms(
+  sender_identity_key: string,
+  data: BootstrapRecordData,
+): [string, BootstrapRecordData][] {
+  const points = [
+    sender_identity_key,
+    data.ephemeral_key,
+    data.header.dh_public,
+  ].map((point) => [point, other_point_form(point)] as const);
+  const forms: [string, BootstrapRecordData][] = [];
+
+  for (let mask = 1; mask < 1 << points.length; mask++) {
+    const picked = points.map(([point, other], i) =>
+      mask & (1 << i) ? other : point,
+    );
+
+    if (picked.some((point) => point === null)) continue;
+
+    const [identity, ephemeral_key, dh_public] = picked as string[];
+
+    forms.push([
+      identity,
+      { ...data, ephemeral_key, header: { ...data.header, dh_public } },
+    ]);
+  }
+
+  return forms;
 }
 
 function key_list(keys: string | readonly string[]): [string, string[]] {
@@ -359,6 +418,7 @@ export function claim_synced_bootstrap_record(
   now: number,
   may_evict = true,
   seen: BootstrapSeenView | BootstrapSeenLookup = OPEN_VIEW,
+  filter_keys: readonly string[] = [],
 ): SyncedBootstrapClaim {
   const [key, old_keys] = key_list(keys);
   const local = normalize_lane_replay(stored);
@@ -432,9 +492,11 @@ export function claim_synced_bootstrap_record(
   }
 
   const synced_filters = stored_filters(synced);
-  const filtered =
-    evicted_filters_have(filters, key) ||
-    evicted_filters_have(synced_filters, key);
+  const filtered = [key, ...filter_keys].some(
+    (value) =>
+      evicted_filters_have(filters, value) ||
+      evicted_filters_have(synced_filters, value),
+  );
 
   if (filtered && prior !== "same_message") return unchanged("unknown");
 
@@ -477,6 +539,7 @@ export function claim_bootstrap_record(
   message: string,
   now: number,
   may_evict = true,
+  filter_keys: readonly string[] = [],
 ): BootstrapRecordClaim {
   const { claim, record, changed } = claim_synced_bootstrap_record(
     stored,
@@ -485,6 +548,8 @@ export function claim_bootstrap_record(
     message,
     now,
     may_evict,
+    OPEN_VIEW,
+    filter_keys,
   );
 
   return { claim, record, changed };
@@ -520,6 +585,7 @@ export async function claim_bootstrap(
     if (!keys) return "unknown";
 
     const key = keys[0];
+    const filter_keys = await other_form_record_keys(sender_identity_key, data);
     const message = await lane_replay_message(message_id);
 
     return await with_contact_lock(slot, async () => {
@@ -540,6 +606,7 @@ export async function claim_bootstrap(
         Date.now(),
         sender_verified,
         (k, m) => vault_bootstrap_seen(sender, k, m, opened_prekey),
+        filter_keys,
       );
 
       if (outcome.changed) {

@@ -111,6 +111,7 @@ import {
   save_ratchet_state,
 } from "./ratchet_state_store";
 import { record_received_chain } from "./ratchet_received_chains";
+import { same_point_x } from "./p256_point_form";
 import {
   archived_session_supersedes,
   local_received_chains,
@@ -1561,14 +1562,14 @@ async function bootstrap_may_replace_session(
   return is_owner_pin_satisfied(sender_email, bootstrap_identity_key);
 }
 
-function session_already_on_chain(
+export function session_already_on_chain(
   snapshot: SerializedState,
   dh_public: string,
 ): boolean {
   return (
-    snapshot.state.dh_remote_public === dh_public ||
-    snapshot.state.skipped_message_keys.some(
-      (skipped) => skipped.dh_public === dh_public,
+    same_point_x(snapshot.state.dh_remote_public, dh_public) ||
+    snapshot.state.skipped_message_keys.some((skipped) =>
+      same_point_x(skipped.dh_public, dh_public),
     )
   );
 }
