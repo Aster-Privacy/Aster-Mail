@@ -28,7 +28,12 @@ import type { HeldItemData, HeldSenderView } from "./screener_model";
 import type { DecisionInput, PendingDecision } from "@/stores/screener_store";
 
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
-import { EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
+import {
+  CheckIcon,
+  EllipsisHorizontalIcon,
+  NoSymbolIcon,
+  UserPlusIcon,
+} from "@heroicons/react/24/outline";
 import { IslandIconButton, PillButton } from "@aster/ui";
 
 import { decision_result_copy } from "./screener_model";
@@ -41,6 +46,8 @@ import { EmailAuthIndicator } from "@/components/email/email_auth_indicator";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { SenderTrustBanner } from "@/components/email/banners/sender_trust_banner";
 import { DecisionSplitButton } from "@/components/screener/decision_split_button";
+import { SwipeActions } from "@/components/mobile/swipe_actions";
+import { MobileBottomSheet } from "@/components/mobile/mobile_bottom_sheet";
 
 export interface CardChoices {
   let_scope: ScreenerScope;
@@ -57,7 +64,6 @@ interface HeldSenderCardProps {
   compact?: boolean;
   on_decide: (input: DecisionInput) => void;
   on_undo: () => void;
-  on_more?: (choices: CardChoices, set: (next: CardChoices) => void) => void;
 }
 
 export function initial_choices(): CardChoices {
@@ -67,6 +73,55 @@ export function initial_choices(): CardChoices {
     destination: "inbox",
     mode: null,
   };
+}
+
+function SheetGroups({ groups }: { groups: DecisionMenuGroup[] }) {
+  return (
+    <>
+      {groups
+        .filter((group) => group.options.length > 1)
+        .map((group) => (
+          <div
+            key={group.key}
+            aria-label={group.label}
+            className="mt-2"
+            role="radiogroup"
+          >
+            <p className="px-3 pb-1 text-[12.5px] font-medium text-[var(--text-muted)]">
+              {group.label}
+            </p>
+            {group.options.map((option) => {
+              const checked = option.value === group.value;
+
+              return (
+                <button
+                  key={option.value}
+                  aria-checked={checked}
+                  className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-start active:bg-[var(--bg-tertiary)]"
+                  role="radio"
+                  type="button"
+                  onClick={() => group.on_change(option.value)}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] text-[var(--text-primary)]">
+                      {option.label}
+                    </span>
+                    {option.hint && (
+                      <span className="block text-[13px] leading-[18px] text-[var(--text-muted)]">
+                        {option.hint}
+                      </span>
+                    )}
+                  </span>
+                  {checked && (
+                    <CheckIcon className="h-5 w-5 flex-shrink-0 text-[var(--text-primary)]" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+    </>
+  );
 }
 
 function PreviewRow({
@@ -123,7 +178,6 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
       compact = false,
       on_decide,
       on_undo,
-      on_more,
     },
     ref,
   ) {
@@ -133,6 +187,7 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
     const [choices, set_choices] = useState<CardChoices>(initial_choices);
     const [open_id, set_open_id] = useState<string | null>(null);
     const [show_all, set_show_all] = useState(false);
+    const [sheet_open, set_sheet_open] = useState(false);
     const trust = useMemo(
       () => evaluate_sender_trust(sender.trust_input),
       [sender.trust_input],
@@ -251,7 +306,7 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
         ? t("mail.screener_waiting_today")
         : t("mail.screener_waiting_days", { count: sender.waited_days });
 
-    return (
+    const article = (
       <article
         ref={ref}
         aria-busy={sending || undefined}
@@ -299,14 +354,14 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
               <span className="text-txt-muted">{waited}</span>
             </div>
           </div>
-          {compact && on_more && !done && (
+          {compact && !done && (
             <IslandIconButton
               className="-me-2 -mt-1 h-11 w-11 flex-shrink-0"
               disabled={sending}
               label={t("mail.screener_more_choices", { name: sender.name })}
               size="md"
               type="button"
-              onClick={() => on_more(choices, set_choices)}
+              onClick={() => set_sheet_open(true)}
             >
               <EllipsisHorizontalIcon className="h-5 w-5" />
             </IslandIconButton>
@@ -438,6 +493,70 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
           </span>
         )}
       </article>
+    );
+
+    if (!compact) return article;
+
+    const from_sheet = (action: () => void) => {
+      set_sheet_open(false);
+      action();
+    };
+
+    return (
+      <>
+        <SwipeActions
+          disabled={sending || done}
+          left_action={{
+            icon: <NoSymbolIcon className="h-6 w-6" />,
+            color: "var(--color-danger)",
+            on_trigger: block,
+          }}
+          right_action={{
+            icon: <UserPlusIcon className="h-6 w-6" />,
+            color: "var(--accent-color)",
+            on_trigger: let_in,
+          }}
+        >
+          {article}
+        </SwipeActions>
+        <MobileBottomSheet
+          aria_label={t("mail.screener_more_choices", { name: sender.name })}
+          is_open={sheet_open && !done}
+          on_close={() => set_sheet_open(false)}
+        >
+          <div className="px-4 pb-4">
+            <h3 className="truncate text-[16px] font-semibold text-[var(--text-primary)]">
+              {sender.name}
+            </h3>
+            <p className="truncate text-[13px] text-[var(--text-muted)]">
+              {sender.address}
+            </p>
+            <SheetGroups groups={let_groups} />
+            <PillButton
+              className="mt-2 min-h-11 w-full"
+              disabled={sending}
+              size="md"
+              type="button"
+              variant="filled"
+              onClick={() => from_sheet(let_in)}
+            >
+              {t("mail.screener_let_in")}
+            </PillButton>
+            <div className="my-3 h-px bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]" />
+            <SheetGroups groups={block_groups} />
+            <PillButton
+              className="mt-2 min-h-11 w-full"
+              disabled={sending}
+              size="md"
+              type="button"
+              variant="outline"
+              onClick={() => from_sheet(block)}
+            >
+              {t("mail.screener_block")}
+            </PillButton>
+          </div>
+        </MobileBottomSheet>
+      </>
     );
   },
 );

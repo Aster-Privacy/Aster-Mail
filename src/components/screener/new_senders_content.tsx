@@ -21,7 +21,6 @@
 import type { BlockMode } from "@/services/api/blocked_senders";
 import type { DecisionMenuOption } from "@/components/screener/decision_split_button";
 import type { DecisionInput } from "@/stores/screener_store";
-import type { CardChoices } from "@/components/screener/held_sender_card";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -42,6 +41,8 @@ import { get_default_block_mode } from "@/services/api/blocked_senders";
 import { ListEmptyState } from "@/components/common/list_empty_state";
 import { request_settings_tab } from "@/components/settings/settings_content_helpers";
 import { HeldSenderCard } from "@/components/screener/held_sender_card";
+import { decision_result_copy } from "@/components/screener/screener_model";
+import { show_action_toast } from "@/components/toast/action_toast";
 import { use_screener_refresh } from "@/components/screener/new_senders_banner";
 import {
   clear_settled_decisions,
@@ -140,21 +141,15 @@ function QueueSkeleton() {
 interface NewSendersContentProps {
   on_mobile_menu_toggle?: () => void;
   on_navigate?: (path: string) => void;
+  settings_path?: string;
   compact?: boolean;
-  on_decided?: (id: string, input: DecisionInput) => void;
-  on_more?: (
-    id: string,
-    choices: CardChoices,
-    set: (next: CardChoices) => void,
-  ) => void;
 }
 
 export function NewSendersContent({
   on_mobile_menu_toggle,
   on_navigate = dispatch_app_navigation,
+  settings_path = SCREENER_SETTINGS_PATH,
   compact = false,
-  on_decided,
-  on_more,
 }: NewSendersContentProps) {
   const { t } = use_i18n();
   const screener = use_screener();
@@ -167,18 +162,43 @@ export function NewSendersContent({
 
   useEffect(() => () => clear_settled_decisions(), []);
 
-  const visible = visible_senders(screener);
+  const visible = compact
+    ? visible_senders(screener).filter(
+        (sender) => screener.decided[sender.id]?.state !== "done",
+      )
+    : visible_senders(screener);
   const waiting = waiting_senders(screener);
 
   const decide = useCallback(
     async (id: string, input: DecisionInput) => {
+      const sender = get_snapshot().senders.find((entry) => entry.id === id);
       const ok = await decide_sender(id, input);
+      const decision = get_snapshot().decided[id];
 
-      if (ok) on_decided?.(id, input);
+      if (ok && compact && sender && decision) {
+        show_action_toast({
+          message: decision_result_copy(t, {
+            kind: decision.kind,
+            mode: decision.mode,
+            scope: decision.scope,
+            name: sender.name,
+            domain: sender.domain,
+            count: decision.moved,
+            place:
+              destinations.find((entry) => entry.value === decision.destination)
+                ?.label ?? t("mail.inbox"),
+          }),
+          action_type: decision.kind === "let_in" ? "restore" : "spam",
+          email_ids: [],
+          on_undo: async () => {
+            await undo_sender(id);
+          },
+        });
+      }
 
       return ok;
     },
-    [on_decided],
+    [compact, destinations, t],
   );
 
   const focus_card = useCallback((index: number) => {
@@ -239,7 +259,7 @@ export function NewSendersContent({
 
   const open_settings = () => {
     request_settings_tab("screener");
-    on_navigate(SCREENER_SETTINGS_PATH);
+    on_navigate(settings_path);
   };
   const go_inbox = () => on_navigate("/");
 
@@ -315,11 +335,6 @@ export function NewSendersContent({
             default_block_mode={default_block_mode}
             destinations={destinations}
             on_decide={(input) => void decide(sender.id, input)}
-            on_more={
-              on_more
-                ? (choices, set) => on_more(sender.id, choices, set)
-                : undefined
-            }
             on_undo={() => void undo_sender(sender.id)}
             sender={sender}
           />

@@ -112,6 +112,9 @@ const MobileSettingsPage = lazy_with_retry(
 const MobileSubscriptionsPage = lazy_with_retry(
   () => import("@/pages/mobile/mobile_subscriptions_page"),
 );
+const MobileNewSendersPage = lazy_with_retry(
+  () => import("@/pages/mobile/mobile_new_senders_page"),
+);
 const MobileWelcomePage = lazy_with_retry(
   () => import("@/pages/mobile/mobile_welcome"),
 );
@@ -839,6 +842,14 @@ function MobileApp() {
                   </MobileProtectedRoute>
                 }
                 path="/subscriptions"
+              />
+              <Route
+                element={
+                  <MobileProtectedRoute>
+                    <MobileNewSendersPage />
+                  </MobileProtectedRoute>
+                }
+                path="/new-senders"
               />
               <Route
                 element={

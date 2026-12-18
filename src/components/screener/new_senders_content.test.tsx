@@ -119,6 +119,53 @@ vi.mock("@/components/ui/dropdown_menu", async () => {
   };
 });
 
+const toasts = vi.hoisted(() => ({ show_action_toast: vi.fn() }));
+
+vi.mock("@/components/toast/action_toast", () => toasts);
+vi.mock("@/components/mobile/swipe_actions", () => ({
+  SwipeActions: ({
+    children,
+    left_action,
+    right_action,
+    disabled,
+  }: {
+    children?: ReactNode;
+    left_action?: { on_trigger: () => void };
+    right_action?: { on_trigger: () => void };
+    disabled?: boolean;
+  }) => (
+    <div data-swipe-disabled={disabled ? "true" : "false"}>
+      {!disabled && right_action && (
+        <button type="button" onClick={right_action.on_trigger}>
+          swipe-right
+        </button>
+      )}
+      {!disabled && left_action && (
+        <button type="button" onClick={left_action.on_trigger}>
+          swipe-left
+        </button>
+      )}
+      {children}
+    </div>
+  ),
+}));
+vi.mock("@/components/mobile/mobile_bottom_sheet", () => ({
+  MobileBottomSheet: ({
+    is_open,
+    children,
+    aria_label,
+  }: {
+    is_open: boolean;
+    children?: ReactNode;
+    aria_label?: string;
+  }) =>
+    is_open ? (
+      <div aria-label={aria_label} role="dialog">
+        {children}
+      </div>
+    ) : null,
+}));
+
 import { NewSendersContent } from "./new_senders_content";
 
 import { reset_screener_store } from "@/stores/screener_store";
@@ -569,5 +616,165 @@ describe("NewSendersContent", () => {
     await flush();
 
     expect(container.querySelectorAll("article")).toHaveLength(1);
+  });
+});
+
+describe("NewSendersContent on phones", () => {
+  let paths: string[];
+
+  async function render_compact() {
+    paths = [];
+    await act(async () => {
+      root.render(
+        <NewSendersContent
+          compact
+          on_navigate={(path) => paths.push(path)}
+          settings_path="/settings/screener"
+        />,
+      );
+    });
+    await flush();
+  }
+
+  function sheet(): HTMLElement {
+    const found = container.querySelector("[role='dialog']");
+
+    if (!found) throw new Error("no sheet");
+
+    return found as HTMLElement;
+  }
+
+  function in_sheet(name: string): HTMLButtonElement {
+    const found = Array.from(sheet().querySelectorAll("button")).find(
+      (b) => (b.getAttribute("aria-label") ?? b.textContent ?? "") === name,
+    );
+
+    if (!found) throw new Error(`no sheet button ${name}`);
+
+    return found as HTMLButtonElement;
+  }
+
+  it("a right swipe lets the sender in", async () => {
+    await render_compact();
+
+    await act(async () => {
+      card(0).parentElement?.querySelector("button")?.click();
+    });
+    await flush();
+
+    expect(api.release_held_sender).toHaveBeenCalledWith(
+      "h1",
+      expect.objectContaining({ scope: "address", destination: "inbox" }),
+    );
+  });
+
+  it("a left swipe blocks the sender", async () => {
+    await render_compact();
+
+    const left = Array.from(
+      card(0).parentElement?.querySelectorAll("button") ?? [],
+    ).find((b) => b.textContent === "swipe-left");
+
+    await act(async () => {
+      left?.click();
+    });
+    await flush();
+
+    expect(api.block_held_sender).toHaveBeenCalledWith(
+      "h1",
+      expect.objectContaining({ scope: "address", mode: "block" }),
+    );
+  });
+
+  it("the more button opens a sheet with the same choices", async () => {
+    await render_compact();
+
+    await act(async () => {
+      button("More choices for Northwind Travel").click();
+    });
+
+    expect(sheet().textContent).toContain("Everyone at @northwind.example");
+    expect(sheet().textContent).toContain("Notifications");
+    expect(sheet().textContent).toContain("Send to Spam");
+  });
+
+  it("choices made in the sheet are used by its buttons", async () => {
+    await render_compact();
+
+    await act(async () => {
+      button("More choices for Northwind Travel").click();
+    });
+
+    const domain = Array.from(
+      sheet().querySelectorAll("[role='radio']"),
+    ).filter((r) => r.textContent?.includes("Everyone at"));
+
+    await act(async () => {
+      (domain[1] as HTMLElement).click();
+    });
+    await act(async () => {
+      (
+        Array.from(sheet().querySelectorAll("[role='radio']")).find((r) =>
+          r.textContent?.includes("Send to Spam"),
+        ) as HTMLElement
+      ).click();
+    });
+    expect(domain[1].getAttribute("aria-checked")).toBe("true");
+
+    await act(async () => {
+      in_sheet("Block").click();
+    });
+    await flush();
+
+    expect(api.block_held_sender).toHaveBeenCalledWith(
+      "h1",
+      expect.objectContaining({ scope: "domain", mode: "spam" }),
+    );
+    expect(container.querySelector("[role='dialog']")).toBeNull();
+  });
+
+  it("a decision shows an undo toast and the card leaves the list", async () => {
+    await render_compact();
+
+    expect(container.querySelectorAll("article")).toHaveLength(3);
+
+    await act(async () => {
+      button("Let in").click();
+    });
+    await flush();
+
+    expect(container.querySelectorAll("article")).toHaveLength(2);
+    expect(toasts.show_action_toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining("Northwind Travel"),
+        on_undo: expect.any(Function),
+      }),
+    );
+
+    const config = toasts.show_action_toast.mock.calls[0][0];
+
+    await act(async () => {
+      await config.on_undo();
+    });
+    await flush();
+
+    expect(api.undo_screener_decision).toHaveBeenCalledWith("d1");
+    expect(container.querySelectorAll("article")).toHaveLength(3);
+  });
+
+  it("does not show keyboard hints", async () => {
+    await render_compact();
+
+    expect(text()).not.toContain("Next or previous");
+  });
+
+  it("settings opens the phone screener tab", async () => {
+    await render_compact();
+
+    await act(async () => {
+      button("Screener settings").click();
+    });
+
+    expect(paths).toEqual(["/settings/screener"]);
   });
 });
