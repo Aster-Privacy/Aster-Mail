@@ -38,6 +38,7 @@ interface PendingRequest {
 export function KeyPublishPrompt(): React.ReactElement {
   const { t } = use_i18n();
   const [purpose, set_purpose] = useState<KeyPublishPurpose | null>(null);
+  const [request_count, set_request_count] = useState(0);
   const pending = useRef<PendingRequest | null>(null);
 
   useEffect(() => {
@@ -47,6 +48,7 @@ export function KeyPublishPrompt(): React.ReactElement {
           pending.current?.resolve();
           pending.current = { purpose: next_purpose, submit, resolve };
           set_purpose(next_purpose);
+          set_request_count((count) => count + 1);
         }),
     );
 
@@ -76,6 +78,7 @@ export function KeyPublishPrompt(): React.ReactElement {
 
   return (
     <StepUpModal
+      key={request_count}
       confirm_label={t("settings.key_publish_step_up_confirm")}
       description={
         purpose === "external_publish"

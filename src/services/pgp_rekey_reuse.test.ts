@@ -24,7 +24,13 @@ import * as openpgp from "openpgp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type PublishMode =
-  "accept" | "refuse" | "lost" | "step_up" | "step_up_once" | "wrong_password";
+  | "accept"
+  | "refuse"
+  | "lost"
+  | "step_up"
+  | "step_up_once"
+  | "wrong_password"
+  | "reject_key";
 
 const state: {
   owner: string;
@@ -142,6 +148,8 @@ vi.mock("@/services/api/key_rotation", () => ({
     state.proofs.push(proof);
     if (state.publish === "refuse")
       return { error: "unavailable", status: 503 };
+    if (state.publish === "reject_key")
+      return { error: "rejected", code: "INVALID_KEY", status: 422 };
     if (state.publish === "step_up_once") {
       state.publish = "accept";
 
@@ -370,11 +378,11 @@ describe("prepared renewal key", () => {
     state.publish = "refuse";
     await rekey();
     const marked = pending() as string;
-    const newer = await make_dated_key(60_000);
+    const newer = await make_dated_key(-60_000);
 
     state.server.previous_keys = [
-      ...(state.server.previous_keys ?? []),
       newer.secret,
+      ...(state.server.previous_keys ?? []),
     ];
     state.accepted.push(newer.public_key);
     await rekey_service.settle_pending_rekey();
@@ -727,26 +735,59 @@ describe("password confirmation for a renewal", () => {
     expect(pending_key_publish_jobs()).toEqual([]);
   });
 
-  it("dates the new key after the newest key the vault holds", async () => {
-    const ahead = new Date(Math.floor(Date.now() / 1000) * 1000 + 3_600_000);
-    const generated = await openpgp.generateKey({
-      type: "ecc",
-      curve: "ed25519Legacy",
-      userIDs: [{ name: "User", email: EMAIL }],
-      passphrase: PASSPHRASE,
-      format: "armored",
-      date: ahead,
-    });
+  it("signs at once with a key renewed on a device an hour slow", async () => {
+    const from_fast_device = await make_dated_key(3_600_000);
 
-    state.server = vault_with([generated.privateKey, "OLDER"]);
+    state.server = vault_with([from_fast_device.secret, "OLDER"]);
 
     expect(await rekey()).toBe(true);
 
-    const renewed = await openpgp.readKey({
-      armoredKey: state.accepted[0],
+    const renewed_secret = state.server.previous_keys?.[0] as string;
+    const renewed = await openpgp.decryptKey({
+      privateKey: await openpgp.readPrivateKey({ armoredKey: renewed_secret }),
+      passphrase: PASSPHRASE,
     });
 
-    expect(renewed.getCreationTime().getTime()).toBe(ahead.getTime() + 1000);
+    expect(renewed.getFingerprint().toUpperCase()).toBe(state.requested[0]);
+    expect(renewed.getCreationTime().getTime()).toBeLessThanOrEqual(Date.now());
+
+    const signed = await openpgp.sign({
+      message: await openpgp.createMessage({ text: "renewed" }),
+      signingKeys: renewed,
+    });
+
+    expect(signed).toContain("BEGIN PGP MESSAGE");
+  });
+
+  it("reuses the prepared key while a key from a fast device is published", async () => {
+    const from_fast_device = await make_dated_key(3_600_000);
+
+    state.server = vault_with([from_fast_device.secret, "OLDER"]);
+    state.accepted.push(from_fast_device.public_key);
+    state.publish = "refuse";
+    await rekey();
+    await rekey();
+
+    expect(new Set(state.requested).size).toBe(1);
+    expect(pending()).toBe(state.requested[0]);
+    expect(state.server.previous_keys).toHaveLength(3);
+  });
+
+  it("prepares a new key after the server refuses the prepared one", async () => {
+    const older = await make_dated_key(-60_000);
+
+    state.server = vault_with([older.secret]);
+    state.accepted.push(older.public_key);
+    state.publish = "reject_key";
+    await rekey();
+
+    expect(pending()).toBeUndefined();
+
+    state.publish = "accept";
+
+    expect(await rekey()).toBe(true);
+    expect(new Set(state.requested).size).toBe(2);
+    expect(await fingerprints_held()).toContain(state.requested[0]);
   });
 
   it("reuses a prepared key dated slightly ahead", async () => {

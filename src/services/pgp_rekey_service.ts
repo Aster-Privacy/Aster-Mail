@@ -55,7 +55,6 @@ import {
   with_key_publish_proof,
   type KeyPublishAttempt,
 } from "@/services/crypto/key_publish_step_up";
-import { renewal_key_date } from "@/services/crypto/renewal_key_date";
 import { ignore_error } from "@/lib/ignore_error";
 import {
   MAX_PREVIOUS_KEYS,
@@ -79,6 +78,10 @@ export interface RekeyBuild {
 }
 
 type PendingRekeyState = "none" | "open" | "published" | "stale";
+
+function is_key_refusal(status: number | undefined): boolean {
+  return status === 400 || status === 422;
+}
 
 function subkey_fingerprints(key: Key): string {
   return key
@@ -108,20 +111,20 @@ async function read_published_key(): Promise<Key | null> {
 
 async function own_keys_by_fingerprint(
   vault: EncryptedVault,
-): Promise<Map<string, { created_ms: number; parts: string }>> {
+): Promise<Map<string, { age: number; parts: string }>> {
   const openpgp = await load_openpgp();
-  const own = new Map<string, { created_ms: number; parts: string }>();
+  const own = new Map<string, { age: number; parts: string }>();
+  const newest_first = [...(vault.previous_keys ?? []), vault.identity_key];
 
-  for (const armored of [vault.identity_key, ...(vault.previous_keys ?? [])]) {
+  for (const [age, armored] of newest_first.entries()) {
     if (typeof armored !== "string" || !armored.includes("PGP PRIVATE KEY"))
       continue;
     try {
       const key = await openpgp.readPrivateKey({ armoredKey: armored });
+      const fingerprint = key.getFingerprint().toUpperCase();
 
-      own.set(key.getFingerprint().toUpperCase(), {
-        created_ms: key.getCreationTime().getTime(),
-        parts: subkey_fingerprints(key),
-      });
+      if (own.has(fingerprint)) continue;
+      own.set(fingerprint, { age, parts: subkey_fingerprints(key) });
     } catch {
       continue;
     }
@@ -156,7 +159,7 @@ async function pending_rekey_state(
   if (!pending_key || !published_own) return "stale";
   if (published_own.parts !== subkey_fingerprints(published)) return "stale";
 
-  return published_own.created_ms > pending_key.created_ms ? "stale" : "open";
+  return published_own.age < pending_key.age ? "stale" : "open";
 }
 
 async function find_prepared_key(
@@ -225,7 +228,6 @@ export async function build_pgp_rekey(
     user_name,
     user_email,
     password,
-    await renewal_key_date(current_vault),
   );
 
   const deduped = ensure_previous_keys_fit([
@@ -343,7 +345,8 @@ export async function perform_pgp_rekey(
         error: published.error ?? "Failed to republish key",
         new_vault:
           !step_up_refused &&
-          (await pending_rekey_state(saved_vault)) === "stale"
+          (is_key_refusal(published.status) ||
+            (await pending_rekey_state(saved_vault)) === "stale")
             ? await clear_pending_rekey(saved_vault, password, user_id)
             : saved_vault,
         step_up_refused,

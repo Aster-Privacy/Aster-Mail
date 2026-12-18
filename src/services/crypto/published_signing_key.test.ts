@@ -130,7 +130,6 @@ beforeAll(async () => {
     "Owner",
     owner_email,
     password,
-    new Date(Date.now() - 60_000),
   );
 
   old_secret_key = original.secret_key;
