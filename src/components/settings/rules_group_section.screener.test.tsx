@@ -44,10 +44,21 @@ vi.mock("@/lib/i18n/context", async () => {
   return { use_i18n: () => ({ t: en_translate }) };
 });
 vi.mock("@/components/settings/settings_tab_bar", () => ({
-  SettingsTabBar: ({ tabs }: { tabs: { key: string; label: ReactNode }[] }) => (
+  SettingsTabBar: ({
+    active,
+    tabs,
+  }: {
+    active: string;
+    tabs: { key: string; label: ReactNode }[];
+  }) => (
     <div role="tablist">
       {tabs.map((tab) => (
-        <button key={tab.key} role="tab" type="button">
+        <button
+          key={tab.key}
+          aria-selected={tab.key === active}
+          role="tab"
+          type="button"
+        >
           {tab.label}
         </button>
       ))}
@@ -86,8 +97,15 @@ async function render() {
     root.render(<RulesGroupSection />);
   });
   await act(async () => {
-    for (let i = 0; i < 6; i++) await Promise.resolve();
+    for (let i = 0; i < 12; i++) await Promise.resolve();
   });
+}
+
+function selected_tab(): string {
+  return (
+    container.querySelector("[role='tab'][aria-selected='true']")
+      ?.textContent ?? ""
+  );
 }
 
 function tab_names(): string[] {
@@ -162,7 +180,7 @@ describe("RulesGroupSection screener tab", () => {
 
     await render();
 
-    expect(container.textContent).toContain("rules-content");
+    expect(selected_tab()).toBe("Mail rules");
     expect(container.textContent).not.toContain("screener-content");
   });
 
@@ -175,7 +193,32 @@ describe("RulesGroupSection screener tab", () => {
 
     await render();
 
-    expect(container.textContent).toContain("rules-content");
+    expect(selected_tab()).toBe("Mail rules");
+  });
+
+  it("stays on the screener tab when only the sender list fails", async () => {
+    api.get_screener_settings.mockResolvedValue({
+      status: "ok",
+      data: {
+        enabled: true,
+        screen_all_addresses: true,
+        address_ids: [],
+        undecided: "keep",
+        notify: false,
+        bypass: {
+          contacts: true,
+          sent_to: true,
+          replies: true,
+          allowlist: true,
+        },
+      },
+    });
+    api.list_held_senders.mockResolvedValue({ status: "error", message: "x" });
+    request_settings_tab("screener");
+
+    await render();
+
+    expect(selected_tab()).toBe("Screener");
   });
 
   it("opens the screener tab from a deep link when supported", async () => {

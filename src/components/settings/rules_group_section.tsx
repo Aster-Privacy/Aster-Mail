@@ -61,7 +61,8 @@ export function RulesGroupSection() {
     "rules",
   );
   const screener_missing =
-    screener.availability === "unsupported" || screener.load_error;
+    screener.availability === "unsupported" ||
+    (!screener_available && screener.load_error);
 
   useEffect(() => {
     if (active_tab === "screener" && screener_missing) {

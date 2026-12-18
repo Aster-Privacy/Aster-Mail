@@ -137,6 +137,18 @@ describe("SenderFiltersSection screener tab", () => {
     expect(container.textContent).toContain("screener-content");
   });
 
+  it("stays on the screener when only the sender list fails", async () => {
+    api.get_screener_settings.mockResolvedValue({
+      status: "ok",
+      data: SETTINGS,
+    });
+    api.list_held_senders.mockResolvedValue({ status: "error", message: "x" });
+
+    await render("screener");
+
+    expect(container.textContent).toContain("screener-content");
+  });
+
   it("falls back to Blocked when the deep-linked screener is missing", async () => {
     api.get_screener_settings.mockResolvedValue({ status: "unsupported" });
 

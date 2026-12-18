@@ -55,7 +55,8 @@ export function SenderFiltersSection({
   const screener = use_screener();
   const screener_available = screener.availability === "available";
   const screener_missing =
-    screener.availability === "unsupported" || screener.load_error;
+    screener.availability === "unsupported" ||
+    (!screener_available && screener.load_error);
 
   useEffect(() => {
     if (active_tab === "screener" && screener_missing) {
