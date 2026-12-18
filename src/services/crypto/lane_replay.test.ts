@@ -86,6 +86,17 @@ describe("lane replay record", () => {
     );
   });
 
+  it("derives one label for every spelling of the same nonce", async () => {
+    const nonce = "AQIDBAUGBwgJCgsM";
+    const label = await lane_replay_key("conv-a", nonce);
+
+    for (const spelling of [` ${nonce}`, `${nonce}\n`, "AQID BAUG\tBwgJ\r\nCgsM"]) {
+      expect(await lane_replay_key("conv-a", spelling)).toBe(label);
+    }
+
+    expect(await lane_replay_key("conv-a", "AQIDBAUGBwgJCgsN")).not.toBe(label);
+  });
+
   it("accepts a new lane and the same message again", () => {
     const first = claim_lane_replay(null, "k1", "m1", 100);
 

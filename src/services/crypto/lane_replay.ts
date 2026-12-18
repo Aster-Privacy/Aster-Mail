@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { array_to_base64 } from "./base64";
+import { array_to_base64, base64_to_array } from "./base64";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 
@@ -67,11 +67,19 @@ async function short_digest(value: string): Promise<string> {
   return array_to_base64(digest.slice(0, DIGEST_BYTES));
 }
 
+function canonical_nonce(snonce: string): string {
+  try {
+    return array_to_base64(base64_to_array(snonce));
+  } catch {
+    return snonce;
+  }
+}
+
 export function lane_replay_key(
   conversation_id: string,
   snonce: string,
 ): Promise<string> {
-  return short_digest(`${conversation_id}\n${snonce}`);
+  return short_digest(`${conversation_id}\n${canonical_nonce(snonce)}`);
 }
 
 export function lane_replay_message(message_id: string): Promise<string> {
