@@ -790,23 +790,27 @@ describe("password confirmation for a renewal", () => {
     expect(await fingerprints_held()).toContain(state.requested[0]);
   });
 
-  it("reuses a prepared key dated slightly ahead", async () => {
-    const ahead = new Date(Math.floor(Date.now() / 1000) * 1000 + 600_000);
-    const generated = await openpgp.generateKey({
-      type: "ecc",
-      curve: "ed25519Legacy",
-      userIDs: [{ name: "User", email: EMAIL }],
-      passphrase: PASSPHRASE,
-      format: "armored",
-      date: ahead,
-    });
+  it("prepares a new key when the prepared one is dated ahead", async () => {
+    const ahead = await make_dated_key(600_000);
 
-    state.server = vault_with([generated.privateKey, "OLDER"]);
+    state.server = vault_with([ahead.secret, "OLDER"], ahead.fingerprint);
     state.publish = "refuse";
     await rekey();
+
+    expect(state.requested).toHaveLength(1);
+    expect(state.requested[0]).not.toBe(ahead.fingerprint);
+    expect(pending()).toBe(state.requested[0]);
+    expect(await fingerprints_held()).toContain(ahead.fingerprint);
+  });
+
+  it("reuses a prepared key dated a few seconds ahead", async () => {
+    const ahead = await make_dated_key(30_000);
+
+    state.server = vault_with([ahead.secret, "OLDER"], ahead.fingerprint);
+    state.publish = "refuse";
     await rekey();
 
-    expect(new Set(state.requested).size).toBe(1);
-    expect(state.server.previous_keys).toHaveLength(3);
+    expect(state.requested).toEqual([ahead.fingerprint]);
+    expect(state.server.previous_keys).toHaveLength(2);
   });
 });

@@ -79,6 +79,8 @@ export interface RekeyBuild {
 
 type PendingRekeyState = "none" | "open" | "published" | "stale";
 
+const PREPARED_KEY_MAX_AHEAD_MS = 60_000;
+
 function is_key_refusal(status: number | undefined): boolean {
   return status === 400 || status === 422;
 }
@@ -181,6 +183,8 @@ async function find_prepared_key(
       if (key.getFingerprint().toUpperCase() !== fingerprint) continue;
       if (
         key.isDecrypted() ||
+        key.getCreationTime().getTime() >
+          Date.now() + PREPARED_KEY_MAX_AHEAD_MS ||
         is_known_bad_key(key) ||
         identity_addresses_missing_from_key(key, user_email, "").length > 0 ||
         (await identity_key_needs_renewal(
