@@ -77,6 +77,7 @@ function item(overrides: Partial<HeldItemData> = {}): HeldItemData {
     id: "m1",
     subject: "Your trip",
     preview: "Flights to Lisbon",
+    body: "Flights to Lisbon from 49 euros",
     sent_at: "2026-12-16T09:00:00Z",
     from_name: "Northwind Travel",
     from_email: "deals@northwind.example",

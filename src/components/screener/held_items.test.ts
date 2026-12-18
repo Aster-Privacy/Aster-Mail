@@ -88,6 +88,22 @@ describe("load_held_items", () => {
     expect(first.preview).toContain("Flights to Lisbon");
   });
 
+  it("keeps a plain text body and drops the markup", async () => {
+    mocks.list_mail_items.mockResolvedValue({ data: { items: [item("m1")] } });
+    mocks.decrypt_mail_envelope.mockResolvedValue({
+      ...envelope("Html only"),
+      body_text: "",
+      body_html:
+        '<p>Hello <b>there</b></p><img src="https://tracker.example/p.gif">',
+    });
+
+    const [first] = await load_held_items(["m1"]);
+
+    expect(first.body).toContain("Hello there");
+    expect(first.body).not.toContain("<");
+    expect(first.body).not.toContain("tracker.example");
+  });
+
   it("skips items it cannot open", async () => {
     mocks.list_mail_items.mockResolvedValue({
       data: {

@@ -38,6 +38,7 @@ export interface HeldItemData {
   id: string;
   subject: string;
   preview: string;
+  body: string;
   sent_at: string;
   from_name: string;
   from_email: string;

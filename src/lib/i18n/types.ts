@@ -10189,6 +10189,44 @@ export interface MailTranslations {
   screener_banner_body_one?: string;
   screener_banner_body_today: string;
   screener_review: string;
+  screener_title: string;
+  screener_subtitle: string;
+  screener_subtitle_one?: string;
+  screener_back_to_inbox: string;
+  screener_let_in: string;
+  screener_block: string;
+  screener_let_in_options: string;
+  screener_block_options: string;
+  screener_menu_who: string;
+  screener_menu_deliver_to: string;
+  screener_menu_their_mail: string;
+  screener_only_address: string;
+  screener_everyone_at_domain: string;
+  screener_block_completely: string;
+  screener_block_completely_hint: string;
+  screener_block_spam: string;
+  screener_block_spam_hint: string;
+  screener_waiting_days: string;
+  screener_waiting_days_one?: string;
+  screener_waiting_today: string;
+  screener_show_all: string;
+  screener_show_fewer: string;
+  screener_more_hidden: string;
+  screener_more_hidden_one?: string;
+  screener_no_preview: string;
+  screener_read_only: string;
+  screener_empty_title: string;
+  screener_empty_body: string;
+  screener_off_title: string;
+  screener_off_body: string;
+  screener_open_settings: string;
+  screener_load_failed: string;
+  screener_shortcut_let_in: string;
+  screener_shortcut_block: string;
+  screener_shortcut_move: string;
+  screener_shortcut_undo: string;
+  screener_deciding: string;
+  screener_more_choices: string;
 }
 
 export interface AuthTranslations {

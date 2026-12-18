@@ -24,7 +24,10 @@ import type { MailItem } from "@/services/api/mail";
 
 import { list_mail_items } from "@/services/api/mail";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
-import { build_body_preview } from "@/utils/preview_text";
+import { build_body_preview, clip_code_points } from "@/utils/preview_text";
+import { html_to_readable_plain_text } from "@/lib/html_text";
+
+const BODY_CAP = 20_000;
 
 export function held_item_from_envelope(
   item: MailItem,
@@ -38,6 +41,10 @@ export function held_item_from_envelope(
     id: item.id,
     subject,
     preview: build_body_preview(body_text, body_html, subject),
+    body: clip_code_points(
+      (body_text || html_to_readable_plain_text(body_html)).trim(),
+      BODY_CAP,
+    ),
     sent_at: envelope.sent_at || item.message_ts || item.created_at,
     from_name: envelope.from?.name ?? "",
     from_email: envelope.from?.email ?? "",
