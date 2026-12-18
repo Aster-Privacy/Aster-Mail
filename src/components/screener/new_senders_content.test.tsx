@@ -709,8 +709,10 @@ describe("NewSendersContent on phones", () => {
       sheet().querySelectorAll("[role='radio']"),
     ).filter((r) => r.textContent?.includes("Everyone at"));
 
+    expect(domain).toHaveLength(1);
+
     await act(async () => {
-      (domain[1] as HTMLElement).click();
+      (domain[0] as HTMLElement).click();
     });
     await act(async () => {
       (
@@ -719,7 +721,7 @@ describe("NewSendersContent on phones", () => {
         ) as HTMLElement
       ).click();
     });
-    expect(domain[1].getAttribute("aria-checked")).toBe("true");
+    expect(domain[0].getAttribute("aria-checked")).toBe("true");
 
     await act(async () => {
       in_sheet("Block").click();

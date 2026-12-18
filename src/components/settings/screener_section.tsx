@@ -381,7 +381,9 @@ export function ScreenerSection() {
 
       <IslandSection
         description={t("settings.screener_decisions_description")}
+        footer={t("settings.screener_footer")}
         icon={<ClockIcon />}
+        padding="md"
         title={t("settings.screener_decisions_title")}
       >
         {decisions.state === "loading" ? (
@@ -483,9 +485,6 @@ export function ScreenerSection() {
             )}
           </>
         )}
-        <p className="mt-3 text-[13px] leading-[18px] text-txt-muted">
-          {t("settings.screener_footer")}
-        </p>
       </IslandSection>
     </IslandSections>
   );

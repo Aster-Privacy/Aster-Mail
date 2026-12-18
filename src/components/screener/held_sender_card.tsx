@@ -531,29 +531,43 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
             <p className="truncate text-[13px] text-[var(--text-muted)]">
               {sender.address}
             </p>
-            <SheetGroups groups={let_groups} />
-            <PillButton
-              className="mt-2 min-h-11 w-full"
-              disabled={sending}
-              size="md"
-              type="button"
-              variant="filled"
-              onClick={() => from_sheet(let_in)}
-            >
-              {t("mail.screener_let_in")}
-            </PillButton>
-            <div className="my-3 h-px bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]" />
-            <SheetGroups groups={block_groups} />
-            <PillButton
-              className="mt-2 min-h-11 w-full"
-              disabled={sending}
-              size="md"
-              type="button"
-              variant="outline"
-              onClick={() => from_sheet(block)}
-            >
-              {t("mail.screener_block")}
-            </PillButton>
+            <SheetGroups
+              groups={[
+                {
+                  ...let_groups[0],
+                  on_change: (value) =>
+                    set_choices((prev) => ({
+                      ...prev,
+                      let_scope: value as ScreenerScope,
+                      block_scope: value as ScreenerScope,
+                    })),
+                },
+                let_groups[1],
+                block_groups[1],
+              ]}
+            />
+            <div className="mt-3 flex gap-2">
+              <PillButton
+                className="min-h-11 flex-1"
+                disabled={sending}
+                size="md"
+                type="button"
+                variant="filled"
+                onClick={() => from_sheet(let_in)}
+              >
+                {t("mail.screener_let_in")}
+              </PillButton>
+              <PillButton
+                className="min-h-11 flex-1"
+                disabled={sending}
+                size="md"
+                type="button"
+                variant="outline"
+                onClick={() => from_sheet(block)}
+              >
+                {t("mail.screener_block")}
+              </PillButton>
+            </div>
           </div>
         </MobileBottomSheet>
       </>
