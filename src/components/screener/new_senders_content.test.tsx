@@ -778,6 +778,26 @@ describe("NewSendersContent on phones", () => {
     expect(container.querySelectorAll("article")).toHaveLength(3);
   });
 
+  it("the toast can still undo after leaving the page", async () => {
+    await render_compact();
+
+    await act(async () => {
+      button("Let in").click();
+    });
+    await flush();
+
+    const config = toasts.show_action_toast.mock.calls[0][0];
+
+    act(() => root.unmount());
+    root = createRoot(container);
+
+    await act(async () => {
+      await config.on_undo();
+    });
+
+    expect(api.undo_screener_decision).toHaveBeenCalledWith("d1");
+  });
+
   it("does not show keyboard hints", async () => {
     await render_compact();
 

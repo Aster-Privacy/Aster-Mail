@@ -51,6 +51,7 @@ import {
   load_screener,
   undo_last_decision,
   undo_sender,
+  undo_settled_decision,
   use_screener,
   visible_senders,
   waiting_senders,
@@ -191,7 +192,11 @@ export function NewSendersContent({
           action_type: decision.kind === "let_in" ? "restore" : "spam",
           email_ids: [],
           on_undo: async () => {
-            await undo_sender(id);
+            if (get_snapshot().decided[id]?.state === "done") {
+              await undo_sender(id);
+            } else {
+              await undo_settled_decision(decision);
+            }
           },
         });
       }

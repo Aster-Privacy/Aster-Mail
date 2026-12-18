@@ -55,6 +55,7 @@ import {
   reset_screener_store,
   undo_last_decision,
   undo_sender,
+  undo_settled_decision,
   update_screener_settings,
   visible_senders,
   waiting_senders,
@@ -402,6 +403,17 @@ describe("undo", () => {
     expect(api.undo_screener_decision).toHaveBeenCalledTimes(1);
     expect(get_screener_snapshot().decided.h3).toBeUndefined();
     expect(get_screener_snapshot().decided.h1?.state).toBe("done");
+  });
+
+  it("undoes a decision that was already cleared from the queue", async () => {
+    await decide_sender("h1", { kind: "block", scope: "address" });
+    const decision = get_screener_snapshot().decided.h1;
+
+    reset_screener_store();
+
+    expect(await undo_settled_decision(decision)).toBe(true);
+    expect(api.undo_screener_decision).toHaveBeenCalledWith("d2");
+    expect(blocked.unblock_sender_by_token).toHaveBeenCalledWith("tok");
   });
 
   it("does nothing with nothing to undo", async () => {

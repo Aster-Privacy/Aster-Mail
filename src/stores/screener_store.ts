@@ -423,6 +423,28 @@ export async function undo_sender(id: string): Promise<boolean> {
   return true;
 }
 
+export async function undo_settled_decision(
+  decision: PendingDecision,
+): Promise<boolean> {
+  if (!decision.decision_id) return false;
+
+  const result = await undo_screener_decision(decision.decision_id);
+
+  if (result.status !== "ok") {
+    show_toast(translations().mail.screener_undo_failed, "error");
+
+    return false;
+  }
+
+  if (decision.blocked_token) {
+    await unblock_sender_by_token(decision.blocked_token).catch(() => null);
+  }
+
+  await load_screener({ force: true });
+
+  return true;
+}
+
 export function undo_last_decision(): Promise<boolean> {
   const last = [...snapshot.last_decided_ids]
     .reverse()
