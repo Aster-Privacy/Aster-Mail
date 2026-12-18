@@ -89,7 +89,10 @@ import { PriorityBadge } from "@/components/email/priority_badge";
 import { priority_from_headers } from "@/services/mail_priority";
 import { VerifiedSenderBadge } from "@/components/email/verified_sender_badge";
 import { EmailAuthIndicator } from "@/components/email/email_auth_indicator";
-import { SenderIdentityNotice } from "@/components/email/banners/sender_identity_notice";
+import {
+  SenderIdentityMark,
+  SenderIdentityNotice,
+} from "@/components/email/banners/sender_identity_notice";
 import { SenderTrustBanner } from "@/components/email/banners/sender_trust_banner";
 import { RepeatedDeliveryNotice } from "@/components/email/banners/repeated_delivery_notice";
 import { summarize_email_authentication } from "@/utils/email_authentication";
@@ -482,6 +485,7 @@ export function ThreadMessageBlock(
                 {name}
               </SenderProfileTrigger>
             )}
+            <SenderIdentityMark message={message} />
             {!is_own_message && !sender_trust?.warning && !marks_hidden && (
               <OfficialBadge className="flex-shrink-0" sender={message} />
             )}

@@ -28,6 +28,11 @@ import {
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
   get_message_sender_identity,
   subscribe_message_sender_identity,
 } from "@/services/crypto/ratchet_verification_status";
@@ -62,51 +67,89 @@ interface SenderIdentityNoticeProps {
   className?: string;
 }
 
-export function SenderIdentityNotice({
-  message,
-  className = "mx-4 mt-2 mb-3",
-}: SenderIdentityNoticeProps) {
-  const { t } = use_i18n();
+function use_sender_identity_kind(
+  message: NoticeMessage,
+): SenderIdentityNoticeKind | undefined {
   const live = useSyncExternalStore(
     subscribe_message_sender_identity,
     live_sender_identity_reader(message.id),
     no_live_sender_identity,
   );
-  const kind = sender_identity_notice_kind(message.sender_identity, live);
 
-  if (!kind) return null;
+  return sender_identity_notice_kind(message.sender_identity, live);
+}
 
-  const mismatch = kind === "mismatch";
-  const Icon = mismatch ? ShieldExclamationIcon : InformationCircleIcon;
+interface SenderIdentityMarkProps {
+  message: NoticeMessage;
+  className?: string;
+}
+
+export function SenderIdentityMark({
+  message,
+  className = "",
+}: SenderIdentityMarkProps) {
+  const { t } = use_i18n();
+  const kind = use_sender_identity_kind(message);
+
+  if (kind !== "unverified") return null;
+
+  const explanation = t("mail.sender_identity_unverified");
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          aria-label={explanation}
+          className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-txt-muted transition-colors hover:text-txt-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 data-[state=open]:text-txt-primary ${className}`}
+          data-sender-identity={kind}
+          data-testid="message-sender-identity-mark"
+          title={explanation}
+          type="button"
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          <InformationCircleIcon aria-hidden="true" className="h-4 w-4" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        className="w-72 max-w-[calc(100vw-2rem)] p-3"
+        collisionPadding={12}
+        side="bottom"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        <p className="text-[13px] leading-snug text-txt-secondary" role="status">
+          {explanation}
+        </p>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+export function SenderIdentityNotice({
+  message,
+  className = "mx-4 mt-2 mb-3",
+}: SenderIdentityNoticeProps) {
+  const { t } = use_i18n();
+  const kind = use_sender_identity_kind(message);
+
+  if (kind !== "mismatch") return null;
 
   return (
     <div
-      className={`flex items-start gap-2 rounded-xl border px-3 py-2 ${
-        mismatch ? "" : "border-edge-secondary bg-surf-secondary"
-      } ${className}`}
+      className={`flex items-start gap-1.5 text-xs leading-5 ${className}`}
       data-sender-identity={kind}
       data-testid="message-sender-identity-notice"
       role="status"
-      style={
-        mismatch
-          ? {
-              backgroundColor: "var(--cat-amber-soft)",
-              borderColor: "var(--cat-amber-border)",
-            }
-          : undefined
-      }
     >
-      <Icon
+      <ShieldExclamationIcon
         aria-hidden="true"
-        className={`mt-0.5 h-4 w-4 flex-shrink-0 ${mismatch ? "" : "text-txt-muted"}`}
-        style={mismatch ? { color: "var(--cat-amber-fg)" } : undefined}
+        className="mt-[3px] h-3.5 w-3.5 flex-shrink-0"
+        style={{ color: "var(--cat-amber-fg)" }}
       />
-      <p className="min-w-0 flex-1 text-[13px] leading-snug text-txt-secondary">
-        {t(
-          mismatch
-            ? "mail.sender_identity_mismatch"
-            : "mail.sender_identity_unverified",
-        )}
+      <p className="min-w-0 flex-1 text-txt-secondary">
+        {t("mail.sender_identity_mismatch")}
       </p>
     </div>
   );
