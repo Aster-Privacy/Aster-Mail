@@ -26,6 +26,7 @@ import {
   draft_from_record,
   draft_to_input,
   empty_draft,
+  find_conflict,
   format_ttl_parts,
   is_private_ipv4,
   is_private_ipv6,
@@ -37,6 +38,9 @@ import {
   parse_ipv6,
   record_content,
   server_error_key,
+  sort_records,
+  to_ascii_name,
+  valid_caa_value,
   validate_draft,
   type PurchasedDnsDraft,
 } from "./purchased_dns_validation";
@@ -86,7 +90,8 @@ describe("normalize_host", () => {
     expect(normalize_host("-bad", DOMAIN)).toBeNull();
     expect(normalize_host("bad-", DOMAIN)).toBeNull();
     expect(normalize_host("sp ace", DOMAIN)).toBeNull();
-    expect(normalize_host("café", DOMAIN)).toBeNull();
+    expect(normalize_host("caf é", DOMAIN)).toBeNull();
+    expect(normalize_host("ü/x", DOMAIN)).toBeNull();
     expect(normalize_host("a".repeat(64), DOMAIN)).toBeNull();
     expect(normalize_host("a".repeat(301), DOMAIN)).toBeNull();
     expect(normalize_host(Array(64).fill("abc").join("."), DOMAIN)).toBeNull();
@@ -539,5 +544,197 @@ describe("load_error_key", () => {
     expect(load_error_key(429)).toBe(
       "settings.purchased_dns_error_rate_limited",
     );
+  });
+});
+
+describe("internationalized names", () => {
+  it("converts Unicode labels to punycode", () => {
+    expect(to_ascii_name("café")).toBe("xn--caf-dma");
+    expect(to_ascii_name("*.bücher")).toBe("*.xn--bcher-kva");
+    expect(to_ascii_name("www")).toBe("www");
+    expect(to_ascii_name("ü/x")).toBeNull();
+    expect(normalize_host("Café", DOMAIN)).toBe("xn--caf-dma");
+    expect(normalize_host("café.example.org", DOMAIN)).toBe("xn--caf-dma");
+  });
+
+  it("accepts and normalizes Unicode targets", () => {
+    expect(
+      validate_draft(
+        draft({ type: "CNAME", host: "shop", value: "bücher.de" }),
+        DOMAIN,
+      ),
+    ).toBeNull();
+    expect(
+      draft_to_input(
+        draft({ type: "CNAME", host: "shop", value: "Bücher.de." }),
+        DOMAIN,
+      ).value,
+    ).toBe("xn--bcher-kva.de");
+  });
+
+  it("rejects a CNAME to its own name with a trailing dot", () => {
+    expect(
+      validate_draft(
+        draft({ type: "CNAME", host: "www", value: "WWW.example.org." }),
+        "example.org.",
+      )?.key,
+    ).toBe("settings.purchased_dns_error_cname_self");
+  });
+});
+
+describe("CAA values by tag", () => {
+  it("matches the server rules for issue and issuewild", () => {
+    expect(valid_caa_value("issue", "letsencrypt.org")).toBe(true);
+    expect(valid_caa_value("issue", ";")).toBe(true);
+    expect(valid_caa_value("issuewild", "ca.example; account=1")).toBe(true);
+    expect(valid_caa_value("issue", "not a domain")).toBe(false);
+    expect(valid_caa_value("issue", "localhost")).toBe(false);
+  });
+
+  it("matches the server rules for iodef", () => {
+    expect(valid_caa_value("iodef", "mailto:security@example.com")).toBe(true);
+    expect(valid_caa_value("iodef", "https://report.example.com/caa")).toBe(
+      true,
+    );
+    expect(valid_caa_value("iodef", "http://example.com")).toBe(true);
+    expect(valid_caa_value("iodef", "security@example.com")).toBe(false);
+    expect(valid_caa_value("iodef", "mailto:@example.com")).toBe(false);
+    expect(valid_caa_value("iodef", "ftp://example.com")).toBe(false);
+  });
+
+  it("reports a bad value through validate_draft", () => {
+    expect(
+      validate_draft(
+        draft({ type: "CAA", host: "", tag: "iodef", value: "nope" }),
+        DOMAIN,
+      )?.key,
+    ).toBe("settings.purchased_dns_error_caa_value");
+  });
+});
+
+describe("find_conflict", () => {
+  const records = [
+    record({ id: "a1", type: "A", host: "www", value: "93.184.216.34" }),
+    record({ id: "c1", type: "CNAME", host: "blog", value: "host.net" }),
+    record({
+      id: "m1",
+      type: "MX",
+      host: "mail",
+      value: "mx.host.net",
+      priority: 10,
+    }),
+    record({ id: "t1", type: "TXT", host: "@", value: '"hello"' }),
+    record({
+      id: "x1",
+      type: "AAAA",
+      host: "v6",
+      value: "2001:db8:0:0:0:0:0:1",
+    }),
+  ];
+
+  it("finds duplicates the server would reject", () => {
+    expect(
+      find_conflict(
+        draft({ type: "A", host: "WWW", value: "93.184.216.34" }),
+        records,
+        DOMAIN,
+        null,
+      )?.key,
+    ).toBe("settings.purchased_dns_error_duplicate");
+    expect(
+      find_conflict(
+        draft({ type: "TXT", host: "@", value: "hello" }),
+        records,
+        DOMAIN,
+        null,
+      )?.key,
+    ).toBe("settings.purchased_dns_error_duplicate");
+    expect(
+      find_conflict(
+        draft({ type: "MX", host: "mail", value: "MX.host.net.", priority: "10" }),
+        records,
+        DOMAIN,
+        null,
+      )?.key,
+    ).toBe("settings.purchased_dns_error_duplicate");
+    expect(
+      find_conflict(
+        draft({ type: "AAAA", host: "v6", value: "2001:db8::1" }),
+        records,
+        DOMAIN,
+        null,
+      )?.key,
+    ).toBe("settings.purchased_dns_error_duplicate");
+  });
+
+  it("allows records that differ in value or priority", () => {
+    expect(
+      find_conflict(
+        draft({ type: "A", host: "www", value: "93.184.216.35" }),
+        records,
+        DOMAIN,
+        null,
+      ),
+    ).toBeNull();
+    expect(
+      find_conflict(
+        draft({ type: "MX", host: "mail", value: "mx.host.net", priority: "20" }),
+        records,
+        DOMAIN,
+        null,
+      ),
+    ).toBeNull();
+  });
+
+  it("blocks CNAME sharing a name with any other record", () => {
+    expect(
+      find_conflict(
+        draft({ type: "A", host: "blog", value: "93.184.216.34" }),
+        records,
+        DOMAIN,
+        null,
+      )?.key,
+    ).toBe("settings.purchased_dns_error_cname_conflict");
+    expect(
+      find_conflict(
+        draft({ type: "CNAME", host: "www", value: "other.net" }),
+        records,
+        DOMAIN,
+        null,
+      )?.key,
+    ).toBe("settings.purchased_dns_error_cname_conflict");
+  });
+
+  it("ignores the record being edited", () => {
+    expect(
+      find_conflict(
+        draft({ type: "A", host: "www", value: "93.184.216.34" }),
+        records,
+        DOMAIN,
+        "a1",
+      ),
+    ).toBeNull();
+    expect(
+      find_conflict(
+        draft({ type: "CNAME", host: "blog", value: "elsewhere.net" }),
+        records,
+        DOMAIN,
+        "c1",
+      ),
+    ).toBeNull();
+  });
+});
+
+describe("sort_records", () => {
+  it("orders by type, then host with the apex first, managed last", () => {
+    const sorted = sort_records([
+      record({ id: "p", type: "A", host: "@", protected: true }),
+      record({ id: "t", type: "TXT", host: "@", value: "x" }),
+      record({ id: "w", type: "A", host: "www" }),
+      record({ id: "r", type: "A", host: "@" }),
+      record({ id: "c", type: "CNAME", host: "blog", value: "h.net" }),
+    ]);
+
+    expect(sorted.map((r) => r.id)).toEqual(["r", "w", "c", "t", "p"]);
   });
 });

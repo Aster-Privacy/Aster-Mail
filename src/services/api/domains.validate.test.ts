@@ -23,7 +23,8 @@ vi.mock("./client", () => ({
   api_client: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
 }));
 
-const { validate_domain_name } = await import("./domains");
+const { validate_domain_name, normalize_domain_input } =
+  await import("./domains");
 
 describe("validate_domain_name www prefix", () => {
   it("rejects a leading www label with the specific key", () => {
@@ -49,5 +50,32 @@ describe("validate_domain_name www prefix", () => {
     ]) {
       expect(validate_domain_name(domain).valid, domain).toBe(true);
     }
+  });
+});
+
+describe("normalize_domain_input", () => {
+  it("accepts a domain typed with or without a web address prefix", () => {
+    for (const input of [
+      "harborandpine.com",
+      "https://harborandpine.com",
+      "http://harborandpine.com/",
+      "HTTPS://www.HarborAndPine.com/contact?x=1#top",
+      "www.harborandpine.com",
+      "  harborandpine.com.  ",
+      "harborandpine.com:443",
+    ]) {
+      const domain = normalize_domain_input(input);
+
+      expect(domain, input).toBe("harborandpine.com");
+      expect(validate_domain_name(domain).valid, input).toBe(true);
+    }
+  });
+
+  it("keeps subdomains and names that only start with www letters", () => {
+    expect(normalize_domain_input("https://mail.example.co.uk")).toBe(
+      "mail.example.co.uk",
+    );
+    expect(normalize_domain_input("wwwexample.com")).toBe("wwwexample.com");
+    expect(normalize_domain_input("www.com")).toBe("www.com");
   });
 });

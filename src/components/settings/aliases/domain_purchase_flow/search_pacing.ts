@@ -28,10 +28,7 @@ export const SEARCH_SHORT_RETRY_MAX_SECS = 2;
 export const DOMAIN_SEARCH_RATE_LIMITED = "DOMAIN_SEARCH_RATE_LIMITED";
 
 export type search_failure_kind =
-  | "throttled"
-  | "slow_down"
-  | "not_released"
-  | "failed";
+  "throttled" | "slow_down" | "not_released" | "invalid" | "failed";
 
 export interface search_failure_response {
   code?: string;
@@ -80,6 +77,13 @@ export function classify_search_failure(
       : "slow_down";
   }
   if (response.code === "NOT_FOUND") return "not_released";
+  if (
+    response.code === "VALIDATION_ERROR" ||
+    response.code === "INVALID_INPUT" ||
+    response.server_code === "VALIDATION_ERROR"
+  ) {
+    return "invalid";
+  }
 
   return "failed";
 }

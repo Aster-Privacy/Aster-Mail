@@ -21,6 +21,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
 
 import { DomainsSection } from "./domains_section";
 
@@ -37,9 +38,7 @@ vi.mock("@/services/api/billing", () => ({
 }));
 
 vi.mock("@/services/api/client/helpers", async (import_original) => ({
-  ...(await import_original<
-    typeof import("@/services/api/client/helpers")
-  >()),
+  ...(await import_original<typeof import("@/services/api/client/helpers")>()),
   is_tauri_env: () => false,
 }));
 
@@ -95,11 +94,9 @@ vi.mock("@/components/settings/aliases/alias_form", () => ({
 vi.mock("@/components/settings/aliases/domain_setup_wizard", () => ({
   DomainSetupWizard: () => null,
 }));
-vi.mock("@/components/settings/aliases/domain_purchase_modal", () => ({
-  DomainPurchaseModal: () => null,
-}));
 vi.mock("@/components/settings/aliases/domain_card_v2", () => ({
-  DomainCardV2: () => null,
+  DomainCardV2: ({ domain }: { domain: { domain_name: string } }) =>
+    domain.domain_name,
 }));
 vi.mock("@/components/settings/aliases/domain_delete_modal", () => ({
   DomainDeleteModal: () => null,
@@ -109,9 +106,6 @@ vi.mock("@/components/settings/aliases/purchased_dns_editor", () => ({
 }));
 vi.mock("@/components/modals/confirmation_modal", () => ({
   ConfirmationModal: () => null,
-}));
-vi.mock("@/components/settings/aliases/purchased_domain_manage_modal", () => ({
-  PurchasedDomainManageModal: () => null,
 }));
 
 declare global {
@@ -156,38 +150,26 @@ describe("domains section loading state", () => {
     container.remove();
   });
 
-  it("shows a loading box in both sections instead of the empty states", async () => {
+  it("shows one loading box instead of any empty state", async () => {
     mocked_list.mockReturnValue(new Promise(() => {}));
 
     await act(async () => {
-      root.render(<DomainsSection />);
+      root.render(
+        <MemoryRouter initialEntries={["/settings/domains"]}>
+          <DomainsSection />
+        </MemoryRouter>,
+      );
     });
 
-    expect(loading_boxes()).toHaveLength(2);
+    expect(loading_boxes()).toHaveLength(1);
+    expect(loading_boxes()[0].textContent).toBe("settings.no_domains_yet");
+    expect(
+      loading_boxes()[0].querySelector(".aster_island_empty"),
+    ).not.toBeNull();
     expect(visible_text()).not.toContain("settings.no_domains_yet");
-    expect(visible_text()).not.toContain(
-      "settings.domain_purchase_purchased_empty",
-    );
   });
 
-  it("keeps each loading box the same shape as the empty state it replaces", async () => {
-    mocked_list.mockReturnValue(new Promise(() => {}));
-
-    await act(async () => {
-      root.render(<DomainsSection />);
-    });
-
-    const [domains_box, purchased_box] = Array.from(loading_boxes());
-
-    expect(domains_box.textContent).toBe("settings.no_domains_yet");
-    expect(purchased_box.textContent).toBe(
-      "settings.domain_purchase_purchased_empty",
-    );
-    expect(domains_box.querySelector(".aster_island_empty")).not.toBeNull();
-    expect(purchased_box.querySelector(".aster_island_empty")).not.toBeNull();
-  });
-
-  it("swaps each loading box for its empty state once its data arrives", async () => {
+  it("keeps loading until both lists arrive, then shows a single empty state", async () => {
     let resolve_orders: (value: unknown) => void = () => {};
 
     mocked_list.mockReturnValue(
@@ -197,28 +179,93 @@ describe("domains section loading state", () => {
     );
 
     await act(async () => {
-      root.render(<DomainsSection />);
+      root.render(
+        <MemoryRouter initialEntries={["/settings/domains"]}>
+          <DomainsSection />
+        </MemoryRouter>,
+      );
     });
 
     hook_state.domains_loading = false;
     await act(async () => {
-      root.render(<DomainsSection />);
+      root.render(
+        <MemoryRouter initialEntries={["/settings/domains"]}>
+          <DomainsSection />
+        </MemoryRouter>,
+      );
     });
 
     expect(loading_boxes()).toHaveLength(1);
-    expect(visible_text()).toContain("settings.no_domains_yet");
-    expect(visible_text()).not.toContain(
-      "settings.domain_purchase_purchased_empty",
-    );
+    expect(visible_text()).not.toContain("settings.no_domains_yet");
 
     await act(async () => {
       resolve_orders({ data: { orders: [] } });
     });
 
     expect(loading_boxes()).toHaveLength(0);
-    expect(visible_text()).toContain(
+    expect(visible_text()).toContain("settings.no_domains_yet");
+    expect(visible_text()).not.toContain(
       "settings.domain_purchase_purchased_empty",
     );
+    expect(visible_text()).not.toContain(
+      "settings.domain_purchase_purchased_label",
+    );
+  });
+
+  it("shows one way to buy and one way to add while the list is empty", async () => {
+    mocked_list.mockResolvedValue({ data: { orders: [] } } as never);
+    hook_state.domains_loading = false;
+
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={["/settings/domains"]}>
+          <DomainsSection />
+        </MemoryRouter>,
+      );
+    });
+
+    const labels = Array.from(container.querySelectorAll("button")).map(
+      (button) => button.textContent,
+    );
+
+    expect(labels).toContain("common.search");
+    expect(labels).not.toContain("settings.domain_purchase_title");
+    expect(labels).toContain("settings.add_domain_you_own");
+    expect(labels).not.toContain("settings.buy_new_domain");
+  });
+
+  it("lists a bought domain once, under purchased domains", async () => {
+    mocked_list.mockResolvedValue({
+      data: {
+        orders: [
+          {
+            id: "order_1",
+            domain: "example.org",
+            order_type: "registration",
+            status: "complete",
+            expires_at: null,
+          },
+        ],
+      },
+    } as never);
+    hook_state.domains_loading = false;
+    hook_state.domains = [
+      { id: "d_1", domain_name: "example.org", purchased: true },
+    ] as never;
+
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={["/settings/domains"]}>
+          <DomainsSection />
+        </MemoryRouter>,
+      );
+    });
+
+    expect(visible_text().split("example.org").length - 1).toBe(1);
+    expect(visible_text()).toContain(
+      "settings.domain_purchase_purchased_label",
+    );
+    expect(visible_text()).not.toContain("settings.no_domains_yet");
   });
 
   it("never shows the purchased empty state before the first response", async () => {
@@ -233,7 +280,11 @@ describe("domains section loading state", () => {
     hook_state.domains_loading = false;
 
     act(() => {
-      root.render(<DomainsSection />);
+      root.render(
+        <MemoryRouter initialEntries={["/settings/domains"]}>
+          <DomainsSection />
+        </MemoryRouter>,
+      );
     });
     seen_empty_before_response.push(
       visible_text().includes("settings.domain_purchase_purchased_empty"),

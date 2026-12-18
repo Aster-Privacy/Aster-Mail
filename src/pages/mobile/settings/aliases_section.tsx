@@ -54,7 +54,7 @@ import { prompt_alias_limit_upgrade } from "@/components/settings/aliases/featur
 import { AliasUsageMeter } from "@/components/settings/aliases/alias_usage_meter";
 import { RecentlyDeletedAliasesSection } from "@/components/settings/aliases/recently_deleted_aliases_section";
 import { DomainSetupWizard } from "@/components/settings/aliases_section";
-import { DomainPurchaseModal } from "@/components/settings/aliases/domain_purchase_modal";
+import { DomainPurchasePage } from "@/components/settings/aliases/domain_purchase_flow/page";
 import {
   cancel_domain_order,
   get_dns_records,
@@ -366,6 +366,54 @@ export function AliasesSection({
 
   const total_count = hook.alias_counts?.count ?? hook.aliases.length;
   const max_count = hook.alias_counts?.max ?? hook.max_aliases;
+
+  const close_purchase = () => {
+    set_purchase_open(false);
+    set_purchase_order_id(null);
+    set_purchase_initial_query(null);
+    try {
+      const url = new URL(window.location.href);
+
+      if (url.searchParams.has("domain_order")) {
+        url.searchParams.delete("domain_order");
+        window.history.replaceState({}, "", url.toString());
+      }
+    } catch (caught) {
+      ignore_error(
+        "pages/mobile/settings/aliases_section:handle_page_change",
+        caught,
+      );
+    }
+  };
+
+  if (purchase_open) {
+    return (
+      <div className="flex h-full flex-col">
+        <SettingsHeader
+          on_back={close_purchase}
+          on_close={on_close}
+          title={t("settings.domain_purchase_title")}
+        />
+        <div className="flex-1 overflow-y-auto pb-8">
+          <div className="px-4 pt-4">
+            <DomainPurchasePage
+              hide_header
+              initial_order_id={purchase_order_id}
+              initial_query={purchase_initial_query}
+              on_close={close_purchase}
+              on_create_address={() => {
+                set_purchase_open(false);
+                set_purchase_order_id(null);
+                set_purchase_initial_query(null);
+                hook.set_show_create_alias_modal(true);
+              }}
+              on_purchased={hook.load_domains}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -1214,37 +1262,6 @@ export function AliasesSection({
         on_close={hook.handle_wizard_close}
         on_domain_added={hook.handle_domain_added}
         on_domains_changed={hook.load_domains}
-      />
-
-      <DomainPurchaseModal
-        initial_order_id={purchase_order_id}
-        initial_query={purchase_initial_query}
-        is_open={purchase_open}
-        on_close={() => {
-          set_purchase_open(false);
-          set_purchase_order_id(null);
-          set_purchase_initial_query(null);
-          try {
-            const url = new URL(window.location.href);
-
-            if (url.searchParams.has("domain_order")) {
-              url.searchParams.delete("domain_order");
-              window.history.replaceState({}, "", url.toString());
-            }
-          } catch (caught) {
-            ignore_error(
-              "pages/mobile/settings/aliases_section:handle_page_change",
-              caught,
-            );
-          }
-        }}
-        on_create_address={() => {
-          set_purchase_open(false);
-          set_purchase_order_id(null);
-          set_purchase_initial_query(null);
-          hook.set_show_create_alias_modal(true);
-        }}
-        on_purchased={hook.load_domains}
       />
 
       <ConfirmationModal

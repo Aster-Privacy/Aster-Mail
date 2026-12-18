@@ -18,15 +18,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { PurchasedDnsResponse } from "@/services/api/domains";
 
-import {
-  type ReactNode,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   PlusIcon,
   GlobeAltIcon,
@@ -42,6 +36,7 @@ import {
   IslandSections,
   IslandStack,
   PillButton,
+  SettingNote,
 } from "@aster/ui";
 
 import { show_toast } from "@/components/toast/simple_toast";
@@ -49,27 +44,20 @@ import { use_i18n } from "@/lib/i18n/context";
 import {
   cancel_domain_order,
   list_domain_orders,
-  renew_domain_order,
   type DomainOrder,
 } from "@/services/api/domains";
-import { TURNSTILE_SITE_KEY } from "@/components/auth/turnstile_widget";
 import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { InfoPopover } from "@/components/ui/info_popover";
 import { use_aliases } from "@/components/settings/hooks/use_aliases";
 import { CreateAliasModal } from "@/components/settings/aliases/alias_form";
 import { DomainSetupWizard } from "@/components/settings/aliases/domain_setup_wizard";
-import { DomainPurchaseModal } from "@/components/settings/aliases/domain_purchase_modal";
+import { DomainPurchasePage } from "@/components/settings/aliases/domain_purchase_flow/page";
 import { DomainCardV2 } from "@/components/settings/aliases/domain_card_v2";
 import { DomainDeleteModal } from "@/components/settings/aliases/domain_delete_modal";
-import { PurchasedDomainManageModal } from "@/components/settings/aliases/purchased_domain_manage_modal";
-import { PurchasedDnsEditor } from "@/components/settings/aliases/purchased_dns_editor";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
-import { checked_payment_url } from "@/lib/payment_url";
-import { open_payment_url } from "@/services/api/billing";
-import { is_tauri_env } from "@/services/api/client/helpers";
 import { ignore_error } from "@/lib/ignore_error";
-import { app_locale, get_display_time_zone } from "@/utils/date_format";
+import { format_registry_day } from "@/components/settings/aliases/registry_date";
 
 function IslandEmptyLoading({
   icon,
@@ -100,24 +88,86 @@ function IslandEmptyLoading({
   );
 }
 
-export function DomainsSection() {
+export const BUY_DOMAIN_PATH = "/domains";
+
+const PURCHASE_FLAG_KEY = "alias_domains_purchase_open";
+
+function take_purchase_flag(): boolean {
+  try {
+    const set = sessionStorage.getItem(PURCHASE_FLAG_KEY) === "1";
+
+    if (set) sessionStorage.removeItem(PURCHASE_FLAG_KEY);
+
+    return set;
+  } catch {
+    return false;
+  }
+}
+
+type purchase_route_state = {
+  domain_purchase_pushed?: boolean;
+  open_create_address?: boolean;
+  open_add_domain?: boolean;
+  open_domain_setup?: string;
+} & Record<string, unknown>;
+
+export function DomainsSection({
+  use_route = true,
+}: { use_route?: boolean } = {}) {
   const { t } = use_i18n();
   const hook = use_aliases();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const route_state = (location.state ?? null) as purchase_route_state | null;
+  const route_location_ref = useRef(location);
 
-  const [purchase_open, set_purchase_open_state] = useState(() => {
+  route_location_ref.current = location;
+
+  const [purchase_open_state, set_purchase_open_state] = useState(() => {
+    if (use_route) return false;
     try {
-      return sessionStorage.getItem("alias_domains_purchase_open") === "1";
+      return sessionStorage.getItem(PURCHASE_FLAG_KEY) === "1";
     } catch {
       return false;
     }
   });
+  const purchase_open = use_route ? false : purchase_open_state;
+  const open_purchase_route = (search: string, replace: boolean) => {
+    navigate(`${BUY_DOMAIN_PATH}${search}`, {
+      replace,
+      state: replace ? null : { domain_purchase_pushed: true },
+    });
+  };
+  const purchase_search = (params: Record<string, string | null>) => {
+    const search = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+      if (value) search.set(key, value);
+    });
+    const text = search.toString();
+
+    return text ? `?${text}` : "";
+  };
   const set_purchase_open = (open: boolean) => {
+    if (use_route) {
+      try {
+        sessionStorage.removeItem(PURCHASE_FLAG_KEY);
+      } catch (caught) {
+        ignore_error(
+          "components/settings/domains_section:clear_purchase_flag",
+          caught,
+        );
+      }
+      if (open) open_purchase_route("", false);
+
+      return;
+    }
     set_purchase_open_state(open);
     try {
       if (open) {
-        sessionStorage.setItem("alias_domains_purchase_open", "1");
+        sessionStorage.setItem(PURCHASE_FLAG_KEY, "1");
       } else {
-        sessionStorage.removeItem("alias_domains_purchase_open");
+        sessionStorage.removeItem(PURCHASE_FLAG_KEY);
       }
     } catch (caught) {
       ignore_error(
@@ -148,9 +198,14 @@ export function DomainsSection() {
     }
   };
   const close_purchase = () => {
-    set_purchase_open(false);
     set_purchase_order_id(null);
     set_purchase_initial_query(null);
+    if (use_route) {
+      set_purchase_open(false);
+
+      return;
+    }
+    set_purchase_open(false);
     clear_purchase_url_param();
   };
   const [search_query, set_search_query] = useState("");
@@ -158,29 +213,16 @@ export function DomainsSection() {
   const [purchased_loaded, set_purchased_loaded] = useState(false);
   const [purchased_load_failed, set_purchased_load_failed] = useState(false);
   const [purchased_reload, set_purchased_reload] = useState(0);
-  const pending_desktop_renew_ref = useRef(false);
-  const [renewing_order_id, set_renewing_order_id] = useState<string | null>(
-    null,
-  );
   const [cancelling_order_id, set_cancelling_order_id] = useState<
     string | null
   >(null);
   const [pending_cancel_order_id, set_pending_cancel_order_id] = useState<
     string | null
   >(null);
-  const [renew_errors, set_renew_errors] = useState<Record<string, string>>({});
-  const [renew_captcha_order_id, set_renew_captcha_order_id] = useState<
-    string | null
-  >(null);
-  const [manage_order_id, set_manage_order_id] = useState<string | null>(null);
-  const manage_order =
-    purchased_orders.find((order) => order.id === manage_order_id) ?? null;
-  const [dns_editor, set_dns_editor] = useState<{
-    order_id: string;
-    initial: PurchasedDnsResponse;
-  } | null>(null);
-  const dns_order =
-    purchased_orders.find((order) => order.id === dns_editor?.order_id) ?? null;
+  const open_manage = (order_id: string) =>
+    navigate(`/domains/manage/${encodeURIComponent(order_id)}`, {
+      state: { domain_purchase_pushed: true },
+    });
 
   useEffect(() => {
     if (purchase_open) return;
@@ -221,29 +263,9 @@ export function DomainsSection() {
   }, [purchase_open, purchased_reload]);
 
   useEffect(() => {
-    if (!is_tauri_env()) return;
-    let cancelled = false;
-    const handle_focus = async () => {
-      if (!pending_desktop_renew_ref.current) return;
-      pending_desktop_renew_ref.current = false;
-      for (let attempt = 0; attempt < 6 && !cancelled; attempt += 1) {
-        set_purchased_reload((value) => value + 1);
-        await new Promise((resolve) =>
-          setTimeout(resolve, attempt === 0 ? 1500 : 3000),
-        );
-      }
-    };
-
-    window.addEventListener("focus", handle_focus);
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener("focus", handle_focus);
-    };
-  }, []);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(
+      use_route ? route_location_ref.current.search : window.location.search,
+    );
     const url_order_id = params.get("domain_order");
     let stashed_order_id: string | null = null;
 
@@ -289,7 +311,18 @@ export function DomainsSection() {
 
     const order_id = url_order_id ?? stashed_order_id;
 
-    if (!order_id) return;
+    if (!order_id) {
+      if (use_route && take_purchase_flag()) {
+        open_purchase_route("", true);
+      }
+
+      return;
+    }
+    if (use_route) {
+      open_purchase_route(purchase_search({ domain_order: order_id }), true);
+
+      return;
+    }
     if (!url_order_id) {
       try {
         const url = new URL(window.location.href);
@@ -308,7 +341,7 @@ export function DomainsSection() {
   }, []);
 
   useEffect(() => {
-    if (!purchase_open) return;
+    if (use_route || !purchase_open) return;
     window.history.pushState({ aster_domain_purchase: true }, "");
     const handle_pop = () => {
       close_purchase();
@@ -317,7 +350,66 @@ export function DomainsSection() {
     window.addEventListener("popstate", handle_pop);
 
     return () => window.removeEventListener("popstate", handle_pop);
-  }, [purchase_open]);
+  }, [purchase_open, use_route]);
+
+  const owned_domain_count = hook.domains.filter(
+    (domain) => !domain.purchased && !domain.is_shared,
+  ).length;
+  const at_domain_limit =
+    !hook.domains_loading &&
+    hook.max_domains > 0 &&
+    owned_domain_count >= hook.max_domains;
+  const [limit_notice_open, set_limit_notice_open] = useState(false);
+  const open_billing_settings = () =>
+    window.dispatchEvent(
+      new CustomEvent("navigate-settings", { detail: "billing" }),
+    );
+  const request_add_domain = () => {
+    if (hook.max_domains === 0) return;
+    if (at_domain_limit) {
+      set_limit_notice_open(true);
+
+      return;
+    }
+    hook.handle_open_add_domain();
+  };
+
+  useEffect(() => {
+    if (!use_route || !route_state?.open_create_address) return;
+    const current = route_location_ref.current;
+
+    hook.set_show_create_alias_modal(true);
+    navigate(`${current.pathname}${current.search}`, {
+      replace: true,
+      state: null,
+    });
+  }, [use_route, route_state?.open_create_address]);
+
+  useEffect(() => {
+    if (!use_route || !route_state?.open_add_domain) return;
+    if (hook.domains_loading) return;
+    const current = route_location_ref.current;
+
+    request_add_domain();
+    navigate(`${current.pathname}${current.search}`, {
+      replace: true,
+      state: null,
+    });
+  }, [use_route, route_state?.open_add_domain, hook.domains_loading]);
+
+  const setup_target = use_route ? route_state?.open_domain_setup : undefined;
+
+  useEffect(() => {
+    if (!setup_target || hook.domains_loading) return;
+    const current = route_location_ref.current;
+    const target = hook.domains.find((domain) => domain.id === setup_target);
+
+    navigate(`${current.pathname}${current.search}`, {
+      replace: true,
+      state: null,
+    });
+    if (target) void hook.handle_open_setup(target);
+  }, [setup_target, hook.domains_loading, hook.domains]);
 
   useEffect(() => {
     const open_purchase = () => {
@@ -358,73 +450,37 @@ export function DomainsSection() {
     }
   };
 
-  const handle_renew = async (
-    order_id: string,
-    auto_renew: boolean,
-    captcha_token?: string,
-  ) => {
-    set_renewing_order_id(order_id);
-    set_renew_errors((prev) => {
-      const next = { ...prev };
-
-      delete next[order_id];
-
-      return next;
-    });
-    try {
-      const response = await renew_domain_order(
-        order_id,
-        1,
-        captcha_token,
-        auto_renew,
-      );
-
-      const renew_checkout_url = checked_payment_url(
-        response.data?.checkout_url,
-      );
-
-      if (renew_checkout_url) {
-        await open_payment_url(renew_checkout_url);
-        if (is_tauri_env()) {
-          pending_desktop_renew_ref.current = true;
-        }
-
-        return;
-      }
-      set_renew_errors((prev) => ({
-        ...prev,
-        [order_id]:
-          response.error ?? t("common.something_went_wrong_try_again"),
-      }));
-    } catch (err) {
-      set_renew_errors((prev) => ({
-        ...prev,
-        [order_id]:
-          err instanceof Error
-            ? err.message
-            : t("common.something_went_wrong_try_again"),
-      }));
-    } finally {
-      set_renewing_order_id(null);
-      set_renew_captcha_order_id(null);
-    }
-  };
-
   const open_purchase_flow = (initial_query: string | null = null) => {
+    if (use_route) {
+      open_purchase_route(purchase_search({ q: initial_query }), false);
+
+      return;
+    }
     set_purchase_order_id(null);
     set_purchase_initial_query(initial_query);
     set_purchase_open(true);
   };
 
+  const [empty_query, set_empty_query] = useState("");
   const normalized_query = search_query.trim().toLowerCase();
+  const listed_domains = useMemo(() => {
+    const ordered = new Set(
+      purchased_orders.map((order) => order.domain.toLowerCase()),
+    );
+
+    return hook.domains.filter(
+      (domain) =>
+        !(domain.purchased && ordered.has(domain.domain_name.toLowerCase())),
+    );
+  }, [hook.domains, purchased_orders]);
   const visible_domains = useMemo(
     () =>
       normalized_query
-        ? hook.domains.filter((domain) =>
+        ? listed_domains.filter((domain) =>
             domain.domain_name.toLowerCase().includes(normalized_query),
           )
-        : hook.domains,
-    [hook.domains, normalized_query],
+        : listed_domains,
+    [listed_domains, normalized_query],
   );
   const visible_orders = useMemo(
     () =>
@@ -435,10 +491,6 @@ export function DomainsSection() {
         : purchased_orders,
     [purchased_orders, normalized_query],
   );
-  const owned_domain_count = hook.domains.filter(
-    (domain) => !domain.purchased && !domain.is_shared,
-  ).length;
-
   const searching_with_no_results =
     normalized_query.length > 0 &&
     visible_domains.length === 0 &&
@@ -448,6 +500,49 @@ export function DomainsSection() {
     !hook.domains_loading &&
     (hook.domains_load_failed || hook.max_domains === 0)
   );
+  const lists_loading = hook.domains_loading || !purchased_loaded;
+  const has_purchased =
+    purchased_orders.length > 0 || (purchased_loaded && purchased_load_failed);
+  const empty_search_shown =
+    !lists_loading &&
+    !has_purchased &&
+    visible_domains.length === 0 &&
+    !normalized_query;
+
+  const create_alias_modal = (
+    <CreateAliasModal
+      available_domains={hook.available_domains_for_aliases}
+      current_count={hook.alias_counts?.count ?? hook.aliases.length}
+      custom_domains={hook.domains}
+      domain_addresses={hook.domain_addresses}
+      is_open={hook.show_create_alias_modal}
+      max_aliases={hook.alias_counts?.max ?? hook.max_aliases}
+      on_close={() => hook.set_show_create_alias_modal(false)}
+      on_created={() => {
+        hook.load_aliases();
+        hook.load_alias_counts();
+        hook.load_domain_addresses(hook.domains);
+      }}
+    />
+  );
+
+  if (purchase_open) {
+    return (
+      <>
+        <DomainPurchasePage
+          initial_order_id={purchase_order_id}
+          initial_query={purchase_initial_query}
+          on_close={close_purchase}
+          on_create_address={() => {
+            close_purchase();
+            hook.set_show_create_alias_modal(true);
+          }}
+          on_purchased={hook.load_domains}
+        />
+        {create_alias_modal}
+      </>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -455,7 +550,6 @@ export function DomainsSection() {
         <IslandSection
           bare
           description={t("settings.domains_page_description")}
-          icon={<GlobeAltIcon />}
           title={t("settings.alias_tab_domains")}
           trailing={
             !hook.domains_loading && hook.max_domains !== 0 ? (
@@ -503,18 +597,50 @@ export function DomainsSection() {
             />
           ) : (
             <>
-              <div className="space-y-2">
+              <div className="space-y-2 pb-2">
                 <div className="flex flex-wrap items-center gap-2">
+                  {!empty_search_shown && (
+                    <Button
+                      className="shrink-0 whitespace-nowrap"
+                      size="md"
+                      variant="depth"
+                      onClick={() => open_purchase_flow()}
+                    >
+                      <ShoppingBagIcon className="w-4 h-4" />
+                      {t("settings.domain_purchase_title")}
+                    </Button>
+                  )}
                   <Button
                     className="shrink-0 whitespace-nowrap"
                     size="md"
-                    variant="depth"
-                    onClick={hook.handle_open_add_domain}
+                    variant="outline"
+                    onClick={request_add_domain}
                   >
                     <PlusIcon className="w-4 h-4" />
                     {t("settings.add_domain_you_own")}
                   </Button>
                 </div>
+                {limit_notice_open && at_domain_limit && (
+                  <div data-testid="domain-limit-notice" role="status">
+                    <SettingNote>
+                      <span className="flex flex-wrap items-center justify-between gap-3">
+                        <span>
+                          {t("settings.domain_limit_all_used", {
+                            count: hook.max_domains,
+                          })}{" "}
+                          {t("settings.upgrade_plan_more_domains")}
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={open_billing_settings}
+                        >
+                          {t("common.upgrade_plan")}
+                        </Button>
+                      </span>
+                    </SettingNote>
+                  </div>
+                )}
                 {hook.domains.length + purchased_orders.length >= 5 && (
                   <div className="relative">
                     <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-txt-muted" />
@@ -534,18 +660,62 @@ export function DomainsSection() {
                   icon={<MagnifyingGlassIcon />}
                   title={t("settings.no_matching_domains")}
                 />
-              ) : hook.domains_loading ? (
+              ) : lists_loading ? (
                 <IslandEmptyLoading
                   icon={<GlobeAltIcon />}
                   label={t("common.loading")}
                   title={t("settings.no_domains_yet")}
                 />
               ) : visible_domains.length === 0 && !normalized_query ? (
-                <IslandEmpty
-                  icon={<GlobeAltIcon />}
-                  title={t("settings.no_domains_yet")}
-                />
-              ) : (
+                has_purchased ? null : (
+                  <IslandEmpty
+                    action={
+                      <form
+                        className="mx-auto flex w-[440px] max-w-[calc(100vw-6rem)] gap-2"
+                        data-testid="domains-empty-search"
+                        role="search"
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          const value = empty_query.trim().slice(0, 253);
+
+                          open_purchase_flow(value || null);
+                        }}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <Input
+                            aria-label={t(
+                              "settings.domain_purchase_search_placeholder",
+                            )}
+                            autoCapitalize="off"
+                            autoComplete="off"
+                            className="w-full"
+                            maxLength={253}
+                            placeholder={t(
+                              "settings.domain_purchase_search_placeholder",
+                            )}
+                            size="md"
+                            spellCheck={false}
+                            value={empty_query}
+                            onChange={(event) =>
+                              set_empty_query(event.target.value)
+                            }
+                          />
+                        </div>
+                        <Button
+                          className="shrink-0"
+                          size="md"
+                          type="submit"
+                          variant="depth"
+                        >
+                          {t("common.search")}
+                        </Button>
+                      </form>
+                    }
+                    description={t("settings.domain_purchase_hero_sub")}
+                    title={t("settings.no_domains_yet")}
+                  />
+                )
+              ) : visible_domains.length === 0 ? null : (
                 <IslandStack>
                   {visible_domains.map((domain) => (
                     <DomainCardV2
@@ -563,159 +733,141 @@ export function DomainsSection() {
           )}
         </IslandSection>
 
-        {show_domain_content && !searching_with_no_results && (
-          <IslandSection
-            bare
-            description={t("settings.domain_purchase_purchased_desc")}
-            icon={<ShoppingBagIcon />}
-            title={t("settings.domain_purchase_purchased_label")}
-            title_info={
-              <InfoPopover
-                description={t("settings.domain_purchase_purchased_info")}
-                title={t("settings.domain_purchase_purchased_label")}
-              />
-            }
-            trailing={
-              visible_orders.length > 0 ? (
-                <span className="text-sm text-txt-muted">
-                  {visible_orders.length}
-                </span>
-              ) : undefined
-            }
-          >
-            <PillButton
-              block
-              leading={<ShoppingBagIcon className="h-4 w-4" />}
-              size="lg"
-              variant="filled"
-              onClick={() => open_purchase_flow()}
+        {show_domain_content &&
+          !searching_with_no_results &&
+          !lists_loading &&
+          (visible_orders.length > 0 || purchased_load_failed) && (
+            <IslandSection
+              bare
+              title={t("settings.domain_purchase_purchased_label")}
+              title_info={
+                <InfoPopover
+                  description={t("settings.domain_purchase_purchased_info")}
+                  title={t("settings.domain_purchase_purchased_label")}
+                />
+              }
             >
-              {t("settings.buy_new_domain")}
-            </PillButton>
-            {!purchased_loaded ? (
-              <IslandEmptyLoading
-                icon={<ShoppingBagIcon />}
-                label={t("common.loading")}
-                title={t("settings.domain_purchase_purchased_empty")}
-              />
-            ) : purchased_load_failed && purchased_orders.length === 0 ? (
-              <LoadFailedNotice
-                on_retry={() => set_purchased_reload((value) => value + 1)}
-              />
-            ) : visible_orders.length === 0 ? (
-              <IslandEmpty
-                icon={<ShoppingBagIcon />}
-                title={t("settings.domain_purchase_purchased_empty")}
-              />
-            ) : (
-              <Island divided>
-                {visible_orders.map((order) => (
-                  <div
-                    key={order.id}
-                    className={`flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 text-start ${
-                      order.status === "pending_payment"
-                        ? "cursor-default"
-                        : "cursor-pointer transition-colors hover:bg-surf-secondary"
-                    }`}
-                    onClick={() => {
-                      if (order.status === "pending_payment") {
-                        return;
-                      }
-                      if (order.status === "complete") {
-                        set_manage_order_id(order.id);
+              {purchased_load_failed && purchased_orders.length === 0 ? (
+                <LoadFailedNotice
+                  on_retry={() => set_purchased_reload((value) => value + 1)}
+                />
+              ) : (
+                <Island divided>
+                  {visible_orders.map((order) => (
+                    <div
+                      key={order.id}
+                      className={`flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-[var(--aster-island-divider,var(--border-secondary))] px-4 py-3 text-start first:border-t-0 ${
+                        order.status === "pending_payment"
+                          ? "cursor-default"
+                          : "cursor-pointer transition-colors hover:bg-[var(--aster-island-hover)]"
+                      }`}
+                      onClick={() => {
+                        if (order.status === "pending_payment") {
+                          return;
+                        }
+                        if (order.status === "complete") {
+                          open_manage(order.id);
 
-                        return;
-                      }
-                      set_purchase_order_id(
-                        order.status === "lapsed" ? null : order.id,
-                      );
-                      set_purchase_open(true);
-                    }}
-                  >
-                    <span className="min-w-0 truncate text-sm font-medium text-txt-primary">
-                      {order.domain}
-                    </span>
-                    <span className="ms-auto flex flex-shrink-0 flex-wrap items-center justify-end gap-2">
-                      {order.status === "pending_payment" && (
-                        <>
+                          return;
+                        }
+                        if (use_route) {
+                          open_purchase_route(
+                            purchase_search({
+                              domain_order:
+                                order.status === "lapsed" ? null : order.id,
+                            }),
+                            false,
+                          );
+
+                          return;
+                        }
+                        set_purchase_order_id(
+                          order.status === "lapsed" ? null : order.id,
+                        );
+                        set_purchase_open(true);
+                      }}
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium text-txt-primary">
+                          {order.domain}
+                        </span>
+                        <span
+                          className={`mt-0.5 block text-[13px] ${
+                            order.status === "lapsed"
+                              ? "text-[var(--color-danger)]"
+                              : "text-txt-muted"
+                          }`}
+                        >
+                          {order.status === "complete"
+                            ? order.expires_at
+                              ? t(
+                                  "settings.domain_purchase_purchased_expires",
+                                  {
+                                    date: format_registry_day(order.expires_at),
+                                  },
+                                )
+                              : ""
+                            : order.status === "lapsed"
+                              ? t("settings.domain_purchase_purchased_lapsed")
+                              : order.status === "pending_payment"
+                                ? t(
+                                    "settings.domain_purchase_purchased_awaiting",
+                                  )
+                                : t(
+                                    "settings.domain_purchase_purchased_in_progress",
+                                  )}
+                        </span>
+                      </span>
+                      <span className="ms-auto flex flex-shrink-0 flex-wrap items-center justify-end gap-2">
+                        {order.status === "pending_payment" && (
+                          <>
+                            <PillButton
+                              size="sm"
+                              variant="filled"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                open_purchase_flow(order.domain);
+                              }}
+                            >
+                              {t("settings.domain_purchase_complete_cta")}
+                            </PillButton>
+                            <PillButton
+                              disabled={cancelling_order_id === order.id}
+                              leading={
+                                cancelling_order_id === order.id ? (
+                                  <ButtonSpinner size="xs" />
+                                ) : undefined
+                              }
+                              size="sm"
+                              variant="outline"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                set_pending_cancel_order_id(order.id);
+                              }}
+                            >
+                              {t("common.cancel")}
+                            </PillButton>
+                          </>
+                        )}
+                        {order.status === "complete" && (
                           <PillButton
-                            size="sm"
-                            variant="filled"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              open_purchase_flow(order.domain);
-                            }}
-                          >
-                            {t("settings.domain_purchase_complete_cta")}
-                          </PillButton>
-                          <PillButton
-                            disabled={cancelling_order_id === order.id}
-                            leading={
-                              cancelling_order_id === order.id ? (
-                                <ButtonSpinner size="xs" />
-                              ) : undefined
-                            }
                             size="sm"
                             variant="outline"
                             onClick={(event) => {
                               event.stopPropagation();
-                              set_pending_cancel_order_id(order.id);
+                              open_manage(order.id);
                             }}
                           >
-                            {t("common.cancel")}
+                            {t("settings.domain_purchase_manage")}
                           </PillButton>
-                        </>
-                      )}
-                      {order.status === "complete" && (
-                        <PillButton
-                          leading={
-                            renewing_order_id === order.id ||
-                            renew_captcha_order_id === order.id ? (
-                              <ButtonSpinner size="xs" />
-                            ) : undefined
-                          }
-                          size="sm"
-                          variant="outline"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            set_manage_order_id(order.id);
-                          }}
-                        >
-                          {t("settings.domain_purchase_manage")}
-                        </PillButton>
-                      )}
-                      <span
-                        className={`text-[13px] ${
-                          order.status === "lapsed"
-                            ? "text-[var(--color-danger)]"
-                            : "text-txt-muted"
-                        }`}
-                      >
-                        {order.status === "complete"
-                          ? order.expires_at
-                            ? t("settings.domain_purchase_purchased_expires", {
-                                date: new Date(
-                                  order.expires_at,
-                                ).toLocaleDateString(app_locale(), {
-                                  timeZone: get_display_time_zone(),
-                                }),
-                              })
-                            : ""
-                          : order.status === "lapsed"
-                            ? t("settings.domain_purchase_purchased_lapsed")
-                            : order.status === "pending_payment"
-                              ? t("settings.domain_purchase_purchased_awaiting")
-                              : t(
-                                  "settings.domain_purchase_purchased_in_progress",
-                                )}
+                        )}
                       </span>
-                    </span>
-                  </div>
-                ))}
-              </Island>
-            )}
-          </IslandSection>
-        )}
+                    </div>
+                  ))}
+                </Island>
+              )}
+            </IslandSection>
+          )}
       </IslandSections>
 
       <DomainSetupWizard
@@ -743,63 +895,6 @@ export function DomainsSection() {
         on_confirm={hook.confirm_domain_delete}
       />
 
-      <PurchasedDomainManageModal
-        captcha_pending={
-          manage_order !== null && renew_captcha_order_id === manage_order.id
-        }
-        custom_domain={
-          manage_order?.custom_domain_id
-            ? hook.domains.find((d) => d.id === manage_order.custom_domain_id)
-            : undefined
-        }
-        is_open={manage_order !== null}
-        on_close={() => {
-          set_manage_order_id(null);
-          set_renew_captcha_order_id(null);
-        }}
-        on_open_setup={hook.handle_open_setup}
-        on_renew={(auto_renew, captcha_token) => {
-          if (!manage_order) return;
-          if (TURNSTILE_SITE_KEY && !captcha_token) {
-            set_renew_errors((prev) => {
-              const next = { ...prev };
-
-              delete next[manage_order.id];
-
-              return next;
-            });
-            set_renew_captcha_order_id(manage_order.id);
-
-            return;
-          }
-          void handle_renew(manage_order.id, auto_renew, captcha_token);
-        }}
-        on_open_dns={(order, initial) =>
-          set_dns_editor({ order_id: order.id, initial })
-        }
-        order={manage_order}
-        renew_error={manage_order ? renew_errors[manage_order.id] : undefined}
-        renewing={
-          manage_order !== null && renewing_order_id === manage_order.id
-        }
-      />
-      <PurchasedDnsEditor
-        initial={dns_editor?.initial}
-        is_open={dns_order !== null}
-        on_close={() => set_dns_editor(null)}
-        order={dns_order}
-      />
-      <DomainPurchaseModal
-        initial_order_id={purchase_order_id}
-        initial_query={purchase_initial_query}
-        is_open={purchase_open}
-        on_close={close_purchase}
-        on_create_address={() => {
-          close_purchase();
-          hook.set_show_create_alias_modal(true);
-        }}
-        on_purchased={hook.load_domains}
-      />
       <ConfirmationModal
         cancel_text={t("settings.domain_purchase_cancel_payment_keep")}
         confirm_text={t("settings.domain_purchase_cancel_payment_confirm")}
@@ -815,20 +910,7 @@ export function DomainsSection() {
         title={t("settings.domain_purchase_cancel_payment_title")}
         variant="danger"
       />
-      <CreateAliasModal
-        available_domains={hook.available_domains_for_aliases}
-        current_count={hook.alias_counts?.count ?? hook.aliases.length}
-        custom_domains={hook.domains}
-        domain_addresses={hook.domain_addresses}
-        is_open={hook.show_create_alias_modal}
-        max_aliases={hook.alias_counts?.max ?? hook.max_aliases}
-        on_close={() => hook.set_show_create_alias_modal(false)}
-        on_created={() => {
-          hook.load_aliases();
-          hook.load_alias_counts();
-          hook.load_domain_addresses(hook.domains);
-        }}
-      />
+      {create_alias_modal}
     </div>
   );
 }

@@ -109,6 +109,10 @@ import {
   parse_alias_direction,
 } from "@/hooks/email_list_helpers/alias_view";
 import { OAUTH_EXTERNAL_LIMIT_REASON } from "@/lib/external_account_modes";
+import {
+  take_pending_compose,
+  type pending_compose_detail,
+} from "@/lib/pending_compose";
 import { show_plan_limit_upgrade } from "@/stores/upgrade_store";
 import {
   request_more_rows,
@@ -1354,15 +1358,7 @@ export function use_index_page_state() {
   }, [close_settings, open_compose_instance]);
 
   useEffect(() => {
-    const handle_prefilled_compose = (e: Event) => {
-      const detail = (e as CustomEvent).detail as {
-        to: string[];
-        cc?: string[];
-        bcc?: string[];
-        subject: string;
-        body: string;
-      };
-
+    const open_prefilled = (detail: pending_compose_detail) => {
       open_compose_instance({
         id: "",
         version: 0,
@@ -1376,10 +1372,18 @@ export function use_index_page_state() {
       });
     };
 
+    const handle_prefilled_compose = (e: Event) => {
+      open_prefilled((e as CustomEvent).detail as pending_compose_detail);
+    };
+
     window.addEventListener(
       "aster:open-compose-prefilled",
       handle_prefilled_compose,
     );
+
+    const pending = take_pending_compose();
+
+    if (pending) open_prefilled(pending);
 
     return () =>
       window.removeEventListener(

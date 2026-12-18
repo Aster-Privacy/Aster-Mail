@@ -230,6 +230,15 @@ describe("plural selection", () => {
     );
   });
 
+  it("says 1 domain when a plan includes a single domain", () => {
+    expect(translate("settings.domain_limit_all_used", { count: 1 })).toBe(
+      "Your current plan includes 1 domain, and you’re already using it.",
+    );
+    expect(translate("settings.domain_limit_all_used", { count: 3 })).toContain(
+      "3",
+    );
+  });
+
   it("uses the plural form for other counts", () => {
     expect(translate("common.more_folders", { count: 4 })).toBe(
       "4 more folders",

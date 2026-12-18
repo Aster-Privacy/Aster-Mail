@@ -18,24 +18,42 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { motion } from "framer-motion";
 import {
-  ArrowLeftIcon,
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  useCallback,
+  type ChangeEvent,
+} from "react";
+import {
   ArrowPathIcon,
+  ArrowsUpDownIcon,
+  AtSymbolIcon,
   CheckIcon,
+  ChevronDownIcon,
   CreditCardIcon,
-  ExclamationTriangleIcon,
+  LockClosedIcon,
   MagnifyingGlassIcon,
+  ServerStackIcon,
+  ShieldCheckIcon,
+  XMarkIcon,
 } from "@heroicons/react/24/outline";
-import { CheckCircleIcon as CheckCircleSolid } from "@heroicons/react/24/solid";
-import { Button, Checkbox, Input } from "@aster/ui";
+import {
+  Input,
+  Island,
+  IslandRow,
+  IslandSection,
+  IslandSections,
+  Button,
+  Checkbox,
+  SettingNote,
+} from "@aster/ui";
 
 import {
   domain_tld,
   filter_results,
   has_whois_privacy,
-  is_purchasable,
   is_unchecked,
   sort_results,
   paginate,
@@ -45,12 +63,14 @@ import {
 
 import {
   DomainPurchaseFlowProps,
+  option_card_class,
   PurchaseView,
-  ResultRow,
-  SkeletonRows,
+  RadioMark,
   TERMINAL_ORDER_STATUSES,
   TermsSentence,
   checkout_error_key,
+  clean_tld,
+  clear_pending_order,
   read_checkout_draft,
   write_checkout_draft,
 } from "./shared";
@@ -61,28 +81,71 @@ import {
   search_start_delay,
   throttle_wait_ms,
 } from "./search_pacing";
+import {
+  AvailabilityLine,
+  DomainName,
+  DomainSearchNotice,
+  HERO_PRICE,
+  PriceWithUnit,
+} from "./results_table";
+import {
+  cart_limit,
+  cart_total,
+  item_total as item_total_cents,
+  read_cart,
+  toggle_cart_item,
+  write_cart,
+} from "./cart";
+import {
+  CartPopover,
+  DomainResultRow,
+  LandingItem,
+  LandingSection,
+  TldPriceLinks,
+  TldPriceTable,
+} from "./domain_rows";
+import { DomainsWordmark } from "./domains_wordmark";
+import { AfterPaySteps, DomainFaq, DomainSpecSheet } from "./checkout_details";
+import {
+  ExactResultPanel,
+  ResultsAside,
+  SearchingResults,
+  preview_domains,
+} from "./search_results";
 
 import { apply_input_transform } from "@/utils/input_transform";
-import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown_menu";
 import { use_i18n } from "@/lib/i18n/context";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
-import {
-  CardBrandMarks,
-  SecurityMarks,
-} from "@/components/settings/billing/payment_brand_marks";
-import text_logo_url from "@/assets/text_logo.webp";
+import { CardBrandMarks } from "@/components/settings/billing/payment_brand_marks";
+import { app_locale, get_display_time_zone } from "@/utils/date_format";
+import { format_registry_day } from "@/components/settings/aliases/registry_date";
 import {
   TurnstileWidget,
   type TurnstileWidgetRef,
   TURNSTILE_SITE_KEY,
 } from "@/components/auth/turnstile_widget";
 import {
+  normalize_domain_input,
   search_purchasable_domains,
   create_domain_checkout,
+  create_domain_bulk_checkout,
   get_domain_order,
+  get_domain_price_list,
   format_domain_price,
   type DomainSearchResult,
   type DomainOrder,
+  type TldPriceEntry,
 } from "@/services/api/domains";
 import type {} from "@/services/api/client";
 import { checked_payment_url } from "@/lib/payment_url";
@@ -92,17 +155,124 @@ import { is_tauri_env } from "@/services/api/client/helpers";
 import { show_toast } from "@/components/toast/simple_toast";
 import { ignore_error } from "@/lib/ignore_error";
 
+const TLD_PATTERN = /^[a-z0-9][a-z0-9-]{0,22}[a-z0-9]$/;
+
+function is_price_entry(value: unknown): value is TldPriceEntry {
+  if (!value || typeof value !== "object") return false;
+  const entry = value as Record<string, unknown>;
+  const cents = (n: unknown) =>
+    typeof n === "number" && Number.isInteger(n) && n > 0 && n < 10_000_000;
+
+  return (
+    typeof entry.tld === "string" &&
+    TLD_PATTERN.test(entry.tld) &&
+    cents(entry.price_cents) &&
+    cents(entry.renewal_price_cents) &&
+    typeof entry.currency === "string" &&
+    /^[A-Z]{3}$/i.test(entry.currency)
+  );
+}
+
+const POPULAR_TLDS = ["com", "net", "org", "io", "co", "me", "xyz", "app"];
+
+const MAX_PRICE_STEPS = [1000, 2000, 5000, 10000];
+
+const SORT_OPTIONS: { value: results_sort; key: string }[] = [
+  { value: "relevance", key: "settings.domain_purchase_sort_relevance" },
+  { value: "price_low", key: "settings.domain_purchase_sort_price_low" },
+  { value: "price_high", key: "settings.domain_purchase_sort_price_high" },
+  { value: "az", key: "settings.domain_purchase_sort_az" },
+  { value: "discount", key: "settings.domain_purchase_sort_discount" },
+];
+
+const PURCHASE_STEP_KEYS = [
+  "settings.domain_purchase_step_choose",
+  "settings.domain_purchase_step_checkout",
+  "settings.domain_purchase_step_activate",
+] as const;
+
+function PurchaseSteps({
+  current,
+  label,
+  t,
+}: {
+  current: number;
+  label: string;
+  t: (key: (typeof PURCHASE_STEP_KEYS)[number]) => string;
+}) {
+  return (
+    <ol
+      aria-label={label}
+      className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]"
+      data-testid="domain-purchase-steps"
+    >
+      {PURCHASE_STEP_KEYS.map((key, index) => {
+        const done = index < current;
+        const active = index === current;
+
+        return (
+          <li
+            key={key}
+            aria-current={active ? "step" : undefined}
+            className="flex items-center gap-2"
+          >
+            {index > 0 && (
+              <span aria-hidden="true" className="text-txt-muted">
+                /
+              </span>
+            )}
+            <span
+              className={
+                active
+                  ? "font-medium text-txt-primary"
+                  : done
+                    ? "text-txt-secondary"
+                    : "text-txt-muted"
+              }
+            >
+              {t(key)}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function AccentTitle({ text, accent }: { text: string; accent: string }) {
+  const at = accent ? text.indexOf(accent) : -1;
+
+  if (at < 0) return <>{text}</>;
+
+  return (
+    <>
+      {text.slice(0, at)}
+      <span
+        className="text-[var(--accent-color,var(--color-primary))]"
+        data-testid="domain-hero-accent"
+      >
+        {accent}
+      </span>
+      {text.slice(at + accent.length)}
+    </>
+  );
+}
+
 export function DomainPurchaseFlow({
   initial_order_id,
   initial_query,
+  initial_tld,
   on_done,
   on_purchased,
   on_create_address,
+  on_manage,
 }: DomainPurchaseFlowProps) {
   const { t } = use_i18n();
   const [leave_url, set_leave_url] = useState<string | null>(null);
   const restored_checkout = useRef(
-    initial_order_id || initial_query ? null : read_checkout_draft(),
+    initial_order_id || initial_query || initial_tld
+      ? null
+      : read_checkout_draft(),
   );
   const [view, set_view] = useState<PurchaseView>(() => {
     if (initial_order_id) return "progress";
@@ -133,7 +303,7 @@ export function DomainPurchaseFlow({
   const [suggestions, set_suggestions] = useState<DomainSearchResult[]>([]);
   const [results_query, set_results_query] = useState("");
   const [filter, set_filter] = useState<results_filter>("all");
-  const [sort] = useState<results_sort>("relevance");
+  const [sort, set_sort] = useState<results_sort>("relevance");
   const [active_tld, set_active_tld] = useState<string | null>(null);
   const [max_price, set_max_price] = useState<number | null>(null);
   const [visible_count, set_visible_count] = useState(10);
@@ -145,12 +315,24 @@ export function DomainPurchaseFlow({
   const [throttled_until, set_throttled_until] = useState<number | null>(null);
   const [rate_limited, set_rate_limited] = useState(false);
   const [unavailable, set_unavailable] = useState(false);
-  const [selected, set_selected] = useState<DomainSearchResult | null>(
-    restored_checkout.current?.selected ?? null,
+  const [invalid_input, set_invalid_input] = useState(false);
+  const [checkout_items, set_checkout_items] = useState<DomainSearchResult[]>(
+    restored_checkout.current?.items ?? [],
   );
+  const [cart, set_cart] = useState<DomainSearchResult[]>(() =>
+    initial_order_id ? [] : read_cart(),
+  );
+  const [price_list, set_price_list] = useState<TldPriceEntry[]>([]);
+  const [cart_max, set_cart_max] = useState(1);
+  const [hint_tld, set_hint_tld] = useState<string | null>(() =>
+    clean_tld(initial_tld),
+  );
+  const input_ref = useRef<HTMLInputElement>(null);
   const [years, set_years] = useState(restored_checkout.current?.years ?? 1);
   const [auto_renew, set_auto_renew] = useState(false);
+  const [agreed, set_agreed] = useState(false);
   const [buying, set_buying] = useState(false);
+  const buy_in_flight = useRef(false);
   const [order, set_order] = useState<DomainOrder | null>(null);
   const [order_id, set_order_id] = useState<string | null>(
     initial_order_id ?? null,
@@ -180,12 +362,41 @@ export function DomainPurchaseFlow({
   }, [initial_order_id]);
 
   useEffect(() => {
-    if (view === "confirm" && selected) {
-      write_checkout_draft({ selected, years });
+    if (view === "confirm" && checkout_items.length > 0) {
+      write_checkout_draft({ items: checkout_items, years });
     } else if (view !== "confirm") {
       write_checkout_draft(null);
     }
-  }, [view, selected, years]);
+  }, [view, checkout_items, years]);
+
+  useEffect(() => {
+    write_cart(cart);
+  }, [cart]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    get_domain_price_list()
+      .then((response) => {
+        if (cancelled || !response.data) return;
+        const entries = Array.isArray(response.data.prices)
+          ? response.data.prices.filter(is_price_entry)
+          : [];
+
+        set_price_list(entries);
+        set_cart_max(cart_limit(response.data.cart_max));
+      })
+      .catch((caught) =>
+        ignore_error(
+          "components/settings/aliases/domain_purchase_flow/flow:price_list",
+          caught,
+        ),
+      );
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const note_throttled = useCallback(
     (response: Parameters<typeof throttle_wait_ms>[0]) => {
@@ -211,6 +422,7 @@ export function DomainPurchaseFlow({
       set_error(null);
       set_rate_limited(false);
       set_unavailable(false);
+      set_invalid_input(false);
       set_throttled_until(null);
       let response: Awaited<ReturnType<typeof search_purchasable_domains>>;
 
@@ -266,6 +478,9 @@ export function DomainPurchaseFlow({
         if (kind === "not_released") {
           set_unavailable(true);
           set_error(t("settings.domain_purchase_not_released"));
+        } else if (kind === "invalid") {
+          set_invalid_input(true);
+          set_error(t("errors.domain_invalid_chars"));
         } else {
           set_error(t("settings.domain_purchase_search_failed"));
         }
@@ -312,6 +527,8 @@ export function DomainPurchaseFlow({
     (q: string) => {
       const trimmed = q.trim();
 
+      if (debounce_ref.current) clearTimeout(debounce_ref.current);
+      debounce_ref.current = null;
       if (trimmed.length < 3) {
         pending_query_ref.current = null;
         if (retry_ref.current) clearTimeout(retry_ref.current);
@@ -373,6 +590,9 @@ export function DomainPurchaseFlow({
         if (cancelled) return;
         if (response.data) {
           set_order(response.data);
+          if (response.data.status !== "pending_payment") {
+            clear_pending_order(order_id);
+          }
           if (
             response.data.status === "complete" &&
             !purchased_notified.current
@@ -403,28 +623,46 @@ export function DomainPurchaseFlow({
   }, [view, order_id, on_purchased]);
 
   const handle_buy = async () => {
-    if (!selected) return;
+    if (checkout_items.length === 0 || !agreed || buy_in_flight.current) {
+      return;
+    }
+    buy_in_flight.current = true;
     set_buying(true);
     set_error(null);
+    const domains = checkout_items.map((item) => item.domain);
+
     try {
-      const response = await create_domain_checkout(
-        selected.domain,
-        years,
-        captcha_token ?? undefined,
-        auto_renew,
-      );
+      const response =
+        domains.length > 1
+          ? await create_domain_bulk_checkout(
+              domains,
+              years,
+              captcha_token ?? undefined,
+              auto_renew,
+            )
+          : await create_domain_checkout(
+              domains[0],
+              years,
+              captcha_token ?? undefined,
+              auto_renew,
+            );
+      const first_order = response.data
+        ? "order_ids" in response.data
+          ? response.data.order_ids[0]
+          : response.data.order_id
+        : undefined;
 
       const next_checkout_url = checked_payment_url(
         response.data?.checkout_url,
       );
 
-      if (response.data && next_checkout_url) {
+      if (response.data && first_order && next_checkout_url) {
         write_checkout_draft(null);
+        set_cart((current) =>
+          current.filter((item) => !domains.includes(item.domain)),
+        );
         try {
-          sessionStorage.setItem(
-            "aster_pending_domain_order",
-            response.data.order_id,
-          );
+          sessionStorage.setItem("aster_pending_domain_order", first_order);
           sessionStorage.removeItem("alias_domains_purchase_query");
         } catch (caught) {
           ignore_error(
@@ -435,21 +673,41 @@ export function DomainPurchaseFlow({
         await open_payment_url(next_checkout_url);
         if (is_tauri_env()) {
           set_checkout_url(next_checkout_url);
-          set_order_id(response.data.order_id);
+          set_order_id(first_order);
           set_order(null);
           set_view("progress");
+          buy_in_flight.current = false;
           set_buying(false);
         }
       } else {
-        set_error(t(checkout_error_key(response.code, response.server_code)));
+        const taken =
+          domains.length > 1 && response.code === "CONFLICT"
+            ? domains.find((name) =>
+                (response.error ?? "").split(/\s+/).includes(name),
+              )
+            : undefined;
+
+        set_error(
+          taken
+            ? t("settings.domain_purchase_error_item_taken", { domain: taken })
+            : t(
+                checkout_error_key(
+                  response.code,
+                  response.server_code,
+                  domains.length > 1,
+                ),
+              ),
+        );
         set_captcha_token(null);
         turnstile_ref.current?.reset();
+        buy_in_flight.current = false;
         set_buying(false);
       }
     } catch {
       set_error(t("settings.domain_purchase_error"));
       set_captcha_token(null);
       turnstile_ref.current?.reset();
+      buy_in_flight.current = false;
       set_buying(false);
     }
   };
@@ -480,29 +738,74 @@ export function DomainPurchaseFlow({
   const slow = poll_count > 20 && status !== "complete" && !failed && !closed;
   const complete = status === "complete" && order !== null;
 
-  const selected_total =
-    selected?.price_cents != null
-      ? selected.price_cents +
-        (selected.renewal_price_cents ?? selected.price_cents) *
-          Math.max(0, years - 1)
-      : null;
-  const showing_stale = searching && results_query !== query.trim();
+  const checkout_total =
+    checkout_items.length > 0 ? cart_total(checkout_items, years) : null;
+  const cart_mode = cart_max > 1;
+  const cart_domains = useMemo(
+    () => new Set(cart.map((item) => item.domain)),
+    [cart],
+  );
   const active_search = query.trim().length >= 3;
+  const awaiting_results =
+    active_search && !error && !rate_limited && results_query !== query.trim();
   const has_rows = results.length > 0 || suggestions.length > 0;
+  const merged_results = useMemo(() => {
+    const seen = new Set(results.map((r) => r.domain));
+
+    return [...results, ...suggestions.filter((s) => !seen.has(s.domain))];
+  }, [results, suggestions]);
   const filtered_results = useMemo(
     () =>
       sort_results(
-        filter_results(results, filter, active_tld, max_price),
+        filter_results(merged_results, filter, active_tld, max_price),
         sort,
       ),
-    [results, filter, active_tld, max_price, sort],
+    [merged_results, filter, active_tld, max_price, sort],
   );
-  const visible_results = paginate(filtered_results, visible_count);
-  const best_match = visible_results.find((r) => is_purchasable(r)) ?? null;
   const has_unchecked = results.some((r) => is_unchecked(r));
-  const rest_results = best_match
-    ? visible_results.filter((r) => r.domain !== best_match.domain)
-    : visible_results;
+  const query_has_tld = results_query.includes(".");
+  const exact_domain = query_has_tld
+    ? results_query
+    : hint_tld &&
+        results.some((r) => r.domain === `${results_query}.${hint_tld}`)
+      ? `${results_query}.${hint_tld}`
+      : (results[0]?.domain ?? null);
+  const exact_result =
+    filtered_results.find((r) => r.domain === exact_domain) ?? null;
+  const other_all = exact_result
+    ? filtered_results.filter((r) => r.domain !== exact_result.domain)
+    : filtered_results;
+  const other_results = paginate(other_all, visible_count);
+  const tld_not_offered =
+    query_has_tld &&
+    results.length > 0 &&
+    !results.some((r) => r.domain === results_query);
+  const popular_prices = useMemo(() => {
+    const by_tld = new Map(price_list.map((p) => [p.tld, p]));
+    const popular = POPULAR_TLDS.map((tld) => by_tld.get(tld)).filter(
+      (p): p is TldPriceEntry => !!p,
+    );
+
+    return popular.length > 0 ? popular : price_list.slice(0, 8);
+  }, [price_list]);
+
+  const searching_domains = useMemo(
+    () =>
+      preview_domains(query, [
+        ...(hint_tld ? [hint_tld] : []),
+        ...POPULAR_TLDS.filter((tld) => tld !== hint_tld),
+      ]),
+    [query, hint_tld],
+  );
+  const result_endings = useMemo(
+    () =>
+      [...new Set(merged_results.map((r) => domain_tld(r.domain)))].filter(
+        Boolean,
+      ),
+    [merged_results],
+  );
+  const result_currency =
+    merged_results.find((r) => r.price_cents !== null)?.currency ?? null;
 
   useEffect(() => {
     set_filter("all");
@@ -587,422 +890,742 @@ export function DomainPurchaseFlow({
     />
   );
 
+  const open_checkout = (items: DomainSearchResult[]) => {
+    if (items.length === 0) return;
+    set_checkout_items(items);
+    set_agreed(false);
+    set_error(null);
+    set_view("confirm");
+  };
+
+  const toggle_result = (result: DomainSearchResult) => {
+    if (!cart_mode) {
+      open_checkout([result]);
+
+      return;
+    }
+    const next = toggle_cart_item(cart, result, cart_max);
+
+    if (next.full) {
+      show_toast(
+        t("settings.domain_purchase_cart_full", { count: cart_max }),
+        "error",
+      );
+
+      return;
+    }
+    set_cart(next.items);
+  };
+
+  const remove_checkout_item = (domain: string) => {
+    const next = checkout_items.filter((item) => item.domain !== domain);
+
+    set_cart((current) => current.filter((item) => item.domain !== domain));
+    if (next.length === 0) {
+      set_view("search");
+      set_checkout_items([]);
+    } else {
+      set_checkout_items(next);
+    }
+  };
+
+  const pick_tld = (tld: string) => {
+    const name = query.trim().split(".")[0];
+
+    if (name.length === 0 && hint_tld === tld) {
+      set_hint_tld(null);
+      input_ref.current?.focus();
+
+      return;
+    }
+    set_hint_tld(tld);
+    if (name.length > 0) set_query(`${name}.${tld}`.slice(0, 253));
+    input_ref.current?.focus();
+  };
+
   if (view === "progress") {
-    return (
-      <div className="max-w-[440px] mx-auto py-6">
-        {failed || closed ? (
-          <div className="flex flex-col items-center text-center py-4">
-            <ExclamationTriangleIcon className="w-9 h-9 text-yellow-500 mb-4" />
-            <p className="text-sm text-txt-primary max-w-[360px] mb-5">
-              {closed
-                ? status === "lapsed"
-                  ? t("settings.domain_purchase_order_lapsed")
-                  : t("settings.domain_purchase_order_expired")
-                : t("settings.domain_purchase_refunded")}
-            </p>
-            <Button variant="outline" onClick={on_done}>
-              {t("common.close")}
-            </Button>
-          </div>
-        ) : complete ? (
-          <motion.div
-            animate={{ opacity: 1, scale: 1 }}
-            className="flex flex-col items-center text-center py-4"
-            initial={{ opacity: 0, scale: 0.94 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-          >
-            <CheckCircleSolid className="w-12 h-12 text-green-500 mb-4" />
-            <p className="text-lg font-semibold text-txt-primary mb-1.5">
-              {order?.domain}
-            </p>
-            <p className="text-sm text-txt-secondary max-w-[340px] mb-3">
-              {t("settings.domain_purchase_done_note")}
-            </p>
-            <p className="text-xs text-txt-muted max-w-[360px] mb-6">
-              {t("settings.domain_purchase_done_warmup")}
-            </p>
-            <div className="flex flex-col items-center gap-2 w-full max-w-[280px]">
-              {on_create_address && (
+    if (complete && order) {
+      const more_options = on_manage
+        ? [
+            {
+              key: "dns",
+              label: t("settings.domain_purchase_manage_dns"),
+              description: t("settings.domain_purchase_done_dns_hint"),
+              action: () => on_manage(order.id, "dns"),
+            },
+            {
+              key: "registration",
+              label: t("settings.domain_purchase_done_registration"),
+              description: order.expires_at
+                ? t("settings.domain_purchase_done_renews", {
+                    date: format_registry_day(order.expires_at),
+                  })
+                : t("settings.domain_purchase_done_registration_hint"),
+              action: () => on_manage(order.id, "registration"),
+            },
+          ]
+        : [];
+
+      return (
+        <div
+          className="mx-auto w-full max-w-[560px]"
+          data-testid="domain-purchase-done"
+        >
+          <IslandSections>
+            <Island padding="lg">
+              <p className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--color-success)]">
+                <CheckIcon aria-hidden="true" className="h-4 w-4" />
+                {t("settings.domain_purchase_done_eyebrow")}
+              </p>
+              <h2 className="mt-2 break-all text-[24px] font-semibold leading-tight tracking-tight text-txt-primary">
+                {order.domain}
+              </h2>
+              <p className="mt-1.5 text-sm text-txt-secondary">
+                {t("settings.domain_purchase_done_note")}
+              </p>
+              <div className="mt-6 flex flex-col gap-2">
+                {on_create_address && (
+                  <Button
+                    className="w-full"
+                    data-testid="domain-purchase-next-address"
+                    size="lg"
+                    variant="primary"
+                    onClick={on_create_address}
+                  >
+                    {t("settings.domain_purchase_create_first_address")}
+                  </Button>
+                )}
                 <Button
                   className="w-full"
-                  variant="depth"
-                  onClick={on_create_address}
+                  size="lg"
+                  variant={on_create_address ? "ghost" : "primary"}
+                  onClick={on_done}
                 >
-                  {t("settings.domain_purchase_create_first_address")}
+                  {t("common.done")}
                 </Button>
-              )}
+              </div>
+            </Island>
+            {more_options.length > 0 && (
+              <IslandSection
+                divided
+                title={t("settings.domain_purchase_done_next")}
+              >
+                {more_options.map((option) => (
+                  <IslandRow
+                    key={option.key}
+                    chevron
+                    data-testid={`domain-purchase-next-${option.key}`}
+                    description={option.description}
+                    label={option.label}
+                    on_press={option.action}
+                  />
+                ))}
+              </IslandSection>
+            )}
+          </IslandSections>
+        </div>
+      );
+    }
+
+    return (
+      <div className="mx-auto w-full max-w-[560px]">
+        <Island
+          className="w-full"
+          data-testid="domain-purchase-progress"
+          padding="lg"
+        >
+          {failed || closed ? (
+            <div>
+              <h2 className="break-all text-[20px] font-semibold leading-tight text-txt-primary">
+                {order?.domain}
+              </h2>
+              <p className="mt-2 text-sm text-txt-secondary">
+                {closed
+                  ? status === "lapsed"
+                    ? t("settings.domain_purchase_order_lapsed")
+                    : t("settings.domain_purchase_order_expired")
+                  : t("settings.domain_purchase_refunded")}
+              </p>
               <Button
-                className="w-full"
-                variant={on_create_address ? "ghost" : "depth"}
+                className="mt-6 w-full"
+                size="lg"
+                variant="outline"
                 onClick={on_done}
               >
-                {t("common.done")}
-              </Button>
-            </div>
-          </motion.div>
-        ) : !order ? (
-          <div className="flex justify-center py-16">
-            <Spinner className="text-txt-muted" size="md" />
-          </div>
-        ) : awaiting_payment ? (
-          <div className="flex flex-col items-center text-center py-4">
-            <p className="text-lg font-semibold text-txt-primary mb-1.5">
-              {order.domain}
-            </p>
-            <p className="text-sm font-medium text-txt-primary mb-2">
-              {t("settings.domain_purchase_purchased_awaiting")}
-            </p>
-            <p className="text-sm text-txt-secondary max-w-[380px] mb-6">
-              {t("settings.domain_purchase_awaiting_note")}
-            </p>
-            <div className="flex flex-col items-center gap-2 w-full max-w-[280px]">
-              {checkout_url && (
-                <Button
-                  className="w-full"
-                  variant="depth"
-                  onClick={() => void open_payment_url(checkout_url)}
-                >
-                  {t("settings.domain_purchase_open_checkout")}
-                </Button>
-              )}
-              <Button
-                className="w-full"
-                variant={checkout_url ? "outline" : "depth"}
-                onClick={() => {
-                  set_query(order.domain);
-                  set_order(null);
-                  set_checkout_url(null);
-                  set_view("search");
-                }}
-              >
-                {t("settings.domain_purchase_complete_cta")}
-              </Button>
-              <Button className="w-full" variant="ghost" onClick={on_done}>
                 {t("common.close")}
               </Button>
             </div>
-          </div>
-        ) : (
-          <div>
-            <p className="text-base font-semibold text-txt-primary mb-2 text-center">
-              {t("settings.domain_purchase_progress_title", {
-                domain: order?.domain ?? "...",
-              })}
-            </p>
-            <p className="text-[13px] text-txt-secondary text-center max-w-[46ch] mx-auto mb-6">
-              {t("settings.domain_purchase_progress_note")}
-            </p>
-            <div className="space-y-0.5 w-fit mx-auto">
-              {progress_steps.map((step, i) => {
-                const done = i < step_index;
-                const active = i === step_index;
-
-                return (
-                  <div
-                    key={step.key}
-                    className="flex items-center gap-3 py-2.5"
-                  >
-                    {done ? (
-                      <CheckCircleSolid className="w-6 h-6 text-green-500 flex-shrink-0" />
-                    ) : active ? (
-                      <span className="w-6 h-6 flex items-center justify-center flex-shrink-0">
-                        <Spinner
-                          className="text-[var(--accent-color)]"
-                          size="sm"
-                        />
-                      </span>
-                    ) : (
-                      <span className="w-6 h-6 rounded-full border-2 border-edge-secondary flex-shrink-0" />
-                    )}
-                    <span
-                      className={`text-sm font-medium ${
-                        done
-                          ? "text-txt-secondary"
-                          : active
-                            ? "text-txt-primary"
-                            : "text-txt-muted"
-                      }`}
-                    >
-                      {step.label}
-                    </span>
-                  </div>
-                );
-              })}
+          ) : !order ? (
+            <div
+              aria-busy="true"
+              className="flex min-h-[180px] items-center justify-center"
+              role="status"
+            >
+              <Spinner className="text-txt-muted" size="md" />
             </div>
-            {slow && (
-              <p className="text-xs text-txt-muted pt-4 text-center max-w-[46ch] mx-auto">
-                {t("settings.domain_purchase_slow_note")}
+          ) : awaiting_payment ? (
+            <div>
+              <p className="text-[13px] font-medium text-[var(--color-warning)]">
+                {t("settings.domain_purchase_purchased_awaiting")}
               </p>
-            )}
-          </div>
-        )}
+              <h2 className="mt-2 break-all text-[24px] font-semibold leading-tight tracking-tight text-txt-primary">
+                {order.domain}
+              </h2>
+              <p className="mt-1.5 text-sm text-txt-secondary">
+                {t("settings.domain_purchase_awaiting_note")}
+              </p>
+              <div className="mt-6 flex flex-col gap-2">
+                {checkout_url && (
+                  <Button
+                    className="w-full"
+                    size="lg"
+                    variant="primary"
+                    onClick={() => void open_payment_url(checkout_url)}
+                  >
+                    {t("settings.domain_purchase_open_checkout")}
+                  </Button>
+                )}
+                <Button
+                  className="w-full"
+                  size="lg"
+                  variant={checkout_url ? "outline" : "primary"}
+                  onClick={() => {
+                    set_query(order.domain);
+                    set_order(null);
+                    set_checkout_url(null);
+                    set_view("search");
+                  }}
+                >
+                  {t("settings.domain_purchase_complete_cta")}
+                </Button>
+                <Button
+                  className="w-full"
+                  size="lg"
+                  variant="ghost"
+                  onClick={on_done}
+                >
+                  {t("common.close")}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div aria-live="polite">
+              <h2 className="text-[20px] font-semibold leading-tight text-txt-primary">
+                {t("settings.domain_purchase_setting_up_label")}
+              </h2>
+              <p className="mt-1 break-all text-sm text-txt-secondary">
+                {t("settings.domain_purchase_progress_note", {
+                  domain: order.domain,
+                })}
+              </p>
+              <ol className="mt-5">
+                {progress_steps.map((step, i) => {
+                  const done = i < step_index;
+                  const active = i === step_index;
+
+                  return (
+                    <li
+                      key={step.key}
+                      aria-current={active ? "step" : undefined}
+                      className="flex items-center gap-3 py-2"
+                    >
+                      <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center">
+                        {done ? (
+                          <CheckIcon
+                            className="h-4 w-4 text-[var(--color-success)]"
+                            strokeWidth={2.5}
+                          />
+                        ) : active ? (
+                          <Spinner
+                            className="text-[var(--accent-color)]"
+                            size="sm"
+                          />
+                        ) : (
+                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)]" />
+                        )}
+                      </span>
+                      <span
+                        className={`text-sm ${
+                          done
+                            ? "text-txt-secondary"
+                            : active
+                              ? "font-medium text-txt-primary"
+                              : "text-txt-muted"
+                        }`}
+                      >
+                        {step.label}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+              {slow && (
+                <div className="mt-4">
+                  <SettingNote>
+                    {t("settings.domain_purchase_slow_note")}
+                  </SettingNote>
+                </div>
+              )}
+            </div>
+          )}
+        </Island>
       </div>
     );
   }
 
-  if (view === "confirm" && selected) {
-    const year_total = (count: number) =>
-      selected.price_cents != null
-        ? selected.price_cents +
-          (selected.renewal_price_cents ?? selected.price_cents) *
-            Math.max(0, count - 1)
-        : null;
-    const tile_base =
-      "relative rounded-[var(--aster-radius-control)] border-0 text-start transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] disabled:pointer-events-none disabled:opacity-50";
-    const tile_class = (active: boolean) =>
-      `${tile_base} ${
-        active
-          ? ""
-          : "bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)]"
-      }`;
-    const tile_style = (active: boolean) =>
-      active
-        ? {
-            backgroundColor:
-              "color-mix(in srgb, var(--accent-color) 14%, transparent)",
-          }
-        : undefined;
-    const tile_check = (active: boolean) =>
-      active ? (
-        <span
-          aria-hidden="true"
-          className="absolute end-2 top-2 flex h-4 w-4 items-center justify-center rounded-full"
-          style={{ backgroundColor: "var(--accent-color)" }}
-        >
-          <CheckIcon
-            className="h-2.5 w-2.5"
-            strokeWidth={3}
-            style={{ color: "var(--accent-fg, #ffffff)" }}
-          />
+  if (view === "confirm" && checkout_items.length > 0) {
+    const currency = checkout_items[0].currency;
+    const multi = checkout_items.length > 1;
+    const year_total = (count: number) => cart_total(checkout_items, count);
+    const renewal_sum = checkout_items.reduce(
+      (sum, item) => sum + (item.renewal_price_cents ?? item.price_cents ?? 0),
+      0,
+    );
+    const first_sum = checkout_items.reduce(
+      (sum, item) => sum + (item.price_cents ?? 0),
+      0,
+    );
+    const renewal_price = format_domain_price(renewal_sum, currency);
+    const renew_date = (() => {
+      const date = new Date();
+
+      date.setFullYear(date.getFullYear() + years);
+
+      return date.toLocaleDateString(app_locale(), {
+        timeZone: get_display_time_zone(),
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    })();
+    const whois_included = checkout_items.every((item) =>
+      has_whois_privacy(item),
+    );
+    const public_tld = checkout_items.find((item) => !has_whois_privacy(item));
+    const domain_names = new Intl.ListFormat(app_locale(), {
+      type: "conjunction",
+    }).format(checkout_items.map((item) => item.domain));
+    const summary_line = (label: string, value: string, key?: string) => (
+      <div
+        key={key}
+        className="flex items-baseline justify-between gap-3 text-[13px]"
+      >
+        <span className="min-w-0 break-all text-txt-muted">{label}</span>
+        <span className="flex-shrink-0 text-end tabular-nums text-txt-primary">
+          {value}
         </span>
-      ) : null;
-    const section_heading = (text: string) => (
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-txt-muted">
-        {text}
-      </p>
+      </div>
     );
 
     return (
-      <div>
-        <button
-          className="flex items-center gap-1.5 mb-4 -ms-1.5 px-1.5 py-1 rounded-[var(--aster-radius-control)] text-[13px] font-medium text-txt-secondary hover:text-txt-primary hover:bg-surf-secondary transition-colors"
-          type="button"
-          onClick={() => {
-            set_view("search");
-            set_error(null);
-          }}
-        >
-          <ArrowLeftIcon className="w-4 h-4 rtl:-scale-x-100" />
-          {t("common.back")}
-        </button>
-        <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_312px] items-start">
-          <div className="min-w-0 space-y-5">
-            <div>
-              {section_heading(t("settings.domain_purchase_years"))}
-              <div className="grid grid-cols-3 gap-2" role="radiogroup">
-                {[1, 2, 3].map((y) => {
-                  const active = years === y;
-                  const total = year_total(y);
+      <div className="max-w-[1040px]" data-testid="domain-purchase-checkout">
+        <PurchaseSteps
+          current={1}
+          label={t("settings.domain_purchase_steps_label")}
+          t={t}
+        />
+        <div className="mb-8 flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+            <p className="break-all text-[28px] font-semibold leading-tight tracking-tight text-txt-primary">
+              {multi
+                ? t("settings.domain_purchase_n_domains", {
+                    count: checkout_items.length,
+                  })
+                : checkout_items[0].domain}
+            </p>
+            {!multi && (
+              <AvailabilityLine
+                label={t("settings.domain_purchase_status_available")}
+                state="available"
+              />
+            )}
+          </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              set_view("search");
+              set_error(null);
+            }}
+          >
+            {multi
+              ? t("common.back")
+              : t("settings.domain_purchase_change_name")}
+          </Button>
+        </div>
 
-                  return (
-                    <button
-                      key={y}
-                      aria-checked={active}
-                      className={`${tile_class(active)} flex flex-col px-3 py-3`}
-                      role="radio"
-                      style={tile_style(active)}
-                      type="button"
-                      onClick={() => set_years(y)}
-                    >
-                      {tile_check(active)}
-                      <span className="block pe-5 text-[13px] font-semibold text-txt-primary">
-                        {y === 1
-                          ? t("settings.domain_purchase_one_year")
-                          : t("settings.domain_purchase_n_years", { count: y })}
-                      </span>
-                      {total !== null && (
-                        <span className="mt-1 block text-[15px] font-bold text-txt-primary">
-                          {format_domain_price(total, selected.currency)}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              {section_heading(t("settings.domain_purchase_pay_with"))}
-              <div
-                className="relative flex w-full items-start gap-3 rounded-[var(--aster-radius-control)] py-3.5 pe-9 ps-4"
-                style={tile_style(true)}
-              >
-                {tile_check(true)}
-                <CreditCardIcon className="mt-px h-5 w-5 flex-shrink-0 text-txt-primary" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-semibold text-txt-primary">
-                    {t("settings.domain_purchase_pay_card")}
-                  </span>
-                  <CardBrandMarks class_name="mt-2.5" />
-                </span>
-              </div>
-
-              <label className="mt-2 flex cursor-pointer select-none items-start gap-3 rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)] px-4 py-3.5 transition-colors hover:bg-[var(--aster-field-hover)]">
-                  <Checkbox
-                    checked={auto_renew}
-                    className="mt-0.5"
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                      set_auto_renew(e.target.checked)
-                    }
-                  />
-                  <span className="min-w-0">
-                    <span className="block text-[13px] font-semibold text-txt-primary">
-                      {t("settings.domain_purchase_auto_renew_label")}
-                    </span>
-                    <span className="mt-0.5 block text-[11px] leading-snug text-txt-muted">
-                      {t("settings.domain_purchase_auto_renew_hint")}
-                    </span>
-                  </span>
-              </label>
-
-              <ul className="mt-4 space-y-2.5 px-1">
-                <li>
-                  <SecurityMarks
-                    label={t("settings.domain_purchase_secure_checkout")}
-                  />
-                </li>
-                {[
-                  has_whois_privacy(selected)
-                    ? t("settings.domain_purchase_detail_privacy_title")
-                    : t("settings.domain_purchase_detail_public_whois_title"),
-                  t("settings.domain_purchase_detail_setup_title"),
-                  t("settings.domain_purchase_detail_instant_title"),
-                  t("settings.domain_purchase_detail_ownership_title"),
-                ].map((title) => (
-                  <li
-                    key={title}
-                    className="flex items-center gap-1.5 text-[11px] leading-snug text-txt-muted"
+        <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0">
+            <IslandSections>
+              {multi && (
+                <IslandSection
+                  bare
+                  title={t("settings.domain_purchase_nav_group")}
+                >
+                  <Island
+                    className="divide-y divide-[var(--aster-island-divider,var(--border-secondary))]"
+                    data-testid="domain-checkout-items"
+                    padding="none"
                   >
-                    <CheckIcon
-                      aria-hidden="true"
-                      className="text-txt-tertiary h-[13px] w-[13px] flex-shrink-0"
-                      strokeWidth={2.5}
-                    />
-                    <span>{title}</span>
-                  </li>
-                ))}
-              </ul>
-              {!has_whois_privacy(selected) && (
-                <p className="mt-3 px-1 text-[11px] leading-snug text-txt-muted">
-                  {t("settings.domain_purchase_whois_public_notice", {
-                    tld: domain_tld(selected.domain),
-                  })}
-                </p>
+                    {checkout_items.map((item) => (
+                      <div
+                        key={item.domain}
+                        className="flex items-center gap-3 px-4 py-3"
+                        data-testid="domain-checkout-item"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <DomainName
+                            className="text-[15px] text-txt-primary"
+                            domain={item.domain}
+                          />
+                          <p className="text-[12px] tabular-nums text-txt-muted">
+                            {t("settings.domain_purchase_renews_at", {
+                              price: format_domain_price(
+                                item.renewal_price_cents ?? item.price_cents,
+                                item.currency,
+                              ),
+                            })}
+                          </p>
+                        </div>
+                        <span className="flex-shrink-0 text-[14px] font-medium tabular-nums text-txt-primary">
+                          {format_domain_price(
+                            item_total_cents(item, years),
+                            item.currency,
+                          )}
+                        </span>
+                        <Button
+                          aria-label={t(
+                            "settings.domain_purchase_remove_from_cart",
+                            { domain: item.domain },
+                          )}
+                          className="h-8 w-8 flex-shrink-0 !px-0"
+                          data-testid="domain-checkout-remove"
+                          disabled={buying}
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => remove_checkout_item(item.domain)}
+                        >
+                          <XMarkIcon aria-hidden="true" className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </Island>
+                </IslandSection>
               )}
-            </div>
+              <IslandSection
+                bare
+                description={
+                  first_sum !== renewal_sum
+                    ? t("settings.domain_purchase_first_year_then", {
+                        price: renewal_price,
+                      })
+                    : t("settings.domain_purchase_renews_at", {
+                        price: renewal_price,
+                      })
+                }
+                title={t("settings.domain_purchase_years")}
+              >
+                <div
+                  aria-label={t("settings.domain_purchase_years")}
+                  className="grid grid-cols-3 gap-2"
+                  role="radiogroup"
+                >
+                  {[1, 2, 3].map((y) => {
+                    const active = years === y;
+                    const total = year_total(y);
+                    const yearly = format_domain_price(
+                      Math.round(total / y),
+                      currency,
+                    );
 
-            {turnstile_required && (
-              <div className="flex justify-center origin-top scale-[0.92] sm:scale-100">
-                <TurnstileWidget
-                  ref={turnstile_ref}
-                  on_expire={() => set_captcha_token(null)}
-                  on_verify={set_captcha_token}
+                    return (
+                      <button
+                        key={y}
+                        aria-checked={active}
+                        className={`${option_card_class(active)} !px-3 !py-3 @lg:!px-4 @lg:!py-4`}
+                        data-testid="domain-period-option"
+                        role="radio"
+                        type="button"
+                        onClick={() => set_years(y)}
+                      >
+                        <span className="flex w-full items-center justify-between gap-3">
+                          <span className="text-[13.5px] font-semibold leading-6 text-txt-primary @lg:text-[15px]">
+                            {y === 1
+                              ? t("settings.domain_purchase_one_year")
+                              : t("settings.domain_purchase_n_years", {
+                                  count: y,
+                                })}
+                          </span>
+                          <RadioMark checked={active} />
+                        </span>
+                        <span className="mt-2 block text-[17px] font-semibold leading-6 tracking-tight tabular-nums text-txt-primary @lg:mt-3 @lg:text-[20px] @lg:leading-7">
+                          <PriceWithUnit
+                            price={yearly}
+                            text={t("settings.domain_purchase_per_year", {
+                              price: yearly,
+                            })}
+                          />
+                        </span>
+                        <span className="mt-0.5 block text-[11.5px] leading-5 tabular-nums text-txt-muted @lg:text-[12.5px]">
+                          {t("settings.domain_purchase_term_total", {
+                            price: format_domain_price(total, currency),
+                          })}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </IslandSection>
+
+              <IslandSection
+                divided
+                title={t("settings.domain_purchase_summary_included")}
+              >
+                <IslandRow
+                  description={
+                    public_tld
+                      ? t("settings.domain_purchase_whois_public_notice", {
+                          tld: domain_tld(public_tld.domain),
+                        })
+                      : t("settings.domain_purchase_included_privacy_desc")
+                  }
+                  icon={<ShieldCheckIcon />}
+                  label={t("settings.domain_purchase_summary_whois")}
+                  value={
+                    whois_included
+                      ? t("settings.domain_purchase_summary_included")
+                      : t("settings.domain_purchase_summary_not_available")
+                  }
                 />
-              </div>
-            )}
+                <IslandRow
+                  description={t("settings.domain_purchase_included_dns_desc")}
+                  icon={<ServerStackIcon />}
+                  label={t("settings.domain_purchase_summary_dns")}
+                  value={t("settings.domain_purchase_summary_included")}
+                />
+              </IslandSection>
 
-            {error && (
-              <div className="flex items-start gap-2.5 rounded-[var(--aster-radius-control)] bg-yellow-500/10 p-3">
-                <ExclamationTriangleIcon className="w-5 h-5 text-yellow-500 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-txt-primary">{error}</p>
-              </div>
-            )}
+              <IslandSection
+                divided
+                title={t("settings.domain_purchase_renewal_heading")}
+              >
+                <IslandRow
+                  description={t("settings.domain_purchase_auto_renew_hint")}
+                  icon={<ArrowPathIcon />}
+                  label={t("settings.domain_purchase_auto_renew_label")}
+                  toggle={{
+                    checked: auto_renew,
+                    on_change: set_auto_renew,
+                    aria_label: t("settings.domain_purchase_auto_renew_label"),
+                  }}
+                />
+              </IslandSection>
 
-            <div className="px-1">
-              <TermsSentence on_external={set_leave_url} />
-            </div>
+              <IslandSection
+                divided
+                title={t("settings.domain_purchase_pay_with")}
+              >
+                <IslandRow
+                  description={t("settings.domain_purchase_card_note")}
+                  icon={<CreditCardIcon />}
+                  label={t("settings.domain_purchase_pay_card")}
+                  trailing={<CardBrandMarks />}
+                />
+              </IslandSection>
+
+              <IslandSection
+                bare
+                title={t("settings.domain_purchase_spec_heading")}
+              >
+                <DomainSpecSheet
+                  expires={renew_date}
+                  items={checkout_items}
+                  renewal={renewal_price}
+                  term={
+                    years === 1
+                      ? t("settings.domain_purchase_one_year")
+                      : t("settings.domain_purchase_n_years", { count: years })
+                  }
+                  whois_included={whois_included}
+                />
+              </IslandSection>
+
+              <IslandSection
+                bare
+                title={t("settings.domain_purchase_after_heading")}
+              >
+                <AfterPaySteps />
+              </IslandSection>
+
+              <IslandSection
+                bare
+                title={t("settings.domain_purchase_faq_heading")}
+              >
+                <DomainFaq />
+              </IslandSection>
+            </IslandSections>
           </div>
 
-          <aside className="min-w-0 md:sticky md:top-4">
-            <div className="plan_galaxy rounded-[var(--aster-radius-control)] p-4">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider plan_galaxy_text_muted">
+          <aside className="min-w-0 @3xl:sticky @3xl:top-4">
+            <Island
+              className="flow-root"
+              data-testid="domain-order-summary"
+              padding="none"
+            >
+              <div className="px-5 pb-5 pt-5">
+                <h4 className="text-[15px] font-semibold leading-6 text-txt-primary">
                   {t("settings.domain_purchase_order_summary")}
+                </h4>
+                <p className="mt-0.5 text-[13px] leading-5 text-txt-muted">
+                  {years === 1
+                    ? t("settings.domain_purchase_one_year")
+                    : t("settings.domain_purchase_n_years", { count: years })}
                 </p>
-                <img
-                  alt="Aster"
-                  className="h-4 w-auto flex-shrink-0 opacity-80"
-                  decoding="async"
-                  draggable={false}
-                  height={16}
-                  src={text_logo_url}
-                />
-              </div>
-
-              <p className="mt-3 break-all text-[15px] font-bold plan_galaxy_text_primary">
-                {selected.domain}
-              </p>
-
-              <div className="mt-3 space-y-1.5 text-[12px] plan_galaxy_text_body">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="plan_galaxy_text_muted">
-                    {t("settings.domain_purchase_years_line", { count: years })}
-                  </span>
-                  <span>
-                    {format_domain_price(selected_total, selected.currency)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="plan_galaxy_text_muted">
-                    {t("settings.domain_purchase_summary_whois")}
-                  </span>
-                  <span>
-                    {has_whois_privacy(selected)
-                      ? t("settings.domain_purchase_summary_included")
-                      : t("settings.domain_purchase_summary_not_available")}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="plan_galaxy_text_muted">
-                    {t("settings.domain_purchase_summary_dns")}
-                  </span>
-                  <span>{t("settings.domain_purchase_summary_included")}</span>
-                </div>
-              </div>
-
-              <div className="plan_galaxy_divider mt-3 border-t pt-3">
-                <div className="flex items-end justify-between gap-2">
-                  <span className="text-[12px] font-semibold plan_galaxy_text_muted">
-                    {t("settings.domain_purchase_total_today")}
-                  </span>
-                  <span className="text-[22px] font-bold leading-none plan_galaxy_text_primary">
-                    {format_domain_price(selected_total, selected.currency)}
-                  </span>
-                </div>
-                {selected.renewal_price_cents !== null && (
-                  <p className="mt-2 text-[11px] leading-snug plan_galaxy_text_muted">
-                    {t("settings.domain_purchase_renews_at", {
-                      price: format_domain_price(
-                        selected.renewal_price_cents,
-                        selected.currency,
+                <div className="mt-4 space-y-2.5 border-t border-[var(--aster-island-divider,var(--border-secondary))] pt-4">
+                  {checkout_items.map((item) =>
+                    summary_line(
+                      item.domain,
+                      format_domain_price(
+                        item_total_cents(item, years),
+                        item.currency,
                       ),
-                    })}
+                      item.domain,
+                    ),
+                  )}
+                  {summary_line(
+                    t("settings.domain_purchase_summary_whois"),
+                    whois_included
+                      ? t("settings.domain_purchase_summary_included")
+                      : t("settings.domain_purchase_summary_not_available"),
+                  )}
+                  {summary_line(
+                    t("settings.domain_purchase_summary_dns"),
+                    t("settings.domain_purchase_summary_included"),
+                  )}
+                </div>
+                <div className="mt-4 border-t border-[var(--aster-island-divider,var(--border-secondary))] pt-4">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-[13px] font-medium text-txt-primary">
+                      {t("settings.domain_purchase_total_today")}
+                    </span>
+                    <span className={HERO_PRICE}>
+                      {format_domain_price(checkout_total, currency)}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs leading-snug text-txt-muted">
+                    {auto_renew
+                      ? t("settings.domain_purchase_renews_on", {
+                          date: renew_date,
+                          price: renewal_price,
+                        })
+                      : t(
+                          checkout_items.length > 1
+                            ? "settings.domain_purchase_expires_on_many"
+                            : "settings.domain_purchase_expires_on",
+                          {
+                            date: renew_date,
+                            price: renewal_price,
+                          },
+                        )}
+                  </p>
+                </div>
+
+                {turnstile_required && (
+                  <div className="mt-4 flex origin-top justify-center">
+                    <TurnstileWidget
+                      ref={turnstile_ref}
+                      on_expire={() => set_captcha_token(null)}
+                      on_verify={set_captcha_token}
+                    />
+                  </div>
+                )}
+
+                {error && (
+                  <div className="mt-4">
+                    <SettingNote tone="warning">{error}</SettingNote>
+                  </div>
+                )}
+
+                <div
+                  className="mt-5 border-t border-[var(--aster-island-divider,var(--border-secondary))] pt-4"
+                  data-testid="domain-purchase-agreement"
+                >
+                  <label className="flex cursor-pointer items-start gap-3">
+                    <span className="mt-0.5 flex-shrink-0">
+                      <Checkbox
+                        aria-describedby="domain-purchase-agreement-details"
+                        checked={agreed}
+                        data-testid="domain-purchase-agree"
+                        disabled={buying}
+                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                          set_agreed(e.target.checked)
+                        }
+                      />
+                    </span>
+                    <TermsSentence
+                      on_external={set_leave_url}
+                      variant="agreement"
+                    />
+                  </label>
+                  <p
+                    className="mt-2.5 ps-8 text-xs leading-relaxed text-txt-muted"
+                    id="domain-purchase-agreement-details"
+                  >
+                    {t("settings.domain_purchase_agree_details", {
+                      domain: domain_names,
+                    })}{" "}
+                    <span data-testid="domain-purchase-withdrawal">
+                      {t("settings.domain_purchase_withdrawal_notice")}
+                    </span>
+                    {auto_renew && (
+                      <>
+                        {" "}
+                        <span data-testid="domain-purchase-renew-consent">
+                          {t("settings.domain_purchase_auto_renew_consent", {
+                            price: renewal_price,
+                          })}
+                        </span>
+                      </>
+                    )}
+                  </p>
+                </div>
+
+                <Button
+                  className="mt-5 w-full"
+                  data-testid="domain-purchase-buy"
+                  disabled={
+                    buying || !agreed || (turnstile_required && !captcha_token)
+                  }
+                  is_loading={buying}
+                  size="lg"
+                  variant="primary"
+                  onClick={handle_buy}
+                >
+                  {t("settings.domain_purchase_buy", {
+                    price: format_domain_price(checkout_total, currency),
+                  })}
+                </Button>
+                {!agreed && (
+                  <p
+                    className="mt-2 text-center text-xs text-txt-muted"
+                    data-testid="domain-purchase-agree-hint"
+                  >
+                    {t("settings.domain_purchase_agree_required")}
                   </p>
                 )}
+                <p
+                  className="mt-4 flex items-center justify-center gap-1.5 text-xs text-txt-muted"
+                  data-testid="domain-purchase-secure"
+                >
+                  <LockClosedIcon aria-hidden="true" className="h-3.5 w-3.5" />
+                  {t("settings.domain_purchase_secure_checkout")}
+                </p>
+                <p className="mt-1 text-center text-xs text-txt-muted">
+                  {t("settings.domain_settings_registrar")}:{" "}
+                  {t("settings.domain_purchase_spec_registrar_value")}
+                </p>
               </div>
-
-              <Button
-                className="mt-4 w-full"
-                disabled={buying || (turnstile_required && !captcha_token)}
-                variant="primary"
-                onClick={handle_buy}
-              >
-                {t("settings.domain_purchase_buy", {
-                  price: format_domain_price(selected_total, selected.currency),
-                })}
-                {buying && <ButtonSpinner size="xs" />}
-              </Button>
-            </div>
+            </Island>
           </aside>
         </div>
 
@@ -1011,203 +1634,527 @@ export function DomainPurchaseFlow({
     );
   }
 
-  return (
-    <div>
-      <div>
-        <div className="relative">
-          <MagnifyingGlassIcon className="w-[18px] h-[18px] absolute start-4 top-1/2 -translate-y-1/2 text-txt-muted" />
-          <Input
-            autoFocus
-            className="ps-11 pe-11"
-            placeholder={t("settings.domain_purchase_search_placeholder")}
-            size="xl"
-            value={query}
-            onChange={(e) =>
-              set_query(apply_input_transform(e.target, (v) => v.toLowerCase()))
-            }
-          />
-          {searching && (
-            <Spinner
-              className="absolute end-4 top-1/2 -translate-y-1/2 text-txt-muted"
-              size="sm"
-            />
-          )}
-        </div>
+  const how_items = [
+    {
+      title: t("settings.domain_purchase_how_search_title"),
+      description: t("settings.domain_purchase_how_search_desc"),
+    },
+    {
+      title: t("settings.domain_purchase_how_pay_title"),
+      description: t("settings.domain_purchase_how_pay_desc"),
+    },
+    {
+      title: t("settings.domain_purchase_how_live_title"),
+      description: t("settings.domain_purchase_how_live_desc"),
+    },
+  ];
 
-        <div className={active_search ? "mt-3 min-h-[300px]" : ""}>
-          {!active_search ? null : error ? (
-            <div className="flex flex-col items-center justify-center text-center h-[280px]">
-              {!unavailable && (
-                <ExclamationTriangleIcon className="w-8 h-8 text-yellow-500 mb-3" />
-              )}
-              <p className="text-sm text-txt-secondary max-w-[300px] mb-4">
-                {error}
-              </p>
-              {!unavailable && throttled_until === null && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => run_search(query)}
-                >
-                  <ArrowPathIcon className="w-4 h-4 me-1.5" />
-                  {t("settings.domain_purchase_retry")}
-                </Button>
-              )}
-            </div>
-          ) : rate_limited && !has_rows ? (
-            <div
-              className="flex flex-col items-center justify-center text-center h-[280px]"
-              role="status"
+  const included_items = [
+    {
+      icon: <ShieldCheckIcon className="h-6 w-6" />,
+      title: t("settings.domain_purchase_summary_whois"),
+      description: t("settings.domain_purchase_included_privacy_desc"),
+    },
+    {
+      icon: <ServerStackIcon className="h-6 w-6" />,
+      title: t("settings.domain_purchase_summary_dns"),
+      description: t("settings.domain_purchase_included_dns_desc"),
+    },
+    {
+      icon: <AtSymbolIcon className="h-6 w-6" />,
+      title: t("settings.domain_purchase_included_addresses_title"),
+      description: t("settings.domain_purchase_included_addresses_desc"),
+    },
+    {
+      icon: <ArrowPathIcon className="h-6 w-6" />,
+      title: t("settings.domain_purchase_renewal_heading"),
+      description: t("settings.domain_purchase_included_renewal_desc"),
+    },
+  ];
+
+  const cart_count = cart.length;
+  const cart_sum =
+    cart_count > 0
+      ? format_domain_price(cart_total(cart, 1), cart[0].currency)
+      : "";
+  const landing = !active_search;
+
+  const show_ending_suffix =
+    landing && hint_tld !== null && !query.includes(".");
+  const search_input = (
+    <div className="relative min-w-0 flex-1 basis-full @lg:basis-0">
+      {show_ending_suffix && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute end-[100px] top-1/2 -translate-y-1/2 text-[16px] font-semibold leading-6 text-[var(--accent-color,var(--color-primary))]"
+          data-testid="domain-search-ending"
+        >
+          .{hint_tld}
+        </span>
+      )}
+      <MagnifyingGlassIcon
+        aria-hidden="true"
+        className="pointer-events-none absolute start-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-txt-muted"
+      />
+      <Input
+        ref={input_ref}
+        autoFocus
+        aria-label={t("settings.domain_purchase_search_placeholder")}
+        className={
+          landing
+            ? show_ending_suffix
+              ? "ps-11 pe-[168px]"
+              : "ps-11 pe-[92px]"
+            : "ps-11 pe-11"
+        }
+        data-testid="domain-search-input"
+        enterKeyHint="search"
+        placeholder={
+          hint_tld && query.trim().length === 0
+            ? t("settings.domain_purchase_placeholder_tld", {
+                tld: `.${hint_tld}`,
+              })
+            : t("settings.domain_purchase_search_placeholder")
+        }
+        size="xl"
+        value={query}
+        onChange={(e) =>
+          set_query(apply_input_transform(e.target, (v) => v.toLowerCase()))
+        }
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && query.trim().length >= 3) {
+            e.preventDefault();
+            run_search(query);
+          }
+        }}
+        onPaste={(e) => {
+          const pasted = e.clipboardData.getData("text");
+          const cleaned = normalize_domain_input(pasted);
+
+          if (!cleaned || cleaned === pasted) return;
+          const target = e.currentTarget;
+          const start = target.selectionStart ?? query.length;
+          const end = target.selectionEnd ?? query.length;
+
+          e.preventDefault();
+          set_query(
+            `${query.slice(0, start)}${cleaned}${query.slice(end)}`.slice(
+              0,
+              253,
+            ),
+          );
+        }}
+      />
+      {landing ? (
+        <Button
+          className="absolute end-1.5 top-1/2 -translate-y-1/2"
+          data-testid="domain-search-submit"
+          size="md"
+          variant="primary"
+          onClick={() => {
+            if (query.trim().length >= 3) run_search(query);
+            else input_ref.current?.focus();
+          }}
+        >
+          {t("settings.domain_purchase_search_button")}
+        </Button>
+      ) : (
+        searching && (
+          <Spinner
+            className="absolute end-4 top-1/2 -translate-y-1/2 text-txt-muted"
+            size="sm"
+          />
+        )
+      )}
+    </div>
+  );
+
+  const sort_menu = (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button
+          aria-label={t("settings.domain_purchase_sort_by")}
+          data-testid="domain-sort-trigger"
+          size="md"
+          variant="outline"
+        >
+          <ArrowsUpDownIcon aria-hidden="true" className="h-4 w-4" />
+          <span>{t("settings.domain_purchase_sort_label")}</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-[220px]">
+        <DropdownMenuLabel>
+          {t("settings.domain_purchase_sort_by")}
+        </DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={sort}
+          onValueChange={(value) => {
+            const next = SORT_OPTIONS.find((o) => o.value === value);
+
+            if (next) set_sort(next.value);
+          }}
+        >
+          {SORT_OPTIONS.map((option) => (
+            <DropdownMenuRadioItem key={option.value} value={option.value}>
+              {t(option.key as Parameters<typeof t>[0])}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuCheckboxItem
+          checked={filter === "available"}
+          data-testid="domain-filter-available"
+          onCheckedChange={(checked) =>
+            set_filter(checked === true ? "available" : "all")
+          }
+        >
+          {t("settings.domain_purchase_filter_available")}
+        </DropdownMenuCheckboxItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  const filter_menus = (
+    <>
+      {result_endings.length > 1 && (
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              data-testid="domain-ending-trigger"
+              size="md"
+              variant="outline"
             >
-              <ExclamationTriangleIcon className="w-8 h-8 text-yellow-500 mb-3" />
-              <p className="text-sm text-txt-secondary max-w-[300px]">
-                {t("settings.domain_purchase_search_rate_limited")}
-              </p>
-            </div>
-          ) : !has_rows ? (
-            searching || !results_query ? (
-              <SkeletonRows />
+              <span>
+                {active_tld
+                  ? `.${active_tld}`
+                  : t("settings.domain_purchase_col_ending")}
+              </span>
+              <ChevronDownIcon aria-hidden="true" className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="max-h-[320px] min-w-[160px] overflow-y-auto"
+          >
+            <DropdownMenuRadioGroup
+              value={active_tld ?? ""}
+              onValueChange={(value) => set_active_tld(value || null)}
+            >
+              <DropdownMenuRadioItem value="">
+                {t("settings.domain_purchase_filter_all")}
+              </DropdownMenuRadioItem>
+              {result_endings.map((tld) => (
+                <DropdownMenuRadioItem key={tld} value={tld}>
+                  .{tld}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {result_currency && (
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              data-testid="domain-price-trigger"
+              size="md"
+              variant="outline"
+            >
+              <span>
+                {t("settings.domain_purchase_filter_price")}
+                {max_price !== null &&
+                  ` ${format_domain_price(max_price, result_currency)}`}
+              </span>
+              <ChevronDownIcon aria-hidden="true" className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-[160px]">
+            <DropdownMenuRadioGroup
+              value={max_price === null ? "" : String(max_price)}
+              onValueChange={(value) =>
+                set_max_price(value ? Number(value) : null)
+              }
+            >
+              <DropdownMenuRadioItem value="">
+                {t("settings.domain_purchase_filter_price_any")}
+              </DropdownMenuRadioItem>
+              {MAX_PRICE_STEPS.map((cents) => (
+                <DropdownMenuRadioItem key={cents} value={String(cents)}>
+                  {format_domain_price(cents, result_currency)}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+    </>
+  );
+
+  const cart_button = cart_mode && (
+    <div
+      className={`flex-shrink-0 ${landing && cart_count === 0 ? "hidden @lg:block" : ""}`}
+    >
+      <CartPopover
+        items={cart}
+        total={cart_sum}
+        on_checkout={() => open_checkout(cart)}
+        on_remove={(domain) =>
+          set_cart((current) =>
+            current.filter((item) => item.domain !== domain),
+          )
+        }
+      />
+    </div>
+  );
+
+  return (
+    <div
+      className={`mx-auto w-full ${landing ? "max-w-[1040px]" : "max-w-[1200px]"}`}
+    >
+      {landing && (
+        <div className="mb-8 pt-4 text-center @lg:pt-10">
+          <div className="mb-6 flex justify-center">
+            <DomainsWordmark className="h-8 @lg:h-9" />
+          </div>
+          <h2 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] text-txt-primary @lg:text-[46px]">
+            <AccentTitle
+              accent={t("settings.domain_purchase_hero_title_accent")}
+              text={t("settings.domain_purchase_hero_title")}
+            />
+          </h2>
+          <p className="mx-auto mt-4 max-w-[50ch] text-[15px] leading-relaxed text-txt-secondary @lg:text-[16px]">
+            {t("settings.domain_purchase_hero_sub")}
+          </p>
+        </div>
+      )}
+
+      <div
+        className={`flex flex-wrap items-center gap-2 ${
+          landing ? "mx-auto max-w-[760px]" : ""
+        }`}
+        data-testid="domain-search-bar"
+      >
+        {search_input}
+        {cart_button}
+      </div>
+      {landing && (
+        <p className="mt-2.5 px-1 text-center text-xs text-txt-muted">
+          {t("settings.domain_purchase_search_hint")}
+        </p>
+      )}
+      {landing && (
+        <TldPriceLinks
+          prices={popular_prices}
+          selected={query.includes(".") ? null : hint_tld}
+          on_pick={pick_tld}
+        />
+      )}
+
+      {active_search && (
+        <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-12 @5xl:grid-cols-[minmax(0,1fr)_272px]">
+          <div
+            className="min-h-[420px] min-w-0"
+            data-testid="domain-search-results"
+          >
+            {error ? (
+              <DomainSearchNotice
+                action={
+                  !unavailable && !invalid_input && throttled_until === null ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => run_search(query)}
+                    >
+                      <ArrowPathIcon className="h-4 w-4" />
+                      {t("settings.domain_purchase_retry")}
+                    </Button>
+                  ) : undefined
+                }
+                role="alert"
+                title={error}
+              />
+            ) : rate_limited && !has_rows ? (
+              <DomainSearchNotice
+                role="status"
+                title={t("settings.domain_purchase_search_rate_limited")}
+              />
+            ) : awaiting_results ? (
+              <>
+                <div className="mb-3 flex min-h-9 items-center px-1">
+                  <h3 className="text-[18px] font-semibold leading-7 text-txt-primary">
+                    {t("settings.domain_purchase_results_heading")}
+                  </h3>
+                </div>
+                <SearchingResults
+                  domains={searching_domains}
+                  prices={price_list}
+                />
+              </>
+            ) : !has_rows ? (
+              <DomainSearchNotice
+                hint={t("settings.domain_purchase_no_results_hint")}
+                role="status"
+                title={t("settings.domain_purchase_no_results")}
+              />
             ) : (
-              <div className="flex flex-col items-center justify-center text-center h-[280px]">
-                <p className="text-sm text-txt-muted">
-                  {t("settings.domain_purchase_no_results")}
-                </p>
-              </div>
-            )
-          ) : (
-            <>
-              {rate_limited && (
-                <div
-                  className="flex items-start gap-2 mb-2 px-3 py-2.5 rounded-lg bg-yellow-500/10"
-                  role="status"
-                >
-                  <ExclamationTriangleIcon className="w-4 h-4 mt-0.5 text-yellow-500 flex-shrink-0" />
-                  <p className="text-sm text-txt-secondary">
-                    {t("settings.domain_purchase_search_rate_limited")}
-                  </p>
-                </div>
-              )}
-              {!rate_limited && has_unchecked && (
-                <div
-                  className="flex items-start gap-2 mb-2 px-3 py-2.5 rounded-lg bg-yellow-500/10"
-                  role="status"
-                >
-                  <ExclamationTriangleIcon className="w-4 h-4 mt-0.5 text-yellow-500 flex-shrink-0" />
-                  <p className="text-sm text-txt-secondary">
-                    {t("settings.domain_purchase_unchecked_hint")}
-                  </p>
-                </div>
-              )}
-              <div
-                className={`transition-opacity divide-y divide-[var(--aster-island-divider,var(--aster-floating-divider,var(--border-secondary)))] ${
-                  showing_stale ? "opacity-40" : "opacity-100"
-                }`}
-              >
-                <div className="flex flex-col items-start gap-1 pt-4 pb-3 px-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                  <div className="min-w-0 max-w-full">
-                    <h3 className="text-[15px] font-semibold text-txt-primary truncate">
-                      {t("settings.domain_purchase_results_for", {
-                        name: results_query,
-                      })}
+              <>
+                <div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
+                  <div className="flex items-baseline gap-3">
+                    <h3 className="text-[18px] font-semibold leading-7 text-txt-primary">
+                      {t("settings.domain_purchase_results_heading")}
                     </h3>
+                    <p
+                      className="text-[13px] tabular-nums text-txt-muted"
+                      data-testid="domain-results-total"
+                    >
+                      {t("settings.domain_purchase_total_results", {
+                        count: filtered_results.length,
+                      })}
+                    </p>
                   </div>
-                  <button
-                    className="flex-shrink-0 -mx-2 px-2 py-2 min-h-[40px] text-[13px] font-medium text-[var(--accent-color)] hover:underline"
-                    onClick={() => {
-                      set_query("");
-                    }}
-                  >
-                    {t("settings.domain_purchase_change_name")}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {filter_menus}
+                    {sort_menu}
+                  </div>
                 </div>
-                <div className="pb-1">
-                  {results.length > 0 && filtered_results.length === 0 && (
-                    <p className="px-3 py-8 text-center text-sm text-txt-muted">
+                {(rate_limited || has_unchecked) && (
+                  <div className="mb-4">
+                    <SettingNote tone="warning">
+                      {rate_limited
+                        ? t("settings.domain_purchase_search_rate_limited")
+                        : t("settings.domain_purchase_unchecked_hint")}
+                    </SettingNote>
+                  </div>
+                )}
+                {tld_not_offered && (
+                  <div className="mb-4" data-testid="domain-not-offered">
+                    <SettingNote>
+                      {t("settings.domain_purchase_tld_not_offered", {
+                        tld: domain_tld(results_query),
+                      })}
+                    </SettingNote>
+                  </div>
+                )}
+                {filtered_results.length === 0 ? (
+                  <Island padding="lg">
+                    <p className="text-sm text-txt-muted">
                       {t("settings.domain_purchase_no_results")}
                     </p>
-                  )}
-                  {best_match && (
-                    <ResultRow
-                      primary
-                      on_select={(r) => {
-                        set_selected(r);
-                        set_error(null);
-                        set_view("confirm");
-                      }}
-                      result={best_match}
-                    />
-                  )}
-                  {rest_results.map((result) => (
-                    <ResultRow
-                      key={result.domain}
-                      on_select={(r) => {
-                        set_selected(r);
-                        set_error(null);
-                        set_view("confirm");
-                      }}
-                      result={result}
-                    />
-                  ))}
-                  {filtered_results.length > visible_count && (
-                    <div className="flex justify-center pt-2 pb-1">
+                  </Island>
+                ) : (
+                  <ul
+                    aria-label={t("settings.domain_purchase_results_heading")}
+                    className="grid grid-cols-1 gap-2"
+                    data-testid="domain-results-list"
+                  >
+                    {exact_result && (
+                      <li>
+                        <ExactResultPanel
+                          cart_mode={cart_mode}
+                          in_cart={cart_domains.has(exact_result.domain)}
+                          result={exact_result}
+                          on_toggle={toggle_result}
+                        />
+                      </li>
+                    )}
+                    {other_results.map((result) => (
+                      <li key={result.domain} className="min-w-0">
+                        <DomainResultRow
+                          cart_mode={cart_mode}
+                          in_cart={cart_domains.has(result.domain)}
+                          result={result}
+                          on_toggle={toggle_result}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {other_all.length > visible_count ? (
+                  <div className="mt-5 flex justify-center">
+                    <Button
+                      data-testid="domain-show-more"
+                      size="md"
+                      variant="outline"
+                      onClick={() => set_visible_count((c) => c + 20)}
+                    >
+                      {t("settings.domain_purchase_show_more")}
+                    </Button>
+                  </div>
+                ) : (
+                  has_more_suggestions &&
+                  active_tld === null && (
+                    <div className="mt-5 flex justify-center">
                       <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => set_visible_count((c) => c + 10)}
+                        disabled={loading_more_suggestions}
+                        is_loading={loading_more_suggestions}
+                        size="md"
+                        variant="outline"
+                        onClick={load_more_suggestions}
                       >
-                        {t("settings.domain_purchase_show_more")}
+                        {t("settings.domain_purchase_more_suggestions")}
                       </Button>
                     </div>
-                  )}
-                </div>
-                {(suggestions.length > 0 || has_more_suggestions) &&
-                  active_tld === null && (
-                    <div className="pt-2">
-                      {suggestions.length > 0 && (
-                        <p className="px-3 pt-2 pb-1.5 text-[12px] font-semibold uppercase tracking-wide text-txt-muted">
-                          {t("settings.domain_purchase_try_instead")}
-                        </p>
-                      )}
-                      {suggestions.map((result) => (
-                        <ResultRow
-                          key={result.domain}
-                          on_select={(r) => {
-                            set_selected(r);
-                            set_error(null);
-                            set_view("confirm");
-                          }}
-                          result={result}
-                        />
-                      ))}
-                      {has_more_suggestions && (
-                        <div className="flex justify-center pt-2 pb-1">
-                          <Button
-                            disabled={loading_more_suggestions}
-                            size="sm"
-                            variant="ghost"
-                            onClick={load_more_suggestions}
-                          >
-                            {t("settings.domain_purchase_more_suggestions")}
-                            {loading_more_suggestions && <ButtonSpinner />}
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-              </div>
-            </>
-          )}
+                  )
+                )}
+              </>
+            )}
+          </div>
+          <ResultsAside
+            included={included_items}
+            prices={popular_prices}
+            on_pick={pick_tld}
+          />
         </div>
-      </div>
+      )}
 
-      {!active_search && (
-        <div className="px-6 py-12 text-center">
-          <p className="text-sm leading-relaxed text-txt-secondary max-w-[46ch] mx-auto">
-            {t("settings.domain_purchase_empty_subtitle")}
-          </p>
-          <p className="text-xs leading-relaxed text-txt-muted mt-3 max-w-[52ch] mx-auto">
-            {t("settings.domain_purchase_empty_included")}
-          </p>
+      {!landing && results !== null && (
+        <div
+          className="mt-14 flex flex-col gap-12"
+          data-testid="domain-results-explainer"
+        >
+          <LandingSection title={t("settings.domain_purchase_after_heading")}>
+            <AfterPaySteps />
+          </LandingSection>
+          <LandingSection title={t("settings.domain_purchase_faq_heading")}>
+            <DomainFaq />
+          </LandingSection>
+        </div>
+      )}
+
+      {landing && (
+        <div
+          className="mt-16 flex flex-col gap-16 @lg:mt-20"
+          data-testid="domain-purchase-explainer"
+        >
+          <LandingSection
+            title={t("settings.domain_purchase_included_heading")}
+          >
+            <ul className="grid grid-cols-1 gap-2 @lg:grid-cols-2">
+              {included_items.map((item) => (
+                <li key={item.title}>
+                  <Island className="h-full px-5 py-5" padding="none">
+                    <LandingItem {...item} />
+                  </Island>
+                </li>
+              ))}
+            </ul>
+          </LandingSection>
+          <TldPriceTable prices={price_list} on_pick={pick_tld} />
+          <LandingSection title={t("settings.domain_purchase_how_heading")}>
+            <ol className="grid grid-cols-1 gap-x-8 gap-y-6 @2xl:grid-cols-3">
+              {how_items.map((item, index) => (
+                <li key={item.title}>
+                  <LandingItem
+                    description={item.description}
+                    title={`${index + 1}. ${item.title}`}
+                  />
+                </li>
+              ))}
+            </ol>
+          </LandingSection>
+          <LandingSection title={t("settings.domain_purchase_faq_heading")}>
+            <DomainFaq />
+          </LandingSection>
         </div>
       )}
       {leave_modal}

@@ -132,7 +132,7 @@ export function draft_from_record(
 const MAIL_POLICY = /^v=(spf1|stsv1|tlsrptv1|dmarc1|dkim1|bimi1)(\s|;|$)/i;
 const QUOTED_SEGMENTS = /^"[^"]*"(?:\s+"[^"]*")+$/;
 
-function strip_quotes(value: string): string {
+export function strip_quotes(value: string): string {
   const trimmed = value.trim();
 
   if (QUOTED_SEGMENTS.test(trimmed)) {
@@ -155,9 +155,32 @@ function valid_label(label: string): boolean {
   );
 }
 
+const URL_BREAKING = /[\s/?#@:\\[\]%<>^|]/;
+
+export function to_ascii_name(raw: string): string | null {
+  const trimmed = raw.trim();
+
+  if (/^[\x20-\x7e]*$/.test(trimmed)) return trimmed;
+  const wildcard = trimmed.startsWith("*.");
+  const body = wildcard ? trimmed.slice(2) : trimmed;
+
+  if (!body || URL_BREAKING.test(body)) return null;
+  try {
+    const hostname = new URL(`http://${body}`).hostname;
+
+    if (!/^[\x21-\x7e]+$/.test(hostname)) return null;
+
+    return wildcard ? `*.${hostname}` : hostname;
+  } catch {
+    return null;
+  }
+}
+
 export function normalize_host(raw: string, domain: string): string | null {
   if (raw.length > MAX_HOST_INPUT_LENGTH) return null;
-  const trimmed = raw.trim();
+  const trimmed = to_ascii_name(raw);
+
+  if (trimmed === null) return null;
 
   if (!/^[\x20-\x7e]*$/.test(trimmed)) return null;
   const lowered = trimmed.replace(/\.+$/, "").toLowerCase();
@@ -196,8 +219,13 @@ export function is_protected_host(host: string): boolean {
   return /^aster\d*$/.test(selector);
 }
 
+export function normalize_target(raw: string): string {
+  return (to_ascii_name(raw) ?? raw.trim()).toLowerCase().replace(/\.$/, "");
+}
+
 export function valid_target(raw: string): boolean {
-  const trimmed = raw.trim().toLowerCase().replace(/\.$/, "");
+  if (to_ascii_name(raw) === null) return false;
+  const trimmed = normalize_target(raw);
 
   if (!trimmed || trimmed.length > MAX_FQDN_LENGTH) return false;
   const labels = trimmed.split(".");
@@ -395,8 +423,8 @@ export function validate_draft(
       if (!valid_target(draft.value)) {
         return { field: "value", key: "settings.purchased_dns_error_target" };
       }
-      const target = draft.value.trim().toLowerCase().replace(/\.$/, "");
-      const apex = domain.toLowerCase();
+      const target = normalize_target(draft.value);
+      const apex = domain.toLowerCase().replace(/\.+$/, "");
 
       if (target === (host ? `${host}.${apex}` : apex)) {
         return {
@@ -513,10 +541,139 @@ export function validate_draft(
           key: "settings.purchased_dns_error_caa_value",
         };
       }
+      if (!valid_caa_value(draft.tag, value)) {
+        return {
+          field: "value",
+          key: "settings.purchased_dns_error_caa_value",
+        };
+      }
 
       return null;
     }
   }
+}
+
+export function valid_caa_value(tag: string, value: string): boolean {
+  const lowered = value.toLowerCase();
+
+  if (tag === "iodef") {
+    if (lowered.startsWith("mailto:")) {
+      const address = lowered.slice("mailto:".length);
+      const at = address.indexOf("@");
+
+      if (at <= 0) return false;
+      const local = address.slice(0, at);
+
+      return !local.includes(" ") && valid_target(address.slice(at + 1));
+    }
+    const rest = lowered.startsWith("https://")
+      ? lowered.slice("https://".length)
+      : lowered.startsWith("http://")
+        ? lowered.slice("http://".length)
+        : null;
+
+    if (rest === null || rest.includes(" ")) return false;
+
+    return valid_target(rest.split(/[/?#]/)[0]);
+  }
+  const issuer = value.split(";")[0].trim();
+
+  return issuer === "" || valid_target(issuer);
+}
+
+function same_target(a: string | undefined, b: string | undefined): boolean {
+  return normalize_target(a ?? "") === normalize_target(b ?? "");
+}
+
+function same_record_value(
+  input: PurchasedDnsRecordInput,
+  record: PurchasedDnsRecord,
+): boolean {
+  switch (input.type) {
+    case "A":
+      return (input.value ?? "").trim() === record.value.trim();
+    case "AAAA": {
+      const a = parse_ipv6(input.value ?? "");
+      const b = parse_ipv6(record.value);
+
+      return a && b
+        ? a.every((group, i) => group === b[i])
+        : (input.value ?? "").trim().toLowerCase() ===
+            record.value.trim().toLowerCase();
+    }
+    case "TXT":
+      return strip_quotes(input.value ?? "") === strip_quotes(record.value);
+    case "CNAME":
+      return same_target(input.value, record.value);
+    case "MX":
+      return (
+        same_target(input.value, record.value) &&
+        (input.priority ?? 0) === (record.priority ?? 0)
+      );
+    case "SRV":
+      return (
+        same_target(input.target, record.target ?? record.value) &&
+        (input.priority ?? 0) === (record.priority ?? 0) &&
+        (input.weight ?? 0) === (record.weight ?? 0) &&
+        (input.port ?? 0) === (record.port ?? 0)
+      );
+    case "CAA":
+      return (
+        (input.flags ?? 0) === (record.flags ?? 0) &&
+        (input.tag ?? "") === (record.tag ?? "") &&
+        strip_quotes(input.value ?? "") === strip_quotes(record.value)
+      );
+  }
+}
+
+export function find_conflict(
+  draft: PurchasedDnsDraft,
+  records: PurchasedDnsRecord[],
+  domain: string,
+  replacing_id: string | null,
+): DraftError | null {
+  const host = normalize_host(draft.host, domain);
+
+  if (host === null) return null;
+  const input = draft_to_input(draft, domain);
+
+  for (const record of records) {
+    if (record.id === replacing_id) continue;
+    const other = normalize_host(record.host === "@" ? "" : record.host, domain);
+
+    if (other !== host) continue;
+    if (draft.type === "CNAME" || record.type === "CNAME") {
+      return {
+        field: "host",
+        key: "settings.purchased_dns_error_cname_conflict",
+      };
+    }
+    if (record.type === draft.type && same_record_value(input, record)) {
+      return { field: "value", key: "settings.purchased_dns_error_duplicate" };
+    }
+  }
+
+  return null;
+}
+
+const TYPE_ORDER: Record<string, number> = Object.fromEntries(
+  PURCHASED_DNS_TYPES.map((type, index) => [type, index]),
+);
+
+export function sort_records(
+  records: PurchasedDnsRecord[],
+): PurchasedDnsRecord[] {
+  const host_key = (record: PurchasedDnsRecord) =>
+    record.host === "@" ? "" : record.host.toLowerCase();
+
+  return [...records].sort(
+    (a, b) =>
+      Number(a.protected) - Number(b.protected) ||
+      (TYPE_ORDER[a.type] ?? 99) - (TYPE_ORDER[b.type] ?? 99) ||
+      host_key(a).localeCompare(host_key(b)) ||
+      (a.priority ?? 0) - (b.priority ?? 0) ||
+      record_content(a).localeCompare(record_content(b)),
+  );
 }
 
 export function draft_to_input(
@@ -533,14 +690,15 @@ export function draft_to_input(
   switch (draft.type) {
     case "A":
     case "AAAA":
-    case "CNAME":
       return { ...base, value: draft.value.trim() };
+    case "CNAME":
+      return { ...base, value: normalize_target(draft.value) };
     case "TXT":
       return { ...base, value: strip_quotes(draft.value) };
     case "MX":
       return {
         ...base,
-        value: draft.value.trim(),
+        value: normalize_target(draft.value),
         priority: Number(draft.priority.trim()),
       };
     case "SRV":
@@ -549,14 +707,14 @@ export function draft_to_input(
         priority: Number(draft.priority.trim()),
         weight: Number(draft.weight.trim()),
         port: Number(draft.port.trim()),
-        target: draft.target.trim(),
+        target: normalize_target(draft.target),
       };
     case "CAA":
       return {
         ...base,
         value: strip_quotes(draft.value),
         flags: Number(draft.flags),
-        tag: draft.tag,
+        tag: draft.tag.trim().toLowerCase(),
       };
   }
 }

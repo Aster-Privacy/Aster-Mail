@@ -18,17 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
-import { Button } from "@aster/ui";
-
 import { use_i18n } from "@/lib/i18n/context";
-import {
-  Modal,
-  ModalHeader,
-  ModalTitle,
-  ModalBody,
-  ModalFooter,
-} from "@/components/ui/modal";
+import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 
 interface DomainDeleteModalProps {
   is_open: boolean;
@@ -46,39 +37,19 @@ export function DomainDeleteModal({
   const { t } = use_i18n();
 
   return (
-    <Modal is_open={is_open} on_close={on_cancel} size="md">
-      <ModalHeader>
-        <ModalTitle>{t("common.delete_domain")}</ModalTitle>
-      </ModalHeader>
-
-      <ModalBody>
-        <div className="space-y-3">
-          <div className="flex items-start gap-3 p-3 rounded-lg bg-red-600">
-            <ExclamationTriangleIcon className="w-5 h-5 flex-shrink-0 text-white mt-0.5" />
-            <div>
-              <p className="text-sm font-medium text-white">{domain_name}</p>
-              <p className="text-sm mt-1 text-red-100">
-                {t("settings.delete_domain_warning")}
-              </p>
-            </div>
-          </div>
-
-          <div className="p-3 rounded-lg bg-surf-tertiary border border-edge-secondary">
-            <p className="text-sm text-txt-secondary">
-              {t("settings.delete_domain_cooldown")}
-            </p>
-          </div>
-        </div>
-      </ModalBody>
-
-      <ModalFooter>
-        <Button variant="ghost" onClick={on_cancel}>
-          {t("common.cancel")}
-        </Button>
-        <Button variant="destructive" onClick={on_confirm}>
-          {t("common.delete")}
-        </Button>
-      </ModalFooter>
-    </Modal>
+    <ConfirmationModal
+      confirm_text={t("common.delete_domain")}
+      extra_content={
+        <p className="mt-3 text-[14px] leading-normal text-txt-secondary">
+          {t("settings.delete_domain_cooldown")}
+        </p>
+      }
+      is_open={is_open}
+      message={t("settings.delete_domain_warning")}
+      title={t("settings.delete_domain_title", { domain: domain_name })}
+      variant="danger"
+      on_cancel={on_cancel}
+      on_confirm={on_confirm}
+    />
   );
 }
