@@ -66,27 +66,25 @@ vi.mock("@/components/ui/profile_avatar", () => ({
     <span data-testid="avatar">{name}</span>
   ),
 }));
-vi.mock("@/components/ui/dropdown_menu", () => {
+vi.mock("@/components/ui/dropdown_menu", async () => {
+  const { createContext, useContext } = await import("react");
+  const Choose = createContext<{
+    value?: string;
+    on_change?: (value: string) => void;
+  }>({});
   const Pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
   const RadioGroup = ({
     children,
+    value,
     onValueChange,
   }: {
     children?: ReactNode;
+    value?: string;
     onValueChange?: (value: string) => void;
   }) => (
-    <div
-      role="group"
-      onClick={(event) => {
-        const value = (event.target as HTMLElement)
-          .closest("[data-value]")
-          ?.getAttribute("data-value");
-
-        if (value) onValueChange?.(value);
-      }}
-    >
-      {children}
-    </div>
+    <Choose.Provider value={{ value, on_change: onValueChange }}>
+      <div role="group">{children}</div>
+    </Choose.Provider>
   );
   const RadioItem = ({
     children,
@@ -94,11 +92,21 @@ vi.mock("@/components/ui/dropdown_menu", () => {
   }: {
     children?: ReactNode;
     value: string;
-  }) => (
-    <div data-value={value} role="menuitemradio" tabIndex={-1}>
-      {children}
-    </div>
-  );
+  }) => {
+    const group = useContext(Choose);
+
+    return (
+      <button
+        aria-checked={group.value === value}
+        data-value={value}
+        role="menuitemradio"
+        type="button"
+        onClick={() => group.on_change?.(value)}
+      >
+        {children}
+      </button>
+    );
+  };
 
   return {
     DropdownMenu: Pass,
