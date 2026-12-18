@@ -869,8 +869,12 @@ describe("offline queue replay gates", () => {
       "friend@astermail.org",
     ]);
     expect(
-      (hoisted.queue_email_to_server.mock.calls[0][0] as Record<string, unknown>)
-        .post_quantum_grant,
+      (
+        hoisted.queue_email_to_server.mock.calls[0][0] as Record<
+          string,
+          unknown
+        >
+      ).post_quantum_grant,
     ).toBe(grant);
   });
 
