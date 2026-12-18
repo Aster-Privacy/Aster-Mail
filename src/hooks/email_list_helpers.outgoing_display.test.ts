@@ -21,7 +21,9 @@
 import { describe, it, expect } from "vitest";
 
 import {
+  is_outgoing_row,
   is_outgoing_view,
+  list_row_avatar_url,
   outgoing_recipient_names,
   outgoing_profile_email,
   resolve_list_display_name,
@@ -169,5 +171,60 @@ describe("resolve_list_display_name", () => {
         to_prefix: "To",
       }),
     ).toBe("To: Recipient");
+  });
+});
+
+describe("outgoing rows outside the outgoing views", () => {
+  it("treats my own sent message as outgoing in any view", () => {
+    expect(is_outgoing_row("inbox", "sent")).toBe(true);
+    expect(is_outgoing_row("folder-abc", "draft")).toBe(true);
+    expect(is_outgoing_row("inbox", "received")).toBe(false);
+    expect(is_outgoing_row("sent", undefined)).toBe(true);
+  });
+
+  it("targets the recipient for a sent item in a conversation row", () => {
+    expect(
+      outgoing_profile_email(
+        "inbox",
+        ["first@example.com"],
+        "me@astermail.org",
+        "sent",
+      ),
+    ).toBe("first@example.com");
+    expect(outgoing_recipient_names("inbox", ["Alice"], "sent")).toEqual([
+      "Alice",
+    ]);
+  });
+});
+
+describe("list_row_avatar_url", () => {
+  it("never falls back to my own picture on an outgoing row", () => {
+    expect(
+      list_row_avatar_url({
+        is_outgoing: true,
+        peer_picture: undefined,
+        sender_avatar_url: "own.png",
+      }),
+    ).toBeUndefined();
+  });
+
+  it("prefers the peer picture", () => {
+    expect(
+      list_row_avatar_url({
+        is_outgoing: true,
+        peer_picture: "peer.png",
+        sender_avatar_url: "own.png",
+      }),
+    ).toBe("peer.png");
+  });
+
+  it("keeps the sender picture on an incoming row", () => {
+    expect(
+      list_row_avatar_url({
+        is_outgoing: false,
+        peer_picture: null,
+        sender_avatar_url: "sender.png",
+      }),
+    ).toBe("sender.png");
   });
 });

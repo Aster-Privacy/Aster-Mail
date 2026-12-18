@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
-import { is_outgoing_view, should_exclude_trashed_spam } from "./views";
+import { is_outgoing_row, should_exclude_trashed_spam } from "./views";
 
 import { view_includes_archived } from "@/hooks/view_membership";
 import {
@@ -30,8 +30,9 @@ import {
 export function outgoing_recipient_names(
   current_view: string | undefined,
   recipient_names: string[] | undefined,
+  item_type?: string,
 ): string[] | null {
-  return is_outgoing_view(current_view) &&
+  return is_outgoing_row(current_view, item_type) &&
     recipient_names &&
     recipient_names.length > 0
     ? recipient_names
@@ -42,12 +43,24 @@ export function outgoing_profile_email(
   current_view: string | undefined,
   recipient_addresses: string[] | undefined,
   sender_email: string,
+  item_type?: string,
 ): string {
   const first_recipient = recipient_addresses?.[0];
 
-  return is_outgoing_view(current_view) && first_recipient
+  return is_outgoing_row(current_view, item_type) && first_recipient
     ? first_recipient
     : sender_email;
+}
+
+export function list_row_avatar_url(params: {
+  is_outgoing: boolean;
+  peer_picture: string | null | undefined;
+  sender_avatar_url: string | undefined;
+}): string | undefined {
+  if (params.peer_picture) return params.peer_picture;
+  if (params.is_outgoing) return undefined;
+
+  return params.sender_avatar_url || undefined;
 }
 
 export function resolve_list_display_name(params: {

@@ -103,7 +103,9 @@ import {
 } from "@/hooks/use_alias_delivery";
 import { use_preferences } from "@/contexts/preferences_context";
 import {
+  is_outgoing_row,
   is_outgoing_view,
+  list_row_avatar_url,
   outgoing_profile_email,
   outgoing_recipient_names,
   resolve_list_display_name,
@@ -179,14 +181,17 @@ export const InboxEmailListItem = memo(
       const in_scoped_collection_view =
         (current_view ?? "").startsWith("folder-") ||
         (current_view ?? "").startsWith("tag-");
+      const outgoing_row = is_outgoing_row(current_view, email.item_type);
       const outgoing_names = outgoing_recipient_names(
         current_view,
         email.recipient_names,
+        email.item_type,
       );
       const profile_target_email = outgoing_profile_email(
         current_view,
         email.recipient_addresses,
         email.sender_email,
+        email.item_type,
       );
       const peer_profile = use_peer_profile(
         is_system_address(profile_target_email) ? null : profile_target_email,
@@ -577,7 +582,11 @@ export const InboxEmailListItem = memo(
                       image_url={
                         marks_hidden
                           ? undefined
-                          : (peer_profile?.profile_picture ?? email.avatar_url)
+                          : list_row_avatar_url({
+                              is_outgoing: outgoing_row,
+                              peer_picture: peer_profile?.profile_picture,
+                              sender_avatar_url: email.avatar_url,
+                            })
                       }
                       name={list_sender_name}
                       plain={marks_hidden}
