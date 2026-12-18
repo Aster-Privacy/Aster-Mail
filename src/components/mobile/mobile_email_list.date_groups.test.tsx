@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { InboxEmail } from "@/types/email";
-import type { MailDateGroup, MailDateGroupKey } from "@/lib/mail_date_groups";
+import type { MailDateGroup, MailListGroupKey } from "@/lib/mail_date_groups";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
@@ -83,15 +83,16 @@ let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 
 function render(
-  collapsed: MailDateGroupKey[],
-  on_toggle: (key: MailDateGroupKey) => void = noop,
+  collapsed: MailListGroupKey[],
+  on_toggle: (key: MailListGroupKey) => void = noop,
+  shown: MailDateGroup<InboxEmail>[] = groups,
 ): void {
   act(() => {
     root!.render(
       <MobileEmailList
         collapsed_date_groups={new Set(collapsed)}
         current_view="inbox"
-        date_groups={groups}
+        date_groups={shown}
         emails={[a, b, c]}
         has_initial_load
         has_more={false}
@@ -143,7 +144,7 @@ describe("MobileEmailList date headers", () => {
   });
 
   it("keeps a collapsed group's header and drops its rows", () => {
-    const toggled: MailDateGroupKey[] = [];
+    const toggled: MailListGroupKey[] = [];
 
     render(["older"], (key) => toggled.push(key));
 
@@ -175,7 +176,7 @@ describe("MobileEmailList date headers", () => {
       act(() => {
         root!.render(
           <MobileEmailList
-            collapsed_date_groups={new Set<MailDateGroupKey>(["older"])}
+            collapsed_date_groups={new Set<MailListGroupKey>(["older"])}
             current_view="inbox"
             date_groups={[
               { key: "today", items: [a, b] },
@@ -199,5 +200,32 @@ describe("MobileEmailList date headers", () => {
     }
 
     expect(loads).toBeLessThan(6);
+  });
+});
+
+describe("MobileEmailList sender headers", () => {
+  const senders: MailDateGroup<InboxEmail>[] = [
+    { key: "sender:ana", label: "Ana", items: [a, b] },
+    { key: "sender:", label: "", items: [c] },
+  ];
+
+  function header_texts(): string[] {
+    return Array.from(
+      container!.querySelectorAll<HTMLElement>("[data-date-group]"),
+    ).map((node) => node.textContent ?? "");
+  }
+
+  it("names each sender above their mail", () => {
+    render([], noop, senders);
+
+    expect(sequence()).toEqual(["sender:ana", "a", "b", "sender:", "c"]);
+    expect(header_texts()).toEqual(["Ana", "mail.sender_group_unknown"]);
+  });
+
+  it("keeps the name on a collapsed sender", () => {
+    render(["sender:ana"], noop, senders);
+
+    expect(sequence()).toEqual(["sender:ana", "sender:", "c"]);
+    expect(header_texts()[0]).toBe("Ana");
   });
 });

@@ -9876,6 +9876,7 @@ export const id: Translations = {
     date_group_this_month: "Bulan ini",
     date_group_last_month: "Bulan lalu",
     date_group_older: "Lebih lama",
+    sender_group_unknown: "Pengirim tidak dikenal",
     filter_has_attachment: "Memiliki lampiran",
     filter_unread: "Belum dibaca",
     filter_starred: "Berbintang",
@@ -10416,7 +10417,7 @@ export const id: Translations = {
   },
 
   settings_keywords: {
-    date_headers: "tanggal, judul, kelompok, bagian, hari ini, kemarin, minggu, bulan, lebih lama, ciutkan",
+    date_headers: "tanggal, judul, kelompok, bagian, hari ini, kemarin, minggu, bulan, lebih lama, ciutkan, pengirim, dari",
     theme_dark: with_id_keywords(
       "dark mode, night mode, theme",
       "mode gelap, tema gelap, tampilan malam",
@@ -12120,8 +12121,8 @@ export const id: Translations = {
     quick_categories_turned_on: "Kategori kotak masuk diaktifkan",
     quick_categories_turned_off: "Kategori kotak masuk dinonaktifkan",
     sender_pictures: "Foto pengirim",
-    date_headers: "Judul tanggal",
-    date_headers_description: "Mengelompokkan email di bawah judul seperti Hari ini, Kemarin, dan Minggu lalu. Setiap grup bisa diciutkan lewat judulnya.",
+    date_headers: "Judul grup",
+    date_headers_description: "Mengelompokkan email di bawah judul seperti Hari ini dan Minggu lalu, atau di bawah setiap pengirim saat diurutkan menurut pengirim. Setiap grup bisa diciutkan lewat judulnya.",
     sender_pictures_description:
       "Tampilkan foto atau inisial pengirim di samping setiap pesan dalam kotak masuk.",
     sender_logos: "Logo perusahaan",

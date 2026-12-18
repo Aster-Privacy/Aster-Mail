@@ -25,7 +25,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   collapse_threads,
   compare_sort_records,
+  same_sort_text,
   sort_text_for,
+  texts_in_sort_order,
   type SortRecord,
 } from "./sort_keys";
 
@@ -237,3 +239,37 @@ describe("text comparison cost", () => {
     spy.mockRestore();
   });
 });
+
+describe("same_sort_text", () => {
+  it("treats case and accents as the same sender", () => {
+    expect(same_sort_text("João Silva", "joao silva", "pt")).toBe(true);
+    expect(same_sort_text("JOAO SILVA", "João Silva", "pt")).toBe(true);
+  });
+
+  it("keeps different senders apart", () => {
+    expect(same_sort_text("João Silva", "Joana Silva", "pt")).toBe(false);
+    expect(same_sort_text("", "Ana", "en")).toBe(false);
+  });
+
+  it("matches two empty senders", () => {
+    expect(same_sort_text("", "", "en")).toBe(true);
+  });
+});
+
+describe("texts_in_sort_order", () => {
+  it("accepts A to Z newest first and Z to A oldest first", () => {
+    expect(texts_in_sort_order(["Ana", "ana", "Bruno"], "newest_first", "en")).toBe(true);
+    expect(texts_in_sort_order(["Bruno", "Ana"], "oldest_first", "en")).toBe(true);
+  });
+
+  it("rejects a list in some other order", () => {
+    expect(texts_in_sort_order(["Bruno", "Ana"], "newest_first", "en")).toBe(false);
+    expect(texts_in_sort_order(["Ana", "Bruno"], "oldest_first", "en")).toBe(false);
+  });
+
+  it("wants mail without a sender at the end either way", () => {
+    expect(texts_in_sort_order(["Ana", "", ""], "newest_first", "en")).toBe(true);
+    expect(texts_in_sort_order(["", "Ana"], "oldest_first", "en")).toBe(false);
+  });
+});
+

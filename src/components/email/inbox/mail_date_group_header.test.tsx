@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { MailDateGroupKey } from "@/lib/mail_date_groups";
+import type { MailListGroupKey } from "@/lib/mail_date_groups";
 
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { act } from "react";
@@ -185,7 +185,7 @@ describe("MailDateGroupHeader", () => {
   });
 
   it("is a native button that reports its state and toggles its group", () => {
-    const toggled: MailDateGroupKey[] = [];
+    const toggled: MailListGroupKey[] = [];
     const header = render({
       collapsed: true,
       group: "last_week",
@@ -197,5 +197,38 @@ describe("MailDateGroupHeader", () => {
     expect(classes(header)).toContain("focus-visible:ring-2");
     act(() => header.click());
     expect(toggled).toEqual(["last_week"]);
+  });
+});
+
+describe("MailDateGroupHeader for senders", () => {
+  it("shows the sender's name", () => {
+    const button = render({ group: "sender:ana silva", label: "Ana Silva" });
+
+    expect(button.textContent).toBe("Ana Silva");
+    expect(button.getAttribute("data-date-group")).toBe("sender:ana silva");
+  });
+
+  it("names mail without a sender", () => {
+    expect(render({ group: "sender:", label: "" }).textContent).toBe(
+      "mail.sender_group_unknown",
+    );
+  });
+
+  it("still names date groups from their key", () => {
+    expect(render({ group: "yesterday" }).textContent).toBe(
+      "mail.date_group_yesterday",
+    );
+  });
+
+  it("hands its own key to the toggle", () => {
+    const seen: string[] = [];
+    const button = render({
+      group: "sender:bruno",
+      label: "Bruno",
+      on_toggle: (key) => seen.push(key),
+    });
+
+    act(() => button.click());
+    expect(seen).toEqual(["sender:bruno"]);
   });
 });

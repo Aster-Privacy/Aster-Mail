@@ -52,7 +52,7 @@ import {
 } from "@/hooks/use_delayed_flag";
 import { builtin_category_def } from "@/data/category_catalog";
 import { type BulkScopeFilter } from "@/services/api/mail";
-import { sorts_by_date_in_view } from "@/services/mail_sort/view_membership";
+import { list_group_by_in_view } from "@/services/mail_sort/view_membership";
 import {
   filter_emails_by_view,
   apply_active_filter,
@@ -87,7 +87,7 @@ import { cap_category_unread } from "@/components/email/inbox/cap_category_unrea
 import { VIEWPORT_FILL_FILTERED_MAX_ATTEMPTS } from "@/components/mobile/list_window";
 import {
   use_mail_date_groups,
-  type MailDateGroupKey,
+  type MailListGroupKey,
 } from "@/lib/mail_date_groups";
 
 export type {
@@ -337,15 +337,19 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     () => filtered_emails.filter((e) => !e.is_pinned),
     [filtered_emails],
   );
+  const list_group_by = list_group_by_in_view(
+    preferences.inbox_sort_field,
+    current_view,
+    { categories_enabled: categories.enabled },
+  );
   const date_groups = use_mail_date_groups(
     all_primary_emails,
     preferences.show_date_headers === true &&
       !is_scheduled_view &&
       !is_snoozed_view &&
-      sorts_by_date_in_view(preferences.inbox_sort_field, current_view, {
-        categories_enabled: categories.enabled,
-      }),
+      list_group_by !== null,
     {
+      by: list_group_by ?? "date",
       oldest_first: preferences.inbox_sort_order === "oldest_first",
       reveal: [active_email_id, split_email_id],
       scope: `${current_view}|${categories.enabled ? categories.active_category : ""}`,
@@ -715,7 +719,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
   const toggle_row_select = selection.handle_toggle_select;
   const select_all_mode = selection.select_all_mode;
   const toggle_date_group = useCallback(
-    (key: MailDateGroupKey) => {
+    (key: MailListGroupKey) => {
       if (!collapsed_date_groups.has(key) && !select_all_mode) {
         const group = date_group_list?.find((g) => g.key === key);
 

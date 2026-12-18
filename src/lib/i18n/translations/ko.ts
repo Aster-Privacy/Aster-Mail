@@ -2506,8 +2506,8 @@ export const ko = {
     quick_categories_turned_on: "받은편지함 카테고리를 켰습니다",
     quick_categories_turned_off: "받은편지함 카테고리를 껐습니다",
     sender_pictures: "보낸사람 사진",
-    date_headers: "날짜 제목",
-    date_headers_description: "이메일을 오늘, 어제, 지난주 같은 제목 아래로 묶습니다. 제목으로 각 그룹을 접을 수 있습니다.",
+    date_headers: "그룹 제목",
+    date_headers_description: "이메일을 오늘, 지난주 같은 제목 아래로, 보낸 사람순으로 정렬하면 보낸 사람별로 묶습니다. 제목으로 각 그룹을 접을 수 있습니다.",
     sender_pictures_description:
       "받은편지함의 각 메시지 옆에 보낸사람의 사진 또는 이니셜을 표시합니다.",
     sender_logos: "회사 로고",
@@ -10040,6 +10040,7 @@ export const ko = {
     date_group_this_month: "이번 달",
     date_group_last_month: "지난달",
     date_group_older: "이전",
+    sender_group_unknown: "알 수 없는 보낸 사람",
     filter_has_attachment: "첨부파일 있음",
     filter_unread: "읽지 않음",
     filter_starred: "별표 표시",
@@ -12921,7 +12922,7 @@ export const ko = {
     setup_retry: "다시 시도",
   },
   settings_keywords: {
-    date_headers: "날짜, 제목, 그룹, 섹션, 오늘, 어제, 주, 달, 이전, 접기",
+    date_headers: "날짜, 제목, 그룹, 섹션, 오늘, 어제, 주, 달, 이전, 접기, 보낸 사람, 발신자",
     theme_dark: "다크, 다크 모드, 야간 모드, 어두운 테마, 테마",
     theme_light: "라이트, 라이트 모드, 밝은 테마, 테마",
     theme_system: "시스템, 시스템 테마, 자동 테마, 기기 설정에 맞춤",

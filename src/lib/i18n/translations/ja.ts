@@ -2514,8 +2514,8 @@ export const ja = {
     quick_categories_turned_on: "受信トレイのカテゴリをオンにしました",
     quick_categories_turned_off: "受信トレイのカテゴリをオフにしました",
     sender_pictures: "送信者の画像",
-    date_headers: "日付の見出し",
-    date_headers_description: "メールを「今日」「昨日」「先週」などの見出しでまとめます。見出しからグループを折りたためます。",
+    date_headers: "グループの見出し",
+    date_headers_description: "メールを「今日」「先週」などの見出しで、差出人順に並べたときは差出人ごとにまとめます。見出しからグループを折りたためます。",
     sender_pictures_description:
       "受信トレイの各メッセージの横に送信者の写真またはイニシャルを表示します。",
     sender_logos: "企業のロゴ",
@@ -10207,6 +10207,7 @@ export const ja = {
     date_group_this_month: "今月",
     date_group_last_month: "先月",
     date_group_older: "それ以前",
+    sender_group_unknown: "不明な差出人",
     filter_has_attachment: "添付ファイルあり",
     filter_unread: "未読",
     filter_starred: "スター付き",
@@ -13135,7 +13136,7 @@ export const ja = {
     setup_retry: "再試行",
   },
   settings_keywords: {
-    date_headers: "日付, 見出し, グループ, セクション, 今日, 昨日, 週, 月, それ以前, 折りたたむ",
+    date_headers: "日付, 見出し, グループ, セクション, 今日, 昨日, 週, 月, それ以前, 折りたたむ, 差出人, 送信者",
     theme_dark: "ダーク, ダークモード, ナイトモード, 黒背景, テーマ",
     theme_light: "ライト, ライトモード, 白背景, テーマ",
     theme_system: "システム, システムテーマ, 自動テーマ, 端末に合わせる",

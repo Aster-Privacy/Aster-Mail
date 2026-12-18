@@ -196,6 +196,10 @@ function email(id: string, is_read = false): InboxEmail {
   } as unknown as InboxEmail;
 }
 
+function from(sender: string, row: InboxEmail): InboxEmail {
+  return { ...row, sender_name: sender, sender_sort_text: sender };
+}
+
 function Probe({ open_id }: { open_id: string | null }): null {
   const [emails, set_emails] = useState(harness.initial_emails);
 
@@ -320,9 +324,61 @@ describe("use_email_inbox_state date groups", () => {
     ]);
   });
 
-  it("hides date headers when sorting by sender", async () => {
+  it("puts each sender under a header when sorting by sender", async () => {
     view_state.preferences.inbox_sort_field = "sender";
+    await mount(
+      [
+        from("Ana", email("new1")),
+        from("ana", email("old1")),
+        from("Bruno", email("old2")),
+      ],
+      "all",
+    );
+
+    expect(
+      state().date_groups.groups?.map((g) => [
+        g.key,
+        g.label,
+        g.items.map((e) => e.id),
+      ]),
+    ).toEqual([
+      ["sender:ana", "Ana", ["new1", "old1"]],
+      ["sender:bruno", "Bruno", ["old2"]],
+    ]);
+  });
+
+  it("collapses one sender and keeps the others", async () => {
+    view_state.preferences.inbox_sort_field = "sender";
+    await mount(
+      [from("Ana", email("new1")), from("Bruno", email("old1"))],
+      "all",
+    );
+    await act(async () => {
+      state().toggle_date_group("sender:ana");
+    });
+
+    expect(state().primary_emails.map((e) => e.id)).toEqual(["old1"]);
+  });
+
+  it("shows no sender headers in Sent", async () => {
+    view_state.preferences.inbox_sort_field = "sender";
+    harness.view = "sent";
+    await mount([from("Me", email("new1")), from("Me", email("old1"))], "all");
+
+    expect(state().date_groups.groups).toBeNull();
+  });
+
+  it("shows no headers when sorting by subject", async () => {
+    view_state.preferences.inbox_sort_field = "subject";
     await mount([email("new1"), email("old1")], "all");
+
+    expect(state().date_groups.groups).toBeNull();
+  });
+
+  it("shows no sender headers when the setting is off", async () => {
+    view_state.preferences.inbox_sort_field = "sender";
+    view_state.preferences.show_date_headers = false;
+    await mount([from("Ana", email("new1"))], "all");
 
     expect(state().date_groups.groups).toBeNull();
   });
