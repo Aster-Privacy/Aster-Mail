@@ -24,6 +24,7 @@ import type {
   PgpKeyData,
 } from "@/services/crypto/key_manager_core";
 import type { ReauthProof } from "@/services/api/step_up";
+import type { Key } from "openpgp";
 
 import { user_facing_error } from "@/utils/user_facing_error";
 import {
@@ -77,6 +78,87 @@ export interface RekeyBuild {
   secret_key: string;
 }
 
+type PendingRekeyState = "none" | "open" | "published" | "stale";
+
+function subkey_fingerprints(key: Key): string {
+  return key
+    .getKeys()
+    .map((part) => part.getFingerprint().toUpperCase())
+    .sort()
+    .join(",");
+}
+
+async function read_published_key(): Promise<Key | null> {
+  try {
+    const published = await api_client.get<{ public_key_armored?: string }>(
+      "/crypto/v1/encryption/pgp-key",
+    );
+
+    if (!published.data?.public_key_armored) return null;
+
+    const openpgp = await load_openpgp();
+
+    return await openpgp.readKey({
+      armoredKey: published.data.public_key_armored,
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function own_keys_by_fingerprint(
+  vault: EncryptedVault,
+): Promise<Map<string, { created_ms: number; parts: string }>> {
+  const openpgp = await load_openpgp();
+  const own = new Map<string, { created_ms: number; parts: string }>();
+
+  for (const armored of [vault.identity_key, ...(vault.previous_keys ?? [])]) {
+    if (typeof armored !== "string" || !armored.includes("PGP PRIVATE KEY"))
+      continue;
+    try {
+      const key = await openpgp.readPrivateKey({ armoredKey: armored });
+
+      own.set(key.getFingerprint().toUpperCase(), {
+        created_ms: key.getCreationTime().getTime(),
+        parts: subkey_fingerprints(key),
+      });
+    } catch {
+      continue;
+    }
+  }
+
+  return own;
+}
+
+async function pending_rekey_state(
+  vault: EncryptedVault,
+): Promise<PendingRekeyState> {
+  const pending = vault.pending_rekey_fingerprint;
+
+  if (!pending) return "none";
+
+  const published = await read_published_key();
+
+  if (!published) return "open";
+
+  const own = await own_keys_by_fingerprint(vault);
+  const published_fingerprint = published.getFingerprint().toUpperCase();
+  const pending_key = own.get(pending);
+
+  if (published_fingerprint === pending) {
+    return pending_key && pending_key.parts === subkey_fingerprints(published)
+      ? "published"
+      : "open";
+  }
+
+  const published_own = own.get(published_fingerprint);
+
+  if (!pending_key || !published_own) return "stale";
+  if (published_own.parts !== subkey_fingerprints(published)) return "stale";
+
+  return published_own.created_ms > pending_key.created_ms ? "stale" : "open";
+}
+
 async function find_prepared_key(
   vault: EncryptedVault,
   password: string,
@@ -85,6 +167,7 @@ async function find_prepared_key(
   const fingerprint = vault.pending_rekey_fingerprint;
 
   if (!fingerprint) return null;
+  if ((await pending_rekey_state(vault)) === "stale") return null;
 
   const openpgp = await load_openpgp();
 
@@ -253,11 +336,17 @@ export async function perform_pgp_rekey(
     );
 
     if (published.error || !published.data?.success) {
+      const step_up_refused = is_step_up_refusal(published);
+
       return {
         success: false,
         error: published.error ?? "Failed to republish key",
-        new_vault: saved_vault,
-        step_up_refused: is_step_up_refusal(published),
+        new_vault:
+          !step_up_refused &&
+          (await pending_rekey_state(saved_vault)) === "stale"
+            ? await clear_pending_rekey(saved_vault, password, user_id)
+            : saved_vault,
+        step_up_refused,
       };
     }
 
@@ -400,21 +489,6 @@ async function renew_identity_key(
   return { status: "finished", value: true };
 }
 
-async function published_fingerprint(): Promise<string | null> {
-  const published = await api_client.get<{ public_key_armored?: string }>(
-    "/crypto/v1/encryption/pgp-key",
-  );
-
-  if (!published.data?.public_key_armored) return null;
-
-  const openpgp = await load_openpgp();
-  const key = await openpgp.readKey({
-    armoredKey: published.data.public_key_armored,
-  });
-
-  return key.getFingerprint().toUpperCase();
-}
-
 export async function settle_pending_rekey(): Promise<void> {
   if (!get_vault_from_memory()?.pending_rekey_fingerprint) return;
   if (!get_raw_passphrase_from_memory()) {
@@ -434,9 +508,9 @@ export async function settle_pending_rekey(): Promise<void> {
 
   try {
     await with_synced_vault(async (vault, passphrase) => {
-      const pending = vault.pending_rekey_fingerprint;
+      const state = await pending_rekey_state(vault);
 
-      if (!pending || (await published_fingerprint()) !== pending) return false;
+      if (state !== "published" && state !== "stale") return false;
 
       await clear_pending_rekey(vault, passphrase, owner_user_id);
 

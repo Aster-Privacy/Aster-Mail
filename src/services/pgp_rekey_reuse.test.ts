@@ -192,6 +192,26 @@ async function make_key(
   };
 }
 
+async function make_dated_key(
+  offset_ms: number,
+): Promise<{ secret: string; public_key: string; fingerprint: string }> {
+  const generated = await openpgp.generateKey({
+    type: "ecc",
+    curve: "ed25519Legacy",
+    userIDs: [{ name: "User", email: EMAIL }],
+    passphrase: PASSPHRASE,
+    date: new Date(Date.now() + offset_ms),
+    format: "armored",
+  });
+  const key = await openpgp.readKey({ armoredKey: generated.publicKey });
+
+  return {
+    secret: generated.privateKey,
+    public_key: generated.publicKey,
+    fingerprint: key.getFingerprint().toUpperCase(),
+  };
+}
+
 function vault_with(
   previous_keys: string[],
   pending_rekey_fingerprint?: string,
@@ -315,7 +335,10 @@ describe("prepared renewal key", () => {
     expect(await fingerprints_held()).toEqual([published]);
   });
 
-  it("keeps the mark while another key is the published one", async () => {
+  it("keeps the mark while no key or an older own key is published", async () => {
+    const older = await make_dated_key(-60_000);
+
+    state.server.previous_keys = [older.secret];
     state.publish = "refuse";
     await rekey();
     const marked = pending();
@@ -324,13 +347,88 @@ describe("prepared renewal key", () => {
     await rekey_service.settle_pending_rekey();
     expect(pending()).toBe(marked);
 
-    const other = await openpgp.generateKey({
-      userIDs: [{ email: EMAIL }],
-      format: "armored",
+    state.accepted.push(older.public_key);
+    await rekey_service.settle_pending_rekey();
+    expect(pending()).toBe(marked);
+    expect(state.writes).toHaveLength(1);
+  });
+
+  it("drops the mark when a key it does not hold is published", async () => {
+    state.publish = "refuse";
+    await rekey();
+    const marked = pending() as string;
+    const other = await make_dated_key(0);
+
+    state.accepted.push(other.public_key);
+    await rekey_service.settle_pending_rekey();
+
+    expect(pending()).toBeUndefined();
+    expect(await fingerprints_held()).toContain(marked);
+  });
+
+  it("drops the mark when a newer key of the account is published", async () => {
+    state.publish = "refuse";
+    await rekey();
+    const marked = pending() as string;
+    const newer = await make_dated_key(60_000);
+
+    state.server.previous_keys = [
+      ...(state.server.previous_keys ?? []),
+      newer.secret,
+    ];
+    state.accepted.push(newer.public_key);
+    await rekey_service.settle_pending_rekey();
+
+    expect(pending()).toBeUndefined();
+    expect(await fingerprints_held()).toContain(marked);
+  });
+
+  it("does not republish a prepared key once another key is published", async () => {
+    state.publish = "refuse";
+    await rekey();
+    const marked = pending() as string;
+    const other = await make_dated_key(0);
+
+    state.accepted.push(other.public_key);
+    state.publish = "accept";
+
+    expect(await rekey()).toBe(true);
+    expect(state.requested.at(-1)).not.toBe(marked);
+    expect(state.requested.at(-1)).not.toBe(other.fingerprint);
+    expect(await fingerprints_held()).toContain(marked);
+    expect(pending()).toBeUndefined();
+  });
+
+  it("keeps the mark when the published key carries other subkeys", async () => {
+    state.publish = "refuse";
+    await rekey();
+    const marked = pending() as string;
+    const own_secret = (state.server.previous_keys ?? []).find(
+      (armored) => armored.includes("PGP PRIVATE KEY") && armored !== "OLDER",
+    ) as string;
+    const own = (
+      await openpgp.readPrivateKey({ armoredKey: own_secret })
+    ).toPublic();
+    const other = await openpgp.readKey({
+      armoredKey: (await make_dated_key(0)).public_key,
     });
 
-    state.accepted.push(other.publicKey);
+    own.subkeys = other.subkeys;
+    expect(own.getFingerprint().toUpperCase()).toBe(marked);
+    state.accepted.push(own.armor());
     await rekey_service.settle_pending_rekey();
+
+    expect(pending()).toBe(marked);
+  });
+
+  it("keeps the mark when the published key cannot be read", async () => {
+    state.publish = "refuse";
+    await rekey();
+    const marked = pending();
+
+    state.accepted.push("not a key");
+    await rekey_service.settle_pending_rekey();
+
     expect(pending()).toBe(marked);
     expect(state.writes).toHaveLength(1);
   });
