@@ -98,6 +98,9 @@ const INITIAL: ScreenerSnapshot = {
 let snapshot: ScreenerSnapshot = INITIAL;
 let pending_load: Promise<void> | null = null;
 let loaded_at = 0;
+let settings_version = 0;
+let saves_in_flight = 0;
+let save_chain: Promise<unknown> = Promise.resolve();
 const listeners = new Set<() => void>();
 
 function set_snapshot(patch: Partial<ScreenerSnapshot>): void {
@@ -138,6 +141,9 @@ export function reset_screener_store(): void {
   snapshot = INITIAL;
   pending_load = null;
   loaded_at = 0;
+  settings_version = 0;
+  saves_in_flight = 0;
+  save_chain = Promise.resolve();
   for (const listener of listeners) listener();
 }
 
@@ -168,7 +174,12 @@ export function waiting_senders(state: ScreenerSnapshot): HeldSenderView[] {
   });
 }
 
+function settings_unchanged_since(version: number): boolean {
+  return version === settings_version && saves_in_flight === 0;
+}
+
 async function fetch_queue(): Promise<void> {
+  const version = settings_version;
   const settings = await get_screener_settings();
 
   if (settings.status === "unsupported") {
@@ -183,9 +194,15 @@ async function fetch_queue(): Promise<void> {
     return;
   }
 
-  set_snapshot({ availability: "available", settings: settings.data });
+  if (settings_unchanged_since(version) || !snapshot.settings) {
+    set_snapshot({ availability: "available", settings: settings.data });
+  } else {
+    set_snapshot({ availability: "available" });
+  }
 
-  if (!settings.data.enabled) {
+  const current = snapshot.settings ?? settings.data;
+
+  if (!current.enabled) {
     set_snapshot({ senders: [], decided: {}, load_error: false });
 
     return;
@@ -208,18 +225,21 @@ async function fetch_queue(): Promise<void> {
     }),
   );
   const released = new Set(
-    await release_contact_senders(views, settings.data.bypass.contacts),
+    await release_contact_senders(views, current.bypass.contacts),
   );
   const held = views.filter((view) => !released.has(view.id));
   const listed_ids = new Set(held.map((view) => view.id));
-  const decided = Object.fromEntries(
-    Object.entries(snapshot.decided).filter(
-      ([id, decision]) => decision.state !== "failed" && listed_ids.has(id),
-    ),
+  const active = Object.entries(snapshot.decided).filter(
+    ([, decision]) => decision.state !== "failed",
+  );
+  const keep_ids = new Set(
+    active.flatMap(([id, decision]) => [id, ...decision.covered]),
   );
   const kept = snapshot.senders.filter(
-    (sender) => decided[sender.id] && !listed_ids.has(sender.id),
+    (sender) => keep_ids.has(sender.id) && !listed_ids.has(sender.id),
   );
+  const present = new Set([...listed_ids, ...kept.map((sender) => sender.id)]);
+  const decided = Object.fromEntries(active.filter(([id]) => present.has(id)));
 
   loaded_at = Date.now();
   set_snapshot({
@@ -232,7 +252,11 @@ async function fetch_queue(): Promise<void> {
 export function load_screener(
   options: { force?: boolean } = {},
 ): Promise<void> {
-  if (pending_load) return pending_load;
+  if (pending_load) {
+    if (!options.force) return pending_load;
+
+    return pending_load.then(() => load_screener(options));
+  }
   if (!options.force && snapshot.availability === "unsupported") {
     return Promise.resolve();
   }
@@ -435,10 +459,20 @@ export async function update_screener_settings(
   if (!previous) return false;
 
   const next = { ...previous, ...patch };
+  const version = ++settings_version;
 
   set_snapshot({ settings: next });
+  saves_in_flight += 1;
 
-  const result = await save_screener_settings(next);
+  const sending = save_chain.then(() => save_screener_settings(next));
+
+  save_chain = sending.catch(() => null);
+
+  const result = await sending
+    .catch(() => ({ status: "error" as const, message: "failed" }))
+    .finally(() => {
+      saves_in_flight -= 1;
+    });
 
   if (result.status !== "ok") {
     set_snapshot({
@@ -449,7 +483,7 @@ export async function update_screener_settings(
     return false;
   }
 
-  set_snapshot({ settings: result.data });
+  if (version === settings_version) set_snapshot({ settings: result.data });
 
   if (result.data.enabled !== previous.enabled) {
     await load_screener({ force: true });

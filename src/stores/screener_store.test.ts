@@ -446,3 +446,120 @@ describe("update_screener_settings", () => {
     expect(api.list_held_senders).toHaveBeenCalled();
   });
 });
+
+function deferred<T>() {
+  let resolve: (value: T) => void = () => {};
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+
+  return { promise, resolve };
+}
+
+describe("refreshing the queue", () => {
+  beforeEach(async () => {
+    await load_screener();
+  });
+
+  it("keeps a decided sender the server no longer lists, so undo still works", async () => {
+    await decide_sender("h1", { kind: "let_in", scope: "address" });
+    api.list_held_senders.mockResolvedValue(ok([NEWS, JORDAN]));
+
+    await load_screener({ force: true });
+
+    const state = get_screener_snapshot();
+
+    expect(state.senders.map((sender) => sender.id)).toContain("h1");
+    expect(state.decided.h1?.state).toBe("done");
+    expect(await undo_last_decision()).toBe(true);
+    expect(api.undo_screener_decision).toHaveBeenCalledWith("d1");
+  });
+
+  it("keeps a decision that is still sending when a refresh lands", async () => {
+    const release =
+      deferred<ReturnType<typeof ok<{ decision_id: string; moved: number }>>>();
+
+    api.release_held_sender.mockReturnValueOnce(release.promise);
+    const deciding = decide_sender("h1", { kind: "let_in", scope: "address" });
+
+    api.list_held_senders.mockResolvedValue(ok([NEWS, JORDAN]));
+    await load_screener({ force: true });
+    release.resolve(ok({ decision_id: "d1", moved: 2 }));
+    await deciding;
+
+    const state = get_screener_snapshot();
+
+    expect(state.senders.map((sender) => sender.id)).toContain("h1");
+    expect(state.decided.h1?.state).toBe("done");
+  });
+});
+
+describe("settings and loads in flight", () => {
+  it("a load that was already running does not undo a settings change", async () => {
+    await load_screener();
+    const slow = deferred<ReturnType<typeof ok<ScreenerSettings>>>();
+
+    api.get_screener_settings.mockReturnValueOnce(slow.promise);
+    const loading = load_screener({ force: true });
+
+    await update_screener_settings({ notify: true });
+    slow.resolve(ok(SETTINGS));
+    await loading;
+
+    expect(get_screener_snapshot().settings?.notify).toBe(true);
+  });
+
+  it("a forced load waits for the running one and then loads again", async () => {
+    const fetched = deferred<ReturnType<typeof ok<ScreenerSettings>>>();
+
+    api.get_screener_settings.mockReturnValueOnce(fetched.promise);
+    const first = load_screener();
+    const forced = load_screener({ force: true });
+
+    fetched.resolve(ok(SETTINGS));
+    await first;
+    await forced;
+
+    expect(api.get_screener_settings).toHaveBeenCalledTimes(2);
+  });
+
+  it("quick saves in a row keep every change on screen", async () => {
+    await load_screener();
+    const saves: Array<{
+      settings: ScreenerSettings;
+      done: ReturnType<
+        typeof deferred<ReturnType<typeof ok<ScreenerSettings>>>
+      >;
+    }> = [];
+
+    api.save_screener_settings.mockImplementation((settings) => {
+      const done = deferred<ReturnType<typeof ok<ScreenerSettings>>>();
+
+      saves.push({ settings, done });
+
+      return done.promise;
+    });
+
+    const first = update_screener_settings({
+      bypass: { ...SETTINGS.bypass, contacts: false },
+    });
+    const second = update_screener_settings({
+      bypass: { ...SETTINGS.bypass, contacts: false, replies: false },
+    });
+
+    await vi.waitFor(() => expect(saves.length).toBeGreaterThan(0));
+    saves[0].done.resolve(ok(saves[0].settings));
+    await first;
+
+    expect(get_screener_snapshot().settings?.bypass.replies).toBe(false);
+
+    await vi.waitFor(() => expect(saves.length).toBe(2));
+    saves[1].done.resolve(ok(saves[1].settings));
+    await second;
+
+    expect(get_screener_snapshot().settings?.bypass).toMatchObject({
+      contacts: false,
+      replies: false,
+    });
+  });
+});
