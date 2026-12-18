@@ -481,6 +481,18 @@ function own_local_bundle(
   return keys ? { ...keys, address_scoped: uses_address_identity } : undefined;
 }
 
+async function ratchet_send_failure(
+  err: unknown,
+  internal_recipients: string[],
+) {
+  const unregistered =
+    await find_unregistered_aster_addresses(internal_recipients);
+
+  return unregistered.length > 0
+    ? recipient_not_on_aster_error(unregistered)
+    : map_ratchet_error(err);
+}
+
 export async function encrypt_for_recipients(
   body: string,
   recipients: string[],
@@ -542,7 +554,7 @@ export async function encrypt_for_recipients(
         ]),
       );
     } catch (err) {
-      throw map_ratchet_error(err);
+      throw await ratchet_send_failure(err, internal_recipients);
     }
     const sender_identity = await resolve_sender_identity(
       ratchet_sender,
@@ -591,7 +603,7 @@ export async function encrypt_for_recipients(
           ),
         );
       } catch (err) {
-        throw map_ratchet_error(err);
+        throw await ratchet_send_failure(err, internal_recipients);
       }
 
       if (result) {
@@ -628,7 +640,7 @@ export async function encrypt_for_recipients(
             );
           } catch (err) {
             if (!(err instanceof PublishedEntryMissingError)) {
-              throw map_ratchet_error(err);
+              throw await ratchet_send_failure(err, internal_recipients);
             }
 
             self_result = null;
