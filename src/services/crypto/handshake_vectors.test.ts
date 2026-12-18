@@ -23,7 +23,7 @@ import { writeFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 
-import vectors from "../../../docs/protocol/handshake_v5_vectors.json";
+import vectors from "./__fixtures__/handshake_v5_vectors.json";
 
 const KEM_SEED = new Uint8Array(64).map((_, i) => (i * 13 + 5) & 0xff);
 const KEM_RANDOMNESS = new Uint8Array(32).map((_, i) => (i * 17 + 9) & 0xff);

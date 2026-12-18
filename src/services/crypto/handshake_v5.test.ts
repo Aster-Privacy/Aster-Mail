@@ -26,7 +26,7 @@ import { p256 } from "@noble/curves/nist.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 
-import vectors from "../../../docs/protocol/handshake_v5_vectors.json";
+import vectors from "./__fixtures__/handshake_v5_vectors.json";
 
 const OPK_D = "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw";
 
