@@ -24,6 +24,7 @@ import { api_client } from "../api/client";
 
 import { array_to_base64 } from "./base64";
 import { sign_one_time_prekeys } from "./handshake_keys/bundle_signing";
+import { has_vault_in_memory } from "./memory_key_store";
 import {
   save_pq_secrets_bulk,
   delete_pq_secret,
@@ -34,6 +35,8 @@ import {
 const PQ_PREKEY_BATCH_SIZE = 20;
 const PQ_PREKEY_LOW_POOL = 8;
 const REPLENISHMENT_DEBOUNCE_MS = 5000;
+const LOW_POOL_RECHECK_MS = 65000;
+const LOW_POOL_RECHECK_MAX_MS = 3600000;
 const PENDING_ROLLBACK_MAX = 200;
 const ROLLBACK_DRAIN_BATCH = 20;
 const ROLLBACK_FAILURE_STREAK = 3;
@@ -41,6 +44,10 @@ const ROLLBACK_BACKOFF_MS = 300000;
 
 let last_replenishment_time = 0;
 let replenishment_in_progress = false;
+let low_pool_recheck: ReturnType<typeof setTimeout> | null = null;
+let low_pool_recheck_delay = LOW_POOL_RECHECK_MS;
+let low_pool_reports = 0;
+let low_pool_reports_settled = 0;
 let rollback_retry_after = 0;
 
 interface PrekeyData {
@@ -315,6 +322,8 @@ export async function generate_and_upload_prekeys(
   replenishment_in_progress = true;
   last_replenishment_time = now;
 
+  const reports_covered = low_pool_reports;
+
   try {
     await drain_pending_rollbacks();
 
@@ -351,7 +360,9 @@ export async function generate_and_upload_prekeys(
 
     const success = await upload_prekeys(pq.prekeys);
 
-    if (!success) {
+    if (success) {
+      low_pool_reports_settled = reports_covered;
+    } else {
       await rollback_persisted_secrets(persisted_pq_ids);
     }
 
@@ -361,17 +372,59 @@ export async function generate_and_upload_prekeys(
   }
 }
 
+function reset_low_pool_recheck(): void {
+  if (low_pool_recheck !== null) clearTimeout(low_pool_recheck);
+
+  low_pool_recheck = null;
+  low_pool_recheck_delay = LOW_POOL_RECHECK_MS;
+}
+
+function schedule_low_pool_recheck(): void {
+  if (low_pool_reports_settled === low_pool_reports) {
+    reset_low_pool_recheck();
+
+    return;
+  }
+
+  if (low_pool_recheck !== null) return;
+
+  low_pool_recheck = setTimeout(() => {
+    low_pool_recheck = null;
+
+    if (has_vault_in_memory()) {
+      void recheck_low_pool();
+    } else {
+      schedule_low_pool_recheck();
+    }
+  }, low_pool_recheck_delay);
+  low_pool_recheck_delay = Math.min(
+    low_pool_recheck_delay * 2,
+    LOW_POOL_RECHECK_MAX_MS,
+  );
+}
+
+async function recheck_low_pool(): Promise<void> {
+  await generate_and_upload_prekeys(false, true).catch(() => false);
+  schedule_low_pool_recheck();
+}
+
 export async function check_and_replenish_prekeys(
   pq_prekeys_remaining?: unknown,
 ): Promise<void> {
+  const reported_low = reports_low_pq_pool(pq_prekeys_remaining);
+
+  if (reported_low) {
+    low_pool_reports += 1;
+    reset_low_pool_recheck();
+  }
+
   try {
-    await generate_and_upload_prekeys(
-      false,
-      reports_low_pq_pool(pq_prekeys_remaining),
-    );
+    await generate_and_upload_prekeys(false, reported_low);
   } catch {
     /* best-effort */
   }
+
+  schedule_low_pool_recheck();
 
   try {
     const { replenish_ec_one_time_prekeys } =

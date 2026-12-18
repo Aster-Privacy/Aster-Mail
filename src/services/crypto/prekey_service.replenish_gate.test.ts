@@ -12,6 +12,7 @@ vi.stubGlobal("localStorage", {
 const post_mock = vi.fn();
 const get_mock = vi.fn();
 const delete_mock = vi.fn();
+const vault_state = { in_memory: true };
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
@@ -33,7 +34,7 @@ vi.mock("./memory_key_store", () => {
   const vault = { data_kek: btoa(String.fromCharCode(...new Uint8Array(32))) };
 
   return {
-    has_vault_in_memory: () => true,
+    has_vault_in_memory: () => vault_state.in_memory,
     get_derived_encryption_key: () => new Uint8Array(32),
     get_vault_from_memory: () => vault,
   };
@@ -65,9 +66,18 @@ vi.mock("@/services/account_manager", () => ({
 
 const STATUS_URL = "/crypto/v1/keys/prekeys/status";
 const UPLOAD_URL = "/crypto/v1/keys/prekeys";
+const SECRETS_URL = "/crypto/v1/ratchet/pq-secret/bulk";
 
 function prekey_uploads(): unknown[][] {
   return post_mock.mock.calls.filter(([url]) => String(url) === UPLOAD_URL);
+}
+
+function fail_prekey_uploads() {
+  post_mock.mockImplementation(async (url: string) =>
+    String(url) === UPLOAD_URL
+      ? { error: "offline" }
+      : { data: { status: "ok" } },
+  );
 }
 
 function set_status(response: unknown) {
@@ -84,6 +94,7 @@ async function fresh_prekey_service() {
 
 beforeEach(() => {
   store.clear();
+  vault_state.in_memory = true;
   post_mock.mockReset();
   get_mock.mockReset();
   delete_mock.mockReset();
@@ -119,6 +130,186 @@ describe("prekey replenishment only uploads when the pool is actually low", () =
     const result = await service_mod.generate_and_upload_prekeys();
 
     expect(result).toBe(true);
+    expect(prekey_uploads()).toHaveLength(1);
+  });
+
+  it("checks again after a low report arrives inside the debounce", async () => {
+    vi.useFakeTimers();
+
+    const service_mod = await fresh_prekey_service();
+
+    set_status({
+      data: { pq_prekeys_available: 9, needs_pq_replenishment: false },
+    });
+    await service_mod.check_and_replenish_prekeys();
+
+    set_status({
+      data: { pq_prekeys_available: 8, needs_pq_replenishment: false },
+    });
+    await service_mod.check_and_replenish_prekeys(8);
+    await service_mod.check_and_replenish_prekeys(8);
+    expect(prekey_uploads()).toHaveLength(0);
+
+    await vi.advanceTimersByTimeAsync(65000);
+    vi.useRealTimers();
+    await vi.waitFor(() => expect(prekey_uploads()).toHaveLength(1));
+  });
+
+  it("checks again after a reported refill fails to upload", async () => {
+    vi.useFakeTimers();
+
+    const service_mod = await fresh_prekey_service();
+
+    set_status({
+      data: { pq_prekeys_available: 7, needs_pq_replenishment: false },
+    });
+    post_mock.mockResolvedValue({ error: "offline" });
+    await service_mod.check_and_replenish_prekeys(7);
+
+    const failed = prekey_uploads().length;
+
+    post_mock.mockResolvedValue({ data: { status: "ok" } });
+    await vi.advanceTimersByTimeAsync(65000);
+    vi.useRealTimers();
+    await vi.waitFor(() =>
+      expect(prekey_uploads().length).toBeGreaterThan(failed),
+    );
+  });
+
+  it("keeps checking until a reported low pool is refilled", async () => {
+    vi.useFakeTimers();
+
+    const service_mod = await fresh_prekey_service();
+
+    set_status({
+      data: { pq_prekeys_available: 7, needs_pq_replenishment: false },
+    });
+    fail_prekey_uploads();
+    await service_mod.check_and_replenish_prekeys(7);
+    await vi.advanceTimersByTimeAsync(65000);
+    await vi.waitFor(() => expect(prekey_uploads()).toHaveLength(2));
+
+    post_mock.mockResolvedValue({ data: { status: "ok" } });
+    await vi.advanceTimersByTimeAsync(130000);
+    await vi.waitFor(() => expect(prekey_uploads()).toHaveLength(3));
+
+    await vi.advanceTimersByTimeAsync(7200000);
+    expect(prekey_uploads()).toHaveLength(3);
+  });
+
+  it("publishes no keys and checks again when their secrets fail to upload", async () => {
+    vi.useFakeTimers();
+
+    const service_mod = await fresh_prekey_service();
+
+    set_status({
+      data: { pq_prekeys_available: 7, needs_pq_replenishment: false },
+    });
+    post_mock.mockImplementation(async (url: string) =>
+      String(url) === SECRETS_URL
+        ? { error: "offline" }
+        : { data: { status: "ok" } },
+    );
+    await service_mod.check_and_replenish_prekeys(7);
+    expect(prekey_uploads()).toHaveLength(0);
+    expect(
+      post_mock.mock.calls.filter(([url]) => String(url) === SECRETS_URL),
+    ).toHaveLength(1);
+    expect(delete_mock).not.toHaveBeenCalled();
+
+    post_mock.mockResolvedValue({ data: { status: "ok" } });
+    await vi.advanceTimersByTimeAsync(65000);
+    await vi.waitFor(() => expect(prekey_uploads()).toHaveLength(1));
+  });
+
+  it("keeps a failed report open while the vault is locked", async () => {
+    vi.useFakeTimers();
+
+    const service_mod = await fresh_prekey_service();
+
+    set_status({
+      data: { pq_prekeys_available: 7, needs_pq_replenishment: false },
+    });
+    fail_prekey_uploads();
+    await service_mod.check_and_replenish_prekeys(7);
+    expect(prekey_uploads()).toHaveLength(1);
+
+    post_mock.mockResolvedValue({ data: { status: "ok" } });
+    vault_state.in_memory = false;
+    await vi.advanceTimersByTimeAsync(65000);
+    expect(prekey_uploads()).toHaveLength(1);
+
+    vault_state.in_memory = true;
+    await vi.advanceTimersByTimeAsync(130000);
+    await vi.waitFor(() => expect(prekey_uploads()).toHaveLength(2));
+  });
+
+  it("keeps a failed report open when a reconnect sees a healthy status count", async () => {
+    vi.useFakeTimers();
+
+    const service_mod = await fresh_prekey_service();
+
+    set_status({
+      data: { pq_prekeys_available: 7, needs_pq_replenishment: false },
+    });
+    fail_prekey_uploads();
+    await service_mod.check_and_replenish_prekeys(7);
+    expect(prekey_uploads()).toHaveLength(1);
+
+    post_mock.mockResolvedValue({ data: { status: "ok" } });
+    set_status({
+      data: { pq_prekeys_available: 28, needs_pq_replenishment: false },
+    });
+    await vi.advanceTimersByTimeAsync(6000);
+    await service_mod.check_and_replenish_prekeys();
+    expect(prekey_uploads()).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(59000);
+    await vi.waitFor(() => expect(prekey_uploads()).toHaveLength(2));
+  });
+
+  it("starts a new report at the short delay after a long backoff", async () => {
+    vi.useFakeTimers();
+
+    const service_mod = await fresh_prekey_service();
+
+    set_status({
+      data: { pq_prekeys_available: 7, needs_pq_replenishment: false },
+    });
+    fail_prekey_uploads();
+    await service_mod.check_and_replenish_prekeys(7);
+    await vi.advanceTimersByTimeAsync(65000);
+    await vi.waitFor(() => expect(prekey_uploads()).toHaveLength(2));
+    await vi.advanceTimersByTimeAsync(130000);
+    await vi.waitFor(() => expect(prekey_uploads()).toHaveLength(3));
+    await vi.advanceTimersByTimeAsync(10000);
+
+    post_mock.mockResolvedValue({ data: { status: "ok" } });
+    await service_mod.check_and_replenish_prekeys(7);
+    expect(prekey_uploads()).toHaveLength(4);
+
+    await service_mod.check_and_replenish_prekeys(7);
+    expect(prekey_uploads()).toHaveLength(4);
+    await vi.advanceTimersByTimeAsync(65000);
+    await vi.waitFor(() => expect(prekey_uploads()).toHaveLength(5));
+  });
+
+  it("refills a reported low pool even when the status count looks healthy", async () => {
+    vi.useFakeTimers();
+
+    const service_mod = await fresh_prekey_service();
+
+    set_status({
+      data: { pq_prekeys_available: 28, needs_pq_replenishment: false },
+    });
+    await service_mod.check_and_replenish_prekeys();
+    await service_mod.check_and_replenish_prekeys(8);
+    expect(prekey_uploads()).toHaveLength(0);
+
+    await vi.advanceTimersByTimeAsync(65000);
+    await vi.waitFor(() => expect(prekey_uploads()).toHaveLength(1));
+
+    await vi.advanceTimersByTimeAsync(7200000);
     expect(prekey_uploads()).toHaveLength(1);
   });
 
