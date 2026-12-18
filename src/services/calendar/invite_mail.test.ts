@@ -417,7 +417,7 @@ describe("post-quantum consent", () => {
     });
   }
 
-  it("asks for each guest and carries the grant into the queued invite", async () => {
+  it("carries the grant into the queued invite", async () => {
     ensure_consent.mockResolvedValue({
       proceed: true,
       post_quantum_grant: GRANT,
@@ -430,6 +430,60 @@ describe("post-quantum consent", () => {
 
     const [email] = queue_email.mock.calls[0] as [QueuedEmail, number];
 
+    expect(email.post_quantum_grant).toBe(GRANT);
+  });
+
+  it("asks once for every guest and gives each invite the shared grant", async () => {
+    const second = "second@example.com";
+
+    ensure_consent.mockResolvedValue({
+      proceed: true,
+      post_quantum_grant: GRANT,
+    });
+
+    const result = await invite([GUEST, { ...GUEST, email: second }]);
+
+    expect(ensure_consent).toHaveBeenCalledTimes(1);
+    expect(ensure_consent).toHaveBeenCalledWith(
+      [GUEST.email, second],
+      HOST.email,
+    );
+    expect(result).toEqual({ sent: 2, failed: 0 });
+
+    for (const [email] of queue_email.mock.calls as [QueuedEmail, number][]) {
+      expect(email.post_quantum_grant).toBe(GRANT);
+    }
+  });
+
+  it("asks per guest when one address blocks the shared request", async () => {
+    const second = "second@example.com";
+
+    ensure_consent
+      .mockResolvedValueOnce({
+        proceed: false,
+        blocked_by: "errors.recipient_not_on_aster",
+      })
+      .mockResolvedValueOnce({
+        proceed: false,
+        blocked_by: "errors.recipient_not_on_aster",
+      })
+      .mockResolvedValueOnce({ proceed: true, post_quantum_grant: GRANT });
+
+    const result = await invite([GUEST, { ...GUEST, email: second }]);
+
+    expect(ensure_consent).toHaveBeenCalledTimes(3);
+    expect(ensure_consent).toHaveBeenNthCalledWith(
+      2,
+      [GUEST.email],
+      HOST.email,
+    );
+    expect(ensure_consent).toHaveBeenNthCalledWith(3, [second], HOST.email);
+    expect(result).toEqual({ sent: 1, failed: 1 });
+    expect(queue_email).toHaveBeenCalledTimes(1);
+
+    const [email] = queue_email.mock.calls[0] as [QueuedEmail, number];
+
+    expect(email.to).toEqual([second]);
     expect(email.post_quantum_grant).toBe(GRANT);
   });
 

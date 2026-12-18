@@ -200,12 +200,18 @@ async function recipient_key_confirmed(
   }
 }
 
-async function recipient_post_quantum_grant(
-  to: string,
+interface InviteConsent {
+  proceed: boolean;
+  blocked_by?: string;
+  post_quantum_grant?: PostQuantumGrant;
+}
+
+async function post_quantum_grant_for(
+  recipients: string[],
   sender?: InviteSender | null,
-): Promise<{ proceed: boolean; post_quantum_grant?: PostQuantumGrant }> {
+): Promise<InviteConsent> {
   try {
-    return await ensure_post_quantum_consent([to], sender?.email);
+    return await ensure_post_quantum_consent(recipients, sender?.email);
   } catch {
     return { proceed: false };
   }
@@ -219,6 +225,7 @@ async function send_one(
   sender_display_name?: string,
   sender?: InviteSender | null,
   owner_account_id?: string | null,
+  shared_consent?: InviteConsent,
 ): Promise<boolean> {
   const safe_display_name =
     sender_display_name === undefined
@@ -227,7 +234,8 @@ async function send_one(
 
   if (!(await recipient_key_confirmed(header_safe(to), sender))) return false;
 
-  const consent = await recipient_post_quantum_grant(header_safe(to), sender);
+  const consent =
+    shared_consent ?? (await post_quantum_grant_for([header_safe(to)], sender));
 
   if (!consent.proceed) return false;
 
@@ -307,6 +315,14 @@ export async function send_invitations(
   const subject = t(subject_key, { title, range });
   const body = request_body(options);
   const result: InviteSendResult = { sent: 0, failed: 0 };
+  const consent = await post_quantum_grant_for(
+    guests.map((guest) => header_safe(guest.email)),
+    options.sender,
+  );
+
+  if (!consent.proceed && !consent.blocked_by) {
+    return { sent: 0, failed: guests.length };
+  }
 
   for (const guest of guests) {
     const guest_key = guest.email.trim().toLowerCase();
@@ -338,6 +354,7 @@ export async function send_invitations(
       organizer.display_name ?? undefined,
       options.sender,
       options.owner_account_id,
+      consent.proceed ? consent : undefined,
     );
 
     if (ok) {
