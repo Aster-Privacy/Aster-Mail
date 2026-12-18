@@ -916,6 +916,26 @@ describe("offline queue replay gates", () => {
     expect(await get_failed_actions()).toHaveLength(0);
   });
 
+  it("does not count a replay against its retries until a prompt can be shown", async () => {
+    hoisted.can_ask.value = false;
+    hoisted.ensure_post_quantum_consent.mockResolvedValue({ proceed: false });
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([send_payload({ to: ["friend@astermail.org"] })]),
+    );
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await process_offline_queue();
+    }
+
+    const queue = await get_queue();
+
+    expect(hoisted.execute_send).not.toHaveBeenCalled();
+    expect(queue).toHaveLength(1);
+    expect(queue[0].retry_count).toBe(0);
+    expect(await get_failed_actions()).toHaveLength(0);
+  });
+
   it("reuses the queued action id on every replay of the same send", async () => {
     localStorage.setItem(
       SCOPED_KEY_A,

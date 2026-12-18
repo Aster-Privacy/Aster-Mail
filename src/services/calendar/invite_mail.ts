@@ -20,7 +20,9 @@
 //
 import type { Attachment } from "@/components/compose/compose_shared_core";
 import type { TranslationKey } from "@/lib/i18n/types";
+import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 import { confirm_unconfirmed_keys } from "@/services/key_trust_consent";
+import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
 import { queue_email } from "@/services/send_queue";
 import { find_unconfirmed_recipients } from "@/services/unconfirmed_recipient_keys";
 import type {
@@ -198,6 +200,17 @@ async function recipient_key_confirmed(
   }
 }
 
+async function recipient_post_quantum_grant(
+  to: string,
+  sender?: InviteSender | null,
+): Promise<{ proceed: boolean; post_quantum_grant?: PostQuantumGrant }> {
+  try {
+    return await ensure_post_quantum_consent([to], sender?.email);
+  } catch {
+    return { proceed: false };
+  }
+}
+
 async function send_one(
   to: string,
   subject: string,
@@ -214,6 +227,10 @@ async function send_one(
 
   if (!(await recipient_key_confirmed(header_safe(to), sender))) return false;
 
+  const consent = await recipient_post_quantum_grant(header_safe(to), sender);
+
+  if (!consent.proceed) return false;
+
   return new Promise((resolve) => {
     const id = queue_email(
       {
@@ -226,6 +243,7 @@ async function send_one(
         sender_email: sender?.email,
         sender_alias_hash: sender?.address_hash,
         owner_account_id,
+        post_quantum_grant: consent.post_quantum_grant,
         on_complete: () => resolve(true),
         on_cancel: () => resolve(false),
         on_error: () => resolve(false),
