@@ -2452,8 +2452,8 @@ export const en: Translations = {
     quick_categories_turned_on: "Inbox categories turned on",
     quick_categories_turned_off: "Inbox categories turned off",
     sender_pictures: "Sender pictures",
-    date_headers: "Date headers",
-    date_headers_description: "Group emails under headers such as Today, Yesterday, and Last week. Select a header to collapse or expand its group.",
+    date_headers: "Group headers",
+    date_headers_description: "Group emails under headers such as Today and Last week, or under each sender when sorted by sender. Select a header to collapse or expand its group.",
     sender_pictures_description:
       "Show the sender's photo or initials next to each message in your inbox.",
     sender_logos: "Company logos",
@@ -10358,6 +10358,7 @@ export const en: Translations = {
     date_group_this_month: "This month",
     date_group_last_month: "Last month",
     date_group_older: "Older",
+    sender_group_unknown: "Unknown sender",
     filter_has_attachment: "Has attachment",
     filter_unread: "Unread",
     filter_starred: "Starred",
@@ -13150,7 +13151,7 @@ export const en: Translations = {
     setup_retry: "Try again",
   },
   settings_keywords: {
-    date_headers: "date, headers, group, sections, today, yesterday, week, month, older, collapse",
+    date_headers: "date, headers, group, sections, today, yesterday, week, month, older, collapse, sender, from",
     theme_dark: "dark mode, night mode, theme",
     theme_light: "light mode, theme",
     theme_system: "system theme, auto theme, match device",

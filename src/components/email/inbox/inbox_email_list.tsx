@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { InboxEmail, EmailCategory } from "@/types/email";
-import type { MailDateGroup, MailDateGroupKey } from "@/lib/mail_date_groups";
+import type { MailDateGroup, MailListGroupKey } from "@/lib/mail_date_groups";
 
 import {
   useState,
@@ -187,8 +187,8 @@ export interface EmailListProps {
   selected_email_id?: string | null;
   focused_email_id?: string | null;
   date_groups?: MailDateGroup<InboxEmail>[] | null;
-  collapsed_date_groups?: ReadonlySet<MailDateGroupKey>;
-  on_toggle_date_group?: (group: MailDateGroupKey) => void;
+  collapsed_date_groups?: ReadonlySet<MailListGroupKey>;
+  on_toggle_date_group?: (group: MailListGroupKey) => void;
   windowed?: boolean;
   scroller?: HTMLElement | null;
 }
@@ -198,7 +198,7 @@ type ListEntry =
   | {
       key: string;
       email?: undefined;
-      group: MailDateGroupKey;
+      group: MailListGroupKey;
       group_index: number;
       collapsed: boolean;
     };
@@ -860,6 +860,7 @@ export function EmailList({
         }
         group={entry.group}
         is_first={entry.group_index === 0 && pinned_emails.length === 0}
+        label={date_groups?.[entry.group_index]?.label}
         on_toggle={on_toggle_date_group!}
         variant="desktop"
       />

@@ -2515,8 +2515,8 @@ export const de = {
     quick_categories_turned_on: "Posteingangskategorien aktiviert",
     quick_categories_turned_off: "Posteingangskategorien deaktiviert",
     sender_pictures: "Absenderbilder",
-    date_headers: "Datumsüberschriften",
-    date_headers_description: "Gruppiert E-Mails unter Überschriften wie Heute, Gestern und Letzte Woche. Jede Gruppe lässt sich über ihre Überschrift einklappen.",
+    date_headers: "Gruppenüberschriften",
+    date_headers_description: "Gruppiert E-Mails unter Überschriften wie Heute und Letzte Woche oder, bei Sortierung nach Absender, unter jedem Absender. Jede Gruppe lässt sich über ihre Überschrift einklappen.",
     sender_pictures_description:
       "Zeigt das Foto oder die Initialen des Absenders neben jeder Nachricht im Posteingang an.",
     sender_logos: "Firmenlogos",
@@ -10568,6 +10568,7 @@ export const de = {
     date_group_this_month: "Dieser Monat",
     date_group_last_month: "Letzter Monat",
     date_group_older: "Älter",
+    sender_group_unknown: "Unbekannter Absender",
     filter_unread: "Ungelesen",
     filter_starred: "Markiert",
     filter_attachments: "Anhänge",
@@ -13605,7 +13606,7 @@ export const de = {
     setup_retry: "Erneut versuchen",
   },
   settings_keywords: {
-    date_headers: "datum, überschriften, gruppieren, abschnitte, heute, gestern, woche, monat, älter, einklappen",
+    date_headers: "datum, überschriften, gruppieren, abschnitte, heute, gestern, woche, monat, älter, einklappen, absender, von",
     theme_dark: "Dunkel, dunkler Modus, Dark Mode, Nachtmodus, Design",
     theme_light: "Hell, heller Modus, Light Mode, Design",
     theme_system: "System, Systemdesign, automatisches Design, wie Gerät",

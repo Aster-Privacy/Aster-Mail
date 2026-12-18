@@ -128,3 +128,36 @@ describe("inline images count as attachments", () => {
     );
   });
 });
+
+describe("mail_to_email sender sort text", () => {
+  it("carries the display name the sender sort uses", () => {
+    const envelope = {
+      ...sent_envelope("<p>hi</p>"),
+      from: { name: "Ana Silva", email: "ana@example.test" },
+    };
+
+    expect(
+      mail_to_email(resealed_sent_item("a"), envelope, null, FORMAT)
+        .sender_sort_text,
+    ).toBe("Ana Silva");
+  });
+
+  it("falls back to the full address like the sort, not the username", () => {
+    const row = mail_to_email(
+      resealed_sent_item("b"),
+      sent_envelope("<p>hi</p>"),
+      null,
+      FORMAT,
+    );
+
+    expect(row.sender_name).toBe("me");
+    expect(row.sender_sort_text).toBe("me@example.test");
+  });
+
+  it("leaves a row it cannot decrypt without sender text", () => {
+    expect(
+      mail_to_email(resealed_sent_item("c"), null, null, FORMAT)
+        .sender_sort_text,
+    ).toBe("");
+  });
+});

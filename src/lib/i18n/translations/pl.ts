@@ -2691,8 +2691,8 @@ export const pl = {
     quick_categories_turned_on: "Włączono kategorie skrzynki odbiorczej",
     quick_categories_turned_off: "Wyłączono kategorie skrzynki odbiorczej",
     sender_pictures: "Zdjęcia nadawców",
-    date_headers: "Nagłówki dat",
-    date_headers_description: "Grupuje wiadomości pod nagłówkami takimi jak Dzisiaj, Wczoraj i Zeszły tydzień. Każdą grupę można zwinąć jej nagłówkiem.",
+    date_headers: "Nagłówki grup",
+    date_headers_description: "Grupuje wiadomości pod nagłówkami takimi jak Dzisiaj i Zeszły tydzień lub, przy sortowaniu według nadawcy, pod każdym nadawcą. Każdą grupę można zwinąć jej nagłówkiem.",
     sender_pictures_description:
       "Pokazuje zdjęcie lub inicjały nadawcy obok każdej wiadomości w skrzynce odbiorczej.",
     sender_logos: "Logo firm",
@@ -10712,6 +10712,7 @@ export const pl = {
     date_group_this_month: "Ten miesiąc",
     date_group_last_month: "Zeszły miesiąc",
     date_group_older: "Starsze",
+    sender_group_unknown: "Nieznany nadawca",
     filter_has_attachment: "Ma załącznik",
     filter_unread: "Nieprzeczytane",
     filter_starred: "Z gwiazdką",
@@ -13682,7 +13683,7 @@ export const pl = {
     setup_retry: "Spróbuj ponownie",
   },
   settings_keywords: {
-    date_headers: "data, nagłówki, grupowanie, sekcje, dzisiaj, wczoraj, tydzień, miesiąc, starsze, zwiń",
+    date_headers: "data, nagłówki, grupowanie, sekcje, dzisiaj, wczoraj, tydzień, miesiąc, starsze, zwiń, nadawca, od",
     theme_dark: "tryb ciemny, tryb nocny, ciemny motyw, motyw",
     theme_light: "tryb jasny, jasny motyw, motyw",
     theme_system: "motyw systemowy, motyw automatyczny, zgodnie z urządzeniem, ustawienia systemu",

@@ -74,6 +74,16 @@ function collator_for(locale: string | undefined): Intl.Collator {
   return collator;
 }
 
+export function same_sort_text(
+  a: string,
+  b: string,
+  locale: string | undefined,
+): boolean {
+  if (!a || !b) return a === b;
+
+  return collator_for(locale).compare(a, b) === 0;
+}
+
 function compare_field(
   a: SortRecord,
   b: SortRecord,
@@ -87,13 +97,38 @@ function compare_field(
 
   if (field === "date") return sign * (b.time - a.time);
 
-  if (!a.text || !b.text) {
-    if (a.text === b.text) return 0;
+  return compare_sort_text(a.text, b.text, order, locale);
+}
 
-    return a.text ? -1 : 1;
+function compare_sort_text(
+  a: string,
+  b: string,
+  order: SortOrder,
+  locale: string | undefined,
+): number {
+  if (!a || !b) {
+    if (a === b) return 0;
+
+    return a ? -1 : 1;
   }
 
-  return sign * collator_for(locale).compare(a.text, b.text);
+  return (
+    (order === "newest_first" ? 1 : -1) * collator_for(locale).compare(a, b)
+  );
+}
+
+export function texts_in_sort_order(
+  texts: string[],
+  order: SortOrder,
+  locale: string | undefined,
+): boolean {
+  for (let i = 1; i < texts.length; i++) {
+    if (compare_sort_text(texts[i - 1], texts[i], order, locale) > 0) {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 export function compare_sort_records(
