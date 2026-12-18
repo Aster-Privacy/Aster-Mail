@@ -46,6 +46,23 @@ const ROW_COMPONENTS = [
 const TITLE_ATTRIBUTES = ["title", "label", "heading"];
 
 const NOT_SETTINGS = new Set([
+  "settings.domain_purchase_settings_renewal_title",
+  "settings.domain_purchase_settings_addresses_title",
+  "settings.aliases_and_domains",
+  "settings.domain_purchase_auto_renew_label",
+  "settings.domain_purchase_done_next",
+  "settings.domain_purchase_nav_group",
+  "settings.domain_dns_preview_title",
+  "settings.domain_settings_defaults_title",
+  "settings.domain_settings_registrar",
+  "settings.domain_settings_payments",
+  "settings.domain_purchase_pay_card",
+  "settings.domain_purchase_pay_with",
+  "settings.domain_purchase_renewal_heading",
+  "settings.domain_purchase_summary_dns",
+  "settings.domain_purchase_summary_included",
+  "settings.domain_purchase_summary_whois",
+  "settings.domain_purchase_years",
   "settings.ext_v2_two_way_title",
   "settings.ext_v2_two_way_label",
   "settings.ext_v2_cleanup_title",

@@ -18,25 +18,32 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { ComponentType, SVGProps } from "react";
+import type { ComponentType, FormEvent, SVGProps } from "react";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeftIcon,
   ArrowUturnLeftIcon,
   ChevronRightIcon,
   Cog6ToothIcon,
+  CurrencyDollarIcon,
   GlobeAltIcon,
+  LinkIcon,
+  MagnifyingGlassIcon,
   ServerStackIcon,
   TableCellsIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import { Button, IslandEmpty } from "@aster/ui";
+import { Button, IslandEmpty, IslandSection, IslandSections } from "@aster/ui";
 
 import { TopBar } from "@/components/layout/top_bar";
+import { DomainFaq } from "@/components/settings/aliases/domain_purchase_flow/checkout_details";
 import { DomainPurchaseFlow } from "@/components/settings/aliases/domain_purchase_flow/flow";
+import { DomainPricingPanel } from "@/components/settings/aliases/domain_purchase_flow/pricing_panel";
 import {
+  DnsIncluded,
   PurchasedDnsPanel,
   PurchasedDomainSettingsPanel,
 } from "@/components/settings/aliases/purchased_domain_panels";
@@ -91,6 +98,7 @@ import {
 } from "@/lib/pending_compose";
 import { set_pending_settings_anchor } from "@/lib/settings_anchor";
 import { read_settings_navigation } from "@/lib/settings_links";
+import { normalize_domain_input } from "@/services/api/domains";
 import { lazy_with_retry } from "@/utils/lazy_with_retry";
 
 const KeyboardShortcutsModal = lazy_with_retry(() =>
@@ -106,6 +114,8 @@ export const DOMAINS_MANAGE_PATH = "/domains/manage";
 export const DOMAINS_DNS_PATH = "/domains/dns";
 
 export const DOMAINS_SETTINGS_PATH = "/domains/settings";
+
+export const DOMAINS_PRICING_PATH = "/domains/pricing";
 
 export function domain_manage_path(order_id: string, tab?: ManageTab): string {
   const base = `${DOMAINS_MANAGE_PATH}/${encodeURIComponent(order_id)}`;
@@ -130,18 +140,22 @@ const DOMAINS_PATHS = [
   DOMAINS_PAGE_PATH,
   DOMAINS_MANAGE_PATH,
   DOMAINS_DNS_PATH,
+  DOMAINS_PRICING_PATH,
   DOMAINS_SETTINGS_PATH,
 ];
 
 export type domains_page_state = {
   domain_purchase_pushed?: boolean;
   open_create_address?: boolean;
+  open_add_domain?: boolean;
 } & Record<string, unknown>;
 
 type domains_nav_item = {
+  key: string;
   path: string;
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
+  state?: domains_page_state;
 };
 
 type domains_nav_group = {
@@ -157,6 +171,7 @@ export default function DomainsPage() {
   const params = new URLSearchParams(location.search);
   const order_id = params.get("domain_order");
   const query = params.get("q");
+  const tld = params.get("tld");
   const state = (location.state ?? null) as domains_page_state | null;
   const manage_order_id = read_manage_order_id(location.pathname);
   const active_path = manage_order_id
@@ -164,6 +179,12 @@ export default function DomainsPage() {
     : (DOMAINS_PATHS.find((path) => path === location.pathname) ??
       DOMAINS_PAGE_PATH);
   const [show_mobile_nav, set_show_mobile_nav] = useState(false);
+  const [nav_query, set_nav_query] = useState("");
+  const [search_slot, set_search_slot] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    set_search_slot(document.getElementById("settings_search_slot"));
+  }, []);
   const [shortcuts_open, set_shortcuts_open] = useState(false);
   const [shortcuts_mounted, set_shortcuts_mounted] = useState(false);
   const sidebar_width = Math.min(
@@ -222,21 +243,50 @@ export default function DomainsPage() {
 
   const go_buy = () => navigate(DOMAINS_PAGE_PATH);
 
+  const submit_nav_search = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const cleaned = normalize_domain_input(nav_query).slice(0, 253);
+
+    if (cleaned.length === 0) {
+      navigate(DOMAINS_PAGE_PATH);
+
+      return;
+    }
+    navigate(`${DOMAINS_PAGE_PATH}?q=${encodeURIComponent(cleaned)}`);
+    set_nav_query("");
+  };
+
   const nav_groups: domains_nav_group[] = [
     {
       label: product_label,
       items: [
         {
+          key: "buy",
           path: DOMAINS_PAGE_PATH,
           label: t("settings.domain_purchase_title"),
           icon: GlobeAltIcon,
         },
         {
+          key: "pricing",
+          path: DOMAINS_PRICING_PATH,
+          label: t("settings.domain_purchase_nav_pricing"),
+          icon: CurrencyDollarIcon,
+        },
+        {
+          key: "manage",
           path: DOMAINS_MANAGE_PATH,
           label: t("settings.domain_purchase_my_domains"),
           icon: ServerStackIcon,
         },
         {
+          key: "connect",
+          path: DOMAINS_MANAGE_PATH,
+          label: t("settings.domain_purchase_nav_connect"),
+          icon: LinkIcon,
+          state: { open_add_domain: true },
+        },
+        {
+          key: "dns",
           path: DOMAINS_DNS_PATH,
           label: t("settings.domain_purchase_nav_dns"),
           icon: TableCellsIcon,
@@ -247,6 +297,7 @@ export default function DomainsPage() {
       label: t("settings.general"),
       items: [
         {
+          key: "settings",
           path: DOMAINS_SETTINGS_PATH,
           label: t("settings.title"),
           icon: Cog6ToothIcon,
@@ -255,8 +306,50 @@ export default function DomainsPage() {
     },
   ];
   const nav_items = nav_groups.flatMap((group) => group.items);
-  const active_item =
-    nav_items.find((item) => item.path === active_path) ?? nav_items[0];
+  const is_active = (item: domains_nav_item) =>
+    !item.state && item.path === active_path;
+  const active_item = nav_items.find(is_active) ?? nav_items[0];
+
+  const search_field = search_slot
+    ? createPortal(
+        <form
+          className="relative w-full max-w-[620px]"
+          data-testid="domain-nav-search"
+          role="search"
+          onSubmit={submit_nav_search}
+        >
+          <MagnifyingGlassIcon
+            aria-hidden="true"
+            className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5"
+            style={{ color: "var(--icon-muted)" }}
+          />
+          <input
+            aria-label={t("settings.domain_purchase_nav_search")}
+            autoComplete="off"
+            className="aster_search_field w-full h-10 ps-11 pe-4 rounded-full border-0 text-sm text-txt-primary placeholder:text-[var(--text-secondary)] outline-none focus:outline-none focus:ring-0"
+            data-testid="domain-nav-search-input"
+            enterKeyHint="search"
+            maxLength={253}
+            placeholder={t("settings.domain_purchase_nav_search")}
+            spellCheck={false}
+            type="search"
+            value={nav_query}
+            onChange={(e) => set_nav_query(e.target.value)}
+          />
+          {nav_query.length > 0 && (
+            <button
+              aria-label={t("common.clear")}
+              className="absolute end-3 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-surf-hover hover:text-txt-primary"
+              type="button"
+              onClick={() => set_nav_query("")}
+            >
+              <XMarkIcon className="h-4 w-4" />
+            </button>
+          )}
+        </form>,
+        search_slot,
+      )
+    : null;
 
   return (
     <div
@@ -265,14 +358,12 @@ export default function DomainsPage() {
       style={{ height: "100dvh", backgroundColor: "var(--bg-secondary)" }}
     >
       <TopBar
-        hide_search
         is_settings_view
-        on_brand_click={go_buy}
         on_mobile_menu_toggle={() => set_show_mobile_nav((open) => !open)}
         on_settings_click={() => navigate("/settings")}
         on_shortcuts_click={open_shortcuts}
-        product="domains"
       />
+      {search_field}
 
       <div className="relative flex min-h-0 flex-1 transition-colors duration-200 overflow-clip">
         <div className={SETTINGS_SHELL_ROOT_CLASS}>
@@ -305,11 +396,13 @@ export default function DomainsPage() {
                   </div>
                   <div className="space-y-0.5">
                     {group.items.map((item) => {
-                      const is_selected = item.path === active_path;
+                      const is_selected = is_active(item);
 
                       return (
                         <Link
-                          key={item.path}
+                          key={item.key}
+                          data-testid={`domain-nav-${item.key}`}
+                          state={item.state}
                           aria-current={is_selected ? "page" : undefined}
                           className={settings_nav_item_class(is_selected)}
                           style={{
@@ -380,11 +473,10 @@ export default function DomainsPage() {
                 <div className={SETTINGS_MOBILE_NAV_CLASS}>
                   {nav_items.map((item) => (
                     <Link
-                      key={item.path}
-                      aria-current={
-                        item.path === active_path ? "page" : undefined
-                      }
+                      key={item.key}
+                      aria-current={is_active(item) ? "page" : undefined}
                       className={SETTINGS_MOBILE_NAV_ITEM_CLASS}
+                      state={item.state}
                       to={item.path}
                       onClick={() => set_show_mobile_nav(false)}
                     >
@@ -411,43 +503,54 @@ export default function DomainsPage() {
                     />
                   ) : (
                     <>
-                      <div className={SETTINGS_PAGE_HEADER_CLASS}>
-                        <nav
-                          aria-label={product_label}
-                          className={SETTINGS_CRUMBS_CLASS}
-                        >
-                          <Link
-                            className={SETTINGS_BREADCRUMB_LINK_CLASS}
-                            to={DOMAINS_PAGE_PATH}
-                          >
-                            {product_label}
-                          </Link>
-                          <ChevronRightIcon
-                            className={SETTINGS_CRUMB_CHEVRON_CLASS}
-                          />
-                          <span
-                            aria-current="page"
-                            className="text-txt-secondary"
-                          >
+                      {active_path === DOMAINS_PAGE_PATH ? (
+                        <h1 className="sr-only">{active_item.label}</h1>
+                      ) : (
+                        <div className={SETTINGS_PAGE_HEADER_CLASS}>
+                          <h1 className={SETTINGS_PAGE_TITLE_CLASS}>
                             {active_item.label}
-                          </span>
-                        </nav>
-                        <h1 className={SETTINGS_PAGE_TITLE_CLASS}>
-                          {active_item.label}
-                        </h1>
-                      </div>
+                          </h1>
+                        </div>
+                      )}
                       {active_path === DOMAINS_MANAGE_PATH ? (
-                        <DomainsSection />
+                        <>
+                          <DomainsSection />
+                          <div
+                            className="mt-10 flex flex-col gap-4"
+                            data-testid="domains-manage-extras"
+                          >
+                            <DnsIncluded />
+                            <IslandSections>
+                              <IslandSection
+                                bare
+                                title={t("settings.domain_purchase_faq_heading")}
+                              >
+                                <DomainFaq />
+                              </IslandSection>
+                            </IslandSections>
+                          </div>
+                        </>
                       ) : active_path === DOMAINS_DNS_PATH ? (
                         <PurchasedDnsPanel on_buy={go_buy} />
+                      ) : active_path === DOMAINS_PRICING_PATH ? (
+                        <DomainPricingPanel
+                          on_pick={(picked) =>
+                            navigate(
+                              `${DOMAINS_PAGE_PATH}?tld=${encodeURIComponent(picked)}`,
+                            )
+                          }
+                        />
                       ) : active_path === DOMAINS_SETTINGS_PATH ? (
                         <PurchasedDomainSettingsPanel on_buy={go_buy} />
                       ) : (
                         <DomainPurchaseFlow
-                          key={order_id ?? "search"}
-                          hide_hero
+                          key={
+                            order_id ??
+                            (query || tld ? `search:${location.key}` : "search")
+                          }
                           initial_order_id={order_id}
                           initial_query={query}
+                          initial_tld={tld}
                           on_create_address={() =>
                             navigate(DOMAINS_MANAGE_PATH, {
                               state: { open_create_address: true },

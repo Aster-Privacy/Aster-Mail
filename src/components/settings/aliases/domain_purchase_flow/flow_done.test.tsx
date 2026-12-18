@@ -31,6 +31,8 @@ vi.mock("@/services/api/domains", async (import_original) => ({
     await import_original<typeof import("@/services/api/domains")>()
   ).normalize_domain_input,
   create_domain_checkout: vi.fn(),
+  create_domain_bulk_checkout: vi.fn(),
+  get_domain_price_list: vi.fn(async () => ({ data: null })),
   search_purchasable_domains: vi.fn(),
   get_domain_order: vi.fn(),
   format_domain_price: (cents: number | null) => `$${(cents ?? 0) / 100}`,
@@ -150,6 +152,17 @@ describe("domain purchase done and setup screens", () => {
     expect(done?.textContent).not.toContain(
       "settings.domain_purchase_done_warmup",
     );
+  });
+
+  it.each([
+    ["registering", null],
+    ["pending_payment", "o1"],
+  ])("handles the saved order while %s", async (status, saved) => {
+    sessionStorage.setItem("aster_pending_domain_order", "o1");
+    mocked_order.mockResolvedValue({ data: order(status) } as never);
+    await open_order();
+
+    expect(sessionStorage.getItem("aster_pending_domain_order")).toBe(saved);
   });
 
   it("makes Done the main action when there is no address step", async () => {

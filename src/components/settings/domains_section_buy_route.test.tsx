@@ -27,9 +27,13 @@ import { DomainsSection } from "./domains_section";
 
 import { list_domain_orders } from "@/services/api/domains";
 
-const { show_create_alias_spy } = vi.hoisted(() => ({
-  show_create_alias_spy: vi.fn(),
-}));
+const { show_create_alias_spy, open_add_domain_spy, limits } = vi.hoisted(
+  () => ({
+    show_create_alias_spy: vi.fn(),
+    open_add_domain_spy: vi.fn(),
+    limits: { max_domains: 5, domains: [] as unknown[] },
+  }),
+);
 
 vi.mock("@/services/api/domains", () => ({
   list_domain_orders: vi.fn(),
@@ -61,10 +65,14 @@ vi.mock("@/components/toast/simple_toast", () => ({
 
 vi.mock("@/components/settings/hooks/use_aliases", () => {
   const hook = {
-    domains: [],
+    get domains() {
+      return limits.domains;
+    },
     domains_loading: false,
     domains_load_failed: false,
-    max_domains: 5,
+    get max_domains() {
+      return limits.max_domains;
+    },
     aliases: [],
     alias_counts: null,
     max_aliases: 5,
@@ -77,7 +85,7 @@ vi.mock("@/components/settings/hooks/use_aliases", () => {
     load_aliases: () => {},
     load_alias_counts: () => {},
     load_domain_addresses: () => {},
-    handle_open_add_domain: () => {},
+    handle_open_add_domain: open_add_domain_spy,
     handle_open_setup: () => {},
     handle_domain_delete: () => {},
     handle_wizard_close: () => {},
@@ -161,6 +169,8 @@ function find_button(label: string) {
 describe("domains section buy domain route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    limits.max_domains = 5;
+    limits.domains = [];
     sessionStorage.clear();
     mocked_list.mockResolvedValue({ data: { orders: [] } } as never);
     container = document.createElement("div");
@@ -178,7 +188,7 @@ describe("domains section buy domain route", () => {
     await render_at("/settings/domains");
 
     await act(async () => {
-      find_button("settings.buy_new_domain")!.click();
+      find_button("common.search")!.click();
     });
 
     expect(current_path).toBe("/domains");
@@ -202,5 +212,39 @@ describe("domains section buy domain route", () => {
 
     expect(show_create_alias_spy).toHaveBeenCalledWith(true);
     expect(current_path).toBe("/settings/domains");
+  });
+
+  it("opens the connect wizard when the plan has room", async () => {
+    await render_at({
+      pathname: "/settings/domains",
+      state: { open_add_domain: true },
+    });
+
+    expect(open_add_domain_spy).toHaveBeenCalledTimes(1);
+    expect(
+      container.querySelector('[data-testid="domain-limit-notice"]'),
+    ).toBeNull();
+  });
+
+  it("explains a full plan in the page instead of a dialog", async () => {
+    limits.max_domains = 1;
+    limits.domains = [
+      {
+        id: "d_1",
+        domain_name: "example.com",
+        purchased: false,
+        is_shared: false,
+      },
+    ];
+    await render_at({
+      pathname: "/settings/domains",
+      state: { open_add_domain: true },
+    });
+
+    expect(open_add_domain_spy).not.toHaveBeenCalled();
+    expect(
+      container.querySelector('[data-testid="domain-limit-notice"]')
+        ?.textContent,
+    ).toContain("settings.domain_limit_all_used");
   });
 });

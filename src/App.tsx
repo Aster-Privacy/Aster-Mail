@@ -711,6 +711,14 @@ function App() {
                 path="/domains/settings"
               />
               <Route
+                element={
+                  <ProtectedRoute>
+                    <DomainsPage />
+                  </ProtectedRoute>
+                }
+                path="/domains/pricing"
+              />
+              <Route
                 element={<LegacyBuyDomainRedirect />}
                 path="/settings/buy_domain"
               />

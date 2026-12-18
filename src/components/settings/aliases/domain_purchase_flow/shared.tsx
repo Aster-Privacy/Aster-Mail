@@ -24,6 +24,8 @@ import { use_i18n } from "@/lib/i18n/context";
 import { type DomainSearchResult } from "@/services/api/domains";
 import { ignore_error } from "@/lib/ignore_error";
 
+const PENDING_ORDER_KEY = "aster_pending_domain_order";
+
 export type PurchaseView = "search" | "confirm" | "progress";
 
 const OPTION_CARD_CLASS =
@@ -59,7 +61,11 @@ export const TERMINAL_ORDER_STATUSES = new Set([
   "lapsed",
 ]);
 
-export function checkout_error_key(code?: ApiErrorCode, server_code?: string) {
+export function checkout_error_key(
+  code?: ApiErrorCode,
+  server_code?: string,
+  several = false,
+) {
   if (server_code === "PLAN_LIMIT_EXCEEDED")
     return "settings.domain_purchase_error_limit" as const;
   if (server_code === "SERVICE_UNAVAILABLE")
@@ -67,7 +73,9 @@ export function checkout_error_key(code?: ApiErrorCode, server_code?: string) {
   if (code === "CONFLICT")
     return "settings.domain_purchase_error_taken" as const;
   if (code === "FORBIDDEN")
-    return "settings.domain_purchase_error_not_allowed" as const;
+    return several
+      ? ("settings.domain_purchase_error_order_not_allowed" as const)
+      : ("settings.domain_purchase_error_not_allowed" as const);
   if (code === "RATE_LIMIT_EXCEEDED")
     return "settings.domain_purchase_error_slow_down" as const;
 
@@ -77,11 +85,20 @@ export function checkout_error_key(code?: ApiErrorCode, server_code?: string) {
 export interface DomainPurchaseFlowProps {
   initial_order_id?: string | null;
   initial_query?: string | null;
+  initial_tld?: string | null;
   on_done: () => void;
   on_purchased: () => void;
   on_create_address?: () => void;
   on_manage?: (order_id: string, tab: "dns" | "registration") => void;
-  hide_hero?: boolean;
+}
+
+const TLD_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
+export function clean_tld(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const tld = value.trim().toLowerCase().replace(/^\./, "");
+
+  return TLD_PATTERN.test(tld) ? tld : null;
 }
 
 export const TERMS_LINKS: {
@@ -168,23 +185,73 @@ export function TermsSentence({
 export const CHECKOUT_KEY = "alias_domains_purchase_checkout";
 
 export type checkout_draft = {
-  selected: DomainSearchResult;
+  items: DomainSearchResult[];
   years: number;
 };
+
+export const CHECKOUT_MAX_ITEMS = 5;
+
+const DRAFT_DOMAIN_PATTERN =
+  /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/;
+
+function is_price(value: unknown): boolean {
+  return (
+    value === null ||
+    value === undefined ||
+    (typeof value === "number" && Number.isSafeInteger(value) && value >= 0)
+  );
+}
+
+export function is_draft_result(value: unknown): value is DomainSearchResult {
+  if (typeof value !== "object" || value === null) return false;
+  const result = value as Record<string, unknown>;
+
+  return (
+    typeof result.domain === "string" &&
+    DRAFT_DOMAIN_PATTERN.test(result.domain) &&
+    result.available === true &&
+    typeof result.price_cents === "number" &&
+    is_price(result.price_cents) &&
+    is_price(result.renewal_price_cents) &&
+    (result.currency === undefined || typeof result.currency === "string")
+  );
+}
+
+export function sanitize_checkout_items(value: unknown): DomainSearchResult[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const items: DomainSearchResult[] = [];
+
+  for (const entry of value) {
+    if (items.length >= CHECKOUT_MAX_ITEMS) break;
+    if (!is_draft_result(entry) || seen.has(entry.domain)) continue;
+    seen.add(entry.domain);
+    items.push(entry);
+  }
+
+  return items;
+}
 
 export function read_checkout_draft(): checkout_draft | null {
   try {
     const raw = sessionStorage.getItem(CHECKOUT_KEY);
 
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as checkout_draft;
+    const parsed = JSON.parse(raw) as
+      (Partial<checkout_draft> & { selected?: unknown }) | null;
+    const items = sanitize_checkout_items(
+      parsed?.items ?? (parsed?.selected ? [parsed.selected] : []),
+    );
 
-    if (!parsed?.selected?.domain) return null;
+    if (items.length === 0) return null;
+    const years =
+      Number.isInteger(parsed?.years) &&
+      (parsed?.years as number) >= 1 &&
+      (parsed?.years as number) <= 3
+        ? (parsed?.years as number)
+        : 1;
 
-    return {
-      selected: parsed.selected,
-      years: parsed.years >= 1 && parsed.years <= 3 ? parsed.years : 1,
-    };
+    return { items, years };
   } catch {
     return null;
   }
@@ -199,5 +266,15 @@ export function write_checkout_draft(draft: checkout_draft | null) {
       "components/settings/aliases/domain_purchase_flow/shared:write_checkout_draft",
       caught,
     );
+  }
+}
+
+export function clear_pending_order(order_id: string) {
+  try {
+    if (sessionStorage.getItem(PENDING_ORDER_KEY) === order_id) {
+      sessionStorage.removeItem(PENDING_ORDER_KEY);
+    }
+  } catch (caught) {
+    ignore_error("domain_purchase_flow/shared:clear_pending_order", caught);
   }
 }

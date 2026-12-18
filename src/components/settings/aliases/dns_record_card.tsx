@@ -41,6 +41,14 @@ export const CAVEAT_KEYS: Record<string, TranslationKey> = {
 
 export const DNS_TXT_STRING_LIMIT = 255;
 
+const DEFAULT_SPF_INCLUDE = "include:spf.astermail.org";
+
+export function caveat_params(record: DnsRecord): Record<string, string> {
+  return {
+    include: record.value.match(/include:\S+/)?.[0] ?? DEFAULT_SPF_INCLUDE,
+  };
+}
+
 interface DnsRecordCardProps {
   record: DnsRecord;
   domain?: string;
@@ -109,7 +117,11 @@ export function DnsRecordCard({
         </span>
       </div>
 
-      {caveat && <p className="text-xs mb-2 text-txt-muted">{t(caveat)}</p>}
+      {caveat && (
+        <p className="text-xs mb-2 text-txt-muted">
+          {t(caveat, caveat_params(record))}
+        </p>
+      )}
       {can_shorten && domain_id && on_record_replaced && (
         <div className="mb-2">
           <DkimShortKeyAction

@@ -23,8 +23,6 @@ import type { DnsProvider } from "@/data/dns_providers";
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 
-import { use_should_reduce_motion } from "@/provider";
-import { motion } from "framer-motion";
 import {
   ArrowRightIcon,
   ArrowLeftIcon,
@@ -189,7 +187,6 @@ export function DomainSetupWizard({
   on_domain_added,
   on_domains_changed,
 }: DomainSetupWizardProps) {
-  const reduce_motion = use_should_reduce_motion();
   const { t } = use_i18n();
   const wizard_steps = useMemo(() => get_wizard_steps(t), [t]);
   const [domain_input, set_domain_input] = useState("");
@@ -710,19 +707,7 @@ export function DomainSetupWizard({
                 </p>
               </div>
             ) : (
-              <motion.div
-                key={current_step}
-                animate={{ opacity: 1, transform: "translateY(0px)" }}
-                initial={
-                  reduce_motion
-                    ? false
-                    : { opacity: 0.4, transform: "translateY(4px)" }
-                }
-                transition={{
-                  duration: reduce_motion ? 0 : 0.16,
-                  ease: [0.23, 1, 0.32, 1],
-                }}
-              >
+              <div key={current_step}>
                 <DnsStepContent
                   advancing={pending_advance?.from === current_step}
                   domain_id={domain_id}
@@ -733,7 +718,7 @@ export function DomainSetupWizard({
                   status={visible_statuses[current_step]}
                   step={step}
                 />
-              </motion.div>
+              </div>
             )}
 
             {verification_message && !all_verified && (

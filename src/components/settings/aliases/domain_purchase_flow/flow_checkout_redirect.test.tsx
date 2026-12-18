@@ -25,11 +25,18 @@ import { createRoot, type Root } from "react-dom/client";
 import { DomainPurchaseFlow } from "./flow";
 import { CHECKOUT_KEY } from "./shared";
 
-import { create_domain_checkout } from "@/services/api/domains";
+import {
+  create_domain_bulk_checkout,
+  create_domain_checkout,
+} from "@/services/api/domains";
 import { open_payment_url } from "@/services/api/billing";
 
 vi.mock("@/services/api/domains", () => ({
   create_domain_checkout: vi.fn(),
+  create_domain_bulk_checkout: vi.fn(),
+  get_domain_price_list: vi.fn(async () => ({
+    data: { prices: [], cart_max: 5 },
+  })),
   search_purchasable_domains: vi.fn(async () => ({
     data: { results: [], suggestions: [] },
   })),
@@ -62,24 +69,21 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const mocked_checkout = vi.mocked(create_domain_checkout);
 const mocked_open = vi.mocked(open_payment_url);
+const mocked_bulk = vi.mocked(create_domain_bulk_checkout);
 
 let container: HTMLDivElement;
 let root: Root;
 
-function seed_draft() {
-  sessionStorage.setItem(
-    CHECKOUT_KEY,
-    JSON.stringify({
-      selected: {
-        domain: "example-shop.com",
-        available: true,
-        price_cents: 1200,
-        renewal_price_cents: 1500,
-        currency: "USD",
-      },
-      years: 1,
-    }),
-  );
+const SHOP = {
+  domain: "example-shop.com",
+  available: true,
+  price_cents: 1200,
+  renewal_price_cents: 1500,
+  currency: "USD",
+};
+
+function seed_draft(items = [SHOP]) {
+  sessionStorage.setItem(CHECKOUT_KEY, JSON.stringify({ items, years: 1 }));
 }
 
 async function click_buy() {
@@ -201,5 +205,80 @@ describe("domain purchase checkout redirect", () => {
 
     expect(mocked_open).not.toHaveBeenCalled();
     expect(sessionStorage.getItem("aster_pending_domain_order")).toBeNull();
+  });
+  it("checks out several domains as one bulk order", async () => {
+    seed_draft([
+      SHOP,
+      { ...SHOP, domain: "example-shop.net", price_cents: 900 },
+    ]);
+    mocked_bulk.mockResolvedValue({
+      data: {
+        order_ids: ["order_a", "order_b"],
+        checkout_url: "https://checkout.stripe.com/c/pay/cs_test_bulk",
+      },
+    } as never);
+
+    await click_buy();
+
+    expect(mocked_checkout).not.toHaveBeenCalled();
+    expect(mocked_bulk).toHaveBeenCalledWith(
+      ["example-shop.com", "example-shop.net"],
+      1,
+      undefined,
+      expect.any(Boolean),
+    );
+    expect(
+      container.querySelectorAll('[data-testid="domain-checkout-item"]'),
+    ).toHaveLength(2);
+    expect(mocked_open).toHaveBeenCalledWith(
+      "https://checkout.stripe.com/c/pay/cs_test_bulk",
+    );
+    expect(sessionStorage.getItem("aster_pending_domain_order")).toBe(
+      "order_a",
+    );
+  });
+
+  it("refuses a bulk checkout with a non https url", async () => {
+    seed_draft([SHOP, { ...SHOP, domain: "example-shop.net" }]);
+    mocked_bulk.mockResolvedValue({
+      data: {
+        order_ids: ["order_c"],
+        checkout_url: "http://evil.test/pay",
+      },
+    } as never);
+
+    await click_buy();
+
+    expect(mocked_open).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem("aster_pending_domain_order")).toBeNull();
+  });
+
+  it("names the domain that was taken in a bulk order", async () => {
+    seed_draft([SHOP, { ...SHOP, domain: "example-shop.net" }]);
+    mocked_bulk.mockResolvedValue({
+      error: "example-shop.net is not available.",
+      code: "CONFLICT",
+    } as never);
+
+    await click_buy();
+
+    expect(mocked_open).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(
+      "settings.domain_purchase_error_item_taken",
+    );
+  });
+
+  it("describes a blocked bulk order as an order", async () => {
+    seed_draft([SHOP, { ...SHOP, domain: "example-shop.net" }]);
+    mocked_bulk.mockResolvedValue({
+      error: "Not allowed.",
+      code: "FORBIDDEN",
+    } as never);
+
+    await click_buy();
+
+    expect(container.textContent).toContain(
+      "settings.domain_purchase_error_order_not_allowed",
+    );
   });
 });

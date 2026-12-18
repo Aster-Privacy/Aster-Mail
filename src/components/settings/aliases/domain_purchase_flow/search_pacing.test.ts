@@ -33,6 +33,19 @@ import {
 const now = Date.parse("2026-09-11T18:15:00.000Z");
 
 describe("classify_search_failure", () => {
+  it("treats a rejected name as invalid input, not a failed search", () => {
+    expect(classify_search_failure({ code: "VALIDATION_ERROR" })).toBe(
+      "invalid",
+    );
+    expect(classify_search_failure({ code: "INVALID_INPUT" })).toBe("invalid");
+    expect(
+      classify_search_failure({
+        code: "UNKNOWN_ERROR",
+        server_code: "VALIDATION_ERROR",
+      }),
+    ).toBe("invalid");
+  });
+
   it("treats the registrar throttle code as throttled", () => {
     expect(
       classify_search_failure({

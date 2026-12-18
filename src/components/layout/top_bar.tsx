@@ -345,6 +345,42 @@ function top_bar_base({
       </div>
 
       <div className="flex items-center gap-0.5 sm:gap-1 flex-shrink-0 ms-auto ps-2">
+        {is_free_plan && has_special_offer && (
+          <Tooltip
+            tip={
+              special_offer_status?.theme === "black_friday"
+                ? t("settings.special_offer_black_friday_title", {
+                    percent: String(special_offer_status.percent_off),
+                    months: String(special_offer_status.duration_months),
+                  })
+                : t("settings.special_offer_subtitle")
+            }
+          >
+            <Button
+              className="special_offer_pill hidden sm:inline-flex !h-9 !rounded-[var(--aster-radius-control)] !text-[14px] !font-medium !px-5 me-1 sm:me-2 gap-1.5"
+              size="sm"
+              variant="depth"
+              onClick={open_special_offer}
+            >
+              <TagIcon className="w-4 h-4" />
+              {t("settings.special_offer_button")}
+            </Button>
+          </Tooltip>
+        )}
+
+        {is_free_plan && !has_special_offer && (
+          <Tooltip tip={t("common.upgrade_tooltip")}>
+            <Button
+              className="hidden sm:inline-flex !h-9 !rounded-[var(--aster-radius-control)] !text-[14px] !font-medium !px-5 me-1 sm:me-2"
+              size="sm"
+              variant="depth"
+              onClick={() => show_upgrade_plans()}
+            >
+              {t("common.upgrade")}
+            </Button>
+          </Tooltip>
+        )}
+
         <DropdownMenu>
           <Tooltip tip={with_shortcut_hint(t("common.help"), "show_shortcuts")}>
             <DropdownMenuTrigger asChild>
@@ -394,42 +430,6 @@ function top_bar_base({
         >
           <Cog6ToothIcon className="w-5 h-5" />
         </IconButton>
-
-        {is_free_plan && has_special_offer && (
-          <Tooltip
-            tip={
-              special_offer_status?.theme === "black_friday"
-                ? t("settings.special_offer_black_friday_title", {
-                    percent: String(special_offer_status.percent_off),
-                    months: String(special_offer_status.duration_months),
-                  })
-                : t("settings.special_offer_subtitle")
-            }
-          >
-            <Button
-              className="special_offer_pill hidden sm:inline-flex !h-9 !rounded-[var(--aster-radius-control)] !text-[14px] !font-medium !px-5 ms-1 gap-1.5"
-              size="sm"
-              variant="depth"
-              onClick={open_special_offer}
-            >
-              <TagIcon className="w-4 h-4" />
-              {t("settings.special_offer_button")}
-            </Button>
-          </Tooltip>
-        )}
-
-        {is_free_plan && !has_special_offer && (
-          <Tooltip tip={t("common.upgrade_tooltip")}>
-            <Button
-              className="hidden sm:inline-flex !h-9 !rounded-[var(--aster-radius-control)] !text-[14px] !font-medium !px-5 ms-1"
-              size="sm"
-              variant="depth"
-              onClick={() => show_upgrade_plans()}
-            >
-              {t("common.upgrade")}
-            </Button>
-          </Tooltip>
-        )}
 
         <div className="hidden sm:flex flex-shrink-0 items-center">
           <AppSwitcher />

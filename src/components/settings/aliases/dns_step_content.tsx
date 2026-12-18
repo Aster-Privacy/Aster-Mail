@@ -279,7 +279,7 @@ export function DnsStepContent({
       <StepResult advancing={advancing} status={status} step_id={step.id} />
 
       <div>
-        <details className="group">
+        <details className="group" open={step.id === "verification"}>
           <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md text-[13px] font-medium text-txt-secondary transition-colors hover:text-txt-primary [&::-webkit-details-marker]:hidden">
             {provider
               ? t("settings.instructions_for_provider", {

@@ -33,11 +33,13 @@ vi.mock("@/components/settings/aliases/domain_purchase_flow/flow", () => ({
   DomainPurchaseFlow: ({
     initial_order_id,
     initial_query,
+    initial_tld,
     on_done,
     on_create_address,
   }: {
     initial_order_id?: string | null;
     initial_query?: string | null;
+    initial_tld?: string | null;
     on_done: () => void;
     on_create_address?: () => void;
   }) => (
@@ -45,6 +47,7 @@ vi.mock("@/components/settings/aliases/domain_purchase_flow/flow", () => ({
       data-order={initial_order_id ?? ""}
       data-query={initial_query ?? ""}
       data-testid="flow"
+      data-tld={initial_tld ?? ""}
     >
       <button data-testid="flow-done" onClick={on_done}>
         done
@@ -56,11 +59,23 @@ vi.mock("@/components/settings/aliases/domain_purchase_flow/flow", () => ({
   ),
 }));
 
+vi.mock(
+  "@/components/settings/aliases/domain_purchase_flow/pricing_panel",
+  () => ({
+    DomainPricingPanel: ({ on_pick }: { on_pick: (tld: string) => void }) => (
+      <button data-testid="pricing-panel" onClick={() => on_pick("io")}>
+        pricing
+      </button>
+    ),
+  }),
+);
+
 vi.mock("@/components/settings/domains_section", () => ({
   DomainsSection: () => <div data-testid="domains-list" />,
 }));
 
 vi.mock("@/components/settings/aliases/purchased_domain_panels", () => ({
+  DnsIncluded: () => <div data-testid="included-list" />,
   PurchasedDnsPanel: () => <div data-testid="dns-panel" />,
   PurchasedDomainSettingsPanel: () => <div data-testid="settings-panel" />,
 }));
@@ -108,20 +123,24 @@ vi.mock("@/components/layout/top_bar", () => ({
   TopBar: ({
     product,
     hide_search,
+    is_settings_view,
     on_brand_click,
   }: {
     product?: string;
     hide_search?: boolean;
+    is_settings_view?: boolean;
     on_brand_click?: () => void;
   }) => (
     <header
       data-hide-search={hide_search ? "true" : "false"}
+      data-custom-brand={on_brand_click ? "true" : "false"}
       data-product={product}
       data-testid="top-bar"
     >
       <button data-testid="top-bar-brand" onClick={on_brand_click}>
         brand
       </button>
+      {is_settings_view && !hide_search && <div id="settings_search_slot" />}
     </header>
   ),
 }));
@@ -201,15 +220,82 @@ describe("aster domains page", () => {
       container.querySelectorAll<HTMLAnchorElement>("aside nav a"),
     ).map((link) => link.getAttribute("href"));
 
-    expect(top_bar?.dataset.product).toBe("domains");
-    expect(top_bar?.dataset.hideSearch).toBe("true");
+    expect(top_bar?.dataset.product).toBeUndefined();
+    expect(top_bar?.dataset.customBrand).toBe("false");
+    expect(top_bar?.dataset.hideSearch).toBe("false");
     expect(active?.getAttribute("href")).toBe("/domains");
     expect(links).toEqual([
       "/domains",
+      "/domains/pricing",
+      "/domains/manage",
       "/domains/manage",
       "/domains/dns",
       "/domains/settings",
     ]);
+  });
+
+  it("searches for a domain from the top bar search", async () => {
+    await render_with(["/domains/manage"]);
+
+    const input = container.querySelector<HTMLInputElement>(
+      '[data-testid="domain-nav-search-input"]',
+    )!;
+
+    expect(input.closest('[data-testid="top-bar"]')).not.toBeNull();
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )!.set!;
+
+    await act(async () => {
+      setter.call(input, "  https://www.Harbor.COM/path ");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => {
+      container
+        .querySelector<HTMLFormElement>('[data-testid="domain-nav-search"]')!
+        .requestSubmit();
+    });
+
+    expect(current_path).toBe("/domains");
+    expect(
+      container.querySelector<HTMLElement>('[data-testid="flow"]')?.dataset
+        .query,
+    ).toBe("harbor.com");
+    expect(input.value).toBe("");
+  });
+
+  it("opens the connect dialog from the sidebar", async () => {
+    await render_with(["/domains"]);
+
+    await act(async () => click("domain-nav-connect"));
+
+    expect(current_path).toBe("/domains/manage");
+    expect(current_state).toEqual({ open_add_domain: true });
+    expect(
+      container
+        .querySelector<HTMLAnchorElement>('aside a[aria-current="page"]')
+        ?.getAttribute("href"),
+    ).toBe("/domains/manage");
+    expect(
+      container
+        .querySelector('[data-testid="domain-nav-connect"]')
+        ?.getAttribute("aria-current"),
+    ).toBeNull();
+  });
+
+  it("lists prices and starts a search for the picked ending", async () => {
+    await render_with(["/domains/pricing"]);
+
+    expect(container.querySelector("h1")?.textContent).toBe(
+      "settings.domain_purchase_nav_pricing",
+    );
+    await act(async () => click("pricing-panel"));
+
+    expect(current_path).toBe("/domains");
+    expect(
+      container.querySelector<HTMLElement>('[data-testid="flow"]')?.dataset.tld,
+    ).toBe("io");
   });
 
   it("shows the DNS panel on the DNS page", async () => {
@@ -230,12 +316,15 @@ describe("aster domains page", () => {
     expect(container.querySelector("h1")?.textContent).toBe("settings.title");
   });
 
-  it("returns to the buy page from the brand", async () => {
+  it("keeps the mail brand so the logo leads back to the app", async () => {
     await render_with(["/domains/manage"]);
 
-    await act(async () => click("top-bar-brand"));
+    const top_bar = container.querySelector<HTMLElement>(
+      '[data-testid="top-bar"]',
+    );
 
-    expect(current_path).toBe("/domains");
+    expect(top_bar?.dataset.product).toBeUndefined();
+    expect(top_bar?.dataset.customBrand).toBe("false");
   });
 
   it("shows the domains list on the manage page", async () => {
@@ -243,6 +332,16 @@ describe("aster domains page", () => {
 
     expect(
       container.querySelector('[data-testid="domains-list"]'),
+    ).not.toBeNull();
+    expect(
+      container.querySelector(
+        '[data-testid="domains-manage-extras"] [data-testid="included-list"]',
+      ),
+    ).not.toBeNull();
+    expect(
+      container.querySelector(
+        '[data-testid="domains-manage-extras"] [data-testid="domain-faq"]',
+      ),
     ).not.toBeNull();
     expect(container.querySelector('[data-testid="flow"]')).toBeNull();
     expect(container.querySelector("h1")?.textContent).toBe(

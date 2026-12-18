@@ -891,6 +891,7 @@ export async function get_domain_order(
 ): Promise<ApiResponse<DomainOrder>> {
   return api_client.get<DomainOrder>(
     `/addresses/v1/domains/purchase/orders/${order_id}`,
+    { skip_cache: true },
   );
 }
 
@@ -899,6 +900,7 @@ export async function list_domain_orders(): Promise<
 > {
   return api_client.get<DomainOrderListResponse>(
     "/addresses/v1/domains/purchase/orders",
+    { skip_cache: true },
   );
 }
 
@@ -920,6 +922,44 @@ export async function renew_domain_order(
   return api_client.post<DomainCheckoutResponse>(
     `/addresses/v1/domains/purchase/orders/${order_id}/renew`,
     { years, payment_method: "stripe", captcha_token, auto_renew },
+  );
+}
+
+export interface TldPriceEntry {
+  tld: string;
+  price_cents: number;
+  renewal_price_cents: number;
+  currency: string;
+  whois_privacy: boolean;
+}
+
+export interface DomainPriceListResponse {
+  prices: TldPriceEntry[];
+  cart_max: number;
+}
+
+export async function get_domain_price_list(): Promise<
+  ApiResponse<DomainPriceListResponse>
+> {
+  return api_client.get<DomainPriceListResponse>(
+    "/addresses/v1/domains/purchase/prices",
+  );
+}
+
+export interface DomainBulkCheckoutResponse {
+  order_ids: string[];
+  checkout_url: string;
+}
+
+export async function create_domain_bulk_checkout(
+  domains: string[],
+  years: number,
+  captcha_token?: string,
+  auto_renew: boolean = false,
+): Promise<ApiResponse<DomainBulkCheckoutResponse>> {
+  return api_client.post<DomainBulkCheckoutResponse>(
+    "/addresses/v1/domains/purchase/checkout-bulk",
+    { domains, years, payment_method: "stripe", captcha_token, auto_renew },
   );
 }
 

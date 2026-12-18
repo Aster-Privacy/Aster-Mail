@@ -21,10 +21,14 @@
 import type { ReactNode } from "react";
 import type { DnsRecord } from "@/services/api/domains";
 
-import { useCallback } from "react";
-import { ClipboardDocumentIcon } from "@heroicons/react/24/outline";
+import { useCallback, useEffect, useState } from "react";
+import { CheckIcon, ClipboardDocumentIcon } from "@heroicons/react/24/outline";
 
-import { CAVEAT_KEYS, DNS_TXT_STRING_LIMIT } from "./dns_record_card";
+import {
+  CAVEAT_KEYS,
+  DNS_TXT_STRING_LIMIT,
+  caveat_params,
+} from "./dns_record_card";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { use_i18n } from "@/lib/i18n/context";
@@ -32,13 +36,28 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { describe_record_host, type DnsProvider } from "@/data/dns_providers";
 import { DkimShortKeyAction } from "@/components/settings/aliases/dkim_short_key_action";
 
+const COPIED_RESET_MS = 2000;
+const NOWRAP_TOKEN_MAX = 32;
+
+export function split_value(value: string): string[] {
+  return value.split(/(\s+)/).filter((part) => part.length > 0);
+}
+
 function CopyButton({ text, label }: { text: string; label: string }) {
   const { t } = use_i18n();
+  const [copied, set_copied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => set_copied(false), COPIED_RESET_MS);
+
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   const handle_copy = useCallback(async () => {
     try {
       await copy_text_or_throw(text);
-      show_toast(t("common.item_copied", { label }), "success");
+      set_copied(true);
     } catch {
       show_toast(t("common.failed_to_copy"), "error");
     }
@@ -52,8 +71,19 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       type="button"
       onClick={handle_copy}
     >
-      <ClipboardDocumentIcon className="h-4 w-4" />
-      <span>{t("common.copy")}</span>
+      {copied ? (
+        <CheckIcon className="h-4 w-4 text-[var(--accent-color)]" />
+      ) : (
+        <ClipboardDocumentIcon className="h-4 w-4" />
+      )}
+      <span aria-live="polite" className="grid">
+        <span className={`[grid-area:1/1] ${copied ? "invisible" : ""}`}>
+          {t("common.copy")}
+        </span>
+        <span className={`[grid-area:1/1] ${copied ? "" : "invisible"}`}>
+          {t("common.copied")}
+        </span>
+      </span>
     </button>
   );
 }
@@ -63,14 +93,12 @@ function RecordField({
   children,
   copy_text,
   hints,
-  plain = false,
   className = "",
 }: {
   label: string;
   children: ReactNode;
   copy_text?: string;
   hints?: ReactNode;
-  plain?: boolean;
   className?: string;
 }) {
   return (
@@ -79,11 +107,8 @@ function RecordField({
         {label}
       </span>
       <div
-        className={
-          plain
-            ? "flex min-h-12 items-center"
-            : "flex min-h-12 items-start gap-3 rounded-xl bg-[var(--aster-field-bg)] px-3.5 py-3"
-        }
+        className="flex min-h-12 items-start gap-3 rounded-xl bg-[var(--aster-field-bg)] px-3.5 py-3.5"
+        data-testid="dns-record-field"
       >
         <div className="min-w-0 flex-1">{children}</div>
         {copy_text !== undefined && (
@@ -133,6 +158,14 @@ export function DnsRecordRows({
           {t("common.dns_host_provider_hint", { provider: provider.name })}
         </p>
       )}
+      {display_host === "@" && (
+        <p
+          className="mt-1.5 text-[12px] leading-4 text-txt-muted"
+          data-testid="dns-host-at-hint"
+        >
+          {t("settings.domain_connect_at_hint", { domain })}
+        </p>
+      )}
       {host_names.zone && (
         <p
           className="mt-1.5 text-[12px] leading-4 text-txt-muted"
@@ -155,8 +188,7 @@ export function DnsRecordRows({
 
   const type_field = (
     <RecordField
-      plain
-      className="w-14 flex-shrink-0"
+      className="w-20 flex-shrink-0"
       label={t("settings.domain_connect_field_type")}
     >
       <code className={`${CODE_CLASS} font-semibold`}>
@@ -189,8 +221,7 @@ export function DnsRecordRows({
           {type_field}
           {record.priority != null && (
             <RecordField
-              plain
-              className="w-16 flex-shrink-0"
+              className="w-20 flex-shrink-0"
               label={t("common.priority")}
             >
               <code className={CODE_CLASS}>{record.priority}</code>
@@ -200,7 +231,15 @@ export function DnsRecordRows({
         </div>
         <RecordField copy_text={record.value} label={t("common.value")}>
           <code className={CODE_CLASS} data-testid="dns-record-value">
-            {record.value}
+            {split_value(record.value).map((part, index) =>
+              part.length > 1 && part.length <= NOWRAP_TOKEN_MAX ? (
+                <span key={index} className="whitespace-nowrap">
+                  {part}
+                </span>
+              ) : (
+                part
+              ),
+            )}
           </code>
         </RecordField>
       </div>
@@ -209,7 +248,7 @@ export function DnsRecordRows({
           className={`text-[13px] leading-5 ${record.caveat_key === "mx_replaces_existing" ? "font-medium text-txt-primary" : "text-txt-muted"}`}
           data-testid="dns-record-caveat"
         >
-          {t(caveat)}
+          {t(caveat, caveat_params(record))}
         </p>
       )}
       {can_shorten && domain_id && on_record_replaced && (
