@@ -1384,6 +1384,8 @@ export const it = {
       "Impossibile raggiungere Aster. Controlla la connessione e riprova.",
     rotation_key_generation_failed:
       "Il dispositivo non ha potuto creare le nuove chiavi. Chiudi le altre schede e riprova.",
+    rotation_identity_out_of_date:
+      "La chiave di identità del tuo account non è aggiornata, quindi l'aggiornamento delle chiavi non è stato completato. Aggiorna l'app Aster sui tuoi dispositivi e riprova. Se il problema persiste, contatta l'assistenza.",
     read: "Letta",
     or_conjunction: "o",
     press_label: "Premi",
@@ -4396,6 +4398,8 @@ export const it = {
     key_publish_step_up_title: "Conferma la password",
     key_publish_step_up_renewal_description: "La tua chiave di crittografia è stata rinnovata. Per pubblicare la nuova chiave e ricevere email crittografate, inserisci la password.",
     key_publish_step_up_external_description: "Per pubblicare la tua chiave e renderla reperibile, inserisci la password.",
+    key_publish_step_up_repair_description:
+      "Per aggiornare la chiave di identità del tuo account e completare l'aggiornamento delle chiavi, inserisci la password.",
     key_publish_step_up_confirm: "Pubblica chiave",
     external_key_error_step_up: "Per pubblicare la tua chiave, conferma la password e riprova.",
     external_key_error_file_too_large: "Questo file supera 1 MB. Scegli il file che contiene solo la tua chiave.",

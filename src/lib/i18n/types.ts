@@ -2522,6 +2522,7 @@ export interface CommonTranslations {
   rotation_keys_rejected: string;
   rotation_server_unavailable: string;
   rotation_key_generation_failed: string;
+  rotation_identity_out_of_date: string;
   read: string;
   or_conjunction: string;
   press_label: string;
@@ -3760,6 +3761,7 @@ export interface SettingsTranslations {
   external_key_error_generic: string;
   key_publish_step_up_title: string;
   key_publish_step_up_renewal_description: string;
+  key_publish_step_up_repair_description: string;
   key_publish_step_up_external_description: string;
   key_publish_step_up_confirm: string;
   external_key_error_step_up: string;

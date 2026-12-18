@@ -1319,6 +1319,8 @@ export const ar = {
       "تعذر الوصول إلى Aster. تحقق من اتصالك وحاول مرة أخرى.",
     rotation_key_generation_failed:
       "تعذر على جهازك إنشاء المفاتيح الجديدة. أغلق علامات التبويب الأخرى وحاول مرة أخرى.",
+    rotation_identity_out_of_date:
+      "مفتاح هوية حسابك قديم، لذلك لم يكتمل تحديث المفاتيح. حدّث تطبيق Aster على أجهزتك وحاول مرة أخرى. إذا استمرت المشكلة، فتواصل مع الدعم.",
     read: "مقروء",
     or_conjunction: "أو",
     press_label: "اضغط",
@@ -4502,6 +4504,8 @@ export const ar = {
     key_publish_step_up_title: "أكّد كلمة المرور",
     key_publish_step_up_renewal_description: "تم تجديد مفتاح التشفير الخاص بك. لنشر المفتاح الجديد حتى يتمكن الآخرون من إرسال بريد مشفر إليك، أدخل كلمة المرور.",
     key_publish_step_up_external_description: "لنشر مفتاحك حتى يتمكن الآخرون من العثور عليه، أدخل كلمة المرور.",
+    key_publish_step_up_repair_description:
+      "لتحديث مفتاح هوية حسابك وإكمال تحديث المفاتيح، أدخل كلمة المرور.",
     key_publish_step_up_confirm: "نشر المفتاح",
     external_key_error_step_up: "لنشر مفتاحك، أكّد كلمة المرور وحاول مرة أخرى.",
     external_key_error_file_too_large: "يتجاوز حجم هذا الملف 1 ميغابايت. اختر الملف الذي يحتوي على مفتاحك فقط.",

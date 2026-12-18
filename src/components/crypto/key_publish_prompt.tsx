@@ -83,7 +83,9 @@ export function KeyPublishPrompt(): React.ReactElement {
       description={
         purpose === "external_publish"
           ? t("settings.key_publish_step_up_external_description")
-          : t("settings.key_publish_step_up_renewal_description")
+          : purpose === "identity_repair"
+            ? t("settings.key_publish_step_up_repair_description")
+            : t("settings.key_publish_step_up_renewal_description")
       }
       is_open={purpose !== null}
       on_close={() => finish(pending.current)}

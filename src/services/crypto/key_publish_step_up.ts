@@ -22,7 +22,10 @@ import type { ReauthProof, StepUpCredentials } from "@/services/api/step_up";
 import { is_reauth_required, to_reauth_proof } from "@/services/api/step_up";
 import { ignore_error } from "@/lib/ignore_error";
 
-export type KeyPublishPurpose = "identity_renewal" | "external_publish";
+export type KeyPublishPurpose =
+  | "identity_renewal"
+  | "external_publish"
+  | "identity_repair";
 
 export type KeyPublishSubmit = (
   credentials: StepUpCredentials,

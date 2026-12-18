@@ -1238,6 +1238,8 @@ const common_id_additional = {
     "Aster tidak dapat dijangkau. Periksa koneksi Anda dan coba lagi.",
   rotation_key_generation_failed:
     "Perangkat Anda tidak dapat membuat kunci baru. Tutup tab lain dan coba lagi.",
+  rotation_identity_out_of_date:
+    "Kunci identitas akun Anda sudah usang, sehingga penyegaran kunci tidak selesai. Perbarui aplikasi Aster di perangkat Anda dan coba lagi. Jika masih tidak berhasil, hubungi dukungan.",
   read: "Baca",
   or_conjunction: "atau",
   press_label: "Tekan",
@@ -12942,6 +12944,8 @@ export const id: Translations = {
     key_publish_step_up_title: "Konfirmasi kata sandi Anda",
     key_publish_step_up_renewal_description: "Kunci enkripsi Anda telah diperbarui. Untuk memublikasikan kunci baru agar orang lain dapat mengirimi Anda email terenkripsi, masukkan kata sandi Anda.",
     key_publish_step_up_external_description: "Untuk memublikasikan kunci Anda agar orang lain dapat menemukannya, masukkan kata sandi Anda.",
+    key_publish_step_up_repair_description:
+      "Untuk memperbarui kunci identitas akun Anda dan menyelesaikan penyegaran kunci, masukkan kata sandi Anda.",
     key_publish_step_up_confirm: "Publikasikan kunci",
     external_key_error_step_up: "Untuk memublikasikan kunci Anda, konfirmasi kata sandi Anda lalu coba lagi.",
     external_key_error_file_too_large:

@@ -1357,6 +1357,8 @@ export const tr = {
       "Aster'a ulaşılamadı. Bağlantınızı kontrol edin ve tekrar deneyin.",
     rotation_key_generation_failed:
       "Cihazınız yeni anahtarları oluşturamadı. Diğer sekmeleri kapatın ve tekrar deneyin.",
+    rotation_identity_out_of_date:
+      "Hesabınızın kimlik anahtarı güncel değil, bu nedenle anahtar yenileme tamamlanmadı. Cihazlarınızdaki Aster uygulamasını güncelleyip tekrar deneyin. Sorun devam ederse destek ekibiyle iletişime geçin.",
     read: "Okundu",
     or_conjunction: "veya",
     press_label: "Basın",
@@ -4304,6 +4306,8 @@ export const tr = {
     key_publish_step_up_title: "Parolanızı onaylayın",
     key_publish_step_up_renewal_description: "Şifreleme anahtarınız yenilendi. Başkalarının size şifreli e-posta gönderebilmesi için yeni anahtarı yayımlamak üzere parolanızı girin.",
     key_publish_step_up_external_description: "Anahtarınızı başkalarının bulabileceği şekilde yayımlamak için parolanızı girin.",
+    key_publish_step_up_repair_description:
+      "Hesabınızın kimlik anahtarını güncellemek ve anahtar yenilemeyi tamamlamak için parolanızı girin.",
     key_publish_step_up_confirm: "Anahtarı yayımla",
     external_key_error_step_up: "Anahtarınızı yayımlamak için parolanızı onaylayıp tekrar deneyin.",
     external_key_error_file_too_large: "Bu dosya 1 MB'tan büyük. Yalnızca anahtarınızı içeren dosyayı seçin.",
