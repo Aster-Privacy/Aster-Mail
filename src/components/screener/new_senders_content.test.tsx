@@ -492,6 +492,20 @@ describe("NewSendersContent", () => {
     expect(api.block_held_sender).toHaveBeenCalledWith("h2", expect.anything());
   });
 
+  it("n acts on the card the user clicked into", async () => {
+    await render();
+
+    const inside = card(2).querySelector("button") ?? card(2);
+
+    act(() => {
+      (inside as HTMLElement).focus();
+    });
+    press("n", {}, inside);
+    await flush();
+
+    expect(api.block_held_sender).toHaveBeenCalledWith("h3", expect.anything());
+  });
+
   it("mod+z undoes the last decision", async () => {
     await render();
 

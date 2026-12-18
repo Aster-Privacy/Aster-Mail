@@ -231,6 +231,13 @@ export function NewSendersContent({
       if (mod || event.altKey) return;
 
       const ids = waiting_senders(get_snapshot()).map((sender) => sender.id);
+      const focused = (event.target instanceof Element ? event.target : null)
+        ?.closest("[data-sender-id]")
+        ?.getAttribute("data-sender-id");
+      const focused_index = focused ? ids.indexOf(focused) : -1;
+
+      if (focused_index >= 0) focus_index.current = focused_index;
+
       const current = ids[Math.min(focus_index.current, ids.length - 1)];
 
       if (key === "j") {
