@@ -427,6 +427,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
   const outgoing_names = outgoing_recipient_names(
     current_view,
     email.recipient_names,
+    email.item_type,
   );
   const show_sender_name = outgoing_names
     ? outgoing_names[0]
@@ -436,6 +437,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
         current_view,
         email.recipient_addresses,
         email.sender_email,
+        email.item_type,
       )
     : (email.display_sender_email ?? email.sender_email);
   const evaluated_trust = use_sender_trust(
