@@ -112,6 +112,7 @@ async function pending_vault(): Promise<EncryptedVault> {
     ratchet_signed_prekey: "old-ratchet-prekey",
     ratchet_signed_prekey_public: "old-ratchet-prekey-public",
     identity_rotation_pending: true,
+    pending_rekey_fingerprint: "AA",
   };
 }
 
@@ -182,5 +183,6 @@ describe("pending shared mailbox identity rotation", () => {
     );
 
     expect("identity_rotation_pending" in uploaded).toBe(false);
+    expect("pending_rekey_fingerprint" in uploaded).toBe(false);
   });
 });

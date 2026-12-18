@@ -434,6 +434,7 @@ export async function perform_key_rotation(
     };
 
     delete new_vault.identity_rotation_pending;
+    delete new_vault.pending_rekey_fingerprint;
 
     const new_key_bytes = new TextEncoder().encode(new_keypair.public_key);
     const rotation_proof = await compute_rotation_proof(

@@ -69,7 +69,7 @@ describe("previous key cap on rekey", () => {
       );
 
       generated.unshift(new_vault.previous_keys![0]);
-      vault = new_vault;
+      vault = { ...new_vault, pending_rekey_fingerprint: undefined };
     }
 
     expect(vault.previous_keys).toHaveLength(36);

@@ -79,6 +79,10 @@ import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { clamp_password } from "@/services/sanitize";
 import { external_key_import_error } from "@/services/crypto/external_pgp_import";
 import {
+  KEY_PUBLISH_DECLINED,
+  KEY_PUBLISH_NO_PROMPT,
+} from "@/services/crypto/key_publish_step_up";
+import {
   check_external_pgp_support,
   delete_external_key,
   export_external_public_key,
@@ -142,6 +146,8 @@ const SERVER_CODE_KEYS: Record<string, TranslationKey> = {
   ACCOUNT_CHANGED: "settings.external_key_error_account_changed",
   DEVICES_NOT_READY: "settings.external_key_devices_not_ready",
   EXTERNAL_KEY_CHANGED: "settings.external_key_error_key_changed",
+  STEP_UP_REQUIRED: "settings.external_key_error_step_up",
+  [KEY_PUBLISH_NO_PROMPT]: "settings.external_key_error_step_up",
 };
 
 const CHANGE_KEYS: Record<external_key_change, TranslationKey> = {
@@ -662,6 +668,7 @@ export function ExternalKeyPanel() {
 
     set_busy(false);
 
+    if (!result.ok && result.code === KEY_PUBLISH_DECLINED) return;
     if (report(result)) {
       show_toast(
         publish

@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { EncryptedVault } from "../crypto/key_manager_core";
+import type { ReauthProof } from "./step_up";
 
 import {
   open_vault_for_write,
@@ -160,14 +161,24 @@ export interface RepublishPgpKeyResponse {
 
 export async function republish_pgp_key(
   pgp_key_data: Record<string, unknown>,
-): Promise<{ data?: RepublishPgpKeyResponse; error?: string }> {
+  proof?: ReauthProof,
+): Promise<{
+  data?: RepublishPgpKeyResponse;
+  error?: string;
+  code?: string;
+  status?: number;
+}> {
   const response = await api_client.post<RepublishPgpKeyResponse>(
     "/crypto/v1/keys/pgp/republish",
-    pgp_key_data,
+    proof ? { ...pgp_key_data, ...proof } : pgp_key_data,
   );
 
   if (response.error) {
-    return { error: response.error };
+    return {
+      error: response.error,
+      code: response.server_code ?? response.code,
+      status: response.status,
+    };
   }
 
   return { data: response.data ?? undefined };

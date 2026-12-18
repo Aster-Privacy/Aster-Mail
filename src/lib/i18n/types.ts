@@ -3757,6 +3757,11 @@ export interface SettingsTranslations {
   external_key_error_fingerprint_changed: string;
   external_key_error_exists: string;
   external_key_error_generic: string;
+  key_publish_step_up_title: string;
+  key_publish_step_up_renewal_description: string;
+  key_publish_step_up_external_description: string;
+  key_publish_step_up_confirm: string;
+  external_key_error_step_up: string;
   external_key_error_file_too_large: string;
   external_key_error_rsa_too_large: string;
   external_key_error_invalid_key_material: string;

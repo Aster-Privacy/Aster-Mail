@@ -352,6 +352,18 @@ export function merge_vault_for_write(
     }
   }
 
+  if (base && !same(next.previous_keys, base.previous_keys)) {
+    const known = new Set([
+      ...(base.previous_keys ?? []),
+      ...(next.previous_keys ?? []),
+    ]);
+    const added = (server.previous_keys ?? []).filter((key) => !known.has(key));
+
+    if (added.length > 0) {
+      merged.previous_keys = [...added, ...(next.previous_keys ?? [])];
+    }
+  }
+
   const legacy_keks = merge_legacy_keks(
     server.legacy_keks,
     base ? base.legacy_keks : null,
