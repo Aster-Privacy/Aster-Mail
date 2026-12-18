@@ -27,6 +27,7 @@ import {
   legacy_bootstrap_record_key,
   merge_bootstrap_seen,
   opening_record_key,
+  other_form_record_keys,
 } from "./bootstrap_replay";
 import { MAX_LANE_REPLAY_ENTRIES } from "./lane_replay";
 import {
@@ -699,5 +700,210 @@ describe("bootstrap record shared across devices after eviction", () => {
 
     expect(outcome.claim).toBe("first");
     expect(outcome.shared).toBeNull();
+  });
+});
+
+describe("session start with a key in its other point form", () => {
+  async function curve_point(): Promise<string> {
+    const pair = (await crypto.subtle.generateKey(
+      { name: "ECDH", namedCurve: "P-256" },
+      true,
+      ["deriveBits"],
+    )) as CryptoKeyPair;
+    const raw = new Uint8Array(
+      await crypto.subtle.exportKey("raw", pair.publicKey),
+    );
+
+    return btoa(String.fromCharCode(...raw));
+  }
+
+  function flipped(point: string): string {
+    const p =
+      0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;
+    const raw = Uint8Array.from(atob(point), (c) => c.charCodeAt(0));
+    const y = BigInt(
+      "0x" +
+        Array.from(raw.slice(33), (b) => b.toString(16).padStart(2, "0")).join(
+          "",
+        ),
+    );
+    const other = (p - y).toString(16).padStart(64, "0");
+
+    for (let i = 0; i < 32; i++) {
+      raw[33 + i] = parseInt(other.slice(i * 2, i * 2 + 2), 16);
+    }
+
+    return btoa(String.fromCharCode(...raw));
+  }
+
+  async function real_opening() {
+    const identity = await curve_point();
+    const data = opening({
+      ephemeral_key: await curve_point(),
+      header: { dh_public: await curve_point(), message_number: 0 },
+    });
+
+    return { identity, data };
+  }
+
+  it("refuses an ephemeral key sent in its other form under a new message", async () => {
+    const { identity, data } = await real_opening();
+    const keys = await bootstrap_record_keys(identity, data);
+    const opened = claim_bootstrap_record(null, keys!, "m1", NOW);
+    const copy = await bootstrap_record_keys(identity, {
+      ...data,
+      ephemeral_key: flipped(data.ephemeral_key),
+    });
+
+    expect(opened.claim).toBe("first");
+    expect(
+      claim_bootstrap_record(opened.record, copy!, "m2", NOW + 1).claim,
+    ).toBe("replayed");
+  });
+
+  it("refuses a ratchet key sent in its other form under a new message", async () => {
+    const { identity, data } = await real_opening();
+    const keys = await bootstrap_record_keys(identity, data);
+    const opened = claim_bootstrap_record(null, keys!, "m1", NOW);
+    const copy = await bootstrap_record_keys(identity, {
+      ...data,
+      header: { ...data.header, dh_public: flipped(data.header.dh_public) },
+    });
+
+    expect(
+      claim_bootstrap_record(opened.record, copy!, "m2", NOW + 1).claim,
+    ).toBe("replayed");
+  });
+
+  it("refuses a sender key and both opening keys sent in their other form", async () => {
+    const { identity, data } = await real_opening();
+    const keys = await bootstrap_record_keys(identity, data);
+    const opened = claim_bootstrap_record(null, keys!, "m1", NOW);
+    const copy = await bootstrap_record_keys(flipped(identity), {
+      ...data,
+      ephemeral_key: flipped(data.ephemeral_key),
+      header: { ...data.header, dh_public: flipped(data.header.dh_public) },
+    });
+
+    expect(
+      claim_bootstrap_record(opened.record, copy!, "m2", NOW + 1).claim,
+    ).toBe("replayed");
+  });
+
+  it("refuses a copy in the other form when another device recorded the opening", async () => {
+    const { identity, data } = await real_opening();
+    const keys = await bootstrap_record_keys(identity, data);
+    const synced = claim_bootstrap_record(null, keys!, "m1", NOW).record;
+    const copy = await bootstrap_record_keys(identity, {
+      ...data,
+      ephemeral_key: flipped(data.ephemeral_key),
+    });
+
+    expect(
+      claim_synced_bootstrap_record(null, synced, copy!, "m2", NOW + 1).claim,
+    ).toBe("replayed");
+  });
+
+  it("refuses a copy in the other form when only the account record has the opening", async () => {
+    const { identity, data } = await real_opening();
+    const [primary] = (await bootstrap_record_keys(identity, data))!;
+    const copy = await bootstrap_record_keys(identity, {
+      ...data,
+      header: { ...data.header, dh_public: flipped(data.header.dh_public) },
+    });
+    const lookup = (key: string, message: string) => ({
+      prior:
+        key !== primary
+          ? ("absent" as const)
+          : message === "m1"
+            ? ("same_message" as const)
+            : ("replayed" as const),
+      complete: true,
+    });
+
+    expect(
+      claim_synced_bootstrap_record(
+        null,
+        null,
+        copy!,
+        "m2",
+        NOW + 1,
+        true,
+        lookup,
+      ).claim,
+    ).toBe("replayed");
+  });
+
+  it("refuses a copy in the other form of an opening recorded under the old key", async () => {
+    const { identity, data } = await real_opening();
+    const old = await legacy_bootstrap_record_key(identity, data);
+    const stored = { f: 0, e: [{ k: old, m: "m1", t: NOW }] };
+    const copy = await bootstrap_record_keys(identity, {
+      ...data,
+      ephemeral_key: flipped(data.ephemeral_key),
+      header: { ...data.header, dh_public: flipped(data.header.dh_public) },
+    });
+
+    expect(claim_bootstrap_record(stored, copy!, "m2", NOW + 1).claim).toBe(
+      "replayed",
+    );
+  });
+
+  it("leaves a copy in the other form of an evicted opening undecided", async () => {
+    const { identity, data } = await real_opening();
+    const keys = await bootstrap_record_keys(identity, data);
+    const form = {
+      ...data,
+      ephemeral_key: flipped(data.ephemeral_key),
+      header: { ...data.header, dh_public: flipped(data.header.dh_public) },
+    };
+    const copy = await bootstrap_record_keys(identity, form);
+    const others = await other_form_record_keys(identity, form);
+    let record = claim_bootstrap_record(null, keys!, "m1", NOW).record;
+
+    for (let i = 0; i < MAX_LANE_REPLAY_ENTRIES + 10; i++) {
+      record = claim_bootstrap_record(record, `k${i}`, `m${i}`, NOW + i).record;
+    }
+
+    const local = claim_bootstrap_record(
+      record,
+      copy!,
+      "m2",
+      NOW + 9000,
+      true,
+      others,
+    );
+    const synced = claim_synced_bootstrap_record(
+      null,
+      record,
+      copy!,
+      "m2",
+      NOW + 9000,
+      true,
+      undefined,
+      others,
+    );
+
+    expect(others).toContain(keys![0]);
+    expect(local.claim).toBe("unknown");
+    expect(local.changed).toBe(false);
+    expect(synced.claim).toBe("unknown");
+    expect(synced.changed).toBe(false);
+  });
+
+  it("still opens the recorded message and accepts a new opening", async () => {
+    const { identity, data } = await real_opening();
+    const keys = await bootstrap_record_keys(identity, data);
+    const opened = claim_bootstrap_record(null, keys!, "m1", NOW);
+    const fresh = await real_opening();
+    const fresh_keys = await bootstrap_record_keys(fresh.identity, fresh.data);
+
+    expect(keys![0]).toBe(await opening_record_key(identity, data));
+    expect(
+      claim_bootstrap_record(opened.record, keys!, "m1", NOW + 1).claim,
+    ).toBe("same_message");
+    expect(
+      claim_bootstrap_record(opened.record, fresh_keys!, "m3", NOW + 2).claim,
+    ).toBe("first");
   });
 });
