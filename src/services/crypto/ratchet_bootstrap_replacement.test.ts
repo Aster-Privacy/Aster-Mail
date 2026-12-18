@@ -1036,12 +1036,12 @@ describe("opening message for a new conversation", () => {
     expect(stored_ratchet_states()).toHaveLength(0);
   });
 
-  it("adopts a verified follow-up whose own replay check finds it new", async () => {
+  it("adopts a follow-up whose own replay check finds it new and keeps the first-contact mark", async () => {
     const { followed } = await open_chain_after_undecided_start("first");
 
     expect(followed).toBe("second");
     expect(is_unauthenticated_plaintext(followed!, "m2")).toBe(false);
-    expect(get_message_sender_identity("m2")).toBe("verified");
+    expect(get_message_sender_identity("m2")).toBe("unverified");
     expect(stored_ratchet_states().length).toBeGreaterThan(0);
   });
 });
