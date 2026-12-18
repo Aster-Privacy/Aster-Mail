@@ -59,11 +59,35 @@ describe("restore_from_server_vault", () => {
       "server-nonce",
       "passphrase",
       USER_ID,
+      undefined,
     );
     expect(d.save_local).toHaveBeenCalledWith(
       ACCOUNT_ID,
       "server-vault",
       "server-nonce",
+    );
+  });
+
+  it("hands the server's recovery count to the vault open", async () => {
+    const d = deps({
+      fetch_vault: vi.fn(async () => ({
+        kind: "ok" as const,
+        snapshot: {
+          encrypted_vault: "server-vault",
+          vault_nonce: "server-nonce",
+          vault_sha256: "hash",
+          vault_recovered_write_count: 4,
+        },
+      })),
+    });
+
+    await expect(restore_from_server_vault(ACCOUNT_ID, USER_ID, d)).resolves.toBe(true);
+    expect(d.open_vault).toHaveBeenCalledWith(
+      "server-vault",
+      "server-nonce",
+      "passphrase",
+      USER_ID,
+      4,
     );
   });
 

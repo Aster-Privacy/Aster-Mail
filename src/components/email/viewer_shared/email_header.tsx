@@ -25,8 +25,14 @@ import type { ExternalContentReport } from "@/lib/html_sanitizer";
 import type { DecryptedEmail } from "@/components/email/use_email_viewer";
 import type {} from "@/components/email/hooks/preload_cache";
 
-import React from "react";
+import React, { useSyncExternalStore } from "react";
 
+import {
+  live_sender_identity_reader,
+  no_live_sender_identity,
+  sender_identity_notice_kind,
+  subscribe_message_sender_identity,
+} from "@/components/email/banners/sender_identity_notice";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   build_recipient_summary_labels,
@@ -82,7 +88,7 @@ export interface ViewerEmailHeaderProps {
 }
 
 export function ViewerEmailHeader({
-  email,
+  email: source_email,
   mail_item,
   is_external,
   has_recipient_key,
@@ -101,6 +107,18 @@ export function ViewerEmailHeader({
   flex_wrap_class = "flex-wrap sm:flex-nowrap",
   tracking_report,
 }: ViewerEmailHeaderProps): React.ReactElement {
+  const live_identity = useSyncExternalStore(
+    subscribe_message_sender_identity,
+    live_sender_identity_reader(source_email.id),
+    no_live_sender_identity,
+  );
+  const identity_kind = sender_identity_notice_kind(
+    source_email.sender_identity,
+    live_identity,
+  );
+  const email = identity_kind
+    ? { ...source_email, sender_identity: identity_kind }
+    : source_email;
   const { t } = use_i18n();
   const auth = use_auth_safe();
   const recipient_labels = build_recipient_summary_labels(
@@ -137,6 +155,7 @@ export function ViewerEmailHeader({
       sender_verification: email.sender_verification,
       item_type: mail_item?.item_type,
       e2e_sender_bound: !!email.e2e_sender_bound,
+      sender_identity: email.sender_identity,
     },
     {
       shown_name: email.display_sender_name ?? email.sender,

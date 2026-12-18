@@ -467,10 +467,10 @@ export function ComposeEditor({ compose, placeholder }: ComposeEditorProps) {
   };
 
   return (
-    <div className="flex-1 px-4 pt-2 pb-2 overflow-hidden flex flex-col min-h-0">
+    <div className="flex-1 overflow-hidden flex flex-col min-h-0">
       <div
         ref={scroll_container_ref}
-        className="flex-1 overflow-auto cursor-text"
+        className="flex-1 overflow-auto px-4 pt-2 pb-2 cursor-text"
         style={{ position: "relative" }}
         onClick={focus_editor_at_click}
         onPointerDown={remember_press_target}

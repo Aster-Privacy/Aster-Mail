@@ -81,6 +81,10 @@ export function use_sidebar_layout_controls() {
       cache_sidebar_state("sidebar_folders_show_all", show_all);
       update_preference("sidebar_folders_show_all", show_all, true);
     },
+    show_spam_unread: preferences.sidebar_spam_unread_count === true,
+    set_show_spam_unread: (show: boolean) => {
+      update_preference("sidebar_spam_unread_count", show, true);
+    },
     is_hidden: (id: SidebarHideableItemId) =>
       is_sidebar_item_hidden(hidden, id),
     can_move: (id: SidebarSectionId, direction: -1 | 1) =>

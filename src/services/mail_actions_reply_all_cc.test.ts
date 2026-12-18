@@ -42,6 +42,7 @@ vi.mock("./reply_send_gate", () => ({
 
 vi.mock("./key_trust_consent", () => ({
   ensure_external_key_trust: vi.fn(async () => true),
+  settle_recipient_routes: vi.fn(async () => true),
 }));
 
 vi.mock("./post_quantum_consent", () => ({
@@ -63,6 +64,10 @@ vi.mock("./account_manager", () => ({
 
 vi.mock("@/components/compose/compose_shared_core", () => ({
   get_aster_footer: vi.fn(() => ""),
+  extract_inline_images: vi.fn((html: string) => ({
+    processed_html: html,
+    images: [],
+  })),
 }));
 
 vi.mock("@/lib/html_sanitizer", () => ({
@@ -274,7 +279,7 @@ describe("send_reply cc wiring", () => {
   it("queues a reply-all with cc as a real cc header", async () => {
     await send_reply({ original, message: "body", reply_all: true }, callbacks);
 
-    const payload = queue_email.mock.calls[0][0];
+    const payload = queue_email_to_server.mock.calls[0][0];
 
     expect(payload.to).toEqual(["sender@example.com"]);
     expect(payload.cc).toEqual(["alice@example.com", "bob@example.com"]);
@@ -283,7 +288,7 @@ describe("send_reply cc wiring", () => {
   it("omits cc entirely on a plain reply", async () => {
     await send_reply({ original, message: "body" }, callbacks);
 
-    const payload = queue_email.mock.calls[0][0];
+    const payload = queue_email_to_server.mock.calls[0][0];
 
     expect(payload.to).toEqual(["sender@example.com"]);
     expect(payload.cc).toBeUndefined();
@@ -317,9 +322,7 @@ describe("send_reply cc wiring", () => {
         delay,
       );
 
-      const payload = delay
-        ? queue_email_to_server.mock.calls[0][0]
-        : queue_email.mock.calls[0][0];
+      const payload = queue_email_to_server.mock.calls[0][0];
       expect(payload.bcc).toEqual(["archive@example.com"]);
       expect(payload.to).toEqual(["sender@example.com"]);
       expect(payload.cc).toBeUndefined();
@@ -334,6 +337,7 @@ describe("send_reply cc wiring", () => {
       expect(ensure_post_quantum_consent).toHaveBeenCalledWith(
         ["sender@example.com", "archive@example.com"],
         "me@astermail.org",
+        { has_attachments: false },
       );
     },
   );

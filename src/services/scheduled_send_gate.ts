@@ -22,10 +22,8 @@ import {
   ensure_post_quantum_consent,
   type PostQuantumConsentBlock,
 } from "./post_quantum_consent";
-import {
-  classify_recipients,
-  is_internal_recipient,
-} from "./recipient_classification";
+import { settle_recipient_routes } from "./key_trust_consent";
+import { is_internal_recipient } from "./recipient_classification";
 import {
   collect_pgp_recipients,
   type RecipientLockScope,
@@ -65,7 +63,9 @@ export async function check_scheduled_send(
   }
 
   try {
-    await classify_recipients(recipients, { require_resolved: true });
+    if (!(await settle_recipient_routes(recipients))) {
+      return { proceed: false };
+    }
   } catch (error) {
     if (!(error instanceof RecipientClassificationUnavailableError)) {
       return { proceed: false, blocked_by: "errors.key_trust_check_failed" };

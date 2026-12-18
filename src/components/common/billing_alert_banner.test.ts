@@ -20,7 +20,7 @@
 //
 import { describe, expect, it } from "vitest";
 
-import { billing_alert_state, hosted_pay_url } from "./billing_alert_banner";
+import { hosted_pay_url } from "./billing_alert_banner";
 
 describe("hosted_pay_url", () => {
   it("accepts a stripe hosted invoice link", () => {
@@ -70,65 +70,5 @@ describe("hosted_pay_url", () => {
     expect(hosted_pay_url("https://INVOICE.STRIPE.COM/i/acct_1/test_abc")).toBe(
       "https://invoice.stripe.com/i/acct_1/test_abc",
     );
-  });
-});
-
-describe("billing_alert_state", () => {
-  const base = {
-    payment_failed_at: null,
-    cancel_at_period_end: false,
-    grace_period_end: null,
-    pay_url: "https://invoice.stripe.com/i/acct_1/test_abc",
-    payment_action_required: false,
-  };
-
-  it("shows nothing for a healthy subscription", () => {
-    expect(billing_alert_state(base)).toEqual({ kind: "none" });
-  });
-
-  it("asks to approve the payment when the bank needs it", () => {
-    expect(
-      billing_alert_state({ ...base, payment_action_required: true }),
-    ).toEqual({
-      kind: "confirm_payment",
-      pay_url: "https://invoice.stripe.com/i/acct_1/test_abc",
-    });
-  });
-
-  it("ignores an approval request without a trusted link", () => {
-    expect(
-      billing_alert_state({
-        ...base,
-        payment_action_required: true,
-        pay_url: "https://example.com/pay",
-      }),
-    ).toEqual({ kind: "none" });
-    expect(
-      billing_alert_state({
-        ...base,
-        payment_action_required: true,
-        pay_url: null,
-      }),
-    ).toEqual({ kind: "none" });
-  });
-
-  it("prefers the failed payment alert", () => {
-    expect(
-      billing_alert_state({
-        ...base,
-        payment_action_required: true,
-        payment_failed_at: "2026-12-01T00:00:00Z",
-      }).kind,
-    ).toBe("past_due");
-  });
-
-  it("shows nothing once the plan is set to cancel", () => {
-    expect(
-      billing_alert_state({
-        ...base,
-        payment_action_required: true,
-        cancel_at_period_end: true,
-      }),
-    ).toEqual({ kind: "none" });
   });
 });

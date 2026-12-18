@@ -83,6 +83,7 @@ interface StepShellProps {
   header_trailing?: React.ReactNode;
   on_back?: () => void;
   back_label?: string;
+  centered?: boolean;
 }
 
 const SHELL_WIDTHS: Record<StepShellWidth, string> = {
@@ -101,6 +102,7 @@ export const StepShell = ({
   header_trailing,
   on_back,
   back_label,
+  centered = false,
 }: StepShellProps) => {
   const reduce_motion = use_should_reduce_motion();
   const resolved_width = width ?? (wide ? "wide" : "narrow");
@@ -125,8 +127,18 @@ export const StepShell = ({
       transition={reduce_motion ? { duration: 0 } : page_transition}
       variants={page_variants}
     >
-      <div className="flex w-full flex-col items-start px-4 text-start">
-        <div className="flex w-full items-center justify-between gap-3">
+      <div
+        className={cn(
+          "flex w-full flex-col px-4",
+          centered ? "items-center text-center" : "items-start text-start",
+        )}
+      >
+        <div
+          className={cn(
+            "flex w-full items-center gap-3",
+            centered ? "justify-center" : "justify-between",
+          )}
+        >
           <img
             alt="Aster"
             className="h-10 select-none"
@@ -144,7 +156,7 @@ export const StepShell = ({
             {subtitle}
           </p>
         )}
-        <div className="mt-5 w-full">{children}</div>
+        <div className="mt-5 w-full text-start">{children}</div>
         {on_back && (
           <OnboardingButton
             className="mt-2"
@@ -300,14 +312,17 @@ export const OnboardingField = ({
   children,
   className,
 }: OnboardingFieldProps) => (
-  <div className={cn("aster_field", className)}>
-    <label className="aster_field_label" htmlFor={html_for}>
+  <div className={cn("w-full", className)}>
+    <label
+      className="mb-2 block text-sm font-medium text-txt-primary"
+      htmlFor={html_for}
+    >
       {label}
     </label>
     {children}
     {error ? (
       <p
-        className="px-1 text-[13px] leading-5"
+        className="mt-1.5 px-1 text-[13px] leading-5"
         id={`${html_for}_error`}
         role="alert"
         style={{ color: "var(--color-danger)" }}
@@ -316,7 +331,7 @@ export const OnboardingField = ({
       </p>
     ) : hint ? (
       <p
-        className="px-1 text-[13px] leading-5 text-txt-muted"
+        className="mt-1.5 px-1 text-[13px] leading-5 text-txt-muted"
         id={`${html_for}_hint`}
       >
         {hint}

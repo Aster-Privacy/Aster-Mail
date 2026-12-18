@@ -78,6 +78,7 @@ export type SplitForwardData = ForwardData;
 import type { LocalEmailData } from "@/components/email/email_viewer_types";
 
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 interface SplitEmailViewerProps {
   email_id: string;
@@ -150,6 +151,7 @@ export function SplitEmailViewer({
     on_forward,
     use_refresh_listener: !local_email,
     grouped_email_ids,
+    keep_open_on_unread: true,
   });
   const phishing_target = reportable_message(
     viewer.thread_messages,
@@ -723,7 +725,7 @@ export function SplitEmailViewer({
   );
 
   return (
-    <SenderLogoBoundary allowed={viewer.mail_item?.is_spam !== true}>
+    <SenderLogoBoundary allowed={sender_logo_auth_ok(viewer.mail_item)}>
       {viewer_content}
     </SenderLogoBoundary>
   );

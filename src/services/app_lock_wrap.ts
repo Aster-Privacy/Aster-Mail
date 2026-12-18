@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { assert_not_session_handle } from "@/services/crypto/session_secret";
 import {
   safe_local_get,
   safe_local_keys,
@@ -304,6 +305,7 @@ export async function write_wrapped_passphrase(
   passphrase: string,
   remember_on_device: boolean,
 ): Promise<void> {
+  assert_not_session_handle(passphrase);
   const iv = crypto.getRandomValues(new Uint8Array(WRAP_IV_BYTES));
   const plaintext = new TextEncoder().encode(passphrase);
 

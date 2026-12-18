@@ -33,6 +33,7 @@ const h = vi.hoisted(() => ({
     pq_kem_public_key?: string | null;
   } | null,
   owner_key: null as string | null,
+  owner_miss: {} as Record<string, unknown>,
   fetch_calls: [] as Array<[string, string | undefined]>,
   owner_calls: [] as Array<[string, string]>,
   trusted: [] as Array<[string, string | null, string | null, unknown]>,
@@ -41,6 +42,7 @@ const h = vi.hoisted(() => ({
   verdict: "verified" as string,
   verify_calls: [] as unknown[][],
   accepted: false,
+  retired: [] as string[],
 }));
 
 vi.mock("@/services/crypto/key_manager_pgp", () => ({
@@ -73,7 +75,9 @@ vi.mock("@/services/api/keys", () => ({
   get_recipient_public_key: vi.fn(async (username: string, email: string) => {
     h.owner_calls.push([username, email]);
 
-    return h.owner_key ? { data: { public_key: h.owner_key } } : { error: "x" };
+    return h.owner_key
+      ? { data: { public_key: h.owner_key } }
+      : { error: "x", ...h.owner_miss };
   }),
 }));
 
@@ -84,6 +88,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
     owner_fingerprint: h.pinned_owner,
     flagged: h.flagged,
     change: h.change,
+    retired: h.retired,
   })),
   is_recipient_bundle_accepted: vi.fn(async () => h.accepted),
   owner_key_fingerprint: vi.fn(async (armored: string) => `fp:${armored}`),
@@ -127,6 +132,7 @@ describe("get_recipient_identity_status", () => {
     h.pin_health = "settled";
     h.identity = null;
     h.owner_key = null;
+    h.owner_miss = { code: "NOT_FOUND", status: 404 };
     h.fetch_calls = [];
     h.owner_calls = [];
     h.trusted = [];
@@ -135,6 +141,28 @@ describe("get_recipient_identity_status", () => {
     h.verdict = "verified";
     h.verify_calls = [];
     h.accepted = false;
+    h.retired = [];
+  });
+
+  it("reports a published key that was already replaced as retired", async () => {
+    h.pinned = "key-two";
+    h.retired = ["key-one"];
+    h.flagged = true;
+    h.identity = { kem_identity_key: "key-one" };
+
+    expect(await get_recipient_identity_status("Alice@astermail.org")).toBe(
+      "retired",
+    );
+  });
+
+  it("does not call a never-replaced new key retired", async () => {
+    h.pinned = "key-two";
+    h.retired = ["key-one"];
+    h.identity = { kem_identity_key: "key-three" };
+
+    expect(await get_recipient_identity_status("Alice@astermail.org")).toBe(
+      "rotated",
+    );
   });
 
   it("reports a recorded key change as rotated without a network request", async () => {
@@ -344,7 +372,7 @@ describe("get_recipient_identity_status", () => {
   });
 
   it("does not treat an unknown signer as untrusted", async () => {
-    h.pinned_owner = "fp:owner";
+    h.pinned = "key-one";
     h.identity = published_identity("key-one");
     h.verdict = "unknown";
 
@@ -352,6 +380,63 @@ describe("get_recipient_identity_status", () => {
       "unchanged",
     );
   });
+
+  it("reports untrusted when a pinned owner key is no longer served", async () => {
+    h.pinned = "key-one";
+    h.pinned_owner = "fp:owner";
+    h.identity = published_identity("key-one");
+    h.verdict = "unknown";
+
+    expect(await get_recipient_identity_status("alice@astermail.org")).toBe(
+      "untrusted",
+    );
+  });
+
+  it("reports untrusted when a pinned owner key is withheld and the bundle is gone", async () => {
+    h.pinned_owner = "fp:owner";
+
+    expect(await get_recipient_identity_status("alice@astermail.org")).toBe(
+      "untrusted",
+    );
+  });
+
+  it.each([
+    ["a server error", { status: 503 }],
+    ["a timeout", { code: "TIMEOUT_ERROR" }],
+    ["a dropped connection", { code: "NETWORK_ERROR" }],
+  ])(
+    "does not report untrusted when the owner key lookup fails with %s",
+    async (_label, miss) => {
+      h.pinned = "key-one";
+      h.pinned_owner = "fp:owner";
+      h.identity = published_identity("key-one");
+      h.verdict = "unknown";
+      h.owner_miss = miss;
+
+      expect(await get_recipient_identity_status("alice@astermail.org")).toBe(
+        "unchanged",
+      );
+    },
+  );
+
+  it.each([
+    ["a server error", { status: 503 }],
+    ["a timeout", { code: "TIMEOUT_ERROR" }],
+    ["rate limiting", { status: 429 }],
+  ])(
+    "never calls a swapped key rotated when the owner key lookup fails with %s",
+    async (_label, miss) => {
+      h.pinned = "key-one";
+      h.pinned_owner = "fp:owner";
+      h.identity = published_identity("key-two");
+      h.verdict = "unknown";
+      h.owner_miss = miss;
+
+      expect(await get_recipient_identity_status("alice@astermail.org")).toBe(
+        "untrusted",
+      );
+    },
+  );
 
   it("does not look up the bundle of a recipient you never sent to", async () => {
     h.identity = published_identity("key-one");
@@ -416,11 +501,35 @@ describe("describe_recipient_identity_change", () => {
     h.pinned_owner = null;
     h.identity = null;
     h.owner_key = null;
+    h.owner_miss = { code: "NOT_FOUND", status: 404 };
     h.flagged = false;
     h.pin_health = "settled";
     h.bundle = null;
     h.fail_bundle_fetch = false;
     h.trusted = [];
+    h.retired = [];
+  });
+
+  it("marks a change back to a replaced key as retired", async () => {
+    h.pinned = "cd";
+    h.retired = ["ab"];
+    h.identity = published_identity("ab");
+
+    await expect(
+      describe_recipient_identity_change("alice@astermail.org"),
+    ).resolves.toMatchObject({ retired: true });
+  });
+
+  it("does not mark a change to a never-replaced key as retired", async () => {
+    h.pinned = "cd";
+    h.retired = ["ab"];
+    h.identity = published_identity("ef");
+
+    const change = await describe_recipient_identity_change(
+      "alice@astermail.org",
+    );
+
+    expect(change.retired).toBeUndefined();
   });
 
   it("reports the old and new owner key fingerprints", async () => {

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { decrypt_private_key_for_session } from "@/services/crypto/session_secret";
 import type { PrivateKey } from "openpgp";
 
 import { compute_hash } from "./key_manager_core";
@@ -119,10 +120,7 @@ async function resolve_unlocked_key(
   const pending = openpgp
     .readPrivateKey({ armoredKey: secret_key })
     .then((private_key) =>
-      openpgp.decryptKey({
-        ["privateKey" as const]: private_key,
-        passphrase,
-      }),
+      decrypt_private_key_for_session(private_key, passphrase),
     );
 
   UNLOCKED_KEY_CACHE.set(cache_id, { key: pending, last_used: now });

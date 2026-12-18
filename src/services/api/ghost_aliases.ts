@@ -665,6 +665,25 @@ function generate_ghost_token(): string {
   return token;
 }
 
+export function is_ghost_local_part(local_part: string): boolean {
+  const lowered = local_part.toLowerCase();
+  const dot = lowered.indexOf(".");
+
+  if (dot <= 0) return false;
+
+  const first = lowered.slice(0, dot);
+  const rest = lowered.slice(dot + 1);
+  const second = rest.slice(0, rest.length - GHOST_TOKEN_LENGTH);
+  const token = rest.slice(second.length);
+
+  return (
+    (FIRST_WORDS as readonly string[]).includes(first) &&
+    (SECOND_WORDS as readonly string[]).includes(second) &&
+    token.length === GHOST_TOKEN_LENGTH &&
+    [...token].every((char) => GHOST_TOKEN_ALPHABET.includes(char))
+  );
+}
+
 export function generate_ghost_local_part(): string {
   const first = FIRST_WORDS[uniform_random_index(FIRST_WORDS.length)];
   const second = SECOND_WORDS[uniform_random_index(SECOND_WORDS.length)];
@@ -762,10 +781,21 @@ export async function create_ghost_alias(
     request.captcha_token = captcha_token;
   }
 
-  return api_client.post<CreateGhostAliasResponse>(
+  const created = await api_client.post<CreateGhostAliasResponse>(
     API_ENDPOINTS.addresses.aliases.ghost.base,
     request,
   );
+
+  if (created.data) {
+    const { remember_created_own_address } =
+      await import("@/services/crypto/own_address_memory");
+
+    await remember_created_own_address(`${normalized}@${GHOST_DOMAIN}`).catch(
+      () => undefined,
+    );
+  }
+
+  return created;
 }
 
 export async function list_ghost_aliases(): Promise<
@@ -785,14 +815,30 @@ export async function expire_ghost_alias(
   );
 }
 
+export interface ExtendedGhostAlias {
+  id: string;
+  local_part: string;
+  domain: string;
+  alias_address_hash?: string;
+}
+
 export async function extend_ghost_alias(
-  alias_id: string,
+  alias: ExtendedGhostAlias,
   additional_days: number,
 ): Promise<ApiResponse<{ success: boolean }>> {
-  return api_client.post<{ success: boolean }>(
-    API_ENDPOINTS.addresses.aliases.ghost.extend(alias_id),
+  const extended = await api_client.post<{ success: boolean }>(
+    API_ENDPOINTS.addresses.aliases.ghost.extend(alias.id),
     { additional_days },
   );
+
+  if (extended.data && !extended.error) {
+    const { remember_extended_ghost_alias } =
+      await import("@/services/crypto/own_address_release");
+
+    await remember_extended_ghost_alias(alias).catch(() => undefined);
+  }
+
+  return extended;
 }
 
 export async function lookup_ghost_for_thread(

@@ -20,18 +20,19 @@
 //
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRightIcon, ChevronLeftIcon } from "@heroicons/react/20/solid";
+import { ChevronDownIcon, ChevronLeftIcon } from "@heroicons/react/20/solid";
 
 import { build_mobile_sign_in_handlers } from "./mobile_sign_in_handlers";
 import { use_mobile_sign_in } from "./use_mobile_sign_in";
 
 import { sanitize_username, clamp_password } from "@/services/sanitize";
+import { EyeIcon, EyeSlashIcon } from "@/components/auth/auth_styles";
 import {
-  EyeIcon,
-  EyeSlashIcon,
-  UserCircleIcon,
-  LockClosedIcon,
-} from "@/components/auth/auth_styles";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown_menu";
 import {
   TurnstileWidget,
   TURNSTILE_SITE_KEY,
@@ -50,13 +51,13 @@ import {
   DEPTH_INPUT_WRAPPER_CLASS,
   DEPTH_CTA_CLASS,
   DEPTH_CTA_STYLE,
-  DEPTH_SECONDARY_CLASS,
   BACK_BUTTON_CLASS,
   BACK_BUTTON_STYLE,
   LABEL_CLASS,
-  INNER_INPUT_WITH_ICON_CLASS,
-  INPUT_ICON_CLASS,
+  INNER_INPUT_CLASS,
 } from "@/components/auth/mobile_auth_motion";
+
+const MOBILE_SIGN_IN_DOMAINS = ["astermail.org", "aster.cx"] as const;
 
 export default function MobileSignInPage() {
   const {
@@ -344,41 +345,20 @@ export default function MobileSignInPage() {
             variants={reduce_motion ? undefined : stagger_container}
           >
             <motion.div
-              className="flex justify-center"
+              className="flex flex-col items-center text-center"
               variants={reduce_motion ? undefined : fade_up_item}
             >
               <img
-                alt={t("common.aster_mail")}
-                className="h-10 w-auto dark:hidden"
+                alt="Aster"
+                className="h-10 select-none"
                 decoding="async"
                 draggable={false}
-                height={40}
-                sizes="198px"
-                src="/aster_mail_logo_light_120.webp"
-                srcSet="/aster_mail_logo_light_28.webp 139w, /aster_mail_logo_light_56.webp 277w, /aster_mail_logo_light_84.webp 416w, /aster_mail_logo_light_120.webp 595w"
-                width={198}
+                src="/text_logo.png"
               />
-              <img
-                alt={t("common.aster_mail")}
-                className="h-10 w-auto hidden dark:block"
-                decoding="async"
-                draggable={false}
-                height={40}
-                sizes="198px"
-                src="/aster_mail_logo_dark_120.webp"
-                srcSet="/aster_mail_logo_dark_28.webp 139w, /aster_mail_logo_dark_56.webp 277w, /aster_mail_logo_dark_84.webp 416w, /aster_mail_logo_dark_120.webp 595w"
-                width={198}
-              />
-            </motion.div>
-
-            <motion.div variants={reduce_motion ? undefined : fade_up_item}>
-              <h1 className="mt-8 text-center text-[28px] font-bold leading-tight text-[var(--text-primary)]">
+              <h1 className="mt-5 text-2xl font-semibold leading-tight text-[var(--text-primary)]">
                 {t("auth.sign_in_to_aster")}
               </h1>
-            </motion.div>
-
-            <motion.div variants={reduce_motion ? undefined : fade_up_item}>
-              <p className="mt-2 text-center text-sm leading-relaxed text-[var(--text-tertiary)]">
+              <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--text-tertiary)]">
                 {t("auth.enter_credentials")}
               </p>
             </motion.div>
@@ -387,7 +367,7 @@ export default function MobileSignInPage() {
               {error && (
                 <motion.p
                   animate={{ opacity: 1 }}
-                  className="mt-4 text-center text-sm"
+                  className="mt-4 text-sm"
                   exit={{ opacity: 0 }}
                   initial={reduce_motion ? false : { opacity: 0 }}
                   style={{ color: is_dark ? "#f87171" : "#dc2626" }}
@@ -398,21 +378,18 @@ export default function MobileSignInPage() {
             </AnimatePresence>
 
             <motion.div
-              className="mt-8"
+              className="mt-6"
               variants={reduce_motion ? undefined : fade_up_item}
             >
               <label className={LABEL_CLASS} htmlFor="sign_in_username">
-                {t("auth.username")}
+                {t("auth.email")}
               </label>
               <div className={DEPTH_INPUT_WRAPPER_CLASS}>
-                <div className={INPUT_ICON_CLASS}>
-                  <UserCircleIcon />
-                </div>
                 <Input
                   autoCapitalize="none"
                   autoComplete="username"
                   autoCorrect="off"
-                  className={INNER_INPUT_WITH_ICON_CLASS}
+                  className={`notranslate ${INNER_INPUT_CLASS}`}
                   disabled={is_loading}
                   id="sign_in_username"
                   inputMode="email"
@@ -421,6 +398,7 @@ export default function MobileSignInPage() {
                   placeholder={t("common.yourname_placeholder")}
                   spellCheck={false}
                   status={error ? "error" : "default"}
+                  translate="no"
                   type="text"
                   value={username}
                   onChange={(e) => {
@@ -459,58 +437,61 @@ export default function MobileSignInPage() {
                     e["key"] === "Enter" && !is_loading && handle_login()
                   }
                 />
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      aria-label={t("auth.switch_domain")}
+                      className="notranslate me-2 inline-flex min-h-[44px] shrink-0 items-center gap-1 px-1.5 text-[15px] text-[var(--text-secondary)]"
+                      disabled={is_loading}
+                      translate="no"
+                      type="button"
+                    >
+                      @{email_domain}
+                      <ChevronDownIcon className="h-4 w-4" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-44">
+                    {MOBILE_SIGN_IN_DOMAINS.map((domain) => (
+                      <DropdownMenuItem
+                        key={domain}
+                        className="notranslate"
+                        translate="no"
+                        onClick={() => set_email_domain(domain)}
+                      >
+                        @{domain}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
-            </motion.div>
-
-            <motion.div
-              className="mt-2"
-              variants={reduce_motion ? undefined : fade_up_item}
-            >
-              <div className="relative flex rounded-xl border border-[var(--border-secondary)] bg-[var(--bg-tertiary)] p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.15)]">
-                <div
-                  className="absolute top-1 bottom-1 rounded-lg transition-all duration-200 ease-out"
-                  style={{
-                    width: "calc(50% - 4px)",
-                    left:
-                      email_domain === "astermail.org" ? "4px" : "calc(50%)",
-                    backgroundColor: is_dark
-                      ? "rgba(255,255,255,0.1)"
-                      : "rgba(0,0,0,0.06)",
-                  }}
-                />
-                <button
-                  className={`relative h-10 flex-1 rounded-xl text-sm font-medium transition-colors duration-150 ${email_domain === "astermail.org" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
-                  disabled={is_loading}
-                  type="button"
-                  onClick={() => set_email_domain("astermail.org")}
-                >
-                  @astermail.org
-                </button>
-                <button
-                  className={`relative h-10 flex-1 rounded-xl text-sm font-medium transition-colors duration-150 ${email_domain === "aster.cx" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
-                  disabled={is_loading}
-                  type="button"
-                  onClick={() => set_email_domain("aster.cx")}
-                >
-                  @aster.cx
-                </button>
-              </div>
+              <p className="mt-2 text-xs text-[var(--text-tertiary)]">
+                {t("auth.sign_in_domain_hint")}
+              </p>
             </motion.div>
 
             <motion.div
               className="mt-4"
               variants={reduce_motion ? undefined : fade_up_item}
             >
-              <label className={LABEL_CLASS} htmlFor="sign_in_password">
-                {t("auth.password")}
-              </label>
+              <div className="mb-2 flex items-center justify-between">
+                <label
+                  className="text-sm font-medium text-[var(--text-primary)]"
+                  htmlFor="sign_in_password"
+                >
+                  {t("auth.password")}
+                </label>
+                <Link
+                  className="py-1 text-sm text-[var(--text-tertiary)]"
+                  state={{ email_domain, username }}
+                  to="/forgot-password"
+                >
+                  {t("auth.forgot_password")}
+                </Link>
+              </div>
               <div className={DEPTH_INPUT_WRAPPER_CLASS}>
-                <div className={INPUT_ICON_CLASS}>
-                  <LockClosedIcon />
-                </div>
                 <Input
                   autoComplete="current-password"
-                  className={INNER_INPUT_WITH_ICON_CLASS}
+                  className={INNER_INPUT_CLASS}
                   disabled={is_loading}
                   id="sign_in_password"
                   maxLength={128}
@@ -525,6 +506,11 @@ export default function MobileSignInPage() {
                   }
                 />
                 <button
+                  aria-label={
+                    is_password_visible
+                      ? t("settings.hide_password_toggle")
+                      : t("settings.show_password_toggle")
+                  }
                   className="flex min-h-[44px] min-w-[44px] items-center justify-center focus:outline-none"
                   type="button"
                   onClick={() => set_is_password_visible(!is_password_visible)}
@@ -538,7 +524,7 @@ export default function MobileSignInPage() {
               className="mt-4"
               variants={reduce_motion ? undefined : fade_up_item}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center">
                 <label className="flex items-center gap-2.5 cursor-pointer select-none">
                   <button
                     className="flex h-5 w-5 items-center justify-center rounded border transition-colors"
@@ -578,13 +564,6 @@ export default function MobileSignInPage() {
                     {t("auth.keep_signed_in")}
                   </span>
                 </label>
-                <Link
-                  className="text-xs font-semibold text-[var(--mobile-accent)]"
-                  state={{ email_domain, username }}
-                  to="/forgot-password"
-                >
-                  {t("auth.forgot_password")}
-                </Link>
               </div>
             </motion.div>
 
@@ -617,24 +596,20 @@ export default function MobileSignInPage() {
               </motion.button>
             </motion.div>
 
-            <motion.div
-              className="mt-3"
+            <motion.p
+              className="mt-5 text-center text-sm text-[var(--text-tertiary)]"
               variants={reduce_motion ? undefined : fade_up_item}
             >
-              <motion.button
-                className={
-                  DEPTH_SECONDARY_CLASS +
-                  " flex items-center justify-center gap-2"
-                }
-                whileTap={button_tap}
+              {t("auth.dont_have_account")}{" "}
+              <button
+                className="py-2 font-medium text-[var(--accent-color)] disabled:opacity-50"
+                disabled={is_loading}
+                type="button"
                 onClick={() => navigate("/register" + location.search)}
               >
-                <span>
-                  {t("auth.dont_have_account")} {t("auth.sign_up")}
-                </span>
-                <ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />
-              </motion.button>
-            </motion.div>
+                {t("auth.create_account")}
+              </button>
+            </motion.p>
           </motion.div>
         </div>
       </div>

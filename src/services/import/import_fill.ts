@@ -131,22 +131,48 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+const TRANSIENT_FAILURE_RETRIES = 1;
+const TRANSIENT_FAILURE_WAIT_MS = 5_000;
+
+function is_transient_failure<T>(response: ApiResponse<T>): boolean {
+  if (response.data !== undefined && !response.error) return false;
+  if (response.status === undefined || response.status === 0) {
+    return Boolean(response.error);
+  }
+
+  return response.status >= 500;
+}
+
 export async function store_with_rate_limit_retry<T>(
   send: () => Promise<ApiResponse<T>>,
   is_cancelled: () => boolean,
   wait: (ms: number) => Promise<void> = sleep,
 ): Promise<ApiResponse<T>> {
   let response = await send();
+  let rate_limit_attempts = 0;
+  let transient_attempts = 0;
 
-  for (let attempt = 0; attempt < RATE_LIMIT_RETRIES; attempt++) {
-    if (response.status !== 429 || is_cancelled()) {
+  while (!is_cancelled()) {
+    let delay_ms: number;
+
+    if (response.status === 429 && rate_limit_attempts < RATE_LIMIT_RETRIES) {
+      rate_limit_attempts++;
+      const requested_ms = response.retry_after_secs
+        ? response.retry_after_secs * 1000
+        : DEFAULT_RATE_LIMIT_WAIT_MS;
+
+      delay_ms = Math.min(requested_ms, MAX_RATE_LIMIT_WAIT_MS);
+    } else if (
+      is_transient_failure(response) &&
+      transient_attempts < TRANSIENT_FAILURE_RETRIES
+    ) {
+      transient_attempts++;
+      delay_ms = TRANSIENT_FAILURE_WAIT_MS;
+    } else {
       return response;
     }
-    const requested_ms = response.retry_after_secs
-      ? response.retry_after_secs * 1000
-      : DEFAULT_RATE_LIMIT_WAIT_MS;
 
-    await wait(Math.min(requested_ms, MAX_RATE_LIMIT_WAIT_MS));
+    await wait(delay_ms);
     if (is_cancelled()) {
       return response;
     }

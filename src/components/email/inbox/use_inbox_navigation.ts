@@ -31,6 +31,7 @@ import { set_label_hints } from "@/stores/label_hints_store";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
 import { resolve_message_position } from "@/components/inbox/header/page_range";
+import { use_pending_next } from "@/components/email/inbox/use_pending_next";
 
 import { retry_open_draft } from "./draft_retry";
 
@@ -45,6 +46,7 @@ interface ScheduledEmail {
   status?: string;
   failure_reason?: string;
   content_verified?: boolean;
+  owner_account_id?: string | null;
 }
 
 interface UseInboxNavigationOptions {
@@ -79,6 +81,8 @@ interface UseInboxNavigationOptions {
   current_page?: number;
   page_size?: number;
   list_total?: number;
+  has_more_after?: boolean;
+  request_more?: () => void;
 }
 
 export function use_inbox_navigation({
@@ -97,6 +101,8 @@ export function use_inbox_navigation({
   current_page = 0,
   page_size = 0,
   list_total = 0,
+  has_more_after = false,
+  request_more,
 }: UseInboxNavigationOptions) {
   const navigate = useNavigate();
   const { t } = use_i18n();
@@ -191,8 +197,12 @@ export function use_inbox_navigation({
     total: list_total,
   });
   const local_can_go_prev = local_email_index > 0;
-  const local_can_go_next =
+  const local_has_next_row =
     local_email_index !== -1 && local_email_index < visible_ids.length - 1;
+  const local_can_go_next =
+    local_has_next_row ||
+    (local_email_index !== -1 && has_more_after && Boolean(request_more));
+  const defer_next = use_pending_next(visible_ids, current_view);
 
   const handle_local_navigate_prev = useCallback(() => {
     if (local_can_go_prev) {
@@ -212,22 +222,33 @@ export function use_inbox_navigation({
     on_email_click,
   ]);
 
-  const handle_local_navigate_next = useCallback(() => {
-    if (local_can_go_next) {
-      const next_id = visible_ids[local_email_index + 1];
-
+  const open_row = useCallback(
+    (id: string) => {
       if (on_navigate_to) {
-        on_navigate_to(next_id);
+        on_navigate_to(id);
       } else if (on_email_click) {
-        on_email_click(next_id);
+        on_email_click(id);
       }
+    },
+    [on_navigate_to, on_email_click],
+  );
+
+  const handle_local_navigate_next = useCallback(() => {
+    if (local_has_next_row) {
+      open_row(visible_ids[local_email_index + 1]);
+    } else if (local_can_go_next && effective_email_id && request_more) {
+      defer_next(effective_email_id, open_row);
+      request_more();
     }
   }, [
+    local_has_next_row,
     local_can_go_next,
     local_email_index,
     visible_ids,
-    on_navigate_to,
-    on_email_click,
+    effective_email_id,
+    request_more,
+    open_row,
+    defer_next,
   ]);
 
   const click_data_ref = useRef({
@@ -303,6 +324,7 @@ export function use_inbox_navigation({
               status: scheduled.status,
               failure_reason: scheduled.failure_reason,
               content_verified: scheduled.content_verified,
+              owner_account_id: scheduled.owner_account_id,
             });
           }
         }

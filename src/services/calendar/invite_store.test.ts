@@ -1426,7 +1426,7 @@ describe("organizer and sender checks", () => {
     expect(create_event.mock.calls[0][0].organizer_email).toBe(HOST.email);
   });
 
-  it("does not trust a message whose sender identity did not match", () => {
+  it("does not trust a message whose sender identity did not match or is unconfirmed", () => {
     const item = {
       item_type: "received" as const,
       is_external: false,
@@ -1437,8 +1437,12 @@ describe("organizer and sender checks", () => {
       trusted: false,
       received_at: REPLY_AT,
     });
-    expect(mail_item_provenance(item, "unverified").trusted).toBe(true);
+    expect(mail_item_provenance(item, "unverified")).toEqual({
+      trusted: false,
+      received_at: REPLY_AT,
+    });
     expect(mail_item_provenance(item, "verified").trusted).toBe(true);
+    expect(mail_item_provenance(item, null).trusted).toBe(true);
   });
 });
 

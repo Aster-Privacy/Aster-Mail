@@ -21,6 +21,7 @@
 export { decrypt_envelope } from "./decrypt";
 export {
   is_snoozed_in_future,
+  list_row_avatar_url,
   outgoing_profile_email,
   outgoing_recipient_names,
   resolve_list_display_name,
@@ -43,6 +44,7 @@ export {
   DEFAULT_PAGE_SIZE,
   UNKNOWN_TOTAL,
   VIEW_PARAMS,
+  is_outgoing_row,
   is_outgoing_view,
   resolve_list_total,
   grow_list_total,

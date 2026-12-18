@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { report_refresh } from "@/services/inbox_refresh";
 import type { InboxEmail, MailItemType } from "@/types/email";
 import type { TranslationKey } from "@/lib/i18n/types";
 
@@ -41,6 +42,7 @@ import {
   type ScheduledEmailStatus,
 } from "@/services/api/scheduled";
 import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
+import { live_account_id } from "@/services/compose_owner";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
@@ -71,6 +73,7 @@ export interface ScheduledListItem extends InboxEmail {
   bcc_recipients: string[];
   full_body: string;
   content_verified: boolean;
+  owner_account_id?: string | null;
 }
 
 export interface ScheduledListState {
@@ -128,6 +131,7 @@ function transform_scheduled(
   format_options: FormatOptions,
   labels: ScheduledTimestampLabels,
   t: (key: TranslationKey) => string,
+  owner_account_id: string | null,
 ): ScheduledListItem {
   const recipients =
     scheduled.content.to_recipients.join(", ") || t("common.no_recipients");
@@ -166,6 +170,7 @@ function transform_scheduled(
     bcc_recipients: scheduled.content.bcc_recipients,
     full_body: scheduled.content.body,
     content_verified: scheduled.content_verified !== false,
+    owner_account_id,
   };
 }
 
@@ -294,6 +299,7 @@ async function fetch_scheduled_from_api(
 
   if (!vault) return null;
 
+  const owner_account_id = live_account_id();
   const listing = await list_all_scheduled(signal, on_progress);
 
   if (signal.aborted || !listing) return null;
@@ -309,7 +315,13 @@ async function fetch_scheduled_from_api(
         const detail = await get_scheduled_email(email.id, vault);
 
         if (detail.data) {
-          return transform_scheduled(detail.data, format_options, labels, t);
+          return transform_scheduled(
+            detail.data,
+            format_options,
+            labels,
+            t,
+            owner_account_id,
+          );
         }
         if (detail.code === "NOT_FOUND") return null;
         if (detail.unreadable) {
@@ -318,6 +330,7 @@ async function fetch_scheduled_from_api(
             format_options,
             labels,
             t,
+            owner_account_id,
           );
         }
         throw new Error("detail unavailable");
@@ -420,11 +433,13 @@ export function use_scheduled_emails(
     ],
   );
 
-  const fetch_scheduled = useCallback(async () => {
+  const fetch_scheduled = useCallback(async (): Promise<
+    boolean | undefined
+  > => {
     if (!get_vault_from_memory()) {
       set_is_loading(false);
 
-      return;
+      return undefined;
     }
 
     abort_ref.current?.abort();
@@ -472,7 +487,7 @@ export function use_scheduled_emails(
           set_error(t("common.failed_to_load_scheduled_emails"));
         }
 
-        return;
+        return timed_out && is_current() ? false : undefined;
       }
 
       if (result && result.failed && has_loaded_ref.current) {
@@ -490,10 +505,14 @@ export function use_scheduled_emails(
       } else {
         set_error(t("common.failed_to_load_scheduled_emails"));
       }
+
+      return !!result && !result.failed && result.unloaded_ids.length === 0;
     } catch {
       if (is_current()) {
         set_error(t("common.failed_to_load_scheduled_emails"));
       }
+
+      return is_current() ? false : undefined;
     } finally {
       clearTimeout(timeout_id);
       if (is_current()) set_is_loading(false);
@@ -642,17 +661,29 @@ export function use_scheduled_emails(
       }
     };
 
+    const handle_refresh_requested = () => {
+      if (has_keys) report_refresh(fetch_scheduled());
+    };
+
+    window.addEventListener(
+      MAIL_EVENTS.REFRESH_REQUESTED,
+      handle_refresh_requested,
+    );
     window.addEventListener(MAIL_EVENTS.EMAIL_SENT, handle_change);
     window.addEventListener(MAIL_EVENTS.MAIL_STATS_STALE, handle_change);
     document.addEventListener("visibilitychange", handle_visibility);
 
     return () => {
       unsub_scheduled();
+      window.removeEventListener(
+        MAIL_EVENTS.REFRESH_REQUESTED,
+        handle_refresh_requested,
+      );
       window.removeEventListener(MAIL_EVENTS.EMAIL_SENT, handle_change);
       window.removeEventListener(MAIL_EVENTS.MAIL_STATS_STALE, handle_change);
       document.removeEventListener("visibilitychange", handle_visibility);
     };
-  }, [is_active, has_keys, refresh]);
+  }, [is_active, has_keys, refresh, fetch_scheduled]);
 
   useEffect(() => {
     if (has_keys && !is_loading && has_loaded_ref.current) {

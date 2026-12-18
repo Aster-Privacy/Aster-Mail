@@ -66,11 +66,13 @@ export const hi = {
     mail_key_upgrade_failed:
       "Aster Mail आपके सहेजे गए संदेशों को अपडेट करना पूरा नहीं कर सका। आपका मेल नहीं बदला है। अपना कनेक्शन जांचें, फिर दोबारा कोशिश करें।",
     mail_key_upgrade_retry: "फिर से कोशिश करें",
-    mail_key_upgrade_done_title: "सहेजा गया मेल अपडेट हो गया",
+    mail_key_upgrade_done_title: "कुछ सहेजे गए मेल अभी भी लॉक हैं",
     mail_key_upgrade_skipped: "{count} संदेश अभी अपडेट नहीं हो सके।",
     mail_key_upgrade_skipped_one: "{count} संदेश अभी अपडेट नहीं हो सका।",
-    mail_key_upgrade_unreadable: "आपका सहेजा गया मेल अप टू डेट है। Aster Mail आपकी कुंजियों से {count} पुराने संदेश नहीं खोल सका, इसलिए वे जैसे थे वैसे ही रहेंगे।",
-    mail_key_upgrade_unreadable_one: "आपका सहेजा गया मेल अप टू डेट है। Aster Mail आपकी कुंजियों से {count} पुराना संदेश नहीं खोल सका, इसलिए वह जैसा था वैसा ही रहेगा।",
+    mail_key_upgrade_unreadable:
+      "Aster Mail ने आपके सहेजे गए मेल अपडेट कर दिए, लेकिन वह आपकी मौजूदा कुंजियों से {count} पुराने संदेश नहीं खोल सका। ये संदेश बिना बदलाव के रहते हैं। इन्हें अनलॉक करने के लिए, रिकवरी कोड, पिछले पासवर्ड या कुंजी फ़ाइल से अपना डेटा रिकवर करें।",
+    mail_key_upgrade_unreadable_one:
+      "Aster Mail ने आपके सहेजे गए मेल अपडेट कर दिए, लेकिन वह आपकी मौजूदा कुंजियों से {count} पुराना संदेश नहीं खोल सका। यह संदेश बिना बदलाव के रहता है। इसे अनलॉक करने के लिए, रिकवरी कोड, पिछले पासवर्ड या कुंजी फ़ाइल से अपना डेटा रिकवर करें।",
     delete_folder_verification_failed:
       "अपना पासवर्ड और कोड जांचें, फिर से कोशिश करें।",
     qr_code: "QR कोड",
@@ -147,6 +149,7 @@ export const hi = {
     app_you_are_here: "आप यहाँ हैं",
     app_description_calendar: "एंड-टू-एंड एन्क्रिप्टेड कैलेंडर",
     aster_account: "मेरा Aster खाता",
+    signs_in_as: "Aster पता: {{email}}",
     workspace_title: "{{name}} का वर्कस्पेस | Aster Mail",
     create_folder: "फ़ोल्डर बनाएं",
     create_label: "लेबल बनाएं",
@@ -846,6 +849,30 @@ export const hi = {
     email_sent: "ईमेल भेज दिया गया।",
     undo_send_already_sent: "पूर्ववत नहीं हो सका। पहले ही भेजा जा चुका है।",
     undo_send_failed: "पूर्ववत नहीं हो सका। फिर से कोशिश करें।",
+    draft_held_for_account:
+      "यह ड्राफ़्ट किसी दूसरे खाते का है। इसे सहेजने के लिए उस खाते पर वापस जाएं।",
+    undo_send_other_account:
+      "इस संदेश को पूर्ववत करने के लिए, उसे भेजने वाले खाते पर वापस जाएं।",
+    scheduled_edit_other_account:
+      "इस शेड्यूल किए गए संदेश को संपादित करने के लिए, उस खाते पर वापस जाएं जिसने इसे शेड्यूल किया था।",
+    undo_send_held_for_account:
+      "संदेश नहीं भेजा गया। जब आप उसे लिखने वाले खाते पर वापस जाएंगे, तो यह फिर से खुलेगा।",
+    send_now_other_account:
+      "इस संदेश को अभी भेजने के लिए, उसे लिखने वाले खाते पर वापस जाएं।",
+    draft_account_unknown:
+      "Aster यह पता नहीं लगा सका कि यह ड्राफ़्ट किस खाते का है, इसलिए इसे सहेजा नहीं गया। बंद करने से पहले अपना संदेश कॉपी कर लें।",
+    send_reopened_on_switch:
+      "आपका संदेश नहीं भेजा गया क्योंकि आपने खाता बदल दिया। यह फिर से खुला है ताकि आप इसे देखकर भेज सकें।",
+    send_lost_on_switch:
+      "खाता बदलते समय आपका भेजा जा रहा एक संदेश रद्द हो गया, और Aster उसे फिर से नहीं खोल सका।",
+    undo_send_opens_in_mailbox:
+      "आपका संदेश नहीं भेजा गया। Aster इसे जल्द से जल्द फिर से खोल देगा।",
+    send_kept_as_draft:
+      "आपका संदेश नहीं भेजा गया क्योंकि आपका खाता अभी बदल रहा है। यह ड्राफ़्ट के रूप में खुला रहता है, ताकि आप इसे कुछ ही देर में भेज सकें।",
+    held_send_attachments_missing:
+      "आपका संदेश फिर से खुल गया है, लेकिन उसके अटैचमेंट नहीं रखे जा सके। भेजने से पहले उन्हें फिर से जोड़ें।",
+    undo_send_account_unknown:
+      "आपका संदेश नहीं भेजा गया। Aster यह नहीं बता सकता कि यह किस खाते का है, इसलिए इसे फिर से नहीं खोला जा सका।",
     undo_send_failed_offline: "पूर्ववत नहीं हो सका। अपना कनेक्शन जांचें।",
     undo_send_too_late:
       "यह संदेश पहले ही भेजा जा चुका है और वापस नहीं लिया जा सकता।",
@@ -1342,10 +1369,19 @@ export const hi = {
     key_trust_missing_unreadable_detail:
       "{{email}}: सहेजी गई कुंजी पढ़ी नहीं जा सकती।",
     key_trust_missing_confirm: "एन्क्रिप्शन के बिना भेजें",
+    key_trust_external_title: "एंड-टू-एंड एन्क्रिप्शन के बिना भेजें?",
+    key_trust_external_message:
+      "इस डिवाइस पर {{recipients}} का एंड-टू-एंड एन्क्रिप्शन रिकॉर्ड है, लेकिन सर्वर अब इस पते को Aster से बाहर का बता रहा है। अगर आप जारी रखते हैं, तो यह संदेश एंड-टू-एंड एन्क्रिप्शन के बिना भेजा जाएगा और सर्वर इसे पढ़ सकता है। भेजने से पहले किसी दूसरे माध्यम से प्राप्तकर्ता से पुष्टि करें।",
     key_trust_account_key_detail:
       "{{email}} खाता कुंजी: पहले {{prior}}, अब {{current}}।",
     key_trust_identity_key_detail:
       "{{email}} पहचान कुंजी: पहले {{prior}}, अब {{current}}।",
+    key_trust_unconfirmed_title: "एन्क्रिप्शन कुंजी की पुष्टि नहीं हुई",
+    key_trust_unconfirmed_message:
+      "इस डिवाइस ने {{recipients}} की एन्क्रिप्शन कुंजी की पुष्टि नहीं की है। जारी रखने से पहले, किसी दूसरे तरीके से उनके साथ फिंगरप्रिंट का मिलान करें।",
+    key_trust_unconfirmed_detail:
+      "{{email}} का मौजूदा फिंगरप्रिंट: {{current}}।",
+    key_trust_unconfirmed_confirm: "कुंजी पर भरोसा करें",
     post_quantum_downgrade_title:
       "अपेक्षित पोस्ट-क्वांटम कुंजियों के बिना भेजें?",
     post_quantum_downgrade_message:
@@ -1570,6 +1606,21 @@ export const hi = {
     locked_data_banner_message: "आपका कुछ पुराना एन्क्रिप्टेड डेटा लॉक है।",
     locked_data_banner_action: "डेटा वापस पाएं",
     locked_data_banner_dismiss: "खारिज करें",
+    saved_contact_keys_title:
+      "Aster Mail आपकी सहेजी गई संपर्क कुंजियाँ नहीं खोल पा रहा है",
+    saved_contact_keys_body:
+      "आपके संपर्कों के लिए सहेजी गई कुंजियाँ अब भी इस डिवाइस पर हैं, लेकिन इस साइन-इन से वे नहीं खुल रही हैं। जब तक वे नहीं खुलतीं, कोई भी संपर्क सत्यापित नहीं दिखता और आप Aster संपर्कों को संदेश नहीं भेज सकते।",
+    saved_contact_keys_start_over_note:
+      "अगर आप नए सिरे से शुरू करते हैं, तो सहेजी गई कुंजियाँ इस डिवाइस से हटा दी जाती हैं और आपको अपने संपर्कों को फिर से सत्यापित करना होगा।",
+    saved_contact_keys_keep: "कुंजियाँ रखें",
+    saved_contact_keys_start_over: "नए सिरे से शुरू करें",
+    saved_contact_keys_account: "ये सहेजी गई कुंजियाँ {{email}} की हैं।",
+    saved_contact_keys_retry_note:
+      "अगर आप इन्हें रखते हैं, तो Aster Mail अगली बार खोलने पर फिर से कोशिश करता है।",
+    saved_contact_keys_not_you_note:
+      "अगर आपने अपना पासवर्ड रीसेट नहीं किया है, तो सहेजी गई कुंजियाँ रखें। इस खाते से साइन आउट करने पर वे इस डिवाइस से हट जाती हैं।",
+    saved_contact_keys_remove_note:
+      "इन कुंजियों का उपयोग बंद करने के लिए, इस खाते को इस डिवाइस से हटाएँ। खाता हटाने से उसकी सहेजी गई कुंजियाँ मिट जाती हैं।",
     external_account_health_banner_reauth:
       "{{email}} का सिंक रुक गया है। फिर से शुरू करने के लिए दोबारा साइन इन करें।",
     external_account_health_banner_failing:
@@ -1587,12 +1638,16 @@ export const hi = {
     recover_data_success: "आपका पुराना डेटा अनलॉक हो गया है।",
     recover_data_no_match:
       "इस पासवर्ड से कोई डेटा अनलॉक नहीं हुआ। कोई दूसरा पुराना पासवर्ड आज़माएं।",
+    recover_data_current_password: "यह आपका मौजूदा पासवर्ड है। वह पासवर्ड डालें जिसका इस्तेमाल आपने पिछली बार पासवर्ड बदलने से पहले किया था।",
+    recover_data_unrecoverable_note: "रिकवरी सिर्फ़ उस डेटा के लिए काम करती है जो पासवर्ड बदलने या रीसेट करने से लॉक हुआ हो। अगर आपने कभी अपना पासवर्ड नहीं बदला या रीसेट नहीं किया, तो लॉक किए गए आइटम रिकवर नहीं किए जा सकते, और आप भेजने वाले से उन्हें दोबारा भेजने के लिए कह सकते हैं।",
     recover_data_code_description:
       "पासवर्ड रीसेट से पहले के ईमेल अनलॉक करने के लिए, रीसेट से पहले सेव किए गए रिकवरी कोड में से कोई एक डालें।",
     recover_data_code_no_match:
       "उस कोड से कोई डेटा अनलॉक नहीं हुआ। रीसेट से पहले सेव किया गया कोड डालें।",
     recover_data_partial:
       "आपके पहले के कुछ ईमेल अनलॉक हो गए हैं। बाकी अनलॉक करने के लिए अपना पिछला पासवर्ड डालें।",
+    recover_data_password_partial:
+      "आपका कुछ पुराना डेटा अनलॉक हो गया है। बाकी को अनलॉक करने के लिए, कोई दूसरा पिछला पासवर्ड, रिकवरी कोड या कुंजी फ़ाइल आज़माएं।",
     recover_data_rate_limited:
       "बहुत ज़्यादा कोशिशें हुईं। 30 मिनट इंतज़ार करें, फिर दोबारा कोशिश करें।",
     recover_data_failed:
@@ -1615,6 +1670,9 @@ export const hi = {
     payment_past_due_message_days:
       "आपका पिछला भुगतान नहीं हो सका। अपना प्लान बनाए रखने के लिए {{days}} दिन के भीतर भुगतान का तरीका अपडेट करें।",
     payment_past_due_action: "भुगतान अपडेट करें",
+    pay_now: "अभी भुगतान करें",
+    payment_past_due_pay_message: "आपका पिछला भुगतान पूरा नहीं हुआ। {{plan}} बनाए रखने के लिए अभी भुगतान करें।",
+    payment_past_due_pay_message_days: "आपका पिछला भुगतान पूरा नहीं हुआ। {{plan}} बनाए रखने के लिए {{days}} दिनों के भीतर भुगतान करें।",
     subscriptions: "सदस्यताएं",
     unsubscribed_count: "सदस्यता रद्द ({{count}})",
     one_click_unsubscribe: "एक क्लिक में सदस्यता रद्द करना समर्थित है",
@@ -2489,6 +2547,8 @@ export const hi = {
     quick_categories_turned_on: "इनबॉक्स श्रेणियाँ चालू की गईं",
     quick_categories_turned_off: "इनबॉक्स श्रेणियाँ बंद की गईं",
     sender_pictures: "प्रेषक की तस्वीरें",
+    date_headers: "तारीख़ शीर्षक",
+    date_headers_description: "ईमेल को आज, कल और पिछला हफ़्ता जैसे शीर्षकों के नीचे समूहित करता है। हर समूह को उसके शीर्षक से समेटा जा सकता है।",
     sender_pictures_description:
       "अपने इनबॉक्स में हर संदेश के आगे प्रेषक की तस्वीर या नाम के पहले अक्षर दिखाएं।",
     sender_logos: "कंपनी लोगो",
@@ -2558,6 +2618,12 @@ export const hi = {
       "मैंने अपने रिकवरी कोड सुरक्षित जगह सहेज लिए हैं।",
     recovery_codes_backup_ahead:
       "आपके रिकवरी कोड सहेजे नहीं जा सके, क्योंकि इस डिवाइस पर सर्वर से नया रिकवरी बैकअप है। मदद के लिए सहायता टीम से संपर्क करें।",
+    recovery_codes_archived_pending:
+      "आपके रिकवरी कोड सेव नहीं हो सके, क्योंकि सेव करते समय आपके खाते की पुरानी कुंजियाँ बदल गईं। फिर से कोशिश करें।",
+    recovery_codes_archived_rate_limited:
+      "आपका खाता रिकवरी कोड प्रयासों की सीमा तक पहुँच गया है। 30 मिनट प्रतीक्षा करें, फिर से कोशिश करें।",
+    recovery_codes_archived_kept:
+      "आपके मौजूदा रिकवरी कोड आपके खाते की कुछ पुरानी कुंजियाँ नहीं खोल सकते। पुराने ईमेल तक पहुँच बनाए रखने के लिए, पहले सेव किए गए कोड से उन कुंजियों को रीस्टोर करें, फिर नए कोड बनाएँ।",
     recovery_codes_save_failed:
       "आपके रिकवरी कोड सर्वर पर सहेजे नहीं जा सके। फिर से कोशिश करें।",
     recovery_codes_required_save_desc:
@@ -3063,6 +3129,11 @@ export const hi = {
     external_key_error_fingerprint_changed: "Aster Mail फ़िंगरप्रिंट बदले बिना यह कुंजी तैयार नहीं कर सकता। कोई दूसरी कुंजी आज़माएं।",
     external_key_error_exists: "आपके पास पहले से एक आयात की गई कुंजी है। दूसरी कुंजी इस्तेमाल करने के लिए, इसे बदलें।",
     external_key_error_generic: "कुछ गलत हो गया। दोबारा कोशिश करें।",
+    key_publish_step_up_title: "अपने पासवर्ड की पुष्टि करें",
+    key_publish_step_up_renewal_description: "आपकी एन्क्रिप्शन कुंजी नवीनीकृत हो गई है। नई कुंजी प्रकाशित करने के लिए, ताकि लोग आपको एन्क्रिप्टेड मेल भेज सकें, अपना पासवर्ड दर्ज करें।",
+    key_publish_step_up_external_description: "अपनी कुंजी प्रकाशित करने के लिए, ताकि लोग उसे ढूंढ सकें, अपना पासवर्ड दर्ज करें।",
+    key_publish_step_up_confirm: "कुंजी प्रकाशित करें",
+    external_key_error_step_up: "अपनी कुंजी प्रकाशित करने के लिए, अपने पासवर्ड की पुष्टि करें और दोबारा कोशिश करें।",
     external_key_error_file_too_large: "यह फ़ाइल 1 MB से बड़ी है। वह फ़ाइल चुनें जिसमें केवल आपकी कुंजी हो।",
     external_key_error_rsa_too_large: "यह RSA कुंजी 4096 बिट से लंबी है। Aster Mail 4096 बिट तक की RSA कुंजियों का समर्थन करता है।",
     external_key_error_invalid_key_material: "इस कुंजी का निजी भाग इसके सार्वजनिक भाग से मेल नहीं खाता, इसलिए फ़ाइल खराब हो सकती है। कुंजी की नई प्रति निर्यात करें और दोबारा कोशिश करें।",
@@ -3409,6 +3480,8 @@ export const hi = {
     emails_per_page: "प्रति पेज ईमेल",
     emails_per_page_description:
       "इनबॉक्स, आर्काइव और दूसरे फ़ोल्डर में प्रति पेज दिखने वाले ईमेल की संख्या",
+    continuous_scrolling: "लगातार स्क्रॉलिंग",
+    continuous_scrolling_description: "ईमेल को पेजों में दिखाने के बजाय स्क्रॉल करते समय और ईमेल लोड करता है",
     immediately: "तुरंत",
     after_1_second: "1 सेकंड बाद",
     after_3_seconds: "3 सेकंड बाद",
@@ -3690,6 +3763,12 @@ export const hi = {
     login_alerts_off_recommendation:
       "जब भी कोई नया डिवाइस आपके खाते में साइन इन करे, सूचना पाने के लिए साइन इन चेतावनियां चालू करें।",
     enable_undo_send: "भेजना वापस लेना चालू करें",
+    sent_mail: "भेजे गए ईमेल",
+    save_sent_copies: "भेजे गए ईमेल सहेजें",
+    save_sent_copies_description:
+      "आपके भेजे गए हर संदेश की एक कॉपी भेजे गए फ़ोल्डर में रखें। यह बंद होने पर, Aster Mail संदेश डिलीवर होने के बाद उसकी कोई कॉपी नहीं रखता।",
+    save_sent_copies_failed:
+      "भेजे गए ईमेल की सेटिंग अपडेट नहीं हो सकी। फिर से कोशिश करें।",
     undo_send_delay_description:
       "ईमेल भेजने में देरी रखें ताकि ज़रूरत पड़ने पर आप उसे पहले जैसा कर सकें",
     cancellation_period: "रद्द करने की अवधि",
@@ -3795,6 +3874,15 @@ export const hi = {
     default_sender_description:
       "नए संदेश इसी पते से शुरू होते हैं। उत्तर उसी पते का उपयोग करते हैं जिस पर संदेश आया था।",
     default_sender_no_addresses: "कोई अन्य पता नहीं",
+    display_address_title: "प्रदर्शित पता",
+    display_address_description: "अपने खाते पर कोई उपनाम या डोमेन पता दिखाएं।",
+    display_address_info:
+      "वह उपनाम या डोमेन पता चुनें जो आपका खाता दिखाता है। आप अब भी अपने Aster पते से साइन इन करते हैं। Supernova और Family प्लान पर उपलब्ध।",
+    display_address_no_addresses:
+      "प्रदर्शित पता चुनने के लिए कोई उपनाम या कस्टम डोमेन पता जोड़ें।",
+    display_address_locked_description: "Supernova और Family प्लान पर उपलब्ध।",
+    display_address_owner_only:
+      "केवल Family प्लान का मालिक ही डिस्प्ले पता चुन सकता है।",
     compose_defaults_title: "डिफ़ॉल्ट फ़ॉर्मैटिंग",
     compose_defaults_description:
       "चुनें कि लिखना शुरू करने पर नए संदेश, जवाब और फ़ॉरवर्ड कैसे दिखें।",
@@ -4271,6 +4359,8 @@ export const hi = {
     grace_period_remaining:
       "आपका प्लान Free पर जाने से पहले भुगतान का तरीका अपडेट करने के लिए आपके पास {{days}} दिन हैं।",
     update_payment_method: "भुगतान का तरीका अपडेट करें",
+    payment_past_due_pay_body: "{{plan}} बनाए रखने के लिए बकाया इनवॉइस का भुगतान करें। आप किसी भी कार्ड से भुगतान कर सकते हैं, और आपके मेल पर कोई असर नहीं पड़ता।",
+    payment_past_due_pay_body_days: "{{plan}} बनाए रखने के लिए {{days}} दिनों के भीतर बकाया इनवॉइस का भुगतान करें। उसके बाद आपका प्लान Free में बदल जाता है। आप किसी भी कार्ड से भुगतान कर सकते हैं, और आपके मेल पर कोई असर नहीं पड़ता।",
     currency: "मुद्रा",
     select_currency: "मुद्रा चुनें",
     prices_in_usd_note:
@@ -5534,6 +5624,7 @@ export const hi = {
     plan_required_for_early_access: "अर्ली एक्सेस के लिए {{plan}} प्लान आवश्यक",
     plan_required_for_receipt_tracking: "रसीद और शिपिंग ट्रैकिंग के लिए {{plan}} प्लान आवश्यक",
     plan_required_for_primary_renames: "अपना प्राथमिक पता बदलने के लिए {{plan}} प्लान आवश्यक",
+    plan_required_for_display_address: "प्रदर्शित पता चुनने के लिए {{plan}} प्लान आवश्यक है",
     plan_required_for_sender_pinning: "प्रेषक पिनिंग के लिए {{plan}} प्लान आवश्यक",
     plan_required_for_reverse_contacts: "अधिक रिवर्स संपर्कों के लिए {{plan}} प्लान आवश्यक",
     upgrade_modal_description_specific:
@@ -7012,6 +7103,7 @@ export const hi = {
     special_offer_button: "विशेष ऑफ़र",
     special_offer_title: "निजी मेल, आधी कीमत में",
     special_offer_subtitle: "पहले 12 महीनों पर 50% की छूट",
+    special_offer_terms: "पहले {{months}} महीनों पर {{percent}}% की छूट",
     special_offer_price_period: "प्रति माह",
     special_offer_save_badge: "{{percent}}% बचाएँ",
     special_offer_unavailable:
@@ -7048,19 +7140,23 @@ export const hi = {
     special_offer_black_friday_title: "ब्लैक फ्राइडे: {{months}} महीने के लिए {{percent}}% की छूट",
     special_offer_black_friday_body: "कोई भी वार्षिक प्लान, या Star को छोड़कर कोई भी मासिक प्लान, अपने पहले {{months}} महीनों के लिए {{percent}}% की छूट पर पाएँ।",
     holiday_offer_hero_off: "छूट",
-    holiday_offer_hero_gift: "Aster के उपहार वाले एक साल पर",
     holiday_offer_hero_first_months: "आपके पहले {{months}} महीनों के लिए",
     holiday_offer_title: "हॉलिडे ऑफ़र: {{months}} महीनों के लिए {{percent}}% छूट",
     holiday_offer_body: "किसी भी वार्षिक प्लान, या Star को छोड़कर किसी भी मासिक प्लान के पहले {{months}} महीनों पर {{percent}}% छूट पाएं।",
     holiday_offer_mode_label: "यह ऑफ़र किसके लिए है",
     holiday_offer_for_me: "मेरे लिए",
     holiday_offer_as_gift: "उपहार के रूप में",
-    holiday_gift_title: "हॉलिडे उपहार: Aster के एक साल पर {{percent}}% छूट",
-    holiday_gift_body: "किसी को {{percent}}% छूट पर Aster का एक साल उपहार में दें। आप एक बार भुगतान करते हैं, और पूरा साल उनका होता है।",
     holiday_gift_choose_plan: "उपहार देने के लिए प्लान चुनें",
-    holiday_gift_for_one_year: "1 साल के लिए",
-    holiday_gift_cta: "{{plan}} को {{price}} में उपहार दें",
-    holiday_gift_fine_print: "आप एक बार भुगतान करते हैं, और यह कभी रिन्यू नहीं होता। आपको भेजने के लिए एक उपहार लिंक मिलता है, जो प्लान के {{months}} महीनों के लिए मान्य है।",
+    holiday_gift_for_term: "{{term}} के लिए",
+    gift_term_1_month: "1 महीना",
+    gift_term_3_months: "3 महीने",
+    gift_term_6_months: "6 महीने",
+    gift_term_1_year: "1 साल",
+    gift_length_label: "उपहार की अवधि",
+    gift_star_min_term: "3 महीने या उससे ज़्यादा के लिए उपलब्ध",
+    gift_button_hide: "उपहार बटन छिपाएं",
+    gift_button_dont_show: "उपहार बटन दोबारा न दिखाएं",
+    gift_button_hidden_toast: "उपहार बटन छिपा दिया गया है।",
     gift_error_limit_reached: "आपने इस ऑफ़र के लिए अधिकतम संख्या में उपहार खरीद लिए हैं।",
     gift_error_checkouts_open: "आपके कई उपहार चेकआउट अधूरे हैं। बाद में फिर से कोशिश करें।",
     gift_error_unavailable: "उपहार अभी उपलब्ध नहीं हैं।",
@@ -7074,30 +7170,39 @@ export const hi = {
     gift_status_redeemed: "रिडीम किया गया",
     gift_status_void: "अब मान्य नहीं",
     gift_link_copied: "उपहार लिंक कॉपी किया गया",
-    gift_row_title: "{{months}} महीनों के लिए {{plan}}",
+    gift_row_title: "{{term}} के लिए {{plan}}",
     gift_copy_link: "लिंक कॉपी करें",
     gift_buy_unavailable: "उपहार अभी बिक्री पर नहीं हैं।",
     gift_purchase_received: "खरीदारी के लिए धन्यवाद। आपका उपहार लिंक कुछ ही देर में यहां दिखेगा।",
     gift_purchase_cancelled: "चेकआउट रद्द किया गया। आपसे कोई शुल्क नहीं लिया गया।",
     gift_back_to_mail: "Mail पर वापस जाएं",
     gift_page_title: "उपहार",
-    gift_page_body: "हर उपहार लिंक उस व्यक्ति को भेजें जिसके लिए वह है। वे Aster में साइन इन करने के बाद इसे रिडीम करते हैं।",
+    gift_page_body: "हर लिंक उसी व्यक्ति को भेजें जिसके लिए वह है। उसे रिडीम करने के लिए वे साइन इन करते हैं या खाता बनाते हैं।",
     gift_pending: "आपके भुगतान की पुष्टि हो रही है। आपका उपहार लिंक जल्द ही यहां दिखेगा।",
-    gift_list_empty: "आपने अभी तक कोई उपहार नहीं खरीदा है।",
     gift_buy_title: "उपहार दें",
     gift_redeem_unavailable_title: "यह उपहार उपलब्ध नहीं है",
     gift_redeemed_title: "अब आपके पास {{plan}} है",
-    gift_redeemed_body: "आपका उपहार अगले {{months}} महीनों के लिए है।",
+    gift_redeemed_body: "आपका उपहार {{term}} के लिए है।",
     gift_open_mail: "Aster Mail खोलें",
     gift_redeem_title: "आपको Aster {{plan}} उपहार में मिला है",
-    gift_redeem_body: "किसी ने आपको Aster {{plan}} के {{months}} महीने उपहार में दिए हैं। आप इसे फ़्री प्लान वाले खाते पर रिडीम कर सकते हैं।",
+    gift_redeem_body: "किसी ने आपको Aster {{plan}} के {{term}} गिफ़्ट किए हैं। इसे रिडीम करने के लिए, फ़्री प्लान वाले खाते से साइन इन करें।",
     gift_redeem_cta: "उपहार रिडीम करें",
     gift_redeem_fine_print: "उपहार उस खाते पर लागू होता है जिसमें आपने साइन इन किया है।",
     gift_create_account: "खाता बनाएं",
     gift_sign_in: "साइन इन करें",
     gift_billing_entry_title: "Aster उपहार में दें",
-    gift_billing_entry_body: "किसी और के लिए Aster का एक साल खरीदें और उन्हें उपहार लिंक भेजें।",
+    gift_billing_entry_body: "किसी के लिए Aster खरीदें और उन्हें रिडीम करने का लिंक भेजें।",
     gift_billing_entry_cta: "उपहार दें",
+    gift_hero_line: "Aster को {{percent}}% कम में उपहार दें",
+    gift_modal_title: "किसी को Aster उपहार दें",
+    gift_page_headline: "Aster को {{percent}}% कम में उपहार दें",
+    gift_recipient_benefit: "उन्हें विज्ञापन-रहित, निजी और एन्क्रिप्टेड इनबॉक्स और कैलेंडर मिलता है।",
+    gift_offer_ends_on: "ऑफ़र {{date}} को समाप्त होता है",
+    gift_features_title: "{{plan}} के साथ उन्हें क्या मिलता है",
+    gift_cta_full: "{{plan}} के {{term}} {{price}} में उपहार दें",
+    gift_how_it_works: "एक बार भुगतान करें। गिफ़्ट कभी रिन्यू नहीं होता।",
+    gift_page_lead: "किसी दोस्त या परिवार के सदस्य को एंड-टू-एंड एन्क्रिप्शन से सुरक्षित निजी ईमेल और निजी कैलेंडर दें। एक प्लान और अवधि चुनें, एक बार भुगतान करें, और गिफ़्ट लिंक भेजें। Aster में न विज्ञापन हैं, न निवेशक, इसलिए हर गिफ़्ट आगे के काम को फ़ंड करने में मदद करता है।",
+    gift_history_title: "आपके उपहार",
     special_offer_ends_in: "{{time}} में समाप्त",
     special_offer_not_on_star_monthly: "Star मासिक पर उपलब्ध नहीं है",
     special_offer_renews_at: "{{months}} महीने के बाद {{price}} पर नवीनीकृत होता है",
@@ -8287,6 +8392,30 @@ export const hi = {
     import_failure_prepare_failed: "{{count}} को आयात के लिए तैयार नहीं किया जा सका",
     import_failure_server_rejected: "सर्वर ने {{count}} स्वीकार नहीं किए",
     import_failure_upload_failed: "{{count}} अपलोड नहीं हो सके। अपना कनेक्शन जांचें।",
+    import_reason_too_large: "इम्पोर्ट करने के लिए बहुत बड़ा",
+    import_reason_unreadable_encoding: "टेक्स्ट एन्कोडिंग पढ़ी नहीं जा सकी",
+    import_reason_missing_sender: "भेजने वाले का पता नहीं है",
+    import_reason_empty_message: "कोई विषय, मुख्य भाग या अटैचमेंट नहीं",
+    import_reason_unsupported_file: "यह ईमेल फ़ाइल नहीं है",
+    import_reason_unrecognized_format: "फ़ाइल फ़ॉर्मैट पहचाना नहीं गया",
+    import_reason_no_messages: "फ़ाइल में कोई संदेश नहीं मिला",
+    import_reason_parse_failed: "ईमेल के रूप में पढ़ा नहीं जा सका",
+    import_reason_read_failed: "फ़ाइल खोली नहीं जा सकी",
+    import_reason_duplicate: "पहले से आपके मेलबॉक्स में है",
+    import_reason_draft_skipped: "ड्राफ़्ट या चैट, इम्पोर्ट नहीं किया गया",
+    import_reason_trash_skipped: "ट्रैश में, इम्पोर्ट नहीं किया गया",
+    import_reason_encryption_failed: "एन्क्रिप्ट नहीं किया जा सका",
+    import_reason_upload_failed: "अपलोड विफल",
+    import_reason_server_rejected: "सर्वर ने अस्वीकार किया",
+    import_reason_unconfirmed: "अपलोड की पुष्टि नहीं हुई। फ़ाइल फिर से इम्पोर्ट करें।",
+    import_reason_storage_full: "आपका स्टोरेज भर गया है",
+    import_reason_cancelled: "इम्पोर्ट रद्द किया गया",
+    import_skipped_list_title: "इम्पोर्ट नहीं हुए ({{count}})",
+    import_download_report: "सूची डाउनलोड करें",
+    import_report_file: "फ़ाइल",
+    import_report_message: "संदेश",
+    import_report_reason: "कारण",
+    import_report_message_number: "संदेश {{number}}",
     import_retry_failed: "विफल को फिर आज़माएं",
     import_folders_skipped:
       "{{count}} फ़ोल्डर नहीं बन सका, इसलिए उसके संदेश आपके इनबॉक्स में हैं।",
@@ -8349,6 +8478,30 @@ export const hi = {
       "प्रोफ़ाइल मेन्यू से प्रेषकों को ब्लॉक करें ताकि उनके ईमेल आपके इनबॉक्स से छंट जाएं",
     blocked_senders_count: "{{count}} ब्लॉक किए गए प्रेषक",
     blocked_date: "{{date}} को ब्लॉक किया गया",
+    block_dialog_title_sender: "{{sender}} को ब्लॉक करें?",
+    block_dialog_title_domain: "{{domain}} को ब्लॉक करें?",
+    block_mode_block: "पूरी तरह ब्लॉक करें",
+    block_mode_block_description: "इस प्रेषक के संदेश डिलीवर नहीं होते। वे स्पैम सहित किसी भी फ़ोल्डर में नहीं दिखते।",
+    block_mode_spam: "स्पैम में भेजें",
+    block_mode_spam_description: "इस प्रेषक के संदेश आपके स्पैम फ़ोल्डर में जाते हैं।",
+    block_move_existing: "इस प्रेषक के मौजूदा संदेश भी ट्रैश में ले जाएं",
+    block_move_existing_count: "इस प्रेषक के {{count}} मौजूदा संदेश भी ट्रैश में ले जाएं",
+    block_move_existing_count_one: "इस प्रेषक का {{count}} मौजूदा संदेश भी ट्रैश में ले जाएं",
+    block_restore_hint_days: "आप उन्हें {{count}} दिनों तक ट्रैश से वापस ला सकते हैं।",
+    block_restore_hint_days_one: "आप उन्हें {{count}} दिन तक ट्रैश से वापस ला सकते हैं।",
+    block_restore_hint: "आप उन्हें ट्रैश से वापस ला सकते हैं।",
+    block_also_report: "स्पैम के रूप में भी रिपोर्ट करें",
+    blocked_senders_mode_description: "ब्लॉक किए गए प्रेषकों और डोमेन का मेल, हर एक के लिए चुने गए विकल्प के अनुसार, आपको डिलीवर नहीं होता या स्पैम में जाता है। किसी डोमेन को ब्लॉक करने से उसके सबडोमेन भी ब्लॉक हो जाते हैं।",
+    block_default_mode: "नए ब्लॉक के लिए डिफ़ॉल्ट",
+    blocked_mode_block_label: "पूरी तरह ब्लॉक किया गया",
+    blocked_mode_spam_label: "स्पैम में भेजा जाता है",
+    block_mode_label: "ब्लॉक विकल्प",
+    unblock_new_mail_only: "अनब्लॉक करने का असर सिर्फ़ नए मेल पर होता है।",
+    block_moved_to_trash: "{{count}} संदेश ट्रैश में ले जाए गए",
+    block_moved_to_trash_one: "{{count}} संदेश ट्रैश में ले जाया गया",
+    block_move_partial: "कुछ मौजूदा संदेश ट्रैश में नहीं ले जाए जा सके। बाद में फिर से कोशिश करें।",
+    block_system_sender_refused: "आप Aster के सिस्टम संदेशों को ब्लॉक नहीं कर सकते।",
+    block_mode_updated: "ब्लॉक विकल्प अपडेट किया गया",
     snooze_description:
       "अनचाही सदस्यताओं को स्नूज़ करें। Aster स्नूज़ किए गए प्रेषकों को आपके इनबॉक्स से अपने आप छांट देता है।",
     active_count: "चालू ({{count}})",
@@ -9794,6 +9947,8 @@ export const hi = {
     sidebar_mail_items_description: "चुनें कि मेल सेक्शन में कौन-से मेलबॉक्स दिखें।",
     sidebar_show_all_folders: "सभी फ़ोल्डर दिखाएं",
     sidebar_show_all_folders_description: "साइडबार में सिर्फ़ पहले पांच नहीं, बल्कि सभी फ़ोल्डर दिखाएं।",
+    sidebar_spam_unread_count: "स्पैम पर अपठित संख्या दिखाएँ",
+    sidebar_spam_unread_count_description: "दिखाता है कि स्पैम में कितने संदेश अपठित हैं, ताकि वहाँ पहुँची असली मेल नज़र से न छूटे।",
     sidebar_move_section_up: "{{name}} को ऊपर ले जाएँ",
     sidebar_move_section_down: "{{name}} को नीचे ले जाएँ",
   },
@@ -9843,10 +9998,23 @@ export const hi = {
       "पिछली बार संदेशों के आदान-प्रदान के बाद से इस प्रेषक की एन्क्रिप्शन पहचान बदल गई है। अगर आपको इसकी उम्मीद नहीं थी, तो किसी दूसरे तरीके से उनसे पुष्टि करें।",
     sender_identity_downgraded:
       "इस प्रेषक के संदेशों में अब पोस्ट-क्वांटम सुरक्षा नहीं है। अगर आपको इसकी उम्मीद नहीं थी, तो किसी दूसरे तरीके से उनसे पुष्टि करें।",
+    accept_handshake_change: "बदलाव स्वीकार करें",
+    accept_handshake_change_failed:
+      "बदलाव सेव नहीं हो सका। फिर से कोशिश करने के लिए, बदलाव स्वीकार करें चुनें।",
+    recipient_handshake_lowered:
+      "{{email}} अब पुराने एन्क्रिप्शन संस्करण का उपयोग करता है। ऐसा तब होता है जब वे Aster Bridge जैसा ऐप जोड़ते हैं। आपके संदेश एंड-टू-एंड एन्क्रिप्टेड रहते हैं और पोस्ट-क्वांटम सुरक्षा बनी रहती है। अगर आपको इसकी उम्मीद नहीं थी, तो किसी दूसरे तरीके से उनसे पुष्टि करें।",
+    recipient_handshake_unsigned:
+      "Aster, {{email}} की कुंजियों पर खाते के हस्ताक्षर की पुष्टि नहीं कर सका। कुछ भी संवेदनशील भेजने से पहले, किसी दूसरे तरीके से उनकी पहचान की पुष्टि करें।",
+    recipient_handshake_older_opening:
+      "{{email}} के एक संदेश ने पुराने एन्क्रिप्शन संस्करण का उपयोग किया। ऐसा तब होता है जब वे Aster Bridge जैसे ऐप से भेजते हैं। आपके बीच के संदेश एंड-टू-एंड एन्क्रिप्टेड रहते हैं और पोस्ट-क्वांटम सुरक्षा बनी रहती है। अगर आपको इसकी उम्मीद नहीं थी, तो किसी दूसरे तरीके से उनसे पुष्टि करें।",
+    recipient_lane_key_missing:
+      "Aster को {{email}} के लिए मौजूदा रिकवरी कुंजी नहीं मिल रही है, इसलिए उन्हें भेजे गए आपके संदेशों में रिकवरी कॉपी शामिल नहीं होती। संदेश एंड-टू-एंड एन्क्रिप्टेड रहते हैं। अगर आपको इसकी उम्मीद नहीं थी, तो किसी दूसरे तरीके से उनसे पुष्टि करें।",
     recipient_identity_downgraded:
       "{{email}} को भेजे गए संदेशों में अब पोस्ट-क्वांटम सुरक्षा नहीं है। अगर आपको इसकी उम्मीद नहीं थी, तो किसी दूसरे तरीके से उनसे पुष्टि करें।",
     sender_identity_unreadable:
       "इस प्रेषक की सहेजी गई एन्क्रिप्शन कुंजी इस डिवाइस पर पढ़ी नहीं जा सकती, इसलिए इस संदेश की पुष्टि नहीं हो सकती। उनके संदेशों की फिर से पुष्टि करने के लिए, उनसे किसी दूसरे तरीके से कुंजी की पुष्टि करें, फिर नई कुंजी पर भरोसा करें चुनें।",
+    repeated_delivery:
+      "यह संदेश एक से अधिक बार आया है। अगर आपको दूसरी प्रति की उम्मीद नहीं थी, तो भेजने वाले से किसी और तरीके से इसकी पुष्टि करें।",
     sender_identity_unverified:
       "यह सत्यापित नहीं किया जा सकता कि यह संदेश इसी प्रेषक से आया है। अगर आपको इसकी उम्मीद नहीं थी, तो किसी दूसरे तरीके से उनसे इसकी पुष्टि करें।",
     sender_identity_mismatch:
@@ -9857,6 +10025,10 @@ export const hi = {
       "कम से कम 12 वर्णों का उपयोग करें, और एक संख्या, एक चिह्न, या बड़े और छोटे दोनों अक्षर शामिल करें।",
     recipient_identity_untrusted:
       "{{email}} की एन्क्रिप्शन कुंजी बदल गई है और नई कुंजी की पुष्टि नहीं की जा सकती। इस पते पर भेजने के लिए, उनसे किसी दूसरे तरीके से बदलाव की पुष्टि करें, फिर नई कुंजी पर भरोसा करें चुनें।",
+    recipient_identity_retired:
+      "{{email}} के लिए दी गई एन्क्रिप्शन कुंजी एक पुरानी कुंजी है जिसे बदल दिया गया था, इसलिए उस पर भरोसा नहीं किया जा सकता। इस पते पर भेजने के लिए, उनकी मौजूदा कुंजी किसी और तरीके से पुष्टि करें।",
+    sender_identity_retired:
+      "इस प्रेषक की एन्क्रिप्शन कुंजी एक पुरानी कुंजी है जिसे बदल दिया गया था, इसलिए उस पर भरोसा नहीं किया जा सकता। उनकी मौजूदा कुंजी किसी और तरीके से पुष्टि करें।",
     trust_new_key: "नई कुंजी पर भरोसा करें",
     trust_new_key_failed:
       "एन्क्रिप्शन कुंजी बदल गई या जाँची नहीं जा सकी, इसलिए उस पर भरोसा नहीं किया गया। मौजूदा कुंजी की समीक्षा करने के लिए फिर से कोशिश करें।",
@@ -10140,6 +10312,18 @@ export const hi = {
     with_attachments: "अटैचमेंट के साथ",
     filter: "फ़िल्टर",
     sort_by: "इस क्रम में लगाएं",
+    sort_date: "तारीख",
+    sort_field_sender: "भेजने वाला",
+    sort_field_subject: "विषय",
+    sort_field_size: "आकार",
+    sort_a_to_z: "A से Z",
+    sort_z_to_a: "Z से A",
+    sort_largest_first: "सबसे बड़े पहले",
+    sort_smallest_first: "सबसे छोटे पहले",
+    sort_waiting_for_index: "खोज की इंडेक्सिंग पूरी होने पर उपलब्ध ({{percent}}%)",
+    sort_not_with_categories: "इनबॉक्स श्रेणियों के साथ उपलब्ध नहीं",
+    sort_only_by_date_here: "यहाँ केवल तारीख के अनुसार",
+    list_load_more_failed: "और ईमेल लोड नहीं हो सके।",
     newest_first: "सबसे नई पहले",
     oldest_first: "सबसे पुरानी पहले",
     views: "व्यू",
@@ -10412,6 +10596,13 @@ export const hi = {
     filter_last_week: "पिछला हफ़्ता",
     filter_this_month: "इस महीने",
     filter_last_month: "पिछला महीना",
+    date_group_today: "आज",
+    date_group_yesterday: "कल",
+    date_group_this_week: "इस हफ़्ते",
+    date_group_last_week: "पिछला हफ़्ता",
+    date_group_this_month: "इस महीने",
+    date_group_last_month: "पिछला महीना",
+    date_group_older: "पुराने",
     filter_has_attachment: "अटैचमेंट है",
     filter_unread: "अपठित",
     filter_starred: "तारांकित",
@@ -11239,7 +11430,7 @@ export const hi = {
     install_limit_sign_in: "साइन इन करें",
     install_limit_upgrade: "अपग्रेड करें",
     onboarding_address_label: "आपका Aster पता",
-    onboarding_address_subtitle: "वह पता चुनें जिससे आप ईमेल भेजते और पाते हैं। आप बाद में और पते जोड़ सकते हैं।",
+    onboarding_address_subtitle: "अपना पता चुनें। एक Aster खाता सभी Aster सेवाओं में काम करता है।",
     install_limit_sign_in_desc: "ऐसे खाते का उपयोग करें जो आपके पास पहले से है।",
     install_limit_upgrade_desc: "सशुल्क प्लान से आप इस डिवाइस पर अधिक खाते बना सकते हैं। साइन इन करें, फिर कोई प्लान चुनें।",
     sign_up_temporarily_unavailable:
@@ -11321,11 +11512,23 @@ export const hi = {
     recovery_failed:
       "आपका खाता रिकवर नहीं हो सका। दोबारा शुरू करें और फिर से कोशिश करें। आपका खाता जस का तस है।",
     add_special_characters: "विशेष वर्ण जोड़ें (!@#$%)",
+    recovery_code_retired:
+      "यह रिकवरी कोड एक पुराने सेट का है जो अब काम नहीं करता। अपने सबसे नए सेट का कोई कोड डालें।",
+    recovery_backup_older:
+      "यह रिकवरी कोड एक ऐसा बैकअप खोलता है जो आपकी खाता कुंजियों से पुराना है। अपने सबसे नए सेट का कोड दर्ज करें।",
     recovery_codes_start_with_aster:
       "रिकवरी कोड ASTER-XXXX-XXXX-XXXX-XXXX जैसा दिखता है। कोड जांचें और उसे फिर से डालें।",
     verifying_recovery_code: "रिकवरी कोड सत्यापित किया जा रहा है...",
     recovery_session_expired:
       "यह रिकवरी सेशन खत्म हो गया है। रिकवरी फिर से शुरू करें। आपका खाता जस का तस है।",
+    recovery_code_incomplete:
+      "इस कोड में कुछ अक्षर नहीं हैं। अपनी सहेजी गई सूची में दिखे अनुसार पूरा कोड दर्ज करें।",
+    recovery_already_finished:
+      "यह रिकवरी पहले ही पूरी हो चुकी है, शायद किसी दूसरी विंडो में। अपने नए पासवर्ड से साइन इन करें, या कोई दूसरा रिकवरी कोड दर्ज करें।",
+    recovery_enter_address: "अपना Aster पता दर्ज करें।",
+    recovery_password_changed: "आपका नया पासवर्ड सेट हो गया है।",
+    recovery_codes_lost_body:
+      "यह पेज फिर से लोड हुआ, इसलिए आपके नए रिकवरी कोड दोबारा नहीं दिखाए जा सकते। साइन इन करने के बाद, अपनी सुरक्षा सेटिंग में रिकवरी कोड का नया सेट बनाएं।",
     recovering_account_data: "खाता डेटा रिकवर किया जा रहा है...",
     generating_new_encryption_keys:
       "नई एन्क्रिप्शन कुंजियां बनाई जा रही हैं...",
@@ -11341,7 +11544,7 @@ export const hi = {
     reset_link_sent_title: "अपना ईमेल देखें",
     resend_reset_link: "लिंक फिर से भेजें",
     reset_link_sent_desc:
-      "अगर इस खाते में सत्यापित रिकवरी ईमेल है, तो Aster Mail ने उस पर रीसेट लिंक भेजा है। लिंक 30 मिनट में समाप्त हो जाता है। अगर आपको ईमेल नहीं दिखता, तो अपना स्पैम फ़ोल्डर देखें।",
+      "अगर इस खाते में सत्यापित रिकवरी ईमेल है, तो Aster ने उस पर रीसेट लिंक भेजा है। लिंक 30 मिनट में समाप्त हो जाता है। अगर आपको ईमेल नहीं दिखता, तो अपना स्पैम फ़ोल्डर देखें।",
     sending_reset_link: "रीसेट लिंक भेजा जा रहा है...",
     reset_your_password: "अपना पासवर्ड रीसेट करें",
     reset_choose_new_password: "अपने खाते के लिए नया पासवर्ड चुनें।",
@@ -11358,7 +11561,7 @@ export const hi = {
     reset_remember_password:
       "मुझे अपना पासवर्ड याद है",
     reset_lost_everything_warning:
-      "पासवर्ड या रिकवरी कोड के बिना Aster Mail आपकी एन्क्रिप्शन कुंजियां अनलॉक नहीं कर सकता। रीसेट करने से नई कुंजियां बनती हैं, और जब तक आप बाद में पिछला पासवर्ड या रिकवरी कोड नहीं ढूंढ लेते, आपका मौजूदा मेल पढ़ा नहीं जा सकेगा।",
+      "पासवर्ड या रिकवरी कोड के बिना Aster आपकी एन्क्रिप्शन कुंजियां अनलॉक नहीं कर सकता। रीसेट करने से नई कुंजियां बनती हैं, और जब तक आप बाद में पिछला पासवर्ड या रिकवरी कोड नहीं ढूंढ लेते, आपका मौजूदा मेल पढ़ा नहीं जा सकेगा।",
     reset_lost_everything_confirm:
       "मैं समझता हूं कि मेरा मौजूदा मेल पढ़ा नहीं जा सकेगा",
     reset_lost_everything_confirm_required:
@@ -11392,16 +11595,16 @@ export const hi = {
     recovery_code_replaced:
       "यह कोड एक पुराने सेट का है जिसे आपने बदल दिया है। अपनी सबसे नई सेव की गई सूची से कोई कोड डालें।",
     try_another_way: "दूसरा तरीका आज़माएं",
-    recovery_email_label: "Aster Mail पता",
+    recovery_email_label: "Aster पता",
     recovery_domain_hint: "वह डोमेन चुनें जो आपके खाते से मेल खाता है।",
     recovery_code_label: "रिकवरी कोड",
     recovery_code_hint:
       "हर कोड एक बार काम करता है। कोड ऐसे दिखते हैं: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "दूसरा पता इस्तेमाल करें",
-    change_account_desc: "कोई दूसरा Aster Mail खाता पुनर्प्राप्त करें।",
+    change_account_desc: "कोई दूसरा Aster खाता पुनर्प्राप्त करें।",
     support_step_title: "सहायता से संपर्क करें",
     support_step_desc:
-      "Aster Mail आपका एन्क्रिप्टेड डेटा नहीं पढ़ सकता, इसलिए रिकवरी कोड या रिकवरी ईमेल के बिना कोई उसे नहीं खोल सकता। सहायता टीम आपका खाता देख सकती है और आगे के कदमों में मदद कर सकती है।",
+      "Aster आपका एन्क्रिप्टेड डेटा नहीं पढ़ सकता, इसलिए रिकवरी कोड या रिकवरी ईमेल के बिना कोई उसे नहीं खोल सकता। सहायता टीम आपका खाता देख सकती है और आगे के कदमों में मदद कर सकती है।",
     support_email_action: "सहायता को ईमेल करें",
     support_help_center: "सहायता केंद्र खोलें",
     other_ways_title: "रिकवरी का तरीका चुनें",
@@ -11410,13 +11613,13 @@ export const hi = {
     other_way_code_desc: "सेव किए गए कोड में से कोई एक डालें।",
     other_way_email_title: "रिकवरी ईमेल से रीसेट करें",
     other_way_email_desc:
-      "Aster Mail आपके रिकवरी ईमेल पर एक लिंक भेजता है, ताकि आप नया पासवर्ड चुन सकें।",
+      "Aster आपके रिकवरी ईमेल पर एक लिंक भेजता है, ताकि आप नया पासवर्ड चुन सकें।",
     other_way_none_title: "मेरे पास इनमें से कुछ नहीं है",
     other_way_none_desc:
       "सहायता से संपर्क करें, हम आगे के कदमों में मदद करेंगे।",
     reset_account_title: "रिकवरी ईमेल से रीसेट करें",
     reset_account_desc:
-      "Aster Mail आपके रिकवरी ईमेल पर एक लिंक भेजता है। नया पासवर्ड चुनने के लिए उसे खोलें। आपके पहले के ईमेल तब तक एन्क्रिप्टेड रहते हैं, जब तक आप उन्हें रिकवरी कोड या अपने पिछले पासवर्ड से अनलॉक नहीं करते।",
+      "Aster आपके रिकवरी ईमेल पर एक लिंक भेजता है। नया पासवर्ड चुनने के लिए उसे खोलें। आपके पहले के ईमेल तब तक एन्क्रिप्टेड रहते हैं, जब तक आप उन्हें रिकवरी कोड या अपने पिछले पासवर्ड से अनलॉक नहीं करते।",
     send_reset_link: "रीसेट लिंक भेजें",
     print_codes: "प्रिंट करें",
     codes_copied: "कोड कॉपी हो गए।",
@@ -11788,6 +11991,8 @@ export const hi = {
       "संदेश का पासवर्ड बहुत कमज़ोर है, इसलिए संदेश नहीं भेजा गया। कम से कम 12 वर्णों का उपयोग करें, और एक संख्या, एक चिह्न, या बड़े और छोटे दोनों अक्षर शामिल करें।",
     recipient_key_untrusted:
       "किसी प्राप्तकर्ता की एन्क्रिप्शन कुंजी बदल गई है, इसलिए संदेश नहीं भेजा गया। इसे भेजने के लिए, उनसे किसी दूसरे तरीके से बदलाव की पुष्टि करें, फिर नई कुंजी पर भरोसा करें चुनें।",
+    recipient_key_unconfirmed:
+      "इस डिवाइस ने प्राप्तकर्ता की एन्क्रिप्शन कुंजी की पुष्टि नहीं की है, इसलिए संदेश नहीं भेजा गया। इसे भेजने के लिए, फिर से कोशिश करें, किसी दूसरे तरीके से उनके साथ फिंगरप्रिंट का मिलान करें और फिर कुंजी पर भरोसा करें चुनें।",
     recipient_handshake_weaker:
       "किसी प्राप्तकर्ता की एन्क्रिप्शन कुंजियाँ अब पहले से कम सुरक्षा देती हैं, इसलिए संदेश नहीं भेजा गया। उनसे Aster खोलने या अपना ऐप अपडेट करने के लिए कहें, फिर दोबारा कोशिश करें।",
     sent_copy_keys_missing:
@@ -11796,6 +12001,14 @@ export const hi = {
       "किसी प्राप्तकर्ता की प्रकाशित एन्क्रिप्शन कुंजी सत्यापन में विफल रही, इसलिए संदेश नहीं भेजा गया। जब तक वे Aster खोलकर नई कुंजियाँ प्रकाशित नहीं करते, दोबारा भेजना काम नहीं करेगा। आपका ड्राफ़्ट सहेजा गया है।",
     recipient_key_unreadable:
       "किसी प्राप्तकर्ता की सहेजी गई एन्क्रिप्शन कुंजी इस डिवाइस पर पढ़ी नहीं जा सकती, इसलिए संदेश नहीं भेजा गया। इसे भेजने के लिए, उनसे किसी दूसरे तरीके से कुंजी की पुष्टि करें, फिर नई कुंजी पर भरोसा करें चुनें।",
+    conversation_state_unconfirmed:
+      "इस बातचीत की नवीनतम एन्क्रिप्शन स्थिति की पुष्टि नहीं हो सकी, इसलिए संदेश नहीं भेजा गया। अपना कनेक्शन जांचें और फिर से कोशिश करें। आपका ड्राफ़्ट सहेजा गया है।",
+    conversation_state_busy:
+      "भेजते समय किसी दूसरी विंडो या डिवाइस ने इस बातचीत को अपडेट कर दिया, इसलिए संदेश नहीं भेजा गया। इसे फिर से भेजें। आपका ड्राफ़्ट सहेजा गया है।",
+    recipient_bundle_unreadable:
+      "किसी प्राप्तकर्ता की प्रकाशित एन्क्रिप्शन कुंजियाँ पढ़ी नहीं जा सकीं, इसलिए संदेश नहीं भेजा गया। बाद में फिर से कोशिश करें। आपका ड्राफ़्ट सहेजा गया है।",
+    conversation_state_missing:
+      "इस बातचीत की एन्क्रिप्शन स्थिति सर्वर पर नहीं मिली, इसलिए संदेश नहीं भेजा गया। इसे वापस लाने के लिए साइन आउट करके फिर से साइन इन करें। आपका ड्राफ़्ट सहेजा गया है।",
     key_trust_check_failed:
       "प्राप्तकर्ताओं की एन्क्रिप्शन कुंजियां जांची नहीं जा सकीं, इसलिए संदेश नहीं भेजा गया। अपना कनेक्शन जांचें और फिर से कोशिश करें।",
     recipient_classification_unavailable:
@@ -12217,6 +12430,50 @@ export const hi = {
     hint_categorize_required: "एक श्रेणी चुनें।",
     hint_move_to_required: "वह फ़ोल्डर चुनें जिसमें ले जाना है।",
     hint_labels_required: "कम से कम एक लेबल चुनें।",
+    name_label: "नाम",
+    editor_mode_label: "एडिटर मोड",
+    apply_existing_on_create: "आपके पास पहले से मौजूद मेल पर भी लागू करें",
+    create_from_message: "इस संदेश से नियम बनाएं",
+    search_placeholder: "नियम खोजें",
+    no_search_results: "आपकी खोज से कोई नियम मेल नहीं खाता।",
+    status_off: "बंद",
+    move_up: "ऊपर ले जाएं",
+    move_down: "नीचे ले जाएं",
+    edit_rule_named: "नियम {{name}} संपादित करें",
+    toggle_rule_named: "नियम {{name}} चालू या बंद करें",
+    more_actions_named: "{{name}} के लिए और कार्रवाइयां",
+    limit_notice: "आपके प्लान में अधिकतम {{limit}} नियम शामिल हैं।",
+    copy_name: "{{name}} (कॉपी)",
+    rule_duplicated: "नियम की कॉपी बनाई गई",
+    duplicate_failed: "नियम की कॉपी नहीं बन सकी। फिर से कोशिश करें।",
+    rule_deleted: "नियम {{name}} हटाया गया",
+    delete_failed: "नियम हटाया नहीं जा सका। फिर से कोशिश करें।",
+    toggle_failed: "नियम अपडेट नहीं हो सका। फिर से कोशिश करें।",
+    summary_when: "जब",
+    summary_then: "तब",
+    summary_and: "और",
+    summary_or: "या",
+    summary_not: "{{condition}} नहीं",
+    summary_quoted: '"{{value}}"',
+    summary_condition: "{{field}} {{operator}} {{value}}",
+    summary_condition_no_value: "{{field}} {{operator}}",
+    summary_bool_no: "{{field}}: नहीं",
+    summary_header_field: "हेडर {{name}}",
+    summary_missing_value: "(कोई मान नहीं)",
+    summary_older_than_days: "{{formatted}} दिन से पुराने",
+    summary_older_than_days_one: "{{formatted}} दिन से पुराने",
+    summary_newer_than_days: "पिछले {{formatted}} दिनों में प्राप्त",
+    summary_newer_than_days_one: "पिछले {{formatted}} दिन में प्राप्त",
+    summary_no_conditions: "कोई शर्त नहीं",
+    summary_no_actions: "कोई कार्रवाई नहीं",
+    summary_move_to: "{{folder}} में ले जाएं",
+    summary_apply_labels: "लेबल {{labels}} जोड़ें",
+    summary_mark_read: "पढ़ा हुआ मार्क करें",
+    summary_mark_unread: "अनपढ़ा मार्क करें",
+    summary_forward: "{{address}} पर फ़ॉरवर्ड करें",
+    summary_categorize: "{{category}} के रूप में वर्गीकृत करें",
+    summary_notify_on: "मुझे सूचित करें",
+    summary_notify_off: "मुझे सूचित न करें",
     remove_action: "कार्रवाई हटाएं",
     field_section_recipient: "प्राप्तकर्ता / प्रेषक",
     field_section_content: "सामग्री",
@@ -12420,6 +12677,32 @@ export const hi = {
     access_unavailable: "यह साझा मेलबॉक्स अब उपलब्ध नहीं है",
     member_key_untrusted:
       "किसी सदस्य की एन्क्रिप्शन कुंजी बदल गई है या उसकी जांच नहीं हो सकी, इसलिए उसकी पहुंच अपडेट नहीं की गई। जारी रखने के लिए, किसी दूसरे तरीके से उस सदस्य के साथ नई कुंजी की पुष्टि करें, उसके साथ किसी बातचीत में नई कुंजी पर भरोसा करें चुनें, और फिर से कोशिश करें।",
+    member_key_unconfirmed:
+      "इस डिवाइस ने सदस्य की एन्क्रिप्शन कुंजी की पुष्टि नहीं की है, इसलिए उनका एक्सेस अपडेट नहीं हुआ। जारी रखने के लिए, फिर से कोशिश करें, किसी दूसरे तरीके से उनके साथ फिंगरप्रिंट का मिलान करें और फिर कुंजी पर भरोसा करें चुनें।",
+    granter_key_unconfirmed:
+      "यह साझा मेलबॉक्स नहीं खुला, क्योंकि इसे साझा करने वाले सदस्य की एन्क्रिप्शन कुंजी जाँच से पहले बदल गई। फिर से कोशिश करें, और स्वीकार करने से पहले किसी दूसरे तरीके से उनके साथ नया फ़िंगरप्रिंट मिलाएँ।",
+    granter_prompt_title: "साझा मेलबॉक्स स्वीकार करें?",
+    granter_prompt_message:
+      "{{granter}} ने {{mailbox}} आपके साथ साझा किया है। केवल तभी स्वीकार करें जब आप इस व्यक्ति से यह मेलबॉक्स अपेक्षित करते हों।",
+    granter_prompt_fingerprint: "{{granter}} की एन्क्रिप्शन कुंजी का फ़िंगरप्रिंट",
+    granter_prompt_scope:
+      "स्वीकार करने से पहले, इस फ़िंगरप्रिंट को व्यक्ति के साथ किसी दूसरे तरीके से मिलाएँ, जैसे आमने-सामने या फ़ोन पर। स्वीकार करने पर यह कुंजी इस डिवाइस पर वे मेलबॉक्स खोल सकती है जिन्हें यह व्यक्ति आपके साथ साझा करता है। इससे उन्हें भेजे गए आपके मेल का एन्क्रिप्शन नहीं बदलता।",
+    granter_prompt_accept: "स्वीकार करें",
+    granter_prompt_decline: "अस्वीकार करें",
+    granter_declined: "साझा मेलबॉक्स बंद रहता है। आप इसे बाद में सेटिंग्स से खोल सकते हैं।",
+    shared_by: "{{email}} द्वारा साझा",
+    awaiting_confirmation: "समीक्षा ज़रूरी",
+    granter_changed_title: "एन्क्रिप्शन कुंजी बदल गई",
+    granter_changed_message:
+      "{{granter}}, जिन्होंने {{mailbox}} आपके साथ साझा किया है, की एन्क्रिप्शन कुंजी आपके स्वीकार करने के बाद बदल गई है। ऐसा खाता रीसेट होने पर होता है, लेकिन इसका मतलब यह भी हो सकता है कि कोई और इस मेलबॉक्स को खोलने की कोशिश कर रहा है। नई कुंजी तभी स्वीकार करें जब आप किसी दूसरे तरीके से उस व्यक्ति से इसकी पुष्टि कर लें।",
+    granter_previous_fingerprint: "पिछला फ़िंगरप्रिंट",
+    granter_new_fingerprint: "नया फ़िंगरप्रिंट",
+    granter_changed_accept: "नई कुंजी स्वीकार करें",
+    granter_address_warning:
+      "इस पते में छिपे या असामान्य वर्ण हैं। वे यहाँ नहीं दिखाए गए हैं, इसलिए स्वीकार करने से पहले पते को ध्यान से जाँचें।",
+    granter_access_unverified:
+      "इस डिवाइस पर इस साझा मेलबॉक्स को सत्यापित नहीं किया जा सका, इसलिए यह बंद रहता है। बाद में फिर से कोशिश करें, या इसे साझा करने वाले सदस्य से इसे फिर से साझा करने को कहें।",
+    access_unverified_tag: "सत्यापित नहीं",
     unknown_member_access:
       "आपके फ़ैमिली प्लान का सक्रिय सदस्य न होने वाले किसी व्यक्ति के पास इस मेलबॉक्स की पहुंच है, इसलिए इसकी कुंजियां नवीनीकृत नहीं की गईं। Aster सहायता से संपर्क करें।",
   },
@@ -12530,6 +12813,9 @@ export const hi = {
     panel_locked: "अपना कैलेंडर देखने के लिए Aster Mail अनलॉक करें।",
     panel_no_calendars:
       "आपके पास अभी कोई कैलेंडर नहीं है। कैलेंडर बनाने के लिए Aster Calendar खोलें।",
+    panel_no_calendars_title: "अभी कोई कैलेंडर नहीं",
+    panel_no_calendars_hint:
+      "अपना शेड्यूल यहाँ देखने के लिए, Aster Calendar में एक कैलेंडर बनाएँ।",
     panel_unavailable: "Aster Calendar अभी उपलब्ध नहीं है।",
     panel_refresh_failed:
       "आपका कैलेंडर रीफ़्रेश नहीं हुआ। आप सहेजे गए इवेंट देख रहे हैं।",
@@ -12815,14 +13101,22 @@ export const hi = {
     sign_in_code_wrong: "यह कोड काम नहीं किया। अपना दूसरा डिवाइस जांचें और फिर से कोशिश करें।",
     sign_in_use_rescue: "अपने रेस्क्यू कोड का इस्तेमाल करें",
     sign_in_rescue_label: "रेस्क्यू कोड",
-    sign_in_rescue_hint: "Guard सेट अप करते समय सहेजा गया रेस्क्यू कोड डालें। 72 घंटे के इंतज़ार के बाद आपका खाता खुलता है, और आपके डिवाइस इसे रोक सकते हैं।",
+    sign_in_rescue_hint: "अपना पूरा रेस्क्यू कोड डालें, पांचों समूह एक साथ। 72 घंटे के इंतज़ार के बाद आपका खाता खुलता है, और आपके डिवाइस इसे रोक सकते हैं।",
     sign_in_rescue_submit: "रेस्क्यू शुरू करें",
     sign_in_rescue_invalid: "यह रेस्क्यू कोड काम नहीं किया। इसे जांचें और फिर से कोशिश करें।",
+    sign_in_rescue_incomplete: "यह आपके रेस्क्यू कोड का सिर्फ़ एक हिस्सा है। यह 25 अक्षरों का एक ही कोड है, इसलिए पांचों समूह एक साथ डालें।",
     sign_in_rescue_not_allowed: "इस साइन-इन से रेस्क्यू शुरू नहीं हो सकता। वापस जाएं, अपने पासवर्ड से साइन इन करें और फिर से कोशिश करें।",
     sign_in_rescue_paused: "बहुत ज़्यादा कोशिशें हो गईं। 15 मिनट रुकें, फिर अपना रेस्क्यू कोड दोबारा डालें।",
     sign_in_rescue_in_progress: "इस खाते के लिए एक रेस्क्यू पहले से चल रहा है। यह कब पूरा होगा, यह जानने के लिए अपना ईमेल देखें।",
     sign_in_rescue_failed: "रेस्क्यू शुरू नहीं हो सका। अपना कनेक्शन जांचें और फिर से कोशिश करें।",
     sign_in_rescue_only: "आपका कोई भी डिवाइस इस साइन-इन को स्वीकृत नहीं कर सकता, इसलिए वापस आने के लिए अपना रेस्क्यू कोड डालें।",
+    sign_in_code_or_rescue: "आपका कोई भी डिवाइस इस साइन-इन को स्वीकृत नहीं कर सकता। अपने किसी डिवाइस पर Aster Guard से कोड दर्ज करें या अपने रेस्क्यू कोड का इस्तेमाल करें।",
+    sign_in_no_approver_title: "पुष्टि करें कि यह आप हैं",
+    setup_on_phone: "Aster Guard चालू करने के लिए, अपने फ़ोन पर Aster Mail ऐप खोलें और सेटिंग्स > Aster Guard पर जाएँ। इसके बाद आपका फ़ोन नए साइन-इन स्वीकृत करता है।",
+    setup_on_phone_done: "OK",
+    error_setup_on_phone: "Aster Guard चालू करने के लिए, अपने फ़ोन पर Aster Mail ऐप खोलें और सेटिंग्स > Aster Guard पर जाएँ। आप इसे यहाँ चालू नहीं कर सकते।",
+    error_phone_device_required: "यह सेटिंग चालू करने के लिए, पहले Aster Mail ऐप में अपना फ़ोन Aster Guard में जोड़ें।",
+    error_no_approver: "आपका कोई भी Aster Guard डिवाइस इसे स्वीकृत नहीं कर सकता। साइन आउट करें, फिर से साइन इन करें और अपने रेस्क्यू कोड का इस्तेमाल करें।",
     sign_in_no_method: "कोई भी डिवाइस इस साइन-इन को स्वीकृत नहीं कर सकता और आपके खाते में कोई रेस्क्यू कोड नहीं है। वापस आने के लिए, अपनी रिकवरी कुंजी से अपना पासवर्ड रीसेट करें।",
     sign_in_on_hold: "इस खाते में साइन-इन रोका गया है क्योंकि कई अनुरोधों का जवाब नहीं मिला। लगभग एक घंटे बाद फिर से कोशिश करें।",
     sign_in_rescue_started: "रेस्क्यू शुरू हो गया। आप {{date}} के बाद साइन इन कर सकते हैं। तब तक, साइन इन किया हुआ आपका कोई भी डिवाइस इसे रोक सकता है।",
@@ -12886,8 +13180,9 @@ export const hi = {
     setup_rescue_description: "अगर आप अपने सभी स्वीकृत डिवाइस खो देते हैं, तो 72 घंटे के इंतज़ार के बाद Aster Guard बंद करने के लिए आप इस कोड का इस्तेमाल कर सकते हैं। इसे किसी सुरक्षित जगह पर रखें, क्योंकि Aster इसे फिर से नहीं दिखा सकता।",
     setup_rescue_copied: "रेस्क्यू कोड कॉपी किया गया",
     setup_rescue_file_heading: "Aster Guard रेस्क्यू कोड",
+    setup_rescue_one_code: "यह एक ही कोड है, पांच अलग-अलग कोड नहीं। इसका इस्तेमाल करते समय सभी 25 अक्षर डालें।",
     setup_rescue_saved: "मैंने अपना रेस्क्यू कोड किसी सुरक्षित जगह पर सहेज लिया है",
-    setup_rescue_confirm_label: "पुष्टि करने के लिए, अपने रेस्क्यू कोड का आखिरी समूह डालें",
+    setup_rescue_confirm_label: "यह पुष्टि करने के लिए कि आपने इसे सहेज लिया है, अपने रेस्क्यू कोड के आखिरी 5 अक्षर डालें",
     setup_confirm_title: "Aster Guard चालू करें",
     setup_confirm_description: "पूरा करने के लिए, अपनी पहचान की पुष्टि करें। यह डिवाइस आपका पहला स्वीकृत डिवाइस बन जाएगा।",
     setup_confirm_button: "चालू करें",
@@ -12908,6 +13203,7 @@ export const hi = {
     switches_paused_until: "बार-बार अस्वीकार किए गए अनुरोधों की वजह से स्वीकृति संकेत {{time}} तक रोके गए हैं।",
     switches_recovery_wait_pending: "इंतज़ार की अवधि खत्म होने के बाद रिकवरी इंतज़ार खाता रिकवरी की सुरक्षा शुरू करता है।",
     switches_no_rescue_code: "आपके खाते में कोई रेस्क्यू कोड नहीं है। इसके बिना, अगर आप सभी स्वीकृति देने वाले डिवाइस खो देते हैं, तो आप वापस नहीं आ सकते।",
+    switches_single_approver: "केवल एक डिवाइस साइन-इन को स्वीकृति दे सकता है। अगर आप उसे खो देते हैं, तो वापस आने के लिए आपको अपने रेस्क्यू कोड की ज़रूरत होगी। अपने खाते तक पहुंच बनाए रखने के लिए, स्वीकृति देने वाला दूसरा डिवाइस जोड़ें और अपना रेस्क्यू कोड किसी सुरक्षित जगह पर रखें।",
     rescue_row_title: "रेस्क्यू कोड",
     rescue_row_body: "अगर आपका कोड खो गया है या आपको लगता है कि किसी और ने उसे देखा है, तो नया कोड बनाएँ।",
     rescue_rotate_button: "नया कोड बनाएँ",
@@ -13098,6 +13394,7 @@ export const hi = {
     setup_retry: "फिर से कोशिश करें",
   },
   settings_keywords: {
+    date_headers: "तारीख़, शीर्षक, समूह, अनुभाग, आज, कल, हफ़्ता, महीना, पुराने, समेटें",
     theme_dark: "डार्क मोड, नाइट मोड, गहरी थीम, थीम",
     theme_light: "लाइट मोड, हल्की थीम, थीम",
     theme_system: "सिस्टम थीम, ऑटो थीम, डिवाइस के अनुसार",
@@ -13319,6 +13616,7 @@ export const hi = {
     reading_and_conversations: "पढ़ना और बातचीत, पढ़ना, बातचीत, थ्रेड, इनबॉक्स डिस्प्ले",
     mark_as_read: "पढ़ा हुआ चिह्नित करें, पढ़ने की स्थिति, अपठित, पठन रसीद, देरी",
     emails_per_page: "प्रति पेज ईमेल, पेज आकार, प्रति पेज, पेजिनेशन, सूची की लंबाई",
+    continuous_scrolling: "अनंत स्क्रॉल, लगातार स्क्रॉलिंग, निरंतर सूची, पेज, पेजिनेशन, और लोड करें",
     relative_dates: "सापेक्ष तारीखें, आज, कल, टाइमस्टैम्प, तारीख, समय",
     show_alias_indicators: "उपनाम संकेतक दिखाएं, उपनाम, संकेतक, बैज, किसे डिलीवर हुआ",
     sender_pictures: "प्रेषक की तस्वीरें, अवतार, तस्वीर, फ़ोटो, आद्याक्षर, प्रोफ़ाइल",
@@ -13329,6 +13627,8 @@ export const hi = {
     compose_from_selected_alias: "चुने गए उपनाम से लिखें, उपनाम, प्रेषक, कंपोज़, नया संदेश",
     undo_send: "भेजना पूर्ववत करें, अनसेंड, ईमेल वापस लें, भेजने में देरी, भेजना रद्द",
     enable_undo_send: "भेजना पूर्ववत चालू करें, अनसेंड, ईमेल वापस लें, भेजने में देरी, भेजना रद्द",
+    sent_mail: "भेजे गए, भेजी गई कॉपी, भेजे गए ईमेल सहेजें",
+    save_sent_copies: "भेजे गए, भेजी गई कॉपी, भेजे गए ईमेल सहेजें",
     confirmations: "पुष्टियां, पुष्टि करें, पहले पूछें, क्या आप निश्चित हैं",
     spam_filtering_title: "स्पैम फ़िल्टरिंग, स्पैम, जंक, फ़िल्टर, स्पैम फ़िल्टर",
     spam_sensitivity: "स्पैम संवेदनशीलता, स्पैम स्तर, सख्त, कम, मध्यम, ज़्यादा",
@@ -13344,6 +13644,7 @@ export const hi = {
     download_location: "डाउनलोड, फ़ोल्डर, सहेजने का स्थान, सहेजें, डाउनलोड पथ, अटैचमेंट, download, folder",
     sidebar_mail_items: "मेल आइटम, साइडबार, मेलबॉक्स, फ़ोल्डर, फ़ोल्डर दिखाएं, फ़ोल्डर छिपाएं",
     sidebar_show_all_folders: "फ़ोल्डर, सभी फ़ोल्डर दिखाएं, और फ़ोल्डर, फ़ोल्डर विस्तृत करें, साइडबार",
+    sidebar_spam_unread_count: "स्पैम, जंक, अपठित, गिनती, काउंटर, साइडबार",
     quick_preview_text: "प्रीव्यू टेक्स्ट, प्रीव्यू, स्निपेट, संदेश प्रीव्यू, प्रीव्यू लाइनें",
     signature: "हस्ताक्षर, सिग्नेचर, समापन, फ़ुटर",
     haptic_feedback_title: "हैप्टिक फ़ीडबैक, कंपन, वाइब्रेशन, वाइब्रेट",
@@ -13389,6 +13690,7 @@ export const hi = {
     reply_include_quoted: "उद्धृत टेक्स्ट शामिल करें, उद्धरण, उद्धृत टेक्स्ट, मूल संदेश, जवाब",
     reply_prefix_subject: "विषय में Re जोड़ें, re, विषय उपसर्ग, जवाब का विषय",
     default_sender_title: "डिफ़ॉल्ट प्रेषक, प्रेषक पता, इस रूप में भेजें, उपनाम, पहचान",
+    display_address_title: "प्रदर्शित पता, खाते का पता, कस्टम डोमेन, उपनाम",
     build_info: "बिल्ड जानकारी, वर्शन, बिल्ड, रिलीज़, बिल्ड नंबर",
     session_account: "सेशन और खाता, सेशन, खाता आईडी, डीबग सेशन",
     performance: "प्रदर्शन, मेमोरी, गति, मेट्रिक्स",

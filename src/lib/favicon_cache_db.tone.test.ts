@@ -46,7 +46,7 @@ describe("favicon cache logo look", () => {
   });
 
   it("analyses a favicon once when it is cached and notifies listeners", async () => {
-    read_logo_look.mockResolvedValue({ tone: "dark", fill: 100 });
+    read_logo_look.mockResolvedValue({ tone: "dark", fill: 100, tile: false });
     const listener = vi.fn();
     const unsubscribe = subscribe_favicon_looks(listener);
 
@@ -55,23 +55,24 @@ describe("favicon cache logo look", () => {
     await cache_favicon_blob("pt.pt", new Blob(["x"], { type: "image/png" }));
 
     expect(read_logo_look).toHaveBeenCalledTimes(1);
-    expect(peek_favicon_look("pt.pt")).toEqual({ tone: "dark", fill: 100 });
+    expect(peek_favicon_look("pt.pt")).toEqual({ tone: "dark", fill: 100, tile: false });
     expect(listener).toHaveBeenCalled();
     unsubscribe();
   });
 
   it("keeps the fill of a padded opaque tile", async () => {
-    read_logo_look.mockResolvedValue({ tone: "none", fill: 125 });
+    read_logo_look.mockResolvedValue({ tone: "none", fill: 125, tile: true });
 
     await cache_favicon_blob("pt.pt", new Blob(["x"], { type: "image/png" }));
 
-    expect(peek_favicon_look("pt.pt")).toEqual({ tone: "none", fill: 125 });
+    expect(peek_favicon_look("pt.pt")).toEqual({ tone: "none", fill: 125, tile: true });
   });
 
   it("returns the same look object when a recache finds the same look", async () => {
     read_logo_look.mockImplementation(async () => ({
       tone: "none",
       fill: 110,
+      tile: true,
     }));
 
     await cache_favicon_blob("pt.pt", new Blob(["x"], { type: "image/png" }));
@@ -91,7 +92,7 @@ describe("favicon cache logo look", () => {
   });
 
   it("forgets looks when the cache is purged", async () => {
-    read_logo_look.mockResolvedValue({ tone: "light", fill: 100 });
+    read_logo_look.mockResolvedValue({ tone: "light", fill: 100, tile: false });
 
     await cache_favicon_blob("pt.pt", new Blob(["x"], { type: "image/png" }));
     await purge_favicon_cache();

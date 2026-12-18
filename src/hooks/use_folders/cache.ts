@@ -115,4 +115,5 @@ export interface DeleteFolderOutcome {
   purged_items?: number;
   error?: string;
   code?: string;
+  server_code?: string;
 }

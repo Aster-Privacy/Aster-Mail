@@ -93,6 +93,7 @@ vi.mock("@/services/crypto/recovery_key", async () => {
 
   return {
     ...actual,
+    is_accepted_recovery_code: () => true,
     is_valid_recovery_code: () => true,
     hash_recovery_code: async () => "code-hash",
     build_verifier_candidates: async () => [],
@@ -259,7 +260,7 @@ async function recover_with(vault_kdf_iterations?: number) {
   });
   await act(async () => {
     flow().set_step("code");
-    flow().set_recovery_code("ASTER-TEST");
+    flow().set_recovery_code("ASTER-K7Q2-M9XP-4RTW-8HNC");
   });
   await act(async () => {
     await flow().handle_code_submit();

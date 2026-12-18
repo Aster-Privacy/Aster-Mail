@@ -26,7 +26,13 @@ import type {
   DecryptedCalendarEvent,
 } from "@/types/calendar";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   CheckIcon,
   ExclamationTriangleIcon,
@@ -41,6 +47,7 @@ import { IslandDivider } from "@aster/ui";
 import { cn } from "@/lib/utils";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_auth } from "@/contexts/auth/use_auth_hook";
+import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { show_toast } from "@/components/toast/simple_toast";
 import { fetch_attachment_records } from "@/services/attachment_preview_cache";
 import {
@@ -48,7 +55,14 @@ import {
   prefetch_attachment_meta,
 } from "@/services/attachment_meta_cache";
 import { get_mail_item } from "@/services/api/mail";
+import { as_sent_encryption_scope } from "@/services/crypto/sent_encryption_evidence";
 import { get_message_sender_identity } from "@/services/crypto/ratchet_verification_status";
+import {
+  live_sender_identity_reader,
+  no_live_sender_identity,
+  sender_identity_notice_kind,
+  subscribe_message_sender_identity,
+} from "@/components/email/banners/sender_identity_notice";
 import { request_external_link } from "@/utils/external_link_request";
 import { UNDO_SEND_PREVIEW_ID } from "@/components/email/email_viewer_types";
 import {
@@ -112,6 +126,8 @@ interface CalendarInviteCardProps {
   has_attachment?: boolean;
   body?: string;
   html_content?: string;
+  sender_identity?: string;
+  sent_encryption_scope?: string;
   className?: string;
 }
 
@@ -277,10 +293,13 @@ export function CalendarInviteCard({
   sender_email,
   attachments,
   has_attachment,
+  sender_identity,
+  sent_encryption_scope,
   className,
 }: CalendarInviteCardProps) {
   const { t, language } = use_i18n();
   const { user } = use_auth();
+  const send_owner = use_send_owner_snapshot(user?.id);
   const self_email = (user?.email ?? "").trim().toLowerCase();
   const self_name = user?.display_name ?? null;
   const account_id = user?.id ?? "";
@@ -312,7 +331,21 @@ export function CalendarInviteCard({
   const busy_ref = useRef(false);
   const applied_reply = useRef<string | null>(null);
   const active_email = useRef(email_id);
-  const trusted_sender = provenance.trusted ? sender_email : undefined;
+  const live_identity = useSyncExternalStore(
+    subscribe_message_sender_identity,
+    live_sender_identity_reader(email_id),
+    no_live_sender_identity,
+  );
+  const identity_notice = sender_identity_notice_kind(
+    sender_identity,
+    live_identity,
+  );
+  const sender_trusted = provenance.trusted && !identity_notice;
+  const proven_own_copy =
+    is_own_copy &&
+    !identity_notice &&
+    as_sent_encryption_scope(sent_encryption_scope) !== undefined;
+  const trusted_sender = sender_trusted ? sender_email : undefined;
 
   useEffect(() => {
     let cancelled = false;
@@ -571,12 +604,12 @@ export function CalendarInviteCard({
     message.method !== "REPLY" &&
     !update_from_organizer(message, target, trusted_sender);
   const show_unverified =
-    !provenance.trusted &&
+    !sender_trusted &&
     message.method !== "REPLY" &&
-    !(is_own_copy && is_self_organizer);
+    !(proven_own_copy && is_self_organizer);
   const organizer_mismatch =
     message.method !== "REPLY" &&
-    !is_own_copy &&
+    !proven_own_copy &&
     organizer !== null &&
     organizer_differs_from_sender(message, sender_email, self_email);
   const show_organizer_mismatch = organizer_mismatch && !show_unverified;
@@ -779,6 +812,7 @@ export function CalendarInviteCard({
             },
             sender: identity.sender,
             response: next,
+            owner_account_id: send_owner(),
             t,
             language,
           }).catch(() => false);

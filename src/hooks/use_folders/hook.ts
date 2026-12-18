@@ -789,6 +789,7 @@ export function use_folders(): UseFoldersReturn {
             success: false,
             error: response.error,
             code: response.code,
+            server_code: response.server_code,
           };
         }
 

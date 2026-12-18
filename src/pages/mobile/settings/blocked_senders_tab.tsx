@@ -24,27 +24,30 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { PlusIcon, NoSymbolIcon } from "@heroicons/react/24/outline";
 
 import { use_i18n } from "@/lib/i18n/context";
-import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
-import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { show_toast } from "@/components/toast/simple_toast";
 import { ignore_error } from "@/lib/ignore_error";
 import {
   list_blocked_senders,
   unblock_sender_by_token,
-  block_sender,
 } from "@/services/api/blocked_senders";
-import { is_email_shape } from "@/lib/email_shape";
+import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
+import {
+  BlockModeSelect,
+  use_change_entry_mode,
+  use_default_block_mode,
+} from "@/components/settings/block_mode_select";
 
 export function BlockedSendersTab() {
   const { t } = use_i18n();
   const [blocked, set_blocked] = useState<DecryptedBlockedSender[]>([]);
   const [is_loading, set_is_loading] = useState(true);
   const [load_error, set_load_error] = useState(false);
-  const [show_add_form, set_show_add_form] = useState(false);
-  const [new_email, set_new_email] = useState("");
-  const [is_domain, set_is_domain] = useState(false);
   const [is_adding, set_is_adding] = useState(false);
   const pending_tokens = useRef<Set<string>>(new Set());
+  const { default_mode, change_default_mode, is_saving } =
+    use_default_block_mode();
+  const change_entry_mode = use_change_entry_mode(set_blocked);
 
   const loaded_once_ref = useRef(false);
 
@@ -72,12 +75,6 @@ export function BlockedSendersTab() {
     load_senders();
   }, [load_senders]);
 
-  const close_add_form = useCallback(() => {
-    set_show_add_form(false);
-    set_new_email("");
-    set_is_domain(false);
-  }, []);
-
   const handle_unblock = useCallback(
     async (token: string) => {
       if (pending_tokens.current.has(token)) return;
@@ -99,117 +96,50 @@ export function BlockedSendersTab() {
   );
 
   const handle_add = useCallback(async () => {
-    const value = new_email.trim();
-
-    if (!value || is_adding) return;
-
-    if (is_domain) {
-      const domain_regex =
-        /^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z]{2,})+$/;
-
-      if (!domain_regex.test(value)) {
-        show_toast(t("common.please_enter_valid_domain"), "error");
-
-        return;
-      }
-    } else {
-      if (!is_email_shape(value)) {
-        show_toast(t("common.please_enter_valid_email"), "error");
-
-        return;
-      }
-    }
+    if (is_adding) return;
     set_is_adding(true);
     try {
-      const result = await block_sender(value, undefined, "spam", is_domain);
+      const entry = await open_block_sender_dialog({ editable: true });
 
-      if (result.data) {
-        set_blocked((prev) => [result.data!, ...prev]);
-        show_toast(
-          t("common.blocked_email", { email: result.data.email }),
-          "success",
-        );
-        close_add_form();
-      } else {
-        show_toast(
-          result.error || t("common.something_went_wrong_try_again"),
-          "error",
-        );
+      if (entry) {
+        set_blocked((prev) => [
+          entry,
+          ...prev.filter((item) => item.id !== entry.id),
+        ]);
       }
     } finally {
       set_is_adding(false);
     }
-  }, [new_email, is_domain, is_adding, close_add_form, t]);
+  }, [is_adding]);
 
   return (
     <>
       <div className="px-4 pt-3">
-        {show_add_form ? (
-          <div className="rounded-xl bg-[var(--mobile-bg-card)] p-4 space-y-3">
-            <div className="flex gap-2">
-              <button
-                className={`flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors ${!is_domain ? "bg-[var(--mobile-accent)] text-[var(--accent-fg,#ffffff)]" : "bg-[var(--bg-tertiary)] text-[var(--mobile-text-secondary)]"}`}
-                type="button"
-                onClick={() => {
-                  set_is_domain(false);
-                  set_new_email("");
-                }}
-              >
-                {t("settings.email_address")}
-              </button>
-              <button
-                className={`flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors ${is_domain ? "bg-[var(--mobile-accent)] text-[var(--accent-fg,#ffffff)]" : "bg-[var(--bg-tertiary)] text-[var(--mobile-text-secondary)]"}`}
-                type="button"
-                onClick={() => {
-                  set_is_domain(true);
-                  set_new_email("");
-                }}
-              >
-                {t("settings.entire_domain")}
-              </button>
-            </div>
-            <Input
-              autoFocus
-              className="w-full"
-              placeholder={
-                is_domain ? "example.com" : t("common.email_placeholder")
-              }
-              type={is_domain ? "text" : "email"}
-              value={new_email}
-              onChange={(e) => set_new_email(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handle_add();
-              }}
-            />
-            <div className="flex gap-2">
-              <button
-                className="flex-1 rounded-xl bg-[var(--bg-tertiary)] py-2.5 text-[14px] font-medium text-[var(--mobile-text-secondary)]"
-                type="button"
-                onClick={close_add_form}
-              >
-                {t("common.cancel")}
-              </button>
-              <button
-                className="flex flex-1 items-center justify-center rounded-xl bg-[var(--mobile-accent)] py-2.5 text-[14px] font-medium text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
-                disabled={is_adding || !new_email.trim()}
-                type="button"
-                onClick={handle_add}
-              >
-                {t("common.add")}
-                {is_adding && <ButtonSpinner size="xs" />}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--mobile-bg-card)] py-3 text-[14px] font-medium text-[var(--mobile-accent)]"
-            type="button"
-            onClick={() => set_show_add_form(true)}
-          >
-            <PlusIcon className="h-4 w-4" />
-            {t("mail.block_sender")}
-          </button>
-        )}
+        <p className="px-1 pb-3 text-[13px] leading-5 text-[var(--mobile-text-muted)]">
+          {t("settings.blocked_senders_mode_description")}
+        </p>
+        <div className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-[var(--mobile-bg-card)] px-4 py-3">
+          <span className="text-[14px] text-[var(--mobile-text-primary)]">
+            {t("settings.block_default_mode")}
+          </span>
+          <BlockModeSelect
+            aria_label={t("settings.block_default_mode")}
+            class_name="w-40"
+            disabled={is_saving}
+            value={default_mode}
+            variant="option"
+            on_change={(mode) => void change_default_mode(mode)}
+          />
+        </div>
+        <button
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--mobile-bg-card)] py-3 text-[14px] font-medium text-[var(--mobile-accent)] disabled:opacity-50"
+          disabled={is_adding}
+          type="button"
+          onClick={() => void handle_add()}
+        >
+          <PlusIcon className="h-4 w-4" />
+          {t("mail.block_sender")}
+        </button>
       </div>
       {is_loading ? (
         <div className="flex items-center justify-center py-12">
@@ -253,6 +183,17 @@ export function BlockedSendersTab() {
                     {sender.email}
                   </p>
                 )}
+                {!sender.is_unreadable && (
+                  <div className="mt-2">
+                    <BlockModeSelect
+                      aria_label={t("settings.block_mode_label")}
+                      class_name="w-44"
+                      value={sender.mode}
+                      variant="status"
+                      on_change={(mode) => void change_entry_mode(sender, mode)}
+                    />
+                  </div>
+                )}
               </div>
               <button
                 className="text-[13px] text-[var(--mobile-accent)]"
@@ -263,6 +204,9 @@ export function BlockedSendersTab() {
               </button>
             </div>
           ))}
+          <p className="px-1 pt-1 pb-4 text-[13px] text-[var(--mobile-text-muted)]">
+            {t("settings.unblock_new_mail_only")}
+          </p>
         </div>
       )}
     </>

@@ -38,6 +38,7 @@ import {
 
 import { read_billing_interval } from "@/components/settings/billing/cancel_offer";
 import {
+  BILLING_UPDATED_EVENT,
   consume_payment_method_request,
   OPEN_PAYMENT_METHODS_EVENT,
 } from "@/lib/payment_action";
@@ -680,6 +681,18 @@ export function BillingSection() {
     window.addEventListener("focus", handle_focus);
 
     return () => window.removeEventListener("focus", handle_focus);
+  }, [load_data]);
+
+  useEffect(() => {
+    const handle_billing_updated = () => {
+      request_cache.invalidate("/payments/v1");
+      load_data();
+    };
+
+    window.addEventListener(BILLING_UPDATED_EVENT, handle_billing_updated);
+
+    return () =>
+      window.removeEventListener(BILLING_UPDATED_EVENT, handle_billing_updated);
   }, [load_data]);
 
   useEffect(() => {

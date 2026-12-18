@@ -64,9 +64,11 @@ export async function fetch_subscription_feed(
   if (!url) return null;
 
   try {
-    const response = await api_client.post<{ ics: string }>(FEED_RELAY_PATH, {
-      url,
-    });
+    const response = await api_client.post<{ ics: string }>(
+      FEED_RELAY_PATH,
+      { url },
+      { silent_statuses: [502] },
+    );
 
     return accept_feed(response.data?.ics);
   } catch {

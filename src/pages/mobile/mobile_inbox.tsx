@@ -102,6 +102,7 @@ import {
 } from "@/hooks/use_mail_stats";
 import { emit_mail_items_removed } from "@/hooks/mail_events";
 import { request_cache } from "@/services/api/request_cache";
+import { sorts_by_date_in_view } from "@/services/mail_sort/view_membership";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -124,6 +125,7 @@ import { scheduled_failure_message_key } from "@/components/scheduled/scheduled_
 import { use_sender_alias_backfill } from "@/hooks/use_sender_alias_backfill";
 import { use_auth } from "@/contexts/auth/use_auth_hook";
 import { is_spam_reportable } from "@/lib/utils";
+import { use_mail_date_groups } from "@/lib/mail_date_groups";
 
 type Mailbox =
   | "inbox"
@@ -397,11 +399,25 @@ function MobileInbox({
     [enrich_tags, filtered_unpinned],
   );
 
+  const date_groups = use_mail_date_groups(
+    enriched_unpinned,
+    preferences.show_date_headers === true &&
+      !is_scheduled_view &&
+      !is_snoozed_view &&
+      sorts_by_date_in_view(preferences.inbox_sort_field, current_view, {
+        categories_enabled: categories.enabled,
+      }),
+    {
+      oldest_first: preferences.inbox_sort_order === "oldest_first",
+      scope: `${current_view}|${categories.enabled ? categories.active_category : ""}`,
+    },
+  );
+
   const all_visible_emails = useMemo(() => {
     const pinned = enriched_pinned.length > 0 ? enriched_pinned : [];
 
-    return [...pinned, ...enriched_unpinned];
-  }, [enriched_pinned, enriched_unpinned]);
+    return [...pinned, ...date_groups.visible];
+  }, [enriched_pinned, date_groups.visible]);
 
   const eager_preload_ids = useMemo(
     () => eager_preload_candidates(all_visible_emails),
@@ -1595,7 +1611,9 @@ function MobileInbox({
         !drafts_error_visible && (
           <MobileEmailList
             key={list_scroll_key}
+            collapsed_date_groups={date_groups.collapsed}
             current_view={current_view}
+            date_groups={date_groups.groups}
             emails={enriched_unpinned}
             fill_reset_key={active_filter}
             scroll_key={categories.enabled ? list_scroll_key : undefined}
@@ -1664,6 +1682,7 @@ function MobileInbox({
                 ? undefined
                 : handle_snooze
             }
+            on_toggle_date_group={date_groups.toggle}
             on_toggle_read={
               is_drafts_view || is_scheduled_view
                 ? undefined

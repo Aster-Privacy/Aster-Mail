@@ -1,0 +1,25 @@
+<html><body><div id=s>start</div><script>
+const mode = location.hash.slice(1) || "element";
+let plays = 0;
+let sound = null;
+function mark(t) { document.title = t; }
+async function tick() {
+  plays += 1;
+  if (mode === "element") {
+    if (!sound) { sound = new Audio("aster_new_mail.mp3"); sound.volume = 0.8; }
+    sound.currentTime = 0;
+    sound.play().then(() => mark("PLAYED " + plays), (e) => mark("REJECTED " + e.name + " " + plays));
+  } else {
+    const ctx = new AudioContext();
+    const data = await (await fetch("aster_new_mail.mp3")).arrayBuffer();
+    const buffer = await ctx.decodeAudioData(data);
+    const node = ctx.createBufferSource();
+    node.buffer = buffer;
+    node.connect(ctx.destination);
+    node.start();
+    mark("CTX " + ctx.state + " " + plays);
+  }
+  if (plays < 4) setTimeout(() => tick().catch((e) => mark("ERROR " + e.name + " " + e.message)), 2500);
+}
+setTimeout(() => tick().catch((e) => mark("ERROR " + e.name + " " + e.message)), 500);
+</script></body></html>

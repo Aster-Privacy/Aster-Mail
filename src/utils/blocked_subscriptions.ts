@@ -18,6 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  domain_covers,
+  normalize_block_target,
+} from "@/services/blocking/block_target";
+
 export interface BlockedSenderEntry {
   email: string;
   is_domain: boolean;
@@ -33,16 +38,6 @@ export const EMPTY_BLOCKED_SENDER_INDEX: BlockedSenderIndex = {
   domains: new Set(),
 };
 
-function normalize_blocked_value(value: string): string {
-  return value.toLowerCase().trim();
-}
-
-function address_domain(address: string): string {
-  const at_index = address.lastIndexOf("@");
-
-  return at_index === -1 ? "" : address.slice(at_index + 1);
-}
-
 export function build_blocked_sender_index(
   blocked: BlockedSenderEntry[],
 ): BlockedSenderIndex {
@@ -50,14 +45,22 @@ export function build_blocked_sender_index(
   const domains = new Set<string>();
 
   for (const entry of blocked) {
-    const value = normalize_blocked_value(entry.email || "");
+    const raw = (entry.email || "").trim();
 
-    if (!value) continue;
+    if (!raw) continue;
 
-    if (entry.is_domain || !value.includes("@") || value.startsWith("@")) {
-      domains.add(value.replace(/^@/, ""));
+    const target = normalize_block_target(
+      entry.is_domain && !raw.startsWith("@") && raw.includes("@") === false
+        ? `@${raw}`
+        : raw,
+    );
+
+    if (!target) continue;
+
+    if (target.is_domain) {
+      domains.add(target.value);
     } else {
-      addresses.add(value);
+      addresses.add(target.value);
     }
   }
 
@@ -68,14 +71,16 @@ export function is_sender_in_blocked_index(
   sender_email: string,
   index: BlockedSenderIndex,
 ): boolean {
-  const address = normalize_blocked_value(sender_email || "");
+  const sender = normalize_block_target(sender_email || "");
 
-  if (!address) return false;
-  if (index.addresses.has(address)) return true;
+  if (!sender || sender.is_domain) return false;
+  if (index.addresses.has(sender.value)) return true;
 
-  const domain = address_domain(address);
+  for (const domain of index.domains) {
+    if (domain_covers(domain, sender.domain)) return true;
+  }
 
-  return domain !== "" && index.domains.has(domain);
+  return false;
 }
 
 export function without_blocked_senders<T extends { sender_email: string }>(

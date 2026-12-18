@@ -29,6 +29,7 @@ export type LogoFill = (typeof LOGO_FILL_STEPS)[number];
 export interface LogoLook {
   tone: LogoTone;
   fill: LogoFill;
+  tile: boolean;
 }
 
 const SAMPLE_SIZE = 32;
@@ -156,9 +157,34 @@ export function analyze_logo_pixels(
 ): LogoLook {
   const tile_fill = measure_logo_tile(data, width, height);
 
-  if (tile_fill !== null) return { tone: "none", fill: tile_fill };
+  if (tile_fill !== null) return { tone: "none", fill: tile_fill, tile: true };
 
-  return { tone: classify_logo_pixels(data), fill: 100 };
+  return { tone: classify_logo_pixels(data), fill: 100, tile: false };
+}
+
+export async function read_image_size(
+  blob: Blob,
+): Promise<{ width: number; height: number } | null> {
+  if (typeof createImageBitmap !== "function") return null;
+
+  try {
+    const bitmap = await createImageBitmap(blob);
+    const size = { width: bitmap.width, height: bitmap.height };
+
+    bitmap.close?.();
+
+    return size;
+  } catch {
+    return null;
+  }
+}
+
+export function sender_logo_class(look: LogoLook | null): string {
+  if (!look) return "";
+  if (look.tile) return look.fill > 100 ? `sender_logo_fill_${look.fill}` : "";
+  if (look.tone === "light") return "sender_logo_light";
+
+  return "sender_logo_plate";
 }
 
 export async function read_logo_look(blob: Blob): Promise<LogoLook | null> {

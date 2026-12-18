@@ -254,6 +254,10 @@ const REQUIRED_FOR_FEATURE: Record<string, RequiredFor> = {
     label_key: "settings.plan_required_for_primary_renames",
     icon: AtSymbolIcon,
   },
+  has_display_address: {
+    label_key: "settings.plan_required_for_display_address",
+    icon: AtSymbolIcon,
+  },
   has_sender_pinning: {
     label_key: "settings.plan_required_for_sender_pinning",
     icon: AtSymbolIcon,
@@ -1019,7 +1023,7 @@ export function UpgradeModal() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div
                   aria-label={t("settings.billing_term_heading")}
-                  className="aster_segmented"
+                  className="aster_segmented aster_segmented_neutral"
                   role="group"
                 >
                   {(["month", "year"] as const).map((period) => (

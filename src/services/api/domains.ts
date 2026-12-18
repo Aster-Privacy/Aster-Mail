@@ -704,10 +704,28 @@ export async function bulk_add_domain_addresses(
     }),
   );
 
-  return api_client.post<{ created: number; failed: number }>(
+  const created = await api_client.post<{ created: number; failed: number }>(
     `/addresses/v1/domains/${domain_id}/bulk-addresses`,
     { addresses, captcha_token },
   );
+
+  if (
+    created.data &&
+    !created.error &&
+    created.data.failed === 0 &&
+    created.data.created === items.length
+  ) {
+    const { remember_created_own_address } =
+      await import("@/services/crypto/own_address_memory");
+
+    for (const item of items) {
+      await remember_created_own_address(
+        `${item.local_part.toLowerCase().trim()}@${domain_name}`,
+      ).catch(() => undefined);
+    }
+  }
+
+  return created;
 }
 
 export async function add_domain_address(
@@ -759,10 +777,21 @@ export async function add_domain_address(
     request.profile_picture = profile_picture;
   }
 
-  return api_client.post<DomainAddress>(
+  const created = await api_client.post<DomainAddress>(
     `/addresses/v1/domains/${domain_id}/addresses`,
     request,
   );
+
+  if (created.data) {
+    const { remember_created_own_address } =
+      await import("@/services/crypto/own_address_memory");
+
+    await remember_created_own_address(
+      `${normalized_local_part}@${domain_name}`,
+    ).catch(() => undefined);
+  }
+
+  return created;
 }
 
 export async function update_domain_address(

@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { array_to_base64 } from "./base64";
+import { array_to_base64, base64_to_array } from "./base64";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 
@@ -26,6 +26,7 @@ export const MAX_LANE_REPLAY_ENTRIES = 1024;
 export const MAX_LANE_REPLAY_TOTAL_ENTRIES = 4096;
 export const MAX_LANE_REPLAY_SENDERS = 256;
 export const LANE_REPLAY_GLOBAL_FLOOR_KEY = "*";
+export const LANE_REPLAY_FUTURE_MS = 24 * 60 * 60 * 1000;
 
 export interface LaneReplayEntry {
   k: string;
@@ -41,7 +42,7 @@ export interface LaneReplayRecord {
 export type LaneReplayMap = Record<string, LaneReplayRecord>;
 
 export type LaneReplayClaim = {
-  freshness: "fresh" | "replayed";
+  freshness: "fresh" | "replayed" | "unknown";
   record: LaneReplayRecord;
   changed: boolean;
 };
@@ -66,11 +67,19 @@ async function short_digest(value: string): Promise<string> {
   return array_to_base64(digest.slice(0, DIGEST_BYTES));
 }
 
+function canonical_nonce(snonce: string): string {
+  try {
+    return array_to_base64(base64_to_array(snonce));
+  } catch {
+    return snonce;
+  }
+}
+
 export function lane_replay_key(
   conversation_id: string,
   snonce: string,
 ): Promise<string> {
-  return short_digest(`${conversation_id}\n${snonce}`);
+  return short_digest(`${conversation_id}\n${canonical_nonce(snonce)}`);
 }
 
 export function lane_replay_message(message_id: string): Promise<string> {
@@ -128,6 +137,22 @@ export function cap_lane_replay(record: LaneReplayRecord): LaneReplayRecord {
   };
 }
 
+function lane_replay_horizon(): number {
+  return Date.now() + LANE_REPLAY_FUTURE_MS;
+}
+
+export function settle_lane_replay_times(stored: unknown): LaneReplayRecord {
+  const record = normalize_lane_replay(stored);
+  const horizon = lane_replay_horizon();
+
+  return {
+    f: Math.min(record.f, horizon),
+    e: record.e.map((entry) =>
+      entry.t > horizon ? { k: entry.k, m: entry.m, t: horizon } : entry,
+    ),
+  };
+}
+
 export function merge_lane_replay(
   primary: unknown,
   secondary: unknown,
@@ -179,7 +204,7 @@ export function lane_replay_for_sender(
   return floor > record.f ? { f: floor, e: record.e } : record;
 }
 
-function recency(record: LaneReplayRecord): number {
+export function lane_replay_recency(record: LaneReplayRecord): number {
   return record.e.reduce((max, entry) => Math.max(max, entry.t), record.f);
 }
 
@@ -190,18 +215,22 @@ function holds_anything(record: LaneReplayRecord): boolean {
 export function bound_lane_replay(
   records: Map<string, LaneReplayRecord>,
   floor: number,
+  total = MAX_LANE_REPLAY_TOTAL_ENTRIES,
 ): { kept: Map<string, LaneReplayRecord>; floor: number } {
   let global = floor;
   const ranked = [...records.entries()].sort(
     (left, right) =>
-      recency(left[1]) - recency(right[1]) || compare_text(left[0], right[0]),
+      lane_replay_recency(left[1]) - lane_replay_recency(right[1]) ||
+      compare_text(left[0], right[0]),
   );
   const excess = ranked.length - MAX_LANE_REPLAY_SENDERS;
   const kept = new Map<string, LaneReplayRecord>();
 
   ranked.forEach(([sender, record], index) => {
     if (index < excess) {
-      if (holds_anything(record)) global = Math.max(global, recency(record), 1);
+      if (holds_anything(record)) {
+        global = Math.max(global, lane_replay_recency(record), 1);
+      }
     } else {
       kept.set(sender, record);
     }
@@ -213,7 +242,7 @@ export function bound_lane_replay(
     for (const entry of record.e) all.push([sender, entry]);
   }
 
-  if (all.length > MAX_LANE_REPLAY_TOTAL_ENTRIES) {
+  if (all.length > total) {
     const dropped = all
       .sort(
         (left, right) =>
@@ -222,7 +251,7 @@ export function bound_lane_replay(
           compare_text(left[1].k, right[1].k) ||
           compare_text(left[1].m, right[1].m),
       )
-      .slice(0, all.length - MAX_LANE_REPLAY_TOTAL_ENTRIES);
+      .slice(0, all.length - total);
     const raised = new Map<string, number>();
     const cut = new Map<string, Set<string>>();
 
@@ -258,12 +287,21 @@ export function merge_lane_replay_maps(
   for (const sender of new Set([...Object.keys(left), ...Object.keys(right)])) {
     if (!sender || sender === LANE_REPLAY_GLOBAL_FLOOR_KEY) continue;
 
-    records.set(sender, merge_lane_replay(left[sender], right[sender]));
+    records.set(
+      sender,
+      settle_lane_replay_times(merge_lane_replay(left[sender], right[sender])),
+    );
   }
 
   const { kept, floor } = bound_lane_replay(
     records,
-    Math.max(lane_replay_global_floor(left), lane_replay_global_floor(right)),
+    settle_lane_replay_times({
+      f: Math.max(
+        lane_replay_global_floor(left),
+        lane_replay_global_floor(right),
+      ),
+      e: [],
+    }).f,
   );
   const merged: LaneReplayMap = {};
 
@@ -280,7 +318,7 @@ export function claim_lane_replay(
   message: string,
   sent_at: number,
 ): LaneReplayClaim {
-  const record = normalize_lane_replay(stored);
+  const record = settle_lane_replay_times(stored);
   const prior = record.e.find((entry) => entry.k === key);
 
   if (prior) {
@@ -291,7 +329,11 @@ export function claim_lane_replay(
     };
   }
 
-  if (!is_count(sent_at) || (record.f > 0 && sent_at <= record.f)) {
+  if (!is_count(sent_at) || sent_at > lane_replay_horizon()) {
+    return { freshness: "unknown", record, changed: false };
+  }
+
+  if (record.f > 0 && sent_at <= record.f) {
     return { freshness: "replayed", record, changed: false };
   }
 

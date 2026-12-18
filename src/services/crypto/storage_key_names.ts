@@ -27,6 +27,7 @@ import {
   encrypted_move,
   encrypted_set,
   encrypted_set_if_absent,
+  encrypted_update,
   type EncryptedMoveOutcome,
 } from "./encrypted_storage";
 import {
@@ -35,10 +36,23 @@ import {
   on_vault_cleared,
 } from "./memory_key_store";
 import { on_account_keys_added } from "./account_key_events";
+import {
+  account_write_epoch,
+  account_write_refused,
+} from "./account_write_gate";
 import { array_to_base64, base64_to_array } from "./base64";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { ignore_error } from "@/lib/ignore_error";
+import {
+  forget_kept_contact_keys,
+  note_kept_contact_keys,
+} from "@/services/crypto/kept_contact_key_marker";
+import { vault_history_writable } from "@/services/crypto/vault_generation";
+import {
+  note_pending_contact_cleanup,
+  settle_pending_contact_cleanup,
+} from "@/services/crypto/pending_contact_cleanup";
 
 export const SENDER_HISTORY_PREFIX = "ratchet_sender_identity_history_";
 export const SENDER_HISTORY_SOURCE_PREFIX = "ratchet_sender_identity_source_";
@@ -53,6 +67,7 @@ export const LANE_SENDER_PIN_PREFIX = "ratchet_lane_sender_pin_";
 export const LANE_KEY_PIN_PREFIX = "ratchet_lane_key_pin_";
 export const LANE_SEEN_PREFIX = "ratchet_lane_seen_";
 export const BOOTSTRAP_SEEN_PREFIX = "ratchet_bootstrap_seen_";
+export const DELIVERY_LOG_PREFIX = "ratchet_delivery_log_";
 export const PIN_SPELLINGS_PREFIX = "ratchet_pin_spellings_";
 export const RATCHET_STATE_PREFIX = "ratchet_state_";
 export const RATCHET_PLAINTEXT_PREFIX = "ratchet_plaintext_";
@@ -60,8 +75,11 @@ export const RATCHET_SYNC_FLOOR_PREFIX = "ratchet_sync_floor_";
 export const RATCHET_SYNC_SEALED_PREFIX = "ratchet_sync_sealed_";
 export const PQ_RECONCILER_LIMITS_PREFIX = "pq_reconciler_limits_";
 export const SAFETY_NUMBER_VERIFIED_PREFIX = "safety_number_verified_";
+export const EXTERNAL_ROUTE_PREFIX = "ratchet_external_route_";
+export const HANDSHAKE_DOWNGRADE_PREFIX = "ratchet_handshake_downgrade_";
+export const OWN_ADDRESSES_PREFIX = "own_addresses_";
 
-const SCOPED_PREFIXES: readonly string[] = [
+export const CONTACT_KEY_PREFIXES: readonly string[] = [
   SENDER_HISTORY_PREFIX,
   SENDER_HISTORY_SOURCE_PREFIX,
   WEAK_BOOTSTRAP_FLOOR_PREFIX,
@@ -75,13 +93,25 @@ const SCOPED_PREFIXES: readonly string[] = [
   LANE_KEY_PIN_PREFIX,
   LANE_SEEN_PREFIX,
   BOOTSTRAP_SEEN_PREFIX,
+  DELIVERY_LOG_PREFIX,
   PIN_SPELLINGS_PREFIX,
+  RATCHET_SYNC_FLOOR_PREFIX,
+  SAFETY_NUMBER_VERIFIED_PREFIX,
+  EXTERNAL_ROUTE_PREFIX,
+  HANDSHAKE_DOWNGRADE_PREFIX,
+  OWN_ADDRESSES_PREFIX,
+];
+
+export const SESSION_DATA_PREFIXES: readonly string[] = [
   RATCHET_STATE_PREFIX,
   RATCHET_PLAINTEXT_PREFIX,
-  RATCHET_SYNC_FLOOR_PREFIX,
   RATCHET_SYNC_SEALED_PREFIX,
   PQ_RECONCILER_LIMITS_PREFIX,
-  SAFETY_NUMBER_VERIFIED_PREFIX,
+];
+
+const SCOPED_PREFIXES: readonly string[] = [
+  ...CONTACT_KEY_PREFIXES,
+  ...SESSION_DATA_PREFIXES,
 ];
 
 const ACCOUNT_EXACT_KEY_PREFIXES: readonly string[] = [
@@ -95,6 +125,8 @@ const CANONICAL_MARKER = "h2_";
 const OPAQUE_NAME = /^h[12]_[A-Za-z0-9_-]{43}$/;
 const ACCOUNT_SCOPED_BODY =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}_/i;
+const ACCOUNT_NAME_KEY =
+  /^storage_name_key_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SWEEP_YIELD_EVERY = 25;
 
 export type ScopedRead<T> =
@@ -108,6 +140,7 @@ export class StorageNamesUnavailableError extends Error {
 }
 
 const name_keys = new Map<string, Promise<CryptoKey>>();
+const created_name_keys = new Set<string>();
 const unscoped_name_keys = new Map<string, CryptoKey>();
 const swept_accounts = new Set<string>();
 const unreadable_entries = new Map<string, PlainEntry[]>();
@@ -146,6 +179,40 @@ function note_stored_name(name: string, present: boolean): void {
     .catch(() => {});
 }
 
+export function is_contact_key_entry(key: string): boolean {
+  if (key === NAME_KEY_ENTRY || ACCOUNT_NAME_KEY.test(key)) return true;
+
+  return CONTACT_KEY_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
+
+export function is_account_contact_key_entry(
+  key: string,
+  uid: string,
+): boolean {
+  if (key === name_key_entry(uid)) return true;
+
+  return CONTACT_KEY_PREFIXES.some((prefix) =>
+    key.startsWith(`${prefix}${uid}_`),
+  );
+}
+
+function has_tagged_contact_entries(names: Set<string>, uid: string): boolean {
+  for (const name of names) {
+    const prefix = CONTACT_KEY_PREFIXES.find((candidate) =>
+      name.startsWith(`${candidate}${uid}_`),
+    );
+
+    if (
+      prefix &&
+      OPAQUE_NAME.test(name.slice(prefix.length + uid.length + 1))
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function account_slot(uid: string | null): string {
   return uid ?? "";
 }
@@ -162,6 +229,30 @@ function plain_name(prefix: string, uid: string | null, rest: string): string {
   if (!uid) return `${prefix}${unscoped_separator(prefix)}${rest}`;
 
   return `${prefix}${uid}_${rest}`;
+}
+
+function owned_plain_name(
+  prefix: string,
+  uid: string | null,
+  owner: string | null,
+  rest: string,
+): string | null {
+  const name = plain_name(prefix, owner, rest);
+
+  return plain_rest_of(prefix, uid, name) === rest ? name : null;
+}
+
+function owned_plain_names(
+  prefix: string,
+  uid: string | null,
+  rest: string,
+  include_unscoped: boolean,
+): string[] {
+  const owners = uid && include_unscoped ? [uid, null] : [uid];
+
+  return owners
+    .map((owner) => owned_plain_name(prefix, uid, owner, rest))
+    .filter((name): name is string => name !== null);
 }
 
 function to_base64_url(bytes: Uint8Array): string {
@@ -221,11 +312,42 @@ async function read_name_key(
   return null;
 }
 
+export type ContactKeyState = "absent" | "readable" | "unreadable";
+
+export async function contact_key_state(uid: string): Promise<ContactKeyState> {
+  const wrap = await wrapping_key();
+
+  try {
+    if (await read_name_key(uid, wrap)) return "readable";
+  } catch (caught) {
+    if (caught instanceof StorageNamesUnavailableError) return "unreadable";
+    throw caught;
+  }
+
+  forget_stored_names();
+
+  return has_tagged_contact_entries(await stored_names(), uid)
+    ? "unreadable"
+    : "absent";
+}
+
+export async function contact_keys_unreadable(uid: string): Promise<boolean> {
+  return (await contact_key_state(uid)) === "unreadable";
+}
+
+export function name_key_created_here(uid: string): boolean {
+  return created_name_keys.has(uid);
+}
+
 async function load_or_create_name_key(uid: string | null): Promise<CryptoKey> {
   const wrap = await wrapping_key();
   const existing = await read_name_key(uid, wrap);
 
-  if (existing) return existing;
+  if (existing) {
+    if (uid) note_kept_contact_keys(uid);
+
+    return existing;
+  }
 
   let candidate: string | null = null;
 
@@ -233,6 +355,14 @@ async function load_or_create_name_key(uid: string | null): Promise<CryptoKey> {
     const unscoped = await encrypted_get<string>(name_key_entry(null), wrap);
 
     if (typeof unscoped === "string") candidate = unscoped;
+  }
+
+  if (!candidate && uid) {
+    forget_stored_names();
+    if (has_tagged_contact_entries(await stored_names(), uid)) {
+      throw new StorageNamesUnavailableError();
+    }
+    created_name_keys.add(uid);
   }
 
   if (!candidate) {
@@ -248,6 +378,11 @@ async function load_or_create_name_key(uid: string | null): Promise<CryptoKey> {
   const settled = await read_name_key(uid, wrap);
 
   if (!settled) throw new StorageNamesUnavailableError();
+  if (uid && created_name_keys.has(uid)) {
+    note_kept_contact_keys(uid, { unproven: !vault_history_writable(uid) });
+  } else if (uid) {
+    note_kept_contact_keys(uid);
+  }
 
   return settled;
 }
@@ -322,26 +457,34 @@ export async function canonical_storage_name(
   return uid ? `${prefix}${uid}_${tag}` : `${prefix}${tag}`;
 }
 
+export async function legacy_opaque_names(
+  prefix: string,
+  uid: string | null,
+  rest: string,
+  storage_key: CryptoKey,
+): Promise<string[]> {
+  const names = [await scoped_storage_name(prefix, uid, rest)];
+  const unscoped = await unscoped_storage_name(prefix, uid, rest, storage_key);
+
+  if (unscoped) names.push(unscoped);
+
+  return names;
+}
+
 export async function legacy_storage_names(
   prefix: string,
   uid: string | null,
   rest: string,
   storage_key: CryptoKey,
 ): Promise<string[]> {
-  const names = [
-    await scoped_storage_name(prefix, uid, rest),
-    plain_name(prefix, uid, rest),
-  ];
+  const [scoped, ...unscoped] = await legacy_opaque_names(
+    prefix,
+    uid,
+    rest,
+    storage_key,
+  );
 
-  if (!uid) return names;
-
-  names.push(plain_name(prefix, null, rest));
-
-  const unscoped = await unscoped_storage_name(prefix, uid, rest, storage_key);
-
-  if (unscoped) names.push(unscoped);
-
-  return names;
+  return [scoped, ...owned_plain_names(prefix, uid, rest, true), ...unscoped];
 }
 
 export async function legacy_opaque_starts(
@@ -447,11 +590,9 @@ async function earlier_names(
   storage_key: CryptoKey,
   include_unscoped: boolean,
 ): Promise<string[]> {
-  const names = [plain_name(prefix, uid, rest)];
+  const names = owned_plain_names(prefix, uid, rest, include_unscoped);
 
   if (!uid || !include_unscoped) return names;
-
-  names.push(plain_name(prefix, null, rest));
 
   try {
     const stored = await encrypted_get<string>(
@@ -480,11 +621,10 @@ export async function scoped_get<T>(
 ): Promise<T | null> {
   const name = await scoped_storage_name(prefix, uid, rest);
   const value = await encrypted_get<T>(name, storage_key);
-  const adopted = await encrypted_move(
-    plain_name(prefix, uid, rest),
-    name,
-    storage_key,
-  );
+  const plain = owned_plain_name(prefix, uid, uid, rest);
+  const adopted = plain
+    ? await encrypted_move(plain, name, storage_key)
+    : "missing";
 
   if (adopted === "moved") return encrypted_get<T>(name, storage_key);
   if (value !== null) return value;
@@ -499,7 +639,7 @@ export async function scoped_get<T>(
           storage_key,
           options.include_unscoped !== false,
         )
-      ).slice(1);
+      ).filter((candidate) => candidate !== plain);
 
   for (const candidate of candidates) {
     const outcome = await encrypted_move(candidate, name, storage_key);
@@ -568,11 +708,30 @@ export async function scoped_set(
   rest: string,
   value: unknown,
   storage_key: CryptoKey,
+  since: number = account_write_epoch(),
 ): Promise<void> {
+  if (account_write_refused(uid, since)) return;
+
   const name = await scoped_storage_name(prefix, uid, rest);
 
-  await encrypted_set(name, value, storage_key);
-  note_stored_name(name, true);
+  await encrypted_set(name, value, storage_key, since);
+  if (!account_write_refused(uid, since)) note_stored_name(name, true);
+}
+
+export async function scoped_update<T>(
+  prefix: string,
+  uid: string | null,
+  rest: string,
+  build: (current: T | null) => unknown,
+  storage_key: CryptoKey,
+  since: number = account_write_epoch(),
+): Promise<void> {
+  if (account_write_refused(uid, since)) return;
+
+  const name = await scoped_storage_name(prefix, uid, rest);
+
+  await encrypted_update<T>(name, build, storage_key, since);
+  if (!account_write_refused(uid, since)) note_stored_name(name, true);
 }
 
 export async function scoped_delete(
@@ -581,16 +740,30 @@ export async function scoped_delete(
   rest: string,
   options: { include_unscoped?: boolean } = {},
 ): Promise<void> {
-  await encrypted_delete(plain_name(prefix, uid, rest));
-
-  if (uid && options.include_unscoped) {
-    await encrypted_delete(plain_name(prefix, null, rest));
+  for (const plain of owned_plain_names(
+    prefix,
+    uid,
+    rest,
+    options.include_unscoped === true,
+  )) {
+    await encrypted_delete(plain);
   }
 
   await encrypted_delete(await scoped_storage_name(prefix, uid, rest));
 }
 
-export async function delete_account_storage(uid: string): Promise<number> {
+export async function stored_contact_key_owners(): Promise<string[]> {
+  const keys = await encrypted_list_keys();
+
+  return keys
+    .filter((key) => ACCOUNT_NAME_KEY.test(key))
+    .map((key) => key.slice(NAME_KEY_ENTRY.length + 1));
+}
+
+export async function delete_account_storage(
+  uid: string,
+  options: { erase_contact_keys?: boolean } = {},
+): Promise<number> {
   if (!uid) return 0;
 
   name_keys.delete(uid);
@@ -599,15 +772,34 @@ export async function delete_account_storage(uid: string): Promise<number> {
   unreadable_entries.delete(uid);
   forget_stored_names();
 
-  const scoped = SCOPED_PREFIXES.map((prefix) => `${prefix}${uid}_`);
-  const exact = new Set([
-    ...ACCOUNT_EXACT_KEY_PREFIXES.map((prefix) => `${prefix}${uid}`),
-    name_key_entry(uid),
-  ]);
-
-  return encrypted_delete_where(
-    (key) => exact.has(key) || scoped.some((start) => key.startsWith(start)),
+  const prefixes = options.erase_contact_keys
+    ? SCOPED_PREFIXES
+    : SESSION_DATA_PREFIXES;
+  const scoped = prefixes.map((prefix) => `${prefix}${uid}_`);
+  const exact = new Set(
+    ACCOUNT_EXACT_KEY_PREFIXES.map((prefix) => `${prefix}${uid}`),
   );
+
+  if (options.erase_contact_keys) exact.add(name_key_entry(uid));
+
+  let deleted: number;
+
+  try {
+    deleted = await encrypted_delete_where(
+      (key) => exact.has(key) || scoped.some((start) => key.startsWith(start)),
+    );
+  } catch (caught) {
+    note_pending_contact_cleanup(uid, options.erase_contact_keys === true);
+    throw caught;
+  }
+
+  settle_pending_contact_cleanup(uid, options.erase_contact_keys === true);
+  if (options.erase_contact_keys) {
+    forget_kept_contact_keys(uid);
+    created_name_keys.delete(uid);
+  }
+
+  return deleted;
 }
 
 export async function delete_scoped_entries(
@@ -764,6 +956,7 @@ export function schedule_storage_name_migration(): void {
 
 export function reset_storage_name_state(): void {
   name_keys.clear();
+  created_name_keys.clear();
   unscoped_name_keys.clear();
   swept_accounts.clear();
   unreadable_entries.clear();

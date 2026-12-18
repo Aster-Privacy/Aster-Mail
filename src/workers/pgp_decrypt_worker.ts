@@ -19,16 +19,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { user_facing_error } from "@/utils/user_facing_error";
+
 import "@/services/crypto/openpgp_limits";
 import type { PrivateKey } from "openpgp";
-
 import type { sender_verification_status } from "@/services/crypto/key_manager_pgp_messages";
 
 import {
   decrypt_message_verifiable_with_any_key,
   decrypt_message_with_any_key,
   type verifiable_decrypted_message,
-} from "@/services/crypto/key_manager_pgp";
+} from "@/services/crypto/key_manager_pgp_messages";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 
 export type pgp_decrypt_worker_request =

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_session_handle } from "@/services/crypto/session_secret";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { ignore_error } from "@/lib/ignore_error";
@@ -443,7 +444,13 @@ async function confirm_passphrase_opens_vault(
 
   const { decrypt_vault } = await import("@/services/crypto/key_manager");
 
-  await decrypt_vault(vault.encrypted_vault, vault.vault_nonce, passphrase);
+  await decrypt_vault(
+    vault.encrypted_vault,
+    vault.vault_nonce,
+    passphrase,
+    undefined,
+    false,
+  );
 }
 
 export interface DevicePairingResult {
@@ -704,7 +711,9 @@ export async function restore_device_passphrase(
   account_id: string,
   passphrase: string,
 ): Promise<boolean> {
-  if (!is_tauri() || !passphrase) return false;
+  if (!is_tauri() || !passphrase || is_session_handle(passphrase)) {
+    return false;
+  }
 
   try {
     const device_id = await account_device_id(account_id);

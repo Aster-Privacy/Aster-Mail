@@ -44,10 +44,12 @@ import { use_mobile_mail_detail } from "./use_mobile_mail_detail";
 
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
 import { MobileHeader } from "@/components/mobile/mobile_header";
+import { invite_sender_proof } from "@/components/email/shared/sender_identity_carry";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
 import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
 import { use_email_extraction } from "@/components/email/hooks/use_email_extraction";
 import { Skeleton } from "@/components/ui/skeleton";
+import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { safe_sender_name } from "@/lib/sender_trust_store";
 import { has_remote_content_grant } from "@/lib/remote_content_grants";
@@ -67,7 +69,8 @@ import {
   use_phishing_reported,
 } from "@/components/email/viewer_shared/report_phishing";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
-import { is_spam_reportable } from "@/lib/utils";
+import { has_sender_identity_doubt, is_spam_reportable } from "@/lib/utils";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 function open_image_loading_settings() {
   open_settings_target({ section: "behavior" });
@@ -122,11 +125,6 @@ function MobileMailDetail() {
     set_show_toolbar_customizer,
     subject_expanded,
     set_subject_expanded,
-    show_block_confirm,
-    set_show_block_confirm,
-    blocking_sender,
-    block_target,
-    set_block_target,
     show_snooze_sheet,
     set_show_snooze_sheet,
     set_snooze_target_id,
@@ -169,7 +167,6 @@ function MobileMailDetail() {
     handle_menu_reply_all,
     handle_menu_forward,
     handle_copy_message_id,
-    handle_block_sender,
     handle_snooze,
     handle_load_external_content,
     handle_touch_start,
@@ -190,6 +187,7 @@ function MobileMailDetail() {
     system_origin:
       detail.mail_item?.system_origin ?? detail.email?.system_origin,
     is_external: detail.mail_item?.is_external ?? detail.email?.is_external,
+    sender_identity: detail.email?.sender_identity,
   });
   const can_toggle_spam = !!detail.mail_item?.is_spam || open_mail_reportable;
   const menu_is_reportable =
@@ -372,6 +370,7 @@ function MobileMailDetail() {
           has_attachment={email.has_attachment}
           html_content={email.html_content}
           sender_email={email.sender_email}
+          {...invite_sender_proof(display_messages, email)}
         />
 
         <Island className="mx-3 mt-1 mb-6 overflow-hidden">
@@ -420,6 +419,7 @@ function MobileMailDetail() {
                 is_expanded={expanded_ids.has(msg.id)}
                 is_own_message={
                   (msg.item_type === "sent" || msg.is_external === false) &&
+                  !has_sender_identity_doubt(msg) &&
                   msg.sender_email.toLowerCase() ===
                     detail.current_user_email?.toLowerCase()
                 }
@@ -502,17 +502,18 @@ function MobileMailDetail() {
         on_archive={is_archived ? handle_archive : handle_menu_archive}
         on_block={() => {
           if (menu_message) {
-            set_block_target({
+            void open_block_sender_dialog({
               email: menu_message.sender_email,
               name:
                 safe_sender_name(
                   menu_message.sender_name,
                   menu_message.sender_email,
                 ) || menu_message.sender_email,
+              system_origin: menu_message.system_origin,
+              is_external: menu_message.is_external,
             });
           }
           set_menu_message(null);
-          setTimeout(() => set_show_block_confirm(true), 100);
         }}
         on_close={() => set_menu_message(null)}
         on_copy_id={handle_copy_message_id}
@@ -631,23 +632,6 @@ function MobileMailDetail() {
 
       <ConfirmationModal
         cancel_text={detail.t("common.cancel")}
-        confirm_text={
-          blocking_sender ? detail.t("mail.blocking") : detail.t("mail.block")
-        }
-        is_open={show_block_confirm}
-        message={detail.t("mail.block_sender_confirm_message", {
-          email: block_target?.email || "",
-        })}
-        on_cancel={() => {
-          set_show_block_confirm(false);
-          set_block_target(null);
-        }}
-        on_confirm={handle_block_sender}
-        title={detail.t("mail.block_sender")}
-        variant="danger"
-      />
-      <ConfirmationModal
-        cancel_text={detail.t("common.cancel")}
         confirm_text={detail.t("mail.delete_permanently")}
         is_open={show_delete_confirm}
         message={detail.t("mail.delete_email_confirmation")}
@@ -661,7 +645,7 @@ function MobileMailDetail() {
   );
 
   return (
-    <SenderLogoBoundary allowed={!detail.mail_item?.is_spam}>
+    <SenderLogoBoundary allowed={sender_logo_auth_ok(detail.mail_item)}>
       {detail_content}
     </SenderLogoBoundary>
   );

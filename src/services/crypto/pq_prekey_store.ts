@@ -302,9 +302,9 @@ async function upload_pq_secrets_bulk(
 
   const sealer = await load_prekey_sealer();
 
-  if (!sealer) return;
-
-  await post_pq_secrets_bulk(items, sealer);
+  if (!sealer || !(await post_pq_secrets_bulk(items, sealer))) {
+    throw new Error("pq_secret_upload_failed");
+  }
 }
 
 async function post_pq_secrets_bulk(

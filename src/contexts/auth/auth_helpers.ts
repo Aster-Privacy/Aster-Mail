@@ -44,6 +44,7 @@ import { clear_attachment_keys } from "@/services/crypto/inbound_attachment_keys
 import { clear_unreadable_attachment_rows } from "@/services/crypto/attachment_crypto";
 import { clear_all_ratchet_states } from "@/services/crypto/ratchet_state_store";
 import { clear_preferred_sender_local } from "@/lib/preferred_sender";
+import { clear_display_address_local } from "@/lib/display_address_preference";
 import { clear_search_index } from "@/hooks/use_search";
 import { clear_never_correct_terms } from "@/services/search/spelling";
 import { clear_undo_send_state } from "@/hooks/use_undo_send";
@@ -94,6 +95,7 @@ function search_snapshots_to_clear(
 
 export async function clear_account_scoped_caches(
   snapshots: SnapshotClearScope = "none",
+  signed_out_account_id?: string,
 ): Promise<void> {
   const search_snapshots = search_snapshots_to_clear(snapshots);
 
@@ -128,12 +130,13 @@ export async function clear_account_scoped_caches(
   clear_never_correct_terms();
   clear_recovery_email_cache();
   clear_preferred_sender_local();
+  clear_display_address_local();
   clear_preferences_cache();
   clear_category_index_memory();
   reset_opened_mail_scope();
   clear_own_mail_mutations();
   reset_unseen_reactions();
-  clear_undo_send_state();
+  const undo_sends_kept = clear_undo_send_state(signed_out_account_id);
   clear_sender_aliases_cache();
   clear_persisted_draft_deletes();
   clear_drafts_cache();
@@ -159,6 +162,7 @@ export async function clear_account_scoped_caches(
     mail_cache_cleared,
     calendar_cache_cleared,
     search_index_cleared,
+    undo_sends_kept,
     clear_all_ratchet_states(),
   ]);
 }

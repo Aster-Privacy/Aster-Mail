@@ -372,7 +372,16 @@ describe("recipient pin on an endorsed rotation", () => {
     await seed_pin(OLD_KEY);
 
     expect(
-      await check_and_pin_identity(SENDER, NEW_KEY, true, false, true),
+      await check_and_pin_identity(
+        SENDER,
+        NEW_KEY,
+        true,
+        false,
+        true,
+        null,
+        false,
+        Date.now() + 1000,
+      ),
     ).toBe("rotated");
     expect(get_peer_identity_event(SENDER)?.event).toBe("rotated");
     expect(await check_sender_identity_continuity(SENDER, NEW_KEY)).toBe(

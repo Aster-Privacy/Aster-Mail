@@ -23,6 +23,11 @@ import type { EncryptedVault } from "@/services/crypto/key_manager";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
+vi.mock(
+  "@/services/crypto/own_address_lookup",
+  () => import("@/tests/own_address_lookup_stub"),
+);
+
 const h = vi.hoisted(() => ({
   vault: null as unknown,
   bundle: null as unknown,
@@ -118,6 +123,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
+  get_authenticated_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_sender_key: vi.fn(async () => null),
   set_cached_ratchet_plaintext: vi.fn(async () => {}),

@@ -19,14 +19,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Family2faDialogView } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { use_auth } from "@/contexts/auth/use_auth_hook";
 import { ignore_error } from "@/lib/ignore_error";
 import { FAMILY_2FA_EVENT } from "@/services/api/client/helpers";
+import { strip_account_prefix } from "@/lib/account_index_url";
+import { set_pending_settings_anchor } from "@/lib/settings_anchor";
+import { SETTINGS_ANCHORS } from "@/lib/settings_links";
 
-const SECURITY_SETTINGS_PATH = "/settings/security";
+export const SECURITY_SETTINGS_PATH = "/settings/security";
+
+export function is_security_settings_path(pathname: string): boolean {
+  const path = strip_account_prefix(pathname).replace(/\/+$/, "");
+
+  return path === SECURITY_SETTINGS_PATH;
+}
 
 export function Family2faDialog() {
   const { t } = use_i18n();
@@ -34,9 +44,16 @@ export function Family2faDialog() {
   const [is_visible, set_is_visible] = useState(false);
   const [is_busy, set_is_busy] = useState(false);
   const is_signing_out = useRef(false);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const on_security_settings = is_security_settings_path(pathname);
+  const on_security_settings_ref = useRef(on_security_settings);
+
+  on_security_settings_ref.current = on_security_settings;
 
   const handle_required = useCallback(() => {
     if (is_signing_out.current) return;
+    if (on_security_settings_ref.current) return;
     set_is_visible(true);
   }, []);
 
@@ -56,14 +73,17 @@ export function Family2faDialog() {
     }
   }, [is_authenticated]);
 
+  useEffect(() => {
+    if (on_security_settings) set_is_visible(false);
+  }, [on_security_settings]);
+
   const handle_turn_on = () => {
-    if (window.location.pathname === SECURITY_SETTINGS_PATH) {
-      set_is_visible(false);
+    set_is_visible(false);
 
-      return;
-    }
+    if (on_security_settings) return;
 
-    window.location.assign(SECURITY_SETTINGS_PATH);
+    set_pending_settings_anchor(SETTINGS_ANCHORS.two_factor);
+    navigate(SECURITY_SETTINGS_PATH);
   };
 
   const handle_sign_out = async () => {

@@ -53,6 +53,16 @@ export function normalize_rescue_code(input: string): string | null {
   return value;
 }
 
+export type RescueCodeProblem = "incomplete" | "invalid";
+
+export function rescue_code_problem(input: string): RescueCodeProblem | null {
+  const value = input.toUpperCase().replace(/[\s-]/g, "");
+
+  if (value.length < RESCUE_CODE_LENGTH) return "incomplete";
+
+  return normalize_rescue_code(value) ? null : "invalid";
+}
+
 export function format_rescue_code(code: string): string {
   const groups: string[] = [];
 

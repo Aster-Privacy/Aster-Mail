@@ -18,17 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useState } from "react";
-
 import {
   use_sender_aliases,
   type SenderOption,
 } from "@/hooks/use_sender_aliases";
-import {
-  get_preferred_sender_id,
-  subscribe_preferred_sender,
-  sender_id_matches,
-} from "@/lib/preferred_sender";
+import { sender_id_matches } from "@/lib/preferred_sender";
+import { use_display_sender_id } from "@/lib/display_address_preference";
 
 export interface PrimaryIdentity {
   email: string;
@@ -45,19 +40,32 @@ const PRIMARY_IDENTITY_TYPES: ReadonlySet<SenderOption["type"]> = new Set([
 
 export function resolve_primary_identity(
   sender_options: SenderOption[],
-  preferred_sender_id: string | null,
+  display_sender_id: string | null,
   account_email: string,
 ): PrimaryIdentity {
-  const fallback =
-    sender_options.find((o) => o.type === "primary") ??
-    sender_options[0] ??
-    null;
+  const primary_option = sender_options.find((o) => o.type === "primary");
+  const belongs_to_account =
+    !account_email ||
+    !primary_option ||
+    primary_option.email.trim().toLowerCase() ===
+      account_email.trim().toLowerCase();
+
+  if (!belongs_to_account) {
+    return {
+      email: account_email,
+      display_name: undefined,
+      sender_option: null,
+      is_custom: false,
+    };
+  }
+
+  const fallback = primary_option ?? sender_options[0] ?? null;
 
   const chosen =
-    preferred_sender_id !== null
+    display_sender_id !== null
       ? (sender_options.find(
           (o) =>
-            sender_id_matches(o.id, preferred_sender_id) &&
+            sender_id_matches(o.id, display_sender_id) &&
             o.is_enabled &&
             PRIMARY_IDENTITY_TYPES.has(o.type),
         ) ?? null)
@@ -84,13 +92,7 @@ export function resolve_primary_identity(
 
 export function use_primary_identity(account_email: string): PrimaryIdentity {
   const { sender_options } = use_sender_aliases();
-  const [preferred_id, set_preferred_id] = useState<string | null>(() =>
-    get_preferred_sender_id(),
-  );
+  const display_id = use_display_sender_id();
 
-  useEffect(() => {
-    return subscribe_preferred_sender((id) => set_preferred_id(id));
-  }, []);
-
-  return resolve_primary_identity(sender_options, preferred_id, account_email);
+  return resolve_primary_identity(sender_options, display_id, account_email);
 }

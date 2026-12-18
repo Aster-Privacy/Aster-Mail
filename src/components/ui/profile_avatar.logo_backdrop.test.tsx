@@ -32,6 +32,7 @@ const contact_photo =
   vi.fn<(email: string | null | undefined) => string | null>();
 const favicon_tone = vi.fn<(domain: string) => LogoTone | null>();
 const favicon_fill = vi.fn<(domain: string) => LogoFill>();
+const favicon_tile = vi.fn<(domain: string) => boolean>();
 
 vi.mock("@/contexts/auth_context", () => ({
   use_auth: () => ({ user: { email: "me@astermail.org" } }),
@@ -50,7 +51,9 @@ vi.mock("@/hooks/use_favicon_src", () => ({
   use_favicon_look: (domain: string) => {
     const tone = favicon_tone(domain);
 
-    return tone === null ? null : { tone, fill: favicon_fill(domain) };
+    return tone === null
+      ? null
+      : { tone, fill: favicon_fill(domain), tile: favicon_tile(domain) };
   },
   store_favicon_if_api_url: () => undefined,
 }));
@@ -62,7 +65,7 @@ vi.mock("@/hooks/use_contact_photo", () => ({
 const { ProfileAvatar } = await import("./profile_avatar");
 
 const PHOTO = "data:image/png;base64,AAAA";
-const LIGHT_BACKDROP = "rgb(1, 2, 3)";
+const PLATE_BACKDROP = "rgb(1, 2, 3)";
 const DARK_BACKDROP = "rgb(4, 5, 6)";
 
 function logo_backdrop_rules(): string {
@@ -73,12 +76,12 @@ function logo_backdrop_rules(): string {
 
   return Array.from(
     css.matchAll(
-      /^[^{}\n]*\.sender_logo_(?:dark|light|fill_\d+)[^{}]*\{[^}]*\}/gm,
+      /^[^{}\n]*\.sender_logo_(?:plate|light|fill_\d+)[^{}]*\{[^}]*\}/gm,
     ),
     (match) => match[0],
   )
     .join("\n")
-    .replace("var(--avatar-logo-light-bg)", LIGHT_BACKDROP)
+    .replace("var(--avatar-logo-plate-bg)", PLATE_BACKDROP)
     .replace("var(--avatar-logo-dark-bg)", DARK_BACKDROP);
 }
 
@@ -149,6 +152,8 @@ describe("ProfileAvatar logo backdrop", () => {
     favicon_tone.mockReturnValue(null);
     favicon_fill.mockReset();
     favicon_fill.mockReturnValue(100);
+    favicon_tile.mockReset();
+    favicon_tile.mockReturnValue(false);
     style = document.createElement("style");
     style.textContent = logo_backdrop_rules();
     document.head.appendChild(style);
@@ -161,7 +166,7 @@ describe("ProfileAvatar logo backdrop", () => {
     unmount();
   });
 
-  it("puts a light backdrop behind a dark transparent logo only in the dark theme", () => {
+  it("puts a transparent logo on a neutral plate in both themes", () => {
     const avatar = render_logo("dark");
 
     expect(avatar.querySelector("img")?.getAttribute("src")).toBe(
@@ -169,13 +174,21 @@ describe("ProfileAvatar logo backdrop", () => {
     );
     unmount();
 
-    const dark = backdrop_in("dark", "dark");
-    const light = backdrop_in("light", "dark");
+    for (const tone of ["dark", "none"] as const) {
+      for (const theme of ["light", "dark"] as const) {
+        const result = backdrop_in(theme, tone);
 
-    expect(dark.class_name).toContain("sender_logo_dark");
-    expect(dark.backdrop).toBe(LIGHT_BACKDROP);
-    expect(light.class_name).toContain("sender_logo_dark");
-    expect([LIGHT_BACKDROP, DARK_BACKDROP]).not.toContain(light.backdrop);
+        expect(result.class_name).toContain("sender_logo_plate");
+        expect(result.backdrop).toBe(PLATE_BACKDROP);
+      }
+    }
+  });
+
+  it("pads a logo on the plate so it does not touch the edge", () => {
+    const avatar = render_logo("dark");
+    const image = avatar.querySelector("img") as HTMLImageElement;
+
+    expect(getComputedStyle(image).padding).toBe("12%");
   });
 
   it("puts a dark backdrop behind a light transparent logo only in the light theme", () => {
@@ -185,7 +198,7 @@ describe("ProfileAvatar logo backdrop", () => {
     expect(light.class_name).toContain("sender_logo_light");
     expect(light.backdrop).toBe(DARK_BACKDROP);
     expect(dark.class_name).toContain("sender_logo_light");
-    expect([LIGHT_BACKDROP, DARK_BACKDROP]).not.toContain(dark.backdrop);
+    expect([PLATE_BACKDROP, DARK_BACKDROP]).not.toContain(dark.backdrop);
   });
 
   it("keeps the caller's class next to the tone class", () => {
@@ -200,17 +213,19 @@ describe("ProfileAvatar logo backdrop", () => {
       />,
     );
 
-    expect(avatar.classList.contains("sender_logo_dark")).toBe(true);
+    expect(avatar.classList.contains("sender_logo_plate")).toBe(true);
     expect(avatar.classList.contains("mt-1")).toBe(true);
   });
 
-  it("leaves opaque, unreadable and not yet analysed logos alone", () => {
+  it("leaves full tiles and not yet analysed logos alone", () => {
+    favicon_tile.mockReturnValue(true);
+
     for (const tone of ["none", null] as const) {
       for (const theme of ["light", "dark"] as const) {
         const result = backdrop_in(theme, tone);
 
         expect(result.class_name).not.toMatch(/sender_logo_/);
-        expect([LIGHT_BACKDROP, DARK_BACKDROP]).not.toContain(result.backdrop);
+        expect([PLATE_BACKDROP, DARK_BACKDROP]).not.toContain(result.backdrop);
       }
     }
   });
@@ -279,6 +294,7 @@ describe("ProfileAvatar logo backdrop", () => {
 
   it("scales a padded opaque tile to fill the circle with no backdrop in either theme", () => {
     favicon_fill.mockReturnValue(120);
+    favicon_tile.mockReturnValue(true);
 
     for (const theme of ["light", "dark"] as const) {
       document.documentElement.classList.toggle("dark", theme === "dark");
@@ -286,10 +302,10 @@ describe("ProfileAvatar logo backdrop", () => {
       const image = avatar.querySelector("img") as HTMLImageElement;
 
       expect(avatar.classList.contains("sender_logo_fill_120")).toBe(true);
-      expect(avatar.className).not.toMatch(/sender_logo_(?:dark|light)/);
+      expect(avatar.className).not.toMatch(/sender_logo_(?:plate|light)/);
       expect(getComputedStyle(image).transform).toBe("scale(1.2)");
       expect(getComputedStyle(image).padding).toBe("");
-      expect([LIGHT_BACKDROP, DARK_BACKDROP]).not.toContain(
+      expect([PLATE_BACKDROP, DARK_BACKDROP]).not.toContain(
         getComputedStyle(avatar).backgroundColor,
       );
       unmount();
@@ -308,6 +324,7 @@ describe("ProfileAvatar logo backdrop", () => {
   });
 
   it("does not scale an edge-to-edge logo", () => {
+    favicon_tile.mockReturnValue(true);
     const avatar = render_logo("none");
 
     expect(avatar.className).not.toMatch(/sender_logo_/);

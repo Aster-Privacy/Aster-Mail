@@ -32,7 +32,7 @@ import { base64_to_array } from "./base64";
 import { owner_signing_key } from "./handshake_keys/bundle_signing";
 import {
   sign_cleartext,
-  verify_prekey_signature,
+  verify_prekey_signature_time,
 } from "./key_manager_pgp_signing";
 import { get_passphrase_from_memory } from "./memory_key_store";
 import {
@@ -76,6 +76,35 @@ export async function sign_entry_owner(
 export interface EntryOwnerVerdict {
   status: OwnerKeyPinStatus;
   owner_public_key: string;
+  signed_at: number | null;
+}
+
+async function entry_owner_signature_time(
+  pin_id: string,
+  entry: EntryKeys & { owner_signature?: string | null },
+  owner_public_key: string,
+): Promise<number | null> {
+  if (!entry.owner_signature) return null;
+
+  let armored: string;
+
+  try {
+    armored = new TextDecoder().decode(base64_to_array(entry.owner_signature));
+  } catch {
+    return null;
+  }
+
+  for (const form of address_entry_forms(pin_id)) {
+    const signed_at = await verify_prekey_signature_time(
+      address_owner_binding_text(form, entry),
+      armored,
+      owner_public_key,
+    );
+
+    if (signed_at !== null) return signed_at;
+  }
+
+  return null;
 }
 
 export async function is_entry_signed_by_owner(
@@ -83,29 +112,9 @@ export async function is_entry_signed_by_owner(
   entry: EntryKeys & { owner_signature?: string | null },
   owner_public_key: string,
 ): Promise<boolean> {
-  if (!entry.owner_signature) return false;
-
-  let armored: string;
-
-  try {
-    armored = new TextDecoder().decode(base64_to_array(entry.owner_signature));
-  } catch {
-    return false;
-  }
-
-  for (const form of address_entry_forms(pin_id)) {
-    if (
-      await verify_prekey_signature(
-        address_owner_binding_text(form, entry),
-        armored,
-        owner_public_key,
-      )
-    ) {
-      return true;
-    }
-  }
-
-  return false;
+  return (
+    (await entry_owner_signature_time(pin_id, entry, owner_public_key)) !== null
+  );
 }
 
 export async function verify_entry_owner(
@@ -119,9 +128,14 @@ export async function verify_entry_owner(
   const owner_public_key = owner_key.data?.public_key;
 
   if (!owner_public_key) return null;
-  if (!(await is_entry_signed_by_owner(pin_id, entry, owner_public_key))) {
-    return null;
-  }
+
+  const signed_at = await entry_owner_signature_time(
+    pin_id,
+    entry,
+    owner_public_key,
+  );
+
+  if (signed_at === null) return null;
 
   const status = await check_owner_key_pin(
     pin_id,
@@ -130,5 +144,9 @@ export async function verify_entry_owner(
     false,
   );
 
-  return { status, owner_public_key };
+  return {
+    status,
+    owner_public_key,
+    signed_at: signed_at > 0 ? signed_at : null,
+  };
 }

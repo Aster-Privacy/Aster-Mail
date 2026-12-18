@@ -71,6 +71,7 @@ vi.mock("@/components/compose/compose_send_actions", () => ({
 }));
 vi.mock("@/services/key_trust_consent", () => ({
   ensure_external_key_trust: async () => true,
+  settle_recipient_routes: async () => true,
 }));
 vi.mock("@/components/compose/compose_failed_send_draft", () => ({
   save_failed_send_as_draft: vi.fn(),

@@ -150,6 +150,13 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.alias_display_name_desc",
   },
   {
+    id: "display_address_title",
+    label_key: "settings.display_address_title",
+    section: "account",
+    crumb_key: "settings_search.profile",
+    description_key: "settings.display_address_description",
+  },
+  {
     id: "common_recovery_email_label",
     label_key: "common.recovery_email_label",
     section: "account",
@@ -1452,11 +1459,25 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.emails_per_page_description",
   },
   {
+    id: "continuous_scrolling",
+    label_key: "settings.continuous_scrolling",
+    section: "behavior",
+    crumb_key: "settings.reading_and_conversations",
+    description_key: "settings.continuous_scrolling_description",
+  },
+  {
     id: "relative_dates",
     label_key: "settings.relative_dates",
     section: "behavior",
     crumb_key: "settings.reading_and_conversations",
     description_key: "settings.relative_dates_description",
+  },
+  {
+    id: "date_headers",
+    label_key: "settings.date_headers",
+    section: "behavior",
+    crumb_key: "settings.reading_and_conversations",
+    description_key: "settings.date_headers_description",
   },
   {
     id: "show_alias_indicators",
@@ -1512,6 +1533,18 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     section: "behavior",
     crumb_key: "settings.undo_send",
     description_key: "settings.undo_send_delay_description",
+  },
+  {
+    id: "sent_mail",
+    label_key: "settings.sent_mail",
+    section: "behavior",
+  },
+  {
+    id: "save_sent_copies",
+    label_key: "settings.save_sent_copies",
+    section: "behavior",
+    crumb_key: "settings.sent_mail",
+    description_key: "settings.save_sent_copies_description",
   },
   {
     id: "confirmations",
@@ -1613,6 +1646,12 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     label_key: "settings.sidebar_show_all_folders",
     section: "behavior",
     description_key: "settings.sidebar_show_all_folders_description",
+  },
+  {
+    id: "sidebar_spam_unread_count",
+    label_key: "settings.sidebar_spam_unread_count",
+    section: "behavior",
+    description_key: "settings.sidebar_spam_unread_count_description",
   },
   {
     id: "quick_preview_text",

@@ -19,9 +19,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import {
-  canonical_pin_id,
   describe_pin_contact,
   dotted_spellings,
+  names_exact_contact,
   resolve_pin_contact,
   type PeerKind,
   type PinContact,
@@ -29,8 +29,8 @@ import {
 import {
   PIN_SPELLINGS_PREFIX,
   canonical_storage_name,
+  legacy_opaque_names,
   legacy_opaque_starts,
-  legacy_storage_names,
   plain_rest_of,
   stored_names,
   stored_read,
@@ -109,10 +109,6 @@ export async function open_contact_as(
   return { contact: describe_pin_contact(raw, kind), uid, storage_key };
 }
 
-function folds(contact: PinContact): boolean {
-  return contact.kind !== "external";
-}
-
 async function dotted_names(
   prefix: string,
   slot: ContactSlot,
@@ -128,7 +124,7 @@ async function dotted_names(
       slot.contact.id,
       DOTTED_SPELLING_LIMIT,
     )) {
-      for (const name of await legacy_storage_names(
+      for (const name of await legacy_opaque_names(
         prefix,
         slot.uid,
         spelling,
@@ -149,14 +145,9 @@ async function survey_legacy(
   slot: ContactSlot,
 ): Promise<string[]> {
   const stored = await stored_names();
-  const starts = await legacy_opaque_starts(
-    prefix,
-    slot.uid,
-    slot.storage_key,
-  );
+  const starts = await legacy_opaque_starts(prefix, slot.uid, slot.storage_key);
   const found = new Set<string>();
   const opaque: string[] = [];
-  let plain_present = false;
 
   for (const name of stored) {
     if (!name.startsWith(prefix)) continue;
@@ -164,14 +155,7 @@ async function survey_legacy(
     const rest = plain_rest_of(prefix, slot.uid, name);
 
     if (rest) {
-      plain_present = true;
-
-      if (
-        folds(slot.contact) &&
-        canonical_pin_id(rest, slot.contact.kind) === slot.contact.id
-      ) {
-        found.add(name);
-      }
+      if (names_exact_contact(rest, slot.contact)) found.add(name);
 
       continue;
     }
@@ -186,12 +170,16 @@ async function survey_legacy(
     }
   }
 
-  if (!plain_present && opaque.length === 0) {
-    return [];
+  for (const former of slot.contact.former_ids) {
+    const name = await canonical_storage_name(prefix, slot.uid, former);
+
+    if (stored.has(name)) found.add(name);
   }
 
+  if (opaque.length === 0) return [...found];
+
   for (const spelling of slot.contact.spellings) {
-    for (const name of await legacy_storage_names(
+    for (const name of await legacy_opaque_names(
       prefix,
       slot.uid,
       spelling,
@@ -224,11 +212,20 @@ export async function mark_contact_reviewed(slot: ContactSlot): Promise<void> {
   );
 }
 
+function is_shared_legacy(
+  prefix: string,
+  slot: ContactSlot,
+  legacy: string,
+): boolean {
+  return Boolean(slot.uid) && !legacy.startsWith(`${prefix}${slot.uid}_`);
+}
+
 export async function read_contact_entry<T>(
   prefix: string,
   slot: ContactSlot,
   same: (left: T, right: T) => boolean,
   merge: (left: T, right: T) => T = (left) => left,
+  fold: (left: T, right: T) => T = (left) => left,
 ): Promise<ContactRead<T>> {
   const name = await canonical_storage_name(prefix, slot.uid, slot.contact.id);
   const current = await stored_read<T>(name, slot.storage_key);
@@ -243,7 +240,13 @@ export async function read_contact_entry<T>(
   for (const legacy of legacy_names) {
     const entry = await stored_read<T>(legacy, slot.storage_key);
 
-    if (entry.state === "unreadable") unreadable = true;
+    if (entry.state === "unreadable") {
+      unreadable = true;
+
+      if (!is_shared_legacy(prefix, slot, legacy)) {
+        return { state: "unreadable" };
+      }
+    }
 
     if (entry.state === "found") {
       values.push(entry.value);
@@ -258,7 +261,9 @@ export async function read_contact_entry<T>(
   const [first, ...rest] = values;
 
   if (rest.some((value) => !same(first, value))) {
-    return { state: "found", value: first, conflict: true };
+    const value = rest.reduce((kept, other) => fold(kept, other), first);
+
+    return { state: "found", value, conflict: true };
   }
 
   if (readable.length === 0) {
@@ -278,10 +283,7 @@ export async function read_contact_entry<T>(
 
 async function remove_legacy(prefix: string, slot: ContactSlot): Promise<void> {
   for (const legacy of await survey_legacy(prefix, slot)) {
-    const shared =
-      Boolean(slot.uid) && !legacy.startsWith(`${prefix}${slot.uid}_`);
-
-    if (shared) {
+    if (is_shared_legacy(prefix, slot, legacy)) {
       const entry = await stored_read<unknown>(legacy, slot.storage_key);
 
       if (entry.state === "unreadable") continue;

@@ -92,6 +92,15 @@ export function sanitize_notification_content(
   return value === "sender_only" || value === "hidden" ? value : "full";
 }
 
+export type InboxSortField = "date" | "sender" | "subject" | "size";
+
+const INBOX_SORT_FIELDS: readonly InboxSortField[] = [
+  "date",
+  "sender",
+  "subject",
+  "size",
+];
+
 export interface UserPreferences {
   theme: "light" | "dark" | "system";
   language: string;
@@ -250,6 +259,7 @@ export interface UserPreferences {
   two_factor_prompt_snoozed_until: number;
   special_offer_seen: boolean;
   special_offer_dismissed: boolean;
+  gift_button_dismissed: boolean;
   twin_address_banner_dismissed: boolean;
   locked_data_banner_dismissed: string;
   external_account_health_banner_dismissed: string;
@@ -269,6 +279,7 @@ export interface UserPreferences {
   sidebar_labels_collapsed: boolean;
   sidebar_aliases_collapsed: boolean;
   sidebar_folders_show_all: boolean;
+  sidebar_spam_unread_count: boolean;
   sidebar_labels_show_all: boolean;
   sidebar_aliases_show_all: boolean;
   sidebar_minimized: boolean;
@@ -281,12 +292,15 @@ export interface UserPreferences {
   conversation_grouping: boolean;
   conversation_order: "asc" | "desc";
   inbox_sort_order: "newest_first" | "oldest_first";
+  inbox_sort_field: InboxSortField;
   inbox_categories_enabled: boolean;
   enabled_categories: string[];
   custom_categories: CustomCategoryRule[];
   learn_from_category_moves: boolean;
   learned_category_senders: LearnedCategorySender[];
   show_message_size: boolean;
+  show_date_headers: boolean;
+  inbox_continuous_scroll: boolean;
   show_alias_indicators: boolean;
   show_badges_in_signature: boolean;
   show_aster_branding: boolean;
@@ -998,6 +1012,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   two_factor_prompt_snoozed_until: 0,
   special_offer_seen: false,
   special_offer_dismissed: false,
+  gift_button_dismissed: false,
   twin_address_banner_dismissed: false,
   locked_data_banner_dismissed: "",
   external_account_health_banner_dismissed: "",
@@ -1017,6 +1032,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   sidebar_labels_collapsed: false,
   sidebar_aliases_collapsed: true,
   sidebar_folders_show_all: false,
+  sidebar_spam_unread_count: false,
   sidebar_labels_show_all: false,
   sidebar_aliases_show_all: false,
   sidebar_minimized: false,
@@ -1029,12 +1045,15 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   conversation_grouping: true,
   conversation_order: "asc",
   inbox_sort_order: "newest_first",
+  inbox_sort_field: "date",
   inbox_categories_enabled: true,
   enabled_categories: [...DEFAULT_ENABLED_CATEGORIES],
   custom_categories: [],
   learn_from_category_moves: true,
   learned_category_senders: [],
   show_message_size: false,
+  show_date_headers: false,
+  inbox_continuous_scroll: false,
   show_alias_indicators: true,
   show_badges_in_signature: true,
   show_aster_branding: true,
@@ -1245,6 +1264,8 @@ export function build_merged_preferences(
       ? merged.learn_from_category_moves
       : true;
   merged.hide_scrollbars = merged.hide_scrollbars === true;
+  merged.show_date_headers = merged.show_date_headers === true;
+  merged.inbox_continuous_scroll = merged.inbox_continuous_scroll === true;
   merged.hide_recovery_email_reminder =
     merged.hide_recovery_email_reminder === true;
   merged.enabled_categories = Array.isArray(merged.enabled_categories)
@@ -1294,8 +1315,13 @@ export function build_merged_preferences(
     merged.notification_content,
   );
   merged.sidebar_folders_show_all = merged.sidebar_folders_show_all === true;
+  merged.sidebar_spam_unread_count = merged.sidebar_spam_unread_count === true;
   merged.sidebar_labels_show_all = merged.sidebar_labels_show_all === true;
   merged.sidebar_aliases_show_all = merged.sidebar_aliases_show_all === true;
+
+  if (!INBOX_SORT_FIELDS.includes(merged.inbox_sort_field)) {
+    merged.inbox_sort_field = DEFAULT_PREFERENCES.inbox_sort_field;
+  }
 
   if (
     merged.inbox_sort_order !== "newest_first" &&

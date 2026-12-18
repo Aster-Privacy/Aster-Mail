@@ -93,8 +93,8 @@ describe("selected mail row edges", () => {
   });
 
   it("keeps a transparent top border on the first row so it can carry the edge", () => {
-    expect(list_source).toContain(
-      'email.id === first_row_id && "border-t-transparent"',
+    expect(list_source).toMatch(
+      /email\.id === first_row_id[\s\S]{0,80}"border-t-transparent"/,
     );
     expect(list_source).not.toContain('"border-t-0"');
   });

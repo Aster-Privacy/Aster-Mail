@@ -47,6 +47,7 @@ import {
   SKELETON_DELAY_MEASURED_MS,
   SKELETON_DELAY_MS,
   UNMEASURED_PLACEHOLDER_HEIGHT,
+  MAX_FRAME_HEIGHT_PX,
   dispatch_iframe_ready,
   get_cached_iframe_height,
   link_hover_ink_for,
@@ -1128,7 +1129,7 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
             height: height_ready
               ? iframe_height
               : UNMEASURED_PLACEHOLDER_HEIGHT,
-            maxHeight: "12000px",
+            maxHeight: `${MAX_FRAME_HEIGHT_PX}px`,
             overflow: "hidden",
             display: "block",
             opacity: is_settling ? 0 : 1,

@@ -201,6 +201,21 @@ describe("recovery backup generation", () => {
     ).resolves.toMatchObject({ identity_key: "legacy" });
   });
 
+  it("refuses a backup written before generations once the switch is on", async () => {
+    const key = crypto.getRandomValues(new Uint8Array(32));
+    const legacy = await seal_v1_backup(vault_with_identity("legacy"), key);
+
+    vi.stubEnv("VITE_REFUSE_UNGENERATED_RECOVERY_BACKUP", "true");
+
+    try {
+      await expect(
+        recovery_key_module.open_recovery_backup(legacy, key, "user-1"),
+      ).rejects.toThrow(/older than one this device has seen/);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("applies the floor to a legacy backup once the user has a newer one", async () => {
     const key = crypto.getRandomValues(new Uint8Array(32));
     const legacy = await seal_v1_backup(vault_with_identity("legacy"), key);

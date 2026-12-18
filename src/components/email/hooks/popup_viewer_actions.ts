@@ -48,6 +48,10 @@ import { batch_archive, batch_unarchive } from "@/services/api/archive";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
+  revert_read_change,
+  show_read_state_toast,
+} from "@/components/email/read_state_toast";
+import {
   MAIL_EVENTS,
   emit_mail_item_updated,
   emit_mail_items_removed,
@@ -157,6 +161,7 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
 
     read_toggle_in_flight.current = true;
 
+    const current_mail_item = deps.mail_item;
     const new_state = !deps.is_read;
     const is_received = deps.mail_item.item_type === "received";
 
@@ -234,6 +239,28 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
       if (new_state && is_received) {
         mark_conversation_read(conversation_options);
       }
+      show_read_state_toast({
+        t: deps.t,
+        is_read: new_state,
+        email_ids: [acted_id],
+        on_undo: () =>
+          revert_read_change({
+            id: acted_id,
+            applied_state: new_state,
+            should_adjust_unread,
+            encrypted_metadata:
+              result.encrypted?.encrypted_metadata ??
+              current_mail_item.encrypted_metadata,
+            metadata_nonce:
+              result.encrypted?.metadata_nonce ??
+              current_mail_item.metadata_nonce,
+            on_reverted: () => {
+              if (open_id_ref.current === acted_id) {
+                deps.set_is_read(!new_state);
+              }
+            },
+          }),
+      });
       if (!new_state && still_open) {
         deps.on_close();
       }
@@ -1138,6 +1165,11 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
             is_read: new_read,
             encrypted_metadata: result.encrypted?.encrypted_metadata,
             metadata_nonce: result.encrypted?.metadata_nonce,
+          });
+          show_read_state_toast({
+            t: deps.t,
+            is_read: new_read,
+            email_ids: [message_id],
           });
         }
       });

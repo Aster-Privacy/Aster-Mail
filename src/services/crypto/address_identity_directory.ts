@@ -45,6 +45,7 @@ import {
   fetch_prekey_bundle,
   fetch_ratchet_identity,
 } from "./ratchet_prekey_bundle";
+import { settle_own_report } from "./handshake_keys/own_version_report";
 import { invalidate_sender_lookups } from "./sender_lookup_cache";
 import { type PrekeyBundle } from "./x3dh";
 
@@ -68,6 +69,7 @@ export interface DirectoryVerdict {
   trust: DirectoryTrust;
   owner_pin?: OwnerKeyPinStatus;
   owner_public_key?: string;
+  signed_at?: number | null;
 }
 
 export interface ResolvedDirectoryEntry<
@@ -433,7 +435,12 @@ async function classify_scoped_entry(
   const bound = owner_pin === "ok" || owner_pin === "first";
   const verdict = (trust: DirectoryTrust): DirectoryVerdict =>
     bound && owner
-      ? { trust, owner_pin, owner_public_key: owner.owner_public_key }
+      ? {
+          trust,
+          owner_pin,
+          owner_public_key: owner.owner_public_key,
+          signed_at: owner.signed_at,
+        }
       : { trust };
 
   if (pin === null) {
@@ -457,7 +464,7 @@ async function classify_scoped_entry(
     }
   }
 
-  if (bound) return verdict("entry");
+  if (owner_pin === "ok") return verdict("entry");
 
   return { trust: pin.address_rooted ? "replaced" : "account" };
 }
@@ -525,11 +532,13 @@ export function resolve_recipient_identity(
   );
 }
 
-export function resolve_recipient_bundle(
+export async function resolve_recipient_bundle(
   username: string,
   email: string | undefined,
   session_identity?: string,
 ): Promise<ResolvedDirectoryEntry<PrekeyBundle> | null> {
+  await settle_own_report();
+
   return resolve_directory_entry(
     username,
     email,

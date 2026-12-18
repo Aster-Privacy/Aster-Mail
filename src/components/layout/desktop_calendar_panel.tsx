@@ -28,14 +28,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftIcon,
   ArrowTopRightOnSquareIcon,
+  Bars3BottomLeftIcon,
+  BellIcon,
+  CalendarDaysIcon,
+  CalendarIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ExclamationTriangleIcon,
+  LockClosedIcon,
   MapPinIcon,
   PlusIcon,
+  UserGroupIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import { Button, Skeleton, Tooltip } from "@aster/ui";
+import { Button, PillButton, Spinner, Tooltip } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
@@ -60,9 +67,11 @@ import {
   is_birthday_event,
   is_event_shown,
 } from "@/services/calendar/birthdays";
-import { create_event } from "@/services/api/calendar";
 import {
-  AGENDA_DAY_COUNT,
+  create_event,
+  set_default_calendar_names,
+} from "@/services/api/calendar";
+import {
   add_days,
   add_months,
   bucket_events_by_day,
@@ -73,6 +82,7 @@ import {
   is_same_day,
   plain_text,
   resolve_event_color,
+  safe_color,
   start_of_day,
   week_start_day_index,
 } from "@/components/layout/desktop_calendar_days";
@@ -85,10 +95,6 @@ import {
   layout_day,
   next_draft_start,
 } from "@/components/layout/desktop_calendar_timeline_layout";
-import {
-  UpcomingList,
-  upcoming_days,
-} from "@/components/layout/desktop_calendar_upcoming";
 import {
   AllDayStrip,
   DayTimeline,
@@ -206,26 +212,14 @@ function PanelHeader({ on_close, on_new_event }: PanelHeaderProps) {
   );
 }
 
-function AgendaSkeleton() {
+function AgendaLoading() {
   return (
     <div
-      aria-hidden="true"
-      className="flex flex-1 flex-col overflow-hidden"
-      data-testid="desktop_calendar_skeleton"
+      aria-busy="true"
+      className="flex flex-1 items-center justify-center"
+      data-testid="desktop_calendar_loading"
     >
-      <div className="px-4 pt-2">
-        <Skeleton className="h-5 w-32 rounded-md" />
-        <div className="mt-3 grid grid-cols-7 gap-1.5">
-          {Array.from({ length: 35 }, (_, index) => (
-            <Skeleton key={index} className="h-6 rounded-md" />
-          ))}
-        </div>
-      </div>
-      <div className="mt-5 flex flex-col gap-2.5 px-4">
-        <Skeleton className="h-16 rounded-xl" />
-        <Skeleton className="h-10 rounded-lg" />
-        <Skeleton className="h-10 rounded-lg" />
-      </div>
+      <Spinner size="md" />
     </div>
   );
 }
@@ -233,34 +227,46 @@ function AgendaSkeleton() {
 interface NoticeProps {
   body: string;
   role: "status" | "alert";
+  title?: string;
+  glyph?: ReactNode;
   on_retry?: () => void;
   show_open?: boolean;
 }
 
-function Notice({ body, role, on_retry, show_open = true }: NoticeProps) {
+function Notice({
+  body,
+  role,
+  title,
+  glyph,
+  on_retry,
+  show_open = true,
+}: NoticeProps) {
   const { t } = use_i18n();
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 pb-12 text-center">
-      <p className="text-[13px] text-txt-secondary" role={role}>
-        {body}
-      </p>
-      <div className="flex w-full max-w-[240px] flex-col gap-2">
-        {on_retry && (
-          <Button size="md" variant="outline" onClick={on_retry}>
-            {t("calendar.panel_try_again")}
-          </Button>
-        )}
-        {show_open && (
-          <Button
-            size="md"
-            variant={on_retry ? "ghost" : "outline"}
-            onClick={open_calendar_externally}
-          >
-            {t("calendar.panel_open_calendar")}
-          </Button>
-        )}
-      </div>
+    <div className="contact_empty_state pb-12" role={role}>
+      {glyph && <span className="contact_empty_state_glyph">{glyph}</span>}
+      {title && <p className="contact_empty_state_title">{title}</p>}
+      <p className="contact_empty_state_text">{body}</p>
+      {(on_retry || show_open) && (
+        <div className="contact_empty_state_action flex flex-col items-center gap-1.5">
+          {on_retry && (
+            <PillButton size="sm" variant="filled" onClick={on_retry}>
+              {t("calendar.panel_try_again")}
+            </PillButton>
+          )}
+          {show_open && (
+            <PillButton
+              size="sm"
+              trailing={<ArrowTopRightOnSquareIcon />}
+              variant={on_retry ? "ghost" : "filled"}
+              onClick={open_calendar_externally}
+            >
+              {t("calendar.panel_open_calendar")}
+            </PillButton>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -286,7 +292,7 @@ function use_formatters(language: string, time_format: "12h" | "24h") {
         time_format === "12h"
           ? safe({ hour: "numeric", hour12: true })
           : safe({ hour: "2-digit", minute: "2-digit", hour12: false }),
-      nav_day: safe({ weekday: "long", month: "short", day: "numeric" }),
+      nav_day: safe({ weekday: "short", month: "short", day: "numeric" }),
       month: safe({ month: "long", year: "numeric" }),
       weekday_short: safe({ weekday: "narrow" }),
       short_date: safe({ month: "short", day: "numeric" }),
@@ -350,8 +356,12 @@ function MiniMonth({
   );
   const rows = useMemo(
     () =>
-      Array.from({ length: 6 }, (_, row) => days.slice(row * 7, row * 7 + 7)),
-    [days],
+      Array.from({ length: 6 }, (_, row) =>
+        days.slice(row * 7, row * 7 + 7),
+      ).filter((row) =>
+        row.some((day) => day.getMonth() === anchor.getMonth()),
+      ),
+    [days, anchor],
   );
 
   useEffect(() => {
@@ -378,10 +388,10 @@ function MiniMonth({
   };
 
   return (
-    <div className="px-3 pt-1">
-      <div className="flex items-center gap-1">
+    <div className="px-2 pt-1">
+      <div className="flex items-center gap-0.5">
         <button
-          className="min-w-0 flex-1 truncate rounded-md px-1 py-1 text-start text-[14px] font-medium text-txt-primary hover:bg-surf-hover"
+          className="h-8 min-w-0 flex-1 truncate rounded-[10px] px-2 text-start text-[14px] font-medium text-txt-primary transition-colors duration-150 hover:bg-[var(--aster-hover)] focus:outline-none focus-visible:shadow-[0_0_0_2px_var(--accent-color)]"
           type="button"
           onClick={() => on_select(today)}
         >
@@ -417,7 +427,7 @@ function MiniMonth({
           {rows[0].map((day) => (
             <span
               key={`head-${day.getDay()}`}
-              className="py-1 text-center text-[11px] text-txt-tertiary"
+              className="flex h-7 items-center justify-center text-[10px] font-semibold uppercase tracking-[0.05em] text-txt-secondary"
               role="columnheader"
             >
               {formatters.weekday_short.format(day)}
@@ -425,7 +435,11 @@ function MiniMonth({
           ))}
         </div>
         {rows.map((row) => (
-          <div key={day_key(row[0])} className="grid grid-cols-7" role="row">
+          <div
+            key={day_key(row[0])}
+            className="mt-0.5 grid grid-cols-7"
+            role="row"
+          >
             {row.map((day) => {
               const is_selected = is_same_day(day, selected);
               const is_today = is_same_day(day, today);
@@ -450,7 +464,7 @@ function MiniMonth({
                     <span
                       className={`relative flex h-7 w-7 items-center justify-center rounded-[8px] text-[12px] leading-none tabular-nums transition-colors duration-150 ease-out motion-reduce:transition-none ${
                         is_today
-                          ? "bg-[var(--accent-color)] font-semibold text-[var(--accent-color-foreground,#ffffff)]"
+                          ? "bg-[var(--calendar_today_marker_bg,var(--accent-color))] font-semibold text-[var(--accent-color-foreground,#ffffff)]"
                           : is_selected
                             ? "bg-[var(--aster-selected)] font-medium text-txt-primary"
                             : in_month
@@ -490,6 +504,41 @@ interface EventViewProps {
   on_back: () => void;
 }
 
+function reminder_label(
+  minutes: number | null,
+  t: ReturnType<typeof use_i18n>["t"],
+): string {
+  if (minutes === null || minutes < 0) return "";
+  if (minutes === 0) return t("calendar.reminder_at_start");
+
+  return t("calendar.reminder_minutes_before", { count: minutes });
+}
+
+interface DetailRowProps {
+  icon: ReactNode;
+  children: ReactNode;
+  test_id?: string;
+}
+
+function DetailRow({ icon, children, test_id }: DetailRowProps) {
+  return (
+    <div
+      className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-x-4"
+      data-testid={test_id}
+    >
+      <span
+        aria-hidden="true"
+        className="flex h-5 items-center justify-center text-txt-tertiary [&>svg]:h-[18px] [&>svg]:w-[18px]"
+      >
+        {icon}
+      </span>
+      <div className="min-w-0 text-[13px] leading-5 text-txt-primary">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function EventView({
   event,
   source_name,
@@ -505,14 +554,29 @@ function EventView({
     [event.description],
   );
   const location = (event.location ?? "").trim();
+  const reminder = reminder_label(event.reminder_minutes, t);
+  const guests = (event.attendees ?? []).filter((item) => item.email);
+  const day_label = Number.isNaN(start.getTime())
+    ? ""
+    : formatters.full_day.format(start);
+  const time_label = event_time_label(
+    event,
+    formatters,
+    t("calendar.all_day"),
+  );
+  const is_subscription = is_subscription_event(event);
+  const can_open = is_subscription || !is_birthday_event(event);
 
   useEffect(() => {
     back_ref.current?.focus();
   }, []);
 
   return (
-    <div className="flex flex-1 flex-col overflow-y-auto px-3 pb-4">
-      <div>
+    <div
+      className="calendar_panel_detail flex min-h-0 flex-1 flex-col"
+      data-testid="desktop_calendar_event_view"
+    >
+      <div className="flex h-11 flex-shrink-0 items-center justify-between gap-2 px-2">
         <Button
           ref={back_ref}
           aria-label={t("common.back")}
@@ -523,63 +587,85 @@ function EventView({
         >
           <ArrowLeftIcon className="h-4 w-4 rtl:rotate-180" />
         </Button>
-      </div>
-      <div className="mt-2 flex items-start gap-2 px-1">
-        <span
-          aria-hidden="true"
-          className="mt-1.5 h-3 w-3 flex-shrink-0 rounded-full"
-          style={{ backgroundColor: color }}
-        />
-        <h3 className="min-w-0 break-words text-[16px] font-medium text-txt-primary">
-          {event.title.trim() || t("calendar.untitled_event")}
-        </h3>
-      </div>
-      <p className="mt-2 px-1 text-[13px] text-txt-secondary">
-        {Number.isNaN(start.getTime()) ? "" : formatters.full_day.format(start)}
-      </p>
-      <p className="px-1 text-[13px] text-txt-secondary">
-        {event_time_label(event, formatters, t("calendar.all_day"))}
-      </p>
-      {location && (
-        <p className="mt-2 flex items-start gap-1.5 px-1 text-[13px] text-txt-primary">
-          <MapPinIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-txt-tertiary" />
-          <span className="min-w-0 break-words">{location}</span>
-        </p>
-      )}
-      {source_name && (
-        <p className="mt-2 px-1 text-[12px] text-txt-tertiary">
-          {source_name}
-        </p>
-      )}
-      {description && (
-        <p className="mt-3 whitespace-pre-wrap break-words px-1 text-[13px] text-txt-primary">
-          {description}
-        </p>
-      )}
-      {is_subscription_event(event) ? (
-        <div className="mt-4 px-1">
+        {can_open && (
           <Button
-            data-testid="desktop_calendar_open_calendar"
-            size="md"
-            variant="outline"
-            onClick={open_calendar_externally}
+            className="h-8 gap-1.5 rounded-full px-3 text-[12px] font-medium text-txt-secondary hover:text-txt-primary"
+            data-testid={
+              is_subscription ? "desktop_calendar_open_calendar" : undefined
+            }
+            size="sm"
+            variant="ghost"
+            onClick={
+              is_subscription
+                ? open_calendar_externally
+                : () => open_external(build_event_link(event))
+            }
           >
-            {t("calendar.panel_open_calendar")}
+            <span>
+              {t(
+                is_subscription
+                  ? "calendar.panel_open_calendar"
+                  : "calendar.panel_open_event",
+              )}
+            </span>
+            <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" />
           </Button>
-        </div>
-      ) : (
-        !is_birthday_event(event) && (
-          <div className="mt-4 px-1">
-            <Button
-              size="md"
-              variant="outline"
-              onClick={() => open_external(build_event_link(event))}
-            >
-              {t("calendar.panel_open_event")}
-            </Button>
+        )}
+      </div>
+      <div className="calendar_panel_scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-5 pt-1">
+        <div className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-x-4">
+          <span aria-hidden="true" className="flex h-7 items-center justify-center">
+            <span
+              className="h-3.5 w-3.5 rounded-[4px]"
+              style={{ backgroundColor: color }}
+            />
+          </span>
+          <div className="min-w-0">
+            <h3 className="break-words text-[20px] font-normal leading-7 text-txt-primary">
+              {event.title.trim() || t("calendar.untitled_event")}
+            </h3>
+            <p className="mt-1 text-[13px] leading-5 text-txt-secondary">
+              {day_label}
+            </p>
+            {time_label && (
+              <p className="whitespace-nowrap text-[13px] leading-5 tabular-nums text-txt-secondary">
+                <span dir="ltr">{time_label}</span>
+              </p>
+            )}
           </div>
-        )
-      )}
+        </div>
+        {location && (
+          <DetailRow icon={<MapPinIcon />} test_id="desktop_calendar_detail_location">
+            <span className="break-words">{location}</span>
+          </DetailRow>
+        )}
+        {guests.length > 0 && (
+          <DetailRow icon={<UserGroupIcon />}>
+            <ul className="flex flex-col gap-1">
+              {guests.map((guest) => (
+                <li key={guest.email} className="truncate">
+                  {guest.display_name?.trim() || guest.email}
+                </li>
+              ))}
+            </ul>
+          </DetailRow>
+        )}
+        {reminder && (
+          <DetailRow icon={<BellIcon />}>
+            <span className="text-txt-secondary">{reminder}</span>
+          </DetailRow>
+        )}
+        {description && (
+          <DetailRow icon={<Bars3BottomLeftIcon />}>
+            <p className="whitespace-pre-wrap break-words">{description}</p>
+          </DetailRow>
+        )}
+        {source_name && (
+          <DetailRow icon={<CalendarIcon />}>
+            <span className="text-txt-secondary">{source_name}</span>
+          </DetailRow>
+        )}
+      </div>
     </div>
   );
 }
@@ -637,7 +723,6 @@ function build_draft(
 
 interface DayNavigatorProps {
   selected: Date;
-  is_today: boolean;
   is_month_open: boolean;
   formatters: Formatters;
   on_toggle_month: () => void;
@@ -647,7 +732,6 @@ interface DayNavigatorProps {
 
 function DayNavigator({
   selected,
-  is_today,
   is_month_open,
   formatters,
   on_toggle_month,
@@ -657,31 +741,10 @@ function DayNavigator({
   const { t } = use_i18n();
 
   return (
-    <div className="flex h-10 flex-shrink-0 items-center gap-1 ps-2 pe-2">
-      <button
-        aria-controls="calendar_panel_month"
-        aria-expanded={is_month_open}
-        aria-label={`${formatters.full_day.format(selected)}, ${t(
-          is_month_open
-            ? "calendar.panel_hide_month"
-            : "calendar.panel_show_month",
-        )}`}
-        className="flex h-8 min-w-0 flex-1 items-center gap-1 rounded-[var(--aster-radius-control,8px)] px-2 text-start text-[14px] font-medium text-txt-primary transition-colors duration-150 ease-out hover:bg-[var(--aster-hover)] focus:outline-none focus-visible:shadow-[0_0_0_2px_var(--accent-color)]"
-        data-testid="desktop_calendar_day_button"
-        type="button"
-        onClick={on_toggle_month}
-      >
-        <span className="truncate">{formatters.nav_day.format(selected)}</span>
-        <ChevronDownIcon
-          aria-hidden="true"
-          className={`h-3.5 w-3.5 flex-shrink-0 text-txt-secondary transition-transform duration-200 ease-out motion-reduce:transition-none ${
-            is_month_open ? "rotate-180" : ""
-          }`}
-        />
-      </button>
+    <div className="flex h-11 flex-shrink-0 items-center gap-0.5 ps-4 pe-2">
       <Button
-        className="h-8 flex-shrink-0 px-3"
-        disabled={is_today}
+        className="me-1 h-8 flex-shrink-0 px-3 text-[13px] font-medium"
+        data-testid="desktop_calendar_today"
         size="sm"
         variant="outline"
         onClick={on_today}
@@ -710,6 +773,27 @@ function DayNavigator({
           <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" />
         </Button>
       </Tooltip>
+      <button
+        aria-controls="calendar_panel_month"
+        aria-expanded={is_month_open}
+        aria-label={`${formatters.full_day.format(selected)}, ${t(
+          is_month_open
+            ? "calendar.panel_hide_month"
+            : "calendar.panel_show_month",
+        )}`}
+        className="ms-0.5 flex h-8 min-w-0 flex-1 items-center gap-1 rounded-[var(--aster-radius-control,8px)] px-2 text-start text-[14px] font-medium text-txt-primary transition-colors duration-150 ease-out hover:bg-[var(--aster-hover)] focus:outline-none focus-visible:shadow-[0_0_0_2px_var(--accent-color)]"
+        data-testid="desktop_calendar_day_button"
+        type="button"
+        onClick={on_toggle_month}
+      >
+        <span className="truncate">{formatters.nav_day.format(selected)}</span>
+        <ChevronDownIcon
+          aria-hidden="true"
+          className={`h-3.5 w-3.5 flex-shrink-0 text-txt-secondary transition-transform duration-200 ease-out motion-reduce:transition-none ${
+            is_month_open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
     </div>
   );
 }
@@ -740,11 +824,22 @@ function AgendaBody({
   const [is_month_open, set_is_month_open] = useState(read_month_open);
   const [draft, set_draft] = useState<DraftRange | null>(null);
   const [is_composing, set_is_composing] = useState(false);
+  const [quick_create_height, set_quick_create_height] = useState(0);
+  const [draft_title, set_draft_title] = useState("");
+  const [scroll_token, set_scroll_token] = useState(0);
+  const was_open_ref = useRef(is_open);
   const handled_request_ref = useRef(create_request);
   const return_focus_ref = useRef<string | null>(null);
   const week_start = week_start_day_index(preferences.calendar_week_starts_on);
   const formatters = use_formatters(language, preferences.time_format);
   const is_today = is_same_day(selected, today);
+
+  useEffect(() => {
+    if (is_open && !was_open_ref.current) {
+      set_scroll_token((value) => value + 1);
+    }
+    was_open_ref.current = is_open;
+  }, [is_open]);
 
   const grid = useMemo(
     () => build_month_grid(anchor, week_start),
@@ -756,10 +851,15 @@ function AgendaBody({
   );
   const range_end = useMemo(() => {
     const last_grid = grid[grid.length - 1];
-    const last_upcoming = add_days(selected, AGENDA_DAY_COUNT);
 
-    return end_of_day(last_upcoming > last_grid ? last_upcoming : last_grid);
+    return end_of_day(selected > last_grid ? selected : last_grid);
   }, [grid, selected]);
+
+  set_default_calendar_names([
+    t("common.personal"),
+    t("common.work"),
+    t("common.family"),
+  ]);
 
   const agenda = use_desktop_agenda({
     enabled: true,
@@ -832,10 +932,6 @@ function AgendaBody({
       [],
     [visible_events, selected],
   );
-  const upcoming_buckets = useMemo(
-    () => bucket_events_by_day(visible_events, upcoming_days(selected)),
-    [visible_events, selected],
-  );
   const layout = useMemo(
     () => layout_day(selected_events, selected),
     [selected_events, selected],
@@ -844,7 +940,7 @@ function AgendaBody({
   const has_timed_events = layout.timed.length > 0;
   const scroll_minute = useMemo(
     () => initial_scroll_minute(layout, is_today, now, selected),
-    [selected_time, has_timed_events, is_today],
+    [selected_time, has_timed_events, is_today, scroll_token],
   );
   const event_days = useMemo(() => {
     const buckets = bucket_events_by_day(visible_events, grid);
@@ -906,6 +1002,7 @@ function AgendaBody({
     [default_calendar_id],
   );
   const cancel_draft = useCallback(() => {
+    set_draft_title("");
     set_draft(null);
     set_is_composing(false);
   }, []);
@@ -926,6 +1023,7 @@ function AgendaBody({
         );
 
         if (!result.data) return false;
+        set_draft_title("");
         set_draft(null);
         set_is_composing(false);
         agenda.retry();
@@ -941,8 +1039,7 @@ function AgendaBody({
   const is_ready = agenda.status === "ready";
   const has_agenda =
     is_ready ||
-    (agenda.status === "empty" &&
-      (birthdays.has_any || subscriptions.has_any));
+    (agenda.status === "empty" && (birthdays.has_any || subscriptions.has_any));
 
   useEffect(() => {
     on_ready_change(is_ready);
@@ -982,30 +1079,45 @@ function AgendaBody({
       ?.focus();
   }, [selected_event]);
 
-  if (agenda.status === "loading") return <AgendaSkeleton />;
+  if (agenda.status === "loading") return <AgendaLoading />;
   if (agenda.status === "failed") {
     return (
       <Notice
         body={t("calendar.panel_load_failed")}
+        glyph={<ExclamationTriangleIcon strokeWidth={1.25} />}
         role="alert"
         on_retry={agenda.retry}
       />
     );
   }
   if (agenda.status === "unavailable") {
-    return <Notice body={t("calendar.panel_unavailable")} role="status" />;
+    return (
+      <Notice
+        body={t("calendar.panel_unavailable")}
+        glyph={<CalendarIcon strokeWidth={1.25} />}
+        role="status"
+      />
+    );
   }
   if (agenda.status === "signed_out") {
     return (
       <Notice
         body={t("calendar.panel_signed_out")}
+        glyph={<LockClosedIcon strokeWidth={1.25} />}
         role="status"
         show_open={false}
       />
     );
   }
   if (agenda.status === "empty" && !has_agenda) {
-    return <Notice body={t("calendar.panel_no_calendars")} role="status" />;
+    return (
+      <Notice
+        body={t("calendar.panel_no_calendars_hint")}
+        glyph={<CalendarDaysIcon strokeWidth={1.25} />}
+        role="status"
+        title={t("calendar.panel_no_calendars_title")}
+      />
+    );
   }
 
   if (selected_event) {
@@ -1050,10 +1162,12 @@ function AgendaBody({
       <DayNavigator
         formatters={formatters}
         is_month_open={is_month_open}
-        is_today={is_today}
         selected={selected}
         on_step={(delta) => select_day(add_days(selected, delta))}
-        on_today={() => select_day(today)}
+        on_today={() => {
+          select_day(today);
+          set_scroll_token((value) => value + 1);
+        }}
         on_toggle_month={toggle_month}
       />
       {is_month_open && (
@@ -1082,7 +1196,7 @@ function AgendaBody({
       />
       {is_empty_day && (
         <p
-          className="flex-shrink-0 border-b border-edge-secondary px-4 py-2 text-[12px] text-txt-muted"
+          className="flex-shrink-0 px-4 pb-1 pt-2 text-[12px] text-txt-muted"
           data-testid="desktop_calendar_empty_day"
         >
           {t(
@@ -1096,23 +1210,20 @@ function AgendaBody({
         color_of={color_of}
         day={selected}
         draft={draft}
+        draft_color={
+          safe_color(calendars_by_id.get(default_calendar_id)?.color) ??
+          "var(--accent-color)"
+        }
+        draft_title={is_composing ? draft_title : ""}
         formatters={formatters}
         is_today={is_today}
         layout={layout}
         now={now}
         scroll_minute={scroll_minute}
+        bottom_inset={is_composing && draft ? quick_create_height : 0}
+        scroll_token={scroll_token}
         on_draft={start_draft}
         on_draft_preview={preview_draft}
-        on_open={open_event}
-      />
-      <UpcomingList
-        after={selected}
-        buckets={upcoming_buckets}
-        color_of={color_of}
-        time_label={(event) =>
-          event_time_label(event, formatters, t("calendar.all_day"))
-        }
-        today={today}
         on_open={open_event}
       />
       {is_composing && draft && default_calendar_id && (
@@ -1127,6 +1238,8 @@ function AgendaBody({
           formatters={formatters}
           range={draft}
           on_cancel={cancel_draft}
+          on_title_change={set_draft_title}
+          on_height_change={set_quick_create_height}
           on_save={save_draft}
         />
       )}
@@ -1208,7 +1321,7 @@ export function DesktopCalendarPanel({
 
   if (has_opened) {
     if (gate === "loading") {
-      body = <AgendaSkeleton />;
+      body = <AgendaLoading />;
     } else if (gate === "signed_out") {
       body = (
         <Notice

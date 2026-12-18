@@ -38,6 +38,10 @@ import {
   type DecryptedGhostAlias,
 } from "@/services/api/ghost_aliases";
 import { register_ghost_email } from "@/stores/ghost_alias_store";
+import {
+  begin_address_release,
+  release_deleted_ghost_alias,
+} from "@/services/crypto/own_address_release";
 import { show_toast } from "@/components/toast/simple_toast";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
 import { InfoHint } from "@/components/settings/aliases/info_hint";
@@ -174,6 +178,8 @@ export function GhostAliasesSection() {
     set_confirm_expire_info(null);
     set_action_loading(alias_id);
     try {
+      const expiring = aliases.find((a) => a.id === alias_id);
+      const release = begin_address_release();
       const result = await expire_ghost_alias(alias_id);
 
       if (result.error) {
@@ -184,11 +190,16 @@ export function GhostAliasesSection() {
 
         return;
       }
+      if (expiring) {
+        await release_deleted_ghost_alias(release, expiring, aliases).catch(
+          () => undefined,
+        );
+      }
       await load_aliases();
     } finally {
       set_action_loading(null);
     }
-  }, [confirm_expire_info, load_aliases, t]);
+  }, [aliases, confirm_expire_info, load_aliases, t]);
 
   const handle_extend = useCallback(
     async (alias: DecryptedGhostAlias) => {
@@ -199,7 +210,7 @@ export function GhostAliasesSection() {
       }
       set_action_loading(alias.id);
       try {
-        const result = await extend_ghost_alias(alias.id, 30);
+        const result = await extend_ghost_alias(alias, 30);
 
         if (result.error) {
           show_toast(

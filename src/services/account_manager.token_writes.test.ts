@@ -40,13 +40,15 @@ vi.mock("@/services/api/client", () => ({
   },
 }));
 
-const { update_account_tokens, get_account_tokens } = await import(
-  "./account_manager"
-);
+const { update_account_tokens, get_account_tokens } =
+  await import("./account_manager");
+const { adopt_shared_session, withdraw_shared_session } =
+  await import("./shared_session_withdrawal");
 
 const ACCOUNTS_KEY = "astermail_accounts_v6";
 const FIRST = "3c74a773-b6e8-40ed-a375-c9a26fe97d04";
 const SECOND = "1c2eabd0-ebdf-4f68-90d9-305cab7bc69a";
+const SHARED = "8e0d5b8a-4f3e-4f53-9a51-2b6f0c1d7e44";
 
 describe("account token writes", () => {
   beforeEach(() => {
@@ -55,6 +57,7 @@ describe("account token writes", () => {
       accounts: [
         { id: FIRST, user: { id: FIRST }, added_at: 1 },
         { id: SECOND, user: { id: SECOND }, added_at: 2 },
+        { id: SHARED, kind: "shared", user: { id: SHARED }, added_at: 3 },
       ],
       current_account_id: FIRST,
     });
@@ -95,6 +98,55 @@ describe("account token writes", () => {
     expect(await get_account_tokens(FIRST)).toEqual({
       access_token: "access_two",
       refresh_token: "refresh_one",
+    });
+  });
+
+  it("refuses a shared session's rotated tokens from a tab that held it before another tab closed it", async () => {
+    await update_account_tokens(SHARED, "access_old", "refresh_old");
+    localStorage.setItem(
+      "astermail_shared_session_withdrawn_" + SHARED,
+      "closed-elsewhere",
+    );
+    await update_account_tokens(SHARED, null, null);
+
+    expect(
+      await update_account_tokens(SHARED, "access_stale", "refresh_stale"),
+    ).toBe(false);
+    expect(await get_account_tokens(SHARED)).toEqual({
+      access_token: null,
+      refresh_token: null,
+    });
+
+    adopt_shared_session(SHARED);
+    await update_account_tokens(SHARED, "access_new", "refresh_new");
+
+    expect(await get_account_tokens(SHARED)).toEqual({
+      access_token: "access_new",
+      refresh_token: "refresh_new",
+    });
+  });
+
+  it("refuses a shared session's tokens in the tab that closed it until it signs in again", async () => {
+    withdraw_shared_session(SHARED);
+
+    expect(
+      await update_account_tokens(SHARED, "access_stale", "refresh_stale"),
+    ).toBe(false);
+
+    adopt_shared_session(SHARED);
+
+    expect(
+      await update_account_tokens(SHARED, "access_new", "refresh_new"),
+    ).not.toBe(false);
+  });
+
+  it("keeps writing a personal account's tokens after a shared session closes", async () => {
+    withdraw_shared_session(FIRST);
+    await update_account_tokens(FIRST, "access_first", "refresh_first");
+
+    expect(await get_account_tokens(FIRST)).toEqual({
+      access_token: "access_first",
+      refresh_token: "refresh_first",
     });
   });
 });

@@ -58,8 +58,16 @@ import {
 import { recover_ratchet_keys_from_history_locked } from "./vault_key_recovery";
 import { open_vault_for_write, write_vault_merged } from "./vault_cas_write";
 import { published_bundle_needs_resigning } from "./published_signing_key";
+import { is_account_bound_bundle_current } from "./handshake_keys/account_bound_publication";
+import { track_own_report } from "./handshake_keys/own_version_report";
+import { hold_vault_open_floor } from "./vault_open_floor_check";
+import {
+  account_write_epoch,
+  account_write_refused,
+} from "./account_write_gate";
 import {
   accept_recovered_vault,
+  server_reports_new_recovery,
   is_rolled_back_vault,
 } from "./vault_generation";
 
@@ -208,8 +216,8 @@ export async function ensure_ratchet_keys(): Promise<boolean> {
 
   in_flight = run().finally(() => {
     in_flight = null;
-    void report_capability();
   });
+  track_own_report(in_flight.catch(() => false).then(report_capability));
 
   return in_flight;
 }
@@ -417,7 +425,10 @@ async function published_bundle_matches_vault(
       pq_kem_public_key: vault.ratchet_pq_identity_public ?? null,
     });
 
-    return !needs_resigning;
+    return (
+      !needs_resigning &&
+      (await is_account_bound_bundle_current(vault, signature_field))
+    );
   } catch {
     return null;
   }
@@ -493,10 +504,12 @@ export async function server_vault_matches_stored(
 }
 
 export async function sync_vault_with_server(): Promise<VaultFreshness> {
+  const since = account_write_epoch();
   const account = await get_current_account();
   const user_id = account?.user?.id;
 
   if (!user_id) return { status: "unverified" };
+  if (account_write_refused(user_id, since)) return { status: "unverified" };
 
   const server_vault = await fetch_server_vault();
 
@@ -519,26 +532,36 @@ export async function sync_vault_with_server(): Promise<VaultFreshness> {
   if (!passphrase) return { status: "unverified" };
 
   let server_copy: EncryptedVault;
+  const new_recovery = server_reports_new_recovery(
+    user_id,
+    server_vault.vault_recovered_write_count,
+  );
 
   try {
     server_copy = await decrypt_vault(
       server_vault.encrypted_vault,
       server_vault.vault_nonce,
       passphrase,
+      undefined,
+      true,
+      new_recovery,
     );
   } catch {
     return { status: "unverified" };
   }
 
-  if (
-    !accept_recovered_vault(
-      user_id,
-      server_copy,
-      server_vault.vault_recovered_write_count,
-    ) &&
-    is_rolled_back_vault(user_id, server_copy)
-  ) {
+  const recovered = accept_recovered_vault(
+    user_id,
+    server_copy,
+    server_vault.vault_recovered_write_count,
+  );
+
+  if (!recovered && is_rolled_back_vault(user_id, server_copy)) {
     return { status: "unverified" };
+  }
+
+  if (recovered || new_recovery) {
+    hold_vault_open_floor(user_id, { recovered: true });
   }
 
   const adopted = carry_displaced_ratchet_keys(
@@ -546,7 +569,11 @@ export async function sync_vault_with_server(): Promise<VaultFreshness> {
     get_vault_from_memory(),
   );
 
+  if (account_write_refused(user_id, since)) return { status: "unverified" };
+
   await store_vault_in_memory(adopted, passphrase, user_id);
+
+  if (account_write_refused(user_id, since)) return { status: "unverified" };
 
   try {
     localStorage.setItem(

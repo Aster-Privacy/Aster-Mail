@@ -97,13 +97,16 @@ function request_count(): number {
 
 describe("background stats reconcile", () => {
   let stats: typeof import("./use_mail_stats");
+  let release_reconcile: () => void;
 
   beforeAll(async () => {
     vi.useFakeTimers();
     stats = await import("./use_mail_stats");
+    release_reconcile = stats.hold_background_reconcile();
   });
 
   afterAll(() => {
+    release_reconcile();
     vi.useRealTimers();
   });
 
@@ -152,6 +155,15 @@ describe("background stats reconcile", () => {
 
     expect(mock_get_mail_stats.mock.calls.length).toBeGreaterThanOrEqual(15);
     expect(request_count()).toBe(mock_get_mail_stats.mock.calls.length * 3);
+  });
+
+  it("stops polling once nothing holds the stats", async () => {
+    release_reconcile();
+    await vi.advanceTimersByTimeAsync(HOUR_MS);
+
+    expect(mock_get_mail_stats).not.toHaveBeenCalled();
+
+    release_reconcile = stats.hold_background_reconcile();
   });
 
   it("resumes polling once the socket drops", async () => {

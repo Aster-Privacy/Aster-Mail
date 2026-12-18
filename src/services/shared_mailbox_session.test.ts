@@ -51,6 +51,7 @@ vi.mock("@/contexts/auth/session_passphrase", () => ({
   store_session_passphrase: h.store_secret,
   get_session_passphrase: vi.fn(async () => null),
   clear_session_passphrase: vi.fn(async () => undefined),
+  clear_stored_encrypted_vault: vi.fn(),
   store_encrypted_vault: vi.fn(),
 }));
 
@@ -68,10 +69,19 @@ vi.mock("@/services/api/shared_mailboxes", () => ({
 vi.mock("@/services/crypto/shared_mailbox", () => ({
   open_grant: h.open_grant,
   seal_grant: h.seal_grant,
-  fetch_member_public_key: h.fetch_member_public_key,
   build_mailbox_pgp_key_from_vault: h.build_key,
   get_grant_signing_keys: () => [],
   SHARED_MAILBOX_GRANT_VERSION: 1,
+}));
+
+vi.mock("@/services/api/keys", () => ({
+  get_recipient_public_key: async (username: string, email: string) => ({
+    data: { public_key: await h.fetch_member_public_key(username, email) },
+  }),
+}));
+
+vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
+  owner_key_fingerprint: async (armored: string) => `fp-${armored}`,
 }));
 
 vi.mock("@/services/crypto/vault_key_recovery", () => ({
@@ -90,10 +100,13 @@ vi.mock("@/services/crypto/key_manager", () => ({
 }));
 
 vi.mock("@/services/account_manager", () => ({
+  ACCOUNTS_CHANGED_EVENT: "astermail:accounts-changed",
   upsert_shared_account: vi.fn(async () => undefined),
   remove_stale_shared_accounts: vi.fn(async () => []),
   get_current_account: vi.fn(async () => h.current),
+  get_all_accounts: vi.fn(async () => [h.current]),
   reload_accounts_from_storage: vi.fn(async () => undefined),
+  update_account_tokens: vi.fn(async () => true),
 }));
 
 vi.mock("@/services/crypto/login_proof", () => ({
@@ -315,7 +328,11 @@ describe("sync_shared_mailbox_grants", () => {
     expect(h.store_secret).not.toHaveBeenCalled();
   });
 
-  it("accepts a grant signed by the granting member", async () => {
+  it("accepts a grant signed by a granting member this device confirmed", async () => {
+    localStorage.setItem(
+      "astermail_shared_grant_granters_owner-1",
+      JSON.stringify({ "other@astermail.org": "fp-SERVER-KEY" }),
+    );
     serve(mailbox("other-1", "other"), false);
     grant_opens(true);
 
@@ -330,7 +347,17 @@ describe("sync_shared_mailbox_grants", () => {
     expect(h.store_secret).toHaveBeenCalledWith("shared-1", "SECRET");
   });
 
-  it("opens nothing when the granting member's key fails its pin check", async () => {
+  it("opens nothing when a granting member was never confirmed", async () => {
+    serve(mailbox("other-1", "other"), false);
+    grant_opens(true);
+
+    await sync_shared_mailbox_grants();
+
+    expect(h.open_grant).not.toHaveBeenCalled();
+    expect(h.store_secret).not.toHaveBeenCalled();
+  });
+
+  it("opens nothing when the granting member's key cannot be fetched", async () => {
     serve(mailbox("other-1", "other"), false);
     grant_opens(true);
     h.fetch_member_public_key.mockRejectedValue(new Error("key changed"));

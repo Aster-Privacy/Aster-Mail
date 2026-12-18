@@ -72,9 +72,11 @@ describe("fetch_subscription_feed", () => {
     await expect(
       fetch_subscription_feed("webcal://example.org/a.ics"),
     ).resolves.toBe(FEED);
-    expect(h.post).toHaveBeenCalledWith(FEED_RELAY_PATH, {
-      url: "https://example.org/a.ics",
-    });
+    expect(h.post).toHaveBeenCalledWith(
+      FEED_RELAY_PATH,
+      { url: "https://example.org/a.ics" },
+      { silent_statuses: [502] },
+    );
   });
 
   it("returns null on a relay error without throwing", async () => {

@@ -20,7 +20,16 @@
 //
 import type { UserPreferences } from "@/services/api/preferences";
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import {
+  useState,
+  useCallback,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+} from "react";
+
+import { detect_platform } from "@/lib/utils";
+import { is_desktop } from "@/native/invoke_bridge";
 
 const SIDEBAR_WIDTH = 256;
 const MIN_EMAIL_VIEWER_WIDTH = 360;
@@ -77,6 +86,30 @@ interface UseSplitPaneOptions {
   on_split_scheduled_close?: () => void;
 }
 
+function holds_message_width(): boolean {
+  return is_desktop() && detect_platform() === "linux";
+}
+
+function message_frames(panel: HTMLElement): HTMLIFrameElement[] {
+  return Array.from(
+    panel.querySelectorAll<HTMLIFrameElement>("iframe[data-message-frame]"),
+  );
+}
+
+function hold_message_width(panel: HTMLElement): void {
+  const widths = message_frames(panel).map(
+    (frame) => [frame, frame.getBoundingClientRect().width] as const,
+  );
+
+  for (const [frame, width] of widths) {
+    if (width > 0) frame.style.width = `${width}px`;
+  }
+}
+
+function release_message_width(panel: HTMLElement): void {
+  for (const frame of message_frames(panel)) frame.style.width = "100%";
+}
+
 export function use_split_pane({
   is_split_view,
   is_bottom_pane,
@@ -114,9 +147,19 @@ export function use_split_pane({
     [],
   );
 
+  const [container_element, set_container_element] =
+    useState<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    const next = is_split_view
+      ? (get_resize_target()?.parentElement ?? null)
+      : null;
+
+    if (next !== container_element) set_container_element(next);
+  });
+
   useEffect(() => {
-    if (!is_split_view) return;
-    const container = get_resize_target()?.parentElement;
+    const container = container_element;
 
     if (!container || typeof ResizeObserver === "undefined") return;
 
@@ -147,7 +190,7 @@ export function use_split_pane({
       observer.disconnect();
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [is_split_view, is_bottom_pane, get_resize_target]);
+  }, [container_element, is_bottom_pane]);
 
   const default_height = Math.floor(
     (container_size?.height ?? window.innerHeight - 120) * 0.5,
@@ -268,6 +311,9 @@ export function use_split_pane({
       }
       if (detail_panel_ref.current) {
         detail_panel_ref.current.style.pointerEvents = "none";
+        if (!is_bottom_pane && holds_message_width()) {
+          hold_message_width(detail_panel_ref.current);
+        }
       }
     },
     [
@@ -419,6 +465,7 @@ export function use_split_pane({
       }
       if (detail_panel_ref.current) {
         detail_panel_ref.current.style.pointerEvents = "";
+        release_message_width(detail_panel_ref.current);
       }
       set_is_dragging(false);
       const start = drag_start_ref.current;

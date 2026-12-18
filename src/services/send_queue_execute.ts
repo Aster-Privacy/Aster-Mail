@@ -42,6 +42,7 @@ import {
   SELF_COPY_REQUIRED_CODE,
   SelfCopyRequiredError,
 } from "./send_private_bcc";
+import { attachment_first_contacts } from "./unconfirmed_recipient_keys";
 import { read_self_addresses } from "./own_address_registry";
 import { create_sent_envelope } from "./send_queue_envelope";
 import { build_sent_encryption_evidence } from "./crypto/sent_encryption_evidence";
@@ -89,6 +90,7 @@ import {
   type Attachment,
 } from "@/components/compose/compose_shared_core";
 import { ignore_error } from "@/lib/ignore_error";
+import { with_sendable_subject } from "@/lib/reply_subject";
 import {
   ascii_lower,
   next_char_table,
@@ -112,8 +114,9 @@ export function resolve_client_send_id(
 }
 
 export async function execute_send(
-  email: QueuedEmailInternal,
+  raw_email: QueuedEmailInternal,
 ): Promise<string | undefined> {
+  const email = with_sendable_subject(raw_email);
   const attachment_plans: SealedAttachmentPlan[] = [];
 
   try {
@@ -191,6 +194,11 @@ async function execute_send_with_plans(
   const body_for_recipient =
     inline_images.length > 0 ? recipient_body : email.body;
   const all_attachments = [...(email.attachments || []), ...inline_attachments];
+
+  const first_contacts =
+    all_attachments.length > 0
+      ? await attachment_first_contacts(all_recipients, sender_email)
+      : undefined;
 
   const attachment_plan =
     all_attachments.length > 0
@@ -323,6 +331,7 @@ async function execute_send_with_plans(
       client_copies !== undefined,
       attachment_plan?.session_keys,
       sender_email,
+      first_contacts,
     );
   }
 
@@ -579,9 +588,10 @@ export async function assert_required_encryption_keys(
 }
 
 export async function execute_external_send(
-  email: EmailParams,
+  raw_email: EmailParams,
   acknowledge_server_readable: boolean = true,
 ): Promise<string | undefined> {
+  const email = with_sendable_subject(raw_email);
   const readiness = check_send_readiness_internal();
 
   if (readiness.ready === false) {

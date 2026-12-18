@@ -43,7 +43,7 @@ const h = vi.hoisted(() => ({
   keys_ready_calls: 0,
   refresh_calls: 0,
   locked_vault_keys: false,
-  imported_locked: false,
+  imported_locked: false as boolean | null,
   imported_probes: 0,
 }));
 
@@ -56,6 +56,9 @@ vi.mock("./api/recovery", () => ({
 
 vi.mock("./crypto/memory_key_store", () => ({
   get_passphrase_from_memory: () => h.current,
+  get_raw_passphrase_from_memory: () => h.current,
+  matches_passphrase_in_memory: (candidate: string) =>
+    candidate === h.current,
   get_passphrase_bytes: () =>
     h.current === null ? null : new TextEncoder().encode(h.current),
   re_trigger_keys_ready: () => {
@@ -126,6 +129,12 @@ vi.mock("./imported_attachment_meta", () => ({
 }));
 
 import {
+  note_locked_attachment,
+  note_locked_message,
+  read_locked_attachments,
+} from "./locked_attachment_store";
+import {
+  IMPORTED_PROBE_TTL_MS,
   announce_locked_data_changed,
   forget_imported_attachment_probe,
   get_locked_data_status,
@@ -181,6 +190,7 @@ describe("locked data status", () => {
       locked_sent_mail: 0,
       locked_vault_keys: false,
       locked_imported_attachments: false,
+      locked_attachments: 0,
       signature: "|",
       latest_retired_at: null,
     });
@@ -226,14 +236,75 @@ describe("locked data status", () => {
     expect(status?.locked_imported_attachments).toBe(false);
   });
 
-  it("skips the imported probe while the password is not in memory", async () => {
+  it("still probes imported attachments while the password is not in memory", async () => {
     h.current = null;
     h.imported_locked = true;
 
     const status = await get_locked_data_status("account-1");
 
-    expect(h.imported_probes).toBe(0);
-    expect(status?.locked_imported_attachments).toBe(false);
+    expect(h.imported_probes).toBe(1);
+    expect(status?.locked_imported_attachments).toBe(true);
+    expect(has_locked_data(status)).toBe(true);
+  });
+
+  it("probes again when the keys were not loaded on the first check", async () => {
+    h.imported_locked = null;
+
+    const first = await get_locked_data_status("account-1");
+
+    expect(first?.locked_imported_attachments).toBe(false);
+
+    h.imported_locked = true;
+
+    const second = await get_locked_data_status("account-1");
+
+    expect(h.imported_probes).toBe(2);
+    expect(second?.locked_imported_attachments).toBe(true);
+  });
+
+  it("probes again once a negative result is old", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-01T10:00:00Z"));
+
+    try {
+      await get_locked_data_status("account-1");
+
+      h.imported_locked = true;
+      vi.setSystemTime(Date.now() + IMPORTED_PROBE_TTL_MS + 1);
+
+      const status = await get_locked_data_status("account-1");
+
+      expect(h.imported_probes).toBe(2);
+      expect(status?.locked_imported_attachments).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("reports locked imported items seen on this device", async () => {
+    note_locked_attachment("account-1", "att-1");
+    note_locked_message("account-1", "mail-1");
+
+    const status = await get_locked_data_status("account-1");
+
+    expect(status?.locked_attachments).toBe(2);
+    expect(status?.signature).toBe("||attachments");
+    expect(has_locked_data(status)).toBe(true);
+  });
+
+  it("forgets locked items seen on this device after a recovery restores keys", async () => {
+    note_locked_message("account-1", "mail-1");
+    h.restored = 1;
+
+    await recover_locked_data("account-1", "old password");
+
+    expect(read_locked_attachments("account-1")).toBe(0);
+  });
+
+  it("tells the user when the typed password is the current one", async () => {
+    const result = await recover_locked_data("account-1", "current password");
+
+    expect(result.current_password).toBe(true);
   });
 
   it("reports when the most recent key set was retired", async () => {

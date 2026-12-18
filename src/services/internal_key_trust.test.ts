@@ -40,6 +40,9 @@ const h = vi.hoisted(() => ({
   prompts: [] as unknown[][],
   answer: true,
   pq_prompts: [] as string[][],
+  retired: new Set<string>(),
+  refused: new Set<string>(),
+  unsaved: new Set<string>(),
 }));
 
 vi.mock("@/services/send_queue_encryption", () => ({
@@ -72,13 +75,19 @@ vi.mock("@/services/crypto/recipient_identity_check", () => ({
       new_fingerprint: "bbbb",
       fingerprints: h.fingerprints,
       keys: shown_keys(email),
+      ...(h.retired.has(email) ? { retired: true } : {}),
     };
   }),
   trust_recipient_identity: vi.fn(async (email: string, shown?: unknown) => {
     if (h.fail_trust) throw new Error("store unavailable");
 
+    if (h.refused.has(email)) return "retired";
+    if (h.unsaved.has(email)) return null;
+
     h.trusted.push(email);
     h.shown.push(shown);
+
+    return "trusted";
   }),
 }));
 
@@ -100,6 +109,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
 
 import {
   confirm_internal_key_trust,
+  confirm_unconfirmed_keys,
   set_key_trust_prompt_handler,
 } from "@/services/key_trust_consent";
 import {
@@ -130,6 +140,9 @@ beforeEach(() => {
   h.prompts = [];
   h.answer = true;
   h.pq_prompts = [];
+  h.retired = new Set();
+  h.refused = new Set();
+  h.unsaved = new Set();
   set_key_trust_prompt_handler(async (changes) => {
     h.prompts.push(changes);
 
@@ -265,6 +278,38 @@ describe("ensure_post_quantum_consent", () => {
 });
 
 describe("confirm_internal_key_trust", () => {
+  it("never offers or trusts a key that was already replaced", async () => {
+    h.retired.add("bob@astermail.org");
+
+    await expect(
+      confirm_internal_key_trust([], ["bob@astermail.org"]),
+    ).resolves.toBe("declined");
+    expect(h.prompts).toHaveLength(0);
+    expect(h.trusted).toEqual([]);
+  });
+
+  it("offers only the keys that were never replaced and still blocks", async () => {
+    h.retired.add("bob@astermail.org");
+
+    await expect(
+      confirm_internal_key_trust(["bob@astermail.org", "carol@astermail.org"]),
+    ).resolves.toBe("declined");
+    expect(h.prompts).toHaveLength(1);
+    expect(h.prompts[0]).toEqual([
+      expect.objectContaining({ email: "carol@astermail.org" }),
+    ]);
+    expect(h.trusted).toEqual(["carol@astermail.org"]);
+  });
+
+  it("blocks when saving the key is refused as replaced", async () => {
+    h.refused.add("bob@astermail.org");
+
+    await expect(
+      confirm_internal_key_trust(["bob@astermail.org"]),
+    ).resolves.toBe("declined");
+    expect(h.trusted).toEqual([]);
+  });
+
   it("asks once for every address and trusts each", async () => {
     await expect(
       confirm_internal_key_trust(
@@ -307,6 +352,15 @@ describe("confirm_internal_key_trust", () => {
     ).rejects.toThrow();
     expect(h.prompts).toHaveLength(1);
     expect(h.trusted).toEqual([]);
+  });
+
+  it("blocks when the key could not be saved", async () => {
+    h.unsaved.add("bob@astermail.org");
+
+    await expect(
+      confirm_internal_key_trust(["bob@astermail.org"]),
+    ).rejects.toThrow();
+    await expect(confirm_unconfirmed_keys(["bob@astermail.org"])).rejects.toThrow();
   });
 
   it("does nothing when there is nothing to confirm", async () => {

@@ -200,3 +200,112 @@ describe("contact favicons inside spam", () => {
     expect(favicon_calls.every(([, enabled]) => !enabled)).toBe(true);
   });
 });
+
+function load_image(img: HTMLImageElement, width: number, height: number) {
+  Object.defineProperty(img, "naturalWidth", { value: width });
+  Object.defineProperty(img, "naturalHeight", { value: height });
+  act(() => {
+    img.dispatchEvent(new Event("load"));
+  });
+}
+
+describe("sender logo quality", () => {
+  it("renders a 16 px logo crisply instead of initials", () => {
+    const container = render(
+      <ProfileAvatar
+        use_domain_logo
+        email="news@tiny-logo.example"
+        name="Tiny"
+      />,
+    );
+    const img = container.querySelector("img") as HTMLImageElement;
+
+    expect(img.getAttribute("src")).toBe(
+      "blob:local/favicon/tiny-logo.example",
+    );
+    load_image(img, 16, 16);
+
+    const shown = container.querySelector("img") as HTMLImageElement;
+
+    expect(shown).not.toBeNull();
+    expect(shown.getAttribute("src")).toBe(
+      "blob:local/favicon/tiny-logo.example",
+    );
+    expect(container.textContent).toBe("");
+    expect(shown.parentElement?.className).toContain("sender_logo_crisp");
+    expect(shown.style.getPropertyValue("--sender_logo_px")).toBe("16px");
+  });
+
+  it("keeps a 32 px icon at a whole multiple of its pixels", () => {
+    const container = render(
+      <ProfileAvatar
+        use_domain_logo
+        email="news@ico-logo.example"
+        name="Ico"
+        size="xl"
+      />,
+    );
+    const img = container.querySelector("img") as HTMLImageElement;
+
+    load_image(img, 32, 32);
+
+    expect(img.parentElement?.className).toContain("sender_logo_crisp");
+    expect(img.style.getPropertyValue("--sender_logo_px")).toBe("64px");
+  });
+
+  it("lets a large logo fill the circle without pixel scaling", () => {
+    const container = render(
+      <ProfileAvatar
+        use_domain_logo
+        email="news@large-logo.example"
+        name="Large"
+      />,
+    );
+
+    load_image(container.querySelector("img") as HTMLImageElement, 192, 192);
+
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(
+      "blob:local/favicon/large-logo.example",
+    );
+    expect(
+      container.querySelector("img")?.parentElement?.className,
+    ).not.toContain("sender_logo_crisp");
+  });
+
+  it("shows letters for personal mail providers and requests no logo", () => {
+    for (const email of [
+      "friend@gmail.com",
+      "friend@hotmail.co.uk",
+      "friend@mail.yahoo.co.jp",
+    ]) {
+      favicon_calls.length = 0;
+      const container = render(
+        <ProfileAvatar use_domain_logo email={email} name="Friend" />,
+      );
+
+      expect(favicon_requests(container)).toEqual([]);
+      expect(favicon_calls.every(([, enabled]) => !enabled)).toBe(true);
+      expect(container.textContent).toBe("F");
+      act(() => {
+        mounted?.root.unmount();
+      });
+      container.remove();
+      mounted = null;
+    }
+  });
+
+  it("keeps the Aster logo for official senders", () => {
+    const container = render(
+      <ProfileAvatar
+        sender_authenticated
+        use_domain_logo
+        email="noreply@astermail.org"
+        name="Aster"
+      />,
+    );
+    const img = container.querySelector("img") as HTMLImageElement;
+
+    expect(img).not.toBeNull();
+    expect(img.getAttribute("src")).not.toContain("/favicon/");
+  });
+});

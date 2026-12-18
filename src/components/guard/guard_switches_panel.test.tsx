@@ -441,6 +441,63 @@ afterEach(() => {
 });
 
 describe("guard switches panel", () => {
+  it("warns when only one device can approve sign-ins", async () => {
+    const device = await create_guard_device(USER_ID, "Firefox on Windows");
+    const [web_row, pixel_row] = make_status().devices;
+    const bridge_row = {
+      ...pixel_row,
+      id: CHANGE_ID,
+      device_type: "bridge" as unknown as typeof pixel_row.device_type,
+    };
+
+    render_panel(make_status(), device);
+    expect(container.textContent).not.toContain(
+      "guard.switches_single_approver",
+    );
+
+    render_panel(make_status({ devices: [web_row, bridge_row] }), device);
+    expect(container.textContent).toContain("guard.switches_single_approver");
+
+    render_panel(make_status({ switches: 0, devices: [web_row] }), device);
+    expect(container.textContent).not.toContain(
+      "guard.switches_single_approver",
+    );
+  });
+
+  it("shows the pause note only while the pause lasts", async () => {
+    const device = await create_guard_device(USER_ID, "Firefox on Windows");
+    const ended = new Date(Date.now() - 60_000).toISOString();
+
+    render_panel(make_status({ paused_until: ended }), device);
+    expect(container.textContent).not.toContain("guard.switches_paused_until");
+
+    const later = new Date(Date.now() + 600_000).toISOString();
+
+    render_panel(make_status({ paused_until: later }), device);
+    expect(container.textContent).toContain("guard.switches_paused_until");
+  });
+
+  it("hides the pause note when the pause ends while the panel is open", async () => {
+    const device = await create_guard_device(USER_ID, "Firefox on Windows");
+
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    try {
+      const soon = new Date(Date.now() + 5_000).toISOString();
+
+      render_panel(make_status({ paused_until: soon }), device);
+      expect(container.textContent).toContain("guard.switches_paused_until");
+
+      act(() => {
+        vi.advanceTimersByTime(6_000);
+      });
+      expect(container.textContent).not.toContain(
+        "guard.switches_paused_until",
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("shows a held switch-off and keeps the toggle on", async () => {
     const device = await create_guard_device(USER_ID, "Firefox on Windows");
 

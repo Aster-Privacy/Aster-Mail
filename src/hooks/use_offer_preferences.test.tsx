@@ -54,6 +54,7 @@ vi.mock("@/stores/special_offer_status", () => ({
 
 import {
   clear_offer_preferences_cache,
+  use_in_app_offers_enabled,
   use_offer_preferences,
 } from "./use_offer_preferences";
 
@@ -75,6 +76,16 @@ function SpecialOffersSwitch() {
       onClick={() => void toggle(!enabled)}
     />
   );
+}
+
+function OffersEnabledProbe() {
+  const enabled = use_in_app_offers_enabled();
+
+  return <span data-testid="probe">{String(enabled)}</span>;
+}
+
+function probe_text() {
+  return container.querySelector("[data-testid=probe]")?.textContent;
 }
 
 function get_switch() {
@@ -250,5 +261,50 @@ describe("use_offer_preferences", () => {
     expect(get_switch()?.getAttribute("aria-checked")).toBe("false");
     expect(h.show_toast).toHaveBeenCalledTimes(1);
     expect(h.restore_special_offer_status).not.toHaveBeenCalled();
+  });
+
+  it("shares the saved choice with other parts of the app", async () => {
+    h.get.mockResolvedValue({ data: { in_app_offers_enabled: false } });
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root.render(<OffersEnabledProbe />);
+    });
+
+    expect(probe_text()).toBe("false");
+    expect(h.get).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells other parts of the app at once when offers are turned off", async () => {
+    const pending = deferred<{ data: { in_app_offers_enabled: boolean } }>();
+
+    h.put.mockReturnValueOnce(pending.promise);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <>
+          <SpecialOffersSwitch />
+          <OffersEnabledProbe />
+        </>,
+      );
+    });
+    expect(probe_text()).toBe("true");
+
+    await act(async () => {
+      get_switch()?.click();
+    });
+
+    expect(probe_text()).toBe("false");
+
+    await act(async () => {
+      pending.resolve({ data: { in_app_offers_enabled: false } });
+    });
+
+    expect(probe_text()).toBe("false");
   });
 });

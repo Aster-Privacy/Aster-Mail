@@ -69,7 +69,6 @@ import { current_opened_mail_scope } from "@/services/user_opened_mail";
 import { resolve_menu_message } from "@/pages/mobile/menu_read_state";
 import { preload_email_detail } from "@/components/email/hooks/use_email_detail";
 import { haptic_impact } from "@/native/haptic_feedback";
-import { block_sender } from "@/services/api/blocked_senders";
 import { use_snooze } from "@/hooks/use_snooze";
 import { use_i18n } from "@/lib/i18n/context";
 import { build_reply_subject } from "@/lib/reply_subject";
@@ -154,14 +153,8 @@ export function use_mobile_mail_detail() {
   const [show_toolbar_customizer, set_show_toolbar_customizer] =
     useState(false);
   const [subject_expanded, set_subject_expanded] = useState(false);
-  const [show_block_confirm, set_show_block_confirm] = useState(false);
   const [show_delete_confirm, set_show_delete_confirm] = useState(false);
   const delete_target_ref = useRef<DecryptedThreadMessage | null>(null);
-  const [blocking_sender, set_blocking_sender] = useState(false);
-  const [block_target, set_block_target] = useState<{
-    email: string;
-    name: string;
-  } | null>(null);
   const snooze_actions = use_snooze();
   const [show_snooze_sheet, set_show_snooze_sheet] = useState(false);
   const [snooze_target_id, set_snooze_target_id] = useState<string | null>(
@@ -182,11 +175,6 @@ export function use_mobile_mail_detail() {
       if (details_message) {
         e.preventDefault();
         set_details_message(null);
-      } else if (show_block_confirm) {
-        e.preventDefault();
-        set_show_block_confirm(false);
-        set_blocking_sender(false);
-        set_block_target(null);
       } else if (show_delete_confirm) {
         e.preventDefault();
         set_show_delete_confirm(false);
@@ -214,7 +202,6 @@ export function use_mobile_mail_detail() {
     menu_message,
     view_source_message,
     show_toolbar_customizer,
-    show_block_confirm,
     show_delete_confirm,
     show_snooze_sheet,
     details_message,
@@ -231,8 +218,6 @@ export function use_mobile_mail_detail() {
     set_is_starred(null);
     set_is_pinned(null);
     set_subject_expanded(false);
-    set_show_block_confirm(false);
-    set_block_target(null);
     set_details_message(null);
     set_menu_message(null);
     set_view_source_message(null);
@@ -1135,22 +1120,6 @@ export function use_mobile_mail_detail() {
     set_menu_message(null);
   }, [detail, menu_message]);
 
-  const handle_block_sender = useCallback(async () => {
-    if (!block_target) return;
-    set_blocking_sender(true);
-    haptic_impact("medium");
-    const result = await block_sender(block_target.email, block_target.name);
-
-    set_blocking_sender(false);
-    set_show_block_confirm(false);
-    set_block_target(null);
-    if (result.data) {
-      show_toast(t("common.sender_blocked"), "success");
-    } else {
-      show_toast(result.error || t("errors.failed_to_block_sender"), "error");
-    }
-  }, [block_target, t]);
-
   const handle_snooze = useCallback(
     async (snoozed_until: Date) => {
       if (!snooze_target_id) return;
@@ -1367,14 +1336,9 @@ export function use_mobile_mail_detail() {
     set_show_toolbar_customizer,
     subject_expanded,
     set_subject_expanded,
-    show_block_confirm,
-    set_show_block_confirm,
     show_delete_confirm,
     set_show_delete_confirm,
     confirm_permanent_delete,
-    blocking_sender,
-    block_target,
-    set_block_target,
     show_snooze_sheet,
     set_show_snooze_sheet,
     set_snooze_target_id,
@@ -1414,7 +1378,6 @@ export function use_mobile_mail_detail() {
     handle_menu_reply_all,
     handle_menu_forward,
     handle_copy_message_id,
-    handle_block_sender,
     handle_snooze,
     handle_load_external_content,
     handle_touch_start,

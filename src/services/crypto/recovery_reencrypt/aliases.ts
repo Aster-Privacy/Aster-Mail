@@ -33,6 +33,12 @@ import {
   type ReEncryptedDirectory,
   type ReEncryptedDomainAddress,
 } from "../reencrypt_shared";
+import {
+  derive_reseal_mark_key,
+  held_own_address_check,
+  local_part_nonce,
+  marked_nonce,
+} from "../reseal_mark";
 
 import {
   derive_hmac_key,
@@ -54,13 +60,15 @@ export async function re_encrypt_aliases_contacts(
   old_raw: Uint8Array,
   new_raw: Uint8Array,
 ): Promise<void> {
-  const [old_aes, new_aes, new_alias_hmac, new_contacts_hmac] =
+  const [old_aes, new_aes, new_alias_hmac, new_contacts_hmac, new_mark] =
     await Promise.all([
       import_aes_key(old_raw, ["decrypt"]),
       import_aes_key(new_raw, ["encrypt"]),
       derive_hmac_key(new_raw, "astermail-alias-hmac-v1"),
       derive_hmac_key(new_raw, "contacts-hmac-v2"),
+      derive_reseal_mark_key(new_raw),
     ]);
+  const held = await held_own_address_check();
 
   const re_encrypted_aliases: ReEncryptedAlias[] = [];
   let alias_offset = 0;
@@ -76,21 +84,23 @@ export async function re_encrypt_aliases_contacts(
       try {
         const lp_ct = base64_to_array(alias.encrypted_local_part);
         const lp_iv = base64_to_array(alias.local_part_nonce);
-        const lp_pt = await crypto.subtle.decrypt(
-          { name: "AES-GCM", iv: lp_iv },
-          old_aes,
-          lp_ct,
+        const lp_pt = new Uint8Array(
+          await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: lp_iv },
+            old_aes,
+            lp_ct,
+          ),
         );
         const local_part = new TextDecoder().decode(lp_pt);
-
-        const new_lp_iv = crypto.getRandomValues(new Uint8Array(12));
+        const full_address = `${local_part.toLowerCase().replace(/\./g, "")}@${alias.domain}`;
+        const own_before = held(`${local_part}@${alias.domain}`);
+        const new_lp_iv = await local_part_nonce(own_before, new_mark, lp_pt);
         const new_lp_ct = await crypto.subtle.encrypt(
           { name: "AES-GCM", iv: new_lp_iv },
           new_aes,
           lp_pt,
         );
 
-        const full_address = `${local_part.toLowerCase().replace(/\./g, "")}@${alias.domain}`;
         const addr_sig = await crypto.subtle.sign(
           "HMAC",
           new_alias_hmac,
@@ -173,7 +183,7 @@ export async function re_encrypt_aliases_contacts(
           ct,
         );
 
-        const new_ct_iv = crypto.getRandomValues(new Uint8Array(12));
+        const new_ct_iv = await marked_nonce(new_mark, new Uint8Array(pt));
         const new_ct = await crypto.subtle.encrypt(
           { name: "AES-GCM", iv: new_ct_iv },
           new_aes,
@@ -227,10 +237,11 @@ export async function re_encrypt_alias_sub_items_recovery(
   old_raw: Uint8Array,
   new_raw: Uint8Array,
 ): Promise<void> {
-  const [old_aes, new_aes, new_domain_hmac] = await Promise.all([
+  const [old_aes, new_aes, new_domain_hmac, new_mark] = await Promise.all([
     import_aes_key(old_raw, ["decrypt"]),
     import_aes_key(new_raw, ["encrypt"]),
     derive_hmac_key(new_raw, "astermail-domain-address-hmac-v1"),
+    derive_reseal_mark_key(new_raw),
   ]);
 
   const re_encrypted_pins: ReEncryptedPin[] = [];
@@ -356,6 +367,7 @@ export async function re_encrypt_alias_sub_items_recovery(
   }
 
   const domains_resp = await list_domains();
+  let held: ((address: string) => boolean) | null = null;
 
   if (!domains_resp.error && domains_resp.data) {
     for (const domain of domains_resp.data.domains) {
@@ -365,19 +377,25 @@ export async function re_encrypt_alias_sub_items_recovery(
 
       for (const address of addrs_resp.data.addresses) {
         try {
-          const lp_pt = await crypto.subtle.decrypt(
-            { name: "AES-GCM", iv: base64_to_array(address.local_part_nonce) },
-            old_aes,
-            base64_to_array(address.encrypted_local_part),
+          const lp_iv = base64_to_array(address.local_part_nonce);
+          const lp_pt = new Uint8Array(
+            await crypto.subtle.decrypt(
+              { name: "AES-GCM", iv: lp_iv },
+              old_aes,
+              base64_to_array(address.encrypted_local_part),
+            ),
           );
           const local_part = new TextDecoder().decode(lp_pt);
-          const new_lp_iv = crypto.getRandomValues(new Uint8Array(12));
+          const full_address = `${local_part.toLowerCase().replace(/\./g, "")}@${domain.domain_name.toLowerCase()}`;
+
+          held ??= await held_own_address_check();
+          const own_before = held(`${local_part}@${domain.domain_name}`);
+          const new_lp_iv = await local_part_nonce(own_before, new_mark, lp_pt);
           const new_lp_ct = await crypto.subtle.encrypt(
             { name: "AES-GCM", iv: new_lp_iv },
             new_aes,
             lp_pt,
           );
-          const full_address = `${local_part.toLowerCase().replace(/\./g, "")}@${domain.domain_name.toLowerCase()}`;
           const hash_sig = await crypto.subtle.sign(
             "HMAC",
             new_domain_hmac,

@@ -34,6 +34,7 @@ const h = vi.hoisted(() => ({
     } | null,
   },
   inactive_key_sets: 1,
+  locked_sent_mail: 0,
   latest_retired_at: Date.parse("2026-05-01T12:00:00Z") as number | null,
   identity_cutoff: null as number | null,
   identity_calls: [] as [string | null, string | null][],
@@ -59,7 +60,7 @@ vi.mock("@/components/common/recover_data_modal", () => ({
 vi.mock("@/services/locked_data", () => ({
   get_locked_data_status: async () => ({
     inactive_key_sets: h.inactive_key_sets,
-    locked_sent_mail: 0,
+    locked_sent_mail: h.locked_sent_mail,
     signature: "a|",
     latest_retired_at: h.latest_retired_at,
   }),
@@ -131,6 +132,7 @@ describe("ViewerErrorState for mail locked by a password reset", () => {
       user: { id: "account-1", email: "user@example.org" },
     };
     h.inactive_key_sets = 1;
+    h.locked_sent_mail = 0;
     h.latest_retired_at = Date.parse("2026-05-01T12:00:00Z");
     h.identity_cutoff = null;
     h.identity_calls = [];
@@ -156,7 +158,7 @@ describe("ViewerErrorState for mail locked by a password reset", () => {
     expect(view.querySelector("[data-testid='recover-modal']")).not.toBeNull();
   });
 
-  it("keeps the plain error without recovery when there are no archived keys", async () => {
+  it("still offers recovery for locked imported mail when there are no archived keys", async () => {
     h.inactive_key_sets = 0;
 
     const view = await render(true);
@@ -165,7 +167,19 @@ describe("ViewerErrorState for mail locked by a password reset", () => {
     expect(view.textContent).not.toContain("common.locked_mail_after_reset");
     expect(
       find_button(view, "common.locked_data_banner_action"),
-    ).toBeUndefined();
+    ).toBeDefined();
+  });
+
+  it("offers recovery when sent mail is still sealed with a previous password", async () => {
+    h.inactive_key_sets = 0;
+    h.locked_sent_mail = 1;
+
+    const view = await render(true);
+
+    expect(view.textContent).toContain("common.failed_to_decrypt_email");
+    expect(
+      find_button(view, "common.locked_data_banner_action"),
+    ).toBeDefined();
   });
 
   it("uses when the current identity was first published as the cutoff", async () => {
@@ -222,6 +236,23 @@ describe("ViewerErrorState for mail locked by a password reset", () => {
     expect(
       find_button(view, "common.locked_data_banner_action"),
     ).toBeUndefined();
+  });
+
+  it("keeps the recover dialog open when a recovery clears the archived keys", async () => {
+    const view = await render(true);
+
+    await act(async () => {
+      find_button(view, "common.locked_data_banner_action")!.click();
+    });
+    expect(view.querySelector("[data-testid='recover-modal']")).not.toBeNull();
+
+    h.inactive_key_sets = 0;
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent(LOCKED_DATA_CHANGED_EVENT));
+    });
+
+    expect(view.textContent).toContain("common.failed_to_decrypt_email");
+    expect(view.querySelector("[data-testid='recover-modal']")).not.toBeNull();
   });
 
   it("reloads the message after a recovery attempt", async () => {

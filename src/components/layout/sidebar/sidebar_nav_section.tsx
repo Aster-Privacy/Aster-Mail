@@ -103,6 +103,7 @@ interface SidebarNavSectionProps {
   inbox_children_slot?: ReactNode;
   hidden_items?: string[];
   is_first?: boolean;
+  spam_unread?: number | null;
 }
 
 interface NavItem {
@@ -123,6 +124,7 @@ export const SidebarNavSection = memo(function SidebarNavSection({
   effective_selected,
   stats,
   stats_loading = false,
+  spam_unread = null,
   section_collapsed,
   on_toggle_section,
   handle_nav_click,
@@ -295,8 +297,8 @@ export const SidebarNavSection = memo(function SidebarNavSection({
       icon: ExclamationTriangleIcon,
       path: "/spam",
       button_ref: spam_ref,
-      count: stats.spam,
-      hide_count: true,
+      count: spam_unread ?? stats.spam,
+      hide_count: spam_unread === null,
       empty_action: { folder: "spam", label: t("mail.empty_spam_button") },
     },
     {

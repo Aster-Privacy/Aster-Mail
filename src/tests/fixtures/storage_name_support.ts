@@ -29,6 +29,16 @@ export function storage_name_support(store: Map<string, unknown>) {
 
       return true;
     },
+    encrypted_update: async (
+      key: string,
+      build: (current: unknown) => unknown,
+    ) => {
+      const current = store.has(key)
+        ? JSON.parse(JSON.stringify(store.get(key)))
+        : null;
+
+      store.set(key, JSON.parse(JSON.stringify(build(current))));
+    },
     encrypted_move: async (from_key: string, to_key: string) => {
       if (!store.has(from_key)) return "missing";
 

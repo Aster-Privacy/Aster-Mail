@@ -47,6 +47,7 @@ interface OnboardingChecklistProps {
   on_all_tasks_done?: () => void;
   on_visibility_change?: (visible: boolean) => void;
   hidden?: boolean;
+  dismiss_on_close?: boolean;
 }
 
 interface ChecklistRow {
@@ -71,6 +72,7 @@ export function OnboardingChecklist({
   on_all_tasks_done,
   on_visibility_change,
   hidden = false,
+  dismiss_on_close = false,
 }: OnboardingChecklistProps): JSX.Element | null {
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
@@ -153,6 +155,12 @@ export function OnboardingChecklist({
   }, [is_loading, visible, on_visibility_change]);
 
   const handle_toggle = useCallback(() => {
+    if (dismiss_on_close && !is_collapsed) {
+      void dismiss();
+
+      return;
+    }
+
     const next_collapsed = !is_collapsed;
 
     if (next_collapsed) {
@@ -161,7 +169,7 @@ export function OnboardingChecklist({
       safe_local_remove(collapsed_key);
     }
     set_is_collapsed(next_collapsed);
-  }, [is_collapsed, collapsed_key]);
+  }, [dismiss_on_close, dismiss, is_collapsed, collapsed_key]);
 
   const handle_hide_forever = useCallback(() => {
     void dismiss();
@@ -215,9 +223,11 @@ export function OnboardingChecklist({
       hide_forever: t("common.onboarding_checklist_hide_forever"),
       shortcuts: t("common.onboarding_checklist_shortcuts"),
       open: t("common.onboarding_checklist_open"),
-      close: t("common.onboarding_checklist_close"),
+      close: dismiss_on_close
+        ? t("common.onboarding_checklist_hide_forever")
+        : t("common.onboarding_checklist_close"),
     }),
-    [done_count, rows.length, t],
+    [dismiss_on_close, done_count, rows.length, t],
   );
 
   if (hidden || !visible) return null;

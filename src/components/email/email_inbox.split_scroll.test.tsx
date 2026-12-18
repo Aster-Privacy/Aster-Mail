@@ -37,6 +37,9 @@ const hoisted = vi.hoisted(() => ({
     reading_pane_position: "right" as "right" | "bottom",
   },
   list_mounts: 0,
+  scroller: null as HTMLElement | null,
+  continuous: false,
+  refreshing: false,
 }));
 
 vi.mock("@/lib/i18n/context", () => {
@@ -53,9 +56,12 @@ vi.mock("@/components/email/inbox/inbox_email_list", async () => {
 
   function EmailList({
     primary_emails,
+    scroller,
   }: {
     primary_emails: InboxEmail[];
+    scroller?: HTMLElement | null;
   }): React.ReactElement {
+    hoisted.scroller = scroller ?? null;
     useEffect(() => {
       hoisted.list_mounts += 1;
     }, []);
@@ -197,6 +203,13 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
         tags_state: { tags: [] },
         current_page: 0,
         page_size: 100,
+        continuous: {
+          active: hoisted.continuous,
+          window_batches: 0,
+          status: "idle",
+          request_more: noop,
+          retry: noop,
+        },
         categories: { enabled: false, restored: true },
         is_drafts_view: false,
         is_scheduled_view: false,
@@ -205,7 +218,7 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
         tag_not_found: false,
         locked_folder: null,
         refresh_current_view: noop,
-        manual_refresh_active: false,
+        manual_refresh_active: hoisted.refreshing,
         handle_snooze: noop,
         handle_category_change: noop,
         email_state: {
@@ -224,6 +237,14 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
         filtered_emails: emails,
         pinned_emails: [],
         primary_emails: emails,
+        all_primary_emails: emails,
+        date_groups: {
+          groups: null,
+          collapsed: new Set(),
+          visible: emails,
+          toggle: noop,
+        },
+        toggle_date_group: noop,
         handle_category_drop: noop,
         empty_state_visible: false,
         skeleton_visible: false,
@@ -257,6 +278,8 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
 });
 
 const { EmailInbox } = await import("@/components/email/email_inbox");
+const { request_list_scroll_top } =
+  await import("@/components/email/inbox/list_events");
 
 const ROW_HEIGHT = 40;
 const LIST_TOP = 100;
@@ -333,6 +356,8 @@ beforeEach(() => {
   hoisted.layout.view_mode = "split";
   hoisted.layout.reading_pane_position = "right";
   hoisted.list_mounts = 0;
+  hoisted.continuous = false;
+  hoisted.refreshing = false;
   stub_layout();
   host = document.createElement("div");
   document.body.appendChild(host);
@@ -406,6 +431,48 @@ describe("EmailInbox list scroll across the reading pane", () => {
     render_inbox(null);
 
     expect(list_holding("e50").scrollTop).toBe(1800);
+  });
+
+  it("hands the list its live scroller after the full-page viewer closes", () => {
+    hoisted.layout.view_mode = "fullpage";
+    render_inbox(null);
+    render_inbox("e50");
+    render_inbox(null);
+
+    expect(hoisted.scroller).toBe(list_holding("e0"));
+  });
+
+  it("scrolls a continuous list to the top when its folder is clicked again", () => {
+    hoisted.continuous = true;
+    render_inbox(null);
+    const list = list_holding("e0");
+
+    scroll_list(list, 1800);
+    act(() => request_list_scroll_top());
+
+    expect(list.scrollTop).toBe(0);
+  });
+
+  it("starts a continuous list from the top on a manual refresh", () => {
+    hoisted.continuous = true;
+    render_inbox(null);
+    const list = list_holding("e0");
+
+    scroll_list(list, 1800);
+    hoisted.refreshing = true;
+    render_inbox(null);
+
+    expect(list.scrollTop).toBe(0);
+  });
+
+  it("leaves a paged list where it is when its folder is clicked again", () => {
+    render_inbox(null);
+    const list = list_holding("e0");
+
+    scroll_list(list, 1800);
+    act(() => request_list_scroll_top());
+
+    expect(list.scrollTop).toBe(1800);
   });
 
   it("returns the list to the top on a page change with or without the pane", () => {

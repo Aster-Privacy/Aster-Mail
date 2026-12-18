@@ -32,7 +32,7 @@ let undo_send_delay_ms = 0;
 const undo_send_add = vi.fn();
 const store_pending_send_payload = vi.fn();
 const peek_pending_send_payload = vi.fn();
-const dispatch_undo_send_event = vi.fn();
+const reopen_undone_send = vi.fn();
 const remember_queued_send_draft = vi.fn();
 const forget_queued_send_draft = vi.fn();
 let waiting_drafts = 0;
@@ -65,8 +65,7 @@ vi.mock("@/hooks/use_undo_send", () => ({
     store_pending_send_payload(...args),
   peek_pending_send_payload: (...args: unknown[]) =>
     peek_pending_send_payload(...args),
-  dispatch_undo_send_event: (...args: unknown[]) =>
-    dispatch_undo_send_event(...args),
+  reopen_undone_send: (...args: unknown[]) => reopen_undone_send(...args),
 }));
 
 vi.mock("@/services/api/external_accounts", () => ({
@@ -174,8 +173,8 @@ describe("send actions report whether the message was handed off", () => {
 
     await execute_external_email_send(make_ctx(), email_data);
 
-    expect(dispatch_undo_send_event).toHaveBeenCalledTimes(1);
-    const [, pending, payload] = dispatch_undo_send_event.mock.calls[0];
+    expect(reopen_undone_send).toHaveBeenCalledTimes(1);
+    const [, pending, payload] = reopen_undone_send.mock.calls[0];
 
     expect(pending.to).toEqual(email_data.to);
     expect(payload.subject).toBe("hello");
@@ -187,7 +186,7 @@ describe("send actions report whether the message was handed off", () => {
 
     await execute_external_email_send(make_ctx(), email_data);
 
-    expect(dispatch_undo_send_event).not.toHaveBeenCalled();
+    expect(reopen_undone_send).not.toHaveBeenCalled();
   });
 
   it("closes the window before an immediate external send finishes", async () => {
@@ -860,7 +859,10 @@ describe("undo and queued sends keep the draft until delivery", () => {
     queue_email_to_server.mockResolvedValue({ queue_id: "queue_c" });
     const confirm_draft_deleted = vi.fn(async () => {});
 
-    await execute_internal_send(make_ctx({ confirm_draft_deleted }), email_data);
+    await execute_internal_send(
+      make_ctx({ confirm_draft_deleted }),
+      email_data,
+    );
 
     const callbacks = queue_email_to_server.mock.calls[0][2] as {
       on_cancelled: () => void;
@@ -879,7 +881,10 @@ describe("undo and queued sends keep the draft until delivery", () => {
     const confirm_draft_deleted = vi.fn(async () => {});
 
     await expect(
-      execute_external_email_send(make_ctx({ confirm_draft_deleted }), email_data),
+      execute_external_email_send(
+        make_ctx({ confirm_draft_deleted }),
+        email_data,
+      ),
     ).resolves.toBe(true);
 
     expect(confirm_draft_deleted).not.toHaveBeenCalled();
@@ -898,7 +903,10 @@ describe("undo and queued sends keep the draft until delivery", () => {
     queue_email.mockReturnValue("local_1");
     const confirm_draft_deleted = vi.fn(async () => {});
 
-    await execute_internal_send(make_ctx({ confirm_draft_deleted }), email_data);
+    await execute_internal_send(
+      make_ctx({ confirm_draft_deleted }),
+      email_data,
+    );
 
     expect(confirm_draft_deleted).not.toHaveBeenCalled();
 
@@ -1004,5 +1012,232 @@ describe("a sent reply carries the server id to the thread", () => {
       optimistic_id: optimistic_id_of_echo(),
       sent_id: "server_mail_9",
     });
+  });
+});
+
+describe("connected account sends carry pasted images as inline parts", () => {
+  const pasted_body = '<p>See this</p><img src="data:image/png;base64,AQID">';
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    undo_send_delay_ms = 0;
+    const crypto_module = await import("@/services/crypto/attachment_crypto");
+
+    vi.mocked(crypto_module.prepare_external_attachments).mockImplementation(((
+      attachments: { name: string; content_id?: string; is_inline?: boolean }[],
+    ) =>
+      attachments.map((a) => ({
+        data: "",
+        filename: a.name,
+        content_type: "image/png",
+        size_bytes: 3,
+        content_id: a.content_id,
+        is_inline: a.is_inline,
+      }))) as never);
+  });
+
+  async function sent_call() {
+    const accounts = await import("@/services/api/external_accounts");
+    const send = vi.mocked(accounts.send_via_external_account);
+
+    expect(send).toHaveBeenCalledTimes(1);
+
+    return send.mock.calls[0];
+  }
+
+  it("moves a pasted image out of the body on an immediate send", async () => {
+    const accounts = await import("@/services/api/external_accounts");
+
+    vi.mocked(accounts.send_via_external_account).mockResolvedValue({
+      data: {},
+    } as never);
+
+    await execute_external_account_email_send(make_ctx(), {
+      ...email_data,
+      body: pasted_body,
+      sender_alias_hash: "account_token",
+    });
+
+    const call = await sent_call();
+    const body = call[5] as string;
+    const attachments = call[6] as {
+      content_id?: string;
+      is_inline?: boolean;
+    }[];
+
+    expect(body).not.toContain("data:image");
+    expect(body).toMatch(/cid:img_[^"]+@astermail\.org/);
+    expect(attachments).toHaveLength(1);
+    expect(attachments[0].is_inline).toBe(true);
+    expect(body).toContain(`cid:${attachments[0].content_id}`);
+  });
+
+  it("moves a pasted image out of the body when an undo send goes out", async () => {
+    undo_send_delay_ms = 30000;
+    const accounts = await import("@/services/api/external_accounts");
+
+    vi.mocked(accounts.send_via_external_account).mockResolvedValue({
+      data: {},
+    } as never);
+
+    await execute_external_account_email_send(make_ctx(), {
+      ...email_data,
+      body: pasted_body,
+      sender_alias_hash: "account_token",
+    });
+
+    const pending = undo_send_add.mock.calls[0][0] as {
+      on_send_immediately: () => Promise<void>;
+      timeout_id: number;
+    };
+
+    window.clearTimeout(pending.timeout_id);
+    await pending.on_send_immediately();
+
+    const call = await sent_call();
+    const attachments = call[6] as { is_inline?: boolean }[];
+
+    expect(call[5]).not.toContain("data:image");
+    expect(attachments?.[0]?.is_inline).toBe(true);
+  });
+
+  it("keeps a plain text body unchanged", async () => {
+    const accounts = await import("@/services/api/external_accounts");
+
+    vi.mocked(accounts.send_via_external_account).mockResolvedValue({
+      data: {},
+    } as never);
+
+    await execute_external_account_email_send(
+      make_ctx({ is_plain_text: true }),
+      {
+        ...email_data,
+        body: "plain words",
+        sender_alias_hash: "account_token",
+      },
+    );
+
+    const call = await sent_call();
+
+    expect(call[5]).toBe("plain words");
+    expect(call[6]).toBeUndefined();
+  });
+
+  it("sends the account display name as the sender name", async () => {
+    const accounts = await import("@/services/api/external_accounts");
+
+    vi.mocked(accounts.send_via_external_account).mockResolvedValue({
+      data: {},
+    } as never);
+
+    await execute_external_account_email_send(make_ctx(), {
+      ...email_data,
+      sender_alias_hash: "account_token",
+      sender_display_name: "Jane Doe",
+    });
+
+    const call = await sent_call();
+
+    expect(call[9]).toBe("Jane Doe");
+  });
+});
+
+describe("an immediate internal send keeps the lane notice until it seals", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    undo_send_delay_ms = 0;
+  });
+
+  function hand_off_send() {
+    const release = vi.fn();
+    const defer_lane_release = vi.fn(() => release);
+
+    return {
+      release,
+      ctx: make_ctx({ defer_lane_release }),
+      defer_lane_release,
+    };
+  }
+
+  it("holds the notice past the hand-off and releases it once delivered", async () => {
+    queue_email.mockReturnValue("queued_1");
+    const { release, ctx, defer_lane_release } = hand_off_send();
+
+    await expect(execute_internal_send(ctx, email_data)).resolves.toBe(true);
+    expect(defer_lane_release).toHaveBeenCalledTimes(1);
+    expect(release).not.toHaveBeenCalled();
+
+    queue_email.mock.calls[0][0].on_complete("sent_1");
+    expect(release).toHaveBeenCalledTimes(1);
+  });
+
+  it("releases the notice when the queued send fails or is canceled", async () => {
+    for (const end of ["on_error", "on_cancel"] as const) {
+      queue_email.mockClear();
+      queue_email.mockReturnValue("queued_1");
+      const { release, ctx } = hand_off_send();
+
+      await execute_internal_send(ctx, email_data);
+      queue_email.mock.calls[0][0][end]("failed");
+      expect(release).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("releases the notice when the queue refuses the message", async () => {
+    queue_email.mockReturnValue(null);
+    const { release, ctx } = hand_off_send();
+
+    await expect(execute_internal_send(ctx, email_data)).resolves.toBe(false);
+    expect(release).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("undo entries keep the account that wrote the message", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    undo_send_delay_ms = 30000;
+    clear_pending_send_stash("compose_test");
+  });
+
+  function added_owner(): string | undefined {
+    const pending = undo_send_add.mock.calls[0][0] as {
+      owner_account_id?: string;
+      timeout_id?: number;
+    };
+
+    if (pending.timeout_id !== undefined) {
+      window.clearTimeout(pending.timeout_id);
+    }
+
+    return pending.owner_account_id;
+  }
+
+  it("records the owner on a queued internal send", async () => {
+    queue_email_to_server.mockResolvedValue({ queue_id: "queue_owned" });
+
+    await execute_internal_send(
+      make_ctx({ send_owner: "account-a" }),
+      email_data,
+    );
+
+    expect(added_owner()).toBe("account-a");
+  });
+
+  it("records the owner on a scheduled external send", async () => {
+    await execute_external_email_send(make_ctx({ send_owner: "account-a" }), {
+      ...email_data,
+      secure_external: true,
+    });
+
+    expect(added_owner()).toBe("account-a");
+  });
+
+  it("records the owner on a connected account send", async () => {
+    await execute_external_account_email_send(
+      make_ctx({ send_owner: "account-a" }),
+      { ...email_data, sender_alias_hash: "account_token" },
+    );
+
+    expect(added_owner()).toBe("account-a");
   });
 });

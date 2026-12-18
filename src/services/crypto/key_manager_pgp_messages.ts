@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { decrypt_private_key_for_session } from "@/services/crypto/session_secret";
 import type { AnyPacket, Key, PrivateKey } from "openpgp";
 
 import { type EncryptedKeyHandle } from "./key_manager_core";
@@ -64,12 +65,10 @@ async function parse_signing_keys(
 
   for (const input of inputs) {
     try {
-      const decrypted = await openpgp.decryptKey({
-        ["privateKey" as const]: await openpgp.readPrivateKey({
-          armoredKey: input.armored_secret_key,
-        }),
-        passphrase: input.passphrase,
-      });
+      const decrypted = await decrypt_private_key_for_session(
+  await openpgp.readPrivateKey({ armoredKey: input.armored_secret_key }),
+  input.passphrase,
+);
 
       parsed.push(decrypted);
     } catch {

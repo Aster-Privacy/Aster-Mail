@@ -119,12 +119,17 @@ vi.mock("./vault_key_fingerprints", () => ({
 }));
 
 import { base64_to_array } from "./base64";
+import { DELIVERY_LOG_VAULT_LIMIT, pack_delivery_entry } from "./delivery_log";
 import { storage_key_id } from "./storage_key_ids";
 import { decrypt_vault, encrypt_vault } from "./key_manager";
 import {
   clear_vault_from_memory,
   get_vault_from_memory,
 } from "./memory_key_store";
+import {
+  begin_account_write_block,
+  end_account_write_block,
+} from "./account_write_gate";
 import { all_retired_kek_values } from "./retired_identity_keks";
 import { mark_keks_for_retirement } from "./retired_storage_keks";
 import {
@@ -191,7 +196,132 @@ async function read_server_vault(): Promise<EncryptedVault> {
   );
 }
 
+function delivery_record(index: number, time: number, item = index): string {
+  return pack_delivery_entry({
+    k: `k${String(index).padStart(21, "0")}`,
+    m: `m${String(item).padStart(21, "0")}`,
+    s: "s0000001",
+    t: time,
+  });
+}
+
 describe("merge_vault_for_write", () => {
+  it("keeps own addresses that another device added or removed meanwhile", () => {
+    const base = {
+      ...random_server_vault(),
+      proven_own_addresses: ["a@astermail.org", "b@astermail.org"],
+    } as EncryptedVault;
+    const server_copy = {
+      ...base,
+      proven_own_addresses: ["b@astermail.org", "c@astermail.org"],
+    } as EncryptedVault;
+    const merged = merge_vault_for_write(
+      server_copy,
+      base,
+      {
+        ...base,
+        proven_own_addresses: [
+          "a@astermail.org",
+          "b@astermail.org",
+          "d@astermail.org",
+        ],
+      } as EncryptedVault,
+      false,
+    );
+
+    expect([...(merged.proven_own_addresses ?? [])].sort()).toEqual([
+      "b@astermail.org",
+      "c@astermail.org",
+      "d@astermail.org",
+    ]);
+  });
+
+  it("keeps the server's own addresses when this device writes an older copy", () => {
+    const older = random_server_vault();
+    const server_copy = {
+      ...older,
+      proven_own_addresses: ["a@astermail.org"],
+    } as EncryptedVault;
+    const merged = merge_vault_for_write(
+      server_copy,
+      older,
+      { ...older, identity_key: "identity-2" },
+      false,
+    );
+
+    expect(merged.proven_own_addresses).toEqual(["a@astermail.org"]);
+  });
+
+  it("removes an own address only when the write names it as removed", () => {
+    const stale = {
+      ...random_server_vault(),
+      proven_own_addresses: ["a@astermail.org", "b@astermail.org"],
+    } as EncryptedVault;
+    const server_copy = {
+      ...stale,
+      proven_own_addresses: ["a@astermail.org", "b@astermail.org"],
+    } as EncryptedVault;
+    const without_a = {
+      ...stale,
+      proven_own_addresses: ["b@astermail.org"],
+    } as EncryptedVault;
+
+    expect(
+      merge_vault_for_write(server_copy, stale, without_a, false)
+        .proven_own_addresses,
+    ).toEqual(["a@astermail.org", "b@astermail.org"]);
+    expect(
+      merge_vault_for_write(server_copy, stale, without_a, false, {
+        removed: ["a@astermail.org"],
+      }).proven_own_addresses,
+    ).toEqual(["b@astermail.org"]);
+    expect(
+      merge_vault_for_write(server_copy, stale, without_a, false, {
+        added: ["c@astermail.org"],
+        removed: ["b@astermail.org"],
+      }).proven_own_addresses,
+    ).toEqual(["a@astermail.org"]);
+  });
+
+  it("merges the confirmed own addresses by what the write adds and removes", () => {
+    const stale = {
+      ...random_server_vault(),
+      confirmed_own_addresses: ["a@astermail.org", "b@astermail.org"],
+    } as EncryptedVault;
+    const server_copy = {
+      ...stale,
+      confirmed_own_addresses: [
+        "a@astermail.org",
+        "b@astermail.org",
+        "d@astermail.org",
+      ],
+    } as EncryptedVault;
+    const next = {
+      ...stale,
+      confirmed_own_addresses: ["a@astermail.org", "c@astermail.org"],
+    } as EncryptedVault;
+
+    expect(
+      merge_vault_for_write(server_copy, stale, next, false, {
+        added: ["c@astermail.org"],
+        removed: ["b@astermail.org"],
+      }).confirmed_own_addresses,
+    ).toEqual(["a@astermail.org", "d@astermail.org", "c@astermail.org"]);
+    expect(
+      merge_vault_for_write(server_copy, stale, stale, false)
+        .confirmed_own_addresses,
+    ).toEqual(["a@astermail.org", "b@astermail.org", "d@astermail.org"]);
+  });
+
+  it("leaves out the confirmed own addresses when no copy has them", () => {
+    const vault = random_server_vault();
+
+    expect(
+      "confirmed_own_addresses" in
+        merge_vault_for_write(vault, vault, vault, false),
+    ).toBe(false);
+  });
+
   it("keeps the bound recovery backup marker once any copy has it", () => {
     const marked = {
       ...random_server_vault(),
@@ -389,6 +519,56 @@ describe("merge_vault_for_write", () => {
     );
 
     expect(merged.bootstrap_replay).toEqual({ "a@example.com": record });
+  });
+
+  it("keeps both writers' delivery log entries", () => {
+    const local = stale_local_vault();
+    const merged = merge_vault_for_write(
+      { ...random_server_vault(), delivery_log: [delivery_record(1, 10)] },
+      local,
+      { ...local, delivery_log: [delivery_record(2, 12)] },
+    );
+
+    expect(merged.delivery_log).toEqual([
+      delivery_record(1, 10),
+      delivery_record(2, 12),
+    ]);
+  });
+
+  it("keeps the server delivery log when the caller has none", () => {
+    const local = stale_local_vault();
+    const server_log = [delivery_record(1, 9), delivery_record(2, 12)];
+
+    expect(
+      merge_vault_for_write(
+        { ...random_server_vault(), delivery_log: server_log },
+        local,
+        { ...local, identity_key: "identity-3" },
+      ).delivery_log,
+    ).toEqual(server_log);
+  });
+
+  it("keeps the earliest claim of an entry and stays under the vault limit", () => {
+    const local = stale_local_vault();
+    const merged = merge_vault_for_write(
+      {
+        ...random_server_vault(),
+        delivery_log: Array.from(
+          { length: DELIVERY_LOG_VAULT_LIMIT },
+          (_, index) => delivery_record(index, 100 + index),
+        ),
+      },
+      local,
+      {
+        ...local,
+        delivery_log: [delivery_record(0, 50, 7), delivery_record(1, 500, 9)],
+      },
+    );
+
+    expect(merged.delivery_log).toHaveLength(DELIVERY_LOG_VAULT_LIMIT);
+    expect(merged.delivery_log).toContain(delivery_record(0, 50, 7));
+    expect(merged.delivery_log).toContain(delivery_record(1, 101));
+    expect(merged.delivery_log).not.toContain(delivery_record(1, 500, 9));
   });
 
   it("keeps the server prekey seal key over a concurrent local one", () => {
@@ -658,6 +838,32 @@ describe("write_vault_merged", () => {
     expect(stored.ratchet_identity_public).toBe("other-device");
     expect(stored.data_kek).toBe(RANDOM_KEK);
     expect(stored.recovery_codes).toEqual(["c2"]);
+  });
+
+  it("keeps no local copy when the account is removed during the upload", LONG_TEST, async () => {
+    await put_server_vault(stale_local_vault());
+
+    const local = stale_local_vault();
+
+    server.before_put = async () => {
+      begin_account_write_block(USER_ID);
+    };
+
+    const result = await write_vault_merged({
+      next: { ...local, recovery_codes: ["c4"] },
+      base: local,
+      passphrase: PASSWORD,
+      user_id: USER_ID,
+    });
+
+    end_account_write_block(USER_ID);
+
+    expect(result).toEqual({ status: "failed", error: "account_changed" });
+    expect(
+      localStorage.getItem(`astermail_encrypted_vault_${USER_ID}`),
+    ).toBeNull();
+    expect(localStorage.getItem(`astermail_vault_nonce_${USER_ID}`)).toBeNull();
+    expect(get_vault_from_memory()).toBeNull();
   });
 
   it("gives up after a bounded number of conflicts", LONG_TEST, async () => {

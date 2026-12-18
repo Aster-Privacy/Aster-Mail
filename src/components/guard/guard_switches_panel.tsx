@@ -48,6 +48,22 @@ import { sign_guard_action } from "@/services/guard/sign_action";
 
 export const GUARD_JOIN_POLL_MS = 2000;
 
+const GUARD_APPROVER_TYPES: ReadonlySet<string> = new Set([
+  "web",
+  "desktop",
+  "mobile",
+]);
+
+export function has_single_approver(status: GuardStatus): boolean {
+  if (status.switches === 0) return false;
+
+  return (
+    status.devices.filter((device) =>
+      GUARD_APPROVER_TYPES.has(device.device_type),
+    ).length === 1
+  );
+}
+
 export interface GuardHeldOff {
   id: string;
   apply_after: string;
@@ -254,10 +270,32 @@ export function GuardSwitchesPanel({
   );
 
   const recovery_wait_on = (status.switches & GUARD_SWITCH.recovery_wait) !== 0;
+  const pause_ends_at = status.paused_until
+    ? new Date(status.paused_until).getTime()
+    : NaN;
+  const [pause_clock, set_pause_clock] = useState(() => Date.now());
+
+  useEffect(() => {
+    set_pause_clock(Date.now());
+    if (!Number.isFinite(pause_ends_at)) return;
+    const remaining = pause_ends_at - Date.now();
+
+    if (remaining <= 0) return;
+    const timer = window.setTimeout(
+      () => set_pause_clock(Date.now()),
+      Math.min(remaining + 250, 2_147_000_000),
+    );
+
+    return () => window.clearTimeout(timer);
+  }, [pause_ends_at]);
+
+  const pause_active =
+    Number.isFinite(pause_ends_at) &&
+    pause_ends_at > Math.max(pause_clock, Date.now());
 
   return (
     <>
-      {status.paused_until && (
+      {pause_active && status.paused_until && (
         <div className="px-4 py-3">
           <SettingNote tone="warning">
             {t("guard.switches_paused_until", {
@@ -277,6 +315,13 @@ export function GuardSwitchesPanel({
         <div className="px-4 py-3">
           <SettingNote tone="warning">
             {t("guard.switches_no_rescue_code")}
+          </SettingNote>
+        </div>
+      )}
+      {has_single_approver(status) && (
+        <div className="px-4 py-3" data-testid="guard_single_approver">
+          <SettingNote tone="warning">
+            {t("guard.switches_single_approver")}
           </SettingNote>
         </div>
       )}

@@ -23,8 +23,6 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import {
   ArrowDownTrayIcon,
   ClipboardDocumentIcon,
-  EyeIcon,
-  EyeSlashIcon,
   PrinterIcon,
 } from "@heroicons/react/24/outline";
 
@@ -43,6 +41,7 @@ import {
 } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { use_i18n } from "@/lib/i18n/context";
+import { RecoveryCodeList } from "@/components/common/recovery_code_list";
 import { use_auth } from "@/contexts/auth_context";
 import { api_client } from "@/services/api/client";
 import { base64_to_array } from "@/services/crypto/base64";
@@ -61,9 +60,9 @@ import {
 import {
   get_vault_from_memory,
   get_passphrase_from_memory,
-  store_vault_in_memory,
 } from "@/services/crypto/memory_key_store";
 import { store_encrypted_vault } from "@/contexts/auth/session_passphrase";
+import { begin_gated_vault_write } from "@/services/crypto/gated_vault_write";
 import { has_outdated_recovery_codes } from "@/services/crypto/recovery_code_refresh";
 import { is_rolled_back_vault } from "@/services/crypto/vault_generation";
 import {
@@ -80,6 +79,14 @@ import {
   matches_stored_code,
 } from "@/services/crypto/recovery_key";
 import { build_backup_vault } from "@/services/crypto/backup_unlocked_keys";
+import {
+  archived_code_move_enabled,
+  release_archived_key_set_unlock,
+  rewrap_archived_key_sets,
+  unlock_archived_key_sets,
+  type ArchivedKeySetMove,
+  type ArchivedKeySetUnlock,
+} from "@/services/crypto/archived_key_set_rewrap";
 import { carry_missing_storage_keys } from "@/services/crypto/storage_key_union";
 import { collect_storage_key_ids } from "@/services/crypto/storage_key_ids";
 import { collect_vault_key_fingerprints } from "@/services/crypto/vault_key_fingerprints";
@@ -127,6 +134,15 @@ export type RecoveryCodesModalMode = "show" | "regenerate";
 
 const DEFER_AFTER_REJECTED_ATTEMPTS = 3;
 const MAX_BACKUP_REFUSAL_RETRIES = 1;
+const MAX_ARCHIVED_PENDING_RETRIES = 1;
+const ARCHIVED_KEY_SETS_PENDING = "archived_key_sets_pending";
+
+interface ArchivedUnlockState {
+  unlock: ArchivedKeySetUnlock | null;
+  codes_key: string;
+  stale: boolean;
+  used_hashes: ReadonlySet<string>;
+}
 
 function is_same_code_set(
   stored: readonly string[] | null | undefined,
@@ -166,7 +182,6 @@ export function RecoveryCodesModal({
   const [is_working, set_is_working] = useState(false);
   const [codes, set_codes] = useState<DisplayCode[]>([]);
   const [codes_unavailable, set_codes_unavailable] = useState(false);
-  const [are_codes_visible, set_are_codes_visible] = useState(false);
   const [saved_checkbox, set_saved_checkbox] = useState(false);
   const [can_defer, set_can_defer] = useState(false);
   const rejected_attempts_ref = useRef(0);
@@ -189,7 +204,6 @@ export function RecoveryCodesModal({
       set_is_working(false);
       set_codes([]);
       set_codes_unavailable(false);
-      set_are_codes_visible(false);
       set_saved_checkbox(false);
     } else {
       set_codes([]);
@@ -338,9 +352,39 @@ export function RecoveryCodesModal({
     passphrase: string,
     new_codes: string[],
     recovery_key: Uint8Array,
+    used_hashes: ReadonlySet<string>,
+  ) => {
+    const archived_state: ArchivedUnlockState = {
+      unlock: null,
+      codes_key: "",
+      stale: false,
+      used_hashes,
+    };
+
+    try {
+      return await save_codes_attempts(
+        step_up_token,
+        passphrase,
+        new_codes,
+        recovery_key,
+        archived_state,
+      );
+    } finally {
+      release_archived_key_set_unlock(archived_state.unlock);
+      archived_state.unlock = null;
+    }
+  };
+
+  const save_codes_attempts = async (
+    step_up_token: string,
+    passphrase: string,
+    new_codes: string[],
+    recovery_key: Uint8Array,
+    archived_state: ArchivedUnlockState,
   ) => {
     let refused_generation: number | null = null;
     let backup_refusals = 0;
+    let archived_pending_refusals = 0;
 
     for (let attempt = 0; attempt <= MAX_VAULT_CONFLICT_RETRIES; attempt++) {
       const latest = await read_latest_vault(passphrase);
@@ -412,6 +456,47 @@ export function RecoveryCodesModal({
         recovery_key,
         context.share_options,
       );
+      let archived_move: ArchivedKeySetMove | null = null;
+
+      if (archived_code_move_enabled()) {
+        const old_codes = latest.vault.recovery_codes ?? [];
+        const codes_key = JSON.stringify([...new Set(old_codes)].sort());
+
+        if (
+          !archived_state.unlock ||
+          archived_state.stale ||
+          archived_state.codes_key !== codes_key
+        ) {
+          release_archived_key_set_unlock(archived_state.unlock);
+          archived_state.unlock = await unlock_archived_key_sets(
+            old_codes,
+            archived_state.used_hashes,
+          );
+          archived_state.codes_key = codes_key;
+          archived_state.stale = false;
+        }
+
+        if (archived_state.unlock.status === "rate_limited") {
+          return {
+            status: "failed" as const,
+            failed: t("settings.recovery_codes_archived_rate_limited"),
+          };
+        }
+
+        if (archived_state.unlock.status === "failed") {
+          return {
+            status: "failed" as const,
+            failed: t("settings.recovery_codes_save_failed"),
+          };
+        }
+
+        archived_move = await rewrap_archived_key_sets(
+          archived_state.unlock,
+          new_codes,
+          new_shares,
+          context.share_options,
+        );
+      }
       const vault_write = await prepare_vault_write(
         updated_vault,
         passphrase,
@@ -431,8 +516,11 @@ export function RecoveryCodesModal({
             encrypted_vault: sealed.encrypted_vault,
             vault_nonce: sealed.vault_nonce,
             vault_format: updated_vault.vault_format,
-            ...(vault_key_fingerprints.length ? { vault_key_fingerprints } : {}),
+            ...(vault_key_fingerprints.length
+              ? { vault_key_fingerprints }
+              : {}),
             ...(storage_key_ids ? { storage_key_ids } : {}),
+            ...(archived_move ?? {}),
             ...(latest.vault_sha256
               ? { expected_vault_sha256: latest.vault_sha256 }
               : {}),
@@ -477,6 +565,18 @@ export function RecoveryCodesModal({
         };
       }
 
+      if (save_response.server_code === ARCHIVED_KEY_SETS_PENDING) {
+        if (archived_pending_refusals >= MAX_ARCHIVED_PENDING_RETRIES) {
+          return {
+            status: "failed" as const,
+            failed: t("settings.recovery_codes_archived_pending"),
+          };
+        }
+        archived_pending_refusals += 1;
+        archived_state.stale = true;
+        continue;
+      }
+
       if (is_vault_conflict(save_response)) continue;
 
       if (
@@ -503,6 +603,7 @@ export function RecoveryCodesModal({
         updated_vault,
         encrypted_vault,
         vault_nonce,
+        archived_kept: (archived_move?.archived_key_sets_kept.length ?? 0) > 0,
       };
     }
 
@@ -512,7 +613,10 @@ export function RecoveryCodesModal({
     };
   };
 
-  const replace_codes = async (step_up_token: string) => {
+  const replace_codes = async (
+    step_up_token: string,
+    used_hashes: ReadonlySet<string>,
+  ) => {
     const passphrase = get_passphrase_from_memory();
 
     if (!passphrase) {
@@ -532,6 +636,7 @@ export function RecoveryCodesModal({
       ? plain_codes
       : generate_recovery_codes(RECOVERY_CODE_SET_SIZE);
     const recovery_key = generate_recovery_key();
+    const vault_gate = begin_gated_vault_write(user?.id);
 
     try {
       const saved = await save_codes_with_vault(
@@ -539,20 +644,22 @@ export function RecoveryCodesModal({
         passphrase,
         new_codes,
         recovery_key,
+        used_hashes,
       );
 
       if (saved.status === "replaced") {
-        await store_vault_in_memory(
+        const adopted = await vault_gate.adopt(
           saved.already_replaced,
           passphrase,
-          user?.id,
         );
 
-        if (user?.id && saved.encrypted_vault && saved.vault_nonce) {
-          store_encrypted_vault(
-            user.id,
-            saved.encrypted_vault,
-            saved.vault_nonce,
+        if (adopted && saved.encrypted_vault && saved.vault_nonce) {
+          vault_gate.persist(
+            {
+              encrypted_vault: saved.encrypted_vault,
+              vault_nonce: saved.vault_nonce,
+            },
+            store_encrypted_vault,
           );
         }
 
@@ -583,12 +690,15 @@ export function RecoveryCodesModal({
         return;
       }
 
-      const { updated_vault, encrypted_vault, vault_nonce } = saved;
+      const { updated_vault, encrypted_vault, vault_nonce, archived_kept } =
+        saved;
 
-      await store_vault_in_memory(updated_vault, passphrase, user?.id);
+      if (await vault_gate.adopt(updated_vault, passphrase)) {
+        vault_gate.persist({ encrypted_vault, vault_nonce }, store_encrypted_vault);
+      }
 
-      if (user?.id) {
-        store_encrypted_vault(user.id, encrypted_vault, vault_nonce);
+      if (archived_kept) {
+        show_toast(t("settings.recovery_codes_archived_kept"), "warning");
       }
 
       if (is_required) {
@@ -633,7 +743,7 @@ export function RecoveryCodesModal({
       if (!verified) return;
 
       if (is_regenerate) {
-        await replace_codes(verified.token);
+        await replace_codes(verified.token, verified.used_hashes);
       } else {
         await show_existing_codes(verified.used_hashes);
       }
@@ -865,23 +975,6 @@ export function RecoveryCodesModal({
                 <div className="flex items-center justify-end">
                   <div className="flex items-center gap-1">
                     <button
-                      aria-label={
-                        are_codes_visible
-                          ? t("common.hide")
-                          : t("settings.recovery_codes_show")
-                      }
-                      aria-pressed={are_codes_visible}
-                      className="p-1.5 rounded-[var(--aster-radius-control)] transition-colors hover:opacity-80 text-txt-muted"
-                      type="button"
-                      onClick={() => set_are_codes_visible(!are_codes_visible)}
-                    >
-                      {are_codes_visible ? (
-                        <EyeSlashIcon className="w-4 h-4" />
-                      ) : (
-                        <EyeIcon className="w-4 h-4" />
-                      )}
-                    </button>
-                    <button
                       aria-label={t("auth.copy_codes")}
                       className="p-1.5 rounded transition-colors hover:opacity-80 text-txt-muted"
                       type="button"
@@ -891,32 +984,7 @@ export function RecoveryCodesModal({
                     </button>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {codes.map((entry, index) => (
-                    <div
-                      key={entry.code}
-                      className="rounded-lg px-3 py-2.5 border flex items-center gap-2 bg-surf-tertiary border-edge-secondary"
-                    >
-                      <span className="text-xs text-txt-muted w-5 text-end shrink-0">
-                        {index + 1}.
-                      </span>
-                      <span
-                        className={`text-xs font-mono break-all ${
-                          entry.used
-                            ? "line-through text-txt-muted"
-                            : "text-txt-primary"
-                        }`}
-                        style={{
-                          filter: are_codes_visible ? "none" : "blur(4px)",
-                          transition: "filter 0.2s ease",
-                          userSelect: are_codes_visible ? "text" : "none",
-                        }}
-                      >
-                        {entry.code}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                <RecoveryCodeList codes={codes} />
                 <div className="flex flex-wrap justify-center gap-2">
                   <Button variant="secondary" onClick={handle_download_pdf}>
                     <ArrowDownTrayIcon className="w-4 h-4 me-2" />

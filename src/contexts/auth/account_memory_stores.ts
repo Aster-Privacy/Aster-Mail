@@ -32,9 +32,12 @@ import { clear_cancel_password_cache } from "@/components/settings/billing/cance
 import { clear_all_pending_send_stashes } from "@/components/compose/pending_send_stash";
 import { clear_pending_toast_actions } from "@/components/toast/toast_action_router";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
+import { clear_signed_handshake_drops } from "@/services/crypto/handshake_version_memory";
+import { clear_unsaved_handshake_markers } from "@/services/crypto/handshake_keys/downgrade_marker";
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
 import { clear_address_key_set_cache } from "@/services/crypto/address_identity_entry";
 import { clear_address_identity_directory_state } from "@/services/crypto/address_identity_directory";
+import { reset_own_key_refresh_state } from "@/services/crypto/own_key_refresh";
 import { clear_recipient_classification_cache } from "@/services/recipient_classification";
 import { reset_account_key_capabilities_cache } from "@/services/api/account_key";
 import { forget_current_user } from "@/services/current_identity";
@@ -42,6 +45,7 @@ import { clear_external_account_health } from "@/stores/external_account_health_
 import { clear_offer_preferences_cache } from "@/hooks/use_offer_preferences";
 import { clear_source_notify_cache } from "@/hooks/use_source_notify";
 import { clear_product_updates_cache } from "@/services/api/product_updates";
+import { clear_saves_sent_copies_cache } from "@/services/api/sent_copies";
 import { clear_guard_status_cache } from "@/hooks/use_guard_status";
 import { clear_recovery_section_cache } from "@/components/settings/security/recovery_section_cache";
 import { clear_behavior_load_cache } from "@/components/settings/behavior_section/behavior_load_cache";
@@ -63,9 +67,12 @@ const ACCOUNT_MEMORY_CLEARERS: ReadonlyArray<() => void> = [
   () => clear_all_pending_send_stashes(),
   () => clear_pending_toast_actions(),
   () => clear_ratchet_verification_status(),
+  () => clear_signed_handshake_drops(),
+  () => clear_unsaved_handshake_markers(),
   () => clear_sender_identity_authentication_cache(),
   () => clear_address_key_set_cache(),
   () => clear_address_identity_directory_state(),
+  () => reset_own_key_refresh_state(),
   () => clear_recipient_classification_cache(),
   () => reset_account_key_capabilities_cache(),
   () => forget_current_user(),
@@ -73,6 +80,7 @@ const ACCOUNT_MEMORY_CLEARERS: ReadonlyArray<() => void> = [
   () => clear_offer_preferences_cache(),
   () => clear_source_notify_cache(),
   () => clear_product_updates_cache(),
+  () => clear_saves_sent_copies_cache(),
   () => clear_guard_status_cache(),
   () => clear_recovery_section_cache(),
   () => clear_behavior_load_cache(),

@@ -60,7 +60,9 @@ import {
   clear_vault_from_memory,
   re_trigger_keys_ready,
 } from "@/services/crypto/memory_key_store";
+import { account_write_refused } from "@/services/crypto/account_write_gate";
 import { refuse_rolled_back_vault } from "@/services/crypto/vault_generation";
+import { hold_vault_open_floor } from "@/services/crypto/vault_open_floor_check";
 import {
   type User,
   type StoredAccount,
@@ -80,7 +82,14 @@ import {
   sign_out_hub_accounts,
   uses_account_hub,
 } from "@/services/account_hub_link";
-import { perform_shared_mailbox_login } from "@/services/shared_mailbox_session";
+import {
+  ensure_shared_grant_access,
+  perform_shared_mailbox_login,
+} from "@/services/shared_mailbox_session";
+import {
+  begin_shared_sign_in,
+  end_shared_sign_in,
+} from "@/services/shared_session_withdrawal";
 import { get_account_limit, link_account_device } from "@/services/api/switch";
 import { sync_client } from "@/services/sync_client";
 import {
@@ -129,6 +138,7 @@ import {
 import { release_app_lock } from "@/services/app_lock_unlock";
 import { delete_category_index_for_account } from "@/services/category_index";
 import { ignore_error } from "@/lib/ignore_error";
+import { begin_account_transition } from "@/services/compose_owner";
 import { leave_guard_on_sign_out } from "@/services/guard/guard_leave";
 import {
   announce_sign_out,
@@ -233,6 +243,26 @@ export function use_auth_provider_state() {
 
   const switch_to_account = useCallback(
     async (account_id: string) => {
+      const grant_access = await ensure_shared_grant_access(account_id).catch(
+        () => "unconfirmed" as const,
+      );
+
+      if (grant_access === "declined") {
+        show_toast(t("shared_mailboxes.granter_declined"), "info");
+
+        return;
+      }
+      if (grant_access === "unconfirmed") {
+        show_toast(t("shared_mailboxes.granter_key_unconfirmed"), "error");
+
+        return;
+      }
+      if (grant_access === "unavailable") {
+        show_toast(t("shared_mailboxes.granter_access_unverified"), "error");
+
+        return;
+      }
+
       if (account_index_routing_enabled()) {
         if (account_id === get_tab_account_id()) return;
 
@@ -246,7 +276,7 @@ export function use_auth_provider_state() {
 
         if (index === -1) return;
 
-        open_account_by_index(index);
+        open_account_by_index(index, take_post_switch_path());
 
         return;
       }
@@ -254,6 +284,7 @@ export function use_auth_provider_state() {
       if (switch_in_flight.current) return;
       switch_in_flight.current = true;
       session_expired_muted_until.current = Date.now() + 30000;
+      let end_account_transition = (): void => {};
 
       try {
         const accounts = await get_all_accounts();
@@ -305,31 +336,49 @@ export function use_auth_provider_state() {
           }
         }
 
-        set_is_adding_account(true);
-        sync_client.disconnect();
-        stop_session_timeout();
-        clear_vault_from_memory();
-        await clear_account_scoped_caches();
+        const shared_switch = target_kind === "shared";
+
+        const switch_mark = shared_switch
+          ? begin_shared_sign_in(target.id)
+          : null;
+
+        let switched: Awaited<ReturnType<typeof storage_switch_account>>;
+        end_account_transition = begin_account_transition();
 
         try {
-          await with_timeout(api_client.prepare_for_account_switch(), 5000);
-        } catch (e) {
-          safe_log_error(e);
-        }
+          set_is_adding_account(true);
+          sync_client.disconnect();
+          stop_session_timeout();
+          clear_vault_from_memory();
+          await clear_account_scoped_caches();
 
-        api_client.clear_dev_token();
-
-        try {
-          await api_client.clear_session_cookies();
-        } catch (e) {
-          safe_log_error(e);
-        }
-
-        await storage_switch_account(target.id);
-        api_client.set_expected_user_id(target.user.id);
-
-        if (target_kind === "shared") {
           try {
+            await with_timeout(api_client.prepare_for_account_switch(), 5000);
+          } catch (e) {
+            safe_log_error(e);
+          }
+
+          api_client.clear_dev_token();
+
+          try {
+            await api_client.clear_session_cookies();
+          } catch (e) {
+            safe_log_error(e);
+          }
+
+          switched = await storage_switch_account(target.id);
+        } catch (e) {
+          if (shared_switch) end_shared_sign_in(target.id, switch_mark);
+          throw e;
+        }
+
+        api_client.set_expected_user_id(target.user.id);
+        end_account_transition();
+
+        if (shared_switch) {
+          try {
+            if (!switched) throw new Error("shared mailbox access withdrawn");
+
             const result = await perform_shared_mailbox_login(
               target.id,
               target.user.email,
@@ -352,6 +401,10 @@ export function use_auth_provider_state() {
             return;
           } catch (e) {
             safe_log_error(e);
+            api_client.clear_auth_data();
+            api_client.discard_account_token_writes(target.id);
+            set_is_adding_account(false);
+            await api_client.clear_session_cookies().catch(() => false);
 
             const message = user_facing_error(e, "");
             const access_gone = /unavailable|no longer|not found/i.test(
@@ -390,6 +443,8 @@ export function use_auth_provider_state() {
             }
 
             return;
+          } finally {
+            end_shared_sign_in(target.id, switch_mark);
           }
         }
 
@@ -446,6 +501,7 @@ export function use_auth_provider_state() {
         }));
         begin_account_reauth(target, previous_account_id);
       } finally {
+        end_account_transition();
         switch_in_flight.current = false;
         session_expired_muted_until.current = Date.now() + 5000;
       }
@@ -463,8 +519,7 @@ export function use_auth_provider_state() {
 
   const clear_local_auth_data = useCallback(
     async (options?: PurgeOptions) => {
-      await purge_all_local_data(options);
-      clear_pending_sign_out();
+      if (await purge_all_local_data(options)) clear_pending_sign_out();
 
       set_state({
         user: null,
@@ -632,7 +687,10 @@ export function use_auth_provider_state() {
         }));
         nav_target = "/sign-in";
       } else {
-        await with_timeout(clear_local_auth_data(), SIGN_OUT_WIPE_BUDGET_MS);
+        await with_timeout(
+          clear_local_auth_data({ erase_contact_keys: true }),
+          SIGN_OUT_WIPE_BUDGET_MS,
+        );
         nav_target = "/sign-in";
       }
     } catch (e) {
@@ -731,7 +789,10 @@ export function use_auth_provider_state() {
         1000,
       );
 
-      await with_timeout(clear_local_auth_data(), SIGN_OUT_WIPE_BUDGET_MS);
+      await with_timeout(
+        clear_local_auth_data({ erase_contact_keys: true }),
+        SIGN_OUT_WIPE_BUDGET_MS,
+      );
     } catch (e) {
       safe_log_error(e);
     } finally {
@@ -1320,6 +1381,9 @@ export function use_auth_provider_state() {
     async (vault: EncryptedVault, passphrase: string) => {
       const owner_id = state.user?.id ?? state.current_account_id ?? undefined;
 
+      if (owner_id && account_write_refused(owner_id)) return;
+
+      hold_vault_open_floor(owner_id);
       refuse_rolled_back_vault(owner_id, vault);
       await store_vault_in_memory(vault, passphrase, owner_id);
       ensure_level2_storage(state.user?.id ?? state.current_account_id);

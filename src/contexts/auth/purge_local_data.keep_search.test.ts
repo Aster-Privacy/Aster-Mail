@@ -54,6 +54,7 @@ const { stub_module, with_stub, wipe_all_storage, clear_search_index } =
       wipe_all_storage: vi.fn(
         async (_options?: {
           keep_encrypted_entry?: (key: string) => boolean;
+          keep_vault_history?: boolean | ((key: string) => boolean);
         }) => undefined,
       ),
       clear_search_index: vi.fn(async (_scope?: string) => undefined),
@@ -122,6 +123,9 @@ vi.mock("@/services/calendar/sync_store", () => stub_module());
 
 import { purge_all_local_data } from "./purge_local_data";
 
+import { VAULT_HISTORY_KEY_PREFIXES } from "@/services/crypto/vault_generation";
+import { read_pending_contact_cleanup } from "@/services/crypto/pending_contact_cleanup";
+
 const STORED_KEYS = [
   "search_index_account-1",
   "search_index_account-1_chunk_0",
@@ -132,19 +136,36 @@ const STORED_KEYS = [
   "mail_cache_account-1",
 ];
 
+const ACCOUNT = "11111111-2222-4333-8444-555555555555";
+const OTHER_ACCOUNT = "66666666-7777-4888-8999-aaaaaaaaaaaa";
+
+const CONTACT_KEYS = [
+  `ratchet_identity_pin_${ACCOUNT}_h2_a`,
+  `storage_name_key_${ACCOUNT}`,
+];
+
+function keeps_history_of(account: string): boolean[] {
+  const keep = wipe_all_storage.mock.calls[0]?.[0]?.keep_vault_history;
+
+  return VAULT_HISTORY_KEY_PREFIXES.map((prefix) =>
+    typeof keep === "function" ? keep(`${prefix}${account}`) : keep === true,
+  );
+}
+
 function kept_keys(): string[] {
   const options = wipe_all_storage.mock.calls[0]?.[0];
   const keep = options?.keep_encrypted_entry;
 
   if (!keep) return [];
 
-  return STORED_KEYS.filter((key) => keep(key));
+  return [...STORED_KEYS, ...CONTACT_KEYS].filter((key) => keep(key));
 }
 
 describe("purge_all_local_data search snapshots", () => {
   beforeEach(() => {
     wipe_all_storage.mockClear();
     clear_search_index.mockClear();
+    localStorage.clear();
   });
 
   it("keeps the signed-in account's search snapshots when asked", async () => {
@@ -158,16 +179,77 @@ describe("purge_all_local_data search snapshots", () => {
       "search_index_account-1",
       "search_index_account-1_chunk_0",
       "search_index_account-1_grams_2",
+      ...CONTACT_KEYS,
     ]);
     expect(clear_search_index).toHaveBeenCalledWith("keep");
     expect(clear_search_index).not.toHaveBeenCalledWith("all");
   });
 
-  it("wipes every search snapshot on a normal sign-out", async () => {
+  it("keeps only contact keys when a session ends by itself", async () => {
     await purge_all_local_data({ keep_device_recovery: true });
 
     expect(wipe_all_storage).toHaveBeenCalledTimes(1);
-    expect(kept_keys()).toEqual([]);
+    expect(kept_keys()).toEqual(CONTACT_KEYS);
+    expect(keeps_history_of(ACCOUNT).every(Boolean)).toBe(true);
     expect(clear_search_index).toHaveBeenCalledWith("all");
+  });
+
+  it("wipes everything when the user signs out", async () => {
+    await purge_all_local_data({
+      erase_contact_keys: true,
+      erase_account_ids: [ACCOUNT],
+    });
+
+    expect(wipe_all_storage).toHaveBeenCalledTimes(1);
+    expect(kept_keys()).toEqual([]);
+    expect(keeps_history_of(ACCOUNT).some(Boolean)).toBe(false);
+    expect(keeps_history_of(OTHER_ACCOUNT).every(Boolean)).toBe(true);
+  });
+
+  it("keeps search snapshots without contact keys when asked for both", async () => {
+    await purge_all_local_data({
+      erase_contact_keys: true,
+      erase_account_ids: [ACCOUNT],
+      keep_search_snapshots: true,
+    });
+
+    expect(kept_keys()).toEqual([
+      "search_index_account-1",
+      "search_index_account-1_chunk_0",
+      "search_index_account-1_grams_2",
+    ]);
+    expect(keeps_history_of(ACCOUNT).some(Boolean)).toBe(false);
+  });
+
+  it("erases every account on the device when the user signs out of all of them", async () => {
+    await purge_all_local_data({ erase_contact_keys: true });
+
+    expect(wipe_all_storage).toHaveBeenCalledTimes(1);
+    expect(kept_keys()).toEqual([]);
+    expect(
+      wipe_all_storage.mock.calls[0]?.[0]?.keep_encrypted_entry?.(
+        `storage_name_key_${OTHER_ACCOUNT}`,
+      ),
+    ).toBe(false);
+    for (const account of [ACCOUNT, OTHER_ACCOUNT]) {
+      expect(keeps_history_of(account).some(Boolean)).toBe(false);
+    }
+  });
+
+  it("leaves a cleanup for every stored account when the wipe fails", async () => {
+    localStorage.setItem(
+      `astermail_kept_contact_keys_${OTHER_ACCOUNT}`,
+      "someone@example.org",
+    );
+    localStorage.setItem(`astermail_vault_lineage_${ACCOUNT}`, "[]");
+    wipe_all_storage.mockRejectedValueOnce(new Error("write refused"));
+
+    expect(await purge_all_local_data({ erase_contact_keys: true })).toBe(
+      false,
+    );
+    expect(read_pending_contact_cleanup()).toEqual({
+      [ACCOUNT]: true,
+      [OTHER_ACCOUNT]: true,
+    });
   });
 });

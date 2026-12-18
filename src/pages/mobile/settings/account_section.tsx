@@ -33,6 +33,7 @@ import { Switch } from "@aster/ui";
 import { SettingsGroup, SettingsHeader, SettingsRow } from "./shared";
 
 import { Button } from "@/components/ui/button";
+import { DisplayAddressSetting } from "@/components/settings/display_address_setting";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
@@ -607,6 +608,11 @@ export function AccountSection({
           <p className="text-[13px] text-[var(--text-muted)]">
             {primary_identity.email || account_email}
           </p>
+          {primary_identity.is_custom && account_email && (
+            <p className="text-[12px] text-[var(--text-muted)]">
+              {t("common.signs_in_as", { email: account_email })}
+            </p>
+          )}
         </div>
 
         <SettingsGroup title={t("auth.display_name_optional")}>
@@ -623,6 +629,12 @@ export function AccountSection({
               }}
             />
             {saving_name && <Spinner size="xs" />}
+          </div>
+        </SettingsGroup>
+
+        <SettingsGroup title={t("settings.display_address_title")}>
+          <div className="px-4 py-1">
+            <DisplayAddressSetting account_email={account_email} />
           </div>
         </SettingsGroup>
 

@@ -119,9 +119,18 @@ describe("ratchet identity pin pq memory and failure modes", () => {
   it("keeps the pq flag across a verified rotation and records the event", async () => {
     await check_and_pin_identity("carol", KEY_A, true, true);
 
-    expect(await check_and_pin_identity("carol", KEY_B, true, false)).toBe(
-      "rotated",
-    );
+    expect(
+      await check_and_pin_identity(
+        "carol",
+        KEY_B,
+        true,
+        false,
+        false,
+        null,
+        false,
+        Date.now() + 1000,
+      ),
+    ).toBe("rotated");
     expect(await floor_field("carol", "pq_seen")).toBe(true);
     expect(get_peer_identity_event("carol")?.event).toBe("rotated");
   });
@@ -146,7 +155,16 @@ describe("ratchet identity pin pq memory and failure modes", () => {
     await check_and_pin_identity("frank", KEY_A, true, false, false, 2);
 
     expect(
-      await check_and_pin_identity("frank", KEY_B, true, false, false, 1),
+      await check_and_pin_identity(
+        "frank",
+        KEY_B,
+        true,
+        false,
+        false,
+        1,
+        false,
+        Date.now() + 1000,
+      ),
     ).toBe("rotated");
     expect(await floor_field("frank", "x3dh_version")).toBe(2);
   });
@@ -293,7 +311,16 @@ describe("ratchet identity pin pq memory and failure modes", () => {
     await note_account_bound_opening("pia", "me@x", KEY_A, 1000);
 
     expect(
-      await check_and_pin_identity("pia", KEY_B, true, false, false, 4),
+      await check_and_pin_identity(
+        "pia",
+        KEY_B,
+        true,
+        false,
+        false,
+        4,
+        false,
+        Date.now() + 1000,
+      ),
     ).toBe("rotated");
 
     const floor = await read_peer_downgrade_floor("pia");

@@ -397,3 +397,39 @@ describe("DoubleRatchet skipped key bound", () => {
     ).rejects.toThrow(/Too many skipped messages/);
   });
 });
+
+describe("DoubleRatchet messages sealed twice at one chain position", () => {
+  it("uses a fresh nonce for each and opens the second through its message key", async () => {
+    const shared_secret = crypto.getRandomValues(new Uint8Array(32));
+    const receiver_keypair = await generate_keypair();
+    const sender = await DoubleRatchet.init_sender(
+      shared_secret,
+      receiver_keypair.public_key,
+      "conv_forked",
+    );
+    const receiver = await DoubleRatchet.init_receiver(
+      shared_secret,
+      receiver_keypair,
+      "conv_forked",
+    );
+    const other_device = DoubleRatchet.deserialize(await sender.serialize());
+
+    const first = await sender.encrypt_returning_message_key("from one");
+    const second = await other_device.encrypt_returning_message_key("from two");
+
+    expect(second.message.header.message_number).toBe(
+      first.message.header.message_number,
+    );
+    expect(second.message_key).toEqual(first.message_key);
+    expect(second.message.nonce).not.toBe(first.message.nonce);
+
+    expect(await receiver.decrypt(first.message)).toBe("from one");
+    await expect(receiver.decrypt(second.message)).rejects.toThrow();
+    expect(
+      await DoubleRatchet.decrypt_with_message_key(
+        second.message,
+        second.message_key,
+      ),
+    ).toBe("from two");
+  });
+});

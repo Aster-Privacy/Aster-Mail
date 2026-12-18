@@ -26,7 +26,6 @@ import { AppRailIcon } from "@/components/icons/app_rail_icon";
 import { QuickContactsPanel } from "@/components/layout/quick_contacts_panel";
 import { QuickSecurityPanel } from "@/components/layout/quick_security_panel";
 import { DesktopCalendarPanel } from "@/components/layout/desktop_calendar_panel";
-import { use_panel_transition } from "@/components/layout/use_panel_transition";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
 import {
@@ -154,9 +153,7 @@ function AppRailComponent({
     set_is_swapping(false);
   }, [is_swapping]);
 
-  const { is_visible: is_slot_visible } = use_panel_transition(
-    is_contacts_open || is_security_open || is_calendar_open,
-  );
+  const is_slot_open = is_contacts_open || is_security_open || is_calendar_open;
 
   const toggle_hidden = useCallback(() => {
     set_is_hidden((hidden) => !hidden);
@@ -202,7 +199,7 @@ function AppRailComponent({
   return (
     <AppRailView
       is_hidden={is_hidden}
-      is_panel_visible={is_slot_visible}
+      is_panel_visible={is_slot_open}
       is_settings_view={is_settings_view}
       items={[
         {

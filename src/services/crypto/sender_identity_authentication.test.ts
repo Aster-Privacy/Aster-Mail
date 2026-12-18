@@ -244,9 +244,18 @@ describe("sender identity authentication", () => {
   it("does not treat a pin moved by a later send as a known key", async () => {
     await check_and_pin_identity(SENDER, CURRENT_KEY);
 
-    expect(await check_and_pin_identity(SENDER, OTHER_KEY, true)).toBe(
-      "rotated",
-    );
+    expect(
+      await check_and_pin_identity(
+        SENDER,
+        OTHER_KEY,
+        true,
+        false,
+        false,
+        null,
+        false,
+        Date.now() + 1000,
+      ),
+    ).toBe("rotated");
 
     h.current_identity = OTHER_KEY;
 
@@ -341,6 +350,36 @@ describe("sender identity authentication", () => {
       expect(await authenticate_sender_identity(SENDER, CURRENT_KEY)).toBe(
         "verified",
       );
+    });
+
+    it("verifies the saved identity again and again with no owner pin", async () => {
+      await seed_pin(SENDER, CURRENT_KEY);
+
+      expect(await authenticate_sender_identity(SENDER, CURRENT_KEY)).toBe(
+        "verified",
+      );
+      clear_sender_identity_authentication_cache();
+      expect(await authenticate_sender_identity(SENDER, CURRENT_KEY)).toBe(
+        "verified",
+      );
+    });
+
+    it("does not verify a key only the directory lists next to a saved identity", async () => {
+      await seed_pin(SENDER, ROTATED_KEY);
+
+      expect(await authenticate_sender_identity(SENDER, CURRENT_KEY)).toBe(
+        "unverified",
+      );
+      expect(history_entries()).toEqual([]);
+    });
+
+    it("keeps the verdict already recorded for an opened message", async () => {
+      record_message_sender_identity("opened-message", "verified");
+      await seed_pin(SENDER, CURRENT_KEY);
+      await authenticate_sender_identity(SENDER, ROTATED_KEY, ROTATED_SENT_AT);
+      note_message_sender_identity("opened-message");
+
+      expect(get_message_sender_identity("opened-message")).toBe("verified");
     });
 
     it("verifies a rotated key in its window that this device already verified", async () => {

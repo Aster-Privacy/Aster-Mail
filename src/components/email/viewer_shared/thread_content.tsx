@@ -41,6 +41,7 @@ import { SendingMessageBlock } from "@/components/email/sending_message_block";
 import { ThreadDraftBadge } from "@/components/email/thread_draft_badge";
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";
 import { ShippingDetailsBanner } from "@/components/email/banners/shipping_details_banner";
+import { invite_sender_proof } from "@/components/email/shared/sender_identity_carry";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
 import { invite_attachment_hints } from "@/services/calendar/invite_detect";
 import { SendFailureBanner } from "@/components/email/banners/send_failure_banner";
@@ -257,6 +258,7 @@ export function ViewerThreadContent({
         email_id={email.id}
         html_content={email.html_content}
         sender_email={email.sender_email}
+        {...invite_sender_proof(thread_messages, email)}
       />
       <div className="px-2.5 pb-4">
         {on_load_older && (

@@ -75,6 +75,7 @@ const refresh_cache = new Map<string, number>();
 interface AddressEntryKeys {
   current: string | null;
   entries: PublishedIdentityEntry[];
+  failed?: boolean;
 }
 
 const published_lookups = new PeerLookupCache<string | null>(
@@ -210,7 +211,7 @@ async function resolve_address_entry_keys(
   const none: AddressEntryKeys = { current: null, entries: [] };
   const username = extract_username_from_email(peer);
 
-  if (!is_address_identity_mode_enabled() || !username) return none;
+  if (!username) return none;
 
   return address_entry_lookups.get(
     peer,
@@ -220,6 +221,13 @@ async function resolve_address_entry_keys(
 
         if (entry?.address_scoped !== true)
           return { value: none, failed: false };
+
+        if (
+          !is_address_identity_mode_enabled() &&
+          !verify_address_entry(peer, entry).valid
+        ) {
+          return { value: none, failed: false };
+        }
 
         const history = await fetch_published_identity_history(
           username,
@@ -233,7 +241,7 @@ async function resolve_address_entry_keys(
           failed: false,
         };
       } catch {
-        return { value: none, failed: true };
+        return { value: { ...none, failed: true }, failed: true };
       }
     },
   );
@@ -274,7 +282,7 @@ async function key_standing(
 
   if (scoped !== "unlisted") return scoped;
 
-  return history ? "unlisted" : "unavailable";
+  return history && !address.failed ? "unlisted" : "unavailable";
 }
 
 export async function sender_key_standing(

@@ -22,7 +22,8 @@ import type { EncryptedVault } from "@/services/crypto/key_manager";
 
 import { api_client, type ApiResponse, type ApiErrorCode } from "./client";
 import { upload_timeout_ms } from "./upload_timeout";
-import { with_session_recovery } from "./session_recovery";
+import { draft_save_refused } from "@/services/compose_owner";
+import { is_session_failure, with_session_recovery } from "./session_recovery";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 import {
@@ -791,9 +792,20 @@ function announce_draft_saved(draft: Draft, content: DraftContent): void {
   emit_drafts_changed();
 }
 
+export type DraftSaveResponse = ApiResponse<Draft> & {
+  owner_refused?: boolean;
+};
+
+function owner_refused_response(): DraftSaveResponse {
+  return {
+    error: get_active_translations().common.send_kept_as_draft,
+    owner_refused: true,
+  };
+}
+
 export async function create_draft(
   ...args: Parameters<typeof create_draft_unguarded>
-): Promise<ApiResponse<Draft>> {
+): Promise<DraftSaveResponse> {
   const response = await create_draft_unguarded(...args);
 
   if (response.data?.id) note_draft_activity(response.data.id);
@@ -803,7 +815,7 @@ export async function create_draft(
 
 export async function update_draft(
   ...args: Parameters<typeof update_draft_unguarded>
-): Promise<ApiResponse<Draft>> {
+): Promise<DraftSaveResponse> {
   const draft_id = args[0];
 
   begin_draft_write(draft_id);
@@ -822,7 +834,10 @@ async function create_draft_unguarded(
   reply_to_id?: string,
   forward_from_id?: string,
   thread_token?: string,
-): Promise<ApiResponse<Draft>> {
+  owner_account_id?: string | null,
+): Promise<DraftSaveResponse> {
+  if (draft_save_refused(owner_account_id)) return owner_refused_response();
+
   let payload: EncryptedDraftPayload;
 
   try {
@@ -837,6 +852,8 @@ async function create_draft_unguarded(
   }
 
   const content_hash = await compute_content_hash(payload.encrypted);
+
+  if (draft_save_refused(owner_account_id)) return owner_refused_response();
 
   const att_count = content.attachments?.length ?? 0;
 
@@ -853,11 +870,17 @@ async function create_draft_unguarded(
     attachment_count: att_count,
   };
 
-  const response = await with_session_recovery(() =>
-    api_client.post<CreateDraftApiResponse>("/mail/v1/drafts", request, {
-      timeout: upload_timeout_ms(payload.encrypted.length),
-    }),
+  const response = await with_session_recovery(
+    () =>
+      api_client.post<CreateDraftApiResponse>("/mail/v1/drafts", request, {
+        timeout: upload_timeout_ms(payload.encrypted.length),
+      }),
+    () => !draft_save_refused(owner_account_id),
   );
+
+  if (is_session_failure(response) && draft_save_refused(owner_account_id)) {
+    return owner_refused_response();
+  }
 
   if (response.error || !response.data) {
     return create_error_response(response.error, response.code);
@@ -892,7 +915,10 @@ async function update_draft_unguarded(
   reply_to_id?: string,
   forward_from_id?: string,
   thread_token?: string,
-): Promise<ApiResponse<Draft>> {
+  owner_account_id?: string | null,
+): Promise<DraftSaveResponse> {
+  if (draft_save_refused(owner_account_id)) return owner_refused_response();
+
   let payload: EncryptedDraftPayload;
 
   try {
@@ -908,6 +934,8 @@ async function update_draft_unguarded(
 
   const content_hash = await compute_content_hash(payload.encrypted);
 
+  if (draft_save_refused(owner_account_id)) return owner_refused_response();
+
   const update_att_count = content.attachments?.length ?? 0;
 
   const request: UpdateDraftRequest = {
@@ -920,13 +948,19 @@ async function update_draft_unguarded(
     attachment_count: update_att_count,
   };
 
-  const response = await with_session_recovery(() =>
-    api_client.put<UpdateDraftApiResponse>(
-      `/mail/v1/drafts/${draft_id}`,
-      request,
-      { timeout: upload_timeout_ms(payload.encrypted.length) },
-    ),
+  const response = await with_session_recovery(
+    () =>
+      api_client.put<UpdateDraftApiResponse>(
+        `/mail/v1/drafts/${draft_id}`,
+        request,
+        { timeout: upload_timeout_ms(payload.encrypted.length) },
+      ),
+    () => !draft_save_refused(owner_account_id),
   );
+
+  if (is_session_failure(response) && draft_save_refused(owner_account_id)) {
+    return owner_refused_response();
+  }
 
   if (response.error) {
     return create_error_response(response.error, response.code);

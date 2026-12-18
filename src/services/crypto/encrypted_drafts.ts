@@ -33,6 +33,29 @@ import {
 import { emit_drafts_changed, emit_draft_updated } from "@/hooks/mail_events";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { register_open_draft_check } from "@/services/draft_activity";
+import { live_account_id, owner_is_live } from "@/services/compose_owner";
+import {
+  HELD_DRAFT_ID_PREFIX,
+  forget_held_compose,
+  keep_held_compose,
+} from "@/services/held_compose_store";
+import { base64_to_array } from "@/services/crypto/base64";
+import { ignore_error } from "@/lib/ignore_error";
+
+export const HELD_DRAFT_PREFIX = HELD_DRAFT_ID_PREFIX;
+
+export function held_draft_key(context_id: string): string {
+  return `${HELD_DRAFT_PREFIX}${context_id}`;
+}
+
+function draft_attachment_buffer(data_base64: string): ArrayBuffer {
+  const bytes = base64_to_array(data_base64);
+
+  return bytes.buffer.slice(
+    bytes.byteOffset,
+    bytes.byteOffset + bytes.byteLength,
+  ) as ArrayBuffer;
+}
 
 export interface DraftData {
   to_recipients: string[];
@@ -73,6 +96,7 @@ interface DraftContext {
   last_content_hash: string | null;
   is_deleted: boolean;
   owner?: string;
+  account_id: string | null;
 }
 
 export interface SaveResult {
@@ -80,6 +104,24 @@ export interface SaveResult {
   id?: string;
   version?: number;
   error?: string;
+  held?: boolean;
+}
+
+interface HeldSave {
+  account_id: string;
+  data: DraftData;
+  id: string | null;
+  version: number;
+  draft_type: DraftType;
+  reply_to_id?: string;
+  forward_from_id?: string;
+}
+
+class AccountNotLiveError extends Error {
+  constructor() {
+    super("Draft account is not active");
+    this.name = "AccountNotLiveError";
+  }
 }
 
 const DEFAULT_VERSION = 1;
@@ -116,11 +158,13 @@ async function compute_content_hash(data: DraftData): Promise<string> {
 
 class DraftManager {
   private contexts: Map<string, DraftContext> = new Map();
+  private held_saves: Map<string, HeldSave> = new Map();
 
   create_context(
     draft_type: DraftType = "new",
     reply_to_id?: string,
     forward_from_id?: string,
+    account_id: string | null = live_account_id(),
   ): string {
     const context_id = generate_context_id();
 
@@ -134,6 +178,7 @@ class DraftManager {
       save_seq: 0,
       last_content_hash: null,
       is_deleted: false,
+      account_id,
     });
 
     return context_id;
@@ -145,6 +190,7 @@ class DraftManager {
     draft_type: DraftType = "new",
     reply_to_id?: string,
     forward_from_id?: string,
+    account_id: string | null = live_account_id(),
   ): string {
     const context_id = generate_context_id();
 
@@ -158,6 +204,7 @@ class DraftManager {
       save_seq: 0,
       last_content_hash: null,
       is_deleted: false,
+      account_id,
     });
 
     return context_id;
@@ -165,6 +212,196 @@ class DraftManager {
 
   get_context(context_id: string): DraftContext | undefined {
     return this.contexts.get(context_id);
+  }
+
+  get_context_account(context_id: string): string | null {
+    return this.contexts.get(context_id)?.account_id ?? null;
+  }
+
+  has_held_save(context_id: string): boolean {
+    return this.held_saves.has(context_id);
+  }
+
+  held_save_count(): number {
+    return this.held_saves.size;
+  }
+
+  held_save_count_for(account_id: string): number {
+    let count = 0;
+
+    for (const held of this.held_saves.values()) {
+      if (held.account_id === account_id) count++;
+    }
+
+    return count;
+  }
+
+  private forget_held(context_id: string): void {
+    const held = this.held_saves.get(context_id);
+
+    this.held_saves.delete(context_id);
+    if (!held) return;
+
+    forget_held_compose(held.account_id, held_draft_key(context_id)).catch(
+      (caught) => ignore_error("services/encrypted_drafts:forget_held", caught),
+    );
+  }
+
+  private keep_held(context_id: string, held: HeldSave): void {
+    const { data } = held;
+    const key = held_draft_key(context_id);
+
+    keep_held_compose(held.account_id, {
+      id: key,
+      pending: {
+        id: key,
+        to: data.to_recipients,
+        cc: data.cc_recipients,
+        bcc: data.bcc_recipients,
+        subject: data.subject,
+        body: data.message,
+        sender_email: data.from_email,
+        scheduled_time: Date.now(),
+        total_seconds: 0,
+        is_restored: false,
+        owner_account_id: held.account_id,
+      },
+      payload: {
+        to: data.to_recipients,
+        cc: data.cc_recipients,
+        bcc: data.bcc_recipients,
+        subject: data.subject,
+        body: data.message,
+        sender_email: data.from_email,
+        draft_type: held.draft_type,
+        reply_to_id: held.reply_to_id,
+        forward_from_id: held.forward_from_id,
+        draft_id: held.id ?? undefined,
+        draft_version: held.id ? held.version : undefined,
+        is_plain_text: data.is_plain_text,
+        restore_verbatim: true,
+        attachments: data.attachments?.map((attachment) => ({
+          id: attachment.id,
+          name: attachment.name,
+          size: attachment.size,
+          size_bytes: attachment.size_bytes,
+          mime_type: attachment.mime_type,
+          content_id: attachment.content_id,
+          data: draft_attachment_buffer(attachment.data_base64),
+        })),
+      },
+    }).catch((caught) =>
+      ignore_error("services/encrypted_drafts:keep_held", caught),
+    );
+  }
+
+  private hold_save(
+    context_id: string,
+    context: DraftContext,
+    data: DraftData,
+  ): SaveResult {
+    if (!context.account_id) {
+      return {
+        success: false,
+        error: get_active_translations().common.draft_account_unknown,
+      };
+    }
+
+    const held: HeldSave = {
+      account_id: context.account_id,
+      data,
+      id: context.id,
+      version: context.version,
+      draft_type: context.draft_type,
+      reply_to_id: context.reply_to_id,
+      forward_from_id: context.forward_from_id,
+    };
+
+    this.held_saves.set(context_id, held);
+    this.keep_held(context_id, held);
+
+    return {
+      success: false,
+      held: true,
+      error: get_active_translations().common.draft_held_for_account,
+    };
+  }
+
+  async release_held_saves(vault: EncryptedVault): Promise<number> {
+    let released = 0;
+
+    for (const [context_id, held] of Array.from(this.held_saves.entries())) {
+      if (live_account_id() !== held.account_id) continue;
+      if (this.held_saves.get(context_id) !== held) continue;
+
+      const existing = this.contexts.get(context_id);
+
+      if (existing?.is_deleted) {
+        this.forget_held(context_id);
+        continue;
+      }
+
+      this.held_saves.delete(context_id);
+
+      if (existing) {
+        const result = await this.save_draft(context_id, held.data, vault);
+
+        if (this.settle_release(context_id, held, result)) released++;
+        continue;
+      }
+
+      const temp_id = held.id
+        ? this.load_context(
+            held.id,
+            held.version,
+            held.draft_type,
+            held.reply_to_id,
+            held.forward_from_id,
+            held.account_id,
+          )
+        : this.create_context(
+            held.draft_type,
+            held.reply_to_id,
+            held.forward_from_id,
+            held.account_id,
+          );
+      const result = await this.save_draft(temp_id, held.data, vault);
+
+      this.contexts.delete(temp_id);
+      if (this.held_saves.has(temp_id)) this.forget_held(temp_id);
+      if (this.settle_release(context_id, held, result)) released++;
+    }
+
+    return released;
+  }
+
+  private settle_release(
+    context_id: string,
+    held: HeldSave,
+    result: SaveResult,
+  ): boolean {
+    if (result.success) {
+      if (!this.held_saves.has(context_id)) {
+        forget_held_compose(held.account_id, held_draft_key(context_id)).catch(
+          (caught) =>
+            ignore_error("services/encrypted_drafts:settle_release", caught),
+        );
+      }
+
+      return true;
+    }
+
+    if (!this.held_saves.has(context_id)) {
+      this.held_saves.set(context_id, held);
+    }
+
+    return false;
+  }
+
+  drop_account_holds(account_id: string): void {
+    for (const [context_id, held] of Array.from(this.held_saves.entries())) {
+      if (held.account_id === account_id) this.held_saves.delete(context_id);
+    }
   }
 
   set_context_owner(context_id: string, owner: string): void {
@@ -221,6 +458,7 @@ class DraftManager {
     if (context) {
       context.save_seq++;
     }
+    this.forget_held(context_id);
   }
 
   async save_draft(
@@ -238,6 +476,21 @@ class DraftManager {
       return { success: false, error: "Draft was deleted" };
     }
 
+    if (!owner_is_live(context.account_id)) {
+      return this.hold_save(context_id, context, data);
+    }
+
+    if (!context.account_id) {
+      context.account_id = live_account_id();
+    }
+
+    const ensure_owner_live = (): void => {
+      if (!owner_is_live(context.account_id)) {
+        throw new AccountNotLiveError();
+      }
+    };
+
+    const held_before = this.held_saves.get(context_id);
     const previous_save = context.pending_save;
     const save_seq = ++context.save_seq;
 
@@ -279,6 +532,7 @@ class DraftManager {
       }
 
       if (context.id) {
+        ensure_owner_live();
         const response = await update_draft(
           context.id,
           content,
@@ -287,7 +541,11 @@ class DraftManager {
           context.draft_type,
           context.reply_to_id,
           context.forward_from_id,
+          undefined,
+          context.account_id,
         );
+
+        if (response.owner_refused) throw new AccountNotLiveError();
 
         if (context.is_deleted) {
           return;
@@ -304,6 +562,7 @@ class DraftManager {
               return;
             }
 
+            ensure_owner_live();
             const retry_response = await update_draft(
               context.id,
               content,
@@ -312,7 +571,11 @@ class DraftManager {
               context.draft_type,
               context.reply_to_id,
               context.forward_from_id,
+              undefined,
+              context.account_id,
             );
+
+            if (retry_response.owner_refused) throw new AccountNotLiveError();
 
             if (context.is_deleted) {
               return;
@@ -341,13 +604,18 @@ class DraftManager {
             return;
           }
 
+          ensure_owner_live();
           const new_response = await create_draft(
             content,
             vault,
             context.draft_type,
             context.reply_to_id,
             context.forward_from_id,
+            undefined,
+            context.account_id,
           );
+
+          if (new_response.owner_refused) throw new AccountNotLiveError();
 
           if (context.is_deleted) {
             if (new_response.data) {
@@ -391,13 +659,18 @@ class DraftManager {
           throw new DraftServiceError(response.error);
         }
       } else {
+        ensure_owner_live();
         const response = await create_draft(
           content,
           vault,
           context.draft_type,
           context.reply_to_id,
           context.forward_from_id,
+          undefined,
+          context.account_id,
         );
+
+        if (response.owner_refused) throw new AccountNotLiveError();
 
         if (context.is_deleted) {
           if (response.data) {
@@ -427,12 +700,20 @@ class DraftManager {
     try {
       await save_promise;
 
+      if (held_before && this.held_saves.get(context_id) === held_before) {
+        this.forget_held(context_id);
+      }
+
       return {
         success: true,
         id: context.id ?? undefined,
         version: context.version,
       };
     } catch (error) {
+      if (error instanceof AccountNotLiveError) {
+        return this.hold_save(context_id, context, data);
+      }
+
       return {
         success: false,
         error: user_facing_error(error, "Failed to save draft"),
@@ -446,6 +727,8 @@ class DraftManager {
 
   async delete_draft(context_id: string): Promise<boolean> {
     const context = this.contexts.get(context_id);
+
+    this.forget_held(context_id);
 
     if (!context) {
       return true;
@@ -506,6 +789,7 @@ class DraftManager {
 
   clear_all_contexts(): void {
     this.contexts.clear();
+    this.held_saves.clear();
   }
 
   get_draft_id(context_id: string): string | null {

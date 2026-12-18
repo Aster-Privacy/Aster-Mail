@@ -81,6 +81,7 @@ export interface ScheduledClickData {
   status?: string;
   failure_reason?: string;
   content_verified?: boolean;
+  owner_account_id?: string | null;
 }
 
 export interface EmailInboxProps {
@@ -100,7 +101,10 @@ export interface EmailInboxProps {
   split_scheduled_data?: ScheduledClickData | null;
   active_email_id?: string | null;
   on_split_scheduled_close?: () => void;
-  on_scheduled_edit?: (email: ScheduledEmailWithContent) => void;
+  on_scheduled_edit?: (
+    email: ScheduledEmailWithContent,
+    owner_account_id?: string | null,
+  ) => void;
   on_email_list_change?: (
     ids: string[],
     snooze_info?: Record<string, string | undefined>,

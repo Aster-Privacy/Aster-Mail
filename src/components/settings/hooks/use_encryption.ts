@@ -42,7 +42,10 @@ import { base64_to_array } from "@/services/crypto/key_manager";
 import { DEFAULT_KEYSERVERS } from "@/components/settings/encryption/encryption_settings_form";
 import { trigger_download } from "@/utils/download_blob";
 import { use_preferences } from "@/contexts/preferences_context";
-import { require_encryption_after_server_load } from "@/components/settings/hooks/require_encryption_floor";
+import {
+  encrypt_emails_after_server_load,
+  require_encryption_after_server_load,
+} from "@/components/settings/hooks/require_encryption_floor";
 import {
   publish_key_to_wkd,
   unpublish_key_from_wkd,
@@ -58,6 +61,7 @@ import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { use_sender_aliases } from "@/hooks/use_sender_aliases";
 import { ensure_identity_key_addresses } from "@/services/pgp_uid_service";
+import { with_session_password } from "@/services/crypto/session_password_access";
 import { identity_addresses_for } from "@/utils/address_dots";
 import {
   derive_current_account_proof,
@@ -390,14 +394,13 @@ export function use_encryption() {
             true,
           );
         }
-        if (
-          enc_response.data.encrypt_by_default !== preferences.encrypt_emails
-        ) {
-          update_preference(
-            "encrypt_emails",
-            enc_response.data.encrypt_by_default,
-            true,
-          );
+        const encrypt_emails_next = encrypt_emails_after_server_load(
+          preferences.encrypt_emails,
+          enc_response.data.encrypt_by_default,
+        );
+
+        if (encrypt_emails_next !== preferences.encrypt_emails) {
+          update_preference("encrypt_emails", encrypt_emails_next, true);
         }
         const require_encryption_next = require_encryption_after_server_load(
           preferences.require_encryption,
@@ -831,13 +834,19 @@ export function use_encryption() {
             identity_addresses_for(candidate.email).length > 1,
         )
       ) {
-        const key_result = await ensure_identity_key_addresses(
-          chosen.map((candidate) => ({
-            email: candidate.email,
-            name: candidate.name,
-          })),
-          true,
-        ).catch(() => "failed" as const);
+        const key_result = await with_session_password(
+          () =>
+            ensure_identity_key_addresses(
+              chosen.map((candidate) => ({
+                email: candidate.email,
+                name: candidate.name,
+              })),
+              true,
+            ),
+          { interactive: true },
+        )
+          .then((result) => result ?? ("failed" as const))
+          .catch(() => "failed" as const);
 
         if (key_result === "failed") {
           show_toast(t("settings.keyserver_key_update_failed"), "error");

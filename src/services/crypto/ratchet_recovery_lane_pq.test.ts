@@ -77,6 +77,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
+  get_authenticated_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_sender_key: vi.fn(async () => null),
   set_cached_ratchet_plaintext: vi.fn(async () => {}),
@@ -398,7 +399,19 @@ describe("post-quantum key coverage", () => {
 describe("handshake version pin", () => {
   beforeEach(reset_harness);
 
-  it("keeps the signed handshake version when a later bundle drops it", async () => {
+  it("remembers an unsigned claimed version below account bound", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = { ...bundle_for(receiver_vault), x3dh_max_version: 3 };
+
+    expect((await send("one", sender_vault))?.x3dh_v).toBe(3);
+    expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
+      x3dh_version: 3,
+    });
+  });
+
+  it("keeps a stored handshake version when a later bundle drops it", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
     const next_sender_vault = make_vault((await generate_ratchet_keys())!);
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
@@ -406,6 +419,7 @@ describe("handshake version pin", () => {
     h.bundle = { ...bundle_for(receiver_vault), x3dh_max_version: 3 };
 
     expect((await send("one", sender_vault))?.x3dh_v).toBe(3);
+    for (const value of h.store.values()) raise_stored_x3dh_seen(value, 3);
 
     h.bundle = bundle_for(receiver_vault);
 
@@ -435,12 +449,12 @@ describe("handshake version pin", () => {
   });
 });
 
-function raise_stored_x3dh_seen(value: unknown): void {
+function raise_stored_x3dh_seen(value: unknown, version = 5): void {
   if (!value || typeof value !== "object") return;
 
   for (const [key, child] of Object.entries(value)) {
-    if (key === "x3dh_seen") (value as Record<string, unknown>)[key] = 5;
-    else raise_stored_x3dh_seen(child);
+    if (key === "x3dh_seen") (value as Record<string, unknown>)[key] = version;
+    else raise_stored_x3dh_seen(child, version);
   }
 }
 
@@ -461,7 +475,7 @@ async function pin_account_bound_peer(
 describe("account bound contact served a capped bundle", () => {
   beforeEach(reset_harness);
 
-  it("sends a verified v4 bundle through the ratchet and keeps the floor", async () => {
+  it("keeps a verified v4 bundle off the ratchet and keeps the floor", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
     const next_sender_vault = make_vault((await generate_ratchet_keys())!);
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
@@ -470,14 +484,8 @@ describe("account bound contact served a capped bundle", () => {
 
     h.bundle = { ...bundle_for(receiver_vault), x3dh_max_version: 4 };
 
-    const second = await send("two", next_sender_vault);
-
-    expect(second?.x3dh_v).toBeGreaterThanOrEqual(3);
-    expect(second?.x3dh_v).toBeLessThan(5);
-    expect(second?.pq_ciphertext).toBeTruthy();
-    expect(await receive(second!, next_sender_vault, receiver_vault)).toBe(
-      "two",
-    );
+    expect(await send("two", next_sender_vault)).toBeNull();
+    expect(get_peer_identity_event(RECIPIENT)?.event).toBe("downgraded");
     expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
       x3dh_version: 5,
     });
@@ -700,5 +708,78 @@ describe("classical contact served unsigned post-quantum extras", () => {
 
     await expect(send("three", next_sender_vault)).resolves.toBeNull();
     expect(get_peer_identity_event(RECIPIENT)?.event).toBe("downgraded");
+  });
+});
+
+describe("classical fallback before a session starts", () => {
+  beforeEach(reset_harness);
+
+  async function seen_with_signed_post_quantum_key() {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(receiver_vault);
+    expect((await send("one", sender_vault))?.pq_key_id).toBe(-1);
+    dismiss_peer_identity_event(RECIPIENT);
+
+    return { sender_vault, receiver_vault };
+  }
+
+  function without_ratchet_identity(vault: EncryptedVault): EncryptedVault {
+    return {
+      ...vault,
+      ratchet_identity_key: undefined,
+      ratchet_identity_public: undefined,
+    } as unknown as EncryptedVault;
+  }
+
+  async function send_requiring(identity: string) {
+    const vault = make_vault((await generate_ratchet_keys())!);
+
+    h.vault = vault;
+
+    return encrypt_for_ratchet_recipient(
+      SENDER,
+      RECIPIENT,
+      "recipient",
+      "two",
+      vault,
+      undefined,
+      identity,
+    );
+  }
+
+  it("falls back without a sender identity with the switch off", async () => {
+    const { sender_vault } = await seen_with_signed_post_quantum_key();
+
+    await expect(
+      send("two", without_ratchet_identity(sender_vault)),
+    ).resolves.toBeNull();
+  });
+
+  it("refuses the fallback without a sender identity with the switch on", async () => {
+    const { sender_vault } = await seen_with_signed_post_quantum_key();
+
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "1");
+
+    await expect(
+      send("two", without_ratchet_identity(sender_vault)),
+    ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
+  });
+
+  it("falls back when the entry differs from the required identity with the switch off", async () => {
+    await seen_with_signed_post_quantum_key();
+
+    await expect(send_requiring("another-identity")).resolves.toBeNull();
+  });
+
+  it("refuses the fallback when the entry differs from the required identity with the switch on", async () => {
+    await seen_with_signed_post_quantum_key();
+
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "1");
+
+    await expect(send_requiring("another-identity")).rejects.toBeInstanceOf(
+      HandshakeFloorRefusedError,
+    );
   });
 });

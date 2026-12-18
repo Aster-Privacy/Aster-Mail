@@ -671,6 +671,41 @@ describe("offline queue replay gates", () => {
     expect(failed[0].payload).toMatchObject({ subject: "Hello" });
   });
 
+  it("holds a send whose recipient key needs a confirmation", async () => {
+    hoisted.execute_send.mockRejectedValue({
+      code: "encryption_failed",
+      message: "recipient key needs a confirmation",
+    });
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([send_payload({ to: ["friend@astermail.org"] })]),
+    );
+
+    await process_offline_queue();
+    await process_offline_queue();
+
+    expect(await get_queue()).toHaveLength(1);
+    expect(await get_failed_actions()).toHaveLength(0);
+
+    await process_offline_queue();
+
+    expect(await get_queue()).toHaveLength(0);
+    expect((await get_failed_actions())[0].payload).toMatchObject({
+      to: ["friend@astermail.org"],
+      body: "<p>Hello</p>",
+    });
+
+    hoisted.execute_send.mockResolvedValue(undefined);
+    await retry_failed_actions();
+    await process_offline_queue();
+
+    expect(await get_failed_actions()).toHaveLength(0);
+    expect(await get_queue()).toHaveLength(0);
+    expect(hoisted.execute_send).toHaveBeenLastCalledWith(
+      expect.objectContaining({ to: ["friend@astermail.org"] }),
+    );
+  });
+
   it("never sends a password-protected mixed message", async () => {
     localStorage.setItem(
       SCOPED_KEY_A,

@@ -54,6 +54,7 @@ import {
 import { batch_archive, batch_unarchive } from "@/services/api/archive";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
+import { show_read_state_toast } from "@/components/email/read_state_toast";
 import { begin_detail_action } from "@/lib/detail_action_gate";
 import { restore_detail_rows } from "@/hooks/restore_detail_rows";
 import {
@@ -657,21 +658,24 @@ export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
           if (should_adjust) {
             adjust_stats_unread(new_read ? 1 : -1);
           }
-        } else if (result.encrypted) {
-          emit_mail_item_updated({
-            id: message_id,
+        } else {
+          if (result.encrypted) {
+            emit_mail_item_updated({
+              id: message_id,
+              is_read: new_read,
+              encrypted_metadata: result.encrypted.encrypted_metadata,
+              metadata_nonce: result.encrypted.metadata_nonce,
+            });
+          }
+          show_read_state_toast({
+            t: deps.t,
             is_read: new_read,
-            encrypted_metadata: result.encrypted.encrypted_metadata,
-            metadata_nonce: result.encrypted.metadata_nonce,
+            email_ids: [message_id],
           });
         }
       });
-
-      if (!new_read) {
-        deps.navigate(-1);
-      }
     },
-    [deps.thread_messages, deps.navigate],
+    [deps.thread_messages, deps.t],
   );
 
   const handle_copy_text = (text: string, label: string) => {

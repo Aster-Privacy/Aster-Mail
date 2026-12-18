@@ -24,8 +24,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const hoisted = vi.hoisted(() => ({
   calls: [] as string[],
   snapshot_scopes: [] as unknown[],
+  undo_scopes: [] as unknown[],
   deleted_accounts: [] as string[],
+  delete_options: [] as unknown[],
   image_scopes: [] as unknown[],
+  delete_fails: false,
 }));
 
 vi.mock("@/lib/remote_image_cache", () => ({
@@ -54,17 +57,24 @@ vi.mock("@/lib/favicon_cache_db", () => ({
 }));
 
 vi.mock("@/services/crypto/storage_key_names", () => ({
-  delete_account_storage: async (account_id: string) => {
+  delete_account_storage: async (account_id: string, options?: unknown) => {
     hoisted.deleted_accounts.push(account_id);
+    hoisted.delete_options.push(options);
+
+    if (hoisted.delete_fails) throw new Error("blocked");
 
     return 0;
   },
 }));
 
 vi.mock("./auth_helpers", () => ({
-  clear_account_scoped_caches: async (snapshots: unknown) => {
+  clear_account_scoped_caches: async (
+    snapshots: unknown,
+    signed_out_account_id?: string,
+  ) => {
     hoisted.calls.push("clear_account_scoped_caches");
     hoisted.snapshot_scopes.push(snapshots);
+    hoisted.undo_scopes.push(signed_out_account_id ?? null);
   },
 }));
 
@@ -117,8 +127,11 @@ describe("signing out one account clears its decrypted caches", () => {
   beforeEach(() => {
     hoisted.calls.length = 0;
     hoisted.snapshot_scopes.length = 0;
+    hoisted.undo_scopes.length = 0;
     hoisted.deleted_accounts.length = 0;
+    hoisted.delete_options.length = 0;
     hoisted.image_scopes.length = 0;
+    hoisted.delete_fails = false;
   });
 
   it("clears every cache a full sign-out clears", async () => {
@@ -147,10 +160,31 @@ describe("signing out one account clears its decrypted caches", () => {
     expect(hoisted.deleted_accounts).toEqual(["acct-2"]);
   });
 
+  it("erases contact keys only when asked", async () => {
+    await clear_signed_out_account_caches("acct-2");
+    await clear_signed_out_account_caches("acct-2", {
+      erase_contact_keys: true,
+    });
+
+    expect(hoisted.delete_options).toEqual([
+      { erase_contact_keys: undefined },
+      { erase_contact_keys: true },
+    ]);
+  });
+
   it("keeps clearing when one cache throws", async () => {
-    await expect(clear_signed_out_account_caches()).resolves.toBeUndefined();
+    await expect(clear_signed_out_account_caches()).resolves.toBe(true);
 
     expect(hoisted.calls[0]).toBe("lock_all_folders");
+    expect(hoisted.calls).toContain("clear_account_scoped_caches");
+  });
+
+  it("reports when the account's stored data could not be deleted", async () => {
+    hoisted.delete_fails = true;
+
+    await expect(clear_signed_out_account_caches("acct-2")).resolves.toBe(
+      false,
+    );
     expect(hoisted.calls).toContain("clear_account_scoped_caches");
   });
 
@@ -164,6 +198,16 @@ describe("signing out one account clears its decrypted caches", () => {
       "current_account",
       "current_account",
     ]);
+  });
+
+  it("limits the undo send cleanup to the account that signed out", async () => {
+    await clear_signed_out_account_caches("acct-2");
+    await clear_signed_out_account_caches("acct-3", {
+      keep_search_snapshots: true,
+    });
+    await clear_signed_out_account_caches();
+
+    expect(hoisted.undo_scopes).toEqual(["acct-2", "acct-3", null]);
   });
 
   it("keeps the saved search lists when the device stays paired", async () => {

@@ -58,13 +58,12 @@ import {
   has_rich_html,
   plain_text_to_html,
 } from "@/lib/html_sanitizer";
-import { html_to_preview_text } from "@/lib/html_text";
 import {
   html_has_renderable_content,
   readable_text_with_fallback,
   renderable_html_part,
 } from "@/lib/message_markup";
-import { is_system_email } from "@/lib/utils";
+import { has_sender_identity_doubt, is_system_email } from "@/lib/utils";
 import { get_image_proxy_url } from "@/lib/image_proxy";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -113,7 +112,7 @@ import {
   use_plain_view_override,
 } from "@/components/email/plain_view_store";
 import { run_after_next_paint } from "@/lib/run_after_next_paint";
-import { clip_with_ellipsis } from "@/utils/preview_text";
+import { build_collapsed_preview } from "@/utils/preview_text";
 
 interface SanitizedContent {
   html: string;
@@ -279,14 +278,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     return guard_body_step(
       "components/email/use_thread_message_block:collapsed_preview",
       () => {
-        const plain = html_to_preview_text(
-          extract_preview_html(clean_body),
-          600,
-        )
-          .replace(/\s+/g, " ")
-          .trim();
-
-        return clip_with_ellipsis(plain, 120);
+        return build_collapsed_preview(extract_preview_html(clean_body));
       },
       () => "",
     );
@@ -331,7 +323,8 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     { shown_name: raw_sender_name, shown_email: show_sender_email },
   );
   const sender_trust =
-    message.item_type === "received" && !is_own_message
+    (message.item_type === "received" || has_sender_identity_doubt(message)) &&
+    !is_own_message
       ? evaluated_trust
       : null;
   const show_sender_name = trusted_sender_name(

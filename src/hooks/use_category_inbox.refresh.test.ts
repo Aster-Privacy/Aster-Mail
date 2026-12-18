@@ -36,7 +36,12 @@ const mocks = vi.hoisted(() => ({
     unrenderable_ids: [] as string[],
     request_ok: true,
   })),
-  sync_recent: vi.fn(async () => {}),
+  sync_recent: vi.fn(
+    async (): Promise<{ ok: boolean; arrivals: Promise<boolean> } | void> => {},
+  ),
+  page_ids: ["id1"],
+  version: 0,
+  notify: null as (() => void) | null,
 }));
 
 vi.mock("@/hooks/email_list_helpers", () => ({
@@ -71,6 +76,8 @@ vi.mock("@/hooks/mail_events", () => ({
     INBOX_UNREAD_INDEXED: "INBOX_UNREAD_INDEXED",
     REFRESH_REQUESTED: "astermail:refresh-requested",
   },
+  emit_refresh_requested: () =>
+    window.dispatchEvent(new CustomEvent("astermail:refresh-requested")),
 }));
 
 vi.mock("@/components/email/hooks/preload_cache", () => ({
@@ -99,15 +106,19 @@ vi.mock("@/contexts/preferences_context", () => ({
 vi.mock("@/services/category_index", () => ({
   batch_index_updates: (run: () => void) => run(),
   init_category_index: vi.fn(async () => {}),
-  get_page_ids: () => ["id1"],
-  get_category_total: () => 1,
+  get_page_ids: () => mocks.page_ids,
+  get_category_total: () => mocks.page_ids.length,
   is_fully_built: () => true,
   is_index_settled: () => true,
   is_serving_previous_build: () => false,
   is_build_in_progress: () => false,
   is_build_stalled: () => false,
-  subscribe: () => () => {},
-  get_version: () => 0,
+  subscribe: (listener: () => void) => {
+    mocks.notify = listener;
+
+    return () => {};
+  },
+  get_version: () => mocks.version,
   remove_ids: vi.fn(),
   remove_ids_absent_from_server: vi.fn(),
   clear_absent_strikes: vi.fn(),
@@ -122,6 +133,7 @@ vi.mock("@/services/category_index", () => ({
 }));
 
 import { use_category_inbox } from "@/hooks/use_category_inbox";
+import { refresh_mail } from "@/services/inbox_refresh";
 import { clear_category_row_cache } from "@/hooks/email_list_helpers/row_store";
 
 interface SeenState {
@@ -171,6 +183,8 @@ describe("use_category_inbox refresh", () => {
     ).IS_REACT_ACT_ENVIRONMENT = true;
     mocks.fetch_mail_by_ids_reconciled.mockClear();
     mocks.sync_recent.mockClear();
+    mocks.page_ids = ["id1"];
+    mocks.version = 0;
   });
 
   afterEach(() => {
@@ -238,6 +252,90 @@ describe("use_category_inbox refresh", () => {
       initial_fetches + 1,
     );
     expect(states.at(-1)!.is_loading).toBe(false);
+
+    act(() => root.unmount());
+  });
+
+  it("reports a refresh as failed when the mail check fails", async () => {
+    const { root } = render_hook();
+
+    await flush();
+    mocks.sync_recent.mockResolvedValueOnce({
+      ok: false,
+      arrivals: Promise.resolve(false),
+    });
+
+    let outcome: string | undefined;
+
+    act(() => {
+      void refresh_mail().then((result) => (outcome = result));
+    });
+    await flush();
+    await flush();
+
+    expect(outcome).toBe("failed");
+
+    act(() => root.unmount());
+  });
+
+  it("stays unfinished until new mail has arrived, then reports success", async () => {
+    const { root } = render_hook();
+
+    await flush();
+
+    let settle_arrivals!: (arrived: boolean) => void;
+
+    mocks.sync_recent.mockResolvedValueOnce({
+      ok: true,
+      arrivals: new Promise((resolve) => (settle_arrivals = resolve)),
+    });
+
+    let outcome: string | undefined;
+
+    act(() => {
+      void refresh_mail().then((result) => (outcome = result));
+    });
+    await flush();
+    await flush();
+    expect(outcome).toBeUndefined();
+
+    settle_arrivals(true);
+    await flush();
+    await flush();
+    expect(outcome).toBe("refreshed");
+
+    act(() => root.unmount());
+  });
+
+  it("shows a new message before the rest of the page has reloaded", async () => {
+    const { states, root } = render_hook();
+
+    await flush();
+    expect(states.at(-1)!.emails).toBe(1);
+
+    const row = (id: string) => ({
+      id,
+      item_type: "received",
+      is_read: true,
+      thread_token: id,
+    });
+
+    mocks.fetch_mail_by_ids_reconciled.mockImplementation(((ids: string[]) =>
+      ids.includes("id1")
+        ? new Promise(() => {})
+        : Promise.resolve({
+            emails: ids.map(row),
+            missing_ids: [],
+            unrenderable_ids: [],
+            request_ok: true,
+          })) as never);
+    mocks.page_ids = ["id2", "id1"];
+    mocks.version = 1;
+    act(() => mocks.notify?.());
+    await flush();
+    await flush();
+
+    expect(states.at(-1)!.emails).toBe(2);
 
     act(() => root.unmount());
   });

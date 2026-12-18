@@ -95,6 +95,7 @@ vi.mock("@/services/crypto/ec_prekey_store", () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
+  get_authenticated_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_sender_key: vi.fn(async () => null),
   set_cached_ratchet_plaintext: vi.fn(async () => {}),
@@ -568,7 +569,7 @@ describe("first message bound to a one-time prekey", () => {
       get_peer_identity_event("hello"),
     ].map((record) => record?.event);
 
-    expect(events).toContain("downgraded");
+    expect(events).not.toContain("downgraded");
 
     restore(new Map());
     expect(await receive(envelope, receiver_vault, "m-withheld")).toBe(

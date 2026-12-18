@@ -209,3 +209,20 @@ export const OUTGOING_VIEWS = new Set<string>(["sent", "drafts", "scheduled"]);
 export function is_outgoing_view(current_view: string | undefined): boolean {
   return current_view != null && OUTGOING_VIEWS.has(current_view);
 }
+
+const OUTGOING_ITEM_TYPES = new Set<string>([
+  "sent",
+  "draft",
+  "scheduled",
+  "outbox",
+]);
+
+export function is_outgoing_row(
+  current_view: string | undefined,
+  item_type?: string,
+): boolean {
+  return (
+    is_outgoing_view(current_view) ||
+    (item_type != null && OUTGOING_ITEM_TYPES.has(item_type))
+  );
+}

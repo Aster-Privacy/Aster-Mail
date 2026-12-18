@@ -98,6 +98,7 @@ import { PgpPasswordProtectedMessage } from "@/components/email/pgp_password_pro
 import { EmailTag } from "@/components/ui/email_tag";
 import { use_latched_by_id } from "@/hooks/use_latched_by_id";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
+import { use_sender_key_standing } from "@/components/email/hooks/use_sender_key_standing";
 import { ignore_error } from "@/lib/ignore_error";
 import {
   extract_cid_references,
@@ -123,6 +124,10 @@ export function EmailViewerContent({
     subscribe_peer_identity_events,
     () => get_peer_identity_event(email.sender.email),
     () => null,
+  );
+  const sender_key_standing = use_sender_key_standing(
+    email.sender.email,
+    peer_identity_event?.event === "unreadable",
   );
   const message_sender_identity = useSyncExternalStore(
     subscribe_message_sender_identity,
@@ -206,7 +211,10 @@ export function EmailViewerContent({
     ],
   );
 
-  const is_system = is_system_email(email);
+  const is_system = is_system_email({
+    ...email,
+    sender_identity: message_sender_identity,
+  });
   const is_plain_text = !raw_content || !has_rich_html(raw_content);
   const is_literal_plain_text = !raw_content || !is_html_content(raw_content);
 
@@ -664,30 +672,33 @@ export function EmailViewerContent({
               {t(
                 peer_identity_event.event === "downgraded"
                   ? "mail.sender_identity_downgraded"
-                  : peer_identity_event.event === "unreadable"
-                    ? "mail.sender_identity_unreadable"
-                    : "mail.sender_identity_rotated",
+                  : peer_identity_event.event !== "unreadable"
+                    ? "mail.sender_identity_rotated"
+                    : sender_key_standing === "retired"
+                      ? "mail.sender_identity_retired"
+                      : "mail.sender_identity_unreadable",
               )}
-              {peer_identity_event.event === "unreadable" && (
-                <button
-                  className="ml-2 font-medium text-txt-secondary hover:text-txt-primary"
-                  data-testid="sender-identity-trust"
-                  type="button"
-                  onClick={() => {
-                    confirm_internal_key_trust([], [email.sender.email]).catch(
-                      () => {
+              {peer_identity_event.event === "unreadable" &&
+                sender_key_standing === "current" && (
+                  <button
+                    className="ml-2 font-medium text-txt-secondary hover:text-txt-primary"
+                    data-testid="sender-identity-trust"
+                    type="button"
+                    onClick={() => {
+                      confirm_internal_key_trust(
+                        [],
+                        [email.sender.email],
+                      ).catch(() => {
                         show_toast(t("mail.trust_new_key_failed"), "error");
-                      },
-                    );
-                  }}
-                >
-                  {t("mail.trust_new_key")}
-                </button>
-              )}
+                      });
+                    }}
+                  >
+                    {t("mail.trust_new_key")}
+                  </button>
+                )}
             </p>
           )}
           {!peer_identity_event &&
-            !is_system &&
             (message_sender_identity === "unverified" ||
               message_sender_identity === "mismatch") && (
               <p

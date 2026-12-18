@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { import_passphrase_material } from "@/services/crypto/session_secret";
 import { array_to_base64 } from "./base64";
 import { HASH_ALG } from "./constants";
 
@@ -175,6 +176,8 @@ export interface EncryptedVault {
   escrow_seed?: string;
   lane_replay?: Record<string, unknown>;
   bootstrap_replay?: Record<string, unknown>;
+  bootstrap_seen?: unknown;
+  delivery_log?: string[];
   escrow_format?: number;
   vault_format?: number;
   kdf_version?: number;
@@ -182,6 +185,7 @@ export interface EncryptedVault {
   data_kek_random?: boolean;
   storage_rekey?: StorageRekeyState;
   identity_rotation_pending?: boolean;
+  pending_rekey_fingerprint?: string;
   server_known_kek_ids?: string[];
   server_known_swept_ids?: string[];
   pending_retire_kek_ids?: string[];
@@ -202,6 +206,8 @@ export interface EncryptedVault {
   prekey_seal_migrated?: boolean;
   folder_pins?: Record<string, { key: string; current: boolean }>;
   format_retirements?: FormatRetirements;
+  proven_own_addresses?: string[];
+  confirmed_own_addresses?: string[];
 }
 
 export interface FormatRetirements {
@@ -454,13 +460,9 @@ export async function derive_key_encryption_key(
   passphrase: Uint8Array,
   salt: Uint8Array,
 ): Promise<CryptoKey> {
-  const key_material = await crypto.subtle.importKey(
-    "raw",
-    passphrase,
-    "PBKDF2",
-    false,
-    ["deriveKey"],
-  );
+  const key_material = await import_passphrase_material(passphrase, [
+    "deriveKey",
+  ]);
 
   return crypto.subtle.deriveKey(
     {

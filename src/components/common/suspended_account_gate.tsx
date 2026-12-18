@@ -374,7 +374,7 @@ export function SuspendedAccountScreen() {
             <a
               className="account_menu_row flex w-full items-center gap-3.5 rounded-xl px-3.5 py-3.5 no-underline"
               data-testid="suspended_start_appeal"
-              href={build_appeal_url(display_email, details.appeal_url)}
+              href={build_appeal_url(account_email, details.appeal_url)}
               rel="noopener noreferrer"
               target="_blank"
             >

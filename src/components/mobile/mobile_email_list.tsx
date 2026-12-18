@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { InboxEmail } from "@/types/email";
+import type { MailDateGroup, MailDateGroupKey } from "@/lib/mail_date_groups";
 
 import {
   memo,
@@ -27,6 +28,7 @@ import {
   useLayoutEffect,
   useState,
   useCallback,
+  useMemo,
 } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -50,6 +52,8 @@ import { use_removal_emptied } from "@/components/email/inbox/use_removal_emptie
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import { Spinner } from "@/components/ui/spinner";
 import { MobileEmailRow } from "@/components/mobile/mobile_email_row";
+import { MailDateGroupHeader } from "@/components/email/inbox/mail_date_group_header";
+import { use_preferences_optional } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { FilterEmptyState } from "@/components/email/inbox/filter_empty_state";
 import { haptic_impact } from "@/native/haptic_feedback";
@@ -95,6 +99,9 @@ interface MobileEmailListProps {
   on_drag_select?: (id: string) => void;
   on_refresh?: () => void;
   is_refreshing?: boolean;
+  date_groups?: MailDateGroup<InboxEmail>[] | null;
+  collapsed_date_groups?: ReadonlySet<MailDateGroupKey>;
+  on_toggle_date_group?: (group: MailDateGroupKey) => void;
 }
 
 type HeroIcon = React.ForwardRefExoticComponent<
@@ -192,7 +199,15 @@ function get_empty_text(
   );
 }
 
+const MOBILE_AVATAR_SLOT_PX = 40;
+
 const list_scroll_positions = new Map<string, number>();
+
+interface MobileListEntry {
+  key: string;
+  email?: InboxEmail;
+  group?: MailDateGroupKey;
+}
 
 export const MobileEmailList = memo(function MobileEmailList({
   emails,
@@ -225,23 +240,46 @@ export const MobileEmailList = memo(function MobileEmailList({
   on_drag_select,
   on_refresh,
   is_refreshing = false,
+  date_groups,
+  collapsed_date_groups,
+  on_toggle_date_group,
 }: MobileEmailListProps) {
   const { t } = use_i18n();
   const { safe_area_insets } = use_platform();
   const scroll_ref = useRef<HTMLDivElement>(null);
   const list_ref = useRef<HTMLDivElement>(null);
   const row_heights_ref = useRef<number[]>([]);
+  const preferences_context = use_preferences_optional();
+  const date_group_avatar_slot_px =
+    preferences_context?.preferences.show_profile_pictures === false
+      ? null
+      : MOBILE_AVATAR_SLOT_PX;
   const [show_jump_to_top, set_show_jump_to_top] = useState(false);
-  const windowing_enabled = emails.length > MOBILE_WINDOW_MIN_ROWS;
+  const entries = useMemo<MobileListEntry[]>(() => {
+    if (!date_groups || !on_toggle_date_group) {
+      return emails.map((email) => ({ key: email.id, email }));
+    }
+
+    return date_groups.flatMap((group): MobileListEntry[] =>
+      collapsed_date_groups?.has(group.key)
+        ? [{ key: `date-group-${group.key}`, group: group.key }]
+        : group.items.map((email, index) => ({
+            key: email.id,
+            email,
+            group: index === 0 ? group.key : undefined,
+          })),
+    );
+  }, [emails, date_groups, collapsed_date_groups, on_toggle_date_group]);
+  const windowing_enabled = entries.length > MOBILE_WINDOW_MIN_ROWS;
   const [list_window, set_list_window] = useState<MobileListWindow>(() =>
-    emails.length > MOBILE_WINDOW_MIN_ROWS
+    entries.length > MOBILE_WINDOW_MIN_ROWS
       ? compute_mobile_list_window({
-          total: emails.length,
+          total: entries.length,
           scroll_top: 0,
           viewport_height:
             typeof window === "undefined" ? 0 : window.innerHeight,
         })
-      : full_list_window(emails.length),
+      : full_list_window(entries.length),
   );
 
   const apply_window = useCallback((next: MobileListWindow) => {
@@ -257,7 +295,7 @@ export const MobileEmailList = memo(function MobileEmailList({
 
   const recompute_window = useCallback(() => {
     if (!windowing_enabled) {
-      apply_window(full_list_window(emails.length));
+      apply_window(full_list_window(entries.length));
 
       return;
     }
@@ -273,18 +311,20 @@ export const MobileEmailList = memo(function MobileEmailList({
 
     apply_window(
       compute_mobile_list_window({
-        total: emails.length,
+        total: entries.length,
         scroll_top: scroller.scrollTop - list_offset,
         viewport_height: scroller.clientHeight,
         average_height: average_measured_height(row_heights_ref.current),
         measured: row_heights_ref.current,
       }),
     );
-  }, [apply_window, emails.length, windowing_enabled]);
+  }, [apply_window, entries.length, windowing_enabled]);
+
+  const grouped_layout = Boolean(date_groups && on_toggle_date_group);
 
   useEffect(() => {
     row_heights_ref.current = [];
-  }, [current_view]);
+  }, [current_view, grouped_layout, collapsed_date_groups]);
 
   const all_emails_empty =
     emails.length === 0 && (!pinned_emails || pinned_emails.length === 0);
@@ -345,7 +385,7 @@ export const MobileEmailList = memo(function MobileEmailList({
     windowing_enabled,
     list_window.start,
     list_window.end,
-    emails.length,
+    entries.length,
     current_view,
     recompute_window,
   ]);
@@ -460,8 +500,8 @@ export const MobileEmailList = memo(function MobileEmailList({
 
     if (!el) return;
 
-    if (emails.length !== fill_baseline_ref.current) {
-      fill_baseline_ref.current = emails.length;
+    if (entries.length !== fill_baseline_ref.current) {
+      fill_baseline_ref.current = entries.length;
       fill_attempts_ref.current = 0;
     }
 
@@ -490,7 +530,7 @@ export const MobileEmailList = memo(function MobileEmailList({
     current_view,
     list_filtered,
     fill_reset_key,
-    emails.length,
+    entries.length,
     pinned_emails?.length,
   ]);
 
@@ -748,27 +788,38 @@ export const MobileEmailList = memo(function MobileEmailList({
           {list_window.top_pad > 0 && (
             <div style={{ height: list_window.top_pad }} />
           )}
-          {emails
+          {entries
             .slice(list_window.start, list_window.end)
-            .map((email, offset) => (
-              <div key={email.id} data-row-index={list_window.start + offset}>
-                <MobileEmailRow
-                  current_view={current_view}
-                  email={email}
-                  is_selected={selected_ids?.has(email.id)}
-                  on_archive={on_archive}
-                  on_delete={on_delete}
-                  on_long_press={on_long_press}
-                  on_mark_spam={on_mark_spam}
-                  on_move_to_folder={on_move_to_folder}
-                  on_press={on_email_press}
-                  on_snooze={on_snooze}
-                  on_toggle_read={on_toggle_read}
-                  on_toggle_star={on_toggle_star}
-                  selection_mode={selection_mode}
-                  swipe_left_action={swipe_left_action}
-                  swipe_right_action={swipe_right_action}
-                />
+            .map(({ key, email, group }, offset) => (
+              <div key={key} data-row-index={list_window.start + offset}>
+                {group && on_toggle_date_group && (
+                  <MailDateGroupHeader
+                    avatar_slot_px={date_group_avatar_slot_px}
+                    collapsed={!email}
+                    group={group}
+                    variant="mobile"
+                    on_toggle={on_toggle_date_group}
+                  />
+                )}
+                {email && (
+                  <MobileEmailRow
+                    current_view={current_view}
+                    email={email}
+                    is_selected={selected_ids?.has(email.id)}
+                    on_archive={on_archive}
+                    on_delete={on_delete}
+                    on_long_press={on_long_press}
+                    on_mark_spam={on_mark_spam}
+                    on_move_to_folder={on_move_to_folder}
+                    on_press={on_email_press}
+                    on_snooze={on_snooze}
+                    on_toggle_read={on_toggle_read}
+                    on_toggle_star={on_toggle_star}
+                    selection_mode={selection_mode}
+                    swipe_left_action={swipe_left_action}
+                    swipe_right_action={swipe_right_action}
+                  />
+                )}
               </div>
             ))}
           {list_window.bottom_pad > 0 && (

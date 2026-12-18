@@ -32,6 +32,7 @@ export interface EmailRecipient {
 
 export interface DecryptedEmail {
   id: string;
+  sender_identity?: "unverified" | "mismatch";
   sender: string;
   sender_email: string;
   display_sender_name?: string;
@@ -125,4 +126,5 @@ export interface UseEmailViewerOptions {
   on_edit_draft?: (draft: DraftWithContent) => void;
   use_refresh_listener?: boolean;
   grouped_email_ids?: string[];
+  keep_open_on_unread?: boolean;
 }

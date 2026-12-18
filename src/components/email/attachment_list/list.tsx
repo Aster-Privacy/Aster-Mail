@@ -42,6 +42,7 @@ import {
 } from "./types";
 
 import { use_preferences } from "@/contexts/preferences_context";
+import { use_auth } from "@/contexts/auth/use_auth_hook";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
@@ -73,6 +74,7 @@ import {
 import {
   is_previewable_image,
   is_previewable_pdf,
+  is_pdf_content_type,
   build_previewable_image_blob,
 } from "@/lib/attachment_utils";
 import { PdfPreviewModal } from "@/components/email/pdf_preview_modal";
@@ -81,6 +83,7 @@ import { ignore_error } from "@/lib/ignore_error";
 import { format_bytes } from "@/lib/utils";
 import { without_body_inline_images } from "@/lib/cid_resolver";
 import { UNDO_SEND_PREVIEW_ID } from "@/components/email/email_viewer_types";
+import { sniff_pdf } from "@/lib/secure_view_attachment_preview";
 import {
   AttachmentTemporarilyUnavailableError,
   attachment_error_key,
@@ -92,6 +95,15 @@ import {
   retain_decrypted_mime_attachments,
   subscribe_decrypted_mime_attachments,
 } from "@/services/decrypted_mime_attachments";
+
+import {
+  is_locked_attachment_error,
+  show_locked_attachment_notice,
+} from "@/utils/locked_attachment_notice";
+import {
+  note_attachment_opened,
+  note_locked_attachment,
+} from "@/services/locked_attachment_store";
 
 const UNAVAILABLE_TOAST_MS = 8000;
 
@@ -196,6 +208,10 @@ function ServerAttachmentList({
   });
   const shows_end_to_end = files_label === "end_to_end";
   const { preferences } = use_preferences();
+  const account_id = use_auth().user?.id ?? null;
+  const account_id_ref = useRef(account_id);
+
+  account_id_ref.current = account_id;
   const reduce_motion = use_should_reduce_motion();
   const [attachments, set_attachments] = useState<DecryptedAttachmentInfo[]>(
     () => {
@@ -293,7 +309,7 @@ function ServerAttachmentList({
     ): Promise<void> => {
       const pdf_atts = infos.filter(
         (a) =>
-          is_previewable_pdf(a.content_type) &&
+          is_previewable_pdf(a.content_type, a.filename) &&
           !a.preview_url &&
           !get_cached_preview_url(a.id) &&
           a.encrypted_data &&
@@ -476,6 +492,9 @@ function ServerAttachmentList({
         };
       } catch (error) {
         if (import.meta.env.DEV) console.error(error);
+        if (is_locked_attachment_error(error)) {
+          note_locked_attachment(account_id_ref.current, att.id);
+        }
 
         return {
           id: att.id,
@@ -700,7 +719,12 @@ function ServerAttachmentList({
   >(null);
 
   const show_attachment_error = useCallback(
-    (error: unknown, on_retry: () => void) => {
+    (error: unknown, on_retry: () => void, attachment_id: string) => {
+      if (is_locked_attachment_error(error)) {
+        show_locked_attachment_notice(t, account_id_ref.current, attachment_id);
+
+        return;
+      }
       if (error instanceof AttachmentTemporarilyUnavailableError) {
         show_toast(
           t("common.attachment_temporarily_unavailable"),
@@ -743,16 +767,44 @@ function ServerAttachmentList({
         );
 
         download_decrypted_attachment(data, meta.filename, meta.content_type);
+        note_attachment_opened(account_id_ref.current, att.id);
       } catch (error) {
         if (import.meta.env.DEV) console.error(error);
-        show_attachment_error(error, () => {
-          void handle_download(att);
-        });
+        show_attachment_error(
+          error,
+          () => {
+            void handle_download(att);
+          },
+          att.id,
+        );
       } finally {
         set_downloading(null);
       }
     },
     [show_attachment_error, ensure_attachment_bytes],
+  );
+
+  const holds_pdf = useCallback(
+    async (att: DecryptedAttachmentInfo): Promise<boolean> => {
+      if (is_pdf_content_type(att.content_type)) return true;
+
+      const meta = await decrypt_attachment_meta(
+        att.encrypted_meta,
+        att.meta_nonce,
+        att.mail_item_id,
+        att.seq_num,
+      );
+      const data = await decrypt_attachment_data(
+        att.encrypted_data,
+        att.data_nonce,
+        meta.session_key,
+        att.mail_item_id,
+        att.seq_num,
+      );
+
+      return sniff_pdf(new Uint8Array(data));
+    },
+    [],
   );
 
   const handle_click = useCallback(
@@ -804,11 +856,21 @@ function ServerAttachmentList({
             });
           })
           .catch((error) => {
-            show_attachment_error(error, () => handle_click_ref.current?.(att));
+            show_attachment_error(
+              error,
+              () => handle_click_ref.current?.(att),
+              att.id,
+            );
           });
-      } else if (is_previewable_pdf(att.content_type)) {
+      } else if (is_previewable_pdf(att.content_type, att.filename)) {
         ensure_attachment_bytes(att)
-          .then((hydrated) => {
+          .then(async (hydrated) => {
+            if (!(await holds_pdf(hydrated))) {
+              handle_download(hydrated);
+
+              return;
+            }
+
             set_preview_state({
               type: "pdf",
               src: "",
@@ -817,13 +879,22 @@ function ServerAttachmentList({
             });
           })
           .catch((error) => {
-            show_attachment_error(error, () => handle_click_ref.current?.(att));
+            show_attachment_error(
+              error,
+              () => handle_click_ref.current?.(att),
+              att.id,
+            );
           });
       } else {
         handle_download(att);
       }
     },
-    [handle_download, ensure_attachment_bytes, show_attachment_error],
+    [
+      handle_download,
+      ensure_attachment_bytes,
+      show_attachment_error,
+      holds_pdf,
+    ],
   );
 
   useEffect(() => {

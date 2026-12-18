@@ -364,6 +364,7 @@ export async function encrypt_with_private_bcc(
 async function recipient_keys_for_attachments(
   addresses: string[],
   own_forms: Set<string>,
+  first_contacts: ReadonlySet<string>,
 ): Promise<string[]> {
   const own: string[] = [];
   const others: string[] = [];
@@ -386,7 +387,7 @@ async function recipient_keys_for_attachments(
   }
 
   if (others.length > 0) {
-    keys.push(...(await fetch_internal_public_keys(others)));
+    keys.push(...(await fetch_internal_public_keys(others, first_contacts)));
   }
 
   return [...new Set(keys)];
@@ -399,6 +400,7 @@ export async function encrypt_attachments_with_private_bcc(
   seal_shared_meta: boolean = false,
   session_keys: Uint8Array[] | null = null,
   sender_email: string = "",
+  first_contacts: ReadonlySet<string> = new Set(),
 ): Promise<EncryptedAttachmentForSend[]> {
   const own_forms = await own_address_forms(sender_email);
   const hidden = hidden_internal_bcc(recipients);
@@ -410,6 +412,7 @@ export async function encrypt_attachments_with_private_bcc(
     let sealing_keys = await recipient_keys_for_attachments(
       shared_internal,
       own_forms,
+      first_contacts,
     );
 
     if (sealing_keys.length === 0) {
@@ -428,6 +431,7 @@ export async function encrypt_attachments_with_private_bcc(
       sealed_private_keys[recipient] = await recipient_keys_for_attachments(
         [recipient],
         own_forms,
+        first_contacts,
       );
     }
 
@@ -445,6 +449,7 @@ export async function encrypt_attachments_with_private_bcc(
   let shared_keys = await recipient_keys_for_attachments(
     split_outside_copy ? shared_internal : targets,
     own_forms,
+    first_contacts,
   );
 
   if (shared_keys.length === 0 && hidden.length > 0 && !split_outside_copy) {
@@ -469,6 +474,7 @@ export async function encrypt_attachments_with_private_bcc(
     private_keys[recipient] = await recipient_keys_for_attachments(
       [recipient],
       own_forms,
+      first_contacts,
     );
   }
 

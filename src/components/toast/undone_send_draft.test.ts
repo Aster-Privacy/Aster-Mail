@@ -104,11 +104,21 @@ describe("draft_from_mobile_undo", () => {
     expect(draft?.message).toContain("quoted");
   });
 
-  it("falls back to the saved compose stash", () => {
+  const restored_a: PendingSend = {
+    ...pending,
+    is_restored: true,
+    owner_account_id: "account-a",
+  };
+
+  it("falls back to a compose stash from the same account", () => {
     const draft = draft_from_mobile_undo(
+      restored_a,
       undefined,
-      undefined,
-      JSON.stringify({ to_recipients: ["a@example.com"], subject: "Hello" }),
+      JSON.stringify({
+        owner_account_id: "account-a",
+        to_recipients: ["a@example.com"],
+        subject: "Hello",
+      }),
     );
 
     expect(draft?.draft_type).toBe("new");
@@ -117,8 +127,39 @@ describe("draft_from_mobile_undo", () => {
     expect(draft?.message).toBe("");
   });
 
+  it("ignores a stash from another account or with no account", () => {
+    const stash = (owner?: string) =>
+      JSON.stringify({
+        owner_account_id: owner,
+        to_recipients: ["b@example.com"],
+        subject: "Other",
+      });
+
+    expect(
+      draft_from_mobile_undo(restored_a, undefined, stash("account-b")),
+    ).toBeNull();
+    expect(draft_from_mobile_undo(restored_a, undefined, stash())).toBeNull();
+    expect(
+      draft_from_mobile_undo(undefined, undefined, stash("account-a")),
+    ).toBeNull();
+  });
+
+  it("prefers the held send's own content over a stash", () => {
+    const draft = draft_from_mobile_undo(
+      { ...pending, owner_account_id: "account-a" },
+      undefined,
+      JSON.stringify({
+        owner_account_id: "account-a",
+        to_recipients: ["b@example.com"],
+        subject: "Stash",
+      }),
+    );
+
+    expect(draft?.subject).toBe("Pending subject");
+  });
+
   it("returns null without a payload or stash", () => {
-    expect(draft_from_mobile_undo(pending, undefined, null)).toBeNull();
+    expect(draft_from_mobile_undo(restored_a, undefined, null)).toBeNull();
   });
 
   it("returns null for a corrupt stash", () => {

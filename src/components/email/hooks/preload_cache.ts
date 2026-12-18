@@ -77,6 +77,11 @@ import { sent_copy_encryption_scope } from "@/services/crypto/sent_encryption_ev
 import { pgp_body_end_to_end } from "@/services/crypto/internal_sender_authentication";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import {
+  carried_sender_identity,
+  is_untrusted_ratchet_body,
+  sender_identity_field,
+} from "@/components/email/shared/sender_identity_carry";
+import {
   sanitize_html,
   sanitize_preview_html,
   is_html_content,
@@ -84,6 +89,7 @@ import {
   plain_text_to_html,
 } from "@/lib/html_sanitizer";
 import { get_image_proxy_url } from "@/lib/image_proxy";
+import { envelope_shows_attachment } from "@/lib/embedded_images";
 import { strip_remote_css_fetches } from "@/lib/html_sanitizer_css";
 import { should_defer_proxied_images } from "@/lib/image_proxy_grant";
 import { defer_proxied_images } from "@/lib/deferred_proxy_images";
@@ -91,6 +97,7 @@ import { contain_untrusted_html } from "@/lib/untrusted_sources";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
 import { get_current_account } from "@/services/account_manager";
 import {
+  MAX_FRAME_HEIGHT_PX,
   set_cached_iframe_height,
   get_cached_iframe_height,
   email_viewer_measure_width,
@@ -506,7 +513,10 @@ function premeasure_height(
     ? Math.min(content.scrollHeight, content.scrollHeight * content_zoom)
     : 0;
   const height = content
-    ? Math.min(Math.max(rect?.height ?? 0, scaled_scroll_height) + 8, 12000)
+    ? Math.min(
+        Math.max(rect?.height ?? 0, scaled_scroll_height) + 8,
+        MAX_FRAME_HEIGHT_PX,
+      )
     : 0;
 
   measure_container.removeChild(wrapper);
@@ -614,6 +624,11 @@ export async function preload_email_detail(
         resolved_text,
         body_text,
         item.id,
+      );
+      const sender_identity = carried_sender_identity(
+        envelope,
+        item.id,
+        is_untrusted_ratchet_body(resolved_text, body_text, item.id),
       );
 
       resolved_html = sealed_html_source(resolved_html, ratchet_sealed);
@@ -738,8 +753,10 @@ export async function preload_email_detail(
         is_read: item.is_read ?? decrypted_metadata?.is_read ?? false,
         is_starred: decrypted_metadata?.is_starred ?? false,
         has_attachment:
-          (decrypted_metadata?.has_attachments ?? false) ||
-          (pgp.decrypted_attachments?.length ?? 0) > 0,
+          envelope_shows_attachment(
+            decrypted_metadata?.has_attachments,
+            envelope,
+          ) || (pgp.decrypted_attachments?.length ?? 0) > 0,
         thread_count: 1,
         body: body_text,
         html_content: safe_html,
@@ -779,6 +796,7 @@ export async function preload_email_detail(
         e2e_sender_bound,
         e2e_details_sealed,
         sent_encryption_scope,
+        ...sender_identity_field(sender_identity),
         sender_verified_domain: item.sender_verified
           ? item.sender_verified_domain
           : undefined,

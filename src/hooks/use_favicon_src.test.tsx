@@ -39,12 +39,14 @@ vi.mock("@/services/lockdown_store", () => ({
 }));
 
 vi.mock("@/lib/favicon_url", () => ({
-  get_favicon_url: (domain: string) => `/api/images/v1/favicon/${domain}`,
+  get_favicon_url: (domain: string) => `/api/images/v2/favicon/${domain}`,
   is_valid_favicon_domain: () => true,
   api_favicon_domain: (url: string) =>
-    url.startsWith("/api/images/v1/favicon/")
-      ? url.slice("/api/images/v1/favicon/".length)
+    url.startsWith("/api/images/v2/favicon/")
+      ? url.slice("/api/images/v2/favicon/".length)
       : null,
+  is_api_favicon_url: (url: string) =>
+    url.startsWith("/api/images/v2/favicon/"),
   PENDING_FAVICON_SRC: "data:pending",
   FAILED_FAVICON_SRC: "data:,",
 }));
@@ -168,7 +170,7 @@ describe("use_favicon_src", () => {
     mount("warm.example");
 
     expect(observed[0]).toBe("blob:warm");
-    expect(observed).not.toContain("/api/images/v1/favicon/warm.example");
+    expect(observed).not.toContain("/api/images/v2/favicon/warm.example");
   });
 
   it("never hands the cookie-bearing api url to an image", async () => {
@@ -178,7 +180,7 @@ describe("use_favicon_src", () => {
     await settle();
 
     expect(observed[0]).toBe("data:pending");
-    expect(observed).not.toContain("/api/images/v1/favicon/cold.example");
+    expect(observed).not.toContain("/api/images/v2/favicon/cold.example");
     expect(observed[observed.length - 1]).toBe("blob:cold.example");
   });
 
@@ -192,9 +194,52 @@ describe("use_favicon_src", () => {
 
     expect(fetch_mock).toHaveBeenCalledTimes(1);
     expect(fetch_mock.mock.calls[0][0]).toBe(
-      "/api/images/v1/favicon/fresh.example",
+      "/api/images/v2/favicon/fresh.example",
     );
     expect(fetch_mock.mock.calls[0][1]).toMatchObject({ credentials: "omit" });
+  });
+
+  it("keeps a 16 px favicon instead of falling back to letters", async () => {
+    const fetch_mock = vi.mocked(routed_fetch);
+
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn(() => Promise.resolve({ width: 16, height: 16, close: vi.fn() })),
+    );
+    fetch_mock.mockReset();
+    fetch_mock.mockResolvedValue(png_response());
+
+    try {
+      mount("tiny.example");
+      await settle();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(observed[observed.length - 1]).toBe("blob:tiny.example");
+    expect(mark_icon_failed).not.toHaveBeenCalledWith("tiny.example");
+  });
+
+  it("keeps a large favicon", async () => {
+    const fetch_mock = vi.mocked(routed_fetch);
+
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn(() =>
+        Promise.resolve({ width: 192, height: 192, close: vi.fn() }),
+      ),
+    );
+    fetch_mock.mockReset();
+    fetch_mock.mockResolvedValue(png_response());
+
+    try {
+      mount("large.example");
+      await settle();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(observed[observed.length - 1]).toBe("blob:large.example");
   });
 
   it("does not load anything while sender pictures are off", async () => {
@@ -421,7 +466,7 @@ describe("store_favicon_if_api_url", () => {
     try {
       store_favicon_if_api_url(
         "cookie.example",
-        "/api/images/v1/favicon/cookie.example",
+        "/api/images/v2/favicon/cookie.example",
       );
       await vi.runAllTimersAsync();
     } finally {

@@ -22,6 +22,11 @@ import type { EncryptedVault } from "@/services/crypto/key_manager";
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
+vi.mock(
+  "@/services/crypto/own_address_lookup",
+  () => import("@/tests/own_address_lookup_stub"),
+);
+
 const h = vi.hoisted(() => ({
   vault: null as unknown,
   bundle: null as unknown,
@@ -29,6 +34,7 @@ const h = vi.hoisted(() => ({
   owner_status: "ok" as "ok" | "changed",
   owner_checks: [] as Array<string | undefined>,
   lookup_status: undefined as number | undefined,
+  signings: 0,
   bundle_verification: {
     verdict: "verified" as "verified" | "legacy",
     format: "v2" as "v1" | "v2",
@@ -40,7 +46,10 @@ vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/key_manager_pgp")
   >()),
-  verify_ratchet_prekey_bundle_detailed: async () => h.bundle_verification,
+  verify_ratchet_prekey_bundle_detailed: async () => ({
+    ...h.bundle_verification,
+    signed_at: Date.now() + 1000 + ++h.signings,
+  }),
 }));
 
 vi.mock("@/services/api/keys", async (import_original) => ({
@@ -92,6 +101,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
+  get_authenticated_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_sender_key: vi.fn(async () => null),
   set_cached_ratchet_plaintext: vi.fn(async () => {}),

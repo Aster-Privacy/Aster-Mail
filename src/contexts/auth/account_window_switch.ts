@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { account_index_url } from "@/lib/account_index_url";
+import { account_index_path, account_index_url } from "@/lib/account_index_url";
 import { hard_redirect } from "@/lib/hard_redirect";
 import { clear_tab_account } from "@/lib/tab_account";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
@@ -51,10 +51,15 @@ export function runs_as_installed_app(): boolean {
   return INSTALLED_DISPLAY_MODES.some(matches_display_mode);
 }
 
-export function open_account_by_index(index: number): void {
-  const url = account_index_url(index);
+export function open_account_by_index(
+  index: number,
+  return_path: string | null = null,
+): void {
+  const url = return_path
+    ? account_index_path(index, return_path)
+    : account_index_url(index);
 
-  if (!runs_as_installed_app()) {
+  if (!return_path && !runs_as_installed_app()) {
     window.open(url, "_blank", "noopener");
 
     return;

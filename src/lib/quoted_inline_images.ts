@@ -24,6 +24,7 @@ import {
   MAX_TOTAL_INLINE_SIZE,
 } from "@/components/compose/compose_shared_core";
 import { extract_cid_references, resolve_cid_references } from "@/lib/cid_resolver";
+import { purify_quoted_editor_html } from "@/lib/html_sanitizer_compose";
 import {
   PLACEHOLDER_PIXEL_DATA_URL,
   data_image_byte_length,
@@ -155,7 +156,7 @@ export async function embed_quoted_cid_images(
       "data",
     );
 
-    return cap(result.html);
+    return purify_quoted_editor_html(cap(result.html));
   } catch {
     return cap(html);
   }

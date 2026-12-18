@@ -42,9 +42,13 @@ import {
 import { compute_password_strength_tier } from "@/services/password_strength_score";
 import { ignore_error } from "@/lib/ignore_error";
 import {
-  get_passphrase_from_memory,
+  get_raw_passphrase_from_memory,
   get_vault_from_memory,
 } from "@/services/crypto/memory_key_store";
+import {
+  session_password_needed,
+  with_session_password,
+} from "@/services/crypto/session_password_access";
 
 export interface security_fetchers_context {
   t: ReturnType<typeof use_i18n>["t"];
@@ -218,13 +222,31 @@ export function use_security_fetchers(ctx: security_fetchers_context) {
       let status = response.data;
 
       if (status.password_strength_tier === null) {
-        const passphrase = get_passphrase_from_memory();
+        const passphrase = get_raw_passphrase_from_memory();
 
         if (passphrase) {
           const tier = compute_password_strength_tier(passphrase);
 
           status = { ...status, password_strength_tier: tier };
           backfill_password_strength_tier(tier).catch((caught) =>
+            ignore_error(
+              "components/settings/hooks/use_security/fetchers:use_security_fetchers",
+              caught,
+            ),
+          );
+        } else if (session_password_needed()) {
+          void with_session_password(
+            async () => {
+              const granted = get_raw_passphrase_from_memory();
+
+              if (granted) {
+                await backfill_password_strength_tier(
+                  compute_password_strength_tier(granted),
+                );
+              }
+            },
+            { interactive: false, defer_key: "password_strength_backfill" },
+          ).catch((caught) =>
             ignore_error(
               "components/settings/hooks/use_security/fetchers:use_security_fetchers",
               caught,

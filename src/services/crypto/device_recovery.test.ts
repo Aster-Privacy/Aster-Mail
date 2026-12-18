@@ -88,6 +88,7 @@ vi.mock("./key_manager", () => ({
 vi.mock("./memory_key_store", () => ({
   get_vault_from_memory: () => memory_vault,
   get_passphrase_from_memory: () => memory_passphrase,
+  get_raw_passphrase_from_memory: () => memory_passphrase,
   is_vault_owned_by: (user_id: string) => user_id === owned_by,
 }));
 
@@ -100,6 +101,39 @@ vi.mock("./restore_inactive_keys", () => ({
   }) => committed.dropped_keks > 0 || committed.dropped_ratchet_keys > 0,
   latest_vault_for_commit: async () => memory_vault,
 }));
+
+let session_needed = false;
+const session_deferred = new Map<string, () => Promise<unknown>>();
+
+vi.mock("./session_password_access", () => ({
+  session_password_needed: () => session_needed && memory_passphrase === null,
+  with_session_password: async (
+    run: () => Promise<unknown>,
+    options: { interactive: boolean; defer_key?: string },
+  ) => {
+    if (!session_needed || memory_passphrase !== null) return run();
+    if (!options.interactive && options.defer_key) {
+      session_deferred.set(options.defer_key, run);
+    }
+
+    return null;
+  },
+}));
+
+async function run_deferred_with_password(passphrase: string) {
+  const jobs = [...session_deferred.values()];
+  const results: unknown[] = [];
+
+  session_deferred.clear();
+  memory_passphrase = passphrase;
+  try {
+    for (const job of jobs) results.push(await job());
+  } finally {
+    memory_passphrase = null;
+  }
+
+  return results;
+}
 
 vi.mock("./vault_write_lock", () => ({
   with_vault_write_lock: (fn: () => Promise<unknown>) => fn(),
@@ -175,6 +209,8 @@ describe("device recovery", () => {
     memory_vault = null;
     memory_passphrase = null;
     owned_by = null;
+    session_needed = false;
+    session_deferred.clear();
 
     put_device_recovery_secret.mockImplementation(
       async (id: string, secret: string) => {
@@ -488,6 +524,33 @@ describe("device recovery", () => {
     expect(remaining).toHaveLength(1);
     expect(remaining[0].source_hash).toBe(new_hash);
     expect(server_secrets.size).toBe(1);
+  });
+
+  it("holds recovery until the password is entered when the session secret is scoped", async () => {
+    const old_key = await make_key("old-pw");
+    const old = install_vault("old", old_key.armored, "old-pw");
+
+    await refresh_device_snapshot(USER);
+
+    const new_key = await make_key("new-pw");
+
+    install_vault("new", new_key.armored, "new-pw");
+    inactive_sets.set("set-1", old.blob);
+    memory_passphrase = null;
+    session_needed = true;
+
+    expect(await run_device_recovery(USER)).toBe(0);
+    expect(await run_device_recovery(USER)).toBe(0);
+    expect(consume_inactive_key_set).not.toHaveBeenCalled();
+    expect([...session_deferred.keys()]).toEqual([`device_recovery:${USER}`]);
+
+    expect(await run_deferred_with_password("new-pw")).toEqual([1]);
+    expect(consume_inactive_key_set).toHaveBeenCalledWith("set-1");
+    expect(
+      (commit_recovered_keys.mock.calls[0][0] as { passphrase: string })
+        .passphrase,
+    ).toBe("new-pw");
+    expect(memory_passphrase).toBeNull();
   });
 
   it("keeps the archive when the snapshot does not match it", async () => {

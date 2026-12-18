@@ -240,6 +240,8 @@ interface ChangePasswordRequest {
   storage_key_ids?: { current: string; retained: string[] };
   vault_kdf_iterations?: number;
   keep_device_lock_id?: string;
+  vault_history_absorbed?: boolean;
+  vault_history_absorbed_sha256?: string[];
   expected_vault_sha256?: string;
   totp_code?: string;
   hardware_key_assertion?: StepUpHardwareKeyAssertion;

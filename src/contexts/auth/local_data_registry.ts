@@ -42,6 +42,7 @@ export const ERROR_REPORT_OPT_OUT_KEY = "aster_error_reports";
 export const INDEXED_DB_NAMES: readonly string[] = [
   "astermail_session_keys",
   "astermail_favicon_cache",
+  "astermail_favicon_cache_v2",
   "aster_phishing",
   "aster_app_lock",
   "aster_calendar_sync",

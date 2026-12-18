@@ -21,14 +21,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
-  pin: null as { fingerprint: string; conflict: boolean } | "unreadable" | null,
+  pin: null as
+    | { fingerprint: string; conflict: boolean; late?: true }
+    | "unreadable"
+    | null,
   bound: true,
   bound_calls: [] as Array<[string, string]>,
   remembered: [] as string[],
-  identity_pin: null as {
-    fingerprint: string;
-    rotated: boolean;
-  } | null,
+  identity_pin: null as
+    | {
+        fingerprint: string;
+        rotated: boolean;
+      }
+    | "unreadable"
+    | null,
   confirmed: [] as string[],
   store: new Map<string, unknown>(),
 }));
@@ -42,6 +48,7 @@ vi.mock("./ratchet_identity_pin", () => ({
 }));
 
 vi.mock("./contact_entries", () => ({
+  open_contact: async () => ({}),
   read_contact_entry: async (prefix: string) =>
     h.store.has(prefix)
       ? { state: "found", value: h.store.get(prefix), conflict: false }
@@ -124,6 +131,65 @@ describe("is_owner_pin_satisfied", () => {
     h.pin = { fingerprint: "AAAA", conflict: false };
     expect(await is_owner_pin_satisfied("peer@example.com", null)).toBe(false);
     expect(h.bound_calls).toEqual([]);
+  });
+});
+
+describe.each([
+  ["absent", null],
+  ["late", { fingerprint: "AAAA", conflict: false, late: true as const }],
+])("with a saved identity and an owner pin that is %s", (_name, pin) => {
+  const peer = { address: "peer@example.com", slot: {} as ContactSlot };
+
+  async function expect_both(
+    identity_key: string,
+    expected: boolean,
+  ): Promise<void> {
+    expect(await is_owner_pin_satisfied(peer.address, identity_key)).toBe(
+      expected,
+    );
+    expect(await owner_pin_admits(peer, identity_key, "current")).toBe(
+      expected,
+    );
+  }
+
+  beforeEach(() => {
+    reset();
+    h.pin = pin;
+    h.identity_pin = { fingerprint: "fp:ik", rotated: false };
+  });
+
+  it("admits the saved identity", async () => {
+    await expect_both("ik", true);
+  });
+
+  it("admits an earlier identity this device already admitted", async () => {
+    h.remembered = ["old-ik"];
+    h.store.set("ratchet_sender_identity_source_", {
+      "fp:old-ik": "owner_pin",
+    });
+
+    await expect_both("old-ik", true);
+  });
+
+  it("admits an identity the user confirmed by hand", async () => {
+    h.remembered = ["old-ik"];
+    h.confirmed = ["old-ik"];
+
+    await expect_both("old-ik", true);
+  });
+
+  it("refuses an identity only the directory lists", async () => {
+    await expect_both("listed-ik", false);
+
+    h.remembered = ["listed-ik"];
+
+    await expect_both("listed-ik", false);
+  });
+
+  it("refuses any identity while the saved one cannot be read", async () => {
+    h.identity_pin = "unreadable";
+
+    await expect_both("ik", false);
   });
 });
 

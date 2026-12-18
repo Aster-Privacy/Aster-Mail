@@ -19,12 +19,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { type DoubleRatchet, type EncryptedMessage } from "./double_ratchet";
-import { run_serialized_for_conversation } from "./ratchet_conversation";
+import {
+  get_sync_encryption_key,
+  run_serialized_for_conversation,
+} from "./ratchet_conversation";
 import {
   list_ratchet_conversations,
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
+import { hand_off_sync, sync_ratchet_to_server } from "./ratchet_sync";
+
+import { ignore_error } from "@/lib/ignore_error";
 
 const IDENTITY_INDEX_TTL_MS = 5 * 60 * 1000;
 const MAX_INDEXED_CONVERSATIONS = 5000;
@@ -105,6 +111,25 @@ export async function peer_conversation_ids(
     .slice(0, MAX_MATCHED_SESSIONS);
 }
 
+export function sync_peer_session_under_lock(
+  conversation_id: string,
+): Promise<void> {
+  return run_serialized_for_conversation(conversation_id, async () => {
+    const sync_key = await get_sync_encryption_key();
+
+    if (!sync_key) return;
+
+    const ratchet = await load_ratchet_state(conversation_id);
+
+    if (ratchet) await sync_ratchet_to_server(ratchet, sync_key);
+  }).catch((caught) =>
+    ignore_error(
+      "services/crypto/ratchet_peer_session_fallback:peer_sync",
+      caught,
+    ),
+  );
+}
+
 export interface PeerSessionPlaintext {
   plaintext: string;
   ratchet: DoubleRatchet;
@@ -175,7 +200,12 @@ export async function decrypt_with_peer_session(
 
     const opened = await attempt;
 
-    if (opened) return opened;
+    if (opened) {
+      hand_off_sync(opened.ratchet);
+      void sync_peer_session_under_lock(conversation_id);
+
+      return opened;
+    }
   }
 
   return null;

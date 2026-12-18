@@ -37,6 +37,8 @@ import {
 } from "@/components/settings/billing/billing_constants";
 import { BillingNotice } from "@/components/settings/billing/billing_layout";
 import { card_decline_message_key } from "@/components/settings/billing/card_decline_notice";
+import { payment_past_due_state } from "@/hooks/use_payment_past_due";
+import { open_invoice_payment } from "@/lib/invoice_payment";
 
 interface CurrentPlanCardProps {
   subscription: SubscriptionResponse | null;
@@ -95,34 +97,69 @@ export function CurrentPlanNotices({
   const decline = subscription?.last_card_decline;
   const paid_until =
     subscription?.paid_until || subscription?.current_period_end || null;
+  const owed = subscription
+    ? payment_past_due_state(subscription, Date.now())
+    : null;
+  const pay_url = owed?.pay_url ?? null;
+  const show_payment_notice = has_payment_failed || Boolean(owed?.is_past_due);
+  const grace_known = Boolean(subscription?.grace_period_end);
+  const plan_name = subscription?.plan.name ?? "";
 
   return (
     <>
-      {has_payment_failed && (
+      {show_payment_notice && (
         <BillingNotice
           body={
-            <>
-              <p>
-                {decline
-                  ? t(card_decline_message_key(decline.reason))
-                  : t("settings.payment_failed_warning")}
-              </p>
-              <p className="mt-1">
-                {t("settings.grace_period_remaining", {
-                  days: grace_days_remaining,
-                })}
-              </p>
-            </>
+            pay_url ? (
+              <>
+                {decline && (
+                  <p>{t(card_decline_message_key(decline.reason))}</p>
+                )}
+                <p className={decline ? "mt-1" : undefined}>
+                  {grace_known && grace_days_remaining > 1
+                    ? t("settings.payment_past_due_pay_body_days", {
+                        plan: plan_name,
+                        days: grace_days_remaining,
+                      })
+                    : t("settings.payment_past_due_pay_body", {
+                        plan: plan_name,
+                      })}
+                </p>
+              </>
+            ) : (
+              <>
+                <p>
+                  {decline
+                    ? t(card_decline_message_key(decline.reason))
+                    : t("settings.payment_failed_warning")}
+                </p>
+                <p className="mt-1">
+                  {t("settings.grace_period_remaining", {
+                    days: grace_days_remaining,
+                  })}
+                </p>
+              </>
+            )
           }
           role="alert"
           title={t("settings.card_declined_title")}
           tone="danger"
         >
+          {pay_url && (
+            <PillButton
+              size="sm"
+              type="button"
+              variant="filled"
+              onClick={() => open_invoice_payment(pay_url)}
+            >
+              {t("common.pay_now")}
+            </PillButton>
+          )}
           <PillButton
             disabled={is_action_loading}
             size="sm"
             type="button"
-            variant="filled"
+            variant={pay_url ? "neutral" : "filled"}
             onClick={on_manage_billing}
           >
             {t("settings.update_payment_method")}

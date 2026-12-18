@@ -73,6 +73,7 @@ export type FullReplyData = ReplyData;
 export type FullForwardData = ForwardData;
 
 import type { LocalEmailData } from "@/components/email/email_viewer_types";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 interface FullEmailViewerProps {
   email_id: string;
@@ -661,7 +662,7 @@ export function FullEmailViewer({
   );
 
   return (
-    <SenderLogoBoundary allowed={viewer.mail_item?.is_spam !== true}>
+    <SenderLogoBoundary allowed={sender_logo_auth_ok(viewer.mail_item)}>
       {viewer_content}
     </SenderLogoBoundary>
   );

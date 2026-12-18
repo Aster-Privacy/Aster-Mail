@@ -20,13 +20,12 @@
 //
 import { PreviewOption } from "@/components/settings/appearance/app_preview";
 import {
-  ComposeMockupDefault,
-  ComposeMockupFullscreen,
-  ComposeMockupMinimized,
-} from "@/components/settings/appearance/compose_mode_mockups";
+  COMPOSE_PREVIEW_IMAGES,
+  type ComposePreviewMode,
+} from "@/components/settings/appearance/preview_images";
 
 interface ComposeModeCardProps {
-  mode: "default" | "fullscreen" | "minimized";
+  mode: ComposePreviewMode;
   label: string;
   is_selected: boolean;
   on_select: () => void;
@@ -40,13 +39,11 @@ export function ComposeModeCard({
 }: ComposeModeCardProps) {
   return (
     <PreviewOption
+      dark_image={COMPOSE_PREVIEW_IMAGES[mode].dark}
+      image={COMPOSE_PREVIEW_IMAGES[mode].light}
       is_selected={is_selected}
       label={label}
       on_select={on_select}
-    >
-      {mode === "default" && <ComposeMockupDefault />}
-      {mode === "fullscreen" && <ComposeMockupFullscreen />}
-      {mode === "minimized" && <ComposeMockupMinimized />}
-    </PreviewOption>
+    />
   );
 }

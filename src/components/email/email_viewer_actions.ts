@@ -45,7 +45,11 @@ import {
   build_reply_from_address,
   resolve_received_on_alias,
 } from "@/components/email/build_reply_from_address";
-import { get_cached_aliases } from "@/components/settings/hooks/use_aliases";
+import {
+  ensure_aliases_and_domains_loaded,
+  get_cached_aliases,
+} from "@/components/settings/hooks/use_aliases";
+import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
 import { resolve_delivery_reply_address } from "@/components/email/delivery_reply_address";
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
 import {
@@ -59,6 +63,10 @@ import {
 import { batch_archive, batch_unarchive } from "@/services/api/archive";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
+import {
+  revert_read_change,
+  show_read_state_toast,
+} from "@/components/email/read_state_toast";
 import { begin_detail_action } from "@/lib/detail_action_gate";
 import { restore_detail_rows } from "@/hooks/restore_detail_rows";
 import { forget_removed_ids } from "@/services/removed_items";
@@ -145,6 +153,7 @@ export interface EmailViewerActionsDeps {
   set_thread_draft: (v: DraftWithContent | null) => void;
   set_view_source_message: (v: DecryptedThreadMessage | null) => void;
   on_dismiss: () => void;
+  keep_open_on_unread?: boolean;
   on_advance?: () => boolean;
   on_reply?: (data: ReplyData) => void;
   on_forward?: (data: ForwardData) => void;
@@ -423,7 +432,29 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
       if (new_state && is_received) {
         mark_conversation_read(conversation_options);
       }
-      if (!new_state && still_open) {
+      show_read_state_toast({
+        t: deps.t,
+        is_read: new_state,
+        email_ids: [acted_id],
+        on_undo: () =>
+          revert_read_change({
+            id: acted_id,
+            applied_state: new_state,
+            should_adjust_unread,
+            encrypted_metadata:
+              result.encrypted?.encrypted_metadata ??
+              current_mail_item.encrypted_metadata,
+            metadata_nonce:
+              result.encrypted?.metadata_nonce ??
+              current_mail_item.metadata_nonce,
+            on_reverted: () => {
+              if (open_id_ref.current === acted_id) {
+                deps.set_is_read(!new_state);
+              }
+            },
+          }),
+      });
+      if (!new_state && still_open && !deps.keep_open_on_unread) {
         deps.on_dismiss();
       }
     }
@@ -432,7 +463,9 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
     deps.is_read,
     deps.mail_item,
     deps.on_dismiss,
+    deps.keep_open_on_unread,
     deps.preferences_conversation_grouping,
+    deps.t,
   ]);
 
   const handle_pin_toggle = useCallback(async () => {
@@ -1085,10 +1118,23 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
       return;
     }
 
-    const aliases = get_cached_aliases();
-    const matched = aliases.find((a) => a.alias_address_hash === routing_token);
+    const find_alias = () =>
+      get_cached_aliases().find((a) => a.alias_address_hash === routing_token);
 
-    if (!matched) return;
+    if (!find_alias()) await ensure_aliases_and_domains_loaded();
+
+    const matched = find_alias();
+
+    if (!matched) {
+      void open_block_sender_dialog({
+        email: sender,
+        name: deps.email?.sender,
+        system_origin: deps.mail_item?.system_origin,
+        is_external: deps.mail_item?.is_external,
+      });
+
+      return;
+    }
 
     const response = await add_alias_pin(matched.id, sender, true);
 

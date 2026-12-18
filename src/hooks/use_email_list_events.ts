@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { report_refresh } from "@/services/inbox_refresh";
 import type { EmailListState, InboxEmail } from "@/types/email";
 import type {
   FetchPageOptions,
@@ -46,10 +47,7 @@ import { has_passphrase_in_memory } from "@/services/crypto/memory_key_store";
 import { request_cache } from "@/services/api/request_cache";
 import { forget_removed_ids } from "@/services/removed_items";
 import { sync_client } from "@/services/sync_client";
-import {
-  is_resume_settling,
-  subscribe_page_resume,
-} from "@/lib/page_resume";
+import { is_resume_settling, subscribe_page_resume } from "@/lib/page_resume";
 import { filter_locked_folder_emails } from "@/services/locked_folders";
 import {
   CATCH_UP_WHILE_LIVE_MS,
@@ -74,7 +72,7 @@ interface UseEmailListEventsParams {
         page: number,
         limit: number,
         options?: FetchPageOptions,
-      ) => Promise<void>)
+      ) => Promise<boolean | undefined>)
     | null
   >;
   silent_fetch_ref: MutableRefObject<(() => Promise<void>) | null>;
@@ -126,7 +124,8 @@ export const ENTERED_READ_FILTER_REFETCH_DELAY_MS = 1500;
 const POLL_INTERVAL_MS = 60_000;
 const LIVE_POLL_MS = CATCH_UP_WHILE_LIVE_MS - POLL_INTERVAL_MS / 2;
 const HIDDEN_POLL_MS = HIDDEN_CATCH_UP_MS - POLL_INTERVAL_MS / 2;
-const HIDDEN_LIVE_POLL_MS = HIDDEN_CATCH_UP_WHILE_LIVE_MS - POLL_INTERVAL_MS / 2;
+const HIDDEN_LIVE_POLL_MS =
+  HIDDEN_CATCH_UP_WHILE_LIVE_MS - POLL_INTERVAL_MS / 2;
 
 function poll_gap_ms(page_hidden: boolean, socket_live: boolean): number {
   if (page_hidden) return socket_live ? HIDDEN_LIVE_POLL_MS : HIDDEN_POLL_MS;
@@ -277,9 +276,10 @@ export function use_email_list_events({
       if (debounce_timer) {
         clearTimeout(debounce_timer);
       }
-      debounce_timer = setTimeout(() => {
-        fetch_page_ref.current?.(0, page_size, { force: true });
-      }, 150);
+
+      const run = fetch_page_ref.current?.(0, page_size, { force: true });
+
+      if (run) report_refresh(run);
     };
 
     const can_refresh = () => has_keys && has_passphrase_in_memory();

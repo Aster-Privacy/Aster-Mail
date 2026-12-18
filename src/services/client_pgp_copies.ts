@@ -25,7 +25,12 @@ import { discover_external_keys_batch } from "./api/keys";
 import { get_cached_preferences } from "./api/preferences";
 import { array_to_base64, base64_to_array } from "./crypto/base64";
 import { with_aes_kw_fallback } from "./crypto/webcrypto_aes_kw";
-import { check_owner_key_pin } from "./crypto/ratchet_identity_pin";
+import {
+  check_owner_key_pin,
+  find_saved_recipient_key,
+  lookup_saved_key,
+  owner_key_fingerprint,
+} from "./crypto/ratchet_identity_pin";
 import {
   KeyPinUnavailableError,
   RecipientPinUnreadableError,
@@ -35,6 +40,7 @@ import {
   type ProtectedMimeAttachment,
 } from "./pgp_protected_mime";
 import { build_signed_mime_payload } from "./send_queue_signed_mime";
+import { assert_owner_key_confirmed } from "./send_queue_recipients";
 import { create_error } from "./send_queue_types";
 import { is_listed_pgp_recipient } from "./recipient_lock_state";
 import {
@@ -263,27 +269,60 @@ async function encrypt_entity_for(
   }
 }
 
+async function matches_saved_key(
+  pin_id: string,
+  public_key: string,
+): Promise<boolean> {
+  const saved = await lookup_saved_key(pin_id);
+
+  if (saved === "unreadable") {
+    throw create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_key_unreadable,
+    );
+  }
+
+  if (!saved) return true;
+  if (saved.conflict || !saved.owner) return false;
+
+  const delivered = await owner_key_fingerprint(public_key).catch(() => null);
+
+  return delivered === saved.fingerprint;
+}
+
 async function assert_key_unchanged(
   recipient: string,
   public_key: string,
 ): Promise<void> {
-  const status = await check_owner_key_pin(
-    recipient.trim().toLowerCase(),
-    public_key,
-  ).catch((caught) => {
-    if (!(caught instanceof KeyPinUnavailableError)) throw caught;
+  const pin_id = recipient.trim().toLowerCase();
 
-    const errors = get_active_translations().errors;
-
+  if (!(await matches_saved_key(pin_id, public_key))) {
     throw create_error(
       "encryption_failed",
-      caught instanceof RecipientPinUnreadableError
-        ? errors.recipient_key_unreadable
-        : errors.key_trust_check_failed,
+      get_active_translations().errors.recipient_key_untrusted,
     );
-  });
+  }
 
-  if (status !== "changed") return;
+  const status = await check_owner_key_pin(pin_id, public_key).catch(
+    (caught) => {
+      if (!(caught instanceof KeyPinUnavailableError)) throw caught;
+
+      const errors = get_active_translations().errors;
+
+      throw create_error(
+        "encryption_failed",
+        caught instanceof RecipientPinUnreadableError
+          ? errors.recipient_key_unreadable
+          : errors.key_trust_check_failed,
+      );
+    },
+  );
+
+  if (status !== "changed") {
+    await assert_owner_key_confirmed(recipient);
+
+    return;
+  }
 
   throw create_error(
     "encryption_failed",
@@ -332,6 +371,80 @@ async function opportunistic_key_saved(
   return (await external_key_trust(recipient, public_key)) === "pinned";
 }
 
+function trust_error(
+  key: "key_trust_check_failed" | "recipient_key_untrusted",
+) {
+  return create_error(
+    "encryption_failed",
+    get_active_translations().errors[key],
+  );
+}
+
+function single_answer(
+  entries: ExternalKeyInfo[],
+): ExternalKeyInfo | undefined {
+  const [first, ...rest] = entries;
+
+  if (!first) return undefined;
+
+  const agreed = rest.every(
+    (entry) =>
+      entry.found === first.found && entry.public_key === first.public_key,
+  );
+
+  return agreed ? first : undefined;
+}
+
+async function has_saved_pin(address: string): Promise<boolean> {
+  const saved = await find_saved_recipient_key(address).catch(() => null);
+
+  return !!saved && !saved.unreadable && !saved.accepted_missing;
+}
+
+async function any_saved_pin(recipients: string[]): Promise<boolean> {
+  for (const recipient of recipients) {
+    if (await has_saved_pin(recipient.trim().toLowerCase())) return true;
+  }
+
+  return false;
+}
+
+async function saved_pin_key(
+  recipient: string,
+  entries: ExternalKeyInfo[],
+  params: ClientPgpCopyParams,
+): Promise<string | null> {
+  if (params.force_pgp === false) return null;
+
+  const address = recipient.trim().toLowerCase();
+
+  if (!(await has_saved_pin(address))) return null;
+
+  const delivered = entries.map((entry) =>
+    entry.found && entry.public_key ? entry.public_key : null,
+  );
+
+  if (delivered.length === 0 || delivered.some((key) => key === null)) {
+    throw trust_error("key_trust_check_failed");
+  }
+
+  const keys = delivered as string[];
+  const trust = await Promise.all(
+    keys.map((key) => external_key_trust(address, key)),
+  );
+
+  if (trust.includes("changed")) throw trust_error("recipient_key_untrusted");
+  if (trust.includes("unpinned")) return null;
+  if (!trust.every((state) => state === "pinned")) {
+    throw trust_error("key_trust_check_failed");
+  }
+  if (!(await key_names_address(keys[0], address))) {
+    throw trust_error("key_trust_check_failed");
+  }
+
+  return keys[0];
+}
+
 async function build_copies_for(
   recipients: string[],
   params: ClientPgpCopyParams,
@@ -352,7 +465,11 @@ async function build_copies_for(
   const total_attachment_bytes = attachment_bytes(params.attachments);
 
   if (total_attachment_bytes > MAX_COPY_ATTACHMENT_BYTES) {
-    return copy_failure(explicit, listed, true);
+    return copy_failure(
+      explicit,
+      listed || (await any_saved_pin(recipients)),
+      true,
+    );
   }
 
   let discovered: ExternalKeyInfo[] | undefined;
@@ -362,24 +479,33 @@ async function build_copies_for(
       recipients.map((r) => r.toLowerCase()),
     );
 
-    if (response.error) return copy_failure(explicit, listed, false);
-    discovered = response.data;
+    discovered = response.error ? undefined : response.data;
   } catch {
+    discovered = undefined;
+  }
+
+  if (!discovered) {
+    for (const recipient of recipients) {
+      await saved_pin_key(recipient, [], params);
+    }
+
     return copy_failure(explicit, listed, false);
   }
 
-  if (!discovered) return copy_failure(explicit, listed, false);
-
-  const by_address = new Map<string, ExternalKeyInfo>();
+  const by_address = new Map<string, ExternalKeyInfo[]>();
 
   for (const info of discovered) {
-    by_address.set(info.email.trim().toLowerCase(), info);
+    const address = info.email.trim().toLowerCase();
+
+    by_address.set(address, [...(by_address.get(address) ?? []), info]);
   }
 
   const keys: { recipient: string; public_key: string }[] = [];
+  let dropped = false;
 
   for (const recipient of recipients) {
-    const info = by_address.get(recipient.toLowerCase());
+    const entries = by_address.get(recipient.trim().toLowerCase()) ?? [];
+    const info = single_answer(entries);
 
     const decision = decide_recipient_encryption(
       info,
@@ -393,14 +519,30 @@ async function build_copies_for(
         get_active_translations().errors.failed_pgp_encrypt,
       );
     }
-    if (decision !== "encrypt") return copy_failure(listed, listed, false);
     if (
-      !explicit &&
-      !(await opportunistic_key_saved(recipient, info!.public_key!))
+      decision === "encrypt" &&
+      (explicit ||
+        (await opportunistic_key_saved(recipient, info!.public_key!)))
     ) {
-      return undefined;
+      keys.push({ recipient, public_key: info!.public_key! });
+      continue;
     }
-    keys.push({ recipient, public_key: info!.public_key! });
+
+    const pinned_key = await saved_pin_key(recipient, entries, params);
+
+    if (pinned_key) {
+      keys.push({ recipient, public_key: pinned_key });
+      continue;
+    }
+    dropped = true;
+  }
+
+  if (dropped) {
+    if (await any_saved_pin(recipients)) {
+      throw trust_error("key_trust_check_failed");
+    }
+
+    return copy_failure(listed, listed, false);
   }
 
   for (const { recipient, public_key } of keys) {
@@ -419,15 +561,19 @@ async function build_copies_for(
     const armored = await encrypt_entity_for(entity, public_key);
 
     if (!armored || !armored.includes("-----BEGIN PGP MESSAGE-----")) {
-      return copy_failure(explicit, listed, false);
+      return copy_failure(true, listed, false);
     }
-    if (armored.length > per_copy_limit) {
-      return copy_failure(explicit, listed, true);
+    if (
+      armored.length > per_copy_limit ||
+      total_bytes + armored.length > MAX_TOTAL_COPY_BYTES
+    ) {
+      return copy_failure(
+        explicit,
+        listed || (await any_saved_pin(recipients)),
+        true,
+      );
     }
     total_bytes += armored.length;
-    if (total_bytes > MAX_TOTAL_COPY_BYTES) {
-      return copy_failure(explicit, listed, true);
-    }
     copies[recipient] = armored;
   }
 

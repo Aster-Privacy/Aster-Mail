@@ -29,7 +29,11 @@ import {
 } from "./send_queue";
 import type { UndoCancelResult } from "./undo_send_manager";
 import { get_or_create_thread_token } from "./thread_service";
-import { ensure_external_key_trust } from "./key_trust_consent";
+import {
+  ensure_external_key_trust,
+  settle_recipient_routes,
+} from "./key_trust_consent";
+import { carries_files } from "./outgoing_files";
 import {
   describe_consent_block,
   ensure_post_quantum_consent,
@@ -46,9 +50,11 @@ import type { EncryptionOptions } from "./send_queue_types";
 import { get_aster_footer } from "@/components/compose/compose_shared_core";
 import { sanitize_outgoing_html } from "@/lib/html_sanitizer";
 import { get_active_translations } from "@/lib/i18n/translations";
+import { refuse_send_for_owner } from "@/services/compose_owner";
 import { resolve_reply_prefix } from "@/lib/reply_defaults";
 import { ignore_error } from "@/lib/ignore_error";
 import { safe_sender_name } from "@/lib/sender_trust_store";
+import { hold_lane_arms } from "@/services/crypto/ratchet_verification_status";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
 import {
   build_reply_subject as build_reply_subject_value,
@@ -87,6 +93,7 @@ export interface ReplyParams {
   is_plain_text?: boolean;
   priority?: OutgoingPriority;
   lock_scope?: RecipientLockScope | null;
+  owner_account_id?: string | null;
 }
 
 export interface ForwardParams {
@@ -107,6 +114,7 @@ export interface ForwardParams {
   is_plain_text?: boolean;
   priority?: OutgoingPriority;
   lock_scope?: RecipientLockScope | null;
+  owner_account_id?: string | null;
 }
 
 export interface MailActionResult {
@@ -115,6 +123,7 @@ export interface MailActionResult {
   thread_token?: string;
   error?: string;
   is_server_queued?: boolean;
+  owner_refused?: boolean;
 }
 
 export interface MailActionCallbacks {
@@ -122,6 +131,42 @@ export interface MailActionCallbacks {
   on_cancel: () => void;
   on_error?: (error: string) => void;
   on_dispatch?: (thread_token: string | undefined) => void;
+  lane_viewer?: string;
+}
+
+async function with_lane_arm_hold(
+  callbacks: MailActionCallbacks,
+  run: (held: MailActionCallbacks) => Promise<MailActionResult>,
+): Promise<MailActionResult> {
+  const release = hold_lane_arms(callbacks.lane_viewer);
+  const on_error = callbacks.on_error;
+  const held: MailActionCallbacks = {
+    ...callbacks,
+    on_complete: (sent_id?: string) => {
+      release();
+      callbacks.on_complete(sent_id);
+    },
+    on_cancel: () => {
+      release();
+      callbacks.on_cancel();
+    },
+    on_error: (error: string) => {
+      release();
+      on_error?.(error);
+    },
+  };
+  let seals_later = false;
+
+  try {
+    const result = await run(held);
+
+    seals_later =
+      result.success && !!result.queued_id && !result.is_server_queued;
+
+    return result;
+  } finally {
+    if (!seals_later) release();
+  }
 }
 
 function build_reply_subject(original_subject: string): string {
@@ -244,12 +289,13 @@ async function blocked_by_send_policy(
   return { success: false, error };
 }
 
-async function blocked_by_key_trust(
+async function blocked_by_consent(
+  ask: (recipients: string[]) => Promise<boolean>,
   recipients: string[],
   callbacks: MailActionCallbacks,
 ): Promise<MailActionResult | null> {
   try {
-    if (await ensure_external_key_trust(recipients)) return null;
+    if (await ask(recipients)) return null;
   } catch (err) {
     const error =
       err instanceof Error
@@ -274,10 +320,21 @@ export function server_queue_seconds(
   if (delay_seconds > 0) return delay_seconds;
   if (pgp_recipients.length > 0) return 1;
 
-  const has_internal = recipients.some((r) => is_internal_recipient(r));
-  const has_external = recipients.some((r) => !is_internal_recipient(r));
+  return recipients.some((r) => !is_internal_recipient(r)) ? 1 : 0;
+}
 
-  return has_internal && has_external ? 1 : 0;
+function refused_for_owner(
+  owner_account_id: string | null | undefined,
+  callbacks: MailActionCallbacks,
+): MailActionResult | null {
+  if (owner_account_id === undefined) return null;
+
+  const error = refuse_send_for_owner(owner_account_id);
+
+  if (!error) return null;
+  callbacks.on_error?.(error);
+
+  return { success: false, error, owner_refused: true };
 }
 
 function track_queue_errors(callbacks: MailActionCallbacks) {
@@ -300,11 +357,28 @@ function track_queue_errors(callbacks: MailActionCallbacks) {
   };
 }
 
-export async function send_reply(
+export function send_reply(
   params: ReplyParams,
   callbacks: MailActionCallbacks,
   undo_send_delay_ms: number = 0,
 ): Promise<MailActionResult> {
+  return with_lane_arm_hold(callbacks, (held) =>
+    dispatch_reply(params, held, undo_send_delay_ms),
+  );
+}
+
+async function dispatch_reply(
+  params: ReplyParams,
+  callbacks: MailActionCallbacks,
+  undo_send_delay_ms: number,
+): Promise<MailActionResult> {
+  const refused_at_start = refused_for_owner(
+    params.owner_account_id,
+    callbacks,
+  );
+
+  if (refused_at_start) return refused_at_start;
+
   const { resolve_current_user } = await import("./current_identity");
   const current_user = await resolve_current_user();
 
@@ -352,24 +426,40 @@ export async function send_reply(
     }
   }
 
+  const reply_recipients = [...recipients, ...(cc ?? []), ...(bcc ?? [])];
+  const reply_unrouted = await blocked_by_consent(
+    settle_recipient_routes,
+    reply_recipients,
+    callbacks,
+  );
+
+  if (reply_unrouted) return reply_unrouted;
+
   const reply_blocked = await blocked_by_send_policy(
-    [...recipients, ...(cc ?? []), ...(bcc ?? [])],
+    reply_recipients,
     params.require_encryption,
     callbacks,
   );
 
   if (reply_blocked) return reply_blocked;
 
-  const reply_untrusted = await blocked_by_key_trust(
-    [...recipients, ...(cc ?? []), ...(bcc ?? [])],
+  const reply_untrusted = await blocked_by_consent(
+    ensure_external_key_trust,
+    reply_recipients,
     callbacks,
   );
 
   if (reply_untrusted) return reply_untrusted;
 
   const consent = await ensure_post_quantum_consent(
-    [...recipients, ...(cc ?? []), ...(bcc ?? [])],
+    reply_recipients,
     params.sender_email || current_user_email,
+    {
+      has_attachments: carries_files({
+        body: params.message,
+        attachments: params.attachments,
+      }),
+    },
   );
 
   if (!consent.proceed) {
@@ -401,6 +491,13 @@ export async function send_reply(
     return { success: false, error: message };
   }
 
+  const refused_before_send = refused_for_owner(
+    params.owner_account_id,
+    callbacks,
+  );
+
+  if (refused_before_send) return refused_before_send;
+
   callbacks.on_dispatch?.(thread_token);
 
   const reply_queue_seconds = server_queue_seconds(
@@ -427,12 +524,11 @@ export async function send_reply(
         sender_alias_hash: params.sender_alias_hash,
         sender_display_name: params.sender_display_name,
         attachments: params.attachments,
-        encryption_options: reply_encryption_options(
-          params.require_encryption,
-        ),
+        encryption_options: reply_encryption_options(params.require_encryption),
         pgp_recipients,
         is_plain_text: params.is_plain_text,
         priority: params.priority,
+        owner_account_id: params.owner_account_id,
       },
       reply_queue_seconds,
       {
@@ -476,6 +572,7 @@ export async function send_reply(
       pgp_recipients,
       is_plain_text: params.is_plain_text,
       priority: params.priority,
+      owner_account_id: params.owner_account_id,
       on_complete: callbacks.on_complete,
       on_cancel: callbacks.on_cancel,
       on_error: callbacks.on_error,
@@ -494,12 +591,30 @@ export async function send_reply(
   return { success: true, queued_id, thread_token };
 }
 
-export async function send_forward(
+export function send_forward(
   params: ForwardParams,
   callbacks: MailActionCallbacks,
   undo_send_delay_ms: number = 0,
   show_aster_branding: boolean = true,
 ): Promise<MailActionResult> {
+  return with_lane_arm_hold(callbacks, (held) =>
+    dispatch_forward(params, held, undo_send_delay_ms, show_aster_branding),
+  );
+}
+
+async function dispatch_forward(
+  params: ForwardParams,
+  callbacks: MailActionCallbacks,
+  undo_send_delay_ms: number,
+  show_aster_branding: boolean,
+): Promise<MailActionResult> {
+  const refused_at_start = refused_for_owner(
+    params.owner_account_id,
+    callbacks,
+  );
+
+  if (refused_at_start) return refused_at_start;
+
   if (params.recipients.length === 0) {
     const error = get_active_translations().errors.no_recipients;
 
@@ -547,36 +662,44 @@ export async function send_forward(
 
   const delay_seconds = Math.max(0, undo_send_delay_ms) / 1000;
 
+  const forward_recipients = [
+    ...params.recipients,
+    ...(params.cc_recipients ?? []),
+    ...(params.bcc_recipients ?? []),
+  ];
+  const forward_unrouted = await blocked_by_consent(
+    settle_recipient_routes,
+    forward_recipients,
+    callbacks,
+  );
+
+  if (forward_unrouted) return forward_unrouted;
+
   const forward_blocked = await blocked_by_send_policy(
-    [
-      ...params.recipients,
-      ...(params.cc_recipients ?? []),
-      ...(params.bcc_recipients ?? []),
-    ],
+    forward_recipients,
     params.require_encryption,
     callbacks,
   );
 
   if (forward_blocked) return forward_blocked;
 
-  const forward_untrusted = await blocked_by_key_trust(
-    [
-      ...params.recipients,
-      ...(params.cc_recipients ?? []),
-      ...(params.bcc_recipients ?? []),
-    ],
+  const forward_untrusted = await blocked_by_consent(
+    ensure_external_key_trust,
+    forward_recipients,
     callbacks,
   );
 
   if (forward_untrusted) return forward_untrusted;
 
   const consent = await ensure_post_quantum_consent(
-    [
-      ...params.recipients,
-      ...(params.cc_recipients ?? []),
-      ...(params.bcc_recipients ?? []),
-    ],
+    forward_recipients,
     params.sender_email,
+    {
+      has_attachments: carries_files({
+        body: full_body,
+        attachments: params.attachments,
+      }),
+    },
   );
 
   if (!consent.proceed) {
@@ -608,6 +731,13 @@ export async function send_forward(
     return { success: false, error: message };
   }
 
+  const refused_before_send = refused_for_owner(
+    params.owner_account_id,
+    callbacks,
+  );
+
+  if (refused_before_send) return refused_before_send;
+
   const forward_queue_seconds = server_queue_seconds(
     [
       ...params.recipients,
@@ -635,12 +765,11 @@ export async function send_forward(
         sender_display_name: params.sender_display_name,
         attachments: params.attachments,
         forward_original_mail_id: params.forward_original_mail_id,
-        encryption_options: reply_encryption_options(
-          params.require_encryption,
-        ),
+        encryption_options: reply_encryption_options(params.require_encryption),
         pgp_recipients,
         is_plain_text: params.is_plain_text,
         priority: params.priority,
+        owner_account_id: params.owner_account_id,
       },
       forward_queue_seconds,
       {
@@ -682,6 +811,7 @@ export async function send_forward(
       pgp_recipients,
       is_plain_text: params.is_plain_text,
       priority: params.priority,
+      owner_account_id: params.owner_account_id,
       on_complete: callbacks.on_complete,
       on_cancel: callbacks.on_cancel,
       on_error: callbacks.on_error,

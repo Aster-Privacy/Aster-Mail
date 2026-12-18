@@ -23,6 +23,11 @@ import type { EncryptedVault } from "@/services/crypto/key_manager";
 import * as openpgp from "openpgp";
 import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 
+vi.mock(
+  "@/services/crypto/own_address_lookup",
+  () => import("@/tests/own_address_lookup_stub"),
+);
+
 vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/key_manager_pgp")
@@ -44,6 +49,7 @@ const h = vi.hoisted(() => ({
   owner_key: "",
   served_owner: null as string | null,
   entry_signers: new Map<string, string>(),
+  entry_signed_at: new Map<string, number>(),
 }));
 
 vi.mock("@/services/crypto/address_entry_owner_binding", () => ({
@@ -76,6 +82,7 @@ vi.mock("@/services/crypto/address_entry_owner_binding", () => ({
           false,
         ),
         owner_public_key: owner,
+        signed_at: h.entry_signed_at.get(entry.kem_identity_key) ?? null,
       };
     },
   ),
@@ -113,6 +120,11 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_from_memory: () =>
     h.vault && {
       data_kek: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
+      bootstrap_seen: {
+        v: 2,
+        s: btoa(String.fromCharCode(...new Uint8Array(32).fill(3))),
+        e: "",
+      },
       ...(h.vault as object),
     },
   get_passphrase_from_memory: () => null,
@@ -125,6 +137,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
+  get_authenticated_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_sender_key: vi.fn(async () => null),
   set_cached_ratchet_plaintext: vi.fn(async () => {}),
@@ -416,6 +429,7 @@ describe("per-address key directory entries", () => {
     h.owner_key = genuine_owner;
     h.served_owner = null;
     h.entry_signers.clear();
+    h.entry_signed_at.clear();
     sender_store.clear();
     reader_store.clear();
     reset_vault_refresh_state();
@@ -487,6 +501,42 @@ describe("per-address key directory entries", () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+
+  it("verifies an alias message against its signed entry with the mode off", async () => {
+    await verify_alias_message();
+  });
+
+  it("does not accept an alias entry whose signature is wrong with the mode off", async () => {
+    const alias_identity = derive_address_sender_identity(
+      sender_vault.ratchet_identity_key,
+      SHOP_EMAIL,
+    )!;
+    const entry = serve_entry(SHOP_EMAIL, sender_vault);
+
+    const forged = {
+      ...entry,
+      signed_prekey_signature: serve_entry(NEWS_EMAIL, sender_vault)
+        .signed_prekey_signature,
+    };
+
+    for (const kind of ["prekey-bundle", "identity"]) {
+      h.routes.set(
+        lookup(kind, SHOP_EMAIL, true),
+        scoped_bundle(forged, false),
+      );
+    }
+    h.routes.set(lookup("identity", SHOP_EMAIL), account_bundle(sender_vault));
+
+    expect(
+      await as_party(reader_store, () =>
+        authenticate_sender_identity(
+          SHOP_EMAIL,
+          alias_identity.identity_public,
+          Date.now(),
+        ),
+      ),
+    ).not.toBe("verified");
   });
 
   async function verify_alias_message(): Promise<void> {
@@ -769,6 +819,10 @@ describe("per-address key directory entries", () => {
     const entry = serve_entry(HELP_EMAIL, vault, true);
 
     h.entry_signers.set(entry.kem_identity_key, owner);
+    h.entry_signed_at.set(
+      entry.kem_identity_key,
+      Date.now() + 1000 + h.entry_signed_at.size,
+    );
     clear_address_identity_directory_state();
 
     return entry;
@@ -809,7 +863,18 @@ describe("per-address key directory entries", () => {
 
     await send(sender_vault, PRIMARY_EMAIL, HELP_EMAIL, "before", true);
 
-    const rotated_vault = make_vault((await generate_ratchet_keys())!);
+    const rotated_vault = {
+      ...make_vault((await generate_ratchet_keys())!),
+      ratchet_previous_keys: [
+        {
+          ratchet_identity_key: reader_vault.ratchet_identity_key,
+          ratchet_identity_public: reader_vault.ratchet_identity_public,
+          ratchet_signed_prekey: reader_vault.ratchet_signed_prekey,
+          ratchet_signed_prekey_public:
+            reader_vault.ratchet_signed_prekey_public,
+        },
+      ],
+    } as unknown as EncryptedVault;
     const rotated = serve_owner_signed_entry(rotated_vault, genuine_owner);
     const resolved = await resolve_help();
 

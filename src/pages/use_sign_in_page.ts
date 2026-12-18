@@ -39,6 +39,7 @@ import {
   decrypt_vault,
   base64_to_array,
 } from "@/services/crypto/key_manager";
+import { server_reports_new_recovery } from "@/services/crypto/vault_generation";
 import {
   login_user,
   get_user_salt,
@@ -204,6 +205,12 @@ export function use_sign_in_page() {
           detail.login_response.encrypted_vault,
           detail.login_response.vault_nonce,
           detail.passphrase,
+          undefined,
+          true,
+          server_reports_new_recovery(
+            detail.login_response.user_id,
+            detail.login_response.vault_recovered_write_count,
+          ),
         );
         const user_info_response = await get_user_info();
         const user_data = user_info_response.data
@@ -579,6 +586,12 @@ export function use_sign_in_page() {
             response.data.encrypted_vault,
             response.data.vault_nonce,
             raw_password,
+            undefined,
+            true,
+            server_reports_new_recovery(
+              response.data.user_id,
+              response.data.vault_recovered_write_count,
+            ),
           );
         } catch (vault_err) {
           if (is_crypto_module_load_error(vault_err)) throw vault_err;
@@ -727,6 +740,12 @@ export function use_sign_in_page() {
             totp_response.encrypted_vault,
             totp_response.vault_nonce,
             effective_password,
+            undefined,
+            true,
+            server_reports_new_recovery(
+              totp_response.user_id,
+              totp_response.vault_recovered_write_count,
+            ),
           );
         } catch (vault_err) {
           if (effective_password || is_crypto_module_load_error(vault_err)) {
@@ -743,6 +762,12 @@ export function use_sign_in_page() {
                 totp_response.encrypted_vault,
                 totp_response.vault_nonce,
                 stored,
+                undefined,
+                true,
+                server_reports_new_recovery(
+                  totp_response.user_id,
+                  totp_response.vault_recovered_write_count,
+                ),
               );
             } catch {
               // stored passphrase is stale - fall through to PRF
@@ -773,6 +798,12 @@ export function use_sign_in_page() {
                     totp_response.encrypted_vault,
                     totp_response.vault_nonce,
                     prf_passphrase,
+                    undefined,
+                    true,
+                    server_reports_new_recovery(
+                      totp_response.user_id,
+                      totp_response.vault_recovered_write_count,
+                    ),
                   );
                 } catch {
                   // PRF passphrase also wrong

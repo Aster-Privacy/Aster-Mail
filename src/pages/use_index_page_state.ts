@@ -43,6 +43,7 @@ import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_auto_advance } from "@/components/email/hooks/use_auto_advance";
 import { use_metadata_migration } from "@/hooks/use_metadata_migration";
+import { announce_undo_send_consumer } from "@/hooks/use_undo_send";
 import { use_background_subscription_scan } from "@/hooks/use_background_subscription_scan";
 import { use_account_data_conversion } from "@/hooks/use_account_data_conversion";
 import { use_mail_rule_local_apply } from "@/hooks/use_mail_rule_local_apply";
@@ -113,6 +114,11 @@ import {
   type pending_compose_detail,
 } from "@/lib/pending_compose";
 import { show_plan_limit_upgrade } from "@/stores/upgrade_store";
+import {
+  request_more_rows,
+  use_more_rows_available,
+  use_pending_next,
+} from "@/components/email/inbox/use_pending_next";
 
 export interface ForwardData {
   sender_name: string;
@@ -402,10 +408,17 @@ export function use_index_page_state() {
   );
 
   const handle_scheduled_edit = useCallback(
-    async (email: ScheduledEmailWithContent) => {
+    async (
+      email: ScheduledEmailWithContent,
+      owner_account_id?: string | null,
+    ) => {
       if (!vault) return;
 
-      const result = await scheduled_to_draft(email, vault);
+      const result = await scheduled_to_draft(
+        email,
+        vault,
+        owner_account_id ?? null,
+      );
 
       if ("error" in result) {
         show_toast(result.error || t("common.something_went_wrong"), "error");
@@ -524,10 +537,12 @@ export function use_index_page_state() {
     return visible_email_ids.indexOf(active_id);
   }, [popup_email_id, split_email_id, visible_email_ids]);
 
+  const more_rows = use_more_rows_available();
+  const defer_next = use_pending_next(visible_email_ids, location.pathname);
   const can_go_prev = current_email_index > 0;
   const can_go_next =
     current_email_index !== -1 &&
-    current_email_index < visible_email_ids.length - 1;
+    (current_email_index < visible_email_ids.length - 1 || more_rows);
 
   const handle_navigate_prev = useCallback(() => {
     if (can_go_prev) {
@@ -555,10 +570,8 @@ export function use_index_page_state() {
     navigate,
   ]);
 
-  const handle_navigate_next = useCallback(() => {
-    if (can_go_next) {
-      const next_id = visible_email_ids[current_email_index + 1];
-
+  const go_to_message = useCallback(
+    (next_id: string) => {
       if (popup_email_id) {
         set_popup_email_id(next_id);
       } else if (split_email_id) {
@@ -569,17 +582,22 @@ export function use_index_page_state() {
           replace: true,
         });
       }
+    },
+    [popup_email_id, split_email_id, is_mobile, location, navigate],
+  );
+
+  const handle_navigate_next = useCallback(() => {
+    if (current_email_index === -1) return;
+    if (current_email_index < visible_email_ids.length - 1) {
+      go_to_message(visible_email_ids[current_email_index + 1]);
+
+      return;
     }
-  }, [
-    can_go_next,
-    current_email_index,
-    visible_email_ids,
-    popup_email_id,
-    split_email_id,
-    is_mobile,
-    location,
-    navigate,
-  ]);
+
+    const last_id = visible_email_ids[visible_email_ids.length - 1];
+
+    if (last_id && request_more_rows()) defer_next(last_id, go_to_message);
+  }, [current_email_index, visible_email_ids, go_to_message, defer_next]);
 
   const advance_navigate_to = useCallback(
     (id: string) => {
@@ -1259,11 +1277,19 @@ export function use_index_page_state() {
     if (is_mobile) return;
 
     const handle_undo_send = (e: Event) => {
-      const { pending, payload } = (e as CustomEvent<UndoSendEvent>).detail;
+      const {
+        pending,
+        payload,
+        restore_key,
+        restore_owner,
+        report_open,
+        consume,
+      } = (e as CustomEvent<UndoSendEvent>).detail;
 
       if (!pending) return;
 
       if (!payload && pending.is_restored) {
+        consume?.();
         show_toast(t("common.scheduled_email_cancelled"));
 
         return;
@@ -1273,7 +1299,7 @@ export function use_index_page_state() {
         ? attachments_to_draft_data(payload.attachments)
         : undefined;
 
-      open_compose_instance({
+      const result = open_compose_instance({
         id: payload?.draft_id ?? "",
         version: payload?.draft_version ?? 0,
         draft_type: payload?.draft_type ?? "new",
@@ -1293,10 +1319,15 @@ export function use_index_page_state() {
         attachments,
         is_restored_send: payload?.restore_verbatim,
         is_plain_text: payload?.is_plain_text,
+        restore_key,
+        restore_owner,
       });
+
+      report_open?.(result);
     };
 
     window.addEventListener("astermail:undo-send", handle_undo_send);
+    announce_undo_send_consumer();
 
     return () =>
       window.removeEventListener("astermail:undo-send", handle_undo_send);
@@ -1606,16 +1637,28 @@ export function use_index_page_state() {
     : null;
 
   const handle_keyboard_next = useCallback(() => {
+    const last_id = visible_email_ids[visible_email_ids.length - 1];
+
     if (has_viewed_email) {
       handle_navigate_next();
     } else if (visible_email_ids.length > 0) {
+      if (
+        focused_index_ref.current === visible_email_ids.length - 1 &&
+        request_more_rows()
+      ) {
+        defer_next(last_id, (next_id) => {
+          const index = visible_email_ids_ref.current.indexOf(next_id);
+
+          if (index !== -1) set_focused_email_index(index);
+        });
+      }
       set_focused_email_index((prev) => {
         if (prev < 0) return 0;
 
         return Math.min(prev + 1, visible_email_ids.length - 1);
       });
     }
-  }, [has_viewed_email, handle_navigate_next, visible_email_ids.length]);
+  }, [has_viewed_email, handle_navigate_next, visible_email_ids, defer_next]);
 
   const handle_keyboard_prev = useCallback(() => {
     if (has_viewed_email) {

@@ -56,6 +56,11 @@ import {
 } from "./thread_decrypt_cache";
 
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
+import {
+  carried_sender_identity,
+  sender_identity_field,
+  stronger_sender_identity,
+} from "@/components/email/shared/sender_identity_carry";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { is_html_content } from "@/lib/html_text";
 import { HASH_ALG } from "@/services/crypto/constants";
@@ -78,12 +83,17 @@ import { filter_locked_mail_items } from "@/services/locked_folders";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import { is_reaction_payload_body } from "@/lib/reaction_payload";
 import { compare_timestamps_asc } from "@/utils/email_timestamp";
+import {
+  settle_within,
+  THREAD_MESSAGE_DECRYPT_DEADLINE_MS,
+} from "@/services/load_deadline";
 import { has_readable_body } from "@/components/email/thread_message_merge";
 import {
   capture_decrypt_readiness,
   settle_decrypt_failure,
 } from "@/services/crypto/decrypt_readiness";
 import {
+  get_message_sender_identity,
   is_end_to_end_ratchet_plaintext,
   is_trusted_ratchet_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
@@ -319,6 +329,7 @@ async function decode_thread_envelope(
   let body_decrypted = false;
   let e2e_verified = false;
   let ratchet_sealed = false;
+  let ratchet_untrusted = false;
   let pgp_sender_bound = false;
   let pgp_sender_verification: SenderVerificationStatus | undefined;
   let pgp_content_tag: string | undefined;
@@ -360,6 +371,7 @@ async function decode_thread_envelope(
           body_decrypted = true;
           e2e_verified = is_end_to_end_ratchet_plaintext(decrypted, msg.id);
           ratchet_sealed = is_trusted_ratchet_plaintext(decrypted, msg.id);
+          ratchet_untrusted = !ratchet_sealed;
         } else {
           body_content = decrypted || RATCHET_UNDECRYPTABLE_SENTINEL;
         }
@@ -462,6 +474,9 @@ async function decode_thread_envelope(
     e2e_sender_bound:
       ratchet_sealed || pgp_sender_bound || sent_encryption_scope !== undefined,
     e2e_details_sealed: has_sealed_details(subject_bundle, ratchet_sealed),
+    ...sender_identity_field(
+      carried_sender_identity(envelope, msg.id, ratchet_untrusted),
+    ),
     ...(sent_encryption_scope ? { sent_encryption_scope } : {}),
     ...(pgp_sender_verification
       ? { sender_verification: pgp_sender_verification }
@@ -518,6 +533,74 @@ function has_unresolved_reactions(messages: DecryptedThreadMessage[]): boolean {
   );
 }
 
+export interface ThreadDecryptProgress {
+  messages: DecryptedThreadMessage[];
+  pending: number;
+}
+
+function visible_in_order(
+  messages: DecryptedThreadMessage[],
+): DecryptedThreadMessage[] {
+  return messages
+    .filter((msg) => !is_reaction_payload_body(msg.body))
+    .sort((a, b) => compare_timestamps_asc(a.timestamp, b.timestamp));
+}
+
+export function late_thread_message(
+  msg: ThreadMessageItem,
+  options?: { is_trashed?: boolean; is_spam?: boolean },
+): DecryptedThreadMessage {
+  return {
+    id: msg.id,
+    item_type: msg.item_type as "received" | "sent" | "draft",
+    sender_name: get_active_translations().common.unknown_sender,
+    sender_email: "",
+    subject: get_active_translations().common.message_temporarily_unavailable,
+    body: "",
+    payload_unavailable: true,
+    html_content: undefined,
+    timestamp: msg.created_at,
+    is_read: msg.metadata?.is_read ?? false,
+    is_starred: msg.metadata?.is_starred ?? false,
+    is_deleted: false,
+    is_trashed: resolve_thread_trash_flag(msg.is_trashed, options),
+    is_external: msg.is_external ?? false,
+    system_origin: msg.system_origin,
+    ...thread_recipient_key(msg),
+    send_status: msg.send_status ?? msg.metadata?.send_status,
+    send_error: msg.send_error,
+    encrypted_metadata: msg.encrypted_metadata,
+    metadata_nonce: msg.metadata_nonce,
+    is_spam: msg.is_spam,
+    routing_token: msg.routing_token,
+    reactions: msg.reactions,
+  };
+}
+
+export function report_thread_progress<T extends DecryptedThreadMessage>(
+  decrypts: Promise<T>[],
+  on_partial?: (partial: ThreadDecryptProgress) => void,
+): Promise<T[]> {
+  if (!on_partial || decrypts.length < 2) return Promise.all(decrypts);
+
+  const settled: T[] = [];
+
+  return Promise.all(
+    decrypts.map((decrypt) =>
+      decrypt.then((result) => {
+        settled.push(result);
+        const pending = decrypts.length - settled.length;
+
+        if (pending > 0) {
+          on_partial({ messages: visible_in_order([...settled]), pending });
+        }
+
+        return result;
+      }),
+    ),
+  );
+}
+
 export async function fetch_and_decrypt_thread_messages(
   thread_token: string,
   our_email_hint?: string,
@@ -527,6 +610,7 @@ export async function fetch_and_decrypt_thread_messages(
     limit?: number;
     unchanged_signature?: string;
     before?: string;
+    on_partial?: (partial: ThreadDecryptProgress) => void;
   },
 ): Promise<{
   messages: DecryptedThreadMessage[];
@@ -584,7 +668,7 @@ export async function fetch_and_decrypt_thread_messages(
   const decrypted_messages: DecryptedThreadMessage[] = [];
   const cache_user = our_email ?? "";
 
-  const decrypt_promises = messages_to_decrypt.map(async (msg) => {
+  const decrypt_message = async (msg: ThreadMessageItem) => {
     const payload_unavailable = msg.payload_unavailable === true;
 
     if (payload_unavailable) complete = false;
@@ -685,6 +769,12 @@ export async function fetch_and_decrypt_thread_messages(
       e2e_verified: content.e2e_verified,
       e2e_sender_bound: content.e2e_sender_bound,
       e2e_details_sealed: content.e2e_details_sealed,
+      ...sender_identity_field(
+        stronger_sender_identity(
+          content.sender_identity,
+          get_message_sender_identity(msg.id),
+        ),
+      ),
       ...(content.sender_verification
         ? { sender_verification: content.sender_verification }
         : {}),
@@ -716,16 +806,24 @@ export async function fetch_and_decrypt_thread_messages(
       routing_token: msg.routing_token,
       reactions: msg.reactions,
     };
-  });
-  const results = await Promise.all(decrypt_promises);
+  };
+  const decrypt_promises = messages_to_decrypt.map((msg) =>
+    settle_within<DecryptedThreadMessage>(
+      decrypt_message(msg),
+      THREAD_MESSAGE_DECRYPT_DEADLINE_MS,
+      () => {
+        complete = false;
 
-  decrypted_messages.push(
-    ...results.filter((msg) => !is_reaction_payload_body(msg.body)),
+        return late_thread_message(msg, options);
+      },
+    ),
+  );
+  const results = await report_thread_progress(
+    decrypt_promises,
+    options?.on_partial,
   );
 
-  decrypted_messages.sort((a, b) =>
-    compare_timestamps_asc(a.timestamp, b.timestamp),
-  );
+  decrypted_messages.push(...visible_in_order(results));
 
   await resolve_reaction_emojis(decrypted_messages, our_email);
 
@@ -832,6 +930,7 @@ export async function fetch_and_decrypt_virtual_group(
     let body_decrypted = false;
     let e2e_verified = false;
     let ratchet_sealed = false;
+    let ratchet_untrusted = false;
     let pgp_sender_bound = false;
     let pgp_sender_verification: SenderVerificationStatus | undefined;
     let pgp_content_tag: string | undefined;
@@ -873,6 +972,7 @@ export async function fetch_and_decrypt_virtual_group(
             body_decrypted = true;
             e2e_verified = is_end_to_end_ratchet_plaintext(decrypted, item.id);
             ratchet_sealed = is_trusted_ratchet_plaintext(decrypted, item.id);
+            ratchet_untrusted = !ratchet_sealed;
           } else {
             body_content = decrypted || RATCHET_UNDECRYPTABLE_SENTINEL;
           }
@@ -980,6 +1080,9 @@ export async function fetch_and_decrypt_virtual_group(
         pgp_sender_bound ||
         sent_encryption_scope !== undefined,
       e2e_details_sealed: has_sealed_details(subject_bundle, ratchet_sealed),
+      ...sender_identity_field(
+        carried_sender_identity(envelope, item.id, ratchet_untrusted),
+      ),
       ...(sent_encryption_scope ? { sent_encryption_scope } : {}),
       ...(pgp_sender_verification
         ? { sender_verification: pgp_sender_verification }

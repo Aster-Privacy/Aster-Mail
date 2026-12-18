@@ -609,6 +609,30 @@ const common_id_additional = {
   email_sent: "Email terkirim.",
   undo_send_already_sent: "Gagal membatalkan pengiriman. Email sudah terkirim.",
   undo_send_failed: "Gagal membatalkan pengiriman. Coba lagi.",
+  draft_held_for_account:
+    "Draf ini milik akun lain. Beralih kembali ke akun tersebut untuk menyimpannya.",
+  undo_send_other_account:
+    "Untuk membatalkan pesan ini, beralih kembali ke akun yang mengirimnya.",
+  scheduled_edit_other_account:
+    "Untuk mengedit pesan terjadwal ini, beralih kembali ke akun yang menjadwalkannya.",
+  undo_send_held_for_account:
+    "Pesan tidak terkirim. Pesan akan terbuka lagi saat Anda beralih kembali ke akun yang menulisnya.",
+  send_now_other_account:
+    "Untuk mengirim pesan ini sekarang, beralih kembali ke akun yang menulisnya.",
+  draft_account_unknown:
+    "Aster tidak dapat mengetahui akun pemilik draf ini, jadi draf tidak disimpan. Salin pesan Anda sebelum menutupnya.",
+  send_reopened_on_switch:
+    "Pesan Anda tidak terkirim karena Anda beralih akun. Pesan dibuka kembali agar Anda dapat meninjau dan mengirimnya.",
+  send_lost_on_switch:
+    "Pesan yang sedang Anda kirim dibatalkan saat Anda beralih akun, dan Aster tidak dapat membukanya kembali.",
+  undo_send_opens_in_mailbox:
+    "Pesan Anda tidak terkirim. Aster akan membukanya lagi secepat mungkin.",
+  send_kept_as_draft:
+    "Pesan Anda tidak terkirim karena akun Anda masih beralih. Pesan tetap terbuka sebagai draf, sehingga Anda dapat mengirimnya sebentar lagi.",
+  held_send_attachments_missing:
+    "Pesan Anda terbuka kembali, tetapi lampirannya tidak dapat disimpan. Tambahkan lagi sebelum Anda mengirimnya.",
+  undo_send_account_unknown:
+    "Pesan Anda tidak terkirim. Aster tidak dapat mengetahui akun pemiliknya, jadi pesan tidak dapat dibuka kembali.",
   undo_send_failed_offline:
     "Gagal membatalkan pengiriman. Periksa koneksi Anda.",
   undo_send_too_late:
@@ -1105,10 +1129,21 @@ const common_id_additional = {
   key_trust_missing_unreadable_detail:
     "{{email}}: kunci tersimpan tidak dapat dibaca.",
   key_trust_missing_confirm: "Kirim tanpa enkripsi",
+  key_trust_external_title: "Kirim tanpa enkripsi ujung ke ujung?",
+  key_trust_external_message:
+    "Perangkat ini memiliki catatan enkripsi ujung ke ujung untuk {{recipients}}, tetapi server kini melaporkan alamat di luar Aster. Jika Anda melanjutkan, pesan ini akan dikirim tanpa enkripsi ujung ke ujung, dan server dapat membacanya. Periksa dengan penerima melalui saluran lain sebelum mengirim.",
   key_trust_account_key_detail:
     "{{email}} kunci akun: sebelumnya {{prior}}, sekarang {{current}}.",
   key_trust_identity_key_detail:
     "{{email}} kunci identitas: sebelumnya {{prior}}, sekarang {{current}}.",
+  key_trust_unconfirmed_title:
+    "Kunci enkripsi belum dikonfirmasi",
+  key_trust_unconfirmed_message:
+    "Perangkat ini belum mengonfirmasi kunci enkripsi untuk {{recipients}}. Sebelum melanjutkan, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain.",
+  key_trust_unconfirmed_detail:
+    "Sidik jari kunci saat ini untuk {{email}}: {{current}}.",
+  key_trust_unconfirmed_confirm:
+    "Percayai kunci",
   post_quantum_downgrade_title:
     "Kirim tanpa kunci pascakuantum yang diharapkan?",
   post_quantum_downgrade_message:
@@ -1329,6 +1364,21 @@ const common_id_additional = {
   locked_data_banner_message: "Sebagian data terenkripsi lama Anda terkunci.",
   locked_data_banner_action: "Pulihkan data",
   locked_data_banner_dismiss: "Tutup",
+  saved_contact_keys_title:
+    "Aster Mail tidak dapat membuka kunci kontak yang tersimpan",
+  saved_contact_keys_body:
+    "Kunci yang tersimpan untuk kontak Anda masih ada di perangkat ini, tetapi tidak dapat dibuka dengan sesi masuk ini. Sampai kunci terbuka, tidak ada kontak yang ditampilkan sebagai terverifikasi, dan Anda tidak dapat mengirim pesan ke kontak Aster.",
+  saved_contact_keys_start_over_note:
+    "Jika Anda memulai dari awal, kunci yang tersimpan akan dihapus dari perangkat ini, dan Anda harus memverifikasi kontak lagi.",
+  saved_contact_keys_keep: "Simpan kunci",
+  saved_contact_keys_start_over: "Mulai dari awal",
+  saved_contact_keys_account: "Kunci tersimpan ini milik {{email}}.",
+  saved_contact_keys_retry_note:
+    "Jika Anda menyimpannya, Aster Mail mencoba lagi saat Anda membukanya berikutnya.",
+  saved_contact_keys_not_you_note:
+    "Jika Anda tidak mengatur ulang kata sandi, simpan kunci tersebut. Keluar dari akun ini akan menghapusnya dari perangkat ini.",
+  saved_contact_keys_remove_note:
+    "Untuk berhenti menggunakan kunci ini, hapus akun ini dari perangkat ini. Menghapus akun juga menghapus kunci tersimpannya.",
   external_account_health_banner_reauth:
     "{{email}} berhenti disinkronkan. Masuk kembali untuk melanjutkan.",
   external_account_health_banner_failing:
@@ -1346,12 +1396,16 @@ const common_id_additional = {
   recover_data_success: "Data lama Anda berhasil dibuka.",
   recover_data_no_match:
     "Kata sandi tersebut tidak dapat membuka data apa pun. Coba kata sandi lama lainnya.",
+  recover_data_current_password: "Itu adalah kata sandi Anda saat ini. Masukkan kata sandi yang Anda gunakan sebelum perubahan kata sandi terakhir.",
+  recover_data_unrecoverable_note: "Pemulihan hanya berfungsi untuk data yang terkunci karena perubahan atau reset kata sandi. Jika Anda tidak pernah mengubah atau mereset kata sandi, item yang terkunci tidak dapat dipulihkan, dan Anda dapat meminta pengirim untuk mengirimkannya lagi.",
   recover_data_code_description:
     "Untuk membuka email dari sebelum pengaturan ulang kata sandi, masukkan salah satu kode pemulihan yang Anda simpan sebelum pengaturan ulang.",
   recover_data_code_no_match:
     "Kode tersebut tidak dapat membuka data apa pun. Masukkan kode yang Anda simpan sebelum pengaturan ulang.",
   recover_data_partial:
     "Sebagian email lama Anda berhasil dibuka. Untuk membuka sisanya, masukkan kata sandi sebelumnya.",
+  recover_data_password_partial:
+    "Sebagian data lama Anda berhasil dibuka. Untuk membuka sisanya, coba kata sandi sebelumnya yang lain, kode pemulihan, atau file kunci.",
   recover_data_rate_limited:
     "Terlalu banyak percobaan. Tunggu 30 menit, lalu coba lagi.",
   recover_data_failed:
@@ -1374,6 +1428,9 @@ const common_id_additional = {
   payment_past_due_message_days:
     "Pembayaran terakhir Anda tidak berhasil. Perbarui metode pembayaran dalam {{days}} hari agar paket Anda tetap aktif.",
   payment_past_due_action: "Perbarui pembayaran",
+  pay_now: "Bayar sekarang",
+  payment_past_due_pay_message: "Pembayaran terakhir Anda tidak berhasil. Bayar sekarang untuk mempertahankan {{plan}}.",
+  payment_past_due_pay_message_days: "Pembayaran terakhir Anda tidak berhasil. Bayar dalam {{days}} hari untuk mempertahankan {{plan}}.",
   subscriptions: "Langganan",
   unsubscribed_count: "Berhenti berlangganan ({{count}})",
   one_click_unsubscribe: "Mendukung berhenti berlangganan sekali klik",
@@ -2104,6 +2161,7 @@ const settings_id_additional = {
     "Paket {{plan}} diperlukan untuk pelacakan tanda terima dan pengiriman",
   plan_required_for_primary_renames:
     "Paket {{plan}} diperlukan untuk mengubah alamat utama",
+  plan_required_for_display_address: "Paket {{plan}} diperlukan untuk memilih alamat tampilan",
   plan_required_for_sender_pinning:
     "Paket {{plan}} diperlukan untuk menyematkan pengirim",
   plan_required_for_reverse_contacts:
@@ -3613,6 +3671,7 @@ const settings_id_additional = {
   special_offer_button: "Penawaran khusus",
   special_offer_title: "Email privat, setengah harga",
   special_offer_subtitle: "Diskon 50% untuk 12 bulan pertama",
+  special_offer_terms: "Diskon {{percent}}% untuk {{months}} bulan pertama",
   special_offer_price_period: "per bulan",
   special_offer_save_badge: "Hemat {{percent}}%",
   special_offer_unavailable:
@@ -3655,19 +3714,23 @@ const settings_id_additional = {
   special_offer_black_friday_body:
     "Dapatkan diskon {{percent}}% untuk paket tahunan apa pun, atau paket bulanan apa pun kecuali Star, selama {{months}} bulan pertama.",
   holiday_offer_hero_off: "DISKON",
-  holiday_offer_hero_gift: "untuk satu tahun Aster sebagai hadiah",
   holiday_offer_hero_first_months: "untuk {{months}} bulan pertama Anda",
   holiday_offer_title: "Penawaran liburan: diskon {{percent}}% selama {{months}} bulan",
   holiday_offer_body: "Dapatkan diskon {{percent}}% untuk {{months}} bulan pertama pada paket tahunan apa pun, atau paket bulanan apa pun kecuali Star.",
   holiday_offer_mode_label: "Untuk siapa penawaran ini",
   holiday_offer_for_me: "Untuk saya",
   holiday_offer_as_gift: "Sebagai hadiah",
-  holiday_gift_title: "Hadiah liburan: diskon {{percent}}% untuk satu tahun Aster",
-  holiday_gift_body: "Berikan satu tahun Aster kepada seseorang dengan diskon {{percent}}%. Anda membayar sekali, dan satu tahun penuh menjadi miliknya.",
   holiday_gift_choose_plan: "Pilih paket untuk diberikan",
-  holiday_gift_for_one_year: "untuk 1 tahun",
-  holiday_gift_cta: "Berikan {{plan}} seharga {{price}}",
-  holiday_gift_fine_print: "Anda membayar sekali, dan tidak pernah diperpanjang. Anda mendapatkan tautan hadiah untuk dikirim, berlaku untuk {{months}} bulan paket.",
+  holiday_gift_for_term: "untuk {{term}}",
+  gift_term_1_month: "1 bulan",
+  gift_term_3_months: "3 bulan",
+  gift_term_6_months: "6 bulan",
+  gift_term_1_year: "1 tahun",
+  gift_length_label: "Durasi hadiah",
+  gift_star_min_term: "Tersedia untuk 3 bulan atau lebih",
+  gift_button_hide: "Sembunyikan tombol hadiah",
+  gift_button_dont_show: "Jangan tampilkan tombol hadiah lagi",
+  gift_button_hidden_toast: "Tombol hadiah disembunyikan.",
   gift_error_limit_reached: "Anda telah membeli jumlah hadiah maksimum untuk penawaran ini.",
   gift_error_checkouts_open: "Anda memiliki beberapa pembelian hadiah yang belum selesai. Coba lagi nanti.",
   gift_error_unavailable: "Hadiah tidak tersedia saat ini.",
@@ -3681,30 +3744,39 @@ const settings_id_additional = {
   gift_status_redeemed: "Sudah ditukarkan",
   gift_status_void: "Tidak berlaku lagi",
   gift_link_copied: "Tautan hadiah disalin",
-  gift_row_title: "{{plan}} selama {{months}} bulan",
+  gift_row_title: "{{plan}} selama {{term}}",
   gift_copy_link: "Salin tautan",
   gift_buy_unavailable: "Hadiah sedang tidak dijual saat ini.",
   gift_purchase_received: "Terima kasih atas pembelian Anda. Tautan hadiah Anda akan segera muncul di sini.",
   gift_purchase_cancelled: "Pembayaran dibatalkan. Anda tidak dikenai biaya.",
   gift_back_to_mail: "Kembali ke Mail",
   gift_page_title: "Hadiah",
-  gift_page_body: "Kirim setiap tautan hadiah kepada penerimanya. Penerima menukarkannya setelah masuk ke Aster.",
+  gift_page_body: "Kirim setiap tautan kepada orang yang dituju. Untuk menukarkannya, mereka masuk atau membuat akun.",
   gift_pending: "Pembayaran Anda sedang dikonfirmasi. Tautan hadiah Anda akan segera muncul di sini.",
-  gift_list_empty: "Anda belum membeli hadiah.",
   gift_buy_title: "Berikan hadiah",
   gift_redeem_unavailable_title: "Hadiah ini tidak tersedia",
   gift_redeemed_title: "Anda sekarang memiliki {{plan}}",
-  gift_redeemed_body: "Hadiah Anda berlaku untuk {{months}} bulan ke depan.",
+  gift_redeemed_body: "Hadiah Anda berlaku selama {{term}}.",
   gift_open_mail: "Buka Aster Mail",
   gift_redeem_title: "Anda mendapatkan Aster {{plan}} sebagai hadiah",
-  gift_redeem_body: "Seseorang memberi Anda {{months}} bulan Aster {{plan}}. Anda dapat menukarkannya di akun yang memakai paket gratis.",
+  gift_redeem_body: "Seseorang memberi Anda {{term}} Aster {{plan}}. Untuk menukarkannya, masuk dengan akun paket gratis.",
   gift_redeem_cta: "Tukarkan hadiah",
   gift_redeem_fine_print: "Hadiah berlaku untuk akun yang sedang Anda gunakan.",
   gift_create_account: "Buat akun",
   gift_sign_in: "Masuk",
   gift_billing_entry_title: "Berikan Aster sebagai hadiah",
-  gift_billing_entry_body: "Beli satu tahun Aster untuk orang lain dan kirimkan tautan hadiah kepadanya.",
+  gift_billing_entry_body: "Beli Aster untuk orang lain dan kirim tautan untuk menukarkannya.",
   gift_billing_entry_cta: "Berikan hadiah",
+  gift_hero_line: "Hadiahkan Aster {{percent}}% lebih murah",
+  gift_modal_title: "Hadiahkan Aster",
+  gift_page_headline: "Hadiahkan Aster {{percent}}% lebih murah",
+  gift_recipient_benefit: "Penerima mendapat kotak masuk dan kalender pribadi yang terenkripsi, tanpa iklan.",
+  gift_offer_ends_on: "Penawaran berakhir {{date}}",
+  gift_features_title: "Yang didapat dengan {{plan}}",
+  gift_cta_full: "Hadiahkan {{plan}} {{term}} seharga {{price}}",
+  gift_how_it_works: "Bayar sekali. Hadiah tidak pernah diperpanjang.",
+  gift_page_lead: "Berikan email pribadi dan kalender pribadi yang dilindungi enkripsi end-to-end kepada teman atau anggota keluarga. Pilih paket dan durasi, bayar sekali, lalu kirim tautan hadiahnya. Aster tidak punya iklan dan tidak punya investor, jadi setiap hadiah membantu mendanai pengembangan berikutnya.",
+  gift_history_title: "Hadiah Anda",
   special_offer_ends_in: "Berakhir dalam {{time}}",
   special_offer_not_on_star_monthly: "Tidak tersedia untuk paket bulanan Star",
   special_offer_renews_at:
@@ -5068,6 +5140,27 @@ const settings_id_additional = {
     "Blokir pengirim dari menu profil untuk menyaring email mereka dari kotak masuk Anda",
   blocked_senders_count: "{{count}} pengirim diblokir",
   blocked_date: "Diblokir {{date}}",
+  block_dialog_title_sender: "Blokir {{sender}}?",
+  block_dialog_title_domain: "Blokir {{domain}}?",
+  block_mode_block: "Blokir sepenuhnya",
+  block_mode_block_description: "Pesan dari pengirim ini tidak dikirimkan. Pesan tidak muncul di folder mana pun, termasuk Spam.",
+  block_mode_spam: "Kirim ke Spam",
+  block_mode_spam_description: "Pesan dari pengirim ini masuk ke folder Spam Anda.",
+  block_move_existing: "Pindahkan juga pesan yang ada dari pengirim ini ke Sampah",
+  block_move_existing_count: "Pindahkan juga {{count}} pesan yang ada dari pengirim ini ke Sampah",
+  block_restore_hint_days: "Anda dapat memulihkannya dari Sampah selama {{count}} hari.",
+  block_restore_hint: "Anda dapat memulihkannya dari Sampah.",
+  block_also_report: "Laporkan juga sebagai spam",
+  blocked_senders_mode_description: "Email dari pengirim dan domain yang diblokir tidak dikirimkan kepada Anda, atau masuk ke Spam, tergantung opsi yang Anda pilih untuk masing-masing. Memblokir domain juga memblokir subdomainnya.",
+  block_default_mode: "Default untuk blokir baru",
+  blocked_mode_block_label: "Diblokir sepenuhnya",
+  blocked_mode_spam_label: "Dikirim ke Spam",
+  block_mode_label: "Opsi blokir",
+  unblock_new_mail_only: "Membuka blokir hanya berlaku untuk email baru.",
+  block_moved_to_trash: "{{count}} pesan dipindahkan ke Sampah",
+  block_move_partial: "Beberapa pesan yang ada tidak dapat dipindahkan ke Sampah. Coba lagi nanti.",
+  block_system_sender_refused: "Anda tidak dapat memblokir pesan sistem Aster.",
+  block_mode_updated: "Opsi blokir diperbarui",
   snooze_description:
     "Tunda langganan yang tidak diinginkan. Aster otomatis menyaring pengirim yang ditunda dari kotak masuk Anda.",
   active_count: "Aktif ({{count}})",
@@ -6038,6 +6131,9 @@ const settings_id_additional = {
   sidebar_show_all_folders: "Tampilkan semua folder",
   sidebar_show_all_folders_description:
     "Tampilkan setiap folder di bilah samping, bukan hanya lima folder pertama.",
+  sidebar_spam_unread_count: "Tampilkan jumlah belum dibaca di Spam",
+  sidebar_spam_unread_count_description:
+    "Tampilkan berapa pesan di Spam yang belum dibaca, agar email asli yang masuk ke sana tidak terlewat.",
   sidebar_move_section_up: "Pindahkan {{name}} ke atas",
   sidebar_move_section_down: "Pindahkan {{name}} ke bawah",
   "connection.title": "Koneksi",
@@ -6618,13 +6714,13 @@ export const id: Translations = {
     mail_key_upgrade_failed:
       "Aster Mail tidak dapat menyelesaikan pembaruan pesan tersimpan Anda. Email Anda tidak berubah. Periksa koneksi, lalu coba lagi.",
     mail_key_upgrade_retry: "Coba lagi",
-    mail_key_upgrade_done_title: "Email tersimpan diperbarui",
+    mail_key_upgrade_done_title: "Sebagian email tersimpan masih terkunci",
     mail_key_upgrade_skipped: "{count} pesan belum dapat diperbarui.",
     mail_key_upgrade_skipped_one: "{count} pesan belum dapat diperbarui.",
     mail_key_upgrade_unreadable:
-      "Email tersimpan Anda sudah diperbarui. Aster Mail tidak dapat membuka {count} pesan lama dengan kunci Anda, jadi pesan tersebut tetap seperti semula.",
+      "Aster Mail memperbarui email tersimpan Anda, tetapi tidak dapat membuka {count} pesan lama dengan kunci Anda saat ini. Pesan tersebut tetap tidak berubah. Untuk membukanya, pulihkan data Anda dengan kode pemulihan, kata sandi sebelumnya, atau file kunci.",
     mail_key_upgrade_unreadable_one:
-      "Email tersimpan Anda sudah diperbarui. Aster Mail tidak dapat membuka {count} pesan lama dengan kunci Anda, jadi pesan tersebut tetap seperti semula.",
+      "Aster Mail memperbarui email tersimpan Anda, tetapi tidak dapat membuka {count} pesan lama dengan kunci Anda saat ini. Pesan tersebut tetap tidak berubah. Untuk membukanya, pulihkan data Anda dengan kode pemulihan, kata sandi sebelumnya, atau file kunci.",
     delete_folder_verification_failed:
       "Periksa kata sandi dan kode Anda, lalu coba lagi.",
     qr_code: "Kode QR",
@@ -6700,6 +6796,7 @@ export const id: Translations = {
     app_description_mail: "Email terenkripsi ujung ke ujung",
     app_description_calendar: "Kalender terenkripsi ujung ke ujung",
     aster_account: "Akun Aster saya",
+    signs_in_as: "Alamat Aster: {{email}}",
     workspace_title: "Ruang kerja {{name}} | Aster Mail",
     create_folder: "Buat folder",
     create_label: "Buat label",
@@ -7048,6 +7145,33 @@ export const id: Translations = {
     access_unavailable: "Kotak surat bersama ini tidak lagi tersedia",
     member_key_untrusted:
       "Kunci enkripsi anggota berubah atau tidak dapat diperiksa, sehingga aksesnya tidak diperbarui. Untuk melanjutkan, konfirmasikan kunci baru dengannya melalui cara lain, pilih Percayai kunci baru dalam percakapan dengannya, lalu coba lagi.",
+    member_key_unconfirmed:
+      "Perangkat ini belum mengonfirmasi kunci enkripsi anggota, jadi aksesnya tidak diperbarui. Untuk melanjutkan, coba lagi, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain, lalu pilih Percayai kunci.",
+    granter_key_unconfirmed:
+      "Kotak surat bersama ini tidak dibuka karena kunci enkripsi anggota yang membagikannya berubah sebelum sempat diperiksa. Coba lagi, dan bandingkan sidik jari kunci yang baru dengan orang tersebut melalui cara lain sebelum Anda menerima.",
+    granter_prompt_title: "Terima kotak surat bersama?",
+    granter_prompt_message:
+      "{{granter}} membagikan {{mailbox}} dengan Anda. Terima hanya jika Anda memang menunggu kotak surat ini dari orang tersebut.",
+    granter_prompt_fingerprint: "Sidik jari kunci enkripsi untuk {{granter}}",
+    granter_prompt_scope:
+      "Sebelum menerima, bandingkan sidik jari ini dengan orang tersebut melalui cara lain, misalnya bertemu langsung atau lewat telepon. Dengan menerima, kunci ini dapat membuka kotak surat yang dibagikan orang ini kepada Anda di perangkat ini. Ini tidak mengubah cara email Anda kepada orang tersebut dienkripsi.",
+    granter_prompt_accept: "Terima",
+    granter_prompt_decline: "Tolak",
+    granter_declined:
+      "Kotak surat bersama tetap tertutup. Anda dapat membukanya nanti dari Pengaturan.",
+    shared_by: "Dibagikan oleh {{email}}",
+    awaiting_confirmation: "Perlu ditinjau",
+    granter_changed_title: "Kunci enkripsi berubah",
+    granter_changed_message:
+      "Kunci enkripsi {{granter}}, yang membagikan {{mailbox}} dengan Anda, telah berubah sejak Anda menerimanya. Ini terjadi saat akun diatur ulang, tetapi juga bisa berarti orang lain sedang mencoba membuka kotak surat ini. Terima kunci baru hanya setelah Anda mengonfirmasinya dengan orang tersebut melalui cara lain.",
+    granter_previous_fingerprint: "Sidik jari sebelumnya",
+    granter_new_fingerprint: "Sidik jari baru",
+    granter_changed_accept: "Terima kunci baru",
+    granter_address_warning:
+      "Alamat ini berisi karakter tersembunyi atau tidak biasa. Karakter tersebut tidak ditampilkan di sini, jadi periksa alamat dengan teliti sebelum Anda menerima.",
+    granter_access_unverified:
+      "Kotak surat bersama ini tidak dapat diverifikasi di perangkat ini, jadi tetap tertutup. Coba lagi nanti, atau minta anggota yang membagikannya untuk membagikannya lagi.",
+    access_unverified_tag: "Belum diverifikasi",
     unknown_member_access:
       "Seseorang yang bukan anggota aktif paket keluarga Anda memiliki akses ke kotak surat ini, sehingga kuncinya tidak diperbarui. Hubungi dukungan Aster.",
   },
@@ -7581,11 +7705,23 @@ export const id: Translations = {
     recovery_failed:
       "Pemulihan akun tidak dapat diselesaikan. Mulai dari awal, lalu coba lagi. Akun Anda tidak berubah.",
     add_special_characters: "Tambahkan karakter khusus (!@#$%)",
+    recovery_code_retired:
+      "Kode pemulihan ini berasal dari set lama yang tidak berlaku lagi. Masukkan kode dari set terbaru Anda.",
+    recovery_backup_older:
+      "Kode pemulihan ini membuka cadangan yang lebih lama dari kunci akun Anda. Masukkan kode dari set terbaru Anda.",
     recovery_codes_start_with_aster:
       "Kode pemulihan memiliki format ASTER-XXXX-XXXX-XXXX-XXXX. Periksa kode, lalu masukkan kembali.",
     verifying_recovery_code: "Memverifikasi kode pemulihan...",
     recovery_session_expired:
       "Sesi pemulihan ini sudah berakhir. Mulai proses pemulihan lagi. Akun Anda tidak berubah.",
+    recovery_code_incomplete:
+      "Kode ini kurang beberapa karakter. Masukkan kode lengkap persis seperti di daftar yang Anda simpan.",
+    recovery_already_finished:
+      "Pemulihan ini sudah selesai, mungkin di jendela lain. Masuk dengan sandi baru Anda, atau masukkan kode pemulihan lain.",
+    recovery_enter_address: "Masukkan alamat Aster Anda.",
+    recovery_password_changed: "Sandi baru Anda sudah diatur.",
+    recovery_codes_lost_body:
+      "Halaman ini dimuat ulang, sehingga kode pemulihan baru Anda tidak dapat ditampilkan lagi. Setelah masuk, buat set kode pemulihan baru di pengaturan keamanan Anda.",
     recovering_account_data: "Memulihkan data akun...",
     generating_new_encryption_keys: "Membuat kunci enkripsi baru...",
     creating_new_recovery_codes: "Membuat kode pemulihan baru...",
@@ -7600,7 +7736,7 @@ export const id: Translations = {
     reset_link_sent_title: "Periksa email Anda",
     resend_reset_link: "Kirim ulang tautan",
     reset_link_sent_desc:
-      "Jika akun ini memiliki email pemulihan terverifikasi, Aster Mail telah mengirimkan tautan pengaturan ulang ke alamat tersebut. Tautan berlaku selama 30 menit. Jika email tidak ditemukan, periksa folder spam.",
+      "Jika akun ini memiliki email pemulihan terverifikasi, Aster telah mengirimkan tautan pengaturan ulang ke alamat tersebut. Tautan berlaku selama 30 menit. Jika email tidak ditemukan, periksa folder spam.",
     sending_reset_link: "Mengirim tautan pengaturan ulang...",
     reset_your_password: "Atur ulang kata sandi",
     reset_choose_new_password: "Pilih kata sandi baru untuk akun Anda.",
@@ -7614,7 +7750,7 @@ export const id: Translations = {
     reset_lost_everything: "Saya kehilangan kata sandi dan kode pemulihan",
     reset_remember_password: "Saya masih ingat kata sandi",
     reset_lost_everything_warning:
-      "Tanpa kata sandi atau kode pemulihan, Aster Mail tidak dapat membuka kunci enkripsi Anda. Pengaturan ulang akan membuat kunci baru, dan email yang sudah ada tidak dapat dibaca lagi kecuali Anda menemukan kata sandi lama atau kode pemulihan.",
+      "Tanpa kata sandi atau kode pemulihan, Aster tidak dapat membuka kunci enkripsi Anda. Pengaturan ulang akan membuat kunci baru, dan email yang sudah ada tidak dapat dibaca lagi kecuali Anda menemukan kata sandi lama atau kode pemulihan.",
     reset_lost_everything_confirm:
       "Saya memahami bahwa email yang sudah ada tidak akan dapat dibaca lagi",
     reset_lost_everything_confirm_required:
@@ -7648,16 +7784,16 @@ export const id: Translations = {
     recovery_code_replaced:
       "Kode tersebut berasal dari rangkaian lama yang sudah Anda ganti. Masukkan kode dari daftar terbaru yang Anda simpan.",
     try_another_way: "Coba cara lain",
-    recovery_email_label: "Alamat Aster Mail",
+    recovery_email_label: "Alamat Aster",
     recovery_domain_hint: "Pilih domain yang sesuai dengan akun Anda.",
     recovery_code_label: "Kode pemulihan",
     recovery_code_hint:
       "Setiap kode hanya dapat digunakan sekali. Format kode: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Gunakan alamat lain",
-    change_account_desc: "Pulihkan akun Aster Mail yang berbeda.",
+    change_account_desc: "Pulihkan akun Aster yang berbeda.",
     support_step_title: "Hubungi dukungan",
     support_step_desc:
-      "Aster Mail tidak dapat membaca data terenkripsi Anda, sehingga tidak ada yang dapat membukanya tanpa kode pemulihan atau email pemulihan. Dukungan dapat memeriksa akun Anda dan membantu menjelaskan langkah selanjutnya.",
+      "Aster tidak dapat membaca data terenkripsi Anda, sehingga tidak ada yang dapat membukanya tanpa kode pemulihan atau email pemulihan. Dukungan dapat memeriksa akun Anda dan membantu menjelaskan langkah selanjutnya.",
     support_email_action: "Kirim email ke dukungan",
     support_help_center: "Kunjungi pusat bantuan",
     other_ways_title: "Pilih metode pemulihan",
@@ -7666,13 +7802,13 @@ export const id: Translations = {
     other_way_code_desc: "Masukkan salah satu kode yang Anda simpan.",
     other_way_email_title: "Atur ulang dengan email pemulihan",
     other_way_email_desc:
-      "Aster Mail akan mengirimkan tautan ke email pemulihan agar Anda dapat memilih kata sandi baru.",
+      "Aster akan mengirimkan tautan ke email pemulihan agar Anda dapat memilih kata sandi baru.",
     other_way_none_title: "Saya tidak memiliki satu pun dari opsi ini",
     other_way_none_desc:
       "Hubungi dukungan untuk mendapatkan bantuan selanjutnya.",
     reset_account_title: "Atur ulang dengan email pemulihan",
     reset_account_desc:
-      "Aster Mail akan mengirimkan tautan ke email pemulihan Anda. Buka tautan tersebut untuk memilih kata sandi baru. Email lama tetap terenkripsi sampai Anda membukanya dengan kode pemulihan atau kata sandi sebelumnya.",
+      "Aster akan mengirimkan tautan ke email pemulihan Anda. Buka tautan tersebut untuk memilih kata sandi baru. Email lama tetap terenkripsi sampai Anda membukanya dengan kode pemulihan atau kata sandi sebelumnya.",
     send_reset_link: "Kirim tautan pengaturan ulang",
     print_codes: "Cetak",
     codes_copied: "Kode disalin.",
@@ -8005,10 +8141,20 @@ export const id: Translations = {
       "Kata sandi pesan terlalu lemah, sehingga pesan tidak dikirim. Gunakan setidaknya 12 karakter dan sertakan angka, simbol, atau kombinasi huruf kapital dan huruf kecil.",
     recipient_key_untrusted:
       "Kunci enkripsi penerima berubah, sehingga pesan tidak dikirim. Untuk mengirimnya, konfirmasikan perubahan tersebut dengan penerima melalui cara lain, lalu pilih Percayai kunci baru.",
+    recipient_key_unconfirmed:
+      "Perangkat ini belum mengonfirmasi kunci enkripsi penerima, jadi pesan tidak dikirim. Untuk mengirimnya, coba lagi, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain, lalu pilih Percayai kunci.",
     recipient_handshake_weaker:
       "Kunci enkripsi penerima kini memberikan perlindungan yang lebih lemah daripada sebelumnya, sehingga pesan tidak dikirim. Minta penerima membuka Aster atau memperbarui aplikasinya, lalu coba lagi.",
     recipient_key_unreadable:
       "Kunci enkripsi penerima yang tersimpan tidak dapat dibaca di perangkat ini, sehingga pesan tidak dikirim. Untuk mengirimnya, konfirmasikan kunci tersebut dengan penerima melalui cara lain, lalu pilih Percayai kunci baru.",
+    conversation_state_unconfirmed:
+      "Status enkripsi terbaru untuk percakapan ini tidak dapat dikonfirmasi, sehingga pesan tidak dikirim. Periksa koneksi, lalu coba lagi. Draf Anda telah disimpan.",
+    conversation_state_busy:
+      "Jendela atau perangkat lain memperbarui percakapan ini saat Anda mengirim, sehingga pesan tidak dikirim. Kirim ulang pesan. Draf Anda telah disimpan.",
+    recipient_bundle_unreadable:
+      "Kunci enkripsi yang dipublikasikan penerima tidak dapat dibaca, sehingga pesan tidak dikirim. Coba lagi nanti. Draf Anda telah disimpan.",
+    conversation_state_missing:
+      "Status enkripsi untuk percakapan ini tidak ada di server, sehingga pesan tidak dikirim. Keluar lalu masuk lagi untuk memulihkannya. Draf Anda telah disimpan.",
     key_trust_check_failed:
       "Kunci enkripsi penerima tidak dapat diperiksa, sehingga pesan tidak dikirim. Periksa koneksi, lalu coba lagi.",
     recipient_classification_unavailable:
@@ -8400,6 +8546,48 @@ export const id: Translations = {
     hint_categorize_required: "Pilih kategori.",
     hint_move_to_required: "Pilih folder tujuan.",
     hint_labels_required: "Pilih setidaknya satu label.",
+    name_label: "Nama",
+    editor_mode_label: "Mode editor",
+    apply_existing_on_create: "Terapkan juga ke email yang sudah Anda miliki",
+    create_from_message: "Buat aturan dari pesan ini",
+    search_placeholder: "Cari aturan",
+    no_search_results: "Tidak ada aturan yang cocok dengan pencarian Anda.",
+    status_off: "Nonaktif",
+    move_up: "Pindahkan ke atas",
+    move_down: "Pindahkan ke bawah",
+    edit_rule_named: "Edit aturan {{name}}",
+    toggle_rule_named: "Aktifkan atau nonaktifkan aturan {{name}}",
+    more_actions_named: "Tindakan lain untuk {{name}}",
+    limit_notice: "Paket Anda mencakup hingga {{limit}} aturan.",
+    copy_name: "{{name}} (salinan)",
+    rule_duplicated: "Aturan diduplikasi",
+    duplicate_failed: "Tidak dapat menduplikasi aturan. Coba lagi.",
+    rule_deleted: "Aturan {{name}} dihapus",
+    delete_failed: "Tidak dapat menghapus aturan. Coba lagi.",
+    toggle_failed: "Tidak dapat memperbarui aturan. Coba lagi.",
+    summary_when: "Jika",
+    summary_then: "Maka",
+    summary_and: "dan",
+    summary_or: "atau",
+    summary_not: "bukan {{condition}}",
+    summary_quoted: '"{{value}}"',
+    summary_condition: "{{field}} {{operator}} {{value}}",
+    summary_condition_no_value: "{{field}} {{operator}}",
+    summary_bool_no: "{{field}}: tidak",
+    summary_header_field: "Header {{name}}",
+    summary_missing_value: "(tanpa nilai)",
+    summary_older_than_days: "Lebih lama dari {{formatted}} hari",
+    summary_newer_than_days: "Diterima dalam {{formatted}} hari terakhir",
+    summary_no_conditions: "Tanpa kondisi",
+    summary_no_actions: "Tanpa tindakan",
+    summary_move_to: "Pindahkan ke {{folder}}",
+    summary_apply_labels: "Tambahkan label {{labels}}",
+    summary_mark_read: "Tandai sudah dibaca",
+    summary_mark_unread: "Tandai belum dibaca",
+    summary_forward: "Teruskan ke {{address}}",
+    summary_categorize: "Kategorikan sebagai {{category}}",
+    summary_notify_on: "Beri tahu saya",
+    summary_notify_off: "Jangan beri tahu saya",
     remove_action: "Hapus tindakan",
     field_section_recipient: "Penerima / Pengirim",
     field_section_content: "Konten",
@@ -8519,6 +8707,9 @@ export const id: Translations = {
     panel_locked: "Buka kunci Aster Mail untuk melihat kalender Anda.",
     panel_no_calendars:
       "Anda belum memiliki kalender. Untuk membuatnya, buka Aster Calendar.",
+    panel_no_calendars_title: "Belum ada kalender",
+    panel_no_calendars_hint:
+      "Untuk melihat jadwal Anda di sini, buat kalender di Aster Calendar.",
     panel_unavailable: "Aster Calendar sedang tidak tersedia.",
     panel_refresh_failed:
       "Kalender Anda tidak dapat diperbarui. Acara yang ditampilkan berasal dari data tersimpan.",
@@ -8818,10 +9009,11 @@ export const id: Translations = {
     sign_in_use_rescue: "Gunakan kode penyelamatan",
     sign_in_rescue_label: "Kode penyelamatan",
     sign_in_rescue_hint:
-      "Masukkan kode penyelamatan yang Anda simpan saat menyiapkan Guard. Akun Anda akan terbuka setelah masa tunggu 72 jam, dan perangkat Anda dapat menghentikan proses ini.",
+      "Masukkan seluruh kode penyelamatan Anda, kelima grupnya sekaligus. Akun Anda terbuka setelah menunggu 72 jam, dan perangkat Anda dapat menghentikannya.",
     sign_in_rescue_submit: "Mulai pemulihan darurat",
     sign_in_rescue_invalid:
       "Kode penyelamatan tersebut tidak berhasil. Periksa, lalu coba lagi.",
+    sign_in_rescue_incomplete: "Itu baru sebagian dari kode penyelamatan Anda. Kode ini adalah satu kode berisi 25 karakter, jadi masukkan kelima grupnya sekaligus.",
     sign_in_rescue_not_allowed:
       "Pemulihan darurat tidak dapat dimulai dari proses masuk ini. Kembali, masuk dengan kata sandi, lalu coba lagi.",
     sign_in_rescue_paused:
@@ -8832,6 +9024,13 @@ export const id: Translations = {
       "Pemulihan darurat tidak dapat dimulai. Periksa koneksi, lalu coba lagi.",
     sign_in_rescue_only:
       "Tidak ada perangkat Anda yang dapat menyetujui proses masuk ini. Masukkan kode penyelamatan untuk mendapatkan kembali akses.",
+    sign_in_code_or_rescue: "Tidak ada perangkat Anda yang dapat menyetujui proses masuk ini. Masukkan kode dari Aster Guard di salah satu perangkat Anda, atau gunakan kode penyelamat Anda.",
+    sign_in_no_approver_title: "Konfirmasikan identitas Anda",
+    setup_on_phone: "Untuk mengaktifkan Aster Guard, buka aplikasi Aster Mail di ponsel Anda, lalu buka Pengaturan > Aster Guard. Ponsel Anda kemudian menyetujui proses masuk baru.",
+    setup_on_phone_done: "OK",
+    error_setup_on_phone: "Untuk mengaktifkan Aster Guard, buka aplikasi Aster Mail di ponsel Anda, lalu buka Pengaturan > Aster Guard. Anda tidak dapat mengaktifkannya di sini.",
+    error_phone_device_required: "Untuk mengaktifkan pengaturan ini, tambahkan dulu ponsel Anda ke Aster Guard di aplikasi Aster Mail.",
+    error_no_approver: "Tidak ada perangkat Aster Guard Anda yang dapat menyetujui ini. Keluar, masuk lagi, lalu gunakan kode penyelamat Anda.",
     sign_in_no_method:
       "Tidak ada perangkat yang dapat menyetujui proses masuk ini dan akun Anda tidak memiliki kode penyelamatan. Untuk mendapatkan kembali akses, atur ulang kata sandi dengan kunci pemulihan.",
     sign_in_on_hold:
@@ -8919,10 +9118,11 @@ export const id: Translations = {
       "Jika Anda kehilangan semua perangkat yang disetujui, kode ini dapat digunakan untuk menonaktifkan Aster Guard setelah masa tunggu 72 jam. Simpan di tempat yang aman karena Aster tidak dapat menampilkannya lagi.",
     setup_rescue_copied: "Kode penyelamatan disalin",
     setup_rescue_file_heading: "Kode penyelamatan Aster Guard",
+    setup_rescue_one_code: "Ini adalah satu kode, bukan lima kode terpisah. Saat menggunakannya, masukkan ke-25 karakternya.",
     setup_rescue_saved:
       "Saya sudah menyimpan kode penyelamatan di tempat yang aman",
     setup_rescue_confirm_label:
-      "Untuk mengonfirmasi, masukkan kelompok karakter terakhir dari kode penyelamatan",
+      "Untuk mengonfirmasi bahwa Anda telah menyimpannya, masukkan 5 karakter terakhir kode penyelamatan Anda",
     setup_confirm_title: "Aktifkan Aster Guard",
     setup_confirm_description:
       "Untuk menyelesaikan penyiapan, konfirmasikan identitas Anda. Perangkat ini akan menjadi perangkat pertama yang disetujui.",
@@ -8951,6 +9151,7 @@ export const id: Translations = {
       "Masa tunggu pemulihan akan mulai melindungi pemulihan akun setelah periode tunggu berakhir.",
     switches_no_rescue_code:
       "Akun Anda tidak memiliki kode penyelamatan. Tanpa kode ini, Anda tidak dapat masuk kembali jika kehilangan semua perangkat yang dapat menyetujui.",
+    switches_single_approver: "Hanya satu perangkat yang dapat menyetujui proses masuk. Jika Anda kehilangan perangkat itu, Anda memerlukan kode penyelamatan untuk masuk kembali. Agar tetap dapat mengakses akun Anda, tambahkan perangkat kedua yang dapat menyetujui dan simpan kode penyelamatan Anda di tempat yang aman.",
     rescue_row_title: "Kode penyelamatan",
     rescue_row_body:
       "Buat kode baru jika kode Anda hilang atau Anda menduga orang lain pernah melihatnya.",
@@ -9266,6 +9467,10 @@ export const id: Translations = {
       "Gunakan setidaknya 12 karakter dan sertakan angka, simbol, atau kombinasi huruf kapital dan huruf kecil.",
     recipient_identity_untrusted:
       "Kunci enkripsi untuk {{email}} berubah dan kunci baru tidak dapat dikonfirmasi. Untuk mengirim ke alamat ini, konfirmasikan perubahan tersebut kepada penerima melalui cara lain, lalu pilih Percayai kunci baru.",
+    recipient_identity_retired:
+      "Kunci enkripsi yang ditawarkan untuk {{email}} adalah kunci lama yang sudah diganti, sehingga tidak dapat dipercaya. Untuk mengirim ke alamat ini, konfirmasikan kunci saat ini dengan cara lain.",
+    sender_identity_retired:
+      "Kunci enkripsi pengirim ini adalah kunci lama yang sudah diganti, sehingga tidak dapat dipercaya. Konfirmasikan kunci saat ini dengan cara lain.",
     trust_new_key: "Percayai kunci baru",
     trust_new_key_failed:
       "Kunci enkripsi berubah atau tidak dapat diperiksa, sehingga tidak dipercaya. Untuk memeriksa kunci saat ini, coba lagi.",
@@ -9560,6 +9765,18 @@ export const id: Translations = {
     with_attachments: "Dengan lampiran",
     filter: "Filter",
     sort_by: "Urutkan berdasarkan",
+    sort_date: "Tanggal",
+    sort_field_sender: "Pengirim",
+    sort_field_subject: "Subjek",
+    sort_field_size: "Ukuran",
+    sort_a_to_z: "A ke Z",
+    sort_z_to_a: "Z ke A",
+    sort_largest_first: "Terbesar dulu",
+    sort_smallest_first: "Terkecil dulu",
+    sort_waiting_for_index: "Tersedia setelah pencarian selesai mengindeks ({{percent}}%)",
+    sort_not_with_categories: "Tidak tersedia dengan kategori kotak masuk",
+    sort_only_by_date_here: "Di sini hanya menurut tanggal",
+    list_load_more_failed: "Tidak dapat memuat email lainnya.",
     newest_first: "Terbaru lebih dahulu",
     oldest_first: "Terlama lebih dahulu",
     views: "Tampilan",
@@ -9842,6 +10059,13 @@ export const id: Translations = {
     filter_last_week: "Minggu lalu",
     filter_this_month: "Bulan ini",
     filter_last_month: "Bulan lalu",
+    date_group_today: "Hari ini",
+    date_group_yesterday: "Kemarin",
+    date_group_this_week: "Minggu ini",
+    date_group_last_week: "Minggu lalu",
+    date_group_this_month: "Bulan ini",
+    date_group_last_month: "Bulan lalu",
+    date_group_older: "Lebih lama",
     filter_has_attachment: "Memiliki lampiran",
     filter_unread: "Belum dibaca",
     filter_starred: "Berbintang",
@@ -10358,8 +10582,21 @@ export const id: Translations = {
 
     email_is_clean:
       "Tidak ada elemen pelacakan yang terdeteksi dalam email ini.",
+    accept_handshake_change: "Terima perubahan",
+    accept_handshake_change_failed:
+      "Perubahan tidak dapat disimpan. Untuk mencoba lagi, pilih Terima perubahan.",
+    recipient_handshake_lowered:
+      "{{email}} sekarang memakai versi enkripsi yang lebih lama. Hal ini terjadi saat mereka menambahkan aplikasi seperti Aster Bridge. Pesan Anda tetap terenkripsi end-to-end dan tetap memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, pastikan dengan orang tersebut melalui cara lain.",
+    recipient_handshake_unsigned:
+      "Aster tidak dapat memverifikasi tanda tangan akun pada kunci {{email}}. Sebelum mengirim sesuatu yang sensitif, pastikan identitas mereka melalui cara lain.",
+    recipient_handshake_older_opening:
+      "Pesan dari {{email}} memakai versi enkripsi yang lebih lama. Hal ini terjadi saat mereka mengirim dari aplikasi seperti Aster Bridge. Pesan di antara Anda tetap terenkripsi end-to-end dan tetap memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, pastikan dengan orang tersebut melalui cara lain.",
+    recipient_lane_key_missing:
+      "Aster tidak dapat menemukan kunci pemulihan terbaru untuk {{email}}, sehingga pesan Anda kepada mereka tidak menyertakan salinan pemulihan. Pesan tetap terenkripsi end-to-end. Jika Anda tidak mengharapkan ini, konfirmasikan dengan mereka melalui cara lain.",
     recipient_identity_downgraded:
       "Pesan ke {{email}} tidak lagi memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
+    repeated_delivery:
+      "Pesan ini tiba lebih dari satu kali. Jika Anda tidak mengharapkan salinan kedua, konfirmasikan dengan pengirim melalui cara lain.",
     sender_identity_unverified:
       "Pesan ini tidak dapat diverifikasi berasal dari pengirim ini. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
     sender_identity_mismatch:
@@ -10369,6 +10606,7 @@ export const id: Translations = {
   },
 
   settings_keywords: {
+    date_headers: "tanggal, judul, kelompok, bagian, hari ini, kemarin, minggu, bulan, lebih lama, ciutkan",
     theme_dark: with_id_keywords(
       "dark mode, night mode, theme",
       "mode gelap, tema gelap, tampilan malam",
@@ -11238,6 +11476,10 @@ export const id: Translations = {
       "page size, per page, pagination, results, list length",
       "ukuran halaman, per halaman, paginasi, hasil, panjang daftar",
     ),
+    continuous_scrolling: with_id_keywords(
+      "infinite scroll, continuous scrolling, endless list, pages, pagination, load more",
+      "gulir tanpa batas, gulir berkelanjutan, daftar berkelanjutan, halaman, paginasi, muat lebih banyak",
+    ),
     relative_dates: with_id_keywords(
       "relative, today, yesterday, timestamp, date, time",
       "relatif, hari ini, kemarin, cap waktu, tanggal, waktu",
@@ -11277,6 +11519,14 @@ export const id: Translations = {
     enable_undo_send: with_id_keywords(
       "unsend, recall email, delay send, cancel send",
       "urungkan kirim, tarik kembali email, tunda pengiriman, batalkan pengiriman",
+    ),
+    sent_mail: with_id_keywords(
+      "sent folder, sent copies, keep sent mail, save sent, outbox copy",
+      "terkirim, salinan terkirim, simpan email terkirim",
+    ),
+    save_sent_copies: with_id_keywords(
+      "sent folder, sent copies, keep sent mail, save sent, outbox copy",
+      "terkirim, salinan terkirim, simpan email terkirim",
     ),
     confirmations: with_id_keywords(
       "confirm, ask before, prompt, are you sure",
@@ -11333,6 +11583,10 @@ export const id: Translations = {
     sidebar_show_all_folders: with_id_keywords(
       "folders, show all folders, more folders, expand folders, sidebar",
       "folder, tampilkan semua folder, folder lainnya, perluas folder, bilah samping",
+    ),
+    sidebar_spam_unread_count: with_id_keywords(
+      "spam, junk, unread, count, badge, sidebar",
+      "spam, sampah, belum dibaca, jumlah, penghitung, bilah samping",
     ),
     quick_preview_text: with_id_keywords(
       "preview, snippet, message preview, preview lines",
@@ -11506,6 +11760,10 @@ export const id: Translations = {
     reply_prefix_subject: with_id_keywords(
       "re, subject prefix, reply subject",
       "re, awalan subjek, subjek balasan",
+    ),
+    display_address_title: with_id_keywords(
+      "display address, shown address, account address, custom domain, alias",
+      "alamat tampilan, alamat yang ditampilkan, alamat akun, domain khusus, alias",
     ),
     default_sender_title: with_id_keywords(
       "default sender, from address, send as, alias, identity",
@@ -12052,6 +12310,8 @@ export const id: Translations = {
     quick_categories_turned_on: "Kategori kotak masuk diaktifkan",
     quick_categories_turned_off: "Kategori kotak masuk dinonaktifkan",
     sender_pictures: "Foto pengirim",
+    date_headers: "Judul tanggal",
+    date_headers_description: "Mengelompokkan email di bawah judul seperti Hari ini, Kemarin, dan Minggu lalu. Setiap grup bisa diciutkan lewat judulnya.",
     sender_pictures_description:
       "Tampilkan foto atau inisial pengirim di samping setiap pesan dalam kotak masuk.",
     sender_logos: "Logo perusahaan",
@@ -12123,6 +12383,12 @@ export const id: Translations = {
       "Simpan kode baru sebelum menutup. Kode hanya ditampilkan sekali.",
     recovery_codes_saved_checkbox:
       "Saya sudah menyimpan kode pemulihan di tempat yang aman.",
+    recovery_codes_archived_pending:
+      "Kode pemulihan Anda tidak dapat disimpan karena kunci lama di akun Anda berubah saat penyimpanan. Coba lagi.",
+    recovery_codes_archived_rate_limited:
+      "Akun Anda telah mencapai batas percobaan kode pemulihan. Tunggu 30 menit, lalu coba lagi.",
+    recovery_codes_archived_kept:
+      "Kode pemulihan Anda saat ini tidak dapat membuka beberapa kunci lama di akun Anda. Agar tetap dapat mengakses email lama, pulihkan kunci tersebut dengan kode yang Anda simpan sebelumnya, lalu buat kode baru.",
     recovery_codes_save_failed:
       "Kode pemulihan Anda tidak dapat disimpan ke server. Coba lagi.",
     recovery_codes_required_save_desc:
@@ -12673,6 +12939,11 @@ export const id: Translations = {
       "Anda sudah memiliki kunci yang diimpor. Untuk menggunakan kunci lain, ganti kunci yang ada.",
 
     external_key_error_generic: "Terjadi kesalahan. Coba lagi.",
+    key_publish_step_up_title: "Konfirmasi kata sandi Anda",
+    key_publish_step_up_renewal_description: "Kunci enkripsi Anda telah diperbarui. Untuk memublikasikan kunci baru agar orang lain dapat mengirimi Anda email terenkripsi, masukkan kata sandi Anda.",
+    key_publish_step_up_external_description: "Untuk memublikasikan kunci Anda agar orang lain dapat menemukannya, masukkan kata sandi Anda.",
+    key_publish_step_up_confirm: "Publikasikan kunci",
+    external_key_error_step_up: "Untuk memublikasikan kunci Anda, konfirmasi kata sandi Anda lalu coba lagi.",
     external_key_error_file_too_large:
       "File ini lebih besar dari 1 MB. Pilih file yang hanya berisi kunci Anda.",
     external_key_error_rsa_too_large:
@@ -13034,6 +13305,8 @@ export const id: Translations = {
     emails_per_page: "Email per halaman",
     emails_per_page_description:
       "Jumlah email yang ditampilkan per halaman di Kotak masuk, Arsip, dan folder lainnya",
+    continuous_scrolling: "Gulir berkelanjutan",
+    continuous_scrolling_description: "Muat lebih banyak email saat Anda menggulir, alih-alih menampilkannya per halaman",
     immediately: "Langsung",
     after_1_second: "Setelah 1 detik",
     after_3_seconds: "Setelah 3 detik",
@@ -13331,6 +13604,12 @@ export const id: Translations = {
     login_alerts_off_recommendation:
       "Aktifkan peringatan masuk agar Anda mendapat notifikasi setiap kali perangkat baru masuk ke akun.",
     enable_undo_send: "Aktifkan urungkan pengiriman",
+    sent_mail: "Email terkirim",
+    save_sent_copies: "Simpan email terkirim",
+    save_sent_copies_description:
+      "Simpan salinan setiap pesan yang Anda kirim di folder Terkirim. Jika dinonaktifkan, Aster Mail tidak menyimpan salinan pesan setelah terkirim.",
+    save_sent_copies_failed:
+      "Tidak dapat memperbarui pengaturan email terkirim. Coba lagi.",
     undo_send_delay_description:
       "Tunda pengiriman email agar Anda dapat mengurungkannya jika diperlukan",
     cancellation_period: "Periode pembatalan",
@@ -13439,6 +13718,17 @@ export const id: Translations = {
     default_sender_description:
       "Pesan baru dimulai dari alamat ini. Balasan menggunakan alamat yang menerima pesan.",
     default_sender_no_addresses: "Tidak ada alamat lain",
+    display_address_title: "Alamat tampilan",
+    display_address_description:
+      "Tampilkan alias atau alamat domain di akun Anda.",
+    display_address_info:
+      "Pilih alias atau alamat domain yang ditampilkan akun Anda. Anda tetap masuk dengan alamat Aster Anda. Tersedia di paket Supernova dan Family.",
+    display_address_no_addresses:
+      "Tambahkan alias atau alamat domain kustom untuk memilih alamat tampilan.",
+    display_address_locked_description:
+      "Tersedia di paket Supernova dan Family.",
+    display_address_owner_only:
+      "Hanya pemilik paket Family yang dapat memilih alamat tampilan.",
     compose_defaults_title: "Pemformatan default",
     compose_defaults_description:
       "Pilih tampilan pesan baru, balasan, dan email terusan saat mulai ditulis.",
@@ -13918,6 +14208,8 @@ export const id: Translations = {
     grace_period_remaining:
       "Anda memiliki {{days}} hari untuk memperbarui metode pembayaran sebelum paket beralih ke Gratis.",
     update_payment_method: "Perbarui metode pembayaran",
+    payment_past_due_pay_body: "Bayar tagihan yang terbuka untuk mempertahankan {{plan}}. Anda dapat membayar dengan kartu apa pun, dan email Anda tidak terpengaruh.",
+    payment_past_due_pay_body_days: "Bayar tagihan yang terbuka dalam {{days}} hari untuk mempertahankan {{plan}}. Setelah itu, paket Anda beralih ke Free. Anda dapat membayar dengan kartu apa pun, dan email Anda tidak terpengaruh.",
     currency: "Mata uang",
     select_currency: "Pilih mata uang",
     prices_in_usd_note:
@@ -15271,6 +15563,30 @@ export const id: Translations = {
     import_failure_server_rejected: "{{count}} tidak diterima oleh server",
     import_failure_upload_failed:
       "{{count}} tidak dapat diunggah. Periksa koneksi Anda.",
+    import_reason_too_large: "Terlalu besar untuk diimpor",
+    import_reason_unreadable_encoding: "Encoding teks tidak dapat dibaca",
+    import_reason_missing_sender: "Tidak ada alamat pengirim",
+    import_reason_empty_message: "Tidak ada subjek, isi, atau lampiran",
+    import_reason_unsupported_file: "Bukan file email",
+    import_reason_unrecognized_format: "Format file tidak dikenali",
+    import_reason_no_messages: "Tidak ada pesan di file",
+    import_reason_parse_failed: "Tidak dapat dibaca sebagai email",
+    import_reason_read_failed: "File tidak dapat dibuka",
+    import_reason_duplicate: "Sudah ada di kotak surat Anda",
+    import_reason_draft_skipped: "Draf atau obrolan, tidak diimpor",
+    import_reason_trash_skipped: "Di Sampah, tidak diimpor",
+    import_reason_encryption_failed: "Tidak dapat dienkripsi",
+    import_reason_upload_failed: "Gagal mengunggah",
+    import_reason_server_rejected: "Ditolak oleh server",
+    import_reason_unconfirmed: "Unggahan tidak terkonfirmasi. Impor file lagi.",
+    import_reason_storage_full: "Penyimpanan Anda penuh",
+    import_reason_cancelled: "Impor dibatalkan",
+    import_skipped_list_title: "Tidak diimpor ({{count}})",
+    import_download_report: "Unduh daftar",
+    import_report_file: "File",
+    import_report_message: "Pesan",
+    import_report_reason: "Alasan",
+    import_report_message_number: "Pesan {{number}}",
     import_retry_failed: "Coba lagi yang gagal",
     alias_delivery_log_from: "Dari {{sender}}",
     show_reply_buttons: "Tampilkan tombol balas",

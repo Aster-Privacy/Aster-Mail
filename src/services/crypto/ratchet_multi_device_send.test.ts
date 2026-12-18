@@ -45,7 +45,61 @@ const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   server_state: null as ServerStateRecord | null,
   serve_state: true,
+  accept_writes: true,
+  failed_writes: 0,
+  retired_cipher: null as Uint8Array | null,
+  retired_plaintext: null as Uint8Array | null,
+  state_lookup_status: null as number | null,
+  state_lookups: 0,
+  seal_fails: false,
+  lose_write_responses: false,
+  index_write_fails: false,
+  sealed_write_fails: false,
 }));
+
+vi.mock("@/services/crypto/ratchet_send_io", async (import_original) => {
+  const original =
+    await import_original<typeof import("@/services/crypto/ratchet_send_io")>();
+
+  return {
+    ...original,
+    seal_lane_with_heal: vi.fn(
+      async (...args: Parameters<typeof original.seal_lane_with_heal>) => {
+        if (h.seal_fails) throw new Error("lane seal failed");
+
+        return original.seal_lane_with_heal(...args);
+      },
+    ),
+  };
+});
+
+vi.mock("@/services/crypto/legacy_keks", async (import_original) => {
+  const original =
+    await import_original<typeof import("@/services/crypto/legacy_keks")>();
+
+  return {
+    ...original,
+    decrypt_with_legacy_derived_keys: vi.fn(
+      async (
+        ...args: Parameters<typeof original.decrypt_with_legacy_derived_keys>
+      ) => {
+        const bytes = new Uint8Array(args[1] as ArrayBuffer);
+        const cipher = h.retired_cipher;
+
+        if (
+          cipher &&
+          h.retired_plaintext &&
+          bytes.length === cipher.length &&
+          bytes.every((value, index) => value === cipher[index])
+        ) {
+          return h.retired_plaintext.slice().buffer;
+        }
+
+        return original.decrypt_with_legacy_derived_keys(...args);
+      },
+    ),
+  };
+});
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_cleared: () => () => {},
@@ -71,6 +125,14 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
     h.store.has(key) ? JSON.parse(JSON.stringify(h.store.get(key))) : undefined,
   ),
   encrypted_set: vi.fn(async (key: string, value: unknown) => {
+    if (h.index_write_fails && key.startsWith("ratchet_conversation_index")) {
+      throw new Error("quota exceeded");
+    }
+
+    if (h.sealed_write_fails && key.startsWith("ratchet_sync_sealed_")) {
+      throw new Error("storage unavailable");
+    }
+
     h.store.set(key, JSON.parse(JSON.stringify(value)));
   }),
   encrypted_delete: vi.fn(async (key: string) => {
@@ -79,6 +141,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
+  get_authenticated_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_sender_key: vi.fn(async () => null),
   set_cached_ratchet_plaintext: vi.fn(async () => {}),
@@ -92,6 +155,12 @@ vi.mock("@/services/api/client", () => ({
       }
 
       if (url.includes("/state/")) {
+        h.state_lookups += 1;
+
+        if (h.state_lookup_status) {
+          return { error: "Unavailable", status: h.state_lookup_status };
+        }
+
         if (h.serve_state && h.server_state) {
           return { data: { ...h.server_state } };
         }
@@ -106,6 +175,16 @@ vi.mock("@/services/api/client", () => ({
         url: string,
         body: { encrypted_state?: string; state_nonce?: string },
       ) => {
+        if (url.includes("/state") && !h.accept_writes) {
+          return { error: "Unavailable", status: 503 };
+        }
+
+        if (url.includes("/state") && h.failed_writes > 0) {
+          h.failed_writes -= 1;
+
+          return { error: "Conflict", status: 409 };
+        }
+
         if (url.includes("/state") && body?.encrypted_state) {
           const state_version = (h.server_state?.state_version ?? 0) + 1;
 
@@ -114,6 +193,12 @@ vi.mock("@/services/api/client", () => ({
             state_nonce: body.state_nonce!,
             state_version,
           };
+
+          if (h.lose_write_responses) {
+            h.state_lookup_status = 503;
+
+            return { error: "Unavailable", status: 503 };
+          }
 
           return { data: { state_version } };
         }
@@ -126,12 +211,22 @@ vi.mock("@/services/api/client", () => ({
         url: string,
         body: { encrypted_state?: string; state_nonce?: string },
       ) => {
+        if (url.includes("/state") && !h.accept_writes) {
+          return { error: "Unavailable", status: 503 };
+        }
+
         if (url.includes("/state") && body?.encrypted_state) {
           h.server_state = {
             encrypted_state: body.encrypted_state,
             state_nonce: body.state_nonce!,
             state_version: 1,
           };
+
+          if (h.lose_write_responses) {
+            h.state_lookup_status = 503;
+
+            return { error: "Unavailable", status: 503 };
+          }
 
           return { data: { state_version: 1 } };
         }
@@ -155,6 +250,11 @@ import {
   parse_ratchet_envelope,
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
+import { RatchetLookupUnavailableError } from "@/services/crypto/ratchet_lookup_outcome";
+import { derive_conversation_id } from "@/services/crypto/ratchet_conversation";
+import { load_ratchet_state } from "@/services/crypto/ratchet_state_store";
+import { forget_held_sync_floors } from "@/services/crypto/ratchet_sync_floor";
+import { array_to_base64 } from "@/services/crypto/base64";
 
 const SENDER = "sender@astermail.org";
 const RECIPIENT = "recipient@astermail.org";
@@ -231,6 +331,17 @@ describe("multi-device send collision avoidance", () => {
     h.store.clear();
     h.server_state = null;
     h.serve_state = true;
+    h.accept_writes = true;
+    h.failed_writes = 0;
+    h.retired_cipher = null;
+    h.retired_plaintext = null;
+    h.state_lookup_status = null;
+    h.state_lookups = 0;
+    h.seal_fails = false;
+    h.lose_write_responses = false;
+    h.index_write_fails = false;
+    h.sealed_write_fails = false;
+    forget_held_sync_floors();
   });
 
   it("a stale device adopts the synced send chain instead of reusing a message key", async () => {
@@ -273,11 +384,292 @@ describe("multi-device send collision avoidance", () => {
 
     h.bundle = bundle_for(recipient_vault);
     h.serve_state = false;
+    h.accept_writes = false;
 
     const first = await send("offline first", sender_vault);
     const second = await send("offline second", sender_vault);
 
     expect(first.data.header.message_number).toBe(0);
     expect(second.data.header.message_number).toBe(1);
+  });
+
+  it("keeps sending and uploads later when this device cannot record an upload", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+    h.sealed_write_fails = true;
+
+    const first = await send("first without storage", sender_vault);
+
+    expect(first.data.header.message_number).toBe(0);
+    expect(h.server_state).toBeNull();
+
+    h.state_lookup_status = 503;
+
+    const second = await send("second during an outage", sender_vault);
+
+    expect(second.data.header.message_number).toBe(1);
+    expect(h.server_state).toBeNull();
+
+    h.state_lookup_status = null;
+    h.sealed_write_fails = false;
+
+    const third = await send("third after storage recovers", sender_vault);
+
+    expect(third.data.header.message_number).toBe(2);
+    expect(h.server_state?.state_version).toBeGreaterThan(0);
+
+    h.serve_state = false;
+    h.store.clear();
+
+    expect(await receive(first.envelope, recipient_vault)).toBe(
+      "first without storage",
+    );
+    expect(await receive(second.envelope, recipient_vault)).toBe(
+      "second during an outage",
+    );
+    expect(await receive(third.envelope, recipient_vault)).toBe(
+      "third after storage recovers",
+    );
+  });
+
+  it("keeps the first encrypted send on local state when an unconfirmed lookup stays unavailable", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+    h.accept_writes = false;
+    h.state_lookup_status = 503;
+
+    const first = await send("offline first", sender_vault);
+
+    expect(first.data.header.message_number).toBe(0);
+    expect(h.state_lookups).toBeGreaterThanOrEqual(3);
+
+    h.state_lookup_status = null;
+    h.serve_state = false;
+    h.store.clear();
+
+    expect(await receive(first.envelope, recipient_vault)).toBe(
+      "offline first",
+    );
+  });
+
+  it("fails closed during an outage once this device has tried to upload its state", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+    h.accept_writes = false;
+
+    await send("first", sender_vault);
+    h.state_lookup_status = 503;
+    h.vault = sender_vault;
+
+    await expect(
+      encrypt_for_ratchet_recipient(
+        SENDER,
+        RECIPIENT,
+        "recipient",
+        "second during an outage",
+        sender_vault,
+      ),
+    ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+  });
+
+  it("fails closed on a refused lookup once this device has tried to upload its state", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+    h.accept_writes = false;
+
+    await send("first", sender_vault);
+    h.state_lookup_status = 403;
+    h.vault = sender_vault;
+
+    await expect(
+      encrypt_for_ratchet_recipient(
+        SENDER,
+        RECIPIENT,
+        "recipient",
+        "second while refused",
+        sender_vault,
+      ),
+    ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+
+    h.state_lookup_status = null;
+    h.accept_writes = true;
+
+    const retried = await send("second after the refusal", sender_vault);
+
+    expect(retried.data.header.message_number).toBe(1);
+    expect(h.server_state).not.toBeNull();
+  });
+
+  it("uploads its state before sending when an earlier upload never landed", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+    h.accept_writes = false;
+
+    await send("first", sender_vault);
+
+    expect(h.server_state).toBeNull();
+
+    h.accept_writes = true;
+
+    const second = await send("second", sender_vault);
+
+    expect(second.data.header.message_number).toBe(1);
+    expect(h.server_state?.state_version).toBeGreaterThan(0);
+  });
+
+  it("does not reuse a chain position when an upload landed without its response", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+    h.lose_write_responses = true;
+
+    const first = await send("first from device a", sender_vault);
+
+    const landed = h.server_state?.state_version ?? 0;
+
+    expect(first.data.header.message_number).toBe(0);
+    expect(landed).toBeGreaterThan(0);
+
+    h.lose_write_responses = false;
+    h.state_lookup_status = null;
+
+    const device_a = snapshot_store();
+    const from_b = await send("from device b", sender_vault);
+
+    expect(from_b.data.header.message_number).toBe(1);
+    expect(h.server_state?.state_version).toBeGreaterThan(landed);
+
+    restore_store(device_a);
+    h.state_lookup_status = 503;
+    h.vault = sender_vault;
+
+    await expect(
+      encrypt_for_ratchet_recipient(
+        SENDER,
+        RECIPIENT,
+        "recipient",
+        "from device a during an outage",
+        sender_vault,
+      ),
+    ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+
+    h.state_lookup_status = null;
+
+    const retried = await send("from device a after the outage", sender_vault);
+
+    expect(retried.data.header.message_number).toBe(2);
+  });
+
+  it("fails closed when the conversation index cannot be written after the state", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+    h.index_write_fails = true;
+    h.vault = sender_vault;
+
+    await expect(
+      encrypt_for_ratchet_recipient(
+        SENDER,
+        RECIPIENT,
+        "recipient",
+        "first",
+        sender_vault,
+      ),
+    ).rejects.toMatchObject({ name: "RatchetSendIncompleteError" });
+
+    h.index_write_fails = false;
+
+    const second = await send("second", sender_vault);
+
+    expect(second.data.header.message_number).toBe(1);
+  });
+
+  it("fails closed instead of falling back once the advanced state is saved", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+
+    await send("first", sender_vault);
+    h.seal_fails = true;
+    h.vault = sender_vault;
+
+    await expect(
+      encrypt_for_ratchet_recipient(
+        SENDER,
+        RECIPIENT,
+        "recipient",
+        "second",
+        sender_vault,
+      ),
+    ).rejects.toMatchObject({ name: "RatchetSendIncompleteError" });
+
+    h.seal_fails = false;
+
+    const third = await send("third", sender_vault);
+
+    expect(third.data.header.message_number).toBe(2);
+  });
+
+  it("stops sending when the server hides a copy it confirmed", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+
+    await send("first", sender_vault);
+    h.serve_state = false;
+
+    h.vault = sender_vault;
+    await expect(
+      encrypt_for_ratchet_recipient(
+        SENDER,
+        RECIPIENT,
+        "recipient",
+        "second",
+        sender_vault,
+      ),
+    ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+  });
+
+  it("stays on the encrypted path when another device left a copy under a retired key", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+
+    await send("first", sender_vault);
+
+    const conversation_id = await derive_conversation_id(SENDER, RECIPIENT);
+    const local = await load_ratchet_state(conversation_id);
+    const cipher = crypto.getRandomValues(new Uint8Array(96));
+
+    h.retired_cipher = cipher;
+    h.retired_plaintext = new TextEncoder().encode(
+      JSON.stringify(await local!.serialize()),
+    );
+    h.server_state = {
+      encrypted_state: array_to_base64(cipher),
+      state_nonce: array_to_base64(crypto.getRandomValues(new Uint8Array(12))),
+      state_version: (h.server_state?.state_version ?? 1) + 1,
+    };
+    h.failed_writes = 1;
+
+    const second = await send("second", sender_vault);
+
+    expect(second.data.header.message_number).toBe(1);
+    expect(h.server_state?.encrypted_state).not.toBe(array_to_base64(cipher));
   });
 });

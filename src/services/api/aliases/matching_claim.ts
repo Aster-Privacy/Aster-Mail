@@ -33,6 +33,10 @@ import { get_alias_limit, get_twin_address } from "./crud";
 
 import { ignore_error } from "@/lib/ignore_error";
 import { is_premium_alias_domain } from "@/components/settings/billing/billing_constants";
+import {
+  is_system_alias_domain,
+  own_address_form,
+} from "@/services/crypto/own_address_form";
 
 export const MATCHING_CLAIM_LIMIT = 2;
 
@@ -44,11 +48,34 @@ export interface MatchingClaimResult {
 
 const pending_claims = new Map<string, Promise<MatchingClaimResult[]>>();
 
+export function matches_account_username(
+  local_part: string,
+  domain: string,
+  account_address: string,
+): boolean {
+  const at = account_address.lastIndexOf("@");
+  const username = at > 0 ? account_address.slice(0, at) : "";
+
+  if (!username || !is_system_alias_domain(domain)) return false;
+
+  const claimed = own_address_form(`${local_part}@${domain}`);
+
+  return !!claimed && claimed === own_address_form(`${username}@${domain}`);
+}
+
 export async function claim_matching_address(
   local_part: string,
   domain: string,
+  account_address: string,
 ): Promise<ApiResponse<ClaimTwinAliasResponse>> {
   const normalized_local_part = local_part.toLowerCase().trim();
+
+  if (
+    !matches_account_username(normalized_local_part, domain, account_address)
+  ) {
+    return { error: "address_mismatch" };
+  }
+
   const alias_address_hash = await compute_alias_hash(
     normalized_local_part,
     domain,
@@ -63,10 +90,21 @@ export async function claim_matching_address(
     domain,
   };
 
-  return api_client.post<ClaimTwinAliasResponse>(
+  const claimed = await api_client.post<ClaimTwinAliasResponse>(
     "/addresses/v1/aliases/twin/claim",
     request,
   );
+
+  if (claimed.data && !claimed.error) {
+    const { remember_created_own_address } =
+      await import("@/services/crypto/own_address_memory");
+
+    await remember_created_own_address(
+      `${normalized_local_part}@${domain}`,
+    ).catch(() => undefined);
+  }
+
+  return claimed;
 }
 
 export function matching_claim_slots(limit: AliasLimitResponse): number {
@@ -81,6 +119,7 @@ export function matching_claim_slots(limit: AliasLimitResponse): number {
 export function pick_matching_addresses(
   twin: TwinAddressResponse,
   slots: number,
+  account_address: string,
 ): TwinSibling[] {
   const siblings: TwinSibling[] = twin.siblings?.length
     ? twin.siblings
@@ -98,12 +137,19 @@ export function pick_matching_addresses(
       (sibling) =>
         sibling.state === "reserved" &&
         !!sibling.local_part &&
-        !is_premium_alias_domain(sibling.domain),
+        !is_premium_alias_domain(sibling.domain) &&
+        matches_account_username(
+          sibling.local_part,
+          sibling.domain,
+          account_address,
+        ),
     )
     .slice(0, Math.max(0, slots));
 }
 
-async function run_matching_claim(): Promise<MatchingClaimResult[] | null> {
+async function run_matching_claim(
+  account_address: string,
+): Promise<MatchingClaimResult[] | null> {
   const [twin, limit] = await Promise.all([
     get_twin_address(),
     get_alias_limit(),
@@ -114,6 +160,7 @@ async function run_matching_claim(): Promise<MatchingClaimResult[] | null> {
   const picks = pick_matching_addresses(
     twin.data,
     matching_claim_slots(limit.data),
+    account_address,
   );
   const results: MatchingClaimResult[] = [];
 
@@ -122,6 +169,7 @@ async function run_matching_claim(): Promise<MatchingClaimResult[] | null> {
       const response = await claim_matching_address(
         sibling.local_part,
         sibling.domain,
+        account_address,
       );
 
       if (response.data) {
@@ -149,7 +197,7 @@ export function auto_claim_matching_addresses(
 
   if (existing) return existing;
 
-  const pending = run_matching_claim()
+  const pending = run_matching_claim(account_key)
     .then((results) => {
       if (results === null) pending_claims.delete(account_key);
 

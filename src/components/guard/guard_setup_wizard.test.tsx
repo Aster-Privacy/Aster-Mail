@@ -351,6 +351,7 @@ function render_wizard(is_open = true) {
         is_open={is_open}
         user_id="0f8fad5b-d9cb-469f-a165-70867728950e"
         on_changed={on_changed}
+        can_set_up_here
         on_close={() => undefined}
       />,
     );
@@ -391,6 +392,26 @@ afterEach(() => {
 });
 
 describe("guard setup wizard", () => {
+  it("sends setup to the phone app by default", () => {
+    act(() => {
+      root.render(
+        <GuardSetupWizard
+          is_open
+          user_id="0f8fad5b-d9cb-469f-a165-70867728950e"
+          on_changed={on_changed}
+          on_close={() => undefined}
+        />,
+      );
+    });
+    expect(by_test_id("guard_setup_intro")).toBeTruthy();
+    expect(by_test_id("guard_setup_on_phone").textContent).toBe(
+      "guard.setup_on_phone",
+    );
+    expect(
+      container.querySelector('[data-testid="guard_setup_start"]'),
+    ).toBeNull();
+  });
+
   it("opens on the intro and moves to the choices on start", () => {
     act(() => {
       root.render(
@@ -398,6 +419,7 @@ describe("guard setup wizard", () => {
           is_open
           user_id="0f8fad5b-d9cb-469f-a165-70867728950e"
           on_changed={on_changed}
+          can_set_up_here
           on_close={() => undefined}
         />,
       );
@@ -460,6 +482,9 @@ describe("guard setup wizard", () => {
     const next = by_test_id("guard_rescue_continue") as HTMLButtonElement;
 
     expect(code).toHaveLength(25);
+    expect(by_test_id("guard_rescue_one_code").textContent).toBe(
+      "guard.setup_rescue_one_code",
+    );
     expect(next.disabled).toBe(true);
     click(by_test_id("guard_rescue_saved"));
     expect(next.disabled).toBe(true);

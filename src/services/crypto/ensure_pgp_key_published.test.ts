@@ -39,6 +39,7 @@ import { republish_renewed_identity_key } from "@/services/pgp_uid_service";
 import {
   get_vault_from_memory,
   get_passphrase_from_memory,
+  get_raw_passphrase_from_memory,
   is_vault_owned_by,
 } from "@/services/crypto/memory_key_store";
 import {
@@ -65,6 +66,7 @@ vi.mock("@/services/api/key_rotation", () => ({
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_from_memory: vi.fn(),
   get_passphrase_from_memory: vi.fn(),
+  get_raw_passphrase_from_memory: vi.fn(),
   is_vault_owned_by: vi.fn(),
 }));
 
@@ -146,6 +148,7 @@ describe("ensure_pgp_key_published", () => {
     vi.clearAllMocks();
     reset_pgp_publish_attempt();
     vi.mocked(get_passphrase_from_memory).mockReturnValue(PASSPHRASE);
+    vi.mocked(get_raw_passphrase_from_memory).mockReturnValue(PASSPHRASE);
     vi.mocked(is_vault_owned_by).mockReturnValue(true);
     vi.mocked(rekey_pgp_if_needed).mockResolvedValue(true);
     vi.mocked(republish_renewed_identity_key).mockResolvedValue(true);

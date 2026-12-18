@@ -45,6 +45,7 @@ import {
   should_attempt_boot_handoff,
   type SiblingSessionLogin,
 } from "./sibling_session_handoff";
+import { fetch_handoff_recovery_count } from "./handoff_recovery_count";
 import { purge_all_local_data } from "./purge_local_data";
 import {
   AUTH_VERIFY_TIMEOUT_MS,
@@ -64,6 +65,8 @@ import {
 } from "./session_confirmation";
 
 import { ensure_ratchet_keys } from "@/services/crypto/ensure_ratchet_keys";
+import { retry_pending_contact_cleanup } from "@/services/crypto/pending_contact_cleanup";
+import { forget_reported_capability } from "@/services/crypto/envelope_capability";
 import { check_recovery_backup_coverage } from "@/services/crypto/recovery_backup_refresh";
 import {
   init_desktop_device_auth,
@@ -72,7 +75,10 @@ import {
 } from "@/native/desktop_device_auth";
 import { api_client } from "@/services/api/client";
 import { verify_auth_status, get_user_info } from "@/services/api/auth";
-import { rekey_pgp_if_needed } from "@/services/pgp_rekey_service";
+import {
+  rekey_pgp_if_needed,
+  settle_pending_rekey,
+} from "@/services/pgp_rekey_service";
 import { republish_identity_with_new_address } from "@/services/pgp_uid_service";
 import { normalize_address_ignoring_dots } from "@/utils/address_dots";
 import { set_lockdown_enabled } from "@/services/lockdown_store";
@@ -100,9 +106,20 @@ import {
   device_id_claimed_by_other_account,
   get_account_kind,
 } from "@/services/account_manager";
+import { SHARED_SESSION_UNTRUSTED_EVENT } from "@/services/shared_grant_confirmation";
+import {
+  adopt_shared_session,
+  on_shared_session_withdrawn,
+  begin_shared_sign_in,
+  end_shared_sign_in,
+  is_signing_in_shared,
+  take_shared_sign_in,
+  withdrawn_since,
+} from "@/services/shared_session_withdrawal";
 import {
   sync_shared_mailbox_grants,
   clear_shared_mailbox_session,
+  is_shared_session_trusted,
 } from "@/services/shared_mailbox_session";
 import {
   needs_shared_mailbox_sign_in,
@@ -126,6 +143,7 @@ import { ensure_pgp_key_published } from "@/services/crypto/ensure_pgp_key_publi
 import { prime_server_recovery_email } from "@/services/api/recovery_email";
 import { connection_store } from "@/services/routing/connection_store";
 import { load_preferred_sender_from_server } from "@/lib/preferred_sender";
+import { load_display_address_from_server } from "@/lib/display_address_preference";
 import { show_toast } from "@/components/toast/simple_toast";
 import { hard_redirect } from "@/lib/hard_redirect";
 import {
@@ -143,6 +161,7 @@ import { delete_category_index_for_account } from "@/services/category_index";
 import { delete_user_device_snapshots } from "@/services/crypto/device_recovery_store";
 import { use_i18n } from "@/lib/i18n/context";
 import { ignore_error } from "@/lib/ignore_error";
+import { begin_account_transition } from "@/services/compose_owner";
 import { remember_current_user } from "@/services/current_identity";
 import {
   flush_pending_login_enrollment,
@@ -177,6 +196,48 @@ export function use_auth_account_state() {
     }
     _set_is_adding_account(value);
   }, []);
+
+  const open_account_ref = useRef<string | null>(null);
+
+  const open_account_id = state.current_account_id ?? state.user?.id ?? null;
+
+  useEffect(() => {
+    open_account_ref.current = open_account_id;
+  }, [open_account_id]);
+
+  useEffect(() => {
+    const leave_untrusted_session = () => {
+      clear_vault_from_memory();
+      hard_redirect("/");
+    };
+
+    const leave_withdrawn_session = (account_id: string) => {
+      if (open_account_ref.current === account_id) {
+        leave_untrusted_session();
+
+        return;
+      }
+
+      if (is_signing_in_shared(account_id)) return;
+
+      if (open_account_ref.current !== null) adopt_shared_session(account_id);
+    };
+
+    window.addEventListener(
+      SHARED_SESSION_UNTRUSTED_EVENT,
+      leave_untrusted_session,
+    );
+    const stop_withdrawn = on_shared_session_withdrawn(leave_withdrawn_session);
+
+    return () => {
+      window.removeEventListener(
+        SHARED_SESSION_UNTRUSTED_EVENT,
+        leave_untrusted_session,
+      );
+      stop_withdrawn();
+    };
+  }, []);
+
   const [is_completing_registration, set_is_completing_registration] =
     useState(false);
   const [max_account_limit, set_max_account_limit] = useState<number | null>(
@@ -192,6 +253,7 @@ export function use_auth_account_state() {
         vault_nonce?: string,
         remember_on_device?: boolean,
         vault_recovered_write_count?: number,
+        same_session?: boolean,
       ) => Promise<void>)
     | null
   >(null);
@@ -224,6 +286,11 @@ export function use_auth_account_state() {
           handoff.passphrase,
           handoff.encrypted_vault,
           handoff.vault_nonce,
+          true,
+          await fetch_handoff_recovery_count(
+            handoff.user.id,
+            handoff.encrypted_vault,
+          ),
           true,
         );
       } catch (caught) {
@@ -298,7 +365,7 @@ export function use_auth_account_state() {
 
       if (all_accounts.length > 1 && affected) {
         try {
-          await clear_signed_out_account_caches();
+          await clear_signed_out_account_caches(affected.id);
         } catch (e) {
           safe_log_error(e);
         }
@@ -365,7 +432,7 @@ export function use_auth_account_state() {
 
       if (accounts_storage_unreadable()) {
         try {
-          await clear_signed_out_account_caches();
+          await clear_signed_out_account_caches(affected?.id ?? null);
         } catch (e) {
           safe_log_error(e);
         }
@@ -445,6 +512,9 @@ export function use_auth_account_state() {
       try {
         await finish_pending_sign_out().catch((caught) =>
           ignore_error("contexts/auth/use_auth_account_state:init", caught),
+        );
+        await retry_pending_contact_cleanup().catch((caught) =>
+          ignore_error("contexts/auth/use_auth_account_state:cleanup", caught),
         );
         const data = await initialize_accounts();
 
@@ -544,6 +614,15 @@ export function use_auth_account_state() {
             navigate("/sign-in");
           }
         };
+
+        if (
+          opens_shared_mailbox &&
+          !(await is_shared_session_trusted(current.id).catch(() => false))
+        ) {
+          await leave_shared_mailbox();
+
+          return;
+        }
 
         if (
           needs_shared_mailbox_sign_in(
@@ -773,6 +852,9 @@ export function use_auth_account_state() {
               ignore_error("contexts/auth/use_auth_account_state:init", caught),
             );
           load_preferred_sender_from_server().catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:init", caught),
+          );
+          load_display_address_from_server().catch((caught) =>
             ignore_error("contexts/auth/use_auth_account_state:init", caught),
           );
           sync_client.connect().catch((e) => {
@@ -1030,17 +1112,21 @@ export function use_auth_account_state() {
 
       if ((info as { pgp_rekey_required?: boolean }).pgp_rekey_required) {
         void rekey_pgp_if_needed(uid_address, info.display_name);
-      } else if (
-        (info as { pgp_uid_update_required?: boolean })
-          .pgp_uid_update_required &&
-        uid_address
-      ) {
-        void republish_identity_with_new_address(
-          uid_address,
-          info.display_name || "",
-        ).catch((caught) =>
-          ignore_error("contexts/auth:republish_identity_uid", caught),
-        );
+      } else {
+        void settle_pending_rekey();
+
+        if (
+          (info as { pgp_uid_update_required?: boolean })
+            .pgp_uid_update_required &&
+          uid_address
+        ) {
+          void republish_identity_with_new_address(
+            uid_address,
+            info.display_name || "",
+          ).catch((caught) =>
+            ignore_error("contexts/auth:republish_identity_uid", caught),
+          );
+        }
       }
 
       const same_account = info.user_id === logged_in_user.id;
@@ -1115,141 +1201,209 @@ export function use_auth_account_state() {
       vault_nonce?: string,
       remember_on_device: boolean = true,
       vault_recovered_write_count?: number,
+      same_session: boolean = false,
     ) => {
       const previous_owner_id = get_last_vault_owner_id();
+      let end_account_transition = (): void => {};
+      const shared_sign_in = take_shared_sign_in(user.id);
 
-      resume_sibling_auto_sign_in();
+      if (shared_sign_in) begin_shared_sign_in(user.id, shared_sign_in.mark);
 
-      if (previous_owner_id !== null && previous_owner_id !== user.id) {
-        try {
-          await with_timeout(clear_account_scoped_caches(), 3000);
-        } catch (e) {
-          safe_log_error(e);
-        }
-      }
-
-      end_session_confirmation();
-      refuse_rolled_back_vault_with_notice(
-        user.id,
-        vault,
-        () => show_toast(t("errors.vault_rolled_back"), "error"),
-        vault_recovered_write_count,
-      );
-      await store_vault_in_memory(vault, passphrase, user.id);
-      api_client.set_expected_user_id(user.id);
-      ensure_level2_storage(user.id);
-      record_password_strength_from_input(passphrase);
+      let shared_sign_in_open = shared_sign_in !== null;
+      const close_shared_sign_in = (): void => {
+        end_account_transition();
+        if (!shared_sign_in_open) return;
+        shared_sign_in_open = false;
+        end_shared_sign_in(user.id, shared_sign_in?.mark);
+      };
 
       try {
-        await Promise.race([
-          store_session_passphrase(user.id, passphrase, remember_on_device),
-          new Promise<void>((_, reject) =>
-            setTimeout(
-              () => reject(new Error("session passphrase timeout")),
-              8000,
-            ),
-          ),
-        ]);
-      } catch (caught) {
-        ignore_error("contexts/auth/use_auth_account_state:init", caught);
-      }
-
-      try {
-        if (encrypted_vault && vault_nonce) {
-          store_encrypted_vault(user.id, encrypted_vault, vault_nonce);
+        if (previous_owner_id !== user.id) {
+          end_account_transition = begin_account_transition();
         }
-      } catch (e) {
-        safe_log_error(e);
-      }
 
-      api_client.set_authenticated(true);
-      remember_current_user(user);
-      flush_pending_login_enrollment(user.id).catch((caught) =>
-        ignore_error("contexts/auth/use_auth_account_state:init", caught),
-      );
-
-      const add_result = await with_timeout(storage_add_account(user), 5000);
-      const persisted = add_result?.success === true;
-
-      if (persisted) {
-        const active_token = api_client.get_access_token();
-
-        if (active_token) {
-          await with_timeout(
-            update_account_tokens(
-              user.id,
-              active_token,
-              api_client.get_active_refresh_token(),
-            ),
-            3000,
+        const fail_shared_sign_in = async (): Promise<void> => {
+          close_shared_sign_in();
+          clear_vault_from_memory();
+          api_client.clear_auth_data();
+          api_client.discard_account_token_writes(user.id);
+          await clear_shared_mailbox_session(user.id, {
+            signed_in_as_shared: true,
+          }).catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:init", caught),
           );
-        }
-      }
-
-      check_and_run_recovery_reencryption(vault, passphrase).catch((caught) =>
-        ignore_error("contexts/auth/use_auth_account_state:init", caught),
-      );
-      ensure_ratchet_keys()
-        .catch(() => false)
-        .then(() => check_recovery_backup_coverage())
-        .catch((caught) =>
-          ignore_error("contexts/auth/use_auth_account_state:init", caught),
-        );
-      ensure_pgp_key_published().catch((caught) =>
-        ignore_error("contexts/auth/use_auth_account_state:init", caught),
-      );
-      ensure_default_labels(vault, t).catch(console.error);
-      prime_server_recovery_email(vault).catch((caught) =>
-        ignore_error("contexts/auth/use_auth_account_state:init", caught),
-      );
-      connection_store
-        .sync_from_server()
-        .catch((caught) =>
-          ignore_error("contexts/auth/use_auth_account_state:init", caught),
-        );
-      load_preferred_sender_from_server().catch((caught) =>
-        ignore_error("contexts/auth/use_auth_account_state:init", caught),
-      );
-      sync_client.connect().catch((e) => {
-        safe_log_error(e);
-      });
-
-      start_session_timeout(user.id);
-
-      const loaded_accounts = await with_timeout(get_all_accounts(), 3000);
-
-      set_state((prev) => {
-        const known = loaded_accounts ?? prev.accounts;
-        const accounts = known.some((a) => a.id === user.id)
-          ? known
-          : [...known, { id: user.id, user, added_at: Date.now() }];
-
-        return {
-          user,
-          is_loading: false,
-          is_authenticated: true,
-          has_keys: true,
-          accounts,
-          current_account_id: user.id,
         };
-      });
-      set_is_adding_account(false);
 
-      backfill_user_profile(user);
+        resume_sibling_auto_sign_in();
 
-      sync_shared_mailbox_grants()
-        .then(async () => {
-          const refreshed = await get_all_accounts();
+        if (previous_owner_id !== null && previous_owner_id !== user.id) {
+          try {
+            await with_timeout(clear_account_scoped_caches(), 3000);
+          } catch (e) {
+            safe_log_error(e);
+          }
+        }
 
-          set_state((prev) =>
-            prev.current_account_id === user.id
-              ? { ...prev, accounts: refreshed }
-              : prev,
+        end_session_confirmation();
+
+        try {
+          refuse_rolled_back_vault_with_notice(
+            user.id,
+            vault,
+            () => show_toast(t("errors.vault_rolled_back"), "error"),
+            vault_recovered_write_count,
           );
-        })
-        .catch((caught) =>
-          ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+          await store_vault_in_memory(vault, passphrase, user.id);
+          api_client.set_expected_user_id(user.id);
+          ensure_level2_storage(user.id);
+          end_account_transition();
+          if (!same_session) forget_reported_capability(user.id);
+          record_password_strength_from_input(passphrase);
+
+          try {
+            await Promise.race([
+              store_session_passphrase(user.id, passphrase, remember_on_device),
+              new Promise<void>((_, reject) =>
+                setTimeout(
+                  () => reject(new Error("session passphrase timeout")),
+                  8000,
+                ),
+              ),
+            ]);
+          } catch (caught) {
+            ignore_error("contexts/auth/use_auth_account_state:init", caught);
+          }
+
+          try {
+            if (encrypted_vault && vault_nonce) {
+              store_encrypted_vault(user.id, encrypted_vault, vault_nonce);
+            }
+          } catch (e) {
+            safe_log_error(e);
+          }
+
+          api_client.set_authenticated(true);
+          remember_current_user(user);
+          flush_pending_login_enrollment(user.id).catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:init", caught),
+          );
+        } catch (caught) {
+          if (shared_sign_in) await fail_shared_sign_in();
+
+          throw caught;
+        }
+
+        const add_result = await with_timeout(
+          storage_add_account(user, shared_sign_in),
+          5000,
         );
+        const persisted = add_result?.success === true;
+
+        if (add_result?.withdrawn === true || (shared_sign_in && !persisted)) {
+          await fail_shared_sign_in();
+
+          throw new Error("shared mailbox access withdrawn");
+        }
+
+        if (persisted) {
+          const active_token = api_client.get_access_token();
+
+          if (active_token) {
+            await with_timeout(
+              update_account_tokens(
+                user.id,
+                active_token,
+                api_client.get_active_refresh_token(),
+              ),
+              3000,
+            );
+          }
+        }
+
+        check_and_run_recovery_reencryption(vault, passphrase).catch((caught) =>
+          ignore_error("contexts/auth/use_auth_account_state:init", caught),
+        );
+        ensure_ratchet_keys()
+          .catch(() => false)
+          .then(() => check_recovery_backup_coverage())
+          .catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:init", caught),
+          );
+        ensure_pgp_key_published().catch((caught) =>
+          ignore_error("contexts/auth/use_auth_account_state:init", caught),
+        );
+        ensure_default_labels(vault, t).catch(console.error);
+        prime_server_recovery_email(vault).catch((caught) =>
+          ignore_error("contexts/auth/use_auth_account_state:init", caught),
+        );
+        connection_store
+          .sync_from_server()
+          .catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:init", caught),
+          );
+        load_preferred_sender_from_server().catch((caught) =>
+          ignore_error("contexts/auth/use_auth_account_state:init", caught),
+        );
+        load_display_address_from_server().catch((caught) =>
+          ignore_error("contexts/auth/use_auth_account_state:init", caught),
+        );
+        sync_client.connect().catch((e) => {
+          safe_log_error(e);
+        });
+
+        start_session_timeout(user.id);
+
+        const loaded_accounts = await with_timeout(get_all_accounts(), 3000);
+
+        if (shared_sign_in) {
+          if (withdrawn_since(user.id, shared_sign_in.mark)) {
+            await fail_shared_sign_in();
+
+            throw new Error("shared mailbox access withdrawn");
+          }
+
+          open_account_ref.current = user.id;
+          close_shared_sign_in();
+        }
+
+        set_state((prev) => {
+          const known = loaded_accounts ?? prev.accounts;
+          const accounts = known.some((a) => a.id === user.id)
+            ? known
+            : [...known, { id: user.id, user, added_at: Date.now() }];
+
+          return {
+            user,
+            is_loading: false,
+            is_authenticated: true,
+            has_keys: true,
+            accounts,
+            current_account_id: user.id,
+          };
+        });
+        set_is_adding_account(false);
+
+        backfill_user_profile(user);
+
+        sync_shared_mailbox_grants()
+          .then(async () => {
+            const refreshed = await get_all_accounts();
+
+            set_state((prev) =>
+              prev.current_account_id === user.id
+                ? { ...prev, accounts: refreshed }
+                : prev,
+            );
+          })
+          .catch((caught) =>
+            ignore_error(
+              "contexts/auth/use_auth_account_state:accounts",
+              caught,
+            ),
+          );
+      } finally {
+        close_shared_sign_in();
+      }
     },
     [t, backfill_user_profile],
   );
@@ -1276,6 +1430,7 @@ export function use_auth_account_state() {
       await store_vault_in_memory(vault, passphrase, user.id);
       api_client.set_expected_user_id(user.id);
       ensure_level2_storage(user.id);
+      forget_reported_capability(user.id);
       record_password_strength_from_input(passphrase);
 
       try {
@@ -1318,7 +1473,7 @@ export function use_auth_account_state() {
         const limit_result = await get_account_limit().catch(() => null);
         const device_max = limit_result?.data?.max_accounts;
 
-        await storage_remove_account(user.id);
+        await storage_remove_account(user.id, { keep_vault_open_floor: true });
         clear_vault_from_memory();
         set_is_adding_account(false);
 
@@ -1375,6 +1530,9 @@ export function use_auth_account_state() {
             ),
           );
         load_preferred_sender_from_server().catch((caught) =>
+          ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+        );
+        load_display_address_from_server().catch((caught) =>
           ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
         );
         sync_client.connect().catch((e) => {
@@ -1456,7 +1614,9 @@ export function use_auth_account_state() {
         }
       }
 
-      const result = await storage_remove_account(account_id);
+      const result = await storage_remove_account(account_id, {
+        erase_contact_keys: true,
+      });
 
       if (result.removed) {
         await delete_user_device_snapshots(account_id).catch((caught) =>
@@ -1480,7 +1640,9 @@ export function use_auth_account_state() {
 
         stop_session_timeout();
         clear_vault_from_memory();
-        await clear_signed_out_account_caches(account_id);
+        await clear_signed_out_account_caches(account_id, {
+          erase_contact_keys: true,
+        });
 
         if (result.switched_to) {
           const survivor = result.switched_to;

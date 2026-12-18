@@ -29,6 +29,7 @@ import {
   PENDING_FAVICON_SRC,
   get_favicon_url,
   is_valid_favicon_domain,
+  is_api_favicon_url,
   api_favicon_domain,
 } from "@/lib/favicon_url";
 import {
@@ -297,7 +298,7 @@ export function store_favicon_if_api_url(
   domain: string,
   loaded_src: string,
 ): void {
-  if (!loaded_src.includes("/api/images/v1/favicon/")) return;
+  if (!is_api_favicon_url(loaded_src)) return;
 
   if (!are_sender_logos_enabled()) return;
 

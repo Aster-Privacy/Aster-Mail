@@ -76,7 +76,6 @@ import {
 } from "@/services/api/shared_mailboxes";
 import {
   generate_shared_mailbox_material,
-  fetch_member_public_key,
   seal_grant,
   generate_rotated_credential,
   get_grant_signing_keys,
@@ -94,7 +93,12 @@ import {
   sync_shared_mailbox_grants,
   clear_shared_mailbox_session,
   cache_shared_mailbox_secret,
+  ensure_shared_grant_access,
 } from "@/services/shared_mailbox_session";
+import {
+  confirm_member_keys,
+  fetch_confirmed_member_key,
+} from "@/services/shared_mailbox_member_keys";
 import { get_session_passphrase } from "@/contexts/auth/session_passphrase";
 import { ignore_error } from "@/lib/ignore_error";
 import { is_composing } from "@/utils/ime";
@@ -222,7 +226,10 @@ export function SharedMailboxesTab({
       }
 
       const email = `${username}@${email_domain}`;
-      const public_key = await fetch_member_public_key(username, email);
+
+      if (!(await confirm_member_keys([email]))) return false;
+
+      const public_key = await fetch_confirmed_member_key(username, email);
       const wrapped = await seal_grant(
         {
           v: SHARED_MAILBOX_GRANT_VERSION,
@@ -244,6 +251,8 @@ export function SharedMailboxesTab({
       if (response.error) {
         throw new Error(response.error);
       }
+
+      return true;
     },
     [t],
   );
@@ -402,6 +411,12 @@ export function SharedMailboxesTab({
           throw new Error(t("shared_mailboxes.unknown_member_access"));
         }
 
+        const other_emails = grantees
+          .filter((grantee) => grantee.member_user_id !== my_user_id)
+          .map((grantee) => grantee.email);
+
+        if (!(await confirm_member_keys(other_emails))) return false;
+
         const vault = await decrypt_vault(
           mailbox.my_grant.encrypted_vault,
           mailbox.my_grant.vault_nonce,
@@ -425,7 +440,10 @@ export function SharedMailboxesTab({
           const public_key =
             grantee.member_user_id === my_user_id
               ? await get_own_grant_public_key()
-              : await fetch_member_public_key(grantee.username, grantee.email);
+              : await fetch_confirmed_member_key(
+                  grantee.username,
+                  grantee.email,
+                );
           const wrapped = await seal_grant(
             {
               v: SHARED_MAILBOX_GRANT_VERSION,
@@ -533,12 +551,14 @@ export function SharedMailboxesTab({
 
           return;
         } else {
-          await grant_to_member(
+          const granted = await grant_to_member(
             mailbox,
             member_user_id,
             username,
             email_domain,
           );
+
+          if (!granted) return;
           show_toast(t("shared_mailboxes.grant_added"), "success");
         }
         await load();
@@ -586,14 +606,35 @@ export function SharedMailboxesTab({
 
   const handle_open = useCallback(
     async (mailbox: SharedMailboxInfo) => {
-      const synced = await sync_shared_mailbox_grants().catch((caught) => {
-        ignore_error(
-          "components/settings/billing/shared_mailboxes_tab:SharedMailboxesTab",
-          caught,
-        );
+      const sync_grants = () =>
+        sync_shared_mailbox_grants().catch((caught) => {
+          ignore_error(
+            "components/settings/billing/shared_mailboxes_tab:SharedMailboxesTab",
+            caught,
+          );
 
-        return [] as SharedMailboxInfo[];
-      });
+          return [] as SharedMailboxInfo[];
+        });
+      const synced = await sync_grants();
+      const access = await ensure_shared_grant_access(
+        mailbox.mailbox_user_id,
+      ).catch(() => "unconfirmed" as const);
+
+      if (access === "declined") {
+        show_toast(t("shared_mailboxes.granter_declined"), "info");
+
+        return;
+      }
+      if (access === "unconfirmed") {
+        show_toast(t("shared_mailboxes.granter_key_unconfirmed"), "error");
+
+        return;
+      }
+      if (access === "unavailable") {
+        show_toast(t("shared_mailboxes.granter_access_unverified"), "error");
+
+        return;
+      }
 
       if (!synced.some((m) => m.mailbox_user_id === mailbox.mailbox_user_id)) {
         show_toast(t("shared_mailboxes.access_unavailable"), "error");

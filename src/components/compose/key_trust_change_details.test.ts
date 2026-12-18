@@ -70,6 +70,22 @@ describe("key_trust_change_details", () => {
     );
   });
 
+  it("shows only the current fingerprint when a key was never confirmed", () => {
+    expect(
+      key_trust_change_details(
+        [
+          {
+            ...base,
+            prior_fingerprint: "",
+            new_fingerprint: "bbbb2222",
+            unconfirmed: true,
+          },
+        ],
+        t,
+      ),
+    ).toBe("Current fingerprint for bob@astermail.org: BBBB 2222.");
+  });
+
   it("shows one fingerprint when one key changed", () => {
     expect(
       key_trust_change_details(

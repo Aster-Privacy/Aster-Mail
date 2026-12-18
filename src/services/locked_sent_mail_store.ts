@@ -51,6 +51,14 @@ export function read_locked_sent_mail(account_id: string): number {
   }
 }
 
+export function note_password_sealed_failure(
+  account_id: string | null | undefined,
+): void {
+  if (!account_id || read_locked_sent_mail(account_id) > 0) return;
+
+  write_locked_sent_mail(account_id, 1);
+}
+
 export function write_locked_sent_mail(account_id: string, count: number) {
   if (!account_id) return;
 

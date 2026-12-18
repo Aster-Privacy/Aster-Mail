@@ -68,6 +68,7 @@ export interface DecryptedEmailAlias {
   delivery_folder_token?: string | null;
   delivery_label_token?: string | null;
   decryption_failed?: boolean;
+  local_part_from_server?: boolean;
   orphaned_by_key_rotation?: boolean;
   is_retained_primary?: boolean;
   profile_picture?: string;

@@ -50,6 +50,13 @@ export class RecoveryBackupStaleError extends Error {
   }
 }
 
+export function ungenerated_backup_refused(): boolean {
+  const raw = (import.meta.env as Record<string, unknown>)
+    .VITE_REFUSE_UNGENERATED_RECOVERY_BACKUP;
+
+  return raw === "1" || raw === "true";
+}
+
 function floor_key(user_id: string): string {
   return `${FLOOR_KEY_PREFIX}${user_id}`;
 }

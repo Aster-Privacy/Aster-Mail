@@ -26,6 +26,7 @@ const discover = vi.fn();
 
 vi.mock("./recipient_classification", () => ({
   classify_recipients: vi.fn(async () => new Map()),
+  held_recipients: () => [],
   is_internal_recipient: (email: string) => internal.has(email),
 }));
 vi.mock("./post_quantum_consent", () => ({

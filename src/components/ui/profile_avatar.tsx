@@ -20,8 +20,10 @@
 //
 import {
   useMemo,
+  useRef,
   useState,
   useEffect,
+  useLayoutEffect,
   useCallback,
   memo,
   Suspense,
@@ -45,7 +47,10 @@ import {
   get_avatar_key,
   get_contrast_text,
 } from "@/lib/avatar_color";
-import { PENDING_FAVICON_SRC } from "@/lib/favicon_url";
+import { PENDING_FAVICON_SRC, is_api_favicon_url } from "@/lib/favicon_url";
+import { sender_logo_class } from "@/lib/logo_tone";
+import { crisp_logo_px, sender_logo_box_px } from "@/lib/sender_logo_scale";
+import { is_personal_mail_domain } from "@/lib/personal_mail_domains";
 import { get_root_domain, is_official_address } from "@/lib/utils";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -168,6 +173,8 @@ export const ProfileAvatar = memo(function ProfileAvatar({
   const [contact_photo_error, set_contact_photo_error] = useState(false);
   const [ddg_logo_error, set_ddg_logo_error] = useState(false);
   const [img_loaded, set_img_loaded] = useState(false);
+  const [logo_natural_px, set_logo_natural_px] = useState(0);
+  const logo_img_ref = useRef<HTMLImageElement | null>(null);
   const [prev_email, set_prev_email] = useState(email);
   const [prev_image_url, set_prev_image_url] = useState(resolved_image_url);
   const domain = useMemo(() => (email ? extract_domain(email) : ""), [email]);
@@ -178,9 +185,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
       (SYSTEM_LOCAL_PARTS.has(normalized_email.split("@")[0]) &&
         ASTER_DOMAINS.has(domain)) ||
       is_official_address(normalized_email));
-  const contact_photo = use_contact_photo(
-    low_network || is_aster_mail ? null : email,
-  );
+  const contact_photo = use_contact_photo(low_network ? null : email);
   const [prev_contact_photo, set_prev_contact_photo] = useState(contact_photo);
   const use_contact_photo_src = !!contact_photo && !contact_photo_error;
 
@@ -195,11 +200,13 @@ export const ProfileAvatar = memo(function ProfileAvatar({
     set_image_error(false);
     set_contact_photo_error(false);
     set_img_loaded(false);
+    set_logo_natural_px(0);
     set_ddg_logo_error(domain ? is_icon_failed(domain) : false);
   }
 
   const is_aster_domain = ASTER_DOMAINS.has(domain);
-  const is_ghost_domain = domain === GHOST_DOMAIN;
+  const is_letters_only_domain =
+    domain === GHOST_DOMAIN || is_personal_mail_domain(domain);
 
   const cached_favicon_src = use_favicon_src(
     domain,
@@ -208,7 +215,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
       !!domain &&
       !is_aster_mail &&
       !is_aster_domain &&
-      !is_ghost_domain,
+      !is_letters_only_domain,
   );
 
   const favicon_eligible =
@@ -217,7 +224,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
     !!domain &&
     !is_aster_mail &&
     !is_aster_domain &&
-    !is_ghost_domain &&
+    !is_letters_only_domain &&
     !is_icon_failed(domain);
   const [favicon_wait_expired, set_favicon_wait_expired] = useState<
     string | null
@@ -242,7 +249,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
       !domain ||
       is_aster_mail ||
       is_aster_domain ||
-      is_ghost_domain ||
+      is_letters_only_domain ||
       ddg_logo_error ||
       is_icon_failed(domain)
     )
@@ -255,7 +262,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
     domain,
     is_aster_mail,
     is_aster_domain,
-    is_ghost_domain,
+    is_letters_only_domain,
     ddg_logo_error,
     cached_favicon_src,
   ]);
@@ -293,8 +300,8 @@ export const ProfileAvatar = memo(function ProfileAvatar({
   ]);
 
   const error_handler = useMemo(() => {
-    if (is_aster_mail) return undefined;
     if (use_contact_photo_src) return handle_contact_photo_error;
+    if (is_aster_mail) return undefined;
     if (resolved_image_url && !image_error) return handle_image_error;
     if (ddg_logo_url && !ddg_logo_error) return handle_ddg_logo_error;
 
@@ -314,21 +321,14 @@ export const ProfileAvatar = memo(function ProfileAvatar({
   const is_favicon_source =
     (!use_contact_photo_src &&
       (actual_src?.startsWith("blob:") ||
-        actual_src?.includes("/api/images/v1/favicon/") ||
+        is_api_favicon_url(actual_src) ||
         actual_src?.includes("/proxy?url="))) ??
     false;
 
   const is_local_logo_source = actual_src === mail_logo_url;
   const is_domain_logo = !!ddg_logo_url && actual_src === ddg_logo_url;
   const logo_look = use_favicon_look(is_domain_logo ? domain : "");
-  const logo_tone = logo_look?.tone;
-  const logo_look_class = !is_domain_logo
-    ? ""
-    : logo_tone === "dark" || logo_tone === "light"
-      ? `sender_logo_${logo_tone}`
-      : logo_look && logo_look.fill > 100
-        ? `sender_logo_fill_${logo_look.fill}`
-        : "";
+  const logo_look_class = is_domain_logo ? sender_logo_class(logo_look) : "";
 
   const profile_hex =
     profile_color || (is_current_user ? user?.profile_color : undefined);
@@ -348,12 +348,8 @@ export const ProfileAvatar = memo(function ProfileAvatar({
       const img = e.currentTarget;
 
       if (is_favicon_source) {
-        if (img.naturalWidth <= 1 || img.naturalHeight <= 1) {
-          if (domain) mark_icon_failed(domain);
-          set_ddg_logo_error(true);
-
-          return;
-        }
+        logo_img_ref.current = img;
+        set_logo_natural_px(Math.max(img.naturalWidth, img.naturalHeight));
         if (domain) mark_icon_ok(domain);
         if (domain && !low_network) {
           store_favicon_if_api_url(domain, img.src);
@@ -376,6 +372,31 @@ export const ProfileAvatar = memo(function ProfileAvatar({
   const text_color = avatar_bg ? get_contrast_text(avatar_bg) : undefined;
 
   const pixel_size = String(AVATAR_PIXEL_SIZES[size]);
+  const crisp_px = is_domain_logo
+    ? crisp_logo_px(
+        logo_natural_px,
+        sender_logo_box_px(AVATAR_PIXEL_SIZES[size], !!logo_look?.tile),
+        typeof window === "undefined" ? 1 : window.devicePixelRatio,
+      )
+    : null;
+  const crisp_class =
+    crisp_px === null
+      ? ""
+      : logo_look?.tile
+        ? "sender_logo_crisp sender_logo_crisp_tile"
+        : `${logo_look?.tone === "light" ? "sender_logo_light" : "sender_logo_plate"} sender_logo_crisp`;
+  const avatar_look_class = crisp_class || logo_look_class;
+
+  useLayoutEffect(() => {
+    const img = logo_img_ref.current;
+
+    if (!img) return;
+    if (crisp_px === null) {
+      img.style.removeProperty("--sender_logo_px");
+    } else {
+      img.style.setProperty("--sender_logo_px", `${crisp_px}px`);
+    }
+  }, [crisp_px]);
   const image_attributes = useMemo(() => {
     const attributes: Record<string, string> = {
       ...fetch_priority_attr(is_local_logo_source ? "high" : "low"),
@@ -392,7 +413,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
     <ProfileAvatarView
       background_color={avatar_bg}
       className={
-        logo_look_class ? `${logo_look_class} ${className}` : className
+        avatar_look_class ? `${avatar_look_class} ${className}` : className
       }
       email={email}
       image_attributes={image_attributes}

@@ -265,6 +265,8 @@ export const SKELETON_DELAY_MS = 180;
 
 export const UNMEASURED_PLACEHOLDER_HEIGHT = "96px";
 
+export const MAX_FRAME_HEIGHT_PX = 8_000_000;
+
 export const SKELETON_DELAY_MEASURED_MS = 90;
 
 export function needs_settle_remeasure(body: HTMLElement): boolean {

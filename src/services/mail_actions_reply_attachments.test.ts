@@ -42,6 +42,7 @@ vi.mock("./reply_send_gate", () => ({
 
 vi.mock("./key_trust_consent", () => ({
   ensure_external_key_trust: vi.fn(async () => true),
+  settle_recipient_routes: vi.fn(async () => true),
 }));
 
 vi.mock("./post_quantum_consent", () => ({
@@ -63,6 +64,10 @@ vi.mock("./account_manager", () => ({
 
 vi.mock("@/components/compose/compose_shared_core", () => ({
   get_aster_footer: vi.fn(() => ""),
+  extract_inline_images: vi.fn((html: string) => ({
+    processed_html: html,
+    images: [],
+  })),
 }));
 
 vi.mock("@/lib/html_sanitizer", () => ({

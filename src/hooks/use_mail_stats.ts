@@ -189,8 +189,7 @@ class MailStatsStore {
   private confirm_retries: Partial<Record<keyof MailStats, number>> = {};
   private clamped_debt: Partial<Record<keyof MailStats, number>> = {};
   private authoritative_unread: number | null = null;
-  private last_server_counts: { inbox: number; unread: number } | null =
-    null;
+  private last_server_counts: { inbox: number; unread: number } | null = null;
   private needs_revalidate = false;
   private fetch_sequence = 0;
   private fetch_started_at = 0;
@@ -736,19 +735,39 @@ if (typeof window !== "undefined") {
 
     stats_store.set_authoritative_unread(detail.total);
   });
+}
 
-  setInterval(() => {
-    if (document.visibilityState !== "visible") return;
-    if (
-      sync_client.is_connected() &&
-      Date.now() - stats_store.get_cache().timestamp < LIVE_RECONCILE_MS
-    ) {
-      return;
+let background_reconcile_users = 0;
+let background_reconcile_timer: ReturnType<typeof setInterval> | null = null;
+
+function reconcile_in_background(): void {
+  if (document.visibilityState !== "visible") return;
+  if (
+    sync_client.is_connected() &&
+    Date.now() - stats_store.get_cache().timestamp < LIVE_RECONCILE_MS
+  ) {
+    return;
+  }
+  if (has_passphrase_in_memory() && stats_store.is_stale()) {
+    void stats_store.fetch(false);
+  }
+}
+
+export function hold_background_reconcile(): () => void {
+  background_reconcile_users += 1;
+  background_reconcile_timer ??= setInterval(
+    reconcile_in_background,
+    BACKGROUND_RECONCILE_MS / 2,
+  );
+
+  return () => {
+    background_reconcile_users -= 1;
+
+    if (background_reconcile_users === 0 && background_reconcile_timer) {
+      clearInterval(background_reconcile_timer);
+      background_reconcile_timer = null;
     }
-    if (has_passphrase_in_memory() && stats_store.is_stale()) {
-      void stats_store.fetch(false);
-    }
-  }, BACKGROUND_RECONCILE_MS / 2);
+  };
 }
 
 export function should_reconcile_on_item_update(
@@ -833,6 +852,8 @@ export function use_mail_stats(): UseMailStatsReturn {
     stats_store.invalidate();
     stats_store.fetch(true);
   }, []);
+
+  useEffect(() => hold_background_reconcile(), []);
 
   useEffect(() => {
     mounted_ref.current = true;

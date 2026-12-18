@@ -91,7 +91,16 @@ const PRESETS: Record<string, ProviderPreset> = {
   },
 };
 
-export function get_provider_preset(email: string): ProviderPreset | null {
+export type ProviderHint = "google";
+
+const HINT_PRESETS: Record<ProviderHint, ProviderPreset> = {
+  google: PRESETS["gmail.com"],
+};
+
+export function get_provider_preset(
+  email: string,
+  hint?: ProviderHint | null,
+): ProviderPreset | null {
   const at = email.lastIndexOf("@");
 
   if (at === -1) return null;
@@ -101,7 +110,9 @@ export function get_provider_preset(email: string): ProviderPreset | null {
     .trim()
     .toLowerCase();
 
-  return PRESETS[domain] ?? null;
+  if (domain === "") return null;
+
+  return PRESETS[domain] ?? (hint ? HINT_PRESETS[hint] : null);
 }
 
 export function is_preset_host(host: string): boolean {

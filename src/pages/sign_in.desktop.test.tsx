@@ -221,30 +221,16 @@ describe("SignInPage on the desktop app", () => {
     expect(container!.querySelector("input")).not.toBeNull();
   });
 
-  it("draws the Aster Mail mark from sized webp sets for each theme", async () => {
+  it("draws one centered Aster wordmark for both themes", async () => {
     tauri_state.enabled = false;
     await render_page();
 
-    const logos = Array.from(
-      container!.querySelectorAll('img[alt="common.aster_mail"]'),
-    );
+    const logos = Array.from(container!.querySelectorAll('img[alt="Aster"]'));
 
-    expect(logos).toHaveLength(2);
-
-    for (const [logo, theme] of logos.map(
-      (logo, index) => [logo, index === 0 ? "light" : "dark"] as const,
-    )) {
-      expect(logo.getAttribute("src")).toBe(
-        `/aster_mail_logo_${theme}_84.webp`,
-      );
-      expect(logo.getAttribute("srcset")).toBe(
-        `/aster_mail_logo_${theme}_28.webp 1x, /aster_mail_logo_${theme}_56.webp 2x, /aster_mail_logo_${theme}_84.webp 3x`,
-      );
-      expect(logo.getAttribute("width")).toBe("139");
-      expect(logo.getAttribute("height")).toBe("28");
-    }
-    expect(logos[0].className).toContain("dark:hidden");
-    expect(logos[1].className).toContain("dark:block");
+    expect(logos).toHaveLength(1);
+    expect(logos[0].getAttribute("src")).toBe("/text_logo.png");
+    expect(logos[0].className).toContain("self-center");
+    expect(container!.querySelector('img[alt="common.aster_mail"]')).toBeNull();
   });
 
   it("signs a fresh desktop session in and remembers the device id", async () => {

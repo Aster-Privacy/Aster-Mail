@@ -92,7 +92,7 @@ describe("payment_past_due_state", () => {
     expect(state.confirm_pay_url).toBeNull();
   });
 
-  it("skips the approval banner when the plan is set to cancel", () => {
+  it("keeps the approval banner when the plan is set to cancel", () => {
     const state = payment_past_due_state(
       subscription({
         payment_action_required: true,
@@ -101,6 +101,61 @@ describe("payment_past_due_state", () => {
       NOW,
     );
 
-    expect(state.confirm_pay_url).toBeNull();
+    expect(state.confirm_pay_url).toBe(
+      "https://invoice.stripe.com/i/acct_1/test_abc",
+    );
+  });
+
+  it("shows the past due banner with a pay link when the plan is set to cancel", () => {
+    const state = payment_past_due_state(
+      subscription({
+        status: "past_due",
+        cancel_at_period_end: true,
+        payment_failed_at: "2026-12-01T00:00:00Z",
+        grace_period_end: "2026-12-18T00:00:00Z",
+      }),
+      NOW,
+    );
+
+    expect(state.is_past_due).toBe(true);
+    expect(state.plan_name).toBe("Star");
+    expect(state.days_left).toBe(9);
+    expect(state.pay_url).toBe("https://invoice.stripe.com/i/acct_1/test_abc");
+  });
+
+  it("treats an unpaid subscription as past due", () => {
+    const state = payment_past_due_state(
+      subscription({ status: "unpaid" }),
+      NOW,
+    );
+
+    expect(state.is_past_due).toBe(true);
+    expect(state.days_left).toBeNull();
+  });
+
+  it("drops a pay link that is not a hosted invoice", () => {
+    const state = payment_past_due_state(
+      subscription({
+        status: "past_due",
+        pay_url: "https://example.com/pay",
+      }),
+      NOW,
+    );
+
+    expect(state.is_past_due).toBe(true);
+    expect(state.pay_url).toBeNull();
+  });
+
+  it("stops once the grace period has ended", () => {
+    const state = payment_past_due_state(
+      subscription({
+        status: "past_due",
+        grace_period_end: "2026-12-08T00:00:00Z",
+      }),
+      NOW,
+    );
+
+    expect(state.is_past_due).toBe(false);
+    expect(state.pay_url).toBeNull();
   });
 });

@@ -67,7 +67,7 @@ interface SnoozedEmailListState {
 
 interface UseSnoozedEmailsReturn {
   state: SnoozedEmailListState;
-  fetch_snoozed: () => Promise<void>;
+  fetch_snoozed: () => Promise<boolean | undefined>;
   unsnooze: (mail_item_id: string) => Promise<void>;
   refresh: () => void;
 }
@@ -206,11 +206,11 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
     total: 0,
   });
 
-  const fetch_snoozed = useCallback(async () => {
+  const fetch_snoozed = useCallback(async (): Promise<boolean | undefined> => {
     if (!user) {
       set_state((prev) => ({ ...prev, has_loaded: true }));
 
-      return;
+      return undefined;
     }
 
     const seq = ++fetch_seq_ref.current;
@@ -232,7 +232,7 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
           }));
         }
 
-        return;
+        return is_current() ? false : undefined;
       }
 
       if (!snoozed_response.data || snoozed_response.data.length === 0) {
@@ -247,7 +247,7 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
           });
         }
 
-        return;
+        return is_current() ? true : undefined;
       }
 
       const snoozed_items = snoozed_response.data;
@@ -278,7 +278,7 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
           }));
         }
 
-        return;
+        return is_current() ? false : undefined;
       }
 
       const snoozed_map = new Map(
@@ -382,6 +382,8 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
           total: visible_emails.length,
         });
       }
+
+      return is_current() ? true : undefined;
     } catch (err) {
       if (is_current()) {
         set_state((prev) => ({
@@ -394,6 +396,8 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
               : t("common.failed_to_load_snoozed_emails"),
         }));
       }
+
+      return is_current() ? false : undefined;
     }
   }, [user, preferences.date_format, preferences.time_format, t]);
 

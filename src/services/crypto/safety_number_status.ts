@@ -36,6 +36,7 @@ import { compute_safety_number, hex_fingerprint_bytes } from "./safety_number";
 import { get_vault_from_memory } from "./memory_key_store";
 import { held_public_key_armored } from "./ensure_pgp_key_published";
 import { is_pinned_identity_bound_to_owner } from "./safety_number_binding";
+import { vouch_owner_pin_in_lock } from "./owner_pin_order";
 import { note_hand_verified_pin_in_lock } from "./sender_history_source";
 
 import { api_client } from "@/services/api/client";
@@ -282,6 +283,7 @@ export async function mark_safety_number_verified(
         contact_fingerprint: view.contact_fingerprint,
         verified_at: Date.now(),
       } satisfies StoredVerification);
+      await vouch_owner_pin_in_lock(slot, view.contact_fingerprint);
       await note_hand_verified_pin_in_lock(view.email, slot).catch(
         () => undefined,
       );

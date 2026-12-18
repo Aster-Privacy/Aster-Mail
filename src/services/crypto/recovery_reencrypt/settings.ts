@@ -31,6 +31,8 @@ import { re_encrypt_collection } from "./key_helpers";
 import {
   block_sender,
   bulk_unblock_senders_by_tokens,
+  parse_block_mode,
+  type BlockMode,
 } from "@/services/api/blocked_senders";
 import {
   allow_sender,
@@ -104,7 +106,7 @@ export async function re_encrypt_blocked_senders(
   const decrypted: Array<{
     email: string;
     name?: string;
-    action: string;
+    mode: BlockMode;
     is_domain: boolean;
   }> = [];
 
@@ -124,7 +126,7 @@ export async function re_encrypt_blocked_senders(
       decrypted.push({
         email: parsed.email,
         name: parsed.name,
-        action: item.action,
+        mode: parse_block_mode(item),
         is_domain: item.is_domain,
       });
     } catch {
@@ -144,14 +146,14 @@ export async function re_encrypt_blocked_senders(
   if (!unblocked || unblocked.error) ok = false;
 
   for (const item of decrypted) {
-    await block_sender(
+    const result = await block_sender(
       item.email,
       item.name,
-      item.action as "spam" | "delete",
+      item.mode,
       item.is_domain,
-    ).catch(() => {
-      ok = false;
-    });
+    ).catch(() => null);
+
+    if (!result || result.error) ok = false;
   }
 
   return ok;

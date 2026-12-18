@@ -36,6 +36,7 @@ import {
 import { Checkbox } from "@aster/ui";
 
 import {
+  FORWARDED_VIA_LABEL_CLASS,
   InboxEmailListItemProps,
   MAIL_ROW_LAYOUT,
   RowActionButton,
@@ -69,6 +70,7 @@ import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { OfficialBadge } from "@/components/email/official_badge";
 import { BadgeChip } from "@/components/ui/badge_chip";
 import { use_peer_profile } from "@/hooks/use_peer_profile";
+import { use_contact_photo } from "@/hooks/use_contact_photo";
 import {
   trusted_sender_name,
   use_sender_trust,
@@ -101,7 +103,9 @@ import {
 } from "@/hooks/use_alias_delivery";
 import { use_preferences } from "@/contexts/preferences_context";
 import {
+  is_outgoing_row,
   is_outgoing_view,
+  list_row_avatar_url,
   outgoing_profile_email,
   outgoing_recipient_names,
   resolve_list_display_name,
@@ -122,6 +126,7 @@ import { use_unavailable_retry } from "@/components/email/use_unavailable_retry"
 import { is_list_email_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import { resolve_mail_location } from "@/lib/system_move_targets";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 export const InboxEmailListItem = memo(
   forwardRef<HTMLDivElement, InboxEmailListItemProps>(
@@ -176,14 +181,17 @@ export const InboxEmailListItem = memo(
       const in_scoped_collection_view =
         (current_view ?? "").startsWith("folder-") ||
         (current_view ?? "").startsWith("tag-");
+      const outgoing_row = is_outgoing_row(current_view, email.item_type);
       const outgoing_names = outgoing_recipient_names(
         current_view,
         email.recipient_names,
+        email.item_type,
       );
       const profile_target_email = outgoing_profile_email(
         current_view,
         email.recipient_addresses,
         email.sender_email,
+        email.item_type,
       );
       const peer_profile = use_peer_profile(
         is_system_address(profile_target_email) ? null : profile_target_email,
@@ -205,6 +213,11 @@ export const InboxEmailListItem = memo(
       const sender_trust =
         outgoing_names || email.is_outgoing ? null : evaluated_trust;
       const marks_hidden = sender_trust?.show_identity_marks === false;
+      const system_contact_photo = use_contact_photo(
+        is_system_email(email) && !preferences.low_network_mode
+          ? show_sender_email
+          : null,
+      );
       const list_sender_name = trusted_sender_name(
         sender_trust,
         raw_list_name,
@@ -551,7 +564,7 @@ export const InboxEmailListItem = memo(
                     email.is_selected && "opacity-0",
                   )}
                 >
-                  {is_system_email(email) ? (
+                  {is_system_email(email) && !system_contact_photo ? (
                     <img
                       alt={t("common.aster_mail")}
                       className={cn(
@@ -569,7 +582,11 @@ export const InboxEmailListItem = memo(
                       image_url={
                         marks_hidden
                           ? undefined
-                          : (peer_profile?.profile_picture ?? email.avatar_url)
+                          : list_row_avatar_url({
+                              is_outgoing: outgoing_row,
+                              peer_picture: peer_profile?.profile_picture,
+                              sender_avatar_url: email.avatar_url,
+                            })
                       }
                       name={list_sender_name}
                       plain={marks_hidden}
@@ -580,7 +597,9 @@ export const InboxEmailListItem = memo(
                         )
                       }
                       size={compact_rows ? "sm_compact" : "sm"}
-                      use_domain_logo={show_profile_pictures && !email.is_spam}
+                      use_domain_logo={
+                        show_profile_pictures && sender_logo_auth_ok(email)
+                      }
                     />
                   )}
                 </div>
@@ -646,8 +665,13 @@ export const InboxEmailListItem = memo(
 
               {via_domain && (
                 <span
-                  className="flex-shrink-0 truncate text-[13px] font-normal text-txt-muted"
+                  className={cn(
+                    FORWARDED_VIA_LABEL_CLASS,
+                    "text-[13px] font-normal text-txt-muted",
+                  )}
+                  data-testid="row-forwarded-via"
                   dir="auto"
+                  title={t("mail.forwarded_via", { address: via_domain })}
                 >
                   {t("mail.forwarded_via", { address: via_domain })}
                 </span>
@@ -869,7 +893,7 @@ export const InboxEmailListItem = memo(
                 </div>
               )}
 
-              {email.has_attachment && listed_attachments?.length !== 0 && (
+              {email.has_attachment && (
                 <span
                   aria-label={t("mail.has_attachments")}
                   className={cn(

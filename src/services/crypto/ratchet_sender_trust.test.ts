@@ -63,6 +63,29 @@ vi.mock(
   }),
 );
 
+vi.mock("@/services/crypto/vault_cas_write", async (import_original) => {
+  const original =
+    await import_original<typeof import("@/services/crypto/vault_cas_write")>();
+  const other_fields = (vault: unknown) =>
+    JSON.stringify({ ...(vault as object), bootstrap_seen: null });
+
+  return {
+    ...original,
+    write_vault_merged: vi.fn(
+      async (request: Parameters<typeof original.write_vault_merged>[0]) => {
+        if (!h.vault || other_fields(request.next) !== other_fields(request.base)) {
+          return original.write_vault_merged(request);
+        }
+
+        (h.vault as Record<string, unknown>).bootstrap_seen =
+          request.next.bootstrap_seen;
+
+        return { status: "written" as const, vault: request.next };
+      },
+    ),
+  };
+});
+
 vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_cleared: () => () => {},
   on_vault_stored: () => () => {},
@@ -71,6 +94,11 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
     h.vault
       ? {
           data_kek: Buffer.from(new Uint8Array(32).fill(7)).toString("base64"),
+          bootstrap_seen: {
+            v: 2,
+            s: btoa(String.fromCharCode(...new Uint8Array(32).fill(3))),
+            e: "",
+          },
           ...(h.vault as object),
         }
       : null,
@@ -110,6 +138,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
+  get_authenticated_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_plaintext: vi.fn(
     async (key: string) => h.cache.get(key)?.plaintext ?? null,
   ),
@@ -208,6 +237,7 @@ import {
   parse_ratchet_envelope,
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
+import { flush_bootstrap_replay } from "@/services/crypto/bootstrap_replay_sync";
 import {
   authenticate_sender_identity,
   clear_sender_identity_authentication_cache,
@@ -284,6 +314,18 @@ function restore(state: Map<string, unknown>) {
   }
 }
 
+function store_handshake_version(
+  state: Map<string, unknown>,
+  version: number,
+): void {
+  const before = JSON.stringify([...state]);
+  const after = before.replace(/"x3dh_seen":\d+/g, `"x3dh_seen":${version}`);
+
+  expect(after).not.toBe(before);
+
+  for (const [key, value] of JSON.parse(after)) state.set(key, value);
+}
+
 async function send(body: string, sender_vault: EncryptedVault) {
   h.vault = sender_vault;
 
@@ -309,13 +351,17 @@ async function receive(
 ) {
   h.vault = receiver_vault;
 
-  return decrypt_ratchet_message(
+  const result = await decrypt_ratchet_message(
     RECIPIENT,
     SENDER,
     parse_ratchet_envelope(envelope_json)!,
     receiver_vault,
     message_id,
   );
+
+  await flush_bootstrap_replay();
+
+  return result;
 }
 
 async function reply(body: string, receiver_vault: EncryptedVault) {
@@ -343,13 +389,17 @@ async function read_reply(
 ) {
   h.vault = sender_vault;
 
-  return decrypt_ratchet_message(
+  const result = await decrypt_ratchet_message(
     SENDER,
     RECIPIENT,
     parse_ratchet_envelope(envelope_json)!,
     sender_vault,
     message_id,
   );
+
+  await flush_bootstrap_replay();
+
+  return result;
 }
 
 describe("sender trust for ratchet mail", () => {
@@ -439,6 +489,7 @@ describe("sender trust for ratchet mail", () => {
     setup: (vaults: {
       receiver_vault: EncryptedVault;
       sender_vault: EncryptedVault;
+      receiver_store: Map<string, unknown>;
     }) => void = () => {},
     sender_extra: Record<string, unknown> = {},
     confirmed = false,
@@ -679,13 +730,25 @@ describe("sender trust for ratchet mail", () => {
   it("shows an older handshake from a confirmed identity as unverified", async () => {
     const result = await fresh_bootstrap(
       "older handshake",
-      () => {},
-      { x3dh_max_version: 3 },
+      ({ receiver_store }) => store_handshake_version(receiver_store, 5),
+      {},
       true,
     );
 
     expect(result.status).toBe("unverified");
     expect(result.trusted).toBe(false);
+  });
+
+  it("keeps a confirmed sender verified when only an unsigned number was higher", async () => {
+    const result = await fresh_bootstrap(
+      "older handshake",
+      () => {},
+      { x3dh_max_version: 3 },
+      true,
+    );
+
+    expect(result.status).toBe("verified");
+    expect(result.trusted).toBe(true);
   });
 
   it("shows a classical bootstrap from a post-quantum peer as unverified", async () => {
@@ -732,8 +795,8 @@ describe("sender trust for ratchet mail", () => {
   it("shows a bootstrap below the remembered handshake version as unverified", async () => {
     const result = await fresh_bootstrap(
       "older handshake",
-      () => {},
-      { x3dh_max_version: 3 },
+      ({ receiver_store }) => store_handshake_version(receiver_store, 3),
+      {},
     );
 
     expect(result.status).toBe("unverified");

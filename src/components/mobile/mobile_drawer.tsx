@@ -40,6 +40,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { has_sibling_named, use_folders } from "@/hooks/use_folders";
 import { use_tags } from "@/hooks/use_tags";
 import { use_mail_stats } from "@/hooks/use_mail_stats";
+import { use_spam_unread_count } from "@/hooks/use_spam_unread_count";
 import { DEFAULT_PICKER_COLOR } from "@/lib/color_wheel";
 import { use_sidebar_aliases } from "@/hooks/use_sidebar_aliases";
 import {
@@ -122,6 +123,7 @@ export const MobileDrawer = memo(function MobileDrawer({
     refresh: refresh_aliases,
   } = use_sidebar_aliases();
   const { stats } = use_mail_stats();
+  const spam_unread = use_spam_unread_count(stats.spam);
 
   const [show_account_menu, set_show_account_menu] = useState(false);
   const [show_create_folder, set_show_create_folder] = useState(false);
@@ -654,6 +656,7 @@ export const MobileDrawer = memo(function MobileDrawer({
             on_retry_folders={() => void refresh_folders()}
             on_retry_tags={() => void refresh_tags()}
             on_toggle_lock={handle_toggle_lock}
+            spam_unread={spam_unread}
             stats={stats}
             tag_counts={tag_counts}
             tags={tags}

@@ -49,7 +49,7 @@ export function AttachmentCard({
   on_download: (e: React.MouseEvent) => void;
 }) {
   const { t } = use_i18n();
-  const is_pdf = is_previewable_pdf(att.content_type);
+  const is_pdf = is_previewable_pdf(att.content_type, att.filename);
   const has_preview =
     (is_previewable_image(att.content_type) || is_pdf) && att.preview_url;
   const color = get_type_color(att.content_type);

@@ -43,9 +43,25 @@ import {
   split_ratchet_state_payload,
   type RatchetStateHeader,
 } from "./ratchet_state_container";
-import { raise_sync_counter, read_sync_counter } from "./ratchet_sync_counter";
-import { raise_sync_floor, read_sync_floor } from "./ratchet_sync_floor";
+import {
+  is_lookup_unsettled,
+  RatchetLookupUnavailableError,
+} from "./ratchet_lookup_outcome";
+import {
+  raise_sync_counter,
+  read_known_sync_counter,
+  read_sync_counter,
+} from "./ratchet_sync_counter";
+import {
+  note_sync_floor_origin,
+  raise_sync_floor,
+  read_known_sync_floor,
+  read_sync_floor,
+} from "./ratchet_sync_floor";
 import { RATCHET_SYNC_SEALED_PREFIX } from "./storage_key_names";
+import { account_write_epoch } from "./account_write_gate";
+import { get_vault_owner_id } from "./memory_key_store";
+import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
 import {
   ratchet_sync_writes_bound,
   vault_requires_bound_state,
@@ -63,6 +79,37 @@ import { trim_map_to_size } from "@/lib/bounded_map";
 const API_BASE = "/crypto/v1/ratchet";
 
 const NOT_FOUND_TTL_MS = 5 * 60 * 1000;
+
+export class RatchetStateLookupUnavailableError extends RatchetLookupUnavailableError {
+  constructor() {
+    super();
+    this.name = "RatchetStateLookupUnavailableError";
+  }
+}
+
+export class RatchetStateUnconfirmedError extends RatchetStateLookupUnavailableError {
+  constructor() {
+    super();
+    this.name = "RatchetStateUnconfirmedError";
+  }
+}
+
+export class RatchetStateMissingError extends RatchetStateUnconfirmedError {
+  constructor() {
+    super();
+    this.name = "RatchetStateMissingError";
+  }
+}
+
+export class RatchetStateRefusedError extends Error {
+  readonly own_pending_write: boolean;
+
+  constructor(kind: string, own_pending_write: boolean) {
+    super(`Synced ratchet state refused: ${kind}`);
+    this.name = "RatchetStateRefusedError";
+    this.own_pending_write = own_pending_write;
+  }
+}
 
 export class RatchetStateUnreadableError extends Error {
   constructor() {
@@ -97,6 +144,13 @@ export class RatchetStateRetiredKeyError extends Error {
   constructor() {
     super("Synced ratchet state refused: retired key");
     this.name = "RatchetStateRetiredKeyError";
+  }
+}
+
+export class RatchetStateLegacyCopyError extends Error {
+  constructor() {
+    super("Synced ratchet state refused: legacy_after_bound");
+    this.name = "RatchetStateLegacyCopyError";
   }
 }
 
@@ -359,7 +413,7 @@ async function open_state_from_server(
   throw new RatchetStateUnreadableError();
 }
 
-interface ServerStateRead {
+export interface ServerStateRead {
   state: SerializedState;
   versioned: boolean;
 }
@@ -435,11 +489,24 @@ async function read_server_state_record(
   );
 
   if (decoded.kind !== "accepted") {
-    throw new Error(`Synced ratchet state refused: ${decoded.kind}`);
+    const own_pending_write =
+      merging &&
+      decoded.kind === "rolled_back" &&
+      sealed > confirmed &&
+      decode_ratchet_state_container(
+        plaintext,
+        conversation_id,
+        confirmed,
+        opened_bound,
+        established,
+        !opened_bound,
+      ).kind === "accepted";
+
+    throw new RatchetStateRefusedError(decoded.kind, own_pending_write);
   }
 
   if (!header && vault_requires_bound_state()) {
-    throw new Error("Synced ratchet state refused: legacy_after_bound");
+    throw new RatchetStateLegacyCopyError();
   }
 
   if (header) bound_server_copies.add(conversation_id);
@@ -454,7 +521,11 @@ async function read_server_state_record(
   const versioned = decoded.sync_version !== null;
 
   if (versioned || !established) {
-    await raise_sync_floor(conversation_id, decoded.sync_version ?? 1);
+    await raise_sync_floor(
+      conversation_id,
+      decoded.sync_version ?? 1,
+      sync_key,
+    );
   }
 
   return { state: decoded.state, versioned };
@@ -468,10 +539,20 @@ async function has_local_state(conversation_id: string): Promise<boolean> {
   }
 }
 
+function sealing_owner(): string | null {
+  try {
+    return get_vault_owner_id();
+  } catch {
+    return null;
+  }
+}
+
 async function seal_state_for_server(
   ratchet: DoubleRatchet,
   sync_key: RatchetSyncKey,
 ): Promise<EncryptedStatePayload & { sync_version: number }> {
+  const since = account_write_epoch();
+  const owner = sealing_owner();
   const conversation_id = ratchet.get_conversation_id();
   const sync_version = next_sync_version(
     Math.max(
@@ -496,9 +577,17 @@ async function seal_state_for_server(
     RATCHET_SYNC_SEALED_PREFIX,
     conversation_id,
     sync_version,
+    since,
+    owner,
   );
 
   return { ...sealed, sync_version };
+}
+
+const handed_off_syncs = new WeakSet<DoubleRatchet>();
+
+export function hand_off_sync(ratchet: DoubleRatchet): void {
+  handed_off_syncs.add(ratchet);
 }
 
 const sync_locks = new Map<string, Promise<number>>();
@@ -660,7 +749,11 @@ async function do_sync(
             response.data.state_version,
           );
           not_found_cache.delete(conversation_id);
-          await raise_sync_floor(conversation_id, sealed.sync_version);
+          await raise_sync_floor(
+            conversation_id,
+            sealed.sync_version,
+            encryption_key,
+          );
 
           return response.data.state_version;
         }
@@ -694,7 +787,11 @@ async function do_sync(
         conversation_id,
         put_response.data.state_version,
       );
-      await raise_sync_floor(conversation_id, sealed.sync_version);
+      await raise_sync_floor(
+        conversation_id,
+        sealed.sync_version,
+        encryption_key,
+      );
 
       return put_response.data.state_version;
     }
@@ -730,6 +827,11 @@ export async function sync_ratchet_to_server(
   server_version?: number,
 ): Promise<number> {
   const conversation_id = ratchet.get_conversation_id();
+
+  if (handed_off_syncs.has(ratchet)) {
+    return known_server_versions.get(conversation_id) ?? 0;
+  }
+
   const pending = sync_locks.get(conversation_id);
 
   const run = (async () => {
@@ -785,6 +887,10 @@ async function fetch_server_state_record(
   }
 
   if (response.error || !response.data) {
+    if (is_lookup_unsettled(response)) {
+      throw new RatchetStateLookupUnavailableError();
+    }
+
     throw new Error(response.error || "Failed to load ratchet state");
   }
 
@@ -848,6 +954,132 @@ export async function load_ratchet_for_merge(
     encryption_key,
     conversation_id,
   );
+}
+
+async function read_send_evidence(
+  conversation_id: string,
+): Promise<{ floor: number; sealed: number }> {
+  try {
+    return {
+      floor: await read_known_sync_floor(conversation_id),
+      sealed: await read_known_sync_counter(
+        RATCHET_SYNC_SEALED_PREFIX,
+        conversation_id,
+      ),
+    };
+  } catch {
+    throw new RatchetStateUnconfirmedError();
+  }
+}
+
+export async function read_send_evidence_floor(
+  conversation_id: string,
+): Promise<number> {
+  const { floor, sealed } = await read_send_evidence(conversation_id);
+
+  return Math.max(floor, sealed);
+}
+
+export async function confirm_server_state_for_send(
+  conversation_id: string,
+  encryption_key: RatchetSyncKey,
+  ratchet: DoubleRatchet,
+): Promise<ServerStateRead | null> {
+  const { floor, sealed } = await read_send_evidence(conversation_id);
+
+  if (floor === 0) {
+    return read_unconfirmed_conversation(
+      conversation_id,
+      encryption_key,
+      ratchet,
+      sealed === 0,
+    );
+  }
+
+  not_found_cache.delete(conversation_id);
+
+  let read: ServerStateRead | null;
+
+  try {
+    read = await load_ratchet_for_merge(conversation_id, encryption_key);
+  } catch (error) {
+    return settle_confirm_error(error, ratchet, encryption_key);
+  }
+
+  if (!read) throw new RatchetStateMissingError();
+
+  return read;
+}
+
+async function settle_confirm_error(
+  error: unknown,
+  ratchet: DoubleRatchet,
+  encryption_key: RatchetSyncKey,
+): Promise<ServerStateRead | null> {
+  if (error instanceof RatchetLookupUnavailableError) throw error;
+  if (error instanceof RatchetStateLegacyCopyError) return null;
+  if (
+    error instanceof RatchetStateRetiredKeyError ||
+    (error instanceof RatchetStateRefusedError && error.own_pending_write)
+  ) {
+    return reupload_before_send(ratchet, encryption_key);
+  }
+
+  throw new RatchetStateUnconfirmedError();
+}
+
+const UNCONFIRMED_LOOKUP_RETRY_DELAYS_MS = [250, 750];
+
+async function read_unconfirmed_conversation(
+  conversation_id: string,
+  encryption_key: RatchetSyncKey,
+  ratchet: DoubleRatchet,
+  never_uploaded: boolean,
+): Promise<ServerStateRead | null> {
+  if (!never_uploaded) not_found_cache.delete(conversation_id);
+
+  for (const delay of [...UNCONFIRMED_LOOKUP_RETRY_DELAYS_MS, null]) {
+    try {
+      return await load_ratchet_for_merge(conversation_id, encryption_key);
+    } catch (error) {
+      if (!(error instanceof RatchetLookupUnavailableError)) {
+        if (never_uploaded) return null;
+
+        return settle_confirm_error(error, ratchet, encryption_key);
+      }
+      if (delay === null) {
+        if (never_uploaded) return null;
+        throw error;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+
+  return null;
+}
+
+export async function confirm_without_sync_key(
+  conversation_id: string,
+): Promise<null> {
+  if ((await read_send_evidence_floor(conversation_id)) > 0) {
+    throw new RatchetStateUnconfirmedError();
+  }
+
+  return null;
+}
+
+async function reupload_before_send(
+  ratchet: DoubleRatchet,
+  encryption_key: RatchetSyncKey,
+): Promise<ServerStateRead> {
+  try {
+    await sync_ratchet_to_server(ratchet, encryption_key);
+  } catch {
+    throw new RatchetStateUnconfirmedError();
+  }
+
+  return { state: await ratchet.serialize(), versioned: true };
 }
 
 async function load_listed_ratchet_state(
@@ -935,6 +1167,67 @@ interface SyncResult {
   errors: Array<{ conversation_id: string; error: string }>;
 }
 
+async function sync_one_conversation(
+  conversation_id: string,
+  server_info: ListedRatchetState | undefined,
+  encryption_key: RatchetSyncKey,
+  result: SyncResult,
+): Promise<void> {
+  const local_ratchet = await load_ratchet_state(conversation_id);
+
+  if (!local_ratchet) {
+    if (!server_info) return;
+
+    const loaded = await load_listed_ratchet_state(server_info, encryption_key);
+
+    if (loaded) {
+      loaded.ratchet.mark_synced();
+      await save_ratchet_state(loaded.ratchet);
+      result.synced.push(conversation_id);
+    }
+
+    return;
+  }
+
+  if (!server_info) {
+    await sync_ratchet_to_server(local_ratchet, encryption_key);
+    local_ratchet.mark_synced();
+    await save_ratchet_state(local_ratchet);
+    result.synced.push(conversation_id);
+  } else if (local_ratchet.is_dirty_since_sync()) {
+    try {
+      if (server_info.encrypted_state && server_info.state_nonce) {
+        await absorb_or_refuse_overwrite(local_ratchet, encryption_key, {
+          encrypted_state: server_info.encrypted_state,
+          state_nonce: server_info.state_nonce,
+        });
+      }
+      await sync_ratchet_to_server(
+        local_ratchet,
+        encryption_key,
+        server_info.version,
+      );
+      local_ratchet.mark_synced();
+      await save_ratchet_state(local_ratchet);
+      result.synced.push(conversation_id);
+    } catch {
+      result.conflicts.push(conversation_id);
+    }
+  } else if (server_info.version > local_ratchet.get_state_version()) {
+    const absorbed = await absorb_listed_into_local(
+      local_ratchet,
+      server_info,
+      encryption_key,
+    );
+
+    if (absorbed) {
+      absorbed.mark_synced();
+      await save_ratchet_state(absorbed);
+      result.synced.push(conversation_id);
+    }
+  }
+}
+
 export async function sync_all_ratchet_states(
   encryption_key: RatchetSyncKey,
 ): Promise<SyncResult> {
@@ -949,81 +1242,20 @@ export async function sync_all_ratchet_states(
     const local_states = await import("./ratchet_state_store").then((m) =>
       m.list_ratchet_conversations(),
     );
+    const conversation_ids = [
+      ...new Set([...local_states, ...server_map.keys()]),
+    ];
 
-    for (const conversation_id of local_states) {
+    for (const conversation_id of conversation_ids) {
       try {
-        const local_ratchet = await load_ratchet_state(conversation_id);
-
-        if (!local_ratchet) continue;
-
-        const server_info = server_map.get(conversation_id);
-
-        if (!server_info) {
-          await sync_ratchet_to_server(local_ratchet, encryption_key);
-          local_ratchet.mark_synced();
-          await save_ratchet_state(local_ratchet);
-          result.synced.push(conversation_id);
-        } else if (local_ratchet.is_dirty_since_sync()) {
-          try {
-            if (server_info.encrypted_state && server_info.state_nonce) {
-              await absorb_or_refuse_overwrite(local_ratchet, encryption_key, {
-                encrypted_state: server_info.encrypted_state,
-                state_nonce: server_info.state_nonce,
-              });
-            }
-            await sync_ratchet_to_server(
-              local_ratchet,
-              encryption_key,
-              server_info.version,
-            );
-            local_ratchet.mark_synced();
-            await save_ratchet_state(local_ratchet);
-            result.synced.push(conversation_id);
-          } catch {
-            result.conflicts.push(conversation_id);
-          }
-        } else if (server_info.version > local_ratchet.get_state_version()) {
-          try {
-            const absorbed = await absorb_listed_into_local(
-              local_ratchet,
-              server_info,
-              encryption_key,
-            );
-
-            if (absorbed) {
-              absorbed.mark_synced();
-              await save_ratchet_state(absorbed);
-              result.synced.push(conversation_id);
-            }
-          } catch (e) {
-            result.errors.push({
-              conversation_id,
-              error: user_facing_error(e, "Unknown error"),
-            });
-          }
-        }
-
-        server_map.delete(conversation_id);
-      } catch (e) {
-        result.errors.push({
-          conversation_id,
-          error: user_facing_error(e, "Unknown error"),
-        });
-      }
-    }
-
-    for (const [conversation_id, server_info] of server_map) {
-      try {
-        const loaded = await load_listed_ratchet_state(
-          server_info,
-          encryption_key,
+        await run_serialized_for_conversation(conversation_id, () =>
+          sync_one_conversation(
+            conversation_id,
+            server_map.get(conversation_id),
+            encryption_key,
+            result,
+          ),
         );
-
-        if (loaded) {
-          loaded.ratchet.mark_synced();
-          await save_ratchet_state(loaded.ratchet);
-          result.synced.push(conversation_id);
-        }
       } catch (e) {
         result.errors.push({
           conversation_id,
@@ -1097,9 +1329,9 @@ export async function derive_ratchet_sync_key(
 
   const base = await import_hkdf_base(master_key);
 
-  return {
+  return note_sync_floor_origin({
     state_key: await derive_ratchet_state_key_from_base(base),
     compat_key: await derive_ratchet_encryption_key_from_base(base),
     user_id,
-  };
+  });
 }

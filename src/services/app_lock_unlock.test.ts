@@ -45,6 +45,32 @@ const { MAX_SERVER_FAILURES, b64, from_b64, state } = vi.hoisted(() => ({
     delete_fails: false,
     cleared_lists: [] as string[],
     cleared_images: [] as string[],
+    session_needed: false,
+    session_prompts: 0,
+    session_bytes: [] as Uint8Array[],
+  },
+}));
+
+vi.mock("@/services/crypto/session_password_access", () => ({
+  session_password_needed: () =>
+    state.session_needed && state.memory_passphrase === null,
+  with_session_password: async <T>(
+    run: () => Promise<T>,
+    options: { interactive: boolean },
+  ): Promise<T | null> => {
+    if (!state.session_needed || state.memory_passphrase !== null) return run();
+    if (!options.interactive) return null;
+    state.session_prompts += 1;
+    const bytes = new TextEncoder().encode("account-password");
+
+    state.session_bytes.push(bytes);
+    state.memory_passphrase = new TextDecoder().decode(bytes);
+    try {
+      return await run();
+    } finally {
+      state.memory_passphrase = null;
+      bytes.fill(0);
+    }
   },
 }));
 
@@ -98,6 +124,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
     return state.tag_key;
   },
   get_passphrase_from_memory: () => state.memory_passphrase,
+  get_raw_passphrase_from_memory: () => state.memory_passphrase,
   clear_vault_from_memory: () => {
     state.memory_passphrase = null;
   },
@@ -334,6 +361,9 @@ describe("server-held app lock", { timeout: 30000 }, () => {
     state.delete_fails = false;
     state.cleared_lists = [];
     state.cleared_images = [];
+    state.session_needed = false;
+    state.session_prompts = 0;
+    state.session_bytes = [];
     forget_all_unlocked_locks();
     clear_all_app_lock_data();
     localStorage.clear();
@@ -706,6 +736,44 @@ describe("server-held app lock", { timeout: 30000 }, () => {
 
     await attempt_app_unlock(ACCOUNT, WRONG);
     expect(state.native_seal_records).toHaveLength(0);
+  });
+
+  it("asks for the password once when the lock is turned off with the session secret scoped", async () => {
+    await set_up_wrapped_lock();
+    await attempt_app_unlock(ACCOUNT, REGULAR);
+    state.memory_passphrase = null;
+    state.session_needed = true;
+
+    expect(await convert_to_unwrapped(ACCOUNT)).toBe(true);
+    expect(state.session_prompts).toBe(1);
+    expect(state.unwrapped.get(ACCOUNT)?.passphrase).toBe(PASSPHRASE);
+    expect(state.session_bytes[0].every((value) => value === 0)).toBe(true);
+    expect(state.memory_passphrase).toBeNull();
+  });
+
+  it("asks for the password once when the lock is removed with the session secret scoped", async () => {
+    await set_up_wrapped_lock();
+    state.native_file.set(ACCOUNT, "readable");
+    await attempt_app_unlock(ACCOUNT, REGULAR);
+    state.memory_passphrase = null;
+    state.session_needed = true;
+
+    await remove_app_lock(ACCOUNT);
+
+    expect(state.session_prompts).toBe(1);
+    expect(get_app_lock_config(ACCOUNT)).toBeNull();
+    expect(state.native_file.get(ACCOUNT)).toBe("readable");
+    expect(state.native_restores).toEqual([PASSPHRASE]);
+    expect(state.session_bytes[0].every((value) => value === 0)).toBe(true);
+  });
+
+  it("keeps the old result without a password when the session secret is not scoped", async () => {
+    await set_up_wrapped_lock();
+    await attempt_app_unlock(ACCOUNT, REGULAR);
+    state.memory_passphrase = null;
+
+    expect(await convert_to_unwrapped(ACCOUNT)).toBe(false);
+    expect(state.session_prompts).toBe(0);
   });
 
   it("restores the desktop file when the lock is turned off", async () => {

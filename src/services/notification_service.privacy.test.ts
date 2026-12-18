@@ -75,7 +75,7 @@ function arrival(count_text?: string) {
   return {
     title: "Ada Lovelace",
     body: "Quarterly numbers",
-    icon: "/api/images/v1/favicon/analytical.engine",
+    icon: "/api/images/v2/favicon/analytical.engine",
     tag: "email-4f0c2a8e",
     data: { email_id: "4f0c2a8e" },
     generic: {
@@ -102,7 +102,7 @@ describe("show_notification content modes on the web", () => {
     expect(created[0].title).toBe("Ada Lovelace");
     expect(created[0].options.body).toBe("Quarterly numbers");
     expect(created[0].options.icon).toBe(
-      "/api/images/v1/favicon/analytical.engine",
+      "/api/images/v2/favicon/analytical.engine",
     );
   });
 

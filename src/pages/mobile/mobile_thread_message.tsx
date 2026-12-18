@@ -57,7 +57,11 @@ import {
   move_leading_footer_to_end,
 } from "@/components/email/message_body_parts";
 import { renderable_html_part } from "@/lib/message_markup";
-import { is_aster_trusted_sender, is_system_email } from "@/lib/utils";
+import {
+  has_sender_identity_doubt,
+  is_aster_trusted_sender,
+  is_system_email,
+} from "@/lib/utils";
 import {
   effective_remote_image_mode,
   resolve_remote_content_preferences,
@@ -75,13 +79,20 @@ import {
   download_attachment_by_id,
 } from "@/utils/attachment_download";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
+import { SenderIdentityNotice } from "@/components/email/banners/sender_identity_notice";
 import { SenderTrustBanner } from "@/components/email/banners/sender_trust_banner";
+import { RepeatedDeliveryNotice } from "@/components/email/banners/repeated_delivery_notice";
 import {
   trusted_sender_name,
   use_sender_trust,
 } from "@/hooks/use_sender_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { use_preferences } from "@/contexts/preferences_context";
+import {
+  is_locked_attachment_error,
+  show_locked_attachment_notice,
+} from "@/utils/locked_attachment_notice";
+import { note_attachment_opened } from "@/services/locked_attachment_store";
 import { clip_with_ellipsis } from "@/utils/preview_text";
 import {
   RATCHET_UNDECRYPTABLE_SENTINEL,
@@ -110,6 +121,7 @@ import {
 } from "@/components/email/plain_view";
 import { use_plain_view_override } from "@/components/email/plain_view_store";
 import { ForwardedViaLine } from "@/components/email/shared/forwarded_via_line";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 interface SanitizeJob {
   ready?: SanitizeResult;
@@ -148,7 +160,7 @@ export function MobileThreadMessage(
   props: Parameters<typeof MobileThreadMessageContent>[0],
 ) {
   return (
-    <SenderLogoBoundary allowed={props.message.is_spam !== true}>
+    <SenderLogoBoundary allowed={sender_logo_auth_ok(props.message)}>
       <MobileThreadMessageContent {...props} />
     </SenderLogoBoundary>
   );
@@ -188,6 +200,7 @@ function MobileThreadMessageContent({
 }) {
   const { preferences } = use_preferences();
   const auth = use_auth_safe();
+  const user_id = auth?.user?.id ?? null;
   const account_id = auth?.current_account_id ?? "";
   const [lockdown_active, set_lockdown_active] = useState(() =>
     is_lockdown_enabled(account_id),
@@ -308,7 +321,8 @@ function MobileThreadMessageContent({
     { shown_name: raw_sender_name, shown_email: show_sender_email },
   );
   const sender_trust =
-    message.item_type === "received" && !is_own_message
+    (message.item_type === "received" || has_sender_identity_doubt(message)) &&
+    !is_own_message
       ? evaluated_trust
       : null;
   const marks_hidden = sender_trust?.show_identity_marks === false;
@@ -744,6 +758,8 @@ function MobileThreadMessageContent({
       </div>
 
       <SenderTrustBanner className="mx-4 mb-3" trust={sender_trust} />
+      <RepeatedDeliveryNotice className="mx-4 mb-3" message_id={message.id} />
+      <SenderIdentityNotice className="mx-4 mb-3" message={message} />
 
       <div className={`overflow-hidden ${is_system ? "pt-2 pb-1" : ""}`}>
         {password_protected ? (
@@ -856,8 +872,13 @@ function MobileThreadMessageContent({
 
                 try {
                   await download_attachment_by_id(att.id, message.id);
+                  note_attachment_opened(user_id, att.id);
                 } catch (error) {
-                  show_toast(t(attachment_error_key(error)), "error");
+                  if (is_locked_attachment_error(error)) {
+                    show_locked_attachment_notice(t, user_id, att.id);
+                  } else {
+                    show_toast(t(attachment_error_key(error)), "error");
+                  }
                 } finally {
                   set_downloading_attachment_id(null);
                 }

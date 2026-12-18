@@ -20,7 +20,9 @@
 //
 import type { Attachment } from "@/components/compose/compose_shared_core";
 import type { TranslationKey } from "@/lib/i18n/types";
+import { confirm_unconfirmed_keys } from "@/services/key_trust_consent";
 import { queue_email } from "@/services/send_queue";
+import { find_unconfirmed_recipients } from "@/services/unconfirmed_recipient_keys";
 import type {
   CalendarAttendee,
   CalendarAttendeeResponse,
@@ -60,6 +62,7 @@ export interface SendInvitationsOptions {
   sender?: InviteSender | null;
   sequence: number;
   is_update?: boolean;
+  owner_account_id?: string | null;
   t: Translate;
   language: string;
 }
@@ -70,6 +73,7 @@ export interface SendReplyOptions {
   attendee: ItipParty;
   sender?: InviteSender | null;
   response: CalendarAttendeeResponse;
+  owner_account_id?: string | null;
   t: Translate;
   language: string;
 }
@@ -178,18 +182,37 @@ export function header_safe(value: string): string {
   return value.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, " ").trim();
 }
 
-function send_one(
+async function recipient_key_confirmed(
+  to: string,
+  sender?: InviteSender | null,
+): Promise<boolean> {
+  try {
+    const unconfirmed = await find_unconfirmed_recipients(
+      [to],
+      sender?.email ?? "",
+    );
+
+    return (await confirm_unconfirmed_keys(unconfirmed)) === "trusted";
+  } catch {
+    return false;
+  }
+}
+
+async function send_one(
   to: string,
   subject: string,
   body: string,
   attachment: Attachment,
   sender_display_name?: string,
   sender?: InviteSender | null,
+  owner_account_id?: string | null,
 ): Promise<boolean> {
   const safe_display_name =
     sender_display_name === undefined
       ? undefined
       : header_safe(sender_display_name);
+
+  if (!(await recipient_key_confirmed(header_safe(to), sender))) return false;
 
   return new Promise((resolve) => {
     const id = queue_email(
@@ -202,6 +225,7 @@ function send_one(
         sender_display_name: safe_display_name,
         sender_email: sender?.email,
         sender_alias_hash: sender?.address_hash,
+        owner_account_id,
         on_complete: () => resolve(true),
         on_cancel: () => resolve(false),
         on_error: () => resolve(false),
@@ -295,6 +319,7 @@ export async function send_invitations(
       ics_attachment(ics, method),
       organizer.display_name ?? undefined,
       options.sender,
+      options.owner_account_id,
     );
 
     if (ok) {
@@ -341,5 +366,6 @@ export async function send_reply(options: SendReplyOptions): Promise<boolean> {
     ics_attachment(ics, "REPLY"),
     attendee.display_name ?? undefined,
     options.sender,
+    options.owner_account_id,
   );
 }

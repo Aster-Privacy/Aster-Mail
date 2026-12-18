@@ -48,6 +48,11 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
     h.vault
       ? {
           data_kek: Buffer.from(new Uint8Array(32).fill(7)).toString("base64"),
+          bootstrap_seen: {
+            v: 2,
+            s: btoa(String.fromCharCode(...new Uint8Array(32).fill(3))),
+            e: "",
+          },
           ...(h.vault as object),
         }
       : null,
@@ -76,6 +81,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
+  get_authenticated_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_sender_key: vi.fn(async () => null),
   set_cached_ratchet_plaintext: vi.fn(async () => {}),
@@ -623,7 +629,7 @@ describe("undecryptable-message failure modes", () => {
     }
   });
 
-  it("routes via the fallback when the recovery lane cannot be sealed", async () => {
+  it("fails closed when the recovery lane cannot be sealed after the state advanced", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
 
@@ -635,15 +641,15 @@ describe("undecryptable-message failure modes", () => {
       .mockRejectedValueOnce(new Error("seal failed"));
 
     try {
-      const data = await encrypt_for_ratchet_recipient(
-        SENDER,
-        RECIPIENT,
-        "recipient",
-        "must never ship",
-        sender_vault,
-      );
-
-      expect(data).toBeNull();
+      await expect(
+        encrypt_for_ratchet_recipient(
+          SENDER,
+          RECIPIENT,
+          "recipient",
+          "must never ship",
+          sender_vault,
+        ),
+      ).rejects.toMatchObject({ name: "RatchetSendIncompleteError" });
       expect(seal).toHaveBeenCalledTimes(1);
     } finally {
       seal.mockRestore();
@@ -1016,6 +1022,32 @@ describe("recovery lane trust", () => {
       ),
     ).rejects.toBeInstanceOf(SenderIdentityUnverifiedError);
     expect(get_message_sender_identity("lane-pin-2")).toBe("unverified");
+  });
+
+  it("refuses a mismatched sender before opening its recovery lane", async () => {
+    const { parsed_list, receiver_vault } = await lane_messages([
+      "approve the payment",
+    ]);
+    const original = vi
+      .mocked(authenticate_sender_identity)
+      .getMockImplementation();
+
+    vi.mocked(authenticate_sender_identity).mockResolvedValue("mismatch");
+
+    try {
+      await expect(
+        decrypt_ratchet_message(
+          RECIPIENT,
+          SENDER,
+          parsed_list[0],
+          receiver_vault,
+          "lane-mismatch",
+        ),
+      ).rejects.toBeInstanceOf(SenderIdentityUnverifiedError);
+      expect(get_message_sender_identity("lane-mismatch")).toBe("unverified");
+    } finally {
+      vi.mocked(authenticate_sender_identity).mockImplementation(original!);
+    }
   });
 
   async function as_legacy_lane(
@@ -1536,10 +1568,11 @@ describe("recovery lane trust", () => {
 
     expect(get_cached_ratchet_plaintext).toHaveBeenCalledWith(
       expect.stringContaining("lane-4"),
-      {
+      expect.objectContaining({
         sender: SENDER,
         conversation_id: expect.any(String),
-      },
+      }),
+      { skip_unverified: true },
     );
   });
 

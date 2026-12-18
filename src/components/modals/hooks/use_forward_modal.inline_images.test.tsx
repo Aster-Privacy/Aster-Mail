@@ -249,7 +249,7 @@ vi.mock("@/services/attachment_rejection", () => ({
 }));
 
 vi.mock("@/services/crypto/attachment_crypto", () => ({
-  prepare_external_attachments: () => [],
+  prepare_external_attachments: (attachments: unknown[]) => attachments,
   decrypt_attachment_meta: (encrypted_meta: string) =>
     Promise.resolve(JSON.parse(encrypted_meta)),
   decrypt_attachment_data: (encrypted_data: string) =>
@@ -381,6 +381,46 @@ describe("forwarding a message with images pasted into the body", () => {
     expect(
       mocks.send_forward.mock.calls[0][0].forward_original_mail_id,
     ).toBeUndefined();
+  });
+
+  it("sends pasted images from a connected account as inline parts", async () => {
+    const external = {
+      id: "external_1",
+      email: "me@elsewhere.example",
+      type: "external",
+      is_enabled: true,
+      address_hash: "hash_1",
+    };
+
+    mocks.sender_state.options = [external];
+    mocks.sender_state.resolved = { option: external };
+    mocks.send_via_external_account.mockResolvedValue({ data: {} });
+    await open_forward(embedded_body);
+    await act(async () => {
+      latest.dispatch_recipients({
+        type: "SET",
+        field: "to",
+        emails: ["reader@example.com"],
+      });
+    });
+    await act(async () => {
+      await latest.handle_forward();
+    });
+
+    expect(mocks.send_via_external_account).toHaveBeenCalledTimes(1);
+    const call = mocks.send_via_external_account.mock.calls[0];
+    const body = call[5] as string;
+    const attachments = call[6] as {
+      name: string;
+      content_id?: string;
+      is_inline?: boolean;
+    }[];
+    const inline = attachments.filter((a) => a.is_inline);
+
+    expect(body).not.toContain("data:image");
+    expect(inline).toHaveLength(1);
+    expect(body).toContain(`cid:${inline[0].content_id}`);
+    expect(attachments.map((a) => a.name)).toContain("report.pdf");
   });
 
   it("keeps every file when the quoted body shows none of them", async () => {

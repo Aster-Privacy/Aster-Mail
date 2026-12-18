@@ -79,7 +79,7 @@ interface ConditionChipProps {
   hide_match_case?: boolean;
 }
 
-const AUTH_LABEL_KEY: Record<AuthResultValue, TranslationKey> = {
+export const AUTH_LABEL_KEY: Record<AuthResultValue, TranslationKey> = {
   pass: "mail_rules.auth_pass",
   fail: "mail_rules.auth_fail",
   none: "mail_rules.auth_none",

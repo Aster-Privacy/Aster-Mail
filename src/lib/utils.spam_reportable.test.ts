@@ -20,7 +20,13 @@
 //
 import { describe, it, expect } from "vitest";
 
-import { is_spam_reportable, spam_reportable_only } from "./utils";
+import {
+  is_aster_trusted_sender,
+  is_official_sender,
+  is_spam_reportable,
+  is_system_email,
+  spam_reportable_only,
+} from "./utils";
 
 const system_mail = {
   sender_email: "no-reply@astermail.org",
@@ -71,5 +77,34 @@ describe("spam reporting eligibility", () => {
       spoof,
       ordinary,
     ]);
+  });
+});
+
+describe("system and official status for unconfirmed senders", () => {
+  it("drops system and official status when the client could not confirm the sender", () => {
+    for (const sender_identity of ["unverified", "mismatch"]) {
+      const unconfirmed = { ...system_mail, sender_identity };
+
+      expect(is_system_email(unconfirmed)).toBe(false);
+      expect(is_official_sender(unconfirmed)).toBe(false);
+      expect(is_aster_trusted_sender(unconfirmed)).toBe(false);
+      expect(is_spam_reportable(unconfirmed)).toBe(true);
+    }
+
+    expect(
+      is_official_sender({
+        sender_email: "no-reply@astermail.org",
+        is_external: false,
+        sender_verification: "verified",
+        sender_identity: "unverified",
+      }),
+    ).toBe(false);
+  });
+
+  it("keeps system status for system mail without a doubtful status", () => {
+    expect(is_system_email(system_mail)).toBe(true);
+    expect(is_system_email({ ...system_mail, sender_identity: null })).toBe(
+      true,
+    );
   });
 });

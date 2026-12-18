@@ -74,9 +74,10 @@ import {
 } from "@/services/bulk_mail_scan";
 import { yield_to_browser } from "@/lib/scheduling";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
-import { emit_mail_changed, emit_refresh_requested } from "@/hooks/mail_events";
+import { emit_mail_changed } from "@/hooks/mail_events";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
-import { REFRESH_STATE_MS } from "@/constants/timings";
+import { refresh_mail } from "@/services/inbox_refresh";
+import { show_refresh_result } from "@/components/toast/refresh_result";
 
 interface CommandAction {
   id: string;
@@ -662,14 +663,10 @@ export function CommandPalette({
         category: "actions",
         keywords: ["sync", "update", "fetch", "reload"],
         action: () => {
-          emit_refresh_requested();
+          const refreshed = refresh_mail();
+
           invalidate_mail_stats();
-          show_action_toast({
-            message: t("common.inbox_refreshed"),
-            action_type: "refresh",
-            email_ids: [],
-            duration_ms: REFRESH_STATE_MS,
-          });
+          void refreshed.then((outcome) => show_refresh_result(outcome, t));
           close_palette();
         },
       },

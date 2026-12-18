@@ -396,10 +396,12 @@ export interface RequestConfig extends RequestInit {
   cache_ttl?: number;
   skip_cache?: boolean;
   skip_session_refresh?: boolean;
+  public_endpoint?: boolean;
   skip_dedup?: boolean;
   skip_upgrade_prompt?: boolean;
   folder_unlock_token?: string;
   request_priority?: "foreground" | "background";
+  silent_statuses?: number[];
 }
 
 export const FOLDER_UNLOCK_HEADER = "X-Folder-Unlock";

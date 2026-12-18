@@ -49,10 +49,10 @@ import {
 import { decrypt_message_verifiable_with_any_key } from "@/services/crypto/key_manager";
 import {
   resolve_inline_pgp_sender_keys,
+  own_signature_check,
   settle_sender_verification,
   verify_with_sender_key_history,
 } from "@/services/crypto/sender_verification";
-import { derive_public_keys_from_private } from "@/services/crypto/key_manager_pgp_messages";
 import {
   inspect_nested_signed_mime,
   verify_nested_signed_part,
@@ -768,6 +768,11 @@ async function judge_sender_signature(
 
     if (sender_keys.length === 0) return "no_keys";
 
+    const is_own_signature = own_signature_check(
+      own_private_keys,
+      evidence.verify,
+    );
+
     return await settle_sender_verification(
       sender_email,
       sender_keys,
@@ -775,16 +780,9 @@ async function judge_sender_signature(
         sender_email,
         sender_keys,
         evidence.verify,
+        is_own_signature,
       ),
-      async () => {
-        const own_keys =
-          await derive_public_keys_from_private(own_private_keys);
-
-        return (
-          own_keys.length > 0 &&
-          (await evidence.verify(own_keys)) === "verified"
-        );
-      },
+      is_own_signature,
     );
   } catch {
     return "unknown";

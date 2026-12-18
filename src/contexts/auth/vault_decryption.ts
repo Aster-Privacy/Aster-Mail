@@ -48,14 +48,19 @@ import {
 } from "@/services/crypto/vault_work_factor";
 import {
   VAULT_PATH,
-  persist_local_vault,
   put_vault_with_expected_hash,
   vault_passphrase,
   vault_passphrase_bytes,
   write_vault_merged,
 } from "@/services/crypto/vault_cas_write";
 import { collect_vault_key_fingerprints } from "@/services/crypto/vault_key_fingerprints";
-import { refuse_rolled_back_vault } from "@/services/crypto/vault_generation";
+import { begin_gated_vault_write } from "@/services/crypto/gated_vault_write";
+import {
+  accept_recovered_vault,
+  refuse_rolled_back_vault,
+  server_reports_new_recovery,
+} from "@/services/crypto/vault_generation";
+import { hold_vault_open_floor } from "@/services/crypto/vault_open_floor_check";
 import {
   reset_locked_folder_rekey,
   trigger_locked_folder_rekey,
@@ -283,6 +288,8 @@ function mail_legacy_migration_deps(user_id: string): MailLegacyMigrationDeps {
 }
 
 function vault_work_factor_deps(user_id: string): VaultWorkFactorDeps {
+  const gate = begin_gated_vault_write(user_id);
+
   return {
     fetch_vault: () =>
       api_client.get<CurrentVaultView>(VAULT_PATH, {
@@ -297,8 +304,7 @@ function vault_work_factor_deps(user_id: string): VaultWorkFactorDeps {
       encrypt_vault(vault, passphrase, iterations),
     key_fingerprints: (vault) => collect_vault_key_fingerprints(vault),
     on_written: async (vault, sealed, passphrase) => {
-      persist_local_vault(user_id, sealed.encrypted_vault, sealed.vault_nonce);
-      await store_vault_in_memory(vault, passphrase, user_id);
+      await gate.commit(vault, sealed, passphrase);
     },
     storage: () => {
       try {
@@ -400,6 +406,14 @@ on_vault_stored((event) => {
           mail_legacy_migration_deps(owner_id),
         );
         start_format_retirement(owner_id);
+        import("@/services/crypto/own_address_lookup")
+          .then((lookup) => lookup.record_proven_own_addresses())
+          .catch((caught) =>
+            ignore_error(
+              "contexts/auth/vault_decryption:own_addresses",
+              caught,
+            ),
+          );
         import("@/services/api/scheduled")
           .then((scheduled) => scheduled.snapshot_untagged_scheduled())
           .catch((caught) =>
@@ -505,6 +519,7 @@ export async function decrypt_vault_with_lock(
   vault_nonce: string,
   passphrase: string,
   owner_user_id?: string,
+  server_recovered_write_count?: unknown,
 ): Promise<EncryptedVault | null> {
   const reusable = (): boolean =>
     owner_user_id
@@ -533,9 +548,28 @@ export async function decrypt_vault_with_lock(
       return get_vault_from_memory();
     }
 
-    const vault = await decrypt_vault(encrypted_vault, vault_nonce, passphrase);
+    const new_recovery = server_reports_new_recovery(
+      owner_user_id,
+      server_recovered_write_count,
+    );
+    const vault = await decrypt_vault(
+      encrypted_vault,
+      vault_nonce,
+      passphrase,
+      undefined,
+      true,
+      new_recovery,
+    );
+    const recovered = accept_recovered_vault(
+      owner_user_id,
+      vault,
+      server_recovered_write_count,
+    );
 
-    refuse_rolled_back_vault(owner_user_id, vault);
+    hold_vault_open_floor(owner_user_id, {
+      recovered: recovered || new_recovery,
+    });
+    if (!recovered) refuse_rolled_back_vault(owner_user_id, vault);
     reset_rekey_flag();
     prepare_storage_key_gate();
     await store_vault_in_memory(vault, passphrase, owner_user_id);

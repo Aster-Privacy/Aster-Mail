@@ -202,9 +202,10 @@ export const ko = {
     mail_key_upgrade_failed:
       "Aster Mail이 저장된 메시지 업데이트를 완료하지 못했습니다. 메일은 변경되지 않았습니다. 연결을 확인한 후 다시 시도하세요.",
     mail_key_upgrade_retry: "다시 시도",
-    mail_key_upgrade_done_title: "저장된 메일이 업데이트됨",
+    mail_key_upgrade_done_title: "저장된 메일 일부가 아직 잠겨 있습니다",
     mail_key_upgrade_skipped: "메시지 {count}개를 아직 업데이트하지 못했습니다.",
-    mail_key_upgrade_unreadable: "저장된 메일이 최신 상태입니다. Aster Mail이 사용자의 키로 오래된 메시지 {count}개를 열 수 없어 해당 메시지는 그대로 유지됩니다.",
+    mail_key_upgrade_unreadable:
+      "Aster Mail이 저장된 메일을 업데이트했지만 현재 키로 이전 메시지 {count}개를 열 수 없었습니다. 이 메시지는 변경되지 않습니다. 잠금을 해제하려면 복구 코드, 이전 비밀번호 또는 키 파일로 데이터를 복구하세요.",
     delete_folder_verification_failed:
       "비밀번호와 코드를 확인한 뒤 다시 시도하세요.",
     qr_code: "QR 코드",
@@ -300,6 +301,7 @@ export const ko = {
     app_you_are_here: "사용 중",
     app_description_calendar: "종단 간 암호화 캘린더",
     aster_account: "내 Aster 계정",
+    signs_in_as: "Aster 주소: {{email}}",
     workspace_title: "{{name}}의 워크스페이스 | Aster Mail",
     create_folder: "폴더 만들기",
     create_label: "라벨 만들기",
@@ -879,6 +881,30 @@ export const ko = {
     email_sent: "이메일 전송됨.",
     undo_send_already_sent: "실행 취소하지 못했습니다. 이미 전송되었습니다.",
     undo_send_failed: "실행 취소하지 못했습니다. 다시 시도하세요.",
+    draft_held_for_account:
+      "이 임시 보관 메일은 다른 계정에 속합니다. 저장하려면 해당 계정으로 다시 전환하세요.",
+    undo_send_other_account:
+      "이 메일을 실행 취소하려면 보낸 계정으로 다시 전환하세요.",
+    scheduled_edit_other_account:
+      "이 예약 메시지를 편집하려면 예약한 계정으로 다시 전환하세요.",
+    undo_send_held_for_account:
+      "메일이 전송되지 않았습니다. 작성한 계정으로 다시 전환하면 다시 열립니다.",
+    send_now_other_account:
+      "이 메일을 지금 보내려면 작성한 계정으로 다시 전환하세요.",
+    draft_account_unknown:
+      "이 임시 보관 메일이 어느 계정에 속하는지 알 수 없어 저장되지 않았습니다. 닫기 전에 메일 내용을 복사하세요.",
+    send_reopened_on_switch:
+      "계정을 전환하여 메시지가 전송되지 않았습니다. 검토 후 보낼 수 있도록 다시 열었습니다.",
+    send_lost_on_switch:
+      "계정을 전환할 때 보내던 메시지가 취소되었으며 Aster가 이를 다시 열 수 없었습니다.",
+    undo_send_opens_in_mailbox:
+      "메시지가 전송되지 않았습니다. Aster가 가능한 한 빨리 다시 엽니다.",
+    send_kept_as_draft:
+      "계정을 전환하는 중이어서 메시지가 전송되지 않았습니다. 임시 보관함 상태로 열려 있으니 잠시 후에 보낼 수 있습니다.",
+    held_send_attachments_missing:
+      "메시지가 다시 열렸지만 첨부 파일을 유지하지 못했습니다. 보내기 전에 다시 추가하세요.",
+    undo_send_account_unknown:
+      "메시지가 전송되지 않았습니다. Aster가 어느 계정의 메시지인지 알 수 없어 다시 열 수 없었습니다.",
     undo_send_failed_offline: "실행 취소하지 못했습니다. 연결을 확인하세요.",
     undo_send_too_late: "이 메시지는 이미 전송되어 취소할 수 없습니다.",
     email_sent_successfully: "이메일이 성공적으로 전송되었습니다",
@@ -1531,6 +1557,21 @@ export const ko = {
     locked_data_banner_message: "이전에 암호화된 데이터 일부가 잠겨 있습니다.",
     locked_data_banner_action: "데이터 복구",
     locked_data_banner_dismiss: "닫기",
+    saved_contact_keys_title:
+      "Aster Mail에서 저장된 연락처 키를 열 수 없습니다",
+    saved_contact_keys_body:
+      "연락처용으로 저장된 키는 이 기기에 그대로 있지만 이번 로그인으로는 열 수 없습니다. 키가 열릴 때까지 어떤 연락처도 확인됨으로 표시되지 않으며 Aster 연락처에 메시지를 보낼 수 없습니다.",
+    saved_contact_keys_start_over_note:
+      "처음부터 다시 시작하면 저장된 키가 이 기기에서 삭제되며 연락처를 다시 확인해야 합니다.",
+    saved_contact_keys_keep: "저장된 키 유지",
+    saved_contact_keys_start_over: "처음부터 다시 시작",
+    saved_contact_keys_account: "저장된 이 키는 {{email}} 계정의 것입니다.",
+    saved_contact_keys_retry_note:
+      "키를 유지하면 다음에 Aster Mail을 열 때 다시 시도합니다.",
+    saved_contact_keys_not_you_note:
+      "비밀번호를 재설정하지 않았다면 저장된 키를 유지하세요. 이 계정에서 로그아웃하면 이 기기에서 키가 삭제됩니다.",
+    saved_contact_keys_remove_note:
+      "이 키 사용을 중지하려면 이 기기에서 이 계정을 제거하세요. 계정을 제거하면 저장된 키도 삭제됩니다.",
     external_account_health_banner_reauth:
       "{{email}} 동기화가 중단되었습니다. 다시 로그인하면 재개됩니다.",
     external_account_health_banner_failing:
@@ -1548,12 +1589,16 @@ export const ko = {
     recover_data_success: "이전 데이터의 잠금이 해제되었습니다.",
     recover_data_no_match:
       "이 비밀번호로 잠금 해제된 데이터가 없습니다. 다른 이전 비밀번호를 사용해 보세요.",
+    recover_data_current_password: "현재 비밀번호입니다. 마지막으로 비밀번호를 변경하기 전에 사용하던 비밀번호를 입력하세요.",
+    recover_data_unrecoverable_note: "복구는 비밀번호 변경 또는 재설정으로 잠긴 데이터에만 적용됩니다. 비밀번호를 변경하거나 재설정한 적이 없다면 잠긴 항목은 복구할 수 없으며, 보낸 사람에게 다시 보내 달라고 요청할 수 있습니다.",
     recover_data_code_description:
       "비밀번호 재설정 이전의 메일을 잠금 해제하려면 재설정 전에 저장한 복구 코드 중 하나를 입력하세요.",
     recover_data_code_no_match:
       "해당 코드로 잠금 해제된 데이터가 없습니다. 재설정 전에 저장한 코드를 입력하세요.",
     recover_data_partial:
       "이전 메일의 일부가 잠금 해제되었습니다. 나머지를 잠금 해제하려면 이전 비밀번호를 입력하세요.",
+    recover_data_password_partial:
+      "이전 데이터의 일부가 잠금 해제되었습니다. 나머지를 잠금 해제하려면 다른 이전 비밀번호, 복구 코드 또는 키 파일을 사용해 보세요.",
     recover_data_rate_limited:
       "시도 횟수가 너무 많습니다. 30분 후에 다시 시도하세요.",
     recover_data_failed:
@@ -1576,6 +1621,9 @@ export const ko = {
     payment_past_due_message_days:
       "지난 결제가 처리되지 않았습니다. 요금제를 유지하려면 {{days}}일 이내에 결제 수단을 업데이트하세요.",
     payment_past_due_action: "결제 업데이트",
+    pay_now: "지금 결제",
+    payment_past_due_pay_message: "마지막 결제가 완료되지 않았습니다. {{plan}}을(를) 유지하려면 지금 결제하세요.",
+    payment_past_due_pay_message_days: "마지막 결제가 완료되지 않았습니다. {{plan}}을(를) 유지하려면 {{days}}일 이내에 결제하세요.",
     ghost_label: "고스트",
     ghost_mode_tooltip:
       "고스트 모드로 전송되었습니다. 실제 주소가 숨겨졌습니다.",
@@ -2140,10 +2188,18 @@ export const ko = {
     key_trust_missing_detail: "{{email}}: 이전 {{prior}}.",
     key_trust_missing_unreadable_detail: "{{email}}: 저장된 키를 읽을 수 없습니다.",
     key_trust_missing_confirm: "암호화 없이 보내기",
+    key_trust_external_title: "종단 간 암호화 없이 보낼까요?",
+    key_trust_external_message:
+      "이 기기에 {{recipients}}의 종단 간 암호화 기록이 있지만 서버가 이제 Aster 외부 주소라고 알립니다. 계속하면 이 메시지는 종단 간 암호화 없이 전송되며 서버가 내용을 읽을 수 있습니다. 보내기 전에 다른 경로로 수신자에게 확인하세요.",
     key_trust_account_key_detail:
       "{{email}} 계정 키: 이전 {{prior}}, 현재 {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} ID 키: 이전 {{prior}}, 현재 {{current}}.",
+    key_trust_unconfirmed_title: "암호화 키가 확인되지 않음",
+    key_trust_unconfirmed_message:
+      "이 기기에서 {{recipients}}의 암호화 키를 아직 확인하지 않았습니다. 계속하기 전에 다른 방법으로 상대방과 지문을 비교하세요.",
+    key_trust_unconfirmed_detail: "{{email}}의 현재 지문: {{current}}.",
+    key_trust_unconfirmed_confirm: "키 신뢰",
     post_quantum_downgrade_title: "예상된 양자 내성 키 없이 보낼까요?",
     post_quantum_downgrade_message:
       "{{recipients}} 계정은 양자 내성 키를 게시하지만, 이 메시지에 전달된 키 번들에는 양자 내성 키가 없습니다. 서버 문제일 수도 있고 키 조회가 조작되었을 수도 있습니다. 양자 내성 보호를 유지하려면 취소하고 나중에 다시 시도하세요.",
@@ -2450,6 +2506,8 @@ export const ko = {
     quick_categories_turned_on: "받은편지함 카테고리를 켰습니다",
     quick_categories_turned_off: "받은편지함 카테고리를 껐습니다",
     sender_pictures: "보낸사람 사진",
+    date_headers: "날짜 제목",
+    date_headers_description: "이메일을 오늘, 어제, 지난주 같은 제목 아래로 묶습니다. 제목으로 각 그룹을 접을 수 있습니다.",
     sender_pictures_description:
       "받은편지함의 각 메시지 옆에 보낸사람의 사진 또는 이니셜을 표시합니다.",
     sender_logos: "회사 로고",
@@ -3997,6 +4055,12 @@ export const ko = {
     recovery_codes_saved_checkbox: "복구 코드를 안전한 곳에 저장했습니다.",
     recovery_codes_backup_ahead:
       "이 기기에 서버보다 최신 복구 백업이 있어 복구 코드를 저장하지 못했습니다. 지원팀에 문의하세요.",
+    recovery_codes_archived_pending:
+      "저장하는 동안 계정의 이전 키가 변경되어 복구 코드를 저장할 수 없습니다. 다시 시도하세요.",
+    recovery_codes_archived_rate_limited:
+      "계정의 복구 코드 시도 횟수가 한도에 도달했습니다. 30분 후에 다시 시도하세요.",
+    recovery_codes_archived_kept:
+      "현재 복구 코드로는 계정의 일부 이전 키를 열 수 없습니다. 이전 메일에 계속 접근하려면 이전에 저장한 코드로 해당 키를 복원한 다음 새 코드를 만드세요.",
     recovery_codes_save_failed:
       "복구 코드를 서버에 저장하지 못했습니다. 다시 시도하세요.",
     recovery_codes_required_save_desc:
@@ -4300,6 +4364,11 @@ export const ko = {
     external_key_error_fingerprint_changed: "Aster Mail은 지문을 변경하지 않고는 이 키를 준비할 수 없습니다. 다른 키를 사용해 보세요.",
     external_key_error_exists: "이미 가져온 키가 있습니다. 다른 키를 사용하려면 교체하세요.",
     external_key_error_generic: "문제가 발생했습니다. 다시 시도하세요.",
+    key_publish_step_up_title: "비밀번호 확인",
+    key_publish_step_up_renewal_description: "암호화 키가 갱신되었습니다. 다른 사람이 암호화된 메일을 보낼 수 있도록 새 키를 게시하려면 비밀번호를 입력하세요.",
+    key_publish_step_up_external_description: "다른 사람이 키를 찾을 수 있도록 게시하려면 비밀번호를 입력하세요.",
+    key_publish_step_up_confirm: "키 게시",
+    external_key_error_step_up: "키를 게시하려면 비밀번호를 확인한 후 다시 시도하세요.",
     external_key_error_file_too_large: "이 파일은 1MB보다 큽니다. 키만 들어 있는 파일을 선택하세요.",
     external_key_error_rsa_too_large: "이 RSA 키는 4096비트보다 깁니다. Aster Mail은 최대 4096비트의 RSA 키를 지원합니다.",
     external_key_error_invalid_key_material: "이 키의 개인 부분이 공개 부분과 일치하지 않아 파일이 손상되었을 수 있습니다. 키를 새로 내보낸 다음 다시 시도하세요.",
@@ -4587,6 +4656,8 @@ export const ko = {
     emails_per_page: "페이지당 이메일 수",
     emails_per_page_description:
       "받은편지함, 보관함 및 기타 폴더에서 페이지당 표시되는 이메일 수",
+    continuous_scrolling: "연속 스크롤",
+    continuous_scrolling_description: "페이지로 나누어 표시하는 대신 스크롤할 때 메일을 더 불러옵니다",
     immediately: "즉시",
     after_1_second: "1초 후",
     after_3_seconds: "3초 후",
@@ -4652,6 +4723,12 @@ export const ko = {
     images_only: "이미지만",
     images_and_trackers: "이미지 및 추적기",
     enable_undo_send: "보내기 취소 활성화",
+    sent_mail: "보낸 메일",
+    save_sent_copies: "보낸 메일 저장",
+    save_sent_copies_description:
+      "보낸 모든 메시지의 사본을 보낸 편지함에 보관합니다. 이 옵션을 끄면 Aster Mail은 메시지가 전달된 후 사본을 보관하지 않습니다.",
+    save_sent_copies_failed:
+      "보낸 메일 설정을 업데이트할 수 없습니다. 다시 시도하세요.",
     undo_send_delay_description:
       "필요 시 취소할 수 있도록 이메일 전송을 지연합니다",
     cancellation_period: "취소 기간",
@@ -4736,6 +4813,13 @@ export const ko = {
     default_sender_description:
       "새 메일은 이 주소에서 시작합니다. 답장에는 메일을 받은 주소를 사용합니다.",
     default_sender_no_addresses: "다른 주소 없음",
+    display_address_title: "표시 주소",
+    display_address_description: "계정에 별칭이나 도메인 주소를 표시합니다.",
+    display_address_info:
+      "계정에 표시할 별칭이나 도메인 주소를 선택합니다. 로그인은 계속 Aster 주소로 합니다. Supernova 및 Family 요금제에서 사용할 수 있습니다.",
+    display_address_no_addresses: "표시 주소를 선택하려면 별칭이나 맞춤 도메인 주소를 추가하세요.",
+    display_address_locked_description: "Supernova 및 Family 요금제에서 사용할 수 있습니다.",
+    display_address_owner_only: "Family 요금제 소유자만 표시 주소를 선택할 수 있습니다.",
     compose_defaults_title: "기본 서식",
     compose_defaults_description:
       "새 메시지, 답장, 전달을 쓰기 시작할 때의 모양을 선택하세요.",
@@ -5804,6 +5888,7 @@ export const ko = {
     special_offer_button: "특별 혜택",
     special_offer_title: "프라이빗 메일을 반값에",
     special_offer_subtitle: "첫 12개월 50% 할인",
+    special_offer_terms: "첫 {{months}}개월 {{percent}}% 할인",
     special_offer_price_period: "월",
     special_offer_save_badge: "{{percent}}% 할인",
     special_offer_unavailable:
@@ -5842,19 +5927,23 @@ export const ko = {
     special_offer_black_friday_title: "블랙 프라이데이: {{months}}개월간 {{percent}}% 할인",
     special_offer_black_friday_body: "모든 연간 요금제 또는 Star를 제외한 모든 월간 요금제를 처음 {{months}}개월 동안 {{percent}}% 할인된 가격에 이용하세요.",
     holiday_offer_hero_off: "할인",
-    holiday_offer_hero_gift: "선물받은 Aster 1년에",
     holiday_offer_hero_first_months: "처음 {{months}}개월 동안",
     holiday_offer_title: "연말 혜택: {{months}}개월 동안 {{percent}}% 할인",
     holiday_offer_body: "모든 연간 요금제 또는 Star를 제외한 모든 월간 요금제의 처음 {{months}}개월을 {{percent}}% 할인받으세요.",
     holiday_offer_mode_label: "혜택 대상",
     holiday_offer_for_me: "나를 위해",
     holiday_offer_as_gift: "선물로",
-    holiday_gift_title: "연말 선물: Aster 1년 {{percent}}% 할인",
-    holiday_gift_body: "Aster 1년을 {{percent}}% 할인된 가격으로 선물하세요. 한 번만 결제하면 1년 전체가 받는 분의 것이 됩니다.",
     holiday_gift_choose_plan: "선물할 요금제 선택",
-    holiday_gift_for_one_year: "1년",
-    holiday_gift_cta: "{{plan}}을(를) {{price}}에 선물하기",
-    holiday_gift_fine_print: "한 번만 결제하며 갱신되지 않습니다. 보낼 수 있는 선물 링크를 받으며, 요금제를 {{months}}개월 동안 이용할 수 있습니다.",
+    holiday_gift_for_term: "{{term}}",
+    gift_term_1_month: "1개월",
+    gift_term_3_months: "3개월",
+    gift_term_6_months: "6개월",
+    gift_term_1_year: "1년",
+    gift_length_label: "선물 기간",
+    gift_star_min_term: "3개월 이상부터 선택할 수 있습니다",
+    gift_button_hide: "선물 버튼 숨기기",
+    gift_button_dont_show: "선물 버튼 다시 표시하지 않기",
+    gift_button_hidden_toast: "선물 버튼을 숨겼습니다.",
     gift_error_limit_reached: "이 혜택으로 구매할 수 있는 최대 선물 수에 도달했습니다.",
     gift_error_checkouts_open: "완료되지 않은 선물 결제가 여러 개 있습니다. 나중에 다시 시도하세요.",
     gift_error_unavailable: "지금은 선물을 이용할 수 없습니다.",
@@ -5868,30 +5957,39 @@ export const ko = {
     gift_status_redeemed: "사용됨",
     gift_status_void: "유효하지 않음",
     gift_link_copied: "선물 링크를 복사했습니다",
-    gift_row_title: "{{plan}} {{months}}개월",
+    gift_row_title: "{{plan}} {{term}}",
     gift_copy_link: "링크 복사",
     gift_buy_unavailable: "지금은 선물을 판매하지 않습니다.",
     gift_purchase_received: "구매해 주셔서 감사합니다. 잠시 후 이곳에 선물 링크가 표시됩니다.",
     gift_purchase_cancelled: "결제가 취소되었습니다. 요금이 청구되지 않았습니다.",
     gift_back_to_mail: "Mail로 돌아가기",
     gift_page_title: "선물",
-    gift_page_body: "각 선물 링크를 받는 분에게 보내세요. 받는 분은 Aster에 로그인한 후 선물을 사용합니다.",
+    gift_page_body: "각 링크를 받을 사람에게 보내세요. 받는 사람은 로그인하거나 계정을 만들어 선물을 받습니다.",
     gift_pending: "결제를 확인하는 중입니다. 곧 이곳에 선물 링크가 표시됩니다.",
-    gift_list_empty: "아직 구매한 선물이 없습니다.",
     gift_buy_title: "선물하기",
     gift_redeem_unavailable_title: "이 선물은 사용할 수 없습니다",
     gift_redeemed_title: "이제 {{plan}}을(를) 이용할 수 있습니다",
-    gift_redeemed_body: "선물은 앞으로 {{months}}개월 동안 적용됩니다.",
+    gift_redeemed_body: "선물은 앞으로 {{term}} 동안 적용됩니다.",
     gift_open_mail: "Aster Mail 열기",
     gift_redeem_title: "Aster {{plan}}을(를) 선물받았습니다",
-    gift_redeem_body: "누군가 Aster {{plan}} {{months}}개월을 선물했습니다. 무료 요금제 계정에서 사용할 수 있습니다.",
+    gift_redeem_body: "누군가 Aster {{plan}} {{term}}을(를) 선물했습니다. 선물을 받으려면 무료 요금제 계정으로 로그인하세요.",
     gift_redeem_cta: "선물 사용하기",
     gift_redeem_fine_print: "선물은 현재 로그인한 계정에 적용됩니다.",
     gift_create_account: "계정 만들기",
     gift_sign_in: "로그인",
     gift_billing_entry_title: "Aster 선물하기",
-    gift_billing_entry_body: "다른 사람을 위해 Aster 1년을 구매하고 선물 링크를 보내세요.",
+    gift_billing_entry_body: "다른 사람을 위해 Aster를 구매하고 받을 수 있는 링크를 보내세요.",
     gift_billing_entry_cta: "선물하기",
+    gift_hero_line: "Aster를 {{percent}}% 저렴하게 선물하기",
+    gift_modal_title: "Aster 선물하기",
+    gift_page_headline: "Aster를 {{percent}}% 저렴하게 선물하기",
+    gift_recipient_benefit: "광고 없는 비공개 암호화 받은편지함과 캘린더를 받습니다.",
+    gift_offer_ends_on: "{{date}}에 혜택 종료",
+    gift_features_title: "{{plan}}에 포함된 기능",
+    gift_cta_full: "{{plan}} {{term}}을(를) {{price}}에 선물하기",
+    gift_how_it_works: "한 번만 결제합니다. 선물은 갱신되지 않습니다.",
+    gift_page_lead: "친구나 가족에게 엔드투엔드 암호화로 보호되는 비공개 이메일과 비공개 캘린더를 선물하세요. 요금제와 기간을 선택하고 한 번 결제한 다음 선물 링크를 보내면 됩니다. Aster에는 광고도 투자자도 없으므로 모든 선물이 앞으로의 개발에 도움이 됩니다.",
+    gift_history_title: "내 선물",
     special_offer_ends_in: "{{time}} 후 종료",
     special_offer_not_on_star_monthly: "Star 월간 요금제에는 적용되지 않습니다",
     special_offer_renews_at: "{{months}}개월 후 {{price}}로 갱신됩니다",
@@ -6497,6 +6595,30 @@ export const ko = {
     import_failure_prepare_failed: "가져오기를 준비하지 못한 항목: {{count}}",
     import_failure_server_rejected: "서버에서 받아들이지 않은 항목: {{count}}",
     import_failure_upload_failed: "업로드하지 못한 항목: {{count}}. 연결을 확인하세요.",
+    import_reason_too_large: "가져오기에는 너무 큽니다",
+    import_reason_unreadable_encoding: "텍스트 인코딩을 읽을 수 없습니다",
+    import_reason_missing_sender: "보낸 사람 주소가 없습니다",
+    import_reason_empty_message: "제목, 본문, 첨부 파일이 없습니다",
+    import_reason_unsupported_file: "이메일 파일이 아닙니다",
+    import_reason_unrecognized_format: "파일 형식을 인식할 수 없습니다",
+    import_reason_no_messages: "파일에서 메시지를 찾을 수 없습니다",
+    import_reason_parse_failed: "이메일로 읽을 수 없습니다",
+    import_reason_read_failed: "파일을 열 수 없습니다",
+    import_reason_duplicate: "이미 메일함에 있습니다",
+    import_reason_draft_skipped: "임시 보관 또는 채팅, 가져오지 않음",
+    import_reason_trash_skipped: "휴지통에 있음, 가져오지 않음",
+    import_reason_encryption_failed: "암호화할 수 없습니다",
+    import_reason_upload_failed: "업로드 실패",
+    import_reason_server_rejected: "서버에서 거부됨",
+    import_reason_unconfirmed: "업로드가 확인되지 않았습니다. 파일을 다시 가져오세요.",
+    import_reason_storage_full: "저장 공간이 가득 찼습니다",
+    import_reason_cancelled: "가져오기 취소됨",
+    import_skipped_list_title: "가져오지 않은 항목 ({{count}})",
+    import_download_report: "목록 다운로드",
+    import_report_file: "파일",
+    import_report_message: "메시지",
+    import_report_reason: "사유",
+    import_report_message_number: "메시지 {{number}}",
     import_retry_failed: "실패한 항목 다시 시도",
     import_folders_skipped:
       "폴더 {{count}}개를 만들지 못해 해당 메일은 받은 편지함에 있습니다.",
@@ -6549,6 +6671,27 @@ export const ko = {
       "프로필 메뉴에서 발신자를 차단하여 받은 편지함에서 이메일을 필터링하세요",
     blocked_senders_count: "{{count}}명의 차단된 발신자",
     blocked_date: "{{date}} 차단됨",
+    block_dialog_title_sender: "{{sender}} 님을 차단할까요?",
+    block_dialog_title_domain: "{{domain}} 을(를) 차단할까요?",
+    block_mode_block: "완전히 차단",
+    block_mode_block_description: "이 발신자의 메시지는 전달되지 않습니다. 스팸을 포함한 어떤 폴더에도 표시되지 않습니다.",
+    block_mode_spam: "스팸으로 보내기",
+    block_mode_spam_description: "이 발신자의 메시지는 스팸 폴더로 이동합니다.",
+    block_move_existing: "이 발신자의 기존 메시지도 휴지통으로 이동",
+    block_move_existing_count: "이 발신자의 기존 메시지 {{count}}개도 휴지통으로 이동",
+    block_restore_hint_days: "{{count}}일 동안 휴지통에서 복원할 수 있습니다.",
+    block_restore_hint: "휴지통에서 복원할 수 있습니다.",
+    block_also_report: "스팸으로도 신고",
+    blocked_senders_mode_description: "차단한 발신자와 도메인의 메일은 각각 선택한 옵션에 따라 전달되지 않거나 스팸으로 이동합니다. 도메인을 차단하면 하위 도메인도 차단됩니다.",
+    block_default_mode: "새 차단의 기본값",
+    blocked_mode_block_label: "완전히 차단됨",
+    blocked_mode_spam_label: "스팸으로 보냄",
+    block_mode_label: "차단 옵션",
+    unblock_new_mail_only: "차단 해제는 새 메일에만 적용됩니다.",
+    block_moved_to_trash: "메시지 {{count}}개를 휴지통으로 이동했습니다",
+    block_move_partial: "일부 기존 메시지를 휴지통으로 이동하지 못했습니다. 나중에 다시 시도하세요.",
+    block_system_sender_refused: "Aster 시스템 메시지는 차단할 수 없습니다.",
+    block_mode_updated: "차단 옵션이 업데이트되었습니다",
     snooze_description:
       "원치 않는 구독을 일시 중지하세요. Aster가 다시 알림 설정된 발신자를 받은 편지함에서 자동으로 걸러냅니다.",
     active_count: "활성 ({{count}})",
@@ -6831,6 +6974,8 @@ export const ko = {
     grace_period_remaining:
       "요금제가 무료로 전환되기까지 결제 수단을 업데이트할 수 있는 기간이 {{days}}일 남았습니다.",
     update_payment_method: "결제 수단 업데이트",
+    payment_past_due_pay_body: "{{plan}}을(를) 유지하려면 미결제 청구서를 결제하세요. 어떤 카드로든 결제할 수 있으며 메일에는 영향이 없습니다.",
+    payment_past_due_pay_body_days: "{{plan}}을(를) 유지하려면 {{days}}일 이내에 미결제 청구서를 결제하세요. 이후에는 요금제가 Free로 바뀝니다. 어떤 카드로든 결제할 수 있으며 메일에는 영향이 없습니다.",
     currency: "통화",
     select_currency: "통화 선택",
     prices_in_usd_note:
@@ -8648,6 +8793,7 @@ export const ko = {
     plan_required_for_early_access: "얼리 액세스에 {{plan}} 플랜 필요",
     plan_required_for_receipt_tracking: "영수증 및 배송 추적에 {{plan}} 플랜 필요",
     plan_required_for_primary_renames: "기본 주소 변경에 {{plan}} 플랜 필요",
+    plan_required_for_display_address: "표시 주소를 선택하려면 {{plan}} 요금제가 필요합니다",
     plan_required_for_sender_pinning: "발신자 고정에 {{plan}} 플랜 필요",
     plan_required_for_reverse_contacts: "역방향 연락처를 늘리려면 {{plan}} 플랜 필요",
     upgrade_modal_description_specific:
@@ -9571,6 +9717,8 @@ export const ko = {
     sidebar_mail_items_description: "메일 섹션에 표시할 편지함을 선택합니다.",
     sidebar_show_all_folders: "모든 폴더 표시",
     sidebar_show_all_folders_description: "사이드바에 처음 5개만이 아니라 모든 폴더를 표시합니다.",
+    sidebar_spam_unread_count: "스팸에 읽지 않은 메일 수 표시",
+    sidebar_spam_unread_count_description: "스팸에 읽지 않은 메시지가 몇 개인지 표시하여 그곳에 들어간 실제 메일을 놓치지 않게 합니다.",
     sidebar_move_section_up: "{{name}} 위로 이동",
     sidebar_move_section_down: "{{name}} 아래로 이동",
   },
@@ -9617,10 +9765,23 @@ export const ko = {
       "이 발신자의 암호화 ID가 마지막으로 메시지를 주고받은 이후 변경되었습니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
     sender_identity_downgraded:
       "이 발신자의 메시지에 더 이상 양자 내성 보호가 적용되지 않습니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
+    accept_handshake_change: "변경 수락",
+    accept_handshake_change_failed:
+      "변경 사항을 저장하지 못했습니다. 다시 시도하려면 변경 수락을 선택하세요.",
+    recipient_handshake_lowered:
+      "{{email}}님이 이전 암호화 버전으로 전환했습니다. Aster Bridge 같은 앱을 추가하면 이렇게 됩니다. 메시지는 계속 종단 간 암호화되며 양자 내성 보호도 유지됩니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
+    recipient_handshake_unsigned:
+      "Aster에서 {{email}}의 키에 있는 계정 서명을 확인할 수 없습니다. 민감한 내용을 보내기 전에 다른 방법으로 상대방의 신원을 확인하세요.",
+    recipient_handshake_older_opening:
+      "{{email}}님의 메시지가 이전 암호화 버전을 사용했습니다. Aster Bridge 같은 앱에서 보내면 이렇게 됩니다. 주고받는 메시지는 계속 종단 간 암호화되며 양자 내성 보호도 유지됩니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
+    recipient_lane_key_missing:
+      "Aster에서 {{email}}의 현재 복구 키를 찾을 수 없어, 이 사람에게 보내는 메시지에 복구 사본이 포함되지 않습니다. 메시지는 계속 종단 간 암호화됩니다. 예상하지 못한 일이라면 다른 방법으로 확인하세요.",
     recipient_identity_downgraded:
       "{{email}}에게 보내는 메시지에 더 이상 양자 내성 보호가 적용되지 않습니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
     sender_identity_unreadable:
       "이 기기에서 이 발신자의 저장된 암호화 키를 읽을 수 없어 이 메시지를 확인할 수 없습니다. 메시지를 다시 확인하려면 다른 방법으로 상대방에게 키를 확인한 다음 새 키 신뢰를 선택하세요.",
+    repeated_delivery:
+      "이 메시지가 두 번 이상 도착했습니다. 두 번째 사본을 예상하지 못했다면 다른 방법으로 발신자에게 확인하세요.",
     sender_identity_unverified:
       "이 메시지가 이 발신자에게서 왔는지 확인할 수 없습니다. 예상하지 못한 메시지라면 다른 방법으로 상대방에게 확인하세요.",
     sender_identity_mismatch:
@@ -9631,6 +9792,10 @@ export const ko = {
       "12자 이상을 사용하고 숫자, 기호 또는 대문자와 소문자를 모두 포함하세요.",
     recipient_identity_untrusted:
       "{{email}}의 암호화 키가 변경되었으며 새 키를 확인할 수 없습니다. 이 주소로 보내려면 다른 방법으로 상대방에게 변경 사항을 확인한 다음 새 키 신뢰를 선택하세요.",
+    recipient_identity_retired:
+      "{{email}}에 제공된 암호화 키는 교체된 이전 키이므로 신뢰할 수 없습니다. 이 주소로 보내려면 다른 방법으로 현재 키를 확인하세요.",
+    sender_identity_retired:
+      "이 발신자의 암호화 키는 교체된 이전 키이므로 신뢰할 수 없습니다. 다른 방법으로 현재 키를 확인하세요.",
     trust_new_key: "새 키 신뢰",
     trust_new_key_failed:
       "암호화 키가 변경되었거나 확인할 수 없어 신뢰하지 않았습니다. 현재 키를 검토하려면 다시 시도하세요.",
@@ -10060,6 +10225,13 @@ export const ko = {
     filter_last_week: "지난주",
     filter_this_month: "이번 달",
     filter_last_month: "지난달",
+    date_group_today: "오늘",
+    date_group_yesterday: "어제",
+    date_group_this_week: "이번 주",
+    date_group_last_week: "지난주",
+    date_group_this_month: "이번 달",
+    date_group_last_month: "지난달",
+    date_group_older: "이전",
     filter_has_attachment: "첨부파일 있음",
     filter_unread: "읽지 않음",
     filter_starred: "별표 표시",
@@ -10607,6 +10779,18 @@ export const ko = {
     filter_smaller: "보다 작음: {{ value }}",
     filter_size: "크기: {{ value }}",
     sort_by: "정렬 기준",
+    sort_date: "날짜",
+    sort_field_sender: "보낸 사람",
+    sort_field_subject: "제목",
+    sort_field_size: "크기",
+    sort_a_to_z: "가나다순",
+    sort_z_to_a: "가나다 역순",
+    sort_largest_first: "큰 순서",
+    sort_smallest_first: "작은 순서",
+    sort_waiting_for_index: "검색 색인이 끝나면 사용할 수 있습니다({{percent}}%)",
+    sort_not_with_categories: "받은편지함 카테고리 사용 중에는 사용할 수 없습니다",
+    sort_only_by_date_here: "여기서는 날짜순만 가능",
+    list_load_more_failed: "메일을 더 불러오지 못했습니다.",
     newest_first: "최신순",
     oldest_first: "오래된순",
     archive_conversation_count: "대화 보관({{count}}개)",
@@ -10928,11 +11112,23 @@ export const ko = {
     recovery_failed:
       "계정 복구를 완료하지 못했습니다. 처음부터 다시 시도하세요. 계정은 변경되지 않았습니다.",
     add_special_characters: "특수 문자를 추가하세요 (!@#$%)",
+    recovery_code_retired:
+      "이 복구 코드는 더 이상 사용할 수 없는 이전 세트의 코드입니다. 최신 세트의 코드를 입력하세요.",
+    recovery_backup_older:
+      "이 복구 코드로 여는 백업은 계정 키보다 오래되었습니다. 최신 세트의 코드를 입력하세요.",
     recovery_codes_start_with_aster:
       "복구 코드는 ASTER-XXXX-XXXX-XXXX-XXXX 형식입니다. 코드를 확인하고 다시 입력하세요.",
     verifying_recovery_code: "복구 코드 확인 중...",
     recovery_session_expired:
       "이 복구 세션은 종료되었습니다. 복구를 다시 시작하세요. 계정은 변경되지 않았습니다.",
+    recovery_code_incomplete:
+      "이 코드에 문자가 빠져 있습니다. 저장한 목록에 있는 그대로 전체 코드를 입력하세요.",
+    recovery_already_finished:
+      "이 복구는 이미 완료되었습니다. 다른 창에서 완료되었을 수 있습니다. 새 비밀번호로 로그인하거나 다른 복구 코드를 입력하세요.",
+    recovery_enter_address: "Aster 주소를 입력하세요.",
+    recovery_password_changed: "새 비밀번호가 설정되었습니다.",
+    recovery_codes_lost_body:
+      "이 페이지가 새로 고쳐져 새 복구 코드를 다시 표시할 수 없습니다. 로그인한 후 보안 설정에서 새 복구 코드를 만드세요.",
     recovering_account_data: "계정 데이터 복구 중...",
     generating_new_encryption_keys: "새 암호화 키 생성 중...",
     creating_new_recovery_codes: "새 복구 코드 생성 중...",
@@ -10946,7 +11142,7 @@ export const ko = {
     reset_link_sent_title: "이메일을 확인하세요",
     resend_reset_link: "링크 다시 보내기",
     reset_link_sent_desc:
-      "이 계정에 인증된 복구 이메일이 있으면 Aster Mail이 재설정 링크를 보냈습니다. 링크는 30분 후에 만료됩니다. 이메일이 보이지 않으면 스팸 폴더를 확인하세요.",
+      "이 계정에 인증된 복구 이메일이 있으면 Aster이 재설정 링크를 보냈습니다. 링크는 30분 후에 만료됩니다. 이메일이 보이지 않으면 스팸 폴더를 확인하세요.",
     sending_reset_link: "재설정 링크 전송 중...",
     reset_your_password: "비밀번호 재설정",
     reset_choose_new_password: "계정의 새 비밀번호를 선택하세요.",
@@ -10963,7 +11159,7 @@ export const ko = {
     reset_remember_password:
       "비밀번호를 기억합니다",
     reset_lost_everything_warning:
-      "비밀번호나 복구 코드가 없으면 Aster Mail이 암호화 키를 잠금 해제할 수 없습니다. 재설정하면 새 키가 생성되며, 나중에 이전 비밀번호나 복구 코드를 찾지 않는 한 기존 메일은 읽을 수 없게 됩니다.",
+      "비밀번호나 복구 코드가 없으면 Aster이 암호화 키를 잠금 해제할 수 없습니다. 재설정하면 새 키가 생성되며, 나중에 이전 비밀번호나 복구 코드를 찾지 않는 한 기존 메일은 읽을 수 없게 됩니다.",
     reset_lost_everything_confirm:
       "기존 메일을 읽을 수 없게 된다는 것을 이해합니다",
     reset_lost_everything_confirm_required:
@@ -10996,16 +11192,16 @@ export const ko = {
     recovery_code_replaced:
       "이 코드는 교체한 이전 세트의 코드입니다. 가장 최근에 저장한 목록에서 코드를 입력하세요.",
     try_another_way: "다른 방법 사용",
-    recovery_email_label: "Aster Mail 주소",
+    recovery_email_label: "Aster 주소",
     recovery_domain_hint: "계정에 해당하는 도메인을 선택하세요.",
     recovery_code_label: "복구 코드",
     recovery_code_hint:
       "각 코드는 한 번만 사용할 수 있습니다. 코드 형식은 ASTER-XXXX-XXXX-XXXX-XXXX입니다.",
     change_account: "다른 주소 사용",
-    change_account_desc: "다른 Aster Mail 계정을 복구합니다.",
+    change_account_desc: "다른 Aster 계정을 복구합니다.",
     support_step_title: "고객 지원에 문의",
     support_step_desc:
-      "Aster Mail은 암호화된 데이터를 읽을 수 없으므로 복구 코드나 복구 이메일 없이는 누구도 잠금을 해제할 수 없습니다. 고객 지원이 계정을 확인하고 다음 단계를 안내합니다.",
+      "Aster은 암호화된 데이터를 읽을 수 없으므로 복구 코드나 복구 이메일 없이는 누구도 잠금을 해제할 수 없습니다. 고객 지원이 계정을 확인하고 다음 단계를 안내합니다.",
     support_email_action: "고객 지원에 이메일 보내기",
     support_help_center: "도움말 센터 열기",
     other_ways_title: "복구 방법 선택",
@@ -11014,12 +11210,12 @@ export const ko = {
     other_way_code_desc: "저장한 코드 중 하나를 입력하세요.",
     other_way_email_title: "복구 이메일로 재설정",
     other_way_email_desc:
-      "Aster Mail이 복구 이메일로 링크를 보내 새 비밀번호를 선택할 수 있게 합니다.",
+      "Aster이 복구 이메일로 링크를 보내 새 비밀번호를 선택할 수 있게 합니다.",
     other_way_none_title: "해당하는 항목이 없음",
     other_way_none_desc: "고객 지원에 문의하면 다음 단계를 안내해 드립니다.",
     reset_account_title: "복구 이메일로 재설정",
     reset_account_desc:
-      "Aster Mail이 복구 이메일로 링크를 보냅니다. 링크를 열어 새 비밀번호를 선택하세요. 이전 메일은 복구 코드나 이전 비밀번호로 잠금을 해제할 때까지 암호화된 상태로 유지됩니다.",
+      "Aster이 복구 이메일로 링크를 보냅니다. 링크를 열어 새 비밀번호를 선택하세요. 이전 메일은 복구 코드나 이전 비밀번호로 잠금을 해제할 때까지 암호화된 상태로 유지됩니다.",
     send_reset_link: "재설정 링크 보내기",
     print_codes: "인쇄",
     codes_copied: "코드를 복사했습니다.",
@@ -11104,7 +11300,7 @@ export const ko = {
     install_limit_sign_in: "로그인",
     install_limit_upgrade: "업그레이드",
     onboarding_address_label: "Aster 주소",
-    onboarding_address_subtitle: "메일을 보내고 받을 주소를 선택하세요. 주소는 나중에 더 추가할 수 있습니다.",
+    onboarding_address_subtitle: "주소를 선택하세요. 하나의 Aster 계정으로 모든 Aster 서비스를 이용할 수 있습니다.",
     install_limit_sign_in_desc: "이미 있는 계정을 사용합니다.",
     install_limit_upgrade_desc: "유료 요금제를 사용하면 이 기기에서 더 많은 계정을 만들 수 있습니다. 로그인한 다음 요금제를 선택하세요.",
     sign_up_temporarily_unavailable:
@@ -11548,6 +11744,8 @@ export const ko = {
       "메시지 암호가 너무 약해 메시지를 보내지 않았습니다. 12자 이상을 사용하고 숫자, 기호 또는 대문자와 소문자를 모두 포함하세요.",
     recipient_key_untrusted:
       "수신자의 암호화 키가 변경되어 메시지를 보내지 않았습니다. 보내려면 다른 방법으로 상대방에게 변경 사항을 확인한 다음 새 키 신뢰를 선택하세요.",
+    recipient_key_unconfirmed:
+      "이 기기에서 수신자의 암호화 키를 확인하지 않아 메시지를 보내지 않았습니다. 보내려면 다시 시도하고 다른 방법으로 상대방과 지문을 비교한 다음 키 신뢰를 선택하세요.",
     recipient_handshake_weaker:
       "수신자의 암호화 키가 이전보다 낮은 수준의 보호를 제공하므로 메시지를 보내지 않았습니다. 상대방에게 Aster를 열거나 앱을 업데이트해 달라고 요청한 다음 다시 시도하세요.",
     sent_copy_keys_missing:
@@ -11556,6 +11754,14 @@ export const ko = {
       "수신자가 게시한 암호화 키가 검증을 통과하지 못해 메시지를 보내지 않았습니다. 상대방이 Aster를 열어 새 키를 게시하기 전까지는 다시 보내도 전송되지 않습니다. 임시 저장본은 보관되어 있습니다.",
     recipient_key_unreadable:
       "이 기기에서 수신자의 저장된 암호화 키를 읽을 수 없어 메시지를 보내지 않았습니다. 보내려면 다른 방법으로 상대방에게 키를 확인한 다음 새 키 신뢰를 선택하세요.",
+    conversation_state_unconfirmed:
+      "이 대화의 최신 암호화 상태를 확인할 수 없어 메시지를 보내지 않았습니다. 연결을 확인하고 다시 시도하세요. 임시 보관 메일은 저장되었습니다.",
+    conversation_state_busy:
+      "보내는 중에 다른 창이나 기기가 이 대화를 업데이트하여 메시지를 보내지 않았습니다. 다시 보내 보세요. 임시 보관 메일은 저장되었습니다.",
+    recipient_bundle_unreadable:
+      "수신자가 게시한 암호화 키를 읽을 수 없어 메시지를 보내지 않았습니다. 나중에 다시 시도하세요. 임시 보관 메일은 저장되었습니다.",
+    conversation_state_missing:
+      "서버에 이 대화의 암호화 상태가 없어 메시지를 보내지 않았습니다. 복원하려면 로그아웃한 후 다시 로그인하세요. 임시 보관 메일은 저장되었습니다.",
     key_trust_check_failed:
       "수신자의 암호화 키를 확인할 수 없어 메시지를 보내지 않았습니다. 연결을 확인하고 다시 시도하세요.",
     recipient_classification_unavailable:
@@ -11986,6 +12192,48 @@ export const ko = {
     hint_categorize_required: "분류를 선택하세요.",
     hint_move_to_required: "이동할 폴더를 선택하세요.",
     hint_labels_required: "라벨을 하나 이상 선택하세요.",
+    name_label: "이름",
+    editor_mode_label: "편집기 모드",
+    apply_existing_on_create: "이미 받은 메일에도 적용",
+    create_from_message: "이 메시지로 규칙 만들기",
+    search_placeholder: "규칙 검색",
+    no_search_results: "검색과 일치하는 규칙이 없습니다.",
+    status_off: "꺼짐",
+    move_up: "위로 이동",
+    move_down: "아래로 이동",
+    edit_rule_named: "규칙 {{name}} 편집",
+    toggle_rule_named: "규칙 {{name}} 켜기 또는 끄기",
+    more_actions_named: "{{name}}에 대한 추가 작업",
+    limit_notice: "요금제에 최대 {{limit}}개의 규칙이 포함됩니다.",
+    copy_name: "{{name}} (사본)",
+    rule_duplicated: "규칙을 복제했습니다",
+    duplicate_failed: "규칙을 복제하지 못했습니다. 다시 시도하세요.",
+    rule_deleted: "규칙 {{name}}을(를) 삭제했습니다",
+    delete_failed: "규칙을 삭제하지 못했습니다. 다시 시도하세요.",
+    toggle_failed: "규칙을 업데이트하지 못했습니다. 다시 시도하세요.",
+    summary_when: "조건",
+    summary_then: "작업",
+    summary_and: "그리고",
+    summary_or: "또는",
+    summary_not: "{{condition}} 아님",
+    summary_quoted: '"{{value}}"',
+    summary_condition: "{{field}} {{operator}} {{value}}",
+    summary_condition_no_value: "{{field}} {{operator}}",
+    summary_bool_no: "{{field}}: 아니요",
+    summary_header_field: "헤더 {{name}}",
+    summary_missing_value: "(값 없음)",
+    summary_older_than_days: "{{formatted}}일보다 오래됨",
+    summary_newer_than_days: "최근 {{formatted}}일 이내에 받음",
+    summary_no_conditions: "조건 없음",
+    summary_no_actions: "작업 없음",
+    summary_move_to: "{{folder}}(으)로 이동",
+    summary_apply_labels: "라벨 {{labels}} 추가",
+    summary_mark_read: "읽음으로 표시",
+    summary_mark_unread: "읽지 않음으로 표시",
+    summary_forward: "{{address}}(으)로 전달",
+    summary_categorize: "{{category}}(으)로 분류",
+    summary_notify_on: "알림 받기",
+    summary_notify_off: "알림 받지 않기",
     remove_action: "작업 제거",
     field_section_recipient: "수신자 / 발신자",
     field_section_content: "내용",
@@ -12147,6 +12395,33 @@ export const ko = {
     access_unavailable: "이 공유 메일함은 더 이상 사용할 수 없습니다",
     member_key_untrusted:
       "구성원의 암호화 키가 변경되었거나 확인할 수 없어 액세스가 업데이트되지 않았습니다. 계속하려면 다른 방법으로 해당 구성원과 새 키를 확인하고, 해당 구성원과의 대화에서 새 키 신뢰를 선택한 다음 다시 시도하세요.",
+    member_key_unconfirmed:
+      "이 기기에서 구성원의 암호화 키를 확인하지 않아 액세스 권한을 업데이트하지 않았습니다. 계속하려면 다시 시도하고 다른 방법으로 상대방과 지문을 비교한 다음 키 신뢰를 선택하세요.",
+    granter_key_unconfirmed:
+      "이 사서함을 공유한 구성원의 암호화 키가 확인 전에 변경되어 공유 사서함이 열리지 않았습니다. 다시 시도하고, 수락하기 전에 다른 방법으로 해당 사용자와 새 지문을 비교하세요.",
+    granter_prompt_title: "공유 사서함을 수락할까요?",
+    granter_prompt_message:
+      "{{granter}} 님이 {{mailbox}} 사서함을 공유했습니다. 이 사용자에게서 이 사서함을 받을 예정인 경우에만 수락하세요.",
+    granter_prompt_fingerprint: "{{granter}}의 암호화 키 지문",
+    granter_prompt_scope:
+      "수락하기 전에 직접 만나거나 전화하는 등 다른 방법으로 이 지문을 해당 사용자와 비교하세요. 수락하면 이 기기에서 이 키로 이 사용자가 공유하는 사서함을 열 수 있습니다. 이 사용자에게 보내는 메일의 암호화 방식은 바뀌지 않습니다.",
+    granter_prompt_accept: "수락",
+    granter_prompt_decline: "거절",
+    granter_declined:
+      "공유 사서함이 닫힌 상태로 유지됩니다. 나중에 설정에서 열 수 있습니다.",
+    shared_by: "공유한 사용자: {{email}}",
+    awaiting_confirmation: "확인 필요",
+    granter_changed_title: "암호화 키가 변경됨",
+    granter_changed_message:
+      "{{mailbox}} 사서함을 공유한 {{granter}} 님의 암호화 키가 수락한 이후 변경되었습니다. 계정을 재설정하면 이런 일이 생기지만, 다른 사람이 이 사서함을 열려고 한다는 뜻일 수도 있습니다. 다른 방법으로 이 사용자에게 확인한 후에만 새 키를 수락하세요.",
+    granter_previous_fingerprint: "이전 지문",
+    granter_new_fingerprint: "새 지문",
+    granter_changed_accept: "새 키 수락",
+    granter_address_warning:
+      "이 주소에 숨겨진 문자나 일반적이지 않은 문자가 포함되어 있습니다. 여기에는 표시되지 않으므로 수락하기 전에 주소를 꼼꼼히 확인하세요.",
+    granter_access_unverified:
+      "이 기기에서 이 공유 사서함을 확인할 수 없어 닫힌 상태로 유지됩니다. 나중에 다시 시도하거나 공유한 구성원에게 다시 공유해 달라고 요청하세요.",
+    access_unverified_tag: "확인되지 않음",
     unknown_member_access:
       "패밀리 요금제의 활성 구성원이 아닌 사람이 이 메일함에 액세스할 수 있어 키가 갱신되지 않았습니다. Aster 지원팀에 문의하세요.",
   },
@@ -12257,6 +12532,9 @@ export const ko = {
     panel_keys_loading: "계정 잠금 해제가 끝나면 캘린더가 표시됩니다.",
     panel_locked: "캘린더를 보려면 Aster Mail 잠금을 해제하세요.",
     panel_no_calendars: "아직 캘린더가 없습니다. 캘린더를 만들려면 Aster Calendar를 여세요.",
+    panel_no_calendars_title: "아직 캘린더가 없습니다",
+    panel_no_calendars_hint:
+      "여기에서 일정을 보려면 Aster Calendar에서 캘린더를 만드세요.",
     panel_unavailable: "지금은 Aster Calendar를 사용할 수 없습니다.",
     panel_refresh_failed: "캘린더를 새로 고치지 못했습니다. 저장된 일정을 보고 있습니다.",
     panel_up_next: "다음 일정",
@@ -12542,14 +12820,22 @@ export const ko = {
     sign_in_code_wrong: "코드가 맞지 않습니다. 다른 기기를 확인하고 다시 시도하세요.",
     sign_in_use_rescue: "복구 코드 사용",
     sign_in_rescue_label: "복구 코드",
-    sign_in_rescue_hint: "Guard를 설정할 때 저장한 복구 코드를 입력하세요. 72시간 대기 후 계정이 열리며, 내 기기에서 이를 중지할 수 있습니다.",
+    sign_in_rescue_hint: "복구 코드 전체를 다섯 그룹 모두 함께 입력하세요. 72시간 대기 후 계정이 열리며, 내 기기에서 이를 중지할 수 있습니다.",
     sign_in_rescue_submit: "복구 시작",
     sign_in_rescue_invalid: "복구 코드가 맞지 않습니다. 확인하고 다시 시도하세요.",
+    sign_in_rescue_incomplete: "복구 코드의 일부만 입력했습니다. 복구 코드는 25자로 된 하나의 코드이므로 다섯 그룹을 모두 함께 입력하세요.",
     sign_in_rescue_not_allowed: "이 로그인에서는 복구를 시작할 수 없습니다. 돌아가서 비밀번호로 로그인한 후 다시 시도하세요.",
     sign_in_rescue_paused: "시도 횟수가 너무 많습니다. 15분 후에 복구 코드를 다시 입력하세요.",
     sign_in_rescue_in_progress: "이 계정의 복구가 이미 진행 중입니다. 완료 시점은 이메일에서 확인하세요.",
     sign_in_rescue_failed: "복구를 시작하지 못했습니다. 연결을 확인하고 다시 시도하세요.",
     sign_in_rescue_only: "이 로그인을 승인할 수 있는 기기가 없으므로 복구 코드를 입력해 다시 로그인하세요.",
+    sign_in_code_or_rescue: "이 로그인을 승인할 수 있는 기기가 없습니다. 기기 중 하나의 Aster Guard에 표시된 코드를 입력하거나 복구 코드를 사용하세요.",
+    sign_in_no_approver_title: "본인 확인",
+    setup_on_phone: "Aster Guard를 켜려면 휴대폰에서 Aster Mail 앱을 열고 설정 > Aster Guard로 이동하세요. 그러면 휴대폰에서 새 로그인을 승인합니다.",
+    setup_on_phone_done: "OK",
+    error_setup_on_phone: "Aster Guard를 켜려면 휴대폰에서 Aster Mail 앱을 열고 설정 > Aster Guard로 이동하세요. 여기서는 켤 수 없습니다.",
+    error_phone_device_required: "이 설정을 켜려면 먼저 Aster Mail 앱에서 휴대폰을 Aster Guard에 추가하세요.",
+    error_no_approver: "이를 승인할 수 있는 Aster Guard 기기가 없습니다. 로그아웃한 다음 다시 로그인하여 복구 코드를 사용하세요.",
     sign_in_no_method: "이 로그인을 승인할 수 있는 기기가 없고 계정에 복구 코드도 없습니다. 다시 로그인하려면 복구 키로 비밀번호를 재설정하세요.",
     sign_in_on_hold: "여러 요청에 응답이 없어 이 계정의 로그인이 일시 중지되었습니다. 약 1시간 후에 다시 시도하세요.",
     sign_in_rescue_started: "복구가 시작되었습니다. {{date}} 이후에 로그인할 수 있습니다. 그 전까지는 로그인된 기기 중 어느 기기에서든 중지할 수 있습니다.",
@@ -12613,8 +12899,9 @@ export const ko = {
     setup_rescue_description: "승인된 기기를 모두 잃어버리면 이 코드로 72시간 대기 후 Aster Guard를 끌 수 있습니다. Aster에서 다시 표시할 수 없으므로 안전한 곳에 보관하세요.",
     setup_rescue_copied: "복구 코드가 복사됨",
     setup_rescue_file_heading: "Aster Guard 복구 코드",
+    setup_rescue_one_code: "이것은 하나의 코드이며, 다섯 개의 별도 코드가 아닙니다. 사용할 때는 25자를 모두 입력하세요.",
     setup_rescue_saved: "복구 코드를 안전한 곳에 저장했습니다",
-    setup_rescue_confirm_label: "확인을 위해 복구 코드의 마지막 그룹을 입력하세요",
+    setup_rescue_confirm_label: "저장했는지 확인하기 위해 복구 코드의 마지막 5자를 입력하세요",
     setup_confirm_title: "Aster Guard 켜기",
     setup_confirm_description: "완료하려면 본인 확인을 하세요. 이 기기가 첫 번째 승인된 기기가 됩니다.",
     setup_confirm_button: "켜기",
@@ -12635,6 +12922,7 @@ export const ko = {
     switches_paused_until: "거부된 요청이 반복되어 승인 알림이 {{time}}까지 일시 중지되었습니다.",
     switches_recovery_wait_pending: "대기 기간이 끝나면 복구 대기 시간이 계정 복구를 보호하기 시작합니다.",
     switches_no_rescue_code: "계정에 복구 코드가 없습니다. 복구 코드가 없으면 승인 기기를 모두 잃어버렸을 때 다시 들어갈 수 없습니다.",
+    switches_single_approver: "로그인을 승인할 수 있는 기기가 한 대뿐입니다. 이 기기를 잃어버리면 다시 들어가려면 복구 코드가 필요합니다. 계정에 계속 접근하려면 두 번째 승인 기기를 추가하고 복구 코드를 안전한 곳에 보관하세요.",
     rescue_row_title: "복구 코드",
     rescue_row_body: "코드를 잃어버렸거나 다른 사람이 봤다고 생각되면 새 코드를 만드세요.",
     rescue_rotate_button: "새 코드 만들기",
@@ -12825,6 +13113,7 @@ export const ko = {
     setup_retry: "다시 시도",
   },
   settings_keywords: {
+    date_headers: "날짜, 제목, 그룹, 섹션, 오늘, 어제, 주, 달, 이전, 접기",
     theme_dark: "다크, 다크 모드, 야간 모드, 어두운 테마, 테마",
     theme_light: "라이트, 라이트 모드, 밝은 테마, 테마",
     theme_system: "시스템, 시스템 테마, 자동 테마, 기기 설정에 맞춤",
@@ -13046,6 +13335,7 @@ export const ko = {
     reading_and_conversations: "읽기 및 대화, 읽기, 대화, 스레드, 받은편지함 표시",
     mark_as_read: "읽음으로 표시, 읽음 상태, 읽지 않음, 읽음 처리, 읽음 확인, 지연",
     emails_per_page: "페이지당 이메일 수, 페이지 크기, 페이지당, 페이지 나누기, 목록 길이",
+    continuous_scrolling: "무한 스크롤, 연속 스크롤, 연속 목록, 페이지, 페이지 나누기, 더 불러오기",
     relative_dates: "상대 날짜, 오늘, 어제, 타임스탬프, 날짜, 시간",
     show_alias_indicators: "별칭 표시기 보기, 별칭, 표시기, 배지, 전달 대상",
     sender_pictures: "발신자 사진, 아바타, 사진, 이미지, 이니셜, 프로필",
@@ -13056,6 +13346,8 @@ export const ko = {
     compose_from_selected_alias: "선택한 별칭으로 작성, 별칭, 보낸 사람, 발신자, 새 메시지",
     undo_send: "전송 취소, 메일 회수, 지연 전송, 보내기 취소",
     enable_undo_send: "전송 취소 사용, 메일 회수, 지연 전송, 보내기 취소",
+    sent_mail: "보낸 편지함, 보낸 메일 사본, 보낸 메일 저장",
+    save_sent_copies: "보낸 편지함, 보낸 메일 사본, 보낸 메일 저장",
     confirmations: "확인, 실행 전에 묻기, 확인 메시지, 정말 하시겠습니까",
     spam_filtering_title: "스팸 필터링, 스팸, 정크 메일, 필터, 스팸 필터",
     spam_sensitivity: "스팸 민감도, 스팸 수준, 엄격, 낮음, 보통, 높음",
@@ -13071,6 +13363,7 @@ export const ko = {
     download_location: "다운로드, 폴더, 저장 위치, 저장 경로, 다운로드 경로, 첨부파일, download, folder",
     sidebar_mail_items: "메일 항목, 사이드바, 메일함, 폴더, 폴더 표시, 폴더 숨기기",
     sidebar_show_all_folders: "폴더, 모든 폴더 표시, 더 많은 폴더, 폴더 펼치기, 사이드바",
+    sidebar_spam_unread_count: "스팸, 정크, 읽지 않음, 개수, 카운터, 사이드바",
     quick_preview_text: "미리보기 텍스트, 미리보기, 본문 요약, 메시지 미리보기, 미리보기 줄 수",
     signature: "서명, 맺음말, 바닥글",
     haptic_feedback_title: "햅틱 피드백, 햅틱, 진동, 진동 피드백",
@@ -13116,6 +13409,7 @@ export const ko = {
     reply_include_quoted: "인용문 포함, 인용, 인용된 텍스트, 원본 메시지, 답장",
     reply_prefix_subject: "제목에 Re: 추가, Re, 제목 접두사, 답장 제목",
     default_sender_title: "기본 발신자, 보낸 사람 주소, 다른 이름으로 보내기, 별칭, ID",
+    display_address_title: "표시 주소, 계정 주소, 사용자 지정 도메인, 별칭",
     build_info: "빌드 정보, 버전, 빌드, 릴리스, 빌드 번호",
     session_account: "세션 및 계정, 세션, 계정 ID, 디버그 세션",
     performance: "성능, 메모리, 속도, 지표",

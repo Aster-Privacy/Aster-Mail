@@ -23,6 +23,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const post = vi.fn();
 const get_twin_address = vi.fn();
 const get_alias_limit = vi.fn();
+const remember_created_own_address = vi.fn<
+  (address: string) => Promise<void>
+>(async () => undefined);
+const compute_alias_hash = vi.fn<
+  (local_part: string, domain: string) => Promise<string>
+>(async () => "hmac");
+const encrypt_alias_field = vi.fn<
+  (value: string) => Promise<{ encrypted: string; nonce: string }>
+>(async () => ({ encrypted: "enc", nonce: "n" }));
 
 vi.mock("../client", () => ({
   api_client: { post: (...args: unknown[]) => post(...args) },
@@ -34,12 +43,19 @@ vi.mock("./crud", () => ({
 }));
 
 vi.mock("./crypto", () => ({
-  compute_alias_hash: vi.fn(async () => "hmac"),
-  encrypt_alias_field: vi.fn(async () => ({ encrypted: "enc", nonce: "n" })),
+  compute_alias_hash: (local_part: string, domain: string) =>
+    compute_alias_hash(local_part, domain),
+  encrypt_alias_field: (value: string) => encrypt_alias_field(value),
+}));
+
+vi.mock("@/services/crypto/own_address_memory", () => ({
+  remember_created_own_address: (address: string) =>
+    remember_created_own_address(address),
 }));
 
 import {
   auto_claim_matching_addresses,
+  claim_matching_address,
   matching_claim_slots,
   pick_matching_addresses,
   reset_matching_claims,
@@ -78,6 +94,9 @@ describe("matching address claim", () => {
     post.mockReset();
     get_twin_address.mockReset();
     get_alias_limit.mockReset();
+    remember_created_own_address.mockClear();
+    compute_alias_hash.mockClear();
+    encrypt_alias_field.mockClear();
   });
 
   it("caps the claim at two and at the remaining alias slots", () => {
@@ -112,10 +131,14 @@ describe("matching address claim", () => {
   });
 
   it("picks only reserved addresses on included domains", () => {
-    expect(pick_matching_addresses(twin, 2).map((s) => s.address)).toEqual([
-      "alice@aster.cx",
-    ]);
-    expect(pick_matching_addresses(twin, 0)).toEqual([]);
+    expect(
+      pick_matching_addresses(twin, 2, "alice@astermail.org").map(
+        (s) => s.address,
+      ),
+    ).toEqual(["alice@aster.cx"]);
+    expect(pick_matching_addresses(twin, 0, "alice@astermail.org")).toEqual(
+      [],
+    );
   });
 
   it("claims each pick once per account and reports the results", async () => {
@@ -139,6 +162,46 @@ describe("matching address claim", () => {
       alias_address_hash: "hmac",
       domain: "aster.cx",
     });
+    expect(remember_created_own_address).toHaveBeenCalledWith(
+      "alice@aster.cx",
+    );
+  });
+
+  it("computes and sends nothing for an offered address under another name", async () => {
+    get_twin_address.mockResolvedValue({
+      data: {
+        ...twin,
+        siblings: [
+          {
+            address: "ceo@aster.cx",
+            domain: "aster.cx",
+            local_part: "ceo",
+            state: "reserved" as const,
+          },
+          {
+            address: "alice@victim.example",
+            domain: "victim.example",
+            local_part: "alice",
+            state: "reserved" as const,
+          },
+        ],
+      },
+    });
+    get_alias_limit.mockResolvedValue({
+      data: { current_count: 0, max_aliases: 5, can_create: true },
+    });
+    post.mockResolvedValue({ data: { id: "a1", created: true } });
+
+    await expect(
+      auto_claim_matching_addresses("alice@astermail.org"),
+    ).resolves.toEqual([]);
+    expect(
+      await claim_matching_address("ceo", "aster.cx", "alice@astermail.org"),
+    ).toEqual({ error: "address_mismatch" });
+    expect(compute_alias_hash).not.toHaveBeenCalled();
+    expect(encrypt_alias_field).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
+    expect(remember_created_own_address).not.toHaveBeenCalled();
   });
 
   it("skips a rejected claim without throwing", async () => {

@@ -47,6 +47,10 @@ const { resolve_primary_identity, use_primary_identity } = await import(
 const { set_preferred_sender_id, clear_preferred_sender_local } = await import(
   "./preferred_sender"
 );
+const { set_display_sender_id, clear_display_address_local } = await import(
+  "./display_address_preference"
+);
+const { api_client } = await import("@/services/api/client");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -83,27 +87,27 @@ const OPTIONS: SenderOption[] = [
 ];
 
 describe("resolve_primary_identity", () => {
-  it("returns the default sender when one is set", () => {
+  it("returns the display address when one is set", () => {
     const identity = resolve_primary_identity(OPTIONS, "domain-abc", ACCOUNT_EMAIL);
 
     expect(identity.email).toBe("info@example.com");
     expect(identity.is_custom).toBe(true);
   });
 
-  it("matches a default sender id saved without the domain prefix", () => {
+  it("matches a display address id saved without the domain prefix", () => {
     expect(
       resolve_primary_identity(OPTIONS, "abc", ACCOUNT_EMAIL).email,
     ).toBe("info@example.com");
   });
 
-  it("falls back to the primary address without a default sender", () => {
+  it("falls back to the sign-in address without a display address", () => {
     const identity = resolve_primary_identity(OPTIONS, null, ACCOUNT_EMAIL);
 
     expect(identity.email).toBe(ACCOUNT_EMAIL);
     expect(identity.is_custom).toBe(false);
   });
 
-  it("ignores a disabled or ghost default sender", () => {
+  it("ignores a disabled or ghost display address", () => {
     expect(
       resolve_primary_identity(OPTIONS, "alias-1", ACCOUNT_EMAIL).email,
     ).toBe(ACCOUNT_EMAIL);
@@ -116,6 +120,25 @@ describe("resolve_primary_identity", () => {
     expect(resolve_primary_identity([], "domain-abc", ACCOUNT_EMAIL).email).toBe(
       ACCOUNT_EMAIL,
     );
+  });
+
+  it("never shows another account's sender list during a switch", () => {
+    const identity = resolve_primary_identity(
+      OPTIONS,
+      "domain-abc",
+      "second@aster.cx",
+    );
+
+    expect(identity.email).toBe("second@aster.cx");
+    expect(identity.is_custom).toBe(false);
+    expect(identity.sender_option).toBeNull();
+  });
+
+  it("matches the account address without regard to case", () => {
+    expect(
+      resolve_primary_identity(OPTIONS, "domain-abc", "Nikola@AsterMail.org")
+        .email,
+    ).toBe("info@example.com");
   });
 });
 
@@ -132,6 +155,7 @@ describe("use_primary_identity", () => {
   beforeEach(() => {
     sender_options_state.value = OPTIONS;
     clear_preferred_sender_local();
+    clear_display_address_local();
   });
 
   afterEach(() => {
@@ -142,9 +166,10 @@ describe("use_primary_identity", () => {
     root = null;
     container = null;
     clear_preferred_sender_local();
+    clear_display_address_local();
   });
 
-  it("updates when the default sender changes", () => {
+  function mount(): HTMLDivElement {
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -152,18 +177,53 @@ describe("use_primary_identity", () => {
       root!.render(<Probe />);
     });
 
-    expect(container.textContent).toBe(ACCOUNT_EMAIL);
+    return container;
+  }
+
+  it("follows the display address", async () => {
+    vi.mocked(api_client.put).mockResolvedValueOnce({
+      data: { display_sender_id: "domain-abc", entitled: true },
+    } as never);
+    const view = mount();
+
+    expect(view.textContent).toBe(ACCOUNT_EMAIL);
+
+    await act(async () => {
+      await set_display_sender_id("domain-abc");
+    });
+
+    expect(view.textContent).toBe("info@example.com");
+
+    vi.mocked(api_client.put).mockResolvedValueOnce({
+      data: { display_sender_id: null, entitled: true },
+    } as never);
+    await act(async () => {
+      await set_display_sender_id(null);
+    });
+
+    expect(view.textContent).toBe(ACCOUNT_EMAIL);
+  });
+
+  it("does not change when only the default sender changes", () => {
+    const view = mount();
 
     act(() => {
       set_preferred_sender_id("domain-abc");
     });
 
-    expect(container.textContent).toBe("info@example.com");
+    expect(view.textContent).toBe(ACCOUNT_EMAIL);
+  });
 
-    act(() => {
-      set_preferred_sender_id(null);
+  it("shows the sign-in address when the plan no longer includes it", async () => {
+    vi.mocked(api_client.put).mockResolvedValueOnce({
+      data: { display_sender_id: null, entitled: false },
+    } as never);
+    const view = mount();
+
+    await act(async () => {
+      await set_display_sender_id("domain-abc");
     });
 
-    expect(container.textContent).toBe(ACCOUNT_EMAIL);
+    expect(view.textContent).toBe(ACCOUNT_EMAIL);
   });
 });

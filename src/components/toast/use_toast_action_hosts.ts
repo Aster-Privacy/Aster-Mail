@@ -103,18 +103,36 @@ export function use_toast_action_bridge({
     if (is_mobile_app) return;
 
     const handle_undo_send = (event: Event) => {
-      const { pending, payload } = (event as CustomEvent<UndoSendEvent>).detail;
+      const {
+        pending,
+        payload,
+        restore_key,
+        restore_owner,
+        interactive,
+        report_open,
+        consume,
+      } = (event as CustomEvent<UndoSendEvent>).detail;
 
       if (!pending) return;
       if (undone_send_is_restored_by_host()) return;
 
       if (!undone_send_has_content(pending, payload)) {
+        consume?.();
         show_toast(t("common.scheduled_email_cancelled"));
 
         return;
       }
 
-      restore_undone_send_draft(draft_from_undone_send(pending, payload));
+      report_open?.(
+        restore_undone_send_draft(
+          {
+            ...draft_from_undone_send(pending, payload),
+            restore_key,
+            restore_owner,
+          },
+          interactive === true,
+        ),
+      );
     };
 
     window.addEventListener(MAIL_EVENTS.UNDO_SEND, handle_undo_send);

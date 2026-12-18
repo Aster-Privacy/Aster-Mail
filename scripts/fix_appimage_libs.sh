@@ -36,6 +36,18 @@
 # library named in BUNDLE_LIBS below is copied in from the build host when something
 # in the AppDir needs it and the bundler left it out.
 #
+# FreeType is on the excludelist too, but WebKitGTK's Skia is compiled against the
+# build host's FreeType headers. FreeType 2.13 changed the layout of the COLRv1
+# color-stop structures, so with a newer host copy Skia aborts the web process on
+# the first flag or ZWJ emoji it draws. Bundling the build host's FreeType keeps
+# the library and the headers WebKitGTK was compiled against in step.
+#
+# WebKitGTK plays audio through GStreamer. The bundler copies the GStreamer core
+# libraries but none of its plugins, so the bundled WebKitGTK finds no audio sink
+# and aborts the web process the first time the new mail sound plays. The plugins
+# named in GST_PLUGINS are copied in from the build host with the plugin scanner and
+# the libraries they need, and an AppRun hook points GStreamer at them.
+#
 # Usage: fix_appimage_libs.sh <path-to-appimage> [more...]
 
 set -euo pipefail
@@ -64,12 +76,49 @@ need() {
 
 BUNDLE_LIBS=(
   "libasound.so.2"
+  "libfreetype.so.6"
 )
+
+GST_PLUGINS=(
+  coreelements
+  app
+  audioconvert
+  audioresample
+  audiomixer
+  audiorate
+  volume
+  playback
+  typefindfunctions
+  autodetect
+  pulseaudio
+  alsa
+  audioparsers
+  wavparse
+  mpg123
+  ogg
+  vorbis
+  opus
+  flac
+  isomp4
+  matroska
+  id3demux
+  icydemux
+  interleave
+  audiofx
+  gio
+  debugutilsbad
+)
+
+HOST_ONLY_LIBS='^(ld-linux.*|linux-vdso.*|libc|libm|libdl|libpthread|librt|libresolv|libutil|libstdc\+\+|libgcc_s|libX11|libX11-xcb|libxcb|libxcb-.*|libdbus-1|libsystemd|libudev|libGL.*|libEGL|libdrm.*|libgbm|libwayland-.*|libz)\.so'
+
+GST_HOOK=aster-gstreamer.sh
 
 need mksquashfs
 need unsquashfs
 need find
 need readelf
+need patchelf
+need ldd
 
 # True when some binary or library inside the AppDir records $2 as a dependency.
 needed_by_appdir() {
@@ -88,6 +137,86 @@ host_library() {
   path="$(ldconfig -p 2>/dev/null | awk -v s="$soname" '$1 == s {print $NF; exit}')"
   [[ -n "$path" && -e "$path" ]] || return 1
   printf '%s\n' "$path"
+}
+
+host_gst_dir() {
+  local core
+  core="$(ldconfig -p 2>/dev/null | awk '$1 == "libgstreamer-1.0.so.0" {print $NF; exit}')"
+  [[ -n "$core" ]] || return 1
+  core="$(readlink -f "$core")"
+  [[ -d "$(dirname "$core")/gstreamer-1.0" ]] || return 1
+  dirname "$core"
+}
+
+copy_missing_deps() {
+  local libdir="$1" target="$2" line soname path
+  while IFS= read -r line; do
+    soname="$(awk '{print $1}' <<<"$line")"
+    path="$(awk '$2 == "=>" {print $3}' <<<"$line")"
+    [[ -n "$path" && "$path" == /* ]] || continue
+    [[ "$soname" =~ $HOST_ONLY_LIBS ]] && continue
+    [[ "$path" == "$libdir"/* ]] && continue
+    [[ -e "$libdir/$soname" ]] && continue
+    cp -L "$path" "$libdir/$soname"
+    patchelf --set-rpath '$ORIGIN' "$libdir/$soname"
+    echo "  bundling $soname for GStreamer"
+  done < <(LD_LIBRARY_PATH="$libdir" ldd "$target" 2>/dev/null)
+}
+
+bundle_gstreamer() {
+  local appdir="$1" libdir="$2" host plugin src scanner rel
+  [[ -e "$libdir/libgstreamer-1.0.so.0" ]] || return 0
+  [[ -d "$libdir/gstreamer-1.0" ]] && return 0
+  host="$(host_gst_dir)" || {
+    echo "ERROR: the AppDir bundles GStreamer but the build host has no GStreamer plugins" >&2
+    exit 1
+  }
+  mkdir -p "$libdir/gstreamer-1.0" "$libdir/gstreamer1.0/gstreamer-1.0"
+  for plugin in "${GST_PLUGINS[@]}"; do
+    src="$host/gstreamer-1.0/libgst$plugin.so"
+    [[ -f "$src" ]] || {
+      echo "ERROR: the build host is missing the GStreamer plugin $plugin ($src)" >&2
+      exit 1
+    }
+    cp -L "$src" "$libdir/gstreamer-1.0/"
+    patchelf --set-rpath '$ORIGIN/..' "$libdir/gstreamer-1.0/libgst$plugin.so"
+  done
+  scanner="$host/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner"
+  [[ -x "$scanner" ]] || {
+    echo "ERROR: the build host has no gst-plugin-scanner at $scanner" >&2
+    exit 1
+  }
+  cp -L "$scanner" "$libdir/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner"
+  patchelf --set-rpath '$ORIGIN/../..' "$libdir/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner"
+
+  local target
+  while IFS= read -r target; do
+    copy_missing_deps "$libdir" "$target"
+  done < <(find "$libdir/gstreamer-1.0" "$libdir/gstreamer1.0" -type f)
+  echo "  bundling ${#GST_PLUGINS[@]} GStreamer plugins from $host"
+
+  rel="${libdir#"$appdir"/}"
+  mkdir -p "$appdir/apprun-hooks"
+  cat > "$appdir/apprun-hooks/$GST_HOOK" <<HOOK
+gst_dir="\$APPDIR/$rel"
+export GST_PLUGIN_SYSTEM_PATH_1_0="\$gst_dir/gstreamer-1.0"
+export GST_PLUGIN_PATH_1_0="\$gst_dir/gstreamer-1.0"
+export GST_PLUGIN_SCANNER_1_0="\$gst_dir/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner"
+export GST_REGISTRY_1_0="\${XDG_CACHE_HOME:-\$HOME/.cache}/aster-mail/gstreamer-1.0/registry-\$(uname -m).bin"
+mkdir -p "\$(dirname "\$GST_REGISTRY_1_0")" 2>/dev/null || true
+unset gst_dir
+HOOK
+  if ! grep -q "$GST_HOOK" "$appdir/AppRun"; then
+    grep -q '^exec ' "$appdir/AppRun" || {
+      echo "ERROR: could not find where to source the GStreamer hook in AppRun" >&2
+      exit 1
+    }
+    awk -v hook="source \"\$this_dir\"/apprun-hooks/\"$GST_HOOK\"" \
+      '!done && /^exec / {print hook; done = 1} {print}' "$appdir/AppRun" > "$appdir/AppRun.new"
+    chmod --reference="$appdir/AppRun" "$appdir/AppRun.new"
+    mv "$appdir/AppRun.new" "$appdir/AppRun"
+  fi
+  GST_ADDED=1
 }
 
 fix_one() {
@@ -131,7 +260,10 @@ fix_one() {
 
   local libdir added=0 soname source
   libdir="$(dirname "$(find "$appdir" -type f -name "libwebkit2gtk-4.1.so.*" | head -n 1)")"
+  GST_ADDED=0
   if [[ -d "$libdir" ]]; then
+    bundle_gstreamer "$appdir" "$libdir"
+    added=$((added + GST_ADDED))
     for soname in "${BUNDLE_LIBS[@]}"; do
       [[ -e "$libdir/$soname" ]] && continue
       needed_by_appdir "$appdir" "$soname" || continue
@@ -191,6 +323,15 @@ fix_one() {
       exit 1
     fi
   done
+
+  if [[ -e "$verify/squashfs-root/${libdir#"$appdir"/}/libgstreamer-1.0.so.0" ]]; then
+    [[ -f "$verify/squashfs-root/apprun-hooks/$GST_HOOK" ]] &&
+      grep -q "$GST_HOOK" "$verify/squashfs-root/AppRun" &&
+      find "$verify/squashfs-root" -name "libgstautodetect.so" | grep -q . || {
+      echo "ERROR: the GStreamer plugins or their AppRun hook are missing after repacking $img" >&2
+      exit 1
+    }
+  fi
 
   mv "$work/repacked.AppImage" "$img"
   echo "$(basename "$img"): removed $removed and added $added bundled libraries, then repacked"

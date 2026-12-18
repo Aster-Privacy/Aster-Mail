@@ -28,12 +28,16 @@ import {
   type ContactRead,
   type ContactSlot,
 } from "./contact_entries";
+import { retired_field, with_retired_of } from "./retired_identity_keys";
 
 export interface StoredOwnerKeyPin {
   fingerprint: string;
   pinned_at: number;
   hosted?: boolean;
   missing_accepted_at?: number;
+  saved_late?: boolean;
+  confirmed?: boolean;
+  retired?: string[];
 }
 
 export interface StoredIdentityPin {
@@ -49,6 +53,12 @@ export interface StoredIdentityPin {
   address_rooted?: boolean;
   signed_at?: number;
   keys_digest?: string;
+  retired?: string[];
+  confirmed?: true;
+}
+
+export function confirmed_field(confirmed: boolean): { confirmed?: true } {
+  return confirmed ? { confirmed: true } : {};
 }
 
 export function rooted_field(address_rooted: boolean): { address_rooted?: true } {
@@ -178,6 +188,8 @@ export function merge_identity_pins(
       right.keys_digest ?? null,
       right.signed_at ?? null,
     ),
+    ...retired_field(left.fingerprint, left.retired, right.retired),
+    ...confirmed_field(Boolean(left.confirmed) || Boolean(right.confirmed)),
     ...(left.missing_accepted_at && right.missing_accepted_at
       ? {
           missing_accepted_at: Math.max(
@@ -197,7 +209,31 @@ export function load_identity_pin(
     slot,
     same_fingerprint,
     merge_identity_pins,
+    with_retired_of,
   );
+}
+
+export function merge_owner_pins(
+  left: StoredOwnerKeyPin,
+  right: StoredOwnerKeyPin,
+): StoredOwnerKeyPin {
+  return {
+    ...merge_owner_states(left, right),
+    ...retired_field(left.fingerprint, left.retired, right.retired),
+  };
+}
+
+function merge_owner_states(
+  left: StoredOwnerKeyPin,
+  right: StoredOwnerKeyPin,
+): StoredOwnerKeyPin {
+  const { saved_late: left_late, ...kept } = left;
+
+  if (left_late || right.saved_late) return { ...kept, saved_late: true };
+  if (left_late === false) return left;
+  if (right.saved_late === false) return right;
+
+  return { ...kept, pinned_at: Math.min(left.pinned_at, right.pinned_at) };
 }
 
 export function load_owner_pin(
@@ -207,6 +243,8 @@ export function load_owner_pin(
     OWNER_KEY_PIN_PREFIX,
     slot,
     same_fingerprint,
+    merge_owner_pins,
+    with_retired_of,
   );
 }
 
@@ -260,6 +298,19 @@ export function is_rolled_back_bundle(
   );
 }
 
+export function is_signed_after_pin(
+  existing: StoredIdentityPin,
+  signed_at: number | null,
+): boolean {
+  const reference = existing.signed_at ?? existing.pinned_at;
+
+  return (
+    signed_at !== null &&
+    typeof reference === "number" &&
+    signed_at > Math.min(reference, Date.now())
+  );
+}
+
 export function is_signed_before_pin(
   previous: number | undefined,
   signed_at: number | null,
@@ -268,5 +319,18 @@ export function is_signed_before_pin(
     previous !== undefined &&
     signed_at !== null &&
     signed_at + SIGNED_AT_SKEW_MS < Math.min(previous, Date.now())
+  );
+}
+
+export function is_stale_trust_offer(
+  identity: StoredIdentityPin | null,
+  signed_at: number | null,
+  fingerprint: string | null,
+): boolean {
+  return (
+    !!identity &&
+    fingerprint !== null &&
+    identity.fingerprint !== fingerprint &&
+    is_signed_before_pin(identity.signed_at, signed_at)
   );
 }

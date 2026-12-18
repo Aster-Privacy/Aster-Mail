@@ -133,6 +133,16 @@ export interface SenderTrustSource {
   system_origin?: boolean;
   is_external?: boolean;
   sender_verification?: SenderVerificationStatus;
+  sender_identity?: string | null;
+}
+
+export function has_sender_identity_doubt(
+  source: { sender_identity?: string | null } | null | undefined,
+): boolean {
+  return (
+    source?.sender_identity === "unverified" ||
+    source?.sender_identity === "mismatch"
+  );
 }
 
 function trust_source_address(source: SenderTrustSource): string | null {
@@ -146,7 +156,11 @@ function trust_source_address(source: SenderTrustSource): string | null {
 }
 
 function has_system_origin(source: SenderTrustSource): boolean {
-  return source.system_origin === true && source.is_external !== true;
+  return (
+    source.system_origin === true &&
+    source.is_external !== true &&
+    !has_sender_identity_doubt(source)
+  );
 }
 
 export function is_spam_reportable(source: SenderTrustSource): boolean {
@@ -221,6 +235,7 @@ export function trust_source_for_display(
 
 export function is_official_sender(source: SenderTrustSource): boolean {
   if (!is_official_address(trust_source_address(source))) return false;
+  if (has_sender_identity_doubt(source)) return false;
 
   if (has_system_origin(source)) return true;
 

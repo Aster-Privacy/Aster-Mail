@@ -62,6 +62,7 @@ import {
   emit_mail_changed,
 } from "@/hooks/mail_events";
 import { REFRESH_STATE_MS } from "@/constants/timings";
+import { report_refresh } from "@/services/inbox_refresh";
 import {
   invalidate_mail_cache,
   patch_all_view_caches,
@@ -81,6 +82,10 @@ import { prewarm_search_index } from "@/hooks/use_search";
 import { run_after_list_painted } from "@/services/list_paint_gate";
 import { ignore_error } from "@/lib/ignore_error";
 import { use_folder_unlock_version } from "@/hooks/use_folder_unlock_state";
+import {
+  continuous_reset_key,
+  use_continuous_list,
+} from "@/components/email/inbox/use_continuous_list";
 
 export type {
   ReplyData,
@@ -93,7 +98,8 @@ export function use_inbox_view_state(props: EmailInboxProps) {
   const { current_view, on_reply, on_forward, on_draft_click } = props;
 
   const { t } = use_i18n();
-  const [search_params, set_search_params] = use_hash_preserving_search_params();
+  const [search_params, set_search_params] =
+    use_hash_preserving_search_params();
   const { user } = use_auth();
   const { preferences, update_preference, save_now } = use_preferences();
   const { stats: mail_stats, has_initialized: mail_stats_ready } =
@@ -110,8 +116,15 @@ export function use_inbox_view_state(props: EmailInboxProps) {
     remove_tag_from_email,
   } = use_tags();
 
+  const continuous_enabled =
+    preferences.inbox_continuous_scroll === true &&
+    current_view !== "drafts" &&
+    current_view !== "scheduled" &&
+    current_view !== "snoozed";
   const url_page = parseInt(search_params.get("page") || "1", 10);
-  const current_page = Math.max(0, (isNaN(url_page) ? 1 : url_page) - 1);
+  const current_page = continuous_enabled
+    ? 0
+    : Math.max(0, (isNaN(url_page) ? 1 : url_page) - 1);
   const set_current_page = useCallback(
     (page: number) => {
       const display_page = page + 1;
@@ -283,11 +296,13 @@ export function use_inbox_view_state(props: EmailInboxProps) {
     !categories.enabled,
     read_filter,
   );
+  const [window_batches, set_window_batches] = useState(1);
   const category_list = use_category_inbox(
     categories.active_category,
     category_page,
     categories.enabled && categories.restored,
     read_filter,
+    continuous_enabled && categories.enabled ? window_batches : 0,
   );
 
   const prev_categories_enabled_ref = useRef(categories.enabled);
@@ -379,7 +394,21 @@ export function use_inbox_view_state(props: EmailInboxProps) {
   } = use_snooze();
 
   useEffect(() => {
-    if (is_snoozed_view) fetch_snoozed();
+    if (!is_snoozed_view) return;
+    void fetch_snoozed();
+
+    const handle_refresh_requested = () => report_refresh(fetch_snoozed());
+
+    window.addEventListener(
+      MAIL_EVENTS.REFRESH_REQUESTED,
+      handle_refresh_requested,
+    );
+
+    return () =>
+      window.removeEventListener(
+        MAIL_EVENTS.REFRESH_REQUESTED,
+        handle_refresh_requested,
+      );
   }, [is_snoozed_view, fetch_snoozed]);
 
   const [manual_refresh_active, set_manual_refresh_active] = useState(false);
@@ -621,6 +650,26 @@ export function use_inbox_view_state(props: EmailInboxProps) {
   ]);
 
   const email_state = raw_email_state;
+  const continuous = use_continuous_list({
+    enabled: continuous_enabled,
+    reset_key: continuous_reset_key({
+      view: current_view,
+      category: categories.enabled ? categories.active_category : "",
+      sort_field: preferences.inbox_sort_field,
+      sort_order: preferences.inbox_sort_order,
+      active_filter,
+      read_filter,
+    }),
+    categories_enabled: categories.enabled,
+    has_more: mail_state.has_more,
+    is_loading_more: mail_state.is_loading_more,
+    has_load_error: mail_state.has_load_error === true,
+    loaded_count: mail_state.emails.length,
+    last_id: mail_state.emails[mail_state.emails.length - 1]?.id ?? null,
+    load_more: active_list.load_more,
+    window_batches,
+    set_window_batches,
+  });
 
   const handle_open_compose = use_open_reply_compose(
     on_reply,
@@ -764,6 +813,7 @@ export function use_inbox_view_state(props: EmailInboxProps) {
     current_page,
     set_current_page,
     page_size,
+    continuous,
     categories,
     is_drafts_view,
     is_scheduled_view,

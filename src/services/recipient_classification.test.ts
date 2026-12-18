@@ -30,6 +30,11 @@ vi.mock("./api/keys", () => ({
   get_recipient_public_key: (...args: unknown[]) => h.lookup(...args),
 }));
 
+vi.mock("./crypto/hosted_contact_route", () => ({
+  forget_external_route: async () => {},
+  is_external_route_blocked: async () => false,
+}));
+
 import {
   begin_recipient_classification_session,
   classify_recipient,

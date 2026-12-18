@@ -22,11 +22,20 @@ import {
   account_sender_identity,
   type SenderIdentity,
 } from "./address_sender_identity";
+import { array_to_base64 } from "./base64";
 import { type DoubleRatchet } from "./double_ratchet";
 import { get_vault_from_memory } from "./memory_key_store";
-import { get_sync_encryption_key } from "./ratchet_conversation";
+import {
+  derive_conversation_id,
+  get_sync_encryption_key,
+  wait_for_sync_encryption_key,
+} from "./ratchet_conversation";
+import {
+  long_term_lane_allowed,
+  note_lane_key_present,
+} from "./ratchet_lane_key_loss";
 import { fetch_recipient_lane_key } from "./ratchet_lane_key_store";
-import { lookup_lane_key_pin, pin_lane_key } from "./ratchet_lane_sender_pin";
+import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import {
   seal_recovery_lane,
   RecoveryLaneSenderKeyMissingError,
@@ -40,21 +49,160 @@ import {
   merge_discards_local_epoch,
   merge_ratchet_states,
 } from "./ratchet_state_merge";
-import { archive_ratchet_state } from "./ratchet_state_store";
-import { load_ratchet_for_merge } from "./ratchet_sync";
+import {
+  archive_ratchet_state,
+  load_ratchet_state,
+} from "./ratchet_state_store";
+import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
+import {
+  confirm_server_state_for_send,
+  confirm_without_sync_key,
+  read_send_evidence_floor,
+  RatchetStateUnconfirmedError,
+  type RatchetSyncKey,
+  type ServerStateRead,
+} from "./ratchet_sync";
+
+const PREFLIGHT_TTL_MS = 30_000;
+const preflight_reads = new Map<
+  string,
+  { read: ServerStateRead | null; local: string; expires: number }
+>();
+
+async function stored_ratchet_or_null(
+  conversation_id: string,
+): Promise<DoubleRatchet | null> {
+  try {
+    return await load_ratchet_state(conversation_id);
+  } catch {
+    return null;
+  }
+}
+
+async function local_fingerprint(ratchet: DoubleRatchet): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(JSON.stringify((await ratchet.serialize()).state)),
+  );
+
+  return array_to_base64(new Uint8Array(digest));
+}
+
+async function needs_sync_key(
+  conversation_id: string,
+  holds_state: boolean,
+): Promise<boolean> {
+  return (
+    (holds_state || Boolean(await stored_ratchet_or_null(conversation_id))) &&
+    (await read_send_evidence_floor(conversation_id)) > 0
+  );
+}
+
+async function sync_key_or_null(): Promise<RatchetSyncKey | null> {
+  try {
+    return await get_sync_encryption_key();
+  } catch {
+    return null;
+  }
+}
+
+async function sync_key_for_send(
+  conversation_id: string,
+  loaded: RatchetSyncKey | null,
+  holds_state = false,
+): Promise<RatchetSyncKey | null> {
+  if (loaded) return loaded;
+  if (!(await needs_sync_key(conversation_id, holds_state))) return null;
+
+  const waited = await wait_for_sync_encryption_key().catch(() => null);
+
+  if (!waited) throw new RatchetStateUnconfirmedError();
+
+  return waited;
+}
+
+export async function wait_for_send_sync_key(
+  conversation_id: string,
+): Promise<void> {
+  await sync_key_for_send(conversation_id, await sync_key_or_null());
+}
+
+export async function preflight_server_state(
+  sender_email: string,
+  recipients: string[],
+): Promise<void> {
+  let sync_key = await sync_key_or_null();
+  const now = Date.now();
+
+  for (const [id, entry] of preflight_reads) {
+    if (entry.expires <= now) preflight_reads.delete(id);
+  }
+
+  for (const recipient of new Set(recipients.map((r) => r.toLowerCase()))) {
+    const conversation_id = await derive_conversation_id(
+      sender_email,
+      recipient,
+    );
+
+    const key = await sync_key_for_send(conversation_id, sync_key);
+
+    if (!key) continue;
+
+    sync_key = key;
+
+    await run_serialized_for_conversation(conversation_id, async () => {
+      const local = await stored_ratchet_or_null(conversation_id);
+
+      if (!local) return;
+
+      const read = await confirm_server_state_for_send(
+        conversation_id,
+        key,
+        local,
+      );
+
+      preflight_reads.set(conversation_id, {
+        read,
+        local: await local_fingerprint(local),
+        expires: Date.now() + PREFLIGHT_TTL_MS,
+      });
+    });
+  }
+}
+
+async function server_state_for_send(
+  conversation_id: string,
+  ratchet: DoubleRatchet,
+): Promise<ServerStateRead | null> {
+  const preflight = preflight_reads.get(conversation_id);
+
+  preflight_reads.delete(conversation_id);
+
+  if (
+    preflight &&
+    preflight.expires > Date.now() &&
+    preflight.local === (await local_fingerprint(ratchet))
+  ) {
+    return preflight.read;
+  }
+
+  const sync_key = await sync_key_for_send(
+    conversation_id,
+    await sync_key_or_null(),
+    true,
+  );
+
+  if (!sync_key) return confirm_without_sync_key(conversation_id);
+
+  return confirm_server_state_for_send(conversation_id, sync_key, ratchet);
+}
 
 export async function adopt_server_state_before_send(
   conversation_id: string,
   ratchet: DoubleRatchet,
 ): Promise<void> {
   try {
-    const sync_key = await get_sync_encryption_key();
-
-    if (!sync_key) {
-      return;
-    }
-
-    const server = await load_ratchet_for_merge(conversation_id, sync_key);
+    const server = await server_state_for_send(conversation_id, ratchet);
 
     if (!server) {
       return;
@@ -69,8 +217,8 @@ export async function adopt_server_state_before_send(
     ratchet.adopt_state(
       merge_ratchet_states(local, server.state, server.versioned),
     );
-  } catch {
-    return;
+  } catch (error) {
+    if (error instanceof RatchetLookupUnavailableError) throw error;
   }
 }
 
@@ -113,8 +261,8 @@ export async function seal_lane_with_heal(
   );
 
   if (lane_key) {
-    await pin_lane_key(recipient_email);
-  } else if ((await lookup_lane_key_pin(recipient_email)) !== "unpinned") {
+    await note_lane_key_present(recipient_email);
+  } else if (!(await long_term_lane_allowed(recipient_email))) {
     return undefined;
   }
 

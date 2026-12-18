@@ -46,6 +46,7 @@ import { is_public_mail_kek } from "./server_known_keys";
 import {
   derive_encryption_key_from_passphrase,
   get_passphrase_from_memory,
+  get_raw_passphrase_from_memory,
   get_storage_kdf_version,
   get_vault_from_memory,
   STORAGE_KDF_VERSION_LEGACY,
@@ -58,6 +59,10 @@ import {
   verify_vault_roundtrip,
 } from "./ensure_ratchet_keys";
 import { with_vault_write_lock } from "./vault_write_lock";
+import {
+  session_password_needed,
+  with_session_password,
+} from "./session_password_access";
 import { next_vault_generation } from "./vault_generation";
 import {
   merge_identity_keys_with,
@@ -83,6 +88,19 @@ import { refresh_recovery_backup } from "./recovery_backup_refresh";
 import { reprotect_pgp_key } from "./key_manager_pgp_keygen";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
+
+async function with_restore_password<T>(
+  run: () => Promise<T>,
+  fallback: T,
+): Promise<T> {
+  if (get_raw_passphrase_from_memory() || !session_password_needed()) {
+    return run();
+  }
+
+  const granted = await with_session_password(run, { interactive: true });
+
+  return granted ?? fallback;
+}
 
 export async function latest_vault_for_commit(): Promise<EncryptedVault | null> {
   const freshness = await sync_vault_with_server();
@@ -201,7 +219,7 @@ export async function repair_current_vault_pgp_keys(
     const account = await get_current_account();
     const user_id = account?.user?.id;
     const vault = await latest_vault_for_commit();
-    const passphrase = get_passphrase_from_memory();
+    const passphrase = get_raw_passphrase_from_memory();
 
     if (!user_id || !vault || !passphrase || old_password === passphrase) {
       return NO_VAULT_KEY_REPAIR;
@@ -241,6 +259,15 @@ export async function repair_current_vault_pgp_keys(
 export async function restore_inactive_key_sets(
   old_password: string,
 ): Promise<PasswordRestoreResult> {
+  return with_restore_password(
+    () => restore_inactive_key_sets_now(old_password),
+    NO_PASSWORD_RESTORE,
+  );
+}
+
+async function restore_inactive_key_sets_now(
+  old_password: string,
+): Promise<PasswordRestoreResult> {
   const archived = await restore_archived_key_sets(old_password);
   const repair = await repair_current_vault_pgp_keys(old_password);
   const restored = archived.restored + repair.repaired;
@@ -269,7 +296,7 @@ async function restore_archived_key_sets(
     const account = await get_current_account();
     const user_id = account?.user?.id;
     const vault = await latest_vault_for_commit();
-    const passphrase = get_passphrase_from_memory();
+    const passphrase = get_raw_passphrase_from_memory();
 
     if (!user_id || !vault || !passphrase) return NO_PASSWORD_RESTORE;
 
@@ -370,6 +397,15 @@ export interface CodeRestoreResult {
 export async function restore_inactive_key_sets_with_code(
   code: string,
 ): Promise<CodeRestoreResult> {
+  return with_restore_password(
+    () => restore_inactive_key_sets_with_code_now(code),
+    { restored: 0, incomplete: 0 },
+  );
+}
+
+async function restore_inactive_key_sets_with_code_now(
+  code: string,
+): Promise<CodeRestoreResult> {
   const code_hash = await hash_recovery_code(code);
   let listed: Awaited<ReturnType<typeof list_inactive_key_sets>> | null = null;
 
@@ -405,7 +441,7 @@ export async function restore_inactive_key_sets_with_code(
     const account = await get_current_account();
     const user_id = account?.user?.id;
     const vault = await latest_vault_for_commit();
-    const passphrase = get_passphrase_from_memory();
+    const passphrase = get_raw_passphrase_from_memory();
 
     if (!user_id || !vault || !passphrase) {
       return { restored: 0, incomplete: 0 };
@@ -675,6 +711,16 @@ export async function import_identity_key_file(
   key_file_text: string,
   key_password: string,
 ): Promise<KeyFileImportResult> {
+  return with_restore_password(
+    () => import_identity_key_file_now(key_file_text, key_password),
+    { status: "failed", unlocked: false },
+  );
+}
+
+async function import_identity_key_file_now(
+  key_file_text: string,
+  key_password: string,
+): Promise<KeyFileImportResult> {
   const armored = key_file_text.replace(/\r\n?/g, "\n").trim() + "\n";
   const materials = Array.from(new Set([key_file_text, armored]));
   const fingerprint =
@@ -688,7 +734,7 @@ export async function import_identity_key_file(
     const account = await get_current_account();
     const user_id = account?.user?.id;
     const vault = await latest_vault_for_commit();
-    const passphrase = get_passphrase_from_memory();
+    const passphrase = get_raw_passphrase_from_memory();
 
     if (!user_id || !vault || !passphrase) {
       return { status: "failed", unlocked: false };

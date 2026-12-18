@@ -27,6 +27,7 @@ import {
   from_tier_external,
   from_tier_selected_alias,
   from_tier_pinned,
+  from_tier_display,
   from_tier_fallback,
 } from "./resolve_from_sender";
 
@@ -63,6 +64,65 @@ describe("resolve_from_sender", () => {
 
     expect(resolved?.option.id).toBe("alias-2");
     expect(resolved?.tier).toBe(from_tier_pinned);
+  });
+
+  it("starts from the display address when no default sender is set", () => {
+    const resolved = resolve_from_sender({
+      options,
+      display_sender_id: "alias-2",
+    });
+
+    expect(resolved?.option.id).toBe("alias-2");
+    expect(resolved?.tier).toBe(from_tier_display);
+  });
+
+  it("keeps the default sender above the display address", () => {
+    const resolved = resolve_from_sender({
+      options,
+      preferred_sender_id: "alias-1",
+      display_sender_id: "alias-2",
+    });
+
+    expect(resolved?.option.id).toBe("alias-1");
+    expect(resolved?.tier).toBe(from_tier_pinned);
+  });
+
+  it("keeps the received-on address above the display address", () => {
+    const resolved = resolve_from_sender({
+      options,
+      thread_addresses: ["me@astermail.org"],
+      display_sender_id: "alias-2",
+    });
+
+    expect(resolved?.option.id).toBe("primary");
+    expect(resolved?.tier).toBe(from_tier_thread);
+  });
+
+  it("ignores a disabled display address", () => {
+    const resolved = resolve_from_sender({
+      options,
+      display_sender_id: "alias-off",
+    });
+
+    expect(resolved?.tier).toBe(from_tier_fallback);
+  });
+
+  it("skips a display address that is blocked from sending", () => {
+    const resolved = resolve_from_sender({
+      options: [
+        ...options,
+        {
+          id: "alias-blocked",
+          email: "quiet@astermail.org",
+          type: "alias",
+          sending_disabled: true,
+        },
+      ],
+      display_sender_id: "alias-blocked",
+    });
+
+    expect(resolved?.option.id).toBe("primary");
+    expect(resolved?.tier).toBe(from_tier_fallback);
   });
 
   it("matches a pinned id carrying the domain prefix", () => {

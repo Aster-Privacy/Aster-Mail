@@ -24,6 +24,7 @@ import { createRoot, type Root } from "react-dom/client";
 
 import { CommandPalette } from "@/components/search/command_palette";
 import { KEYBOARD_SHORTCUTS } from "@/constants/keyboard_shortcuts";
+import { report_refresh } from "@/services/inbox_refresh";
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -210,10 +211,30 @@ afterEach(() => {
 });
 
 describe("CommandPalette", () => {
-  it("refreshes the mail list when Refresh inbox is chosen with Enter", () => {
+  async function refresh_reporting(task: Promise<boolean>): Promise<void> {
+    mocks.emit_refresh_requested.mockImplementationOnce(() =>
+      report_refresh(task),
+    );
     render_palette();
     type_query("refresh");
     press("Enter");
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  }
+
+  it("says the refresh failed when the mail list could not load", async () => {
+    await refresh_reporting(Promise.resolve(false));
+
+    expect(mocks.show_action_toast).not.toHaveBeenCalled();
+    expect(mocks.show_toast).toHaveBeenCalledWith(
+      "common.something_went_wrong_try_again",
+      "error",
+    );
+  });
+
+  it("refreshes the mail list when Refresh inbox is chosen with Enter", async () => {
+    await refresh_reporting(Promise.resolve(true));
 
     expect(mocks.emit_refresh_requested).toHaveBeenCalledTimes(1);
     expect(mocks.invalidate_mail_stats).toHaveBeenCalledTimes(1);

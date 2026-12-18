@@ -50,6 +50,7 @@ import { link_device_url } from "@/lib/device_link_commitment";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
 import { decrypt_vault } from "@/services/crypto/key_manager";
+import { server_reports_new_recovery } from "@/services/crypto/vault_generation";
 import { get_user_info } from "@/services/api/auth";
 import { use_should_reduce_motion } from "@/provider";
 import { Logo } from "@/components/auth/auth_styles";
@@ -89,6 +90,12 @@ export async function resolve_device_login_session(
     lr.encrypted_vault,
     lr.vault_nonce,
     passphrase,
+    undefined,
+    true,
+    server_reports_new_recovery(
+      lr.user_id,
+      lr.vault_recovered_write_count,
+    ),
   );
   const user_info_response = await get_user_info();
   const user: User = user_info_response.data

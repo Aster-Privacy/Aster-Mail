@@ -38,6 +38,7 @@ import { StepUpModal } from "./step_up_modal";
 
 import { Button } from "@/components/ui/button";
 import { ChangePrimaryAddressModal } from "@/components/settings/change_primary_address_modal";
+import { DisplayAddressSetting } from "@/components/settings/display_address_setting";
 import {
   load_primary_address_eligibility,
   primary_address_eligibility_failed,
@@ -870,6 +871,8 @@ export function AccountSection() {
             </DropdownMenu>
           }
         />
+
+        <DisplayAddressSetting account_email={account_email} />
 
         <IslandRow
           description={t("common.display_name_visible")}

@@ -40,7 +40,9 @@ export type ImportedResealOutcome =
   | "failed";
 
 export const IMPORTED_META_PAGE_SIZE = 100;
-export const IMPORTED_META_PROBE_SIZE = 5;
+export const IMPORTED_META_PROBE_ROWS = 200;
+export const IMPORTED_META_PROBE_ENVELOPE_CHECKS = 20;
+export const IMPORTED_RESEAL_CONCURRENCY = 4;
 
 const LISTING_ATTEMPTS = 3;
 const META_NONCE_LENGTH = 12;
@@ -157,30 +159,76 @@ export async function reseal_imported_attachments(
   envelope_has_key: EnvelopeKeyCheck = envelope_carries_attachment_key,
 ): Promise<void> {
   try {
-    for await (const row of imported_password_meta_rows()) {
-      on_outcome(
-        await reseal_imported_attachment_row(
-          row,
-          old_bytes,
-          new_bytes,
-          kek,
-          envelope_has_key,
-        ),
+    let after: string | undefined;
+
+    for (;;) {
+      const page = await list_imported_password_meta_page(after);
+      const outcomes = await map_with_limit(
+        page.attachments ?? [],
+        IMPORTED_RESEAL_CONCURRENCY,
+        (row) =>
+          reseal_imported_attachment_row(
+            row,
+            old_bytes,
+            new_bytes,
+            kek,
+            envelope_has_key,
+          ),
       );
+
+      for (const outcome of outcomes) on_outcome(outcome);
+
+      const next = page.next_cursor ?? undefined;
+
+      if (!next || next === after) return;
+
+      after = next;
     }
   } catch {
     on_outcome("failed");
   }
 }
 
-async function opens_with_current_keys(
-  row: Pick<AttachmentMetaItem, "encrypted_meta" | "meta_nonce">,
-): Promise<boolean> {
+export async function map_with_limit<T, R>(
+  items: T[],
+  limit: number,
+  task: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let cursor = 0;
+
+  const worker = async () => {
+    while (cursor < items.length) {
+      const index = cursor;
+
+      cursor += 1;
+      results[index] = await task(items[index]);
+    }
+  };
+
+  await Promise.all(
+    Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker),
+  );
+
+  return results;
+}
+
+async function account_keys_loaded(): Promise<boolean> {
   try {
     const { get_vault_from_memory } = await import("./crypto/memory_key_store");
 
-    if (!get_vault_from_memory()) return true;
+    return !!get_vault_from_memory();
+  } catch {
+    return false;
+  }
+}
 
+async function opens_with_current_keys(
+  row: Pick<AttachmentMetaItem, "encrypted_meta" | "meta_nonce">,
+): Promise<boolean> {
+  if (!(await account_keys_loaded())) return false;
+
+  try {
     const { decrypt_attachment_meta } =
       await import("./crypto/attachment_crypto");
 
@@ -225,21 +273,44 @@ export async function envelope_carries_attachment_key(
 }
 
 export async function imported_attachments_locked(
-  passphrase_bytes: Uint8Array,
+  passphrase_bytes: Uint8Array | null,
   envelope_has_key: EnvelopeKeyCheck = envelope_carries_attachment_key,
-): Promise<boolean> {
-  const page = await list_imported_password_meta_page(
-    undefined,
-    IMPORTED_META_PROBE_SIZE,
-  );
+): Promise<boolean | null> {
+  if (!(await account_keys_loaded())) return null;
 
-  for (const row of page.attachments ?? []) {
-    if (!row.encrypted_meta) continue;
-    if (await open_meta_with(row.encrypted_meta, passphrase_bytes)) continue;
-    if (await opens_with_current_keys(row)) continue;
-    if (await envelope_has_key(row)) continue;
+  let after: string | undefined;
+  let scanned = 0;
+  let envelope_checks = 0;
 
-    return true;
+  while (scanned < IMPORTED_META_PROBE_ROWS) {
+    const page = await list_imported_password_meta_page(
+      after,
+      Math.min(IMPORTED_META_PAGE_SIZE, IMPORTED_META_PROBE_ROWS - scanned),
+    );
+    const rows = page.attachments ?? [];
+
+    for (const row of rows) {
+      scanned += 1;
+      if (!row.encrypted_meta) continue;
+      if (
+        passphrase_bytes &&
+        (await open_meta_with(row.encrypted_meta, passphrase_bytes))
+      ) {
+        continue;
+      }
+      if (await opens_with_current_keys(row)) continue;
+      if (envelope_checks >= IMPORTED_META_PROBE_ENVELOPE_CHECKS) return false;
+      envelope_checks += 1;
+      if (await envelope_has_key(row)) continue;
+
+      return true;
+    }
+
+    const next = page.next_cursor ?? undefined;
+
+    if (rows.length === 0 || !next || next === after) return false;
+
+    after = next;
   }
 
   return false;

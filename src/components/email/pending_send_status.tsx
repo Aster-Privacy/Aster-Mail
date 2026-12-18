@@ -101,7 +101,7 @@ async function undo_pending_send(
   const outcome = await cancel_undo_send(send_id);
   const plan = plan_undo_send_result(outcome, !!undo_send_manager.get(send_id));
 
-  if (plan) show_toast(translate(plan.message_key), "error");
+  if (plan) show_toast(translate(plan.message_key), plan.tone);
 }
 
 export function PendingSendStatus({ message_id }: PendingSendStatusProps) {

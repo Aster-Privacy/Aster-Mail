@@ -67,6 +67,11 @@ import {
 } from "@/components/toast/simple_toast";
 import { list_contacts, decrypt_contacts } from "@/services/api/contacts";
 import { request_cache } from "@/services/api/request_cache";
+import {
+  BILLING_UPDATED_EVENT,
+  consume_payment_method_request,
+  OPEN_PAYMENT_METHODS_EVENT,
+} from "@/lib/payment_action";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import { addon_return_url } from "@/lib/addon_return_url";
 import { ignore_error } from "@/lib/ignore_error";
@@ -739,6 +744,28 @@ export function use_billing_section() {
   const handle_manage_billing = () => {
     set_show_payment_methods(true);
   };
+
+  useEffect(() => {
+    if (consume_payment_method_request()) set_show_payment_methods(true);
+
+    const handle_request = () => {
+      consume_payment_method_request();
+      set_show_payment_methods(true);
+    };
+
+    const handle_billing_updated = () => {
+      request_cache.invalidate("/payments/v1");
+      load_data();
+    };
+
+    window.addEventListener(OPEN_PAYMENT_METHODS_EVENT, handle_request);
+    window.addEventListener(BILLING_UPDATED_EVENT, handle_billing_updated);
+
+    return () => {
+      window.removeEventListener(OPEN_PAYMENT_METHODS_EVENT, handle_request);
+      window.removeEventListener(BILLING_UPDATED_EVENT, handle_billing_updated);
+    };
+  }, [load_data]);
 
   const refresh_academic_status = useCallback(async () => {
     const res = await get_academic_discount_status();

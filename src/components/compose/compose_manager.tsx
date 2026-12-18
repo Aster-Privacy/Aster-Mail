@@ -50,7 +50,16 @@ import { LazyLoadBoundary } from "@/components/ui/lazy_load_boundary";
 import { Spinner } from "@/components/ui/spinner";
 import { ignore_error } from "@/lib/ignore_error";
 import { draft_manager } from "@/services/crypto/encrypted_drafts";
+import {
+  abandon_restored_compose,
+  announce_undo_send_consumer,
+  type RestoreOpenResult,
+} from "@/hooks/restored_compose_tickets";
 import { compose_instance_storage_key } from "@/components/compose/compose_instance_key";
+import {
+  ComposeForegroundContext,
+  foreground_compose_id,
+} from "@/components/compose/compose_foreground";
 import { selected_alias_from_location } from "@/components/compose/selected_alias";
 import { lazy_on_demand, preload_when_idle } from "@/utils/lazy_with_retry";
 
@@ -131,7 +140,11 @@ export interface EditDraftData {
   attachments?: DraftAttachmentData[];
   is_restored_send?: boolean;
   is_plain_text?: boolean;
+  restore_key?: string;
+  restore_owner?: string;
 }
+
+export type ComposeOpenResult = RestoreOpenResult;
 
 export interface ComposeInstance {
   id: string;
@@ -178,16 +191,21 @@ export function use_compose_manager() {
       initial_to?: string,
       initial_ghost_mode?: boolean,
       extras?: ComposeOpenExtras,
-    ) => {
+    ): ComposeOpenResult => {
       const current = instances_ref.current;
-      const draft_owner = edit_draft
-        ? draft_manager.find_draft_owner(edit_draft.id)
+      const restore_key = edit_draft?.restore_key;
+      const draft_id = edit_draft?.id;
+      const draft_owner = draft_id
+        ? draft_manager.find_draft_owner(draft_id)
         : undefined;
       const existing = edit_draft
         ? current.find(
             (instance) =>
-              instance.edit_draft?.id === edit_draft.id ||
-              compose_instance_storage_key(instance.id) === draft_owner,
+              (!!restore_key &&
+                instance.edit_draft?.restore_key === restore_key) ||
+              (!!draft_id && instance.edit_draft?.id === draft_id) ||
+              (!!draft_owner &&
+                compose_instance_storage_key(instance.id) === draft_owner),
           )
         : initial_to
           ? current.find(
@@ -197,6 +215,8 @@ export function use_compose_manager() {
           : undefined;
 
       if (existing) {
+        if (restore_key) return "refused";
+
         const next = current.map((instance) =>
           instance.id === existing.id
             ? { ...instance, is_minimized: false }
@@ -206,13 +226,13 @@ export function use_compose_manager() {
         instances_ref.current = next;
         set_instances(next);
 
-        return;
+        return "focused";
       }
 
       if (current.length >= MAX_COMPOSE_INSTANCES) {
-        show_toast(t("mail.max_composers_warning"), "error");
+        if (!restore_key) show_toast(t("mail.max_composers_warning"), "error");
 
-        return;
+        return "refused";
       }
 
       const next = [
@@ -238,16 +258,32 @@ export function use_compose_manager() {
       instances_ref.current = next;
       set_instances(next);
       play_iconic_sound("compose");
+
+      return "opened";
     },
     [t, preferences.compose_window_mode],
   );
 
   const close_compose = useCallback((id: string) => {
+    const closing = instances_ref.current.find(
+      (instance) => instance.id === id,
+    );
     const next = instances_ref.current.filter((instance) => instance.id !== id);
 
     instances_ref.current = next;
     set_instances(next);
+    abandon_restored_compose(closing?.edit_draft?.restore_key);
+    if (closing) announce_undo_send_consumer();
   }, []);
+
+  useEffect(
+    () => () => {
+      for (const instance of instances_ref.current) {
+        abandon_restored_compose(instance.edit_draft?.restore_key);
+      }
+    },
+    [],
+  );
 
   const toggle_minimize = useCallback((id: string) => {
     const next = instances_ref.current.map((instance) =>
@@ -301,6 +337,8 @@ export function ComposeManager({
   const { t } = use_translation();
   const container_ref = useRef<HTMLDivElement>(null);
   const [show_scroll_hint, set_show_scroll_hint] = useState(false);
+  const [active_id, set_active_id] = useState<string | null>(null);
+  const foreground_id = foreground_compose_id(instances, active_id);
 
   const handle_load_error = useCallback(
     (id: string) => {
@@ -373,6 +411,8 @@ export function ComposeManager({
               exit={{ opacity: 0 }}
               initial={reduce_motion ? false : { opacity: 0 }}
               transition={{ duration: reduce_motion ? 0 : 0.15 }}
+              onFocusCapture={() => set_active_id(instance.id)}
+              onPointerDownCapture={() => set_active_id(instance.id)}
             >
               <LazyLoadBoundary
                 on_load_error={() => handle_load_error(instance.id)}
@@ -384,19 +424,23 @@ export function ComposeManager({
                     />
                   }
                 >
-                  <ComposeWindow
-                    edit_draft={instance.edit_draft}
-                    initial_attachments={instance.initial_attachments}
-                    initial_from_alias={instance.initial_from_alias}
-                    initial_ghost_mode={instance.initial_ghost_mode}
-                    initial_subject={instance.initial_subject}
-                    initial_to={instance.initial_to}
-                    instance_id={instance.id}
-                    is_minimized={instance.is_minimized}
-                    on_close={() => on_close(instance.id)}
-                    on_draft_cleared={on_draft_cleared}
-                    on_toggle_minimize={() => on_toggle_minimize(instance.id)}
-                  />
+                  <ComposeForegroundContext.Provider
+                    value={instance.id === foreground_id}
+                  >
+                    <ComposeWindow
+                      edit_draft={instance.edit_draft}
+                      initial_attachments={instance.initial_attachments}
+                      initial_from_alias={instance.initial_from_alias}
+                      initial_ghost_mode={instance.initial_ghost_mode}
+                      initial_subject={instance.initial_subject}
+                      initial_to={instance.initial_to}
+                      instance_id={instance.id}
+                      is_minimized={instance.is_minimized}
+                      on_close={() => on_close(instance.id)}
+                      on_draft_cleared={on_draft_cleared}
+                      on_toggle_minimize={() => on_toggle_minimize(instance.id)}
+                    />
+                  </ComposeForegroundContext.Provider>
                 </Suspense>
               </LazyLoadBoundary>
             </motion.div>

@@ -23,13 +23,29 @@ import type {} from "@/lib/i18n/types";
 import { api_client, type ApiResponse } from "../client";
 
 import { AliasStats } from "./types";
+export interface RestoredDeletedAlias {
+  id: string;
+  local_part: string;
+  domain: string;
+  alias_address_hash?: string;
+}
+
 export async function restore_alias(
-  deleted_id: string,
+  deleted: RestoredDeletedAlias,
 ): Promise<ApiResponse<{ id: string; success: boolean }>> {
-  return api_client.post<{ id: string; success: boolean }>(
-    `/addresses/v1/aliases/deleted/${deleted_id}/restore`,
+  const restored = await api_client.post<{ id: string; success: boolean }>(
+    `/addresses/v1/aliases/deleted/${deleted.id}/restore`,
     {},
   );
+
+  if (restored.data && !restored.error) {
+    const { remember_restored_alias } =
+      await import("@/services/crypto/own_address_release");
+
+    await remember_restored_alias(deleted).catch(() => undefined);
+  }
+
+  return restored;
 }
 
 export async function purge_deleted_alias(

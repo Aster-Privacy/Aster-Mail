@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { use_display_sender_id } from "@/lib/display_address_preference";
 import type { MailPriority } from "@/services/mail_priority";
 import type { DecryptedContact } from "@/types/contacts";
 import type { DecryptedRecentRecipient } from "@/types/recent_recipients";
@@ -61,6 +62,7 @@ import {
 } from "@/hooks/use_ghost_mode";
 import { use_ghost_sender_binding } from "@/hooks/use_ghost_sender_binding";
 import { type UndoSendEvent } from "@/hooks/use_undo_send";
+import { confirm_restored_compose } from "@/hooks/restored_compose_tickets";
 import { use_i18n } from "@/lib/i18n/context";
 import { fetch_my_badges } from "@/services/api/user";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -234,6 +236,7 @@ export interface UseComposeReturn {
   exec_format_command: (command: string) => void;
   handle_send: () => Promise<void>;
   is_sending: boolean;
+  lane_viewer: string;
   handle_scheduled_send: () => Promise<void>;
   handle_delete_draft: () => Promise<void>;
   handle_show_delete_confirm: () => void;
@@ -428,6 +431,7 @@ export function use_compose({
     },
     [set_selected_sender],
   );
+  const display_sender_id = use_display_sender_id();
   const [preferred_sender_id, set_preferred_sender_id_state] = useState<
     string | null
   >(() => get_preferred_sender_id());
@@ -683,6 +687,7 @@ export function use_compose({
       draft_from: edit_draft?.from_email,
       thread_addresses,
       preferred_sender_id,
+      display_sender_id,
       selected_alias: effective_selected_alias,
     });
 
@@ -701,6 +706,7 @@ export function use_compose({
     sender_options,
     selected_sender,
     preferred_sender_id,
+    display_sender_id,
     preferred_sender_ready,
     edit_draft,
     ghost_mode.is_ghost_enabled,
@@ -1043,6 +1049,7 @@ export function use_compose({
         edit_draft.draft_type || "new",
         edit_draft.reply_to_id,
         edit_draft.forward_from_id,
+        edit_draft.restore_owner,
       );
       if (session_storage_key) {
         draft_manager.set_context_owner(
@@ -1474,6 +1481,22 @@ export function use_compose({
     handle_scheduled_send,
   ]);
 
+  const restore_key = edit_draft?.restore_key;
+  const restore_owner = edit_draft?.restore_owner;
+  const close_ref = useRef(on_close);
+
+  close_ref.current = on_close;
+
+  useEffect(() => {
+    if (confirm_restored_compose(restore_key, restore_owner)) return;
+
+    if (draft_context_id_ref.current) {
+      draft_manager.clear_context(draft_context_id_ref.current);
+      draft_context_id_ref.current = null;
+    }
+    close_ref.current();
+  }, [restore_key, restore_owner]);
+
   useEffect(() => {
     const handle_undo_event = (event: CustomEvent<UndoSendEvent>) => {
       const { id } = event.detail;
@@ -1627,6 +1650,7 @@ export function use_compose({
     exec_format_command: editor_hook.exec_format_command,
     handle_send,
     is_sending: send_hook.is_sending,
+    lane_viewer: send_hook.lane_viewer,
     handle_scheduled_send,
     handle_delete_draft: draft_hook.handle_delete_draft,
     handle_show_delete_confirm,

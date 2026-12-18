@@ -30,6 +30,7 @@ const DIRECT_DISTANCE = 8;
 const MAX_GAP_WORDS = 3;
 const BLOCKING_DISTANCE = 24;
 const TECHNICAL_MARKER_LIMIT = 2;
+const TRAILING_KEYWORD_PENALTY = 8;
 
 const BOUNDARY_CHAR =
   /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{N}_]/u;
@@ -43,6 +44,7 @@ const UNIT_SUFFIX =
   /^[0-9]+(?:ST|ND|RD|TH|AM|PM|K|M|P|GB|MB|KB|TB|PX|MP|HZ|FPS)$/;
 const WORD = /[\p{L}\p{N}]+/gu;
 const SENTENCE_BREAK = /[.!?。！？](?:\s|$)/u;
+const CLAUSE_BREAK = /[\n,，、;；]/u;
 const SPACE = /\s/u;
 const LETTER = /\p{L}/u;
 const UPPER_ASCII = /^[A-Z]$/;
@@ -256,9 +258,30 @@ const BLOCKING_WORDS = [
   "fattura",
   "заказа?",
   "номер",
+  "dear",
+  "user",
+  "username",
+  "userid",
+  "uid",
 ];
 
-const BLOCKING_BARE = ["订单", "注文", "快递"];
+const BLOCKING_BARE = [
+  "订单",
+  "注文",
+  "快递",
+  "用户",
+  "用戶",
+  "账号",
+  "账户",
+  "帐号",
+  "帳號",
+  "帳戶",
+  "会员",
+  "會員",
+  "会員",
+  "电话",
+  "電話",
+];
 
 const CODE_QUALIFIERS = new Set([
   "promo",
@@ -363,6 +386,7 @@ interface Candidate extends Span {
 interface Link {
   distance: number;
   words: number;
+  score: number;
 }
 
 function bounded_pattern(words: string[], bare: string[]): RegExp {
@@ -677,19 +701,25 @@ function link_to(text: string, candidate: Span, spans: Span[]): Link | null {
   for (const span of spans) {
     if (overlaps(span, candidate)) continue;
 
-    const gap =
-      span.end <= candidate.start
-        ? text.slice(span.end, candidate.start)
-        : text.slice(candidate.end, span.start);
+    const keyword_first = span.end <= candidate.start;
+    const gap = keyword_first
+      ? text.slice(span.end, candidate.start)
+      : text.slice(candidate.end, span.start);
 
     if (HAS_DIGIT.test(gap) || SENTENCE_BREAK.test(gap)) continue;
+    if (!keyword_first && CLAUSE_BREAK.test(gap)) continue;
 
     WORD.lastIndex = 0;
     const words = gap.match(WORD)?.length ?? 0;
 
     if (words > MAX_GAP_WORDS) continue;
-    if (!best || gap.length < best.distance) {
-      best = { distance: gap.length, words };
+
+    const score = keyword_first
+      ? gap.length
+      : gap.length + TRAILING_KEYWORD_PENALTY;
+
+    if (!best || score < best.score) {
+      best = { distance: gap.length, words, score };
     }
   }
 
@@ -767,6 +797,7 @@ export function detect_verification_code(
 
   const body_start = clean_subject.length > 0 ? clean_subject.length + 1 : 0;
   let best: { value: string; score: number } | null = null;
+  let tied = false;
 
   for (const candidate of collect_candidates(text)) {
     const strong_link = link_to(text, candidate, strong);
@@ -783,14 +814,14 @@ export function detect_verification_code(
         strong_link.words <= 1
       ) {
         distance = strong_link.distance;
-        score = distance;
+        score = strong_link.score;
       }
     } else if (strong_link && strong_link.distance <= STRONG_DISTANCE) {
       distance = strong_link.distance;
-      score = distance;
+      score = strong_link.score;
     } else if (!long_body && weak_link && weak_link.distance <= WEAK_DISTANCE) {
       distance = weak_link.distance;
-      score = STRONG_DISTANCE + distance;
+      score = STRONG_DISTANCE + weak_link.score;
     }
 
     if (distance === null) continue;
@@ -804,10 +835,15 @@ export function detect_verification_code(
     ) {
       continue;
     }
-    if (!best || score < best.score) best = { value: candidate.value, score };
+    if (!best || score < best.score) {
+      best = { value: candidate.value, score };
+      tied = false;
+    } else if (score === best.score && candidate.value !== best.value) {
+      tied = true;
+    }
   }
 
-  return best ? best.value : null;
+  return best && !tied ? best.value : null;
 }
 
 function subject_states_intent(subject: string, patterns: Patterns): boolean {

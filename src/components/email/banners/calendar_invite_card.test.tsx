@@ -701,10 +701,148 @@ describe("CalendarInviteCard", () => {
     record_message_sender_identity("mail-23", "mismatch");
 
     await render(
-      <CalendarInviteCard {...attached(request("uid-23"))} email_id="mail-23" />,
+      <CalendarInviteCard
+        {...attached(request("uid-23"))}
+        email_id="mail-23"
+      />,
     );
 
     expect(mail_item_provenance).toHaveBeenCalledWith(item, "mismatch");
+  });
+
+  it("treats a sender the client could not confirm as unverified", async () => {
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-24"))}
+        email_id="mail-24"
+        sender_identity="unverified"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).not.toBeNull();
+  });
+
+  it("treats a live unconfirmed sender record as unverified", async () => {
+    record_message_sender_identity("mail-25", "unverified");
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-25"))}
+        email_id="mail-25"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).not.toBeNull();
+  });
+
+  it("keeps a trusted sender without a sender identity record", async () => {
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-26"))}
+        email_id="mail-26"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).toBeNull();
+  });
+
+  function self_request(uid: string): string {
+    return ics([
+      "METHOD:REQUEST",
+      "BEGIN:VEVENT",
+      `UID:${uid}`,
+      "DTSTAMP:20261010T140000Z",
+      "DTSTART:20261012T130000Z",
+      "DTEND:20261012T140000Z",
+      "SUMMARY:Team sync",
+      "ORGANIZER;CN=Me:mailto:me@example.com",
+      "ATTENDEE;CN=Olivia;PARTSTAT=NEEDS-ACTION:mailto:olivia@example.com",
+      "END:VEVENT",
+    ]);
+  }
+
+  function stored_as_sent(): void {
+    vi.mocked(get_mail_item).mockResolvedValueOnce({
+      data: { item_type: "sent", is_external: false },
+    } as unknown as Awaited<ReturnType<typeof get_mail_item>>);
+    vi.mocked(mail_item_provenance).mockReturnValueOnce({
+      trusted: false,
+      received_at: null,
+    });
+  }
+
+  it("warns on a self-organized invite the server only labels as sent", async () => {
+    stored_as_sent();
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(self_request("uid-27"))}
+        email_id="mail-27"
+        sender_email="me@example.com"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).not.toBeNull();
+  });
+
+  it("skips the warning on a sent copy the client sealed itself", async () => {
+    stored_as_sent();
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(self_request("uid-28"))}
+        email_id="mail-28"
+        sender_email="me@example.com"
+        sent_encryption_scope="internal"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).toBeNull();
+  });
+
+  it("keeps the warning on a sealed sent copy with an unconfirmed sender", async () => {
+    stored_as_sent();
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(self_request("uid-29"))}
+        email_id="mail-29"
+        sender_email="me@example.com"
+        sender_identity="unverified"
+        sent_encryption_scope="internal"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).not.toBeNull();
+  });
+
+  it("ignores a sent encryption scope that is not a known value", async () => {
+    stored_as_sent();
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(self_request("uid-41"))}
+        email_id="mail-41"
+        sender_email="me@example.com"
+        sent_encryption_scope="trusted"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).not.toBeNull();
   });
 
   it("ignores calendar text in the message body", async () => {

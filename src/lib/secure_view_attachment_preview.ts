@@ -89,7 +89,7 @@ function sniff_image(data: Uint8Array): string | null {
   return null;
 }
 
-function sniff_pdf(data: Uint8Array): boolean {
+export function sniff_pdf(data: Uint8Array): boolean {
   const limit = Math.min(data.length - 5, 1024);
 
   for (let i = 0; i <= limit; i++) {

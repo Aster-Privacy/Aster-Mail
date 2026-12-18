@@ -25,6 +25,12 @@ vi.mock("./ratchet_sync_format", () => ({
   vault_requires_bound_state: vi.fn(() => false),
 }));
 
+vi.mock("./ratchet_sync_counter", () => ({
+  read_sync_counter: vi.fn(async () => 0),
+  read_known_sync_counter: vi.fn(async () => 0),
+  raise_sync_counter: vi.fn(async () => undefined),
+}));
+
 vi.mock("@/services/api/client", () => ({
   api_client: {
     post: vi.fn(),
@@ -46,6 +52,7 @@ vi.mock("./ratchet_state_store", () => ({
 }));
 
 vi.mock("./ratchet_sync_floor", () => ({
+  note_sync_floor_origin: <T>(key: T) => key,
   read_sync_floor: vi.fn(async () => 0),
   raise_sync_floor: vi.fn(async () => undefined),
 }));

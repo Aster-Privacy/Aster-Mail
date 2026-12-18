@@ -29,9 +29,15 @@ vi.mock("./ratchet_state_store", () => ({
 }));
 
 vi.mock("./ratchet_conversation", () => ({
+  get_sync_encryption_key: vi.fn(async () => null),
   run_serialized_for_conversation: vi.fn(
     (_id: string, task: () => Promise<unknown>) => task(),
   ),
+}));
+
+vi.mock("./ratchet_sync", () => ({
+  hand_off_sync: vi.fn(),
+  sync_ratchet_to_server: vi.fn(async () => 0),
 }));
 
 import {

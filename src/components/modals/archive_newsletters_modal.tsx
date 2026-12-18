@@ -32,6 +32,7 @@ import { Button } from "@aster/ui";
 import { Checkbox } from "@aster/ui";
 
 import { FaviconOrInitial } from "@/components/ui/favicon_or_initial";
+import { take_checkbox_row_click } from "@/lib/checkbox_row_click";
 import { use_shift_range_select } from "@/lib/use_shift_range_select";
 import { Modal, ModalBody } from "@/components/ui/modal";
 import { Spinner } from "@/components/ui/spinner";
@@ -93,10 +94,12 @@ interface DecryptedEnvelope {
 async function decrypt_envelope_local(
   encrypted: string,
   nonce: string,
+  item_id: string,
 ): Promise<DecryptedEnvelope | null> {
   const raw = await decrypt_mail_envelope<Record<string, unknown>>(
     encrypted,
     nonce,
+    item_id,
   );
 
   if (!raw) return null;
@@ -174,6 +177,7 @@ export function ArchiveNewslettersModal({
             const envelope = await decrypt_envelope_local(
               item.encrypted_envelope,
               item.envelope_nonce,
+              item.id,
             );
 
             if (!envelope?.from?.email) continue;
@@ -583,7 +587,10 @@ export function ArchiveNewslettersModal({
                           key={newsletter.id}
                           className="w-full flex items-center gap-3 px-4 py-2 cursor-pointer select-none transition-colors"
                           style={{ backgroundColor: "transparent" }}
-                          onClick={() => handle_select(index)}
+                          onClick={(e) => {
+                            if (take_checkbox_row_click(e))
+                              handle_select(index);
+                          }}
                           onMouseEnter={(e) => {
                             e.currentTarget.style.backgroundColor =
                               "var(--bg-hover)";
@@ -641,7 +648,9 @@ export function ArchiveNewslettersModal({
                   <button
                     className="flex items-center gap-3 text-[12px] font-medium"
                     style={{ color: "var(--text-muted)" }}
-                    onClick={handle_select_all}
+                    onClick={(e) => {
+                      if (take_checkbox_row_click(e)) handle_select_all();
+                    }}
                   >
                     <Checkbox
                       checked={all_selected}

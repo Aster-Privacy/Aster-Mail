@@ -18,7 +18,13 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { ParsedEmail, ParseProgressCallback } from "./types";
+import type {
+  ImportSkipReason,
+  ParsedEmail,
+  ParseProgressCallback,
+  ParseResult,
+} from "./types";
+import type { ImportSkippedEntry, ImportSourceRef } from "./import_report";
 import type { MultipartOptions } from "./mime_utils";
 
 import { MAX_SINGLE_EMAIL_SIZE, size_limit_mb } from "./types";
@@ -28,12 +34,12 @@ import {
   parse_mbox_header_summary,
 } from "./mbox_parser";
 import {
+  invalid_email_reason,
   is_eml_import_file,
   is_mbox_import_file,
-  is_valid_email,
   parse_import_file,
 } from "./parser";
-import { import_relative_path } from "./file_collection";
+import { import_display_name, import_relative_path } from "./file_collection";
 import {
   apply_export_metadata,
   build_export_metadata_index,
@@ -48,10 +54,13 @@ export interface ImportLoadItem {
   index: number;
   email: ParsedEmail | null;
   status: ImportLoadStatus;
+  reason?: ImportSkipReason;
 }
 
 export interface ImportCollection {
   summaries: ParsedEmail[];
+  sources: ImportSourceRef[];
+  skipped: ImportSkippedEntry[];
   errors: string[];
   warnings: string[];
   load(
@@ -74,6 +83,7 @@ interface MboxScan {
   ordinals: number[];
   errors: string[];
   warnings: string[];
+  skipped: { message_number: number; reason: ImportSkipReason }[];
 }
 
 const GENERATED_MESSAGE_ID_SUFFIX = "@astermail.local";
@@ -151,6 +161,7 @@ async function scan_mbox_file(
   const summaries: ParsedEmail[] = [];
   const ordinals: number[] = [];
   const warnings: string[] = [];
+  const skipped: MboxScan["skipped"] = [];
   const source_folder = mbox_source_folder(
     file.name,
     import_relative_path(file),
@@ -188,6 +199,7 @@ async function scan_mbox_file(
           .replace("{{number}}", String(ordinal + 1))
           .replace("{{limit}}", size_limit_mb(MAX_SINGLE_EMAIL_SIZE)),
       );
+      skipped.push({ message_number: ordinal + 1, reason: "too_large" });
       continue;
     }
 
@@ -197,6 +209,7 @@ async function scan_mbox_file(
 
     if (!summary.from.trim()) {
       invalid_count++;
+      skipped.push({ message_number: ordinal + 1, reason: "missing_sender" });
       continue;
     }
 
@@ -212,6 +225,7 @@ async function scan_mbox_file(
       ordinals,
       errors: [translations.errors.no_emails_in_mbox],
       warnings,
+      skipped,
     };
   }
 
@@ -224,7 +238,7 @@ async function scan_mbox_file(
     );
   }
 
-  return { summaries, ordinals, errors: [], warnings };
+  return { summaries, ordinals, errors: [], warnings, skipped };
 }
 
 export function needs_attachment_content(email: ParsedEmail): boolean {
@@ -260,19 +274,29 @@ function load_mbox_email(
       email.message_id !== summary.message_id &&
       !summary.message_id.endsWith(GENERATED_MESSAGE_ID_SUFFIX)
     ) {
-      return { email: null, status: "failed" as const };
+      return {
+        email: null,
+        status: "failed" as const,
+        reason: "parse_failed" as const,
+      };
     }
 
     email.message_id = summary.message_id;
     if (summary.source_folder) email.source_folder = summary.source_folder;
 
-    if (!is_valid_email(email)) {
-      return { email: null, status: "invalid" as const };
+    const reason = invalid_email_reason(email);
+
+    if (reason) {
+      return { email: null, status: "invalid" as const, reason };
     }
 
     return { email, status: "ready" as const };
   } catch {
-    return { email: null, status: "failed" as const };
+    return {
+      email: null,
+      status: "failed" as const,
+      reason: "parse_failed" as const,
+    };
   }
 }
 
@@ -282,6 +306,8 @@ export async function build_import_collection(
   is_cancelled: () => boolean = () => false,
 ): Promise<ImportCollection> {
   const summaries: ParsedEmail[] = [];
+  const sources: ImportSourceRef[] = [];
+  const skipped: ImportSkippedEntry[] = [];
   const errors: string[] = [];
   const warnings: string[] = [];
   const parts: ImportPart[] = [];
@@ -302,21 +328,46 @@ export async function build_import_collection(
     if (is_cancelled()) break;
 
     const file = mail_files[i];
+    const file_name = import_display_name(file);
     const file_progress = single_file ? on_progress : undefined;
     const start = summaries.length;
 
     if (await is_mbox_import_file(file)) {
-      const scan = await scan_mbox_file(file, file_progress, is_cancelled);
+      let scan: MboxScan;
+
+      try {
+        scan = await scan_mbox_file(file, file_progress, is_cancelled);
+      } catch {
+        skipped.push({ file_name, reason: "read_failed" });
+        continue;
+      }
 
       summaries.push(...scan.summaries);
       errors.push(...scan.errors);
       warnings.push(...scan.warnings);
+      for (const ordinal of scan.ordinals) {
+        sources.push({ file_name, message_number: ordinal + 1 });
+      }
+      for (const entry of scan.skipped) skipped.push({ file_name, ...entry });
 
       if (scan.summaries.length > 0) {
         parts.push({ kind: "mbox", start, file, ordinals: scan.ordinals });
+      } else if (scan.skipped.length === 0) {
+        skipped.push({ file_name, reason: "no_messages" });
       }
     } else {
-      const result = await parse_import_file(file, file_progress);
+      let result: ParseResult;
+
+      try {
+        result = await parse_import_file(file, file_progress);
+      } catch {
+        result = {
+          emails: [],
+          errors: [],
+          warnings: [],
+          skipped: [{ reason: "read_failed" }],
+        };
+      }
 
       if (export_index) {
         for (const email of result.emails) {
@@ -335,6 +386,22 @@ export async function build_import_collection(
       summaries.push(...result.emails);
       errors.push(...result.errors);
       warnings.push(...result.warnings);
+      result.emails.forEach((_, j) => {
+        sources.push(
+          result.emails.length > 1
+            ? { file_name, message_number: j + 1 }
+            : { file_name },
+        );
+      });
+      for (const entry of result.skipped ?? []) {
+        skipped.push({ file_name, ...entry });
+      }
+      if (result.emails.length === 0 && (result.skipped ?? []).length === 0) {
+        skipped.push({
+          file_name,
+          reason: result.errors.length > 0 ? "parse_failed" : "no_messages",
+        });
+      }
 
       if (result.emails.length > 0) {
         const eml_file =
@@ -410,5 +477,5 @@ export async function build_import_collection(
     }
   }
 
-  return { summaries, errors, warnings, load };
+  return { summaries, sources, skipped, errors, warnings, load };
 }

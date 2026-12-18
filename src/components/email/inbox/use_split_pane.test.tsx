@@ -21,12 +21,26 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   act,
+  useCallback,
+  useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { resolve_list_width, use_split_pane } from "./use_split_pane";
+
+const runtime = vi.hoisted(() => ({ desktop: false, platform: "unknown" }));
+
+vi.mock("@/native/invoke_bridge", async (original) => ({
+  ...(await original<typeof import("@/native/invoke_bridge")>()),
+  is_desktop: () => runtime.desktop,
+}));
+
+vi.mock("@/lib/utils", async (original) => ({
+  ...(await original<typeof import("@/lib/utils")>()),
+  detect_platform: () => runtime.platform,
+}));
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -187,6 +201,19 @@ function ControlledProbe({
       >
         <div ref={pane.list_panel_ref} />
       </div>
+      <div ref={pane.detail_panel_ref}>
+        <iframe
+          ref={(node) => {
+            if (node) {
+              node.getBoundingClientRect = () =>
+                ({ width: 700, height: 400 }) as DOMRect;
+            }
+          }}
+          data-message-frame=""
+          style={{ width: "100%" }}
+          title="message"
+        />
+      </div>
     </div>
   );
 }
@@ -300,6 +327,9 @@ describe("use_split_pane resizing", () => {
     act(() => root?.unmount());
     root = null;
     latest_pane = null;
+    document.body.replaceChildren();
+    runtime.desktop = false;
+    runtime.platform = "unknown";
     column_width = 800;
     container_width = 1600;
     vi.unstubAllGlobals();
@@ -371,5 +401,196 @@ describe("use_split_pane resizing", () => {
     expect(saved_value(on_save, "split_pane_width")).toBe(0);
     expect(saved_value(on_save, "split_pane_ratio")).toBe(0);
     expect(latest_pane?.list_column_ref.current?.style.width).toBe("680px");
+  });
+
+  it.each([
+    { desktop: true, platform: "linux", during: "700px" },
+    { desktop: true, platform: "windows", during: "100%" },
+    { desktop: false, platform: "linux", during: "100%" },
+  ])(
+    "sets the message width to $during while dragging ($platform, desktop $desktop)",
+    ({ desktop, platform, during }) => {
+      vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+      runtime.desktop = desktop;
+      runtime.platform = platform;
+      mount_controlled({ saved_ratio: 0.5 });
+      const frame = document.querySelector<HTMLIFrameElement>(
+        "iframe[data-message-frame]",
+      );
+
+      act(() =>
+        latest_pane?.handle_drag_start({
+          button: 0,
+          clientX: 500,
+          clientY: 0,
+          preventDefault: () => {},
+        } as unknown as ReactMouseEvent),
+      );
+      act(() => {
+        window.dispatchEvent(
+          new MouseEvent("mousemove", { clientX: 560, clientY: 0 }),
+        );
+      });
+      expect(frame?.style.width).toBe(during);
+
+      act(() => {
+        window.dispatchEvent(new MouseEvent("mouseup"));
+      });
+      expect(frame?.style.width).toBe("100%");
+    },
+  );
+});
+
+let live_observers = new Set<() => void>();
+
+class TrackedResizeObserver {
+  private readonly callback: () => void;
+
+  constructor(callback: () => void) {
+    this.callback = callback;
+  }
+  observe() {
+    live_observers.add(this.callback);
+  }
+  disconnect() {
+    live_observers.delete(this.callback);
+  }
+}
+
+async function notify_live_observers() {
+  await act(async () => {
+    for (const callback of live_observers) callback();
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => resolve()),
+    );
+  });
+}
+
+function InboxRowProbe({
+  is_open,
+  shows_row,
+}: {
+  is_open: boolean;
+  shows_row: boolean;
+}) {
+  const [prefs, set_prefs] = useState({
+    split_pane_width: 0,
+    split_pane_ratio: 0.4,
+  });
+  const update_preference = useCallback(
+    (key: string, value: unknown) =>
+      set_prefs((prev) => ({ ...prev, [key]: value })),
+    [],
+  );
+  const pane = use_split_pane({
+    is_split_view: is_open,
+    is_bottom_pane: false,
+    split_pane_width: prefs.split_pane_width,
+    split_pane_ratio: prefs.split_pane_ratio,
+    split_pane_height: 0,
+    update_preference: update_preference as never,
+  });
+
+  latest_pane = pane;
+
+  return (
+    <div
+      ref={(node) => {
+        if (node) {
+          node.getBoundingClientRect = () =>
+            ({ width: container_width, height: 800 }) as DOMRect;
+        }
+      }}
+    >
+      {shows_row ? (
+        <div
+          ref={(node) => {
+            (
+              pane.list_column_ref as { current: HTMLDivElement | null }
+            ).current = node;
+            if (node) {
+              node.getBoundingClientRect = () =>
+                ({
+                  width: parseFloat(node.style.width) || 0,
+                  height: 800,
+                }) as DOMRect;
+            }
+          }}
+          data-list-column=""
+          style={
+            is_open
+              ? { width: pane.pane_width, flexShrink: 0, flexGrow: 0 }
+              : undefined
+          }
+        >
+          <div ref={pane.list_panel_ref} />
+        </div>
+      ) : (
+        <div data-full-viewer="" />
+      )}
+      {shows_row && is_open && <div ref={pane.detail_panel_ref} />}
+    </div>
+  );
+}
+
+describe("use_split_pane when the reading pane opens without the list", () => {
+  afterEach(() => {
+    act(() => root?.unmount());
+    root = null;
+    latest_pane = null;
+    live_observers = new Set();
+    document.body.replaceChildren();
+    container_width = 1600;
+    vi.unstubAllGlobals();
+    document.body.style.cursor = "";
+    document.body.style.userSelect = "";
+  });
+
+  function render_inbox(is_open: boolean, shows_row: boolean) {
+    act(() =>
+      root?.render(<InboxRowProbe is_open={is_open} shows_row={shows_row} />),
+    );
+  }
+
+  function list_width(): number {
+    return parseFloat(
+      document.querySelector<HTMLDivElement>("[data-list-column]")?.style
+        .width ?? "0",
+    );
+  }
+
+  it("keeps the dragged width after the window shrinks and a message opens in the full view", async () => {
+    vi.stubGlobal("ResizeObserver", TrackedResizeObserver);
+    const host = document.createElement("div");
+
+    document.body.appendChild(host);
+    root = createRoot(host);
+    container_width = 2300;
+    render_inbox(true, true);
+
+    expect(list_width()).toBe(920);
+
+    render_inbox(false, true);
+    container_width = 1350;
+    await notify_live_observers();
+    render_inbox(true, false);
+    render_inbox(true, true);
+    await notify_live_observers();
+
+    expect(list_width()).toBe(540);
+
+    const first_start = list_width();
+
+    drag_by(-200);
+    await notify_live_observers();
+
+    expect(list_width()).toBe(first_start - 200);
+
+    const second_start = list_width();
+
+    drag_by(-60);
+    await notify_live_observers();
+
+    expect(list_width()).toBe(Math.max(256, second_start - 60));
   });
 });

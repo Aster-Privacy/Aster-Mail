@@ -68,6 +68,15 @@
   </provides>
 
   <releases>
+    <release version="1.5.3" date="2026-12-17">
+      <url type="details">https://github.com/Aster-Privacy/Aster-Mail/releases/tag/v1.5.3</url>
+    </release>
+    <release version="1.5.2" date="2026-12-16">
+      <url type="details">https://github.com/Aster-Privacy/Aster-Mail/releases/tag/v1.5.2</url>
+    </release>
+    <release version="1.5.1" date="2026-12-11">
+      <url type="details">https://github.com/Aster-Privacy/Aster-Mail/releases/tag/v1.5.1</url>
+    </release>
     <release version="1.5.0" date="2026-12-09">
       <url type="details">https://github.com/Aster-Privacy/Aster-Mail/releases/tag/v1.5.0</url>
     </release>

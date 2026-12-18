@@ -56,6 +56,12 @@ import {
   pgp_body_end_to_end,
   type MailOrigin,
 } from "@/services/crypto/internal_sender_authentication";
+import {
+  carried_sender_identity,
+  is_untrusted_ratchet_body,
+  sender_identity_field,
+  type SenderIdentityNoticeKind,
+} from "@/components/email/shared/sender_identity_carry";
 
 export interface ProcessedEnvelope {
   body_text: string;
@@ -66,6 +72,7 @@ export interface ProcessedEnvelope {
   e2e_details_sealed?: boolean;
   sent_encryption_scope?: SentEncryptionScope;
   decrypted_content_tag?: string;
+  sender_identity?: SenderIdentityNoticeKind;
 }
 
 function as_displayable(value: unknown): string | undefined {
@@ -92,6 +99,7 @@ function sent_scope_fields(
 
 export function raw_envelope_body(
   envelope: DecryptedEnvelope,
+  message_id?: string,
 ): ProcessedEnvelope {
   return {
     body_text:
@@ -103,6 +111,9 @@ export function raw_envelope_body(
       as_displayable(envelope?.html_body),
     unsubscribe_info: undefined,
     ...sent_scope_fields(envelope),
+    ...sender_identity_field(
+      carried_sender_identity(envelope, message_id, false),
+    ),
   };
 }
 
@@ -129,7 +140,7 @@ export async function process_envelope_body(
       caught,
     );
 
-    return raw_envelope_body(envelope);
+    return raw_envelope_body(envelope, message_id);
   }
 }
 
@@ -177,6 +188,13 @@ async function resolve_envelope_body(
     body_text,
     message_id,
   );
+  const identity = sender_identity_field(
+    carried_sender_identity(
+      envelope,
+      message_id,
+      is_untrusted_ratchet_body(resolved_text, body_text, message_id),
+    ),
+  );
 
   const ratchet_end_to_end = is_ratchet_end_to_end_body(
     resolved_text,
@@ -207,6 +225,7 @@ async function resolve_envelope_body(
       unsubscribe_info: undefined,
       e2e_verified: ratchet_end_to_end,
       e2e_sender_bound: ratchet_verified,
+      ...identity,
     };
   }
 
@@ -288,6 +307,7 @@ async function resolve_envelope_body(
     safe_html,
     unsubscribe_info: unsubscribe ?? undefined,
     ...verification,
+    ...identity,
     e2e_details_sealed,
     ...(pgp.decrypted_content_tag
       ? { decrypted_content_tag: pgp.decrypted_content_tag }
@@ -335,6 +355,7 @@ export function build_single_thread_message(
   e2e_sender_bound = false,
   e2e_details_sealed = false,
   decrypted_content_tag?: string,
+  sender_identity?: SenderIdentityNoticeKind,
 ): DecryptedThreadMessage {
   const forwarding = resolve_forwarding_display(
     envelope.from,
@@ -370,6 +391,7 @@ export function build_single_thread_message(
     e2e_details_sealed,
     ...(sent_encryption_scope ? { sent_encryption_scope } : {}),
     ...(decrypted_content_tag ? { decrypted_content_tag } : {}),
+    ...sender_identity_field(sender_identity),
     sender_verified_domain: item.sender_verified
       ? item.sender_verified_domain
       : undefined,

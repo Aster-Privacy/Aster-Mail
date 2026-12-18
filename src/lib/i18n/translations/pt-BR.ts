@@ -147,11 +147,13 @@ export const pt_br = {
     mail_key_upgrade_failed:
       "O Aster Mail não conseguiu concluir a atualização das suas mensagens salvas. Seus e-mails não foram alterados. Verifique sua conexão e tente novamente.",
     mail_key_upgrade_retry: "Tentar novamente",
-    mail_key_upgrade_done_title: "E-mails salvos atualizados",
+    mail_key_upgrade_done_title: "Parte dos e-mails salvos continua bloqueada",
     mail_key_upgrade_skipped: "Ainda não foi possível atualizar {count} mensagens.",
     mail_key_upgrade_skipped_one: "Ainda não foi possível atualizar {count} mensagem.",
-    mail_key_upgrade_unreadable: "Seus e-mails salvos estão atualizados. O Aster Mail não conseguiu abrir {count} mensagens antigas com suas chaves, então elas ficam como estavam.",
-    mail_key_upgrade_unreadable_one: "Seus e-mails salvos estão atualizados. O Aster Mail não conseguiu abrir {count} mensagem antiga com suas chaves, então ela fica como estava.",
+    mail_key_upgrade_unreadable:
+      "O Aster Mail atualizou seus e-mails salvos, mas não conseguiu abrir {count} mensagens antigas com suas chaves atuais. Essas mensagens continuam iguais. Para desbloqueá-las, recupere seus dados com um código de recuperação, uma senha anterior ou um arquivo de chave.",
+    mail_key_upgrade_unreadable_one:
+      "O Aster Mail atualizou seus e-mails salvos, mas não conseguiu abrir {count} mensagem antiga com suas chaves atuais. Essa mensagem continua igual. Para desbloqueá-la, recupere seus dados com um código de recuperação, uma senha anterior ou um arquivo de chave.",
     delete_folder_verification_failed:
       "Confira sua senha e o código e tente novamente.",
     qr_code: "Código QR",
@@ -247,6 +249,7 @@ export const pt_br = {
     app_you_are_here: "Você está aqui",
     app_description_calendar: "Agenda com criptografia de ponta a ponta",
     aster_account: "Minha conta Aster",
+    signs_in_as: "Endereço Aster: {{email}}",
     workspace_title: "Espaço de trabalho de {{name}} | Aster Mail",
     create_folder: "Criar pasta",
     create_label: "Criar etiqueta",
@@ -734,6 +737,30 @@ export const pt_br = {
     email_sent: "E-mail enviado.",
     undo_send_already_sent: "Não foi possível desfazer. Já enviado.",
     undo_send_failed: "Não foi possível desfazer. Tente novamente.",
+    draft_held_for_account:
+      "Este rascunho pertence a outra conta. Volte para essa conta para salvá-lo.",
+    undo_send_other_account:
+      "Para desfazer esta mensagem, volte para a conta que a enviou.",
+    scheduled_edit_other_account:
+      "Para editar esta mensagem agendada, volte para a conta que a agendou.",
+    undo_send_held_for_account:
+      "A mensagem não foi enviada. Ela será reaberta quando você voltar para a conta que a escreveu.",
+    send_now_other_account:
+      "Para enviar esta mensagem agora, volte para a conta que a escreveu.",
+    draft_account_unknown:
+      "O Aster não consegue identificar a qual conta este rascunho pertence, então ele não foi salvo. Copie sua mensagem antes de fechá-la.",
+    send_reopened_on_switch:
+      "Sua mensagem não foi enviada porque você trocou de conta. Ela foi aberta novamente para que você possa revisá-la e enviá-la.",
+    send_lost_on_switch:
+      "Uma mensagem que você estava enviando foi cancelada quando você trocou de conta, e o Aster não conseguiu reabri-la.",
+    undo_send_opens_in_mailbox:
+      "Sua mensagem não foi enviada. O Aster vai abri-la de novo assim que possível.",
+    send_kept_as_draft:
+      "Sua mensagem não foi enviada porque sua conta ainda está sendo trocada. Ela continua aberta como rascunho para você enviar em instantes.",
+    held_send_attachments_missing:
+      "Sua mensagem foi reaberta, mas os anexos não puderam ser mantidos. Adicione-os novamente antes de enviar.",
+    undo_send_account_unknown:
+      "Sua mensagem não foi enviada. O Aster não consegue identificar a qual conta ela pertence, então não foi possível reabri-la.",
     undo_send_failed_offline:
       "Não foi possível desfazer. Verifique sua conexão.",
     undo_send_too_late:
@@ -1390,6 +1417,21 @@ export const pt_br = {
       "Alguns dos seus dados criptografados mais antigos estão bloqueados.",
     locked_data_banner_action: "Recuperar dados",
     locked_data_banner_dismiss: "Dispensar",
+    saved_contact_keys_title:
+      "O Aster Mail não consegue abrir suas chaves de contato salvas",
+    saved_contact_keys_body:
+      "As chaves salvas dos seus contatos ainda estão neste dispositivo, mas este login não consegue abri-las. Até que elas sejam abertas, nenhum contato aparece como verificado e você não pode enviar mensagens para contatos Aster.",
+    saved_contact_keys_start_over_note:
+      "Se você recomeçar, as chaves salvas serão excluídas deste dispositivo e você precisará verificar seus contatos novamente.",
+    saved_contact_keys_keep: "Manter as chaves",
+    saved_contact_keys_start_over: "Recomeçar",
+    saved_contact_keys_account: "Estas chaves salvas pertencem a {{email}}.",
+    saved_contact_keys_retry_note:
+      "Se você mantiver as chaves, o Aster Mail tenta de novo na próxima vez que você abrir o app.",
+    saved_contact_keys_not_you_note:
+      "Se você não redefiniu sua senha, mantenha as chaves salvas. Sair desta conta as exclui deste dispositivo.",
+    saved_contact_keys_remove_note:
+      "Para parar de usar essas chaves, remova esta conta deste dispositivo. Ao remover a conta, as chaves salvas dela são apagadas.",
     external_account_health_banner_reauth:
       "{{email}} parou de sincronizar. Entre novamente para retomar.",
     external_account_health_banner_failing:
@@ -1407,12 +1449,16 @@ export const pt_br = {
     recover_data_success: "Seus dados mais antigos foram desbloqueados.",
     recover_data_no_match:
       "Essa senha não desbloqueou nenhum dado. Tente outra senha anterior.",
+    recover_data_current_password: "Essa é a sua senha atual. Digite uma senha que você usava antes da última alteração de senha.",
+    recover_data_unrecoverable_note: "A recuperação só funciona para dados bloqueados por uma alteração ou redefinição de senha. Se você nunca alterou nem redefiniu sua senha, os itens bloqueados não podem ser recuperados, e você pode pedir ao remetente que os envie novamente.",
     recover_data_code_description:
       "Para desbloquear e-mails anteriores a uma redefinição de senha, digite um dos códigos de recuperação que você salvou antes da redefinição.",
     recover_data_code_no_match:
       "Esse código não desbloqueou nenhum dado. Digite um código que você salvou antes da redefinição.",
     recover_data_partial:
       "Parte dos seus e-mails anteriores está desbloqueada. Para desbloquear o restante, digite sua senha anterior.",
+    recover_data_password_partial:
+      "Parte dos seus dados antigos está desbloqueada. Para desbloquear o restante, tente outra senha anterior, um código de recuperação ou um arquivo de chave.",
     recover_data_rate_limited:
       "Muitas tentativas. Aguarde 30 minutos e tente novamente.",
     recover_data_failed:
@@ -1435,6 +1481,9 @@ export const pt_br = {
     payment_past_due_message_days:
       "Seu último pagamento não foi processado. Atualize sua forma de pagamento em até {{days}} dias para manter seu plano.",
     payment_past_due_action: "Atualizar pagamento",
+    pay_now: "Pagar agora",
+    payment_past_due_pay_message: "Seu último pagamento não foi concluído. Pague agora para manter o {{plan}}.",
+    payment_past_due_pay_message_days: "Seu último pagamento não foi concluído. Pague em até {{days}} dias para manter o {{plan}}.",
     ghost_label: "Fantasma",
     ghost_mode_tooltip:
       "Enviado via Modo Fantasma. Seu endereço real foi ocultado.",
@@ -2131,10 +2180,19 @@ export const pt_br = {
     key_trust_missing_unreadable_detail:
       "{{email}}: a chave salva não pode ser lida.",
     key_trust_missing_confirm: "Enviar sem criptografia",
+    key_trust_external_title: "Enviar sem criptografia de ponta a ponta?",
+    key_trust_external_message:
+      "Este dispositivo tem um registro de criptografia de ponta a ponta para {{recipients}}, mas o servidor agora informa um endereço fora do Aster. Se você continuar, esta mensagem será enviada sem criptografia de ponta a ponta, e o servidor poderá lê-la. Confirme com o destinatário por outro canal antes de enviar.",
     key_trust_account_key_detail:
       "{{email}} chave da conta: era {{prior}}, agora {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} chave de identidade: era {{prior}}, agora {{current}}.",
+    key_trust_unconfirmed_title: "Chave de criptografia não confirmada",
+    key_trust_unconfirmed_message:
+      "Este dispositivo não confirmou a chave de criptografia de {{recipients}}. Antes de continuar, compare a impressão digital com essa pessoa por outro meio.",
+    key_trust_unconfirmed_detail:
+      "Impressão digital atual de {{email}}: {{current}}.",
+    key_trust_unconfirmed_confirm: "Confiar na chave",
     post_quantum_downgrade_title:
       "Enviar sem as chaves pós-quânticas esperadas?",
     post_quantum_downgrade_message:
@@ -2488,6 +2546,8 @@ export const pt_br = {
     quick_categories_turned_on: "Categorias da caixa de entrada ativadas",
     quick_categories_turned_off: "Categorias da caixa de entrada desativadas",
     sender_pictures: "Fotos do remetente",
+    date_headers: "Cabeçalhos de data",
+    date_headers_description: "Agrupa os e-mails sob cabeçalhos como Hoje, Ontem e Semana passada. Cada cabeçalho pode recolher seu grupo.",
     sender_pictures_description:
       "Mostra a foto ou as iniciais do remetente ao lado de cada mensagem na sua caixa de entrada.",
     sender_logos: "Logotipos de empresas",
@@ -2547,6 +2607,12 @@ export const pt_br = {
       "Salvei meus códigos de recuperação em um lugar seguro.",
     recovery_codes_backup_ahead:
       "Não foi possível salvar seus códigos de recuperação porque este dispositivo tem um backup de recuperação mais recente que o do servidor. Entre em contato com o suporte.",
+    recovery_codes_archived_pending:
+      "Não foi possível salvar seus códigos de recuperação porque chaves antigas da sua conta mudaram durante o salvamento. Tente novamente.",
+    recovery_codes_archived_rate_limited:
+      "Sua conta atingiu o limite de tentativas com códigos de recuperação. Aguarde 30 minutos e tente novamente.",
+    recovery_codes_archived_kept:
+      "Seus códigos de recuperação atuais não conseguem abrir algumas chaves antigas da sua conta. Para manter o acesso aos e-mails antigos, restaure essas chaves com os códigos que você salvou antes e depois crie novos códigos.",
     recovery_codes_save_failed:
       "Não foi possível salvar seus códigos de recuperação no servidor. Tente novamente.",
     recovery_codes_required_save_desc:
@@ -4309,6 +4375,11 @@ export const pt_br = {
     external_key_error_fingerprint_changed: "O Aster Mail não consegue preparar esta chave sem alterar a impressão digital. Tente outra chave.",
     external_key_error_exists: "Você já tem uma chave importada. Para usar outra, substitua-a.",
     external_key_error_generic: "Algo deu errado. Tente novamente.",
+    key_publish_step_up_title: "Confirme sua senha",
+    key_publish_step_up_renewal_description: "Sua chave de criptografia foi renovada. Para publicar a nova chave e receber e-mails criptografados, digite sua senha.",
+    key_publish_step_up_external_description: "Para publicar sua chave e permitir que outras pessoas a encontrem, digite sua senha.",
+    key_publish_step_up_confirm: "Publicar chave",
+    external_key_error_step_up: "Para publicar sua chave, confirme sua senha e tente novamente.",
     external_key_error_file_too_large: "Este arquivo tem mais de 1 MB. Escolha o arquivo que contém apenas sua chave.",
     external_key_error_rsa_too_large: "Esta chave RSA tem mais de 4096 bits. O Aster Mail aceita chaves RSA de até 4096 bits.",
     external_key_error_invalid_key_material: "A parte privada desta chave não corresponde à parte pública, então o arquivo pode estar danificado. Exporte uma nova cópia da chave e tente novamente.",
@@ -4615,6 +4686,8 @@ export const pt_br = {
     emails_per_page: "E-mails por página",
     emails_per_page_description:
       "Número de e-mails mostrados por página na Caixa de entrada, Arquivo e outras pastas",
+    continuous_scrolling: "Rolagem contínua",
+    continuous_scrolling_description: "Carrega mais e-mails conforme você rola, em vez de mostrá-los em páginas",
     immediately: "Imediatamente",
     after_1_second: "Após 1 segundo",
     after_3_seconds: "Após 3 segundos",
@@ -4680,6 +4753,12 @@ export const pt_br = {
     images_only: "Apenas imagens",
     images_and_trackers: "Imagens e rastreadores",
     enable_undo_send: "Ativar Desfazer envio",
+    sent_mail: "E-mails enviados",
+    save_sent_copies: "Salvar e-mails enviados",
+    save_sent_copies_description:
+      "Mantenha uma cópia de cada mensagem enviada na pasta Enviados. Quando esta opção está desativada, o Aster Mail não guarda nenhuma cópia das mensagens depois que elas são entregues.",
+    save_sent_copies_failed:
+      "Não foi possível atualizar a configuração de e-mails enviados. Tente novamente.",
     undo_send_delay_description:
       "Atrasar o envio de e-mails para que você possa desfazer se necessário",
     cancellation_period: "Período de cancelamento",
@@ -4774,6 +4853,17 @@ export const pt_br = {
     default_sender_description:
       "As novas mensagens saem deste endereço. As respostas usam o endereço para o qual a mensagem foi enviada.",
     default_sender_no_addresses: "Sem outros endereços",
+    display_address_title: "Endereço de exibição",
+    display_address_description:
+      "Mostre um alias ou um endereço de domínio na sua conta.",
+    display_address_info:
+      "Escolha o alias ou o endereço de domínio que sua conta mostra. Você continua entrando com seu endereço Aster. Disponível nos planos Supernova e Family.",
+    display_address_no_addresses:
+      "Adicione um alias ou um endereço de domínio personalizado para escolher um endereço de exibição.",
+    display_address_locked_description:
+      "Disponível nos planos Supernova e Family.",
+    display_address_owner_only:
+      "Somente o titular do plano Family pode escolher um endereço de exibição.",
     compose_defaults_title: "Formatação padrão",
     compose_defaults_description:
       "Escolha a aparência das novas mensagens, respostas e encaminhamentos quando você começa a escrever.",
@@ -5827,6 +5917,7 @@ export const pt_br = {
     special_offer_button: "Oferta especial",
     special_offer_title: "E-mail privado pela metade do preço",
     special_offer_subtitle: "50% de desconto nos primeiros 12 meses",
+    special_offer_terms: "{{percent}}% de desconto nos primeiros {{months}} meses",
     special_offer_price_period: "por mês",
     special_offer_save_badge: "Economize {{percent}}%",
     special_offer_unavailable:
@@ -5866,19 +5957,23 @@ export const pt_br = {
     special_offer_black_friday_title: "Black Friday: {{percent}}% de desconto por {{months}} meses",
     special_offer_black_friday_body: "Escolha qualquer plano anual, ou qualquer plano mensal exceto o Star, com {{percent}}% de desconto nos seus primeiros {{months}} meses.",
     holiday_offer_hero_off: "DESCONTO",
-    holiday_offer_hero_gift: "em um ano de Aster de presente",
     holiday_offer_hero_first_months: "nos seus primeiros {{months}} meses",
     holiday_offer_title: "Oferta de fim de ano: {{percent}}% de desconto por {{months}} meses",
     holiday_offer_body: "Ganhe {{percent}}% de desconto nos primeiros {{months}} meses de qualquer plano anual, ou de qualquer plano mensal exceto o Star.",
     holiday_offer_mode_label: "Para quem é a oferta",
     holiday_offer_for_me: "Para mim",
     holiday_offer_as_gift: "Como presente",
-    holiday_gift_title: "Presente de fim de ano: {{percent}}% de desconto em um ano de Aster",
-    holiday_gift_body: "Dê a alguém um ano de Aster com {{percent}}% de desconto. Você paga uma vez, e o ano inteiro é da pessoa.",
     holiday_gift_choose_plan: "Escolha um plano para presentear",
-    holiday_gift_for_one_year: "por 1 ano",
-    holiday_gift_cta: "Presentear {{plan}} por {{price}}",
-    holiday_gift_fine_print: "Você paga uma vez, e nunca renova. Você recebe um link de presente para enviar, válido por {{months}} meses do plano.",
+    holiday_gift_for_term: "por {{term}}",
+    gift_term_1_month: "1 mês",
+    gift_term_3_months: "3 meses",
+    gift_term_6_months: "6 meses",
+    gift_term_1_year: "1 ano",
+    gift_length_label: "Duração do presente",
+    gift_star_min_term: "Disponível a partir de 3 meses",
+    gift_button_hide: "Ocultar o botão de presente",
+    gift_button_dont_show: "Não mostrar mais o botão de presente",
+    gift_button_hidden_toast: "O botão de presente está oculto.",
     gift_error_limit_reached: "Você já comprou o número máximo de presentes desta oferta.",
     gift_error_checkouts_open: "Você tem várias compras de presente não concluídas. Tente novamente mais tarde.",
     gift_error_unavailable: "Os presentes não estão disponíveis no momento.",
@@ -5892,30 +5987,39 @@ export const pt_br = {
     gift_status_redeemed: "Resgatado",
     gift_status_void: "Não é mais válido",
     gift_link_copied: "Link de presente copiado",
-    gift_row_title: "{{plan}} por {{months}} meses",
+    gift_row_title: "{{plan}} por {{term}}",
     gift_copy_link: "Copiar link",
     gift_buy_unavailable: "Os presentes não estão à venda no momento.",
     gift_purchase_received: "Obrigado pela compra. Seu link de presente aparece aqui em instantes.",
     gift_purchase_cancelled: "Pagamento cancelado. Nada foi cobrado.",
     gift_back_to_mail: "Voltar ao Mail",
     gift_page_title: "Presentes",
-    gift_page_body: "Envie cada link de presente para a pessoa presenteada. Ela resgata depois de entrar no Aster.",
+    gift_page_body: "Envie cada link para a pessoa a quem ele se destina. Para resgatar, ela entra ou cria uma conta.",
     gift_pending: "Seu pagamento está sendo confirmado. Seu link de presente aparece aqui em breve.",
-    gift_list_empty: "Você ainda não comprou nenhum presente.",
     gift_buy_title: "Dar um presente",
     gift_redeem_unavailable_title: "Este presente não está disponível",
     gift_redeemed_title: "Agora você tem o {{plan}}",
-    gift_redeemed_body: "Seu presente cobre os próximos {{months}} meses.",
+    gift_redeemed_body: "Seu presente cobre {{term}}.",
     gift_open_mail: "Abrir o Aster Mail",
     gift_redeem_title: "Você ganhou o Aster {{plan}} de presente",
-    gift_redeem_body: "Alguém deu a você {{months}} meses de Aster {{plan}}. Você pode resgatar em uma conta que use o plano gratuito.",
+    gift_redeem_body: "Alguém deu a você {{term}} do Aster {{plan}}. Para resgatar, entre com uma conta no plano gratuito.",
     gift_redeem_cta: "Resgatar presente",
     gift_redeem_fine_print: "O presente vale para a conta em que você entrou.",
     gift_create_account: "Criar uma conta",
     gift_sign_in: "Entrar",
     gift_billing_entry_title: "Dê o Aster de presente",
-    gift_billing_entry_body: "Compre um ano de Aster para outra pessoa e envie um link de presente.",
+    gift_billing_entry_body: "Compre o Aster para alguém e envie um link para resgatar.",
     gift_billing_entry_cta: "Dar um presente",
+    gift_hero_line: "Presenteie Aster por {{percent}}% a menos",
+    gift_modal_title: "Presenteie alguém com Aster",
+    gift_page_headline: "Presenteie Aster por {{percent}}% a menos",
+    gift_recipient_benefit: "A pessoa recebe uma caixa de entrada e um calendário privados e criptografados, sem anúncios.",
+    gift_offer_ends_on: "A oferta termina em {{date}}",
+    gift_features_title: "O que vem com o {{plan}}",
+    gift_cta_full: "Presentear {{term}} de {{plan}} por {{price}}",
+    gift_how_it_works: "Pague uma vez. O presente nunca é renovado.",
+    gift_page_lead: "Dê a um amigo ou familiar e-mail privado e um calendário privado, protegidos com criptografia de ponta a ponta. Escolha um plano e uma duração, pague uma vez e envie o link do presente. O Aster não tem anúncios nem investidores, então cada presente ajuda a financiar o que vem a seguir.",
+    gift_history_title: "Seus presentes",
     special_offer_ends_in: "Termina em {{time}}",
     special_offer_not_on_star_monthly: "Não disponível no Star mensal",
     special_offer_renews_at: "Renova por {{price}} após {{months}} meses",
@@ -6545,6 +6649,30 @@ export const pt_br = {
     import_failure_prepare_failed: "{{count}} não puderam ser preparados para importação",
     import_failure_server_rejected: "{{count}} não foram aceitos pelo servidor",
     import_failure_upload_failed: "{{count}} não puderam ser enviados. Verifique sua conexão.",
+    import_reason_too_large: "Grande demais para importar",
+    import_reason_unreadable_encoding: "Não foi possível ler a codificação do texto",
+    import_reason_missing_sender: "Sem endereço do remetente",
+    import_reason_empty_message: "Sem assunto, corpo ou anexos",
+    import_reason_unsupported_file: "Não é um arquivo de email",
+    import_reason_unrecognized_format: "Formato de arquivo não reconhecido",
+    import_reason_no_messages: "Nenhuma mensagem encontrada no arquivo",
+    import_reason_parse_failed: "Não foi possível ler como email",
+    import_reason_read_failed: "Não foi possível abrir o arquivo",
+    import_reason_duplicate: "Já está na sua caixa de entrada",
+    import_reason_draft_skipped: "Rascunho ou chat, não importado",
+    import_reason_trash_skipped: "Na lixeira, não importado",
+    import_reason_encryption_failed: "Não foi possível criptografar",
+    import_reason_upload_failed: "Falha no envio",
+    import_reason_server_rejected: "Rejeitado pelo servidor",
+    import_reason_unconfirmed: "Envio não confirmado. Importe o arquivo novamente.",
+    import_reason_storage_full: "Seu armazenamento está cheio",
+    import_reason_cancelled: "Importação cancelada",
+    import_skipped_list_title: "Não importados ({{count}})",
+    import_download_report: "Baixar lista",
+    import_report_file: "Arquivo",
+    import_report_message: "Mensagem",
+    import_report_reason: "Motivo",
+    import_report_message_number: "Mensagem {{number}}",
     import_retry_failed: "Tentar novamente os que falharam",
     import_folders_skipped:
       "Não foi possível criar {{count}} pasta, então as mensagens dela estão na sua caixa de entrada.",
@@ -6604,6 +6732,30 @@ export const pt_br = {
       "Bloqueie remetentes pelo menu de perfil para filtrar seus e-mails da sua caixa de entrada",
     blocked_senders_count: "{{count}} remetente(s) bloqueado(s)",
     blocked_date: "Bloqueado em {{date}}",
+    block_dialog_title_sender: "Bloquear {{sender}}?",
+    block_dialog_title_domain: "Bloquear {{domain}}?",
+    block_mode_block: "Bloquear completamente",
+    block_mode_block_description: "As mensagens deste remetente não são entregues. Elas não aparecem em nenhuma pasta, nem mesmo em Spam.",
+    block_mode_spam: "Enviar para Spam",
+    block_mode_spam_description: "As mensagens deste remetente vão para sua pasta Spam.",
+    block_move_existing: "Também mover para a Lixeira as mensagens existentes deste remetente",
+    block_move_existing_count: "Também mover para a Lixeira {{count}} mensagens existentes deste remetente",
+    block_move_existing_count_one: "Também mover para a Lixeira {{count}} mensagem existente deste remetente",
+    block_restore_hint_days: "Você pode restaurá-las da Lixeira por {{count}} dias.",
+    block_restore_hint_days_one: "Você pode restaurá-las da Lixeira por {{count}} dia.",
+    block_restore_hint: "Você pode restaurá-las da Lixeira.",
+    block_also_report: "Também denunciar como spam",
+    blocked_senders_mode_description: "E-mails de remetentes e domínios bloqueados não são entregues a você, ou vão para Spam, de acordo com a opção que você escolher para cada um. Bloquear um domínio também bloqueia seus subdomínios.",
+    block_default_mode: "Padrão para novos bloqueios",
+    blocked_mode_block_label: "Bloqueado completamente",
+    blocked_mode_spam_label: "Enviado para Spam",
+    block_mode_label: "Opção de bloqueio",
+    unblock_new_mail_only: "Desbloquear afeta apenas e-mails novos.",
+    block_moved_to_trash: "{{count}} mensagens movidas para a Lixeira",
+    block_moved_to_trash_one: "{{count}} mensagem movida para a Lixeira",
+    block_move_partial: "Não foi possível mover algumas mensagens existentes para a Lixeira. Tente novamente mais tarde.",
+    block_system_sender_refused: "Você não pode bloquear mensagens do sistema da Aster.",
+    block_mode_updated: "Opção de bloqueio atualizada",
     snooze_description:
       "Adie inscrições indesejadas. O Aster filtra automaticamente os remetentes adiados da sua caixa de entrada.",
     active_count: "Ativos ({{count}})",
@@ -6864,6 +7016,8 @@ export const pt_br = {
     grace_period_remaining:
       "Você tem {{days}} dias para atualizar seu método de pagamento antes de seu plano passar para o Gratuito.",
     update_payment_method: "Atualizar método de pagamento",
+    payment_past_due_pay_body: "Pague a fatura em aberto para manter o {{plan}}. Você pode pagar com qualquer cartão, e seu e-mail não é afetado.",
+    payment_past_due_pay_body_days: "Pague a fatura em aberto em até {{days}} dias para manter o {{plan}}. Depois disso, seu plano muda para Free. Você pode pagar com qualquer cartão, e seu e-mail não é afetado.",
     currency: "Moeda",
     select_currency: "Selecionar moeda",
     switch_to_yearly: "Mudar para anual",
@@ -8914,6 +9068,7 @@ export const pt_br = {
     plan_required_for_early_access: "Plano {{plan}} necessário para acesso antecipado",
     plan_required_for_receipt_tracking: "Plano {{plan}} necessário para rastreamento de recibos e envios",
     plan_required_for_primary_renames: "Plano {{plan}} necessário para alterar seu endereço principal",
+    plan_required_for_display_address: "Plano {{plan}} necessário para escolher um endereço de exibição",
     plan_required_for_sender_pinning: "Plano {{plan}} necessário para fixar remetentes",
     plan_required_for_reverse_contacts: "Plano {{plan}} necessário para mais contatos reversos",
     upgrade_modal_description_specific:
@@ -10014,6 +10169,8 @@ export const pt_br = {
     sidebar_mail_items_description: "Escolha quais caixas de e-mail aparecem na seção E-mail.",
     sidebar_show_all_folders: "Mostrar todas as pastas",
     sidebar_show_all_folders_description: "Mostra todas as pastas na barra lateral, não só as cinco primeiras.",
+    sidebar_spam_unread_count: "Mostrar contagem de não lidas no Spam",
+    sidebar_spam_unread_count_description: "Mostra quantas mensagens no Spam não foram lidas, para que e-mails legítimos que caiam lá não passem despercebidos.",
     sidebar_move_section_up: "Mover {{name}} para cima",
     sidebar_move_section_down: "Mover {{name}} para baixo",
   },
@@ -10061,10 +10218,23 @@ export const pt_br = {
       "A identidade de criptografia deste remetente mudou desde a última troca de mensagens. Se você não esperava isso, confirme com essa pessoa por outro meio.",
     sender_identity_downgraded:
       "As mensagens deste remetente já não contam com proteção pós-quântica. Se você não esperava isso, confirme com essa pessoa por outro meio.",
+    accept_handshake_change: "Aceitar alteração",
+    accept_handshake_change_failed:
+      "Não foi possível salvar a alteração. Para tentar novamente, escolha Aceitar alteração.",
+    recipient_handshake_lowered:
+      "{{email}} passou a usar uma versão de criptografia anterior, o que acontece quando a pessoa adiciona um app como o Aster Bridge. Suas mensagens continuam com criptografia de ponta a ponta e mantêm a proteção pós-quântica. Se você não esperava isso, confirme com essa pessoa por outro meio.",
+    recipient_handshake_unsigned:
+      "O Aster não conseguiu verificar a assinatura da conta nas chaves de {{email}}. Antes de enviar algo confidencial, confirme a identidade dessa pessoa por outro meio.",
+    recipient_handshake_older_opening:
+      "Uma mensagem de {{email}} usou uma versão de criptografia anterior, o que acontece quando a pessoa envia de um app como o Aster Bridge. As mensagens entre vocês continuam com criptografia de ponta a ponta e mantêm a proteção pós-quântica. Se você não esperava isso, confirme com essa pessoa por outro meio.",
+    recipient_lane_key_missing:
+      "O Aster não encontra a chave de recuperação atual de {{email}}, então suas mensagens para essa pessoa não incluem uma cópia de recuperação. Elas continuam criptografadas de ponta a ponta. Se você não esperava isso, confirme com essa pessoa de outra forma.",
     recipient_identity_downgraded:
       "As mensagens para {{email}} já não contam com proteção pós-quântica. Se você não esperava isso, confirme com essa pessoa por outro meio.",
     sender_identity_unreadable:
       "A chave de criptografia salva deste remetente não pode ser lida neste dispositivo, então esta mensagem não pode ser verificada. Para voltar a verificar as mensagens dessa pessoa, confirme a chave com ela por outro meio e escolha Confiar na nova chave.",
+    repeated_delivery:
+      "Esta mensagem chegou mais de uma vez. Se você não esperava uma segunda cópia, confirme com o remetente de outra forma.",
     sender_identity_unverified:
       "Não é possível verificar se esta mensagem veio deste remetente. Se você não a esperava, confirme com essa pessoa por outro meio.",
     sender_identity_mismatch:
@@ -10075,6 +10245,10 @@ export const pt_br = {
       "Use pelo menos 12 caracteres e inclua um número, um símbolo ou letras maiúsculas e minúsculas.",
     recipient_identity_untrusted:
       "A chave de criptografia de {{email}} mudou e não é possível confirmar a nova chave. Para enviar para este endereço, confirme a mudança com essa pessoa por outro meio e escolha Confiar na nova chave.",
+    recipient_identity_retired:
+      "A chave de criptografia oferecida para {{email}} é uma chave antiga que foi substituída, então não pode ser confiável. Para enviar para este endereço, confirme a chave atual por outro meio.",
+    sender_identity_retired:
+      "A chave de criptografia deste remetente é uma chave antiga que foi substituída, então não pode ser confiável. Confirme a chave atual por outro meio.",
     trust_new_key: "Confiar na nova chave",
     trust_new_key_failed:
       "A chave de criptografia mudou ou não pôde ser verificada, então ela não foi marcada como confiável. Para revisar a chave atual, tente novamente.",
@@ -10789,6 +10963,13 @@ export const pt_br = {
     filter_yesterday: "Ontem",
     filter_last_week: "Semana passada",
     filter_last_month: "Mês passado",
+    date_group_today: "Hoje",
+    date_group_yesterday: "Ontem",
+    date_group_this_week: "Esta semana",
+    date_group_last_week: "Semana passada",
+    date_group_this_month: "Este mês",
+    date_group_last_month: "Mês passado",
+    date_group_older: "Mais antigos",
     filter_has_attachment: "Tem anexo",
     search_exact_match: "Correspondência exata",
     message_label: "mensagem",
@@ -11093,6 +11274,18 @@ export const pt_br = {
     shortcut_command_palette: "Paleta de comandos",
     shortcut_show_shortcuts: "Mostrar atalhos",
     sort_by: "Ordenar por",
+    sort_date: "Data",
+    sort_field_sender: "Remetente",
+    sort_field_subject: "Assunto",
+    sort_field_size: "Tamanho",
+    sort_a_to_z: "A a Z",
+    sort_z_to_a: "Z a A",
+    sort_largest_first: "Maiores primeiro",
+    sort_smallest_first: "Menores primeiro",
+    sort_waiting_for_index: "Disponível quando a pesquisa terminar de indexar ({{percent}}%)",
+    sort_not_with_categories: "Indisponível com as categorias da caixa de entrada",
+    sort_only_by_date_here: "Aqui só é possível ordenar por data",
+    list_load_more_failed: "Não foi possível carregar mais e-mails.",
     newest_first: "Mais recentes primeiro",
     oldest_first: "Mais antigos primeiro",
     archive_conversation_count: "Arquivar conversa ({{count}} mensagens)",
@@ -11429,11 +11622,23 @@ export const pt_br = {
     recovery_failed:
       "Não foi possível concluir a recuperação da sua conta. Recomece e tente novamente. Sua conta não foi alterada.",
     add_special_characters: "Adicione caracteres especiais (!@#$%)",
+    recovery_code_retired:
+      "Este código de recuperação é de um conjunto antigo que não funciona mais. Digite um código do seu conjunto mais recente.",
+    recovery_backup_older:
+      "Este código de recuperação abre um backup mais antigo que as chaves da sua conta. Digite um código do seu conjunto mais recente.",
     recovery_codes_start_with_aster:
       "Um código de recuperação tem o formato ASTER-XXXX-XXXX-XXXX-XXXX. Confira o código e digite-o novamente.",
     verifying_recovery_code: "Verificando código de recuperação...",
     recovery_session_expired:
       "Esta sessão de recuperação terminou. Inicie a recuperação novamente. Sua conta não foi alterada.",
+    recovery_code_incomplete:
+      "Faltam caracteres neste código. Digite o código completo exatamente como aparece na sua lista salva.",
+    recovery_already_finished:
+      "Esta recuperação já foi concluída, talvez em outra janela. Entre com sua nova senha ou digite outro código de recuperação.",
+    recovery_enter_address: "Digite seu endereço do Aster.",
+    recovery_password_changed: "Sua nova senha está definida.",
+    recovery_codes_lost_body:
+      "Esta página foi recarregada, então seus novos códigos de recuperação não podem mais ser exibidos. Depois de entrar, crie um novo conjunto de códigos de recuperação nas configurações de segurança.",
     recovering_account_data: "Recuperando dados da conta...",
     generating_new_encryption_keys: "Gerando novas chaves de criptografia...",
     creating_new_recovery_codes: "Criando novos códigos de recuperação...",
@@ -11448,7 +11653,7 @@ export const pt_br = {
     reset_link_sent_title: "Verifique seu e-mail",
     resend_reset_link: "Reenviar link",
     reset_link_sent_desc:
-      "Se esta conta tiver um e-mail de recuperação verificado, o Aster Mail enviou um link de redefinição para ele. O link expira em 30 minutos. Se você não encontrar o e-mail, verifique a pasta de spam.",
+      "Se esta conta tiver um e-mail de recuperação verificado, o Aster enviou um link de redefinição para ele. O link expira em 30 minutos. Se você não encontrar o e-mail, verifique a pasta de spam.",
     sending_reset_link: "Enviando link de redefinição...",
     reset_your_password: "Redefina sua senha",
     reset_choose_new_password: "Escolha uma nova senha para sua conta.",
@@ -11465,7 +11670,7 @@ export const pt_br = {
     reset_remember_password:
       "Lembro minha senha",
     reset_lost_everything_warning:
-      "Sem sua senha ou um código de recuperação, o Aster Mail não consegue desbloquear suas chaves de criptografia. A redefinição cria chaves novas, e os e-mails que você já tem ficam ilegíveis, a menos que depois você encontre a senha anterior ou um código de recuperação.",
+      "Sem sua senha ou um código de recuperação, o Aster não consegue desbloquear suas chaves de criptografia. A redefinição cria chaves novas, e os e-mails que você já tem ficam ilegíveis, a menos que depois você encontre a senha anterior ou um código de recuperação.",
     reset_lost_everything_confirm:
       "Entendo que meus e-mails existentes ficarão ilegíveis",
     reset_lost_everything_confirm_required:
@@ -11548,7 +11753,7 @@ export const pt_br = {
     install_limit_sign_in: "Entrar",
     install_limit_upgrade: "Atualizar plano",
     onboarding_address_label: "Seu endereço Aster",
-    onboarding_address_subtitle: "Escolha o endereço que você usa para enviar e receber e-mails. Você pode adicionar mais endereços depois.",
+    onboarding_address_subtitle: "Escolha seu endereço. Uma conta Aster para todos os serviços Aster.",
     install_limit_sign_in_desc: "Use uma conta que você já tem.",
     install_limit_upgrade_desc: "Planos pagos permitem criar mais contas neste dispositivo. Entre e escolha um plano.",
     sign_up_temporarily_unavailable:
@@ -11776,16 +11981,16 @@ export const pt_br = {
     recovery_code_replaced:
       "Este código é de um conjunto antigo que você substituiu. Digite um código da sua lista salva mais recente.",
     try_another_way: "Tentar de outra forma",
-    recovery_email_label: "Endereço do Aster Mail",
+    recovery_email_label: "Endereço do Aster",
     recovery_domain_hint: "Escolha o domínio da sua conta.",
     recovery_code_label: "Código de recuperação",
     recovery_code_hint:
       "Cada código funciona uma vez. Os códigos têm este formato: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Usar outro endereço",
-    change_account_desc: "Recupere outra conta do Aster Mail.",
+    change_account_desc: "Recupere outra conta do Aster.",
     support_step_title: "Falar com o suporte",
     support_step_desc:
-      "O Aster Mail não consegue ler seus dados criptografados, então ninguém consegue desbloqueá-los sem um código de recuperação ou seu e-mail de recuperação. O suporte pode verificar sua conta e ajudar com os próximos passos.",
+      "O Aster não consegue ler seus dados criptografados, então ninguém consegue desbloqueá-los sem um código de recuperação ou seu e-mail de recuperação. O suporte pode verificar sua conta e ajudar com os próximos passos.",
     support_email_action: "Enviar e-mail ao suporte",
     support_help_center: "Abrir o centro de ajuda",
     other_ways_title: "Escolha um método de recuperação",
@@ -11794,13 +11999,13 @@ export const pt_br = {
     other_way_code_desc: "Digite um dos códigos que você salvou.",
     other_way_email_title: "Redefinir com seu e-mail de recuperação",
     other_way_email_desc:
-      "O Aster Mail envia um link para seu e-mail de recuperação para que você escolha uma nova senha.",
+      "O Aster envia um link para seu e-mail de recuperação para que você escolha uma nova senha.",
     other_way_none_title: "Não tenho nenhuma dessas opções",
     other_way_none_desc:
       "Fale com o suporte para receber ajuda com os próximos passos.",
     reset_account_title: "Redefinir com seu e-mail de recuperação",
     reset_account_desc:
-      "O Aster Mail envia um link para seu e-mail de recuperação. Abra o link para escolher uma nova senha. Seus e-mails anteriores continuam criptografados até que você os desbloqueie com um código de recuperação ou sua senha anterior.",
+      "O Aster envia um link para seu e-mail de recuperação. Abra o link para escolher uma nova senha. Seus e-mails anteriores continuam criptografados até que você os desbloqueie com um código de recuperação ou sua senha anterior.",
     send_reset_link: "Enviar link de redefinição",
     print_codes: "Imprimir",
     codes_copied: "Códigos copiados.",
@@ -12059,6 +12264,8 @@ export const pt_br = {
       "A senha da mensagem é fraca demais, então a mensagem não foi enviada. Use pelo menos 12 caracteres e inclua um número, um símbolo ou letras maiúsculas e minúsculas.",
     recipient_key_untrusted:
       "A chave de criptografia de um destinatário mudou, então a mensagem não foi enviada. Para enviá-la, confirme a mudança com essa pessoa por outro meio e escolha Confiar na nova chave.",
+    recipient_key_unconfirmed:
+      "Este dispositivo não confirmou a chave de criptografia de um destinatário, então a mensagem não foi enviada. Para enviá-la, tente novamente, compare a impressão digital com essa pessoa por outro meio e depois escolha Confiar na chave.",
     recipient_handshake_weaker:
       "As chaves de criptografia de um destinatário agora oferecem menos proteção do que antes, então a mensagem não foi enviada. Peça a essa pessoa para abrir o Aster ou atualizar o app e tente novamente.",
     sent_copy_keys_missing:
@@ -12067,6 +12274,14 @@ export const pt_br = {
       "A chave de criptografia publicada de um destinatário não passou na verificação, então a mensagem não foi enviada. Enviar de novo não vai funcionar até que ele abra o Aster e publique novas chaves. Seu rascunho está salvo.",
     recipient_key_unreadable:
       "A chave de criptografia salva de um destinatário não pode ser lida neste dispositivo, então a mensagem não foi enviada. Para enviá-la, confirme a chave com essa pessoa por outro meio e escolha Confiar na nova chave.",
+    conversation_state_unconfirmed:
+      "Não foi possível confirmar o estado de criptografia mais recente desta conversa, então a mensagem não foi enviada. Verifique sua conexão e tente novamente. Seu rascunho foi salvo.",
+    conversation_state_busy:
+      "Outra janela ou dispositivo atualizou esta conversa durante o envio, então a mensagem não foi enviada. Tente enviar novamente. Seu rascunho foi salvo.",
+    recipient_bundle_unreadable:
+      "Não foi possível ler as chaves de criptografia publicadas de um destinatário, então a mensagem não foi enviada. Tente novamente mais tarde. Seu rascunho foi salvo.",
+    conversation_state_missing:
+      "O estado de criptografia desta conversa não está no servidor, então a mensagem não foi enviada. Saia e entre novamente para restaurá-lo. Seu rascunho foi salvo.",
     key_trust_check_failed:
       "Não foi possível verificar as chaves de criptografia dos destinatários, então a mensagem não foi enviada. Verifique sua conexão e tente novamente.",
     recipient_classification_unavailable:
@@ -12545,6 +12760,50 @@ export const pt_br = {
     hint_categorize_required: "Escolha uma categoria.",
     hint_move_to_required: "Escolha uma pasta de destino.",
     hint_labels_required: "Escolha pelo menos uma etiqueta.",
+    name_label: "Nome",
+    editor_mode_label: "Modo do editor",
+    apply_existing_on_create: "Aplicar também aos e-mails que você já tem",
+    create_from_message: "Criar regra a partir desta mensagem",
+    search_placeholder: "Pesquisar regras",
+    no_search_results: "Nenhuma regra corresponde à sua pesquisa.",
+    status_off: "Desativada",
+    move_up: "Mover para cima",
+    move_down: "Mover para baixo",
+    edit_rule_named: "Editar a regra {{name}}",
+    toggle_rule_named: "Ativar ou desativar a regra {{name}}",
+    more_actions_named: "Mais ações para {{name}}",
+    limit_notice: "Seu plano inclui até {{limit}} regras.",
+    copy_name: "{{name}} (cópia)",
+    rule_duplicated: "Regra duplicada",
+    duplicate_failed: "Não foi possível duplicar a regra. Tente novamente.",
+    rule_deleted: "Regra {{name}} excluída",
+    delete_failed: "Não foi possível excluir a regra. Tente novamente.",
+    toggle_failed: "Não foi possível atualizar a regra. Tente novamente.",
+    summary_when: "Quando",
+    summary_then: "Então",
+    summary_and: "e",
+    summary_or: "ou",
+    summary_not: "não {{condition}}",
+    summary_quoted: '"{{value}}"',
+    summary_condition: "{{field}} {{operator}} {{value}}",
+    summary_condition_no_value: "{{field}} {{operator}}",
+    summary_bool_no: "{{field}}: não",
+    summary_header_field: "Cabeçalho {{name}}",
+    summary_missing_value: "(sem valor)",
+    summary_older_than_days: "Mais antigo que {{formatted}} dias",
+    summary_older_than_days_one: "Mais antigo que {{formatted}} dia",
+    summary_newer_than_days: "Recebido nos últimos {{formatted}} dias",
+    summary_newer_than_days_one: "Recebido no último {{formatted}} dia",
+    summary_no_conditions: "Sem condições",
+    summary_no_actions: "Sem ações",
+    summary_move_to: "Mover para {{folder}}",
+    summary_apply_labels: "Adicionar marcadores {{labels}}",
+    summary_mark_read: "Marcar como lido",
+    summary_mark_unread: "Marcar como não lido",
+    summary_forward: "Encaminhar para {{address}}",
+    summary_categorize: "Categorizar como {{category}}",
+    summary_notify_on: "Notificar-me",
+    summary_notify_off: "Não me notificar",
     remove_action: "Remover ação",
     field_section_recipient: "Destinatário / Remetente",
     field_section_content: "Conteúdo",
@@ -12706,6 +12965,34 @@ export const pt_br = {
     access_unavailable: "Esta caixa compartilhada não está mais disponível",
     member_key_untrusted:
       "A chave de criptografia de um membro mudou ou não pôde ser verificada, então o acesso não foi atualizado. Para continuar, confirme a nova chave com essa pessoa por outro meio, escolha Confiar na nova chave em uma conversa com ela e tente novamente.",
+    member_key_unconfirmed:
+      "Este dispositivo não confirmou a chave de criptografia de um membro, então o acesso dele não foi atualizado. Para continuar, tente novamente, compare a impressão digital com essa pessoa por outro meio e depois escolha Confiar na chave.",
+    granter_key_unconfirmed:
+      "Esta caixa de correio compartilhada não foi aberta porque a chave de criptografia do membro que a compartilhou mudou antes de poder ser verificada. Tente novamente e compare a nova impressão digital com essa pessoa por outro meio antes de aceitar.",
+    granter_prompt_title: "Aceitar uma caixa de correio compartilhada?",
+    granter_prompt_message:
+      "{{granter}} compartilhou {{mailbox}} com você. Aceite somente se você espera esta caixa de correio dessa pessoa.",
+    granter_prompt_fingerprint:
+      "Impressão digital da chave de criptografia de {{granter}}",
+    granter_prompt_scope:
+      "Antes de aceitar, compare esta impressão digital com a pessoa por outro meio, como pessoalmente ou por telefone. Ao aceitar, esta chave pode abrir neste dispositivo as caixas de correio que essa pessoa compartilha com você. Isso não muda como seus e-mails para essa pessoa são criptografados.",
+    granter_prompt_accept: "Aceitar",
+    granter_prompt_decline: "Recusar",
+    granter_declined:
+      "A caixa de correio compartilhada continua fechada. Você pode abri-la mais tarde em Configurações.",
+    shared_by: "Compartilhada por {{email}}",
+    awaiting_confirmation: "Revisão pendente",
+    granter_changed_title: "A chave de criptografia mudou",
+    granter_changed_message:
+      "A chave de criptografia de {{granter}}, que compartilhou {{mailbox}} com você, mudou desde que você a aceitou. Isso acontece quando a conta é redefinida, mas também pode significar que outra pessoa está tentando abrir esta caixa de correio. Aceite a nova chave somente depois de confirmá-la com essa pessoa por outro meio.",
+    granter_previous_fingerprint: "Impressão digital anterior",
+    granter_new_fingerprint: "Nova impressão digital",
+    granter_changed_accept: "Aceitar nova chave",
+    granter_address_warning:
+      "Este endereço contém caracteres ocultos ou incomuns. Eles não aparecem aqui, então verifique o endereço com cuidado antes de aceitar.",
+    granter_access_unverified:
+      "Não foi possível verificar esta caixa de correio compartilhada neste dispositivo, então ela continua fechada. Tente novamente mais tarde ou peça ao membro que a compartilhou para compartilhá-la de novo.",
+    access_unverified_tag: "Não verificada",
     unknown_member_access:
       "Alguém que não é membro ativo do seu plano familiar tem acesso a esta caixa de correio, então as chaves não foram renovadas. Entre em contato com o suporte da Aster.",
   },
@@ -12817,6 +13104,9 @@ export const pt_br = {
     panel_locked: "Para ver sua agenda, desbloqueie o Aster Mail.",
     panel_no_calendars:
       "Você ainda não tem agendas. Para criar uma, abra o Aster Calendar.",
+    panel_no_calendars_title: "Nenhuma agenda ainda",
+    panel_no_calendars_hint:
+      "Para ver sua programação aqui, crie uma agenda no Aster Calendar.",
     panel_unavailable: "O Aster Calendar não está disponível no momento.",
     panel_refresh_failed:
       "Não foi possível atualizar sua agenda. Você está vendo eventos salvos.",
@@ -13102,14 +13392,22 @@ export const pt_br = {
     sign_in_code_wrong: "Esse código não funcionou. Verifique o outro dispositivo e tente novamente.",
     sign_in_use_rescue: "Usar seu código de resgate",
     sign_in_rescue_label: "Código de resgate",
-    sign_in_rescue_hint: "Digite o código de resgate que você salvou ao configurar o Guard. Sua conta abre após uma espera de 72 horas, e seus dispositivos podem impedir isso.",
+    sign_in_rescue_hint: "Digite o código de resgate inteiro, com os cinco grupos juntos. Sua conta abre após uma espera de 72 horas, e seus dispositivos podem impedir isso.",
     sign_in_rescue_submit: "Iniciar resgate",
     sign_in_rescue_invalid: "Esse código de resgate não funcionou. Verifique-o e tente novamente.",
+    sign_in_rescue_incomplete: "Isso é só uma parte do seu código de resgate. Ele é um único código de 25 caracteres, então digite os cinco grupos juntos.",
     sign_in_rescue_not_allowed: "Não é possível iniciar um resgate a partir deste login. Volte, entre com sua senha e tente novamente.",
     sign_in_rescue_paused: "Muitas tentativas. Aguarde 15 minutos e digite seu código de resgate novamente.",
     sign_in_rescue_in_progress: "Já existe um resgate em andamento para esta conta. Confira seu e-mail para saber quando ele termina.",
     sign_in_rescue_failed: "Não foi possível iniciar o resgate. Verifique sua conexão e tente novamente.",
     sign_in_rescue_only: "Nenhum dos seus dispositivos pode aprovar este login, então digite seu código de resgate para voltar a entrar.",
+    sign_in_code_or_rescue: "Nenhum dos seus dispositivos pode aprovar este login. Digite um código do Aster Guard de um dos seus dispositivos ou use seu código de resgate.",
+    sign_in_no_approver_title: "Confirme que é você",
+    setup_on_phone: "Para ativar o Aster Guard, abra o app Aster Mail no seu celular e acesse Configurações > Aster Guard. Depois disso, seu celular aprova novos logins.",
+    setup_on_phone_done: "OK",
+    error_setup_on_phone: "Para ativar o Aster Guard, abra o app Aster Mail no seu celular e acesse Configurações > Aster Guard. Não é possível ativá-lo aqui.",
+    error_phone_device_required: "Para ativar esta configuração, primeiro adicione seu celular ao Aster Guard no app Aster Mail.",
+    error_no_approver: "Nenhum dos seus dispositivos do Aster Guard pode aprovar isto. Saia, faça login novamente e use seu código de resgate.",
     sign_in_no_method: "Nenhum dispositivo pode aprovar este login e sua conta não tem código de resgate. Para voltar a entrar, redefina sua senha com sua chave de recuperação.",
     sign_in_on_hold: "O login está pausado nesta conta porque várias solicitações ficaram sem resposta. Tente novamente em cerca de uma hora.",
     sign_in_rescue_started: "Resgate iniciado. Você pode fazer login depois de {{date}}. Até lá, qualquer dispositivo conectado pode interrompê-lo.",
@@ -13173,8 +13471,9 @@ export const pt_br = {
     setup_rescue_description: "Se você perder todos os dispositivos aprovados, pode usar este código para desativar o Aster Guard após uma espera de 72 horas. Guarde-o em um lugar seguro, porque o Aster não pode mostrá-lo novamente.",
     setup_rescue_copied: "Código de resgate copiado",
     setup_rescue_file_heading: "Código de resgate do Aster Guard",
+    setup_rescue_one_code: "Este é um único código, não cinco códigos separados. Ao usá-lo, digite todos os 25 caracteres.",
     setup_rescue_saved: "Salvei meu código de resgate em um lugar seguro",
-    setup_rescue_confirm_label: "Para confirmar, digite o último grupo do seu código de resgate",
+    setup_rescue_confirm_label: "Para confirmar que você o salvou, digite os últimos 5 caracteres do seu código de resgate",
     setup_confirm_title: "Ativar o Aster Guard",
     setup_confirm_description: "Para concluir, confirme sua identidade. Este dispositivo se torna seu primeiro dispositivo aprovado.",
     setup_confirm_button: "Ativar",
@@ -13195,6 +13494,7 @@ export const pt_br = {
     switches_paused_until: "Os pedidos de aprovação estão pausados até {{time}} por causa de solicitações recusadas repetidamente.",
     switches_recovery_wait_pending: "A espera de recuperação começa a proteger a recuperação da conta quando o período de espera terminar.",
     switches_no_rescue_code: "Sua conta não tem código de resgate. Sem ele, você não consegue voltar a entrar se perder todos os dispositivos de aprovação.",
+    switches_single_approver: "Apenas um dispositivo pode aprovar entradas. Se você perdê-lo, vai precisar do seu código de resgate para voltar a entrar. Para manter o acesso à sua conta, adicione um segundo dispositivo de aprovação e guarde seu código de resgate em um lugar seguro.",
     rescue_row_title: "Código de resgate",
     rescue_row_body: "Crie um novo código se você perdeu o seu ou acha que outra pessoa o viu.",
     rescue_rotate_button: "Criar novo código",
@@ -13385,6 +13685,7 @@ export const pt_br = {
     setup_retry: "Tentar de novo",
   },
   settings_keywords: {
+    date_headers: "data, cabeçalhos, agrupar, seções, hoje, ontem, semana, mês, mais antigos, recolher",
     theme_dark: "modo escuro, tema escuro, modo noturno, tema",
     theme_light: "modo claro, tema claro, tema",
     theme_system: "tema do sistema, tema automático, igual ao dispositivo, seguir sistema",
@@ -13606,6 +13907,7 @@ export const pt_br = {
     reading_and_conversations: "leitura e conversas, leitura, conversas, threads, exibição da caixa de entrada",
     mark_as_read: "marcar como lido, status de leitura, não lido, confirmação de leitura, atraso",
     emails_per_page: "emails por página, tamanho da página, por página, paginação, resultados, tamanho da lista",
+    continuous_scrolling: "rolagem infinita, rolagem contínua, lista contínua, páginas, paginação, carregar mais",
     relative_dates: "datas relativas, relativo, hoje, ontem, data e hora, data, hora",
     show_alias_indicators: "indicadores de alias, alias, indicador, selo, entregue para",
     sender_pictures: "fotos do remetente, avatar, imagem, foto, iniciais, perfil",
@@ -13616,6 +13918,8 @@ export const pt_br = {
     compose_from_selected_alias: "escrever a partir do alias selecionado, alias, remetente, de, nova mensagem",
     undo_send: "desfazer envio, cancelar envio, recuperar email, atrasar envio",
     enable_undo_send: "ativar desfazer envio, cancelar envio, recuperar email, atrasar envio",
+    sent_mail: "enviados, cópias enviadas, salvar e-mails enviados",
+    save_sent_copies: "enviados, cópias enviadas, salvar e-mails enviados",
     confirmations: "confirmações, confirmar, perguntar antes, tem certeza",
     spam_filtering_title: "filtragem de spam, spam, lixo eletrônico, filtro, filtro de spam",
     spam_sensitivity: "sensibilidade do spam, nível de spam, agressivo, baixo, médio, alto",
@@ -13631,6 +13935,7 @@ export const pt_br = {
     download_location: "download, downloads, pasta, local, salvar em, caminho de download, anexos",
     sidebar_mail_items: "itens de email, barra lateral, caixas de correio, pastas, mostrar pastas, ocultar pastas",
     sidebar_show_all_folders: "pastas, mostrar todas as pastas, mais pastas, expandir pastas, barra lateral",
+    sidebar_spam_unread_count: "spam, lixo eletrônico, não lidas, contagem, contador, barra lateral",
     quick_preview_text: "texto de prévia, prévia, trecho, prévia da mensagem, linhas de prévia",
     signature: "assinatura, despedida, rodapé",
     haptic_feedback_title: "resposta tátil, vibração, vibrar, háptico",
@@ -13676,6 +13981,7 @@ export const pt_br = {
     reply_include_quoted: "incluir texto citado, citação, texto citado, mensagem original, resposta",
     reply_prefix_subject: "Re, prefixo do assunto, assunto da resposta, adicionar Re",
     default_sender_title: "remetente padrão, endereço do remetente, enviar como, alias, identidade",
+    display_address_title: "endereço de exibição, endereço exibido, endereço da conta, domínio personalizado, alias",
     build_info: "informações da build, versão, build, lançamento, número da build",
     session_account: "sessão e conta, sessão, ID da conta, sessão de depuração",
     performance: "desempenho, memória, velocidade, métricas",

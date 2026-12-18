@@ -39,8 +39,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown_menu";
 
-export const SENDER_CARD_AVATAR_CLASS =
-  "ring-1 ring-black/5 dark:ring-white/10 flex-shrink-0";
+export const SENDER_CARD_AVATAR_CLASS = "flex-shrink-0";
 
 const INLINE_SPINNER_CLASS =
   "w-3 h-3 border-2 border-blue-500 border-t-transparent rounded-full animate-spin flex-shrink-0";

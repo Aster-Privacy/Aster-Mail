@@ -20,7 +20,10 @@
 //
 import { describe, it, expect } from "vitest";
 
-import { require_encryption_after_server_load } from "./require_encryption_floor";
+import {
+  encrypt_emails_after_server_load,
+  require_encryption_after_server_load,
+} from "./require_encryption_floor";
 
 describe("require_encryption_after_server_load", () => {
   it("keeps the local choice when the server reports it off", () => {
@@ -36,5 +39,20 @@ describe("require_encryption_after_server_load", () => {
   it("stays off when both sides are off", () => {
     expect(require_encryption_after_server_load(false, false)).toBe(false);
     expect(require_encryption_after_server_load(undefined, undefined)).toBe(false);
+  });
+});
+
+describe("encrypt_emails_after_server_load", () => {
+  it("keeps encryption on when the server reports it off", () => {
+    expect(encrypt_emails_after_server_load(true, false)).toBe(true);
+    expect(encrypt_emails_after_server_load(true, undefined)).toBe(true);
+  });
+
+  it("lets the server turn encryption on", () => {
+    expect(encrypt_emails_after_server_load(false, true)).toBe(true);
+  });
+
+  it("stays off when both sides are off", () => {
+    expect(encrypt_emails_after_server_load(false, false)).toBe(false);
   });
 });

@@ -59,37 +59,37 @@ describe("validate_passphrase constant-time comparison", () => {
   it("validates the correct passphrase as true", async () => {
     await store_vault_in_memory(build_vault(), "correct horse battery staple");
 
-    expect(verify_passphrase_for_export("correct horse battery staple")).toBe(
-      true,
-    );
+    expect(
+      await verify_passphrase_for_export("correct horse battery staple"),
+    ).toBe(true);
   });
 
   it("rejects a wrong passphrase as false", async () => {
     await store_vault_in_memory(build_vault(), "correct horse battery staple");
 
-    expect(verify_passphrase_for_export("wrong passphrase")).toBe(false);
+    expect(await verify_passphrase_for_export("wrong passphrase")).toBe(false);
   });
 
   it("rejects a wrong passphrase of equal length as false", async () => {
     await store_vault_in_memory(build_vault(), "abcdef");
 
-    expect(verify_passphrase_for_export("abcdeg")).toBe(false);
+    expect(await verify_passphrase_for_export("abcdeg")).toBe(false);
   });
 
   it("rejects a passphrase that is a prefix of the stored one", async () => {
     await store_vault_in_memory(build_vault(), "longpassphrase");
 
-    expect(verify_passphrase_for_export("long")).toBe(false);
+    expect(await verify_passphrase_for_export("long")).toBe(false);
   });
 
   it("rejects an empty passphrase when a real one is stored", async () => {
     await store_vault_in_memory(build_vault(), "nonempty");
 
-    expect(verify_passphrase_for_export("")).toBe(false);
+    expect(await verify_passphrase_for_export("")).toBe(false);
   });
 
-  it("returns false when no vault is in memory", () => {
-    expect(verify_passphrase_for_export("anything")).toBe(false);
+  it("returns false when no vault is in memory", async () => {
+    expect(await verify_passphrase_for_export("anything")).toBe(false);
   });
 });
 

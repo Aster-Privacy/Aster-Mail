@@ -157,11 +157,16 @@ async function settle() {
   });
 }
 
+const MODAL_IMPORT_TIMEOUT_MS = 10000;
+
 async function wait_for_modal(name: string) {
-  await vi.waitFor(async () => {
-    await settle();
-    expect(rendered(name)).toBe(true);
-  });
+  await vi.waitFor(
+    async () => {
+      await settle();
+      expect(rendered(name)).toBe(true);
+    },
+    { timeout: MODAL_IMPORT_TIMEOUT_MS },
+  );
 }
 
 describe("upgrade modal hosts", () => {

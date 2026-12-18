@@ -25,6 +25,7 @@ import {
   build_reply_subject,
   clamp_subject,
   strip_reply_prefix,
+  with_sendable_subject,
 } from "./reply_subject";
 
 describe("clamp_subject", () => {
@@ -129,5 +130,36 @@ describe("strip_reply_prefix", () => {
 describe("strip_reply_prefix without a prefix", () => {
   it("only trims", () => {
     expect(strip_reply_prefix("  Re: Hello ", "")).toBe("Re: Hello");
+  });
+});
+
+describe("subjects with folded header line breaks", () => {
+  const folded = "Your review of example.com\r\n\tneeds attention";
+
+  it("builds a one-line reply subject from a folded original", () => {
+    expect(build_reply_subject(folded, "Re:")).toBe(
+      "Re: Your review of example.com needs attention",
+    );
+  });
+
+  it("replaces each run of control characters with one space", () => {
+    expect(clamp_subject("Re: a\tb\nc\u0085d\u0001e  f\n")).toBe(
+      "Re: a b c d e  f",
+    );
+  });
+
+  it("cleans the subject of an outgoing message before it is sent", () => {
+    const email = { subject: `Re: ${folded}`, body: "hello" };
+
+    expect(with_sendable_subject(email)).toEqual({
+      subject: "Re: Your review of example.com needs attention",
+      body: "hello",
+    });
+  });
+
+  it("leaves a clean outgoing message untouched", () => {
+    const email = { subject: "Re: Hello", body: "hello" };
+
+    expect(with_sendable_subject(email)).toBe(email);
   });
 });

@@ -76,6 +76,9 @@ export async function sign_in_to_shared_mailbox(
     return true;
   } catch (caught) {
     safe_log_error(caught);
+    api_client.clear_auth_data();
+    api_client.discard_account_token_writes(account.id);
+    await api_client.clear_session_cookies().catch(() => false);
 
     return false;
   }

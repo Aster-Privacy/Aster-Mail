@@ -85,6 +85,11 @@ vi.mock("../api/client", () => ({
 }));
 
 import { sync_vault_with_server } from "./ensure_ratchet_keys";
+import {
+  begin_account_write_block,
+  end_account_write_block,
+  reset_account_write_gate,
+} from "./account_write_gate";
 
 const PASSWORD = "account-password";
 const USER_ID = "user-A";
@@ -136,6 +141,7 @@ beforeEach(() => {
   h.state.vault = null;
   h.state.passphrase = null;
   localStorage.clear();
+  reset_account_write_gate();
 });
 
 describe("sync_vault_with_server generation check", () => {
@@ -196,5 +202,21 @@ describe("sync_vault_with_server generation check", () => {
     expect(result.status).toBe("unverified");
     expect(h.stores).toBe(1);
     expect(read_vault_generation_pin(USER_ID)).toBe(7);
+  });
+
+  it("never loads the vault of an account that was removed", async () => {
+    const cached = await signed_in_at(vault_at(7, "current"));
+
+    await serve(vault_at(8, "newer"));
+    begin_account_write_block(USER_ID);
+    end_account_write_block(USER_ID, { keep_blocked: true });
+
+    const result = await sync_vault_with_server();
+
+    expect(result.status).toBe("unverified");
+    expect(h.stores).toBe(0);
+    expect(localStorage.getItem(`astermail_encrypted_vault_${USER_ID}`)).toBe(
+      cached,
+    );
   });
 });

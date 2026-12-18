@@ -23,7 +23,14 @@ import type { verifiable_decrypted_message } from "@/services/crypto/key_manager
 
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 
-import { settle_inbound_floor } from "./inbound_envelope_floor";
+import {
+  created_after_item_floor,
+  opened_below_item_floor,
+  settle_inbound_floor,
+  settle_server_derivable_body,
+  settle_server_readable_body,
+} from "./inbound_envelope_floor";
+import { settle_envelope_binding } from "./sender_identity_carry";
 
 import { vault_identity_key_materials } from "@/services/crypto/identity_key_materials";
 import { note_if_transient_error } from "@/services/crypto/decrypt_readiness";
@@ -57,10 +64,10 @@ import {
 } from "@/services/crypto/envelope";
 import { decrypt_legacy_ios_mail_envelope } from "@/services/crypto/legacy_ios_envelope";
 import { unbound_gcm } from "@/services/format_retirement/policies";
-import { is_format_refused } from "@/services/format_retirement/record";
 import {
   drop_sender_verification,
   resolve_inline_pgp_sender_keys,
+  own_signature_check,
   settle_sender_verification,
   verify_with_sender_key_history,
 } from "@/services/crypto/sender_verification";
@@ -93,6 +100,9 @@ const INBOUND_PQ_HYBRID_MARKER = 0x04;
 const INBOUND_ECIES_BOUND_MARKER = 0x05;
 const INBOUND_PQ_HYBRID_BOUND_MARKER = 0x06;
 const INBOUND_PQ_TRANSCRIPT_MARKER = 0x07;
+const INBOUND_ECIES_ITEM_MARKER = 0x08;
+const INBOUND_PQ_HYBRID_ITEM_MARKER = 0x09;
+const INBOUND_PQ_TRANSCRIPT_ITEM_MARKER = 0x0a;
 const INBOUND_ECIES_EPH_KEY_LEN = 65;
 const INBOUND_ML_KEM_CT_LEN = 1088;
 const INBOUND_ECIES_INFO = new TextEncoder().encode("aster-inbound-v1");
@@ -109,6 +119,7 @@ const ML_KEM_768_PUBLIC_KEY_OFFSET = 1152;
 const ML_KEM_768_PUBLIC_KEY_LEN = 1184;
 const INBOUND_BOUND_AAD_LABEL = new TextEncoder().encode("aster-inbound-v2");
 const INBOUND_BOUND_OWNER_LEN = 16;
+const INBOUND_ITEM_AAD_LABEL = new TextEncoder().encode("aster-inbound-v3");
 
 const MAX_DECOMPRESSED_BYTES = 48 * 1024 * 1024;
 
@@ -145,7 +156,23 @@ function is_inbound_pq_marker(marker: number): boolean {
   return (
     marker === INBOUND_PQ_HYBRID_MARKER ||
     marker === INBOUND_PQ_HYBRID_BOUND_MARKER ||
-    marker === INBOUND_PQ_TRANSCRIPT_MARKER
+    is_inbound_transcript_marker(marker) ||
+    marker === INBOUND_PQ_HYBRID_ITEM_MARKER
+  );
+}
+
+function is_inbound_transcript_marker(marker: number): boolean {
+  return (
+    marker === INBOUND_PQ_TRANSCRIPT_MARKER ||
+    marker === INBOUND_PQ_TRANSCRIPT_ITEM_MARKER
+  );
+}
+
+export function is_inbound_item_marker(marker: number): boolean {
+  return (
+    marker === INBOUND_ECIES_ITEM_MARKER ||
+    marker === INBOUND_PQ_HYBRID_ITEM_MARKER ||
+    marker === INBOUND_PQ_TRANSCRIPT_ITEM_MARKER
   );
 }
 
@@ -153,7 +180,8 @@ function is_inbound_bound_marker(marker: number): boolean {
   return (
     marker === INBOUND_ECIES_BOUND_MARKER ||
     marker === INBOUND_PQ_HYBRID_BOUND_MARKER ||
-    marker === INBOUND_PQ_TRANSCRIPT_MARKER
+    marker === INBOUND_PQ_TRANSCRIPT_MARKER ||
+    is_inbound_item_marker(marker)
   );
 }
 
@@ -187,13 +215,14 @@ function inbound_bound_aad(
   header_len: number,
   owner: Uint8Array,
 ): Uint8Array {
-  const aad = new Uint8Array(
-    INBOUND_BOUND_AAD_LABEL.length + 1 + owner.length + header_len,
-  );
+  const label = is_inbound_item_marker(enc_bytes[0])
+    ? INBOUND_ITEM_AAD_LABEL
+    : INBOUND_BOUND_AAD_LABEL;
+  const aad = new Uint8Array(label.length + 1 + owner.length + header_len);
   let offset = 0;
 
-  aad.set(INBOUND_BOUND_AAD_LABEL, offset);
-  offset += INBOUND_BOUND_AAD_LABEL.length;
+  aad.set(label, offset);
+  offset += label.length;
   aad[offset] = enc_bytes[0];
   offset += 1;
   aad.set(owner, offset);
@@ -210,7 +239,11 @@ function inbound_gcm_params(
   owner: Uint8Array | null,
 ): AesGcmParams {
   if (!is_inbound_bound_marker(enc_bytes[0])) return unbound_gcm(nonce_bytes);
-  if (!owner || owner.length !== INBOUND_BOUND_OWNER_LEN) {
+  const owner_len = is_inbound_item_marker(enc_bytes[0])
+    ? 2 * INBOUND_BOUND_OWNER_LEN
+    : INBOUND_BOUND_OWNER_LEN;
+
+  if (!owner || owner.length !== owner_len) {
     throw new Error("bound inbound envelope needs its owner");
   }
 
@@ -279,7 +312,10 @@ async function pq_transcript_hkdf_input(
       pq_public_hash,
     ]),
     salt: INBOUND_PQ_TRANSCRIPT_LABEL,
-    info: concat_bytes([INBOUND_PQ_TRANSCRIPT_LABEL, owner]),
+    info: concat_bytes([
+      INBOUND_PQ_TRANSCRIPT_LABEL,
+      owner.subarray(0, INBOUND_BOUND_OWNER_LEN),
+    ]),
   };
 }
 
@@ -386,7 +422,7 @@ export async function decrypt_inbound_pq_hybrid(
     const ml_kem_ss = ml_kem768.decapsulate(ml_kem_ct, pq_sk);
 
     const hkdf_input =
-      enc_bytes[0] === INBOUND_PQ_TRANSCRIPT_MARKER && owner
+      is_inbound_transcript_marker(enc_bytes[0]) && owner
         ? await pq_transcript_hkdf_input(
             ecdh_shared,
             ml_kem_ss,
@@ -501,7 +537,8 @@ async function decrypt_inbound_with_key_sets(
       );
     } else if (
       marker === INBOUND_ECIES_COMPRESSED_MARKER ||
-      marker === INBOUND_ECIES_BOUND_MARKER
+      marker === INBOUND_ECIES_BOUND_MARKER ||
+      marker === INBOUND_ECIES_ITEM_MARKER
     ) {
       plain = await decrypt_inbound_ecies(
         enc_bytes,
@@ -578,13 +615,19 @@ async function decrypt_inbound_hybrid_across_key_sets(
 
 async function resolve_inbound_owner(
   marker: number,
+  mail_item_id: string | undefined,
 ): Promise<Uint8Array | null> {
   if (!is_inbound_bound_marker(marker)) return null;
 
   try {
     const account = await get_current_account();
+    const owner = inbound_owner_bytes(account?.user?.id);
 
-    return inbound_owner_bytes(account?.user?.id);
+    if (!owner || !is_inbound_item_marker(marker)) return owner;
+
+    const item = inbound_owner_bytes(mail_item_id);
+
+    return item ? concat_bytes([owner, item]) : null;
   } catch {
     return null;
   }
@@ -615,6 +658,29 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
   envelope_nonce: string,
   mail_item_id?: string,
 ): Promise<T | null> {
+  const binding = { unbound: false };
+  const opened = await open_mail_envelope<T>(
+    encrypted_envelope,
+    envelope_nonce,
+    mail_item_id,
+    binding,
+  );
+
+  if (!opened) return opened;
+  if (is_legacy_unverified(opened)) {
+    if (!settle_server_derivable_body(mail_item_id)) return null;
+    binding.unbound ||= created_after_item_floor(mail_item_id);
+  }
+
+  return settle_envelope_binding(opened, binding.unbound);
+}
+
+async function open_mail_envelope<T>(
+  encrypted_envelope: string,
+  envelope_nonce: string,
+  mail_item_id: string | undefined,
+  binding: { unbound: boolean },
+): Promise<T | null> {
   const nonce_bytes = envelope_nonce
     ? base64_to_array(envelope_nonce)
     : new Uint8Array(0);
@@ -625,7 +691,8 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
       const text = new TextDecoder().decode(encrypted_bytes);
 
       if (!text.startsWith("-----BEGIN PGP")) {
-        if (is_format_refused("inbound_plaintext")) return null;
+        if (!settle_server_readable_body(text, mail_item_id)) return null;
+        binding.unbound = created_after_item_floor(mail_item_id);
 
         const parsed_obj = drop_plaintext_trust_claims(
           drop_sender_verification(
@@ -650,10 +717,14 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
       }
 
       if (vault?.identity_key && pass) {
+        settle_server_readable_body(text, mail_item_id);
+        binding.unbound = created_after_item_floor(mail_item_id);
+
         const passphrase = pass;
         const decrypt_pgp_envelope = async (
           envelope_keys: string[],
           use_external_keys = false,
+          before_settling?: () => Promise<unknown>,
         ): Promise<T> => {
           const first_pass = await decrypt_pgp_verifiable_parallel(
             text,
@@ -663,6 +734,8 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
           );
 
           try {
+            await before_settling?.();
+
             return await settle_pgp_envelope(first_pass, envelope_keys);
           } finally {
             first_pass.release();
@@ -683,26 +756,22 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
 
             if (sender_keys.length > 0) {
               const sender_email = parsed.from.email;
+              const is_own_signature = own_signature_check(
+                envelope_keys,
+                async (keys) => (await first_pass.verify(keys)).verification,
+              );
               const verification = await verify_with_sender_key_history(
                 sender_email,
                 sender_keys,
                 async (keys) => (await first_pass.verify(keys)).verification,
+                is_own_signature,
               );
 
               parsed.sender_verification = await settle_sender_verification(
                 sender_email,
                 sender_keys,
                 verification,
-                async () => {
-                  const own_keys =
-                    await derive_public_keys_from_private(envelope_keys);
-
-                  return (
-                    own_keys.length > 0 &&
-                    (await first_pass.verify(own_keys)).verification ===
-                      "verified"
-                  );
-                },
+                is_own_signature,
               );
             } else {
               parsed.sender_verification = "no_keys";
@@ -751,11 +820,9 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
             ).filter((key) => !tried.has(key));
 
             if (refreshed_keys.length > 0) {
-              const healed = await decrypt_pgp_envelope(refreshed_keys);
-
-              await adopt_refreshed_vault(refreshed);
-
-              return healed;
+              return await decrypt_pgp_envelope(refreshed_keys, false, () =>
+                adopt_refreshed_vault(refreshed),
+              );
             }
           }
 
@@ -836,7 +903,7 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
     const enc_bytes = base64_to_array(encrypted_envelope);
 
     const marker = enc_bytes[0];
-    const inbound_owner = await resolve_inbound_owner(marker);
+    const inbound_owner = await resolve_inbound_owner(marker, mail_item_id);
     const is_ecies_marker =
       is_inbound_marker(marker) &&
       (!is_inbound_bound_marker(marker) || inbound_owner !== null);
@@ -890,7 +957,8 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
           ),
         );
 
-        settle_inbound_floor(marker);
+        await settle_inbound_floor(marker, mail_item_id);
+        binding.unbound = opened_below_item_floor(marker, mail_item_id);
 
         register_envelope_attachment_keys(mail_item_id, parsed_obj);
 

@@ -24,7 +24,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-const contact_photo = vi.fn<(email: string | null | undefined) => string | null>();
+const contact_photo =
+  vi.fn<(email: string | null | undefined) => string | null>();
 
 vi.mock("@/contexts/auth_context", () => ({
   use_auth: () => ({ user: { email: "me@astermail.org" } }),
@@ -99,7 +100,11 @@ describe("ProfileAvatar contact photos", () => {
     contact_photo.mockReturnValue(PHOTO);
 
     const { container } = render(
-      <ProfileAvatar use_domain_logo email="friend@example.com" name="Friend" />,
+      <ProfileAvatar
+        use_domain_logo
+        email="friend@example.com"
+        name="Friend"
+      />,
     );
 
     expect(image_sources(container)).toEqual([PHOTO]);
@@ -135,8 +140,24 @@ describe("ProfileAvatar contact photos", () => {
     ]);
   });
 
-  it("keeps the Aster logo for authenticated system senders", () => {
+  it("prefers the contact photo for an authenticated official sender", () => {
     contact_photo.mockImplementation((email) => (email ? PHOTO : null));
+
+    const { container } = render(
+      <ProfileAvatar
+        sender_authenticated
+        email="hello@astermail.org"
+        image_url="https://example.com/official.png"
+        name="Aster"
+      />,
+    );
+
+    expect(contact_photo).toHaveBeenCalledWith("hello@astermail.org");
+    expect(image_sources(container)).toEqual([PHOTO]);
+  });
+
+  it("keeps the Aster logo for an authenticated system sender without a contact photo", () => {
+    contact_photo.mockReturnValue(null);
 
     const { container } = render(
       <ProfileAvatar
@@ -146,7 +167,18 @@ describe("ProfileAvatar contact photos", () => {
       />,
     );
 
-    expect(contact_photo).toHaveBeenCalledWith(null);
+    expect(image_sources(container)).toHaveLength(1);
     expect(image_sources(container)).not.toContain(PHOTO);
+  });
+
+  it("falls back to initials when there is no contact photo or profile picture", () => {
+    contact_photo.mockReturnValue(null);
+
+    const { container } = render(
+      <ProfileAvatar email="friend@example.com" name="Friend Person" />,
+    );
+
+    expect(image_sources(container)).toEqual([]);
+    expect(container.textContent).toContain("FP");
   });
 });

@@ -20,11 +20,9 @@
 //
 import { PreviewOption } from "@/components/settings/appearance/app_preview";
 import {
-  ThemeMockup,
-  ThemeMockupSystem,
-  get_theme_preview_scope,
+  THEME_PREVIEW_IMAGES,
   type ThemePreviewMode,
-} from "@/components/settings/appearance/theme_mockups";
+} from "@/components/settings/appearance/preview_images";
 
 interface ThemeCardProps {
   mode: ThemePreviewMode;
@@ -41,12 +39,10 @@ export function ThemeCard({
 }: ThemeCardProps) {
   return (
     <PreviewOption
+      image={THEME_PREVIEW_IMAGES[mode]}
       is_selected={is_selected}
       label={label}
-      scope_class={get_theme_preview_scope(mode)}
       on_select={on_select}
-    >
-      {mode === "system" ? <ThemeMockupSystem /> : <ThemeMockup />}
-    </PreviewOption>
+    />
   );
 }

@@ -51,6 +51,23 @@ function is_transport_failure(code?: string): boolean {
   return code !== undefined && TRANSPORT_FAILURE_CODES.has(code);
 }
 
+export type FolderDeleteCodeOutcome = "needs_code" | "wrong_code" | null;
+
+export function folder_delete_code_outcome(
+  server_code?: string,
+): FolderDeleteCodeOutcome {
+  switch (server_code) {
+    case "TWO_FACTOR_CODE_REQUIRED":
+    case "TOTP_REQUIRED":
+      return "needs_code";
+    case "INVALID_TWO_FACTOR_CODE":
+    case "TOTP_CODE_REPLAYED":
+      return "wrong_code";
+    default:
+      return null;
+  }
+}
+
 export type FolderDeleteDialogVariant = "modal" | "sheet";
 
 interface FolderDeleteDialogProps {
@@ -210,6 +227,24 @@ export function FolderDeleteDialog({
     if (!outcome.success) {
       if (is_transport_failure(outcome.code)) {
         set_error(t("common.something_went_wrong_try_again"));
+
+        return;
+      }
+
+      const code_outcome = step_up_required
+        ? folder_delete_code_outcome(outcome.server_code)
+        : null;
+
+      if (code_outcome === "needs_code") {
+        set_totp_required(true);
+        set_error(t("common.delete_folder_totp_required"));
+
+        return;
+      }
+
+      if (code_outcome === "wrong_code") {
+        set_totp_code("");
+        set_error(t("settings.invalid_2fa_code"));
 
         return;
       }

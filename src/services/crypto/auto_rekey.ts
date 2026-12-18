@@ -23,6 +23,12 @@ import { load_storage_write_key_bytes } from "./storage_write_key";
 import { zero_uint8_array } from "./secure_memory";
 import { without_retired_keks } from "./retired_identity_keks";
 import { is_public_mail_kek } from "./server_known_keys";
+import {
+  derive_reseal_mark_key,
+  held_own_address_check,
+  local_part_nonce,
+  marked_nonce,
+} from "./reseal_mark";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 import { list_aliases } from "@/services/api/aliases";
@@ -30,6 +36,8 @@ import { list_contacts } from "@/services/api/contacts";
 import { rekey_user_data } from "@/services/api/auth";
 
 let rekey_attempted = false;
+
+const ALIAS_HMAC_INFO = "astermail-alias-hmac-v1";
 
 function b64_to_arr(b64: string): Uint8Array {
   const bin = atob(b64);
@@ -72,14 +80,16 @@ async function try_decrypt_with_keys(
   ciphertext: Uint8Array,
   iv: Uint8Array,
   keys: CryptoKey[],
-): Promise<ArrayBuffer | null> {
+): Promise<Uint8Array | null> {
   for (const key of keys) {
     try {
-      return await crypto.subtle.decrypt(
+      const opened = await crypto.subtle.decrypt(
         { name: "AES-GCM", iv },
         key,
         ciphertext,
       );
+
+      return new Uint8Array(opened);
     } catch {
       continue;
     }
@@ -127,10 +137,15 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
   const old_decrypt_keys: CryptoKey[] = [];
 
   for (const kek of old_keks) {
+    let raw: Uint8Array | null = null;
+
     try {
-      old_decrypt_keys.push(await import_decrypt_key(b64_to_arr(kek.k)));
+      raw = b64_to_arr(kek.k);
+      old_decrypt_keys.push(await import_decrypt_key(raw));
     } catch {
       continue;
+    } finally {
+      if (raw) zero_uint8_array(raw);
     }
   }
 
@@ -144,10 +159,8 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
 
   const current_decrypt = await import_decrypt_key(new_raw);
   const new_encrypt = await import_encrypt_key(new_raw);
-  const new_alias_hmac = await derive_hmac_key(
-    new_raw,
-    "astermail-alias-hmac-v1",
-  );
+  const new_alias_hmac = await derive_hmac_key(new_raw, ALIAS_HMAC_INFO);
+  const new_mark = await derive_reseal_mark_key(new_raw);
   const new_contacts_hmac = await derive_hmac_key(new_raw, "contacts-hmac-v2");
 
   zero_uint8_array(new_raw);
@@ -163,6 +176,7 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
 
   let offset = 0;
   let found_stale = false;
+  let held: ((address: string) => boolean) | null = null;
 
   outer_aliases: while (true) {
     const response = await list_aliases({ limit: 100, offset });
@@ -192,14 +206,16 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
 
       found_stale = true;
       const local_part = new TextDecoder().decode(plaintext);
-      const new_iv = crypto.getRandomValues(new Uint8Array(12));
+      const full_address = `${local_part.toLowerCase().replace(/\./g, "")}@${alias.domain}`;
+
+      held ??= await held_own_address_check();
+      const own_before = held(`${local_part}@${alias.domain}`);
+      const new_iv = await local_part_nonce(own_before, new_mark, plaintext);
       const new_ct = await crypto.subtle.encrypt(
         { name: "AES-GCM", iv: new_iv },
         new_encrypt,
         plaintext,
       );
-
-      const full_address = `${local_part.toLowerCase().replace(/\./g, "")}@${alias.domain}`;
       const addr_sig = await crypto.subtle.sign(
         "HMAC",
         new_alias_hmac,
@@ -223,7 +239,7 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
         );
 
         if (dn_plain) {
-          const new_dn_iv = crypto.getRandomValues(new Uint8Array(12));
+          const new_dn_iv = await marked_nonce(new_mark, dn_plain);
           const new_dn_ct = await crypto.subtle.encrypt(
             { name: "AES-GCM", iv: new_dn_iv },
             new_encrypt,
@@ -282,7 +298,7 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
       if (!plaintext) continue;
 
       found_stale = true;
-      const new_iv = crypto.getRandomValues(new Uint8Array(12));
+      const new_iv = await marked_nonce(new_mark, plaintext);
       const new_ct = await crypto.subtle.encrypt(
         { name: "AES-GCM", iv: new_iv },
         new_encrypt,

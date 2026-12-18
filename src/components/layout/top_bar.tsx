@@ -49,6 +49,7 @@ import {
   TopBarLogo,
   type TopBarProduct,
 } from "@/components/layout/top_bar_logo";
+import { GiftTopBarButton } from "@/components/layout/gift_top_bar_button";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -59,6 +60,7 @@ import { show_upgrade_plans } from "@/stores/upgrade_store";
 import { show_special_offer } from "@/stores/special_offer_store";
 import { use_special_offer_status } from "@/stores/special_offer_status";
 import { is_special_offer_pill_visible } from "@/lib/special_offer";
+import { special_offer_copy } from "@/lib/special_offer_copy";
 
 const HELP_CENTER_URL = "https://astermail.org/help";
 const SUPPORT_ADDRESS = "hello@astermail.org";
@@ -143,6 +145,7 @@ function top_bar_base({
   const is_free_plan = plan_code === "free";
   const is_paid_plan = plan_code !== null && plan_code !== "free";
   const { status: special_offer_status } = use_special_offer_status();
+  const special_offer_tip = special_offer_copy(special_offer_status);
   const has_special_offer = is_special_offer_pill_visible(
     special_offer_status,
     plan_code,
@@ -347,14 +350,7 @@ function top_bar_base({
       <div className="flex items-center gap-0.5 sm:gap-1 flex-shrink-0 ms-auto ps-2">
         {is_free_plan && has_special_offer && (
           <Tooltip
-            tip={
-              special_offer_status?.theme === "black_friday"
-                ? t("settings.special_offer_black_friday_title", {
-                    percent: String(special_offer_status.percent_off),
-                    months: String(special_offer_status.duration_months),
-                  })
-                : t("settings.special_offer_subtitle")
-            }
+            tip={t(special_offer_tip.tip_key, special_offer_tip.params)}
           >
             <Button
               className="special_offer_pill hidden sm:inline-flex !h-9 !rounded-[var(--aster-radius-control)] !text-[14px] !font-medium !px-5 me-1 sm:me-2 gap-1.5"
@@ -367,6 +363,8 @@ function top_bar_base({
             </Button>
           </Tooltip>
         )}
+
+        {is_paid_plan && <GiftTopBarButton />}
 
         {is_free_plan && !has_special_offer && (
           <Tooltip tip={t("common.upgrade_tooltip")}>
@@ -479,6 +477,11 @@ function top_bar_base({
               <p className="text-[var(--text-muted)]">
                 {primary_identity.email || account_email}
               </p>
+              {primary_identity.is_custom && account_email && (
+                <p className="text-[var(--text-muted)]">
+                  {t("common.signs_in_as", { email: account_email })}
+                </p>
+              )}
             </div>
           )}
         </div>

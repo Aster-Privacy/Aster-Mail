@@ -52,6 +52,7 @@ import {
 } from "@/hooks/use_delayed_flag";
 import { builtin_category_def } from "@/data/category_catalog";
 import { type BulkScopeFilter } from "@/services/api/mail";
+import { sorts_by_date_in_view } from "@/services/mail_sort/view_membership";
 import {
   filter_emails_by_view,
   apply_active_filter,
@@ -63,10 +64,7 @@ import {
 import { count_left_read_filter } from "@/hooks/use_email_list";
 import { use_split_email_view } from "@/components/email/inbox/use_split_email_view";
 import { use_split_pane } from "@/components/email/inbox/use_split_pane";
-import {
-  use_min_width,
-  WIDE_LAYOUT_MIN_WIDTH,
-} from "@/hooks/use_min_width";
+import { use_min_width, WIDE_LAYOUT_MIN_WIDTH } from "@/hooks/use_min_width";
 import { list_scroll_scope } from "@/components/email/inbox/list_scroll_scope";
 import { use_inbox_list_scroll } from "@/components/email/inbox/use_inbox_list_scroll";
 import { use_inbox_keyboard } from "@/components/email/inbox/use_inbox_keyboard";
@@ -86,6 +84,11 @@ import {
 import type { SystemDropTarget } from "@/lib/system_drop_targets";
 import { build_selection_snapshot } from "@/components/email/inbox/selection_snapshot";
 import { cap_category_unread } from "@/components/email/inbox/cap_category_unread";
+import { VIEWPORT_FILL_FILTERED_MAX_ATTEMPTS } from "@/components/mobile/list_window";
+import {
+  use_mail_date_groups,
+  type MailDateGroupKey,
+} from "@/lib/mail_date_groups";
 
 export type {
   ReplyData,
@@ -121,6 +124,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     current_page,
     set_current_page,
     page_size,
+    continuous,
     categories,
     is_drafts_view,
     is_scheduled_view,
@@ -333,7 +337,30 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     () => filtered_emails.filter((e) => !e.is_pinned),
     [filtered_emails],
   );
-  const primary_emails = all_primary_emails;
+  const date_groups = use_mail_date_groups(
+    all_primary_emails,
+    preferences.show_date_headers === true &&
+      !is_scheduled_view &&
+      !is_snoozed_view &&
+      sorts_by_date_in_view(preferences.inbox_sort_field, current_view, {
+        categories_enabled: categories.enabled,
+      }),
+    {
+      oldest_first: preferences.inbox_sort_order === "oldest_first",
+      reveal: [active_email_id, split_email_id],
+      scope: `${current_view}|${categories.enabled ? categories.active_category : ""}`,
+    },
+  );
+  const primary_emails = date_groups.visible;
+  const navigable_primary_emails = useMemo(() => {
+    if (primary_emails === all_primary_emails) return all_primary_emails;
+    const shown = new Set(primary_emails.map((e) => e.id));
+
+    return all_primary_emails.filter(
+      (e) =>
+        shown.has(e.id) || e.id === active_email_id || e.id === split_email_id,
+    );
+  }, [primary_emails, all_primary_emails, active_email_id, split_email_id]);
 
   const handle_category_drop = use_category_drop({
     emails: filtered_emails,
@@ -362,6 +389,36 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     !folders_loading_for_view &&
     !manual_refresh_active &&
     (!categories.enabled || is_index_settled());
+  const filter_fill_key = `${current_view}|${active_filter}|${categories.active_category}`;
+  const filter_fill_ref = useRef({ key: filter_fill_key, attempts: 0 });
+  const [filter_fill_stopped, set_filter_fill_stopped] = useState<
+    string | null
+  >(null);
+
+  if (filter_fill_ref.current.key !== filter_fill_key) {
+    filter_fill_ref.current = { key: filter_fill_key, attempts: 0 };
+  }
+  const filter_fill_wanted =
+    continuous.active &&
+    filtered_emails.length === 0 &&
+    email_state.emails.length > 0 &&
+    email_state.has_more &&
+    filter_fill_stopped !== filter_fill_key &&
+    filter_fill_ref.current.attempts < VIEWPORT_FILL_FILTERED_MAX_ATTEMPTS;
+  const request_more_rows_now = continuous.request_more;
+
+  useEffect(() => {
+    if (!filter_fill_wanted || continuous.status === "loading") return;
+    filter_fill_ref.current.attempts += 1;
+    if (!request_more_rows_now()) set_filter_fill_stopped(filter_fill_key);
+  }, [
+    filter_fill_key,
+    filter_fill_wanted,
+    continuous.status,
+    email_state.emails.length,
+    request_more_rows_now,
+  ]);
+
   const emptied_by_removal = use_removal_emptied({
     view_key: empty_state_key,
     row_count: filtered_emails.length,
@@ -370,7 +427,9 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     view_key: empty_state_key,
     is_empty: filtered_emails.length === 0,
     is_settled:
-      empty_state_settled && !(emptied_by_removal && email_state.has_more),
+      empty_state_settled &&
+      !filter_fill_wanted &&
+      !(emptied_by_removal && email_state.has_more),
     immediate: emptied_by_removal,
   });
   const list_is_blank = filtered_emails.length === 0 && !is_paginating;
@@ -650,6 +709,31 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     ) => void,
   });
 
+  const { groups: date_group_list, collapsed: collapsed_date_groups } =
+    date_groups;
+  const toggle_date_group_base = date_groups.toggle;
+  const toggle_row_select = selection.handle_toggle_select;
+  const select_all_mode = selection.select_all_mode;
+  const toggle_date_group = useCallback(
+    (key: MailDateGroupKey) => {
+      if (!collapsed_date_groups.has(key) && !select_all_mode) {
+        const group = date_group_list?.find((g) => g.key === key);
+
+        for (const email of group?.items ?? []) {
+          if (email.is_selected) toggle_row_select(email.id, { range: false });
+        }
+      }
+      toggle_date_group_base(key);
+    },
+    [
+      collapsed_date_groups,
+      date_group_list,
+      select_all_mode,
+      toggle_date_group_base,
+      toggle_row_select,
+    ],
+  );
+
   const scope_for_view = useMemo((): BulkScopeFilter | null => {
     if (is_folder_view) {
       return folder_view_token
@@ -839,7 +923,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     emails: email_state.emails,
     scheduled_emails: scheduled_state.emails,
     pinned_emails,
-    primary_emails,
+    primary_emails: navigable_primary_emails,
     active_email_id,
     split_email_id,
     on_draft_click,
@@ -847,6 +931,8 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     on_email_click,
     on_navigate_to,
     on_email_list_change,
+    has_more_after: continuous.active && email_state.has_more,
+    request_more: continuous.request_more,
   });
 
   const { actions: context_menu_actions, mark_leaving: mark_split_leaving } =
@@ -1197,6 +1283,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     tags_state,
     current_page,
     page_size,
+    continuous,
     categories,
     is_drafts_view,
     is_scheduled_view,
@@ -1224,6 +1311,9 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     filtered_emails,
     pinned_emails,
     primary_emails,
+    all_primary_emails,
+    date_groups,
+    toggle_date_group,
     handle_category_drop,
     empty_state_visible,
     skeleton_visible,

@@ -24,8 +24,10 @@ import {
   device_retrieve_strict,
 } from "@/services/crypto/secure_storage";
 import { api_client } from "@/services/api/client";
+import { register_account_count_source } from "@/services/compose_owner";
 import { is_tauri_env } from "@/services/api/client/helpers";
 import {
+  account_index_routing_enabled,
   app_pathname,
   get_active_account_index,
   is_public_entry_path,
@@ -41,6 +43,7 @@ import {
   read_tab_account_binding,
   set_account_choice_required,
 } from "@/lib/tab_account";
+import { first_signed_in_account_id } from "@/lib/default_account";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { ignore_error } from "@/lib/ignore_error";
 import { clear_expanded_folders } from "@/services/expanded_folders_store";
@@ -49,10 +52,33 @@ import { forget_totp_required } from "@/services/api/step_up_cache";
 import { forget_own_addresses } from "@/services/own_address_registry";
 import { revoke_post_quantum_grants } from "@/services/crypto/post_quantum_grant";
 import {
+  begin_sync_floor_removal,
+  end_sync_floor_removal,
+} from "@/services/crypto/ratchet_sync_floor";
+import {
+  announce_account_readded,
+  announce_account_removal,
+  lingering_account_ids,
+  release_account_write_block,
+  watch_account_readds,
+  watch_account_removals,
+  type AccountRemovalNotice,
+} from "@/services/crypto/account_write_gate";
+import { announce_sign_out } from "@/services/sign_out_signal";
+import {
+  holds_current_shared_session,
+  shared_sign_in_withdrawn,
+  take_shared_sign_in,
+  withdraw_shared_session,
+  withdrawn_since,
+} from "@/services/shared_session_withdrawal";
+import {
   safe_local_get,
   safe_local_keys,
   safe_local_remove,
   safe_local_set,
+  safe_session_get,
+  safe_session_set,
 } from "@/lib/safe_storage";
 
 async function clear_offline_email_cache(
@@ -114,6 +140,8 @@ const ACCOUNTS_KEY = "astermail_accounts_v6";
 const LEGACY_ACCOUNTS_KEY = "astermail_accounts_v5";
 const HELD_ROSTERS_KEY = "astermail_accounts_held";
 const REMOVED_ACCOUNTS_KEY = "astermail_accounts_removed";
+const READDED_ACCOUNTS_KEY = "astermail_accounts_readded";
+const ROSTER_SEQ_KEY = "astermail_accounts_roster_seq";
 const MAX_HELD_ROSTERS = 5;
 const MAX_REMOVED_ACCOUNTS = 50;
 const ROSTER_RETRY_DELAYS_MS = [300, 1000, 2500];
@@ -121,6 +149,7 @@ const SWITCH_TOKEN_KEY_PREFIX = "astermail_switch_token_";
 const SWITCH_TOKEN_EXPIRY_KEY_PREFIX = "astermail_switch_token_exp_";
 const UNLIMITED_ACCOUNTS = -1;
 const PLAN_FLAG_REPAIR_KEY = "astermail_plan_flags_repaired_v1";
+const LAUNCH_DEFAULT_KEY = "astermail_launch_default_applied";
 
 type RosterLoadFailure = "none" | "unavailable" | "undecryptable";
 
@@ -136,6 +165,7 @@ export interface User {
   profile_color?: string;
   profile_picture?: string;
   is_paid_plan?: boolean;
+  display_email?: string | null;
 }
 
 export interface StoredAccount {
@@ -143,6 +173,7 @@ export interface StoredAccount {
   user: User;
   added_at: number;
   kind?: "personal" | "shared";
+  shared_by?: string;
   access_token?: string;
   refresh_token?: string;
   refresh_in_device_store?: boolean;
@@ -155,6 +186,10 @@ export interface AccountsData {
 }
 
 let cached_data: AccountsData | null = null;
+
+register_account_count_source(
+  () => (cached_data ?? session_roster)?.accounts.length ?? 0,
+);
 
 const DESKTOP_REFRESH_SET_ATTEMPTS = 2;
 
@@ -273,6 +308,147 @@ if (typeof window !== "undefined") {
     forget_cookie_owner();
     window.dispatchEvent(new CustomEvent(ACCOUNTS_CHANGED_EVENT));
   });
+  window.addEventListener("storage", (event: StorageEvent) => {
+    if (event.key !== null && event.key !== READDED_ACCOUNTS_KEY) return;
+    if (!is_local_storage_area(event.storageArea)) return;
+
+    release_readded_account_blocks();
+  });
+  watch_account_removals((notice) => {
+    void sweep_account_removed_elsewhere(notice);
+  });
+  watch_account_readds((notice) => {
+    note_readded_elsewhere(notice.user_id, notice.readded_at);
+  });
+}
+
+const removal_times = new Map<string, number>();
+const readded_seen = new Map<string, number>();
+let roster_seq = 0;
+
+function observe_roster_seq(seq: number): void {
+  if (Number.isFinite(seq) && seq > roster_seq) roster_seq = seq;
+}
+
+function next_roster_seq(): number {
+  const stored = Number(safe_local_get(ROSTER_SEQ_KEY) ?? 0);
+
+  observe_roster_seq(Number.isFinite(stored) ? stored : 0);
+  for (const seen of Object.values(read_readded_times())) {
+    observe_roster_seq(seen);
+  }
+  roster_seq += 1;
+  safe_local_set(ROSTER_SEQ_KEY, String(roster_seq));
+
+  return roster_seq;
+}
+
+function note_readded_elsewhere(account_id: string, readded_at: number): void {
+  observe_roster_seq(readded_at);
+  readded_seen.set(
+    account_id,
+    Math.max(readded_seen.get(account_id) ?? 0, readded_at),
+  );
+  release_readded_account_blocks();
+}
+
+function read_readded_times(): Record<string, number> {
+  try {
+    const parsed = JSON.parse(
+      safe_local_get(READDED_ACCOUNTS_KEY) ?? "{}",
+    ) as unknown;
+
+    if (typeof parsed !== "object" || parsed === null) return {};
+
+    return Object.fromEntries(
+      Object.entries(parsed).filter(
+        (entry): entry is [string, number] =>
+          typeof entry[1] === "number" && Number.isFinite(entry[1]),
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function readded_after(account_id: string, removed_at: number): boolean {
+  const readded_at = Math.max(
+    read_readded_times()[account_id] ?? 0,
+    readded_seen.get(account_id) ?? 0,
+  );
+
+  return readded_at > 0 && readded_at > removed_at;
+}
+
+function note_readded_account(account_id: string): void {
+  const readded_at = next_roster_seq();
+
+  readded_seen.set(account_id, readded_at);
+  announce_account_readded({ user_id: account_id, readded_at });
+
+  const times = { ...read_readded_times(), [account_id]: readded_at };
+  const kept = Object.entries(times)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, MAX_REMOVED_ACCOUNTS);
+
+  safe_local_set(
+    READDED_ACCOUNTS_KEY,
+    JSON.stringify(Object.fromEntries(kept)),
+  );
+}
+
+function note_removal_time(account_id: string, removed_at: number): void {
+  removal_times.set(
+    account_id,
+    Math.max(removal_times.get(account_id) ?? 0, removed_at),
+  );
+}
+
+export function release_readded_account_blocks(): void {
+  for (const account_id of lingering_account_ids()) {
+    if (!readded_after(account_id, removal_times.get(account_id) ?? 0)) {
+      continue;
+    }
+
+    removal_times.delete(account_id);
+    release_account_write_block(account_id);
+  }
+}
+
+export async function sweep_account_removed_elsewhere(
+  notice: AccountRemovalNotice,
+): Promise<void> {
+  const account_id = notice.user_id;
+
+  observe_roster_seq(notice.removed_at);
+  if (readded_after(account_id, notice.removed_at)) return;
+
+  note_removal_time(account_id, notice.removed_at);
+  begin_sync_floor_removal(account_id);
+
+  try {
+    if (!read_string_list(REMOVED_ACCOUNTS_KEY).includes(account_id)) return;
+
+    const { delete_account_storage } = await import(
+      "@/services/crypto/storage_key_names"
+    );
+
+    await delete_account_storage(account_id, {
+      erase_contact_keys: notice.erase_contact_keys,
+    });
+
+    const { clear_stored_encrypted_vault } = await import(
+      "@/contexts/auth/session_passphrase"
+    );
+
+    clear_stored_encrypted_vault(account_id);
+  } catch (caught) {
+    ignore_error("services/account_manager:sweep_removed_account", caught);
+  } finally {
+    end_sync_floor_removal(account_id, {
+      still_removed: !readded_after(account_id, notice.removed_at),
+    });
+  }
 }
 
 function is_undecryptable_error(error: unknown): boolean {
@@ -375,6 +551,10 @@ function note_removed_accounts(account_ids: string[]): void {
 }
 
 function forget_removed_account(account_id: string): void {
+  note_readded_account(account_id);
+  removal_times.delete(account_id);
+  release_account_write_block(account_id);
+
   const removed = read_string_list(REMOVED_ACCOUNTS_KEY);
 
   if (!removed.includes(account_id)) return;
@@ -639,7 +819,32 @@ export async function initialize_accounts(): Promise<AccountsData> {
     }
   }
 
+  if (open_default_account_on_launch(data)) {
+    await save_accounts_data(data);
+  }
+
   return data;
+}
+
+function open_default_account_on_launch(data: AccountsData): boolean {
+  if (typeof window === "undefined") return false;
+  if (account_index_routing_enabled()) return false;
+  if (window.opener) return false;
+  if (load_failure !== "none") return false;
+  if (safe_session_get(LAUNCH_DEFAULT_KEY) !== null) return false;
+  if (!safe_session_set(LAUNCH_DEFAULT_KEY, "1")) return false;
+
+  const default_id = first_signed_in_account_id(data.accounts);
+
+  if (!default_id || default_id === data.current_account_id) return false;
+
+  const account = data.accounts.find((a) => a.id === default_id);
+
+  if (!account || !account_session_resumable(account)) return false;
+
+  data.current_account_id = default_id;
+
+  return true;
 }
 
 export async function get_all_accounts(): Promise<StoredAccount[]> {
@@ -784,6 +989,8 @@ function merge_user(base: User, updates: Partial<User>): User {
     key("profile_picture", updates.profile_picture);
   if (updates.is_paid_plan !== undefined)
     key("is_paid_plan", updates.is_paid_plan);
+  if (updates.display_email !== undefined)
+    key("display_email", updates.display_email);
 
   return result;
 }
@@ -815,6 +1022,24 @@ export async function set_account_plan_flag(
   });
 }
 
+export async function set_account_display_email(
+  account_id: string,
+  display_email: string | null,
+): Promise<boolean> {
+  return serialize_account_write(async () => {
+    const data = await get_accounts_data_async();
+    const account = data.accounts.find((a) => a.id === account_id);
+
+    if (!account) return false;
+    if ((account.user.display_email ?? null) === display_email) return false;
+
+    account.user = { ...account.user, display_email };
+    await save_accounts_data(data);
+
+    return true;
+  });
+}
+
 export async function repair_stale_plan_flags(): Promise<boolean> {
   if (safe_local_get(PLAN_FLAG_REPAIR_KEY) === "1") return false;
   if (!safe_local_set(PLAN_FLAG_REPAIR_KEY, "1")) return false;
@@ -839,21 +1064,68 @@ export async function repair_stale_plan_flags(): Promise<boolean> {
   });
 }
 
+async function roll_back_current_account(
+  data: AccountsData,
+  dropped: StoredAccount | null,
+  previous_current_id: string | null,
+): Promise<void> {
+  if (dropped) {
+    data.accounts = data.accounts.filter((a) => a !== dropped);
+    note_removed_accounts([dropped.id]);
+  }
+  data.current_account_id =
+    previous_current_id !== null &&
+    data.accounts.some((a) => a.id === previous_current_id)
+      ? previous_current_id
+      : (data.accounts.find((a) => a.kind !== "shared")?.id ?? null);
+  await save_accounts_data(data);
+  if (dropped) await desktop_refresh_remove(dropped.id);
+}
+
 export async function add_account(
   user: User,
-): Promise<{ success: boolean; error?: string }> {
-  const max_accounts = await load_plan_account_limit();
+  shared_sign_in: ReturnType<typeof take_shared_sign_in> = take_shared_sign_in(
+    user.id,
+  ),
+): Promise<{ success: boolean; error?: string; withdrawn?: boolean }> {
+  const withdrawn = () =>
+    shared_sign_in !== null && withdrawn_since(user.id, shared_sign_in.mark);
+  const refuse = () => ({
+    success: false,
+    withdrawn: true,
+    error: get_active_translations().shared_mailboxes.access_unavailable,
+  });
+
+  if (withdrawn()) return refuse();
+
+  const max_accounts = shared_sign_in ? null : await load_plan_account_limit();
 
   return serialize_account_write(async () => {
+    if (withdrawn()) return refuse();
+
     const data = await get_accounts_data_async();
 
+    if (withdrawn()) return refuse();
+
     const existing = data.accounts.find((a) => a.id === user.id);
+    const previous_current_id = data.current_account_id;
 
     if (existing) {
       forget_removed_account(user.id);
       existing.user = merge_user(existing.user, user);
       data.current_account_id = user.id;
       await save_accounts_data(data);
+
+      if (withdrawn()) {
+        await roll_back_current_account(
+          data,
+          existing.kind === "shared" ? existing : null,
+          previous_current_id,
+        );
+
+        return refuse();
+      }
+
       bind_tab_to(data, user.id);
 
       return { success: true };
@@ -864,6 +1136,7 @@ export async function add_account(
     ).length;
 
     if (
+      !shared_sign_in &&
       max_accounts !== null &&
       max_accounts !== UNLIMITED_ACCOUNTS &&
       personal_count >= max_accounts
@@ -881,19 +1154,30 @@ export async function add_account(
       id: user.id,
       user,
       added_at: Date.now(),
+      ...(shared_sign_in ? { kind: "shared" as const } : {}),
     };
 
     forget_removed_account(user.id);
     data.accounts.push(new_account);
     data.current_account_id = user.id;
     await save_accounts_data(data);
+
+    if (withdrawn()) {
+      await roll_back_current_account(data, new_account, previous_current_id);
+
+      return refuse();
+    }
+
     bind_tab_to(data, user.id);
 
     return { success: true };
   });
 }
 
-export async function upsert_shared_account(user: User): Promise<void> {
+export async function upsert_shared_account(
+  user: User,
+  shared_by: string | null = null,
+): Promise<void> {
   return serialize_account_write(async () => {
     forget_removed_account(user.id);
     const data = await get_accounts_data_async();
@@ -902,12 +1186,18 @@ export async function upsert_shared_account(user: User): Promise<void> {
     if (existing) {
       existing.user = merge_user(existing.user, user);
       existing.kind = "shared";
+      if (shared_by) {
+        existing.shared_by = shared_by;
+      } else {
+        delete existing.shared_by;
+      }
     } else {
       data.accounts.push({
         id: user.id,
         user,
         added_at: Date.now(),
         kind: "shared",
+        ...(shared_by ? { shared_by } : {}),
       });
     }
 
@@ -936,6 +1226,9 @@ export async function remove_stale_shared_accounts(
 
     data.accounts = data.accounts.filter((a) => !stale.includes(a));
     note_removed_accounts(stale_ids);
+    for (const id of stale_ids) {
+      withdraw_shared_session(id);
+    }
     await save_accounts_data(data);
 
     for (const id of stale_ids) {
@@ -1042,6 +1335,42 @@ async function clear_account_scoped_contact_index(): Promise<void> {
   }
 }
 
+async function forget_undecided_openings(all: boolean): Promise<void> {
+  try {
+    const { clear_all_undecided_openings, clear_undecided_openings } =
+      await import("@/services/crypto/opening_claims");
+
+    if (all) clear_all_undecided_openings();
+    else clear_undecided_openings();
+  } catch (caught) {
+    ignore_error("services/account_manager:forget_undecided_openings", caught);
+  }
+}
+
+async function tab_vault_belongs_to(account_id: string): Promise<boolean> {
+  try {
+    const { get_vault_owner_id } = await import(
+      "@/services/crypto/memory_key_store"
+    );
+
+    return get_vault_owner_id() === account_id;
+  } catch {
+    return false;
+  }
+}
+
+async function reset_bootstrap_seen_for_switch(): Promise<void> {
+  try {
+    const { reset_bootstrap_seen_queue } = await import(
+      "@/services/crypto/bootstrap_replay_sync"
+    );
+
+    reset_bootstrap_seen_queue();
+  } catch (caught) {
+    ignore_error("services/account_manager:reset_bootstrap_seen", caught);
+  }
+}
+
 export async function switch_account(
   account_id: string,
 ): Promise<StoredAccount | null> {
@@ -1051,8 +1380,20 @@ export async function switch_account(
 
     if (!found) return null;
 
+    const previous_current_id = data.current_account_id;
+
     data.current_account_id = account_id;
     await save_accounts_data(data);
+
+    if (
+      found.kind === "shared" &&
+      read_string_list(REMOVED_ACCOUNTS_KEY).includes(account_id)
+    ) {
+      await roll_back_current_account(data, found, previous_current_id);
+
+      return null;
+    }
+
     bind_tab_to(data, account_id);
 
     return found;
@@ -1062,6 +1403,7 @@ export async function switch_account(
 
   forget_totp_required();
   revoke_post_quantum_grants();
+  await reset_bootstrap_seen_for_switch();
   await clear_offline_email_cache();
   await clear_account_scoped_preferences_cache();
   await clear_account_scoped_contact_index();
@@ -1070,15 +1412,47 @@ export async function switch_account(
   return account;
 }
 
-async function clear_account_key_storage(account_id: string): Promise<void> {
+async function clear_account_key_storage(
+  account_id: string,
+  forget_vault_open_floor: boolean,
+  erase_contact_keys: boolean,
+): Promise<void> {
+  if (forget_vault_open_floor) {
+    try {
+      const { clear_vault_open_floor } = await import(
+        "@/services/crypto/vault_binding"
+      );
+
+      clear_vault_open_floor(account_id);
+    } catch (caught) {
+      ignore_error(
+        "services/account_manager:clear_account_key_storage",
+        caught,
+      );
+    }
+  }
+
   try {
     const { delete_account_storage } = await import(
       "@/services/crypto/storage_key_names"
     );
 
-    await delete_account_storage(account_id);
+    await delete_account_storage(account_id, { erase_contact_keys });
   } catch (caught) {
     ignore_error("services/account_manager:clear_account_key_storage", caught);
+  }
+
+  if (erase_contact_keys) {
+    try {
+      const { erase_account_contact_history } =
+        await import("@/services/crypto/account_contact_history");
+
+      erase_account_contact_history(account_id, {
+        keep_open_floor: !forget_vault_open_floor,
+      });
+    } catch (caught) {
+      ignore_error("services/account_manager:clear_contact_history", caught);
+    }
   }
 
   try {
@@ -1091,10 +1465,28 @@ async function clear_account_key_storage(account_id: string): Promise<void> {
   } catch (caught) {
     ignore_error("services/account_manager:clear_guard_record", caught);
   }
+
+  try {
+    const { forget_account_decrypt_scopes } = await import(
+      "@/services/crypto/decrypt_scope_owners"
+    );
+    const data = await get_accounts_data_async();
+
+    await forget_account_decrypt_scopes(
+      account_id,
+      data.accounts.map((account) => account.id),
+    );
+  } catch (caught) {
+    ignore_error("services/account_manager:clear_decrypt_scopes", caught);
+  }
 }
 
 export async function remove_account(
   account_id: string,
+  options: {
+    erase_contact_keys?: boolean;
+    keep_vault_open_floor?: boolean;
+  } = {},
 ): Promise<{ removed: boolean; switched_to: StoredAccount | null }> {
   const outcome = await serialize_account_write(async () => {
     const data = await get_accounts_data_async();
@@ -1113,8 +1505,9 @@ export async function remove_account(
     note_removed_accounts([account_id]);
 
     let next: StoredAccount | null = null;
+    const was_current = data.current_account_id === account_id;
 
-    if (data.current_account_id === account_id) {
+    if (was_current) {
       if (data.accounts.length > 0) {
         data.current_account_id = data.accounts[0].id;
         next = data.accounts[0];
@@ -1126,7 +1519,10 @@ export async function remove_account(
     await save_accounts_data(data);
     await desktop_refresh_remove(account_id);
 
-    return { switched_to: next };
+    return {
+      switched_to: next,
+      none_left: data.accounts.length === 0,
+    };
   });
 
   if (!outcome) {
@@ -1134,16 +1530,45 @@ export async function remove_account(
   }
 
   const switched_to = outcome.switched_to;
+  const removed_at = next_roster_seq();
 
-  revoke_post_quantum_grants();
-  await clear_account_session_material(account_id);
-  await clear_account_key_storage(account_id);
-  clear_expanded_folders(account_id);
-  clear_expanded_tags(account_id);
-  await clear_offline_email_cache(account_id);
-  await clear_account_scoped_preferences_cache(account_id);
-  await clear_account_scoped_contact_index();
-  forget_own_addresses(account_id);
+  note_removal_time(account_id, removed_at);
+  begin_sync_floor_removal(account_id);
+  announce_account_removal({
+    user_id: account_id,
+    erase_contact_keys: options.erase_contact_keys === true,
+    removed_at,
+  });
+  void announce_sign_out([account_id]).catch((caught) =>
+    ignore_error("services/account_manager:announce_removal", caught),
+  );
+
+  const held_here = await tab_vault_belongs_to(account_id);
+
+  if (held_here) await reset_bootstrap_seen_for_switch();
+  if (held_here || outcome.none_left) {
+    await forget_undecided_openings(outcome.none_left);
+  }
+
+  try {
+    revoke_post_quantum_grants();
+    await clear_account_session_material(account_id);
+    await clear_account_key_storage(
+      account_id,
+      !options.keep_vault_open_floor,
+      options.erase_contact_keys === true,
+    );
+    clear_expanded_folders(account_id);
+    clear_expanded_tags(account_id);
+    await clear_offline_email_cache(account_id);
+    await clear_account_scoped_preferences_cache(account_id);
+    await clear_account_scoped_contact_index();
+    forget_own_addresses(account_id);
+  } finally {
+    end_sync_floor_removal(account_id, {
+      still_removed: !readded_after(account_id, removed_at),
+    });
+  }
 
   return { removed: true, switched_to };
 }
@@ -1196,59 +1621,105 @@ export async function update_account_tokens(
 ): Promise<boolean> {
   return serialize_account_write(async () => {
     const data = await get_accounts_data_async();
-    const account = data.accounts.find((a) => a.id === account_id);
+    const index = data.accounts.findIndex((a) => a.id === account_id);
 
-    if (!account) return false;
+    if (index === -1) return false;
 
+    const account = data.accounts[index];
+    const writes_token =
+      access_token !== null ||
+      (refresh_token !== null && refresh_token !== undefined);
+    const withdrawn = () => writes_token && shared_tokens_refused(account);
+
+    if (withdrawn()) return false;
+
+    const next: StoredAccount = { ...account };
     const persist_access = api_client.can_persist_session();
+    let placed_on_device = false;
 
     if (access_token === null || !persist_access) {
-      delete account.access_token;
+      delete next.access_token;
     } else {
-      account.access_token = access_token;
+      next.access_token = access_token;
     }
 
     if (refresh_token === null) {
-      delete account.refresh_token;
-      if (account.refresh_in_device_store) {
-        delete account.refresh_in_device_store;
-        await desktop_refresh_remove(account_id);
-      }
+      delete next.refresh_token;
+      delete next.refresh_in_device_store;
+      await desktop_refresh_remove(account_id);
     } else if (refresh_token !== undefined) {
-      await place_refresh_token(account, refresh_token);
+      placed_on_device = await place_refresh_token(next, refresh_token);
     }
 
+    const undo_device_write = async () => {
+      if (placed_on_device) await desktop_refresh_remove(account_id);
+    };
+
+    if (withdrawn() || data.accounts[index] !== account) {
+      await undo_device_write();
+
+      return false;
+    }
+
+    data.accounts[index] = next;
     await save_accounts_data(data);
+
+    if (withdrawn()) {
+      if (data.accounts[index] === next) data.accounts[index] = account;
+      await undo_device_write();
+      await save_accounts_data(data);
+
+      return false;
+    }
 
     return true;
   });
 }
 
+function shared_tokens_refused(account: StoredAccount): boolean {
+  return (
+    account.kind === "shared" &&
+    (!holds_current_shared_session(account.id) ||
+      shared_sign_in_withdrawn(account.id))
+  );
+}
+
 async function place_refresh_token(
   account: StoredAccount,
   refresh_token: string,
-): Promise<void> {
+): Promise<boolean> {
   if (is_tauri_env() && (await desktop_refresh_set(account.id, refresh_token))) {
     delete account.refresh_token;
     account.refresh_in_device_store = true;
 
-    return;
+    return true;
   }
 
   account.refresh_token = refresh_token;
+
+  return false;
 }
 
 async function adopt_roster_refresh_token(account_id: string): Promise<void> {
   await serialize_account_write(async () => {
     const data = await get_accounts_data_async();
-    const account = data.accounts.find((a) => a.id === account_id);
+    const index = data.accounts.findIndex((a) => a.id === account_id);
+    const account = data.accounts[index];
 
-    if (!account?.refresh_token) return;
+    if (!account?.refresh_token || shared_tokens_refused(account)) return;
 
-    await place_refresh_token(account, account.refresh_token);
-    if (account.refresh_in_device_store) {
-      await save_accounts_data(data);
+    const next: StoredAccount = { ...account };
+
+    if (!(await place_refresh_token(next, account.refresh_token))) return;
+
+    if (shared_tokens_refused(account) || data.accounts[index] !== account) {
+      await desktop_refresh_remove(account_id);
+
+      return;
     }
+
+    data.accounts[index] = next;
+    await save_accounts_data(data);
   });
 }
 
@@ -1316,6 +1787,7 @@ export async function update_account_user(
 }
 
 export async function logout_all(): Promise<void> {
+  await forget_undecided_openings(true);
   forget_totp_required();
   forget_own_addresses();
   revoke_post_quantum_grants();

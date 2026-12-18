@@ -18,17 +18,20 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   MAX_LANE_REPLAY_ENTRIES,
+  MAX_LANE_REPLAY_SENDERS,
   cap_lane_replay,
   claim_lane_replay,
+  lane_replay_for_sender,
   lane_replay_key,
   lane_replay_message,
   merge_lane_replay,
   merge_lane_replay_maps,
   normalize_lane_replay,
+  settle_lane_replay_times,
   type LaneReplayEntry,
   type LaneReplayMap,
 } from "./lane_replay";
@@ -81,6 +84,17 @@ describe("lane replay record", () => {
     expect(await lane_replay_message("id-1")).not.toBe(
       await lane_replay_message("id-2"),
     );
+  });
+
+  it("derives one label for every spelling of the same nonce", async () => {
+    const nonce = "AQIDBAUGBwgJCgsM";
+    const label = await lane_replay_key("conv-a", nonce);
+
+    for (const spelling of [` ${nonce}`, `${nonce}\n`, "AQID BAUG\tBwgJ\r\nCgsM"]) {
+      expect(await lane_replay_key("conv-a", spelling)).toBe(label);
+    }
+
+    expect(await lane_replay_key("conv-a", "AQIDBAUGBwgJCgsN")).not.toBe(label);
   });
 
   it("accepts a new lane and the same message again", () => {
@@ -140,10 +154,10 @@ describe("lane replay record", () => {
     ).toBe("replayed");
   });
 
-  it("refuses an invalid send time", () => {
-    expect(claim_lane_replay(null, "k1", "m1", -1).freshness).toBe("replayed");
+  it("leaves an invalid send time undecided", () => {
+    expect(claim_lane_replay(null, "k1", "m1", -1).freshness).toBe("unknown");
     expect(claim_lane_replay(null, "k1", "m1", 1.5).freshness).toBe(
-      "replayed",
+      "unknown",
     );
   });
 
@@ -245,5 +259,103 @@ describe("lane replay record", () => {
     expect(JSON.stringify(merge_lane_replay_maps(again, null)).length).toBe(
       JSON.stringify(merged).length,
     );
+  });
+});
+
+describe("lane replay times", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const NOW = 1_800_000_000_000;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("leaves a send time far in the future undecided without recording it", () => {
+    const ahead = claim_lane_replay(null, "k1", "m1", NOW + 30 * DAY);
+
+    expect(ahead.freshness).toBe("unknown");
+    expect(ahead.changed).toBe(false);
+    expect(claim_lane_replay(ahead.record, "k2", "m2", NOW).freshness).toBe(
+      "fresh",
+    );
+  });
+
+  it("accepts a send time up to a day ahead", () => {
+    expect(
+      claim_lane_replay(null, "k1", "m1", NOW + DAY - 1000).freshness,
+    ).toBe("fresh");
+  });
+
+  it("clamps a stored floor that lies far in the future to a day ahead", () => {
+    const stored = { f: NOW + 365 * DAY, e: [] };
+
+    expect(settle_lane_replay_times(stored).f).toBe(NOW + DAY);
+    expect(claim_lane_replay(stored, "k1", "m1", NOW).freshness).toBe(
+      "replayed",
+    );
+  });
+
+  it("keeps entries from a device whose clock runs ahead", () => {
+    const stored = {
+      f: 0,
+      e: [{ k: "k1", m: "m1", t: NOW + 30 * DAY }],
+    };
+    const settled = settle_lane_replay_times(stored);
+
+    expect(settled.f).toBe(0);
+    expect(settled.e).toEqual([{ k: "k1", m: "m1", t: NOW + DAY }]);
+    expect(claim_lane_replay(stored, "k1", "m2", NOW).freshness).toBe(
+      "replayed",
+    );
+  });
+
+  it("never lowers a synced floor that lies far in the future", () => {
+    const merged = merge_lane_replay_maps(
+      {
+        "*": { f: NOW + 365 * DAY, e: [] },
+        "a@example.org": { f: NOW + 365 * DAY, e: [] },
+      },
+      {},
+    );
+
+    expect(merged["*"].f).toBe(NOW + DAY);
+    expect(merged["a@example.org"].f).toBe(NOW + DAY);
+
+    vi.setSystemTime(NOW + 2 * DAY);
+
+    const later = merge_lane_replay_maps(merged, {});
+
+    expect(later["*"].f).toBe(NOW + DAY);
+  });
+
+  it("keeps future send times within a day when they raise the floor", () => {
+    const crowded: LaneReplayMap = {};
+
+    for (let sender = 0; sender < MAX_LANE_REPLAY_SENDERS + 1; sender++) {
+      crowded[`s${sender}@example.org`] = {
+        f: 0,
+        e: [{ k: `k${sender}`, m: `m${sender}`, t: NOW + 3650 * DAY }],
+      };
+    }
+
+    const merged = merge_lane_replay_maps(crowded, {});
+
+    expect(merged["*"].f).toBeLessThanOrEqual(NOW + DAY);
+
+    vi.setSystemTime(NOW + 2 * DAY);
+
+    expect(
+      claim_lane_replay(
+        lane_replay_for_sender(merged, "honest@example.org"),
+        "k",
+        "m",
+        NOW + DAY + 1,
+      ).freshness,
+    ).toBe("fresh");
   });
 });

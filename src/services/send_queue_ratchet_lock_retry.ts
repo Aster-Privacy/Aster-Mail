@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 import { CrossTabLockTimeoutError } from "./crypto/ratchet_cross_tab_lock";
+import { StaleRatchetStateError } from "./crypto/ratchet_state_revision";
 
 export const RATCHET_LOCK_RETRY_DELAYS_MS: ReadonlyArray<number> = [
   500, 1500, 4000,
@@ -35,7 +36,12 @@ export async function retry_on_ratchet_lock_timeout<T>(
     try {
       return await task();
     } catch (caught) {
-      if (!(caught instanceof CrossTabLockTimeoutError)) throw caught;
+      if (
+        !(caught instanceof CrossTabLockTimeoutError) &&
+        !(caught instanceof StaleRatchetStateError)
+      ) {
+        throw caught;
+      }
       if (attempt >= delays.length) throw caught;
 
       await wait(delays[attempt]);

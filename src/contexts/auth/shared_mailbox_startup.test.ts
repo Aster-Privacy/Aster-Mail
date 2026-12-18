@@ -30,6 +30,8 @@ const spies = vi.hoisted(() => ({
   shared_login: vi.fn(),
   clear_dev_token: vi.fn(),
   clear_auth_data: vi.fn(),
+  discard_writes: vi.fn(),
+  clear_cookies: vi.fn(async () => true),
   log_error: vi.fn(),
 }));
 
@@ -41,6 +43,8 @@ vi.mock("@/services/api/client", () => ({
   api_client: {
     clear_dev_token: spies.clear_dev_token,
     clear_auth_data: spies.clear_auth_data,
+    discard_account_token_writes: spies.discard_writes,
+    clear_session_cookies: spies.clear_cookies,
   },
 }));
 
@@ -86,6 +90,7 @@ function login_result(user_id: string) {
 
 beforeEach(() => {
   Object.values(spies).forEach((spy) => spy.mockReset());
+  spies.clear_cookies.mockResolvedValue(true);
 });
 
 describe("shared mailbox startup sign-in", () => {
@@ -153,6 +158,36 @@ describe("shared mailbox startup sign-in", () => {
     );
     expect(sign_in_with).not.toHaveBeenCalled();
   });
+
+  it("drops the mailbox session, its queued tokens and its cookies when the sign-in fails", async () => {
+    spies.shared_login.mockRejectedValue(
+      new Error("shared mailbox access withdrawn"),
+    );
+    const sign_in_with = vi.fn(async () => undefined);
+
+    expect(await sign_in_to_shared_mailbox(shared_account, sign_in_with)).toBe(
+      false,
+    );
+    expect(sign_in_with).not.toHaveBeenCalled();
+    expect(spies.clear_auth_data).toHaveBeenCalledTimes(1);
+    expect(spies.discard_writes).toHaveBeenCalledWith(MAILBOX_ID);
+    expect(spies.clear_cookies).toHaveBeenCalledTimes(1);
+  });
+
+  it("still reports failure when clearing the cookies fails", async () => {
+    spies.clear_cookies.mockRejectedValue(new Error("offline"));
+    spies.shared_login.mockRejectedValue(
+      new Error("shared mailbox sign-in failed"),
+    );
+
+    expect(
+      await sign_in_to_shared_mailbox(
+        shared_account,
+        vi.fn(async () => undefined),
+      ),
+    ).toBe(false);
+    expect(spies.clear_auth_data).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("shared mailbox wiring in the account restore", () => {
@@ -164,6 +199,57 @@ describe("shared mailbox wiring in the account restore", () => {
 
     expect(sign_in_at).toBeGreaterThan(-1);
     expect(verify_at).toBeGreaterThan(sign_in_at);
+  });
+
+  it("reloads into the startup check when a sync withdraws trust from the open shared mailbox", () => {
+    const listen_at = source.indexOf(
+      "window.addEventListener(\n      SHARED_SESSION_UNTRUSTED_EVENT,",
+    );
+    const handler = source.slice(
+      source.indexOf("const leave_untrusted_session = () => {"),
+      listen_at,
+    );
+
+    expect(listen_at).toBeGreaterThan(-1);
+    expect(handler.indexOf("clear_vault_from_memory();")).toBeGreaterThan(-1);
+    expect(handler.indexOf('hard_redirect("/");')).toBeGreaterThan(
+      handler.indexOf("clear_vault_from_memory();"),
+    );
+    expect(source).toContain(
+      "window.removeEventListener(\n        SHARED_SESSION_UNTRUSTED_EVENT,",
+    );
+  });
+
+  it("reloads into the startup check when another tab withdraws the open shared mailbox", () => {
+    const handler = source.slice(
+      source.indexOf(
+        "const leave_withdrawn_session = (account_id: string) => {",
+      ),
+      source.indexOf("const stop_withdrawn = on_shared_session_withdrawn("),
+    );
+
+    expect(handler).toContain(
+      "if (open_account_ref.current === account_id) {\n        leave_untrusted_session();",
+    );
+    expect(handler).toContain(
+      "if (open_account_ref.current !== null) adopt_shared_session(account_id);",
+    );
+    expect(source).toContain(
+      "const stop_withdrawn = on_shared_session_withdrawn(leave_withdrawn_session);",
+    );
+    expect(source).toContain("      stop_withdrawn();\n    };");
+  });
+
+  it("leaves a shared mailbox this device never verified before it signs in", () => {
+    const gate_at = source.indexOf(
+      "!(await is_shared_session_trusted(current.id)",
+    );
+    const leave_at = source.indexOf("await leave_shared_mailbox();", gate_at);
+    const sign_in_at = source.indexOf("needs_shared_mailbox_sign_in(");
+
+    expect(gate_at).toBeGreaterThan(-1);
+    expect(leave_at).toBeGreaterThan(gate_at);
+    expect(sign_in_at).toBeGreaterThan(leave_at);
   });
 
   it("tries the shared sign-in before a rejected session clears the grant secret", () => {

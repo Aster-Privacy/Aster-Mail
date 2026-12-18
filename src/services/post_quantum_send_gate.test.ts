@@ -39,6 +39,12 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   has_passphrase_in_memory: () => true,
 }));
 
+vi.mock("@/services/crypto/ratchet_sync_counter", () => ({
+  read_sync_counter: vi.fn(async () => 0),
+  read_known_sync_counter: vi.fn(async () => 0),
+  raise_sync_counter: vi.fn(async () => undefined),
+}));
+
 vi.mock("@/services/crypto/ensure_ratchet_keys", () => ({
   ensure_ratchet_keys: vi.fn(async () => {}),
 }));

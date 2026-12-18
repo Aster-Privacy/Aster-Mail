@@ -26,12 +26,14 @@ import {
 } from "./crypto/address_sender_identity";
 import { resolve_address_send_state } from "./crypto/address_identity_directory";
 import {
+  canonical_address_form,
   is_primary_address,
   local_account_bundle,
   local_address_bundle,
   type AddressEntryKeys,
 } from "./crypto/address_identity_entry";
 import { ensure_ratchet_keys } from "./crypto/ensure_ratchet_keys";
+import { with_remembered_post_quantum } from "./crypto/post_quantum_floor_status";
 import type { IdentityPinPresence } from "./crypto/ratchet_identity_pin";
 import type { PrekeyBundle } from "./crypto/x3dh";
 import {
@@ -69,6 +71,8 @@ import {
 } from "./crypto/ratchet_types";
 import { HandshakeFloorRefusedError } from "./crypto/handshake_version_memory";
 import { CrossTabLockTimeoutError } from "./crypto/ratchet_cross_tab_lock";
+import { StaleRatchetStateError } from "./crypto/ratchet_state_revision";
+import { RatchetSendIncompleteError } from "./crypto/ratchet_send_failure";
 import { retry_on_ratchet_lock_timeout } from "./send_queue_ratchet_lock_retry";
 import { find_consent_mismatches } from "./crypto/post_quantum_consent_binding";
 import {
@@ -92,6 +96,12 @@ import { derive_own_public_key } from "@/utils/email_crypto";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import { check_envelope_coverage } from "./crypto/envelope_coverage";
 import { note_undecryptable_signal } from "./crypto/undecryptable_signals";
+import { preflight_server_state } from "./crypto/ratchet_send_io";
+import {
+  RatchetStateLookupUnavailableError,
+  RatchetStateMissingError,
+} from "./crypto/ratchet_sync";
+import { BundleUnreadableError } from "./crypto/bundle_decode";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { normalize_address_ignoring_dots } from "@/utils/address_dots";
 
@@ -100,6 +110,13 @@ function map_ratchet_error(err: unknown): unknown {
     return create_error(
       "encryption_failed",
       get_active_translations().errors.recipient_handshake_weaker,
+    );
+  }
+
+  if (err instanceof BundleUnreadableError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_bundle_unreadable,
     );
   }
 
@@ -131,6 +148,20 @@ function map_ratchet_error(err: unknown): unknown {
     );
   }
 
+  if (err instanceof RatchetStateMissingError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.conversation_state_missing,
+    );
+  }
+
+  if (err instanceof RatchetStateLookupUnavailableError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.conversation_state_unconfirmed,
+    );
+  }
+
   if (
     err instanceof KeyPinUnavailableError ||
     err instanceof RatchetLookupUnavailableError
@@ -141,7 +172,17 @@ function map_ratchet_error(err: unknown): unknown {
     );
   }
 
-  if (err instanceof CrossTabLockTimeoutError) {
+  if (err instanceof StaleRatchetStateError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.conversation_state_busy,
+    );
+  }
+
+  if (
+    err instanceof CrossTabLockTimeoutError ||
+    err instanceof RatchetSendIncompleteError
+  ) {
     return create_error(
       "encryption_failed",
       get_active_translations().common.something_went_wrong_try_again,
@@ -195,6 +236,27 @@ export interface PostQuantumCoverage {
   identities?: Record<string, string>;
 }
 
+async function without_own_addresses(
+  recipients: string[],
+  sender_email: string,
+): Promise<string[]> {
+  try {
+    const { learn_own_addresses, own_address_forms } = await import(
+      "./send_private_bcc"
+    );
+
+    await learn_own_addresses(recipients, sender_email);
+
+    const own_forms = await own_address_forms(sender_email);
+
+    return recipients.filter(
+      (recipient) => !own_forms.has(canonical_address_form(recipient)),
+    );
+  } catch {
+    return recipients;
+  }
+}
+
 export async function check_post_quantum_status(
   recipients: string[],
   sender_email?: string,
@@ -214,21 +276,36 @@ export async function check_post_quantum_status(
   if (internal_recipients.length === 0) return coverage;
 
   const ratchet_sender = await resolve_ratchet_sender(sender_email);
+  const checked_recipients = await without_own_addresses(
+    internal_recipients,
+    sender_email,
+  );
 
-  for (const recipient of internal_recipients) {
+  for (const recipient of checked_recipients) {
     const username = await resolve_username_for_key_lookup(recipient);
 
     if (!username) {
       coverage.missing.push(recipient);
+
+      if (
+        (await with_remembered_post_quantum(recipient, "unsupported")) ===
+        "downgraded"
+      ) {
+        coverage.downgraded.push(recipient);
+      }
+
       continue;
     }
 
     try {
-      const status = await recipient_post_quantum_status(
-        ratchet_sender,
+      const status = await with_remembered_post_quantum(
         recipient,
-        username,
-        coverage.identities,
+        await recipient_post_quantum_status(
+          ratchet_sender,
+          recipient,
+          username,
+          coverage.identities,
+        ),
       );
 
       if (status === "supported") continue;
@@ -251,7 +328,7 @@ export async function check_post_quantum_status(
     }
   }
 
-  await check_self_copy_trust(sender_email, internal_recipients, coverage);
+  await check_self_copy_trust(sender_email, checked_recipients, coverage);
 
   return coverage;
 }
@@ -456,6 +533,17 @@ export async function encrypt_for_recipients(
     }
 
     const ratchet_sender = await resolve_ratchet_sender(sender_email);
+
+    try {
+      await retry_on_ratchet_lock_timeout(() =>
+        preflight_server_state(ratchet_sender, [
+          ...internal_recipients,
+          ratchet_sender,
+        ]),
+      );
+    } catch (err) {
+      throw map_ratchet_error(err);
+    }
     const sender_identity = await resolve_sender_identity(
       ratchet_sender,
       vault,

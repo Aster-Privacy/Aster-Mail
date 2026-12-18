@@ -127,6 +127,13 @@ vi.mock("@/components/email/viewer_shared/report_phishing", async () => {
   };
 });
 
+const rule_seeds = vi.hoisted(() => ({ queued: [] as unknown[] }));
+
+vi.mock("@/stores/mail_rules_store", async (import_original) => ({
+  ...(await import_original<typeof import("@/stores/mail_rules_store")>()),
+  queue_rule_seed: (seed: unknown) => rule_seeds.queued.push(seed),
+}));
+
 const { DEFAULT_PREFERENCES } = await import("@/services/api/preferences");
 const { ThreadMessageBlock } = await import("./thread_message_block");
 
@@ -156,6 +163,7 @@ let container: HTMLDivElement | null = null;
 beforeEach(() => {
   settings.preferences = { ...DEFAULT_PREFERENCES };
   report_state.reported = false;
+  rule_seeds.queued = [];
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -296,5 +304,40 @@ describe("ThreadMessageBlock phishing menu", () => {
       message: { ...received, system_origin: true, is_external: false },
     });
     expect(menu_labels()).not.toContain("mail.report_spam");
+  });
+
+  it("offers a rule from a received message and opens it in Settings", () => {
+    const navigations: unknown[] = [];
+    const listener = (event: Event) =>
+      navigations.push((event as CustomEvent).detail);
+
+    window.addEventListener("navigate-settings", listener);
+    render_block();
+
+    const item = Array.from(
+      container!.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+    ).find((node) => node.textContent === "mail_rules.create_from_message");
+
+    act(() => item?.click());
+    window.removeEventListener("navigate-settings", listener);
+
+    expect(rule_seeds.queued).toEqual([
+      {
+        name: "billing@example.com",
+        color: expect.any(String),
+        match_mode: "all",
+        conditions: [
+          { type: "from", operator: "is", value: "billing@example.com" },
+        ],
+        actions: [],
+      },
+    ]);
+    expect(navigations).toEqual(["filters"]);
+  });
+
+  it("does not offer a rule from your own message", () => {
+    render_block({ is_own_message: true });
+
+    expect(menu_labels()).not.toContain("mail_rules.create_from_message");
   });
 });

@@ -77,6 +77,7 @@ import {
 } from "@/services/crypto/recovery_pdf";
 import {
   clamp_password,
+  PASSWORD_MIN_LENGTH,
   PASSWORD_RULE_MESSAGE_KEYS,
   timing_safe_delay,
   validate_password_strength,
@@ -90,6 +91,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
+import { RecoveryCodeList } from "@/components/common/recovery_code_list";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { held_of } from "@/services/guard/held_outcome";
 import { format_guard_time } from "@/components/guard/guard_waiting_screen";
@@ -189,11 +191,9 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
     const suggestions: string[] = [];
 
     if (password.length >= 8) score++;
-    else suggestions.push(t("auth.use_8_characters"));
 
-    if (password.length >= 12) score++;
-    else if (password.length >= 8)
-      suggestions.push(t("auth.try_12_characters"));
+    if (password.length >= PASSWORD_MIN_LENGTH) score++;
+    else suggestions.push(t("auth.password_error_length_register"));
 
     if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
     else suggestions.push(t("auth.mix_case"));
@@ -311,7 +311,6 @@ export default function ResetPasswordPage() {
   );
   const [processing_status, set_processing_status] = useState("");
   const [new_recovery_codes, set_new_recovery_codes] = useState<string[]>([]);
-  const [is_key_visible, set_is_key_visible] = useState(false);
   const [copy_success, set_copy_success] = useState(false);
   const [codes_downloaded, set_codes_downloaded] = useState(false);
   const [second_factor, set_second_factor] =
@@ -1266,18 +1265,6 @@ export default function ResetPasswordPage() {
                 </span>
                 <div className="flex items-center gap-1">
                   <button
-                    aria-label={
-                      is_key_visible
-                        ? t("settings.hide_password_toggle")
-                        : t("settings.show_password_toggle")
-                    }
-                    className="p-1.5 rounded transition-colors hover:opacity-80 text-txt-muted"
-                    type="button"
-                    onClick={() => set_is_key_visible(!is_key_visible)}
-                  >
-                    {is_key_visible ? <EyeSlashIcon /> : <EyeIcon />}
-                  </button>
-                  <button
                     aria-label={t("auth.copy_codes")}
                     className="p-1.5 rounded transition-colors hover:opacity-80"
                     style={{
@@ -1292,24 +1279,7 @@ export default function ResetPasswordPage() {
                   </button>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                {new_recovery_codes.map((code, index) => (
-                  <div
-                    key={index}
-                    className="rounded-lg px-3 py-2.5 border text-center bg-surf-tertiary border-edge-secondary"
-                  >
-                    <span
-                      className="text-xs font-mono text-txt-primary"
-                      style={{
-                        filter: is_key_visible ? "none" : "blur(4px)",
-                        userSelect: is_key_visible ? "text" : "none",
-                      }}
-                    >
-                      {code}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <RecoveryCodeList codes={new_recovery_codes} />
             </div>
 
             <Button

@@ -89,6 +89,8 @@ import { haptic_long_press, haptic_impact } from "@/native/haptic_feedback";
 import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
 import { use_has_unseen_reaction } from "@/services/unseen_reactions";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
+import { FORWARDED_VIA_LABEL_CLASS } from "@/components/email/inbox_email_list_item/helpers";
 
 interface MobileEmailRowProps {
   email: InboxEmail;
@@ -425,6 +427,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
   const outgoing_names = outgoing_recipient_names(
     current_view,
     email.recipient_names,
+    email.item_type,
   );
   const show_sender_name = outgoing_names
     ? outgoing_names[0]
@@ -434,6 +437,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
         current_view,
         email.recipient_addresses,
         email.sender_email,
+        email.item_type,
       )
     : (email.display_sender_email ?? email.sender_email);
   const evaluated_trust = use_sender_trust(
@@ -503,7 +507,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
               )
             }
             size="md"
-            use_domain_logo={!email.is_spam}
+            use_domain_logo={sender_logo_auth_ok(email)}
           />
           {selection_mode && is_selected && (
             <motion.div
@@ -548,7 +552,14 @@ export const MobileEmailRow = memo(function MobileEmailRow(
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           {!email.is_read && (
-            <span className="sr-only">{t("mail.unread")}</span>
+            <>
+              <span className="sr-only">{t("mail.unread")}</span>
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent-color,#3b82f6)]"
+                data-testid="mobile-row-unread-dot"
+              />
+            </>
           )}
           <span
             className={`min-w-0 flex-1 truncate text-[15px] leading-tight ${
@@ -563,7 +574,8 @@ export const MobileEmailRow = memo(function MobileEmailRow(
 
           {via_domain && (
             <span
-              className="shrink-0 text-[13px] leading-tight text-[var(--text-muted)]"
+              className={`${FORWARDED_VIA_LABEL_CLASS} text-[13px] leading-tight text-[var(--text-muted)]`}
+              data-testid="row-forwarded-via"
               dir="auto"
             >
               {t("mail.forwarded_via", { address: via_domain })}
@@ -604,7 +616,14 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             </span>
           )}
 
-          <span className="shrink-0 text-[12px] tabular-nums text-[var(--text-muted)]">
+          <span
+            className={`shrink-0 text-[12px] tabular-nums ${
+              !email.is_read
+                ? "font-semibold text-[var(--accent-color,#3b82f6)]"
+                : "text-[var(--text-muted)]"
+            }`}
+            data-testid="mobile-row-time"
+          >
             {format_email_list(new Date(timestamp))}
           </span>
         </div>

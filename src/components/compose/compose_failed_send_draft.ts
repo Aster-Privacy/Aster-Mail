@@ -31,6 +31,7 @@ export interface FailedSendDraftStore {
     draft_type?: DraftType,
     reply_to_id?: string,
     forward_from_id?: string,
+    account_id?: string | null,
   ): string;
   load_context(
     draft_id: string,
@@ -38,6 +39,7 @@ export interface FailedSendDraftStore {
     draft_type?: DraftType,
     reply_to_id?: string,
     forward_from_id?: string,
+    account_id?: string | null,
   ): string;
   save_draft(
     context_id: string,
@@ -56,6 +58,7 @@ export interface KeptFailedDraft {
 export interface FailedSendDraftResult {
   saved: boolean;
   draft: KeptFailedDraft | null;
+  held?: boolean;
 }
 
 export interface FailedSendDraftDiscarder {
@@ -89,6 +92,7 @@ export async function save_failed_send_as_draft(
     "draft_type" | "reply_to_id" | "forward_from_id"
   > | null,
   is_plain_text = false,
+  account_id?: string | null,
 ): Promise<FailedSendDraftResult> {
   const draft_type = edit_draft?.draft_type ?? "new";
   const data: DraftData = {
@@ -109,6 +113,7 @@ export async function save_failed_send_as_draft(
       const result = await store.save_draft(context_id, data, vault);
 
       return {
+        ...(result.held ? { held: true } : {}),
         saved: result.success,
         draft:
           result.success && result.id
@@ -147,25 +152,41 @@ export async function save_failed_send_as_draft(
 
   if (kept_draft) {
     const updated = await save_into(
-      store.load_context(
-        kept_draft.id,
-        kept_draft.version,
-        draft_type,
-        edit_draft?.reply_to_id,
-        edit_draft?.forward_from_id,
-      ),
+      account_id === undefined
+        ? store.load_context(
+            kept_draft.id,
+            kept_draft.version,
+            draft_type,
+            edit_draft?.reply_to_id,
+            edit_draft?.forward_from_id,
+          )
+        : store.load_context(
+            kept_draft.id,
+            kept_draft.version,
+            draft_type,
+            edit_draft?.reply_to_id,
+            edit_draft?.forward_from_id,
+            account_id,
+          ),
     );
 
-    if (updated.saved) return replace_kept(updated);
+    if (updated.saved || updated.held) return replace_kept(updated);
   }
 
   return replace_kept(
     await save_into(
-      store.create_context(
-        draft_type,
-        edit_draft?.reply_to_id,
-        edit_draft?.forward_from_id,
-      ),
+      account_id === undefined
+        ? store.create_context(
+            draft_type,
+            edit_draft?.reply_to_id,
+            edit_draft?.forward_from_id,
+          )
+        : store.create_context(
+            draft_type,
+            edit_draft?.reply_to_id,
+            edit_draft?.forward_from_id,
+            account_id,
+          ),
     ),
   );
 }

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { report_refresh } from "@/services/inbox_refresh";
 import type { InboxEmail, MailItemType } from "@/types/email";
 
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
@@ -328,11 +329,11 @@ export function use_drafts_list(is_active: boolean): UseDraftsListReturn {
     ],
   );
 
-  const fetch_drafts = useCallback(async () => {
+  const fetch_drafts = useCallback(async (): Promise<boolean | undefined> => {
     if (!get_vault_from_memory()) {
       set_is_loading(false);
 
-      return;
+      return undefined;
     }
 
     abort_ref.current?.abort();
@@ -368,7 +369,7 @@ export function use_drafts_list(is_active: boolean): UseDraftsListReturn {
           set_error(t("common.failed_to_load_drafts"));
         }
 
-        return;
+        return timed_out && is_current() ? false : undefined;
       }
 
       if (result) {
@@ -379,10 +380,14 @@ export function use_drafts_list(is_active: boolean): UseDraftsListReturn {
       } else {
         set_error(t("common.failed_to_load_drafts"));
       }
+
+      return !!result;
     } catch {
       if (is_current()) {
         set_error(t("common.failed_to_load_drafts"));
       }
+
+      return is_current() ? false : undefined;
     } finally {
       clearTimeout(timeout_id);
       if (is_current()) set_is_loading(false);
@@ -792,6 +797,14 @@ export function use_drafts_list(is_active: boolean): UseDraftsListReturn {
     };
 
     window.addEventListener(MAIL_EVENTS.DRAFTS_CHANGED, handle_change);
+    const handle_refresh_requested = () => {
+      if (has_keys) report_refresh(fetch_drafts());
+    };
+
+    window.addEventListener(
+      MAIL_EVENTS.REFRESH_REQUESTED,
+      handle_refresh_requested,
+    );
     window.addEventListener(MAIL_EVENTS.EMAIL_SENT, handle_change);
     window.addEventListener(MAIL_EVENTS.MAIL_STATS_STALE, handle_change);
     document.addEventListener("visibilitychange", handle_visibility);
@@ -803,11 +816,15 @@ export function use_drafts_list(is_active: boolean): UseDraftsListReturn {
       }
       unsub_draft_updated();
       window.removeEventListener(MAIL_EVENTS.DRAFTS_CHANGED, handle_change);
+      window.removeEventListener(
+        MAIL_EVENTS.REFRESH_REQUESTED,
+        handle_refresh_requested,
+      );
       window.removeEventListener(MAIL_EVENTS.EMAIL_SENT, handle_change);
       window.removeEventListener(MAIL_EVENTS.MAIL_STATS_STALE, handle_change);
       document.removeEventListener("visibilitychange", handle_visibility);
     };
-  }, [is_active, has_keys, refresh, update_draft_in_list]);
+  }, [is_active, has_keys, refresh, fetch_drafts, update_draft_in_list]);
 
   const prefetch_wanted =
     !is_active &&

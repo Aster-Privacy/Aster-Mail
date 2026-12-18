@@ -22,7 +22,7 @@ import type { EncryptedVault } from "@/services/crypto/key_manager_core";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import {
-  list_folders,
+  list_all_folders,
   create_folder,
   type CreateFolderRequest,
 } from "@/services/api/folders";
@@ -97,7 +97,7 @@ async function create_missing_system_folders(
   identity_key: string,
   t?: Translator,
 ): Promise<BootstrapOutcome> {
-  const existing = await list_folders({
+  const existing = await list_all_folders({
     include_system: true,
     include_counts: true,
   });

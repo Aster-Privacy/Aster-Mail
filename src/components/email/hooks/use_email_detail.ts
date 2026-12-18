@@ -124,6 +124,8 @@ export function use_email_detail() {
     toggle_mobile_sidebar,
     actions,
     fetch_email,
+    retry_load,
+    leave_failed_email,
   } = use_email_detail_load();
 
   use_thread_draft_removal(mail_item?.thread_token, set_thread_draft);
@@ -385,6 +387,8 @@ export function use_email_detail() {
     error,
     is_offline_copy,
     fetch_email,
+    retry_load,
+    leave_failed_email,
     is_sender_dropdown_open,
     set_is_sender_dropdown_open,
     is_block_sender_modal_open,

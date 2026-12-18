@@ -119,9 +119,9 @@ export function StepUpModal({
   }, []);
 
   useEffect(() => {
-    if (!is_open) return;
     set_password("");
     set_code("");
+    if (!is_open) return;
     set_error("");
     set_error_field("all");
     set_show_password(false);
@@ -171,6 +171,8 @@ export function StepUpModal({
       } else if (on_confirm) {
         await on_confirm(credentials);
       }
+      set_password("");
+      set_code("");
     } catch (err) {
       const safety_key = login_safety_error_key(err);
 

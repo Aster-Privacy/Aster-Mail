@@ -346,9 +346,22 @@ async function load_english_strings(): Promise<void> {
 
 await load_english_strings();
 
+async function reset_vault_ownership(): Promise<void> {
+  try {
+    const generation = await import("@/services/crypto/vault_generation");
+
+    if (typeof generation.forget_vault_ownership === "function") {
+      generation.forget_vault_ownership();
+    }
+  } catch {
+    return;
+  }
+}
+
 beforeEach(async () => {
   vi.clearAllMocks();
   await load_english_strings();
+  await reset_vault_ownership();
 });
 
 afterEach(() => {

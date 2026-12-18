@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_session_handle } from "@/services/crypto/session_secret";
+
 const WRAP_KEY_SALT = "aster-vault-passphrase-key-v1";
 const BOUND_WRAP_KEY_SALT = "aster-vault-passphrase-key-v2";
 const BOUND_WRAP_LABEL = "aster-vault-prf-wrap-v2|";
@@ -91,7 +93,7 @@ export async function seal_passphrase_with_prf(
   passphrase: string,
   credential_id: Uint8Array,
 ): Promise<PrfWrappedPassphrase | null> {
-  if (credential_id.length === 0) return null;
+  if (credential_id.length === 0 || is_session_handle(passphrase)) return null;
 
   try {
     const key = await derive_wrap_key(

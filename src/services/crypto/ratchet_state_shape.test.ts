@@ -140,14 +140,15 @@ describe("sender session binding", () => {
     expect(state_of(alice).header_bound).toBeUndefined();
   });
 
-  it("opens a bound reply sealed without its header and binds after a bound one", async () => {
+  it("refuses a bound reply sealed without its header and binds after a bound one", async () => {
     const { alice, bob } = await make_pair();
 
     await bob.decrypt(await alice.encrypt("one"));
 
-    expect(await alice.decrypt(await sealed_without_header(bob, "two"))).toBe(
-      "two",
-    );
+    const relabeled = await sealed_without_header(bob, "two");
+
+    await expect(alice.decrypt(relabeled)).rejects.toThrow();
+    expect(await alice.decrypt(unbound(relabeled))).toBe("two");
     expect(state_of(alice).header_bound).toBeUndefined();
     expect(await alice.decrypt(await bob.encrypt("three"))).toBe("three");
     expect(state_of(alice).header_bound).toBe(true);

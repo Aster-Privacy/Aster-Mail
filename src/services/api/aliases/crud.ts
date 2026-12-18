@@ -27,6 +27,7 @@ import {
   compute_legacy_routing_hash,
   compute_routing_hash,
   encrypt_alias_field,
+  encrypt_resealed_alias_field,
 } from "./crypto";
 import {
   AliasLimitResponse,
@@ -45,6 +46,13 @@ export async function get_alias(
   alias_id: string,
 ): Promise<ApiResponse<EmailAlias>> {
   return api_client.get<EmailAlias>(`/addresses/v1/aliases/${alias_id}`);
+}
+
+async function remember_created(address: string): Promise<void> {
+  const { remember_created_own_address } =
+    await import("@/services/crypto/own_address_memory");
+
+  await remember_created_own_address(address).catch(() => undefined);
 }
 
 export async function create_alias(
@@ -96,7 +104,15 @@ export async function create_alias(
     request.note_nonce = note_nonce;
   }
 
-  return api_client.post<CreateAliasResponse>("/addresses/v1/aliases", request);
+  const created = await api_client.post<CreateAliasResponse>(
+    "/addresses/v1/aliases",
+    request,
+  );
+
+  if (created.data)
+    await remember_created(`${normalized_local_part}@${domain}`);
+
+  return created;
 }
 
 export async function update_alias(
@@ -184,7 +200,7 @@ export async function reencrypt_alias_local_part(
   alias_id: string,
   local_part: string,
 ): Promise<ApiResponse<{ success: boolean }>> {
-  const { encrypted, nonce } = await encrypt_alias_field(local_part);
+  const { encrypted, nonce } = await encrypt_resealed_alias_field(local_part);
 
   return api_client.patch<{ success: boolean }>(
     `/addresses/v1/aliases/${alias_id}`,
@@ -254,12 +270,25 @@ export async function get_twin_address(): Promise<
 
 export async function bulk_create_aliases(
   aliases: BulkCreateAliasItem[],
-  captcha_token?: string,
+  captcha_token: string | undefined,
+  addresses: string[],
 ): Promise<ApiResponse<BulkCreateAliasResponse>> {
-  return api_client.post<BulkCreateAliasResponse>(
+  const created = await api_client.post<BulkCreateAliasResponse>(
     "/addresses/v1/aliases/bulk-create",
     { aliases, captcha_token },
   );
+
+  if (
+    created.data &&
+    !created.error &&
+    addresses.length === aliases.length &&
+    created.data.failed === 0 &&
+    created.data.created === addresses.length
+  ) {
+    for (const address of addresses) await remember_created(address);
+  }
+
+  return created;
 }
 
 export async function get_alias_preferences(): Promise<

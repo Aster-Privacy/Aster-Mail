@@ -18,6 +18,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { PRELOAD_CLAIM_WAIT_MS } from "@/services/load_deadline";
 import type { DecryptedThreadMessage } from "@/types/thread";
 import type { DecryptedEmail } from "@/components/email/hooks/email_detail_types";
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
@@ -288,7 +289,10 @@ export async function await_preloaded_email(
       await Promise.race([
         in_flight,
         new Promise((_, reject) =>
-          setTimeout(() => reject(new Error("preload timeout")), 10000),
+          setTimeout(
+            () => reject(new Error("preload timeout")),
+            PRELOAD_CLAIM_WAIT_MS,
+          ),
         ),
       ]);
     } catch {

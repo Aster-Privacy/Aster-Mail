@@ -54,6 +54,7 @@ vi.mock("./reply_send_gate", () => ({
 
 vi.mock("./key_trust_consent", () => ({
   ensure_external_key_trust: vi.fn(async () => true),
+  settle_recipient_routes: vi.fn(async () => true),
 }));
 
 vi.mock("./post_quantum_consent", () => ({
@@ -75,6 +76,10 @@ vi.mock("./account_manager", () => ({
 
 vi.mock("@/components/compose/compose_shared_core", () => ({
   get_aster_footer: vi.fn(() => ""),
+  extract_inline_images: vi.fn((html: string) => ({
+    processed_html: html,
+    images: [],
+  })),
 }));
 
 vi.mock("@/lib/html_sanitizer", () => ({
@@ -114,8 +119,8 @@ describe("server_queue_seconds", () => {
     expect(server_queue_seconds(["friend@astermail.org"], 0)).toBe(0);
   });
 
-  it("sends outside-only mail directly with no undo delay", () => {
-    expect(server_queue_seconds(["bob@example.com"], 0)).toBe(0);
+  it("queues outside-only mail on the server with no undo delay", () => {
+    expect(server_queue_seconds(["bob@example.com"], 0)).toBe(1);
   });
 
   it("queues on the server when a recipient was shown with a lock", () => {
@@ -219,15 +224,15 @@ describe("forward routing", () => {
     expect(sent.bcc).toEqual(["bob@example.com"]);
   });
 
-  it("keeps an outside-only forward on the direct path without an undo delay", async () => {
+  it("queues an outside-only forward on the server without an undo delay", async () => {
     await send_forward(
       { original, message: "fyi", recipients: ["bob@example.com"] },
       callbacks(),
       0,
     );
 
-    expect(queue_email_to_server).not.toHaveBeenCalled();
-    expect(queue_email).toHaveBeenCalledTimes(1);
+    expect(queue_email).not.toHaveBeenCalled();
+    expect(queue_email_to_server.mock.calls[0][1]).toBe(1);
   });
 
   it("uses the undo delay for a mixed forward when one is set", async () => {

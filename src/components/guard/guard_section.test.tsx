@@ -204,6 +204,14 @@ describe("guard section setup button", () => {
     expect(find("guard_wizard")).not.toBeNull();
   });
 
+  it("tells you to turn on Guard from the phone app", () => {
+    h.status = make_status();
+    render();
+    expect(find("guard_setup_on_phone_hint")?.textContent).toBe(
+      "guard.setup_on_phone",
+    );
+  });
+
   it("does not open setup from a request elsewhere without a second device", () => {
     h.status = make_status({ backup_device_available: false });
     render();

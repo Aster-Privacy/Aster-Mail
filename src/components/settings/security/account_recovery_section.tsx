@@ -32,6 +32,12 @@ import { use_i18n } from "@/lib/i18n/context";
 import { SETTINGS_ANCHORS } from "@/lib/settings_links";
 import { CodesStatus, RecoveryMethods } from "@/services/api/recovery";
 import {
+  LOCKED_DATA_CHANGED_EVENT,
+  read_locked_sent_mail,
+} from "@/services/locked_sent_mail_store";
+import { imported_attachments_need_recovery } from "@/services/locked_data";
+import { read_locked_attachments } from "@/services/locked_attachment_store";
+import {
   RecoveryCodesModal,
   RecoveryCodesModalMode,
 } from "@/components/settings/security/recovery_codes_modal";
@@ -82,6 +88,38 @@ export function AccountRecoverySection({
   );
   const { user } = use_auth();
   const account_id = user?.id ?? null;
+  const [locked_sent_mail, set_locked_sent_mail] = useState(() =>
+    account_id ? read_locked_sent_mail(account_id) : 0,
+  );
+
+  const [locked_imported, set_locked_imported] = useState(false);
+  const [locked_attachments, set_locked_attachments] = useState(() =>
+    read_locked_attachments(account_id),
+  );
+
+  useEffect(() => {
+    if (!account_id) return;
+
+    let cancelled = false;
+
+    const refresh = () => {
+      set_locked_sent_mail(read_locked_sent_mail(account_id));
+      set_locked_attachments(read_locked_attachments(account_id));
+      void imported_attachments_need_recovery(account_id)
+        .catch(() => false)
+        .then((locked) => {
+          if (!cancelled) set_locked_imported(locked);
+        });
+    };
+
+    refresh();
+    window.addEventListener(LOCKED_DATA_CHANGED_EVENT, refresh);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener(LOCKED_DATA_CHANGED_EVENT, refresh);
+    };
+  }, [account_id]);
 
   const fetch_methods = useCallback(async () => {
     try {
@@ -110,7 +148,11 @@ export function AccountRecoverySection({
 
   const has_codes = methods?.has_codes ?? false;
   const has_locked_data =
-    (methods?.inactive_key_sets ?? 0) > 0 || locked_vault_keys;
+    (methods?.inactive_key_sets ?? 0) > 0 ||
+    locked_vault_keys ||
+    locked_sent_mail > 0 ||
+    locked_imported ||
+    locked_attachments > 0;
   const has_offline_method = has_codes || (methods?.has_phrase ?? false);
   const remaining = status?.remaining ?? 0;
   const is_low =

@@ -44,6 +44,7 @@ import {
 } from "@/services/crypto/ensure_ratchet_keys";
 import { use_key_rotation } from "@/hooks/use_key_rotation";
 import { check_password_breach } from "@/services/breach_check";
+import { get_new_password_error } from "@/services/sanitize";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
 import { held_of } from "@/services/guard/held_outcome";
@@ -256,20 +257,13 @@ export function use_security() {
       return;
     }
 
-    if (new_password !== confirm_password) {
-      set_password_error(t("settings.passwords_do_not_match"));
+    const new_password_error = get_new_password_error(
+      new_password,
+      confirm_password,
+    );
 
-      return;
-    }
-
-    if (new_password.length < 8) {
-      set_password_error(t("settings.password_min_length"));
-
-      return;
-    }
-
-    if (new_password.length > 128) {
-      set_password_error(t("settings.password_max_length"));
+    if (new_password_error) {
+      set_password_error(t(new_password_error));
 
       return;
     }

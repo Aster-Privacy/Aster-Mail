@@ -27,6 +27,7 @@ import { GHOST_DOMAIN } from "./ghost_aliases";
 import { strip_plus_tag } from "@/utils/address_dots";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
+import { canonical_peer_address } from "@/services/crypto/peer_address";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
 
 interface PublicKeyResponse {
@@ -659,7 +660,7 @@ const INTERNAL_DOMAINS = [
 ];
 
 export function is_internal_email(email: string): boolean {
-  const lower_email = email.toLowerCase();
+  const lower_email = canonical_peer_address(email) ?? email.toLowerCase();
 
   return INTERNAL_DOMAINS.some((domain) => lower_email.endsWith(`@${domain}`));
 }

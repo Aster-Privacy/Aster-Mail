@@ -31,11 +31,13 @@ export interface GiftSummary {
   created_at: string;
   redeemed_at: string | null;
   link: string;
+  term_months?: number;
 }
 
 export interface GiftPreview {
   plan_code: string;
   status: GiftStatus;
+  term_months?: number;
 }
 
 export interface GiftRedeemResult {
@@ -74,9 +76,11 @@ export function list_gifts(): Promise<ApiResponse<GiftSummary[]>> {
 
 export function start_gift_checkout(
   plan_code: string,
+  term_months: number,
 ): Promise<ApiResponse<{ url: string }>> {
   return api_client.post<{ url: string }>("/payments/v1/gifts/checkout", {
     plan_code,
+    term_months,
   });
 }
 

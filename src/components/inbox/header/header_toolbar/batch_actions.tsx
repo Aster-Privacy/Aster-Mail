@@ -28,7 +28,8 @@ import {
   notify_scan_truncated,
 } from "./helpers";
 
-import { REFRESH_STATE_MS } from "@/constants/timings";
+import { refresh_mail } from "@/services/inbox_refresh";
+import { show_refresh_result } from "@/components/toast/refresh_result";
 import { batched_bulk_patch_metadata } from "@/services/api/mail";
 import {
   encrypt_mail_metadata,
@@ -48,7 +49,6 @@ import {
 import {
   emit_mail_item_updated,
   emit_mail_items_removed,
-  emit_refresh_requested,
 } from "@/hooks/mail_events";
 import {
   has_protected_folder_label,
@@ -83,32 +83,27 @@ export function use_batch_actions(t: ReturnType<typeof use_i18n>["t"]) {
   >(null);
   const { preferences, update_preference } = use_preferences();
 
-  const refresh_timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const is_mounted = useRef(true);
 
-  useEffect(
-    () => () => {
-      if (refresh_timer.current) clearTimeout(refresh_timer.current);
-    },
-    [],
-  );
+  useEffect(() => {
+    is_mounted.current = true;
+
+    return () => {
+      is_mounted.current = false;
+    };
+  }, []);
 
   const handle_refresh = useCallback(() => {
     if (is_refreshing) return;
     set_is_refreshing(true);
-    emit_refresh_requested();
-    invalidate_mail_stats();
-    show_action_toast({
-      message: t("common.inbox_refreshed"),
-      action_type: "refresh",
-      email_ids: [],
-      duration_ms: REFRESH_STATE_MS,
-    });
-    if (refresh_timer.current) clearTimeout(refresh_timer.current);
+    const refreshed = refresh_mail();
 
-    refresh_timer.current = setTimeout(() => {
+    invalidate_mail_stats();
+    void refreshed.then((outcome) => {
+      if (!is_mounted.current) return;
       set_is_refreshing(false);
-      hide_action_toast();
-    }, REFRESH_STATE_MS);
+      show_refresh_result(outcome, t);
+    });
   }, [is_refreshing, t]);
 
   const run_batch_action = useCallback(

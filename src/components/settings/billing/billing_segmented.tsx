@@ -28,6 +28,7 @@ interface BillingSegmentedProps<T extends string> {
   value: T;
   on_change: (value: T) => void;
   aria_label: string;
+  fill?: boolean;
 }
 
 export function BillingSegmented<T extends string>({
@@ -35,12 +36,17 @@ export function BillingSegmented<T extends string>({
   value,
   on_change,
   aria_label,
+  fill = false,
 }: BillingSegmentedProps<T>) {
   return (
-    <div className="flex justify-center">
+    <div className={fill ? "flex w-full" : "flex justify-center"}>
       <div
         aria-label={aria_label}
-        className="inline-flex max-w-full items-center gap-1 rounded-full border border-edge-secondary bg-surf-secondary p-[5px]"
+        className={
+          fill
+            ? "flex w-full min-w-0 items-stretch gap-1 rounded-[20px] border border-edge-secondary bg-surf-secondary p-[5px]"
+            : "inline-flex max-w-full items-center gap-1 rounded-full border border-edge-secondary bg-surf-secondary p-[5px]"
+        }
         role="tablist"
       >
         {options.map((option) => {
@@ -50,7 +56,11 @@ export function BillingSegmented<T extends string>({
             <button
               key={option.id}
               aria-selected={is_active}
-              className="whitespace-nowrap rounded-full px-3.5 py-[8px] text-[13px] font-medium transition-colors sm:px-[18px]"
+              className={
+                fill
+                  ? "min-w-0 flex-1 break-words rounded-[15px] px-2 py-[8px] text-center text-[13px] font-medium leading-tight transition-colors"
+                  : "whitespace-nowrap rounded-full px-3.5 py-[8px] text-[13px] font-medium transition-colors sm:px-[18px]"
+              }
               role="tab"
               style={{
                 backgroundColor: is_active

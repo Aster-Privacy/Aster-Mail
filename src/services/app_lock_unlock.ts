@@ -88,8 +88,12 @@ import {
 } from "@/lib/safe_storage";
 import {
   clear_vault_from_memory,
-  get_passphrase_from_memory,
+  get_raw_passphrase_from_memory,
 } from "@/services/crypto/memory_key_store";
+import {
+  session_password_needed,
+  with_session_password,
+} from "@/services/crypto/session_password_access";
 
 const RELEASE_TIMEOUT_MS = 4000;
 const PENDING_DELETES_KEY = "astermail_app_lock_pending_deletes";
@@ -319,7 +323,13 @@ async function resolve_current_passphrase(
 
   if (stored) return stored;
 
-  return get_passphrase_from_memory();
+  const raw = get_raw_passphrase_from_memory();
+
+  if (raw || !session_password_needed()) return raw;
+
+  return with_session_password(async () => get_raw_passphrase_from_memory(), {
+    interactive: true,
+  });
 }
 
 export async function upgrade_to_server_wrap(
@@ -557,7 +567,13 @@ export async function unlock_with_password(
 
   if (!stored || !password) return false;
   try {
-    await decrypt_vault(stored.encrypted_vault, stored.vault_nonce, password);
+    await decrypt_vault(
+      stored.encrypted_vault,
+      stored.vault_nonce,
+      password,
+      undefined,
+      false,
+    );
   } catch {
     return false;
   }
@@ -577,7 +593,7 @@ export async function unlock_with_password(
 
 export async function handle_lock_reset(account_id: string): Promise<boolean> {
   const pending = get_pending_passphrase(account_id);
-  const keep = pending?.passphrase ?? get_passphrase_from_memory();
+  const keep = pending?.passphrase ?? get_raw_passphrase_from_memory();
   const remember_on_device = pending?.remember_on_device ?? true;
 
   forget_unlocked_lock(account_id);
@@ -625,6 +641,27 @@ export async function convert_to_unwrapped(
 }
 
 export async function remove_app_lock(account_id: string): Promise<void> {
+  if (
+    !get_raw_passphrase_from_memory() &&
+    session_password_needed() &&
+    !(await get_session_passphrase(account_id).catch(() => null))
+  ) {
+    const done = await with_session_password(
+      async () => {
+        await remove_app_lock_now(account_id);
+
+        return true;
+      },
+      { interactive: true },
+    );
+
+    if (done) return;
+  }
+
+  await remove_app_lock_now(account_id);
+}
+
+async function remove_app_lock_now(account_id: string): Promise<void> {
   await convert_to_unwrapped(account_id).catch(() => false);
   clear_app_lock_config(account_id);
   const passphrase = await resolve_current_passphrase(account_id).catch(

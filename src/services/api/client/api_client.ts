@@ -466,11 +466,7 @@ export class ApiClient {
       return "denied";
     }
 
-    for (
-      let attempt = 0;
-      attempt < REFRESH_RECOVERY_ATTEMPTS;
-      attempt += 1
-    ) {
+    for (let attempt = 0; attempt < REFRESH_RECOVERY_ATTEMPTS; attempt += 1) {
       if (attempt > 0) {
         await this.delay(REFRESH_RECOVERY_BACKOFF_MS * attempt);
       }
@@ -662,6 +658,12 @@ export class ApiClient {
     }
   }
 
+  async wait_until_requests_flow(): Promise<void> {
+    const hold = this.request_hold;
+
+    if (hold) await this.wait_for_request_hold(hold.settled);
+  }
+
   private release_request_hold(): void {
     this.request_hold?.release();
     this.request_hold = null;
@@ -712,6 +714,10 @@ export class ApiClient {
   resume_account_persist(): void {
     this.suspend_account_persist_flag = false;
     void this.flush_pending_account_token_writes();
+  }
+
+  discard_account_token_writes(account_id: string): void {
+    this.pending_account_token_writes.delete(account_id);
   }
 
   private token_owner_account_id(): string | null {
@@ -2076,6 +2082,10 @@ export class ApiClient {
       }
     }
 
+    if (config.public_endpoint) {
+      config = { ...config, skip_session_refresh: true };
+    }
+
     await this.refresh_before_logout(
       endpoint,
       config.method || "GET",
@@ -2096,9 +2106,11 @@ export class ApiClient {
       cache_ttl: _cache_ttl,
       skip_cache: _skip_cache,
       skip_session_refresh = false,
+      public_endpoint = false,
       skip_upgrade_prompt = false,
       folder_unlock_token,
       request_priority,
+      silent_statuses,
       ...options
     } = config;
 
@@ -2132,8 +2144,9 @@ export class ApiClient {
       headers[EXPECTED_USER_HEADER] = this.expected_user_id;
     }
 
-    const request_credentials: RequestCredentials =
-      tab_shares_session_cookies() ? "include" : "omit";
+    const request_credentials: RequestCredentials = tab_shares_session_cookies()
+      ? "include"
+      : "omit";
     let renewed_before_send = false;
 
     const method = options.method || "GET";
@@ -2306,7 +2319,7 @@ export class ApiClient {
                 }
               }
             }
-            if (!this.is_authenticated_flag && !is_logout) {
+            if (!this.is_authenticated_flag && !is_logout && !public_endpoint) {
               this.dispatch_session_expired();
             }
           }
@@ -2540,6 +2553,7 @@ export class ApiClient {
 
           if (
             response.status === 401 &&
+            !public_endpoint &&
             error_data.code !== "INVALID_CREDENTIALS" &&
             !endpoint.includes("/auth/switch") &&
             !endpoint.includes("/auth/clear-session")
@@ -2680,6 +2694,10 @@ export class ApiClient {
           ) {
             await this.delay(retry_delay * (attempt + 1));
             continue;
+          }
+
+          if (silent_statuses?.includes(response.status)) {
+            return last_error;
           }
 
           const reported_feature = feature_of_endpoint(endpoint);

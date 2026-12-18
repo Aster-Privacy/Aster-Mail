@@ -32,6 +32,7 @@ import {
   ShieldExclamationIcon,
   NoSymbolIcon,
   CodeBracketIcon,
+  FunnelIcon,
   DocumentTextIcon,
   ClipboardDocumentIcon,
   FolderIcon,
@@ -88,7 +89,9 @@ import { PriorityBadge } from "@/components/email/priority_badge";
 import { priority_from_headers } from "@/services/mail_priority";
 import { VerifiedSenderBadge } from "@/components/email/verified_sender_badge";
 import { EmailAuthIndicator } from "@/components/email/email_auth_indicator";
+import { SenderIdentityNotice } from "@/components/email/banners/sender_identity_notice";
 import { SenderTrustBanner } from "@/components/email/banners/sender_trust_banner";
+import { RepeatedDeliveryNotice } from "@/components/email/banners/repeated_delivery_notice";
 import { summarize_email_authentication } from "@/utils/email_authentication";
 import { catch_all_reply_address } from "@/services/catch_all_sender";
 import { remember_inline_forward_from } from "@/components/email/delivery_reply_address";
@@ -128,6 +131,8 @@ import { GhostMaskIcon } from "@/components/icons/alias_icons";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { MessageHeaderDate } from "@/components/email/message_header_date";
 import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
+import { queue_rule_seed } from "@/stores/mail_rules_store";
+import { sender_to_rule_seed } from "@/components/mail_rules/search_filter_seed";
 import {
   build_recipient_summary_labels,
   is_primary_address,
@@ -273,7 +278,7 @@ export function ThreadMessageBlock(
     content: React.ReactNode,
     reply: React.ReactNode = null,
   ) => (
-    <SenderLogoBoundary allowed={message.is_spam !== true}>
+    <SenderLogoBoundary allowed={sender_logo_auth_ok(message)}>
       <div ref={island_ref} className="overflow-hidden">
         {content}
         {reply}
@@ -796,6 +801,27 @@ export function ThreadMessageBlock(
                 <CodeBracketIcon className="w-4 h-4 me-2" />
                 {viewing_source ? t("mail.hide_source") : t("mail.view_source")}
               </DropdownMenuItem>
+              {!is_own_message && message.sender_email && (
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    queue_rule_seed(
+                      sender_to_rule_seed(
+                        message.sender_email,
+                        t("mail_rules.untitled_rule_name"),
+                      ),
+                    );
+                    window.dispatchEvent(
+                      new CustomEvent("navigate-settings", {
+                        detail: "filters",
+                      }),
+                    );
+                  }}
+                >
+                  <FunnelIcon className="w-4 h-4 me-2" />
+                  {t("mail_rules.create_from_message")}
+                </DropdownMenuItem>
+              )}
               {show_report_group && <DropdownMenuSeparator />}
               {show_report_spam && on_spam && (
                 <DropdownMenuItem
@@ -932,6 +958,8 @@ export function ThreadMessageBlock(
       )}
 
       <SenderTrustBanner trust={sender_trust} />
+      <RepeatedDeliveryNotice message_id={message.id} />
+      <SenderIdentityNotice message={message} />
 
       <MessageNoticeRow
         external_action={external_action}
@@ -1117,3 +1145,4 @@ export type {
   ThreadMessagesListRef,
   ThreadExpandState,
 } from "./thread_messages_list";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";

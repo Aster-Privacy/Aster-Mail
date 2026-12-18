@@ -315,6 +315,7 @@ export function use_compose_drafts({
       };
 
       let saved = false;
+      let held = false;
 
       try {
         if (!has_csrf_token()) {
@@ -328,8 +329,21 @@ export function use_compose_drafts({
         );
 
         saved = result.success;
+        held = result.held === true;
       } catch {
         saved = false;
+      }
+
+      if (held) {
+        if (draft_context_id_ref.current === context_id) {
+          set_draft_status("idle");
+        }
+        if (!save_failure_notified_ref.current) {
+          save_failure_notified_ref.current = true;
+          show_toast(t_ref.current("common.draft_held_for_account"), "info");
+        }
+
+        return;
       }
 
       if (saved) {
@@ -475,7 +489,9 @@ export function use_compose_drafts({
                 captured_vault,
               )
               .then((result) => {
-                if (!result.success) {
+                if (result.held) {
+                  show_toast(t("common.draft_held_for_account"), "info");
+                } else if (!result.success) {
                   show_toast(t("common.failed_to_save"), "error");
                 }
                 draft_manager.clear_context(captured_context_id);

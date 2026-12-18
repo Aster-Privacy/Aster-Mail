@@ -30,6 +30,7 @@ import {
 } from "../address_sender_identity";
 import { is_handshake_v5_advertised } from "../crypto_enforcement_policy";
 import { get_vault_from_memory } from "../memory_key_store";
+import { capture_publish_owner } from "../publish_owner";
 import { sign_ratchet_prekey_bundle } from "../key_manager_pgp";
 import { load_openpgp } from "../openpgp_loader";
 import { select_published_signing_key } from "../published_signing_key";
@@ -41,6 +42,7 @@ import {
   type OneTimePrekeyKind,
 } from "../x3dh";
 
+import { note_account_bound_start } from "./account_bound_start";
 import { type RatchetPrekeyAccountKeys } from "./prekey_signed_text";
 
 import { HASH_ALG } from "@/services/crypto/constants";
@@ -140,6 +142,14 @@ export async function owner_signing_key(
   return (await select_published_signing_key(vault)) ?? vault.identity_key;
 }
 
+function note_own_account_bound_start(): void {
+  try {
+    note_account_bound_start(capture_publish_owner() ?? "");
+  } catch {
+    return;
+  }
+}
+
 export async function sign_prekey_bundle_upload(
   vault: EncryptedVault,
   passphrase: string,
@@ -163,6 +173,8 @@ export async function sign_prekey_bundle_upload(
 
   if (!signing_key) return { signature, account_fields: {} };
 
+  note_own_account_bound_start();
+
   return {
     signature,
     account_fields: {
@@ -183,18 +195,33 @@ export function note_account_bound_upload(
   }
 }
 
-function identity_marker(identity_public: string): string {
+export function identity_marker(identity_public: string): string {
   return array_to_base64(sha256(base64_to_array(identity_public)));
 }
 
 export function mark_account_bound_published(identity_public: string): void {
   try {
     localStorage.setItem(
-      PUBLISHED_STORAGE_KEY,
-      identity_marker(identity_public),
+      `${PUBLISHED_STORAGE_KEY}_${identity_marker(identity_public)}`,
+      String(Date.now()),
     );
   } catch {
     return;
+  }
+}
+
+export function account_bound_published_at(
+  identity_public: string,
+): number | null {
+  try {
+    const marker = identity_marker(identity_public);
+    const stored = localStorage.getItem(`${PUBLISHED_STORAGE_KEY}_${marker}`);
+
+    if (stored !== null) return Number(stored) || 0;
+
+    return localStorage.getItem(PUBLISHED_STORAGE_KEY) === marker ? 0 : null;
+  } catch {
+    return null;
   }
 }
 
@@ -203,14 +230,7 @@ export async function is_account_bound_published(): Promise<boolean> {
 
   if (!is_handshake_v5_advertised() || !identity_public) return false;
 
-  try {
-    return (
-      localStorage.getItem(PUBLISHED_STORAGE_KEY) ===
-      identity_marker(identity_public)
-    );
-  } catch {
-    return false;
-  }
+  return account_bound_published_at(identity_public) !== null;
 }
 
 export function fingerprint_to_hex(bytes: Uint8Array): string {

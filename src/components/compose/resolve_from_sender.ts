@@ -29,7 +29,8 @@ export const from_tier_thread = 1;
 export const from_tier_external = 2;
 export const from_tier_selected_alias = 3;
 export const from_tier_pinned = 4;
-export const from_tier_fallback = 5;
+export const from_tier_display = 5;
+export const from_tier_fallback = 6;
 
 const selected_alias_types = new Set(["primary", "alias", "domain"]);
 
@@ -39,6 +40,7 @@ export interface from_sender_candidate {
   is_enabled?: boolean;
   type?: string;
   is_catch_all?: boolean;
+  sending_disabled?: boolean;
 }
 
 export interface from_resolution_input<T extends from_sender_candidate> {
@@ -47,6 +49,7 @@ export interface from_resolution_input<T extends from_sender_candidate> {
   thread_addresses?: (string | null | undefined)[];
   prefer_external?: boolean;
   preferred_sender_id?: string | null;
+  display_sender_id?: string | null;
   selected_alias?: string | null;
 }
 
@@ -123,6 +126,17 @@ export function resolve_from_sender<T extends from_sender_candidate>(
     );
 
     if (pinned) return { option: pinned, tier: from_tier_pinned };
+  }
+
+  if (input.display_sender_id) {
+    const display = options.find(
+      (o) =>
+        o.type !== "ghost" &&
+        !o.sending_disabled &&
+        sender_id_matches(o.id, input.display_sender_id as string),
+    );
+
+    if (display) return { option: display, tier: from_tier_display };
   }
 
   return { option: options[0], tier: from_tier_fallback };

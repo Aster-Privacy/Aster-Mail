@@ -24,6 +24,7 @@ const list_attachments = vi.fn();
 const update_attachment_meta = vi.fn();
 const list_encrypted_mail_items = vi.fn();
 const update_mail_item = vi.fn();
+const get_mail_item = vi.fn();
 const list_imported_password_meta = vi.fn();
 
 vi.mock("./api/attachments", () => ({
@@ -38,6 +39,7 @@ vi.mock("./api/mail", () => ({
   list_encrypted_mail_items: (query: unknown) =>
     list_encrypted_mail_items(query),
   update_mail_item: (id: string, body: unknown) => update_mail_item(id, body),
+  get_mail_item: (id: string) => get_mail_item(id),
 }));
 
 vi.mock("./crypto/envelope", () => ({
@@ -60,6 +62,7 @@ import {
 } from "./sent_mail_reseal";
 
 const PGP_NONCE = "";
+const INLINE_NONCE = btoa(String.fromCharCode(1));
 
 describe("reencrypt_all_sent_mail", () => {
   beforeEach(() => {
@@ -193,5 +196,59 @@ describe("reencrypt_all_sent_mail", () => {
     const summary = await reencrypt_all_sent_mail("old-pw", "new-pw");
 
     expect(summary).toMatchObject({ failed: 1 });
+  });
+  it("loads the full item and reseals it when the listing left out its envelope", async () => {
+    list_encrypted_mail_items.mockResolvedValue({
+      data: {
+        items: [
+          {
+            id: "item-big",
+            encrypted_envelope: "",
+            envelope_nonce: INLINE_NONCE,
+            payload_unavailable: true,
+          },
+        ],
+        next_cursor: null,
+      },
+    });
+    get_mail_item.mockResolvedValue({
+      data: {
+        id: "item-big",
+        encrypted_envelope: "sealed:old-pw",
+        envelope_nonce: INLINE_NONCE,
+      },
+    });
+
+    const summary = await reencrypt_all_sent_mail("old-pw", "new-pw");
+
+    expect(get_mail_item).toHaveBeenCalledWith("item-big");
+    expect(update_mail_item).toHaveBeenCalledWith(
+      "item-big",
+      expect.objectContaining({ encrypted_envelope: "sealed:new-pw" }),
+    );
+    expect(summary).toMatchObject({ rewritten: 1, failed: 0 });
+    expect(locked_after_reseal(summary)).toBe(0);
+  });
+
+  it("counts an item as locked when its envelope cannot be loaded", async () => {
+    list_encrypted_mail_items.mockResolvedValue({
+      data: {
+        items: [
+          {
+            id: "item-big",
+            encrypted_envelope: "",
+            envelope_nonce: INLINE_NONCE,
+          },
+        ],
+        next_cursor: null,
+      },
+    });
+    get_mail_item.mockResolvedValue({ error: "timeout" });
+
+    const summary = await reencrypt_all_sent_mail("old-pw", "new-pw");
+
+    expect(update_mail_item).not.toHaveBeenCalled();
+    expect(summary).toMatchObject({ rewritten: 0, failed: 1 });
+    expect(locked_after_reseal(summary)).toBe(1);
   });
 });

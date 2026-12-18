@@ -287,6 +287,14 @@ async function ensure_seeded(vault: EncryptedVault): Promise<boolean> {
   return true;
 }
 
+export async function ensure_default_calendars(): Promise<boolean> {
+  try {
+    return await ensure_seeded(require_vault());
+  } catch {
+    return false;
+  }
+}
+
 export async function list_calendars(): Promise<{ data: DecryptedCalendar[] }> {
   const vault = require_vault();
 

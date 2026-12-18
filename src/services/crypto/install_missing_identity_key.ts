@@ -124,11 +124,23 @@ export async function install_missing_identity_key(
 ): Promise<boolean> {
   if (install_in_progress || !user_email) return false;
 
-  const { get_vault_from_memory, get_passphrase_from_memory } =
+  const { get_vault_from_memory, get_raw_passphrase_from_memory } =
     await import("@/services/crypto/memory_key_store");
 
   if (!vault_lacks_identity_key(get_vault_from_memory())) return false;
-  if (!get_passphrase_from_memory()) return false;
+  if (!get_raw_passphrase_from_memory()) {
+    const { session_password_needed, with_session_password } =
+      await import("@/services/crypto/session_password_access");
+
+    if (!session_password_needed()) return false;
+
+    const deferred = await with_session_password(
+      () => install_missing_identity_key(user_email, user_name),
+      { interactive: false, defer_key: "identity_key_install" },
+    );
+
+    return deferred ?? false;
+  }
 
   install_in_progress = true;
 
@@ -161,7 +173,7 @@ async function install_under_lock(
     await import("@/services/crypto/ensure_ratchet_keys");
   const {
     get_vault_from_memory,
-    get_passphrase_from_memory,
+    get_raw_passphrase_from_memory,
     get_vault_owner_id,
     MASTER_KEY_VAULT_FORMAT,
   } = await import("@/services/crypto/memory_key_store");
@@ -173,7 +185,7 @@ async function install_under_lock(
 
   const vault =
     freshness.status === "adopted" ? freshness.vault : get_vault_from_memory();
-  const passphrase = get_passphrase_from_memory();
+  const passphrase = get_raw_passphrase_from_memory();
 
   if (!vault || !passphrase || !vault_lacks_identity_key(vault)) return false;
 

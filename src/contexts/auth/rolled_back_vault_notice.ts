@@ -24,8 +24,10 @@ import {
   accept_recovered_vault,
   rebaseline_recovery_seen,
   refuse_rolled_back_vault,
+  server_reports_new_recovery,
   VaultRolledBackError,
 } from "@/services/crypto/vault_generation";
+import { hold_vault_open_floor } from "@/services/crypto/vault_open_floor_check";
 
 export function refuse_rolled_back_vault_with_notice(
   user_id: string | null | undefined,
@@ -34,9 +36,18 @@ export function refuse_rolled_back_vault_with_notice(
   server_recovered_write_count?: unknown,
 ): void {
   rebaseline_recovery_seen(user_id, server_recovered_write_count);
-  if (accept_recovered_vault(user_id, vault, server_recovered_write_count)) {
-    return;
-  }
+  const new_recovery = server_reports_new_recovery(
+    user_id,
+    server_recovered_write_count,
+  );
+  const recovered = accept_recovered_vault(
+    user_id,
+    vault,
+    server_recovered_write_count,
+  );
+
+  hold_vault_open_floor(user_id, { recovered: recovered || new_recovery });
+  if (recovered) return;
 
   try {
     refuse_rolled_back_vault(user_id, vault);

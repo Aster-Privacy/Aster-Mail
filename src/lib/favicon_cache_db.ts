@@ -21,7 +21,10 @@
 import { ignore_error } from "@/lib/ignore_error";
 import { read_logo_look, type LogoLook } from "@/lib/logo_tone";
 
-const DB_NAME = "astermail_favicon_cache";
+export const FAVICON_DB_NAME = "astermail_favicon_cache_v2";
+export const RETIRED_FAVICON_DB_NAMES: readonly string[] = [
+  "astermail_favicon_cache",
+];
 const STORE = "favicons";
 const TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -75,7 +78,11 @@ interface FaviconEntry {
 function same_look(left: LogoLook | null, right: LogoLook | null): boolean {
   if (left === null || right === null) return left === right;
 
-  return left.tone === right.tone && left.fill === right.fill;
+  return (
+    left.tone === right.tone &&
+    left.fill === right.fill &&
+    left.tile === right.tile
+  );
 }
 
 function set_look(domain: string, look: LogoLook | null): void {
@@ -99,6 +106,20 @@ export function subscribe_favicon_looks(listener: () => void): () => void {
 }
 
 let db_promise: Promise<IDBDatabase> | null = null;
+let retired_dbs_deleted = false;
+
+function delete_retired_favicon_dbs(): void {
+  if (retired_dbs_deleted) return;
+  retired_dbs_deleted = true;
+
+  for (const name of RETIRED_FAVICON_DB_NAMES) {
+    try {
+      indexedDB.deleteDatabase(name);
+    } catch (caught) {
+      ignore_error("lib/favicon_cache_db:delete_retired_favicon_dbs", caught);
+    }
+  }
+}
 
 function open_connection(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -106,7 +127,7 @@ function open_connection(): Promise<IDBDatabase> {
       reject(new Error("favicon IndexedDB open timed out"));
     }, IDB_OPEN_TIMEOUT_MS);
 
-    const request = indexedDB.open(DB_NAME, 1);
+    const request = indexedDB.open(FAVICON_DB_NAME, 1);
 
     request.onerror = () => {
       clearTimeout(timeout_id);
@@ -144,6 +165,8 @@ function open_connection(): Promise<IDBDatabase> {
 }
 
 function open_favicon_db(): Promise<IDBDatabase> {
+  delete_retired_favicon_dbs();
+
   if (!db_promise) {
     db_promise = open_connection().catch((caught) => {
       db_promise = null;
@@ -354,6 +377,8 @@ export async function purge_favicon_cache(): Promise<void> {
   live_urls.clear();
   in_flight.clear();
   looks.clear();
+  retired_dbs_deleted = false;
+  delete_retired_favicon_dbs();
   for (const listener of look_listeners) listener();
 
   let db: IDBDatabase;

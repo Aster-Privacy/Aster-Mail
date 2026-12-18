@@ -86,7 +86,11 @@ async function unbound_message() {
     "old desktop copy",
   );
 
-  return { message: { ...message, ciphertext }, message_key };
+  const header = { ...message.header };
+
+  delete header.v;
+
+  return { message: { ...message, header, ciphertext }, message_key };
 }
 
 describe("stored unbound data policy", () => {

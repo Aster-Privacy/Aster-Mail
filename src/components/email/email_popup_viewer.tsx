@@ -55,6 +55,7 @@ import {
 import { use_popup_outside_close } from "@/components/email/hooks/use_popup_outside_close";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
 import { is_spam_reportable } from "@/lib/utils";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 export function EmailPopupViewer({
   email_id,
@@ -484,7 +485,7 @@ export function EmailPopupViewer({
     </motion.div>
   );
 
-  const sender_logos_allowed = viewer.mail_item?.is_spam !== true;
+  const sender_logos_allowed = sender_logo_auth_ok(viewer.mail_item);
 
   if (viewer.is_fullscreen) {
     return (

@@ -53,7 +53,7 @@ export function GmailWizardHost({ on_close }: GmailWizardHostProps) {
       return;
     }
 
-    open_add_form({ import_existing: true });
+    open_add_form({ import_existing: true, provider: "google" });
   }, [state.is_loading, limits, at_account_limit, open_add_form, on_close]);
 
   useEffect(() => {
