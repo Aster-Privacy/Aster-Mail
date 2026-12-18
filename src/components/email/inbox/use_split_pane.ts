@@ -131,7 +131,7 @@ export function use_split_pane({
     max_width: number;
     max_height: number;
   } | null>(null);
-  const list_panel_ref = useRef<HTMLDivElement>(null);
+  const list_panel_ref = useRef<HTMLDivElement | null>(null);
   const list_column_ref = useRef<HTMLDivElement>(null);
   const detail_panel_ref = useRef<HTMLDivElement>(null);
   const raf_ref = useRef(0);
