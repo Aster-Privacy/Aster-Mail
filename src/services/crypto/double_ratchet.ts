@@ -92,6 +92,7 @@ export interface BootstrapData {
   one_time_prekey_id?: number;
   signed_prekey_id?: string;
   initiator_fingerprint?: string;
+  recipient_pq_signed?: boolean;
 }
 
 export interface RatchetState {

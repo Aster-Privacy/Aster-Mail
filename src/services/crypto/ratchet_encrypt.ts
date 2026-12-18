@@ -679,13 +679,19 @@ async function encrypt_for_ratchet_recipient_unlocked(
             );
             pq_authenticated =
               !session_lacks_signed_pq_key(bootstrap) &&
-              (await is_pq_identity_signed_by_owner(
-                advertised,
-                recipient_username,
-                recipient_email,
-                identity ?? resolved_bundle ?? undefined,
-              ));
+              (advertised.pq_kem_public_key
+                ? await is_pq_identity_signed_by_owner(
+                    advertised,
+                    recipient_username,
+                    recipient_email,
+                    identity ?? resolved_bundle ?? undefined,
+                  )
+                : bootstrap?.recipient_pq_signed === true);
           }
+        } else if (!recipient_changed) {
+          pq_authenticated =
+            !session_lacks_signed_pq_key(bootstrap) &&
+            bootstrap?.recipient_pq_signed === true;
         }
       }
 
@@ -890,6 +896,12 @@ async function encrypt_for_ratchet_recipient_unlocked(
         one_time_prekey_id_value = bootstrap.one_time_prekey_id;
         signed_prekey_id_value = bootstrap.signed_prekey_id;
       }
+    }
+
+    const session_bootstrap = ratchet.get_bootstrap();
+
+    if (pq_authenticated && session_bootstrap) {
+      ratchet.set_bootstrap({ ...session_bootstrap, recipient_pq_signed: true });
     }
 
     const recovery_keys = resolve_recovery_lane_keys(

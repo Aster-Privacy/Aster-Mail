@@ -33,6 +33,7 @@ const h = vi.hoisted(() => ({
   bundle: null as unknown,
   store: new Map<string, unknown>(),
   trust: null as null | "entry",
+  lookup_failed: false,
   bundle_verification: {
     verdict: "verified" as "verified" | "legacy",
     format: "v2" as "v1" | "v2" | "hash",
@@ -73,11 +74,16 @@ vi.mock(
       ...actual,
       resolve_recipient_identity: async (
         ...args: Parameters<typeof actual.resolve_recipient_identity>
-      ) => (h.trust ? null : actual.resolve_recipient_identity(...args)),
+      ) =>
+        h.trust || h.lookup_failed
+          ? null
+          : actual.resolve_recipient_identity(...args),
       resolve_recipient_bundle: async (
         ...args: Parameters<typeof actual.resolve_recipient_bundle>
       ) =>
-        h.trust
+        h.lookup_failed
+          ? null
+          : h.trust
           ? { entry: h.bundle, scoped: true, trust: h.trust }
           : actual.resolve_recipient_bundle(...args),
     };
@@ -213,6 +219,7 @@ describe("post-quantum send gate for v1-signed recipient bundles", () => {
     h.vault = null;
     h.bundle = null;
     h.trust = null;
+    h.lookup_failed = false;
     h.store.clear();
     h.bundle_verification = { verdict: "verified", format: "v1", strict: false };
     prompts.length = 0;
@@ -287,5 +294,54 @@ describe("post-quantum send gate for v1-signed recipient bundles", () => {
     await ensure_post_quantum_consent([RECIPIENT], SENDER);
 
     expect(prompts).toEqual([{ missing: [RECIPIENT], downgraded: [RECIPIENT] }]);
+  });
+
+  it("keeps a signed session counted when the next key lookup fails", async () => {
+    h.vault = await make_vault();
+    h.bundle = pq_bundle_for(await make_vault());
+    h.bundle_verification = { verdict: "verified", format: "v2", strict: true };
+
+    await encrypt_for_recipients("body", [RECIPIENT], SENDER);
+
+    h.lookup_failed = true;
+
+    const result = await encrypt_for_recipients("body", [RECIPIENT], SENDER);
+
+    expect(pq_ciphertext_of(result.encrypted_body)).toBeDefined();
+  });
+
+  it("keeps a signed session counted when the lookup hides the post-quantum key", async () => {
+    h.vault = await make_vault();
+    h.bundle = pq_bundle_for(await make_vault());
+    h.bundle_verification = { verdict: "verified", format: "v2", strict: true };
+
+    await encrypt_for_recipients("body", [RECIPIENT], SENDER);
+
+    h.trust = "entry";
+    h.bundle = { ...(h.bundle as object), pq_kem_public_key: null };
+
+    const result = await encrypt_for_recipients("body", [RECIPIENT], SENDER);
+
+    expect(pq_ciphertext_of(result.encrypted_body)).toBeDefined();
+  });
+
+  it("still asks for consent on a v1-signed session when the next key lookup fails", async () => {
+    h.vault = await make_vault();
+    h.bundle = pq_bundle_for(await make_vault());
+
+    const consent = await ensure_post_quantum_consent([RECIPIENT], SENDER);
+
+    await encrypt_for_recipients(
+      "body",
+      [RECIPIENT],
+      SENDER,
+      consent.post_quantum_grant,
+    );
+
+    h.lookup_failed = true;
+
+    await expect(
+      encrypt_for_recipients("body", [RECIPIENT], SENDER),
+    ).rejects.toBeInstanceOf(PostQuantumUnavailableError);
   });
 });
