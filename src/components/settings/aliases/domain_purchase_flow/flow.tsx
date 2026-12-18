@@ -128,7 +128,7 @@ import {
 import { use_i18n } from "@/lib/i18n/context";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { CardBrandMarks } from "@/components/settings/billing/payment_brand_marks";
-import { app_locale } from "@/utils/date_format";
+import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { format_registry_day } from "@/components/settings/aliases/registry_date";
 import {
   TurnstileWidget,
@@ -1192,6 +1192,7 @@ export function DomainPurchaseFlow({
       date.setFullYear(date.getFullYear() + years);
 
       return date.toLocaleDateString(app_locale(), {
+        timeZone: get_display_time_zone(),
         year: "numeric",
         month: "short",
         day: "numeric",

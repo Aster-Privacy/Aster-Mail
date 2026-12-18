@@ -26,7 +26,7 @@ import { describe, expect, it } from "vitest";
 import { checked_payment_url } from "@/lib/payment_url";
 
 const checkout_sites = [
-  "components/settings/domains_section.tsx",
+  "components/settings/aliases/purchased_domain_manage.tsx",
   "components/settings/aliases/domain_purchase_flow/flow.tsx",
 ];
 
