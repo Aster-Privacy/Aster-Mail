@@ -828,4 +828,24 @@ describe("quote follows the message the viewer displayed", () => {
       undefined,
     );
   });
+
+  it("drops unallowlisted data-aster-parked-* attributes instead of renaming them", () => {
+    const html =
+      '<img data-aster-parked-src="https://example.com/a.png" data-aster-parked-onerror="alert(1)" data-aster-parked-style="color:red" alt="pic">';
+    const restored = read_compose_editor_html(html);
+
+    expect(restored).toContain('src="https://example.com/a.png"');
+    expect(restored).toContain('style="color:red"');
+    expect(restored).not.toContain("onerror");
+    expect(restored).not.toContain("data-aster-parked-");
+  });
+
+  it("escapes closing style tags when restoring data-aster-parked-css", () => {
+    const html =
+      '<style data-aster-parked-css="p{color:red}&lt;/style&gt;&lt;img src=x&gt;">p{}</style>';
+    const restored = read_compose_editor_html(html);
+
+    expect(restored).not.toContain("</style><img");
+    expect(restored).toContain("<\\/style>");
+  });
 });
