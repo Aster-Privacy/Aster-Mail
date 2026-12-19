@@ -131,6 +131,10 @@ vi.mock("@/services/post_quantum_consent", () => ({
   describe_consent_block: (block: string) => block,
 }));
 
+vi.mock("@/services/current_identity", () => ({
+  resolve_current_user: async () => ({ email: "me@astermail.org" }),
+}));
+
 vi.mock("@/services/api/preferences", () => ({
   get_cached_preferences: () => hoisted.preferences.value,
 }));
@@ -845,6 +849,27 @@ describe("offline queue replay gates", () => {
     ).toBe(grant);
     expect(await get_failed_actions()).toHaveLength(0);
   });
+
+  it.each([
+    ["an Aster-only", { to: ["friend@astermail.org"] }],
+    ["a mixed", { to: ["friend@astermail.org"], cc: ["friend@example.com"] }],
+  ])(
+    "asks with the account address for %s replay with no sender",
+    async (_kind, fields) => {
+      localStorage.setItem(
+        SCOPED_KEY_A,
+        JSON.stringify([send_payload({ ...fields, sender_email: "" })]),
+      );
+
+      await process_offline_queue();
+
+      expect(hoisted.ensure_post_quantum_consent).toHaveBeenCalledWith(
+        ["friend@astermail.org"],
+        "me@astermail.org",
+        { has_attachments: false },
+      );
+    },
+  );
 
   it("asks for post-quantum consent for the Aster part of a mixed replay", async () => {
     const grant = { epoch: "e", recipients: ["friend@astermail.org"] };

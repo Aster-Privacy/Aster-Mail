@@ -39,6 +39,8 @@ const queue_email = vi.fn();
 const find_unconfirmed = vi.fn();
 const confirm_keys = vi.fn();
 const ensure_consent = vi.fn();
+const classify = vi.fn();
+const ACCOUNT = "me@astermail.org";
 
 vi.mock("@/services/send_queue", () => ({
   queue_email: (...args: unknown[]) => queue_email(...args),
@@ -55,6 +57,14 @@ vi.mock("@/services/key_trust_consent", () => ({
 
 vi.mock("@/services/post_quantum_consent", () => ({
   ensure_post_quantum_consent: (...args: unknown[]) => ensure_consent(...args),
+}));
+
+vi.mock("@/services/recipient_classification", () => ({
+  classify_recipients: (...args: unknown[]) => classify(...args),
+}));
+
+vi.mock("@/services/current_identity", () => ({
+  resolve_current_user: async () => ({ email: ACCOUNT }),
 }));
 
 const {
@@ -132,6 +142,8 @@ beforeEach(() => {
   );
   ensure_consent.mockReset();
   ensure_consent.mockResolvedValue({ proceed: true });
+  classify.mockReset();
+  classify.mockResolvedValue(new Map());
   queue_email.mockReset();
   queue_email.mockImplementation((email: QueuedEmail) => {
     queueMicrotask(() => email.on_complete());
@@ -524,6 +536,95 @@ describe("post-quantum consent", () => {
 
     expect(ensure_consent).toHaveBeenCalledWith([HOST.email], GUEST.email);
     expect(ok).toBe(false);
+    expect(queue_email).not.toHaveBeenCalled();
+  });
+
+  it.each([null, undefined, { email: "" }])(
+    "asks with the account address when a reply has sender %s",
+    async (sender) => {
+      ensure_consent.mockResolvedValue({
+        proceed: true,
+        post_quantum_grant: GRANT,
+      });
+
+      const ok = await send_reply({
+        event: make_event(),
+        organizer: HOST,
+        attendee: { email: GUEST.email },
+        sender,
+        response: "accepted",
+        t,
+        language: "en-US",
+      });
+
+      expect(ensure_consent).toHaveBeenCalledWith([HOST.email], ACCOUNT);
+      expect(ok).toBe(true);
+      expect(
+        (queue_email.mock.calls[0][0] as QueuedEmail).post_quantum_grant,
+      ).toBe(GRANT);
+    },
+  );
+
+  it("asks with the account address when invites have no sender", async () => {
+    await send_invitations({
+      event: make_event(),
+      guests: [GUEST],
+      method: "REQUEST",
+      organizer: HOST,
+      sender: null,
+      sequence: 1,
+      t,
+      language: "en-US",
+    });
+
+    expect(ensure_consent).toHaveBeenCalledWith([GUEST.email], ACCOUNT);
+  });
+
+  it("classifies the organizer before asking about a reply", async () => {
+    await send_reply({
+      event: make_event(),
+      organizer: HOST,
+      attendee: { email: GUEST.email },
+      response: "accepted",
+      t,
+      language: "en-US",
+    });
+
+    expect(classify).toHaveBeenCalledWith([HOST.email], {
+      require_resolved: true,
+    });
+    expect(classify.mock.invocationCallOrder[0]).toBeLessThan(
+      ensure_consent.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("classifies every guest before asking once for the batch", async () => {
+    const second = "second@example.com";
+
+    await invite([GUEST, { ...GUEST, email: second }]);
+
+    expect(classify).toHaveBeenCalledWith([GUEST.email, second], {
+      require_resolved: true,
+    });
+    expect(classify.mock.invocationCallOrder[0]).toBeLessThan(
+      ensure_consent.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("does not send a reply when the organizer cannot be classified", async () => {
+    classify.mockRejectedValue(new Error("lookup"));
+
+    const ok = await send_reply({
+      event: make_event(),
+      organizer: HOST,
+      attendee: { email: GUEST.email },
+      response: "accepted",
+      t,
+      language: "en-US",
+    });
+
+    expect(ok).toBe(false);
+    expect(ensure_consent).not.toHaveBeenCalled();
     expect(queue_email).not.toHaveBeenCalled();
   });
 });

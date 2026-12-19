@@ -23,7 +23,9 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 import { confirm_unconfirmed_keys } from "@/services/key_trust_consent";
 import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
+import { classify_recipients } from "@/services/recipient_classification";
 import { queue_email } from "@/services/send_queue";
+import { resolve_sending_address } from "@/services/sending_address";
 import { find_unconfirmed_recipients } from "@/services/unconfirmed_recipient_keys";
 import type {
   CalendarAttendee,
@@ -206,12 +208,30 @@ interface InviteConsent {
   post_quantum_grant?: PostQuantumGrant;
 }
 
+const UNCLASSIFIED: InviteConsent = {
+  proceed: false,
+  blocked_by: "errors.recipient_classification_unavailable",
+};
+
+async function classified(recipients: string[]): Promise<boolean> {
+  try {
+    await classify_recipients(recipients, { require_resolved: true });
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function post_quantum_grant_for(
   recipients: string[],
   sender?: InviteSender | null,
 ): Promise<InviteConsent> {
   try {
-    return await ensure_post_quantum_consent(recipients, sender?.email);
+    return await ensure_post_quantum_consent(
+      recipients,
+      await resolve_sending_address(sender?.email),
+    );
   } catch {
     return { proceed: false };
   }
@@ -231,6 +251,8 @@ async function send_one(
     sender_display_name === undefined
       ? undefined
       : header_safe(sender_display_name);
+
+  if (!(await classified([header_safe(to)]))) return false;
 
   if (!(await recipient_key_confirmed(header_safe(to), sender))) return false;
 
@@ -315,10 +337,10 @@ export async function send_invitations(
   const subject = t(subject_key, { title, range });
   const body = request_body(options);
   const result: InviteSendResult = { sent: 0, failed: 0 };
-  const consent = await post_quantum_grant_for(
-    guests.map((guest) => header_safe(guest.email)),
-    options.sender,
-  );
+  const addresses = guests.map((guest) => header_safe(guest.email));
+  const consent = (await classified(addresses))
+    ? await post_quantum_grant_for(addresses, options.sender)
+    : UNCLASSIFIED;
 
   if (!consent.proceed && !consent.blocked_by) {
     return { sent: 0, failed: guests.length };

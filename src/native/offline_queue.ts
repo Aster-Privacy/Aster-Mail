@@ -637,9 +637,11 @@ async function offline_post_quantum_grant(
     ensure_post_quantum_consent,
   } = await import("@/services/post_quantum_consent");
   const { carries_files } = await import("@/services/outgoing_files");
+  const { resolve_sending_address } =
+    await import("@/services/sending_address");
   const consent = await ensure_post_quantum_consent(
     internal,
-    email.sender_email,
+    await resolve_sending_address(email.sender_email),
     { has_attachments: carries_files(email) },
   );
 

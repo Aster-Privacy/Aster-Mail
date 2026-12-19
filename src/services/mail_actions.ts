@@ -691,9 +691,10 @@ async function dispatch_forward(
 
   if (forward_untrusted) return forward_untrusted;
 
+  const { resolve_sending_address } = await import("./sending_address");
   const consent = await ensure_post_quantum_consent(
     forward_recipients,
-    params.sender_email,
+    await resolve_sending_address(params.sender_email),
     {
       has_attachments: carries_files({
         body: full_body,
