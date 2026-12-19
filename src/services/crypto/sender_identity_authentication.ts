@@ -222,10 +222,7 @@ async function resolve_address_entry_keys(
         if (entry?.address_scoped !== true)
           return { value: none, failed: false };
 
-        if (
-          !is_address_identity_mode_enabled() &&
-          !verify_address_entry(peer, entry).valid
-        ) {
+        if (!verify_address_entry(peer, entry).valid) {
           return { value: none, failed: false };
         }
 
