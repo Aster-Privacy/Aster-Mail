@@ -185,7 +185,7 @@ export function CategoryTabs({
         const show_unread = !counts_pending && !show_new && unread_count > 0;
         const is_drop_target = drop_enabled && drop_target === key;
         const preview = show_new ? previews[key] : undefined;
-        const show_preview = !drop_enabled && !!preview;
+        const show_preview = !!preview;
 
         if (compact) {
           return (
@@ -210,6 +210,7 @@ export function CategoryTabs({
         const tab_button = (
           <button
             key={key}
+            aria-description={drop_enabled ? t("mail.drop_to_move_here") : undefined}
             aria-current={is_active ? "page" : undefined}
             className={`group relative flex h-12 min-w-0 max-w-[204px] shrink-0 items-center justify-start gap-2 overflow-hidden whitespace-nowrap px-3.5 text-[13px] font-medium outline-none transition-colors duration-150 ${
               is_active
@@ -255,7 +256,7 @@ export function CategoryTabs({
               />
               <span
                 className={`relative flex min-w-0 flex-1 flex-col items-start ${
-                  drop_enabled || show_preview ? "-translate-y-2" : ""
+                  show_preview ? "-translate-y-2" : ""
                 }`}
               >
                 <span className="flex h-5 w-full min-w-0 items-baseline gap-1.5">
@@ -276,11 +277,6 @@ export function CategoryTabs({
                     </span>
                   ) : null}
                 </span>
-                {drop_enabled ? (
-                  <span className="pointer-events-none absolute start-0 top-[23px] block h-[13px] w-full truncate text-start text-[11.5px] font-normal leading-[13px] text-brand">
-                    {t("mail.drop_to_move_here")}
-                  </span>
-                ) : null}
                 {show_preview ? (
                   <span className="pointer-events-none absolute start-0 top-[23px] block h-[13px] w-full truncate text-start text-[11.5px] font-normal leading-[13px] text-txt-muted">
                     {preview.subject

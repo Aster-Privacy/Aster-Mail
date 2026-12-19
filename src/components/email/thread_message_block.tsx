@@ -405,7 +405,7 @@ export function ThreadMessageBlock(
   return wrap_in_island(
     <div key="expanded" className="overflow-hidden">
       <div
-        className={`@container/msg-row group flex items-start gap-3 ps-4 pe-2 pt-3 pb-2 ${can_collapse ? "cursor-pointer select-none" : ""}`}
+        className={`@container/msg-row group flex items-start gap-3 ps-4 pe-2 pt-3 pb-3 ${can_collapse ? "cursor-pointer select-none" : ""}`}
         data-ripple={can_collapse ? "" : undefined}
         role={can_collapse ? "button" : undefined}
         tabIndex={can_collapse ? 0 : undefined}
@@ -506,14 +506,6 @@ export function ThreadMessageBlock(
                 unverified={sender_trust?.auth_state === "unverified"}
               />
             )}
-            {shown_address && shown_address !== name && (
-              <span
-                data-selectable
-                className={`text-xs text-txt-muted truncate max-w-full ${sender_trust ? "" : "hidden sm:inline"}`}
-              >
-                &lt;<bdi>{shown_address}</bdi>&gt;
-              </span>
-            )}
             {is_ghost_sender && (
               <Tooltip tip={t("common.ghost_mode_tooltip")}>
                 <EmailTag
@@ -527,11 +519,19 @@ export function ThreadMessageBlock(
               </Tooltip>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            {shown_address && shown_address !== name && (
+              <span
+                data-selectable
+                className={`min-w-0 max-w-full truncate text-xs leading-5 text-txt-muted ${sender_trust ? "" : "hidden sm:inline"}`}
+              >
+                <bdi>{shown_address}</bdi>
+              </span>
+            )}
             <Popover>
               <PopoverTrigger asChild>
                 <button
-                  className="group -ms-1.5 mt-0.5 flex min-w-0 max-w-full items-center gap-1 rounded-[var(--aster-radius-control)] px-1.5 py-0.5 text-start text-xs text-txt-muted transition-colors hover:bg-[var(--aster-island-hover)] hover:text-txt-primary data-[state=open]:bg-[var(--aster-island-hover)] data-[state=open]:text-txt-primary"
+                  className="group flex min-w-0 max-w-full items-center gap-1 rounded-full bg-[var(--aster-island-hover)] px-2 py-0.5 text-start text-xs text-txt-secondary transition-colors hover:bg-[var(--aster-island-hover)] hover:text-txt-primary data-[state=open]:bg-[var(--aster-island-hover)] data-[state=open]:text-txt-primary"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {recipient_labels.length > 0
@@ -586,7 +586,7 @@ export function ThreadMessageBlock(
           )}
         </div>
 
-        <div className="flex flex-shrink-0 items-center gap-0.5 -mt-1.5 -me-2 select-none">
+        <div className="flex flex-shrink-0 items-center gap-0.5 -mt-1.5 -me-0.5 select-none">
           <PriorityBadge
             class_name="me-1"
             priority={priority_from_headers(message.raw_headers)}

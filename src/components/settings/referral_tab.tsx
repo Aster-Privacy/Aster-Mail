@@ -1151,17 +1151,15 @@ export function ReferralTab() {
 
           <IslandDivider />
 
-          <div className="py-1">
-            <IslandRow
-              chevron={!is_sending_referral}
-              description={t("settings.referral_email_all_contacts_hint")}
-              disabled={is_sending_referral}
-              icon={<EnvelopeIcon className="h-[22px] w-[22px]" />}
-              label={t("settings.send_referral_to_contacts")}
-              on_press={handle_send_referral}
-              trailing={is_sending_referral ? <Spinner size="sm" /> : undefined}
-            />
-          </div>
+          <IslandRow
+            chevron={!is_sending_referral}
+            description={t("settings.referral_email_all_contacts_hint")}
+            disabled={is_sending_referral}
+            icon={<EnvelopeIcon className="h-[22px] w-[22px]" />}
+            label={t("settings.send_referral_to_contacts")}
+            on_press={handle_send_referral}
+            trailing={is_sending_referral ? <Spinner size="sm" /> : undefined}
+          />
         </IslandSection>
       )}
 

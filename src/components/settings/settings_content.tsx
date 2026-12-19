@@ -80,7 +80,6 @@ import {
   SETTINGS_PAGE_HEADER_CLASS,
   SETTINGS_PAGE_TITLE_CLASS,
   SETTINGS_SCROLL_CLASS,
-  SETTINGS_SCROLL_PADDING_CLASS,
   SETTINGS_SCROLL_STYLE,
   SETTINGS_SHELL_ROOT_CLASS,
   settings_nav_item_class,
@@ -695,7 +694,7 @@ function SettingsContentInner(props: SettingsContentProps) {
 
           <div
             ref={content_container_ref}
-            className={`${is_popup ? "p-4 md:p-6" : SETTINGS_SCROLL_PADDING_CLASS} ${SETTINGS_SCROLL_CLASS} ${show_mobile_nav ? "hidden md:flex" : "flex"}`}
+            className={`${is_popup ? "px-4 md:px-6" : "px-4 md:px-10 xl:px-16 2xl:px-24"} ${SETTINGS_SCROLL_CLASS} ${show_mobile_nav ? "hidden md:flex" : "flex"}`}
             style={SETTINGS_SCROLL_STYLE}
           >
             {is_suspended && (
@@ -734,7 +733,7 @@ function SettingsContentInner(props: SettingsContentProps) {
             )}
             <div
               key={section}
-              className={is_popup ? "w-full" : SETTINGS_COLUMN_CLASS}
+              className={is_popup ? "w-full py-4 md:py-6" : `${SETTINGS_COLUMN_CLASS} py-4 md:py-8`}
               style={
                 is_suspended
                   ? { opacity: 0.4, pointerEvents: "none" }

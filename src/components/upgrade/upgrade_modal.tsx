@@ -1056,7 +1056,7 @@ export function UpgradeModal() {
                   ))}
                 </div>
                 <button
-                  className="text-[13px] font-medium text-txt-secondary underline-offset-4 transition-colors hover:text-txt-primary hover:underline focus-visible:underline focus-visible:outline-none"
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium text-[var(--accent-color,#3b82f6)] underline-offset-4 transition-colors hover:bg-surf-hover active:bg-surf-tertiary focus-visible:underline focus-visible:outline-none"
                   type="button"
                   onClick={() =>
                     set_audience(
@@ -1064,6 +1064,9 @@ export function UpgradeModal() {
                     )
                   }
                 >
+                  {audience === "individual" && (
+                    <UsersIcon aria-hidden="true" className="h-4 w-4" />
+                  )}
                   {audience === "family"
                     ? t("settings.plan_picker_individual_link")
                     : t("settings.plan_picker_family_link")}
@@ -1208,7 +1211,7 @@ export function UpgradeModal() {
             <Button
               disabled={is_starting}
               size="sm"
-              variant="ghost"
+              variant="secondary"
               onClick={handle_buy_storage}
             >
               {t("settings.upgrade_buy_storage")}
@@ -1217,7 +1220,7 @@ export function UpgradeModal() {
             <Button
               disabled={is_starting}
               size="sm"
-              variant="ghost"
+              variant="secondary"
               onClick={handle_compare_plans}
             >
               {t("settings.compare_all_features")}
@@ -1228,7 +1231,7 @@ export function UpgradeModal() {
             <Button
               disabled={is_starting}
               size="sm"
-              variant="ghost"
+              variant="secondary"
               onClick={close_upgrade_modal}
             >
               {t("common.not_now")}
