@@ -726,6 +726,7 @@ async function attempt_ratchet_decrypt(
             sender_email,
             identity_key,
             sent_at,
+            !lane_plaintext,
           ).catch(() => "unverified" as const)
         : ("unverified" as const);
 
@@ -1584,6 +1585,48 @@ async function decrypt_ratchet_for_recipient(
   message_key = "",
   sent_at?: number,
 ): Promise<RatchetSessionPlaintext | null> {
+  const first_contact_key = { value: null as string | null };
+  const opened = await open_ratchet_for_recipient(
+    our_email,
+    account_email,
+    sender_email,
+    data,
+    sender_identity_key,
+    vault,
+    message_key,
+    sent_at,
+    first_contact_key,
+  );
+
+  if (
+    first_contact_key.value &&
+    opened?.sender_identity_key === first_contact_key.value &&
+    (await note_first_contact_identity(
+      sender_email.trim().toLowerCase(),
+      first_contact_key.value,
+    ))
+  ) {
+    await authenticate_sender_identity(
+      sender_email,
+      first_contact_key.value,
+      sent_at,
+    ).catch(() => "unverified" as const);
+  }
+
+  return opened;
+}
+
+async function open_ratchet_for_recipient(
+  our_email: string,
+  account_email: string,
+  sender_email: string,
+  data: RatchetRecipientData,
+  sender_identity_key: string,
+  vault: EncryptedVault,
+  message_key: string,
+  sent_at: number | undefined,
+  first_contact_key: { value: string | null },
+): Promise<RatchetSessionPlaintext | null> {
   const key_sets = receiver_key_sets(vault, our_email);
 
   if (key_sets.length === 0) {
@@ -1709,13 +1752,19 @@ async function decrypt_ratchet_for_recipient(
       (await note_first_contact_identity(
         sender_email.trim().toLowerCase(),
         sender_identity_key,
+        false,
       ));
+
+    if (first_contact && first_contact_noted) {
+      first_contact_key.value = sender_identity_key;
+    }
 
     identity_status = first_contact_noted
       ? await authenticate_sender_identity(
           sender_email,
           sender_identity_key,
           sent_at,
+          !first_contact,
         )
       : "unverified";
 

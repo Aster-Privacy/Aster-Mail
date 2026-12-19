@@ -132,6 +132,7 @@ type RememberOutcome = "stored" | "present" | "refused";
 async function remember_identity(
   peer: SenderPeer,
   identity_key: string,
+  persist: boolean,
 ): Promise<RememberOutcome> {
   const slot = peer.slot;
 
@@ -152,6 +153,7 @@ async function remember_identity(
       const remembered = history.state === "found" ? history.value : [];
 
       if (remembered.includes(identity_key)) return "present";
+      if (!persist) return "stored";
 
       await write_contact_entry(
         SENDER_HISTORY_PREFIX,
@@ -315,6 +317,7 @@ async function resolve_directory_status(
   sender_identity_key: string,
   refresh: boolean,
   received_at: number | null,
+  persist: boolean,
 ): Promise<SenderIdentityStatus> {
   if (refresh) forget_peer_lookups(peer.address);
 
@@ -326,7 +329,8 @@ async function resolve_directory_status(
 
   if (standing_confirms(standing)) {
     return (await owner_pin_admits(peer, sender_identity_key, standing)) &&
-      (await remember_identity(peer, sender_identity_key)) !== "refused"
+      (await remember_identity(peer, sender_identity_key, persist)) !==
+        "refused"
       ? "verified"
       : "unverified";
   }
@@ -568,6 +572,7 @@ export async function authenticate_sender_identity(
   sender_email: string,
   sender_identity_key: string,
   sent_at?: number,
+  persist = true,
 ): Promise<SenderIdentityStatus> {
   if (!sender_email || !sender_identity_key) return "unverified";
 
@@ -590,6 +595,7 @@ export async function authenticate_sender_identity(
     sender_identity_key,
     false,
     received_at,
+    persist,
   );
 
   if (status !== "verified" && claim_directory_refresh(peer.address)) {
@@ -598,6 +604,7 @@ export async function authenticate_sender_identity(
       sender_identity_key,
       true,
       received_at,
+      persist,
     );
   }
 
