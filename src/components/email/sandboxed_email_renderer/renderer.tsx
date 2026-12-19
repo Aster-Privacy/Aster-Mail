@@ -66,13 +66,12 @@ import {
   build_forced_dark_mode_css,
   FORCED_DARK_CANVAS,
   LINK_BUTTON_EXCLUDE,
-  LINK_BUTTON_HOVER_SELECTOR,
+  build_link_hover_css,
 } from "@/lib/email_body_styles";
 import {
   LINK_HOVER_VAR,
   LINK_INK_LAYER_ATTRIBUTE,
   LINK_INK_LAYER_CSS,
-  MEASURING_ATTRIBUTE,
   mark_link_buttons,
   repair_email_contrast,
 } from "@/lib/email_contrast_repair";
@@ -480,23 +479,8 @@ export function SandboxedEmailRenderer({
     ? `a${LINK_BUTTON_EXCLUDE}, a${LINK_BUTTON_EXCLUDE} * { text-decoration: underline !important; text-decoration-color: ${link_ink} !important; text-underline-offset: 2px; }`
     : "";
 
-  const LINK_MEDIA_EXCLUDE =
-    ":not(img):not(picture):not(svg):not(video):not(canvas)";
   const hover_paint = `var(${LINK_HOVER_VAR}, ${link_hover_paint})`;
-  const hover_link = `a${LINK_BUTTON_EXCLUDE}:where(:not([${MEASURING_ATTRIBUTE}])):hover`;
-  const link_hover_css = `a { transition: none; }
-${hover_link}, ${hover_link} *${LINK_MEDIA_EXCLUDE} {
-  color: ${hover_paint} !important;
-  text-decoration: underline !important;
-  text-decoration-color: ${hover_paint} !important;
-}
-${LINK_BUTTON_HOVER_SELECTOR} {
-  filter: brightness(1.08);
-}
-a:focus-visible {
-  outline: 2px solid ${link_ink} !important;
-  outline-offset: 1px;
-}`;
+  const link_hover_css = build_link_hover_css(hover_paint, link_ink);
 
   const quote_toggle_dark = force_dark_mode || auto_dark_active;
   const quote_toggle_surface = quote_toggle_dark

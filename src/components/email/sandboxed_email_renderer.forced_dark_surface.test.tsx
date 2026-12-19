@@ -82,7 +82,8 @@ const { resolve_backdrop_color } =
 const { contrast_ratio } = await import("@/lib/email_ink");
 const { LINK_INK_LAYER_ATTRIBUTE, LINK_INK_LAYER_CSS, MEASURING_ATTRIBUTE } =
   await import("@/lib/email_contrast_repair");
-const { FORCED_DARK_CANVAS } = await import("@/lib/email_body_styles");
+const { FORCED_DARK_CANVAS, PLAIN_LINK_HOVER_SELECTOR } =
+  await import("@/lib/email_body_styles");
 
 const NEWSLETTER =
   '<table width="600" bgcolor="#ffffff"><tr><td style="color:#222000">' +
@@ -170,8 +171,11 @@ describe("SandboxedEmailRenderer hover rule", () => {
     const srcdoc =
       container.querySelector("iframe")!.getAttribute("srcdoc") ?? "";
 
+    expect(PLAIN_LINK_HOVER_SELECTOR).toContain(
+      `:where(:not([${MEASURING_ATTRIBUTE}])):hover`,
+    );
     expect(srcdoc).toContain(
-      `\na:not([style*="background" i]):not([data-aster-link-button]):where(:not([${MEASURING_ATTRIBUTE}])):hover, a:not([style*="background" i]):not([data-aster-link-button]):where(:not([${MEASURING_ATTRIBUTE}])):hover *`,
+      `\n${PLAIN_LINK_HOVER_SELECTOR}, ${PLAIN_LINK_HOVER_SELECTOR} *`,
     );
     expect(srcdoc).not.toContain('\na:not([style*="background" i]):hover');
 
