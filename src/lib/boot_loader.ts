@@ -18,16 +18,31 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { TranslationKey } from "@/lib/i18n/types";
+
 const LOADER_ID = "initial-loader";
 const ROOT_ID = "root";
-const FALLBACK_ID = "initial-loader-fallback";
-const FALLBACK_VISIBLE_CLASS = "visible";
+const STATE_ATTRIBUTE = "data-boot-state";
+const FAILED_STATE = "failed";
 
-export interface BootLoaderLabels {
-  loading: string;
-  stuck: string;
-  reload: string;
-  clear_cache: string;
+export const BOOT_LOADER_TEXT_KEYS = {
+  loading: "common.loading",
+  stuck: "common.loading_stuck",
+  failed_title: "common.boot_failed_title",
+  failed_text: "common.boot_failed_text",
+  try_again: "common.try_again",
+  clear_cache: "common.boot_clear_cache",
+  privacy: "settings.inbox_footer_privacy",
+  terms: "settings.inbox_footer_terms",
+  legal: "settings.inbox_footer_legal",
+} as const satisfies Record<string, TranslationKey>;
+
+export type BootLoaderTextName = keyof typeof BOOT_LOADER_TEXT_KEYS;
+
+export type BootLoaderLabels = Record<BootLoaderTextName, string>;
+
+export function strip_trailing_ellipsis(text: string): string {
+  return text.replace(/(\.{3}|…)\s*$/, "");
 }
 
 function current_document(): Document | undefined {
@@ -42,14 +57,71 @@ export function boot_root_has_content(
   return !!root && root.childElementCount > 0;
 }
 
+let active_loaders = 0;
+let pending_frame: number | undefined;
+let pending_removal: number | undefined;
+
+export function hold_boot_loader(): () => void {
+  active_loaders++;
+  if (pending_removal !== undefined) {
+    window.clearTimeout(pending_removal);
+    pending_removal = undefined;
+    const loader = document.getElementById(LOADER_ID);
+
+    if (loader) {
+      loader.style.removeProperty("pointer-events");
+      loader.style.removeProperty("opacity");
+      loader.style.removeProperty("transition");
+    }
+  }
+
+  return () => {
+    active_loaders--;
+    dismiss_boot_loader();
+  };
+}
+
+export function dismiss_boot_loader(): void {
+  const loader = document.getElementById(LOADER_ID);
+
+  if (
+    !loader ||
+    active_loaders ||
+    pending_frame !== undefined ||
+    pending_removal !== undefined
+  ) {
+    return;
+  }
+
+  pending_frame = window.requestAnimationFrame(() => {
+    pending_frame = undefined;
+    if (active_loaders || !loader.isConnected || !boot_root_has_content()) {
+      return;
+    }
+    loader.style.pointerEvents = "none";
+    loader.style.transition = "opacity 0.12s ease-out";
+    loader.style.opacity = "0";
+    pending_removal = window.setTimeout(() => {
+      pending_removal = undefined;
+      loader.remove();
+    }, 120);
+  });
+}
+
+export function boot_loader_state(
+  doc: Document | undefined = current_document(),
+): string | null {
+  return doc?.getElementById(LOADER_ID)?.getAttribute(STATE_ATTRIBUTE) ?? null;
+}
+
 export function reveal_boot_fallback(
   doc: Document | undefined = current_document(),
 ): boolean {
-  if (!doc) return false;
-  const fallback = doc.getElementById(FALLBACK_ID);
+  const loader = doc?.getElementById(LOADER_ID);
 
-  if (!fallback || !doc.getElementById(LOADER_ID)) return false;
-  fallback.classList.add(FALLBACK_VISIBLE_CLASS);
+  if (!loader) return false;
+  loader.setAttribute(STATE_ATTRIBUTE, FAILED_STATE);
+  loader.setAttribute("aria-busy", "false");
 
   return true;
 }
@@ -83,25 +155,31 @@ export function when_boot_root_has_content(
   return () => observer.disconnect();
 }
 
-function set_text(doc: Document, id: string, text: string): void {
-  const el = doc.getElementById(id);
-
-  if (el && text) el.textContent = text;
+function is_label_name(name: string | null): name is BootLoaderTextName {
+  return (
+    !!name && Object.prototype.hasOwnProperty.call(BOOT_LOADER_TEXT_KEYS, name)
+  );
 }
 
 export function localize_boot_loader(
   labels: BootLoaderLabels,
   doc: Document | undefined = current_document(),
 ): void {
-  if (!doc) return;
-  const label = doc.getElementById("initial-loader-text");
-  const first = label?.firstChild;
+  const loader = doc?.getElementById(LOADER_ID);
 
-  if (first && first.nodeType === Node.TEXT_NODE && labels.loading) {
-    first.textContent = labels.loading;
-  }
+  if (!loader) return;
 
-  set_text(doc, "initial-loader-fallback-text", labels.stuck);
-  set_text(doc, "initial-loader-reload", labels.reload);
-  set_text(doc, "initial-loader-hard-reset", labels.clear_cache);
+  loader.querySelectorAll("[data-boot-text]").forEach((el) => {
+    const name = el.getAttribute("data-boot-text");
+
+    if (is_label_name(name) && labels[name]) el.textContent = labels[name];
+  });
+
+  loader.querySelectorAll("[data-boot-label]").forEach((el) => {
+    const name = el.getAttribute("data-boot-label");
+
+    if (is_label_name(name) && labels[name]) {
+      el.setAttribute("aria-label", labels[name]);
+    }
+  });
 }

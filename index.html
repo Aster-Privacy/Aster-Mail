@@ -26,10 +26,7 @@
     <style>
       html.light,
       html.light body {
-        background-color: #ffffff;
-      }
-      html.light #initial-loader {
-        background-color: var(--bg-secondary, #f5f5f5);
+        background-color: #f5f5f5;
       }
       @font-face {
         font-family: "Google Sans Flex";
@@ -63,145 +60,330 @@
       body {
         font-family: "Google Sans Flex", system-ui, sans-serif;
       }
-      #initial-loader {
+      #initial-loader,
+      .boot_screen {
         position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        inset: 0;
+        z-index: 10000;
         display: flex;
         align-items: center;
         justify-content: center;
         background-color: var(--bg-secondary, #0a0a0a);
-        z-index: 10000;
+        color: var(--text-primary, #f5f5f5);
+        --boot-text: var(--text-primary, #f5f5f5);
+        --boot-muted: var(--text-muted, #909090);
+        --boot-accent: var(--accent-color, #4f84ff);
+        --boot-surface: var(--bg-primary, #121212);
+        -webkit-font-smoothing: antialiased;
       }
-      #initial-loader-content {
+      html.light #initial-loader,
+      html.light .boot_screen {
+        background-color: var(--bg-secondary, #f5f5f5);
+        color: var(--text-primary, #111827);
+        --boot-text: var(--text-primary, #111827);
+        --boot-muted: var(--text-muted, #5c616d);
+        --boot-accent: var(--accent-color, #1b5cfc);
+        --boot-surface: var(--bg-primary, #ffffff);
+      }
+      .boot_sprite {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+      .boot_center {
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 24px;
+        gap: 40px;
+        animation: boot_in 200ms ease-out 300ms both;
       }
-      #initial-loader-content img {
-        height: 28px;
-        width: 112.56px;
+      .boot_lockup {
         display: block;
-        user-select: none;
-        -webkit-user-drag: none;
+        height: 36px;
+        width: calc(36px * 4.8452);
+        color: var(--boot-text);
       }
-      #initial-loader-spinner {
-        width: 24px !important;
-        height: 24px !important;
-        min-width: 24px !important;
-        min-height: 24px !important;
-        border: 2.5px solid var(--border-secondary, rgba(0, 0, 0, 0.08)) !important;
-        border-top-color: var(--text-tertiary, rgba(0, 0, 0, 0.5)) !important;
-        border-radius: 50% !important;
-        animation: initial-loader-spin 0.7s linear infinite !important;
-        flex-shrink: 0 !important;
-        box-sizing: border-box !important;
+      .boot_spinner {
+        display: block;
+        width: 36px;
+        height: 36px;
+        position: relative;
       }
-      @keyframes initial-loader-spin {
+      .boot_spinner svg {
+        position: absolute;
+        inset: -36px;
+        display: block;
+        overflow: visible;
+        width: 108px;
+        height: 108px;
+        transform: scale(0.3333333333);
+        transform-origin: center;
+        will-change: transform;
+        animation: boot_rotate 940ms linear infinite;
+      }
+      .boot_spinner circle {
+        fill: none;
+        stroke: var(--boot-accent);
+        shape-rendering: geometricPrecision;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-dasharray: 68 32;
+        animation: boot_sweep 1600ms ease-in-out infinite;
+      }
+      @keyframes boot_sweep {
+        0%, 100% { stroke-dasharray: 68 32; stroke-dashoffset: 0; }
+        50% { stroke-dasharray: 22 78; stroke-dashoffset: -23; }
+      }
+      .reduce-motion .boot_spinner circle,
+      [data-boot-hidden] .boot_spinner circle {
+        animation: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot_spinner circle { animation: none; }
+      }
+      @keyframes boot_rotate {
+        from { transform: rotate(0turn) scale(0.3333333333); }
+        to { transform: rotate(1turn) scale(0.3333333333); }
+      }
+      .reduce-motion .boot_spinner svg {
+        animation: none;
+      }
+      [data-boot-hidden] .boot_spinner svg {
+        animation-play-state: paused;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot_spinner svg { animation: none; }
+      }
+      @keyframes boot_in {
+        from {
+          opacity: 0;
+        }
         to {
-          transform: rotate(360deg);
+          opacity: 1;
         }
       }
-      #initial-loader-stack {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
+      .boot_below {
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        width: max-content;
+        max-width: min(420px, 86vw);
+        transform: translateX(-50%);
+        padding-top: 24px;
+        display: grid;
+        justify-items: center;
+        text-align: center;
       }
-      #initial-loader-text {
+      .boot_slow,
+      .boot_fail_title,
+      .boot_fail_text {
+        margin: 0;
+      }
+      .boot_slow,
+      .boot_fail {
+        grid-area: 1 / 1;
+      }
+      .boot_slow {
         font-size: 13px;
         line-height: 20px;
-        height: 20px;
-        font-weight: 500;
-        color: var(--text-tertiary, rgba(0, 0, 0, 0.5));
+        color: var(--boot-muted);
       }
-      #initial-loader-dots span {
-        opacity: 0;
-      }
-      #initial-loader-dots span:nth-child(1) {
-        animation: initial-loader-dot-one 1.6s steps(1, end) infinite;
-      }
-      #initial-loader-dots span:nth-child(2) {
-        animation: initial-loader-dot-two 1.6s steps(1, end) infinite;
-      }
-      #initial-loader-dots span:nth-child(3) {
-        animation: initial-loader-dot-three 1.6s steps(1, end) infinite;
-      }
-      #initial-loader-fallback {
+      .boot_fail {
         display: none;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        margin-top: 4px;
-        opacity: 0;
-        transition: opacity 0.3s ease-in;
+        justify-items: center;
+        gap: 2px;
       }
-      #initial-loader-fallback.visible {
-        display: flex;
-        opacity: 1;
+      [data-boot-state="failed"] .boot_fail {
+        display: grid;
       }
-      #initial-loader-fallback-text {
+      .boot_fail_title {
+        font-size: 15px;
+        line-height: 22px;
+        font-weight: 600;
+        color: var(--boot-text);
+      }
+      .boot_fail_text {
         font-size: 13px;
-        color: rgba(0, 0, 0, 0.45);
+        line-height: 20px;
+        color: var(--boot-muted);
       }
-      html.dark #initial-loader-fallback-text {
-        color: rgba(255, 255, 255, 0.5);
-      }
-      #initial-loader-fallback-actions {
-        display: flex;
-        gap: 8px;
-      }
-      .initial-loader-btn {
+      .boot_retry {
+        --aster-primary-top: color-mix(in srgb, var(--boot-accent) 90%, white);
+        --aster-primary-bottom: var(--boot-accent);
+        --aster-primary-border: color-mix(in srgb, var(--boot-accent) 82%, black);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        height: 32px;
+        margin: 0;
+        padding: 0 14px;
+        border: 1px solid var(--aster-primary-border);
+        border-radius: var(--aster-radius-control, 16px);
+        background: linear-gradient(
+          to bottom,
+          var(--aster-primary-top),
+          var(--aster-primary-bottom)
+        );
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.18),
+          0 1px 2px rgba(0, 0, 0, 0.3);
+        color: var(--accent-fg, #ffffff);
         font-family: inherit;
         font-size: 13px;
         font-weight: 500;
-        padding: 6px 12px;
+        text-decoration: none;
+        cursor: pointer;
+        filter: none;
+      }
+      .boot_retry:hover {
+        filter: brightness(1.05);
+      }
+      .boot_retry:active {
+        filter: brightness(0.94);
+        box-shadow: none;
+      }
+      .boot_retry:focus-visible {
+        outline: 2px solid var(--boot-accent);
+        outline-offset: 2px;
+      }
+      .boot_below .boot_retry {
+        grid-area: 2 / 1;
+        margin-top: 20px;
+      }
+      .boot_clear {
+        grid-area: 3 / 1;
+        justify-self: center;
+        margin: 12px 0 0;
+        padding: 4px 8px;
+        border: 0;
         border-radius: 8px;
-        border: 1px solid rgba(0, 0, 0, 0.1);
-        background: rgba(0, 0, 0, 0.03);
-        color: rgba(0, 0, 0, 0.75);
+        background: none;
+        color: var(--boot-muted);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
         cursor: pointer;
       }
-      html.dark .initial-loader-btn {
-        border-color: rgba(255, 255, 255, 0.12);
-        background: rgba(255, 255, 255, 0.06);
-        color: rgba(255, 255, 255, 0.85);
+      .boot_clear:hover {
+        color: var(--boot-text);
       }
-      .initial-loader-btn:hover {
-        background: rgba(0, 0, 0, 0.06);
+      .boot_clear:focus-visible {
+        outline: 2px solid var(--boot-accent);
+        outline-offset: 2px;
       }
-      html.dark .initial-loader-btn:hover {
-        background: rgba(255, 255, 255, 0.1);
+      .boot_slow,
+      .boot_fail,
+      .boot_clear,
+      .boot_below .boot_retry {
+        visibility: hidden;
+        opacity: 0;
+        transition:
+          opacity 240ms ease-out,
+          visibility 0s linear 240ms,
+          filter 0.12s ease,
+          box-shadow 0.12s ease;
       }
-      @keyframes initial-loader-dot-one {
-        0% {
-          opacity: 0;
+      [data-boot-state="slow"] .boot_slow,
+      [data-boot-state="stalled"] .boot_slow,
+      [data-boot-state="stalled"] .boot_below .boot_retry,
+      [data-boot-state="stalled"] .boot_clear,
+      [data-boot-state="failed"] .boot_fail,
+      [data-boot-state="failed"] .boot_clear,
+      [data-boot-state="failed"] .boot_below .boot_retry {
+        visibility: visible;
+        opacity: 1;
+        transition:
+          opacity 240ms ease-out,
+          filter 0.12s ease,
+          box-shadow 0.12s ease;
+      }
+      [data-boot-state="failed"] .boot_center {
+        animation: none;
+      }
+      [data-boot-state="failed"] .boot_spinner {
+        display: none;
+      }
+      [data-boot-state="failed"] .boot_below .boot_retry {
+        margin-top: 24px;
+      }
+      [data-boot-state="failed"] .boot_slow {
+        display: none;
+      }
+      .boot_footer {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        box-sizing: border-box;
+        padding: 0 24px;
+        animation: boot_in 200ms ease-out 300ms both;
+      }
+      .boot_legal {
+        width: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 12px;
+        line-height: 20px;
+        color: var(--boot-muted);
+      }
+      .boot_legal a:first-child {
+        justify-self: end;
+      }
+      .boot_legal a:last-child {
+        justify-self: start;
+      }
+      .boot_legal a {
+        overflow-wrap: anywhere;
+        border-radius: 6px;
+        color: var(--boot-muted);
+        text-decoration: none;
+        transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .boot_legal a:hover {
+        color: var(--boot-text);
+      }
+      .boot_legal a:focus-visible {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        box-shadow:
+          0 0 0 2px var(--boot-surface),
+          0 0 0 4px var(--boot-accent);
+      }
+      .boot_legal span {
+        opacity: 0.6;
+      }
+      [data-boot-shell="native"] .boot_footer {
+        display: none;
+      }
+      @media (max-width: 600px) {
+        .boot_center {
+          gap: 32px;
         }
-        25%,
-        100% {
-          opacity: 1;
+        .boot_lockup {
+          height: 28px;
+          width: calc(28px * 4.8452);
         }
       }
-      @keyframes initial-loader-dot-two {
-        0% {
-          opacity: 0;
-        }
-        50%,
-        100% {
-          opacity: 1;
+      @media (prefers-reduced-motion: reduce) {
+        .boot_spinner {
+          animation: none !important;
         }
       }
-      @keyframes initial-loader-dot-three {
-        0% {
-          opacity: 0;
-        }
-        75%,
-        100% {
-          opacity: 1;
-        }
+      .reduce-motion .boot_spinner {
+        animation: none !important;
+      }
+      [data-boot-hidden] .boot_spinner {
+        animation-play-state: paused !important;
       }
       @font-face {
         font-family: "OpenDyslexic";
@@ -232,16 +414,6 @@
       href="/fonts/GoogleSansFlex-500.woff2"
       crossorigin
     />
-    <link
-      rel="preload"
-      as="image"
-      imagesrcset="
-        /text_logo_28.webp 1x,
-        /text_logo_56.webp 2x,
-        /text_logo_84.webp 3x
-      "
-      fetchpriority="high"
-    />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -255,54 +427,73 @@
     />
   </head>
   <body>
-    <div id="initial-loader">
-      <div id="initial-loader-content">
-        <img
-          alt="Aster"
-          draggable="false"
-          height="84"
-          src="/text_logo_84.webp"
-          srcset="
-            /text_logo_28.webp 1x,
-            /text_logo_56.webp 2x,
-            /text_logo_84.webp 3x
-          "
-          width="338"
-        />
-        <div id="initial-loader-stack">
-          <div id="initial-loader-spinner"></div>
-          <div id="initial-loader-text">
-            Loading<span id="initial-loader-dots"
-              ><span>.</span><span>.</span><span>.</span></span
-            >
-          </div>
+    <svg class="boot_sprite" aria-hidden="true" focusable="false"><defs><linearGradient id="boot_gr" gradientUnits="userSpaceOnUse" x1="686.1115" y1="567.9031" x2="686.1115" y2="213.8947"><stop offset="0" stop-color="#1E3A8E"/><stop offset="1" stop-color="#1F54DD"/></linearGradient><linearGradient id="boot_gl" gradientUnits="userSpaceOnUse" x1="313.888" y1="567.9031" x2="313.888" y2="213.8947"><stop offset="0" stop-color="#1D3B8C"/><stop offset="1" stop-color="#1F54DD"/></linearGradient><linearGradient id="boot_gh" gradientUnits="userSpaceOnUse" x1="481.2323" y1="417.533" x2="481.2323" y2="560.0357"><stop offset="0" stop-color="#1B5BFD"/><stop offset="1" stop-color="#7199FF"/></linearGradient><linearGradient id="boot_gb" gradientUnits="userSpaceOnUse" x1="500.0202" y1="797.6559" x2="500.0202" y2="503.6865"><stop offset="0" stop-color="#1F54DD"/><stop offset="1" stop-color="#1B5CFC"/></linearGradient><linearGradient id="boot_gc" gradientUnits="userSpaceOnUse" x1="500.0001" y1="368.9988" x2="500.0001" y2="565.2336"><stop offset="0" stop-color="#1B5CFC"/><stop offset="1" stop-color="#1F54DD"/></linearGradient></defs><symbol id="boot_lockup" viewBox="0 0 2316 478"><svg x="0" y="20" width="478" height="438" viewBox="183.7 211 632.6 587" preserveAspectRatio="xMidYMid meet"><path fill="url(#boot_gr)" d="M745.3,543.4l70.9-84v-67.4V249.4h0c0.1-10.1-3.3-20.3-10.2-28c-13.6-15.2-35.6-15.2-49.2,0L607,357.3v0l-51,46.2l122.1,157.7C701.2,570.1,728.1,563.9,745.3,543.4z"/><path fill="url(#boot_gl)" d="M183.8,392.1v67.4l70.9,84c12.2,14.4,29.1,21.8,46.1,21.8c7.1,0,14.2-1.3,21-3.9L444,403.5l-51-46.2L243.1,221.3c-13.6-15.2-35.6-15.2-49.2,0c-6.9,7.7-10.3,17.9-10.2,28h0V392.1z"/><path fill="url(#boot_gh)" d="M339.4,550.9l151.9-128.3c5.1-4.3,12.2-4.3,17.3,0l128.9,108.8L520.5,428.8l-2.2-2.8l0,0c-5.1-5.7-11.7-8.5-18.3-8.5s-13.2,2.8-18.3,8.5l0,0l-2.2,2.8L324.9,560C330,557.8,334.9,554.7,339.4,550.9z"/><path fill="url(#boot_gb)" d="M816.2,518.8l-70.9,84c-21.8,25.9-59.1,29.2-84.7,7.5L508.7,481.9c-5.1-4.3-12.2-4.3-17.3,0L339.4,610.2c-11.4,9.6-25,14.3-38.6,14.3c-17,0-34-7.4-46.1-21.8l-70.9-84v168.8v2.4c0,55.2,39.8,99.9,89,99.9c1.5,0.1,2.9,0.1,4.3,0h445.8c1.5,0.1,2.9,0.1,4.3,0h0c49.1,0,89-44.7,89-99.9V584.4l0,0V518.8z"/><path fill="url(#boot_gc)" d="M816.3,383.7L709.5,510c-4.9,5.8-13.2,6.5-19,1.7L538.6,383.4c-22.7-19.2-54.5-19.2-77.2,0L309.5,511.7c-5.8,4.9-14.1,4.1-19-1.7L183.7,383.6v75.7l71,84.1c12.2,14.4,29.1,21.8,46.1,21.8c13.6,0,27.2-4.7,38.6-14.3l151.9-128.3c5.1-4.3,12.2-4.3,17.3,0l151.9,128.3c25.7,21.7,62.9,18.4,84.7-7.5l71-84V383.7z"/></svg><g fill="currentColor"><path d="M741.8 90.5L741 91.5L741 92.2L739 96.5L738.8 98L738.2 98.5L737.8 100.5L737.2 101L736.8 103L736.2 103.5L735.8 105.5L735 106.8L735 107.5L732 114.2L732 115L728 124.5L728 125.2L727 127L727 127.8L726 129.5L726 130.2L725 132L725 132.8L724.2 134L723.8 136L723.2 136.5L722.8 138.5L722.2 139L721.8 141L721 142.2L721 143L720 144.8L720 145.5L717 152.2L717 153L713 162.5L713 163.2L710 170L710 170.8L706 180.2L706 181L703 187.8L703 188.5L702.2 189.8L701.8 191.8L701.2 192.2L700.8 194.2L700.2 194.8L699.8 196.8L699 198L699 198.8L696 205.5L696 206.2L694.2 210L693.8 212L693.2 212.5L692.8 214.5L691 218.2L691 219L688 225.8L687.8 227.2L687.2 227.8L686.8 229.8L686.2 230.2L685.8 232.2L685.2 232.8L684.8 234.8L684 236L684 236.8L681 243.5L681 244.2L680.2 245.5L679.8 247.5L679.2 248L678.8 250L678.2 250.5L677.8 252.5L677 253.8L677 254.5L674 261.2L674 262L670 271.5L670 272.2L667 279L667 279.8L666.2 281L665.8 283L665.2 283.5L664.8 285.5L664.2 286L663.8 288L663 289.2L663 290L662 291.8L662 292.5L659 299.2L659 300L655 309.5L655 310.2L652 317L652 317.8L648 327.2L648 328L647 329.8L647 330.5L645 334.8L645 335.5L643.2 339.2L642.8 341.2L642.2 341.8L641.8 343.8L641 345L641 345.8L640 347.5L640 348.2L639 350L639 350.8L638 352.5L638 353.2L636.2 357L635.8 359L635.2 359.5L634.8 361.5L633 365.2L633 366L630.2 372.2L630.8 372.8L674.5 372.8L675.8 370.2L676 368.8L676.5 368.2L676.8 366.8L677.8 365L677.8 364.2L679.8 359.8L679.8 359L681.8 354.5L681.8 353.8L682.8 352L683.8 348.5L684.8 346.8L685.8 343.2L686.8 341.5L686.8 340.8L688.8 336.2L688.8 335.5L690.8 331L690.8 330.2L692.8 325.8L692.8 325L693.8 323.2L694 321.8L694.5 321.2L694.8 319.8L695.8 318L696 316.5L696.5 316L696.8 314.5L697.8 312.8L697.8 312L699.8 307.5L699.8 306.8L700.5 305.5L701 303.5L702.2 301.8L819.5 301.8L820.2 302.2L821 303.8L821 304.5L823 309L823 309.8L825 314.2L825 315L826 316.8L826.2 318.2L826.8 318.8L827 320.2L828 322L828.2 323.5L828.8 324L829 325.5L830 327.2L830.2 328.8L830.8 329.2L831 330.8L832 332.5L832.2 334L832.8 334.5L833 336L834 337.8L834 338.5L836 343L836 343.8L838 348.2L838 349L840 353.5L840 354.2L842 358.8L842 359.5L843 361.2L844 364.8L845 366.5L846 370L847.5 372.8L892.8 372.8L893 371.8L892 370L891.8 368.5L890.8 366.8L890.8 366L888.8 361.8L888.8 361L888 359.8L887.5 357.8L887 357.2L886.5 355.2L886 354.8L885.5 352.8L884.8 351.5L884.8 350.8L881.8 344L881.8 343.2L881 342L880.5 340L880 339.5L879.5 337.5L879 337L878.8 335.5L877.8 333.8L877.8 333L875.8 328.8L875.8 328L871.8 318.5L871.8 317.8L868.8 311L868.5 309.5L868 309L867.5 307L867 306.5L866.5 304.5L865.8 303.2L865.8 302.5L862.8 295.8L862.8 295L862 293.8L861.5 291.8L861 291.2L860.5 289.2L859.8 288L859.8 287.2L858.8 285.5L858.8 284.8L856.8 280.5L856.8 279.8L852.8 270.2L852.8 269.5L849.8 262.8L849.8 262L849 260.8L848.5 258.8L848 258.2L847.5 256.2L846.8 255L846.8 254.2L843.8 247.5L843.8 246.8L843 245.5L842.5 243.5L842 243L841.5 241L839.8 237.2L839.8 236.5L838.8 234.8L838.8 234L837.8 232.2L837.8 231.5L833.8 222L833.8 221.2L830.8 214.5L830.8 213.8L830 212.5L829.5 210.5L829 210L828.5 208L827.8 206.8L827.8 206L826.8 204.2L826.8 203.5L824.8 199.2L824.8 198.5L823 194.8L822.5 192.8L822 192.2L821.5 190.2L820.8 189L820.8 188.2L817.8 181.5L817.8 180.8L817 179.5L816.5 177.5L816 177L815.5 175L814.8 173.8L814.8 173L811.8 166.2L811.8 165.5L810 161.8L809.5 159.8L809 159.2L808.8 157.8L805.8 151L805.8 150.2L804 146.5L803.5 144.5L803 144L802.5 142L801.8 140.8L801.8 140L800.8 138.2L800.8 137.5L799.8 135.8L799.8 135L798.8 133.2L798.8 132.5L797 128.8L796.5 126.8L796 126.2L795.8 124.8L794.8 123L794.8 122.2L793.8 120.5L793.8 119.8L792.8 118L792.8 117.2L792 116L791.5 114L791 113.5L790.5 111.5L790 111L789.5 109L788.8 107.8L788.8 107L787.8 105.2L787.8 104.5L786.8 102.8L786.8 102L785.8 100.2L785.5 98.8L785 98.2L782.5 91.2L781.5 90.2L742.2 90.2ZM761 147.5L762 148.5L762 149.2L762.8 150.8L764.2 156L764.8 156.5L765 158L766 159.8L766 160.5L768 165L768 165.8L770 170.2L770 171L772 175.5L772 176.2L774 180.8L774 181.5L776 186L776 186.8L777 188.5L777.2 190L777.8 190.5L778 192L779 193.8L779.2 195.2L779.8 195.8L780 197.2L781.8 201L782 202.5L783 204.2L783 205L785 209.5L785 210.2L787 214.8L787 215.5L789 220L789 220.8L791 225.2L791 226L792 227.8L792.2 229.2L792.8 229.8L793 231.2L794 233L794.2 234.5L794.8 235L795 236.5L796 238.2L796.2 239.8L796.8 240.2L797 241.8L798 243.5L799 247L800 248.8L800 249.5L802 254L802 254.8L804 259.2L804 260L806 264.5L806 265.2L807 267L807 267.5L806 268.2L716 268.2L715 267.5L719 256.5L719.5 256L719.8 254.5L720.8 252.8L721 251.2L721.5 250.8L721.8 249.2L722.8 247.5L723 246L723.5 245.5L723.8 244L724.8 242.2L725 240.8L725.5 240.2L726 238.2L726.8 237L726.8 236.2L728.8 231.8L728.8 231L729.8 229.2L730.8 225.8L731.8 224L732.8 220.5L733.8 218.8L733.8 218L735.8 213.5L735.8 212.8L737.8 208.2L737.8 207.5L738.8 205.8L739.8 202.2L740.8 200.5L741.8 197L742.8 195.2L743 193.8L743.5 193.2L744 191.2L744.8 190L744.8 189.2L746.8 184.8L746.8 184L748.8 179.5L748.8 178.8L749.8 177L750.8 173.5L751.8 171.8L751.8 171L752.5 169.8L753 167.8L753.8 166.5L753.8 165.8L755.8 161.2L755.8 160.5L757.8 156L757.8 155.2L758.8 153.2L758.8 152.2L759.5 151L760 148.8Z"/><path d="M963.2 163L960.2 163.8L955.8 164.2L953.8 165L952.2 165L949.8 166L948.5 166L947 166.8L945.2 167L943.2 168L941.8 168.2L940.5 169L939.8 169L933.2 172L928 175L919.8 181L914.8 185.8L911 190.2L908 194.8L905 201L904.8 202.2L904 203.5L903.8 205.2L903.2 206L902.8 209.2L902 211.5L901.5 219.8L901.2 220L901.5 226.2L902 228.8L902 231.2L904.2 240L906 244.2L908.2 248.5L913.8 256L918.2 260.5L922 263.5L930.2 268.8L943 274.8L943.8 274.8L945 275.5L949.8 277L951 277.8L952 277.8L954 278.8L955 278.8L959.5 280.5L961.5 280.8L963 281.5L965 281.8L967.5 282.8L968.8 282.8L975.2 284.8L976.5 284.8L978.2 285.5L980.5 285.8L983 286.8L984 286.8L986.5 287.8L987.5 287.8L990 288.8L990.8 288.8L993 289.8L994 289.8L996 290.8L997 290.8L998.8 291.8L1000.2 292L1000.8 292.5L1002 292.8L1003.8 293.8L1004.5 293.8L1005.5 294.5L1008.5 295.8L1013 298.8L1016 301.8L1018.8 306L1020 309.2L1020 310.5L1020.8 312.8L1021 320.5L1020 325L1019 327.5L1016.8 331.2L1013.2 335L1009.2 338L1008.8 338L1007.5 339L1005 340L1003.5 341L1002.8 341L1001 342L1000 342L997.8 343L996.5 343L993.5 344L991.5 344L989.8 344.5L985.2 344.8L985 345L976.5 345L976.2 344.8L973 344.8L969 344L967 344L963.5 343L961.2 342.8L953.8 340L946.5 336L941.5 332L935.8 325.8L930 318L924.2 309L923 309L916.2 312.8L913.2 314L910 316L907.5 317L904.2 319L894 324L893.2 324.8L893.2 325.5L899 335.2L903 341.2L908.5 348.5L912 352.5L916 356.5L922.2 361.5L928.5 365.5L932.8 367.8L935.5 368.8L936.5 369.5L937.8 369.8L939.5 370.8L941 371L942.2 371.8L952 374.5L954.8 374.8L958.8 375.8L961 375.8L967 376.8L972.2 376.8L972.5 377L992.8 376.8L998.5 375.8L1002.2 375.5L1004.5 374.8L1006.2 374.8L1009.2 373.8L1010.5 373.8L1013 372.8L1014 372.8L1020.5 370.5L1021.8 369.8L1023 369.5L1024 368.8L1025.2 368.5L1032.8 364.5L1039.2 360L1044.2 355.8L1048 351.8L1052.8 345.2L1056.8 337.2L1056.8 336.5L1058.8 331L1059 328.5L1059.8 326.2L1059.8 324L1060.5 319.2L1060.5 310.5L1059.8 305.5L1059.8 303.2L1059 300.8L1058.5 297.2L1058 296.5L1056.8 291.8L1053.8 285.5L1049 278.8L1044.2 274L1037.5 269L1031 265.2L1030 265L1026.5 263L1025.2 262.8L1024.2 262L1023.5 262L1022.5 261.2L1021.2 261L1019.5 260L1018 259.8L1017.5 259.2L1016 259L1014.8 258.2L1012.5 257.8L1011.2 257L1010.2 257L1008 256L1007.2 256L1004.8 255L1003.8 255L1002.2 254.2L1000.2 254L998.8 253.2L996.5 253L990 251L988.8 251L986 250L984.8 250L982 249L980 248.8L979.2 248.2L977.2 248L963.8 243.8L963.2 243.2L961.8 243L960 242L959.2 242L954.8 240L949.5 237L944.8 232.5L942 228L940.8 223.8L940.8 221L940.5 220.8L940.5 217.8L941 214.2L943 209.5L944.8 207L948.5 203.2L951.5 201L955.5 198.8L960.8 196.8L961.8 196.8L964.5 195.8L966 195.8L970.8 194.8L979.2 194.5L979.5 194.8L987.5 195L995.8 196.8L1003.5 200L1010 204.2L1015.8 209.8L1020 214.8L1025.8 222.5L1026.5 222.5L1028.5 221L1031 219.8L1053.8 205.8L1054.5 205L1054.5 204L1045.5 192L1039.8 185.2L1034.5 180L1031.2 177.2L1025.5 173.2L1017.5 169L1013.2 167.2L1011 166.8L1009.8 166L1008.8 166L1006.2 165L1005 165L1002 164L1000.2 164L996 163L993.2 163L988.2 162.2L981.5 162.2L981.2 162L971.2 162.2L966 163Z"/><path d="M1091.5 114.8L1090.8 115.5L1090.8 165.8L1090 166.5L1059 166.5L1058.2 167.5L1058.2 199.2L1059 200.2L1090 200.2L1090.8 201L1090.8 323.2L1091 323.5L1091 328.8L1092 334.2L1092 336.2L1093 339.5L1093 340.8L1094 343.2L1094 344.2L1097.2 352.2L1102.2 359.8L1107 364.5L1111 367.5L1116.2 370.8L1122.5 373.5L1130 375.8L1131.5 375.8L1136 376.8L1150.5 377L1150.8 376.8L1154.8 376.8L1159.5 375.8L1161.2 375.8L1164.5 374.8L1166.5 374.5L1168.2 373.8L1169.5 373.8L1175.2 371.8L1176.2 371.8L1179 370.8L1179.5 370.2L1179.5 338.5L1179 338L1177.5 338L1175.2 339L1174.2 339L1169 340.8L1167 341L1164 342L1162.2 342L1158.5 342.8L1151 342.8L1148 342L1146.5 342L1141.5 340L1136.8 336.2L1134.8 333.5L1133.8 331.5L1132 326.2L1131 319.2L1131 201L1131.8 200.2L1179.5 200.2L1180.2 199.2L1180.2 167.5L1179.5 166.5L1131.8 166.5L1131 165.8L1131 115.5L1130.8 115L1130.2 114.8Z"/><path d="M1280.5 163L1276.2 164L1274.2 164L1271 165L1269.8 165L1268 165.8L1265.8 166L1263.5 167L1262.5 167L1261 167.8L1259.5 168L1258.2 168.8L1253.8 170.2L1252.8 171L1252 171L1251 171.8L1245.5 174.2L1237.5 179L1229.8 184.8L1221.2 192.2L1213.5 200.8L1207 209.5L1202.2 217.5L1202 218.5L1200 222L1199.8 223.2L1199 224.2L1199 225L1198.2 226L1197.8 228L1197.2 228.5L1197 230L1196.2 231.2L1194 238.5L1194 239.8L1193 242.5L1192.8 245.2L1192 247.2L1192 249.5L1191 254L1191 257.2L1190.2 263L1190.2 276.2L1190.8 279.2L1191 285.2L1192 290L1192 292L1193 295.2L1193.2 297.8L1194 299.5L1194.2 301.8L1194.8 302.5L1195 304.2L1195.8 305.8L1196.2 308L1197 309.2L1197.2 310.8L1198 312L1198 312.8L1198.8 313.8L1199 315L1202.2 321.8L1208 331.2L1214.2 339.5L1225 350.5L1233.8 357.5L1241.2 362.5L1251.2 367.8L1260.8 371.5L1262.5 371.8L1268.2 373.8L1269.5 373.8L1272.5 374.8L1274.2 374.8L1278 375.8L1280 375.8L1285.8 376.8L1290.5 376.8L1290.8 377L1305 377L1305.2 376.8L1313.2 376.5L1315 376L1319.2 375.8L1321.8 375L1324.8 374.8L1336 371.8L1338 370.8L1338.8 370.8L1340 370L1342 369.5L1343 368.8L1343.8 368.8L1355.5 362.5L1365.2 355.5L1373.5 347.8L1380.8 339L1387.5 329L1392.5 320L1392.5 319.2L1385.5 316L1378 312L1373.2 310L1364.2 305.2L1361.5 304.2L1354 315.2L1350 320.2L1345.5 325L1341 329L1337 332L1330.2 336L1327.5 337L1326.5 337.8L1316.5 341L1315.2 341L1311.5 342L1309 342L1303.8 342.8L1293.8 342.8L1289.2 342L1287 342L1283.5 341L1282 341L1274.8 338.8L1273.5 338L1272.8 338L1262.5 332.8L1253 325.8L1244.8 317.5L1239 309.8L1233.8 299.5L1233.8 298.8L1233 297.5L1230.8 290.2L1230.8 289L1230 286.8L1229.8 283.5L1229 280.5L1229.2 279.8L1230 279.2L1396.5 279.2L1397.2 278.8L1397.2 255L1396.8 251.2L1396.8 247.8L1395.8 242.8L1395.8 240.5L1394.8 237.2L1394.5 234.8L1393.8 233L1393.5 230.8L1393 230L1392.8 228.2L1391 224L1390.8 222.5L1385.5 211.2L1382.5 206.2L1378.8 200.8L1373 193.8L1365.5 186.2L1356.2 179L1348.5 174.2L1347.5 174L1342 171L1340.8 170.8L1340.2 170.2L1339 170L1337.2 169L1324 165L1312.8 163L1309.8 163L1304.2 162.2L1294.5 162L1294.2 162.2L1288.5 162.2L1283.2 163ZM1230.8 249.5L1233 242L1233.8 240.8L1233.8 240L1234.5 239L1236 235L1239.8 228.5L1245.8 220.5L1253.5 212.8L1257.2 209.8L1264.5 205L1271.2 201.8L1272 201.8L1273.8 200.8L1274.8 200.8L1276.8 199.8L1277.8 199.8L1279.5 199L1282 198.8L1285.5 197.8L1288 197.8L1293.8 197L1299.8 197L1300 197.2L1309.8 198L1312.2 198.8L1313.8 198.8L1315.5 199.5L1317.5 199.8L1319.8 200.8L1320.8 200.8L1322 201.5L1324 202L1325 202.8L1325.8 202.8L1330.5 205.2L1334.5 207.8L1338.8 211L1346 218.2L1349.8 223.2L1352 227L1354.8 233L1356.8 239.5L1357 242L1357.8 244.5L1358 249.8L1358.2 250L1357.5 251L1231.2 251L1230.8 250.5Z"/><path d="M1536 165L1533.8 164.2L1531 164L1527 163L1525 163L1521 162.2L1515.2 162L1504.5 163.2L1503.5 163.8L1500.5 164.2L1493 167L1488.2 169.2L1483.5 172L1475.2 178.2L1470 183.5L1466.5 187.8L1461 195.8L1461 196.2L1459.5 198L1459 197.5L1459 167.2L1458.5 166.5L1421.2 166.5L1420.8 167.2L1420.8 372.5L1421.2 372.8L1460.8 372.8L1461 372.5L1461 260L1461.2 259.8L1461.2 254.8L1461.5 254.5L1462 247.2L1462.5 246L1463 242.2L1463.8 240.5L1463.8 239.2L1464.5 237.8L1465 235.5L1469 226.8L1471.8 222.5L1475.8 217.5L1479.5 213.8L1485 209.2L1488.8 206.8L1489.2 206.8L1490.5 205.8L1491 205.8L1494 204L1495.2 203.8L1497 202.8L1498 202.8L1500 201.8L1501.2 201.8L1504 200.8L1512.2 199.8L1519.5 200L1523.5 200.8L1525.8 200.8L1528.2 201.5L1532 202L1535.2 203L1536.2 202.8L1536.5 202.2L1536.5 165.5Z"/><path d="M1635.8 91.5L1635.8 372L1636.2 372.8L1677.5 372.8L1677.8 372.2L1677.8 166.8L1677.5 166.5L1677.5 162.5L1678.2 161.5L1679.8 164.2L1681.2 168.5L1681.8 169L1683.2 173.2L1683.8 173.8L1685.2 178L1685.8 178.5L1687.2 182.8L1687.8 183.2L1689.2 187.5L1689.8 188L1691.2 192.2L1691.8 192.8L1692 194L1693 195.8L1693.2 197L1693.8 197.5L1695.2 201.8L1695.8 202.2L1697.2 206.5L1697.8 207L1699.2 211.2L1699.8 211.8L1701.2 216L1701.8 216.5L1703.2 220.8L1703.8 221.2L1705.2 225.5L1705.8 226L1707.2 230.2L1707.8 230.8L1709.2 235L1709.8 235.5L1711.2 239.8L1711.8 240.2L1713.2 244.5L1713.8 245L1715.2 249.2L1715.8 249.8L1717.2 254L1717.8 254.5L1719.2 258.8L1720 259.8L1720 260.5L1721 262.2L1721.2 263.5L1721.8 264L1722 265.2L1723 267L1723.2 268.2L1723.8 268.8L1725.2 273L1726 274L1726 274.8L1727 276.5L1727.2 277.8L1728 278.8L1728 279.5L1730 283.5L1730 284.2L1731 286L1731.2 287.2L1731.8 287.8L1733.2 292L1734 293L1734 293.8L1735 295.5L1735.2 296.8L1736 297.8L1736 298.5L1738 302.5L1738 303.2L1739 305L1739.2 306.2L1740 307.2L1740 308L1741 309.8L1741.2 311L1742 312L1742 312.8L1744 316.8L1744 317.5L1746 321.5L1746 322.2L1747 324L1747.2 325.2L1748 326.2L1748 327L1749 328.8L1749.2 330L1750 331L1750 331.8L1752 335.8L1752 336.5L1754 340.5L1754 341.2L1756 345.2L1756 346L1757 347.8L1757.2 349L1758 350L1758 350.8L1760 354.8L1760 355.5L1762 359.5L1762 360.2L1764 364.2L1764 365L1765 366.8L1765.2 368L1766 369L1766 369.8L1767.2 372.5L1767.8 372.8L1800 372.8L1800.5 372.5L1801 370.8L1801.8 369.8L1801.8 369L1802.5 368L1802.8 366.8L1803.8 365L1804 363.8L1804.5 363.2L1806 359L1806.8 358L1806.8 357.2L1810.8 348.5L1810.8 347.8L1811.5 346.8L1813 342.5L1813.8 341.5L1813.8 340.8L1814.8 339L1815 337.8L1816.5 335L1816.8 333.8L1817.8 332L1818 330.8L1818.5 330.2L1820 326L1820.8 325L1820.8 324.2L1822.8 320.2L1822.8 319.5L1824.8 315.5L1825 314.2L1825.5 313.8L1827 309.5L1827.8 308.5L1827.8 307.8L1828.8 306L1829 304.8L1830.5 302L1830.8 300.8L1831.8 299L1832 297.8L1832.5 297.2L1834 293L1834.8 292L1834.8 291.2L1836.8 287.2L1836.8 286.5L1838.8 282.5L1839 281.2L1839.5 280.8L1841 276.5L1841.8 275.5L1841.8 274.8L1842.8 273L1843 271.8L1844.5 269L1844.8 267.8L1845.8 266L1846 264.8L1846.5 264.2L1848 260L1848.8 259L1848.8 258.2L1850.8 254.2L1850.8 253.5L1852.8 249.5L1853 248.2L1853.5 247.8L1855 243.5L1855.8 242.5L1855.8 241.8L1856.8 240L1857 238.8L1857.8 237.8L1857.8 237L1858.5 236L1858.8 234.8L1859.8 233L1860 231.8L1860.5 231.2L1862 227L1862.8 226L1862.8 225.2L1864.8 221.2L1864.8 220.5L1866.8 216.5L1867 215.2L1867.5 214.8L1869 210.5L1869.8 209.5L1869.8 208.8L1871.8 204.8L1871.8 204L1872.5 203L1872.8 201.8L1873.8 200L1874 198.8L1874.5 198.2L1876 194L1876.8 193L1876.8 192.2L1878.8 188.2L1878.8 187.5L1880.8 183.5L1881 182.2L1881.5 181.8L1883 177.5L1883.8 176.5L1883.8 175.8L1885.8 171.8L1885.8 171L1886.5 170L1888 165.8L1888.5 165.2L1888.8 164L1889.8 162.2L1889.8 161.5L1891.2 159L1892 159.8L1891.8 161.5L1891.8 372.5L1892 372.8L1932.5 372.8L1932.8 372.5L1932.8 90.8L1932.2 90.2L1880.2 90.2L1878 94.5L1877.8 95.8L1877 96.8L1877 97.5L1876.2 98.5L1876 99.8L1874 103.8L1873.8 105L1873 106L1873 106.8L1872.2 107.8L1870.8 112L1870 113L1869.8 114.2L1869.2 114.8L1866.8 121.2L1866 122.2L1866 123L1865.2 124L1862.8 130.5L1862 131.5L1862 132.2L1859 138.5L1859 139.2L1858.2 140.2L1855.8 146.8L1855 147.8L1855 148.5L1854.2 149.5L1854 150.8L1852 154.8L1851.8 156L1851 157L1851 157.8L1850.2 158.8L1850 160L1848 164L1847.8 165.2L1847.2 165.8L1844.8 172.2L1844 173.2L1844 174L1843.2 175L1840.8 181.5L1840 182.5L1840 183.2L1837 189.5L1837 190.2L1836.2 191.2L1836 192.5L1834 196.5L1833.8 197.8L1833 198.8L1833 199.5L1832.2 200.5L1829.8 207L1829 208L1829 208.8L1828.2 209.8L1828 211L1826 215L1825.8 216.2L1825.2 216.8L1822.8 223.2L1822 224.2L1822 225L1821.2 226L1818.8 232.5L1818 233.5L1818 234.2L1815 240.5L1815 241.2L1814.2 242.2L1814 243.5L1811 249.8L1811 250.5L1810.2 251.5L1810 252.8L1808 256.8L1807.8 258L1807 259L1807 259.8L1806.2 260.8L1803.8 267.2L1803 268.2L1803 269L1801 273L1800.8 274.2L1800 275.2L1800 276L1799.2 277L1796.8 283.5L1796 284.5L1796 285.2L1793 291.5L1792.8 292.8L1792 293.8L1792 294.5L1789 300.8L1789 301.5L1788.2 302.5L1788 303.8L1786 307.8L1785 310.8L1784.5 311.2L1783.8 310.8L1783 309.5L1782.8 308.2L1780.8 304.2L1780.8 303.5L1777.8 297.2L1777.8 296.5L1777 295.5L1776.8 294.2L1774.8 290.2L1774.8 289.5L1774 288.5L1773.8 287.2L1771.8 283.2L1771.8 282.5L1771 281.5L1770.8 280.2L1768.8 276.2L1768.8 275.5L1768 274.5L1767.8 273.2L1765.8 269.2L1765.8 268.5L1765 267.5L1764.8 266.2L1762.8 262.2L1762.8 261.5L1762 260.5L1761.8 259.2L1759.8 255.2L1759.8 254.5L1759 253.5L1758.8 252.2L1756.8 248.2L1756.8 247.5L1756 246.5L1755.8 245.2L1753.8 241.2L1753.8 240.5L1753 239.5L1752.8 238.2L1750.8 234.2L1750.8 233.5L1750 232.5L1749.8 231.2L1747.8 227.2L1747.5 226L1747 225.5L1746.8 224.2L1744.8 220.2L1744.5 219L1744 218.5L1743.8 217.2L1741.8 213.2L1741.5 212L1741 211.5L1740.8 210.2L1738.8 206.2L1738.5 205L1738 204.5L1737.8 203.2L1735.8 199.2L1735.5 198L1735 197.5L1734.8 196.2L1732.8 192.2L1732.5 191L1732 190.5L1731.8 189.2L1729.8 185.2L1729.5 184L1729 183.5L1728.8 182.2L1726.8 178.2L1726.5 177L1726 176.5L1723.5 170L1722.8 169L1722.8 168.2L1720.8 164.2L1720.5 163L1719.8 162L1719.8 161.2L1717.8 157.2L1717.5 156L1716.8 155L1716.8 154.2L1714.8 150.2L1714.5 149L1713.8 148L1713.8 147.2L1711.8 143.2L1711.5 142L1710.8 141L1710.8 140.2L1708.8 136.2L1708.5 135L1707.8 134L1707.8 133.2L1705.8 129.2L1705.5 128L1704.8 127L1704.8 126.2L1702.8 122.2L1702.5 121L1701.8 120L1701.8 119.2L1699.8 115.2L1699.5 114L1698.8 113L1698.8 112.2L1696.8 108.2L1696.5 107L1695.8 106L1695.8 105.2L1695 104.2L1694.8 103L1692.8 99L1692.8 98.2L1692 97.2L1691.8 96L1689.5 91L1688.5 90.2L1636.2 90.2Z"/><path d="M1970 202.8L1970.2 204L1990.5 220L1996.8 225.2L1997.8 225.5L2008.8 215L2016.5 208.5L2022 204.8L2022.5 204.8L2025.2 203L2026.2 202.8L2027.8 201.8L2028.5 201.8L2030 200.8L2030.8 200.8L2032 200L2033.5 199.8L2034.8 199L2036.5 198.8L2039 197.8L2040.5 197.8L2044.2 196.8L2052.5 196.2L2052.8 196L2061 196.2L2063.5 196.8L2066 196.8L2069.5 197.8L2070.8 197.8L2076.5 199.8L2077.2 199.8L2084.2 203L2091 207.5L2097 213L2100 216.8L2103 221.8L2105.8 229L2107 235.2L2107.2 254.2L2106.8 254.8L2105.8 254.8L2105.2 254.2L2100.2 252L2099.5 252L2097.8 251L2096.8 251L2095.5 250.2L2094 250L2091.8 249L2090.8 249L2084.5 247L2083 247L2080 246L2078.5 246L2074.8 245L2072.8 245L2068.2 244L2065.5 244L2058 243L2039.8 243L2032.2 244L2029.8 244L2025.5 245L2022.5 245.2L2020.2 246L2018 246.2L2016.2 247L2014.2 247.2L2013.5 247.8L2011.8 248L2009.8 249L2008.2 249.2L2007 250L2006.2 250L2004.5 251L2003.8 251L1993.5 256.2L1986.5 261L1981.8 265L1974.8 272.5L1971 277.8L1971 278.2L1968 283.2L1966 288L1966 288.8L1965 291L1965 292L1964.2 293.5L1963.8 297L1963 299.2L1963 301.8L1962.2 306.2L1962.2 316L1963 320.5L1963 322.8L1964 326.2L1964.2 328.5L1966.2 334.8L1966.8 335.2L1967 336.5L1969.2 341.2L1972 345.8L1977.2 352.5L1981.8 357L1987.2 361.5L1993.2 365.5L2001.2 369.8L2002 369.8L2003.8 370.8L2007.8 372L2009 372.8L2010 372.8L2016.2 374.8L2017.8 374.8L2021.2 375.8L2023.2 375.8L2028.8 376.8L2033.2 376.8L2033.5 377L2050 376.8L2054.8 375.8L2056.8 375.8L2058.8 375L2061.2 374.8L2063.8 373.8L2065 373.8L2067 372.8L2068 372.8L2075.5 369.8L2083.5 365.5L2090 361L2095 356.8L2101.8 349.5L2105.5 344.5L2106.8 342.2L2107.8 341.5L2108.2 342L2108.2 372.2L2108.8 372.8L2146.8 372.8L2147.2 372.2L2147.2 238.5L2147 238.2L2146.8 229.5L2145.8 224.8L2145.8 222.8L2145 220.8L2143.8 214.8L2139.8 204.5L2135.8 197.5L2132.8 193.2L2129.5 189.2L2124 183.8L2115.8 177.2L2109.2 173.2L2100.2 169L2099.5 169L2098.2 168.2L2096.8 168L2095.5 167.2L2093.8 167L2091.5 166L2090.2 166L2088.5 165.2L2086.2 165L2083 164L2081 164L2078.2 163.2L2071.2 162.8L2068.8 162.2L2064.2 162.2L2064 162L2063.5 162.2L2062 162L2056.2 162.2L2055.8 162L2055.5 162.2L2050.2 162.2L2044.5 163L2041 163L2036.2 164L2034.2 164L2030.8 165L2029.2 165L2027.5 165.8L2025.2 166L2023 167L2022 167L2013 170.2L2012 171L2011.2 171L2010.2 171.8L2004.8 174.2L1997 179L1990 184.2L1979.2 193.8ZM2107 284.5L2107.2 285L2107 293.2L2105 301.5L2103 306.8L2102.2 307.8L2100.8 311.2L2096.8 317.8L2090.2 326L2084 332L2076.8 337L2068.5 340.8L2060.2 343L2058.2 343L2052 344L2040.5 343.8L2037 343L2034.8 343L2031.8 342L2029.5 341.8L2028.8 341.2L2023.8 339.8L2023.2 339.2L2019.8 337.8L2014.2 334L2009 328.8L2006.8 325.5L2006.8 325L2005 322L2004.8 320.5L2003.8 318.2L2003.8 317L2002.8 312.8L2002.8 304.5L2003.8 298.8L2005.8 293.2L2009 288L2014 282.8L2019.8 278.8L2026 275.8L2026.8 275.8L2028.8 274.8L2029.8 274.8L2032 273.8L2033.2 273.8L2036.5 272.8L2038.2 272.8L2043 271.8L2053 271.5L2053.2 271.2L2066.5 271.8L2072 272.8L2074.2 272.8L2078 273.8L2079.5 273.8L2090.5 276.8L2096 278.8L2097.8 279.8L2098.5 279.8L2099.5 280.5L2103 282Z"/><path d="M2203.5 90L2197.5 92L2193.8 94.2L2188.8 98.8L2186.2 102.2L2184 107L2183 111.5L2183.2 120.5L2185 126L2187.2 130L2191.8 135L2195.5 137.8L2199.5 139.8L2200.2 139.8L2202.8 140.8L2207 141.2L2210.5 141.2L2214.8 140.8L2220.5 138.8L2224.2 136.5L2229 132L2231.5 128.5L2233.5 124.2L2234.8 119L2234.5 110L2232.8 104.5L2229.5 99.2L2225.5 95.2L2222.2 93L2218.5 91.2L2214 90L2211.2 90L2211 89.8Z"/><path d="M2188.8 166.5L2188 167.8L2188.2 168.8L2188.2 371L2188 372L2188.5 372.8L2228.5 372.8L2228.8 372.2L2228.8 167.2L2228.2 166.5Z"/><path d="M2273.2 90.2L2272.8 91L2272.8 372.5L2273.2 372.8L2312.5 372.8L2313.2 372L2313 371.5L2313 90.8L2312.5 90.2Z"/></g></symbol></svg>
+    <div id="initial-loader" aria-busy="true" data-boot-state="">
+      <div class="boot_center" aria-live="polite">
+        <svg aria-label="Aster Mail" class="boot_lockup" focusable="false" role="img">
+          <use href="#boot_lockup" />
+        </svg>
+        <div
+          aria-label="Loading"
+          class="boot_spinner"
+          data-boot-label="loading"
+          role="progressbar"
+        >
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="15.5" pathLength="100" />
+          </svg>
         </div>
-        <div id="initial-loader-fallback">
-          <div id="initial-loader-fallback-text">
+        <div class="boot_below">
+          <div class="boot_fail">
+            <p class="boot_fail_title" data-boot-text="failed_title">
+              Aster Mail couldn't load
+            </p>
+            <p class="boot_fail_text" data-boot-text="failed_text">
+              Check your connection, then try again.
+            </p>
+          </div>
+          <p class="boot_slow" data-boot-text="stuck">
             This is taking longer than usual
-          </div>
-          <div id="initial-loader-fallback-actions">
-            <button
-              class="initial-loader-btn"
-              id="initial-loader-reload"
-              type="button"
-            >
-              Reload
-            </button>
-            <button
-              class="initial-loader-btn"
-              id="initial-loader-hard-reset"
-              type="button"
-            >
-              Clear cache &amp; reload
-            </button>
-          </div>
+          </p>
+          <button
+            class="aster_btn aster_btn_depth aster_btn_md boot_retry"
+            data-boot-text="try_again"
+            type="button"
+          >
+            Try again
+          </button>
+          <button
+            class="boot_clear"
+            data-boot-text="clear_cache"
+            type="button"
+          >
+            Clear cache and reload
+          </button>
         </div>
       </div>
+      <footer class="boot_footer">
+        <nav class="boot_legal" aria-label="Legal" data-boot-label="legal">
+          <a
+            href="https://astermail.org/terms"
+            rel="noopener noreferrer"
+            target="_blank"
+            data-boot-text="terms"
+            >Terms</a
+          >
+          <span aria-hidden="true">·</span>
+          <a
+            href="https://astermail.org/privacy"
+            rel="noopener noreferrer"
+            target="_blank"
+            data-boot-text="privacy"
+            >Privacy</a
+          >
+        </nav>
+      </footer>
     </div>
     <div id="root"></div>
     <script src="/font-loader.js"></script>
-    <script src="/initial_loader_fallback.js"></script>
+    <script src="/boot_screen.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

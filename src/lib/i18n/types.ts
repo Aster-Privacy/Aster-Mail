@@ -1276,6 +1276,9 @@ export interface CommonTranslations {
   app_name: string;
   loading: string;
   loading_stuck: string;
+  boot_failed_title: string;
+  boot_failed_text: string;
+  boot_clear_cache: string;
   reload_page: string;
   press_enter: string;
   press_enter_to_view_all: string;

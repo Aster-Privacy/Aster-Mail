@@ -1,12 +1,17 @@
 (function () {
   try {
-    var pref = localStorage.getItem("astermail_theme");
+    var LIGHT_BG = "#f5f5f5";
+    var pref = null;
+
+    try {
+      pref = localStorage.getItem("astermail_theme");
+    } catch (e) {}
+
+    var system_is_dark =
+      !window.matchMedia ||
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
     var is_dark =
-      pref === "dark" ||
-      pref === null ||
-      (pref === "system" &&
-        window.matchMedia &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches);
+      pref === "light" ? false : pref !== "system" || system_is_dark;
 
     var DARK_DEFAULT = { bg: "#0a0a0a", border: "#2a2a2a", text: "#a1a1aa" };
     var THEME_COLORS = {
@@ -27,22 +32,29 @@
       black: { bg: "#000000", border: "#262626", text: "#a3a3a3" },
     };
 
-    var cached = localStorage.getItem("aster_preferences_cache");
     var color_theme = null;
+    var cached_prefs = null;
 
-    var cached_prefs = cached ? JSON.parse(cached) : null;
+    try {
+      cached_prefs = JSON.parse(
+        localStorage.getItem("aster_preferences_cache") || "null",
+      );
+    } catch (e) {}
 
-    if (cached_prefs) {
+    if (cached_prefs && typeof cached_prefs === "object") {
       color_theme = cached_prefs.color_theme;
     }
 
     var text_size = cached_prefs;
     if (!text_size) {
-      var text_size_raw = localStorage.getItem("aster_text_size");
-      text_size = text_size_raw ? JSON.parse(text_size_raw) : null;
+      try {
+        text_size = JSON.parse(
+          localStorage.getItem("aster_text_size") || "null",
+        );
+      } catch (e) {}
     }
 
-    if (text_size) {
+    if (text_size && typeof text_size === "object") {
       var legacy_sizes = { small: 14, default: 15, large: 17, extra_large: 19 };
       var raw_size = text_size.font_size_scale;
       var font_px = 15;
@@ -66,6 +78,7 @@
 
     if (is_dark) {
       document.documentElement.classList.add("dark");
+      document.documentElement.style.setProperty("color-scheme", "dark");
 
       var colors = (color_theme && THEME_COLORS[color_theme]) || DARK_DEFAULT;
 
@@ -73,15 +86,18 @@
       root_style.setProperty("--bg-secondary", colors.bg);
       root_style.setProperty("--border-secondary", colors.border);
       root_style.setProperty("--text-tertiary", colors.text);
+      root_style.backgroundColor = colors.bg;
 
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute("content", colors.bg);
     } else {
       document.documentElement.classList.add("light");
       document.documentElement.style.setProperty("color-scheme", "light");
+      document.documentElement.style.setProperty("--bg-secondary", LIGHT_BG);
+      document.documentElement.style.backgroundColor = LIGHT_BG;
 
       var light_meta = document.querySelector('meta[name="theme-color"]');
-      if (light_meta) light_meta.setAttribute("content", "#ffffff");
+      if (light_meta) light_meta.setAttribute("content", LIGHT_BG);
     }
   } catch (e) {}
 })();

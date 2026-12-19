@@ -21,8 +21,9 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@aster/ui";
 
-import { use_i18n } from "@/lib/i18n/context";
 import { ScrollablePage } from "@/components/common/scrollable_page";
+import mail_icon from "@/assets/app_icons/mail.png?inline";
+import { use_i18n } from "@/lib/i18n/context";
 
 export default function NotFoundPage() {
   const navigate = useNavigate();
@@ -30,20 +31,26 @@ export default function NotFoundPage() {
 
   return (
     <ScrollablePage
+      as="main"
       class_name="bg-surf-secondary"
       inner_class_name="flex-col p-6 text-center"
     >
-      <div
-        className="text-7xl font-bold tracking-tighter mb-3 select-none"
-        style={{ color: "var(--accent-color, #3b82f6)" }}
-      >
-        404
-      </div>
-      <div className="text-sm mb-8 text-txt-muted max-w-xs">
+      <img
+        alt={t("common.app_name")}
+        className="mb-5 h-14 w-14"
+        draggable={false}
+        src={mail_icon}
+      />
+      <h1 className="text-xl font-semibold text-txt-primary">404</h1>
+      <p className="mb-6 mt-2 max-w-xs text-sm text-txt-secondary">
         {t("errors.not_found")}
-      </div>
-      <Button size="md" variant="depth" onClick={() => navigate("/")}>
-        {t("common.go_back")}
+      </p>
+      <Button
+        size="md"
+        variant="depth"
+        onClick={() => navigate("/", { replace: true })}
+      >
+        {t("common.go_to_inbox")}
       </Button>
     </ScrollablePage>
   );
