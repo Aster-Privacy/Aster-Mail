@@ -237,13 +237,13 @@ export function use_email_inbox_state(props: EmailInboxProps) {
         const instant = is_page_cached(current_page, page_size);
         const paginate_seq = ++paginate_seq_ref.current;
 
-        if (!instant) set_is_paginating(true);
+        set_is_paginating(!instant);
         fetch_page(current_page, page_size, {
           force: true,
           silent: categories.enabled,
         }).finally(() => {
           if (paginate_seq !== paginate_seq_ref.current) return;
-          if (!instant) set_is_paginating(false);
+          set_is_paginating(false);
         });
       }
     }
@@ -298,9 +298,16 @@ export function use_email_inbox_state(props: EmailInboxProps) {
           : tag;
       });
 
+      if (tags_state.is_loading && enriched_tags.some((tag) => !tag.name)) {
+        return {
+          ...email,
+          tags: enriched_tags.map((tag) => ({ ...tag, name: "" })),
+        };
+      }
+
       return { ...email, tags: enriched_tags };
     },
-    [tags_lookup],
+    [tags_lookup, tags_state.is_loading],
   );
 
   const view_alias_hash = current_view.startsWith("alias-")

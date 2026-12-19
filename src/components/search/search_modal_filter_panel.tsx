@@ -108,7 +108,7 @@ export function SearchModalFilterPanel({
           animate={{ y: 0, opacity: 1 }}
           className="min-h-0 overflow-hidden"
           exit={{ opacity: 0 }}
-          initial={reduce_motion ? false : { y: 6, opacity: 0 }}
+          initial={reduce_motion || standalone ? false : { y: 6, opacity: 0 }}
           transition={{
             duration: reduce_motion ? 0 : 0.18,
             ease: [0.2, 0, 0, 1],
@@ -117,7 +117,7 @@ export function SearchModalFilterPanel({
           <form
             className={
               standalone
-                ? "flex flex-col max-h-[min(72dvh,640px)]"
+                ? "flex flex-col max-h-[min(calc(100dvh-120px),640px)]"
                 : "flex flex-col max-h-[min(58vh,540px)]"
             }
             onSubmit={(e) => {

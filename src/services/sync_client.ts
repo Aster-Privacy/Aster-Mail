@@ -113,6 +113,7 @@ type ServerMessageType =
 
 interface ServerMessage {
   type: ServerMessageType;
+  code?: string;
   encrypted?: string | null;
   nonce?: string | null;
   success?: boolean;
@@ -388,7 +389,14 @@ class SyncClient {
           }
           settle_resolve();
         } else if (data.type === "auth_error") {
-          this.last_auth_error = true;
+          if (data.code === "CDN_RELAY_PLAN_REQUIRED") {
+            this.last_auth_error = false;
+            this.should_reconnect = false;
+            settle_reject(new Error(data.code));
+            this.socket?.close();
+            return;
+          }
+          this.last_auth_error = data.code !== "CDN_RELAY_CHECK_UNAVAILABLE";
           settle_reject(new Error(data.message || "Authentication failed"));
         }
       };

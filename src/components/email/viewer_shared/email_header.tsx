@@ -203,10 +203,11 @@ export function ViewerEmailHeader({
             .map((label) => (
               <EmailTag
                 key={label.token}
-                className="flex-shrink-0"
+                className="mail_label_open flex-shrink-0"
                 custom_color={label.color}
                 icon={(label.icon as TagIconName) || "folder"}
                 label={label.name}
+                tip={t("common.personal_label_tip", { label: label.name })}
                 variant={label.color ? hex_to_variant(label.color) : "neutral"}
               />
             ))}
@@ -270,6 +271,7 @@ export function ViewerEmailHeader({
                   className="flex-shrink-0"
                   icon="info"
                   label={t("common.system")}
+                  tip={t("common.system_email_tip")}
                   variant="blue"
                 />
               )}
@@ -297,7 +299,9 @@ export function ViewerEmailHeader({
               </PopoverTrigger>
               <PopoverContent
                 align="start"
-                className="w-80 max-h-[min(var(--radix-popover-content-available-height,80dvh),40rem)] overflow-y-auto overscroll-contain p-3 text-xs space-y-2"
+                data-message-details=""
+                data-selectable=""
+                className="select-text w-80 max-h-[min(var(--radix-popover-content-available-height,80dvh),40rem)] overflow-y-auto overscroll-contain p-3 text-xs space-y-2"
                 collisionPadding={12}
                 side="bottom"
               >

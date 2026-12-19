@@ -531,7 +531,7 @@ export function ThreadMessageBlock(
             <Popover>
               <PopoverTrigger asChild>
                 <button
-                  className="group flex min-w-0 max-w-full items-center gap-1 rounded-full bg-[var(--aster-island-hover)] px-2 py-0.5 text-start text-xs text-txt-secondary transition-colors hover:bg-[var(--aster-island-hover)] hover:text-txt-primary data-[state=open]:bg-[var(--aster-island-hover)] data-[state=open]:text-txt-primary"
+                  className="group flex min-w-0 max-w-full items-center gap-1 bg-transparent px-0 py-0.5 text-start text-xs text-txt-secondary transition-colors hover:text-txt-primary data-[state=open]:text-txt-primary"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {recipient_labels.length > 0
@@ -548,7 +548,9 @@ export function ThreadMessageBlock(
               </PopoverTrigger>
               <PopoverContent
                 align="start"
-                className="w-[28rem] max-w-[calc(100vw-2rem)] max-h-[min(var(--radix-popover-content-available-height,80dvh),40rem)] overflow-y-auto overscroll-contain p-4"
+                data-message-details=""
+                data-selectable=""
+                className="select-text w-[28rem] max-w-[calc(100vw-2rem)] max-h-[min(var(--radix-popover-content-available-height,80dvh),40rem)] overflow-y-auto overscroll-contain p-4"
                 collisionPadding={12}
                 side="bottom"
                 sideOffset={6}

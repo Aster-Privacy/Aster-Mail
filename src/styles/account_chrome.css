@@ -65,8 +65,11 @@
   background-color: color-mix(in srgb, var(--text-primary) 13%, transparent);
 }
 
-.account_menu_manage:active {
-  background-color: color-mix(in srgb, var(--text-primary) 17%, transparent);
+/* Keep account actions stationary while pressed, including the Help link. */
+.account_avatar_button:not(:disabled):active,
+.account_menu_surface :is(button, a[href], [role="button"]):active {
+  scale: none !important;
+  transform: none !important;
 }
 
 .account_menu_row {

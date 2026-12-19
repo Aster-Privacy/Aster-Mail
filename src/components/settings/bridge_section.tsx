@@ -61,7 +61,7 @@ import { InfoPopover } from "@/components/ui/info_popover";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { show_toast } from "@/components/toast/simple_toast";
 import { guard_error_text_or_null } from "@/components/guard/guard_error_text";
@@ -482,7 +482,7 @@ function CommandBlock({
   return (
     <div className="bridge_cli_block">
       <div className="bridge_cli_header">
-        <span className="text-[12px] font-medium text-txt-muted">
+        <span className="text-sm font-medium text-txt-primary">
           {shell_label}
         </span>
         <button
@@ -554,12 +554,9 @@ function BridgeUpgradeCard({ on_upgrade }: BridgeUpgradeCardProps) {
           </Button>
         </div>
       </div>
-      <ul className="bridge_upgrade_benefits mt-6 grid grid-cols-1 gap-x-8 gap-y-4 pt-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-y-0">
+      <ul className="mt-5 grid gap-x-6 gap-y-3 md:grid-cols-2">
         {UPGRADE_BENEFITS.map(({ key, icon: Icon }) => (
-          <li
-            key={key}
-            className="flex items-start gap-3 lg:flex-col lg:gap-2.5"
-          >
+          <li key={key} className="flex items-start gap-2.5">
             <Icon
               aria-hidden="true"
               className="h-5 w-5 flex-shrink-0 text-txt-secondary"
@@ -992,20 +989,7 @@ export function BridgeSection() {
         }
       >
         {devices_loading ? (
-          <Island className="space-y-3" padding="md">
-            {[1, 2].map((i) => (
-              <div key={i} className="flex items-center justify-between py-3">
-                <div className="flex items-center gap-3">
-                  <Skeleton className="h-8 w-8 rounded-lg" />
-                  <div>
-                    <Skeleton className="h-4 w-40 mb-1.5" />
-                    <Skeleton className="h-3 w-28" />
-                  </div>
-                </div>
-                <Skeleton className="h-8 w-20 rounded-lg" />
-              </div>
-            ))}
-          </Island>
+          <PageLoadingNotice />
         ) : devices_load_failed ? (
           <Island padding="lg">
             <LoadFailedNotice on_retry={load_devices} />

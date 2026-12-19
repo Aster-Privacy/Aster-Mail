@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { show_upgrade_plans } from "@/stores/upgrade_store";
 import type {
   ConnectionMethod,
   ConnectionState,
@@ -31,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
 import { connection_store } from "@/services/routing/connection_store";
+import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { is_cdn_relay_supported } from "@/services/routing/tor_transport";
 import { InfoPopover } from "@/components/ui/info_popover";
 
@@ -61,6 +63,20 @@ export function ConnectionSection() {
   const [state, set_state] = useState<ConnectionState>(
     connection_store.get_state(),
   );
+  const { limits } = use_plan_limits();
+  const relay_locked =
+    !limits ||
+    ![
+      "star",
+      "nova",
+      "supernova",
+      "duo",
+      "family",
+      "family_duo",
+      "family_full",
+      "pro",
+      "business",
+    ].includes(limits.plan_code);
   const [is_switching, set_is_switching] = useState(false);
 
   useEffect(() => {
@@ -71,7 +87,12 @@ export function ConnectionSection() {
 
   const handle_method_change = useCallback(
     async (method: ConnectionMethod) => {
-      if (method === state.method || is_switching) return;
+      if (is_switching) return;
+      if (method === "cdn_relay" && relay_locked) {
+        if (limits) show_upgrade_plans({ plan_code: "star" });
+        return;
+      }
+      if (method === state.method) return;
 
       set_is_switching(true);
 
@@ -110,7 +131,7 @@ export function ConnectionSection() {
         set_is_switching(false);
       }
     },
-    [state.method, is_switching, t],
+    [state.method, is_switching, relay_locked, limits, t],
   );
 
   return (
@@ -133,7 +154,8 @@ export function ConnectionSection() {
           (option) => option.value !== "cdn_relay" || is_cdn_relay_supported(),
         ).map((option) => {
           const is_selected = state.method === option.value;
-          const is_disabled = is_switching;
+          const is_disabled =
+            is_switching || (option.value === "cdn_relay" && !limits);
 
           const label = t(option.label_key as Parameters<typeof t>[0]);
           const info = t(option.info_key as Parameters<typeof t>[0]);
@@ -172,6 +194,11 @@ export function ConnectionSection() {
               <div className="flex items-center justify-center gap-1.5 px-3 py-2.5">
                 <span className="text-sm font-medium text-txt-primary">
                   {label}
+                  {option.value === "cdn_relay" && relay_locked && limits && (
+                    <span className="ms-2 text-xs font-medium text-txt-secondary">
+                      {t("settings.requires_plan", { plan: "Star" })}
+                    </span>
+                  )}
                 </span>
                 <span
                   className="inline-flex items-center leading-none"

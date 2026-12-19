@@ -69,7 +69,6 @@ import {
   use_folder_unlock_version,
   use_unlocked_folder_count,
 } from "@/hooks/use_folder_unlock_state";
-import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import {
   use_loading_deadline,
   use_retry_on_recovery,
@@ -172,7 +171,7 @@ export const SidebarFolders = memo(function SidebarFolders({
   on_reveal_section,
 }: SidebarFoldersProps) {
   const { t } = use_i18n();
-  const skeleton_visible = use_delayed_flag(is_loading);
+  const skeleton_visible = is_loading;
   const load_stalled = use_loading_deadline(is_loading);
   const show_failure = (load_failed || load_stalled) && Boolean(on_retry);
 

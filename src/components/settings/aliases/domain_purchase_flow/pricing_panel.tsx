@@ -21,12 +21,13 @@
 import type { TldPriceEntry } from "@/services/api/domains";
 
 import { useEffect, useMemo, useState } from "react";
-import { XMarkIcon } from "@heroicons/react/20/solid";
+import { PageLoadingNotice } from "@/components/common/page_loading_notice";
+import { CurrencyDollarIcon, XMarkIcon } from "@heroicons/react/20/solid";
 import {
   ArrowsUpDownIcon,
   MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
-import { Button, Island, IslandEmpty, Skeleton } from "@aster/ui";
+import { Button, IslandEmpty } from "@aster/ui";
 
 import { TldPriceTable } from "./domain_rows";
 import { DomainsWordmark } from "./domains_wordmark";
@@ -40,7 +41,55 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown_menu";
 import { use_i18n } from "@/lib/i18n/context";
-import { get_domain_price_list } from "@/services/api/domains";
+import {
+  get_domain_price_list,
+  search_purchasable_domains,
+} from "@/services/api/domains";
+import { clean_tld } from "./shared";
+
+const SAMPLE_NAME = "aster-price-example";
+
+async function sample_prices(): Promise<TldPriceEntry[]> {
+  const response = await search_purchasable_domains(SAMPLE_NAME);
+  const prices = new Map<string, TldPriceEntry>();
+
+  if (response.error || !Array.isArray(response.data?.results)) return [];
+
+  for (const result of response.data.results) {
+    if (
+      !result?.available ||
+      result.availability_unknown ||
+      typeof result.domain !== "string" ||
+      !result.domain.startsWith(SAMPLE_NAME + ".")
+    )
+      continue;
+    const tld = clean_tld(result.domain.slice(SAMPLE_NAME.length + 1));
+    const { price_cents, renewal_price_cents, currency } = result;
+
+    if (
+      !tld ||
+      prices.has(tld) ||
+      typeof price_cents !== "number" ||
+      !Number.isSafeInteger(price_cents) ||
+      price_cents <= 0 ||
+      typeof renewal_price_cents !== "number" ||
+      !Number.isSafeInteger(renewal_price_cents) ||
+      renewal_price_cents <= 0 ||
+      typeof currency !== "string" ||
+      !/^[a-z]{3}$/i.test(currency)
+    )
+      continue;
+    prices.set(tld, {
+      tld,
+      price_cents,
+      renewal_price_cents,
+      currency,
+      whois_privacy: result.whois_privacy === true,
+    });
+  }
+
+  return Array.from(prices.values());
+}
 
 type pricing_sort =
   "relevance" | "price_low" | "price_high" | "az" | "discount";
@@ -82,6 +131,8 @@ export function DomainPricingPanel({
 }) {
   const { t } = use_i18n();
   const [prices, set_prices] = useState<TldPriceEntry[] | null>(null);
+  const [attempt, retry] = useState(0);
+  const [is_sample, set_is_sample] = useState(false);
   const [failed, set_failed] = useState(false);
   const [filter, set_filter] = useState("");
   const [sort, set_sort] = useState<pricing_sort>("relevance");
@@ -90,10 +141,19 @@ export function DomainPricingPanel({
     let active = true;
 
     get_domain_price_list()
-      .then((response) => {
+      .then(async (response) => {
         if (!active) return;
-        if (response.data) set_prices(response.data.prices);
-        else set_failed(true);
+        const missing = response.status === 404;
+        const entries = missing ? await sample_prices() : response.data?.prices;
+
+        if (!active) return;
+        if (!Array.isArray(entries) || !entries.length) {
+          set_failed(true);
+
+          return;
+        }
+        set_is_sample(missing);
+        set_prices(entries);
       })
       .catch(() => {
         if (active) set_failed(true);
@@ -102,7 +162,7 @@ export function DomainPricingPanel({
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   const visible = useMemo(() => {
     const needle = filter.trim().toLowerCase().replace(/^\./, "");
@@ -118,6 +178,19 @@ export function DomainPricingPanel({
   if (failed) {
     return (
       <IslandEmpty
+        icon={<CurrencyDollarIcon />}
+        action={
+          <Button
+            size="md"
+            variant="outline"
+            onClick={() => {
+              set_failed(false);
+              retry((n) => n + 1);
+            }}
+          >
+            {t("common.try_again_action")}
+          </Button>
+        }
         description={t("settings.domain_purchase_prices_failed")}
         title={t("settings.domain_purchase_nav_pricing")}
       />
@@ -127,6 +200,11 @@ export function DomainPricingPanel({
   return (
     <div className="flex flex-col gap-4" data-testid="domain-pricing-panel">
       <DomainsWordmark className="h-7" />
+      {is_sample && (
+        <p className="text-sm text-txt-muted" role="status">
+          {t("settings.domain_purchase_sample_prices", { name: SAMPLE_NAME })}
+        </p>
+      )}
       <div className="flex items-center gap-3">
         <div className="relative min-w-0 flex-1" role="search">
           <MagnifyingGlassIcon
@@ -193,11 +271,7 @@ export function DomainPricingPanel({
         </DropdownMenu>
       </div>
       {prices === null ? (
-        <Island className="space-y-4 px-5 py-5" padding="none">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-4 w-full rounded-full" />
-          ))}
-        </Island>
+        <PageLoadingNotice />
       ) : visible.length === 0 ? (
         <IslandEmpty title={t("settings.domain_purchase_pricing_empty")} />
       ) : (

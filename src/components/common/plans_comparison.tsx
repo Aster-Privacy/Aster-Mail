@@ -420,6 +420,13 @@ function get_features(
       supernova: true,
     },
     {
+      name: t("settings.connection.cdn_relay"),
+      free: false,
+      star: true,
+      nova: true,
+      supernova: true,
+    },
+    {
       name: t("settings.feature_link_tracking"),
       free: true,
       star: true,

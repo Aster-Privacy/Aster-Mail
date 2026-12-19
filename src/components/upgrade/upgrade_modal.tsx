@@ -29,7 +29,7 @@ import {
   BeakerIcon,
   BoltIcon,
   ChatBubbleBottomCenterTextIcon,
-  CheckIcon,
+  CheckCircleIcon,
   CircleStackIcon,
   DocumentDuplicateIcon,
   EnvelopeOpenIcon,
@@ -43,6 +43,7 @@ import {
   ServerStackIcon,
   Squares2X2Icon,
   TrashIcon,
+  UserIcon,
   UsersIcon,
 } from "@heroicons/react/24/outline";
 import { Button } from "@aster/ui";
@@ -1021,39 +1022,53 @@ export function UpgradeModal() {
           {!is_first_load && !limits_failed && tiers.length > 0 && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div
-                  aria-label={t("settings.billing_term_heading")}
-                  className="aster_segmented aster_segmented_neutral"
-                  role="group"
-                >
-                  {(["month", "year"] as const).map((period) => (
-                    <button
-                      key={period}
-                      aria-pressed={interval === period}
-                      className="aster_segmented_option"
-                      type="button"
-                      onClick={() => set_interval(period)}
-                    >
-                      {period === "year"
-                        ? t("settings.billing_yearly")
-                        : t("settings.billing_monthly")}
-                      {period === "year" && yearly_save_percent > 0 && (
-                        <span
-                          className="ms-1.5 text-[11.5px] font-semibold"
-                          style={{
-                            color:
-                              interval === "year"
-                                ? "inherit"
-                                : "var(--color-success)",
-                          }}
-                        >
-                          {t("settings.billing_save_percent", {
-                            percent: yearly_save_percent,
-                          })}
-                        </span>
-                      )}
-                    </button>
-                  ))}
+                <div className="flex flex-wrap items-center gap-3">
+                  <div
+                    aria-label={t("settings.billing_term_heading")}
+                    className="aster_segmented aster_segmented_neutral"
+                    role="group"
+                  >
+                    {(["month", "year"] as const).map((period) => (
+                      <button
+                        key={period}
+                        aria-pressed={interval === period}
+                        className="aster_segmented_option"
+                        type="button"
+                        onClick={() => set_interval(period)}
+                      >
+                        {period === "year"
+                          ? t("settings.billing_yearly")
+                          : t("settings.billing_monthly")}
+                        {period === "year" && yearly_save_percent > 0 && (
+                          <span
+                            className="ms-1.5 text-[11.5px] font-semibold"
+                            style={{
+                              color:
+                                interval === "year"
+                                  ? "inherit"
+                                  : "var(--color-success)",
+                            }}
+                          >
+                            {t("settings.billing_save_percent", {
+                              percent: yearly_save_percent,
+                            })}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                  <select
+                    aria-label={t("settings.select_currency")}
+                    className="cursor-pointer appearance-none bg-transparent text-[12px] text-txt-muted underline-offset-4 outline-none transition-colors hover:text-txt-primary hover:underline focus-visible:underline"
+                    value={currency}
+                    onChange={handle_currency_change}
+                  >
+                    {SUPPORTED_CURRENCIES.map((entry) => (
+                      <option key={entry.code} value={entry.code}>
+                        {entry.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <button
                   className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium text-[var(--accent-color,#3b82f6)] underline-offset-4 transition-colors hover:bg-surf-hover active:bg-surf-tertiary focus-visible:underline focus-visible:outline-none"
@@ -1064,8 +1079,10 @@ export function UpgradeModal() {
                     )
                   }
                 >
-                  {audience === "individual" && (
+                  {audience === "individual" ? (
                     <UsersIcon aria-hidden="true" className="h-4 w-4" />
+                  ) : (
+                    <UserIcon aria-hidden="true" className="h-4 w-4" />
                   )}
                   {audience === "family"
                     ? t("settings.plan_picker_individual_link")
@@ -1139,12 +1156,9 @@ export function UpgradeModal() {
                                   : "flex items-start gap-2 text-[13px] leading-5 text-txt-secondary"
                               }
                             >
-                              <CheckIcon
-                                className={
-                                  feature.is_lead
-                                    ? "mt-0.5 h-4 w-4 flex-shrink-0"
-                                    : "mt-0.5 h-4 w-4 flex-shrink-0 text-txt-muted"
-                                }
+                              <CheckCircleIcon
+                                aria-hidden="true"
+                                className="mt-px size-[18px] shrink-0 text-[var(--accent-blue)]"
                               />
                               <span>{feature.label}</span>
                             </li>
@@ -1169,7 +1183,10 @@ export function UpgradeModal() {
                   key={perk}
                   className="flex items-start gap-2 text-[13px] leading-5 text-txt-secondary"
                 >
-                  <CheckIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-txt-muted" />
+                  <CheckCircleIcon
+                    aria-hidden="true"
+                    className="mt-px size-[18px] shrink-0 text-[var(--accent-blue)]"
+                  />
                   <span>{perk}</span>
                 </li>
               ))}
@@ -1181,23 +1198,6 @@ export function UpgradeModal() {
               {t("settings.money_back_guarantee")} ·{" "}
               {t("settings.cancel_anytime")}
             </span>
-            {tiers.length > 0 && (
-              <>
-                <span aria-hidden="true">·</span>
-                <select
-                  aria-label={t("settings.select_currency")}
-                  className="cursor-pointer appearance-none bg-transparent text-[12px] text-txt-muted underline-offset-4 outline-none transition-colors hover:text-txt-primary hover:underline focus-visible:underline"
-                  value={currency}
-                  onChange={handle_currency_change}
-                >
-                  {SUPPORTED_CURRENCIES.map((entry) => (
-                    <option key={entry.code} value={entry.code}>
-                      {entry.label}
-                    </option>
-                  ))}
-                </select>
-              </>
-            )}
           </p>
         </ModalBody>
 

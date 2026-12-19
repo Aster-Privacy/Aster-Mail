@@ -24,18 +24,20 @@ import type { TranslationKey } from "@/lib/i18n";
 import type { PopupSize } from "@/components/email/hooks/use_popup_viewer";
 
 import {
-  XMarkIcon,
-  ArrowsPointingOutIcon,
-  ArrowsPointingInIcon,
   ArchiveBoxIcon,
   CheckIcon,
   InboxIcon,
   TrashIcon,
-  ArrowTopRightOnSquareIcon,
   EllipsisHorizontalIcon,
   PrinterIcon,
   FolderIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import {
+  ArrowsPointingInIcon,
+  ArrowsPointingOutIcon,
+  ArrowTopRightOnSquareIcon,
+  XMarkIcon,
+} from "@heroicons/react/20/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import {
@@ -151,12 +153,16 @@ export function PopupEmailActions({
       <Tooltip tip={t("common.close")}>
         <Button
           data-no-drag
-          className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-txt-muted hover:text-txt-primary"
+          className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-txt-secondary hover:text-txt-primary"
           size="icon"
           variant="ghost"
+          aria-label={t("common.close")}
           onClick={on_close}
         >
-          <XMarkIcon className="w-[18px] h-[18px]" />
+          <XMarkIcon
+            aria-hidden="true"
+            className="size-5 shrink-0 stroke-current stroke-[0.5]"
+          />
         </Button>
       </Tooltip>
 
@@ -168,15 +174,26 @@ export function PopupEmailActions({
         >
           <Button
             data-no-drag
-            className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-txt-muted hover:text-txt-primary"
+            className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-txt-secondary hover:text-txt-primary"
             size="icon"
             variant="ghost"
+            aria-label={
+              popup_size === "default"
+                ? t("common.expand")
+                : t("common.minimize")
+            }
             onClick={on_toggle_size}
           >
             {popup_size === "default" ? (
-              <ArrowsPointingOutIcon className="w-[18px] h-[18px]" />
+              <ArrowsPointingOutIcon
+                aria-hidden="true"
+                className="size-5 shrink-0 stroke-current stroke-[0.5]"
+              />
             ) : (
-              <ArrowsPointingInIcon className="w-[18px] h-[18px]" />
+              <ArrowsPointingInIcon
+                aria-hidden="true"
+                className="size-5 shrink-0 stroke-current stroke-[0.5]"
+              />
             )}
           </Button>
         </Tooltip>
@@ -189,15 +206,24 @@ export function PopupEmailActions({
       >
         <Button
           data-no-drag
-          className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-txt-muted hover:text-txt-primary"
+          className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-txt-secondary hover:text-txt-primary"
           size="icon"
           variant="ghost"
+          aria-label={
+            is_fullscreen ? t("common.exit_fullscreen") : t("common.fullscreen")
+          }
           onClick={on_fullscreen}
         >
           {is_fullscreen ? (
-            <ArrowsPointingInIcon className="w-[18px] h-[18px]" />
+            <ArrowsPointingInIcon
+              aria-hidden="true"
+              className="size-5 shrink-0 stroke-current stroke-[0.5]"
+            />
           ) : (
-            <ArrowTopRightOnSquareIcon className="w-[18px] h-[18px]" />
+            <ArrowTopRightOnSquareIcon
+              aria-hidden="true"
+              className="size-5 shrink-0 stroke-current stroke-[0.5]"
+            />
           )}
         </Button>
       </Tooltip>
@@ -214,8 +240,8 @@ export function PopupEmailActions({
           onClick={on_pin_toggle}
         >
           <PinIcon
-            className={`w-[18px] h-[18px] ${is_pinned ? "-rotate-[38deg]" : ""}`}
-            filled={is_pinned}
+            className={`size-5 ${is_pinned ? "-rotate-[38deg]" : ""}`}
+            filled
           />
         </Button>
       </Tooltip>
@@ -229,16 +255,16 @@ export function PopupEmailActions({
       >
         <Button
           data-no-drag
-          className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-txt-muted hover:text-txt-primary"
+          className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
           disabled={is_archive_loading}
           size="icon"
           variant="ghost"
           onClick={is_archived && on_unarchive ? on_unarchive : on_archive}
         >
           {is_archived && on_unarchive ? (
-            <InboxIcon className="w-[18px] h-[18px]" />
+            <InboxIcon className="size-5" />
           ) : (
-            <ArchiveBoxIcon className="w-[18px] h-[18px]" />
+            <ArchiveBoxIcon className="size-5" />
           )}
         </Button>
       </Tooltip>
@@ -251,16 +277,16 @@ export function PopupEmailActions({
         >
           <Button
             data-no-drag
-            className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-txt-muted hover:text-txt-primary"
+            className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
             disabled={is_spam_loading}
             size="icon"
             variant="ghost"
             onClick={is_spam && on_not_spam ? on_not_spam : on_spam}
           >
             {is_spam && on_not_spam ? (
-              <NotSpamIcon className="w-[18px] h-[18px]" />
+              <NotSpamIcon className="size-5" />
             ) : (
-              <ReportSpamIcon className="w-[18px] h-[18px]" />
+              <ReportSpamIcon className="size-5" />
             )}
           </Button>
         </Tooltip>
@@ -270,13 +296,13 @@ export function PopupEmailActions({
         <Button
           data-no-drag
           aria-label={trash_label}
-          className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-txt-muted hover:text-txt-primary"
+          className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
           disabled={is_trash_loading}
           size="icon"
           variant="ghost"
           onClick={on_trash}
         >
-          <TrashIcon className="w-[18px] h-[18px]" />
+          <TrashIcon className="size-5" />
         </Button>
       </Tooltip>
 
@@ -284,12 +310,12 @@ export function PopupEmailActions({
         <DropdownMenuTrigger asChild>
           <Button
             data-no-drag
-            className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-txt-muted hover:text-txt-primary"
+            className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
             size="icon"
             title={t("common.more")}
             variant="ghost"
           >
-            <EllipsisHorizontalIcon className="w-[18px] h-[18px]" />
+            <EllipsisHorizontalIcon className="size-5" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-48">
@@ -309,7 +335,7 @@ export function PopupEmailActions({
           <DropdownMenuItem onClick={on_pin_toggle}>
             <PinIcon
               className={`w-4 h-4 me-2 ${is_pinned ? "-rotate-[38deg] text-[var(--accent-color)]" : ""}`}
-              filled={is_pinned}
+              filled
             />
             {is_pinned ? t("mail.unpin") : t("mail.pin_to_top")}
           </DropdownMenuItem>

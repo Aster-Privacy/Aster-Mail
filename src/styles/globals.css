@@ -3691,9 +3691,9 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
 
 .aster_checkbox_box,
 .dark .aster_checkbox_box {
-  border-width: 1.5px;
-  border-radius: 6px;
-  border-color: color-mix(in srgb, var(--text-primary) 40%, transparent);
+  border-width: 2px;
+  border-radius: 5px;
+  border-color: color-mix(in srgb, var(--text-primary) 52%, transparent);
   background-color: transparent;
 }
 
@@ -3830,6 +3830,10 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
 
 .mail_date_group_header_unread {
   background-color: var(--bg-primary);
+}
+
+.mail_date_group_header[aria-expanded="false"] {
+  box-shadow: inset 0 -1px var(--border-secondary);
 }
 
 .mail_date_group_header:hover,
@@ -4933,7 +4937,7 @@ html:not(.dark) .sender_logo_light {
 }
 
 .tag_icon_picker {
-  max-height: 196px;
+  max-height: min(34dvh, 272px);
   overflow-y: auto;
   padding-inline-end: 4px;
   scrollbar-width: thin;
@@ -4951,7 +4955,7 @@ html:not(.dark) .sender_logo_light {
 
 .tag_icon_picker_cell {
   display: flex;
-  aspect-ratio: 1 / 1;
+  height: 38px;
   width: 100%;
   align-items: center;
   justify-content: center;
@@ -4967,14 +4971,14 @@ html:not(.dark) .sender_logo_light {
   color: var(--text-primary);
 }
 
+.tag_icon_picker_cell:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
+}
 .tag_icon_picker_cell[data-selected="true"] {
-  background-color: color-mix(
-    in srgb,
-    var(--tag-icon-accent, var(--accent-color)) 20%,
-    var(--modal-bg, var(--bg-primary))
-  );
-  color: var(--tag-icon-accent, var(--accent-color));
-  box-shadow: inset 0 0 0 1.5px var(--tag-icon-accent, var(--accent-color));
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 2px var(--tag-icon-accent, var(--border-primary));
 }
 
 .contact_group_preview {
@@ -6501,16 +6505,8 @@ html[data-input-modality="keyboard"] .search_result_row:has(:focus-visible) {
   pointer-events: none;
 }
 
-.bridge_upgrade_benefits {
-  border-top: 1px solid color-mix(in srgb, var(--text-primary) 8%, transparent);
-}
-
 .bridge_cli_block {
-  overflow: hidden;
-  border-radius: 12px;
-  background-color: var(--bg-primary);
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--text-primary) 9%, transparent);
+  min-width: 0;
 }
 
 .bridge_cli_header {
@@ -6519,9 +6515,7 @@ html[data-input-modality="keyboard"] .search_result_row:has(:focus-visible) {
   justify-content: space-between;
   gap: 12px;
   min-height: 40px;
-  padding: 0 6px 0 16px;
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--text-primary) 7%, transparent);
+  padding: 0 0 6px;
 }
 
 .bridge_cli_copy {
@@ -6556,9 +6550,11 @@ html[data-input-modality="keyboard"] .search_result_row:has(:focus-visible) {
 
 .bridge_cli_code {
   margin: 0;
-  padding: 14px 16px 16px;
-  overflow-x: auto;
-  white-space: pre;
+  padding: 12px 16px;
+  background: var(--bg-primary);
+  border-radius: var(--aster-radius-field);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   direction: ltr;
   text-align: left;
   color: var(--text-primary);
@@ -7674,4 +7670,98 @@ html:root
   .gift_page_banner .holiday_offer_gift_line {
     top: 116px;
   }
+}
+
+.free_plan_ring {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 3px;
+  mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+  mask-composite: exclude;
+}
+  .free_plan_ring::before,
+  .free_plan_ring::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    backface-visibility: hidden;
+  }
+
+  .free_plan_ring::before {
+    height: calc(100% + 720px);
+    background: repeating-linear-gradient(180deg, #1b5cfc 0px, #0b3fd4 170px, #1f63ff 330px, #5d98ff 470px, #2f6fff 590px, #1b5cfc 720px);
+    transform: translate3d(0, -720px, 0);
+    animation: free_plan_ring_a 9s linear infinite;
+  }
+
+  .free_plan_ring::after {
+    height: calc(100% + 560px);
+    background: repeating-linear-gradient(180deg, rgba(150, 196, 255, 0) 0px, rgba(150, 196, 255, 0.5) 140px, rgba(150, 196, 255, 0) 280px, rgba(6, 36, 150, 0.42) 420px, rgba(6, 36, 150, 0) 560px);
+    animation: free_plan_ring_b 7s linear infinite;
+  }
+
+  @keyframes free_plan_ring_a {
+    to { transform: translate3d(0, 0, 0); }
+  }
+
+  @keyframes free_plan_ring_b {
+    to { transform: translate3d(0, -560px, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .free_plan_ring::before,
+    .free_plan_ring::after {
+      animation: none;
+    }
+  }
+
+[data-message-details],
+[data-message-details] :is(span, dt, dd, div) {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+}
+
+.mail_label_chip {
+  height: 24px;
+  gap: 5px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.mail_label_chip > svg {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  color: color-mix(in srgb, currentColor 75%, var(--text-primary));
+}
+
+.mail_label_chip > .truncate {
+  color: color-mix(in srgb, currentColor 32%, var(--text-primary));
+}
+
+.mail_label_open {
+  height: 28px;
+  max-width: min(18rem, 65vw);
+  font-size: 14px;
+}
+
+.mail_label_open > svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Keep one visible status during overlapping route and portal commits. */
+body:has(> [data-mail-loading="list"]) > [data-mail-loading="page"],
+body > [data-mail-loading="page"] ~ [data-mail-loading="page"],
+body > [data-mail-loading="list"] ~ [data-mail-loading="list"] {
+  display: none;
 }

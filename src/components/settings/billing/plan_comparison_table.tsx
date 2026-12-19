@@ -663,6 +663,14 @@ export function get_plan_comparison_rows(
     },
     {
       category: security,
+      label: t("settings.connection.cdn_relay"),
+      free: no,
+      star: yes,
+      nova: yes,
+      supernova: yes,
+    },
+    {
+      category: security,
       label: t("settings.plan_f_phishing"),
       free: yes,
       star: yes,

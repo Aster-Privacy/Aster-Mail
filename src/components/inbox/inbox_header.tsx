@@ -18,10 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { LabelMenuIcon } from "@/components/ui/email_tag";
 import type { EmailCategory, InboxFilterType } from "@/types/email";
 import type { AliasDirection } from "@/hooks/email_list_helpers/alias_view";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ChevronDownIcon,
@@ -95,6 +96,7 @@ interface FolderOption {
 }
 
 interface TagOption {
+  icon?: string | null;
   tag_token: string;
   name: string;
   color: string;
@@ -329,6 +331,45 @@ export function InboxHeader({
           : selected_count
         ).toLocaleString(app_locale());
   const hide_mail_actions = is_drafts_view || is_scheduled_view;
+  const bar_ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const bar = bar_ref.current;
+    if (!bar || typeof ResizeObserver === "undefined") return;
+
+    const fit = () => {
+      const label = bar.querySelector<HTMLElement>("[data-page-count]");
+      const title = bar.querySelector<HTMLElement>("[data-view-title]");
+      const spacer = bar.querySelector<HTMLElement>("[data-bar-space]");
+      if (!label || !title || !spacer) return;
+      const hidden = label.style.position === "absolute";
+      const spare = spacer.getBoundingClientRect().width;
+      const clipped = title.scrollWidth > title.clientWidth;
+      const collapse =
+        clipped || (hidden && spare < label.getBoundingClientRect().width + 12);
+      if (hidden === collapse) return;
+      label.style.position = collapse ? "absolute" : "";
+      label.style.visibility = collapse ? "hidden" : "";
+    };
+
+    const observer = new ResizeObserver(fit);
+    observer.observe(bar);
+    for (const el of bar.querySelectorAll(
+      "[data-view-title], [data-page-count], [data-bar-space]",
+    ))
+      observer.observe(el);
+    fit();
+    return () => observer.disconnect();
+  }, [
+    view_title,
+    display_count,
+    has_selection,
+    current_page,
+    total_email_count,
+    filtered_count,
+  ]);
+
+  const [refresh_turn, set_refresh_turn] = useState(false);
   const [advanced_toolbar, set_advanced_toolbar] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -397,10 +438,11 @@ export function InboxHeader({
   return (
     <>
       <div
+        ref={bar_ref}
         data-inbox-toolbar
-        className="@container/listbar flex select-none items-center justify-between gap-2 ps-3 pe-1 sm:ps-4 sm:pe-2 py-1 min-h-[44px] md:min-h-[52px] overflow-hidden"
+        className="@container/listbar flex select-none items-center justify-between gap-1 ps-3 pe-1 sm:ps-4 sm:pe-2 py-1 min-h-[44px] md:min-h-[52px] overflow-hidden"
       >
-        <div className="-ms-2 ps-2 flex items-center gap-2 sm:gap-3 min-w-0 shrink overflow-hidden">
+        <div className="-ms-2 ps-2 flex items-center gap-2 @max-[390px]/listbar:gap-1 min-w-0 shrink overflow-hidden">
           {leading_left_slot}
           {on_toggle_select_all && (
             <SelectAllControl
@@ -420,15 +462,25 @@ export function InboxHeader({
           {!hide_refresh && (
             <Tooltip tip={t("common.refresh")}>
               <Button
+                aria-busy={is_refreshing}
                 aria-label={t("common.refresh")}
-                className="hidden md:flex @max-[360px]/listbar:hidden! h-9 w-9 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                className="hidden md:flex @max-[440px]/listbar:hidden! h-9 w-9 shrink-0 rounded-full hover:bg-[var(--bg-hover)] active:bg-surf-tertiary text-[var(--icon-secondary)] hover:text-[var(--icon-active)] aria-busy:text-[var(--accent-color)]"
                 size="icon"
                 variant="ghost"
-                onClick={handle_refresh}
+                onClick={() => {
+                  if (is_refreshing) return;
+                  set_refresh_turn(true);
+                  handle_refresh();
+                }}
               >
-                <ArrowPathIcon
-                  className={`w-5 h-5 ${is_refreshing ? "animate-spin" : ""}`}
-                />
+                <span
+                  className={`inline-flex size-5 ${refresh_turn || is_refreshing ? "animate-spin [animation-duration:640ms]" : ""}`}
+                  onAnimationIteration={() => {
+                    if (!is_refreshing) set_refresh_turn(false);
+                  }}
+                >
+                  <ArrowPathIcon className="size-5 stroke-current stroke-[0.45]" />
+                </span>
               </Button>
             </Tooltip>
           )}
@@ -439,11 +491,14 @@ export function InboxHeader({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center gap-1.5 px-1.5 py-1 rounded-[var(--aster-radius-control)] hover:bg-[var(--bg-hover)] transition-colors min-w-0 select-none focus:outline-none focus-visible:outline-none">
-                  <span className="text-base leading-tight font-semibold text-[var(--text-primary)] truncate max-w-[140px] sm:max-w-[280px] lg:max-w-[420px]">
+                  <span
+                    data-view-title
+                    className="text-base leading-tight font-semibold text-[var(--text-primary)] truncate max-w-[140px] sm:max-w-[280px] lg:max-w-[420px]"
+                  >
                     {view_title}
                   </span>
                   {!!display_count && display_count > 0 && (
-                    <span className="text-base leading-tight font-bold text-[var(--accent-color)] tabular-nums flex-shrink-0">
+                    <span className="text-[18px] leading-tight font-bold text-[var(--accent-color)] tabular-nums flex-shrink-0">
                       {display_count.toLocaleString(app_locale())}
                     </span>
                   )}
@@ -740,9 +795,10 @@ export function InboxHeader({
                               }}
                             />
                           ) : null}
-                          <div
-                            className="w-2.5 h-2.5 rounded-full me-2 flex-shrink-0"
-                            style={{ backgroundColor: tag.color }}
+                          <LabelMenuIcon
+                            icon={tag.icon}
+                            color={tag.color}
+                            className="me-2"
                           />
                           <span className="flex-1 truncate">{tag.name}</span>
                           {(tag.status === "all" || tag.status === "some") && (
@@ -942,9 +998,10 @@ export function InboxHeader({
                                   }}
                                 />
                               ) : null}
-                              <div
-                                className="w-2.5 h-2.5 rounded-full me-2 flex-shrink-0"
-                                style={{ backgroundColor: tag.color }}
+                              <LabelMenuIcon
+                                icon={tag.icon}
+                                color={tag.color}
+                                className="me-2"
                               />
                               <span className="flex-1 truncate">
                                 {tag.name}
@@ -978,41 +1035,41 @@ export function InboxHeader({
           </div>
         )}
 
-        <div className="flex-1 min-w-0" />
+        <div data-bar-space className="flex-1 min-w-0" />
 
         <div className="flex items-center gap-0.5 flex-shrink-0">
-          <div className="flex items-center gap-0.5 @max-[360px]/listbar:hidden">
-          <HeaderToolbar
-            filter_slot={
-              hide_filter ? undefined : (
-                <>
-                  <SortDropdown
-                    active_filter={active_filter}
-                    current_view={current_view}
-                  />
-                  <FilterDropdown
-                    active_filter={active_filter}
-                    alias_direction={alias_direction}
-                    on_filter_change={on_filter_change}
-                  />
-                </>
-              )
-            }
-            handle_batch_action={handle_batch_action}
-            handle_refresh={handle_refresh}
-            hide_quick_actions={hide_quick_actions}
-            hide_refresh={true}
-            is_refreshing={is_refreshing}
-            is_spam_view={is_spam_view}
-            is_trash_view={is_trash_view}
-            leading_slot={leading_toolbar_slot}
-            on_empty_spam={on_empty_spam}
-            on_empty_trash={on_empty_trash}
-            on_quick_settings_click={on_quick_settings_click}
-            on_settings_click={on_settings_click}
-            spam_count={spam_count}
-            trash_count={trash_count}
-          />
+          <div className="flex items-center gap-0.5 @max-[580px]/listbar:hidden!">
+            <HeaderToolbar
+              filter_slot={
+                hide_filter ? undefined : (
+                  <>
+                    <SortDropdown
+                      active_filter={active_filter}
+                      current_view={current_view}
+                    />
+                    <FilterDropdown
+                      active_filter={active_filter}
+                      alias_direction={alias_direction}
+                      on_filter_change={on_filter_change}
+                    />
+                  </>
+                )
+              }
+              handle_batch_action={handle_batch_action}
+              handle_refresh={handle_refresh}
+              hide_quick_actions={hide_quick_actions}
+              hide_refresh={true}
+              is_refreshing={is_refreshing}
+              is_spam_view={is_spam_view}
+              is_trash_view={is_trash_view}
+              leading_slot={leading_toolbar_slot}
+              on_empty_spam={on_empty_spam}
+              on_empty_trash={on_empty_trash}
+              on_quick_settings_click={on_quick_settings_click}
+              on_settings_click={on_settings_click}
+              spam_count={spam_count}
+              trash_count={trash_count}
+            />
           </div>
 
           <HeaderPagination
@@ -1033,7 +1090,7 @@ export function InboxHeader({
             total_pages={total_pages}
           />
 
-          <div className="md:hidden @max-[360px]/listbar:block!">
+          <div className="md:hidden @max-[580px]/listbar:block!">
             <MobileOverflowMenu
               active_filter={active_filter}
               current_view={current_view}

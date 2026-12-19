@@ -1446,6 +1446,8 @@ export const hi = {
     forward_attachments_unavailable:
       "कुछ अटैचमेंट इस संदेश में नहीं जोड़े जा सके।",
     image: "छवि",
+    system_email_tip: "यह Aster का सिस्टम ईमेल है",
+    personal_label_tip: "आपने “{{label}}” लेबल बनाया था",
     system: "सिस्टम",
     failed_to_permanently_delete: "फिर से कोशिश करें।",
     failed_to_delete_emails: "ये ईमेल हटाए नहीं गए। फिर से कोशिश करें।",
@@ -7471,6 +7473,9 @@ export const hi = {
     domain_purchase_nav_search: "डोमेन खोजें",
     domain_purchase_pricing_filter: "एक्सटेंशन फ़िल्टर करें",
     domain_purchase_pricing_empty: "आपकी खोज से कोई एक्सटेंशन मेल नहीं खाता।",
+    domain_purchase_sample_prices: "{{name}} के लिए उदाहरण के तौर पर कीमतें। अपने डोमेन की कीमत जानने के लिए उसे खोजें।",
+    domain_transfer_in_support: "डोमेन ट्रांसफ़र के बारे में सहायता टीम से पूछें",
+    domain_transfer_in_subject: "डोमेन को Aster में ट्रांसफ़र करना",
     domain_purchase_prices_failed: "कीमतें लोड नहीं हुईं। बाद में फिर कोशिश करें।",
     domain_purchase_withdrawal_notice: "भुगतान करते ही Aster रजिस्ट्रेशन शुरू कर देता है। डोमेन रजिस्टर होने के बाद आप ऑर्डर वापस नहीं ले सकते और रिफ़ंड नहीं मिलता।",
     domain_purchase_auto_renew_consent: "आप Aster को डोमेन रिन्यू होने पर हर साल आपके कार्ड से {{price}} चार्ज करने की अनुमति देते हैं। आप मेरे डोमेन में कभी भी ऑटो-रिन्यू बंद कर सकते हैं।",

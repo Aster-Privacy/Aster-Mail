@@ -214,7 +214,10 @@ export const SidebarAccountSwitcher = memo(function SidebarAccountSwitcher({
               type="button"
               onClick={on_toggle_collapse}
             >
-              <PanelToggleIcon className="w-5 h-5" direction="collapse" />
+              <PanelToggleIcon
+                className="w-5 h-5 text-txt-muted hover:text-txt-primary"
+                direction="collapse"
+              />
             </button>
           </Tooltip>
         )}

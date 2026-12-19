@@ -1437,6 +1437,8 @@ export const en: Translations = {
     forward_attachments_unavailable:
       "Some attachments couldn't be added to this message.",
     image: "Image",
+    system_email_tip: "This is a system email from Aster",
+    personal_label_tip: "You created the label “{{label}}”",
     system: "System",
     failed_to_permanently_delete: "These items were not removed. Try again.",
     failed_to_delete_emails: "These emails were not removed. Try again.",
@@ -7388,6 +7390,9 @@ export const en: Translations = {
     domain_purchase_nav_search: "Search for a domain",
     domain_purchase_pricing_filter: "Filter endings",
     domain_purchase_pricing_empty: "No endings match your search.",
+    domain_purchase_sample_prices: "Sample prices for {{name}}. Search for your domain to see its price.",
+    domain_transfer_in_support: "Ask support about transferring a domain",
+    domain_transfer_in_subject: "Transferring a domain to Aster",
     domain_purchase_prices_failed: "Prices didn't load. Try again later.",
     domain_purchase_withdrawal_notice: "Aster starts the registration as soon as you pay. After the domain is registered, you can't withdraw from the order or get a refund.",
     domain_purchase_auto_renew_consent: "You authorize Aster to charge your card {{price}} each year when the domain renews. You can turn off automatic renewal in My domains at any time.",

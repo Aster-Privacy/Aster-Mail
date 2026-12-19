@@ -272,6 +272,38 @@ describe("use_email_inbox_state header count follows the mail-client convention"
     harness.index_built = true;
   });
 
+  it("presents cached and freshly resolved labels together", async () => {
+    const inbox = loaded(1, 1);
+
+    inbox.emails = [
+      mail("m1", {
+        tags: [
+          { id: "a", name: "Home" },
+          { id: "b", name: "" },
+        ],
+      }),
+    ];
+    harness.overrides = { tags_state: { tags: [], is_loading: true } };
+    await render("inbox", inbox);
+    expect(state().filtered_emails[0].tags?.map((tag) => tag.id)).toEqual([
+      "a",
+      "b",
+    ]);
+    expect(state().filtered_emails[0].tags?.some((tag) => tag.name)).toBe(
+      false,
+    );
+
+    harness.overrides = {
+      tags_state: { tags: [], is_loading: false },
+      tags_lookup: new Map([["b", { name: "Work" }]]),
+    };
+    await render("inbox", inbox);
+    expect(state().filtered_emails[0].tags?.map((tag) => tag.name)).toEqual([
+      "Home",
+      "Work",
+    ]);
+  });
+
   it("shows nothing for Sent", async () => {
     await render("sent", loaded(50, 2514));
 

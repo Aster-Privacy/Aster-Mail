@@ -1352,6 +1352,8 @@ export const pl = {
     forward_attachments_unavailable:
       "Nie można dodać niektórych załączników do tej wiadomości.",
     image: "Obraz",
+    system_email_tip: "To jest wiadomość systemowa od Aster",
+    personal_label_tip: "Twoja etykieta „{{label}}”",
     system: "Systemowy",
     failed_to_permanently_delete:
       "Te elementy nie zostały usunięte. Spróbuj ponownie.",
@@ -8358,6 +8360,9 @@ export const pl = {
     domain_purchase_nav_search: "Wyszukaj domenę",
     domain_purchase_pricing_filter: "Filtruj końcówki",
     domain_purchase_pricing_empty: "Żadna końcówka nie pasuje do wyszukiwania.",
+    domain_purchase_sample_prices: "Przykładowe ceny dla {{name}}. Wyszukaj swoją domenę, aby zobaczyć jej cenę.",
+    domain_transfer_in_support: "Zapytaj pomoc techniczną o przeniesienie domeny",
+    domain_transfer_in_subject: "Przeniesienie domeny do Aster",
     domain_purchase_prices_failed: "Nie udało się wczytać cen. Spróbuj ponownie później.",
     domain_purchase_withdrawal_notice: "Aster rozpoczyna rejestrację zaraz po płatności. Po zarejestrowaniu domeny nie możesz odstąpić od zamówienia ani otrzymać zwrotu.",
     domain_purchase_auto_renew_consent: "Upoważniasz Aster do obciążania Twojej karty kwotą {{price}} co roku przy odnowieniu domeny. Automatyczne odnawianie możesz w każdej chwili wyłączyć w Moich domenach.",

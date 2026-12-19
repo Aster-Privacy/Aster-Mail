@@ -38,7 +38,7 @@ import {
   ServerStackIcon,
   ShieldCheckIcon,
   XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import {
   Input,
   Island,
@@ -2141,13 +2141,20 @@ export function DomainPurchaseFlow({
           </LandingSection>
           <TldPriceTable prices={price_list} on_pick={pick_tld} />
           <LandingSection title={t("settings.domain_purchase_how_heading")}>
-            <ol className="grid grid-cols-1 gap-x-8 gap-y-6 @2xl:grid-cols-3">
+            <ol className="grid grid-cols-1 gap-2 @2xl:grid-cols-3">
               {how_items.map((item, index) => (
                 <li key={item.title}>
-                  <LandingItem
-                    description={item.description}
-                    title={`${index + 1}. ${item.title}`}
-                  />
+                  <Island className="h-full p-5" padding="none">
+                    <LandingItem
+                      icon={
+                        <span className="text-lg font-semibold tabular-nums text-txt-secondary">
+                          {index + 1}
+                        </span>
+                      }
+                      description={item.description}
+                      title={item.title}
+                    />
+                  </Island>
                 </li>
               ))}
             </ol>

@@ -785,7 +785,7 @@ export function RuleEditorModal({
         </ModalDescription>
       </ModalHeader>
 
-      <ModalBody className="space-y-5">
+      <ModalBody className="min-h-0 space-y-5 overflow-y-auto">
         <p className="text-xs text-txt-muted">
           {t("mail_rules.editor_server_notice")}
         </p>
@@ -852,8 +852,7 @@ export function RuleEditorModal({
 
               if (current === -1) return;
               e.preventDefault();
-              const rtl =
-                getComputedStyle(e.currentTarget).direction === "rtl";
+              const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
               const forward = rtl ? "ArrowLeft" : "ArrowRight";
               const next =
                 e.key === "Home"
@@ -944,97 +943,102 @@ export function RuleEditorModal({
             id={tab_panel_id}
             role="tabpanel"
           >
-          {tab === "visual" ? (
-            <>
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-txt-muted mb-2">
-                {t("mail_rules.when_mail_matches")}{" "}
-                <span className="lowercase font-normal">
-                  {match_mode === "all"
-                    ? t("mail_rules.match_all")
-                    : t("mail_rules.match_any")}
-                </span>
-              </div>
-              {nested_logic_present && (
-                <div className="text-[11.5px] text-amber-600 dark:text-amber-400 mb-2">
-                  {t("mail_rules.cannot_render_visual")}
+            {tab === "visual" ? (
+              <>
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-txt-muted mb-2">
+                  {t("mail_rules.when_mail_matches")}{" "}
+                  <span className="lowercase font-normal">
+                    {match_mode === "all"
+                      ? t("mail_rules.match_all")
+                      : t("mail_rules.match_any")}
+                  </span>
                 </div>
-              )}
-              <ChipLayoutContext.Provider value="row">
-                <div
+                {nested_logic_present && (
+                  <div className="text-[11.5px] text-amber-600 dark:text-amber-400 mb-2">
+                    {t("mail_rules.cannot_render_visual")}
+                  </div>
+                )}
+                <ChipLayoutContext.Provider value="row">
+                  <div
+                    aria-describedby={
+                      visible_conditions_hint ? conditions_hint_id : undefined
+                    }
+                    className={`flex flex-col gap-2 ${
+                      nested_logic_present
+                        ? "opacity-60 pointer-events-none"
+                        : ""
+                    }`}
+                    data-testid="rule_when_group"
+                  >
+                    {visual_flat_view.map((c, i) => (
+                      <React.Fragment key={i}>
+                        {i > 0 && (
+                          <AndOrPill
+                            mode={match_mode}
+                            on_change={set_match_mode}
+                          />
+                        )}
+                        <ConditionChip
+                          auto_open={
+                            auto_open_index === i && new_indices.has(i)
+                              ? auto_open_segment
+                              : null
+                          }
+                          condition={c}
+                          on_auto_handled={() => {
+                            set_auto_open_index(null);
+                            set_auto_open_segment(null);
+                          }}
+                          on_change={(next) => handle_condition_change(i, next)}
+                          on_remove={() => remove_condition_at(i)}
+                        />
+                      </React.Fragment>
+                    ))}
+                    {!nested_logic_present &&
+                      conditions.length < MAX_RULE_CONDITIONS && (
+                        <AddConditionChip
+                          force_open={pending_blank_open}
+                          on_force_open_handled={() =>
+                            set_pending_blank_open(false)
+                          }
+                          on_pick={handle_add_condition}
+                        />
+                      )}
+                  </div>
+                </ChipLayoutContext.Provider>
+              </>
+            ) : (
+              <div>
+                <textarea
                   aria-describedby={
                     visible_conditions_hint ? conditions_hint_id : undefined
                   }
-                  className={`flex flex-col rounded-[var(--aster-radius-field)] border border-[var(--aster-floating-divider,var(--border-secondary))] ${
-                    nested_logic_present ? "opacity-60 pointer-events-none" : ""
-                  }`}
-                  data-testid="rule_when_group"
-                >
-                  {visual_flat_view.map((c, i) => (
-                    <React.Fragment key={i}>
-                      {i > 0 && (
-                        <AndOrPill
-                          mode={match_mode}
-                          on_change={set_match_mode}
-                        />
-                      )}
-                      <ConditionChip
-                        auto_open={
-                          auto_open_index === i && new_indices.has(i)
-                            ? auto_open_segment
-                            : null
-                        }
-                        condition={c}
-                        on_auto_handled={() => {
-                          set_auto_open_index(null);
-                          set_auto_open_segment(null);
-                        }}
-                        on_change={(next) => handle_condition_change(i, next)}
-                        on_remove={() => remove_condition_at(i)}
-                      />
-                    </React.Fragment>
-                  ))}
-                  {!nested_logic_present &&
-                    conditions.length < MAX_RULE_CONDITIONS && (
-                      <AddConditionChip
-                        force_open={pending_blank_open}
-                        on_force_open_handled={() =>
-                          set_pending_blank_open(false)
-                        }
-                        on_pick={handle_add_condition}
-                      />
-                    )}
-                </div>
-              </ChipLayoutContext.Provider>
-            </>
-          ) : (
-            <div>
-              <textarea
-                aria-describedby={
-                  visible_conditions_hint ? conditions_hint_id : undefined
-                }
-                aria-invalid={visible_conditions_hint ? true : undefined}
-                aria-label={t("mail_rules.tab_expression")}
-                className="aster_input w-full h-[160px] font-mono text-[13px] leading-relaxed resize-none overflow-auto"
-                placeholder={t("mail_rules.expression_placeholder")}
-                rows={6}
-                spellCheck={false}
-                style={{ padding: "14px" }}
-                value={expression_text}
-                onChange={(e) => set_expression_text(e.target.value)}
-              />
-              {expression_error && (
-                <div className="mt-1.5 text-[12px] text-rose-500" role="alert">
-                  {friendly_error(expression_error.message, t)}{" "}
-                  <span className="text-rose-400/70">
-                    {t("mail_rules.expr_line_col", {
-                      line: expression_error.line,
-                      col: expression_error.col,
-                    })}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
+                  aria-invalid={visible_conditions_hint ? true : undefined}
+                  aria-label={t("mail_rules.tab_expression")}
+                  className="aster_input w-full h-[160px] font-mono text-[13px] leading-relaxed resize-none overflow-auto"
+                  placeholder={t("mail_rules.expression_placeholder")}
+                  rows={6}
+                  spellCheck={false}
+                  style={{ padding: "14px" }}
+                  value={expression_text}
+                  onChange={(e) => set_expression_text(e.target.value)}
+                />
+                {expression_error && (
+                  <div
+                    className="mt-1.5 text-[12px] text-rose-500"
+                    role="alert"
+                  >
+                    {friendly_error(expression_error.message, t)}{" "}
+                    <span className="text-rose-400/70">
+                      {t("mail_rules.expr_line_col", {
+                        line: expression_error.line,
+                        col: expression_error.col,
+                      })}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
           {visible_conditions_hint && !expression_error && (
             <p
@@ -1058,7 +1062,7 @@ export function RuleEditorModal({
               aria-describedby={
                 visible_actions_hint ? actions_hint_id : undefined
               }
-              className="flex flex-col divide-y divide-[var(--aster-floating-divider,var(--border-secondary))] rounded-[var(--aster-radius-field)] border border-[var(--aster-floating-divider,var(--border-secondary))]"
+              className="flex flex-col gap-2"
               data-testid="rule_then_group"
             >
               {actions.map((a, i) => (

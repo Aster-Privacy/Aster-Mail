@@ -19,11 +19,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
+import { refresh_mail } from "@/services/inbox_refresh";
 import { bulk_action_by_scope, bulk_undo } from "@/services/api/mail";
-import {
-  stale_all_view_caches,
-  view_cache,
-} from "@/hooks/email_list_cache";
+import { stale_all_view_caches, view_cache } from "@/hooks/email_list_cache";
 import { set_all_indexed_read, set_ids_read } from "@/services/category_index";
 import { show_action_toast } from "@/components/toast/action_toast";
 import {
@@ -170,15 +168,19 @@ export async function mark_all_read_by_scope(t: Translate): Promise<void> {
               throw new Error("undo mark read failed");
             }
             clear_scope_read_intent(scope_token);
-            set_ids_read(locally_read_ids, false);
+            if (undo_result.data.restored_count === affected_count) {
+              set_ids_read(locally_read_ids, false);
+              note_read_intent(locally_read_ids, false);
+              for (const id of locally_read_ids) {
+                emit_mail_item_updated({ id, is_read: false });
+              }
+            }
             adjust_stats_unread(
-              undo_result.data.restored_count || affected_count,
+              undo_result.data.restored_count ?? affected_count,
             );
             stale_all_view_caches();
             invalidate_mail_stats();
-            window.dispatchEvent(
-              new CustomEvent("astermail:mail-soft-refresh"),
-            );
+            await refresh_mail();
           }
         : undefined,
   });

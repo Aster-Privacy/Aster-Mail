@@ -78,8 +78,15 @@ vi.mock("@/components/ui/dropdown_menu", () => ({
   DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),
-  DropdownMenuContent: () => null,
-  DropdownMenuItem: () => null,
+  DropdownMenuContent: ({
+    side,
+    avoidCollisions,
+  }: {
+    side: string;
+    avoidCollisions: boolean;
+  }) => <div data-menu-side={side} data-can-flip={String(avoidCollisions)} />,
+  DropdownMenuRadioGroup: () => null,
+  DropdownMenuRadioItem: () => null,
 }));
 
 import { CustomSnoozeModal } from "@/components/modals/custom_snooze_modal";
@@ -133,6 +140,16 @@ async function open_and_pick_nine(on_snooze = vi.fn(async () => true)) {
 }
 
 describe("CustomSnoozeModal with a time that passes while open", () => {
+  it("opens both time menus above their triggers and keeps the footer clear", async () => {
+    await open_and_pick_nine();
+
+    const menus = container.querySelectorAll(
+      '[data-menu-side="top"][data-can-flip="false"]',
+    );
+
+    expect(menus).toHaveLength(2);
+  });
+
   it("snoozes to the chosen time while it is still in the future", async () => {
     const { on_snooze, on_close } = await open_and_pick_nine();
     const snooze = button_with_text("mail.snooze");

@@ -18,4 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-export { NavSectionSkeleton } from "@aster/ui";
+export function NavSectionSkeleton(_props: { rows?: number }) {
+  return <div aria-busy="true" className="h-8" />;
+}

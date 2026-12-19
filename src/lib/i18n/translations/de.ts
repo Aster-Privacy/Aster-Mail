@@ -1196,6 +1196,8 @@ export const de = {
     forward_attachments_unavailable:
       "Einige Anhänge konnten dieser Nachricht nicht hinzugefügt werden.",
     image: "Bild",
+    system_email_tip: "Dies ist eine Systemnachricht von Aster",
+    personal_label_tip: "Du hast das Label „{{label}}“ erstellt",
     system: "System",
     failed_to_permanently_delete: "Versuchen Sie es erneut.",
     failed_to_delete_emails: "Versuchen Sie es erneut.",
@@ -8088,6 +8090,9 @@ export const de = {
     domain_purchase_nav_search: "Nach einer Domain suchen",
     domain_purchase_pricing_filter: "Endungen filtern",
     domain_purchase_pricing_empty: "Keine Endung passt zu Ihrer Suche.",
+    domain_purchase_sample_prices: "Beispielpreise für {{name}}. Suche nach deiner Domain, um ihren Preis zu sehen.",
+    domain_transfer_in_support: "Support zum Domaintransfer kontaktieren",
+    domain_transfer_in_subject: "Domain zu Aster übertragen",
     domain_purchase_prices_failed: "Die Preise wurden nicht geladen. Versuche es später erneut.",
     domain_purchase_withdrawal_notice: "Aster startet die Registrierung, sobald Sie bezahlen. Nach der Registrierung können Sie nicht mehr von der Bestellung zurücktreten und erhalten keine Rückerstattung.",
     domain_purchase_auto_renew_consent: "Sie ermächtigen Aster, Ihre Karte bei jeder Verlängerung jährlich mit {{price}} zu belasten. Sie können die automatische Verlängerung jederzeit unter Meine Domains ausschalten.",

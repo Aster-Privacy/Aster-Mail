@@ -25,10 +25,14 @@ import { createRoot, type Root } from "react-dom/client";
 import { DomainPricingPanel, sort_price_list } from "./pricing_panel";
 import { clean_tld } from "./shared";
 
-import { get_domain_price_list } from "@/services/api/domains";
+import {
+  get_domain_price_list,
+  search_purchasable_domains,
+} from "@/services/api/domains";
 
 vi.mock("@/services/api/domains", () => ({
   get_domain_price_list: vi.fn(),
+  search_purchasable_domains: vi.fn(),
   format_domain_price: (cents: number | null) => `$${(cents ?? 0) / 100}`,
 }));
 
@@ -109,6 +113,54 @@ describe("domain pricing panel", () => {
       "settings.domain_purchase_pricing_empty",
     );
   });
+
+  it("shows only complete, available sample quotes for a missing catalog", async () => {
+    mocked_prices.mockResolvedValue({ status: 404 });
+    vi.mocked(search_purchasable_domains).mockImplementation(async (name) => {
+      const quote = {
+        domain: name + ".com",
+        price_cents: 1200,
+        renewal_price_cents: 1500,
+        currency: "usd",
+        available: true,
+      };
+
+      return {
+        data: {
+          results: [
+            quote,
+            { ...quote, domain: name + ".net", available: false },
+            { ...quote, domain: name + ".io", renewal_price_cents: null },
+            { ...quote, domain: name + ".dev", availability_unknown: true },
+          ],
+        },
+      };
+    });
+
+    await render_panel();
+    expect(search_purchasable_domains).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain(
+      "settings.domain_purchase_sample_prices",
+    );
+    expect(
+      container.querySelectorAll('[data-testid="domain-pricing-row"]'),
+    ).toHaveLength(1);
+    expect(container.textContent).toContain(".com");
+    expect(container.textContent).toContain("$12");
+    expect(container.textContent).toContain("$15");
+  });
+
+  it.each([401, 403, 429, 500])(
+    "preserves error handling for %s",
+    async (status) => {
+      mocked_prices.mockResolvedValue({ status });
+      await render_panel();
+      expect(search_purchasable_domains).not.toHaveBeenCalled();
+      expect(container.textContent).toContain(
+        "settings.domain_purchase_prices_failed",
+      );
+    },
+  );
 
   it("orders endings by price and by saving", () => {
     const list = [

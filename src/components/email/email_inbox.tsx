@@ -530,6 +530,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
             tag_token: tag.tag_token,
             name: tag.name,
             color: tag.color || "#6366f1",
+            icon: tag.icon,
             depth,
             status: selection.get_tag_status_for_selection(tag.tag_token),
           }))}

@@ -57,11 +57,9 @@ import {
 } from "@/components/search/search_indexing_notice";
 import { emit_mail_items_removed } from "@/hooks/mail_events";
 import { build_sender_mail_query } from "@/utils/contact_mail_search";
+import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 import { InboxHeader } from "@/components/inbox/inbox_header";
-import {
-  InboxEmailListItem,
-  MailRowSkeletonList,
-} from "@/components/email/inbox_email_list_item";
+import { InboxEmailListItem } from "@/components/email/inbox_email_list_item";
 import { EmailContextMenuContent } from "@/components/email/email_context_menu";
 import {
   can_move_to_category,
@@ -328,6 +326,7 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
         tag_token: tag.tag_token,
         name: tag.name,
         color: tag.color || "#6366f1",
+        icon: tag.icon,
         depth,
         is_assigned: (menu_email?.tags ?? []).some(
           (assigned) => assigned.id === tag.tag_token,
@@ -599,7 +598,7 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
         show_loading_rows && (
           <div>
             {is_slow && slow_notice}
-            <MailRowSkeletonList row_class_name={SEARCH_ROW_DIVIDER_CLASS} />
+            {!is_slow && <PageLoadingNotice delay={0} />}
           </div>
         )
       ) : state.error && filtered_results.length === 0 ? (
@@ -985,6 +984,7 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
               tag_token: tag.tag_token,
               name: tag.name,
               color: tag.color,
+              icon: tag.icon,
               depth: tag.depth,
               status: get_tag_status_for_selection(tag.tag_token),
             }))}

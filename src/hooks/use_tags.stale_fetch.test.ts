@@ -181,6 +181,39 @@ describe("use_tags stale fetch", () => {
     vi.clearAllMocks();
   });
 
+  it("shares a complete label list with other readers still loading", async () => {
+    let peer_names: string[] = [];
+
+    function Peer() {
+      peer_names = use_tags().state.tags.map((tag) => tag.name);
+
+      return null;
+    }
+
+    const peer = createRoot(document.createElement("div"));
+
+    try {
+      mocks.resolvers.length = 0;
+      await act(async () => {
+        peer.render(createElement(Peer));
+      });
+      await act(async () => {
+        void fetch_tags();
+      });
+      const [older, newer] = mocks.resolvers;
+
+      await act(async () => newer(["Home", "Work"]));
+      await flush_until(() => names.length === 2);
+      expect(peer_names).toEqual(["Home", "Work"]);
+      await act(async () => older(["Home"]));
+      await flush_times(8);
+      expect(peer_names).toEqual(["Home", "Work"]);
+      expect(names).toEqual(peer_names);
+    } finally {
+      act(() => peer.unmount());
+    }
+  });
+
   it("keeps the newest result when an older request resolves last", async () => {
     mocks.resolvers.length = 0;
 

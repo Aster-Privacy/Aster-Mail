@@ -52,7 +52,6 @@ import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { TagContextMenu } from "@/components/tags/tag_context_menu";
 import { tag_icon_map } from "@/components/ui/email_tag";
 import { use_i18n } from "@/lib/i18n/context";
-import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import {
   use_loading_deadline,
   use_retry_on_recovery,
@@ -141,7 +140,7 @@ export const SidebarTags = memo(function SidebarTags({
   on_reveal_section,
 }: SidebarTagsProps) {
   const { t } = use_i18n();
-  const skeleton_visible = use_delayed_flag(is_loading);
+  const skeleton_visible = is_loading;
   const load_stalled = use_loading_deadline(is_loading);
   const show_failure = (load_failed || load_stalled) && Boolean(on_retry);
 
@@ -224,9 +223,6 @@ export const SidebarTags = memo(function SidebarTags({
     set_expanded_tags(account_id, next);
   };
 
-  const hide_empty_section =
-    all_tags.length === 0 && !is_loading && !show_failure;
-
   const open_tag = (tag: DecryptedTag) =>
     handle_nav_click(() => {
       set_selected_item(`tag-${tag.tag_token}`);
@@ -250,7 +246,20 @@ export const SidebarTags = memo(function SidebarTags({
 
   return (
     <>
-      {!hide_empty_section && (
+      {all_tags.length === 0 && !show_failure ? (
+        !is_collapsed && (
+          <div className="mt-5 mb-1 flex items-center justify-between px-2.5">
+            <span className="flex items-center gap-1 py-1 text-xs font-semibold text-txt-muted">
+              <TagIcon aria-hidden="true" className="size-3" />
+              {t("common.labels")}
+            </span>
+            <SidebarSectionAddButton
+              label={t("common.create_label")}
+              on_click={() => set_is_create_tag_open(true)}
+            />
+          </div>
+        )
+      ) : (
         <SidebarSectionToggle
           is_collapsed={is_collapsed}
           label={t("common.labels")}
@@ -264,8 +273,7 @@ export const SidebarTags = memo(function SidebarTags({
           section_collapsed={section_collapsed}
         />
       )}
-
-      {is_collapsed && !hide_empty_section && (
+      {is_collapsed && (
         <SidebarRailSectionButton
           icon={TagIcon}
           label={
@@ -459,6 +467,7 @@ export const SidebarTags = memo(function SidebarTags({
             on_toggle={() => set_labels_expanded(!labels_expanded)}
           />
         )}
+
         {all_tags.length === 0 &&
           skeleton_visible &&
           !load_stalled &&

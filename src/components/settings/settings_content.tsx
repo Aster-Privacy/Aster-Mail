@@ -105,7 +105,22 @@ import { RulesGroupSection } from "@/components/settings/rules_group_section";
 import { ImportGroupSection } from "@/components/settings/import_group_section";
 import { HelpGroupSection } from "@/components/settings/help_group_section";
 import { AliasesSection } from "@/components/settings/aliases_section";
-import { DomainsSection } from "@/components/settings/domains_section";
+import { Navigate, useLocation } from "react-router-dom";
+
+function DomainsRedirect() {
+  const location = useLocation();
+  return (
+    <Navigate
+      replace
+      to={{
+        pathname: "/domains/manage",
+        search: location.search,
+        hash: location.hash,
+      }}
+      state={location.state}
+    />
+  );
+}
 import { ReferralTab } from "@/components/settings/referral_tab";
 import { BridgeSection } from "@/components/settings/bridge_section";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
@@ -183,7 +198,7 @@ function SettingsContentInner(props: SettingsContentProps) {
       case "aliases":
         return <AliasesSection />;
       case "domains":
-        return <DomainsSection />;
+        return <DomainsRedirect />;
       case "storage":
         return (
           <Suspense fallback={<SettingsSkeleton />}>
@@ -733,7 +748,11 @@ function SettingsContentInner(props: SettingsContentProps) {
             )}
             <div
               key={section}
-              className={is_popup ? "w-full py-4 md:py-6" : `${SETTINGS_COLUMN_CLASS} py-4 md:py-8`}
+              className={
+                is_popup
+                  ? "w-full py-4 md:py-6"
+                  : `${SETTINGS_COLUMN_CLASS} py-4 md:py-8`
+              }
               style={
                 is_suspended
                   ? { opacity: 0.4, pointerEvents: "none" }

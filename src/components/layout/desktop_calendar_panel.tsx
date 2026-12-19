@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 import type {
   CalendarEventDraft,
   DecryptedCalendarEvent,
@@ -42,7 +43,7 @@ import {
   UserGroupIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import { Button, PillButton, Spinner, Tooltip } from "@aster/ui";
+import { Button, PillButton, Tooltip } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
@@ -213,15 +214,7 @@ function PanelHeader({ on_close, on_new_event }: PanelHeaderProps) {
 }
 
 function AgendaLoading() {
-  return (
-    <div
-      aria-busy="true"
-      className="flex flex-1 items-center justify-center"
-      data-testid="desktop_calendar_loading"
-    >
-      <Spinner size="md" />
-    </div>
-  );
+  return <PageLoadingNotice test_id="desktop_calendar_loading" />;
 }
 
 interface NoticeProps {
@@ -559,11 +552,7 @@ function EventView({
   const day_label = Number.isNaN(start.getTime())
     ? ""
     : formatters.full_day.format(start);
-  const time_label = event_time_label(
-    event,
-    formatters,
-    t("calendar.all_day"),
-  );
+  const time_label = event_time_label(event, formatters, t("calendar.all_day"));
   const is_subscription = is_subscription_event(event);
   const can_open = is_subscription || !is_birthday_event(event);
 
@@ -614,7 +603,10 @@ function EventView({
       </div>
       <div className="calendar_panel_scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-5 pt-1">
         <div className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-x-4">
-          <span aria-hidden="true" className="flex h-7 items-center justify-center">
+          <span
+            aria-hidden="true"
+            className="flex h-7 items-center justify-center"
+          >
             <span
               className="h-3.5 w-3.5 rounded-[4px]"
               style={{ backgroundColor: color }}
@@ -635,7 +627,10 @@ function EventView({
           </div>
         </div>
         {location && (
-          <DetailRow icon={<MapPinIcon />} test_id="desktop_calendar_detail_location">
+          <DetailRow
+            icon={<MapPinIcon />}
+            test_id="desktop_calendar_detail_location"
+          >
             <span className="break-words">{location}</span>
           </DetailRow>
         )}
@@ -1079,7 +1074,7 @@ function AgendaBody({
       ?.focus();
   }, [selected_event]);
 
-  if (agenda.status === "loading") return <AgendaLoading />;
+  if (agenda.status === "loading") return is_open ? <AgendaLoading /> : null;
   if (agenda.status === "failed") {
     return (
       <Notice
@@ -1321,7 +1316,7 @@ export function DesktopCalendarPanel({
 
   if (has_opened) {
     if (gate === "loading") {
-      body = <AgendaLoading />;
+      body = is_open ? <AgendaLoading /> : null;
     } else if (gate === "signed_out") {
       body = (
         <Notice

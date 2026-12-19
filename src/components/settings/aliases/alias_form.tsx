@@ -664,23 +664,16 @@ export function CreateAliasModal({
                 </div>
               </div>
               <div>
-                <label
-                  className="block mb-2 text-sm font-medium text-txt-primary"
-                  htmlFor="alias-display-name"
-                >
-                  {t("settings.create_alias_display_name_label")}
-                </label>
-                {display_name_locked ? (
-                  <div className="flex items-center justify-between w-full h-10 px-3 rounded-[var(--aster-radius-control)] bg-surf-tertiary cursor-not-allowed">
-                    <span className="text-sm text-txt-muted">
-                      {t("settings.create_alias_display_name_placeholder")}
-                    </span>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <label
+                    className="text-sm font-medium text-txt-primary"
+                    htmlFor="alias-display-name"
+                  >
+                    {t("settings.create_alias_display_name_label")}
+                  </label>
+                  {display_name_locked && (
                     <button
-                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-2 py-0.5 text-[12px] font-medium text-txt-secondary transition-opacity hover:opacity-80"
-                      style={{
-                        borderColor:
-                          "color-mix(in srgb, var(--text-primary) 14%, transparent)",
-                      }}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-color)] hover:underline"
                       type="button"
                       onClick={() =>
                         window.dispatchEvent(
@@ -697,7 +690,16 @@ export function CreateAliasModal({
                           })
                         : t("settings.alias_feature_locked_view_plans")}
                     </button>
-                  </div>
+                  )}
+                </div>
+                {display_name_locked ? (
+                  <Input
+                    disabled
+                    id="alias-display-name"
+                    placeholder={t(
+                      "settings.create_alias_display_name_placeholder",
+                    )}
+                  />
                 ) : (
                   <Input
                     id="alias-display-name"

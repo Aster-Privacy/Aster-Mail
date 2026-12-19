@@ -1290,6 +1290,8 @@ export const ar = {
     forward_attachments_unavailable:
       "تعذّرت إضافة بعض المرفقات إلى هذه الرسالة.",
     image: "صورة",
+    system_email_tip: "هذه رسالة نظام من Aster",
+    personal_label_tip: "أنشأت التصنيف «{{label}}»",
     system: "النظام",
     failed_to_permanently_delete: "لم تتم إزالة هذه العناصر. حاول مجددًا.",
     failed_to_delete_emails: "لم تتم إزالة هذه الرسائل. حاول مجددًا.",
@@ -8142,6 +8144,9 @@ export const ar = {
     domain_purchase_nav_search: "ابحث عن نطاق",
     domain_purchase_pricing_filter: "تصفية الامتدادات",
     domain_purchase_pricing_empty: "لا توجد امتدادات تطابق بحثك.",
+    domain_purchase_sample_prices: "أمثلة على أسعار {{name}}. ابحث عن نطاقك لمعرفة سعره.",
+    domain_transfer_in_support: "اسأل الدعم عن نقل نطاق",
+    domain_transfer_in_subject: "نقل نطاق إلى Aster",
     domain_purchase_prices_failed: "تعذّر تحميل الأسعار. حاول مرة أخرى لاحقًا.",
     domain_purchase_withdrawal_notice: "تبدأ Aster التسجيل فور الدفع. بعد تسجيل النطاق، لا يمكنك الانسحاب من الطلب أو استرداد المبلغ.",
     domain_purchase_auto_renew_consent: "أنت تأذن لـ Aster بخصم {{price}} من بطاقتك كل عام عند تجديد النطاق. يمكنك إيقاف التجديد التلقائي من نطاقاتي في أي وقت.",

@@ -20,6 +20,7 @@
 //
 import { useState, useMemo, useCallback } from "react";
 import { addDays, isAfter, isBefore } from "date-fns";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 import { Button } from "@aster/ui";
 
 import { is_future_instant } from "@/utils/schedule_targets";
@@ -35,7 +36,8 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown_menu";
 import {
@@ -132,6 +134,10 @@ export function CustomSnoozeModal({
       </ModalHeader>
       <ModalBody>
         <Calendar
+          classNames={{
+            selected:
+              "rounded-full bg-[var(--accent-color)]! [&>button]:bg-transparent! [&>button]:text-white!",
+          }}
           disabled={(date) => {
             const today = zoned_calendar_day(new Date());
 
@@ -145,67 +151,50 @@ export function CustomSnoozeModal({
           onSelect={set_selected_date}
         />
         <div className="my-3 h-px bg-[var(--aster-floating-divider)]" />
-        <div className="flex items-center gap-2">
-          <span
-            className="text-sm font-medium"
-            style={{ color: "var(--text-muted)" }}
-          >
+        <div
+          aria-label={t("common.time_label")}
+          className="flex flex-wrap items-center justify-center gap-3"
+          role="group"
+        >
+          <span className="text-sm font-medium text-txt-secondary">
             {t("common.time_label")}
           </span>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button className="h-8 w-20" size="md" variant="outline">
-                {format_hour(selected_hour)}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="max-h-60 overflow-y-auto">
-              {hours.map((hour) => (
-                <DropdownMenuItem
-                  key={hour}
-                  onClick={() => set_selected_hour(hour)}
-                >
-                  {format_hour(hour)}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <span style={{ color: "var(--text-muted)" }}>:</span>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button className="h-8 w-16" size="md" variant="outline">
-                {selected_minute.toString().padStart(2, "0")}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              {minutes.map((minute) => (
-                <DropdownMenuItem
-                  key={minute}
-                  onClick={() => set_selected_minute(minute)}
-                >
-                  {minute.toString().padStart(2, "0")}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex items-center gap-2" dir="ltr">
+            <TimeChoice
+              format={format_hour}
+              on_change={set_selected_hour}
+              options={hours}
+              value={selected_hour}
+            />
+            <span aria-hidden="true" className="text-txt-muted">
+              :
+            </span>
+            <TimeChoice
+              format={(minute) => String(minute).padStart(2, "0")}
+              on_change={set_selected_minute}
+              options={minutes}
+              value={selected_minute}
+            />
+          </div>
         </div>
         {show_past_error && (
-          <p className="mt-2 text-xs text-txt-muted" role="status">
+          <p className="mt-2 text-center text-xs text-txt-muted" role="status">
             {t("mail_rules.snooze_needs_future")}
           </p>
         )}
-        <div className="flex mt-4 gap-2">
+        <div className="mx-auto mt-5 grid w-full max-w-[272px] grid-cols-2 gap-3">
           <Button
-            className="flex-1"
-            size="md"
-            variant="ghost"
+            className="min-w-0"
+            size="lg"
+            variant="outline"
             onClick={handle_close}
           >
             {t("common.cancel")}
           </Button>
           <Button
-            className="flex-1"
+            className="min-w-0"
             disabled={!is_valid_custom_time || is_loading}
-            size="md"
+            size="lg"
             variant="depth"
             onClick={handle_confirm}
           >
@@ -214,5 +203,54 @@ export function CustomSnoozeModal({
         </div>
       </ModalBody>
     </Modal>
+  );
+}
+
+function TimeChoice({
+  format,
+  on_change,
+  options,
+  value,
+}: {
+  format: (value: number) => string;
+  on_change: (value: number) => void;
+  options: readonly number[];
+  value: number;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          className="min-w-[88px] gap-2 tabular-nums"
+          size="lg"
+          type="button"
+          variant="outline"
+        >
+          {format(value)}
+          <ChevronDownIcon
+            aria-hidden="true"
+            className="h-4 w-4 text-txt-muted"
+          />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="center"
+        avoidCollisions={false}
+        className="max-h-[min(14rem,var(--radix-dropdown-menu-content-available-height))] min-w-28 overflow-y-auto tabular-nums"
+        side="top"
+        sideOffset={6}
+      >
+        <DropdownMenuRadioGroup
+          value={String(value)}
+          onValueChange={(next) => on_change(Number(next))}
+        >
+          {options.map((option) => (
+            <DropdownMenuRadioItem key={option} value={String(option)}>
+              {format(option)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

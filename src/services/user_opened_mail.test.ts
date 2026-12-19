@@ -132,6 +132,7 @@ describe("on_user_opened_mail", () => {
       conversation_grouping: true,
       row: unread_row("m1", { thread_token: "t1", thread_message_count: 3 }),
     });
+    await flush();
     note_read_intent(["m1"], false);
     hoisted.emit_mail_item_updated.mockClear();
     finish_save({ success: true });
@@ -141,6 +142,30 @@ describe("on_user_opened_mail", () => {
     expect(hoisted.emit_mail_item_updated).not.toHaveBeenCalledWith(
       expect.objectContaining({ id: "m1", is_read: true }),
     );
+  });
+
+  it("does not start a late read after the user marked unread", async () => {
+    on_user_opened_mail("m1", { delay: "immediate", row: unread_row("m1") });
+    note_read_intent(["m1"], false);
+    await flush();
+
+    expect(hoisted.update_item_metadata).not.toHaveBeenCalled();
+    expect(get_read_intent("m1")).toBe(false);
+  });
+
+  it("does not restore the count twice when a superseded read fails", async () => {
+    const save = deferred<{ success: boolean }>();
+
+    hoisted.update_item_metadata.mockReturnValueOnce(save.promise);
+    on_user_opened_mail("m1", { delay: "immediate", row: unread_row("m1") });
+    await flush();
+    note_read_intent(["m1"], false);
+    hoisted.adjust_stats_unread.mockClear();
+    save.resolve({ success: false });
+    await flush();
+
+    expect(hoisted.adjust_stats_unread).not.toHaveBeenCalled();
+    expect(get_read_intent("m1")).toBe(false);
   });
 
   it("stops consulting a visible list once it unregisters", () => {

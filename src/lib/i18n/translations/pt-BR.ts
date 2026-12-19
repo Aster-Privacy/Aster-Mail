@@ -1212,6 +1212,8 @@ export const pt_br = {
     forward_attachments_unavailable:
       "Não foi possível adicionar alguns anexos a esta mensagem.",
     image: "Imagem",
+    system_email_tip: "Este é um e-mail do sistema da Aster",
+    personal_label_tip: "Você criou o marcador “{{label}}”",
     system: "Sistema",
     failed_to_permanently_delete:
       "Esses itens não foram removidos. Tente novamente.",
@@ -8201,6 +8203,9 @@ export const pt_br = {
     domain_purchase_nav_search: "Pesquisar um domínio",
     domain_purchase_pricing_filter: "Filtrar extensões",
     domain_purchase_pricing_empty: "Nenhuma extensão corresponde à sua pesquisa.",
+    domain_purchase_sample_prices: "Exemplos de preços para {{name}}. Pesquise seu domínio para ver o preço.",
+    domain_transfer_in_support: "Falar com o suporte sobre a transferência de um domínio",
+    domain_transfer_in_subject: "Transferir um domínio para a Aster",
     domain_purchase_prices_failed: "Não foi possível carregar os preços. Tente mais tarde.",
     domain_purchase_withdrawal_notice: "A Aster inicia o registro assim que você paga. Depois que o domínio é registrado, você não pode desistir do pedido nem receber reembolso.",
     domain_purchase_auto_renew_consent: "Você autoriza a Aster a cobrar {{price}} no seu cartão todo ano quando o domínio for renovado. Você pode desativar a renovação automática em Meus domínios a qualquer momento.",

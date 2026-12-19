@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { LabelMenuIcon } from "@/components/ui/email_tag";
 import { useState, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/24/outline";
@@ -143,10 +144,7 @@ export function TagPicker({
                   }
                   onClick={() => on_toggle_tag(tag.tag_token, !assigned)}
                 >
-                  <div
-                    className="w-3 h-3 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: tag.color || "#3b82f6" }}
-                  />
+                  <LabelMenuIcon icon={tag.icon} color={tag.color} />
                   <span className="flex-1 text-start truncate">{tag.name}</span>
                   {assigned && (
                     <CheckIcon

@@ -49,7 +49,7 @@ afterEach(() => {
 });
 
 describe("header pagination at narrow list widths", () => {
-  it("hides the range label through a forced container query so the arrows stay", () => {
+  it("exposes the range for the toolbar fit check and retains both arrows", () => {
     act(() => {
       root.render(
         <HeaderPagination
@@ -67,7 +67,7 @@ describe("header pagination at narrow list widths", () => {
     });
     const label = host.querySelector("[data-testid='page-jump-trigger']");
     expect(label).not.toBeNull();
-    expect(label?.className).toContain("@max-[420px]/listbar:hidden!");
+    expect(label?.hasAttribute("data-page-count")).toBe(true);
     expect(host.querySelectorAll("button").length).toBeGreaterThanOrEqual(3);
   });
 });

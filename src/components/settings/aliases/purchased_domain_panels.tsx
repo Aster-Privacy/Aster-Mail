@@ -18,11 +18,20 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 import type { DomainOrder } from "@/services/api/domains";
 
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircleIcon } from "@heroicons/react/24/solid";
+import {
+  CheckCircleIcon,
+  ShieldCheckIcon,
+  ServerStackIcon,
+  CreditCardIcon,
+  GlobeAltIcon,
+  AtSymbolIcon,
+  ArrowPathIcon,
+} from "@heroicons/react/24/solid";
 import {
   Badge,
   Button,
@@ -32,7 +41,6 @@ import {
   IslandSection,
   IslandSections,
   SettingNote,
-  Skeleton,
 } from "@aster/ui";
 
 import {
@@ -79,26 +87,6 @@ function use_registered_orders() {
   }, []);
 
   return { orders, set_orders, failed };
-}
-
-function RowsSkeleton() {
-  return (
-    <div
-      aria-busy="true"
-      className="flex flex-col gap-3 px-4 py-4"
-      role="status"
-    >
-      {[0, 1].map((index) => (
-        <div key={index} className="flex items-center justify-between gap-4">
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-4 w-40" />
-            <Skeleton className="h-3 w-28" />
-          </div>
-          <Skeleton className="h-8 w-28" />
-        </div>
-      ))}
-    </div>
-  );
 }
 
 function NoDomains({
@@ -246,9 +234,22 @@ export function DnsIncluded() {
         {items.map((item, index) => (
           <div
             key={item.title}
-            className={`px-5 py-3.5 ${index > 0 ? `border-t ${DIVIDER}` : ""}`}
+            className={`relative ps-14 pe-5 py-3.5 ${index > 0 ? `border-t ${DIVIDER}` : ""}`}
           >
             <dt className="text-[14px] font-medium leading-5 text-txt-primary">
+              <span
+                aria-hidden="true"
+                className="absolute start-5 top-4 text-txt-secondary"
+              >
+                {
+                  [
+                    <ServerStackIcon key="dns" className="size-5" />,
+                    <ShieldCheckIcon key="privacy" className="size-5" />,
+                    <AtSymbolIcon key="address" className="size-5" />,
+                    <ArrowPathIcon key="renew" className="size-5" />,
+                  ][index]
+                }
+              </span>
               {item.title}
             </dt>
             <dd className="mt-0.5 text-[13px] leading-5 text-txt-secondary">
@@ -272,7 +273,7 @@ function DnsHubHeader({
 
   return (
     <Island
-      className="bg-[color-mix(in_srgb,var(--accent-color,var(--color-primary))_9%,transparent)]"
+      className="bg-surf-secondary"
       data-testid="dns-hub-header"
       padding="none"
     >
@@ -312,6 +313,7 @@ function DomainDefaults() {
     <IslandSection divided title={t("settings.domain_settings_defaults_title")}>
       <IslandRow
         description={t("settings.domain_purchase_included_privacy_desc")}
+        icon={<ShieldCheckIcon className="size-5" />}
         label={t("settings.domain_purchase_summary_whois")}
         trailing={
           <span className="text-sm text-txt-muted">
@@ -321,6 +323,7 @@ function DomainDefaults() {
       />
       <IslandRow
         description={t("settings.domain_purchase_included_dns_desc")}
+        icon={<ServerStackIcon className="size-5" />}
         label={t("settings.domain_purchase_summary_dns")}
         trailing={
           <span className="text-sm text-txt-muted">
@@ -330,10 +333,12 @@ function DomainDefaults() {
       />
       <IslandRow
         description={t("settings.domain_settings_registrar_desc")}
+        icon={<GlobeAltIcon className="size-5" />}
         label={t("settings.domain_settings_registrar")}
       />
       <IslandRow
         description={t("settings.domain_purchase_card_note")}
+        icon={<CreditCardIcon className="size-5" />}
         label={t("settings.domain_settings_payments")}
       />
     </IslandSection>
@@ -389,7 +394,7 @@ export function PurchasedDnsPanel({ on_buy }: { on_buy: () => void }) {
       {(orders === null || orders.length > 0) && (
         <IslandSection divided>
           {orders === null ? (
-            <RowsSkeleton />
+            <PageLoadingNotice />
           ) : visible_orders && visible_orders.length === 0 ? (
             <IslandEmpty title={t("settings.domain_dns_filter_empty")} />
           ) : (
@@ -503,7 +508,7 @@ export function PurchasedDomainSettingsPanel({
         title={t("settings.domain_purchase_settings_renewal_title")}
       >
         {orders === null ? (
-          <RowsSkeleton />
+          <PageLoadingNotice />
         ) : orders.length === 0 ? (
           <NoDomains on_buy={on_buy} />
         ) : (

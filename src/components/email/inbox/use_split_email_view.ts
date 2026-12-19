@@ -134,6 +134,7 @@ export function use_split_email_view({
         tag_token: tag.tag_token,
         name: tag.name,
         color: tag.color || "#6366f1",
+        icon: tag.icon,
         depth,
       })),
     [tags_state.tags],

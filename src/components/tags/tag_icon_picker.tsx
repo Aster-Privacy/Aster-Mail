@@ -47,7 +47,7 @@ export function TagIconPicker({
             <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-txt-muted">
               {t(group.label_key)}
             </div>
-            <div className="grid grid-cols-9 gap-1">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(36px,1fr))] gap-1">
               {group_index === 0 && (
                 <button
                   aria-pressed={!selected_icon}
@@ -57,7 +57,17 @@ export function TagIconPicker({
                   type="button"
                   onClick={() => on_select(undefined)}
                 >
-                  <span className="text-[13px] leading-none">&mdash;</span>
+                  <svg
+                    aria-hidden="true"
+                    className="size-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M6 6l12 12" />
+                  </svg>
                 </button>
               )}
               {group.icons.map((icon_name) => {
@@ -83,9 +93,7 @@ export function TagIconPicker({
                       on_select(is_selected ? undefined : icon_name)
                     }
                   >
-                    {IconComponent && (
-                      <IconComponent className="h-[18px] w-[18px]" />
-                    )}
+                    {IconComponent && <IconComponent className="size-5" />}
                   </button>
                 );
               })}

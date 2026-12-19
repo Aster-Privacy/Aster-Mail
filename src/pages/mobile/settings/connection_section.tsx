@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { show_upgrade_plans } from "@/stores/upgrade_store";
 import type {
   ConnectionMethod,
   ConnectionState,
@@ -31,6 +32,7 @@ import { SettingsHeader } from "./shared";
 import { connection_store } from "@/services/routing/connection_store";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { is_cdn_relay_supported } from "@/services/routing/tor_transport";
 
 const OPTIONS: {
@@ -61,13 +63,32 @@ export function ConnectionSection({
   const [state, set_state] = useState<ConnectionState>(
     connection_store.get_state(),
   );
+  const { limits } = use_plan_limits();
+  const relay_locked =
+    !limits ||
+    ![
+      "star",
+      "nova",
+      "supernova",
+      "duo",
+      "family",
+      "family_duo",
+      "family_full",
+      "pro",
+      "business",
+    ].includes(limits.plan_code);
   const [is_switching, set_is_switching] = useState(false);
 
   useEffect(() => connection_store.subscribe(set_state), []);
 
   const handle_change = useCallback(
     async (method: ConnectionMethod) => {
-      if (method === state.method || is_switching) return;
+      if (is_switching) return;
+      if (method === "cdn_relay" && relay_locked) {
+        if (limits) show_upgrade_plans({ plan_code: "star" });
+        return;
+      }
+      if (method === state.method) return;
       set_is_switching(true);
       try {
         await connection_store.set_method(method);
@@ -94,7 +115,7 @@ export function ConnectionSection({
         set_is_switching(false);
       }
     },
-    [state.method, is_switching, t],
+    [state.method, is_switching, relay_locked, limits, t],
   );
 
   return (
@@ -119,13 +140,20 @@ export function ConnectionSection({
                 <button
                   key={opt.value}
                   className={`flex w-full items-start gap-3 px-4 py-3.5 text-start active:opacity-80 disabled:opacity-50 ${i > 0 ? "border-t border-[var(--mobile-border,rgba(255,255,255,0.06))]" : ""}`}
-                  disabled={is_switching}
+                  disabled={
+                    is_switching || (opt.value === "cdn_relay" && !limits)
+                  }
                   type="button"
                   onClick={() => handle_change(opt.value)}
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-[15px] font-medium text-[var(--text-primary)]">
                       {t(opt.label_key as Parameters<typeof t>[0])}
+                      {opt.value === "cdn_relay" && relay_locked && limits && (
+                        <span className="ms-2 text-xs font-medium text-txt-secondary">
+                          {t("settings.requires_plan", { plan: "Star" })}
+                        </span>
+                      )}
                     </p>
                     <p className="mt-0.5 text-[12px] leading-snug text-[var(--mobile-text-secondary)]">
                       {t(opt.desc_key as Parameters<typeof t>[0])}

@@ -115,10 +115,7 @@ import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { open_profile_picture_dialog } from "@/stores/profile_picture_dialog_store";
 import { is_onion_host } from "@/lib/onion_host";
 import { SETTINGS_ANCHORS } from "@/lib/settings_links";
-import {
-  show_plan_limit_upgrade,
-  show_upgrade_plans,
-} from "@/stores/upgrade_store";
+import { show_plan_limit_upgrade } from "@/stores/upgrade_store";
 import { app_locale } from "@/utils/date_format";
 import { is_composing } from "@/utils/ime";
 import { MAX_DISPLAY_NAME_LENGTH } from "@/services/sanitize";
@@ -222,13 +219,22 @@ function FreePlanBanner() {
   if (is_onion_host() || plan_code !== "free") return null;
 
   return (
-    <Island padding="none" tone="accent">
+    <Island className="relative" padding="none" tone="accent">
+      <span className="free_plan_ring" aria-hidden="true" />
       <IslandRow
         description={t("settings.free_plan_description")}
         label={t("settings.free_plan_banner_title")}
         layout="stacked"
         trailing={
-          <Button size="sm" variant="depth" onClick={() => show_upgrade_plans()}>
+          <Button
+            size="sm"
+            variant="depth"
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent("navigate-settings", { detail: "billing" }),
+              )
+            }
+          >
             {t("settings.upgrade_view_plans")}
           </Button>
         }

@@ -53,7 +53,10 @@ vi.mock("@/components/email/inbox_email_list_item", () => ({
   InboxEmailListItem: (props: { className?: string }) => (
     <div className={props.className} data-testid="result-row" />
   ),
-  MailRowSkeletonList: () => <div data-testid="loading-rows" />,
+}));
+
+vi.mock("@/components/common/page_loading_notice", () => ({
+  PageLoadingNotice: () => <div data-testid="loading-rows" />,
 }));
 
 vi.mock("@/components/email/email_context_menu", () => ({
@@ -318,7 +321,7 @@ afterEach(() => {
 });
 
 describe("search loading rows", () => {
-  it("waits before showing loading rows for a first search", () => {
+  it("waits before showing the loading notice for a first search", () => {
     hook.value = hook_value([], first_search, true);
     render_page();
 

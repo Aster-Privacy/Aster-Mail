@@ -35,7 +35,7 @@ import { ListEmptyState } from "@/components/common/list_empty_state";
 import { use_shift_key_ref } from "@/lib/use_shift_range_select";
 import { SettingsTabBar } from "@/components/settings/settings_tab_bar";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 import { use_subscriptions } from "@/hooks/use_subscriptions";
 import { use_subscription_scan_in_flight } from "@/hooks/use_background_subscription_scan";
 import { use_i18n } from "@/lib/i18n/context";
@@ -431,8 +431,8 @@ export function SubscriptionsContent({
         <div className="flex-1" />
       </div>
 
-      {is_loading || (scan_in_flight && subscriptions.length === 0) ? (
-        <SubscriptionsListSkeleton />
+      {(is_loading || scan_in_flight) && subscriptions.length === 0 ? (
+        <PageLoadingNotice />
       ) : current_list.length === 0 ? (
         <div className="flex-1 overflow-y-auto">
           <ListEmptyState
@@ -556,26 +556,6 @@ export function SubscriptionsContent({
           start_phase={unsubscribe_flow.start_phase}
         />
       )}
-    </div>
-  );
-}
-
-function SubscriptionsListSkeleton() {
-  return (
-    <div className="flex-1 overflow-hidden px-4 pb-4 pt-1">
-      <div className="aster_island aster_island_divided">
-        {Array.from({ length: 10 }).map((_, index) => (
-          <div key={index} className="aster_island_row">
-            <Skeleton className="h-4 w-4 rounded-sm flex-shrink-0" />
-            <Skeleton className="h-8 w-8 rounded-full flex-shrink-0" />
-            <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-              <Skeleton className="h-3.5 w-full max-w-[180px]" />
-              <Skeleton className="h-3 w-full max-w-[240px]" />
-            </div>
-            <Skeleton className="h-8 w-24 rounded-full flex-shrink-0 hidden sm:block" />
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

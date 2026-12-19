@@ -20,8 +20,6 @@
 //
 import { useState } from "react";
 
-import { AliasAtIcon } from "@/components/icons/alias_icons";
-
 interface AliasNavIconProps {
   size: number;
   picture_size?: number;
@@ -50,5 +48,20 @@ export function AliasNavIcon({
     );
   }
 
-  return <AliasAtIcon className="flex-shrink-0" height={size} width={size} />;
+  return (
+    <svg
+      aria-hidden="true"
+      className="shrink-0"
+      fill="none"
+      height={size}
+      width={size}
+      viewBox="0 0 16 16"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="1.6"
+    >
+      <circle cx="8" cy="8" r="2.75" />
+      <path d="M10.75 5.5V9a1.875 1.875 0 0 0 3.75 0V8a6.5 6.5 0 1 0-2.5 5.13" />
+    </svg>
+  );
 }

@@ -102,6 +102,7 @@ vi.mock("@/components/ui/spinner", () => ({ ButtonSpinner: () => null }));
 vi.mock("@/components/ui/input", () => ({ Input: () => <input /> }));
 
 vi.mock("@/components/ui/email_tag", () => ({
+  LabelMenuIcon: () => null,
   TAG_COLOR_PRESETS: [],
   tag_color_label_key: () => "common.color",
 }));
