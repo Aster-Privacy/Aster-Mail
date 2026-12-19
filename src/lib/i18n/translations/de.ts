@@ -1215,6 +1215,8 @@ export const de = {
       "Aster ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
     rotation_key_generation_failed:
       "Dein Gerät konnte die neuen Schlüssel nicht erstellen. Schließe andere Tabs und versuche es erneut.",
+    rotation_identity_out_of_date:
+      "Der Identitätsschlüssel deines Kontos ist veraltet, daher wurde die Schlüsselaktualisierung nicht abgeschlossen. Aktualisiere die Aster-App auf deinen Geräten und versuche es erneut. Wenn es weiterhin nicht funktioniert, wende dich an den Support.",
     read: "Gelesen",
     or_conjunction: "oder",
     press_label: "Drücken Sie",
@@ -4382,6 +4384,8 @@ export const de = {
     key_publish_step_up_title: "Passwort bestätigen",
     key_publish_step_up_renewal_description: "Ihr Verschlüsselungsschlüssel wurde erneuert. Geben Sie Ihr Passwort ein, um den neuen Schlüssel zu veröffentlichen, damit andere Ihnen verschlüsselte E-Mails senden können.",
     key_publish_step_up_external_description: "Geben Sie Ihr Passwort ein, um Ihren Schlüssel zu veröffentlichen, damit andere ihn finden können.",
+    key_publish_step_up_repair_description:
+      "Gib dein Passwort ein, um den Identitätsschlüssel deines Kontos zu aktualisieren und die Schlüsselaktualisierung abzuschließen.",
     key_publish_step_up_confirm: "Schlüssel veröffentlichen",
     external_key_error_step_up: "Bestätigen Sie Ihr Passwort und versuchen Sie es erneut, um Ihren Schlüssel zu veröffentlichen.",
     external_key_error_file_too_large: "Diese Datei ist größer als 1 MB. Wählen Sie die Datei, die nur Ihren Schlüssel enthält.",

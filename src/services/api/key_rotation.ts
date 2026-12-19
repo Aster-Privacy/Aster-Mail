@@ -183,3 +183,33 @@ export async function republish_pgp_key(
 
   return { data: response.data ?? undefined };
 }
+
+export interface RepublishIdentityKeyResponse {
+  success: boolean;
+  republished_at: string;
+}
+
+export async function republish_identity_key(
+  new_identity_key: string,
+  proof?: ReauthProof,
+): Promise<{
+  data?: RepublishIdentityKeyResponse;
+  error?: string;
+  code?: string;
+  status?: number;
+}> {
+  const response = await api_client.post<RepublishIdentityKeyResponse>(
+    "/crypto/v1/keys/identity/republish",
+    proof ? { new_identity_key, ...proof } : { new_identity_key },
+  );
+
+  if (response.error) {
+    return {
+      error: response.error,
+      code: response.server_code ?? response.code,
+      status: response.status,
+    };
+  }
+
+  return { data: response.data ?? undefined };
+}

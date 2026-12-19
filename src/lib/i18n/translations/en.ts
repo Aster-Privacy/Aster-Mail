@@ -1464,6 +1464,8 @@ export const en: Translations = {
       "Aster could not be reached. Check your connection and try again.",
     rotation_key_generation_failed:
       "Your device could not create the new keys. Close other tabs and try again.",
+    rotation_identity_out_of_date:
+      "Your account identity key is out of date, so the key refresh did not finish. Update the Aster app on your devices and try again. If it still does not work, contact support.",
     read: "Read",
     or_conjunction: "or",
     press_label: "Press",
@@ -3032,6 +3034,8 @@ export const en: Translations = {
     key_publish_step_up_title: "Confirm your password",
     key_publish_step_up_renewal_description: "Your encryption key was renewed. To publish the new key so people can send you encrypted mail, enter your password.",
     key_publish_step_up_external_description: "To publish your key so people can find it, enter your password.",
+    key_publish_step_up_repair_description:
+      "To update your account identity key and finish the key refresh, enter your password.",
     key_publish_step_up_confirm: "Publish key",
     external_key_error_step_up: "To publish your key, confirm your password and try again.",
     external_key_error_file_too_large: "This file is larger than 1 MB. Choose the file that contains only your key.",

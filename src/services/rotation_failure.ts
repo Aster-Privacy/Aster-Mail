@@ -25,6 +25,7 @@ export type rotation_failure_reason =
   | "server_unavailable"
   | "key_generation_failed"
   | "identity_sign_failed"
+  | "identity_out_of_date"
   | null;
 
 export function classify_rotation_failure(
@@ -33,6 +34,7 @@ export function classify_rotation_failure(
 ): rotation_failure_reason {
   if (error_code === "RATCHET_KEYS_FAILED") return "key_generation_failed";
   if (error_code === "IDENTITY_SIGN_FAILED") return "identity_sign_failed";
+  if (error_code === "STALE_KEY_VAULT") return "identity_out_of_date";
   if (error_code === "PLAN_LIMIT_EXCEEDED" || status === 403) {
     return "plan_required";
   }
@@ -57,6 +59,8 @@ export function rotation_failure_i18n_key(
     case "key_generation_failed":
     case "identity_sign_failed":
       return "common.rotation_key_generation_failed";
+    case "identity_out_of_date":
+      return "common.rotation_identity_out_of_date";
     default:
       return null;
   }

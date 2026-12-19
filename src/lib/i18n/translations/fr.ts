@@ -1395,6 +1395,8 @@ export const fr = {
       "Aster est injoignable. Vérifiez votre connexion et réessayez.",
     rotation_key_generation_failed:
       "Votre appareil n'a pas pu créer les nouvelles clés. Fermez les autres onglets et réessayez.",
+    rotation_identity_out_of_date:
+      "La clé d'identité de votre compte n'est plus à jour, donc l'actualisation des clés n'a pas abouti. Mettez à jour l'app Aster sur vos appareils, puis réessayez. Si le problème persiste, contactez l'assistance.",
     read: "Lu",
     or_conjunction: "ou",
     press_label: "Appuyez sur",
@@ -4404,6 +4406,8 @@ export const fr = {
     key_publish_step_up_title: "Confirmez votre mot de passe",
     key_publish_step_up_renewal_description: "Votre clé de chiffrement a été renouvelée. Pour publier la nouvelle clé afin que l'on puisse vous envoyer des e-mails chiffrés, saisissez votre mot de passe.",
     key_publish_step_up_external_description: "Pour publier votre clé afin que l'on puisse la trouver, saisissez votre mot de passe.",
+    key_publish_step_up_repair_description:
+      "Pour mettre à jour la clé d'identité de votre compte et terminer l'actualisation des clés, saisissez votre mot de passe.",
     key_publish_step_up_confirm: "Publier la clé",
     external_key_error_step_up: "Pour publier votre clé, confirmez votre mot de passe et réessayez.",
     external_key_error_file_too_large: "Ce fichier dépasse 1 Mo. Choisissez le fichier qui contient uniquement votre clé.",
