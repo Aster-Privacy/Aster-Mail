@@ -533,6 +533,7 @@ function dismiss_initial_loader() {
   const loader = document.getElementById("initial-loader");
 
   if (!loader) return;
+  loader.style.pointerEvents = "none";
   loader.style.transition = "opacity 0.12s ease-out";
   loader.style.opacity = "0";
   setTimeout(() => loader.remove(), 120);

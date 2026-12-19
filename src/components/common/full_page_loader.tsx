@@ -18,16 +18,26 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useState } from "react";
-import { Button } from "@aster/ui";
+import type { TranslationKey } from "@/lib/i18n/types";
+
+import { useEffect, useId, useState } from "react";
 
 import { use_i18n } from "@/lib/i18n/context";
-import { localize_boot_loader } from "@/lib/boot_loader";
+import {
+  BOOT_LOADER_TEXT_KEYS,
+  localize_boot_loader,
+  strip_trailing_ellipsis,
+  type BootLoaderLabels,
+  type BootLoaderTextName,
+} from "@/lib/boot_loader";
 import {
   safe_session_get,
   safe_session_remove,
   safe_session_set,
 } from "@/lib/safe_storage";
+
+const SLOW_AFTER_MS = 8000;
+const STALLED_AFTER_MS = 20000;
 
 async function clear_cache_and_reload(): Promise<void> {
   try {
@@ -61,6 +71,7 @@ function dismiss_loader() {
 
   if (!el) return;
 
+  el.style.pointerEvents = "none";
   el.style.transition = "opacity 0.15s ease-out";
   el.style.opacity = "0";
   setTimeout(() => el.remove(), 150);
@@ -80,27 +91,44 @@ function handle_reload_click(): void {
   window.location.reload();
 }
 
+function build_labels(
+  t: (key: TranslationKey, params?: Record<string, string | number>) => string,
+): BootLoaderLabels {
+  const names = Object.keys(BOOT_LOADER_TEXT_KEYS) as BootLoaderTextName[];
+  const labels = {} as BootLoaderLabels;
+
+  for (const name of names) {
+    labels[name] = t(BOOT_LOADER_TEXT_KEYS[name]);
+  }
+  labels.loading = strip_trailing_ellipsis(labels.loading);
+
+  return labels;
+}
+
 export function FullPageLoader() {
   const { t } = use_i18n();
-  const loading_label = t("common.loading").replace(/(\.{3}|…)\s*$/, "");
+  const gradient_id = useId();
+  const labels = build_labels(t);
   const [static_present, set_static_present] = useState(
     () => !!document.getElementById("initial-loader"),
   );
-  const [stuck, set_stuck] = useState(false);
+  const [boot_state, set_boot_state] = useState("");
 
   useEffect(() => {
-    localize_boot_loader({
-      loading: loading_label,
-      stuck: t("common.loading_stuck"),
-      reload: t("common.reload_page"),
-      clear_cache: t("settings.clear_cache_reload"),
-    });
-  }, [loading_label, t]);
+    localize_boot_loader(build_labels(t));
+  }, [t]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => set_stuck(true), 10000);
+    const slow = window.setTimeout(() => set_boot_state("slow"), SLOW_AFTER_MS);
+    const stalled = window.setTimeout(
+      () => set_boot_state("stalled"),
+      STALLED_AFTER_MS,
+    );
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(slow);
+      window.clearTimeout(stalled);
+    };
   }, []);
 
   useEffect(() => {
@@ -119,63 +147,94 @@ export function FullPageLoader() {
   useEffect(() => {
     if (!static_present) return;
 
-    if (!document.getElementById("initial-loader")) {
+    const check_static_loader = () => {
+      if (document.getElementById("initial-loader")) return false;
       set_static_present(false);
 
-      return;
-    }
-
+      return true;
+    };
+    const first_check = window.setTimeout(check_static_loader, 0);
     const interval = window.setInterval(() => {
-      if (!document.getElementById("initial-loader")) {
-        set_static_present(false);
-        window.clearInterval(interval);
-      }
+      if (check_static_loader()) window.clearInterval(interval);
     }, 250);
 
-    return () => window.clearInterval(interval);
+    return () => {
+      window.clearTimeout(first_check);
+      window.clearInterval(interval);
+    };
   }, [static_present]);
 
   if (static_present) return null;
 
   return (
-    <div className="full-page-loader bg-surf-secondary">
-      <div className="full-page-loader-content">
-        <img
-          alt="Aster"
-          className="full-page-loader-logo"
-          draggable={false}
-          height={199}
-          src="/text_logo.png"
-          width={800}
-        />
-        <div className="loader-stack">
-          <div className="loader-spinner" />
-          <div className="loader-text">
-            {loading_label}
-            <span className="loader-dots">
-              <span>.</span>
-              <span>.</span>
-              <span>.</span>
-            </span>
-          </div>
-          {stuck && (
-            <div className="flex flex-col items-center gap-2 mt-1">
-              <span className="text-xs text-txt-tertiary">
-                {t("common.loading_stuck")}
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={handle_reload_click}
-                >
-                  {t("common.reload_page")}
-                </Button>
-              </div>
-            </div>
-          )}
+    <div aria-busy="true" className="boot_screen" data-boot-state={boot_state}>
+      <div aria-live="polite" className="boot_center">
+        <svg
+          aria-label={t("common.app_name")}
+          className="boot_lockup"
+          focusable="false"
+          role="img"
+        >
+          <use href="#boot_lockup" />
+        </svg>
+        <div
+          aria-label={labels.loading}
+          className="boot_spinner"
+          role="progressbar"
+        >
+          <svg aria-hidden="true" viewBox="0 0 36 36">
+            <defs>
+              <linearGradient id={gradient_id} x1="0" x2="1" y1="0" y2="1">
+                <stop className="boot_arc_stop_soft" offset="0" />
+                <stop className="boot_arc_stop" offset="1" />
+              </linearGradient>
+            </defs>
+            <circle
+              cx="18"
+              cy="18"
+              pathLength="100"
+              r="15.5"
+              style={{ stroke: "url(#" + gradient_id + ")" }}
+            />
+          </svg>
+        </div>
+        <div className="boot_below">
+          <p className="boot_slow">{labels.stuck}</p>
+          <button
+            className="aster_btn aster_btn_depth aster_btn_md boot_retry"
+            type="button"
+            onClick={handle_reload_click}
+          >
+            {labels.try_again}
+          </button>
+          <button
+            className="boot_clear"
+            type="button"
+            onClick={() => void clear_cache_and_reload()}
+          >
+            {labels.clear_cache}
+          </button>
         </div>
       </div>
+      <footer className="boot_footer">
+        <nav aria-label={labels.legal} className="boot_legal">
+          <a
+            href="https://astermail.org/terms"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {labels.terms}
+          </a>
+          <span aria-hidden="true">{"\u00b7"}</span>
+          <a
+            href="https://astermail.org/privacy"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {labels.privacy}
+          </a>
+        </nav>
+      </footer>
     </div>
   );
 }
