@@ -35,10 +35,7 @@ import {
 import { use_contacts_data } from "./use_contacts_data";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
-import {
-  export_contacts_file,
-  type ContactExportFormat,
-} from "@/utils/contact_export";
+import { type ContactExportFormat } from "@/utils/contact_export";
 import {
   create_contact_encrypted,
   is_contact_in_trash,
@@ -56,6 +53,7 @@ import {
 import { emit_contact_groups_changed } from "@/hooks/use_contact_groups";
 import { show_toast } from "@/components/toast/simple_toast";
 import { print_contacts } from "@/utils/contact_print";
+import { export_contacts_with_groups } from "@/utils/contact_group_export";
 import { emit_contacts_changed } from "@/hooks/mail_events";
 import { with_contact_revision } from "@/lib/contact_history";
 
@@ -1187,9 +1185,11 @@ export function use_contacts_state() {
 
       if (contacts_to_export.length === 0) return;
 
-      export_contacts_file(contacts_to_export, format);
+      void export_contacts_with_groups(contacts_to_export, format).catch(() => {
+        show_toast(t("common.failed_to_fetch_contacts"), "error");
+      });
     },
-    [contacts, selected_ids],
+    [contacts, selected_ids, t],
   );
 
   const handle_copy_emails = useCallback(() => {

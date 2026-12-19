@@ -54,6 +54,7 @@ export interface VCardContact {
   notes?: string;
   social_links?: { service?: string; url?: string }[];
   avatar_url?: string;
+  categories?: string[];
   created_at?: string;
   updated_at?: string;
 }
@@ -61,8 +62,8 @@ export interface VCardContact {
 function escape_value(v: string): string {
   return v
     .replace(/\\/g, "\\\\")
+    .replace(/\r\n?/g, "\n")
     .replace(/\n/g, "\\n")
-    .replace(/\r/g, "")
     .replace(/,/g, "\\,")
     .replace(/;/g, "\\;");
 }
@@ -193,6 +194,12 @@ export function serialize_vcard(contact: VCardContact): string {
 
   if (contact.created_at) {
     emit(lines, "REV", contact.updated_at ?? contact.created_at);
+  }
+
+  if (contact.categories?.length) {
+    lines.push(
+      fold_line(`CATEGORIES:${contact.categories.map(escape_value).join(",")}`),
+    );
   }
 
   lines.push("END:VCARD");

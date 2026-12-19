@@ -24,10 +24,7 @@ import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 
 import { show_toast } from "@/components/toast/simple_toast";
 import { copy_text_or_throw } from "@/utils/copy_text";
-import {
-  export_contacts_file,
-  type ContactExportFormat,
-} from "@/utils/contact_export";
+import { type ContactExportFormat } from "@/utils/contact_export";
 import { contact_to_form_data } from "@/components/common/hooks/use_contacts_state";
 import {
   list_contacts,
@@ -42,6 +39,7 @@ import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { contact_matches_query } from "@/utils/contact_search";
 import { relation_kind_key } from "@/utils/contact_relations";
+import { export_contacts_with_groups } from "@/utils/contact_group_export";
 import { use_shift_key_ref } from "@/lib/use_shift_range_select";
 import { is_contact_trashed } from "@/lib/contact_trash";
 import { reconcile_entry_fields } from "@/components/common/hooks/contacts_state_helpers";
@@ -608,9 +606,11 @@ export function use_contacts_modal({
 
       if (contacts_to_export.length === 0) return;
 
-      export_contacts_file(contacts_to_export, format);
+      void export_contacts_with_groups(contacts_to_export, format).catch(() => {
+        show_toast(t("common.failed_to_fetch_contacts"), "error");
+      });
     },
-    [contacts, selected_ids],
+    [contacts, selected_ids, t],
   );
 
   const handle_copy_emails = useCallback(() => {
