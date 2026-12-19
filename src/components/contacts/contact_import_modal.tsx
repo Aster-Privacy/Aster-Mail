@@ -44,7 +44,6 @@ import { CheckIcon } from "@heroicons/react/24/solid";
 
 import { Button } from "@/components/ui/button";
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
-import { TAG_COLOR_PRESETS } from "@/components/ui/email_tag";
 import {
   Select,
   SelectContent,
@@ -61,13 +60,11 @@ import {
   parse_csv,
   auto_map_csv_headers,
 } from "@/services/api/contact_sync";
+import { list_contact_groups } from "@/services/api/contacts";
 import {
-  add_contacts_to_group,
-  create_contact_group,
-  generate_contact_token,
-  list_contact_groups,
-  list_contacts,
-} from "@/services/api/contacts";
+  assign_imported_groups,
+  resolve_group_ids,
+} from "@/utils/contact_group_import";
 import { parse_csv_records } from "@/utils/contact_utils";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { prepare_imported_avatar } from "@/utils/contact_avatar_image";
@@ -77,9 +74,6 @@ const PREVIEW_PAGE_SIZE = 60;
 const IMPORT_BATCH_SIZE = 25;
 const NO_GROUP_VALUE = "__none__";
 const IMPORT_RETRY_LIMIT = 2;
-const GROUP_ASSIGN_PAGE_LIMIT = 100;
-const MAX_GROUP_ASSIGN_PAGES = 1000;
-const GROUP_ASSIGN_CHUNK = 100;
 
 function preview_name_of(contact: ContactFormData): string {
   const full = `${contact.first_name} ${contact.last_name}`.trim();
@@ -312,103 +306,6 @@ export function ContactImportModal({
     });
   }, [visible_rows]);
 
-  const resolve_group_ids = useCallback(
-    async (names: string[]) => {
-      const by_name = new Map<string, string>();
-
-      for (const group of groups) {
-        by_name.set(group.name.trim().toLowerCase(), group.id);
-      }
-
-      const missing: string[] = [];
-
-      for (const name of names) {
-        const trimmed = name.trim();
-        const key = trimmed.toLowerCase();
-
-        if (!trimmed || by_name.has(key)) continue;
-        by_name.set(key, "");
-        missing.push(trimmed);
-      }
-
-      const created: ContactGroup[] = [];
-
-      for (let i = 0; i < missing.length; i += 1) {
-        const key = missing[i].toLowerCase();
-        const response = await create_contact_group({
-          name: missing[i],
-          color:
-            TAG_COLOR_PRESETS[(groups.length + i) % TAG_COLOR_PRESETS.length]
-              .hex,
-        });
-
-        if (!response.data) {
-          by_name.delete(key);
-          continue;
-        }
-        by_name.set(key, response.data.id);
-        created.push(response.data);
-      }
-
-      if (created.length > 0) set_groups((prev) => [...prev, ...created]);
-
-      return by_name;
-    },
-    [groups],
-  );
-
-  const assign_imported_groups = useCallback(
-    async (payload: ContactFormData[]) => {
-      const pending = new Map<string, string[]>();
-
-      for (const contact of payload) {
-        if (!contact.groups || contact.groups.length === 0) continue;
-        pending.set(await generate_contact_token(contact), contact.groups);
-      }
-
-      if (pending.size === 0) return;
-
-      const members_by_group = new Map<string, string[]>();
-      let cursor: string | undefined;
-
-      for (let page = 0; page < MAX_GROUP_ASSIGN_PAGES; page += 1) {
-        const response = await list_contacts({
-          limit: GROUP_ASSIGN_PAGE_LIMIT,
-          cursor,
-        });
-
-        if (response.error || !response.data) break;
-
-        for (const item of response.data.items) {
-          const group_ids = pending.get(item.contact_token);
-
-          if (!group_ids) continue;
-          pending.delete(item.contact_token);
-          for (const group_id of group_ids) {
-            const members = members_by_group.get(group_id) ?? [];
-
-            members.push(item.id);
-            members_by_group.set(group_id, members);
-          }
-        }
-
-        if (pending.size === 0) break;
-        if (!response.data.has_more || !response.data.next_cursor) break;
-        cursor = response.data.next_cursor;
-      }
-
-      for (const [group_id, contact_ids] of members_by_group) {
-        for (let i = 0; i < contact_ids.length; i += GROUP_ASSIGN_CHUNK) {
-          await add_contacts_to_group(
-            group_id,
-            contact_ids.slice(i, i + GROUP_ASSIGN_CHUNK),
-          );
-        }
-      }
-    },
-    [],
-  );
-
   const handle_import = useCallback(async () => {
     if (selected_contacts.length === 0) return;
 
@@ -481,12 +378,10 @@ export function ContactImportModal({
         if (errors.length > 0) last_error = errors[0];
       }
 
-      if (imported > 0 || updated > 0) {
-        try {
-          await assign_imported_groups(payload);
-        } catch (group_err) {
-          last_error = user_facing_error(group_err, t("common.import_failed"));
-        }
+      try {
+        await assign_imported_groups(payload);
+      } catch (group_err) {
+        last_error = user_facing_error(group_err, t("common.import_failed"));
       }
 
       if (last_error && (failed > 0 || imported + updated === 0)) {
@@ -501,13 +396,7 @@ export function ContactImportModal({
       set_is_importing(false);
       set_import_progress(null);
     }
-  }, [
-    assign_imported_groups,
-    resolve_group_ids,
-    selected_contacts,
-    target_group,
-    t,
-  ]);
+  }, [selected_contacts, target_group, t]);
 
   const handle_done = useCallback(() => {
     on_import_complete(contacts_changed_by_import(import_result));
