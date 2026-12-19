@@ -118,7 +118,7 @@ describe("first paint of the boot screen", () => {
     expect(arc).toContain("stroke-dasharray: 68 32;");
     expect(arc).toContain("stroke-width: 3;");
     expect(arc).not.toMatch(/filter:|transform:/);
-    expect(arc).not.toContain("animation:");
+    expect(arc).toContain("animation: boot_sweep 1600ms ease-in-out infinite;");
     const circle = shell.querySelector(".boot_spinner circle");
 
     expect(circle?.getAttribute("pathLength")).toBe("100");

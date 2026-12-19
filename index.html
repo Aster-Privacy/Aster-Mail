@@ -130,6 +130,18 @@
         stroke-width: 3;
         stroke-linecap: round;
         stroke-dasharray: 68 32;
+        animation: boot_sweep 1600ms ease-in-out infinite;
+      }
+      @keyframes boot_sweep {
+        0%, 100% { stroke-dasharray: 68 32; stroke-dashoffset: 0; }
+        50% { stroke-dasharray: 22 78; stroke-dashoffset: -23; }
+      }
+      .reduce-motion .boot_spinner circle,
+      [data-boot-hidden] .boot_spinner circle {
+        animation: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot_spinner circle { animation: none; }
       }
       @keyframes boot_rotate {
         from { transform: rotate(0turn) scale(0.3333333333); }
