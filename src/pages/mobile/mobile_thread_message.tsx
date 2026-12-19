@@ -79,7 +79,10 @@ import {
   download_attachment_by_id,
 } from "@/utils/attachment_download";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
-import { SenderIdentityNotice } from "@/components/email/banners/sender_identity_notice";
+import {
+  SenderIdentityMark,
+  SenderIdentityNotice,
+} from "@/components/email/banners/sender_identity_notice";
 import { SenderTrustBanner } from "@/components/email/banners/sender_trust_banner";
 import { RepeatedDeliveryNotice } from "@/components/email/banners/repeated_delivery_notice";
 import {
@@ -692,8 +695,11 @@ function MobileThreadMessageContent({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="flex-1 truncate text-[15px] font-semibold text-[var(--text-primary)]">
-              {show_sender_name}
+            <span className="flex min-w-0 flex-1 items-center gap-1.5">
+              <span className="truncate text-[15px] font-semibold text-[var(--text-primary)]">
+                {show_sender_name}
+              </span>
+              <SenderIdentityMark message={message} />
             </span>
             <div
               className="flex shrink-0 items-center gap-1.5"

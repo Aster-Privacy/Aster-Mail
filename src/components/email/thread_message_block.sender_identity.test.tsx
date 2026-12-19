@@ -162,6 +162,12 @@ function render_block(message: DecryptedThreadMessage): void {
   });
 }
 
+function mark(): HTMLElement | null {
+  return container!.querySelector(
+    '[data-testid="message-sender-identity-mark"]',
+  );
+}
+
 function notice(): HTMLElement | null {
   return container!.querySelector(
     '[data-testid="message-sender-identity-notice"]',
@@ -172,10 +178,14 @@ describe("ThreadMessageBlock sender identity notice", () => {
   it("shows the notice for a message the client recorded as unverified", () => {
     render_block(base_message);
     expect(notice()).toBe(null);
+    expect(mark()).toBe(null);
 
     act(() => record_message_sender_identity(base_message.id, "unverified"));
 
-    expect(notice()?.textContent).toBe("mail.sender_identity_unverified");
+    expect(mark()?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_unverified",
+    );
+    expect(notice()).toBe(null);
   });
 
   it("keeps the notice after the status store is evicted", () => {
@@ -183,14 +193,19 @@ describe("ThreadMessageBlock sender identity notice", () => {
     render_block({ ...base_message, sender_identity: "unverified" });
     act(() => clear_ratchet_verification_status());
 
-    expect(notice()?.textContent).toBe("mail.sender_identity_unverified");
+    expect(mark()?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_unverified",
+    );
+    expect(notice()).toBe(null);
   });
 
   it("shows the notice for a message reopened from a cache", () => {
     render_block({ ...base_message, sender_identity: "unverified" });
 
-    expect(notice()?.getAttribute("role")).toBe("status");
-    expect(notice()?.textContent).toBe("mail.sender_identity_unverified");
+    expect(mark()?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_unverified",
+    );
+    expect(notice()).toBe(null);
   });
 
   it("shows the key mismatch text over the unverified text", () => {
@@ -198,6 +213,7 @@ describe("ThreadMessageBlock sender identity notice", () => {
     render_block({ ...base_message, sender_identity: "unverified" });
 
     expect(notice()?.textContent).toBe("mail.sender_identity_mismatch");
+    expect(mark()).toBe(null);
   });
 
   it("shows nothing for a verified message or one without a status", () => {
@@ -218,7 +234,10 @@ describe("ThreadMessageBlock sender identity notice", () => {
       system_origin: true,
       sender_identity: "unverified",
     });
-    expect(notice()?.textContent).toBe("mail.sender_identity_unverified");
+    expect(mark()?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_unverified",
+    );
+    expect(notice()).toBe(null);
 
     for (const item_type of ["sent", "draft", "scheduled", "inbound", ""]) {
       render_block({
@@ -226,7 +245,10 @@ describe("ThreadMessageBlock sender identity notice", () => {
         item_type: item_type as DecryptedThreadMessage["item_type"],
         sender_identity: "unverified",
       });
-      expect(notice()?.textContent).toBe("mail.sender_identity_unverified");
+      expect(mark()?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_unverified",
+    );
+    expect(notice()).toBe(null);
     }
   });
 

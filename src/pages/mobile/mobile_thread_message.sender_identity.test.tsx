@@ -135,7 +135,10 @@ afterEach(() => {
   clear_ratchet_verification_status();
 });
 
-async function render_message(message: DecryptedThreadMessage): Promise<void> {
+async function render_message(
+  message: DecryptedThreadMessage,
+  on_toggle: () => void = () => {},
+): Promise<void> {
   act(() => {
     root!.render(
       <MobileThreadMessage
@@ -147,7 +150,7 @@ async function render_message(message: DecryptedThreadMessage): Promise<void> {
         on_forward={() => {}}
         on_open_menu={() => {}}
         on_reply={() => {}}
-        on_toggle={() => {}}
+        on_toggle={on_toggle}
         t={(key) => key}
       />,
     );
@@ -155,6 +158,12 @@ async function render_message(message: DecryptedThreadMessage): Promise<void> {
   await act(async () => {
     vi.runAllTimers();
   });
+}
+
+function mark(): HTMLElement | null {
+  return container!.querySelector(
+    '[data-testid="message-sender-identity-mark"]',
+  );
 }
 
 function notice(): HTMLElement | null {
@@ -167,10 +176,14 @@ describe("MobileThreadMessage sender identity notice", () => {
   it("shows the notice for a message the client recorded as unverified", async () => {
     await render_message(base_message);
     expect(notice()).toBe(null);
+    expect(mark()).toBe(null);
 
     act(() => record_message_sender_identity(base_message.id, "unverified"));
 
-    expect(notice()?.textContent).toBe("mail.sender_identity_unverified");
+    expect(mark()?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_unverified",
+    );
+    expect(notice()).toBe(null);
   });
 
   it("keeps the notice after eviction when the cached message carries it", async () => {
@@ -178,7 +191,10 @@ describe("MobileThreadMessage sender identity notice", () => {
     await render_message({ ...base_message, sender_identity: "unverified" });
     act(() => clear_ratchet_verification_status());
 
-    expect(notice()?.textContent).toBe("mail.sender_identity_unverified");
+    expect(mark()?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_unverified",
+    );
+    expect(notice()).toBe(null);
   });
 
   it("shows nothing for a verified message", async () => {
@@ -186,5 +202,24 @@ describe("MobileThreadMessage sender identity notice", () => {
     await render_message(base_message);
 
     expect(notice()).toBe(null);
+  });
+  it("opens the explanation from the mark without folding the message", async () => {
+    const on_toggle = vi.fn();
+    await render_message({ ...base_message, sender_identity: "unverified" }, on_toggle);
+
+    act(() => {
+      mark()!.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+      );
+    });
+    act(() => {
+      mark()!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+
+    expect(on_toggle).not.toHaveBeenCalled();
+    expect(mark()?.getAttribute("aria-expanded")).toBe("true");
+    expect(document.body.textContent).toContain(
+      "mail.sender_identity_unverified",
+    );
   });
 });

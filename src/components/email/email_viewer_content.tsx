@@ -73,6 +73,7 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { SandboxedEmailRenderer } from "@/components/email/sandboxed_email_renderer";
 import { TranslationBanner } from "@/components/email/banners/translation_banner";
+import { SenderIdentityMark } from "@/components/email/banners/sender_identity_notice";
 import { use_email_translation } from "@/components/email/hooks/use_email_translation";
 import { analyze_email_content } from "@/lib/phishing_analyzer";
 import {
@@ -645,6 +646,9 @@ export function EmailViewerContent({
               <p className="font-medium text-txt-secondary">
                 {email.sender.name}
               </p>
+              {!peer_identity_event && (
+                <SenderIdentityMark message={{ id: email.id }} />
+              )}
               {is_system_email(email) && (
                 <EmailTag
                   className="flex-shrink-0"
@@ -698,21 +702,15 @@ export function EmailViewerContent({
                 )}
             </p>
           )}
-          {!peer_identity_event &&
-            (message_sender_identity === "unverified" ||
-              message_sender_identity === "mismatch") && (
-              <p
-                className="mb-3 text-xs text-txt-tertiary"
-                data-testid="message-sender-identity-notice"
-                role="status"
-              >
-                {t(
-                  message_sender_identity === "mismatch"
-                    ? "mail.sender_identity_mismatch"
-                    : "mail.sender_identity_unverified",
-                )}
-              </p>
-            )}
+          {!peer_identity_event && message_sender_identity === "mismatch" && (
+            <p
+              className="mb-3 text-xs text-txt-tertiary"
+              data-testid="message-sender-identity-notice"
+              role="status"
+            >
+              {t("mail.sender_identity_mismatch")}
+            </p>
+          )}
           {show_banner && (
             <ExternalContentBanner
               blocked_content={sanitize_result.external_content}
