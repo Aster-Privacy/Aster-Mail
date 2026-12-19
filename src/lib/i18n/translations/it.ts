@@ -5759,6 +5759,58 @@ export const it = {
     referral_gauge_earned_label: "Guadagnato",
     total_earned: "Totale guadagnato",
     affiliate_program: "Programma di affiliazione",
+    partner_headline: "Guadagna dal 20 al 30% su ogni vendita",
+    partner_description:
+      "Se gestisci un sito di recensioni, un blog, un canale o un'agenzia, richiedi una commissione in denaro al posto del credito sull'account. La ricevi su ogni pagamento web di un abbonato che hai invitato, finché resta abbonato.",
+    partner_apply: "Candidati per guadagnare di più",
+    partner_contact_higher: "Chiedi tariffe più alte",
+    partner_contact: "Contattaci",
+    partner_contact_subject: "Programma di affiliazione",
+    partner_pending_title: "La tua candidatura è in revisione",
+    partner_pending_description:
+      "Hai inviato la candidatura il {{ date }}. Rispondiamo via email all'indirizzo indicato nella candidatura.",
+    partner_apply_title: "Candidati al programma di affiliazione",
+    partner_apply_description:
+      "Parlaci della tua azienda e di come intendi presentare Aster Mail.",
+    partner_field_company: "Azienda",
+    partner_field_website: "Sito web",
+    partner_field_contact_name: "Il tuo nome",
+    partner_field_contact_email: "Indirizzo email",
+    partner_field_site_type: "Che cosa gestisci",
+    partner_field_audience: "Visitatori o follower al mese",
+    partner_field_commission: "Tasso di commissione",
+    partner_field_plan: "Come intendi promuovere Aster Mail",
+    partner_site_type_review_site: "Sito di recensioni o confronti",
+    partner_site_type_blog: "Blog o pubblicazione",
+    partner_site_type_video: "Canale video o social",
+    partner_site_type_agency: "Agenzia o consulenza",
+    partner_site_type_other: "Altro",
+    partner_audience_under_10k: "Meno di 10.000",
+    partner_audience_10k_100k: "Da 10.000 a 100.000",
+    partner_audience_100k_1m: "Da 100.000 a 1 milione",
+    partner_audience_over_1m: "Oltre 1 milione",
+    partner_commission_20: "20%",
+    partner_commission_30: "30%",
+    partner_commission_higher: "Oltre il 30%",
+    partner_choose: "Scegli un'opzione",
+    partner_higher_rate_hint:
+      "Nel tuo piano, indica il tasso che desideri e il pubblico che puoi raggiungere.",
+    partner_plan_hint:
+      "Includi le pagine, le liste o i video in cui apparirebbe Aster Mail.",
+    partner_apply_note:
+      "Usiamo questi dati solo per valutare la tua candidatura. La commissione ha un limite di 5.000 $ per mese solare e i partner devono dichiarare di riceverla ovunque promuovano Aster Mail.",
+    partner_send: "Invia candidatura",
+    partner_sent: "Candidatura inviata",
+    partner_error_company: "Inserisci il nome della tua azienda.",
+    partner_error_website:
+      "Inserisci un indirizzo web completo, ad esempio example.com.",
+    partner_error_contact_name: "Inserisci il tuo nome.",
+    partner_error_choice: "Scegli un'opzione.",
+    partner_error_plan: "Descrivi il tuo piano con almeno 20 caratteri.",
+    partner_error_rate_limited:
+      "Hai raggiunto il limite di candidature per oggi. Riprova domani.",
+    partner_error_send:
+      "La candidatura non è stata inviata. Riprova o scrivi a hello@astermail.org.",
     affiliate_status_title: "Stato di partner affiliato",
     affiliate_status_description:
       "Sei iscritto al Programma Affiliati di Aster Mail e guadagni il {{ percent }}% di commissione su ogni pagamento effettuato dagli abbonati che hai segnalato, finché restano abbonati.",

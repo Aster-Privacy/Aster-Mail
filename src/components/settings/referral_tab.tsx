@@ -20,17 +20,22 @@
 //
 import { useState, useEffect, useCallback } from "react";
 import {
-  UserGroupIcon,
   ClipboardDocumentIcon,
   EnvelopeIcon,
   GiftIcon,
   BanknotesIcon,
-  ClockIcon,
-  CheckCircleIcon,
   ShareIcon,
   QrCodeIcon,
   TagIcon,
+  LightBulbIcon,
+  ListBulletIcon,
+  TrophyIcon,
 } from "@heroicons/react/24/outline";
+import {
+  CheckCircleIcon,
+  ClockIcon,
+  UserGroupIcon,
+} from "@heroicons/react/16/solid";
 import {
   Button,
   Input,
@@ -82,6 +87,7 @@ import {
 } from "@/components/settings/referral_tab_cache";
 import { ReferralTabSkeleton } from "@/components/settings/referral_tab_skeleton";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
+import { PartnerProgramSection } from "@/components/settings/partner_program_section";
 import { RoundedQrCode } from "@/components/ui/rounded_qr_code";
 import { format_bytes } from "@/lib/utils";
 import { has_storage_bonus } from "@/lib/referral_bonus";
@@ -391,6 +397,25 @@ export function ReferralTab() {
       set_is_claiming(false);
     }
   }, [claim_input, t]);
+
+  const handle_application_submitted = useCallback((submitted_at: string) => {
+    set_my_affiliate_status((previous) =>
+      previous
+        ? { ...previous, application_submitted_at: submitted_at }
+        : previous,
+    );
+    const cached = peek_referral_tab();
+
+    if (cached?.affiliate_status) {
+      remember_referral_tab({
+        ...cached,
+        affiliate_status: {
+          ...cached.affiliate_status,
+          application_submitted_at: submitted_at,
+        },
+      });
+    }
+  }, []);
 
   const load_data = useCallback(async () => {
     if (!peek_referral_tab()) set_is_loading(true);
@@ -1078,7 +1103,7 @@ export function ReferralTab() {
                 {t("settings.copy_link")}
               </PillButton>
             </div>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               <PillButton
                 disabled={is_sharing}
                 leading={
@@ -1140,6 +1165,15 @@ export function ReferralTab() {
         </IslandSection>
       )}
 
+      {my_affiliate_status?.is_affiliate === false &&
+        my_affiliate_status.application_submitted_at !== undefined && (
+          <PartnerProgramSection
+            account_email={user?.email ?? ""}
+            on_submitted={handle_application_submitted}
+            submitted_at={my_affiliate_status.application_submitted_at}
+          />
+        )}
+
       {claim_section}
 
       {my_discount_section}
@@ -1147,7 +1181,7 @@ export function ReferralTab() {
       <IslandSection padding="md">
         <div className="grid grid-cols-3 gap-4">
           <div className="flex min-w-0 flex-col">
-            <p className="flex items-start gap-1.5 text-[12.5px] leading-4 text-txt-muted">
+            <p className="flex flex-col gap-1 text-[12.5px] leading-4 text-txt-muted sm:flex-row sm:gap-1.5">
               <UserGroupIcon className="h-4 w-4 flex-shrink-0" />
               <span className="min-w-0 break-words">
                 {t("settings.total_referrals")}
@@ -1158,7 +1192,7 @@ export function ReferralTab() {
             </p>
           </div>
           <div className="flex min-w-0 flex-col">
-            <p className="flex items-start gap-1.5 text-[12.5px] leading-4 text-txt-muted">
+            <p className="flex flex-col gap-1 text-[12.5px] leading-4 text-txt-muted sm:flex-row sm:gap-1.5">
               <ClockIcon className="h-4 w-4 flex-shrink-0" />
               <span className="min-w-0 break-words">
                 {t("settings.pending_referrals")}
@@ -1173,7 +1207,7 @@ export function ReferralTab() {
             </p>
           </div>
           <div className="flex min-w-0 flex-col">
-            <p className="flex items-start gap-1.5 text-[12.5px] leading-4 text-txt-muted">
+            <p className="flex flex-col gap-1 text-[12.5px] leading-4 text-txt-muted sm:flex-row sm:gap-1.5">
               <CheckCircleIcon className="h-4 w-4 flex-shrink-0" />
               <span className="min-w-0 break-words">
                 {t("settings.referral_active_referrals")}
@@ -1186,7 +1220,11 @@ export function ReferralTab() {
         </div>
       </IslandSection>
 
-      <IslandSection padding="md" title={t("settings.referral_how_it_works")}>
+      <IslandSection
+        icon={<LightBulbIcon />}
+        padding="md"
+        title={t("settings.referral_how_it_works")}
+      >
         <ol className="space-y-2.5">
           {how_it_works_steps.map((step, index) => (
             <li key={index} className="flex items-start gap-3">
@@ -1202,7 +1240,11 @@ export function ReferralTab() {
       </IslandSection>
 
       {!my_affiliate_status?.is_affiliate && (
-        <IslandSection padding="md" title={t("settings.referral_rewards")}>
+        <IslandSection
+          icon={<TrophyIcon />}
+          padding="md"
+          title={t("settings.referral_rewards")}
+        >
           <div className="space-y-2">
             {storage_bonus && (
               <p className="text-[14px] leading-5 text-txt-secondary">
@@ -1262,6 +1304,7 @@ export function ReferralTab() {
 
       <IslandSection
         bare={referral_history.length === 0}
+        icon={<ListBulletIcon />}
         padding="none"
         title={t("settings.referral_history")}
       >

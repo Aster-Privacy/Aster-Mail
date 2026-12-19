@@ -1414,10 +1414,28 @@ export interface MyAffiliateStatus {
   earned_this_month_cents: number;
   total_paid_out_cents: number;
   outstanding_cents: number;
+  application_submitted_at?: string | null;
 }
 
 export async function get_my_affiliate_status() {
   return api_client.get<MyAffiliateStatus>("/payments/v1/referrals/affiliate");
+}
+
+export interface AffiliateApplication {
+  company: string;
+  website: string;
+  contact_name: string;
+  site_type: string;
+  audience: string;
+  commission: string;
+  promotion_plan: string;
+}
+
+export async function apply_for_affiliate(application: AffiliateApplication) {
+  return api_client.post<{ submitted_at: string }>(
+    "/payments/v1/referrals/affiliate/apply",
+    application,
+  );
 }
 
 export interface AffiliatePayoutRequest {
