@@ -139,9 +139,6 @@ async function flush() {
   });
 }
 
-// An account added on Android without a label is stored with no
-// label_name or label_color key. Decrypt it the way list_external_accounts
-// does before the settings page sees it.
 async function load_android_account(): Promise<DecryptedExternalAccount> {
   stored_account_json = JSON.stringify({
     email: "person@gmail.com",

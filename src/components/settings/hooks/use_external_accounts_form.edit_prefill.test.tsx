@@ -100,10 +100,6 @@ const account: DecryptedExternalAccount = {
   updated_at: "2026-08-01T00:00:00Z",
 };
 
-// The Android app encrypts account data with kotlinx.serialization and
-// `explicitNulls = false`, so an account added there without a label has no
-// `label_name` or `label_color` key in its JSON. This decrypts such a record
-// the same way list_external_accounts does before the form sees it.
 async function load_android_account(): Promise<DecryptedExternalAccount> {
   stored_account_json = JSON.stringify({
     email: account.email,
