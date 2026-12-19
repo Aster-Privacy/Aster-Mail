@@ -51,3 +51,5 @@ payment_smoke_*.png
 payment_smoke_results.json
 dist_old/
 tsconfig.node.tsbuildinfo
+playwright*.ts
+perf_budget/
