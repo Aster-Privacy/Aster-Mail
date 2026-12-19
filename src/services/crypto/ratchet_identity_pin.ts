@@ -615,6 +615,9 @@ export async function adopt_endorsed_identity_in_lock(
     ...bound_at_field(existing.x3dh_bound_at),
     ...rooted_field(true),
     ...signed_at_field(existing.signed_at, null),
+    ...(existing.fingerprint === fingerprint
+      ? keys_digest_field(existing, null, null)
+      : {}),
     ...replaced_pin_field(existing, fingerprint),
   } satisfies StoredIdentityPin);
 
@@ -1250,6 +1253,9 @@ export async function trust_recipient_keys(
           address_rooted || (same_key && known_pin?.address_rooted === true),
         ),
         ...signed_at_field(known_pin?.signed_at, signed_at),
+        ...(same_key && !is_signed_before_pin(known_pin?.signed_at, signed_at)
+          ? keys_digest_field(known_pin, null, null)
+          : {}),
         ...replaced_pin_field(known_pin, fingerprint),
         ...confirmed_field(
           confirmed_by_user || (same_key && known_pin?.confirmed === true),

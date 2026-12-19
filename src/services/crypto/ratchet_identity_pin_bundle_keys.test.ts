@@ -51,6 +51,7 @@ vi.mock("@/services/account_manager", () => ({
 import {
   check_and_pin_identity,
   get_identity_change,
+  trust_recipient_keys,
 } from "@/services/crypto/ratchet_identity_pin";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
 import {
@@ -108,6 +109,26 @@ describe("ratchet identity pin bundle keys", () => {
     expect(await pin("ivy", KEY_A, T0, SPK_1)).toBe("drift");
     expect(await pin("ivy", KEY_A, T0, SPK_2)).toBe("ok");
     expect(await pin("ivy", KEY_A, T0 + 24 * HOUR_MS, SPK_2)).toBe("ok");
+  });
+
+  function trust(peer: string, signed_at: number) {
+    return trust_recipient_keys(peer, KEY_A, null, null, true, true, signed_at);
+  }
+
+  it("still refuses replaced prekeys after the same key is trusted again", async () => {
+    await pin("lou", KEY_A, T0, SPK_1);
+    await pin("lou", KEY_A, T0 + 24 * HOUR_MS, SPK_2);
+    await trust("lou", T0 + 24 * HOUR_MS);
+
+    expect(await pin("lou", KEY_A, T0, SPK_1)).toBe("drift");
+  });
+
+  it("accepts older prekeys that were trusted on purpose", async () => {
+    await pin("max", KEY_A, T0, SPK_1);
+    await pin("max", KEY_A, T0 + 24 * HOUR_MS, SPK_2);
+    await trust("max", T0);
+
+    expect(await pin("max", KEY_A, T0, SPK_1)).toBe("ok");
   });
 
   it("accepts prekeys signed within the clock skew window", async () => {
