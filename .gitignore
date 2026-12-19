@@ -126,3 +126,5 @@ updates/UPLOAD.md
 /_sweep_findings.json
 .claude/
 /_headless_shell_out/
+playwright*.ts
+perf_budget/
