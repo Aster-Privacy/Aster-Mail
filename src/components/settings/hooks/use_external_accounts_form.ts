@@ -568,7 +568,7 @@ export function use_external_accounts_form(t: I18nTranslate) {
       set_form_password("");
       set_form_use_tls(true);
       set_form_label_name(account.label_name);
-      set_form_label_color(account.label_color);
+      set_form_label_color(account.label_color || "#3B82F6");
       set_show_password(false);
       set_form_smtp_host(preset?.smtp_host ?? "");
       set_form_smtp_port(preset?.smtp_port ?? 587);

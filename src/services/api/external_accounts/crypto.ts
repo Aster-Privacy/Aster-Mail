@@ -158,6 +158,10 @@ export async function encrypt_account_data(data: ExternalAccountData): Promise<{
   return { encrypted_account_data, account_data_nonce, integrity_hash };
 }
 
+function text_or_empty(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
 export async function decrypt_account_data(
   encrypted_account_data: string,
   account_data_nonce: string,
@@ -192,9 +196,9 @@ export async function decrypt_account_data(
 
   return {
     email: parsed.email,
-    display_name: parsed.display_name,
-    label_name: parsed.label_name,
-    label_color: parsed.label_color,
+    display_name: text_or_empty(parsed.display_name),
+    label_name: text_or_empty(parsed.label_name),
+    label_color: text_or_empty(parsed.label_color),
     created_at: parsed.created_at,
   };
 }
