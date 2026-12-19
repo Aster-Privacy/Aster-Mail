@@ -115,26 +115,25 @@ describe("first paint of the boot screen", () => {
     expect(arc).toMatch(/fill: none;/);
     expect(arc).toMatch(/stroke: url\(#boot_arc_fill\) var\(--boot-accent\);/);
     expect(arc).toMatch(/stroke-linecap: round;/);
-    expect(arc).toContain("animation: boot_rotate 2000ms linear infinite;");
-    expect(arc).toContain("stroke-dasharray: 68 32;");
-    expect(head_css).toMatch(
-      /boot_sweep 1333ms [^;]+,\s*boot_rotate 2000ms linear infinite;\s*animation-composition: replace, add;/,
-    );
+    expect(arc).toContain("stroke-dasharray: 68 100;");
     expect(arc).toContain("stroke-width: 3;");
-    expect(arc).not.toMatch(/filter:|scale\(/);
-    expect(head_css).toContain("stroke-dashoffset: -100;");
-    expect(head_css.match(/stroke-dasharray: 12 88;/g)).toHaveLength(2);
-    expect(head_css).toContain("stroke-dasharray: 76 24;");
+    expect(arc).not.toMatch(/animation:|filter:|transform:/);
+    expect(head_css).not.toMatch(/boot_sweep|stroke-dashoffset/);
     const circle = shell.querySelector(".boot_spinner circle");
 
     expect(circle?.getAttribute("pathLength")).toBe("100");
     expect(circle?.getAttribute("cx")).toBe("18");
     expect(circle?.getAttribute("cy")).toBe("18");
-    expect(css_block(".boot_spinner")).not.toMatch(/animation:|transform:/);
+    expect(circle?.getAttribute("r")).toBe("15.5");
+    const spinner = css_block(".boot_spinner");
+
+    expect(spinner).toContain("animation: boot_rotate 800ms linear infinite;");
+    expect(spinner).toContain("will-change: transform;");
+    expect(spinner).toContain("width: 36px;");
+    expect(spinner).toContain("height: 36px;");
     expect(head_css).toMatch(
-      /@keyframes boot_rotate\s*\{\s*0%\s*\{\s*stroke-dashoffset: 0;\s*\}\s*100%\s*\{\s*stroke-dashoffset: -100;/,
+      /@keyframes boot_rotate\s*\{\s*from\s*\{\s*transform: rotate\(0turn\);\s*\}\s*to\s*\{\s*transform: rotate\(1turn\);\s*\}\s*\}/,
     );
-    expect(css_block(".boot_spinner")).toMatch(/width: 36px;/);
     expect(head_css).toMatch(/--boot-accent: var\(--accent-color, #4f84ff\);/);
     expect(head_css).toMatch(/--boot-accent: var\(--accent-color, #1b5cfc\);/);
     expect(shell_html).not.toMatch(/boot_track|--boot-track|boot_bar/);
@@ -173,16 +172,16 @@ describe("first paint of the boot screen", () => {
     );
 
     expect(reduced).toMatch(
-      /\.boot_spinner circle \{\s*animation: boot_rotate 3000ms linear infinite !important;/,
+      /\.boot_spinner \{\s*animation: boot_rotate 3000ms linear infinite !important;/,
     );
     expect(head_css).toMatch(
-      /\.reduce-motion \.boot_spinner circle \{\s*animation: boot_rotate 3000ms linear infinite !important;/,
+      /\.reduce-motion \.boot_spinner \{\s*animation: boot_rotate 3000ms linear infinite !important;/,
     );
   });
 
   it("pauses the arc while the tab is hidden", () => {
     expect(head_css).toMatch(
-      /\[data-boot-hidden\] \.boot_spinner circle \{\s*animation-play-state: paused !important;/,
+      /\[data-boot-hidden\] \.boot_spinner \{\s*animation-play-state: paused !important;/,
     );
   });
 

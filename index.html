@@ -109,6 +109,9 @@
         display: block;
         width: 36px;
         height: 36px;
+        transform-origin: 50% 50%;
+        will-change: transform;
+        animation: boot_rotate 800ms linear infinite;
       }
       .boot_spinner svg {
         display: block;
@@ -128,37 +131,14 @@
         stroke: url(#boot_arc_fill) var(--boot-accent);
         stroke-width: 3;
         stroke-linecap: round;
-        stroke-dasharray: 68 32;
-        animation: boot_rotate 2000ms linear infinite;
-      }
-      @supports (animation-composition: add) {
-        .boot_spinner circle {
-          animation:
-            boot_sweep 1333ms cubic-bezier(0.4, 0, 0.2, 1) infinite,
-            boot_rotate 2000ms linear infinite;
-          animation-composition: replace, add;
-        }
-      }
-      @keyframes boot_sweep {
-        0% {
-          stroke-dasharray: 12 88;
-          stroke-dashoffset: 0;
-        }
-        50% {
-          stroke-dasharray: 76 24;
-          stroke-dashoffset: -16;
-        }
-        100% {
-          stroke-dasharray: 12 88;
-          stroke-dashoffset: -100;
-        }
+        stroke-dasharray: 68 100;
       }
       @keyframes boot_rotate {
-        0% {
-          stroke-dashoffset: 0;
+        from {
+          transform: rotate(0turn);
         }
-        100% {
-          stroke-dashoffset: -100;
+        to {
+          transform: rotate(1turn);
         }
       }
       @keyframes boot_in {
@@ -311,9 +291,6 @@
       [data-boot-state="failed"] .boot_spinner {
         display: none;
       }
-      [data-boot-state="failed"] .boot_spinner circle {
-        animation: none;
-      }
       [data-boot-state="failed"] .boot_below .boot_retry {
         margin-top: 24px;
       }
@@ -383,14 +360,14 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .boot_spinner circle {
+        .boot_spinner {
           animation: boot_rotate 3000ms linear infinite !important;
         }
       }
-      .reduce-motion .boot_spinner circle {
+      .reduce-motion .boot_spinner {
         animation: boot_rotate 3000ms linear infinite !important;
       }
-      [data-boot-hidden] .boot_spinner circle {
+      [data-boot-hidden] .boot_spinner {
         animation-play-state: paused !important;
       }
       @font-face {
