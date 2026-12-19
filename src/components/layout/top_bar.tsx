@@ -451,10 +451,11 @@ function top_bar_base({
                 onClick={close_account_tip}
               >
                 <span
+                  style={{ width: 36, height: 36 }}
                   className={`account_avatar_ring inline-flex leading-none ${is_paid_plan ? "plan_ring" : ""}`}
                 >
                   <ProfileAvatar
-                    className="block"
+                    className="!h-9 !w-9 [&>svg]:size-full"
                     email={account_email}
                     image_url={user?.profile_picture}
                     name={display_name}

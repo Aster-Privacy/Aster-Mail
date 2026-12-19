@@ -60,6 +60,8 @@ describe("account chrome shared with every Aster web app", () => {
   it("lays out the header account area the same way", () => {
     const top_bar = read_source("src/components/layout/top_bar.tsx");
 
+    expect(top_bar).toContain("style={{ width: 36, height: 36 }}");
+    expect(top_bar).toContain("!h-9 !w-9 [&>svg]:size-full");
     expect(top_bar).toContain(
       "flex items-center h-14 pe-2 flex-shrink-0 select-none",
     );

@@ -7727,6 +7727,10 @@ html:root
   cursor: text;
 }
 
+.mail_label_chip.mail_member_badge {
+  border: none;
+}
+
 .mail_label_chip {
   height: 24px;
   gap: 5px;

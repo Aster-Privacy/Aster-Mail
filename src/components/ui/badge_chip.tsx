@@ -35,5 +35,11 @@ interface BadgeChipProps {
 }
 
 export const BadgeChip = memo(function BadgeChip(props: BadgeChipProps) {
-  return <BadgeChipView {...props} locale={app_locale()} />;
+  return (
+    <BadgeChipView
+      {...props}
+      className={['mail_label_chip mail_member_badge', props.size === 'md' && 'mail_label_open', props.className].filter(Boolean).join(' ')}
+      locale={app_locale()}
+    />
+  );
 });
