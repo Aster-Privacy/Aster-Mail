@@ -18,16 +18,19 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { HeldSenderView } from "./screener_model";
-
 import { release_known_senders } from "@/services/api/screener";
 import {
   ensure_contact_email_index,
   normalize_contact_email,
 } from "@/services/contact_email_index";
 
+export interface ContactMatchCandidate {
+  id: string;
+  address: string;
+}
+
 export function find_contact_senders(
-  senders: HeldSenderView[],
+  senders: readonly ContactMatchCandidate[],
   index: ReadonlyMap<string, unknown>,
 ): string[] {
   if (index.size === 0) return [];
@@ -38,7 +41,7 @@ export function find_contact_senders(
 }
 
 export async function release_contact_senders(
-  senders: HeldSenderView[],
+  senders: readonly ContactMatchCandidate[],
   bypass_contacts: boolean,
 ): Promise<string[]> {
   if (!bypass_contacts || senders.length === 0) return [];

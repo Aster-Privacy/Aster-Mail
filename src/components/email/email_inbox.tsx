@@ -573,7 +573,8 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
         categories_enabled: categories.enabled,
         active_category: categories.active_category,
         full_viewer_open: show_full_email_viewer,
-        selection_mode: false,
+        selection_mode:
+          selection.select_all_mode || selection.selected_count > 0,
       }) && (
         <NewSendersBanner
           on_review={() =>

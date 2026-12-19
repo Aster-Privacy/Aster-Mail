@@ -159,7 +159,7 @@ export function NewSendersContent({
   const card_refs = useRef(new Map<string, HTMLElement>());
   const focus_index = useRef(0);
 
-  use_screener_refresh();
+  use_screener_refresh({ with_items: true });
 
   useEffect(() => () => clear_settled_decisions(), []);
 
@@ -280,6 +280,8 @@ export function NewSendersContent({
     (screener.availability === "unknown" || screener.loading) &&
     !screener.load_error;
 
+  if (screener.availability === "unsupported") return null;
+
   let body: React.ReactNode;
 
   if (first_load) {
@@ -290,7 +292,8 @@ export function NewSendersContent({
         actions={[
           {
             label: t("common.retry"),
-            on_click: () => void load_screener({ force: true }),
+            on_click: () =>
+              void load_screener({ force: true, with_items: true }),
             primary: true,
           },
         ]}

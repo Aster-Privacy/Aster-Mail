@@ -576,4 +576,45 @@ describe("settings and loads in flight", () => {
       replies: false,
     });
   });
+
+  it("skips loading held items until with_items is requested, then batches remaining senders", async () => {
+    api.list_held_senders.mockResolvedValue(
+      ok([
+        wire("h1", "a@one.example", "2026-12-10T00:00:00Z"),
+        wire("h2", "b@two.example", "2026-12-11T00:00:00Z"),
+        wire("h3", "c@three.example", "2026-12-12T00:00:00Z"),
+      ]),
+    );
+    contacts.release_contact_senders.mockResolvedValue(["h2"]);
+
+    await load_screener();
+    expect(items.load_held_items).not.toHaveBeenCalled();
+
+    await load_screener({ with_items: true });
+    expect(items.load_held_items).toHaveBeenCalledTimes(1);
+    expect(items.load_held_items).toHaveBeenCalledWith(["h1-m", "h3-m"]);
+  });
+
+  it("does not mutate an already-published pending decision in place", async () => {
+    api.list_held_senders.mockResolvedValue(
+      ok([wire("h1", "a@one.example", "2026-12-10T00:00:00Z")]),
+    );
+    await load_screener();
+
+    const mode_deferred = deferred<"spam">();
+
+    blocked.get_default_block_mode.mockReturnValueOnce(mode_deferred.promise);
+    const deciding = decide_sender("h1", { kind: "block", scope: "address" });
+    const initial_decision = get_screener_snapshot().decided["h1"];
+
+    expect(initial_decision?.mode).toBe("block");
+
+    mode_deferred.resolve("spam");
+    await deciding;
+
+    expect(initial_decision?.mode).toBe("block");
+    expect(initial_decision?.blocked_token).toBeNull();
+    expect(get_screener_snapshot().decided["h1"]?.mode).toBe("spam");
+    expect(get_screener_snapshot().decided["h1"]?.blocked_token).toBe("tok");
+  });
 });

@@ -48,13 +48,17 @@ export function should_show_screener_banner(input: {
   return !input.categories_enabled || input.active_category === "primary";
 }
 
-export function use_screener_refresh(): void {
+export function use_screener_refresh(
+  options: { with_items?: boolean } = {},
+): void {
+  const with_items = Boolean(options.with_items);
+
   useEffect(() => {
-    void load_screener();
+    void load_screener({ with_items });
 
     const refresh = () => {
       if (document.visibilityState === "hidden") return;
-      void refresh_screener_if_stale();
+      void refresh_screener_if_stale({ with_items });
     };
 
     window.addEventListener("focus", refresh);
@@ -64,7 +68,7 @@ export function use_screener_refresh(): void {
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, []);
+  }, [with_items]);
 }
 
 export function NewSendersBanner({ on_review }: NewSendersBannerProps) {

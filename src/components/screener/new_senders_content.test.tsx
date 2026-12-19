@@ -266,24 +266,20 @@ beforeEach(() => {
     ],
   });
   items.load_held_items.mockImplementation(async (ids: string[]) => {
-    if (ids[0] === "h1-1") {
-      return [
-        preview("h1-1", "Northwind Travel", "travel@northwind.example", "Trip"),
-        preview("h1-2", "Northwind Travel", "travel@northwind.example", "Deal"),
-      ];
-    }
-    if (ids[0] === "h2-1") {
-      return [
-        preview(
-          "h2-1",
-          "Fabrikam Billing",
-          "billing@fabrikam-payments.example",
-          "Invoice",
-        ),
-      ];
-    }
+    const all = [
+      preview("h1-1", "Northwind Travel", "travel@northwind.example", "Trip"),
+      preview("h1-2", "Northwind Travel", "travel@northwind.example", "Deal"),
+      preview(
+        "h2-1",
+        "Fabrikam Billing",
+        "billing@fabrikam-payments.example",
+        "Invoice",
+      ),
+      preview("h3-1", "Jordan Lee", "jordan.lee@gmail.com", "Hi"),
+    ];
+    const wanted = new Set(ids);
 
-    return [preview("h3-1", "Jordan Lee", "jordan.lee@gmail.com", "Hi")];
+    return all.filter((entry) => wanted.has(entry.id));
   });
   api.release_held_sender.mockResolvedValue({
     status: "ok",
@@ -321,6 +317,14 @@ afterEach(() => {
 });
 
 describe("NewSendersContent", () => {
+  it("renders nothing when the server does not support the screener", async () => {
+    api.get_screener_settings.mockResolvedValue({ status: "unsupported" });
+
+    await render();
+
+    expect(container.textContent).toBe("");
+  });
+
   it("lists senders oldest first with their wait and count", async () => {
     await render();
 

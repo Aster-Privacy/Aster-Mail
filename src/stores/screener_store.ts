@@ -97,6 +97,8 @@ const INITIAL: ScreenerSnapshot = {
 
 let snapshot: ScreenerSnapshot = INITIAL;
 let pending_load: Promise<void> | null = null;
+let pending_load_with_items = false;
+let items_loaded = false;
 let loaded_at = 0;
 let settings_version = 0;
 let saves_in_flight = 0;
@@ -140,6 +142,8 @@ export function use_screener(): ScreenerSnapshot {
 export function reset_screener_store(): void {
   snapshot = INITIAL;
   pending_load = null;
+  pending_load_with_items = false;
+  items_loaded = false;
   loaded_at = 0;
   settings_version = 0;
   saves_in_flight = 0;
@@ -178,7 +182,7 @@ function settings_unchanged_since(version: number): boolean {
   return version === settings_version && saves_in_flight === 0;
 }
 
-async function fetch_queue(): Promise<void> {
+async function fetch_queue(with_items: boolean): Promise<void> {
   const version = settings_version;
   const settings = await get_screener_settings();
 
@@ -203,6 +207,7 @@ async function fetch_queue(): Promise<void> {
   const current = snapshot.settings ?? settings.data;
 
   if (!current.enabled) {
+    items_loaded = false;
     set_snapshot({ senders: [], decided: {}, load_error: false });
 
     return;
@@ -216,18 +221,37 @@ async function fetch_queue(): Promise<void> {
     return;
   }
 
-  const now = new Date();
-  const views = await Promise.all(
-    listed.data.map(async (wire) => {
-      const items = await load_held_items(wire.item_ids).catch(() => []);
-
-      return build_held_sender_view(wire, items, now);
-    }),
-  );
   const released = new Set(
-    await release_contact_senders(views, current.bypass.contacts),
+    await release_contact_senders(listed.data, current.bypass.contacts),
   );
-  const held = views.filter((view) => !released.has(view.id));
+  const remaining = listed.data.filter((wire) => !released.has(wire.id));
+  const by_id = new Map<
+    string,
+    Awaited<ReturnType<typeof load_held_items>>[number]
+  >();
+
+  if (with_items) {
+    const all_ids = Array.from(
+      new Set(remaining.flatMap((wire) => wire.item_ids)),
+    );
+
+    if (all_ids.length > 0) {
+      const opened = await load_held_items(all_ids).catch(() => []);
+
+      for (const item of opened) by_id.set(item.id, item);
+    }
+  }
+
+  const now = new Date();
+  const held = remaining.map((wire) => {
+    const items = with_items
+      ? wire.item_ids
+          .map((item_id) => by_id.get(item_id))
+          .filter((entry): entry is NonNullable<typeof entry> => entry != null)
+      : [];
+
+    return build_held_sender_view(wire, items, now);
+  });
   const listed_ids = new Set(held.map((view) => view.id));
   const active = Object.entries(snapshot.decided).filter(
     ([, decision]) => decision.state !== "failed",
@@ -241,6 +265,7 @@ async function fetch_queue(): Promise<void> {
   const present = new Set([...listed_ids, ...kept.map((sender) => sender.id)]);
   const decided = Object.fromEntries(active.filter(([id]) => present.has(id)));
 
+  items_loaded = with_items;
   loaded_at = Date.now();
   set_snapshot({
     senders: sort_held_senders([...held, ...kept]),
@@ -250,37 +275,51 @@ async function fetch_queue(): Promise<void> {
 }
 
 export function load_screener(
-  options: { force?: boolean } = {},
+  options: { force?: boolean; with_items?: boolean } = {},
 ): Promise<void> {
-  if (pending_load) {
-    if (!options.force) return pending_load;
+  const with_items = options.with_items ?? items_loaded;
 
-    return pending_load.then(() => load_screener(options));
+  if (pending_load) {
+    if (!options.force && (!with_items || pending_load_with_items)) {
+      return pending_load;
+    }
+
+    return pending_load.then(() => load_screener({ ...options, with_items }));
   }
   if (!options.force && snapshot.availability === "unsupported") {
     return Promise.resolve();
   }
 
+  pending_load_with_items = with_items;
   set_snapshot({ loading: true });
-  pending_load = fetch_queue()
+  pending_load = fetch_queue(with_items)
     .catch(() => {
       set_snapshot({ load_error: true });
     })
     .finally(() => {
       pending_load = null;
+      pending_load_with_items = false;
       set_snapshot({ loading: false });
     });
 
   return pending_load;
 }
 
-export function refresh_screener_if_stale(): Promise<void> {
+export function refresh_screener_if_stale(
+  options: { with_items?: boolean } = {},
+): Promise<void> {
   if (snapshot.availability === "unsupported") return Promise.resolve();
-  if (Date.now() - loaded_at < STALE_MS && !snapshot.load_error) {
+  const needs_items = Boolean(options.with_items) && !items_loaded;
+
+  if (
+    !needs_items &&
+    Date.now() - loaded_at < STALE_MS &&
+    !snapshot.load_error
+  ) {
     return Promise.resolve();
   }
 
-  return load_screener();
+  return load_screener(options);
 }
 
 function translations() {
@@ -311,7 +350,7 @@ export async function decide_sender(
     sender,
     input.scope,
   );
-  const draft: PendingDecision = {
+  let current: PendingDecision = {
     kind: input.kind,
     scope: input.scope,
     destination,
@@ -323,12 +362,17 @@ export async function decide_sender(
     blocked_token: null,
   };
 
-  set_decision(id, draft);
+  set_decision(id, current);
 
   if (input.kind === "block" && !input.mode) {
-    draft.mode = await get_default_block_mode().catch(
+    const mode = await get_default_block_mode().catch(
       () => "block" as BlockMode,
     );
+
+    if (mode !== current.mode) {
+      current = { ...current, mode };
+      set_decision(id, current);
+    }
   }
 
   if (input.kind === "block") {
@@ -336,18 +380,19 @@ export async function decide_sender(
     const added = await block_sender(
       target,
       sender.name,
-      draft.mode,
+      current.mode,
       input.scope === "domain",
     ).catch(() => ({ error: "failed" as string, data: undefined }));
 
     if (added.error || !added.data) {
-      set_decision(id, { ...draft, state: "failed" });
+      set_decision(id, { ...current, state: "failed" });
       show_toast(translations().common.something_went_wrong_try_again, "error");
 
       return false;
     }
 
-    draft.blocked_token = added.data.sender_token;
+    current = { ...current, blocked_token: added.data.sender_token };
+    set_decision(id, current);
   }
 
   const result =
@@ -359,13 +404,13 @@ export async function decide_sender(
         })
       : await block_held_sender(id, {
           scope: input.scope,
-          mode: draft.mode,
+          mode: current.mode,
           address: sender.address,
         });
 
   if (result.status !== "ok") {
-    if (draft.blocked_token) {
-      await unblock_sender_by_token(draft.blocked_token).catch(() => null);
+    if (current.blocked_token) {
+      await unblock_sender_by_token(current.blocked_token).catch(() => null);
     }
 
     if (result.status === "unsupported") {
@@ -375,14 +420,14 @@ export async function decide_sender(
       return false;
     }
 
-    set_decision(id, { ...draft, state: "failed" });
+    set_decision(id, { ...current, state: "failed" });
     show_toast(translations().common.something_went_wrong_try_again, "error");
 
     return false;
   }
 
   set_decision(id, {
-    ...draft,
+    ...current,
     state: "done",
     decision_id: result.data.decision_id,
     moved: result.data.moved,

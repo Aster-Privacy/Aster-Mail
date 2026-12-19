@@ -121,6 +121,12 @@ vi.mock("@/components/settings/billing/family_section/family_cache", () => ({
   },
 }));
 
+vi.mock("@/stores/screener_store", () => ({
+  reset_screener_store: () => {
+    hoisted.calls.push("reset_screener_store");
+  },
+}));
+
 import { clear_signed_out_account_caches } from "./signed_out_account_caches";
 
 describe("signing out one account clears its decrypted caches", () => {
@@ -150,6 +156,7 @@ describe("signing out one account clears its decrypted caches", () => {
       "lock_all_folders",
       "purge_favicon_cache",
       "release_engines",
+      "reset_screener_store",
     ]);
   });
 
