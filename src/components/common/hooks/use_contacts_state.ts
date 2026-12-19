@@ -434,6 +434,7 @@ export function use_contacts_state() {
           const response = await update_contact_encrypted(
             editing_contact.id,
             data_with_history,
+            editing_contact,
           );
 
           if (response.error) {
@@ -511,6 +512,7 @@ export function use_contacts_state() {
         const response = await update_contact_encrypted(
           contact.id,
           data_with_history,
+          contact,
         );
 
         if (response.error) {

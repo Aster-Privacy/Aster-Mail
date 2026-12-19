@@ -838,6 +838,7 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
         const result = await update_contact_encrypted(
           editing_contact.id,
           saved_form,
+          editing_contact,
         );
 
         if (result.error || !result.data?.success) {

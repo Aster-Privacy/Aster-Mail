@@ -337,6 +337,7 @@ export interface ContactPhoto {
 export interface ContactPhotoMeta {
   filename: string;
   mime_type: string;
+  content_type?: string;
   width?: number;
   height?: number;
 }

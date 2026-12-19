@@ -306,6 +306,7 @@ export function use_contacts_modal({
           const response = await update_contact_encrypted(
             editing_contact.id,
             data,
+            editing_contact,
           );
 
           if (response.error) {
