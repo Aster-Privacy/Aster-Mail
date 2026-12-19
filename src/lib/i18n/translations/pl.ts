@@ -1387,6 +1387,8 @@ export const pl = {
       "Nie można połączyć się z Aster. Sprawdź połączenie i spróbuj ponownie.",
     rotation_key_generation_failed:
       "Twoje urządzenie nie mogło utworzyć nowych kluczy. Zamknij inne karty i spróbuj ponownie.",
+    rotation_identity_out_of_date:
+      "Klucz tożsamości Twojego konta jest nieaktualny, więc odświeżanie kluczy nie zostało ukończone. Zaktualizuj aplikację Aster na swoich urządzeniach i spróbuj ponownie. Jeśli nadal nie działa, skontaktuj się z pomocą techniczną.",
     read: "Przeczytane",
     or_conjunction: "lub",
     press_label: "Naciśnij",
@@ -4529,6 +4531,8 @@ export const pl = {
     key_publish_step_up_title: "Potwierdź hasło",
     key_publish_step_up_renewal_description: "Twój klucz szyfrowania został odnowiony. Aby opublikować nowy klucz i umożliwić innym wysyłanie Ci zaszyfrowanej poczty, wpisz hasło.",
     key_publish_step_up_external_description: "Aby opublikować klucz i umożliwić innym jego znalezienie, wpisz hasło.",
+    key_publish_step_up_repair_description:
+      "Aby zaktualizować klucz tożsamości konta i dokończyć odświeżanie kluczy, wpisz hasło.",
     key_publish_step_up_confirm: "Opublikuj klucz",
     external_key_error_step_up: "Aby opublikować klucz, potwierdź hasło i spróbuj ponownie.",
     external_key_error_file_too_large: "Ten plik jest większy niż 1 MB. Wybierz plik, który zawiera tylko Twój klucz.",

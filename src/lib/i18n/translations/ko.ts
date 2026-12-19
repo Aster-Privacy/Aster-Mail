@@ -1390,6 +1390,8 @@ export const ko = {
       "Aster에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
     rotation_key_generation_failed:
       "기기에서 새 키를 만들지 못했습니다. 다른 탭을 닫고 다시 시도하세요.",
+    rotation_identity_out_of_date:
+      "계정 ID 키가 오래되어 키 새로 고침을 완료하지 못했습니다. 기기에서 Aster 앱을 업데이트한 후 다시 시도하세요. 계속 문제가 발생하면 지원팀에 문의하세요.",
     read: "읽음",
     or_conjunction: "또는",
     press_label: "누르기",
@@ -4367,6 +4369,8 @@ export const ko = {
     key_publish_step_up_title: "비밀번호 확인",
     key_publish_step_up_renewal_description: "암호화 키가 갱신되었습니다. 다른 사람이 암호화된 메일을 보낼 수 있도록 새 키를 게시하려면 비밀번호를 입력하세요.",
     key_publish_step_up_external_description: "다른 사람이 키를 찾을 수 있도록 게시하려면 비밀번호를 입력하세요.",
+    key_publish_step_up_repair_description:
+      "계정 ID 키를 업데이트하고 키 새로 고침을 완료하려면 암호를 입력하세요.",
     key_publish_step_up_confirm: "키 게시",
     external_key_error_step_up: "키를 게시하려면 비밀번호를 확인한 후 다시 시도하세요.",
     external_key_error_file_too_large: "이 파일은 1MB보다 큽니다. 키만 들어 있는 파일을 선택하세요.",

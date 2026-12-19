@@ -1392,6 +1392,8 @@ export const ja = {
       "Aster に接続できません。接続を確認して、もう一度お試しください。",
     rotation_key_generation_failed:
       "お使いのデバイスで新しいキーを作成できませんでした。ほかのタブを閉じて、もう一度お試しください。",
+    rotation_identity_out_of_date:
+      "アカウントの ID キーが古いため、キーの更新を完了できませんでした。お使いのデバイスで Aster アプリをアップデートして、もう一度お試しください。それでも解決しない場合は、サポートにお問い合わせください。",
     read: "既読",
     or_conjunction: "または",
     press_label: "押す",
@@ -4298,6 +4300,8 @@ export const ja = {
     key_publish_step_up_title: "パスワードを確認",
     key_publish_step_up_renewal_description: "暗号化キーが更新されました。新しいキーを公開して暗号化メールを受け取れるようにするには、パスワードを入力してください。",
     key_publish_step_up_external_description: "キーを公開して他のユーザーが見つけられるようにするには、パスワードを入力してください。",
+    key_publish_step_up_repair_description:
+      "アカウントの ID キーを更新してキーの更新を完了するには、パスワードを入力してください。",
     key_publish_step_up_confirm: "キーを公開",
     external_key_error_step_up: "キーを公開するには、パスワードを確認してもう一度お試しください。",
     external_key_error_file_too_large: "このファイルは 1 MB を超えています。キーだけが含まれるファイルを選択してください。",

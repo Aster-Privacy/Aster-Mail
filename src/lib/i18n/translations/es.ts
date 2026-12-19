@@ -1383,6 +1383,8 @@ export const es = {
       "No se pudo conectar con Aster. Comprueba tu conexión e inténtalo de nuevo.",
     rotation_key_generation_failed:
       "Tu dispositivo no pudo crear las claves nuevas. Cierra otras pestañas e inténtalo de nuevo.",
+    rotation_identity_out_of_date:
+      "La clave de identidad de tu cuenta está desactualizada, por lo que la actualización de claves no terminó. Actualiza la app de Aster en tus dispositivos e inténtalo de nuevo. Si sigue sin funcionar, contacta con el soporte.",
     read: "Leído",
     or_conjunction: "o",
     press_label: "Presiona",
@@ -4374,6 +4376,8 @@ export const es = {
     key_publish_step_up_title: "Confirma tu contraseña",
     key_publish_step_up_renewal_description: "Tu clave de cifrado se renovó. Para publicar la nueva clave y que otras personas puedan enviarte correo cifrado, introduce tu contraseña.",
     key_publish_step_up_external_description: "Para publicar tu clave y que otras personas puedan encontrarla, introduce tu contraseña.",
+    key_publish_step_up_repair_description:
+      "Para actualizar la clave de identidad de tu cuenta y terminar la actualización de claves, introduce tu contraseña.",
     key_publish_step_up_confirm: "Publicar clave",
     external_key_error_step_up: "Para publicar tu clave, confirma tu contraseña e inténtalo de nuevo.",
     external_key_error_file_too_large: "Este archivo supera 1 MB. Elige el archivo que contiene solo tu clave.",

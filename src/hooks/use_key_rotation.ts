@@ -45,6 +45,7 @@ import { with_vault_write_lock } from "@/services/crypto/vault_write_lock";
 import { sync_vault_with_server } from "@/services/crypto/ensure_ratchet_keys";
 import { plan_rotation_history } from "@/services/crypto/rotation_history";
 import { ensure_pgp_key_published } from "@/services/crypto/ensure_pgp_key_published";
+import { repair_identity_key } from "@/services/crypto/identity_republish";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
   classify_rotation_failure,
@@ -212,6 +213,23 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
           rotation_public_key =
             retry_status.data?.current_public_key ?? rotation_public_key;
           result = await rotate_from_server_vault();
+        }
+
+        if (!result.success && result.error_code === "STALE_KEY_VAULT") {
+          const repair_status = await get_identity_key_status();
+          const repair = await repair_identity_key(
+            repair_status.data?.current_public_key ?? rotation_public_key,
+            (get_vault_from_memory() ?? current_vault).identity_key,
+            password,
+          );
+
+          if (repair === "repaired") {
+            const repaired_status = await get_identity_key_status();
+
+            rotation_public_key =
+              repaired_status.data?.current_public_key ?? rotation_public_key;
+            result = await rotate_from_server_vault();
+          }
         }
 
         if (result.success && result.new_vault) {

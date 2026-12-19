@@ -1335,6 +1335,8 @@ export const nl = {
       "Aster is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
     rotation_key_generation_failed:
       "Je apparaat kon de nieuwe sleutels niet maken. Sluit andere tabbladen en probeer het opnieuw.",
+    rotation_identity_out_of_date:
+      "De identiteitssleutel van je account is verouderd, waardoor het vernieuwen van sleutels niet is voltooid. Werk de Aster-app op je apparaten bij en probeer het opnieuw. Werkt het nog steeds niet, neem dan contact op met support.",
     read: "Gelezen",
     or_conjunction: "of",
     press_label: "Druk op",
@@ -4350,6 +4352,8 @@ export const nl = {
     key_publish_step_up_title: "Bevestig je wachtwoord",
     key_publish_step_up_renewal_description: "Je versleutelingssleutel is vernieuwd. Voer je wachtwoord in om de nieuwe sleutel te publiceren, zodat anderen je versleutelde e-mail kunnen sturen.",
     key_publish_step_up_external_description: "Voer je wachtwoord in om je sleutel te publiceren, zodat anderen hem kunnen vinden.",
+    key_publish_step_up_repair_description:
+      "Voer je wachtwoord in om de identiteitssleutel van je account bij te werken en het vernieuwen van sleutels te voltooien.",
     key_publish_step_up_confirm: "Sleutel publiceren",
     external_key_error_step_up: "Bevestig je wachtwoord en probeer het opnieuw om je sleutel te publiceren.",
     external_key_error_file_too_large: "Dit bestand is groter dan 1 MB. Kies het bestand dat alleen je sleutel bevat.",

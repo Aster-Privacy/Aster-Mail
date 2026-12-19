@@ -48,6 +48,15 @@ describe("classify_rotation_failure", () => {
     );
   });
 
+  it("reports an identity key the server no longer accepts", () => {
+    const reason = classify_rotation_failure("STALE_KEY_VAULT", 409);
+
+    expect(reason).toBe("identity_out_of_date");
+    expect(rotation_failure_i18n_key(reason)).toBe(
+      "common.rotation_identity_out_of_date",
+    );
+  });
+
   it("falls back to the generic message for unknown failures", () => {
     const reason = classify_rotation_failure(undefined, undefined);
 

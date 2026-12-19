@@ -1175,6 +1175,8 @@ export const zh_CN = {
       "无法连接到 Aster。请检查网络连接后再试。",
     rotation_key_generation_failed:
       "你的设备无法创建新密钥。请关闭其他标签页后再试。",
+    rotation_identity_out_of_date:
+      "你的帐户身份密钥已过期，因此密钥刷新未完成。请在你的设备上更新 Aster App，然后重试。如果仍然无法完成，请联系支持团队。",
     read: "已读",
     or_conjunction: "或",
     press_label: "按下",
@@ -3969,6 +3971,8 @@ export const zh_CN = {
     key_publish_step_up_title: "确认你的密码",
     key_publish_step_up_renewal_description: "你的加密密钥已续期。要发布新密钥以便他人向你发送加密邮件，请输入你的密码。",
     key_publish_step_up_external_description: "要发布你的密钥以便他人找到它，请输入你的密码。",
+    key_publish_step_up_repair_description:
+      "要更新你的帐户身份密钥并完成密钥刷新，请输入你的密码。",
     key_publish_step_up_confirm: "发布密钥",
     external_key_error_step_up: "要发布你的密钥，请确认密码后重试。",
     external_key_error_file_too_large: "此文件超过 1 MB。请选择只包含你的密钥的文件。",
