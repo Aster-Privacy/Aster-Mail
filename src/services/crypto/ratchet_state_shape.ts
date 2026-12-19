@@ -122,6 +122,7 @@ function is_bootstrap(value: unknown): boolean {
     BOOTSTRAP_NUMBER_FIELDS.every((field) =>
       is_optional(value[field], is_finite_number),
     ) &&
+    is_optional(value.recipient_pq_signed, is_boolean) &&
     (id === undefined || id === null || is_string(id) || is_finite_number(id))
   );
 }

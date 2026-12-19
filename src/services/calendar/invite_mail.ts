@@ -20,8 +20,12 @@
 //
 import type { Attachment } from "@/components/compose/compose_shared_core";
 import type { TranslationKey } from "@/lib/i18n/types";
+import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 import { confirm_unconfirmed_keys } from "@/services/key_trust_consent";
+import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
+import { classify_recipients } from "@/services/recipient_classification";
 import { queue_email } from "@/services/send_queue";
+import { resolve_sending_address } from "@/services/sending_address";
 import { find_unconfirmed_recipients } from "@/services/unconfirmed_recipient_keys";
 import type {
   CalendarAttendee,
@@ -198,6 +202,41 @@ async function recipient_key_confirmed(
   }
 }
 
+interface InviteConsent {
+  proceed: boolean;
+  blocked_by?: string;
+  post_quantum_grant?: PostQuantumGrant;
+}
+
+const UNCLASSIFIED: InviteConsent = {
+  proceed: false,
+  blocked_by: "errors.recipient_classification_unavailable",
+};
+
+async function classified(recipients: string[]): Promise<boolean> {
+  try {
+    await classify_recipients(recipients, { require_resolved: true });
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function post_quantum_grant_for(
+  recipients: string[],
+  sender?: InviteSender | null,
+): Promise<InviteConsent> {
+  try {
+    return await ensure_post_quantum_consent(
+      recipients,
+      await resolve_sending_address(sender?.email),
+    );
+  } catch {
+    return { proceed: false };
+  }
+}
+
 async function send_one(
   to: string,
   subject: string,
@@ -206,13 +245,21 @@ async function send_one(
   sender_display_name?: string,
   sender?: InviteSender | null,
   owner_account_id?: string | null,
+  shared_consent?: InviteConsent,
 ): Promise<boolean> {
   const safe_display_name =
     sender_display_name === undefined
       ? undefined
       : header_safe(sender_display_name);
 
+  if (!(await classified([header_safe(to)]))) return false;
+
   if (!(await recipient_key_confirmed(header_safe(to), sender))) return false;
+
+  const consent =
+    shared_consent ?? (await post_quantum_grant_for([header_safe(to)], sender));
+
+  if (!consent.proceed) return false;
 
   return new Promise((resolve) => {
     const id = queue_email(
@@ -226,6 +273,7 @@ async function send_one(
         sender_email: sender?.email,
         sender_alias_hash: sender?.address_hash,
         owner_account_id,
+        post_quantum_grant: consent.post_quantum_grant,
         on_complete: () => resolve(true),
         on_cancel: () => resolve(false),
         on_error: () => resolve(false),
@@ -289,6 +337,14 @@ export async function send_invitations(
   const subject = t(subject_key, { title, range });
   const body = request_body(options);
   const result: InviteSendResult = { sent: 0, failed: 0 };
+  const addresses = guests.map((guest) => header_safe(guest.email));
+  const consent = (await classified(addresses))
+    ? await post_quantum_grant_for(addresses, options.sender)
+    : UNCLASSIFIED;
+
+  if (!consent.proceed && !consent.blocked_by) {
+    return { sent: 0, failed: guests.length };
+  }
 
   for (const guest of guests) {
     const guest_key = guest.email.trim().toLowerCase();
@@ -320,6 +376,7 @@ export async function send_invitations(
       organizer.display_name ?? undefined,
       options.sender,
       options.owner_account_id,
+      consent.proceed ? consent : undefined,
     );
 
     if (ok) {

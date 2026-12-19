@@ -52,7 +52,7 @@ import {
   RecoveryLaneUnavailableError,
   build_ratchet_envelope,
   encrypt_for_ratchet_recipient,
-  is_post_quantum_recipient_data,
+  is_authenticated_post_quantum_recipient_data,
   recipient_post_quantum_status,
 } from "./crypto/ratchet_manager";
 import {
@@ -671,7 +671,8 @@ export async function encrypt_for_recipients(
       const non_pq = Object.entries(ratchet_results)
         .filter(
           ([recipient, data]) =>
-            recipient !== own_address && !is_post_quantum_recipient_data(data),
+            recipient !== own_address &&
+            !is_authenticated_post_quantum_recipient_data(data),
         )
         .map(([recipient]) => recipient);
       const refused = await find_consent_mismatches(

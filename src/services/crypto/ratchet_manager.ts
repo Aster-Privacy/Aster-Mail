@@ -25,6 +25,7 @@ export {
   RecipientKeyUntrustedError,
   RecoveryLaneUnavailableError,
   build_ratchet_envelope,
+  is_authenticated_post_quantum_recipient_data,
   is_post_quantum_recipient_data,
   parse_ratchet_envelope,
 } from "./ratchet_types";

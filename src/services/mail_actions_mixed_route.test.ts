@@ -86,6 +86,7 @@ vi.mock("@/lib/html_sanitizer", () => ({
   sanitize_outgoing_html: vi.fn((s: string) => s),
 }));
 
+import { ensure_post_quantum_consent } from "./post_quantum_consent";
 import { send_forward, send_reply, server_queue_seconds } from "./mail_actions";
 
 const callbacks = () => ({
@@ -100,6 +101,7 @@ beforeEach(() => {
   internal.add("friend@astermail.org");
   queue_email.mockClear();
   queue_email_to_server.mockClear();
+  vi.mocked(ensure_post_quantum_consent).mockClear();
 });
 
 describe("server_queue_seconds", () => {
@@ -204,6 +206,47 @@ describe("reply routing", () => {
 });
 
 describe("forward routing", () => {
+  it.each([undefined, ""])(
+    "asks for consent with the account address when the sender is %j",
+    async (sender_email) => {
+      await send_forward(
+        {
+          original,
+          message: "fyi",
+          recipients: ["friend@astermail.org"],
+          sender_email,
+        },
+        callbacks(),
+        0,
+      );
+
+      expect(ensure_post_quantum_consent).toHaveBeenCalledWith(
+        ["friend@astermail.org"],
+        "me@astermail.org",
+        expect.anything(),
+      );
+    },
+  );
+
+  it("asks for consent with the chosen alias when one is set", async () => {
+    await send_forward(
+      {
+        original,
+        message: "fyi",
+        recipients: ["friend@astermail.org"],
+        sender_email: "alias@astermail.org",
+      },
+      callbacks(),
+      0,
+    );
+
+    expect(ensure_post_quantum_consent).toHaveBeenCalledWith(
+      ["friend@astermail.org"],
+      "alias@astermail.org",
+      expect.anything(),
+    );
+  });
+
   it("routes a forward with an outside Bcc to the server queue", async () => {
     await send_forward(
       {

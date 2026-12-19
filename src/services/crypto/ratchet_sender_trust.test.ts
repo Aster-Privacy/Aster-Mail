@@ -920,4 +920,27 @@ describe("sender trust for ratchet mail", () => {
     expect(get_message_sender_identity("m1")).toBe("unverified");
     expect(is_trusted_ratchet_plaintext("first")).toBe(false);
   });
+
+  it("keeps an opening unverified after an unreadable message claimed the same key", async () => {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const decoy_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", decoy_vault);
+    publish("davidw", sender_vault);
+    restore(new Map());
+    const unreadable = await send("unreadable", sender_vault);
+
+    publish("hello", receiver_vault);
+    restore(new Map());
+    const opening = await send("opening", sender_vault);
+
+    restore(new Map());
+    expect(
+      await receive(unreadable, receiver_vault, "m0").catch(() => null),
+    ).not.toBe("unreadable");
+    expect(await receive(opening, receiver_vault, "m1")).toBe("opening");
+    expect(get_message_sender_identity("m1")).toBe("unverified");
+    expect(is_trusted_ratchet_plaintext("opening")).toBe(false);
+  });
 });

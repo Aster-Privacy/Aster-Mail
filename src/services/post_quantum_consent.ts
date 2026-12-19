@@ -84,6 +84,10 @@ export function set_post_quantum_prompt_handler(
   prompt_handler = handler;
 }
 
+export function can_ask_post_quantum_consent(): boolean {
+  return prompt_handler !== null;
+}
+
 export async function request_post_quantum_send_confirmation(
   recipients: string[],
   downgraded: string[] = [],

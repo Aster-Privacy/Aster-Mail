@@ -49,10 +49,12 @@ const RETRYABLE_CLIENT_STATUSES = new Set([401, 408, 409, 429]);
 
 class OfflineActionError extends Error {
   status?: number;
+  awaits_prompt: boolean;
 
-  constructor(message: string, status?: number) {
+  constructor(message: string, status?: number, awaits_prompt = false) {
     super(message);
     this.status = status;
+    this.awaits_prompt = awaits_prompt;
     this.name = "OfflineActionError";
   }
 }
@@ -438,7 +440,9 @@ export async function process_offline_queue(): Promise<void> {
         replayed_count++;
         await haptic_notification("success");
       } catch (error) {
-        action.retry_count++;
+        if (!(error instanceof OfflineActionError && error.awaits_prompt)) {
+          action.retry_count++;
+        }
         action.last_error = user_facing_error(error, "Unknown error");
 
         if (action.retry_count >= MAX_RETRIES || is_permanent_failure(error)) {
@@ -595,7 +599,12 @@ async function process_send_email(
   };
 
   if (has_external && has_internal) {
-    await send_mixed_after_gates(email, recipients, strings);
+    await send_mixed_after_gates(
+      email,
+      recipients,
+      recipients.filter((r) => is_internal_recipient(r)),
+      strings,
+    );
 
     return;
   }
@@ -612,8 +621,49 @@ async function process_send_email(
     scheduled_time: Date.now(),
     timeout_id: 0,
     callbacks: { on_complete: () => {}, on_cancel: () => {} },
-    post_quantum_grant: undefined,
+    post_quantum_grant: await offline_post_quantum_grant(recipients, email),
   });
+}
+
+async function offline_post_quantum_grant(
+  internal: string[],
+  email: import("@/services/send_queue_types").EmailParams,
+): Promise<
+  import("@/services/crypto/post_quantum_grant").PostQuantumGrant | undefined
+> {
+  const {
+    can_ask_post_quantum_consent,
+    describe_consent_block,
+    ensure_post_quantum_consent,
+  } = await import("@/services/post_quantum_consent");
+  const { carries_files } = await import("@/services/outgoing_files");
+  const { resolve_sending_address } =
+    await import("@/services/sending_address");
+  const consent = await ensure_post_quantum_consent(
+    internal,
+    await resolve_sending_address(email.sender_email),
+    { has_attachments: carries_files(email) },
+  );
+
+  if (consent.proceed) return consent.post_quantum_grant;
+
+  const { get_active_translations } = await import("@/lib/i18n/translations");
+  const can_ask = can_ask_post_quantum_consent();
+  const is_final = consent.blocked_by
+    ? consent.blocked_by === "errors.recipient_not_on_aster"
+    : can_ask;
+
+  throw new OfflineActionError(
+    consent.message ??
+      (consent.blocked_by
+        ? describe_consent_block(consent.blocked_by)
+        : get_active_translations().errors.post_quantum_unavailable.replace(
+            "{{recipients}}",
+            internal.join(", "),
+          )),
+    is_final ? GATE_REJECTED_STATUS : undefined,
+    !consent.blocked_by && !can_ask,
+  );
 }
 
 interface OfflineGateStrings {
@@ -677,17 +727,19 @@ export const OFFLINE_MIXED_SEND_DELAY_SECONDS = 1;
 async function send_mixed_after_gates(
   email: import("@/services/send_queue_types").EmailParams,
   recipients: string[],
+  internal: string[],
   strings: OfflineGateStrings,
 ): Promise<void> {
   const encryption_options = await offline_encryption_options(
     recipients,
     strings,
   );
+  const post_quantum_grant = await offline_post_quantum_grant(internal, email);
   const { queue_email_to_server } = await import("@/services/send_queue");
   let queue_error: string | null = null;
 
   const result = await queue_email_to_server(
-    { ...email, encryption_options, post_quantum_grant: undefined },
+    { ...email, encryption_options, post_quantum_grant },
     OFFLINE_MIXED_SEND_DELAY_SECONDS,
     {
       on_error: (message) => {

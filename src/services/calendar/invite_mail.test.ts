@@ -29,6 +29,7 @@ interface QueuedEmail {
   is_plain_text: boolean;
   attachments: Array<{ name: string; mime_type: string; data: ArrayBuffer }>;
   sender_display_name?: string;
+  post_quantum_grant?: unknown;
   on_complete: () => void;
   on_cancel: () => void;
   on_error: (error: string) => void;
@@ -37,6 +38,9 @@ interface QueuedEmail {
 const queue_email = vi.fn();
 const find_unconfirmed = vi.fn();
 const confirm_keys = vi.fn();
+const ensure_consent = vi.fn();
+const classify = vi.fn();
+const ACCOUNT = "me@astermail.org";
 
 vi.mock("@/services/send_queue", () => ({
   queue_email: (...args: unknown[]) => queue_email(...args),
@@ -49,6 +53,18 @@ vi.mock("@/services/unconfirmed_recipient_keys", () => ({
 
 vi.mock("@/services/key_trust_consent", () => ({
   confirm_unconfirmed_keys: (...args: unknown[]) => confirm_keys(...args),
+}));
+
+vi.mock("@/services/post_quantum_consent", () => ({
+  ensure_post_quantum_consent: (...args: unknown[]) => ensure_consent(...args),
+}));
+
+vi.mock("@/services/recipient_classification", () => ({
+  classify_recipients: (...args: unknown[]) => classify(...args),
+}));
+
+vi.mock("@/services/current_identity", () => ({
+  resolve_current_user: async () => ({ email: ACCOUNT }),
 }));
 
 const {
@@ -124,6 +140,10 @@ beforeEach(() => {
   confirm_keys.mockImplementation(async (addresses: string[]) =>
     addresses.length === 0 ? "trusted" : "declined",
   );
+  ensure_consent.mockReset();
+  ensure_consent.mockResolvedValue({ proceed: true });
+  classify.mockReset();
+  classify.mockResolvedValue(new Map());
   queue_email.mockReset();
   queue_email.mockImplementation((email: QueuedEmail) => {
     queueMicrotask(() => email.on_complete());
@@ -390,5 +410,221 @@ describe("header safety", () => {
 
     expect(request_email.subject).toContain("x Bcc: y@z");
     expect(request_email.sender_display_name).toBe("Host Bcc: y@z");
+  });
+});
+
+describe("post-quantum consent", () => {
+  const GRANT = { epoch: 1, recipients: [GUEST.email] };
+
+  function invite(guests = [GUEST]) {
+    return send_invitations({
+      event: make_event(),
+      guests,
+      method: "REQUEST",
+      organizer: HOST,
+      sender: { email: HOST.email },
+      sequence: 1,
+      t,
+      language: "en-US",
+    });
+  }
+
+  it("carries the grant into the queued invite", async () => {
+    ensure_consent.mockResolvedValue({
+      proceed: true,
+      post_quantum_grant: GRANT,
+    });
+
+    const result = await invite();
+
+    expect(ensure_consent).toHaveBeenCalledWith([GUEST.email], HOST.email);
+    expect(result).toEqual({ sent: 1, failed: 0 });
+
+    const [email] = queue_email.mock.calls[0] as [QueuedEmail, number];
+
+    expect(email.post_quantum_grant).toBe(GRANT);
+  });
+
+  it("asks once for every guest and gives each invite the shared grant", async () => {
+    const second = "second@example.com";
+
+    ensure_consent.mockResolvedValue({
+      proceed: true,
+      post_quantum_grant: GRANT,
+    });
+
+    const result = await invite([GUEST, { ...GUEST, email: second }]);
+
+    expect(ensure_consent).toHaveBeenCalledTimes(1);
+    expect(ensure_consent).toHaveBeenCalledWith(
+      [GUEST.email, second],
+      HOST.email,
+    );
+    expect(result).toEqual({ sent: 2, failed: 0 });
+
+    for (const [email] of queue_email.mock.calls as [QueuedEmail, number][]) {
+      expect(email.post_quantum_grant).toBe(GRANT);
+    }
+  });
+
+  it("asks per guest when one address blocks the shared request", async () => {
+    const second = "second@example.com";
+
+    ensure_consent
+      .mockResolvedValueOnce({
+        proceed: false,
+        blocked_by: "errors.recipient_not_on_aster",
+      })
+      .mockResolvedValueOnce({
+        proceed: false,
+        blocked_by: "errors.recipient_not_on_aster",
+      })
+      .mockResolvedValueOnce({ proceed: true, post_quantum_grant: GRANT });
+
+    const result = await invite([GUEST, { ...GUEST, email: second }]);
+
+    expect(ensure_consent).toHaveBeenCalledTimes(3);
+    expect(ensure_consent).toHaveBeenNthCalledWith(
+      2,
+      [GUEST.email],
+      HOST.email,
+    );
+    expect(ensure_consent).toHaveBeenNthCalledWith(3, [second], HOST.email);
+    expect(result).toEqual({ sent: 1, failed: 1 });
+    expect(queue_email).toHaveBeenCalledTimes(1);
+
+    const [email] = queue_email.mock.calls[0] as [QueuedEmail, number];
+
+    expect(email.to).toEqual([second]);
+    expect(email.post_quantum_grant).toBe(GRANT);
+  });
+
+  it.each([
+    [{ proceed: false }],
+    [{ proceed: false, blocked_by: "errors.recipient_not_on_aster" }],
+  ])("does not queue an invite the consent step refuses", async (answer) => {
+    ensure_consent.mockResolvedValue(answer);
+
+    const result = await invite([
+      GUEST,
+      { ...GUEST, email: "second@example.com" },
+    ]);
+
+    expect(result).toEqual({ sent: 0, failed: 2 });
+    expect(queue_email).not.toHaveBeenCalled();
+  });
+
+  it("does not queue an invite when the consent step fails", async () => {
+    ensure_consent.mockRejectedValue(new Error("offline"));
+
+    expect(await invite()).toEqual({ sent: 0, failed: 1 });
+    expect(queue_email).not.toHaveBeenCalled();
+  });
+
+  it("asks before sending a reply to the organizer", async () => {
+    ensure_consent.mockResolvedValue({ proceed: false });
+
+    const ok = await send_reply({
+      event: make_event(),
+      organizer: HOST,
+      attendee: { email: GUEST.email },
+      sender: { email: GUEST.email },
+      response: "accepted",
+      t,
+      language: "en-US",
+    });
+
+    expect(ensure_consent).toHaveBeenCalledWith([HOST.email], GUEST.email);
+    expect(ok).toBe(false);
+    expect(queue_email).not.toHaveBeenCalled();
+  });
+
+  it.each([null, undefined, { email: "" }])(
+    "asks with the account address when a reply has sender %s",
+    async (sender) => {
+      ensure_consent.mockResolvedValue({
+        proceed: true,
+        post_quantum_grant: GRANT,
+      });
+
+      const ok = await send_reply({
+        event: make_event(),
+        organizer: HOST,
+        attendee: { email: GUEST.email },
+        sender,
+        response: "accepted",
+        t,
+        language: "en-US",
+      });
+
+      expect(ensure_consent).toHaveBeenCalledWith([HOST.email], ACCOUNT);
+      expect(ok).toBe(true);
+      expect(
+        (queue_email.mock.calls[0][0] as QueuedEmail).post_quantum_grant,
+      ).toBe(GRANT);
+    },
+  );
+
+  it("asks with the account address when invites have no sender", async () => {
+    await send_invitations({
+      event: make_event(),
+      guests: [GUEST],
+      method: "REQUEST",
+      organizer: HOST,
+      sender: null,
+      sequence: 1,
+      t,
+      language: "en-US",
+    });
+
+    expect(ensure_consent).toHaveBeenCalledWith([GUEST.email], ACCOUNT);
+  });
+
+  it("classifies the organizer before asking about a reply", async () => {
+    await send_reply({
+      event: make_event(),
+      organizer: HOST,
+      attendee: { email: GUEST.email },
+      response: "accepted",
+      t,
+      language: "en-US",
+    });
+
+    expect(classify).toHaveBeenCalledWith([HOST.email], {
+      require_resolved: true,
+    });
+    expect(classify.mock.invocationCallOrder[0]).toBeLessThan(
+      ensure_consent.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("classifies every guest before asking once for the batch", async () => {
+    const second = "second@example.com";
+
+    await invite([GUEST, { ...GUEST, email: second }]);
+
+    expect(classify).toHaveBeenCalledWith([GUEST.email, second], {
+      require_resolved: true,
+    });
+    expect(classify.mock.invocationCallOrder[0]).toBeLessThan(
+      ensure_consent.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("does not send a reply when the organizer cannot be classified", async () => {
+    classify.mockRejectedValue(new Error("lookup"));
+
+    const ok = await send_reply({
+      event: make_event(),
+      organizer: HOST,
+      attendee: { email: GUEST.email },
+      response: "accepted",
+      t,
+      language: "en-US",
+    });
+
+    expect(ok).toBe(false);
+    expect(ensure_consent).not.toHaveBeenCalled();
+    expect(queue_email).not.toHaveBeenCalled();
   });
 });

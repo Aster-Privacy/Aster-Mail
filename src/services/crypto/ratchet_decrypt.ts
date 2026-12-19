@@ -1704,11 +1704,20 @@ async function decrypt_ratchet_for_recipient(
         )
       : "unreadable";
 
-    identity_status = await authenticate_sender_identity(
-      sender_email,
-      sender_identity_key,
-      sent_at,
-    );
+    const first_contact_noted =
+      !first_contact ||
+      (await note_first_contact_identity(
+        sender_email.trim().toLowerCase(),
+        sender_identity_key,
+      ));
+
+    identity_status = first_contact_noted
+      ? await authenticate_sender_identity(
+          sender_email,
+          sender_identity_key,
+          sent_at,
+        )
+      : "unverified";
 
     const identity_unverified =
       is_authenticated_ratchet_enforced() && identity_status === "mismatch";

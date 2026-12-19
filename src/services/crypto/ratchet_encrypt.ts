@@ -92,6 +92,7 @@ import {
   PublishedEntryMissingError,
   RecipientPinUnreadableError,
   RecipientKeyUntrustedError,
+  mark_authenticated_post_quantum,
   type RatchetRecipientData,
 } from "./ratchet_types";
 import {
@@ -587,6 +588,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
     let ephemeral_key_base64 = "";
     let pq_ciphertext_base64: string | undefined;
     let pq_key_id_value: number | undefined;
+    let pq_authenticated = false;
     let x3dh_version_value: number | undefined;
     let one_time_prekey_id_value: number | undefined;
     let signed_prekey_id_value: string | undefined;
@@ -675,7 +677,21 @@ async function encrypt_for_ratchet_recipient_unlocked(
               recipient_email,
               advertised.kem_identity_key,
             );
+            pq_authenticated =
+              !session_lacks_signed_pq_key(bootstrap) &&
+              (advertised.pq_kem_public_key
+                ? await is_pq_identity_signed_by_owner(
+                    advertised,
+                    recipient_username,
+                    recipient_email,
+                    identity ?? resolved_bundle ?? undefined,
+                  )
+                : bootstrap?.recipient_pq_signed === true);
           }
+        } else if (!recipient_changed) {
+          pq_authenticated =
+            !session_lacks_signed_pq_key(bootstrap) &&
+            bootstrap?.recipient_pq_signed === true;
         }
       }
 
@@ -860,6 +876,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
 
       started = outcome.started;
       bundle = outcome.bundle;
+      pq_authenticated = covers_pq;
 
       ratchet = started.ratchet;
       ephemeral_key_base64 = started.ephemeral_key;
@@ -879,6 +896,12 @@ async function encrypt_for_ratchet_recipient_unlocked(
         one_time_prekey_id_value = bootstrap.one_time_prekey_id;
         signed_prekey_id_value = bootstrap.signed_prekey_id;
       }
+    }
+
+    const session_bootstrap = ratchet.get_bootstrap();
+
+    if (pq_authenticated && session_bootstrap) {
+      ratchet.set_bootstrap({ ...session_bootstrap, recipient_pq_signed: true });
     }
 
     const recovery_keys = resolve_recovery_lane_keys(
@@ -962,6 +985,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
     if (pq_ciphertext_base64 && pq_key_id_value !== undefined) {
       recipient_data.pq_ciphertext = pq_ciphertext_base64;
       recipient_data.pq_key_id = pq_key_id_value;
+
+      if (pq_authenticated) mark_authenticated_post_quantum(recipient_data);
     }
 
     if (x3dh_version_value !== undefined) {

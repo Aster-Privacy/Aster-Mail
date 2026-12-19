@@ -139,3 +139,21 @@ export function is_post_quantum_recipient_data(
 ): boolean {
   return Boolean(data?.pq_ciphertext) && data?.pq_key_id !== undefined;
 }
+
+const authenticated_post_quantum = new WeakSet<RatchetRecipientData>();
+
+export function mark_authenticated_post_quantum(
+  data: RatchetRecipientData,
+): void {
+  authenticated_post_quantum.add(data);
+}
+
+export function is_authenticated_post_quantum_recipient_data(
+  data: RatchetRecipientData | null | undefined,
+): boolean {
+  return (
+    !!data &&
+    is_post_quantum_recipient_data(data) &&
+    authenticated_post_quantum.has(data)
+  );
+}
