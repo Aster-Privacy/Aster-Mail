@@ -2707,6 +2707,58 @@ const settings_id_additional = {
   referral_claim_already: "Akun ini sudah memiliki undangan.",
   referral_claim_self: "Anda tidak dapat menggunakan kode undangan sendiri.",
   affiliate_program: "Program afiliasi",
+  partner_headline: "Dapatkan 20 hingga 30 persen dari setiap penjualan",
+  partner_description:
+    "Jika Anda mengelola situs ulasan, blog, kanal, atau agensi, ajukan komisi tunai sebagai pengganti kredit akun. Anda memperolehnya dari setiap pembayaran web oleh pelanggan yang Anda referensikan, selama mereka tetap berlangganan.",
+  partner_apply: "Ajukan untuk mendapat lebih banyak",
+  partner_contact_higher: "Tanyakan tarif lebih tinggi",
+  partner_contact: "Hubungi kami",
+  partner_contact_subject: "Program afiliasi",
+  partner_pending_title: "Pengajuan Anda sedang ditinjau",
+  partner_pending_description:
+    "Anda mengajukan pada {{ date }}. Kami membalas lewat email ke alamat di pengajuan Anda.",
+  partner_apply_title: "Ajukan ke program afiliasi",
+  partner_apply_description:
+    "Ceritakan perusahaan Anda dan cara Anda akan menampilkan Aster Mail.",
+  partner_field_company: "Perusahaan",
+  partner_field_website: "Situs web",
+  partner_field_contact_name: "Nama Anda",
+  partner_field_contact_email: "Alamat email",
+  partner_field_site_type: "Yang Anda kelola",
+  partner_field_audience: "Pengunjung atau pengikut per bulan",
+  partner_field_commission: "Tarif komisi",
+  partner_field_plan: "Rencana Anda untuk mempromosikan Aster Mail",
+  partner_site_type_review_site: "Situs ulasan atau perbandingan",
+  partner_site_type_blog: "Blog atau publikasi",
+  partner_site_type_video: "Kanal video atau media sosial",
+  partner_site_type_agency: "Agensi atau konsultan",
+  partner_site_type_other: "Lainnya",
+  partner_audience_under_10k: "Di bawah 10.000",
+  partner_audience_10k_100k: "10.000 hingga 100.000",
+  partner_audience_100k_1m: "100.000 hingga 1 juta",
+  partner_audience_over_1m: "Lebih dari 1 juta",
+  partner_commission_20: "20 persen",
+  partner_commission_30: "30 persen",
+  partner_commission_higher: "Lebih dari 30 persen",
+  partner_choose: "Pilih opsi",
+  partner_higher_rate_hint:
+    "Dalam rencana Anda, sebutkan tarif yang Anda inginkan dan audiens yang dapat Anda jangkau.",
+  partner_plan_hint:
+    "Sertakan halaman, daftar, atau video tempat Aster Mail akan muncul.",
+  partner_apply_note:
+    "Kami menggunakan data ini hanya untuk meninjau pengajuan Anda. Komisi dibatasi $5.000 per bulan kalender, dan mitra wajib mengungkapkan bahwa mereka menerimanya di mana pun mereka mempromosikan Aster Mail.",
+  partner_send: "Kirim pengajuan",
+  partner_sent: "Pengajuan terkirim",
+  partner_error_company: "Masukkan nama perusahaan Anda.",
+  partner_error_website:
+    "Masukkan alamat situs web lengkap, misalnya example.com.",
+  partner_error_contact_name: "Masukkan nama Anda.",
+  partner_error_choice: "Pilih opsi.",
+  partner_error_plan: "Jelaskan rencana Anda dalam minimal 20 karakter.",
+  partner_error_rate_limited:
+    "Anda telah mencapai batas pengajuan hari ini. Coba lagi besok.",
+  partner_error_send:
+    "Pengajuan Anda tidak terkirim. Coba lagi, atau kirim email ke hello@astermail.org.",
   affiliate_status_title: "Status mitra afiliasi",
   affiliate_status_description:
     "Anda terdaftar dalam Program Afiliasi Aster Mail dan memperoleh komisi {{ percent }}% dari setiap pembayaran yang dilakukan oleh pelanggan yang Anda referensikan, selama mereka tetap berlangganan.",

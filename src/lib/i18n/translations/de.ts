@@ -7656,6 +7656,58 @@ export const de = {
     referral_gauge_earned_label: "Verdient",
     total_earned: "Gesamt verdient",
     affiliate_program: "Partnerprogramm",
+    partner_headline: "Verdienen Sie 20 bis 30 Prozent an jedem Verkauf",
+    partner_description:
+      "Wenn Sie eine Testseite, einen Blog, einen Kanal oder eine Agentur betreiben, können Sie sich für eine Provision in Geld statt Kontoguthaben bewerben. Sie erhalten sie auf jede Webzahlung eines von Ihnen geworbenen Abonnenten, solange das Abo besteht.",
+    partner_apply: "Für mehr Provision bewerben",
+    partner_contact_higher: "Nach höheren Sätzen fragen",
+    partner_contact: "Kontakt aufnehmen",
+    partner_contact_subject: "Partnerprogramm",
+    partner_pending_title: "Ihre Bewerbung wird geprüft",
+    partner_pending_description:
+      "Sie haben sich am {{ date }} beworben. Wir antworten per E-Mail an die Adresse in Ihrer Bewerbung.",
+    partner_apply_title: "Für das Partnerprogramm bewerben",
+    partner_apply_description:
+      "Erzählen Sie uns von Ihrem Unternehmen und wie Sie Aster Mail vorstellen möchten.",
+    partner_field_company: "Unternehmen",
+    partner_field_website: "Website",
+    partner_field_contact_name: "Ihr Name",
+    partner_field_contact_email: "E-Mail-Adresse",
+    partner_field_site_type: "Was Sie betreiben",
+    partner_field_audience: "Besucher oder Follower pro Monat",
+    partner_field_commission: "Provisionssatz",
+    partner_field_plan: "Wie Sie Aster Mail bewerben möchten",
+    partner_site_type_review_site: "Test- oder Vergleichsseite",
+    partner_site_type_blog: "Blog oder Publikation",
+    partner_site_type_video: "Video- oder Social-Media-Kanal",
+    partner_site_type_agency: "Agentur oder Beratung",
+    partner_site_type_other: "Etwas anderes",
+    partner_audience_under_10k: "Unter 10.000",
+    partner_audience_10k_100k: "10.000 bis 100.000",
+    partner_audience_100k_1m: "100.000 bis 1 Million",
+    partner_audience_over_1m: "Über 1 Million",
+    partner_commission_20: "20 Prozent",
+    partner_commission_30: "30 Prozent",
+    partner_commission_higher: "Mehr als 30 Prozent",
+    partner_choose: "Option auswählen",
+    partner_higher_rate_hint:
+      "Nennen Sie in Ihrem Plan den gewünschten Satz und die Zielgruppe, die Sie erreichen.",
+    partner_plan_hint:
+      "Nennen Sie die Seiten, Listen oder Videos, in denen Aster Mail erscheinen würde.",
+    partner_apply_note:
+      "Wir verwenden diese Angaben nur zur Prüfung Ihrer Bewerbung. Die Provision ist auf 5.000 $ pro Kalendermonat begrenzt, und Partner müssen überall, wo sie Aster Mail bewerben, offenlegen, dass sie eine Provision erhalten.",
+    partner_send: "Bewerbung senden",
+    partner_sent: "Bewerbung gesendet",
+    partner_error_company: "Geben Sie den Namen Ihres Unternehmens ein.",
+    partner_error_website:
+      "Geben Sie eine vollständige Webadresse ein, zum Beispiel example.com.",
+    partner_error_contact_name: "Geben Sie Ihren Namen ein.",
+    partner_error_choice: "Wählen Sie eine Option aus.",
+    partner_error_plan: "Beschreiben Sie Ihren Plan mit mindestens 20 Zeichen.",
+    partner_error_rate_limited:
+      "Sie haben das heutige Limit für Bewerbungen erreicht. Versuchen Sie es morgen erneut.",
+    partner_error_send:
+      "Ihre Bewerbung wurde nicht gesendet. Versuchen Sie es erneut oder schreiben Sie an hello@astermail.org.",
     affiliate_status_title: "Affiliate-Partnerstatus",
     affiliate_status_description:
       "Sie nehmen am Aster Mail Affiliate-Programm teil und verdienen {{ percent }} % Provision auf jede Zahlung, die von Ihnen geworbene Abonnenten leisten, solange sie abonniert bleiben.",
