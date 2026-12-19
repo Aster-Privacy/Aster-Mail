@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_tablet_layout } from "@/lib/tablet_layout";
 import type { EditDraftData } from "@/components/compose/compose_manager";
 import type { SettingsSection } from "@/components/settings/settings_content";
 import type { FolderModalData } from "@/components/layout/sidebar/sidebar_folders";
@@ -237,7 +238,7 @@ const sidebar_base = ({
       const width = window.innerWidth;
 
       set_is_mobile(width < 768);
-      set_is_tablet(width >= 768 && width < 1024);
+      set_is_tablet(is_tablet_layout(width));
     };
 
     check_breakpoints();

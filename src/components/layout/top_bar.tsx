@@ -33,6 +33,7 @@ import {
 import { TagIcon } from "@heroicons/react/24/solid";
 import { Button, Tooltip } from "@aster/ui";
 
+import { is_tablet_layout } from "@/lib/tablet_layout";
 import { with_shortcut_hint } from "@/constants/keyboard_shortcuts";
 import {
   DropdownMenu,
@@ -156,9 +157,7 @@ function top_bar_base({
   const [is_mobile, set_is_mobile] = useState(false);
   const [is_tablet, set_is_tablet] = useState(
     () =>
-      typeof window !== "undefined" &&
-      window.innerWidth >= 768 &&
-      window.innerWidth < 1024,
+      typeof window !== "undefined" && is_tablet_layout(window.innerWidth),
   );
   const [show_account_tip, set_show_account_tip] = useState(false);
   const account_tip_timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -233,7 +232,7 @@ function top_bar_base({
       const width = window.innerWidth;
 
       set_is_mobile(width < 768);
-      set_is_tablet(width >= 768 && width < 1024);
+      set_is_tablet(is_tablet_layout(width));
     };
 
     const handle_visibility = () => {
