@@ -2910,6 +2910,10 @@ export const hi = {
     time_zone_show_all: "सभी समय क्षेत्र दिखाएं",
     date_format: "तारीख का प्रारूप",
     date_format_description: "तारीखें कैसे दिखें",
+    calendar_invitations: "कैलेंडर आमंत्रण",
+    calendar_invitations_description: "चुनें कि आमंत्रण आपके कैलेंडर में कब जोड़ा जाए",
+    calendar_invitations_when_responding: "जब आप जवाब दें",
+    calendar_invitations_on_open: "जब आप आमंत्रण खोलें",
     week_starts_on: "सप्ताह का पहला दिन",
     week_starts_on_description:
       "चुनें कि तारीख चुनने वाले टूल और Aster Calendar में सप्ताह किस दिन से शुरू हो",
@@ -13614,6 +13618,7 @@ export const hi = {
     week_starts_on: "सप्ताह का पहला दिन, सप्ताह की शुरुआत, सोमवार, रविवार, शनिवार, कैलेंडर",
     auto_forward_title: "ऑटो फ़ॉरवर्ड, फ़ॉरवर्डिंग, ईमेल फ़ॉरवर्ड, मेल रीडायरेक्ट, स्वचालित फ़ॉरवर्ड",
     reading_and_conversations: "पढ़ना और बातचीत, पढ़ना, बातचीत, थ्रेड, इनबॉक्स डिस्प्ले",
+    calendar_invitations: "कैलेंडर, आमंत्रण, मीटिंग, इवेंट, अपने आप जोड़ें",
     mark_as_read: "पढ़ा हुआ चिह्नित करें, पढ़ने की स्थिति, अपठित, पठन रसीद, देरी",
     emails_per_page: "प्रति पेज ईमेल, पेज आकार, प्रति पेज, पेजिनेशन, सूची की लंबाई",
     continuous_scrolling: "अनंत स्क्रॉल, लगातार स्क्रॉलिंग, निरंतर सूची, पेज, पेजिनेशन, और लोड करें",

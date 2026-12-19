@@ -4199,6 +4199,10 @@ export const ja = {
     time_zone_show_all: "すべてのタイムゾーンを表示",
     date_format: "日付形式",
     date_format_description: "日付の表示方法",
+    calendar_invitations: "カレンダーの招待",
+    calendar_invitations_description: "招待をカレンダーに追加するタイミングを選択します",
+    calendar_invitations_when_responding: "返信したとき",
+    calendar_invitations_on_open: "招待を開いたとき",
     week_starts_on: "週の始まり",
     week_starts_on_description:
       "日付ピッカーと Aster Calendar で週の始まりにする曜日を選択します",
@@ -13547,6 +13551,7 @@ export const ja = {
     week_starts_on: "週の始まり, 週の開始日, 月曜日, 日曜日, 土曜日, カレンダー",
     auto_forward_title: "自動転送, 転送, メールを転送, リダイレクト",
     reading_and_conversations: "閲覧と会話, 閲覧, 会話, スレッド, 受信トレイの表示",
+    calendar_invitations: "カレンダー, 招待, 会議, 予定, 自動追加",
     mark_as_read: "既読にする, 既読状態, 未読, 既読, 開封確認, 遅延",
     emails_per_page: "1ページあたりのメール数, 表示件数, ページあたり, ページ送り, 一覧の長さ",
     continuous_scrolling: "無限スクロール, 連続スクロール, 連続リスト, ページ, ページ分割, さらに読み込む",

@@ -4402,6 +4402,10 @@ export const ar = {
     time_zone_show_all: "عرض كل المناطق الزمنية",
     date_format: "تنسيق التاريخ",
     date_format_description: "كيفية عرض التواريخ",
+    calendar_invitations: "دعوات التقويم",
+    calendar_invitations_description: "اختر متى تُضاف الدعوة إلى تقويمك",
+    calendar_invitations_when_responding: "عند الرد",
+    calendar_invitations_on_open: "عند فتح الدعوة",
     week_starts_on: "أول يوم في الأسبوع",
     week_starts_on_description:
       "اختر اليوم الذي يبدأ به الأسبوع في أدوات اختيار التاريخ وفي Aster Calendar",
@@ -13604,6 +13608,7 @@ export const ar = {
     week_starts_on: "أول يوم في الأسبوع, بداية الأسبوع, الاثنين, الأحد, السبت, التقويم",
     auto_forward_title: "إعادة التوجيه التلقائي, إعادة توجيه البريد, تحويل البريد, توجيه تلقائي",
     reading_and_conversations: "القراءة والمحادثات, القراءة, المحادثات, سلاسل الرسائل, عرض البريد الوارد",
+    calendar_invitations: "التقويم، دعوة، اجتماع، حدث، إضافة تلقائية",
     mark_as_read: "وضع علامة مقروء, حالة القراءة, غير مقروء, إيصال القراءة, تأخير",
     emails_per_page: "الرسائل في كل صفحة, حجم الصفحة, لكل صفحة, ترقيم الصفحات, طول القائمة",
     continuous_scrolling: "تمرير لا نهائي, تمرير مستمر, قائمة متصلة, صفحات, ترقيم الصفحات, تحميل المزيد",

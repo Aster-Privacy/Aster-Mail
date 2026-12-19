@@ -11468,6 +11468,7 @@ export const id: Translations = {
       "reading, conversations, threads, inbox display",
       "membaca, percakapan, utas, tampilan kotak masuk",
     ),
+    calendar_invitations: "kalender, undangan, rapat, acara, tambah otomatis",
     mark_as_read: with_id_keywords(
       "read status, unread, mark read, read receipt, delay",
       "status baca, belum dibaca, tandai dibaca, tanda terima baca, jeda",
@@ -12678,6 +12679,10 @@ export const id: Translations = {
 
     date_format: "Format tanggal",
     date_format_description: "Cara tanggal ditampilkan",
+    calendar_invitations: "Undangan kalender",
+    calendar_invitations_description: "Pilih kapan undangan ditambahkan ke kalender Anda",
+    calendar_invitations_when_responding: "Saat Anda merespons",
+    calendar_invitations_on_open: "Saat Anda membuka undangan",
     week_starts_on: "Hari pertama dalam minggu",
     week_starts_on_description:
       "Pilih hari yang mengawali minggu pada pemilih tanggal dan Aster Calendar",

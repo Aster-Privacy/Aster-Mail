@@ -690,6 +690,29 @@ export function BehaviorSection() {
         />
 
         <SelectSetting
+          description={t("settings.calendar_invitations_description")}
+          on_change={(v) =>
+            update_preference(
+              "calendar_auto_add_invitations",
+              v as "always" | "when_responding",
+              true,
+            )
+          }
+          options={[
+            {
+              value: "when_responding",
+              label: t("settings.calendar_invitations_when_responding"),
+            },
+            {
+              value: "always",
+              label: t("settings.calendar_invitations_on_open"),
+            },
+          ]}
+          title={t("settings.calendar_invitations")}
+          value={preferences.calendar_auto_add_invitations}
+        />
+
+        <SelectSetting
           description={t("settings.emails_per_page_description")}
           info={{
             title: t("settings.emails_per_page"),

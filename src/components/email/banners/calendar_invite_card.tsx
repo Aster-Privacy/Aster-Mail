@@ -82,6 +82,7 @@ import {
 import { reply_identity } from "@/services/calendar/invite_sender";
 import { is_own_address } from "@/services/calendar/own_addresses";
 import { use_invite_senders } from "@/components/calendar/use_invite_senders";
+import { use_invite_auto_add } from "@/components/email/banners/use_invite_auto_add";
 import {
   blob_to_event,
   draft_to_blob,
@@ -550,6 +551,41 @@ export function CalendarInviteCard({
     () => (message ? find_meeting_link(message.event) : null),
     [message],
   );
+
+  use_invite_auto_add({
+    account_id,
+    self_email,
+    attendee_email: reply_identity(
+      invite_senders.all_options,
+      (message?.attendees ?? [])
+        .filter((attendee) => !attendee.is_organizer)
+        .map((attendee) => attendee.email),
+      self_email,
+      self_name,
+    ).attendee_email,
+    sender_email,
+    trusted_sender,
+    ready: state === "ready",
+    calendar_ok,
+    is_own_copy,
+    message,
+    event,
+    series,
+    stored_answer,
+    on_added: (saved) => {
+      if (active_email.current !== email_id || !message) {
+        return;
+      }
+
+      set_event(saved);
+      set_stored_answer({
+        response: "needs_action",
+        sequence: message.sequence,
+        at: Date.now(),
+      });
+      show_toast(t("calendar.invite_added_toast"), "success");
+    },
+  });
 
   if (state === "idle" || state === "none") {
     return null;

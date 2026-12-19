@@ -1452,6 +1452,13 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.mark_as_read_description",
   },
   {
+    id: "calendar_invitations",
+    label_key: "settings.calendar_invitations",
+    section: "behavior",
+    crumb_key: "settings.reading_and_conversations",
+    description_key: "settings.calendar_invitations_description",
+  },
+  {
     id: "emails_per_page",
     label_key: "settings.emails_per_page",
     section: "behavior",

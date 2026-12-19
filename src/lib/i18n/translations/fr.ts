@@ -4301,6 +4301,10 @@ export const fr = {
     time_zone_show_all: "Afficher tous les fuseaux horaires",
     date_format: "Format de date",
     date_format_description: "Comment les dates sont affichées",
+    calendar_invitations: "Invitations d'agenda",
+    calendar_invitations_description: "Choisissez quand une invitation est ajoutée à votre agenda",
+    calendar_invitations_when_responding: "Quand vous répondez",
+    calendar_invitations_on_open: "Quand vous ouvrez l'invitation",
     week_starts_on: "Premier jour de la semaine",
     week_starts_on_description:
       "Choisissez le jour qui commence la semaine dans les sélecteurs de date et dans Aster Calendar",
@@ -14002,6 +14006,7 @@ export const fr = {
     week_starts_on: "Premier jour de la semaine, début de semaine, lundi, dimanche, samedi, calendrier",
     auto_forward_title: "Transfert automatique, transfert, transférer un e-mail, rediriger le courrier",
     reading_and_conversations: "Lecture et conversations, lecture, conversations, fils, affichage de la boîte de réception",
+    calendar_invitations: "calendrier, agenda, invitation, réunion, événement, ajout automatique",
     mark_as_read: "Marquer comme lu, état de lecture, non lu, accusé de lecture, délai",
     emails_per_page: "E-mails par page, taille de page, par page, pagination, résultats, longueur de liste",
     continuous_scrolling: "défilement infini, défilement continu, liste continue, pages, pagination, charger plus",

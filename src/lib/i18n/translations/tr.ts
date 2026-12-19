@@ -4204,6 +4204,10 @@ export const tr = {
     time_zone_show_all: "Tüm saat dilimlerini göster",
     date_format: "Tarih biçimi",
     date_format_description: "Tarihlerin nasıl görüntüleneceği",
+    calendar_invitations: "Takvim davetleri",
+    calendar_invitations_description: "Bir davetin takviminize ne zaman ekleneceğini seçin",
+    calendar_invitations_when_responding: "Yanıtladığınızda",
+    calendar_invitations_on_open: "Daveti açtığınızda",
     week_starts_on: "Haftanın ilk günü",
     week_starts_on_description:
       "Tarih seçicilerde ve Aster Calendar'da haftanın hangi günle başlayacağını seçin",
@@ -13710,6 +13714,7 @@ export const tr = {
     week_starts_on: "haftanın ilk günü, hafta başlangıcı, pazartesi, pazar, cumartesi, takvim",
     auto_forward_title: "otomatik yönlendirme, yönlendirme, e-posta yönlendir, postayı yönlendir",
     reading_and_conversations: "okuma ve konuşmalar, okuma, konuşmalar, ileti dizileri, gelen kutusu görünümü",
+    calendar_invitations: "takvim, davet, toplantı, etkinlik, otomatik ekle",
     mark_as_read: "okundu olarak işaretle, okunma durumu, okunmadı, okundu bilgisi, gecikme",
     emails_per_page: "sayfa başına e-posta, sayfa boyutu, sayfa başına, sayfalama, liste uzunluğu",
     continuous_scrolling: "sonsuz kaydırma, sürekli kaydırma, kesintisiz liste, sayfalar, sayfalama, daha fazla yükle",
