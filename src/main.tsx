@@ -90,6 +90,7 @@ import { capture_link_commitment } from "@/lib/device_link_commitment";
 import { capture_handoff_grant } from "@/lib/session_handoff/session_handoff_capture";
 import { lazy_with_retry } from "@/utils/lazy_with_retry";
 import {
+  dismiss_boot_loader,
   reveal_boot_fallback,
   when_boot_root_has_content,
 } from "@/lib/boot_loader";
@@ -530,13 +531,7 @@ function dismiss_initial_loader() {
   hide_splash().catch((caught) =>
     ignore_error("main:dismiss_initial_loader", caught),
   );
-  const loader = document.getElementById("initial-loader");
-
-  if (!loader) return;
-  loader.style.pointerEvents = "none";
-  loader.style.transition = "opacity 0.12s ease-out";
-  loader.style.opacity = "0";
-  setTimeout(() => loader.remove(), 120);
+  dismiss_boot_loader();
 }
 
 let loader_dismissed = false;

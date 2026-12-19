@@ -57,6 +57,57 @@ export function boot_root_has_content(
   return !!root && root.childElementCount > 0;
 }
 
+let active_loaders = 0;
+let pending_frame: number | undefined;
+let pending_removal: number | undefined;
+
+export function hold_boot_loader(): () => void {
+  active_loaders++;
+  if (pending_removal !== undefined) {
+    window.clearTimeout(pending_removal);
+    pending_removal = undefined;
+    const loader = document.getElementById(LOADER_ID);
+
+    if (loader) {
+      loader.style.removeProperty("pointer-events");
+      loader.style.removeProperty("opacity");
+      loader.style.removeProperty("transition");
+    }
+  }
+
+  return () => {
+    active_loaders--;
+    dismiss_boot_loader();
+  };
+}
+
+export function dismiss_boot_loader(): void {
+  const loader = document.getElementById(LOADER_ID);
+
+  if (
+    !loader ||
+    active_loaders ||
+    pending_frame !== undefined ||
+    pending_removal !== undefined
+  ) {
+    return;
+  }
+
+  pending_frame = window.requestAnimationFrame(() => {
+    pending_frame = undefined;
+    if (active_loaders || !loader.isConnected || !boot_root_has_content()) {
+      return;
+    }
+    loader.style.pointerEvents = "none";
+    loader.style.transition = "opacity 0.12s ease-out";
+    loader.style.opacity = "0";
+    pending_removal = window.setTimeout(() => {
+      pending_removal = undefined;
+      loader.remove();
+    }, 120);
+  });
+}
+
 export function boot_loader_state(
   doc: Document | undefined = current_document(),
 ): string | null {

@@ -20,11 +20,12 @@
 //
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useState } from "react";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
   BOOT_LOADER_TEXT_KEYS,
+  hold_boot_loader,
   localize_boot_loader,
   strip_trailing_ellipsis,
   type BootLoaderLabels,
@@ -59,23 +60,8 @@ async function clear_cache_and_reload(): Promise<void> {
   window.location.reload();
 }
 
-let active_count = 0;
-
 const RELOAD_CLICK_COUNT_KEY = "aster_reload_click_count";
 const CLEAR_CACHE_CLICK_THRESHOLD = 3;
-
-function dismiss_loader() {
-  const el = document.getElementById("initial-loader");
-
-  safe_session_remove(RELOAD_CLICK_COUNT_KEY);
-
-  if (!el) return;
-
-  el.style.pointerEvents = "none";
-  el.style.transition = "opacity 0.15s ease-out";
-  el.style.opacity = "0";
-  setTimeout(() => el.remove(), 150);
-}
 
 function handle_reload_click(): void {
   const count = Number(safe_session_get(RELOAD_CLICK_COUNT_KEY) || "0") + 1;
@@ -131,37 +117,33 @@ export function FullPageLoader() {
     };
   }, []);
 
-  useEffect(() => {
-    active_count++;
+  useLayoutEffect(() => {
+    const release = hold_boot_loader();
 
     return () => {
-      active_count--;
-      requestAnimationFrame(() => {
-        if (active_count === 0) {
-          dismiss_loader();
-        }
-      });
+      release();
+      safe_session_remove(RELOAD_CLICK_COUNT_KEY);
     };
   }, []);
 
   useEffect(() => {
     if (!static_present) return;
+    const loader = document.getElementById("initial-loader");
 
-    const check_static_loader = () => {
-      if (document.getElementById("initial-loader")) return false;
+    if (!loader?.parentNode) {
       set_static_present(false);
 
-      return true;
-    };
-    const first_check = window.setTimeout(check_static_loader, 0);
-    const interval = window.setInterval(() => {
-      if (check_static_loader()) window.clearInterval(interval);
-    }, 250);
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      if (loader.isConnected) return;
+      observer.disconnect();
+      set_static_present(false);
+    });
 
-    return () => {
-      window.clearTimeout(first_check);
-      window.clearInterval(interval);
-    };
+    observer.observe(loader.parentNode, { childList: true });
+
+    return () => observer.disconnect();
   }, [static_present]);
 
   if (static_present) return null;

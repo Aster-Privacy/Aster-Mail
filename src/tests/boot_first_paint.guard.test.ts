@@ -25,6 +25,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   boot_loader_state,
+  dismiss_boot_loader,
+  hold_boot_loader,
   localize_boot_loader,
   reveal_boot_fallback,
   when_boot_root_has_content,
@@ -402,6 +404,39 @@ describe("boot screen language", () => {
 describe("boot loader dismissal", () => {
   afterEach(async () => {
     await unmount_shell();
+  });
+
+  it("keeps one logo through overlapping and remounted loaders", () => {
+    vi.useFakeTimers();
+    try {
+      mount_shell();
+      const loader = document.getElementById("initial-loader")!;
+
+      document
+        .getElementById("root")!
+        .appendChild(document.createElement("div"));
+      const first = hold_boot_loader();
+      const second = hold_boot_loader();
+
+      dismiss_boot_loader();
+      first();
+      vi.advanceTimersByTime(250);
+      expect(loader.style.opacity).toBe("");
+      second();
+      vi.advanceTimersByTime(40);
+      expect(loader.style.opacity).toBe("0");
+      const resume = hold_boot_loader();
+
+      vi.advanceTimersByTime(250);
+      expect(loader.isConnected).toBe(true);
+      expect(loader.style.opacity).toBe("");
+      expect(loader.style.pointerEvents).toBe("");
+      resume();
+      vi.advanceTimersByTime(250);
+      expect(loader.isConnected).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("keeps the loader while the app has drawn nothing", async () => {
