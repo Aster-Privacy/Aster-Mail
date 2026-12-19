@@ -296,6 +296,7 @@ async function confirm_first_contact_in_lock(
 export async function note_first_contact_identity(
   pin_id: string,
   identity_key: string,
+  persist = true,
 ): Promise<boolean> {
   if (!pin_id || !identity_key) return false;
 
@@ -317,6 +318,8 @@ export async function note_first_contact_identity(
       ) {
         return true;
       }
+
+      if (!persist) return true;
 
       await write_contact_entry(FIRST_CONTACT_PREFIX, slot, {
         pending: capped_keys([...current.pending, identity_key]),
