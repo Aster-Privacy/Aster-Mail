@@ -205,6 +205,8 @@ function request(uid: string, extra: string[] = []): string {
 }
 
 const { CalendarInviteCard } = await import("./calendar_invite_card");
+const { PreferencesContext } =
+  await import("@/contexts/preferences_context/helpers");
 const { EXTERNAL_LINK_EVENT } = await import("@/utils/external_link_request");
 const { record_message_sender_identity } =
   await import("@/services/crypto/ratchet_verification_status");
@@ -924,5 +926,57 @@ describe("CalendarInviteCard", () => {
     expect(view.textContent).not.toContain(
       "calendar.invite_card_organizer_label",
     );
+  });
+});
+
+describe("adding invitations without a response", () => {
+  function card(preference: "always" | "when_responding", uid: string) {
+    const value = {
+      preferences: { calendar_auto_add_invitations: preference },
+    } as unknown as React.ContextType<typeof PreferencesContext>;
+
+    return (
+      <PreferencesContext.Provider value={value}>
+        <CalendarInviteCard
+          {...attached(request(uid))}
+          email_id={`mail-${uid}`}
+          sender_email="olivia@example.com"
+        />
+      </PreferencesContext.Provider>
+    );
+  }
+
+  it("saves a trusted invitation once when you choose to add on open", async () => {
+    await render(card("always", "uid-auto-1"));
+    await settle();
+
+    expect(save_request_response).toHaveBeenCalledTimes(1);
+    expect(save_request_response.mock.calls[0][2]).toBeNull();
+    expect(send_reply).not.toHaveBeenCalled();
+
+    unmount();
+    await render(card("always", "uid-auto-1"));
+    await settle();
+
+    expect(save_request_response).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for a response by default", async () => {
+    await render(card("when_responding", "uid-auto-2"));
+    await settle();
+
+    expect(save_request_response).not.toHaveBeenCalled();
+  });
+
+  it("leaves an invitation from an unproven sender alone", async () => {
+    vi.mocked(mail_item_provenance).mockReturnValueOnce({
+      trusted: false,
+      received_at: null,
+    } as ReturnType<typeof mail_item_provenance>);
+
+    await render(card("always", "uid-auto-3"));
+    await settle();
+
+    expect(save_request_response).not.toHaveBeenCalled();
   });
 });

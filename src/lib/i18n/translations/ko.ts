@@ -4270,6 +4270,10 @@ export const ko = {
     time_zone_show_all: "모든 표준 시간대 표시",
     date_format: "날짜 형식",
     date_format_description: "날짜 표시 방식",
+    calendar_invitations: "캘린더 초대",
+    calendar_invitations_description: "초대를 캘린더에 추가할 시점을 선택하세요",
+    calendar_invitations_when_responding: "응답할 때",
+    calendar_invitations_on_open: "초대를 열 때",
     week_starts_on: "한 주의 시작 요일",
     week_starts_on_description:
       "날짜 선택기와 Aster Calendar에서 한 주가 시작되는 요일을 선택합니다",
@@ -13384,6 +13388,7 @@ export const ko = {
     week_starts_on: "한 주의 시작 요일, 주 시작일, 월요일, 일요일, 토요일, 캘린더",
     auto_forward_title: "자동 전달, 전달, 이메일 전달, 메일 리디렉션",
     reading_and_conversations: "읽기 및 대화, 읽기, 대화, 스레드, 받은편지함 표시",
+    calendar_invitations: "캘린더, 초대, 회의, 일정, 자동 추가",
     mark_as_read: "읽음으로 표시, 읽음 상태, 읽지 않음, 읽음 처리, 읽음 확인, 지연",
     emails_per_page: "페이지당 이메일 수, 페이지 크기, 페이지당, 페이지 나누기, 목록 길이",
     continuous_scrolling: "무한 스크롤, 연속 스크롤, 연속 목록, 페이지, 페이지 나누기, 더 불러오기",

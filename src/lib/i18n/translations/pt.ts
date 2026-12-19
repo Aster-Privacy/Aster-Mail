@@ -4314,6 +4314,10 @@ export const pt = {
     time_zone_show_all: "Mostrar todos os fusos horários",
     date_format: "Formato de data",
     date_format_description: "Como as datas são apresentadas",
+    calendar_invitations: "Convites de calendário",
+    calendar_invitations_description: "Escolha quando um convite é adicionado ao seu calendário",
+    calendar_invitations_when_responding: "Quando responder",
+    calendar_invitations_on_open: "Quando abrir o convite",
     week_starts_on: "Primeiro dia da semana",
     week_starts_on_description:
       "Escolha o dia em que a semana começa nos seletores de data e no Aster Calendar",
@@ -14024,6 +14028,7 @@ export const pt = {
     week_starts_on: "primeiro dia da semana, início da semana, segunda-feira, domingo, sábado, calendário",
     auto_forward_title: "reencaminhamento automático, reencaminhar, reencaminhar email, redirecionar correio",
     reading_and_conversations: "leitura e conversas, leitura, conversas, threads, apresentação da caixa de entrada",
+    calendar_invitations: "calendário, convite, reunião, evento, adicionar automaticamente",
     mark_as_read: "marcar como lido, estado de leitura, não lido, recibo de leitura, atraso",
     emails_per_page: "emails por página, tamanho da página, por página, paginação, resultados, comprimento da lista",
     continuous_scrolling: "deslocamento infinito, deslocamento contínuo, lista contínua, páginas, paginação, carregar mais",

@@ -4253,6 +4253,10 @@ export const nl = {
     time_zone_show_all: "Alle tijdzones tonen",
     date_format: "Datumnotatie",
     date_format_description: "Hoe datums worden weergegeven",
+    calendar_invitations: "Agenda-uitnodigingen",
+    calendar_invitations_description: "Kies wanneer een uitnodiging aan je agenda wordt toegevoegd",
+    calendar_invitations_when_responding: "Wanneer je reageert",
+    calendar_invitations_on_open: "Wanneer je de uitnodiging opent",
     week_starts_on: "Eerste dag van de week",
     week_starts_on_description:
       "Kies de dag waarmee de week begint in datumkiezers en in Aster Calendar",
@@ -13897,6 +13901,7 @@ export const nl = {
     week_starts_on: "begin van de week, maandag, zondag, zaterdag, eerste dag, kalender",
     auto_forward_title: "doorsturen, e-mail doorsturen, mail omleiden, automatisch doorsturen",
     reading_and_conversations: "lezen, gesprekken, conversaties, inboxweergave",
+    calendar_invitations: "agenda, kalender, uitnodiging, vergadering, afspraak, automatisch toevoegen",
     mark_as_read: "leesstatus, ongelezen, markeren als gelezen, leesbevestiging, vertraging",
     emails_per_page: "paginagrootte, per pagina, paginering, resultaten, lijstlengte",
     continuous_scrolling: "oneindig scrollen, doorlopend scrollen, doorlopende lijst, pagina's, paginering, meer laden",

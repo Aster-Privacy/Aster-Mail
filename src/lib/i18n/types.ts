@@ -69,6 +69,7 @@ export interface TranslationNamespace {
 }
 
 export interface SettingsKeywordsTranslations {
+  calendar_invitations: string;
   date_headers: string;
   theme_dark: string;
   theme_light: string;
@@ -3563,6 +3564,10 @@ export interface SettingsTranslations {
   time_zone_show_all: string;
   date_format: string;
   date_format_description: string;
+  calendar_invitations: string;
+  calendar_invitations_description: string;
+  calendar_invitations_when_responding: string;
+  calendar_invitations_on_open: string;
   week_starts_on: string;
   week_starts_on_description: string;
   density: string;

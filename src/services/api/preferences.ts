@@ -109,6 +109,7 @@ export interface UserPreferences {
   date_format: string;
   time_format: "12h" | "24h";
   calendar_week_starts_on?: WeekStartPreference;
+  calendar_auto_add_invitations: "always" | "when_responding";
   calendar_birthdays_hidden?: boolean;
   calendar_birthdays_removed?: boolean;
   calendar_birthdays_color?: string;
@@ -902,6 +903,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   time_zone: "auto",
   date_format: locale_date_format(),
   time_format: locale_time_format(),
+  calendar_auto_add_invitations: "when_responding",
   relative_dates: true,
   emoji_skin_tone: "default",
   compose_from_selected_alias: false,

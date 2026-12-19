@@ -3872,6 +3872,10 @@ export const zh_CN = {
     time_zone_show_all: "显示所有时区",
     date_format: "日期格式",
     date_format_description: "日期的显示方式",
+    calendar_invitations: "日历邀请",
+    calendar_invitations_description: "选择何时将邀请添加到你的日历",
+    calendar_invitations_when_responding: "回复时",
+    calendar_invitations_on_open: "打开邀请时",
     week_starts_on: "每周第一天",
     week_starts_on_description:
       "选择日期选择器和 Aster Calendar 中每周从哪一天开始",
@@ -12556,6 +12560,7 @@ export const zh_CN = {
     week_starts_on: "每周第一天, 周起始日, 星期一, 星期日, 星期六, 日历",
     auto_forward_title: "自动转发, 转发, 转发邮件, 重定向邮件",
     reading_and_conversations: "阅读与会话, 阅读, 会话, 线程, 收件箱显示",
+    calendar_invitations: "日历, 邀请, 会议, 日程, 自动添加",
     mark_as_read: "标记为已读, 已读状态, 未读, 标为已读, 已读回执, 延迟",
     emails_per_page: "每页邮件数, 每页数量, 分页, 结果数, 列表长度",
     continuous_scrolling: "无限滚动, 连续滚动, 连续列表, 页面, 分页, 加载更多",
