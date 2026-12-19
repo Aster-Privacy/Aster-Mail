@@ -25,6 +25,7 @@ import { GiftIcon } from "@heroicons/react/24/outline";
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { ScrollablePage } from "@/components/common/scrollable_page";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
@@ -150,7 +151,7 @@ export default function GiftRedeemPage() {
         : null;
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center overflow-y-auto bg-surf-primary px-4 py-8">
+    <ScrollablePage class_name="bg-surf-primary" inner_class_name="px-4 py-8">
       <div className="w-full max-w-sm text-center">
         <GiftIcon
           aria-hidden="true"
@@ -273,6 +274,6 @@ export default function GiftRedeemPage() {
           </>
         )}
       </div>
-    </div>
+    </ScrollablePage>
   );
 }
