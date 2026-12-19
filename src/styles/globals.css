@@ -7759,7 +7759,6 @@ html:root
   height: 17px;
 }
 
-/* Keep one visible status during overlapping route and portal commits. */
 body:has(> [data-mail-loading="list"]) > [data-mail-loading="page"],
 body > [data-mail-loading="page"] ~ [data-mail-loading="page"],
 body > [data-mail-loading="list"] ~ [data-mail-loading="list"] {

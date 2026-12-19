@@ -65,7 +65,6 @@
   background-color: color-mix(in srgb, var(--text-primary) 13%, transparent);
 }
 
-/* Keep account actions stationary while pressed, including the Help link. */
 .account_avatar_button:not(:disabled):active,
 .account_menu_surface :is(button, a[href], [role="button"]):active {
   scale: none !important;

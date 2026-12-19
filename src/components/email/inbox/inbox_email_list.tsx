@@ -891,7 +891,6 @@ export function EmailList({
             onMouseOver={handle_list_mouse_over}
             onPointerCancel={press_prefetch.onPointerCancel}
             onPointerDownCapture={() => {
-              // A fresh press is intentional even immediately after menu dismissal.
               close_time_ref.current = 0;
             }}
             onPointerDown={press_prefetch.onPointerDown}

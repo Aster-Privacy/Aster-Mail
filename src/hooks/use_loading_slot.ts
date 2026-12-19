@@ -20,8 +20,6 @@
 //
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 
-// Keep the oldest visible request until it finishes. List recovery controls
-// take precedence over passive notices. Layout cleanup also runs on Suspense hide.
 const requests = new Map<symbol, boolean>();
 const listeners = new Set<() => void>();
 
