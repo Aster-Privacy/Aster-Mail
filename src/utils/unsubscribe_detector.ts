@@ -27,6 +27,7 @@ import {
 } from "@/services/api/subscriptions";
 import { confirm_unsubscribe } from "@/components/modals/unsubscribe_confirmation_modal";
 import { is_js_whitespace, trim_start_index } from "@/lib/linear_trim";
+import { unquoted_html, unquoted_text } from "@/lib/strip_reply_quotes";
 
 export type UnsubscribeErrorCode =
   "no_method" | "invalid_address" | "cancelled";
@@ -233,9 +234,12 @@ function is_dkim_acceptable(dkim_result?: string | null): boolean {
 }
 
 function find_body_unsubscribe_link(
-  html_content?: string,
-  text_content?: string,
+  raw_html_content?: string,
+  raw_text_content?: string,
 ): string | null {
+  const html_content = raw_html_content && unquoted_html(raw_html_content);
+  const text_content = raw_text_content && unquoted_text(raw_text_content);
+
   if (html_content) {
     const hrefs = [...html_content.matchAll(HREF_VALUE_PATTERN)].map(
       (match) => match[1],
@@ -313,9 +317,12 @@ function is_explicit_unsubscribe_url(url: string): boolean {
 }
 
 function has_explicit_body_unsubscribe_link(
-  html_content?: string,
-  text_content?: string,
+  raw_html_content?: string,
+  raw_text_content?: string,
 ): boolean {
+  const html_content = raw_html_content && unquoted_html(raw_html_content);
+  const text_content = raw_text_content && unquoted_text(raw_text_content);
+
   if (html_content) {
     for (const match of html_content.matchAll(HREF_VALUE_PATTERN)) {
       const url = decode_html_entities(match[1]);
