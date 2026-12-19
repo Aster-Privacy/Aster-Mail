@@ -22,13 +22,17 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { ScrollablePage } from "@/components/common/scrollable_page";
 
 export default function NotFoundPage() {
   const navigate = useNavigate();
   const { t } = use_i18n();
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-6 text-center bg-surf-secondary">
+    <ScrollablePage
+      class_name="bg-surf-secondary"
+      inner_class_name="flex-col p-6 text-center"
+    >
       <div
         className="text-7xl font-bold tracking-tighter mb-3 select-none"
         style={{ color: "var(--accent-color, #3b82f6)" }}
@@ -41,6 +45,6 @@ export default function NotFoundPage() {
       <Button size="md" variant="depth" onClick={() => navigate("/")}>
         {t("common.go_back")}
       </Button>
-    </div>
+    </ScrollablePage>
   );
 }

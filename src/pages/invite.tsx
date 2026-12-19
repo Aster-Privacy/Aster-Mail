@@ -32,6 +32,7 @@ import {
 } from "@/services/api/invite";
 import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";
+import { ScrollablePage } from "@/components/common/scrollable_page";
 import { Logo } from "@/components/auth/auth_styles";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { format_bytes } from "@/lib/utils";
@@ -41,8 +42,6 @@ import {
 } from "@/lib/referral_bonus";
 import { remember_invite_code } from "@/lib/pending_invite_code";
 
-const page_wrap =
-  "min-h-screen flex items-center justify-center p-4 bg-surf-secondary";
 const INVITE_DISCOUNT_PERCENT = 20;
 
 export default function InvitePage() {
@@ -109,20 +108,20 @@ export default function InvitePage() {
 
   if (load_failed) {
     return (
-      <div className={page_wrap}>
+      <ScrollablePage class_name="bg-surf-secondary" inner_class_name="p-4">
         <div className="max-w-sm w-full text-center space-y-6 flex flex-col items-center">
           <Logo />
           <LoadFailedNotice
             on_retry={() => set_reload_token((value) => value + 1)}
           />
         </div>
-      </div>
+      </ScrollablePage>
     );
   }
 
   if (!code || !invite || !invite.valid) {
     return (
-      <div className={page_wrap}>
+      <ScrollablePage class_name="bg-surf-secondary" inner_class_name="p-4">
         <div className="max-w-sm w-full text-center space-y-6 flex flex-col items-center">
           <Logo />
           <ExclamationTriangleIcon className="w-12 h-12 text-txt-muted" />
@@ -149,7 +148,7 @@ export default function InvitePage() {
             </Link>
           </div>
         </div>
-      </div>
+      </ScrollablePage>
     );
   }
 
@@ -161,7 +160,7 @@ export default function InvitePage() {
     : t("settings.invite_title_generic");
 
   return (
-    <div className={page_wrap}>
+    <ScrollablePage class_name="bg-surf-secondary" inner_class_name="p-4">
       <div className="max-w-sm w-full space-y-6">
         <div className="text-center space-y-3 flex flex-col items-center">
           <Logo />
@@ -232,6 +231,6 @@ export default function InvitePage() {
           </Link>
         </div>
       </div>
-    </div>
+    </ScrollablePage>
   );
 }
