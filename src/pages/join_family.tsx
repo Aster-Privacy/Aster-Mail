@@ -37,6 +37,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { format_bytes } from "@/lib/utils";
 import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
 import { Logo } from "@/components/auth/auth_styles";
+import { ScrollablePage } from "@/components/common/scrollable_page";
 import { settle_within } from "@/lib/settle_within";
 
 const PREVIEW_TIMEOUT_MS = 15000;
@@ -52,8 +53,6 @@ function is_transport_failure(code?: string): boolean {
   return code !== undefined && TRANSPORT_FAILURE_CODES.has(code);
 }
 
-const page_wrap =
-  "min-h-screen flex items-center justify-center p-4 bg-surf-secondary";
 
 export default function JoinFamilyPage() {
   const [search_params] = useSearchParams();
@@ -194,7 +193,7 @@ export default function JoinFamilyPage() {
 
   if (is_loading) {
     return (
-      <div className={page_wrap}>
+      <ScrollablePage class_name="bg-surf-secondary" inner_class_name="p-4">
         <div className="max-w-sm w-full text-center space-y-6 flex flex-col items-center">
           <Logo />
           <ExclamationTriangleIcon className="w-12 h-12 text-red-500" />
@@ -214,13 +213,13 @@ export default function JoinFamilyPage() {
             {t("common.retry")}
           </button>
         </div>
-      </div>
+      </ScrollablePage>
     );
   }
 
   if (joined_bytes !== null) {
     return (
-      <div className={page_wrap}>
+      <ScrollablePage class_name="bg-surf-secondary" inner_class_name="p-4">
         <div className="max-w-sm w-full text-center space-y-6 flex flex-col items-center">
           <CheckCircleIcon className="w-16 h-16 text-green-500" />
           <div className="space-y-2">
@@ -240,13 +239,13 @@ export default function JoinFamilyPage() {
             <Spinner size="sm" />
           </div>
         </div>
-      </div>
+      </ScrollablePage>
     );
   }
 
   if (error_msg && !preview) {
     return (
-      <div className={page_wrap}>
+      <ScrollablePage class_name="bg-surf-secondary" inner_class_name="p-4">
         <div className="max-w-sm w-full text-center space-y-6 flex flex-col items-center">
           <Logo />
           <ExclamationTriangleIcon className="w-12 h-12 text-red-500" />
@@ -276,12 +275,12 @@ export default function JoinFamilyPage() {
             {t("settings.family_join_sign_in_cta")}
           </Link>
         </div>
-      </div>
+      </ScrollablePage>
     );
   }
 
   return (
-    <div className={page_wrap}>
+    <ScrollablePage class_name="bg-surf-secondary" inner_class_name="p-4">
       <div className="max-w-sm w-full space-y-6">
         <div className="text-center space-y-3 flex flex-col items-center">
           <Logo />
@@ -448,6 +447,6 @@ export default function JoinFamilyPage() {
           </a>
         </p>
       </div>
-    </div>
+    </ScrollablePage>
   );
 }

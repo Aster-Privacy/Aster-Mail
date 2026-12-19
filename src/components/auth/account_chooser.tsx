@@ -21,6 +21,7 @@
 import { PlusIcon } from "@heroicons/react/24/outline";
 
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
+import { ScrollablePage } from "@/components/common/scrollable_page";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
 import {
@@ -44,7 +45,11 @@ export function AccountChooser(): JSX.Element {
   const { accounts } = use_auth();
 
   return (
-    <main className="flex min-h-screen w-full items-center justify-center bg-[var(--bg-primary)] px-4 py-10">
+    <ScrollablePage
+      as="main"
+      class_name="bg-[var(--bg-primary)]"
+      inner_class_name="px-4 py-10"
+    >
       <section className="w-full max-w-[420px]">
         <h1 className="text-[20px] font-semibold text-[var(--text-primary)]">
           {t("auth.account_chooser_title")}
@@ -102,6 +107,6 @@ export function AccountChooser(): JSX.Element {
           </button>
         </div>
       </section>
-    </main>
+    </ScrollablePage>
   );
 }
