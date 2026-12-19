@@ -561,6 +561,48 @@ function has_amp_boilerplate_marker(
   return false;
 }
 
+export function unwrap_style_comment_delimiters(
+  html: string,
+  skip_block: string | null,
+): string {
+  const skip_start = skip_block === null ? -1 : html.indexOf(skip_block);
+  const skip_end = skip_start === -1 ? -1 : skip_start + skip_block!.length;
+  let result = "";
+  let copied = 0;
+  let from = 0;
+
+  for (;;) {
+    const start = find_tag_open(html, "style", from);
+
+    if (start === -1) break;
+
+    const tag_end = html.indexOf(">", start + 6);
+
+    if (tag_end === -1) break;
+
+    const close = find_close_tag(html, "style", tag_end + 1);
+
+    if (close === null) break;
+
+    from = close.end;
+
+    if (start >= skip_start && start < skip_end) continue;
+
+    const css = html.slice(tag_end + 1, close.start);
+    const opened = css.trimStart();
+
+    if (!opened.startsWith("<!--")) continue;
+
+    const inner = opened.slice(4).trimEnd();
+
+    result += html.slice(copied, tag_end + 1);
+    result += inner.endsWith("-->") ? inner.slice(0, -3) : inner;
+    copied = close.start;
+  }
+
+  return copied === 0 ? html : result + html.slice(copied);
+}
+
 export function strip_amp_boilerplate_styles(html: string): string {
   let result = "";
   let copied = 0;

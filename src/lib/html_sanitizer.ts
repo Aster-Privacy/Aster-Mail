@@ -59,6 +59,7 @@ import {
   is_tracking_pixel,
   strip_tracking_params,
   repair_comment_markup,
+  unwrap_style_comment_delimiters,
   sanitize_attribute,
   find_close_tag,
   find_close_tag_end,
@@ -934,7 +935,11 @@ function sanitize_html_impl(
     }
   }
 
-  const purified = DOMPurify.sanitize(preprocessed, {
+  const purify_input = sandbox_mode
+    ? unwrap_style_comment_delimiters(preprocessed, head_html)
+    : preprocessed;
+
+  const purified = DOMPurify.sanitize(purify_input, {
     ALLOWED_TAGS: Array.from(ALLOWED_TAGS),
     ALLOWED_ATTR: [
       "class",
