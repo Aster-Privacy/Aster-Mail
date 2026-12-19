@@ -113,12 +113,12 @@ describe("first paint of the boot screen", () => {
     const arc = css_block(".boot_spinner circle");
 
     expect(arc).toMatch(/fill: none;/);
-    expect(arc).toMatch(/stroke: url\(#boot_arc_fill\) var\(--boot-accent\);/);
+    expect(arc).toMatch(/stroke: var\(--boot-accent\);/);
     expect(arc).toMatch(/stroke-linecap: round;/);
-    expect(arc).toContain("stroke-dasharray: 68 100;");
+    expect(arc).toContain("stroke-dasharray: 68 32;");
     expect(arc).toContain("stroke-width: 3;");
-    expect(arc).not.toMatch(/animation:|filter:|transform:/);
-    expect(head_css).not.toMatch(/boot_sweep|stroke-dashoffset/);
+    expect(arc).not.toMatch(/filter:|transform:/);
+    expect(arc).not.toContain("animation:");
     const circle = shell.querySelector(".boot_spinner circle");
 
     expect(circle?.getAttribute("pathLength")).toBe("100");
@@ -127,32 +127,18 @@ describe("first paint of the boot screen", () => {
     expect(circle?.getAttribute("r")).toBe("15.5");
     const spinner = css_block(".boot_spinner");
 
-    expect(spinner).toContain("animation: boot_rotate 800ms linear infinite;");
-    expect(spinner).toContain("will-change: transform;");
+    expect(spinner).not.toMatch(/transform|will-change/);
+    expect(css_block(".boot_spinner svg")).toContain("boot_rotate 940ms linear infinite");
     expect(spinner).toContain("width: 36px;");
     expect(spinner).toContain("height: 36px;");
-    expect(head_css).toMatch(
-      /@keyframes boot_rotate\s*\{\s*from\s*\{\s*transform: rotate\(0turn\);\s*\}\s*to\s*\{\s*transform: rotate\(1turn\);\s*\}\s*\}/,
-    );
     expect(head_css).toMatch(/--boot-accent: var\(--accent-color, #4f84ff\);/);
     expect(head_css).toMatch(/--boot-accent: var\(--accent-color, #1b5cfc\);/);
     expect(shell_html).not.toMatch(/boot_track|--boot-track|boot_bar/);
   });
 
-  it("fills the boot arc with a blue gradient that ends on the accent", () => {
-    const stops = Array.from(
-      shell.querySelectorAll(
-        "#initial-loader .boot_spinner #boot_arc_fill stop",
-      ),
-    ).map((stop) => stop.getAttribute("class"));
-
-    expect(stops).toEqual(["boot_arc_stop_soft", "boot_arc_stop"]);
-    expect(css_block(".boot_arc_stop")).toMatch(
-      /stop-color: var\(--boot-accent\);/,
-    );
-    expect(css_block(".boot_arc_stop_soft")).toMatch(
-      /stop-color: color-mix\(in srgb, var\(--boot-accent\) 92%, #b4ccff\);/,
-    );
+  it("keeps both ends of the boot arc the same color", () => {
+    expect(shell.querySelector(".boot_spinner linearGradient")).toBeNull();
+    expect(css_block(".boot_spinner circle")).toContain("shape-rendering: geometricPrecision");
     expect(
       readFileSync(join(root_dir, "src/styles/spinner.css"), "utf8"),
     ).not.toMatch(/gradient|boot_arc_fill/);
@@ -166,16 +152,16 @@ describe("first paint of the boot screen", () => {
     expect(css_block(".boot_spinner svg")).toMatch(/overflow: visible;/);
   });
 
-  it("slows the arc to a plain turn when motion is reduced", () => {
+  it("stops both motions when motion is reduced", () => {
     const reduced = head_css.slice(
       head_css.indexOf("@media (prefers-reduced-motion: reduce)"),
     );
 
     expect(reduced).toMatch(
-      /\.boot_spinner \{\s*animation: boot_rotate 3000ms linear infinite !important;/,
+      /\.boot_spinner \{\s*animation: none !important;/,
     );
     expect(head_css).toMatch(
-      /\.reduce-motion \.boot_spinner \{\s*animation: boot_rotate 3000ms linear infinite !important;/,
+      /\.reduce-motion \.boot_spinner \{\s*animation: none !important;/,
     );
   });
 

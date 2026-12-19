@@ -20,7 +20,7 @@
 //
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import { useEffect, useId, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
@@ -93,7 +93,6 @@ function build_labels(
 
 export function FullPageLoader() {
   const { t } = use_i18n();
-  const gradient_id = useId();
   const labels = build_labels(t);
   const [static_present, set_static_present] = useState(
     () => !!document.getElementById("initial-loader"),
@@ -165,18 +164,11 @@ export function FullPageLoader() {
           role="progressbar"
         >
           <svg aria-hidden="true" viewBox="0 0 36 36">
-            <defs>
-              <linearGradient id={gradient_id} x1="0" x2="1" y1="0" y2="1">
-                <stop className="boot_arc_stop_soft" offset="0" />
-                <stop className="boot_arc_stop" offset="1" />
-              </linearGradient>
-            </defs>
             <circle
               cx="18"
               cy="18"
               pathLength="100"
               r="15.5"
-              style={{ stroke: "url(#" + gradient_id + ")" }}
             />
           </svg>
         </div>

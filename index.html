@@ -109,37 +109,40 @@
         display: block;
         width: 36px;
         height: 36px;
-        transform-origin: 50% 50%;
-        will-change: transform;
-        animation: boot_rotate 800ms linear infinite;
+        position: relative;
       }
       .boot_spinner svg {
+        position: absolute;
+        inset: -36px;
         display: block;
         overflow: visible;
-        width: 100%;
-        height: 100%;
-      }
-      .boot_arc_stop {
-        stop-color: var(--boot-accent);
-      }
-      .boot_arc_stop_soft {
-        stop-color: var(--boot-accent);
-        stop-color: color-mix(in srgb, var(--boot-accent) 92%, #b4ccff);
+        width: 108px;
+        height: 108px;
+        transform: scale(0.3333333333);
+        transform-origin: center;
+        will-change: transform;
+        animation: boot_rotate 940ms linear infinite;
       }
       .boot_spinner circle {
         fill: none;
-        stroke: url(#boot_arc_fill) var(--boot-accent);
+        stroke: var(--boot-accent);
+        shape-rendering: geometricPrecision;
         stroke-width: 3;
         stroke-linecap: round;
-        stroke-dasharray: 68 100;
+        stroke-dasharray: 68 32;
       }
       @keyframes boot_rotate {
-        from {
-          transform: rotate(0turn);
-        }
-        to {
-          transform: rotate(1turn);
-        }
+        from { transform: rotate(0turn) scale(0.3333333333); }
+        to { transform: rotate(1turn) scale(0.3333333333); }
+      }
+      .reduce-motion .boot_spinner svg {
+        animation: none;
+      }
+      [data-boot-hidden] .boot_spinner svg {
+        animation-play-state: paused;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot_spinner svg { animation: none; }
       }
       @keyframes boot_in {
         from {
@@ -361,11 +364,11 @@
       }
       @media (prefers-reduced-motion: reduce) {
         .boot_spinner {
-          animation: boot_rotate 3000ms linear infinite !important;
+          animation: none !important;
         }
       }
       .reduce-motion .boot_spinner {
-        animation: boot_rotate 3000ms linear infinite !important;
+        animation: none !important;
       }
       [data-boot-hidden] .boot_spinner {
         animation-play-state: paused !important;
@@ -425,12 +428,6 @@
           role="progressbar"
         >
           <svg viewBox="0 0 36 36" aria-hidden="true">
-            <defs>
-              <linearGradient id="boot_arc_fill" x1="0" y1="0" x2="1" y2="1">
-                <stop class="boot_arc_stop_soft" offset="0" />
-                <stop class="boot_arc_stop" offset="1" />
-              </linearGradient>
-            </defs>
             <circle cx="18" cy="18" r="15.5" pathLength="100" />
           </svg>
         </div>
