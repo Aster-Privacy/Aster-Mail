@@ -122,6 +122,25 @@ describe("get_safe_next_path", () => {
     expect(mod.get_safe_next_path()).toBe("/");
   });
 
+  it("returns the consumed path again until the sign-in page forgets it", async () => {
+    vi.resetModules();
+
+    const mod = await import("./sign_in_helpers");
+
+    set_location("/u/0/sign-in?next=%2Flink-device%3Fcode%3DAB12");
+
+    expect(mod.consume_safe_next_path()).toBe("/link-device?code=AB12");
+
+    set_location("/u/0/link-device?code=AB12");
+
+    expect(mod.signed_in_return_path()).toBe("/link-device?code=AB12");
+
+    mod.forget_signed_in_return_path();
+    set_location("/sign-in");
+
+    expect(mod.signed_in_return_path()).toBe("/");
+  });
+
   it("accepts a nested path with its own query", async () => {
     const get_safe_next_path = await load();
 

@@ -26,8 +26,10 @@ import {
   decrypt_checkout_password,
   decrypt_with_prf,
   consume_safe_next_path,
+  forget_signed_in_return_path,
   get_safe_next_path,
   parse_prefill_identity,
+  signed_in_return_path,
 } from "./sign_in_helpers";
 
 import { use_auth } from "@/contexts/auth_context";
@@ -432,10 +434,12 @@ export function use_sign_in_page() {
       if (academic === "verified") {
         navigate("/settings/billing?academic=verified", { replace: true });
       } else {
-        navigate(consume_safe_next_path(), { replace: true });
+        navigate(signed_in_return_path(), { replace: true });
       }
     }
   }, [has_existing_session, navigate]);
+
+  useEffect(() => forget_signed_in_return_path, []);
 
   useEffect(() => {
     if (auth_loading || checkout_started.current) return;

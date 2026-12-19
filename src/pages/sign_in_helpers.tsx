@@ -38,6 +38,7 @@ export const page_transition = {
 };
 
 let remembered_next_path: string | null = null;
+let consumed_next_path: string | null = null;
 
 const OTHER_ORIGIN_START = /^\/[/\\]/;
 const URL_CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
@@ -84,8 +85,21 @@ export function consume_safe_next_path(): string {
   const path = get_safe_next_path();
 
   remembered_next_path = null;
+  consumed_next_path = path;
 
   return path;
+}
+
+export function signed_in_return_path(): string {
+  const pending = read_next_path_from_url() ?? remembered_next_path;
+
+  if (!pending && consumed_next_path) return consumed_next_path;
+
+  return consume_safe_next_path();
+}
+
+export function forget_signed_in_return_path(): void {
+  consumed_next_path = null;
 }
 
 export async function decrypt_with_prf(

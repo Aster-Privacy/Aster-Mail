@@ -46,7 +46,11 @@ import { use_guard_sign_in_gate } from "@/components/guard/guard_sign_in_gate";
 import { show_toast } from "@/components/toast/simple_toast";
 import { emit_auth_ready } from "@/hooks/mail_events";
 import { get_app_query_param } from "@/lib/hard_redirect";
-import { consume_safe_next_path } from "@/pages/sign_in_helpers";
+import {
+  consume_safe_next_path,
+  forget_signed_in_return_path,
+  signed_in_return_path,
+} from "@/pages/sign_in_helpers";
 import { ignore_error } from "@/lib/ignore_error";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
@@ -109,9 +113,11 @@ export function use_mobile_sign_in() {
     }
   }, []);
 
+  useEffect(() => forget_signed_in_return_path, []);
+
   useEffect(() => {
     if (has_existing_session) {
-      navigate(consume_safe_next_path(), { replace: true });
+      navigate(signed_in_return_path(), { replace: true });
     } else if (!auth_loading && !current_account_id && !is_adding_account) {
       api_client.clear_session_cookies();
     }

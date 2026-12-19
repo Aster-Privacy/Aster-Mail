@@ -75,6 +75,7 @@ vi.mock("@/native/desktop_device_auth", () => ({
 }));
 
 const { use_sign_in_page } = await import("./use_sign_in_page");
+const { consume_safe_next_path } = await import("./sign_in_helpers");
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
@@ -123,6 +124,18 @@ async function mount_after_guard_redirect() {
   });
 }
 
+function sign_in_tree(search: string) {
+  return (
+    <MemoryRouter initialEntries={[{ pathname: "/sign-in", search }]}>
+      <PathProbe />
+      <Routes>
+        <Route element={<SignInProbe />} path="/sign-in" />
+        <Route element={null} path="*" />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
 describe("sign-in page with a restored session", () => {
   beforeEach(() => {
     window.history.replaceState({}, "", "/sign-in?next=%2Finbox");
@@ -149,5 +162,31 @@ describe("sign-in page with a restored session", () => {
     await mount_after_guard_redirect();
 
     expect(current_path).toBe("/sign-in");
+  });
+
+  it("keeps the requested page when the session arrives after the sign-in handler left", async () => {
+    h.is_authenticated = false;
+    window.history.replaceState({}, "", "/u/0/sign-in?next=%2Flink-device");
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root!.render(sign_in_tree("?next=%2Flink-device"));
+    });
+
+    expect(consume_safe_next_path()).toBe("/link-device");
+
+    window.history.replaceState({}, "", "/u/0/link-device");
+    h.is_authenticated = true;
+
+    await act(async () => {
+      root!.render(sign_in_tree("?next=%2Flink-device"));
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(current_path).toBe("/link-device");
   });
 });
