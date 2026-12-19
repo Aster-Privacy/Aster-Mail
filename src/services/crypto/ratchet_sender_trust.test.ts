@@ -994,4 +994,41 @@ describe("sender trust for ratchet mail", () => {
       ),
     ).toBe("pending");
   });
+
+  it("keeps the first contact record and sender history unchanged by an unopenable message claiming a published key", async () => {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const decoy_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_key = sender_vault.ratchet_identity_public!;
+
+    publish("hello", decoy_vault);
+    publish("davidw", sender_vault);
+    restore(new Map());
+    const forged = await send("forged", sender_vault);
+
+    publish("hello", receiver_vault);
+    restore(new Map());
+    const genuine = await send("genuine", sender_vault);
+    const trust_entries = () =>
+      JSON.stringify(
+        [...h.store.entries()].filter(
+          ([key]) =>
+            key.startsWith("ratchet_first_contact_") ||
+            key.startsWith("ratchet_sender_identity_history_"),
+        ),
+      );
+
+    restore(new Map());
+    const before = trust_entries();
+
+    expect(
+      await receive(forged, receiver_vault, "f1").catch(() => null),
+    ).toBeNull();
+    expect(trust_entries()).toBe(before);
+    expect(await first_contact_standing(SENDER, sender_key)).toBe("absent");
+    expect(await receive(genuine, receiver_vault, "m1")).toBe("genuine");
+    expect(is_unconfirmed_sender_plaintext("genuine")).toBe(true);
+    expect(get_message_sender_identity("m1")).toBe("unverified");
+    expect(await first_contact_standing(SENDER, sender_key)).toBe("pending");
+  });
 });
