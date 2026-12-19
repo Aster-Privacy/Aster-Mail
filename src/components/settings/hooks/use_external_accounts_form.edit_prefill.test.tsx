@@ -49,8 +49,30 @@ vi.mock("@/services/api/external_accounts", () => ({
   list_account_folders: vi.fn(),
 }));
 
+let stored_account_json = "";
+
+vi.mock("@/services/crypto/storage_write_key", () => ({
+  get_storage_write_crypto_key: async () => ({}) as CryptoKey,
+  get_storage_write_hmac_key: async () => ({}) as CryptoKey,
+  verify_with_storage_lookup_keys: async () => true,
+}));
+vi.mock("@/services/crypto/legacy_ios_envelope", () => ({
+  decrypt_with_ios_storage_keys: async () =>
+    new TextEncoder().encode(stored_account_json).buffer,
+}));
+
+vi.mock("@/components/ui/color_wheel_picker", () => ({
+  ColorSwatchRow: ({ value }: { value: string }) => (
+    <span data-testid="swatch" data-value={value} />
+  ),
+}));
+
 const { use_external_accounts_form } =
   await import("@/components/settings/hooks/use_external_accounts_form");
+const { LabelSection } =
+  await import("@/components/settings/external_accounts/label_section");
+const { decrypt_account_data } =
+  await import("@/services/api/external_accounts/crypto");
 
 type FormHook = ReturnType<typeof use_external_accounts_form>;
 
@@ -78,14 +100,48 @@ const account: DecryptedExternalAccount = {
   updated_at: "2026-08-01T00:00:00Z",
 };
 
+// The Android app encrypts account data with kotlinx.serialization and
+// `explicitNulls = false`, so an account added there without a label has no
+// `label_name` or `label_color` key in its JSON. This decrypts such a record
+// the same way list_external_accounts does before the form sees it.
+async function load_android_account(): Promise<DecryptedExternalAccount> {
+  stored_account_json = JSON.stringify({
+    email: account.email,
+    display_name: account.email,
+    created_at: account.created_at,
+  });
+
+  const data = await decrypt_account_data("AAAA", "AAAA");
+
+  return {
+    ...account,
+    display_name: data.display_name,
+    label_name: data.label_name,
+    label_color: data.label_color,
+  };
+}
+
 let container: HTMLDivElement;
 let root: Root;
 let hook: FormHook;
+let show_label_section = false;
 
 function Probe() {
   hook = use_external_accounts_form(translate);
 
-  return null;
+  if (!show_label_section || !hook.form_visible) return null;
+
+  return (
+    <LabelSection
+      form_label_color={hook.form_label_color}
+      form_label_name={hook.form_label_name}
+      handle_label_color_change={hook.handle_label_color_change}
+      handle_label_color_input={hook.handle_label_color_input}
+      set_form_label_color={hook.set_form_label_color}
+      set_form_label_name={hook.set_form_label_name}
+      t={translate}
+    />
+  );
 }
 
 async function flush() {
@@ -99,6 +155,7 @@ async function flush() {
 describe("use_external_accounts_form edit prefill", () => {
   beforeEach(async () => {
     toast_messages.length = 0;
+    show_label_section = false;
     get_connection_settings.mockReset();
     get_sync_settings.mockReset();
     get_advanced_settings.mockReset();
@@ -377,5 +434,32 @@ describe("use_external_accounts_form edit prefill", () => {
     expect(hook.prefill_failed).toBe(false);
     expect(hook.form_host).toBe("imap.example.com");
     expect(hook.is_form_busy).toBe(false);
+  });
+
+  it("keeps the label fields as text when the account was saved without them", async () => {
+    const android_account = await load_android_account();
+
+    await act(async () => {
+      hook.handle_edit(android_account);
+    });
+    await flush();
+
+    expect(typeof hook.form_label_name).toBe("string");
+    expect(typeof hook.form_label_color).toBe("string");
+  });
+
+  it("opens the label section for an account saved without a label", async () => {
+    show_label_section = true;
+
+    const android_account = await load_android_account();
+
+    await act(async () => {
+      hook.handle_edit(android_account);
+    });
+    await flush();
+
+    expect(
+      container.querySelector('[data-testid="ext-account-label-preview"]'),
+    ).not.toBeNull();
   });
 });
