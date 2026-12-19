@@ -22,6 +22,7 @@ import type { DecryptedContact } from "@/types/contacts";
 
 import { serialize_vcards, type VCardContact } from "@/utils/export";
 import { list_contacts, decrypt_contacts } from "@/services/api/contacts";
+import { load_contact_group_names } from "@/utils/contact_group_export";
 import { list_all_aliases, decrypt_aliases } from "@/services/api/aliases";
 import {
   list_ghost_aliases,
@@ -55,7 +56,10 @@ function to_json_bytes(obj: unknown): Uint8Array {
   return new TextEncoder().encode(JSON.stringify(obj, null, 2));
 }
 
-function contact_to_vcard(c: DecryptedContact): VCardContact {
+function contact_to_vcard(
+  c: DecryptedContact,
+  group_names: Record<string, string>,
+): VCardContact {
   const addr = c.address;
   const address_text = addr
     ? [addr.street, addr.city, addr.state, addr.postal_code, addr.country]
@@ -116,6 +120,7 @@ function contact_to_vcard(c: DecryptedContact): VCardContact {
     notes: c.notes,
     social_links,
     avatar_url: c.avatar_url,
+    categories: (c.groups ?? []).map((id) => group_names[id]).filter(Boolean),
     created_at: c.created_at,
     updated_at: c.updated_at,
   };
@@ -182,7 +187,14 @@ export async function build_account_data_files(
     const contacts = (await safe("contacts", fetch_all_contacts)) ?? [];
 
     if (contacts.length > 0) {
-      const vcards = serialize_vcards(contacts.map(contact_to_vcard));
+      const grouped = await safe("contact_groups", () =>
+        load_contact_group_names(contacts),
+      );
+      const vcards = serialize_vcards(
+        (grouped?.contacts ?? contacts).map((contact) =>
+          contact_to_vcard(contact, grouped?.group_names ?? {}),
+        ),
+      );
 
       files.push({ name: "contacts.vcf", bytes: vcards });
       files.push({
