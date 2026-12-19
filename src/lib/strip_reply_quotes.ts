@@ -77,3 +77,114 @@ export function strip_reply_quotes(body: string): string {
 
   return strip_blockquote_elements(processed.replace(/^>.*$/gm, "")).trim() || body;
 }
+
+const QUOTE_CONTAINER_CLASSES = new Set([
+  "aster_quote",
+  "aster_quote_attr",
+  "aster-quoted-content",
+  "aster-forwarded-content",
+  "gmail_quote",
+  "yahoo_quoted",
+  "protonmail_quote",
+  "moz-cite-prefix",
+]);
+
+const TAG_HEAD_RE = /(\/?)([a-z][a-z0-9:-]*)/iy;
+
+const CLASS_VALUE_RE =
+  /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i;
+
+const QUOTED_TEXT_LINE_RE = /^[ \t]*>.*$/gm;
+
+function is_quote_container(name: string, tag: string): boolean {
+  if (name === "blockquote") return true;
+
+  const match = CLASS_VALUE_RE.exec(tag);
+
+  if (!match) return false;
+
+  const value = match[1] ?? match[2] ?? match[3] ?? "";
+
+  return value
+    .split(/\s+/)
+    .some((token) => QUOTE_CONTAINER_CLASSES.has(token.toLowerCase()));
+}
+
+function quoted_element_ranges(html: string): { start: number; end: number }[] {
+  const ranges: { start: number; end: number }[] = [];
+  let skip_name: string | null = null;
+  let skip_depth = 0;
+  let skip_start = 0;
+  let open = html.indexOf("<");
+
+  while (open !== -1) {
+    TAG_HEAD_RE.lastIndex = open + 1;
+    const head = TAG_HEAD_RE.exec(html);
+
+    if (!head) {
+      open = html.indexOf("<", open + 1);
+      continue;
+    }
+
+    const close = html.indexOf(">", TAG_HEAD_RE.lastIndex);
+
+    if (close === -1) break;
+
+    const closing = head[1] === "/";
+    const name = head[2].toLowerCase();
+    const self_closing = html.charCodeAt(close - 1) === 0x2f;
+
+    if (skip_name === null) {
+      if (
+        !closing &&
+        !self_closing &&
+        is_quote_container(name, html.slice(open, close))
+      ) {
+        skip_name = name;
+        skip_depth = 1;
+        skip_start = open;
+      }
+    } else if (name === skip_name) {
+      if (closing) {
+        skip_depth -= 1;
+
+        if (skip_depth === 0) {
+          ranges.push({ start: skip_start, end: close + 1 });
+          skip_name = null;
+        }
+      } else if (!self_closing) {
+        skip_depth += 1;
+      }
+    }
+
+    open = html.indexOf("<", close + 1);
+  }
+
+  if (skip_name !== null) ranges.push({ start: skip_start, end: html.length });
+
+  return ranges;
+}
+
+export function find_reply_attribution(body: string): number {
+  const match = QUOTE_ATTRIBUTION_RE.exec(body);
+
+  return match ? match.index + match[1].length : -1;
+}
+
+export function unquoted_html(html: string): string {
+  const own = replace_matched_ranges(
+    html,
+    quoted_element_ranges(html),
+    () => "",
+  );
+  const attribution = find_reply_attribution(own);
+
+  return attribution < 0 ? own : own.slice(0, attribution);
+}
+
+export function unquoted_text(text: string): string {
+  const attribution = find_reply_attribution(text);
+  const own = attribution < 0 ? text : text.slice(0, attribution);
+
+  return own.replace(QUOTED_TEXT_LINE_RE, "");
+}
