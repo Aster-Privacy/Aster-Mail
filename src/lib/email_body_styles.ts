@@ -26,6 +26,7 @@ import { build_text_symbol_font_face_css } from "@/lib/text_symbol_font";
 import {
   LINK_BUTTON_ATTRIBUTE,
   LINK_VISITED_VAR,
+  MEASURING_ATTRIBUTE,
 } from "@/lib/email_contrast_repair";
 import {
   BRAND_BACKGROUND_MARK,
@@ -391,6 +392,34 @@ export const EMAIL_BODY_CSS =
 export const LINK_BUTTON_HOVER_SELECTOR = `a[style*="background" i]:hover, a[${LINK_BUTTON_ATTRIBUTE}]:hover, [bgcolor] > a:hover`;
 
 export const LINK_BUTTON_EXCLUDE = `:not([style*="background" i]):not([${LINK_BUTTON_ATTRIBUTE}])`;
+
+export const STYLED_LINK_EXCLUDE = `${LINK_BUTTON_EXCLUDE}:not([style*="color" i]):not([color]):not([bgcolor] > a):not(:has([style*="color" i], [style*="background" i], font[color], [bgcolor]))`;
+
+export const PLAIN_LINK_HOVER_SELECTOR = `a${STYLED_LINK_EXCLUDE}:where(:not([${MEASURING_ATTRIBUTE}])):hover`;
+
+const LINK_MEDIA_EXCLUDE =
+  ":not(img):not(picture):not(svg):not(video):not(canvas)";
+
+export function build_link_hover_css(
+  hover_paint: string,
+  focus_ink: string,
+): string {
+  const hover_link = PLAIN_LINK_HOVER_SELECTOR;
+
+  return `a { transition: none; }
+${hover_link}, ${hover_link} *${LINK_MEDIA_EXCLUDE} {
+  color: ${hover_paint} !important;
+  text-decoration: underline !important;
+  text-decoration-color: ${hover_paint} !important;
+}
+${LINK_BUTTON_HOVER_SELECTOR} {
+  filter: brightness(1.08);
+}
+a:focus-visible {
+  outline: 2px solid ${focus_ink} !important;
+  outline-offset: 1px;
+}`;
+}
 
 const LINK_BUTTON_CHILDREN = `a[style*="background" i] *, a[${LINK_BUTTON_ATTRIBUTE}] *, [bgcolor] > a *`;
 
