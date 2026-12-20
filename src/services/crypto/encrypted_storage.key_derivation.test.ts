@@ -90,6 +90,21 @@ describe("encrypted storage key derivation", () => {
     expect(JSON.parse(new TextDecoder().decode(plain))).toEqual({ n: 1 });
   });
 
+  it("never exposes an extractable encryption key to a storage writer", async () => {
+    const encrypt = vi.spyOn(crypto.subtle, "encrypt");
+
+    try {
+      await encrypted_set("ratchet_state_local", { n: 3 });
+
+      expect(encrypt).toHaveBeenCalled();
+      for (const [, key] of encrypt.mock.calls) {
+        expect(key.extractable).toBe(false);
+      }
+    } finally {
+      encrypt.mockRestore();
+    }
+  });
+
   it("reads an entry with only its storage name", async () => {
     await encrypted_set("derivation-any", { n: 2 });
 

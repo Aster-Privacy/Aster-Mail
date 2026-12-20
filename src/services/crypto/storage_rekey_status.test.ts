@@ -110,8 +110,9 @@ describe("level 2 admission with a status answer", () => {
     });
     const post = vi.fn();
 
-    expect(await request_level2_admission({ get, post })).toBe("refused");
-    expect(await request_level2_admission({ get, post })).toBe("refused");
+    expect(await request_level2_admission({ get, post })).toBe("unknown");
+    expect(await request_level2_admission({ get, post })).toBe("unknown");
+    expect(get_level2_admission()).toBe("unknown");
     expect(post).not.toHaveBeenCalled();
     expect(get).toHaveBeenCalledTimes(1);
   });

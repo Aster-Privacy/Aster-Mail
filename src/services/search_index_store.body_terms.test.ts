@@ -28,14 +28,16 @@ const { store, write_hook } = vi.hoisted(() => ({
   write_hook: {
     calls: 0,
     fail_after: Number.POSITIVE_INFINITY,
-    keyed: new Map<string, boolean>(),
+    encrypted_names: new Set<string>(),
   },
 }));
 
 vi.mock("@/services/crypto/encrypted_storage", () => ({
-  encrypted_set: async (key: string, value: unknown, crypto_key?: unknown) => {
+  encrypted_set: async (key: string, value: unknown, since?: number) => {
     write_hook.calls++;
-    write_hook.keyed.set(key, crypto_key !== undefined && crypto_key !== null);
+    if (since === undefined || typeof since === "number") {
+      write_hook.encrypted_names.add(key);
+    }
 
     if (write_hook.calls > write_hook.fail_after) {
       throw new Error("QuotaExceededError");
@@ -162,7 +164,7 @@ describe("body term postings in the snapshot store", () => {
     store.clear();
     write_hook.calls = 0;
     write_hook.fail_after = Number.POSITIVE_INFINITY;
-    write_hook.keyed.clear();
+    write_hook.encrypted_names.clear();
     invalidate_snapshot_caches();
   });
 
@@ -278,7 +280,7 @@ describe("body term postings in the snapshot store", () => {
     ).toEqual([]);
   });
 
-  it("writes postings only through the encrypted store with a key", async () => {
+  it("writes all postings through the encrypted store without passing key material", async () => {
     await write_snapshot(["msg-1"]);
 
     const keys = term_keys();
@@ -286,7 +288,7 @@ describe("body term postings in the snapshot store", () => {
     expect(keys.length).toBeGreaterThan(0);
 
     for (const key of keys) {
-      expect(write_hook.keyed.get(key)).toBe(true);
+      expect(write_hook.encrypted_names.has(key)).toBe(true);
     }
   });
 
