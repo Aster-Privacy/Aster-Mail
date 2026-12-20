@@ -112,6 +112,11 @@ describe("deep link routing", () => {
     expect(window.location.search).toBe("");
   });
 
+  it("opens the New senders page from the app scheme", () => {
+    expect(handle_deep_link("astermail://new-senders")).toBe(true);
+    expect(window.location.pathname).toBe("/new-senders");
+  });
+
   it("refuses app paths the app does not link to", () => {
     for (const url of [
       "astermail://admin",

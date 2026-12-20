@@ -100,6 +100,7 @@ const SECTION_TAB_ALIASES: Record<
   sender_filters: { section: "mail_rules", tab: "blocked" },
   blocked: { section: "mail_rules", tab: "blocked" },
   allowlist: { section: "mail_rules", tab: "allowlist" },
+  screener: { section: "mail_rules", tab: "screener" },
   auto_forward: { section: "mail_rules", tab: "auto_forward" },
   vacation_reply: { section: "mail_rules", tab: "vacation_reply" },
   external_accounts: { section: "import", tab: "external_accounts" },

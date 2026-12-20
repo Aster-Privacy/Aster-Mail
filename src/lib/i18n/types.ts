@@ -470,6 +470,17 @@ export interface SettingsKeywordsTranslations {
   auth_terms_of_service: string;
   mail_view_keyboard_shortcuts: string;
   trusted_devices_revoke_all: string;
+  screener_title: string;
+  screener_hold: string;
+  screener_scope: string;
+  screener_undecided: string;
+  screener_notify: string;
+  screener_bypass_title: string;
+  screener_bypass_contacts: string;
+  screener_bypass_sent_to: string;
+  screener_bypass_replies: string;
+  screener_bypass_allowlist: string;
+  screener_decisions_title: string;
 }
 
 export interface SettingsSearchTranslations {
@@ -9417,6 +9428,45 @@ export interface SettingsTranslations {
   sidebar_spam_unread_count_description: string;
   sidebar_move_section_up: string;
   sidebar_move_section_down: string;
+  screener_tab: string;
+  screener_title: string;
+  screener_description: string;
+  screener_hold: string;
+  screener_hold_description: string;
+  screener_scope: string;
+  screener_scope_description: string;
+  screener_scope_all: string;
+  screener_scope_some: string;
+  screener_scope_pinned: string;
+  screener_scope_none: string;
+  screener_undecided: string;
+  screener_undecided_description: string;
+  screener_undecided_keep: string;
+  screener_undecided_30: string;
+  screener_undecided_90: string;
+  screener_notify: string;
+  screener_notify_description: string;
+  screener_bypass_title: string;
+  screener_bypass_description: string;
+  screener_bypass_contacts: string;
+  screener_bypass_contacts_description: string;
+  screener_bypass_sent_to: string;
+  screener_bypass_replies: string;
+  screener_bypass_allowlist: string;
+  screener_decisions_title: string;
+  screener_decisions_description: string;
+  screener_decisions_search: string;
+  screener_decisions_empty: string;
+  screener_decisions_no_match: string;
+  screener_decision_let_in: string;
+  screener_decision_block: string;
+  screener_decision_spam: string;
+  screener_decision_label: string;
+  screener_decisions_more: string;
+  screener_decisions_failed: string;
+  screener_decision_changed: string;
+  screener_footer: string;
+  screener_settings_failed: string;
 }
 
 export interface MailTranslations {
@@ -10432,6 +10482,59 @@ export interface MailTranslations {
   block_sender_on_alias_success: string;
   block_sender_on_alias_failed: string;
   block_sender_on_alias_tooltip: string;
+  screener_everyone_at: string;
+  screener_result_let_in: string;
+  screener_result_let_in_one?: string;
+  screener_result_blocked: string;
+  screener_result_blocked_one?: string;
+  screener_result_spam: string;
+  screener_result_spam_one?: string;
+  screener_sender_gone: string;
+  screener_undo_failed: string;
+  screener_banner_title: string;
+  screener_banner_title_one?: string;
+  screener_banner_body: string;
+  screener_banner_body_one?: string;
+  screener_banner_body_today: string;
+  screener_review: string;
+  screener_title: string;
+  screener_subtitle: string;
+  screener_subtitle_one?: string;
+  screener_back_to_inbox: string;
+  screener_let_in: string;
+  screener_block: string;
+  screener_let_in_options: string;
+  screener_block_options: string;
+  screener_menu_who: string;
+  screener_menu_deliver_to: string;
+  screener_menu_their_mail: string;
+  screener_only_address: string;
+  screener_everyone_at_domain: string;
+  screener_block_completely: string;
+  screener_block_completely_hint: string;
+  screener_block_spam: string;
+  screener_block_spam_hint: string;
+  screener_waiting_days: string;
+  screener_waiting_days_one?: string;
+  screener_waiting_today: string;
+  screener_show_all: string;
+  screener_show_fewer: string;
+  screener_more_hidden: string;
+  screener_more_hidden_one?: string;
+  screener_no_preview: string;
+  screener_read_only: string;
+  screener_empty_title: string;
+  screener_empty_body: string;
+  screener_off_title: string;
+  screener_off_body: string;
+  screener_open_settings: string;
+  screener_load_failed: string;
+  screener_shortcut_let_in: string;
+  screener_shortcut_block: string;
+  screener_shortcut_move: string;
+  screener_shortcut_undo: string;
+  screener_deciding: string;
+  screener_more_choices: string;
 }
 
 export interface AuthTranslations {

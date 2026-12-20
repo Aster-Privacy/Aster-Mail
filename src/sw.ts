@@ -123,6 +123,7 @@ const ALLOWED_NOTIFICATION_PATH_PREFIXES = [
   "/settings",
   "/contacts",
   "/subscriptions",
+  "/new-senders",
   "/all",
   "/starred",
   "/sent",

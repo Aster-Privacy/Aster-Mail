@@ -679,6 +679,14 @@ function App() {
                     <IndexPage />
                   </ProtectedRoute>
                 }
+                path="/new-senders"
+              />
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <IndexPage />
+                  </ProtectedRoute>
+                }
                 path="/compose"
               />
               <Route
