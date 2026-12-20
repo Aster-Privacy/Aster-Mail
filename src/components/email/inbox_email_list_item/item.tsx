@@ -464,7 +464,23 @@ export const InboxEmailListItem = memo(
           )}
           role="button"
           tabIndex={0}
+          onPointerDownCapture={(e) => {
+            e.currentTarget.draggable = !(
+              e.target instanceof Element && e.target.closest("[data-mail-text]")
+            );
+          }}
           onClick={(e) => {
+            const selection = window.getSelection();
+
+            if (
+              e.detail > 0 &&
+              !e.currentTarget.draggable &&
+              selection &&
+              !selection.isCollapsed &&
+              e.currentTarget.contains(selection.anchorNode)
+            ) {
+              return;
+            }
             const intent = list_click_intent(e, is_mac_platform());
 
             if (intent) {
@@ -893,8 +909,9 @@ export const InboxEmailListItem = memo(
               )}
 
               <div
+                data-mail-text=""
                 className={cn(
-                  "text-sm min-w-[40%] flex-1 whitespace-nowrap truncate",
+                  "text-sm min-w-[40%] flex-1 whitespace-nowrap truncate select-text",
                   show_email_preview && (search_preview_node || email.preview)
                     ? "text-txt-muted"
                     : email.is_read

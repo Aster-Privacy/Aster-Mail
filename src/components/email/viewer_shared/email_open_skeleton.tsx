@@ -25,6 +25,10 @@ interface EmailOpenSkeletonProps {
   variant?: EmailOpenSkeletonVariant;
 }
 
-export function EmailOpenSkeleton(_props: EmailOpenSkeletonProps) {
-  return <PageLoadingNotice />;
+export function EmailOpenSkeleton({ variant }: EmailOpenSkeletonProps) {
+  return (
+    <div className={variant === "popup" ? "mx-auto w-full max-w-4xl" : "w-full"}>
+      <PageLoadingNotice />
+    </div>
+  );
 }

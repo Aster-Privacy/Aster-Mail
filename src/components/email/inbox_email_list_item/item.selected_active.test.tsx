@@ -90,7 +90,7 @@ const email = {
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 
-function render_row(is_selected: boolean, is_active: boolean): HTMLElement {
+function render_row(is_selected: boolean, is_active: boolean, open = vi.fn()): HTMLElement {
   act(() => {
     root!.render(
       <InboxEmailListItem
@@ -98,7 +98,7 @@ function render_row(is_selected: boolean, is_active: boolean): HTMLElement {
         density="comfortable"
         email={{ ...email, is_selected } as InboxEmail}
         is_active={is_active}
-        on_email_click={() => {}}
+        on_email_click={open}
         on_toggle_select={() => {}}
         show_email_preview={true}
         show_profile_pictures={true}
@@ -125,6 +125,24 @@ afterEach(() => {
 });
 
 describe("InboxEmailListItem selection highlight", () => {
+  it("keeps text selection separate from opening and dragging mail", () => {
+    const open = vi.fn();
+    const row = render_row(false, false, open);
+    const text = row.querySelector<HTMLElement>("[data-mail-text]")!;
+    const selection = window.getSelection()!;
+
+    text.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+    expect(row.draggable).toBe(false);
+    selection.selectAllChildren(text);
+    text.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+    expect(open).not.toHaveBeenCalled();
+    selection.removeAllRanges();
+    text.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+    expect(open).toHaveBeenCalledOnce();
+    row.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+    expect(row.draggable).toBe(true);
+  });
+
   it("highlights the open message as selected when it is selected", () => {
     const row = render_row(true, true);
 

@@ -215,9 +215,10 @@ describe("domains section buy domain route", () => {
   });
 
   it("opens the connect wizard when the plan has room", async () => {
-    await render_at({
-      pathname: "/settings/domains",
-      state: { open_add_domain: true },
+    await render_at("/settings/domains");
+    expect(open_add_domain_spy).not.toHaveBeenCalled();
+    await act(async () => {
+      find_button("settings.add_domain_you_own")!.click();
     });
 
     expect(open_add_domain_spy).toHaveBeenCalledTimes(1);
@@ -236,9 +237,12 @@ describe("domains section buy domain route", () => {
         is_shared: false,
       },
     ];
-    await render_at({
-      pathname: "/settings/domains",
-      state: { open_add_domain: true },
+    await render_at("/settings/domains");
+    expect(
+      container.querySelector('[data-testid="domain-limit-notice"]'),
+    ).toBeNull();
+    await act(async () => {
+      find_button("settings.add_domain_you_own")!.click();
     });
 
     expect(open_add_domain_spy).not.toHaveBeenCalled();

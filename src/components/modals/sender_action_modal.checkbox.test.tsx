@@ -103,23 +103,14 @@ function sender_rows() {
   );
 }
 
-function click(target: Element) {
-  const event = new MouseEvent("click", { bubbles: true, cancelable: true });
-  const input = target.closest("label")?.querySelector("input");
-  const block_label_activation = (activation: Event) => {
-    activation.preventDefault();
-    activation.stopImmediatePropagation();
-  };
+function checkbox(label: string) {
+  return document.querySelector<HTMLInputElement>(
+    `input[type=checkbox][aria-label="${label}"]`,
+  )!;
+}
 
-  input?.addEventListener("click", block_label_activation, { capture: true });
-  act(() => {
-    target.dispatchEvent(event);
-  });
-  input?.removeEventListener("click", block_label_activation, {
-    capture: true,
-  });
-
-  return event;
+function click(target: HTMLElement) {
+  act(() => target.click());
 }
 
 function checked_inputs() {
@@ -148,10 +139,18 @@ describe("SenderActionModal checkboxes", () => {
     const [row] = sender_rows();
 
     expect(row).toBeDefined();
-    const event = click(row.querySelector(".aster_checkbox_box")!);
+    const input = checkbox("first@example.com");
+    const square = input.closest("label")!.querySelector<HTMLElement>(
+      ".aster_checkbox_box",
+    )!;
 
-    expect(event.defaultPrevented).toBe(true);
+    click(square);
+    expect(input.checked).toBe(true);
+    expect(row.getAttribute("aria-pressed")).toBe("true");
+    expect(checkbox("common.select_all").indeterminate).toBe(true);
     expect(checked_inputs()).toBe(1);
+    click(square);
+    expect(checked_inputs()).toBe(0);
   });
 
   it("selects a sender when the row is clicked", async () => {
@@ -166,26 +165,25 @@ describe("SenderActionModal checkboxes", () => {
   it("lets a click on the checkbox input toggle it without the row", async () => {
     await render_modal();
     const [row] = sender_rows();
-    const input = row.querySelector("input")!;
+    const input = checkbox("first@example.com");
 
-    act(() => {
-      input.dispatchEvent(
-        new MouseEvent("click", { bubbles: true, cancelable: true }),
-      );
-    });
-
+    expect(row.contains(input)).toBe(false);
+    click(input);
+    expect(input.checked).toBe(true);
     expect(checked_inputs()).toBe(1);
   });
 
   it("selects every sender when the select-all checkbox square is clicked", async () => {
     await render_modal();
-    const footer = Array.from(document.querySelectorAll("button")).find(
-      (button) => button.textContent?.includes("common.select_all"),
+    const input = checkbox("common.select_all");
+    const square = input.closest("label")!.querySelector<HTMLElement>(
+      ".aster_checkbox_box",
     )!;
 
-    const event = click(footer.querySelector(".aster_checkbox_box")!);
-
-    expect(event.defaultPrevented).toBe(true);
+    click(square);
+    expect(input.indeterminate).toBe(false);
     expect(checked_inputs()).toBe(3);
+    click(square);
+    expect(checked_inputs()).toBe(0);
   });
 });
