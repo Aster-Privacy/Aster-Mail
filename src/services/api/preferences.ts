@@ -25,12 +25,12 @@ import type { SkinTone } from "@/config/emoji/skin_tones";
 import type { IcsSubscription } from "@/services/calendar/subscriptions";
 
 import { api_client } from "./client";
+
 import {
   get_tab_account_id,
   read_tab_account_binding,
   tab_shares_session_cookies,
 } from "@/lib/tab_account";
-
 import { HASH_ALG } from "@/services/crypto/constants";
 import {
   is_usable_identity_key,
@@ -40,7 +40,21 @@ import {
   account_data_write_key,
   retry_after_account_key_load,
 } from "@/services/crypto/account_data_writer";
-import { decrypt_account_context_with_fallback } from "@/services/crypto/legacy_keks";
+import {
+  has_revision,
+  open_record,
+  seal_record,
+} from "@/services/crypto/preference_record";
+import {
+  accept_preferences_snapshot,
+  accepted_preferences_version,
+  may_initialize_preferences,
+  requires_revision,
+} from "@/services/crypto/preference_checkpoint";
+import {
+  decrypt_account_context_with_fallback,
+  get_account_data_crypto_keys,
+} from "@/services/crypto/legacy_keks";
 import {
   floor_retired_bytes,
   floor_retired_preferences,
@@ -248,11 +262,7 @@ export interface UserPreferences {
   dyslexia_font: boolean;
   text_spacing: boolean;
   color_vision_mode:
-    | "none"
-    | "protanopia"
-    | "deuteranopia"
-    | "tritanopia"
-    | "achromatopsia";
+    "none" | "protanopia" | "deuteranopia" | "tritanopia" | "achromatopsia";
   external_link_warning_dismissed: boolean;
   unsubscribe_confirm_dismissed: boolean;
   notification_banner_dismissed: boolean;
@@ -409,6 +419,7 @@ interface GetPreferencesApiResponse {
 }
 
 interface SavePreferencesApiResponse {
+  preferences_version?: number;
   success: boolean;
 }
 
@@ -437,21 +448,44 @@ async function derive_preferences_key(
   );
 }
 
+function preference_account(): string | null {
+  return api_client.get_expected_user_id?.() ?? null;
+}
+
+function revision_writes(account: string | null): boolean {
+  return (
+    import.meta.env.VITE_PREFERENCE_REVISION === "true" ||
+    requires_revision(account)
+  );
+}
+
+function scoped_preference_keys(key: CryptoKey | null): CryptoKey[] {
+  return [
+    ...(key ? [key] : []),
+    ...get_account_data_crypto_keys(PREFERENCES_CONTEXT),
+  ];
+}
+
 async function encrypt_preferences(
   preferences: UserPreferences,
   vault: EncryptedVault,
+  account: string | null,
+  expected: number | undefined,
 ): Promise<{ encrypted: string; nonce: string }> {
+  const bound = revision_writes(account);
+
+  if (bound && expected === undefined)
+    throw new Error("Load preferences first");
   const key =
     (await account_data_write_key("astermail-preferences-v1")) ??
     (await derive_preferences_key(with_identity_key(vault)));
   const nonce = crypto.getRandomValues(new Uint8Array(12));
   const data = new TextEncoder().encode(JSON.stringify(preferences));
 
-  const encrypted = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv: nonce },
-    key,
-    data,
-  );
+  const encrypted =
+    bound && expected !== undefined
+      ? await seal_record(key, nonce, data, account, expected + 1)
+      : await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, data);
 
   return {
     encrypted: array_to_base64(encrypted),
@@ -463,6 +497,8 @@ async function decrypt_preferences(
   encrypted: string,
   nonce: string,
   vault: EncryptedVault,
+  account: string | null,
+  version: number | undefined,
 ): Promise<UserPreferences> {
   const key = is_usable_identity_key(vault.identity_key)
     ? await derive_preferences_key(vault)
@@ -474,15 +510,23 @@ async function decrypt_preferences(
 
   const opening = { retired: false };
   const decrypted = await retry_after_account_key_load(() =>
-    decrypt_account_context_with_fallback(
-      "astermail-preferences-v1",
-      key,
-      encrypted_data,
-      nonce_data,
-      () => {
-        opening.retired = true;
-      },
-    ),
+    has_revision(encrypted_data)
+      ? open_record(
+          scoped_preference_keys(key),
+          nonce_data,
+          encrypted_data,
+          account,
+          version,
+        )
+      : decrypt_account_context_with_fallback(
+          "astermail-preferences-v1",
+          key,
+          encrypted_data,
+          nonce_data,
+          () => {
+            opening.retired = true;
+          },
+        ),
   );
   const parsed = JSON.parse(new TextDecoder().decode(decrypted));
 
@@ -532,6 +576,7 @@ function is_preferences_object(bytes: Uint8Array): boolean {
 export async function convert_preferences_to_account_key(
   vault: EncryptedVault,
 ): Promise<PreferencesConversionResult> {
+  const account = preference_account();
   const write_key = await account_data_write_key(PREFERENCES_CONTEXT);
 
   if (!write_key) return "unavailable";
@@ -552,7 +597,8 @@ export async function convert_preferences_to_account_key(
   const { encrypted_preferences, preferences_nonce, preferences_version } =
     response.data;
 
-  if (!encrypted_preferences || !preferences_nonce) return "not_found";
+  if (!encrypted_preferences || !preferences_nonce)
+    return may_initialize_preferences(account) ? "not_found" : "failed";
   if (
     typeof preferences_version !== "number" ||
     !Number.isInteger(preferences_version) ||
@@ -571,31 +617,66 @@ export async function convert_preferences_to_account_key(
     return "failed";
   }
 
-  const already_converted = await crypto.subtle
-    .decrypt({ name: "AES-GCM", iv: stored_nonce }, write_key, ciphertext)
-    .then(
-      () => true,
-      () => false,
-    );
+  const bound = has_revision(ciphertext);
 
-  if (already_converted) return "already_converted";
+  if (!bound && requires_revision(account)) return "failed";
+  const already_converted = await (
+    bound
+      ? open_record(
+          [write_key],
+          stored_nonce,
+          ciphertext,
+          account,
+          preferences_version,
+        )
+      : crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: stored_nonce },
+          write_key,
+          ciphertext,
+        )
+  ).then(
+    () => true,
+    () => false,
+  );
+
+  if (already_converted)
+    return account === preference_account() &&
+      (await accept_preferences_snapshot(
+        account,
+        preferences_version,
+        encrypted_preferences,
+      ))
+      ? "already_converted"
+      : "failed";
 
   let plaintext: Uint8Array;
   const opening = { retired: false };
 
   try {
     plaintext = new Uint8Array(
-      await decrypt_account_context_with_fallback(
-        "astermail-preferences-v1",
-        is_usable_identity_key(vault.identity_key)
-          ? await derive_preferences_key(vault)
-          : null,
-        ciphertext,
-        stored_nonce,
-        () => {
-          opening.retired = true;
-        },
-      ),
+      bound
+        ? await open_record(
+            scoped_preference_keys(
+              is_usable_identity_key(vault.identity_key)
+                ? await derive_preferences_key(vault)
+                : null,
+            ),
+            stored_nonce,
+            ciphertext,
+            account,
+            preferences_version,
+          )
+        : await decrypt_account_context_with_fallback(
+            "astermail-preferences-v1",
+            is_usable_identity_key(vault.identity_key)
+              ? await derive_preferences_key(vault)
+              : null,
+            ciphertext,
+            stored_nonce,
+            () => {
+              opening.retired = true;
+            },
+          ),
     );
   } catch {
     return "failed";
@@ -615,24 +696,41 @@ export async function convert_preferences_to_account_key(
     if (!is_preferences_object(plaintext)) return "failed";
 
     const nonce = crypto.getRandomValues(new Uint8Array(12));
-    const sealed = new Uint8Array(
-      await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv: nonce },
-        write_key,
-        plaintext,
-      ),
-    );
+
+    if (
+      account !== preference_account() ||
+      !(await accept_preferences_snapshot(
+        account,
+        preferences_version,
+        encrypted_preferences,
+      ))
+    )
+      return "failed";
+    const bind = bound || revision_writes(account);
+    const next = preferences_version + 1;
+    const sealed = bind
+      ? await seal_record(write_key, nonce, plaintext, account, next)
+      : new Uint8Array(
+          await crypto.subtle.encrypt(
+            { name: "AES-GCM", iv: nonce },
+            write_key,
+            plaintext,
+          ),
+        );
     const reopened = new Uint8Array(
-      await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: nonce },
-        write_key,
-        sealed,
-      ),
+      bind
+        ? await open_record([write_key], nonce, sealed, account, next)
+        : await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: nonce },
+            write_key,
+            sealed,
+          ),
     );
 
     if (!equal_bytes(reopened, plaintext)) return "failed";
     reopened.fill(0);
 
+    if (account !== preference_account()) return "failed";
     const saved = await api_client.put<SavePreferencesApiResponse>(
       "/settings/v1/preferences",
       {
@@ -646,7 +744,15 @@ export async function convert_preferences_to_account_key(
       return "conflict";
     }
 
-    return !saved.error && saved.data?.success === true
+    return !saved.error &&
+      saved.data?.success === true &&
+      account === preference_account() &&
+      (!bind || saved.data.preferences_version === next) &&
+      (await accept_preferences_snapshot(
+        account,
+        saved.data.preferences_version,
+        array_to_base64(sealed),
+      ))
       ? "converted"
       : "failed";
   } catch {
@@ -1093,11 +1199,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
 };
 
 type GetPreferencesViaHttpResult =
-  | UserPreferences
-  | "not_found"
-  | "decrypt_failed"
-  | "unchanged"
-  | null;
+  UserPreferences | "not_found" | "decrypt_failed" | "unchanged" | null;
 
 export function preferences_blob_marker(
   encrypted: string,
@@ -1112,6 +1214,7 @@ async function get_preferences_via_http(
   unchanged_marker?: string | null,
   on_marker?: (marker: string) => void,
 ): Promise<GetPreferencesViaHttpResult> {
+  const account = preference_account();
   let response;
 
   try {
@@ -1127,10 +1230,12 @@ async function get_preferences_via_http(
     return null;
   }
 
-  const { encrypted_preferences, preferences_nonce } = response.data;
+  if (account !== preference_account()) return null;
+  const { encrypted_preferences, preferences_nonce, preferences_version } =
+    response.data;
 
   if (!encrypted_preferences || !preferences_nonce) {
-    return "not_found";
+    return may_initialize_preferences(account) ? "not_found" : null;
   }
 
   const marker = preferences_blob_marker(
@@ -1138,19 +1243,37 @@ async function get_preferences_via_http(
     preferences_nonce,
   );
 
-  if (unchanged_marker && unchanged_marker === marker) {
+  if (!account && unchanged_marker && unchanged_marker === marker) {
     return "unchanged";
   }
 
-  on_marker?.(marker);
-
   try {
-    return await decrypt_preferences(
+    const loaded = await decrypt_preferences(
       encrypted_preferences,
       preferences_nonce,
       vault,
+      account,
+      preferences_version,
     );
+
+    if (
+      !is_plain_object(loaded) ||
+      account !== preference_account() ||
+      !(await accept_preferences_snapshot(
+        account,
+        preferences_version,
+        encrypted_preferences,
+      ))
+    )
+      return null;
+    if (account !== preference_account()) return null;
+    if (unchanged_marker === marker) return "unchanged";
+    on_marker?.(marker);
+
+    return loaded;
   } catch {
+    if (!may_initialize_preferences(account)) return null;
+
     return "decrypt_failed";
   }
 }
@@ -1159,17 +1282,34 @@ async function save_preferences_via_http(
   preferences: UserPreferences,
   vault: EncryptedVault,
 ): Promise<string | null> {
-  const { encrypted, nonce } = await encrypt_preferences(preferences, vault);
+  const account = preference_account();
+  const payload = await prepare_preferences_payload(preferences, vault);
+
+  if (!payload || account !== preference_account()) return null;
+  const { encrypted, nonce, expected_version } = payload;
 
   const response = await api_client.put<SavePreferencesApiResponse>(
     "/settings/v1/preferences",
     {
       encrypted_preferences: encrypted,
       preferences_nonce: nonce,
+      expected_version,
     },
   );
 
   if (response.error || response.data?.success !== true) return null;
+
+  if (
+    account !== preference_account() ||
+    (revision_writes(account) &&
+      response.data.preferences_version !== (expected_version ?? 0) + 1) ||
+    !(await accept_preferences_snapshot(
+      account,
+      response.data.preferences_version,
+      encrypted,
+    ))
+  )
+    return null;
 
   return preferences_blob_marker(encrypted, nonce);
 }
@@ -1583,10 +1723,9 @@ export async function get_preferences(
     }
 
     if (needs_migration_save) {
-      const saved_marker = await save_preferences_via_http(
-        merged,
-        vault,
-      ).catch(() => null);
+      const saved_marker = await save_preferences_via_http(merged, vault).catch(
+        () => null,
+      );
 
       if (saved_marker && legacy_skin_tone) clear_legacy_skin_tone();
 
@@ -1682,11 +1821,29 @@ export function reconcile_preferences(
 export async function prepare_preferences_payload(
   preferences: UserPreferences,
   vault: EncryptedVault,
-): Promise<{ encrypted: string; nonce: string } | null> {
+): Promise<{
+  encrypted: string;
+  nonce: string;
+  expected_version?: number;
+  account_id?: string;
+} | null> {
   try {
-    const { encrypted, nonce } = await encrypt_preferences(preferences, vault);
+    const account = preference_account();
+    const expected_version =
+      accepted_preferences_version(account) ??
+      (revision_writes(account) && may_initialize_preferences(account)
+        ? 0
+        : undefined);
+    const sealed = await encrypt_preferences(
+      preferences,
+      vault,
+      account,
+      expected_version,
+    );
 
-    return { encrypted, nonce };
+    return account === preference_account()
+      ? { ...sealed, expected_version, account_id: account ?? undefined }
+      : null;
   } catch {
     return null;
   }
