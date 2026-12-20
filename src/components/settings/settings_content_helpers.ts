@@ -68,6 +68,7 @@ export interface SettingsTabAvailability {
   show_updates: boolean;
   is_family_plan: boolean;
   has_devices: boolean;
+  show_screener?: boolean;
 }
 
 export function is_settings_tab_available(
@@ -77,6 +78,7 @@ export function is_settings_tab_available(
   if (tab === "developer") return availability.show_developer;
   if (tab === "updates") return availability.show_updates;
   if (tab === "family") return availability.is_family_plan;
+  if (tab === "screener") return availability.show_screener === true;
   if (tab === "trusted_devices") return true;
 
   return true;

@@ -67,6 +67,10 @@ import {
 import { reveal_list_row } from "@/components/email/inbox/use_inbox_list_scroll";
 import { use_empty_folder_request } from "@/components/email/inbox/empty_folder_request";
 import { StorageBanner } from "@/components/email/inbox/inbox_storage_banner";
+import {
+  NewSendersBanner,
+  should_show_screener_banner,
+} from "@/components/screener/new_senders_banner";
 import { InboxListFooter } from "@/components/email/inbox/inbox_list_footer";
 import { TrashBanner } from "@/components/email/inbox/inbox_trash_banner";
 import { is_outgoing_view } from "@/hooks/email_list_helpers";
@@ -624,6 +628,25 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
         storage_total_bytes={mail_stats.storage_total_bytes}
         storage_used_bytes={mail_stats.storage_used_bytes}
       />
+
+      {should_show_screener_banner({
+        view: current_view,
+        categories_enabled: categories.enabled,
+        active_category: categories.active_category,
+        full_viewer_open: show_full_email_viewer,
+        selection_mode:
+          selection.select_all_mode || selection.selected_count > 0,
+      }) && (
+        <NewSendersBanner
+          on_review={() =>
+            window.dispatchEvent(
+              new CustomEvent("astermail:navigate", {
+                detail: "/new-senders",
+              }),
+            )
+          }
+        />
+      )}
 
       {(current_view === "trash" || current_view === "spam") &&
         (() => {

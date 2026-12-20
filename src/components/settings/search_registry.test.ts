@@ -77,6 +77,14 @@ describe("settings search registry", () => {
       return resolve_nav_target(entry?.section ?? "");
     };
 
+    expect(target_of("Hold mail from new senders")).toEqual({
+      section: "mail_rules",
+      tab: "screener",
+    });
+    expect(target_of("Your decisions")).toEqual({
+      section: "mail_rules",
+      tab: "screener",
+    });
     expect(target_of("Allowlist")).toEqual({
       section: "mail_rules",
       tab: "allowlist",
@@ -125,6 +133,20 @@ describe("settings search registry", () => {
     expect(is_settings_tab_available(undefined, none)).toBe(true);
     expect(
       is_settings_tab_available("family", { ...none, is_family_plan: true }),
+    ).toBe(true);
+  });
+
+  it("shows screener results only when the server supports it", () => {
+    const none = {
+      show_developer: false,
+      show_updates: false,
+      is_family_plan: false,
+      has_devices: false,
+    };
+
+    expect(is_settings_tab_available("screener", none)).toBe(false);
+    expect(
+      is_settings_tab_available("screener", { ...none, show_screener: true }),
     ).toBe(true);
   });
 });

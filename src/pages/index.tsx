@@ -83,6 +83,11 @@ const SubscriptionsContent = lazy_preloadable(() =>
     default: m.SubscriptionsContent,
   })),
 );
+const NewSendersContent = lazy_preloadable(() =>
+  import("@/components/screener/new_senders_content").then((m) => ({
+    default: m.NewSendersContent,
+  })),
+);
 const SearchResultsPage = lazy_preloadable(() =>
   import("@/components/search/search_results_page").then((m) => ({
     default: m.SearchResultsPage,
@@ -376,7 +381,8 @@ export default function IndexPage() {
     if (
       state.is_settings_route ||
       pathname === "/contacts" ||
-      pathname === "/subscriptions"
+      pathname === "/subscriptions" ||
+      pathname === "/new-senders"
     ) {
       set_is_quick_settings_open(false);
     }
@@ -434,7 +440,8 @@ export default function IndexPage() {
   const has_message_list =
     !state.is_settings_route &&
     pathname !== "/contacts" &&
-    pathname !== "/subscriptions";
+    pathname !== "/subscriptions" &&
+    pathname !== "/new-senders";
   const can_show_message =
     is_mobile ||
     (!state.is_settings_route && (state.use_popup_mode || has_message_list));
@@ -587,6 +594,12 @@ export default function IndexPage() {
                           />
                         </Suspense>
                       </UpgradeGate>
+                    ) : state.location.pathname === "/new-senders" ? (
+                      <Suspense fallback={<SettingsFallback />}>
+                        <NewSendersContent
+                          on_mobile_menu_toggle={state.toggle_mobile_sidebar}
+                        />
+                      </Suspense>
                     ) : state.location.pathname === "/contacts" ? (
                       <Suspense fallback={<SettingsFallback />}>
                         <ContactsContent

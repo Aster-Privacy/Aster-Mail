@@ -95,6 +95,7 @@ import {
 import { ignore_error } from "@/lib/ignore_error";
 import { is_onion_host } from "@/lib/onion_host";
 import { is_desktop_runtime } from "@/services/updates/updater";
+import { use_screener } from "@/stores/screener_store";
 
 export type { SettingsSection } from "./settings_content_helpers";
 
@@ -521,6 +522,8 @@ export function use_settings_content(props: SettingsContentProps) {
     [flat_nav_items],
   );
 
+  const show_screener = use_screener().availability === "available";
+
   const is_search_entry_available = useCallback(
     (entry: SearchEntry) => {
       const target = resolve_nav_target(entry.section);
@@ -532,9 +535,10 @@ export function use_settings_content(props: SettingsContentProps) {
         show_updates: is_desktop_runtime(),
         is_family_plan,
         has_devices,
+        show_screener,
       });
     },
-    [nav_labels, dev_mode_enabled, is_family_plan, has_devices],
+    [nav_labels, dev_mode_enabled, is_family_plan, has_devices, show_screener],
   );
 
   const search_section_label = useCallback(

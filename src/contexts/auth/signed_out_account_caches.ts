@@ -35,6 +35,7 @@ import { purge_favicon_cache } from "@/lib/favicon_cache_db";
 import { clear_remote_image_cache } from "@/lib/remote_image_cache";
 import { delete_account_storage } from "@/services/crypto/storage_key_names";
 import { forget_external_account_problems } from "@/stores/external_account_health_store";
+import { reset_screener_store } from "@/stores/screener_store";
 import { clear_desktop_notifications } from "@/services/notification_service";
 
 function run_clearer(clear: () => void): void {
@@ -65,6 +66,7 @@ export async function clear_signed_out_account_caches(
   run_clearer(() => release_engines());
   run_clearer(() => clear_icon_cache());
   run_clearer(() => forget_external_account_problems());
+  run_clearer(() => reset_screener_store());
   run_clearer(() => void clear_desktop_notifications());
 
   if (account_id) {
