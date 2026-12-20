@@ -226,7 +226,7 @@ describe("confirm_single_archive undo scope", () => {
           },
         ],
       },
-    });
+    } as unknown as Awaited<ReturnType<typeof mail_api.get_thread_messages>>);
     mount({
       id: "m_new",
       thread_token: "thread-1",
