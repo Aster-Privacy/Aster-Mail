@@ -101,16 +101,16 @@ function index_key_for(uid: string | null): string {
 }
 
 async function add_conversation_to_index(
-  storage_key: CryptoKey,
+  _storage_key: CryptoKey,
   uid: string | null,
   conversation_id: string,
 ): Promise<void> {
   const key = index_key_for(uid);
-  const index = (await encrypted_get<string[]>(key, storage_key)) || [];
+  const index = (await encrypted_get<string[]>(key)) || [];
 
   if (!index.includes(conversation_id)) {
     index.push(conversation_id);
-    await encrypted_set(key, index, storage_key);
+    await encrypted_set(key, index);
   }
 }
 
@@ -259,7 +259,7 @@ export async function prune_ratchet_archives(): Promise<void> {
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
   const index =
-    (await encrypted_get<string[]>(index_key_for(uid), storage_key)) || [];
+    (await encrypted_get<string[]>(index_key_for(uid))) || [];
 
   for (const conversation_id of index) {
     await prune_archive(storage_key, uid, conversation_id);
@@ -347,7 +347,7 @@ export async function load_ratchet_state(
 export async function delete_ratchet_state(
   conversation_id: string,
 ): Promise<void> {
-  const storage_key = await get_storage_encryption_key();
+  await get_storage_encryption_key();
   const uid = await current_account_uid();
 
   await scoped_delete(RATCHET_STATE_PREFIX, uid, conversation_id, {
@@ -356,20 +356,20 @@ export async function delete_ratchet_state(
   await scoped_delete(RATCHET_STATE_PREFIX, uid, archive_name(conversation_id));
 
   const index_key = index_key_for(uid);
-  const index = (await encrypted_get<string[]>(index_key, storage_key)) || [];
+  const index = (await encrypted_get<string[]>(index_key)) || [];
   const filtered = index.filter((id) => id !== conversation_id);
 
   if (filtered.length === 0) {
     await encrypted_delete(index_key);
   } else {
-    await encrypted_set(index_key, filtered, storage_key);
+    await encrypted_set(index_key, filtered);
   }
 }
 
 export async function read_ratchet_index(): Promise<string[]> {
-  const storage_key = await get_storage_encryption_key();
+  await get_storage_encryption_key();
   const uid = await current_account_uid();
-  const index = await encrypted_get<string[]>(index_key_for(uid), storage_key);
+  const index = await encrypted_get<string[]>(index_key_for(uid));
 
   return index || [];
 }
@@ -379,9 +379,9 @@ export async function list_ratchet_conversations(): Promise<string[]> {
 }
 
 async function clear_unscoped_ratchet_states(): Promise<void> {
-  const storage_key = await get_storage_encryption_key();
+  await get_storage_encryption_key();
   const index =
-    (await encrypted_get<string[]>(RATCHET_INDEX_KEY, storage_key)) || [];
+    (await encrypted_get<string[]>(RATCHET_INDEX_KEY)) || [];
 
   for (const conversation_id of index) {
     await scoped_delete(RATCHET_STATE_PREFIX, null, conversation_id);

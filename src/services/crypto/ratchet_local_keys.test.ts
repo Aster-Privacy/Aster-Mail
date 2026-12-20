@@ -22,7 +22,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
-  keys: [] as CryptoKey[],
+  write_epochs: [] as unknown[],
 }));
 
 vi.mock("./encrypted_storage", async () => ({
@@ -33,8 +33,8 @@ vi.mock("./encrypted_storage", async () => ({
     h.store.has(key) ? h.store.get(key) : null,
   ),
   encrypted_set: vi.fn(
-    async (key: string, value: unknown, storage_key: CryptoKey) => {
-      h.keys.push(storage_key);
+    async (key: string, value: unknown, since?: number) => {
+      h.write_epochs.push(since);
       h.store.set(key, value);
     },
   ),
@@ -64,24 +64,28 @@ import type { DoubleRatchet } from "./double_ratchet";
 describe("local ratchet storage keys", () => {
   beforeEach(() => {
     h.store.clear();
-    h.keys = [];
+    h.write_epochs = [];
   });
 
-  it("keeps the plaintext cache key inside the browser", async () => {
+  it("writes the plaintext cache without passing key material", async () => {
     await set_cached_ratchet_plaintext("message-1", "hello");
 
-    expect(h.keys.length).toBeGreaterThan(0);
-    expect(h.keys.every((key) => key.extractable === false)).toBe(true);
+    expect(h.write_epochs.length).toBeGreaterThan(0);
+    for (const epoch of h.write_epochs) {
+      expect(epoch === undefined || Number.isSafeInteger(epoch)).toBe(true);
+    }
   });
 
-  it("keeps the ratchet state key inside the browser", async () => {
+  it("writes ratchet state without passing key material", async () => {
     const ratchet = {
       serialize: async () => ({ conversation_id: "conv-1", state: {} }),
     } as unknown as DoubleRatchet;
 
     await save_ratchet_state(ratchet);
 
-    expect(h.keys.length).toBeGreaterThan(0);
-    expect(h.keys.every((key) => key.extractable === false)).toBe(true);
+    expect(h.write_epochs.length).toBeGreaterThan(0);
+    for (const epoch of h.write_epochs) {
+      expect(epoch === undefined || Number.isSafeInteger(epoch)).toBe(true);
+    }
   });
 });

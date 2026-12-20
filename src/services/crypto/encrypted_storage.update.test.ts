@@ -40,7 +40,6 @@ Object.assign(globalThis.indexedDB, {
   deleteDatabase: database.factory.deleteDatabase,
 });
 
-const master = {} as CryptoKey;
 
 describe("encrypted_update", () => {
   beforeEach(async () => {
@@ -48,7 +47,7 @@ describe("encrypted_update", () => {
   });
 
   it("applies overlapping updates one after another without losing either", async () => {
-    await encrypted_set("counter", { count: 0 }, master);
+    await encrypted_set("counter", { count: 0 });
 
     const seen: number[] = [];
     const bump = (current: { count: number } | null) => {
@@ -60,16 +59,16 @@ describe("encrypted_update", () => {
     };
 
     await Promise.all([
-      encrypted_update("counter", bump, master),
-      encrypted_update("counter", bump, master),
+      encrypted_update("counter", bump),
+      encrypted_update("counter", bump),
     ]);
 
-    expect(await encrypted_get("counter", master)).toEqual({ count: 2 });
+    expect(await encrypted_get("counter")).toEqual({ count: 2 });
     expect(seen).toContain(1);
   });
 
   it("does not write when the build step refuses", async () => {
-    await encrypted_set("guarded", { value: "kept" }, master);
+    await encrypted_set("guarded", { value: "kept" });
 
     await expect(
       encrypted_update(
@@ -77,20 +76,18 @@ describe("encrypted_update", () => {
         () => {
           throw new Error("refused");
         },
-        master,
       ),
     ).rejects.toThrow("refused");
 
-    expect(await encrypted_get("guarded", master)).toEqual({ value: "kept" });
+    expect(await encrypted_get("guarded")).toEqual({ value: "kept" });
   });
 
   it("creates an entry that was absent", async () => {
     await encrypted_update(
       "fresh",
       (current: unknown) => ({ was_absent: current === null }),
-      master,
     );
 
-    expect(await encrypted_get("fresh", master)).toEqual({ was_absent: true });
+    expect(await encrypted_get("fresh")).toEqual({ was_absent: true });
   });
 });

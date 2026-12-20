@@ -57,28 +57,28 @@ afterEach(() => {
 });
 
 describe("sign-in after a recovery on another app", () => {
-  it("accepts a recovered vault below the pin when the server reports a new recovery", () => {
+  it("refuses a recovered vault below the pin when the server reports a new recovery", () => {
     pinned_browser(40);
     const notify = vi.fn();
 
     expect(() =>
       refuse_rolled_back_vault_with_notice(USER_ID, at(25), notify, 41),
-    ).not.toThrow();
-    expect(notify).not.toHaveBeenCalled();
-    expect(read_vault_generation_pin(USER_ID)).toBe(25);
-    expect(is_rolled_back_vault(USER_ID, at(25))).toBe(false);
+    ).toThrow(VaultRolledBackError);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(read_vault_generation_pin(USER_ID)).toBe(40);
+    expect(is_rolled_back_vault(USER_ID, at(25))).toBe(true);
     expect(is_rolled_back_vault(USER_ID, at(24))).toBe(true);
   });
 
-  it("accepts a recovered vault that carries no generation", () => {
+  it("refuses a recovered vault that carries no generation", () => {
     pinned_browser(40);
     const notify = vi.fn();
 
     expect(() =>
       refuse_rolled_back_vault_with_notice(USER_ID, at(undefined), notify, 3),
-    ).not.toThrow();
-    expect(notify).not.toHaveBeenCalled();
-    expect(is_rolled_back_vault(USER_ID, at(undefined))).toBe(false);
+    ).toThrow(VaultRolledBackError);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(is_rolled_back_vault(USER_ID, at(undefined))).toBe(true);
   });
 
   it("still refuses an older vault when the server reports no recovery", () => {
@@ -98,14 +98,14 @@ describe("sign-in after a recovery on another app", () => {
 
   it("refuses a second older vault under a recovery it already accepted", () => {
     pinned_browser(40);
-    refuse_rolled_back_vault_with_notice(USER_ID, at(25), vi.fn(), 41);
+    refuse_rolled_back_vault_with_notice(USER_ID, at(40), vi.fn(), 41);
     const notify = vi.fn();
 
     expect(() =>
       refuse_rolled_back_vault_with_notice(USER_ID, at(10), notify, 41),
     ).toThrow(VaultRolledBackError);
     expect(notify).toHaveBeenCalledTimes(1);
-    expect(read_vault_generation_pin(USER_ID)).toBe(25);
+    expect(read_vault_generation_pin(USER_ID)).toBe(40);
   });
 
   it("refuses an older vault under a recovery seen before the pin moved", () => {
@@ -120,27 +120,27 @@ describe("sign-in after a recovery on another app", () => {
     expect(notify).toHaveBeenCalledTimes(1);
   });
 
-  it("takes the server vault when the pin predates the first recovery report", () => {
+  it("refuses an older server vault when the pin predates the first recovery report", () => {
     pinned_browser(40);
     const notify = vi.fn();
 
     expect(() =>
       refuse_rolled_back_vault_with_notice(USER_ID, at(25), notify, 0),
-    ).not.toThrow();
-    expect(notify).not.toHaveBeenCalled();
-    expect(read_vault_generation_pin(USER_ID)).toBe(25);
+    ).toThrow(VaultRolledBackError);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(read_vault_generation_pin(USER_ID)).toBe(40);
   });
 
   it("refuses an older vault after the first recovery report", () => {
     pinned_browser(40);
-    refuse_rolled_back_vault_with_notice(USER_ID, at(25), vi.fn(), 0);
+    refuse_rolled_back_vault_with_notice(USER_ID, at(40), vi.fn(), 0);
     const notify = vi.fn();
 
     expect(() =>
       refuse_rolled_back_vault_with_notice(USER_ID, at(10), notify, 0),
     ).toThrow(VaultRolledBackError);
     expect(notify).toHaveBeenCalledTimes(1);
-    expect(read_vault_generation_pin(USER_ID)).toBe(25);
+    expect(read_vault_generation_pin(USER_ID)).toBe(40);
   });
 
   it("refuses an older vault when the first report came before the pin moved", () => {
@@ -198,7 +198,7 @@ describe("sign-in after a recovery on another app", () => {
     expect(read_vault_generation_pin(USER_ID)).toBe(40);
   });
 
-  it("takes a later recovery after a sign-in lowers an oversized report", () => {
+  it("keeps the pin when recovery reports change", () => {
     pinned_browser(40);
     refuse_rolled_back_vault_with_notice(USER_ID, at(40), vi.fn(), 2 ** 39);
     const lowered = vi.fn();
@@ -213,9 +213,9 @@ describe("sign-in after a recovery on another app", () => {
 
     expect(() =>
       refuse_rolled_back_vault_with_notice(USER_ID, at(25), notify, 6),
-    ).not.toThrow();
-    expect(notify).not.toHaveBeenCalled();
-    expect(read_vault_generation_pin(USER_ID)).toBe(25);
+    ).toThrow(VaultRolledBackError);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(read_vault_generation_pin(USER_ID)).toBe(40);
   });
 
   it("does not lower the report from a vault refresh", () => {

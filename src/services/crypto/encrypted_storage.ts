@@ -306,7 +306,6 @@ async function open_entry<T>(
 export async function encrypted_set(
   key: string,
   value: unknown,
-  _storage_key: CryptoKey,
   since: number = account_write_epoch(),
 ): Promise<void> {
   const entry = await seal_entry(key, value);
@@ -321,7 +320,6 @@ export async function encrypted_set(
 export async function encrypted_set_plaintext(
   key: string,
   plaintext: Uint8Array,
-  _storage_key: CryptoKey,
   since: number = account_write_epoch(),
 ): Promise<void> {
   try {
@@ -359,7 +357,6 @@ function put_entry(
 
 export async function encrypted_get<T>(
   key: string,
-  _storage_key: CryptoKey,
 ): Promise<T | null> {
   const db_entry = await read_raw_entry(key);
 
@@ -395,7 +392,6 @@ type MoveStep = EncryptedMoveOutcome | "changed";
 export async function encrypted_move(
   from_key: string,
   to_key: string,
-  _storage_key: CryptoKey,
   since: number = account_write_epoch(),
 ): Promise<EncryptedMoveOutcome> {
   if (from_key === to_key) return "kept_existing";
@@ -469,7 +465,6 @@ export async function encrypted_move(
 export async function encrypted_set_if_absent(
   key: string,
   value: unknown,
-  _storage_key: CryptoKey,
   since: number = account_write_epoch(),
 ): Promise<boolean> {
   const db = await open_database();
@@ -661,7 +656,6 @@ export class EncryptedUpdateContentionError extends Error {
 export async function encrypted_update<T>(
   key: string,
   build: (current: T | null) => unknown,
-  _storage_key: CryptoKey,
   since: number = account_write_epoch(),
 ): Promise<void> {
   for (let attempt = 0; attempt < MAX_UPDATE_ATTEMPTS; attempt++) {

@@ -485,7 +485,7 @@ function run_account_key_load(
 ): void {
   import("./account_key_loader")
     .then(({ load_account_keys_for_session }) =>
-      load_account_keys_for_session(vault, passphrase),
+      load_account_keys_for_session(vault, passphrase, vault_owner_id),
     )
     .then(() => {
       if (sequence === account_key_load_sequence) settle_account_key_load();

@@ -360,7 +360,7 @@ async function decrypt_message_verified_with_private_key(
   ciphertext: string,
   secret_key_obj: PrivateKey,
   verification_keys?: string[],
-  accept_recertified_keys: boolean = false,
+  _accept_recertified_keys: boolean = false,
 ): Promise<decrypted_message_result> {
   const parsed_verification_keys =
     await parse_verification_keys(verification_keys);
@@ -373,9 +373,6 @@ async function decrypt_message_verified_with_private_key(
         parsed_verification_keys.length > 0
           ? parsed_verification_keys
           : undefined,
-      config: accept_recertified_keys
-        ? { allowInsecureVerificationWithReformattedKeys: true }
-        : undefined,
     }),
   );
 

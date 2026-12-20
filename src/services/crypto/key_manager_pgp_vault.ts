@@ -147,7 +147,7 @@ async function open_vault_bytes(
   passphrase: Uint8Array,
   iterations_hint?: VaultKdfIterations,
   own_vault = true,
-  admit_unbound = false,
+  _admit_unbound = false,
 ): Promise<ArrayBuffer> {
   const combined = base64_to_array(encrypted_vault);
   const nonce = base64_to_array(vault_nonce);
@@ -157,7 +157,7 @@ async function open_vault_bytes(
   const salt = combined.slice(0, 16);
   const ciphertext = combined.slice(16);
   const refuse_unbound =
-    own_vault && !admit_unbound && own_vault_open_refuses_unbound();
+    own_vault && own_vault_open_refuses_unbound();
   let last_error: unknown;
 
   for (const iterations of vault_kdf_attempt_order(

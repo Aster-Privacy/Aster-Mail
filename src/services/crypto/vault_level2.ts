@@ -209,7 +209,7 @@ export function get_level2_admission_generation(): number {
 export async function request_level2_admission(
   api: AdmissionApi,
 ): Promise<Level2Admission> {
-  if (admission !== "unknown") return admission;
+  if (admission === "admitted") return admission;
   if (admission_request) return admission_request;
 
   const generation = admission_generation;
@@ -220,11 +220,7 @@ export async function request_level2_admission(
 
       if (generation !== admission_generation) return "unknown";
 
-      if (status && !status.level2_admitted) {
-        admission = "refused";
-
-        return admission;
-      }
+      if (status && !status.level2_admitted) return admission;
 
       const response = await api.post<{ level2_admitted?: boolean }>(
         ENVELOPE_V2_ADMISSION_PATH,
@@ -234,7 +230,7 @@ export async function request_level2_admission(
 
       if (!response.error && response.data?.level2_admitted === true) {
         admission = "admitted";
-      } else if (is_level2_refusal(response)) {
+      } else if (is_level2_refusal(response) && admission !== "admitted") {
         admission = "refused";
       }
 
@@ -346,7 +342,7 @@ export function note_vault_written(
   iterations: VaultKdfIterations,
 ): void {
   record_vault_kdf_iterations(sealed.encrypted_vault, iterations);
-  note_current_vault_iterations(iterations);
+  note_opened_vault_iterations(iterations);
 }
 
 export function reset_level2_admission(): void {

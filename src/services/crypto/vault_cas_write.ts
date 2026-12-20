@@ -50,7 +50,6 @@ import {
 } from "./account_write_gate";
 import {
   accept_recovered_vault,
-  server_reports_new_recovery,
   apply_generation_markers,
   is_rolled_back_vault,
   next_vault_generation,
@@ -579,7 +578,6 @@ export async function fetch_server_vault_snapshot(): Promise<ServerVaultSnapshot
 async function open_snapshot(
   snapshot: { encrypted_vault: string; vault_nonce: string },
   passphrase: string,
-  admit_unbound = false,
 ): Promise<EncryptedVault | null> {
   try {
     return await decrypt_vault(
@@ -588,7 +586,6 @@ async function open_snapshot(
       passphrase,
       undefined,
       true,
-      admit_unbound,
     );
   } catch {
     return null;
@@ -718,10 +715,9 @@ async function write_once(
     fetched.kind === "ok"
       ? fetched.snapshot.vault_recovered_write_count
       : undefined;
-  const new_recovery = server_reports_new_recovery(user_id, reported_recovery);
 
   if (fetched.kind === "ok") {
-    server = await open_snapshot(fetched.snapshot, passphrase, new_recovery);
+    server = await open_snapshot(fetched.snapshot, passphrase);
     if (!server) return { status: "failed", error: "vault_unreadable" };
   }
 
@@ -730,19 +726,17 @@ async function write_once(
   if (refused_before_markers) return refused_before_markers;
 
   if (server) {
-    const recovered = accept_recovered_vault(
+    accept_recovered_vault(
       user_id,
       server,
       reported_recovery,
     );
 
-    if (!recovered && is_rolled_back_vault(user_id, server)) {
+    if (is_rolled_back_vault(user_id, server)) {
       return { status: "failed", error: VAULT_ROLLED_BACK };
     }
 
-    if (recovered || new_recovery) {
-      hold_vault_open_floor(user_id, { recovered: true });
-    }
+    hold_vault_open_floor(user_id);
   }
 
   if (
