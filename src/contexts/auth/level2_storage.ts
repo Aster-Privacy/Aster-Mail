@@ -87,12 +87,11 @@ export function create_level2_storage(
       .request_admission(user_id)
       .then((admission) => {
         if (!is_current(user_id, run_id)) return;
-        if (admission === "unknown") {
+        if (admission !== "admitted") {
           owner = null;
 
           return;
         }
-        if (admission !== "admitted") return;
 
         deps.start_rekey(user_id);
         deps

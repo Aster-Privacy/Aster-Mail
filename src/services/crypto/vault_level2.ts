@@ -216,11 +216,9 @@ export async function request_level2_admission(
   const run = async (): Promise<Level2Admission> => {
     try {
       const get = api.get?.bind(api);
-      const status = get ? await fetch_storage_rekey_status({ get }) : null;
+      if (get) await fetch_storage_rekey_status({ get });
 
       if (generation !== admission_generation) return "unknown";
-
-      if (status && !status.level2_admitted) return admission;
 
       const response = await api.post<{ level2_admitted?: boolean }>(
         ENVELOPE_V2_ADMISSION_PATH,

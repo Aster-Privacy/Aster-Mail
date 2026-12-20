@@ -184,18 +184,21 @@ describe("level 2 storage controller", () => {
     expect(h.deps.start_rekey).toHaveBeenCalledTimes(1);
   });
 
-  it("does not start the rekey when admission is refused", async () => {
+  it("waits for a fresh admission after a refusal", async () => {
     const h = make_harness();
     const controller = create_level2_storage(h.deps);
 
     controller.ensure("user-1");
     h.answer("refused");
     await settle();
+    expect(h.deps.start_rekey).not.toHaveBeenCalled();
     controller.ensure("user-1");
+    h.answer("admitted");
     await settle();
 
-    expect(h.deps.start_rekey).not.toHaveBeenCalled();
-    expect(h.deps.request_admission).toHaveBeenCalledTimes(1);
+    expect(h.deps.start_rekey).toHaveBeenCalledTimes(1);
+    expect(h.deps.run_work_factor).toHaveBeenCalledTimes(1);
+    expect(h.deps.request_admission).toHaveBeenCalledTimes(2);
   });
 
   it("restarts the rekey when a same-owner store changes the data key", async () => {

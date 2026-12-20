@@ -104,16 +104,22 @@ describe("storage rekey status", () => {
 });
 
 describe("level 2 admission with a status answer", () => {
-  it("does not post when the status says not admitted", async () => {
+  it("checks admission even when the cached status says not admitted", async () => {
     const get = vi.fn().mockResolvedValue({
       data: { may_start: false, level2_admitted: false },
     });
-    const post = vi.fn();
+    const post = vi
+      .fn()
+      .mockResolvedValueOnce({
+        status: 409,
+        server_code: "VAULT_LEVEL2_NOT_ADMITTED",
+      })
+      .mockResolvedValueOnce({ data: { level2_admitted: true } });
 
-    expect(await request_level2_admission({ get, post })).toBe("unknown");
-    expect(await request_level2_admission({ get, post })).toBe("unknown");
-    expect(get_level2_admission()).toBe("unknown");
-    expect(post).not.toHaveBeenCalled();
+    expect(await request_level2_admission({ get, post })).toBe("refused");
+    expect(await request_level2_admission({ get, post })).toBe("admitted");
+    expect(get_level2_admission()).toBe("admitted");
+    expect(post).toHaveBeenCalledTimes(2);
     expect(get).toHaveBeenCalledTimes(1);
   });
 
