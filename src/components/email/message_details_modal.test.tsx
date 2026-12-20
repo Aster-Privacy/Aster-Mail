@@ -543,11 +543,11 @@ describe("MessageDetailsModal popovers", () => {
 
     return el;
   };
-  const press = (el: HTMLElement) => {
+  const press = async (el: HTMLElement) => {
     const target = hit_target(el);
     const init = { bubbles: true, cancelable: true, button: 0 };
 
-    act(() => {
+    await act(async () => {
       target.dispatchEvent(
         new PointerEvent("pointerdown", { ...init, pointerType: "mouse" }),
       );
@@ -557,10 +557,11 @@ describe("MessageDetailsModal popovers", () => {
       );
       target.dispatchEvent(new MouseEvent("mouseup", init));
       target.dispatchEvent(new MouseEvent("click", init));
+      await Promise.resolve();
     });
   };
   const open = async (trigger: HTMLElement) => {
-    press(trigger);
+    await press(trigger);
     await settle();
     expect(open_cards()).toBe(1);
   };
@@ -569,7 +570,7 @@ describe("MessageDetailsModal popovers", () => {
     render(RESULTS);
     await open(pill("spf"));
 
-    press(document.querySelector<HTMLElement>("h4")!);
+    await press(document.querySelector<HTMLElement>("h4")!);
 
     expect(open_cards()).toBe(0);
   });
@@ -578,16 +579,30 @@ describe("MessageDetailsModal popovers", () => {
     render(RESULTS);
     await open(help());
 
-    press(document.querySelector<HTMLElement>("h4")!);
+    await press(document.querySelector<HTMLElement>("h4")!);
 
     expect(open_cards()).toBe(0);
+  });
+
+  it("keeps a card open when pressing its contents", async () => {
+    render(RESULTS);
+    await open(pill("spf"));
+
+    await press(
+      document.querySelector<HTMLElement>(
+        "[data-radix-popper-content-wrapper] p",
+      )!,
+    );
+
+    expect(open_cards()).toBe(1);
+    expect(pill("spf").getAttribute("aria-expanded")).toBe("true");
   });
 
   it("never leaves two cards open", async () => {
     render(RESULTS);
     await open(pill("spf"));
 
-    press(pill("dkim"));
+    await press(pill("dkim"));
     await settle();
 
     expect(pill("spf").getAttribute("aria-expanded")).toBe("false");
@@ -598,7 +613,7 @@ describe("MessageDetailsModal popovers", () => {
     render(RESULTS);
     await open(pill("spf"));
 
-    press(pill("spf"));
+    await press(pill("spf"));
 
     expect(open_cards()).toBe(0);
   });
