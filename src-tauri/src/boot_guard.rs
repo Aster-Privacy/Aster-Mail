@@ -836,6 +836,17 @@ struct WatchdogClock {
 }
 
 impl WatchdogClock {
+    #[cfg(target_os = "linux")]
+    fn retry_local_start(&self, state: &BootState, on_screen: bool) -> bool {
+        on_screen
+            && self.on_screen == BOOT_TIMEOUT / 2
+            && !self.reloaded
+            && state.setup_finished()
+            && !state.started_hidden()
+            && !state.script_ran()
+            && !state.painted()
+    }
+
     fn step(&mut self, usable: bool, on_screen: bool, can_reload: bool) -> WatchdogStep {
         if usable {
             return WatchdogStep::Healthy;
@@ -936,7 +947,13 @@ pub fn spawn_watchdog(app: tauri::AppHandle) {
                     std::thread::sleep(POLL_INTERVAL);
                 }
                 WatchdogStep::Failed => break,
-                WatchdogStep::Wait => std::thread::sleep(POLL_INTERVAL),
+                WatchdogStep::Wait => {
+                    #[cfg(target_os = "linux")]
+                    if clock.retry_local_start(&state, on_screen) {
+                        crate::webview_recovery::retry_local_start(&app);
+                    }
+                    std::thread::sleep(POLL_INTERVAL);
+                }
             }
         }
 
@@ -1061,6 +1078,44 @@ mod tests {
 
     fn polls_until_timeout() -> usize {
         (BOOT_TIMEOUT.as_millis() / POLL_INTERVAL.as_millis()) as usize
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn visible_linux_start_retries_once_within_the_original_timeout() {
+        let state = BootState::new();
+        state.advance_stage(SetupStage::Finished);
+        let mut clock = WatchdogClock::default();
+        let mut retries = Vec::new();
+        for tick in 1..polls_until_timeout() {
+            assert_eq!(clock.step(false, true, false), WatchdogStep::Wait);
+            if clock.retry_local_start(&state, true) {
+                retries.push(tick);
+            }
+            assert_eq!(clock.step(false, false, false), WatchdogStep::Wait);
+            assert!(!clock.retry_local_start(&state, false));
+        }
+        assert_eq!(retries, [polls_until_timeout() / 2]);
+        assert_eq!(clock.step(false, true, false), WatchdogStep::Failed);
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn linux_retry_skips_hidden_windows_and_completed_starts() {
+        let clock = WatchdogClock {
+            on_screen: BOOT_TIMEOUT / 2,
+            reloaded: false,
+        };
+        let state = BootState::new();
+        assert!(!clock.retry_local_start(&state, true));
+        state.advance_stage(SetupStage::Finished);
+        assert!(clock.retry_local_start(&state, true));
+        state.mark_started_hidden();
+        assert!(!clock.retry_local_start(&state, true));
+        let ready = BootState::new();
+        ready.advance_stage(SetupStage::Finished);
+        ready.script_ran.store(true, Ordering::SeqCst);
+        assert!(!clock.retry_local_start(&ready, true));
     }
 
     #[test]

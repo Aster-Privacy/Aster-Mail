@@ -69,9 +69,48 @@ pub fn should_reload(reason: &WebProcessTerminationReason) -> bool {
     !matches!(reason, WebProcessTerminationReason::TerminatedByApi)
 }
 
+#[cfg(target_os = "linux")]
+fn local_start_allowed(uri: Option<&str>, script_ran: bool, painted: bool) -> bool {
+    !script_ran
+        && !painted
+        && matches!(uri, Some("tauri://localhost" | "tauri://localhost/"))
+}
+
+#[cfg(target_os = "linux")]
+pub fn retry_local_start(app: &tauri::AppHandle) {
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let app = app.clone();
+    let result = window.with_webview(move |platform| {
+        let state = app.state::<crate::boot_guard::BootState>();
+        let view = platform.inner();
+        if local_start_allowed(view.uri().as_deref(), state.script_ran(), state.painted()) {
+            crate::boot_guard::log_line("startup: retrying the local page");
+            view.load_uri("tauri://localhost/");
+        }
+    });
+    if result.is_err() {
+        crate::boot_guard::log_line("startup: could not schedule the local page retry");
+    }
+}
+
 pub fn watch(window: &tauri::WebviewWindow) {
     let app = window.app_handle().clone();
     let result = window.with_webview(move |platform| {
+        let load_app = app.clone();
+        platform.inner().connect_load_changed(move |_, event| {
+            if !load_app.state::<crate::boot_guard::BootState>().script_ran() {
+                crate::boot_guard::log_line(&format!("startup: page load {event:?}"));
+            }
+        });
+        let failure_app = app.clone();
+        platform.inner().connect_load_failed(move |_, event, _, _| {
+            if !failure_app.state::<crate::boot_guard::BootState>().script_ran() {
+                crate::boot_guard::log_line(&format!("startup: page load failed at {event:?}"));
+            }
+            false
+        });
         let limiter = std::sync::Arc::new(RecoveryLimiter::new());
         platform
             .inner()
@@ -92,6 +131,26 @@ pub fn watch(window: &tauri::WebviewWindow) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn only_the_initial_local_page_can_retry_before_either_ready_signal() {
+        let home = Some("tauri://localhost/");
+        assert!(local_start_allowed(home, false, false));
+        assert!(local_start_allowed(Some("tauri://localhost"), false, false));
+        assert!(!local_start_allowed(home, true, false));
+        assert!(!local_start_allowed(home, false, true));
+        for uri in [
+            None,
+            Some("https://tauri.localhost/"),
+            Some("https://example.com/"),
+            Some("tauri://localhost/u/0"),
+            Some("tauri://localhost/?state=test"),
+            Some("tauri://localhost/#callback"),
+        ] {
+            assert!(!local_start_allowed(uri, false, false));
+        }
+    }
 
     #[test]
     fn allows_a_few_recoveries_then_stops() {
