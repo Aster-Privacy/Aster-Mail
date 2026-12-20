@@ -25,12 +25,14 @@ import type { SettingsSection } from "@/components/settings/settings_content";
 import { memo } from "react";
 import {
   SidebarEmptyText,
-  SidebarMoreToggle,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
-  SidebarSectionToggle,
   SidebarTagRow,
 } from "@aster/ui";
+import {
+  SidebarExpandRow,
+  SidebarSectionHeading,
+} from "@/components/layout/sidebar/sidebar_section_controls";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
@@ -133,7 +135,7 @@ export const SidebarAliases = memo(function SidebarAliases({
 
   return (
     <>
-      <SidebarSectionToggle
+      <SidebarSectionHeading
         is_collapsed={is_collapsed}
         label={t("common.aliases")}
         on_toggle={on_toggle_section ?? (() => {})}
@@ -222,9 +224,8 @@ export const SidebarAliases = memo(function SidebarAliases({
             );
           })}
         {has_more && !is_collapsed && !section_collapsed && (
-          <SidebarMoreToggle
+          <SidebarExpandRow
             expanded={aliases_expanded}
-            hidden_count={hidden_count}
             less_label={t("common.show_less")}
             more_label={t("common.more_aliases", { count: hidden_count })}
             on_toggle={() => set_aliases_expanded(!aliases_expanded)}

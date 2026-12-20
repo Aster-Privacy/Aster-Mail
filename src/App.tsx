@@ -466,7 +466,7 @@ function OverlayBoundary({
 }
 
 function App() {
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
 
   useEffect(() => install_global_autoscroll(), []);
 
@@ -508,6 +508,12 @@ function App() {
         <DesktopPairGate>
           <Suspense fallback={<FullPageLoader />}>
             <Routes>
+              <Route
+                element={
+                  <Navigate replace to={{ pathname: "/", search, hash }} />
+                }
+                path="/inbox"
+              />
               <Route
                 element={
                   <ProtectedRoute>

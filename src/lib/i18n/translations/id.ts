@@ -6786,6 +6786,9 @@ export const id: Translations = {
     app_name: "Aster Mail",
     loading: "Memuat...",
     loading_stuck: "Proses ini memakan waktu lebih lama dari biasanya",
+    boot_failed_title: "Aster Mail tidak dapat dimuat",
+    boot_failed_text: "Periksa koneksi Anda, lalu coba lagi.",
+    boot_clear_cache: "Hapus cache dan muat ulang",
     reload_page: "Muat ulang",
     press_enter: "Enter",
     press_enter_to_view_all: "Tekan Enter untuk melihat semua hasil",
@@ -6830,6 +6833,7 @@ export const id: Translations = {
     folders: "Folder",
     add_to_folders: "Tambahkan ke folder",
     more: "Lainnya",
+    less: "Lebih sedikit",
     mail: "Email",
     labels: "Label",
     no_folders_yet: "Belum ada folder",
@@ -9994,6 +9998,9 @@ export const id: Translations = {
     empty_alias_title: "Tidak ada pesan untuk alias ini",
     empty_alias_subtitle:
       "Pesan yang dikirim ke atau dari alias ini akan muncul di sini",
+    list_loading: "Memuat",
+    list_offline_waiting:
+      "Anda sedang offline. Email Anda akan dimuat setelah koneksi tersambung kembali.",
     list_load_failed_title: "Email Anda tidak dapat dimuat",
     empty_folder_title: "Folder ini kosong",
     empty_folder_subtitle:

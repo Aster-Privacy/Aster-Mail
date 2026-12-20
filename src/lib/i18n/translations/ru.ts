@@ -191,6 +191,9 @@ export const ru = {
     enter_passphrase: "Введите кодовую фразу",
     app_name: "Aster Mail",
     loading_stuck: "Это занимает больше времени, чем обычно",
+    boot_failed_title: "Не удалось загрузить Aster Mail",
+    boot_failed_text: "Проверьте подключение и повторите попытку.",
+    boot_clear_cache: "Очистить кэш и перезагрузить",
     reload_page: "Перезагрузить",
     loading: "Загрузка...",
     save: "Сохранить",
@@ -232,6 +235,7 @@ export const ru = {
     folders: "Папки",
     add_to_folders: "Добавить в папки",
     more: "Ещё",
+    less: "Меньше",
     mail: "Почта",
     labels: "Метки",
     no_folders_yet: "Папок пока нет",
@@ -11213,6 +11217,9 @@ export const ru = {
     empty_scheduled_subtitle: "Письма, отправку которых вы запланировали, появляются здесь",
     empty_alias_title: "Писем для этого псевдонима пока нет",
     empty_alias_subtitle: "Письма, отправленные на этот псевдоним или с него, появляются здесь",
+    list_loading: "Загрузка",
+    list_offline_waiting:
+      "Сейчас нет соединения. Почта загрузится сразу после восстановления связи.",
     list_load_failed_title: "Почта не загрузилась",
     block_sender_spam_warning:
       "Новые письма от этого отправителя будут попадать в спам. Позже вы можете снять блокировку в списке блокировки.",

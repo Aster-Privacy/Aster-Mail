@@ -106,6 +106,9 @@ export const de = {
     enter_passphrase: "Geben Sie Ihre Passphrase ein",
     app_name: "Aster Mail",
     loading_stuck: "Das dauert länger als gewöhnlich",
+    boot_failed_title: "Aster Mail konnte nicht geladen werden",
+    boot_failed_text: "Prüfe deine Verbindung und versuche es dann erneut.",
+    boot_clear_cache: "Cache leeren und neu laden",
     reload_page: "Neu laden",
     loading: "Laden...",
     save: "Speichern",
@@ -147,6 +150,7 @@ export const de = {
     folders: "Ordner",
     add_to_folders: "Zu Ordnern hinzufügen",
     more: "Mehr",
+    less: "Weniger",
     mail: "E-Mail",
     labels: "Labels",
     no_folders_yet: "Noch keine Ordner",
@@ -11115,6 +11119,9 @@ export const de = {
     empty_scheduled_subtitle: "E-Mails, die Sie für später planen, erscheinen hier",
     empty_alias_title: "Noch keine E-Mails für diese Alias-Adresse",
     empty_alias_subtitle: "E-Mails an oder von dieser Alias-Adresse erscheinen hier",
+    list_loading: "Wird geladen",
+    list_offline_waiting:
+      "Sie sind offline. Ihre E-Mails werden geladen, sobald Sie wieder verbunden sind.",
     list_load_failed_title: "Ihre E-Mails wurden nicht geladen",
     empty_folder_subtitle:
       "Verschieben Sie E-Mails hierher, um sie zu organisieren",

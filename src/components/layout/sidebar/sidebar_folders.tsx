@@ -38,11 +38,13 @@ import {
 import {
   SidebarEmptyText,
   SidebarFolderRowView,
-  SidebarMoreToggle,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
-  SidebarSectionToggle,
 } from "@aster/ui";
+import {
+  SidebarExpandRow,
+  SidebarSectionHeading,
+} from "@/components/layout/sidebar/sidebar_section_controls";
 
 import {
   build_folder_tree,
@@ -323,7 +325,7 @@ export const SidebarFolders = memo(function SidebarFolders({
   return (
     <>
       {!is_pinned && (
-        <SidebarSectionToggle
+        <SidebarSectionHeading
           data_onboarding="folders-section"
           is_collapsed={is_collapsed}
           label={t("common.folders")}
@@ -590,9 +592,8 @@ export const SidebarFolders = memo(function SidebarFolders({
             );
           })}
         {has_more && !is_collapsed && !section_collapsed && !is_pinned && (
-          <SidebarMoreToggle
+          <SidebarExpandRow
             expanded={folders_expanded}
-            hidden_count={hidden_count}
             less_label={t("common.show_less")}
             more_label={t("common.more_folders", { count: hidden_count })}
             on_toggle={() => set_folders_expanded(!folders_expanded)}

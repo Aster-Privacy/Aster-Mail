@@ -35,19 +35,20 @@ import {
   TagIcon,
 } from "@heroicons/react/24/outline";
 import {
-  SidebarMoreToggle,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
-  SidebarSectionToggle,
   SidebarTagRow,
 } from "@aster/ui";
+import {
+  SidebarExpandRow,
+  SidebarSectionHeading,
+} from "@/components/layout/sidebar/sidebar_section_controls";
 
 import {
   is_email_drag,
   read_email_drag,
   run_scope_drop,
 } from "@/components/email/inbox/category_drag";
-import { NavSectionSkeleton } from "@/components/common/nav_section_skeleton";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { TagContextMenu } from "@/components/tags/tag_context_menu";
 import { tag_icon_map } from "@/components/ui/email_tag";
@@ -140,7 +141,6 @@ export const SidebarTags = memo(function SidebarTags({
   on_reveal_section,
 }: SidebarTagsProps) {
   const { t } = use_i18n();
-  const skeleton_visible = is_loading;
   const load_stalled = use_loading_deadline(is_loading);
   const show_failure = (load_failed || load_stalled) && Boolean(on_retry);
 
@@ -223,6 +223,9 @@ export const SidebarTags = memo(function SidebarTags({
     set_expanded_tags(account_id, next);
   };
 
+  const empty_section =
+    all_tags.length === 0 && !is_loading && !show_failure;
+
   const open_tag = (tag: DecryptedTag) =>
     handle_nav_click(() => {
       set_selected_item(`tag-${tag.tag_token}`);
@@ -246,21 +249,23 @@ export const SidebarTags = memo(function SidebarTags({
 
   return (
     <>
-      {all_tags.length === 0 && !show_failure ? (
+      {empty_section ? (
         !is_collapsed && (
-          <div className="mt-5 mb-1 flex items-center justify-between px-2.5">
-            <span className="flex items-center gap-1 py-1 text-xs font-semibold text-txt-muted">
+          <div className="sidebar_section_heading">
+            <span className="sidebar_section_heading_btn">
               <TagIcon aria-hidden="true" className="size-3" />
               {t("common.labels")}
             </span>
-            <SidebarSectionAddButton
-              label={t("common.create_label")}
-              on_click={() => set_is_create_tag_open(true)}
-            />
+            <div className="sidebar_section_heading_actions">
+              <SidebarSectionAddButton
+                label={t("common.create_label")}
+                on_click={() => set_is_create_tag_open(true)}
+              />
+            </div>
           </div>
         )
       ) : (
-        <SidebarSectionToggle
+        <SidebarSectionHeading
           is_collapsed={is_collapsed}
           label={t("common.labels")}
           on_toggle={on_toggle_section ?? (() => {})}
@@ -273,6 +278,7 @@ export const SidebarTags = memo(function SidebarTags({
           section_collapsed={section_collapsed}
         />
       )}
+
       {is_collapsed && (
         <SidebarRailSectionButton
           icon={TagIcon}
@@ -285,7 +291,7 @@ export const SidebarTags = memo(function SidebarTags({
         />
       )}
 
-      <div>
+      <div aria-busy={is_loading}>
         {!section_collapsed &&
           visible_nodes.map((node) => {
             const tag = node.tag;
@@ -459,20 +465,13 @@ export const SidebarTags = memo(function SidebarTags({
             );
           })}
         {has_more && !is_collapsed && !section_collapsed && (
-          <SidebarMoreToggle
+          <SidebarExpandRow
             expanded={labels_expanded}
-            hidden_count={hidden_count}
             less_label={t("common.show_less")}
             more_label={t("common.more_labels", { count: hidden_count })}
             on_toggle={() => set_labels_expanded(!labels_expanded)}
           />
         )}
-
-        {all_tags.length === 0 &&
-          skeleton_visible &&
-          !load_stalled &&
-          !is_collapsed &&
-          !section_collapsed && <NavSectionSkeleton rows={2} />}
         {all_tags.length === 0 &&
           (!is_loading || load_stalled) &&
           !is_collapsed &&

@@ -204,6 +204,9 @@ export const es = {
     enter_passphrase: "Introduce tu frase de contraseña",
     app_name: "Aster Mail",
     loading_stuck: "Esto está tardando más de lo habitual",
+    boot_failed_title: "No se pudo cargar Aster Mail",
+    boot_failed_text: "Comprueba tu conexión y vuelve a intentarlo.",
+    boot_clear_cache: "Borrar caché y recargar",
     reload_page: "Recargar",
     loading: "Cargando...",
     save: "Guardar",
@@ -245,6 +248,7 @@ export const es = {
     folders: "Carpetas",
     add_to_folders: "Añadir a carpetas",
     more: "Más",
+    less: "Menos",
     mail: "Correo",
     labels: "Etiquetas",
     no_folders_yet: "Aún no hay carpetas",
@@ -11024,6 +11028,9 @@ export const es = {
     empty_scheduled_subtitle: "Los correos que programes para más tarde aparecen aquí",
     empty_alias_title: "Aún no hay correo para este alias",
     empty_alias_subtitle: "El correo enviado a este alias o desde él aparece aquí",
+    list_loading: "Cargando",
+    list_offline_waiting:
+      "Estás sin conexión. Tu correo se cargará cuando vuelvas a conectarte.",
     list_load_failed_title: "Tu correo no se cargó",
     block_sender_spam_warning:
       "Los correos nuevos de este remitente van a Spam. Puedes desbloquearlo más tarde desde tu lista de bloqueados.",

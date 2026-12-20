@@ -36,7 +36,10 @@ export function SidebarFrame({ header, list, footer }: SidebarFrameProps) {
       <div className="flex min-h-16 flex-1 flex-col" data-sidebar-list="">
         {list}
       </div>
-      <div className="flex flex-shrink-0 flex-col" data-sidebar-footer="">
+      <div
+        className="sticky bottom-0 z-[1] flex flex-shrink-0 flex-col bg-sidebar-bg-custom"
+        data-sidebar-footer=""
+      >
         {footer}
       </div>
     </div>

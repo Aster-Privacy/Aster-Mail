@@ -59,7 +59,7 @@ import {
 } from "@/services/catch_all_sender";
 import {
   AliasAtIcon,
-  AliasGlyphAvatar,
+  AliasPlainMark,
   GhostMaskIcon,
 } from "@/components/icons/alias_icons";
 
@@ -71,7 +71,7 @@ function SenderAliasIcon({
   profile_picture?: string;
 }) {
   const dim = size === "xs" ? 24 : 20;
-  const icon_cls = size === "xs" ? "w-3.5 h-3.5" : "w-3 h-3";
+  const icon_cls = size === "xs" ? "w-[18px] h-[18px]" : "w-4 h-4";
 
   if (profile_picture) {
     return (
@@ -89,20 +89,20 @@ function SenderAliasIcon({
   }
 
   return (
-    <AliasGlyphAvatar size={dim}>
+    <AliasPlainMark size={dim}>
       <AliasAtIcon className={icon_cls} />
-    </AliasGlyphAvatar>
+    </AliasPlainMark>
   );
 }
 
 function GhostSenderIcon({ size }: { size: string }) {
   const dim = size === "xs" ? 24 : 20;
-  const icon_cls = size === "xs" ? "w-3.5 h-3.5" : "w-3 h-3";
+  const icon_cls = size === "xs" ? "w-[18px] h-[18px]" : "w-4 h-4";
 
   return (
-    <AliasGlyphAvatar size={dim}>
+    <AliasPlainMark size={dim}>
       <GhostMaskIcon className={icon_cls} />
-    </AliasGlyphAvatar>
+    </AliasPlainMark>
   );
 }
 
@@ -787,13 +787,13 @@ export function SenderSelector({
                           on_create_ghost();
                         }}
                       >
-                        <AliasGlyphAvatar size={24}>
+                        <AliasPlainMark size={24}>
                           {is_creating_ghost ? (
                             <ButtonSpinner size="xs" />
                           ) : (
-                            <PlusIcon className="w-3 h-3" />
+                            <PlusIcon className="w-[18px] h-[18px]" />
                           )}
-                        </AliasGlyphAvatar>
+                        </AliasPlainMark>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm text-txt-primary">
                             {is_creating_ghost

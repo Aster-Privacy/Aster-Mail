@@ -192,6 +192,9 @@ export const tr = {
     enter_passphrase: "Parolanızı girin",
     app_name: "Aster Mail",
     loading_stuck: "Bu her zamankinden uzun sürüyor",
+    boot_failed_title: "Aster Mail yüklenemedi",
+    boot_failed_text: "Bağlantınızı kontrol edin ve tekrar deneyin.",
+    boot_clear_cache: "Önbelleği temizle ve yeniden yükle",
     reload_page: "Yeniden yükle",
     loading: "Yükleniyor...",
     save: "Kaydet",
@@ -233,6 +236,7 @@ export const tr = {
     folders: "Klasörler",
     add_to_folders: "Klasörlere ekle",
     more: "Daha fazla",
+    less: "Daha az",
     mail: "E-posta",
     labels: "Etiketler",
     no_folders_yet: "Henüz klasör yok",
@@ -10905,6 +10909,9 @@ export const tr = {
     empty_scheduled_subtitle: "Daha sonra gönderilmek üzere planladığınız e-postalar burada görünür",
     empty_alias_title: "Bu takma ad için henüz e-posta yok",
     empty_alias_subtitle: "Bu takma ada gelen veya bu takma addan gönderilen e-postalar burada görünür",
+    list_loading: "Yükleniyor",
+    list_offline_waiting:
+      "Çevrimdışısınız. Yeniden bağlandığınızda postanız yüklenir.",
     list_load_failed_title: "E-postalarınız yüklenmedi",
     block_sender_confirm_message:
       "{{email}} engellensin mi? Bu gönderenden artık e-posta almayacaksınız.",

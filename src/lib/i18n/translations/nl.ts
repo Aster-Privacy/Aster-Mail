@@ -192,6 +192,9 @@ export const nl = {
     enter_passphrase: "Voer je wachtwoordzin in",
     app_name: "Aster Mail",
     loading_stuck: "Dit duurt langer dan gebruikelijk",
+    boot_failed_title: "Aster Mail kan niet worden geladen",
+    boot_failed_text: "Controleer je verbinding en probeer het opnieuw.",
+    boot_clear_cache: "Cache wissen en opnieuw laden",
     reload_page: "Herladen",
     loading: "Laden...",
     save: "Opslaan",
@@ -233,6 +236,7 @@ export const nl = {
     folders: "Mappen",
     add_to_folders: "Aan mappen toevoegen",
     more: "Meer",
+    less: "Minder",
     mail: "E-mail",
     labels: "Labels",
     no_folders_yet: "Nog geen mappen",
@@ -11002,6 +11006,9 @@ export const nl = {
     empty_scheduled_subtitle: "E-mails die je voor later inplant, verschijnen hier",
     empty_alias_title: "Nog geen mail voor deze alias",
     empty_alias_subtitle: "Mail die naar of vanaf deze alias is verzonden, verschijnt hier",
+    list_loading: "Laden",
+    list_offline_waiting:
+      "Je bent offline. Je e-mail wordt geladen zodra je weer verbinding hebt.",
     list_load_failed_title: "Je mail is niet geladen",
     use_arrows_to_navigate:
       "Gebruik de pijlen hierboven om tussen pagina's te navigeren",

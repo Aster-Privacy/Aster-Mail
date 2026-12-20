@@ -332,7 +332,7 @@ describe("use_email_inbox_state keeps the open email under a list filter", () =>
 
     expect(listed_ids()).toEqual(["a"]);
     expect(state().empty_state_visible).toBe(false);
-    expect(state().skeleton_visible).toBe(false);
+    expect(state().list_pending).toBe(false);
     expect(state().effective_total_for_pages).toBe(0);
 
     await close_email();

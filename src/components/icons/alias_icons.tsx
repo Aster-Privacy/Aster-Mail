@@ -65,3 +65,21 @@ export function AliasGlyphAvatar({
     </span>
   );
 }
+
+export function AliasPlainMark({
+  children,
+  size,
+}: {
+  children: ReactNode;
+  size: number;
+}) {
+  return (
+    <span
+      data-alias-mark
+      className="inline-flex flex-shrink-0 items-center justify-center text-txt-secondary"
+      style={{ width: size, height: size }}
+    >
+      {children}
+    </span>
+  );
+}

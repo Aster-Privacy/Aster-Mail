@@ -1276,6 +1276,9 @@ export interface CommonTranslations {
   app_name: string;
   loading: string;
   loading_stuck: string;
+  boot_failed_title: string;
+  boot_failed_text: string;
+  boot_clear_cache: string;
   reload_page: string;
   press_enter: string;
   press_enter_to_view_all: string;
@@ -1319,6 +1322,7 @@ export interface CommonTranslations {
   folders: string;
   add_to_folders: string;
   more: string;
+  less: string;
   mail: string;
   labels: string;
   no_folders_yet: string;
@@ -9886,6 +9890,8 @@ export interface MailTranslations {
   empty_scheduled_subtitle: string;
   empty_alias_title: string;
   empty_alias_subtitle: string;
+  list_loading: string;
+  list_offline_waiting: string;
   list_load_failed_title: string;
   empty_folder_title: string;
   empty_folder_subtitle: string;

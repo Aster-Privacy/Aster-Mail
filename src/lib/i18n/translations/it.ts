@@ -191,6 +191,9 @@ export const it = {
     enter_passphrase: "Inserisci la tua passphrase",
     app_name: "Aster Mail",
     loading_stuck: "Questo sta richiedendo più tempo del solito",
+    boot_failed_title: "Impossibile caricare Aster Mail",
+    boot_failed_text: "Controlla la connessione e riprova.",
+    boot_clear_cache: "Svuota la cache e ricarica",
     reload_page: "Ricarica",
     loading: "Caricamento...",
     save: "Salva",
@@ -233,6 +236,7 @@ export const it = {
     folders: "Cartelle",
     add_to_folders: "Aggiungi alle cartelle",
     more: "Altro",
+    less: "Meno",
     mail: "Posta",
     labels: "Etichette",
     no_folders_yet: "Nessuna cartella ancora",
@@ -11074,6 +11078,9 @@ export const it = {
     empty_scheduled_subtitle: "Le email che programmi per dopo appaiono qui",
     empty_alias_title: "Ancora nessuna email per questo alias",
     empty_alias_subtitle: "Le email inviate a questo alias o da questo alias appaiono qui",
+    list_loading: "Caricamento",
+    list_offline_waiting:
+      "È offline. La posta verrà caricata quando si riconnetterà.",
     list_load_failed_title: "La tua posta non si è caricata",
     all_on_page_selected:
       "Tutte le {{ count }} conversazioni su questa pagina sono selezionate.",

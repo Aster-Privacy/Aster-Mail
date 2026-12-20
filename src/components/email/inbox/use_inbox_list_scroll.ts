@@ -36,6 +36,7 @@ export type InboxListScrollParams = {
   scroll_scope?: string;
   scope_page?: number;
   scope_rows_ready?: boolean;
+  scope_rows_held?: boolean;
 };
 
 type ScopeScrollPosition = { page: number; top: number };
@@ -52,12 +53,14 @@ export function use_inbox_list_scroll({
   scroll_scope = "",
   scope_page = current_page,
   scope_rows_ready = true,
+  scope_rows_held = false,
 }: InboxListScrollParams) {
   const list_scroll_top_ref = useRef(0);
   const scope_positions_ref = useRef(new Map<string, ScopeScrollPosition>());
   const scope_ref = useRef(scroll_scope);
   const page_ref = useRef(scope_page);
   const pending_scope_ref = useRef<string | null>(null);
+  const reset_due_ref = useRef(false);
 
   page_ref.current = scope_page;
   const handle_list_scroll = useCallback(
@@ -91,23 +94,47 @@ export function use_inbox_list_scroll({
     if (scope_changed) {
       scope_ref.current = scroll_scope;
       pending_scope_ref.current = scroll_scope || null;
+      if (scroll_scope) reset_due_ref.current = true;
     }
-    if (pending_scope_ref.current !== scroll_scope || !container) return;
+    if (!container || scope_rows_held) return;
+    const reset_due = reset_due_ref.current;
+
+    reset_due_ref.current = false;
+    if (pending_scope_ref.current !== scroll_scope) {
+      if (reset_due) {
+        container.scrollTop = 0;
+        list_scroll_top_ref.current = 0;
+      }
+
+      return;
+    }
     const saved = scope_positions_ref.current.get(scroll_scope);
     const target = saved && saved.page === scope_page ? saved.top : 0;
 
-    if (scope_changed || scope_rows_ready) container.scrollTop = target;
+    if (reset_due || scope_rows_ready) container.scrollTop = target;
     list_scroll_top_ref.current = container.scrollTop;
     if (scope_rows_ready) pending_scope_ref.current = null;
-  }, [scroll_scope, scope_rows_ready, scope_page, split_pane.list_panel_ref]);
+  }, [
+    scroll_scope,
+    scope_rows_ready,
+    scope_rows_held,
+    scope_page,
+    current_page,
+    split_pane.list_panel_ref,
+  ]);
 
   const handle_page_change = useCallback(
     (page: number): void => {
-      if (page !== current_page && !is_page_cached(page, page_size)) {
-        set_is_paginating(true);
-      }
+      const page_ready =
+        page === current_page || is_page_cached(page, page_size);
+
       list_scroll_top_ref.current = 0;
-      split_pane.list_panel_ref.current?.scrollTo(0, 0);
+      if (page_ready) {
+        split_pane.list_panel_ref.current?.scrollTo(0, 0);
+      } else {
+        set_is_paginating(true);
+        reset_due_ref.current = true;
+      }
       set_current_page(page);
     },
     [
