@@ -29,6 +29,7 @@ import {
 import { user_facing_error } from "@/utils/user_facing_error";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
+import { get_vault_account_epoch } from "@/services/crypto/memory_key_store";
 import {
   is_unblockable_target,
   normalize_block_target,
@@ -295,7 +296,16 @@ interface HealCandidate {
   sender_hash?: string | null;
 }
 
+function require_current_profile(epoch: number): void {
+  if (epoch !== get_vault_account_epoch()) {
+    throw new Error(
+      get_active_translations().common.something_went_wrong_try_again,
+    );
+  }
+}
+
 const healed_tokens = new Set<string>();
+let healed_epoch: number | undefined;
 
 export function reset_blocked_sender_heal_state(): void {
   healed_tokens.clear();
@@ -304,9 +314,17 @@ export function reset_blocked_sender_heal_state(): void {
 export async function heal_blocked_senders(
   candidates: HealCandidate[],
 ): Promise<number> {
+  const epoch = get_vault_account_epoch();
+
+  if (epoch !== healed_epoch) {
+    healed_tokens.clear();
+    healed_epoch = epoch;
+  }
+
   let patched = 0;
 
   for (const candidate of candidates) {
+    if (epoch !== get_vault_account_epoch()) return 0;
     if (healed_tokens.has(candidate.sender_token)) continue;
 
     const target = normalize_block_target(candidate.email);
@@ -315,6 +333,7 @@ export async function heal_blocked_senders(
 
     const expected_hash = await sha256_hex(target.value);
 
+    if (epoch !== get_vault_account_epoch()) return 0;
     if (
       candidate.sender_hash === expected_hash &&
       candidate.is_domain === target.is_domain
@@ -340,18 +359,21 @@ export async function heal_blocked_senders(
     }
   }
 
-  return patched;
+  return epoch === get_vault_account_epoch() ? patched : 0;
 }
 
 export async function list_blocked_senders(): Promise<
   ApiResponse<DecryptedBlockedSender[]>
 > {
+  const epoch = get_vault_account_epoch();
+
   try {
     const response = await api_client.get<{
       blocked_senders: BlockedSenderResponse[];
       total: number;
     }>("/contacts/v1/blocked_senders");
 
+    require_current_profile(epoch);
     if (response.error) {
       return { error: response.error };
     }
@@ -383,6 +405,7 @@ export async function list_blocked_senders(): Promise<
       }),
     );
 
+    require_current_profile(epoch);
     const decrypted: DecryptedBlockedSender[] = [];
 
     results.forEach((result, index) => {
@@ -454,6 +477,7 @@ export async function block_sender(
   mode?: BlockMode,
   is_domain: boolean = false,
 ): Promise<ApiResponse<DecryptedBlockedSender>> {
+  const epoch = get_vault_account_epoch();
   const translations = get_active_translations();
 
   try {
@@ -476,7 +500,11 @@ export async function block_sender(
       target.is_domain,
     );
     const sender_hash = await sha256_hex(target.value);
+
+    require_current_profile(epoch);
     const resolved_mode = mode ?? (await get_default_block_mode());
+
+    require_current_profile(epoch);
     const block_data: BlockedSenderData = {
       email: target.value,
       name,
@@ -486,6 +514,7 @@ export async function block_sender(
     const { encrypted_sender_data, sender_data_nonce, integrity_hash } =
       await encrypt_block_data(block_data);
 
+    require_current_profile(epoch);
     const response = await api_client.post<BlockedSenderResponse>(
       "/contacts/v1/blocked_senders",
       {
@@ -500,6 +529,7 @@ export async function block_sender(
       },
     );
 
+    require_current_profile(epoch);
     if (response.error || !response.data) {
       return {
         error: response.error || translations.common.failed_to_block_sender,
@@ -532,12 +562,15 @@ export async function set_blocked_sender_mode(
   sender_token: string,
   mode: BlockMode,
 ): Promise<ApiResponse<BlockMode>> {
+  const epoch = get_vault_account_epoch();
+
   try {
     const response = await api_client.patch<BlockedSenderResponse>(
       "/contacts/v1/blocked_senders",
       { sender_token, mode },
     );
 
+    require_current_profile(epoch);
     if (response.error || !response.data) {
       return {
         error:
@@ -559,23 +592,27 @@ export async function set_blocked_sender_mode(
   }
 }
 
-let cached_default_mode: BlockMode | null = null;
+let cached_default_mode: { epoch: number; mode: BlockMode } | null = null;
 
 export function reset_default_block_mode_cache(): void {
   cached_default_mode = null;
 }
 
 export async function get_default_block_mode(): Promise<BlockMode> {
-  if (cached_default_mode) return cached_default_mode;
+  const epoch = get_vault_account_epoch();
+
+  if (cached_default_mode?.epoch === epoch) return cached_default_mode.mode;
 
   try {
     const response = await api_client.get<{ default_mode?: unknown }>(
       "/contacts/v1/blocked_senders/preferences",
     );
+
+    if (epoch !== get_vault_account_epoch()) return DEFAULT_BLOCK_MODE;
     const value = response.data?.default_mode;
 
     if (value === "block" || value === "spam") {
-      cached_default_mode = value;
+      cached_default_mode = { epoch, mode: value };
 
       return value;
     }
@@ -589,15 +626,18 @@ export async function get_default_block_mode(): Promise<BlockMode> {
 export async function set_default_block_mode(
   mode: BlockMode,
 ): Promise<ApiResponse<BlockMode>> {
+  const epoch = get_vault_account_epoch();
+
   try {
     const response = await api_client.put<{ default_mode?: unknown }>(
       "/contacts/v1/blocked_senders/preferences",
       { default_mode: mode },
     );
 
+    require_current_profile(epoch);
     if (response.error) return { error: response.error };
 
-    cached_default_mode = mode;
+    cached_default_mode = { epoch, mode };
 
     return { data: mode };
   } catch (err) {
@@ -613,15 +653,19 @@ export async function set_default_block_mode(
 export async function unblock_sender(
   email: string,
 ): Promise<ApiResponse<{ success: boolean }>> {
+  const epoch = get_vault_account_epoch();
+
   try {
     const sender_tokens = await generate_sender_lookup_tokens(email);
     let response: ApiResponse<{ success: boolean }> | null = null;
 
     for (const sender_token of sender_tokens) {
+      require_current_profile(epoch);
       const attempt = await api_client.delete<{ success: boolean }>(
         `/contacts/v1/blocked_senders?sender_token=${encodeURIComponent(sender_token)}`,
       );
 
+      require_current_profile(epoch);
       if (!response || (response.error && !attempt.error)) {
         response = attempt;
       }
@@ -649,11 +693,14 @@ export async function unblock_sender(
 export async function unblock_sender_by_token(
   sender_token: string,
 ): Promise<ApiResponse<{ success: boolean }>> {
+  const epoch = get_vault_account_epoch();
+
   try {
     const response = await api_client.delete<{ success: boolean }>(
       `/contacts/v1/blocked_senders?sender_token=${encodeURIComponent(sender_token)}`,
     );
 
+    require_current_profile(epoch);
     if (!response.error) announce_blocked_senders_changed();
 
     return response;
@@ -670,6 +717,8 @@ export async function unblock_sender_by_token(
 export async function bulk_unblock_senders(
   emails: string[],
 ): Promise<ApiResponse<{ success: boolean; unblocked_count: number }>> {
+  const epoch = get_vault_account_epoch();
+
   try {
     const sender_tokens = (
       await Promise.all(
@@ -677,25 +726,9 @@ export async function bulk_unblock_senders(
       )
     ).flat();
 
-    const response = await send_in_chunks(
-      sender_tokens,
-      BULK_REQUEST_LIMIT,
-      (chunk) =>
-        api_client.delete<{
-          success: boolean;
-          unblocked_count: number;
-        }>("/contacts/v1/blocked_senders/bulk", {
-          body: JSON.stringify({ sender_tokens: chunk }),
-        }),
-      (total, next) => ({
-        success: total.success && next.success,
-        unblocked_count: total.unblocked_count + next.unblocked_count,
-      }),
-    );
+    require_current_profile(epoch);
 
-    announce_blocked_senders_changed();
-
-    return response;
+    return bulk_unblock_senders_by_tokens(sender_tokens);
   } catch (err) {
     return {
       error: user_facing_error(
@@ -709,23 +742,29 @@ export async function bulk_unblock_senders(
 export async function bulk_unblock_senders_by_tokens(
   sender_tokens: string[],
 ): Promise<ApiResponse<{ success: boolean; unblocked_count: number }>> {
+  const epoch = get_vault_account_epoch();
+
   try {
     const response = await send_in_chunks(
       sender_tokens,
       BULK_REQUEST_LIMIT,
-      (chunk) =>
-        api_client.delete<{
+      (chunk) => {
+        require_current_profile(epoch);
+
+        return api_client.delete<{
           success: boolean;
           unblocked_count: number;
         }>("/contacts/v1/blocked_senders/bulk", {
           body: JSON.stringify({ sender_tokens: chunk }),
-        }),
+        });
+      },
       (total, next) => ({
         success: total.success && next.success,
         unblocked_count: total.unblocked_count + next.unblocked_count,
       }),
     );
 
+    require_current_profile(epoch);
     announce_blocked_senders_changed();
 
     return response;
@@ -748,6 +787,8 @@ export async function check_blocked_senders(
     return new Set();
   }
 
+  const epoch = get_vault_account_epoch();
+
   try {
     const token_to_email = new Map<string, string>();
 
@@ -765,12 +806,17 @@ export async function check_blocked_senders(
     const matched_tokens: string[] = [];
 
     for (let i = 0; i < tokens.length; i += SENDER_CHECK_TOKEN_LIMIT) {
+      if (epoch !== get_vault_account_epoch()) return new Set();
       const chunk = tokens.slice(i, i + SENDER_CHECK_TOKEN_LIMIT);
       const response = await api_client.get<{ blocked_tokens: string[] }>(
         `/contacts/v1/blocked_senders/check?tokens=${encodeURIComponent(chunk.join(","))}`,
       );
 
-      if (response.error || !response.data) {
+      if (
+        epoch !== get_vault_account_epoch() ||
+        response.error ||
+        !response.data
+      ) {
         return new Set();
       }
 
