@@ -20,7 +20,10 @@
 //
 import type { TranslationKey } from "@/lib/i18n";
 
-import { get_attachment } from "@/services/api/attachments";
+import {
+  get_attachment,
+  type MailAttachment,
+} from "@/services/api/attachments";
 import {
   decrypt_attachment_meta,
   decrypt_attachment_data,
@@ -49,10 +52,11 @@ export function attachment_error_key(error: unknown): TranslationKey {
     : "common.download_failed";
 }
 
-export async function download_attachment_by_id(
+export async function fetch_attachment_for_download(
   attachment_id: string,
   mail_item_id: string,
-): Promise<void> {
+  seq_num?: number,
+): Promise<MailAttachment> {
   const response = await get_attachment(attachment_id, mail_item_id);
   const attachment = response.data;
 
@@ -60,10 +64,33 @@ export async function download_attachment_by_id(
     throw new AttachmentTemporarilyUnavailableError();
   }
 
-  if (!attachment?.encrypted_data) {
+  if (!attachment) {
     throw new Error("attachment_bytes_unavailable");
   }
 
+  if (
+    attachment.id !== attachment_id ||
+    attachment.mail_item_id !== mail_item_id ||
+    (seq_num !== undefined && attachment.seq_num !== seq_num)
+  ) {
+    throw new AttachmentIntegrityError("attachment record mismatch");
+  }
+
+  if (!attachment.encrypted_data) {
+    throw new AttachmentTemporarilyUnavailableError();
+  }
+
+  return attachment;
+}
+
+export async function download_attachment_by_id(
+  attachment_id: string,
+  mail_item_id: string,
+): Promise<void> {
+  const attachment = await fetch_attachment_for_download(
+    attachment_id,
+    mail_item_id,
+  );
   const meta = await decrypt_attachment_meta(
     attachment.encrypted_meta,
     attachment.meta_nonce,

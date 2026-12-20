@@ -23,9 +23,11 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 const list_attachments_mock = vi.fn();
+const get_attachment_mock = vi.fn();
 const batch_attachment_meta_mock = vi.fn();
 
 vi.mock("@/services/api/attachments", () => ({
+  get_attachment: (...args: unknown[]) => get_attachment_mock(...args),
   list_attachments: (...args: unknown[]) => list_attachments_mock(...args),
   batch_attachment_meta: (...args: unknown[]) =>
     batch_attachment_meta_mock(...args),
@@ -100,6 +102,11 @@ const { prefetch_attachment_meta, clear_attachment_meta_cache } = await import(
   "@/services/attachment_meta_cache"
 );
 
+const { clear_attachment_preview_cache } =
+  await import("@/services/attachment_preview_cache");
+const { encrypt_data_with_session_key } =
+  await import("@/services/crypto/attachment_crypto");
+
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
 }
@@ -107,7 +114,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const MAIL_ITEM_ID = "8c1f0a55-0000-4000-8000-0000000012ab";
 
-function meta_payload() {
+function meta_payload(session_key = "") {
   return {
     data: {
       items: {
@@ -123,7 +130,7 @@ function meta_payload() {
                 JSON.stringify({
                   filename: "statement.pdf",
                   content_type: "application/pdf",
-                  session_key: "",
+                  session_key,
                 }),
               ),
             ),
@@ -141,6 +148,7 @@ describe("AttachmentList with prefetched attachment metadata", () => {
   beforeEach(() => {
     clear_attachment_meta_cache();
     list_attachments_mock.mockReset();
+    get_attachment_mock.mockReset();
     batch_attachment_meta_mock.mockReset();
     list_attachments_mock.mockResolvedValue({
       data: { attachments: [], total: 0 },
@@ -165,7 +173,71 @@ describe("AttachmentList with prefetched attachment metadata", () => {
     container?.remove();
     root = null;
     container = null;
+    vi.restoreAllMocks();
+    clear_attachment_preview_cache();
     clear_attachment_meta_cache();
+  });
+
+  it("downloads the requested file when the batch only returned metadata", async () => {
+    const key = crypto.getRandomValues(new Uint8Array(32));
+    const session = await crypto.subtle.importKey(
+      "raw",
+      key,
+      "AES-GCM",
+      false,
+      ["encrypt"],
+    );
+    const bytes = new TextEncoder().encode("test document");
+    const { encrypted, nonce } = await encrypt_data_with_session_key(
+      bytes.buffer,
+      session,
+      0,
+    );
+    const payload = meta_payload(array_to_base64(key));
+    const row = {
+      ...payload.data.items[MAIL_ITEM_ID][0],
+      encrypted_data: "",
+      data_nonce: array_to_base64(nonce),
+    };
+
+    batch_attachment_meta_mock.mockResolvedValue(payload);
+    list_attachments_mock.mockResolvedValue({
+      data: { attachments: [row], total: 1 },
+    });
+    get_attachment_mock.mockResolvedValue({
+      data: {
+        ...row,
+        encrypted_data: array_to_base64(new Uint8Array(encrypted)),
+      },
+    });
+
+    await prefetch_attachment_meta([MAIL_ITEM_ID]);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root!.render(<AttachmentList mail_item_id={MAIL_ITEM_ID} />);
+    });
+
+    const saved: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+      function (this: HTMLAnchorElement) {
+        saved.push(this.download);
+      },
+    );
+    const button = container.querySelector<HTMLButtonElement>(
+      'button[title="Download statement.pdf"]',
+    );
+
+    expect(button).not.toBeNull();
+    await act(async () => {
+      button!.click();
+      await vi.waitFor(() =>
+        expect(get_attachment_mock).toHaveBeenCalledWith(row.id, MAIL_ITEM_ID),
+      );
+      await vi.waitFor(() => expect(saved).toEqual(["statement.pdf"]));
+    });
   });
 
   it("renders the chips without another metadata request", async () => {

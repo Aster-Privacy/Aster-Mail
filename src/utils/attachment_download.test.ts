@@ -30,6 +30,7 @@ import {
   AttachmentTemporarilyUnavailableError,
   attachment_error_key,
   download_attachment_by_id,
+  fetch_attachment_for_download,
 } from "@/utils/attachment_download";
 import {
   AttachmentIntegrityError,
@@ -37,6 +38,34 @@ import {
 } from "@/services/crypto/attachment_crypto";
 
 describe("attachment download errors", () => {
+  const file = {
+    id: "att-1",
+    mail_item_id: "item-1",
+    seq_num: 0,
+    encrypted_data: "bytes",
+  };
+
+  it.each([{ id: "other" }, { mail_item_id: "other" }, { seq_num: 1 }])(
+    "rejects a response for a different file %o",
+    async (different) => {
+      get_attachment.mockResolvedValueOnce({ data: { ...file, ...different } });
+
+      await expect(
+        fetch_attachment_for_download("att-1", "item-1", 0),
+      ).rejects.toBeInstanceOf(AttachmentIntegrityError);
+    },
+  );
+
+  it("allows retry when the file bytes are still unavailable", async () => {
+    get_attachment.mockResolvedValueOnce({
+      data: { ...file, encrypted_data: "" },
+    });
+
+    await expect(
+      download_attachment_by_id("att-1", "item-1"),
+    ).rejects.toBeInstanceOf(AttachmentTemporarilyUnavailableError);
+  });
+
   it("reports a busy server as temporary instead of a missing key", async () => {
     get_attachment.mockResolvedValueOnce({ status: 503 });
 

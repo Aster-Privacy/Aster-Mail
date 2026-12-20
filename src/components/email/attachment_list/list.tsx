@@ -50,7 +50,6 @@ import { use_should_reduce_motion } from "@/provider";
 import {
   list_attachments,
   batch_attachment_meta,
-  get_attachment,
   type AttachmentMetaItem,
 } from "@/services/api/attachments";
 import {
@@ -87,6 +86,7 @@ import { sniff_pdf } from "@/lib/secure_view_attachment_preview";
 import {
   AttachmentTemporarilyUnavailableError,
   attachment_error_key,
+  fetch_attachment_for_download,
 } from "@/utils/attachment_download";
 import { get_pending_send_attachments } from "@/services/pending_send_attachments";
 import {
@@ -414,23 +414,19 @@ function ServerAttachmentList({
         const byte_map = await pending;
         const bytes = byte_map.get(att.id);
 
-        if (bytes) return { ...att, ...bytes };
+        if (bytes?.encrypted_data) return { ...att, ...bytes };
       }
 
-      const response = await get_attachment(att.id, att.mail_item_id);
-
-      if (response.status === 503) {
-        throw new AttachmentTemporarilyUnavailableError();
-      }
-
-      if (!response.data?.encrypted_data) {
-        throw new Error("attachment_bytes_unavailable");
-      }
+      const file = await fetch_attachment_for_download(
+        att.id,
+        att.mail_item_id,
+        att.seq_num,
+      );
 
       return {
         ...att,
-        encrypted_data: response.data.encrypted_data,
-        data_nonce: response.data.data_nonce,
+        encrypted_data: file.encrypted_data,
+        data_nonce: file.data_nonce,
       };
     },
     [],
