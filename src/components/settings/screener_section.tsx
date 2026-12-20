@@ -25,7 +25,13 @@ import type {
 } from "@/components/screener/screener_decisions";
 import type { ScreenAddress } from "@/components/screener/screener_addresses";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   ClockIcon,
   MagnifyingGlassIcon,
@@ -64,10 +70,33 @@ import { load_screen_addresses } from "@/components/screener/screener_addresses"
 import {
   load_screener,
   update_screener_settings,
-  use_screener,
+  screener_subscription,
+  session_subscription,
 } from "@/stores/screener_store";
 
-function use_decisions() {
+function format_day(value: string): string {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  return new Intl.DateTimeFormat(document.documentElement.lang || undefined, {
+    dateStyle: "medium",
+  }).format(date);
+}
+
+export function ScreenerSection() {
+  return (
+    <AccountScreenerSection
+      key={useSyncExternalStore(...session_subscription)}
+    />
+  );
+}
+
+function AccountScreenerSection() {
+  const { t } = use_i18n();
+  const { user } = use_auth();
+  const screener = useSyncExternalStore(...screener_subscription);
+  const settings = screener.settings;
   const [items, set_items] = useState<DecisionView[]>([]);
   const [cursor, set_cursor] = useState<string | null>(null);
   const [state, set_state] = useState<"loading" | "ready" | "error">("loading");
@@ -115,25 +144,14 @@ function use_decisions() {
     );
   }, []);
 
-  return { items, state, has_more: !!cursor, loading_more, load_more, replace };
-}
-
-function format_day(value: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "";
-
-  return new Intl.DateTimeFormat(document.documentElement.lang || undefined, {
-    dateStyle: "medium",
-  }).format(date);
-}
-
-export function ScreenerSection() {
-  const { t } = use_i18n();
-  const { user } = use_auth();
-  const screener = use_screener();
-  const settings = screener.settings;
-  const decisions = use_decisions();
+  const decisions = {
+    items,
+    state,
+    has_more: !!cursor,
+    loading_more,
+    load_more,
+    replace,
+  };
   const [addresses, set_addresses] = useState<ScreenAddress[] | null>(null);
   const [query, set_query] = useState("");
   const [scope_warning, set_scope_warning] = useState(false);

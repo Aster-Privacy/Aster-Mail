@@ -22,7 +22,7 @@ import type { SearchEntry } from "@/components/settings/search_registry";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { SettingsSection } from "./shared";
 
-import { useCallback } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import {
   ChevronRightIcon,
   MagnifyingGlassIcon,
@@ -38,7 +38,7 @@ import {
 } from "@/components/settings/use_settings_search";
 import { is_searchable_query } from "@/components/settings/settings_search_match";
 import { use_i18n } from "@/lib/i18n/context";
-import { use_screener } from "@/stores/screener_store";
+import { screener_subscription } from "@/stores/screener_store";
 
 const SEARCH_ONLY_SECTIONS: Record<string, SettingsSection> = {
   sound: "notifications",
@@ -102,7 +102,8 @@ export function MobileSettingsSearch({
   on_select,
 }: MobileSettingsSearchProps) {
   const { t } = use_i18n();
-  const show_screener = use_screener().availability === "available";
+  const show_screener =
+    useSyncExternalStore(...screener_subscription).availability === "available";
 
   const is_available = useCallback(
     (entry: SearchEntry) => {

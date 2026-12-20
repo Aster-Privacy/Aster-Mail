@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { get_vault_account_epoch } from "@/services/crypto/memory_key_store";
 import { release_known_senders } from "@/services/api/screener";
 import {
   ensure_contact_email_index,
@@ -47,10 +48,11 @@ export async function release_contact_senders(
   if (!bypass_contacts || senders.length === 0) return [];
 
   try {
+    const epoch = get_vault_account_epoch();
     const index = await ensure_contact_email_index();
     const ids = find_contact_senders(senders, index);
 
-    if (ids.length === 0) return [];
+    if (epoch !== get_vault_account_epoch() || ids.length === 0) return [];
 
     const result = await release_known_senders(ids);
 

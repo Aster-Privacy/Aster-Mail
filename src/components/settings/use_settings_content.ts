@@ -33,6 +33,7 @@ import {
   useLayoutEffect,
   useCallback,
   useMemo,
+  useSyncExternalStore,
 } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -95,7 +96,7 @@ import {
 import { ignore_error } from "@/lib/ignore_error";
 import { is_onion_host } from "@/lib/onion_host";
 import { is_desktop_runtime } from "@/services/updates/updater";
-import { use_screener } from "@/stores/screener_store";
+import { screener_subscription } from "@/stores/screener_store";
 
 export type { SettingsSection } from "./settings_content_helpers";
 
@@ -522,7 +523,8 @@ export function use_settings_content(props: SettingsContentProps) {
     [flat_nav_items],
   );
 
-  const show_screener = use_screener().availability === "available";
+  const show_screener =
+    useSyncExternalStore(...screener_subscription).availability === "available";
 
   const is_search_entry_available = useCallback(
     (entry: SearchEntry) => {

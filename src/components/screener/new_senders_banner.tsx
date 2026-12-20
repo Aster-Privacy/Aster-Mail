@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { UserPlusIcon } from "@heroicons/react/24/outline";
 import { IslandSection, PillButton } from "@aster/ui";
 
@@ -27,7 +27,8 @@ import { oldest_waited_days } from "@/components/screener/screener_model";
 import {
   load_screener,
   refresh_screener_if_stale,
-  use_screener,
+  screener_subscription,
+  session_subscription,
   waiting_senders,
 } from "@/stores/screener_store";
 
@@ -48,34 +49,30 @@ export function should_show_screener_banner(input: {
   return !input.categories_enabled || input.active_category === "primary";
 }
 
-export function use_screener_refresh(
-  options: { with_items?: boolean } = {},
-): void {
-  const with_items = Boolean(options.with_items);
+export function watch_screener(with_items: boolean): () => void {
+  void load_screener({ with_items });
 
-  useEffect(() => {
-    void load_screener({ with_items });
+  const refresh = () => {
+    if (document.visibilityState === "hidden") return;
+    void refresh_screener_if_stale({ with_items });
+  };
 
-    const refresh = () => {
-      if (document.visibilityState === "hidden") return;
-      void refresh_screener_if_stale({ with_items });
-    };
+  window.addEventListener("focus", refresh);
+  document.addEventListener("visibilitychange", refresh);
 
-    window.addEventListener("focus", refresh);
-    document.addEventListener("visibilitychange", refresh);
-
-    return () => {
-      window.removeEventListener("focus", refresh);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [with_items]);
+  return () => {
+    window.removeEventListener("focus", refresh);
+    document.removeEventListener("visibilitychange", refresh);
+  };
 }
 
 export function NewSendersBanner({ on_review }: NewSendersBannerProps) {
   const { t } = use_i18n();
-  const screener = use_screener();
+  const screener = useSyncExternalStore(...screener_subscription);
 
-  use_screener_refresh();
+  const session = useSyncExternalStore(...session_subscription);
+
+  useEffect(() => watch_screener(false), [session]);
 
   const waiting = waiting_senders(screener);
 

@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { SettingsTabBar } from "@/components/settings/settings_tab_bar";
@@ -29,7 +29,7 @@ import { AllowlistSection } from "@/components/settings/allowlist_section";
 import { AutoForwardSection } from "@/components/settings/auto_forward_section";
 import { VacationReplySection } from "@/components/settings/vacation_reply_section";
 import { ScreenerSection } from "@/components/settings/screener_section";
-import { load_screener, use_screener } from "@/stores/screener_store";
+import { load_screener, screener_subscription } from "@/stores/screener_store";
 
 type RulesTab =
   | "rules"
@@ -50,7 +50,7 @@ const TAB_KEYS: readonly RulesTab[] = [
 
 export function RulesGroupSection() {
   const { t } = use_i18n();
-  const screener = use_screener();
+  const screener = useSyncExternalStore(...screener_subscription);
   const screener_available = screener.availability === "available";
 
   useEffect(() => {

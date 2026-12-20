@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { SettingsHeader, chip_selected_style } from "./shared";
 import { BlockedSendersTab } from "./blocked_senders_tab";
@@ -30,7 +30,7 @@ import { type SenderFiltersTab } from "./section_routing";
 import { use_i18n } from "@/lib/i18n/context";
 import { ExportSection } from "@/components/settings/export_section";
 import { ScreenerSection } from "@/components/settings/screener_section";
-import { load_screener, use_screener } from "@/stores/screener_store";
+import { load_screener, screener_subscription } from "@/stores/screener_store";
 
 type MailManagementTab = SenderFiltersTab;
 
@@ -52,7 +52,7 @@ export function SenderFiltersSection({
     void load_screener();
   }, []);
 
-  const screener = use_screener();
+  const screener = useSyncExternalStore(...screener_subscription);
   const screener_available = screener.availability === "available";
   const screener_missing =
     screener.availability === "unsupported" ||

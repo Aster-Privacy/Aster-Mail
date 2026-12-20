@@ -26,8 +26,6 @@ import type {
   ScreenerSettings,
 } from "@/services/api/screener";
 
-import { useSyncExternalStore } from "react";
-
 import {
   block_held_sender,
   get_screener_settings,
@@ -95,6 +93,7 @@ const INITIAL: ScreenerSnapshot = {
   last_decided_ids: [],
 };
 
+let session = 0;
 let snapshot: ScreenerSnapshot = INITIAL;
 let pending_load: Promise<void> | null = null;
 let pending_load_with_items = false;
@@ -131,15 +130,24 @@ export function get_screener_snapshot(): ScreenerSnapshot {
   return snapshot;
 }
 
-export function use_screener(): ScreenerSnapshot {
-  return useSyncExternalStore(
-    subscribe,
-    get_screener_snapshot,
-    get_screener_snapshot,
-  );
+export const screener_subscription = [
+  subscribe,
+  get_screener_snapshot,
+  get_screener_snapshot,
+] as const;
+
+export function get_screener_session(): number {
+  return session;
 }
 
+export const session_subscription = [
+  subscribe,
+  get_screener_session,
+  get_screener_session,
+] as const;
+
 export function reset_screener_store(): void {
+  session += 1;
   snapshot = INITIAL;
   pending_load = null;
   pending_load_with_items = false;
@@ -183,8 +191,11 @@ function settings_unchanged_since(version: number): boolean {
 }
 
 async function fetch_queue(with_items: boolean): Promise<void> {
+  const started = session;
   const version = settings_version;
   const settings = await get_screener_settings();
+
+  if (started !== session) return;
 
   if (settings.status === "unsupported") {
     set_snapshot({ availability: "unsupported", load_error: false });
@@ -215,6 +226,8 @@ async function fetch_queue(with_items: boolean): Promise<void> {
 
   const listed = await list_held_senders();
 
+  if (started !== session) return;
+
   if (listed.status !== "ok") {
     set_snapshot({ load_error: true });
 
@@ -224,6 +237,8 @@ async function fetch_queue(with_items: boolean): Promise<void> {
   const released = new Set(
     await release_contact_senders(listed.data, current.bypass.contacts),
   );
+
+  if (started !== session) return;
   const remaining = listed.data.filter((wire) => !released.has(wire.id));
   const by_id = new Map<
     string,
@@ -238,6 +253,7 @@ async function fetch_queue(with_items: boolean): Promise<void> {
     if (all_ids.length > 0) {
       const opened = await load_held_items(all_ids).catch(() => []);
 
+      if (started !== session) return;
       for (const item of opened) by_id.set(item.id, item);
     }
   }
@@ -277,6 +293,7 @@ async function fetch_queue(with_items: boolean): Promise<void> {
 export function load_screener(
   options: { force?: boolean; with_items?: boolean } = {},
 ): Promise<void> {
+  const started = session;
   const with_items = options.with_items ?? items_loaded;
 
   if (pending_load) {
@@ -284,7 +301,9 @@ export function load_screener(
       return pending_load;
     }
 
-    return pending_load.then(() => load_screener({ ...options, with_items }));
+    return pending_load.then(() => {
+      if (started === session) return load_screener({ ...options, with_items });
+    });
   }
   if (!options.force && snapshot.availability === "unsupported") {
     return Promise.resolve();
@@ -294,9 +313,10 @@ export function load_screener(
   set_snapshot({ loading: true });
   pending_load = fetch_queue(with_items)
     .catch(() => {
-      set_snapshot({ load_error: true });
+      if (started === session) set_snapshot({ load_error: true });
     })
     .finally(() => {
+      if (started !== session) return;
       pending_load = null;
       pending_load_with_items = false;
       set_snapshot({ loading: false });
@@ -337,6 +357,7 @@ export async function decide_sender(
   id: string,
   input: DecisionInput,
 ): Promise<boolean> {
+  const started = session;
   const sender = snapshot.senders.find((entry) => entry.id === id);
   const existing = snapshot.decided[id];
 
@@ -369,6 +390,7 @@ export async function decide_sender(
       () => "block" as BlockMode,
     );
 
+    if (started !== session) return false;
     if (mode !== current.mode) {
       current = { ...current, mode };
       set_decision(id, current);
@@ -384,6 +406,7 @@ export async function decide_sender(
       input.scope === "domain",
     ).catch(() => ({ error: "failed" as string, data: undefined }));
 
+    if (started !== session) return false;
     if (added.error || !added.data) {
       set_decision(id, { ...current, state: "failed" });
       show_toast(translations().common.something_went_wrong_try_again, "error");
@@ -408,9 +431,11 @@ export async function decide_sender(
           address: sender.address,
         });
 
+  if (started !== session) return false;
   if (result.status !== "ok") {
     if (current.blocked_token) {
       await unblock_sender_by_token(current.blocked_token).catch(() => null);
+      if (started !== session) return false;
     }
 
     if (result.status === "unsupported") {
@@ -443,6 +468,7 @@ export async function decide_sender(
 }
 
 export async function undo_sender(id: string): Promise<boolean> {
+  const started = session;
   const decision = snapshot.decided[id];
 
   if (!decision || decision.state !== "done" || !decision.decision_id) {
@@ -453,6 +479,7 @@ export async function undo_sender(id: string): Promise<boolean> {
 
   const result = await undo_screener_decision(decision.decision_id);
 
+  if (started !== session) return false;
   if (result.status !== "ok") {
     set_decision(id, decision);
     show_toast(translations().mail.screener_undo_failed, "error");
@@ -462,6 +489,7 @@ export async function undo_sender(id: string): Promise<boolean> {
 
   if (decision.blocked_token) {
     await unblock_sender_by_token(decision.blocked_token).catch(() => null);
+    if (started !== session) return false;
   }
 
   set_decision(id, null);
@@ -475,10 +503,13 @@ export async function undo_sender(id: string): Promise<boolean> {
 export async function undo_settled_decision(
   decision: PendingDecision,
 ): Promise<boolean> {
+  const started = session;
+
   if (!decision.decision_id) return false;
 
   const result = await undo_screener_decision(decision.decision_id);
 
+  if (started !== session) return false;
   if (result.status !== "ok") {
     show_toast(translations().mail.screener_undo_failed, "error");
 
@@ -487,6 +518,7 @@ export async function undo_settled_decision(
 
   if (decision.blocked_token) {
     await unblock_sender_by_token(decision.blocked_token).catch(() => null);
+    if (started !== session) return false;
   }
 
   await load_screener({ force: true });
@@ -525,6 +557,7 @@ export function clear_settled_decisions(): void {
 export async function update_screener_settings(
   patch: Partial<ScreenerSettings>,
 ): Promise<boolean> {
+  const started = session;
   const previous = snapshot.settings;
 
   if (!previous) return false;
@@ -535,17 +568,22 @@ export async function update_screener_settings(
   set_snapshot({ settings: next });
   saves_in_flight += 1;
 
-  const sending = save_chain.then(() => save_screener_settings(next));
+  const sending = save_chain.then(() => {
+    if (started !== session) return null;
+
+    return save_screener_settings(next);
+  });
 
   save_chain = sending.catch(() => null);
 
   const result = await sending
     .catch(() => ({ status: "error" as const, message: "failed" }))
     .finally(() => {
-      saves_in_flight -= 1;
+      if (started === session) saves_in_flight -= 1;
     });
 
-  if (result.status !== "ok") {
+  if (started !== session) return false;
+  if (!result || result.status !== "ok") {
     set_snapshot({
       settings: snapshot.settings === next ? previous : snapshot.settings,
     });

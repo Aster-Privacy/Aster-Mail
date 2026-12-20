@@ -24,6 +24,7 @@ import type {
   ScreenerDecisionWire,
 } from "@/services/api/screener";
 
+import { get_vault_account_epoch } from "@/services/crypto/memory_key_store";
 import {
   change_screener_decision,
   list_screener_decisions,
@@ -125,8 +126,12 @@ async function sync_blocked_list(
   item: DecisionView,
   target: DecisionStatus,
 ): Promise<boolean> {
+  const epoch = get_vault_account_epoch();
+
   if (target === "let_in") {
     const token = await find_blocked_token(item);
+
+    if (epoch !== get_vault_account_epoch()) return false;
 
     if (!token) return true;
 
@@ -137,6 +142,8 @@ async function sync_blocked_list(
 
   if (item.kind === "block") {
     const token = await find_blocked_token(item);
+
+    if (epoch !== get_vault_account_epoch()) return false;
 
     if (token) {
       const updated = await set_blocked_sender_mode(token, target);
@@ -168,16 +175,19 @@ export async function change_decision(
   item: DecisionView,
   target: DecisionStatus,
 ): Promise<DecisionView | null> {
+  const epoch = get_vault_account_epoch();
   const current = decision_status(item);
 
   if (current === target) return null;
 
   const changed = await change_screener_decision(item.id, change_for(target));
 
-  if (changed.status !== "ok") return null;
+  if (epoch !== get_vault_account_epoch() || changed.status !== "ok")
+    return null;
 
   const synced = await sync_blocked_list(item, target).catch(() => false);
 
+  if (epoch !== get_vault_account_epoch()) return null;
   if (!synced) {
     await change_screener_decision(item.id, change_for(current)).catch(
       () => null,

@@ -23,6 +23,7 @@ import type { BlockMode } from "./blocked_senders";
 import { api_client, type ApiResponse } from "./client";
 import { encrypt_block_data, generate_sender_token } from "./blocked_senders";
 
+import { get_vault_account_epoch } from "@/services/crypto/memory_key_store";
 import {
   normalize_block_target,
   sha256_hex,
@@ -162,8 +163,12 @@ async function post_decision(
   body: { scope: ScreenerScope } & Record<string, unknown>,
 ): Promise<ScreenerResult<ScreenerDecisionResult>> {
   try {
+    const epoch = get_vault_account_epoch();
     const sealed = await seal_sender(address, body.scope);
 
+    if (epoch !== get_vault_account_epoch()) {
+      return { status: "error", message: "account_changed" };
+    }
     if (!sealed) return { status: "error", message: "invalid_sender" };
 
     return await run(() =>

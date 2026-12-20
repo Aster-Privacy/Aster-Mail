@@ -90,9 +90,13 @@ export function build_held_sender_view(
   const address =
     target && !target.is_domain ? target.value : wire.address.trim();
   const domain = target && !target.is_domain ? target.domain : "";
-  const previews = [...items].sort(
-    (a, b) => time_of(b.sent_at) - time_of(a.sent_at),
-  );
+  const previews = items
+    .filter((entry) => {
+      const from = normalize_block_target(entry.from_email);
+
+      return domain !== "" && from && !from.is_domain && from.value === address;
+    })
+    .sort((a, b) => time_of(b.sent_at) - time_of(a.sent_at));
   const latest = previews[0] ?? null;
   const named = previews.find((entry) => entry.from_name.trim());
   const name = named?.from_name.trim() || address;
@@ -102,7 +106,7 @@ export function build_held_sender_view(
     address,
     domain,
     name,
-    count: Math.max(wire.count, items.length),
+    count: Math.max(wire.count, previews.length),
     first_held_at: wire.first_held_at,
     waited_days: waited_days_between(wire.first_held_at, now),
     delivered_to: wire.delivered_to,

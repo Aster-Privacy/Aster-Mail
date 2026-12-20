@@ -473,6 +473,7 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
                 name: sender.name,
               })}
               on_primary={let_in}
+              shortcut="y"
               variant="filled"
             />
             <DecisionSplitButton
@@ -483,6 +484,7 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
                 name: sender.name,
               })}
               on_primary={block}
+              shortcut="n"
               variant="outline"
             />
           </div>

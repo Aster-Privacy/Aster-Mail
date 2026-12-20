@@ -156,6 +156,18 @@ describe("build_held_sender_view", () => {
     expect(view.count).toBe(4);
   });
 
+  it("keeps previews and trust results with their own sender", () => {
+    const view = build_held_sender_view(
+      wire(),
+      [item({ from_email: "wrong@example.org", sender_verified: true })],
+      NOW,
+    );
+
+    expect(view.previews).toEqual([]);
+    expect(view.name).toBe(view.address);
+    expect(view.trust_input.sender_verified).toBeNull();
+  });
+
   it("passes authentication results to the trust check", () => {
     const view = build_held_sender_view(
       wire(),

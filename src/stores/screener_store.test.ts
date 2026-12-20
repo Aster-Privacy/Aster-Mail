@@ -618,3 +618,46 @@ describe("settings and loads in flight", () => {
     expect(get_screener_snapshot().decided["h1"]?.blocked_token).toBe("tok");
   });
 });
+
+describe("changing profiles", () => {
+  it("discards an old queue and any queued reloads", async () => {
+    const old = deferred<ReturnType<typeof ok<ScreenerSettings>>>();
+
+    api.get_screener_settings.mockReturnValueOnce(old.promise);
+    const load = load_screener();
+    const retry = load_screener({ force: true });
+
+    reset_screener_store();
+    old.resolve(ok(SETTINGS));
+    await Promise.all([load, retry]);
+
+    expect(api.get_screener_settings).toHaveBeenCalledOnce();
+    expect(api.list_held_senders).not.toHaveBeenCalled();
+    expect(get_screener_snapshot().senders).toEqual([]);
+    expect(get_screener_snapshot().settings).toBeNull();
+  });
+
+  it("stops a pending block before it reaches the next profile", async () => {
+    await load_screener();
+    const mode = deferred<"spam">();
+
+    blocked.get_default_block_mode.mockReturnValueOnce(mode.promise);
+    const pending = decide_sender(NEWS.id, { kind: "block", scope: "address" });
+
+    reset_screener_store();
+    mode.resolve("spam");
+    expect(await pending).toBe(false);
+    expect(blocked.block_sender).not.toHaveBeenCalled();
+    expect(get_screener_snapshot().decided).toEqual({});
+  });
+
+  it("drops a settings save queued before sign-out", async () => {
+    await load_screener();
+    const saving = update_screener_settings({ enabled: false });
+
+    reset_screener_store();
+    expect(await saving).toBe(false);
+    expect(api.save_screener_settings).not.toHaveBeenCalled();
+    expect(get_screener_snapshot().settings).toBeNull();
+  });
+});

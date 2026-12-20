@@ -135,6 +135,7 @@ import {
 import { reconcile_pq_secrets_with_server } from "@/services/crypto/pq_secret_reconciler";
 import { sync_escrow_to_cache } from "@/services/crypto/message_escrow";
 import { generate_and_upload_prekeys } from "@/services/crypto/prekey_service";
+import { reset_screener_store } from "@/stores/screener_store";
 import { api_client } from "@/services/api/client";
 
 const PQ_MIN_THRESHOLD = 5;
@@ -388,6 +389,7 @@ const level2_storage = create_level2_storage({
 on_vault_cleared((event) => {
   level2_storage.handle_cleared(event);
   if (!event.same_owner) {
+    reset_screener_store();
     stop_mail_legacy_migration();
     stop_format_retirement();
   }

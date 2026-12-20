@@ -317,12 +317,14 @@ afterEach(() => {
 });
 
 describe("NewSendersContent", () => {
-  it("renders nothing when the server does not support the screener", async () => {
+  it("provides an inbox exit for unsupported deep links", async () => {
     api.get_screener_settings.mockResolvedValue({ status: "unsupported" });
 
     await render();
 
-    expect(container.textContent).toBe("");
+    expect(container.querySelector("article")).toBeNull();
+    act(() => button("Back to Inbox").click());
+    expect(navigate_events).toContain("/");
   });
 
   it("lists senders oldest first with their wait and count", async () => {
@@ -469,10 +471,29 @@ describe("NewSendersContent", () => {
     expect(card(0).textContent).not.toContain("moved to");
   });
 
+  it("ignores decisions outside a card and while a dialog is open", async () => {
+    await render();
+    press("y");
+    press("n");
+    const dialog = document.createElement("dialog");
+
+    dialog.open = true;
+    document.body.append(dialog);
+    try {
+      press("y", {}, card(0));
+      press("n", {}, card(0));
+      await flush();
+      expect(api.release_held_sender).not.toHaveBeenCalled();
+      expect(api.block_held_sender).not.toHaveBeenCalled();
+    } finally {
+      dialog.remove();
+    }
+  });
+
   it("y lets in the focused card and moves focus on", async () => {
     await render();
 
-    press("y");
+    press("y", {}, card(0));
     await flush();
 
     expect(api.release_held_sender).toHaveBeenCalledWith(
@@ -492,7 +513,7 @@ describe("NewSendersContent", () => {
     press("k");
     expect(document.activeElement).toBe(card(1));
 
-    press("n");
+    press("n", {}, card(1));
     await flush();
 
     expect(api.block_held_sender).toHaveBeenCalledWith("h2", expect.anything());
@@ -515,7 +536,7 @@ describe("NewSendersContent", () => {
   it("mod+z undoes the last decision", async () => {
     await render();
 
-    press("y");
+    press("y", {}, card(0));
     await flush();
     press("z", { ctrlKey: true });
     await flush();

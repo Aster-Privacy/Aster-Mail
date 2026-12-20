@@ -22,7 +22,14 @@ import type { BlockMode } from "@/services/api/blocked_senders";
 import type { DecisionMenuOption } from "@/components/screener/decision_split_button";
 import type { DecisionInput } from "@/stores/screener_store";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   Bars3Icon,
   ChevronLeftIcon,
@@ -43,7 +50,7 @@ import { request_settings_tab } from "@/components/settings/settings_content_hel
 import { HeldSenderCard } from "@/components/screener/held_sender_card";
 import { decision_result_copy } from "@/components/screener/screener_model";
 import { show_action_toast } from "@/components/toast/action_toast";
-import { use_screener_refresh } from "@/components/screener/new_senders_banner";
+import { watch_screener } from "@/components/screener/new_senders_banner";
 import {
   clear_settled_decisions,
   decide_sender,
@@ -52,7 +59,9 @@ import {
   undo_last_decision,
   undo_sender,
   undo_settled_decision,
-  use_screener,
+  get_screener_session,
+  screener_subscription,
+  session_subscription,
   visible_senders,
   waiting_senders,
 } from "@/stores/screener_store";
@@ -61,50 +70,6 @@ export const SCREENER_SETTINGS_PATH = "/settings/mail_rules";
 
 export function dispatch_app_navigation(path: string): void {
   window.dispatchEvent(new CustomEvent("astermail:navigate", { detail: path }));
-}
-
-export function use_screener_destinations(): DecisionMenuOption[] {
-  const { t } = use_i18n();
-  const { preferences } = use_preferences();
-  const enabled = preferences.inbox_categories_enabled;
-  const ids = preferences.enabled_categories;
-
-  return useMemo(() => {
-    const list: DecisionMenuOption[] = [
-      { value: "inbox", label: t("mail.inbox") },
-    ];
-
-    if (!enabled) return list;
-
-    const enabled_ids = new Set(ids ?? []);
-
-    for (const category of BUILTIN_CATEGORIES) {
-      if (category.id === "primary" || !enabled_ids.has(category.id)) continue;
-      list.push({ value: category.id, label: t(category.label_key) });
-    }
-
-    return list;
-  }, [t, enabled, ids]);
-}
-
-export function use_default_block_mode(): BlockMode {
-  const [mode, set_mode] = useState<BlockMode>("block");
-
-  useEffect(() => {
-    let cancelled = false;
-
-    get_default_block_mode()
-      .then((value) => {
-        if (!cancelled && value) set_mode(value);
-      })
-      .catch(() => undefined);
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return mode;
 }
 
 function is_typing_target(target: EventTarget | null): boolean {
@@ -146,20 +111,63 @@ interface NewSendersContentProps {
   compact?: boolean;
 }
 
-export function NewSendersContent({
+export function NewSendersContent(props: NewSendersContentProps) {
+  return (
+    <AccountSenders
+      key={useSyncExternalStore(...session_subscription)}
+      {...props}
+    />
+  );
+}
+
+function AccountSenders({
   on_mobile_menu_toggle,
   on_navigate = dispatch_app_navigation,
   settings_path = SCREENER_SETTINGS_PATH,
   compact = false,
 }: NewSendersContentProps) {
   const { t } = use_i18n();
-  const screener = use_screener();
-  const destinations = use_screener_destinations();
-  const default_block_mode = use_default_block_mode();
+  const screener = useSyncExternalStore(...screener_subscription);
+  const { preferences } = use_preferences();
+  const enabled = preferences.inbox_categories_enabled;
+  const ids = preferences.enabled_categories;
+
+  const destinations = useMemo(() => {
+    const list: DecisionMenuOption[] = [
+      { value: "inbox", label: t("mail.inbox") },
+    ];
+
+    if (!enabled) return list;
+
+    const enabled_ids = new Set(ids ?? []);
+
+    for (const category of BUILTIN_CATEGORIES) {
+      if (category.id === "primary" || !enabled_ids.has(category.id)) continue;
+      list.push({ value: category.id, label: t(category.label_key) });
+    }
+
+    return list;
+  }, [t, enabled, ids]);
+  const [default_block_mode, set_mode] = useState<BlockMode>("block");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    get_default_block_mode()
+      .then((value) => {
+        if (!cancelled && value) set_mode(value);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const card_refs = useRef(new Map<string, HTMLElement>());
   const focus_index = useRef(0);
+  const shortcut_sender = useRef<string | null>(null);
 
-  use_screener_refresh({ with_items: true });
+  useEffect(() => watch_screener(true), []);
 
   useEffect(() => () => clear_settled_decisions(), []);
 
@@ -172,8 +180,11 @@ export function NewSendersContent({
 
   const decide = useCallback(
     async (id: string, input: DecisionInput) => {
+      const session = get_screener_session();
       const sender = get_snapshot().senders.find((entry) => entry.id === id);
       const ok = await decide_sender(id, input);
+
+      if (session !== get_screener_session()) return false;
       const decision = get_snapshot().decided[id];
 
       if (ok && compact && sender && decision) {
@@ -192,9 +203,13 @@ export function NewSendersContent({
           action_type: decision.kind === "let_in" ? "restore" : "spam",
           email_ids: [],
           on_undo: async () => {
-            if (get_snapshot().decided[id]?.state === "done") {
+            if (session !== get_screener_session()) return;
+            const active = get_snapshot().decided[id];
+
+            if (active && active.decision_id !== decision.decision_id) return;
+            if (active?.state === "done") {
               await undo_sender(id);
-            } else {
+            } else if (!active) {
               await undo_settled_decision(decision);
             }
           },
@@ -221,7 +236,18 @@ export function NewSendersContent({
     if (compact) return;
 
     const handle = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || is_typing_target(event.target)) return;
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        is_typing_target(event.target)
+      )
+        return;
+      if (
+        document.querySelector(
+          '[aria-modal="true"], [role="menu"], dialog[open]',
+        )
+      )
+        return;
 
       const key = event.key.toLowerCase();
       const mod = event.metaKey || event.ctrlKey;
@@ -243,31 +269,39 @@ export function NewSendersContent({
 
       if (focused_index >= 0) focus_index.current = focused_index;
 
-      const current = ids[Math.min(focus_index.current, ids.length - 1)];
-
       if (key === "j") {
         event.preventDefault();
         focus_card(focus_index.current + 1);
       } else if (key === "k") {
         event.preventDefault();
         focus_card(focus_index.current - 1);
-      } else if ((key === "y" || key === "n") && current) {
+      } else if (
+        focused &&
+        focused_index >= 0 &&
+        !event.repeat &&
+        (key === "y" || key === "n")
+      ) {
+        const card = card_refs.current.get(focused);
+
+        if (!card || !card.contains(event.target as Node)) return;
         event.preventDefault();
-        void decide(
-          current,
-          key === "y"
-            ? { kind: "let_in", scope: "address", destination: "inbox" }
-            : { kind: "block", scope: "address" },
-        ).then((ok) => {
-          if (ok) focus_card(focus_index.current);
-        });
+        shortcut_sender.current = focused;
+        try {
+          card
+            .querySelector<HTMLButtonElement>(
+              `button[aria-keyshortcuts="${key}"]`,
+            )
+            ?.click();
+        } finally {
+          shortcut_sender.current = null;
+        }
       }
     };
 
     document.addEventListener("keydown", handle);
 
     return () => document.removeEventListener("keydown", handle);
-  }, [compact, decide, focus_card]);
+  }, [compact, focus_card]);
 
   const open_settings = () => {
     request_settings_tab("screener");
@@ -280,7 +314,21 @@ export function NewSendersContent({
     (screener.availability === "unknown" || screener.loading) &&
     !screener.load_error;
 
-  if (screener.availability === "unsupported") return null;
+  if (screener.availability === "unsupported") {
+    return (
+      <ListEmptyState
+        actions={[
+          {
+            label: t("mail.screener_back_to_inbox"),
+            on_click: go_inbox,
+            primary: true,
+          },
+        ]}
+        icon={NoSymbolIcon}
+        title={t("mail.screener_off_title")}
+      />
+    );
+  }
 
   let body: React.ReactNode;
 
@@ -349,7 +397,13 @@ export function NewSendersContent({
             decision={screener.decided[sender.id]}
             default_block_mode={default_block_mode}
             destinations={destinations}
-            on_decide={(input) => void decide(sender.id, input)}
+            on_decide={(input) => {
+              const keyboard = shortcut_sender.current === sender.id;
+
+              void decide(sender.id, input).then((ok) => {
+                if (ok && keyboard) focus_card(focus_index.current);
+              });
+            }}
             on_undo={() => void undo_sender(sender.id)}
             sender={sender}
           />

@@ -54,6 +54,7 @@ interface DecisionSplitButtonProps {
   variant: PillVariant;
   disabled?: boolean;
   groups: DecisionMenuGroup[];
+  shortcut?: "y" | "n";
   on_primary: () => void;
 }
 
@@ -63,6 +64,7 @@ export function DecisionSplitButton({
   variant,
   disabled = false,
   groups,
+  shortcut,
   on_primary,
 }: DecisionSplitButtonProps) {
   const shown = groups.filter((group) => group.options.length > 1);
@@ -70,6 +72,7 @@ export function DecisionSplitButton({
   return (
     <div className="inline-flex items-stretch">
       <PillButton
+        aria-keyshortcuts={shortcut}
         className={shown.length > 0 ? "rounded-e-none pe-3" : undefined}
         disabled={disabled}
         size="sm"
