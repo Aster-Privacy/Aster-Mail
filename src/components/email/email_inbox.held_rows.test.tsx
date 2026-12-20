@@ -376,6 +376,7 @@ describe("EmailInbox while a view loads", () => {
     hoisted.empty = true;
     hoisted.held = true;
     render_inbox();
+    const previous = list();
 
     hoisted.skeleton = false;
     hoisted.empty = false;
@@ -383,6 +384,7 @@ describe("EmailInbox while a view loads", () => {
     render_inbox();
 
     expect(host.querySelector("[data-held-list]")).toBeNull();
+    expect(previous.isConnected).toBe(false);
     expect(host.querySelector("[inert]")).toBeNull();
     expect(list().getAttribute("data-view")).toBe("inbox");
     expect(list_panel().getAttribute("aria-busy")).toBe("false");

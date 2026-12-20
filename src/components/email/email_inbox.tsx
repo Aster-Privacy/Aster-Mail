@@ -358,6 +358,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
       ) : (
         <div className="relative flex flex-col min-h-full -mt-px border-t border-edge-secondary">
           <div
+            key={rows_held ? "held" : "live"}
             ref={held_region_ref}
             className={
               rows_held
