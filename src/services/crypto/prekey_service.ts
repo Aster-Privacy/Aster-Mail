@@ -379,7 +379,16 @@ function reset_low_pool_recheck(): void {
   low_pool_recheck_delay = LOW_POOL_RECHECK_MS;
 }
 
-function schedule_low_pool_recheck(): void {
+async function read_account_id(): Promise<string | null> {
+  const { get_current_account_id } =
+    await import("@/services/account_manager");
+
+  return get_current_account_id();
+}
+
+function schedule_low_pool_recheck(
+  owner: Promise<string | null> = read_account_id(),
+): void {
   if (low_pool_reports_settled === low_pool_reports) {
     reset_low_pool_recheck();
 
@@ -391,11 +400,7 @@ function schedule_low_pool_recheck(): void {
   low_pool_recheck = setTimeout(() => {
     low_pool_recheck = null;
 
-    if (has_vault_in_memory()) {
-      void recheck_low_pool();
-    } else {
-      schedule_low_pool_recheck();
-    }
+    void recheck_low_pool(owner);
   }, low_pool_recheck_delay);
   low_pool_recheck_delay = Math.min(
     low_pool_recheck_delay * 2,
@@ -403,9 +408,19 @@ function schedule_low_pool_recheck(): void {
   );
 }
 
-async function recheck_low_pool(): Promise<void> {
-  await generate_and_upload_prekeys(false, true).catch(() => false);
-  schedule_low_pool_recheck();
+async function recheck_low_pool(owner: Promise<string | null>): Promise<void> {
+  if ((await owner) !== (await read_account_id())) {
+    low_pool_reports_settled = low_pool_reports;
+    reset_low_pool_recheck();
+
+    return;
+  }
+
+  if (has_vault_in_memory()) {
+    await generate_and_upload_prekeys(false, true).catch(() => false);
+  }
+
+  schedule_low_pool_recheck(owner);
 }
 
 export async function check_and_replenish_prekeys(

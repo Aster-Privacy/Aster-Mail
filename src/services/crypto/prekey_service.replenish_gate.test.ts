@@ -13,6 +13,7 @@ const post_mock = vi.fn();
 const get_mock = vi.fn();
 const delete_mock = vi.fn();
 const vault_state = { in_memory: true };
+const account_state = { id: "u1" };
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
@@ -61,7 +62,7 @@ vi.mock("./ratchet_sync", () => ({
 }));
 
 vi.mock("@/services/account_manager", () => ({
-  get_current_account_id: async () => "u1",
+  get_current_account_id: async () => account_state.id,
 }));
 
 const STATUS_URL = "/crypto/v1/keys/prekeys/status";
@@ -95,6 +96,7 @@ async function fresh_prekey_service() {
 beforeEach(() => {
   store.clear();
   vault_state.in_memory = true;
+  account_state.id = "u1";
   post_mock.mockReset();
   get_mock.mockReset();
   delete_mock.mockReset();
@@ -174,6 +176,28 @@ describe("prekey replenishment only uploads when the pool is actually low", () =
     await vi.waitFor(() =>
       expect(prekey_uploads().length).toBeGreaterThan(failed),
     );
+  });
+
+  it("drops a pending refill once another account is signed in", async () => {
+    vi.useFakeTimers();
+
+    const service_mod = await fresh_prekey_service();
+
+    set_status({
+      data: { pq_prekeys_available: 7, needs_pq_replenishment: false },
+    });
+    post_mock.mockResolvedValue({ error: "offline" });
+    await service_mod.check_and_replenish_prekeys(7);
+
+    const failed = prekey_uploads().length;
+
+    account_state.id = "u2";
+    post_mock.mockResolvedValue({ data: { status: "ok" } });
+    await vi.advanceTimersByTimeAsync(7200000);
+    vi.useRealTimers();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(prekey_uploads().length).toBe(failed);
   });
 
   it("keeps checking until a reported low pool is refilled", async () => {
