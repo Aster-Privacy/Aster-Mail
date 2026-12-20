@@ -300,10 +300,10 @@ async function import_name_key(encoded: string): Promise<CryptoKey> {
 
 async function read_name_key(
   uid: string | null,
-  wrap: CryptoKey,
+  _wrap: CryptoKey,
 ): Promise<CryptoKey | null> {
   const entry = name_key_entry(uid);
-  const stored = await encrypted_get<string>(entry, wrap);
+  const stored = await encrypted_get<string>(entry);
 
   if (typeof stored === "string") return import_name_key(stored);
 
@@ -352,7 +352,7 @@ async function load_or_create_name_key(uid: string | null): Promise<CryptoKey> {
   let candidate: string | null = null;
 
   if (uid) {
-    const unscoped = await encrypted_get<string>(name_key_entry(null), wrap);
+    const unscoped = await encrypted_get<string>(name_key_entry(null));
 
     if (typeof unscoped === "string") candidate = unscoped;
   }
@@ -372,7 +372,7 @@ async function load_or_create_name_key(uid: string | null): Promise<CryptoKey> {
     zero_uint8_array(fresh);
   }
 
-  await encrypted_set_if_absent(name_key_entry(uid), candidate, wrap);
+  await encrypted_set_if_absent(name_key_entry(uid), candidate);
   note_stored_name(name_key_entry(uid), true);
 
   const settled = await read_name_key(uid, wrap);
@@ -525,9 +525,9 @@ export function plain_rest_of(
 
 export async function stored_read<T>(
   name: string,
-  storage_key: CryptoKey,
+  _storage_key: CryptoKey,
 ): Promise<ScopedRead<T>> {
-  const value = await encrypted_get<T>(name, storage_key);
+  const value = await encrypted_get<T>(name);
 
   if (value !== null && value !== undefined) return { state: "found", value };
 
@@ -539,12 +539,12 @@ export async function stored_read<T>(
 export async function stored_write(
   name: string,
   value: unknown,
-  storage_key: CryptoKey,
+  _storage_key: CryptoKey,
   options: { if_absent?: boolean } = {},
 ): Promise<boolean> {
   const written = options.if_absent
-    ? await encrypted_set_if_absent(name, value, storage_key)
-    : (await encrypted_set(name, value, storage_key), true);
+    ? await encrypted_set_if_absent(name, value)
+    : (await encrypted_set(name, value), true);
 
   note_stored_name(name, true);
 
@@ -559,9 +559,9 @@ export async function stored_remove(name: string): Promise<void> {
 async function stored_adopt(
   from_name: string,
   to_name: string,
-  storage_key: CryptoKey,
+  _storage_key: CryptoKey,
 ): Promise<EncryptedMoveOutcome> {
-  const outcome = await encrypted_move(from_name, to_name, storage_key);
+  const outcome = await encrypted_move(from_name, to_name);
 
   if (outcome === "moved" || outcome === "kept_existing") {
     note_stored_name(from_name, false);
@@ -587,7 +587,7 @@ async function earlier_names(
   prefix: string,
   uid: string | null,
   rest: string,
-  storage_key: CryptoKey,
+  _storage_key: CryptoKey,
   include_unscoped: boolean,
 ): Promise<string[]> {
   const names = owned_plain_names(prefix, uid, rest, include_unscoped);
@@ -597,7 +597,6 @@ async function earlier_names(
   try {
     const stored = await encrypted_get<string>(
       name_key_entry(null),
-      storage_key,
     );
 
     if (typeof stored === "string") {
@@ -620,13 +619,13 @@ export async function scoped_get<T>(
   options: { include_unscoped?: boolean } = {},
 ): Promise<T | null> {
   const name = await scoped_storage_name(prefix, uid, rest);
-  const value = await encrypted_get<T>(name, storage_key);
+  const value = await encrypted_get<T>(name);
   const plain = owned_plain_name(prefix, uid, uid, rest);
   const adopted = plain
-    ? await encrypted_move(plain, name, storage_key)
+    ? await encrypted_move(plain, name)
     : "missing";
 
-  if (adopted === "moved") return encrypted_get<T>(name, storage_key);
+  if (adopted === "moved") return encrypted_get<T>(name);
   if (value !== null) return value;
 
   const candidates = swept_accounts.has(account_slot(uid))
@@ -642,19 +641,19 @@ export async function scoped_get<T>(
       ).filter((candidate) => candidate !== plain);
 
   for (const candidate of candidates) {
-    const outcome = await encrypted_move(candidate, name, storage_key);
+    const outcome = await encrypted_move(candidate, name);
 
     if (outcome === "moved" || outcome === "kept_existing") {
-      return encrypted_get<T>(name, storage_key);
+      return encrypted_get<T>(name);
     }
   }
 
-  return encrypted_get<T>(name, storage_key);
+  return encrypted_get<T>(name);
 }
 
 async function load_unscoped_name_key(
   uid: string,
-  storage_key: CryptoKey,
+  _storage_key: CryptoKey,
 ): Promise<CryptoKey | null> {
   const cached = unscoped_name_keys.get(uid);
 
@@ -667,7 +666,6 @@ async function load_unscoped_name_key(
 
     const stored = await encrypted_get<string>(
       name_key_entry(null),
-      storage_key,
     );
 
     if (typeof stored !== "string") return null;
@@ -707,14 +705,14 @@ export async function scoped_set(
   uid: string | null,
   rest: string,
   value: unknown,
-  storage_key: CryptoKey,
+  _storage_key: CryptoKey,
   since: number = account_write_epoch(),
 ): Promise<void> {
   if (account_write_refused(uid, since)) return;
 
   const name = await scoped_storage_name(prefix, uid, rest);
 
-  await encrypted_set(name, value, storage_key, since);
+  await encrypted_set(name, value, since);
   if (!account_write_refused(uid, since)) note_stored_name(name, true);
 }
 
@@ -723,14 +721,14 @@ export async function scoped_update<T>(
   uid: string | null,
   rest: string,
   build: (current: T | null) => unknown,
-  storage_key: CryptoKey,
+  _storage_key: CryptoKey,
   since: number = account_write_epoch(),
 ): Promise<void> {
   if (account_write_refused(uid, since)) return;
 
   const name = await scoped_storage_name(prefix, uid, rest);
 
-  await encrypted_update<T>(name, build, storage_key, since);
+  await encrypted_update<T>(name, build, since);
   if (!account_write_refused(uid, since)) note_stored_name(name, true);
 }
 

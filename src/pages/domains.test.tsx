@@ -24,6 +24,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router-dom";
 
 import DomainsPage from "./domains";
+import { take_pending_compose } from "@/lib/pending_compose";
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
@@ -228,7 +229,6 @@ describe("aster domains page", () => {
       "/domains",
       "/domains/pricing",
       "/domains/manage",
-      "/domains/manage",
       "/domains/dns",
       "/domains/settings",
     ]);
@@ -265,22 +265,15 @@ describe("aster domains page", () => {
     expect(input.value).toBe("");
   });
 
-  it("opens the connect dialog from the sidebar", async () => {
+  it("opens My domains without starting a connection", async () => {
     await render_with(["/domains"]);
 
-    await act(async () => click("domain-nav-connect"));
+    await act(async () => click("domain-nav-manage"));
 
     expect(current_path).toBe("/domains/manage");
-    expect(current_state).toEqual({ open_add_domain: true });
+    expect(current_state).not.toEqual({ open_add_domain: true });
     expect(
-      container
-        .querySelector<HTMLAnchorElement>('aside a[aria-current="page"]')
-        ?.getAttribute("href"),
-    ).toBe("/domains/manage");
-    expect(
-      container
-        .querySelector('[data-testid="domain-nav-connect"]')
-        ?.getAttribute("aria-current"),
+      container.querySelector('[data-testid="domain-nav-connect"]'),
     ).toBeNull();
   });
 
@@ -325,6 +318,17 @@ describe("aster domains page", () => {
 
     expect(top_bar?.dataset.product).toBeUndefined();
     expect(top_bar?.dataset.customBrand).toBe("false");
+  });
+
+  it("opens an unsent transfer inquiry from My domains", async () => {
+    await render_with(["/domains/manage"]);
+    await act(async () => click("domain-transfer-in"));
+    expect(current_path).toBe("/");
+    expect(take_pending_compose()).toEqual({
+      to: ["hello@astermail.org"],
+      subject: "settings.domain_transfer_in_subject",
+      body: "",
+    });
   });
 
   it("shows the domains list on the manage page", async () => {

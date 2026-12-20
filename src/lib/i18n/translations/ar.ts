@@ -229,6 +229,7 @@ export const ar = {
     folders: "المجلدات",
     add_to_folders: "إضافة إلى المجلدات",
     more: "المزيد",
+    less: "أقل",
     mail: "البريد",
     labels: "التصنيفات",
     no_folders_yet: "لا توجد مجلدات بعد",
@@ -1293,6 +1294,8 @@ export const ar = {
     forward_attachments_unavailable:
       "تعذّرت إضافة بعض المرفقات إلى هذه الرسالة.",
     image: "صورة",
+    system_email_tip: "هذه رسالة نظام من Aster",
+    personal_label_tip: "أنشأت التصنيف «{{label}}»",
     system: "النظام",
     failed_to_permanently_delete: "لم تتم إزالة هذه العناصر. حاول مجددًا.",
     failed_to_delete_emails: "لم تتم إزالة هذه الرسائل. حاول مجددًا.",
@@ -8145,6 +8148,9 @@ export const ar = {
     domain_purchase_nav_search: "ابحث عن نطاق",
     domain_purchase_pricing_filter: "تصفية الامتدادات",
     domain_purchase_pricing_empty: "لا توجد امتدادات تطابق بحثك.",
+    domain_purchase_sample_prices: "أمثلة على أسعار {{name}}. ابحث عن نطاقك لمعرفة سعره.",
+    domain_transfer_in_support: "اسأل الدعم عن نقل نطاق",
+    domain_transfer_in_subject: "نقل نطاق إلى Aster",
     domain_purchase_prices_failed: "تعذّر تحميل الأسعار. حاول مرة أخرى لاحقًا.",
     domain_purchase_withdrawal_notice: "تبدأ Aster التسجيل فور الدفع. بعد تسجيل النطاق، لا يمكنك الانسحاب من الطلب أو استرداد المبلغ.",
     domain_purchase_auto_renew_consent: "أنت تأذن لـ Aster بخصم {{price}} من بطاقتك كل عام عند تجديد النطاق. يمكنك إيقاف التجديد التلقائي من نطاقاتي في أي وقت.",
@@ -10826,6 +10832,9 @@ export const ar = {
     empty_scheduled_subtitle: "تظهر هنا الرسائل التي تجدول إرسالها لاحقًا",
     empty_alias_title: "لا يوجد بريد لهذا الاسم المستعار بعد",
     empty_alias_subtitle: "يظهر هنا البريد المرسل إلى هذا الاسم المستعار أو منه",
+    list_loading: "جارٍ التحميل",
+    list_offline_waiting:
+      "أنت غير متصل. يُحمَّل بريدك عند عودة الاتصال.",
     list_load_failed_title: "لم يتم تحميل بريدك",
     all_on_page_selected: "تم تحديد جميع {{ count }} محادثات في هذه الصفحة.",
     all_on_page_selected_one: "تم تحديد {{ count }} محادثة في هذه الصفحة.",
@@ -11700,6 +11709,8 @@ export const ar = {
       "هذه البصمة لا تطابق الجهاز الخاص برمز الربط هذا. قارن كل حرف بما يعرضه التطبيق الذي تربطه ثم حاول مرة أخرى. إذا استمر عدم التطابق، فلا تربط الجهاز.",
     link_device_fingerprint_link_mismatch:
       "الرابط الذي فتح هذه الصفحة يخص جهازاً غير الجهاز الخاص برمز الربط هذا، لذلك لا يمكنك ربط الجهاز هنا. احصل على رمز جديد من التطبيق الذي تربطه ثم حاول مرة أخرى.",
+    link_device_update_required:
+      "حدّث Aster على الجهاز الذي تريد ربطه، ثم حاول مرة أخرى.",
     link_device_update_desktop:
       "إذا لم يعرضها التطبيق، فاختر التحقق من هذا الجهاز في التطبيق. إذا لم يكن هذا الخيار متوفراً في التطبيق، فحدّث التطبيق ثم حاول مرة أخرى.",
     device_code_fingerprint_required_hint:

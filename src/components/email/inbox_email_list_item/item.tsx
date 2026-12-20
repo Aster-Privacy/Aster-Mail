@@ -81,7 +81,6 @@ import {
   type TagIconName,
 } from "@/components/ui/email_tag";
 import { SnoozeBadge } from "@/components/ui/snooze_badge";
-import { CheckGlyph } from "@/components/ui/check_glyph";
 import { ExpirationCountdown } from "@/components/email/expiration_countdown";
 import { AttachmentChip } from "@/components/email/attachment_chip";
 import { fetch_priority_attr } from "@/lib/fetch_priority";
@@ -292,9 +291,6 @@ export const InboxEmailListItem = memo(
       const current_folder_token = (current_view ?? "").startsWith("folder-")
         ? (current_view ?? "").slice("folder-".length)
         : null;
-      const current_tag_token = (current_view ?? "").startsWith("tag-")
-        ? (current_view ?? "").slice("tag-".length)
-        : null;
 
       const named_folders = useMemo(
         () =>
@@ -305,9 +301,8 @@ export const InboxEmailListItem = memo(
       );
 
       const named_tags = useMemo(
-        () =>
-          email.tags?.filter((t) => t.name && t.id !== current_tag_token) ?? [],
-        [email.tags, current_tag_token],
+        () => email.tags?.filter((t) => t.name) ?? [],
+        [email.tags],
       );
 
       const [is_dragging, set_is_dragging] = useState(false);
@@ -469,7 +464,23 @@ export const InboxEmailListItem = memo(
           )}
           role="button"
           tabIndex={0}
+          onPointerDownCapture={(e) => {
+            e.currentTarget.draggable = !(
+              e.target instanceof Element && e.target.closest("[data-mail-text]")
+            );
+          }}
           onClick={(e) => {
+            const selection = window.getSelection();
+
+            if (
+              e.detail > 0 &&
+              !e.currentTarget.draggable &&
+              selection &&
+              !selection.isCollapsed &&
+              e.currentTarget.contains(selection.anchorNode)
+            ) {
+              return;
+            }
             const intent = list_click_intent(e, is_mac_platform());
 
             if (intent) {
@@ -531,37 +542,21 @@ export const InboxEmailListItem = memo(
               }
             }}
           >
-            {!show_avatar_column ? (
+            {!show_avatar_column || preferences.low_network_mode ? (
               <Checkbox
                 checked={email.is_selected === true}
                 className="pointer-events-none"
+                tabIndex={-1}
               />
-            ) : preferences.low_network_mode ? (
-              <div
-                className={cn(
-                  "rounded-full border-2 flex items-center justify-center transition-colors duration-150",
-                  avatar_size_class,
-                  email.is_selected
-                    ? "bg-[var(--accent-color,#3b82f6)] border-[var(--accent-color,#3b82f6)]"
-                    : "border-edge-primary group-hover/avatar:border-[var(--accent-color,#3b82f6)]",
-                )}
-              >
-                <CheckGlyph
-                  className={cn(
-                    "w-4 h-4 transition-opacity duration-150",
-                    email.is_selected
-                      ? "text-[var(--accent-fg,#ffffff)] opacity-100"
-                      : "text-[var(--accent-color,#3b82f6)] opacity-0 group-hover/avatar:opacity-100",
-                  )}
-                />
-              </div>
             ) : (
               <>
                 <div
                   className={cn(
                     "transition-opacity duration-150",
                     avatar_size_class,
-                    email.is_selected && "opacity-0",
+                    email.is_selected
+                      ? "opacity-0"
+                      : "group-hover/avatar:opacity-0",
                   )}
                 >
                   {is_system_email(email) && !system_contact_photo ? (
@@ -605,13 +600,17 @@ export const InboxEmailListItem = memo(
                 </div>
                 <div
                   className={cn(
-                    "absolute inset-0 rounded-full flex items-center justify-center transition-opacity duration-150",
+                    "pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-100",
                     email.is_selected
-                      ? "opacity-100 bg-[var(--accent-color,#3b82f6)]"
-                      : "opacity-0 group-hover/avatar:opacity-100 bg-[color-mix(in_srgb,var(--accent-color,#3b82f6)_75%,transparent)]",
+                      ? "opacity-100"
+                      : "opacity-0 group-hover/avatar:opacity-100 group-focus-visible/avatar:opacity-100",
                   )}
                 >
-                  <CheckGlyph className="w-4 h-4 text-[var(--accent-fg,#ffffff)]" />
+                  <Checkbox
+                    checked={email.is_selected === true}
+                    className="pointer-events-none"
+                    tabIndex={-1}
+                  />
                 </div>
               </>
             )}
@@ -718,6 +717,7 @@ export const InboxEmailListItem = memo(
                   className="mail_row_chip flex-shrink-0 hidden sm:inline-flex text-xs"
                   icon="info"
                   label={t("common.system")}
+                  tip={t("common.system_email_tip")}
                   muted={email.is_read}
                   variant="blue"
                 />
@@ -878,7 +878,7 @@ export const InboxEmailListItem = memo(
                       custom_color={tag.color}
                       icon={tag.icon as TagIconName}
                       label={tag.name}
-                      muted={email.is_read}
+                      tip={t("common.personal_label_tip", { label: tag.name })}
                       show_icon={!!tag.icon}
                       variant={
                         tag.color ? hex_to_variant(tag.color) : "neutral"
@@ -909,8 +909,9 @@ export const InboxEmailListItem = memo(
               )}
 
               <div
+                data-mail-text=""
                 className={cn(
-                  "text-sm min-w-[40%] flex-1 whitespace-nowrap truncate",
+                  "text-sm min-w-[40%] flex-1 whitespace-nowrap truncate select-text",
                   show_email_preview && (search_preview_node || email.preview)
                     ? "text-txt-muted"
                     : email.is_read
@@ -987,37 +988,13 @@ export const InboxEmailListItem = memo(
             </span>
           </div>
 
-          {show_hover_actions && (
-            <div
-              className={cn(
-                "absolute end-0 top-0 bottom-0 pointer-events-none opacity-0 group-hover:opacity-100 hidden sm:block",
-                show_unsubscribe_chip && verification_code
-                  ? "w-[30rem]"
-                  : show_unsubscribe_chip
-                    ? "w-96"
-                    : verification_code
-                      ? "w-80"
-                      : "w-64",
-                email.is_selected === true
-                  ? "mail_row_selected_fade"
-                  : is_active
-                    ? "bg-gradient-to-r from-transparent via-surf-hover to-surf-hover"
-                    : "bg-gradient-to-r from-transparent via-surf-primary to-surf-primary group-hover:via-surf-hover group-hover:to-surf-hover",
-              )}
-              style={{
-                ["--tw-gradient-via-position" as string]: "35%",
-                ["--tw-gradient-to-position" as string]: "100%",
-              }}
-            />
-          )}
-
           <div className={MAIL_ROW_LAYOUT.meta}>
             {has_new_reaction && (
               <span
                 aria-label={t("mail.new_reaction")}
                 className={cn(
                   "flex-shrink-0 inline-flex items-center text-[var(--accent-color,#3b82f6)]",
-                  show_hover_actions && "group-hover:opacity-0",
+                  show_hover_actions && "group-hover:hidden",
                 )}
                 data-testid="new-reaction-badge"
                 role="img"
@@ -1031,7 +1008,7 @@ export const InboxEmailListItem = memo(
               <StarIconSolid
                 className={cn(
                   "w-3.5 h-3.5 text-amber-400 flex-shrink-0",
-                  show_hover_actions && "group-hover:opacity-0",
+                  show_hover_actions && "group-hover:hidden",
                 )}
               />
             )}
@@ -1039,7 +1016,7 @@ export const InboxEmailListItem = memo(
             <span
               className={cn(
                 "text-xs text-txt-muted tabular-nums whitespace-nowrap",
-                show_hover_actions && "group-hover:opacity-0",
+                show_hover_actions && "group-hover:hidden",
               )}
             >
               {email.timestamp}
@@ -1048,14 +1025,7 @@ export const InboxEmailListItem = memo(
             {show_hover_actions && (
               <div
                 data-press-skip
-                className={cn(
-                  "absolute end-3 sm:end-4 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 ps-10",
-                  email.is_selected === true
-                    ? "mail_row_selected_fade_end"
-                    : is_active
-                      ? "bg-[linear-gradient(to_right,transparent,var(--color-surf-hover)_2.5rem)]"
-                      : "bg-[linear-gradient(to_right,transparent,var(--color-surf-primary)_2.5rem)] group-hover:bg-[linear-gradient(to_right,transparent,var(--color-surf-hover)_2.5rem)]",
-                )}
+                className="hidden h-0 shrink-0 items-center gap-1 group-hover:flex"
                 data-testid="row-hover-actions"
                 role="button"
                 tabIndex={0}
@@ -1087,7 +1057,7 @@ export const InboxEmailListItem = memo(
                     on_click={() => on_toggle_read(email)}
                   >
                     <ReadToggleIcon
-                      className="w-4 h-4 text-txt-muted"
+                      className="size-[18px] text-txt-secondary"
                       is_read={email.is_read}
                     />
                   </RowActionButton>
@@ -1105,7 +1075,7 @@ export const InboxEmailListItem = memo(
                     label={t("mail.restore")}
                     on_click={() => on_restore(email)}
                   >
-                    <ArrowUturnLeftIcon className="w-4 h-4 text-txt-muted rtl:-scale-x-100" />
+                    <ArrowUturnLeftIcon className="size-[18px] text-txt-secondary rtl:-scale-x-100" />
                   </RowActionButton>
                 )}
 
@@ -1114,7 +1084,7 @@ export const InboxEmailListItem = memo(
                     label={t("mail.move_to_inbox")}
                     on_click={() => on_move_to_inbox(email)}
                   >
-                    <InboxIcon className="w-4 h-4 text-txt-muted" />
+                    <InboxIcon className="size-[18px] text-txt-secondary" />
                   </RowActionButton>
                 )}
 
@@ -1123,7 +1093,7 @@ export const InboxEmailListItem = memo(
                     label={t("mail.not_spam")}
                     on_click={() => on_mark_not_spam(email)}
                   >
-                    <NotSpamIcon className="w-4 h-4 text-txt-muted" />
+                    <NotSpamIcon className="size-[18px] text-txt-secondary" />
                   </RowActionButton>
                 )}
 
@@ -1132,7 +1102,7 @@ export const InboxEmailListItem = memo(
                     label={t("mail.archive_action")}
                     on_click={() => on_archive(email)}
                   >
-                    <ArchiveBoxArrowDownIcon className="w-4 h-4 text-txt-muted" />
+                    <ArchiveBoxArrowDownIcon className="size-[18px] text-txt-secondary" />
                   </RowActionButton>
                 )}
 
@@ -1145,7 +1115,7 @@ export const InboxEmailListItem = memo(
                       label={t("mail.report_spam")}
                       on_click={() => on_spam(email)}
                     >
-                      <ReportSpamIcon className="w-4 h-4 text-txt-muted" />
+                      <ReportSpamIcon className="size-[18px] text-txt-secondary" />
                     </RowActionButton>
                   )}
 
@@ -1158,7 +1128,7 @@ export const InboxEmailListItem = memo(
                     }
                     on_click={() => on_delete(email)}
                   >
-                    <TrashIcon className="w-4 h-4 text-txt-muted" />
+                    <TrashIcon className="size-[18px] text-txt-secondary" />
                   </RowActionButton>
                 )}
               </div>

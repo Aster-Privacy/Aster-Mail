@@ -26,6 +26,17 @@ import { createRoot, type Root } from "react-dom/client";
 
 const batch_attachment_meta_mock = vi.fn();
 
+vi.mock("@/services/crypto/attachment_meta_v2", async (original) => ({
+  ...(await original<typeof import("@/services/crypto/attachment_meta_v2")>()),
+  open_attachment_meta_v2: async (fixture: string) => {
+    try {
+      return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(fixture), c => c.charCodeAt(0))));
+    } catch {
+      return null;
+    }
+  },
+}));
+
 vi.mock("@/services/api/attachments", () => ({
   list_attachments: vi.fn(),
   batch_attachment_meta: (...args: unknown[]) =>
@@ -43,6 +54,7 @@ vi.mock("@/services/crypto/key_manager", () => ({
   encrypt_message_multi: vi.fn(),
   decrypt_message_with_any_key: vi.fn(),
 }));
+const { ATTACHMENT_META_V2_NONCE } = await import("@/services/crypto/attachment_meta_v2");
 const { array_to_base64 } = await import("@/services/crypto/envelope");
 const { use_thread_message_attachments } = await import(
   "./use_thread_message_attachments"
@@ -158,7 +170,7 @@ function server_row(seq_num: number, filename: string, content_type: string) {
     mail_item_id: MAIL_ITEM_ID,
     seq_num,
     size_bytes: 40,
-    meta_nonce: array_to_base64(new Uint8Array(12)),
+    meta_nonce: ATTACHMENT_META_V2_NONCE,
     encrypted_meta: array_to_base64(
       new TextEncoder().encode(
         JSON.stringify({ filename, content_type, session_key: "" }),

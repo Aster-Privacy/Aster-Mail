@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { parse_contact_payload } from "@/services/api/contact_payload";
 import { get_vault_from_memory } from "./memory_key_store";
 import { load_storage_write_key_bytes } from "./storage_write_key";
 import { zero_uint8_array } from "./secure_memory";
@@ -305,7 +306,14 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
         plaintext,
       );
 
-      const parsed = JSON.parse(new TextDecoder().decode(plaintext));
+      let parsed;
+
+      try {
+        parsed = parse_contact_payload(new TextDecoder().decode(plaintext));
+      } catch {
+        continue;
+      }
+
       const first_name: string = parsed.first_name ?? "";
       const last_name: string = parsed.last_name ?? "";
       const emails: string[] = Array.isArray(parsed.emails)
@@ -333,6 +341,7 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
     cursor = response.data.next_cursor;
   }
 
+  if (re_encrypted_aliases.length === 0 && re_encrypted_contacts.length === 0) return false;
   if (!found_stale) return false;
 
   await rekey_user_data({ re_encrypted_aliases, re_encrypted_contacts });

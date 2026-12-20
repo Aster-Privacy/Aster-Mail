@@ -33,7 +33,6 @@ import {
 } from "./stored_envelope_floor";
 import { stored_envelope_binding } from "./stored_envelope_read";
 import { get_vault_owner_id } from "./memory_key_store";
-import { is_level2_admitted } from "./vault_level2";
 
 import { peek_account_key_capabilities } from "@/services/api/account_key";
 
@@ -56,7 +55,7 @@ export async function encrypt_envelope_for_storage(
   vault: EncryptedVault,
   item_id?: string,
 ): Promise<{ encrypted: string; nonce: string }> {
-  const data_kek = is_level2_admitted() ? envelope_v2_write_key(vault) : null;
+  const data_kek = envelope_v2_write_key(vault);
 
   if (data_kek) {
     try {

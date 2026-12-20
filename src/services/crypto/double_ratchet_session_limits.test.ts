@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 
 import { base64_to_array, array_to_base64 } from "./base64";
 import {
@@ -133,11 +133,11 @@ describe("bound sessions stay bound", () => {
     await expect(bob.decrypt(skipped)).rejects.toThrow();
   });
 
-  it("still opens an unbound copy on a session that was never bound, without marking it bound", async () => {
+  it("refuses an unbound copy by default on a session that was never bound, without marking it bound", async () => {
     const { alice, bob } = await make_pair();
     const copy = await unbound_copy(alice, "old desktop");
 
-    await expect(bob.decrypt(copy)).resolves.toBe("old desktop");
+    await expect(bob.decrypt(copy)).rejects.toThrow();
     expect(state_of(bob).header_bound).not.toBe(true);
 
     await expect(bob.decrypt(await alice.encrypt("current"))).resolves.toBe(
@@ -418,6 +418,7 @@ describe("skipped key openings", () => {
 
 describe("unbound openings", () => {
   it("refuses an unbound message that skips too far, then opens a bound one", async () => {
+    vi.stubEnv("VITE_FORMAT_REFUSAL_RATCHET_UNBOUND", "accept");
     const { alice, bob } = await make_pair();
 
     for (let index = 0; index <= MAX_UNBOUND_SKIP; index++) {
@@ -434,6 +435,7 @@ describe("unbound openings", () => {
   });
 
   it("keeps stored skipped keys when an unbound message adds more", async () => {
+    vi.stubEnv("VITE_FORMAT_REFUSAL_RATCHET_UNBOUND", "accept");
     const { alice, bob } = await make_pair();
     const held = await alice.encrypt("held");
 
@@ -513,4 +515,8 @@ describe("ratchet state import", () => {
       state_of(loaded).skipped_message_keys[0].timestamp,
     ).toBeLessThanOrEqual(Date.now());
   });
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });

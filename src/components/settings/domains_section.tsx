@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   PlusIcon,
@@ -46,7 +46,8 @@ import {
   list_domain_orders,
   type DomainOrder,
 } from "@/services/api/domains";
-import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
+import { PageLoadingNotice } from "@/components/common/page_loading_notice";
+import { ButtonSpinner } from "@/components/ui/spinner";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { InfoPopover } from "@/components/ui/info_popover";
 import { use_aliases } from "@/components/settings/hooks/use_aliases";
@@ -58,35 +59,6 @@ import { DomainDeleteModal } from "@/components/settings/aliases/domain_delete_m
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { ignore_error } from "@/lib/ignore_error";
 import { format_registry_day } from "@/components/settings/aliases/registry_date";
-
-function IslandEmptyLoading({
-  icon,
-  title,
-  label,
-}: {
-  icon: ReactNode;
-  title: string;
-  label: string;
-}) {
-  return (
-    <div
-      aria-busy="true"
-      aria-label={label}
-      className="relative"
-      data-testid="island-empty-loading"
-      role="status"
-    >
-      <IslandEmpty
-        aria-hidden="true"
-        icon={<span className="invisible">{icon}</span>}
-        title={<span className="invisible">{title}</span>}
-      />
-      <span className="absolute inset-0 flex items-center justify-center">
-        <Spinner className="text-txt-muted" size="sm" />
-      </span>
-    </div>
-  );
-}
 
 export const BUY_DOMAIN_PATH = "/domains";
 
@@ -107,7 +79,6 @@ function take_purchase_flag(): boolean {
 type purchase_route_state = {
   domain_purchase_pushed?: boolean;
   open_create_address?: boolean;
-  open_add_domain?: boolean;
   open_domain_setup?: string;
 } & Record<string, unknown>;
 
@@ -385,18 +356,6 @@ export function DomainsSection({
     });
   }, [use_route, route_state?.open_create_address]);
 
-  useEffect(() => {
-    if (!use_route || !route_state?.open_add_domain) return;
-    if (hook.domains_loading) return;
-    const current = route_location_ref.current;
-
-    request_add_domain();
-    navigate(`${current.pathname}${current.search}`, {
-      replace: true,
-      state: null,
-    });
-  }, [use_route, route_state?.open_add_domain, hook.domains_loading]);
-
   const setup_target = use_route ? route_state?.open_domain_setup : undefined;
 
   useEffect(() => {
@@ -598,8 +557,8 @@ export function DomainsSection({
           ) : (
             <>
               <div className="space-y-2 pb-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  {!empty_search_shown && (
+                {!lists_loading && !empty_search_shown && (
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button
                       className="shrink-0 whitespace-nowrap"
                       size="md"
@@ -609,17 +568,17 @@ export function DomainsSection({
                       <ShoppingBagIcon className="w-4 h-4" />
                       {t("settings.domain_purchase_title")}
                     </Button>
-                  )}
-                  <Button
-                    className="shrink-0 whitespace-nowrap"
-                    size="md"
-                    variant="outline"
-                    onClick={request_add_domain}
-                  >
-                    <PlusIcon className="w-4 h-4" />
-                    {t("settings.add_domain_you_own")}
-                  </Button>
-                </div>
+                    <Button
+                      className="shrink-0 whitespace-nowrap"
+                      size="md"
+                      variant="outline"
+                      onClick={request_add_domain}
+                    >
+                      <PlusIcon className="w-4 h-4" />
+                      {t("settings.add_domain_you_own")}
+                    </Button>
+                  </div>
+                )}
                 {limit_notice_open && at_domain_limit && (
                   <div data-testid="domain-limit-notice" role="status">
                     <SettingNote>
@@ -661,55 +620,64 @@ export function DomainsSection({
                   title={t("settings.no_matching_domains")}
                 />
               ) : lists_loading ? (
-                <IslandEmptyLoading
-                  icon={<GlobeAltIcon />}
-                  label={t("common.loading")}
-                  title={t("settings.no_domains_yet")}
-                />
+                <div className="min-h-52">
+                  <PageLoadingNotice test_id="island-empty-loading" />
+                </div>
               ) : visible_domains.length === 0 && !normalized_query ? (
                 has_purchased ? null : (
                   <IslandEmpty
                     action={
-                      <form
-                        className="mx-auto flex w-[440px] max-w-[calc(100vw-6rem)] gap-2"
-                        data-testid="domains-empty-search"
-                        role="search"
-                        onSubmit={(event) => {
-                          event.preventDefault();
-                          const value = empty_query.trim().slice(0, 253);
+                      <div className="flex flex-col items-center gap-3">
+                        <form
+                          className="mx-auto flex w-[440px] max-w-[calc(100vw-6rem)] gap-2"
+                          data-testid="domains-empty-search"
+                          role="search"
+                          onSubmit={(event) => {
+                            event.preventDefault();
+                            const value = empty_query.trim().slice(0, 253);
 
-                          open_purchase_flow(value || null);
-                        }}
-                      >
-                        <div className="min-w-0 flex-1">
-                          <Input
-                            aria-label={t(
-                              "settings.domain_purchase_search_placeholder",
-                            )}
-                            autoCapitalize="off"
-                            autoComplete="off"
-                            className="w-full"
-                            maxLength={253}
-                            placeholder={t(
-                              "settings.domain_purchase_search_placeholder",
-                            )}
-                            size="md"
-                            spellCheck={false}
-                            value={empty_query}
-                            onChange={(event) =>
-                              set_empty_query(event.target.value)
-                            }
-                          />
-                        </div>
-                        <Button
-                          className="shrink-0"
-                          size="md"
-                          type="submit"
-                          variant="depth"
+                            open_purchase_flow(value || null);
+                          }}
                         >
-                          {t("common.search")}
+                          <div className="min-w-0 flex-1">
+                            <Input
+                              aria-label={t(
+                                "settings.domain_purchase_search_placeholder",
+                              )}
+                              autoCapitalize="off"
+                              autoComplete="off"
+                              className="w-full"
+                              maxLength={253}
+                              placeholder={t(
+                                "settings.domain_purchase_search_placeholder",
+                              )}
+                              size="md"
+                              spellCheck={false}
+                              value={empty_query}
+                              onChange={(event) =>
+                                set_empty_query(event.target.value)
+                              }
+                            />
+                          </div>
+                          <Button
+                            className="shrink-0"
+                            size="md"
+                            type="submit"
+                            variant="depth"
+                          >
+                            {t("common.search")}
+                          </Button>
+                        </form>
+                        <Button
+                          className="shrink-0 whitespace-nowrap"
+                          size="md"
+                          variant="outline"
+                          onClick={request_add_domain}
+                        >
+                          <PlusIcon className="w-4 h-4" />
+                          {t("settings.add_domain_you_own")}
                         </Button>
-                      </form>
+                      </div>
                     }
                     description={t("settings.domain_purchase_hero_sub")}
                     title={t("settings.no_domains_yet")}

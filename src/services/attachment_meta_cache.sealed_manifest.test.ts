@@ -119,7 +119,7 @@ describe("cached attachment details after a sealed manifest registers", () => {
   it("shows the sealed name and type instead of earlier cached values", async () => {
     await prefetch_attachment_meta(["mail_a"]);
 
-    expect(get_cached_attachment_meta("mail_a")?.[0]?.filename).toBe(
+    expect(get_cached_attachment_meta("mail_a")?.[0]?.filename).not.toBe(
       "server_named.png",
     );
 

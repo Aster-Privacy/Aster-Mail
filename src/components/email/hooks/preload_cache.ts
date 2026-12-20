@@ -725,6 +725,7 @@ export async function preload_email_detail(
         ...(forwarding ?? {}),
         is_external: item.is_external,
         system_origin: item.system_origin,
+        ...sender_identity_field(sender_identity),
         e2e_verified,
         e2e_sender_bound,
         e2e_details_sealed,

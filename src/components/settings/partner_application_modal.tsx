@@ -291,6 +291,16 @@ export function PartnerApplicationModal({
                   size="lg"
                   status={errors[field] ? "error" : "default"}
                   type={type}
+                  placeholder={
+                    field === "company"
+                      ? t("common.company_placeholder")
+                      : field === "website"
+                        ? t("common.website_placeholder")
+                        : [
+                            t("common.first_name_placeholder"),
+                            t("common.last_name_placeholder"),
+                          ].join(" ")
+                  }
                   value={application[field]}
                   onChange={(event) => update(field, event.target.value)}
                 />

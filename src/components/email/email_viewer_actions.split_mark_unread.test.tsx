@@ -25,6 +25,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createElement, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+import { MAIL_EVENTS } from "@/hooks/mail_events";
+
 const mocks = vi.hoisted(() => ({
   on_dismiss: vi.fn(),
   set_is_read: vi.fn(),
@@ -150,9 +152,11 @@ function read_state_after_updates(): Map<string, boolean> {
   for (const [update] of mocks.set_thread_messages.mock.calls) {
     messages =
       typeof update === "function"
-        ? (update as (prev: DecryptedThreadMessage[]) => DecryptedThreadMessage[])(
-            messages,
-          )
+        ? (
+            update as (
+              prev: DecryptedThreadMessage[],
+            ) => DecryptedThreadMessage[]
+          )(messages)
         : update;
   }
 
@@ -170,6 +174,28 @@ describe("marking mail unread in the split reader", () => {
 
   afterEach(() => {
     act(() => root.unmount());
+  });
+
+  it("updates the inbox immediately and restores it if the save fails", async () => {
+    const states: boolean[] = [];
+    const on_update = (event: Event) => {
+      const detail = (event as CustomEvent).detail;
+
+      if (detail.id === "m3") states.push(detail.is_read);
+    };
+
+    render_reader(true);
+    mocks.update_item_metadata.mockResolvedValueOnce({ success: false });
+    window.addEventListener(MAIL_EVENTS.MAIL_ITEM_UPDATED, on_update);
+    try {
+      act(() => latest.handle_toggle_message_read("m3", false));
+      expect(states).toEqual([false]);
+      await settle();
+      expect(states).toEqual([false, true]);
+      expect(read_state_after_updates().get("m3")).toBe(true);
+    } finally {
+      window.removeEventListener(MAIL_EVENTS.MAIL_ITEM_UPDATED, on_update);
+    }
   });
 
   it("keeps the conversation open when its newest message is marked unread", async () => {

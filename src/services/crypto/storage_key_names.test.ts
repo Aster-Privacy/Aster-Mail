@@ -131,7 +131,7 @@ const SCOPED_LOOKUPS: [string, string, unknown][] = [
 
 async function seed_plain_entries(tab: Tab): Promise<void> {
   for (const [name, value] of PLAIN_ENTRIES) {
-    await tab.storage.encrypted_set(name, value, master);
+    await tab.storage.encrypted_set(name, value);
   }
 }
 
@@ -181,13 +181,13 @@ describe("encrypted_move", () => {
   it("re-encrypts the value under the new name and removes the old one", async () => {
     const tab = await open_tab();
 
-    await tab.storage.encrypted_set("from_name", { n: 1 }, master);
+    await tab.storage.encrypted_set("from_name", { n: 1 });
 
     expect(
-      await tab.storage.encrypted_move("from_name", "to_name", master),
+      await tab.storage.encrypted_move("from_name", "to_name"),
     ).toBe("moved");
     expect(await stored_names()).toEqual(["to_name"]);
-    expect(await tab.storage.encrypted_get("to_name", master)).toEqual({
+    expect(await tab.storage.encrypted_get("to_name")).toEqual({
       n: 1,
     });
   });
@@ -195,19 +195,19 @@ describe("encrypted_move", () => {
   it("leaves the old entry untouched when the transaction dies", async () => {
     const tab = await open_tab();
 
-    await tab.storage.encrypted_set("from_name", { n: 1 }, master);
+    await tab.storage.encrypted_set("from_name", { n: 1 });
     db.abort_next_write();
 
     await expect(
-      tab.storage.encrypted_move("from_name", "to_name", master),
+      tab.storage.encrypted_move("from_name", "to_name"),
     ).rejects.toThrow();
     expect(await stored_names()).toEqual(["from_name"]);
-    expect(await tab.storage.encrypted_get("from_name", master)).toEqual({
+    expect(await tab.storage.encrypted_get("from_name")).toEqual({
       n: 1,
     });
 
     expect(
-      await tab.storage.encrypted_move("from_name", "to_name", master),
+      await tab.storage.encrypted_move("from_name", "to_name"),
     ).toBe("moved");
     expect(await stored_names()).toEqual(["to_name"]);
   });
@@ -215,15 +215,15 @@ describe("encrypted_move", () => {
   it("keeps a newer value that already sits under the new name", async () => {
     const tab = await open_tab();
 
-    await tab.storage.encrypted_set("from_name", { n: "stale" }, master);
+    await tab.storage.encrypted_set("from_name", { n: "stale" });
     await pause(5);
-    await tab.storage.encrypted_set("to_name", { n: "fresh" }, master);
+    await tab.storage.encrypted_set("to_name", { n: "fresh" });
 
     expect(
-      await tab.storage.encrypted_move("from_name", "to_name", master),
+      await tab.storage.encrypted_move("from_name", "to_name"),
     ).toBe("kept_existing");
     expect(await stored_names()).toEqual(["to_name"]);
-    expect(await tab.storage.encrypted_get("to_name", master)).toEqual({
+    expect(await tab.storage.encrypted_get("to_name")).toEqual({
       n: "fresh",
     });
   });
@@ -231,11 +231,11 @@ describe("encrypted_move", () => {
   it("does not move an entry it cannot decrypt", async () => {
     const tab = await open_tab();
 
-    await tab.storage.encrypted_set("from_name", { n: 1 }, master);
+    await tab.storage.encrypted_set("from_name", { n: 1 });
     vault.key = new Uint8Array(32).fill(9);
 
     expect(
-      await tab.storage.encrypted_move("from_name", "to_name", master),
+      await tab.storage.encrypted_move("from_name", "to_name"),
     ).toBe("unreadable");
     expect(await stored_names()).toEqual(["from_name"]);
   });
@@ -312,12 +312,10 @@ describe("storage name migration", () => {
     await tab.storage.encrypted_set(
       `ratchet_state_${CONVERSATION}`,
       ratchet_state("live"),
-      master,
     );
     await tab.storage.encrypted_set(
       `ratchet_identity_pin_${PEER}`,
       { fingerprint: "pin-a" },
-      master,
     );
 
     await tab.names.migrate_storage_names(ACCOUNT);
@@ -407,8 +405,8 @@ describe("storage name migration", () => {
     let renamed_meanwhile = false;
 
     vi.spyOn(reader.storage, "encrypted_get").mockImplementation(
-      async (name, key) => {
-        const value = await read(name, key);
+      async (name) => {
+        const value = await read(name);
 
         if (
           !renamed_meanwhile &&
@@ -479,7 +477,7 @@ describe("storage name migration", () => {
 
     await seed_plain_entries(tab);
     vault.key = new Uint8Array(32).fill(9);
-    await tab.storage.encrypted_set(locked, { fingerprint: "b" }, master);
+    await tab.storage.encrypted_set(locked, { fingerprint: "b" });
     vault.key = new Uint8Array(32).fill(7);
 
     expect(await tab.names.migrate_storage_names(ACCOUNT)).toEqual({
@@ -490,7 +488,6 @@ describe("storage name migration", () => {
     await tab.storage.encrypted_set(
       `ratchet_identity_pin_carol@example.org`,
       { fingerprint: "c" },
-      master,
     );
 
     expect(
@@ -511,11 +508,11 @@ describe("storage name migration", () => {
 
     await seed_plain_entries(tab);
     vault.key = new Uint8Array(32).fill(9);
-    await tab.storage.encrypted_set(locked, { fingerprint: "b" }, master);
+    await tab.storage.encrypted_set(locked, { fingerprint: "b" });
     vault.key = new Uint8Array(32).fill(7);
 
     await tab.names.migrate_storage_names(ACCOUNT);
-    await tab.storage.encrypted_set(late, { fingerprint: "d" }, master);
+    await tab.storage.encrypted_set(late, { fingerprint: "d" });
 
     expect(await tab.names.migrate_storage_names(ACCOUNT)).toEqual({
       moved: 0,
@@ -549,7 +546,6 @@ describe("storage name migration", () => {
     await tab.storage.encrypted_set(
       `ratchet_state_${ACCOUNT}_${CONVERSATION}`,
       ratchet_state("older-build"),
-      master,
     );
 
     const loaded = await tab.states.load_ratchet_state(CONVERSATION);
@@ -568,7 +564,6 @@ describe("storage name migration", () => {
     await tab.storage.encrypted_set(
       `ratchet_state_${ACCOUNT}_${CONVERSATION}`,
       ratchet_state("older-build"),
-      master,
     );
     await pause(5);
     await tab.names.scoped_set(
@@ -591,7 +586,7 @@ describe("storage name migration", () => {
     const tab = await open_tab();
     const foreign = `ratchet_identity_pin_${OTHER_ACCOUNT}_${PEER}`;
 
-    await tab.storage.encrypted_set(foreign, { fingerprint: "b" }, master);
+    await tab.storage.encrypted_set(foreign, { fingerprint: "b" });
     await seed_plain_entries(tab);
     vault.others = [OTHER_ACCOUNT];
 
@@ -692,7 +687,7 @@ describe("names of contact entries", () => {
       PEER,
     );
 
-    await tab.storage.encrypted_set(unscoped, { fingerprint: "old" }, master);
+    await tab.storage.encrypted_set(unscoped, { fingerprint: "old" });
 
     expect(
       await tab.names.legacy_storage_names(PIN_PREFIX, ACCOUNT, PEER, master),
@@ -775,7 +770,7 @@ describe("names of contact entries", () => {
     });
 
     vault.key = new Uint8Array(32).fill(9);
-    await tab.storage.encrypted_set(name, { fingerprint: "pin-b" }, master);
+    await tab.storage.encrypted_set(name, { fingerprint: "pin-b" });
     vault.key = new Uint8Array(32).fill(7);
 
     expect(await tab.names.stored_read(name, master)).toEqual({
@@ -868,12 +863,10 @@ describe("delete_account_storage", () => {
     await tab.storage.encrypted_set(
       `ratchet_identity_pin_${ACCOUNT}_${PEER}`,
       { fingerprint: "late" },
-      master,
     );
     await tab.storage.encrypted_set(
       `ratchet_conversation_index_${ACCOUNT}`,
       [CONVERSATION],
-      master,
     );
     await tab.names.scoped_set(
       "ratchet_identity_pin_",
@@ -905,7 +898,6 @@ describe("delete_account_storage", () => {
     await tab.storage.encrypted_set(
       `ratchet_conversation_index_${ACCOUNT}`,
       [CONVERSATION],
-      master,
     );
 
     const before = await stored_names();
@@ -974,7 +966,7 @@ describe("plain names that repeat the account scope", () => {
     const tab = await open_tab();
     const own = `ratchet_state_${ACCOUNT}_${CONVERSATION}`;
 
-    await tab.storage.encrypted_set(own, ratchet_state("live"), master);
+    await tab.storage.encrypted_set(own, ratchet_state("live"));
 
     expect(
       await tab.names.scoped_get(

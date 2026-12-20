@@ -23,7 +23,7 @@ import { is_js_whitespace } from "@/lib/linear_trim";
 import { escape_mailto_body } from "@/lib/mailto_link";
 import { resolve_settings_section } from "@/lib/settings_section_names";
 
-type DeepLinkHandler = (params: Record<string, string>) => void;
+type DeepLinkHandler = (params: Record<string, string>) => void | false;
 
 interface DeepLinkRoute {
   pattern: RegExp;
@@ -197,9 +197,7 @@ export function handle_deep_link(url: string): boolean {
         }
       });
 
-      route.handler(params);
-
-      return true;
+      return route.handler(params) !== false;
     }
   }
 
@@ -246,6 +244,11 @@ function parse_deep_link_url(url: string): ParsedDeepLink | null {
       };
     }
 
+    const raw_path = url.split(/[?#]/, 1)[0];
+
+    if (raw_path.split(/[\\/]/).some((part) => DOT_SEGMENT.test(part))) {
+      return null;
+    }
     const parsed_url = new URL(url);
 
     if (
@@ -354,9 +357,9 @@ register_deep_link_route("/compose", (params) => {
 });
 
 register_deep_link_route("/email/:id", (params) => {
-  if (params.id) {
-    navigate_to_path(`/email/${params.id}`, {});
-  }
+  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(params.id)) return false;
+
+  navigate_to_path(`/email/${encodeURIComponent(params.id)}`, {});
 });
 
 register_deep_link_route("/starred", () => {

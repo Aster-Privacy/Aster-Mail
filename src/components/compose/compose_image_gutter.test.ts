@@ -50,3 +50,23 @@ describe("compose image selection gutter", () => {
     expect(wrapper).not.toContain("px-4");
   });
 });
+
+describe("compose painting boundaries", () => {
+  it.each([
+    ...COMPOSER_FILES,
+    "src/components/compose/editable_quoted_html.tsx",
+    "src/pages/mobile/mobile_compose_page.tsx",
+  ])("bounds the editable region in %s", (file) => {
+    const source = readFileSync(resolve(process.cwd(), file), "utf8");
+    const editor = source.indexOf("contentEditable");
+    const start = source.lastIndexOf("<div", editor);
+    const parent = source.lastIndexOf("<div", start - 1);
+    const region = source.slice(
+      Math.max(0, parent),
+      source.indexOf("/>", editor),
+    );
+
+    expect(editor).toBeGreaterThan(0);
+    expect(region).toContain("isolate [contain:paint]");
+  });
+});

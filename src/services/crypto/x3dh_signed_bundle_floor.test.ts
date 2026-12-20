@@ -24,7 +24,6 @@ import {
   negotiate_x3dh_version,
   signed_bundle_x3dh_floor,
   X3DH_VERSION_KEY_BOUND,
-  X3DH_VERSION_LEGACY,
   X3DH_VERSION_TRANSCRIPT_BOUND,
   type PrekeyBundle,
 } from "./x3dh";
@@ -57,7 +56,7 @@ describe("handshake version floor from a signed bundle", () => {
 
     expect(floor).toBe(X3DH_VERSION_TRANSCRIPT_BOUND);
     expect(negotiate_x3dh_version(signed.x3dh_max_version, floor)).toBe(
-      X3DH_VERSION_TRANSCRIPT_BOUND,
+      X3DH_VERSION_KEY_BOUND,
     );
   });
 
@@ -76,6 +75,6 @@ describe("handshake version floor from a signed bundle", () => {
     expect(signed_bundle_x3dh_floor(bundle(), true, null)).toBeNull();
     expect(
       negotiate_x3dh_version(1, signed_bundle_x3dh_floor(bundle(), true, null)),
-    ).toBe(X3DH_VERSION_LEGACY);
+    ).toBe(X3DH_VERSION_KEY_BOUND);
   });
 });

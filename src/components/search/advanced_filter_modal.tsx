@@ -60,11 +60,17 @@ export function AdvancedFilterModal({
   }, [query, filters, scope_view, on_search_submit, on_close]);
 
   return (
-    <Modal is_open={is_open} on_close={on_close} size="lg">
+    <Modal
+      className="!overflow-hidden"
+      is_open={is_open}
+      on_close={on_close}
+      size="xl"
+    >
       <ModalHeader>
         <ModalTitle>{t("mail.chip_advanced_search")}</ModalTitle>
       </ModalHeader>
       <SearchModalFilterPanel
+        standalone
         show_filters
         filters={filters}
         on_submit={submit}

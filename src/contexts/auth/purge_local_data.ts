@@ -27,6 +27,7 @@ import {
   type DeviceTraceReport,
 } from "./local_data_registry";
 
+import { clear_handoff_grants } from "@/lib/session_handoff/session_handoff_grant";
 import { api_client } from "@/services/api/client";
 import { logout_user } from "@/services/api/auth";
 import { purge_favicon_cache } from "@/lib/favicon_cache_db";
@@ -213,6 +214,8 @@ async function clear_local_caches(
   clear_all_app_lock_data();
   for (const key of safe_local_keys()) {
     if (
+      key === "aster:sibling_auto_sign_in_paused" ||
+      key.startsWith("aster:session_handoff_") ||
       key.startsWith("aster:lockdown:") ||
       key === "pq_prekey_missing" ||
       key === GUARD_RESCUE_STORAGE_KEY ||
@@ -318,6 +321,8 @@ async function sign_out_locally(
   erase: ContactKeyErase,
 ): Promise<boolean> {
   const failed: string[] = [];
+
+  clear_handoff_grants();
   const kept_account_id = await resolve_kept_snapshot_account(
     keep_search_snapshots,
   );
@@ -331,6 +336,7 @@ async function sign_out_locally(
   );
 
   await run_steps(storage_steps_keeping(kept_account_id, erase), failed);
+  if (!clear_handoff_grants()) failed.push("session_handoff");
   await clear_local_caches(kept_account_id !== null);
   await run_steps(STORE_STEPS, failed);
   if (!keep_device_recovery) {
@@ -407,6 +413,7 @@ export async function erase_device_data(
   const only = previous ? new Set(previous.failed_steps) : undefined;
   let remote: Promise<unknown> | null = null;
 
+  if (!clear_handoff_grants()) failed.push("session_handoff");
   if (!previous) {
     announce_device_erase("begin");
     drop_memory_secrets();
@@ -421,6 +428,9 @@ export async function erase_device_data(
   }
 
   await run_steps(STORAGE_STEPS, failed, only);
+  if (!clear_handoff_grants() && !failed.includes("session_handoff")) {
+    failed.push("session_handoff");
+  }
   await run_steps(GUARD_DEVICE_STEPS, failed, only);
   await run_steps([[LOCAL_CACHES_STEP, clear_local_caches]], failed, only);
   await run_steps(STORE_STEPS, failed, only);

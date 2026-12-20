@@ -191,6 +191,7 @@ function valid_keys() {
   return {
     ed25519_pk: encode(32, 1),
     mlkem_pk: encode(1184, 2),
+    envelope_versions: [2],
     x25519_pk: encode(32, 3),
     machine_name: "desk",
   };
@@ -313,6 +314,18 @@ describe("link device approval", () => {
     await act(async () => root.unmount());
     container.remove();
     window.history.replaceState(null, "", "/");
+  });
+
+  it.each([
+    { error: "Upgrade", server_code: "DEVICE_UPDATE_REQUIRED" },
+    { data: { ...valid_keys(), envelope_versions: [1] } },
+  ])("requests an update before linking an old device", async (response) => {
+    h.verify.mockResolvedValue(response);
+    await render_page();
+    await enter_code();
+    expect(container.textContent).toContain("auth.link_device_update_required");
+    expect(h.seal).not.toHaveBeenCalled();
+    expect(h.confirm).not.toHaveBeenCalled();
   });
 
   it("states the grant and never shows the fingerprint of the returned keys", async () => {

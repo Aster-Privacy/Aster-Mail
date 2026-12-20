@@ -374,6 +374,16 @@ export function GuardSwitchesPanel({
               >
                 {join.number}
               </p>
+              <p className="text-xs text-txt-muted">
+                {t("auth.device_fingerprint")}
+              </p>
+              <code
+                className="select-all break-words text-sm"
+                data-testid="guard_join_fingerprint"
+                dir="ltr"
+              >
+                {join.device_fingerprint}
+              </code>
             </div>
           ) : (
             <Button

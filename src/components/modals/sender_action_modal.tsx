@@ -35,8 +35,6 @@ import {
 import { Checkbox } from "@aster/ui";
 
 import { Button } from "@/components/ui/button";
-import { FaviconOrInitial } from "@/components/ui/favicon_or_initial";
-import { take_checkbox_row_click } from "@/lib/checkbox_row_click";
 import { yield_to_browser } from "@/lib/scheduling";
 import {
   scan_received_items,
@@ -49,7 +47,6 @@ import { batch_archive, batch_unarchive } from "@/services/api/archive";
 import { stale_all_view_caches } from "@/hooks/email_list_cache";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import { normalize_envelope_from } from "@/services/crypto/envelope";
-import { get_favicon_url } from "@/lib/favicon_url";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
@@ -58,7 +55,7 @@ import {
   metadata_flag_patch,
 } from "@/services/crypto/mail_metadata";
 import { use_auth } from "@/contexts/auth_context";
-import { get_email_username, get_email_domain } from "@/lib/utils";
+import { get_email_username } from "@/lib/utils";
 import { safe_sender_name } from "@/lib/sender_trust_store";
 import { has_protected_folder_label } from "@/hooks/use_folders";
 import { folder_option_indent } from "@/hooks/use_folders/tree";
@@ -593,7 +590,7 @@ export function SenderActionModal({
             />
             <motion.div
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+              className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-[var(--aster-radius-floating)] bg-surf-primary shadow-[var(--aster-floating-shadow)]"
               exit={{ opacity: 0, scale: 0.96, y: 0 }}
               initial={
                 reduce_motion ? false : { opacity: 0, scale: 0.96, y: 0 }
@@ -635,9 +632,9 @@ export function SenderActionModal({
                   />
                 </div>
 
-                <div className="rounded-lg overflow-hidden mb-3 border border-edge-secondary">
+                <div className="overflow-hidden rounded-xl">
                   <div
-                    className="max-h-64 overflow-y-auto"
+                    className="max-h-64 overflow-y-auto divide-y divide-edge-secondary"
                     style={{ scrollbarWidth: "thin" }}
                   >
                     {is_loading ? (
@@ -668,51 +665,45 @@ export function SenderActionModal({
                         const is_selected = selected_senders.has(sender.email);
 
                         return (
-                          <button
+                          <div
                             key={sender.email}
-                            className="w-full flex items-center gap-3 px-4 py-2 cursor-pointer select-none transition-colors"
-                            style={{ backgroundColor: "transparent" }}
-                            onClick={(e) => {
-                              if (take_checkbox_row_click(e))
-                                handle_select(sender.email);
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.backgroundColor =
-                                "var(--bg-hover)";
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.backgroundColor =
-                                "transparent";
-                            }}
+                            className="flex items-center gap-3 px-3 hover:bg-[var(--aster-hover)]"
                           >
                             <Checkbox
+                              aria-label={sender.email}
                               checked={is_selected}
                               onCheckedChange={() =>
                                 handle_select(sender.email)
                               }
-                              onClick={(e) => e.stopPropagation()}
                             />
-                            <div className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 overflow-hidden bg-black/[0.03] dark:bg-white/[0.04]">
-                              <FaviconOrInitial
-                                initial={sender.name.charAt(0)}
-                                initial_class_name="text-[11px] font-medium text-txt-muted"
-                                src={get_favicon_url(
-                                  get_email_domain(sender.email).toLowerCase(),
-                                )}
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0 text-start">
-                              <p className="text-[13px] font-medium truncate text-txt-primary">
-                                {sender.name}
-                              </p>
-                              <p className="text-[11px] truncate text-txt-muted">
-                                {sender.email}
-                              </p>
-                            </div>
-                            <span className="text-[11px] tabular-nums flex-shrink-0 text-txt-muted">
-                              {sender.count}
-                            </span>
-                          </button>
+                            <button
+                              type="button"
+                              aria-pressed={is_selected}
+                              className="flex min-w-0 flex-1 items-center gap-3 py-3 text-start"
+                              onClick={() => handle_select(sender.email)}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="grid size-8 shrink-0 place-items-center rounded-full bg-surf-secondary text-sm font-semibold text-txt-secondary"
+                              >
+                                {(sender.name || sender.email)
+                                  .trim()
+                                  .charAt(0)
+                                  .toUpperCase()}
+                              </span>
+                              <div className="flex-1 min-w-0 text-start">
+                                <p className="text-[13px] font-medium truncate text-txt-primary">
+                                  {sender.name}
+                                </p>
+                                <p className="text-xs truncate text-txt-secondary">
+                                  {sender.email}
+                                </p>
+                              </div>
+                              <span className="text-[11px] tabular-nums flex-shrink-0 text-txt-muted">
+                                {sender.count}
+                              </span>
+                            </button>
+                          </div>
                         );
                       })
                     )}
@@ -778,24 +769,32 @@ export function SenderActionModal({
               </div>
 
               <div className="flex items-center justify-between px-4 py-3 border-t border-edge-secondary">
-                <button
-                  className="flex items-center gap-3 text-[12px] font-medium text-txt-muted"
-                  onClick={(e) => {
-                    if (take_checkbox_row_click(e)) handle_select_all();
-                  }}
-                >
+                <div className="flex items-center gap-3 ps-2 text-sm text-txt-secondary">
                   <Checkbox
+                    aria-label={t("common.select_all")}
+                    disabled={!filtered_senders.length}
                     checked={all_selected}
+                    indeterminate={
+                      !all_selected &&
+                      filtered_senders.some((sender) =>
+                        selected_senders.has(sender.email),
+                      )
+                    }
                     onCheckedChange={handle_select_all}
                   />
-                  {selected_senders.size > 0
-                    ? `${selected_senders.size} ${t("common.selected")}`
-                    : t("common.select_all")}
-                </button>
+                  <button
+                    type="button"
+                    disabled={!filtered_senders.length}
+                    onClick={handle_select_all}
+                    className="py-2 hover:text-txt-primary"
+                  >
+                    {t("common.select_all")}
+                  </button>
+                </div>
                 <Button
                   disabled={!can_execute}
                   is_loading={is_executing}
-                  size="xl"
+                  size="md"
                   variant="depth"
                   onClick={handle_execute}
                 >

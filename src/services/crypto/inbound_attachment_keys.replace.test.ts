@@ -69,14 +69,14 @@ describe("each decrypt replaces the attachments of its mail id", () => {
     expect(has_sealed_attachment_manifest("mail_x")).toBe(true);
   });
 
-  it("clears the sealed mark and entries for an empty manifest", () => {
+  it("retains an explicit empty manifest while clearing all stale entries", () => {
     register_sealed_attachment_manifest("mail_x", [
       manifest_entry(0, "key_one", "invoice.pdf"),
     ]);
 
-    expect(register_sealed_attachment_manifest("mail_x", [])).toBe(false);
+    expect(register_sealed_attachment_manifest("mail_x", [])).toBe(true);
 
-    expect(has_sealed_attachment_manifest("mail_x")).toBe(false);
+    expect(has_sealed_attachment_manifest("mail_x")).toBe(true);
     expect(get_attachment_entry("mail_x", 0)).toBeNull();
     expect(get_attachment_key("mail_x", 0)).toBe("");
   });

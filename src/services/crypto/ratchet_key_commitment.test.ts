@@ -46,7 +46,7 @@ vi.mock("./memory_key_store", () => ({
   has_vault_in_memory: vi.fn(() => true),
 }));
 
-async function make_pair(): Promise<{
+async function make_pair(binding?: Uint8Array): Promise<{
   alice: DoubleRatchet;
   bob: DoubleRatchet;
 }> {
@@ -56,11 +56,15 @@ async function make_pair(): Promise<{
     shared_secret,
     bob_keypair,
     "conv-kc",
+    undefined,
+    binding,
   );
   const alice = await DoubleRatchet.init_sender(
     shared_secret,
     bob_keypair.public_key,
     "conv-kc",
+    undefined,
+    binding,
   );
 
   return { alice, bob };
@@ -148,14 +152,14 @@ describe("committed ratchet messages", () => {
     expect(state_of(bob).key_committed).toBe(true);
   });
 
-  it("sends no commitment while the switch is off", async () => {
+  it("keeps sending commitments despite a disabled legacy switch", async () => {
     vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "false");
     const { alice, bob } = await make_pair();
     const message = await alice.encrypt("plain");
 
-    expect(message.kc).toBeUndefined();
+    expect(typeof message.kc).toBe("string");
     expect(await bob.decrypt(message)).toBe("plain");
-    expect(state_of(bob).key_committed).toBeUndefined();
+    expect(state_of(bob).key_committed).toBe(true);
   });
 
   it("round-trips a committed message and pins the session", async () => {
@@ -223,14 +227,14 @@ describe("committed ratchet messages", () => {
     expect(await bob.decrypt(first)).toBe("first");
   });
 
-  it("still opens uncommitted messages on a committed session by default", async () => {
+  it("rejects uncommitted messages on a committed session by default", async () => {
     send_commitments();
     const { alice, bob } = await make_pair();
 
     await bob.decrypt(await alice.encrypt("one"));
     const uncommitted = { ...(await alice.encrypt("two")), kc: undefined };
 
-    expect(await bob.decrypt(uncommitted)).toBe("two");
+    await expect(bob.decrypt(uncommitted)).rejects.toThrow(/uncommitted/);
   });
 
   it("refuses uncommitted messages on a committed session when required", async () => {
@@ -246,11 +250,19 @@ describe("committed ratchet messages", () => {
     );
   });
 
-  it("accepts uncommitted messages on a fresh session when required", async () => {
+  it("requires commitments on the first modern message and direct key opens", async () => {
     vi.stubEnv("VITE_REQUIRE_RATCHET_KEY_COMMITMENT", "1");
-    const { alice, bob } = await make_pair();
+    send_commitments();
+    const { alice, bob } = await make_pair(new Uint8Array(32).fill(1));
 
-    expect(await bob.decrypt(await alice.encrypt("legacy"))).toBe("legacy");
+    const message = await alice.encrypt("first");
+    const missing = { ...message, kc: undefined };
+
+    await expect(bob.decrypt(missing)).rejects.toThrow(/uncommitted/);
+    await expect(
+      DoubleRatchet.decrypt_with_message_key(missing, new Uint8Array(32)),
+    ).rejects.toThrow(/uncommitted/);
+    expect(await bob.decrypt(message)).toBe("first");
   });
 
   it("keeps the pin through serialization, validation, and merge", async () => {

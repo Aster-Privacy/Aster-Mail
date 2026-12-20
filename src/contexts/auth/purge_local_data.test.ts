@@ -137,6 +137,22 @@ describe("purge_all_local_data device recovery", () => {
     expect(removed_keys).not.toContain("aster_theme");
   });
 
+  it("removes cross-app sign-in records on sign-out", async () => {
+    const records = [
+      "aster:sibling_auto_sign_in_paused",
+      "aster:session_handoff_grant:abc",
+      "aster:session_handoff_issued:user-1",
+      "aster:session_handoff_approved:https://calendar.astermail.org:user-1",
+    ];
+
+    local_keys.push(...records, "aster_theme");
+
+    await purge_all_local_data();
+
+    expect(removed_keys).toEqual(expect.arrayContaining(records));
+    expect(removed_keys).not.toContain("aster_theme");
+  });
+
   it("deletes the device recovery database by default", async () => {
     await expect(purge_all_local_data()).resolves.toBe(true);
     expect(delete_device_recovery_database).toHaveBeenCalledTimes(1);

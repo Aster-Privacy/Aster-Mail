@@ -176,19 +176,20 @@ describe("sync_vault_with_server generation check", () => {
       served,
     );
   });
-  it("adopts an older server vault the server reports as newly recovered", async () => {
-    await signed_in_at(vault_at(7, "current"));
+  it("keeps the current vault despite a recovery report for an older copy", async () => {
+    const memory = vault_at(7, "current");
+    const cached = await signed_in_at(memory);
 
-    const served = await serve(vault_at(3, "recovered"), 12);
+    await serve(vault_at(3, "recovered"), 12);
     const result = await sync_vault_with_server();
 
-    expect(result.status).toBe("adopted");
-    expect(h.stores).toBe(1);
-    expect(h.state.vault?.ratchet_identity_public).toBe("ipub-recovered");
+    expect(result.status).toBe("unverified");
+    expect(h.stores).toBe(0);
+    expect(h.state.vault).toBe(memory);
     expect(localStorage.getItem(`astermail_encrypted_vault_${USER_ID}`)).toBe(
-      served,
+      cached,
     );
-    expect(read_vault_generation_pin(USER_ID)).toBe(3);
+    expect(read_vault_generation_pin(USER_ID)).toBe(7);
   });
 
   it("refuses an older server vault under a recovery it already saw", async () => {

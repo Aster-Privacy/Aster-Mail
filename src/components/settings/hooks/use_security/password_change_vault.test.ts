@@ -180,7 +180,7 @@ describe("load_password_change_vault", () => {
     );
   });
 
-  it("uses an older server vault once the server reports a recovery", async () => {
+  it("refuses an older server vault despite a recovery report", async () => {
     pin_vault_generation("user-A", {
       ...vault_with("current"),
       vault_generation: 6,
@@ -195,10 +195,8 @@ describe("load_password_change_vault", () => {
 
     const loaded = await load_password_change_vault("user-A", PASSWORD);
 
-    expect(loaded.kind).toBe("ok");
-    if (loaded.kind !== "ok") return;
-    expect(loaded.vault.ratchet_identity_public).toBe("recovered");
-    expect(read_vault_generation_pin("user-A")).toBe(2);
+    expect(loaded).toEqual({ kind: "error", reason: "rolled_back" });
+    expect(read_vault_generation_pin("user-A")).toBe(6);
   });
 
   it("uses a server vault at the pinned generation", async () => {

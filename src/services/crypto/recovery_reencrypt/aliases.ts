@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { parse_contact_payload } from "@/services/api/contact_payload";
 import type {} from "../key_manager";
 import type {} from "@/services/api/signatures";
 import type {} from "@/services/api/templates";
@@ -190,7 +191,7 @@ export async function re_encrypt_aliases_contacts(
           pt,
         );
 
-        const parsed = JSON.parse(new TextDecoder().decode(pt));
+        const parsed = parse_contact_payload(new TextDecoder().decode(pt));
         const first_name: string = parsed.first_name ?? "";
         const last_name: string = parsed.last_name ?? "";
         const emails: string[] = Array.isArray(parsed.emails)

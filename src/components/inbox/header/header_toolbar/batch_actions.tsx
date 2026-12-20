@@ -28,6 +28,7 @@ import {
   notify_scan_truncated,
 } from "./helpers";
 
+import { forget_removed_ids } from "@/services/removed_items";
 import { refresh_mail } from "@/services/inbox_refresh";
 import { show_refresh_result } from "@/components/toast/refresh_result";
 import { batched_bulk_patch_metadata } from "@/services/api/mail";
@@ -275,10 +276,10 @@ export function use_batch_actions(t: ReturnType<typeof use_i18n>["t"]) {
                 ) {
                   throw new Error("undo archive failed");
                 }
+                forget_removed_ids(undo_archive.succeeded_ids);
                 invalidate_mail_stats();
-                window.dispatchEvent(
-                  new CustomEvent("astermail:mail-soft-refresh"),
-                );
+                stale_all_view_caches();
+                await refresh_mail();
               },
             });
           } else {
@@ -451,15 +452,17 @@ export function use_batch_actions(t: ReturnType<typeof use_i18n>["t"]) {
                     await batched_bulk_patch_metadata(valid_undo_updates);
 
                   restored_count = undo_result.succeeded_ids.length;
+                  for (const id of undo_result.succeeded_ids) {
+                    emit_mail_item_updated({ id, is_read: false });
+                  }
                   if (restored_count === 0) {
                     throw new Error("undo mark read failed");
                   }
                 }
                 adjust_stats_unread(restored_count);
                 invalidate_mail_stats();
-                window.dispatchEvent(
-                  new CustomEvent("astermail:mail-soft-refresh"),
-                );
+                stale_all_view_caches();
+                await refresh_mail();
               },
             });
 
@@ -631,11 +634,11 @@ export function use_batch_actions(t: ReturnType<typeof use_i18n>["t"]) {
                   if (undo_result.succeeded_ids.length === 0) {
                     throw new Error("undo trash failed");
                   }
+                  forget_removed_ids(undo_result.succeeded_ids);
                 }
                 invalidate_mail_stats();
-                window.dispatchEvent(
-                  new CustomEvent("astermail:mail-soft-refresh"),
-                );
+                stale_all_view_caches();
+                await refresh_mail();
               },
             });
           } else {

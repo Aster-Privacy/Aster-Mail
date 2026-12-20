@@ -423,37 +423,15 @@ describe("one-time prekey secret store", () => {
     expect((await load_ec_one_time_secret(KEY_ID))?.d).toBe(d);
   });
 
-  it("opens an older client copy after migration and re-seals it at once", async () => {
-    const d = await fresh_scalar();
-
+  it("refuses older unbound copies after migration", async () => {
     h.vault = { ...h.vault, prekey_seal_migrated: true };
-    h.api_get.mockResolvedValue({ data: await legacy_row(d, KEY_ID) });
-    h.api_put.mockResolvedValue({ data: { success: true } });
+    h.api_get.mockResolvedValue({ data: await legacy_row(await fresh_scalar(), KEY_ID) });
 
-    expect((await load_ec_one_time_secret(KEY_ID))?.d).toBe(d);
-    expect(h.api_put).toHaveBeenCalledTimes(1);
-
-    const [path, body] = h.api_put.mock.calls[0] as [
-      string,
-      { encrypted_secret: string; secret_nonce: string },
-    ];
-    const opened = await crypto.subtle.decrypt(
-      {
-        name: "AES-GCM",
-        iv: b64_to_bytes(body.secret_nonce),
-        additionalData: new TextEncoder().encode(
-          `aster-opk-seal-v1:ec:${KEY_ID}`,
-        ),
-      },
-      await vault_seal_key(),
-      b64_to_bytes(body.encrypted_secret),
-    );
-
-    expect(path).toBe(`/crypto/v1/keys/ec-prekeys/secret/${KEY_ID}`);
-    expect(new Uint8Array(opened)).toEqual(b64url_to_bytes(d));
+    expect(await load_ec_one_time_secret(KEY_ID)).toBeNull();
+    expect(h.api_put).not.toHaveBeenCalled();
   });
 
-  it("seals in the format older apps read until the server is ready", async () => {
+  it("binds uploads to the key id even before the server is ready", async () => {
     const d = await fresh_scalar();
 
     h.writes_ready = false;
@@ -461,7 +439,7 @@ describe("one-time prekey secret store", () => {
     const encrypted = await encrypt_ec_one_time_secret(d, KEY_ID);
     const opened = await crypto.subtle
       .decrypt(
-        { name: "AES-GCM", iv: b64_to_bytes(encrypted!.secret_nonce) },
+        { name: "AES-GCM", iv: b64_to_bytes(encrypted!.secret_nonce), additionalData: ec_binding(KEY_ID) },
         await sync_key(),
         b64_to_bytes(encrypted!.encrypted_secret),
       )
@@ -670,8 +648,8 @@ describe("one-time prekey secrets bound to their key id", () => {
     expect(h.store.size).toBe(0);
   });
 
-  it("seals a new secret to its key id when binding is switched on", async () => {
-    vi.stubEnv("VITE_SEAL_PREKEY_SECRETS_WITH_KEY_ID", "1");
+  it("keeps key binding when a legacy build flag is disabled", async () => {
+    vi.stubEnv("VITE_SEAL_PREKEY_SECRETS_WITH_KEY_ID", "0");
     h.writes_ready = false;
     const d = await fresh_scalar();
     const sealed = await encrypt_ec_one_time_secret(d, KEY_ID);

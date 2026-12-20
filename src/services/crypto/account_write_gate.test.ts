@@ -46,7 +46,6 @@ Object.assign(globalThis.indexedDB, {
   deleteDatabase: database.factory.deleteDatabase,
 });
 
-const master = {} as CryptoKey;
 const REMOVED = "6f0c2d1e-9a7b-4c3d-8e5f-1a2b3c4d5e6f";
 const KEPT = "0b1c2d3e-4f50-4617-8293-a4b5c6d7e8f9";
 
@@ -59,22 +58,22 @@ describe("writes for an account that is being removed", () => {
   it("drops a write that started before the removal began", async () => {
     const removed_key = `ratchet_sync_floor_${REMOVED}_h1_aaaa`;
     const kept_key = `ratchet_sync_floor_${KEPT}_h1_aaaa`;
-    const pending = encrypted_set(removed_key, { value: 1 }, master);
-    const other = encrypted_set(kept_key, { value: 2 }, master);
+    const pending = encrypted_set(removed_key, { value: 1 });
+    const other = encrypted_set(kept_key, { value: 2 });
 
     begin_account_write_block(REMOVED);
     await Promise.all([pending, other]);
     end_account_write_block(REMOVED);
 
-    expect(await encrypted_get(removed_key, master)).toBeNull();
-    expect(await encrypted_get(kept_key, master)).toEqual({ value: 2 });
+    expect(await encrypted_get(removed_key)).toBeNull();
+    expect(await encrypted_get(kept_key)).toEqual({ value: 2 });
   });
 
   it("refuses a first write and an update for the removed account", async () => {
     const first_key = `ratchet_sync_sealed_${REMOVED}_h1_bbbb`;
     const update_key = `ratchet_sync_counter_${REMOVED}_h1_cccc`;
-    const first = encrypted_set_if_absent(first_key, { value: 1 }, master);
-    const update = encrypted_update(update_key, () => ({ value: 3 }), master);
+    const first = encrypted_set_if_absent(first_key, { value: 1 });
+    const update = encrypted_update(update_key, () => ({ value: 3 }));
 
     begin_account_write_block(REMOVED);
 
@@ -82,8 +81,8 @@ describe("writes for an account that is being removed", () => {
     await update;
     end_account_write_block(REMOVED);
 
-    expect(await encrypted_get(first_key, master)).toBeNull();
-    expect(await encrypted_get(update_key, master)).toBeNull();
+    expect(await encrypted_get(first_key)).toBeNull();
+    expect(await encrypted_get(update_key)).toBeNull();
   });
 
   it("drops a write that started during the removal even after it ends", async () => {
@@ -91,12 +90,12 @@ describe("writes for an account that is being removed", () => {
 
     begin_account_write_block(REMOVED);
 
-    const pending = encrypted_set(key, { value: 1 }, master);
+    const pending = encrypted_set(key, { value: 1 });
 
     end_account_write_block(REMOVED);
     await pending;
 
-    expect(await encrypted_get(key, master)).toBeNull();
+    expect(await encrypted_get(key)).toBeNull();
   });
 
   it("keeps blocking a removed account whose keys are still open", async () => {
@@ -104,9 +103,9 @@ describe("writes for an account that is being removed", () => {
 
     begin_account_write_block(REMOVED);
     end_account_write_block(REMOVED, { keep_blocked: true });
-    await encrypted_set(key, { value: 1 }, master);
+    await encrypted_set(key, { value: 1 });
 
-    expect(await encrypted_get(key, master)).toBeNull();
+    expect(await encrypted_get(key)).toBeNull();
   });
 
   it("accepts writes for the account once it signs in again", async () => {
@@ -114,8 +113,8 @@ describe("writes for an account that is being removed", () => {
 
     begin_account_write_block(REMOVED);
     end_account_write_block(REMOVED);
-    await encrypted_set(key, { value: 4 }, master);
+    await encrypted_set(key, { value: 4 });
 
-    expect(await encrypted_get(key, master)).toEqual({ value: 4 });
+    expect(await encrypted_get(key)).toEqual({ value: 4 });
   });
 });

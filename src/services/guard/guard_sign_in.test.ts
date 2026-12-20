@@ -698,6 +698,8 @@ describe("GuardSignInController reload", () => {
 
     expect(stored?.request_id).toBe(REQUEST_ID);
     expect(stored?.number).toBe(first.controller.get_state().number);
+    const fingerprint = first.controller.get_state().device_fingerprint;
+    expect(fingerprint).toBeTruthy();
     vi.clearAllMocks();
     const second = make({ kind: "stored", stored: stored! });
 
@@ -706,6 +708,7 @@ describe("GuardSignInController reload", () => {
     expect(api.guard_sign_in_begin).not.toHaveBeenCalled();
     expect(api.guard_sign_in_status).toHaveBeenCalledTimes(1);
     expect(second.controller.get_state().number).toBe(stored?.number);
+    expect(second.controller.get_state().device_fingerprint).toBe(fingerprint);
     second.controller.stop();
   });
 

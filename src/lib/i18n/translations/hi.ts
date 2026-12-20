@@ -126,6 +126,7 @@ export const hi = {
     folders: "फ़ोल्डर",
     add_to_folders: "फ़ोल्डर में जोड़ें",
     more: "और",
+    less: "कम",
     mail: "मेल",
     labels: "लेबल",
     no_folders_yet: "अभी कोई फ़ोल्डर नहीं",
@@ -1449,6 +1450,8 @@ export const hi = {
     forward_attachments_unavailable:
       "कुछ अटैचमेंट इस संदेश में नहीं जोड़े जा सके।",
     image: "छवि",
+    system_email_tip: "यह Aster का सिस्टम ईमेल है",
+    personal_label_tip: "आपने “{{label}}” लेबल बनाया था",
     system: "सिस्टम",
     failed_to_permanently_delete: "फिर से कोशिश करें।",
     failed_to_delete_emails: "ये ईमेल हटाए नहीं गए। फिर से कोशिश करें।",
@@ -7474,6 +7477,9 @@ export const hi = {
     domain_purchase_nav_search: "डोमेन खोजें",
     domain_purchase_pricing_filter: "एक्सटेंशन फ़िल्टर करें",
     domain_purchase_pricing_empty: "आपकी खोज से कोई एक्सटेंशन मेल नहीं खाता।",
+    domain_purchase_sample_prices: "{{name}} के लिए उदाहरण के तौर पर कीमतें। अपने डोमेन की कीमत जानने के लिए उसे खोजें।",
+    domain_transfer_in_support: "डोमेन ट्रांसफ़र के बारे में सहायता टीम से पूछें",
+    domain_transfer_in_subject: "डोमेन को Aster में ट्रांसफ़र करना",
     domain_purchase_prices_failed: "कीमतें लोड नहीं हुईं। बाद में फिर कोशिश करें।",
     domain_purchase_withdrawal_notice: "भुगतान करते ही Aster रजिस्ट्रेशन शुरू कर देता है। डोमेन रजिस्टर होने के बाद आप ऑर्डर वापस नहीं ले सकते और रिफ़ंड नहीं मिलता।",
     domain_purchase_auto_renew_consent: "आप Aster को डोमेन रिन्यू होने पर हर साल आपके कार्ड से {{price}} चार्ज करने की अनुमति देते हैं। आप मेरे डोमेन में कभी भी ऑटो-रिन्यू बंद कर सकते हैं।",
@@ -10538,6 +10544,9 @@ export const hi = {
     empty_scheduled_subtitle: "बाद में भेजने के लिए शेड्यूल किए गए ईमेल यहां दिखते हैं",
     empty_alias_title: "इस उपनाम के लिए अभी कोई मेल नहीं है",
     empty_alias_subtitle: "इस उपनाम पर आए या इससे भेजे गए मेल यहां दिखते हैं",
+    list_loading: "लोड हो रहा है",
+    list_offline_waiting:
+      "आप ऑफ़लाइन हैं। दोबारा कनेक्ट होने पर आपकी मेल लोड हो जाती है।",
     list_load_failed_title: "आपका मेल लोड नहीं हुआ",
     empty_folder_title: "यह फ़ोल्डर खाली है",
     empty_folder_subtitle: "ईमेल व्यवस्थित करने के लिए उन्हें यहां ले जाएं",
@@ -11289,6 +11298,8 @@ export const hi = {
       "यह इस लिंकिंग कोड के डिवाइस से मेल नहीं खाता। हर वर्ण का मिलान उस ऐप से करें जिसे आप लिंक कर रहे हैं, फिर दोबारा कोशिश करें। अगर यह फिर भी मेल नहीं खाता, तो डिवाइस को लिंक न करें।",
     link_device_fingerprint_link_mismatch:
       "जिस लिंक से यह पेज खुला, वह इस लिंकिंग कोड के डिवाइस के बजाय किसी दूसरे डिवाइस का है, इसलिए आप यहां डिवाइस को लिंक नहीं कर सकते। जिस ऐप को आप लिंक कर रहे हैं, उससे नया कोड लें, फिर दोबारा कोशिश करें।",
+    link_device_update_required:
+      "जिस डिवाइस को आप जोड़ रहे हैं उस पर Aster अपडेट करें, फिर दोबारा कोशिश करें।",
     link_device_update_desktop:
       "अगर ऐप इसे नहीं दिखाता, तो ऐप में इस डिवाइस की पुष्टि करें चुनें। अगर ऐप में यह विकल्प नहीं है, तो ऐप को अपडेट करें, फिर दोबारा कोशिश करें।",
     device_code_fingerprint_required_hint:

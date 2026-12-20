@@ -36,6 +36,7 @@ import {
   get_account_write_epoch,
   load_account_key_derived_keks_into_memory,
 } from "./legacy_keks";
+import { TOKEN_FLOOR_KEY_PREFIX } from "./vault_generation";
 import { sync_recovery_escrow } from "./recovery_escrow";
 import { zero_uint8_array } from "./secure_memory";
 
@@ -103,6 +104,7 @@ async function create_account_key_if_absent(
   identity_key: string,
   passphrase: string,
   generation: number,
+  owner_id: string,
 ): Promise<AccountKeyTokenResponse | null> {
   try {
     const history = await get_account_key_token_history();
@@ -133,7 +135,7 @@ async function create_account_key_if_absent(
     });
     const key_fingerprint = private_key.getFingerprint().toLowerCase();
 
-    if (generation !== get_account_key_generation()) return null;
+    if (generation !== get_account_key_generation() || read_token_floor(owner_id)) return null;
 
     return await put_account_key_token_if_absent(token, key_fingerprint);
   } catch {
@@ -151,8 +153,6 @@ async function current_user_id(): Promise<string | null> {
     return null;
   }
 }
-
-const TOKEN_FLOOR_KEY_PREFIX = "astermail_account_key_floor:";
 
 function read_token_floor(user_id: string | null): AccountKeyTokenRank | null {
   if (!user_id) return null;
@@ -242,10 +242,11 @@ async function sync_escrow(
   passphrase: string,
   token: AccountKeyTokenResponse,
   own_keys: string[],
+  expected_owner: string,
 ): Promise<void> {
   const user_id = await current_user_id();
 
-  if (!user_id) return;
+  if (!user_id || user_id !== expected_owner) return;
 
   try {
     await sync_recovery_escrow(user_id, vault, passphrase, token, own_keys);
@@ -257,6 +258,7 @@ async function sync_escrow(
 export async function load_account_keys_for_session(
   vault: EncryptedVault,
   passphrase: string,
+  owner_id?: string | null,
 ): Promise<number> {
   const generation = get_account_key_generation();
   const write_epoch = get_account_write_epoch();
@@ -265,77 +267,56 @@ export async function load_account_keys_for_session(
 
   if (generation !== get_account_key_generation()) return 0;
 
-  if (!current) {
-    if (!vault.identity_key) return 0;
+  const user_id = owner_id ?? await current_user_id();
+  const floor = read_token_floor(user_id);
 
+  if (generation !== get_account_key_generation()) return 0;
+  if (!current && vault.identity_key && user_id && !floor) {
     current = await create_account_key_if_absent(
       vault.identity_key,
       passphrase,
       generation,
+      user_id,
     );
 
-    if (!current || generation !== get_account_key_generation()) return 0;
+    if (generation !== get_account_key_generation()) return 0;
   }
 
-  const user_id = await current_user_id();
-  const floor = read_token_floor(user_id);
-  let loaded = 0;
-  const current_rank = await load_token(
-    current.token,
-    own_keys,
-    passphrase,
-    generation,
-    write_epoch,
-    floor,
-  );
+  const current_rank = current
+    ? await load_token(current.token, own_keys, passphrase, generation)
+    : null;
+  let loaded = current_rank ? 1 : 0;
+  let observed = higher_rank(floor, current_rank);
+  let history;
 
-  if (current_rank) loaded += 1;
-
-  void sync_escrow(vault, passphrase, current, own_keys);
-
-  const history = await get_account_key_token_history();
-  let best_history: { token: string; rank: AccountKeyTokenRank } | null = null;
+  try {
+    history = await get_account_key_token_history();
+  } catch (error) {
+    if (!current) return 0;
+    throw error;
+  }
 
   for (const entry of history.slice(0, MAX_ACCOUNT_KEY_HISTORY)) {
-    if (generation !== get_account_key_generation()) break;
-
+    if (generation !== get_account_key_generation()) return loaded;
     const rank = await load_token(entry.token, own_keys, passphrase, generation);
 
     if (!rank) continue;
-
     loaded += 1;
+    observed = higher_rank(observed, rank);
+  }
 
-    if (
-      !best_history ||
-      compare_account_key_token_rank(rank, best_history.rank) > 0
-    ) {
-      best_history = { token: entry.token, rank };
+  if (generation !== get_account_key_generation() || !user_id) return loaded;
+
+  const next_floor = higher_rank(observed, read_token_floor(user_id));
+
+  if (next_floor) write_token_floor(user_id, next_floor);
+
+  if (current && current_rank && meets_floor(current_rank, next_floor)) {
+    const selected = await load_token(current.token, own_keys, passphrase, generation, write_epoch, next_floor);
+
+    if (selected && generation === get_account_key_generation()) {
+      void sync_escrow(vault, passphrase, current, own_keys, user_id);
     }
-  }
-
-  if (
-    best_history &&
-    meets_floor(best_history.rank, floor) &&
-    (!current_rank ||
-      !meets_floor(current_rank, floor) ||
-      compare_account_key_token_rank(best_history.rank, current_rank) > 0) &&
-    generation === get_account_key_generation()
-  ) {
-    await load_token(
-      best_history.token,
-      own_keys,
-      passphrase,
-      generation,
-      write_epoch,
-      floor,
-    );
-  }
-
-  const observed = higher_rank(current_rank, best_history?.rank ?? null);
-  const next_floor = higher_rank(floor, observed);
-
-  if (next_floor && generation === get_account_key_generation()) {
-    write_token_floor(user_id, next_floor);
   }
 
   return loaded;

@@ -553,36 +553,25 @@ describe("automatic sign-in request", () => {
   const auto = (user_id: string = USER_ID) =>
     build_handoff_message({ type: "auto", user_id });
 
-  it("serves the session when the server confirms the same user", async () => {
-    const calls: Array<[string, string | null]> = [];
-    const entries = base_entries();
-    const deps = make_deps(entries, {
-      fetch_current_user: async (expected, token) => {
-        calls.push([expected, token]);
+  it("keeps the session local without an explicit grant", async () => {
+    let touched = false;
+    const deps = make_deps(base_entries(), {
+      fetch_current_user: async () => {
+        touched = true;
 
         return me_for(USER_ID);
       },
-    });
-    const reply = await answer_port_message(deps, AUDIENCE, auto());
+      load_session_key: async () => {
+        touched = true;
 
-    expect(reply).toEqual({
-      type: "session",
-      session: {
-        user: {
-          id: USER_ID,
-          username: "alex",
-          email: "alex@astermail.org",
-          profile_color: "#123456",
-        },
-        passphrase: PASSPHRASE,
-        encrypted_vault: "QUJDREVGR0g=",
-        vault_nonce: "bm9uY2U=",
+        return null;
       },
     });
-    expect(calls).toEqual([[USER_ID, null]]);
-    expect(Object.keys(entries).sort()).toEqual(
-      Object.keys(base_entries()).sort(),
-    );
+
+    expect(await answer_port_message(deps, AUDIENCE, auto())).toEqual({
+      type: "unavailable",
+    });
+    expect(touched).toBe(false);
   });
 
   it("refuses when the server session belongs to someone else or is gone", async () => {

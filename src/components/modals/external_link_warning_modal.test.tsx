@@ -633,23 +633,16 @@ describe("ExternalLinkWarningModal", () => {
     );
   });
 
-  it("shows the proxied site icon for a plain web link", () => {
-    h.favicon_src = "blob:favicon";
-    render({ url: "https://www.forbes.com/sites/story" });
+  it.each([false, true])(
+    "leaves the site icon unloaded while confirming a link (lockdown %s)",
+    (lockdown_active) => {
+      h.favicon_src = "blob:favicon";
+      render({ url: "https://www.example.org/story", lockdown_active });
 
-    expect(h.favicon_calls).toContainEqual(["forbes.com", true]);
-    expect(
-      q<HTMLImageElement>(
-        '[data-testid="link_destination_favicon"]',
-      )?.getAttribute("src"),
-    ).toBe("blob:favicon");
-  });
-
-  it("shows no icon while the proxied icon is unavailable", () => {
-    render({ url: "https://www.forbes.com/sites/story" });
-
-    expect(q('[data-testid="link_destination_favicon"]')).toBeNull();
-  });
+      expect(h.favicon_calls).toEqual([]);
+      expect(q('[data-testid="link_destination_favicon"]')).toBeNull();
+    },
+  );
 
   it("never requests an icon for a link with a warning, an IP host, or with logos off", () => {
     h.favicon_src = "blob:favicon";

@@ -25,9 +25,9 @@ import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { randomBytes } from "@noble/hashes/utils.js";
 
-export type envelope_version = 1 | 2;
+export type envelope_version = 2;
 
-export const ENVELOPE_VERSIONS: readonly envelope_version[] = [1, 2];
+export const ENVELOPE_VERSIONS: readonly envelope_version[] = [2];
 
 export interface envelope_recipient {
   ed25519_pk: Uint8Array;
@@ -35,7 +35,6 @@ export interface envelope_recipient {
   x25519_pk: Uint8Array;
 }
 
-const ENROLL_INFO_V1 = new TextEncoder().encode("astermail-device-enroll-v1");
 const ENROLL_INFO_V2 = new TextEncoder().encode("astermail-device-enroll-v2");
 const ENVELOPE_V2_MAGIC = new TextEncoder().encode("AEV2");
 const ED25519_PK_LEN = 32;
@@ -68,7 +67,11 @@ function starts_with_magic(data: Uint8Array): boolean {
 }
 
 export function choose_envelope_version(offered: unknown): envelope_version {
-  return Array.isArray(offered) && offered.includes(2) ? 2 : 1;
+  if (!Array.isArray(offered) || !offered.includes(2)) {
+    throw new Error("unsupported envelope version");
+  }
+
+  return 2;
 }
 
 function envelope_v2_transcript(
@@ -101,12 +104,10 @@ function envelope_key(
   ss_pq: Uint8Array,
   ss_cl: Uint8Array,
   nonce: Uint8Array,
-  transcript: Uint8Array | null,
+  transcript: Uint8Array,
 ): Uint8Array {
   const ikm = concat_bytes(ss_pq, ss_cl);
-  const info = transcript
-    ? concat_bytes(ENROLL_INFO_V2, transcript)
-    : ENROLL_INFO_V1;
+  const info = concat_bytes(ENROLL_INFO_V2, transcript);
 
   try {
     return hkdf(sha256, ikm, nonce, info, 32);
@@ -115,8 +116,8 @@ function envelope_key(
   }
 }
 
-function envelope_aad(transcript: Uint8Array | null): Uint8Array | undefined {
-  return transcript ? concat_bytes(ENVELOPE_V2_MAGIC, transcript) : undefined;
+function envelope_aad(transcript: Uint8Array): Uint8Array {
+  return concat_bytes(ENVELOPE_V2_MAGIC, transcript);
 }
 
 export async function seal_vault_key_for_device(
@@ -124,7 +125,7 @@ export async function seal_vault_key_for_device(
   recipient: envelope_recipient,
   version: envelope_version,
 ): Promise<Uint8Array> {
-  if (!ENVELOPE_VERSIONS.includes(version)) {
+  if (version !== 2) {
     throw new Error("unsupported envelope version");
   }
   if (recipient.x25519_pk.length !== X25519_PK_LEN) {
@@ -141,10 +142,7 @@ export async function seal_vault_key_for_device(
   let shared: Uint8Array | null = null;
 
   try {
-    const transcript =
-      version === 2
-        ? envelope_v2_transcript(recipient, eph_pk, mlkem_ct)
-        : null;
+    const transcript = envelope_v2_transcript(recipient, eph_pk, mlkem_ct);
 
     shared = envelope_key(ss_pq, ss_cl, nonce, transcript);
     const ct = xchacha20poly1305(
@@ -153,9 +151,7 @@ export async function seal_vault_key_for_device(
       envelope_aad(transcript),
     ).encrypt(vault_key_bytes);
 
-    return transcript
-      ? concat_bytes(ENVELOPE_V2_MAGIC, eph_pk, mlkem_ct, nonce, ct)
-      : concat_bytes(eph_pk, mlkem_ct, nonce, ct);
+    return concat_bytes(ENVELOPE_V2_MAGIC, eph_pk, mlkem_ct, nonce, ct);
   } finally {
     eph_sk.fill(0);
     ss_cl.fill(0);
@@ -170,20 +166,18 @@ export function open_vault_key_envelope(
   device_mlkem_sk: Uint8Array,
   device_x25519_sk: Uint8Array,
 ): Uint8Array {
-  const versioned = starts_with_magic(sealed);
-  const body = versioned ? sealed.subarray(ENVELOPE_V2_MAGIC.length) : sealed;
-
-  if (body.length < HEADER_LEN + TAG_LEN) {
+  if (sealed.length < ENVELOPE_V2_MAGIC.length + HEADER_LEN + TAG_LEN) {
     throw new Error("envelope too short");
   }
-
+  if (!starts_with_magic(sealed)) {
+    throw new Error("unsupported envelope version");
+  }
+  const body = sealed.subarray(ENVELOPE_V2_MAGIC.length);
   const eph_pk = body.subarray(0, X25519_PK_LEN);
   const mlkem_ct = body.subarray(X25519_PK_LEN, X25519_PK_LEN + MLKEM_CT_LEN);
   const nonce = body.subarray(X25519_PK_LEN + MLKEM_CT_LEN, HEADER_LEN);
   const ct = body.subarray(HEADER_LEN);
-  const transcript = versioned
-    ? envelope_v2_transcript(recipient, eph_pk, mlkem_ct)
-    : null;
+  const transcript = envelope_v2_transcript(recipient, eph_pk, mlkem_ct);
 
   const ss_pq = ml_kem768.decapsulate(mlkem_ct, device_mlkem_sk);
   const ss_cl = x25519.getSharedSecret(device_x25519_sk, eph_pk);

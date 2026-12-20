@@ -24,7 +24,7 @@ export const ENFORCE_STRICT_RECIPIENT_BUNDLE: boolean = true;
 
 export const ENABLE_PQXDH_TRANSCRIPT_BINDING: boolean = true;
 
-export const REQUIRE_SIGNED_RATCHET_KEYS: boolean = false;
+export const REQUIRE_SIGNED_RATCHET_KEYS: boolean = true;
 
 export const ADDRESS_IDENTITY_MODE: boolean = false;
 
@@ -32,9 +32,9 @@ export const ADVERTISE_HANDSHAKE_V5: boolean = true;
 
 export const SEND_RATCHET_KEY_COMMITMENT: boolean = true;
 
-export const REQUIRE_RATCHET_KEY_COMMITMENT: boolean = false;
+export const REQUIRE_RATCHET_KEY_COMMITMENT: boolean = true;
 
-export const ENFORCE_REMEMBERED_HANDSHAKE_FLOOR: boolean = false;
+export const ENFORCE_REMEMBERED_HANDSHAKE_FLOOR: boolean = true;
 
 export function is_authenticated_ratchet_enforced(): boolean {
   return ENFORCE_AUTHENTICATED_RATCHET;
@@ -52,10 +52,11 @@ export function is_strict_recipient_bundle_enforced(): boolean {
 }
 
 export function is_verdict_flagged(
-  verification: { verdict: string },
+  verification: { verdict: string; strict: boolean },
   owner_public_key: string | null,
 ): boolean {
   if (verification.verdict === "tampered") return true;
+  if (verification.verdict === "verified" && !verification.strict) return true;
 
   return (
     !!owner_public_key &&
@@ -99,7 +100,7 @@ export function is_handshake_v5_advertised(): boolean {
 }
 
 export function is_ratchet_key_commitment_sent(): boolean {
-  return resolve_env_flag(
+  return opted_in(
     import.meta.env.VITE_SEND_RATCHET_KEY_COMMITMENT,
     SEND_RATCHET_KEY_COMMITMENT,
   );

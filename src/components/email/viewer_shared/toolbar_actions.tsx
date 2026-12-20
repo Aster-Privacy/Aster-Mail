@@ -420,7 +420,7 @@ export function ViewerToolbarActions({
           >
             <PinIcon
               className={`${icon_size} ${is_pinned ? "-rotate-[38deg]" : ""}`}
-              filled={is_pinned}
+              filled
             />
           </Button>
         </Tooltip>
@@ -600,7 +600,7 @@ export function ViewerToolbarActions({
           <DropdownMenuItem onClick={on_pin_toggle}>
             <PinIcon
               className={`w-4 h-4 me-2 ${is_pinned ? "-rotate-[38deg] text-[var(--accent-color)]" : ""}`}
-              filled={is_pinned}
+              filled
             />
             {is_pinned ? t("mail.unpin") : t("mail.pin_to_top")}
           </DropdownMenuItem>

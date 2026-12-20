@@ -115,6 +115,45 @@ describe("ratchet prekey bundle signature", () => {
     expect(verdict).toBe("verified");
   });
 
+  it("rejects an expired owner even when the bundle was signed during its lifetime", async () => {
+    const created = Date.now() - 86_400_000;
+    const owner = await openpgp.generateKey({
+      type: "ecc",
+      curve: "ed25519Legacy",
+      userIDs: [{ name: "Test", email: "test@astermail.org" }],
+      date: new Date(created),
+      keyExpirationTime: 3600,
+      format: "object",
+    });
+    const text = "aster-ratchet-prekey-v2:" + [KEM_IDENTITY, SIGNED_PREKEY, PQ_IDENTITY].join(".");
+    const signed = await openpgp.sign({
+      message: await openpgp.createCleartextMessage({ text }),
+      signingKeys: owner.privateKey,
+      date: new Date(created + 60_000),
+      format: "armored",
+    });
+    const field = array_to_base64(new TextEncoder().encode(String(signed)));
+
+    expect(await verify_ratchet_prekey_bundle(
+      field, KEM_IDENTITY, SIGNED_PREKEY, owner.publicKey.armor(), PQ_IDENTITY,
+    )).toBe("tampered");
+  });
+
+  it("refuses a previously valid signature from a revoked owner", async () => {
+    const field = await sign_ratchet_prekey_bundle(
+      owner_private, PASSPHRASE, KEM_IDENTITY, SIGNED_PREKEY,
+    );
+    const key = await openpgp.decryptKey({
+      privateKey: await openpgp.readPrivateKey({ armoredKey: owner_private }),
+      passphrase: PASSPHRASE,
+    });
+    const revoked = await openpgp.revokeKey({ key, format: "object" });
+
+    expect(await verify_ratchet_prekey_bundle(
+      field, KEM_IDENTITY, SIGNED_PREKEY, revoked.publicKey.armor(),
+    )).toBe("tampered");
+  });
+
   it("flags a swapped identity key as 'tampered'", async () => {
     const field = await sign_ratchet_prekey_bundle(
       owner_private,
@@ -262,7 +301,7 @@ describe("ratchet prekey bundle signature", () => {
     expect(verdict).toBe("tampered");
   });
 
-  it("still verifies a v1 bundle when a pq identity key is also supplied", async () => {
+  it("refuses a v1 bundle when a pq identity key is also supplied", async () => {
     const field = await sign_ratchet_prekey_bundle(
       owner_private,
       PASSPHRASE,
@@ -278,7 +317,7 @@ describe("ratchet prekey bundle signature", () => {
       PQ_IDENTITY,
     );
 
-    expect(verdict).toBe("verified");
+    expect(verdict).toBe("tampered");
   });
 
   it("enforces strict recipient bundles", () => {
@@ -357,7 +396,7 @@ describe("ratchet prekey bundle signature", () => {
       PQ_IDENTITY,
     );
 
-    expect(verification.verdict).toBe("verified");
+    expect(verification.verdict).toBe("tampered");
     expect(verification.strict).toBe(false);
   });
 

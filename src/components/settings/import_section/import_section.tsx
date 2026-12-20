@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -32,7 +33,6 @@ import {
   IslandRow,
   IslandSection,
   IslandSections,
-  Skeleton,
 } from "@aster/ui";
 
 import { ImportModal } from "../import_modal";
@@ -721,6 +721,9 @@ export function ImportSection() {
 
   return (
     <IslandSections>
+      {(is_loading_accounts || is_loading_jobs) && (
+        <PageLoadingNotice test_id="import-loading" />
+      )}
       <IslandSection
         bare
         description={t("settings.import_emails_description")}
@@ -734,13 +737,6 @@ export function ImportSection() {
               load_connected_accounts();
             }}
           />
-        )}
-
-        {is_loading_accounts && (
-          <div aria-hidden="true">
-            <Skeleton className="mb-2 h-3 w-40 rounded" />
-            <Skeleton className="h-16 rounded-[var(--aster-island-radius,16px)]" />
-          </div>
         )}
 
         {!is_loading_accounts && connected_accounts.length > 0 && (
@@ -791,13 +787,9 @@ export function ImportSection() {
 
       <IslandSection
         title={
-          is_loading_accounts ? (
-            <Skeleton aria-hidden="true" className="block h-3 w-32 rounded" />
-          ) : connected_accounts.length > 0 ? (
-            t("settings.import_add_another")
-          ) : (
-            t("settings.import_choose_source")
-          )
+          connected_accounts.length > 0
+            ? t("settings.import_add_another")
+            : t("settings.import_choose_source")
         }
       >
         {PROVIDERS.map((provider) => {

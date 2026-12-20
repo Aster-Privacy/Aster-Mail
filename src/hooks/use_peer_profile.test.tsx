@@ -27,6 +27,7 @@ const profiles = vi.hoisted(() => ({
   pending: [] as Array<(value: unknown) => void>,
   hint: null as unknown,
   lockdown: false,
+  pictures: true,
 }));
 
 vi.mock("@/hooks/use_lockdown_active", () => ({
@@ -45,7 +46,12 @@ vi.mock("@/services/api/profiles", () => ({
 }));
 
 vi.mock("@/contexts/preferences_context", () => ({
-  use_preferences: () => ({ preferences: { low_network_mode: false } }),
+  use_preferences: () => ({
+    preferences: {
+      low_network_mode: false,
+      show_profile_pictures: profiles.pictures,
+    },
+  }),
 }));
 
 (
@@ -83,6 +89,7 @@ function render_probe(email: string) {
 
 describe("use_peer_profile", () => {
   beforeEach(() => {
+    profiles.pictures = true;
     profiles.cache.clear();
     profiles.pending.length = 0;
     profiles.hint = null;
@@ -117,6 +124,28 @@ describe("use_peer_profile", () => {
 
     expect(probe.seen.every((profile) => profile === null)).toBe(true);
     expect(profiles.pending.length).toBe(0);
+  });
+
+  it("does not request a profile when pictures are disabled", () => {
+    profiles.pictures = false;
+    const probe = render_probe("first@astermail.org");
+
+    expect(profiles.pending).toHaveLength(0);
+    expect(probe.seen.at(-1)).toBeNull();
+  });
+
+  it("only passes inline raster profile pictures to avatars", () => {
+    const inline = "data:image/png;base64,AAAA";
+
+    profiles.cache.set("first@astermail.org", {
+      profile_picture: "https://example.org/photo.png",
+    });
+    profiles.cache.set("second@astermail.org", { profile_picture: inline });
+    const probe = render_probe("first@astermail.org");
+
+    expect(probe.seen.at(-1)).toMatchObject({ profile_picture: null });
+    probe.rerender("second@astermail.org");
+    expect(probe.seen.at(-1)).toMatchObject({ profile_picture: inline });
   });
 
   it("does not report the previous peer's profile while the next one loads", () => {

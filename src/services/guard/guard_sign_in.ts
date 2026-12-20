@@ -30,6 +30,7 @@ import type {
   GuardSignInStatus,
 } from "@/services/api/guard";
 
+import { device_key_fingerprint } from "@/lib/crypto/device_fingerprint";
 import {
   base64url_decode,
   base64url_encode,
@@ -95,6 +96,7 @@ export type GuardRescueError =
 export interface GuardSignInState {
   phase: GuardSignInPhase;
   number: number | null;
+  device_fingerprint?: string;
   expires_at: string | null;
   methods: GuardSignInMethod[];
   code_error: boolean;
@@ -145,6 +147,7 @@ export interface StoredGuardSignIn {
   guard_token: string;
   expires_at: string;
   number: number;
+  device_fingerprint?: string;
   device_key: string;
   user_hash: string | null;
   user_id?: string | null;
@@ -204,6 +207,7 @@ function is_stored(value: unknown): value is StoredGuardSignIn {
     typeof v.guard_token === "string" &&
     typeof v.expires_at === "string" &&
     typeof v.number === "number" &&
+    (v.device_fingerprint === undefined || typeof v.device_fingerprint === "string") &&
     typeof v.device_key === "string" &&
     (v.user_hash === null || typeof v.user_hash === "string") &&
     (v.user_id === undefined ||
@@ -312,6 +316,8 @@ export class GuardSignInController {
     this.state = {
       phase: start.kind === "fresh" ? "starting" : "waiting",
       number: this.number,
+      device_fingerprint:
+        start.kind === "stored" ? start.stored.device_fingerprint : undefined,
       expires_at: this.expires_at,
       methods: this.methods,
       code_error: false,
@@ -371,7 +377,7 @@ export class GuardSignInController {
     return Date.parse(this.expires_at) <= this.deps.now();
   }
 
-  private save(): void {
+  private save(device_fingerprint: string): void {
     const storage = this.deps.storage();
 
     if (!storage || this.device_key === null || this.number === null) return;
@@ -380,6 +386,7 @@ export class GuardSignInController {
       guard_token: this.token,
       expires_at: this.expires_at,
       number: this.number,
+      device_fingerprint,
       device_key: this.device_key,
       user_hash: this.user_hash,
       user_id: this.account_id,
@@ -549,8 +556,16 @@ export class GuardSignInController {
         return;
       }
       if (response.data.expires_at) this.expires_at = response.data.expires_at;
-      this.save();
+      const device_fingerprint = device_key_fingerprint(
+        pub.ed25519_pk,
+        pub.mlkem_pk,
+        pub.x25519_pk,
+        pub.action_pk,
+      );
+
+      this.save(device_fingerprint);
       this.update({
+        device_fingerprint,
         phase: "waiting",
         number: this.number,
         expires_at: this.expires_at,

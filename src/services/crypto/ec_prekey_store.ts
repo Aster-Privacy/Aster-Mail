@@ -198,11 +198,11 @@ export async function save_ec_one_time_secret(
     throw new Error("Invalid one-time prekey secret");
   }
 
-  const storage_key = await get_storage_key();
+  await get_storage_key();
   const uid = await current_account_uid();
   const stored: StoredEcSecret = { key_id, d };
 
-  await encrypted_set(record_key(uid, key_id), stored, storage_key);
+  await encrypted_set(record_key(uid, key_id), stored);
   missing_cache.delete(record_key(uid, key_id));
 }
 
@@ -210,10 +210,9 @@ async function load_local_secret(
   key_id: number,
   uid: string | null,
 ): Promise<string | null> {
-  const storage_key = await get_storage_key();
+  await get_storage_key();
   const stored = await encrypted_get<StoredEcSecret>(
     record_key(uid, key_id),
-    storage_key,
   );
 
   if (!stored || stored.key_id !== key_id || typeof stored.d !== "string") {

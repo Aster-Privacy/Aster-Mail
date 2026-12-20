@@ -36,9 +36,8 @@ import {
 } from "@heroicons/react/24/outline";
 import {
   SidebarNavRow,
-  SidebarSectionHeader,
-  SidebarSectionToggle,
 } from "@aster/ui";
+import { SidebarExpandRow } from "@/components/layout/sidebar/sidebar_section_controls";
 
 import { AllMailIcon } from "@/components/common/icons";
 import { CountBadge } from "@/components/common/count_badge";
@@ -347,12 +346,8 @@ export const SidebarNavSection = memo(function SidebarNavSection({
         on_click={go_to_item}
         selected={selected}
         trailing={
-          item.count !== undefined && !item.hide_count ? (
-            <CountBadge
-              count={item.count}
-              is_active={selected}
-              is_loading={stats_loading}
-            />
+          item.count !== undefined && !item.hide_count && !stats_loading ? (
+            <CountBadge count={item.count} is_active={selected} />
           ) : undefined
         }
       />
@@ -393,28 +388,25 @@ export const SidebarNavSection = memo(function SidebarNavSection({
       {!is_first && !is_collapsed && (
         <div aria-hidden="true" className="mt-5" />
       )}
-      <SidebarSectionHeader
-        is_collapsed={is_collapsed}
-        label={t("common.mail")}
-      />
-
       {visible_primary_items.map(render_item)}
 
       {visible_more_items.length > 0 && (
         <>
-          <div className="contents" {...toggle_drop_handlers}>
-            <SidebarSectionToggle
-              is_collapsed={is_collapsed}
-              label={t("common.more")}
-              on_toggle={on_toggle_section}
-              section_collapsed={section_collapsed}
-            />
-          </div>
-
           {is_collapsed && <div className="mt-3" />}
 
           {(!section_collapsed || is_collapsed) && (
             <>{visible_more_items.map(render_item)}</>
+          )}
+
+          {!is_collapsed && (
+            <div className="contents" {...toggle_drop_handlers}>
+              <SidebarExpandRow
+                expanded={!section_collapsed}
+                less_label={t("common.less")}
+                more_label={t("common.more")}
+                on_toggle={on_toggle_section}
+              />
+            </div>
           )}
         </>
       )}

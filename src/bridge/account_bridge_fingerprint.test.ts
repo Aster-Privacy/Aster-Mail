@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const LINK_ORIGIN = "https://app.link.test";
 const SUPPORT_ORIGIN = "https://support.link.test";
@@ -133,7 +133,9 @@ Object.defineProperty(window, "parent", {
   value: fake_parent,
 });
 
-await import("./account_bridge");
+let remove_listeners: () => void;
+
+afterEach(() => remove_listeners());
 
 let next_id = 0;
 
@@ -159,13 +161,29 @@ async function ask(
   return state.replies.find((reply) => reply.id === id)!;
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules();
+  const listeners = vi.spyOn(window, "addEventListener");
+
+  try {
+    await import("./account_bridge");
+  } finally {
+    const registered = [...listeners.mock.calls];
+
+    listeners.mockRestore();
+    remove_listeners = () => {
+      for (const [type, listener, options] of registered) {
+        window.removeEventListener(type, listener, options);
+      }
+    };
+  }
   sessionStorage.removeItem("aster_bridge_link_attempts");
   state.verify.mockReset();
   state.verify.mockResolvedValue({
     data: {
       ed25519_pk: encode(32, 1),
       mlkem_pk: encode(1184, 2),
+      envelope_versions: [2],
       x25519_pk: encode(32, 3),
       machine_name: "desk",
     },
@@ -201,6 +219,24 @@ describe("account bridge device fingerprint", () => {
     });
 
     expect(reply).toMatchObject({ ok: false, error: "fingerprint_mismatch" });
+    expect(state.prompt).not.toHaveBeenCalled();
+    expect(state.seal).not.toHaveBeenCalled();
+    expect(state.confirm).not.toHaveBeenCalled();
+  });
+
+  it("reports a required update without opening the fingerprint prompt", async () => {
+    state.verify.mockResolvedValueOnce({
+      error: "Update Aster",
+      server_code: "DEVICE_UPDATE_REQUIRED",
+    });
+    const reply = await ask(LINK_ORIGIN, {
+      action: "link",
+      code: "code_one",
+      account_id: "acct_a",
+      fingerprint: FINGERPRINT,
+    });
+
+    expect(reply).toMatchObject({ ok: false, error: "device_update_required" });
     expect(state.prompt).not.toHaveBeenCalled();
     expect(state.seal).not.toHaveBeenCalled();
     expect(state.confirm).not.toHaveBeenCalled();
@@ -315,6 +351,7 @@ describe("account bridge device fingerprint", () => {
       data: {
         ed25519_pk: encode(32, 1),
         mlkem_pk: encode(64, 2),
+        envelope_versions: [2],
         x25519_pk: encode(32, 3),
         machine_name: "desk",
       },

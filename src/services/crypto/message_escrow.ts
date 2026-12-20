@@ -230,6 +230,7 @@ async function decrypt_escrow_payload(
   ciphertext: Uint8Array,
   nonce: Uint8Array,
   dedupe_key: string,
+  has_verifying_key: boolean,
 ): Promise<ArrayBuffer> {
   const bound = await open_escrow(
     escrow_key,
@@ -240,7 +241,10 @@ async function decrypt_escrow_payload(
 
   if (bound) return bound;
 
-  const accepts_unbound = stored_unbound_policy() === "accept_unbound";
+  const accepts_unbound =
+    !has_verifying_key &&
+    stored_unbound_policy() === "accept_unbound" &&
+    !(await unbound_escrow_writes_retired());
   const unbound = accepts_unbound
     ? await open_escrow(escrow_key, ciphertext, nonce)
     : null;
@@ -456,7 +460,12 @@ export async function upload_to_escrow(
       )
     : null;
 
-  if (await unbound_escrow_writes_retired()) return bound_durable === true;
+  if (
+    stored_unbound_policy() === "refuse_unbound" ||
+    (await unbound_escrow_writes_retired())
+  ) {
+    return bound_durable === true;
+  }
 
   const unbound_durable = await post_escrow_entry(
     escrow_key,
@@ -674,6 +683,7 @@ export async function fetch_from_escrow(
       base64_to_array(row.encrypted_plaintext),
       base64_to_array(row.plaintext_nonce),
       dedupe_key,
+      verifying_key !== null,
     );
 
     const plaintext = new TextDecoder().decode(plaintext_bytes);

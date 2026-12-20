@@ -240,30 +240,15 @@ describe("post-quantum send gate for v1-signed recipient bundles", () => {
     ).rejects.toBeInstanceOf(PostQuantumUnavailableError);
   });
 
-  it("keeps the post-quantum encapsulation once the user consents, and asks again on the next send", async () => {
+  it("does not use an uncovered key even with a consent grant", async () => {
     h.vault = await make_vault();
     h.bundle = pq_bundle_for(await make_vault());
+    const consent = await ensure_post_quantum_consent([RECIPIENT], SENDER);
 
-    for (let send = 0; send < 2; send++) {
-      const consent = await ensure_post_quantum_consent([RECIPIENT], SENDER);
-
-      expect(consent.proceed).toBe(true);
-
-      const result = await encrypt_for_recipients(
-        "body",
-        [RECIPIENT],
-        SENDER,
-        consent.post_quantum_grant,
-      );
-
-      expect(result.is_encrypted).toBe(true);
-      expect(pq_ciphertext_of(result.encrypted_body)).toBeDefined();
-    }
-
-    expect(prompts).toEqual([
-      { missing: [RECIPIENT], downgraded: [] },
-      { missing: [RECIPIENT], downgraded: [RECIPIENT] },
-    ]);
+    expect(consent.proceed).toBe(true);
+    await expect(
+      encrypt_for_recipients("body", [RECIPIENT], SENDER, consent.post_quantum_grant),
+    ).rejects.toThrow(/encryption key changed/);
   });
 
   it("sends to a bundle whose signature covers the post-quantum key without a grant", async () => {
@@ -310,7 +295,7 @@ describe("post-quantum send gate for v1-signed recipient bundles", () => {
     expect(pq_ciphertext_of(result.encrypted_body)).toBeDefined();
   });
 
-  it("keeps a signed session counted when the lookup hides the post-quantum key", async () => {
+  it("blocks a downgrade when the lookup hides the post-quantum key", async () => {
     h.vault = await make_vault();
     h.bundle = pq_bundle_for(await make_vault());
     h.bundle_verification = { verdict: "verified", format: "v2", strict: true };
@@ -320,28 +305,20 @@ describe("post-quantum send gate for v1-signed recipient bundles", () => {
     h.trust = "entry";
     h.bundle = { ...(h.bundle as object), pq_kem_public_key: null };
 
-    const result = await encrypt_for_recipients("body", [RECIPIENT], SENDER);
-
-    expect(pq_ciphertext_of(result.encrypted_body)).toBeDefined();
+    await expect(encrypt_for_recipients("body", [RECIPIENT], SENDER))
+      .rejects.toThrow(/less protection/);
   });
 
-  it("still asks for consent on a v1-signed session when the next key lookup fails", async () => {
+  it("leaves no usable session after refusing an uncovered key", async () => {
     h.vault = await make_vault();
     h.bundle = pq_bundle_for(await make_vault());
-
     const consent = await ensure_post_quantum_consent([RECIPIENT], SENDER);
 
-    await encrypt_for_recipients(
-      "body",
-      [RECIPIENT],
-      SENDER,
-      consent.post_quantum_grant,
-    );
-
-    h.lookup_failed = true;
-
     await expect(
-      encrypt_for_recipients("body", [RECIPIENT], SENDER),
-    ).rejects.toBeInstanceOf(PostQuantumUnavailableError);
+      encrypt_for_recipients("body", [RECIPIENT], SENDER, consent.post_quantum_grant),
+    ).rejects.toThrow(/encryption key changed/);
+    h.lookup_failed = true;
+    await expect(encrypt_for_recipients("body", [RECIPIENT], SENDER))
+      .rejects.toBeInstanceOf(PostQuantumUnavailableError);
   });
 });

@@ -133,15 +133,15 @@ export function StarToggleButton({
     <button
       ref={star_ref}
       aria-label={label}
-      className="p-1.5 rounded-[14px] hover:bg-black/10 dark:hover:bg-white/10"
+      className="inline-flex size-8 items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset"
       title={label}
       type="button"
       onClick={handle_click}
     >
       {email.is_starred ? (
-        <StarIconSolid className="w-4 h-4 text-amber-400" />
+        <StarIconSolid className="size-[18px] text-amber-400" />
       ) : (
-        <StarIcon className="w-4 h-4 text-txt-muted" />
+        <StarIcon className="size-[18px] text-txt-secondary" />
       )}
     </button>
   );
@@ -159,7 +159,7 @@ export function RowActionButton({
   return (
     <button
       aria-label={label}
-      className="p-1.5 rounded-[14px] hover:bg-black/10 dark:hover:bg-white/10"
+      className="inline-flex size-8 items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-inset"
       title={label}
       type="button"
       onClick={on_click}

@@ -139,7 +139,7 @@ export function AppSwitcher() {
         <span className="truncate text-[14px] font-medium leading-5 text-txt-primary">
           {app.label}
         </span>
-        <span className="truncate text-[12px] leading-4 text-txt-secondary">
+        <span className="mt-0.5 truncate text-[12px] leading-4 text-txt-muted">
           {app.description}
         </span>
       </span>

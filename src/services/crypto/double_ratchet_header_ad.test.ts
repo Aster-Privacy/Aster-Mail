@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 
 import { array_to_base64, base64_to_array } from "./base64";
 import {
@@ -123,6 +123,7 @@ describe("versioned ratchet headers are always authenticated", () => {
   });
 
   it("refuses a relabeled v2 message through a stored skipped key", async () => {
+    vi.stubEnv("VITE_FORMAT_REFUSAL_RATCHET_UNBOUND", "accept");
     const { alice, bob } = await make_pair();
     const { message } = await legacy_message(alice, "skipped");
     const later = await legacy_message(alice, "later");
@@ -203,26 +204,26 @@ describe("honest messages in every current format still open", () => {
 });
 
 describe("old stored mail and old sessions", () => {
-  it("opens an old unversioned message on a session that was never bound", async () => {
+  it("refuses an old unversioned message on a session that was never bound", async () => {
     const { alice, bob } = await make_pair();
     const { message } = await legacy_message(alice, "old mail");
 
-    expect(await bob.decrypt(message)).toBe("old mail");
+    await expect(bob.decrypt(message)).rejects.toThrow();
     expect(state_of(bob).header_bound).not.toBe(true);
     expect(await bob.decrypt(await alice.encrypt("new mail"))).toBe("new mail");
     expect(state_of(bob).header_bound).toBe(true);
   });
 
-  it("opens an old unversioned message with its message key", async () => {
+  it("refuses an old unversioned message with its message key", async () => {
     const { alice } = await make_pair();
     const { message, message_key } = await legacy_message(alice, "old copy");
 
     await expect(
       DoubleRatchet.decrypt_with_message_key(message, message_key),
-    ).resolves.toBe("old copy");
+    ).rejects.toThrow();
   });
 
-  it("opens old and new mail on a restored session stored without the pin", async () => {
+  it("opens only new mail on a restored session stored without the pin", async () => {
     const { alice, bob } = await make_pair();
     const serialized = JSON.parse(JSON.stringify(await bob.serialize()));
 
@@ -231,8 +232,12 @@ describe("old stored mail and old sessions", () => {
     const restored = DoubleRatchet.deserialize(serialized);
     const { message } = await legacy_message(alice, "stored");
 
-    expect(await restored.decrypt(message)).toBe("stored");
+    await expect(restored.decrypt(message)).rejects.toThrow();
     expect(await restored.decrypt(await alice.encrypt("fresh"))).toBe("fresh");
     expect(state_of(restored).header_bound).toBe(true);
   });
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });

@@ -91,8 +91,7 @@ type PanelIcon = ComponentType<{ className?: string }>;
 const ALIAS_PREVIEW_LIMIT = 4;
 const ROW_CLASS =
   "quick_settings_row flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-start";
-const ROW_TITLE_CLASS =
-  "block truncate text-[13px] leading-5 font-medium text-txt-primary";
+const ROW_TITLE_CLASS = "block text-sm leading-5 font-medium text-txt-primary";
 const ROW_VALUE_CLASS =
   "flex-shrink-0 text-[13px] text-txt-secondary tabular-nums";
 const CHEVRON_CLASS =
@@ -100,11 +99,6 @@ const CHEVRON_CLASS =
 const DONE_ICON_CLASS =
   "h-[18px] w-[18px] flex-shrink-0 text-[var(--icon-secondary)]";
 const TRACK_COLOR = "color-mix(in srgb, var(--text-muted) 26%, transparent)";
-const RING_SIZE = 64;
-const RING_STROKE = 5;
-const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-
 const CRITERION_ICONS: Record<SecurityCriterionId, PanelIcon> = {
   two_factor: ShieldCheckIcon,
   passkey: KeyIcon,
@@ -116,63 +110,6 @@ const CRITERION_ICONS: Record<SecurityCriterionId, PanelIcon> = {
   strip_exif: DocumentMinusIcon,
   guard_enabled: GuardMarkIcon,
 };
-
-function SecurityScoreRing({
-  color,
-  label,
-  percent,
-}: {
-  color: string;
-  label: string;
-  percent: number;
-}) {
-  const offset = RING_CIRCUMFERENCE * (1 - percent / 100);
-
-  return (
-    <div
-      aria-label={label}
-      aria-valuemax={100}
-      aria-valuemin={0}
-      aria-valuenow={percent}
-      className="relative flex-shrink-0"
-      role="progressbar"
-      style={{ width: RING_SIZE, height: RING_SIZE }}
-    >
-      <svg
-        aria-hidden="true"
-        className="-rotate-90"
-        height={RING_SIZE}
-        viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-        width={RING_SIZE}
-      >
-        <circle
-          cx={RING_SIZE / 2}
-          cy={RING_SIZE / 2}
-          fill="none"
-          r={RING_RADIUS}
-          stroke={TRACK_COLOR}
-          strokeWidth={RING_STROKE}
-        />
-        <circle
-          className="transition-[stroke-dashoffset,stroke,opacity] duration-700 ease-out motion-reduce:transition-none"
-          cx={RING_SIZE / 2}
-          cy={RING_SIZE / 2}
-          fill="none"
-          r={RING_RADIUS}
-          stroke={color}
-          strokeDasharray={RING_CIRCUMFERENCE}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          strokeWidth={RING_STROKE}
-          style={{ opacity: percent > 0 ? 1 : 0 }}
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[15px] font-semibold text-txt-primary tabular-nums">
-        {percent}%
-      </span>
-    </div>
-  );
-}
 
 function UsageBar({ count, max }: { count: number; max: number }) {
   const ratio = Math.min(1, max > 0 ? count / max : 0);
@@ -193,7 +130,7 @@ function UsageBar({ count, max }: { count: number; max: number }) {
 
 function SectionHeading({ label }: { label: string }) {
   return (
-    <h3 className="mt-5 mb-1 truncate px-2 text-[13px] leading-5 font-semibold text-txt-primary">
+    <h3 className="mx-2 mb-1 mt-3 border-t border-edge-secondary pt-4 text-xs font-semibold text-txt-secondary">
       {label}
     </h3>
   );
@@ -347,29 +284,44 @@ export function QuickSecurityPanel({
               <ArrowPathIcon className="h-4 w-4 flex-shrink-0" />
             </button>
           )}
-          <div className="px-2 pt-2">
-            <div className="flex items-center gap-4">
-              <SecurityScoreRing
-                color={status_color}
-                label={t("settings.security_center_protection_score")}
-                percent={percent}
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[12px] leading-4 text-txt-muted">
-                  {t("settings.security_center_protection_score")}
-                </p>
-                <p className="truncate text-[17px] leading-6 font-semibold text-txt-primary">
-                  {t(`settings.account_protection_${status}`)}
-                </p>
-                <p className="text-[12.5px] leading-4 text-txt-secondary tabular-nums">
-                  {t("settings.security_center_met_of_total", {
-                    met: done.length,
-                    total: criteria.length,
-                  })}
-                </p>
-              </div>
+          <section className="mx-2 py-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 className="text-sm font-medium text-txt-primary">
+                {t("settings.security_center_protection_score")}
+              </h3>
+              <span className="text-lg font-semibold tabular-nums text-txt-primary">
+                {percent}%
+              </span>
             </div>
-          </div>
+            <div
+              role="progressbar"
+              aria-label={t("settings.security_center_protection_score")}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percent}
+              className="my-2 flex gap-1"
+            >
+              {criteria.map((_, i) => (
+                <span
+                  key={i}
+                  className="h-1.5 flex-1 rounded-full"
+                  style={{
+                    backgroundColor:
+                      i < done.length ? status_color : TRACK_COLOR,
+                  }}
+                />
+              ))}
+            </div>
+            <div className="flex flex-wrap justify-between gap-1 text-xs text-txt-secondary">
+              <span>
+                {t("settings.security_center_met_of_total", {
+                  met: done.length,
+                  total: criteria.length,
+                })}
+              </span>
+              <span>{t(`settings.account_protection_${status}`)}</span>
+            </div>
+          </section>
           {pending.length > 0 ? (
             <>
               <SectionHeading
@@ -388,7 +340,7 @@ export function QuickSecurityPanel({
                       >
                         <Icon
                           aria-hidden="true"
-                          className="h-5 w-5 flex-shrink-0 text-[var(--accent-color)]"
+                          className="size-[18px] shrink-0 text-txt-secondary"
                         />
                         <span className="min-w-0 flex-1">
                           <span

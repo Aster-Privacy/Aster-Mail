@@ -48,12 +48,12 @@ import {
 import { array_to_base64, base64_to_array } from "./envelope";
 import {
   register_attachment_entry,
+  register_envelope_attachment_keys,
   clear_attachment_keys,
   get_attachment_entry,
 } from "./inbound_attachment_keys";
 import sealed_meta_vector from "./__fixtures__/sealed_attachment_meta_vector.json";
 
-import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 
 const MAIL_ITEM_ID = "mail-item-sealed";
 
@@ -303,7 +303,7 @@ describe("client authored attachment metadata", () => {
     clear_unreadable_attachment_rows();
   });
 
-  it("reads a sender row that carries a random nonce and no envelope entry", async () => {
+  it("ignores a plaintext sender row that carries a random nonce and no envelope entry", async () => {
     const encrypted_meta = plaintext_row({
       filename: "sent_report.pdf",
       content_type: "application/pdf",
@@ -317,9 +317,9 @@ describe("client authored attachment metadata", () => {
       seq_num: 3,
     });
 
-    expect(meta.is_placeholder).toBe(false);
-    expect(meta.filename).toBe("sent_report.pdf");
-    expect(meta.session_key).toBe(array_to_base64(new Uint8Array(32).fill(7)));
+    expect(meta.is_placeholder).toBe(true);
+    expect(meta.filename).toBeNull();
+    expect(meta.session_key).toBe("");
   });
 });
 
@@ -357,55 +357,19 @@ describe("legacy attachment metadata", () => {
     clear_unreadable_attachment_rows();
   });
 
-  it("reads a plaintext row with an all-zero nonce", async () => {
+  it.each([ZERO_NONCE, "", undefined])("ignores plaintext metadata with nonce %s", async (meta_nonce) => {
     const encrypted_meta = plaintext_row({
       filename: "legacy.doc",
       content_type: "application/msword",
       session_key: array_to_base64(new Uint8Array(32).fill(4)),
     });
 
-    const meta = await resolve_attachment_meta({
-      encrypted_meta,
-      meta_nonce: ZERO_NONCE,
-      mail_item_id: MAIL_ITEM_ID,
-      seq_num: 0,
-    });
+    const meta = await resolve_attachment_meta({ encrypted_meta, meta_nonce });
 
-    expect(meta.is_placeholder).toBe(false);
-    expect(meta.filename).toBe("legacy.doc");
-    expect(meta.content_type).toBe("application/msword");
-    expect(meta.session_key).toBe(array_to_base64(new Uint8Array(32).fill(4)));
-  });
-
-  it("reads a plaintext row with an empty nonce", async () => {
-    const encrypted_meta = plaintext_row({
-      filename: "empty_nonce.png",
-      content_type: "image/png",
-      session_key: "",
-    });
-
-    const meta = await resolve_attachment_meta({
-      encrypted_meta,
-      meta_nonce: "",
-      size_bytes: 64,
-    });
-
-    expect(meta.filename).toBe("empty_nonce.png");
-    expect(meta.content_type).toBe("image/png");
+    expect(meta.is_placeholder).toBe(true);
+    expect(meta.filename).toBeNull();
+    expect(meta.content_type).toBeNull();
     expect(meta.session_key).toBe("");
-    expect(meta.size_bytes).toBe(64);
-  });
-
-  it("reads a plaintext row when the nonce field is absent entirely", async () => {
-    const encrypted_meta = plaintext_row({
-      filename: "no_nonce.txt",
-      content_type: "text/plain",
-      session_key: "",
-    });
-
-    const meta = await resolve_attachment_meta({ encrypted_meta });
-
-    expect(meta.filename).toBe("no_nonce.txt");
   });
 
   it("does not try to seal-decrypt a zero-nonce row even when a key is registered", async () => {
@@ -426,7 +390,8 @@ describe("legacy attachment metadata", () => {
       seq_num: 0,
     });
 
-    expect(meta.filename).toBe("zero.txt");
+    expect(meta.filename).toBeNull();
+    expect(meta.session_key).toBe(array_to_base64(new Uint8Array(32).fill(1)));
   });
 });
 
@@ -534,11 +499,7 @@ describe("envelope attachment_keys metadata", () => {
       ],
     };
 
-    const encoded = array_to_base64(
-      new TextEncoder().encode(JSON.stringify(envelope)),
-    );
-
-    await decrypt_mail_envelope(encoded, "", MAIL_ITEM_ID);
+    register_envelope_attachment_keys(MAIL_ITEM_ID, envelope);
 
     expect(get_attachment_entry(MAIL_ITEM_ID, 0)?.filename).toBe("first.pdf");
     expect(get_attachment_entry(MAIL_ITEM_ID, 1)?.filename).toBe("second.pdf");
@@ -567,11 +528,7 @@ describe("envelope attachment_keys metadata", () => {
       ],
     };
 
-    const encoded = array_to_base64(
-      new TextEncoder().encode(JSON.stringify(envelope)),
-    );
-
-    await decrypt_mail_envelope(encoded, "", MAIL_ITEM_ID);
+    register_envelope_attachment_keys(MAIL_ITEM_ID, envelope);
 
     const entry = get_attachment_entry(MAIL_ITEM_ID, 0);
 

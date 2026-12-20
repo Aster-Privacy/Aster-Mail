@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import mail_logo from "@/assets/app_icons/mail.png?inline";
 import { useState, useEffect, useCallback } from "react";
 import {
   ClipboardDocumentIcon,
@@ -1151,17 +1152,23 @@ export function ReferralTab() {
 
           <IslandDivider />
 
-          <div className="py-1">
-            <IslandRow
-              chevron={!is_sending_referral}
-              description={t("settings.referral_email_all_contacts_hint")}
-              disabled={is_sending_referral}
-              icon={<EnvelopeIcon className="h-[22px] w-[22px]" />}
-              label={t("settings.send_referral_to_contacts")}
-              on_press={handle_send_referral}
-              trailing={is_sending_referral ? <Spinner size="sm" /> : undefined}
-            />
-          </div>
+          <IslandRow
+            chevron={!is_sending_referral}
+            description={t("settings.referral_email_all_contacts_hint")}
+            disabled={is_sending_referral}
+            icon={
+              <span
+                aria-hidden="true"
+                className="inline-block size-[22px] bg-current text-txt-primary"
+                style={{
+                  mask: `url("${mail_logo}") center / contain no-repeat`,
+                }}
+              />
+            }
+            label={t("settings.send_referral_to_contacts")}
+            on_press={handle_send_referral}
+            trailing={is_sending_referral ? <Spinner size="sm" /> : undefined}
+          />
         </IslandSection>
       )}
 

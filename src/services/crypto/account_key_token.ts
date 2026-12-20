@@ -162,17 +162,6 @@ async function fingerprint_of(
   }
 }
 
-async function own_fingerprints(
-  armored_private_keys: (string | null | undefined)[],
-): Promise<string[]> {
-  const unique = Array.from(
-    new Set(armored_private_keys.filter((k): k is string => !!k)),
-  );
-  const fingerprints = await Promise.all(unique.map(fingerprint_of));
-
-  return fingerprints.filter((f): f is string => !!f);
-}
-
 async function to_public_armored(
   armored_private_key: string,
 ): Promise<string | null> {
@@ -220,41 +209,6 @@ export async function seal_account_key_token(
   );
 }
 
-async function decrypt_token_verified(
-  token: string,
-  own_private_keys: (string | null | undefined)[],
-  passphrase: string,
-  verification_keys: string[],
-) {
-  const result = await decrypt_message_verified_with_any_key(
-    token,
-    own_private_keys,
-    passphrase,
-    verification_keys,
-    undefined,
-    true,
-  );
-
-  if (result.verification === "verified" || verification_keys.length < 2) {
-    return result;
-  }
-
-  for (const key of verification_keys) {
-    const single = await decrypt_message_verified_with_any_key(
-      token,
-      own_private_keys,
-      passphrase,
-      [key],
-      undefined,
-      true,
-    );
-
-    if (single.verification === "verified") return single;
-  }
-
-  return result;
-}
-
 export async function open_account_key_token(
   token: string,
   own_private_keys: (string | null | undefined)[],
@@ -274,25 +228,27 @@ export async function open_ranked_account_key_token(
   own_private_keys: (string | null | undefined)[],
   passphrase: string,
 ): Promise<OpenedAccountKeyToken | null> {
-  const verification_keys = await own_verification_keys(own_private_keys);
+  for (const candidate of new Set(own_private_keys)) {
+    if (!candidate) continue;
+    const verification_key = await to_public_armored(candidate);
+    const owner = await fingerprint_of(candidate);
 
-  if (verification_keys.length === 0) return null;
+    if (!owner || !verification_key) continue;
+    try {
+      const result = await decrypt_message_verified_with_any_key(
+        token,
+        own_private_keys,
+        passphrase,
+        [verification_key],
+      );
 
-  try {
-    const result = await decrypt_token_verified(
-      token,
-      own_private_keys,
-      passphrase,
-      verification_keys,
-    );
+      if (result.verification !== "verified") continue;
 
-    if (result.verification !== "verified") return null;
-
-    return parse_account_key_token(
-      result.plaintext,
-      await own_fingerprints(own_private_keys),
-    );
-  } catch {
-    return null;
+      return parse_account_key_token(result.plaintext, [owner]);
+    } catch {
+      continue;
+    }
   }
+
+  return null;
 }

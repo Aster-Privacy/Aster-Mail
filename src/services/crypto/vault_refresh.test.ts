@@ -121,16 +121,15 @@ describe("vault refresh", () => {
     expect(state.stored).toHaveLength(1);
   });
 
-  it("adopts an older copy once the server reports a recovery", async () => {
+  it("refuses an older copy after a recovery report", async () => {
     state.server_vault = vault_at(2, "old-identity");
     state.marker = 3;
 
     const refreshed = await fetch_refreshed_vault();
 
-    expect(refreshed?.vault).toBe(state.server_vault);
-    expect(read_vault_generation_pin("user-refresh")).toBe(2);
-    await expect(adopt_refreshed_vault(refreshed as NonNullable<typeof refreshed>)).resolves.toBe(true);
-    expect(state.stored).toHaveLength(1);
+    expect(refreshed).toBeNull();
+    expect(read_vault_generation_pin("user-refresh")).toBe(5);
+    expect(state.stored).toHaveLength(0);
   });
 
   it("never loads the vault of an account that was removed", async () => {

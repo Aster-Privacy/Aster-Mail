@@ -25,7 +25,7 @@ import type { EditDraftData } from "@/components/compose/compose_shared";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import {
   AliasAtIcon,
-  AliasGlyphAvatar,
+  AliasPlainMark,
   GhostMaskIcon,
 } from "@/components/icons/alias_icons";
 
@@ -47,14 +47,29 @@ export function MobileSenderIcon({
     );
   }
   const dim = size === "sm" ? 32 : 24;
-  const icon_cls = size === "sm" ? "w-3.5 h-3.5" : "w-3 h-3";
+  const icon_cls = size === "sm" ? "w-5 h-5" : "w-[18px] h-[18px]";
+
+  if (option.type !== "ghost" && option.profile_picture) {
+    return (
+      <span
+        className="flex-shrink-0 overflow-hidden rounded-full"
+        style={{ width: dim, height: dim }}
+      >
+        <img
+          alt=""
+          className="h-full w-full object-cover"
+          src={option.profile_picture}
+        />
+      </span>
+    );
+  }
 
   const Glyph = option.type === "ghost" ? GhostMaskIcon : AliasAtIcon;
 
   return (
-    <AliasGlyphAvatar size={dim}>
+    <AliasPlainMark size={dim}>
       <Glyph className={icon_cls} />
-    </AliasGlyphAvatar>
+    </AliasPlainMark>
   );
 }
 

@@ -104,7 +104,8 @@ describe("stored unbound data policy", () => {
     expect(aad_fallback.stored_unbound_policy()).toBe("refuse_unbound");
   });
 
-  it("opens an unbound ratchet copy while the switch is off", async () => {
+  it("opens an unbound ratchet copy only under explicit legacy policy", async () => {
+    vi.stubEnv("VITE_FORMAT_REFUSAL_RATCHET_UNBOUND", "accept");
     const { message, message_key } = await unbound_message();
 
     await expect(

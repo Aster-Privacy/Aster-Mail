@@ -303,48 +303,15 @@ describe("upload_prekey_bundle", () => {
     expect(api_client.put).not.toHaveBeenCalled();
   });
 
-  it("keeps the legacy hash binding when the vault has no signing key", async () => {
+  it.each([undefined, "pq"])("refuses publication without an owner key (%s)", async (pq) => {
     const uploaded = await upload_prekey_bundle({
       ratchet_identity_public: "identity",
       ratchet_signed_prekey_public: "prekey",
-      ratchet_pq_identity_public: "pq",
+      ratchet_pq_identity_public: pq,
     } as unknown as EncryptedVault);
 
-    expect(uploaded).toBe(true);
-
-    const [path, payload] = vi.mocked(api_client.put).mock.calls[0] as [
-      string,
-      Record<string, unknown>,
-    ];
-
-    expect(path).toBe("/crypto/v1/ratchet/prekey-bundle");
-
-    const expected_digest = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode("identityprekey"),
-    );
-
-    expect(payload.signed_prekey_signature).toBe(
-      array_to_base64(new Uint8Array(expected_digest)),
-    );
-    expect(payload.kem_identity_key).toBe("identity");
-    expect(payload.signed_prekey).toBe("prekey");
-    expect(payload.one_time_prekeys).toEqual([]);
-    expect(payload.pq_kem_public_key).toBe("pq");
-  });
-
-  it("sends a null post-quantum key when the vault has none", async () => {
-    await upload_prekey_bundle({
-      ratchet_identity_public: "identity",
-      ratchet_signed_prekey_public: "prekey",
-    } as unknown as EncryptedVault);
-
-    const [, payload] = vi.mocked(api_client.put).mock.calls[0] as [
-      string,
-      Record<string, unknown>,
-    ];
-
-    expect(payload.pq_kem_public_key).toBeNull();
+    expect(uploaded).toBe(false);
+    expect(api_client.put).not.toHaveBeenCalled();
   });
 
   it("reports failure when the upload request errors", async () => {

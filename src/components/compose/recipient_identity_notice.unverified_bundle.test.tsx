@@ -67,7 +67,7 @@ vi.mock("@/services/crypto/key_manager_pgp", () => ({
   verify_ratchet_prekey_bundle_detailed: vi.fn(async () => ({
     verdict: h.verdict,
     format: "v2",
-    strict: false,
+    strict: h.verdict === "verified",
   })),
 }));
 

@@ -43,7 +43,6 @@ import {
 } from "./vault_binding";
 import { hold_vault_open_floor } from "./vault_open_floor_check";
 import {
-  accept_recovered_vault,
   server_reports_new_recovery,
 } from "./vault_generation";
 import { refuse_rolled_back_vault_with_notice } from "@/contexts/auth/rolled_back_vault_notice";
@@ -282,7 +281,7 @@ describe("own vault open floor across sign-ins", () => {
     expect(opened.identity_key).toBe("other");
   }, 120_000);
 
-  it("opens a recovered vault at the older key strength over a stronger floor", async () => {
+  it("refuses a recovered vault at the older key strength over a stronger floor", async () => {
     const strong = await seal_at(true, VAULT_KDF_ITERATIONS_LEVEL2, "strong");
     const recovered = await seal_at(
       true,
@@ -294,16 +293,10 @@ describe("own vault open floor across sign-ins", () => {
     await sign_in(strong, "user-a");
     new_tab();
 
-    const opened = await sign_in(recovered, "user-a", true);
-
-    expect(opened.identity_key).toBe("recovered");
-    expect(read_vault_open_floor("user-a").strong_kdf).toBe(false);
-
+    await expect(sign_in(recovered, "user-a", true)).rejects.toBeInstanceOf(VaultKdfDowngradeRefusedError);
+    expect(read_vault_open_floor("user-a").strong_kdf).toBe(true);
     new_tab();
-
-    const reopened = await sign_in(recovered, "user-a");
-
-    expect(reopened.identity_key).toBe("recovered");
+    await expect(sign_in(recovered, "user-a")).rejects.toBeInstanceOf(VaultKdfDowngradeRefusedError);
   }, 180_000);
 
   it("binds new vault writes only from the floor of the account in use", async () => {
@@ -346,7 +339,7 @@ describe("own vault open floor across sign-ins", () => {
     );
   }, 120_000);
 
-  it("keeps a vault the server reports as recovered readable when it is unbound", async () => {
+  it("refuses an unbound vault despite the recovery report", async () => {
     const bound = await seal_at(true, VAULT_KDF_ITERATIONS_LEGACY, "bound");
     const unbound = await seal_at(false, VAULT_KDF_ITERATIONS_LEGACY, "reset");
 
@@ -354,13 +347,11 @@ describe("own vault open floor across sign-ins", () => {
     await sign_in(bound, "user-a");
     new_tab();
 
-    const opened = await sign_in(unbound, "user-a", true);
-
-    expect(opened.identity_key).toBe("reset");
-    expect(read_vault_open_floor("user-a").bound).toBe(false);
+    await expect(sign_in(unbound, "user-a", true)).rejects.toBeInstanceOf(UnboundVaultRefusedError);
+    expect(read_vault_open_floor("user-a").bound).toBe(true);
   }, 120_000);
 
-  it("keeps an unbound vault from a password reset readable on every later sign-in", async () => {
+  it("retains the binding floor across sign-ins after a recovery report", async () => {
     const bound = await seal_at(true, VAULT_KDF_ITERATIONS_LEGACY, "bound");
     const reset = await seal_at(false, VAULT_KDF_ITERATIONS_LEGACY, "reset");
 
@@ -368,17 +359,12 @@ describe("own vault open floor across sign-ins", () => {
     await sign_in_reporting(bound, "user-a", 0);
     new_tab();
 
-    const opened = await sign_in_reporting(reset, "user-a", 5);
-
-    expect(opened.identity_key).toBe("reset");
+    await expect(sign_in_reporting(reset, "user-a", 5)).rejects.toBeInstanceOf(UnboundVaultRefusedError);
     new_tab();
-
-    const reopened = await sign_in_reporting(reset, "user-a", 5);
-
-    expect(reopened.identity_key).toBe("reset");
+    await expect(sign_in_reporting(reset, "user-a", 5)).rejects.toBeInstanceOf(UnboundVaultRefusedError);
   }, 180_000);
 
-  it("opens a reset vault on the next sign-in after a background read saw the reset", async () => {
+  it("refuses an unbound reset vault on the next sign-in after a background read saw the reset", async () => {
     const bound = await seal_at(true, VAULT_KDF_ITERATIONS_LEGACY, "bound");
     const reset = await seal_at(false, VAULT_KDF_ITERATIONS_LEGACY, "reset");
 
@@ -389,27 +375,13 @@ describe("own vault open floor across sign-ins", () => {
 
     expect(new_recovery).toBe(true);
 
-    const background = await decrypt_vault(
-      reset.encrypted_vault,
-      reset.vault_nonce,
-      PASSWORD,
-      undefined,
-      true,
-      new_recovery,
-    );
-    const recovered = accept_recovered_vault("user-a", background, 6);
-
-    if (recovered || new_recovery) {
-      hold_vault_open_floor("user-a", { recovered: true });
-    }
+    await decrypt_vault(reset.encrypted_vault, reset.vault_nonce, PASSWORD, undefined, true, new_recovery);
+    expect(() => hold_vault_open_floor("user-a", { recovered: true })).toThrow(UnboundVaultRefusedError);
     new_tab();
-
-    const opened = await sign_in_reporting(reset, "user-a", 6);
-
-    expect(opened.identity_key).toBe("reset");
+    await expect(sign_in_reporting(reset, "user-a", 6)).rejects.toBeInstanceOf(UnboundVaultRefusedError);
   }, 180_000);
 
-  it("opens an unbound vault under the refusal when the server reports a new recovery", async () => {
+  it("refuses an unbound vault when the server reports a new recovery", async () => {
     const reset = await seal_at(false, VAULT_KDF_ITERATIONS_LEGACY, "reset");
 
     enforce_floor();
@@ -418,16 +390,7 @@ describe("own vault open floor across sign-ins", () => {
       decrypt_vault(reset.encrypted_vault, reset.vault_nonce, PASSWORD),
     ).rejects.toBeInstanceOf(UnboundVaultRefusedError);
 
-    const opened = await decrypt_vault(
-      reset.encrypted_vault,
-      reset.vault_nonce,
-      PASSWORD,
-      undefined,
-      true,
-      true,
-    );
-
-    expect(opened.identity_key).toBe("reset");
+    await expect(decrypt_vault(reset.encrypted_vault, reset.vault_nonce, PASSWORD, undefined, true, true)).rejects.toBeInstanceOf(UnboundVaultRefusedError);
   }, 120_000);
 
   it("refuses an unbound vault when the server reports no new recovery", async () => {

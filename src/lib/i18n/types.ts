@@ -1322,6 +1322,7 @@ export interface CommonTranslations {
   folders: string;
   add_to_folders: string;
   more: string;
+  less: string;
   mail: string;
   labels: string;
   no_folders_yet: string;
@@ -2506,6 +2507,8 @@ export interface CommonTranslations {
   forward_attachments_locked: string;
   forward_attachments_unavailable: string;
   image: string;
+  system_email_tip: string;
+  personal_label_tip: string;
   system: string;
   failed_to_permanently_delete: string;
   failed_to_delete_emails: string;
@@ -6203,6 +6206,9 @@ export interface SettingsTranslations {
   domain_purchase_nav_pricing: string;
   domain_purchase_nav_connect: string;
   domain_purchase_nav_search: string;
+  domain_purchase_sample_prices: string;
+  domain_transfer_in_support: string;
+  domain_transfer_in_subject: string;
   domain_purchase_pricing_filter: string;
   domain_purchase_pricing_empty: string;
   domain_purchase_prices_failed: string;
@@ -9884,6 +9890,8 @@ export interface MailTranslations {
   empty_scheduled_subtitle: string;
   empty_alias_title: string;
   empty_alias_subtitle: string;
+  list_loading: string;
+  list_offline_waiting: string;
   list_load_failed_title: string;
   empty_folder_title: string;
   empty_folder_subtitle: string;
@@ -10535,6 +10543,7 @@ export interface AuthTranslations {
   link_device_fingerprint_placeholder: string;
   link_device_fingerprint_mismatch: string;
   link_device_fingerprint_link_mismatch: string;
+  link_device_update_required: string;
   link_device_update_desktop: string;
   device_code_fingerprint_required_hint: string;
   device_code_verify_toggle: string;

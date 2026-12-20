@@ -21,6 +21,13 @@
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import type { DomainSearchResult } from "@/services/api/domains";
 
+import {
+  BuildingOffice2Icon as BuildingOffice2IconSolid,
+  CalendarDaysIcon as CalendarDaysIconSolid,
+  GlobeAltIcon as GlobeAltIconSolid,
+  ReceiptRefundIcon as ReceiptRefundIconSolid,
+  LinkIcon as LinkIconSolid,
+} from "@heroicons/react/24/solid";
 import { Island } from "@aster/ui";
 import {
   ArrowPathIcon,
@@ -251,22 +258,27 @@ export function DomainFaq() {
   const { t } = use_i18n();
   const items = [
     {
+      icon: BuildingOffice2IconSolid,
       question: t("settings.domain_purchase_faq_registrar_q"),
       answer: t("settings.domain_purchase_faq_registrar_a"),
     },
     {
+      icon: CalendarDaysIconSolid,
       question: t("settings.domain_purchase_faq_renew_q"),
       answer: t("settings.domain_purchase_faq_renew_a"),
     },
     {
+      icon: GlobeAltIconSolid,
       question: t("settings.domain_purchase_faq_web_q"),
       answer: t("settings.domain_purchase_faq_web_a"),
     },
     {
+      icon: ReceiptRefundIconSolid,
       question: t("settings.domain_purchase_faq_refund_q"),
       answer: t("settings.domain_purchase_faq_refund_a"),
     },
     {
+      icon: LinkIconSolid,
       question: t("settings.domain_purchase_faq_own_q"),
       answer: t("settings.domain_purchase_faq_own_a"),
     },
@@ -281,13 +293,17 @@ export function DomainFaq() {
       {items.map((item) => (
         <details key={item.question} className="group">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-medium text-txt-primary [&::-webkit-details-marker]:hidden">
-            {item.question}
+            <item.icon
+              aria-hidden="true"
+              className="size-5 shrink-0 text-txt-secondary"
+            />
+            <span className="flex-1">{item.question}</span>
             <ChevronDownIcon
               aria-hidden="true"
               className="h-4 w-4 flex-shrink-0 text-txt-muted group-open:rotate-180"
             />
           </summary>
-          <p className="max-w-[72ch] px-5 pb-5 text-[14px] leading-relaxed text-txt-secondary">
+          <p className="max-w-[72ch] ps-14 pe-5 pb-5 text-[14px] leading-relaxed text-txt-secondary">
             {item.answer}
           </p>
         </details>

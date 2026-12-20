@@ -172,16 +172,17 @@ describe("attachment meta under the data key", () => {
     expect(JSON.parse(text as string).filename).toBe("report.pdf");
   });
 
-  it("keeps writing password metas when the account is not admitted", async () => {
+  it("keeps using an available data key before admission is known", async () => {
     const att = await send_one();
 
-    expect(att.sender_meta_nonce).not.toBe(ATTACHMENT_META_V2_NONCE);
-    expect(may_be_password_attachment_meta(att.sender_meta_nonce)).toBe(true);
-    expect(
-      await decrypt_envelope_v2_plaintext(att.sender_encrypted_meta, [
-        base64_to_array(DATA_KEK),
-      ]),
-    ).toBeNull();
+    expect(att.sender_meta_nonce).toBe(ATTACHMENT_META_V2_NONCE);
+    expect(may_be_password_attachment_meta(att.sender_meta_nonce)).toBe(false);
+
+    const text = await decrypt_envelope_v2_plaintext(att.sender_encrypted_meta, [
+      base64_to_array(DATA_KEK),
+    ]);
+
+    expect(JSON.parse(text as string).filename).toBe("report.pdf");
   });
 
   it("keeps writing password metas when the vault has no data key", async () => {

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { LabelMenuIcon } from "@/components/ui/email_tag";
 import type { InboxEmail, EmailCategory } from "@/types/email";
 
 import {
@@ -99,6 +100,7 @@ interface FolderOption {
 }
 
 interface TagOption {
+  icon?: string | null;
   tag_token: string;
   name: string;
   color: string;
@@ -349,7 +351,7 @@ function EmailContextMenuContentInner({
           disabled={loading_action === "reply"}
           onClick={() => handle_action("reply", on_reply)}
         >
-          <ArrowUturnLeftIcon className="me-2 h-4 w-4 rtl:-scale-x-100" />
+          <ArrowUturnLeftIcon className="stroke-current stroke-[0.75] me-2 h-4 w-4 rtl:-scale-x-100" />
           {t("mail.reply")}
         </ContextMenuItem>
       )}
@@ -390,7 +392,7 @@ function EmailContextMenuContentInner({
           disabled={loading_action === "forward"}
           onClick={() => handle_action("forward", on_forward)}
         >
-          <ArrowUturnRightIcon className="me-2 h-4 w-4 rtl:-scale-x-100" />
+          <ArrowUturnRightIcon className="stroke-current stroke-[0.75] me-2 h-4 w-4 rtl:-scale-x-100" />
           {t("mail.forward")}
         </ContextMenuItem>
       )}
@@ -404,7 +406,7 @@ function EmailContextMenuContentInner({
             )
           }
         >
-          <PaperClipIcon className="me-2 h-4 w-4" />
+          <PaperClipIcon className="stroke-current stroke-[0.75] me-2 h-4 w-4" />
           {t("mail.forward_as_attachment")}
         </ContextMenuItem>
       )}
@@ -461,7 +463,7 @@ function EmailContextMenuContentInner({
         >
           <PinIcon
             className={`me-2 h-4 w-4 ${email.is_pinned ? "-rotate-[38deg] text-[var(--accent-color)]" : ""}`}
-            filled={!!email.is_pinned}
+            filled
           />
           {email.is_pinned ? t("mail.unpin") : t("mail.pin_to_top")}
         </ContextMenuItem>
@@ -643,9 +645,10 @@ function EmailContextMenuContentInner({
                   {tag.is_assigned && (
                     <CheckIcon className="me-0.5 h-3 w-3 flex-shrink-0" />
                   )}
-                  <span
-                    className="me-1.5 h-2.5 w-2.5 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: tag.color }}
+                  <LabelMenuIcon
+                    icon={tag.icon}
+                    color={tag.color}
+                    className="me-2"
                   />
                   <span className="truncate">{tag.name}</span>
                 </ContextMenuItem>
@@ -787,7 +790,7 @@ function EmailContextMenuContentInner({
         <ContextMenuItem
           onClick={() => handle_action("find_from_sender", on_find_from_sender)}
         >
-          <MagnifyingGlassIcon className="me-2 h-4 w-4" />
+          <MagnifyingGlassIcon className="stroke-current stroke-[0.75] me-2 h-4 w-4" />
           <span className="truncate">
             {t("mail.find_emails_from", {
               sender:
@@ -805,7 +808,7 @@ function EmailContextMenuContentInner({
             handle_action("open_in_new_window", on_open_in_new_window)
           }
         >
-          <ArrowTopRightOnSquareIcon className="me-2 h-4 w-4" />
+          <ArrowTopRightOnSquareIcon className="stroke-current stroke-[0.75] me-2 h-4 w-4" />
           {t("mail.open_in_new_window")}
         </ContextMenuItem>
       )}

@@ -33,6 +33,8 @@ import {
 
 const USER_ID = "user-recovered-form";
 
+let served_generation = 40;
+
 function at(generation: number): EncryptedVault {
   return {
     identity_key: "identity-a",
@@ -126,7 +128,7 @@ vi.mock("@/services/api/auth", () => ({
 vi.mock("@/services/crypto/key_manager", () => ({
   hash_email: vi.fn(async (email: string) => `hash:${email}`),
   derive_password_hash: vi.fn(async () => ({ hash: "derived", salt: "salt" })),
-  decrypt_vault: vi.fn(async () => at(25)),
+  decrypt_vault: vi.fn(async () => at(served_generation)),
   base64_to_array: () => new Uint8Array(32),
 }));
 
@@ -240,6 +242,7 @@ async function submit_form(): Promise<void> {
 
 describe("password sign-in form after a recovery on another app", () => {
   beforeEach(() => {
+    served_generation = 40;
     thrown.length = 0;
     navigate_mock.mockClear();
     set_error_mock.mockClear();
@@ -268,7 +271,7 @@ describe("password sign-in form after a recovery on another app", () => {
 
     expect(login_mock).toHaveBeenCalledTimes(1);
     expect(thrown).toEqual([]);
-    expect(read_vault_generation_pin(USER_ID)).toBe(25);
+    expect(read_vault_generation_pin(USER_ID)).toBe(40);
     expect(navigate_mock).toHaveBeenCalled();
   });
 
@@ -279,11 +282,12 @@ describe("password sign-in form after a recovery on another app", () => {
 
     expect(add_account_mock).toHaveBeenCalledTimes(1);
     expect(thrown).toEqual([]);
-    expect(read_vault_generation_pin(USER_ID)).toBe(25);
+    expect(read_vault_generation_pin(USER_ID)).toBe(40);
     expect(navigate_mock).toHaveBeenCalled();
   });
 
   it("still refuses the older vault when the server reports no recovery", async () => {
+    served_generation = 25;
     login_state.marker = undefined;
 
     await submit_form();
@@ -302,11 +306,12 @@ describe("password sign-in form after a recovery on another app", () => {
 
     expect(login_mock).toHaveBeenCalledTimes(1);
     expect(thrown).toEqual([]);
-    expect(read_vault_generation_pin(USER_ID)).toBe(25);
+    expect(read_vault_generation_pin(USER_ID)).toBe(40);
     expect(navigate_mock).toHaveBeenCalled();
   });
 
   it("refuses the older vault once the server has reported before", async () => {
+    served_generation = 25;
     adopt({ id: USER_ID }, at(40), 0);
     login_state.marker = 0;
 

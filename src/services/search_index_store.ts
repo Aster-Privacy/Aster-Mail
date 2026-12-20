@@ -364,7 +364,7 @@ async function write_chunk_terms(
   ids: string[],
   terms: readonly (readonly string[] | undefined)[],
   complete: boolean,
-  encryption_key: CryptoKey,
+  _encryption_key: CryptoKey,
 ): Promise<void> {
   const postings = build_chunk_postings(terms);
   const buckets = [...postings.keys()].sort((a, b) => a - b);
@@ -373,14 +373,12 @@ async function write_chunk_terms(
     await encrypted_set(
       term_bucket_key(base_key, chunk_id, bucket),
       postings.get(bucket)!,
-      encryption_key,
     );
   }
 
   await encrypted_set(
     term_ids_key(base_key, chunk_id),
     { ids, buckets, complete } satisfies TermIdsRecord,
-    encryption_key,
   );
 }
 
@@ -388,7 +386,7 @@ async function recover_entry_terms(
   base_key: string,
   chunk_ids: readonly number[],
   wanted: ReadonlySet<string>,
-  encryption_key: CryptoKey,
+  _encryption_key: CryptoKey,
 ): Promise<Map<string, string[]>> {
   const recovered = new Map<string, string[]>();
   let remaining = wanted.size;
@@ -398,7 +396,6 @@ async function recover_entry_terms(
 
     const record = await encrypted_get<TermIdsRecord>(
       term_ids_key(base_key, chunk_id),
-      encryption_key,
     ).catch(() => null);
 
     if (!record || !Array.isArray(record.ids) || record.complete !== true) {
@@ -421,7 +418,6 @@ async function recover_entry_terms(
       const postings = parse_postings(
         await encrypted_get<StoredPostings>(
           term_bucket_key(base_key, chunk_id, bucket),
-          encryption_key,
         ).catch(() => null),
       );
 
@@ -449,11 +445,10 @@ async function recover_entry_terms(
 async function delete_chunk_terms(
   base_key: string,
   chunk_id: number,
-  encryption_key: CryptoKey,
+  _encryption_key: CryptoKey,
 ): Promise<void> {
   const record = await encrypted_get<TermIdsRecord>(
     term_ids_key(base_key, chunk_id),
-    encryption_key,
   ).catch(() => null);
 
   for (const bucket of record?.buckets ?? []) {
@@ -469,11 +464,10 @@ async function drop_chunk_term_slots(
   base_key: string,
   chunk_id: number,
   dropped_ids: ReadonlySet<string>,
-  encryption_key: CryptoKey,
+  _encryption_key: CryptoKey,
 ): Promise<void> {
   const record = await encrypted_get<TermIdsRecord>(
     term_ids_key(base_key, chunk_id),
-    encryption_key,
   );
 
   if (!record || !Array.isArray(record.ids)) return;
@@ -494,7 +488,6 @@ async function drop_chunk_term_slots(
     const bucket_key = term_bucket_key(base_key, chunk_id, bucket);
     const stored = await encrypted_get<StoredPostings>(
       bucket_key,
-      encryption_key,
     );
     const next = stored ? drop_postings_slots(stored, dropped) : null;
 
@@ -503,7 +496,7 @@ async function drop_chunk_term_slots(
       continue;
     }
 
-    await encrypted_set(bucket_key, next, encryption_key);
+    await encrypted_set(bucket_key, next);
     buckets.push(bucket);
   }
 
@@ -514,7 +507,6 @@ async function drop_chunk_term_slots(
       buckets,
       complete: record.complete === true,
     } satisfies TermIdsRecord,
-    encryption_key,
   );
 }
 
@@ -792,10 +784,10 @@ function verified_at_of(record: { verified_at?: unknown } | null): number {
 
 async function read_manifest(
   key: string,
-  encryption_key: CryptoKey,
+  _encryption_key: CryptoKey,
   user_email: string,
 ): Promise<SnapshotMeta | null> {
-  const record = await encrypted_get<SearchIndexManifest>(key, encryption_key);
+  const record = await encrypted_get<SearchIndexManifest>(key);
 
   if (!record || record.user_email !== user_email) return null;
   if (record.version !== MANIFEST_VERSION) return null;
@@ -841,7 +833,7 @@ function highest_chunk_id(keys: string[], chunk_prefix: string): number {
 
 async function read_chunk_body_hits(
   key: string,
-  encryption_key: CryptoKey,
+  _encryption_key: CryptoKey,
   chunk_id: number,
   words: readonly string[],
   still_current: () => boolean,
@@ -852,7 +844,7 @@ async function read_chunk_body_hits(
   if (term_ids_cache.has(ids_key)) {
     record = cache_read(term_ids_cache, ids_key) ?? null;
   } else {
-    record = await encrypted_get<TermIdsRecord>(ids_key, encryption_key).catch(
+    record = await encrypted_get<TermIdsRecord>(ids_key).catch(
       () => null,
     );
     if (record && !Array.isArray(record.ids)) record = null;
@@ -882,7 +874,7 @@ async function read_chunk_body_hits(
       postings = cache_read(postings_cache, bucket_key) ?? null;
     } else {
       postings = parse_postings(
-        await encrypted_get<StoredPostings>(bucket_key, encryption_key).catch(
+        await encrypted_get<StoredPostings>(bucket_key).catch(
           () => null,
         ),
       );
@@ -929,7 +921,6 @@ export async function open_snapshot_reader(
         try {
           const chunk = await encrypted_get<SearchIndexChunk>(
             record_key,
-            encryption_key,
           );
 
           if (
@@ -961,7 +952,6 @@ export async function open_snapshot_reader(
             try {
               const record = await encrypted_get<SummaryGroupRecord>(
                 record_key,
-                encryption_key,
               );
               const raw = record?.summaries;
 
@@ -1011,7 +1001,6 @@ export async function open_snapshot_reader(
         try {
           const stored = await encrypted_get<StoredGramFilter>(
             record_key,
-            encryption_key,
           );
 
           filter = parse_gram_filter(stored);
@@ -1184,13 +1173,11 @@ export async function open_snapshot_writer(
         await encrypted_set_plaintext(
           chunk_record_key(key, chunk_id),
           plaintext,
-          encryption_key,
         );
 
         await encrypted_set(
           gram_record_key(key, chunk_id),
           digest.grams,
-          encryption_key,
         );
 
         await write_chunk_terms(
@@ -1254,7 +1241,6 @@ export async function open_snapshot_writer(
 
       const record = await encrypted_get<SummaryGroupRecord>(
         record_key,
-        encryption_key,
       );
       const raw = record?.summaries;
       const summaries: Record<string, ChunkSummary> = {};
@@ -1295,7 +1281,6 @@ export async function open_snapshot_writer(
       await encrypted_set(
         record_key,
         { summaries: kept } satisfies SummaryGroupRecord,
-        encryption_key,
       );
     }
   };
@@ -1440,7 +1425,6 @@ export async function open_snapshot_writer(
             user_email,
             ...meta,
           } satisfies SearchIndexManifest,
-          encryption_key,
         );
 
         if (unchanged) return meta;
@@ -1692,7 +1676,6 @@ async function run_snapshot_purge(
   const key = await snapshot_key();
   const manifest = await encrypted_get<SearchIndexManifest>(
     key,
-    encryption_key,
   );
 
   if (!is_current_manifest(manifest)) return [];
@@ -1710,7 +1693,6 @@ async function run_snapshot_purge(
 
     const record = await encrypted_get<SummaryGroupRecord>(
       summary_group_key(key, group),
-      encryption_key,
     );
     const raw = record?.summaries;
     const summaries: Record<string, ChunkSummary> =
@@ -1727,7 +1709,6 @@ async function run_snapshot_purge(
       {
         summaries: groups.get(group) ?? {},
       } satisfies SummaryGroupRecord,
-      encryption_key,
     );
   };
 
@@ -1745,7 +1726,6 @@ async function run_snapshot_purge(
     const record_key = chunk_record_key(key, chunk_id);
     const chunk = await encrypted_get<SearchIndexChunk>(
       record_key,
-      encryption_key,
     );
 
     if (!chunk || !Array.isArray(chunk.items) || !Array.isArray(chunk.entries))
@@ -1791,11 +1771,10 @@ async function run_snapshot_purge(
 
     const { plaintext, digest } = await serialize_chunk(aligned_items, entries);
 
-    await encrypted_set_plaintext(record_key, plaintext, encryption_key);
+    await encrypted_set_plaintext(record_key, plaintext);
     await encrypted_set(
       gram_record_key(key, chunk_id),
       digest.grams,
-      encryption_key,
     );
     await drop_chunk_term_slots(key, chunk_id, dropped, encryption_key);
 
@@ -1816,7 +1795,7 @@ async function run_snapshot_purge(
 
   invalidate_snapshot_caches();
 
-  const latest = await encrypted_get<SearchIndexManifest>(key, encryption_key);
+  const latest = await encrypted_get<SearchIndexManifest>(key);
 
   if (
     is_current_manifest(latest) &&
@@ -1828,7 +1807,6 @@ async function run_snapshot_purge(
         ...latest,
         total: Math.max(0, (latest.total ?? 0) - removed.length),
       } satisfies SearchIndexManifest,
-      encryption_key,
     );
   }
 
@@ -1861,7 +1839,6 @@ async function write_snapshot_verified(at: number): Promise<boolean> {
     const key = await snapshot_key();
     const manifest = await encrypted_get<SearchIndexManifest>(
       key,
-      encryption_key,
     );
 
     if (!is_current_manifest(manifest)) return false;
@@ -1869,7 +1846,6 @@ async function write_snapshot_verified(at: number): Promise<boolean> {
     await encrypted_set(
       key,
       { ...manifest, verified_at: at } satisfies SearchIndexManifest,
-      encryption_key,
     );
 
     return true;

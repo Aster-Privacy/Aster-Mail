@@ -216,6 +216,8 @@ export function PopupEmailHeader({
     email.id,
     email.sender_email,
     email.sender_identity,
+    email.system_origin,
+    email.is_external,
     t,
   ]);
 
@@ -273,10 +275,7 @@ export function PopupEmailHeader({
             sender_verification={email.sender_verification}
             size={20}
           />
-          <SafetyNumberNotice
-            email={email.sender_email}
-            name={email.sender}
-          />
+          <SafetyNumberNotice email={email.sender_email} name={email.sender} />
           {tracking_report && (
             <TrackingProtectionShield report={tracking_report} size={20} />
           )}
@@ -298,10 +297,17 @@ export function PopupEmailHeader({
           {label_chips.map((chip) => (
             <EmailTag
               key={chip.token}
-              className="flex-shrink-0"
+              className="mail_label_open flex-shrink-0"
               custom_color={chip.color}
               icon={(chip.icon as TagIconName) || "folder"}
               label={chip.name}
+              tip={
+                chip.token === "__system__"
+                  ? t("common.system_email_tip")
+                  : chip.icon === "folder"
+                    ? undefined
+                    : t("common.personal_label_tip", { label: chip.name })
+              }
               show_icon={chip.show_icon}
               variant={chip.color ? hex_to_variant(chip.color) : "neutral"}
             />
@@ -386,7 +392,9 @@ export function PopupEmailHeader({
                 </PopoverTrigger>
                 <PopoverContent
                   align="start"
-                  className="w-max min-w-[20rem] max-w-[90vw] max-h-[min(var(--radix-popover-content-available-height,80dvh),40rem)] overflow-y-auto overscroll-contain p-3 text-xs space-y-2"
+                  data-message-details=""
+                  data-selectable=""
+                  className="select-text w-max min-w-[20rem] max-w-[90vw] max-h-[min(var(--radix-popover-content-available-height,80dvh),40rem)] overflow-y-auto overscroll-contain p-3 text-xs space-y-2"
                   collisionPadding={12}
                   side="bottom"
                 >

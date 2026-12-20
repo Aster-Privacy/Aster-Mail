@@ -21,7 +21,6 @@
 import type { Session } from "@/services/api/sessions";
 
 import { useEffect, useState } from "react";
-import { ComputerDesktopIcon } from "@heroicons/react/24/outline";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { format_bytes, format_decimal } from "@/lib/utils";
@@ -152,8 +151,8 @@ export function InboxListFooter({
       className="@container mt-auto border-t border-edge-secondary bg-surf-primary px-4 py-3 text-xs leading-5"
       data-testid="inbox-list-footer"
     >
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-6 @max-[50rem]:gap-x-4 @max-[26rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="min-w-0 justify-self-start">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-5 @max-[40rem]:grid-cols-[minmax(0,1fr)_auto] @max-[22rem]:grid-cols-1 @max-[40rem]:gap-x-3">
+        <div className="min-w-0 max-w-full justify-self-start">
           {has_storage && (
             <button
               className={`flex max-w-full items-center gap-3 @max-[50rem]:gap-2 ${quiet_link}`}
@@ -203,7 +202,7 @@ export function InboxListFooter({
 
         <nav
           aria-label={t("settings.inbox_footer_legal")}
-          className="flex items-center justify-center gap-2 text-txt-muted @max-[26rem]:hidden"
+          className="flex items-center justify-center gap-2 text-txt-muted @max-[40rem]:order-last @max-[22rem]:hidden"
         >
           <button
             className={quiet_link}
@@ -224,7 +223,7 @@ export function InboxListFooter({
           </button>
         </nav>
 
-        <div className="min-w-0 justify-self-end">
+        <div className="min-w-0 max-w-full justify-self-end @max-[40rem]:hidden">
           {summary && (
             <button
               aria-label={activity_label}
@@ -235,17 +234,13 @@ export function InboxListFooter({
                 open_settings_target(SECURITY_CENTER_TARGETS.sessions)
               }
             >
-              <ComputerDesktopIcon
-                aria-hidden="true"
-                className="w-3.5 h-3.5 flex-shrink-0"
-              />
               <span
-                className={`truncate ${activity_short ? "@max-[50rem]:hidden" : ""}`}
+                className={`truncate @max-[22rem]:hidden ${activity_short ? "@max-[50rem]:hidden" : ""}`}
               >
                 {activity_label}
               </span>
               {activity_short && (
-                <span className="hidden truncate tabular-nums @max-[50rem]:inline">
+                <span className="hidden truncate tabular-nums @max-[50rem]:inline @max-[22rem]:hidden!">
                   {activity_short}
                 </span>
               )}

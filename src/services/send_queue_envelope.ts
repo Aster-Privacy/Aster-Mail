@@ -42,7 +42,6 @@ import {
   wipe_envelope_v2_keys,
 } from "./crypto/envelope_v2";
 import type { EncryptedVault } from "./crypto/key_manager_core";
-import { is_level2_admitted } from "./crypto/vault_level2";
 import { plain_text_to_html } from "./send_queue_recipients";
 import {
   SendError,
@@ -91,7 +90,7 @@ async function encrypt_stored_envelope(
   vault: EncryptedVault,
   passphrase_bytes: Uint8Array,
 ): Promise<{ encrypted: string; nonce: string }> {
-  const data_kek = is_level2_admitted() ? envelope_v2_write_key(vault) : null;
+  const data_kek = envelope_v2_write_key(vault);
 
   if (data_kek) {
     try {

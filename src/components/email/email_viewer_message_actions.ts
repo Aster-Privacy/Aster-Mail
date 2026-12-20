@@ -311,14 +311,17 @@ export function use_message_actions(
 
       const read_ticket = begin_read_change([message_id]);
 
-      update_item_metadata(
+      const write = update_item_metadata(
         message_id,
         {
           encrypted_metadata: msg.encrypted_metadata,
           metadata_nonce: msg.metadata_nonce,
         },
         { is_read: new_read },
-      ).then((result) => {
+      );
+
+      emit_mail_item_updated({ id: message_id, is_read: new_read });
+      void write.then((result) => {
         if (!is_read_ticket_current(message_id, read_ticket)) return;
         if (!result.success) {
           deps.set_thread_messages((prev) =>
@@ -326,6 +329,7 @@ export function use_message_actions(
               m.id === message_id ? { ...m, is_read: !new_read } : m,
             ),
           );
+          emit_mail_item_updated({ id: message_id, is_read: !new_read });
           if (should_adjust) {
             adjust_stats_unread(new_read ? 1 : -1);
           }

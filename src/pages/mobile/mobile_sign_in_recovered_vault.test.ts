@@ -32,6 +32,8 @@ import {
 
 const USER_ID = "user-recovered-mobile";
 
+let served_generation = 40;
+
 function at(generation: number): EncryptedVault {
   return {
     identity_key: "identity-a",
@@ -73,7 +75,7 @@ vi.mock("@/services/api/auth", () => ({
 
 vi.mock("@/services/crypto/key_manager", () => ({
   hash_email: vi.fn(async (email: string) => `hash:${email}`),
-  decrypt_vault: vi.fn(async () => at(25)),
+  decrypt_vault: vi.fn(async () => at(served_generation)),
   base64_to_array: () => new Uint8Array(32),
 }));
 
@@ -166,6 +168,7 @@ function build(is_adding_account: boolean) {
 
 describe("mobile password sign-in after a recovery on another app", () => {
   beforeEach(() => {
+    served_generation = 40;
     thrown.length = 0;
     login_state.marker = 41;
     pin_vault_generation(USER_ID, {
@@ -185,7 +188,7 @@ describe("mobile password sign-in after a recovery on another app", () => {
 
     expect(page.login).toHaveBeenCalledTimes(1);
     expect(thrown).toEqual([]);
-    expect(read_vault_generation_pin(USER_ID)).toBe(25);
+    expect(read_vault_generation_pin(USER_ID)).toBe(40);
     expect(page.navigate).toHaveBeenCalledWith("/");
   });
 
@@ -196,11 +199,12 @@ describe("mobile password sign-in after a recovery on another app", () => {
 
     expect(page.add_account).toHaveBeenCalledTimes(1);
     expect(thrown).toEqual([]);
-    expect(read_vault_generation_pin(USER_ID)).toBe(25);
+    expect(read_vault_generation_pin(USER_ID)).toBe(40);
     expect(page.navigate).toHaveBeenCalledWith("/");
   });
 
   it("still refuses the older vault when the server reports no recovery", async () => {
+    served_generation = 25;
     login_state.marker = undefined;
     const page = build(false);
 

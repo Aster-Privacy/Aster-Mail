@@ -116,7 +116,11 @@ export function MessageDetailCard({
   ];
 
   return (
-    <dl className="m-0 grid grid-cols-[minmax(3.5rem,auto)_minmax(0,1fr)] items-start gap-x-3 gap-y-2 text-xs">
+    <dl
+      data-message-details=""
+      data-selectable=""
+      className="select-text m-0 grid grid-cols-[minmax(3.5rem,auto)_minmax(0,1fr)] items-start gap-x-3 gap-y-2 text-xs"
+    >
       <DetailRow label={t("common.from_label")}>
         <span className="flex min-w-0 items-center gap-2">
           <ProfileAvatar

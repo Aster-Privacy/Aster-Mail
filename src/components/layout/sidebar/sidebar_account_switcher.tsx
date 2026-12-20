@@ -32,7 +32,7 @@ const CRITICAL_STORAGE_PERCENT = 90;
 export const STORAGE_VISIBLE_PERCENT = 80;
 
 const footer_row_class =
-  "flex items-center h-8 rounded-lg text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover,var(--bg-hover))]";
+  "sidebar_footer_row flex items-center h-8 rounded-lg text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover,var(--bg-hover))]";
 
 interface SidebarAccountSwitcherProps {
   is_collapsed: boolean;
@@ -186,7 +186,7 @@ export const SidebarAccountSwitcher = memo(function SidebarAccountSwitcher({
   }
 
   return (
-    <div className="mt-auto flex-shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div className="sidebar_footer mt-auto flex-shrink-0 px-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <SidebarStorage
         storage_percentage={storage_percentage}
         storage_total_bytes={storage_total_bytes}
@@ -197,13 +197,13 @@ export const SidebarAccountSwitcher = memo(function SidebarAccountSwitcher({
         }}
         on_open={() => on_settings_click("storage")}
       />
-      <div className="flex items-center gap-1">
+      <div className="sidebar_footer_bar flex items-center gap-1">
         <button
           className={`${footer_row_class} flex-1 min-w-0 gap-2.5 px-2.5 text-[14px]`}
           type="button"
           onClick={handle_invite}
         >
-          <UserGroupIcon className="w-4 h-4 flex-shrink-0" />
+          <UserGroupIcon className="w-[18px] h-[18px] flex-shrink-0" />
           <span className="truncate">{invite_label}</span>
         </button>
         {on_toggle_collapse && (
@@ -214,7 +214,10 @@ export const SidebarAccountSwitcher = memo(function SidebarAccountSwitcher({
               type="button"
               onClick={on_toggle_collapse}
             >
-              <PanelToggleIcon className="w-5 h-5" direction="collapse" />
+              <PanelToggleIcon
+                className="w-5 h-5 text-txt-muted hover:text-txt-primary"
+                direction="collapse"
+              />
             </button>
           </Tooltip>
         )}

@@ -306,7 +306,6 @@ export function use_split_pane({
       document.body.style.cursor = is_bottom_pane ? "row-resize" : "col-resize";
       document.body.style.userSelect = "none";
       if (target) {
-        target.style.pointerEvents = "none";
         target.style.willChange = is_bottom_pane ? "height" : "width";
       }
       if (detail_panel_ref.current) {
@@ -453,6 +452,7 @@ export function use_split_pane({
       raf_ref.current = requestAnimationFrame(() => apply_size(new_width));
     };
     const on_up = () => {
+      if (!drag_start_ref.current) return;
       if (raf_ref.current) cancelAnimationFrame(raf_ref.current);
       raf_ref.current = 0;
       document.body.style.cursor = "";
@@ -460,7 +460,6 @@ export function use_split_pane({
       const target = get_resize_target();
 
       if (target) {
-        target.style.pointerEvents = "";
         target.style.willChange = "";
       }
       if (detail_panel_ref.current) {
@@ -485,6 +484,8 @@ export function use_split_pane({
 
     window.addEventListener("mousemove", on_move, { passive: false });
     window.addEventListener("mouseup", on_up);
+    window.addEventListener("resize", on_up);
+    window.addEventListener("pointerup", on_up, true);
     window.addEventListener("blur", on_up);
     window.addEventListener("pointercancel", on_up);
     document.addEventListener("visibilitychange", on_up);
@@ -492,6 +493,8 @@ export function use_split_pane({
     return () => {
       window.removeEventListener("mousemove", on_move);
       window.removeEventListener("mouseup", on_up);
+      window.removeEventListener("resize", on_up);
+      window.removeEventListener("pointerup", on_up, true);
       window.removeEventListener("blur", on_up);
       window.removeEventListener("pointercancel", on_up);
       document.removeEventListener("visibilitychange", on_up);

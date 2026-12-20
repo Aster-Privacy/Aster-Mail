@@ -74,7 +74,7 @@ function count_matches(text: string, pattern: RegExp): number {
 export function inspect_nested_signed_mime(
   plaintext: string,
 ): nested_signed_inspection {
-  if (plaintext.length > MAX_SIGNED_MIME_BYTES) return NOT_SIGNED;
+  if (plaintext.length > MAX_SIGNED_MIME_BYTES) return MALFORMED;
 
   const canonical = plaintext.replace(/\r?\n/g, "\r\n");
   const entity = split_entity(canonical);

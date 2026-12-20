@@ -198,6 +198,9 @@ function build_preloaded_email(preloaded: PreloadedEmail): DecryptedEmail {
     id: pe.id,
     sender: pe.sender,
     sender_email: pe.sender_email,
+    system_origin: pe.system_origin,
+    is_external: pe.is_external,
+    sender_identity: pe.sender_identity,
     display_sender_name: pe.display_sender_name,
     display_sender_email: pe.display_sender_email,
     forwarding_service: pe.forwarding_service,
@@ -613,6 +616,11 @@ export function use_email_viewer({
     }
 
     async function load_email(reloading_same_email: boolean) {
+      const armed_read_ticket =
+        preferences.mark_as_read_delay === "never" ||
+        (reloading_same_email && get_read_intent(email_id) === false)
+          ? null
+          : peek_read_ticket(email_id);
       const cached = usable_preloaded(
         get_preloaded_email(email_id, user?.email),
         preferences.conversation_grouping !== false,
@@ -678,9 +686,8 @@ export function use_email_viewer({
           void revalidate_preloaded_thread(preloaded);
         }
 
-        if (!pe.is_read && preferences.mark_as_read_delay !== "never") {
+        if (!cancelled && !pe.is_read && armed_read_ticket !== null) {
           const is_received = preloaded.mail_item.item_type === "received";
-          const armed_read_ticket = peek_read_ticket(preloaded.mail_item.id);
           const mark_read = async () => {
             const item = preloaded.mail_item;
             const read_ticket = claim_auto_read(item.id, armed_read_ticket);
@@ -998,6 +1005,7 @@ export function use_email_viewer({
           sender_verification: envelope.sender_verification,
           is_external: item.is_external,
           system_origin: item.system_origin,
+          sender_identity,
           e2e_verified,
           e2e_sender_bound,
           e2e_details_sealed,
@@ -1017,9 +1025,8 @@ export function use_email_viewer({
         set_is_pinned(decrypted_metadata?.is_pinned ?? false);
       }
 
-      if (!is_read_on_server && preferences.mark_as_read_delay !== "never") {
+      if (!cancelled && !is_read_on_server && armed_read_ticket !== null) {
         const is_received_item = item.item_type === "received";
-        const armed_read_ticket = peek_read_ticket(item.id);
         const mark_read = async () => {
           const read_ticket = claim_auto_read(item.id, armed_read_ticket);
 

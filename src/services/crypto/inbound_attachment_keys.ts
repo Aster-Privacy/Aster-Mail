@@ -413,7 +413,7 @@ const read_sealed_entry = (
 const read_sealed_manifest = (
   manifest: unknown,
 ): { seq: number; entry: InboundAttachmentEntry }[] | null => {
-  if (!Array.isArray(manifest) || manifest.length === 0) return null;
+  if (!Array.isArray(manifest)) return null;
 
   const entries: { seq: number; entry: InboundAttachmentEntry }[] = [];
 
@@ -475,6 +475,13 @@ export const register_sealed_attachment_manifest = (
   if (holds_same_manifest(mail_item_id, entries)) return true;
 
   reset_item(mail_item_id);
+
+  if (!entries.length) {
+    arm_vault_listener();
+    item_seqs.set(mail_item_id, new Set());
+    evict_oldest_items();
+    mark_item_changed(mail_item_id);
+  }
 
   for (const { seq, entry } of entries) {
     register_attachment_entry(mail_item_id, seq, entry);

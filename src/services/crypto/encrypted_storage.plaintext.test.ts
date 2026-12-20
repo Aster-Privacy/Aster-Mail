@@ -30,31 +30,29 @@ import {
   encrypted_set_plaintext,
 } from "./encrypted_storage";
 
-const master = {} as CryptoKey;
 
 describe("encrypted_set_plaintext", () => {
   it("stores bytes that encrypted_get reads back and zeroes the plaintext", async () => {
     const value = { items: [{ id: "a", label: "caf\u00e9" }], entries: [] };
     const plaintext = new TextEncoder().encode(JSON.stringify(value));
 
-    await encrypted_set_plaintext("plaintext-roundtrip", plaintext, master);
+    await encrypted_set_plaintext("plaintext-roundtrip", plaintext);
 
     expect(plaintext.every((byte) => byte === 0)).toBe(true);
-    expect(await encrypted_get("plaintext-roundtrip", master)).toEqual(value);
+    expect(await encrypted_get("plaintext-roundtrip")).toEqual(value);
   });
 
   it("reads back the same value as encrypted_set", async () => {
     const value = { total: 3, flags: [true, false], name: "report" };
 
-    await encrypted_set("via-value", value, master);
+    await encrypted_set("via-value", value);
     await encrypted_set_plaintext(
       "via-bytes",
       new TextEncoder().encode(JSON.stringify(value)),
-      master,
     );
 
-    expect(await encrypted_get("via-bytes", master)).toEqual(
-      await encrypted_get("via-value", master),
+    expect(await encrypted_get("via-bytes")).toEqual(
+      await encrypted_get("via-value"),
     );
   });
 });

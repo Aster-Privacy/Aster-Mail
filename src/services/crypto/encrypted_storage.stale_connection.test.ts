@@ -24,7 +24,6 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   get_derived_encryption_key: () => new Uint8Array(32).fill(7),
 }));
 
-const master = {} as CryptoKey;
 
 async function load_storage() {
   vi.resetModules();
@@ -50,7 +49,7 @@ describe("encrypted storage stale connection recovery", () => {
   it("reopens the database when a read hits a closed connection", async () => {
     const { encrypted_get, encrypted_set } = await load_storage();
 
-    await encrypted_set("pin", { value: 1 }, master);
+    await encrypted_set("pin", { value: 1 });
 
     const connection = current_connection();
     const opens_before = vi.mocked(indexedDB.open).mock.calls.length;
@@ -59,14 +58,14 @@ describe("encrypted storage stale connection recovery", () => {
       throw closing_connection_error();
     });
 
-    expect(await encrypted_get("pin", master)).toEqual({ value: 1 });
+    expect(await encrypted_get("pin")).toEqual({ value: 1 });
     expect(vi.mocked(indexedDB.open).mock.calls.length).toBe(opens_before + 1);
   });
 
   it("reopens the database when a write hits a closed connection", async () => {
     const { encrypted_get, encrypted_set } = await load_storage();
 
-    await encrypted_set("first", { value: 1 }, master);
+    await encrypted_set("first", { value: 1 });
 
     const connection = current_connection();
 
@@ -74,20 +73,20 @@ describe("encrypted storage stale connection recovery", () => {
       throw closing_connection_error();
     });
 
-    await encrypted_set("second", { value: 2 }, master);
+    await encrypted_set("second", { value: 2 });
 
-    expect(await encrypted_get("second", master)).toEqual({ value: 2 });
+    expect(await encrypted_get("second")).toEqual({ value: 2 });
   });
 
   it("still rejects other storage errors", async () => {
     const { encrypted_get, encrypted_set } = await load_storage();
 
-    await encrypted_set("kept", { value: 1 }, master);
+    await encrypted_set("kept", { value: 1 });
 
     vi.spyOn(current_connection(), "transaction").mockImplementationOnce(() => {
       throw new DOMException("denied", "SecurityError");
     });
 
-    await expect(encrypted_get("kept", master)).rejects.toThrow();
+    await expect(encrypted_get("kept")).rejects.toThrow();
   });
 });

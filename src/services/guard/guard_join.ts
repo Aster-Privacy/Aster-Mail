@@ -21,6 +21,7 @@
 import type { GuardSignInStatus } from "@/services/api/guard";
 import type { GuardDevice } from "@/services/guard/guard_device";
 
+import { device_key_fingerprint } from "@/lib/crypto/device_fingerprint";
 import { base64url_encode } from "@/lib/crypto/device_envelope";
 import {
   GUARD_ACTION,
@@ -73,6 +74,7 @@ export interface GuardJoinPending {
   user_id: string;
   request_id: string;
   number: number;
+  device_fingerprint: string;
   expires_at: string;
 }
 
@@ -161,6 +163,12 @@ export async function start_guard_join(
         user_id,
         request_id: response.data.request_id,
         number,
+        device_fingerprint: device_key_fingerprint(
+          pub.ed25519_pk,
+          pub.mlkem_pk,
+          pub.x25519_pk,
+          pub.action_pk,
+        ),
         expires_at: response.data.expires_at,
       },
     };

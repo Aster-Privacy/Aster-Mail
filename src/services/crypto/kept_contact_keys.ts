@@ -45,7 +45,6 @@ import {
   apply_pending_recovery,
   can_start_over_contact_keys,
   confirm_vault_owner,
-  has_pending_recovery,
   vault_owner_proven,
 } from "./vault_generation";
 import { apply_held_vault_open_floor } from "./vault_open_floor_check";
@@ -145,8 +144,6 @@ async function settle_ownership(
     contact_key_owner_bound(uid, get_vault_from_memory())
   ) {
     if (!apply_pending_recovery(uid)) confirm_vault_owner(uid);
-  } else if (state === "absent" && has_pending_recovery(uid)) {
-    apply_pending_recovery(uid);
   }
 
   if (vault_owner_proven(uid) && state !== "unreadable") {

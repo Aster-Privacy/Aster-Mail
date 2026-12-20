@@ -22,6 +22,13 @@ import type { ComponentType, FormEvent, SVGProps } from "react";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import {
+  GlobeAltIcon as SolidGlobeAltIcon,
+  CurrencyDollarIcon as SolidCurrencyDollarIcon,
+  ServerStackIcon as SolidServerStackIcon,
+  TableCellsIcon as SolidTableCellsIcon,
+  Cog6ToothIcon as SolidCog6ToothIcon,
+} from "@heroicons/react/24/solid";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeftIcon,
@@ -30,7 +37,6 @@ import {
   Cog6ToothIcon,
   CurrencyDollarIcon,
   GlobeAltIcon,
-  LinkIcon,
   MagnifyingGlassIcon,
   ServerStackIcon,
   TableCellsIcon,
@@ -155,6 +161,7 @@ type domains_nav_item = {
   path: string;
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
+  selected_icon: ComponentType<SVGProps<SVGSVGElement>>;
   state?: domains_page_state;
 };
 
@@ -265,31 +272,28 @@ export default function DomainsPage() {
           path: DOMAINS_PAGE_PATH,
           label: t("settings.domain_purchase_title"),
           icon: GlobeAltIcon,
+          selected_icon: SolidGlobeAltIcon,
         },
         {
           key: "pricing",
           path: DOMAINS_PRICING_PATH,
           label: t("settings.domain_purchase_nav_pricing"),
           icon: CurrencyDollarIcon,
+          selected_icon: SolidCurrencyDollarIcon,
         },
         {
           key: "manage",
           path: DOMAINS_MANAGE_PATH,
           label: t("settings.domain_purchase_my_domains"),
           icon: ServerStackIcon,
-        },
-        {
-          key: "connect",
-          path: DOMAINS_MANAGE_PATH,
-          label: t("settings.domain_purchase_nav_connect"),
-          icon: LinkIcon,
-          state: { open_add_domain: true },
+          selected_icon: SolidServerStackIcon,
         },
         {
           key: "dns",
           path: DOMAINS_DNS_PATH,
           label: t("settings.domain_purchase_nav_dns"),
           icon: TableCellsIcon,
+          selected_icon: SolidTableCellsIcon,
         },
       ],
     },
@@ -301,6 +305,7 @@ export default function DomainsPage() {
           path: DOMAINS_SETTINGS_PATH,
           label: t("settings.title"),
           icon: Cog6ToothIcon,
+          selected_icon: SolidCog6ToothIcon,
         },
       ],
     },
@@ -397,12 +402,13 @@ export default function DomainsPage() {
                   <div className="space-y-0.5">
                     {group.items.map((item) => {
                       const is_selected = is_active(item);
+                      const Icon = is_selected ? item.selected_icon : item.icon;
 
                       return (
                         <Link
                           key={item.key}
                           data-testid={`domain-nav-${item.key}`}
-                          state={item.state}
+                          state={item.state ?? null}
                           aria-current={is_selected ? "page" : undefined}
                           className={settings_nav_item_class(is_selected)}
                           style={{
@@ -413,7 +419,7 @@ export default function DomainsPage() {
                           }}
                           to={item.path}
                         >
-                          <item.icon
+                          <Icon
                             className={SETTINGS_NAV_ICON_CLASS}
                             style={{ transform: "translateZ(0)" }}
                           />
@@ -476,11 +482,17 @@ export default function DomainsPage() {
                       key={item.key}
                       aria-current={is_active(item) ? "page" : undefined}
                       className={SETTINGS_MOBILE_NAV_ITEM_CLASS}
-                      state={item.state}
+                      state={item.state ?? null}
                       to={item.path}
                       onClick={() => set_show_mobile_nav(false)}
                     >
-                      <item.icon className={SETTINGS_MOBILE_NAV_ICON_CLASS} />
+                      {is_active(item) ? (
+                        <item.selected_icon
+                          className={SETTINGS_MOBILE_NAV_ICON_CLASS}
+                        />
+                      ) : (
+                        <item.icon className={SETTINGS_MOBILE_NAV_ICON_CLASS} />
+                      )}
                       <span>{item.label}</span>
                     </Link>
                   ))}
@@ -514,6 +526,26 @@ export default function DomainsPage() {
                       )}
                       {active_path === DOMAINS_MANAGE_PATH ? (
                         <>
+                          <div className="mb-5 flex flex-wrap">
+                            <Button
+                              data-testid="domain-transfer-in"
+                              size="md"
+                              type="button"
+                              variant="outline"
+                              onClick={() => {
+                                set_pending_compose({
+                                  to: ["hello@astermail.org"],
+                                  subject: t(
+                                    "settings.domain_transfer_in_subject",
+                                  ),
+                                  body: "",
+                                });
+                                navigate("/");
+                              }}
+                            >
+                              {t("settings.domain_transfer_in_support")}
+                            </Button>
+                          </div>
                           <DomainsSection />
                           <div
                             className="mt-10 flex flex-col gap-4"
@@ -523,7 +555,9 @@ export default function DomainsPage() {
                             <IslandSections>
                               <IslandSection
                                 bare
-                                title={t("settings.domain_purchase_faq_heading")}
+                                title={t(
+                                  "settings.domain_purchase_faq_heading",
+                                )}
                               >
                                 <DomainFaq />
                               </IslandSection>

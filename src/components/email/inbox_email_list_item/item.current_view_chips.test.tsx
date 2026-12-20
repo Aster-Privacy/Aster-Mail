@@ -162,10 +162,10 @@ describe("InboxEmailListItem chips for the current view", () => {
     expect(has_chip("Travel")).toBe(true);
   });
 
-  it("hides only the chip of the tag being viewed", () => {
+  it("shows every assigned tag even in a filtered tag view", () => {
     render("tag-tag_receipts");
 
-    expect(has_chip("Receipts")).toBe(false);
+    expect(has_chip("Receipts")).toBe(true);
     expect(has_chip("Travel")).toBe(true);
     expect(has_chip("Newsletters")).toBe(true);
     expect(has_chip("Work")).toBe(true);

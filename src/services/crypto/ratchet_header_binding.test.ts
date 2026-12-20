@@ -137,7 +137,7 @@ describe("ratchet header binding at session start", () => {
       expect(first.header.v).toBe(2);
       await expect(bob.decrypt(first)).rejects.toThrow();
       expect(state_of(bob).header_bound).toBeUndefined();
-      expect(await bob.decrypt(unbound(first))).toBe("one");
+      await expect(bob.decrypt(unbound(first))).rejects.toThrow();
       expect(state_of(bob).header_bound).toBeUndefined();
     });
   }
