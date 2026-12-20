@@ -37,15 +37,28 @@ const escrow_switch = vi.hoisted(() => ({
 const history = vi.hoisted(() => ({
   owner: "acct-a",
   switch_on_post: false,
+  during_fetch: undefined as undefined | (() => Promise<void>),
+  write_count: 0,
+  fail_write: false,
   store: new Map<string, unknown>(),
 }));
 
-vi.mock("./encrypted_storage", async () => ({
-  ...(
+vi.mock("./encrypted_storage", async () => {
+  const support = (
     await import("@/tests/fixtures/storage_name_support")
-  ).storage_name_support(history.store),
-  encrypted_get: async (key: string) => history.store.get(key) ?? null,
-}));
+  ).storage_name_support(history.store);
+
+  return {
+    ...support,
+    encrypted_get: async (key: string) => history.store.get(key) ?? null,
+    encrypted_set_if_absent: async (key: string, value: unknown) => {
+      if (history.fail_write) throw new Error("Store unavailable");
+      history.write_count++;
+
+      return support.encrypted_set_if_absent(key, value);
+    },
+  };
+});
 
 vi.mock("./memory_key_store", () => ({
   get_vault_owner_id: () => history.owner,
@@ -113,6 +126,8 @@ vi.mock("@/services/api/client", () => ({
       }
 
       const entry = served.get(key);
+
+      if (key === KEY_B) await history.during_fetch?.();
 
       return entry ? { data: entry } : { code: "NOT_FOUND" };
     },
@@ -187,6 +202,9 @@ beforeEach(() => {
   history.store.clear();
   history.owner = "acct-a";
   history.switch_on_post = false;
+  history.during_fetch = undefined;
+  history.write_count = 0;
+  history.fail_write = false;
   escrow_switch.durable = false;
   served.clear();
   failing_rows.clear();
@@ -418,6 +436,56 @@ describe("a sender-bound copy that fails to open is final", () => {
       );
     },
   );
+
+  it("skips repeated writes when syncing a batch again", async () => {
+    const size = 64;
+
+    for (let i = 0; i < size; i++) {
+      const key = "mail-batch:BA==:" + i;
+      const current = bound_escrow_key(key);
+
+      served.set(
+        current,
+        await seal(current, bound_body("synced"), escrow_aad_v3(key)),
+      );
+    }
+    await sync_escrow_to_cache();
+    const writes = history.write_count;
+
+    expect(writes).toBeGreaterThanOrEqual(size);
+    expect(cached.size).toBe(size);
+    cached.clear();
+    await sync_escrow_to_cache();
+    expect(cached.size).toBe(size);
+    expect(history.write_count).toBe(writes);
+  });
+
+  it("discards an older response when a new upload finishes first", async () => {
+    escrow_switch.durable = true;
+    served.set(KEY_B, await seal(KEY_B, "old body", escrow_aad_v2(KEY_B)));
+    history.during_fetch = async () => {
+      expect(await upload_to_escrow(KEY_B, "new body", ALICE)).toBe(true);
+    };
+
+    expect(await fetch_from_escrow(KEY_B, ALICE)).toBeNull();
+    expect(requested).toContain(KEY_B);
+    expect(cached.has(KEY_B)).toBe(false);
+  });
+
+  it("keeps a pending copy while a local write needs retrying", async () => {
+    history.owner = "acct-limited";
+    history.fail_write = true;
+    escrow_switch.durable = true;
+    await expect(
+      upload_to_escrow(KEY_B, "new body", ALICE),
+    ).rejects.toBeInstanceOf(EscrowUnavailableError);
+
+    history.fail_write = false;
+    served.set(KEY_B, await seal(KEY_B, "old body", escrow_aad_v2(KEY_B)));
+    expect(await fetch_from_escrow(KEY_B, ALICE)).toBeNull();
+    expect(requested).not.toContain(KEY_B);
+    expect(await upload_to_escrow(KEY_B, "new body", ALICE)).toBe(true);
+  });
 
   it("keeps the copy history across a restart", async () => {
     history.owner = "acct-restart";

@@ -435,8 +435,10 @@ function copy_scope() {
     try {
       const name = await scoped_storage_name(ESCROW_COPY_PREFIX, owner, key);
 
-      if (!current()) throw new EscrowUnavailableError();
-      await encrypted_set_if_absent(name, true, since);
+      if (!(await encrypted_has(name))) {
+        if (!current()) throw new EscrowUnavailableError();
+        await encrypted_set_if_absent(name, true, since);
+      }
       if (!current()) throw new EscrowUnavailableError();
       pending_copies.delete(slot);
     } catch {
