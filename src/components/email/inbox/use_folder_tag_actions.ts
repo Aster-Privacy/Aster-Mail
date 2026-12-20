@@ -470,10 +470,21 @@ export function use_folder_tag_actions({
         action_type: "folder",
         email_ids: succeeded_ids,
         on_undo: async () => {
-          if (should_remove) {
-            await batched_bulk_add_tag(succeeded_ids, tag_token);
-          } else {
-            await batched_bulk_remove_tag(succeeded_ids, tag_token);
+          const undo_ids = succeeded_emails
+            .filter(
+              (email) =>
+                (previous_states.get(email.id) ?? []).some(
+                  (tag) => tag.id === tag_token,
+                ) === should_remove,
+            )
+            .flatMap(expand_email_ids);
+
+          if (undo_ids.length > 0) {
+            if (should_remove) {
+              await batched_bulk_add_tag(undo_ids, tag_token);
+            } else {
+              await batched_bulk_remove_tag(undo_ids, tag_token);
+            }
           }
           for (const email of succeeded_emails) {
             emit_mail_item_updated({
