@@ -24,6 +24,7 @@ import { useRef } from "react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import { Button, Switch } from "@aster/ui";
 
+import { THEME_PREVIEW_IMAGES } from "@/components/settings/appearance/preview_images";
 import { InfoPopover } from "@/components/ui/info_popover";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
@@ -114,51 +115,6 @@ function ThumbPaneBottom() {
           backgroundColor: "var(--bg-primary)",
         }}
       />
-    </span>
-  );
-}
-
-function ThemeSystemMini() {
-  return (
-    <span className="flex h-full w-full">
-      <span className="h-full w-1/2 overflow-hidden">
-        <ThemeMini mode="light" />
-      </span>
-      <span className="h-full w-1/2 overflow-hidden">
-        <ThemeMini mode="dark" />
-      </span>
-    </span>
-  );
-}
-
-function ThemeMini({ mode }: { mode: "light" | "dark" }) {
-  const is_light = mode === "light";
-
-  return (
-    <span className="flex h-full w-full">
-      <span
-        className="h-full w-[26%]"
-        style={{ backgroundColor: is_light ? "#e8eaed" : "#2a2c30" }}
-      />
-      <span
-        className="flex h-full flex-1 flex-col justify-center gap-[4px] p-2"
-        style={{ backgroundColor: is_light ? "#ffffff" : "#17181b" }}
-      >
-        {Array.from({ length: 3 }, (_, i) => (
-          <span
-            key={i}
-            className="h-[2.5px] w-full rounded-full"
-            style={{
-              backgroundColor:
-                i === 0
-                  ? "var(--quick-link, #3b82f6)"
-                  : is_light
-                    ? "#c9cdd3"
-                    : "#43474d",
-            }}
-          />
-        ))}
-      </span>
     </span>
   );
 }
@@ -556,17 +512,41 @@ export function QuickSettingsPanel({
             {
               value: "light",
               label: t("settings.theme_light"),
-              thumbnail: <ThemeMini mode="light" />,
+              thumbnail: (
+                <img
+                  alt=""
+                  className="block size-full object-cover"
+                  decoding="async"
+                  draggable={false}
+                  src={THEME_PREVIEW_IMAGES.light}
+                />
+              ),
             },
             {
               value: "dark",
               label: t("settings.theme_dark"),
-              thumbnail: <ThemeMini mode="dark" />,
+              thumbnail: (
+                <img
+                  alt=""
+                  className="block size-full object-cover"
+                  decoding="async"
+                  draggable={false}
+                  src={THEME_PREVIEW_IMAGES.dark}
+                />
+              ),
             },
             {
               value: "system",
               label: t("settings.theme_system"),
-              thumbnail: <ThemeSystemMini />,
+              thumbnail: (
+                <img
+                  alt=""
+                  className="block size-full object-cover"
+                  decoding="async"
+                  draggable={false}
+                  src={THEME_PREVIEW_IMAGES.system}
+                />
+              ),
             },
           ]}
           title={t("settings.theme")}

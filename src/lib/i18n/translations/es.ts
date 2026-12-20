@@ -248,6 +248,7 @@ export const es = {
     folders: "Carpetas",
     add_to_folders: "Añadir a carpetas",
     more: "Más",
+    less: "Menos",
     mail: "Correo",
     labels: "Etiquetas",
     no_folders_yet: "Aún no hay carpetas",
@@ -1354,6 +1355,8 @@ export const es = {
     forward_attachments_unavailable:
       "No se pudieron añadir algunos archivos adjuntos a este mensaje.",
     image: "Imagen",
+    system_email_tip: "Este es un correo del sistema de Aster",
+    personal_label_tip: "Creaste la etiqueta «{{label}}»",
     system: "Sistema",
     failed_to_permanently_delete: "Inténtalo de nuevo.",
     failed_to_delete_emails: "Inténtalo de nuevo.",
@@ -8324,6 +8327,9 @@ export const es = {
     domain_purchase_nav_search: "Buscar un dominio",
     domain_purchase_pricing_filter: "Filtrar extensiones",
     domain_purchase_pricing_empty: "Ninguna extensión coincide con tu búsqueda.",
+    domain_purchase_sample_prices: "Precios de ejemplo para {{name}}. Busca tu dominio para ver su precio.",
+    domain_transfer_in_support: "Consultar al equipo de soporte sobre una transferencia",
+    domain_transfer_in_subject: "Transferir un dominio a Aster",
     domain_purchase_prices_failed: "No se cargaron los precios. Inténtalo más tarde.",
     domain_purchase_withdrawal_notice: "Aster inicia el registro en cuanto pagas. Una vez registrado el dominio, no puedes desistir del pedido ni obtener un reembolso.",
     domain_purchase_auto_renew_consent: "Autorizas a Aster a cobrar {{price}} en tu tarjeta cada año cuando se renueve el dominio. Puedes desactivar la renovación automática en Mis dominios en cualquier momento.",
@@ -11022,6 +11028,9 @@ export const es = {
     empty_scheduled_subtitle: "Los correos que programes para más tarde aparecen aquí",
     empty_alias_title: "Aún no hay correo para este alias",
     empty_alias_subtitle: "El correo enviado a este alias o desde él aparece aquí",
+    list_loading: "Cargando",
+    list_offline_waiting:
+      "Estás sin conexión. Tu correo se cargará cuando vuelvas a conectarte.",
     list_load_failed_title: "Tu correo no se cargó",
     block_sender_spam_warning:
       "Los correos nuevos de este remitente van a Spam. Puedes desbloquearlo más tarde desde tu lista de bloqueados.",

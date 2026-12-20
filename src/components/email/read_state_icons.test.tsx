@@ -66,10 +66,14 @@ describe("read state icons", () => {
     expect(markups.size).toBe(glyphs.length);
   });
 
-  it("marks the unread glyph with a filled dot in the icon color", () => {
-    const dot = render_svg(<MarkUnreadIcon />)?.querySelector("circle");
+  it("uses solid envelopes without notification dots", () => {
+    for (const Glyph of [MarkReadIcon, MarkUnreadIcon]) {
+      const svg = render_svg(<Glyph />);
 
-    expect(dot?.getAttribute("fill")).toBe("currentColor");
+      expect(svg?.getAttribute("fill")).toBe("currentColor");
+      expect(svg?.querySelector("path")).toBeTruthy();
+      expect(svg?.querySelector("circle")).toBeNull();
+    }
   });
 
   it("shows the result of the toggle for the current state", () => {
@@ -81,10 +85,10 @@ describe("read state icons", () => {
     );
   });
 
-  it("matches the outline set's stroke and accepts sizing props", () => {
+  it("accepts sizing props without adding a stroke", () => {
     const svg = render_svg(<MarkUnreadIcon className="w-4 h-4" />);
 
-    expect(svg?.getAttribute("stroke-width")).toBe("1.5");
+    expect(svg?.hasAttribute("stroke-width")).toBe(false);
     expect(svg?.getAttribute("viewBox")).toBe("0 0 24 24");
     expect(svg?.getAttribute("class")).toBe("w-4 h-4");
     expect(svg?.getAttribute("aria-hidden")).toBe("true");

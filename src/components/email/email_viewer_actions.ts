@@ -344,7 +344,6 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
     const read_ticket = begin_read_change([acted_id]);
 
     deps.set_is_read(new_state);
-    emit_mail_item_updated({ id: acted_id, is_read: new_state });
     deps.set_mail_item((prev) =>
       prev
         ? {
@@ -376,7 +375,7 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
       adjust_stats_unread(new_state ? -1 : 1);
     }
 
-    const result = await update_item_metadata(
+    const write = update_item_metadata(
       acted_id,
       {
         encrypted_metadata: current_mail_item.encrypted_metadata,
@@ -385,6 +384,9 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
       },
       { is_read: new_state },
     );
+
+    emit_mail_item_updated({ id: acted_id, is_read: new_state });
+    const result = await write;
 
     if (!is_read_ticket_current(acted_id, read_ticket)) return;
     const still_open = open_id_ref.current === acted_id;

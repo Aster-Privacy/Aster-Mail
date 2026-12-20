@@ -245,6 +245,7 @@ export const pl = {
     folders: "Foldery",
     add_to_folders: "Dodaj do folderów",
     more: "Więcej",
+    less: "Mniej",
     mail: "Poczta",
     labels: "Etykiety",
     no_folders_yet: "Brak folderów",
@@ -1355,6 +1356,8 @@ export const pl = {
     forward_attachments_unavailable:
       "Nie można dodać niektórych załączników do tej wiadomości.",
     image: "Obraz",
+    system_email_tip: "To jest wiadomość systemowa od Aster",
+    personal_label_tip: "Twoja etykieta „{{label}}”",
     system: "Systemowy",
     failed_to_permanently_delete:
       "Te elementy nie zostały usunięte. Spróbuj ponownie.",
@@ -8361,6 +8364,9 @@ export const pl = {
     domain_purchase_nav_search: "Wyszukaj domenę",
     domain_purchase_pricing_filter: "Filtruj końcówki",
     domain_purchase_pricing_empty: "Żadna końcówka nie pasuje do wyszukiwania.",
+    domain_purchase_sample_prices: "Przykładowe ceny dla {{name}}. Wyszukaj swoją domenę, aby zobaczyć jej cenę.",
+    domain_transfer_in_support: "Zapytaj pomoc techniczną o przeniesienie domeny",
+    domain_transfer_in_subject: "Przeniesienie domeny do Aster",
     domain_purchase_prices_failed: "Nie udało się wczytać cen. Spróbuj ponownie później.",
     domain_purchase_withdrawal_notice: "Aster rozpoczyna rejestrację zaraz po płatności. Po zarejestrowaniu domeny nie możesz odstąpić od zamówienia ani otrzymać zwrotu.",
     domain_purchase_auto_renew_consent: "Upoważniasz Aster do obciążania Twojej karty kwotą {{price}} co roku przy odnowieniu domeny. Automatyczne odnawianie możesz w każdej chwili wyłączyć w Moich domenach.",
@@ -11257,6 +11263,9 @@ export const pl = {
     empty_scheduled_subtitle: "Tutaj pojawiają się e-maile zaplanowane do późniejszej wysyłki",
     empty_alias_title: "Brak poczty dla tego aliasu",
     empty_alias_subtitle: "Tutaj pojawia się poczta wysłana na ten alias lub z niego",
+    list_loading: "Ładowanie",
+    list_offline_waiting:
+      "Jesteś offline. Poczta załaduje się po ponownym połączeniu.",
     list_load_failed_title: "Nie udało się wczytać poczty",
     all_on_page_selected: "Wybrano wszystkie {{count}} rozmów na tej stronie.",
     all_on_page_selected_one: "Wybrano {{count}} rozmowę na tej stronie.",

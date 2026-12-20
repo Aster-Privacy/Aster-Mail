@@ -38,11 +38,13 @@ import {
 import {
   SidebarEmptyText,
   SidebarFolderRowView,
-  SidebarMoreToggle,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
-  SidebarSectionToggle,
 } from "@aster/ui";
+import {
+  SidebarExpandRow,
+  SidebarSectionHeading,
+} from "@/components/layout/sidebar/sidebar_section_controls";
 
 import {
   build_folder_tree,
@@ -69,7 +71,6 @@ import {
   use_folder_unlock_version,
   use_unlocked_folder_count,
 } from "@/hooks/use_folder_unlock_state";
-import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import {
   use_loading_deadline,
   use_retry_on_recovery,
@@ -172,7 +173,7 @@ export const SidebarFolders = memo(function SidebarFolders({
   on_reveal_section,
 }: SidebarFoldersProps) {
   const { t } = use_i18n();
-  const skeleton_visible = use_delayed_flag(is_loading);
+  const skeleton_visible = is_loading;
   const load_stalled = use_loading_deadline(is_loading);
   const show_failure = (load_failed || load_stalled) && Boolean(on_retry);
 
@@ -324,7 +325,7 @@ export const SidebarFolders = memo(function SidebarFolders({
   return (
     <>
       {!is_pinned && (
-        <SidebarSectionToggle
+        <SidebarSectionHeading
           data_onboarding="folders-section"
           is_collapsed={is_collapsed}
           label={t("common.folders")}
@@ -591,9 +592,8 @@ export const SidebarFolders = memo(function SidebarFolders({
             );
           })}
         {has_more && !is_collapsed && !section_collapsed && !is_pinned && (
-          <SidebarMoreToggle
+          <SidebarExpandRow
             expanded={folders_expanded}
-            hidden_count={hidden_count}
             less_label={t("common.show_less")}
             more_label={t("common.more_folders", { count: hidden_count })}
             on_toggle={() => set_folders_expanded(!folders_expanded)}

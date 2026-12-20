@@ -25,15 +25,16 @@ import type { SettingsSection } from "@/components/settings/settings_content";
 import { memo } from "react";
 import {
   SidebarEmptyText,
-  SidebarMoreToggle,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
-  SidebarSectionToggle,
   SidebarTagRow,
 } from "@aster/ui";
+import {
+  SidebarExpandRow,
+  SidebarSectionHeading,
+} from "@/components/layout/sidebar/sidebar_section_controls";
 
 import { use_i18n } from "@/lib/i18n/context";
-import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import {
   use_loading_deadline,
   use_retry_on_recovery,
@@ -98,7 +99,7 @@ export const SidebarAliases = memo(function SidebarAliases({
   on_reveal_section,
 }: SidebarAliasesProps) {
   const { t } = use_i18n();
-  const skeleton_visible = use_delayed_flag(is_loading);
+  const skeleton_visible = is_loading;
   const load_stalled = use_loading_deadline(is_loading);
   const show_failure = (load_failed || load_stalled) && Boolean(on_retry);
 
@@ -134,7 +135,7 @@ export const SidebarAliases = memo(function SidebarAliases({
 
   return (
     <>
-      <SidebarSectionToggle
+      <SidebarSectionHeading
         is_collapsed={is_collapsed}
         label={t("common.aliases")}
         on_toggle={on_toggle_section ?? (() => {})}
@@ -223,9 +224,8 @@ export const SidebarAliases = memo(function SidebarAliases({
             );
           })}
         {has_more && !is_collapsed && !section_collapsed && (
-          <SidebarMoreToggle
+          <SidebarExpandRow
             expanded={aliases_expanded}
-            hidden_count={hidden_count}
             less_label={t("common.show_less")}
             more_label={t("common.more_aliases", { count: hidden_count })}
             on_toggle={() => set_aliases_expanded(!aliases_expanded)}

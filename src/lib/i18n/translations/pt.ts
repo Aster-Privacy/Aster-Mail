@@ -232,6 +232,7 @@ export const pt = {
     folders: "Pastas",
     add_to_folders: "Adicionar a pastas",
     more: "Mais",
+    less: "Menos",
     mail: "E-mail",
     labels: "Etiquetas",
     no_folders_yet: "Nenhuma pasta ainda",
@@ -1226,6 +1227,8 @@ export const pt = {
     forward_attachments_unavailable:
       "Não foi possível adicionar alguns anexos a esta mensagem.",
     image: "Imagem",
+    system_email_tip: "Este é um email de sistema da Aster",
+    personal_label_tip: "Criou a etiqueta «{{label}}»",
     system: "Sistema",
     failed_to_permanently_delete:
       "Estes itens não foram removidos. Tente novamente.",
@@ -8339,6 +8342,9 @@ export const pt = {
     domain_purchase_nav_search: "Pesquisar um domínio",
     domain_purchase_pricing_filter: "Filtrar extensões",
     domain_purchase_pricing_empty: "Nenhuma extensão corresponde à sua pesquisa.",
+    domain_purchase_sample_prices: "Preços de exemplo para {{name}}. Pesquise o seu domínio para ver o preço.",
+    domain_transfer_in_support: "Contactar o suporte sobre a transferência de um domínio",
+    domain_transfer_in_subject: "Transferir um domínio para a Aster",
     domain_purchase_prices_failed: "Não foi possível carregar os preços. Tente mais tarde.",
     domain_purchase_withdrawal_notice: "A Aster inicia o registo assim que paga. Depois de o domínio ser registado, não pode desistir da encomenda nem obter reembolso.",
     domain_purchase_auto_renew_consent: "Autoriza a Aster a cobrar {{price}} no seu cartão todos os anos quando o domínio for renovado. Pode desativar a renovação automática em Os meus domínios a qualquer momento.",
@@ -11071,6 +11077,9 @@ export const pt = {
     empty_scheduled_subtitle: "Os e-mails que agendar para mais tarde aparecem aqui",
     empty_alias_title: "Ainda não há e-mails para este alias",
     empty_alias_subtitle: "Os e-mails enviados para ou a partir deste alias aparecem aqui",
+    list_loading: "A carregar",
+    list_offline_waiting:
+      "Está offline. O seu correio é carregado quando voltar a ligar-se.",
     list_load_failed_title: "O seu e-mail não carregou",
     block_sender_spam_warning:
       "Os novos e-mails deste remetente vão para o Spam. Pode desbloqueá-lo mais tarde na sua lista de bloqueios.",

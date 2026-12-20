@@ -142,8 +142,21 @@ describe("press_feedback", () => {
     document.body.innerHTML = "";
   });
 
+  it("keeps Help and all account menu buttons free of press effects", () => {
+    const menu = document.createElement("div");
+    menu.className = "account_menu_surface";
+    menu.innerHTML =
+      '<a href="/help" style="display:block" data-ripple>Help</a><button data-ripple>Manage plan</button>';
+    document.body.appendChild(menu);
+    for (const action of Array.from(menu.children)) {
+      expect(find_press_target(action)).toBeNull();
+    }
+  });
+
   it("never presses a no-press logo button or its image", () => {
-    expect(find_press_target(document.getElementById("logo_button"))).toBeNull();
+    expect(
+      find_press_target(document.getElementById("logo_button")),
+    ).toBeNull();
     expect(find_press_target(document.getElementById("logo_image"))).toBeNull();
     pointer("pointerdown", document.getElementById("logo_image")!);
     expect(

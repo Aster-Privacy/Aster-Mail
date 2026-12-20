@@ -1208,6 +1208,8 @@ const common_id_additional = {
   forward_attachments_unavailable:
     "Beberapa lampiran tidak dapat ditambahkan ke pesan ini.",
   image: "Gambar",
+  system_email_tip: "Ini email sistem dari Aster",
+  personal_label_tip: "Anda membuat label “{{label}}”",
   system: "Sistem",
   failed_to_permanently_delete: "Item ini tidak berhasil dihapus. Coba lagi.",
   failed_to_delete_emails: "Email ini tidak berhasil dihapus. Coba lagi.",
@@ -4063,6 +4065,9 @@ const settings_id_additional = {
   domain_purchase_nav_search: "Cari domain",
   domain_purchase_pricing_filter: "Filter ekstensi",
   domain_purchase_pricing_empty: "Tidak ada ekstensi yang cocok dengan pencarian Anda.",
+  domain_purchase_sample_prices: "Contoh harga untuk {{name}}. Cari domain Anda untuk melihat harganya.",
+  domain_transfer_in_support: "Tanyakan kepada tim dukungan tentang transfer domain",
+  domain_transfer_in_subject: "Transfer domain ke Aster",
   domain_purchase_prices_failed: "Harga gagal dimuat. Coba lagi nanti.",
   domain_purchase_withdrawal_notice: "Aster memulai pendaftaran segera setelah Anda membayar. Setelah domain terdaftar, Anda tidak dapat membatalkan pesanan atau mendapatkan pengembalian dana.",
   domain_purchase_auto_renew_consent: "Anda mengizinkan Aster menagih kartu Anda {{price}} setiap tahun saat domain diperpanjang. Anda dapat menonaktifkan perpanjangan otomatis di Domain saya kapan saja.",
@@ -6828,6 +6833,7 @@ export const id: Translations = {
     folders: "Folder",
     add_to_folders: "Tambahkan ke folder",
     more: "Lainnya",
+    less: "Lebih sedikit",
     mail: "Email",
     labels: "Label",
     no_folders_yet: "Belum ada folder",
@@ -9994,6 +10000,9 @@ export const id: Translations = {
     empty_alias_title: "Tidak ada pesan untuk alias ini",
     empty_alias_subtitle:
       "Pesan yang dikirim ke atau dari alias ini akan muncul di sini",
+    list_loading: "Memuat",
+    list_offline_waiting:
+      "Anda sedang offline. Email Anda akan dimuat setelah koneksi tersambung kembali.",
     list_load_failed_title: "Email Anda tidak dapat dimuat",
     empty_folder_title: "Folder ini kosong",
     empty_folder_subtitle:

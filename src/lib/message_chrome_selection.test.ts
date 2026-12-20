@@ -40,7 +40,7 @@ describe("message chrome is not selectable", () => {
   it("keeps the header actions and avatar out of drag selection", () => {
     const block = source("src/components/email/thread_message_block.tsx");
 
-    expect(line_with(block, "items-center gap-0.5 -mt-1.5 -me-2")).toContain(
+    expect(line_with(block, "flex flex-shrink-0 items-center gap-0.5")).toContain(
       "select-none",
     );
     expect(line_with(block, 'className="flex-shrink-0 mt-0.5')).toContain(

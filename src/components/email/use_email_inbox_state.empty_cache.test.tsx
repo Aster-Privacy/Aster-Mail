@@ -81,7 +81,8 @@ interface EmailState {
 }
 
 interface Frame {
-  skeleton_visible: boolean;
+  list_pending: boolean;
+  has_held_rows: boolean;
   empty_state_visible: boolean;
   row_count: number;
 }
@@ -211,7 +212,8 @@ function Probe(): null {
   });
 
   harness.frames.push({
-    skeleton_visible: state.skeleton_visible,
+    list_pending: state.list_pending,
+    has_held_rows: state.held_rows !== null,
     empty_state_visible: state.empty_state_visible,
     row_count: state.filtered_emails.length,
   });
@@ -271,7 +273,7 @@ describe("an empty folder revisit renders steadily from cache", () => {
 
     await advance(1000);
 
-    expect(harness.frames.some((f) => f.skeleton_visible)).toBe(false);
+    expect(harness.frames.some((f) => f.list_pending)).toBe(false);
     expect(harness.frames.every((f) => f.empty_state_visible)).toBe(true);
   });
 
@@ -288,22 +290,21 @@ describe("an empty folder revisit renders steadily from cache", () => {
     });
     await advance(1000);
 
-    expect(harness.frames.some((f) => f.skeleton_visible)).toBe(false);
+    expect(harness.frames.some((f) => f.list_pending)).toBe(false);
     expect(last_frame().row_count).toBe(1);
     expect(last_frame().empty_state_visible).toBe(false);
   });
 
-  it("delays the skeleton on a true first load with no cache", async () => {
+  it("reports a first load with no cache as pending with nothing held", async () => {
     await mount(first_load());
 
-    expect(last_frame().skeleton_visible).toBe(false);
-
-    await advance(BLANK_LIST_SKELETON_DELAY_MS - 30);
-    expect(last_frame().skeleton_visible).toBe(false);
-
-    await advance(30);
-    expect(last_frame().skeleton_visible).toBe(true);
+    expect(last_frame().list_pending).toBe(true);
+    expect(last_frame().has_held_rows).toBe(false);
     expect(last_frame().empty_state_visible).toBe(false);
+
+    await advance(BLANK_LIST_SKELETON_DELAY_MS + 30);
+    expect(last_frame().list_pending).toBe(true);
+    expect(last_frame().has_held_rows).toBe(false);
   });
 
   it("goes straight from a fast first load to the empty state", async () => {
@@ -315,7 +316,7 @@ describe("an empty folder revisit renders steadily from cache", () => {
     });
     await advance(1000);
 
-    expect(harness.frames.some((f) => f.skeleton_visible)).toBe(false);
+    expect(last_frame().list_pending).toBe(false);
     expect(last_frame().empty_state_visible).toBe(true);
   });
 });

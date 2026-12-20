@@ -236,6 +236,7 @@ export const nl = {
     folders: "Mappen",
     add_to_folders: "Aan mappen toevoegen",
     more: "Meer",
+    less: "Minder",
     mail: "E-mail",
     labels: "Labels",
     no_folders_yet: "Nog geen mappen",
@@ -1316,6 +1317,8 @@ export const nl = {
     forward_attachments_unavailable:
       "Sommige bijlagen konden niet aan dit bericht worden toegevoegd.",
     image: "Afbeelding",
+    system_email_tip: "Dit is een systeembericht van Aster",
+    personal_label_tip: "Je hebt het label ‘{{label}}’ gemaakt",
     system: "Systeem",
     failed_to_permanently_delete: "Probeer het opnieuw.",
     failed_to_delete_emails: "Probeer het opnieuw.",
@@ -8147,6 +8150,9 @@ export const nl = {
     domain_purchase_nav_search: "Zoek een domein",
     domain_purchase_pricing_filter: "Extensies filteren",
     domain_purchase_pricing_empty: "Geen extensies komen overeen met je zoekopdracht.",
+    domain_purchase_sample_prices: "Voorbeeldprijzen voor {{name}}. Zoek je domein om de prijs te zien.",
+    domain_transfer_in_support: "Vraag support naar een domeinverhuizing",
+    domain_transfer_in_subject: "Een domein naar Aster verhuizen",
     domain_purchase_prices_failed: "De prijzen zijn niet geladen. Probeer het later opnieuw.",
     domain_purchase_withdrawal_notice: "Aster start de registratie zodra je betaalt. Nadat het domein is geregistreerd, kun je de bestelling niet meer herroepen en krijg je geen terugbetaling.",
     domain_purchase_auto_renew_consent: "Je machtigt Aster om bij elke verlenging jaarlijks {{price}} van je kaart af te schrijven. Je kunt automatisch verlengen altijd uitzetten bij Mijn domeinen.",
@@ -11000,6 +11006,9 @@ export const nl = {
     empty_scheduled_subtitle: "E-mails die je voor later inplant, verschijnen hier",
     empty_alias_title: "Nog geen mail voor deze alias",
     empty_alias_subtitle: "Mail die naar of vanaf deze alias is verzonden, verschijnt hier",
+    list_loading: "Laden",
+    list_offline_waiting:
+      "Je bent offline. Je e-mail wordt geladen zodra je weer verbinding hebt.",
     list_load_failed_title: "Je mail is niet geladen",
     use_arrows_to_navigate:
       "Gebruik de pijlen hierboven om tussen pagina's te navigeren",

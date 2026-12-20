@@ -637,10 +637,17 @@ export function SplitEmailViewer({
                 {label_chips.map((chip) => (
                   <EmailTag
                     key={chip.token}
-                    className="flex-shrink-0 select-none"
+                    className="mail_label_open flex-shrink-0 select-none"
                     custom_color={chip.color}
                     icon={(chip.icon as TagIconName) || "folder"}
                     label={chip.name}
+                    tip={
+                      chip.token === "__system__"
+                        ? t("common.system_email_tip")
+                        : chip.icon === "folder"
+                          ? undefined
+                          : t("common.personal_label_tip", { label: chip.name })
+                    }
                     show_icon={chip.show_icon}
                     variant={
                       chip.color ? hex_to_variant(chip.color) : "neutral"

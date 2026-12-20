@@ -145,7 +145,11 @@ const cached_tags: {
   has_loaded: false,
 };
 
+let request_sequence = 0;
+let published_sequence = 0;
+
 export function clear_tags_cache(): void {
+  published_sequence = ++request_sequence;
   cached_tags.data = [];
   cached_tags.total = 0;
   cached_tags.has_loaded = false;
@@ -384,6 +388,7 @@ export function use_tags(): UseTagsReturn {
       abort_ref.current = new AbortController();
 
       const this_generation = ++fetch_generation_ref.current;
+      const sequence = ++request_sequence;
 
       set_state((prev) => {
         if (prev.tags.length === 0 && !cached_tags.has_loaded) {
@@ -434,8 +439,10 @@ export function use_tags(): UseTagsReturn {
               build_undecryptable_tag(tag, t("common.label_unable_to_decrypt")),
           );
 
+          if (sequence < published_sequence) return "stale";
+          published_sequence = sequence;
           cached_tags.data = visible_tags;
-          cached_tags.total = visible_tags.length;
+          cached_tags.total = response.data.total;
           cached_tags.has_loaded = true;
 
           set_state({
@@ -548,7 +555,7 @@ export function use_tags(): UseTagsReturn {
   useEffect(() => {
     return on_tags_loaded(() => {
       set_state((prev) =>
-        prev.error === null
+        prev.tags === cached_tags.data && !prev.is_loading && !prev.error
           ? prev
           : {
               tags: cached_tags.data,
@@ -1029,9 +1036,7 @@ export function use_tags(): UseTagsReturn {
     ) {
       fetch_generation_ref.current += 1;
       counts_generation_ref.current += 1;
-      cached_tags.data = [];
-      cached_tags.total = 0;
-      cached_tags.has_loaded = false;
+      clear_tags_cache();
       set_state({
         tags: [],
         is_loading: true,

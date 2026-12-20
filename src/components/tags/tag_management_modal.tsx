@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { LabelMenuIcon } from "@/components/ui/email_tag";
 import { useState, useEffect, useMemo } from "react";
 import { TagIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 
@@ -32,10 +33,7 @@ import {
 } from "@/components/ui/modal";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
-import {
-  TAG_COLOR_PRESETS,
-  type TagIconName,
-} from "@/components/ui/email_tag";
+import { TAG_COLOR_PRESETS, type TagIconName } from "@/components/ui/email_tag";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
 import { depth_fill_style } from "@/lib/color_wheel";
 import { TagIconPicker } from "@/components/tags/tag_icon_picker";
@@ -485,10 +483,7 @@ export function TagManagementModal({
                     type="button"
                     onClick={() => set_selected_parent_token(tag.tag_token)}
                   >
-                    <TagIcon
-                      className="w-4 h-4 flex-shrink-0"
-                      style={{ color: tag.color || "#3b82f6" }}
-                    />
+                    <LabelMenuIcon icon={tag.icon} color={tag.color} />
                     <span className="truncate">{tag.name}</span>
                   </button>
                 ))}

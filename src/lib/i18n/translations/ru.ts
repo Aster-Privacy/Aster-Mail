@@ -235,6 +235,7 @@ export const ru = {
     folders: "Папки",
     add_to_folders: "Добавить в папки",
     more: "Ещё",
+    less: "Меньше",
     mail: "Почта",
     labels: "Метки",
     no_folders_yet: "Папок пока нет",
@@ -1339,6 +1340,8 @@ export const ru = {
     forward_attachments_unavailable:
       "Некоторые вложения не удалось добавить в это сообщение.",
     image: "Изображение",
+    system_email_tip: "Это системное письмо от Aster",
+    personal_label_tip: "Вы создали ярлык «{{label}}»",
     system: "Система",
     failed_to_permanently_delete: "Эти элементы не удалены. Попробуйте снова.",
     failed_to_delete_emails: "Эти письма не удалены. Попробуйте снова.",
@@ -8434,6 +8437,9 @@ export const ru = {
     domain_purchase_nav_search: "Найти домен",
     domain_purchase_pricing_filter: "Фильтр зон",
     domain_purchase_pricing_empty: "Нет зон, подходящих под запрос.",
+    domain_purchase_sample_prices: "Примеры цен для {{name}}. Найдите свой домен, чтобы узнать его цену.",
+    domain_transfer_in_support: "Спросить поддержку о переносе домена",
+    domain_transfer_in_subject: "Перенос домена в Aster",
     domain_purchase_prices_failed: "Не удалось загрузить цены. Повторите попытку позже.",
     domain_purchase_withdrawal_notice: "Aster начинает регистрацию сразу после оплаты. После регистрации домена отказаться от заказа или получить возврат нельзя.",
     domain_purchase_auto_renew_consent: "Вы разрешаете Aster ежегодно списывать с вашей карты {{price}} при продлении домена. Автопродление можно отключить в разделе Мои домены в любое время.",
@@ -11211,6 +11217,9 @@ export const ru = {
     empty_scheduled_subtitle: "Письма, отправку которых вы запланировали, появляются здесь",
     empty_alias_title: "Писем для этого псевдонима пока нет",
     empty_alias_subtitle: "Письма, отправленные на этот псевдоним или с него, появляются здесь",
+    list_loading: "Загрузка",
+    list_offline_waiting:
+      "Сейчас нет соединения. Почта загрузится сразу после восстановления связи.",
     list_load_failed_title: "Почта не загрузилась",
     block_sender_spam_warning:
       "Новые письма от этого отправителя будут попадать в спам. Позже вы можете снять блокировку в списке блокировки.",

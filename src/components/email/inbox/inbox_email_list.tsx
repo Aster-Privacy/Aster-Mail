@@ -21,13 +21,7 @@
 import type { InboxEmail, EmailCategory } from "@/types/email";
 import type { MailDateGroup, MailDateGroupKey } from "@/lib/mail_date_groups";
 
-import {
-  useState,
-  useRef,
-  useEffect,
-  useMemo,
-  useCallback,
-} from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import {
   ArchiveBoxIcon,
   ArrowPathIcon,
@@ -161,7 +155,13 @@ export interface EmailListProps {
   on_email_double_click?: (id: string) => void;
   current_view: string;
   folders: { id: string; name: string; color: string; depth?: number }[];
-  tags: { tag_token: string; name: string; color: string; depth?: number }[];
+  tags: {
+    tag_token: string;
+    icon?: string | null;
+    name: string;
+    color: string;
+    depth?: number;
+  }[];
   on_reply: (email: InboxEmail) => void;
   on_reply_all?: (email: InboxEmail) => void;
   on_forward: (email: InboxEmail) => void;
@@ -443,7 +443,7 @@ export function EmailList({
   );
 
   const handle_row_click_capture = useCallback((e: React.MouseEvent) => {
-    if (Date.now() - close_time_ref.current < 300) {
+    if (e.detail !== 0 && Date.now() - close_time_ref.current < 300) {
       e.preventDefault();
       e.stopPropagation();
     }
@@ -882,7 +882,7 @@ export function EmailList({
       <ContextMenu modal={false} onOpenChange={handle_menu_open_change}>
         <ContextMenuTrigger asChild onContextMenu={handle_trigger_context_menu}>
           <div
-            style={{ display: "contents" }}
+            className="flex min-w-0 flex-col"
             onBlur={handle_list_blur}
             onClickCapture={handle_row_click_capture}
             onContextMenu={handle_list_context_menu}
@@ -890,6 +890,9 @@ export function EmailList({
             onMouseOut={handle_list_mouse_out}
             onMouseOver={handle_list_mouse_over}
             onPointerCancel={press_prefetch.onPointerCancel}
+            onPointerDownCapture={() => {
+              close_time_ref.current = 0;
+            }}
             onPointerDown={press_prefetch.onPointerDown}
             onPointerMove={handle_list_pointer_move}
             onPointerUp={press_prefetch.onPointerUp}
@@ -1081,7 +1084,11 @@ type EmptyCopy = [ListEmptyIcon, TranslationKey, TranslationKey];
 
 const VIEW_EMPTY_COPY: Readonly<Record<string, EmptyCopy>> = {
   inbox: [InboxIcon, "mail.empty_inbox_title", "mail.empty_inbox_subtitle"],
-  sent: [PaperAirplaneIcon, "mail.empty_sent_title", "mail.empty_sent_subtitle"],
+  sent: [
+    PaperAirplaneIcon,
+    "mail.empty_sent_title",
+    "mail.empty_sent_subtitle",
+  ],
   scheduled: [
     ClockIcon,
     "mail.empty_scheduled_title",
@@ -1092,8 +1099,16 @@ const VIEW_EMPTY_COPY: Readonly<Record<string, EmptyCopy>> = {
     "mail.empty_drafts_title",
     "mail.empty_drafts_subtitle",
   ],
-  starred: [StarIcon, "mail.empty_starred_title", "mail.empty_starred_subtitle"],
-  archive: [ArchiveBoxIcon, "mail.empty_archive_title", "mail.archive_subtitle"],
+  starred: [
+    StarIcon,
+    "mail.empty_starred_title",
+    "mail.empty_starred_subtitle",
+  ],
+  archive: [
+    ArchiveBoxIcon,
+    "mail.empty_archive_title",
+    "mail.archive_subtitle",
+  ],
   spam: [
     ExclamationTriangleIcon,
     "mail.empty_spam_title",

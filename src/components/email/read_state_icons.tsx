@@ -19,34 +19,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { ComponentType, SVGProps } from "react";
-
-import { EnvelopeOpenIcon } from "@heroicons/react/24/outline";
+import { EnvelopeIcon, EnvelopeOpenIcon } from "@heroicons/react/24/solid";
 
 type ReadStateIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 export const MarkReadIcon = EnvelopeOpenIcon;
-
-export function MarkUnreadIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      aria-hidden="true"
-      data-slot="icon"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}
-    >
-      <path
-        d="M13.5 4.5h-9a2.25 2.25 0 0 0-2.25 2.25v10.5a2.25 2.25 0 0 0 2.25 2.25h15a2.25 2.25 0 0 0 2.25-2.25V10.5M2.25 6.75v.243a2.25 2.25 0 0 0 1.07 1.916l7.5 4.615a2.25 2.25 0 0 0 2.36 0l5.114-3.147"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="19.5" cy="4.5" fill="currentColor" r="3" stroke="none" />
-    </svg>
-  );
-}
+export const MarkUnreadIcon = EnvelopeIcon;
 
 export function read_toggle_icon(is_read: boolean | undefined): ReadStateIcon {
   return is_read ? MarkUnreadIcon : MarkReadIcon;

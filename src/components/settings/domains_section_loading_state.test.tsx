@@ -162,11 +162,9 @@ describe("domains section loading state", () => {
     });
 
     expect(loading_boxes()).toHaveLength(1);
-    expect(loading_boxes()[0].textContent).toBe("settings.no_domains_yet");
-    expect(
-      loading_boxes()[0].querySelector(".aster_island_empty"),
-    ).not.toBeNull();
-    expect(visible_text()).not.toContain("settings.no_domains_yet");
+    expect(loading_boxes()[0].getAttribute("aria-busy")).toBe("true");
+    expect(container.querySelector(".aster_island_empty")).toBeNull();
+    expect(container.textContent).not.toContain("settings.no_domains_yet");
   });
 
   it("keeps loading until both lists arrive, then shows a single empty state", async () => {

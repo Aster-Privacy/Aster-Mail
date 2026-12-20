@@ -37,7 +37,7 @@ describe("EmailOpenSkeleton column", () => {
   let root: Root;
 
   const column = () =>
-    container.querySelector('[aria-busy="true"]')?.firstElementChild;
+    container.querySelector('[aria-busy="true"]')?.parentElement;
 
   beforeEach(() => {
     container = document.createElement("div");

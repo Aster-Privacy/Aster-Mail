@@ -45,6 +45,7 @@ import { SEARCH_SCOPES, search_scope_label_key } from "@/utils/search_query";
 import { SEARCH_WITHIN_DAYS } from "@/utils/search_filter_state";
 
 interface SearchModalFilterPanelProps {
+  standalone?: boolean;
   show_filters: boolean;
   filters: FilterState;
   set_filters: React.Dispatch<React.SetStateAction<FilterState>>;
@@ -77,6 +78,7 @@ function sanitize(value: string): string {
 }
 
 export function SearchModalFilterPanel({
+  standalone = false,
   show_filters,
   filters,
   set_filters,
@@ -103,222 +105,214 @@ export function SearchModalFilterPanel({
     <AnimatePresence>
       {show_filters && (
         <motion.div
-          animate={{ height: "auto", opacity: 1 }}
-          className="search_divider_b overflow-hidden bg-surf-tertiary"
-          exit={{ height: 0, opacity: 0 }}
-          initial={reduce_motion ? false : { height: 0, opacity: 0 }}
-          transition={{ duration: reduce_motion ? 0 : 0.18 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="min-h-0 overflow-hidden"
+          exit={{ opacity: 0 }}
+          initial={reduce_motion || standalone ? false : { y: 6, opacity: 0 }}
+          transition={{
+            duration: reduce_motion ? 0 : 0.18,
+            ease: [0.2, 0, 0, 1],
+          }}
         >
           <form
-            className="flex flex-col max-h-[min(58vh,540px)]"
+            className={
+              standalone
+                ? "flex flex-col max-h-[min(calc(100dvh-120px),640px)]"
+                : "flex flex-col max-h-[min(58vh,540px)]"
+            }
             onSubmit={(e) => {
               e.preventDefault();
               on_submit();
             }}
           >
-            <div className="relative flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-5">
-              <Section title={t("mail.contacts")}>
-                <InputRow
-                  label={t("common.from_label")}
-                  on_change={(value) => update("from", value)}
-                  placeholder={t("mail.search_from_placeholder")}
-                  value={filters.from}
-                />
-                <RowDivider />
-                <InputRow
-                  label={t("common.to_label")}
-                  on_change={(value) => update("to", value)}
-                  placeholder={t("mail.search_to_placeholder")}
-                  value={filters.to}
-                />
-              </Section>
+            <div className="relative min-h-0 overflow-y-auto overscroll-contain px-4 pb-4 pt-1 sm:px-6 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
+              <InputRow
+                label={t("common.from_label")}
+                on_change={(value) => update("from", value)}
+                placeholder={t("mail.search_from_placeholder")}
+                value={filters.from}
+              />
+              <InputRow
+                label={t("common.to_label")}
+                on_change={(value) => update("to", value)}
+                placeholder={t("mail.search_to_placeholder")}
+                value={filters.to}
+              />
 
-              <Section title={t("mail.search_section_message")}>
-                <InputRow
-                  label={t("common.subject_label")}
-                  on_change={(value) => update("subject", value)}
-                  placeholder={t("mail.search_subject_placeholder")}
-                  value={filters.subject}
-                />
-                <RowDivider />
-                <InputRow
-                  label={t("mail.search_has_words")}
-                  on_change={(value) => update("has_words", value)}
-                  placeholder={t("mail.search_has_words_placeholder")}
-                  value={filters.has_words}
-                />
-                <RowDivider />
-                <InputRow
-                  label={t("mail.search_does_not_have")}
-                  on_change={(value) => update("does_not_have", value)}
-                  placeholder={t("mail.search_does_not_have_placeholder")}
-                  value={filters.does_not_have}
-                />
-                <RowDivider />
-                <FieldRow label={t("mail.search_size_label")}>
-                  <div className="flex items-center gap-2">
-                    <Select
-                      value={filters.size_op}
-                      onValueChange={(value) =>
-                        update("size_op", value as FilterState["size_op"])
-                      }
-                    >
-                      <SelectTrigger
-                        aria-label={t("mail.search_size_op")}
-                        className={`${TRIGGER_CLASS} w-auto flex-shrink-0`}
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="greater">
-                          {t("mail.search_size_greater")}
-                        </SelectItem>
-                        <SelectItem value="less">
-                          {t("mail.search_size_less")}
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <Input
-                      aria-label={t("mail.search_size_label")}
-                      className="h-9 flex-1 min-w-0 text-[13px]"
-                      inputMode="numeric"
-                      maxLength={12}
-                      pattern="[0-9]*"
-                      placeholder="0"
-                      type="text"
-                      value={filters.size_value}
-                      onChange={(e) =>
-                        update(
-                          "size_value",
-                          e.target.value.replace(/[^0-9]/g, "").slice(0, 12),
-                        )
-                      }
-                    />
-                    <Select
-                      value={filters.size_unit}
-                      onValueChange={(value) =>
-                        update("size_unit", value as FilterState["size_unit"])
-                      }
-                    >
-                      <SelectTrigger
-                        aria-label={t("mail.search_size_unit")}
-                        className={`${TRIGGER_CLASS} w-auto flex-shrink-0`}
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="mb">MB</SelectItem>
-                        <SelectItem value="kb">KB</SelectItem>
-                        <SelectItem value="bytes">B</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </FieldRow>
-              </Section>
-
-              <Section title={t("mail.date")}>
-                <FieldRow label={t("mail.search_date_within")}>
+              <InputRow
+                wide
+                label={t("common.subject_label")}
+                on_change={(value) => update("subject", value)}
+                placeholder={t("mail.search_subject_placeholder")}
+                value={filters.subject}
+              />
+              <InputRow
+                label={t("mail.search_has_words")}
+                on_change={(value) => update("has_words", value)}
+                placeholder={t("mail.search_has_words_placeholder")}
+                value={filters.has_words}
+              />
+              <InputRow
+                label={t("mail.search_does_not_have")}
+                on_change={(value) => update("does_not_have", value)}
+                placeholder={t("mail.search_does_not_have_placeholder")}
+                value={filters.does_not_have}
+              />
+              <FieldRow wide label={t("mail.search_size_label")}>
+                <div className="flex items-center gap-2">
                   <Select
-                    value={filters.within_days || ANY_TIME}
+                    value={filters.size_op}
                     onValueChange={(value) =>
-                      update("within_days", value === ANY_TIME ? "" : value)
+                      update("size_op", value as FilterState["size_op"])
                     }
                   >
                     <SelectTrigger
-                      aria-label={t("mail.search_date_within")}
-                      className={TRIGGER_CLASS}
+                      aria-label={t("mail.search_size_op")}
+                      className={`${TRIGGER_CLASS} w-auto flex-shrink-0`}
                     >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {within_options.map((opt) => (
-                        <SelectItem
-                          key={opt.value || ANY_TIME}
-                          value={opt.value || ANY_TIME}
-                        >
-                          {opt.label}
-                        </SelectItem>
-                      ))}
+                      <SelectItem value="greater">
+                        {t("mail.search_size_greater")}
+                      </SelectItem>
+                      <SelectItem value="less">
+                        {t("mail.search_size_less")}
+                      </SelectItem>
                     </SelectContent>
                   </Select>
-                </FieldRow>
-                <RowDivider />
-                <FieldRow label={t("mail.from_date")}>
-                  <DateInput
-                    aria_label={t("mail.from_date")}
-                    className={DATE_FIELD_CLASS}
-                    max={filters.date_to || undefined}
-                    on_change={(value) => update("date_from", value)}
-                    value={filters.date_from}
-                  />
-                </FieldRow>
-                <RowDivider />
-                <FieldRow label={t("mail.to_date")}>
-                  <DateInput
-                    aria_label={t("mail.to_date")}
-                    className={DATE_FIELD_CLASS}
-                    min={filters.date_from || undefined}
-                    on_change={(value) => update("date_to", value)}
-                    value={filters.date_to}
-                  />
-                </FieldRow>
-              </Section>
-
-              <Section title={t("mail.search_section_filters")}>
-                <FieldRow label={t("mail.search_scope_label")}>
-                  <Select
-                    value={filters.scope}
-                    onValueChange={(value) =>
-                      update("scope", value as SearchScope)
-                    }
-                  >
-                    <SelectTrigger
-                      aria-label={t("mail.search_scope_label")}
-                      className={TRIGGER_CLASS}
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {scope_options.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FieldRow>
-                <RowDivider />
-                <label className="flex items-center justify-between gap-3 min-h-[52px] px-3 cursor-pointer select-none">
-                  <span className="flex items-center gap-1.5 text-[13px] text-txt-secondary">
-                    <PaperClipIcon className="w-4 h-4" />
-                    {t("mail.has_attachments")}
-                  </span>
-                  <Checkbox
-                    checked={filters.has_attachments === true}
-                    onChange={() =>
+                  <Input
+                    aria-label={t("mail.search_size_label")}
+                    className="h-9 flex-1 min-w-0 text-[13px]"
+                    inputMode="numeric"
+                    maxLength={12}
+                    pattern="[0-9]*"
+                    placeholder="0"
+                    type="text"
+                    value={filters.size_value}
+                    onChange={(e) =>
                       update(
-                        "has_attachments",
-                        filters.has_attachments ? undefined : true,
+                        "size_value",
+                        e.target.value.replace(/[^0-9]/g, "").slice(0, 12),
                       )
                     }
                   />
-                </label>
-                <RowDivider />
-                <label className="flex items-center justify-between gap-3 min-h-[52px] px-3 cursor-pointer select-none">
-                  <span className="text-[13px] text-txt-secondary">
-                    {t("mail.search_message_content")}
-                  </span>
-                  <Checkbox
-                    checked={filters.search_content}
-                    onChange={() =>
-                      update("search_content", !filters.search_content)
+                  <Select
+                    value={filters.size_unit}
+                    onValueChange={(value) =>
+                      update("size_unit", value as FilterState["size_unit"])
                     }
-                  />
-                </label>
-              </Section>
+                  >
+                    <SelectTrigger
+                      aria-label={t("mail.search_size_unit")}
+                      className={`${TRIGGER_CLASS} w-auto flex-shrink-0`}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="mb">MB</SelectItem>
+                      <SelectItem value="kb">KB</SelectItem>
+                      <SelectItem value="bytes">B</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </FieldRow>
+
+              <FieldRow label={t("mail.search_date_within")}>
+                <Select
+                  value={filters.within_days || ANY_TIME}
+                  onValueChange={(value) =>
+                    update("within_days", value === ANY_TIME ? "" : value)
+                  }
+                >
+                  <SelectTrigger
+                    aria-label={t("mail.search_date_within")}
+                    className={TRIGGER_CLASS}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {within_options.map((opt) => (
+                      <SelectItem
+                        key={opt.value || ANY_TIME}
+                        value={opt.value || ANY_TIME}
+                      >
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FieldRow>
+              <FieldRow label={t("mail.from_date")}>
+                <DateInput
+                  aria_label={t("mail.from_date")}
+                  className={DATE_FIELD_CLASS}
+                  max={filters.date_to || undefined}
+                  on_change={(value) => update("date_from", value)}
+                  value={filters.date_from}
+                />
+              </FieldRow>
+              <FieldRow label={t("mail.to_date")}>
+                <DateInput
+                  aria_label={t("mail.to_date")}
+                  className={DATE_FIELD_CLASS}
+                  min={filters.date_from || undefined}
+                  on_change={(value) => update("date_to", value)}
+                  value={filters.date_to}
+                />
+              </FieldRow>
+
+              <FieldRow label={t("mail.search_scope_label")}>
+                <Select
+                  value={filters.scope}
+                  onValueChange={(value) =>
+                    update("scope", value as SearchScope)
+                  }
+                >
+                  <SelectTrigger
+                    aria-label={t("mail.search_scope_label")}
+                    className={TRIGGER_CLASS}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {scope_options.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FieldRow>
+              <label className="flex items-center justify-between gap-2 min-h-10 cursor-pointer select-none">
+                <span className="flex items-center gap-1.5 text-[13px] text-txt-secondary">
+                  <PaperClipIcon className="w-4 h-4" />
+                  {t("mail.has_attachments")}
+                </span>
+                <Checkbox
+                  checked={filters.has_attachments === true}
+                  onChange={() =>
+                    update(
+                      "has_attachments",
+                      filters.has_attachments ? undefined : true,
+                    )
+                  }
+                />
+              </label>
+              <label className="flex items-center justify-between gap-2 min-h-10 cursor-pointer select-none">
+                <span className="text-[13px] text-txt-secondary">
+                  {t("mail.search_message_content")}
+                </span>
+                <Checkbox
+                  checked={filters.search_content}
+                  onChange={() =>
+                    update("search_content", !filters.search_content)
+                  }
+                />
+              </label>
             </div>
 
-            <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-[var(--aster-island-divider,var(--aster-floating-divider,var(--border-secondary)))]">
+            <div className="flex items-center justify-between shrink-0 gap-3 px-4 sm:px-6 py-3 border-t border-[var(--aster-island-divider,var(--aster-floating-divider,var(--border-secondary)))]">
               {on_create_filter ? (
                 <button
                   className="text-xs font-medium text-[var(--accent-color,#3b82f6)] hover:underline"
@@ -345,37 +339,18 @@ export function SearchModalFilterPanel({
   );
 }
 
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <p className="px-1 text-[11px] font-semibold text-txt-muted">{title}</p>
-      <div className="rounded-[var(--aster-radius-control)] overflow-hidden bg-surf-primary">
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function RowDivider() {
-  return <div className="h-px bg-[var(--aster-island-divider)]" />;
-}
-
 function FieldRow({
+  wide,
   label,
   children,
 }: {
   label: string;
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 min-h-[52px] px-3 py-2">
-      <label className="w-[104px] flex-shrink-0 text-[13px] text-txt-secondary">
+    <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
+      <label className="block mb-1 text-[13px] font-medium text-txt-secondary">
         {label}
       </label>
       <div className="flex-1 min-w-0">{children}</div>
@@ -384,19 +359,22 @@ function FieldRow({
 }
 
 function InputRow({
+  wide,
   label,
   value,
   placeholder,
   on_change,
 }: {
   label: string;
+  wide?: boolean;
   value: string;
   placeholder?: string;
   on_change: (value: string) => void;
 }) {
   return (
-    <FieldRow label={label}>
+    <FieldRow label={label} wide={wide}>
       <Input
+        aria-label={label}
         className="h-9 w-full text-[13px]"
         maxLength={MAX_FIELD_LEN}
         placeholder={placeholder}

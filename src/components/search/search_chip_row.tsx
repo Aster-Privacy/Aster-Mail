@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { CheckIcon } from "@heroicons/react/20/solid";
 import type { CSSProperties, ReactNode } from "react";
 import type { ParsedOperator } from "@/utils/search_operators";
 import type { IndexPerson } from "@/hooks/use_search";
@@ -25,7 +26,6 @@ import type { IndexPerson } from "@/hooks/use_search";
 import { useCallback, useMemo, useState } from "react";
 import {
   AdjustmentsHorizontalIcon,
-  CheckIcon,
   ChevronDownIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
@@ -93,6 +93,9 @@ const CHIP_CLASS =
 
 function chip_style(is_active: boolean): CSSProperties {
   return {
+    boxShadow: is_active
+      ? "inset 0 1px 0 #ffffff38, inset 0 -1px 0 #00000020, 0 1px 2px #00000018"
+      : undefined,
     backgroundColor: is_active ? "var(--accent-blue)" : "var(--aster-hover)",
     color: is_active ? "var(--accent-fg, #ffffff)" : "var(--text-secondary)",
   };

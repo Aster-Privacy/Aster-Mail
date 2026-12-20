@@ -282,6 +282,7 @@ export const ko = {
     folders: "폴더",
     add_to_folders: "폴더에 추가",
     more: "더 보기",
+    less: "간략히",
     mail: "메일",
     labels: "라벨",
     no_folders_yet: "아직 폴더가 없습니다",
@@ -1367,6 +1368,8 @@ export const ko = {
     forward_attachments_unavailable:
       "일부 첨부 파일을 이 메시지에 추가하지 못했습니다.",
     image: "이미지",
+    system_email_tip: "Aster에서 보낸 시스템 메일입니다",
+    personal_label_tip: "직접 만든 ‘{{label}}’ 라벨입니다",
     system: "시스템",
     failed_to_permanently_delete:
       "항목을 삭제하지 못했습니다. 다시 시도하세요.",
@@ -8022,6 +8025,9 @@ export const ko = {
     domain_purchase_nav_search: "도메인 검색",
     domain_purchase_pricing_filter: "확장자 필터",
     domain_purchase_pricing_empty: "검색과 일치하는 확장자가 없습니다.",
+    domain_purchase_sample_prices: "{{name}}의 예시 가격입니다. 원하는 도메인을 검색해 가격을 확인하세요.",
+    domain_transfer_in_support: "도메인 이전에 대해 고객 지원팀에 문의하기",
+    domain_transfer_in_subject: "Aster로 도메인 이전",
     domain_purchase_prices_failed: "가격을 불러오지 못했습니다. 나중에 다시 시도하세요.",
     domain_purchase_withdrawal_notice: "Aster는 결제 즉시 등록을 시작합니다. 도메인이 등록된 후에는 주문을 철회하거나 환불받을 수 없습니다.",
     domain_purchase_auto_renew_consent: "도메인이 갱신될 때마다 매년 카드로 {{price}}를 청구하도록 Aster에 승인합니다. 자동 갱신은 내 도메인에서 언제든지 끌 수 있습니다.",
@@ -10573,6 +10579,9 @@ export const ko = {
     empty_scheduled_subtitle: "나중에 보내도록 예약한 이메일이 여기에 표시됩니다",
     empty_alias_title: "이 별칭의 메일이 아직 없습니다",
     empty_alias_subtitle: "이 별칭으로 받거나 보낸 메일이 여기에 표시됩니다",
+    list_loading: "불러오는 중",
+    list_offline_waiting:
+      "오프라인 상태입니다. 다시 연결되면 메일을 불러옵니다.",
     list_load_failed_title: "메일을 불러오지 못했습니다",
     all_on_page_selected:
       "이 페이지의 모든 {{ count }}개 대화가 선택되었습니다.",

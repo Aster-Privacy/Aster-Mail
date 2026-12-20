@@ -18,9 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { LabelMenuIcon } from "@/components/ui/email_tag";
 import { useState, useMemo, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDownIcon, TagIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon } from "@heroicons/react/24/outline";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -228,11 +229,9 @@ export function CreateTagModal({
                           type="button"
                         >
                           {selected_parent ? (
-                            <TagIcon
-                              className="w-4 h-4 flex-shrink-0"
-                              style={{
-                                color: selected_parent.color || "#3b82f6",
-                              }}
+                            <LabelMenuIcon
+                              icon={selected_parent.icon}
+                              color={selected_parent.color}
                             />
                           ) : null}
                           <span className="flex-1 truncate">
@@ -263,10 +262,7 @@ export function CreateTagModal({
                               set_selected_parent_token(tag.tag_token)
                             }
                           >
-                            <TagIcon
-                              className="w-4 h-4 me-2 flex-shrink-0"
-                              style={{ color: tag.color || "#3b82f6" }}
-                            />
+                            <LabelMenuIcon icon={tag.icon} color={tag.color} />
                             <span className="truncate">{tag.name}</span>
                           </DropdownMenuItem>
                         ))}

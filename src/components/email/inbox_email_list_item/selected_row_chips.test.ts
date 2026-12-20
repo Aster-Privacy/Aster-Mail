@@ -79,8 +79,8 @@ describe("select all keyboard focus ring", () => {
   });
 
   it("leaves room for the control inside the clipped toolbar group", () => {
-    expect(header_source).toContain(
-      "-ms-2 ps-2 flex items-center gap-2 sm:gap-3 min-w-0 shrink overflow-hidden",
+    expect(header_source).toMatch(
+      /-ms-2 ps-2 flex items-center [^"]*min-w-0 shrink overflow-hidden/,
     );
   });
 });

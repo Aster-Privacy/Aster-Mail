@@ -61,7 +61,10 @@ export function MobileOverflowMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <IslandIconButton className="md:hidden @max-[360px]/listbar:inline-flex!" label={t("common.more")}>
+        <IslandIconButton
+          className="md:hidden @max-[580px]/listbar:inline-flex!"
+          label={t("common.more")}
+        >
           <EllipsisVerticalIcon />
         </IslandIconButton>
       </DropdownMenuTrigger>

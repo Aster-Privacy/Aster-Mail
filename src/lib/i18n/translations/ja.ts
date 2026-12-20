@@ -284,6 +284,7 @@ export const ja = {
     folders: "フォルダ",
     add_to_folders: "フォルダに追加",
     more: "その他",
+    less: "表示を減らす",
     mail: "メール",
     labels: "ラベル",
     no_folders_yet: "フォルダはまだありません",
@@ -1371,6 +1372,8 @@ export const ja = {
     forward_attachments_unavailable:
       "一部の添付ファイルをこのメッセージに追加できませんでした。",
     image: "画像",
+    system_email_tip: "Aster からのシステムメールです",
+    personal_label_tip: "あなたが作成したラベル「{{label}}」です",
     system: "システム",
     failed_to_permanently_delete: "もう一度お試しください。",
     failed_to_delete_emails: "もう一度お試しください。",
@@ -8028,6 +8031,9 @@ export const ja = {
     domain_purchase_nav_search: "ドメインを検索",
     domain_purchase_pricing_filter: "末尾で絞り込む",
     domain_purchase_pricing_empty: "一致する末尾はありません。",
+    domain_purchase_sample_prices: "{{name}} の料金例です。実際の料金はご希望のドメインを検索してご確認ください。",
+    domain_transfer_in_support: "ドメイン移管についてサポートに問い合わせる",
+    domain_transfer_in_subject: "Aster へのドメイン移管について",
     domain_purchase_prices_failed: "料金を読み込めませんでした。しばらくしてからもう一度お試しください。",
     domain_purchase_withdrawal_notice: "Aster はお支払い後すぐに登録を開始します。ドメインの登録後は、注文の撤回や返金はできません。",
     domain_purchase_auto_renew_consent: "ドメインの更新時に、毎年 {{price}} をカードに請求することを Aster に許可します。自動更新は「マイドメイン」でいつでもオフにできます。",
@@ -10738,6 +10744,9 @@ export const ja = {
     empty_scheduled_subtitle: "後で送信するよう予約したメールがここに表示されます",
     empty_alias_title: "このエイリアスのメールはまだありません",
     empty_alias_subtitle: "このエイリアス宛て、またはこのエイリアスから送信したメールがここに表示されます",
+    list_loading: "読み込み中",
+    list_offline_waiting:
+      "オフラインです。再接続するとメールが読み込まれます。",
     list_load_failed_title: "メールを読み込めませんでした",
     all_on_page_selected:
       "このページの {{ count }} 件の会話がすべて選択されています。",

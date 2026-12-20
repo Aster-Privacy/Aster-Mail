@@ -85,6 +85,7 @@ export interface ScheduledClickData {
 }
 
 export interface EmailInboxProps {
+  on_held_view_change?: (view: string | null) => void;
   on_settings_click: () => void;
   on_quick_settings_click?: () => void;
   current_view: string;

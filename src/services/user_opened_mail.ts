@@ -193,12 +193,19 @@ export function on_user_opened_mail(
 
   void resolve_encrypted_fields(row)
     .then(async (fields) => {
+      if (
+        scope !== open_scope ||
+        pending.reverted ||
+        get_read_intent(id) === false
+      ) {
+        return null;
+      }
       const result = await update_item_metadata(id, fields, { is_read: true });
 
       return { ...result, fields };
     })
     .then((result) => {
-      if (scope !== open_scope) return;
+      if (scope !== open_scope || !result) return;
       if (result.success) {
         const saved: MetadataFields = result.encrypted
           ? {
@@ -236,7 +243,7 @@ export function on_user_opened_mail(
 
 function settle_failed_open(id: string, pending: PendingOpen): void {
   if (pending_opens.get(id) === pending) pending_opens.delete(id);
-  if (pending.reverted) return;
+  if (pending.reverted || get_read_intent(id) === false) return;
   pending.reverted = true;
   revert_opened_mail(id, pending.counted);
 }

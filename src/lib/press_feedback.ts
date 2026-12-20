@@ -77,7 +77,7 @@ const EDITABLE_SELECTOR =
   'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]';
 
 const DISABLED_SELECTOR =
-  ':disabled, [aria-disabled="true"], [data-disabled], [data-no-press]';
+  ':disabled, [aria-disabled="true"], [data-disabled], [data-no-press], .account_menu_surface, .account_avatar_button';
 
 const SELECTABLE_SELECTOR = "[data-selectable], .select-text";
 
@@ -516,7 +516,7 @@ export function start_press_feedback(): () => void {
     pending_touch = null;
     if (current && current !== el) clear_element(current);
     clear_element(el);
-    const mode = pick_press_mode(el);
+    const mode = el.classList.contains("mail_row") ? "tint" : pick_press_mode(el);
     const rect = el.getBoundingClientRect();
     const geometry = ripple_geometry(
       rect.width,
@@ -562,7 +562,7 @@ export function start_press_feedback(): () => void {
           }
         : null;
     stop_size_watch();
-    size_frame = requestAnimationFrame(watch_size);
+    if (!el.classList.contains("mail_row")) size_frame = requestAnimationFrame(watch_size);
     down_at = performance.now();
     is_down = true;
   };

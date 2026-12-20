@@ -22,6 +22,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createElement, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+import { begin_read_change } from "@/services/read_intent";
+
 const update_item_metadata = vi.fn();
 let server_is_read: boolean | undefined = false;
 let metadata_is_read = true;
@@ -144,9 +146,8 @@ vi.mock("@/services/api/request_cache", () => ({
 
 vi.mock("@/hooks/use_mail_stats", () => ({ adjust_stats_unread: vi.fn() }));
 
-const { use_email_viewer } = await import(
-  "@/components/email/use_email_viewer"
-);
+const { use_email_viewer } =
+  await import("@/components/email/use_email_viewer");
 
 function render_hook(): { read_states: boolean[]; root: Root } {
   const read_states: boolean[] = [];
@@ -200,12 +201,23 @@ describe("opening a message trusts the server read flag", () => {
 
     await flush();
 
-    expect(update_item_metadata).toHaveBeenCalledWith(
-      "m1",
-      expect.anything(),
-      { is_read: true },
-    );
+    expect(update_item_metadata).toHaveBeenCalledWith("m1", expect.anything(), {
+      is_read: true,
+    });
 
+    act(() => root.unmount());
+  });
+
+  it("respects a read change made while the message is loading", async () => {
+    server_is_read = false;
+    metadata_is_read = false;
+
+    const { root } = render_hook();
+
+    begin_read_change(["m1"]);
+    await flush();
+
+    expect(update_item_metadata).not.toHaveBeenCalled();
     act(() => root.unmount());
   });
 
@@ -231,11 +243,9 @@ describe("opening a message trusts the server read flag", () => {
 
     await flush();
 
-    expect(update_item_metadata).toHaveBeenCalledWith(
-      "m1",
-      expect.anything(),
-      { is_read: true },
-    );
+    expect(update_item_metadata).toHaveBeenCalledWith("m1", expect.anything(), {
+      is_read: true,
+    });
 
     act(() => root.unmount());
   });

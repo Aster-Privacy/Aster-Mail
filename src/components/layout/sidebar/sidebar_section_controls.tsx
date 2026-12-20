@@ -1,0 +1,98 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import type { ReactNode } from "react";
+
+import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+
+interface SidebarSectionHeadingProps {
+  label: string;
+  is_collapsed: boolean;
+  section_collapsed: boolean;
+  on_toggle: () => void;
+  right_slot?: ReactNode;
+  data_onboarding?: string;
+}
+
+export function SidebarSectionHeading({
+  label,
+  is_collapsed,
+  section_collapsed,
+  on_toggle,
+  right_slot,
+  data_onboarding,
+}: SidebarSectionHeadingProps) {
+  if (is_collapsed) return null;
+
+  return (
+    <div
+      className="sidebar_section_heading"
+      data-onboarding={data_onboarding}
+      data-section-open={section_collapsed ? "false" : "true"}
+    >
+      <button
+        aria-expanded={!section_collapsed}
+        className="sidebar_section_heading_btn"
+        type="button"
+        onClick={on_toggle}
+      >
+        <span className="truncate">{label}</span>
+        <ChevronRightIcon
+          aria-hidden="true"
+          className="sidebar_section_heading_chevron rtl:-scale-x-100"
+        />
+      </button>
+      {right_slot !== undefined && (
+        <div className="sidebar_section_heading_actions">{right_slot}</div>
+      )}
+    </div>
+  );
+}
+
+interface SidebarExpandRowProps {
+  expanded: boolean;
+  more_label: string;
+  less_label: string;
+  on_toggle: () => void;
+}
+
+export function SidebarExpandRow({
+  expanded,
+  more_label,
+  less_label,
+  on_toggle,
+}: SidebarExpandRowProps) {
+  return (
+    <button
+      aria-expanded={expanded}
+      className="sidebar-nav-btn sidebar_expand_row relative w-full flex items-center rounded-[10px] h-8 text-[14px] gap-2.5 px-2.5"
+      type="button"
+      onClick={on_toggle}
+    >
+      <ChevronDownIcon
+        aria-hidden="true"
+        className={expanded ? "rotate-180" : undefined}
+      />
+      <span className="flex-1 text-start truncate">
+        {expanded ? less_label : more_label}
+      </span>
+    </button>
+  );
+}

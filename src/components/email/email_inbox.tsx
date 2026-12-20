@@ -75,6 +75,7 @@ import { order_folders_as_tree } from "@/hooks/use_folders/tree";
 import { order_tags_as_tree } from "@/hooks/tag_tree";
 import { is_spam_reportable } from "@/lib/utils";
 import { mark_list_painted } from "@/services/list_paint_gate";
+import { ListLoadingIndicator } from "@/components/email/inbox/list_loading_indicator";
 
 export type {
   ReplyData,
@@ -132,7 +133,6 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     tag_not_found,
     locked_folder,
     refresh_current_view,
-    manual_refresh_active,
     handle_snooze,
     handle_category_change,
     email_state,
@@ -147,12 +147,18 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     filtered_emails,
     pinned_emails,
     primary_emails,
-    all_primary_emails,
     date_groups,
     toggle_date_group,
     handle_category_drop,
     empty_state_visible,
-    skeleton_visible,
+    manual_refresh_active,
+    list_pending,
+    held_rows,
+    held_scope,
+    list_load_blocked,
+    is_online,
+    return_to_held_list,
+    list_scope_key,
     effective_total_for_pages,
     pager_total,
     header_display_count,
@@ -264,7 +270,29 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
   }, [show_reading_pane, selected_email_id, split_pane.list_panel_ref]);
 
   const list_settled =
-    !skeleton_visible && (filtered_emails.length > 0 || empty_state_visible);
+    !list_pending && (filtered_emails.length > 0 || empty_state_visible);
+  const rows_held = held_rows !== null;
+  const shown_view = held_scope?.view ?? current_view;
+  const shown_row_count = held_rows
+    ? held_rows.row_count
+    : filtered_emails.length;
+  const cold_loading = list_pending && shown_row_count === 0;
+  const held_region_ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const region = held_region_ref.current;
+
+    if (!region) return;
+    if (rows_held) region.setAttribute("inert", "");
+    else region.removeAttribute("inert");
+  }, [rows_held]);
+
+  const block_held_event = rows_held
+    ? (event: React.SyntheticEvent): void => {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    : undefined;
 
   useEffect(() => {
     if (list_settled) mark_list_painted();
@@ -307,10 +335,12 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           folder_id={locked_folder.id}
           folder_name={locked_folder.name}
         />
-      ) : empty_state_visible ? (
+      ) : (empty_state_visible && !rows_held) || held_scope?.row_count === 0 ? (
         <div className="flex flex-col min-h-full">
           <div className="flex flex-1 flex-col">
-            {active_filter !== "all" && !email_state.has_load_error ? (
+            {held_scope?.row_count === 0 ? (
+              <EmptyState current_view={shown_view} has_load_error={false} on_retry={refresh_current_view} user_email={display_identity.email || user?.email} />
+            ) : active_filter !== "all" && !email_state.has_load_error ? (
               <FilterEmptyState on_clear={() => handle_filter_change("all")} />
             ) : categories.enabled && !email_state.has_load_error ? (
               <CategoryEmptyState category={categories.active_category} />
@@ -327,17 +357,40 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
         </div>
       ) : (
         <div className="relative flex flex-col min-h-full -mt-px border-t border-edge-secondary">
-          <div className="flex flex-1 flex-col">
-            {filtered_emails.length > 0 && (
+          <div
+            key={rows_held ? "held" : "live"}
+            ref={held_region_ref}
+            className={
+              rows_held
+                ? "flex flex-1 flex-col pointer-events-none"
+                : "flex flex-1 flex-col"
+            }
+            data-held-list={rows_held ? "true" : undefined}
+            onClickCapture={block_held_event}
+            onContextMenuCapture={block_held_event}
+            onDoubleClickCapture={block_held_event}
+            onDragStartCapture={block_held_event}
+            onKeyDownCapture={block_held_event}
+            onMouseDownCapture={block_held_event}
+            onPointerDownCapture={block_held_event}
+          >
+            {cold_loading && <LoadingState />}
+            {shown_row_count > 0 && (
               <EmailList
                 categories_enabled={
                   categories.enabled ||
-                  (current_view === "all" &&
+                  (shown_view === "all" &&
                     preferences.inbox_categories_enabled !== false)
                 }
-                collapsed_date_groups={date_groups.collapsed}
-                current_view={current_view}
-                date_groups={date_groups.groups}
+                collapsed_date_groups={
+                  held_rows
+                    ? held_rows.collapsed_date_groups
+                    : date_groups.collapsed
+                }
+                current_view={shown_view}
+                date_groups={
+                  held_rows ? held_rows.date_groups : date_groups.groups
+                }
                 density={resolve_list_density(preferences.mail_list_density)}
                 focused_email_id={focused_email_id}
                 folders={viewer_folders}
@@ -370,8 +423,12 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
                 on_toggle_select={selection.handle_toggle_select}
                 on_toggle_star={context_menu_actions.handle_toggle_star}
                 on_unsnooze={handle_list_unsnooze}
-                pinned_emails={pinned_emails}
-                primary_emails={primary_emails}
+                pinned_emails={
+                  held_rows ? held_rows.pinned_emails : pinned_emails
+                }
+                primary_emails={
+                  held_rows ? held_rows.primary_emails : primary_emails
+                }
                 selected_email_id={selected_email_id}
                 selection_menu={selection_menu}
                 show_email_preview={preferences.show_email_preview}
@@ -385,7 +442,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
             )}
             {continuous.active &&
               filtered_emails.length > 0 &&
-              !skeleton_visible && (
+              !list_pending && !rows_held && (
                 <ListEndStatus
                   key={`${current_view}|${active_filter}`}
                   on_near_end={continuous.request_more}
@@ -396,15 +453,8 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
                 />
               )}
             {show_indexing_notice && <AliasIndexingNotice />}
-            {filtered_emails.length > 0 && !skeleton_visible && list_footer}
+            {filtered_emails.length > 0 && !list_pending && list_footer}
           </div>
-          {(skeleton_visible ||
-            ((manual_refresh_active || email_state.is_loading_more) &&
-              all_primary_emails.length === 0)) && (
-            <div className="absolute inset-0 z-10 bg-surf-primary">
-              <LoadingState />
-            </div>
-          )}
         </div>
       )}
     </>
@@ -422,8 +472,8 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           continuous={continuous.active}
           current_email_index={nav.message_position.index}
           current_page={current_page}
-          current_view={current_view}
-          display_count={header_display_count}
+          current_view={shown_view}
+          display_count={held_scope ? undefined : header_display_count}
           excluded_count={selection.excluded_ids.length}
           filtered_count={pager_total}
           folders={order_folders_as_tree(folders_state.folders).map(
@@ -530,6 +580,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
             tag_token: tag.tag_token,
             name: tag.name,
             color: tag.color || "#6366f1",
+            icon: tag.icon,
             depth,
             status: selection.get_tag_status_for_selection(tag.tag_token),
           }))}
@@ -538,7 +589,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           total_pages={total_pages}
           trash_count={mail_stats.trash}
           view_title={get_view_title(
-            current_view,
+            shown_view,
             folders_state.folders,
             tags_state.tags,
             t,
@@ -629,7 +680,16 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
 
   return (
     <ErrorBoundary>
-      <div className="flex flex-col h-full bg-surf-primary">
+      <div className="relative flex flex-col h-full bg-surf-primary">
+        <ListLoadingIndicator
+          failed={list_load_blocked}
+          is_online={is_online}
+          on_go_back={return_to_held_list}
+          on_retry={refresh_current_view}
+          pending={list_pending}
+          quiet_loading={cold_loading}
+          scope_key={list_scope_key}
+        />
         {!chrome_in_list_column && list_chrome}
 
         {show_full_email_viewer && split_email_id ? (
@@ -701,6 +761,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
               {chrome_in_list_column && list_chrome}
               <div
                 ref={attach_list_panel}
+                aria-busy={list_pending}
                 className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden relative"
                 style={{ overflowAnchor: "none" }}
                 onScroll={handle_list_scroll}

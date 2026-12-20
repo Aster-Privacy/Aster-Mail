@@ -44,12 +44,9 @@ import {
 import { use_category_drop } from "@/components/email/inbox/use_category_drop";
 import { use_settled_empty_state } from "@/components/email/inbox/use_settled_empty_state";
 import { use_removal_emptied } from "@/components/email/inbox/use_removal_emptied";
-import {
-  BLANK_LIST_SKELETON_DELAY_MS,
-  SKELETON_DELAY_MS,
-  SKELETON_MIN_VISIBLE_MS,
-  use_delayed_flag,
-} from "@/hooks/use_delayed_flag";
+import { use_held_list } from "@/components/email/inbox/use_held_list";
+import { route_for_view } from "@/components/email/inbox/view_route";
+import { use_online_status } from "@/hooks/use_online_status";
 import { builtin_category_def } from "@/data/category_catalog";
 import { type BulkScopeFilter } from "@/services/api/mail";
 import { sorts_by_date_in_view } from "@/services/mail_sort/view_membership";
@@ -176,6 +173,8 @@ export function use_email_inbox_state(props: EmailInboxProps) {
   useEffect(() => {
     if (prev_view_ref_page.current !== current_view) {
       prev_view_ref_page.current = current_view;
+      paginate_seq_ref.current += 1;
+      set_is_paginating(false);
       initial_page_synced.current = false;
       category_pages_ref.current.clear();
       set_active_filter("all");
@@ -237,13 +236,13 @@ export function use_email_inbox_state(props: EmailInboxProps) {
         const instant = is_page_cached(current_page, page_size);
         const paginate_seq = ++paginate_seq_ref.current;
 
-        if (!instant) set_is_paginating(true);
+        set_is_paginating(!instant);
         fetch_page(current_page, page_size, {
           force: true,
           silent: categories.enabled,
         }).finally(() => {
           if (paginate_seq !== paginate_seq_ref.current) return;
-          if (!instant) set_is_paginating(false);
+          set_is_paginating(false);
         });
       }
     }
@@ -298,9 +297,16 @@ export function use_email_inbox_state(props: EmailInboxProps) {
           : tag;
       });
 
+      if (tags_state.is_loading && enriched_tags.some((tag) => !tag.name)) {
+        return {
+          ...email,
+          tags: enriched_tags.map((tag) => ({ ...tag, name: "" })),
+        };
+      }
+
       return { ...email, tags: enriched_tags };
     },
-    [tags_lookup],
+    [tags_lookup, tags_state.is_loading],
   );
 
   const view_alias_hash = current_view.startsWith("alias-")
@@ -432,18 +438,120 @@ export function use_email_inbox_state(props: EmailInboxProps) {
       !(emptied_by_removal && email_state.has_more),
     immediate: emptied_by_removal,
   });
-  const list_is_blank = filtered_emails.length === 0 && !is_paginating;
-  const skeleton_visible = use_delayed_flag(
+  const list_load_failed =
+    email_state.has_load_error === true && filtered_emails.length === 0;
+  const list_pending =
+    !list_load_failed &&
     !emptied_by_removal &&
-      !empty_state_visible &&
-      (skeleton_pending || filtered_emails.length === 0),
-    list_is_blank ? BLANK_LIST_SKELETON_DELAY_MS : SKELETON_DELAY_MS,
-    SKELETON_MIN_VISIBLE_MS,
+    !empty_state_visible &&
+    !folder_not_found &&
+    !tag_not_found &&
+    !locked_folder &&
+    (skeleton_pending || filtered_emails.length === 0);
+  const live_list_rows = useMemo(
+    () => ({
+      account_id: user?.id,
+      view: current_view,
+      pinned_emails,
+      primary_emails,
+      date_groups: date_groups.groups,
+      collapsed_date_groups: date_groups.collapsed,
+      row_count: filtered_emails.length,
+      category: categories.enabled ? categories.active_category : null,
+      page: current_page,
+      filter: active_filter,
+    }),
+    [
+      categories.enabled,
+      categories.active_category,
+      current_page,
+      active_filter,
+      current_view,
+      user?.id,
+      pinned_emails,
+      primary_emails,
+      date_groups.groups,
+      date_groups.collapsed,
+      filtered_emails.length,
+    ],
   );
+  const list_scope_key = `${empty_state_key}|${read_filter}`;
+  const held_list = use_held_list(
+    list_scope_key,
+    live_list_rows,
+    !list_pending && !list_load_failed,
+  );
+  const previous = held_list.value;
+  const safe_to_hold =
+    held_list.is_held &&
+    previous.account_id === user?.id &&
+    !locked_folder &&
+    !folder_not_found &&
+    !tag_not_found &&
+    (!previous.view.startsWith("folder-") ||
+      folders_state.folders.some(
+        (folder) =>
+          folder.folder_token === previous.view.slice("folder-".length) &&
+          !folder.is_password_protected,
+      ));
+  const held_scope = safe_to_hold ? previous : null;
+  const held_rows = held_scope && held_scope.row_count > 0 ? held_scope : null;
+  const held_view = held_scope?.view ?? null;
+  const on_held_view_change = props.on_held_view_change;
+
+  useLayoutEffect(() => {
+    on_held_view_change?.(held_view);
+
+    return () => on_held_view_change?.(null);
+  }, [held_view, on_held_view_change]);
+
+  const list_load_blocked = list_load_failed && held_rows !== null;
+  const { is_online } = use_online_status();
+  const on_view_change = props.on_view_change;
+  const set_active_category = categories.set_active_category;
+  const active_category = categories.active_category;
+  const return_to_held_list = useCallback(() => {
+    if (!held_scope) return;
+    if (held_scope.view !== current_view) {
+      on_view_change?.(route_for_view(held_scope.view));
+
+      return;
+    }
+    if (held_scope.category && held_scope.category !== active_category) {
+      set_active_category(held_scope.category);
+    }
+    if (held_scope.filter !== active_filter) {
+      set_active_filter(held_scope.filter);
+    }
+    if (held_scope.page !== current_page) set_current_page(held_scope.page);
+  }, [
+    held_scope,
+    current_view,
+    on_view_change,
+    active_category,
+    set_active_category,
+    active_filter,
+    set_active_filter,
+    current_page,
+    set_current_page,
+  ]);
+  const heals_on_reconnect =
+    !categories.enabled &&
+    !is_drafts_view &&
+    !is_scheduled_view &&
+    !is_snoozed_view;
+  const was_online_ref = useRef(is_online);
+
+  useEffect(() => {
+    const came_online = is_online && !was_online_ref.current;
+
+    was_online_ref.current = is_online;
+    if (came_online && list_load_failed && !heals_on_reconnect) {
+      refresh_current_view();
+    }
+  }, [is_online, list_load_failed, heals_on_reconnect, refresh_current_view]);
 
   const is_client_filtered = active_filter !== "all";
-  const list_load_failed =
-    email_state.has_load_error && filtered_emails.length === 0;
   const stats_total_for_view = useMemo(() => {
     switch (current_view) {
       case "inbox":
@@ -1263,6 +1371,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
       email_state.has_initial_load &&
       !email_state.is_loading &&
       filtered_emails.length > 0,
+    scope_rows_held: held_rows !== null,
   });
 
   const clear_selection = selection.handle_clear_selection;
@@ -1316,7 +1425,13 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     toggle_date_group,
     handle_category_drop,
     empty_state_visible,
-    skeleton_visible,
+    list_pending,
+    held_rows,
+    held_scope,
+    list_load_blocked,
+    list_scope_key,
+    is_online,
+    return_to_held_list: held_scope ? return_to_held_list : null,
     effective_total_for_pages,
     pager_total,
     header_display_count,

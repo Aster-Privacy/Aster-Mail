@@ -179,7 +179,7 @@ describe("SplitEmailViewer reading column", () => {
 
   it("keeps the loading skeleton as wide as the message it stands in for", () => {
     const skeleton_column =
-      container.querySelector('[aria-busy="true"]')?.firstElementChild;
+      container.querySelector('[aria-busy="true"]')?.parentElement;
 
     expect(classes_of(skeleton_column)).toContain("w-full");
     expect(width_caps(skeleton_column)).toEqual([]);
