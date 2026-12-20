@@ -111,6 +111,8 @@ describe("guard response handling", () => {
     });
     await api_client.post("/core/v1/settings?case=guard_header", {});
 
+    expect(sent_headers(0)["X-Aster-Client-Level"]).toBe("1");
+    expect(sent_headers(1)["X-Aster-Client-Level"]).toBe("1");
     expect(GUARD_HEADER).toBe("X-Aster-Guard");
     expect(sent_headers(0)[GUARD_HEADER]).toBe("1");
     expect(sent_headers(1)[GUARD_HEADER]).toBe("1");

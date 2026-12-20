@@ -256,6 +256,7 @@ export function me_request_init(
   const headers: Record<string, string> = {
     Accept: "application/json",
     "X-Aster-Client": "web",
+    "X-Aster-Client-Level": "1",
     "X-Aster-Vault-Level": "2",
   };
 
