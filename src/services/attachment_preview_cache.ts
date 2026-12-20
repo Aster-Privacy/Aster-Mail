@@ -50,10 +50,18 @@ const preview_touched_at = new Map<string, number>();
 const MAX_CACHED_BYTE_MAPS = 20;
 
 const preview_urls = new Map<string, string>();
-const byte_maps = new Map<string, Map<string, AttachmentBytes>>();
+const MAX_PAYLOAD_CHARS = 32 * 1024 * 1024;
+
+interface CachedRecords {
+  records: MailAttachment[];
+  bytes: Map<string, AttachmentBytes>;
+  version: number;
+  chars: number;
+}
+const record_lists = new Map<string, CachedRecords>();
+let retained_chars = 0;
+let cache_generation = 0;
 const record_fetches = new Map<string, Promise<MailAttachment[]>>();
-const record_lists = new Map<string, MailAttachment[]>();
-const record_versions = new Map<string, number>();
 
 function touch<T>(store: Map<string, T>, key: string, value: T): void {
   store.delete(key);
@@ -119,14 +127,41 @@ function evict_stale_previews(): void {
   }
 }
 
+function drop_records(id: string): void {
+  const cached = record_lists.get(id);
+
+  if (!cached) return;
+  retained_chars -= cached.chars;
+  record_lists.delete(id);
+}
+
+function cached_records(id: string): CachedRecords | undefined {
+  const cached = record_lists.get(id);
+
+  if (!cached) return;
+  if (cached.version !== attachment_keys_version(id)) {
+    drop_records(id);
+
+    return;
+  }
+  touch(record_lists, id, cached);
+
+  return cached;
+}
+
+function bytes_by_id(records: MailAttachment[]): Map<string, AttachmentBytes> {
+  return new Map(
+    records.map(({ id, encrypted_data, data_nonce }) => [
+      id,
+      { encrypted_data, data_nonce },
+    ]),
+  );
+}
+
 export function get_cached_attachment_bytes(
   mail_item_id: string,
 ): Map<string, AttachmentBytes> | undefined {
-  const bytes = byte_maps.get(mail_item_id);
-
-  if (bytes) touch(byte_maps, mail_item_id, bytes);
-
-  return bytes;
+  return cached_records(mail_item_id)?.bytes;
 }
 
 const record_fetch_failures = new Set<string>();
@@ -136,31 +171,21 @@ export function attachment_records_fetch_failed(mail_item_id: string): boolean {
 }
 
 function fetch_records(mail_item_id: string): Promise<MailAttachment[]> {
-  const cached = record_lists.get(mail_item_id);
+  const cached = cached_records(mail_item_id);
 
-  if (
-    cached &&
-    record_versions.get(mail_item_id) === attachment_keys_version(mail_item_id)
-  ) {
-    touch(record_lists, mail_item_id, cached);
-
-    return Promise.resolve(listed_attachment_rows(cached));
-  }
-
-  if (cached) {
-    record_lists.delete(mail_item_id);
-    record_versions.delete(mail_item_id);
-  }
+  if (cached) return Promise.resolve(listed_attachment_rows(cached.records));
 
   const in_flight = record_fetches.get(mail_item_id);
 
   if (in_flight) return in_flight;
 
+  const generation = cache_generation;
   const keys_version = attachment_keys_version(mail_item_id);
   const task = (async () => {
     try {
       const response = await list_attachments(mail_item_id);
 
+      if (generation !== cache_generation) return [];
       if (response.error || !response.data) {
         record_fetch_failures.add(mail_item_id);
 
@@ -169,47 +194,49 @@ function fetch_records(mail_item_id: string): Promise<MailAttachment[]> {
 
       const records = listed_attachment_rows(response.data.attachments ?? []);
 
-      if (records.length > 0) {
-        const byte_map = new Map<string, AttachmentBytes>(
-          records.map((att) => [
-            att.id,
-            { encrypted_data: att.encrypted_data, data_nonce: att.data_nonce },
-          ]),
-        );
-
-        touch(byte_maps, mail_item_id, byte_map);
-
-        while (byte_maps.size > MAX_CACHED_BYTE_MAPS) {
-          const oldest = byte_maps.keys().next().value;
-
-          if (oldest === undefined) break;
-          byte_maps.delete(oldest);
-        }
-      }
-
       record_fetch_failures.delete(mail_item_id);
+      const chars = records.reduce(
+        (total, row) =>
+          total +
+          (row.encrypted_data?.length ?? 0) +
+          (row.encrypted_meta?.length ?? 0),
+        0,
+      );
 
-      if (records.length > 0) {
-        touch(record_lists, mail_item_id, records);
-        record_versions.set(mail_item_id, keys_version);
-
-        while (record_lists.size > MAX_CACHED_BYTE_MAPS) {
+      if (
+        records.length &&
+        chars <= MAX_PAYLOAD_CHARS &&
+        keys_version === attachment_keys_version(mail_item_id)
+      ) {
+        drop_records(mail_item_id);
+        while (
+          record_lists.size >= MAX_CACHED_BYTE_MAPS ||
+          retained_chars + chars > MAX_PAYLOAD_CHARS
+        ) {
           const oldest = record_lists.keys().next().value;
 
           if (oldest === undefined) break;
-          record_lists.delete(oldest);
-          record_versions.delete(oldest);
+          drop_records(oldest);
         }
+        record_lists.set(mail_item_id, {
+          records,
+          bytes: bytes_by_id(records),
+          version: keys_version,
+          chars,
+        });
+        retained_chars += chars;
       }
 
       return records;
     } catch {
+      if (generation !== cache_generation) return [];
       record_fetch_failures.add(mail_item_id);
 
       return [];
     }
   })().finally(() => {
-    record_fetches.delete(mail_item_id);
+    if (record_fetches.get(mail_item_id) === task)
+      record_fetches.delete(mail_item_id);
   });
 
   record_fetches.set(mail_item_id, task);
@@ -230,15 +257,28 @@ export async function fetch_attachment_bytes(
 
   if (cached) return cached;
 
-  await fetch_records(mail_item_id);
+  const generation = cache_generation;
+  const records = await fetch_records(mail_item_id);
 
-  return get_cached_attachment_bytes(mail_item_id) ?? new Map();
+  if (generation !== cache_generation) return new Map();
+
+  return (
+    get_cached_attachment_bytes(mail_item_id) ??
+    bytes_by_id(listed_attachment_rows(records))
+  );
 }
 
 export async function prefetch_attachment_previews(
   mail_item_id: string,
 ): Promise<void> {
+  const generation = cache_generation;
+  const version = attachment_keys_version(mail_item_id);
+  const current = () =>
+    generation === cache_generation &&
+    version === attachment_keys_version(mail_item_id);
   const records = await fetch_records(mail_item_id);
+
+  if (!current()) return;
 
   await Promise.all(
     records.map(async (att) => {
@@ -252,7 +292,7 @@ export async function prefetch_attachment_previews(
           att.seq_num,
         );
 
-        if (!is_previewable_image(meta.content_type)) return;
+        if (!current() || !is_previewable_image(meta.content_type)) return;
 
         const data = await decrypt_attachment_data(
           att.encrypted_data,
@@ -263,6 +303,7 @@ export async function prefetch_attachment_previews(
           meta.data_version,
         );
 
+        if (!current()) return;
         set_cached_preview_url(
           att.id,
           URL.createObjectURL(
@@ -277,12 +318,12 @@ export async function prefetch_attachment_previews(
 }
 
 export function clear_attachment_preview_cache(): void {
+  cache_generation += 1;
   for (const url of preview_urls.values()) URL.revokeObjectURL(url);
   preview_touched_at.clear();
   preview_urls.clear();
-  byte_maps.clear();
+  retained_chars = 0;
   record_lists.clear();
-  record_versions.clear();
   record_fetches.clear();
   record_fetch_failures.clear();
 }

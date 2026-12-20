@@ -24,6 +24,8 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_cleared: vi.fn(),
 }));
 
+const payload_sizes = new Map<string, number>();
+
 function stored_rows(mail_item_id: string) {
   return [0, 1, 2].map((seq_num) => ({
     id: `att-${mail_item_id}-${seq_num}`,
@@ -32,7 +34,10 @@ function stored_rows(mail_item_id: string) {
     size_bytes: 10,
     encrypted_meta: `meta-${seq_num}`,
     meta_nonce: "n",
-    encrypted_data: `data-${seq_num}`,
+    encrypted_data:
+      seq_num === 0 && payload_sizes.has(mail_item_id)
+        ? "x".repeat(payload_sizes.get(mail_item_id)!)
+        : `data-${seq_num}`,
     data_nonce: "dn",
   }));
 }
@@ -73,7 +78,9 @@ const {
   clear_attachment_meta_cache,
 } = await import("@/services/attachment_meta_cache");
 const {
+  prefetch_attachment_previews,
   fetch_attachment_records,
+  fetch_attachment_bytes,
   get_cached_attachment_bytes,
   clear_attachment_preview_cache,
 } = await import("@/services/attachment_preview_cache");
@@ -90,6 +97,7 @@ function list_keys(mail_item_id: string, seqs: number[]): void {
 
 describe("attachment rows of mail whose envelope lists keys", () => {
   beforeEach(() => {
+    payload_sizes.clear();
     clear_attachment_keys();
     clear_attachment_meta_cache();
     clear_attachment_preview_cache();
@@ -130,5 +138,64 @@ describe("attachment rows of mail whose envelope lists keys", () => {
     const records = await fetch_attachment_records("m2");
 
     expect(records.map((record) => record.seq_num)).toEqual([0, 1, 2]);
+  });
+
+  it("keeps a pending response out of the next session", async () => {
+    const old = fetch_attachment_records("m1");
+
+    clear_attachment_preview_cache();
+    expect(await old).toEqual([]);
+    expect(get_cached_attachment_bytes("m1")).toBeUndefined();
+  });
+
+  it("stops preview work when the session changes during metadata loading", async () => {
+    const crypto = await import("@/services/crypto/attachment_crypto");
+
+    vi.mocked(crypto.decrypt_attachment_meta).mockImplementation(async () => {
+      clear_attachment_preview_cache();
+
+      return {
+        filename: "photo.png",
+        content_type: "image/png",
+        session_key: "key",
+        size_bytes: 10,
+      };
+    });
+    await prefetch_attachment_previews("m1");
+    expect(crypto.decrypt_attachment_data).not.toHaveBeenCalled();
+  });
+
+  it("serves oversized payloads without retaining them", async () => {
+    const size = 33 * 1024 * 1024;
+
+    payload_sizes.set("big", size);
+    const bytes = await fetch_attachment_bytes("big");
+
+    expect(bytes.get("att-big-0")?.encrypted_data.length).toBe(size);
+    expect(get_cached_attachment_bytes("big") === undefined).toBe(true);
+  });
+
+  it("evicts records and bytes together in order of last use", async () => {
+    for (const id of ["first", "second", "third"])
+      payload_sizes.set(id, 12 * 1024 * 1024);
+    await fetch_attachment_records("first");
+    await fetch_attachment_records("second");
+    expect(get_cached_attachment_bytes("first")).toBeDefined();
+    await fetch_attachment_records("third");
+    expect(get_cached_attachment_bytes("second") === undefined).toBe(true);
+    expect(get_cached_attachment_bytes("first")).toBeDefined();
+    payload_sizes.delete("second");
+    const fresh = await fetch_attachment_records("second");
+
+    expect(fresh[0]?.encrypted_data.length).toBe(6);
+  });
+
+  it("drops cached bytes when the list of allowed rows changes", async () => {
+    await fetch_attachment_records("m1");
+    list_keys("m1", [1]);
+    expect(get_cached_attachment_bytes("m1") === undefined).toBe(true);
+    expect([...(await fetch_attachment_bytes("m1")).keys()]).toEqual([
+      "att-m1-1",
+    ]);
   });
 });
