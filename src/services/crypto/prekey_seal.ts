@@ -22,7 +22,11 @@ import type { EncryptedVault } from "./key_manager_core";
 
 import { array_to_base64, base64_to_array } from "./base64";
 import { decrypt_with_legacy_derived_keys } from "./legacy_keks";
-import { get_vault_from_memory, has_vault_in_memory } from "./memory_key_store";
+import {
+  get_vault_account_epoch,
+  get_vault_from_memory,
+  has_vault_in_memory,
+} from "./memory_key_store";
 import {
   derive_ratchet_encryption_key,
   derive_ratchet_encryption_key_from_base,
@@ -78,10 +82,7 @@ function current_vault(): EncryptedVault | null {
   }
 }
 
-function prekey_seal_aad(
-  kind: PrekeySealKind,
-  key_id: number,
-): Uint8Array {
+function prekey_seal_aad(kind: PrekeySealKind, key_id: number): Uint8Array {
   return encoder.encode(`${PREKEY_SEAL_LABEL}:${kind}:${key_id}`);
 }
 
@@ -111,9 +112,7 @@ export function legacy_prekey_seals_retired(
   return vault?.prekey_seal_migrated === true;
 }
 
-async function import_prekey_seal_key(
-  raw: Uint8Array,
-): Promise<CryptoKey> {
+async function import_prekey_seal_key(raw: Uint8Array): Promise<CryptoKey> {
   const base = await crypto.subtle.importKey("raw", raw, "HKDF", false, [
     "deriveKey",
   ]);
@@ -159,11 +158,13 @@ export async function load_prekey_seal_key(): Promise<CryptoKey | null> {
 async function write_seal_fields(
   update: (vault: EncryptedVault) => EncryptedVault | null,
 ): Promise<EncryptedVault | null> {
+  const epoch = get_vault_account_epoch();
   const [{ write_vault_merged }, { with_vault_write_lock }] = await Promise.all(
     [import("./vault_cas_write"), import("./vault_write_lock")],
   );
 
   return with_vault_write_lock(async () => {
+    if (get_vault_account_epoch() !== epoch) return null;
     const base = current_vault();
 
     if (!base) return null;
@@ -178,7 +179,9 @@ async function write_seal_fields(
       preserve_pq_prekeys: true,
     });
 
-    return result.status === "written" ? result.vault : null;
+    return get_vault_account_epoch() === epoch && result.status === "written"
+      ? result.vault
+      : null;
   });
 }
 
@@ -194,8 +197,10 @@ export async function prekey_seal_writes_ready(): Promise<boolean> {
 }
 
 export async function create_prekey_seal_key(): Promise<CryptoKey | null> {
+  const epoch = get_vault_account_epoch();
   const existing = await load_prekey_seal_key();
 
+  if (epoch !== get_vault_account_epoch()) return null;
   if (existing) return existing;
 
   if (!has_vault_in_memory()) return null;
@@ -213,7 +218,9 @@ export async function create_prekey_seal_key(): Promise<CryptoKey | null> {
       }
     });
 
-    return await key_from_vault(written);
+    const key = await key_from_vault(written);
+
+    return get_vault_account_epoch() === epoch ? key : null;
   } catch {
     return null;
   }
@@ -239,7 +246,12 @@ async function seal_with_storage_sync_key(
   key_id: number,
   secret: Uint8Array,
 ): Promise<SealedPrekeySecret> {
-  const sealed = await seal_storage_bound_secret(kind, key_id, secret, sync_key);
+  const sealed = await seal_storage_bound_secret(
+    kind,
+    key_id,
+    secret,
+    sync_key,
+  );
 
   return {
     encrypted_secret: array_to_base64(sealed.encrypted_secret),

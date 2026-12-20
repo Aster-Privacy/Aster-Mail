@@ -96,6 +96,23 @@ describe("prekey bundle publish across an account switch", () => {
     expect(result.ok).toBe(false);
   });
 
+  it("stops when another refresh finishes during signing", async () => {
+    let selected = true;
+
+    h.on_sign = () => {
+      selected = false;
+    };
+
+    const result = await upload_prekey_bundle_result(
+      vault_a,
+      "user-a",
+      () => selected,
+    );
+
+    expect(h.put).not.toHaveBeenCalled();
+    expect(result.ok).toBe(false);
+  });
+
   it("sends nothing when only the session moved to another account", async () => {
     h.on_sign = () => {
       h.session_user = "user-b";

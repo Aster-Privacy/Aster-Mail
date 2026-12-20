@@ -23,11 +23,13 @@ import { describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   server: {} as Record<string, unknown>,
   local: {} as Record<string, unknown>,
+  epoch: 0,
   writes: 0,
 }));
 
 vi.mock("./memory_key_store", async (import_original) => ({
   ...(await import_original<typeof import("./memory_key_store")>()),
+  get_vault_account_epoch: () => h.epoch,
   has_vault_in_memory: () => true,
   get_vault_from_memory: () => h.local,
 }));
@@ -91,31 +93,52 @@ async function create_key(): Promise<CreateKey> {
 }
 
 describe("prekey seal key created on two devices at once", () => {
-  it("leaves both devices with the one key the vault kept", { timeout: 30000 }, async () => {
-    h.server = { vault_format: 2 };
-    h.local = { vault_format: 2 };
+  it(
+    "stops when the profile changes during the initial lookup",
+    { timeout: 30000 },
+    async () => {
+      h.server = { vault_format: 2 };
+      h.local = { vault_format: 2 };
+      const writes = h.writes;
+      const create = await create_key();
+      const pending = create();
 
-    const [device_a, device_b] = [await create_key(), await create_key()];
-    const [first, second] = await Promise.all([device_a(), device_b()]);
+      h.epoch++;
+      expect(await pending).toBeNull();
+      expect(h.writes).toBe(writes);
+    },
+  );
 
-    expect(h.writes).toBe(2);
-    expect(typeof h.server.prekey_seal_key).toBe("string");
-    expect(first).not.toBeNull();
-    expect(second).not.toBeNull();
+  it(
+    "leaves both devices with the one key the vault kept",
+    { timeout: 30000 },
+    async () => {
+      h.server = { vault_format: 2 };
+      h.local = { vault_format: 2 };
 
-    const iv = new Uint8Array(12).fill(1);
-    const sealed = await crypto.subtle.encrypt(
-      { name: "AES-GCM", iv },
-      first!,
-      new Uint8Array([1, 2, 3]),
-    );
-    const opened = await crypto.subtle
-      .decrypt({ name: "AES-GCM", iv }, second!, sealed)
-      .then(
-        (plain) => new Uint8Array(plain),
-        () => null,
+      h.writes = 0;
+      const [device_a, device_b] = [await create_key(), await create_key()];
+      const [first, second] = await Promise.all([device_a(), device_b()]);
+
+      expect(h.writes).toBe(2);
+      expect(typeof h.server.prekey_seal_key).toBe("string");
+      expect(first).not.toBeNull();
+      expect(second).not.toBeNull();
+
+      const iv = new Uint8Array(12).fill(1);
+      const sealed = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        first!,
+        new Uint8Array([1, 2, 3]),
       );
+      const opened = await crypto.subtle
+        .decrypt({ name: "AES-GCM", iv }, second!, sealed)
+        .then(
+          (plain) => new Uint8Array(plain),
+          () => null,
+        );
 
-    expect(opened).toEqual(new Uint8Array([1, 2, 3]));
-  });
+      expect(opened).toEqual(new Uint8Array([1, 2, 3]));
+    },
+  );
 });

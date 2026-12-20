@@ -20,8 +20,15 @@
 //
 import type { PrekeySealKind } from "./prekey_seal";
 
-import { drop_server_ec_secret, reseal_server_ec_secrets } from "./ec_prekey_store";
-import { has_vault_in_memory } from "./memory_key_store";
+import {
+  drop_server_ec_secret,
+  reseal_server_ec_secrets,
+} from "./ec_prekey_store";
+import {
+  get_vault_account_epoch,
+  get_vault_owner_id,
+  has_vault_in_memory,
+} from "./memory_key_store";
 import {
   drop_server_pq_secret,
   reseal_server_pq_secrets,
@@ -44,18 +51,26 @@ interface UnopenableRow {
   key_id: number;
 }
 
-let in_flight: Promise<boolean> | null = null;
-let memory_failures: Record<string, number> = {};
+interface Migration {
+  owner: string;
+  current: () => boolean;
+}
+
+let in_flight: { run: Migration; result: Promise<boolean> } | null = null;
+let memory_failures: { owner: string; counts: Record<string, number> } | null =
+  null;
 
 function row_label(row: UnopenableRow): string {
   return `${row.kind}:${row.key_id}`;
 }
 
-function read_failures(): Record<string, number> {
-  try {
-    const raw = localStorage.getItem(FAILURES_STORAGE_KEY);
+function read_failures(owner: string): Record<string, number> {
+  const cached = memory_failures?.owner === owner ? memory_failures.counts : {};
 
-    if (!raw) return { ...memory_failures };
+  try {
+    const raw = localStorage.getItem(`${FAILURES_STORAGE_KEY}:${owner}`);
+
+    if (!raw) return { ...cached };
 
     const parsed: unknown = JSON.parse(raw);
 
@@ -73,18 +88,20 @@ function read_failures(): Record<string, number> {
 
     return counts;
   } catch {
-    return { ...memory_failures };
+    return { ...cached };
   }
 }
 
-function write_failures(counts: Record<string, number>): void {
-  memory_failures = { ...counts };
+function write_failures(owner: string, counts: Record<string, number>): void {
+  const key = `${FAILURES_STORAGE_KEY}:${owner}`;
+
+  memory_failures = { owner, counts: { ...counts } };
 
   try {
     if (Object.keys(counts).length === 0) {
-      localStorage.removeItem(FAILURES_STORAGE_KEY);
+      localStorage.removeItem(key);
     } else {
-      localStorage.setItem(FAILURES_STORAGE_KEY, JSON.stringify(counts));
+      localStorage.setItem(key, JSON.stringify(counts));
     }
   } catch {
     return;
@@ -92,86 +109,104 @@ function write_failures(counts: Record<string, number>): void {
 }
 
 export function reset_prekey_seal_open_failures(): void {
-  write_failures({});
+  const owner = get_vault_owner_id();
+
+  if (owner) write_failures(owner, {});
 }
 
 async function scan_server_rows(
+  run: Migration,
   seal_key: CryptoKey | null,
 ): Promise<UnopenableRow[] | null> {
   const unopenable: UnopenableRow[] = [];
-  const pq_done = await reseal_server_pq_secrets(seal_key, (key_id) =>
-    unopenable.push({ kind: "pq", key_id }),
-  );
-  const ec_done = await reseal_server_ec_secrets(seal_key, (key_id) =>
-    unopenable.push({ kind: "ec", key_id }),
+  const pq_done = await reseal_server_pq_secrets(
+    seal_key,
+    (key_id) => unopenable.push({ kind: "pq", key_id }),
+    run.current,
   );
 
-  return pq_done && ec_done ? unopenable : null;
+  if (!run.current() || !pq_done) return null;
+  const ec_done = await reseal_server_ec_secrets(
+    seal_key,
+    (key_id) => unopenable.push({ kind: "ec", key_id }),
+    run.current,
+  );
+
+  return run.current() && ec_done ? unopenable : null;
 }
 
-async function drop_row(row: UnopenableRow): Promise<boolean> {
+async function drop_row(run: Migration, row: UnopenableRow): Promise<boolean> {
   return row.kind === "ec"
-    ? drop_server_ec_secret(row.key_id)
-    : drop_server_pq_secret(row.key_id);
+    ? drop_server_ec_secret(row.key_id, run.current)
+    : drop_server_pq_secret(row.key_id, run.current);
 }
 
-async function upload_replacements(rows: UnopenableRow[]): Promise<boolean> {
+async function upload_replacements(
+  run: Migration,
+  rows: UnopenableRow[],
+): Promise<boolean> {
   try {
     if (rows.some((row) => row.kind === "ec")) {
-      const { replenish_ec_one_time_prekeys } = await import(
-        "./ec_prekey_service"
-      );
+      const { replenish_ec_one_time_prekeys } =
+        await import("./ec_prekey_service");
 
+      if (!run.current()) return false;
       await replenish_ec_one_time_prekeys();
     }
 
     if (rows.some((row) => row.kind === "pq")) {
       const { generate_and_upload_prekeys } = await import("./prekey_service");
 
-      if (!(await generate_and_upload_prekeys(true))) return false;
+      if (!run.current() || !(await generate_and_upload_prekeys(true)))
+        return false;
     }
 
-    return true;
+    return run.current();
   } catch {
     return false;
   }
 }
 
-async function replace_rows(rows: UnopenableRow[]): Promise<boolean> {
+async function replace_rows(
+  run: Migration,
+  rows: UnopenableRow[],
+): Promise<boolean> {
   for (const row of rows) {
-    if (!(await drop_row(row))) return false;
+    if (!run.current() || !(await drop_row(run, row))) return false;
   }
 
-  return rows.length === 0 || upload_replacements(rows);
+  return run.current() && (rows.length === 0 || upload_replacements(run, rows));
 }
 
 async function rotate_after_lost_key(
+  run: Migration,
   unopenable: UnopenableRow[],
 ): Promise<CryptoKey | null> {
   const seal_key = await create_prekey_seal_key();
 
-  if (!seal_key) return null;
+  if (!run.current() || !seal_key) return null;
 
-  const settled = await scan_server_rows(seal_key);
+  const settled = await scan_server_rows(run, seal_key);
 
   if (!settled) return null;
 
   const still_unopenable = new Set(settled.map(row_label));
-  const lost = unopenable.filter((row) =>
-    still_unopenable.has(row_label(row)),
-  );
+  const lost = unopenable.filter((row) => still_unopenable.has(row_label(row)));
 
   if (lost.length === 0) return seal_key;
 
-  if (!(await replace_rows(lost))) return null;
+  if (!(await replace_rows(run, lost))) return null;
 
-  if (!(await replace_signed_prekey())) return null;
+  if (!run.current() || !(await replace_signed_prekey())) return null;
 
   return seal_key;
 }
 
-async function settle_unopenable(rows: UnopenableRow[]): Promise<boolean> {
-  const counts = read_failures();
+async function settle_unopenable(
+  run: Migration,
+  rows: UnopenableRow[],
+): Promise<boolean> {
+  const counts = read_failures(run.owner);
   const due: UnopenableRow[] = [];
   const seen = new Set<string>();
 
@@ -188,60 +223,74 @@ async function settle_unopenable(rows: UnopenableRow[]): Promise<boolean> {
     if (!seen.has(label)) delete counts[label];
   }
 
-  write_failures(counts);
+  write_failures(run.owner, counts);
 
   if (due.length === 0) return rows.length === 0;
 
-  if (!(await replace_rows(due))) return false;
+  if (!(await replace_rows(run, due)) || !run.current()) return false;
 
   for (const row of due) delete counts[row_label(row)];
 
-  write_failures(counts);
+  write_failures(run.owner, counts);
 
   return due.length === rows.length;
 }
 
-async function run_migration(): Promise<boolean> {
+async function run_migration(run: Migration): Promise<boolean> {
   if (!has_vault_in_memory()) return false;
 
-  if (!(await prekey_seal_writes_ready())) return true;
+  if (!(await prekey_seal_writes_ready())) return run.current();
+  if (!run.current()) return false;
 
   let seal_key = await load_prekey_seal_key();
 
+  if (!run.current()) return false;
   if (seal_key && legacy_prekey_seals_retired()) return true;
 
   if (!seal_key) {
-    const unopenable = await scan_server_rows(null);
+    const unopenable = await scan_server_rows(run, null);
 
-    if (!unopenable) return false;
+    if (!run.current() || !unopenable) return false;
 
     seal_key =
       unopenable.length > 0
-        ? await rotate_after_lost_key(unopenable)
+        ? await rotate_after_lost_key(run, unopenable)
         : await create_prekey_seal_key();
 
-    if (!seal_key) return false;
+    if (!run.current() || !seal_key) return false;
   }
 
-  const unopenable = await scan_server_rows(seal_key);
+  const unopenable = await scan_server_rows(run, seal_key);
 
-  if (!unopenable) return false;
+  if (!run.current() || !unopenable) return false;
 
-  if (!(await settle_unopenable(unopenable))) return false;
+  if (!(await settle_unopenable(run, unopenable))) return false;
 
-  return retire_legacy_prekey_seals();
+  return run.current() && (await retire_legacy_prekey_seals()) && run.current();
 }
 
 export function migrate_prekey_seals(): Promise<boolean> {
-  if (!in_flight) {
-    in_flight = run_migration()
-      .catch(() => false)
-      .finally(() => {
-        in_flight = null;
-      });
-  }
+  if (in_flight?.run.current()) return in_flight.result;
+  const owner = get_vault_owner_id();
+  const epoch = get_vault_account_epoch();
 
-  return in_flight;
+  if (!owner || !has_vault_in_memory()) return Promise.resolve(false);
+  const run: Migration = {
+    owner,
+    current: () =>
+      epoch === get_vault_account_epoch() &&
+      owner === get_vault_owner_id() &&
+      has_vault_in_memory(),
+  };
+  const result = run_migration(run)
+    .catch(() => false)
+    .finally(() => {
+      if (in_flight?.run === run) in_flight = null;
+    });
+
+  in_flight = { run, result };
+
+  return result;
 }
 
 export function start_prekey_seal_migration(): void {
