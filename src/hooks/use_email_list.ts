@@ -201,6 +201,7 @@ export const LIST_LOAD_DEADLINE_MS = 45_000;
 const SILENT_FETCH_STALE_MS = 30_000;
 
 interface SilentFetchFlight {
+  controller: AbortController;
   key: string;
   page: number;
   started_at: number;
@@ -839,7 +840,7 @@ export function use_email_list(
   const silent_inflight_ref = useRef<SilentFetchFlight | null>(null);
 
   const silent_fetch = useCallback(async (): Promise<void> => {
-    if (!is_mail_view) return;
+    if (!mounted_ref.current || !is_mail_view) return;
     if (!has_passphrase_in_memory()) return;
 
     const inflight = silent_inflight_ref.current;
@@ -855,7 +856,10 @@ export function use_email_list(
       return;
     }
 
+    inflight?.controller.abort();
+    const controller = new AbortController();
     const flight: SilentFetchFlight = {
+      controller,
       key: list_key,
       page: page_ref.current,
       started_at: Date.now(),
@@ -869,7 +873,6 @@ export function use_email_list(
     clear_page_cache();
 
     const start = Date.now();
-    const controller = new AbortController();
     const { signal } = controller;
     const active_page = page_ref.current;
     const windowed = windowed_page_ref.current;
@@ -1202,11 +1205,14 @@ export function use_email_list(
 
   useEffect(() => {
     mounted_ref.current = true;
+    snapshot_token_ref.current++;
 
     return () => {
       mounted_ref.current = false;
+      silent_inflight_ref.current?.controller.abort();
+      silent_inflight_ref.current = null;
     };
-  }, []);
+  }, [user?.id, user?.email]);
 
   const state_view_ref = useRef<string>(list_key);
 
@@ -1459,7 +1465,7 @@ export function use_email_list(
             snapshot_context.signature,
             snapshot_context.format_options,
           ).then((snapshot) => {
-            if (!snapshot) return;
+            if (!snapshot || !mounted_ref.current) return;
             if (snapshot_token_ref.current !== snapshot_token) return;
             if (committed_view_ref.current !== list_key) return;
 

@@ -140,7 +140,11 @@ vi.mock("@/services/category_index", () => ({
 }));
 
 import { use_category_inbox } from "@/hooks/use_category_inbox";
-import { clear_category_row_cache } from "@/hooks/email_list_helpers/row_store";
+import {
+  category_row_cache,
+  claim_category_row_cache,
+  clear_category_row_cache,
+} from "@/hooks/email_list_helpers/row_store";
 
 type Category = Parameters<typeof use_category_inbox>[0];
 
@@ -168,6 +172,31 @@ describe("use_category_inbox stale category commit", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
+
+  it.each(["new@example.org", "a@b.c"])(
+    "discards a delayed page after the cache reopens for %s",
+    async (owner) => {
+      mocks.hang_for.add("primary_1");
+      const root = createRoot(document.createElement("div"));
+
+      function Harness() {
+        use_category_inbox("primary" as Category, 0, true);
+
+        return null;
+      }
+
+      act(() => root.render(createElement(Harness)));
+      await flush();
+      expect(mocks.pending.primary_1).toBeDefined();
+      act(() => root.unmount());
+      clear_category_row_cache();
+      claim_category_row_cache(owner);
+      mocks.pending.primary_1();
+      await flush();
+      expect(category_row_cache.rows.size).toBe(0);
+      expect(category_row_cache.pages.size).toBe(0);
+    },
+  );
 
   it("drops a slow category's rows when the user has already switched back", async () => {
     mocks.hang_for.add("promo_1");

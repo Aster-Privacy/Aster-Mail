@@ -598,7 +598,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
   const unfiltered_total_for_pages = categories.enabled
     ? index_backs_pages
       ? (categories.counts[categories.active_category]?.total ?? 0)
-      : stats_total_for_view || 0
+      : 0
     : is_alias_view && !alias_scoped_by_server
       ? view_filtered_emails.length
       : !email_state.has_initial_load
@@ -651,8 +651,9 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     page_size,
     current_page,
     has_more: email_state.has_more,
-    server_paged:
-      !categories.enabled && (!is_alias_view || alias_scoped_by_server),
+    server_paged: categories.enabled
+      ? !index_backs_pages
+      : !is_alias_view || alias_scoped_by_server,
     page_has_rows:
       email_state.has_initial_load &&
       filtered_emails.some((e) => e.id !== kept_open_id),

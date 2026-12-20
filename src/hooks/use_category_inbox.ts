@@ -31,6 +31,7 @@ import type { BulkActionResult } from "./bulk_action_result";
 import {
   useState,
   useEffect,
+  useLayoutEffect,
   useRef,
   useMemo,
   useCallback,
@@ -122,6 +123,7 @@ import { is_spam_reportable } from "@/lib/utils";
 import {
   assemble_cached_page,
   assemble_known_rows,
+  category_cache_generation,
   category_row_cache,
   claim_category_row_cache,
   fill_pending_rows,
@@ -509,10 +511,12 @@ export function use_category_inbox(
     );
   });
   const [gate_recheck, set_gate_recheck] = useState(0);
-  const scope_key =
-    read_filter === "all"
-      ? active_category
-      : `${active_category}#${read_filter}`;
+  const scope_key = JSON.stringify([
+    user?.id,
+    user?.email,
+    active_category,
+    read_filter,
+  ]);
   const kept_ids_ref = useRef<Set<string>>(new Set());
   const prev_category_ref = useRef(scope_key);
   const committed_category_ref = useRef(scope_key);
@@ -720,8 +724,12 @@ export function use_category_inbox(
     }
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     return () => {
+      abort_ref.current?.abort();
+      abort_ref.current = null;
+      last_signature_ref.current = "";
+      in_flight_key_ref.current = "";
       if (fetch_retry_timer_ref.current) {
         clearTimeout(fetch_retry_timer_ref.current);
         fetch_retry_timer_ref.current = null;
@@ -731,7 +739,7 @@ export function use_category_inbox(
         pending_retry_timer_ref.current = null;
       }
     };
-  }, []);
+  }, [enabled, user?.id, user?.email]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -928,8 +936,10 @@ export function use_category_inbox(
 
       abort_ref.current?.abort();
 
+      const generation = category_cache_generation();
       const request_seq = ++fetch_seq_ref.current;
       const is_superseded = (): boolean =>
+        generation !== category_cache_generation() ||
         request_seq !== fetch_seq_ref.current ||
         committed_category_ref.current !== fetch_category;
 
@@ -1108,7 +1118,12 @@ export function use_category_inbox(
           ? unknown_ids
           : [];
       const show_arrivals = (emails: InboxEmail[]): void => {
-        if (fetch_settled || category_row_cache.owner !== owner) return;
+        if (
+          fetch_settled ||
+          category_row_cache.owner !== owner ||
+          generation !== category_cache_generation()
+        )
+          return;
         fill_missing_rows(row_store.current, to_rows(emails));
         if (controller.signal.aborted || is_superseded()) return;
 
@@ -1150,7 +1165,11 @@ export function use_category_inbox(
         fetch_settled = true;
 
         if (controller.signal.aborted || is_superseded()) {
-          if (request_ok && category_row_cache.owner === owner) {
+          if (
+            request_ok &&
+            generation === category_cache_generation() &&
+            category_row_cache.owner === owner
+          ) {
             fill_missing_rows(row_store.current, to_rows(fetched));
           }
 
@@ -1372,8 +1391,12 @@ export function use_category_inbox(
 
     let cancelled = false;
     const account = user.email;
+    const generation = category_cache_generation();
+    const stale = () =>
+      category_row_cache.owner !== account ||
+      generation !== category_cache_generation();
     const timer = setTimeout(() => {
-      claim_category_row_cache(account);
+      if (stale()) return;
       void (async () => {
         const tabs = get_active_tabs()
           .filter((tab) => tab !== active_category)
@@ -1388,7 +1411,7 @@ export function use_category_inbox(
             if (cancelled) return;
             await wait_ms(PREFETCH_BUSY_WAIT_MS);
           }
-          if (cancelled) return;
+          if (cancelled || stale()) return;
 
           const ids = get_page_ids(tab, 0, batch_size);
 
@@ -1411,8 +1434,7 @@ export function use_category_inbox(
             const { emails: fetched, request_ok } =
               await fetch_mail_by_ids_reconciled(ids, format_options, account);
 
-            if (!request_ok) return;
-            if (category_row_cache.owner !== account) return;
+            if (!request_ok || stale()) return;
 
             const received_only = correct_received_rows(
               fetched.filter(belongs_in_inbox),

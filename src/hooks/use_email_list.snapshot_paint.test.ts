@@ -142,6 +142,7 @@ vi.mock("@capacitor/core", () => ({
   Capacitor: { isNativePlatform: () => false },
 }));
 
+import { use_email_list_events } from "@/hooks/use_email_list_events";
 import { use_email_list } from "@/hooks/use_email_list";
 
 interface SeenState {
@@ -220,9 +221,32 @@ describe("use_email_list snapshot first paint", () => {
     mocks.read_list_snapshot.mockReset();
     mocks.schedule_list_snapshot.mockReset();
     mocks.set_view_cache.mockReset();
+    vi.mocked(use_email_list_events).mockClear();
     mocks.removed_ids.clear();
     mocks.read_list_snapshot.mockResolvedValue(null);
     mocks.fetch_mail_from_api.mockResolvedValue(fetch_ok(SERVER_ROWS));
+  });
+
+  it("cancels silent refresh on account unmount before it can update the cache", async () => {
+    const { root } = render_hook("inbox");
+
+    await settle();
+    const pending = deferred<FetchResult>();
+
+    mocks.fetch_mail_from_api.mockReturnValueOnce(pending.promise);
+    mocks.set_view_cache.mockClear();
+    const options = vi.mocked(use_email_list_events).mock.calls.at(-1)![0];
+    const refresh = options.silent_fetch_ref.current!();
+    const signal = mocks.fetch_mail_from_api.mock.calls.at(
+      -1,
+    )![1] as AbortSignal;
+
+    expect(signal.aborted).toBe(false);
+    act(() => root.unmount());
+    expect(signal.aborted).toBe(true);
+    pending.resolve(fetch_ok([row("old", "late row")]));
+    await refresh;
+    expect(mocks.set_view_cache).not.toHaveBeenCalled();
   });
 
   it("paints the saved rows before the server answers, then revalidates", async () => {
