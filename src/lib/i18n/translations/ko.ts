@@ -282,6 +282,7 @@ export const ko = {
     folders: "폴더",
     add_to_folders: "폴더에 추가",
     more: "더 보기",
+    less: "간략히",
     mail: "메일",
     labels: "라벨",
     no_folders_yet: "아직 폴더가 없습니다",
@@ -10573,6 +10574,9 @@ export const ko = {
     empty_scheduled_subtitle: "나중에 보내도록 예약한 이메일이 여기에 표시됩니다",
     empty_alias_title: "이 별칭의 메일이 아직 없습니다",
     empty_alias_subtitle: "이 별칭으로 받거나 보낸 메일이 여기에 표시됩니다",
+    list_loading: "불러오는 중",
+    list_offline_waiting:
+      "오프라인 상태입니다. 다시 연결되면 메일을 불러옵니다.",
     list_load_failed_title: "메일을 불러오지 못했습니다",
     all_on_page_selected:
       "이 페이지의 모든 {{ count }}개 대화가 선택되었습니다.",

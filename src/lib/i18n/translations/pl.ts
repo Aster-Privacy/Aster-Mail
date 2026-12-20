@@ -245,6 +245,7 @@ export const pl = {
     folders: "Foldery",
     add_to_folders: "Dodaj do folderów",
     more: "Więcej",
+    less: "Mniej",
     mail: "Poczta",
     labels: "Etykiety",
     no_folders_yet: "Brak folderów",
@@ -11257,6 +11258,9 @@ export const pl = {
     empty_scheduled_subtitle: "Tutaj pojawiają się e-maile zaplanowane do późniejszej wysyłki",
     empty_alias_title: "Brak poczty dla tego aliasu",
     empty_alias_subtitle: "Tutaj pojawia się poczta wysłana na ten alias lub z niego",
+    list_loading: "Ładowanie",
+    list_offline_waiting:
+      "Jesteś offline. Poczta załaduje się po ponownym połączeniu.",
     list_load_failed_title: "Nie udało się wczytać poczty",
     all_on_page_selected: "Wybrano wszystkie {{count}} rozmów na tej stronie.",
     all_on_page_selected_one: "Wybrano {{count}} rozmowę na tej stronie.",

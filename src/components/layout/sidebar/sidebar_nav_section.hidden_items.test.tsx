@@ -117,7 +117,9 @@ function render_nav(options: RenderOptions = {}) {
 
 function visible_labels(): string[] {
   return Array.from(
-    container!.querySelectorAll<HTMLButtonElement>("button.sidebar-nav-btn"),
+    container!.querySelectorAll<HTMLButtonElement>(
+      "button.sidebar-nav-btn:not(.sidebar_expand_row)",
+    ),
   ).map((button) => {
     const text = `${button.textContent ?? ""} ${button.getAttribute("aria-label") ?? ""} ${button.getAttribute("data-rail-tip") ?? ""}`;
     const match = ALL_LABELS.find((label) => text.includes(label));
@@ -128,7 +130,9 @@ function visible_labels(): string[] {
 
 function has_more_toggle(): boolean {
   return Array.from(container!.querySelectorAll("button")).some(
-    (button) => button.textContent?.trim() === "common.more",
+    (button) =>
+      button.textContent?.trim() === "common.more" ||
+      button.textContent?.trim() === "common.less",
   );
 }
 

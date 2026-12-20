@@ -128,6 +128,7 @@ export const en: Translations = {
     folders: "Folders",
     add_to_folders: "Add to folders",
     more: "More",
+    less: "Less",
     mail: "Mail",
     labels: "Labels",
     no_folders_yet: "No folders yet",
@@ -10482,6 +10483,9 @@ export const en: Translations = {
     empty_scheduled_subtitle: "Messages you schedule to send later appear here",
     empty_alias_title: "No messages for this alias",
     empty_alias_subtitle: "Messages sent to or from this alias appear here",
+    list_loading: "Loading",
+    list_offline_waiting:
+      "You're offline. Your mail loads when you reconnect.",
     list_load_failed_title: "Your mail didn't load",
     empty_folder_title: "This folder is empty",
     empty_folder_subtitle: "Messages you move to this folder appear here",

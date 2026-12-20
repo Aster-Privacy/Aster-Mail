@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { use_held_view } from "@/components/email/inbox/held_view_context";
+import { route_for_view } from "@/components/email/inbox/view_route";
 import type { SearchResultItem } from "@/hooks/use_search";
 import type { FormatOptions } from "@/utils/date_format";
 
@@ -122,13 +124,15 @@ export function SearchBar({
 }: SearchBarProps) {
   const { t } = use_i18n();
   const location = useLocation();
-  const scope_view = search_view_for_path(location.pathname);
+  const held_view = use_held_view();
+  const scope_path = held_view ? route_for_view(held_view).split("?")[0] : location.pathname;
+  const scope_view = search_view_for_path(scope_path);
   const scope_label_key = search_placeholder_label_key(scope_view);
   const { state: folders_state } = use_folders();
   const { state: tags_state } = use_tags();
   const list_scope = useMemo(
-    () => search_list_scope_for_path(location.pathname),
-    [location.pathname],
+    () => search_list_scope_for_path(scope_path),
+    [scope_path],
   );
   const list_scope_name = useMemo(
     () =>

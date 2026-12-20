@@ -258,6 +258,7 @@ export const zh_CN = {
     folders: "文件夹",
     add_to_folders: "添加到文件夹",
     more: "更多",
+    less: "收起",
     mail: "邮件",
     labels: "标签",
     no_folders_yet: "暂无文件夹",
@@ -9857,6 +9858,9 @@ export const zh_CN = {
     empty_scheduled_subtitle: "你安排稍后发送的邮件会显示在这里",
     empty_alias_title: "此别名还没有邮件",
     empty_alias_subtitle: "发往此别名或从此别名发出的邮件会显示在这里",
+    list_loading: "加载中",
+    list_offline_waiting:
+      "您已离线。重新联网后会加载您的邮件。",
     list_load_failed_title: "你的邮件未能加载",
     next_month_snooze: "下个月",
     filter_yesterday: "昨天",

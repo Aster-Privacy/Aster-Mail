@@ -1322,6 +1322,7 @@ export interface CommonTranslations {
   folders: string;
   add_to_folders: string;
   more: string;
+  less: string;
   mail: string;
   labels: string;
   no_folders_yet: string;
@@ -9884,6 +9885,8 @@ export interface MailTranslations {
   empty_scheduled_subtitle: string;
   empty_alias_title: string;
   empty_alias_subtitle: string;
+  list_loading: string;
+  list_offline_waiting: string;
   list_load_failed_title: string;
   empty_folder_title: string;
   empty_folder_subtitle: string;

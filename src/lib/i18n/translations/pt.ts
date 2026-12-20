@@ -232,6 +232,7 @@ export const pt = {
     folders: "Pastas",
     add_to_folders: "Adicionar a pastas",
     more: "Mais",
+    less: "Menos",
     mail: "E-mail",
     labels: "Etiquetas",
     no_folders_yet: "Nenhuma pasta ainda",
@@ -11071,6 +11072,9 @@ export const pt = {
     empty_scheduled_subtitle: "Os e-mails que agendar para mais tarde aparecem aqui",
     empty_alias_title: "Ainda não há e-mails para este alias",
     empty_alias_subtitle: "Os e-mails enviados para ou a partir deste alias aparecem aqui",
+    list_loading: "A carregar",
+    list_offline_waiting:
+      "Está offline. O seu correio é carregado quando voltar a ligar-se.",
     list_load_failed_title: "O seu e-mail não carregou",
     block_sender_spam_warning:
       "Os novos e-mails deste remetente vão para o Spam. Pode desbloqueá-lo mais tarde na sua lista de bloqueios.",

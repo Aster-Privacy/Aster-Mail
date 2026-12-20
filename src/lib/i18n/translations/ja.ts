@@ -284,6 +284,7 @@ export const ja = {
     folders: "フォルダ",
     add_to_folders: "フォルダに追加",
     more: "その他",
+    less: "表示を減らす",
     mail: "メール",
     labels: "ラベル",
     no_folders_yet: "フォルダはまだありません",
@@ -10738,6 +10739,9 @@ export const ja = {
     empty_scheduled_subtitle: "後で送信するよう予約したメールがここに表示されます",
     empty_alias_title: "このエイリアスのメールはまだありません",
     empty_alias_subtitle: "このエイリアス宛て、またはこのエイリアスから送信したメールがここに表示されます",
+    list_loading: "読み込み中",
+    list_offline_waiting:
+      "オフラインです。再接続するとメールが読み込まれます。",
     list_load_failed_title: "メールを読み込めませんでした",
     all_on_page_selected:
       "このページの {{ count }} 件の会話がすべて選択されています。",

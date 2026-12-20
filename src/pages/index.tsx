@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { HeldViewContext } from "@/components/email/inbox/held_view_context";
 import type { SettingsSection } from "@/components/settings/settings_content";
 import type { ComponentProps } from "react";
 
@@ -47,7 +48,6 @@ import { EmailInbox } from "@/components/email/email_inbox";
 import { SenderDetailHeader } from "@/components/subscriptions/sender_detail_header";
 import { UpgradeGate } from "@/components/common/upgrade_gate";
 import { use_i18n } from "@/lib/i18n/context";
-import { use_committed_view } from "@/hooks/use_committed_view";
 import { set_pending_settings_anchor } from "@/lib/settings_anchor";
 import { read_settings_navigation } from "@/lib/settings_links";
 import { QuickSettingsPanel } from "@/components/settings/quick_settings_panel";
@@ -204,7 +204,6 @@ function open_payment_methods_from_banner(): void {
 
 export default function IndexPage() {
   const state = use_index_page_state();
-  const committed_view = use_committed_view(state.current_view);
   const { t } = use_i18n();
   const payment_past_due = use_payment_past_due();
   const has_billing_banner =
@@ -456,7 +455,10 @@ export default function IndexPage() {
     open_draft: (draft) => state_ref.current.open_compose_instance(draft),
   });
 
+  const [held_view, set_held_view] = useState<string | null>(null);
+
   return (
+    <HeldViewContext.Provider value={held_view}>
     <RailPanelsProvider>
       <a
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--accent-color)] focus:text-[var(--accent-fg,#ffffff)] focus:shadow-lg"
@@ -661,6 +663,7 @@ export default function IndexPage() {
                       </div>
                     ) : (
                       <EmailInbox
+                        on_held_view_change={set_held_view}
                         key={state.current_account_id}
                         active_email_id={
                           state.popup_email_id ?? state.split_email_id
@@ -668,7 +671,7 @@ export default function IndexPage() {
                         can_go_next={state.can_go_next}
                         can_go_prev={state.can_go_prev}
                         current_email_index={state.current_email_index}
-                        current_view={committed_view}
+                        current_view={state.current_view}
                         focused_email_id={state.focused_email_id}
                         on_auto_advance={state.handle_auto_advance}
                         on_compose={state.open_compose}
@@ -936,5 +939,6 @@ export default function IndexPage() {
         </Suspense>
       )}
     </RailPanelsProvider>
+    </HeldViewContext.Provider>
   );
 }

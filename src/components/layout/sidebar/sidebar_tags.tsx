@@ -35,12 +35,14 @@ import {
   TagIcon,
 } from "@heroicons/react/24/outline";
 import {
-  SidebarMoreToggle,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
-  SidebarSectionToggle,
   SidebarTagRow,
 } from "@aster/ui";
+import {
+  SidebarExpandRow,
+  SidebarSectionHeading,
+} from "@/components/layout/sidebar/sidebar_section_controls";
 
 import {
   is_email_drag,
@@ -251,7 +253,7 @@ export const SidebarTags = memo(function SidebarTags({
   return (
     <>
       {!hide_empty_section && (
-        <SidebarSectionToggle
+        <SidebarSectionHeading
           is_collapsed={is_collapsed}
           label={t("common.labels")}
           on_toggle={on_toggle_section ?? (() => {})}
@@ -451,9 +453,8 @@ export const SidebarTags = memo(function SidebarTags({
             );
           })}
         {has_more && !is_collapsed && !section_collapsed && (
-          <SidebarMoreToggle
+          <SidebarExpandRow
             expanded={labels_expanded}
-            hidden_count={hidden_count}
             less_label={t("common.show_less")}
             more_label={t("common.more_labels", { count: hidden_count })}
             on_toggle={() => set_labels_expanded(!labels_expanded)}

@@ -249,6 +249,7 @@ export const fr = {
     folders: "Dossiers",
     add_to_folders: "Ajouter aux dossiers",
     more: "Plus",
+    less: "Moins",
     mail: "Courrier",
     labels: "Libellés",
     no_folders_yet: "Aucun dossier pour le moment",
@@ -11135,6 +11136,9 @@ export const fr = {
     empty_scheduled_subtitle: "Les e-mails que vous programmez pour plus tard apparaissent ici",
     empty_alias_title: "Aucun e-mail pour cet alias",
     empty_alias_subtitle: "Les e-mails envoyés à cet alias ou depuis celui-ci apparaissent ici",
+    list_loading: "Chargement",
+    list_offline_waiting:
+      "Vous êtes hors ligne. Vos e-mails se chargeront dès que vous serez reconnecté.",
     list_load_failed_title: "Vos e-mails ne se sont pas chargés",
     block_sender_spam_warning:
       "Les nouveaux e-mails de cet expéditeur vont dans les indésirables. Vous pouvez les débloquer plus tard depuis votre liste de blocage.",

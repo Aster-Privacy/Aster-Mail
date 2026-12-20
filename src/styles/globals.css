@@ -7230,6 +7230,151 @@ html:root
   letter-spacing: 0.04em;
 }
 
+[data-sidebar-root][data-collapsed="false"]
+  .sidebar-nav-btn
+  > div.rounded-full:first-child {
+  margin-inline: 4px;
+}
+
+[data-sidebar-root][data-collapsed="false"]
+  .sidebar-nav-btn
+  > div.relative:has(> svg) {
+  margin-inline: 1px;
+}
+
+[data-sidebar-root] .sidebar-nav-btn > svg[data-folder-muted] {
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 2px;
+  opacity: 0.55;
+}
+
+[data-sidebar-root] .sidebar_section_heading {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  margin-top: 16px;
+  margin-bottom: 2px;
+}
+
+[data-sidebar-root] .sidebar_section_heading_btn {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+  text-align: start;
+}
+
+[data-sidebar-root] .sidebar_section_heading_chevron {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  stroke-width: 2;
+  transition:
+    transform 0.15s ease-out,
+    opacity 0.15s ease-out;
+}
+
+[data-sidebar-root]
+  [data-section-open="true"]
+  .sidebar_section_heading_chevron {
+  transform: rotate(90deg);
+  opacity: 0;
+}
+
+[data-sidebar-root]
+  [data-section-open="true"]
+  .sidebar_section_heading_btn:focus-visible
+  .sidebar_section_heading_chevron {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  [data-sidebar-root] .sidebar_section_heading_btn:hover {
+    color: var(--text-secondary);
+  }
+
+  [data-sidebar-root]
+    [data-section-open="true"]:hover
+    .sidebar_section_heading_chevron {
+    opacity: 1;
+  }
+}
+
+[data-sidebar-root] .sidebar_section_heading_actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  margin-inline-end: 6px;
+}
+
+[data-sidebar-root] .sidebar_section_heading_actions > button {
+  color: var(--icon-muted);
+}
+
+@media (hover: hover) {
+  [data-sidebar-root] .sidebar_section_heading_actions > button:hover {
+    color: var(--text-secondary);
+  }
+}
+
+[data-sidebar-root] [data-sidebar-list] {
+  padding-bottom: 12px;
+}
+
+[data-sidebar-root] [data-sidebar-footer]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 12px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--sidebar-bg));
+}
+
+[data-sidebar-root] .sidebar_footer {
+  padding-top: 8px;
+  background-image: linear-gradient(
+    var(--border-secondary),
+    var(--border-secondary)
+  );
+  background-position: top center;
+  background-repeat: no-repeat;
+  background-size: calc(100% - 20px) 1px;
+}
+
+[data-sidebar-root] .sidebar_footer_row {
+  color: var(--text-secondary);
+}
+
+html[data-input-modality="keyboard"]
+  [data-sidebar-root]
+  :is(button, a, [role="button"]):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px
+    color-mix(in srgb, var(--accent-color, #3b6aef) 75%, transparent);
+  transition: box-shadow 0.12s ease-out;
+}
+
+@media (forced-colors: active) {
+  html[data-input-modality="keyboard"]
+    [data-sidebar-root]
+    :is(button, a, [role="button"]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
 .app_rail_column .app_rail_btn {
   width: 40px;
   height: 40px;

@@ -229,6 +229,7 @@ export const ar = {
     folders: "المجلدات",
     add_to_folders: "إضافة إلى المجلدات",
     more: "المزيد",
+    less: "أقل",
     mail: "البريد",
     labels: "التصنيفات",
     no_folders_yet: "لا توجد مجلدات بعد",
@@ -10826,6 +10827,9 @@ export const ar = {
     empty_scheduled_subtitle: "تظهر هنا الرسائل التي تجدول إرسالها لاحقًا",
     empty_alias_title: "لا يوجد بريد لهذا الاسم المستعار بعد",
     empty_alias_subtitle: "يظهر هنا البريد المرسل إلى هذا الاسم المستعار أو منه",
+    list_loading: "جارٍ التحميل",
+    list_offline_waiting:
+      "أنت غير متصل. يُحمَّل بريدك عند عودة الاتصال.",
     list_load_failed_title: "لم يتم تحميل بريدك",
     all_on_page_selected: "تم تحديد جميع {{ count }} محادثات في هذه الصفحة.",
     all_on_page_selected_one: "تم تحديد {{ count }} محادثة في هذه الصفحة.",

@@ -6828,6 +6828,7 @@ export const id: Translations = {
     folders: "Folder",
     add_to_folders: "Tambahkan ke folder",
     more: "Lainnya",
+    less: "Lebih sedikit",
     mail: "Email",
     labels: "Label",
     no_folders_yet: "Belum ada folder",
@@ -9992,6 +9993,9 @@ export const id: Translations = {
     empty_alias_title: "Tidak ada pesan untuk alias ini",
     empty_alias_subtitle:
       "Pesan yang dikirim ke atau dari alias ini akan muncul di sini",
+    list_loading: "Memuat",
+    list_offline_waiting:
+      "Anda sedang offline. Email Anda akan dimuat setelah koneksi tersambung kembali.",
     list_load_failed_title: "Email Anda tidak dapat dimuat",
     empty_folder_title: "Folder ini kosong",
     empty_folder_subtitle:

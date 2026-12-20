@@ -126,6 +126,7 @@ export const hi = {
     folders: "फ़ोल्डर",
     add_to_folders: "फ़ोल्डर में जोड़ें",
     more: "और",
+    less: "कम",
     mail: "मेल",
     labels: "लेबल",
     no_folders_yet: "अभी कोई फ़ोल्डर नहीं",
@@ -10538,6 +10539,9 @@ export const hi = {
     empty_scheduled_subtitle: "बाद में भेजने के लिए शेड्यूल किए गए ईमेल यहां दिखते हैं",
     empty_alias_title: "इस उपनाम के लिए अभी कोई मेल नहीं है",
     empty_alias_subtitle: "इस उपनाम पर आए या इससे भेजे गए मेल यहां दिखते हैं",
+    list_loading: "लोड हो रहा है",
+    list_offline_waiting:
+      "आप ऑफ़लाइन हैं। दोबारा कनेक्ट होने पर आपकी मेल लोड हो जाती है।",
     list_load_failed_title: "आपका मेल लोड नहीं हुआ",
     empty_folder_title: "यह फ़ोल्डर खाली है",
     empty_folder_subtitle: "ईमेल व्यवस्थित करने के लिए उन्हें यहां ले जाएं",
