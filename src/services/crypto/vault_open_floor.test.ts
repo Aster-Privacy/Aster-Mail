@@ -86,6 +86,7 @@ afterEach(() => {
 
 describe("own vault open floor", () => {
   it("opens an unbound vault while the switch is off", async () => {
+    vi.stubEnv("VITE_ENFORCE_VAULT_OPEN_FLOOR", "0");
     const sealed = await seal(false, "legacy");
 
     vi.stubEnv("VITE_FORMAT_REFUSAL_VAULT_UNBOUND", "always");
@@ -180,6 +181,7 @@ describe("own vault open floor", () => {
   }, 30_000);
 
   it("opens the older key strength while the switch is off", async () => {
+    vi.stubEnv("VITE_ENFORCE_VAULT_OPEN_FLOOR", "0");
     const sealed = await seal(true, "weak");
 
     reset_level2_state();
@@ -289,7 +291,7 @@ describe("own vault open floor across sign-ins", () => {
       "recovered",
     );
 
-    vi.stubEnv("VITE_ENFORCE_VAULT_OPEN_FLOOR", "true");
+    vi.stubEnv("VITE_ENFORCE_VAULT_OPEN_FLOOR", undefined);
     await sign_in(strong, "user-a");
     new_tab();
 
@@ -432,6 +434,7 @@ describe("own vault open floor across sign-ins", () => {
   }, 60_000);
 
   it("stores nothing and refuses nothing with the switch off", async () => {
+    vi.stubEnv("VITE_ENFORCE_VAULT_OPEN_FLOOR", "false");
     const strong = await seal_at(true, VAULT_KDF_ITERATIONS_LEVEL2, "strong");
     const weak = await seal_at(false, VAULT_KDF_ITERATIONS_LEGACY, "weak");
     const set_item = vi.spyOn(Storage.prototype, "setItem");

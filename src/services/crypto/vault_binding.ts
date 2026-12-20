@@ -159,14 +159,10 @@ export function vault_write_binds(own_vault: boolean): boolean {
   return vault_open_floor_enabled() && owner_holds_bound_floor();
 }
 
-function env_flag(name: string): boolean {
-  const raw = (import.meta.env as Record<string, unknown>)[name];
-
-  return raw === "1" || raw === "true";
-}
-
 export function vault_open_floor_enabled(): boolean {
-  return env_flag("VITE_ENFORCE_VAULT_OPEN_FLOOR");
+  const raw = import.meta.env.VITE_ENFORCE_VAULT_OPEN_FLOOR;
+
+  return raw !== "0" && raw !== "false";
 }
 
 export function own_vault_open_refuses_unbound(): boolean {
