@@ -34,6 +34,8 @@ import {
 
 const USER_ID = "user-recovered-totp";
 
+let served_generation = 40;
+
 function at(generation: number): EncryptedVault {
   return {
     identity_key: "identity-a",
@@ -129,7 +131,7 @@ vi.mock("@/provider", () => ({
 }));
 
 vi.mock("@/services/crypto/key_manager", () => ({
-  decrypt_vault: vi.fn(async () => at(25)),
+  decrypt_vault: vi.fn(async () => at(served_generation)),
 }));
 
 vi.mock("@/services/api/auth", () => ({
@@ -222,6 +224,7 @@ async function finish_totp(marker: number | undefined): Promise<void> {
 
 describe("mobile two-step sign-in after a recovery on another app", () => {
   beforeEach(() => {
+    served_generation = 40;
     thrown.length = 0;
     page = null;
     navigate_mock.mockClear();
@@ -254,7 +257,7 @@ describe("mobile two-step sign-in after a recovery on another app", () => {
 
     expect(login_mock).toHaveBeenCalledTimes(1);
     expect(thrown).toEqual([]);
-    expect(read_vault_generation_pin(USER_ID)).toBe(25);
+    expect(read_vault_generation_pin(USER_ID)).toBe(40);
     expect(navigate_mock).toHaveBeenCalledWith("/");
     await vi.waitFor(() =>
       expect(emit_auth_ready_mock).toHaveBeenCalledTimes(1),
@@ -268,7 +271,7 @@ describe("mobile two-step sign-in after a recovery on another app", () => {
 
     expect(add_account_mock).toHaveBeenCalledTimes(1);
     expect(thrown).toEqual([]);
-    expect(read_vault_generation_pin(USER_ID)).toBe(25);
+    expect(read_vault_generation_pin(USER_ID)).toBe(40);
     expect(navigate_mock).toHaveBeenCalledWith("/");
     await vi.waitFor(() =>
       expect(emit_auth_ready_mock).toHaveBeenCalledTimes(1),
@@ -276,6 +279,7 @@ describe("mobile two-step sign-in after a recovery on another app", () => {
   });
 
   it("still refuses the older vault when the server reports no recovery", async () => {
+    served_generation = 25;
     await finish_totp(undefined);
 
     expect(thrown).toHaveLength(1);

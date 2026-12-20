@@ -21,6 +21,7 @@
 import { import_passphrase_material } from "@/services/crypto/session_secret";
 import { zero_uint8_array } from "./secure_memory";
 import { array_to_base64, base64_to_array } from "./base64";
+import { IdentityKeyMissingError, is_usable_identity_key } from "./identity_key_required";
 import { HASH_ALG } from "./key_manager_core";
 import { is_known_login_salt } from "./auth_salt_guard";
 import { MAIL_METADATA_CONTEXT } from "./constants";
@@ -352,6 +353,8 @@ export async function decrypt_envelope_with_identity_key<T>(
   finalize: (plaintext: ArrayBuffer) => T,
   options?: MailKeyOptions,
 ): Promise<T | null> {
+  if (!is_usable_identity_key(identity_key)) return null;
+
   const finish = (decrypted: ArrayBuffer): T | null => {
     try {
       return finalize(decrypted);
@@ -416,6 +419,8 @@ export async function encrypt_envelope_with_identity_key(
   encrypted: string;
   nonce: string;
 }> {
+  if (!is_usable_identity_key(identity_key)) throw new IdentityKeyMissingError();
+
   const version = ENVELOPE_KEY_VERSIONS[1];
   const key_hash = await crypto.subtle.digest(
     HASH_ALG,

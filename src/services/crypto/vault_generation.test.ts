@@ -23,7 +23,10 @@ import type { EncryptedVault } from "./key_manager_core";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
+  accept_recovered_vault,
   apply_generation_markers,
+  rebaseline_recovery_seen,
+  server_reports_new_recovery,
   confirm_vault_owner,
   is_rolled_back_vault,
   pin_vault_generation,
@@ -49,6 +52,16 @@ afterEach(() => {
 });
 
 describe("vault generation pin", () => {
+  it("keeps the local generation and retirement history through a recovery hint", () => {
+    pin_vault_generation(USER_ID, at(7));
+    expect(accept_recovered_vault(USER_ID, at(7), 2)).toBe(false);
+    expect(accept_recovered_vault(USER_ID, at(3), 8)).toBe(false);
+    expect(read_vault_generation_pin(USER_ID)).toBe(7);
+    expect(is_rolled_back_vault(USER_ID, at(3))).toBe(true);
+    rebaseline_recovery_seen(USER_ID, 1);
+    expect(server_reports_new_recovery(USER_ID, 2)).toBe(false);
+  });
+
   it("never lowers the pin when an older vault is stored", () => {
     pin_vault_generation(USER_ID, at(7));
     pin_vault_generation(USER_ID, at(3));
@@ -121,7 +134,7 @@ describe("vault generation pin", () => {
 
     confirm_vault_owner(USER_ID, reset);
 
-    expect(read_vault_generation_pin(USER_ID)).toBe(0);
+    expect(read_vault_generation_pin(USER_ID)).toBe(4);
     expect(is_rolled_back_vault(USER_ID, at(undefined, "identity-a"))).toBe(
       true,
     );

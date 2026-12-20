@@ -26,7 +26,6 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 
 import { encrypted_has, encrypted_set } from "./encrypted_storage";
 
-const master = {} as CryptoKey;
 
 function current_connection(): IDBDatabase {
   const requests = vi.mocked(indexedDB.open).mock.results;
@@ -36,7 +35,7 @@ function current_connection(): IDBDatabase {
 
 describe("encrypted storage connection release", () => {
   it("closes its connection when another tab deletes the database", async () => {
-    await encrypted_set("held", { value: 1 }, master);
+    await encrypted_set("held", { value: 1 });
 
     const connection = current_connection();
     const close = vi.mocked(connection.close);
@@ -53,7 +52,7 @@ describe("encrypted storage connection release", () => {
 
     expect(close).toHaveBeenCalledTimes(1);
 
-    await encrypted_set("after", { value: 2 }, master);
+    await encrypted_set("after", { value: 2 });
 
     expect(vi.mocked(indexedDB.open).mock.calls.length).toBe(opens_before + 1);
     expect(await encrypted_has("after")).toBe(true);

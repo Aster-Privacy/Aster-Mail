@@ -155,15 +155,14 @@ describe("vault rollback check at unlock", () => {
 });
 
 describe("vault unlock after a reset on another device", () => {
-  it("opens the reset vault once and records the reported count", async () => {
+  it("refuses a lower generation despite repeated recovery reports", async () => {
     pin_vault_generation(USER_ID, vault_at(7));
     decrypt_spy.mockResolvedValue(vault_at(3));
 
     await expect(
       decrypt_vault_with_lock("sealed", "nonce", "passphrase", USER_ID, 2),
-    ).resolves.toEqual(vault_at(3));
-
-    pin_vault_generation(USER_ID, vault_at(7));
+    ).rejects.toThrow("vault_rolled_back");
+    expect(store_spy).not.toHaveBeenCalled();
 
     await expect(
       decrypt_vault_with_lock("sealed", "nonce", "passphrase", USER_ID, 2),

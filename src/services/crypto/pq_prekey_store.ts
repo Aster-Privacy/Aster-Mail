@@ -89,10 +89,9 @@ async function ensure_missing_cache_loaded(uid: string | null): Promise<void> {
     missing_cache.clear();
 
     try {
-      const storage_key = await get_storage_key();
+      await get_storage_key();
       const stored = await encrypted_get<Record<string, number>>(
         missing_storage_key(uid),
-        storage_key,
       );
 
       if (stored) {
@@ -121,7 +120,7 @@ function persist_missing_cache(uid: string | null): void {
 
     void (async () => {
       try {
-        const storage_key = await get_storage_key();
+        await get_storage_key();
         const now = Date.now();
         const snapshot: Record<string, number> = {};
 
@@ -132,7 +131,7 @@ function persist_missing_cache(uid: string | null): void {
         if (Object.keys(snapshot).length === 0) {
           await encrypted_delete(missing_storage_key(uid));
         } else {
-          await encrypted_set(missing_storage_key(uid), snapshot, storage_key);
+          await encrypted_set(missing_storage_key(uid), snapshot);
         }
       } catch {
         /* best-effort */
@@ -232,16 +231,16 @@ function index_key(uid: string | null): string {
 }
 
 async function read_index(
-  storage_key: CryptoKey,
+  _storage_key: CryptoKey,
   uid: string | null,
 ): Promise<number[]> {
   const namespaced =
-    (await encrypted_get<number[]>(index_key(uid), storage_key)) || [];
+    (await encrypted_get<number[]>(index_key(uid))) || [];
 
   if (namespaced.length > 0 || !uid) return namespaced;
 
   return (
-    (await encrypted_get<number[]>(PQ_PREKEY_INDEX_KEY, storage_key)) || []
+    (await encrypted_get<number[]>(PQ_PREKEY_INDEX_KEY)) || []
   );
 }
 
@@ -256,7 +255,7 @@ async function update_index(
   if (next.length === 0) {
     await encrypted_delete(index_key(uid));
   } else {
-    await encrypted_set(index_key(uid), next, storage_key);
+    await encrypted_set(index_key(uid), next);
   }
 }
 
@@ -446,7 +445,7 @@ export async function save_pq_secret(
     secret_key_b64: array_to_base64(secret),
   };
 
-  await encrypted_set(record_key(uid, key_id), record, storage_key);
+  await encrypted_set(record_key(uid, key_id), record);
   clear_pq_secret_missing(record_key(uid, key_id), uid);
 
   await update_index(storage_key, uid, (current) => {
@@ -474,7 +473,7 @@ export async function save_pq_secrets_bulk(
       secret_key_b64: array_to_base64(secret),
     };
 
-    await encrypted_set(record_key(uid, key_id), record, storage_key);
+    await encrypted_set(record_key(uid, key_id), record);
     clear_pq_secret_missing(record_key(uid, key_id), uid);
 
     await update_index(storage_key, uid, (current) => {
@@ -497,7 +496,7 @@ export async function load_pq_secret(
 
   try {
     const storage_key = await get_storage_key();
-    const record = await encrypted_get<StoredPqSecret>(rk, storage_key);
+    const record = await encrypted_get<StoredPqSecret>(rk);
 
     if (record) {
       clear_pq_secret_missing(rk, uid);
@@ -508,12 +507,11 @@ export async function load_pq_secret(
     if (uid) {
       const legacy = await encrypted_get<StoredPqSecret>(
         legacy_record_key(key_id),
-        storage_key,
       );
 
       if (legacy) {
         try {
-          await encrypted_set(rk, legacy, storage_key);
+          await encrypted_set(rk, legacy);
           await update_index(storage_key, uid, (current) =>
             current.includes(key_id) ? current : [...current, key_id],
           );
@@ -560,7 +558,7 @@ export async function load_pq_secret(
           secret_key_b64: array_to_base64(remote),
         };
 
-        await encrypted_set(rk, record, storage_key);
+        await encrypted_set(rk, record);
         await update_index(storage_key, uid, (current) =>
           current.includes(key_id) ? current : [...current, key_id],
         );
@@ -852,23 +850,23 @@ export async function reseal_server_pq_secrets(
 }
 
 async function read_upload_state(
-  storage_key: CryptoKey,
+  _storage_key: CryptoKey,
   uid: string | null,
 ): Promise<unknown> {
   try {
-    return await encrypted_get<unknown>(upload_state_key(uid), storage_key);
+    return await encrypted_get<unknown>(upload_state_key(uid));
   } catch {
     return null;
   }
 }
 
 async function write_upload_state(
-  storage_key: CryptoKey,
+  _storage_key: CryptoKey,
   uid: string | null,
   state: PqUploadState,
 ): Promise<void> {
   try {
-    await encrypted_set(upload_state_key(uid), state, storage_key);
+    await encrypted_set(upload_state_key(uid), state);
   } catch {
     /* best-effort */
   }
@@ -939,13 +937,11 @@ export async function backfill_pq_secrets_to_server(): Promise<void> {
     for (const key_id of ids) {
       let record = await encrypted_get<StoredPqSecret>(
         record_key(uid, key_id),
-        storage_key,
       );
 
       if (!record && uid) {
         record = await encrypted_get<StoredPqSecret>(
           legacy_record_key(key_id),
-          storage_key,
         );
       }
 

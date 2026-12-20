@@ -48,6 +48,7 @@ import {
 } from "./step_helpers";
 import { zero_uint8_array } from "../secure_memory";
 
+import { parse_contact_payload } from "@/services/api/contact_payload";
 import { parse_group_payload } from "@/services/api/contacts";
 import { normalize_email } from "@/services/api/sender_utils";
 
@@ -129,20 +130,17 @@ async function build_contact_item(
   }
 
   try {
-    const record = parse_json_object(sealed.plaintext);
+    let record;
 
-    if (!record) {
+    try {
+      record = parse_contact_payload(decode_text(sealed.plaintext));
+    } catch {
       counts.unreadable += 1;
 
       return null;
     }
 
-    const emails = Array.isArray(record.emails)
-      ? record.emails.filter((email): email is string => typeof email === "string")
-      : [];
-    const first_name = String(record.first_name ?? "");
-    const last_name = String(record.last_name ?? "");
-    const company = text_field(record, "company");
+    const { emails, first_name, last_name, company } = record;
     const resealed = await seal_under_new(keys, sealed.plaintext);
     const contact_token = await sign_under_new(
       keys,

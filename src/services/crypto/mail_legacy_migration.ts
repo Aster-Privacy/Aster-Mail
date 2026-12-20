@@ -56,6 +56,7 @@ import {
   wipe_envelope_v2_keys,
 } from "./envelope_v2";
 import { MAIL_METADATA_CONTEXT } from "./constants";
+import { is_usable_identity_key } from "./identity_key_required";
 import { vault_identity_key_materials } from "./identity_key_materials";
 import { decrypt_legacy_ios_mail_envelope } from "./legacy_ios_envelope";
 import {
@@ -299,6 +300,8 @@ async function open_identity_envelope(
   options: MailKeyOptions,
 ): Promise<string | null> {
   for (const identity_key of identity_keys) {
+    if (!is_usable_identity_key(identity_key)) continue;
+
     const text = await decrypt_envelope_with_identity_key(
       identity_key,
       bytes,
@@ -409,6 +412,8 @@ export async function open_resealed_text(
       wipe_envelope_v2_keys(keys);
     }
   }
+
+  if (!is_usable_identity_key(vault.identity_key)) return null;
 
   return decrypt_envelope_with_identity_key(
     vault.identity_key,

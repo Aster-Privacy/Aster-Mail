@@ -218,9 +218,9 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
 
   async function read_stored(scope: string): Promise<unknown> {
     try {
+      await get_storage_key();
       const stored = await encrypted_get<unknown>(
         scope,
-        await get_storage_key(),
       );
 
       if (stored === null && (await encrypted_has(scope))) {
@@ -272,7 +272,8 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
     extras: PrekeyLogExtras,
   ): Promise<void> {
     memory.set(extras_key(scope), extras);
-    await encrypted_set(extras_key(scope), extras, await get_storage_key());
+    await get_storage_key();
+    await encrypted_set(extras_key(scope), extras);
   }
 
   async function update_pending(
@@ -333,7 +334,8 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
         });
       }
 
-      await encrypted_set(scope, next, await get_storage_key());
+      await get_storage_key();
+      await encrypted_set(scope, next);
     },
     async defer_delete(key_id) {
       await update_pending((pending) =>

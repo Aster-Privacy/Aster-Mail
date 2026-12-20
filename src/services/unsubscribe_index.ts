@@ -84,7 +84,7 @@ export async function load_unsubscribe_facts(): Promise<UnsubscribeFacts> {
       return new Map();
     }
 
-    const stored = await encrypted_get<StoredIndex>(target.record, target.key);
+    const stored = await encrypted_get<StoredIndex>(target.record);
 
     if (!stored || stored.version !== INDEX_VERSION) {
       return new Map();
@@ -111,7 +111,6 @@ export async function save_unsubscribe_facts(
     await encrypted_set(
       target.record,
       { version: INDEX_VERSION, entries } satisfies StoredIndex,
-      target.key,
     );
   } catch {
     return;

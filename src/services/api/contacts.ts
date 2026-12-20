@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { parse_contact_payload } from "./contact_payload";
 import type {
   Contact,
   ContactFormData,
@@ -401,18 +402,7 @@ export async function decrypt_contact_data(
   const nonce = base64_to_array(data_nonce);
   const decrypted = await decrypt_aes_gcm_with_fallback(key, ciphertext, nonce);
   const decoder = new TextDecoder();
-  const parsed = JSON.parse(decoder.decode(decrypted), (key, value) => {
-    if (key === "__proto__" || key === "constructor" || key === "prototype") {
-      return undefined;
-    }
-
-    return value;
-  });
-
-  delete parsed._version;
-  delete parsed._encrypted_at;
-
-  return parsed as ContactFormData;
+  return parse_contact_payload(decoder.decode(decrypted));
 }
 
 function collect_extra_fields(

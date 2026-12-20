@@ -60,7 +60,6 @@ vi.mock("@/services/crypto/legacy_keks", () => ({
 
 import { encrypted_get, encrypted_set } from "./encrypted_storage";
 
-const master = {} as CryptoKey;
 
 describe("encrypted storage wipes its plaintext buffers", () => {
   beforeEach(() => {
@@ -76,7 +75,7 @@ describe("encrypted storage wipes its plaintext buffers", () => {
     const value = { text: "x".repeat(300_000) };
     const random = vi.spyOn(crypto, "getRandomValues");
 
-    await encrypted_set("large", value, master);
+    await encrypted_set("large", value);
 
     const encoded_length = new TextEncoder().encode(
       JSON.stringify(value),
@@ -88,7 +87,7 @@ describe("encrypted storage wipes its plaintext buffers", () => {
 
     random.mockClear();
 
-    const read = await encrypted_get<typeof value>("large", master);
+    const read = await encrypted_get<typeof value>("large");
 
     expect(read).toEqual(value);
     expect(decrypted.length).toBe(1);
@@ -105,8 +104,8 @@ describe("encrypted storage wipes its plaintext buffers", () => {
       })),
     };
 
-    await encrypted_set("nested", value, master);
+    await encrypted_set("nested", value);
 
-    expect(await encrypted_get("nested", master)).toEqual(value);
+    expect(await encrypted_get("nested")).toEqual(value);
   });
 });

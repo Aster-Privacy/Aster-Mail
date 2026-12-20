@@ -54,7 +54,6 @@ Object.assign(globalThis.indexedDB, {
   deleteDatabase: database.factory.deleteDatabase,
 });
 
-const master = {} as CryptoKey;
 const legacy_raw = new Uint8Array(32).fill(41);
 const current_raw = new Uint8Array(32).fill(77);
 const stranger_raw = new Uint8Array(32).fill(99);
@@ -93,7 +92,7 @@ function same_bytes(a: Uint8Array, b: Uint8Array): boolean {
 
 async function write_under(raw: Uint8Array, key: string, value: unknown): Promise<RawEntry> {
   keys.current = raw;
-  await encrypted_set(key, value, master);
+  await encrypted_set(key, value);
 
   return (await raw_entry(key))!;
 }
@@ -119,7 +118,7 @@ describe("rewrap_legacy_entries", () => {
     const before = await write_under(legacy_raw, "multi_drafts_u1", value);
 
     await switch_to_current_with_legacy_pool();
-    expect(await encrypted_get("multi_drafts_u1", master)).toEqual(value);
+    expect(await encrypted_get("multi_drafts_u1")).toEqual(value);
 
     const counts = await rewrap_legacy_entries();
     const after = (await raw_entry("multi_drafts_u1"))!;
@@ -129,7 +128,7 @@ describe("rewrap_legacy_entries", () => {
     expect(same_bytes(after.iv, before.iv)).toBe(false);
 
     clear_legacy_keks_from_memory();
-    expect(await encrypted_get("multi_drafts_u1", master)).toEqual(value);
+    expect(await encrypted_get("multi_drafts_u1")).toEqual(value);
   });
 
   it("reseals bytes stored as raw plaintext so they still read back", async () => {
@@ -139,14 +138,13 @@ describe("rewrap_legacy_entries", () => {
     await encrypted_set_plaintext(
       "search_index_u1",
       new TextEncoder().encode(JSON.stringify(value)),
-      master,
     );
     await switch_to_current_with_legacy_pool();
 
     expect((await rewrap_legacy_entries()).rewrapped).toBe(1);
 
     clear_legacy_keks_from_memory();
-    expect(await encrypted_get("search_index_u1", master)).toEqual(value);
+    expect(await encrypted_get("search_index_u1")).toEqual(value);
   });
 
   it("leaves an entry the current key opens untouched", async () => {

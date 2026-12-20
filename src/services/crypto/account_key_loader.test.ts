@@ -140,6 +140,7 @@ function token_row(token: string) {
 
 describe("load_account_keys_for_session", () => {
   beforeEach(() => {
+    account.user_id = "test-user";
     api.get_account_key_token.mockReset();
     api.get_account_key_token_history.mockReset();
     api.get_account_key_token_history.mockResolvedValue([]);
@@ -176,7 +177,7 @@ describe("load_account_keys_for_session", () => {
     expect(get_account_data_write_key("astermail-tags-v1")).toBeNull();
   });
 
-  it("writes under the newest token when the server serves an older one as current", async () => {
+  it("keeps both keys read-only when history is newer than the current token", async () => {
     const me = await make_key();
     const newer_key = Uint8Array.from({ length: 32 }, (_, i) => 60 + i);
     const legacy_key = Uint8Array.from({ length: 32 }, (_, i) => 160 + i);
@@ -196,8 +197,8 @@ describe("load_account_keys_for_session", () => {
     await expect(
       load_account_keys_for_session(vault_with(me.privateKey), PASS),
     ).resolves.toBe(2);
-    expect(await write_key_opens_under(newer_key)).toBe(true);
-    expect(await write_key_opens_under(legacy_key)).toBe(false);
+    expect(get_account_data_write_key("astermail-tags-v1")).toBeNull();
+    expect(get_legacy_crypto_keys().length).toBeGreaterThan(0);
   });
 
   it("keeps a legacy token as the write key on an account that never had a newer one", async () => {
@@ -226,6 +227,21 @@ describe("load_account_keys_for_session", () => {
     ).resolves.toBe(0);
     expect(api.put_account_key_token_if_absent).not.toHaveBeenCalled();
     expect(get_legacy_crypto_keys()).toHaveLength(0);
+  });
+
+  it("does not restart account key numbering when a floor exists", async () => {
+    account.user_id = "user-floor";
+    localStorage.setItem(
+      "astermail_account_key_floor:user-floor",
+      JSON.stringify({ version: 2, serial: 4 }),
+    );
+    api.get_account_key_token.mockResolvedValue(null);
+    const me = await make_key();
+
+    await expect(
+      load_account_keys_for_session(vault_with(me.privateKey), PASS),
+    ).resolves.toBe(0);
+    expect(api.put_account_key_token_if_absent).not.toHaveBeenCalled();
   });
 
   it("creates nothing when older tokens exist without a current one", async () => {
@@ -543,7 +559,7 @@ describe("load_account_keys_for_session", () => {
       expect(api.put_account_key_token_if_absent).not.toHaveBeenCalled();
     });
 
-    it("opens a token signed before the reformat with or without the retired copy", async () => {
+    it("requires the original certification for a historical token", async () => {
       const me = await make_key();
       const token = await seal_account_key_token(
         new Uint8Array(32).fill(7),
@@ -554,7 +570,7 @@ describe("load_account_keys_for_session", () => {
 
       await expect(
         open_account_key_token(token, [reformatted], PASS),
-      ).resolves.toHaveLength(32);
+      ).resolves.toBeNull();
       await expect(
         open_account_key_token(token, [reformatted, me.privateKey], PASS),
       ).resolves.toHaveLength(32);

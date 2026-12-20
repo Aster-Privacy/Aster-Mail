@@ -100,7 +100,7 @@ async function ensure_loaded(): Promise<string> {
     if (!key) return scope;
 
     absorb_stored(
-      await encrypted_get<unknown>(`${PEER_STORE_PREFIX}${scope}`, key),
+      await encrypted_get<unknown>(`${PEER_STORE_PREFIX}${scope}`),
     );
   } catch {
     return scope;
@@ -115,7 +115,7 @@ async function persist(scope: string): Promise<void> {
 
     if (!key) return;
 
-    await encrypted_set(`${PEER_STORE_PREFIX}${scope}`, [...peers], key);
+    await encrypted_set(`${PEER_STORE_PREFIX}${scope}`, [...peers]);
   } catch {
     return;
   }

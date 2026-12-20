@@ -76,16 +76,9 @@ async function vault_storage_key(purpose: string): Promise<CryptoKey> {
   );
 }
 
-async function unrelated_key(): Promise<CryptoKey> {
-  return crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, [
-    "encrypt",
-    "decrypt",
-  ]);
-}
-
 describe("encrypted storage key derivation", () => {
   it("seals every entry under the vault derived key for its name", async () => {
-    await encrypted_set("derivation-pin", { n: 1 }, await unrelated_key());
+    await encrypted_set("derivation-pin", { n: 1 });
 
     const raw = await read_raw("derivation-pin");
     const plain = await crypto.subtle.decrypt(
@@ -97,11 +90,11 @@ describe("encrypted storage key derivation", () => {
     expect(JSON.parse(new TextDecoder().decode(plain))).toEqual({ n: 1 });
   });
 
-  it("reads an entry back whatever key the caller hands in", async () => {
-    await encrypted_set("derivation-any", { n: 2 }, await unrelated_key());
+  it("reads an entry with only its storage name", async () => {
+    await encrypted_set("derivation-any", { n: 2 });
 
     expect(
-      await encrypted_get("derivation-any", await unrelated_key()),
+      await encrypted_get("derivation-any"),
     ).toEqual({ n: 2 });
   });
 });

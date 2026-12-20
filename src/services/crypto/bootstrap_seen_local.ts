@@ -120,7 +120,6 @@ export async function recall_bootstrap_seen_secret(
     const stored = key
       ? await encrypted_get<BootstrapSeenSecret>(
           `${SECRET_STORE_PREFIX}${scope}`,
-          key,
         )
       : null;
 
@@ -145,7 +144,7 @@ export async function remember_bootstrap_seen_secret(
     const key = await storage_key();
 
     if (key && !decrypt_scope_write_refused(ticket)) {
-      await encrypted_set(`${SECRET_STORE_PREFIX}${scope}`, value, key);
+      await encrypted_set(`${SECRET_STORE_PREFIX}${scope}`, value);
     }
   } catch {
     return;

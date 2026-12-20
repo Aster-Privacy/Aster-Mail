@@ -46,7 +46,6 @@ vi.mock("@/services/crypto/legacy_keks", () => ({
 
 import { encrypted_get, encrypted_set } from "./encrypted_storage";
 
-const master = {} as CryptoKey;
 const original_parse = JSON.parse.bind(JSON);
 
 describe("encrypted_get parse yield", () => {
@@ -67,9 +66,9 @@ describe("encrypted_get parse yield", () => {
   it("parses a large record in a later task than it was decoded", async () => {
     const value = { text: "x".repeat(300_000) };
 
-    await encrypted_set("large", value, master);
+    await encrypted_set("large", value);
 
-    const read = await encrypted_get<typeof value>("large", master);
+    const read = await encrypted_get<typeof value>("large");
 
     expect(read).toEqual(value);
     expect(order).toEqual(["task", "parse"]);
@@ -78,9 +77,9 @@ describe("encrypted_get parse yield", () => {
   it("keeps small records on the same task", async () => {
     const value = { count: 3 };
 
-    await encrypted_set("small", value, master);
+    await encrypted_set("small", value);
 
-    const read = await encrypted_get<typeof value>("small", master);
+    const read = await encrypted_get<typeof value>("small");
 
     expect(read).toEqual(value);
     expect(order).toEqual(["parse"]);

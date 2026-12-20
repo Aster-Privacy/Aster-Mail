@@ -70,6 +70,7 @@ const SESSION_ENTRIES = [
   "draft_1",
 ];
 const HISTORY_KEYS = [
+  `astermail_account_key_floor:${ACCOUNT}`,
   `astermail_vault_generation_${ACCOUNT}`,
   `astermail_vault_lineage_${ACCOUNT}`,
   `astermail_vault_retired_lineage_${ACCOUNT}`,
@@ -126,10 +127,10 @@ beforeEach(async () => {
     "password",
     ACCOUNT,
   );
-  const key = (await get_or_create_derived_encryption_crypto_key())!;
+  await get_or_create_derived_encryption_crypto_key();
 
   for (const entry of [...CONTACT_ENTRIES, ...SESSION_ENTRIES]) {
-    await storage.encrypted_set(entry, "value", key);
+    await storage.encrypted_set(entry, "value");
   }
   for (const name of [...HISTORY_KEYS, ...SESSION_LOCAL_KEYS]) {
     localStorage.setItem(name, "value");
