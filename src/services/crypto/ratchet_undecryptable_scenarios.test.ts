@@ -2284,9 +2284,8 @@ describe("sender key publish window", () => {
     (h.history as { entries: unknown[] }).entries.pop();
     clear_sender_identity_authentication_cache();
 
-    const plaintext = await open(envelope, receiver_vault, "w-6", IN_WINDOW);
-
-    expect(plaintext).toBe("unlisted");
-    expect(is_ratchet_verified_body(envelope, plaintext)).toBe(false);
+    await expect(open(envelope, receiver_vault, "w-6", IN_WINDOW)).rejects.toThrow(
+      /sender identity mismatch/,
+    );
   });
 });

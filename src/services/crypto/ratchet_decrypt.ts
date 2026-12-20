@@ -123,13 +123,11 @@ import {
   load_ratchet_from_server,
   sync_ratchet_to_server,
 } from "./ratchet_sync";
-import {
-  type RatchetEnvelope,
-  type RatchetRecipientData,
-} from "./ratchet_types";
+import type { RatchetEnvelope, RatchetRecipientData } from "./ratchet_types";
 import { adopt_refreshed_vault, fetch_refreshed_vault } from "./vault_refresh";
 import { recover_ratchet_keys_from_history } from "./vault_key_recovery";
 import { is_authenticated_ratchet_enforced } from "./crypto_enforcement_policy";
+import { decode_key_commitment } from "./ratchet_key_commitment";
 import { is_transient_decrypt_error } from "./decrypt_readiness";
 import {
   standing_confirms,
@@ -601,6 +599,7 @@ async function attempt_ratchet_decrypt(
   message_id?: string,
   sent_at?: number,
 ): Promise<RatchetDecryptAttempt> {
+  if (data && ((data.x3dh_v ?? 0) >= X3DH_VERSION_ACCOUNT_BOUND || (data.header?.v ?? 1) >= 3)) decode_key_commitment(data.kc);
   const dedupe_key = message_id
     ? build_dedupe_key(message_id, data)
     : undefined;
@@ -1888,6 +1887,11 @@ async function open_ratchet_for_recipient(
       };
     }
 
+    if (identity_unverified) {
+      record_message_sender_identity(message_key, "unverified");
+      throw new SenderIdentityUnverifiedError(sender_email, identity_status);
+    }
+
     const primary_open = await open_single_bootstrap(
       await order_key_sets_for_signed_prekey(key_sets, data),
       vault,
@@ -2049,11 +2053,6 @@ async function open_ratchet_for_recipient(
     if ((plaintext === null || !ratchet) && account_binding_refused) {
       record_message_sender_identity(message_key, "unverified");
       throw new SenderIdentityUnverifiedError(sender_email, "mismatch");
-    }
-
-    if ((plaintext === null || !ratchet) && identity_unverified) {
-      record_message_sender_identity(message_key, "unverified");
-      throw new SenderIdentityUnverifiedError(sender_email, identity_status);
     }
 
     if (plaintext === null || !ratchet) {

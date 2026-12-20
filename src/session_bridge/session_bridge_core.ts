@@ -20,8 +20,10 @@
 //
 import {
   HANDOFF_GRANT_WAIT_MS,
+  claim_handoff_grant,
   check_grant,
   take_grant,
+  ISSUED_TOKEN_KEY_PREFIX,
   type GrantStorage,
 } from "@/lib/session_handoff/session_handoff_grant";
 import {
@@ -48,7 +50,6 @@ const MIN_TIMEOUT_MINUTES = 5;
 const DEFAULT_TIMEOUT_MINUTES = 30;
 const GRANT_POLL_MS = 500;
 const EXPECTED_USER_HEADER = "X-Aster-Expected-User";
-const ISSUED_TOKEN_KEY_PREFIX = "aster:session_handoff_issued:";
 export const ISSUED_TOKEN_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 async function token_digest(access_token: string): Promise<string> {
@@ -105,12 +106,15 @@ async function record_issued_token(
   replaced_token?: string,
 ): Promise<void> {
   const replaced = replaced_token ? await token_digest(replaced_token) : null;
+  const digest = await token_digest(access_token);
+
+  if (!read_local_session(deps.storage, user_id, deps.now())) return;
   const kept = read_issued_tokens(deps, user_id).filter(
     (record) => record.digest !== replaced,
   );
 
   kept.push({
-    digest: await token_digest(access_token),
+    digest,
     audience,
     issued_at: deps.now(),
   });
@@ -371,7 +375,16 @@ async function read_confirmed_session(
     return null;
   }
 
-  if (!passphrase) return null;
+  const current = read_local_session(deps.storage, user_id, deps.now());
+
+  if (
+    !passphrase ||
+    !current ||
+    current.encrypted_passphrase !== local.encrypted_passphrase ||
+    current.passphrase_iv !== local.passphrase_iv ||
+    current.encrypted_vault !== local.encrypted_vault ||
+    current.vault_nonce !== local.vault_nonce
+  ) return null;
 
   return {
     user,
@@ -381,15 +394,6 @@ async function read_confirmed_session(
   };
 }
 
-export async function handle_auto(
-  deps: BridgeDeps,
-  user_id: string,
-): Promise<HandoffSession | null> {
-  if (!is_handoff_user_id(user_id)) return null;
-
-  return read_confirmed_session(deps, user_id, null);
-}
-
 export async function handle_request(
   deps: BridgeDeps,
   grant_id: string,
@@ -397,7 +401,9 @@ export async function handle_request(
   user_id: string,
   replaced_token?: string,
 ): Promise<HandoffSession | null> {
-  const grant = take_grant(deps.storage, grant_id, audience, user_id, deps.now());
+  const grant = await claim_handoff_grant(deps.storage, () =>
+    take_grant(deps.storage, grant_id, audience, user_id, deps.now()),
+  );
 
   if (!grant) return null;
 
@@ -420,7 +426,7 @@ export async function handle_request(
     );
   }
 
-  return session;
+  return read_local_session(deps.storage, user_id, deps.now()) ? session : null;
 }
 
 export async function answer_port_message(
@@ -444,9 +450,7 @@ export async function answer_port_message(
   }
 
   if (request.type === "auto") {
-    const session = await handle_auto(deps, request.user_id);
-
-    return session ? { type: "session", session } : { type: "unavailable" };
+    return { type: "unavailable" };
   }
 
   if (request.type === "renew") {

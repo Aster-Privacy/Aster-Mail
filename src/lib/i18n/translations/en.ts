@@ -11203,6 +11203,8 @@ export const en: Translations = {
       "This doesn't match the device for this linking code. Compare each character with the app that you're linking, then try again. If it still doesn't match, don't link the device.",
     link_device_fingerprint_link_mismatch:
       "The link that opened this page belongs to a different device than this linking code, so you can't link the device here. Get a new code in the app that you're linking, then try again.",
+    link_device_update_required:
+      "Update Aster on the device you're linking, then try again.",
     link_device_update_desktop:
       "If the app doesn't show it, choose Verify this device in the app. If the app doesn't have that option, update the app, then try again.",
     device_code_fingerprint_required_hint:

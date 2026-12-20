@@ -197,7 +197,7 @@ describe("pq secret fetch under a legacy key", () => {
     seal_switch.ready = true;
   });
 
-  it("uploads in the format older apps read until the server is ready", async () => {
+  it("binds uploaded secrets even before the server is ready", async () => {
     const secret = new Uint8Array(48).fill(6);
 
     seal_switch.ready = false;
@@ -206,7 +206,7 @@ describe("pq secret fetch under a legacy key", () => {
     const body = single_upload();
     const opened = await crypto.subtle
       .decrypt(
-        { name: "AES-GCM", iv: unb64(body.secret_nonce) },
+        { name: "AES-GCM", iv: unb64(body.secret_nonce), additionalData: pq_binding(4110) },
         await aes(CURRENT_BYTE),
         unb64(body.encrypted_secret),
       )
@@ -218,7 +218,7 @@ describe("pq secret fetch under a legacy key", () => {
     expect(opened).toEqual(secret);
   });
 
-  it("does not re-upload an older copy before the server is ready", async () => {
+  it("rebinds an older copy before the server is ready", async () => {
     const secret = new Uint8Array(48).fill(10);
 
     seal_switch.ready = false;
@@ -227,7 +227,7 @@ describe("pq secret fetch under a legacy key", () => {
     expect(await load_pq_secret(4111)).toEqual(secret);
     await flush();
 
-    expect(post_mock).not.toHaveBeenCalled();
+    expect(await opens_with(single_upload(), pq_binding(4111))).toEqual(secret);
   });
 
   it("re-uploads a secret that only a legacy key opened, under the vault key", async () => {
@@ -305,16 +305,16 @@ describe("pq secret fetch under a legacy key", () => {
     expect(post_mock).not.toHaveBeenCalled();
   });
 
-  it("opens an older client copy after migration and re-uploads it at once", async () => {
+  it("refuses older unbound copies after migration", async () => {
     const secret = new Uint8Array(48).fill(3);
 
     vault.current = { ...vault.current, prekey_seal_migrated: true };
     get_mock.mockResolvedValue(await sealed_row(CURRENT_BYTE, 4107, secret));
 
-    expect(await load_pq_secret(4107)).toEqual(secret);
+    expect(await load_pq_secret(4107)).toBeNull();
     await flush();
 
-    expect(await open_under_vault_key(single_upload())).toEqual(secret);
+    expect(post_mock).not.toHaveBeenCalled();
   });
 
   it("cannot open mail for a key whose id the server reuses for another secret", async () => {
@@ -414,7 +414,7 @@ describe("pq secrets bound to their key id", () => {
     expect(await opens_with(body, null)).toBeNull();
   });
 
-  it("keeps uploads readable by older apps while binding is switched off", async () => {
+  it("binds recovered secrets even with the legacy flag off", async () => {
     const secret = new Uint8Array(48).fill(24);
 
     get_mock.mockResolvedValue(await sealed_row(LEGACY_BYTE, 4306, secret));
@@ -422,6 +422,9 @@ describe("pq secrets bound to their key id", () => {
     expect(await load_pq_secret(4306)).toEqual(secret);
     await flush();
 
-    expect(await opens_with(single_upload(), null)).toEqual(secret);
+    const body = single_upload();
+
+    expect(await opens_with(body, null)).toBeNull();
+    expect(await opens_with(body, pq_binding(4306))).toEqual(secret);
   });
 });

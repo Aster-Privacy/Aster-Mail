@@ -45,7 +45,7 @@ export const FORMAT_REFUSAL_DEFAULTS: Readonly<
   recovery_escrow_legacy: "after_marker",
   escrow_unbound: "after_marker",
   recovery_lane_unbound: "after_marker",
-  ratchet_unbound: "after_marker",
+  ratchet_unbound: "always",
   inbound_unbound_marker: "after_marker",
   vault_unbound: "after_marker",
   device_snapshot_unbound: "after_marker",

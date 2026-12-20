@@ -21,11 +21,9 @@
 import { api_client } from "../api/client";
 
 import {
-  legacy_prekey_signature,
   note_account_bound_upload,
   sign_prekey_bundle_upload,
 } from "./handshake_keys/bundle_signing";
-import { is_signed_ratchet_keys_required } from "./crypto_enforcement_policy";
 import { type EncryptedVault } from "./key_manager";
 import {
   PINNED_FINGERPRINTS,
@@ -351,13 +349,8 @@ export async function upload_prekey_bundle_result(
     } catch {
       return { ok: false, code: "signing_failed" };
     }
-  } else if (is_signed_ratchet_keys_required()) {
-    return { ok: false, code: "unsigned_refused" };
   } else {
-    signature = await legacy_prekey_signature(
-      identity_public,
-      signed_prekey_public,
-    );
+    return { ok: false, code: "unsigned_refused" };
   }
 
   if (!(await publish_owner_is_current(owner_user_id))) {

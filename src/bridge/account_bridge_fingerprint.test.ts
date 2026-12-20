@@ -166,6 +166,7 @@ beforeEach(() => {
     data: {
       ed25519_pk: encode(32, 1),
       mlkem_pk: encode(1184, 2),
+      envelope_versions: [2],
       x25519_pk: encode(32, 3),
       machine_name: "desk",
     },
@@ -201,6 +202,24 @@ describe("account bridge device fingerprint", () => {
     });
 
     expect(reply).toMatchObject({ ok: false, error: "fingerprint_mismatch" });
+    expect(state.prompt).not.toHaveBeenCalled();
+    expect(state.seal).not.toHaveBeenCalled();
+    expect(state.confirm).not.toHaveBeenCalled();
+  });
+
+  it("reports a required update without opening the fingerprint prompt", async () => {
+    state.verify.mockResolvedValueOnce({
+      error: "Update Aster",
+      server_code: "DEVICE_UPDATE_REQUIRED",
+    });
+    const reply = await ask(LINK_ORIGIN, {
+      action: "link",
+      code: "code_one",
+      account_id: "acct_a",
+      fingerprint: FINGERPRINT,
+    });
+
+    expect(reply).toMatchObject({ ok: false, error: "device_update_required" });
     expect(state.prompt).not.toHaveBeenCalled();
     expect(state.seal).not.toHaveBeenCalled();
     expect(state.confirm).not.toHaveBeenCalled();
@@ -315,6 +334,7 @@ describe("account bridge device fingerprint", () => {
       data: {
         ed25519_pk: encode(32, 1),
         mlkem_pk: encode(64, 2),
+        envelope_versions: [2],
         x25519_pk: encode(32, 3),
         machine_name: "desk",
       },

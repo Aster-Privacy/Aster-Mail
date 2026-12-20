@@ -95,6 +95,7 @@ type bridge_error =
   | "rate_limited"
   | "session"
   | "code_not_found"
+  | "device_update_required"
   | "fingerprint_mismatch"
   | "declined"
   | "busy"
@@ -329,7 +330,15 @@ async function post_with_token<T>(
     body: JSON.stringify(payload),
   });
 
-  if (!response.ok) return { error: error_from_status(response.status) };
+  if (!response.ok) {
+    if (response.status === 400) {
+      const failure = await response.json().catch(() => null);
+      if (failure?.code === "DEVICE_UPDATE_REQUIRED") {
+        return { error: "device_update_required" };
+      }
+    }
+    return { error: error_from_status(response.status) };
+  }
 
   const data = (await response.json().catch(() => null)) as T | null;
 
@@ -363,14 +372,14 @@ const current_session_client: link_client = {
     const result = await verify_device_code(code);
 
     return result.error || !result.data
-      ? { error: error_from_api_code(result.code) }
+      ? { error: result.server_code === "DEVICE_UPDATE_REQUIRED" ? "device_update_required" : error_from_api_code(result.code) }
       : { data: result.data };
   },
   confirm: async (code, envelope) => {
     const result = await confirm_device_code(code, envelope);
 
     return result.error
-      ? { error: error_from_api_code(result.code) }
+      ? { error: result.server_code === "DEVICE_UPDATE_REQUIRED" ? "device_update_required" : error_from_api_code(result.code) }
       : { data: result.data };
   },
 };
@@ -433,6 +442,7 @@ async function handle_link_preview(
     return { ok: false, error: verified.error ?? "code_not_found" };
   }
 
+  if (!Array.isArray(verified.data.envelope_versions) || !verified.data.envelope_versions.includes(2)) return { ok: false, error: "device_update_required" };
   if (!fingerprint_of_encoded_device_keys(verified.data)) {
     return { ok: false, error: "code_not_found" };
   }
@@ -526,6 +536,7 @@ async function link_with_user_fingerprint(
     return { ok: false, error: verified.error ?? "code_not_found" };
   }
 
+  if (!Array.isArray(verified.data.envelope_versions) || !verified.data.envelope_versions.includes(2)) return { ok: false, error: "device_update_required" };
   const fingerprint = fingerprint_of_encoded_device_keys(verified.data);
 
   if (!fingerprint) return { ok: false, error: "code_not_found" };

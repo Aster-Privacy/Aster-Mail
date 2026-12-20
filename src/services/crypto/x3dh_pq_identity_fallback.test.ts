@@ -118,6 +118,7 @@ async function receive(
         }
       : null,
     pq_identity_secret,
+    sender_result.x3dh_version,
   );
 }
 
@@ -175,7 +176,7 @@ describe("X3DH post-quantum fallback chain", () => {
     expect(load_pq_secret_spy).not.toHaveBeenCalled();
   });
 
-  it("keeps the one-time prekey when the signature does not cover the PQ identity key", async () => {
+  it("excludes the unsigned one-time prekey when the signature does not cover the PQ identity key", async () => {
     const parties = await build_parties();
     const onetime = ml_kem768.keygen();
 
@@ -184,9 +185,7 @@ describe("X3DH post-quantum fallback chain", () => {
       public_key: array_to_base64(onetime.publicKey),
     };
 
-    expect(restrict_bundle_to_signed_pq_key(parties.bundle, false)).toBe(
-      parties.bundle,
-    );
+    expect(restrict_bundle_to_signed_pq_key(parties.bundle, false).pq_prekey).toBeUndefined();
     expect(bundle_is_downgraded(parties.bundle)).toBe(false);
   });
 

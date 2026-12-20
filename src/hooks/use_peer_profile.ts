@@ -56,6 +56,7 @@ export function use_peer_profile(
   const enabled =
     !low_network &&
     !lockdown_active &&
+    preferences.show_profile_pictures !== false &&
     !!normalized &&
     is_aster_email(normalized);
   const read_cache = () => {
@@ -104,13 +105,22 @@ export function use_peer_profile(
     };
   }, [normalized, enabled]);
 
-  const remote = entry.email === normalized ? entry.profile : read_cache();
+  const candidate = entry.email === normalized ? entry.profile : read_cache();
+  const remote = enabled ? candidate : null;
+  const picture = remote?.profile_picture;
+  const safe_remote =
+    picture != null &&
+    (typeof picture !== "string" ||
+      !/^data:image\/(?:png|jpeg|webp|gif|avif);base64,/i.test(picture))
+      ? { ...remote, profile_picture: null }
+      : remote;
 
-  if (!local) return remote;
+  if (!local) return safe_remote;
 
   return {
-    ...(remote ?? {}),
+    ...(safe_remote ?? {}),
     display_name: remote?.display_name ?? local.display_name ?? null,
-    profile_picture: local.profile_picture ?? remote?.profile_picture ?? null,
+    profile_picture:
+      local.profile_picture ?? safe_remote?.profile_picture ?? null,
   };
 }

@@ -12036,6 +12036,8 @@ export const de = {
       "Das stimmt nicht mit dem Gerät für diesen Verknüpfungscode überein. Vergleichen Sie jedes Zeichen mit der App, die Sie verknüpfen, und versuchen Sie es erneut. Wenn es weiterhin nicht übereinstimmt, verknüpfen Sie das Gerät nicht.",
     link_device_fingerprint_link_mismatch:
       "Der Link, über den diese Seite geöffnet wurde, gehört zu einem anderen Gerät als dieser Verknüpfungscode, daher können Sie das Gerät hier nicht verknüpfen. Fordern Sie in der App, die Sie verknüpfen, einen neuen Code an und versuchen Sie es erneut.",
+    link_device_update_required:
+      "Aktualisiere Aster auf dem Gerät, das du verknüpfen möchtest, und versuche es erneut.",
     link_device_update_desktop:
       "Wenn die App ihn nicht anzeigt, wählen Sie in der App „Dieses Gerät überprüfen“. Wenn die App diese Option nicht hat, aktualisieren Sie die App und versuchen Sie es erneut.",
     device_code_fingerprint_required_hint:

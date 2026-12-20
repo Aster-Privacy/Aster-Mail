@@ -12010,6 +12010,8 @@ export const pt = {
       "Isto não corresponde ao dispositivo deste código de associação. Compare cada carácter com a aplicação que está a associar e tente novamente. Se continuar a não corresponder, não associe o dispositivo.",
     link_device_fingerprint_link_mismatch:
       "A ligação que abriu esta página pertence a um dispositivo diferente do deste código de associação, pelo que não pode associar o dispositivo aqui. Obtenha um novo código na aplicação que está a associar e tente novamente.",
+    link_device_update_required:
+      "Atualize o Aster no dispositivo que quer associar e tente novamente.",
     link_device_update_desktop:
       "Se a aplicação não a mostrar, escolha Verificar este dispositivo na aplicação. Se a aplicação não tiver essa opção, atualize-a e tente novamente.",
     device_code_fingerprint_required_hint:

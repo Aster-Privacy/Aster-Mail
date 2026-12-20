@@ -165,6 +165,13 @@ describe("lane commitment", () => {
     ).toBe("missing");
   });
 
+  it("requires a commitment on the first transcript lane", async () => {
+    policy.required = true;
+    expect(
+      await lane_commitment(SENDER, { binding: "transcript", committed: false }, false),
+    ).toBe("refused");
+  });
+
   it("refuses a lane without a commitment once commitment is required", async () => {
     policy.required = true;
 

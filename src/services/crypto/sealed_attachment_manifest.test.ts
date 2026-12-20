@@ -139,8 +139,8 @@ describe("sealed attachment list", () => {
     expect(payload.b).toBe("Body");
   });
 
-  it("writes the same payload as before when there are no attachments", () => {
-    expect(build_subject_bundle("Subject", "Body", [])).toBe(
+  it("distinguishes no attachments from an omitted declaration", () => {
+    expect(build_subject_bundle("Subject", "Body", [])).not.toBe(
       build_subject_bundle("Subject", "Body"),
     );
     expect(build_subject_bundle("Subject", "Body")).not.toContain(
@@ -359,7 +359,7 @@ describe("sealed attachment list", () => {
 
   it("rejects a malformed list and leaves the message unsealed", () => {
     expect(register_sealed_attachment_manifest(ITEM, [{ seq: 0 }])).toBe(false);
-    expect(register_sealed_attachment_manifest(ITEM, [])).toBe(false);
+    expect(register_sealed_attachment_manifest(ITEM, [])).toBe(true);
     expect(register_sealed_attachment_manifest(ITEM, "nope")).toBe(false);
     expect(has_sealed_attachment_manifest(ITEM)).toBe(false);
   });

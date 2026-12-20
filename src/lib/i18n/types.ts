@@ -10535,6 +10535,7 @@ export interface AuthTranslations {
   link_device_fingerprint_placeholder: string;
   link_device_fingerprint_mismatch: string;
   link_device_fingerprint_link_mismatch: string;
+  link_device_update_required: string;
   link_device_update_desktop: string;
   device_code_fingerprint_required_hint: string;
   device_code_verify_toggle: string;

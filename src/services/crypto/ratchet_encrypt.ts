@@ -346,11 +346,12 @@ function signature_covers_pq_identity(
   );
 }
 
-async function is_pq_identity_signed_by_owner(
+async function signed_session_keys(
   published: PrekeyBundle,
   recipient_username: string,
   recipient_email: string,
   directory?: DirectoryVerdict,
+  classical_session = false,
 ): Promise<boolean> {
   try {
     const verification = await verify_recipient_bundle(
@@ -362,10 +363,8 @@ async function is_pq_identity_signed_by_owner(
 
     return (
       !is_bundle_verification_rejected(verification) &&
-      bundle_has_signed_pq_identity(
-        published,
-        signature_covers_pq_identity(verification),
-      )
+      ((classical_session && !published.pq_kem_public_key) ||
+        bundle_has_signed_pq_identity(published, signature_covers_pq_identity(verification)))
     );
   } catch {
     return false;
@@ -651,7 +650,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
             session_lacks_signed_pq_key(bootstrap) &&
             advertised.pq_kem_public_key
           ) {
-            recipient_changed = await is_pq_identity_signed_by_owner(
+            recipient_changed = await signed_session_keys(
               advertised,
               recipient_username,
               recipient_email,
@@ -662,11 +661,12 @@ async function encrypt_for_ratchet_recipient_unlocked(
           if (!recipient_changed && is_signed_ratchet_keys_required()) {
             recipient_changed =
               session_below_minimum_x3dh(bootstrap) ||
-              !(await is_pq_identity_signed_by_owner(
+              !(await signed_session_keys(
                 advertised,
                 recipient_username,
                 recipient_email,
                 identity ?? resolved_bundle ?? undefined,
+                !bootstrap?.pq_ciphertext && !bootstrap?.recipient_pq_identity_key,
               ));
           }
 
@@ -680,7 +680,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
             pq_authenticated =
               !session_lacks_signed_pq_key(bootstrap) &&
               (advertised.pq_kem_public_key
-                ? await is_pq_identity_signed_by_owner(
+                ? await signed_session_keys(
                     advertised,
                     recipient_username,
                     recipient_email,
@@ -778,7 +778,6 @@ async function encrypt_for_ratchet_recipient_unlocked(
       }
 
       const floor = await read_peer_downgrade_floor(bundle_peer);
-
       if (floor === "unreadable") {
         throw await pin_read_failure(bundle_peer);
       }
@@ -876,7 +875,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
 
       started = outcome.started;
       bundle = outcome.bundle;
-      pq_authenticated = covers_pq;
+      pq_authenticated = signs_pq && !!started.pq_ciphertext;
 
       ratchet = started.ratchet;
       ephemeral_key_base64 = started.ephemeral_key;
@@ -1073,7 +1072,7 @@ async function session_post_quantum_status(
     return "unsigned";
   }
 
-  return (await is_pq_identity_signed_by_owner(
+  return (await signed_session_keys(
     identity,
     recipient_username,
     recipient_email,

@@ -615,7 +615,7 @@ async function prepare_email_with_plans(
   const bundled_body_for_recipient = build_subject_bundle(
     email.subject || "",
     body_for_encryption,
-    attachment_plan?.manifest,
+    attachment_plan?.manifest ?? [],
     build_sealed_details({
       from_name: sealed_sender_name(
         email.sender_display_name,

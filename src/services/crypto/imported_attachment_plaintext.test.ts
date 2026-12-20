@@ -74,128 +74,25 @@ function imported_row(bytes: Uint8Array) {
   };
 }
 
-function first_differing_index(a: Uint8Array, b: Uint8Array): number {
-  if (a.length !== b.length) return Math.min(a.length, b.length);
-
-  for (let index = 0; index < a.length; index += 1) {
-    if (a[index] !== b[index]) return index;
-  }
-
-  return -1;
-}
-
 describe("imported mail attachments stored without encryption", () => {
-  it("returns the stored bytes exactly for the imported shape", async () => {
+  it("does not trust plain imported metadata", async () => {
     const row = imported_row(PDF_BYTES);
 
-    const meta = await decrypt_attachment_meta(
-      row.encrypted_meta,
-      row.meta_nonce,
-    );
-
-    expect(meta.filename).toBe("invoice.pdf");
-    expect(meta.content_type).toBe("application/pdf");
-    expect(meta.session_key).toBe("");
-
-    const data = await decrypt_attachment_data(
-      row.encrypted_data,
-      row.data_nonce,
-      meta.session_key,
-      "0f3d4b2a-0000-4000-8000-000000000001",
-      0,
-    );
-
-    expect(new Uint8Array(data)).toEqual(PDF_BYTES);
-  });
-
-  it("returns byte-identical output at the largest real affected file size", async () => {
-    const original = new Uint8Array(4_188_019);
-
-    original.set([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34], 0);
-
-    for (let offset = 8; offset < original.length; offset += 32_768) {
-      crypto.getRandomValues(
-        original.subarray(offset, Math.min(offset + 32_768, original.length)),
-      );
-    }
-
-    const row = imported_row(original);
-
-    const data = await decrypt_attachment_data(
-      row.encrypted_data,
-      row.data_nonce,
-      "",
-      "0f3d4b2a-0000-4000-8000-000000000009",
-      1,
-    );
-
-    expect(data.byteLength).toBe(4_188_019);
-    expect(new Uint8Array(data.slice(0, 8))).toEqual(
-      new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34]),
-    );
-    expect(first_differing_index(new Uint8Array(data), original)).toBe(-1);
-  });
-
-  it("returns byte-identical output for a large binary payload", async () => {
-    const original = new Uint8Array(200_000);
-
-    for (let offset = 0; offset < original.length; offset += 32_768) {
-      crypto.getRandomValues(original.subarray(offset, offset + 32_768));
-    }
-
-    const row = imported_row(original);
-
-    const data = await decrypt_attachment_data(
-      row.encrypted_data,
-      row.data_nonce,
-      "",
-      "0f3d4b2a-0000-4000-8000-000000000002",
-      3,
-    );
-
-    expect(data.byteLength).toBe(original.byteLength);
-    expect(new Uint8Array(data)).toEqual(original);
-  });
-
-  it("refuses an empty payload rather than producing a silently empty file", async () => {
-    const row = imported_row(new Uint8Array(0));
-
     await expect(
-      decrypt_attachment_data(
-        row.encrypted_data,
-        row.data_nonce,
-        "",
-        "0f3d4b2a-0000-4000-8000-000000000003",
-        0,
-      ),
-    ).rejects.toThrow(/storage fetch failed upstream/);
+      decrypt_attachment_meta(row.encrypted_meta, row.meta_nonce),
+    ).rejects.toThrow(/metadata unavailable/);
   });
 
-  it("refuses a blob hydration failure on an offloaded imported attachment", async () => {
-    await expect(
-      decrypt_attachment_data(
-        "",
-        array_to_base64(new Uint8Array(12)),
-        "",
-        "0f3d4b2a-0000-4000-8000-000000000007",
-        2,
-      ),
-    ).rejects.toThrow(/storage fetch failed upstream/);
-  });
+  it.each([0, 1, PDF_BYTES.byteLength, 200_000, 4_188_019])(
+    "refuses unauthenticated imported data of length %i",
+    async (length) => {
+      const row = imported_row(length === PDF_BYTES.byteLength ? PDF_BYTES : new Uint8Array(length));
 
-  it("returns a single-byte attachment intact", async () => {
-    const row = imported_row(new Uint8Array([0x41]));
-
-    const data = await decrypt_attachment_data(
-      row.encrypted_data,
-      row.data_nonce,
-      "",
-      "0f3d4b2a-0000-4000-8000-000000000008",
-      0,
-    );
-
-    expect(new Uint8Array(data)).toEqual(new Uint8Array([0x41]));
-  });
+      await expect(
+        decrypt_attachment_data(row.encrypted_data, row.data_nonce, "", "mail-1", 0),
+      ).rejects.toThrow(/refusing to return ciphertext/);
+    },
+  );
 
   it("still refuses to return ciphertext when the nonce is a real random nonce", async () => {
     const nonce = array_to_base64(crypto.getRandomValues(new Uint8Array(12)));

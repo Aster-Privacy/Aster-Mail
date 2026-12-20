@@ -57,7 +57,6 @@ import {
   has_envelope_attachment_keys,
   type InboundAttachmentEntry,
 } from "@/services/crypto/inbound_attachment_keys";
-import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import { decrypt_legacy_ios_mail_envelope } from "@/services/crypto/legacy_ios_envelope";
 import { get_account_key_capabilities } from "@/services/api/account_key";
 
@@ -83,6 +82,7 @@ export interface ExternalAttachmentForSend {
 }
 
 export interface AttachmentMeta {
+  data_version?: 1 | 2;
   filename: string;
   content_type: string;
   session_key: string;
@@ -92,6 +92,7 @@ export interface AttachmentMeta {
 }
 
 export interface ResolvedAttachmentMeta {
+  data_version?: 1 | 2;
   filename: string | null;
   content_type: string | null;
   session_key: string;
@@ -309,6 +310,7 @@ export async function encrypt_attachments_for_send(
       );
 
       const meta: AttachmentMeta = {
+        data_version: 2,
         filename: attachment.name,
         content_type: attachment.mime_type,
         session_key: array_to_base64(raw_key),
@@ -692,6 +694,7 @@ export async function resolve_attachment_meta(
         ? null
         : effective_content_type(content_type, filename),
     session_key: entry?.key || row_meta?.session_key || "",
+    data_version: row_meta && row_meta.data_version === undefined ? 1 : 2,
     content_id: entry?.content_id ?? row_meta?.content_id,
     is_inline: row_meta?.is_inline,
     size_bytes: entry?.size ?? row_meta?.size_bytes ?? input.size_bytes ?? 0,
@@ -720,6 +723,7 @@ export async function decrypt_attachment_meta(
     filename: resolved.filename,
     content_type: resolved.content_type,
     session_key: resolved.session_key,
+    data_version: resolved.data_version,
     content_id: resolved.content_id,
     is_inline: resolved.is_inline,
     size_bytes: resolved.size_bytes,
@@ -731,21 +735,6 @@ async function decrypt_client_authored_meta(
 ): Promise<AttachmentMeta> {
   const meta_bytes = base64_to_array(encrypted_meta);
   const meta_text = new TextDecoder().decode(meta_bytes);
-
-  try {
-    const parsed = JSON.parse(meta_text);
-
-    if (
-      parsed &&
-      typeof parsed.filename === "string" &&
-      typeof parsed.content_type === "string" &&
-      typeof parsed.session_key === "string"
-    ) {
-      return parsed as AttachmentMeta;
-    }
-  } catch {
-    /* not plaintext JSON, continue with decryption */
-  }
 
   if (meta_text.startsWith("-----BEGIN PGP MESSAGE-----")) {
     const vault = get_vault_from_memory();
@@ -818,28 +807,11 @@ async function decrypt_mobile_authored_meta(
         ? parsed.content_type
         : DEFAULT_ATTACHMENT_CONTENT_TYPE,
     session_key: parsed.session_key,
+    data_version: parsed.data_version,
     content_id:
       typeof parsed.content_id === "string" ? parsed.content_id : undefined,
     is_inline: parsed.is_inline === true ? true : undefined,
   };
-}
-
-const UNENCRYPTED_NONCE_LENGTH = 12;
-
-function is_unencrypted_stored_attachment(data_nonce_b64: string): boolean {
-  if (!data_nonce_b64) return false;
-
-  let nonce: Uint8Array;
-
-  try {
-    nonce = base64_to_array(data_nonce_b64);
-  } catch {
-    return false;
-  }
-
-  return (
-    nonce.length === UNENCRYPTED_NONCE_LENGTH && nonce.every((b) => b === 0)
-  );
 }
 
 export async function decrypt_attachment_data(
@@ -848,6 +820,7 @@ export async function decrypt_attachment_data(
   session_key_b64: string,
   mail_item_id?: string,
   seq_num?: number,
+  data_version?: 1 | 2,
 ): Promise<ArrayBuffer> {
   if (
     mail_item_id !== undefined &&
@@ -870,10 +843,6 @@ export async function decrypt_attachment_data(
         : "";
 
   if (!resolved_key || resolved_key.length === 0) {
-    if (is_unencrypted_stored_attachment(data_nonce_b64)) {
-      return read_unencrypted_attachment(encrypted_data_b64);
-    }
-
     throw new AttachmentKeyUnavailableError(
       "attachment decryption key unavailable; refusing to return ciphertext",
     );
@@ -905,12 +874,18 @@ export async function decrypt_attachment_data(
         session_key,
         encrypted_data,
       );
-    } catch {
-      /* legacy ciphertext authored without aad, fall through */
+    } catch (error) {
+      if (data_version !== 1) throw error;
     }
+  } else if (data_version !== 1) {
+    throw new AttachmentIntegrityError("attachment sequence is missing");
   }
 
-  return decrypt_aes_gcm_with_fallback(session_key, encrypted_data, nonce);
+  return crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: nonce },
+    session_key,
+    encrypted_data,
+  );
 }
 
 async function decrypt_listed_attachment_data(
@@ -950,14 +925,7 @@ async function decrypt_listed_attachment_data(
       encrypted_data,
     )
     .catch((caught: unknown) => {
-      if (!entry.sealed) {
-        return decrypt_aes_gcm_with_fallback(
-          session_key,
-          encrypted_data,
-          nonce,
-        );
-      }
-      if (entry.sha256 === undefined) throw caught;
+      if (entry.sealed && entry.sha256 === undefined) throw caught;
 
       return crypto.subtle.decrypt(
         { name: "AES-GCM", iv: nonce },
@@ -994,20 +962,6 @@ async function decrypt_listed_attachment_data(
   return plaintext;
 }
 
-function read_unencrypted_attachment(data_b64: string): ArrayBuffer {
-  const bytes = base64_to_array(data_b64);
-
-  if (bytes.byteLength === 0) {
-    throw new Error(
-      "attachment payload is empty; storage fetch failed upstream",
-    );
-  }
-
-  return bytes.buffer.slice(
-    bytes.byteOffset,
-    bytes.byteOffset + bytes.byteLength,
-  ) as ArrayBuffer;
-}
 
 export function download_decrypted_attachment(
   data: ArrayBuffer,

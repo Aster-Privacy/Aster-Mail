@@ -196,7 +196,7 @@ describe("duress PIN in stored settings", () => {
     );
   });
 
-  it("refuses a duress tag sealed without its binding outside the Mac desktop app", async () => {
+  it("refuses a duress tag sealed without its binding including on macOS", async () => {
     await set_up_lock(true);
     const config = get_app_lock_config(ACCOUNT)!;
     const nonce = crypto.getRandomValues(new Uint8Array(12));
@@ -220,14 +220,14 @@ describe("duress PIN in stored settings", () => {
     });
 
     try {
-      expect(await has_duress_pin(ACCOUNT)).toBe(true);
+      expect(await has_duress_pin(ACCOUNT)).toBe(false);
     } finally {
       vi.unstubAllGlobals();
       Reflect.deleteProperty(window, "__TAURI_INTERNALS__");
     }
 
-    expect(get_app_lock_config(ACCOUNT)!.duress_tag).not.toBe(unbound_tag);
-    expect(await has_duress_pin(ACCOUNT)).toBe(true);
+    expect(get_app_lock_config(ACCOUNT)!.duress_tag).toBe(unbound_tag);
+    expect(await has_duress_pin(ACCOUNT)).toBe(false);
   });
 
   it("reports the duress PIN only after it is set", async () => {

@@ -156,10 +156,14 @@ export function pause_sibling_auto_sign_in(): void {
 
 export function resume_sibling_auto_sign_in(): void {
   safe_local_remove(AUTO_SIGN_IN_PAUSED_KEY);
+  safe_session_remove(AUTO_SIGN_IN_PAUSED_KEY);
 }
 
 export function is_sibling_auto_sign_in_paused(): boolean {
-  return safe_local_get(AUTO_SIGN_IN_PAUSED_KEY) !== null;
+  return (
+    safe_local_get(AUTO_SIGN_IN_PAUSED_KEY) !== null ||
+    safe_session_get(AUTO_SIGN_IN_PAUSED_KEY) === "1"
+  );
 }
 
 function claim_auto_sign_in_attempt(now: number): boolean {

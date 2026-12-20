@@ -103,7 +103,7 @@ beforeEach(() => {
 });
 
 describe("sign_in_with_hub_account", () => {
-  it.each([1, 2] as const)(
+  it.each([2] as const)(
     "opens a v%i envelope sealed to this sign-in",
     async (version) => {
       state.version = version;

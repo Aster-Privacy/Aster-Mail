@@ -848,6 +848,7 @@ async function plan_related_cid_replacements(
           meta.session_key,
           att.mail_item_id,
           att.seq_num,
+          meta.data_version,
         );
         const data_bytes = data.byteLength;
 
@@ -1124,6 +1125,7 @@ async function plan_cid_resolution(
         meta.session_key,
         att.mail_item_id,
         att.seq_num,
+        meta.data_version,
       );
 
       const content_type = resolved_image_content_type(meta) ?? "image/png";

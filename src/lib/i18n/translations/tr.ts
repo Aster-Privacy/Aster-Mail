@@ -11784,6 +11784,8 @@ export const tr = {
       "Bu, bu bağlama kodunun cihazıyla eşleşmiyor. Her karakteri bağladığınız uygulamayla karşılaştırın, ardından yeniden deneyin. Yine eşleşmiyorsa cihazı bağlamayın.",
     link_device_fingerprint_link_mismatch:
       "Bu sayfayı açan bağlantı, bu bağlama kodundan farklı bir cihaza ait, bu nedenle cihazı burada bağlayamazsınız. Bağladığınız uygulamadan yeni bir kod alın ve yeniden deneyin.",
+    link_device_update_required:
+      "Bağlamak istediğiniz cihazda Aster’ı güncelleyip tekrar deneyin.",
     link_device_update_desktop:
       "Uygulama bunu göstermiyorsa uygulamada Bu cihazı doğrula seçeneğini belirleyin. Uygulamada bu seçenek yoksa uygulamayı güncelleyin, ardından yeniden deneyin.",
     device_code_fingerprint_required_hint:

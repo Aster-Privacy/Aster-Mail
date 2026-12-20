@@ -105,7 +105,7 @@ export function EditableQuotedHtml({
       suppressContentEditableWarning
       aria-label={label}
       aria-multiline="true"
-      className="mt-2 py-3 px-4 rounded-md text-sm leading-relaxed overflow-y-auto max-h-[320px] bg-surf-tertiary text-txt-secondary outline-none"
+      className="mt-2 py-3 px-4 rounded-md text-sm leading-relaxed overflow-y-auto max-h-[320px] bg-surf-tertiary text-txt-secondary outline-none isolate [contain:paint]"
       data-selectable-region
       hidden={is_hidden}
       role="textbox"

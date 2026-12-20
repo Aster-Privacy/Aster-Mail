@@ -733,6 +733,7 @@ export function PdfPreviewModal({
             meta.session_key,
             att.mail_item_id,
             att.seq_num,
+            meta.data_version,
           );
 
           if (cancelled_ref.current) return;
@@ -943,6 +944,7 @@ export function PdfPreviewModal({
         meta.session_key,
         att.mail_item_id,
         att.seq_num,
+        meta.data_version,
       );
 
       decrypted_ref.current = {

@@ -12042,6 +12042,8 @@ export const fr = {
       "Cela ne correspond pas à l'appareil de ce code d'association. Comparez chaque caractère avec l'application que vous associez, puis réessayez. Si cela ne correspond toujours pas, n'associez pas l'appareil.",
     link_device_fingerprint_link_mismatch:
       "Le lien qui a ouvert cette page appartient à un autre appareil que celui de ce code d'association. Vous ne pouvez donc pas associer l'appareil ici. Obtenez un nouveau code dans l'application que vous associez, puis réessayez.",
+    link_device_update_required:
+      "Mettez à jour Aster sur l’appareil à associer, puis réessayez.",
     link_device_update_desktop:
       "Si l'application ne l'affiche pas, choisissez Vérifier cet appareil dans l'application. Si l'application ne propose pas cette option, mettez-la à jour, puis réessayez.",
     device_code_fingerprint_required_hint:

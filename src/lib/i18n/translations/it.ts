@@ -11954,6 +11954,8 @@ export const it = {
       "Non corrisponde al dispositivo di questo codice di collegamento. Confronta ogni carattere con l'app che stai collegando, poi riprova. Se continua a non corrispondere, non collegare il dispositivo.",
     link_device_fingerprint_link_mismatch:
       "Il link che ha aperto questa pagina appartiene a un dispositivo diverso da quello di questo codice di collegamento, quindi non puoi collegare il dispositivo qui. Ottieni un nuovo codice nell'app che stai collegando, poi riprova.",
+    link_device_update_required:
+      "Aggiorna Aster sul dispositivo da collegare e riprova.",
     link_device_update_desktop:
       "Se l'app non la mostra, scegli Verifica questo dispositivo nell'app. Se l'app non ha questa opzione, aggiornala e riprova.",
     device_code_fingerprint_required_hint:

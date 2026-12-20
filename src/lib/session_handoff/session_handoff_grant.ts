@@ -24,6 +24,8 @@ import {
 } from "./session_handoff_protocol";
 
 export const HANDOFF_GRANT_KEY_PREFIX = "aster:session_handoff_grant:";
+export const ISSUED_TOKEN_KEY_PREFIX = "aster:session_handoff_issued:";
+const AUTO_PAUSE = "aster:sibling_auto_sign_in_paused";
 export const HANDOFF_GRANT_MAX_TTL_MS = 2 * 60 * 1000;
 export const HANDOFF_GRANT_WAIT_MS = HANDOFF_GRANT_MAX_TTL_MS;
 const GRANT_TOKEN_MAX_LENGTH = 4096;
@@ -134,6 +136,57 @@ function is_live(grant: HandoffGrant, now: number): boolean {
     now < grant.expires_at &&
     grant.expires_at - now <= HANDOFF_GRANT_MAX_TTL_MS
   );
+}
+
+export function clear_handoff_grants(
+  user_id: string | null = null,
+  storage: GrantStorage = local_grant_storage,
+): boolean {
+  let complete = true;
+
+  if (!user_id && storage === local_grant_storage && typeof window !== "undefined") {
+    try {
+      window.sessionStorage?.removeItem(AUTO_PAUSE);
+    } catch {
+      complete = false;
+    }
+  }
+
+  for (const key of storage.keys()) {
+    try {
+      if (key.startsWith(HANDOFF_GRANT_KEY_PREFIX)) {
+        const grant = user_id ? parse_grant(storage.get(key)) : null;
+
+        if (grant?.user_id && grant.user_id !== user_id) continue;
+      } else if (key.startsWith(ISSUED_TOKEN_KEY_PREFIX)) {
+        if (user_id && key !== ISSUED_TOKEN_KEY_PREFIX + user_id) continue;
+      } else if (key.startsWith("aster:session_handoff_approved:")) {
+        if (user_id && !key.endsWith(":" + user_id)) continue;
+      } else if (key !== AUTO_PAUSE || user_id) {
+        continue;
+      }
+      storage.remove(key);
+    } catch {
+      complete = false;
+    }
+  }
+
+  return complete;
+}
+
+export async function claim_handoff_grant<T>(
+  storage: GrantStorage,
+  take: () => T,
+): Promise<T | null> {
+  if (storage !== local_grant_storage) return take();
+
+  try {
+    if (!navigator.locks) return null;
+
+    return await navigator.locks.request("aster-session-handoff", take);
+  } catch {
+    return null;
+  }
 }
 
 export function prune_grants(storage: GrantStorage, now: number): void {

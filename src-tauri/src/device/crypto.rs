@@ -1477,7 +1477,6 @@ pub fn device_sign_challenge(
     Ok(b64url(&sig.to_bytes()))
 }
 
-const ENROLL_INFO_V1: &[u8] = b"astermail-device-enroll-v1";
 const ENROLL_INFO_V2: &[u8] = b"astermail-device-enroll-v2";
 const ENVELOPE_V2_MAGIC: &[u8; 4] = b"AEV2";
 const ENVELOPE_EPH_LEN: usize = 32;
@@ -1501,10 +1500,9 @@ fn envelope_v2_transcript(id: &DeviceIdentity, eph_pk: &[u8], mlkem_ct: &[u8]) -
 }
 
 fn open_device_envelope(data: &[u8], id: &DeviceIdentity) -> Result<Zeroizing<Vec<u8>>, String> {
-    let (body, versioned) = match data.strip_prefix(ENVELOPE_V2_MAGIC.as_slice()) {
-        Some(rest) => (rest, true),
-        None => (data, false),
-    };
+    let body = data
+        .strip_prefix(ENVELOPE_V2_MAGIC.as_slice())
+        .ok_or_else(|| "unsupported envelope version".to_string())?;
     if body.len() < ENVELOPE_HEADER_LEN + ENVELOPE_TAG_LEN {
         return Err("envelope too short".to_string());
     }
@@ -1516,7 +1514,7 @@ fn open_device_envelope(data: &[u8], id: &DeviceIdentity) -> Result<Zeroizing<Ve
         .try_into()
         .map_err(|_| "slice")?;
     let ciphertext = &body[ENVELOPE_HEADER_LEN..];
-    let transcript = versioned.then(|| envelope_v2_transcript(id, &eph_bytes, mlkem_ct_bytes));
+    let transcript = envelope_v2_transcript(id, &eph_bytes, mlkem_ct_bytes);
 
     let ct: Ciphertext<MlKem768> =
         Array::try_from(mlkem_ct_bytes).map_err(|e: _| format!("ct size: {:?}", e))?;
@@ -1535,13 +1533,8 @@ fn open_device_envelope(data: &[u8], id: &DeviceIdentity) -> Result<Zeroizing<Ve
     drop(ss_cl);
 
     let mut info = Vec::with_capacity(ENROLL_INFO_V2.len() + 32);
-    match &transcript {
-        Some(hash) => {
-            info.extend_from_slice(ENROLL_INFO_V2);
-            info.extend_from_slice(hash);
-        }
-        None => info.extend_from_slice(ENROLL_INFO_V1),
-    }
+    info.extend_from_slice(ENROLL_INFO_V2);
+    info.extend_from_slice(&transcript);
     let mut shared_key = Zeroizing::new([0u8; 32]);
     Hkdf::<Sha256>::new(Some(&nonce_bytes), ikm.as_slice())
         .expand(&info, shared_key.as_mut_slice())
@@ -1549,15 +1542,10 @@ fn open_device_envelope(data: &[u8], id: &DeviceIdentity) -> Result<Zeroizing<Ve
 
     let cipher = XChaCha20Poly1305::new((&*shared_key).into());
     let xnonce = &XNonce::from(nonce_bytes);
-    let opened = match transcript {
-        Some(hash) => {
-            let mut aad = Vec::with_capacity(ENVELOPE_V2_MAGIC.len() + hash.len());
-            aad.extend_from_slice(ENVELOPE_V2_MAGIC);
-            aad.extend_from_slice(&hash);
-            cipher.decrypt(xnonce, Payload { msg: ciphertext, aad: &aad })
-        }
-        None => cipher.decrypt(xnonce, ciphertext),
-    };
+    let mut aad = Vec::with_capacity(ENVELOPE_V2_MAGIC.len() + transcript.len());
+    aad.extend_from_slice(ENVELOPE_V2_MAGIC);
+    aad.extend_from_slice(&transcript);
+    let opened = cipher.decrypt(xnonce, Payload { msg: ciphertext, aad: &aad });
     opened
         .map(Zeroizing::new)
         .map_err(|e| format!("decrypt: {:?}", e))
@@ -2518,14 +2506,14 @@ mod tests {
     }
 
     #[test]
-    fn opens_the_shared_v1_and_v2_vectors() {
+    fn opens_only_the_shared_v2_vector() {
         let vector = envelope_vector();
         let id = vector_identity(&vector, 0x11);
-        for key in ["envelope", "envelope_v2"] {
-            let data = b64url_decode(&vector[key]).unwrap();
-            let opened = open_device_envelope(&data, &id).unwrap();
-            assert_eq!(opened.as_slice(), vector["plaintext"].as_bytes(), "{key}");
-        }
+        let v1 = b64url_decode(&vector["envelope"]).unwrap();
+        assert!(open_device_envelope(&v1, &id).is_err());
+        let v2 = b64url_decode(&vector["envelope_v2"]).unwrap();
+        let opened = open_device_envelope(&v2, &id).unwrap();
+        assert_eq!(opened.as_slice(), vector["plaintext"].as_bytes());
     }
 
     #[test]
@@ -2535,7 +2523,7 @@ mod tests {
         let v2 = b64url_decode(&vector["envelope_v2"]).unwrap();
         assert!(open_device_envelope(&v2, &other).is_err());
         let v1 = b64url_decode(&vector["envelope"]).unwrap();
-        assert!(open_device_envelope(&v1, &other).is_ok());
+        assert!(open_device_envelope(&v1, &other).is_err());
     }
 
     #[test]

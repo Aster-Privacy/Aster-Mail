@@ -55,6 +55,11 @@ export async function verify_prekey_signature_time(
     const identity_key = await openpgp.readKey({
       armoredKey: identity_public_key,
     });
+    const now = new Date();
+
+    if (await identity_key.isRevoked(undefined, undefined, now)) return null;
+    await identity_key.verifyPrimaryKey(now);
+
     const signed_message = await openpgp.readCleartextMessage({
       cleartextMessage: signature,
     });
@@ -62,6 +67,7 @@ export async function verify_prekey_signature_time(
     const verification = await openpgp.verify({
       message: signed_message,
       verificationKeys: identity_key,
+      date: now,
     });
 
     if (verification.signatures.length === 0) {
@@ -77,6 +83,12 @@ export async function verify_prekey_signature_time(
         const packet = (await entry.signature).packets[0];
         const created = packet?.created?.getTime() ?? 0;
 
+        if (!Number.isFinite(created) || created <= 0 || created > now.getTime()) {
+          return null;
+        }
+        if (packet.isExpired(now) || ![8, 9, 10, 12, 14].includes(Number(packet.hashAlgorithm))) {
+          return null;
+        }
         signed_at = Math.max(signed_at, created);
       } catch {
         return null;
@@ -127,13 +139,6 @@ export async function verify_key_binding(
 
 const PGP_CLEARTEXT_HEADER = "-----BEGIN PGP SIGNED MESSAGE-----";
 
-/*
- * Produce a real OpenPGP cleartext signature binding the ratchet identity key
- * and signed prekey to the user's long-term PGP identity key. The armored
- * signature is base64-wrapped so it survives the prekey-bundle endpoint, which
- * stores the field as opaque bytes. Throws on failure; the caller falls back to
- * the legacy hash binding so prekey upload never breaks.
- */
 export async function sign_ratchet_prekey_bundle(
   identity_secret_key: string,
   passphrase: string,
@@ -294,10 +299,14 @@ export async function verify_ratchet_prekey_bundle_detailed(
   const signature_covers_published_material =
     format !== "v1" || !advertises_pq_identity_key;
 
+  if (!signature_covers_published_material) {
+    return { verdict: "tampered", format, strict: false };
+  }
+
   return {
     verdict: "verified",
     format,
-    strict: signature_covers_published_material,
+    strict: true,
     signed_at: signed_at > 0 ? signed_at : null,
   };
 }

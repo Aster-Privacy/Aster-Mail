@@ -638,6 +638,7 @@ function collect_envelope_identity_keys(vault: EncryptedVault): string[] {
 }
 
 const PLAINTEXT_TRUST_CLAIMS = [
+  "attachment_keys",
   "sender_verified",
   "sender_verified_domain",
   "sender_aligned",
@@ -699,10 +700,6 @@ async function open_mail_envelope<T>(
             drop_sent_encryption_evidence(JSON.parse(text)),
           ),
         );
-
-        register_envelope_attachment_keys(mail_item_id, parsed_obj, {
-          unencrypted: true,
-        });
 
         return normalize_parsed_envelope(parsed_obj) as T;
       }

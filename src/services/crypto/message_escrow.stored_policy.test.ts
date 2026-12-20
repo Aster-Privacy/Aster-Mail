@@ -28,13 +28,13 @@ const failures_left = new Map<string, number>();
 const requested: string[] = [];
 const cached = new Map<string, string>();
 
-const escrow_switch = vi.hoisted(() => ({ bound_only: true }));
+const escrow_switch = vi.hoisted(() => ({ bound_only: true, upgraded: true }));
 
 vi.mock("./memory_key_store", () => ({
   get_derived_encryption_key: () => new Uint8Array(MASTER),
   get_vault_from_memory: () => ({
     data_kek: Buffer.from(MASTER).toString("base64"),
-    data_kek_random: true,
+    data_kek_random: escrow_switch.upgraded,
     server_known_kek_ids: undefined,
   }),
 }));
@@ -164,6 +164,7 @@ beforeEach(() => {
   cached.clear();
   clear_escrow_miss_cache();
   escrow_switch.bound_only = true;
+  escrow_switch.upgraded = true;
 });
 
 afterEach(() => {
@@ -171,7 +172,24 @@ afterEach(() => {
 });
 
 describe("escrow reads follow the stored data policy", () => {
-  it("opens an unbound copy as unverified while the switch is off", async () => {
+  it("rejects unbound entries after bound writes are enabled", async () => {
+    for (const master of [MASTER, LEGACY]) {
+      served.set(KEY_B, await seal(KEY_B, "old body", undefined, master));
+      expect(await fetch_from_escrow(KEY_B, ALICE)).toBeNull();
+      expect(cached.has(KEY_B)).toBe(false);
+    }
+  });
+
+  it("enforces a local upgrade even if the server no longer advertises bound writes", async () => {
+    escrow_switch.bound_only = false;
+    served.set(KEY_B, await seal(KEY_B, "old body"));
+    expect(await fetch_from_escrow(KEY_B, ALICE)).toBeNull();
+    expect(cached.has(KEY_B)).toBe(false);
+  });
+
+  it("opens an unbound copy as unverified before upgrade", async () => {
+    escrow_switch.upgraded = false;
+    escrow_switch.bound_only = false;
     served.set(KEY_B, await seal(KEY_B, "old body"));
 
     expect(await fetch_from_escrow(KEY_B, ALICE)).toEqual({
@@ -192,6 +210,8 @@ describe("escrow reads follow the stored data policy", () => {
   });
 
   it("refuses an unbound copy under a legacy key once the switch is set", async () => {
+    escrow_switch.bound_only = false;
+    escrow_switch.upgraded = false;
     served.set(KEY_B, await seal(KEY_B, "legacy body", undefined, LEGACY));
 
     expect((await fetch_from_escrow(KEY_B, ALICE))?.plaintext).toBe(

@@ -214,6 +214,7 @@ async function read_itip_from_attachments(
         meta.session_key,
         record.mail_item_id,
         record.seq_num,
+        meta.data_version,
       );
 
       if (data.byteLength > MAX_INVITE_SOURCE_CHARS) {

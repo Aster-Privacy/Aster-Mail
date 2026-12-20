@@ -566,7 +566,7 @@ function MobileComposePage({
           </div>
         )}
 
-        <div ref={editor_container_ref} className="relative flex-1 px-4 py-3">
+        <div ref={editor_container_ref} className="relative flex-1 px-4 py-3 isolate [contain:paint]">
           <div
             ref={compose.message_textarea_ref}
             contentEditable

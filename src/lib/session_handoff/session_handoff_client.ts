@@ -74,57 +74,10 @@ async function probe_grant(
 }
 
 export async function request_sibling_session_auto(
-  deps: HandoffAutoDeps,
-  budget_ms: number = AUTO_SIGN_IN_BUDGET_MS,
-): Promise<HandoffSession | null> {
-  const sibling_origin = get_handoff_sibling_origin(deps.origin);
-
-  if (!sibling_origin) return null;
-
-  let channel: HandoffChannel | null = null;
-  let expired = false;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-
-  const attempt = async (): Promise<HandoffSession | null> => {
-    const user_id = await deps.cookie_user_id();
-
-    if (expired || !is_handoff_user_id(user_id)) return null;
-    if (deps.has_local_lock(user_id)) return null;
-
-    const opened = await deps.open_channel(sibling_origin);
-
-    if (!opened) return null;
-    if (expired) {
-      opened.close();
-
-      return null;
-    }
-    channel = opened;
-    opened.send(build_handoff_message({ type: "auto", user_id }));
-
-    const reply = parse_handoff_bridge_reply(await opened.next(budget_ms));
-
-    if (!reply || reply.type !== "session") return null;
-    if (reply.session.user.id !== user_id) return null;
-    if (reply.session.access_token !== undefined) return null;
-
-    return reply.session;
-  };
-
-  const deadline = new Promise<null>((resolve) => {
-    timer = setTimeout(() => {
-      expired = true;
-      resolve(null);
-    }, budget_ms);
-  });
-
-  try {
-    return await Promise.race([attempt().catch(() => null), deadline]);
-  } finally {
-    clearTimeout(timer);
-    expired = true;
-    (channel as HandoffChannel | null)?.close();
-  }
+  _deps: HandoffAutoDeps,
+  _budget_ms: number = AUTO_SIGN_IN_BUDGET_MS,
+): Promise<null> {
+  return null;
 }
 
 export async function request_sibling_session(

@@ -276,6 +276,7 @@ export async function load_forward_attachments(
         meta.session_key,
         item.mail_item_id,
         item.seq_num,
+        meta.data_version,
       );
 
       if (is_embedded_in_body(meta, data, body_html)) continue;

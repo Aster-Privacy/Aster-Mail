@@ -33,6 +33,7 @@ vi.mock("./crypto_enforcement_policy", async (import_original) => {
     ...original,
     is_pqxdh_transcript_binding_enabled: () => true,
     is_signed_ratchet_keys_required: () => h.require_signed,
+    is_remembered_handshake_floor_enforced: () => false,
   };
 });
 

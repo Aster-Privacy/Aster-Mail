@@ -277,6 +277,7 @@ function ServerAttachmentList({
               meta.session_key,
               info.mail_item_id,
               info.seq_num,
+              meta.data_version,
             );
             const blob = build_previewable_image_blob(data, info.content_type);
             const url = set_cached_preview_url(
@@ -350,6 +351,7 @@ function ServerAttachmentList({
             meta.session_key,
             att.mail_item_id,
             att.seq_num,
+            meta.data_version,
           );
 
           const thumbnail_promise = render_pdf_thumbnail(data, 400, 280);
@@ -764,6 +766,7 @@ function ServerAttachmentList({
           meta.session_key,
           hydrated.mail_item_id,
           hydrated.seq_num,
+          meta.data_version,
         );
 
         download_decrypted_attachment(data, meta.filename, meta.content_type);
@@ -800,6 +803,7 @@ function ServerAttachmentList({
         meta.session_key,
         att.mail_item_id,
         att.seq_num,
+        meta.data_version,
       );
 
       return sniff_pdf(new Uint8Array(data));
@@ -831,6 +835,7 @@ function ServerAttachmentList({
               meta.session_key,
               hydrated.mail_item_id,
               hydrated.seq_num,
+              meta.data_version,
             );
             const blob = build_previewable_image_blob(
               data,

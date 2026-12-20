@@ -29,6 +29,7 @@ export interface LinkErrorResponse {
 }
 
 const GUARD_LINK_ERRORS: Record<string, TranslationKey> = {
+  DEVICE_UPDATE_REQUIRED: "auth.link_device_update_required",
   STEP_UP_REQUIRED: "guard.link_device_step_up_failed",
   GUARD_DEVICE_REQUIRED: "guard.link_device_needs_approver",
   GUARD_DEVICE_UNKNOWN: "guard.link_device_needs_approver",

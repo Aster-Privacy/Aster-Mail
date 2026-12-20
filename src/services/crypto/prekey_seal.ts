@@ -277,7 +277,9 @@ export function prekey_sealer_for_key(key: CryptoKey): PrekeySealer {
 
 export async function load_prekey_sealer(): Promise<PrekeySealer | null> {
   try {
-    if (!(await prekey_seal_writes_ready())) return await load_legacy_sealer();
+    if (!legacy_prekey_seals_retired() && !(await prekey_seal_writes_ready())) {
+      return await load_legacy_sealer();
+    }
 
     const key = await load_prekey_seal_key();
 
@@ -370,6 +372,7 @@ async function open_with_storage_sync_key(
       ciphertext,
       nonce,
       sync_key,
+      !legacy_prekey_seals_retired(),
     );
   } catch {
     return null;
@@ -383,7 +386,7 @@ export async function open_legacy_prekey_secret(
   key_id: number,
   sealed: SealedPrekeySecret,
 ): Promise<OpenedLegacySecret | null> {
-  if (!has_vault_in_memory()) return null;
+  if (!has_vault_in_memory() || legacy_prekey_seals_retired()) return null;
 
   const decoded = decode_sealed(sealed);
 

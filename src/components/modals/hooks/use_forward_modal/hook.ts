@@ -658,6 +658,7 @@ export function use_forward_modal({
               meta.session_key,
               att.mail_item_id,
               att.seq_num,
+              meta.data_version,
             );
             const quoted_html = is_plain_text_ref.current
               ? ""

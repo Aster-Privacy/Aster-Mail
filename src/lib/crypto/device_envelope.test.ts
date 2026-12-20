@@ -89,12 +89,11 @@ describe("device envelope shared vector", () => {
     ).toBe(vector.ed25519_pk);
   });
 
-  it("opens the v1 and v2 envelopes sealed by the Rust implementation", () => {
-    for (const key of ["envelope", "envelope_v2"]) {
-      const opened = open_vector(base64url_decode(vector[key]));
+  it("opens only the v2 enrollment vector", () => {
+    const opened = open_vector(base64url_decode(vector.envelope_v2));
 
-      expect(new TextDecoder().decode(opened)).toBe(vector.plaintext);
-    }
+    expect(new TextDecoder().decode(opened)).toBe(vector.plaintext);
+    expect(() => open_vector(base64url_decode(vector.envelope))).toThrow();
   });
 
   it("binds a v2 envelope to the device signing key", () => {
@@ -106,11 +105,7 @@ describe("device envelope shared vector", () => {
     expect(() =>
       open_vector(base64url_decode(vector.envelope_v2), other),
     ).toThrow();
-    expect(
-      new TextDecoder().decode(
-        open_vector(base64url_decode(vector.envelope), other),
-      ),
-    ).toBe(vector.plaintext);
+    expect(() => open_vector(base64url_decode(vector.envelope), other)).toThrow();
   });
 
   it("rejects a v2 envelope with its version header stripped", () => {
@@ -142,7 +137,8 @@ describe("device envelope shared vector", () => {
 });
 
 describe("seal_vault_key_for_device", () => {
-  it.each([1, 2] as const)("round-trips a v%i envelope", async (version) => {
+  it("round-trips a v2 envelope", async () => {
+    const version = 2;
     const device = fresh_device();
     const plaintext = text.encode("vault passphrase");
     const sealed = await seal_vault_key_for_device(
@@ -153,7 +149,7 @@ describe("seal_vault_key_for_device", () => {
     const starts_with_magic =
       new TextDecoder().decode(sealed.subarray(0, 4)) === "AEV2";
 
-    expect(starts_with_magic).toBe(version === 2);
+    expect(starts_with_magic).toBe(true);
     expect(
       open_vault_key_envelope(
         sealed,
@@ -164,14 +160,14 @@ describe("seal_vault_key_for_device", () => {
     ).toEqual(plaintext);
   });
 
-  it("refuses an unsupported version", async () => {
+  it.each([1, 3])("refuses unsupported version %i", async (version) => {
     const device = fresh_device();
 
     await expect(
       seal_vault_key_for_device(
         text.encode("x"),
         device.recipient,
-        3 as envelope_version,
+        version as envelope_version,
       ),
     ).rejects.toThrow("unsupported envelope version");
   });
@@ -209,16 +205,11 @@ describe("seal_vault_key_for_device", () => {
 });
 
 describe("choose_envelope_version", () => {
-  it.each([
-    [[1, 2], 2],
-    [[2], 2],
-    [[1], 1],
-    [[], 1],
-    [undefined, 1],
-    [null, 1],
-    ["2", 1],
-    [{ 0: 2 }, 1],
-  ])("picks the version for %j", (offered, expected) => {
-    expect(choose_envelope_version(offered)).toBe(expected);
+  it("requires explicit support for v2", () => {
+    expect(choose_envelope_version([1, 2])).toBe(2);
+    expect(choose_envelope_version([2])).toBe(2);
+    for (const offer of [[1], [], undefined, null, "2", { 0: 2 }]) {
+      expect(() => choose_envelope_version(offer)).toThrow();
+    }
   });
 });

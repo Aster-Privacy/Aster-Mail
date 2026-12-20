@@ -20,7 +20,6 @@
 //
 import type { FormatClassId } from "@/services/format_retirement/switches";
 
-import { has_tauri_runtime } from "@/lib/tauri_runtime";
 import { is_format_refused } from "@/services/format_retirement/record";
 
 export type UnboundPolicy = "accept_unbound" | "refuse_unbound";
@@ -32,12 +31,7 @@ export function stored_unbound_policy(
 }
 
 export function local_unbound_policy(): UnboundPolicy {
-  const is_desktop = has_tauri_runtime();
-  const is_mac =
-    typeof navigator !== "undefined" &&
-    /Macintosh|Mac OS/i.test(navigator.userAgent || "");
-
-  return is_desktop && is_mac ? "accept_unbound" : "refuse_unbound";
+  return "refuse_unbound";
 }
 
 export async function decrypt_aes_gcm_bound_or_unbound(

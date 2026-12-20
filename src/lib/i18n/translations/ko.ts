@@ -11421,6 +11421,8 @@ export const ko = {
       "이 연결 코드의 기기와 일치하지 않습니다. 연결하려는 앱과 한 글자씩 비교한 다음 다시 시도하세요. 그래도 일치하지 않으면 기기를 연결하지 마세요.",
     link_device_fingerprint_link_mismatch:
       "이 페이지를 연 링크가 이 연결 코드와 다른 기기의 것이어서 여기에서 기기를 연결할 수 없습니다. 연결하려는 앱에서 새 코드를 받은 후 다시 시도하세요.",
+    link_device_update_required:
+      "연결할 기기에서 Aster를 업데이트한 후 다시 시도하세요.",
     link_device_update_desktop:
       "앱에 표시되지 않으면 앱에서 이 기기 확인을 선택하세요. 앱에 이 옵션이 없으면 앱을 업데이트한 다음 다시 시도하세요.",
     device_code_fingerprint_required_hint:

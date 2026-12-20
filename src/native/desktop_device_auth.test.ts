@@ -280,7 +280,7 @@ describe("desktop device session lifecycle", () => {
       mlkem_pk: "mlkem",
       x25519_pk: "x",
       machine_name: "machine",
-      envelope_versions: [1, 2],
+      envelope_versions: [2],
     });
   });
 
@@ -305,7 +305,7 @@ describe("desktop device session lifecycle", () => {
       mlkem_pk: "mlkem",
       x25519_pk: "x",
       machine_name: "machine",
-      envelope_versions: [1, 2],
+      envelope_versions: [2],
       action_pk: "action",
     });
   });
