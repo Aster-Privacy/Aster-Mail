@@ -18,18 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { parse_contact_payload } from "@/services/api/contact_payload";
-import { get_vault_from_memory } from "./memory_key_store";
+import { parse_contact_payload } from "../api/contact_payload";
+import { build_contact_rekey, type ContactRekeyPayload } from "./contact_rekey";
+import { account_row_aad, open_account_record } from "./account_row_field";
+import { get_vault_from_memory, get_vault_owner_id } from "./memory_key_store";
 import { load_storage_write_key_bytes } from "./storage_write_key";
 import { zero_uint8_array } from "./secure_memory";
 import { without_retired_keks } from "./retired_identity_keks";
 import { is_public_mail_kek } from "./server_known_keys";
-import {
-  derive_reseal_mark_key,
-  held_own_address_check,
-  local_part_nonce,
-  marked_nonce,
-} from "./reseal_mark";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 import { list_aliases } from "@/services/api/aliases";
@@ -81,16 +77,13 @@ async function try_decrypt_with_keys(
   ciphertext: Uint8Array,
   iv: Uint8Array,
   keys: CryptoKey[],
+  additional_data: Uint8Array,
 ): Promise<Uint8Array | null> {
   for (const key of keys) {
     try {
-      const opened = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv },
-        key,
-        ciphertext,
-      );
+      const opened = await open_account_record(key, iv, ciphertext, additional_data);
 
-      return new Uint8Array(opened);
+      return opened.plaintext;
     } catch {
       continue;
     }
@@ -110,6 +103,8 @@ async function derive_hmac_key(
   combined.set(info, raw.byteLength);
   const hash = await crypto.subtle.digest(HASH_ALG, combined);
 
+  zero_uint8_array(combined);
+
   return crypto.subtle.importKey(
     "raw",
     hash,
@@ -120,7 +115,11 @@ async function derive_hmac_key(
 }
 
 export async function auto_rekey_if_needed(): Promise<boolean> {
-  if (rekey_attempted) return false;
+  if (rekey_attempted || import.meta.env.VITE_BOUND_ACCOUNT_REKEY !== "true") return false;
+
+  const owner = get_vault_owner_id();
+
+  if (!owner) return false;
 
   const vault = get_vault_from_memory();
   const new_raw = await load_storage_write_key_bytes();
@@ -156,15 +155,24 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
     return false;
   }
 
+  let current_decrypt: CryptoKey;
+  let new_encrypt: CryptoKey;
+  let new_alias_hmac: CryptoKey;
+  let new_contacts_hmac: CryptoKey;
+  let new_contacts_search: CryptoKey;
+
+  try {
+    current_decrypt = await import_decrypt_key(new_raw);
+    new_encrypt = await import_encrypt_key(new_raw);
+    new_alias_hmac = await derive_hmac_key(new_raw, ALIAS_HMAC_INFO);
+    new_contacts_hmac = await derive_hmac_key(new_raw, "contacts-hmac-v2");
+    new_contacts_search = await derive_hmac_key(new_raw, "contacts-search-v2");
+  } finally {
+    zero_uint8_array(new_raw);
+  }
+
+  if (get_vault_owner_id() !== owner || get_vault_from_memory() !== vault) return false;
   rekey_attempted = true;
-
-  const current_decrypt = await import_decrypt_key(new_raw);
-  const new_encrypt = await import_encrypt_key(new_raw);
-  const new_alias_hmac = await derive_hmac_key(new_raw, ALIAS_HMAC_INFO);
-  const new_mark = await derive_reseal_mark_key(new_raw);
-  const new_contacts_hmac = await derive_hmac_key(new_raw, "contacts-hmac-v2");
-
-  zero_uint8_array(new_raw);
 
   const re_encrypted_aliases: {
     id: string;
@@ -177,7 +185,6 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
 
   let offset = 0;
   let found_stale = false;
-  let held: ((address: string) => boolean) | null = null;
 
   outer_aliases: while (true) {
     const response = await list_aliases({ limit: 100, offset });
@@ -185,23 +192,19 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
     if (response.error || !response.data) break;
 
     for (const alias of response.data.aliases) {
-      if (alias.is_random) continue;
+      if (!alias.encrypted_local_part || !alias.local_part_nonce) continue;
 
       const ct = b64_to_arr(alias.encrypted_local_part);
       const iv = b64_to_arr(alias.local_part_nonce);
+      const binding = account_row_aad(owner, alias.id, "local_part");
+      const current = await try_decrypt_with_keys(ct, iv, [current_decrypt], binding);
 
-      try {
-        await crypto.subtle.decrypt(
-          { name: "AES-GCM", iv },
-          current_decrypt,
-          ct,
-        );
+      if (current) {
+        zero_uint8_array(current);
         continue;
-      } catch {
-        // stale - try old keys
       }
 
-      const plaintext = await try_decrypt_with_keys(ct, iv, old_decrypt_keys);
+      const plaintext = await try_decrypt_with_keys(ct, iv, old_decrypt_keys, binding);
 
       if (!plaintext) continue;
 
@@ -209,11 +212,9 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
       const local_part = new TextDecoder().decode(plaintext);
       const full_address = `${local_part.toLowerCase().replace(/\./g, "")}@${alias.domain}`;
 
-      held ??= await held_own_address_check();
-      const own_before = held(`${local_part}@${alias.domain}`);
-      const new_iv = await local_part_nonce(own_before, new_mark, plaintext);
+      const new_iv = crypto.getRandomValues(new Uint8Array(12));
       const new_ct = await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv: new_iv },
+        { name: "AES-GCM", iv: new_iv, additionalData: account_row_aad(owner, alias.id, "local_part") },
         new_encrypt,
         plaintext,
       );
@@ -237,12 +238,13 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
           dn_ct,
           dn_iv,
           old_decrypt_keys,
+          account_row_aad(owner, alias.id, "display_name"),
         );
 
         if (dn_plain) {
-          const new_dn_iv = await marked_nonce(new_mark, dn_plain);
+          const new_dn_iv = crypto.getRandomValues(new Uint8Array(12));
           const new_dn_ct = await crypto.subtle.encrypt(
-            { name: "AES-GCM", iv: new_dn_iv },
+            { name: "AES-GCM", iv: new_dn_iv, additionalData: account_row_aad(owner, alias.id, "display_name") },
             new_encrypt,
             dn_plain,
           );
@@ -261,12 +263,7 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
     offset += response.data.aliases.length;
   }
 
-  const re_encrypted_contacts: {
-    id: string;
-    encrypted_data: string;
-    data_nonce: string;
-    contact_token: string;
-  }[] = [];
+  const re_encrypted_contacts: ContactRekeyPayload[] = [];
 
   let cursor: string | undefined;
 
@@ -282,26 +279,22 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
     for (const contact of response.data.items) {
       const ct = b64_to_arr(contact.encrypted_data);
       const iv = b64_to_arr(contact.data_nonce);
+      const binding = account_row_aad(owner, contact.id, "data");
+      const current = await try_decrypt_with_keys(ct, iv, [current_decrypt], binding);
 
-      try {
-        await crypto.subtle.decrypt(
-          { name: "AES-GCM", iv },
-          current_decrypt,
-          ct,
-        );
+      if (current) {
+        zero_uint8_array(current);
         continue;
-      } catch {
-        // stale - try old keys
       }
 
-      const plaintext = await try_decrypt_with_keys(ct, iv, old_decrypt_keys);
+      const plaintext = await try_decrypt_with_keys(ct, iv, old_decrypt_keys, binding);
 
       if (!plaintext) continue;
 
       found_stale = true;
-      const new_iv = await marked_nonce(new_mark, plaintext);
+      const new_iv = crypto.getRandomValues(new Uint8Array(12));
       const new_ct = await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv: new_iv },
+        { name: "AES-GCM", iv: new_iv, additionalData: account_row_aad(owner, contact.id, "data") },
         new_encrypt,
         plaintext,
       );
@@ -314,25 +307,10 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
         continue;
       }
 
-      const first_name: string = parsed.first_name ?? "";
-      const last_name: string = parsed.last_name ?? "";
-      const emails: string[] = Array.isArray(parsed.emails)
-        ? parsed.emails
-        : [];
-      const searchable =
-        `${first_name} ${last_name} ${emails.join(" ")}`.toLowerCase();
-      const token_sig = await crypto.subtle.sign(
-        "HMAC",
-        new_contacts_hmac,
-        new TextEncoder().encode(searchable),
-      );
-
-      re_encrypted_contacts.push({
-        id: contact.id,
-        encrypted_data: arr_to_b64(new Uint8Array(new_ct)),
-        data_nonce: arr_to_b64(new_iv),
-        contact_token: arr_to_b64(new Uint8Array(token_sig)),
-      });
+      re_encrypted_contacts.push(await build_contact_rekey(
+        contact.id, contact.data_version, new_ct, new_iv, parsed,
+        new_contacts_hmac, new_contacts_search,
+      ));
 
       if (re_encrypted_contacts.length >= 500) break outer_contacts;
     }
@@ -342,11 +320,11 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
   }
 
   if (re_encrypted_aliases.length === 0 && re_encrypted_contacts.length === 0) return false;
-  if (!found_stale) return false;
+  if (!found_stale || get_vault_owner_id() !== owner || get_vault_from_memory() !== vault) return false;
 
-  await rekey_user_data({ re_encrypted_aliases, re_encrypted_contacts });
+  const result = await rekey_user_data({ re_encrypted_aliases, re_encrypted_contacts });
 
-  return true;
+  return !!result.data && !result.error;
 }
 
 export function reset_rekey_flag(): void {

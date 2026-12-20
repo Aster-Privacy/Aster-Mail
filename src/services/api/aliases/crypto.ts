@@ -26,10 +26,11 @@ import {
   load_storage_write_key_bytes,
 } from "@/services/crypto/storage_write_key";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
+import { read_account_field, snapshot_account_field } from "@/services/crypto/account_row_field";
 import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import {
-  derive_reseal_mark_key,
-  marked_nonce,
+  register_reseal_mark,
+  reseal_write,
 } from "@/services/crypto/reseal_mark";
 
 import { DecryptedEmailAlias, EmailAlias } from "./types";
@@ -168,30 +169,22 @@ export async function encrypt_resealed_alias_field(value: string): Promise<{
   encrypted: string;
   nonce: string;
 }> {
-  const key = await get_alias_encryption_key();
-  const raw_key = await load_storage_write_key_bytes();
+  const raw = await load_storage_write_key_bytes();
 
-  if (!raw_key) {
-    throw new Error(
-      get_active_translations().errors.encryption_keys_unavailable,
-    );
-  }
-
-  let mark_key: CryptoKey;
-
-  try {
-    mark_key = await derive_reseal_mark_key(raw_key);
-  } finally {
-    zero_uint8_array(raw_key);
-  }
+  if (!raw) throw new Error(get_active_translations().errors.encryption_keys_unavailable);
 
   const plaintext = new TextEncoder().encode(value);
-  const nonce = await marked_nonce(mark_key, plaintext);
-  const ciphertext = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv: nonce },
-    key,
-    plaintext,
-  );
+  let key: CryptoKey;
+
+  try {
+    key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
+    await register_reseal_mark(key, raw);
+  } finally {
+    zero_uint8_array(raw);
+  }
+
+  const { nonce, params } = await reseal_write(key, plaintext);
+  const ciphertext = await crypto.subtle.encrypt(params, key, plaintext);
 
   return {
     encrypted: array_to_base64(new Uint8Array(ciphertext)),
@@ -202,11 +195,16 @@ export async function encrypt_resealed_alias_field(value: string): Promise<{
 export async function decrypt_alias_field(
   encrypted: string,
   nonce: string,
+  row_id?: string,
+  field: "local_part" | "display_name" = "local_part",
 ): Promise<string> {
+  const snapshot = row_id ? snapshot_account_field() : undefined;
   const key = await get_alias_encryption_key();
   const ciphertext = base64_to_array(encrypted);
   const iv = base64_to_array(nonce);
-  const decrypted = await decrypt_aes_gcm_with_fallback(key, ciphertext, iv);
+  const decrypted = row_id
+    ? await read_account_field(key, ciphertext, iv, row_id, field, snapshot)
+    : await decrypt_aes_gcm_with_fallback(key, ciphertext, iv);
   const decoder = new TextDecoder();
 
   return decoder.decode(decrypted);
@@ -215,7 +213,7 @@ export async function decrypt_alias_field(
 export async function decrypt_alias(
   alias: EmailAlias,
 ): Promise<DecryptedEmailAlias> {
-  if (alias.is_random) {
+  if (alias.is_random && alias.local_part_nonce === "") {
     const local_part = new TextDecoder().decode(
       base64_to_array(alias.encrypted_local_part),
     );
@@ -227,6 +225,8 @@ export async function decrypt_alias(
         display_name = await decrypt_alias_field(
           alias.encrypted_display_name,
           alias.display_name_nonce,
+          alias.id,
+          "display_name",
         );
       } catch (caught) {
         ignore_error("services/api/aliases/crypto:decrypt_alias", caught);
@@ -293,6 +293,7 @@ export async function decrypt_alias(
     const local_part = await decrypt_alias_field(
       alias.encrypted_local_part,
       alias.local_part_nonce,
+      alias.id,
     );
 
     let display_name: string | undefined;
@@ -302,6 +303,8 @@ export async function decrypt_alias(
         display_name = await decrypt_alias_field(
           alias.encrypted_display_name,
           alias.display_name_nonce,
+          alias.id,
+          "display_name",
         );
       } catch (caught) {
         ignore_error("services/api/aliases/crypto:decrypt_alias", caught);

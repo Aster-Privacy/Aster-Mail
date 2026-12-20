@@ -18,9 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 
-import { carries_reseal_mark, derive_reseal_mark_key } from "./reseal_mark";
+import { carries_reseal_mark, derive_reseal_mark_key, open_resealed_or_legacy, reseal_params, register_reseal_mark, reseal_write } from "./reseal_mark";
 
 function key(seed: number): Uint8Array {
   return Uint8Array.from({ length: 32 }, (_, i) => (seed + i) & 0xff);
@@ -31,6 +31,45 @@ function from_hex(hex: string): Uint8Array {
 }
 
 describe("reseal mark format", () => {
+  it("writes legacy markers until readers have rolled out", async () => {
+    const raw = key(45);
+    const aes = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+    const plaintext = new TextEncoder().encode("work");
+
+    await register_reseal_mark(aes, raw);
+    try {
+      vi.stubEnv("VITE_RESEAL_FIELD_V2", "false");
+      const legacy = await reseal_write(aes, plaintext);
+
+      expect(legacy.params.additionalData).toBeUndefined();
+      expect(await carries_reseal_mark(await derive_reseal_mark_key(raw), plaintext, legacy.nonce)).toBe(true);
+      vi.stubEnv("VITE_RESEAL_FIELD_V2", "true");
+      const next = await reseal_write(aes, plaintext);
+
+      expect(next.nonce).toHaveLength(12);
+      expect(next.params.additionalData).toEqual(new TextEncoder().encode("aster-resealed-field-v2"));
+      for (const { params, nonce } of [legacy, next]) {
+        const sealed = await crypto.subtle.encrypt(params, aes, plaintext);
+
+        expect(new Uint8Array(await open_resealed_or_legacy(aes, nonce, sealed))).toEqual(plaintext);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("authenticates the reseal separately from a full-length random IV", async () => {
+    const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const params = reseal_params(iv);
+    const bytes = new TextEncoder().encode("work");
+    const sealed = await crypto.subtle.encrypt(params, key, bytes);
+
+    expect(params.iv).toEqual(iv);
+    await expect(crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, sealed)).rejects.toThrow();
+    expect(new Uint8Array(await open_resealed_or_legacy(key, iv, sealed))).toEqual(bytes);
+  });
+
   it("reads the mark the phone apps write", async () => {
     const mark_key = await derive_reseal_mark_key(key(130));
     const nonce = from_hex("c5bf7c60e8f0010203040506");

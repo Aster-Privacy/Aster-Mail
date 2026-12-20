@@ -163,13 +163,14 @@ export async function collect_id_pages<R>(
 
 export type SealedState =
   | { state: "current" }
-  | { state: "stale"; plaintext: Uint8Array }
+  | { state: "stale"; plaintext: Uint8Array; additional_data?: Uint8Array }
   | { state: "unreadable" };
 
 export async function classify_sealed(
   keys: ResealKeys,
   ciphertext: string | null | undefined,
   nonce: string | null | undefined,
+  additional_data?: Uint8Array,
 ): Promise<SealedState> {
   if (await opens_under_new(keys, ciphertext, nonce)) {
     return { state: "current" };
@@ -177,22 +178,44 @@ export async function classify_sealed(
 
   const plaintext = await open_under_old(keys, ciphertext, nonce);
 
-  return plaintext ? { state: "stale", plaintext } : { state: "unreadable" };
+  if (plaintext) return { state: "stale", plaintext };
+
+  if (additional_data) {
+    const ct = decode_b64(ciphertext);
+    const iv = decode_b64(nonce);
+
+    if (!ct || !iv) return { state: "unreadable" };
+
+    const current = await try_open(keys.new_aes, ct, iv, additional_data);
+
+    if (current) {
+      zero_uint8_array(current);
+
+      return { state: "current" };
+    }
+
+    const opened = await open_with_any(keys.old_aes, ct, iv, additional_data);
+
+    if (opened) return { state: "stale", plaintext: opened, additional_data };
+  }
+
+  return { state: "unreadable" };
 }
 
 export async function reseal_field(
   keys: ResealKeys,
   ciphertext: string | null | undefined,
   nonce: string | null | undefined,
+  additional_data?: Uint8Array,
 ): Promise<SealedValue | "current" | "unreadable" | "absent"> {
   if (!ciphertext || !nonce) return "absent";
 
-  const sealed = await classify_sealed(keys, ciphertext, nonce);
+  const sealed = await classify_sealed(keys, ciphertext, nonce, additional_data);
 
   if (sealed.state !== "stale") return sealed.state;
 
   try {
-    return await seal_under_new(keys, sealed.plaintext);
+    return await seal_under_new(keys, sealed.plaintext, sealed.additional_data);
   } finally {
     zero_uint8_array(sealed.plaintext);
   }

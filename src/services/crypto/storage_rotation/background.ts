@@ -326,6 +326,7 @@ async function run_once(passphrase: string): Promise<ResealRunResult | null> {
     const result = await run_storage_reseal({
       vault,
       api: reseal_api,
+      owner_id: user_id,
       store: local_progress_store(user_id),
       finish: (expected) => mark_storage_rekey_done(passphrase, expected),
       still_current: () => server_storage_key_matches(passphrase, data_kek),
@@ -436,6 +437,7 @@ async function sweep_once(passphrase: string): Promise<ResealRunResult | null> {
     const result = await run_legacy_key_sweep({
       vault,
       api: reseal_api,
+      owner_id: user_id,
       store: legacy_sweep_progress_store(user_id, marker),
       still_current: () => server_storage_key_matches(passphrase, data_kek),
       is_cancelled: () => get_vault_from_memory()?.data_kek !== data_kek,

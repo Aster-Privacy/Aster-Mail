@@ -28,7 +28,7 @@ import type {} from "@/services/api/blocked_senders";
 import type {} from "@/services/api/allowed_senders";
 import { base64_to_array } from "../base64";
 import { re_encrypt_field_with_candidates } from "../reencrypt_shared";
-import { derive_reseal_mark_key, register_reseal_mark } from "../reseal_mark";
+import { register_reseal_mark } from "../reseal_mark";
 
 export async function import_aes_key(
   raw: Uint8Array,
@@ -43,7 +43,7 @@ export async function import_aes_key(
   );
 
   if (usages.includes("encrypt")) {
-    register_reseal_mark(key, await derive_reseal_mark_key(raw));
+    await register_reseal_mark(key, raw);
   }
 
   return key;

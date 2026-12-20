@@ -22,6 +22,7 @@ import type { LegacyDerivedKek } from "./key_manager_core";
 
 import { array_to_base64, base64_to_array } from "./base64";
 import { zero_uint8_array } from "./secure_memory";
+import { open_resealed_or_legacy } from "./reseal_mark";
 import { notify_account_keys_added } from "./account_key_events";
 import {
   ACCOUNT_DATA_CONTEXTS,
@@ -708,11 +709,7 @@ async function open_with_raw_keys(
     let plaintext: ArrayBuffer;
 
     try {
-      plaintext = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv },
-        key,
-        ciphertext,
-      );
+      plaintext = await open_resealed_or_legacy(key, iv, ciphertext);
     } catch {
       continue;
     }
@@ -733,11 +730,7 @@ async function open_with_primary_key(
   if (!primary_key) throw new Error("primary key unavailable");
 
   return {
-    plaintext: await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv },
-      primary_key,
-      ciphertext,
-    ),
+    plaintext: await open_resealed_or_legacy(primary_key, iv, ciphertext),
     fallback_key: null,
   };
 }

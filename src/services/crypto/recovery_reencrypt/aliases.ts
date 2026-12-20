@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { parse_contact_payload } from "@/services/api/contact_payload";
 import type {} from "../key_manager";
 import type {} from "@/services/api/signatures";
 import type {} from "@/services/api/templates";
@@ -35,10 +34,9 @@ import {
   type ReEncryptedDomainAddress,
 } from "../reencrypt_shared";
 import {
-  derive_reseal_mark_key,
   held_own_address_check,
-  local_part_nonce,
-  marked_nonce,
+  open_resealed_or_legacy,
+  reseal_write,
 } from "../reseal_mark";
 
 import {
@@ -48,6 +46,10 @@ import {
 } from "./key_helpers";
 
 import { list_aliases } from "@/services/api/aliases";
+import { account_row_aad, open_account_record, rotate_account_record } from "../account_row_field";
+import { api_client } from "@/services/api/client";
+import { build_contact_rekey } from "../contact_rekey";
+import { parse_contact_payload } from "@/services/api/contact_payload";
 import { list_contacts } from "@/services/api/contacts";
 import { list_alias_pins } from "@/services/api/alias_pins";
 import { list_alias_contacts } from "@/services/api/alias_contacts";
@@ -60,14 +62,15 @@ import { ignore_error } from "@/lib/ignore_error";
 export async function re_encrypt_aliases_contacts(
   old_raw: Uint8Array,
   new_raw: Uint8Array,
+  owner_id?: string | null,
 ): Promise<void> {
-  const [old_aes, new_aes, new_alias_hmac, new_contacts_hmac, new_mark] =
+  const [old_aes, new_aes, new_alias_hmac, new_contacts_hmac, new_contacts_search] =
     await Promise.all([
       import_aes_key(old_raw, ["decrypt"]),
       import_aes_key(new_raw, ["encrypt"]),
       derive_hmac_key(new_raw, "astermail-alias-hmac-v1"),
       derive_hmac_key(new_raw, "contacts-hmac-v2"),
-      derive_reseal_mark_key(new_raw),
+      derive_hmac_key(new_raw, "contacts-search-v2"),
     ]);
   const held = await held_own_address_check();
 
@@ -80,27 +83,20 @@ export async function re_encrypt_aliases_contacts(
     if (resp.error || !resp.data) break;
 
     for (const alias of resp.data.aliases) {
-      if (alias.is_random) continue;
+      if (!alias.encrypted_local_part || !alias.local_part_nonce) continue;
 
       try {
         const lp_ct = base64_to_array(alias.encrypted_local_part);
         const lp_iv = base64_to_array(alias.local_part_nonce);
-        const lp_pt = new Uint8Array(
-          await crypto.subtle.decrypt(
-            { name: "AES-GCM", iv: lp_iv },
-            old_aes,
-            lp_ct,
-          ),
+        const opened = await open_account_record(
+          old_aes, lp_iv, lp_ct,
+          owner_id ? account_row_aad(owner_id, alias.id, "local_part") : undefined,
         );
-        const local_part = new TextDecoder().decode(lp_pt);
+        const local_part = new TextDecoder().decode(opened.plaintext);
         const full_address = `${local_part.toLowerCase().replace(/\./g, "")}@${alias.domain}`;
         const own_before = held(`${local_part}@${alias.domain}`);
-        const new_lp_iv = await local_part_nonce(own_before, new_mark, lp_pt);
-        const new_lp_ct = await crypto.subtle.encrypt(
-          { name: "AES-GCM", iv: new_lp_iv },
-          new_aes,
-          lp_pt,
-        );
+        const { nonce: new_lp_iv, ciphertext: new_lp_ct } =
+          await rotate_account_record(new_aes, opened, !own_before);
 
         const addr_sig = await crypto.subtle.sign(
           "HMAC",
@@ -116,15 +112,16 @@ export async function re_encrypt_aliases_contacts(
         };
 
         if (alias.encrypted_display_name && alias.display_name_nonce) {
-          const { encrypted, nonce } = await re_encrypt_field(
-            alias.encrypted_display_name,
-            alias.display_name_nonce,
+          const display = await open_account_record(
             old_aes,
-            new_aes,
+            base64_to_array(alias.display_name_nonce),
+            base64_to_array(alias.encrypted_display_name),
+            owner_id ? account_row_aad(owner_id, alias.id, "display_name") : undefined,
           );
+          const rotated = await rotate_account_record(new_aes, display);
 
-          entry.encrypted_display_name = encrypted;
-          entry.display_name_nonce = nonce;
+          entry.encrypted_display_name = array_to_base64(new Uint8Array(rotated.ciphertext));
+          entry.display_name_nonce = array_to_base64(rotated.nonce);
         }
 
         if (alias.encrypted_note && alias.note_nonce) {
@@ -178,39 +175,17 @@ export async function re_encrypt_aliases_contacts(
       try {
         const ct = base64_to_array(contact.encrypted_data);
         const iv = base64_to_array(contact.data_nonce);
-        const pt = await crypto.subtle.decrypt(
-          { name: "AES-GCM", iv },
-          old_aes,
-          ct,
+        const opened = await open_account_record(
+          old_aes, iv, ct,
+          owner_id ? account_row_aad(owner_id, contact.id, "data") : undefined,
         );
-
-        const new_ct_iv = await marked_nonce(new_mark, new Uint8Array(pt));
-        const new_ct = await crypto.subtle.encrypt(
-          { name: "AES-GCM", iv: new_ct_iv },
-          new_aes,
-          pt,
-        );
-
-        const parsed = parse_contact_payload(new TextDecoder().decode(pt));
-        const first_name: string = parsed.first_name ?? "";
-        const last_name: string = parsed.last_name ?? "";
-        const emails: string[] = Array.isArray(parsed.emails)
-          ? parsed.emails
-          : [];
-        const searchable =
-          `${first_name} ${last_name} ${emails.join(" ")}`.toLowerCase();
-        const token_sig = await crypto.subtle.sign(
-          "HMAC",
-          new_contacts_hmac,
-          new TextEncoder().encode(searchable),
-        );
-
-        re_encrypted_contacts.push({
-          id: contact.id,
-          encrypted_data: array_to_base64(new Uint8Array(new_ct)),
-          data_nonce: array_to_base64(new_ct_iv),
-          contact_token: array_to_base64(new Uint8Array(token_sig)),
-        });
+        const { nonce: new_ct_iv, ciphertext: new_ct } =
+          await rotate_account_record(new_aes, opened);
+        const parsed = parse_contact_payload(new TextDecoder().decode(opened.plaintext));
+        re_encrypted_contacts.push(await build_contact_rekey(
+          contact.id, contact.data_version, new_ct, new_ct_iv, parsed,
+          new_contacts_hmac, new_contacts_search,
+        ));
       } catch {
         continue;
       }
@@ -222,6 +197,10 @@ export async function re_encrypt_aliases_contacts(
   }
 
   if (re_encrypted_aliases.length > 0 || re_encrypted_contacts.length > 0) {
+    if (owner_id && api_client.get_expected_user_id() !== owner_id) {
+      throw new Error("Account changed");
+    }
+
     await rekey_user_data({
       re_encrypted_aliases,
       re_encrypted_contacts,
@@ -238,11 +217,10 @@ export async function re_encrypt_alias_sub_items_recovery(
   old_raw: Uint8Array,
   new_raw: Uint8Array,
 ): Promise<void> {
-  const [old_aes, new_aes, new_domain_hmac, new_mark] = await Promise.all([
+  const [old_aes, new_aes, new_domain_hmac] = await Promise.all([
     import_aes_key(old_raw, ["decrypt"]),
     import_aes_key(new_raw, ["encrypt"]),
     derive_hmac_key(new_raw, "astermail-domain-address-hmac-v1"),
-    derive_reseal_mark_key(new_raw),
   ]);
 
   const re_encrypted_pins: ReEncryptedPin[] = [];
@@ -259,7 +237,7 @@ export async function re_encrypt_alias_sub_items_recovery(
     if (resp.error || !resp.data) break;
 
     for (const alias of resp.data.aliases) {
-      if (alias.is_random) continue;
+      if (!alias.encrypted_local_part || !alias.local_part_nonce) continue;
 
       const [pins_resp, contacts_resp, destinations_resp] = await Promise.all([
         list_alias_pins(alias.id),
@@ -380,9 +358,8 @@ export async function re_encrypt_alias_sub_items_recovery(
         try {
           const lp_iv = base64_to_array(address.local_part_nonce);
           const lp_pt = new Uint8Array(
-            await crypto.subtle.decrypt(
-              { name: "AES-GCM", iv: lp_iv },
-              old_aes,
+            await open_resealed_or_legacy(
+              old_aes, lp_iv,
               base64_to_array(address.encrypted_local_part),
             ),
           );
@@ -391,9 +368,9 @@ export async function re_encrypt_alias_sub_items_recovery(
 
           held ??= await held_own_address_check();
           const own_before = held(`${local_part}@${domain.domain_name}`);
-          const new_lp_iv = await local_part_nonce(own_before, new_mark, lp_pt);
+          const { nonce: new_lp_iv, params } = await reseal_write(new_aes, lp_pt, !own_before);
           const new_lp_ct = await crypto.subtle.encrypt(
-            { name: "AES-GCM", iv: new_lp_iv },
+            params,
             new_aes,
             lp_pt,
           );

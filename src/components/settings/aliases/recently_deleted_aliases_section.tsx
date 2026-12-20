@@ -103,13 +103,14 @@ export function RecentlyDeletedAliasesSection({
       const decrypt_row = async (row: (typeof rows)[number]) => {
         let local_part = "";
 
-        if (row.is_random) {
+        if (row.is_random && row.local_part_nonce === "") {
           local_part = decode_random_local_part(row.encrypted_local_part);
         } else {
           try {
             local_part = await decrypt_alias_field(
               row.encrypted_local_part,
               row.local_part_nonce,
+              row.id,
             );
           } catch {
             local_part = "";
@@ -123,6 +124,8 @@ export function RecentlyDeletedAliasesSection({
             display_name = await decrypt_alias_field(
               row.encrypted_display_name,
               row.display_name_nonce,
+              row.id,
+              "display_name",
             );
           } catch (caught) {
             ignore_error(

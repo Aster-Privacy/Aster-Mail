@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { array_to_base64, base64_to_array } from "./base64";
-import { reseal_nonce } from "./reseal_mark";
+import { marked_reseal_key, open_resealed_or_legacy, reseal_write } from "./reseal_mark";
 
 export interface ReEncryptedAlias {
   id: string;
@@ -34,12 +34,7 @@ export interface ReEncryptedAlias {
   websites_nonce?: string;
 }
 
-export interface ReEncryptedContact {
-  id: string;
-  encrypted_data: string;
-  data_nonce: string;
-  contact_token: string;
-}
+export type ReEncryptedContact = import("./contact_rekey").ContactRekeyPayload;
 
 export interface ReEncryptedPin {
   id: string;
@@ -87,11 +82,7 @@ export async function decrypt_with_candidates(
 
   for (const candidate of candidates) {
     try {
-      return await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: nonce },
-        candidate,
-        ciphertext,
-      );
+      return await open_resealed_or_legacy(candidate, nonce, ciphertext);
     } catch (error) {
       last_error = error;
     }
@@ -111,9 +102,11 @@ export async function re_encrypt_field_with_candidates(
   const ciphertext = base64_to_array(encrypted_b64);
   const nonce = base64_to_array(nonce_b64);
   const decrypted = await decrypt_with_candidates(old_keys, ciphertext, nonce);
-  const new_nonce = await reseal_nonce(new_key, new Uint8Array(decrypted));
+  const { nonce: new_nonce, params } = await reseal_write(
+    new_key, new Uint8Array(decrypted), marked_reseal_key(new_key),
+  );
   const new_ciphertext = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv: new_nonce },
+    params,
     new_key,
     decrypted,
   );

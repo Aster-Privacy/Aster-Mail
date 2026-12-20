@@ -80,20 +80,24 @@ function same_bytes(a: Uint8Array, b: Uint8Array, length: number): boolean {
   return diff === 0;
 }
 
-export async function marked_nonce(
-  mark_key: CryptoKey,
-  plaintext: Uint8Array,
-): Promise<Uint8Array> {
-  const salt = crypto.getRandomValues(
-    new Uint8Array(NONCE_LENGTH - MARK_LENGTH),
-  );
-  const mark = await signed_bytes(mark_key, [salt, plaintext]);
-  const nonce = new Uint8Array(NONCE_LENGTH);
+const RESEALED_FIELD = new TextEncoder().encode("aster-resealed-field-v2");
 
-  nonce.set(mark.subarray(0, MARK_LENGTH), 0);
-  nonce.set(salt, MARK_LENGTH);
+export function reseal_params(iv: BufferSource, marked = true): AesGcmParams {
+  return marked
+    ? { name: "AES-GCM", iv, additionalData: RESEALED_FIELD }
+    : { name: "AES-GCM", iv };
+}
 
-  return nonce;
+export async function open_resealed_or_legacy(
+  key: CryptoKey,
+  iv: BufferSource,
+  ciphertext: BufferSource,
+): Promise<ArrayBuffer> {
+  try {
+    return await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
+  } catch {
+    return crypto.subtle.decrypt(reseal_params(iv), key, ciphertext);
+  }
 }
 
 export async function carries_reseal_mark(
@@ -111,36 +115,37 @@ export async function carries_reseal_mark(
   return same_bytes(expected, nonce, MARK_LENGTH);
 }
 
-export async function local_part_nonce(
-  own_before: boolean,
-  mark_key: CryptoKey,
+export async function register_reseal_mark(aes_key: CryptoKey, raw: Uint8Array): Promise<void> {
+  registered_marks.set(aes_key, await derive_reseal_mark_key(raw));
+}
+
+export async function reseal_write(
+  key: CryptoKey,
   plaintext: Uint8Array,
-): Promise<Uint8Array> {
-  return own_before
-    ? crypto.getRandomValues(new Uint8Array(NONCE_LENGTH))
-    : marked_nonce(mark_key, plaintext);
+  marked = true,
+): Promise<{ nonce: Uint8Array; params: AesGcmParams }> {
+  if (!marked || import.meta.env.VITE_RESEAL_FIELD_V2 === "true") {
+    const nonce = crypto.getRandomValues(new Uint8Array(NONCE_LENGTH));
+
+    return { nonce, params: reseal_params(nonce, marked) };
+  }
+
+  const legacy_key = registered_marks.get(key);
+
+  if (!legacy_key) throw new Error("Missing legacy reseal key");
+
+  const salt = crypto.getRandomValues(new Uint8Array(NONCE_LENGTH - MARK_LENGTH));
+  const mark = await signed_bytes(legacy_key, [salt, plaintext]);
+  const nonce = new Uint8Array(NONCE_LENGTH);
+
+  nonce.set(mark.subarray(0, MARK_LENGTH));
+  nonce.set(salt, MARK_LENGTH);
+
+  return { nonce, params: reseal_params(nonce, false) };
 }
 
-export function register_reseal_mark(
-  aes_key: CryptoKey,
-  mark_key: CryptoKey,
-): void {
-  registered_marks.set(aes_key, mark_key);
-}
-
-export function reseal_mark_for(aes_key: CryptoKey): CryptoKey | undefined {
-  return registered_marks.get(aes_key);
-}
-
-export async function reseal_nonce(
-  aes_key: CryptoKey,
-  plaintext: Uint8Array,
-): Promise<Uint8Array> {
-  const mark_key = registered_marks.get(aes_key);
-
-  return mark_key
-    ? marked_nonce(mark_key, plaintext)
-    : crypto.getRandomValues(new Uint8Array(NONCE_LENGTH));
+export function marked_reseal_key(aes_key: CryptoKey): boolean {
+  return registered_marks.has(aes_key);
 }
 
 export async function held_own_address_check(): Promise<
