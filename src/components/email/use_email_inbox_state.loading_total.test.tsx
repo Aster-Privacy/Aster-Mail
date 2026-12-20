@@ -33,7 +33,7 @@ vi.mock("@/components/email/use_inbox_view_state", () => ({
 }));
 
 vi.mock("@/services/category_index", () => ({
-  is_fully_built: () => true,
+  is_fully_built: () => index_ready,
   is_index_reconciled: () => true,
   is_index_settled: () => true,
   is_serving_previous_build: () => false,
@@ -75,6 +75,8 @@ interface EmailState {
   has_load_error: boolean;
   total_messages: number;
 }
+
+let index_ready = true;
 
 const noop = (): void => {};
 
@@ -210,6 +212,36 @@ describe("use_email_inbox_state list total before the first page arrives", () =>
     root = null;
     container = null;
     harness.state = null;
+    view_state.categories.enabled = false;
+    index_ready = true;
+  });
+
+  it("never substitutes mailbox stats for a category total while indexing", async () => {
+    view_state.categories.enabled = true;
+    view_state.categories.counts = { primary: { total: 25, unread: 2 } };
+    index_ready = false;
+    await render("inbox", {
+      ...loading_state(),
+      has_initial_load: true,
+      emails: rows(14),
+    });
+    expect(state().pager_total).toBe(0);
+    await render("inbox", {
+      ...loading_state(),
+      has_initial_load: true,
+      emails: rows(50),
+      has_more: true,
+    });
+    expect(state().pager_total).toBe(0);
+    expect(state().total_pages).toBe(2);
+    index_ready = true;
+    await render("inbox", {
+      ...loading_state(),
+      has_initial_load: true,
+      is_loading: false,
+      emails: rows(25),
+    });
+    expect(state().pager_total).toBe(25);
   });
 
   it("does not show the Sent stats count as the list total while loading", async () => {

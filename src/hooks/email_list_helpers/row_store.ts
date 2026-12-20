@@ -30,6 +30,12 @@ export interface CategoryRowCache {
   pages: Map<string, InboxEmail[]>;
 }
 
+let cache_generation = 0;
+
+export function category_cache_generation(): number {
+  return cache_generation;
+}
+
 export const category_row_cache: CategoryRowCache = {
   owner: null,
   rows: new Map(),
@@ -38,6 +44,7 @@ export const category_row_cache: CategoryRowCache = {
 
 export function claim_category_row_cache(owner: string): CategoryRowCache {
   if (category_row_cache.owner !== owner) {
+    cache_generation++;
     category_row_cache.rows.clear();
     category_row_cache.pages.clear();
     category_row_cache.owner = owner;
@@ -47,6 +54,7 @@ export function claim_category_row_cache(owner: string): CategoryRowCache {
 }
 
 export function clear_category_row_cache(): void {
+  cache_generation++;
   category_row_cache.rows.clear();
   category_row_cache.pages.clear();
   category_row_cache.owner = null;

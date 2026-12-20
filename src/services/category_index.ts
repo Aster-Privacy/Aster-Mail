@@ -839,8 +839,11 @@ async function load_from_disk(
   connection: { released: boolean },
 ): Promise<void> {
   let db: IDBDatabase | null = null;
+  const generation = index_generation;
   const superseded = (): boolean =>
-    connection.released || active_account_id !== account_id;
+    connection.released ||
+    generation !== index_generation ||
+    active_account_id !== account_id;
 
   try {
     db = release_on_version_change(await open_db(), () => {
@@ -966,9 +969,12 @@ async function load_from_disk(
 }
 
 async function ensure_loaded(): Promise<boolean> {
+  const started = index_generation;
   const account_id = await get_current_account_id();
 
   if (!account_id) return false;
+  if (started !== index_generation && account_id !== active_account_id)
+    return false;
 
   if (loaded_for_account === account_id) {
     active_account_id = account_id;
@@ -984,11 +990,15 @@ async function ensure_loaded(): Promise<boolean> {
     return ensure_loaded_promise;
   }
 
+  const generation = ++index_generation;
+
   ensure_loaded_account = account_id;
   ensure_loaded_promise = (async (): Promise<boolean> => {
     try {
       build_token += 1;
-      index_generation += 1;
+      loaded_for_account = null;
+      derived = null;
+      build_capped = false;
       clear_entry_previews();
       active_account_id = account_id;
       entries_map = new Map();
@@ -1010,7 +1020,8 @@ async function ensure_loaded(): Promise<boolean> {
       seen_ts = {};
       await load_from_disk(account_id, connection);
 
-      if (active_account_id !== account_id) return false;
+      if (generation !== index_generation || active_account_id !== account_id)
+        return false;
       if (connection.released) {
         seen_ts = pre_load_seen;
 
@@ -1030,7 +1041,10 @@ async function ensure_loaded(): Promise<boolean> {
 
       return true;
     } finally {
-      if (ensure_loaded_account === account_id) {
+      if (
+        generation === index_generation &&
+        ensure_loaded_account === account_id
+      ) {
         ensure_loaded_promise = null;
         ensure_loaded_account = null;
       }

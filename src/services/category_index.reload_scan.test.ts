@@ -28,6 +28,7 @@ import {
 } from "@/tests/fixtures/version_change_indexed_db";
 
 const list_mail_items = vi.fn();
+const current_account = vi.fn(async () => "acct1");
 
 vi.mock("@/services/crypto/secure_storage", () => ({
   secure_encrypt: async (value: string) => value,
@@ -40,7 +41,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 }));
 
 vi.mock("@/services/account_manager", () => ({
-  get_current_account_id: async () => "acct1",
+  get_current_account_id: () => current_account(),
 }));
 
 vi.mock("@/services/api/mail", () => ({
@@ -129,6 +130,7 @@ describe("opening the page again with a stored index", () => {
   let restore_indexed_db: () => void = () => undefined;
 
   beforeEach(() => {
+    current_account.mockResolvedValue("acct1");
     list_mail_items.mockReset();
     list_mail_items.mockResolvedValue({
       data: { items: [mail("m1")], has_more: false, next_cursor: null },
@@ -141,6 +143,30 @@ describe("opening the page again with a stored index", () => {
   afterEach(() => {
     vi.useRealTimers();
     restore_indexed_db();
+  });
+
+  it("ignores a previous account lookup that resolves after the new index loads", async () => {
+    const index = await open_page([]);
+
+    await vi.waitFor(() => expect(index.is_fully_built()).toBe(true));
+    let release!: (id: string) => void;
+
+    current_account.mockReturnValueOnce(
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+    );
+    const pending = index.init_category_index();
+
+    index.clear_category_index_memory();
+    current_account.mockResolvedValue("acct2");
+    await index.init_category_index();
+    await vi.waitFor(() => expect(index.is_fully_built()).toBe(true));
+    const generation = index.get_index_generation();
+
+    release("acct1");
+    await pending;
+    expect(index.get_index_generation()).toBe(generation);
   });
 
   it("does not scan the mailbox again when the rules are unchanged", async () => {
