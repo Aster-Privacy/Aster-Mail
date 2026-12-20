@@ -56,6 +56,13 @@ const index_mock = vi.hoisted(() => ({
   set_ids_read: vi.fn(),
 }));
 
+const thread_mock = vi.hoisted(() => ({
+  get_thread_messages: vi.fn(async (_token: string) => ({
+    data: { messages: [] as Array<Record<string, unknown>> },
+    error: null,
+  })),
+}));
+
 const toast_mock = vi.hoisted(() => ({
   on_undo: null as null | (() => Promise<void>),
 }));
@@ -68,6 +75,7 @@ vi.mock("@/services/api/mail", () => ({
   batched_bulk_remove_folder: vi.fn(async () => ({ failed_ids: [] })),
   report_spam_sender: vi.fn(),
   remove_spam_sender: vi.fn(),
+  get_thread_messages: thread_mock.get_thread_messages,
 }));
 
 vi.mock("@/services/crypto/mail_metadata", () => metadata_mock);
@@ -102,6 +110,10 @@ vi.mock("@/components/toast/simple_toast", () => ({
 }));
 
 import { build_core_context_menu_actions } from "@/components/email/inbox/inbox_context_menu_actions_core";
+import {
+  clear_flag_intents,
+  is_removal_intended,
+} from "@/services/read_intent";
 
 const message = {
   id: "m1",
@@ -111,10 +123,10 @@ const message = {
   thread_message_count: 3,
 } as unknown as InboxEmail;
 
-function build(conversation_grouping: boolean) {
+function build(conversation_grouping: boolean, current_view = "inbox") {
   return build_core_context_menu_actions({
     t: (key: string) => key,
-    current_view: "inbox",
+    current_view,
     get_emails: () => [message],
     update_email: vi.fn(),
     remove_email: vi.fn(),
@@ -200,5 +212,96 @@ describe("context menu archive follows conversation grouping", () => {
 
     expect(index_mock.remove_thread_entries).toHaveBeenCalledWith("thread-1");
     expect(index_mock.reindex_ids).toHaveBeenCalledWith(["m1", "m2", "m3"]);
+  });
+});
+
+describe("context menu archive covers the whole conversation", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    toast_mock.on_undo = null;
+    index_mock.remove_thread_entries.mockImplementation(
+      (_token: string) => [] as string[],
+    );
+  });
+
+  it("archives and restores the older inbox messages a collapsed row does not list", async () => {
+    thread_mock.get_thread_messages.mockResolvedValueOnce({
+      data: {
+        messages: [
+          { id: "m0", item_type: "received", metadata: { is_archived: false } },
+          { id: "m1", item_type: "received", metadata: { is_archived: false } },
+          { id: "m2", item_type: "sent", metadata: { is_archived: false } },
+        ],
+      },
+      error: null,
+    });
+
+    await build(true).handle_archive(message);
+    expect(toast_mock.on_undo).not.toBeNull();
+    await toast_mock.on_undo!();
+
+    expect(thread_mock.get_thread_messages).toHaveBeenCalledWith("thread-1");
+    expect(archive_mock.batch_archive).toHaveBeenCalledWith({
+      ids: ["m1", "m0"],
+      tier: "hot",
+    });
+    expect(archive_mock.batch_unarchive).toHaveBeenCalledWith({
+      ids: ["m1", "m0"],
+    });
+  });
+
+  it("keeps the row hidden while the conversation is looked up", async () => {
+    clear_flag_intents(["m1"], { is_archived: true });
+    let hidden_during_lookup: boolean | null = null;
+
+    thread_mock.get_thread_messages.mockImplementationOnce(async () => {
+      hidden_during_lookup = is_removal_intended("m1");
+
+      return { data: { messages: [] }, error: null };
+    });
+
+    await build(true).handle_archive(message);
+
+    expect(hidden_during_lookup).toBe(true);
+  });
+
+  it("archives and restores the conversation's indexed inbox messages", async () => {
+    index_mock.remove_thread_entries.mockImplementation((_token: string) => [
+      "m1",
+      "m2",
+      "m3",
+    ]);
+
+    await build(true).handle_archive(message);
+    await toast_mock.on_undo!();
+
+    expect(thread_mock.get_thread_messages).not.toHaveBeenCalled();
+    expect(archive_mock.batch_archive).toHaveBeenCalledWith({
+      ids: ["m1", "m2", "m3"],
+      tier: "hot",
+    });
+    expect(archive_mock.batch_unarchive).toHaveBeenCalledWith({
+      ids: ["m1", "m2", "m3"],
+    });
+  });
+
+  it("does not pull inbox messages into a folder view's archive", async () => {
+    await build(true, "folder-work").handle_archive(message);
+
+    expect(thread_mock.get_thread_messages).not.toHaveBeenCalled();
+    expect(archive_mock.batch_archive).toHaveBeenCalledWith({
+      ids: ["m1"],
+      tier: "hot",
+    });
+  });
+
+  it("does not look the thread up when grouping is off", async () => {
+    await build(false).handle_archive(message);
+
+    expect(thread_mock.get_thread_messages).not.toHaveBeenCalled();
+    expect(archive_mock.batch_archive).toHaveBeenCalledWith({
+      ids: ["m1"],
+      tier: "hot",
+    });
   });
 });
