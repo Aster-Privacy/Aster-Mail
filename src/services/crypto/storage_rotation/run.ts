@@ -106,6 +106,7 @@ export interface ResealRunResult {
 }
 
 export interface ResealRunOptions {
+  owner_id?: string;
   vault: Pick<
     EncryptedVault,
     "data_kek" | "legacy_keks" | "storage_rekey" | "data_kek_random"
@@ -166,6 +167,7 @@ export async function run_reseal_steps(
     const ctx: ResealStepContext = {
       keys,
       api: options.api,
+      owner_id: options.owner_id,
       progress,
       persist: () => {
         progress.held_rows = held_rows();

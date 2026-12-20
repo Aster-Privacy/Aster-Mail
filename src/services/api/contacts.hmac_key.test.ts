@@ -29,6 +29,8 @@ const keys = vi.hoisted(() => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_owner_id: () => "contact-owner",
+  get_vault_account_epoch: () => 0,
   get_derived_encryption_key: () => keys.raw.slice(),
   get_vault_from_memory: () => keys.vault,
   get_or_create_derived_encryption_crypto_key: () =>

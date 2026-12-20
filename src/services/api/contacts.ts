@@ -46,6 +46,7 @@ import { delete_contact_photo } from "./contact_photos";
 
 import { user_facing_error } from "@/utils/user_facing_error";
 import { HASH_ALG } from "@/services/crypto/constants";
+import { read_account_field, snapshot_account_field } from "@/services/crypto/account_row_field";
 import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import { CONTACT_DATA_VERSION } from "@/types/contacts";
 import { on_vault_cleared } from "@/services/crypto/memory_key_store";
@@ -383,7 +384,10 @@ export async function decrypt_contact_data(
   data_nonce: string,
   integrity_hash?: string,
   data_version?: number,
+  row_id?: string,
 ): Promise<ContactFormData> {
+  const snapshot = row_id ? snapshot_account_field() : undefined;
+
   if (integrity_hash && data_version) {
     const is_valid = await verify_integrity_hash(
       encrypted_data,
@@ -400,9 +404,11 @@ export async function decrypt_contact_data(
   const key = await get_contacts_encryption_key();
   const ciphertext = base64_to_array(encrypted_data);
   const nonce = base64_to_array(data_nonce);
-  const decrypted = await decrypt_aes_gcm_with_fallback(key, ciphertext, nonce);
-  const decoder = new TextDecoder();
-  return parse_contact_payload(decoder.decode(decrypted));
+  const decrypted = row_id
+    ? await read_account_field(key, ciphertext, nonce, row_id, "data", snapshot)
+    : await decrypt_aes_gcm_with_fallback(key, ciphertext, nonce);
+
+  return parse_contact_payload(new TextDecoder().decode(decrypted));
 }
 
 function collect_extra_fields(
@@ -424,6 +430,7 @@ export async function decrypt_contact(
     contact.data_nonce,
     contact.integrity_hash,
     contact.data_version,
+    contact.id,
   );
   const legacy = {
     ...(data.extra_fields ?? {}),
@@ -982,6 +989,9 @@ export async function reencrypt_all_contacts(): Promise<void> {
         const decrypted = await decrypt_contact_data(
           contact.encrypted_data,
           contact.data_nonce,
+          contact.integrity_hash,
+          contact.data_version,
+          contact.id,
         );
         const { encrypted_data, data_nonce, integrity_hash } =
           await encrypt_contact_data(decrypted);

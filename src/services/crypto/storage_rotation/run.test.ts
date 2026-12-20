@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { account_row_aad } from "../account_row_field";
+import { open_resealed_or_legacy } from "@/services/crypto/reseal_mark";
 import type { ApiResponse } from "@/services/api/client";
 import type { EncryptedVault } from "../key_manager_core";
 import type { ResealApi } from "./reseal_io";
@@ -140,11 +142,9 @@ async function opens(
     : { name: "AES-GCM", iv: base64_to_array(nonce) };
 
   try {
-    const plain = await crypto.subtle.decrypt(
-      params,
-      key,
-      base64_to_array(ciphertext),
-    );
+    const plain = aad
+      ? await crypto.subtle.decrypt(params, key, base64_to_array(ciphertext))
+      : await open_resealed_or_legacy(key, params.iv, base64_to_array(ciphertext));
 
     return new TextDecoder().decode(plain);
   } catch {
@@ -555,6 +555,34 @@ describe("storage reseal engine", () => {
       }
     },
   );
+
+  it("keeps an existing contact binding during key rotation", LONG_TEST, async () => {
+    const server = await seeded_server();
+    const new_raw = random_raw();
+    const aad = account_row_aad("owner", "c0", "data");
+    const record = JSON.stringify({
+      first_name: "First", last_name: "Last", emails: ["contact@example.com"],
+    });
+    const old = await seal(v1_raw, record, aad);
+    const row = server.contacts.get("c0")!;
+
+    row.encrypted_data = old.ciphertext;
+    row.data_nonce = old.nonce;
+
+    const result = await run_storage_reseal({
+      vault: rotated_vault(new_raw),
+      owner_id: "owner",
+      api: server.api,
+      store: memory_progress_store(),
+      finish: async () => "done",
+      sleep: no_sleep,
+      steps: [contacts_step],
+    });
+
+    expect(result.status).toBe("done");
+    expect(await opens(new_raw, row.encrypted_data, row.data_nonce, aad)).toBe(record);
+    expect(await opens(new_raw, row.encrypted_data, row.data_nonce)).toBeNull();
+  });
 
   it("writes nothing on a second run", LONG_TEST, async () => {
     const server = await seeded_server();

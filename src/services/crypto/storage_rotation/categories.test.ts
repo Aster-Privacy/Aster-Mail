@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { open_resealed_or_legacy } from "@/services/crypto/reseal_mark";
 import type { ApiResponse } from "@/services/api/client";
 import type { EncryptedVault } from "../key_manager_core";
 import type { ResealApi, ResealStep } from "./reseal_io";
@@ -151,11 +152,9 @@ async function opens(
     : { name: "AES-GCM", iv: base64_to_array(nonce) };
 
   try {
-    const plain = await crypto.subtle.decrypt(
-      params,
-      key,
-      base64_to_array(ciphertext),
-    );
+    const plain = aad
+      ? await crypto.subtle.decrypt(params, key, base64_to_array(ciphertext))
+      : await open_resealed_or_legacy(key, params.iv, base64_to_array(ciphertext));
 
     return new TextDecoder().decode(plain);
   } catch {

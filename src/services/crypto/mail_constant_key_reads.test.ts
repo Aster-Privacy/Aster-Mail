@@ -32,6 +32,7 @@ const mock_rekey_user_data = vi.fn();
 vi.mock("./memory_key_store", async (original) => ({
   ...(await original<object>()),
   get_vault_from_memory: () => mock_get_vault(),
+  get_vault_owner_id: () => "test-owner",
 }));
 
 vi.mock("./storage_write_key", async (original) => ({
@@ -119,6 +120,8 @@ describe("stored mail keys that anyone can compute", () => {
     mock_list_aliases.mockReset();
     mock_list_contacts.mockReset();
     mock_rekey_user_data.mockReset();
+    vi.stubEnv("VITE_BOUND_ACCOUNT_REKEY", "true");
+    return () => { vi.unstubAllEnvs(); };
   });
 
   it("are left out of the level two read keys", () => {

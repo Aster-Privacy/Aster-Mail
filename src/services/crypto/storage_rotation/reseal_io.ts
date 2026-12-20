@@ -70,6 +70,7 @@ export interface StepCounts {
 }
 
 export interface ResealStepContext {
+  owner_id?: string;
   keys: ResealKeys;
   api: ResealApi;
   progress: ResealProgress;
