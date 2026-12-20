@@ -58,7 +58,7 @@ export async function restore_orphaned_alias(
   }
 
   const alias_address_hash = await compute_alias_hash(local_part, alias.domain);
-  const { encrypted, nonce } = await encrypt_alias_field(local_part);
+  const { encrypted, nonce } = await encrypt_alias_field(local_part, alias.id);
 
   const response = await rekey_user_data({
     re_encrypted_aliases: [

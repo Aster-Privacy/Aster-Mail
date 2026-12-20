@@ -26,13 +26,13 @@ import {
   load_storage_write_key_bytes,
 } from "@/services/crypto/storage_write_key";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
-import { read_account_field, snapshot_account_field } from "@/services/crypto/account_row_field";
-import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import {
-  register_reseal_mark,
-  reseal_write,
-  encrypt_resealed_field,
-} from "@/services/crypto/reseal_mark";
+  read_account_field,
+  snapshot_account_field,
+  write_account_field,
+} from "@/services/crypto/account_row_field";
+import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
+import { register_reseal_mark } from "@/services/crypto/reseal_mark";
 
 import { DecryptedEmailAlias, EmailAlias } from "./types";
 import { parse_websites_payload } from "./website";
@@ -146,18 +146,24 @@ export async function compute_legacy_routing_hash(
   return array_to_base64(new Uint8Array(hash));
 }
 
-export async function encrypt_alias_field(value: string): Promise<{
+export async function encrypt_alias_field(
+  value: string,
+  id?: string,
+  field: "local_part" | "display_name" = "local_part",
+): Promise<{
   encrypted: string;
   nonce: string;
 }> {
+  const snapshot = id ? snapshot_account_field() : undefined;
   const key = await get_alias_encryption_key();
   const encoder = new TextEncoder();
   const plaintext = encoder.encode(value);
-  const nonce = crypto.getRandomValues(new Uint8Array(12));
-  const ciphertext = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv: nonce },
+  const { nonce, ciphertext } = await write_account_field(
     key,
     plaintext,
+    id,
+    field,
+    snapshot,
   );
 
   return {
@@ -166,26 +172,42 @@ export async function encrypt_alias_field(value: string): Promise<{
   };
 }
 
-export async function encrypt_resealed_alias_field(value: string): Promise<{
+export async function encrypt_resealed_alias_field(
+  value: string,
+  id?: string,
+  field: "local_part" | "display_name" = "local_part",
+): Promise<{
   encrypted: string;
   nonce: string;
 }> {
+  const snapshot = id ? snapshot_account_field() : undefined;
   const raw = await load_storage_write_key_bytes();
 
-  if (!raw) throw new Error(get_active_translations().errors.encryption_keys_unavailable);
+  if (!raw)
+    throw new Error(
+      get_active_translations().errors.encryption_keys_unavailable,
+    );
 
   const plaintext = new TextEncoder().encode(value);
   let key: CryptoKey;
 
   try {
-    key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
+    key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, [
+      "encrypt",
+    ]);
     await register_reseal_mark(key, raw);
   } finally {
     zero_uint8_array(raw);
   }
 
-  const { nonce, params } = await reseal_write(key, plaintext);
-  const ciphertext = await encrypt_resealed_field(params, key, plaintext);
+  const { nonce, ciphertext } = await write_account_field(
+    key,
+    plaintext,
+    id,
+    field,
+    snapshot,
+    true,
+  );
 
   return {
     encrypted: array_to_base64(new Uint8Array(ciphertext)),

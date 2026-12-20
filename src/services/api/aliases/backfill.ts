@@ -150,6 +150,7 @@ export async function reencrypt_all_aliases(): Promise<void> {
       if (held(`${decrypted.local_part}@${alias.domain}`)) {
         const { encrypted, nonce } = await encrypt_alias_field(
           decrypted.local_part,
+          alias.id,
         );
 
         await api_client.patch(`/addresses/v1/aliases/${alias.id}`, {
@@ -167,8 +168,11 @@ export async function reencrypt_all_aliases(): Promise<void> {
           alias.id,
           "display_name",
         );
-        const { encrypted, nonce } =
-          await encrypt_resealed_alias_field(display);
+        const { encrypted, nonce } = await encrypt_resealed_alias_field(
+          display,
+          alias.id,
+          "display_name",
+        );
 
         await api_client.patch(`/addresses/v1/aliases/${alias.id}`, {
           encrypted_display_name: encrypted,

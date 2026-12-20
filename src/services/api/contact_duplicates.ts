@@ -101,8 +101,10 @@ export async function merge_contacts(
   secondary_contact_id: string,
   merged_data: ContactFormData,
 ): Promise<ApiResponse<{ success: boolean; merged_contact_id: string }>> {
-  const { encrypted_data, data_nonce } =
-    await encrypt_contact_data(merged_data);
+  const { encrypted_data, data_nonce } = await encrypt_contact_data(
+    merged_data,
+    primary_contact_id,
+  );
 
   return note_local_contact_write(
     await api_client.post<{ success: boolean; merged_contact_id: string }>(

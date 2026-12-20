@@ -46,7 +46,11 @@ import { delete_contact_photo } from "./contact_photos";
 
 import { user_facing_error } from "@/utils/user_facing_error";
 import { HASH_ALG } from "@/services/crypto/constants";
-import { read_account_field, snapshot_account_field } from "@/services/crypto/account_row_field";
+import {
+  read_account_field,
+  snapshot_account_field,
+  write_account_field,
+} from "@/services/crypto/account_row_field";
 import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import { CONTACT_DATA_VERSION } from "@/types/contacts";
 import { on_vault_cleared } from "@/services/crypto/memory_key_store";
@@ -341,11 +345,15 @@ export function strip_known_contact_keys(
   return extra;
 }
 
-export async function encrypt_contact_data(data: ContactFormData): Promise<{
+export async function encrypt_contact_data(
+  data: ContactFormData,
+  id?: string,
+): Promise<{
   encrypted_data: string;
   data_nonce: string;
   integrity_hash: string;
 }> {
+  const snapshot = id ? snapshot_account_field() : undefined;
   const key = await get_contacts_encryption_key();
   const encoder = new TextEncoder();
   const { extra_fields, ...known } = data;
@@ -362,11 +370,12 @@ export async function encrypt_contact_data(data: ContactFormData): Promise<{
     _encrypted_at: new Date().toISOString(),
   };
   const plaintext = encoder.encode(JSON.stringify(payload));
-  const nonce = crypto.getRandomValues(new Uint8Array(12));
-  const ciphertext = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv: nonce },
+  const { nonce, ciphertext } = await write_account_field(
     key,
     plaintext,
+    id,
+    "data",
+    snapshot,
   );
 
   const encrypted_data = array_to_base64(new Uint8Array(ciphertext));
@@ -678,7 +687,7 @@ export async function update_contact_encrypted(
 ): Promise<ApiResponse<UpdateContactResponse>> {
   try {
     const { encrypted_data, data_nonce, integrity_hash } =
-      await encrypt_contact_data(form_data);
+      await encrypt_contact_data(form_data, contact_id);
     const search_tokens = await generate_search_tokens(form_data);
 
     const response = await update_contact(contact_id, {
@@ -994,7 +1003,7 @@ export async function reencrypt_all_contacts(): Promise<void> {
           contact.id,
         );
         const { encrypted_data, data_nonce, integrity_hash } =
-          await encrypt_contact_data(decrypted);
+          await encrypt_contact_data(decrypted, contact.id);
         const search_tokens = await generate_search_tokens(decrypted);
 
         await update_contact(contact.id, {

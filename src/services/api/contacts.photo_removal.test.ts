@@ -44,6 +44,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
     ),
   on_vault_cleared: () => () => undefined,
   on_vault_stored: () => () => undefined,
+  get_vault_owner_id: () => "contact-owner",
   get_vault_account_epoch: () => 0,
 }));
 

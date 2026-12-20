@@ -90,6 +90,10 @@ export function reseal_params(iv: BufferSource, marked = true): AesGcmParams {
     : { name: "AES-GCM", iv };
 }
 
+export function has_reseal_prefix(bytes: Uint8Array): boolean {
+  return same_bytes(bytes, PREFIX, PREFIX.length);
+}
+
 export async function open_resealed_or_legacy(
   key: CryptoKey,
   iv: BufferSource,
@@ -99,7 +103,7 @@ export async function open_resealed_or_legacy(
     ? new Uint8Array(ciphertext.buffer, ciphertext.byteOffset, ciphertext.byteLength)
     : new Uint8Array(ciphertext);
 
-  if (same_bytes(bytes, PREFIX, PREFIX.length)) {
+  if (has_reseal_prefix(bytes)) {
     return crypto.subtle.decrypt(reseal_params(iv), key, bytes.subarray(PREFIX.length));
   }
 
