@@ -2021,6 +2021,7 @@ const DEVICE_FORWARDED_HEADERS: &[&str] = &[
     "authorization",
     "x-csrf-token",
     "x-folder-unlock",
+    "x-aster-client-level",
     "x-aster-vault-level",
     "x-aster-device-id",
 ];
@@ -2562,6 +2563,7 @@ mod tests {
             "Authorization",
             "X-CSRF-Token",
             "X-Folder-Unlock",
+            "X-Aster-Client-Level",
             "X-Aster-Vault-Level",
             "X-Aster-Device-Id",
         ] {
