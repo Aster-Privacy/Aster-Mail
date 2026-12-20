@@ -133,6 +133,8 @@ export async function update_alias(
   if (updates.display_name !== undefined) {
     const { encrypted, nonce } = await encrypt_alias_field(
       updates.display_name,
+      alias_id,
+      "display_name",
     );
 
     request.encrypted_display_name = encrypted;
@@ -200,7 +202,10 @@ export async function reencrypt_alias_local_part(
   alias_id: string,
   local_part: string,
 ): Promise<ApiResponse<{ success: boolean }>> {
-  const { encrypted, nonce } = await encrypt_resealed_alias_field(local_part);
+  const { encrypted, nonce } = await encrypt_resealed_alias_field(
+    local_part,
+    alias_id,
+  );
 
   return api_client.patch<{ success: boolean }>(
     `/addresses/v1/aliases/${alias_id}`,

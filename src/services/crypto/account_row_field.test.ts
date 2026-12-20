@@ -25,6 +25,7 @@ import { account_row_aad, open_account_record, read_account_field, rotate_accoun
 const state = vi.hoisted(() => ({ epoch: 0 }));
 
 vi.mock("./memory_key_store", () => ({
+  on_vault_cleared: () => () => undefined,
   get_vault_owner_id: () => "owner",
   get_vault_account_epoch: () => state.epoch,
 }));
