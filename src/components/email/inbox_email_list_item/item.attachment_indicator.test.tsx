@@ -109,13 +109,14 @@ let container: HTMLDivElement | null = null;
 function render_row(
   overrides: Partial<InboxEmail> = {},
   attachment_previews?: AttachmentPreviewEntry,
+  density: "compact" | "comfortable" = "comfortable",
 ): HTMLElement {
   act(() => {
     root!.render(
       <InboxEmailListItem
         attachment_previews={attachment_previews}
         current_view="inbox"
-        density="comfortable"
+        density={density}
         email={{ ...email, ...overrides } as InboxEmail}
         is_active={false}
         on_archive={() => {}}
@@ -160,6 +161,23 @@ afterEach(() => {
 });
 
 describe("InboxEmailListItem attachment indicator", () => {
+  it.each([
+    ["compact", "h-[calc(2.5rem+1px)]"],
+    ["comfortable", "h-[calc(3rem+1px)]"],
+  ] as const)("holds the %s row height while previews load", (density, height) => {
+    expect(render_row({}, undefined, density).classList.contains(height)).toBe(true);
+    const row = render_row({}, {
+      state: "loaded",
+      attachments: ["a", "b", "c", "d"].map((id) => ({ ...loaded.attachments[0], id })),
+    }, density);
+
+    expect(row.classList.contains(height)).toBe(true);
+    const chips = row.querySelector('[data-testid="attachment-chips-container"]');
+
+    expect(chips?.classList.contains("h-5")).toBe(true);
+    expect(chips?.children).toHaveLength(4);
+  });
+
   it("shows one labelled paperclip right before the subject at every width", () => {
     const row = render_row();
     const shown = indicators(row);

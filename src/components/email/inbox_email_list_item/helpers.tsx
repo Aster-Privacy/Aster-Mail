@@ -67,7 +67,9 @@ export function get_density_classes(
   density: string,
   compact_mode: boolean,
 ): string {
-  return is_compact_density(density, compact_mode) ? "py-1.5" : "py-2";
+  return is_compact_density(density, compact_mode)
+    ? "h-[calc(2.5rem+1px)]"
+    : "h-[calc(3rem+1px)]";
 }
 
 export const MAIL_ROW_LAYOUT = {
