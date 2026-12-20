@@ -32,7 +32,7 @@ import {
   derive_storage_hmac_key,
   import_storage_aes_key,
 } from "../storage_write_key";
-import { derive_reseal_mark_key, marked_nonce } from "../reseal_mark";
+import { open_resealed_or_legacy, register_reseal_mark, reseal_write, encrypt_resealed_field } from "../reseal_mark";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 
@@ -54,7 +54,6 @@ export interface ResealKeys {
   new_aes: CryptoKey;
   new_escrow: CryptoKey;
   old_aes: CryptoKey[];
-  reseal_mark: CryptoKey;
   old_escrow: CryptoKey[];
   untrusted_escrow: CryptoKey[];
   untrusted_envelope: CryptoKey[];
@@ -241,6 +240,8 @@ export async function build_reseal_keys(
   public_raws.forEach((raw) => zero_uint8_array(raw));
   const key_id = await storage_key_id(new_raw);
   const new_aes = await import_storage_aes_key(new_raw);
+
+  await register_reseal_mark(new_aes, new_raw);
   const new_escrow = await derive_escrow_aes_key(new_raw);
   const old_aes = await Promise.all(
     trusted_raws.map((raw) => import_storage_aes_key(raw)),
@@ -248,7 +249,6 @@ export async function build_reseal_keys(
   const old_escrow = await Promise.all(
     trusted_raws.map((raw) => derive_escrow_aes_key(raw)),
   );
-  const reseal_mark = await derive_reseal_mark_key(new_raw);
   const untrusted_escrow = await Promise.all(
     untrusted_raws.map((raw) => derive_escrow_aes_key(raw)),
   );
@@ -274,7 +274,6 @@ export async function build_reseal_keys(
     new_aes,
     new_escrow,
     old_aes,
-    reseal_mark,
     old_escrow,
     untrusted_escrow,
     untrusted_envelope,
@@ -362,7 +361,9 @@ export async function try_open(
     : { name: "AES-GCM", iv: nonce };
 
   try {
-    return new Uint8Array(await crypto.subtle.decrypt(params, key, ciphertext));
+    return new Uint8Array(additional_data
+      ? await crypto.subtle.decrypt(params, key, ciphertext)
+      : await open_resealed_or_legacy(key, nonce, ciphertext));
   } catch {
     return null;
   }
@@ -441,14 +442,12 @@ export async function seal_under_new(
   aes_key: CryptoKey = keys.new_aes,
   unmarked = false,
 ): Promise<SealedValue> {
-  const nonce =
-    aes_key === keys.new_aes && !unmarked
-      ? await marked_nonce(keys.reseal_mark, plaintext)
-      : crypto.getRandomValues(new Uint8Array(NONCE_LENGTH));
-  const params: AesGcmParams = additional_data
-    ? { name: "AES-GCM", iv: nonce, additionalData: additional_data }
-    : { name: "AES-GCM", iv: nonce };
-  const ciphertext = await crypto.subtle.encrypt(params, aes_key, plaintext);
+  const { nonce, params } = await reseal_write(
+    aes_key, plaintext, aes_key === keys.new_aes && !unmarked && !additional_data,
+  );
+
+  if (additional_data) params.additionalData = additional_data;
+  const ciphertext = await encrypt_resealed_field(params, aes_key, plaintext);
 
   return {
     ciphertext: array_to_base64(new Uint8Array(ciphertext)),

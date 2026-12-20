@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { open_resealed_or_legacy } from "@/services/crypto/reseal_mark";
 import type { MailKeyOptions } from "@/services/crypto/envelope";
 
 import { get_current_account } from "@/services/account_manager";
@@ -289,11 +290,7 @@ async function try_decrypt_keyed(
   for (const key of keys) {
     try {
       return {
-        plaintext: await crypto.subtle.decrypt(
-          { name: "AES-GCM", iv: nonce },
-          key,
-          ciphertext,
-        ),
+        plaintext: await open_resealed_or_legacy(key, nonce, ciphertext),
         key,
       };
     } catch {

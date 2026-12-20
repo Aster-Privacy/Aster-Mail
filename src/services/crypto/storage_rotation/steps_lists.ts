@@ -48,6 +48,7 @@ import {
 } from "./step_helpers";
 import { zero_uint8_array } from "../secure_memory";
 
+import { account_row_aad } from "../account_row_field";
 import { parse_contact_payload } from "@/services/api/contact_payload";
 import { parse_group_payload } from "@/services/api/contacts";
 import { normalize_email } from "@/services/api/sender_utils";
@@ -116,7 +117,12 @@ async function build_contact_item(
   row: ContactRow,
 ): Promise<Record<string, unknown> | null> {
   const { keys, counts } = ctx;
-  const sealed = await classify_sealed(keys, row.encrypted_data, row.data_nonce);
+  const sealed = await classify_sealed(
+    keys,
+    row.encrypted_data,
+    row.data_nonce,
+    ctx.owner_id ? account_row_aad(ctx.owner_id, row.id, "data") : undefined,
+  );
 
   if (sealed.state === "current") {
     counts.current += 1;
@@ -141,7 +147,7 @@ async function build_contact_item(
     }
 
     const { emails, first_name, last_name, company } = record;
-    const resealed = await seal_under_new(keys, sealed.plaintext);
+    const resealed = await seal_under_new(keys, sealed.plaintext, sealed.additional_data);
     const contact_token = await sign_under_new(
       keys,
       CONTACTS_HMAC_INFO,

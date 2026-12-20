@@ -731,6 +731,7 @@ export async function decrypt_ghost_alias(
   const local_part = await decrypt_alias_field(
     alias.encrypted_local_part,
     alias.local_part_nonce,
+    alias.id,
   );
 
   return {

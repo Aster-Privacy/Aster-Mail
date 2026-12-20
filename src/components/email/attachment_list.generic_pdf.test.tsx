@@ -255,7 +255,7 @@ describe("AttachmentList with a PDF sent as a generic binary type", () => {
     expect(
       el.ownerDocument.querySelector('[data-testid="pdf-preview-open"]'),
     ).toBeNull();
-    expect(captured.filename).toBe("archive.pdf");
+    await vi.waitFor(() => expect(captured.filename).toBe("archive.pdf"));
 
     const bytes = new Uint8Array(await captured.blob!.arrayBuffer());
 

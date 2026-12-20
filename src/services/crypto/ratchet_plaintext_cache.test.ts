@@ -222,6 +222,20 @@ describe("ratchet plaintext cache sender binding", () => {
     expect(await get_cached_ratchet_plaintext("k1", MALLORY)).toBeNull();
   });
 
+  it("lets the genuine delivery replace unverified text from the same sender", async () => {
+    await set_cached_ratchet_plaintext("k1", "forged first", true, ALICE);
+
+    expect(
+      await get_cached_ratchet_plaintext("k1", ALICE, {
+        skip_unverified: true,
+      }),
+    ).toBeNull();
+
+    await set_cached_ratchet_plaintext("k1", "real body", false, ALICE);
+
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("real body");
+  });
+
   it("binds an older entry without a sender to its first reader as unverified", async () => {
     await set_cached_ratchet_plaintext("k1", "legacy body");
 

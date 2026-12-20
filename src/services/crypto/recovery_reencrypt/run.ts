@@ -275,7 +275,7 @@ async function run_recovery_reencryption(
     }
   }
 
-  const data_complete = await run_data_kek_steps(pending.old_data_kek);
+  const data_complete = await run_data_kek_steps(pending.old_data_kek, account);
 
   if (account_changed()) return;
 
@@ -306,6 +306,7 @@ async function run_recovery_reencryption(
 
 async function run_data_kek_steps(
   old_data_kek: string | undefined,
+  owner_id: string | null | undefined,
 ): Promise<boolean> {
   if (!old_data_kek) return true;
 
@@ -339,7 +340,9 @@ async function run_data_kek_steps(
       await re_encrypt_contact_sync_sources(old_aes, new_aes),
     ];
 
-    await re_encrypt_aliases_contacts(old_raw, new_raw);
+    if (api_client.get_expected_user_id() !== owner_id) return false;
+
+    await re_encrypt_aliases_contacts(old_raw, new_raw, owner_id);
     await re_encrypt_alias_sub_items_recovery(old_raw, new_raw);
 
     complete = results.every((result) => result);

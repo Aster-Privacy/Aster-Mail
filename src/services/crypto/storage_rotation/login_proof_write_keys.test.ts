@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { open_resealed_or_legacy } from "@/services/crypto/reseal_mark";
 import { describe, expect, it } from "vitest";
 
 import { array_to_base64, base64_to_array } from "../base64";
@@ -48,9 +49,9 @@ async function opens(
   sealed: { ciphertext: string; nonce: string },
 ): Promise<boolean> {
   try {
-    await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: base64_to_array(sealed.nonce) },
+    await open_resealed_or_legacy(
       key,
+      base64_to_array(sealed.nonce),
       base64_to_array(sealed.ciphertext),
     );
 

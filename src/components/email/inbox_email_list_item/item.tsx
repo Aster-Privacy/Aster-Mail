@@ -960,7 +960,7 @@ export const InboxEmailListItem = memo(
               )}
               {listed_attachments && listed_attachments.length > 0 && (
                 <div
-                  className="hidden md:flex items-center gap-1 mt-1 mb-0.5"
+                  className="hidden md:flex h-5 min-w-0 items-center gap-1 whitespace-nowrap overflow-hidden"
                   data-testid="attachment-chips-container"
                 >
                   {listed_attachments.slice(0, 3).map((att) => (

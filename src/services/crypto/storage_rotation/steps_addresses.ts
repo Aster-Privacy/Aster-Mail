@@ -20,6 +20,7 @@
 //
 import type { ApiResponse } from "@/services/api/client";
 import type { SealedValue } from "./reseal_keys";
+import { account_row_aad } from "../account_row_field";
 import type { HashMove, ResealStep, ResealStepContext } from "./reseal_io";
 
 import {
@@ -121,10 +122,11 @@ async function plan_optional_field(
   ctx: ResealStepContext,
   ciphertext: string | null | undefined,
   nonce: string | null | undefined,
+  additional_data?: Uint8Array,
 ): Promise<FieldPlan> {
   if (!ciphertext || !nonce) return { send: null, changed: false };
 
-  const result = await reseal_field(ctx.keys, ciphertext, nonce);
+  const result = await reseal_field(ctx.keys, ciphertext, nonce, additional_data);
 
   if (result === "absent") return { send: null, changed: false };
   if (result === "current" || result === "unreadable") {
@@ -174,12 +176,14 @@ async function open_local_part(
   ciphertext: string,
   nonce: string,
   domain: string,
+  additional_data?: Uint8Array,
 ): Promise<OpenedLocalPart | null> {
   const ct = decode_b64(ciphertext);
   const iv = decode_b64(nonce);
 
   if (ct && iv) {
-    const current = await try_open(ctx.keys.new_aes, ct, iv);
+    const current = (await try_open(ctx.keys.new_aes, ct, iv)) ??
+      (additional_data && await try_open(ctx.keys.new_aes, ct, iv, additional_data));
 
     if (current) {
       const local_part = decode_text(current);
@@ -190,7 +194,7 @@ async function open_local_part(
     }
   }
 
-  const sealed = await classify_sealed(ctx.keys, ciphertext, nonce);
+  const sealed = await classify_sealed(ctx.keys, ciphertext, nonce, additional_data);
 
   if (sealed.state !== "stale") {
     ctx.counts.unreadable += 1;
@@ -206,7 +210,7 @@ async function open_local_part(
       sealed: await seal_under_new(
         ctx.keys,
         sealed.plaintext,
-        undefined,
+        sealed.additional_data,
         ctx.keys.new_aes,
         own_before,
       ),
@@ -223,7 +227,7 @@ async function build_alias_entry(
 ): Promise<AddressEntry | null> {
   let opened: OpenedLocalPart | null;
 
-  if (alias.is_random) {
+  if (alias.is_random && alias.local_part_nonce === "") {
     const raw = decode_b64(alias.encrypted_local_part);
 
     opened = raw
@@ -243,6 +247,7 @@ async function build_alias_entry(
       alias.encrypted_local_part,
       alias.local_part_nonce,
       alias.domain,
+      ctx.owner_id ? account_row_aad(ctx.owner_id, alias.id, "local_part") : undefined,
     );
   }
 
@@ -252,6 +257,7 @@ async function build_alias_entry(
     ctx,
     alias.encrypted_display_name,
     alias.display_name_nonce,
+    ctx.owner_id ? account_row_aad(ctx.owner_id, alias.id, "display_name") : undefined,
   );
   const note = await plan_optional_field(
     ctx,

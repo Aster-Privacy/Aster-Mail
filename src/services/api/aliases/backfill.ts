@@ -140,7 +140,7 @@ export async function reencrypt_all_aliases(): Promise<void> {
   const held = await held_own_address_check();
 
   for (const alias of aliases) {
-    if (alias.is_random) continue;
+    if (alias.is_random && alias.local_part_nonce === "") continue;
 
     try {
       const decrypted = await decrypt_alias(alias);
@@ -164,6 +164,8 @@ export async function reencrypt_all_aliases(): Promise<void> {
         const display = await decrypt_alias_field(
           alias.encrypted_display_name,
           alias.display_name_nonce,
+          alias.id,
+          "display_name",
         );
         const { encrypted, nonce } =
           await encrypt_resealed_alias_field(display);

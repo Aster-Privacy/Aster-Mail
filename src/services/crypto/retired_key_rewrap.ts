@@ -24,6 +24,7 @@ import type { EncryptedVault } from "./key_manager";
 import { account_data_write_key } from "./account_data_writer";
 import { array_to_base64, base64_to_array } from "./base64";
 import { HASH_ALG } from "./constants";
+import { requires_revision } from "./preference_checkpoint";
 import { get_retired_context_key, set_retired_read_guard } from "./legacy_keks";
 import { get_vault_from_memory, get_vault_owner_id } from "./memory_key_store";
 import {
@@ -627,7 +628,12 @@ const rewrap_preferences: PassHandler = async (env) => {
     response.data.encrypted_preferences,
     response.data.preferences_nonce,
     async (sealed) => {
-      if (typeof version !== "number") return false;
+      if (
+        typeof version !== "number" ||
+        requires_revision(api_client.get_expected_user_id?.() ?? null) ||
+        import.meta.env.VITE_PREFERENCE_REVISION === "true"
+      )
+        return false;
 
       const saved = await api_client.put<{ success?: boolean }>(path, {
         encrypted_preferences: sealed.encrypted,

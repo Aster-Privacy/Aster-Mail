@@ -79,6 +79,7 @@ const h = vi.hoisted(() => {
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_derived_encryption_key: () => new Uint8Array(32).fill(7),
   get_vault_from_memory: () => h.memory,
+  get_vault_owner_id: () => `acct-${h.account}`,
   get_vault_account_epoch: () => 0,
   is_vault_owned_by: () => true,
   has_vault_in_memory_for: () => h.memory !== null,
@@ -257,13 +258,9 @@ async function signed(key: Uint8Array, info: string, value: string) {
 }
 
 async function resealed(key: Uint8Array, value: string) {
-  const { derive_reseal_mark_key, marked_nonce } =
-    await import("@/services/crypto/reseal_mark");
+  const { reseal_params, encrypt_resealed_field } = await import("@/services/crypto/reseal_mark");
   const plaintext = new TextEncoder().encode(value);
-  const iv = await marked_nonce(
-    await derive_reseal_mark_key(new Uint8Array(key)),
-    plaintext,
-  );
+  const iv = crypto.getRandomValues(new Uint8Array(12));
   const aes_key = await crypto.subtle.importKey(
     "raw",
     new Uint8Array(key),
@@ -271,8 +268,8 @@ async function resealed(key: Uint8Array, value: string) {
     false,
     ["encrypt"],
   );
-  const ciphertext = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv },
+  const ciphertext = await encrypt_resealed_field(
+    reseal_params(iv),
     aes_key,
     plaintext,
   );
@@ -484,6 +481,11 @@ beforeEach(() => {
 });
 
 describe("rows moved from an older key on unlock", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_BOUND_ACCOUNT_REKEY", "true");
+    return () => { vi.unstubAllEnvs(); };
+  });
+
   it("does not count a moved row this device never held as own", async () => {
     h.aliases = [await older_alias("planted", "ceo", false)];
 

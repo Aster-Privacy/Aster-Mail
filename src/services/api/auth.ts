@@ -159,12 +159,7 @@ interface ReEncryptedAlias {
   note_nonce?: string;
 }
 
-interface ReEncryptedContact {
-  id: string;
-  encrypted_data: string;
-  data_nonce: string;
-  contact_token: string;
-}
+type ReEncryptedContact = import("../crypto/contact_rekey").ContactRekeyPayload;
 
 interface ReEncryptedPin {
   id: string;
