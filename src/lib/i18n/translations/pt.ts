@@ -2572,8 +2572,8 @@ export const pt = {
     quick_categories_turned_on: "Categorias da caixa de entrada ativadas",
     quick_categories_turned_off: "Categorias da caixa de entrada desativadas",
     sender_pictures: "Fotos do remetente",
-    date_headers: "Cabeçalhos de data",
-    date_headers_description: "Agrupa os e-mails sob cabeçalhos como Hoje, Ontem e Semana passada. Cada cabeçalho pode recolher o seu grupo.",
+    date_headers: "Cabeçalhos de grupo",
+    date_headers_description: "Agrupa os e-mails sob cabeçalhos como Hoje e Semana passada ou, ao ordenar por remetente, sob cada remetente. Cada cabeçalho pode recolher o seu grupo.",
     sender_pictures_description:
       "Mostra a foto ou as iniciais do remetente junto a cada mensagem na sua caixa de entrada.",
     sender_logos: "Logótipos de empresas",
@@ -11102,6 +11102,7 @@ export const pt = {
     date_group_this_month: "Este mês",
     date_group_last_month: "Mês passado",
     date_group_older: "Mais antigos",
+    sender_group_unknown: "Remetente desconhecido",
     filter_has_attachment: "Tem anexo",
     search_exact_match: "Correspondência exata",
     message_label: "mensagem",
@@ -13822,7 +13823,7 @@ export const pt = {
     setup_retry: "Tentar novamente",
   },
   settings_keywords: {
-    date_headers: "data, cabeçalhos, agrupar, secções, hoje, ontem, semana, mês, mais antigos, recolher",
+    date_headers: "data, cabeçalhos, agrupar, secções, hoje, ontem, semana, mês, mais antigos, recolher, remetente, de",
     theme_dark: "modo escuro, tema escuro, modo noturno, tema",
     theme_light: "modo claro, tema claro, tema",
     theme_system: "tema do sistema, tema automático, igual ao dispositivo, seguir sistema",

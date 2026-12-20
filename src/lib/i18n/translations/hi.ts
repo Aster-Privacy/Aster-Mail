@@ -2555,8 +2555,8 @@ export const hi = {
     quick_categories_turned_on: "इनबॉक्स श्रेणियाँ चालू की गईं",
     quick_categories_turned_off: "इनबॉक्स श्रेणियाँ बंद की गईं",
     sender_pictures: "प्रेषक की तस्वीरें",
-    date_headers: "तारीख़ शीर्षक",
-    date_headers_description: "ईमेल को आज, कल और पिछला हफ़्ता जैसे शीर्षकों के नीचे समूहित करता है। हर समूह को उसके शीर्षक से समेटा जा सकता है।",
+    date_headers: "समूह शीर्षक",
+    date_headers_description: "ईमेल को आज और पिछला हफ़्ता जैसे शीर्षकों के नीचे, या प्रेषक के अनुसार क्रमबद्ध करने पर हर प्रेषक के नीचे समूहित करता है। हर समूह को उसके शीर्षक से समेटा जा सकता है।",
     sender_pictures_description:
       "अपने इनबॉक्स में हर संदेश के आगे प्रेषक की तस्वीर या नाम के पहले अक्षर दिखाएं।",
     sender_logos: "कंपनी लोगो",
@@ -10674,6 +10674,7 @@ export const hi = {
     date_group_this_month: "इस महीने",
     date_group_last_month: "पिछला महीना",
     date_group_older: "पुराने",
+    sender_group_unknown: "अज्ञात प्रेषक",
     filter_has_attachment: "अटैचमेंट है",
     filter_unread: "अपठित",
     filter_starred: "तारांकित",
@@ -13467,7 +13468,7 @@ export const hi = {
     setup_retry: "फिर से कोशिश करें",
   },
   settings_keywords: {
-    date_headers: "तारीख़, शीर्षक, समूह, अनुभाग, आज, कल, हफ़्ता, महीना, पुराने, समेटें",
+    date_headers: "तारीख़, शीर्षक, समूह, अनुभाग, आज, कल, हफ़्ता, महीना, पुराने, समेटें, प्रेषक, से",
     theme_dark: "डार्क मोड, नाइट मोड, गहरी थीम, थीम",
     theme_light: "लाइट मोड, हल्की थीम, थीम",
     theme_system: "सिस्टम थीम, ऑटो थीम, डिवाइस के अनुसार",

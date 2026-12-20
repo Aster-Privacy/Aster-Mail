@@ -135,6 +135,7 @@ export interface InboxEmail {
   item_type: MailItemType;
   sender_name: string;
   sender_email: string;
+  sender_sort_text?: string;
   display_sender_name?: string;
   display_sender_email?: string;
   forwarding_service?: string;

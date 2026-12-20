@@ -31,6 +31,7 @@ vi.mock("@/services/locked_folders", () => ({
 import {
   is_index_sortable_view,
   item_in_sortable_view,
+  list_group_by_in_view,
 } from "./view_membership";
 
 function item(overrides: Partial<MailItem>): MailItem {
@@ -178,5 +179,30 @@ describe("is_index_sortable_view", () => {
     ]) {
       expect([view, is_index_sortable_view(view, off)]).toEqual([view, false]);
     }
+  });
+});
+
+describe("list_group_by_in_view", () => {
+  const plain = { categories_enabled: false };
+
+  it("groups by date when the list is in date order", () => {
+    expect(list_group_by_in_view(undefined, "inbox", plain)).toBe("date");
+    expect(list_group_by_in_view("date", "archive", plain)).toBe("date");
+    expect(
+      list_group_by_in_view("sender", "inbox", { categories_enabled: true }),
+    ).toBe("date");
+    expect(list_group_by_in_view("subject", "tag-t1", plain)).toBe("date");
+  });
+
+  it("groups by sender where the list is sorted by sender", () => {
+    expect(list_group_by_in_view("sender", "inbox", plain)).toBe("sender");
+    expect(list_group_by_in_view("sender", "all", plain)).toBe("sender");
+    expect(list_group_by_in_view("sender", "folder-f1", plain)).toBe("sender");
+  });
+
+  it("leaves Sent and the other sorts without headers", () => {
+    expect(list_group_by_in_view("sender", "sent", plain)).toBeNull();
+    expect(list_group_by_in_view("subject", "inbox", plain)).toBeNull();
+    expect(list_group_by_in_view("size", "inbox", plain)).toBeNull();
   });
 });

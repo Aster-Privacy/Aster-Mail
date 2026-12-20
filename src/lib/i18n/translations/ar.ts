@@ -2649,8 +2649,8 @@ export const ar = {
     quick_categories_turned_on: "تم تشغيل فئات البريد الوارد",
     quick_categories_turned_off: "تم إيقاف فئات البريد الوارد",
     sender_pictures: "صور المرسلين",
-    date_headers: "عناوين التاريخ",
-    date_headers_description: "يجمع الرسائل تحت عناوين مثل اليوم وأمس والأسبوع الماضي. يمكن طي كل مجموعة من عنوانها.",
+    date_headers: "عناوين المجموعات",
+    date_headers_description: "يجمع الرسائل تحت عناوين مثل اليوم والأسبوع الماضي، أو تحت كل مرسل عند الترتيب حسب المرسل. يمكن طي كل مجموعة من عنوانها.",
     sender_pictures_description:
       "يعرض صورة المرسل أو الأحرف الأولى من اسمه بجوار كل رسالة في البريد الوارد.",
     sender_logos: "شعارات الشركات",
@@ -10542,6 +10542,7 @@ export const ar = {
     date_group_this_month: "هذا الشهر",
     date_group_last_month: "الشهر الماضي",
     date_group_older: "أقدم",
+    sender_group_unknown: "مرسل غير معروف",
     filter_has_attachment: "يحتوي على مرفق",
     filter_unread: "غير مقروء",
     filter_starred: "مميز بنجمة",
@@ -13456,7 +13457,7 @@ export const ar = {
     setup_retry: "حاول مرة أخرى",
   },
   settings_keywords: {
-    date_headers: "تاريخ, عناوين, تجميع, أقسام, اليوم, أمس, أسبوع, شهر, أقدم, طي",
+    date_headers: "تاريخ, عناوين, تجميع, أقسام, اليوم, أمس, أسبوع, شهر, أقدم, طي, مرسل, من",
     theme_dark: "الوضع الداكن, الوضع الليلي, سمة داكنة, مظهر",
     theme_light: "الوضع الفاتح, سمة فاتحة, مظهر",
     theme_system: "سمة النظام, سمة تلقائية, مطابقة الجهاز",

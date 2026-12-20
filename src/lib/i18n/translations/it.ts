@@ -2553,8 +2553,8 @@ export const it = {
     quick_categories_turned_on: "Categorie della posta in arrivo attivate",
     quick_categories_turned_off: "Categorie della posta in arrivo disattivate",
     sender_pictures: "Immagini mittente",
-    date_headers: "Intestazioni per data",
-    date_headers_description: "Raggruppa le email sotto intestazioni come Oggi, Ieri e Settimana scorsa. Ogni gruppo si può comprimere dalla sua intestazione.",
+    date_headers: "Intestazioni di gruppo",
+    date_headers_description: "Raggruppa le email sotto intestazioni come Oggi e Settimana scorsa o, se ordinate per mittente, sotto ogni mittente. Ogni gruppo si può comprimere dalla sua intestazione.",
     sender_pictures_description:
       "Mostra la foto o le iniziali del mittente accanto a ogni messaggio nella posta in arrivo.",
     sender_logos: "Loghi aziendali",
@@ -10788,6 +10788,7 @@ export const it = {
     date_group_this_month: "Questo mese",
     date_group_last_month: "Mese scorso",
     date_group_older: "Meno recenti",
+    sender_group_unknown: "Mittente sconosciuto",
     filter_has_attachment: "Ha allegato",
     filter_unread: "Non lette",
     filter_starred: "Speciali",
@@ -13776,7 +13777,7 @@ export const it = {
     setup_retry: "Riprova",
   },
   settings_keywords: {
-    date_headers: "data, intestazioni, raggruppa, sezioni, oggi, ieri, settimana, mese, meno recenti, comprimi",
+    date_headers: "data, intestazioni, raggruppa, sezioni, oggi, ieri, settimana, mese, meno recenti, comprimi, mittente, da",
     theme_dark: "modalità scura, tema scuro, modalità notte, tema",
     theme_light: "modalità chiara, tema chiaro, tema",
     theme_system: "tema di sistema, tema automatico, come il dispositivo, segui sistema",

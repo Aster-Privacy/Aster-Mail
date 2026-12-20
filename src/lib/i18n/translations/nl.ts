@@ -2530,8 +2530,8 @@ export const nl = {
     quick_categories_turned_on: "Inboxcategorieën ingeschakeld",
     quick_categories_turned_off: "Inboxcategorieën uitgeschakeld",
     sender_pictures: "Afzenderafbeeldingen",
-    date_headers: "Datumkoppen",
-    date_headers_description: "Groepeert e-mails onder kopjes zoals Vandaag, Gisteren en Vorige week. Elke groep kan via het kopje worden ingeklapt.",
+    date_headers: "Groepskoppen",
+    date_headers_description: "Groepeert e-mails onder kopjes zoals Vandaag en Vorige week of, bij sorteren op afzender, onder elke afzender. Elke groep kan via het kopje worden ingeklapt.",
     sender_pictures_description:
       "Toont de foto of initialen van de afzender naast elk bericht in je Postvak IN.",
     sender_logos: "Bedrijfslogo's",
@@ -10714,6 +10714,7 @@ export const nl = {
     date_group_this_month: "Deze maand",
     date_group_last_month: "Vorige maand",
     date_group_older: "Ouder",
+    sender_group_unknown: "Onbekende afzender",
     filter_has_attachment: "Heeft bijlage",
     filter_unread: "Ongelezen",
     filter_starred: "Met ster",
@@ -13695,7 +13696,7 @@ export const nl = {
     setup_retry: "Opnieuw proberen",
   },
   settings_keywords: {
-    date_headers: "datum, kopjes, groeperen, secties, vandaag, gisteren, week, maand, ouder, inklappen",
+    date_headers: "datum, kopjes, groeperen, secties, vandaag, gisteren, week, maand, ouder, inklappen, afzender, van",
     theme_dark: "donkere modus, nachtmodus, donker thema, thema",
     theme_light: "lichte modus, licht thema, thema",
     theme_system: "systeemthema, automatisch thema, apparaat volgen, systeeminstelling",

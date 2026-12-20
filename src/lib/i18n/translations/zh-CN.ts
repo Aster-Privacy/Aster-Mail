@@ -2345,8 +2345,8 @@ export const zh_CN = {
     quick_categories_turned_on: "已开启收件箱分类",
     quick_categories_turned_off: "已关闭收件箱分类",
     sender_pictures: "发件人头像",
-    date_headers: "日期标题",
-    date_headers_description: "按“今天”“昨天”“上周”等标题对邮件分组。可通过标题折叠各组。",
+    date_headers: "分组标题",
+    date_headers_description: "按“今天”“上周”等标题对邮件分组；按发件人排序时则按每位发件人分组。可通过标题折叠各组。",
     sender_pictures_description:
       "在收件箱中每封邮件旁显示发件人的头像或姓名首字母。",
     sender_logos: "公司徽标",
@@ -9878,6 +9878,7 @@ export const zh_CN = {
     date_group_this_month: "本月",
     date_group_last_month: "上个月",
     date_group_older: "更早",
+    sender_group_unknown: "未知发件人",
     filter_has_attachment: "包含附件",
     search_exact_match: "精确匹配",
     reply_subject_prefix: "回复：",
@@ -12354,7 +12355,7 @@ export const zh_CN = {
     setup_retry: "重试",
   },
   settings_keywords: {
-    date_headers: "日期, 标题, 分组, 分区, 今天, 昨天, 周, 月, 更早, 折叠",
+    date_headers: "日期, 标题, 分组, 分区, 今天, 昨天, 周, 月, 更早, 折叠, 发件人, 来自",
     theme_dark: "深色, 深色模式, 暗黑模式, 夜间模式, 主题",
     theme_light: "浅色, 浅色模式, 亮色模式, 主题",
     theme_system: "跟随系统, 系统主题, 自动主题, 与设备一致",

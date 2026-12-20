@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { InboxEmail } from "@/types/email";
-import type { MailDateGroup, MailDateGroupKey } from "@/lib/mail_date_groups";
+import type { MailDateGroup, MailListGroupKey } from "@/lib/mail_date_groups";
 
 import {
   memo,
@@ -100,8 +100,8 @@ interface MobileEmailListProps {
   on_refresh?: () => void;
   is_refreshing?: boolean;
   date_groups?: MailDateGroup<InboxEmail>[] | null;
-  collapsed_date_groups?: ReadonlySet<MailDateGroupKey>;
-  on_toggle_date_group?: (group: MailDateGroupKey) => void;
+  collapsed_date_groups?: ReadonlySet<MailListGroupKey>;
+  on_toggle_date_group?: (group: MailListGroupKey) => void;
 }
 
 type HeroIcon = React.ForwardRefExoticComponent<
@@ -206,7 +206,8 @@ const list_scroll_positions = new Map<string, number>();
 interface MobileListEntry {
   key: string;
   email?: InboxEmail;
-  group?: MailDateGroupKey;
+  group?: MailListGroupKey;
+  group_label?: string;
 }
 
 export const MobileEmailList = memo(function MobileEmailList({
@@ -262,11 +263,18 @@ export const MobileEmailList = memo(function MobileEmailList({
 
     return date_groups.flatMap((group): MobileListEntry[] =>
       collapsed_date_groups?.has(group.key)
-        ? [{ key: `date-group-${group.key}`, group: group.key }]
+        ? [
+            {
+              key: `date-group-${group.key}`,
+              group: group.key,
+              group_label: group.label,
+            },
+          ]
         : group.items.map((email, index) => ({
             key: email.id,
             email,
             group: index === 0 ? group.key : undefined,
+            group_label: index === 0 ? group.label : undefined,
           })),
     );
   }, [emails, date_groups, collapsed_date_groups, on_toggle_date_group]);
@@ -790,13 +798,14 @@ export const MobileEmailList = memo(function MobileEmailList({
           )}
           {entries
             .slice(list_window.start, list_window.end)
-            .map(({ key, email, group }, offset) => (
+            .map(({ key, email, group, group_label }, offset) => (
               <div key={key} data-row-index={list_window.start + offset}>
                 {group && on_toggle_date_group && (
                   <MailDateGroupHeader
                     avatar_slot_px={date_group_avatar_slot_px}
                     collapsed={!email}
                     group={group}
+                    label={group_label}
                     variant="mobile"
                     on_toggle={on_toggle_date_group}
                   />

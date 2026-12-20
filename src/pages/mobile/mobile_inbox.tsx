@@ -102,7 +102,7 @@ import {
 } from "@/hooks/use_mail_stats";
 import { emit_mail_items_removed } from "@/hooks/mail_events";
 import { request_cache } from "@/services/api/request_cache";
-import { sorts_by_date_in_view } from "@/services/mail_sort/view_membership";
+import { list_group_by_in_view } from "@/services/mail_sort/view_membership";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -399,15 +399,19 @@ function MobileInbox({
     [enrich_tags, filtered_unpinned],
   );
 
+  const list_group_by = list_group_by_in_view(
+    preferences.inbox_sort_field,
+    current_view,
+    { categories_enabled: categories.enabled },
+  );
   const date_groups = use_mail_date_groups(
     enriched_unpinned,
     preferences.show_date_headers === true &&
       !is_scheduled_view &&
       !is_snoozed_view &&
-      sorts_by_date_in_view(preferences.inbox_sort_field, current_view, {
-        categories_enabled: categories.enabled,
-      }),
+      list_group_by !== null,
     {
+      by: list_group_by ?? "date",
       oldest_first: preferences.inbox_sort_order === "oldest_first",
       scope: `${current_view}|${categories.enabled ? categories.active_category : ""}`,
     },

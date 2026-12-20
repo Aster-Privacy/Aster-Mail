@@ -10019,6 +10019,7 @@ export interface MailTranslations {
   date_group_this_month: string;
   date_group_last_month: string;
   date_group_older: string;
+  sender_group_unknown: string;
   filter_has_attachment: string;
   filter_unread: string;
   filter_starred: string;

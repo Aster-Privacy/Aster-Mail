@@ -43,6 +43,7 @@ import { extract_metadata_from_server } from "@/services/crypto/mail_metadata";
 import { type FormatOptions } from "@/utils/date_format";
 import { get_cached_profile } from "@/services/api/sender_profiles";
 import { envelope_shows_attachment } from "@/lib/embedded_images";
+import { sort_text_for } from "@/services/mail_sort/sort_keys";
 
 export interface MailToEmailOptions {
   collapsed_threads?: boolean;
@@ -141,6 +142,7 @@ export function mail_to_email(
       item_type: effective_metadata.item_type as MailItem["item_type"],
       sender_name: "•••••••",
       sender_email: "",
+      sender_sort_text: "",
       subject: "••••••••••••••",
       preview: "•••••••••••••••••••••••••••",
       timestamp: format_timestamp(new Date(item.created_at), format_options),
@@ -215,6 +217,7 @@ export function mail_to_email(
     item_type: effective_metadata.item_type as MailItem["item_type"],
     sender_name: from_name || get_email_username(from_email),
     sender_email: from_email,
+    sender_sort_text: sort_text_for("sender", envelope),
     ...(forwarding ?? {}),
     subject: envelope.subject || "",
     preview: preview_text,

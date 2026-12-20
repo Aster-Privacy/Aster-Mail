@@ -21,11 +21,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
+  app_locale,
   date_from_zoned_parts,
   get_zoned_parts,
   local_date_key,
   zoned_add_days,
 } from "@/utils/date_format";
+import {
+  same_sort_text,
+  texts_in_sort_order,
+} from "@/services/mail_sort/sort_keys";
 import { get_first_week_day } from "@/utils/search_operators/dates";
 
 export const MAIL_DATE_GROUP_KEYS = [
@@ -40,9 +45,22 @@ export const MAIL_DATE_GROUP_KEYS = [
 
 export type MailDateGroupKey = (typeof MAIL_DATE_GROUP_KEYS)[number];
 
+export type MailSenderGroupKey = `sender:${string}`;
+
+export type MailListGroupKey = MailDateGroupKey | MailSenderGroupKey;
+
+export type MailListGroupBy = "date" | "sender";
+
 export interface MailDateGroup<T> {
-  key: MailDateGroupKey;
+  key: MailListGroupKey;
+  label?: string;
   items: T[];
+}
+
+export function is_sender_group_key(
+  key: MailListGroupKey,
+): key is MailSenderGroupKey {
+  return key.startsWith("sender:");
 }
 
 function group_starts(now: Date): [number, MailDateGroupKey][] {
@@ -160,23 +178,68 @@ export function group_by_mail_date<T extends DatedItem>(
   return groups;
 }
 
+interface SenderItem {
+  sender_sort_text?: string;
+}
+
+function sender_key_base(text: string, locale: string | undefined): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/#/g, "")
+    .toLocaleLowerCase(locale);
+}
+
+export function group_by_mail_sender<T extends SenderItem>(
+  items: T[],
+  locale: string | undefined = app_locale(),
+): MailDateGroup<T>[] {
+  const groups: MailDateGroup<T>[] = [];
+  const runs = new Map<string, number>();
+
+  for (const item of items) {
+    const text = (item.sender_sort_text ?? "").trim();
+    const current = groups[groups.length - 1];
+
+    if (current && same_sort_text(current.label ?? "", text, locale)) {
+      current.items.push(item);
+      continue;
+    }
+
+    const base = sender_key_base(text, locale);
+    const run = (runs.get(base) ?? 0) + 1;
+
+    runs.set(base, run);
+    groups.push({
+      key: `sender:${base}${run > 1 ? `#${run}` : ""}`,
+      label: text,
+      items: [item],
+    });
+  }
+
+  return groups;
+}
+
 export interface MailDateGroupsState<T> {
   groups: MailDateGroup<T>[] | null;
-  collapsed: ReadonlySet<MailDateGroupKey>;
+  collapsed: ReadonlySet<MailListGroupKey>;
   visible: T[];
-  toggle: (key: MailDateGroupKey) => void;
+  toggle: (key: MailListGroupKey) => void;
 }
 
 interface MailDateGroupsOptions {
+  by?: MailListGroupBy;
   now?: Date;
   oldest_first?: boolean;
   reveal?: (string | null | undefined)[];
   scope?: string;
 }
 
-const NO_COLLAPSED_GROUPS: ReadonlySet<MailDateGroupKey> = new Set();
+const NO_COLLAPSED_GROUPS: ReadonlySet<MailListGroupKey> = new Set();
 
-export function use_mail_date_groups<T extends DatedItem & { id: string }>(
+export function use_mail_date_groups<
+  T extends DatedItem & SenderItem & { id: string },
+>(
   items: T[],
   enabled: boolean,
   options: MailDateGroupsOptions = {},
@@ -184,7 +247,7 @@ export function use_mail_date_groups<T extends DatedItem & { id: string }>(
   const scope = options.scope ?? "";
   const [collapsed_state, set_collapsed_state] = useState<{
     scope: string;
-    keys: ReadonlySet<MailDateGroupKey>;
+    keys: ReadonlySet<MailListGroupKey>;
   }>(() => ({ scope, keys: NO_COLLAPSED_GROUPS }));
   const collapsed =
     collapsed_state.scope === scope
@@ -193,8 +256,8 @@ export function use_mail_date_groups<T extends DatedItem & { id: string }>(
   const set_collapsed = useCallback(
     (
       update: (
-        prev: ReadonlySet<MailDateGroupKey>,
-      ) => ReadonlySet<MailDateGroupKey>,
+        prev: ReadonlySet<MailListGroupKey>,
+      ) => ReadonlySet<MailListGroupKey>,
     ) => {
       set_collapsed_state((prev) => {
         const base = prev.scope === scope ? prev.keys : NO_COLLAPSED_GROUPS;
@@ -209,17 +272,29 @@ export function use_mail_date_groups<T extends DatedItem & { id: string }>(
   );
   const fixed_now = options.now?.getTime();
   const oldest_first = options.oldest_first === true;
+  const by = options.by ?? "date";
   const today = local_date_key(new Date(fixed_now ?? Date.now()));
 
-  const groups = useMemo(
-    () =>
-      enabled && today
-        ? group_by_mail_date(items, new Date(fixed_now ?? Date.now()), {
-            oldest_first,
-          })
-        : null,
-    [items, enabled, today, fixed_now, oldest_first],
-  );
+  const groups = useMemo(() => {
+    if (!enabled) return null;
+
+    if (
+      by === "sender" &&
+      texts_in_sort_order(
+        items.map((item) => (item.sender_sort_text ?? "").trim()),
+        oldest_first ? "oldest_first" : "newest_first",
+        app_locale(),
+      )
+    ) {
+      return group_by_mail_sender(items);
+    }
+
+    return today
+      ? group_by_mail_date(items, new Date(fixed_now ?? Date.now()), {
+          oldest_first,
+        })
+      : null;
+  }, [items, enabled, by, today, fixed_now, oldest_first]);
 
   const visible = useMemo(() => {
     if (!groups || collapsed.size === 0) return items;
@@ -230,7 +305,7 @@ export function use_mail_date_groups<T extends DatedItem & { id: string }>(
   }, [groups, collapsed, items]);
 
   const toggle = useCallback(
-    (key: MailDateGroupKey) => {
+    (key: MailListGroupKey) => {
       set_collapsed((prev) => {
         const next = new Set(prev);
 
@@ -251,7 +326,7 @@ export function use_mail_date_groups<T extends DatedItem & { id: string }>(
     }
     if (!reveal_key || !groups) return;
     const { done } = revealed_ref.current;
-    const holding: MailDateGroupKey[] = [];
+    const holding: MailListGroupKey[] = [];
 
     for (const id of reveal_key.split("\n")) {
       if (done.has(id)) continue;

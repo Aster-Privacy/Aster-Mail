@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { InboxEmail } from "@/types/email";
-import type { MailDateGroup, MailDateGroupKey } from "@/lib/mail_date_groups";
+import type { MailDateGroup, MailListGroupKey } from "@/lib/mail_date_groups";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
@@ -362,15 +362,16 @@ describe("EmailList date headers", () => {
   ];
 
   function render_grouped(
-    collapsed: MailDateGroupKey[],
-    on_toggle: (key: MailDateGroupKey) => void = noop,
+    collapsed: MailListGroupKey[],
+    on_toggle: (key: MailListGroupKey) => void = noop,
+    shown: MailDateGroup<InboxEmail>[] = groups,
   ): void {
     act(() => {
       root!.render(
         <EmailList
           {...list_props([a, b, c])}
           collapsed_date_groups={new Set(collapsed)}
-          date_groups={groups}
+          date_groups={shown}
           on_toggle_date_group={on_toggle}
         />,
       );
@@ -394,8 +395,22 @@ describe("EmailList date headers", () => {
     ).toBe("mail.date_group_today");
   });
 
+  it("names each sender above their mail", () => {
+    render_grouped([], noop, [
+      { key: "sender:ana", label: "Ana", items: [a, b] },
+      { key: "sender:", label: "", items: [c] },
+    ]);
+
+    expect(sequence()).toEqual(["sender:ana", "a", "b", "sender:", "c"]);
+    expect(
+      Array.from(
+        container!.querySelectorAll<HTMLElement>("[data-date-group]"),
+      ).map((node) => node.textContent),
+    ).toEqual(["Ana", "mail.sender_group_unknown"]);
+  });
+
   it("hides a collapsed group's rows and reports header clicks", () => {
-    const toggled: MailDateGroupKey[] = [];
+    const toggled: MailListGroupKey[] = [];
 
     render_grouped(["today"], (key) => toggled.push(key));
 

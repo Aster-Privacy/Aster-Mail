@@ -18,7 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { MailDateGroupKey } from "@/lib/mail_date_groups";
+import {
+  is_sender_group_key,
+  type MailListGroupKey,
+} from "@/lib/mail_date_groups";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
@@ -47,9 +50,10 @@ const VARIANT_AVATAR_GAP_CLASS: Record<MailDateGroupHeaderVariant, string> = {
 };
 
 interface MailDateGroupHeaderProps {
-  group: MailDateGroupKey;
+  group: MailListGroupKey;
+  label?: string;
   collapsed: boolean;
-  on_toggle: (group: MailDateGroupKey) => void;
+  on_toggle: (group: MailListGroupKey) => void;
   variant?: MailDateGroupHeaderVariant;
   avatar_slot_px?: number | null;
   is_first?: boolean;
@@ -86,6 +90,7 @@ function MailDateGroupChevron({
 
 export function MailDateGroupHeader({
   group,
+  label,
   collapsed,
   on_toggle,
   variant = "desktop",
@@ -97,6 +102,9 @@ export function MailDateGroupHeader({
   const { t } = use_i18n();
   const has_avatar_column = avatar_slot_px !== null && avatar_slot_px > 0;
   const chevron = <MailDateGroupChevron collapsed={collapsed} />;
+  const text = is_sender_group_key(group)
+    ? label || t("mail.sender_group_unknown")
+    : t(`mail.date_group_${group}`);
 
   return (
     <button
@@ -128,7 +136,7 @@ export function MailDateGroupHeader({
         chevron
       )}
       <span className="min-w-0 truncate text-[13px] font-semibold leading-none -translate-y-[0.375px]">
-        {t(`mail.date_group_${group}`)}
+        {text}
       </span>
     </button>
   );

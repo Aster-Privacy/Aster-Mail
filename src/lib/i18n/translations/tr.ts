@@ -2515,8 +2515,8 @@ export const tr = {
     quick_categories_turned_on: "Gelen kutusu kategorileri açıldı",
     quick_categories_turned_off: "Gelen kutusu kategorileri kapatıldı",
     sender_pictures: "Gönderen resimleri",
-    date_headers: "Tarih başlıkları",
-    date_headers_description: "E-postaları Bugün, Dün ve Geçen hafta gibi başlıklar altında gruplar. Her grup başlığından daraltılabilir.",
+    date_headers: "Grup başlıkları",
+    date_headers_description: "E-postaları Bugün ve Geçen hafta gibi başlıklar altında, gönderene göre sıralandığında ise her gönderenin altında gruplar. Her grup başlığından daraltılabilir.",
     sender_pictures_description:
       "Gelen kutunuzdaki her iletinin yanında gönderenin fotoğrafını veya baş harflerini gösterir.",
     sender_logos: "Şirket logoları",
@@ -10625,6 +10625,7 @@ export const tr = {
     date_group_this_month: "Bu ay",
     date_group_last_month: "Geçen ay",
     date_group_older: "Daha eski",
+    sender_group_unknown: "Bilinmeyen gönderen",
     filter_has_attachment: "Eki var",
     filter_unread: "Okunmamış",
     filter_starred: "Yıldızlı",
@@ -13563,7 +13564,7 @@ export const tr = {
     setup_retry: "Tekrar dene",
   },
   settings_keywords: {
-    date_headers: "tarih, başlıklar, gruplama, bölümler, bugün, dün, hafta, ay, daha eski, daralt",
+    date_headers: "tarih, başlıklar, gruplama, bölümler, bugün, dün, hafta, ay, daha eski, daralt, gönderen, kimden",
     theme_dark: "koyu mod, karanlık mod, gece modu, tema",
     theme_light: "açık mod, aydınlık tema, tema",
     theme_system: "sistem teması, otomatik tema, cihaza uy",

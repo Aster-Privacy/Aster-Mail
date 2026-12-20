@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { MailItem } from "@/services/api/mail";
+import type { MailListGroupBy } from "@/lib/mail_date_groups";
 
 import { is_snoozed_in_future } from "@/hooks/email_list_helpers/display";
 import { is_folder_token_locked } from "@/services/locked_folders";
@@ -61,6 +62,17 @@ export function sorts_by_date_in_view(
   options: { categories_enabled: boolean },
 ): boolean {
   return !field || field === "date" || !is_index_sortable_view(view, options);
+}
+
+export function list_group_by_in_view(
+  field: string | undefined,
+  view: string,
+  options: { categories_enabled: boolean },
+): MailListGroupBy | null {
+  if (sorts_by_date_in_view(field, view, options)) return "date";
+  if (field === "sender" && view !== "sent") return "sender";
+
+  return null;
 }
 
 function in_folder(item: MailItem, token: string): boolean {
