@@ -18,6 +18,16 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  account_write_epoch,
+  account_write_refused,
+} from "./account_write_gate";
+import { encrypted_has, encrypted_set_if_absent } from "./encrypted_storage";
+import {
+  get_vault_account_epoch,
+  get_vault_owner_id,
+} from "./memory_key_store";
+import { ESCROW_COPY_PREFIX, scoped_storage_name } from "./storage_key_names";
 import { array_to_base64, base64_to_array } from "./base64";
 import {
   load_storage_write_key_bytes,
@@ -396,6 +406,64 @@ function payload_matches_binding(
   );
 }
 
+const pending_copies = new Set<string>();
+let pending_epoch = -1;
+
+function copy_scope() {
+  const owner = get_vault_owner_id();
+  const epoch = get_vault_account_epoch();
+  const since = account_write_epoch();
+
+  if (pending_epoch !== epoch) {
+    pending_copies.clear();
+    pending_epoch = epoch;
+  }
+
+  function current(): boolean {
+    return (
+      owner === get_vault_owner_id() &&
+      epoch === get_vault_account_epoch() &&
+      !account_write_refused(owner, since)
+    );
+  }
+
+  async function remember(key: string): Promise<void> {
+    if (!owner || !current()) throw new EscrowUnavailableError();
+    const slot = JSON.stringify([owner, key]);
+
+    pending_copies.add(slot);
+    try {
+      const name = await scoped_storage_name(ESCROW_COPY_PREFIX, owner, key);
+
+      if (!(await encrypted_has(name))) {
+        if (!current()) throw new EscrowUnavailableError();
+        await encrypted_set_if_absent(name, true, since);
+      }
+      if (!current()) throw new EscrowUnavailableError();
+      pending_copies.delete(slot);
+    } catch {
+      throw new EscrowUnavailableError();
+    }
+  }
+
+  async function allows_older(key: string): Promise<boolean> {
+    if (!owner || !current()) return false;
+    const slot = JSON.stringify([owner, key]);
+
+    try {
+      const name = await scoped_storage_name(ESCROW_COPY_PREFIX, owner, key);
+
+      return (
+        !(await encrypted_has(name)) && current() && !pending_copies.has(slot)
+      );
+    } catch {
+      throw new EscrowUnavailableError();
+    }
+  }
+
+  return { current, remember, allows_older };
+}
+
 async function post_escrow_entry(
   escrow_key: CryptoKey,
   row_key: string,
@@ -440,11 +508,14 @@ export async function upload_to_escrow(
     return false;
   }
 
+  const copies = copy_scope();
   const escrow_key = await get_escrow_key();
 
   if (!escrow_key) return false;
 
   const verifying_key = await get_verifying_escrow_key();
+
+  if (!copies.current()) return false;
   const bound_durable = verifying_key
     ? await post_escrow_entry(
         verifying_key,
@@ -460,6 +531,9 @@ export async function upload_to_escrow(
       )
     : null;
 
+  if (bound_durable) await copies.remember(dedupe_key);
+  if (!copies.current()) return false;
+
   if (
     stored_unbound_policy() === "refuse_unbound" ||
     (await unbound_escrow_writes_retired())
@@ -467,6 +541,7 @@ export async function upload_to_escrow(
     return bound_durable === true;
   }
 
+  if (!copies.current()) return false;
   const unbound_durable = await post_escrow_entry(
     escrow_key,
     dedupe_key,
@@ -615,6 +690,8 @@ export async function fetch_verified_from_escrow(
 ): Promise<string | null> {
   if (!dedupe_key) return null;
 
+  const copies = copy_scope();
+
   if (await claimed_by_other_sender(dedupe_key, binding)) return null;
 
   const verifying_key = await get_verifying_escrow_key();
@@ -630,6 +707,7 @@ export async function fetch_verified_from_escrow(
 
   if (!payload_matches_binding(bound, binding)) return null;
 
+  await copies.remember(dedupe_key);
   await adopt_bound_payload(dedupe_key, bound, binding);
 
   return bound.plaintext;
@@ -640,6 +718,8 @@ export async function fetch_from_escrow(
   binding: PlaintextBinding,
 ): Promise<EscrowedPlaintext | null> {
   if (!dedupe_key) return null;
+
+  const copies = copy_scope();
 
   if (await claimed_by_other_sender(dedupe_key, binding)) return null;
 
@@ -660,6 +740,7 @@ export async function fetch_from_escrow(
 
     if (!payload_matches_binding(bound, binding)) return null;
 
+    await copies.remember(dedupe_key);
     await adopt_bound_payload(dedupe_key, bound, binding);
 
     return {
@@ -672,6 +753,8 @@ export async function fetch_from_escrow(
       server_sent_at: bound.server_sent_at,
     };
   }
+
+  if (!(await copies.allows_older(dedupe_key))) return null;
 
   const row = await get_escrow_row(dedupe_key);
 
@@ -686,6 +769,7 @@ export async function fetch_from_escrow(
       verifying_key !== null,
     );
 
+    if (!(await copies.allows_older(dedupe_key))) return null;
     const plaintext = new TextDecoder().decode(plaintext_bytes);
 
     await set_cached_ratchet_plaintext(dedupe_key, plaintext, true, binding);
@@ -703,6 +787,7 @@ export async function fetch_from_escrow(
 }
 
 export async function sync_escrow_to_cache(): Promise<void> {
+  const copies = copy_scope();
   const escrow_key = await get_verifying_escrow_key();
 
   if (!escrow_key) return;
@@ -723,6 +808,7 @@ export async function sync_escrow_to_cache(): Promise<void> {
     const payload = await open_bound_row(escrow_key, entry, dedupe_key);
 
     if (!payload) continue;
+    await copies.remember(dedupe_key);
 
     await set_cached_ratchet_plaintext(
       dedupe_key,

@@ -71,6 +71,7 @@ export const DELIVERY_LOG_PREFIX = "ratchet_delivery_log_";
 export const PIN_SPELLINGS_PREFIX = "ratchet_pin_spellings_";
 export const RATCHET_STATE_PREFIX = "ratchet_state_";
 export const RATCHET_PLAINTEXT_PREFIX = "ratchet_plaintext_";
+export const ESCROW_COPY_PREFIX = "ratchet_escrow_copy_";
 export const RATCHET_SYNC_FLOOR_PREFIX = "ratchet_sync_floor_";
 export const RATCHET_SYNC_SEALED_PREFIX = "ratchet_sync_sealed_";
 export const PQ_RECONCILER_LIMITS_PREFIX = "pq_reconciler_limits_";
@@ -95,6 +96,7 @@ export const CONTACT_KEY_PREFIXES: readonly string[] = [
   BOOTSTRAP_SEEN_PREFIX,
   DELIVERY_LOG_PREFIX,
   PIN_SPELLINGS_PREFIX,
+  ESCROW_COPY_PREFIX,
   RATCHET_SYNC_FLOOR_PREFIX,
   SAFETY_NUMBER_VERIFIED_PREFIX,
   EXTERNAL_ROUTE_PREFIX,
