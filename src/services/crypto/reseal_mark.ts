@@ -80,7 +80,9 @@ function same_bytes(a: Uint8Array, b: Uint8Array, length: number): boolean {
   return diff === 0;
 }
 
-const RESEALED_FIELD = new TextEncoder().encode("aster-resealed-field-v2");
+const RESEAL_TAG = "ASTERR02";
+const PREFIX = new TextEncoder().encode(RESEAL_TAG);
+const RESEALED_FIELD = new TextEncoder().encode("aster-resealed-field-v2:" + RESEAL_TAG);
 
 export function reseal_params(iv: BufferSource, marked = true): AesGcmParams {
   return marked
@@ -93,11 +95,32 @@ export async function open_resealed_or_legacy(
   iv: BufferSource,
   ciphertext: BufferSource,
 ): Promise<ArrayBuffer> {
-  try {
-    return await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
-  } catch {
-    return crypto.subtle.decrypt(reseal_params(iv), key, ciphertext);
+  const bytes = ArrayBuffer.isView(ciphertext)
+    ? new Uint8Array(ciphertext.buffer, ciphertext.byteOffset, ciphertext.byteLength)
+    : new Uint8Array(ciphertext);
+
+  if (same_bytes(bytes, PREFIX, PREFIX.length)) {
+    return crypto.subtle.decrypt(reseal_params(iv), key, bytes.subarray(PREFIX.length));
   }
+
+  return crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
+}
+
+export async function encrypt_resealed_field(
+  params: AesGcmParams,
+  key: CryptoKey,
+  plaintext: BufferSource,
+): Promise<ArrayBuffer> {
+  const ciphertext = await crypto.subtle.encrypt(params, key, plaintext);
+
+  if (params.additionalData !== RESEALED_FIELD) return ciphertext;
+
+  const framed = new Uint8Array(PREFIX.length + ciphertext.byteLength);
+
+  framed.set(PREFIX);
+  framed.set(new Uint8Array(ciphertext), PREFIX.length);
+
+  return framed.buffer;
 }
 
 export async function carries_reseal_mark(

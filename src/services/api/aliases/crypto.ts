@@ -31,6 +31,7 @@ import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import {
   register_reseal_mark,
   reseal_write,
+  encrypt_resealed_field,
 } from "@/services/crypto/reseal_mark";
 
 import { DecryptedEmailAlias, EmailAlias } from "./types";
@@ -184,7 +185,7 @@ export async function encrypt_resealed_alias_field(value: string): Promise<{
   }
 
   const { nonce, params } = await reseal_write(key, plaintext);
-  const ciphertext = await crypto.subtle.encrypt(params, key, plaintext);
+  const ciphertext = await encrypt_resealed_field(params, key, plaintext);
 
   return {
     encrypted: array_to_base64(new Uint8Array(ciphertext)),

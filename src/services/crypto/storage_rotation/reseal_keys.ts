@@ -32,7 +32,7 @@ import {
   derive_storage_hmac_key,
   import_storage_aes_key,
 } from "../storage_write_key";
-import { open_resealed_or_legacy, register_reseal_mark, reseal_write } from "../reseal_mark";
+import { open_resealed_or_legacy, register_reseal_mark, reseal_write, encrypt_resealed_field } from "../reseal_mark";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 
@@ -447,7 +447,7 @@ export async function seal_under_new(
   );
 
   if (additional_data) params.additionalData = additional_data;
-  const ciphertext = await crypto.subtle.encrypt(params, aes_key, plaintext);
+  const ciphertext = await encrypt_resealed_field(params, aes_key, plaintext);
 
   return {
     ciphertext: array_to_base64(new Uint8Array(ciphertext)),

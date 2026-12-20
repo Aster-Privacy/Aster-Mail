@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { array_to_base64, base64_to_array } from "./base64";
-import { marked_reseal_key, open_resealed_or_legacy, reseal_write } from "./reseal_mark";
+import { marked_reseal_key, open_resealed_or_legacy, reseal_write, encrypt_resealed_field } from "./reseal_mark";
 
 export interface ReEncryptedAlias {
   id: string;
@@ -105,7 +105,7 @@ export async function re_encrypt_field_with_candidates(
   const { nonce: new_nonce, params } = await reseal_write(
     new_key, new Uint8Array(decrypted), marked_reseal_key(new_key),
   );
-  const new_ciphertext = await crypto.subtle.encrypt(
+  const new_ciphertext = await encrypt_resealed_field(
     params,
     new_key,
     decrypted,

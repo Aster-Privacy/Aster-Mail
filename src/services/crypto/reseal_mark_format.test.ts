@@ -20,7 +20,7 @@
 //
 import { describe, it, expect, vi } from "vitest";
 
-import { carries_reseal_mark, derive_reseal_mark_key, open_resealed_or_legacy, reseal_params, register_reseal_mark, reseal_write } from "./reseal_mark";
+import { carries_reseal_mark, derive_reseal_mark_key, open_resealed_or_legacy, reseal_params, register_reseal_mark, reseal_write, encrypt_resealed_field } from "./reseal_mark";
 
 function key(seed: number): Uint8Array {
   return Uint8Array.from({ length: 32 }, (_, i) => (seed + i) & 0xff);
@@ -47,9 +47,9 @@ describe("reseal mark format", () => {
       const next = await reseal_write(aes, plaintext);
 
       expect(next.nonce).toHaveLength(12);
-      expect(next.params.additionalData).toEqual(new TextEncoder().encode("aster-resealed-field-v2"));
+      expect(next.params.additionalData).toEqual(new TextEncoder().encode("aster-resealed-field-v2:ASTERR02"));
       for (const { params, nonce } of [legacy, next]) {
-        const sealed = await crypto.subtle.encrypt(params, aes, plaintext);
+        const sealed = await encrypt_resealed_field(params, aes, plaintext);
 
         expect(new Uint8Array(await open_resealed_or_legacy(aes, nonce, sealed))).toEqual(plaintext);
       }
@@ -63,10 +63,16 @@ describe("reseal mark format", () => {
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const params = reseal_params(iv);
     const bytes = new TextEncoder().encode("work");
-    const sealed = await crypto.subtle.encrypt(params, key, bytes);
+    const sealed = await encrypt_resealed_field(params, key, bytes);
 
     expect(params.iv).toEqual(iv);
-    await expect(crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, sealed)).rejects.toThrow();
+    expect(new TextDecoder().decode(sealed.slice(0, 8))).toBe("ASTERR02");
+    await expect(open_resealed_or_legacy(key, iv, sealed.slice(8))).rejects.toThrow();
+    const changed = new Uint8Array(sealed.slice(0));
+
+    changed[0] ^= 1;
+    await expect(open_resealed_or_legacy(key, iv, changed)).rejects.toThrow();
+    await expect(crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, sealed.slice(8))).rejects.toThrow();
     expect(new Uint8Array(await open_resealed_or_legacy(key, iv, sealed))).toEqual(bytes);
   });
 

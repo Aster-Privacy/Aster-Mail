@@ -37,6 +37,7 @@ import {
   held_own_address_check,
   open_resealed_or_legacy,
   reseal_write,
+  encrypt_resealed_field,
 } from "../reseal_mark";
 
 import {
@@ -369,7 +370,7 @@ export async function re_encrypt_alias_sub_items_recovery(
           held ??= await held_own_address_check();
           const own_before = held(`${local_part}@${domain.domain_name}`);
           const { nonce: new_lp_iv, params } = await reseal_write(new_aes, lp_pt, !own_before);
-          const new_lp_ct = await crypto.subtle.encrypt(
+          const new_lp_ct = await encrypt_resealed_field(
             params,
             new_aes,
             lp_pt,

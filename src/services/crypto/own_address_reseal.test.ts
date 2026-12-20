@@ -258,7 +258,7 @@ async function signed(key: Uint8Array, info: string, value: string) {
 }
 
 async function resealed(key: Uint8Array, value: string) {
-  const { reseal_params } = await import("@/services/crypto/reseal_mark");
+  const { reseal_params, encrypt_resealed_field } = await import("@/services/crypto/reseal_mark");
   const plaintext = new TextEncoder().encode(value);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const aes_key = await crypto.subtle.importKey(
@@ -268,7 +268,7 @@ async function resealed(key: Uint8Array, value: string) {
     false,
     ["encrypt"],
   );
-  const ciphertext = await crypto.subtle.encrypt(
+  const ciphertext = await encrypt_resealed_field(
     reseal_params(iv),
     aes_key,
     plaintext,

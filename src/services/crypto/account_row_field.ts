@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { open_resealed_or_legacy, reseal_write } from "./reseal_mark";
+import { open_resealed_or_legacy, reseal_write, encrypt_resealed_field } from "./reseal_mark";
 import { field_aad } from "./field_format";
 import { decrypt_aes_gcm_with_fallback, get_legacy_crypto_keys } from "./legacy_keks";
 import { get_vault_owner_id, get_vault_account_epoch } from "./memory_key_store";
@@ -71,7 +71,7 @@ export async function rotate_account_record(
 
   if (opened.additional_data) params.additionalData = opened.additional_data;
 
-  const ciphertext = await crypto.subtle.encrypt(params, key, opened.plaintext);
+  const ciphertext = await encrypt_resealed_field(params, key, opened.plaintext);
 
   return { ciphertext, nonce };
 }
