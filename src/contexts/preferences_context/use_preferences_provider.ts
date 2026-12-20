@@ -908,9 +908,14 @@ export function use_preferences_provider() {
         return;
       }
 
+      const account = beacon_payload_ref.current.account_id;
+
+      if (account && account !== api_client.get_expected_user_id?.()) return;
+
       const body = JSON.stringify({
         encrypted_preferences: beacon_payload_ref.current.encrypted,
         preferences_nonce: beacon_payload_ref.current.nonce,
+        expected_version: beacon_payload_ref.current.expected_version,
       });
 
       if (body.length > PAGE_HIDE_BODY_LIMIT) return;

@@ -21,6 +21,7 @@
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 
 const h = vi.hoisted(() => ({
+  account: null as string | null,
   write_key: null as CryptoKey | null,
   stored: null as Record<string, unknown> | null,
   get_calls: 0,
@@ -30,6 +31,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("./client", () => ({
   api_client: {
+    get_expected_user_id: () => h.account,
     get: vi.fn(async () => {
       h.get_calls++;
 
@@ -50,9 +52,12 @@ vi.mock("@/services/crypto/account_data_writer", () => ({
 
 import {
   convert_preferences_to_account_key,
+  prepare_preferences_payload,
+  DEFAULT_PREFERENCES,
   derive_preferences_key_raw,
 } from "./preferences";
 
+import { open_record, seal_record } from "@/services/crypto/preference_record";
 import { array_to_base64, base64_to_array } from "@/services/crypto/envelope";
 
 const IDENTITY_KEY = "identity-key-armored";
@@ -107,6 +112,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  h.account = null;
   h.write_key = write_key;
   h.stored = null;
   h.get_calls = 0;
@@ -115,6 +121,68 @@ beforeEach(() => {
 });
 
 describe("convert_preferences_to_account_key", () => {
+  it("uses a create-only version for registration before any reads", async () => {
+    h.account = crypto.randomUUID();
+    const payload = await prepare_preferences_payload(DEFAULT_PREFERENCES, vault, "register");
+
+    expect(payload?.expected_version).toBe(0);
+  });
+
+  it("keeps the Calendar record version during conversion and subsequent saves", async () => {
+    const account = crypto.randomUUID();
+
+    h.account = account;
+    const nonce = crypto.getRandomValues(new Uint8Array(12));
+    const ciphertext = await seal_record(
+      legacy_key,
+      nonce,
+      new TextEncoder().encode(PLAINTEXT),
+      account,
+      6,
+    );
+
+    h.stored = {
+      encrypted_preferences: array_to_base64(ciphertext),
+      preferences_nonce: array_to_base64(nonce),
+      preferences_version: 6,
+    };
+    h.put_response = { data: { success: true, preferences_version: 7 } };
+    expect(await convert_preferences_to_account_key(vault)).toBe("converted");
+    const saved = h.put_calls[0];
+
+    expect(saved.expected_version).toBe(6);
+    const reopened = await open_record(
+      [write_key],
+      base64_to_array(saved.preferences_nonce as string),
+      base64_to_array(saved.encrypted_preferences as string),
+      account,
+      7,
+    );
+
+    expect(new TextDecoder().decode(reopened)).toBe(PLAINTEXT);
+    const payload = await prepare_preferences_payload(
+      DEFAULT_PREFERENCES,
+      vault,
+    );
+
+    expect(payload?.expected_version).toBe(7);
+    await expect(
+      open_record(
+        [write_key],
+        base64_to_array(payload!.nonce),
+        base64_to_array(payload!.encrypted),
+        account,
+        8,
+      ),
+    ).resolves.toBeTruthy();
+    h.stored = {
+      ...(await seal(legacy_key, PLAINTEXT)),
+      preferences_version: 8,
+    };
+    expect(await convert_preferences_to_account_key(vault)).toBe("failed");
+    expect(h.put_calls).toHaveLength(1);
+  });
+
   it("does nothing without an account write key", async () => {
     h.write_key = null;
 

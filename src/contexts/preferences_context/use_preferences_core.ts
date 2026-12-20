@@ -196,6 +196,8 @@ export function use_preferences_core() {
   const latest_prefs_ref = useRef<UserPreferences | null>(null);
   const is_saving_ref = useRef(false);
   const beacon_payload_ref = useRef<{
+    account_id?: string;
+    expected_version?: number;
     encrypted: string;
     nonce: string;
     identity: string;
@@ -407,7 +409,7 @@ export function use_preferences_core() {
           !fallback_base_ref.current
         ) {
           beacon_payload_ref.current = payload
-            ? { encrypted: payload.encrypted, nonce: payload.nonce, identity }
+            ? { ...payload, identity }
             : null;
         }
       });
@@ -454,7 +456,7 @@ export function use_preferences_core() {
           !fallback_base_ref.current
         ) {
           beacon_payload_ref.current = payload
-            ? { encrypted: payload.encrypted, nonce: payload.nonce, identity }
+            ? { ...payload, identity }
             : null;
         }
       });
