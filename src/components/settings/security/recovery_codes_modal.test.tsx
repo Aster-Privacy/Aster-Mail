@@ -440,6 +440,41 @@ describe("RecoveryCodesModal", () => {
     );
   });
 
+  it("keeps the current codes when the new backup would not open", async () => {
+    vi.useRealTimers();
+    vi.stubEnv("VITE_REFUSE_UNGENERATED_RECOVERY_BACKUP", "1");
+
+    try {
+      mocked_get.mockImplementation(
+        async (url: string) =>
+          (url.includes("sync-format-readiness")
+            ? { data: { recovery_backup_v2_ready: false } }
+            : {
+                data: {
+                  salt: btoa("0123456789abcdef0123456789abcdef"),
+                  totp_required: false,
+                },
+              }) as never,
+      );
+      render_modal();
+
+      await submit_password("settings.recovery_codes_regenerate");
+      await wait_until(
+        () =>
+          mocked_save.mock.calls.length > 0 ||
+          (container.textContent ?? "").includes(
+            "settings.recovery_codes_save_failed",
+          ),
+      );
+
+      expect(mocked_save).not.toHaveBeenCalled();
+      expect(mocked_store_vault).not.toHaveBeenCalled();
+      expect(on_saved).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("generates codes whose shares and backup restore the vault", async () => {
     vi.useRealTimers();
     render_modal();
