@@ -80,6 +80,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   get_derived_encryption_key: () => new Uint8Array(32).fill(7),
   get_vault_from_memory: () => h.memory,
   get_vault_owner_id: () => `acct-${h.account}`,
+  on_vault_cleared: () => () => undefined,
   get_vault_account_epoch: () => 0,
   is_vault_owned_by: () => true,
   has_vault_in_memory_for: () => h.memory !== null,
