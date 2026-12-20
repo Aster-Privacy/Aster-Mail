@@ -49,9 +49,13 @@ import {
   revert_stat_deltas,
 } from "@/hooks/use_stat_helpers";
 import { batch_archive, batch_unarchive } from "@/services/api/archive";
+import { resolve_conversation_archive_ids } from "@/hooks/conversation_archive_ids";
 import { bulk_update_metadata_by_ids } from "@/services/crypto/mail_metadata";
 import { ignore_error } from "@/lib/ignore_error";
-import { archive_keeps_row } from "@/hooks/view_membership";
+import {
+  archive_keeps_row,
+  archive_source_folder,
+} from "@/hooks/view_membership";
 import {
   leave_source_folder_on_archive,
   return_to_source_folder_on_unarchive,
@@ -222,13 +226,21 @@ export function use_archive_snooze_actions({
     remove_index_ids(all_ids);
     note_flag_intents(all_ids, { is_archived: true });
 
-    const removed_thread_ids =
-      email.thread_token &&
-      trashes_whole_thread(email, preferences.conversation_grouping)
-        ? remove_thread_entries(email.thread_token)
-        : [];
+    const archives_thread =
+      !!email.thread_token &&
+      trashes_whole_thread(email, preferences.conversation_grouping);
+    const removed_thread_ids = archives_thread
+      ? remove_thread_entries(email.thread_token!)
+      : [];
 
-    const archive_ids = [...all_ids];
+    const archive_ids =
+      archives_thread && !archive_source_folder(current_view)
+        ? await resolve_conversation_archive_ids(
+            email,
+            all_ids,
+            removed_thread_ids,
+          )
+        : [...all_ids];
 
     note_flag_intents(archive_ids, { is_archived: true });
     apply_stat_deltas(deltas);

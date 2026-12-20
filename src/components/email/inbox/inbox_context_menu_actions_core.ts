@@ -51,7 +51,10 @@ import {
   note_conversation_read_intent,
 } from "@/hooks/mark_conversation_read";
 import { remove_email_from_view_cache } from "@/hooks/email_list_cache";
-import { archive_keeps_row } from "@/hooks/view_membership";
+import {
+  archive_keeps_row,
+  archive_source_folder,
+} from "@/hooks/view_membership";
 import {
   leave_source_folder_on_archive,
   return_to_source_folder_on_unarchive,
@@ -78,6 +81,7 @@ import {
   bulk_update_metadata_by_ids,
 } from "@/services/crypto/mail_metadata";
 import { batch_archive, batch_unarchive } from "@/services/api/archive";
+import { resolve_conversation_archive_ids } from "@/hooks/conversation_archive_ids";
 import {
   begin_read_change,
   clear_flag_intents,
@@ -304,44 +308,56 @@ export function build_core_context_menu_actions(
     else remove_email(email.id);
     apply_stat_deltas(deltas);
 
-    const archived_thread_ids =
-      email.thread_token &&
-      trashes_whole_thread(email, preferences.conversation_grouping)
-        ? remove_thread_entries(email.thread_token)
-        : [];
-    const archived_index_ids = Array.from(
-      new Set([...all_ids, ...archived_thread_ids]),
-    );
+    const archives_thread =
+      !!email.thread_token &&
+      trashes_whole_thread(email, preferences.conversation_grouping);
+    const archived_thread_ids = archives_thread
+      ? remove_thread_entries(email.thread_token!)
+      : [];
 
     remove_index_ids(all_ids);
+    note_flag_intents(all_ids, { is_archived: true });
 
-    const result = await batch_archive({ ids: all_ids, tier: "hot" });
+    const archive_ids =
+      archives_thread && !archive_source_folder(current_view)
+        ? await resolve_conversation_archive_ids(
+            email,
+            all_ids,
+            archived_thread_ids,
+          )
+        : all_ids;
+    const archived_index_ids = Array.from(
+      new Set([...archive_ids, ...archived_thread_ids]),
+    );
+
+    const result = await batch_archive({ ids: archive_ids, tier: "hot" });
 
     if (result.data?.success) {
-      await leave_source_folder_on_archive(all_ids, current_view);
-      await bulk_update_metadata_by_ids(all_ids, { is_archived: true }).catch(
-        (caught) =>
-          ignore_error(
-            "components/email/inbox/inbox_context_menu_actions_core:handle_archive",
-            caught,
-          ),
+      await leave_source_folder_on_archive(archive_ids, current_view);
+      await bulk_update_metadata_by_ids(archive_ids, {
+        is_archived: true,
+      }).catch((caught) =>
+        ignore_error(
+          "components/email/inbox/inbox_context_menu_actions_core:handle_archive",
+          caught,
+        ),
       );
-      for (const eid of all_ids) {
+      for (const eid of archive_ids) {
         emit_mail_item_updated({ id: eid, is_archived: true });
       }
       invalidate_mail_stats();
       show_action_toast({
         message: t("common.conversation_archived"),
         action_type: "archive",
-        email_ids: all_ids,
+        email_ids: archive_ids,
         on_undo: async () => {
-          const undo_result = await batch_unarchive({ ids: all_ids });
+          const undo_result = await batch_unarchive({ ids: archive_ids });
 
           if (undo_result.error || !undo_result.data?.success) {
             throw new Error("undo archive failed");
           }
-          await return_to_source_folder_on_unarchive(all_ids, current_view);
-          await bulk_update_metadata_by_ids(all_ids, {
+          await return_to_source_folder_on_unarchive(archive_ids, current_view);
+          await bulk_update_metadata_by_ids(archive_ids, {
             is_archived: false,
           }).catch((caught) =>
             ignore_error(
@@ -351,7 +367,7 @@ export function build_core_context_menu_actions(
           );
           revert_stat_deltas(deltas);
           reindex_ids(archived_index_ids);
-          for (const eid of all_ids) {
+          for (const eid of archive_ids) {
             emit_mail_item_updated({ id: eid, is_archived: false });
           }
           window.dispatchEvent(new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH));

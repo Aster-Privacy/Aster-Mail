@@ -190,6 +190,63 @@ describe("confirm_single_archive undo scope", () => {
     expect(archive_api.batch_unarchive.mock.calls[0][0].ids).toEqual(["m_new"]);
   });
 
+  it("archives only the row when grouping is off", async () => {
+    mount(
+      {
+        id: "m_new",
+        thread_token: "thread-1",
+        thread_message_count: 2,
+        item_type: "received",
+        is_read: true,
+      } as unknown as InboxEmail,
+      false,
+    );
+
+    await archive_then_undo();
+
+    expect(mail_api.get_thread_messages).not.toHaveBeenCalled();
+    expect(archive_api.batch_archive.mock.calls[0][0].ids).toEqual(["m_new"]);
+  });
+
+  it("archives and restores an older inbox message the row does not list", async () => {
+    mail_api.get_thread_messages.mockResolvedValueOnce({
+      data: {
+        messages: [
+          {
+            id: "m_old",
+            item_type: "received",
+            is_trashed: false,
+            metadata: { is_archived: false },
+          },
+          {
+            id: "m_new",
+            item_type: "received",
+            is_trashed: false,
+            metadata: { is_archived: false },
+          },
+        ],
+      },
+    } as unknown as Awaited<ReturnType<typeof mail_api.get_thread_messages>>);
+    mount({
+      id: "m_new",
+      thread_token: "thread-1",
+      thread_message_count: 2,
+      item_type: "received",
+      is_read: true,
+    } as unknown as InboxEmail);
+
+    await archive_then_undo();
+
+    expect(archive_api.batch_archive.mock.calls[0][0].ids).toEqual([
+      "m_new",
+      "m_old",
+    ]);
+    expect(archive_api.batch_unarchive.mock.calls[0][0].ids).toEqual([
+      "m_new",
+      "m_old",
+    ]);
+  });
+
   it("archives and restores every message the grouped row holds", async () => {
     mount({
       id: "m_new",
