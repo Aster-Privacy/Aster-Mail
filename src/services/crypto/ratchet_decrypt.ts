@@ -441,8 +441,12 @@ async function is_first_contact(
 
 async function is_weak_bootstrap_session(
   conversation_id: string,
+  opened_in?: number,
 ): Promise<boolean> {
   const ratchet = await load_ratchet_state(conversation_id).catch(() => null);
+
+  if (opened_in !== undefined && ratchet?.get_created_at() !== opened_in)
+    return true;
 
   return ratchet?.is_weak_bootstrap() ?? false;
 }
@@ -559,7 +563,10 @@ async function settle_cached_plaintext(
     if (
       continuity === "known" &&
       judged_key &&
-      !(await is_weak_bootstrap_session(binding.conversation_id)) &&
+      !(await is_weak_bootstrap_session(
+        binding.conversation_id,
+        opening?.weak_session,
+      )) &&
       !(await is_first_contact_unconfirmed(
         sender_email.trim().toLowerCase(),
         judged_key,
@@ -790,6 +797,9 @@ async function attempt_ratchet_decrypt(
         account_unbound: decrypted.account_unbound,
         sent_at: opened_at,
         server_sent_at,
+        ...(decrypted.weak_bootstrap
+          ? { weak_session: decrypted.session_created_at }
+          : {}),
       };
 
       if (downgraded) {

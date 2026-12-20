@@ -37,6 +37,7 @@ vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
 const h = vi.hoisted(() => ({
   vault: null as unknown,
   bundle: null as unknown,
+  history: null as unknown,
   store: new Map<string, unknown>(),
   cache: new Map<
     string,
@@ -210,11 +211,13 @@ vi.mock("@/services/crypto/delivery_log_sync", async (import_original) => ({
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
-    get: vi.fn(async (url: string) =>
-      url.includes("prekey-bundle")
+    get: vi.fn(async (url: string) => {
+      if (url.includes("/history") && h.history) return { data: h.history };
+
+      return url.includes("prekey-bundle")
         ? { data: h.bundle }
-        : { code: "NOT_FOUND" },
-    ),
+        : { code: "NOT_FOUND" };
+    }),
     put: vi.fn(async () => ({ data: { state_version: 1 } })),
     post: vi.fn(async () => ({ data: { state_version: 1 } })),
     delete: vi.fn(async () => ({})),
@@ -233,8 +236,12 @@ import {
   parse_ratchet_envelope,
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
-import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
+import {
+  check_and_pin_identity,
+  trust_recipient_keys,
+} from "@/services/crypto/ratchet_identity_pin";
 import { clear_prekey_consumed_memory } from "@/services/crypto/prekey_consumed_log";
+import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
 import {
   DELIVERY_LOG_LOCAL_LIMIT,
@@ -255,6 +262,7 @@ import {
   is_repeated_delivery,
   is_trusted_ratchet_plaintext,
   is_unauthenticated_plaintext,
+  is_unconfirmed_sender_plaintext,
   mark_unauthenticated_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
 import { set_trust_own_addresses } from "@/lib/sender_trust_store";
@@ -263,6 +271,11 @@ import { derive_key_commitment } from "@/services/crypto/ratchet_key_commitment"
 import { seal_unbound_recovery_lane } from "@/services/crypto/ratchet_recovery_lane";
 import { derive_conversation_id } from "@/services/crypto/ratchet_conversation";
 import { array_to_base64 } from "@/services/crypto/base64";
+import { DoubleRatchet } from "@/services/crypto/double_ratchet";
+import {
+  load_ratchet_state,
+  save_ratchet_state,
+} from "@/services/crypto/ratchet_state_store";
 
 const SENDER = "sender@astermail.org";
 const RECIPIENT = "recipient@astermail.org";
@@ -311,7 +324,11 @@ async function seal(
   );
 }
 
-async function mailbox(bodies: string[], addresses: string[] = [RECIPIENT]) {
+async function mailbox(
+  bodies: string[],
+  addresses: string[] = [RECIPIENT],
+  offer: Record<string, unknown> = {},
+) {
   const sender_vault = make_vault((await generate_ratchet_keys())!);
   const receiver_vault = make_vault((await generate_ratchet_keys())!);
 
@@ -322,6 +339,7 @@ async function mailbox(bodies: string[], addresses: string[] = [RECIPIENT]) {
     one_time_prekey: null,
     pq_prekey: null,
     pq_kem_public_key: receiver_vault.ratchet_pq_identity_public,
+    ...offer,
   };
 
   const envelopes: string[] = [];
@@ -464,6 +482,7 @@ describe("repeated deliveries of one message", () => {
     h.cache.clear();
     h.cache_on = false;
     h.real_cache = false;
+    h.history = null;
     h.sender_key_override = null;
     h.queued = [];
     h.queued_seen = new Set();
@@ -1587,5 +1606,89 @@ describe("repeated deliveries of one message", () => {
     expect(is_unauthenticated_plaintext(text, "item-1")).toBe(true);
     expect(is_end_to_end_ratchet_plaintext(text!, "item-1")).toBe(false);
     expect(get_message_sender_identity("item-1")).toBe("unverified");
+  });
+});
+
+describe("the unconfirmed mark on a cached weak opening", () => {
+  beforeEach(() => {
+    h.vault = null;
+    h.bundle = null;
+    h.store.clear();
+    h.cache.clear();
+    h.cache_on = false;
+    h.real_cache = true;
+    h.history = null;
+    h.sender_key_override = null;
+    h.escrow = null;
+    h.escrow_verified = null;
+    localStorage.clear();
+    clear_prekey_consumed_memory();
+    clear_ratchet_verification_status();
+    reset_contact_entry_state();
+    set_trust_own_addresses([]);
+  });
+
+  async function reopen_after(change: (created_at: number) => number) {
+    const { envelopes, receiver_vault, sender_vault } = await mailbox(
+      ["weak note"],
+      [RECIPIENT],
+      { pq_kem_public_key: null },
+    );
+    const first = await open(envelopes[0], receiver_vault, "item-0");
+
+    expect(first).toBe("weak note");
+    expect(is_unconfirmed_sender_plaintext(first!, "item-0")).toBe(true);
+
+    const conversation = await derive_conversation_id(RECIPIENT, SENDER);
+    const session = (await load_ratchet_state(conversation))!;
+    const saved = await session.serialize();
+
+    expect(saved.state.weak_bootstrap).toBe(true);
+    saved.state.peer_answered = true;
+    saved.state.created_at = change(saved.state.created_at);
+    await save_ratchet_state(DoubleRatchet.deserialize(saved));
+    h.bundle = {
+      kem_identity_key: sender_vault.ratchet_identity_public,
+      signed_prekey: sender_vault.ratchet_signed_prekey_public,
+      signed_prekey_signature: "",
+      one_time_prekey: null,
+      pq_prekey: null,
+      pq_kem_public_key: sender_vault.ratchet_pq_identity_public,
+    };
+    h.history = {
+      user_id: "sender",
+      entries: [
+        {
+          kem_identity_key: sender_vault.ratchet_identity_public,
+          first_published_at: "2026-09-04T00:00:00Z",
+          last_published_at: "2026-09-04T00:00:00Z",
+        },
+      ],
+      history_complete: true,
+    };
+    clear_sender_identity_authentication_cache();
+    await trust_recipient_keys(
+      SENDER,
+      sender_vault.ratchet_identity_public!,
+      null,
+      null,
+      false,
+      true,
+    );
+    clear_ratchet_verification_status();
+
+    const again = await open(envelopes[0], receiver_vault, "item-0");
+
+    expect(again).toBe("weak note");
+
+    return is_unconfirmed_sender_plaintext(again!, "item-0");
+  }
+
+  it("clears once the session that opened the message is answered", async () => {
+    expect(await reopen_after((created_at) => created_at)).toBe(false);
+  });
+
+  it("stays when another session has replaced the one that opened it", async () => {
+    expect(await reopen_after((created_at) => created_at + 1)).toBe(true);
   });
 });

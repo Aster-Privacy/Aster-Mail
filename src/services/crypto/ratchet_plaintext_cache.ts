@@ -69,6 +69,7 @@ interface CachedPlaintext {
   first_seen?: number;
   claimed?: boolean;
   undecided?: boolean;
+  weak_session?: number;
 }
 
 export interface CachedOpening {
@@ -77,6 +78,7 @@ export interface CachedOpening {
   sent_at?: number;
   server_sent_at?: number;
   undecided?: boolean;
+  weak_session?: number;
 }
 
 export interface CachedOpeningState {
@@ -85,6 +87,7 @@ export interface CachedOpeningState {
   sent_at: number | undefined;
   server_sent_at: number | undefined;
   undecided?: boolean;
+  weak_session?: number;
 }
 
 function valid_sent_at(value: unknown): number | undefined {
@@ -102,6 +105,9 @@ function opening_fields(opening: CachedOpening): CachedOpening {
     ...(opening.downgraded ? { downgraded: true } : {}),
     ...(opening.account_unbound ? { account_unbound: true } : {}),
     ...(opening.undecided ? { undecided: true } : {}),
+    ...(opening.weak_session !== undefined
+      ? { weak_session: opening.weak_session }
+      : {}),
     ...(sent_at !== undefined ? { sent_at } : {}),
     ...(server_sent_at !== undefined ? { server_sent_at } : {}),
   };
@@ -543,6 +549,7 @@ function next_written_entry(
         ...(opening.undecided || heir.undecided === true
           ? { undecided: true }
           : {}),
+        weak_session: heir.weak_session ?? opening.weak_session,
         ...(valid_sent_at(heir.sent_at) !== undefined
           ? { sent_at: heir.sent_at, server_sent_at: heir.server_sent_at }
           : {
@@ -663,6 +670,9 @@ export async function read_cached_opening(
       downgraded: found.entry.downgraded === true,
       account_unbound: found.entry.account_unbound === true,
       ...(found.entry.undecided === true ? { undecided: true } : {}),
+      ...(found.entry.weak_session !== undefined
+        ? { weak_session: found.entry.weak_session }
+        : {}),
       sent_at,
       server_sent_at:
         sent_at !== undefined
