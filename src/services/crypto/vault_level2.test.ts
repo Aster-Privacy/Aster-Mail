@@ -277,7 +277,7 @@ describe("write_vault_at_level", () => {
     );
   });
 
-  it("falls back to 310k without the field on a refusal", async () => {
+  it("keeps the chosen work factor on a refusal", async () => {
     mark_level2_admitted();
     const seal = vi.fn(async (iterations: number) => ({
       encrypted_vault: `v${iterations}`,
@@ -297,13 +297,12 @@ describe("write_vault_at_level", () => {
       send,
     );
 
-    expect(result.iterations).toBe(VAULT_KDF_ITERATIONS_LEGACY);
-    expect(result.sealed.encrypted_vault).toBe("v310000");
-    expect(send).toHaveBeenLastCalledWith(
-      { encrypted_vault: "v310000", vault_nonce: "n" },
-      {},
-    );
-    expect(get_level2_admission()).toBe("refused");
+    expect(result.iterations).toBe(VAULT_KDF_ITERATIONS_LEVEL2);
+    expect(result.sealed.encrypted_vault).toBe("v600000");
+    expect(result.response).toMatchObject({ status: 409 });
+    expect(seal).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(get_level2_admission()).toBe("admitted");
   });
 
   it("does not retry other conflicts", async () => {

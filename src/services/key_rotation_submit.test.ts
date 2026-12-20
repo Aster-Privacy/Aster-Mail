@@ -157,7 +157,7 @@ describe("submit_identity_rotation", () => {
     );
   });
 
-  it("falls back to 310k once when the server refuses level 2", async () => {
+  it("stops rotation when the server refuses level 2", async () => {
     mark_level2_admitted();
     mocks.fetch_latest_vault.mockResolvedValue(snapshot());
     mocks.rotate_identity_key
@@ -171,13 +171,9 @@ describe("submit_identity_rotation", () => {
 
     const result = await submit_identity_rotation(FIELDS, NEW_VAULT, "pw");
 
-    expect(result.ok).toBe(true);
-    expect(mocks.rotate_identity_key).toHaveBeenCalledTimes(2);
-    const retried = mocks.rotate_identity_key.mock.calls[1][0];
-
-    expect(retried.vault_kdf_iterations).toBe(VAULT_KDF_ITERATIONS_LEGACY);
-    expect(retried.encrypted_vault).toBe("sealed-310000");
-    expect(retried.expected_vault_sha256).toBe("c2hhLW9mLXN0b3JlZA==");
+    expect(result.ok).toBe(false);
+    expect(mocks.rotate_identity_key).toHaveBeenCalledTimes(1);
+    expect(mocks.rotate_identity_key.mock.calls[0][0].encrypted_vault).toBe("sealed-600000");
   });
 
   it("fails cleanly on VAULT_CHANGED without retrying or recording the write", async () => {
