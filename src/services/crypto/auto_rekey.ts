@@ -122,6 +122,8 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
   if (!owner) return false;
 
   const vault = get_vault_from_memory();
+  const still_current = () =>
+    get_vault_owner_id() === owner && get_vault_from_memory() === vault;
   const new_raw = await load_storage_write_key_bytes();
 
   const old_keks = without_retired_keks(vault?.legacy_keks).filter(
@@ -171,7 +173,7 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
     zero_uint8_array(new_raw);
   }
 
-  if (get_vault_owner_id() !== owner || get_vault_from_memory() !== vault) return false;
+  if (!still_current()) return false;
   rekey_attempted = true;
 
   const re_encrypted_aliases: {
@@ -187,8 +189,10 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
   let found_stale = false;
 
   outer_aliases: while (true) {
+    if (!still_current()) return false;
     const response = await list_aliases({ limit: 100, offset });
 
+    if (!still_current()) return false;
     if (response.error || !response.data) break;
 
     for (const alias of response.data.aliases) {
@@ -268,12 +272,14 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
   let cursor: string | undefined;
 
   outer_contacts: while (true) {
+    if (!still_current()) return false;
     const params: { limit: number; cursor?: string } = { limit: 100 };
 
     if (cursor) params.cursor = cursor;
 
     const response = await list_contacts(params);
 
+    if (!still_current()) return false;
     if (response.error || !response.data) break;
 
     for (const contact of response.data.items) {
@@ -320,11 +326,11 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
   }
 
   if (re_encrypted_aliases.length === 0 && re_encrypted_contacts.length === 0) return false;
-  if (!found_stale || get_vault_owner_id() !== owner || get_vault_from_memory() !== vault) return false;
+  if (!found_stale || !still_current()) return false;
 
   const result = await rekey_user_data({ re_encrypted_aliases, re_encrypted_contacts });
 
-  return !!result.data && !result.error;
+  return still_current() && !!result.data && !result.error;
 }
 
 export function reset_rekey_flag(): void {

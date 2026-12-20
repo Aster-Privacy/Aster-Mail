@@ -487,6 +487,51 @@ describe("rows moved from an older key on unlock", () => {
     return () => { vi.unstubAllEnvs(); };
   });
 
+  it("stops before fetching contacts after an account switch", async () => {
+    vi.resetModules();
+    const aliases = await import("@/services/api/aliases");
+    const contacts = await import("@/services/api/contacts");
+    const { auto_rekey_if_needed } = await import("./auto_rekey");
+    const list = vi.spyOn(contacts, "list_contacts");
+    const first = vi
+      .spyOn(aliases, "list_aliases")
+      .mockImplementationOnce(async () => {
+        h.account += 1;
+
+        return { data: { aliases: [], total: 0 } } as never;
+      });
+
+    try {
+      expect(await auto_rekey_if_needed()).toBe(false);
+      expect(first).toHaveBeenCalledOnce();
+      expect(list).not.toHaveBeenCalled();
+    } finally {
+      first.mockRestore();
+      list.mockRestore();
+    }
+  });
+
+  it("ignores a save completion after leaving the account", async () => {
+    h.aliases = [await older_alias("mine", "kim", true)];
+    vi.resetModules();
+    const auth = await import("@/services/api/auth");
+    const { auto_rekey_if_needed } = await import("./auto_rekey");
+    const save = vi
+      .spyOn(auth, "rekey_user_data")
+      .mockImplementationOnce(async () => {
+        h.account += 1;
+
+        return { data: { success: true } } as never;
+      });
+
+    try {
+      expect(await auto_rekey_if_needed()).toBe(false);
+      expect(save).toHaveBeenCalledOnce();
+    } finally {
+      save.mockRestore();
+    }
+  });
+
   it("does not count a moved row this device never held as own", async () => {
     h.aliases = [await older_alias("planted", "ceo", false)];
 
