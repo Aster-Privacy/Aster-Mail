@@ -22,14 +22,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
+  epoch: 0,
   get_responses: new Map<string, unknown>(),
   posts: [] as { url: string; body: Record<string, unknown> }[],
   patches: [] as { url: string; body: Record<string, unknown> }[],
   puts: [] as { url: string; body: Record<string, unknown> }[],
 }));
 
+vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_account_epoch: () => h.epoch,
+}));
+
 vi.mock("@/services/api/client", () => ({
   api_client: {
+    delete: vi.fn(async () => ({
+      data: { success: true, unblocked_count: 1 },
+    })),
     get: vi.fn(async (url: string) => ({ data: h.get_responses.get(url) })),
     post: vi.fn(async (url: string, body: Record<string, unknown>) => {
       h.posts.push({ url, body });
@@ -94,7 +102,9 @@ vi.mock("@/services/crypto/storage_write_key", async () => {
 });
 
 import {
+  BLOCKED_SENDERS_CHANGED_EVENT,
   block_sender,
+  bulk_unblock_senders_by_tokens,
   encrypt_block_data,
   get_default_block_mode,
   heal_blocked_senders,
@@ -105,19 +115,123 @@ import {
   set_blocked_sender_mode,
   set_default_block_mode,
   stricter_block_mode,
+  unblock_sender,
 } from "@/services/api/blocked_senders";
+import { api_client } from "@/services/api/client";
 import { sha256_hex } from "@/services/blocking/block_target";
+import { get_storage_write_crypto_key } from "@/services/crypto/storage_write_key";
 
 const LIST_URL = "/contacts/v1/blocked_senders";
 const PREFS_URL = "/contacts/v1/blocked_senders/preferences";
 
 beforeEach(() => {
+  vi.clearAllMocks();
+  h.epoch = 0;
   h.get_responses.clear();
   h.posts.length = 0;
   h.patches.length = 0;
   h.puts.length = 0;
   reset_blocked_sender_heal_state();
   reset_default_block_mode_cache();
+});
+
+describe("profile changes", () => {
+  it("stops a block while waiting for the sender encryption key", async () => {
+    const key = await get_storage_write_crypto_key();
+    let resume!: () => void;
+    const waiting = new Promise<void>((resolve) => {
+      resume = resolve;
+    });
+
+    vi.mocked(get_storage_write_crypto_key)
+      .mockClear()
+      .mockImplementationOnce(async () => {
+        await waiting;
+
+        return key;
+      });
+
+    const pending = block_sender("news@shop.example", undefined, "spam");
+
+    await vi.waitFor(() =>
+      expect(get_storage_write_crypto_key).toHaveBeenCalled(),
+    );
+    h.epoch++;
+    resume();
+
+    const result = await pending;
+
+    expect(h.posts).toHaveLength(0);
+    expect(result.error).toBeTruthy();
+  });
+
+  it("ignores a late block response without notifying the new profile", async () => {
+    const changed = vi.fn();
+
+    window.addEventListener(BLOCKED_SENDERS_CHANGED_EVENT, changed);
+    try {
+      vi.mocked(api_client.post).mockImplementationOnce(async () => {
+        h.epoch++;
+
+        return { data: { mode: "spam" } };
+      });
+      const result = await block_sender("news@shop.example", undefined, "spam");
+
+      expect(changed).not.toHaveBeenCalled();
+      expect(result.error).toBeTruthy();
+    } finally {
+      window.removeEventListener(BLOCKED_SENDERS_CHANGED_EVENT, changed);
+    }
+  });
+
+  it("keeps the saved default with the original profile", async () => {
+    await set_default_block_mode("spam");
+    h.epoch++;
+    expect(await get_default_block_mode()).toBe("block");
+  });
+
+  it("discards late preference reads and writes", async () => {
+    h.get_responses.set(PREFS_URL, { default_mode: "spam" });
+    const read = get_default_block_mode();
+
+    h.epoch++;
+    expect(await read).toBe("block");
+    h.get_responses.clear();
+    expect(await get_default_block_mode()).toBe("block");
+    const write = set_default_block_mode("spam");
+
+    h.epoch++;
+    expect((await write).error).toBeTruthy();
+    expect(await get_default_block_mode()).toBe("block");
+  });
+
+  it("stops a pending repair without suppressing the next profile's repair", async () => {
+    const candidates = [
+      { sender_token: "test", email: "news@shop.example", is_domain: false },
+    ];
+    const pending = heal_blocked_senders(candidates);
+
+    h.epoch++;
+    expect(await pending).toBe(0);
+    expect(h.patches).toHaveLength(0);
+    expect(await heal_blocked_senders(candidates)).toBe(1);
+    h.epoch++;
+    expect(await heal_blocked_senders(candidates)).toBe(1);
+  });
+
+  it("stops an unblock during lookup and between batches", async () => {
+    const pending = unblock_sender("news@shop.example");
+
+    h.epoch++;
+    expect((await pending).error).toBeTruthy();
+    expect(api_client.delete).not.toHaveBeenCalled();
+    const tokens = Array.from({ length: 101 }, (_, i) => String(i));
+    const batch = bulk_unblock_senders_by_tokens(tokens);
+
+    h.epoch++;
+    expect((await batch).error).toBeTruthy();
+    expect(api_client.delete).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("parse_block_mode", () => {
@@ -168,7 +282,11 @@ describe("block_sender", () => {
   });
 
   it("refuses Aster system senders", async () => {
-    const result = await block_sender("support@astermail.org", undefined, "block");
+    const result = await block_sender(
+      "support@astermail.org",
+      undefined,
+      "block",
+    );
 
     expect(result.error).toBeTruthy();
     expect(h.posts).toHaveLength(0);
