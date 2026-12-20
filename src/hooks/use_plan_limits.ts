@@ -39,21 +39,46 @@ let cache_timestamp = 0;
 const CACHE_TTL = 60_000;
 const FAILED_LOAD_RETRY_DELAYS_MS = [15_000, 45_000, 120_000];
 
-let limits_request_in_flight: Promise<PlanLimitsResponse | null> | null = null;
+let generation = 0;
+let pending: {
+  owner: string | null;
+  request: Promise<PlanLimitsResponse | null>;
+} | null = null;
+
+function active_owner(): string | null {
+  return api_client.get_expected_user_id?.() ?? null;
+}
+
+function current_limits(): PlanLimitsResponse | null {
+  return cached_account_id === active_owner() ? cached_limits : null;
+}
 
 const PLAN_HINT_KEY = "astermail_plan_hint_v1";
 
 function read_plan_hint(): string | null {
   try {
-    return localStorage.getItem(PLAN_HINT_KEY);
+    const owner = active_owner();
+
+    if (!owner) return null;
+    const raw = localStorage.getItem(PLAN_HINT_KEY);
+
+    if (!raw) return null;
+    const hint = JSON.parse(raw);
+
+    return hint?.owner === owner && typeof hint.code === "string"
+      ? hint.code
+      : null;
   } catch {
     return null;
   }
 }
 
-function write_plan_hint(plan_code: string): void {
+function write_plan_hint(owner: string, plan_code: string): void {
   try {
-    localStorage.setItem(PLAN_HINT_KEY, plan_code);
+    localStorage.setItem(
+      PLAN_HINT_KEY,
+      JSON.stringify({ owner, code: plan_code }),
+    );
   } catch {
     return;
   }
@@ -67,11 +92,16 @@ function forget_plan_hint(): void {
   }
 }
 
-async function request_plan_limits(): Promise<PlanLimitsResponse | null> {
-  if (limits_request_in_flight) return limits_request_in_flight;
+function request_plan_limits(
+  owner: string | null,
+): Promise<PlanLimitsResponse | null> {
+  if (pending?.owner === owner) return pending.request;
 
-  limits_request_in_flight = (async () => {
+  const epoch = generation;
+  const request = (async () => {
     for (let attempt = 0; attempt < 3; attempt += 1) {
+      if (epoch !== generation || (active_owner() && owner !== active_owner()))
+        return null;
       const response = await get_plan_limits();
 
       if (response.data) return response.data;
@@ -85,21 +115,25 @@ async function request_plan_limits(): Promise<PlanLimitsResponse | null> {
 
     return null;
   })().finally(() => {
-    limits_request_in_flight = null;
+    if (pending?.request === request) pending = null;
   });
 
-  return limits_request_in_flight;
+  pending = { owner, request };
+
+  return request;
 }
 
 export function get_cached_plan_code(): string | null {
-  return cached_limits?.plan_code ?? read_plan_hint();
+  return current_limits()?.plan_code ?? read_plan_hint();
 }
 
 export function is_cached_feature_unlocked(feature_key: string): boolean {
-  return !resolve_feature_locked(cached_limits, feature_key);
+  return !resolve_feature_locked(current_limits(), feature_key);
 }
 
 export function clear_plan_limits_cache(): void {
+  generation += 1;
+  pending = null;
   cached_limits = null;
   cached_account_id = null;
   cache_timestamp = 0;
@@ -121,12 +155,12 @@ export function resolve_feature_locked(
 
 export function use_plan_limits() {
   const [limits, set_limits] = useState<PlanLimitsResponse | null>(
-    cached_limits,
+    current_limits,
   );
   const [plan_hint, set_plan_hint] = useState<string | null>(
-    cached_limits?.plan_code ?? read_plan_hint(),
+    current_limits()?.plan_code ?? read_plan_hint(),
   );
-  const [is_loading, set_is_loading] = useState(!cached_limits);
+  const [is_loading, set_is_loading] = useState(() => !current_limits());
   const [load_failed, set_load_failed] = useState(false);
   const failed_retry_count_ref = useRef(0);
   const failed_retry_timer_ref = useRef<number | null>(null);
@@ -138,6 +172,7 @@ export function use_plan_limits() {
       return;
     }
 
+    const epoch = generation;
     const now = Date.now();
 
     await repair_stale_plan_flags().catch((caught) =>
@@ -145,6 +180,11 @@ export function use_plan_limits() {
     );
 
     const account_id = await get_current_account_id();
+    const stale = () =>
+      epoch !== generation ||
+      (active_owner() !== null && active_owner() !== account_id);
+
+    if (stale()) return;
 
     if (
       !force &&
@@ -160,12 +200,15 @@ export function use_plan_limits() {
 
     if (cached_account_id !== account_id) {
       set_limits(null);
+      set_plan_hint(read_plan_hint());
     }
 
     set_is_loading(true);
 
     try {
-      const data = await request_plan_limits();
+      const data = await request_plan_limits(account_id);
+
+      if (stale()) return;
 
       if (!data) {
         set_load_failed(true);
@@ -190,14 +233,14 @@ export function use_plan_limits() {
       failed_retry_count_ref.current = 0;
       set_load_failed(false);
 
-      if ((await get_current_account_id()) !== account_id) return;
+      if ((await get_current_account_id()) !== account_id || stale()) return;
 
       cached_limits = data;
       cached_account_id = account_id;
       cache_timestamp = Date.now();
       set_limits(data);
       set_plan_hint(data.plan_code);
-      write_plan_hint(data.plan_code);
+      if (account_id) write_plan_hint(account_id, data.plan_code);
 
       refresh_attachment_limits(force).catch((caught) =>
         ignore_error("hooks/use_plan_limits:refresh_attachment_limits", caught),
@@ -210,7 +253,7 @@ export function use_plan_limits() {
         );
       }
     } finally {
-      set_is_loading(false);
+      if (!stale()) set_is_loading(false);
     }
   }, []);
 

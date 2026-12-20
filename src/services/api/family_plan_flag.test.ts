@@ -30,6 +30,7 @@ import { api_client } from "./client";
 vi.mock("./client", () => ({
   api_client: {
     get: vi.fn(),
+    get_expected_user_id: () => "a",
   },
 }));
 
@@ -172,7 +173,10 @@ describe("prefetch_family_group", () => {
   it.each(["duo", "family", "family_duo", "family_full"])(
     "prefetches for the %s plan",
     (plan_code) => {
-      localStorage.setItem("astermail_plan_hint_v1", plan_code);
+      localStorage.setItem(
+        "astermail_plan_hint_v1",
+        JSON.stringify({ owner: "a", code: plan_code }),
+      );
       mocked_get.mockResolvedValue({ data: family_group_payload });
 
       prefetch_family_group();
@@ -184,7 +188,10 @@ describe("prefetch_family_group", () => {
   );
 
   it("skips plans without a family group", () => {
-    localStorage.setItem("astermail_plan_hint_v1", "supernova");
+    localStorage.setItem(
+      "astermail_plan_hint_v1",
+      JSON.stringify({ owner: "a", code: "supernova" }),
+    );
 
     prefetch_family_group();
 
