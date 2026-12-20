@@ -284,6 +284,8 @@ export function use_auth_provider_state() {
       if (switch_in_flight.current) return;
       switch_in_flight.current = true;
       session_expired_muted_until.current = Date.now() + 30000;
+      let changing_account = false;
+      let redirecting = false;
       let end_account_transition = (): void => {};
 
       try {
@@ -301,6 +303,9 @@ export function use_auth_provider_state() {
         if (target.id === state.current_account_id) return;
 
         const previous_account_id = state.current_account_id;
+
+        changing_account = true;
+        set_state((prev) => ({ ...prev, is_loading: true }));
         const target_kind = await get_account_kind(target.id);
 
         let stored_passphrase: string | null = null;
@@ -397,6 +402,7 @@ export function use_auth_provider_state() {
               result.vault_nonce,
             );
             hard_redirect(take_post_switch_path() ?? "/");
+            redirecting = true;
 
             return;
           } catch (e) {
@@ -486,6 +492,7 @@ export function use_auth_provider_state() {
               ).catch(safe_log_error);
             }
             hard_redirect(take_post_switch_path() ?? "/");
+            redirecting = true;
 
             return;
           }
@@ -502,6 +509,13 @@ export function use_auth_provider_state() {
         begin_account_reauth(target, previous_account_id);
       } finally {
         end_account_transition();
+        if (changing_account && !redirecting) {
+          set_state((prev) =>
+            prev.current_account_id === state.current_account_id
+              ? { ...prev, is_loading: false }
+              : prev,
+          );
+        }
         switch_in_flight.current = false;
         session_expired_muted_until.current = Date.now() + 5000;
       }
@@ -512,6 +526,7 @@ export function use_auth_provider_state() {
       state.current_account_id,
       set_is_adding_account,
       begin_account_reauth,
+      set_state,
       login,
       t,
     ],

@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 
 import { use_auth } from "@/contexts/auth_context";
@@ -32,8 +32,12 @@ function dispatch_app_ready() {
 }
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { is_authenticated, is_loading, is_completing_registration } =
-    use_auth();
+  const {
+    current_account_id,
+    is_authenticated,
+    is_loading,
+    is_completing_registration,
+  } = use_auth();
   const { is_loading: preferences_loading } = use_preferences();
   const location = useLocation();
   const dispatched = useRef(false);
@@ -82,5 +86,5 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     return <Navigate replace to={SUSPENDED_PATH} />;
   }
 
-  return <>{children}</>;
+  return <Fragment key={current_account_id}>{children}</Fragment>;
 }
