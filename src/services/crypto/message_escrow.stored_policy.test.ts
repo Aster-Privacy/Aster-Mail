@@ -28,9 +28,28 @@ const failures_left = new Map<string, number>();
 const requested: string[] = [];
 const cached = new Map<string, string>();
 
-const escrow_switch = vi.hoisted(() => ({ bound_only: true, upgraded: true }));
+const escrow_switch = vi.hoisted(() => ({
+  bound_only: true,
+  upgraded: true,
+  durable: false,
+}));
+
+const history = vi.hoisted(() => ({
+  owner: "acct-a",
+  switch_on_post: false,
+  store: new Map<string, unknown>(),
+}));
+
+vi.mock("./encrypted_storage", async () => ({
+  ...(
+    await import("@/tests/fixtures/storage_name_support")
+  ).storage_name_support(history.store),
+  encrypted_get: async (key: string) => history.store.get(key) ?? null,
+}));
 
 vi.mock("./memory_key_store", () => ({
+  get_vault_owner_id: () => history.owner,
+  get_vault_account_epoch: () => 1,
   get_derived_encryption_key: () => new Uint8Array(MASTER),
   get_vault_from_memory: () => ({
     data_kek: Buffer.from(MASTER).toString("base64"),
@@ -73,8 +92,14 @@ vi.mock("./ratchet_plaintext_cache", () => ({
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
-    post: async () => ({ data: {} }),
+    post: async () => {
+      if (history.switch_on_post) history.owner = "acct-b";
+
+      return { data: { durable: escrow_switch.durable } };
+    },
     get: async (url: string) => {
+      if (url.endsWith("/plaintexts")) return { data: [...served.values()] };
+
       const key = decodeURIComponent(url.split("/plaintext/")[1]);
 
       requested.push(key);
@@ -102,6 +127,8 @@ import {
   EscrowUnavailableError,
   fetch_from_escrow,
   fetch_verified_from_escrow,
+  upload_to_escrow,
+  sync_escrow_to_cache,
 } from "./message_escrow";
 import { array_to_base64 } from "./base64";
 
@@ -157,6 +184,10 @@ function bound_body(plaintext: string): string {
 }
 
 beforeEach(() => {
+  history.store.clear();
+  history.owner = "acct-a";
+  history.switch_on_post = false;
+  escrow_switch.durable = false;
   served.clear();
   failing_rows.clear();
   failures_left.clear();
@@ -342,6 +373,79 @@ describe("a sender-bound copy that fails to open is final", () => {
     failures_left.set(bound_escrow_key(KEY_B), 1);
 
     expect(await fetch_verified_from_escrow(KEY_B, ALICE)).toBe("bound body");
+  });
+
+  it.each(["read", "verified", "sync", "upload"])(
+    "remembers a current copy after %s and keeps unrelated history readable",
+    async (source) => {
+      const current = bound_escrow_key(KEY_B);
+
+      if (source === "upload") {
+        escrow_switch.durable = true;
+        expect(await upload_to_escrow(KEY_B, "current body", ALICE)).toBe(true);
+      } else {
+        served.set(
+          current,
+          await seal(current, bound_body("current body"), escrow_aad_v3(KEY_B)),
+        );
+        if (source === "sync") await sync_escrow_to_cache();
+        else if (source === "verified")
+          await fetch_verified_from_escrow(KEY_B, ALICE);
+        else await fetch_from_escrow(KEY_B, ALICE);
+        expect(cached.get(KEY_B)).toBe("current body");
+      }
+
+      served.clear();
+      cached.clear();
+      requested.length = 0;
+      clear_escrow_miss_cache();
+      served.set(KEY_B, await seal(KEY_B, "old body", escrow_aad_v2(KEY_B)));
+      served.set(KEY_A, await seal(KEY_A, "older mail", escrow_aad_v2(KEY_A)));
+
+      expect(await fetch_from_escrow(KEY_B, ALICE)).toBeNull();
+      expect(requested).not.toContain(KEY_B);
+      expect(cached.has(KEY_B)).toBe(false);
+      const entries = JSON.stringify([...history.store]);
+
+      expect(entries).not.toContain(KEY_B);
+      expect(entries).not.toContain("current body");
+      expect((await fetch_from_escrow(KEY_A, ALICE))?.plaintext).toBe(
+        "older mail",
+      );
+      history.owner = "acct-b";
+      expect((await fetch_from_escrow(KEY_B, ALICE))?.plaintext).toBe(
+        "old body",
+      );
+    },
+  );
+
+  it("keeps the copy history across a restart", async () => {
+    history.owner = "acct-restart";
+    escrow_switch.durable = true;
+    expect(await upload_to_escrow(KEY_B, "current body", ALICE)).toBe(true);
+    vi.resetModules();
+    const reopened = await import("./message_escrow");
+
+    served.set(KEY_B, await seal(KEY_B, "old body", escrow_aad_v2(KEY_B)));
+    expect(await reopened.fetch_from_escrow(KEY_B, ALICE)).toBeNull();
+    expect(requested).not.toContain(KEY_B);
+  });
+
+  it("does not record a pending upload for the next account", async () => {
+    escrow_switch.durable = true;
+    history.switch_on_post = true;
+    await expect(
+      upload_to_escrow(KEY_B, "current body", ALICE),
+    ).rejects.toBeInstanceOf(EscrowUnavailableError);
+
+    served.set(KEY_B, await seal(KEY_B, "old body", escrow_aad_v2(KEY_B)));
+    expect((await fetch_from_escrow(KEY_B, ALICE))?.plaintext).toBe("old body");
+  });
+
+  it("keeps older history after an unconfirmed upload", async () => {
+    expect(await upload_to_escrow(KEY_B, "body", ALICE)).toBe(false);
+    served.set(KEY_B, await seal(KEY_B, "old body", escrow_aad_v2(KEY_B)));
+    expect((await fetch_from_escrow(KEY_B, ALICE))?.plaintext).toBe("old body");
   });
 
   for (const bound_only of [true, false]) {

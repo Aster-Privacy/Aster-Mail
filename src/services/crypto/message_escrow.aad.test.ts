@@ -34,7 +34,21 @@ const vault_state: {
   server_known_kek_ids: string[] | undefined;
 } = { data_kek_random: true, server_known_kek_ids: undefined };
 
+const history = vi.hoisted(() => ({
+  owner: "acct-a",
+  store: new Map<string, unknown>(),
+}));
+
+vi.mock("./encrypted_storage", async () => ({
+  ...(
+    await import("@/tests/fixtures/storage_name_support")
+  ).storage_name_support(history.store),
+  encrypted_get: async (key: string) => history.store.get(key) ?? null,
+}));
+
 vi.mock("./memory_key_store", () => ({
+  get_vault_owner_id: () => history.owner,
+  get_vault_account_epoch: () => 1,
   get_derived_encryption_key: () => new Uint8Array(MASTER),
   get_vault_from_memory: () => ({
     data_kek: Buffer.from(MASTER).toString("base64"),
@@ -175,6 +189,7 @@ function bound_body(
 
 describe("escrow entries are bound to their message", () => {
   beforeEach(() => {
+    history.store.clear();
     posted.length = 0;
     served.clear();
     cached.clear();
