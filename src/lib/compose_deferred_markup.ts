@@ -414,17 +414,22 @@ function restore_tag(tag: string): string {
   const restored_names = new Set(
     parsed.attributes
       .filter((attribute) => attribute.name.startsWith(DEFERRED_PREFIX))
-      .map((attribute) => attribute.name.slice(DEFERRED_PREFIX.length)),
+      .map((attribute) => attribute.name.slice(DEFERRED_PREFIX.length))
+      .filter((name) => DEFERRED_NAMES.has(name)),
   );
 
-  if (restored_names.size === 0) return tag;
+  const has_any_deferred = parsed.attributes.some((attribute) =>
+    attribute.name.startsWith(DEFERRED_PREFIX),
+  );
+
+  if (!has_any_deferred) return tag;
 
   const seen = new Set<string>();
   const kept = parsed.attributes.flatMap((attribute) => {
     if (attribute.name.startsWith(DEFERRED_PREFIX)) {
       const name = attribute.name.slice(DEFERRED_PREFIX.length);
 
-      if (seen.has(name)) return [];
+      if (!DEFERRED_NAMES.has(name) || seen.has(name)) return [];
       seen.add(name);
 
       return [rename_attribute(attribute.text, name)];

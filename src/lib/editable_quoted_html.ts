@@ -68,6 +68,7 @@ const PARKED_PREFIX = "data-aster-parked-";
 const PARKED_CSS_ATTRIBUTE = `${PARKED_PREFIX}css`;
 const INLINE_REFERENCE_PATTERN = /^cid:/i;
 const LOADING_ATTRIBUTES = ["src", "srcset", "background", "poster"];
+const RESTORABLE_PARKED_NAMES = new Set([...LOADING_ATTRIBUTES, "style"]);
 const BLOCKED_PLACEHOLDER_CLASS = "blocked-remote-image";
 const BLOCKED_PLACEHOLDER_SELECTOR = `img[${PARKED_PREFIX}src].${BLOCKED_PLACEHOLDER_CLASS}`;
 const QUOTE_SELECTOR = ".aster_quote";
@@ -362,13 +363,17 @@ function restore_parked_tag(tag: string): string {
   const parked_names = new Set(
     attributes
       .filter((attribute) => attribute.name.startsWith(PARKED_PREFIX))
-      .map((attribute) => attribute.name.slice(PARKED_PREFIX.length)),
+      .map((attribute) => attribute.name.slice(PARKED_PREFIX.length))
+      .filter((name) => RESTORABLE_PARKED_NAMES.has(name)),
   );
 
   const kept = attributes.flatMap((attribute) => {
     if (attribute.name === PARKED_CSS_ATTRIBUTE) return [];
     if (attribute.name.startsWith(PARKED_PREFIX)) {
       const name = attribute.name.slice(PARKED_PREFIX.length);
+
+      if (!RESTORABLE_PARKED_NAMES.has(name)) return [];
+
       const prefix_start = attribute.text.toLowerCase().indexOf(PARKED_PREFIX);
 
       return [
@@ -397,7 +402,7 @@ function restore_parked_styles(html: string): string {
 
     const remaining = attributes.replace(PARKED_CSS_VALUE_PATTERN, "");
 
-    return `<style${remaining}>${decode_serialized_attribute(parked[1])}</style>`;
+    return `<style${remaining}>${escape_style_terminator(decode_serialized_attribute(parked[1]))}</style>`;
   });
 }
 
