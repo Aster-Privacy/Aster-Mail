@@ -25,6 +25,13 @@ import type {
   GuardRequestView,
 } from "@/services/guard/guard_approval";
 
+import {
+  FINGERPRINT_CHARS,
+  fingerprint_matches,
+  fingerprint_of_encoded_device_keys,
+  format_fingerprint_input,
+  normalize_fingerprint_input,
+} from "@/lib/crypto/device_fingerprint";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -319,6 +326,12 @@ export function GuardApprovalSheet({
   const step_up = use_guard_step_up();
   const now = use_guard_now();
   const [number, set_number] = useState("");
+  const [fingerprint, set_fingerprint] = useState("");
+  const expected = fingerprint_of_encoded_device_keys(view.summary.new_device);
+  const matches = !!view.summary.new_device.action_pk && !!expected &&
+    fingerprint_matches(fingerprint, expected);
+  const mismatch = !matches &&
+    normalize_fingerprint_input(fingerprint).length === FINGERPRINT_CHARS;
   const [message, set_message] = useState<SheetMessage>(null);
   const [failure, set_failure] = useState<GuardFailure | null>(null);
   const [busy, set_busy] = useState<"approve" | "deny" | null>(null);
@@ -395,13 +408,14 @@ export function GuardApprovalSheet({
   const expired = Date.parse(view.summary.expires_at) <= now;
 
   const approve = async (value = number) => {
-    if (busy || ended || value.length !== 2) return;
+    if (busy || ended || value.length !== 2 || !matches) return;
     if (Date.parse(view.summary.expires_at) <= server_now()) return;
     set_busy("approve");
     set_message(null);
     try {
       handle_outcome(
         await approve_guard_sign_in({
+          confirmed_fingerprint: fingerprint,
           request: view.summary,
           number: Number(value),
           user_id,
@@ -524,6 +538,35 @@ export function GuardApprovalSheet({
                       />
                     </motion.div>
                   </div>
+                  <label className="block space-y-2 text-sm">
+                    <span>{t("auth.link_device_fingerprint_enter")}</span>
+                    <input
+                      aria-invalid={mismatch}
+                      autoCapitalize="characters"
+                      autoComplete="off"
+                      className="w-full rounded-lg border bg-transparent p-2 text-center font-mono"
+                      dir="ltr"
+                      disabled={busy !== null || ended || expired}
+                      id="guard_device_fingerprint"
+                      placeholder={t("auth.link_device_fingerprint_placeholder")}
+                      spellCheck={false}
+                      value={fingerprint}
+                      onChange={(event) =>
+                        set_fingerprint(format_fingerprint_input(event.target.value))
+                      }
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") void approve();
+                      }}
+                    />
+                  </label>
+                  {!view.summary.new_device.action_pk && (
+                    <p role="alert">{t("guard.error_upgrade")}</p>
+                  )}
+                  {mismatch && (
+                    <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+                      {t("auth.link_device_fingerprint_mismatch")}
+                    </p>
+                  )}
                   {message && (
                     <p
                       className="rounded-xl bg-red-500/10 px-3 py-2 text-center text-sm text-red-600 dark:text-red-400"
@@ -540,7 +583,7 @@ export function GuardApprovalSheet({
                 <Button
                   className="w-full"
                   disabled={
-                    busy !== null || ended || expired || number.length !== 2
+                    busy !== null || ended || expired || number.length !== 2 || !matches
                   }
                   is_loading={busy === "approve"}
                   size="lg"

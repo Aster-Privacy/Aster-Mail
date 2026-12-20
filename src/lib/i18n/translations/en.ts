@@ -13368,7 +13368,7 @@ export const en: Translations = {
     error_device_pending_soon: "This device isn't approved yet. It can approve requests in a few minutes.",
     error_held: "Aster Guard holds this change to protect your account. It takes effect at {{time}} unless you cancel it.",
     error_held_soon: "Aster Guard holds this change to protect your account. It takes effect soon unless you cancel it.",
-    error_upgrade: "This version of Aster Mail is out of date. Update the app, then try again.",
+    error_upgrade: "Please update.",
     error_action_invalid: "Aster Guard couldn't verify this device's signature. Reload the page and try again.",
     error_step_up: "To continue, confirm your identity again.",
     step_up_password_wrong: "The password is incorrect.",
