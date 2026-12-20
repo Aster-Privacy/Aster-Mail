@@ -47,6 +47,7 @@ import {
   read_recovery_backup_floor,
   RecoveryBackupBindingUnavailableError,
   type RecoveryBackupBinding,
+  ungenerated_backup_refused,
 } from "./recovery_backup_floor";
 import { is_code_hash_optional } from "./recovery_code_capability";
 import {
@@ -197,7 +198,7 @@ export async function current_recovery_backup_binding(
 ): Promise<RecoveryBackupBinding | null> {
   const { get_current_account } = await import("@/services/account_manager");
 
-  return recovery_backup_binding_if_ready(
+  const binding = await recovery_backup_binding_if_ready(
     (await get_current_account())?.user?.id ?? "",
     Math.max(
       server_backup_generation(vault?.recovery_backup_generation),
@@ -206,6 +207,12 @@ export async function current_recovery_backup_binding(
     server_backup_generation(server_generation),
     vault,
   );
+
+  if (!binding && ungenerated_backup_refused()) {
+    throw new RecoveryBackupBindingUnavailableError();
+  }
+
+  return binding;
 }
 
 export async function record_recovery_backup_generation(
