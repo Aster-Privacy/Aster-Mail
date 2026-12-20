@@ -129,14 +129,14 @@ describe("ratchet state shape", () => {
 });
 
 describe("sender session binding", () => {
-  it("opens a v1 reply on a session this side started", async () => {
+  it("refuses a v1 reply on a session this side started", async () => {
     const { alice, bob } = await make_pair();
 
     await bob.decrypt(await alice.encrypt("one"));
     const reply = unbound(await sealed_without_header(bob, "two"));
 
     expect(state_of(alice).header_bound).toBeUndefined();
-    expect(await alice.decrypt(reply)).toBe("two");
+    await expect(alice.decrypt(reply)).rejects.toThrow();
     expect(state_of(alice).header_bound).toBeUndefined();
   });
 
@@ -148,7 +148,7 @@ describe("sender session binding", () => {
     const relabeled = await sealed_without_header(bob, "two");
 
     await expect(alice.decrypt(relabeled)).rejects.toThrow();
-    expect(await alice.decrypt(unbound(relabeled))).toBe("two");
+    await expect(alice.decrypt(unbound(relabeled))).rejects.toThrow();
     expect(state_of(alice).header_bound).toBeUndefined();
     expect(await alice.decrypt(await bob.encrypt("three"))).toBe("three");
     expect(state_of(alice).header_bound).toBe(true);

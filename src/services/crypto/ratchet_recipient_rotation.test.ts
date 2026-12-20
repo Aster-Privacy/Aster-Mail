@@ -32,7 +32,7 @@ const h = vi.hoisted(() => ({
   bundle: null as unknown,
   store: new Map<string, unknown>(),
   owner_status: "ok" as "ok" | "changed",
-  owner_checks: [] as Array<string | undefined>,
+  owner_checks: [] as Array<{ identity?: string; commit: boolean }>,
   lookup_status: undefined as number | undefined,
   signings: 0,
   bundle_verification: {
@@ -63,8 +63,8 @@ vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/ratchet_identity_pin")
   >()),
-  check_owner_key_pin: async (_: string, __: string, identity?: string) => {
-    h.owner_checks.push(identity);
+  check_owner_key_pin: async (_: string, __: string, identity?: string, commit = true) => {
+    h.owner_checks.push({ identity, commit });
 
     return h.owner_status;
   },
@@ -257,7 +257,10 @@ describe("recipient identity pinning (server cannot silently swap ratchet keys)"
     const second = await send("second message", sender_vault);
 
     expect(second.data.header.message_number).toBe(1);
-    expect(h.owner_checks).toEqual([recipient.ratchet_identity_public]);
+    expect(h.owner_checks).toEqual([
+      { identity: recipient.ratchet_identity_public, commit: false },
+      { identity: recipient.ratchet_identity_public, commit: true },
+    ]);
   });
 
   it("refuses to reuse a session once the owner key changed", async () => {

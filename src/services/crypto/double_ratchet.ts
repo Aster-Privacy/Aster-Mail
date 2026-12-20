@@ -446,6 +446,7 @@ async function decrypt_with_key(
   message_key: Uint8Array,
   associated_data: Uint8Array | null,
   bound_session: boolean,
+  commitment_required: boolean,
   commitment: unknown,
 ): Promise<OpenedMessage> {
   if (nonce.length !== GCM_NONCE_LEN) {
@@ -453,6 +454,10 @@ async function decrypt_with_key(
   }
 
   const key_committed = commitment !== undefined && commitment !== null;
+
+  if (commitment_required && !key_committed && is_ratchet_key_commitment_required()) {
+    throw new Error("Refusing an uncommitted message with a bound header");
+  }
 
   if (key_committed) await assert_key_commitment(message_key, commitment);
 
@@ -665,6 +670,7 @@ export class DoubleRatchet {
       decode_message_nonce(message.nonce),
       message_key,
       ad,
+      (message.header.v ?? 1) >= 2,
       (message.header.v ?? 1) >= 3,
       message.kc,
     );
@@ -761,7 +767,8 @@ export class DoubleRatchet {
         nonce,
         message_key,
         ad,
-        this.state.header_bound === true || (message.header.v ?? 1) >= 3,
+        this.state.header_bound === true || (message.header.v ?? 1) >= 2,
+        this.state.key_committed === true || (message.header.v ?? 1) >= 3,
         message.kc,
       );
     } catch (error) {
@@ -830,7 +837,8 @@ export class DoubleRatchet {
         nonce,
         message_key,
         ad,
-        state.header_bound === true || (message.header.v ?? 1) >= 3,
+        state.header_bound === true || (message.header.v ?? 1) >= 2,
+        state.key_committed === true || (message.header.v ?? 1) >= 3,
         message.kc,
       );
     } catch {

@@ -527,7 +527,7 @@ describe("bundles from clients without an account signature", () => {
 
       const data = await send();
 
-      expect(data?.x3dh_v).toBe(version);
+      expect(data?.x3dh_v).toBe(Math.max(version, 3));
       expect(data?.pq_key_id).toBe(IDENTITY_KEY_ID);
     },
   );

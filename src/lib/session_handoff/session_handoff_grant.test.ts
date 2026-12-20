@@ -18,12 +18,16 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 
 import {
   HANDOFF_GRANT_KEY_PREFIX,
   HANDOFF_GRANT_MAX_TTL_MS,
   check_grant,
+  clear_handoff_grants,
+  claim_handoff_grant,
+  local_grant_storage,
+  ISSUED_TOKEN_KEY_PREFIX,
   consume_grant,
   generate_grant_id,
   prune_grants,
@@ -63,6 +67,62 @@ function grant(fields: Partial<HandoffGrant> = {}): HandoffGrant {
     ...fields,
   };
 }
+
+describe("claim_handoff_grant", () => {
+  it("does not claim browser grants without exclusive access", async () => {
+    vi.stubGlobal("navigator", {});
+
+    try {
+      const take = vi.fn(() => true);
+
+      expect(await claim_handoff_grant(local_grant_storage, take)).toBeNull();
+      expect(take).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe("clear_handoff_grants", () => {
+  it("clears only the departing account and unowned grants", () => {
+    const mine = HANDOFF_GRANT_KEY_PREFIX + GRANT;
+    const other = HANDOFF_GRANT_KEY_PREFIX + "b".repeat(43);
+    const { storage, entries } = memory_storage({
+      [mine]: JSON.stringify(grant()),
+      [other]: JSON.stringify(grant({ user_id: OTHER_ID })),
+      [HANDOFF_GRANT_KEY_PREFIX + "bad"]: "{",
+      [ISSUED_TOKEN_KEY_PREFIX + USER_ID]: "[]",
+      [ISSUED_TOKEN_KEY_PREFIX + OTHER_ID]: "[]",
+      "aster:sibling_auto_sign_in_paused": "1",
+      astermail_theme: "dark",
+    });
+
+    expect(clear_handoff_grants(USER_ID, storage)).toBe(true);
+    expect(Object.keys(entries).sort()).toEqual([
+      other,
+      ISSUED_TOKEN_KEY_PREFIX + OTHER_ID,
+      "aster:sibling_auto_sign_in_paused",
+      "astermail_theme",
+    ].sort());
+    expect(clear_handoff_grants(null, storage)).toBe(true);
+    expect(entries).toEqual({ astermail_theme: "dark" });
+  });
+
+  it("continues to clear other entries when one deletion fails", () => {
+    const first = HANDOFF_GRANT_KEY_PREFIX + GRANT;
+    const { storage, entries } = memory_storage({
+      [first]: "malformed",
+      [ISSUED_TOKEN_KEY_PREFIX + USER_ID]: "[]",
+    });
+
+    storage.remove = (key) => {
+      if (key === first) throw new Error("blocked");
+      delete entries[key];
+    };
+    expect(clear_handoff_grants(null, storage)).toBe(false);
+    expect(Object.keys(entries)).toEqual([first]);
+  });
+});
 
 describe("generate_grant_id", () => {
   it("produces distinct, well-formed ids", () => {

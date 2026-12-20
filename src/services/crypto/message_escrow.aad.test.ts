@@ -524,10 +524,8 @@ odd body`,
 
     expect((await fetch_from_escrow(KEY, ALICE))?.verified).toBe(false);
     expect(cached_flags.get(KEY)).toBe(true);
-    expect((await fetch_from_escrow("mail-old:BA==:1", ALICE))?.verified).toBe(
-      false,
-    );
-    expect(cached_flags.get("mail-old:BA==:1")).toBe(true);
+    expect(await fetch_from_escrow("mail-old:BA==:1", ALICE)).toBeNull();
+    expect(cached_flags.has("mail-old:BA==:1")).toBe(false);
     expect(await fetch_verified_from_escrow(KEY, ALICE)).toBeNull();
     expect(posted).toHaveLength(0);
   });
@@ -680,7 +678,9 @@ odd body`,
     await expect(open(v3, escrow_aad_v3("mail-2:BA==:3"))).rejects.toThrow();
   });
 
-  it("still reads entries written before binding existed as unverified", async () => {
+  it("reads legacy entries as unverified before the account upgrade", async () => {
+    escrow_switch.bound_only = false;
+    vault_state.data_kek_random = false;
     served.set("mail-old:BA==:1", await seal("mail-old:BA==:1", "old body"));
 
     expect(await fetch_from_escrow("mail-old:BA==:1", ALICE)).toEqual({

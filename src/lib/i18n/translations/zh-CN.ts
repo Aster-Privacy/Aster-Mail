@@ -10689,6 +10689,8 @@ export const zh_CN = {
       "这与此关联码对应的设备不匹配。请与要关联的应用逐个字符比对，然后重试。如果仍不匹配，请勿关联设备。",
     link_device_fingerprint_link_mismatch:
       "打开此页面的链接属于另一台设备，与此关联码对应的设备不同，因此你无法在此关联设备。请在要关联的应用中获取新代码，然后重试。",
+    link_device_update_required:
+      "请在要关联的设备上更新 Aster，然后重试。",
     link_device_update_desktop:
       "如果应用未显示设备指纹，请在应用中选择“验证此设备”。如果应用没有该选项，请更新应用，然后重试。",
     device_code_fingerprint_required_hint:

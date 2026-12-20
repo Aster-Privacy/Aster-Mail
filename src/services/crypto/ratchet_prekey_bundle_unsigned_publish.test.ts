@@ -61,12 +61,12 @@ describe("prekey bundle publish without an owner key", () => {
     signed_keys_required = false;
   });
 
-  it("keeps publishing the hash format while signed keys are not required", async () => {
-    const result = await upload_prekey_bundle_result(vault);
-
-    expect(result.ok).toBe(true);
-    expect(put).toHaveBeenCalledTimes(1);
-    expect(typeof put.mock.calls[0][1].signed_prekey_signature).toBe("string");
+  it("refuses unsigned publication even with a legacy policy", async () => {
+    expect(await upload_prekey_bundle_result(vault)).toEqual({
+      ok: false,
+      code: "unsigned_refused",
+    });
+    expect(put).not.toHaveBeenCalled();
   });
 
   it("publishes nothing when signed keys are required", async () => {

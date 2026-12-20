@@ -964,7 +964,7 @@ export interface SubjectBundle {
 export function build_subject_bundle(
   subject: string,
   body: string,
-  attachment_manifest: unknown[] = [],
+  attachment_manifest?: unknown[],
   details?: SealedMessageDetails,
 ): string {
   const existing = extract_subject_bundle(body);
@@ -974,7 +974,9 @@ export function build_subject_bundle(
     JSON.stringify({
       s: subject || (existing.subject ?? ""),
       b: existing.body,
-      ...(attachment_manifest.length > 0 ? { attachment_manifest } : {}),
+      ...(attachment_manifest?.length
+        ? { attachment_manifest }
+        : attachment_manifest ? { attachment_count: 0 } : {}),
       ...(details ? { details: serialize_sealed_details(details) } : {}),
     })
   );
@@ -1112,7 +1114,9 @@ function unwrap_subject_bundle_layer(text: string): SubjectBundle | null {
       return {
         subject: parsed.s,
         body: parsed.b,
-        ...(Array.isArray(parsed.attachment_manifest)
+        ...(parsed.attachment_count === 0
+          ? { attachment_manifest: [] }
+          : Array.isArray(parsed.attachment_manifest) && parsed.attachment_manifest.length > 0
           ? { attachment_manifest: parsed.attachment_manifest }
           : {}),
         ...(details ? { details } : {}),

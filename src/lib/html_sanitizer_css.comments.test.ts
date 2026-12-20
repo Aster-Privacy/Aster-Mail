@@ -23,6 +23,7 @@ import { describe, it, expect } from "vitest";
 import {
   strip_css_comments,
   strip_css_urls,
+  sanitize_css_block,
   sanitize_style,
 } from "./html_sanitizer_css";
 
@@ -126,5 +127,25 @@ describe("sanitize_style", () => {
         false,
       ),
     ).not.toContain("evil.example");
+  });
+});
+
+describe("CSS line endings", () => {
+  it.each(["\n", "\r", "\r\n", "\f"])(
+    "ends an unfinished string at %j and resumes comment handling",
+    (separator) => {
+      const style = 'font-family:"name' + separator + ";/*note*/color:red";
+      const expected = 'font-family:"name\n; color:red';
+
+      expect(strip_css_comments(style)).toBe(expected);
+      expect(sanitize_style(style, true)).toBe(expected);
+      expect(sanitize_css_block("p{" + style + "}")).toBe("p{" + expected + "}");
+    },
+  );
+
+  it("keeps a continued string intact across Windows line endings", () => {
+    expect(sanitize_style('font-family:"A\\\r\n/*B*/"', true)).toBe(
+      'font-family:"A/*B*/"',
+    );
   });
 });

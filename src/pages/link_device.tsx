@@ -646,6 +646,10 @@ function LinkDeviceFlow({
         return;
       }
 
+      if (!Array.isArray(response.data.envelope_versions) || !response.data.envelope_versions.includes(2)) {
+        set_error(t("auth.link_device_update_required"));
+        return;
+      }
       if (!fingerprint_of_encoded_device_keys(response.data)) {
         set_error(t("auth.link_device_failed"));
 

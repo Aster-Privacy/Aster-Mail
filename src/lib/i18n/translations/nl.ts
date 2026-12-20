@@ -11886,6 +11886,8 @@ export const nl = {
       "Dit komt niet overeen met het apparaat voor deze koppelcode. Vergelijk elk teken met de app die je koppelt en probeer het opnieuw. Als het nog steeds niet overeenkomt, koppel het apparaat dan niet.",
     link_device_fingerprint_link_mismatch:
       "De link waarmee deze pagina is geopend, hoort bij een ander apparaat dan deze koppelcode, dus je kunt het apparaat hier niet koppelen. Vraag een nieuwe code aan in de app die je koppelt en probeer het opnieuw.",
+    link_device_update_required:
+      "Werk Aster bij op het apparaat dat je wilt koppelen en probeer het opnieuw.",
     link_device_update_desktop:
       "Als de app de vingerafdruk niet toont, kies dan Dit apparaat verifiëren in de app. Als de app die optie niet heeft, werk de app dan bij en probeer het opnieuw.",
     device_code_fingerprint_required_hint:

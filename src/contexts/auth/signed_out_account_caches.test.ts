@@ -225,4 +225,38 @@ describe("signing out one account clears its decrypted caches", () => {
 
     expect(hoisted.image_scopes).toEqual(["acct-2", null]);
   });
+
+  it("removes the cross-app sign-in records of that account only", async () => {
+    const audience = "https://calendar.astermail.org";
+    const grant = (user_id: string) =>
+      JSON.stringify({
+        user_id,
+        audience,
+        expires_at: Date.now() + 60_000,
+        state: "approved",
+      });
+
+    localStorage.clear();
+    localStorage.setItem("aster:session_handoff_grant:mine", grant("11111111-1111-4111-8111-111111111112"));
+    localStorage.setItem("aster:session_handoff_grant:other", grant("11111111-1111-4111-8111-111111111113"));
+    localStorage.setItem("aster:session_handoff_issued:11111111-1111-4111-8111-111111111112", "[]");
+    localStorage.setItem("aster:session_handoff_issued:11111111-1111-4111-8111-111111111113", "[]");
+    localStorage.setItem(
+      `aster:session_handoff_approved:${audience}:11111111-1111-4111-8111-111111111112`,
+      "1",
+    );
+    localStorage.setItem(
+      `aster:session_handoff_approved:${audience}:11111111-1111-4111-8111-111111111113`,
+      "1",
+    );
+
+    await clear_signed_out_account_caches("11111111-1111-4111-8111-111111111112");
+
+    expect(Object.keys(localStorage).sort()).toEqual([
+      `aster:session_handoff_approved:${audience}:11111111-1111-4111-8111-111111111113`,
+      "aster:session_handoff_grant:other",
+      "aster:session_handoff_issued:11111111-1111-4111-8111-111111111113",
+    ]);
+    localStorage.clear();
+  });
 });

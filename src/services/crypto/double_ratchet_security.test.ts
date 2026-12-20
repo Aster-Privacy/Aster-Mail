@@ -244,7 +244,7 @@ describe("DoubleRatchet header version downgrade", () => {
     }
   });
 
-  it("still opens genuine v1 messages under their own message key", async () => {
+  it("refuses v1 messages by default under their own message key", async () => {
     const message_key = crypto.getRandomValues(new Uint8Array(32));
     const key = await crypto.subtle.importKey(
       "raw",
@@ -269,9 +269,7 @@ describe("DoubleRatchet header version downgrade", () => {
       nonce: btoa(String.fromCharCode(...nonce)),
     };
 
-    expect(await DoubleRatchet.decrypt_with_message_key(v1, message_key)).toBe(
-      "legacy v1 mail",
-    );
+    await expect(DoubleRatchet.decrypt_with_message_key(v1, message_key)).rejects.toThrow();
   });
 });
 

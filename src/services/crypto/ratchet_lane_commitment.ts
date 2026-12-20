@@ -36,6 +36,10 @@ export async function lane_commitment(
 ): Promise<LaneCommitment> {
   if (lane.committed) return "committed";
 
+  if (lane.binding === "transcript" && is_ratchet_key_commitment_required()) {
+    return "refused";
+  }
+
   if (session_committed) {
     return is_ratchet_key_commitment_required() ? "refused" : "missing";
   }

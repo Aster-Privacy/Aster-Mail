@@ -197,7 +197,7 @@ export function ReplyBody({
           <div className="flex-1 overflow-hidden flex flex-col min-h-0">
             <div
               ref={editor_scroll_ref}
-              className="relative flex-1 overflow-auto px-4 pt-2 pb-2"
+              className="relative flex-1 overflow-auto px-4 pt-2 pb-2 isolate [contain:paint]"
             >
               <div
                 ref={message_editor_ref}

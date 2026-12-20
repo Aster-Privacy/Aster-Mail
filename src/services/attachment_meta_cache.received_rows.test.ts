@@ -100,16 +100,12 @@ describe("received attachment rows", () => {
     clear_attachment_keys();
   });
 
-  it("keeps received rows without a sealed manifest available", async () => {
+  it("keeps raw rows available without trusting their plaintext names", async () => {
     await prefetch_attachment_meta(["mail_r"]);
 
     const cached = get_cached_attachment_meta("mail_r") ?? [];
 
-    expect(cached.map((row) => row.seq_num)).toEqual([0, 1]);
-    expect(cached.map((row) => row.filename)).toEqual([
-      "invoice.pdf",
-      "invoice.pdf",
-    ]);
+    expect(cached).toEqual([]);
     expect(has_sealed_attachment_manifest("mail_r")).toBe(false);
     expect(get_attachment_entry("mail_r", 0)?.sealed).not.toBe(true);
     expect(await fetch_attachment_records("mail_r")).toHaveLength(2);

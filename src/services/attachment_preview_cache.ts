@@ -260,6 +260,7 @@ export async function prefetch_attachment_previews(
           meta.session_key,
           att.mail_item_id,
           att.seq_num,
+          meta.data_version,
         );
 
         set_cached_preview_url(

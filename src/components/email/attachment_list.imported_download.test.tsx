@@ -92,6 +92,15 @@ vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
 }));
 
 const { AttachmentList } = await import("./attachment_list");
+vi.mock("@/services/crypto/envelope", async (importOriginal) => {
+  const envelope = await importOriginal<typeof import("@/services/crypto/envelope")>();
+
+  return {
+    ...envelope,
+    decrypt_envelope_with_bytes: async () => null,
+  };
+});
+
 const { array_to_base64 } = await import("@/services/crypto/envelope");
 
 declare global {
@@ -200,17 +209,17 @@ describe("AttachmentList download of an imported unencrypted attachment", () => 
     container = null;
   });
 
-  it("downloads the real file bytes instead of showing the failure toast", async () => {
+  it("does not display the unverified filename or download raw bytes", async () => {
     list_attachments_mock.mockResolvedValue(imported_attachment_payload());
 
     const el = await render_list();
 
     const button = el.querySelector<HTMLButtonElement>(
-      'button[title="Download statement.pdf"]',
+      'button[title="Download common.encrypted_attachment"]',
     );
 
     expect(button).not.toBeNull();
-    expect(el.textContent).toContain("statement.pdf");
+    expect(el.textContent).not.toContain("statement.pdf");
 
     await act(async () => {
       button!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -219,14 +228,8 @@ describe("AttachmentList download of an imported unencrypted attachment", () => 
     await flush();
     await flush();
 
-    expect(show_toast_mock).not.toHaveBeenCalled();
-    expect(captured.blob).not.toBeNull();
-    expect(captured.filename).toBe("statement.pdf");
-    expect(captured.blob!.type).toBe("application/pdf");
-
-    const bytes = new Uint8Array(await captured.blob!.arrayBuffer());
-
-    expect(bytes).toEqual(PDF_BYTES);
+    expect(captured.blob).toBeNull();
+    expect(captured.filename).toBe("");
   });
 
   it("shows the locked toast when the data really is undecryptable ciphertext", async () => {
@@ -241,7 +244,7 @@ describe("AttachmentList download of an imported unencrypted attachment", () => 
     const el = await render_list();
 
     const button = el.querySelector<HTMLButtonElement>(
-      'button[title="Download statement.pdf"]',
+      'button[title="Download common.encrypted_attachment"]',
     );
 
     expect(button).not.toBeNull();
@@ -273,7 +276,7 @@ describe("AttachmentList download of an imported unencrypted attachment", () => 
 
     const el = await render_list();
     const button = el.querySelector<HTMLButtonElement>(
-      'button[title="Download statement.pdf"]',
+      'button[title="Download common.encrypted_attachment"]',
     );
     const opened = vi.fn();
 

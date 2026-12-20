@@ -27,6 +27,17 @@ import { createRoot, type Root } from "react-dom/client";
 
 const batch_attachment_meta_mock = vi.hoisted(() => vi.fn());
 
+vi.mock("@/services/crypto/attachment_meta_v2", async (original) => ({
+  ...(await original<typeof import("@/services/crypto/attachment_meta_v2")>()),
+  open_attachment_meta_v2: async (fixture: string) => {
+    try {
+      return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(fixture), c => c.charCodeAt(0))));
+    } catch {
+      return null;
+    }
+  },
+}));
+
 vi.mock("@/services/api/attachments", () => ({
   list_attachments: vi.fn(),
   batch_attachment_meta: (...args: unknown[]) =>
@@ -110,6 +121,7 @@ vi.mock("@/contexts/preferences_context", () => ({
 
 const { DEFAULT_PREFERENCES } = await import("@/services/api/preferences");
 const { MobileThreadMessage } = await import("./mobile_thread_message");
+const { ATTACHMENT_META_V2_NONCE } = await import("@/services/crypto/attachment_meta_v2");
 const { array_to_base64 } = await import("@/services/crypto/envelope");
 const { clear_attachment_meta_cache } =
   await import("@/services/attachment_meta_cache");
@@ -144,7 +156,7 @@ function meta_payload(rows: { seq_num: number; encrypted_meta: string }[]) {
           mail_item_id: MAIL_ITEM_ID,
           seq_num: row.seq_num,
           size_bytes: 2048,
-          meta_nonce: array_to_base64(new Uint8Array(12)),
+          meta_nonce: ATTACHMENT_META_V2_NONCE,
           encrypted_meta: row.encrypted_meta,
         })),
       },

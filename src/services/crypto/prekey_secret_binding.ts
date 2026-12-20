@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-export const SEAL_PREKEY_SECRETS_WITH_KEY_ID: boolean = false;
+export const SEAL_PREKEY_SECRETS_WITH_KEY_ID: boolean = true;
 
 export type PrekeySecretKind = "ec" | "pq";
 
@@ -42,13 +42,11 @@ export async function seal_prekey_secret(
   sync_key: CryptoKey,
 ): Promise<{ encrypted_secret: Uint8Array; secret_nonce: Uint8Array }> {
   const secret_nonce = crypto.getRandomValues(new Uint8Array(12));
-  const params: AesGcmParams = is_prekey_secret_key_binding_enabled()
-    ? {
-        name: "AES-GCM",
-        iv: secret_nonce,
-        additionalData: prekey_secret_binding(kind, key_id),
-      }
-    : { name: "AES-GCM", iv: secret_nonce };
+  const params: AesGcmParams = {
+    name: "AES-GCM",
+    iv: secret_nonce,
+    additionalData: prekey_secret_binding(kind, key_id),
+  };
   const ciphertext = await crypto.subtle.encrypt(params, sync_key, secret);
 
   return { encrypted_secret: new Uint8Array(ciphertext), secret_nonce };
@@ -60,6 +58,7 @@ export async function open_prekey_secret(
   ciphertext: Uint8Array,
   nonce: Uint8Array,
   sync_key: CryptoKey,
+  allow_legacy = false,
 ): Promise<{ secret: Uint8Array; bound: boolean }> {
   try {
     const bound = await crypto.subtle.decrypt(
@@ -73,7 +72,9 @@ export async function open_prekey_secret(
     );
 
     return { secret: new Uint8Array(bound), bound: true };
-  } catch {
+  } catch (error) {
+    if (!allow_legacy) throw error;
+
     const plain = await crypto.subtle.decrypt(
       { name: "AES-GCM", iv: nonce },
       sync_key,

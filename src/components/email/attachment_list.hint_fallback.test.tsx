@@ -85,6 +85,16 @@ vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
 }));
 
 const { AttachmentList } = await import("./attachment_list");
+vi.mock("@/services/crypto/envelope", async (importOriginal) => {
+  const envelope = await importOriginal<typeof import("@/services/crypto/envelope")>();
+
+  return {
+    ...envelope,
+    decrypt_envelope_with_bytes: async (encoded: string) =>
+      JSON.parse(new TextDecoder().decode(envelope.base64_to_array(encoded))),
+  };
+});
+
 const { array_to_base64 } = await import("@/services/crypto/envelope");
 const { prefetch_attachment_meta, clear_attachment_meta_cache } = await import(
   "@/services/attachment_meta_cache"

@@ -50,6 +50,7 @@ vi.mock("./ratchet_verification_status", () => ({
 vi.mock("./crypto_enforcement_policy", async (original) => ({
   ...(await original<typeof import("./crypto_enforcement_policy")>()),
   is_remembered_handshake_floor_enforced: () => h.enforced,
+  is_signed_ratchet_keys_required: () => false,
   is_handshake_v5_advertised: () => h.speaks_v5,
 }));
 

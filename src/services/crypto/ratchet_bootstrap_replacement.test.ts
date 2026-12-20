@@ -550,7 +550,18 @@ describe("bootstrap message for an established session", () => {
     expect(JSON.stringify(stored_ratchet_states())).toBe(before);
   });
 
-  it("still opens the unconfirmed bootstrap message for display", async () => {
+  it("does not start a session on a confirmed sender mismatch", async () => {
+    const { receiver_vault } = await establish();
+    const other = make_vault((await generate_ratchet_keys())!);
+    restore(new Map());
+    const first = await send("first contact", other);
+    restore(new Map());
+    clear_sender_identity_authentication_cache();
+    expect(await settle(receive(first, receiver_vault, "new-contact"))).toBeNull();
+    expect(stored_ratchet_states()).toHaveLength(0);
+  });
+
+  it("rejects an opening message for a confirmed key mismatch", async () => {
     const { receiver_vault, receiver_store } = await establish();
     const intruder_vault = make_vault((await generate_ratchet_keys())!);
 
@@ -558,7 +569,9 @@ describe("bootstrap message for an established session", () => {
     const forged = await send("forged", intruder_vault);
 
     restore(receiver_store);
-    expect(await settle(receive(forged, receiver_vault, "m2"))).toBe("forged");
+    await expect(receive(forged, receiver_vault, "m2")).rejects.toThrow(
+      /sender identity mismatch/,
+    );
   });
 
   it("replaces the session when the directory confirms the new identity", async () => {
@@ -747,10 +760,9 @@ describe("bootstrap message for an established session", () => {
     restore(receiver_store);
     const before = JSON.stringify(stored_ratchet_states());
 
-    const shown = await settle(receive(after, receiver_vault, "m2"));
-
-    expect(shown).toBe("unpublished rotation");
-    expect(is_unauthenticated_plaintext(shown!, "m2")).toBe(true);
+    await expect(receive(after, receiver_vault, "m2")).rejects.toThrow(
+      /sender identity mismatch/,
+    );
     expect(get_message_sender_identity("m2")).toBe("unverified");
     expect(JSON.stringify(stored_ratchet_states())).toBe(before);
   });

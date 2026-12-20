@@ -121,6 +121,7 @@ export async function build_attachments(
         meta.session_key,
         att.mail_item_id,
         att.seq_num,
+        meta.data_version,
       );
       const bytes = new Uint8Array(data_buf);
 

@@ -43,7 +43,13 @@ export function is_transparent_color_value(value: string): boolean {
   return TRANSPARENT_COLOR_VALUE_RE.test(value.trim());
 }
 
-export function strip_css_comments(css: string): string {
+function normalize_css_newlines(css: string): string {
+  return css.replace(/\r\n?|\f/g, "\n");
+}
+
+export function strip_css_comments(input: string): string {
+  const css = normalize_css_newlines(input);
+
   if (css.indexOf("/*") === -1) return css;
 
   let result = "";
@@ -62,7 +68,7 @@ export function strip_css_comments(css: string): string {
         continue;
       }
 
-      if (char === quote) quote = null;
+      if (char === quote || char === "\n") quote = null;
       index++;
       continue;
     }
@@ -106,7 +112,8 @@ function keep_quote_escaped(char: string, keep_quotes: boolean): string {
   return keep_quotes && (char === '"' || char === "'") ? "\\" + char : char;
 }
 
-function decode_css_escapes(css: string, keep_quotes = false): string {
+function decode_css_escapes(input: string, keep_quotes = false): string {
+  const css = normalize_css_newlines(input);
   let result = "";
   let index = 0;
 

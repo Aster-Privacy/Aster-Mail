@@ -118,7 +118,7 @@ describe("refusal modes", () => {
     });
 
     expect(stored_unbound_policy("escrow_unbound")).toBe("refuse_unbound");
-    expect(stored_unbound_policy("ratchet_unbound")).toBe("accept_unbound");
+    expect(stored_unbound_policy("ratchet_unbound")).toBe("refuse_unbound");
   });
 
   it("keeps the old global flag meaning always for stored classes", () => {

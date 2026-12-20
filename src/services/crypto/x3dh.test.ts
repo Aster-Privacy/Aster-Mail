@@ -179,6 +179,9 @@ describe("X3DH Key Exchange Protocol", () => {
         receiver_signed_prekey.secret_key_jwk,
         sender_identity.public_key_raw,
         sender_result.ephemeral_public_key,
+        undefined,
+        undefined,
+        sender_result.x3dh_version,
       );
 
       expect(sender_result.shared_secret).toEqual(receiver_secret);
@@ -206,6 +209,9 @@ describe("X3DH Key Exchange Protocol", () => {
         receiver_signed_prekey.secret_key_jwk,
         sender_identity.public_key_raw,
         sender_result.ephemeral_public_key,
+        undefined,
+        undefined,
+        sender_result.x3dh_version,
       );
 
       expect(sender_result.shared_secret).not.toEqual(receiver_secret);
@@ -233,6 +239,9 @@ describe("X3DH Key Exchange Protocol", () => {
         wrong_signed_prekey.secret_key_jwk,
         sender_identity.public_key_raw,
         sender_result.ephemeral_public_key,
+        undefined,
+        undefined,
+        sender_result.x3dh_version,
       );
 
       expect(sender_result.shared_secret).not.toEqual(receiver_secret);
@@ -288,6 +297,9 @@ describe("X3DH Key Exchange Protocol", () => {
         bob_signed_prekey.secret_key_jwk,
         alice_identity.public_key_raw,
         alice_result.ephemeral_public_key,
+        undefined,
+        undefined,
+        alice_result.x3dh_version,
       );
 
       expect(alice_result.shared_secret).toEqual(bob_secret);
@@ -348,6 +360,9 @@ describe("X3DH Key Exchange Protocol", () => {
               bob_signed_prekey.secret_key_jwk,
               alice_identity.public_key_raw,
               alice_result.ephemeral_public_key,
+              undefined,
+              undefined,
+              alice_result.x3dh_version,
             );
 
             return {
@@ -518,6 +533,8 @@ describe("X3DH Key Exchange Protocol", () => {
           pq_ciphertext: alice_result.pq_ciphertext!,
           pq_key_id: alice_result.pq_key_id!,
         },
+        undefined,
+        alice_result.x3dh_version,
       );
 
       expect(alice_result.shared_secret).toEqual(bob_secret);
@@ -547,6 +564,9 @@ describe("X3DH Key Exchange Protocol", () => {
         bob_signed_prekey.secret_key_jwk,
         alice_identity.public_key_raw,
         alice_result.ephemeral_public_key,
+        undefined,
+        undefined,
+        alice_result.x3dh_version,
       );
 
       expect(alice_result.shared_secret).toEqual(bob_secret);

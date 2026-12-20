@@ -644,12 +644,14 @@ describe("sender trust for ratchet mail", () => {
     );
 
     try {
-      expect(await receive(next, receiver_vault, "m2")).toBe("second");
+      await expect(receive(next, receiver_vault, "m2")).rejects.toThrow(
+        /sender identity mismatch/,
+      );
     } finally {
       vi.mocked(authenticate_sender_identity).mockImplementation(original);
     }
 
-    expect(get_message_sender_identity("m2")).toBe("mismatch");
+    expect(get_message_sender_identity("m2")).toBe("unverified");
   });
 
   function session_entries() {

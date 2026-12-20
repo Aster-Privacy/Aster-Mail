@@ -77,6 +77,7 @@ export async function download_attachment_by_id(
     meta.session_key,
     attachment.mail_item_id,
     attachment.seq_num,
+    meta.data_version,
   );
 
   download_decrypted_attachment(data, meta.filename, meta.content_type);

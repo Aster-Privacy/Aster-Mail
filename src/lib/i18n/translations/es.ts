@@ -11915,6 +11915,8 @@ export const es = {
       "Esto no coincide con el dispositivo de este código de vinculación. Compara cada carácter con la app que estás vinculando y vuelve a intentarlo. Si sigue sin coincidir, no vincules el dispositivo.",
     link_device_fingerprint_link_mismatch:
       "El enlace que abrió esta página pertenece a un dispositivo distinto al de este código de vinculación, así que no puedes vincular el dispositivo aquí. Obtén un código nuevo en la app que estás vinculando y vuelve a intentarlo.",
+    link_device_update_required:
+      "Actualiza Aster en el dispositivo que quieres vincular y vuelve a intentarlo.",
     link_device_update_desktop:
       "Si la app no la muestra, elige Verificar este dispositivo en la app. Si la app no tiene esa opción, actualízala y vuelve a intentarlo.",
     device_code_fingerprint_required_hint:

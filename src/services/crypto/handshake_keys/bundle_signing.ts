@@ -45,7 +45,6 @@ import {
 import { note_account_bound_start } from "./account_bound_start";
 import { type RatchetPrekeyAccountKeys } from "./prekey_signed_text";
 
-import { HASH_ALG } from "@/services/crypto/constants";
 
 const BUNDLE_SIGNING_SALT = new TextEncoder().encode(
   "aster/handshake/bundle-signing/v5",
@@ -259,16 +258,4 @@ export async function own_owner_fingerprint(
   vault: EncryptedVault,
 ): Promise<Uint8Array> {
   return owner_fingerprint_bytes(await owner_signing_key(vault));
-}
-
-export async function legacy_prekey_signature(
-  identity_public: string,
-  signed_prekey_public: string,
-): Promise<string> {
-  const signature_input = new TextEncoder().encode(
-    identity_public + signed_prekey_public,
-  );
-  const signature_hash = await crypto.subtle.digest(HASH_ALG, signature_input);
-
-  return array_to_base64(new Uint8Array(signature_hash));
 }

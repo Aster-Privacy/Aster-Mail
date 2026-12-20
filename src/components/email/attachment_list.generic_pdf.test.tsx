@@ -86,6 +86,16 @@ vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
 }));
 
 const { AttachmentList } = await import("./attachment_list");
+vi.mock("@/services/crypto/envelope", async (importOriginal) => {
+  const envelope = await importOriginal<typeof import("@/services/crypto/envelope")>();
+
+  return {
+    ...envelope,
+    decrypt_envelope_with_bytes: async (encoded: string) =>
+      JSON.parse(new TextDecoder().decode(envelope.base64_to_array(encoded))),
+  };
+});
+
 const { array_to_base64 } = await import("@/services/crypto/envelope");
 
 declare global {
@@ -104,7 +114,12 @@ const NOT_PDF_BYTES = new Uint8Array([
   0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00,
 ]);
 
-function generic_attachment_payload(filename: string, bytes: Uint8Array) {
+async function generic_attachment_payload(filename: string, bytes: Uint8Array) {
+  const key = crypto.getRandomValues(new Uint8Array(32));
+  const nonce = crypto.getRandomValues(new Uint8Array(12));
+  const session = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["encrypt"]);
+  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, session, new Uint8Array(bytes));
+
   return {
     data: {
       total: 1,
@@ -114,15 +129,15 @@ function generic_attachment_payload(filename: string, bytes: Uint8Array) {
           mail_item_id: MAIL_ITEM_ID,
           seq_num: 0,
           size_bytes: bytes.byteLength,
-          encrypted_data: array_to_base64(bytes),
-          data_nonce: array_to_base64(new Uint8Array(12)),
+          encrypted_data: array_to_base64(new Uint8Array(data)),
+          data_nonce: array_to_base64(nonce),
           meta_nonce: array_to_base64(new Uint8Array(12)),
           encrypted_meta: array_to_base64(
             new TextEncoder().encode(
               JSON.stringify({
                 filename,
                 content_type: "application/octet-stream",
-                session_key: "",
+                session_key: array_to_base64(key),
               }),
             ),
           ),
@@ -211,7 +226,7 @@ describe("AttachmentList with a PDF sent as a generic binary type", () => {
 
   it("opens the PDF viewer when the bytes are a PDF", async () => {
     list_attachments_mock.mockResolvedValue(
-      generic_attachment_payload("INVOICE.PDF", PDF_BYTES),
+      await generic_attachment_payload("INVOICE.PDF", PDF_BYTES),
     );
 
     const el = await render_list();
@@ -230,7 +245,7 @@ describe("AttachmentList with a PDF sent as a generic binary type", () => {
 
   it("downloads the file when the bytes are not a PDF", async () => {
     list_attachments_mock.mockResolvedValue(
-      generic_attachment_payload("archive.pdf", NOT_PDF_BYTES),
+      await generic_attachment_payload("archive.pdf", NOT_PDF_BYTES),
     );
 
     const el = await render_list();

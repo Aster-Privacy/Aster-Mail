@@ -84,6 +84,19 @@ describe("ratchet header binding pin", () => {
     expect(state_of(bob).header_bound).toBe(true);
   });
 
+  it("enforces the header pin independently of a key commitment", async () => {
+    const { alice, bob } = await make_pair();
+    const first = await alice.encrypt("first");
+
+    state_of(bob).header_bound = true;
+    expect(state_of(bob).key_committed).toBeUndefined();
+    const before = JSON.stringify(state_of(bob));
+
+    await expect(bob.decrypt(with_header_version(first, 1))).rejects.toThrow(/unbound header/);
+    expect(JSON.stringify(state_of(bob))).toBe(before);
+    expect(await bob.decrypt(first)).toBe("first");
+  });
+
   it("refuses an unbound header on a pinned session and keeps the state", async () => {
     const { alice, bob } = await make_pair();
 

@@ -78,6 +78,24 @@ describe("deep link routing", () => {
     window.history.replaceState({}, "", "/");
   });
 
+  it("opens a single message identifier from both link formats", () => {
+    for (const base of ["astermail://", "https://app.astermail.org/"]) {
+      expect(handle_deep_link(base + "email/msg%2D42_a")).toBe(true);
+      expect(window.location.pathname).toBe("/email/msg-42_a");
+      window.history.replaceState({}, "", "/");
+    }
+  });
+
+  it("leaves the current screen unchanged for invalid message IDs", () => {
+    window.history.replaceState({}, "", "/");
+    for (const base of ["astermail://", "https://app.astermail.org/"]) {
+      for (const id of ["%2F", "%5C", "%3F", "%23", "%", "%252F", "%2E%2E"]) {
+        expect(handle_deep_link(base + "email/" + id)).toBe(false);
+        expect(window.location.pathname).toBe("/");
+      }
+    }
+  });
+
   it("opens the screens the widgets link to from the app scheme", () => {
     for (const screen of ["starred", "drafts"]) {
       expect(handle_deep_link(`astermail://${screen}`)).toBe(true);

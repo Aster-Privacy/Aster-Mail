@@ -95,16 +95,15 @@ describe("account bound contact served a lower version", () => {
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("keeps the remembered version and records it when the signing key is withheld", async () => {
-    expect(
-      await lowest_accepted_handshake(
+  it("refuses to lower a remembered floor when the signing key is withheld", async () => {
+    await expect(
+      lowest_accepted_handshake(
         PEER,
         5,
         { ...served_v4, signing_public_key: null, account_signature: null },
         true,
       ),
-    ).toBe(5);
-    expect(h.events).toEqual([[PEER, "downgraded"]]);
+    ).rejects.toThrow(/key pin unavailable/);
   });
 
   it("never settles on the transcript bound handshake for an account bound contact", async () => {

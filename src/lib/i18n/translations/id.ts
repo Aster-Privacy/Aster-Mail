@@ -7435,6 +7435,8 @@ export const id: Translations = {
       "Kode ini tidak cocok dengan perangkat untuk kode penghubung tersebut. Bandingkan setiap karakter dengan yang ditampilkan di aplikasi, lalu coba lagi. Jika tetap tidak cocok, jangan hubungkan perangkat.",
     link_device_fingerprint_link_mismatch:
       "Tautan yang membuka halaman ini ditujukan untuk perangkat yang berbeda dari kode penghubung ini, sehingga perangkat tidak dapat dihubungkan di sini. Dapatkan kode baru dari aplikasi yang ingin Anda hubungkan, lalu coba lagi.",
+    link_device_update_required:
+      "Perbarui Aster di perangkat yang ingin Anda tautkan, lalu coba lagi.",
     link_device_update_desktop:
       "Jika kode tidak ditampilkan di aplikasi, pilih Verifikasi perangkat ini. Jika opsi tersebut tidak tersedia, perbarui aplikasi, lalu coba lagi.",
     device_code_fingerprint_required_hint:

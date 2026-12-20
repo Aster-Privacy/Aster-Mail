@@ -12134,6 +12134,8 @@ export const pl = {
       "To nie zgadza się z urządzeniem dla tego kodu łączenia. Porównaj każdy znak z aplikacją, którą łączysz, i spróbuj ponownie. Jeśli nadal się nie zgadza, nie łącz urządzenia.",
     link_device_fingerprint_link_mismatch:
       "Link, który otworzył tę stronę, należy do innego urządzenia niż ten kod łączenia, więc nie możesz tutaj połączyć urządzenia. Uzyskaj nowy kod w aplikacji, którą łączysz, i spróbuj ponownie.",
+    link_device_update_required:
+      "Zaktualizuj Aster na urządzeniu, które chcesz połączyć, i spróbuj ponownie.",
     link_device_update_desktop:
       "Jeśli aplikacja go nie pokazuje, wybierz w niej Zweryfikuj to urządzenie. Jeśli aplikacja nie ma tej opcji, zaktualizuj ją i spróbuj ponownie.",
     device_code_fingerprint_required_hint:

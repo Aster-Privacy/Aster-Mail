@@ -210,7 +210,7 @@ describe("decrypt_mail_envelope trust claims in stored envelopes", () => {
 });
 
 describe("decrypt_mail_envelope attachment keys from unencrypted envelopes", () => {
-  it("still registers keys for unencrypted inbound mail", async () => {
+  it("ignores keys in unencrypted inbound mail", async () => {
     await decrypt_mail_envelope(
       as_base64(
         JSON.stringify(
@@ -221,7 +221,7 @@ describe("decrypt_mail_envelope attachment keys from unencrypted envelopes", () 
       "item-plain",
     );
 
-    expect(get_attachment_key("item-plain", 0)).toBe("server-key");
+    expect(get_attachment_key("item-plain", 0)).toBe("");
   });
 
   it("never replaces a key that came from an encrypted envelope", async () => {

@@ -106,6 +106,9 @@ describe("decrypt_attachment_data for imported mail", () => {
       array_to_base64(ciphertext),
       array_to_base64(zero_nonce),
       array_to_base64(key),
+      undefined,
+      undefined,
+      1,
     );
 
     expect(new Uint8Array(result)).toEqual(pdf_bytes);
@@ -122,9 +125,29 @@ describe("decrypt_attachment_data for imported mail", () => {
       array_to_base64(key),
       "mail-1",
       0,
+      1,
     );
 
     expect(new Uint8Array(result)).toEqual(pdf_bytes);
+  });
+
+  it("only opens unbound data with verified legacy metadata", async () => {
+    const key = random_bytes(32);
+    const nonce = random_bytes(12);
+    const ciphertext = await encrypt(key, nonce, pdf_bytes);
+
+    for (const version of [undefined, 2] as const) {
+      await expect(
+        decrypt_attachment_data(
+          array_to_base64(ciphertext),
+          array_to_base64(nonce),
+          array_to_base64(key),
+          "mail-1",
+          0,
+          version,
+        ),
+      ).rejects.toThrow();
+    }
   });
 
   it("still rejects ciphertext that fails to decrypt with a random nonce", async () => {
@@ -142,13 +165,13 @@ describe("decrypt_attachment_data for imported mail", () => {
     ).rejects.toThrow();
   });
 
-  it("returns stored bytes when no key exists and the nonce is zero", async () => {
-    const result = await decrypt_attachment_data(
-      array_to_base64(pdf_bytes),
-      array_to_base64(zero_nonce),
-      "",
-    );
-
-    expect(new Uint8Array(result)).toEqual(pdf_bytes);
+  it("requires a key even when the nonce is zero", async () => {
+    await expect(
+      decrypt_attachment_data(
+        array_to_base64(pdf_bytes),
+        array_to_base64(zero_nonce),
+        "",
+      ),
+    ).rejects.toThrow();
   });
 });

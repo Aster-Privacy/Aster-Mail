@@ -21,6 +21,13 @@ import type { PeerDowngradeFloor } from "./ratchet_identity_pin";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("./crypto_enforcement_policy", async (original) => ({
+  ...(await original<typeof import("./crypto_enforcement_policy")>()),
+  is_signed_ratchet_keys_required: () => import.meta.env.VITE_REQUIRE_SIGNED_RATCHET_KEYS === "1",
+  is_remembered_handshake_floor_enforced: () =>
+    ["1", "true"].includes(import.meta.env.VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR),
+}));
+
 const h = vi.hoisted(() => ({
   floor: "unreadable" as unknown,
   events: [] as Array<[string, string]>,

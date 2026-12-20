@@ -244,7 +244,7 @@ describe("recipient bundle trust", () => {
 
     const data = await send(sender_vault);
 
-    expect(data?.pq_ciphertext).toBeDefined();
+    expect(data).toBeNull();
     expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
       pq_signed_seen: false,
     });

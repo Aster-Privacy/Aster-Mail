@@ -153,12 +153,12 @@ describe("local_unbound_policy", () => {
     expect(local_unbound_policy()).toBe("refuse_unbound");
   });
 
-  it("accepts unbound data only in the Mac desktop app", () => {
+  it("refuses unbound data in the Mac desktop app", () => {
     vi.stubGlobal("window", { __TAURI_INTERNALS__: {} });
     vi.stubGlobal("navigator", {
       userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
     });
 
-    expect(local_unbound_policy()).toBe("accept_unbound");
+    expect(local_unbound_policy()).toBe("refuse_unbound");
   });
 });
