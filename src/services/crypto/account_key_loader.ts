@@ -25,6 +25,7 @@ import { get_current_account } from "../account_manager";
 
 import { ACCOUNT_KEY_LENGTH } from "./account_data_key";
 import {
+  ACCOUNT_KEY_TOKEN_VERSION,
   compare_account_key_token_rank,
   open_account_key_token,
   open_ranked_account_key_token,
@@ -135,7 +136,12 @@ async function create_account_key_if_absent(
     });
     const key_fingerprint = private_key.getFingerprint().toLowerCase();
 
-    if (generation !== get_account_key_generation() || read_token_floor(owner_id)) return null;
+    if (
+      generation !== get_account_key_generation() ||
+      read_token_floor(owner_id) !== null
+    ) {
+      return null;
+    }
 
     return await put_account_key_token_if_absent(token, key_fingerprint);
   } catch {
@@ -154,38 +160,59 @@ async function current_user_id(): Promise<string | null> {
   }
 }
 
-function read_token_floor(user_id: string | null): AccountKeyTokenRank | null {
-  if (!user_id) return null;
+type TokenFloor = AccountKeyTokenRank | null | "unavailable";
+
+function read_token_floor(user_id: string | null): TokenFloor {
+  if (!user_id) return "unavailable";
 
   try {
-    const parsed: unknown = JSON.parse(
-      localStorage.getItem(TOKEN_FLOOR_KEY_PREFIX + user_id) ?? "null",
-    );
+    const raw = localStorage.getItem(TOKEN_FLOOR_KEY_PREFIX + user_id);
 
-    if (!parsed || typeof parsed !== "object") return null;
+    if (raw === null) return null;
+    const parsed: unknown = JSON.parse(raw);
+
+    if (!parsed || typeof parsed !== "object") return "unavailable";
 
     const { version, serial } = parsed as Partial<AccountKeyTokenRank>;
 
-    if (!Number.isSafeInteger(version) || !Number.isSafeInteger(serial)) {
-      return null;
+    if (version === 1 && serial === 0) return { version, serial };
+    if (
+      version !== ACCOUNT_KEY_TOKEN_VERSION ||
+      typeof serial !== "number" ||
+      !Number.isSafeInteger(serial) ||
+      serial < 1
+    ) {
+      return "unavailable";
     }
 
-    return { version: version as number, serial: serial as number };
+    return { version, serial };
   } catch {
-    return null;
+    return "unavailable";
   }
 }
 
-function write_token_floor(user_id: string | null, rank: AccountKeyTokenRank) {
-  if (!user_id) return;
+function advance_token_floor(
+  user_id: string | null,
+  observed: TokenFloor,
+  rank: AccountKeyTokenRank | null,
+): TokenFloor {
+  if (!user_id || observed === "unavailable") return "unavailable";
+  const stored = read_token_floor(user_id);
+
+  if (stored === "unavailable") return stored;
+  const next = higher_rank(stored, higher_rank(observed, rank));
+
+  if (!next || next === stored) return next;
 
   try {
     localStorage.setItem(
       TOKEN_FLOOR_KEY_PREFIX + user_id,
-      JSON.stringify({ version: rank.version, serial: rank.serial }),
+      JSON.stringify(next),
     );
+
+    return next;
   } catch {
-    return;
+    return "unavailable";
   }
 }
 
@@ -267,7 +294,7 @@ export async function load_account_keys_for_session(
 
   if (generation !== get_account_key_generation()) return 0;
 
-  const user_id = owner_id ?? await current_user_id();
+  const user_id = owner_id ?? (await current_user_id());
   const floor = read_token_floor(user_id);
 
   if (generation !== get_account_key_generation()) return 0;
@@ -286,7 +313,9 @@ export async function load_account_keys_for_session(
     ? await load_token(current.token, own_keys, passphrase, generation)
     : null;
   let loaded = current_rank ? 1 : 0;
-  let observed = higher_rank(floor, current_rank);
+
+  if (generation !== get_account_key_generation()) return loaded;
+  let observed = advance_token_floor(user_id, floor, current_rank);
   let history;
 
   try {
@@ -298,21 +327,34 @@ export async function load_account_keys_for_session(
 
   for (const entry of history.slice(0, MAX_ACCOUNT_KEY_HISTORY)) {
     if (generation !== get_account_key_generation()) return loaded;
-    const rank = await load_token(entry.token, own_keys, passphrase, generation);
+    const rank = await load_token(
+      entry.token,
+      own_keys,
+      passphrase,
+      generation,
+    );
 
     if (!rank) continue;
     loaded += 1;
-    observed = higher_rank(observed, rank);
+    if (generation !== get_account_key_generation()) return loaded;
+    observed = advance_token_floor(user_id, observed, rank);
   }
 
   if (generation !== get_account_key_generation() || !user_id) return loaded;
 
-  const next_floor = higher_rank(observed, read_token_floor(user_id));
+  const next_floor = advance_token_floor(user_id, observed, null);
 
-  if (next_floor) write_token_floor(user_id, next_floor);
+  if (!next_floor || next_floor === "unavailable") return loaded;
 
   if (current && current_rank && meets_floor(current_rank, next_floor)) {
-    const selected = await load_token(current.token, own_keys, passphrase, generation, write_epoch, next_floor);
+    const selected = await load_token(
+      current.token,
+      own_keys,
+      passphrase,
+      generation,
+      write_epoch,
+      next_floor,
+    );
 
     if (selected && generation === get_account_key_generation()) {
       void sync_escrow(vault, passphrase, current, own_keys, user_id);

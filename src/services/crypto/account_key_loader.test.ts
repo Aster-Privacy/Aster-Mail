@@ -177,6 +177,86 @@ describe("load_account_keys_for_session", () => {
     expect(get_account_data_write_key("astermail-tags-v1")).toBeNull();
   });
 
+  it("keeps a newer serial after an interrupted history read and a new session", async () => {
+    const me = await make_key();
+    const vault = vault_with(me.privateKey);
+    const key = crypto.getRandomValues(new Uint8Array(32));
+    const older = crypto.getRandomValues(new Uint8Array(32));
+    const newest = await seal_account_key_token(key, me.privateKey, PASS, 4);
+
+    api.get_account_key_token.mockResolvedValue(token_row(newest));
+    api.get_account_key_token_history.mockRejectedValueOnce(
+      new Error("offline"),
+    );
+    await expect(load_account_keys_for_session(vault, PASS)).rejects.toThrow(
+      "offline",
+    );
+
+    clear_account_key_derived_keks();
+    api.get_account_key_token.mockResolvedValue(
+      token_row(await seal_account_key_token(older, me.privateKey, PASS, 3)),
+    );
+    expect(await load_account_keys_for_session(vault, PASS)).toBe(1);
+    expect(get_account_data_write_key("astermail-tags-v1")).toBeNull();
+    expect(get_legacy_crypto_keys().length).toBeGreaterThan(0);
+
+    clear_account_key_derived_keks();
+    api.get_account_key_token.mockResolvedValue(null);
+    expect(await load_account_keys_for_session(vault, PASS)).toBe(0);
+    expect(api.put_account_key_token_if_absent).not.toHaveBeenCalled();
+
+    api.get_account_key_token.mockResolvedValue(token_row(newest));
+    expect(await load_account_keys_for_session(vault, PASS)).toBe(1);
+    expect(await write_key_opens_under(key)).toBe(true);
+  });
+
+  it("keeps older keys readable without replacing unreadable local history", async () => {
+    const me = await make_key();
+    const vault = vault_with(me.privateKey);
+    const legacy = crypto.getRandomValues(new Uint8Array(32));
+    const floor_key = "astermail_account_key_floor:test-user";
+
+    localStorage.setItem(floor_key, "{");
+    api.get_account_key_token.mockResolvedValue(
+      token_row(await seal_legacy_token(legacy, me.privateKey)),
+    );
+    expect(await load_account_keys_for_session(vault, PASS)).toBe(1);
+    expect(get_account_data_write_key("astermail-tags-v1")).toBeNull();
+    expect(get_legacy_crypto_keys().length).toBeGreaterThan(0);
+    expect(localStorage.getItem(floor_key)).toBe("{");
+
+    clear_account_key_derived_keks();
+    api.get_account_key_token.mockResolvedValue(null);
+    expect(await load_account_keys_for_session(vault, PASS)).toBe(0);
+    expect(api.put_account_key_token_if_absent).not.toHaveBeenCalled();
+  });
+
+  it("keeps the key read-only when saving local history fails", async () => {
+    const me = await make_key();
+    const vault = vault_with(me.privateKey);
+    const key = crypto.getRandomValues(new Uint8Array(32));
+
+    api.get_account_key_token.mockResolvedValue(
+      token_row(await seal_account_key_token(key, me.privateKey, PASS)),
+    );
+    const save = vi.fn(() => {
+      throw new Error("storage full");
+    });
+
+    vi.stubGlobal("localStorage", { getItem: () => null, setItem: save });
+    try {
+      expect(await load_account_keys_for_session(vault, PASS)).toBe(1);
+      expect(get_account_data_write_key("astermail-tags-v1")).toBeNull();
+      expect(get_legacy_crypto_keys().length).toBeGreaterThan(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(save).toHaveBeenCalled();
+    expect(await load_account_keys_for_session(vault, PASS)).toBe(1);
+    expect(await write_key_opens_under(key)).toBe(true);
+  });
+
   it("keeps both keys read-only when history is newer than the current token", async () => {
     const me = await make_key();
     const newer_key = Uint8Array.from({ length: 32 }, (_, i) => 60 + i);
@@ -371,7 +451,7 @@ describe("load_account_keys_for_session", () => {
     expect(api.put_account_key_token_if_absent).not.toHaveBeenCalled();
   });
 
-  it("loads the current key and older keys from history", async () => {
+  it.each([1, 2])("decrypts v%i history", async (version) => {
     const old_identity = await make_key();
     const identity = await make_key();
     const current_key = Uint8Array.from({ length: 32 }, (_, i) => i);
@@ -385,11 +465,13 @@ describe("load_account_keys_for_session", () => {
     api.get_account_key_token_history.mockResolvedValue([
       {
         ...token_row(
-          await seal_account_key_token(
-            older_key,
-            old_identity.privateKey,
-            PASS,
-          ),
+          version === 1
+            ? await seal_legacy_token(older_key, old_identity.privateKey)
+            : await seal_account_key_token(
+                older_key,
+                old_identity.privateKey,
+                PASS,
+              ),
         ),
         archived_at: "",
       },
