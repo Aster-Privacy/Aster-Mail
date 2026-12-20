@@ -1313,6 +1313,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
               theme: theme as "light" | "dark",
             },
             vault,
+            "register",
           ),
           new Promise<void>((resolve) => setTimeout(resolve, 8000)),
         ]);

@@ -1281,9 +1281,10 @@ async function get_preferences_via_http(
 async function save_preferences_via_http(
   preferences: UserPreferences,
   vault: EncryptedVault,
+  mode: "save" | "register" = "save",
 ): Promise<string | null> {
   const account = preference_account();
-  const payload = await prepare_preferences_payload(preferences, vault);
+  const payload = await prepare_preferences_payload(preferences, vault, mode);
 
   if (!payload || account !== preference_account()) return null;
   const { encrypted, nonce, expected_version } = payload;
@@ -1747,9 +1748,10 @@ export async function get_preferences(
 export async function save_preferences(
   preferences: UserPreferences,
   vault: EncryptedVault,
+  mode: "save" | "register" = "save",
 ): Promise<{ data: { success: boolean; blob_marker?: string | null } }> {
   try {
-    const blob_marker = await save_preferences_via_http(preferences, vault);
+    const blob_marker = await save_preferences_via_http(preferences, vault, mode);
 
     return { data: { success: blob_marker !== null, blob_marker } };
   } catch {
@@ -1821,6 +1823,7 @@ export function reconcile_preferences(
 export async function prepare_preferences_payload(
   preferences: UserPreferences,
   vault: EncryptedVault,
+  mode: "save" | "register" = "save",
 ): Promise<{
   encrypted: string;
   nonce: string;
@@ -1829,7 +1832,7 @@ export async function prepare_preferences_payload(
 } | null> {
   try {
     const account = preference_account();
-    const expected_version =
+    const expected_version = mode === "register" ? 0 :
       accepted_preferences_version(account) ??
       (revision_writes(account) && may_initialize_preferences(account)
         ? 0

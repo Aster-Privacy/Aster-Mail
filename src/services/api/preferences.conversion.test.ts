@@ -121,6 +121,13 @@ beforeEach(() => {
 });
 
 describe("convert_preferences_to_account_key", () => {
+  it("uses a create-only version for registration before any reads", async () => {
+    h.account = crypto.randomUUID();
+    const payload = await prepare_preferences_payload(DEFAULT_PREFERENCES, vault, "register");
+
+    expect(payload?.expected_version).toBe(0);
+  });
+
   it("keeps the Calendar record version during conversion and subsequent saves", async () => {
     const account = crypto.randomUUID();
 
