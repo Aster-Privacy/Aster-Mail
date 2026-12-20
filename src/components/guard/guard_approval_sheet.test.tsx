@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { fingerprint_of_encoded_device_keys } from "@/lib/crypto/device_fingerprint";
 import type { ReactNode } from "react";
 import type { GuardRequestSummary } from "@/services/api/guard";
 import type { GuardDevice } from "@/services/guard/guard_device";
@@ -37,6 +38,7 @@ import {
 } from "@/lib/crypto/guard_action";
 import { context_aad } from "@/lib/crypto/guard_seal";
 import { device_code_digest } from "@/services/guard/device_code_approval";
+import { approve_guard_sign_in } from "@/services/guard/guard_approval";
 
 const h = vi.hoisted(() => ({
   passphrase: "vault pass" as string | null,
@@ -320,7 +322,10 @@ let root: Root;
 let device: ReturnType<typeof fake_device>;
 let on_done: ReturnType<typeof vi.fn<(request_id: string) => void>>;
 
+let displayed_fingerprint: string;
+
 function render(v: GuardRequestView, finish_delay_ms = 0) {
+  displayed_fingerprint = fingerprint_of_encoded_device_keys(v.summary.new_device)!;
   act(() => {
     root.render(
       <GuardApprovalSheet
@@ -356,7 +361,21 @@ function typed(): string {
     .join("");
 }
 
-function type_number(value: string) {
+function type_fingerprint(value: string) {
+  const field = container.querySelector<HTMLInputElement>("#guard_device_fingerprint")!;
+  const setter = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    "value",
+  )!.set!;
+
+  act(() => {
+    setter.call(field, value);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
+function type_number(value: string, include_fingerprint = true) {
+  if (include_fingerprint) type_fingerprint(displayed_fingerprint);
   const setter = Object.getOwnPropertyDescriptor(
     HTMLInputElement.prototype,
     "value",
@@ -397,6 +416,50 @@ afterEach(() => {
 });
 
 describe("GuardApprovalSheet", () => {
+  it("requires device confirmation before requesting the vault", async () => {
+    const request = summary();
+    const read_passphrase = vi.fn(() => null);
+    const request_proof = vi.fn(async () => null);
+    const result = await approve_guard_sign_in({
+      request,
+      number: 42,
+      confirmed_fingerprint: fingerprint_of_encoded_device_keys(new_device_keys())!,
+      user_id: USER_ID,
+      device,
+      request_proof,
+      read_passphrase,
+    });
+
+    expect(result.kind).toBe("keys_changed");
+    expect(read_passphrase).not.toHaveBeenCalled();
+    expect(request_proof).not.toHaveBeenCalled();
+    expect(api.approve_guard_request).not.toHaveBeenCalled();
+  });
+
+  it("asks for an update when the request lacks an action key", () => {
+    const v = view();
+
+    v.summary.new_device.action_pk = null;
+    render(v);
+    expect(container.textContent).toContain("guard.error_upgrade");
+    expect(button("guard.approve_confirm").disabled).toBe(true);
+  });
+
+  it.each(["sign_in", "join"] as const)(
+    "requires the matching fingerprint for %s",
+    async (kind) => {
+      render(view({ kind }));
+      type_number("42", false);
+      expect(button("guard.approve_confirm").disabled).toBe(true);
+      type_fingerprint(fingerprint_of_encoded_device_keys(new_device_keys())!);
+      await click("guard.approve_confirm");
+      expect(api.approve_guard_request).not.toHaveBeenCalled();
+      expect(button("guard.approve_confirm").disabled).toBe(true);
+      type_fingerprint(displayed_fingerprint);
+      expect(button("guard.approve_confirm").disabled).toBe(false);
+    },
+  );
+
   it("keeps Approve disabled until two digits are typed", () => {
     render(view());
     expect(button("guard.approve_confirm").disabled).toBe(true);
@@ -831,8 +894,11 @@ describe("GuardApprovalHost", () => {
     vi.mocked(device_module.get_guard_device)
       .mockResolvedValueOnce(device)
       .mockResolvedValueOnce(device);
+    const pending = summary();
+
+    displayed_fingerprint = fingerprint_of_encoded_device_keys(pending.new_device)!;
     vi.mocked(api.list_guard_requests)
-      .mockResolvedValueOnce({ data: { requests: [summary()] } } as never)
+      .mockResolvedValueOnce({ data: { requests: [pending] } } as never)
       .mockResolvedValueOnce({ data: { requests: [] } } as never);
     vi.mocked(api.approve_guard_request).mockResolvedValueOnce({
       error: "wrong",

@@ -100,7 +100,8 @@ afterEach(() => {
 
 describe("GuardWaitingScreen", () => {
   it("shows the two-digit number to match", () => {
-    render(state({ number: 7 }));
+    render(state({ number: 7, device_fingerprint: "1234 ABCD" }));
+    expect(container.textContent).toContain("1234 ABCD");
     expect(
       container.querySelector('[data-testid="guard_number"]')?.textContent,
     ).toBe("07");

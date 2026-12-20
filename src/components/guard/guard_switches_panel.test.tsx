@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { device_key_fingerprint } from "@/lib/crypto/device_fingerprint";
 import type { ReactNode } from "react";
 import type { GuardStatus } from "@/services/api/guard";
 import type { GuardDevice } from "@/services/guard/guard_device";
@@ -650,6 +651,14 @@ describe("guard switches panel", () => {
         action.signature,
       ),
     ).toBe(true);
+    expect(by_test_id("guard_join_fingerprint").textContent).toContain(
+      device_key_fingerprint(
+        base64url_decode(device.ed25519_pk),
+        base64url_decode(device.mlkem_pk),
+        base64url_decode(device.x25519_pk),
+        base64url_decode(device.action_pk),
+      ),
+    );
     const shown = Number(by_test_id("guard_join_number").textContent);
 
     expect(body.number_hash).toBe(

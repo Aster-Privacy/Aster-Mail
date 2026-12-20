@@ -25,6 +25,10 @@ import type {
 import type { GuardDevice } from "@/services/guard/guard_device";
 
 import {
+  fingerprint_matches,
+  fingerprint_of_encoded_device_keys,
+} from "@/lib/crypto/device_fingerprint";
+import {
   base64url_decode,
   base64url_encode,
   choose_envelope_version,
@@ -90,6 +94,7 @@ export type GuardDenyOutcome =
   | GuardFailure;
 
 export interface GuardApproveInput {
+  confirmed_fingerprint: string;
   request: GuardRequestSummary;
   number: number;
   user_id: string;
@@ -230,11 +235,25 @@ export async function approve_guard_sign_in(
 
   if (!is_guard_number(number)) return { kind: "wrong_number" };
 
-  const digest = device_code_digest(request.new_device);
+  const target = { ...request.new_device };
+  const request_id = request.id;
+  const versions = [...request.envelope_versions];
+  if (!target.action_pk) {
+    return { kind: "error", server_code: "CLIENT_UPGRADE_REQUIRED" };
+  }
+  const fingerprint = fingerprint_of_encoded_device_keys(target);
+
+  if (
+    !fingerprint ||
+    !fingerprint_matches(input.confirmed_fingerprint, fingerprint)
+  ) {
+    return { kind: "keys_changed" };
+  }
+  const digest = device_code_digest(target);
   let server_digest: Uint8Array;
 
   try {
-    server_digest = base64url_decode(request.new_device.keys_digest);
+    server_digest = base64url_decode(target.keys_digest);
   } catch {
     return { kind: "keys_changed" };
   }
@@ -257,11 +276,11 @@ export async function approve_guard_sign_in(
     envelope = await seal_vault_key_for_device(
       passphrase_bytes,
       {
-        ed25519_pk: base64url_decode(request.new_device.ed25519_pk),
-        mlkem_pk: base64url_decode(request.new_device.mlkem_pk),
-        x25519_pk: base64url_decode(request.new_device.x25519_pk),
+        ed25519_pk: base64url_decode(target.ed25519_pk),
+        mlkem_pk: base64url_decode(target.mlkem_pk),
+        x25519_pk: base64url_decode(target.x25519_pk),
       },
-      choose_envelope_version(request.envelope_versions),
+      choose_envelope_version(versions),
     );
   } catch {
     return { kind: "error" };
@@ -276,14 +295,14 @@ export async function approve_guard_sign_in(
       device,
       user_id,
       GUARD_ACTION.approve,
-      approve_subject(request.id, digest, number),
+      approve_subject(request_id, digest, number),
       proof,
     );
   } catch {
     return { kind: "error" };
   }
 
-  const response = await approve_guard_request(request.id, {
+  const response = await approve_guard_request(request_id, {
     number,
     approval_envelope: base64url_encode(envelope),
     action,
