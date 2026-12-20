@@ -25,6 +25,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { api_client } from "./client";
 import {
   get_preferences,
+  registration_preferences,
   cache_preferences_locally,
   clear_preferences_cache,
   DEFAULT_PREFERENCES,
@@ -86,6 +87,34 @@ describe("get_preferences end-to-end with a stale-stripped server blob", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     clear_preferences_cache();
+  });
+
+  it("keeps signup image loading and tracker protection on first read", async () => {
+    server_returns({ ...registration_preferences() });
+
+    const { data, loaded_from_server } = await get_preferences(vault);
+
+    expect(loaded_from_server).toBe(true);
+    expect(data).toMatchObject({
+      block_remote_images: false,
+      load_remote_images: "always",
+      external_content_blocking_mode: "trackers",
+      block_tracking_pixels: true,
+      block_external_content: true,
+      block_remote_css: true,
+      block_remote_fonts: true,
+    });
+    expect(DEFAULT_PREFERENCES.block_remote_images).toBe(true);
+  });
+
+  it.each(["ask", "never"] as const)("preserves an existing %s choice", async (mode) => {
+    server_returns(complete_server_blob({ load_remote_images: mode, block_remote_images: true }));
+
+    const { data, loaded_from_server } = await get_preferences(vault);
+
+    expect(loaded_from_server).toBe(true);
+    expect(data.load_remote_images).toBe(mode);
+    expect(data.block_remote_images).toBe(true);
   });
 
   it("resolves show_aster_branding to the cached false when the server blob is missing the key", async () => {
