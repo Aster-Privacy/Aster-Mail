@@ -5,17 +5,19 @@
   </picture>
 </p>
 
-Aster Mail is a free, end-to-end encrypted mail service with open-source apps. Every message, subject line, and attachment between Aster users is encrypted locally on your device, and mail to an outside address is encrypted on your device whenever the recipient publishes an OpenPGP key. This means we have no way to read that email and we never will.
+Aster Mail is a free email service with open-source apps. You can send end-to-end encrypted email between Aster accounts without setting up your own keys.
 
 You can sign up at [astermail.org](https://astermail.org). A phone number and recovery email are not required.
 
 ## How it works
 
-All Aster-to-Aster messages are end-to-end encrypted inside an X3DH and Double Ratchet protocol whose key exchange is a post-quantum hybrid (ML-KEM-768 and P-256 ECDH), which protects against store-now-decrypt-later attacks. Signatures use Ed25519 and P-256 ECDSA, which are classical. The subject lines of these messages are encrypted too, so we can't read them. Mail you send outside Aster uses standard OpenPGP (Ed25519 and Curve25519) when the recipient publishes a key. Post-quantum protection applies only between Aster accounts.
+**Between Aster accounts.** When your app uses the Double Ratchet, it encrypts the subject, message body, and attachments on your device. With compatible apps and keys, the X3DH handshake combines ML-KEM-768 with P-256 ECDH for post-quantum key exchange. Older sessions and OpenPGP delivery can use classical encryption. Signatures use classical algorithms such as Ed25519 and P-256 ECDSA.
 
-Your keys are yours, and they are fully portable. You can export them and use them with GPG or any OpenPGP client. Encryption between Aster users needs no setup. To let people outside Aster find your public key, turn on WKD or keyserver publishing in **Settings** > **Encryption**. Both are off by default.
+**Outside Aster.** Your app can encrypt outgoing mail with OpenPGP when it has a usable public key for the recipient. You can export your OpenPGP keys for use with GPG or another compatible client. To let others find your public key, turn on WKD or keyserver publishing in **Settings** > **Encryption**. Both are off by default.
 
-Aster runs on a zero-access architecture located in Germany. Mail that arrives from outside Aster without OpenPGP encryption reaches our servers readable. We run it through spam filtering and then encrypt it with your public key for storage. An account that has no usable encryption key yet can have new incoming mail stored unencrypted until its app creates one. Your private keys are stored on our servers only in a vault encrypted with a key derived from your password. Routing data such as sender and recipient addresses and timestamps stays visible to our servers, because mail can't be delivered without it.
+**What the servers can see.** Aster's servers in Germany can see sender and recipient addresses, timestamps, message sizes, and attachment sizes. They can also read incoming mail sent without end-to-end encryption. After spam filtering, Aster encrypts that mail for storage if your account has a usable public key. Otherwise, the mail can remain unencrypted. Scheduled mail to outside recipients can be readable by the server until delivery.
+
+**Recovering older mail.** Aster keeps encrypted copies of messages and keys so you can restore mail and read it on another device. Forward secrecy for a ratchet session does not extend to copies you can still open with your recovery keys. Keep your account recovery codes private. A valid code can restore access to your encrypted mail.
 
 ## Getting started
 
