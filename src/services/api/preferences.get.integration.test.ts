@@ -86,6 +86,7 @@ function complete_server_blob(
 describe("get_preferences end-to-end with a stale-stripped server blob", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     clear_preferences_cache();
   });
 
