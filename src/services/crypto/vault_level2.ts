@@ -296,26 +296,10 @@ export async function write_vault_at_level<R extends object>(
     sealed: SealedVault,
     field: { vault_kdf_iterations?: VaultKdfIterations },
   ) => Promise<R>,
-  own_vault = true,
+  _own_vault = true,
 ): Promise<{ response: R; sealed: SealedVault; iterations: VaultKdfIterations }> {
   const sealed = await seal(first);
   const response = await send(sealed, vault_kdf_field(first));
-
-  if (
-    first === VAULT_KDF_ITERATIONS_LEVEL2 &&
-    (!own_vault || current_vault_iterations !== VAULT_KDF_ITERATIONS_LEVEL2) &&
-    is_level2_refusal(response as { status?: number; server_code?: string })
-  ) {
-    if (own_vault) mark_level2_refused();
-    const fallback = await seal(VAULT_KDF_ITERATIONS_LEGACY);
-    const retried = await send(fallback, {});
-
-    return {
-      response: retried,
-      sealed: fallback,
-      iterations: VAULT_KDF_ITERATIONS_LEGACY,
-    };
-  }
 
   if (
     first !== VAULT_KDF_ITERATIONS_LEVEL2 &&

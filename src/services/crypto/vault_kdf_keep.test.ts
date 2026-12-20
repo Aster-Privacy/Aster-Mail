@@ -342,9 +342,9 @@ describe("prepare_vault_write", () => {
 
     const written = await prepared.write(send);
 
-    expect(send).toHaveBeenCalledTimes(2);
-    expect(send.mock.calls[1][1]).toEqual({});
-    expect(written.iterations).toBe(VAULT_KDF_ITERATIONS_LEGACY);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(written.iterations).toBe(VAULT_KDF_ITERATIONS_LEVEL2);
+    expect(written.response).toEqual(LEVEL2_REFUSED);
     expect(get_level2_admission()).toBe("admitted");
     expect(get_current_vault_iterations()).toBe(VAULT_KDF_ITERATIONS_LEGACY);
   });
@@ -365,8 +365,9 @@ describe("prepare_vault_write", () => {
 
     const written = await prepared.write(send);
 
-    expect(send).toHaveBeenCalledTimes(2);
-    expect(written.iterations).toBe(VAULT_KDF_ITERATIONS_LEGACY);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(written.iterations).toBe(VAULT_KDF_ITERATIONS_LEVEL2);
+    expect(written.response).toEqual(LEVEL2_REFUSED);
     expect(get_level2_admission()).toBe("unknown");
     expect(get_current_vault_iterations()).toBe(VAULT_KDF_ITERATIONS_LEVEL2);
   });
