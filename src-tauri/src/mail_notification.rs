@@ -735,7 +735,7 @@ mod tests {
             "aster://notification/open?id=abc&evil=1",
         )
         .expect("toast xml");
-        let xml = document.GetXml().expect("xml").to_string();
+        let xml = String::from_utf16(&document.GetXml().expect("xml")).expect("valid toast XML");
 
         assert!(xml.contains("activationType=\"protocol\""), "{xml}");
         assert!(
