@@ -739,9 +739,7 @@ export function ContactImportModal({
                         !contact.emails[0] &&
                         (contact.phone || contact.phone_entries?.length) &&
                         !contact.avatar_url ? (
-                          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surf-primary text-txt-secondary">
-                            <PhoneIcon className="size-[18px]" />
-                          </span>
+                          <PhoneIcon className="mx-2 size-5 shrink-0 text-txt-secondary" />
                         ) : (
                           <ContactAvatar
                             avatar_url={contact.avatar_url}
@@ -791,31 +789,31 @@ export function ContactImportModal({
         )}
         {step === "complete" && import_result && (
           <div className="space-y-4">
-            <dl className="contact_import_grid contact_import_summary">
+            <dl className="grid grid-cols-2 gap-4 py-1">
               {[
                 {
                   label: t("common.imported"),
                   value: import_result.imported,
                   icon: CheckCircleIcon,
-                  tone: "bg-emerald-600",
+                  tone: "text-emerald-700 dark:text-emerald-400",
                 },
                 {
                   label: t("common.contacts_updated_stat"),
                   value: import_result.updated,
                   icon: ArrowPathIcon,
-                  tone: "bg-brand",
+                  tone: "text-brand",
                 },
                 {
                   label: t("common.skipped"),
                   value: import_result.skipped,
                   icon: InformationCircleIcon,
-                  tone: "bg-slate-500",
+                  tone: "text-amber-700 dark:text-amber-400",
                 },
                 {
                   label: t("common.failed"),
                   value: import_result.failed,
                   icon: ExclamationCircleIcon,
-                  tone: "bg-red-600",
+                  tone: "text-red-700 dark:text-red-400",
                 },
               ]
                 .filter(
@@ -825,19 +823,15 @@ export function ContactImportModal({
                       !Object.values(import_result).some(Boolean)),
                 )
                 .map(({ label, value, icon: Icon, tone }) => (
-                  <div
-                    key={label}
-                    className="flex min-w-0 flex-col justify-center gap-2 px-4 py-4"
-                  >
+                  <div key={label} className="flex min-w-0 flex-col gap-1">
                     <dt className="flex items-center gap-2 text-[13px] font-medium text-txt-primary [overflow-wrap:anywhere]">
-                      <span
-                        className={`grid size-7 shrink-0 place-items-center rounded-[9px] text-white ${tone}`}
-                      >
-                        <Icon className="size-[19px]" strokeWidth={2} />
-                      </span>
+                      <Icon
+                        className={`size-5 shrink-0 ${tone}`}
+                        strokeWidth={2}
+                      />
                       {label}
                     </dt>
-                    <dd className="ps-0.5 text-3xl font-semibold tabular-nums text-txt-primary">
+                    <dd className="ps-7 text-3xl font-semibold tabular-nums text-txt-primary">
                       {format_number(value)}
                     </dd>
                   </div>
