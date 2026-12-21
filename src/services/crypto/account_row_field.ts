@@ -151,6 +151,29 @@ function remember_format(id: string, field: AccountField, format: FieldFormat) {
   if (formats.get(name) !== "bound") formats.set(name, format);
 }
 
+function remembered_format(
+  id: string | undefined,
+  field: AccountField,
+): FieldFormat | undefined {
+  if (
+    !id ||
+    !formats.size ||
+    !format_owner ||
+    format_owner !== get_vault_owner_id() ||
+    format_epoch !== get_vault_account_epoch()
+  )
+    return undefined;
+
+  return formats.get(field + "/" + id);
+}
+
+export function has_bound_account_field(
+  id: string,
+  field: AccountField,
+): boolean {
+  return remembered_format(id, field) === "bound";
+}
+
 export async function write_account_field(
   key: CryptoKey,
   plaintext: Uint8Array,
@@ -161,14 +184,7 @@ export async function write_account_field(
 ) {
   if (id && !snapshot?.current()) throw new Error("Account changed");
   const owner = snapshot?.owner;
-  const name = field + "/" + id;
-  const format = () =>
-    id &&
-    owner &&
-    format_owner === owner &&
-    format_epoch === get_vault_account_epoch()
-      ? formats.get(name)
-      : undefined;
+  const format = () => remembered_format(id, field);
   const known = format();
   const { nonce, params } = await reseal_write(key, plaintext, mark && !known);
 
@@ -200,39 +216,48 @@ export async function read_account_field(
 
   if (!current()) throw new Error("Account changed");
 
-  try {
-    const opened = checked(
-      await decrypt_aes_gcm_with_fallback(key, ciphertext, iv),
-    );
+  let failure: unknown;
 
-    if (has_reseal_prefix(ciphertext)) remember_format(id, field, "framed");
+  if (!has_bound_account_field(id, field)) {
+    try {
+      const opened = checked(
+        await decrypt_aes_gcm_with_fallback(key, ciphertext, iv),
+      );
 
-    return opened;
-  } catch (error) {
-    if (!current() || !owner || !id) throw error;
-
-    const additionalData = account_row_aad(owner, id, field);
-
-    for (const candidate of [key, ...get_legacy_crypto_keys()]) {
-      try {
-        const result = await crypto.subtle.decrypt(
-          { name: "AES-GCM", iv, additionalData },
-          candidate,
-          ciphertext,
-        );
-
-        const opened = checked(result);
-
-        remember_format(id, field, "bound");
-
-        return opened;
-      } catch (failure) {
-        if (!current()) throw failure;
-
-        continue;
+      if (has_bound_account_field(id, field)) {
+        new Uint8Array(opened).fill(0);
+        throw new Error("Record format changed");
       }
-    }
+      if (has_reseal_prefix(ciphertext)) remember_format(id, field, "framed");
 
-    throw error;
+      return opened;
+    } catch (error) {
+      if (!current() || !owner || !id) throw error;
+
+      failure = error;
+    }
   }
+  if (!owner || !id) throw new Error("Missing account or record");
+  const additionalData = account_row_aad(owner, id, field);
+
+  for (const candidate of [key, ...get_legacy_crypto_keys()]) {
+    try {
+      const result = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv, additionalData },
+        candidate,
+        ciphertext,
+      );
+
+      const opened = checked(result);
+
+      remember_format(id, field, "bound");
+
+      return opened;
+    } catch (error) {
+      if (!current()) throw error;
+      failure ??= error;
+    }
+  }
+
+  throw failure;
 }

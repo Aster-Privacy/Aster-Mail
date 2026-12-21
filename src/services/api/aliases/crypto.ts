@@ -18,25 +18,25 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { HASH_ALG } from "@/services/crypto/constants";
 import type {} from "@/lib/i18n/types";
 
+import { DecryptedEmailAlias, EmailAlias } from "./types";
+import { parse_websites_payload } from "./website";
+
+import { HASH_ALG } from "@/services/crypto/constants";
 import {
   get_storage_write_crypto_key,
   load_storage_write_key_bytes,
 } from "@/services/crypto/storage_write_key";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import {
+  has_bound_account_field,
   read_account_field,
   snapshot_account_field,
   write_account_field,
 } from "@/services/crypto/account_row_field";
 import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import { register_reseal_mark } from "@/services/crypto/reseal_mark";
-
-import { DecryptedEmailAlias, EmailAlias } from "./types";
-import { parse_websites_payload } from "./website";
-
 import { ignore_error } from "@/lib/ignore_error";
 import { get_active_translations } from "@/lib/i18n/translations";
 
@@ -236,7 +236,10 @@ export async function decrypt_alias_field(
 export async function decrypt_alias(
   alias: EmailAlias,
 ): Promise<DecryptedEmailAlias> {
-  if (alias.is_random && alias.local_part_nonce === "") {
+  const snapshot = snapshot_account_field();
+  const bound = () => has_bound_account_field(alias.id, "local_part");
+
+  if (alias.is_random && alias.local_part_nonce === "" && !bound()) {
     const local_part = new TextDecoder().decode(
       base64_to_array(alias.encrypted_local_part),
     );
@@ -284,6 +287,8 @@ export async function decrypt_alias(
         ignore_error("services/api/aliases/crypto:decrypt_alias", caught);
       }
     }
+
+    if (!snapshot.current() || bound()) throw new Error("Alias changed");
 
     return {
       id: alias.id,
@@ -363,6 +368,8 @@ export async function decrypt_alias(
       }
     }
 
+    if (!snapshot.current()) throw new Error("Account changed");
+
     return {
       id: alias.id,
       local_part,
@@ -389,8 +396,10 @@ export async function decrypt_alias(
       updated_at: alias.updated_at,
     };
   } catch {
+    if (!snapshot.current()) throw new Error("Account changed");
+
     const retained_local_part =
-      alias.is_retained_primary === true
+      alias.is_retained_primary === true && !bound()
         ? (alias.retained_local_part ?? "")
         : "";
 
