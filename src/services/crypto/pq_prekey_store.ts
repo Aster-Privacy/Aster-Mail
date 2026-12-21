@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { trim_map_to_size } from "@/lib/bounded_map";
 import { array_to_base64, base64_to_array } from "./base64";
 import {
   encrypted_get,
@@ -45,6 +44,7 @@ import {
   with_prekey_consumed,
 } from "./prekey_consumed_log";
 
+import { trim_map_to_size } from "@/lib/bounded_map";
 import { ignore_error } from "@/lib/ignore_error";
 import { api_client } from "@/services/api/client";
 
@@ -234,22 +234,22 @@ async function read_index(
   _storage_key: CryptoKey,
   uid: string | null,
 ): Promise<number[]> {
-  const namespaced =
-    (await encrypted_get<number[]>(index_key(uid))) || [];
+  const namespaced = (await encrypted_get<number[]>(index_key(uid))) || [];
 
   if (namespaced.length > 0 || !uid) return namespaced;
 
-  return (
-    (await encrypted_get<number[]>(PQ_PREKEY_INDEX_KEY)) || []
-  );
+  return (await encrypted_get<number[]>(PQ_PREKEY_INDEX_KEY)) || [];
 }
 
 async function update_index(
   storage_key: CryptoKey,
   uid: string | null,
   mutate: (current: number[]) => number[],
+  active?: () => boolean,
 ): Promise<void> {
   const current = await read_index(storage_key, uid);
+
+  if (active && !active()) return;
   const next = mutate(current);
 
   if (next.length === 0) {
@@ -309,6 +309,7 @@ async function upload_pq_secrets_bulk(
 async function post_pq_secrets_bulk(
   items: { key_id: number; secret: Uint8Array }[],
   sealer: PrekeySealer,
+  current?: () => boolean,
 ): Promise<boolean> {
   if (items.length === 0) return true;
 
@@ -329,6 +330,7 @@ async function post_pq_secrets_bulk(
       secrets.push({ key_id, encrypted_secret, secret_nonce });
     }
 
+    if (current && !current()) return false;
     const response = await api_client.post(
       "/crypto/v1/ratchet/pq-secret/bulk",
       { secrets },
@@ -388,11 +390,7 @@ async function fetch_pq_secret_from_server(
       return { secret: null, not_found: false };
     }
 
-    const opened = await open_server_prekey_secret(
-      "pq",
-      key_id,
-      response.data,
-    );
+    const opened = await open_server_prekey_secret("pq", key_id, response.data);
 
     if (!opened) return { secret: null, not_found: false };
 
@@ -584,18 +582,28 @@ export async function load_pq_secret(
   }
 }
 
-async function delete_local_pq_secret(key_id: number): Promise<void> {
+async function delete_local_pq_secret(
+  key_id: number,
+  active?: () => boolean,
+): Promise<void> {
   try {
     const storage_key = await get_storage_key();
     const uid = await current_account_uid();
 
+    if (active && !active()) return;
+
     await encrypted_delete(record_key(uid, key_id));
+    if (active && !active()) return;
     if (uid) {
       await encrypted_delete(legacy_record_key(key_id));
     }
 
-    await update_index(storage_key, uid, (current) =>
-      current.filter((id) => id !== key_id),
+    if (active && !active()) return;
+    await update_index(
+      storage_key,
+      uid,
+      (current) => current.filter((id) => id !== key_id),
+      active,
     );
   } catch {
     return;
@@ -608,10 +616,14 @@ export async function delete_pq_secret(key_id: number): Promise<boolean> {
   return (await delete_pq_secret_on_server(key_id)) !== "failed";
 }
 
-export async function drop_server_pq_secret(key_id: number): Promise<boolean> {
+export async function drop_server_pq_secret(
+  key_id: number,
+  current?: () => boolean,
+): Promise<boolean> {
   if ((await delete_pq_secret_on_server(key_id)) !== "deleted") return false;
 
-  await delete_local_pq_secret(key_id);
+  if (current && !current()) return false;
+  await delete_local_pq_secret(key_id, current);
 
   return true;
 }
@@ -649,8 +661,7 @@ async function drop_used_pq_secret(key_id: number): Promise<void> {
 export async function retry_pq_prekey_deletes(): Promise<void> {
   await pq_consumed_log
     .retry_deletes(
-      async (key_id) =>
-        (await delete_pq_secret_on_server(key_id)) !== "failed",
+      async (key_id) => (await delete_pq_secret_on_server(key_id)) !== "failed",
     )
     .catch(() => undefined);
 }
@@ -779,6 +790,7 @@ export async function fetch_server_pq_secret_ids(): Promise<Set<number> | null> 
 export async function reseal_server_pq_secrets(
   seal_key: CryptoKey | null,
   on_unopenable?: (key_id: number) => void,
+  current?: () => boolean,
 ): Promise<boolean> {
   const key_ids = await fetch_server_pq_secret_ids();
 
@@ -793,6 +805,7 @@ export async function reseal_server_pq_secrets(
       return await post_pq_secrets_bulk(
         pending,
         prekey_sealer_for_key(seal_key),
+        current,
       );
     } catch {
       return false;
@@ -804,6 +817,7 @@ export async function reseal_server_pq_secrets(
 
   try {
     for (const key_id of key_ids) {
+      if (current && !current()) return false;
       const response = await api_client.get<{
         key_id: number;
         encrypted_secret: string;
@@ -816,7 +830,8 @@ export async function reseal_server_pq_secrets(
         return false;
       }
 
-      if (response.data.key_id !== key_id) continue;
+      if (current && !current()) return false;
+      if (response.data.key_id !== key_id) return false;
 
       const opened = await open_server_prekey_secret(
         "pq",
@@ -843,9 +858,9 @@ export async function reseal_server_pq_secrets(
 
     return await flush();
   } catch {
-    for (const entry of pending) entry.secret.fill(0);
-
     return false;
+  } finally {
+    for (const entry of pending) entry.secret.fill(0);
   }
 }
 
@@ -935,14 +950,10 @@ export async function backfill_pq_secrets_to_server(): Promise<void> {
     };
 
     for (const key_id of ids) {
-      let record = await encrypted_get<StoredPqSecret>(
-        record_key(uid, key_id),
-      );
+      let record = await encrypted_get<StoredPqSecret>(record_key(uid, key_id));
 
       if (!record && uid) {
-        record = await encrypted_get<StoredPqSecret>(
-          legacy_record_key(key_id),
-        );
+        record = await encrypted_get<StoredPqSecret>(legacy_record_key(key_id));
       }
 
       if (!record) continue;

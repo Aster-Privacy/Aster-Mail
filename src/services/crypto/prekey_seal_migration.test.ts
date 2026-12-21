@@ -25,6 +25,8 @@ import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
+  owner: "account-a",
+  epoch: 1,
   vault_in_memory: true,
   writes_ready: true,
   retired: false,
@@ -46,6 +48,8 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("./memory_key_store", () => ({
+  get_vault_owner_id: () => h.owner,
+  get_vault_account_epoch: () => h.epoch,
   has_vault_in_memory: () => h.vault_in_memory,
 }));
 
@@ -92,6 +96,8 @@ function reset_failures(): void {
 }
 
 beforeEach(() => {
+  h.owner = "account-a";
+  h.epoch += 1;
   h.vault_in_memory = true;
   h.writes_ready = true;
   h.retired = false;
@@ -139,6 +145,59 @@ beforeEach(() => {
 });
 
 describe("prekey seal migration", () => {
+  it("does not share pending work between profiles", async () => {
+    const first = migrate_prekey_seals();
+
+    h.owner = "account-b";
+    h.epoch += 1;
+    const second = migrate_prekey_seals();
+
+    expect(await first).toBe(false);
+    expect(await second).toBe(true);
+    expect(h.retire).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops after a switch away and back during a scan", async () => {
+    h.reseal_pq.mockImplementationOnce(async () => {
+      h.epoch += 2;
+
+      return true;
+    });
+    expect(await migrate_prekey_seals()).toBe(false);
+    expect(h.reseal_ec).not.toHaveBeenCalled();
+    expect(h.retire).not.toHaveBeenCalled();
+  });
+
+  it("counts repeated failures separately for each profile", async () => {
+    h.ec_unopenable = [17];
+    await migrate_prekey_seals();
+    await migrate_prekey_seals();
+    h.owner = "account-b";
+    h.epoch += 1;
+    expect(await migrate_prekey_seals()).toBe(false);
+    expect(h.drop_ec).not.toHaveBeenCalled();
+    h.owner = "account-a";
+    h.epoch += 1;
+    expect(await migrate_prekey_seals()).toBe(true);
+    expect(h.drop_ec).toHaveBeenCalledWith(17, expect.any(Function));
+  });
+
+  it("stops a replacement batch when a different profile becomes active", async () => {
+    h.ec_unopenable = [11, 12];
+    await migrate_prekey_seals();
+    await migrate_prekey_seals();
+    h.drop_ec.mockImplementationOnce(async () => {
+      h.epoch += 1;
+      h.owner = "account-b";
+
+      return true;
+    });
+    expect(await migrate_prekey_seals()).toBe(false);
+    expect(h.drop_ec).toHaveBeenCalledTimes(1);
+    expect(h.replenish_ec).not.toHaveBeenCalled();
+    expect(h.retire).not.toHaveBeenCalled();
+  });
+
   it("re-seals both stores and then retires the old format", async () => {
     expect(await migrate_prekey_seals()).toBe(true);
     expect(h.reseal_pq.mock.calls[0][0]).toBe(h.seal_key);
@@ -225,8 +284,8 @@ describe("prekey seal migration", () => {
 
     expect(await migrate_prekey_seals()).toBe(true);
 
-    expect(h.drop_ec).toHaveBeenCalledWith(5);
-    expect(h.delete_pq).toHaveBeenCalledWith(9);
+    expect(h.drop_ec).toHaveBeenCalledWith(5, expect.any(Function));
+    expect(h.delete_pq).toHaveBeenCalledWith(9, expect.any(Function));
     expect(h.replenish_ec).toHaveBeenCalledTimes(1);
     expect(h.upload_pq).toHaveBeenCalledWith(true);
     expect(h.retire).toHaveBeenCalledTimes(1);
@@ -262,8 +321,8 @@ describe("prekey seal migration", () => {
 
     expect(h.reseal_ec.mock.calls[0][0]).toBeNull();
     expect(h.create_key).toHaveBeenCalledTimes(1);
-    expect(h.drop_ec).toHaveBeenCalledWith(5);
-    expect(h.delete_pq).toHaveBeenCalledWith(9);
+    expect(h.drop_ec).toHaveBeenCalledWith(5, expect.any(Function));
+    expect(h.delete_pq).toHaveBeenCalledWith(9, expect.any(Function));
     expect(h.replenish_ec).toHaveBeenCalledTimes(1);
     expect(h.upload_pq).toHaveBeenCalledWith(true);
     expect(h.replace_signed).toHaveBeenCalledTimes(1);
@@ -277,7 +336,7 @@ describe("prekey seal migration", () => {
 
     expect(await migrate_prekey_seals()).toBe(false);
 
-    expect(h.drop_ec).toHaveBeenCalledWith(5);
+    expect(h.drop_ec).toHaveBeenCalledWith(5, expect.any(Function));
     expect(h.replenish_ec).not.toHaveBeenCalled();
     expect(h.replace_signed).not.toHaveBeenCalled();
     expect(h.retire).not.toHaveBeenCalled();
@@ -326,7 +385,7 @@ describe("prekey seal migration", () => {
     expect(await migrate_prekey_seals()).toBe(true);
 
     expect(h.drop_ec).toHaveBeenCalledTimes(1);
-    expect(h.drop_ec).toHaveBeenCalledWith(6);
+    expect(h.drop_ec).toHaveBeenCalledWith(6, expect.any(Function));
     expect(h.replace_signed).toHaveBeenCalledTimes(1);
   });
 

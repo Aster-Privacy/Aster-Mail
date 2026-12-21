@@ -277,8 +277,9 @@ export interface UploadPrekeyBundleResult {
 export async function upload_prekey_bundle(
   vault: EncryptedVault,
   owner_user_id: string | null = capture_publish_owner(),
+  current?: () => boolean,
 ): Promise<boolean> {
-  return (await upload_prekey_bundle_result(vault, owner_user_id)).ok;
+  return (await upload_prekey_bundle_result(vault, owner_user_id, current)).ok;
 }
 
 let deferred_publish_unsubscribe: (() => void) | null = null;
@@ -320,6 +321,7 @@ export function has_deferred_prekey_publish(): boolean {
 export async function upload_prekey_bundle_result(
   vault: EncryptedVault,
   owner_user_id: string | null = capture_publish_owner(),
+  current?: () => boolean,
 ): Promise<UploadPrekeyBundleResult> {
   const identity_public = vault.ratchet_identity_public;
   const signed_prekey_public = vault.ratchet_signed_prekey_public;
@@ -353,7 +355,10 @@ export async function upload_prekey_bundle_result(
     return { ok: false, code: "unsigned_refused" };
   }
 
-  if (!(await publish_owner_is_current(owner_user_id))) {
+  if (
+    !(await publish_owner_is_current(owner_user_id)) ||
+    (current && !current())
+  ) {
     return { ok: false, code: "owner_changed" };
   }
 
@@ -365,6 +370,8 @@ export async function upload_prekey_bundle_result(
     pq_kem_public_key: vault.ratchet_pq_identity_public ?? null,
     ...account_fields,
   });
+
+  if (current && !current()) return { ok: false, code: "owner_changed" };
 
   note_account_bound_upload(account_fields, !response.error, identity_public);
 
