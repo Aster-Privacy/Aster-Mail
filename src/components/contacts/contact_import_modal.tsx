@@ -34,6 +34,11 @@ import {
   XMarkIcon,
   DocumentArrowUpIcon,
   InformationCircleIcon,
+  CheckCircleIcon,
+  ArrowPathIcon,
+  ExclamationCircleIcon,
+  PhoneIcon,
+  LinkIcon,
   ArrowRightIcon,
   MagnifyingGlassIcon,
   UserGroupIcon,
@@ -463,19 +468,17 @@ export function ContactImportModal({
   );
   const skipped_note = skipped_records.length > 0 && (
     <div
-      className="flex items-start gap-2 text-[13px] leading-5 text-txt-secondary"
+      className="flex items-start gap-2 px-1 text-[13px] leading-5 text-txt-secondary"
       role="status"
     >
-      <InformationCircleIcon className="mt-0.5 size-4 shrink-0 text-txt-muted" />
-      <div className="max-h-24 overflow-y-auto">
-        <span className="font-medium text-txt-primary">
-          {t("common.skipped")}{" "}
-          <bdi>{skipped_records.map((n) => `#${n}`).join(", ")}</bdi>
-        </span>
-        <p>
-          {t("common.contact_import_skips", { count: skipped_records.length })}
-        </p>
-      </div>
+      <InformationCircleIcon className="mt-0.5 size-4 shrink-0 text-txt-secondary" />
+      <p className="max-h-24 overflow-y-auto">
+        {t("common.contact_import_skips", {
+          records: skipped_records
+            .map((n) => `#${format_number(n)}`)
+            .join(", "),
+        })}
+      </p>
     </div>
   );
 
@@ -509,12 +512,14 @@ export function ContactImportModal({
         {step === "select" && (
           <div className="space-y-4">
             <div
-              className={`flex flex-col items-center gap-3 rounded-[var(--aster-radius-control)] border border-dashed px-5 py-7 text-center transition-colors ${is_drag_active ? "border-brand bg-brand/5" : "border-edge-primary bg-surf-secondary"}`}
+              className={`flex flex-col items-center gap-3 contact_import_drop px-5 py-7 text-center transition-colors ${is_drag_active ? "ring-2 ring-inset ring-brand" : ""}`}
               onDragLeave={handle_drag_leave}
               onDragOver={handle_drag_over}
               onDrop={handle_drop}
             >
-              <DocumentArrowUpIcon className="size-9 text-txt-secondary" />
+              <span className="grid size-14 place-items-center rounded-full bg-surf-primary text-brand">
+                <DocumentArrowUpIcon className="size-7" />
+              </span>
               <div>
                 <p className="text-sm font-medium text-txt-primary">
                   {t("settings.drop_files_here")}
@@ -549,7 +554,7 @@ export function ContactImportModal({
               {t("common.map_csv_columns")}
             </p>
 
-            <div className="divide-y divide-edge-secondary">
+            <div className="contact_import_grid">
               {csv_headers.map((header, header_index) => {
                 const column = describe_csv_column(header);
                 const paired = column.part !== "value" && column.key;
@@ -557,7 +562,7 @@ export function ContactImportModal({
                 return (
                   <div
                     key={`${header}_${header_index}`}
-                    className="flex items-center gap-3 py-2"
+                    className="flex min-h-[60px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5"
                   >
                     <div className="min-w-0 flex-1">
                       <div
@@ -574,10 +579,13 @@ export function ContactImportModal({
                     </div>
                     <ArrowRightIcon className="w-4 h-4 text-txt-muted rtl:-scale-x-100" />
                     {paired ? (
-                      <span className="w-2/5 truncate px-2 text-sm text-txt-secondary">
-                        {column.part === "label"
-                          ? t("common.custom_label")
-                          : t("common.contact_import_auto")}
+                      <span className="flex w-2/5 items-center gap-2 px-3 text-[13px] text-txt-secondary">
+                        <LinkIcon className="size-4 shrink-0" />
+                        <span className="truncate">
+                          {column.part === "label"
+                            ? t("common.custom_label")
+                            : t("common.contact_import_auto")}
+                        </span>
                       </span>
                     ) : (
                       <Select
@@ -595,7 +603,7 @@ export function ContactImportModal({
                       >
                         <SelectTrigger
                           aria-label={header}
-                          className="w-2/5 min-w-0"
+                          className="w-2/5 min-w-0 !bg-surf-primary"
                         >
                           <SelectValue />
                         </SelectTrigger>
@@ -673,8 +681,8 @@ export function ContactImportModal({
             </div>
 
             {skipped_note}
-            <div className="divide-y divide-edge-secondary">
-              <div className="flex items-center justify-between gap-3 px-1 py-2 text-[13px] text-txt-secondary">
+            <div className="contact_import_grid">
+              <div className="flex items-center justify-between gap-3 px-3 py-3 text-[13px] sm:px-5 text-txt-secondary">
                 <Checkbox
                   checked={all_visible_included}
                   disabled={is_importing || !visible_rows.length}
@@ -710,7 +718,7 @@ export function ContactImportModal({
                   return (
                     <div
                       key={index}
-                      className="contact_import_row flex w-full items-center gap-3 px-1 text-start"
+                      className="contact_import_row flex min-h-[60px] w-full items-center gap-3 px-3 text-start sm:px-5"
                     >
                       <Checkbox
                         aria-label={name}
@@ -723,14 +731,27 @@ export function ContactImportModal({
                         className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-2.5"
                         htmlFor={`${row_id}-${index}`}
                       >
-                        <ContactAvatar
-                          avatar_url={contact.avatar_url}
-                          email={contact.emails[0]}
-                          name={name}
-                          size_px={34}
-                        />
+                        {!contact.first_name &&
+                        !contact.middle_name &&
+                        !contact.last_name &&
+                        !contact.company &&
+                        !contact.nickname &&
+                        !contact.emails[0] &&
+                        (contact.phone || contact.phone_entries?.length) &&
+                        !contact.avatar_url ? (
+                          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surf-primary text-txt-secondary">
+                            <PhoneIcon className="size-[18px]" />
+                          </span>
+                        ) : (
+                          <ContactAvatar
+                            avatar_url={contact.avatar_url}
+                            email={contact.emails[0]}
+                            name={name}
+                            size_px={36}
+                          />
+                        )}
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-medium">
+                          <span className="block truncate text-sm font-medium">
                             {name}
                           </span>
                           {subtitle && (
@@ -739,7 +760,7 @@ export function ContactImportModal({
                             </span>
                           )}
                           {meta && (
-                            <span className="block break-words text-[12px] text-txt-secondary">
+                            <span className="block [overflow-wrap:anywhere] text-[13px] text-txt-secondary">
                               {meta}
                             </span>
                           )}
@@ -770,26 +791,57 @@ export function ContactImportModal({
         )}
         {step === "complete" && import_result && (
           <div className="space-y-4">
-            <dl className="divide-y divide-edge-secondary">
+            <dl className="contact_import_grid contact_import_summary">
               {[
-                { label: t("common.imported"), value: import_result.imported },
+                {
+                  label: t("common.imported"),
+                  value: import_result.imported,
+                  icon: CheckCircleIcon,
+                  tone: "bg-emerald-600",
+                },
                 {
                   label: t("common.contacts_updated_stat"),
                   value: import_result.updated,
+                  icon: ArrowPathIcon,
+                  tone: "bg-brand",
                 },
-                { label: t("common.skipped"), value: import_result.skipped },
-                { label: t("common.failed"), value: import_result.failed },
-              ].map(({ label, value }) => (
-                <div
-                  key={label}
-                  className="flex items-center justify-between py-2.5 text-sm first:pt-0 last:pb-0"
-                >
-                  <dt className="text-txt-secondary">{label}</dt>
-                  <dd className="font-medium tabular-nums text-txt-primary">
-                    {format_number(value)}
-                  </dd>
-                </div>
-              ))}
+                {
+                  label: t("common.skipped"),
+                  value: import_result.skipped,
+                  icon: InformationCircleIcon,
+                  tone: "bg-slate-500",
+                },
+                {
+                  label: t("common.failed"),
+                  value: import_result.failed,
+                  icon: ExclamationCircleIcon,
+                  tone: "bg-red-600",
+                },
+              ]
+                .filter(
+                  ({ value }, index) =>
+                    value > 0 ||
+                    (index === 0 &&
+                      !Object.values(import_result).some(Boolean)),
+                )
+                .map(({ label, value, icon: Icon, tone }) => (
+                  <div
+                    key={label}
+                    className="flex min-w-0 flex-col justify-center gap-2 px-4 py-4"
+                  >
+                    <dt className="flex items-center gap-2 text-[13px] font-medium text-txt-primary [overflow-wrap:anywhere]">
+                      <span
+                        className={`grid size-7 shrink-0 place-items-center rounded-[9px] text-white ${tone}`}
+                      >
+                        <Icon className="size-[19px]" strokeWidth={2} />
+                      </span>
+                      {label}
+                    </dt>
+                    <dd className="ps-0.5 text-3xl font-semibold tabular-nums text-txt-primary">
+                      {format_number(value)}
+                    </dd>
+                  </div>
+                ))}
             </dl>
             {skipped_note}
           </div>

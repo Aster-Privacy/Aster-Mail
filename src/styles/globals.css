@@ -3571,13 +3571,45 @@ html:not([data-input-modality="keyboard"])
   color: var(--text-muted);
 }
 
+.contact_import_grid,
+.contact_import_drop {
+  --import-fill: color-mix(in srgb, var(--text-primary) 6%, var(--bg-primary));
+  --import-hover: color-mix(in srgb, var(--text-primary) 10%, var(--bg-primary));
+  border-radius: 20px;
+}
+
+.dark :is(.contact_import_grid, .contact_import_drop) {
+  --import-fill: color-mix(in srgb, var(--text-primary) 9%, var(--bg-primary));
+  --import-hover: color-mix(in srgb, var(--text-primary) 13%, var(--bg-primary));
+}
+
+.contact_import_grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  overflow: clip;
+}
+
+.contact_import_grid > * {
+  border-radius: 4px;
+  background-color: var(--import-fill);
+}
+
+.contact_import_drop {
+  background-color: var(--import-fill);
+}
+
+.contact_import_summary {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+}
+
 .contact_import_row {
   color: var(--text-primary);
 }
 
 .contact_import_row:hover,
 .contact_import_row:focus-within {
-  background-color: var(--aster-floating-hover);
+  background-color: var(--import-hover);
 }
 
 [data-inbox-toolbar] button:focus-visible,

@@ -1245,7 +1245,7 @@ export const en: Translations = {
       "This isn't a valid web address. Enter a full link like https://example.com.",
     contact_import_hint: "A company name or phone number is enough. You can review each contact before importing.",
     contact_import_auto: "Automatic",
-    contact_import_skips: "Entries without recognized details: {{count}}. Check the fields or add a company name or phone number.",
+    contact_import_skips: "We couldn’t find contact details for {{records}}. Check the fields or add a company name or phone number.",
     csv_file_empty: "This CSV has no rows. Try a different file.",
     label_name_cannot_be_empty: "Enter a name for this label.",
     folder_name_cannot_be_empty: "Enter a name for this folder.",

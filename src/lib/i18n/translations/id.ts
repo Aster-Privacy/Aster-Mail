@@ -1007,7 +1007,7 @@ const common_id_additional = {
     "Alamat web ini tidak valid. Masukkan tautan lengkap seperti https://example.com.",
   contact_import_hint: "Nama perusahaan atau nomor telepon sudah cukup. Anda dapat meninjau setiap kontak sebelum mengimpor.",
   contact_import_auto: "Otomatis",
-  contact_import_skips: "Data yang dilewati karena tidak dikenali: {{count}}. Periksa kolom atau tambahkan perusahaan atau nomor telepon.",
+  contact_import_skips: "Detail kontak tidak ditemukan dalam entri berikut: {{records}}. Periksa pemetaan kolom atau tambahkan nama perusahaan atau nomor telepon.",
   csv_file_empty: "File CSV ini tidak berisi baris data. Coba file lain.",
   label_name_cannot_be_empty: "Masukkan nama untuk label ini.",
   folder_name_cannot_be_empty: "Masukkan nama untuk folder ini.",

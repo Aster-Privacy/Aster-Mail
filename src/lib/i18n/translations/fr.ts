@@ -1234,7 +1234,7 @@ export const fr = {
       "Cette adresse web n'est pas valide. Saisissez un lien complet comme https://example.com.",
     contact_import_hint: "Un nom d’entreprise ou un numéro de téléphone suffit. Vous pouvez vérifier chaque contact avant l’importation.",
     contact_import_auto: "Automatique",
-    contact_import_skips: "Fiches ignorées faute de données reconnues : {{count}}. Vérifiez les champs ou ajoutez une entreprise ou un numéro de téléphone.",
+    contact_import_skips: "Aucune coordonnée reconnue pour les fiches suivantes : {{records}}. Vérifiez les champs ou ajoutez une entreprise ou un numéro de téléphone.",
     csv_file_empty:
       "Ce CSV ne contient aucune ligne. Essayez un autre fichier.",
     label_name_cannot_be_empty:

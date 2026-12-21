@@ -1082,7 +1082,7 @@ export const de = {
       "Dies ist keine gültige Webadresse. Geben Sie einen vollständigen Link wie https://example.com ein.",
     contact_import_hint: "Ein Firmenname oder eine Telefonnummer genügt. Du kannst jeden Kontakt vor dem Import prüfen.",
     contact_import_auto: "Automatisch",
-    contact_import_skips: "Ohne erkennbare Angaben übersprungen: {{count}}. Prüfe die Felder dieser Einträge oder ergänze Firma oder Telefonnummer.",
+    contact_import_skips: "Keine Kontaktdaten in folgenden Einträgen erkannt: {{records}}. Prüfe die Feldzuordnung oder ergänze einen Firmennamen oder eine Telefonnummer.",
     csv_file_empty:
       "Diese CSV-Datei enthält keine Zeilen. Versuchen Sie es mit einer anderen Datei.",
     label_name_cannot_be_empty:
