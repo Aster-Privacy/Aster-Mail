@@ -93,6 +93,10 @@ export function app_route_pathname(): string {
   return app_pathname();
 }
 
+export function is_gift_claim_path(pathname: string): boolean {
+  return pathname.startsWith("/gift/");
+}
+
 export function is_public_entry_path(pathname: string): boolean {
   return PUBLIC_ENTRY_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),

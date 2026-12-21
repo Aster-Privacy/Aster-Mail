@@ -160,6 +160,7 @@ const VerifyRecoveryEmailPage = lazy_with_retry(
   () => import("@/pages/verify_recovery_email"),
 );
 const SecureViewPage = lazy_with_retry(() => import("@/pages/secure_view"));
+const GiftRedeemPage = lazy_with_retry(() => import("@/pages/gift_redeem"));
 const InvitePage = lazy_with_retry(() => import("@/pages/invite"));
 const JoinFamilyPage = lazy_with_retry(() => import("@/pages/join_family"));
 const FamilyClaimPage = lazy_with_retry(() => import("@/pages/family_claim"));
@@ -244,6 +245,7 @@ const AUTH_PREFIXES = [
   "/terms",
   "/privacy",
   "/view/",
+  "/gift/",
   "/join/",
   "/family/claim/",
 ];
@@ -882,6 +884,7 @@ function MobileApp() {
                 element={<VerifyRecoveryEmailPage />}
                 path="/verify-recovery-email"
               />
+              <Route element={<GiftRedeemPage />} path="/gift/:code" />
               <Route element={<SecureViewPage />} path="/view/:token" />
               <Route element={<JoinFamilyPage />} path="/join/family" />
               <Route
