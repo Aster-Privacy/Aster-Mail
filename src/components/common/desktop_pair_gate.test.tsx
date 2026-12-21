@@ -37,7 +37,14 @@ const settle_unlock_mock = vi.fn();
 const storage_failure_mock = vi.fn();
 const toast_mock = vi.fn();
 const erase_pairing_mock = vi.fn();
-const auth_state = { is_authenticated: false, is_loading: false };
+const switch_account_mock = vi.fn();
+const auth_state = {
+  is_authenticated: false,
+  is_loading: false,
+  accounts: [] as { id: string; device_id?: string; kind?: string }[],
+  current_account_id: "account_1",
+  switch_to_account: switch_account_mock,
+};
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key, language: "en" }),
@@ -101,7 +108,18 @@ vi.mock("@/services/account_manager", () => ({
 }));
 
 vi.mock("./desktop_code_sign_in", () => ({
-  DesktopCodeSignIn: () => "pair_screen",
+  DesktopCodeSignIn: ({
+    on_cancel,
+    cancel_label,
+  }: {
+    on_cancel?: () => void;
+    cancel_label?: string;
+  }) => (
+    <>
+      pair_screen
+      {on_cancel && <button onClick={on_cancel}>{cancel_label}</button>}
+    </>
+  ),
   resolve_device_login_session: (...args: unknown[]) =>
     resolve_session_mock(...args),
 }));
@@ -189,6 +207,8 @@ describe("desktop pair gate with a PIN locked device", () => {
     vi.clearAllMocks();
     auth_state.is_authenticated = false;
     auth_state.is_loading = false;
+    auth_state.accounts = [];
+    switch_account_mock.mockResolvedValue(undefined);
     invoke_mock.mockResolvedValue({ device_id: "device_1" });
     consume_pending_mock.mockReturnValue(null);
     relogin_mock.mockResolvedValue("locked");
@@ -299,6 +319,32 @@ describe("desktop pair gate with a PIN locked device", () => {
     expect(login_mock).not.toHaveBeenCalled();
     expect(container!.textContent).toContain("pair_screen");
   });
+
+  it.each(["rejected", "unavailable"])(
+    "offers a saved account when linking is %s",
+    async (outcome) => {
+      auth_state.accounts = [
+        { id: "account_1", device_id: "device_1" },
+        { id: "shared", kind: "shared", device_id: "device_shared" },
+        { id: "unlinked" },
+        { id: "account_2", device_id: "device_2" },
+      ];
+      relogin_mock.mockResolvedValue(outcome);
+      await render_gate();
+
+      const other = Array.from(container!.querySelectorAll("button")).find(
+        (button) =>
+          button.textContent === "auth.link_device_use_another_account",
+      );
+
+      expect(other).toBeDefined();
+      expect(switch_account_mock).not.toHaveBeenCalled();
+      await act(async () => other!.click());
+      expect(switch_account_mock).toHaveBeenCalledWith("account_2");
+      expect(erase_pairing_mock).not.toHaveBeenCalled();
+      expect(login_mock).not.toHaveBeenCalled();
+    },
+  );
 
   it("still forgets a pairing the server rejects", async () => {
     relogin_mock.mockResolvedValue("rejected");

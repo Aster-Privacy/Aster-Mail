@@ -307,6 +307,11 @@ export function use_auth_provider_state() {
         changing_account = true;
         set_state((prev) => ({ ...prev, is_loading: true }));
         const target_kind = await get_account_kind(target.id);
+        const resume_device =
+          !state.is_authenticated &&
+          target_kind !== "shared" &&
+          is_tauri() &&
+          Boolean(target.device_id);
 
         let stored_passphrase: string | null = null;
         let stored_vault: ReturnType<typeof get_stored_encrypted_vault> = null;
@@ -314,7 +319,7 @@ export function use_auth_provider_state() {
         let device_passphrase_used = false;
         let target_pin_locked = false;
 
-        if (target_kind !== "shared") {
+        if (target_kind !== "shared" && !resume_device) {
           try {
             stored_passphrase = await get_session_passphrase(target.id);
           } catch {
@@ -377,8 +382,20 @@ export function use_auth_provider_state() {
           throw e;
         }
 
+        if (resume_device && !switched) {
+          set_is_adding_account(false);
+          throw new Error("account unavailable");
+        }
         api_client.set_expected_user_id(target.user.id);
         end_account_transition();
+
+        if (resume_device) {
+          set_is_adding_account(false);
+          hard_redirect("/");
+          redirecting = true;
+
+          return;
+        }
 
         if (shared_switch) {
           try {
@@ -524,6 +541,7 @@ export function use_auth_provider_state() {
       navigate,
       state.accounts,
       state.current_account_id,
+      state.is_authenticated,
       set_is_adding_account,
       begin_account_reauth,
       set_state,

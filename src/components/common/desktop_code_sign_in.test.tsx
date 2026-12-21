@@ -110,12 +110,14 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 
-async function render_sign_in() {
+async function render_sign_in(on_cancel?: () => void) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root!.render(<DesktopCodeSignIn on_signed_in={async () => {}} />);
+    root!.render(
+      <DesktopCodeSignIn on_cancel={on_cancel} on_signed_in={async () => {}} />,
+    );
   });
   await advance(100);
 }
@@ -181,6 +183,58 @@ describe("desktop code sign-in", () => {
     root = null;
     container = null;
     vi.useRealTimers();
+  });
+
+  it.each([false, true])(
+    "stops polling a denied sign-in after activation wait %s",
+    async (held) => {
+      if (held) {
+        poll_device_code_status_mock.mockResolvedValueOnce({
+          status: "activation_pending",
+        });
+      }
+      poll_device_code_status_mock.mockResolvedValue({ status: "denied" });
+      await render_sign_in();
+      await advance(3_000);
+      await advance(60_000);
+
+      expect(container!.textContent).toContain("guard.sign_in_denied");
+      expect(container!.textContent).toContain("auth.device_code_get_new");
+      expect(poll_device_code_status_mock).toHaveBeenCalledTimes(held ? 2 : 1);
+      expect(complete_device_pairing_mock).not.toHaveBeenCalled();
+      expect(localStorage.getItem("aster_device_link_codes")).toBeNull();
+    },
+  );
+
+  it("ignores approval that arrives after switching back to an account", async () => {
+    const cancel = vi.fn();
+    let approve = () => {};
+
+    poll_device_code_status_mock.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          approve = () =>
+            resolve({
+              status: "confirmed",
+              device_id: "dev-1",
+              sealed_envelope: "env",
+            });
+        }),
+    );
+    await render_sign_in(cancel);
+    await advance(3_000);
+    const back = Array.from(container!.querySelectorAll("button")).find(
+      (button) => button.textContent === "auth.link_device_cancel",
+    );
+
+    await act(async () => {
+      back!.click();
+      approve();
+    });
+    await advance(10_000);
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(complete_device_pairing_mock).not.toHaveBeenCalled();
+    expect(localStorage.getItem("aster_device_link_codes")).toBeNull();
   });
 
   it("keeps the code on screen for its whole lifetime", async () => {

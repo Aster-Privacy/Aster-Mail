@@ -156,6 +156,14 @@ export function describe_link_error(detail: string): LinkErrorView {
 
   if (stage === "keys") return { ...keys_view(token), reference };
   if (stage === "request") return { ...request_view(token), reference };
+  if (stage === "pair" && token === "denied") {
+    return {
+      title_key: "guard.sign_in_denied_title",
+      description_key: "guard.sign_in_denied",
+      action_key: "auth.device_code_get_new",
+      reference,
+    };
+  }
 
   return {
     title_key: "auth.link_device_failed",

@@ -215,9 +215,13 @@ describe("switching into a shared mailbox", () => {
 
   it("drops the mailbox session and its queued tokens when the switch fails", () => {
     const flow = switch_flow();
-    const failed = flow.slice(
-      flow.indexOf("} catch (e) {\n            safe_log_error(e);"),
-    );
+    const login = flow.indexOf("await perform_shared_mailbox_login(");
+    const handler = flow.indexOf("} catch (e) {", login);
+
+    expect(login).toBeGreaterThan(-1);
+    expect(handler).toBeGreaterThan(login);
+
+    const failed = flow.slice(handler);
     const clear = failed.indexOf("api_client.clear_auth_data();");
     const discard = failed.indexOf(
       "api_client.discard_account_token_writes(target.id);",
