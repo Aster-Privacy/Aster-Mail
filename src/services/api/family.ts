@@ -101,12 +101,17 @@ export function prefetch_family_group(): void {
   void get_family_group();
 }
 
-export function get_family_group(): Promise<
-  ApiResponse<FamilyGroupResponse | null>
-> {
-  return api_client.get<FamilyGroupResponse | null>(
-    "/payments/v1/family?membership=optional",
-  );
+export function get_family_group(
+  fresh = false,
+): Promise<ApiResponse<FamilyGroupResponse | null>> {
+  const path = "/payments/v1/family?membership=optional";
+
+  return fresh
+    ? api_client.get<FamilyGroupResponse | null>(path, {
+        skip_cache: true,
+        skip_dedup: true,
+      })
+    : api_client.get<FamilyGroupResponse | null>(path);
 }
 
 export async function resolve_is_family_plan(): Promise<boolean | null> {

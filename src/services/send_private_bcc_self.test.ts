@@ -93,6 +93,19 @@ describe("self-send sealing", () => {
     forget_own_addresses();
   });
 
+  it("prepares separate copies for a draft with only Bcc recipients", async () => {
+    const bcc = ["first@astermail.org", "second@astermail.org"];
+    const result = await encrypt_with_private_bcc("hi", { to: [], bcc }, ME);
+
+    expect(result.is_encrypted).toBe(true);
+    expect(result.recipient_bodies).toEqual({
+      [bcc[0]]: `ratchet:${bcc[0]}`,
+      [bcc[1]]: `ratchet:${bcc[1]}`,
+    });
+    expect(h.ratchet_calls).toContainEqual([bcc[0]]);
+    expect(h.ratchet_calls).toContainEqual([bcc[1]]);
+  });
+
   it("seals a send to your own address without a ratchet copy", async () => {
     const result = await encrypt_with_private_bcc("hi", { to: [ME] }, ME);
 

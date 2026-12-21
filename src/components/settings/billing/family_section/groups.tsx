@@ -18,8 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { pending_compose_detail } from "@/lib/pending_compose";
+
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import {
+  EnvelopeIcon,
   UserGroupIcon,
   UsersIcon,
   TrashIcon,
@@ -66,7 +70,12 @@ import {
   type OrgGroup,
   type OrgGroupMember,
 } from "@/services/api/family_org";
-import { type FamilyMemberInfo } from "@/services/api/family";
+import { get_family_group, type FamilyMemberInfo } from "@/services/api/family";
+import {
+  get_vault_account_epoch,
+  get_vault_owner_id,
+} from "@/services/crypto/memory_key_store";
+import { is_email_shape } from "@/lib/email_shape";
 import { show_toast } from "@/components/toast/simple_toast";
 import { check_alias_availability } from "@/services/api/aliases";
 import { use_i18n } from "@/lib/i18n/context";
@@ -86,6 +95,7 @@ import { is_composing } from "@/utils/ime";
 
 export function GroupsContent({ members }: { members: FamilyMemberInfo[] }) {
   const { t } = use_i18n();
+  const navigate = useNavigate();
   const [groups, set_groups] = useState<OrgGroup[]>([]);
   const [loading, set_loading] = useState(true);
   const [new_name, set_new_name] = useState("");
@@ -104,6 +114,90 @@ export function GroupsContent({ members }: { members: FamilyMemberInfo[] }) {
   const [adding_to, set_adding_to] = useState<string | null>(null);
   const [add_user_id, set_add_user_id] = useState("");
   const [member_search, set_member_search] = useState("");
+  const compose_request = useRef(0);
+  const [preparing, set_preparing] = useState(false);
+
+  const cancel_compose = () => {
+    compose_request.current += 1;
+    set_preparing(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      compose_request.current += 1;
+    };
+  }, []);
+
+  const write_to_group = async (gid: string) => {
+    if (preparing) return;
+    const request = ++compose_request.current;
+    const owner = get_vault_owner_id();
+    const epoch = get_vault_account_epoch();
+    const current = () =>
+      request === compose_request.current &&
+      epoch === get_vault_account_epoch() &&
+      owner === get_vault_owner_id();
+    const failed = () =>
+      show_toast(t("settings.fam_org_groups_members_load_failed"), "error");
+
+    if (!owner) return failed();
+    set_preparing(true);
+    try {
+      const [roster, family] = await Promise.all([
+        list_group_members(gid, true),
+        get_family_group(true),
+      ]);
+
+      if (!current()) return;
+      if (
+        roster.error ||
+        !roster.data ||
+        family.error ||
+        family.data?.viewer_role !== "owner" ||
+        family.data.status !== "active"
+      ) {
+        return failed();
+      }
+      const active = new Map(
+        family.data.members
+          .filter((member) => member.status === "active")
+          .map((member) => [member.user_id, member]),
+      );
+
+      if (active.get(owner)?.role !== "owner") return failed();
+      const addresses = new Set<string>();
+
+      for (const entry of roster.data) {
+        const member = active.get(entry.user_id);
+
+        if (!member) continue;
+        if (!member.username || !member.email_domain) return failed();
+        const email = `${member.username}@${member.email_domain}`.toLowerCase();
+
+        if (!is_email_shape(email) || /[,;<>]/.test(email)) return failed();
+        addresses.add(email);
+      }
+      if (!addresses.size) {
+        show_toast(t("settings.fam_org_groups_no_members"), "error");
+
+        return;
+      }
+
+      if (window.location.pathname.startsWith("/settings")) navigate("/");
+      window.dispatchEvent(
+        new CustomEvent<pending_compose_detail>(
+          "aster:open-compose-prefilled",
+          {
+            detail: { to: [], bcc: [...addresses], subject: "", body: "" },
+          },
+        ),
+      );
+    } catch {
+      if (current()) failed();
+    } finally {
+      if (request === compose_request.current) set_preparing(false);
+    }
+  };
 
   const load_groups = useCallback(async () => {
     set_loading(true);
@@ -163,6 +257,7 @@ export function GroupsContent({ members }: { members: FamilyMemberInfo[] }) {
   };
 
   const handle_expand = async (gid: string) => {
+    cancel_compose();
     if (expanded === gid) {
       set_expanded(null);
 
@@ -258,6 +353,7 @@ export function GroupsContent({ members }: { members: FamilyMemberInfo[] }) {
   );
 
   const handle_delete = (gid: string) => {
+    cancel_compose();
     set_confirm_delete_gid(gid);
   };
   const confirm_delete = async () => {
@@ -280,6 +376,7 @@ export function GroupsContent({ members }: { members: FamilyMemberInfo[] }) {
   };
 
   const handle_remove_member = async (gid: string, uid: string) => {
+    cancel_compose();
     try {
       const r = await remove_group_member(gid, uid);
 
@@ -367,6 +464,7 @@ export function GroupsContent({ members }: { members: FamilyMemberInfo[] }) {
   };
 
   const open_add_picker = (gid: string) => {
+    cancel_compose();
     set_adding_to(gid);
     set_add_user_id("");
     set_member_search("");
@@ -702,6 +800,18 @@ export function GroupsContent({ members }: { members: FamilyMemberInfo[] }) {
                     ) : (
                       gm.length > 0 && (
                         <>
+                          <IslandDivider />
+                          <IslandRow
+                            chevron={false}
+                            icon={family_row_icon(EnvelopeIcon)}
+                            label={t("common.email_group")}
+                            on_press={
+                              preparing
+                                ? undefined
+                                : () => void write_to_group(g.id)
+                            }
+                            trailing={preparing ? <ButtonSpinner /> : undefined}
+                          />
                           <IslandDivider />
                           <IslandRow
                             chevron={false}

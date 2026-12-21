@@ -81,6 +81,7 @@ const NOT_SETTINGS = new Set([
   "settings.free_plan_banner_title",
   "settings.gift_billing_entry_title",
   "settings.fam_kids_reserve_btn",
+  "common.email_group",
   "settings.fam_org_groups_add_member",
   "settings.fam_org_groups_delete",
   "settings.ghost_alias_active",
