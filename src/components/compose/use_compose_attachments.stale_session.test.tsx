@@ -49,8 +49,10 @@ import {
 } from "./use_compose_attachments";
 let hook: UseComposeAttachmentsReturn;
 let root: Root;
+
 function Probe() {
   hook = use_compose_attachments();
+
   return null;
 }
 beforeEach(async () => {
@@ -66,6 +68,7 @@ function slow_file(name: string, contents: string) {
   const f = new File([contents], name, { type: "text/plain" });
   let release!: () => void;
   let reject_read!: () => void;
+
   vi.spyOn(f, "arrayBuffer").mockImplementation(
     () =>
       new Promise((resolve, reject) => {
@@ -73,17 +76,22 @@ function slow_file(name: string, contents: string) {
         reject_read = () => reject(new Error("read failed"));
       }),
   );
+
   return { f, release: () => release(), fail: () => reject_read() };
 }
 
 async function start(source: "picker" | "drop", files: File[]) {
-  const pending =
-    source === "drop"
-      ? hook.handle_files_drop(files)
-      : (hook.handle_file_select({
-          target: { files },
-        } as never) as unknown as Promise<void>);
-  await act(async () => {});
+  let pending!: Promise<void>;
+
+  await act(async () => {
+    pending =
+      source === "drop"
+        ? hook.handle_files_drop(files)
+        : (hook.handle_file_select({
+            target: { files },
+          } as never) as unknown as Promise<void>);
+  });
+
   return { done: pending };
 }
 
@@ -92,13 +100,15 @@ it.each(["picker", "drop"] as const)(
   async (source) => {
     const slow = slow_file("contact_a.txt", "FOR A");
     const pending = (await start(source, [slow.f])).done;
+
     expect(hook.is_loading_attachments).toBe(true);
     await act(async () => hook.reset_attachment_session());
     expect(hook.is_loading_attachments).toBe(false);
     expect(hook.has_pending_attachment_reads()).toBe(false);
-    slow.release();
-    await pending;
-    await act(async () => {});
+    await act(async () => {
+      slow.release();
+      await pending;
+    });
     expect(hook.attachments).toHaveLength(0);
     expect(hook.is_loading_attachments).toBe(false);
     expect(hook.has_pending_attachment_reads()).toBe(false);
@@ -108,29 +118,35 @@ it.each(["picker", "drop"] as const)(
 it("a stale read does not come back when the session reopens", async () => {
   const slow = slow_file("contact_a.txt", "FOR A");
   const pending = (await start("drop", [slow.f])).done;
+
   await act(async () => hook.reset_attachment_session());
   await act(async () => hook.reset_attachment_session());
-  slow.release();
-  await pending;
-  await act(async () => {});
+  await act(async () => {
+    slow.release();
+    await pending;
+  });
   expect(hook.attachments).toHaveLength(0);
 });
 
 it("the new session keeps its own reads while a stale read lands", async () => {
   const slow = slow_file("contact_a.txt", "FOR A");
   const stale = (await start("drop", [slow.f])).done;
+
   await act(async () => hook.reset_attachment_session());
   const fresh_slow = slow_file("contact_b.txt", "FOR B");
   const fresh = (await start("picker", [fresh_slow.f])).done;
-  slow.release();
-  await stale;
-  await act(async () => {});
+
+  await act(async () => {
+    slow.release();
+    await stale;
+  });
   expect(hook.attachments).toHaveLength(0);
   expect(hook.is_loading_attachments).toBe(true);
   expect(hook.has_pending_attachment_reads()).toBe(true);
-  fresh_slow.release();
-  await fresh;
-  await act(async () => {});
+  await act(async () => {
+    fresh_slow.release();
+    await fresh;
+  });
   expect(hook.attachments.map((a) => a.name)).toEqual(["contact_b.txt"]);
   expect(hook.is_loading_attachments).toBe(false);
   expect(hook.has_pending_attachment_reads()).toBe(false);
@@ -139,15 +155,17 @@ it("the new session keeps its own reads while a stale read lands", async () => {
 it("a read in a session that stays open is still attached", async () => {
   const slow = slow_file("report.txt", "KEEP");
   const pending = (await start("drop", [slow.f])).done;
-  slow.release();
-  await pending;
-  await act(async () => {});
+
+  await act(async () => {
+    slow.release();
+    await pending;
+  });
   expect(hook.attachments.map((a) => a.name)).toEqual(["report.txt"]);
   expect(hook.is_loading_attachments).toBe(false);
 });
 
 it("reset clears attachments that were already added", async () => {
-  await start("drop", [new File(["x"], "added.txt")]);
+  await act(async () => hook.handle_files_drop([new File(["x"], "added.txt")]));
   expect(hook.attachments).toHaveLength(1);
   await act(async () => hook.reset_attachment_session());
   expect(hook.attachments).toHaveLength(0);
@@ -156,11 +174,15 @@ it("reset clears attachments that were already added", async () => {
 it("a stale read that fails does not touch the new session", async () => {
   const slow = slow_file("contact_a.txt", "FOR A");
   const pending = (await start("drop", [slow.f])).done;
+
   await act(async () => hook.reset_attachment_session());
-  await start("drop", [new File(["B"], "contact_b.txt")]);
-  slow.fail();
-  await pending;
-  await act(async () => {});
+  await act(async () =>
+    hook.handle_files_drop([new File(["B"], "contact_b.txt")]),
+  );
+  await act(async () => {
+    slow.fail();
+    await pending;
+  });
   expect(hook.attachments.map((a) => a.name)).toEqual(["contact_b.txt"]);
   expect(hook.is_loading_attachments).toBe(false);
 });
@@ -169,10 +191,12 @@ it("a read that finishes after unmount is ignored", async () => {
   const slow = slow_file("contact_a.txt", "FOR A");
   const pending = (await start("drop", [slow.f])).done;
   const before_unmount = hook;
+
   await act(async () => root.unmount());
-  slow.release();
-  await pending;
-  await act(async () => {});
+  await act(async () => {
+    slow.release();
+    await pending;
+  });
   expect(before_unmount.has_pending_attachment_reads()).toBe(false);
   root = createRoot(document.createElement("div"));
   await act(async () => root.render(<Probe />));
