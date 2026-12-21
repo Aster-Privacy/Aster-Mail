@@ -39,6 +39,9 @@ import {
   ALIAS_COLUMNS,
   build_alias_rows,
   build_csv,
+  build_domain_address_rows,
+  build_json,
+  DOMAIN_ADDRESS_COLUMNS,
 } from "./alias_export_utils";
 
 import { I18nProvider } from "@/lib/i18n/context";
@@ -211,17 +214,25 @@ async function flush() {
   });
 }
 
-async function load_csv(csv: string) {
+async function load_file(content: string, name: string, type: string) {
   const input = container.querySelector(
     'input[type="file"]',
   ) as HTMLInputElement;
-  const file = new File([csv], "aliases.csv", { type: "text/csv" });
+  const file = new File([content], name, { type });
 
   Object.defineProperty(input, "files", { value: [file], configurable: true });
   await act(async () => {
     input.dispatchEvent(new Event("change", { bubbles: true }));
   });
   await flush();
+}
+
+async function load_csv(csv: string) {
+  await load_file(csv, "aliases.csv", "text/csv");
+}
+
+async function load_json(json: string) {
+  await load_file(json, "aster-aliases-2026-12-21.json", "application/json");
 }
 
 function row_for(address: string): HTMLTableRowElement {
@@ -608,6 +619,111 @@ describe("notes", () => {
       is_enabled: true,
     });
   });
+});
+
+describe("json export", () => {
+  const exported_at = "2026-12-21T00:00:00.000Z";
+  const no_aliases = "No importable aliases found";
+
+  function exported_json(aliases: DecryptedEmailAlias[]): string {
+    return build_json(
+      ALIAS_COLUMNS,
+      build_alias_rows(aliases, ALIAS_COLUMNS),
+      exported_at,
+    );
+  }
+
+  it("imports every alias from its own json export", async () => {
+    await render_modal();
+    await load_json(
+      exported_json([
+        {
+          ...make_alias("shopping", true, "Shopping"),
+          note: "Online stores\nsupport@vendor.example",
+        } as DecryptedEmailAlias,
+        make_alias("newsletters", false),
+      ]),
+    );
+
+    expect(summary_text()).not.toContain(no_aliases);
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(2);
+    await confirm_import();
+
+    const items = vi.mocked(bulk_create_aliases).mock.calls[0][0];
+
+    expect(items).toHaveLength(2);
+    expect(items[0]).toMatchObject({
+      encrypted_local_part: "enc:shopping",
+      encrypted_display_name: "enc:Shopping",
+      encrypted_note: "enc:Online stores\nsupport@vendor.example",
+      is_enabled: true,
+    });
+    expect(items[1]).toMatchObject({
+      encrypted_local_part: "enc:newsletters",
+      is_enabled: false,
+    });
+    expect(items[1].encrypted_display_name).toBeUndefined();
+    expect(items[1].encrypted_note).toBeUndefined();
+  });
+
+  it("recognizes aliases that already exist", async () => {
+    const existing = make_alias("shopping", true, "Shopping");
+
+    await render_modal({ existing_aliases: [existing] });
+    await load_json(exported_json([existing]));
+
+    expect(summary_text()).not.toContain(no_aliases);
+    expect(row_for("shopping@astermail.org")).toBeTruthy();
+  });
+
+  it("imports a custom domain address export", async () => {
+    await render_modal({
+      available_domains: ["astermail.org", "example.com"],
+      custom_domains: [{ name: "example.com", id: "domain-1" }],
+    });
+    await load_json(
+      build_json(
+        DOMAIN_ADDRESS_COLUMNS,
+        build_domain_address_rows(
+          [make_domain_address("sales", true, "Orders")],
+          DOMAIN_ADDRESS_COLUMNS,
+        ),
+        exported_at,
+      ),
+    );
+
+    expect(row_for("sales@example.com")).toBeTruthy();
+  });
+
+  it("skips malformed entries and duplicates", async () => {
+    await render_modal();
+    await load_json(
+      JSON.stringify({
+        version: 1,
+        entries: [
+          null,
+          "text",
+          { address: 7 },
+          { address: "missing-domain" },
+          { address: "One@astermail.org", display_name: 5, enabled: "no" },
+          { address: "one@astermail.org" },
+        ],
+      }),
+    );
+
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(1);
+    expect(row_for("one@astermail.org")).toBeTruthy();
+  });
+
+  it.each(["null", "[]", "{}", "not json", '{"entries":{}}'])(
+    "reports no aliases for %s",
+    async (content) => {
+      await render_modal();
+      await load_json(content);
+
+      expect(summary_text()).toContain(no_aliases);
+    },
+  );
 });
 
 describe("custom domain notes", () => {
