@@ -222,9 +222,22 @@ export const HeldSenderCard = forwardRef<HTMLDivElement, HeldSenderCardProps>(
     const sending = state === "sending";
     const done = state === "done";
 
+    const was_done = useRef(done);
     useEffect(() => {
-      if (done) undo_ref.current?.focus();
+      if (
+        !was_done.current &&
+        done &&
+        document.activeElement === document.body
+      ) {
+        undo_ref.current?.focus();
+      }
+      was_done.current = done;
     }, [done]);
+
+    const close_sheet = () => {
+      set_sheet_open(false);
+      set_choices(initial_choices());
+    };
 
     const mode = choices.mode ?? default_block_mode;
     const who_options: DecisionMenuOption[] = [
@@ -335,7 +348,7 @@ export const HeldSenderCard = forwardRef<HTMLDivElement, HeldSenderCardProps>(
 
     const decision_buttons = (in_sheet: boolean) => {
       const run = (action: () => void) => {
-        if (in_sheet) set_sheet_open(false);
+        if (in_sheet) close_sheet();
         action();
       };
       const disabled = sending || !sender.address;
@@ -576,14 +589,19 @@ export const HeldSenderCard = forwardRef<HTMLDivElement, HeldSenderCardProps>(
             icon: <NoSymbolIcon aria-hidden className="size-8" />,
             label: t("mail.screener_block"),
             color: "color-mix(in srgb, var(--color-danger) 82%, black)",
-            on_trigger: block,
+            on_trigger: () => on_decide({ kind: "block", scope: "address" }),
           }}
           right_action={{
             icon: <CheckCircleIcon aria-hidden className="size-8" />,
             label: t("mail.screener_let_in"),
             color: "var(--accent-color)",
             foreground: "var(--accent-fg, white)",
-            on_trigger: let_in,
+            on_trigger: () =>
+              on_decide({
+                kind: "let_in",
+                scope: "address",
+                destination: "inbox",
+              }),
           }}
         >
           {article}
@@ -591,7 +609,7 @@ export const HeldSenderCard = forwardRef<HTMLDivElement, HeldSenderCardProps>(
         <MobileBottomSheet
           aria_label={t("mail.screener_more_choices", { name: sender.name })}
           is_open={sheet_open && !done}
-          on_close={() => set_sheet_open(false)}
+          on_close={close_sheet}
         >
           <div className="px-4 pb-4">
             <h3 className="truncate text-[16px] font-semibold text-[var(--text-primary)]">
