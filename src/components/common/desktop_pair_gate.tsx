@@ -99,7 +99,14 @@ const page_transition = {
 };
 
 export function DesktopPairGate({ children }: { children: React.ReactNode }) {
-  const { is_authenticated, is_loading, login } = use_auth();
+  const {
+    accounts,
+    current_account_id,
+    is_authenticated,
+    is_loading,
+    login,
+    switch_to_account,
+  } = use_auth();
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
   const [checked, set_checked] = useState(() => !is_tauri());
@@ -388,8 +395,36 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
 
   if (!checked) return <FullPageLoader />;
 
+  const index = accounts.findIndex(
+    (account) => account.id === current_account_id,
+  );
+  const next_account = [
+    ...accounts.slice(index + 1),
+    ...accounts.slice(0, Math.max(0, index)),
+  ].find((account) => account.kind !== "shared" && account.device_id);
+
+  const use_another_account = async () => {
+    if (!next_account) return;
+    set_gate_state("loading");
+    try {
+      await switch_to_account(next_account.id);
+      if ((await get_current_account())?.id === next_account.id) return;
+    } catch {
+      show_toast(t("settings.switch_failed"), "error");
+    }
+    set_gate_state("pair");
+  };
+
   if (gate_state === "pair") {
-    return <DesktopCodeSignIn on_signed_in={sign_in_with_session} />;
+    return (
+      <DesktopCodeSignIn
+        cancel_label={t("auth.link_device_use_another_account")}
+        on_cancel={
+          next_account && !is_loading ? use_another_account : undefined
+        }
+        on_signed_in={sign_in_with_session}
+      />
+    );
   }
 
   if (gate_state === "unlock" && unlock_account_id) {
@@ -441,6 +476,17 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
                 >
                   {t("common.retry")}
                 </button>
+                {gate_state === "unavailable" &&
+                  next_account &&
+                  !is_loading && (
+                    <button
+                      className="aster_btn aster_btn_secondary aster_btn_xl w-full mt-3"
+                      type="button"
+                      onClick={use_another_account}
+                    >
+                      {t("auth.link_device_use_another_account")}
+                    </button>
+                  )}
                 {gate_state === "accounts_unavailable" && (
                   <button
                     className="aster_btn aster_btn_secondary aster_btn_xl w-full mt-3"

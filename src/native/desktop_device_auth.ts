@@ -69,7 +69,7 @@ export interface DeviceCodeResult {
 }
 
 export interface DeviceCodeStatus {
-  status: "pending" | "confirmed" | "expired" | "activation_pending";
+  status: "pending" | "confirmed" | "expired" | "activation_pending" | "denied";
   device_id?: string;
   sealed_envelope?: string;
   activates_at?: string;
@@ -165,17 +165,21 @@ export async function device_login(
   return result.data;
 }
 
-async function silent_device_login(
-  device_id: string,
-  notify = true,
-  expected_account_id: string | null = null,
-): Promise<void> {
+async function request_device_login(device_id: string): Promise<unknown> {
   const challenge = await device_challenge(device_id);
   const signature = await invoke<string>("device_sign_challenge", {
     nonceB64: challenge.nonce,
     signatureVersion: challenge.signature_version ?? null,
   });
-  const login_response = await device_login(challenge.challenge_id, signature);
+
+  return device_login(challenge.challenge_id, signature);
+}
+
+async function accept_device_login(
+  login_response: unknown,
+  device_id: string,
+  expected_account_id: string | null,
+): Promise<void> {
   const resp = login_response as {
     access_token?: string;
     csrf_token?: string;
@@ -200,6 +204,15 @@ async function silent_device_login(
     }
     api_client.set_authenticated(true);
   }
+}
+
+async function silent_device_login(
+  device_id: string,
+  expected_account_id: string | null,
+): Promise<void> {
+  const login_response = await request_device_login(device_id);
+
+  await accept_device_login(login_response, device_id, expected_account_id);
 
   locked_device_login = null;
   const raw_b64 = await invoke<string | null>("device_get_stored_passphrase", {
@@ -222,9 +235,7 @@ async function silent_device_login(
 
   pending_device_login = { login_response, passphrase, device_id };
 
-  if (notify) {
-    window.dispatchEvent(new CustomEvent("astermail:device-login-success"));
-  }
+  window.dispatchEvent(new CustomEvent("astermail:device-login-success"));
 }
 
 export type DeviceReloginOutcome =
@@ -253,11 +264,7 @@ async function relogin_step(device_id: string): Promise<ReloginStep> {
   if (!is_tauri()) return "unavailable";
 
   try {
-    await silent_device_login(
-      device_id,
-      true,
-      await current_account_id_or_null(),
-    );
+    await silent_device_login(device_id, await current_account_id_or_null());
 
     return "signed_in";
   } catch (caught) {
@@ -467,36 +474,37 @@ export async function complete_device_pairing(
   let login_response: Record<string, unknown> | null = null;
   let passphrase: string | null = null;
   let error: string | null = null;
+  let unsealed = false;
 
   try {
-    await invoke("device_set_id", { deviceId: device_id });
     await invoke<void>("device_unseal_vault_envelope", {
       envelopeB64: sealed_envelope,
       deviceId: device_id,
     });
+    unsealed = true;
 
-    await silent_device_login(device_id, false);
-    const pending = consume_pending_device_login();
+    const response = await request_device_login(device_id);
 
-    if (!pending?.passphrase) {
-      throw new Error("passphrase_null");
-    }
-    await confirm_passphrase_opens_vault(
-      pending.login_response,
-      pending.passphrase,
-    );
-    login_response = pending.login_response as Record<string, unknown>;
-    passphrase = pending.passphrase;
+    passphrase = await read_device_passphrase(device_id);
+    if (!passphrase) throw new Error("passphrase_null");
+    await confirm_passphrase_opens_vault(response, passphrase);
+    await invoke("device_set_id", { deviceId: device_id });
+    await accept_device_login(response, device_id, null);
+    pending_device_login = null;
+    locked_device_login = null;
+    login_response = response as Record<string, unknown>;
   } catch (err) {
     login_response = null;
     passphrase = null;
     error = err instanceof Error ? err.message : String(err);
-    await forget_device_account(device_id).catch((caught) =>
-      ignore_error(
-        "native/desktop_device_auth:complete_device_pairing",
-        caught,
-      ),
-    );
+    if (unsealed) {
+      await forget_device_account(device_id).catch((caught) =>
+        ignore_error(
+          "native/desktop_device_auth:complete_device_pairing",
+          caught,
+        ),
+      );
+    }
   }
 
   window.dispatchEvent(new CustomEvent("astermail:device-paired"));
@@ -645,7 +653,7 @@ async function run_desktop_device_auth(
 
     const expected_account_id = await current_account_id_or_null();
 
-    await silent_device_login(device_id, true, expected_account_id);
+    await silent_device_login(device_id, expected_account_id);
   } catch (caught) {
     ignore_error("native/desktop_device_auth:init", caught);
   }

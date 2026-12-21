@@ -212,6 +212,8 @@ describe("desktop device session lifecycle", () => {
     expect(events).toEqual([]);
     expect(result.error).toBeNull();
     expect(result.device_id).toBe("device-2");
+    expect(device_state.device_id).toBe("device-2");
+    expect(module.device_id_verified_for("account-1")).toBe("device-2");
     expect(result.passphrase).toBe("pass");
     expect(invoke_mock).toHaveBeenCalledWith("device_unseal_vault_envelope", {
       envelopeB64: "sealed",
@@ -228,6 +230,9 @@ describe("desktop device session lifecycle", () => {
   it("forgets the account when the passphrase does not open the vault", async () => {
     decrypt_vault_mock.mockRejectedValue(new Error("vault_decrypt_failed"));
     const module = await import("./desktop_device_auth");
+    const { api_client } = await import("@/services/api/client");
+
+    vi.mocked(api_client.set_dev_token).mockClear();
 
     const result = await module.complete_device_pairing("device-2", "sealed");
 
@@ -237,7 +242,9 @@ describe("desktop device session lifecycle", () => {
     expect(invoke_mock).toHaveBeenCalledWith("device_forget_account", {
       deviceId: "device-2",
     });
-    expect(device_state.device_id).toBeNull();
+    expect(device_state.device_id).toBe("device-1");
+    expect(api_client.set_dev_token).not.toHaveBeenCalled();
+    expect(module.device_id_verified_for("account-1")).toBeNull();
   });
 
   it("forgets the account when the login response carries no vault", async () => {
@@ -310,15 +317,16 @@ describe("desktop device session lifecycle", () => {
     });
   });
 
-  it("forgets only the failed account when pairing breaks", async () => {
+  it("leaves saved devices untouched when the envelope cannot be opened", async () => {
     const module = await import("./desktop_device_auth");
 
     const result = await module.complete_device_pairing("device-2", "broken");
 
     expect(result.error).toBe("bad envelope");
-    expect(invoke_mock).toHaveBeenCalledWith("device_forget_account", {
-      deviceId: "device-2",
-    });
+    expect(device_state.device_id).toBe("device-1");
+    expect(invoke_mock.mock.calls.map(([cmd]) => cmd)).not.toContain(
+      "device_forget_account",
+    );
     expect(invoke_mock).not.toHaveBeenCalledWith(
       "device_clear_session",
       undefined,

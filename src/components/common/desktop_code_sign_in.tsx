@@ -242,9 +242,18 @@ export function DesktopCodeSignIn({
     let device_key = "";
 
     const fail = (detail: string) => {
-      if (cancelled) return;
+      if (cancelled || !active_ref.current) return;
       set_error_detail(detail);
       set_flow_state("error");
+    };
+
+    const end_request = (status: "denied" | "expired") => {
+      stop_polling();
+      if (status === "denied") {
+        fail("pair:denied");
+      } else {
+        set_flow_state("expired");
+      }
     };
 
     const finish = async (device_id: string, sealed_envelope: string) => {
@@ -286,7 +295,7 @@ export function DesktopCodeSignIn({
       at: string | null,
     ) => {
       stop_polling();
-      if (cancelled) return;
+      if (cancelled || !active_ref.current) return;
       set_activates_at(at);
       set_flow_state("activation_pending");
       poll_ref.current = setTimeout(async () => {
@@ -301,7 +310,7 @@ export function DesktopCodeSignIn({
 
           return;
         }
-        if (cancelled) return;
+        if (cancelled || !active_ref.current) return;
         if (
           status.status === "confirmed" &&
           status.device_id &&
@@ -311,9 +320,9 @@ export function DesktopCodeSignIn({
 
           return;
         }
-        if (status.status === "expired") {
+        if (status.status === "expired" || status.status === "denied") {
           forget_link_code(pending_code);
-          set_flow_state("expired");
+          end_request(status.status);
 
           return;
         }
@@ -325,7 +334,7 @@ export function DesktopCodeSignIn({
       current: DeviceLinkCode,
       watched: DeviceLinkCode[],
     ) => {
-      if (cancelled) return;
+      if (cancelled || !active_ref.current) return;
       if (Date.now() >= current.expires_at) {
         stop_polling();
         forget_link_code(current.code);
@@ -341,6 +350,7 @@ export function DesktopCodeSignIn({
         let remaining = watched.filter((entry) => entry.expires_at > now);
 
         for (const entry of [...remaining]) {
+          if (cancelled || !active_ref.current) return;
           let status: Awaited<ReturnType<typeof poll_device_code_status>>;
 
           try {
@@ -350,7 +360,7 @@ export function DesktopCodeSignIn({
             continue;
           }
 
-          if (cancelled) return;
+          if (cancelled || !active_ref.current) return;
           if (
             status.status === "confirmed" &&
             status.device_id &&
@@ -365,12 +375,11 @@ export function DesktopCodeSignIn({
 
             return;
           }
-          if (status.status === "expired") {
+          if (status.status === "expired" || status.status === "denied") {
             forget_link_code(entry.code);
             remaining = remaining.filter((other) => other.code !== entry.code);
             if (entry.code === current.code) {
-              stop_polling();
-              set_flow_state("expired");
+              end_request(status.status);
 
               return;
             }
@@ -396,6 +405,7 @@ export function DesktopCodeSignIn({
       }
 
       try {
+        if (cancelled || !active_ref.current) return;
         device_key = pubkeys.ed25519_pk;
         let watched = load_link_codes(device_key);
         let current = is_first_flow
@@ -406,9 +416,11 @@ export function DesktopCodeSignIn({
 
         if (!current) {
           const sent_keys = await with_pairing_action_pk(pubkeys);
+
+          if (cancelled || !active_ref.current) return;
           const result = await request_device_code(sent_keys);
 
-          if (cancelled) return;
+          if (cancelled || !active_ref.current) return;
 
           const issued: DeviceLinkCode = {
             code: result.code,
@@ -519,7 +531,12 @@ export function DesktopCodeSignIn({
     <button
       className="flex items-center gap-1 text-sm mb-6 transition-colors hover:opacity-80 text-txt-tertiary self-start"
       type="button"
-      onClick={on_cancel}
+      onClick={() => {
+        active_ref.current = false;
+        stop_polling();
+        clear_link_codes();
+        on_cancel();
+      }}
     >
       <svg
         className="w-4 h-4"
@@ -552,6 +569,7 @@ export function DesktopCodeSignIn({
               transition={page_transition}
               variants={page_variants}
             >
+              {cancel_button}
               <Logo />
               <div className="mt-8">
                 <Spinner size="md" />
