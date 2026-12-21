@@ -23,11 +23,16 @@ import type { AttachmentPreviewEntry } from "@/hooks/use_attachment_previews";
 import type { ListToggleOptions } from "@/lib/list_click_selection";
 import type { ReactNode } from "react";
 
-import { useRef } from "react";
-import { StarIcon } from "@heroicons/react/24/outline";
+import { useRef, useState } from "react";
+import { EllipsisHorizontalIcon, StarIcon } from "@heroicons/react/24/outline";
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
+import {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+} from "@/components/ui/popover";
 import { is_compact_density } from "@/lib/list_density";
 import { truncate_with_ellipsis } from "@/utils/preview_text";
 import { type SelectionSnapshot } from "@/components/email/inbox/selection_snapshot";
@@ -146,6 +151,62 @@ export function StarToggleButton({
         <StarIcon className="size-[18px] text-txt-secondary" />
       )}
     </button>
+  );
+}
+
+export function RowActions({ children }: { children: ReactNode }) {
+  const { t } = use_i18n();
+  const [open, set_open] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const label = t("common.more");
+
+  return (
+    <div data-press-skip className="contents" data-testid="row-hover-actions">
+      <div
+        className="hidden h-0 shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex @max-[600px]/mail-list:hidden!"
+      >
+        {children}
+      </div>
+      <button
+        ref={trigger}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-label={label}
+        className="hidden size-8 items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 focus-visible:ring-2 @max-[600px]/mail-list:group-hover:inline-flex @max-[600px]/mail-list:group-focus-within:inline-flex @max-[600px]/mail-list:aria-expanded:inline-flex"
+        title={label}
+        type="button"
+        onClick={() => set_open(!open)}
+      >
+        <EllipsisHorizontalIcon className="size-5 text-txt-secondary" />
+      </button>
+      {open && (
+        <Popover open onOpenChange={set_open}>
+          <PopoverAnchor virtualRef={trigger} />
+          <PopoverContent
+            data-press-skip
+            align="end"
+            aria-label={label}
+            className="flex w-auto max-w-[calc(100vw-16px)] flex-wrap items-center gap-1 p-1"
+            collisionPadding={8}
+            onClickCapture={(event) => {
+              if (
+                event.target instanceof Element &&
+                event.target.closest("button")
+              ) {
+                set_open(false);
+              }
+            }}
+            onEscapeKeyDown={() => trigger.current?.focus()}
+            onInteractOutside={(event) => {
+              if (trigger.current?.contains(event.target as Node))
+                event.preventDefault();
+            }}
+          >
+            {children}
+          </PopoverContent>
+        </Popover>
+      )}
+    </div>
   );
 }
 

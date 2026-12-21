@@ -101,7 +101,7 @@ let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 let commits = 0;
 
-function render_list(active_id: string | null) {
+function render_list(active_id: string | null, open = noop, archive = noop) {
   act(() => {
     root!.render(
       <Profiler
@@ -117,9 +117,9 @@ function render_list(active_id: string | null) {
               density="comfortable"
               email={email}
               is_active={email.id === active_id}
-              on_archive={noop}
+              on_archive={archive}
               on_delete={noop}
-              on_email_click={noop}
+              on_email_click={open}
               on_spam={noop}
               on_toggle_read={noop}
               on_toggle_select={noop}
@@ -206,6 +206,38 @@ describe("inbox row hover cost", () => {
     );
 
     expect(tooltip_triggers.length).toBe(0);
+  });
+
+  it("keeps narrow row actions separate from opening the message", async () => {
+    const open = vi.fn();
+    const archive = vi.fn();
+
+    render_list(null, open, archive);
+    const row = rows()[1];
+    const trigger = row.querySelector<HTMLButtonElement>(
+      'button[aria-haspopup="dialog"]',
+    );
+
+    expect(trigger).toBeTruthy();
+    await act(async () => trigger!.click());
+    const panel = document.querySelector('[role="dialog"]');
+
+    expect(panel).toBeTruthy();
+    expect(panel!.querySelectorAll("button")).toHaveLength(
+      row.querySelectorAll(
+        '[data-testid="row-hover-actions"] button:not([aria-haspopup])',
+      ).length,
+    );
+    await act(async () => {
+      panel!
+        .querySelector<HTMLButtonElement>('button[aria-label="mail.archive_action"]')!
+        .click();
+    });
+    expect(archive).toHaveBeenCalledWith(emails[1]);
+    expect(open).not.toHaveBeenCalled();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    act(() => row.click());
+    expect(open).toHaveBeenCalledWith(emails[1].id);
   });
 
   it("hover action buttons keep an accessible label and a tip", () => {
