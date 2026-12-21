@@ -149,6 +149,7 @@ import { hard_redirect } from "@/lib/hard_redirect";
 import {
   account_index_routing_enabled,
   app_pathname,
+  is_gift_claim_path,
 } from "@/lib/account_index_url";
 import { is_account_choice_required } from "@/lib/tab_account";
 import {
@@ -790,7 +791,11 @@ export function use_auth_account_state() {
             ? window.location.hash.slice(1).split("?")[0] || "/"
             : app_pathname();
 
-          if (path !== "/sign-in" && path !== "/register") {
+          if (
+            path !== "/sign-in" &&
+            path !== "/register" &&
+            !is_gift_claim_path(path)
+          ) {
             navigate(
               build_restore_sign_in_path(
                 prefill_local,
@@ -1012,7 +1017,11 @@ export function use_auth_account_state() {
             ? window.location.hash.slice(1).split("?")[0] || "/"
             : app_pathname();
 
-          if (path !== "/sign-in" && path !== "/register") {
+          if (
+            path !== "/sign-in" &&
+            path !== "/register" &&
+            !is_gift_claim_path(path)
+          ) {
             navigate(
               build_restore_sign_in_path(
                 local,

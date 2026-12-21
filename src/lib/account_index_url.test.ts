@@ -24,6 +24,7 @@ import {
   account_index_path,
   account_index_url,
   app_pathname,
+  is_gift_claim_path,
   is_public_entry_path,
   is_signed_in_entry_path,
   get_active_account_index,
@@ -165,5 +166,17 @@ describe("account_index_url", () => {
 
     expect(resolve_account_basename()).toBe("/u/0");
     expect(window.location.pathname).toBe("/u/0/user/1/all");
+  });
+});
+
+describe("is_gift_claim_path", () => {
+  it("matches a gift link", () => {
+    expect(is_gift_claim_path("/gift/GIFT-AAAA-BBBB-CCCC")).toBe(true);
+  });
+
+  it("does not match the gifts page or other pages", () => {
+    expect(is_gift_claim_path("/gifts")).toBe(false);
+    expect(is_gift_claim_path("/gift")).toBe(false);
+    expect(is_gift_claim_path("/inbox")).toBe(false);
   });
 });
