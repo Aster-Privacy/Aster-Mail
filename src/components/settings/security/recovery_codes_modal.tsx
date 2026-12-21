@@ -58,6 +58,8 @@ import {
   read_latest_vault,
 } from "@/services/crypto/vault_cas_write";
 import {
+  get_vault_account_epoch,
+  get_vault_owner_id,
   get_vault_from_memory,
   get_passphrase_from_memory,
 } from "@/services/crypto/memory_key_store";
@@ -164,16 +166,40 @@ interface RecoveryCodesModalProps {
   on_saved: () => void;
 }
 
-export function RecoveryCodesModal({
+export function RecoveryCodesModal(props: RecoveryCodesModalProps) {
+  const { user } = use_auth();
+
+  const epoch = get_vault_account_epoch();
+
+  return (
+    <ProfileRecoveryCodes
+      key={`${user?.id}/${epoch}`}
+      epoch={epoch}
+      {...props}
+    />
+  );
+}
+
+function ProfileRecoveryCodes({
+  epoch,
   has_codes,
   is_open,
   is_required = false,
   mode,
   on_close,
   on_saved,
-}: RecoveryCodesModalProps) {
+}: RecoveryCodesModalProps & { epoch: number }) {
   const { t } = use_i18n();
   const { user } = use_auth();
+  const current = () =>
+    !!user?.id &&
+    user.id === get_vault_owner_id() &&
+    epoch === get_vault_account_epoch();
+
+  const check_profile = () => {
+    if (!current()) throw new Error("Account changed");
+  };
+
   const [step, set_step] = useState<"confirm" | "verify" | "codes">("verify");
   const [password, set_password] = useState("");
   const [totp_code, set_totp_code] = useState("");
@@ -225,11 +251,13 @@ export function RecoveryCodesModal({
     token: string;
     used_hashes: Set<string>;
   } | null> => {
+    check_profile();
     const salt_response = await api_client.get<SaltResponse>(
       "/crypto/v1/encryption/salt",
       { skip_cache: true },
     );
 
+    check_profile();
     if (salt_response.error || !salt_response.data?.salt) {
       set_error(t("settings.failed_retrieve_auth"));
       set_can_defer(true);
@@ -253,6 +281,7 @@ export function RecoveryCodesModal({
     let hardware_key_assertion;
 
     try {
+      check_profile();
       hardware_key_assertion = await step_up_key_assertion_if_enrolled(
         salt_response.data.totp_required,
       );
@@ -262,12 +291,14 @@ export function RecoveryCodesModal({
       return null;
     }
 
+    check_profile();
     const step_up = await verify_codes_step_up(
       hash,
       totp_required && totp_code ? totp_code : undefined,
       hardware_key_assertion,
     );
 
+    check_profile();
     if (step_up.error || !step_up.data?.step_up_token) {
       const error_key = step_up_error_key(step_up);
 
@@ -327,6 +358,7 @@ export function RecoveryCodesModal({
       });
     }
 
+    if (!current()) return;
     set_codes(entries);
     set_codes_unavailable(false);
     set_step("codes");
@@ -387,7 +419,10 @@ export function RecoveryCodesModal({
     let archived_pending_refusals = 0;
 
     for (let attempt = 0; attempt <= MAX_VAULT_CONFLICT_RETRIES; attempt++) {
+      check_profile();
       const latest = await read_latest_vault(passphrase);
+
+      check_profile();
 
       if (!latest) {
         return {
@@ -415,6 +450,7 @@ export function RecoveryCodesModal({
         };
       }
 
+      check_profile();
       const context = await current_share_set_context();
       const binding = await current_recovery_backup_binding(
         latest.vault,
@@ -422,6 +458,9 @@ export function RecoveryCodesModal({
         refused_generation ?? 0,
       );
 
+      check_profile();
+      if (binding && binding.user_id !== user?.id)
+        throw new Error("Account changed");
       if (is_backup_ahead(binding, refused_generation)) {
         return {
           status: "failed" as const,
@@ -505,8 +544,10 @@ export function RecoveryCodesModal({
       const {
         response: save_response,
         sealed: { encrypted_vault, vault_nonce },
-      } = await vault_write.write((sealed, kdf_field) =>
-        save_recovery_backup(
+      } = await vault_write.write((sealed, kdf_field) => {
+        check_profile();
+
+        return save_recovery_backup(
           new_backup.encrypted_data,
           new_backup.nonce,
           new_backup.salt,
@@ -526,9 +567,10 @@ export function RecoveryCodesModal({
               : {}),
             ...kdf_field,
           },
-        ),
-      );
+        );
+      });
 
+      check_profile();
       if (is_recovery_backup_outdated(save_response)) {
         if (backup_refusals >= MAX_BACKUP_REFUSAL_RETRIES) {
           const out_of_reach =
@@ -647,12 +689,14 @@ export function RecoveryCodesModal({
         used_hashes,
       );
 
+      if (!current()) return;
       if (saved.status === "replaced") {
         const adopted = await vault_gate.adopt(
           saved.already_replaced,
           passphrase,
         );
 
+        if (!current()) return;
         if (adopted && saved.encrypted_vault && saved.vault_nonce) {
           vault_gate.persist(
             {
@@ -694,9 +738,13 @@ export function RecoveryCodesModal({
         saved;
 
       if (await vault_gate.adopt(updated_vault, passphrase)) {
-        vault_gate.persist({ encrypted_vault, vault_nonce }, store_encrypted_vault);
+        vault_gate.persist(
+          { encrypted_vault, vault_nonce },
+          store_encrypted_vault,
+        );
       }
 
+      if (!current()) return;
       if (archived_kept) {
         show_toast(t("settings.recovery_codes_archived_kept"), "warning");
       }
@@ -740,7 +788,7 @@ export function RecoveryCodesModal({
     try {
       const verified = await run_step_up();
 
-      if (!verified) return;
+      if (!current() || !verified) return;
 
       if (is_regenerate) {
         await replace_codes(verified.token, verified.used_hashes);
@@ -748,6 +796,7 @@ export function RecoveryCodesModal({
         await show_existing_codes(verified.used_hashes);
       }
     } catch (err) {
+      if (!current()) return;
       if (import.meta.env.DEV) console.error(err);
       set_error(
         t(login_safety_error_key(err) ?? "settings.recovery_codes_save_failed"),

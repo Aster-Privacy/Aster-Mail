@@ -35,6 +35,7 @@ import {
 } from "@/services/api/recovery";
 import { step_up_key_assertion_if_enrolled } from "@/services/api/webauthn";
 import {
+  get_vault_account_epoch,
   get_vault_from_memory,
   store_vault_in_memory,
 } from "@/services/crypto/memory_key_store";
@@ -101,6 +102,7 @@ vi.mock("@/services/crypto/archived_key_set_rewrap", () => ({
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   MASTER_KEY_VAULT_FORMAT: 2,
+  get_vault_account_epoch: vi.fn(() => 1),
   get_vault_from_memory: vi.fn(),
   get_passphrase_from_memory: vi.fn(() => "correct horse battery staple"),
   get_vault_owner_id: vi.fn(() => "user-1"),
@@ -380,6 +382,7 @@ describe("RecoveryCodesModal", () => {
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
+    vi.mocked(get_vault_account_epoch).mockReturnValue(1);
     mocked_get.mockReset();
     mocked_save.mockReset();
     reset_sync_format_readiness_cache();
@@ -474,6 +477,56 @@ describe("RecoveryCodesModal", () => {
       vi.unstubAllEnvs();
     }
   });
+
+  it("clears the password when the same profile starts another session", () => {
+    render_modal();
+    const selector = "#codes-current-password";
+
+    set_input(container.querySelector(selector) as HTMLInputElement, "sample");
+    expect((container.querySelector(selector) as HTMLInputElement).value).toBe(
+      "sample",
+    );
+    vi.mocked(get_vault_account_epoch).mockReturnValue(2);
+    render_modal();
+    expect((container.querySelector(selector) as HTMLInputElement).value).toBe(
+      "",
+    );
+  });
+
+  it.each(["verification", "save"])(
+    "discards the dialog result when the session changes during %s",
+    async (stage) => {
+      vi.useRealTimers();
+      if (stage === "verification") {
+        mocked_step_up.mockImplementationOnce(async () => {
+          vi.mocked(get_vault_account_epoch).mockReturnValue(2);
+
+          return {
+            data: { step_up_token: "step-up-token", codes: [] },
+          } as never;
+        });
+      } else {
+        mocked_save.mockImplementationOnce(async () => {
+          vi.mocked(get_vault_account_epoch).mockReturnValue(2);
+
+          return { data: { success: true } } as never;
+        });
+      }
+      render_modal();
+
+      await submit_password("settings.recovery_codes_regenerate");
+      await wait_until(() => get_vault_account_epoch() === 2);
+      await wait_until(
+        () => !container.querySelector("#codes-current-password:disabled"),
+      );
+
+      expect(mocked_save).toHaveBeenCalledTimes(stage === "save" ? 1 : 0);
+      expect(mocked_store_vault).not.toHaveBeenCalled();
+      expect(
+        container.querySelector('[data-testid="recovery-code"]'),
+      ).toBeNull();
+    },
+  );
 
   it("generates codes whose shares and backup restore the vault", async () => {
     vi.useRealTimers();
