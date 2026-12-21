@@ -1469,6 +1469,58 @@ export function describe_csv_column(header: string): CsvColumn {
     : { target: simple, key, part: "value" };
 }
 
+export function csv_mapping_rows(headers: string[], examples: string[][]) {
+  const columns = headers.map(describe_csv_column);
+  const value_keys = new Set(
+    columns.filter((c) => c.part === "value").map((c) => c.key),
+  );
+  const companions = new Map<string, number[]>();
+
+  columns.forEach(({ key, part }, index) => {
+    if (
+      key &&
+      part !== "value" &&
+      !key.startsWith("address:") &&
+      value_keys.has(key)
+    ) {
+      companions.set(key, [...(companions.get(key) ?? []), index]);
+    }
+  });
+
+  return columns.flatMap(({ key, part, target }, index) => {
+    const linked = companions.get(key) ?? [];
+
+    if (part !== "value" && linked.length) return [];
+
+    const header = headers[index];
+    const row =
+      examples.find(
+        (record) =>
+          record[index]?.trim() && linked.some((i) => record[i]?.trim()),
+      ) ?? examples.find((record) => record[index]?.trim());
+
+    return [
+      {
+        header,
+        title: header.replace(/\s+-\s+value$/i, (suffix) =>
+          key && target ? "" : suffix,
+        ),
+        automatic: part !== "value" && Boolean(key),
+        orphan:
+          part !== "value" &&
+          !value_keys.has(key) &&
+          !key.startsWith("address:"),
+        target,
+        sample: row?.[index] ?? "",
+        context: linked
+          .map((i) => row?.[i])
+          .filter(Boolean)
+          .join(" · "),
+      },
+    ];
+  });
+}
+
 export function auto_map_csv_headers(
   headers: string[],
 ): Record<string, CsvFieldTarget | null> {

@@ -20,7 +20,12 @@
 //
 import { describe, expect, it, vi } from "vitest";
 
-import { auto_map_csv_headers, parse_csv, parse_vcard } from "./contact_sync";
+import {
+  auto_map_csv_headers,
+  csv_mapping_rows,
+  parse_csv,
+  parse_vcard,
+} from "./contact_sync";
 import { generate_contact_token } from "./contacts";
 
 vi.mock("@/services/crypto/storage_write_key", async (import_original) => ({
@@ -111,5 +116,41 @@ describe("contact import without a personal name or email", () => {
     expect(await Promise.all(contacts.map(generate_contact_token))).toEqual(
       tokens,
     );
+  });
+});
+
+describe("CSV mapping examples", () => {
+  it("pairs labels by field number using only values from the same contact", () => {
+    const rows = csv_mapping_rows(
+      [
+        "Phone 1 - Label",
+        "Phone 2 - Value",
+        "Phone 1 - Value",
+        "Phone 2 - Type",
+        "Reference",
+      ],
+      [
+        ["Emergency", "123", "", "Office", "A1"],
+        ["Billing", "", "456", "", "B2"],
+      ],
+    );
+
+    expect(
+      rows.map(({ title, context, sample }) => [title, context, sample]),
+    ).toEqual([
+      ["Phone 2", "Office", "123"],
+      ["Phone 1", "Billing", "456"],
+      ["Reference", "", "A1"],
+    ]);
+  });
+
+  it("keeps unmatched labels visible and independent of other fields", () => {
+    const rows = csv_mapping_rows(
+      ["Phone 2 - Label", "Phone 1 - Value"],
+      [["Work", "123"]],
+    );
+
+    expect(rows[0]).toMatchObject({ orphan: true, sample: "Work" });
+    expect(rows[1]).toMatchObject({ context: "", sample: "123" });
   });
 });

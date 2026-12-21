@@ -38,13 +38,12 @@ import {
   ArrowPathIcon,
   ExclamationCircleIcon,
   PhoneIcon,
-  LinkIcon,
   ArrowRightIcon,
   MagnifyingGlassIcon,
   UserGroupIcon,
 } from "@heroicons/react/24/outline";
-
 import { Checkbox } from "@aster/ui";
+
 import {
   Modal,
   ModalBody,
@@ -70,7 +69,7 @@ import {
   parse_vcard,
   parse_csv,
   auto_map_csv_headers,
-  describe_csv_column,
+  csv_mapping_rows,
 } from "@/services/api/contact_sync";
 import { list_contact_groups } from "@/services/api/contacts";
 import {
@@ -144,8 +143,9 @@ export function ContactImportModal({
     [],
   );
   const [skipped_records, set_skipped_records] = useState<number[]>([]);
-  const [samples, set_samples] = useState<string[]>([]);
-  const [csv_headers, set_csv_headers] = useState<string[]>([]);
+  const [mapping_rows, set_mapping_rows] = useState<
+    ReturnType<typeof csv_mapping_rows>
+  >([]);
   const [csv_mapping, set_csv_mapping] = useState<
     Record<string, CsvFieldTarget | null>
   >({});
@@ -211,13 +211,7 @@ export function ContactImportModal({
           if (records.length > 1) {
             const headers = records[0];
 
-            set_csv_headers(headers);
-            const examples = records.slice(1, 51);
-
-            set_samples(
-              headers.map((_, i) => examples.find((row) => row[i])?.[i] ?? ""),
-            );
-
+            set_mapping_rows(csv_mapping_rows(headers, records.slice(1, 51)));
             set_csv_mapping(auto_map_csv_headers(headers));
             set_step("mapping");
           } else {
@@ -517,9 +511,7 @@ export function ContactImportModal({
               onDragOver={handle_drag_over}
               onDrop={handle_drop}
             >
-              <span className="grid size-14 place-items-center rounded-full bg-surf-primary text-brand">
-                <DocumentArrowUpIcon className="size-7" />
-              </span>
+              <DocumentArrowUpIcon className="size-8 text-txt-secondary" />
               <div>
                 <p className="text-sm font-medium text-txt-primary">
                   {t("settings.drop_files_here")}
@@ -555,73 +547,81 @@ export function ContactImportModal({
             </p>
 
             <div className="contact_import_grid">
-              {csv_headers.map((header, header_index) => {
-                const column = describe_csv_column(header);
-                const paired = column.part !== "value" && column.key;
+              {mapping_rows.map(
+                (
+                  { header, title, automatic, orphan, target, sample, context },
+                  header_index,
+                ) => {
+                  const example =
+                    context && csv_mapping[header] === target
+                      ? [context, sample].join(" · ")
+                      : sample;
 
-                return (
-                  <div
-                    key={`${header}_${header_index}`}
-                    className="flex min-h-[60px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div
-                        className="truncate text-sm font-medium text-txt-primary"
-                        title={header}
-                      >
-                        {header}
-                      </div>
-                      {samples[header_index] && (
-                        <div className="truncate text-xs text-txt-muted">
-                          {samples[header_index]}
+                  return (
+                    <div
+                      key={`${header}_${header_index}`}
+                      className="flex min-h-[60px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className="truncate text-sm font-medium text-txt-primary"
+                          title={header}
+                        >
+                          {title}
                         </div>
-                      )}
-                    </div>
-                    <ArrowRightIcon className="w-4 h-4 text-txt-muted rtl:-scale-x-100" />
-                    {paired ? (
-                      <span className="flex w-2/5 items-center gap-2 px-3 text-[13px] text-txt-secondary">
-                        <LinkIcon className="size-4 shrink-0" />
-                        <span className="truncate">
-                          {column.part === "label"
-                            ? t("common.custom_label")
+                        {example && (
+                          <div
+                            className="truncate text-xs text-txt-secondary"
+                            title={example}
+                          >
+                            {example}
+                          </div>
+                        )}
+                      </div>
+                      <ArrowRightIcon className="w-4 h-4 text-txt-muted rtl:-scale-x-100" />
+                      {automatic ? (
+                        <span className="w-2/5 truncate px-4 text-[13px] text-txt-secondary">
+                          {orphan
+                            ? t("common.skip")
                             : t("common.contact_import_auto")}
                         </span>
-                      </span>
-                    ) : (
-                      <Select
-                        value={csv_mapping[header] ?? "__skip__"}
-                        onValueChange={(value) => {
-                          const target =
-                            csv_options.find((option) => option.value === value)
-                              ?.value ?? null;
+                      ) : (
+                        <Select
+                          value={csv_mapping[header] ?? "__skip__"}
+                          onValueChange={(value) => {
+                            const target =
+                              csv_options.find(
+                                (option) => option.value === value,
+                              )?.value ?? null;
 
-                          set_csv_mapping((prev) => ({
-                            ...prev,
-                            [header]: target,
-                          }));
-                        }}
-                      >
-                        <SelectTrigger
-                          aria-label={header}
-                          className="w-2/5 min-w-0 !bg-surf-primary"
+                            set_csv_mapping((prev) => ({
+                              ...prev,
+                              [header]: target,
+                            }));
+                          }}
                         >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {csv_options.map((opt) => (
-                            <SelectItem
-                              key={opt.value ?? "__skip__"}
-                              value={opt.value ?? "__skip__"}
-                            >
-                              {opt.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  </div>
-                );
-              })}
+                          <SelectTrigger
+                            aria-label={header}
+                            className="w-2/5 min-w-0 !bg-surf-primary"
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {csv_options.map((opt) => (
+                              <SelectItem
+                                key={opt.value ?? "__skip__"}
+                                value={opt.value ?? "__skip__"}
+                              >
+                                {opt.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </div>
+                  );
+                },
+              )}
             </div>
           </div>
         )}
