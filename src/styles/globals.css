@@ -3599,10 +3599,6 @@ html:not([data-input-modality="keyboard"])
   background-color: var(--import-fill);
 }
 
-.contact_import_summary {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
-}
-
 .contact_import_row {
   color: var(--text-primary);
 }
