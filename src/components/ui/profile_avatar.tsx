@@ -81,6 +81,7 @@ interface ProfileAvatarProps {
   profile_color?: string;
   sender_authenticated?: boolean;
   plain?: boolean;
+  local_only?: boolean;
 }
 
 const ASTER_SYSTEM_EMAILS = new Set([
@@ -148,12 +149,14 @@ export const ProfileAvatar = memo(function ProfileAvatar({
   profile_color,
   sender_authenticated = false,
   plain = false,
+  local_only = false,
 }: ProfileAvatarProps) {
   const { user } = use_auth();
   const { preferences } = use_preferences();
   const low_network = preferences.low_network_mode || plain;
   const sender_logos_allowed = use_sender_logos_allowed();
   const domain_logos_allowed =
+    !local_only &&
     use_domain_logo &&
     sender_logos_allowed &&
     preferences.show_profile_pictures !== false;
@@ -161,13 +164,21 @@ export const ProfileAvatar = memo(function ProfileAvatar({
     !!email && !!user?.email && same_address_ignoring_dots(email, user.email);
   const peer_profile = use_peer_profile(
     is_current_user || low_network ? null : email,
+    local_only,
   );
-  const resolved_image_url = low_network
+  const picture = low_network
     ? undefined
     : image_url ||
       (is_current_user
         ? user?.profile_picture
         : (peer_profile?.profile_picture ?? undefined));
+
+  const resolved_image_url =
+    !local_only ||
+    picture?.startsWith("data:image/") ||
+    picture?.startsWith("blob:")
+      ? picture
+      : undefined;
 
   const [image_error, set_image_error] = useState(false);
   const [contact_photo_error, set_contact_photo_error] = useState(false);
@@ -334,6 +345,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
     profile_color || (is_current_user ? user?.profile_color : undefined);
   const normalized_for_pending = (email || "").trim().toLowerCase();
   const profile_pending =
+    !local_only &&
     !profile_color &&
     !is_current_user &&
     !low_network &&

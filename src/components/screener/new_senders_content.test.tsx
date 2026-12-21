@@ -345,6 +345,41 @@ describe("NewSendersContent", () => {
     expect(card(0).textContent).toContain("Show all 4 emails");
   });
 
+  it("keeps keyboard decisions in the displayed order after sorting", async () => {
+    await render();
+    const order = container.querySelector<HTMLSelectElement>(
+      ".review_tools select",
+    )!;
+    act(() => {
+      order.value = "sender";
+      order.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(card(0).dataset.senderId).toBe("h2");
+    press("j", {}, card(0));
+    expect(document.activeElement).toBe(card(1));
+    expect(card(1).dataset.senderId).toBe("h3");
+    act(() => {
+      order.value = "newest";
+      order.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(card(0).dataset.senderId).toBe("h3");
+    expect(text()).not.toContain("oldest first.");
+  });
+
+  it("expands and collapses previews without deciding for any sender", async () => {
+    await render();
+    act(() => button("Expand all").click());
+    expect(
+      container.querySelectorAll('.review_preview[aria-expanded="true"]'),
+    ).toHaveLength(3);
+    act(() => button("Collapse all").click());
+    expect(
+      container.querySelectorAll('.review_preview[aria-expanded="true"]'),
+    ).toHaveLength(0);
+    expect(api.release_held_sender).not.toHaveBeenCalled();
+    expect(api.block_held_sender).not.toHaveBeenCalled();
+  });
+
   it("names each card for screen readers", async () => {
     await render();
 
@@ -402,6 +437,17 @@ describe("NewSendersContent", () => {
     await render();
 
     expect(card(2).querySelector("[data-value='domain']")).toBeNull();
+  });
+
+  it("respects the mailbox picture preference", async () => {
+    const previous = prefs.value;
+    try {
+      prefs.value = { ...previous, show_profile_pictures: false };
+      await render();
+      expect(card(0).querySelector("[data-testid='avatar']")).toBeNull();
+    } finally {
+      prefs.value = previous;
+    }
   });
 
   it("hides categories when they are off", async () => {
@@ -488,6 +534,44 @@ describe("NewSendersContent", () => {
     } finally {
       dialog.remove();
     }
+  });
+
+  it("limits keyboard decisions to senders matching a search", async () => {
+    await render();
+    const input = container.querySelector<HTMLInputElement>(
+      'input[type="search"]',
+    )!;
+    act(() => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )!.set!.call(input, " FABRIKAM ");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(container.querySelectorAll("article")).toHaveLength(1);
+    expect(card(0).dataset.senderId).toBe("h2");
+    expect(card(0).querySelector("time svg")).toBeTruthy();
+    expect(card(0).querySelectorAll(".review_preview bdi")).toHaveLength(2);
+    press("j");
+    expect(document.activeElement).toBe(card(0));
+    press("y", {}, card(0));
+    await flush();
+    expect(api.release_held_sender).toHaveBeenCalledWith(
+      "h2",
+      expect.anything(),
+    );
+  });
+
+  it("ignores repeated decisions and input method composition", async () => {
+    await render();
+
+    press("y", { repeat: true });
+    press("n", { repeat: true });
+    press("n", { isComposing: true });
+    await flush();
+
+    expect(api.release_held_sender).not.toHaveBeenCalled();
+    expect(api.block_held_sender).not.toHaveBeenCalled();
   });
 
   it("y lets in the focused card and moves focus on", async () => {

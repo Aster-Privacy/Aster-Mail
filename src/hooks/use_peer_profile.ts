@@ -48,6 +48,7 @@ function use_local_address_avatar(
 
 export function use_peer_profile(
   email: string | undefined | null,
+  cached_only = false,
 ): PublicProfile | null | undefined {
   const { preferences } = use_preferences();
   const low_network = preferences.low_network_mode;
@@ -86,7 +87,7 @@ export function use_peer_profile(
 
     if (cached !== undefined) {
       set_entry({ email: normalized, profile: cached });
-    } else {
+    } else if (!cached_only) {
       fetch_peer_profile(normalized).then((result) => {
         if (!cancelled) set_entry({ email: normalized, profile: result });
       });
@@ -103,7 +104,7 @@ export function use_peer_profile(
       cancelled = true;
       unsubscribe();
     };
-  }, [normalized, enabled]);
+  }, [normalized, enabled, cached_only]);
 
   const candidate = entry.email === normalized ? entry.profile : read_cache();
   const remote = enabled ? candidate : null;

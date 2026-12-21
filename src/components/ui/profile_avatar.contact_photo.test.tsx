@@ -110,6 +110,28 @@ describe("ProfileAvatar contact photos", () => {
     expect(image_sources(container)).toEqual([PHOTO]);
   });
 
+  it("uses a saved portrait in local-only mode", () => {
+    contact_photo.mockReturnValue(PHOTO);
+    const { container } = render(
+      <ProfileAvatar local_only email="friend@example.com" name="Friend" />,
+    );
+    expect(image_sources(container)).toEqual([PHOTO]);
+  });
+
+  it("does not render a remote portrait in local-only mode", () => {
+    contact_photo.mockReturnValue(null);
+    const { container } = render(
+      <ProfileAvatar
+        local_only
+        email="friend@example.com"
+        name="Friend Person"
+        image_url="https://example.com/profile.png"
+      />,
+    );
+    expect(image_sources(container)).toEqual([]);
+    expect(container.textContent).toContain("FP");
+  });
+
   it("prefers the contact photo over a profile picture", () => {
     contact_photo.mockReturnValue(PHOTO);
 

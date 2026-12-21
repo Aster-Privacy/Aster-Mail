@@ -31,14 +31,19 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
+  ArrowsUpDownIcon,
+  ChevronDownIcon,
+  ChevronDoubleDownIcon,
+  ChevronDoubleUpIcon,
+  MagnifyingGlassIcon,
   Bars3Icon,
   ChevronLeftIcon,
-  Cog6ToothIcon,
+  AdjustmentsHorizontalIcon,
   ExclamationTriangleIcon,
   NoSymbolIcon,
   UserPlusIcon,
-} from "@heroicons/react/24/outline";
-import { Kbd, PillButton, Skeleton, format_shortcut_modifier } from "@aster/ui";
+} from "@heroicons/react/20/solid";
+import { PillButton, Skeleton, format_shortcut_modifier } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { is_mac_platform } from "@/lib/utils";
@@ -111,6 +116,18 @@ interface NewSendersContentProps {
   compact?: boolean;
 }
 
+function Kbd({ keys }: { keys: string | string[] }) {
+  return (
+    <>
+      {[keys].flat().map((key) => (
+        <kbd key={key} className="review_key">
+          {key}
+        </kbd>
+      ))}
+    </>
+  );
+}
+
 export function NewSendersContent(props: NewSendersContentProps) {
   return (
     <AccountSenders
@@ -126,7 +143,7 @@ function AccountSenders({
   settings_path = SCREENER_SETTINGS_PATH,
   compact = false,
 }: NewSendersContentProps) {
-  const { t } = use_i18n();
+  const { t, language } = use_i18n();
   const screener = useSyncExternalStore(...screener_subscription);
   const { preferences } = use_preferences();
   const enabled = preferences.inbox_categories_enabled;
@@ -171,13 +188,64 @@ function AccountSenders({
 
   useEffect(() => () => clear_settled_decisions(), []);
 
+  const list_ref = useRef<HTMLDivElement>(null);
+  const [order, set_order] = useState("oldest");
+  const [opened, set_opened] = useState(new Map<string, string>());
+  const [query, set_query] = useState("");
+  const term = query.trim().normalize("NFKC").toLowerCase();
   const visible = compact
     ? visible_senders(screener).filter(
         (sender) => screener.decided[sender.id]?.state !== "done",
       )
     : visible_senders(screener);
   const waiting = waiting_senders(screener);
+  const filtered = term
+    ? visible.filter(({ name, address }) =>
+        [name, address].some((value) =>
+          value.normalize("NFKC").toLowerCase().includes(term),
+        ),
+      )
+    : visible;
 
+  const matches = [...filtered];
+  if (order === "newest") matches.reverse();
+  if (order === "sender") {
+    const collator = new Intl.Collator(language, {
+      sensitivity: "base",
+      numeric: true,
+    });
+    matches.sort((a, b) => collator.compare(a.name, b.name));
+  }
+  const waiting_ids = new Set(waiting.map((sender) => sender.id));
+  const readable = matches.filter(
+    (sender) => sender.latest && waiting_ids.has(sender.id),
+  );
+  const expanded =
+    readable.length > 0 &&
+    readable.every((sender) => opened.get(sender.id) === sender.latest?.id);
+  const toggle_all = () => {
+    set_opened((previous) => {
+      const next = new Map(previous);
+      for (const sender of readable) {
+        if (expanded) next.delete(sender.id);
+        else if (sender.latest) next.set(sender.id, sender.latest.id);
+      }
+      return next;
+    });
+  };
+  const reset_position = () => {
+    focus_index.current = 0;
+    if (list_ref.current) list_ref.current.scrollTop = 0;
+  };
+  const rendered_ids = useCallback(() => {
+    const pending = new Set(
+      waiting_senders(get_snapshot()).map((sender) => sender.id),
+    );
+    return Array.from(
+      list_ref.current?.querySelectorAll<HTMLElement>("[data-sender-id]") ?? [],
+      (node) => node.dataset.senderId ?? "",
+    ).filter((id) => pending.has(id));
+  }, []);
   const decide = useCallback(
     async (id: string, input: DecisionInput) => {
       const session = get_screener_session();
@@ -221,16 +289,19 @@ function AccountSenders({
     [compact, destinations, t],
   );
 
-  const focus_card = useCallback((index: number) => {
-    const ids = waiting_senders(get_snapshot()).map((sender) => sender.id);
+  const focus_card = useCallback(
+    (index: number) => {
+      const ids = rendered_ids();
 
-    if (ids.length === 0) return;
+      if (ids.length === 0) return;
 
-    const next = Math.min(Math.max(index, 0), ids.length - 1);
+      const next = Math.min(Math.max(index, 0), ids.length - 1);
 
-    focus_index.current = next;
-    card_refs.current.get(ids[next])?.focus();
-  }, []);
+      focus_index.current = next;
+      card_refs.current.get(ids[next])?.focus();
+    },
+    [rendered_ids],
+  );
 
   useEffect(() => {
     if (compact) return;
@@ -250,6 +321,7 @@ function AccountSenders({
         return;
 
       const key = event.key.toLowerCase();
+      if (event.repeat && key !== "j" && key !== "k") return;
       const mod = event.metaKey || event.ctrlKey;
 
       if (mod && key === "z" && !event.shiftKey && !event.altKey) {
@@ -261,7 +333,7 @@ function AccountSenders({
 
       if (mod || event.altKey) return;
 
-      const ids = waiting_senders(get_snapshot()).map((sender) => sender.id);
+      const ids = rendered_ids();
       const focused = (event.target instanceof Element ? event.target : null)
         ?.closest("[data-sender-id]")
         ?.getAttribute("data-sender-id");
@@ -301,7 +373,7 @@ function AccountSenders({
     document.addEventListener("keydown", handle);
 
     return () => document.removeEventListener("keydown", handle);
-  }, [compact, focus_card]);
+  }, [compact, focus_card, rendered_ids]);
 
   const open_settings = () => {
     request_settings_tab("screener");
@@ -386,7 +458,12 @@ function AccountSenders({
   } else {
     body = (
       <div className="flex flex-col gap-3">
-        {visible.map((sender) => (
+        {matches.length === 0 && (
+          <p role="status" className="py-10 text-center text-txt-secondary">
+            {t("settings.screener_decisions_no_match")}
+          </p>
+        )}
+        {matches.map((sender) => (
           <HeldSenderCard
             key={sender.id}
             ref={(node) => {
@@ -394,6 +471,15 @@ function AccountSenders({
               else card_refs.current.delete(sender.id);
             }}
             compact={compact}
+            open_id={opened.get(sender.id)}
+            on_toggle_message={(id) =>
+              set_opened((previous) => {
+                const next = new Map(previous);
+                if (next.get(sender.id) === id) next.delete(sender.id);
+                else next.set(sender.id, id);
+                return next;
+              })
+            }
             decision={screener.decided[sender.id]}
             default_block_mode={default_block_mode}
             destinations={destinations}
@@ -413,8 +499,8 @@ function AccountSenders({
   }
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex h-14 flex-shrink-0 items-center gap-1 px-2 sm:px-4">
+    <div className="review_queue flex h-full min-h-0 w-full min-w-0 flex-col">
+      <div className="flex min-h-16 w-full shrink-0 items-center gap-2 px-2 sm:mt-2 sm:ps-3 sm:pe-6">
         {on_mobile_menu_toggle && (
           <button
             aria-label={t("common.open_menu")}
@@ -427,75 +513,140 @@ function AccountSenders({
         )}
         <button
           aria-label={t("mail.screener_back_to_inbox")}
-          className="flex h-11 w-11 items-center justify-center rounded-full text-txt-primary transition-colors hover:bg-[var(--aster-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:h-9 sm:w-9"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-txt-primary transition-colors hover:bg-[var(--aster-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:h-9 sm:w-9"
           type="button"
           onClick={go_inbox}
         >
           <ChevronLeftIcon className="h-5 w-5 rtl:rotate-180" />
         </button>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold text-txt-primary">
+        <h1 className="min-w-0 flex-1 text-xl font-semibold leading-tight tracking-tight sm:text-[26px] [overflow-wrap:anywhere] text-txt-primary">
           {t("mail.screener_title")}
         </h1>
         <PillButton
-          className="max-sm:hidden"
+          className="max-sm:hidden bg-surf-secondary"
           size="sm"
           type="button"
           variant="ghost"
           onClick={open_settings}
         >
-          <Cog6ToothIcon aria-hidden className="h-4 w-4" />
+          <AdjustmentsHorizontalIcon aria-hidden className="h-4 w-4" />
           {t("mail.screener_open_settings")}
         </PillButton>
         <button
           aria-label={t("mail.screener_open_settings")}
-          className="flex h-11 w-11 items-center justify-center rounded-full text-txt-primary transition-colors hover:bg-[var(--aster-hover)] sm:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-txt-primary transition-colors hover:bg-[var(--aster-hover)] sm:hidden"
           type="button"
           onClick={open_settings}
         >
-          <Cog6ToothIcon className="h-5 w-5" />
+          <AdjustmentsHorizontalIcon className="h-5 w-5" />
         </button>
       </div>
-      <div className="aster_scrollbar_thin flex-1 overflow-y-auto px-3 pb-6 sm:px-4">
-        <div className="mx-auto w-full max-w-[720px]">
-          {waiting.length > 0 && (
-            <p
-              aria-live="polite"
-              className="mb-3 px-1 text-[14px] leading-5 text-txt-secondary"
-            >
-              {t("mail.screener_subtitle", { count: waiting.length })}
-            </p>
+      {visible.length > 0 && (
+        <div className="review_tools flex flex-wrap items-center gap-2 px-3 pb-4 sm:px-6">
+          <p
+            aria-live="polite"
+            className="ms-1 me-auto text-[14px] leading-5 text-txt-secondary"
+          >
+            {waiting.length > 0 &&
+              t(
+                order === "oldest"
+                  ? "mail.screener_subtitle"
+                  : "mail.screener_banner_title",
+                { count: waiting.length },
+              )}
+          </p>
+          {(!compact || visible.length > 4 || query) && (
+            <label className="review_search flex h-10 min-w-0 items-center gap-2 rounded-full px-3 text-txt-secondary focus-within:ring-2 focus-within:ring-brand sm:w-60 max-sm:w-full">
+              <MagnifyingGlassIcon className="size-4 shrink-0" aria-hidden />
+              <input
+                type="search"
+                dir="auto"
+                value={query}
+                onChange={(event) => {
+                  set_query(event.target.value);
+                  reset_position();
+                }}
+                aria-label={t("settings.screener_decisions_search")}
+                placeholder={t("settings.screener_decisions_search")}
+                className="min-w-0 flex-1 bg-transparent text-[16px] sm:text-[14px] text-txt-primary outline-none placeholder:text-txt-secondary"
+              />
+            </label>
           )}
-          {body}
-          {!compact && waiting.length > 0 && (
-            <div
-              aria-hidden
-              className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 px-1 text-[12.5px] text-txt-muted max-md:hidden"
-            >
-              <span className="flex items-center gap-1.5">
-                <Kbd keys="Y" /> {t("mail.screener_shortcut_let_in")}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Kbd keys="N" /> {t("mail.screener_shortcut_block")}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Kbd keys={["J", "K"]} /> {t("mail.screener_shortcut_move")}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Kbd
-                  keys={[
-                    format_shortcut_modifier(
-                      is_mac_platform() ? "cmd" : "ctrl",
-                      is_mac_platform(),
-                    ),
-                    "Z",
-                  ]}
-                />{" "}
-                {t("mail.screener_shortcut_undo")}
-              </span>
-            </div>
+          {!compact && (
+            <>
+              <label className="review_tool relative">
+                <ArrowsUpDownIcon aria-hidden className="size-4" />
+                {order === "oldest"
+                  ? t("mail.sort_oldest")
+                  : order === "newest"
+                    ? t("mail.sort_newest")
+                    : t("mail.sort_sender")}
+                <ChevronDownIcon aria-hidden className="size-4" />
+                <select
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  aria-label={t("mail.sort_by")}
+                  value={order}
+                  onChange={(event) => {
+                    set_order(event.target.value);
+                    reset_position();
+                  }}
+                >
+                  <option value="oldest">{t("mail.sort_oldest")}</option>
+                  <option value="newest">{t("mail.sort_newest")}</option>
+                  <option value="sender">{t("mail.sort_sender")}</option>
+                </select>
+              </label>
+              <button
+                type="button"
+                className="review_tool"
+                disabled={!readable.length}
+                onClick={toggle_all}
+              >
+                {expanded ? (
+                  <ChevronDoubleUpIcon aria-hidden className="size-4" />
+                ) : (
+                  <ChevronDoubleDownIcon aria-hidden className="size-4" />
+                )}
+                {expanded ? t("common.collapse_all") : t("common.expand_all")}
+              </button>
+            </>
           )}
         </div>
+      )}
+      <div
+        ref={list_ref}
+        className="aster_scrollbar_thin min-h-0 flex-1 overflow-y-auto px-3 pb-5 sm:px-6"
+      >
+        {body}
       </div>
+      {!compact && waiting.length > 0 && (
+        <div
+          aria-hidden
+          className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 px-7 py-3 text-[13px] text-txt-secondary max-md:hidden"
+        >
+          <span className="flex items-center gap-1.5">
+            <Kbd keys="Y" /> {t("mail.screener_shortcut_let_in")}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Kbd keys="N" /> {t("mail.screener_shortcut_block")}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Kbd keys={["J", "K"]} /> {t("mail.screener_shortcut_move")}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Kbd
+              keys={[
+                format_shortcut_modifier(
+                  is_mac_platform() ? "cmd" : "ctrl",
+                  is_mac_platform(),
+                ),
+                "Z",
+              ]}
+            />{" "}
+            {t("mail.screener_shortcut_undo")}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
