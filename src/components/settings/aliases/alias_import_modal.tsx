@@ -157,7 +157,7 @@ function parse_protonpass_json(text: string): ParsedRow[] {
     return [];
   }
 
-  if (root.encrypted === true) return [];
+  if (!root || root.encrypted === true) return [];
 
   const rows: ParsedRow[] = [];
   const seen = new Set<string>();
@@ -203,6 +203,49 @@ function sanitize_note(value: string): string | undefined {
     .trim();
 
   return cleaned || undefined;
+}
+
+function parse_exported_entries(entries: unknown[]): ParsedRow[] {
+  const rows: ParsedRow[] = [];
+  const seen = new Set<string>();
+
+  for (const entry of entries) {
+    if (!entry || typeof entry !== "object") continue;
+
+    const { address, display_name, note, enabled } = entry as Record<
+      string,
+      unknown
+    >;
+
+    if (typeof address !== "string") continue;
+
+    const normalized = address.trim().toLowerCase();
+    const at = normalized.lastIndexOf("@");
+
+    if (at <= 0) continue;
+
+    const local_part = sanitize_local_part(normalized.slice(0, at));
+    const original_domain = normalized.slice(at + 1);
+
+    if (!local_part || !original_domain) continue;
+    const seen_key = `${local_part}@${original_domain}`;
+
+    if (seen.has(seen_key)) continue;
+    seen.add(seen_key);
+
+    rows.push({
+      local_part,
+      original_domain,
+      display_name:
+        typeof display_name === "string"
+          ? display_name.trim() || undefined
+          : undefined,
+      note: typeof note === "string" ? sanitize_note(note) : undefined,
+      enabled: typeof enabled === "boolean" ? enabled : undefined,
+    });
+  }
+
+  return rows;
 }
 
 function read_cell(cols: string[], index: number): string | undefined {
@@ -540,7 +583,9 @@ export function AliasImportModal({
 
         return;
       }
-      parsed = parse_protonpass_json(text);
+      parsed = Array.isArray(root?.entries)
+        ? parse_exported_entries(root.entries)
+        : parse_protonpass_json(text);
     } else {
       parsed = parse_csv_file(text);
     }
