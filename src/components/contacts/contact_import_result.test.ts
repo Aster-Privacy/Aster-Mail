@@ -20,7 +20,10 @@
 //
 import { describe, expect, it } from "vitest";
 
-import { contacts_changed_by_import } from "@/components/contacts/contact_import_result";
+import {
+  contacts_changed_by_import,
+  import_preview_details,
+} from "@/components/contacts/contact_import_result";
 
 describe("contacts changed by an import", () => {
   it("counts contacts a re-import updated so the list reloads", () => {
@@ -47,5 +50,26 @@ describe("contacts changed by an import", () => {
 
   it("reports nothing when there is no result", () => {
     expect(contacts_changed_by_import(null)).toBe(0);
+  });
+});
+
+describe("contact import preview", () => {
+  it("shows the company and every labeled phone number without a personal name", () => {
+    const details = import_preview_details({
+      first_name: "",
+      last_name: "",
+      emails: [],
+      company: "Baker Street",
+      phone_entries: [
+        { value: "5550100", type: "other", label: "Front desk" },
+        { value: "5550101", type: "other", label: "Billing" },
+      ],
+    });
+
+    expect(details).toEqual({
+      title: "Baker Street",
+      subtitle: "",
+      details: "Front desk 5550100 · Billing 5550101",
+    });
   });
 });

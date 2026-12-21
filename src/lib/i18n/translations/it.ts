@@ -1221,6 +1221,9 @@ export const it = {
     folder_label: "Cartella",
     please_enter_valid_url:
       "Questo non è un indirizzo web valido. Inserisci un link completo come https://example.com.",
+    contact_import_hint: "Basta il nome di un’azienda o un numero di telefono. Puoi controllare ogni contatto prima di importarlo.",
+    contact_import_auto: "Automatico",
+    contact_import_skips: "Nessun dato di contatto riconosciuto nei record {{records}}. Controlla i campi o aggiungi un’azienda o un numero di telefono.",
     csv_file_empty:
       "Questo CSV non contiene righe. Prova con un file diverso.",
     label_name_cannot_be_empty:

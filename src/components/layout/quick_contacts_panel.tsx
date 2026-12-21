@@ -151,7 +151,14 @@ interface QuickContactsPanelProps {
 function display_name(contact: DecryptedContact) {
   const full = `${contact.first_name || ""} ${contact.last_name || ""}`.trim();
 
-  return full || contact.emails[0] || "";
+  return (
+    full ||
+    contact.company ||
+    contact.nickname ||
+    contact.emails[0] ||
+    contact.phone ||
+    ""
+  );
 }
 
 function haystack(contact: DecryptedContact) {

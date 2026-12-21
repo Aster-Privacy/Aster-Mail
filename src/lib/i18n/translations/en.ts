@@ -1054,7 +1054,7 @@ export const en: Translations = {
       "Choose a file to import contacts from. Supported formats: vCard (.vcf) and CSV.",
     click_to_select_file: "Click to select file",
     or_drag_and_drop: "or drag and drop",
-    map_csv_columns: "Map CSV columns to contact fields:",
+    map_csv_columns: "Match the columns in your file to contact fields.",
     import_complete: "Import complete",
     contacts_imported_desc: "Your contacts have been imported",
     importing: "Importing...",
@@ -1243,6 +1243,9 @@ export const en: Translations = {
     folder_label: "Folder",
     please_enter_valid_url:
       "This isn't a valid web address. Enter a full link like https://example.com.",
+    contact_import_hint: "A company name or phone number is enough. You can review each contact before importing.",
+    contact_import_auto: "Automatic",
+    contact_import_skips: "We couldn’t find contact details for {{records}}. Check the fields or add a company name or phone number.",
     csv_file_empty: "This CSV has no rows. Try a different file.",
     label_name_cannot_be_empty: "Enter a name for this label.",
     folder_name_cannot_be_empty: "Enter a name for this folder.",

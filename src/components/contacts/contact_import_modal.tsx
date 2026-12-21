@@ -32,16 +32,26 @@ import {
 } from "react";
 import {
   XMarkIcon,
-  ArrowUpTrayIcon,
+  DocumentArrowUpIcon,
+  InformationCircleIcon,
   CheckCircleIcon,
-  ExclamationTriangleIcon,
+  ArrowPathIcon,
+  ExclamationCircleIcon,
+  PhoneIcon,
   ArrowRightIcon,
-  ArrowLeftIcon,
   MagnifyingGlassIcon,
   UserGroupIcon,
 } from "@heroicons/react/24/outline";
-import { CheckIcon } from "@heroicons/react/24/solid";
+import { Checkbox } from "@aster/ui";
 
+import {
+  Modal,
+  ModalBody,
+  ModalHeader,
+  ModalTitle,
+  ModalDescription,
+  ModalFooter,
+} from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
 import {
@@ -59,6 +69,7 @@ import {
   parse_vcard,
   parse_csv,
   auto_map_csv_headers,
+  csv_mapping_rows,
 } from "@/services/api/contact_sync";
 import { list_contact_groups } from "@/services/api/contacts";
 import {
@@ -68,18 +79,15 @@ import {
 import { parse_csv_records } from "@/utils/contact_utils";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { prepare_imported_avatar } from "@/utils/contact_avatar_image";
-import { contacts_changed_by_import } from "@/components/contacts/contact_import_result";
+import {
+  contacts_changed_by_import,
+  import_preview_details,
+} from "@/components/contacts/contact_import_result";
 
 const PREVIEW_PAGE_SIZE = 60;
 const IMPORT_BATCH_SIZE = 25;
 const NO_GROUP_VALUE = "__none__";
 const IMPORT_RETRY_LIMIT = 2;
-
-function preview_name_of(contact: ContactFormData): string {
-  const full = `${contact.first_name} ${contact.last_name}`.trim();
-
-  return full || contact.emails[0] || "";
-}
 
 interface ContactImportModalProps {
   on_close: () => void;
@@ -134,10 +142,14 @@ export function ContactImportModal({
   const [parsed_contacts, set_parsed_contacts] = useState<ContactFormData[]>(
     [],
   );
-  const [csv_headers, set_csv_headers] = useState<string[]>([]);
+  const [skipped_records, set_skipped_records] = useState<number[]>([]);
+  const [mapping_rows, set_mapping_rows] = useState<
+    ReturnType<typeof csv_mapping_rows>
+  >([]);
   const [csv_mapping, set_csv_mapping] = useState<
     Record<string, CsvFieldTarget | null>
   >({});
+  const csv_options = useMemo(() => get_csv_field_options(t), [t]);
   const [is_importing, set_is_importing] = useState(false);
   const [import_progress, set_import_progress] = useState<{
     current: number;
@@ -157,8 +169,19 @@ export function ContactImportModal({
   const [error, set_error] = useState<string | null>(null);
   const [is_drag_active, set_is_drag_active] = useState(false);
   const input_ref = useRef<HTMLInputElement>(null);
-  const dialog_ref = useRef<HTMLDivElement>(null);
-  const title_id = useId();
+  const row_id = useId();
+  const [file_name, set_file_name] = useState("");
+
+  const show_preview = useCallback(
+    (contacts: ContactFormData[], skipped: number[]) => {
+      set_preview_query("");
+      set_excluded_rows(new Set());
+      set_skipped_records(skipped);
+      set_parsed_contacts(contacts);
+      set_step("preview");
+    },
+    [],
+  );
 
   const handle_file = useCallback(
     async (file: File) => {
@@ -167,28 +190,28 @@ export function ContactImportModal({
       try {
         const content = await file.text();
 
+        set_file_name(file.name);
         set_raw_content(content);
 
         const is_vcard =
-          file.name.endsWith(".vcf") ||
-          file.name.endsWith(".vcard") ||
-          content.includes("BEGIN:VCARD");
+          /\.(vcf|vcard)$/i.test(file.name) || /^BEGIN:VCARD/im.test(content);
 
         if (is_vcard) {
           set_file_type("vcard");
-          const contacts = parse_vcard(content);
+          const skipped: number[] = [];
+          const contacts = parse_vcard(content, (record) =>
+            skipped.push(record),
+          );
 
-          set_parsed_contacts(contacts);
-          set_step("preview");
+          show_preview(contacts, skipped);
         } else {
           set_file_type("csv");
           const records = parse_csv_records(content);
 
-          if (records.length > 0) {
+          if (records.length > 1) {
             const headers = records[0];
 
-            set_csv_headers(headers);
-
+            set_mapping_rows(csv_mapping_rows(headers, records.slice(1, 51)));
             set_csv_mapping(auto_map_csv_headers(headers));
             set_step("mapping");
           } else {
@@ -203,7 +226,7 @@ export function ContactImportModal({
         input_ref.current.value = "";
       }
     },
-    [t],
+    [t, show_preview],
   );
 
   const handle_file_select = useCallback(
@@ -242,11 +265,13 @@ export function ContactImportModal({
   }, []);
 
   const handle_apply_csv_mapping = useCallback(() => {
-    const contacts = parse_csv(raw_content, csv_mapping);
+    const skipped: number[] = [];
+    const contacts = parse_csv(raw_content, csv_mapping, (record) =>
+      skipped.push(record),
+    );
 
-    set_parsed_contacts(contacts);
-    set_step("preview");
-  }, [raw_content, csv_mapping]);
+    show_preview(contacts, skipped);
+  }, [raw_content, csv_mapping, show_preview]);
 
   const selected_contacts = useMemo(
     () => parsed_contacts.filter((_, index) => !excluded_rows.has(index)),
@@ -260,12 +285,7 @@ export function ContactImportModal({
     if (!needle) return rows;
 
     return rows.filter(({ contact }) =>
-      [
-        preview_name_of(contact),
-        contact.emails.join(" "),
-        contact.company ?? "",
-        contact.phone ?? "",
-      ]
+      [...Object.values(import_preview_details(contact)), contact.nickname]
         .join(" ")
         .toLowerCase()
         .includes(needle),
@@ -332,7 +352,7 @@ export function ContactImportModal({
       const total = payload.length;
       let imported = 0;
       let updated = 0;
-      let skipped = 0;
+      let skipped = skipped_records.length;
       let failed = 0;
       let last_error: string | null = null;
 
@@ -396,12 +416,7 @@ export function ContactImportModal({
       set_is_importing(false);
       set_import_progress(null);
     }
-  }, [selected_contacts, target_group, t]);
-
-  const handle_done = useCallback(() => {
-    on_import_complete(contacts_changed_by_import(import_result));
-    on_close();
-  }, [import_result, on_import_complete, on_close]);
+  }, [selected_contacts, target_group, t, skipped_records]);
 
   const preview_rows = useMemo(
     () => visible_rows.slice(0, preview_limit),
@@ -439,481 +454,459 @@ export function ContactImportModal({
     on_close();
   }, [is_importing, import_result, on_import_complete, on_close]);
 
-  useEffect(() => {
-    const on_key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.stopPropagation();
-      request_close();
-    };
-
-    window.addEventListener("keydown", on_key);
-
-    return () => window.removeEventListener("keydown", on_key);
-  }, [request_close]);
-
-  useEffect(() => {
-    const previously_focused = document.activeElement as HTMLElement | null;
-    const frame = requestAnimationFrame(() => dialog_ref.current?.focus());
-
-    return () => {
-      cancelAnimationFrame(frame);
-      previously_focused?.focus?.();
-    };
-  }, []);
+  const import_failed = Boolean(
+    import_result && !contacts_changed_by_import(import_result) && error,
+  );
+  const selected_visible = visible_rows.some(
+    ({ index }) => !excluded_rows.has(index),
+  );
+  const skipped_note = skipped_records.length > 0 && (
+    <div
+      className="flex items-start gap-2 px-1 text-[13px] leading-5 text-txt-secondary"
+      role="status"
+    >
+      <InformationCircleIcon className="mt-0.5 size-4 shrink-0 text-txt-secondary" />
+      <p className="max-h-24 overflow-y-auto">
+        {t("common.contact_import_skips", {
+          records: skipped_records
+            .map((n) => `#${format_number(n)}`)
+            .join(", "),
+        })}
+      </p>
+    </div>
+  );
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center"
-      role="presentation"
-      onClick={(e) => e.target === e.currentTarget && request_close()}
+    <Modal
+      is_open
+      close_on_escape={!is_importing}
+      close_on_overlay={!is_importing}
+      on_close={request_close}
+      show_close_button={!is_importing}
+      size={step === "select" || step === "complete" ? "md" : "xl"}
+      z_index={70}
     >
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{ backgroundColor: "var(--modal-overlay)" }}
-        onClick={request_close}
-      />
-
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */}
-      <div
-        ref={dialog_ref}
-        aria-labelledby={title_id}
-        aria-modal="true"
-        className="relative mx-4 flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)] outline-none"
-        role="dialog"
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex flex-shrink-0 items-center justify-between px-6 pt-5 pb-4">
-          <h2
-            className="text-[16px] font-semibold text-txt-primary"
-            id={title_id}
-          >
-            {t("common.import_contacts")}
-          </h2>
-          <button
-            className="p-1 rounded-xl transition-colors hover:bg-[var(--aster-floating-hover)] disabled:opacity-40 disabled:cursor-not-allowed"
-            disabled={is_importing}
-            type="button"
-            onClick={request_close}
-          >
-            <XMarkIcon className="w-5 h-5 text-txt-muted" />
-          </button>
-        </div>
-
-        <div
-          className="h-px flex-shrink-0"
-          style={{ backgroundColor: "var(--border-secondary)" }}
-        />
-
-        <div className="flex min-h-0 flex-1 flex-col px-6 pb-6 pt-4">
-          {step === "select" && (
-            <div className="space-y-4">
-              <p className="text-sm text-txt-muted">
-                {t("common.import_choose_file_desc")}
-              </p>
-
-              <button
-                className={`w-full border-2 border-dashed rounded-[var(--aster-radius-field)] p-8 text-center cursor-pointer bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)] transition-colors ${
-                  is_drag_active
-                    ? "border-[var(--accent-color)]"
-                    : "border-[var(--aster-floating-divider)]"
-                }`}
-                type="button"
-                onClick={() => input_ref.current?.click()}
-                onDragLeave={handle_drag_leave}
-                onDragOver={handle_drag_over}
-                onDrop={handle_drop}
-              >
-                <ArrowUpTrayIcon className="w-10 h-10 mx-auto text-txt-muted mb-3" />
+      <ModalHeader>
+        <ModalTitle>
+          {step === "complete"
+            ? t(
+                import_failed
+                  ? "common.import_failed"
+                  : "common.import_complete",
+              )
+            : t("common.import_contacts")}
+        </ModalTitle>
+        {step !== "select" && (
+          <ModalDescription className="truncate" title={file_name}>
+            {file_name}
+          </ModalDescription>
+        )}
+      </ModalHeader>
+      <ModalBody>
+        {step === "select" && (
+          <div className="space-y-4">
+            <div
+              className={`flex flex-col items-center gap-3 contact_import_drop px-5 py-7 text-center transition-colors ${is_drag_active ? "ring-2 ring-inset ring-brand" : ""}`}
+              onDragLeave={handle_drag_leave}
+              onDragOver={handle_drag_over}
+              onDrop={handle_drop}
+            >
+              <DocumentArrowUpIcon className="size-8 text-txt-secondary" />
+              <div>
                 <p className="text-sm font-medium text-txt-primary">
-                  {t("common.click_to_select_file")}
+                  {t("settings.drop_files_here")}
                 </p>
-                <p className="text-xs text-txt-muted mt-1">
-                  {t("common.or_drag_and_drop")}
+                <p className="mt-0.5 text-xs text-txt-muted">
+                  CSV · vCard (.vcf)
                 </p>
-              </button>
-
-              <input
-                ref={input_ref}
-                accept=".vcf,.vcard,.csv"
-                className="hidden"
-                type="file"
-                onChange={handle_file_select}
-              />
+              </div>
+              <Button
+                type="button"
+                variant="depth"
+                onClick={() => input_ref.current?.click()}
+              >
+                {t("settings.alias_import_choose_file")}
+              </Button>
             </div>
-          )}
+            <p className="text-[13px] leading-5 text-txt-secondary">
+              {t("common.contact_import_hint")}
+            </p>
+            <input
+              ref={input_ref}
+              accept=".vcf,.vcard,.csv"
+              className="hidden"
+              type="file"
+              onChange={handle_file_select}
+            />
+          </div>
+        )}
+        {step === "mapping" && (
+          <div className="flex min-h-0 flex-col gap-4">
+            <p className="text-sm text-txt-secondary">
+              {t("common.map_csv_columns")}
+            </p>
 
-          {step === "mapping" && (
-            <div className="space-y-4">
-              <p className="text-sm text-txt-muted">
-                {t("common.map_csv_columns")}
-              </p>
+            <div className="contact_import_grid">
+              {mapping_rows.map(
+                (
+                  { header, title, automatic, orphan, target, sample, context },
+                  header_index,
+                ) => {
+                  const example =
+                    context && csv_mapping[header] === target
+                      ? [context, sample].join(" · ")
+                      : sample;
 
-              <div className="space-y-2 max-h-64 overflow-y-auto">
-                {csv_headers.map((header, header_index) => (
-                  <div
-                    key={`${header}_${header_index}`}
-                    className="flex items-center gap-3 p-2 rounded-[var(--aster-radius-field)] border border-[var(--aster-floating-divider)]"
-                  >
-                    <span className="text-sm font-medium flex-1 truncate text-txt-primary">
-                      {header}
-                    </span>
-                    <ArrowRightIcon className="w-4 h-4 text-txt-muted rtl:-scale-x-100" />
-                    <select
-                      className="h-8 px-2 rounded-[var(--aster-radius-item)] border-0 text-sm min-w-32 bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)] text-txt-primary outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent-color)]"
-                      value={csv_mapping[header] || ""}
-                      onChange={(e) =>
-                        set_csv_mapping((prev) => ({
-                          ...prev,
-                          [header]: (e.target.value ||
-                            null) as CsvFieldTarget | null,
-                        }))
-                      }
+                  return (
+                    <div
+                      key={`${header}_${header_index}`}
+                      className="flex min-h-[60px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5"
                     >
-                      {get_csv_field_options(t).map((opt) => (
-                        <option key={opt.label} value={opt.value || ""}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ))}
-              </div>
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className="truncate text-sm font-medium text-txt-primary"
+                          title={header}
+                        >
+                          {title}
+                        </div>
+                        {example && (
+                          <div
+                            className="truncate text-xs text-txt-secondary"
+                            title={example}
+                          >
+                            {example}
+                          </div>
+                        )}
+                      </div>
+                      <ArrowRightIcon className="w-4 h-4 text-txt-muted rtl:-scale-x-100" />
+                      {automatic ? (
+                        <span className="w-2/5 truncate px-4 text-[13px] text-txt-secondary">
+                          {orphan
+                            ? t("common.skip")
+                            : t("common.contact_import_auto")}
+                        </span>
+                      ) : (
+                        <Select
+                          value={csv_mapping[header] ?? "__skip__"}
+                          onValueChange={(value) => {
+                            const target =
+                              csv_options.find(
+                                (option) => option.value === value,
+                              )?.value ?? null;
 
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <Button
-                  className="border border-[var(--aster-floating-divider)]"
-                  variant="ghost"
-                  onClick={() => set_step("select")}
-                >
-                  <ArrowLeftIcon className="w-4 h-4 me-1 rtl:-scale-x-100" />
-                  {t("common.back")}
-                </Button>
-                <Button variant="depth" onClick={handle_apply_csv_mapping}>
-                  {t("common.continue")}
-                  <ArrowRightIcon className="w-4 h-4 ms-1 rtl:-scale-x-100" />
-                </Button>
-              </div>
+                            set_csv_mapping((prev) => ({
+                              ...prev,
+                              [header]: target,
+                            }));
+                          }}
+                        >
+                          <SelectTrigger
+                            aria-label={header}
+                            className="w-2/5 min-w-0 !bg-surf-primary"
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {csv_options.map((opt) => (
+                              <SelectItem
+                                key={opt.value ?? "__skip__"}
+                                value={opt.value ?? "__skip__"}
+                              >
+                                {opt.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </div>
+                  );
+                },
+              )}
             </div>
-          )}
+          </div>
+        )}
 
-          {step === "preview" && (
-            <div className="flex min-h-0 flex-1 flex-col gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="quick_contacts_search flex h-9 min-w-[190px] flex-1 items-center gap-2 rounded-full px-3">
-                  <MagnifyingGlassIcon className="h-4 w-4 flex-shrink-0 text-txt-muted" />
-                  <input
-                    aria-label={t("common.import_search_placeholder")}
-                    className="min-w-0 flex-1 bg-transparent text-[13.5px] text-txt-primary outline-none placeholder:text-txt-muted"
-                    placeholder={t("common.import_search_placeholder")}
-                    type="text"
-                    value={preview_query}
-                    onChange={(e) => set_preview_query(e.target.value)}
-                  />
-                  {preview_query && (
-                    <button
-                      aria-label={t("common.clear")}
-                      className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full"
-                      type="button"
-                      onClick={() => set_preview_query("")}
-                    >
-                      <XMarkIcon className="h-3.5 w-3.5 text-txt-muted" />
-                    </button>
-                  )}
-                </div>
-                <Select
-                  value={target_group || NO_GROUP_VALUE}
-                  onValueChange={(value) =>
-                    set_target_group(value === NO_GROUP_VALUE ? "" : value)
-                  }
-                >
-                  <SelectTrigger
-                    aria-label={t("common.import_add_to_group")}
-                    className="contact_form_select h-9 w-auto min-w-[176px] px-3 text-[13px]"
+        {step === "preview" && (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="quick_contacts_search flex h-9 min-w-[175px] flex-1 items-center gap-2 rounded-[var(--aster-radius-control)] px-3 focus-within:ring-2 focus-within:ring-brand/40">
+                <MagnifyingGlassIcon className="h-4 w-4 flex-shrink-0 text-txt-muted" />
+                <input
+                  aria-label={t("common.import_search_placeholder")}
+                  className="min-w-0 flex-1 bg-transparent text-[13.5px] text-txt-primary outline-none placeholder:text-txt-muted"
+                  disabled={is_importing}
+                  placeholder={t("common.import_search_placeholder")}
+                  type="text"
+                  value={preview_query}
+                  onChange={(e) => set_preview_query(e.target.value)}
+                />
+                {preview_query && (
+                  <button
+                    aria-label={t("common.clear")}
+                    className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full"
+                    type="button"
+                    onClick={() => set_preview_query("")}
                   >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <UserGroupIcon className="h-4 w-4 flex-shrink-0 text-txt-muted" />
-                      <SelectValue />
-                    </span>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={NO_GROUP_VALUE}>
-                      {t("common.import_no_group")}
-                    </SelectItem>
-                    {groups.map((group) => (
-                      <SelectItem key={group.id} value={group.id}>
-                        {group.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                    <XMarkIcon className="h-3.5 w-3.5 text-txt-muted" />
+                  </button>
+                )}
               </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  aria-checked={all_visible_included}
-                  className="quick_contacts_select_all flex items-center gap-2 rounded-full py-1 pe-3 ps-1.5 text-[12.5px] font-medium"
-                  role="checkbox"
-                  type="button"
-                  onClick={toggle_all_visible}
+              <Select
+                disabled={is_importing}
+                value={target_group || NO_GROUP_VALUE}
+                onValueChange={(value) =>
+                  set_target_group(value === NO_GROUP_VALUE ? "" : value)
+                }
+              >
+                <SelectTrigger
+                  aria-label={t("common.import_add_to_group")}
+                  className="h-9 w-full min-w-0 sm:w-2/5"
                 >
-                  <span
-                    aria-hidden
-                    className="quick_contacts_select_box flex h-[18px] w-[18px] items-center justify-center rounded-sm"
-                    data-checked={all_visible_included}
-                  >
-                    {all_visible_included && (
-                      <CheckIcon className="h-3 w-3" strokeWidth={3} />
-                    )}
+                  <span className="flex min-w-0 items-center gap-2">
+                    <UserGroupIcon className="h-4 w-4 flex-shrink-0 text-txt-muted" />
+                    <SelectValue />
                   </span>
-                  {all_visible_included
-                    ? t("common.import_clear_all")
-                    : t("common.import_select_all")}
-                </button>
-                <span className="flex-1" />
-                <span className="text-[12.5px] text-txt-muted">
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_GROUP_VALUE}>
+                    {t("common.import_no_group")}
+                  </SelectItem>
+                  {groups.map((group) => (
+                    <SelectItem key={group.id} value={group.id}>
+                      {group.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {skipped_note}
+            <div className="contact_import_grid">
+              <div className="flex items-center justify-between gap-3 px-3 py-3 text-[13px] sm:px-5 text-txt-secondary">
+                <Checkbox
+                  checked={all_visible_included}
+                  disabled={is_importing || !visible_rows.length}
+                  indeterminate={selected_visible && !all_visible_included}
+                  label={t("common.select_all")}
+                  onChange={toggle_all_visible}
+                />
+                <span className="tabular-nums">
                   {t("common.import_selected_count", {
                     selected: selected_contacts.length,
                     total: parsed_contacts.length,
                   })}
                 </span>
               </div>
+              {preview_rows.length === 0 ? (
+                <p className="px-3 py-8 text-center text-[13px] text-txt-muted">
+                  {preview_query.trim()
+                    ? t("common.no_contacts_match", {
+                        query: preview_query.trim(),
+                      })
+                    : t("common.no_contacts")}
+                </p>
+              ) : (
+                preview_rows.map(({ contact, index }) => {
+                  const {
+                    title,
+                    subtitle,
+                    details: meta,
+                  } = import_preview_details(contact);
+                  const name = title || t("common.unnamed_contact");
+                  const is_included = !excluded_rows.has(index);
 
-              <div className="contact_import_list flex min-h-[240px] flex-1 flex-col gap-1.5 overflow-y-auto pe-1">
-                {preview_rows.length === 0 ? (
-                  <p className="px-3 py-8 text-center text-[13px] text-txt-muted">
-                    {t("common.no_contacts_match", {
-                      query: preview_query.trim(),
-                    })}
-                  </p>
-                ) : (
-                  preview_rows.map(({ contact, index }) => {
-                    const name = preview_name_of(contact);
-                    const subtitle = [contact.job_title, contact.company]
-                      .filter(Boolean)
-                      .join(" \u00b7 ");
-                    const meta = [contact.emails[0], contact.phone]
-                      .filter(Boolean)
-                      .join(" \u00b7 ");
-                    const is_included = !excluded_rows.has(index);
-
-                    return (
-                      <button
-                        key={index}
-                        aria-pressed={is_included}
-                        className="contact_import_row flex w-full flex-shrink-0 items-center gap-3 px-3 py-2.5 text-start"
-                        data-selected={is_included}
-                        type="button"
-                        onClick={() => toggle_row(index)}
+                  return (
+                    <div
+                      key={index}
+                      className="contact_import_row flex min-h-[60px] w-full items-center gap-3 px-3 text-start sm:px-5"
+                    >
+                      <Checkbox
+                        aria-label={name}
+                        checked={is_included}
+                        disabled={is_importing}
+                        id={`${row_id}-${index}`}
+                        onChange={() => toggle_row(index)}
+                      />
+                      <label
+                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-2.5"
+                        htmlFor={`${row_id}-${index}`}
                       >
-                        <span
-                          aria-hidden
-                          className="quick_contacts_select_box flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-sm"
-                          data-checked={is_included}
-                        >
-                          {is_included && (
-                            <CheckIcon className="h-3 w-3" strokeWidth={3} />
-                          )}
-                        </span>
-                        <ContactAvatar
-                          avatar_url={contact.avatar_url}
-                          email={contact.emails[0]}
-                          name={name}
-                          size_px={34}
-                        />
+                        {!contact.first_name &&
+                        !contact.middle_name &&
+                        !contact.last_name &&
+                        !contact.company &&
+                        !contact.nickname &&
+                        !contact.emails[0] &&
+                        (contact.phone || contact.phone_entries?.length) &&
+                        !contact.avatar_url ? (
+                          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surf-primary text-txt-secondary">
+                            <PhoneIcon className="size-[18px]" />
+                          </span>
+                        ) : (
+                          <ContactAvatar
+                            avatar_url={contact.avatar_url}
+                            email={contact.emails[0]}
+                            name={name}
+                            size_px={36}
+                          />
+                        )}
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-medium">
+                          <span className="block truncate text-sm font-medium">
                             {name}
                           </span>
                           {subtitle && (
-                            <span className="contact_import_row_sub block truncate text-[12px] text-txt-secondary">
+                            <span className="block truncate text-[12px] text-txt-secondary">
                               {subtitle}
                             </span>
                           )}
                           {meta && (
-                            <span className="contact_import_row_meta block truncate text-[11.5px] text-txt-muted">
+                            <span className="block [overflow-wrap:anywhere] text-[13px] text-txt-secondary">
                               {meta}
                             </span>
                           )}
                         </span>
-                      </button>
-                    );
-                  })
-                )}
-                {preview_limit < visible_rows.length && (
-                  <div className="pt-1">
-                    <Button
-                      className="w-full"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() =>
-                        set_preview_limit((limit) => limit + PREVIEW_PAGE_SIZE)
-                      }
-                    >
-                      {t("common.and_n_more", {
-                        count: visible_rows.length - preview_limit,
-                      })}
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              {import_progress && (
-                <div aria-live="polite" className="flex-shrink-0 space-y-1.5">
-                  <p className="text-xs text-txt-secondary">
-                    {t("common.importing_progress", {
-                      current: format_number(import_progress.current),
-                      total: format_number(import_progress.total),
-                    })}
-                  </p>
-                  <div
-                    aria-valuemax={import_progress.total}
-                    aria-valuemin={0}
-                    aria-valuenow={import_progress.current}
-                    className="h-1.5 w-full overflow-hidden rounded-full bg-surf-tertiary"
-                    role="progressbar"
+                      </label>
+                    </div>
+                  );
+                })
+              )}
+              {preview_limit < visible_rows.length && (
+                <div className="pt-1">
+                  <Button
+                    className="w-full"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      set_preview_limit((limit) => limit + PREVIEW_PAGE_SIZE)
+                    }
                   >
-                    <div
-                      className="h-full rounded-full bg-[var(--accent-color,#3b82f6)] transition-[width] duration-300"
-                      style={{
-                        width: `${
-                          import_progress.total > 0
-                            ? (import_progress.current /
-                                import_progress.total) *
-                              100
-                            : 0
-                        }%`,
-                      }}
-                    />
-                  </div>
+                    {t("common.and_n_more", {
+                      count: visible_rows.length - preview_limit,
+                    })}
+                  </Button>
                 </div>
               )}
-
-              <div className="flex flex-shrink-0 items-center justify-between gap-2 pt-1">
-                <Button
-                  className="border border-[var(--aster-floating-divider)]"
-                  disabled={is_importing}
-                  variant="ghost"
-                  onClick={() =>
-                    set_step(file_type === "csv" ? "mapping" : "select")
-                  }
+            </div>
+          </div>
+        )}
+        {step === "complete" && import_result && (
+          <div className="space-y-4">
+            <dl className="contact_import_grid contact_import_summary">
+              {[
+                {
+                  label: t("common.imported"),
+                  value: import_result.imported,
+                  icon: CheckCircleIcon,
+                  tone: "bg-emerald-600",
+                },
+                {
+                  label: t("common.contacts_updated_stat"),
+                  value: import_result.updated,
+                  icon: ArrowPathIcon,
+                  tone: "bg-brand",
+                },
+                {
+                  label: t("common.skipped"),
+                  value: import_result.skipped,
+                  icon: InformationCircleIcon,
+                  tone: "bg-slate-500",
+                },
+                {
+                  label: t("common.failed"),
+                  value: import_result.failed,
+                  icon: ExclamationCircleIcon,
+                  tone: "bg-red-600",
+                },
+              ]
+                .filter(
+                  ({ value }, index) =>
+                    value > 0 ||
+                    (index === 0 &&
+                      !Object.values(import_result).some(Boolean)),
+                )
+                .map(({ label, value, icon: Icon, tone }) => (
+                  <div
+                    key={label}
+                    className="flex min-w-0 flex-col justify-center gap-2 px-4 py-4"
+                  >
+                    <dt className="flex items-center gap-2 text-[13px] font-medium text-txt-primary [overflow-wrap:anywhere]">
+                      <span
+                        className={`grid size-7 shrink-0 place-items-center rounded-[9px] text-white ${tone}`}
+                      >
+                        <Icon className="size-[19px]" strokeWidth={2} />
+                      </span>
+                      {label}
+                    </dt>
+                    <dd className="ps-0.5 text-3xl font-semibold tabular-nums text-txt-primary">
+                      {format_number(value)}
+                    </dd>
+                  </div>
+                ))}
+            </dl>
+            {skipped_note}
+          </div>
+        )}
+        {error && (
+          <p className="mt-3 text-sm text-txt-primary" role="alert">
+            {error}
+          </p>
+        )}
+      </ModalBody>
+      {step !== "select" && (
+        <ModalFooter>
+          {step === "complete" ? (
+            <Button variant="depth" onClick={request_close}>
+              {t("common.done")}
+            </Button>
+          ) : (
+            <>
+              {import_progress && (
+                <span
+                  aria-live="polite"
+                  className="me-auto text-xs text-txt-secondary"
                 >
-                  <ArrowLeftIcon className="w-4 h-4 me-1 rtl:-scale-x-100" />
-                  {t("common.back")}
+                  {t("common.importing_progress", {
+                    current: format_number(import_progress.current),
+                    total: format_number(import_progress.total),
+                  })}
+                </span>
+              )}
+              <Button
+                disabled={is_importing}
+                variant="ghost"
+                onClick={() => {
+                  set_error(null);
+                  set_step(
+                    step === "preview" && file_type === "csv"
+                      ? "mapping"
+                      : "select",
+                  );
+                }}
+              >
+                {t("common.back")}
+              </Button>
+              {step === "mapping" ? (
+                <Button variant="depth" onClick={handle_apply_csv_mapping}>
+                  {t("common.continue")}
                 </Button>
+              ) : (
                 <Button
                   disabled={is_importing || selected_contacts.length === 0}
                   is_loading={is_importing}
                   variant="depth"
                   onClick={handle_import}
                 >
-                  <>
-                    {selected_contacts.length === 1
-                      ? t("common.import_one_contact")
-                      : t("common.import_n_contacts", {
-                          count: selected_contacts.length,
-                        })}
-                  </>
+                  {selected_contacts.length === 1
+                    ? t("common.import_one_contact")
+                    : t("common.import_n_contacts", {
+                        count: selected_contacts.length,
+                      })}
                 </Button>
-              </div>
-            </div>
-          )}
-
-          {step === "complete" && import_result && (
-            <div className="space-y-4 text-center py-4">
-              {import_result.imported + import_result.updated === 0 && error ? (
-                <ExclamationTriangleIcon
-                  className="w-16 h-16 mx-auto"
-                  style={{ color: "var(--color-danger)" }}
-                />
-              ) : (
-                <CheckCircleIcon
-                  className="w-16 h-16 mx-auto"
-                  style={{ color: "var(--color-success)" }}
-                />
               )}
-              <div>
-                <p className="text-lg font-semibold text-txt-primary">
-                  {import_result.imported + import_result.updated === 0 && error
-                    ? t("common.import_failed")
-                    : t("common.import_complete")}
-                </p>
-                {!(
-                  import_result.imported + import_result.updated === 0 && error
-                ) && (
-                  <p className="text-sm text-txt-secondary mt-1">
-                    {t("common.contacts_imported_desc")}
-                  </p>
-                )}
-              </div>
-
-              <div className="grid grid-cols-4 gap-2">
-                <div
-                  className="contact_import_stat rounded-xl p-3"
-                  data-tone="success"
-                >
-                  <p className="text-[20px] font-semibold">
-                    {format_number(import_result.imported)}
-                  </p>
-                  <p className="contact_import_stat_label text-[11.5px]">
-                    {t("common.imported")}
-                  </p>
-                </div>
-                <div
-                  className="contact_import_stat rounded-xl p-3"
-                  data-tone="info"
-                >
-                  <p className="text-[20px] font-semibold">
-                    {format_number(import_result.updated)}
-                  </p>
-                  <p className="contact_import_stat_label text-[11.5px]">
-                    {t("common.contacts_updated_stat")}
-                  </p>
-                </div>
-                <div
-                  className="contact_import_stat rounded-xl p-3"
-                  data-tone="warning"
-                >
-                  <p className="text-[20px] font-semibold">
-                    {format_number(import_result.skipped)}
-                  </p>
-                  <p className="contact_import_stat_label text-[11.5px]">
-                    {t("common.skipped")}
-                  </p>
-                </div>
-                <div
-                  className="contact_import_stat rounded-xl p-3"
-                  data-tone="danger"
-                >
-                  <p className="text-[20px] font-semibold">
-                    {format_number(import_result.failed)}
-                  </p>
-                  <p className="contact_import_stat_label text-[11.5px]">
-                    {t("common.failed")}
-                  </p>
-                </div>
-              </div>
-
-              <Button
-                className="w-full"
-                size="xl"
-                variant="depth"
-                onClick={handle_done}
-              >
-                {t("common.done")}
-              </Button>
-            </div>
+            </>
           )}
-
-          {error && (
-            <div className="contact_import_alert mt-4 flex items-center gap-2 rounded-xl p-3 text-sm">
-              <ExclamationTriangleIcon className="w-4 h-4 shrink-0" />
-              {error}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+        </ModalFooter>
+      )}
+    </Modal>
   );
 }

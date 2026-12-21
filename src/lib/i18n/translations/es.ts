@@ -1225,6 +1225,9 @@ export const es = {
     folder_label: "Carpeta",
     please_enter_valid_url:
       "Esta no es una dirección web válida. Introduce un enlace completo como https://example.com.",
+    contact_import_hint: "Basta con una empresa o un número de teléfono. Puedes revisar cada contacto antes de importarlo.",
+    contact_import_auto: "Automático",
+    contact_import_skips: "No se detectaron datos de contacto en los registros {{records}}. Revisa los campos o añade una empresa o un teléfono.",
     csv_file_empty: "Este CSV no tiene filas. Prueba con otro archivo.",
     label_name_cannot_be_empty:
       "Introduce un nombre para esta etiqueta.",

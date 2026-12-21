@@ -1249,6 +1249,9 @@ export const hi = {
     folder_label: "फ़ोल्डर",
     please_enter_valid_url:
       "यह मान्य वेब पता नहीं है। https://example.com जैसा पूरा लिंक डालें।",
+    contact_import_hint: "कंपनी का नाम या फ़ोन नंबर काफ़ी है। आप इंपोर्ट से पहले हर संपर्क की जाँच कर सकते हैं।",
+    contact_import_auto: "अपने आप",
+    contact_import_skips: "इन रिकॉर्ड में संपर्क जानकारी नहीं मिली: {{records}}। फ़ील्ड का मिलान जाँचें या कंपनी का नाम या फ़ोन नंबर जोड़ें।",
     csv_file_empty:
       "इस CSV में कोई पंक्ति नहीं है। कोई दूसरी फ़ाइल आज़माएं।",
     label_name_cannot_be_empty: "इस लेबल के लिए एक नाम डालें।",

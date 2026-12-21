@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { parse_contact_payload } from "./contact_payload";
 import type {
   Contact,
   ContactFormData,
@@ -42,6 +41,7 @@ import type {
 } from "@/types/contacts";
 
 import { api_client, type ApiResponse } from "./client";
+import { parse_contact_payload } from "./contact_payload";
 import { delete_contact_photo } from "./contact_photos";
 
 import { user_facing_error } from "@/utils/user_facing_error";
@@ -209,12 +209,34 @@ async function generate_search_token(value: string): Promise<string> {
   return array_to_base64(new Uint8Array(hash));
 }
 
+function contact_token_input(contact: ContactFormData): string {
+  const { first_name, last_name, emails } = contact;
+  const identity = `${first_name} ${last_name} ${emails.join(" ")}`;
+
+  if (identity.trim()) return identity.toLowerCase();
+
+  const company = contact.company?.trim().toLowerCase() ?? "";
+  const phone = (contact.phone || contact.phone_entries?.[0]?.value || "")
+    .trim()
+    .toLowerCase();
+  const prefix = `\u0000contact-v1\u0000${company}\u0000${phone}`;
+
+  if (company || phone) return prefix;
+
+  const fields = Object.keys(contact).sort();
+  const values = fields.map((key) => [
+    key,
+    contact[key as keyof ContactFormData],
+  ]);
+
+  return `${prefix}\u0000${JSON.stringify(values)}`;
+}
+
 export async function generate_contact_token(
   form_data: ContactFormData,
 ): Promise<string> {
   const hmac_key = await get_hmac_key();
-  const searchable =
-    `${form_data.first_name} ${form_data.last_name} ${form_data.emails.join(" ")}`.toLowerCase();
+  const searchable = contact_token_input(form_data);
   const encoder = new TextEncoder();
   const data = encoder.encode(searchable);
   const hash = await crypto.subtle.sign("HMAC", hmac_key, data);

@@ -1041,6 +1041,9 @@ export const zh_CN = {
     folder_label: "文件夹",
     please_enter_valid_url:
       "这不是有效的网址。请输入类似 https://example.com 的完整链接。",
+    contact_import_hint: "只需公司名称或电话号码即可。导入前可以逐一检查联系人。",
+    contact_import_auto: "自动",
+    contact_import_skips: "以下记录中未识别到联系信息：{{records}}。请检查字段映射，或添加公司名称或电话号码。",
     csv_file_empty: "这个 CSV 文件没有任何行。请尝试其他文件。",
     label_name_cannot_be_empty: "请为此标签输入名称。",
     folder_name_cannot_be_empty: "请为此文件夹输入名称。",

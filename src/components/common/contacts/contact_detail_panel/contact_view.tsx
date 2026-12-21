@@ -90,12 +90,17 @@ export function ContactView({
     `${draft.first_name} ${draft.middle_name} ${draft.last_name}`
       .replace(/\s+/g, " ")
       .trim() ||
+    draft.company ||
+    draft.nickname ||
     draft.email_entries[0]?.value ||
+    draft.phone_entries[0]?.value ||
     t("common.unnamed");
 
-  const subtitle_parts = [draft.role, draft.department, draft.company].filter(
-    Boolean,
-  );
+  const subtitle_parts = [
+    draft.role,
+    draft.department,
+    draft.company !== display_name && draft.company,
+  ].filter(Boolean);
 
   const group_chips = (contact.groups ?? [])
     .map((id) => ({ id, name: group_names[id] }))

@@ -1242,6 +1242,9 @@ export const ja = {
     folder_label: "フォルダ",
     please_enter_valid_url:
       "有効なウェブアドレスではありません。https://example.com のような完全なリンクを入力してください。",
+    contact_import_hint: "会社名または電話番号だけでも登録できます。読み込む前に各連絡先を確認できます。",
+    contact_import_auto: "自動",
+    contact_import_skips: "次のレコードに連絡先情報が見つかりませんでした：{{records}}。項目の対応を確認するか、会社名または電話番号を追加してください。",
     csv_file_empty:
       "この CSV には行がありません。別のファイルをお試しください。",
     label_name_cannot_be_empty:

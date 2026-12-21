@@ -648,13 +648,49 @@ function decode_vcard_value(key: string, value: string): string {
   );
 }
 
-export function parse_vcard(vcard_data: string): ContactFormData[] {
+function has_contact_data(contact: ContactFormData): boolean {
+  if (
+    contact.social_links &&
+    Object.values(contact.social_links).some(Boolean)
+  ) {
+    return true;
+  }
+
+  return Object.entries(contact).some(([field, value]) => {
+    if (
+      ["groups", "profile_color", "relationship", "avatar_url"].includes(field)
+    ) {
+      return false;
+    }
+    if (typeof value === "string") return value.trim().length > 0;
+
+    return Array.isArray(value) && value.length > 0;
+  });
+}
+
+function needs_name(contact: ContactFormData, full_name: string): boolean {
+  return Boolean(
+    full_name &&
+    !contact.first_name &&
+    !contact.last_name &&
+    full_name.toLowerCase() !== contact.company?.trim().toLowerCase(),
+  );
+}
+
+export function parse_vcard(
+  vcard_data: string,
+  on_skip?: (record_number: number) => void,
+): ContactFormData[] {
   const contacts: ContactFormData[] = [];
   const text =
     vcard_data.charCodeAt(0) === 0xfeff ? vcard_data.slice(1) : vcard_data;
-  const vcards = text.split(/(?=BEGIN:VCARD)/i).filter(Boolean);
+  const vcards = text
+    .trimStart()
+    .split(/(?=BEGIN:VCARD)/i)
+    .filter(Boolean);
 
-  for (const vcard of vcards) {
+  for (const [index, vcard] of vcards.entries()) {
+    let full_name = "";
     const lines = unfold_vcard_lines(vcard);
     const contact: ContactFormData = {
       first_name: "",
@@ -692,15 +728,9 @@ export function parse_vcard(vcard_data: string): ContactFormData[] {
       const group_label = group ? group_labels.get(group) : undefined;
 
       switch (key_upper) {
-        case "FN": {
-          if (!contact.first_name && !contact.last_name) {
-            const parts = text.split(" ");
-
-            contact.first_name = parts[0] || "";
-            contact.last_name = parts.slice(1).join(" ") || "";
-          }
+        case "FN":
+          full_name = text.trim();
           break;
-        }
         case "N": {
           const [last, first, middle, prefix, suffix] =
             split_vcard_value(value);
@@ -935,6 +965,12 @@ export function parse_vcard(vcard_data: string): ContactFormData[] {
       }
     }
 
+    if (needs_name(contact, full_name)) {
+      const [first, ...rest] = full_name.split(" ");
+
+      contact.first_name = first;
+      contact.last_name = rest.join(" ");
+    }
     if (email_entries.length) contact.email_entries = email_entries;
     if (phone_entries.length) contact.phone_entries = phone_entries;
     if (address_entries.length) {
@@ -968,8 +1004,10 @@ export function parse_vcard(vcard_data: string): ContactFormData[] {
     }
     if (groups.length) contact.groups = groups;
 
-    if (contact.first_name || contact.last_name || contact.emails.length > 0) {
+    if (has_contact_data(contact)) {
       contacts.push(contact);
+    } else {
+      on_skip?.(index + 1);
     }
   }
 
@@ -1431,6 +1469,58 @@ export function describe_csv_column(header: string): CsvColumn {
     : { target: simple, key, part: "value" };
 }
 
+export function csv_mapping_rows(headers: string[], examples: string[][]) {
+  const columns = headers.map(describe_csv_column);
+  const value_keys = new Set(
+    columns.filter((c) => c.part === "value").map((c) => c.key),
+  );
+  const companions = new Map<string, number[]>();
+
+  columns.forEach(({ key, part }, index) => {
+    if (
+      key &&
+      part !== "value" &&
+      !key.startsWith("address:") &&
+      value_keys.has(key)
+    ) {
+      companions.set(key, [...(companions.get(key) ?? []), index]);
+    }
+  });
+
+  return columns.flatMap(({ key, part, target }, index) => {
+    const linked = companions.get(key) ?? [];
+
+    if (part !== "value" && linked.length) return [];
+
+    const header = headers[index];
+    const row =
+      examples.find(
+        (record) =>
+          record[index]?.trim() && linked.some((i) => record[i]?.trim()),
+      ) ?? examples.find((record) => record[index]?.trim());
+
+    return [
+      {
+        header,
+        title: header.replace(/\s+-\s+value$/i, (suffix) =>
+          key && target ? "" : suffix,
+        ),
+        automatic: part !== "value" && Boolean(key),
+        orphan:
+          part !== "value" &&
+          !value_keys.has(key) &&
+          !key.startsWith("address:"),
+        target,
+        sample: row?.[index] ?? "",
+        context: linked
+          .map((i) => row?.[i])
+          .filter(Boolean)
+          .join(" · "),
+      },
+    ];
+  });
+}
+
 export function auto_map_csv_headers(
   headers: string[],
 ): Record<string, CsvFieldTarget | null> {
@@ -1504,6 +1594,7 @@ function email_type_of(label: string): EmailEntryType {
 }
 
 function phone_type_of(label: string): PhoneEntryType {
+  if (label === "personal") return "personal";
   if (label.includes("fax")) return "fax";
   if (label.includes("pager")) return "pager";
   if (
@@ -1610,6 +1701,7 @@ function social_host_of(url: string): keyof SocialLinks | null {
 export function parse_csv(
   csv_data: string,
   field_mapping: Record<string, CsvFieldTarget | null>,
+  on_skip?: (record_number: number) => void,
 ): ContactFormData[] {
   const records = parse_csv_records(csv_data);
 
@@ -1794,7 +1886,7 @@ export function parse_csv(
       }
     });
 
-    if (!contact.first_name && !contact.last_name && full_name) {
+    if (needs_name(contact, full_name)) {
       const [first, last] = split_full_name(full_name);
 
       contact.first_name = first;
@@ -1823,14 +1915,24 @@ export function parse_csv(
     const seen_phones = new Set<string>();
 
     for (const slot of phones.values()) {
-      const type = phone_type_of(clean_label(slot.label ?? slot.implied_type));
+      const label = (slot.label ?? "").replace(/^\*\s*/, "").trim();
+      const type = phone_type_of(clean_label(label || slot.implied_type));
+      const custom =
+        label &&
+        !/^(mobile|cell|iphone|home|personal|work|business|fax|pager|other|(?:work|home|business) fax)$/i.test(
+          label,
+        );
 
       for (const phone of slot.values) {
         const digits = phone.replace(/[^\d+]/g, "");
 
         if (seen_phones.has(digits || phone)) continue;
         seen_phones.add(digits || phone);
-        phone_entries.push({ value: phone, type });
+        phone_entries.push({
+          value: phone,
+          type,
+          ...(custom && { label }),
+        });
       }
     }
     if (phone_entries.length > 0) {
@@ -1977,8 +2079,10 @@ export function parse_csv(
     }
     if (group_names.length > 0) contact.groups = group_names;
 
-    if (contact.first_name || contact.last_name || contact.emails.length > 0) {
+    if (has_contact_data(contact)) {
       contacts.push(contact);
+    } else {
+      on_skip?.(i + 1);
     }
   }
 
