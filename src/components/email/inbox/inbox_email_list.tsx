@@ -883,7 +883,7 @@ export function EmailList({
       <ContextMenu modal={false} onOpenChange={handle_menu_open_change}>
         <ContextMenuTrigger asChild onContextMenu={handle_trigger_context_menu}>
           <div
-            className="flex min-w-0 flex-col"
+            className="@container/mail-list flex min-w-0 flex-col"
             onBlur={handle_list_blur}
             onClickCapture={handle_row_click_capture}
             onContextMenu={handle_list_context_menu}

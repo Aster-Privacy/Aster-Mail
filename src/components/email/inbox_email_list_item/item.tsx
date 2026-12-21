@@ -40,6 +40,7 @@ import {
   InboxEmailListItemProps,
   MAIL_ROW_LAYOUT,
   RowActionButton,
+  RowActions,
   StarToggleButton,
   format_mobile_timestamp,
   get_density_classes,
@@ -470,6 +471,7 @@ export const InboxEmailListItem = memo(
             );
           }}
           onClick={(e) => {
+            if (e.target instanceof Element && e.target.closest("[data-press-skip]")) return;
             const selection = window.getSelection();
 
             if (
@@ -511,6 +513,7 @@ export const InboxEmailListItem = memo(
           onDragStart={handle_drag_start}
           onKeyDown={(e) => {
             if (e["key"] === "Enter" || e["key"] === " ") {
+              if (e.target instanceof Element && e.target.closest("[data-press-skip]")) return;
               e.preventDefault();
               on_email_click(email.id);
             }
@@ -949,7 +952,7 @@ export const InboxEmailListItem = memo(
                 <span
                   className={cn(
                     "hidden sm:inline-flex flex-shrink-0",
-                    show_hover_actions && "group-hover:invisible",
+                    show_hover_actions && "group-hover:hidden group-focus-within:hidden",
                   )}
                 >
                   <RowCodeCopyButton
@@ -994,7 +997,7 @@ export const InboxEmailListItem = memo(
                 aria-label={t("mail.new_reaction")}
                 className={cn(
                   "flex-shrink-0 inline-flex items-center text-[var(--accent-color,#3b82f6)]",
-                  show_hover_actions && "group-hover:hidden",
+                  show_hover_actions && "group-hover:hidden group-focus-within:hidden",
                 )}
                 data-testid="new-reaction-badge"
                 role="img"
@@ -1008,7 +1011,7 @@ export const InboxEmailListItem = memo(
               <StarIconSolid
                 className={cn(
                   "w-3.5 h-3.5 text-amber-400 flex-shrink-0",
-                  show_hover_actions && "group-hover:hidden",
+                  show_hover_actions && "group-hover:hidden group-focus-within:hidden",
                 )}
               />
             )}
@@ -1016,26 +1019,14 @@ export const InboxEmailListItem = memo(
             <span
               className={cn(
                 "text-xs text-txt-muted tabular-nums whitespace-nowrap",
-                show_hover_actions && "group-hover:hidden",
+                show_hover_actions && "group-hover:hidden group-focus-within:hidden",
               )}
             >
               {email.timestamp}
             </span>
 
             {show_hover_actions && (
-              <div
-                data-press-skip
-                className="hidden h-0 shrink-0 items-center gap-1 group-hover:flex"
-                data-testid="row-hover-actions"
-                role="button"
-                tabIndex={0}
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => {
-                  if (e["key"] === "Enter" || e["key"] === " ") {
-                    e.stopPropagation();
-                  }
-                }}
-              >
+              <RowActions>
                 {verification_code && (
                   <span className="me-1 inline-flex">
                     <RowCodeCopyButton
@@ -1131,7 +1122,7 @@ export const InboxEmailListItem = memo(
                     <TrashIcon className="size-[18px] text-txt-secondary" />
                   </RowActionButton>
                 )}
-              </div>
+              </RowActions>
             )}
           </div>
         </div>
