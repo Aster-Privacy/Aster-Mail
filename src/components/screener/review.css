@@ -1,0 +1,126 @@
+/*
+ *
+ * Aster Communications Inc.
+ *
+ * Copyright (c) 2026 Aster Communications Inc.
+ *
+ * This file is part of this project.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the AGPLv3 as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * AGPLv3 for more details.
+ *
+ * You should have received a copy of the AGPLv3
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ */
+.review_key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 23px;
+  height: 23px;
+  padding-inline: 5px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent);
+  border-radius: 6px;
+}
+
+.review_queue {
+  --aster-island-radius: 20px;
+  --island-bg: color-mix(in srgb, var(--text-primary) 6%, var(--bg-primary));
+  --review-ink: color-mix(
+    in srgb,
+    var(--accent-color) 64%,
+    var(--text-primary)
+  );
+}
+.review_search,
+.review_queue .review_sender {
+  background-color: var(--island-bg);
+}
+.review_queue .review_sender {
+  border-radius: var(--aster-island-radius);
+  padding: 16px 20px;
+}
+.review_time,
+.review_more {
+  margin-inline-start: auto;
+}
+.review_more {
+  min-height: 40px;
+  color: var(--text-secondary);
+}
+@media (hover: hover) {
+  .review_more:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+  }
+}
+.review_preview {
+  background: transparent;
+}
+.review_preview:is(:hover, [aria-expanded="true"]) svg {
+  color: var(--review-ink);
+}
+.review_queue .review_decision {
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .review_queue .review_sender {
+    padding: 16px;
+  }
+  .review_more {
+    width: 100%;
+    order: -1;
+    justify-content: flex-start;
+    margin-block: -10px -2px;
+  }
+  .review_queue .review_decision {
+    padding-inline: 10px;
+    min-width: 42%;
+  }
+}
+
+.review_tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  background: var(--island-bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+.review_tool:hover {
+  background: var(--aster-hover);
+}
+.review_tool:focus-within {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+.review_tool:disabled {
+  opacity: 0.5;
+}
+@media (min-width: 768px) {
+  .review_queue .review_sender {
+    padding: 20px 24px;
+  }
+  .review_queue .review_sender p[dir="auto"] {
+    max-inline-size: 82ch;
+  }
+}

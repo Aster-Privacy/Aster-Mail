@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import "./review.css";
+import { ClockIcon } from "@heroicons/react/24/outline";
 import type { BlockMode } from "@/services/api/blocked_senders";
 import type { ScreenerScope } from "@/services/api/screener";
 import type {
@@ -29,15 +31,17 @@ import type { DecisionInput, PendingDecision } from "@/stores/screener_store";
 
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
+  CheckCircleIcon,
   CheckIcon,
+  ChevronDownIcon,
   EllipsisHorizontalIcon,
   NoSymbolIcon,
-  UserPlusIcon,
-} from "@heroicons/react/24/outline";
-import { IslandIconButton, PillButton } from "@aster/ui";
+} from "@heroicons/react/20/solid";
+import { Button, Island, IslandIconButton } from "@aster/ui";
 
 import { decision_result_copy } from "./screener_model";
 
+import { use_preferences } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 import { evaluate_sender_trust } from "@/lib/sender_trust";
@@ -45,7 +49,7 @@ import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { EmailAuthIndicator } from "@/components/email/email_auth_indicator";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { SenderTrustBanner } from "@/components/email/banners/sender_trust_banner";
-import { DecisionSplitButton } from "@/components/screener/decision_split_button";
+import { DecisionOptions } from "@/components/screener/decision_split_button";
 import { SwipeActions } from "@/components/mobile/swipe_actions";
 import { MobileBottomSheet } from "@/components/mobile/mobile_bottom_sheet";
 
@@ -62,6 +66,8 @@ interface HeldSenderCardProps {
   destinations: DecisionMenuOption[];
   default_block_mode: BlockMode;
   compact?: boolean;
+  open_id?: string;
+  on_toggle_message: (id: string) => void;
   on_decide: (input: DecisionInput) => void;
   on_undo: () => void;
 }
@@ -137,26 +143,43 @@ function PreviewRow({
   const body_id = useId();
 
   return (
-    <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-primary)_4%,transparent)]">
+    <div className="min-w-0">
       <button
         aria-controls={body_id}
         aria-expanded={open}
-        className="flex w-full min-w-0 flex-col items-start gap-0.5 rounded-xl px-3 py-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+        className="review_preview flex w-full min-w-0 flex-col items-start gap-0.5 rounded-md py-1 text-start outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
         type="button"
         onClick={on_toggle}
       >
-        <span className="w-full truncate text-[14px] font-medium leading-5 text-txt-primary">
-          {item.subject || t("mail.no_subject")}
+        <span className="flex w-full items-center gap-2 text-[16px] font-semibold leading-6 text-txt-primary">
+          <bdi
+            className={cn(
+              "min-w-0 flex-1 [overflow-wrap:anywhere]",
+              !open && "truncate",
+            )}
+          >
+            {item.subject || t("mail.no_subject")}
+          </bdi>
+          <ChevronDownIcon
+            aria-hidden
+            className={cn(
+              "size-4 shrink-0 text-txt-secondary",
+              open && "rotate-180",
+            )}
+          />
         </span>
         {!open && item.preview && (
-          <span className="w-full truncate text-[13px] leading-[18px] text-txt-secondary">
-            {item.preview}
+          <span className="w-full line-clamp-2 text-[15px] leading-[22px] text-txt-secondary [overflow-wrap:anywhere]">
+            <bdi>{item.preview}</bdi>
           </span>
         )}
       </button>
       {open && (
-        <div className="px-3 pb-3" id={body_id}>
-          <p className="max-h-80 overflow-y-auto whitespace-pre-wrap break-words text-[14px] leading-5 text-txt-secondary [overflow-wrap:anywhere]">
+        <div className="pt-1 pb-2" id={body_id}>
+          <p
+            dir="auto"
+            className="max-h-80 overflow-y-auto whitespace-pre-wrap break-words text-[14px] leading-5 text-txt-secondary [overflow-wrap:anywhere]"
+          >
             {item.body || item.preview || t("mail.screener_no_preview")}
           </p>
           <p className="mt-2 text-[12.5px] leading-4 text-txt-muted">
@@ -168,7 +191,7 @@ function PreviewRow({
   );
 }
 
-export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
+export const HeldSenderCard = forwardRef<HTMLDivElement, HeldSenderCardProps>(
   function HeldSenderCard(
     {
       sender,
@@ -176,16 +199,19 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
       destinations,
       default_block_mode,
       compact = false,
+      open_id,
+      on_toggle_message,
       on_decide,
       on_undo,
     },
     ref,
   ) {
     const { t } = use_i18n();
+    const { preferences } = use_preferences();
+    const show_picture = preferences.show_profile_pictures !== false;
     const heading_id = useId();
     const undo_ref = useRef<HTMLButtonElement>(null);
     const [choices, set_choices] = useState<CardChoices>(initial_choices);
-    const [open_id, set_open_id] = useState<string | null>(null);
     const [show_all, set_show_all] = useState(false);
     const [sheet_open, set_sheet_open] = useState(false);
     const trust = useMemo(
@@ -301,46 +327,107 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
         : "";
     const extra = show_all ? sender.previews.slice(1) : [];
     const hidden = Math.max(0, sender.count - sender.previews.length);
+    const held_at = Date.parse(sender.first_held_at);
     const waited =
       sender.waited_days === 0
         ? t("mail.screener_waiting_today")
         : t("mail.screener_waiting_days", { count: sender.waited_days });
 
+    const decision_buttons = (in_sheet: boolean) => {
+      const run = (action: () => void) => {
+        if (in_sheet) set_sheet_open(false);
+        action();
+      };
+      const disabled = sending || !sender.address;
+      const layout = compact ? "review_decision flex-1" : "review_decision";
+      return (
+        <>
+          <Button
+            className={layout}
+            disabled={disabled}
+            size="xl"
+            type="button"
+            variant="depth"
+            aria-keyshortcuts={in_sheet ? undefined : "y"}
+            onClick={() => run(let_in)}
+          >
+            <CheckIcon aria-hidden className="size-5 shrink-0" />
+            {t("mail.screener_let_in")}
+          </Button>
+          <Button
+            className={layout}
+            disabled={disabled}
+            size="xl"
+            type="button"
+            variant="outline"
+            aria-keyshortcuts={in_sheet ? undefined : "n"}
+            onClick={() => run(block)}
+          >
+            <NoSymbolIcon aria-hidden className="size-5 shrink-0" />
+            {t("mail.screener_block")}
+          </Button>
+        </>
+      );
+    };
+
     const article = (
-      <article
+      <Island
+        as="article"
+        padding="md"
         ref={ref}
         aria-busy={sending || undefined}
         aria-labelledby={heading_id}
-        className={cn(
-          "rounded-2xl bg-[color-mix(in_srgb,var(--bg-primary)_94.5%,var(--text-primary))] p-4 outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
-          done && "opacity-95",
-        )}
+        className="review_sender outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
         data-sender-id={sender.id}
         tabIndex={-1}
       >
         <div className="flex min-w-0 items-start gap-3">
-          <ProfileAvatar
-            plain
-            email={sender.address}
-            name={sender.name}
-            size="md"
-          />
+          {show_picture && (
+            <ProfileAvatar
+              local_only
+              plain={trust.show_identity_marks === false}
+              email={sender.address}
+              name={sender.name}
+              size={compact ? "md" : "lg"}
+            />
+          )}
           <div className="min-w-0 flex-1">
-            <div className="flex min-w-0 items-center gap-1.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
               <h2
-                className="truncate text-[15px] font-medium leading-5 text-txt-primary"
+                className="min-w-0 truncate text-[17px] sm:text-[18px] font-semibold leading-6 text-txt-primary"
                 id={heading_id}
                 title={sender.name}
               >
-                {sender.name}
+                <bdi>{sender.name}</bdi>
               </h2>
               <EmailAuthIndicator
                 results={sender.trust_input}
                 sender_email={sender.address}
               />
+              <time
+                dateTime={
+                  Number.isFinite(held_at) ? sender.first_held_at : undefined
+                }
+                title={
+                  Number.isFinite(held_at)
+                    ? new Date(held_at).toLocaleString(
+                        document.documentElement.lang || undefined,
+                        { dateStyle: "medium", timeStyle: "short" },
+                      )
+                    : undefined
+                }
+                className="review_time flex items-center gap-1.5 text-[13px] font-normal leading-5 text-txt-secondary"
+              >
+                <ClockIcon className="size-4 shrink-0" aria-hidden />
+                {waited}
+              </time>
             </div>
             <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-[18px] text-txt-secondary">
-              <span className="min-w-0 truncate" title={sender.address}>
+              <span
+                dir="ltr"
+                className="min-w-0 text-[14px] [overflow-wrap:anywhere] [unicode-bidi:isolate]"
+                title={sender.address}
+              >
                 {sender.address}
               </span>
               {sender.delivered_to && (
@@ -351,12 +438,11 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
                   }}
                 />
               )}
-              <span className="text-txt-muted">{waited}</span>
             </div>
           </div>
           {compact && !done && (
             <IslandIconButton
-              className="-me-2 -mt-1 h-11 w-11 flex-shrink-0"
+              className="-me-3 -mt-2 h-11 w-11 flex-shrink-0"
               disabled={sending}
               label={t("mail.screener_more_choices", { name: sender.name })}
               size="md"
@@ -368,19 +454,20 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
           )}
         </div>
 
-        <SenderTrustBanner className="mt-3" trust={trust} />
+        <SenderTrustBanner className="col-span-full mt-3" trust={trust} />
 
         {!done && (
-          <div className="mt-3 flex flex-col gap-1.5">
+          <div
+            className={cn(
+              "mt-2 flex min-w-0 flex-col gap-2",
+              show_picture && !compact && "sm:ms-[60px]",
+            )}
+          >
             {sender.latest ? (
               <PreviewRow
                 item={sender.latest}
                 on_toggle={() =>
-                  set_open_id((current) =>
-                    current === sender.latest?.id
-                      ? null
-                      : (sender.latest?.id ?? null),
-                  )
+                  sender.latest && on_toggle_message(sender.latest.id)
                 }
                 open={open_id === sender.latest.id}
               />
@@ -393,11 +480,7 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
               <PreviewRow
                 key={item.id}
                 item={item}
-                on_toggle={() =>
-                  set_open_id((current) =>
-                    current === item.id ? null : item.id,
-                  )
-                }
+                on_toggle={() => on_toggle_message(item.id)}
                 open={open_id === item.id}
               />
             ))}
@@ -405,17 +488,6 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
               <p className="px-1 text-[12.5px] leading-4 text-txt-muted">
                 {t("mail.screener_more_hidden", { count: hidden })}
               </p>
-            )}
-            {sender.count > 1 && sender.previews.length > 0 && (
-              <button
-                className="self-start rounded-md px-1 py-1 text-[13px] font-medium text-txt-secondary outline-none hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-brand/40"
-                type="button"
-                onClick={() => set_show_all((value) => !value)}
-              >
-                {show_all
-                  ? t("mail.screener_show_fewer")
-                  : t("mail.screener_show_all", { count: sender.count })}
-              </button>
             )}
           </div>
         )}
@@ -429,7 +501,7 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
             >
               {result}
             </p>
-            <PillButton
+            <Button
               ref={undo_ref}
               className={compact ? "min-h-11" : undefined}
               size="sm"
@@ -438,55 +510,51 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
               onClick={on_undo}
             >
               {t("common.undo")}
-            </PillButton>
-          </div>
-        ) : compact ? (
-          <div className="mt-3 flex gap-2">
-            <PillButton
-              className="min-h-11 flex-1"
-              disabled={sending}
-              size="md"
-              type="button"
-              variant="filled"
-              onClick={let_in}
-            >
-              {t("mail.screener_let_in")}
-            </PillButton>
-            <PillButton
-              className="min-h-11 flex-1"
-              disabled={sending}
-              size="md"
-              type="button"
-              variant="outline"
-              onClick={block}
-            >
-              {t("mail.screener_block")}
-            </PillButton>
+            </Button>
           </div>
         ) : (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <DecisionSplitButton
-              disabled={sending}
-              groups={let_groups}
-              label={t("mail.screener_let_in")}
-              menu_label={t("mail.screener_let_in_options", {
-                name: sender.name,
-              })}
-              on_primary={let_in}
-              shortcut="y"
-              variant="filled"
-            />
-            <DecisionSplitButton
-              disabled={sending}
-              groups={block_groups}
-              label={t("mail.screener_block")}
-              menu_label={t("mail.screener_block_options", {
-                name: sender.name,
-              })}
-              on_primary={block}
-              shortcut="n"
-              variant="outline"
-            />
+          <div
+            className={cn(
+              "mt-3 flex flex-wrap items-center gap-2",
+              show_picture && !compact && "sm:ms-[60px]",
+            )}
+          >
+            {decision_buttons(false)}
+            {!compact && (
+              <DecisionOptions
+                disabled={sending}
+                label={t("mail.screener_more_choices", { name: sender.name })}
+                groups={[
+                  {
+                    ...let_groups[0],
+                    on_change: (value) =>
+                      set_choices((prev) => ({
+                        ...prev,
+                        let_scope: value as ScreenerScope,
+                        block_scope: value as ScreenerScope,
+                      })),
+                  },
+                  let_groups[1],
+                  block_groups[1],
+                ]}
+              />
+            )}
+            {sender.count > 1 && sender.previews.length > 0 && (
+              <button
+                aria-expanded={show_all}
+                className="review_more inline-flex items-center gap-1 rounded-md py-1 text-[14px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                type="button"
+                onClick={() => set_show_all((value) => !value)}
+              >
+                {show_all
+                  ? t("mail.screener_show_fewer")
+                  : t("mail.screener_show_all", { count: sender.count })}
+                <ChevronDownIcon
+                  aria-hidden
+                  className={cn("size-4", show_all && "rotate-180")}
+                />
+              </button>
+            )}
           </div>
         )}
         {sending && (
@@ -494,28 +562,27 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
             {t("mail.screener_deciding")}
           </span>
         )}
-      </article>
+      </Island>
     );
 
     if (!compact) return article;
 
-    const from_sheet = (action: () => void) => {
-      set_sheet_open(false);
-      action();
-    };
-
     return (
       <>
         <SwipeActions
-          disabled={sending || done}
+          island
+          disabled={sending || done || !sender.address}
           left_action={{
-            icon: <NoSymbolIcon className="h-6 w-6" />,
-            color: "var(--color-danger)",
+            icon: <NoSymbolIcon aria-hidden className="size-8" />,
+            label: t("mail.screener_block"),
+            color: "color-mix(in srgb, var(--color-danger) 82%, black)",
             on_trigger: block,
           }}
           right_action={{
-            icon: <UserPlusIcon className="h-6 w-6" />,
+            icon: <CheckCircleIcon aria-hidden className="size-8" />,
+            label: t("mail.screener_let_in"),
             color: "var(--accent-color)",
+            foreground: "var(--accent-fg, white)",
             on_trigger: let_in,
           }}
         >
@@ -530,7 +597,7 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
             <h3 className="truncate text-[16px] font-semibold text-[var(--text-primary)]">
               {sender.name}
             </h3>
-            <p className="truncate text-[13px] text-[var(--text-muted)]">
+            <p className="[overflow-wrap:anywhere] text-[13px] text-[var(--text-muted)]">
               {sender.address}
             </p>
             <SheetGroups
@@ -548,27 +615,8 @@ export const HeldSenderCard = forwardRef<HTMLElement, HeldSenderCardProps>(
                 block_groups[1],
               ]}
             />
-            <div className="mt-3 flex gap-2">
-              <PillButton
-                className="min-h-11 flex-1"
-                disabled={sending}
-                size="md"
-                type="button"
-                variant="filled"
-                onClick={() => from_sheet(let_in)}
-              >
-                {t("mail.screener_let_in")}
-              </PillButton>
-              <PillButton
-                className="min-h-11 flex-1"
-                disabled={sending}
-                size="md"
-                type="button"
-                variant="outline"
-                onClick={() => from_sheet(block)}
-              >
-                {t("mail.screener_block")}
-              </PillButton>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {decision_buttons(true)}
             </div>
           </div>
         </MobileBottomSheet>

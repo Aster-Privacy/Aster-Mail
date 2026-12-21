@@ -60,11 +60,11 @@ vi.mock("@/contexts/preferences_context", () => ({
 
 const { use_peer_profile } = await import("@/hooks/use_peer_profile");
 
-function render_probe(email: string) {
+function render_probe(email: string, cached_only = false) {
   const seen: Array<unknown> = [];
 
   function Probe({ address }: { address: string }) {
-    seen.push(use_peer_profile(address));
+    seen.push(use_peer_profile(address, cached_only));
 
     return null;
   }
@@ -94,6 +94,19 @@ describe("use_peer_profile", () => {
     profiles.pending.length = 0;
     profiles.hint = null;
     profiles.lockdown = false;
+  });
+
+  it("reads a cached portrait without looking up an unknown sender", () => {
+    profiles.cache.set("known@astermail.org", {
+      profile_picture: "data:image/png;base64,AAAA",
+    });
+    const probe = render_probe("unknown@astermail.org", true);
+    expect(probe.seen.at(-1)).toBeUndefined();
+    probe.rerender("known@astermail.org");
+    expect(probe.seen.at(-1)).toMatchObject({
+      profile_picture: "data:image/png;base64,AAAA",
+    });
+    expect(profiles.pending).toHaveLength(0);
   });
 
   it("starts a lookup for an Aster address outside lockdown", () => {
