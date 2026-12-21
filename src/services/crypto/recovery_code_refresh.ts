@@ -84,7 +84,6 @@ export function dismiss_recovery_code_refresh(): void {
 
   is_dismissed_for_session = true;
   dismissed_owner_id = owner_id;
-
 }
 
 export function reset_recovery_code_refresh(): void {
@@ -96,6 +95,8 @@ export async function confirm_recovery_code_refresh_due(
   has_codes: boolean,
 ): Promise<boolean> {
   if (!has_codes || is_recovery_code_refresh_deferred()) return false;
+
+  if (!needs_new_recovery_codes(get_vault_from_memory(), true)) return false;
 
   const requires_bound = await requires_bound_recovery_backup();
 
