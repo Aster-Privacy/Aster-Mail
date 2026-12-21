@@ -59,6 +59,7 @@ import { DesktopPairGate } from "@/components/common/desktop_pair_gate";
 import { UpdateBanner } from "@/components/updates/update_banner";
 import { WebSandboxNotice } from "@/components/common/web_sandbox_notice";
 import { ActionToast } from "@/components/toast/action_toast";
+import { RefreshLoadingNotice } from "@/components/common/refresh_loading_notice";
 import { SimpleToast } from "@/components/toast/simple_toast";
 import { DesktopDownloadNotifier } from "@/native/desktop_download_bridge";
 import { KeyTrustChangePrompt } from "@/components/compose/key_trust_change_prompt";
@@ -82,6 +83,7 @@ import { request_special_offer_checkout } from "@/stores/special_offer_store";
 import {
   AliasCapUpsellModalHost,
   SpecialOfferModalHost,
+  NewDomainModalHost,
   OfferModalHost,
   UpgradeModalHost,
 } from "@/components/upgrade/upgrade_modal_hosts";
@@ -516,6 +518,12 @@ function App() {
               />
               <Route
                 element={
+                  <Navigate replace to={{ pathname: "/", search, hash }} />
+                }
+                path="/inbox"
+              />
+              <Route
+                element={
                   <ProtectedRoute>
                     <IndexPage />
                   </ProtectedRoute>
@@ -789,6 +797,9 @@ function App() {
         <SimpleToast />
       </OverlayBoundary>
       <OverlayBoundary reset_key={pathname}>
+        <RefreshLoadingNotice />
+      </OverlayBoundary>
+      <OverlayBoundary reset_key={pathname}>
         <DesktopDownloadNotifier />
       </OverlayBoundary>
       <OverlayBoundary reset_key={pathname}>
@@ -816,6 +827,7 @@ function App() {
       </OverlayBoundary>
       <ErrorBoundary fallback={null}>
         <SpecialOfferModalHost />
+        <NewDomainModalHost />
         <OfferModalHost />
       </ErrorBoundary>
       <OverlayBoundary reset_key={pathname}>

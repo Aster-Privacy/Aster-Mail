@@ -24,13 +24,13 @@ import { useState, useMemo, useCallback, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import {
   ArrowLeftIcon,
-  CheckCircleIcon,
-  EllipsisVerticalIcon,
   ExclamationTriangleIcon,
   MagnifyingGlassIcon,
+  CheckCircleIcon,
   StarIcon,
   AdjustmentsHorizontalIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { EllipsisVerticalIcon } from "@heroicons/react/20/solid";
 import { IslandIconButton, Tooltip } from "@aster/ui";
 
 import {

@@ -18,43 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { ComponentType, SVGProps } from "react";
-
 import { memo } from "react";
-import {
-  ArchiveBoxIcon,
-  CodeBracketIcon,
-  DocumentIcon,
-  DocumentTextIcon,
-  FilmIcon,
-  MusicalNoteIcon,
-  PaperClipIcon,
-  PhotoIcon,
-  PresentationChartBarIcon,
-  TableCellsIcon,
-} from "@heroicons/react/16/solid";
 
-import {
-  CHIP_KIND_COLORS,
-  get_chip_kind,
-  truncate_filename,
-  type AttachmentChipKind,
-} from "@/lib/attachment_utils";
-
-type ChipIcon = ComponentType<SVGProps<SVGSVGElement>>;
-
-const CHIP_ICONS: Record<AttachmentChipKind, ChipIcon> = {
-  pdf: DocumentIcon,
-  image: PhotoIcon,
-  document: DocumentTextIcon,
-  sheet: TableCellsIcon,
-  presentation: PresentationChartBarIcon,
-  archive: ArchiveBoxIcon,
-  audio: MusicalNoteIcon,
-  video: FilmIcon,
-  code: CodeBracketIcon,
-  file: PaperClipIcon,
-};
+import { TruncatedName } from "@/components/common/truncated_name";
+import { FileKindIcon } from "@/components/common/file_kind_icon";
+import { get_chip_kind } from "@/lib/attachment_utils";
 
 interface AttachmentChipProps {
   filename: string;
@@ -70,27 +38,24 @@ export const AttachmentChip = memo(function AttachmentChip({
   muted,
 }: AttachmentChipProps): React.ReactElement {
   const kind = get_chip_kind(content_type, filename);
-  const Icon = CHIP_ICONS[kind];
 
   return (
     <span
-      className="inline-flex h-5 min-w-0 max-w-[168px] flex-shrink items-center gap-1 rounded-[var(--aster-radius-chip)] border border-edge-secondary px-1.5 text-[11px] leading-none select-none"
+      className="mail_attachment_chip"
       data-kind={kind}
       data-testid="attachment-chip"
-      title={filename}
     >
-      <Icon
-        aria-hidden="true"
-        className="h-3 w-3 flex-shrink-0"
+      <FileKindIcon
+        className="h-[18px] w-[18px]"
+        content_type={content_type}
         data-testid="attachment-chip-icon"
-        style={{ color: CHIP_KIND_COLORS[kind] }}
+        filename={filename}
       />
       <span className="sr-only">{`${type_label} `}</span>
-      <span
-        className={`truncate leading-4 ${muted ? "text-txt-muted" : "text-txt-secondary"}`}
-      >
-        {truncate_filename(filename, 28)}
-      </span>
+      <TruncatedName
+        className={`min-w-0 ${muted ? "text-txt-tertiary" : "text-txt-primary"}`}
+        name={filename}
+      />
     </span>
   );
 });

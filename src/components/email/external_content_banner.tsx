@@ -24,7 +24,8 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import { useId, useState, useRef, useEffect, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShieldExclamationIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { use_should_reduce_motion } from "@/provider";
 import { use_external_link } from "@/contexts/external_link_context";

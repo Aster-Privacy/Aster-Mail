@@ -22,11 +22,8 @@ import type { DecryptedContact } from "@/types/contacts";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useMemo } from "react";
-import {
-  ArrowUturnLeftIcon,
-  TrashIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+import { ArrowUturnLeftIcon, TrashIcon } from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Tooltip } from "@aster/ui";
 
 import { contact_trash_days_left } from "@/lib/contact_trash";
@@ -97,7 +94,7 @@ export function ContactTrashPane({
           {t("common.contacts_in_trash_notice")}
         </p>
         <button
-          className="aster_pill aster_pill_ghost aster_pill_sm flex-shrink-0 hover:text-[var(--color-danger)]"
+          className="aster_pill aster_pill_ghost aster_pill_sm flex-shrink-0"
           type="button"
           onClick={on_empty_trash}
         >
@@ -135,7 +132,7 @@ export function ContactTrashPane({
             <Tooltip tip={t("mail.delete_permanently")}>
               <button
                 aria-label={t("mail.delete_permanently")}
-                className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-txt-muted opacity-0 transition-opacity hover:text-[var(--color-danger)] focus-visible:opacity-100 group-hover/trash:opacity-100 group-focus-within/trash:opacity-100"
+                className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-txt-muted opacity-0 transition-opacity hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:opacity-100 group-hover/trash:opacity-100 group-focus-within/trash:opacity-100"
                 type="button"
                 onClick={() => on_delete_forever(contact)}
               >

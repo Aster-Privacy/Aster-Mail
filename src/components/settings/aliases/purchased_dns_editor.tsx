@@ -39,7 +39,7 @@ import {
   MagnifyingGlassIcon,
   PlusIcon,
   TrashIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Island } from "@aster/ui";
 

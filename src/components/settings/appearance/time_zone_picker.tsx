@@ -20,10 +20,9 @@
 //
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  CheckIcon,
   ChevronDownIcon,
   MagnifyingGlassIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/16/solid";
 
 import {
   Popover,
@@ -167,15 +166,13 @@ export function TimeZonePicker({
   ) => (
     <button
       key={id}
+      aria-pressed={value === id}
       className="flex w-full items-center gap-3 rounded-[var(--aster-radius-item)] px-2.5 py-2 text-start transition-colors hover:bg-[var(--aster-floating-hover)]"
       type="button"
       onClick={() => handle_select(id)}
     >
-      <span className="flex h-4 w-4 flex-shrink-0 items-center justify-center">
-        {value === id && <CheckIcon className="h-4 w-4 text-brand" />}
-      </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] text-txt-primary">
+        <span className="block text-[13px] text-txt-primary [overflow-wrap:anywhere]">
           {primary}
         </span>
         {secondary && (
@@ -194,19 +191,23 @@ export function TimeZonePicker({
     <Popover open={is_open} onOpenChange={set_is_open}>
       <PopoverTrigger asChild>
         <button
-          className="aster_select_trigger group flex h-10 w-[200px] items-center justify-between gap-2 overflow-hidden border-0 ps-3.5 pe-3 text-[13px] font-medium text-[var(--text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/50"
+          className="aster_select_trigger group flex h-10 w-[260px] max-w-full items-center justify-between gap-2 overflow-hidden border-0 ps-3.5 pe-3 text-[13px] font-medium text-[var(--text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/50"
           type="button"
         >
           <span className="min-w-0 truncate">{trigger_label}</span>
           <ChevronDownIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 group-data-[state=open]:rotate-180" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[320px] p-0">
+      <PopoverContent
+        align="end"
+        className="settings_zone_menu flex flex-col w-[340px] p-0"
+      >
         <div className="flex items-center gap-2 border-b border-[var(--aster-floating-divider)] px-3.5 py-2.5">
           <MagnifyingGlassIcon className="h-4 w-4 flex-shrink-0 text-txt-muted" />
           <input
             autoFocus
-            className="w-full bg-transparent text-[13px] text-txt-primary placeholder:text-txt-muted focus:outline-none"
+            aria-label={t("settings.time_zone_search_placeholder")}
+            className="min-w-0 w-full bg-transparent text-[14px] text-txt-primary placeholder:text-txt-muted focus:outline-none"
             placeholder={t("settings.time_zone_search_placeholder")}
             value={query}
             onChange={(event) => set_query(event.target.value)}
@@ -214,7 +215,7 @@ export function TimeZonePicker({
         </div>
         <div
           ref={list_ref}
-          className="max-h-72 overflow-y-auto overscroll-contain p-1.5"
+          className="min-h-0 max-h-72 overflow-y-auto overscroll-contain p-1.5"
         >
           {!normalized_query &&
             render_row(

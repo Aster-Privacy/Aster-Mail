@@ -21,14 +21,9 @@
 import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 
 export type EmailOpenSkeletonVariant = "full" | "split" | "popup" | "detail";
-interface EmailOpenSkeletonProps {
-  variant?: EmailOpenSkeletonVariant;
-}
 
-export function EmailOpenSkeleton({ variant }: EmailOpenSkeletonProps) {
-  return (
-    <div className={variant === "popup" ? "mx-auto w-full max-w-4xl" : "w-full"}>
-      <PageLoadingNotice />
-    </div>
-  );
+export function EmailOpenSkeleton(_props: {
+  variant?: EmailOpenSkeletonVariant;
+}) {
+  return <PageLoadingNotice delay={400} />;
 }

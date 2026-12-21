@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useMemo } from "react";
-import { SignalSlashIcon } from "@heroicons/react/24/outline";
+import { SignalSlashIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { strip_html_tags } from "@/lib/html_text";

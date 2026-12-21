@@ -21,11 +21,8 @@
 import type { ApiResponse } from "@/services/api/client";
 
 import { useState, useCallback } from "react";
-import {
-  FingerPrintIcon,
-  KeyIcon,
-  PlusIcon,
-} from "@heroicons/react/24/outline";
+import { FingerPrintIcon, KeyIcon } from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import {
   Badge,
   Button,
@@ -180,7 +177,7 @@ function KeyRow({
             <Button
               disabled={saving}
               size="sm"
-              variant="primary"
+              variant="depth"
               onClick={save_name}
             >
               {t("common.save")}

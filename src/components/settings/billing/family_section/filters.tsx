@@ -19,13 +19,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useEffect, useCallback } from "react";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import {
   TrashIcon,
-  ExclamationTriangleIcon,
-  PlusIcon,
-  FunnelIcon,
   ArrowRightIcon,
-} from "@heroicons/react/24/outline";
+  ExclamationTriangleIcon,
+  FunnelIcon,
+} from "@heroicons/react/24/solid";
 import {
   Button,
   Island,
@@ -189,6 +189,7 @@ export function FilterCard({ filter, on_toggle, on_delete }: FilterCardProps) {
         </span>
       }
       toggle={{
+        size: "lg",
         checked: filter.is_enabled,
         on_change: () => on_toggle(filter),
         aria_label: filter.is_enabled

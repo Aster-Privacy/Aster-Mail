@@ -73,7 +73,10 @@ export function DisplayAddressSetting({
         if (!cancelled && !ok) set_load_failed(true);
       })
       .catch((caught) => {
-        ignore_error("components/settings/display_address_setting:load", caught);
+        ignore_error(
+          "components/settings/display_address_setting:load",
+          caught,
+        );
         if (!cancelled) set_load_failed(true);
       });
 
@@ -146,7 +149,7 @@ export function DisplayAddressSetting({
             <SelectTrigger
               aria-busy="true"
               aria-label={title_text}
-              className="w-[220px]"
+              className="w-auto min-w-[220px] max-w-[min(24rem,55vw)]"
             >
               <SelectValue />
             </SelectTrigger>
@@ -212,7 +215,7 @@ export function DisplayAddressSetting({
         >
           <SelectTrigger
             aria-label={title_text}
-            className="w-[220px]"
+            className="w-auto min-w-[220px] max-w-[min(24rem,55vw)]"
           >
             <SelectValue />
           </SelectTrigger>

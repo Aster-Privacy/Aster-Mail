@@ -26,6 +26,7 @@ import type {
 import type { PreloadedSanitizedContent } from "@/components/email/hooks/preload_cache";
 
 import {
+  Fragment,
   useState,
   useCallback,
   useMemo,
@@ -35,11 +36,10 @@ import {
   useImperativeHandle,
   forwardRef,
 } from "react";
-import { Fragment } from "react";
 import { ChevronDownIcon } from "@heroicons/react/20/solid";
 import { Island, IslandDivider } from "@aster/ui";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_email_dark_mode } from "@/components/email/use_email_dark_mode";
@@ -1239,7 +1239,7 @@ export const ThreadMessagesList = forwardRef<
         on_set_inline_mode={on_set_inline_mode}
         on_star_toggle={() => toggle_star(msg)}
         on_toggle={() => toggle(msg)}
-        on_toggle_dark_mode={() => toggle_dark_mode(msg.id)}
+        on_toggle_dark_mode={(value) => toggle_dark_mode(msg.id, value)}
         on_toggle_read={() => toggle_read(msg)}
         on_trash={on_trash}
         on_unsubscribe={is_last ? on_unsubscribe : undefined}
@@ -1284,50 +1284,7 @@ export const ThreadMessagesList = forwardRef<
     rows.push({ key: msg.id, node: render_message(msg, idx) });
   });
 
-  if (pending_earlier_count > 0) {
-    const is_desc = preferences.conversation_order === "desc";
-    const kinds: ("message" | "group")[] =
-      regular_messages.length > 1
-        ? ["message"]
-        : pending_earlier_count + 1 > visible_tail_count + 2
-        ? is_desc
-          ? ["group", "message", "message"]
-          : ["message", "group", "message"]
-        : Array.from({ length: pending_earlier_count }, () => "message");
-    const placeholders = kinds.map((kind, idx) => ({
-      key: `pending_${idx}`,
-      node:
-        kind === "group" ? (
-          <div
-            aria-hidden="true"
-            className="flex items-center px-4 py-3 text-[13px]"
-          >
-            <Skeleton className="block h-3 w-28 !rounded-[var(--aster-radius-item)]" />
-            &nbsp;
-          </div>
-        ) : (
-          <div
-            aria-hidden="true"
-            className="flex items-center gap-3 px-4 py-3.5"
-          >
-            <Skeleton className="block h-10 w-10 flex-shrink-0 !rounded-full" />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center text-sm">
-                <Skeleton className="block h-3.5 w-full max-w-[140px] !rounded-[var(--aster-radius-item)]" />
-                &nbsp;
-              </div>
-              <div className="mt-0.5 flex items-center text-[13px]">
-                <Skeleton className="block h-3 w-full max-w-[60%] !rounded-[var(--aster-radius-item)]" />
-                &nbsp;
-              </div>
-            </div>
-          </div>
-        ),
-    }));
-
-    if (is_desc) rows.push(...placeholders);
-    else rows.unshift(...placeholders);
-  }
+  if (pending_earlier_count > 0) return <PageLoadingNotice delay={400} />;
 
   if (footer) {
     rows.push({ key: "footer", node: footer });
@@ -1344,7 +1301,7 @@ export const ThreadMessagesList = forwardRef<
             </span>
           </div>
         )}
-      <Island className="overflow-hidden">
+      <Island className="thread_island overflow-hidden">
         {rows.map((row, idx) => (
           <Fragment key={row.key}>
             {idx > 0 && <IslandDivider />}

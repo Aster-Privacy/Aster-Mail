@@ -27,12 +27,11 @@ import {
   SidebarEmptyText,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
+  SidebarSectionToggle,
   SidebarTagRow,
+  Tooltip,
 } from "@aster/ui";
-import {
-  SidebarExpandRow,
-  SidebarSectionHeading,
-} from "@/components/layout/sidebar/sidebar_section_controls";
+import { SidebarExpandRow } from "@/components/layout/sidebar/sidebar_section_controls";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
@@ -135,7 +134,7 @@ export const SidebarAliases = memo(function SidebarAliases({
 
   return (
     <>
-      <SidebarSectionHeading
+      <SidebarSectionToggle
         is_collapsed={is_collapsed}
         label={t("common.aliases")}
         on_toggle={on_toggle_section ?? (() => {})}
@@ -194,32 +193,72 @@ export const SidebarAliases = memo(function SidebarAliases({
                     : undefined
                 }
               >
-                <SidebarTagRow
-                  rail_tip
-                  button_ref={(el: HTMLButtonElement | null) => {
-                    alias_refs.current[alias.full_address] = el;
-                  }}
-                  collapsed_slot={
-                    <RailUnreadDot
-                      count={unread_count}
-                      label={alias.full_address}
-                    />
-                  }
-                  icon_slot={
-                    <AliasNavIcon
-                      picture_size={is_collapsed ? 24 : 20}
-                      profile_picture={alias.profile_picture}
-                      size={is_collapsed ? 20 : 16}
-                    />
-                  }
-                  is_collapsed={is_collapsed}
-                  label={alias.full_address}
-                  on_click={() => open_alias(alias)}
-                  selected={selected}
-                  trailing={
-                    <CountBadge count={unread_count} is_active={selected} />
-                  }
-                />
+                {is_collapsed ? (
+                  <SidebarTagRow
+                    rail_tip
+                    button_ref={(el: HTMLButtonElement | null) => {
+                      alias_refs.current[alias.full_address] = el;
+                    }}
+                    collapsed_slot={
+                      <RailUnreadDot
+                        count={unread_count}
+                        label={alias.full_address}
+                      />
+                    }
+                    icon_slot={
+                      <AliasNavIcon
+                        picture_size={is_collapsed ? 24 : 20}
+                        profile_picture={alias.profile_picture}
+                        size={is_collapsed ? 20 : 16}
+                      />
+                    }
+                    is_collapsed={is_collapsed}
+                    label={alias.full_address}
+                    on_click={() => open_alias(alias)}
+                    selected={selected}
+                    trailing={
+                      <CountBadge count={unread_count} is_active={selected} />
+                    }
+                  />
+                ) : (
+                  <div>
+                    <Tooltip
+                      delay={500}
+                      position="right"
+                      tip={alias.full_address}
+                    >
+                      <SidebarTagRow
+                        rail_tip
+                        button_ref={(el: HTMLButtonElement | null) => {
+                          alias_refs.current[alias.full_address] = el;
+                        }}
+                        collapsed_slot={
+                          <RailUnreadDot
+                            count={unread_count}
+                            label={alias.full_address}
+                          />
+                        }
+                        icon_slot={
+                          <AliasNavIcon
+                            picture_size={is_collapsed ? 24 : 20}
+                            profile_picture={alias.profile_picture}
+                            size={is_collapsed ? 20 : 16}
+                          />
+                        }
+                        is_collapsed={is_collapsed}
+                        label={alias.full_address}
+                        on_click={() => open_alias(alias)}
+                        selected={selected}
+                        trailing={
+                          <CountBadge
+                            count={unread_count}
+                            is_active={selected}
+                          />
+                        }
+                      />
+                    </Tooltip>
+                  </div>
+                )}
               </AliasContextMenu>
             );
           })}

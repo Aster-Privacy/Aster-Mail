@@ -41,6 +41,7 @@ import { AppLock } from "@/components/mobile/app_lock";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MobileDrawer } from "@/components/mobile/mobile_drawer";
 import { MobileFab } from "@/components/mobile/mobile_fab";
+import { RefreshLoadingNotice } from "@/components/common/refresh_loading_notice";
 import { SimpleToast } from "@/components/toast/simple_toast";
 import { KeyTrustChangePrompt } from "@/components/compose/key_trust_change_prompt";
 import { KeptContactKeysPrompt } from "@/components/common/kept_contact_keys_prompt";
@@ -147,9 +148,7 @@ const ForgotPasswordPage = lazy_with_retry(
 const GuardVetoPage = lazy_with_retry(
   () => import("@/pages/guard/guard_veto_page"),
 );
-const PublicCancelPage = lazy_with_retry(
-  () => import("@/pages/public_cancel"),
-);
+const PublicCancelPage = lazy_with_retry(() => import("@/pages/public_cancel"));
 const PublicCancelConfirmPage = lazy_with_retry(
   () => import("@/pages/public_cancel/confirm_page"),
 );
@@ -953,6 +952,7 @@ function MobileApp() {
         <PendingDeletionDialog />
         <Family2faDialog />
         <SimpleToast position="top" />
+        <RefreshLoadingNotice />
         <ActionToast position="top" />
         <UndoSendContainer is_mobile max_visible={1} position="bottom-center" />
         <UndoSendPreviewModal />

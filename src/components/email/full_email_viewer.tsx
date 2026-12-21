@@ -21,14 +21,13 @@
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon } from "@heroicons/react/24/solid";
 import { useMemo } from "react";
 
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
 import { TrackingProtectionShield } from "@/components/email/tracking_protection_shield";
 import { CONTENT_READY_FALLBACK_MS } from "@/components/email/sandboxed_email_renderer";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_skeleton";
 import { use_i18n } from "@/lib/i18n/context";
 import { OfflineCopyNotice } from "@/components/email/failed_open_pending_replies";
@@ -514,11 +513,7 @@ export function FullEmailViewer({
             />
           </>
         ) : (
-          <div className="flex items-center gap-1 flex-shrink-0">
-            <Skeleton className="w-8 h-8 rounded-full" />
-            <Skeleton className="w-8 h-8 rounded-full" />
-            <Skeleton className="w-8 h-8 rounded-full" />
-          </div>
+          <div className="flex items-center gap-1 flex-shrink-0"></div>
         )}
       </div>
       {viewer.is_offline_copy && <OfflineCopyNotice />}

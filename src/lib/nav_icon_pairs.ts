@@ -1,0 +1,168 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import type { ElementType } from "react";
+
+import {
+  AcademicCapIcon,
+  AdjustmentsHorizontalIcon,
+  ArchiveBoxIcon,
+  ArrowDownTrayIcon,
+  ArrowUpTrayIcon,
+  ArrowsRightLeftIcon,
+  BellAlertIcon,
+  BellIcon,
+  BellSnoozeIcon,
+  BoltIcon,
+  BriefcaseIcon,
+  BuildingOffice2Icon,
+  CalendarDaysIcon,
+  ChatBubbleBottomCenterTextIcon,
+  ChatBubbleLeftRightIcon,
+  CircleStackIcon,
+  ClockIcon,
+  CreditCardIcon,
+  DocumentTextIcon,
+  EnvelopeIcon,
+  EnvelopeOpenIcon,
+  ExclamationTriangleIcon,
+  FolderIcon,
+  GiftIcon,
+  GlobeAltIcon,
+  HeartIcon,
+  HomeIcon,
+  InboxIcon,
+  InboxStackIcon,
+  MegaphoneIcon,
+  NewspaperIcon,
+  PaintBrushIcon,
+  PaperAirplaneIcon,
+  ReceiptPercentIcon,
+  ShieldCheckIcon,
+  ShoppingBagIcon,
+  SparklesIcon,
+  SpeakerWaveIcon,
+  Squares2X2Icon,
+  StarIcon,
+  SwatchIcon,
+  TagIcon,
+  TrashIcon,
+  UserGroupIcon,
+  UsersIcon,
+} from "@/components/icons/theme_icons";
+import {
+  AcademicCapIcon as AcademicCapSolidIcon,
+  AdjustmentsHorizontalIcon as AdjustmentsHorizontalSolidIcon,
+  ArchiveBoxIcon as ArchiveBoxSolidIcon,
+  ArrowDownTrayIcon as ArrowDownTraySolidIcon,
+  ArrowUpTrayIcon as ArrowUpTraySolidIcon,
+  ArrowsRightLeftIcon as ArrowsRightLeftSolidIcon,
+  BellAlertIcon as BellAlertSolidIcon,
+  BellIcon as BellSolidIcon,
+  BellSnoozeIcon as BellSnoozeSolidIcon,
+  BoltIcon as BoltSolidIcon,
+  BriefcaseIcon as BriefcaseSolidIcon,
+  BuildingOffice2Icon as BuildingOffice2SolidIcon,
+  CalendarDaysIcon as CalendarDaysSolidIcon,
+  ChatBubbleBottomCenterTextIcon as ChatBubbleBottomCenterTextSolidIcon,
+  ChatBubbleLeftRightIcon as ChatBubbleLeftRightSolidIcon,
+  CircleStackIcon as CircleStackSolidIcon,
+  ClockIcon as ClockSolidIcon,
+  CreditCardIcon as CreditCardSolidIcon,
+  DocumentTextIcon as DocumentTextSolidIcon,
+  EnvelopeIcon as EnvelopeSolidIcon,
+  EnvelopeOpenIcon as EnvelopeOpenSolidIcon,
+  ExclamationTriangleIcon as ExclamationTriangleSolidIcon,
+  FolderIcon as FolderSolidIcon,
+  GiftIcon as GiftSolidIcon,
+  GlobeAltIcon as GlobeAltSolidIcon,
+  HeartIcon as HeartSolidIcon,
+  HomeIcon as HomeSolidIcon,
+  InboxIcon as InboxSolidIcon,
+  InboxStackIcon as InboxStackSolidIcon,
+  MegaphoneIcon as MegaphoneSolidIcon,
+  NewspaperIcon as NewspaperSolidIcon,
+  PaintBrushIcon as PaintBrushSolidIcon,
+  PaperAirplaneIcon as PaperAirplaneSolidIcon,
+  ReceiptPercentIcon as ReceiptPercentSolidIcon,
+  ShieldCheckIcon as ShieldCheckSolidIcon,
+  ShoppingBagIcon as ShoppingBagSolidIcon,
+  SparklesIcon as SparklesSolidIcon,
+  SpeakerWaveIcon as SpeakerWaveSolidIcon,
+  Squares2X2Icon as Squares2X2SolidIcon,
+  StarIcon as StarSolidIcon,
+  SwatchIcon as SwatchSolidIcon,
+  TagIcon as TagSolidIcon,
+  TrashIcon as TrashSolidIcon,
+  UserGroupIcon as UserGroupSolidIcon,
+  UsersIcon as UsersSolidIcon,
+} from "@heroicons/react/20/solid";
+
+const SOLID_BY_OUTLINE = new Map<ElementType, ElementType>([
+  [AcademicCapIcon, AcademicCapSolidIcon],
+  [AdjustmentsHorizontalIcon, AdjustmentsHorizontalSolidIcon],
+  [ArchiveBoxIcon, ArchiveBoxSolidIcon],
+  [ArrowDownTrayIcon, ArrowDownTraySolidIcon],
+  [ArrowUpTrayIcon, ArrowUpTraySolidIcon],
+  [ArrowsRightLeftIcon, ArrowsRightLeftSolidIcon],
+  [BellAlertIcon, BellAlertSolidIcon],
+  [BellIcon, BellSolidIcon],
+  [BellSnoozeIcon, BellSnoozeSolidIcon],
+  [BoltIcon, BoltSolidIcon],
+  [BriefcaseIcon, BriefcaseSolidIcon],
+  [BuildingOffice2Icon, BuildingOffice2SolidIcon],
+  [CalendarDaysIcon, CalendarDaysSolidIcon],
+  [ChatBubbleBottomCenterTextIcon, ChatBubbleBottomCenterTextSolidIcon],
+  [ChatBubbleLeftRightIcon, ChatBubbleLeftRightSolidIcon],
+  [CircleStackIcon, CircleStackSolidIcon],
+  [ClockIcon, ClockSolidIcon],
+  [CreditCardIcon, CreditCardSolidIcon],
+  [DocumentTextIcon, DocumentTextSolidIcon],
+  [EnvelopeIcon, EnvelopeSolidIcon],
+  [EnvelopeOpenIcon, EnvelopeOpenSolidIcon],
+  [ExclamationTriangleIcon, ExclamationTriangleSolidIcon],
+  [FolderIcon, FolderSolidIcon],
+  [GiftIcon, GiftSolidIcon],
+  [GlobeAltIcon, GlobeAltSolidIcon],
+  [HeartIcon, HeartSolidIcon],
+  [HomeIcon, HomeSolidIcon],
+  [InboxIcon, InboxSolidIcon],
+  [InboxStackIcon, InboxStackSolidIcon],
+  [MegaphoneIcon, MegaphoneSolidIcon],
+  [NewspaperIcon, NewspaperSolidIcon],
+  [PaintBrushIcon, PaintBrushSolidIcon],
+  [PaperAirplaneIcon, PaperAirplaneSolidIcon],
+  [ReceiptPercentIcon, ReceiptPercentSolidIcon],
+  [ShieldCheckIcon, ShieldCheckSolidIcon],
+  [ShoppingBagIcon, ShoppingBagSolidIcon],
+  [SparklesIcon, SparklesSolidIcon],
+  [SpeakerWaveIcon, SpeakerWaveSolidIcon],
+  [Squares2X2Icon, Squares2X2SolidIcon],
+  [StarIcon, StarSolidIcon],
+  [SwatchIcon, SwatchSolidIcon],
+  [TagIcon, TagSolidIcon],
+  [TrashIcon, TrashSolidIcon],
+  [UserGroupIcon, UserGroupSolidIcon],
+  [UsersIcon, UsersSolidIcon],
+]);
+
+export function nav_icon(icon: ElementType, is_selected: boolean): ElementType {
+  return is_selected ? (SOLID_BY_OUTLINE.get(icon) ?? icon) : icon;
+}

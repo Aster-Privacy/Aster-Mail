@@ -21,7 +21,7 @@
 import { LabelMenuIcon } from "@/components/ui/email_tag";
 import { useState, useMemo, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

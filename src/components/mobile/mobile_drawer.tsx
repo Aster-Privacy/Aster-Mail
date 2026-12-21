@@ -70,6 +70,7 @@ import {
 import { DrawerNavContent } from "@/components/mobile/mobile_drawer_nav";
 import { FolderDeleteDialog } from "@/components/folders/folder_delete_dialog";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
+import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import mail_logo_url from "@/assets/mail_logo.webp";
 import { show_toast } from "@/components/toast/simple_toast";
 import { ignore_error } from "@/lib/ignore_error";
@@ -134,12 +135,10 @@ export const MobileDrawer = memo(function MobileDrawer({
     useState<DecryptedTag | null>(null);
   const [new_folder_name, set_new_folder_name] = useState("");
   const [new_label_name, set_new_label_name] = useState("");
-  const [new_folder_color, set_new_folder_color] = useState<string>(
-    DEFAULT_PICKER_COLOR,
-  );
-  const [new_label_color, set_new_label_color] = useState<string>(
-    DEFAULT_PICKER_COLOR,
-  );
+  const [new_folder_color, set_new_folder_color] =
+    useState<string>(DEFAULT_PICKER_COLOR);
+  const [new_label_color, set_new_label_color] =
+    useState<string>(DEFAULT_PICKER_COLOR);
   const [new_label_icon, set_new_label_icon] = useState<string | undefined>(
     undefined,
   );
@@ -612,9 +611,23 @@ export const MobileDrawer = memo(function MobileDrawer({
         width_class_name="w-80 max-w-[85vw]"
       >
         <MobileDrawerHeaderView
+          avatar={
+            <span
+              className={`inline-flex shrink-0 leading-none ${user?.is_paid_plan === true ? "plan_ring m-[5px]" : ""}`}
+            >
+              <ProfileAvatar
+                className="block"
+                email={user?.email ?? ""}
+                image_url={user?.profile_picture}
+                name={user?.display_name ?? user?.username ?? ""}
+                profile_color={user?.profile_color}
+                size="md"
+              />
+            </span>
+          }
           logo_src={mail_logo_url}
           subtitle={primary_identity.email || (user?.email ?? "")}
-          title="Aster Mail"
+          title={user?.display_name || user?.username || "Aster Mail"}
           on_click={() => set_show_account_menu(true)}
         />
 

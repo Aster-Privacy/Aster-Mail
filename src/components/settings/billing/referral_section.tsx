@@ -18,10 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import {
   UserGroupIcon,
   ClipboardDocumentIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button, Input, Island, IslandSection } from "@aster/ui";
 
 import {
@@ -209,11 +210,7 @@ export function ReferralSection({
           )}
         </>
       ) : (
-        <Island className="text-center" padding="lg">
-          <p className="text-sm text-txt-secondary">
-            {t("settings.referral_loading")}
-          </p>
-        </Island>
+        <SectionSpinner />
       )}
     </IslandSection>
   );

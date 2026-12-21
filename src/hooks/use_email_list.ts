@@ -592,21 +592,6 @@ export function use_email_list(
             offset,
             preferences.conversation_grouping ?? true,
             preferences.inbox_sort_order ?? "newest_first",
-            (partial_emails) => {
-              if (signal.aborted || committed_view_ref.current !== fetch_view) {
-                return;
-              }
-
-              set_state((prev) => {
-                if (prev.emails.length > 0) return prev;
-
-                const surviving = settle_fetched_rows(partial_emails, start);
-
-                if (surviving.length === 0) return prev;
-
-                return { ...prev, emails: surviving };
-              });
-            },
             { is_read: is_read_param, sort_field, categories_enabled },
           );
 
@@ -776,7 +761,6 @@ export function use_email_list(
                   next_offset,
                   preferences.conversation_grouping ?? true,
                   preferences.inbox_sort_order ?? "newest_first",
-                  undefined,
                   { is_read: is_read_param, sort_field, categories_enabled },
                 ),
             }).then((prefetched) => {
@@ -898,7 +882,6 @@ export function use_email_list(
         refresh_offset,
         preferences.conversation_grouping ?? true,
         preferences.inbox_sort_order ?? "newest_first",
-        undefined,
         {
           reuse_known_envelopes: true,
           is_read: is_read_param,
@@ -1066,7 +1049,6 @@ export function use_email_list(
         offset,
         preferences.conversation_grouping ?? true,
         preferences.inbox_sort_order ?? "newest_first",
-        undefined,
         { is_read: is_read_param, sort_field, categories_enabled },
       );
 

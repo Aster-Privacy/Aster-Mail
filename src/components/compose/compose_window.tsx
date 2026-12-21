@@ -20,6 +20,11 @@
 //
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowsPointingInIcon,
+  ArrowsPointingOutIcon,
+} from "@heroicons/react/24/solid";
+import { MinusIcon } from "@heroicons/react/16/solid";
 
 import {
   compose_shell_mode,
@@ -35,6 +40,7 @@ import { SchedulePicker } from "@/components/compose/schedule_picker";
 import { ExpirationPicker } from "@/components/compose/expiration_picker";
 import { TemplatePicker } from "@/components/compose/template_picker";
 import { SignaturePicker } from "@/components/compose/signature_picker";
+import { Spinner } from "@/components/ui/spinner";
 import { SenderSelector } from "@/components/compose/sender_selector";
 import { use_draggable_modal } from "@/hooks/use_draggable_modal";
 import {
@@ -226,6 +232,7 @@ export function ComposeWindow({
     session_storage_key: compose_instance_storage_key(instance_id),
     enable_offline_queue: true,
     enable_ctrl_enter_send: true,
+    initial_ghost_mode,
   });
 
   useEffect(() => {
@@ -234,6 +241,11 @@ export function ComposeWindow({
     compose.ghost_mode.toggle_ghost_mode();
   }, [initial_ghost_mode]);
 
+  const initial_ghost_ready = useRef(false);
+  if (compose.selected_sender?.type === "ghost")
+    initial_ghost_ready.current = true;
+  const initial_ghost_pending =
+    initial_ghost_mode && !initial_ghost_ready.current;
   const start_shake_watch = use_shake_feedback();
 
   const handle_header_click = useCallback(() => {
@@ -439,15 +451,7 @@ export function ComposeWindow({
                 type="button"
                 onClick={on_toggle_minimize}
               >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M20 12H4" strokeLinecap="round" />
-                </svg>
+                <MinusIcon aria-hidden="true" className="w-[18px] h-[18px]" />
               </button>
               <button
                 aria-label={
@@ -460,33 +464,15 @@ export function ComposeWindow({
                 onClick={() => set_is_expanded(!is_expanded)}
               >
                 {is_expanded ? (
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <ArrowsPointingInIcon
+                    aria-hidden="true"
+                    className="w-[18px] h-[18px]"
+                  />
                 ) : (
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <ArrowsPointingOutIcon
+                    aria-hidden="true"
+                    className="w-[18px] h-[18px]"
+                  />
                 )}
               </button>
               <button
@@ -495,7 +481,7 @@ export function ComposeWindow({
                 type="button"
                 onClick={compose.handle_close}
               >
-                <CloseIcon className="w-4 h-4" />
+                <CloseIcon className="w-[18px] h-[18px]" />
               </button>
             </div>
           </div>
@@ -505,7 +491,7 @@ export function ComposeWindow({
               <div className="relative z-20">
                 <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--aster-floating-divider)]">
                   <button
-                    className="text-sm flex-shrink-0 text-txt-tertiary select-none"
+                    className="compose_field_label text-sm flex-shrink-0 text-txt-tertiary select-none"
                     draggable={false}
                     type="button"
                     onClick={(e) =>
@@ -518,23 +504,48 @@ export function ComposeWindow({
                   >
                     {t("mail.from")}
                   </button>
-                  <SenderSelector
-                    disabled={compose.aliases_loading}
-                    ghost_error={compose.ghost_mode.error}
-                    ghost_expiry_days={compose.ghost_mode.ghost_expiry_days}
-                    ghost_locked={compose.ghost_mode.is_thread_locked}
-                    is_creating_ghost={compose.ghost_mode.is_creating}
-                    on_create_ghost={compose.ghost_mode.toggle_ghost_mode}
-                    on_select={compose.set_selected_sender}
-                    on_select_typed={compose.select_typed_sender}
-                    on_set_ghost_expiry={
-                      compose.ghost_mode.set_ghost_expiry_days
-                    }
-                    on_set_preferred={compose.set_preferred_sender}
-                    options={compose.sender_options}
-                    preferred_id={compose.preferred_sender_id}
-                    selected={compose.selected_sender}
-                  />
+                  {initial_ghost_pending ? (
+                    <div
+                      className="flex min-h-8 flex-1 items-center gap-2 text-sm text-txt-secondary"
+                      role="status"
+                    >
+                      {compose.ghost_mode.error ? (
+                        <>
+                          <span>{compose.ghost_mode.error}</span>
+                          <button
+                            type="button"
+                            className="text-brand underline"
+                            onClick={compose.ghost_mode.toggle_ghost_mode}
+                          >
+                            {t("common.retry")}
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <Spinner size="sm" />
+                          {t("common.creating")}
+                        </>
+                      )}
+                    </div>
+                  ) : (
+                    <SenderSelector
+                      disabled={compose.aliases_loading}
+                      ghost_error={compose.ghost_mode.error}
+                      ghost_expiry_days={compose.ghost_mode.ghost_expiry_days}
+                      ghost_locked={compose.ghost_mode.is_thread_locked}
+                      is_creating_ghost={compose.ghost_mode.is_creating}
+                      on_create_ghost={compose.ghost_mode.toggle_ghost_mode}
+                      on_select={compose.set_selected_sender}
+                      on_select_typed={compose.select_typed_sender}
+                      on_set_ghost_expiry={
+                        compose.ghost_mode.set_ghost_expiry_days
+                      }
+                      on_set_preferred={compose.set_preferred_sender}
+                      options={compose.sender_options}
+                      preferred_id={compose.preferred_sender_id}
+                      selected={compose.selected_sender}
+                    />
+                  )}
                 </div>
               </div>
 

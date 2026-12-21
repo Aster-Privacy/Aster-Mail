@@ -23,7 +23,7 @@ import type { ComponentType, ReactElement, SVGProps } from "react";
 import { describe, expect, it } from "vitest";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { EnvelopeIcon } from "@heroicons/react/24/outline";
+import { EnvelopeIcon } from "@heroicons/react/24/solid";
 
 import {
   MarkReadIcon,
@@ -46,8 +46,7 @@ function render_svg(node: ReactElement): SVGSVGElement | undefined {
 
   act(() => root.render(node));
   const svg = host.querySelector("svg")?.cloneNode(true) as
-    | SVGSVGElement
-    | undefined;
+    SVGSVGElement | undefined;
 
   act(() => root.unmount());
 
@@ -66,14 +65,11 @@ describe("read state icons", () => {
     expect(markups.size).toBe(glyphs.length);
   });
 
-  it("uses solid envelopes without notification dots", () => {
-    for (const Glyph of [MarkReadIcon, MarkUnreadIcon]) {
-      const svg = render_svg(<Glyph />);
+  it("marks the unread glyph with a dot in the icon color", () => {
+    const svg = render_svg(<MarkUnreadIcon />);
 
-      expect(svg?.getAttribute("fill")).toBe("currentColor");
-      expect(svg?.querySelector("path")).toBeTruthy();
-      expect(svg?.querySelector("circle")).toBeNull();
-    }
+    expect(svg?.getAttribute("fill")).toBe("currentColor");
+    expect(svg?.querySelector("circle")).not.toBeNull();
   });
 
   it("shows the result of the toggle for the current state", () => {
@@ -85,10 +81,10 @@ describe("read state icons", () => {
     );
   });
 
-  it("accepts sizing props without adding a stroke", () => {
+  it("matches the solid set and accepts sizing props", () => {
     const svg = render_svg(<MarkUnreadIcon className="w-4 h-4" />);
 
-    expect(svg?.hasAttribute("stroke-width")).toBe(false);
+    expect(svg?.getAttribute("stroke")).toBeNull();
     expect(svg?.getAttribute("viewBox")).toBe("0 0 24 24");
     expect(svg?.getAttribute("class")).toBe("w-4 h-4");
     expect(svg?.getAttribute("aria-hidden")).toBe("true");

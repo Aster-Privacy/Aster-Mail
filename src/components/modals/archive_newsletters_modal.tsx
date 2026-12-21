@@ -22,12 +22,12 @@ import type { MailItem } from "@/services/api/mail";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
   MagnifyingGlassIcon,
   CheckCircleIcon,
-  XMarkIcon,
   NewspaperIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 import { Checkbox } from "@aster/ui";
 

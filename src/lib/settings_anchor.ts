@@ -167,6 +167,38 @@ export function scroll_to_settings_anchor(id: string, wait_for_mount = false) {
 
     if (el) {
       hold_position(el, seek, scroll_to_element(el));
+      const highlight = el.matches(".aster_island_row")
+        ? el
+        : (el.querySelector<HTMLElement>(".aster_island_row") ?? el);
+      highlight
+        .getAnimations()
+        .filter((animation) => animation.id === "settings-target-highlight")
+        .forEach((animation) => animation.cancel());
+      if (
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        !document.documentElement.classList.contains("reduce-motion")
+      ) {
+        const animation = highlight.animate(
+          [
+            {
+              backgroundColor:
+                "color-mix(in srgb, var(--accent-color) 20%, var(--settings-surface, var(--bg-primary)))",
+              offset: 0,
+            },
+            {
+              backgroundColor:
+                "color-mix(in srgb, var(--accent-color) 20%, var(--settings-surface, var(--bg-primary)))",
+              offset: 0.6,
+            },
+            {
+              backgroundColor: "var(--settings-surface, var(--bg-primary))",
+              offset: 1,
+            },
+          ],
+          { duration: 1200, easing: "ease-out" },
+        );
+        animation.id = "settings-target-highlight";
+      }
 
       return;
     }

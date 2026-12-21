@@ -20,11 +20,12 @@
 //
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
   BOOT_LOADER_TEXT_KEYS,
+  align_boot_animations,
   hold_boot_loader,
   localize_boot_loader,
   strip_trailing_ellipsis,
@@ -91,6 +92,10 @@ function build_labels(
   return labels;
 }
 
+function is_domains_path(pathname: string): boolean {
+  return /^(\/u\/\d+)?\/domains(\/|$)/.test(pathname);
+}
+
 export function FullPageLoader() {
   const { t } = use_i18n();
   const labels = build_labels(t);
@@ -98,6 +103,11 @@ export function FullPageLoader() {
     () => !!document.getElementById("initial-loader"),
   );
   const [boot_state, set_boot_state] = useState("");
+  const screen_ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    align_boot_animations(screen_ref.current);
+  }, [static_present]);
 
   useEffect(() => {
     localize_boot_loader(build_labels(t));
@@ -148,28 +158,36 @@ export function FullPageLoader() {
   if (static_present) return null;
 
   return (
-    <div aria-busy="true" className="boot_screen" data-boot-state={boot_state}>
+    <div
+      ref={screen_ref}
+      aria-busy="true"
+      className="boot_screen"
+      data-boot-state={boot_state}
+    >
       <div aria-live="polite" className="boot_center">
-        <svg
-          aria-label={t("common.app_name")}
-          className="boot_lockup"
-          focusable="false"
-          role="img"
-        >
-          <use href="#boot_lockup" />
-        </svg>
+        {is_domains_path(window.location.pathname) ? (
+          <span
+            aria-label={t("common.aster_domains")}
+            className="boot_lockup boot_lockup_domains"
+            role="img"
+          />
+        ) : (
+          <svg
+            aria-label={t("common.app_name")}
+            className="boot_lockup"
+            focusable="false"
+            role="img"
+          >
+            <use href="#boot_lockup" />
+          </svg>
+        )}
         <div
           aria-label={labels.loading}
           className="boot_spinner"
           role="progressbar"
         >
           <svg aria-hidden="true" viewBox="0 0 36 36">
-            <circle
-              cx="18"
-              cy="18"
-              pathLength="100"
-              r="15.5"
-            />
+            <circle cx="18" cy="18" pathLength="100" r="15.5" />
           </svg>
         </div>
         <div className="boot_below">

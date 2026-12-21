@@ -19,7 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState } from "react";
-import { ChevronRightIcon, LockClosedIcon } from "@heroicons/react/24/outline";
+import { ChevronRightIcon } from "@heroicons/react/16/solid";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
 
 import { SafetyNumberDialog } from "./safety_number_dialog";
 import { use_safety_number_state } from "./use_safety_number_state";

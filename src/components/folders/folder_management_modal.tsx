@@ -23,7 +23,7 @@ import {
   FolderIcon,
   InboxIcon,
   ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@/components/ui/button";
 
 import {
@@ -36,9 +36,7 @@ import {
 } from "@/components/ui/modal";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
-import {
-  TAG_COLOR_PRESETS,
-} from "@/components/ui/email_tag";
+import { TAG_COLOR_PRESETS } from "@/components/ui/email_tag";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
 import { depth_fill_style } from "@/lib/color_wheel";
 import { has_sibling_named, use_folders } from "@/hooks/use_folders";
@@ -389,7 +387,7 @@ export function FolderManagementModal({
                 className="flex-1"
                 disabled={is_loading}
                 is_loading={is_loading}
-                variant={is_locked ? "destructive" : "primary"}
+                variant={is_locked ? "destructive" : "depth"}
                 onClick={handle_encrypt}
               >
                 {is_locked

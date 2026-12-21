@@ -30,7 +30,7 @@ import {
   GlobeAltIcon,
   CircleStackIcon,
   WrenchScrewdriverIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button, Island, IslandSection, IslandSections } from "@aster/ui";
 
 import { trigger_download } from "@/utils/download_blob";

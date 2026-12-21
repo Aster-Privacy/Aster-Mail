@@ -27,11 +27,9 @@ import {
   SettingNote,
   SettingToggleRow,
 } from "@aster/ui";
-import {
-  LockClosedIcon,
-  XMarkIcon,
-  PlusIcon,
-} from "@heroicons/react/24/outline";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import {
   Select,
@@ -46,6 +44,7 @@ import {
 } from "@/services/translation/engine_types";
 import { language_display_name } from "@/services/translation/accepted_languages";
 import { InfoPopover } from "@/components/ui/info_popover";
+import { use_i18n } from "@/lib/i18n/context";
 
 export interface ToggleSettingProps {
   title: string;
@@ -110,14 +109,18 @@ export function SelectSetting({
   disabled,
   disabled_note,
 }: SelectSettingProps) {
+  const { t } = use_i18n();
+  const selected = options.some((option) => option.value === value)
+    ? value
+    : "";
   const show_info = !is_redundant_info(info, title, description) && info;
 
   return (
     <SettingControlRow
       control={
-        <Select disabled={disabled} value={value} onValueChange={on_change}>
+        <Select disabled={disabled} value={selected} onValueChange={on_change}>
           <SelectTrigger aria-label={title} className="w-full">
-            <SelectValue />
+            <SelectValue placeholder={t("common.select_placeholder")} />
           </SelectTrigger>
           <SelectContent>
             {options.map((opt) => (

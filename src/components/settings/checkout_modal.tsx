@@ -21,7 +21,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { type Stripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
-import { CheckIcon } from "@heroicons/react/24/outline";
+import { CheckIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { PaymentForm } from "./payment_form";
@@ -377,7 +377,7 @@ export function CheckoutModal({
             <Button variant="outline" onClick={handle_close}>
               {t("common.cancel")}
             </Button>
-            <Button variant="primary" onClick={initialize}>
+            <Button variant="depth" onClick={initialize}>
               {t("settings.try_again")}
             </Button>
           </div>
@@ -400,7 +400,7 @@ export function CheckoutModal({
             <Button variant="outline" onClick={handle_close}>
               {t("common.cancel")}
             </Button>
-            <Button variant="primary" onClick={initialize}>
+            <Button variant="depth" onClick={initialize}>
               {t("settings.try_again")}
             </Button>
           </div>

@@ -21,7 +21,7 @@
 import type { AliasPreferences } from "@/services/api/aliases";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AdjustmentsHorizontalIcon } from "@heroicons/react/24/outline";
+import { AdjustmentsHorizontalIcon } from "@heroicons/react/24/solid";
 import {
   IslandSection,
   IslandSections,

@@ -21,7 +21,8 @@
 import type { DecryptedAllowedSender } from "@/services/api/allowed_senders";
 
 import { useState, useCallback, useEffect, useRef } from "react";
-import { PlusIcon, EnvelopeIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { EnvelopeIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { ButtonSpinner, Spinner } from "@/components/ui/spinner";

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { show_upgrade_plans } from "@/stores/upgrade_store";
 import { PlanLockedPanel } from "@/components/common/plan_locked";
 
 interface UpgradeGateProps {
@@ -27,12 +28,7 @@ interface UpgradeGateProps {
   children: React.ReactNode;
   is_locked: boolean;
   variant?: "card" | "centered";
-}
-
-function navigate_to_billing() {
-  window.dispatchEvent(
-    new CustomEvent("navigate-settings", { detail: "billing" }),
-  );
+  icon?: React.ElementType;
 }
 
 export function UpgradeGate({
@@ -42,6 +38,7 @@ export function UpgradeGate({
   children,
   is_locked,
   variant = "card",
+  icon,
 }: UpgradeGateProps) {
   if (!is_locked) {
     return <>{children}</>;
@@ -51,7 +48,11 @@ export function UpgradeGate({
     <PlanLockedPanel
       description={description}
       feature={min_plan.toLowerCase()}
-      on_upgrade={navigate_to_billing}
+      on_upgrade={() =>
+        show_upgrade_plans({ plan_code: min_plan.toLowerCase() })
+      }
+      expanded
+      icon={icon}
       title={feature_name}
     />
   );

@@ -45,9 +45,7 @@ export function BillingTermSelector<T extends string>({
   return (
     <div className="w-full">
       {label && (
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-txt-muted">
-          {label}
-        </p>
+        <p className="mb-2 text-[12px] font-semibold text-txt-muted">{label}</p>
       )}
 
       <div className="aster_island rounded-xl p-1.5" role="radiogroup">

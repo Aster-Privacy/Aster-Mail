@@ -370,7 +370,7 @@ export function SearchModal({
 
         {state.query && filtered_folders.length > 0 && (
           <div className="p-2 pb-0">
-            <div className="px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-txt-muted">
+            <div className="px-3.5 py-1.5 text-[12px] font-semibold text-txt-muted">
               {t("mail.folders")}
             </div>
             {filtered_folders.slice(0, 5).map((folder) => (
@@ -403,7 +403,7 @@ export function SearchModal({
               on_dismiss={dismiss_correction}
             />
             {filtered_folders.length > 0 && (
-              <div className="px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-txt-muted">
+              <div className="px-3.5 py-1.5 text-[12px] font-semibold text-txt-muted">
                 {t("mail.emails")}
               </div>
             )}

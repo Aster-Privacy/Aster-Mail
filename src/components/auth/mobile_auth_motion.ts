@@ -55,37 +55,27 @@ export const DEPTH_INPUT_CLASS =
   "h-[52px] w-full rounded-xl border border-[var(--border-secondary)] bg-[var(--bg-tertiary)] px-4 text-base text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)] transition-all duration-150";
 
 export const DEPTH_INPUT_WRAPPER_CLASS =
-  "flex items-center rounded-xl border border-[var(--border-secondary)] bg-[var(--bg-tertiary)] shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)] transition-all duration-150 focus-within:border-transparent focus-within:shadow-none focus-within:outline focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-[var(--accent-color)]";
+  "flex items-center rounded-[var(--aster-radius-field)] bg-[var(--aster-field-bg)] focus-within:outline focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-[var(--accent-color)]";
 
 export const DEPTH_CTA_CLASS =
-  "h-[52px] w-full rounded-xl font-semibold text-base text-[var(--accent-fg,#ffffff)] disabled:opacity-50 transition-colors duration-150";
+  "aster_btn aster_btn_depth !h-[52px] w-full !rounded-xl !text-base font-semibold disabled:opacity-50";
 
-export const DEPTH_CTA_STYLE: React.CSSProperties = {
-  background:
-    "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-  boxShadow: "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-};
+export const DEPTH_CTA_STYLE: React.CSSProperties = {};
 
 export const DEPTH_SECONDARY_CLASS =
-  "h-[52px] w-full rounded-xl font-semibold text-base text-[var(--text-primary)] bg-[var(--bg-tertiary)] border border-[var(--border-secondary)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] disabled:opacity-50 transition-colors duration-150";
+  "aster_auth_secondary h-[52px] w-full rounded-xl font-semibold text-base disabled:opacity-50";
 
 export const LABEL_CLASS =
   "mb-2 block text-sm font-medium text-[var(--text-primary)]";
 
 export const BACK_BUTTON_CLASS =
-  "flex h-10 w-10 items-center justify-center rounded-full text-[var(--text-secondary)] shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-colors";
-
-export const BACK_BUTTON_STYLE: React.CSSProperties = {
-  border: "1px solid transparent",
-  background:
-    "linear-gradient(var(--bg-tertiary), var(--bg-tertiary)) padding-box, conic-gradient(from 315deg, rgba(255,255,255,0.2) 0deg, rgba(255,255,255,0.04) 90deg, rgba(255,255,255,0.12) 180deg, rgba(255,255,255,0.04) 270deg, rgba(255,255,255,0.2) 360deg) border-box",
-};
+  "-ms-2.5 flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors active:bg-[var(--aster-hover)]";
 
 export const INNER_INPUT_CLASS =
-  "h-[52px] flex-1 min-w-0 !bg-transparent !shadow-none !rounded-none !border-none focus:!shadow-none focus:!outline-none";
+  "!h-11 flex-1 min-w-0 !bg-transparent !shadow-none !rounded-none !border-none focus:!shadow-none focus:!outline-none";
 
 export const INNER_INPUT_WITH_ICON_CLASS =
-  "h-[52px] flex-1 min-w-0 !bg-transparent !ps-3 !shadow-none !rounded-none !border-none focus:!shadow-none focus:!outline-none";
+  "!h-11 flex-1 min-w-0 !bg-transparent !ps-3 !shadow-none !rounded-none !border-none focus:!shadow-none focus:!outline-none";
 
 export const INPUT_ICON_CLASS =
   "flex items-center ps-4 text-[var(--text-muted)]";

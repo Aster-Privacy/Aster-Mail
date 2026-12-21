@@ -20,12 +20,9 @@
 //
 
 import { useRef, useState } from "react";
-import {
-  GlobeAltIcon,
-  LinkIcon,
-  PlusIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+import { GlobeAltIcon, LinkIcon } from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";

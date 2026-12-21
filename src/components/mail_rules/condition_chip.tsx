@@ -29,7 +29,6 @@ import * as React from "react";
 import {
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
-  Bars3BottomLeftIcon,
   CalendarDaysIcon,
   CalendarIcon,
   CodeBracketIcon,
@@ -44,7 +43,8 @@ import {
   ShieldCheckIcon,
   UserIcon,
   UsersIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { Bars3BottomLeftIcon } from "@heroicons/react/20/solid";
 
 import { ChipPill, ChipSegment, use_chip_layout } from "./chip_pill";
 import { FieldDropdown, get_field_label_key } from "./dropdowns/field_dropdown";

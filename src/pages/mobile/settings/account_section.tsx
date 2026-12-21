@@ -27,7 +27,7 @@ import {
   CameraIcon,
   CheckCircleIcon,
   ExclamationCircleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Switch } from "@aster/ui";
 
 import { SettingsGroup, SettingsHeader, SettingsRow } from "./shared";
@@ -537,18 +537,14 @@ export function AccountSection({
     set_saving_name(false);
   }, [display_name, saving_name, user, update_user, t]);
 
-  const save_profile_color = async (
-    color: string,
-    prev: string,
-  ) => {
+  const save_profile_color = async (color: string, prev: string) => {
     set_pending_profile_color(color);
     try {
       update_preference("profile_color", color, true);
       if (user) {
         await update_user({ ...user, profile_color: color });
       }
-      const { update_profile_color } =
-        await import("@/services/api/user");
+      const { update_profile_color } = await import("@/services/api/user");
       const response = await update_profile_color(color);
 
       if (response.error) {
@@ -559,10 +555,7 @@ export function AccountSection({
             profile_color: prev || undefined,
           });
         }
-        show_toast(
-          t("common.failed_save_profile_color"),
-          "error",
-        );
+        show_toast(t("common.failed_save_profile_color"), "error");
       }
     } finally {
       set_pending_profile_color(null);

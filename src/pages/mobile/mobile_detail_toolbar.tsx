@@ -20,15 +20,15 @@
 //
 import type { TranslationKey } from "@/lib/i18n/types";
 
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
-  StarIcon,
+  StarIcon as StarSolidIcon,
   ArchiveBoxIcon,
   InboxIcon,
   TrashIcon,
   PrinterIcon,
-  EllipsisHorizontalIcon,
-} from "@heroicons/react/24/outline";
-import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
+} from "@heroicons/react/24/solid";
+import { EllipsisHorizontalIcon } from "@heroicons/react/20/solid";
 
 import {
   MarkReadIcon,

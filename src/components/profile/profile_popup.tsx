@@ -18,12 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
-  XMarkIcon,
-  EnvelopeIcon,
   ClipboardDocumentIcon,
   PaperAirplaneIcon,
-} from "@heroicons/react/24/outline";
+  EnvelopeIcon,
+} from "@heroicons/react/24/solid";
 import { useCallback } from "react";
 import { Button } from "@aster/ui";
 
@@ -128,7 +128,7 @@ export function ProfilePopup({
         <div className="flex items-center gap-3 p-3 rounded-xl mb-4 bg-surf-secondary">
           <EnvelopeIcon className="w-5 h-5 flex-shrink-0 text-txt-muted" />
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-txt-muted">
+            <p className="text-[12px] font-medium text-txt-muted">
               {t("common.email")}
             </p>
             <p className="text-[13px] truncate text-txt-primary">{email}</p>

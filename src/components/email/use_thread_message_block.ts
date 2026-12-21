@@ -166,7 +166,7 @@ export interface ThreadMessageBlockProps {
   on_external_content_detected?: (report: ExternalContentReport) => void;
   force_dark_mode?: boolean;
   disable_auto_dark_mode?: boolean;
-  on_toggle_dark_mode?: () => void;
+  on_toggle_dark_mode?: (value?: boolean) => void;
   show_inline_reply?: boolean;
   inline_reply_thread_token?: string;
   inline_reply_references?: string;
@@ -687,13 +687,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
   const ready_content = useMemo((): SanitizedContent | null => {
     if (sanitize_job.ready) return sanitize_job.ready;
     if (deferred_content?.job === sanitize_job) return deferred_content.content;
-    const shown = shown_message_ref.current;
-
-    if (shown && (shown.id === message.id || shown.is_sending)) {
-      return sanitize_job.run!();
-    }
-
-    return null;
+    return sanitize_job.run?.() ?? null;
   }, [sanitize_job, deferred_content, message.id]);
 
   const is_sanitize_pending = ready_content === null || is_decrypt_pending;

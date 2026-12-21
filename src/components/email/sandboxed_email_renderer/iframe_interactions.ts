@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { bind_mouse_history_buttons } from "@/lib/mouse_history_buttons";
 import { start_iframe_autoscroll } from "@/components/email/iframe_autoscroll";
 import {
   FRAME_TIP_EVENT,
@@ -513,6 +514,8 @@ export function attach_iframe_interactions(
 
     window.dispatchEvent(new CustomEvent(LINK_MENU_EVENT, { detail }));
   });
+
+  bind_mouse_history_buttons(iframe_body);
 
   iframe_body.addEventListener("auxclick", (e) => {
     if ((e as MouseEvent).button !== 1) return;

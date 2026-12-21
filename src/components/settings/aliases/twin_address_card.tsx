@@ -21,7 +21,7 @@
 import type { TwinSibling } from "@/services/api/aliases";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Island, IslandIconButton, PillButton } from "@aster/ui";
 
 import { use_preferences } from "@/contexts/preferences_context";

@@ -29,11 +29,11 @@ import {
   ClockIcon,
   EyeIcon,
   InformationCircleIcon,
-  MinusCircleIcon,
   ServerStackIcon,
   ShieldCheckIcon,
   XCircleIcon,
-} from "@heroicons/react/20/solid";
+} from "@heroicons/react/24/solid";
+import { MinusCircleIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { BimiAlert } from "./bimi_alert";

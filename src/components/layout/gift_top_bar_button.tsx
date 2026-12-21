@@ -19,7 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 import type { SpecialOfferStatus } from "@/services/api/offers";
 
-import { GiftIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { GiftIcon } from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import { show_toast } from "@/components/toast/simple_toast";

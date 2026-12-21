@@ -21,7 +21,7 @@
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 
 import { useRef } from "react";
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/solid";
 
 import {
   DropdownMenu,
@@ -44,7 +44,6 @@ import {
 interface RegisterStepAccountProps {
   reg: UseRegistrationReturn;
 }
-
 
 export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
   const input_ref = useRef<HTMLInputElement>(null);
@@ -110,7 +109,9 @@ export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
               const at_index = raw.indexOf("@");
 
               if (at_index !== -1) {
-                const local = sanitize_username_input(raw.substring(0, at_index));
+                const local = sanitize_username_input(
+                  raw.substring(0, at_index),
+                );
                 const domain_part = raw.substring(at_index + 1).toLowerCase();
 
                 reg.set_username(local);

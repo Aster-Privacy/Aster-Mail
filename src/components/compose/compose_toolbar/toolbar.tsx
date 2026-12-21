@@ -22,7 +22,7 @@ import type {} from "@/lib/i18n/types";
 import type { ComposeToolbarState } from "@/components/compose/compose_shared";
 
 import { useEffect, useRef, useState } from "react";
-import { TrashIcon } from "@heroicons/react/24/outline";
+import { TrashIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { DraftStatusIndicator } from "./draft_status";
@@ -44,30 +44,6 @@ export interface ComposeToolbarProps {
   show_expiration?: boolean;
   extra_toolbar_items?: React.ReactNode;
   show_priority_tag?: boolean;
-}
-
-function PlainTextTag({ compose }: { compose: ComposeToolbarState }) {
-  const { t } = use_i18n();
-
-  const handle_click = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const had_focus = document.activeElement === e.currentTarget;
-
-    compose.toggle_plain_text_mode?.();
-    if (had_focus) compose.editor?.focus();
-  };
-
-  return (
-    <button
-      aria-pressed
-      className="inline-flex h-6 flex-shrink-0 items-center whitespace-nowrap rounded-full border border-[color-mix(in_srgb,var(--text-primary)_14%,transparent)] px-2 text-[11px] font-medium leading-4 text-txt-secondary outline-none transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--accent-color)_70%,transparent)]"
-      title={t("common.switch_to_rich_text")}
-      type="button"
-      onClick={handle_click}
-      onMouseDown={(e) => e.preventDefault()}
-    >
-      {t("common.plain_text_label")}
-    </button>
-  );
 }
 
 function is_discard_shortcut(e: KeyboardEvent): boolean {
@@ -167,10 +143,6 @@ export function ComposeToolbar({
           </Button>
         )}
 
-        {compose.is_plain_text_mode && compose.toggle_plain_text_mode && (
-          <PlainTextTag compose={compose} />
-        )}
-
         {show_priority_tag && <PriorityTag compose={compose} />}
 
         <div
@@ -183,7 +155,7 @@ export function ComposeToolbar({
               title={t("mail.text_formatting")}
               onClick={toggle_format_bar}
             >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M5 17v2h14v-2H5zm4.5-4.2h5l.9 2.2h2.1L12.75 4h-1.5L6.5 15h2.1l.9-2.2zm2.5-6.13L13.87 11h-3.74L12 6.67z" />
               </svg>
             </ToolbarButton>
@@ -199,7 +171,7 @@ export function ComposeToolbar({
               }
               onClick={compose.toggle_plain_text_mode}
             >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M4 5h16v2H4V5zm0 4h16v2H4V9zm0 4h10v2H4v-2zm0 4h10v2H4v-2z" />
               </svg>
             </ToolbarButton>
@@ -228,7 +200,7 @@ export function ComposeToolbar({
               title={`${t("common.delete_draft")} (${discard_shortcut_label})`}
               onClick={compose.handle_show_delete_confirm}
             >
-              <TrashIcon className="w-4 h-4" />
+              <TrashIcon className="w-5 h-5" />
             </ToolbarButton>
           )}
         </div>

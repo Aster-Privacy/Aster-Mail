@@ -103,6 +103,17 @@ export function use_sidebar_layout_controls() {
         true,
       );
     },
+    move_to: (id: SidebarSectionId, target: SidebarSectionId) => {
+      const sections = resolve_sidebar_section_order(order);
+      const from = sections.indexOf(id);
+      const to = sections.indexOf(target);
+      if (from < 0 || to < 0 || from === to) return;
+      let next = order;
+      for (let index = from; index !== to; index += from < to ? 1 : -1) {
+        next = move_sidebar_section(next, id, from < to ? 1 : -1);
+      }
+      update_preference("sidebar_section_order", next, true);
+    },
     reset: () => {
       update_preferences(
         {

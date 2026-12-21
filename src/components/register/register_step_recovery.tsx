@@ -27,7 +27,7 @@ import {
   DocumentDuplicateIcon,
   ExclamationTriangleIcon,
   PrinterIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Island, Spinner } from "@aster/ui";
 
 import {

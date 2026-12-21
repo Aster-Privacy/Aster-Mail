@@ -20,7 +20,7 @@
 //
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 import { IslandDivider } from "@aster/ui";
 
 import { cn } from "@/lib/utils";

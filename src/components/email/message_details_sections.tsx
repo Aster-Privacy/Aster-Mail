@@ -34,7 +34,7 @@ import { memo, useId, useMemo } from "react";
 import {
   ExclamationTriangleIcon,
   InformationCircleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";

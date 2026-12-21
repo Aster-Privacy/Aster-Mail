@@ -31,7 +31,6 @@ import {
   fade_up_item,
   button_tap,
   BACK_BUTTON_CLASS,
-  BACK_BUTTON_STYLE,
   DEPTH_SECONDARY_CLASS,
 } from "@/components/auth/mobile_auth_motion";
 
@@ -97,7 +96,6 @@ export default function MobileBrowserLoginPage() {
       <div className="flex items-center px-6 pt-4">
         <motion.button
           className={BACK_BUTTON_CLASS}
-          style={BACK_BUTTON_STYLE}
           whileTap={button_tap}
           onClick={() => navigate("/welcome")}
         >
@@ -114,12 +112,7 @@ export default function MobileBrowserLoginPage() {
         >
           <motion.div
             className="flex h-16 w-16 items-center justify-center rounded-2xl"
-            style={{
-              background:
-                "linear-gradient(135deg, var(--accent-color) 0%, var(--accent-mix-w80, #629bf8) 100%)",
-              boxShadow:
-                "0 8px 32px color-mix(in srgb, var(--accent-color) 25%, transparent)",
-            }}
+            style={{ background: "var(--accent-color)" }}
             variants={reduce_motion ? undefined : fade_up_item}
           >
             <svg

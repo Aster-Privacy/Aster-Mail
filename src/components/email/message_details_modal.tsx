@@ -24,7 +24,7 @@ import { useMemo, useState } from "react";
 import {
   ArrowDownTrayIcon,
   ClipboardDocumentIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { trigger_download } from "@/utils/download_blob";
 import { copy_text_or_throw } from "@/utils/copy_text";

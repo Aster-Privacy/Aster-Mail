@@ -21,13 +21,13 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  CheckCircleIcon,
   UserGroupIcon,
   ShieldCheckIcon,
   CircleStackIcon,
   ArrowRightIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
-import { CheckCircleIcon } from "@heroicons/react/24/solid";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { Modal } from "@/components/ui/modal";
 import { format_bytes } from "@/lib/utils";
@@ -125,6 +125,7 @@ export function FamilyWelcomeModal({
     >
       <div className="relative flex flex-col overflow-hidden">
         <button
+          aria-label={t("common.close")}
           className="absolute end-4 top-4 z-20 w-7 h-7 flex items-center justify-center rounded-xl transition-colors hover:bg-[var(--aster-hover)] text-txt-secondary"
           onClick={handle_close}
         >

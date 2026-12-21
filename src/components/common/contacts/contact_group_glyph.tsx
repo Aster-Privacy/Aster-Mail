@@ -21,7 +21,7 @@
 import type { CSSProperties } from "react";
 import type { TagIconName } from "@/components/ui/email_tag";
 
-import { UserGroupIcon } from "@heroicons/react/24/outline";
+import { UserGroupIcon } from "@heroicons/react/24/solid";
 
 import { tag_icon_map } from "@/components/ui/email_tag";
 

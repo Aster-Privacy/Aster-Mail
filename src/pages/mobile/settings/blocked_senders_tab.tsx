@@ -21,7 +21,8 @@
 import type { DecryptedBlockedSender } from "@/services/api/blocked_senders";
 
 import { useState, useCallback, useEffect, useRef } from "react";
-import { PlusIcon, NoSymbolIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { NoSymbolIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";

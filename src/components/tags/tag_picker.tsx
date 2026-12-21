@@ -21,8 +21,8 @@
 import { LabelMenuIcon } from "@/components/ui/email_tag";
 import { useState, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/24/outline";
-import { CheckIcon } from "@heroicons/react/16/solid";
+import { MagnifyingGlassIcon } from "@heroicons/react/24/solid";
+import { CheckIcon, PlusIcon } from "@heroicons/react/16/solid";
 
 import { Input } from "@/components/ui/input";
 import { use_tags, type DecryptedTag } from "@/hooks/use_tags";

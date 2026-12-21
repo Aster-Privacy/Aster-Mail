@@ -21,11 +21,8 @@
 import type { InboxSortField } from "@/services/api/preferences";
 import type { TranslationKey } from "@/lib/i18n";
 
-import {
-  BarsArrowDownIcon,
-  BarsArrowUpIcon,
-  CheckIcon,
-} from "@heroicons/react/24/outline";
+import { BarsArrowDownIcon, BarsArrowUpIcon } from "@heroicons/react/20/solid";
+import { CheckIcon } from "@heroicons/react/16/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import {

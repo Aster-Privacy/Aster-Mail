@@ -21,10 +21,10 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { StarIcon } from "@heroicons/react/24/outline";
+import { StarIcon } from "@/components/icons/theme_icons";
 import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
 
-import { Island, IslandDivider, PillButton } from "@aster/ui";
+import { Island, PillButton } from "@aster/ui";
 
 import { MobileThreadMessage } from "./mobile_thread_message";
 import {
@@ -76,10 +76,9 @@ function open_image_loading_settings() {
   open_settings_target({ section: "behavior" });
 }
 
-function MobilePendingMessageRow({ with_divider }: { with_divider: boolean }) {
+function MobilePendingMessageRow() {
   return (
-    <div aria-hidden="true" className="overflow-hidden">
-      {with_divider && <IslandDivider />}
+    <Island aria-hidden="true" className="overflow-hidden">
       <div className="flex items-center gap-3 px-4 py-3">
         <Skeleton className="block h-8 w-8 shrink-0 !rounded-full" />
         <div className="min-w-0 flex-1">
@@ -94,7 +93,7 @@ function MobilePendingMessageRow({ with_divider }: { with_divider: boolean }) {
         </div>
         <div className="h-9 w-9 shrink-0" />
       </div>
-    </div>
+    </Island>
   );
 }
 
@@ -268,10 +267,7 @@ function MobileMailDetail() {
   const is_desc = preferences.conversation_order === "desc";
   const image_grant_allowed = allows_remote_image_grant(preferences);
   const pending_rows = Array.from({ length: pending_row_count }, (_, idx) => (
-    <MobilePendingMessageRow
-      key={`pending_${idx}`}
-      with_divider={is_desc || idx > 0}
-    />
+    <MobilePendingMessageRow key={`pending_${idx}`} />
   ));
 
   const entrance_x =
@@ -305,6 +301,7 @@ function MobileMailDetail() {
         right_actions={
           <div className="flex items-center gap-1">
             <button
+              aria-label={t(starred ? "mail.unstar" : "mail.star")}
               className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={handle_toggle_star}
@@ -373,13 +370,13 @@ function MobileMailDetail() {
           {...invite_sender_proof(display_messages, email)}
         />
 
-        <Island className="mx-3 mt-1 mb-6 overflow-hidden">
+        <div className="mx-3 mt-1 mb-6 flex flex-col gap-2">
           {!is_desc && pending_rows}
           {(preferences.conversation_order === "desc"
             ? [...display_messages].reverse()
             : display_messages
-          ).map((msg, idx) => (
-            <div
+          ).map((msg) => (
+            <Island
               key={msg.id}
               ref={
                 msg.id === first_unread_id || msg.id === detail.email_id
@@ -395,9 +392,6 @@ function MobileMailDetail() {
               }
               className="overflow-hidden"
             >
-              {(idx > 0 || (!is_desc && pending_row_count > 0)) && (
-                <IslandDivider />
-              )}
               {!lockdown_active &&
                 expanded_ids.has(msg.id) &&
                 pending_external_content_report(msg.id) && (
@@ -438,10 +432,10 @@ function MobileMailDetail() {
                 on_toggle={() => handle_toggle_expand(msg)}
                 t={detail.t}
               />
-            </div>
+            </Island>
           ))}
           {is_desc && pending_rows}
-        </Island>
+        </div>
       </div>
 
       <MobileToolbar

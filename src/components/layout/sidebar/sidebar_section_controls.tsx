@@ -20,7 +20,8 @@
 //
 import type { ReactNode } from "react";
 
-import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon } from "@heroicons/react/20/solid";
+import { ChevronRightIcon } from "@/components/icons/theme_icons";
 
 interface SidebarSectionHeadingProps {
   label: string;
@@ -82,15 +83,15 @@ export function SidebarExpandRow({
   return (
     <button
       aria-expanded={expanded}
-      className="sidebar-nav-btn sidebar_expand_row relative w-full flex items-center rounded-[10px] h-8 text-[14px] gap-2.5 px-2.5"
+      className="sidebar-nav-btn sidebar_expand_row text-[var(--text-secondary)] relative w-full flex items-center rounded-[var(--aster-radius-item)] h-8 text-[14px] gap-2.5 px-2.5"
       type="button"
       onClick={on_toggle}
     >
       <ChevronDownIcon
         aria-hidden="true"
-        className={expanded ? "rotate-180" : undefined}
+        className={`size-4 shrink-0 transition-transform duration-150 ${expanded ? "rotate-180" : ""}`}
       />
-      <span className="flex-1 text-start truncate">
+      <span className="min-w-0 flex-1 text-start truncate">
         {expanded ? less_label : more_label}
       </span>
     </button>

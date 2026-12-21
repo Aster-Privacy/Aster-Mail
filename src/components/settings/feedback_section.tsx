@@ -22,13 +22,12 @@ import { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ChatBubbleBottomCenterTextIcon,
-  EnvelopeIcon,
-  InformationCircleIcon,
   LifebuoyIcon,
   QuestionMarkCircleIcon,
   ShieldExclamationIcon,
   SignalIcon,
-} from "@heroicons/react/24/outline";
+  InformationCircleIcon,
+} from "@heroicons/react/24/solid";
 import {
   IslandRow,
   IslandSection,
@@ -42,6 +41,7 @@ import { is_desktop } from "@/native/invoke_bridge";
 import { api_client } from "@/services/api/client";
 import { API_ENDPOINTS } from "@/services/api/endpoints";
 import { show_toast } from "@/components/toast/simple_toast";
+import { AsterMarkIcon } from "@/components/common/aster_mark_icon";
 import { use_i18n } from "@/lib/i18n/context";
 import { open_external } from "@/utils/open_link";
 import { take_feedback_category } from "@/lib/feedback_preset";
@@ -140,14 +140,17 @@ export function FeedbackSection() {
         title={t("settings.your_feedback")}
       >
         <div
-          className="flex items-start gap-2 px-3 py-2 rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)]"
+          className="flex items-center gap-3 px-4 py-4 sm:px-5 rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)]"
           data-testid="feedback-support-notice"
         >
-          <InformationCircleIcon className="w-4 h-4 mt-0.5 text-txt-muted flex-shrink-0" />
-          <p className="text-xs text-txt-muted leading-relaxed">
+          <InformationCircleIcon
+            aria-hidden="true"
+            className="size-5 shrink-0 text-brand"
+          />
+          <p className="min-w-0 text-sm text-txt-primary leading-6">
             {notice_before}
             <a
-              className="font-medium text-brand hover:underline"
+              className="font-semibold text-brand underline decoration-current/40 underline-offset-2 hover:decoration-current break-words"
               href={`mailto:${SUPPORT_ADDRESS}`}
               onClick={(event) => {
                 event.preventDefault();
@@ -210,7 +213,7 @@ export function FeedbackSection() {
         <IslandRow
           chevron
           description={SUPPORT_ADDRESS}
-          icon={<EnvelopeIcon className={ROW_ICON_CLASS} />}
+          icon={<AsterMarkIcon className={ROW_ICON_CLASS} />}
           label={t("settings.support_email_label")}
           on_press={() => compose_to(SUPPORT_ADDRESS)}
         />

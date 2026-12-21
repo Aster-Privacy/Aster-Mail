@@ -20,12 +20,9 @@
 //
 import type { ContactFormData } from "@/types/contacts";
 
-import {
-  UserIcon,
-  EnvelopeIcon,
-  PlusIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+import { UserIcon, EnvelopeIcon } from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { ContactFormSection } from "./contact_form_section";
 
@@ -118,6 +115,7 @@ export function ContactFormBasic({
             />
             {form_data.emails.length > 1 && (
               <button
+                aria-label={t("common.remove")}
                 className="p-2 rounded-xl transition-colors hover:bg-[var(--aster-hover)]"
                 type="button"
                 onClick={() => on_remove_email(index)}

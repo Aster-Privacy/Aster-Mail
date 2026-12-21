@@ -22,8 +22,11 @@
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
 import { memo, useEffect, useRef, useState } from "react";
-import { PauseIcon, PlayIcon } from "@heroicons/react/20/solid";
-import { InformationCircleIcon } from "@heroicons/react/24/outline";
+import {
+  PauseIcon,
+  PlayIcon,
+  InformationCircleIcon,
+} from "@heroicons/react/24/solid";
 
 import {
   Popover,

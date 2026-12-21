@@ -23,23 +23,26 @@ import type { PgpKeyInfo } from "@/components/settings/hooks/use_encryption";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import {
   KeyIcon,
+  ExclamationTriangleIcon,
   ClipboardIcon,
   ArrowDownTrayIcon,
   CheckCircleIcon,
   ExclamationCircleIcon,
-  ExclamationTriangleIcon,
   EyeIcon,
   EyeSlashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import {
   Button,
+  Checkbox,
   Island,
   IslandDivider,
   IslandRow,
   IslandSection,
 } from "@aster/ui";
 
+import { EncryptionFlowBanner } from "@/components/settings/encryption/encryption_flow_banner";
 import { InfoPopover } from "@/components/ui/info_popover";
+import { HoverInfo } from "@/components/ui/hover_info";
 import { use_i18n } from "@/lib/i18n/context";
 import { clamp_password } from "@/services/sanitize";
 import { Input } from "@/components/ui/input";
@@ -98,12 +101,17 @@ export function KeyRotationPanel({
 }: KeyRotationPanelProps) {
   const { t } = use_i18n();
   const [show_password, set_show_password] = useState(false);
+  const [export_confirmed, set_export_confirmed] = useState(false);
 
   useEffect(() => {
-    if (!show_export_prompt) set_show_password(false);
+    if (!show_export_prompt) {
+      set_show_password(false);
+      set_export_confirmed(false);
+    }
   }, [show_export_prompt]);
 
   const can_submit =
+    export_confirmed &&
     !is_exporting_private_key &&
     export_password.trim().length > 0 &&
     (!export_totp_required || export_totp_code.length === 6);
@@ -122,6 +130,7 @@ export function KeyRotationPanel({
       >
         {pgp_key ? (
           <Island>
+            <EncryptionFlowBanner />
             <IslandRow
               description={
                 <>
@@ -133,16 +142,22 @@ export function KeyRotationPanel({
               }
               label={t("settings.your_encryption_key")}
               trailing={
-                <span
-                  className="inline-flex items-center gap-1 text-[12px] font-semibold"
-                  style={{ color: "var(--color-success)" }}
+                <HoverInfo
+                  description={t("settings.info_active_key_description")}
+                  label={t("settings.info_active_key_title")}
+                  title={t("settings.info_active_key_title")}
                 >
-                  <CheckCircleIcon
-                    aria-hidden="true"
-                    className="h-[15px] w-[15px]"
-                  />
-                  {t("common.active")}
-                </span>
+                  <span
+                    className="inline-flex items-center gap-1 text-[12px] font-semibold"
+                    style={{ color: "var(--color-success)" }}
+                  >
+                    <CheckCircleIcon
+                      aria-hidden="true"
+                      className="h-[15px] w-[15px]"
+                    />
+                    {t("common.active")}
+                  </span>
+                </HoverInfo>
               }
             />
 
@@ -158,51 +173,55 @@ export function KeyRotationPanel({
                   title={t("settings.info_fingerprint_title")}
                 />
               </div>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 min-w-0 break-all rounded-[var(--aster-radius-field)] bg-[var(--aster-field-bg)] px-3 py-2 text-[11px] font-mono tracking-wide text-txt-primary">
+              <div className="flex flex-wrap items-center gap-2">
+                <code className="flex-1 min-w-0 break-all rounded-[var(--aster-radius-field)] bg-[var(--aster-field-bg)] px-3 py-2 text-[13px] font-mono tracking-wide text-txt-primary">
                   {format_fingerprint(pgp_key.fingerprint)}
                 </code>
                 <Button
                   aria-label={t("settings.copy_fingerprint")}
-                  size="icon"
+                  size="md"
                   title={t("settings.copy_fingerprint")}
-                  variant="ghost"
+                  variant="secondary"
                   onClick={handle_copy_fingerprint}
                 >
                   <ClipboardIcon className="w-4 h-4" />
+                  {t("settings.copy_fingerprint")}
                 </Button>
               </div>
             </div>
 
             <IslandDivider />
 
-            <div className="px-4 py-3 flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2 px-6 py-4">
               <Button
-                className="flex-1"
+                size="md"
+                variant="secondary"
+                onClick={handle_copy_public_key}
+              >
+                <ClipboardIcon className="size-4" />
+                {t("settings.copy_public_key")}
+              </Button>
+              <Button
                 size="md"
                 variant="secondary"
                 onClick={handle_export_public_key}
               >
-                <ArrowDownTrayIcon className="w-3.5 h-3.5" />
+                <ArrowDownTrayIcon className="size-4" />
                 {t("settings.export_public_key_label")}
               </Button>
+            </div>
+            <IslandDivider />
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+              <p className="text-sm leading-relaxed text-txt-secondary">
+                {t("settings.export_private_key_warning")}
+              </p>
               <Button
-                className="flex-1"
                 size="md"
                 variant="secondary"
                 onClick={open_export_prompt}
               >
-                <ArrowDownTrayIcon className="w-3.5 h-3.5" />
+                <ArrowDownTrayIcon className="size-4" />
                 {t("settings.export_private_key_label")}
-              </Button>
-              <Button
-                aria-label={t("settings.copy_public_key")}
-                size="icon"
-                title={t("settings.copy_public_key")}
-                variant="ghost"
-                onClick={handle_copy_public_key}
-              >
-                <ClipboardIcon className="w-3.5 h-3.5" />
               </Button>
             </div>
           </Island>
@@ -336,6 +355,12 @@ export function KeyRotationPanel({
                 </p>
               </div>
             )}
+            <Checkbox
+              checked={export_confirmed}
+              disabled={is_exporting_private_key}
+              label={t("settings.export_private_key_confirm")}
+              onChange={() => set_export_confirmed((value) => !value)}
+            />
             {export_error && (
               <p
                 className="flex items-start gap-1.5 text-[13px] leading-snug"
@@ -362,7 +387,9 @@ export function KeyRotationPanel({
           <Button
             disabled={!can_submit}
             variant="depth"
-            onClick={handle_export_secret_key}
+            onClick={() => {
+              if (can_submit) void handle_export_secret_key();
+            }}
           >
             {t("common.export")}
             {is_exporting_private_key && <ButtonSpinner />}

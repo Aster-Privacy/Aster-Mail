@@ -28,7 +28,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import postcss from "postcss";
 import { SidebarNavRow, SidebarTagRow } from "@aster/ui";
-import { TagIcon } from "@heroicons/react/24/outline";
+import { TagIcon } from "@heroicons/react/24/solid";
 
 const STATE_PSEUDO = /:(hover|focus-visible|focus|active)\b/g;
 

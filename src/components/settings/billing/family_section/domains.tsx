@@ -20,7 +20,8 @@
 //
 import { Island, IslandEmpty, IslandRow, PillButton } from "@aster/ui";
 import { useState, useEffect, useCallback } from "react";
-import { GlobeAltIcon, PlusIcon } from "@heroicons/react/24/outline";
+import { GlobeAltIcon } from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
 
 import {
   FamilyCreateBar,

@@ -20,11 +20,8 @@
 //
 import type { BimiLogoError } from "@/services/api/bimi";
 
-import {
-  CheckCircleIcon,
-  MinusCircleIcon,
-  XCircleIcon,
-} from "@heroicons/react/20/solid";
+import { CheckCircleIcon, XCircleIcon } from "@heroicons/react/24/solid";
+import { MinusCircleIcon } from "@heroicons/react/20/solid";
 
 import { BIMI_ERROR_RULES, BIMI_RULES } from "./bimi_copy";
 

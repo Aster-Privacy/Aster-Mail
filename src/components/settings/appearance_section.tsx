@@ -18,18 +18,18 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import type { LanguageCode, SettingsTranslations } from "@/lib/i18n/types";
 
 import { useEffect, useMemo, useState } from "react";
+import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/16/solid";
 import {
-  ChevronDownIcon,
-  ChevronUpIcon,
   GlobeAltIcon,
   PaintBrushIcon,
   PencilSquareIcon,
   SwatchIcon,
   ViewColumnsIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import {
   Island,
   IslandSection,
@@ -485,6 +485,14 @@ export function AppearanceSection() {
             on_change={handle_theme_sync_change}
           />
           <SettingToggleRow
+            checked={preferences.fill_all_icons === true}
+            description="Use filled icons throughout the interface."
+            label="Fill all icons"
+            on_change={(value) =>
+              update_preference("fill_all_icons", value, true)
+            }
+          />
+          <SettingToggleRow
             checked={preferences.hide_scrollbars === true}
             description={t("settings.hide_scrollbars_description")}
             label={t("settings.hide_scrollbars")}
@@ -628,7 +636,7 @@ export function AppearanceSection() {
                         type="button"
                         onClick={() => handle_role_override_reset(key)}
                       >
-                        ×
+                        <XMarkIcon aria-hidden="true" className="w-4 h-4" />
                       </button>
                     )}
                   </div>

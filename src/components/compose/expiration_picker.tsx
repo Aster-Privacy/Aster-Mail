@@ -24,11 +24,11 @@ import {
   ClockIcon,
   CalendarIcon,
   FireIcon,
-  XMarkIcon,
   LockClosedIcon,
   EyeIcon,
   EyeSlashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import { is_future_instant } from "@/utils/schedule_targets";
@@ -320,7 +320,7 @@ export function ExpirationPicker({
                   disabled={is_disabled}
                   type="button"
                 >
-                  <FireIcon className="w-4 h-4" />
+                  <FireIcon className="size-[18px] shrink-0" />
                 </button>
               )}
             </PopoverTrigger>
@@ -532,6 +532,11 @@ export function ExpirationPicker({
                 onKeyDown={submit_on_enter(handle_password_save)}
               />
               <button
+                aria-label={
+                  show_password
+                    ? t("settings.hide_password_toggle")
+                    : t("settings.show_password_toggle")
+                }
                 className="absolute end-3 top-1/2 -translate-y-1/2 text-txt-muted hover:text-txt-primary"
                 tabIndex={-1}
                 type="button"

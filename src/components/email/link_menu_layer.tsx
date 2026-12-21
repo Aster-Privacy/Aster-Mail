@@ -25,7 +25,7 @@ import {
   DocumentDuplicateIcon,
   LinkIcon,
   MagnifyingGlassPlusIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import {
   DropdownMenu,

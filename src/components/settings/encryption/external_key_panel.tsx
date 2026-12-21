@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import type {
   blocking_device,
   external_key_action_result,
@@ -37,6 +38,7 @@ import {
   type ChangeEvent,
   type ReactNode,
 } from "react";
+import { MinusCircleIcon } from "@heroicons/react/16/solid";
 import {
   ArrowDownTrayIcon,
   ArrowPathIcon,
@@ -44,24 +46,24 @@ import {
   CheckCircleIcon,
   ClipboardIcon,
   ExclamationCircleIcon,
+  TrashIcon,
   ExclamationTriangleIcon,
   KeyIcon,
-  MinusCircleIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import {
   Button,
   Island,
   IslandDivider,
   IslandRow,
   IslandSection,
+  Tooltip,
 } from "@aster/ui";
 
 import { InfoPopover } from "@/components/ui/info_popover";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_auth } from "@/contexts/auth_context";
 import { Input } from "@/components/ui/input";
-import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
+import { ButtonSpinner } from "@/components/ui/spinner";
 import {
   Modal,
   ModalBody,
@@ -729,16 +731,7 @@ export function ExternalKeyPanel() {
         icon={<KeyIcon />}
         title={t("settings.external_key_title")}
       >
-        <Island padding="lg">
-          <div
-            aria-live="polite"
-            className="flex items-center justify-center gap-2 text-sm text-txt-muted"
-            role="status"
-          >
-            <Spinner size="sm" />
-            <span>{t("settings.external_key_loading")}</span>
-          </div>
-        </Island>
+        <SectionSpinner />
       </IslandSection>
     );
   }
@@ -815,29 +808,37 @@ export function ExternalKeyPanel() {
                 }`}
                 label={t("settings.external_key_your_key")}
                 trailing={
-                  <span
-                    className="inline-flex items-center gap-1 text-[12px] font-semibold"
-                    style={{
-                      color: record.published
-                        ? "var(--color-success)"
-                        : undefined,
-                    }}
-                  >
-                    {record.published ? (
-                      <CheckCircleIcon
-                        aria-hidden="true"
-                        className="h-[15px] w-[15px]"
-                      />
-                    ) : (
-                      <MinusCircleIcon
-                        aria-hidden="true"
-                        className="h-[15px] w-[15px]"
-                      />
+                  <Tooltip
+                    tip={t(
+                      record.published
+                        ? "settings.keyserver_tip_published"
+                        : "settings.keyserver_tip_not_published",
                     )}
-                    {record.published
-                      ? t("settings.external_key_published")
-                      : t("settings.external_key_not_published")}
-                  </span>
+                  >
+                    <span
+                      className="inline-flex cursor-default items-center gap-1 text-[12px] font-semibold"
+                      style={{
+                        color: record.published
+                          ? "var(--color-success)"
+                          : undefined,
+                      }}
+                    >
+                      {record.published ? (
+                        <CheckCircleIcon
+                          aria-hidden="true"
+                          className="h-[15px] w-[15px]"
+                        />
+                      ) : (
+                        <MinusCircleIcon
+                          aria-hidden="true"
+                          className="h-[15px] w-[15px]"
+                        />
+                      )}
+                      {record.published
+                        ? t("settings.external_key_published")
+                        : t("settings.external_key_not_published")}
+                    </span>
+                  </Tooltip>
                 }
               />
               <IslandDivider />

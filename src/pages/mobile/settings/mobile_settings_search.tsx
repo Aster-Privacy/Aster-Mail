@@ -27,7 +27,7 @@ import {
   ChevronRightIcon,
   MagnifyingGlassIcon,
   XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
 
 import { SettingsGroup } from "./shared";
 import { resolve_mobile_section } from "./section_routing";

@@ -26,7 +26,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 
 import { QuickContactsPanel } from "./quick_contacts_panel";
-import { PANEL_TRANSITION_MS } from "./use_panel_transition";
 
 import * as contacts_api from "@/services/api/contacts";
 import * as keys_api from "@/services/api/keys";
@@ -85,7 +84,6 @@ describe("quick contacts panel detail view", () => {
         <MemoryRouter>
           <QuickContactsPanel
             is_open={is_open}
-            is_swapping={false}
             on_close={on_close}
             on_compose={() => {}}
           />
@@ -156,9 +154,7 @@ describe("quick contacts panel detail view", () => {
 
     await render_panel(false, on_close);
     await act(async () => {
-      await new Promise((resolve) =>
-        setTimeout(resolve, PANEL_TRANSITION_MS + 20),
-      );
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
     expect(

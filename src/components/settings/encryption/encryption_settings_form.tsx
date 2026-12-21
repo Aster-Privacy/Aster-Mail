@@ -24,16 +24,22 @@ import type { KeyserverAddressRow } from "@/components/settings/hooks/use_encryp
 
 import {
   ShieldCheckIcon,
-  PlusIcon,
-  XMarkIcon,
   ServerStackIcon,
-  ArrowTopRightOnSquareIcon,
   CheckCircleIcon,
   ClockIcon,
   ExclamationCircleIcon,
-  MinusCircleIcon,
-} from "@heroicons/react/24/outline";
-import { Button, Checkbox, Input, IslandRow, IslandSection } from "@aster/ui";
+  ArrowTopRightOnSquareIcon,
+} from "@heroicons/react/24/solid";
+import { MinusCircleIcon, XMarkIcon } from "@heroicons/react/20/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import {
+  Button,
+  Checkbox,
+  Input,
+  IslandRow,
+  IslandSection,
+  Tooltip,
+} from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { InfoPopover } from "@/components/ui/info_popover";
@@ -52,15 +58,18 @@ function status_text(
   Icon: typeof CheckCircleIcon,
   color: string,
   label: string,
+  tip: string,
 ) {
   return (
-    <span
-      className="inline-flex items-center gap-1 text-[12px] font-semibold"
-      style={{ color }}
-    >
-      <Icon aria-hidden="true" className="h-[15px] w-[15px]" />
-      {label}
-    </span>
+    <Tooltip tip={tip}>
+      <span
+        className="inline-flex cursor-default items-center gap-1 text-[12px] font-semibold"
+        style={{ color }}
+      >
+        <Icon aria-hidden="true" className="h-[15px] w-[15px]" />
+        {label}
+      </span>
+    </Tooltip>
   );
 }
 
@@ -164,6 +173,7 @@ export function EncryptionSettingsForm({
         CheckCircleIcon,
         "var(--color-success)",
         t("settings.keyserver_status_published"),
+        t("settings.keyserver_tip_published"),
       );
     }
     if (state === "failed") {
@@ -171,6 +181,7 @@ export function EncryptionSettingsForm({
         ExclamationCircleIcon,
         "var(--color-danger)",
         t("settings.keyserver_status_failed"),
+        t("settings.keyserver_tip_failed"),
       );
     }
     if (state === "awaiting_verification") {
@@ -178,6 +189,7 @@ export function EncryptionSettingsForm({
         ClockIcon,
         "var(--color-warning)",
         t("settings.keyserver_status_awaiting"),
+        t("settings.keyserver_tip_awaiting"),
       );
     }
 
@@ -185,6 +197,7 @@ export function EncryptionSettingsForm({
       MinusCircleIcon,
       "var(--text-muted)",
       t("settings.keyserver_status_not_published"),
+      t("settings.keyserver_tip_not_published"),
     );
   };
 
@@ -363,12 +376,15 @@ export function EncryptionSettingsForm({
             trailing={
               <a
                 aria-label={url}
-                className="flex-shrink-0 text-txt-muted hover:text-txt-primary transition-colors"
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-txt-secondary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-brand"
                 href={url}
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
+                <ArrowTopRightOnSquareIcon
+                  aria-hidden="true"
+                  className="size-[18px]"
+                />
               </a>
             }
           />
@@ -385,16 +401,19 @@ export function EncryptionSettingsForm({
               <>
                 <a
                   aria-label={url}
-                  className="flex-shrink-0 text-txt-muted hover:text-txt-primary transition-colors"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-txt-secondary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-brand"
                   href={url}
                   rel="noopener noreferrer"
                   target="_blank"
                 >
-                  <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
+                  <ArrowTopRightOnSquareIcon
+                    aria-hidden="true"
+                    className="size-[18px]"
+                  />
                 </a>
                 <button
                   aria-label={t("settings.keyserver_remove")}
-                  className="flex-shrink-0 text-txt-muted hover:text-red-500 transition-colors"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-txt-secondary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-brand"
                   disabled={is_saving_keyservers}
                   onClick={() => handle_remove_keyserver(url)}
                 >

@@ -194,14 +194,14 @@ describe("BridgeSection", () => {
     await render();
 
     const text = container.textContent ?? "";
-    expect(text).toContain("settings.desktop_bridge_upgrade_title");
+    expect(text).toContain("settings.bridge_upgrade_headline");
     expect(text).toContain("settings.bridge_upgrade_benefit_clients");
     expect(text).toContain("settings.bridge_upgrade_benefit_local");
     expect(text).toContain("settings.bridge_upgrade_benefit_platforms");
     expect(text).toContain("settings.bridge_upgrade_benefit_cli");
     expect(text).toContain("settings.desktop_bridge_upgrade_cta");
     expect(text).toContain("settings.bridge_upgrade_summary");
-    expect(container.querySelector(".plan_badge_tier_star")).toBeTruthy();
+    expect(container.querySelector('img[src="/text_logo.png"]')).toBeTruthy();
   });
 
   it("shortens the section description when the upgrade card shows", async () => {
@@ -264,12 +264,13 @@ describe("BridgeSection", () => {
     const description = en.settings.desktop_bridge_description;
     const clients_benefit = en.settings.bridge_upgrade_benefit_clients;
 
+    expect(clients_benefit).toContain("IMAP and SMTP");
+
     expect(summary).toContain("Star");
     expect(description).not.toContain("re-serve");
     expect(en.settings.bridge_popover_description).not.toContain("re-serve");
     for (const client of ["Apple Mail", "Thunderbird", "Outlook"]) {
       expect(description).toContain(client);
-      expect(clients_benefit).toContain(client);
       expect(summary).not.toContain(client);
     }
   });

@@ -23,7 +23,7 @@ import type { UseRegistrationReturn } from "@/components/register/hooks/use_regi
 import {
   ComputerDesktopIcon,
   DevicePhoneMobileIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import {
   OnboardingButton,

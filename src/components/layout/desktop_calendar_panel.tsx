@@ -29,20 +29,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftIcon,
   ArrowTopRightOnSquareIcon,
-  Bars3BottomLeftIcon,
   BellIcon,
   CalendarDaysIcon,
   CalendarIcon,
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   ExclamationTriangleIcon,
   LockClosedIcon,
   MapPinIcon,
-  PlusIcon,
   UserGroupIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import {
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PlusIcon,
+} from "@heroicons/react/16/solid";
+import { Bars3BottomLeftIcon, XMarkIcon } from "@heroicons/react/20/solid";
 import { Button, PillButton, Tooltip } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -56,7 +57,6 @@ import {
   is_session_unlocked,
 } from "@/services/app_lock_store";
 import { open_external } from "@/utils/open_link";
-import { use_panel_transition } from "@/components/layout/use_panel_transition";
 import { open_calendar_externally } from "@/components/layout/open_calendar_externally";
 import { use_desktop_birthdays } from "@/components/layout/use_desktop_birthdays";
 import { use_desktop_subscriptions } from "@/components/layout/use_desktop_subscriptions";
@@ -1244,13 +1244,11 @@ function AgendaBody({
 
 interface DesktopCalendarPanelProps {
   is_open: boolean;
-  is_swapping: boolean;
   on_close: () => void;
 }
 
 export function DesktopCalendarPanel({
   is_open,
-  is_swapping,
   on_close,
 }: DesktopCalendarPanelProps) {
   const { t } = use_i18n();
@@ -1262,7 +1260,6 @@ export function DesktopCalendarPanel({
   const [gate_tick, set_gate_tick] = useState(0);
   const [create_request, set_create_request] = useState(0);
   const [is_body_ready, set_is_body_ready] = useState(false);
-  const { is_visible, is_closing } = use_panel_transition(is_open, is_swapping);
   const account_id = auth.current_account_id ?? auth.user?.id ?? null;
   const user_id = auth.user?.id ?? null;
 
@@ -1285,7 +1282,7 @@ export function DesktopCalendarPanel({
   }, [selected_event, on_close]);
 
   use_escape_layer(is_open, handle_escape, "quick_calendar_panel", false);
-  use_panel_inset(is_visible, panel_ref);
+  use_panel_inset(is_open, panel_ref);
 
   const gate = useMemo(
     () =>
@@ -1363,8 +1360,8 @@ export function DesktopCalendarPanel({
       ref={panel_ref}
       aria-label={t("common.app_name_calendar")}
       className={`quick_calendar_panel absolute inset-y-0 start-0 end-1.5 flex-col overflow-hidden rounded-lg bg-surf-primary md:end-2.5 md:rounded-xl ${
-        is_visible ? "flex" : "hidden"
-      } ${is_closing ? "quick_panel_closing" : "z-10"}`}
+        is_open ? "flex" : "hidden"
+      } z-10`}
       data-testid="desktop_calendar_panel"
     >
       <PanelHeader

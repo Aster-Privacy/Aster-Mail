@@ -27,7 +27,7 @@ import {
   BriefcaseIcon,
   CalendarIcon,
   DocumentTextIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { ContactBirthdayInput } from "./contact_birthday_input";
 import { ContactFormSection } from "./contact_form_section";

@@ -22,9 +22,9 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
   CheckCircleIcon,
-  ExclamationTriangleIcon,
   ArrowRightIcon,
-} from "@heroicons/react/24/outline";
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/solid";
 
 import {
   get_invite_info,
@@ -135,7 +135,7 @@ export default function InvitePage() {
           </div>
           <div className="w-full space-y-3">
             <Link
-              className="aster_btn aster_btn_primary aster_btn_lg w-full text-center block"
+              className="aster_btn aster_btn_depth aster_btn_lg w-full text-center block"
               to="/register"
             >
               {t("settings.invite_not_found_cta_register")}
@@ -200,7 +200,7 @@ export default function InvitePage() {
         </div>
 
         <div className="account_menu_card rounded-xl p-5 space-y-3">
-          <p className="text-xs font-semibold text-txt-muted uppercase tracking-wide">
+          <p className="text-[12px] font-semibold text-txt-muted">
             {t("settings.invite_benefits_heading")}
           </p>
           {[
@@ -217,7 +217,7 @@ export default function InvitePage() {
 
         <div className="space-y-3">
           <Link
-            className="aster_btn aster_btn_primary aster_btn_lg w-full text-center flex items-center justify-center gap-2 font-bold text-base"
+            className="aster_btn aster_btn_depth aster_btn_lg w-full text-center flex items-center justify-center gap-2 font-bold text-base"
             to={`/register?ref=${encodeURIComponent(code)}`}
           >
             {t("settings.invite_cta_create_account_storage")}

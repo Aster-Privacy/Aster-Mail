@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import type { ItipMessage } from "@/services/calendar/itip";
 import type { InviteAnswer } from "@/services/calendar/invite_answers";
 import type {
@@ -33,15 +34,14 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { CheckIcon, XMarkIcon } from "@heroicons/react/20/solid";
 import {
-  CheckIcon,
+  QuestionMarkCircleIcon,
   ExclamationTriangleIcon,
   MapPinIcon,
-  QuestionMarkCircleIcon,
   UserIcon,
   VideoCameraIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { IslandDivider } from "@aster/ui";
 
 import { cn } from "@/lib/utils";
@@ -602,7 +602,7 @@ export function CalendarInviteCard({
         )}
         data-testid="calendar-invite-card-loading"
       >
-        {t("calendar.invite_card_loading")}
+        <SectionSpinner className="py-1" />
       </div>
     );
   }
@@ -1271,13 +1271,13 @@ export function CalendarInviteCard({
         has_organizer &&
         !can_respond &&
         !foreign_update && (
-        <>
-          <IslandDivider />
-          <div className="px-4 py-3 text-[12px] text-txt-muted">
-            {t("calendar.invite_card_organizer_self")}
-          </div>
-        </>
-      )}
+          <>
+            <IslandDivider />
+            <div className="px-4 py-3 text-[12px] text-txt-muted">
+              {t("calendar.invite_card_organizer_self")}
+            </div>
+          </>
+        )}
 
       {foreign_update && (
         <>

@@ -24,17 +24,19 @@ import { useState, useCallback, useEffect } from "react";
 import {
   PlusIcon,
   CheckIcon,
-  EyeIcon,
-  EyeSlashIcon,
+  ChevronDownIcon,
+} from "@heroicons/react/16/solid";
+import {
   EnvelopeIcon,
-  ServerStackIcon,
   ArrowPathIcon,
   PencilIcon,
-  ChevronDownIcon,
   CheckCircleIcon,
   XCircleIcon,
   TrashIcon,
-} from "@heroicons/react/24/outline";
+  EyeIcon,
+  EyeSlashIcon,
+  ServerStackIcon,
+} from "@heroicons/react/24/solid";
 import { Switch } from "@aster/ui";
 import { Checkbox } from "@aster/ui";
 import { Button } from "@aster/ui";
@@ -257,6 +259,11 @@ export function ExternalAccountsSection({
                     }
                   />
                   <button
+                    aria-label={
+                      state.show_password
+                        ? state.t("settings.hide_password_toggle")
+                        : state.t("settings.show_password_toggle")
+                    }
                     className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1"
                     type="button"
                     onClick={() =>
@@ -374,6 +381,11 @@ export function ExternalAccountsSection({
                         }
                       />
                       <button
+                        aria-label={
+                          state.show_smtp_password
+                            ? state.t("settings.hide_password_toggle")
+                            : state.t("settings.show_password_toggle")
+                        }
                         className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1"
                         type="button"
                         onClick={() =>

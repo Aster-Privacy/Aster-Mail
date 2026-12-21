@@ -18,17 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { CheckIcon } from "@heroicons/react/20/solid";
 import type { CSSProperties, ReactNode } from "react";
 import type { ParsedOperator } from "@/utils/search_operators";
 import type { IndexPerson } from "@/hooks/use_search";
 
 import { useCallback, useMemo, useState } from "react";
-import {
-  AdjustmentsHorizontalIcon,
-  ChevronDownIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+import { CheckIcon, XMarkIcon } from "@heroicons/react/20/solid";
+import { AdjustmentsHorizontalIcon } from "@heroicons/react/24/solid";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 
 import {
   create_active_filters,

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { FolderIcon as MenuFolderIcon } from "@heroicons/react/24/solid";
 import type { UnsubscribeInfo } from "@/types/email";
 import type { MailItem } from "@/services/api/mail";
 import type { TranslationKey } from "@/lib/i18n";
@@ -25,10 +26,8 @@ import type { PopupSize } from "@/components/email/hooks/use_popup_viewer";
 
 import {
   ArchiveBoxIcon,
-  CheckIcon,
   InboxIcon,
   TrashIcon,
-  EllipsisHorizontalIcon,
   PrinterIcon,
   FolderIcon,
 } from "@heroicons/react/24/solid";
@@ -37,7 +36,9 @@ import {
   ArrowsPointingOutIcon,
   ArrowTopRightOnSquareIcon,
   XMarkIcon,
+  EllipsisHorizontalIcon,
 } from "@heroicons/react/20/solid";
+import { CheckIcon } from "@heroicons/react/16/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import {
@@ -159,10 +160,7 @@ export function PopupEmailActions({
           aria-label={t("common.close")}
           onClick={on_close}
         >
-          <XMarkIcon
-            aria-hidden="true"
-            className="size-5 shrink-0 stroke-current stroke-[0.5]"
-          />
+          <XMarkIcon aria-hidden="true" className="size-5 shrink-0" />
         </Button>
       </Tooltip>
 
@@ -187,12 +185,12 @@ export function PopupEmailActions({
             {popup_size === "default" ? (
               <ArrowsPointingOutIcon
                 aria-hidden="true"
-                className="size-5 shrink-0 stroke-current stroke-[0.5]"
+                className="size-5 shrink-0"
               />
             ) : (
               <ArrowsPointingInIcon
                 aria-hidden="true"
-                className="size-5 shrink-0 stroke-current stroke-[0.5]"
+                className="size-5 shrink-0"
               />
             )}
           </Button>
@@ -217,12 +215,12 @@ export function PopupEmailActions({
           {is_fullscreen ? (
             <ArrowsPointingInIcon
               aria-hidden="true"
-              className="size-5 shrink-0 stroke-current stroke-[0.5]"
+              className="size-5 shrink-0"
             />
           ) : (
             <ArrowTopRightOnSquareIcon
               aria-hidden="true"
-              className="size-5 shrink-0 stroke-current stroke-[0.5]"
+              className="size-5 shrink-0"
             />
           )}
         </Button>
@@ -363,22 +361,25 @@ export function PopupEmailActions({
               {t("mail.not_spam")}
             </DropdownMenuItem>
           ) : on_spam ? (
-            <DropdownMenuItem disabled={is_spam_loading} onClick={on_spam}>
+            <DropdownMenuItem
+              className="text-amber-600 dark:text-amber-400"
+              disabled={is_spam_loading}
+              onClick={on_spam}
+            >
               <ReportSpamIcon className="w-4 h-4 me-2" />
               {t("mail.report_spam")}
             </DropdownMenuItem>
           ) : null}
           {on_report_phishing && (
             <DropdownMenuItem
+              className="text-red-600 dark:text-red-400"
               disabled={is_phishing_reported}
               onClick={on_report_phishing}
             >
-              <ReportPhishingIcon className="w-4 h-4 me-2 text-amber-500" />
-              <span className="text-amber-500">
-                {is_phishing_reported
-                  ? t("common.reported_as_phishing")
-                  : t("common.report_phishing")}
-              </span>
+              <ReportPhishingIcon className="w-4 h-4 me-2" />
+              {is_phishing_reported
+                ? t("common.reported_as_phishing")
+                : t("common.report_phishing")}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem disabled={is_trash_loading} onClick={on_trash}>
@@ -452,13 +453,10 @@ export function PopupEmailActions({
                       {is_current && (
                         <CheckIcon className="me-0.5 h-3 w-3 flex-shrink-0" />
                       )}
-                      <span
-                        className="me-1.5 h-2.5 w-2.5 rounded-full flex-shrink-0"
-                        style={
-                          folder.color.startsWith("#")
-                            ? { backgroundColor: folder.color }
-                            : {}
-                        }
+                      <MenuFolderIcon
+                        aria-hidden="true"
+                        className="w-4 h-4 flex-shrink-0 me-2"
+                        style={{ color: folder.color || "#3b82f6" }}
                       />
                       <span className="truncate">{folder.name}</span>
                     </DropdownMenuItem>

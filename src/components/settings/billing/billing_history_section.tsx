@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { Fragment, useState } from "react";
-import { DocumentTextIcon } from "@heroicons/react/24/outline";
+import { DocumentTextIcon } from "@heroicons/react/24/solid";
 import { Island, IslandDivider, IslandRow, IslandSection } from "@aster/ui";
 
 import {
@@ -141,7 +141,7 @@ export function BillingHistorySection({
             <Fragment key={group.year || "all"}>
               {group_index > 0 && <IslandDivider />}
               {show_years && (
-                <p className="px-4 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-wide text-txt-muted">
+                <p className="px-4 pb-1 pt-3 text-[12px] font-semibold text-txt-muted">
                   {group.year}
                 </p>
               )}
@@ -162,7 +162,7 @@ export function BillingHistorySection({
           {groups.map((group) => (
             <div key={group.year || "all"} className="flex flex-col gap-1.5">
               {show_years && (
-                <p className="px-1 text-[12px] font-semibold uppercase tracking-wide text-txt-muted">
+                <p className="px-1 text-[12px] font-semibold text-txt-muted">
                   {group.year}
                 </p>
               )}

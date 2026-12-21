@@ -25,8 +25,8 @@ import {
   CheckCircleIcon,
   ClockIcon,
   ExclamationTriangleIcon,
-} from "@heroicons/react/16/solid";
-import { ClipboardDocumentIcon } from "@heroicons/react/24/outline";
+  ClipboardDocumentIcon,
+} from "@heroicons/react/24/solid";
 
 import {
   MTA_STS_RECORD_LABELS,

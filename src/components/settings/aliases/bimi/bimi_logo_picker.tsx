@@ -21,8 +21,11 @@
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useRef, useState, type DragEvent } from "react";
-import { ArrowUpTrayIcon, PhotoIcon } from "@heroicons/react/24/outline";
-import { CheckCircleIcon } from "@heroicons/react/20/solid";
+import {
+  CheckCircleIcon,
+  ArrowUpTrayIcon,
+  PhotoIcon,
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";

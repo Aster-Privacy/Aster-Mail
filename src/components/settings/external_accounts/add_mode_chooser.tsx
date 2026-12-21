@@ -23,7 +23,7 @@ import type { TranslationFn } from "@/components/settings/external_accounts/form
 import {
   ArrowPathRoundedSquareIcon,
   PaperAirplaneIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Island, IslandRow } from "@aster/ui";
 
 import {

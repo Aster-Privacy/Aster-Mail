@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/16/solid";
 
 import { Input } from "@/components/ui/input";
 import { use_i18n } from "@/lib/i18n/context";
@@ -84,71 +84,73 @@ export function BottomPagination({
   if (total_pages <= 1) return null;
 
   return (
-    <div className="flex items-center justify-center gap-1 py-3 border-t border-edge-primary">
-      <button
-        className="flex items-center justify-center w-8 h-8 rounded-md text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] disabled:opacity-30 disabled:cursor-default transition-colors"
-        aria-label={t("common.previous")}
-        disabled={current_page === 0}
-        type="button"
-        onClick={() => on_page_change(current_page - 1)}
-      >
-        <ChevronLeftIcon className="w-4 h-4 rtl:-scale-x-100" />
-      </button>
-      {page_items.map((item, idx) =>
-        item === "ellipsis" ? (
-          editing_idx === idx ? (
-            <Input
-              key={`e-${idx}`}
-              ref={input_ref}
-              className="text-center"
-              size="sm"
-              style={{ width: "3rem", flex: "0 0 auto" }}
-              value={input_value}
-              onBlur={handle_submit}
-              onChange={(e) =>
-                set_input_value(e.target.value.replace(/\D/g, ""))
-              }
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handle_submit();
-                if (e.key === "Escape") {
-                  set_editing_idx(null);
-                  set_input_value("");
+    <div className="flex justify-center py-3">
+      <div className="flex h-8 select-none items-center overflow-hidden rounded-full bg-[var(--aster-field-bg)]">
+        <button
+          className="flex items-center justify-center h-8 w-8 rounded-full text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)] disabled:opacity-30 disabled:cursor-default transition-colors"
+          aria-label={t("common.previous")}
+          disabled={current_page === 0}
+          type="button"
+          onClick={() => on_page_change(current_page - 1)}
+        >
+          <ChevronLeftIcon className="w-4 h-4 rtl:-scale-x-100" />
+        </button>
+        {page_items.map((item, idx) =>
+          item === "ellipsis" ? (
+            editing_idx === idx ? (
+              <Input
+                key={`e-${idx}`}
+                ref={input_ref}
+                className="text-center"
+                size="sm"
+                style={{ width: "3rem", flex: "0 0 auto" }}
+                value={input_value}
+                onBlur={handle_submit}
+                onChange={(e) =>
+                  set_input_value(e.target.value.replace(/\D/g, ""))
                 }
-              }}
-            />
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handle_submit();
+                  if (e.key === "Escape") {
+                    set_editing_idx(null);
+                    set_input_value("");
+                  }
+                }}
+              />
+            ) : (
+              <button
+                key={`e-${idx}`}
+                className="flex items-center justify-center h-8 w-8 rounded-full text-[13px] text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)] transition-colors"
+                type="button"
+                onClick={() => set_editing_idx(idx)}
+              >
+                ...
+              </button>
+            )
           ) : (
             <button
-              key={`e-${idx}`}
-              className="flex items-center justify-center w-8 h-8 rounded-md text-sm text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] transition-colors"
+              key={item}
+              aria-current={item === current_page ? "page" : undefined}
+              className={`flex items-center justify-center h-8 min-w-8 rounded-full px-1 text-[13px] font-medium transition-colors ${item === current_page ? "bg-[var(--accent-color)] text-[var(--accent-fg,#ffffff)]" : "text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"}`}
               type="button"
-              onClick={() => set_editing_idx(idx)}
+              onClick={() => {
+                if (item !== current_page) on_page_change(item);
+              }}
             >
-              ...
+              {item + 1}
             </button>
-          )
-        ) : (
-          <button
-            key={item}
-            aria-current={item === current_page ? "page" : undefined}
-            className={`flex items-center justify-center min-w-[32px] h-8 px-1 rounded-[var(--aster-radius-control)] text-sm font-medium transition-colors ${item === current_page ? "bg-[rgba(128,128,128,0.1)] text-txt-primary" : "text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)]"}`}
-            type="button"
-            onClick={() => {
-              if (item !== current_page) on_page_change(item);
-            }}
-          >
-            {item + 1}
-          </button>
-        ),
-      )}
-      <button
-        className="flex items-center justify-center w-8 h-8 rounded-md text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] disabled:opacity-30 disabled:cursor-default transition-colors"
-        aria-label={t("common.next")}
-        disabled={current_page >= total_pages - 1}
-        type="button"
-        onClick={() => on_page_change(current_page + 1)}
-      >
-        <ChevronRightIcon className="w-4 h-4 rtl:-scale-x-100" />
-      </button>
+          ),
+        )}
+        <button
+          className="flex items-center justify-center h-8 w-8 rounded-full text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)] disabled:opacity-30 disabled:cursor-default transition-colors"
+          aria-label={t("common.next")}
+          disabled={current_page >= total_pages - 1}
+          type="button"
+          onClick={() => on_page_change(current_page + 1)}
+        >
+          <ChevronRightIcon className="w-4 h-4 rtl:-scale-x-100" />
+        </button>
+      </div>
     </div>
   );
 }

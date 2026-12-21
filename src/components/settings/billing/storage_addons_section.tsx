@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { CircleStackIcon } from "@heroicons/react/24/outline";
+import { CircleStackIcon } from "@heroicons/react/24/solid";
 import {
   Badge,
   Button,
@@ -88,9 +88,9 @@ function AddonCard({
   if (featured) {
     return (
       <Island
-        className="flex flex-col gap-4 p-4"
+        className="storage_addon_featured billing_upgrade_banner flex flex-col gap-4 rounded-[var(--aster-radius-control)] p-4"
         data-featured="true"
-        tone="accent"
+        padding="none"
       >
         {children}
       </Island>

@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ClipboardDocumentIcon } from "@heroicons/react/24/outline";
+import { ClipboardDocumentIcon } from "@heroicons/react/24/solid";
 
 import { Button } from "@/components/ui/button";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -140,7 +140,7 @@ export function VerificationCodeCard({
           data-testid="verification_code_copy"
           size="md"
           type="button"
-          variant="primary"
+          variant="depth"
           onClick={() => void handle_copy()}
         >
           <ClipboardDocumentIcon aria-hidden="true" className="h-4 w-4" />

@@ -23,14 +23,14 @@ import type { TranslationFn } from "@/components/settings/external_accounts/form
 import { useState } from "react";
 import {
   ArrowTopRightOnSquareIcon,
-  CheckCircleIcon,
-  EnvelopeIcon,
   EyeIcon,
   EyeSlashIcon,
+  CheckCircleIcon,
+  EnvelopeIcon,
   FolderOpenIcon,
   KeyIcon,
   LockClosedIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { Modal, ModalTitle } from "@/components/ui/modal";

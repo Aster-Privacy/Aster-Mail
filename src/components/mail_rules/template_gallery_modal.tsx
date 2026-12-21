@@ -24,7 +24,20 @@ import {
   SparklesIcon,
   StarIcon,
   ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import {
+  BellAlertIcon,
+  CalendarDaysIcon,
+  ClockIcon,
+  CpuChipIcon,
+  NewspaperIcon,
+  PaperClipIcon,
+  ReceiptPercentIcon,
+  ShieldExclamationIcon,
+  StarIcon as StarSmallIcon,
+  TagIcon,
+  UserGroupIcon,
+} from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import {
@@ -35,7 +48,6 @@ import {
   ModalBody,
   ModalFooter,
 } from "@/components/ui/modal";
-import { Input } from "@/components/ui/input";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   RULE_TEMPLATES,
@@ -43,6 +55,7 @@ import {
   type RuleTemplate,
   type RuleTemplateCategory,
 } from "@/components/mail_rules/rule_templates";
+import { SearchField } from "@/components/ui/search_field";
 
 const CATEGORY_ICON: Record<
   RuleTemplateCategory,
@@ -52,6 +65,23 @@ const CATEGORY_ICON: Record<
   cleanup: SparklesIcon,
   priority: StarIcon,
   security: ShieldCheckIcon,
+};
+
+const TEMPLATE_ICON: Record<
+  string,
+  React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>
+> = {
+  folder_auto_clean: ClockIcon,
+  newsletters: NewspaperIcon,
+  social: UserGroupIcon,
+  promotions: TagIcon,
+  calendar: CalendarDaysIcon,
+  no_reply: CpuChipIcon,
+  large_attachments: PaperClipIcon,
+  receipts: ReceiptPercentIcon,
+  vip_sender: BellAlertIcon,
+  keyword_star: StarSmallIcon,
+  auth_failures: ShieldExclamationIcon,
 };
 
 const CATEGORY_LABEL_KEY: Record<
@@ -108,11 +138,10 @@ export function TemplateGalleryModal({
       </ModalHeader>
 
       <ModalBody className="space-y-5">
-        <Input
+        <SearchField
           placeholder={t("mail_rules.templates_search_placeholder")}
-          size="md"
           value={query}
-          onChange={(e) => set_query(e.target.value)}
+          on_value_change={set_query}
         />
 
         {filtered.length === 0 && (
@@ -129,7 +158,7 @@ export function TemplateGalleryModal({
 
           return (
             <div key={category}>
-              <div className="flex items-center gap-1.5 mb-2 text-[11px] font-semibold uppercase tracking-wide text-txt-tertiary">
+              <div className="flex items-center gap-1.5 mb-2 text-[12px] font-semibold text-txt-tertiary">
                 <CategoryIcon className="w-3.5 h-3.5" />
                 {t(CATEGORY_LABEL_KEY[category])}
               </div>
@@ -141,14 +170,28 @@ export function TemplateGalleryModal({
                     type="button"
                     onClick={() => on_select(tpl)}
                   >
-                    <div className="text-[13px] font-medium text-txt-primary mb-0.5">
+                    <div className="mb-0.5 flex items-center gap-2 text-[13px] font-medium text-txt-primary">
+                      {(() => {
+                        const TemplateIcon = TEMPLATE_ICON[tpl.id];
+
+                        return TemplateIcon ? (
+                          <TemplateIcon
+                            aria-hidden
+                            className="h-4 w-4 flex-shrink-0"
+                          />
+                        ) : null;
+                      })()}
                       {t(tpl.name_key)}
                     </div>
-                    <p className="text-xs text-txt-muted leading-snug">
+                    <p
+                      className={`text-xs text-txt-muted leading-snug ${TEMPLATE_ICON[tpl.id] ? "ps-6" : ""}`}
+                    >
                       {t(tpl.description_key)}
                     </p>
                     {tpl.needs_config && (
-                      <span className="inline-block mt-2 text-[10.5px] font-medium text-amber-600 dark:text-amber-400">
+                      <span
+                        className={`inline-block mt-2 text-[10.5px] font-medium text-amber-600 dark:text-amber-400 ${TEMPLATE_ICON[tpl.id] ? "ms-6" : ""}`}
+                      >
                         {t("mail_rules.templates_customize")}
                       </span>
                     )}

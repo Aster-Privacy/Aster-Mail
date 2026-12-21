@@ -161,13 +161,7 @@ describe("quick security panel", () => {
 
   const render_panel = async (is_open = true) => {
     await act(async () => {
-      root.render(
-        <QuickSecurityPanel
-          is_open={is_open}
-          is_swapping={false}
-          on_close={() => {}}
-        />,
-      );
+      root.render(<QuickSecurityPanel is_open={is_open} on_close={() => {}} />);
     });
   };
 

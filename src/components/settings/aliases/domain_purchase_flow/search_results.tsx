@@ -22,7 +22,7 @@ import type { ReactNode } from "react";
 import type { DomainSearchResult, TldPriceEntry } from "@/services/api/domains";
 
 import { Badge, Island, Skeleton } from "@aster/ui";
-import { ChevronRightIcon } from "@heroicons/react/24/outline";
+import { ChevronRightIcon } from "@/components/icons/theme_icons";
 
 import {
   has_whois_privacy,
@@ -45,6 +45,7 @@ import { get_tld_info } from "./tld_info";
 import { Spinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
 import { format_domain_price } from "@/services/api/domains";
+import { FLOATING_ROW_CLASS } from "./shared";
 
 const PREVIEW_ROWS = 6;
 
@@ -310,9 +311,12 @@ export function ResultsAside({
     >
       {prices.length > 0 && (
         <AsideBlock title={t("settings.domain_purchase_popular_endings")}>
-          <ul className="divide-y divide-[var(--aster-island-divider,var(--border-secondary))]">
+          <ul className="grid gap-0.5">
             {prices.map((entry) => (
-              <li key={entry.tld}>
+              <li
+                key={entry.tld}
+                className={`overflow-hidden ${FLOATING_ROW_CLASS}`}
+              >
                 <button
                   className="flex w-full items-center gap-3 px-4 py-2.5 text-start text-[14px] leading-6 hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-color,var(--color-primary))]"
                   data-testid="domain-aside-ending"
@@ -349,9 +353,9 @@ export function ResultsAside({
         lead={<DomainsWordmark className="h-6" />}
         title={t("settings.domain_purchase_included_heading")}
       >
-        <dl className="divide-y divide-[var(--aster-island-divider,var(--border-secondary))]">
+        <dl className="grid gap-0.5">
           {included.map((item) => (
-            <div key={item.title} className="px-4 py-3">
+            <div key={item.title} className={`px-4 py-3 ${FLOATING_ROW_CLASS}`}>
               <dt className="text-[14px] font-medium leading-5 text-txt-primary">
                 {item.title}
               </dt>
@@ -376,9 +380,9 @@ function AsideBlock({
   children: ReactNode;
 }) {
   return (
-    <Island className="overflow-hidden" padding="none">
-      <section>
-        <div className="flex flex-col items-start gap-3 border-b border-[var(--aster-island-divider,var(--border-secondary))] px-4 py-3">
+    <Island className="overflow-hidden !bg-transparent" padding="none">
+      <section className="grid gap-0.5">
+        <div className="flex flex-col items-start gap-2 px-1 pb-2.5">
           {lead}
           <h3 className="text-[14px] font-semibold leading-5 text-txt-primary">
             {title}

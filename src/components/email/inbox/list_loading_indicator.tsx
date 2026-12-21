@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { use_exit_presence } from "@/hooks/use_exit_presence";
 import { use_loading_slot } from "@/hooks/use_loading_slot";
 import { useCallback, useRef, useState } from "react";
 import { Button, Spinner } from "@aster/ui";
@@ -27,10 +28,6 @@ import {
   type ListLoadStage,
 } from "@/components/email/inbox/use_list_load_stage";
 import { use_i18n } from "@/lib/i18n/context";
-import { use_should_reduce_motion } from "@/provider";
-
-export const LIST_LOADING_INDICATOR_FADE_IN_MS = 80;
-export const LIST_LOADING_INDICATOR_FADE_OUT_MS = 180;
 
 interface ListLoadingIndicatorProps {
   pending: boolean;
@@ -58,7 +55,6 @@ export function ListLoadingIndicator({
   on_reload = reload_window,
 }: ListLoadingIndicatorProps): React.ReactElement {
   const { t } = use_i18n();
-  const reduce_motion = use_should_reduce_motion();
   const [attempt, set_attempt] = useState(0);
   const load_stage = use_list_load_stage({
     pending,
@@ -72,6 +68,7 @@ export function ListLoadingIndicator({
 
   if (stage !== "hidden") last_stage_ref.current = stage;
   const visible = use_loading_slot(stage !== "hidden", true);
+  const mounted = use_exit_presence(visible);
   const shown_stage = last_stage_ref.current;
   const labels: Record<Exclude<ListLoadStage, "hidden">, string> = {
     loading: t("mail.list_loading"),
@@ -82,9 +79,6 @@ export function ListLoadingIndicator({
   const label = labels[shown_stage === "hidden" ? "loading" : shown_stage];
   const has_actions = visible && stage !== "loading";
   const has_spinner = shown_stage === "loading" || shown_stage === "slow";
-  const fade_ms = visible
-    ? LIST_LOADING_INDICATOR_FADE_IN_MS
-    : LIST_LOADING_INDICATOR_FADE_OUT_MS;
   const handle_retry = useCallback(() => {
     set_attempt((count) => count + 1);
     on_retry();
@@ -93,7 +87,7 @@ export function ListLoadingIndicator({
   return (
     <div
       data-mail-loading={visible ? "list" : undefined}
-      style={{ display: visible ? "flex" : "none" }}
+      style={{ display: mounted ? "flex" : "none" }}
       className="pointer-events-none fixed inset-x-0 top-3 z-[100] justify-center px-3"
     >
       <span
@@ -108,20 +102,17 @@ export function ListLoadingIndicator({
         {stage === "error" ? label : ""}
       </span>
       <div
-        className={`flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-[var(--aster-radius-floating)] border border-edge-secondary bg-[var(--aster-floating-bg,var(--modal-bg))] px-3 py-1.5 text-xs font-medium text-txt-secondary shadow-[var(--aster-floating-shadow)] ${
+        className={`app_loading_toast ${
           has_actions ? "pointer-events-auto" : ""
         }`}
         data-list-loading-indicator={visible ? stage : "hidden"}
-        style={{
-          opacity: visible ? 1 : 0,
-          transition: reduce_motion ? "none" : `opacity ${fade_ms}ms ease-out`,
-        }}
+        data-state={visible ? "open" : "closed"}
       >
         {visible && has_spinner && (
           <Spinner
             className="shrink-0"
             data-list-loading-spinner=""
-            size="xs"
+            size="md"
           />
         )}
         <span aria-hidden="true">{label}</span>
@@ -133,12 +124,12 @@ export function ListLoadingIndicator({
               </Button>
             )}
             {on_go_back && (
-              <Button size="sm" variant="ghost" onClick={on_go_back}>
+              <Button size="sm" variant="outline" onClick={on_go_back}>
                 {t("common.go_back")}
               </Button>
             )}
             {stage === "error" && (
-              <Button size="sm" variant="ghost" onClick={on_reload}>
+              <Button size="sm" variant="outline" onClick={on_reload}>
                 {t("common.reload_page")}
               </Button>
             )}

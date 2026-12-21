@@ -21,15 +21,15 @@
 import type { ReactNode } from "react";
 import type { SenderProfileAvatarRenderer } from "@aster/ui";
 
+import { ShieldCheckIcon } from "@/components/icons/theme_icons";
 import {
+  ShieldCheckIcon as ShieldCheckSolid,
   DocumentTextIcon,
   EnvelopeIcon,
   NoSymbolIcon,
-  ShieldCheckIcon,
   UserMinusIcon,
   UserPlusIcon,
-} from "@heroicons/react/24/outline";
-import { ShieldCheckIcon as ShieldCheckSolid } from "@heroicons/react/24/solid";
+} from "@heroicons/react/24/solid";
 
 import {
   DropdownMenu,

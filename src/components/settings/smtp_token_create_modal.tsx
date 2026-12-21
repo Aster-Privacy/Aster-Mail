@@ -25,7 +25,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ClipboardDocumentIcon,
   ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@/components/ui/button";
 
 import { is_composing } from "@/utils/ime";

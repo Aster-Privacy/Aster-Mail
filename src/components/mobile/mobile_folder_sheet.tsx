@@ -21,7 +21,8 @@
 import type { DecryptedFolder } from "@/hooks/use_folders/tree";
 
 import { useMemo } from "react";
-import { CheckIcon, FolderIcon } from "@heroicons/react/24/outline";
+import { FolderIcon } from "@heroicons/react/24/solid";
+import { CheckIcon } from "@heroicons/react/20/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { MobileBottomSheet } from "@/components/mobile/mobile_bottom_sheet";

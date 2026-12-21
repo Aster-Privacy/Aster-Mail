@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useCallback, useEffect } from "react";
-import { LockClosedIcon } from "@heroicons/react/24/outline";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
 import { StatusBanner } from "@aster/ui";
 
 import { RecoverDataModal } from "@/components/common/recover_data_modal";
@@ -106,7 +106,8 @@ export function LockedDataBanner() {
 
     window.addEventListener(OPEN_RECOVER_DATA_EVENT, open_modal);
 
-    return () => window.removeEventListener(OPEN_RECOVER_DATA_EVENT, open_modal);
+    return () =>
+      window.removeEventListener(OPEN_RECOVER_DATA_EVENT, open_modal);
   }, [account_id, open_modal]);
 
   return (

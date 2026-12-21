@@ -260,6 +260,28 @@
     return !root || root.childElementCount === 0;
   }
 
+  var boot_retry_timer = null;
+  var BOOT_RETRY_KEY = "aster_boot_resource_retry";
+
+  function retry_boot_resource() {
+    if (boot_retry_timer !== null) return;
+    try {
+      if (sessionStorage.getItem(BOOT_RETRY_KEY) === "1") {
+        set_state("failed");
+        return;
+      }
+      sessionStorage.setItem(BOOT_RETRY_KEY, "1");
+    } catch (_) {
+      set_state("failed");
+      return;
+    }
+    boot_retry_timer = window.setTimeout(function () {
+      if (document.getElementById("initial-loader") && root_is_empty()) {
+        location.reload();
+      }
+    }, 500);
+  }
+
   function on_boot_error(event) {
     if (!document.getElementById("initial-loader")) return;
 
@@ -271,7 +293,7 @@
         target.tagName === "LINK" &&
         /stylesheet|modulepreload/.test(target.rel || "");
 
-      if (is_script || is_style) set_state("failed");
+      if ((is_script || is_style) && root_is_empty()) retry_boot_resource();
 
       return;
     }
@@ -364,7 +386,23 @@
     open_in_desktop_browser(event);
   }
 
+  function show_product_lockup() {
+    if (!/^(\/u\/\d+)?\/domains(\/|$)/.test(window.location.pathname)) return;
+
+    var lockup = loader.querySelector(".boot_lockup");
+
+    if (!lockup || !lockup.parentNode) return;
+
+    var domains = document.createElement("span");
+
+    domains.className = "boot_lockup boot_lockup_domains";
+    domains.setAttribute("role", "img");
+    domains.setAttribute("aria-label", "Aster Domains");
+    lockup.parentNode.replaceChild(domains, lockup);
+  }
+
   apply_strings(pick_language());
+  show_product_lockup();
 
   if (
     window.Capacitor &&
@@ -395,6 +433,8 @@
 
     window.clearTimeout(slow_timer);
     window.clearTimeout(stalled_timer);
+    window.clearTimeout(boot_retry_timer);
+    try { sessionStorage.removeItem(BOOT_RETRY_KEY); } catch (_) {}
     window.removeEventListener("error", on_boot_error, true);
     document.removeEventListener("visibilitychange", sync_visibility);
     loader_gone.disconnect();

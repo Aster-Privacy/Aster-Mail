@@ -26,7 +26,7 @@ import { CurrencyDollarIcon, XMarkIcon } from "@heroicons/react/20/solid";
 import {
   ArrowsUpDownIcon,
   MagnifyingGlassIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
 import { Button, IslandEmpty } from "@aster/ui";
 
 import { TldPriceTable } from "./domain_rows";
@@ -124,15 +124,24 @@ export function sort_price_list(
   return sorted;
 }
 
+let cached_price_list: {
+  entries: TldPriceEntry[];
+  is_sample: boolean;
+} | null = null;
+
 export function DomainPricingPanel({
   on_pick,
 }: {
   on_pick: (tld: string) => void;
 }) {
   const { t } = use_i18n();
-  const [prices, set_prices] = useState<TldPriceEntry[] | null>(null);
+  const [prices, set_prices] = useState<TldPriceEntry[] | null>(
+    () => cached_price_list?.entries ?? null,
+  );
   const [attempt, retry] = useState(0);
-  const [is_sample, set_is_sample] = useState(false);
+  const [is_sample, set_is_sample] = useState(
+    () => cached_price_list?.is_sample ?? false,
+  );
   const [failed, set_failed] = useState(false);
   const [filter, set_filter] = useState("");
   const [sort, set_sort] = useState<pricing_sort>("relevance");
@@ -143,7 +152,10 @@ export function DomainPricingPanel({
     get_domain_price_list()
       .then(async (response) => {
         if (!active) return;
-        const missing = response.status === 404;
+        const missing =
+          response.status === 404 ||
+          !Array.isArray(response.data?.prices) ||
+          response.data.prices.length === 0;
         const entries = missing ? await sample_prices() : response.data?.prices;
 
         if (!active) return;
@@ -152,11 +164,12 @@ export function DomainPricingPanel({
 
           return;
         }
+        cached_price_list = { entries, is_sample: missing };
         set_is_sample(missing);
         set_prices(entries);
       })
       .catch(() => {
-        if (active) set_failed(true);
+        if (active && !cached_price_list) set_failed(true);
       });
 
     return () => {

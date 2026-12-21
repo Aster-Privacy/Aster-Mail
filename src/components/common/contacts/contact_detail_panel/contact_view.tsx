@@ -25,7 +25,6 @@ import type { ReactNode } from "react";
 
 import {
   AtSymbolIcon,
-  BriefcaseIcon,
   CakeIcon,
   CalendarDaysIcon,
   ChatBubbleLeftRightIcon,
@@ -35,8 +34,9 @@ import {
   MapPinIcon,
   PhoneIcon,
   UsersIcon,
+  BriefcaseIcon,
   DocumentDuplicateIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Tooltip } from "@aster/ui";
 
 import {
@@ -115,7 +115,7 @@ export function ContactView({
   if (emails.length > 0) {
     rows.push({
       key: "email",
-      icon: <EnvelopeIcon className="h-[18px] w-[18px]" />,
+      icon: <EnvelopeIcon className="h-5 w-5" />,
       lines: emails.map((entry, index) => ({
         key: `email_${index}`,
         text: entry.value,
@@ -130,7 +130,7 @@ export function ContactView({
   if (phones.length > 0) {
     rows.push({
       key: "phone",
-      icon: <PhoneIcon className="h-[18px] w-[18px]" />,
+      icon: <PhoneIcon className="h-5 w-5" />,
       lines: phones.map((entry, index) => ({
         key: `phone_${index}`,
         text: entry.value,
@@ -147,7 +147,7 @@ export function ContactView({
   if (addresses.length > 0) {
     rows.push({
       key: "address",
-      icon: <MapPinIcon className="h-[18px] w-[18px]" />,
+      icon: <MapPinIcon className="h-5 w-5" />,
       lines: addresses.map((entry, index) => ({
         key: `address_${index}`,
         text: format_address_lines(entry).join(", "),
@@ -159,7 +159,7 @@ export function ContactView({
   if (draft.birthday.trim()) {
     rows.push({
       key: "birthday",
-      icon: <CakeIcon className="h-[18px] w-[18px]" />,
+      icon: <CakeIcon className="h-5 w-5" />,
       lines: [
         {
           key: "birthday",
@@ -175,7 +175,7 @@ export function ContactView({
   if (dates.length > 0) {
     rows.push({
       key: "dates",
-      icon: <CalendarDaysIcon className="h-[18px] w-[18px]" />,
+      icon: <CalendarDaysIcon className="h-5 w-5" />,
       lines: dates.map((entry, index) => ({
         key: `date_${index}`,
         text: format_contact_date(entry.value),
@@ -189,7 +189,7 @@ export function ContactView({
   if (websites.length > 0) {
     rows.push({
       key: "websites",
-      icon: <LinkIcon className="h-[18px] w-[18px]" />,
+      icon: <LinkIcon className="h-5 w-5" />,
       lines: websites.map((entry, index) => ({
         key: `website_${index}`,
         text: entry.value,
@@ -204,7 +204,7 @@ export function ContactView({
   if (socials.length > 0) {
     rows.push({
       key: "socials",
-      icon: <AtSymbolIcon className="h-[18px] w-[18px]" />,
+      icon: <AtSymbolIcon className="h-5 w-5" />,
       lines: socials.map((entry, index) => ({
         key: `social_${index}`,
         text: entry.value,
@@ -221,7 +221,7 @@ export function ContactView({
   if (messengers.length > 0) {
     rows.push({
       key: "messengers",
-      icon: <ChatBubbleLeftRightIcon className="h-[18px] w-[18px]" />,
+      icon: <ChatBubbleLeftRightIcon className="h-5 w-5" />,
       lines: messengers.map((entry, index) => ({
         key: `messenger_${index}`,
         text: entry.value,
@@ -235,7 +235,7 @@ export function ContactView({
   if (related.length > 0) {
     rows.push({
       key: "related",
-      icon: <UsersIcon className="h-[18px] w-[18px]" />,
+      icon: <UsersIcon className="h-5 w-5" />,
       title: t("common.relations"),
       lines: related.map((entry, index) => ({
         key: `related_${index}`,
@@ -248,23 +248,23 @@ export function ContactView({
   if (draft.notes.trim()) {
     rows.push({
       key: "notes",
-      icon: <DocumentTextIcon className="h-[18px] w-[18px]" />,
+      icon: <DocumentTextIcon className="h-5 w-5" />,
       lines: [{ key: "notes", text: draft.notes }],
     });
   }
 
   return (
     <div className="w-full">
-      <div className="mb-6 flex items-center gap-4">
+      <div className="mb-6 flex items-center gap-6">
         <ContactAvatar
           avatar_url={draft.avatar_url}
           email={draft.email_entries[0]?.value}
           name={`${draft.first_name || ""} ${draft.last_name || ""}`.trim()}
           show_stored_photo
-          size_px={72}
+          size_px={96}
         />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-[22px] font-semibold leading-tight text-txt-primary">
+          <h2 className="truncate text-[28px] font-normal leading-9 text-txt-primary">
             {display_name}
           </h2>
           {draft.nickname.trim() && (
@@ -296,89 +296,87 @@ export function ContactView({
         </div>
       )}
 
-      <h3 className="aster_island_section_title mb-2 px-1">
-        {t("common.contact_details")}
-      </h3>
-      {rows.length === 0 ? (
-        <div className="aster_island aster_island_pad_sm">
+      <section className="contact_view_card aster_island">
+        <h3 className="contact_view_card_title">
+          {t("common.contact_details")}
+        </h3>
+        {rows.length === 0 ? (
           <p className="text-[13px] text-txt-muted">
             {t("common.no_contact_details")}
           </p>
-        </div>
-      ) : (
-        <div className="aster_island aster_island_divided">
-          {rows.map((row) => (
-            <div
-              key={row.key}
-              aria-label={row.title}
-              className={cn(
-                "aster_island_row contact_view_row",
-                row.lines.length > 1 ? "items-start" : "items-center",
-              )}
-              data-testid={`contact_view_row_${row.key}`}
-              role={row.title ? "group" : undefined}
-            >
-              <span className="aster_island_row_icon contact_view_row_icon">
-                {row.icon}
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                {row.lines.map((line) => (
-                  <div key={line.key} className="contact_view_line">
-                    <div className="flex min-w-0 flex-1 flex-col">
-                      {line.href ? (
-                        <a
-                          className="contact_view_link contact_view_value select-text"
-                          draggable={false}
-                          href={line.href}
-                          rel={
-                            /^https?:/i.test(line.href)
-                              ? "noopener noreferrer"
-                              : undefined
-                          }
-                          target={
-                            /^https?:/i.test(line.href) ? "_blank" : undefined
+        ) : (
+          <div className="flex flex-col">
+            {rows.map((row) => (
+              <div
+                key={row.key}
+                aria-label={row.title}
+                className={cn(
+                  "contact_view_row",
+                  row.lines.length > 1 ? "items-start" : "items-center",
+                )}
+                data-testid={`contact_view_row_${row.key}`}
+                role={row.title ? "group" : undefined}
+              >
+                <span className="contact_view_row_icon">{row.icon}</span>
+                <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+                  {row.lines.map((line) => (
+                    <div key={line.key} className="contact_view_line">
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        {line.href ? (
+                          <a
+                            className="contact_view_link contact_view_value select-text"
+                            draggable={false}
+                            href={line.href}
+                            rel={
+                              /^https?:/i.test(line.href)
+                                ? "noopener noreferrer"
+                                : undefined
+                            }
+                            target={
+                              /^https?:/i.test(line.href) ? "_blank" : undefined
+                            }
+                          >
+                            {line.text}
+                          </a>
+                        ) : (
+                          <span className="contact_view_value whitespace-pre-wrap text-start text-txt-primary select-text">
+                            {line.text}
+                          </span>
+                        )}
+                        {line.label && (
+                          <span className="contact_view_line_label">
+                            {line.label}
+                          </span>
+                        )}
+                      </div>
+                      <Tooltip tip={t("common.copy_value")}>
+                        <button
+                          aria-label={t("common.copy_value")}
+                          className="contact_view_copy"
+                          type="button"
+                          onClick={() =>
+                            void Promise.resolve(
+                              on_copy(line.text, line.key),
+                            ).then((result) => {
+                              if (result === false) return;
+                              show_toast(
+                                t("common.copied_to_clipboard"),
+                                "success",
+                              );
+                            })
                           }
                         >
-                          {line.text}
-                        </a>
-                      ) : (
-                        <span className="contact_view_value whitespace-pre-wrap text-start text-txt-primary select-text">
-                          {line.text}
-                        </span>
-                      )}
-                      {line.label && (
-                        <span className="contact_view_line_label">
-                          {line.label}
-                        </span>
-                      )}
+                          <DocumentDuplicateIcon className="h-4 w-4" />
+                        </button>
+                      </Tooltip>
                     </div>
-                    <Tooltip tip={t("common.copy_value")}>
-                      <button
-                        aria-label={t("common.copy_value")}
-                        className="contact_view_copy"
-                        type="button"
-                        onClick={() =>
-                          void Promise.resolve(
-                            on_copy(line.text, line.key),
-                          ).then((result) => {
-                            if (result === false) return;
-                            show_toast(
-                              t("common.copied_to_clipboard"),
-                              "success",
-                            );
-                          })
-                        }
-                      >
-                        <DocumentDuplicateIcon className="h-4 w-4" />
-                      </button>
-                    </Tooltip>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </section>
 
       <SafetyNumberSection
         emails={emails.map((entry) => entry.value)}

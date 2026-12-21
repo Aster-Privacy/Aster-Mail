@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, type MouseEvent } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Tooltip } from "@aster/ui";
 
 import {
@@ -28,6 +29,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown_menu";
 import { use_i18n } from "@/lib/i18n/context";
+import domains_mark from "@/assets/nav_domains_mark.svg?inline";
+import { CheckCircleIcon } from "@heroicons/react/24/solid";
 import mail_icon from "@/assets/app_icons/mail.png?inline";
 import { DatedCalendarImage } from "@/components/icons/dated_calendar_image";
 import { CALENDAR_WEB_ORIGIN } from "@/lib/session_handoff/session_handoff_protocol";
@@ -55,16 +58,13 @@ function AppTilesIcon() {
     <svg
       aria-hidden="true"
       className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      strokeLinejoin="round"
-      strokeWidth={1.6}
+      fill="currentColor"
       viewBox="0 0 20 20"
     >
-      <rect height={6} rx={1.75} width={6} x={3} y={3} />
-      <rect height={6} rx={3} width={6} x={11} y={3} />
-      <rect height={6} rx={3} width={6} x={3} y={11} />
-      <rect height={6} rx={1.75} width={6} x={11} y={11} />
+      <rect height={6.5} rx={1.75} width={6.5} x={2.5} y={2.5} />
+      <rect height={6.5} rx={3.25} width={6.5} x={11} y={2.5} />
+      <rect height={6.5} rx={3.25} width={6.5} x={2.5} y={11} />
+      <rect height={6.5} rx={1.75} width={6.5} x={11} y={11} />
     </svg>
   );
 }
@@ -98,13 +98,15 @@ export function AppSwitcher() {
   const { t } = use_i18n();
   const [is_open, set_is_open] = useState(false);
 
+  const navigate = useNavigate();
+  const in_domains = /^\/domains(?:\/|$)/.test(useLocation().pathname);
   const apps: AppEntry[] = [
     {
       id: "mail",
       label: t("common.app_name_mail"),
       description: t("common.app_description_mail"),
       icon: mail_icon,
-      href: null,
+      href: in_domains ? "/" : null,
     },
     {
       id: "calendar",
@@ -113,16 +115,30 @@ export function AppSwitcher() {
       icon: null,
       href: CALENDAR_WEB_ORIGIN,
     },
+    {
+      id: "domains",
+      label: t("settings.alias_tab_domains"),
+      description: t("common.app_description_domains"),
+      icon: null,
+      href: in_domains ? null : "/domains",
+    },
   ];
 
   const desktop_shell = is_desktop_shell();
   const row_class =
-    "app_switcher_row group flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 outline-none data-[highlighted]:bg-[var(--aster-hover)] focus-visible:bg-[var(--aster-hover)]";
+    "app_switcher_row group flex cursor-pointer items-center gap-3 rounded-[14px] px-3 py-3 outline-none data-[highlighted]:bg-[var(--aster-hover)] focus-visible:bg-[var(--aster-hover)]";
 
   const render_row = (app: AppEntry) => (
     <>
       <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center">
-        {app.icon ? (
+        {app.id === "domains" ? (
+          <img
+            alt=""
+            src={domains_mark}
+            className="size-9 object-contain"
+            draggable={false}
+          />
+        ) : app.icon ? (
           <img
             alt=""
             className="h-9 w-9 select-none object-contain"
@@ -144,11 +160,17 @@ export function AppSwitcher() {
         </span>
       </span>
       {app.href ? (
-        <ExternalIcon />
+        app.id === "calendar" ? (
+          <ExternalIcon />
+        ) : null
       ) : (
-        <span className="flex-shrink-0 whitespace-nowrap text-[12px] leading-4 text-txt-muted">
-          {t("common.app_you_are_here")}
-        </span>
+        <>
+          <CheckCircleIcon
+            aria-hidden="true"
+            className="size-5 shrink-0 text-[var(--accent-color)]"
+          />
+          <span className="sr-only">{t("common.app_you_are_here")}</span>
+        </>
       )}
     </>
   );
@@ -171,18 +193,28 @@ export function AppSwitcher() {
         <DropdownMenuContent
           align="end"
           aria-label={t("common.aster_apps")}
-          className="app_switcher_panel w-max min-w-[320px] max-w-[calc(100vw-16px)] p-1.5"
+          className="app_switcher_panel w-[348px] max-w-[calc(100vw-16px)] p-2 !bg-[var(--modal-bg)] dark:!bg-[color-mix(in_srgb,var(--modal-bg)_94%,white)] !backdrop-blur-none"
           collisionPadding={8}
         >
-          <div
-            aria-hidden="true"
-            className="px-2 pb-1.5 pt-1 text-[12px] font-medium leading-4 text-txt-muted"
-          >
+          <div className="px-3 pb-2 pt-2 text-xs font-semibold text-txt-secondary">
             {t("common.aster_apps")}
           </div>
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-1 rounded-[16px] p-0.5">
             {apps.map((app) => {
               const href = app.href;
+
+              if (href && app.id !== "calendar") {
+                return (
+                  <DropdownMenuItem
+                    key={app.id}
+                    className={row_class}
+                    data-app-switcher-item={app.id}
+                    onSelect={() => navigate(href)}
+                  >
+                    {render_row(app)}
+                  </DropdownMenuItem>
+                );
+              }
 
               if (href && desktop_shell) {
                 return (
@@ -219,7 +251,7 @@ export function AppSwitcher() {
                 <div
                   key={app.id}
                   aria-current="page"
-                  className="flex cursor-default items-center gap-3 rounded-[10px] px-2 py-2"
+                  className="flex cursor-default items-center gap-3 rounded-[14px] px-3 py-3 bg-[var(--bg-hover)] dark:bg-[color-mix(in_srgb,var(--modal-bg)_88%,white)]"
                   data-app-switcher-item={app.id}
                 >
                   {render_row(app)}

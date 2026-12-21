@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { QueueListIcon } from "@heroicons/react/24/solid";
 import { HeldViewContext } from "@/components/email/inbox/held_view_context";
 import type { SettingsSection } from "@/components/settings/settings_content";
 import type { ComponentProps } from "react";
@@ -25,7 +26,7 @@ import type { ComponentProps } from "react";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
-import { WifiIcon } from "@heroicons/react/24/outline";
+import { WifiIcon } from "@heroicons/react/24/solid";
 
 import { use_index_page_state } from "./use_index_page_state";
 
@@ -267,11 +268,8 @@ export default function IndexPage() {
   } = use_quick_settings_toggle(open_full_settings);
 
   const handle_top_bar_settings_click = useCallback(() => {
-    const current = state_ref.current;
-
-    if (current.is_settings_route && !settings_popup_mode) return;
     toggle_quick_settings();
-  }, [settings_popup_mode, toggle_quick_settings]);
+  }, [toggle_quick_settings]);
 
   const handle_shortcuts_click = useCallback(() => {
     state_ref.current.set_is_shortcuts_open(true);
@@ -379,7 +377,6 @@ export default function IndexPage() {
 
   useEffect(() => {
     if (
-      state.is_settings_route ||
       pathname === "/contacts" ||
       pathname === "/subscriptions" ||
       pathname === "/new-senders"
@@ -466,492 +463,517 @@ export default function IndexPage() {
 
   return (
     <HeldViewContext.Provider value={held_view}>
-    <RailPanelsProvider>
-      <a
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--accent-color)] focus:text-[var(--accent-fg,#ffffff)] focus:shadow-lg"
-        href="#main-content"
-      >
-        {t("common.skip_to_content")}
-      </a>
-      <div
-        className="h-screen w-full flex flex-col overflow-clip"
-        style={{ height: "100dvh", backgroundColor: "var(--bg-secondary)" }}
-      >
-        <ConnectionFallbackNotice />
-        <LockedDataBanner />
-        {has_billing_banner ? (
-          <PaymentPastDueBanner
-            on_update_payment={open_payment_methods_from_banner}
-            state={payment_past_due}
-          />
-        ) : (
-          <NotificationBanner />
-        )}
-        {!state.is_settings_route && <ExternalAccountHealthBanner />}
-        <GuardRescueTopBanner />
-        <SurveyBanner on_visibility_change={set_is_survey_visible} />
-        <FoundUsPrompt
-          is_suppressed={is_survey_visible || has_billing_banner}
-          on_visibility_change={set_is_found_us_visible}
-        />
-        <TwoFactorBanner
-          is_suppressed={
-            is_survey_visible ||
-            is_found_us_visible ||
-            has_billing_banner
-          }
-          on_visibility_change={set_is_two_factor_visible}
-        />
-        {!is_survey_visible &&
-          !is_found_us_visible &&
-          !is_two_factor_visible &&
-          !has_billing_banner && <ReviewPromptBanner />}
-        <TopBar
-          is_settings_view={state.is_settings_route && !settings_popup_mode}
-          on_mobile_menu_toggle={handle_mobile_menu_toggle}
-          on_search_result_click={handle_search_result_click}
-          on_search_submit={handle_search_submit}
-          on_settings_click={handle_top_bar_settings_click}
-          on_shortcuts_click={handle_shortcuts_click}
-          search_context={state.active_search_query || undefined}
-        />
-        <div className="relative flex min-h-0 flex-1 transition-colors duration-200 overflow-clip">
-          {state.is_settings_route && !settings_popup_mode ? (
-            <Suspense fallback={<SettingsFallback />}>
-              <SettingsContent
-                on_close={state.close_settings}
-                on_section_change={(next_section, replace) => {
-                  navigate(`/settings/${next_section}`, {
-                    replace,
-                    state: state.location.state,
-                  });
-                }}
-                section={settings_section}
-              />
-            </Suspense>
+      <RailPanelsProvider>
+        <a
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--accent-color)] focus:text-[var(--accent-fg,#ffffff)] focus:shadow-lg"
+          href="#main-content"
+        >
+          {t("common.skip_to_content")}
+        </a>
+        <div
+          className="h-screen w-full flex flex-col overflow-clip"
+          style={{ height: "100dvh", backgroundColor: "var(--bg-secondary)" }}
+        >
+          <ConnectionFallbackNotice />
+          <LockedDataBanner />
+          {has_billing_banner ? (
+            <PaymentPastDueBanner
+              on_update_payment={open_payment_methods_from_banner}
+              state={payment_past_due}
+            />
           ) : (
-            <>
-              <Sidebar
-                edit_draft={state.edit_draft}
-                is_mobile_open={state.is_mobile_sidebar_open}
-                is_search_active={
-                  !!state.active_search_query && !state.sender_subscription
-                }
-                on_compose={handle_sidebar_compose}
-                on_draft_click_compose={handle_sidebar_draft_click}
-                on_drop_to_folder={handle_drop_to_folder}
-                on_drop_to_tag={handle_drop_to_tag}
-                on_mobile_toggle={handle_mobile_menu_toggle}
-                on_modal_open={close_transient_views}
-                on_nav_click={handle_sidebar_nav_click}
-                on_settings_click={handle_sidebar_settings_click}
-              />
-              <div className="flex-1 px-1 pb-1 md:px-2 md:pb-2 min-h-0 min-w-0 flex flex-col overflow-clip">
-                {state.preferences.low_network_mode && (
-                  <div
-                    className="flex items-center gap-2 px-3 py-1.5 mb-1 rounded-lg text-xs font-medium flex-shrink-0"
-                    style={{
-                      backgroundColor: "var(--bg-tertiary)",
-                      color: "var(--txt-muted)",
-                    }}
-                  >
-                    <WifiIcon className="w-3.5 h-3.5 flex-shrink-0 opacity-60" />
-                    <span className="flex-1">
-                      {t("settings.low_network_mode_active_banner")}
-                    </span>
-                    <button
-                      className="text-xs underline underline-offset-2 opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
-                      type="button"
-                      onClick={() => {
-                        state.open_settings("accessibility");
+            <NotificationBanner />
+          )}
+          {!state.is_settings_route && <ExternalAccountHealthBanner />}
+          <GuardRescueTopBanner />
+          <SurveyBanner on_visibility_change={set_is_survey_visible} />
+          <FoundUsPrompt
+            is_suppressed={is_survey_visible || has_billing_banner}
+            on_visibility_change={set_is_found_us_visible}
+          />
+          <TwoFactorBanner
+            is_suppressed={
+              is_survey_visible || is_found_us_visible || has_billing_banner
+            }
+            on_visibility_change={set_is_two_factor_visible}
+          />
+          {!is_survey_visible &&
+            !is_found_us_visible &&
+            !is_two_factor_visible &&
+            !has_billing_banner && <ReviewPromptBanner />}
+          <TopBar
+            is_settings_view={state.is_settings_route && !settings_popup_mode}
+            on_mobile_menu_toggle={handle_mobile_menu_toggle}
+            on_search_result_click={handle_search_result_click}
+            on_search_submit={handle_search_submit}
+            on_settings_click={handle_top_bar_settings_click}
+            on_shortcuts_click={handle_shortcuts_click}
+            search_context={state.active_search_query || undefined}
+          />
+          <div className="relative flex min-h-0 flex-1 transition-colors duration-200 overflow-clip">
+            {state.is_settings_route && !settings_popup_mode ? (
+              <>
+                <div className="flex-1 min-w-0 min-h-0">
+                  <Suspense fallback={<SettingsFallback />}>
+                    <SettingsContent
+                      on_close={state.close_settings}
+                      on_section_change={(next_section, replace) => {
+                        navigate(`/settings/${next_section}`, {
+                          replace,
+                          state: state.location.state,
+                        });
+                      }}
+                      section={settings_section}
+                    />
+                  </Suspense>
+                </div>
+                <QuickSettingsPanel
+                  is_open={is_quick_settings_open}
+                  on_close={() => set_is_quick_settings_open(false)}
+                  on_open_full_settings={(quick_section) => {
+                    set_is_quick_settings_open(false);
+                    if (quick_section) state.open_settings(quick_section);
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                <Sidebar
+                  edit_draft={state.edit_draft}
+                  is_mobile_open={state.is_mobile_sidebar_open}
+                  is_search_active={
+                    !!state.active_search_query && !state.sender_subscription
+                  }
+                  on_compose={handle_sidebar_compose}
+                  on_draft_click_compose={handle_sidebar_draft_click}
+                  on_drop_to_folder={handle_drop_to_folder}
+                  on_drop_to_tag={handle_drop_to_tag}
+                  on_mobile_toggle={handle_mobile_menu_toggle}
+                  on_modal_open={close_transient_views}
+                  on_nav_click={handle_sidebar_nav_click}
+                  on_settings_click={handle_sidebar_settings_click}
+                />
+                <div className="flex-1 px-1 pb-1 md:px-2 md:pb-2 min-h-0 min-w-0 flex flex-col overflow-clip">
+                  {state.preferences.low_network_mode && (
+                    <div
+                      className="flex items-center gap-2 px-3 py-1.5 mb-1 rounded-lg text-xs font-medium flex-shrink-0"
+                      style={{
+                        backgroundColor: "var(--bg-tertiary)",
+                        color: "var(--txt-muted)",
                       }}
                     >
-                      {t("settings.accessibility")}
-                    </button>
-                  </div>
-                )}
-                <div className="flex-1 flex min-h-0 min-w-0 overflow-clip relative">
-                  <div
-                    className="flex-1 min-w-0 rounded-lg md:rounded-xl overflow-clip"
-                    id="main-content"
-                    role="main"
-                    style={{
-                      backgroundColor: "var(--bg-primary)",
-                    }}
-                    tabIndex={-1}
-                  >
-                    {state.location.pathname === "/subscriptions" ? (
-                      <UpgradeGate
-                        description={t("settings.subscription_manager_locked")}
-                        feature_name={t("settings.plan_f_subscription_manager")}
-                        is_locked={false}
-                        min_plan="Star"
+                      <WifiIcon className="w-3.5 h-3.5 flex-shrink-0 opacity-60" />
+                      <span className="flex-1">
+                        {t("settings.low_network_mode_active_banner")}
+                      </span>
+                      <button
+                        className="text-xs underline underline-offset-2 opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
+                        type="button"
+                        onClick={() => {
+                          state.open_settings("accessibility");
+                        }}
                       >
-                        <Suspense fallback={<SettingsFallback />}>
-                          <SubscriptionsContent
-                            on_mobile_menu_toggle={state.toggle_mobile_sidebar}
-                            on_sender_search={state.handle_sender_search}
-                          />
-                        </Suspense>
-                      </UpgradeGate>
-                    ) : state.location.pathname === "/new-senders" ? (
-                      <Suspense fallback={<SettingsFallback />}>
-                        <NewSendersContent
-                          on_mobile_menu_toggle={state.toggle_mobile_sidebar}
-                        />
-                      </Suspense>
-                    ) : state.location.pathname === "/contacts" ? (
-                      <Suspense fallback={<SettingsFallback />}>
-                        <ContactsContent
-                          on_mobile_menu_toggle={state.toggle_mobile_sidebar}
-                        />
-                      </Suspense>
-                    ) : state.active_search_query ? (
-                      <div className="flex flex-col h-full">
-                        {state.sender_subscription && (
-                          <SenderDetailHeader
-                            on_unsubscribe={
-                              state.sender_subscription.status === "active"
-                                ? async () => {
-                                    const sub = state.sender_subscription!;
-                                    const result =
-                                      await state.unsubscribe_sender(
-                                        sub.sender_email,
-                                      );
-
-                                    if (
-                                      result === "success" ||
-                                      result === "manual"
-                                    ) {
-                                      state.set_sender_subscription((prev) =>
-                                        prev &&
-                                        prev.sender_email === sub.sender_email
-                                          ? {
-                                              ...prev,
-                                              status: "unsubscribed",
-                                              unsubscribed_at:
-                                                new Date().toISOString(),
-                                            }
-                                          : prev,
-                                      );
-                                    }
-
-                                    return result;
-                                  }
-                                : undefined
-                            }
-                            subscription={state.sender_subscription}
-                          />
-                        )}
-                        <div className="flex-1 min-h-0">
+                        {t("settings.accessibility")}
+                      </button>
+                    </div>
+                  )}
+                  <div className="flex-1 flex min-h-0 min-w-0 overflow-clip relative">
+                    <div
+                      className="flex-1 min-w-0 rounded-lg md:rounded-xl overflow-clip"
+                      id="main-content"
+                      role="main"
+                      style={{
+                        backgroundColor: "var(--bg-primary)",
+                      }}
+                      tabIndex={-1}
+                    >
+                      {state.location.pathname === "/subscriptions" ? (
+                        <UpgradeGate
+                          description={t(
+                            "settings.subscription_manager_locked",
+                          )}
+                          feature_name={t(
+                            "settings.plan_f_subscription_manager",
+                          )}
+                          icon={QueueListIcon}
+                          is_locked={false}
+                          min_plan="Star"
+                        >
                           <Suspense fallback={<SettingsFallback />}>
-                            <SearchResultsPage
-                              on_close={state.handle_close_search_results}
-                              on_email_list_change={
-                                state.handle_email_list_change
+                            <SubscriptionsContent
+                              on_mobile_menu_toggle={
+                                state.toggle_mobile_sidebar
                               }
-                              on_forward={state.handle_forward}
-                              on_quick_settings_click={toggle_quick_settings}
-                              on_reply={state.handle_reply}
-                              on_result_click={state.handle_search_result_click}
-                              on_search_click={() =>
-                                state.set_is_search_open(true)
-                              }
-                              on_search_submit={state.handle_search_submit}
-                              on_settings_click={() => {
-                                state.open_settings();
-                              }}
-                              on_split_close={state.handle_search_split_close}
-                              query={state.active_search_query}
-                              search_nonce={state.search_nonce}
-                              split_email_id={
-                                state.preferences.email_view_mode === "split" ||
-                                state.preferences.email_view_mode === "fullpage"
-                                  ? state.split_email_id
-                                  : null
-                              }
+                              on_sender_search={state.handle_sender_search}
                             />
                           </Suspense>
+                        </UpgradeGate>
+                      ) : state.location.pathname === "/new-senders" ? (
+                        <Suspense fallback={<SettingsFallback />}>
+                          <NewSendersContent
+                            on_mobile_menu_toggle={state.toggle_mobile_sidebar}
+                          />
+                        </Suspense>
+                      ) : state.location.pathname === "/contacts" ? (
+                        <Suspense fallback={<SettingsFallback />}>
+                          <ContactsContent
+                            on_mobile_menu_toggle={state.toggle_mobile_sidebar}
+                          />
+                        </Suspense>
+                      ) : state.active_search_query ? (
+                        <div className="flex flex-col h-full">
+                          {state.sender_subscription && (
+                            <SenderDetailHeader
+                              on_unsubscribe={
+                                state.sender_subscription.status === "active"
+                                  ? async () => {
+                                      const sub = state.sender_subscription!;
+                                      const result =
+                                        await state.unsubscribe_sender(
+                                          sub.sender_email,
+                                        );
+
+                                      if (
+                                        result === "success" ||
+                                        result === "manual"
+                                      ) {
+                                        state.set_sender_subscription((prev) =>
+                                          prev &&
+                                          prev.sender_email === sub.sender_email
+                                            ? {
+                                                ...prev,
+                                                status: "unsubscribed",
+                                                unsubscribed_at:
+                                                  new Date().toISOString(),
+                                              }
+                                            : prev,
+                                        );
+                                      }
+
+                                      return result;
+                                    }
+                                  : undefined
+                              }
+                              subscription={state.sender_subscription}
+                            />
+                          )}
+                          <div className="flex-1 min-h-0">
+                            <Suspense fallback={<SettingsFallback />}>
+                              <SearchResultsPage
+                                on_close={state.handle_close_search_results}
+                                on_email_list_change={
+                                  state.handle_email_list_change
+                                }
+                                on_forward={state.handle_forward}
+                                on_quick_settings_click={toggle_quick_settings}
+                                on_reply={state.handle_reply}
+                                on_result_click={
+                                  state.handle_search_result_click
+                                }
+                                on_search_click={() =>
+                                  state.set_is_search_open(true)
+                                }
+                                on_search_submit={state.handle_search_submit}
+                                on_settings_click={() => {
+                                  state.open_settings();
+                                }}
+                                on_split_close={state.handle_search_split_close}
+                                query={state.active_search_query}
+                                search_nonce={state.search_nonce}
+                                split_email_id={
+                                  state.preferences.email_view_mode ===
+                                    "split" ||
+                                  state.preferences.email_view_mode ===
+                                    "fullpage"
+                                    ? state.split_email_id
+                                    : null
+                                }
+                              />
+                            </Suspense>
+                          </div>
                         </div>
-                      </div>
-                    ) : (
-                      <EmailInbox
-                        on_held_view_change={set_held_view}
-                        key={state.current_account_id}
-                        active_email_id={
-                          state.popup_email_id ?? state.split_email_id
-                        }
-                        can_go_next={state.can_go_next}
-                        can_go_prev={state.can_go_prev}
-                        current_email_index={state.current_email_index}
-                        current_view={state.current_view}
-                        focused_email_id={state.focused_email_id}
-                        on_auto_advance={state.handle_auto_advance}
-                        on_compose={state.open_compose}
-                        on_draft_click={state.handle_draft_click}
-                        on_email_click={state.handle_email_click}
-                        on_email_list_change={state.handle_email_list_change}
-                        on_forward={state.handle_forward}
-                        on_navigate_next={state.handle_navigate_next}
-                        on_navigate_prev={state.handle_navigate_prev}
-                        on_navigate_to={state.handle_navigate_to}
-                        on_quick_settings_click={toggle_quick_settings}
-                        on_reply={state.handle_reply}
-                        on_scheduled_click={state.handle_scheduled_click}
-                        on_scheduled_edit={state.handle_scheduled_edit}
-                        on_search_click={() => state.set_is_search_open(true)}
-                        on_search_result_click={
-                          state.handle_search_result_click
-                        }
-                        on_search_submit={state.handle_search_submit}
-                        on_settings_click={() => {
-                          state.open_settings();
-                        }}
-                        on_split_close={state.handle_split_close}
-                        on_split_scheduled_close={
-                          state.handle_split_scheduled_close
-                        }
-                        on_view_change={state.handle_header_view_change}
-                        split_email_id={
-                          !state.use_popup_mode &&
-                          (state.preferences.email_view_mode === "split" ||
-                            state.preferences.email_view_mode === "fullpage")
-                            ? state.split_email_id
-                            : null
-                        }
-                        split_local_email={state.preview_local_email}
-                        split_scheduled_data={
-                          !state.use_popup_mode &&
-                          (state.preferences.email_view_mode === "split" ||
-                            state.preferences.email_view_mode === "fullpage")
-                            ? state.split_scheduled_data
-                            : null
-                        }
-                        total_email_count={state.visible_email_ids.length}
-                      />
-                    )}
+                      ) : (
+                        <EmailInbox
+                          on_held_view_change={set_held_view}
+                          key={state.current_account_id}
+                          active_email_id={
+                            state.popup_email_id ?? state.split_email_id
+                          }
+                          can_go_next={state.can_go_next}
+                          can_go_prev={state.can_go_prev}
+                          current_email_index={state.current_email_index}
+                          current_view={state.current_view}
+                          focused_email_id={state.focused_email_id}
+                          on_auto_advance={state.handle_auto_advance}
+                          on_compose={state.open_compose}
+                          on_draft_click={state.handle_draft_click}
+                          on_email_click={state.handle_email_click}
+                          on_email_list_change={state.handle_email_list_change}
+                          on_forward={state.handle_forward}
+                          on_navigate_next={state.handle_navigate_next}
+                          on_navigate_prev={state.handle_navigate_prev}
+                          on_navigate_to={state.handle_navigate_to}
+                          on_quick_settings_click={toggle_quick_settings}
+                          on_reply={state.handle_reply}
+                          on_scheduled_click={state.handle_scheduled_click}
+                          on_scheduled_edit={state.handle_scheduled_edit}
+                          on_search_click={() => state.set_is_search_open(true)}
+                          on_search_result_click={
+                            state.handle_search_result_click
+                          }
+                          on_search_submit={state.handle_search_submit}
+                          on_settings_click={() => {
+                            state.open_settings();
+                          }}
+                          on_split_close={state.handle_split_close}
+                          on_split_scheduled_close={
+                            state.handle_split_scheduled_close
+                          }
+                          on_view_change={state.handle_header_view_change}
+                          split_email_id={
+                            !state.use_popup_mode &&
+                            (state.preferences.email_view_mode === "split" ||
+                              state.preferences.email_view_mode === "fullpage")
+                              ? state.split_email_id
+                              : null
+                          }
+                          split_local_email={state.preview_local_email}
+                          split_scheduled_data={
+                            !state.use_popup_mode &&
+                            (state.preferences.email_view_mode === "split" ||
+                              state.preferences.email_view_mode === "fullpage")
+                              ? state.split_scheduled_data
+                              : null
+                          }
+                          total_email_count={state.visible_email_ids.length}
+                        />
+                      )}
+                    </div>
+                    <QuickSettingsPanel
+                      is_open={
+                        is_quick_settings_open && !state.is_settings_route
+                      }
+                      on_close={() => set_is_quick_settings_open(false)}
+                      on_open_full_settings={(quick_section) => {
+                        set_is_quick_settings_open(false);
+                        state.open_settings(quick_section);
+                      }}
+                    />
                   </div>
-                  <QuickSettingsPanel
-                    is_open={is_quick_settings_open && !state.is_settings_route}
-                    on_close={() => set_is_quick_settings_open(false)}
-                    on_open_full_settings={(quick_section) => {
-                      set_is_quick_settings_open(false);
-                      state.open_settings(quick_section);
-                    }}
-                  />
                 </div>
-              </div>
-            </>
-          )}
-          <ConnectedAppRail on_compose={handle_contacts_compose} />
-        </div>
-      </div>
-      {state.is_settings_route && settings_popup_mode && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-0 md:p-4">
-          <div
-            className="absolute inset-0"
-            style={{ backgroundColor: "var(--modal-overlay)" }}
-            onClick={state.close_settings}
-          />
-          <div
-            className="relative w-full h-full md:w-[92vw] md:max-w-[1440px] md:h-[88vh] md:max-h-[960px] md:rounded-2xl overflow-hidden bg-surf-primary"
-            style={{ border: "1px solid var(--border-secondary)" }}
-          >
-            <Suspense fallback={<SettingsFallback />}>
-              <SettingsContent
-                on_close={state.close_settings}
-                on_section_change={(next_section, replace) => {
-                  navigate(`/settings/${next_section}`, {
-                    replace,
-                    state: state.location.state,
-                  });
-                }}
-                section={settings_section}
-                variant="popup"
-              />
-            </Suspense>
+              </>
+            )}
+            <ConnectedAppRail on_compose={handle_contacts_compose} />
           </div>
         </div>
-      )}
-      {state.reply_data && (
-        <LazyLoadBoundary
-          on_load_error={() => {
-            show_toast(t("common.unable_to_load_composer"), "error");
-            state.set_is_reply_open(false);
-            state.set_reply_data(null);
-          }}
-        >
-          <Suspense fallback={<ComposerFallback />}>
-            <ReplyModal
-              is_external={state.reply_data.is_external}
-              is_open={state.is_reply_open}
-              on_close={() => {
-                state.set_is_reply_open(false);
-                state.set_reply_data(null);
-              }}
-              original_body={state.reply_data.original_body}
-              original_cc={state.reply_data.original_cc}
-              original_email_id={state.reply_data.original_email_id}
-              original_rfc_message_id={state.reply_data.original_rfc_message_id}
-              original_subject={state.reply_data.original_subject}
-              original_timestamp={state.reply_data.original_timestamp}
-              original_to={state.reply_data.original_to}
-              quote_sender_email={state.reply_data.quote_sender_email}
-              quote_sender_name={state.reply_data.quote_sender_name}
-              recipient_avatar={state.reply_data.recipient_avatar}
-              recipient_email={state.reply_data.recipient_email}
-              recipient_name={state.reply_data.recipient_name}
-              reply_all={state.reply_data.reply_all}
-              reply_from_address={state.reply_data.reply_from_address}
-              thread_ghost_email={state.reply_data.thread_ghost_email}
-              thread_token={state.reply_data.thread_token}
+        {state.is_settings_route && settings_popup_mode && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-0 md:p-4">
+            <div
+              className="absolute inset-0"
+              style={{ backgroundColor: "var(--modal-overlay)" }}
+              onClick={state.close_settings}
+            />
+            <div
+              className="relative w-full h-full md:w-[92vw] md:max-w-[1440px] md:h-[88vh] md:max-h-[960px] md:rounded-2xl overflow-hidden bg-surf-primary"
+              style={{ border: "1px solid var(--border-secondary)" }}
+            >
+              <Suspense fallback={<SettingsFallback />}>
+                <SettingsContent
+                  on_close={state.close_settings}
+                  on_section_change={(next_section, replace) => {
+                    navigate(`/settings/${next_section}`, {
+                      replace,
+                      state: state.location.state,
+                    });
+                  }}
+                  section={settings_section}
+                  variant="popup"
+                />
+              </Suspense>
+            </div>
+          </div>
+        )}
+        {state.reply_data && (
+          <LazyLoadBoundary
+            on_load_error={() => {
+              show_toast(t("common.unable_to_load_composer"), "error");
+              state.set_is_reply_open(false);
+              state.set_reply_data(null);
+            }}
+          >
+            <Suspense fallback={<ComposerFallback />}>
+              <ReplyModal
+                is_external={state.reply_data.is_external}
+                is_open={state.is_reply_open}
+                on_close={() => {
+                  state.set_is_reply_open(false);
+                  state.set_reply_data(null);
+                }}
+                original_body={state.reply_data.original_body}
+                original_cc={state.reply_data.original_cc}
+                original_email_id={state.reply_data.original_email_id}
+                original_rfc_message_id={
+                  state.reply_data.original_rfc_message_id
+                }
+                original_subject={state.reply_data.original_subject}
+                original_timestamp={state.reply_data.original_timestamp}
+                original_to={state.reply_data.original_to}
+                quote_sender_email={state.reply_data.quote_sender_email}
+                quote_sender_name={state.reply_data.quote_sender_name}
+                recipient_avatar={state.reply_data.recipient_avatar}
+                recipient_email={state.reply_data.recipient_email}
+                recipient_name={state.reply_data.recipient_name}
+                reply_all={state.reply_data.reply_all}
+                reply_from_address={state.reply_data.reply_from_address}
+                thread_ghost_email={state.reply_data.thread_ghost_email}
+                thread_token={state.reply_data.thread_token}
+              />
+            </Suspense>
+          </LazyLoadBoundary>
+        )}
+        {state.forward_data && (
+          <LazyLoadBoundary
+            on_load_error={() => {
+              show_toast(t("common.unable_to_load_composer"), "error");
+              state.set_is_forward_open(false);
+              state.set_forward_data(null);
+            }}
+          >
+            <Suspense fallback={<ComposerFallback />}>
+              <ForwardModal
+                email_body={state.forward_data.email_body}
+                email_subject={state.forward_data.email_subject}
+                email_timestamp={state.forward_data.email_timestamp}
+                is_external={state.forward_data.is_external}
+                is_open={state.is_forward_open}
+                on_close={() => {
+                  state.set_is_forward_open(false);
+                  state.set_forward_data(null);
+                }}
+                original_mail_id={state.forward_data.original_mail_id}
+                sender_avatar={state.forward_data.sender_avatar}
+                sender_email={state.forward_data.sender_email}
+                sender_name={state.forward_data.sender_name}
+              />
+            </Suspense>
+          </LazyLoadBoundary>
+        )}
+        <AnimatePresence>
+          {state.popup_email_id && (
+            <EmailPopupViewer
+              email_id={state.popup_email_id}
+              grouped_email_ids={
+                state.popup_email_id
+                  ? state.email_grouped_ids_map[state.popup_email_id]
+                  : undefined
+              }
+              label_hints={
+                state.popup_email_id
+                  ? state.email_label_hints_map[state.popup_email_id]
+                  : undefined
+              }
+              local_email={state.preview_local_email ?? undefined}
+              on_advance={state.handle_auto_advance}
+              on_close={state.handle_popup_close}
+              on_forward={state.handle_forward}
+              on_reply={state.handle_reply}
+              snoozed_until={
+                state.popup_email_id
+                  ? state.email_snooze_map[state.popup_email_id]
+                  : undefined
+              }
+            />
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {state.popup_scheduled && (
+            <ScheduledPopupViewer
+              on_close={state.handle_scheduled_popup_close}
+              on_edit={state.handle_scheduled_edit}
+              scheduled_data={state.popup_scheduled}
+            />
+          )}
+        </AnimatePresence>
+        {command_palette_mounted && (
+          <Suspense fallback={null}>
+            <CommandPalette
+              is_open={state.is_command_palette_open}
+              on_close={() => state.set_is_command_palette_open(false)}
+              on_compose={state.open_compose}
+              on_navigate={state.handle_header_view_change}
+              on_settings={() => state.open_settings()}
+              on_shortcuts={() => state.set_is_shortcuts_open(true)}
             />
           </Suspense>
-        </LazyLoadBoundary>
-      )}
-      {state.forward_data && (
-        <LazyLoadBoundary
-          on_load_error={() => {
-            show_toast(t("common.unable_to_load_composer"), "error");
-            state.set_is_forward_open(false);
-            state.set_forward_data(null);
-          }}
-        >
-          <Suspense fallback={<ComposerFallback />}>
-            <ForwardModal
-              email_body={state.forward_data.email_body}
-              email_subject={state.forward_data.email_subject}
-              email_timestamp={state.forward_data.email_timestamp}
-              is_external={state.forward_data.is_external}
-              is_open={state.is_forward_open}
-              on_close={() => {
-                state.set_is_forward_open(false);
-                state.set_forward_data(null);
-              }}
-              original_mail_id={state.forward_data.original_mail_id}
-              sender_avatar={state.forward_data.sender_avatar}
-              sender_email={state.forward_data.sender_email}
-              sender_name={state.forward_data.sender_name}
+        )}
+        {shortcuts_mounted && (
+          <Suspense fallback={null}>
+            <KeyboardShortcutsModal
+              is_open={state.is_shortcuts_open}
+              on_close={() => state.set_is_shortcuts_open(false)}
             />
           </Suspense>
-        </LazyLoadBoundary>
-      )}
-      <AnimatePresence>
-        {state.popup_email_id && (
-          <EmailPopupViewer
-            email_id={state.popup_email_id}
-            grouped_email_ids={
-              state.popup_email_id
-                ? state.email_grouped_ids_map[state.popup_email_id]
-                : undefined
-            }
-            label_hints={
-              state.popup_email_id
-                ? state.email_label_hints_map[state.popup_email_id]
-                : undefined
-            }
-            local_email={state.preview_local_email ?? undefined}
-            on_advance={state.handle_auto_advance}
-            on_close={state.handle_popup_close}
-            on_forward={state.handle_forward}
-            on_reply={state.handle_reply}
-            snoozed_until={
-              state.popup_email_id
-                ? state.email_snooze_map[state.popup_email_id]
-                : undefined
-            }
-          />
         )}
-      </AnimatePresence>
-      <AnimatePresence>
-        {state.popup_scheduled && (
-          <ScheduledPopupViewer
-            on_close={state.handle_scheduled_popup_close}
-            on_edit={state.handle_scheduled_edit}
-            scheduled_data={state.popup_scheduled}
-          />
+        {rotation_modal_mounted && (
+          <Suspense fallback={null}>
+            <KeyRotationModal
+              is_open={state.show_rotation_modal}
+              key_age_hours={state.key_age_hours}
+              key_fingerprint={state.key_fingerprint}
+              removed_key_count={state.rotation_removed_key_count}
+              on_close={state.close_rotation_modal}
+              on_rotate={state.perform_rotation}
+            />
+          </Suspense>
         )}
-      </AnimatePresence>
-      {command_palette_mounted && (
-        <Suspense fallback={null}>
-          <CommandPalette
-            is_open={state.is_command_palette_open}
-            on_close={() => state.set_is_command_palette_open(false)}
-            on_compose={state.open_compose}
-            on_navigate={state.handle_header_view_change}
-            on_settings={() => state.open_settings()}
-            on_shortcuts={() => state.set_is_shortcuts_open(true)}
-          />
-        </Suspense>
-      )}
-      {shortcuts_mounted && (
-        <Suspense fallback={null}>
-          <KeyboardShortcutsModal
-            is_open={state.is_shortcuts_open}
-            on_close={() => state.set_is_shortcuts_open(false)}
-          />
-        </Suspense>
-      )}
-      {rotation_modal_mounted && (
-        <Suspense fallback={null}>
-          <KeyRotationModal
-            is_open={state.show_rotation_modal}
-            key_age_hours={state.key_age_hours}
-            key_fingerprint={state.key_fingerprint}
-            removed_key_count={state.rotation_removed_key_count}
-            on_close={state.close_rotation_modal}
-            on_rotate={state.perform_rotation}
-          />
-        </Suspense>
-      )}
-      <ComposeManager
-        instances={state.compose_instances}
-        on_close={state.close_compose}
-        on_draft_cleared={state.handle_draft_cleared}
-        on_toggle_minimize={state.toggle_minimize}
-      />
-      {!state.is_settings_route && !is_mobile && <OnboardingTour />}
-      {!state.is_settings_route && (
-        <>
-          <RailAwareOnboardingChecklist
-            dismiss_on_close={is_mobile}
-            hidden={
-              is_quick_settings_open || state.compose_instances.length > 0
-            }
-            on_all_tasks_done={handle_checklist_complete}
-            on_compose={state.open_compose}
-            on_open_settings={(section) => {
-              state.open_settings(section);
-            }}
-            on_open_shortcuts={
-              is_mobile ? undefined : () => state.set_is_shortcuts_open(true)
-            }
-            on_visibility_change={set_checklist_visible}
-          />
-          <RecoveryReminder />
-          <PlanPrompt
-            checklist_complete={checklist_complete}
-            checklist_visible={checklist_visible}
-            on_open_plans={() => {
-              state.open_settings("billing");
-            }}
-          />
-        </>
-      )}
-      {purchase_modal_mounted && (
-        <Suspense fallback={null}>
-          <PurchaseSuccessModal
-            billing={state.checkout_success?.billing || ""}
-            is_open={!!state.checkout_success}
-            on_close={() => state.set_checkout_success(null)}
-            on_view_billing={() => {
-              state.open_settings("billing");
-            }}
-            plan={state.checkout_success?.plan || ""}
-          />
-        </Suspense>
-      )}
-    </RailPanelsProvider>
+        <ComposeManager
+          instances={state.compose_instances}
+          on_close={state.close_compose}
+          on_draft_cleared={state.handle_draft_cleared}
+          on_toggle_minimize={state.toggle_minimize}
+        />
+        {!state.is_settings_route && !is_mobile && <OnboardingTour />}
+        {!state.is_settings_route && (
+          <>
+            <RailAwareOnboardingChecklist
+              dismiss_on_close={is_mobile}
+              hidden={
+                is_quick_settings_open || state.compose_instances.length > 0
+              }
+              on_all_tasks_done={handle_checklist_complete}
+              on_compose={state.open_compose}
+              on_open_settings={(section) => {
+                state.open_settings(section);
+              }}
+              on_open_shortcuts={
+                is_mobile ? undefined : () => state.set_is_shortcuts_open(true)
+              }
+              on_visibility_change={set_checklist_visible}
+            />
+            <RecoveryReminder />
+            <PlanPrompt
+              checklist_complete={checklist_complete}
+              checklist_visible={checklist_visible}
+              on_open_plans={() => {
+                state.open_settings("billing");
+              }}
+            />
+          </>
+        )}
+        {purchase_modal_mounted && (
+          <Suspense fallback={null}>
+            <PurchaseSuccessModal
+              billing={state.checkout_success?.billing || ""}
+              is_open={!!state.checkout_success}
+              on_close={() => state.set_checkout_success(null)}
+              on_view_billing={() => {
+                state.open_settings("billing");
+              }}
+              plan={state.checkout_success?.plan || ""}
+            />
+          </Suspense>
+        )}
+      </RailPanelsProvider>
     </HeldViewContext.Provider>
   );
 }

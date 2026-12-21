@@ -23,11 +23,8 @@ import type {} from "@/lib/i18n/types";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Island, IslandIconButton, SettingNote } from "@aster/ui";
-import {
-  EllipsisVerticalIcon,
-  PlayIcon,
-  StopIcon,
-} from "@heroicons/react/24/outline";
+import { EllipsisVerticalIcon } from "@heroicons/react/20/solid";
+import { PlayIcon, StopIcon } from "@heroicons/react/24/solid";
 
 import { PanelRow } from "./shared";
 
@@ -574,44 +571,7 @@ export function DeliveryPanel({
           ) : undefined
         }
       >
-        <div className="flex w-full items-center gap-1.5">
-          <Select disabled={saving} value={value} onValueChange={handle_change}>
-            <SelectTrigger
-              aria-label={t("settings.alias_delivery_folder")}
-              className="w-full min-w-0 flex-1"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={DELIVERY_INBOX_VALUE}>
-                {t("mail.inbox")}
-              </SelectItem>
-              <SelectItem value={DELIVERY_ARCHIVE_VALUE}>
-                {t("mail.archive")}
-              </SelectItem>
-              {system_delivery_folders.map((folder) => (
-                <SelectItem
-                  key={folder.folder_token}
-                  value={folder.folder_token}
-                >
-                  {folder.name}
-                </SelectItem>
-              ))}
-              {user_delivery_folders.map((folder) => (
-                <SelectItem
-                  key={folder.folder_token}
-                  value={folder.folder_token}
-                >
-                  {folder.name}
-                </SelectItem>
-              ))}
-              {is_missing_folder && (
-                <SelectItem value={delivery_folder_token}>
-                  {t("settings.alias_delivery_folder_missing")}
-                </SelectItem>
-              )}
-            </SelectContent>
-          </Select>
+        <div className="flex w-full items-center justify-end gap-1.5">
           {show_run_menu && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -646,6 +606,43 @@ export function DeliveryPanel({
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+          <Select disabled={saving} value={value} onValueChange={handle_change}>
+            <SelectTrigger
+              aria-label={t("settings.alias_delivery_folder")}
+              className="w-40 min-w-0"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={DELIVERY_INBOX_VALUE}>
+                {t("mail.inbox")}
+              </SelectItem>
+              <SelectItem value={DELIVERY_ARCHIVE_VALUE}>
+                {t("mail.archive")}
+              </SelectItem>
+              {system_delivery_folders.map((folder) => (
+                <SelectItem
+                  key={folder.folder_token}
+                  value={folder.folder_token}
+                >
+                  {folder.name}
+                </SelectItem>
+              ))}
+              {user_delivery_folders.map((folder) => (
+                <SelectItem
+                  key={folder.folder_token}
+                  value={folder.folder_token}
+                >
+                  {folder.name}
+                </SelectItem>
+              ))}
+              {is_missing_folder && (
+                <SelectItem value={delivery_folder_token}>
+                  {t("settings.alias_delivery_folder_missing")}
+                </SelectItem>
+              )}
+            </SelectContent>
+          </Select>
         </div>
       </PanelRow>
 
@@ -676,7 +673,7 @@ export function DeliveryPanel({
           ) : undefined
         }
       >
-        <div className="flex w-full items-center gap-1.5">
+        <div className="flex w-full items-center justify-end gap-1.5">
           <Select
             disabled={label_saving}
             value={label_value}
@@ -684,7 +681,7 @@ export function DeliveryPanel({
           >
             <SelectTrigger
               aria-label={t("settings.alias_delivery_label")}
-              className="w-full min-w-0 flex-1"
+              className="w-40 min-w-0"
               data-testid="alias_delivery_label_select"
             >
               <SelectValue />
@@ -705,12 +702,6 @@ export function DeliveryPanel({
               )}
             </SelectContent>
           </Select>
-          {show_run_menu && (
-            <span
-              aria-hidden
-              className="aster_island_icon_btn invisible shrink-0"
-            />
-          )}
         </div>
       </PanelRow>
       {show_run_menu && apply_status && (

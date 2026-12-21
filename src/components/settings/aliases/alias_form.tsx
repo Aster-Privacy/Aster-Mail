@@ -24,7 +24,7 @@ import {
   CheckCircleIcon,
   LockClosedIcon,
   XCircleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Input } from "@aster/ui";
 
 import { Button } from "@/components/ui/button";
@@ -553,7 +553,7 @@ export function CreateAliasModal({
                     <SelectContent>
                       {standard_domains.length > 0 && (
                         <>
-                          <div className="px-2 py-1.5 text-[11px] font-medium uppercase tracking-wider text-txt-muted">
+                          <div className="px-2 py-1.5 text-[12px] font-medium text-txt-muted">
                             {t("settings.standard_aliases")}
                           </div>
                           {standard_domains.map((d) => (
@@ -565,7 +565,7 @@ export function CreateAliasModal({
                       )}
                       {premium_domains.length > 0 && (
                         <>
-                          <div className="px-2 py-1.5 text-[11px] font-medium uppercase tracking-wider mt-1 text-txt-muted">
+                          <div className="px-2 py-1.5 text-[12px] font-medium mt-1 text-txt-muted">
                             {t("settings.alias_domain_group_extra")}
                           </div>
                           {premium_domains.map((d) => (
@@ -594,7 +594,7 @@ export function CreateAliasModal({
                       )}
                       {custom_domain_options.length > 0 && (
                         <>
-                          <div className="px-2 py-1.5 text-[11px] font-medium uppercase tracking-wider mt-1 text-txt-muted">
+                          <div className="px-2 py-1.5 text-[12px] font-medium mt-1 text-txt-muted">
                             {t("settings.custom_domains_label")}
                           </div>
                           {custom_domain_options.map((d) => (

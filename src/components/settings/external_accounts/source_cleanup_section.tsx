@@ -28,7 +28,7 @@ import type {
 import type { TranslationFn } from "@/components/settings/external_accounts/form_types";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArchiveBoxXMarkIcon } from "@heroicons/react/24/outline";
+import { ArchiveBoxXMarkIcon } from "@heroicons/react/24/solid";
 import {
   Button,
   IslandRow,
@@ -371,7 +371,7 @@ export function SourceCleanupSection({
 
       {(finished_runs.length > 0 || (active && settings?.confirmed)) && (
         <div className="flex flex-col" data-testid="ext-cleanup-history">
-          <p className="px-4 pb-1 pt-3 text-[12px] font-medium uppercase tracking-wide text-txt-tertiary">
+          <p className="px-4 pb-1 pt-3 text-[12px] font-medium text-txt-tertiary">
             {t("settings.ext_v2_cleanup_history")}
           </p>
           {finished_runs.length === 0 ? (

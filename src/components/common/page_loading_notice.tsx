@@ -18,38 +18,45 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { Spinner } from "@/components/ui/spinner";
 import { use_loading_slot } from "@/hooks/use_loading_slot";
 import { createPortal } from "react-dom";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
+import { use_exit_presence } from "@/hooks/use_exit_presence";
 import { use_i18n } from "@/lib/i18n/context";
+
+export function LoadingPill({ show = true }: { show?: boolean }) {
+  const { t } = use_i18n();
+  const mounted = use_exit_presence(show);
+
+  if (!mounted) return null;
+
+  return createPortal(
+    <div
+      data-mail-loading="page"
+      data-state={show ? "open" : "closed"}
+      role="status"
+      className="app_loading_toast pointer-events-none fixed inset-x-0 mx-auto w-fit top-3 z-[100]"
+    >
+      <Spinner size="md" aria-hidden="true" />
+      {t("common.loading")}
+    </div>,
+    document.body,
+  );
+}
 
 export function PageLoadingNotice({
   test_id,
-  delay = 350,
+  delay = 750,
 }: {
   test_id?: string;
   delay?: number;
 }) {
-  const { t } = use_i18n();
   const visible = use_loading_slot(use_delayed_flag(true, delay, 0));
 
   return (
     <div aria-busy="true" data-testid={test_id} className="pointer-events-none">
-      {visible &&
-        createPortal(
-          <div
-            data-mail-loading="page"
-            role="status"
-            className="pointer-events-none fixed inset-x-0 mx-auto w-fit top-3 z-[100] inline-flex items-center gap-2 rounded-[var(--aster-radius-floating)] border border-edge-secondary bg-[var(--aster-floating-bg,var(--modal-bg))] min-h-11 px-4 py-2.5 text-sm font-medium text-txt-primary shadow-[var(--aster-floating-shadow)]"
-          >
-            <span
-              aria-hidden="true"
-              className="size-4 shrink-0 rounded-full border-2 border-current border-r-transparent text-txt-muted motion-safe:animate-spin"
-            />
-            {t("common.loading")}
-          </div>,
-          document.body,
-        )}
+      <LoadingPill show={visible} />
     </div>
   );
 }

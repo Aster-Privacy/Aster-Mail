@@ -23,7 +23,7 @@ import type { SmtpToken } from "@/services/api/smtp_tokens";
 import {
   ClipboardDocumentIcon,
   LockClosedIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { Button } from "@/components/ui/button";
 import {

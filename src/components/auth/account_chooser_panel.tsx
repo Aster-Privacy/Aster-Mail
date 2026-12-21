@@ -20,7 +20,7 @@
 //
 import type { StoredAccount } from "@/services/account_manager";
 
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "@heroicons/react/20/solid";
 
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { ScrollablePage } from "@/components/common/scrollable_page";

@@ -19,8 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 export {
+  PinIcon,
   InboxIcon,
-  AllMailIcon,
   ArchiveIcon,
   SpamIcon,
   TrashIcon,
@@ -31,8 +31,6 @@ export {
   ArrowLeftIcon,
   ClockIcon,
   StarIcon,
-  CloseIcon,
-  PinIcon,
   AttachmentIcon,
   LinkIcon,
   FileIcon,
@@ -42,3 +40,5 @@ export {
   SnoozeIcon,
   FilterIcon,
 } from "@aster/ui";
+export { InboxStackIcon as AllMailIcon } from "@/components/icons/theme_icons";
+export { XMarkIcon as CloseIcon } from "@heroicons/react/20/solid";

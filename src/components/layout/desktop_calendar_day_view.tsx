@@ -758,7 +758,7 @@ export function QuickCreate({
         >
           {t("common.cancel")}
         </Button>
-        <Button disabled={is_saving} size="sm" type="submit" variant="primary">
+        <Button disabled={is_saving} size="sm" type="submit" variant="depth">
           {t("common.save")}
         </Button>
       </div>

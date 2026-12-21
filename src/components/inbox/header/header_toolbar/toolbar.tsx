@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
-import { ArrowPathIcon, BoltIcon } from "@heroicons/react/24/outline";
+import { ArrowPathIcon, BoltIcon } from "@heroicons/react/24/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import {

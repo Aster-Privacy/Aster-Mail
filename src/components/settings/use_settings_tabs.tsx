@@ -21,6 +21,7 @@
 import type { ReactNode } from "react";
 
 import { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import {
   SETTINGS_TAB_EVENT,
@@ -31,6 +32,8 @@ export function use_settings_tabs<T extends string>(
   tab_keys: readonly T[],
   default_tab: T,
 ) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const resolve_requested = useCallback(
     (candidate: string | null): T | null =>
       candidate && (tab_keys as readonly string[]).includes(candidate)
@@ -40,13 +43,16 @@ export function use_settings_tabs<T extends string>(
   );
 
   const [active_tab, set_active_tab] = useState<T>(
-    () => resolve_requested(consume_settings_tab()) ?? default_tab,
+    () =>
+      resolve_requested(consume_settings_tab()) ??
+      resolve_requested(new URLSearchParams(location.search).get("tab")) ??
+      default_tab,
   );
   const [visited_tabs, set_visited_tabs] = useState<Set<T>>(
     () => new Set<T>([active_tab]),
   );
 
-  const handle_tab_change = useCallback((tab: T) => {
+  const select_tab = useCallback((tab: T) => {
     set_active_tab(tab);
     set_visited_tabs((previous) => {
       if (previous.has(tab)) return previous;
@@ -57,6 +63,31 @@ export function use_settings_tabs<T extends string>(
       return next;
     });
   }, []);
+
+  const handle_tab_change = useCallback(
+    (tab: T) => {
+      select_tab(tab);
+      const params = new URLSearchParams(location.search);
+      if (params.get("tab") === tab) return;
+      params.set("tab", tab);
+      navigate(
+        {
+          pathname: location.pathname,
+          search: `?${params.toString()}`,
+          hash: location.hash,
+        },
+        { state: location.state, preventScrollReset: true },
+      );
+    },
+    [location, navigate, select_tab],
+  );
+
+  useEffect(() => {
+    select_tab(
+      resolve_requested(new URLSearchParams(location.search).get("tab")) ??
+        default_tab,
+    );
+  }, [location.search, default_tab, resolve_requested, select_tab]);
 
   useEffect(() => {
     const handle_request = (event: Event) => {

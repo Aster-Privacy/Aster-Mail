@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { SpeakerWaveIcon } from "@heroicons/react/24/outline";
+import { SpeakerWaveIcon } from "@heroicons/react/24/solid";
 import { IslandRow, IslandSection, IslandSections } from "@aster/ui";
 
 import { SettingsSaveIndicatorInline } from "./settings_save_indicator";

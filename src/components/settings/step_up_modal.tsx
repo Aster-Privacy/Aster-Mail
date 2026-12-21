@@ -22,7 +22,7 @@ import type { StepUpCredentials } from "@/services/api/step_up";
 import type { StepUpProof } from "@/services/api/guard";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
+import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
@@ -247,6 +247,11 @@ export function StepUpModal({
                 }
               />
               <button
+                aria-label={
+                  show_password
+                    ? t("settings.hide_password_toggle")
+                    : t("settings.show_password_toggle")
+                }
                 className="absolute end-3 top-1/2 -translate-y-1/2 text-txt-muted"
                 type="button"
                 onClick={() => set_show_password(!show_password)}

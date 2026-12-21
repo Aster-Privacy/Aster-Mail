@@ -20,12 +20,9 @@
 //
 import type { InboxFilterType } from "@/types/email";
 
-import {
-  Cog6ToothIcon,
-  EllipsisVerticalIcon,
-  ArrowPathIcon,
-  CheckIcon,
-} from "@heroicons/react/24/outline";
+import { Cog6ToothIcon, ArrowPathIcon } from "@heroicons/react/24/solid";
+import { CheckIcon } from "@heroicons/react/16/solid";
+import { EllipsisVerticalIcon } from "@heroicons/react/20/solid";
 import { IslandIconButton } from "@aster/ui";
 
 import {
@@ -62,7 +59,7 @@ export function MobileOverflowMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <IslandIconButton
-          className="md:hidden @max-[580px]/listbar:inline-flex!"
+          className="md:hidden @max-[360px]/listbar:inline-flex!"
           label={t("common.more")}
         >
           <EllipsisVerticalIcon />

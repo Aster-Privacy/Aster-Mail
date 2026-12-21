@@ -21,7 +21,7 @@
 import type { SidebarSectionId } from "@/lib/sidebar_layout";
 
 import { Switch } from "@aster/ui";
-import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/16/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {

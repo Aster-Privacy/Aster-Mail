@@ -24,6 +24,8 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
+  useRef,
   useState,
 } from "react";
 import {
@@ -36,6 +38,8 @@ import {
   RadixContextMenuSubTrigger,
 } from "@aster/ui";
 
+import { use_submenu_hover_intent } from "./submenu_hover_intent";
+
 import { with_menu_item_labels } from "@/components/ui/menu_item_label";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +50,38 @@ const MENU_MAX_WIDTH =
   "max-w-[min(var(--radix-context-menu-content-available-width,100vw),calc(100vw_-_1rem))]";
 
 const ContextMenuOpenContext = createContext<boolean | null>(null);
+
+const NATIVE_MENU_GRACE_MS = 450;
+
+function is_editable_target(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+
+  return (
+    target.isContentEditable ||
+    target.tagName === "INPUT" ||
+    target.tagName === "TEXTAREA"
+  );
+}
+
+function use_suppress_native_menu(open: boolean | null): void {
+  useEffect(() => {
+    if (open !== true) return;
+
+    const block = (event: MouseEvent) => {
+      if (!is_editable_target(event.target)) event.preventDefault();
+    };
+
+    document.addEventListener("contextmenu", block);
+
+    return () => {
+      const timer = window.setTimeout(() => {
+        document.removeEventListener("contextmenu", block);
+      }, NATIVE_MENU_GRACE_MS);
+
+      void timer;
+    };
+  }, [open]);
+}
 
 export function ContextMenu({
   open: open_prop,
@@ -80,17 +116,22 @@ export const ContextMenuContent = forwardRef<
   React.ComponentPropsWithoutRef<typeof RadixContextMenuContent>
 >(({ className, ...props }, ref) => {
   const open = useContext(ContextMenuOpenContext);
-  const [settled, set_settled] = useState(false);
   const [placed, set_placed] = useState(false);
 
-  useEffect(() => {
-    set_settled(open === true);
+  use_suppress_native_menu(open);
+
+  useLayoutEffect(() => {
     if (open !== true) set_placed(false);
   }, [open]);
 
-  const handle_placed = useCallback(() => set_placed(true), []);
-
-  if (open === true && !settled) return null;
+  const frame = useRef<number>(0);
+  useLayoutEffect(() => () => cancelAnimationFrame(frame.current), [open]);
+  const handle_placed = useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      frame.current = requestAnimationFrame(() => set_placed(true));
+    });
+  }, []);
 
   const placement_gate = { onPlaced: handle_placed } as Record<string, unknown>;
 
@@ -100,7 +141,7 @@ export const ContextMenuContent = forwardRef<
       className={cn(
         MENU_MAX_HEIGHT,
         MENU_MAX_WIDTH,
-        "select-none",
+        "select-none context_menu_fixed_entrance",
         !placed && "invisible [animation:none]",
         className,
       )}
@@ -118,7 +159,12 @@ export const ContextMenuSubContent = forwardRef<
 >(({ className, ...props }, ref) => (
   <RadixContextMenuSubContent
     ref={ref}
-    className={cn(MENU_MAX_HEIGHT, MENU_MAX_WIDTH, "select-none", className)}
+    className={cn(
+      MENU_MAX_HEIGHT,
+      MENU_MAX_WIDTH,
+      "select-none context_menu_fixed_entrance",
+      className,
+    )}
     {...props}
   />
 ));
@@ -161,11 +207,15 @@ ContextMenuRadioItem.displayName = "ContextMenuRadioItem";
 export const ContextMenuSubTrigger = forwardRef<
   React.ElementRef<typeof RadixContextMenuSubTrigger>,
   React.ComponentPropsWithoutRef<typeof RadixContextMenuSubTrigger>
->(({ children, ...props }, ref) => (
-  <RadixContextMenuSubTrigger ref={ref} {...props}>
-    {with_menu_item_labels(children)}
-  </RadixContextMenuSubTrigger>
-));
+>(({ children, ...props }, ref) => {
+  const hover_intent = use_submenu_hover_intent(props);
+
+  return (
+    <RadixContextMenuSubTrigger ref={ref} {...props} {...hover_intent}>
+      {with_menu_item_labels(children)}
+    </RadixContextMenuSubTrigger>
+  );
+});
 
 ContextMenuSubTrigger.displayName = "ContextMenuSubTrigger";
 

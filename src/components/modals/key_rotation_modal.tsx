@@ -22,9 +22,9 @@ import { useState, useEffect, useRef } from "react";
 import {
   EyeIcon,
   EyeSlashIcon,
-  CheckCircleIcon,
   ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+  CheckCircleIcon,
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import {

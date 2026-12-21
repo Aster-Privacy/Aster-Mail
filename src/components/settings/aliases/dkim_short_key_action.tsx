@@ -21,9 +21,9 @@
 import type { DnsRecord } from "@/services/api/domains";
 
 import { useRef, useState } from "react";
-import { Button } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { show_toast } from "@/components/toast/simple_toast";
 import { rotate_dkim } from "@/services/api/domains";
 
@@ -71,8 +71,8 @@ export function DkimShortKeyAction({
     }
   };
 
-  if (!confirming) {
-    return (
+  return (
+    <>
       <button
         className="text-[13px] font-medium text-[var(--accent-color)] transition-opacity duration-150 ease-out hover:opacity-80"
         type="button"
@@ -80,32 +80,23 @@ export function DkimShortKeyAction({
       >
         {t("common.dkim_short_key_button")}
       </button>
-    );
-  }
-
-  return (
-    <div
-      className="mt-2 p-3 rounded-[var(--aster-radius-field)] border border-edge-secondary"
-      role="group"
-    >
-      <p className="text-xs text-txt-secondary">
-        {t("common.dkim_short_key_confirm")}
-      </p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        <Button disabled={working} size="sm" onClick={handle_confirm}>
-          {working
+      <ConfirmationModal
+        cancel_text={t("common.cancel")}
+        confirm_text={
+          working
             ? t("common.dkim_short_key_working")
-            : t("common.dkim_short_key_confirm_button")}
-        </Button>
-        <Button
-          disabled={working}
-          size="sm"
-          variant="ghost"
-          onClick={() => set_confirming(false)}
-        >
-          {t("common.cancel")}
-        </Button>
-      </div>
-    </div>
+            : t("common.dkim_short_key_confirm_button")
+        }
+        is_loading={working}
+        is_open={confirming}
+        message={t("common.dkim_short_key_confirm")}
+        title={t("common.dkim_short_key_button")}
+        variant="info"
+        on_cancel={() => {
+          if (!working) set_confirming(false);
+        }}
+        on_confirm={handle_confirm}
+      />
+    </>
   );
 }

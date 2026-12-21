@@ -535,7 +535,9 @@ describe("reply body when the signatures load late", () => {
     await render_reply(props);
     await advance(0);
 
-    expect(editor.innerHTML).toBe("Hi Sam, Friday works" + stable.footer);
+    expect(editor.innerHTML).toBe(
+      "Hi Sam, Friday works" + stable.footer.replace(/^<br>/, ""),
+    );
     expect(reply!.reply_message).toBe(editor.innerHTML);
     expect_caret_at_end_of(typed);
   });

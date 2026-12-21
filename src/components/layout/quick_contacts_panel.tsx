@@ -30,25 +30,24 @@ import type { CSSProperties } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  StarIcon as StarSolidIcon,
   ArrowDownTrayIcon,
   ArrowLeftIcon,
-  ArrowUpTrayIcon,
   ArrowsRightLeftIcon,
   MagnifyingGlassIcon,
-  EllipsisHorizontalIcon,
   EnvelopeIcon,
-  ExclamationTriangleIcon,
   PencilIcon,
-  PlusIcon,
   PrinterIcon,
   Square2StackIcon,
   TrashIcon,
   UserGroupIcon,
+  ArrowUpTrayIcon,
+  ExclamationTriangleIcon,
   UsersIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
-import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
-import { Checkbox, PillButton, Spinner, Tooltip } from "@aster/ui";
+} from "@heroicons/react/24/solid";
+import { EllipsisHorizontalIcon, PlusIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
+import { Checkbox, PillButton, Tooltip } from "@aster/ui";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -75,6 +74,7 @@ import { use_contact_groups } from "@/hooks/use_contact_groups";
 import { app_locale } from "@/utils/date_format";
 import { format_contact_date } from "@/utils/date_utils";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
+import { QuickPanelSkeleton } from "@/components/layout/quick_panel_skeleton";
 import { use_panel_inset } from "@/hooks/use_panel_inset";
 import { use_auth } from "@/contexts/auth_context";
 import {
@@ -107,7 +107,6 @@ import {
 } from "@/services/api/contacts";
 import { is_contact_trashed } from "@/lib/contact_trash";
 import { contact_index_letter } from "@/lib/contact_index_letter";
-import { use_panel_transition } from "@/components/layout/use_panel_transition";
 import {
   contact_to_form_data,
   reconcile_entry_fields,
@@ -143,7 +142,6 @@ type PanelTab = "contacts" | "groups";
 
 interface QuickContactsPanelProps {
   is_open: boolean;
-  is_swapping: boolean;
   on_close: () => void;
   on_compose: (address: string) => void;
 }
@@ -280,7 +278,6 @@ function group_by_initial(list: DecryptedContact[]) {
 
 export function QuickContactsPanel({
   is_open,
-  is_swapping,
   on_close,
   on_compose,
 }: QuickContactsPanelProps) {
@@ -425,10 +422,8 @@ export function QuickContactsPanel({
     [is_open, load],
   );
 
-  const { is_visible, is_closing } = use_panel_transition(is_open, is_swapping);
-
   useEffect(() => {
-    if (is_visible) return;
+    if (is_open) return;
     set_is_editor_open(false);
     set_is_import_open(false);
     set_editor_contact(null);
@@ -444,10 +439,10 @@ export function QuickContactsPanel({
     set_is_bulk_menu_open(false);
     set_is_group_picker_open(false);
     set_merge_targets([]);
-  }, [is_visible]);
+  }, [is_open]);
 
   use_escape_layer(is_open, on_close, "quick_contacts_panel", false);
-  use_panel_inset(is_visible, panel_ref);
+  use_panel_inset(is_open, panel_ref);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -488,7 +483,7 @@ export function QuickContactsPanel({
   useEffect(() => {
     set_render_limit(RENDER_PAGE_SIZE);
     if (scroll_ref.current) scroll_ref.current.scrollTop = 0;
-  }, [active_tab, group_filter, query, is_visible, detail_id]);
+  }, [active_tab, group_filter, query, is_open, detail_id]);
 
   const rendered = useMemo(
     () => visible.slice(0, render_limit),
@@ -930,8 +925,8 @@ export function QuickContactsPanel({
         ref={panel_ref}
         aria-label={t("common.contacts")}
         className={`quick_contacts_panel absolute inset-y-0 start-0 end-1.5 flex-col overflow-hidden rounded-lg bg-surf-primary md:end-2.5 md:rounded-xl ${
-          is_visible ? "flex" : "hidden"
-        } ${is_closing ? "quick_panel_closing" : "z-10"}`}
+          is_open ? "flex" : "hidden"
+        } z-10`}
       >
         {detail_contact ? (
           <div className="flex h-12 flex-shrink-0 items-center gap-1 ps-2 pe-2">
@@ -1454,9 +1449,9 @@ export function QuickContactsPanel({
               )}
             </div>
           ) : is_loading ? (
-            <div className="flex flex-1 items-center justify-center">
-              <Spinner />
-            </div>
+            is_open ? (
+              <QuickPanelSkeleton is_round />
+            ) : null
           ) : error ? (
             <div className="contact_empty_state">
               <span className="contact_empty_state_glyph">

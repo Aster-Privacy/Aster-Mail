@@ -34,7 +34,7 @@ import {
   ClockIcon,
   BellIcon,
   BellSlashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { ChipPill, ChipSegment, use_chip_layout } from "./chip_pill";
 import { ActionTargetDropdown } from "./dropdowns/action_target_dropdown";

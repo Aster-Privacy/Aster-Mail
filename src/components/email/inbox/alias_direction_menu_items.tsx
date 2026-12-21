@@ -20,7 +20,7 @@
 //
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import { CheckIcon } from "@heroicons/react/24/outline";
+import { CheckIcon } from "@heroicons/react/16/solid";
 
 import {
   DropdownMenuItem,
@@ -47,7 +47,8 @@ export function AliasDirectionMenuItems({
   direction: AliasDirection;
 }) {
   const { t } = use_i18n();
-  const [search_params, set_search_params] = use_hash_preserving_search_params();
+  const [search_params, set_search_params] =
+    use_hash_preserving_search_params();
 
   const select = (next: AliasDirection) => {
     if (next === direction) return;

@@ -21,11 +21,8 @@
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState } from "react";
-import {
-  ExclamationTriangleIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-} from "@heroicons/react/24/outline";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/solid";
+import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/16/solid";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { use_should_reduce_motion } from "@/provider";

@@ -21,7 +21,7 @@
 import type { EmailCategory } from "@/types/email";
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import { SparklesIcon } from "@heroicons/react/24/outline";
+import { SparklesIcon } from "@heroicons/react/24/solid";
 
 import { ListEmptyState } from "@/components/common/list_empty_state";
 import { use_i18n } from "@/lib/i18n/context";
@@ -89,7 +89,7 @@ export function CategoryEmptyState({
     const rule = (preferences.custom_categories ?? []).find(
       (r) => r.id === category,
     );
-    const Icon = rule ? category_icon(rule.icon) : SparklesIcon;
+    const Icon = rule ? category_icon(rule.icon, true) : SparklesIcon;
 
     return (
       <ListEmptyState
@@ -102,7 +102,7 @@ export function CategoryEmptyState({
 
   const def = builtin_category_def(category) ?? builtin_category_def("primary");
   const [title_key, desc_key] = EMPTY_COPY[def?.id ?? "primary"];
-  const Icon = category_icon(def?.icon ?? "inbox");
+  const Icon = category_icon(def?.icon ?? "inbox", true);
 
   return (
     <ListEmptyState

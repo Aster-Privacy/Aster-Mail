@@ -24,18 +24,12 @@ import type { SecurePreview } from "@/lib/secure_view_attachment_preview";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowDownTrayIcon,
-  DocumentIcon,
-  DocumentTextIcon,
-  EyeIcon,
-  FilmIcon,
-  MusicalNoteIcon,
-  PhotoIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+import { ArrowDownTrayIcon, EyeIcon } from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
+import { TruncatedName } from "@/components/common/truncated_name";
+import { FileKindIcon } from "@/components/common/file_kind_icon";
 import { ImagePreviewModal } from "@/components/email/attachment_list/preview_modal";
 import { PdfPreviewModal } from "@/components/email/pdf_preview_modal";
 import { use_dialog_shell } from "@/lib/use_dialog_shell";
@@ -76,22 +70,6 @@ const DOWNLOAD_URL_LIFETIME_MS = 60_000;
 const FOCUS_RING =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-white";
 const BAR_BUTTON_CLASS = `flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--aster-radius-control)] text-xs font-medium text-white/90 bg-white/10 hover:bg-white/20 transition-colors ${FOCUS_RING}`;
-
-function kind_icon(preview: SecurePreview | null) {
-  switch (preview?.kind) {
-    case "image":
-      return PhotoIcon;
-    case "pdf":
-    case "text":
-      return DocumentTextIcon;
-    case "audio":
-      return MusicalNoteIcon;
-    case "video":
-      return FilmIcon;
-    default:
-      return DocumentIcon;
-  }
-}
 
 function SecureFileModal({
   filename,
@@ -280,25 +258,22 @@ export function SecureViewAttachments({
     <>
       <ul className="space-y-2" data-testid="secure-attachments">
         {prepared.map((item) => {
-          const Icon = kind_icon(item.preview);
-
           return (
             <li
               key={item.index}
               className="flex items-center gap-3 rounded-lg bg-surf-tertiary px-3 py-2"
               data-testid="secure-attachment"
             >
-              <Icon
-                aria-hidden="true"
-                className="h-5 w-5 shrink-0 text-txt-tertiary"
+              <FileKindIcon
+                className="h-5 w-5"
+                content_type={item.preview?.mime ?? ""}
+                filename={item.name}
               />
               <div className="min-w-0 flex-1">
-                <p
-                  className="truncate text-sm text-txt-primary"
-                  title={item.name}
-                >
-                  {item.name}
-                </p>
+                <TruncatedName
+                  className="text-sm text-txt-primary"
+                  name={item.name}
+                />
                 <p className="text-xs text-txt-muted">
                   {format_bytes(item.size)}
                 </p>

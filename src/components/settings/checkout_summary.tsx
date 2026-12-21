@@ -23,11 +23,8 @@ import type { theme_colors } from "./checkout_modal";
 import type { checkout_term } from "@/components/settings/billing/checkout_terms";
 
 import { useState } from "react";
-import {
-  CheckIcon,
-  ChevronDownIcon,
-  LockClosedIcon,
-} from "@heroicons/react/24/outline";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
+import { CheckIcon, ChevronDownIcon } from "@heroicons/react/16/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 

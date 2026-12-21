@@ -21,13 +21,13 @@
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState, useCallback, useEffect } from "react";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
-  XMarkIcon,
   PaperAirplaneIcon,
   PencilIcon,
   TrashIcon,
   ClockIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@/components/ui/button";
 
 import { copy_text_or_throw } from "@/utils/copy_text";

@@ -21,7 +21,7 @@
 import type { KeyboardEvent, SyntheticEvent } from "react";
 
 import { useId, useRef } from "react";
-import { ExclamationCircleIcon } from "@heroicons/react/24/outline";
+import { ExclamationCircleIcon } from "@heroicons/react/24/solid";
 
 import { use_profile_note } from "@/components/profile/use_profile_note";
 import { use_i18n } from "@/lib/i18n/context";

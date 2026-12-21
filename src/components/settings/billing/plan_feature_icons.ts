@@ -48,7 +48,7 @@ import {
   UserGroupIcon,
   UserPlusIcon,
   UsersIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { AliasAtIcon, GhostMaskIcon } from "@/components/icons/alias_icons";
 
 export const PLAN_FEATURE_ICONS = {

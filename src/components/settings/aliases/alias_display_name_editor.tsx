@@ -20,7 +20,7 @@
 //
 
 import { useEffect, useRef, useState } from "react";
-import { IdentificationIcon } from "@heroicons/react/24/outline";
+import { IdentificationIcon } from "@heroicons/react/24/solid";
 
 import { Spinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";

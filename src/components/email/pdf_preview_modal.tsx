@@ -39,7 +39,7 @@ import {
   LockClosedIcon,
   MagnifyingGlassMinusIcon,
   MagnifyingGlassPlusIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";
@@ -1000,9 +1000,6 @@ export function PdfPreviewModal({
           <div className="flex items-center justify-center w-[400px] max-w-[88vw] h-[300px]">
             <div className="flex flex-col items-center gap-2">
               <Spinner className="text-white/80" size="lg" />
-              <span className="text-white/60 text-sm">
-                {t("mail.loading_preview")}
-              </span>
             </div>
           </div>
         )}

@@ -131,6 +131,26 @@ export interface ForwardData {
   original_mail_id?: string;
 }
 
+function mail_history_depth(state: unknown): number {
+  return (state as { mail_depth?: number } | null)?.mail_depth ?? 1;
+}
+
+function next_mail_state(
+  location: { hash: string; state: unknown },
+  id: string,
+) {
+  const base = (location.state as Record<string, unknown> | null) ?? {};
+
+  if (!location.hash.startsWith("#")) return { ...base, mail_depth: 1 };
+
+  const depth = mail_history_depth(location.state);
+
+  return {
+    ...base,
+    mail_depth: location.hash === `#${id}` ? depth : depth + 1,
+  };
+}
+
 export function use_index_page_state() {
   const {
     instances: compose_instances,
@@ -347,13 +367,13 @@ export function use_index_page_state() {
       ?.idx;
 
     if (typeof history_index === "number" && history_index > 0) {
-      navigate(-1);
+      navigate(-Math.min(mail_history_depth(location.state), history_index));
 
       return;
     }
 
     navigate(`${location.pathname}${location.search}`, { replace: true });
-  }, [navigate, location.pathname, location.search]);
+  }, [navigate, location.pathname, location.search, location.state]);
 
   const open_compose = useCallback(
     (initial_to?: string) => {
@@ -610,6 +630,7 @@ export function use_index_page_state() {
       if (!is_mobile) {
         navigate(`${location.pathname}${location.search}#${id}`, {
           replace: true,
+          state: location.state,
         });
       }
     },
@@ -637,7 +658,8 @@ export function use_index_page_state() {
       }
       if (!is_mobile) {
         navigate(`${location.pathname}${location.search}#${id}`, {
-          replace: location.hash.startsWith("#"),
+          replace: location.hash === `#${id}`,
+          state: next_mail_state(location, id),
         });
       }
     },
@@ -695,13 +717,15 @@ export function use_index_page_state() {
         set_split_email_id(null);
         set_popup_email_id(id);
         navigate(`${location.pathname}${location.search}#${id}`, {
-          replace: location.hash.startsWith("#"),
+          replace: location.hash === `#${id}`,
+          state: next_mail_state(location, id),
         });
       } else {
         set_popup_email_id(null);
         set_split_email_id(id);
         navigate(`${location.pathname}${location.search}#${id}`, {
-          replace: location.hash.startsWith("#"),
+          replace: location.hash === `#${id}`,
+          state: next_mail_state(location, id),
         });
       }
     },
@@ -757,11 +781,11 @@ export function use_index_page_state() {
   }, [location.hash, is_mobile, use_popup_mode]);
 
   const close_desktop_email_view = useCallback(() => {
-    skipping_hash_effect.current = true;
     set_popup_email_id(null);
     set_split_email_id(null);
     set_preview_local_email(null);
     if (!is_mobile && location.hash.startsWith("#")) {
+      skipping_hash_effect.current = true;
       close_hash_entry();
     }
   }, [is_mobile, location.hash, close_hash_entry]);

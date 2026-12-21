@@ -18,8 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { is_tablet_layout } from "@/lib/tablet_layout";
 import { use_held_view } from "@/components/email/inbox/held_view_context";
+import { is_tablet_layout } from "@/lib/tablet_layout";
 import type { EditDraftData } from "@/components/compose/compose_manager";
 import type { SettingsSection } from "@/components/settings/settings_content";
 import type { FolderModalData } from "@/components/layout/sidebar/sidebar_folders";
@@ -43,12 +43,10 @@ import {
   startTransition,
 } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   MobileMenuButtonView,
   SidebarAsideView,
   SidebarCloseButton,
-  SidebarComposeButtonView,
   SidebarRailOpenButton,
   SidebarScrollAreaView,
   SidebarTopBarView,
@@ -69,7 +67,6 @@ import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_folders, partition_folders_by_parent } from "@/hooks/use_folders";
 import { use_tags } from "@/hooks/use_tags";
-import { use_should_reduce_motion } from "@/provider";
 import { SidebarNavSection } from "@/components/layout/sidebar/sidebar_nav_section";
 import { SidebarFolders } from "@/components/layout/sidebar/sidebar_folders";
 import { SidebarTags } from "@/components/layout/sidebar/sidebar_tags";
@@ -84,6 +81,7 @@ import { SidebarFrame } from "@/components/layout/sidebar/sidebar_frame";
 import { use_sidebar_aliases } from "@/hooks/use_sidebar_aliases";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_sidebar_show_all } from "@/components/layout/sidebar/use_sidebar_show_all";
+import { SidebarComposeButton } from "@/components/layout/sidebar/sidebar_compose_button";
 import { cache_sidebar_state } from "@/services/api/preferences";
 import { preload_compose_window } from "@/components/compose/compose_manager";
 import {
@@ -189,7 +187,6 @@ const sidebar_base = ({
       : null;
   const { user } = use_auth();
   const { t } = use_i18n();
-  const reduce_motion = use_should_reduce_motion();
   const { stats, has_initialized } = use_mail_stats();
   const spam_unread = use_spam_unread_count(stats.spam);
   const {
@@ -254,6 +251,26 @@ const sidebar_base = ({
     }
   }, [is_tablet, preferences.sidebar_minimized]);
 
+  useEffect(() => {
+    if (!force_expanded) return;
+
+    const close_temporary_sidebar = (event: Event) => {
+      event.preventDefault();
+      set_force_expanded(false);
+    };
+
+    window.addEventListener(
+      "astermail:sidebar-toggle",
+      close_temporary_sidebar,
+    );
+
+    return () =>
+      window.removeEventListener(
+        "astermail:sidebar-toggle",
+        close_temporary_sidebar,
+      );
+  }, [force_expanded]);
+
   const forced_collapse =
     is_tablet || ((preferences.sidebar_minimized ?? false) && !is_mobile);
   const is_collapsed = forced_collapse && !force_expanded;
@@ -316,7 +333,7 @@ const sidebar_base = ({
   const held_view = use_held_view();
   const effective_selected = is_search_active
     ? null
-    : (held_view?.split("|")[0] ?? selected_item);
+    : (held_view ?? get_initial_selected_item());
   const [indicator_style, set_indicator_style] = useState({});
   const [is_share_open, set_is_share_open] = useState(false);
   const [is_create_folder_open, set_is_create_folder_open] = useState(false);
@@ -965,9 +982,10 @@ const sidebar_base = ({
                   is_mobile || is_tablet
                     ? undefined
                     : () => {
+                        set_force_expanded(false);
                         update_preference(
                           "sidebar_minimized",
-                          !(preferences.sidebar_minimized ?? false),
+                          !is_collapsed,
                           true,
                         );
                       }
@@ -992,6 +1010,14 @@ const sidebar_base = ({
                 is_collapsed={is_collapsed}
                 is_compact={is_mobile || (forced_collapse && !is_collapsed)}
               >
+                {is_mobile && (
+                  <img
+                    alt="Aster"
+                    className="me-auto ms-1 h-[22px] w-auto select-none"
+                    draggable={false}
+                    src="/text_logo_56.webp"
+                  />
+                )}
                 {is_mobile && on_mobile_toggle && (
                   <SidebarCloseButton
                     label={t("common.close_menu")}
@@ -1015,7 +1041,7 @@ const sidebar_base = ({
                 onFocus={preload_compose_window}
                 onPointerEnter={preload_compose_window}
               >
-                <SidebarComposeButtonView
+                <SidebarComposeButton
                   is_collapsed={is_collapsed}
                   label={t("mail.compose")}
                   on_click={() => {
@@ -1121,40 +1147,22 @@ const sidebar_base = ({
 
   return (
     <>
-      {is_mobile ? (
-        <AnimatePresence>
-          {is_mobile_open && (
+      {is_mobile
+        ? is_mobile_open && (
             <>
-              <motion.div
-                animate={{ opacity: 1 }}
+              <div
                 className="fixed inset-0 aster_scrim z-40"
-                exit={{ opacity: 0 }}
-                initial={reduce_motion ? false : { opacity: 0 }}
-                transition={{ duration: reduce_motion ? 0 : 0.2 }}
                 onClick={on_mobile_toggle}
               />
-              <motion.div
-                animate={{ x: 0 }}
+              <div
                 className="fixed top-0 start-0 h-full z-50"
-                exit={{ x: -(window.innerWidth + 20) }}
-                initial={
-                  reduce_motion ? false : { x: -(window.innerWidth + 20) }
-                }
                 style={{ height: "100dvh" }}
-                transition={{
-                  type: "tween",
-                  duration: reduce_motion ? 0 : 0.25,
-                  ease: "easeOut",
-                }}
               >
                 {sidebar_content}
-              </motion.div>
+              </div>
             </>
-          )}
-        </AnimatePresence>
-      ) : (
-        sidebar_content
-      )}
+          )
+        : sidebar_content}
     </>
   );
 };

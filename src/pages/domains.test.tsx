@@ -231,7 +231,14 @@ describe("aster domains page", () => {
       "/domains/manage",
       "/domains/dns",
       "/domains/settings",
+      "/settings/appearance",
     ]);
+  });
+
+  it("returns to all settings from the domain workspace", async () => {
+    await render_with(["/domains/manage"]);
+    await act(async () => click("domain-nav-all-settings"));
+    expect(current_path).toBe("/settings/appearance");
   });
 
   it("searches for a domain from the top bar search", async () => {

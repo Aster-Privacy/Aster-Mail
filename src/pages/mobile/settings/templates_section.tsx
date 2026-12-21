@@ -22,11 +22,8 @@ import type { DecryptedTemplate } from "@/services/api/templates";
 
 import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  PlusIcon,
-  DocumentTextIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+import { PlusIcon, XMarkIcon } from "@heroicons/react/20/solid";
+import { DocumentTextIcon } from "@heroicons/react/24/solid";
 
 import { SettingsHeader } from "./shared";
 
@@ -227,6 +224,7 @@ export function TemplatesSection({
           >
             <span>{error}</span>
             <button
+              aria-label={t("common.dismiss")}
               className="ms-2 p-1"
               type="button"
               onClick={() => set_error(null)}
@@ -310,14 +308,8 @@ export function TemplatesSection({
                   {t("common.cancel")}
                 </button>
                 <motion.button
-                  className="flex-1 flex items-center justify-center rounded-xl py-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
+                  className="aster_btn_depth flex-1 flex items-center justify-center rounded-xl py-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
                   disabled={is_saving}
-                  style={{
-                    background:
-                      "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                    boxShadow:
-                      "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-                  }}
                   type="button"
                   onClick={handle_save}
                 >
@@ -338,13 +330,7 @@ export function TemplatesSection({
             >
               <div className="px-4 pt-3">
                 <motion.button
-                  className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)]"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                    boxShadow:
-                      "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-                  }}
+                  className="aster_btn_depth flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)]"
                   type="button"
                   onClick={open_create_form}
                 >

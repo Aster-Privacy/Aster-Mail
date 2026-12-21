@@ -21,7 +21,7 @@
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 
 import { useEffect, useRef, useState } from "react";
-import { AcademicCapIcon, NewspaperIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon, NewspaperIcon } from "@heroicons/react/24/solid";
 import { Island, Spinner } from "@aster/ui";
 
 import {

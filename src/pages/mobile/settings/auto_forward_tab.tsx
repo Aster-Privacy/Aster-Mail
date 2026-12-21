@@ -20,11 +20,11 @@
 //
 import { useState, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import {
-  PlusIcon,
   TrashIcon,
   ArrowTopRightOnSquareIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { use_i18n } from "@/lib/i18n/context";
@@ -351,13 +351,7 @@ export function AutoForwardTab() {
     <>
       <div className="px-4 pt-3">
         <button
-          className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)]"
-          style={{
-            background:
-              "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-            boxShadow:
-              "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-          }}
+          className="aster_btn_depth flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)]"
           type="button"
           onClick={() => {
             set_editing_rule(null);
@@ -513,6 +507,7 @@ export function AutoForwardTab() {
                   {rule.is_enabled ? t("common.disable") : t("common.enable")}
                 </button>
                 <button
+                  aria-label={t("common.delete")}
                   className="rounded-xl px-3 py-2 text-[13px] font-medium text-[var(--mobile-danger)] bg-[var(--mobile-bg-card-hover)] disabled:opacity-50"
                   disabled={is_deleting_rule}
                   type="button"

@@ -20,7 +20,8 @@
 //
 import * as React from "react";
 import { useContext } from "react";
-import { ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { cn } from "@/lib/utils";
 import { use_i18n } from "@/lib/i18n/context";
@@ -33,8 +34,7 @@ export function use_chip_layout(): ChipLayout {
   return useContext(ChipLayoutContext);
 }
 
-export const ADD_ROW_SLOT_CLASS =
-  "p-1.5 border-t border-[var(--aster-floating-divider,var(--border-secondary))] first:border-t-0";
+export const ADD_ROW_SLOT_CLASS = "pt-1";
 
 export const ADD_ROW_TRIGGER_CLASS = cn(
   "flex h-9 w-full items-center gap-2 px-1.5 text-start text-[13px] font-medium",

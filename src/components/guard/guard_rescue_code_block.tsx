@@ -22,7 +22,7 @@ import { Checkbox } from "@aster/ui";
 import {
   ArrowDownTrayIcon,
   DocumentDuplicateIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { show_toast } from "@/components/toast/simple_toast";
 import { Button } from "@/components/ui/button";
@@ -132,10 +132,7 @@ ${t("guard.setup_rescue_one_code")}
             variant="ghost"
             onClick={() => void copy_code()}
           >
-            <DocumentDuplicateIcon
-              aria-hidden
-              className="h-4 w-4"
-            />
+            <DocumentDuplicateIcon aria-hidden className="h-4 w-4" />
             {t("common.copy")}
           </Button>
           <Button
@@ -178,8 +175,7 @@ ${t("guard.setup_rescue_one_code")}
           length={RESCUE_GROUP_SIZE}
           sanitize={clean_group}
           status={
-            typed_group.length === RESCUE_GROUP_SIZE &&
-            !group_matches
+            typed_group.length === RESCUE_GROUP_SIZE && !group_matches
               ? "error"
               : "default"
           }

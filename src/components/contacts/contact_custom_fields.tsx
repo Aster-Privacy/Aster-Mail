@@ -26,13 +26,9 @@ import type {
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  PlusIcon,
-  TrashIcon,
-  XMarkIcon,
-  PencilIcon,
-  CheckIcon,
-} from "@heroicons/react/24/outline";
+import { TrashIcon, PencilIcon } from "@heroicons/react/24/solid";
+import { PlusIcon, CheckIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { use_should_reduce_motion } from "@/provider";
@@ -408,7 +404,7 @@ export function ContactCustomFields({
                   </span>
                   <div className="flex-1" />
                   <Button
-                    className="p-1 h-auto opacity-0 group-hover:opacity-100 transition-opacity text-danger hover:bg-danger/10"
+                    className="p-1 h-auto opacity-0 group-hover:opacity-100 transition-opacity text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
                     disabled={disabled || is_deleting}
                     size="md"
                     variant="ghost"

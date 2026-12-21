@@ -474,7 +474,7 @@ export function BulkUnsubscribeDialog({
                     <Button
                       className="whitespace-nowrap max-sm:flex-1"
                       disabled={is_marking}
-                      variant="primary"
+                      variant="depth"
                       onClick={() => void handle_mark_done()}
                     >
                       {t("settings.bulk_unsubscribe_mark_done")}
@@ -485,7 +485,7 @@ export function BulkUnsubscribeDialog({
                     ref={open_button_ref}
                     className="whitespace-nowrap max-sm:flex-1"
                     disabled={!current_url}
-                    variant="primary"
+                    variant="depth"
                     onClick={handle_open_page}
                   >
                     {t("mail.open_page")}
@@ -497,7 +497,7 @@ export function BulkUnsubscribeDialog({
             {phase === "summary" && (
               <Button
                 className="whitespace-nowrap max-sm:flex-1"
-                variant="primary"
+                variant="depth"
                 onClick={finish}
               >
                 {t("common.done")}

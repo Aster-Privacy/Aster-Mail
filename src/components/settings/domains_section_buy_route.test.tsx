@@ -26,6 +26,7 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import { DomainsSection } from "./domains_section";
 
 import { list_domain_orders } from "@/services/api/domains";
+import { get_upgrade_snapshot } from "@/stores/upgrade_store";
 
 const { show_create_alias_spy, open_add_domain_spy, limits } = vi.hoisted(
   () => ({
@@ -227,7 +228,7 @@ describe("domains section buy domain route", () => {
     ).toBeNull();
   });
 
-  it("explains a full plan in the page instead of a dialog", async () => {
+  it("opens the upgrade popup when the plan is full", async () => {
     limits.max_domains = 1;
     limits.domains = [
       {
@@ -247,8 +248,9 @@ describe("domains section buy domain route", () => {
 
     expect(open_add_domain_spy).not.toHaveBeenCalled();
     expect(
-      container.querySelector('[data-testid="domain-limit-notice"]')
-        ?.textContent,
-    ).toContain("settings.domain_limit_all_used");
+      container.querySelector('[data-testid="domain-limit-notice"]'),
+    ).toBeNull();
+    expect(get_upgrade_snapshot().is_open).toBe(true);
+    expect(get_upgrade_snapshot().limit_key).toBe("max_custom_domains");
   });
 });

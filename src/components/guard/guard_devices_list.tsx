@@ -22,7 +22,7 @@ import type { GuardStatus } from "@/services/api/guard";
 import type { GuardDevice } from "@/services/guard/guard_device";
 
 import { useState } from "react";
-import { FingerPrintIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { FingerPrintIcon, TrashIcon } from "@heroicons/react/24/solid";
 import { Badge, Island, IslandRow, IslandSection } from "@aster/ui";
 
 import { GuardDeviceIcon } from "@/components/guard/guard_visuals";
@@ -134,7 +134,7 @@ export function GuardDevicesList({
               can_act ? (
                 <button
                   aria-label={t("guard.devices_remove")}
-                  className="w-8 h-8 rounded-[var(--aster-radius-control)] flex items-center justify-center text-txt-muted hover:text-red-500 hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] transition-colors disabled:opacity-50"
                   data-testid={`guard_device_remove_${item.id}`}
                   disabled={busy_id !== null}
                   type="button"

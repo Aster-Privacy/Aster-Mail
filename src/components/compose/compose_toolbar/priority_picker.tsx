@@ -22,7 +22,8 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import type { ComposeToolbarState } from "@/components/compose/compose_shared";
 import type { MailPriority } from "@/services/mail_priority";
 
-import { CheckIcon, FlagIcon } from "@heroicons/react/24/outline";
+import { FlagIcon } from "@heroicons/react/20/solid";
+import { CheckIcon } from "@heroicons/react/16/solid";
 
 import {
   DropdownMenu,
@@ -59,7 +60,7 @@ export function PriorityPicker({ compose }: { compose: ComposeToolbarState }) {
           type="button"
           onMouseDown={(e) => e.preventDefault()}
         >
-          <FlagIcon className="w-4 h-4" />
+          <FlagIcon className="w-5 h-5" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top">

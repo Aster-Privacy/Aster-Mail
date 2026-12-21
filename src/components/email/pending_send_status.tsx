@@ -24,7 +24,7 @@ import {
   ArrowUpCircleIcon,
   ExclamationCircleIcon,
   SignalSlashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 

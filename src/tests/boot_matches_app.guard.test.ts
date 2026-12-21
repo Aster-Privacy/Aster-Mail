@@ -101,9 +101,9 @@ describe("boot screen legal links match the app footer", () => {
     const legal = declarations(block_in(head_css, ".boot_legal"));
 
     expect(shell.querySelector(".boot_apps")).toBeNull();
-    expect(legal["grid-template-columns"]).toBe(
-      "minmax(0, 1fr) auto minmax(0, 1fr)",
-    );
+    expect(legal.display).toBe("flex");
+    expect(legal["justify-content"]).toBe("center");
+    expect(legal["grid-template-columns"]).toBeUndefined();
     expect(legal["font-size"]).toBe("12px");
     expect(legal["line-height"]).toBe("20px");
     expect(legal.gap).toBe("8px");

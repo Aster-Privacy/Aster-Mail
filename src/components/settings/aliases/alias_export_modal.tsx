@@ -18,19 +18,20 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import type { ReactNode } from "react";
 import type { DecryptedDomainAddress } from "@/services/api/domains";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AtSymbolIcon,
-  ChevronDownIcon,
   DocumentTextIcon,
   ExclamationTriangleIcon,
   FolderIcon,
   GlobeAltIcon,
   SparklesIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 import { Button, Checkbox, Island, IslandRow, Radio } from "@aster/ui";
 
 import {
@@ -490,9 +491,11 @@ export function AliasExportModal({
               >
                 <IslandRow
                   description={
-                    is_pending
-                      ? t("common.loading")
-                      : t("settings.alias_export_source_count", { count })
+                    is_pending ? (
+                      <SectionSpinner className="w-auto justify-start py-0" />
+                    ) : (
+                      t("settings.alias_export_source_count", { count })
+                    )
                   }
                   disabled={disabled}
                   icon={<Icon />}

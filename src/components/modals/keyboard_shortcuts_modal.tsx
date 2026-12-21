@@ -22,7 +22,7 @@ import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Switch } from "@aster/ui";
 
 import {
@@ -314,7 +314,7 @@ export function KeyboardShortcutsModal({
               <div className="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-2">
                 {shortcut_sections.map((section) => (
                   <section key={section.title}>
-                    <h3 className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wider text-txt-muted">
+                    <h3 className="mb-2 px-1 text-[12px] font-semibold text-txt-muted">
                       {section.title}
                     </h3>
                     <div className="overflow-hidden rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)]">

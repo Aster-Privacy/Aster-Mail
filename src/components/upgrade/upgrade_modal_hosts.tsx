@@ -22,6 +22,12 @@ import type { ReactNode } from "react";
 
 import { Suspense, useEffect, useState } from "react";
 
+import {
+  is_new_domain_check_pending,
+  should_announce_new_domain,
+  was_new_domain_announced,
+} from "@/components/announcements/new_domain_state";
+import { use_new_domain_status } from "@/components/announcements/use_new_domain_status";
 import { use_auth } from "@/contexts/auth_context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { ignore_error } from "@/lib/ignore_error";
@@ -131,10 +137,18 @@ export function SpecialOfferModalHost() {
   );
 }
 
-export function OfferModalHost() {
-  const { is_authenticated } = use_auth();
+const NewDomainModal = lazy_with_retry(() =>
+  import("@/components/announcements/new_domain_modal").then((m) => ({
+    default: m.NewDomainModal,
+  })),
+);
+
+export function NewDomainModalHost() {
+  const { is_authenticated, user } = use_auth();
   const { status, is_loaded } = use_special_offer_status();
   const { plan_code } = use_plan_limits();
+  const user_id = is_authenticated ? (user?.id ?? null) : null;
+  const new_domain_status = use_new_domain_status(user_id);
   const special_offer_showing = special_offer_can_auto_show({
     status,
     is_loaded,
@@ -144,7 +158,38 @@ export function OfferModalHost() {
   return (
     <MountOnceNeeded
       is_needed={
-        is_authenticated && plan_code === "free" && !special_offer_showing
+        is_authenticated &&
+        !!plan_code &&
+        !special_offer_showing &&
+        should_announce_new_domain(user_id, new_domain_status)
+      }
+    >
+      <NewDomainModal />
+    </MountOnceNeeded>
+  );
+}
+
+export function OfferModalHost() {
+  const { is_authenticated, user } = use_auth();
+  const { status, is_loaded } = use_special_offer_status();
+  const { plan_code } = use_plan_limits();
+  const user_id = is_authenticated ? (user?.id ?? null) : null;
+  const new_domain_status = use_new_domain_status(user_id);
+  const special_offer_showing = special_offer_can_auto_show({
+    status,
+    is_loaded,
+    plan_code,
+  });
+
+  return (
+    <MountOnceNeeded
+      is_needed={
+        is_authenticated &&
+        plan_code === "free" &&
+        !special_offer_showing &&
+        !was_new_domain_announced() &&
+        !is_new_domain_check_pending(user_id, new_domain_status) &&
+        !should_announce_new_domain(user_id, new_domain_status)
       }
     >
       <OfferModal />

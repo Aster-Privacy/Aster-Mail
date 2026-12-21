@@ -18,12 +18,13 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { InfoPopover } from "@/components/ui/info_popover";
 import { useState, useEffect, useCallback } from "react";
 import {
   LifebuoyIcon,
-  CheckCircleIcon,
   ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+  CheckCircleIcon,
+} from "@heroicons/react/24/solid";
 import { Badge, Button, Island, IslandRow, IslandSection } from "@aster/ui";
 
 import { RecoverDataModal } from "@/components/common/recover_data_modal";
@@ -183,6 +184,11 @@ export function AccountRecoverySection({
             >
               <CheckCircleIcon className="w-3.5 h-3.5 flex-shrink-0" />
               {t("settings.recovery_status_protected")}
+              <InfoPopover
+                description={t("settings.recovery_status_protected_desc")}
+                learn_more_url="https://astermail.org/help"
+                title={t("settings.recovery_status_protected")}
+              />
             </span>
           ) : undefined
         }

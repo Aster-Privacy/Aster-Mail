@@ -117,7 +117,6 @@ export function use_contacts_state() {
     group_filter,
     handle_set_group_filter,
     copied_field,
-    set_copied_field,
     view_mode,
     set_view_mode,
     focused_index,
@@ -129,7 +128,6 @@ export function use_contacts_state() {
     set_is_import_modal_open,
     show_history,
     set_show_history,
-    copy_timeout_ref,
     search_input_ref,
     list_container_ref,
     contact_refs,
@@ -667,6 +665,10 @@ export function use_contacts_state() {
     }
   }, [filtered_contacts, selected_ids]);
 
+  const handle_clear_selection = useCallback(() => {
+    set_selected_ids(new Set());
+  }, [set_selected_ids]);
+
   const handle_delete_selected = useCallback(() => {
     if (selected_ids.size === 0) return;
     set_is_bulk_deleting(true);
@@ -1108,7 +1110,13 @@ export function use_contacts_state() {
         return false;
       }
     },
-    [contacts, refresh_group_memberships, set_contacts, set_selected_contact, t],
+    [
+      contacts,
+      refresh_group_memberships,
+      set_contacts,
+      set_selected_contact,
+      t,
+    ],
   );
 
   const handle_set_group_membership = useCallback(
@@ -1199,28 +1207,16 @@ export function use_contacts_state() {
     if (emails.length > 0) {
       copy_text_or_throw(emails.join(", "))
         .then(() => {
-          set_copied_field("bulk-emails");
-          if (copy_timeout_ref.current) {
-            clearTimeout(copy_timeout_ref.current);
-          }
-          copy_timeout_ref.current = setTimeout(() => {
-            set_copied_field(null);
-          }, 2000);
+          show_toast(t("common.copied"), "success");
         })
         .catch(() => show_toast(t("common.failed_to_copy"), "error"));
     }
   }, [contacts, selected_ids, t]);
 
-  const handle_copy = useCallback(async (text: string, field: string) => {
+  const handle_copy = useCallback(async (text: string) => {
     try {
       await copy_text_or_throw(text);
-      set_copied_field(field);
-      if (copy_timeout_ref.current) {
-        clearTimeout(copy_timeout_ref.current);
-      }
-      copy_timeout_ref.current = setTimeout(() => {
-        set_copied_field(null);
-      }, 2000);
+      show_toast(t("common.copied"), "success");
 
       return true;
     } catch {
@@ -1298,6 +1294,7 @@ export function use_contacts_state() {
     handle_compose_email,
     handle_toggle_select,
     handle_toggle_select_all,
+    handle_clear_selection,
     handle_delete_selected,
     handle_confirm_bulk_delete,
     handle_compose_to_selected,
