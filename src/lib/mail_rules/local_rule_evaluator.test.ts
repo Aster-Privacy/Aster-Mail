@@ -316,3 +316,58 @@ describe("attachment name rules", () => {
     expect(evaluate_rule_locally(contract_note_rule, input)).toBe(false);
   });
 });
+
+describe("html-only body rules", () => {
+  const html_envelope = {
+    body_text: null,
+    body_html:
+      '<html><body><div class="note"><p>Quarterly invoice #42 - test message</p></div></body></html>',
+  };
+
+  function body_rule(operator: string, value = "") {
+    return {
+      match_mode: "all" as const,
+      conditions: [{ type: "body", operator, value }] as LeafCondition[],
+    };
+  }
+
+  function matches(
+    operator: string,
+    value: string,
+    envelope: Record<string, unknown> = html_envelope,
+  ) {
+    return evaluate_rule_locally(
+      body_rule(operator, value),
+      input_from("sender@example.org", envelope),
+    );
+  }
+
+  it("matches a word from the visible text", () => {
+    expect(matches("contains", "invoice")).toBe(true);
+  });
+
+  it("does not match does_not_contain for a visible word", () => {
+    expect(matches("does_not_contain", "invoice")).toBe(false);
+  });
+
+  it("does not treat a non-empty html body as empty", () => {
+    expect(matches("is_empty", "")).toBe(false);
+  });
+
+  it("ignores words that only appear in the markup", () => {
+    expect(matches("contains", "div")).toBe(false);
+    expect(matches("contains", "class")).toBe(false);
+    expect(matches("does_not_contain", "div")).toBe(true);
+  });
+
+  it("keeps using the plain text body when there is one", () => {
+    const envelope = {
+      body_text: "Plain receipt",
+      body_html: "<p>Quarterly invoice</p>",
+    };
+
+    expect(matches("contains", "receipt", envelope)).toBe(true);
+    expect(matches("contains", "invoice", envelope)).toBe(false);
+    expect(matches("is_empty", "", { body_text: null })).toBe(true);
+  });
+});
