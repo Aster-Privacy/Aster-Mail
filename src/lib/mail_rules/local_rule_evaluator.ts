@@ -40,6 +40,8 @@ import {
   rule_regex_matches,
 } from "@/lib/mail_rules/rule_regex";
 import { SOURCE_ASTER_VALUE } from "@/services/external_sources";
+import { strip_html_tags } from "@/lib/html_sanitizer";
+import { parse_ratchet_envelope } from "@/services/crypto/ratchet_types";
 
 const SECONDS_PER_DAY = 86_400;
 
@@ -475,6 +477,15 @@ function envelope_string(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
+function envelope_html_text(envelope: Record<string, unknown>): string {
+  const html =
+    envelope_string(envelope.body_html) || envelope_string(envelope.html_body);
+
+  return html && parse_ratchet_envelope(html) === null
+    ? strip_html_tags(html)
+    : "";
+}
+
 function recipient_addresses(value: unknown): string[] {
   const list = Array.isArray(value) ? value : value ? [value] : [];
 
@@ -619,7 +630,8 @@ export function local_input_from_envelope(
     subject: envelope_string(envelope.subject),
     body_text:
       envelope_string(envelope.body_text) ||
-      envelope_string(envelope.text_body),
+      envelope_string(envelope.text_body) ||
+      envelope_html_text(envelope),
     headers,
     has_attachment,
     attachment_names: attachments.names,
