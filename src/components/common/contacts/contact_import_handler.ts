@@ -20,6 +20,7 @@
 //
 import type { DecryptedContact, ContactFormData } from "@/types/contacts";
 
+import { auto_map_csv_headers, parse_csv } from "@/services/api/contact_sync";
 import { parse_csv_records } from "@/utils/contact_utils";
 import { create_contact_encrypted } from "@/services/api/contacts";
 
@@ -39,78 +40,7 @@ export function parse_csv_contacts(text: string): {
     return { contacts: [], error: "csv_too_large" };
   }
 
-  const headers = records[0].map((h) => h.toLowerCase().trim());
-  const first_name_idx = headers.findIndex(
-    (h) => h.includes("first") && h.includes("name"),
-  );
-  const last_name_idx = headers.findIndex(
-    (h) => h.includes("last") && h.includes("name"),
-  );
-  const name_idx = headers.findIndex((h) => h === "name" || h === "full name");
-  const email_idx = headers.findIndex(
-    (h) => h.includes("email") || h.includes("e-mail"),
-  );
-  const phone_idx = headers.findIndex(
-    (h) => h.includes("phone") || h.includes("mobile") || h.includes("cell"),
-  );
-  const company_idx = headers.findIndex(
-    (h) =>
-      h.includes("company") || h.includes("organization") || h.includes("org"),
-  );
-  const job_idx = headers.findIndex(
-    (h) => h.includes("job") || h.includes("title") || h.includes("position"),
-  );
-  const birthday_idx = headers.findIndex(
-    (h) => h.includes("birthday") || h.includes("birth"),
-  );
-  const notes_idx = headers.findIndex((h) => h.includes("note"));
-
-  const contacts: ContactFormData[] = [];
-
-  for (let i = 1; i < records.length; i++) {
-    const values = records[i];
-
-    if (values.every((v) => !v)) continue;
-
-    let first_name = "";
-    let last_name = "";
-
-    if (first_name_idx >= 0) {
-      first_name = values[first_name_idx] || "";
-    }
-    if (last_name_idx >= 0) {
-      last_name = values[last_name_idx] || "";
-    }
-    if (!first_name && !last_name && name_idx >= 0) {
-      const full_name = values[name_idx] || "";
-      const parts = full_name.split(" ");
-
-      first_name = parts[0] || "";
-      last_name = parts.slice(1).join(" ");
-    }
-
-    if (!first_name && !last_name) continue;
-
-    const email = email_idx >= 0 ? values[email_idx] : "";
-    const emails = email
-      ? email
-          .split(";")
-          .map((e) => e.trim())
-          .filter(Boolean)
-      : [];
-
-    contacts.push({
-      first_name,
-      last_name,
-      emails,
-      phone: phone_idx >= 0 ? values[phone_idx] : undefined,
-      company: company_idx >= 0 ? values[company_idx] : undefined,
-      job_title: job_idx >= 0 ? values[job_idx] : undefined,
-      birthday: birthday_idx >= 0 ? values[birthday_idx] : undefined,
-      notes: notes_idx >= 0 ? values[notes_idx] : undefined,
-      is_favorite: false,
-    });
-  }
+  const contacts = parse_csv(text, auto_map_csv_headers(records[0]));
 
   if (contacts.length === 0) {
     return { contacts: [], error: "no_valid_contacts" };

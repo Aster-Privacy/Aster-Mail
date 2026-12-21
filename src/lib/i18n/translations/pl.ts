@@ -1224,6 +1224,9 @@ export const pl = {
     folder_label: "Folder",
     please_enter_valid_url:
       "To nie jest prawidłowy adres internetowy. Wpisz pełny link, na przykład https://example.com.",
+    contact_import_hint: "Wystarczy nazwa firmy lub numer telefonu. Przed importem możesz sprawdzić każdy kontakt.",
+    contact_import_auto: "Automatycznie",
+    contact_import_skips: "Pominięte wpisy bez rozpoznanych danych: {{count}}. Sprawdź pola lub dodaj nazwę firmy albo numer telefonu.",
     csv_file_empty: "Ten plik CSV nie ma żadnych wierszy. Spróbuj z innym plikiem.",
     label_name_cannot_be_empty:
       "Wpisz nazwę tej etykiety.",

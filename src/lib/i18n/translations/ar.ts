@@ -1171,6 +1171,9 @@ export const ar = {
     folder_label: "مجلد",
     please_enter_valid_url:
       "هذا ليس عنوان ويب صالحًا. أدخل رابطًا كاملًا مثل https://example.com.",
+    contact_import_hint: "يكفي اسم الشركة أو رقم الهاتف. يمكنك مراجعة كل جهة اتصال قبل الاستيراد.",
+    contact_import_auto: "تلقائي",
+    contact_import_skips: "عدد السجلات التي تم تخطيها لعدم التعرف على البيانات: {{count}}. تحقق من الحقول أو أضف اسم شركة أو رقم هاتف.",
     csv_file_empty:
       "لا يحتوي ملف CSV هذا على أي صفوف. جرّب ملفًا آخر.",
     label_name_cannot_be_empty: "أدخل اسمًا لهذه التسمية.",

@@ -2400,6 +2400,9 @@ export interface CommonTranslations {
   operation: string;
   folder_label: string;
   please_enter_valid_url: string;
+  contact_import_hint: string;
+  contact_import_auto: string;
+  contact_import_skips: string;
   csv_file_empty: string;
   label_name_cannot_be_empty: string;
   folder_name_cannot_be_empty: string;

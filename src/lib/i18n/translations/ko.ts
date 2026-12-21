@@ -1242,6 +1242,9 @@ export const ko = {
     folder_label: "폴더",
     please_enter_valid_url:
       "유효한 웹 주소가 아닙니다. https://example.com과 같은 전체 링크를 입력하세요.",
+    contact_import_hint: "회사 이름이나 전화번호만 있어도 됩니다. 가져오기 전에 각 연락처를 확인할 수 있습니다.",
+    contact_import_auto: "자동",
+    contact_import_skips: "인식할 수 있는 정보가 없어 {{count}}개를 건너뛰었습니다. 다음 항목의 필드를 확인하거나 회사 이름 또는 전화번호를 추가하세요.",
     csv_file_empty: "이 CSV에는 행이 없습니다. 다른 파일을 사용해 보세요.",
     label_name_cannot_be_empty: "이 라벨의 이름을 입력하세요.",
     folder_name_cannot_be_empty: "이 폴더의 이름을 입력하세요.",

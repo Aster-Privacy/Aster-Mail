@@ -3625,30 +3625,11 @@ html:not([data-input-modality="keyboard"])
 }
 
 .contact_import_row[data-selected="true"] {
-  background-color: color-mix(
-    in srgb,
-    var(--accent-color) 92%,
-    var(--modal-bg)
-  );
-  color: var(--accent-fg, #ffffff);
-}
-
-.contact_import_row[data-selected="true"] .contact_import_row_sub {
-  color: color-mix(in srgb, var(--accent-fg, #ffffff) 85%, transparent);
-}
-
-.contact_import_row[data-selected="true"] .contact_import_row_meta {
-  color: color-mix(in srgb, var(--accent-fg, #ffffff) 75%, transparent);
+  background-color: color-mix(in srgb, var(--accent-color) 8%, var(--modal-bg));
 }
 
 .contact_import_row[data-selected="true"]:hover {
-  background-color: var(--accent-color);
-}
-
-.contact_import_row[data-selected="true"] .quick_contacts_select_box {
-  border-color: var(--accent-fg, #ffffff);
-  background-color: var(--accent-fg, #ffffff);
-  color: var(--accent-color);
+  background-color: color-mix(in srgb, var(--accent-color) 15%, var(--modal-bg));
 }
 
 .contact_import_list {

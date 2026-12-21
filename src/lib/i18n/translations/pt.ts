@@ -1095,6 +1095,9 @@ export const pt = {
     folder_label: "Pasta",
     please_enter_valid_url:
       "Este endereço web não é válido. Introduza uma ligação completa como https://example.com.",
+    contact_import_hint: "Basta um nome de empresa ou um número de telefone. Pode rever cada contacto antes de importar.",
+    contact_import_auto: "Automático",
+    contact_import_skips: "Registos ignorados sem dados reconhecidos: {{count}}. Verifique os campos ou adicione uma empresa ou telefone.",
     csv_file_empty: "Este CSV não tem linhas. Experimente outro ficheiro.",
     label_name_cannot_be_empty:
       "Introduza um nome para esta etiqueta.",

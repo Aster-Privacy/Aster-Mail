@@ -1243,6 +1243,9 @@ export const en: Translations = {
     folder_label: "Folder",
     please_enter_valid_url:
       "This isn't a valid web address. Enter a full link like https://example.com.",
+    contact_import_hint: "A company name or phone number is enough. You can review each contact before importing.",
+    contact_import_auto: "Automatic",
+    contact_import_skips: "Skipped entries ({{count}}) had no recognized fields. Check the mapping or add a company name or phone number.",
     csv_file_empty: "This CSV has no rows. Try a different file.",
     label_name_cannot_be_empty: "Enter a name for this label.",
     folder_name_cannot_be_empty: "Enter a name for this folder.",

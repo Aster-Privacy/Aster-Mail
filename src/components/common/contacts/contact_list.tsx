@@ -983,7 +983,10 @@ export function ContactList({
             />
           ) : (
             visible_contacts.map((contact) => {
-              const name = `${contact.first_name} ${contact.last_name}`.trim();
+              const name =
+                `${contact.first_name} ${contact.last_name}`.trim() ||
+                contact.company ||
+                contact.nickname;
               const primary_email = contact.emails[0];
               const is_active = selected_contact?.id === contact.id;
               const is_selected = selected_ids.has(contact.id);
@@ -1063,7 +1066,7 @@ export function ContactList({
                     avatar_url={contact.avatar_url}
                     className="flex-shrink-0"
                     email={primary_email}
-                    name={`${contact.first_name || ""} ${contact.last_name || ""}`.trim()}
+                    name={name || contact.phone || ""}
                     show_stored_photo
                     size_px={avatar_px}
                   />
@@ -1094,7 +1097,9 @@ export function ContactList({
                     ) : (
                       <div className="flex items-center gap-1.5 min-w-0">
                         <p className="contact_row_name text-[14px] font-medium truncate text-txt-primary">
-                          {primary_email || t("common.unnamed")}
+                          {primary_email ||
+                            contact.phone ||
+                            t("common.unnamed")}
                         </p>
                         <GroupDots
                           groups={member_groups}

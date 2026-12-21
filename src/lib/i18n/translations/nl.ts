@@ -1191,6 +1191,9 @@ export const nl = {
     folder_label: "Map",
     please_enter_valid_url:
       "Dit is geen geldig webadres. Voer een volledige link in zoals https://example.com.",
+    contact_import_hint: "Een bedrijfsnaam of telefoonnummer is genoeg. Je kunt elk contact voor het importeren controleren.",
+    contact_import_auto: "Automatisch",
+    contact_import_skips: "Overgeslagen zonder herkenbare gegevens: {{count}}. Controleer de velden of voeg een bedrijfsnaam of telefoonnummer toe.",
     csv_file_empty:
       "Deze CSV bevat geen rijen. Probeer een ander bestand.",
     label_name_cannot_be_empty:

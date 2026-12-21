@@ -59,6 +59,7 @@ import {
   parse_vcard,
   parse_csv,
   auto_map_csv_headers,
+  describe_csv_column,
 } from "@/services/api/contact_sync";
 import { list_contact_groups } from "@/services/api/contacts";
 import {
@@ -68,18 +69,15 @@ import {
 import { parse_csv_records } from "@/utils/contact_utils";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { prepare_imported_avatar } from "@/utils/contact_avatar_image";
-import { contacts_changed_by_import } from "@/components/contacts/contact_import_result";
+import {
+  contacts_changed_by_import,
+  import_preview_details,
+} from "@/components/contacts/contact_import_result";
 
 const PREVIEW_PAGE_SIZE = 60;
 const IMPORT_BATCH_SIZE = 25;
 const NO_GROUP_VALUE = "__none__";
 const IMPORT_RETRY_LIMIT = 2;
-
-function preview_name_of(contact: ContactFormData): string {
-  const full = `${contact.first_name} ${contact.last_name}`.trim();
-
-  return full || contact.emails[0] || "";
-}
 
 interface ContactImportModalProps {
   on_close: () => void;
@@ -134,6 +132,8 @@ export function ContactImportModal({
   const [parsed_contacts, set_parsed_contacts] = useState<ContactFormData[]>(
     [],
   );
+  const [skipped_records, set_skipped_records] = useState<number[]>([]);
+  const [samples, set_samples] = useState<string[]>([]);
   const [csv_headers, set_csv_headers] = useState<string[]>([]);
   const [csv_mapping, set_csv_mapping] = useState<
     Record<string, CsvFieldTarget | null>
@@ -160,6 +160,17 @@ export function ContactImportModal({
   const dialog_ref = useRef<HTMLDivElement>(null);
   const title_id = useId();
 
+  const show_preview = useCallback(
+    (contacts: ContactFormData[], skipped: number[]) => {
+      set_preview_query("");
+      set_excluded_rows(new Set());
+      set_skipped_records(skipped);
+      set_parsed_contacts(contacts);
+      set_step("preview");
+    },
+    [],
+  );
+
   const handle_file = useCallback(
     async (file: File) => {
       set_error(null);
@@ -176,18 +187,25 @@ export function ContactImportModal({
 
         if (is_vcard) {
           set_file_type("vcard");
-          const contacts = parse_vcard(content);
+          const skipped: number[] = [];
+          const contacts = parse_vcard(content, (record) =>
+            skipped.push(record),
+          );
 
-          set_parsed_contacts(contacts);
-          set_step("preview");
+          show_preview(contacts, skipped);
         } else {
           set_file_type("csv");
           const records = parse_csv_records(content);
 
-          if (records.length > 0) {
+          if (records.length > 1) {
             const headers = records[0];
 
             set_csv_headers(headers);
+            const examples = records.slice(1, 51);
+
+            set_samples(
+              headers.map((_, i) => examples.find((row) => row[i])?.[i] ?? ""),
+            );
 
             set_csv_mapping(auto_map_csv_headers(headers));
             set_step("mapping");
@@ -203,7 +221,7 @@ export function ContactImportModal({
         input_ref.current.value = "";
       }
     },
-    [t],
+    [t, show_preview],
   );
 
   const handle_file_select = useCallback(
@@ -242,11 +260,13 @@ export function ContactImportModal({
   }, []);
 
   const handle_apply_csv_mapping = useCallback(() => {
-    const contacts = parse_csv(raw_content, csv_mapping);
+    const skipped: number[] = [];
+    const contacts = parse_csv(raw_content, csv_mapping, (record) =>
+      skipped.push(record),
+    );
 
-    set_parsed_contacts(contacts);
-    set_step("preview");
-  }, [raw_content, csv_mapping]);
+    show_preview(contacts, skipped);
+  }, [raw_content, csv_mapping, show_preview]);
 
   const selected_contacts = useMemo(
     () => parsed_contacts.filter((_, index) => !excluded_rows.has(index)),
@@ -260,12 +280,7 @@ export function ContactImportModal({
     if (!needle) return rows;
 
     return rows.filter(({ contact }) =>
-      [
-        preview_name_of(contact),
-        contact.emails.join(" "),
-        contact.company ?? "",
-        contact.phone ?? "",
-      ]
+      [...Object.values(import_preview_details(contact)), contact.nickname]
         .join(" ")
         .toLowerCase()
         .includes(needle),
@@ -332,7 +347,7 @@ export function ContactImportModal({
       const total = payload.length;
       let imported = 0;
       let updated = 0;
-      let skipped = 0;
+      let skipped = skipped_records.length;
       let failed = 0;
       let last_error: string | null = null;
 
@@ -396,7 +411,7 @@ export function ContactImportModal({
       set_is_importing(false);
       set_import_progress(null);
     }
-  }, [selected_contacts, target_group, t]);
+  }, [selected_contacts, target_group, t, skipped_records]);
 
   const handle_done = useCallback(() => {
     on_import_complete(contacts_changed_by_import(import_result));
@@ -492,6 +507,7 @@ export function ContactImportModal({
             {t("common.import_contacts")}
           </h2>
           <button
+            aria-label={t("common.close")}
             className="p-1 rounded-xl transition-colors hover:bg-[var(--aster-floating-hover)] disabled:opacity-40 disabled:cursor-not-allowed"
             disabled={is_importing}
             type="button"
@@ -506,11 +522,12 @@ export function ContactImportModal({
           style={{ backgroundColor: "var(--border-secondary)" }}
         />
 
-        <div className="flex min-h-0 flex-1 flex-col px-6 pb-6 pt-4">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 sm:px-6 pb-6 pt-4">
           {step === "select" && (
             <div className="space-y-4">
               <p className="text-sm text-txt-muted">
-                {t("common.import_choose_file_desc")}
+                {t("common.import_choose_file_desc")}{" "}
+                {t("common.contact_import_hint")}
               </p>
 
               <button
@@ -545,40 +562,64 @@ export function ContactImportModal({
           )}
 
           {step === "mapping" && (
-            <div className="space-y-4">
-              <p className="text-sm text-txt-muted">
+            <div className="flex min-h-0 flex-col gap-4">
+              <p className="text-sm text-txt-secondary">
                 {t("common.map_csv_columns")}
               </p>
 
-              <div className="space-y-2 max-h-64 overflow-y-auto">
-                {csv_headers.map((header, header_index) => (
-                  <div
-                    key={`${header}_${header_index}`}
-                    className="flex items-center gap-3 p-2 rounded-[var(--aster-radius-field)] border border-[var(--aster-floating-divider)]"
-                  >
-                    <span className="text-sm font-medium flex-1 truncate text-txt-primary">
-                      {header}
-                    </span>
-                    <ArrowRightIcon className="w-4 h-4 text-txt-muted rtl:-scale-x-100" />
-                    <select
-                      className="h-8 px-2 rounded-[var(--aster-radius-item)] border-0 text-sm min-w-32 bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)] text-txt-primary outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent-color)]"
-                      value={csv_mapping[header] || ""}
-                      onChange={(e) =>
-                        set_csv_mapping((prev) => ({
-                          ...prev,
-                          [header]: (e.target.value ||
-                            null) as CsvFieldTarget | null,
-                        }))
-                      }
+              <div className="min-h-24 divide-y divide-[var(--aster-floating-divider)] overflow-y-auto">
+                {csv_headers.map((header, header_index) => {
+                  const column = describe_csv_column(header);
+                  const paired = column.part !== "value" && column.key;
+
+                  return (
+                    <div
+                      key={`${header}_${header_index}`}
+                      className="flex items-center gap-3 py-2.5"
                     >
-                      {get_csv_field_options(t).map((opt) => (
-                        <option key={opt.label} value={opt.value || ""}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ))}
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className="truncate text-sm font-medium text-txt-primary"
+                          title={header}
+                        >
+                          {header}
+                        </div>
+                        {samples[header_index] && (
+                          <div className="truncate text-xs text-txt-muted">
+                            {samples[header_index]}
+                          </div>
+                        )}
+                      </div>
+                      <ArrowRightIcon className="w-4 h-4 text-txt-muted rtl:-scale-x-100" />
+                      {paired ? (
+                        <span className="w-2/5 truncate px-2 text-sm text-txt-secondary">
+                          {column.part === "label"
+                            ? t("common.custom_label")
+                            : t("common.contact_import_auto")}
+                        </span>
+                      ) : (
+                        <select
+                          aria-label={header}
+                          className="h-9 px-2 rounded-[var(--aster-radius-item)] border-0 text-sm w-2/5 bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)] text-txt-primary outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent-color)]"
+                          value={csv_mapping[header] || ""}
+                          onChange={(e) =>
+                            set_csv_mapping((prev) => ({
+                              ...prev,
+                              [header]: (e.target.value ||
+                                null) as CsvFieldTarget | null,
+                            }))
+                          }
+                        >
+                          {get_csv_field_options(t).map((opt) => (
+                            <option key={opt.label} value={opt.value || ""}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2">
@@ -680,22 +721,39 @@ export function ContactImportModal({
                 </span>
               </div>
 
-              <div className="contact_import_list flex min-h-[240px] flex-1 flex-col gap-1.5 overflow-y-auto pe-1">
+              {skipped_records.length > 0 && (
+                <div
+                  className="bg-amber-500/10 text-txt-primary border border-amber-500/30 flex max-h-28 shrink-0 items-start gap-2 overflow-y-auto rounded-xl p-3 text-[13px]"
+                  role="status"
+                >
+                  <ExclamationTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    {t("common.contact_import_skips", {
+                      count: skipped_records.length,
+                    })}
+                    <span className="mt-1 block font-medium" dir="ltr">
+                      {skipped_records.map((n) => `#${n}`).join(", ")}
+                    </span>
+                  </span>
+                </div>
+              )}
+              <div className="contact_import_list flex min-h-20 flex-1 flex-col gap-1.5 overflow-y-auto pe-1">
                 {preview_rows.length === 0 ? (
                   <p className="px-3 py-8 text-center text-[13px] text-txt-muted">
-                    {t("common.no_contacts_match", {
-                      query: preview_query.trim(),
-                    })}
+                    {preview_query.trim()
+                      ? t("common.no_contacts_match", {
+                          query: preview_query.trim(),
+                        })
+                      : t("common.no_contacts")}
                   </p>
                 ) : (
                   preview_rows.map(({ contact, index }) => {
-                    const name = preview_name_of(contact);
-                    const subtitle = [contact.job_title, contact.company]
-                      .filter(Boolean)
-                      .join(" \u00b7 ");
-                    const meta = [contact.emails[0], contact.phone]
-                      .filter(Boolean)
-                      .join(" \u00b7 ");
+                    const {
+                      title,
+                      subtitle,
+                      details: meta,
+                    } = import_preview_details(contact);
+                    const name = title || t("common.unnamed_contact");
                     const is_included = !excluded_rows.has(index);
 
                     return (
@@ -732,7 +790,7 @@ export function ContactImportModal({
                             </span>
                           )}
                           {meta && (
-                            <span className="contact_import_row_meta block truncate text-[11.5px] text-txt-muted">
+                            <span className="contact_import_row_meta block break-words text-[12px] text-txt-secondary">
                               {meta}
                             </span>
                           )}
@@ -840,7 +898,8 @@ export function ContactImportModal({
                     : t("common.import_complete")}
                 </p>
                 {!(
-                  import_result.imported + import_result.updated === 0 && error
+                  import_result.imported + import_result.updated === 0 ||
+                  import_result.failed > 0
                 ) && (
                   <p className="text-sm text-txt-secondary mt-1">
                     {t("common.contacts_imported_desc")}
@@ -848,7 +907,7 @@ export function ContactImportModal({
                 )}
               </div>
 
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div
                   className="contact_import_stat rounded-xl p-3"
                   data-tone="success"
@@ -895,6 +954,14 @@ export function ContactImportModal({
                 </div>
               </div>
 
+              {skipped_records.length > 0 && (
+                <p className="max-h-24 overflow-y-auto text-sm text-txt-secondary">
+                  {t("common.contact_import_skips", {
+                    count: skipped_records.length,
+                  })}{" "}
+                  <bdi>{skipped_records.map((n) => `#${n}`).join(", ")}</bdi>
+                </p>
+              )}
               <Button
                 className="w-full"
                 size="xl"

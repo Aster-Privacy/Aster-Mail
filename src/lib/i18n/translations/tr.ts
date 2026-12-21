@@ -1201,6 +1201,9 @@ export const tr = {
     folder_label: "Klasör",
     please_enter_valid_url:
       "Bu geçerli bir web adresi değil. https://example.com gibi tam bir bağlantı girin.",
+    contact_import_hint: "Şirket adı veya telefon numarası yeterli. İçe aktarmadan önce her kişiyi inceleyebilirsiniz.",
+    contact_import_auto: "Otomatik",
+    contact_import_skips: "Tanınan bilgi olmadığı için atlanan kayıt sayısı: {{count}}. Alanları kontrol edin veya şirket adı ya da telefon numarası ekleyin.",
     csv_file_empty: "Bu CSV'de satır yok. Farklı bir dosya deneyin.",
     label_name_cannot_be_empty:
       "Bu etiket için bir ad girin.",
