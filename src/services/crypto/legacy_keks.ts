@@ -450,6 +450,7 @@ export async function load_account_key_derived_keks_into_memory(
   account_key: Uint8Array,
   generation: number,
   write_epoch: number | null = null,
+  selection_current?: () => boolean,
 ): Promise<boolean> {
   if (account_key.length !== ACCOUNT_KEY_LENGTH) return false;
 
@@ -494,7 +495,11 @@ export async function load_account_key_derived_keks_into_memory(
 
   if (generation !== account_key_generation) return false;
 
-  if (needs_write_keys && write_epoch === account_write_epoch) {
+  if (
+    needs_write_keys &&
+    write_epoch === account_write_epoch &&
+    (!selection_current || selection_current())
+  ) {
     account_write_keys = write_keys;
     account_write_base_keys = write_base_keys;
     account_write_key_id = key_id;

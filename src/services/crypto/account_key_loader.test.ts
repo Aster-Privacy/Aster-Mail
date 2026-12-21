@@ -23,7 +23,7 @@ import type { EncryptedVault } from "./key_manager_core";
 import * as openpgp from "openpgp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { derive_account_data_key_raw } from "./account_data_key";
+import * as account_data from "./account_data_key";
 import {
   account_key_owner_keys,
   load_account_keys_for_session,
@@ -112,7 +112,7 @@ async function write_key_opens_under(account_key: Uint8Array) {
     write_key,
     new TextEncoder().encode("probe"),
   );
-  const raw = await derive_account_data_key_raw(
+  const raw = await account_data.derive_account_data_key_raw(
     account_key,
     "astermail-tags-v1",
   );
@@ -152,6 +152,39 @@ describe("load_account_keys_for_session", () => {
     clear_account_key_derived_keks();
     account.user_id = null;
     localStorage.clear();
+  });
+
+  it("keeps an older selection read-only if another window finishes during setup", async () => {
+    const me = await make_key();
+    const key = crypto.getRandomValues(new Uint8Array(32));
+    const stored = "astermail_account_key_floor:test-user";
+    const newer = JSON.stringify({ version: 2, serial: 3 });
+    const derive = account_data.derive_account_data_key_raw;
+    const spy = vi.spyOn(account_data, "derive_account_data_key_raw");
+
+    try {
+      api.get_account_key_token.mockResolvedValue(
+        token_row(await seal_account_key_token(key, me.privateKey, PASS)),
+      );
+      api.get_account_key_token_history.mockImplementationOnce(async () => {
+        spy.mockImplementationOnce(async (...args) => {
+          localStorage.setItem(stored, newer);
+
+          return derive(...args);
+        });
+
+        return [];
+      });
+
+      expect(
+        await load_account_keys_for_session(vault_with(me.privateKey), PASS),
+      ).toBe(1);
+      expect(localStorage.getItem(stored)).toBe(newer);
+      expect(get_account_data_write_key("astermail-tags-v1")).toBeNull();
+      expect(get_legacy_crypto_keys().length).toBeGreaterThan(0);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("refuses a legacy token as the write key after a newer token was seen", async () => {
@@ -384,7 +417,7 @@ describe("load_account_keys_for_session", () => {
       load_account_keys_for_session(vault_with(me.privateKey), PASS),
     ).resolves.toBe(1);
 
-    const raw = await derive_account_data_key_raw(
+    const raw = await account_data.derive_account_data_key_raw(
       winner_key,
       "astermail-tags-v1",
     );
@@ -484,7 +517,7 @@ describe("load_account_keys_for_session", () => {
       ),
     ).resolves.toBe(2);
 
-    const raw = await derive_account_data_key_raw(
+    const raw = await account_data.derive_account_data_key_raw(
       older_key,
       "astermail-tags-v1",
     );

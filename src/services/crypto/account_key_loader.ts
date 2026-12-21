@@ -240,6 +240,7 @@ async function load_token(
   generation: number,
   write_epoch: number | null = null,
   floor: AccountKeyTokenRank | null = null,
+  selection_current?: () => boolean,
 ): Promise<AccountKeyTokenRank | null> {
   const opened = await open_ranked_account_key_token(
     token,
@@ -256,6 +257,7 @@ async function load_token(
       opened.key,
       generation,
       meets_floor(rank, floor) ? write_epoch : null,
+      selection_current,
     );
 
     return loaded ? rank : null;
@@ -270,10 +272,11 @@ async function sync_escrow(
   token: AccountKeyTokenResponse,
   own_keys: string[],
   expected_owner: string,
+  selection_current: () => boolean,
 ): Promise<void> {
   const user_id = await current_user_id();
 
-  if (!user_id || user_id !== expected_owner) return;
+  if (!user_id || user_id !== expected_owner || !selection_current()) return;
 
   try {
     await sync_recovery_escrow(user_id, vault, passphrase, token, own_keys);
@@ -347,6 +350,17 @@ export async function load_account_keys_for_session(
   if (!next_floor || next_floor === "unavailable") return loaded;
 
   if (current && current_rank && meets_floor(current_rank, next_floor)) {
+    const selection_current = () => {
+      const latest = read_token_floor(user_id);
+
+      return (
+        generation === get_account_key_generation() &&
+        write_epoch === get_account_write_epoch() &&
+        latest !== null &&
+        latest !== "unavailable" &&
+        meets_floor(current_rank, latest)
+      );
+    };
     const selected = await load_token(
       current.token,
       own_keys,
@@ -354,10 +368,18 @@ export async function load_account_keys_for_session(
       generation,
       write_epoch,
       next_floor,
+      selection_current,
     );
 
-    if (selected && generation === get_account_key_generation()) {
-      void sync_escrow(vault, passphrase, current, own_keys, user_id);
+    if (selected && meets_floor(selected, next_floor) && selection_current()) {
+      void sync_escrow(
+        vault,
+        passphrase,
+        current,
+        own_keys,
+        user_id,
+        selection_current,
+      );
     }
   }
 
