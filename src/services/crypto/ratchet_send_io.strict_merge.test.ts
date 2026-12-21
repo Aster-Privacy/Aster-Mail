@@ -26,6 +26,13 @@ const stored = vi.hoisted(() => new Set<string>());
 const uploadable = vi.hoisted(() => new Map<string, unknown>());
 const retired = vi.hoisted(() => ({ opens: false }));
 const unreadable = vi.hoisted(() => ({ counter: false }));
+const profile = vi.hoisted(() => ({ epoch: 0 }));
+
+vi.mock("./memory_key_store", async (actual) => ({
+  ...(await actual<typeof import("./memory_key_store")>()),
+  get_vault_owner_id: () => "user-1",
+  get_vault_account_epoch: () => profile.epoch,
+}));
 
 vi.mock("@/services/crypto/legacy_keks", async (actual) => ({
   ...(await actual<typeof import("@/services/crypto/legacy_keks")>()),
@@ -93,7 +100,7 @@ import {
 } from "./ratchet_conversation";
 import { vault_requires_bound_state } from "./ratchet_sync_format";
 import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
-import { type RatchetSyncKey } from "./ratchet_sync";
+import { sync_ratchet_to_server, type RatchetSyncKey } from "./ratchet_sync";
 import { RATCHET_SYNC_SEALED_PREFIX } from "./storage_key_names";
 import { array_to_base64 } from "./base64";
 import { type DoubleRatchet } from "./double_ratchet";
@@ -101,9 +108,26 @@ import { save_ratchet_state } from "./ratchet_state_store";
 import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
 
 import { api_client } from "@/services/api/client";
+import { RequestCache } from "@/services/api/request_cache";
 
 const mock_get = api_client.get as unknown as ReturnType<typeof vi.fn>;
 const mock_put = api_client.put as unknown as ReturnType<typeof vi.fn>;
+
+function use_request_cache(fetch_copy: () => Promise<unknown>) {
+  const cache = new RequestCache();
+
+  mock_get.mockImplementation((url: string, options) =>
+    cache.get_or_fetch(
+      `GET:${url}`,
+      fetch_copy,
+      options?.cache_ttl,
+      options?.skip_cache,
+      options?.skip_dedup,
+    ),
+  );
+
+  return cache;
+}
 
 function stored_ratchet(conversation_id: string) {
   return {
@@ -317,6 +341,125 @@ describe("adopting the synced state before a send", () => {
       await send_io.adopt_server_state_before_send(conv, ratchet);
 
       expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    });
+
+    it("confirms the latest copy after another device advances the conversation", async () => {
+      let version = 5;
+      const cache = use_request_cache(() => server_copy(key, conv, version));
+
+      try {
+        await send_io.adopt_server_state_before_send(conv, local_ratchet());
+        version = 6;
+        floors.set(conv, version);
+        const next = local_ratchet();
+
+        await send_io.adopt_server_state_before_send(conv, next);
+        expect(next.adopt_state).toHaveBeenCalledTimes(1);
+        expect(floors.get(conv)).toBe(6);
+      } finally {
+        cache.clear();
+      }
+    });
+
+    it("refreshes the expected version after a concurrent save", async () => {
+      let version = 5;
+      const cache = use_request_cache(() => server_copy(key, conv, version));
+
+      mock_put.mockImplementation(async (_url, body) => {
+        version = 6;
+
+        return body.expected_version === version
+          ? { data: { state_version: 7 } }
+          : { error: "Conflict", status: 409 };
+      });
+      try {
+        const state = stored_ratchet(conv) as unknown as DoubleRatchet;
+
+        await expect(sync_ratchet_to_server(state, key)).resolves.toBe(7);
+        expect(mock_put).toHaveBeenCalledTimes(2);
+      } finally {
+        cache.clear();
+      }
+    });
+
+    it("confirms an established conversation after a temporary interruption", async () => {
+      mock_get
+        .mockResolvedValueOnce({ error: "Unavailable", status: 503 })
+        .mockResolvedValueOnce(await server_copy(key, conv, 6));
+      const ratchet = local_ratchet();
+
+      await send_io.adopt_server_state_before_send(conv, ratchet);
+      expect(mock_get).toHaveBeenCalledTimes(2);
+      expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+      expect(floors.get(conv)).toBe(6);
+    });
+
+    it("leaves the conversation unchanged if the second lookup is older", async () => {
+      mock_get
+        .mockResolvedValueOnce({ error: "Unavailable", status: 503 })
+        .mockResolvedValueOnce(await server_copy(key, conv, 4));
+      const ratchet = local_ratchet();
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+      expect(mock_get).toHaveBeenCalledTimes(2);
+      expect(ratchet.adopt_state).not.toHaveBeenCalled();
+      expect(floors.get(conv)).toBe(5);
+    });
+
+    it("stops a pending refresh when the profile is reopened", async () => {
+      mock_get.mockImplementationOnce(async () => {
+        profile.epoch += 2;
+
+        return { error: "Unavailable", status: 503 };
+      });
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, local_ratchet()),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+      expect(mock_get).toHaveBeenCalledTimes(1);
+    });
+
+    it("discards a completed lookup from a previous session", async () => {
+      const ratchet = local_ratchet();
+
+      mock_get.mockImplementationOnce(async () => {
+        profile.epoch += 2;
+
+        return server_copy(key, conv, 6);
+      });
+      await expect(
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+      expect(ratchet.adopt_state).not.toHaveBeenCalled();
+      expect(floors.get(conv)).toBe(5);
+    });
+
+    it("respects a requested wait on a temporary interruption", async () => {
+      mock_get.mockResolvedValue({
+        error: "Unavailable",
+        status: 503,
+        retry_after_secs: 60,
+      });
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, local_ratchet()),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+      expect(mock_get).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      [429, 1],
+      [403, 1],
+      [503, 2],
+    ])("limits attempts after a %i response", async (status, attempts) => {
+      mock_get.mockResolvedValue({ error: "Unavailable", status });
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, local_ratchet()),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+      expect(mock_get).toHaveBeenCalledTimes(attempts);
     });
 
     it("fails the send while this device's failed upload cannot be repeated", async () => {
