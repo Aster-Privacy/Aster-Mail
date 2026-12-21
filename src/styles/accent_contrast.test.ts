@@ -137,8 +137,6 @@ const filled_surfaces: [string, string, string][] = [
     "html:root .aster_switch:not(.aster_switch_green, .aster_switch_purple, .aster_switch_amber) .aster_switch_input:checked + .aster_switch_track .aster_switch_thumb",
     "background-color",
   ],
-  ["import stat", '.contact_import_stat[data-tone="info"]', "color"],
-  ["import row", '.contact_import_row[data-selected="true"]', "color"],
   ["select box", ".quick_contacts_select_box", "color"],
 ];
 
@@ -165,6 +163,16 @@ describe("accent fill contrast", () => {
       });
     }
   }
+
+  it("keeps contact import rows on the neutral dialog surface", () => {
+    expect(declared(".contact_import_row", "color")).toBe(
+      "var(--text-primary)",
+    );
+    expect(rules_for('.contact_import_row[data-selected="true"]')).toHaveLength(
+      0,
+    );
+    expect(rules_for('.contact_import_stat[data-tone="info"]')).toHaveLength(0);
+  });
 
   it("leaves the button gradient to follow a per-element accent", () => {
     for (const rule of rules_for(":root")) {

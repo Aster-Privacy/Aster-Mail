@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { parse_contact_payload } from "./contact_payload";
 import type {
   Contact,
   ContactFormData,
@@ -42,6 +41,7 @@ import type {
 } from "@/types/contacts";
 
 import { api_client, type ApiResponse } from "./client";
+import { parse_contact_payload } from "./contact_payload";
 import { delete_contact_photo } from "./contact_photos";
 
 import { user_facing_error } from "@/utils/user_facing_error";

@@ -3148,12 +3148,6 @@ html:not([data-input-modality="keyboard"])
   text-decoration: underline;
 }
 
-.contact_import_stat {
-  background-color: color-mix(in srgb, var(--text-primary) 8%, var(--modal-bg));
-  border: 1px solid var(--border-primary);
-  color: var(--text-primary);
-}
-
 .contact_list_notice {
   gap: 12px;
   min-height: 0;
@@ -3577,63 +3571,13 @@ html:not([data-input-modality="keyboard"])
   color: var(--text-muted);
 }
 
-.contact_import_stat[data-tone="success"] {
-  background-color: var(--color-success);
-  border-color: var(--color-success);
-  color: #ffffff;
-}
-
-.contact_import_stat[data-tone="warning"] {
-  background-color: var(--color-warning);
-  border-color: var(--color-warning);
-  color: #1a1200;
-}
-
-.contact_import_stat[data-tone="danger"] {
-  background-color: var(--color-danger);
-  border-color: var(--color-danger);
-  color: #ffffff;
-}
-
-.contact_import_stat[data-tone="info"] {
-  background-color: var(--accent-color);
-  border-color: var(--accent-color);
-  color: var(--accent-fg, #ffffff);
-}
-
-.contact_import_stat[data-tone] .contact_import_stat_label {
-  opacity: 0.85;
-}
-
-.contact_import_alert {
-  background-color: var(--color-danger);
-  border: 1px solid var(--color-danger);
-  color: #ffffff;
-}
-
 .contact_import_row {
-  border-radius: 12px;
-  background-color: transparent;
   color: var(--text-primary);
-  transition:
-    background-color 0.15s ease,
-    box-shadow 0.15s ease;
 }
 
-.contact_import_row:hover {
-  background-color: color-mix(in srgb, var(--text-primary) 8%, var(--modal-bg));
-}
-
-.contact_import_row[data-selected="true"] {
-  background-color: color-mix(in srgb, var(--accent-color) 8%, var(--modal-bg));
-}
-
-.contact_import_row[data-selected="true"]:hover {
-  background-color: color-mix(in srgb, var(--accent-color) 15%, var(--modal-bg));
-}
-
-.contact_import_list {
-  background-color: transparent;
+.contact_import_row:hover,
+.contact_import_row:focus-within {
+  background-color: var(--aster-floating-hover);
 }
 
 [data-inbox-toolbar] button:focus-visible,
