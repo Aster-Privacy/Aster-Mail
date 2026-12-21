@@ -34,6 +34,9 @@ const h = vi.hoisted(() => ({
   status: {} as Record<string, unknown>,
   status_fails: false,
   status_reads: 0,
+  epoch: 0,
+  after_status: vi.fn(),
+  after_save: vi.fn(),
   bound: false,
   owner: "user-1" as string | null,
   latest: null as EncryptedVault | null,
@@ -65,6 +68,7 @@ vi.mock("./vault_write_events", () => ({
 vi.mock("./memory_key_store", () => ({
   get_vault_from_memory: () => h.latest,
   get_vault_owner_id: () => h.owner,
+  get_vault_account_epoch: () => h.epoch,
   on_vault_cleared: (listener: (event: { same_owner: boolean }) => void) => {
     h.cleared.push(listener);
 
@@ -119,6 +123,7 @@ vi.mock("./ratchet_key_continuity", () => ({
 vi.mock("../api/recovery", () => ({
   get_codes_status: async () => {
     h.status_reads += 1;
+    h.after_status();
 
     if (h.status_fails) return { error: "unavailable" };
 
@@ -135,6 +140,8 @@ vi.mock("../api/recovery", () => ({
       vault: JSON.parse(encrypted_data) as EncryptedVault,
       options,
     });
+
+    h.after_save();
 
     return h.responses.shift() ?? { data: { success: true } };
   },
@@ -241,6 +248,8 @@ beforeEach(() => {
   h.status = {};
   h.status_fails = false;
   h.status_reads = 0;
+  h.after_status.mockReset();
+  h.after_save.mockReset();
   h.bound = false;
   h.owner = "user-1";
   h.latest = null;
@@ -634,5 +643,64 @@ describe("an explicit refresh", () => {
       "ik-a",
       "ik-b",
     ]);
+  });
+});
+
+describe("profile changes during backup refresh", () => {
+  it("drops queued work after leaving and returning to a profile", async () => {
+    const pending = refresh_recovery_backup(vault_with("a"), "passphrase");
+
+    h.epoch++;
+
+    await expect(pending).resolves.toBe(false);
+    expect(h.saves).toHaveLength(0);
+    await expect(
+      refresh_recovery_backup(vault_with("b"), "passphrase"),
+    ).resolves.toBe(true);
+  });
+  it("allows an in-place vault refresh for the same profile", async () => {
+    h.after_status.mockImplementationOnce(() => {
+      for (const listener of h.cleared) listener({ same_owner: true });
+    });
+
+    await expect(
+      refresh_recovery_backup(vault_with("a"), "passphrase"),
+    ).resolves.toBe(true);
+    expect(h.saves).toHaveLength(1);
+  });
+
+  it("stops when the owner changes during setup", async () => {
+    h.after_status.mockImplementationOnce(() => {
+      h.owner = "user-2";
+    });
+
+    await expect(
+      refresh_recovery_backup(vault_with("a"), "passphrase"),
+    ).resolves.toBe(false);
+    expect(h.saves).toHaveLength(0);
+  });
+
+  it("keeps a late response out of the next profile", async () => {
+    h.after_save.mockImplementationOnce(() => {
+      h.owner = "user-2";
+    });
+
+    await expect(
+      refresh_recovery_backup(vault_with("a"), "passphrase"),
+    ).resolves.toBe(false);
+    expect(h.saves).toHaveLength(1);
+    expect(read_recovery_backup_coverage("user-2")).toBeNull();
+  });
+
+  it("ignores coverage from an earlier session for the same profile", async () => {
+    h.latest = vault_with("a");
+    h.after_status.mockImplementationOnce(() => {
+      h.epoch++;
+      for (const listener of h.cleared) listener({ same_owner: false });
+    });
+
+    await expect(check_recovery_backup_coverage()).resolves.toBe(false);
+    expect(h.saves).toHaveLength(0);
+    await expect(check_recovery_backup_coverage()).resolves.toBe(true);
   });
 });
