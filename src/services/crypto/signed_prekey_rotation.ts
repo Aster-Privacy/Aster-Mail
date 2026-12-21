@@ -181,7 +181,7 @@ export async function replace_signed_prekey(): Promise<boolean> {
   const [
     { write_vault_merged },
     { with_vault_write_lock },
-    { upload_prekey_bundle },
+    { upload_prekey_bundle_result },
   ] = await Promise.all([
     import("./vault_cas_write"),
     import("./vault_write_lock"),
@@ -211,11 +211,31 @@ export async function replace_signed_prekey(): Promise<boolean> {
 
         return result.status === "written" ? result.vault : null;
       }),
-    publish: async (vault) =>
-      still_selected(vault) &&
-      (await upload_prekey_bundle(vault, owner_user_id, () =>
-        still_selected(vault),
-      )),
+    publish: async (vault) => {
+      const selected = () => still_selected(vault);
+
+      if (!selected()) return false;
+      const publish = () =>
+        upload_prekey_bundle_result(vault, owner_user_id, selected);
+      const first = await publish();
+
+      if (first.ok) return true;
+      if (
+        !selected() ||
+        (first.code !== "NETWORK_ERROR" && first.code !== "TIMEOUT_ERROR")
+      ) {
+        return false;
+      }
+
+      const { server_vault_holds_publish_keys } =
+        await import("./ensure_ratchet_keys");
+
+      if (!selected() || !(await server_vault_holds_publish_keys(vault))) {
+        return false;
+      }
+
+      return selected() && (await publish()).ok;
+    },
     record_rotation: () => undefined,
   });
 

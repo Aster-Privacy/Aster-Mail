@@ -31,6 +31,7 @@ const state = vi.hoisted(() => ({
   locked: vi.fn(),
   write: vi.fn(),
   publish: vi.fn(),
+  saved: vi.fn(),
 }));
 
 vi.mock("./memory_key_store", () => ({
@@ -41,7 +42,10 @@ vi.mock("./memory_key_store", () => ({
 vi.mock("./vault_write_lock", () => ({ with_vault_write_lock: state.locked }));
 vi.mock("./vault_cas_write", () => ({ write_vault_merged: state.write }));
 vi.mock("./ratchet_prekey_bundle", () => ({
-  upload_prekey_bundle: state.publish,
+  upload_prekey_bundle_result: state.publish,
+}));
+vi.mock("./ensure_ratchet_keys", () => ({
+  server_vault_holds_publish_keys: state.saved,
 }));
 
 beforeEach(() => {
@@ -59,10 +63,72 @@ beforeEach(() => {
 
     return { status: "written", vault: next };
   });
-  state.publish.mockReset().mockResolvedValue(true);
+  state.publish.mockReset().mockResolvedValue({ ok: true });
+  state.saved.mockReset().mockResolvedValue(true);
 });
 
 describe("queued profile refresh", () => {
+  it.each(["NETWORK_ERROR", "TIMEOUT_ERROR"])(
+    "reuses the saved version once after %s",
+    async (code) => {
+      state.publish.mockResolvedValueOnce({ ok: false, code });
+      expect(await replace_signed_prekey()).toBe(true);
+      expect(state.write).toHaveBeenCalledTimes(1);
+      expect(state.saved).toHaveBeenCalledWith(state.vault);
+      expect(state.publish).toHaveBeenCalledTimes(2);
+      for (const [vault, owner, current] of state.publish.mock.calls) {
+        expect(vault).toBe(state.vault);
+        expect(owner).toBe("first");
+        expect(current()).toBe(true);
+      }
+    },
+  );
+
+  it("stops after a second interruption", async () => {
+    state.publish.mockResolvedValue({ ok: false, code: "NETWORK_ERROR" });
+    expect(await replace_signed_prekey()).toBe(false);
+    expect(state.write).toHaveBeenCalledTimes(1);
+    expect(state.publish).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not repeat a refused update", async () => {
+    state.publish.mockResolvedValue({ ok: false, code: "owner_changed" });
+    expect(await replace_signed_prekey()).toBe(false);
+    expect(state.saved).not.toHaveBeenCalled();
+    expect(state.publish).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops before checking storage if the first attempt changes profiles", async () => {
+    state.publish.mockImplementationOnce(async () => {
+      state.owner = "second";
+
+      return { ok: false, code: "NETWORK_ERROR" };
+    });
+    expect(await replace_signed_prekey()).toBe(false);
+    expect(state.saved).not.toHaveBeenCalled();
+    expect(state.publish).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a newer remote version alone", async () => {
+    state.publish.mockResolvedValueOnce({ ok: false, code: "NETWORK_ERROR" });
+    state.saved.mockResolvedValueOnce(false);
+    expect(await replace_signed_prekey()).toBe(false);
+    expect(state.saved).toHaveBeenCalledTimes(1);
+    expect(state.publish).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops if the profile is reopened during the saved version check", async () => {
+    state.publish.mockResolvedValueOnce({ ok: false, code: "NETWORK_ERROR" });
+    state.saved.mockImplementationOnce(async () => {
+      state.epoch += 2;
+
+      return true;
+    });
+    expect(await replace_signed_prekey()).toBe(false);
+    expect(state.saved).toHaveBeenCalledTimes(1);
+    expect(state.publish).toHaveBeenCalledTimes(1);
+  });
+
   it("uses the saved version and the original profile", async () => {
     expect(await replace_signed_prekey()).toBe(true);
     expect(state.publish).toHaveBeenCalledWith(
