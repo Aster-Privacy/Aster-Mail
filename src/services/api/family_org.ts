@@ -117,8 +117,11 @@ export const create_org_group = (data: {
 }) => api_client.post<OrgGroup>(`${BASE}/groups`, data);
 export const delete_org_group = (id: string) =>
   api_client.delete<unknown>(`${BASE}/groups/${id}`);
-export const list_group_members = (id: string) =>
-  api_client.get<OrgGroupMember[]>(`${BASE}/groups/${id}/members`);
+export const list_group_members = (id: string, fresh = false) =>
+  api_client.get<OrgGroupMember[]>(
+    `${BASE}/groups/${id}/members`,
+    fresh ? { skip_cache: true, skip_dedup: true } : undefined,
+  );
 export const add_group_member = (group_id: string, user_id: string) =>
   api_client.post<unknown>(`${BASE}/groups/${group_id}/members`, { user_id });
 export const remove_group_member = (group_id: string, user_id: string) =>
