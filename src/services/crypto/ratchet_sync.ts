@@ -60,7 +60,10 @@ import {
 } from "./ratchet_sync_floor";
 import { RATCHET_SYNC_SEALED_PREFIX } from "./storage_key_names";
 import { account_write_epoch } from "./account_write_gate";
-import { get_vault_owner_id } from "./memory_key_store";
+import {
+  get_vault_account_epoch,
+  get_vault_owner_id,
+} from "./memory_key_store";
 import { run_serialized_for_conversation } from "./ratchet_conversation_queue";
 import {
   ratchet_sync_writes_bound,
@@ -632,12 +635,17 @@ type LookupResult =
   | { kind: "not_found" }
   | { kind: "error"; message: string };
 
+function request_state(conversation_id_b64: string, fresh: boolean) {
+  return api_client.get<RatchetStateResponse>(
+    `${API_BASE}/state/${encodeURIComponent(conversation_id_b64)}`,
+    fresh ? { cache_ttl: 0, skip_cache: true, skip_dedup: true } : undefined,
+  );
+}
+
 async function lookup_server_state(
   conversation_id_b64: string,
 ): Promise<LookupResult> {
-  const response = await api_client.get<RatchetStateResponse>(
-    `${API_BASE}/state/${encodeURIComponent(conversation_id_b64)}`,
-  );
+  const response = await request_state(conversation_id_b64, true);
 
   if (response.code === "NOT_FOUND") return { kind: "not_found" };
 
@@ -863,6 +871,8 @@ export async function sync_ratchet_to_server(
 
 async function fetch_server_state_record(
   conversation_id: string,
+  fresh = false,
+  retry_owner?: string,
 ): Promise<RatchetStateResponse | null> {
   const now = Date.now();
   const cached_not_found = not_found_cache.get(conversation_id);
@@ -875,9 +885,32 @@ async function fetch_server_state_record(
     new TextEncoder().encode(conversation_id),
   );
 
-  const response = await api_client.get<RatchetStateResponse>(
-    `${API_BASE}/state/${encodeURIComponent(conversation_id_b64)}`,
-  );
+  const epoch = retry_owner ? get_vault_account_epoch() : null;
+  let response = await request_state(conversation_id_b64, fresh);
+
+  if (retry_owner && get_vault_account_epoch() !== epoch) {
+    throw new RatchetStateLookupUnavailableError();
+  }
+
+  if (
+    retry_owner &&
+    response.error &&
+    response.retry_after_secs === undefined &&
+    (response.code === "NETWORK_ERROR" ||
+      response.status === 502 ||
+      response.status === 503 ||
+      response.status === 504)
+  ) {
+    const still_current = () =>
+      get_vault_account_epoch() === epoch &&
+      get_vault_owner_id() === retry_owner;
+
+    if (!still_current()) throw new RatchetStateLookupUnavailableError();
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    if (!still_current()) throw new RatchetStateLookupUnavailableError();
+    response = await request_state(conversation_id_b64, true);
+    if (!still_current()) throw new RatchetStateLookupUnavailableError();
+  }
 
   if (response.code === "NOT_FOUND") {
     not_found_cache.set(conversation_id, now + NOT_FOUND_TTL_MS);
@@ -943,8 +976,13 @@ interface ListedRatchetState {
 export async function load_ratchet_for_merge(
   conversation_id: string,
   encryption_key: RatchetSyncKey,
+  retry_transient = false,
 ): Promise<ServerStateRead | null> {
-  const record = await fetch_server_state_record(conversation_id);
+  const record = await fetch_server_state_record(
+    conversation_id,
+    true,
+    retry_transient ? encryption_key.user_id : undefined,
+  );
 
   if (!record) return null;
 
@@ -1001,7 +1039,7 @@ export async function confirm_server_state_for_send(
   let read: ServerStateRead | null;
 
   try {
-    read = await load_ratchet_for_merge(conversation_id, encryption_key);
+    read = await load_ratchet_for_merge(conversation_id, encryption_key, true);
   } catch (error) {
     return settle_confirm_error(error, ratchet, encryption_key);
   }
