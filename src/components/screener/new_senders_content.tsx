@@ -484,10 +484,20 @@ function AccountSenders({
             default_block_mode={default_block_mode}
             destinations={destinations}
             on_decide={(input) => {
-              const keyboard = shortcut_sender.current === sender.id;
+              const origin =
+                shortcut_sender.current === sender.id
+                  ? document.activeElement
+                  : null;
 
               void decide(sender.id, input).then((ok) => {
-                if (ok && keyboard) focus_card(focus_index.current);
+                if (
+                  ok &&
+                  origin &&
+                  document.activeElement === origin &&
+                  card_refs.current.get(sender.id)?.contains(origin)
+                ) {
+                  focus_card(focus_index.current);
+                }
               });
             }}
             on_undo={() => void undo_sender(sender.id)}

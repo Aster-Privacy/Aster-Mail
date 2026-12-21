@@ -152,15 +152,20 @@ vi.mock("@/components/mobile/swipe_actions", () => ({
 vi.mock("@/components/mobile/mobile_bottom_sheet", () => ({
   MobileBottomSheet: ({
     is_open,
+    on_close,
     children,
     aria_label,
   }: {
     is_open: boolean;
+    on_close: () => void;
     children?: ReactNode;
     aria_label?: string;
   }) =>
     is_open ? (
       <div aria-label={aria_label} role="dialog">
+        <button type="button" onClick={on_close}>
+          Dismiss sheet
+        </button>
         {children}
       </div>
     ) : null,
@@ -230,6 +235,16 @@ function button(name: string | RegExp): HTMLButtonElement {
 
 function card(index: number): HTMLElement {
   return container.querySelectorAll("article")[index] as HTMLElement;
+}
+
+function set_query(input: HTMLInputElement, value: string) {
+  act(() => {
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )!.set!.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
 }
 
 async function flush() {
@@ -541,13 +556,8 @@ describe("NewSendersContent", () => {
     const input = container.querySelector<HTMLInputElement>(
       'input[type="search"]',
     )!;
-    act(() => {
-      Object.getOwnPropertyDescriptor(
-        HTMLInputElement.prototype,
-        "value",
-      )!.set!.call(input, " FABRIKAM ");
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    });
+
+    set_query(input, " FABRIKAM ");
     expect(container.querySelectorAll("article")).toHaveLength(1);
     expect(card(0).dataset.senderId).toBe("h2");
     expect(card(0).querySelector("time svg")).toBeTruthy();
@@ -560,6 +570,59 @@ describe("NewSendersContent", () => {
       "h2",
       expect.anything(),
     );
+  });
+
+  it("keeps focus in search when a keyboard decision finishes", async () => {
+    let finish!: () => void;
+
+    api.release_held_sender.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = () =>
+          resolve({ status: "ok", data: { decision_id: "d1", moved: 4 } });
+      }),
+    );
+    await render();
+    const input = container.querySelector<HTMLInputElement>(
+      'input[type="search"]',
+    )!;
+
+    act(() => card(0).focus());
+    press("y", {}, document.activeElement!);
+    await flush();
+    expect(api.release_held_sender).toHaveBeenCalledWith(
+      "h1",
+      expect.anything(),
+    );
+    act(() => input.focus());
+    await act(async () => finish());
+    await flush();
+
+    expect(button("Undo").isConnected).toBe(true);
+    expect(document.activeElement).toBe(input);
+    press("n", {}, document.activeElement!);
+    press("y", {}, document.activeElement!);
+    await flush();
+    expect(api.block_held_sender).not.toHaveBeenCalled();
+    expect(api.release_held_sender).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps focus in search when a completed card returns after filtering", async () => {
+    await render();
+    await act(async () => button("Let in").click());
+    await flush();
+    const undo = button("Undo");
+    const input = container.querySelector<HTMLInputElement>(
+      'input[type="search"]',
+    )!;
+
+    act(() => input.focus());
+    set_query(input, "Fabrikam");
+    expect(undo.isConnected).toBe(false);
+    expect(card(0).dataset.senderId).toBe("h2");
+    set_query(input, "");
+    await flush();
+    expect(button("Undo")).not.toBe(undo);
+    expect(document.activeElement).toBe(input);
   });
 
   it("ignores repeated decisions and input method composition", async () => {
@@ -821,6 +884,33 @@ describe("NewSendersContent on phones", () => {
     expect(sheet().textContent).toContain("Everyone at @northwind.example");
     expect(sheet().textContent).toContain("Notifications");
     expect(sheet().textContent).toContain("Send to Spam");
+  });
+
+  it("blocks only the address on swipe after dismissing a domain choice", async () => {
+    await render_compact();
+    act(() => button("More choices for Northwind Travel").click());
+    const domain = Array.from(
+      sheet().querySelectorAll<HTMLElement>("[role='radio']"),
+    ).find((radio) =>
+      radio.textContent?.includes("Everyone at @northwind.example"),
+    )!;
+
+    act(() => domain.click());
+    expect(domain.getAttribute("aria-checked")).toBe("true");
+    act(() => in_sheet("Dismiss sheet").click());
+    expect(container.querySelector("[role='dialog']")).toBeNull();
+    expect(api.block_held_sender).not.toHaveBeenCalled();
+    expect(api.release_held_sender).not.toHaveBeenCalled();
+    await act(async () => button("swipe-left").click());
+    await flush();
+
+    expect(api.block_held_sender).toHaveBeenCalledWith(
+      "h1",
+      expect.objectContaining({
+        scope: "address",
+        address: "travel@northwind.example",
+      }),
+    );
   });
 
   it("choices made in the sheet are used by its buttons", async () => {
