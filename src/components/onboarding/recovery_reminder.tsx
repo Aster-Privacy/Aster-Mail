@@ -226,11 +226,7 @@ export function RecoveryReminder(): JSX.Element | null {
 
               {is_email_nudge && (
                 <div className="mt-3 flex justify-end">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={hide_permanently}
-                  >
+                  <Button size="sm" variant="ghost" onClick={hide_permanently}>
                     {t("common.recovery_reminder_dont_show_again")}
                   </Button>
                 </div>

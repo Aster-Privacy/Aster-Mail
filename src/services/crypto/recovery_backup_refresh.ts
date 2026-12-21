@@ -134,7 +134,9 @@ type RecoveryBackupMarkedVault = EncryptedVault & {
   recovery_backup_v2?: unknown;
 };
 
-export function marks_bound_backup(vault: EncryptedVault | null | undefined): boolean {
+export function marks_bound_backup(
+  vault: EncryptedVault | null | undefined,
+): boolean {
   if (!vault) return false;
 
   return (
