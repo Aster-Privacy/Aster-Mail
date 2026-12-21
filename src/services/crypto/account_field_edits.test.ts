@@ -22,7 +22,8 @@ import type { ContactFormData } from "@/types/contacts";
 
 import { beforeEach, expect, it, vi } from "vitest";
 
-import { account_row_aad } from "./account_row_field";
+import { account_row_aad, read_account_field } from "./account_row_field";
+import * as legacy from "./legacy_keks";
 import { encrypt_resealed_field, reseal_params } from "./reseal_mark";
 
 import {
@@ -32,6 +33,7 @@ import {
 import {
   array_to_base64,
   base64_to_array,
+  decrypt_alias,
   decrypt_alias_field,
 } from "@/services/api/aliases/crypto";
 import {
@@ -123,12 +125,14 @@ it.each(["local_part", "display_name", "data"] as const)(
         plaintext,
       );
 
-      await decrypt_alias_field(
-        array_to_base64(new Uint8Array(historical)),
-        array_to_base64(historical_iv),
-        "record",
-        field,
-      );
+      await expect(
+        decrypt_alias_field(
+          array_to_base64(new Uint8Array(historical)),
+          array_to_base64(historical_iv),
+          "record",
+          field,
+        ),
+      ).rejects.toThrow();
       if (field === "local_part")
         await reencrypt_alias_local_part("record", "changed");
       else await update_alias("record", { display_name: "changed" });
@@ -232,4 +236,103 @@ it("does not remember an unreadable frame", async () => {
   );
 
   expect(new TextDecoder().decode(opened)).toBe("edited");
+});
+
+it.each(["local_part", "display_name", "data"] as const)(
+  "keeps the current %s format across refreshes",
+  async (field) => {
+    const aes = await key();
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const bytes = new TextEncoder().encode("name");
+    const current = new Uint8Array(
+      await crypto.subtle.encrypt(
+        {
+          name: "AES-GCM",
+          iv,
+          additionalData: account_row_aad("owner", "record", field),
+        },
+        aes,
+        bytes,
+      ),
+    );
+
+    for (const framed of [true, false]) {
+      const nonce = crypto.getRandomValues(new Uint8Array(12));
+      const previous = new Uint8Array(
+        await encrypt_resealed_field(reseal_params(nonce, framed), aes, bytes),
+      );
+      const read = (id: string) =>
+        read_account_field(aes, previous, nonce, id, field);
+
+      await read("record");
+      await read_account_field(aes, current, iv, "record", field);
+      await expect(read("record")).rejects.toThrow();
+      await read_account_field(aes, current, iv, "record", field);
+      await read("other");
+      if (field === "local_part") {
+        for (const is_random of [true, false]) {
+          const alias = {
+            id: "record",
+            domain: "example.org",
+            is_random,
+            encrypted_local_part: array_to_base64(bytes),
+            local_part_nonce: "",
+            is_retained_primary: true,
+            retained_local_part: "old",
+          } as Parameters<typeof decrypt_alias>[0];
+
+          expect(await decrypt_alias(alias)).toMatchObject({
+            decryption_failed: true,
+            local_part: "",
+          });
+        }
+      }
+      state.epoch++;
+      await read("record");
+    }
+  },
+);
+
+it("discards an earlier read that finishes after the format changes", async () => {
+  const aes = await key();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const current = new Uint8Array(
+    await crypto.subtle.encrypt(
+      {
+        name: "AES-GCM",
+        iv,
+        additionalData: account_row_aad("owner", "record", "data"),
+      },
+      aes,
+      new TextEncoder().encode("current"),
+    ),
+  );
+  let finish!: (bytes: ArrayBuffer) => void;
+  const deferred = new Promise<ArrayBuffer>((resolve) => {
+    finish = resolve;
+  });
+  const fallback = vi
+    .spyOn(legacy, "decrypt_aes_gcm_with_fallback")
+    .mockReturnValueOnce(deferred);
+
+  try {
+    const pending = read_account_field(
+      aes,
+      new Uint8Array(24),
+      crypto.getRandomValues(new Uint8Array(12)),
+      "record",
+      "data",
+    );
+
+    await read_account_field(aes, current, iv, "record", "data");
+
+    const late = new ArrayBuffer(3);
+
+    new Uint8Array(late).fill(1);
+    finish(late);
+    await expect(pending).rejects.toThrow("Record format changed");
+    expect(new Uint8Array(late)).toEqual(new Uint8Array(3));
+  } finally {
+    fallback.mockRestore();
+  }
 });
