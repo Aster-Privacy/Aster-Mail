@@ -586,6 +586,13 @@ function content_id_of(
   return value.replace(/^<|>$/g, "").trim() || undefined;
 }
 
+function default_attachment_filename(mime_type: string): string {
+  if (mime_type === "message/rfc822") return "message.eml";
+  if (mime_type === "text/calendar") return "invite.ics";
+
+  return "attachment";
+}
+
 function build_attachment(
   part_headers: Record<string, string>,
   content_type: string,
@@ -596,10 +603,9 @@ function build_attachment(
   budget: AttachmentBudget,
 ): ParsedAttachment {
   const mime_type = content_type.split(";")[0].trim().toLowerCase();
-  const is_message = mime_type === "message/rfc822";
   const filename =
     extract_part_filename(disposition, content_type) ??
-    (is_message ? "message.eml" : "attachment");
+    default_attachment_filename(mime_type);
   const content_id = content_id_of(part_headers);
   const is_inline =
     /^\s*inline/i.test(disposition) || (!disposition && !!content_id);
@@ -641,6 +647,10 @@ function build_attachment(
 
 function is_body_part(disposition: string): boolean {
   return !/attachment/i.test(disposition) && !/filename/i.test(disposition);
+}
+
+function is_body_text_type(mime_type: string): boolean {
+  return mime_type === "text/plain" || mime_type === "text/html";
 }
 
 export function may_carry_attachments(
@@ -686,9 +696,12 @@ export function parse_multipart(
     const content_type = part_headers["content-type"] || "text/plain";
     const encoding = part_headers["content-transfer-encoding"];
     const disposition = part_headers["content-disposition"] || "";
-    const lower_type = content_type.toLowerCase();
+    const mime_type = content_type.split(";")[0].trim().toLowerCase();
+    const has_name =
+      !mime_type.startsWith("multipart/") &&
+      extract_part_filename(disposition, content_type) !== null;
 
-    if (!is_body_part(disposition)) {
+    if (!is_body_part(disposition) || has_name) {
       attachments.push(
         build_attachment(
           part_headers,
@@ -700,11 +713,7 @@ export function parse_multipart(
           budget,
         ),
       );
-    } else if (lower_type.includes("text/html") && !html) {
-      html = decode_body(part_body, encoding, extract_charset(content_type));
-    } else if (lower_type.includes("text/plain") && !text) {
-      text = decode_text_part(part_body, encoding, content_type);
-    } else if (lower_type.includes("multipart/")) {
+    } else if (mime_type.startsWith("multipart/")) {
       const nested_boundary = extract_boundary(content_type);
 
       if (nested_boundary) {
@@ -719,7 +728,11 @@ export function parse_multipart(
         if (!text && nested.text) text = nested.text;
         attachments.push(...nested.attachments);
       }
-    } else if (!lower_type.includes("text/") && part_body.trim().length > 0) {
+    } else if (mime_type === "text/html" && !html) {
+      html = decode_body(part_body, encoding, extract_charset(content_type));
+    } else if (mime_type === "text/plain" && !text) {
+      text = decode_text_part(part_body, encoding, content_type);
+    } else if (!is_body_text_type(mime_type) && part_body.trim().length > 0) {
       attachments.push(
         build_attachment(
           part_headers,
