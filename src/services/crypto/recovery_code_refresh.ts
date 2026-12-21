@@ -18,44 +18,25 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { EncryptedVault } from "./key_manager_core";
+
+import { get_sync_format_readiness } from "../api/sync_format_readiness";
+
 import { get_vault_from_memory, get_vault_owner_id } from "./memory_key_store";
 import {
   canonicalize_recovery_code,
   is_valid_recovery_code,
 } from "./recovery_key";
+import { marks_bound_backup } from "./recovery_backup_refresh";
 import { adopt_latest_vault_when } from "./vault_cas_write";
 
 export const CURRENT_RECOVERY_CODE_SEGMENTS = 4;
 
-const SNOOZE_STORAGE_KEY = "aster_recovery_refresh_snooze";
-const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
-
 let is_dismissed_for_session = false;
 let dismissed_owner_id: string | null = null;
 
-function read_snooze_map(): Record<string, number> {
-  try {
-    const raw = localStorage.getItem(SNOOZE_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : null;
-
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
-}
-
-function is_snoozed_for(owner_id: string | null): boolean {
-  if (!owner_id) return false;
-
-  const until = read_snooze_map()[owner_id];
-
-  return typeof until === "number" && until > Date.now();
-}
-
 function is_dismissed_for_current_account(): boolean {
   const owner_id = get_vault_owner_id();
-
-  if (is_snoozed_for(owner_id)) return true;
 
   return is_dismissed_for_session && dismissed_owner_id === owner_id;
 }
@@ -77,10 +58,25 @@ export function has_outdated_recovery_codes(
   return codes.some((code) => is_outdated_recovery_code(code));
 }
 
-export function is_recovery_code_refresh_due(
-  codes: readonly unknown[] | null | undefined,
+export function needs_new_recovery_codes(
+  vault: EncryptedVault | null | undefined,
+  requires_bound_backup: boolean,
 ): boolean {
-  return !is_dismissed_for_current_account() && has_outdated_recovery_codes(codes);
+  if (has_outdated_recovery_codes(vault?.recovery_codes)) return true;
+
+  return requires_bound_backup && !!vault && !marks_bound_backup(vault);
+}
+
+export async function requires_bound_recovery_backup(): Promise<boolean> {
+  try {
+    return (await get_sync_format_readiness()).recovery_backup_bound === true;
+  } catch {
+    return false;
+  }
+}
+
+export function is_recovery_code_refresh_deferred(): boolean {
+  return is_dismissed_for_current_account();
 }
 
 export function dismiss_recovery_code_refresh(): void {
@@ -89,36 +85,26 @@ export function dismiss_recovery_code_refresh(): void {
   is_dismissed_for_session = true;
   dismissed_owner_id = owner_id;
 
-  if (!owner_id) return;
-
-  try {
-    const map = read_snooze_map();
-
-    map[owner_id] = Date.now() + SNOOZE_MS;
-    localStorage.setItem(SNOOZE_STORAGE_KEY, JSON.stringify(map));
-  } catch {
-    return;
-  }
 }
 
 export function reset_recovery_code_refresh(): void {
   is_dismissed_for_session = false;
   dismissed_owner_id = null;
-
-  try {
-    localStorage.removeItem(SNOOZE_STORAGE_KEY);
-  } catch {
-    return;
-  }
 }
 
-export async function confirm_recovery_code_refresh_due(): Promise<boolean> {
-  if (!is_recovery_code_refresh_due(get_vault_from_memory()?.recovery_codes)) {
+export async function confirm_recovery_code_refresh_due(
+  has_codes: boolean,
+): Promise<boolean> {
+  if (!has_codes || is_recovery_code_refresh_deferred()) return false;
+
+  const requires_bound = await requires_bound_recovery_backup();
+
+  if (!needs_new_recovery_codes(get_vault_from_memory(), requires_bound)) {
     return false;
   }
 
   const adopted = await adopt_latest_vault_when(
-    (vault) => !has_outdated_recovery_codes(vault.recovery_codes),
+    (vault) => !needs_new_recovery_codes(vault, requires_bound),
   );
 
   return adopted === null;

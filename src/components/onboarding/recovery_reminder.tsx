@@ -35,11 +35,9 @@ import {
 } from "@/hooks/use_recovery_status";
 import { SETTINGS_ANCHORS, open_settings_target } from "@/lib/settings_links";
 import { RecoveryCodesModal } from "@/components/settings/security/recovery_codes_modal";
-import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 import {
   confirm_recovery_code_refresh_due,
   dismiss_recovery_code_refresh,
-  is_recovery_code_refresh_due,
 } from "@/services/crypto/recovery_code_refresh";
 import {
   first_run_age_ms,
@@ -111,19 +109,15 @@ export function RecoveryReminder(): JSX.Element | null {
 
     const age = first_run_age_ms();
     const is_settled = age !== null && age >= ELIGIBLE_AFTER_MS;
-    const is_refresh_due = is_recovery_code_refresh_due(
-      get_vault_from_memory()?.recovery_codes,
-    );
-
-    if (!is_settled && !is_refresh_due) return;
-
     const check = async () => {
       const values = await load_recovery_status();
 
       if (cancelled || !values) return;
 
-      if (is_refresh_due && values.has_codes) {
-        const still_due = await confirm_recovery_code_refresh_due();
+      if (values.has_codes) {
+        const still_due = await confirm_recovery_code_refresh_due(
+          values.has_codes,
+        );
 
         if (cancelled) return;
 

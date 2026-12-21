@@ -65,7 +65,10 @@ import {
 } from "@/services/crypto/memory_key_store";
 import { store_encrypted_vault } from "@/contexts/auth/session_passphrase";
 import { begin_gated_vault_write } from "@/services/crypto/gated_vault_write";
-import { has_outdated_recovery_codes } from "@/services/crypto/recovery_code_refresh";
+import {
+  needs_new_recovery_codes,
+  requires_bound_recovery_backup,
+} from "@/services/crypto/recovery_code_refresh";
 import { is_rolled_back_vault } from "@/services/crypto/vault_generation";
 import {
   TOTP_CODE_LENGTH,
@@ -440,7 +443,10 @@ function ProfileRecoveryCodes({
 
       if (
         is_required &&
-        !has_outdated_recovery_codes(latest.vault.recovery_codes)
+        !needs_new_recovery_codes(
+          latest.vault,
+          await requires_bound_recovery_backup(),
+        )
       ) {
         return {
           status: "replaced" as const,
