@@ -12204,6 +12204,12 @@ export const nl = {
     rename_saved: "Naam bijgewerkt",
   },
   errors: {
+    sending_limited: "Verzenden is beperkt",
+    sending_limited_body: "We hebben verzenden vanaf dit account beperkt terwijl we ongebruikelijke activiteit bekijken. Je kunt al je e-mail nog steeds lezen, doorzoeken en exporteren.",
+    sending_limited_body_verify: "We hebben verzenden vanaf dit account beperkt terwijl we ongebruikelijke activiteit bekijken. Je kunt al je e-mail nog steeds lezen, doorzoeken en exporteren. Als je upgradet naar een betaald abonnement, wordt je account geverifieerd en wordt verzenden weer ingeschakeld.",
+    sending_limited_verify_action: "Upgraden om te verifiëren",
+    alias_removed_for_safety: "Verwijderd voor de veiligheid",
+    alias_removed_for_safety_body: "Deze alias is verwijderd omdat het erop leek dat iemand zich ermee als een ander kon voordoen.",
     alias_sending_disabled: "Verzenden vanaf deze alias staat uit. Zet verzenden eerst aan om vanaf deze alias te verzenden.",
     auth_salt_collision:
       "Het aanmelden is gestopt omdat de server een onveilige waarde heeft gestuurd, dus er is niets ontgrendeld. Neem contact op met support voordat je het opnieuw probeert.",

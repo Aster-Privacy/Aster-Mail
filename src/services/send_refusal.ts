@@ -22,9 +22,11 @@ import { format_time_remaining } from "./send_queue_types";
 
 import { get_active_translations } from "@/lib/i18n/translations";
 import { format_bytes } from "@/lib/utils";
+import { SENDING_LIMITED_CODE } from "@/services/sending_state";
 
 export const SENDER_NOT_AUTHORIZED_CODE = "SENDER_NOT_AUTHORIZED";
 export const ALIAS_SENDING_DISABLED_REFUSAL_CODE = "ALIAS_SENDING_DISABLED";
+export const ALIAS_REMOVED_FOR_SAFETY_CODE = "ALIAS_REMOVED_FOR_SAFETY";
 export const SEND_VERIFICATION_REQUIRED_CODE = "SEND_VERIFICATION_REQUIRED";
 
 export interface SendRefusalSource {
@@ -42,6 +44,14 @@ export interface SendRefusal {
 export function describe_sender_refusal(
   result: SendRefusalSource,
 ): string | null {
+  if (result.server_code === SENDING_LIMITED_CODE) {
+    return get_active_translations().errors.sending_limited;
+  }
+
+  if (result.server_code === ALIAS_REMOVED_FOR_SAFETY_CODE) {
+    return get_active_translations().errors.alias_removed_for_safety_body;
+  }
+
   if (result.server_code === ALIAS_SENDING_DISABLED_REFUSAL_CODE) {
     return get_active_translations().errors.alias_sending_disabled;
   }

@@ -63,7 +63,10 @@ import {
   get_display_time_zone,
 } from "@/utils/date_format";
 import { ButtonSpinner } from "@/components/ui/spinner";
-import { scheduled_failure_message_key } from "@/components/scheduled/scheduled_failure";
+import {
+  is_scheduled_sending_limited,
+  scheduled_failure_message_key,
+} from "@/components/scheduled/scheduled_failure";
 
 interface ScheduledData {
   id: string;
@@ -300,12 +303,14 @@ export function SplitScheduledViewer({
                   size="default"
                   variant="scheduled"
                 />
-                <EmailTag
-                  icon="clock"
-                  label={format_scheduled_time(current_scheduled_at, t)}
-                  size="default"
-                  variant="scheduled"
-                />
+                {!is_scheduled_sending_limited(scheduled_data) && (
+                  <EmailTag
+                    icon="clock"
+                    label={format_scheduled_time(current_scheduled_at, t)}
+                    size="default"
+                    variant="scheduled"
+                  />
+                )}
               </div>
               <button
                 className="text-base @md:text-lg @2xl:text-xl font-semibold cursor-pointer hover:opacity-80 transition-opacity text-start break-words min-w-0 text-txt-primary"

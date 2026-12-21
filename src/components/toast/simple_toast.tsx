@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   SimpleToast as SimpleToastView,
   show_toast as show_ui_toast,
@@ -31,11 +31,19 @@ import {
   STORAGE_KEY_PENDING_EVENT,
   type StorageKeyPendingDetail,
 } from "@/services/crypto/storage_rotation/pending_event";
+import {
+  announce_sending_limited,
+  is_sending_limited_text,
+} from "@/services/sending_state";
 import { use_translation } from "@/lib/i18n";
 import {
   use_toast_position,
   type ToastPosition,
 } from "@/components/toast/toast_position";
+import {
+  lift_clear_of_compose_footer,
+  use_compose_footer_lift,
+} from "@/components/toast/compose_footer_lift";
 import {
   stack_clear_of_action_toast,
   use_action_toast_box,
@@ -56,6 +64,12 @@ const STORAGE_KEY_PENDING_TOAST_MS = 10000;
 export function show_toast(
   ...args: Parameters<typeof show_ui_toast>
 ): ReturnType<typeof show_ui_toast> {
+  if (is_sending_limited_text(args[0])) {
+    announce_sending_limited();
+
+    return "";
+  }
+
   if (args[1] === "error") play_iconic_sound("fail");
 
   return show_ui_toast(...args);
@@ -129,10 +143,19 @@ export function SimpleToast({ position }: SimpleToastProps) {
 
   const { layout: base_layout, y_offset } = use_toast_position(position);
   const action_toast_box = use_action_toast_box();
-  const layout = stack_clear_of_action_toast(base_layout, action_toast_box);
+  const host_ref = useRef<HTMLDivElement>(null);
+  const footer_lift = use_compose_footer_lift(host_ref);
+  const layout = lift_clear_of_compose_footer(
+    stack_clear_of_action_toast(base_layout, action_toast_box),
+    footer_lift,
+  );
 
   return (
-    <div className="aster_simple_toast_host" data-popup-outside-ignore="">
+    <div
+      ref={host_ref}
+      className="aster_simple_toast_host"
+      data-popup-outside-ignore=""
+    >
       <SimpleToastView
         dismiss_label={t("common.dismiss")}
         layout={layout}

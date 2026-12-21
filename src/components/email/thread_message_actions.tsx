@@ -43,6 +43,7 @@ import {
   reaction_restriction_keys,
 } from "@/services/reaction_restrictions";
 import { show_toast } from "@/components/toast/simple_toast";
+import { block_if_sending_limited } from "@/services/sending_state";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { is_system_email } from "@/lib/utils";
 import { use_i18n } from "@/lib/i18n/context";
@@ -127,6 +128,8 @@ export function ThreadMessageActions({
   }, [can_react]);
 
   function send_reaction_emoji(emoji: string): void {
+    if (block_if_sending_limited()) return;
+
     if (restriction !== null) {
       show_toast(
         t(`errors.${reaction_restriction_keys[restriction]}`),

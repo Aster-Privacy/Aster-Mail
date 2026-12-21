@@ -115,6 +115,10 @@ import { record_vault_iterations_from_response } from "@/services/crypto/vault_l
 import { get_device_id } from "@/services/device_id";
 import { ignore_error } from "@/lib/ignore_error";
 import { note_server_date } from "@/lib/server_clock";
+import {
+  SENDING_LIMITED_CODE,
+  note_sending_limited,
+} from "@/services/sending_state";
 import { note_transient_failure } from "@/services/crypto/decrypt_readiness";
 import {
   routed_fetch,
@@ -130,6 +134,11 @@ import {
 } from "@/services/error_reporter";
 
 const ALIAS_SENDING_DISABLED_SERVER_CODE = "ALIAS_SENDING_DISABLED";
+const ALIAS_REMOVED_FOR_SAFETY_SERVER_CODE = "ALIAS_REMOVED_FOR_SAFETY";
+const SETTLED_REFUSAL_SERVER_CODES = new Set<unknown>([
+  SENDING_LIMITED_CODE,
+  ALIAS_REMOVED_FOR_SAFETY_SERVER_CODE,
+]);
 
 const RATE_LIMIT_DEFAULT_HOLD_MS = 2000;
 const RATE_LIMIT_MAX_HOLD_MS = 15_000;
@@ -160,8 +169,10 @@ function is_transient_response(result: {
   error?: unknown;
   code?: unknown;
   status?: unknown;
+  server_code?: unknown;
 }): boolean {
   if (!result.error) return false;
+  if (SETTLED_REFUSAL_SERVER_CODES.has(result.server_code)) return false;
   if (
     typeof result.code === "string" &&
     TRANSIENT_RESPONSE_CODES.has(result.code)
@@ -2367,6 +2378,34 @@ export class ApiClient {
               code: "FORBIDDEN",
               status: response.status,
               server_code: FAMILY_2FA_SERVER_CODE,
+            };
+          }
+
+          if (
+            response.status === 403 &&
+            error_data.code === SENDING_LIMITED_CODE
+          ) {
+            note_sending_limited(error_data.details);
+
+            return {
+              error: get_active_translations().errors.sending_limited,
+              code: "FORBIDDEN",
+              status: response.status,
+              server_code: SENDING_LIMITED_CODE,
+              details: error_data.details,
+            };
+          }
+
+          if (
+            response.status === 403 &&
+            error_data.code === ALIAS_REMOVED_FOR_SAFETY_SERVER_CODE
+          ) {
+            return {
+              error:
+                get_active_translations().errors.alias_removed_for_safety_body,
+              code: "FORBIDDEN",
+              status: response.status,
+              server_code: ALIAS_REMOVED_FOR_SAFETY_SERVER_CODE,
             };
           }
 

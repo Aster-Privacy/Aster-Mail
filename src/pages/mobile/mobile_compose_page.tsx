@@ -589,6 +589,7 @@ function MobileComposePage({
           <div
             ref={compose.attachments_scroll_ref}
             className="flex gap-2 overflow-x-auto border-t border-[var(--border-primary)] px-4 py-2"
+            data-compose-footer=""
           >
             {compose.is_loading_forward_attachments && (
               <span className="shrink-0 self-center text-[13px] text-[var(--text-muted)]">
@@ -622,7 +623,10 @@ function MobileComposePage({
         />
       </div>
 
-      <div className="flex items-center gap-1 border-t border-[var(--border-primary)] px-3 py-2 safe-area-pb">
+      <div
+        className="flex items-center gap-1 border-t border-[var(--border-primary)] px-3 py-2 safe-area-pb"
+        data-compose-footer=""
+      >
         <input
           ref={compose.file_input_ref}
           multiple

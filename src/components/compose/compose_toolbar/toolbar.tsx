@@ -130,6 +130,7 @@ export function ComposeToolbar({
     <div
       ref={root_ref}
       className="relative flex-shrink-0 border-t border-[var(--aster-floating-divider)]"
+      data-compose-footer=""
     >
       {show_format_bar && !compose.is_plain_text_mode && (
         <FormatBar className="px-3 pt-1.5" compose={compose} />

@@ -77,7 +77,10 @@ import {
   get_display_time_zone,
 } from "@/utils/date_format";
 import { ButtonSpinner } from "@/components/ui/spinner";
-import { scheduled_failure_message_key } from "@/components/scheduled/scheduled_failure";
+import {
+  is_scheduled_sending_limited,
+  scheduled_failure_message_key,
+} from "@/components/scheduled/scheduled_failure";
 
 interface ScheduledData {
   id: string;
@@ -630,11 +633,13 @@ export function ScheduledPopupViewer({
             </div>
 
             <div className="flex items-center gap-1 flex-shrink-0">
-              <EmailTag
-                icon="clock"
-                label={format_scheduled_time(current_scheduled_at, t)}
-                variant="scheduled"
-              />
+              {!is_scheduled_sending_limited(scheduled_data) && (
+                <EmailTag
+                  icon="clock"
+                  label={format_scheduled_time(current_scheduled_at, t)}
+                  variant="scheduled"
+                />
+              )}
             </div>
           </div>
         </div>
