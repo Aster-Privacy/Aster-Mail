@@ -25,6 +25,7 @@ const h = vi.hoisted(() => ({
   delete_mock: vi.fn(),
   get_mock: vi.fn(),
   unreadable: new Set<string>(),
+  refuse_deletes: false,
   uid: "u1" as string | null,
 }));
 
@@ -62,6 +63,7 @@ vi.mock("./encrypted_storage", () => ({
     );
   },
   encrypted_delete: async (key: string) => {
+    if (h.refuse_deletes) throw new Error("storage busy");
     h.storage.delete(key);
   },
 }));
@@ -74,6 +76,7 @@ import {
   consume_ec_prekey,
   ec_prekey_consumer,
   load_unused_ec_one_time_secret,
+  retry_ec_prekey_deletes,
 } from "./ec_prekey_consumed";
 import {
   capture_decrypt_readiness,
@@ -92,11 +95,25 @@ import {
 describe("one-time ec prekey consumption", () => {
   beforeEach(() => {
     h.delete_mock.mockReset();
+    h.refuse_deletes = false;
     h.get_mock.mockReset();
     h.get_mock.mockResolvedValue({ error: "not found", code: "NOT_FOUND" });
     h.delete_mock.mockResolvedValue({ data: { deleted: true } });
     h.unreadable.clear();
     h.uid = "u1";
+  });
+
+  it("removes a used secret later when the first local delete fails", async () => {
+    const stored = "ec_one_time_prekey_secret_u1_611";
+
+    h.storage.set(stored, { key_id: 611, secret_key_b64: "AQID" });
+    h.refuse_deletes = true;
+    await consume_ec_prekey(611, "eph-a");
+    expect(h.storage.has(stored)).toBe(true);
+
+    h.refuse_deletes = false;
+    await retry_ec_prekey_deletes();
+    expect(h.storage.has(stored)).toBe(false);
   });
 
   it("remembers the opening message that used a key and refuses another", async () => {

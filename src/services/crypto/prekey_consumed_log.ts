@@ -42,6 +42,7 @@ function unreadable_log(): PrekeyConsumedLogUnreadableError {
 
 export interface PrekeyConsumedLog {
   consumer(key_id: number): Promise<string | null>;
+  used_among(key_ids: ReadonlyArray<number>): Promise<number[]>;
   record(key_id: number, ephemeral_b64: string): Promise<void>;
   defer_delete(key_id: number): Promise<void>;
   retry_deletes(remove: (key_id: number) => Promise<boolean>): Promise<void>;
@@ -325,6 +326,15 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
       if (found !== null) return found;
 
       return extras.evicted.includes(key_id) ? PREKEY_EVICTED_CONSUMER : null;
+    },
+    async used_among(key_ids) {
+      const { record, extras } = await read(await scope_key());
+      const used = new Set([
+        ...record.map(([id]) => Number(id)),
+        ...extras.evicted,
+      ]);
+
+      return key_ids.filter((key_id) => used.has(key_id));
     },
     async record(key_id, ephemeral_b64) {
       const scope = await scope_key();
