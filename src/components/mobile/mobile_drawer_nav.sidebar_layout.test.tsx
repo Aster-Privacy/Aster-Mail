@@ -39,7 +39,6 @@ vi.mock("@aster/ui", async (import_original) => {
     MobileDrawerNavIndicator: () => null,
     MobileDrawerBackButton: () => null,
     MobileDrawerSectionPlaceholder: () => null,
-    MobileDrawerTagIcon: () => null,
     MobileDrawerSectionHeader: ({
       label,
       is_first,

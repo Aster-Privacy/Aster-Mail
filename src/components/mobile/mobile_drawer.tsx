@@ -35,6 +35,7 @@ import { show_plan_limit_upgrade } from "@/stores/upgrade_store";
 import { use_dialog_shell } from "@/lib/use_dialog_shell";
 import { use_should_reduce_motion } from "@/provider";
 import { use_auth } from "@/contexts/auth_context";
+import { use_preferences } from "@/contexts/preferences_context";
 import { use_primary_identity } from "@/lib/primary_identity";
 import { use_i18n } from "@/lib/i18n/context";
 import { has_sibling_named, use_folders } from "@/hooks/use_folders";
@@ -106,14 +107,17 @@ export const MobileDrawer = memo(function MobileDrawer({
     sort_folders_a_z,
     refresh: refresh_folders,
   } = use_folders();
+  const { preferences } = use_preferences();
+  const show_label_unread = preferences.sidebar_label_unread_count === true;
   const {
     state: tags_state,
     counts: tag_counts,
+    unread_counts: tag_unread_counts,
     create_new_tag,
     update_existing_tag,
     delete_existing_tag,
     refresh: refresh_tags,
-  } = use_tags();
+  } = use_tags({ track_unread: show_label_unread });
   const {
     sidebar_aliases: aliases,
     sidebar_hidden_aliases: hidden_aliases,
@@ -658,7 +662,7 @@ export const MobileDrawer = memo(function MobileDrawer({
             on_toggle_lock={handle_toggle_lock}
             spam_unread={spam_unread}
             stats={stats}
-            tag_counts={tag_counts}
+            tag_counts={show_label_unread ? tag_unread_counts : tag_counts}
             tags={tags}
             tags_load_failed={Boolean(tags_state.error)}
             tags_loading={tags_state.is_loading}

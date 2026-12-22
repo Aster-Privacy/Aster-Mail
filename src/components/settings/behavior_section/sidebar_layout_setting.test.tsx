@@ -352,6 +352,31 @@ describe("SidebarLayoutSetting", () => {
     });
   });
 
+  it("turns the label unread count on and off and saves right away", () => {
+    render_setting();
+
+    expect(switch_for("settings.sidebar_label_unread_count").checked).toBe(
+      false,
+    );
+
+    click(switch_for("settings.sidebar_label_unread_count"));
+    expect(store.calls.at(-1)).toEqual({
+      key: "sidebar_label_unread_count",
+      value: true,
+      immediate: true,
+    });
+    expect(switch_for("settings.sidebar_label_unread_count").checked).toBe(
+      true,
+    );
+
+    click(switch_for("settings.sidebar_label_unread_count"));
+    expect(store.calls.at(-1)).toEqual({
+      key: "sidebar_label_unread_count",
+      value: false,
+      immediate: true,
+    });
+  });
+
   it("keeps unknown hidden ids when toggling", () => {
     set_prefs({ sidebar_hidden_items: ["future_item"] });
     render_setting();

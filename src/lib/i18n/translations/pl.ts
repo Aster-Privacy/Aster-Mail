@@ -10438,6 +10438,10 @@ export const pl = {
     sidebar_show_all_folders_description: "Pokazuje wszystkie foldery na pasku bocznym, a nie tylko pierwsze pięć.",
     sidebar_spam_unread_count: "Pokazuj liczbę nieprzeczytanych w folderze Spam",
     sidebar_spam_unread_count_description: "Pokazuje, ile wiadomości w folderze Spam jest nieprzeczytanych, aby prawdziwa poczta, która tam trafi, nie umknęła uwadze.",
+    sidebar_label_unread_count:
+      "Pokazuj liczbę nieprzeczytanych przy etykietach",
+    sidebar_label_unread_count_description:
+      "Pokazuje, ile rozmów z każdą etykietą jest nieprzeczytanych.",
     sidebar_move_section_up: "Przenieś {{name}} w górę",
     sidebar_move_section_down: "Przenieś {{name}} w dół",
     screener_tab: "Filtr nadawców",
@@ -14317,6 +14321,8 @@ export const pl = {
     sidebar_mail_items: "pasek boczny, skrzynki, foldery, pokaż foldery, ukryj foldery",
     sidebar_show_all_folders: "foldery, pokaż wszystkie foldery, więcej folderów, rozwiń foldery, pasek boczny",
     sidebar_spam_unread_count: "spam, niechciane, nieprzeczytane, licznik, pasek boczny",
+    sidebar_label_unread_count:
+      "etykiety, tagi, nieprzeczytane, licznik, pasek boczny",
     quick_preview_text: "podgląd, fragment, podgląd wiadomości, wiersze podglądu",
     signature: "podpis, zakończenie, stopka",
     haptic_feedback_title: "haptyka, wibracje, wibruj, informacja zwrotna",

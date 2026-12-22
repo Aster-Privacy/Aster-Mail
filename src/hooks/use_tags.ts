@@ -37,6 +37,7 @@ import {
   add_tag_to_item,
   remove_tag_from_item,
   bulk_reorder_tags,
+  on_tag_assignments_changed,
   type TagDefinition,
   type CreateTagRequest,
   type UpdateTagRequest,
@@ -46,6 +47,7 @@ import {
   get_vault_from_memory,
   has_passphrase_in_memory,
   on_keys_ready,
+  on_vault_cleared,
 } from "@/services/crypto/memory_key_store";
 import { emit_tags_changed, MAIL_EVENTS } from "@/hooks/mail_events";
 import { use_auth_safe } from "@/contexts/auth_context";
@@ -84,10 +86,22 @@ interface TagCounts {
   [tag_token: string]: number;
 }
 
+const NO_COUNTS: TagCounts = {};
+const COUNTS_DEBOUNCE_MS = 500;
+const COUNTS_CONFIRM_MS = 4_000;
 const TAG_RETRY_DELAYS_MS = [400, 1_200, 3_000];
 const TAG_BACKGROUND_RETRY_DELAYS_MS = [8_000, 20_000, 45_000];
 const TAG_FAILED_FETCH_RETRY_MS = 60_000;
 const TAG_RECOVERY_MIN_INTERVAL_MS = 5_000;
+
+function same_tag_counts(a: TagCounts, b: TagCounts): boolean {
+  const a_keys = Object.keys(a);
+
+  return (
+    a_keys.length === Object.keys(b).length &&
+    a_keys.every((key) => a[key] === b[key])
+  );
+}
 
 const tag_recovery = { in_flight: false, last_ms: -Infinity };
 
@@ -157,9 +171,14 @@ export function clear_tags_cache(): void {
   tag_recovery.last_ms = -Infinity;
 }
 
+interface UseTagsOptions {
+  track_unread?: boolean;
+}
+
 interface UseTagsReturn {
   state: TagsState;
   counts: TagCounts;
+  unread_counts: TagCounts;
   fetch_tags: (params?: ListTagsParams) => Promise<void>;
   fetch_counts: () => Promise<void>;
   create_new_tag: (
@@ -352,7 +371,9 @@ export function build_undecryptable_tag(
   };
 }
 
-export function use_tags(): UseTagsReturn {
+export function use_tags({
+  track_unread = false,
+}: UseTagsOptions = {}): UseTagsReturn {
   const { t } = use_i18n();
   const auth = use_auth_safe();
   const user = auth?.user ?? null;
@@ -363,6 +384,11 @@ export function use_tags(): UseTagsReturn {
     total: cached_tags.total,
   });
   const [counts, set_counts] = useState<TagCounts>({});
+  const [unread_counts, set_unread_counts] = useState<TagCounts>(NO_COUNTS);
+  const track_unread_ref = useRef(track_unread);
+  const tracked_at_mount_ref = useRef(track_unread);
+
+  track_unread_ref.current = track_unread;
   const abort_ref = useRef<AbortController | null>(null);
   const prev_user_id_ref = useRef<string | null>(null);
   const fetch_generation_ref = useRef(0);
@@ -599,11 +625,22 @@ export function use_tags(): UseTagsReturn {
         }
 
         const new_counts: TagCounts = {};
+        const new_unread_counts: TagCounts = {};
 
         for (const item of response.data.counts) {
           new_counts[item.tag_token] = item.count;
+
+          if (typeof item.unread_count === "number") {
+            new_unread_counts[item.tag_token] = item.unread_count;
+          }
         }
         set_counts(new_counts);
+
+        if (track_unread_ref.current) {
+          set_unread_counts((prev) =>
+            same_tag_counts(prev, new_unread_counts) ? prev : new_unread_counts,
+          );
+        }
 
         return;
       } catch {
@@ -1044,6 +1081,7 @@ export function use_tags(): UseTagsReturn {
         total: 0,
       });
       set_counts({});
+      set_unread_counts(NO_COUNTS);
     }
 
     if (current_user_id !== null) {
@@ -1075,7 +1113,7 @@ export function use_tags(): UseTagsReturn {
         if (has_passphrase_in_memory()) {
           fetch_counts();
         }
-      }, 500);
+      }, COUNTS_DEBOUNCE_MS);
     };
 
     const tags_handler = () => {
@@ -1156,9 +1194,74 @@ export function use_tags(): UseTagsReturn {
     };
   }, [fetch_counts, fetch_tags]);
 
+  useEffect(() => {
+    if (!track_unread) return;
+
+    let debounce: ReturnType<typeof setTimeout> | null = null;
+    let confirm: ReturnType<typeof setTimeout> | null = null;
+
+    const refetch = () => {
+      if (has_passphrase_in_memory()) void fetch_counts();
+    };
+
+    const stale_handler = () => {
+      if (debounce) clearTimeout(debounce);
+      debounce = setTimeout(refetch, COUNTS_DEBOUNCE_MS);
+    };
+
+    const item_updated_handler = (event: Event) => {
+      const detail = (event as CustomEvent<MailItemUpdatedEventDetail>).detail;
+
+      if (detail?.is_read !== undefined) stale_handler();
+      if (
+        detail?.is_read !== undefined ||
+        detail?.is_trashed !== undefined ||
+        detail?.is_spam !== undefined ||
+        detail?.tags !== undefined
+      ) {
+        if (confirm) clearTimeout(confirm);
+        confirm = setTimeout(refetch, COUNTS_CONFIRM_MS);
+      }
+    };
+
+    if (tracked_at_mount_ref.current) {
+      tracked_at_mount_ref.current = false;
+    } else {
+      refetch();
+    }
+
+    const unsubscribe_assignments = on_tag_assignments_changed(stale_handler);
+    const unsubscribe_vault = on_vault_cleared(() => {
+      counts_generation_ref.current += 1;
+      set_unread_counts(NO_COUNTS);
+    });
+
+    window.addEventListener(MAIL_EVENTS.MAIL_STATS_STALE, stale_handler);
+    window.addEventListener(MAIL_EVENTS.FOLDERS_CHANGED, stale_handler);
+    window.addEventListener(
+      MAIL_EVENTS.MAIL_ITEM_UPDATED,
+      item_updated_handler,
+    );
+
+    return () => {
+      if (debounce) clearTimeout(debounce);
+      if (confirm) clearTimeout(confirm);
+      unsubscribe_assignments();
+      unsubscribe_vault();
+      window.removeEventListener(MAIL_EVENTS.MAIL_STATS_STALE, stale_handler);
+      window.removeEventListener(MAIL_EVENTS.FOLDERS_CHANGED, stale_handler);
+      window.removeEventListener(
+        MAIL_EVENTS.MAIL_ITEM_UPDATED,
+        item_updated_handler,
+      );
+      set_unread_counts(NO_COUNTS);
+    };
+  }, [track_unread, fetch_counts]);
+
   return {
     state,
     counts,
+    unread_counts,
     fetch_tags,
     fetch_counts,
     create_new_tag,

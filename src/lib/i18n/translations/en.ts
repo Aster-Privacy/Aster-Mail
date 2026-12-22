@@ -9971,6 +9971,9 @@ export const en: Translations = {
     sidebar_show_all_folders_description: "Show every folder in the sidebar, not only the first five.",
     sidebar_spam_unread_count: "Show unread count on Spam",
     sidebar_spam_unread_count_description: "Show how many messages in Spam are unread, so real mail that lands there doesn't go unnoticed.",
+    sidebar_label_unread_count: "Show unread count on labels",
+    sidebar_label_unread_count_description:
+      "Show how many conversations with each label are unread.",
     sidebar_move_section_up: "Move {{name}} up",
     sidebar_move_section_down: "Move {{name}} down",
     screener_tab: "Screener",
@@ -13779,6 +13782,7 @@ export const en: Translations = {
     sidebar_mail_items: "sidebar, mailboxes, folders, show folders, hide folders",
     sidebar_show_all_folders: "folders, show all folders, more folders, expand folders, sidebar",
     sidebar_spam_unread_count: "spam, junk, unread, count, badge, sidebar",
+    sidebar_label_unread_count: "labels, tags, unread, count, badge, sidebar",
     quick_preview_text: "preview, snippet, message preview, preview lines",
     signature: "signature, sign off, footer",
     haptic_feedback_title: "haptics, vibration, vibrate, feedback",

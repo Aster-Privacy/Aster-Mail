@@ -6200,6 +6200,9 @@ const settings_id_additional = {
   sidebar_spam_unread_count: "Tampilkan jumlah belum dibaca di Spam",
   sidebar_spam_unread_count_description:
     "Tampilkan berapa pesan di Spam yang belum dibaca, agar email asli yang masuk ke sana tidak terlewat.",
+  sidebar_label_unread_count: "Tampilkan jumlah belum dibaca di label",
+  sidebar_label_unread_count_description:
+    "Tampilkan berapa percakapan dengan setiap label yang belum dibaca.",
   sidebar_move_section_up: "Pindahkan {{name}} ke atas",
   sidebar_move_section_down: "Pindahkan {{name}} ke bawah",
   "connection.title": "Koneksi",
@@ -11730,6 +11733,10 @@ export const id: Translations = {
     sidebar_spam_unread_count: with_id_keywords(
       "spam, junk, unread, count, badge, sidebar",
       "spam, sampah, belum dibaca, jumlah, penghitung, bilah samping",
+    ),
+    sidebar_label_unread_count: with_id_keywords(
+      "labels, tags, unread, count, badge, sidebar",
+      "label, tag, belum dibaca, jumlah, penghitung, bilah samping",
     ),
     quick_preview_text: with_id_keywords(
       "preview, snippet, message preview, preview lines",

@@ -10108,6 +10108,9 @@ export const tr = {
     sidebar_show_all_folders_description: "Kenar çubuğunda yalnızca ilk beşi değil, tüm klasörleri gösterir.",
     sidebar_spam_unread_count: "Önemsiz'de okunmamış sayısını göster",
     sidebar_spam_unread_count_description: "Önemsiz klasöründe kaç iletinin okunmadığını gösterir, böylece oraya düşen gerçek e-postaları gözden kaçırmazsınız.",
+    sidebar_label_unread_count: "Etiketlerde okunmamış sayısını göster",
+    sidebar_label_unread_count_description:
+      "Her etikette kaç görüşmenin okunmadığını gösterir.",
     sidebar_move_section_up: "{{name}} öğesini yukarı taşı",
     sidebar_move_section_down: "{{name}} öğesini aşağı taşı",
     screener_tab: "Gönderen filtresi",
@@ -13928,6 +13931,8 @@ export const tr = {
     sidebar_mail_items: "posta öğeleri, kenar çubuğu, posta kutuları, klasörler, klasörleri göster, klasörleri gizle",
     sidebar_show_all_folders: "klasörler, tüm klasörleri göster, daha fazla klasör, klasörleri genişlet, kenar çubuğu",
     sidebar_spam_unread_count: "önemsiz, spam, okunmamış, sayaç, kenar çubuğu",
+    sidebar_label_unread_count:
+      "etiketler, etiket, okunmamış, sayaç, kenar çubuğu",
     quick_preview_text: "önizleme metni, önizleme, özet, ileti önizlemesi, önizleme satırları",
     signature: "imza, kapanış, alt bilgi",
     haptic_feedback_title: "dokunsal geri bildirim, titreşim, titret, geri bildirim",
