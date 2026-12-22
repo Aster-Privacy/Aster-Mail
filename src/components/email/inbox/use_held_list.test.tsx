@@ -31,17 +31,34 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 let seen: { value: string; is_held: boolean } | null = null;
 
-function Probe(props: { scope: string; live: string; ready: boolean }): null {
-  seen = use_held_list(props.scope, props.live, props.ready);
+function Probe(props: {
+  scope: string;
+  live: string;
+  ready: boolean;
+  hold_same_scope?: boolean;
+}): null {
+  seen = use_held_list(
+    props.scope,
+    props.live,
+    props.ready,
+    props.hold_same_scope,
+  );
 
   return null;
 }
 
 let root: Root | null = null;
 
-function render(scope: string, live: string, ready: boolean): void {
+function render(
+  scope: string,
+  live: string,
+  ready: boolean,
+  hold_same_scope?: boolean,
+): void {
   if (!root) root = createRoot(document.createElement("div"));
-  act(() => root!.render(createElement(Probe, { scope, live, ready })));
+  act(() =>
+    root!.render(createElement(Probe, { scope, live, ready, hold_same_scope })),
+  );
 }
 
 describe("use_held_list", () => {
@@ -83,6 +100,14 @@ describe("use_held_list", () => {
   it("does not hold a scope against itself", () => {
     render("a", "rows-a", true);
     render("a", "rows-a2", false);
+    expect(seen).toEqual({ value: "rows-a2", is_held: false });
+  });
+
+  it("holds a scope against itself when asked to", () => {
+    render("a", "rows-a", true);
+    render("a", "", false, true);
+    expect(seen).toEqual({ value: "rows-a", is_held: true });
+    render("a", "rows-a2", true);
     expect(seen).toEqual({ value: "rows-a2", is_held: false });
   });
 });

@@ -38,6 +38,48 @@ import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
 import { apply_flag_intents } from "@/services/read_intent";
 
 const MAP_CHUNK_SIZE = 25;
+const SLOW_ROW_GRACE_MS = 1000;
+
+function settle_page_rows<T>(
+  tasks: Promise<T>[],
+  on_slow: (index: number) => T,
+): Promise<PromiseSettledResult<T>[]> {
+  const quorum = Math.ceil(tasks.length / 2);
+
+  return new Promise((resolve) => {
+    const settled = new Map<number, PromiseSettledResult<T>>();
+    let grace: ReturnType<typeof setTimeout> | null = null;
+
+    const finish = () => {
+      if (grace) clearTimeout(grace);
+      resolve(
+        tasks.map(
+          (_, index) =>
+            settled.get(index) ?? {
+              status: "fulfilled",
+              value: on_slow(index),
+            },
+        ),
+      );
+    };
+    const record = (index: number, result: PromiseSettledResult<T>) => {
+      settled.set(index, result);
+      if (settled.size === tasks.length) {
+        finish();
+      } else if (settled.size >= quorum && !grace) {
+        grace = setTimeout(finish, SLOW_ROW_GRACE_MS);
+      }
+    };
+
+    if (tasks.length === 0) finish();
+    tasks.forEach((task, index) => {
+      task.then(
+        (value) => record(index, { status: "fulfilled", value }),
+        (reason: unknown) => record(index, { status: "rejected", reason }),
+      );
+    });
+  });
+}
 
 export interface FetchByIdsResult {
   emails: InboxEmail[];
@@ -75,8 +117,10 @@ export async function fetch_mail_by_ids_reconciled(
   const server_ids = new Set(response.data.items.map((item) => item.id));
   const missing_ids = ids.filter((id) => !server_ids.has(id));
 
-  const results = await Promise.allSettled(
-    response.data.items.map(async (item) => {
+  const items = response.data.items;
+  const known_metadata = new Map<string, MailItemMetadata | null>();
+  const results = await settle_page_rows(
+    items.map(async (item) => {
       const { envelope, metadata, body_summary } =
         await decrypt_list_item_cached(item, user_email, async () => {
           let cacheable = true;
@@ -99,7 +143,11 @@ export async function fetch_mail_by_ids_reconciled(
                     item.encrypted_metadata!,
                     item.metadata_nonce!,
                     item.metadata_version,
-                  )
+                  ).then((opened) => {
+                    known_metadata.set(item.id, opened);
+
+                    return opened;
+                  })
                 : Promise.resolve(null),
             ]);
           } catch {
@@ -135,6 +183,12 @@ export async function fetch_mail_by_ids_reconciled(
         });
 
       return { item, envelope, metadata, body_summary };
+    }),
+    (index) => ({
+      item: items[index],
+      envelope: null,
+      metadata: known_metadata.get(items[index].id) ?? null,
+      body_summary: undefined,
     }),
   );
 

@@ -47,6 +47,9 @@ import { use_removal_emptied } from "@/components/email/inbox/use_removal_emptie
 import { use_held_list } from "@/components/email/inbox/use_held_list";
 import { route_for_view } from "@/components/email/inbox/view_route";
 import { use_online_status } from "@/hooks/use_online_status";
+import { REMOVAL_SETTLE_MS } from "@/hooks/list_removal";
+import { removed_within } from "@/services/removed_items";
+import { has_passphrase_in_memory } from "@/services/crypto/memory_key_store";
 import { builtin_category_def } from "@/data/category_catalog";
 import { type BulkScopeFilter } from "@/services/api/mail";
 import { list_group_by_in_view } from "@/services/mail_sort/view_membership";
@@ -238,7 +241,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
 
         set_is_paginating(!instant);
         fetch_page(current_page, page_size, {
-          force: true,
+          force: !categories.enabled,
           silent: categories.enabled,
         }).finally(() => {
           if (paginate_seq !== paginate_seq_ref.current) return;
@@ -484,6 +487,10 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     list_scope_key,
     live_list_rows,
     !list_pending && !list_load_failed,
+    skeleton_pending &&
+      filtered_emails.length === 0 &&
+      has_passphrase_in_memory() &&
+      !removed_within(REMOVAL_SETTLE_MS),
   );
   const previous = held_list.value;
   const safe_to_hold =
@@ -1017,6 +1024,25 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     current_view,
   });
 
+  const settled_pager_total_key = `${header_count_key}|${user?.id ?? ""}`;
+  const settled_pager_total_ref = useRef({
+    key: settled_pager_total_key,
+    total: 0,
+  });
+
+  if (settled_pager_total_ref.current.key !== settled_pager_total_key) {
+    settled_pager_total_ref.current = {
+      key: settled_pager_total_key,
+      total: 0,
+    };
+  }
+
+  const category_total_pending = categories.enabled && !index_backs_pages;
+
+  if (categories.enabled && index_backs_pages) {
+    settled_pager_total_ref.current.total = unfiltered_total_for_pages;
+  }
+
   const pager_total = list_load_failed
     ? 0
     : is_server_filtered
@@ -1025,9 +1051,11 @@ export function use_email_inbox_state(props: EmailInboxProps) {
           total_pages,
           page_size,
         )
-      : is_client_filtered
-        ? unfiltered_total_for_pages
-        : effective_total_for_pages;
+      : category_total_pending
+        ? settled_pager_total_ref.current.total
+        : is_client_filtered
+          ? unfiltered_total_for_pages
+          : effective_total_for_pages;
 
   const nav = use_inbox_navigation({
     current_page,

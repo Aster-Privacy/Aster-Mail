@@ -345,6 +345,23 @@ describe("use_category_inbox instant category switch", () => {
     act(() => root.unmount());
   });
 
+  it("paints the inbox at once when leaving an empty tab", async () => {
+    mocks.page_ids.set("social", []);
+
+    const { states, root, set_category } = make_harness("social");
+
+    await flush();
+    await flush(400);
+
+    const switched_at = states.length;
+
+    set_category("primary");
+    await flush();
+
+    expect_instant(states.slice(switched_at), ["p1", "p2"]);
+    act(() => root.unmount());
+  });
+
   it("drops the decrypted rows when the mail cache is cleared", async () => {
     const first = make_harness();
 

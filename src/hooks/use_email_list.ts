@@ -1556,7 +1556,7 @@ export function use_email_list(
   ]);
 
   useEffect(() => {
-    if (!state.is_loading) return;
+    if (!is_mail_view || !state.is_loading) return;
 
     let safety_timeout: ReturnType<typeof setTimeout>;
 
@@ -1588,7 +1588,7 @@ export function use_email_list(
     safety_timeout = setTimeout(settle_or_wait, LOADING_SAFETY_MS);
 
     return () => clearTimeout(safety_timeout);
-  }, [state.is_loading, has_keys, is_authenticated]);
+  }, [is_mail_view, state.is_loading, has_keys, is_authenticated]);
 
   useEffect(() => {
     if (!is_mail_view || !has_keys) return;

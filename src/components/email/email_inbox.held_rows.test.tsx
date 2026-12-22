@@ -40,6 +40,7 @@ const hoisted = vi.hoisted(() => ({
   empty: false,
   skeleton: false,
   held: false,
+  held_view: "sent",
   blocked: false,
   row_clicks: 0,
   categories: false,
@@ -93,7 +94,9 @@ vi.mock("@/components/email/email_list_header", () => ({
   EmailListHeader: ({
     on_page_change,
     on_jump_to_page,
+    display_count,
   }: {
+    display_count?: number;
     on_page_change?: (page: number) => void;
     on_jump_to_page?: (page: number) => void;
   }) => {
@@ -101,6 +104,7 @@ vi.mock("@/components/email/email_list_header", () => ({
 
     return change_page ? (
       <button
+        data-count={display_count}
         data-testid="next-page"
         type="button"
         onClick={() => change_page(1)}
@@ -239,7 +243,14 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
         handle_category_drop: noop,
         empty_state_visible: hoisted.empty && !hoisted.skeleton,
         list_pending: hoisted.skeleton,
-        held_scope: hoisted.held ? { view: "sent", row_count: 1 } : null,
+        held_scope: hoisted.held
+          ? {
+              view: hoisted.held_view,
+              category: null,
+              filter: "all",
+              row_count: 1,
+            }
+          : null,
         held_rows: hoisted.held
           ? {
               view: "sent",
@@ -316,6 +327,7 @@ beforeEach(() => {
   hoisted.empty = false;
   hoisted.skeleton = false;
   hoisted.held = false;
+  hoisted.held_view = "sent";
   hoisted.blocked = false;
   hoisted.row_clicks = 0;
   hoisted.categories = false;
@@ -350,6 +362,27 @@ describe("EmailInbox while a view loads", () => {
     expect(host.querySelector('[data-testid="loading-state"]')).toBeNull();
     expect(host.querySelector('[data-testid="empty-state"]')).toBeNull();
     expect(list_panel().getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("keeps the unread count while another page of the same list loads", () => {
+    const count = () =>
+      host
+        .querySelector('[data-testid="next-page"]')
+        ?.getAttribute("data-count");
+
+    render_inbox();
+    expect(count()).toBe("3");
+
+    hoisted.skeleton = true;
+    hoisted.empty = true;
+    hoisted.held = true;
+    hoisted.held_view = "inbox";
+    render_inbox();
+    expect(count()).toBe("3");
+
+    hoisted.held_view = "sent";
+    render_inbox();
+    expect(count()).toBeNull();
   });
 
   it("makes held rows inert so they cannot be activated", () => {
