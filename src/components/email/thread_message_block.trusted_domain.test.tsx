@@ -322,7 +322,14 @@ describe("ThreadMessageBlock trusted image domains", () => {
     expect(html).not.toContain("garden.woff2");
     expect(html).not.toContain("style.css");
     expect(html).not.toContain("fonts.css");
-    expect(html).not.toContain("open.gif");
+    const rendered = new DOMParser().parseFromString(html!, "text/html");
+    const tracker = rendered.querySelector("[data-tracking-pixel='true']");
+
+    expect(tracker?.getAttribute("data-blocked")).toBe("true");
+    expect(tracker?.getAttribute("src")).toMatch(/^data:image\/svg\+xml,/);
+    expect(
+      [...rendered.images].filter(({ src }) => src.includes("open.gif")),
+    ).toHaveLength(0);
     expect(
       container!.querySelector("[data-testid='trackers-blocked']"),
     ).not.toBe(null);
