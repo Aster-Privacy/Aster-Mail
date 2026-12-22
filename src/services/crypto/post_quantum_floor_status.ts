@@ -27,6 +27,18 @@ type CoverageStatus =
   | "downgraded"
   | "untrusted";
 
+export type SessionPostQuantumStatus =
+  | "supported"
+  | "unsupported"
+  | "unverified"
+  | "renewing";
+
+export function uncovered_status(
+  advertised_key: string | null | undefined,
+): "unsupported" | "unverified" {
+  return advertised_key ? "unverified" : "unsupported";
+}
+
 export async function with_remembered_post_quantum<
   Status extends CoverageStatus,
 >(recipient: string, status: Status): Promise<Status | "downgraded"> {

@@ -131,6 +131,10 @@ import {
   session_contradicts_pin,
 } from "./ratchet_owner_pin_reuse";
 import { null_unless_unavailable } from "./ratchet_lookup_outcome";
+import {
+  uncovered_status,
+  type SessionPostQuantumStatus,
+} from "./post_quantum_floor_status";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
@@ -1029,18 +1033,6 @@ export type PostQuantumRecipientStatus =
   | "unverified"
   | "downgraded"
   | "untrusted";
-
-type SessionPostQuantumStatus =
-  | "supported"
-  | "unsupported"
-  | "unverified"
-  | "renewing";
-
-function uncovered_status(
-  advertised_key: string | null | undefined,
-): "unsupported" | "unverified" {
-  return advertised_key ? "unverified" : "unsupported";
-}
 
 async function session_post_quantum_status(
   bootstrap: BootstrapData,
