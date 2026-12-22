@@ -26,6 +26,7 @@ import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key, language: "en" }),
@@ -161,7 +162,7 @@ function open_panel(node: ReactElement): string {
 
   document.body.appendChild(container);
   root = createRoot(container);
-  act(() => root!.render(node));
+  act(() => root!.render(<MemoryRouter>{node}</MemoryRouter>));
 
   for (const button of [...document.querySelectorAll("button")]) {
     act(() => button.click());
