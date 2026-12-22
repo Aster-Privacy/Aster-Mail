@@ -142,22 +142,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     let cancelled = false;
 
-    import("@tauri-apps/api/window")
-      .then(({ getCurrentWindow }) => {
+    import("@tauri-apps/api/core")
+      .then(({ invoke }) => {
         if (cancelled) return;
 
-        return getCurrentWindow().setTheme(
-          theme_preference === "system" ? null : theme_preference,
-        );
+        return invoke("set_window_theme", {
+          preference: theme_preference,
+          dark: theme === "dark",
+        });
       })
-      .catch((caught) =>
-        ignore_error("contexts/theme_context:sync_native_theme", caught),
-      );
+      .catch((caught) => {
+        console.error("Window theme was not applied", caught);
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [theme_preference]);
+  }, [theme_preference, theme]);
 
   const apply_preference = useCallback((pref: ThemePreference) => {
     const resolved = resolve_theme(pref);
