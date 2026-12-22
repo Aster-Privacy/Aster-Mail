@@ -19,13 +19,39 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { MobileSidebarNavButtonProps } from "@aster/ui";
+import type { SidebarCountKind } from "@/components/common/sidebar_count";
 
 import { MobileSidebarNavButton } from "@aster/ui";
 
+import { CountBadge } from "@/components/common/count_badge";
 import { app_locale } from "@/utils/date_format";
 
-export type SidebarNavButtonProps = Omit<MobileSidebarNavButtonProps, "locale">;
+export interface SidebarNavButtonProps
+  extends Omit<MobileSidebarNavButtonProps, "locale"> {
+  count_kind?: SidebarCountKind;
+}
 
-export function SidebarNavButton(props: SidebarNavButtonProps) {
-  return <MobileSidebarNavButton {...props} locale={app_locale()} />;
+export function SidebarNavButton({
+  count,
+  count_kind = "unread",
+  trailing,
+  ...props
+}: SidebarNavButtonProps) {
+  return (
+    <MobileSidebarNavButton
+      {...props}
+      locale={app_locale()}
+      trailing={
+        <>
+          {trailing}
+          <CountBadge
+            is_mobile
+            count={count ?? 0}
+            is_active={props.active}
+            kind={count_kind}
+          />
+        </>
+      }
+    />
+  );
 }

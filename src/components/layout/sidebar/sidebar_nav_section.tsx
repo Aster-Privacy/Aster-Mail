@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { SidebarCountKind } from "@/components/common/sidebar_count";
 import type { DragEvent, ElementType, ReactNode, RefObject } from "react";
 
 import { Fragment, memo, useEffect, useRef, useState } from "react";
@@ -111,6 +112,7 @@ interface NavItem {
   path: string;
   button_ref: RefObject<HTMLButtonElement>;
   count?: number;
+  count_kind?: SidebarCountKind;
   hide_count?: boolean;
   on_after_navigate?: () => void;
   after?: ReactNode;
@@ -223,6 +225,7 @@ export const SidebarNavSection = memo(function SidebarNavSection({
       path: "/",
       button_ref: inbox_ref,
       count: stats.unread,
+      count_kind: "unread",
       on_after_navigate: () =>
         window.dispatchEvent(new CustomEvent("astermail:inbox-home")),
       after: inbox_children_slot,
@@ -296,6 +299,7 @@ export const SidebarNavSection = memo(function SidebarNavSection({
       path: "/spam",
       button_ref: spam_ref,
       count: spam_unread ?? stats.spam,
+      count_kind: spam_unread === null ? "total" : "unread",
       hide_count: spam_unread === null,
       empty_action: { folder: "spam", label: t("mail.empty_spam_button") },
     },
@@ -346,7 +350,11 @@ export const SidebarNavSection = memo(function SidebarNavSection({
         selected={selected}
         trailing={
           item.count !== undefined && !item.hide_count && !stats_loading ? (
-            <CountBadge count={item.count} is_active={selected} />
+            <CountBadge
+              count={item.count}
+              is_active={selected}
+              kind={item.count_kind ?? "total"}
+            />
           ) : undefined
         }
       />
