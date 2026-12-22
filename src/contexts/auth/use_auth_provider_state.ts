@@ -107,6 +107,10 @@ import { ensure_default_labels } from "@/services/labels/ensure_defaults";
 import { ensure_pgp_key_published } from "@/services/crypto/ensure_pgp_key_published";
 import { preload_openpgp } from "@/services/crypto/openpgp_loader";
 import { show_toast } from "@/components/toast/simple_toast";
+import {
+  pick_sign_out_survivor,
+  request_account_choice,
+} from "@/lib/account_choice_request";
 import { hard_redirect } from "@/lib/hard_redirect";
 import { take_post_switch_path } from "@/lib/post_switch_path";
 import {
@@ -574,7 +578,7 @@ export function use_auth_provider_state() {
     logout_in_flight.current = true;
 
     const current_id = state.current_account_id;
-    const other = state.accounts.find((a) => a.id !== current_id);
+    const other = pick_sign_out_survivor(state.accounts, current_id);
     let nav_target = other ? "/" : "/sign-in";
     let reload_into_survivor = false;
     const keeps_survivor = Boolean(other && current_id);
@@ -692,6 +696,7 @@ export function use_auth_provider_state() {
 
         const survivor_local = other.user.email.split("@")[0] ?? "";
 
+        request_account_choice();
         set_state((prev) => ({
           ...prev,
           user: null,

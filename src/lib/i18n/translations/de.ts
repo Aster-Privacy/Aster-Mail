@@ -11594,6 +11594,8 @@ export const de = {
     password_requirements: "Passwortanforderungen",
     account_chooser_title: "Konto auswählen",
     account_chooser_body: "Diese Adresse gehört zu keinem Konto, das auf diesem Gerät angemeldet ist. Wähle ein Konto aus, um fortzufahren.",
+    account_chooser_signed_out_body:
+      "Wähle ein auf diesem Gerät gespeichertes Konto aus, um fortzufahren.",
     account_chooser_empty: "Auf diesem Gerät ist kein Konto angemeldet.",
     passkey_verification: "Mit Passkey verifizieren",
     use_passkey_or_key: "Verwenden Sie den Passkey auf diesem Gerät, in Ihrem Passwortmanager oder auf Ihrem Sicherheitsschlüssel",
@@ -12112,6 +12114,10 @@ export const de = {
       "Dieser Code ist abgelaufen. Rufen Sie in Ihrer Desktop-App einen neuen ab.",
     device_code_expires_in: "Läuft ab in",
     device_code_get_new: "Neuen Code holen",
+    device_code_for_account:
+      "Um dich bei {{email}} anzumelden, bestätige diesen Code mit diesem Konto. Wenn du ihn mit einem anderen Konto bestätigst, wirst du stattdessen bei jenem Konto angemeldet.",
+    device_code_any_account:
+      "Mit diesem Code wirst du bei dem Konto angemeldet, mit dem du ihn bestätigst.",
     device_code_instruction:
       "Geben Sie diesen Code unter app.astermail.org/link-device ein, um Ihr Konto zu verknüpfen.",
     device_code_open_browser: "Browser öffnen",

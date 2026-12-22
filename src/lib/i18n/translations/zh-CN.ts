@@ -10306,6 +10306,7 @@ export const zh_CN = {
     password_requirements: "密码要求",
     account_chooser_title: "选择账户",
     account_chooser_body: "此地址与本设备上已登录的任何账户都不匹配。请选择一个账户以继续。",
+    account_chooser_signed_out_body: "请选择保存在此设备上的账户以继续。",
     account_chooser_empty: "本设备上没有已登录的账户。",
     passkey_verification: "使用 Passkey 验证",
     use_passkey_or_key: "使用此设备、密码管理器或安全密钥中的通行密钥",
@@ -10761,6 +10762,9 @@ export const zh_CN = {
     pair_device_failed:
       "无法完成配对。请从桌面应用重新开始。您的账户未受影响。",
     device_code_title: "关联此设备",
+    device_code_for_account:
+      "要登录 {{email}}，请使用该账户批准此验证码。如果您使用其他账户批准，您将登录到那个账户。",
+    device_code_any_account: "此验证码会让您登录到批准它的账户。",
     device_code_instruction:
       "在 app.astermail.org/link-device 输入此验证码以关联您的账户。",
     device_code_copy: "复制验证码",

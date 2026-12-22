@@ -11525,6 +11525,8 @@ export const it = {
     password_requirements: "Requisiti della password",
     account_chooser_title: "Scegli un account",
     account_chooser_body: "Questo indirizzo non corrisponde a nessun account connesso su questo dispositivo. Scegli un account per continuare.",
+    account_chooser_signed_out_body:
+      "Scegli un account salvato su questo dispositivo per continuare.",
     account_chooser_empty: "Nessun account è connesso su questo dispositivo.",
     passkey_verification: "Verifica con passkey",
     use_passkey_or_key: "Usa la passkey su questo dispositivo, nel tuo gestore di password o sulla tua chiave di sicurezza",
@@ -12031,6 +12033,10 @@ export const it = {
       "Questo codice è scaduto. Ottienine uno nuovo dalla tua app desktop.",
     device_code_expires_in: "Scade tra",
     device_code_get_new: "Ottieni nuovo codice",
+    device_code_for_account:
+      "Per accedere a {{email}}, approva questo codice da quell'account. Se lo approvi da un altro account, accedi invece a quell'altro account.",
+    device_code_any_account:
+      "Con questo codice accedi all'account da cui lo approvi.",
     device_code_instruction:
       "Inserisci questo codice su app.astermail.org/link-device per collegare il tuo account.",
     device_code_open_browser: "Apri browser",
