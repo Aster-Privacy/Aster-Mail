@@ -7924,13 +7924,6 @@ svg[data-slot="icon"][stroke-width="1.5"]:is(.h-4, .w-4, .h-3\.5, .w-3\.5) {
   height: 17px;
 }
 
-/* Keep one visible status during overlapping route and portal commits. */
-body:has(> [data-mail-loading="list"]) > [data-mail-loading="page"],
-body > [data-mail-loading="page"] ~ [data-mail-loading="page"],
-body > [data-mail-loading="list"] ~ [data-mail-loading="list"] {
-  display: none;
-}
-
 /* Radix keeps unmeasured floating surfaces above the viewport. */
 [data-radix-popper-content-wrapper][style*="translate(0, -200%)"],
 [data-radix-popper-content-wrapper][style*="translate(0px, -200%)"] {

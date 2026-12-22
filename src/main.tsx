@@ -32,6 +32,7 @@ import {
   subscribe_tab_account,
 } from "@/lib/tab_account";
 import { FullPageLoader } from "@/components/common/full_page_loader";
+import { LoadingToastHost } from "@/components/common/loading_toast_host";
 import { ErrorBoundary } from "@/components/ui/error_boundary";
 import {
   initialize_capacitor,
@@ -512,6 +513,7 @@ function mount_app(): void {
             <RootShell />
             <IconButtonTooltips />
           </ErrorBoundary>
+          <LoadingToastHost />
         </Provider>
       </Router>,
     );

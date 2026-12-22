@@ -26,6 +26,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NavSectionSkeleton } from "./nav_section_skeleton";
+import { LoadingToastHost } from "@/components/common/loading_toast_host";
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
@@ -47,7 +48,14 @@ describe("startup loading", () => {
     const host = document.createElement("div");
     const root = createRoot(host);
 
-    act(() => root.render(<NavSectionSkeleton rows={3} />));
+    act(() =>
+      root.render(
+        <>
+          <LoadingToastHost />
+          <NavSectionSkeleton rows={3} />
+        </>,
+      ),
+    );
     act(() => {
       vi.advanceTimersByTime(10_000);
     });

@@ -76,6 +76,9 @@ vi.mock("@/components/email/reveal_on_fonts_ready", () => ({
   reveal_on_fonts_ready: () => () => {},
 }));
 
+const { LoadingToastHost } = await import(
+  "@/components/common/loading_toast_host"
+);
 const { SandboxedEmailRenderer } = await import(
   "@/components/email/sandboxed_email_renderer"
 );
@@ -104,11 +107,14 @@ describe("SandboxedEmailRenderer loading state", () => {
 
     act(() => {
       root.render(
-        <SandboxedEmailRenderer
-          is_plain_text
-          email_id="msg-fast"
-          sanitized_html="hello there"
-        />,
+        <>
+          <LoadingToastHost />
+          <SandboxedEmailRenderer
+            is_plain_text
+            email_id="msg-fast"
+            sanitized_html="hello there"
+          />
+        </>,
       );
     });
 
@@ -138,11 +144,14 @@ describe("SandboxedEmailRenderer loading state", () => {
 
     act(() => {
       root.render(
-        <SandboxedEmailRenderer
-          is_plain_text
-          email_id="msg-slow"
-          sanitized_html="hello there"
-        />,
+        <>
+          <LoadingToastHost />
+          <SandboxedEmailRenderer
+            is_plain_text
+            email_id="msg-slow"
+            sanitized_html="hello there"
+          />
+        </>,
       );
     });
 
@@ -155,7 +164,7 @@ describe("SandboxedEmailRenderer loading state", () => {
 
     expect(pill).not.toBeNull();
     expect(container.contains(pill)).toBe(false);
-    expect(pill?.className.split(/\s+/)).toContain("fixed");
+    expect(pill?.parentElement?.className.split(/\s+/)).toContain("fixed");
     expect(slot).not.toBeNull();
     expect(slot?.childElementCount).toBe(0);
     expect(slot?.className.split(/\s+/)).toContain("pointer-events-none");
