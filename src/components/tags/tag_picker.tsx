@@ -184,13 +184,14 @@ export function TagPicker({
           }}
         >
           <div className="p-1.5">
-            <div className="flex items-center gap-2 px-2.5 h-8 rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)]">
-              <MagnifyingGlassIcon className="w-3.5 h-3.5 flex-shrink-0 text-txt-muted" />
+            <div className="relative">
+              <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none text-txt-muted" />
               <Input
                 autoFocus
-                className="flex-1 bg-transparent border-none"
+                className="w-full"
                 placeholder={t("common.search_labels")}
                 size="sm"
+                style={{ paddingInlineStart: "34px" }}
                 type="text"
                 value={search_query}
                 onChange={(e) => set_search_query(e.target.value)}
