@@ -27,6 +27,7 @@ const TRUSTED_LINK_DOMAINS = [
   "realiased.me",
   "astermail.me",
   "astermail.net",
+  "aster.me",
 ] as const;
 
 const DOT_CODE = 0x2e;

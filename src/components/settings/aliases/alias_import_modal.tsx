@@ -74,6 +74,10 @@ import {
   type TurnstileWidgetRef,
   TURNSTILE_SITE_KEY,
 } from "@/components/auth/turnstile_widget";
+import {
+  claimed_name_field,
+  is_new_alias_domain,
+} from "@/lib/offered_alias_domains";
 
 type ImportStep = "select" | "preview" | "progress" | "done";
 type ConflictMode = "skip" | "update";
@@ -418,10 +422,9 @@ function build_preview(
   return rows.map((row) => {
     const address = `${row.local_part}@${target_domain}`;
 
-    const validator = SYSTEM_DOMAINS.has(target_domain)
-      ? validate_local_part
-      : validate_domain_local_part;
-    const validation = validator(row.local_part);
+    const validation = SYSTEM_DOMAINS.has(target_domain)
+      ? validate_local_part(row.local_part, target_domain)
+      : validate_domain_local_part(row.local_part);
 
     if (!validation.valid) {
       return {
@@ -484,7 +487,10 @@ export function pick_target_domain(
   rows: ParsedRow[],
   selectable_domains: string[],
 ): string {
-  const fallback = selectable_domains[0] ?? "";
+  const fallback =
+    selectable_domains.find((domain) => !is_new_alias_domain(domain)) ??
+    selectable_domains[0] ??
+    "";
   const file_domains = new Set(rows.map((row) => row.original_domain));
 
   if (file_domains.size !== 1) return fallback;
@@ -518,6 +524,7 @@ const SYSTEM_DOMAINS = new Set([
   "aster.cx",
   "astermail.me",
   "astermail.net",
+  "aster.me",
 ]);
 
 export function AliasImportModal({
@@ -796,6 +803,7 @@ export function AliasImportModal({
             alias_address_hash: alias_hash,
             routing_address_hash: routing_hash,
             domain: row.domain,
+            ...claimed_name_field(normalized, row.domain),
           };
 
           if (legacy_routing_hash) {

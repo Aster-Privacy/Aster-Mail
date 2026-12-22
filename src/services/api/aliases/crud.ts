@@ -42,6 +42,8 @@ import {
   UpdateAliasRequest,
 } from "./types";
 import { MAX_ALIAS_WEBSITES, normalize_website_url } from "./website";
+
+import { claimed_name_field } from "@/lib/offered_alias_domains";
 export async function get_alias(
   alias_id: string,
 ): Promise<ApiResponse<EmailAlias>> {
@@ -82,6 +84,7 @@ export async function create_alias(
     routing_address_hash: routing_hash,
     domain,
     captcha_token,
+    ...claimed_name_field(normalized_local_part, domain),
   };
 
   if (legacy_routing_hash) {
@@ -257,6 +260,7 @@ export async function check_alias_availability(
       ...(legacy_routing_hash
         ? { legacy_routing_address_hash: legacy_routing_hash }
         : {}),
+      ...claimed_name_field(normalized_local_part, domain),
     },
   );
 }
