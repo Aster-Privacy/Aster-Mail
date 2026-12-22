@@ -58,6 +58,7 @@ import { show_plan_limit_upgrade } from "@/stores/upgrade_store";
 import { use_folders } from "@/hooks/use_folders";
 import { use_tags } from "@/hooks/use_tags";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
+import { use_rule_script } from "@/hooks/use_rule_script";
 import { use_external_sources } from "@/hooks/use_external_sources";
 import {
   use_mail_rules_store,
@@ -80,12 +81,22 @@ import {
   type RuleSummaryContext,
 } from "@/components/mail_rules/rule_summary";
 import { RuleEditorModal } from "@/components/modals/rule_editor_modal";
+import { SieveScriptCard } from "@/components/mail_rules/sieve_script_card";
+import { SieveScriptModal } from "@/components/mail_rules/sieve_script_modal";
+import {
+  compile_script,
+  group_rules,
+  SCRIPT_ITEM_ID,
+  rules_over_limit,
+  type RuleListItem,
+} from "@/components/mail_rules/sieve_script_model";
 import { TemplateGalleryModal } from "@/components/mail_rules/template_gallery_modal";
 import {
   template_to_seed,
   type RuleEditorSeed,
   type RuleTemplate,
 } from "@/components/mail_rules/rule_templates";
+import { build_folder_directory } from "@/lib/sieve/folder_lookup";
 import { show_toast } from "@/components/toast/simple_toast";
 import { show_action_toast } from "@/components/toast/action_toast";
 import {
@@ -168,7 +179,11 @@ export function MailRulesSection({
     error,
   } = use_mail_rules_store();
   const local_applies = use_local_applies();
-  const { state: folders_state, fetch_folders } = use_folders();
+  const {
+    state: folders_state,
+    fetch_folders,
+    create_new_folder,
+  } = use_folders();
   const { state: tags_state, fetch_tags } = use_tags();
   const { limits, is_loading: limits_loading } = use_plan_limits();
   const retention = use_folder_retention();
@@ -177,6 +192,24 @@ export function MailRulesSection({
   const rules = React.useMemo(
     () => store_rules.filter((r) => !hidden_ids.has(r.id)),
     [store_rules, hidden_key],
+  );
+  const items = React.useMemo(() => group_rules(rules), [rules]);
+  const script_api = use_rule_script();
+  const script =
+    script_api.state.status === "ready" ? script_api.state.script : null;
+  const script_rules = React.useMemo(
+    () => rules.filter((rule) => rule.from_script),
+    [rules],
+  );
+  const other_rules = React.useMemo(
+    () => rules.filter((rule) => !rule.from_script),
+    [rules],
+  );
+  const [script_open, set_script_open] = React.useState(false);
+  const [script_busy, set_script_busy] = React.useState(false);
+  const label_names = React.useMemo(
+    () => tags_state.tags.map((tag) => tag.name),
+    [tags_state.tags],
   );
   const rules_limit = limits?.limits["max_custom_filters"]?.limit ?? -1;
   const at_limit = rules_limit !== -1 && rules.length >= rules_limit;
@@ -233,13 +266,13 @@ export function MailRulesSection({
 
   const search_active =
     rules.length >= SEARCH_MIN_RULES && search_query.trim().length > 0;
-  const visible_rules = React.useMemo(() => {
-    if (!search_active) return rules;
+  const visible_items = React.useMemo(() => {
+    if (!search_active) return items;
     const needle = search_query.trim().toLocaleLowerCase();
 
-    return rules.filter((rule) =>
+    return items.filter(({ kind, rules: [rule] }) =>
       [
-        rule.name,
+        kind === "script" ? t("mail_rules.script_title") : rule.name,
         summarize_conditions(rule.conditions, rule.match_mode, summary_ctx),
         summarize_actions(rule.actions, summary_ctx),
       ]
@@ -247,7 +280,7 @@ export function MailRulesSection({
         .toLocaleLowerCase()
         .includes(needle),
     );
-  }, [rules, search_active, search_query, summary_ctx]);
+  }, [items, search_active, search_query, summary_ctx, t]);
 
   const open_new = () => {
     set_editing_rule(null);
@@ -282,8 +315,8 @@ export function MailRulesSection({
     set_editor_open(true);
   };
 
-  const save_order = async (next: Rule[]) => {
-    const visible_ids = next.map((r) => r.id);
+  const save_order = async (next: RuleListItem[]) => {
+    const visible_ids = next.flatMap((item) => item.rules.map((r) => r.id));
     const hidden = store_rules
       .filter((r) => hidden_ids.has(r.id))
       .map((r) => r.id);
@@ -311,7 +344,7 @@ export function MailRulesSection({
       return;
     }
 
-    const next = [...rules];
+    const next = [...items];
     const [moved] = next.splice(drag_index, 1);
 
     next.splice(drag_over_index, 0, moved);
@@ -320,12 +353,12 @@ export function MailRulesSection({
     await save_order(next);
   };
 
-  const handle_move = (rule: Rule, delta: number) => {
-    const from = rules.findIndex((r) => r.id === rule.id);
+  const handle_move = (id: string, delta: number) => {
+    const from = items.findIndex((item) => item.id === id);
     const to = from + delta;
 
-    if (from < 0 || to < 0 || to >= rules.length) return;
-    const next = [...rules];
+    if (from < 0 || to < 0 || to >= items.length) return;
+    const next = [...items];
     const [moved] = next.splice(from, 1);
 
     next.splice(to, 0, moved);
@@ -339,6 +372,93 @@ export function MailRulesSection({
       show_toast(t("mail_rules.toggle_failed"), "error");
     }
   };
+
+  const open_script = () => {
+    if (script_api.state.status === "failed") {
+      void script_api.reload();
+
+      return;
+    }
+    if (script_api.state.status === "ready") set_script_open(true);
+  };
+
+  const turn_on_script = async () => {
+    if (!script?.text || folders_state.folders.length === 0) {
+      set_script_open(true);
+
+      return null;
+    }
+    const compiled = compile_script(
+      script.text.source,
+      build_folder_directory(folders_state.folders, label_names, t),
+      t,
+    );
+
+    if (
+      compiled.problems.length > 0 ||
+      compiled.folders_to_create.length > 0 ||
+      compiled.rules.length === 0 ||
+      rules_over_limit(
+        compiled.rules.length,
+        script_rules.length,
+        rules.length,
+        rules_limit,
+      )
+    ) {
+      set_script_open(true);
+
+      return null;
+    }
+
+    return script_api.save(
+      { source: script.text.source, folders: compiled.folders },
+      true,
+      compiled.rules,
+    );
+  };
+
+  const handle_script_toggle = async (enabled: boolean) => {
+    if (script_busy) return;
+    set_script_busy(true);
+    try {
+      const outcome = enabled
+        ? await turn_on_script()
+        : await script_api.turn_off(script_rules);
+
+      if (outcome === "changed") {
+        show_toast(t("mail_rules.script_changed_elsewhere"), "error");
+      } else if (outcome && outcome !== "saved" && outcome !== "held") {
+        show_toast(t("mail_rules.toggle_failed"), "error");
+      }
+    } finally {
+      set_script_busy(false);
+    }
+  };
+
+  const script_card = (idx: number) => (
+    <SieveScriptCard
+      key={SCRIPT_ITEM_ID}
+      busy={script_busy}
+      can_drag={idx >= 0 && !search_active}
+      can_move_down={idx >= 0 && idx < items.length - 1}
+      can_move_up={idx > 0}
+      enabled={script ? script.enabled : script_rules.some((r) => r.enabled)}
+      has_script={script !== null || script_rules.length > 0}
+      is_drag_over={idx >= 0 && drag_over_index === idx && drag_index !== idx}
+      on_drag_end={handle_drag_end}
+      on_drag_over={(e) => {
+        if (idx < 0) return;
+        e.preventDefault();
+        set_drag_over_index(idx);
+      }}
+      on_drag_start={() => set_drag_index(idx)}
+      on_drop={() => void handle_drop()}
+      on_move={(delta) => handle_move(SCRIPT_ITEM_ID, delta)}
+      on_open={open_script}
+      on_toggle={(enabled) => void handle_script_toggle(enabled)}
+      status={script_api.state.status}
+    />
+  );
 
   const handle_duplicate = async (rule: Rule) => {
     if (at_limit) {
@@ -501,7 +621,7 @@ export function MailRulesSection({
         />
       )}
 
-      {show_list && search_active && visible_rules.length === 0 && (
+      {show_list && search_active && visible_items.length === 0 && (
         <p
           className="px-1 text-[13px] text-txt-muted"
           data-testid="rules_no_results"
@@ -511,16 +631,19 @@ export function MailRulesSection({
         </p>
       )}
 
-      {show_list && visible_rules.length > 0 && (
+      {show_list && visible_items.length > 0 && (
         <div className="flex flex-col gap-2">
-          {visible_rules.map((rule) => {
-            const idx = rules.indexOf(rule);
+          {visible_items.map((item) => {
+            const idx = items.indexOf(item);
+
+            if (item.kind === "script") return script_card(idx);
+            const [rule] = item.rules;
 
             return (
               <RuleCard
                 key={rule.id}
                 can_drag={!search_active}
-                can_move_down={idx < rules.length - 1}
+                can_move_down={idx < items.length - 1}
                 can_move_up={idx > 0}
                 folders={folders_state.folders}
                 is_drag_over={drag_over_index === idx && drag_index !== idx}
@@ -535,7 +658,7 @@ export function MailRulesSection({
                 on_drop={handle_drop}
                 on_duplicate={() => void handle_duplicate(rule)}
                 on_edit={() => open_edit(rule)}
-                on_move={(delta) => handle_move(rule, delta)}
+                on_move={(delta) => handle_move(rule.id, delta)}
                 on_toggle={(enabled) => void handle_toggle(rule, enabled)}
                 rule={rule}
                 run={runs[rule.id] ?? null}
@@ -545,6 +668,12 @@ export function MailRulesSection({
           })}
         </div>
       )}
+
+      {!loading &&
+        script_rules.length === 0 &&
+        (script_api.state.status === "ready" ||
+          script_api.state.status === "failed") &&
+        script_card(-1)}
 
       {retention.policies.length > 0 && (
         <div className="flex flex-col gap-2">
@@ -567,6 +696,22 @@ export function MailRulesSection({
         rule={editing_rule}
         seed={seed}
       />
+
+      {script_open && script_api.state.status === "ready" && (
+        <SieveScriptModal
+          api={script_api}
+          create_folder={async (name, parent_token) =>
+            (await create_new_folder(name, undefined, parent_token)).folder
+          }
+          folders={folders_state.folders}
+          folders_ready={folders_state.folders.length > 0}
+          label_names={label_names}
+          on_close={() => set_script_open(false)}
+          other_rules={other_rules}
+          rules_limit={rules_limit}
+          script_rules={script_rules}
+        />
+      )}
 
       <TemplateGalleryModal
         is_open={gallery_open}

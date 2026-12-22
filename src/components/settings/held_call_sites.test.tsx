@@ -28,6 +28,7 @@ import { held_of } from "@/services/guard/held_outcome";
 const HELD_CALL_SITES: { endpoint: string; file: string }[] = [
   { endpoint: "forwarding toggle, create, update", file: "src/components/settings/auto_forward_section.tsx" },
   { endpoint: "mail rule create, update", file: "src/stores/mail_rules_store.ts" },
+  { endpoint: "rule script save, delete", file: "src/hooks/use_rule_script.ts" },
   { endpoint: "mail rule editor", file: "src/components/modals/rule_editor_modal.tsx" },
   { endpoint: "sender rule from inbox", file: "src/components/email/inbox/category_sender_rule.ts" },
   { endpoint: "recovery email save, remove", file: "src/services/api/recovery_email.ts" },
