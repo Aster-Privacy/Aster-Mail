@@ -1987,6 +1987,7 @@ describe("recovery lane trust", () => {
       expect.objectContaining({ sender: SENDER }),
       false,
       new_vault.ratchet_identity_public!,
+      { sender_confirmed: true },
     );
   });
 

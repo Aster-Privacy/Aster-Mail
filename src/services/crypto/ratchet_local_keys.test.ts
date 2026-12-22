@@ -38,6 +38,16 @@ vi.mock("./encrypted_storage", async () => ({
       h.store.set(key, value);
     },
   ),
+  encrypted_update: vi.fn(
+    async (
+      key: string,
+      build: (current: unknown) => unknown,
+      since?: number,
+    ) => {
+      h.write_epochs.push(since);
+      h.store.set(key, build(h.store.get(key) ?? null));
+    },
+  ),
   encrypted_delete: vi.fn(async (key: string) => {
     h.store.delete(key);
   }),

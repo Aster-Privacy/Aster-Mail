@@ -46,14 +46,14 @@ function loaded_vault_owner(): string | null {
 
 export type SessionCheck = () => Promise<boolean>;
 
-export function capture_session_check(): SessionCheck {
+export async function capture_session_check(): Promise<SessionCheck> {
   const owner = loaded_vault_owner();
-  const started = session_user_id();
+  const started = await session_user_id();
 
   return async () => {
     const user_id = await session_user_id();
 
-    if (user_id !== (await started) && (!owner || user_id !== owner)) {
+    if (user_id !== started && (!owner || user_id !== owner)) {
       return false;
     }
 

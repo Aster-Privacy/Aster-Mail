@@ -117,28 +117,41 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   has_vault_in_memory: () => h.vault !== null,
 }));
 
-vi.mock("@/services/crypto/encrypted_storage", async () => ({
-  ...(
+vi.mock("@/services/crypto/encrypted_storage", async () => {
+  const support = (
     await import("@/tests/fixtures/storage_name_support")
-  ).storage_name_support(h.store),
-  encrypted_get: vi.fn(async (key: string) =>
-    h.store.has(key) ? JSON.parse(JSON.stringify(h.store.get(key))) : undefined,
-  ),
-  encrypted_set: vi.fn(async (key: string, value: unknown) => {
-    if (h.index_write_fails && key.startsWith("ratchet_conversation_index")) {
-      throw new Error("quota exceeded");
-    }
+  ).storage_name_support(h.store);
 
-    if (h.sealed_write_fails && key.startsWith("ratchet_sync_sealed_")) {
-      throw new Error("storage unavailable");
-    }
+  return {
+    ...support,
+    encrypted_update: vi.fn(
+      async (key: string, build: (current: unknown) => unknown) => {
+        if (h.index_write_fails && key.startsWith("ratchet_conversation_index")) {
+          throw new Error("quota exceeded");
+        }
 
-    h.store.set(key, JSON.parse(JSON.stringify(value)));
-  }),
-  encrypted_delete: vi.fn(async (key: string) => {
-    h.store.delete(key);
-  }),
-}));
+        await support.encrypted_update(key, build);
+      },
+    ),
+    encrypted_get: vi.fn(async (key: string) =>
+      h.store.has(key) ? JSON.parse(JSON.stringify(h.store.get(key))) : undefined,
+    ),
+    encrypted_set: vi.fn(async (key: string, value: unknown) => {
+      if (h.index_write_fails && key.startsWith("ratchet_conversation_index")) {
+        throw new Error("quota exceeded");
+      }
+
+      if (h.sealed_write_fails && key.startsWith("ratchet_sync_sealed_")) {
+        throw new Error("storage unavailable");
+      }
+
+      h.store.set(key, JSON.parse(JSON.stringify(value)));
+    }),
+    encrypted_delete: vi.fn(async (key: string) => {
+      h.store.delete(key);
+    }),
+  };
+});
 
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
   get_authenticated_ratchet_plaintext: vi.fn(async () => null),
