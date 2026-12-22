@@ -50,6 +50,7 @@ mod translation_assets;
 mod window_fit;
 #[cfg(windows)]
 mod window_show_watch;
+mod window_theme;
 #[cfg(any(windows, test))]
 mod window_visibility;
 #[cfg(all(unix, not(target_os = "macos")))]
@@ -923,6 +924,7 @@ fn main() {
             device::crypto::crypto_hmac_sign,
             interface_zoom::get_interface_zoom,
             interface_zoom::set_interface_zoom,
+            window_theme::set_window_theme,
             launch_at_login::launch_at_login_status,
             launch_at_login::set_launch_at_login,
             launch_at_login::set_start_minimized,
@@ -1077,7 +1079,7 @@ fn main() {
 
             let start_hidden = start_hidden && tray_ready;
 
-            let window_config = app
+            let mut window_config = app
                 .config()
                 .app
                 .windows
@@ -1085,6 +1087,8 @@ fn main() {
                 .find(|window| window.label == "main")
                 .cloned()
                 .ok_or("main window is missing from the app configuration")?;
+            let startup_theme = window_theme::saved_theme();
+            startup_theme.apply_to_config(&mut window_config);
 
             let navigation_handle = app.handle().clone();
             let new_window_handle = app.handle().clone();
@@ -1153,6 +1157,7 @@ fn main() {
                 }
             };
             boot_guard_state(app).enter_stage(boot_guard::SetupStage::WindowCreated);
+            window_theme::match_system_background(&main_window, startup_theme);
 
             if start_hidden {
                 boot_guard_state(app).mark_started_hidden();
