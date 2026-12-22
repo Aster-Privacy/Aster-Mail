@@ -25,6 +25,7 @@ export {
   outgoing_profile_email,
   outgoing_recipient_names,
   resolve_list_display_name,
+  sent_conversation_participants,
   should_keep_email_in_view,
 } from "./display";
 export { fetch_mail_from_api } from "./fetch_api";
