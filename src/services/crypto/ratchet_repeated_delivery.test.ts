@@ -860,20 +860,32 @@ describe("repeated deliveries of one message", () => {
     expect(is_repeated_delivery("item-2")).toBe(true);
   });
 
-  it("refuses the other point form by default and still opens the full message", async () => {
+  it("opens only the first copy with the other point form by default", async () => {
     const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
 
     expect(
       await view(envelopes[0], receiver_vault, "item-1", mirrored_ephemeral),
-    ).toBeNull();
-    expect(await view(envelopes[0], receiver_vault, "item-2")).toBe(
-      "pay the invoice",
-    );
-    expect(clean(["item-1", "item-2"])).toEqual(["item-2"]);
-    expect(is_repeated_delivery("item-2")).toBe(false);
+    ).toBe("pay the invoice");
+    expect(await view(envelopes[0], receiver_vault, "item-2")).toBeNull();
     expect(
       await view(envelopes[0], receiver_vault, "item-3", mirrored_ephemeral),
     ).toBeNull();
+    for (const item of ["item-1", "item-2", "item-3"]) {
+      expect(is_repeated_delivery(item)).toBe(false);
+    }
+  });
+
+  it("keeps a later copy with the other point form closed by default", async () => {
+    const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
+
+    expect(await view(envelopes[0], receiver_vault, "item-1")).toBe(
+      "pay the invoice",
+    );
+    expect(
+      await view(envelopes[0], receiver_vault, "item-2", mirrored_ephemeral),
+    ).toBeNull();
+    expect(clean(["item-1"])).toEqual(["item-1"]);
+    expect(is_repeated_delivery("item-2")).toBe(false);
   });
 
   it("shows the saved text when the key commitment of an opened item is unreadable", async () => {
