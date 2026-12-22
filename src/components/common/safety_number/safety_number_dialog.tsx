@@ -135,19 +135,23 @@ export function SafetyNumberDialog({
         <ModalTitle>{t("common.safety_number")}</ModalTitle>
       </ModalHeader>
       <ModalBody>
-        <p className="text-[14px] leading-relaxed text-txt-secondary">
+        <p className="text-[14px] leading-relaxed text-txt-secondary [overflow-wrap:anywhere]">
           {t("common.safety_number_description", { name: label })}
         </p>
         <div className="mt-5 flex items-center gap-3">
           <ContactAvatar email={email} name={name} size_px={40} />
           <div className="min-w-0">
-            <p className="truncate text-[15px] font-medium text-txt-primary">
+            <p
+              className="truncate text-[15px] font-medium text-txt-primary"
+              title={label}
+            >
               {label}
             </p>
             {label.toLowerCase() !== email.toLowerCase() && (
               <p
                 className="truncate text-[13px] text-txt-muted"
                 data-testid="safety_number_email"
+                title={email}
               >
                 {email}
               </p>
