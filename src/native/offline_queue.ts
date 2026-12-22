@@ -647,7 +647,9 @@ async function offline_post_quantum_grant(
 
   if (consent.proceed) return consent.post_quantum_grant;
 
-  const { get_active_translations } = await import("@/lib/i18n/translations");
+  const { post_quantum_shortfall_message } =
+    await import("@/services/send_queue_types");
+  const block = consent.blocked_by ?? consent.declined_block;
   const can_ask = can_ask_post_quantum_consent();
   const is_final = consent.blocked_by
     ? consent.blocked_by === "errors.recipient_not_on_aster"
@@ -655,11 +657,14 @@ async function offline_post_quantum_grant(
 
   throw new OfflineActionError(
     consent.message ??
-      (consent.blocked_by
-        ? describe_consent_block(consent.blocked_by)
-        : get_active_translations().errors.post_quantum_unavailable.replace(
-            "{{recipients}}",
-            internal.join(", "),
+      (block
+        ? describe_consent_block(block)
+        : post_quantum_shortfall_message(
+            consent.shortfall ?? {
+              missing: internal,
+              downgraded: [],
+              unverified: [],
+            },
           )),
     is_final ? GATE_REJECTED_STATUS : undefined,
     !consent.blocked_by && !can_ask,

@@ -2213,7 +2213,9 @@ export const ko = {
     key_trust_unconfirmed_confirm: "키 신뢰",
     post_quantum_downgrade_title: "예상된 양자 내성 키 없이 보낼까요?",
     post_quantum_downgrade_message:
-      "{{recipients}} 계정은 양자 내성 키를 게시하지만, 이 메시지에 전달된 키 번들에는 양자 내성 키가 없습니다. 서버 문제일 수도 있고 키 조회가 조작되었을 수도 있습니다. 양자 내성 보호를 유지하려면 취소하고 나중에 다시 시도하세요.",
+      "{{recipients}} 계정은 양자 내성 키를 게시하지만, Aster가 이 메시지에 대해 확인할 수 있는 키를 찾지 못했습니다. 서버 문제일 수도 있고 키 조회가 조작되었을 수도 있습니다. 양자 내성 보호를 유지하려면 취소하고 나중에 다시 시도하세요.",
+    post_quantum_unverified_message:
+      "Aster가 {{recipients}}님의 양자 내성 키를 확인하지 못해 이 메일은 표준 종단 간 암호화만 사용할 수 있습니다. 잠시 후 다시 시도하거나 상대방에게 Aster를 열어 키를 다시 게시해 달라고 요청하세요.",
     post_quantum_unavailable_message:
       "{{recipients}}님이 아직 양자 내성 키를 게시하지 않아 이 메일은 표준 종단 간 암호화만 사용할 수 있습니다. 상대방에게 Aster를 열거나 앱을 업데이트해 달라고 요청하세요.",
     too_many_attachments:
@@ -12049,6 +12051,10 @@ export const ko = {
       "문제가 발생했습니다. 다시 시도하세요.",
     post_quantum_unavailable:
       "Aster 계정 간 메일은 양자 내성 암호로 보호되지만 {{recipients}}님은 아직 양자 내성 키를 게시하지 않았습니다. 상대방에게 Aster를 열거나 앱을 업데이트해 달라고 요청한 뒤 다시 시도하세요. 임시보관한 메일은 저장되어 있습니다.",
+    post_quantum_unverified:
+      "Aster 계정 간 메일은 양자 내성 암호로 보호되지만 Aster가 {{recipients}}님의 양자 내성 키를 확인하지 못했습니다. 잠시 후 다시 시도하거나 상대방에게 Aster를 열어 달라고 요청하세요. 임시보관한 메일은 저장되어 있습니다.",
+    post_quantum_downgraded:
+      "{{recipients}} 계정은 양자 내성 키를 게시하지만, Aster가 이 메시지에 대해 확인할 수 있는 키를 찾지 못했습니다. 서버 문제일 수도 있고 키 조회가 조작되었을 수도 있습니다. 나중에 다시 시도하세요. 임시보관한 메일은 저장되어 있습니다.",
     load_failed: "불러오지 못했습니다. 다시 시도하세요.",
     data_integrity_failed:
       "이 데이터는 무결성 검사를 통과하지 못해 불러오지 않았습니다.",

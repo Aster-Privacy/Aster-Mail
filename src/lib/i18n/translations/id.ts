@@ -1150,7 +1150,9 @@ const common_id_additional = {
   post_quantum_downgrade_title:
     "Kirim tanpa kunci pascakuantum yang diharapkan?",
   post_quantum_downgrade_message:
-    "{{recipients}} memublikasikan kunci pascakuantum, tetapi paket kunci yang diberikan untuk pesan ini tidak memuatnya. Hal ini dapat disebabkan oleh masalah server atau manipulasi saat pencarian kunci. Untuk mempertahankan perlindungan pascakuantum, batalkan dan coba lagi nanti.",
+    "{{recipients}} memublikasikan kunci pascakuantum, tetapi Aster tidak menemukan satu pun yang dapat dikonfirmasi untuk pesan ini. Hal ini dapat disebabkan oleh masalah server atau manipulasi saat pencarian kunci. Untuk mempertahankan perlindungan pascakuantum, batalkan dan coba lagi nanti.",
+  post_quantum_unverified_message:
+    "Aster tidak dapat mengonfirmasi kunci pascakuantum untuk {{recipients}}, sehingga pesan ini hanya dapat menggunakan enkripsi ujung ke ujung standar. Coba lagi sebentar lagi, atau minta mereka membuka Aster untuk memublikasikan ulang kuncinya.",
   empty_body_error: "Tambahkan subjek atau teks pesan sebelum mengirim.",
   duplicate_send_blocked:
     "Pesan ini baru saja terkirim. Periksa folder Terkirim sebelum mengirimnya lagi.",
@@ -8203,6 +8205,10 @@ export const id: Translations = {
       "Tidak ada akun Aster Mail yang menggunakan {{recipients}}. Periksa ejaannya, lalu coba lagi. Draf Anda sudah disimpan.",
     post_quantum_unavailable:
       "Aster melindungi pesan antar akun Aster dengan enkripsi pascakuantum, tetapi {{recipients}} belum menerbitkan kunci pascakuantum. Minta mereka membuka Aster atau memperbarui aplikasinya, lalu coba lagi. Draf Anda sudah disimpan.",
+    post_quantum_unverified:
+      "Aster melindungi pesan antar akun Aster dengan enkripsi pascakuantum, tetapi tidak dapat mengonfirmasi kunci pascakuantum untuk {{recipients}}. Coba lagi sebentar lagi, atau minta mereka membuka Aster. Draf Anda sudah disimpan.",
+    post_quantum_downgraded:
+      "{{recipients}} memublikasikan kunci pascakuantum, tetapi Aster tidak menemukan satu pun yang dapat dikonfirmasi untuk pesan ini. Hal ini dapat disebabkan oleh masalah server atau manipulasi saat pencarian kunci. Coba lagi nanti. Draf Anda sudah disimpan.",
     cannot_send_no_recovery_key:
       "Aster belum dapat mengirim pesan ini karena akun penerima tidak memiliki kunci yang diperlukan untuk membacanya. Minta penerima membuka Aster di perangkat mana pun atau memperbarui aplikasinya agar kunci tersebut diperbarui, lalu coba lagi. Draf Anda sudah disimpan.",
     message_password_too_weak:

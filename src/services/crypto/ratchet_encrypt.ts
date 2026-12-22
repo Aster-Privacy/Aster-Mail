@@ -1033,10 +1033,21 @@ async function encrypt_for_ratchet_recipient_unlocked(
 export type PostQuantumRecipientStatus =
   | "supported"
   | "unsupported"
+  | "unverified"
   | "downgraded"
   | "untrusted";
 
-type SessionPostQuantumStatus = "signed" | "unsigned" | "renewing";
+type SessionPostQuantumStatus =
+  | "supported"
+  | "unsupported"
+  | "unverified"
+  | "renewing";
+
+function uncovered_status(
+  advertised_key: string | null | undefined,
+): "unsupported" | "unverified" {
+  return advertised_key ? "unverified" : "unsupported";
+}
 
 async function session_post_quantum_status(
   bootstrap: BootstrapData,
@@ -1049,7 +1060,7 @@ async function session_post_quantum_status(
     bootstrap.recipient_identity_key,
   ).catch(null_unless_unavailable);
 
-  if (!resolved) return "unsigned";
+  if (!resolved) return "unverified";
 
   const identity = resolved.entry;
 
@@ -1069,7 +1080,7 @@ async function session_post_quantum_status(
     bootstrap.pq_key_id !== PQ_IDENTITY_KEY_ID ||
     bootstrap.recipient_pq_identity_key !== identity.pq_kem_public_key
   ) {
-    return "unsigned";
+    return uncovered_status(identity.pq_kem_public_key);
   }
 
   return (await signed_session_keys(
@@ -1078,8 +1089,8 @@ async function session_post_quantum_status(
     recipient_email,
     resolved,
   ))
-    ? "signed"
-    : "unsigned";
+    ? "supported"
+    : uncovered_status(identity.pq_kem_public_key);
 }
 
 export async function recipient_post_quantum_status(
@@ -1087,6 +1098,7 @@ export async function recipient_post_quantum_status(
   recipient_email: string,
   recipient_username: string,
   observed_identities?: Record<string, string>,
+  flag_untrusted = true,
 ): Promise<PostQuantumRecipientStatus> {
   const note_identity = (identity_key: string | undefined): void => {
     if (observed_identities && identity_key) {
@@ -1111,7 +1123,7 @@ export async function recipient_post_quantum_status(
     if (session_status !== "renewing") {
       note_identity(bootstrap.recipient_identity_key);
 
-      return session_status === "signed" ? "supported" : "unsupported";
+      return session_status;
     }
   }
 
@@ -1140,7 +1152,7 @@ export async function recipient_post_quantum_status(
   );
 
   if (is_bundle_untrusted(verification)) {
-    await flag_recipient_untrusted(peer);
+    if (flag_untrusted) await flag_recipient_untrusted(peer);
 
     return "untrusted";
   }
@@ -1159,12 +1171,12 @@ export async function recipient_post_quantum_status(
   const vouched =
     verification.verdict === "verified" || verification.verdict === "legacy";
 
-  if (!vouched) return "unsupported";
+  if (!vouched) return uncovered_status(bundle.pq_kem_public_key);
 
   const signs_pq = bundle_has_signed_pq_identity(bundle, covers_pq);
 
   if (bundle_is_downgraded(bundle)) return "downgraded";
-  if (signs_pq) return "unsupported";
+  if (signs_pq) return "unverified";
 
   const floor = await read_peer_downgrade_floor(peer);
 
@@ -1172,7 +1184,9 @@ export async function recipient_post_quantum_status(
 
   const dropped_pq = !bundle.pq_kem_public_key && floor.pq_seen;
 
-  return floor.pq_signed_seen || dropped_pq ? "downgraded" : "unsupported";
+  return floor.pq_signed_seen || dropped_pq
+    ? "downgraded"
+    : uncovered_status(bundle.pq_kem_public_key);
 }
 
 export async function recipient_supports_post_quantum(

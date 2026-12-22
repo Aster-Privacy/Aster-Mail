@@ -217,6 +217,7 @@ describe("check_post_quantum_status for the sender's own copy", () => {
       missing: [],
       downgraded: [],
       untrusted: [],
+      unverified: [],
       unreadable: [],
       identities: {},
     });

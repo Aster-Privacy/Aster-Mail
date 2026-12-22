@@ -2225,7 +2225,9 @@ export const es = {
     post_quantum_downgrade_title:
       "¿Enviar sin las claves poscuánticas esperadas?",
     post_quantum_downgrade_message:
-      "{{recipients}} publica claves poscuánticas, pero el conjunto de claves entregado para este mensaje no incluye ninguna. Puede deberse a un problema del servidor o a una manipulación de la búsqueda de claves. Para mantener la protección poscuántica, cancela e inténtalo de nuevo más tarde.",
+      "{{recipients}} publica claves poscuánticas, pero Aster no encontró ninguna que pueda confirmar para este mensaje. Puede deberse a un problema del servidor o a una manipulación de la búsqueda de claves. Para mantener la protección poscuántica, cancela e inténtalo de nuevo más tarde.",
+    post_quantum_unverified_message:
+      "Aster no pudo confirmar las claves poscuánticas de {{recipients}}, así que este mensaje solo puede usar el cifrado de extremo a extremo estándar. Inténtalo de nuevo en un momento o pídele que abra Aster para volver a publicar sus claves.",
     post_quantum_unavailable_message:
       "{{recipients}} todavía no ha publicado claves poscuánticas, así que este mensaje solo puede usar el cifrado de extremo a extremo estándar. Pídele que abra Aster o actualice su app para volver a activar la protección poscuántica.",
     too_many_attachments:
@@ -12565,6 +12567,10 @@ export const es = {
       "Esto se cambió antes en otro lugar. Actualiza para ver la versión más reciente.",
     post_quantum_unavailable:
       "Aster mantiene los mensajes entre cuentas de Aster con cifrado poscuántico, y {{recipients}} todavía no ha publicado claves poscuánticas. Pídele que abra Aster o actualice su app y vuelve a intentarlo. Tu borrador está guardado.",
+    post_quantum_unverified:
+      "Aster mantiene los mensajes entre cuentas de Aster con cifrado poscuántico, y no pudo confirmar las claves poscuánticas de {{recipients}}. Inténtalo de nuevo en un momento o pídele que abra Aster. Tu borrador está guardado.",
+    post_quantum_downgraded:
+      "{{recipients}} publica claves poscuánticas, pero Aster no encontró ninguna que pueda confirmar para este mensaje. Puede deberse a un problema del servidor o a una manipulación de la búsqueda de claves. Inténtalo de nuevo más tarde. Tu borrador está guardado.",
     load_failed: "No se ha podido cargar. Inténtalo de nuevo.",
     data_integrity_failed:
       "Estos datos no han superado la comprobación de integridad, así que no se han cargado.",

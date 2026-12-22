@@ -124,6 +124,7 @@ function coverage(
     missing: [],
     downgraded: [],
     untrusted: [],
+    unverified: [],
     unreadable: [],
     ...partial,
   };
@@ -210,7 +211,10 @@ describe("ensure_post_quantum_consent", () => {
 
     await expect(
       ensure_post_quantum_consent(["bob@astermail.org"], "me@astermail.org"),
-    ).resolves.toEqual({ proceed: false, post_quantum_grant: undefined });
+    ).resolves.toEqual({
+      proceed: false,
+      declined_block: "errors.recipient_key_untrusted",
+    });
     expect(h.trusted).toEqual([]);
   });
 

@@ -2241,7 +2241,9 @@ export const fr = {
     post_quantum_downgrade_title:
       "Envoyer sans les clés post-quantiques attendues ?",
     post_quantum_downgrade_message:
-      "{{recipients}} publie des clés post-quantiques, mais le jeu de clés fourni pour ce message n’en contient aucune. Cela peut venir d’un problème de serveur ou d’une altération de la recherche de clés. Pour conserver la protection post-quantique, annulez et réessayez plus tard.",
+      "{{recipients}} publie des clés post-quantiques, mais Aster n’en a trouvé aucune qu’il puisse confirmer pour ce message. Cela peut venir d’un problème de serveur ou d’une altération de la recherche de clés. Pour conserver la protection post-quantique, annulez et réessayez plus tard.",
+    post_quantum_unverified_message:
+      "Aster n’a pas pu confirmer les clés post-quantiques de {{recipients}} : ce message ne peut utiliser que le chiffrement de bout en bout standard. Réessayez dans un instant ou demandez à cette personne d’ouvrir Aster pour republier ses clés.",
     post_quantum_unavailable_message:
       "{{recipients}} n’a pas encore publié de clés post-quantiques : ce message ne peut utiliser que le chiffrement de bout en bout standard. Demandez à cette personne d’ouvrir Aster ou de mettre à jour son app pour réactiver la protection post-quantique.",
     too_many_attachments:
@@ -12697,6 +12699,10 @@ export const fr = {
       "Cet élément a d'abord été modifié ailleurs. Actualisez pour voir la version la plus récente.",
     post_quantum_unavailable:
       "Aster protège les messages entre comptes Aster par un chiffrement post-quantique, et {{recipients}} n’a pas encore publié de clés post-quantiques. Demandez à cette personne d’ouvrir Aster ou de mettre à jour son app, puis réessayez. Votre brouillon est enregistré.",
+    post_quantum_unverified:
+      "Aster protège les messages entre comptes Aster par un chiffrement post-quantique, et n’a pas pu confirmer les clés post-quantiques de {{recipients}}. Réessayez dans un instant ou demandez à cette personne d’ouvrir Aster. Votre brouillon est enregistré.",
+    post_quantum_downgraded:
+      "{{recipients}} publie des clés post-quantiques, mais Aster n’en a trouvé aucune qu’il puisse confirmer pour ce message. Cela peut venir d’un problème de serveur ou d’une altération de la recherche de clés. Réessayez plus tard. Votre brouillon est enregistré.",
     load_failed: "Impossible de charger cet élément. Réessayez.",
     data_integrity_failed:
       "Ces données n'ont pas passé le contrôle d'intégrité et n'ont pas été chargées.",
