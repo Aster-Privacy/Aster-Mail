@@ -30,6 +30,7 @@ import {
   attachment_keys_version,
   listed_attachment_rows,
 } from "@/services/crypto/inbound_attachment_keys";
+import { is_unkeyed_nonce } from "@/services/crypto/imported_attachment";
 import {
   is_previewable_image,
   build_previewable_image_blob,
@@ -283,6 +284,7 @@ export async function prefetch_attachment_previews(
   await Promise.all(
     records.map(async (att) => {
       if (get_cached_preview_url(att.id)) return;
+      if (is_unkeyed_nonce(att.data_nonce)) return;
 
       try {
         const meta = await decrypt_attachment_meta(

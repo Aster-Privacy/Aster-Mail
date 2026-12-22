@@ -130,7 +130,7 @@ describe("a sealed message that declares no attachments", () => {
       '\u0001ASTER_BUNDLE_V2\u0001{"s":"s","b":"b","attachment_manifest":[]}',
     );
 
-    expect(older.attachment_manifest).toBeUndefined();
+    expect(older.attachment_manifest).toBeNull();
 
     register_sealed_attachment_manifest("item", older.attachment_manifest);
 
