@@ -1259,13 +1259,13 @@ export function use_auth_account_state() {
         end_session_confirmation();
 
         try {
+          await finish_contact_cleanup_before_sign_in(user.id);
           refuse_rolled_back_vault_with_notice(
             user.id,
             vault,
             () => show_toast(t("errors.vault_rolled_back"), "error"),
             vault_recovered_write_count,
           );
-          await finish_contact_cleanup_before_sign_in(user.id);
           await store_vault_in_memory(vault, passphrase, user.id);
           api_client.set_expected_user_id(user.id);
           ensure_level2_storage(user.id);
@@ -1434,13 +1434,13 @@ export function use_auth_account_state() {
       vault_recovered_write_count?: number,
     ) => {
       end_session_confirmation();
+      await finish_contact_cleanup_before_sign_in(user.id);
       refuse_rolled_back_vault_with_notice(
         user.id,
         vault,
         () => show_toast(t("errors.vault_rolled_back"), "error"),
         vault_recovered_write_count,
       );
-      await finish_contact_cleanup_before_sign_in(user.id);
       await store_vault_in_memory(vault, passphrase, user.id);
       api_client.set_expected_user_id(user.id);
       ensure_level2_storage(user.id);

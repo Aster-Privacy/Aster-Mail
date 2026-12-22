@@ -677,16 +677,12 @@ export async function perform_x3dh_sender(
   let derived: HandshakeSecret;
 
   try {
-    if (one_time_target && one_time_public) {
-      try {
-        dh4 = await compute_agreement_bits(
-          ephemeral.secret_key,
-          one_time_public,
-        );
-      } catch {
-        one_time_target = null;
-      }
-    }
+    if (one_time_target && one_time_public)
+      dh4 = await compute_agreement_bits(
+        ephemeral.secret_key,
+        one_time_public,
+      ).catch(() => null);
+    if (!dh4) one_time_target = null;
 
     version = account_bound
       ? X3DH_VERSION_ACCOUNT_BOUND
