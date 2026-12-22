@@ -65,6 +65,7 @@ import { ContactImportModal } from "@/components/contacts/contact_import_modal";
 import { ContactMergeModal } from "@/components/contacts/contact_merge_modal";
 import { ContactGroupModal } from "@/components/contacts/contact_group_modal";
 import { ContactGroupsPane } from "@/components/contacts/contact_groups_pane";
+import { ExpandableName } from "@/components/common/contacts/contact_detail_panel/expandable_name";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { OpenFullIcon } from "@/components/common/open_full_icon";
@@ -1175,7 +1176,7 @@ export function QuickContactsPanel({
             >
               <button
                 aria-selected={!is_groups_tab}
-                className="flex h-7 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium whitespace-nowrap text-txt-muted transition-colors hover:text-txt-primary aria-selected:bg-[var(--bg-primary)] aria-selected:text-txt-primary aria-selected:shadow-[0_1px_3px_rgba(0,0,0,0.12)] dark:aria-selected:bg-[color-mix(in_srgb,var(--text-primary)_15%,var(--bg-primary))] dark:aria-selected:shadow-none"
+                className="flex h-7 items-center gap-1.5 rounded-full px-3 max-[340px]:gap-1 max-[340px]:px-2 text-[13px] font-medium whitespace-nowrap text-txt-muted transition-colors hover:text-txt-primary aria-selected:bg-[var(--bg-primary)] aria-selected:text-txt-primary aria-selected:shadow-[0_1px_3px_rgba(0,0,0,0.12)] dark:aria-selected:bg-[color-mix(in_srgb,var(--text-primary)_15%,var(--bg-primary))] dark:aria-selected:shadow-none"
                 role="tab"
                 type="button"
                 onClick={() => select_tab("contacts")}
@@ -1189,7 +1190,7 @@ export function QuickContactsPanel({
               </button>
               <button
                 aria-selected={is_groups_tab}
-                className="flex h-7 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium whitespace-nowrap text-txt-muted transition-colors hover:text-txt-primary aria-selected:bg-[var(--bg-primary)] aria-selected:text-txt-primary aria-selected:shadow-[0_1px_3px_rgba(0,0,0,0.12)] dark:aria-selected:bg-[color-mix(in_srgb,var(--text-primary)_15%,var(--bg-primary))] dark:aria-selected:shadow-none"
+                className="flex h-7 items-center gap-1.5 rounded-full px-3 max-[340px]:gap-1 max-[340px]:px-2 text-[13px] font-medium whitespace-nowrap text-txt-muted transition-colors hover:text-txt-primary aria-selected:bg-[var(--bg-primary)] aria-selected:text-txt-primary aria-selected:shadow-[0_1px_3px_rgba(0,0,0,0.12)] dark:aria-selected:bg-[color-mix(in_srgb,var(--text-primary)_15%,var(--bg-primary))] dark:aria-selected:shadow-none"
                 role="tab"
                 type="button"
                 onClick={() => select_tab("groups")}
@@ -1311,11 +1312,11 @@ export function QuickContactsPanel({
                   size_px={64}
                 />
                 <div className="mt-3 flex min-w-0 max-w-full items-center gap-1.5">
-                  <p
-                    className="min-w-0 truncate text-[15px] font-medium text-txt-primary"
-                    title={display_name(detail_contact)}
-                  >
-                    {display_name(detail_contact)}
+                  <p className="min-w-0 text-[15px] font-medium text-txt-primary">
+                    <ExpandableName
+                      key={detail_contact.id}
+                      name={display_name(detail_contact)}
+                    />
                   </p>
                   {detail_contact.is_favorite && (
                     <StarSolidIcon

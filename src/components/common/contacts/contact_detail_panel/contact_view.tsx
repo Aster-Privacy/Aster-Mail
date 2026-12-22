@@ -49,6 +49,7 @@ import {
   type_label_key,
 } from "./helpers";
 
+import { ExpandableName } from "@/components/common/contacts/contact_detail_panel/expandable_name";
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
 import { SafetyNumberSection } from "@/components/common/safety_number/safety_number_section";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -264,8 +265,8 @@ export function ContactView({
           size_px={96}
         />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-[28px] font-normal leading-9 text-txt-primary">
-            {display_name}
+          <h2 className="text-[28px] font-normal leading-9 text-txt-primary">
+            <ExpandableName key={contact.id} name={display_name} />
           </h2>
           {draft.nickname.trim() && (
             <p className="mt-1 truncate text-[13px] text-txt-secondary">

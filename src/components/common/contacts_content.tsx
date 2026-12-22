@@ -163,7 +163,7 @@ export function ContactsContent({
           <div
             aria-label={state.t("mail.resize_reading_pane")}
             aria-orientation="vertical"
-            className={`contact_split_handle hidden md:block w-px cursor-col-resize relative z-[1] shrink-0 hover:bg-[var(--accent-color)] focus-visible:bg-[var(--accent-color)] focus-visible:outline-none ${list_resize.is_dragging ? "bg-[var(--accent-color)]" : "bg-edge-primary"}`}
+            className="contact_split_handle hidden md:block w-px cursor-col-resize relative z-[1] shrink-0 hover:bg-[var(--accent-color)] focus-visible:bg-[var(--accent-color)] focus-visible:outline-none bg-edge-primary data-[dragging=true]:bg-[var(--accent-color)]"
             role="separator"
             tabIndex={0}
             onDoubleClick={list_resize.handle_reset}
