@@ -145,7 +145,7 @@ export function MessageNoticeRow({
     external_parts.push(
       <button
         key="trust-domain"
-        className={LINK_CLASS}
+        className={`${LINK_CLASS} max-w-full break-words text-start`}
         data-testid="trust-image-domain"
         type="button"
         onClick={(e) => {
