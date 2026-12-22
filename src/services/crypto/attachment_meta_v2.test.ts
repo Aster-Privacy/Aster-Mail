@@ -22,7 +22,8 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   passphrase: "attachment passphrase" as string | null,
-  data_kek: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=" as string | undefined,
+  data_kek: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=" as
+    string | undefined,
   legacy_keks: [] as { k: string }[],
 }));
 
@@ -166,24 +167,24 @@ describe("attachment meta under the data key", () => {
 
     expect(att.sender_meta_nonce).toBe(ATTACHMENT_META_V2_NONCE);
 
-    const text = await decrypt_envelope_v2_plaintext(att.sender_encrypted_meta, [
-      base64_to_array(DATA_KEK),
-    ]);
+    const text = await decrypt_envelope_v2_plaintext(
+      att.sender_encrypted_meta,
+      [base64_to_array(DATA_KEK)],
+    );
 
     expect(JSON.parse(text as string).filename).toBe("report.pdf");
   });
 
-  it("keeps using an available data key before admission is known", async () => {
+  it("keeps writing password metas when the account is not admitted", async () => {
     const att = await send_one();
 
-    expect(att.sender_meta_nonce).toBe(ATTACHMENT_META_V2_NONCE);
-    expect(may_be_password_attachment_meta(att.sender_meta_nonce)).toBe(false);
-
-    const text = await decrypt_envelope_v2_plaintext(att.sender_encrypted_meta, [
-      base64_to_array(DATA_KEK),
-    ]);
-
-    expect(JSON.parse(text as string).filename).toBe("report.pdf");
+    expect(att.sender_meta_nonce).not.toBe(ATTACHMENT_META_V2_NONCE);
+    expect(may_be_password_attachment_meta(att.sender_meta_nonce)).toBe(true);
+    expect(
+      await decrypt_envelope_v2_plaintext(att.sender_encrypted_meta, [
+        base64_to_array(DATA_KEK),
+      ]),
+    ).toBeNull();
   });
 
   it("keeps writing password metas when the vault has no data key", async () => {
@@ -343,9 +344,9 @@ describe("attachment meta under the data key", () => {
 
     h.legacy_keks = [{ k: NEXT_KEK }];
 
-    expect((await decrypt_attachment_meta(encrypted, RANDOM_NONCE)).filename).toBe(
-      "old-kek.pdf",
-    );
+    expect(
+      (await decrypt_attachment_meta(encrypted, RANDOM_NONCE)).filename,
+    ).toBe("old-kek.pdf");
   });
 
   it("keeps a raw meta under an unknown key unavailable", async () => {
@@ -390,7 +391,9 @@ describe("attachment meta under the data key", () => {
     expect(is_attachment_meta_v2_nonce("Ag==")).toBe(false);
     expect(is_attachment_meta_v2_nonce(undefined)).toBe(false);
     expect(may_be_password_attachment_meta("AAAAAAAAAAAAAAAA")).toBe(false);
-    expect(may_be_password_attachment_meta(ATTACHMENT_META_V2_NONCE)).toBe(false);
+    expect(may_be_password_attachment_meta(ATTACHMENT_META_V2_NONCE)).toBe(
+      false,
+    );
     expect(may_be_password_attachment_meta("CQkJCQkJCQkJCQkJ")).toBe(true);
 
     const sealed = await seal_attachment_meta_v2(
@@ -399,9 +402,12 @@ describe("attachment meta under the data key", () => {
     );
 
     expect(
-      await open_attachment_meta_v2<{ filename: string }>(sealed.encrypted_meta, {
-        data_kek: DATA_KEK,
-      } as never),
+      await open_attachment_meta_v2<{ filename: string }>(
+        sealed.encrypted_meta,
+        {
+          data_kek: DATA_KEK,
+        } as never,
+      ),
     ).toEqual({ filename: "x.txt" });
     expect(
       await open_attachment_meta_v2(sealed.encrypted_meta, {

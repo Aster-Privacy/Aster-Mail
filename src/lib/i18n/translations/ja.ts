@@ -8260,6 +8260,9 @@ export const ja = {
     partner_field_audience: "月間の訪問者数またはフォロワー数",
     partner_field_commission: "報酬率",
     partner_field_plan: "Asterの宣伝方法",
+    partner_company_placeholder: "サンプルレビュー",
+    partner_contact_name_placeholder: "山田 薫",
+    partner_plan_placeholder: "プライベートメールのガイドにAsterを追加し、動画でレビューします。",
     partner_site_type_review_site: "レビューサイトまたは比較サイト",
     partner_site_type_blog: "ブログまたは出版物",
     partner_site_type_video: "動画またはSNSチャンネル",
@@ -13582,6 +13585,10 @@ export const ja = {
     rotated: "メールボックスの鍵を更新しました",
     rotate_conflict:
       "鍵の更新中にメンバー一覧が変更されました。Aster が一覧を更新しました。もう一度鍵を更新してください。",
+    grant_revoked_open_mailbox:
+      "アクセス権を削除しました。キーの更新を完了するには、メールボックスを開いてください。",
+    rotated_open_mailbox:
+      "メールボックスのパスワードを更新しました。キーの更新を完了するには、メールボックスを開いてください。",
     revoke_rotation_pending:
       "アクセスを削除しましたが、鍵を更新できませんでした。完了するには、「鍵を更新」をタップしてください。それまでメンバーはアクセスを保持します。",
     created_grant_pending:

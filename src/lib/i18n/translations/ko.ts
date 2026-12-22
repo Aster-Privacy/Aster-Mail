@@ -8198,6 +8198,9 @@ export const ko = {
     partner_field_audience: "월간 방문자 또는 팔로워",
     partner_field_commission: "수수료율",
     partner_field_plan: "Aster 홍보 계획",
+    partner_company_placeholder: "예시 리뷰",
+    partner_contact_name_placeholder: "김지우",
+    partner_plan_placeholder: "제 비공개 이메일 가이드에 Aster를 추가하고 동영상으로 리뷰하겠습니다.",
     partner_site_type_review_site: "리뷰 또는 비교 사이트",
     partner_site_type_blog: "블로그 또는 간행물",
     partner_site_type_video: "동영상 또는 소셜 채널",
@@ -13269,6 +13272,10 @@ export const ko = {
     rotated: "메일함 키를 갱신했습니다",
     rotate_conflict:
       "키를 갱신하는 동안 구성원 목록이 변경되었습니다. Aster가 목록을 새로 고쳤습니다. 키 갱신을 다시 시도하세요.",
+    grant_revoked_open_mailbox:
+      "액세스 권한을 제거했습니다. 키 갱신을 완료하려면 메일함을 여세요.",
+    rotated_open_mailbox:
+      "메일함 비밀번호를 갱신했습니다. 키 갱신을 완료하려면 메일함을 여세요.",
     revoke_rotation_pending:
       "접근 권한을 제거했지만 키를 갱신하지 못했습니다. 완료하려면 키 갱신를 누르세요. 그때까지 구성원은 접근 권한을 유지합니다.",
     created_grant_pending:

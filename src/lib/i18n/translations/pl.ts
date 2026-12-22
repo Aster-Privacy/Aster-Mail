@@ -8547,6 +8547,10 @@ export const pl = {
     partner_field_audience: "Odwiedzający lub obserwujący miesięcznie",
     partner_field_commission: "Stawka prowizji",
     partner_field_plan: "Jak chcesz promować Aster",
+    partner_company_placeholder: "Przykładowe Recenzje",
+    partner_contact_name_placeholder: "Alex Nowak",
+    partner_plan_placeholder:
+      "Dodam Aster do mojego przewodnika po prywatnej poczcie i zrecenzuję go w filmie.",
     partner_site_type_review_site: "Serwis z recenzjami lub porównaniami",
     partner_site_type_blog: "Blog lub publikacja",
     partner_site_type_video: "Kanał wideo lub społecznościowy",
@@ -14068,6 +14072,10 @@ export const pl = {
     rotated: "Klucze skrzynki odnowione",
     rotate_conflict:
       "Lista członków zmieniła się podczas odnawiania kluczy. Aster odświeżył listę. Spróbuj ponownie odnowić klucze.",
+    grant_revoked_open_mailbox:
+      "Dostęp usunięty. Aby dokończyć odnawianie kluczy, otwórz skrzynkę.",
+    rotated_open_mailbox:
+      "Hasło skrzynki odnowione. Aby dokończyć odnawianie kluczy, otwórz skrzynkę.",
     revoke_rotation_pending:
       "Dostęp usunięty, ale nie udało się odnowić kluczy. Aby dokończyć, dotknij Odnów klucze. Do tego czasu członek zachowuje dostęp.",
     created_grant_pending:

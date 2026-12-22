@@ -104,23 +104,38 @@ describe("storage rekey status", () => {
 });
 
 describe("level 2 admission with a status answer", () => {
-  it("checks admission even when the cached status says not admitted", async () => {
+  it("sends no request the status already rules out", async () => {
     const get = vi.fn().mockResolvedValue({
       data: { may_start: false, level2_admitted: false },
     });
-    const post = vi
-      .fn()
-      .mockResolvedValueOnce({
-        status: 409,
-        server_code: "VAULT_LEVEL2_NOT_ADMITTED",
-      })
-      .mockResolvedValueOnce({ data: { level2_admitted: true } });
+    const post = vi.fn();
 
     expect(await request_level2_admission({ get, post })).toBe("refused");
+    expect(get_level2_admission()).toBe("refused");
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it("notices admission at the next check despite a cached refusal", async () => {
+    const get = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: { may_start: false, level2_admitted: false },
+      })
+      .mockResolvedValueOnce({
+        data: { may_start: true, level2_admitted: true },
+      });
+    const post = vi
+      .fn()
+      .mockResolvedValue({ data: { level2_admitted: true } });
+
+    await fetch_storage_rekey_status({ get });
+
     expect(await request_level2_admission({ get, post })).toBe("admitted");
     expect(get_level2_admission()).toBe("admitted");
-    expect(post).toHaveBeenCalledTimes(2);
-    expect(get).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenLastCalledWith(STORAGE_REKEY_STATUS_PATH, {
+      skip_cache: true,
+    });
+    expect(post).toHaveBeenCalledTimes(1);
   });
 
   it("posts when the status says admitted", async () => {

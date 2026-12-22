@@ -8361,6 +8361,10 @@ export const fr = {
     partner_field_audience: "Visiteurs ou abonnés par mois",
     partner_field_commission: "Taux de commission",
     partner_field_plan: "Comment vous comptez promouvoir Aster",
+    partner_company_placeholder: "Exemple Avis",
+    partner_contact_name_placeholder: "Camille Martin",
+    partner_plan_placeholder:
+      "J'ajouterai Aster à mon guide des messageries privées et je le présenterai dans une vidéo.",
     partner_site_type_review_site: "Site d'avis ou de comparaison",
     partner_site_type_blog: "Blog ou publication",
     partner_site_type_video: "Chaîne vidéo ou réseau social",
@@ -14005,6 +14009,10 @@ export const fr = {
     rotated: "Clés de la boîte renouvelées",
     rotate_conflict:
       "La liste des membres a changé pendant le renouvellement des clés. Aster a actualisé la liste. Renouvelez à nouveau les clés.",
+    grant_revoked_open_mailbox:
+      "Accès supprimé. Pour terminer le renouvellement des clés, ouvrez la boîte mail.",
+    rotated_open_mailbox:
+      "Mot de passe de la boîte mail renouvelé. Pour terminer le renouvellement des clés, ouvrez la boîte mail.",
     revoke_rotation_pending:
       "Accès retiré, mais les clés n'ont pas pu être renouvelées. Pour terminer, touchez Renouveler les clés. Le membre garde l'accès jusque-là.",
     created_grant_pending:

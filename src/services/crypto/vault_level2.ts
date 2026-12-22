@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import {
-  fetch_storage_rekey_status,
+  refresh_storage_rekey_status,
   reset_storage_rekey_status,
 } from "./storage_rekey_status";
 
@@ -199,6 +199,7 @@ export interface AdmissionApi {
   ): Promise<{ data?: T; error?: string; status?: number; server_code?: string }>;
   get?<T>(
     path: string,
+    options?: { skip_cache?: boolean },
   ): Promise<{ data?: T; error?: string; status?: number }>;
 }
 
@@ -216,9 +217,14 @@ export async function request_level2_admission(
   const run = async (): Promise<Level2Admission> => {
     try {
       const get = api.get?.bind(api);
-      if (get) await fetch_storage_rekey_status({ get });
+      const status = get ? await refresh_storage_rekey_status({ get }) : null;
 
       if (generation !== admission_generation) return "unknown";
+      if (status?.level2_admitted === false) {
+        admission = "refused";
+
+        return admission;
+      }
 
       const response = await api.post<{ level2_admitted?: boolean }>(
         ENVELOPE_V2_ADMISSION_PATH,

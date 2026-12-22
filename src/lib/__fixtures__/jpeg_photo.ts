@@ -76,7 +76,10 @@ export function build_photo(options: {
   return new Uint8Array([
     0xff,
     0xd8,
-    ...jpeg_segment(0xe0, [...ascii_bytes("JFIF\0"), 1, 1, 0, 0, 1]),
+    ...jpeg_segment(0xe0, [
+      ...ascii_bytes("JFIF\0"),
+      ...[1, 1, 0, 0, 1, 0, 1, 0, 0],
+    ]),
     ...(options.before_scan ?? []),
     ...jpeg_segment(0xdb, [0x00, 0x01, 0x02, 0x03]),
     ...(options.scan === false ? [] : scan),

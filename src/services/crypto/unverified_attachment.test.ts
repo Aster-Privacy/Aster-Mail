@@ -60,15 +60,8 @@ describe("is_unverified_attachment", () => {
       "details only, with no file key",
       { encrypted_meta: plain_meta(""), meta_nonce: ZERO_NONCE },
     ],
-  ])("is true for an unkeyed file with %s", (_name, stored) => {
-    expect(
-      is_unverified_attachment({ mail_item_id: MAIL_ITEM_ID, ...stored }),
-    ).toBe(true);
-  });
-
-  it.each([
     [
-      "a keyed file with plain details",
+      "its own key in plain details",
       {
         data_nonce: KEYED_NONCE,
         encrypted_meta: plain_meta("c2Vzc2lvbg=="),
@@ -76,12 +69,19 @@ describe("is_unverified_attachment", () => {
       },
     ],
     [
-      "plain details that name a file key",
+      "plain details only, naming a file key",
       {
         encrypted_meta: plain_meta("c2Vzc2lvbg=="),
         meta_nonce: ZERO_NONCE,
       },
     ],
+  ])("is true for a file with %s", (_name, stored) => {
+    expect(
+      is_unverified_attachment({ mail_item_id: MAIL_ITEM_ID, ...stored }),
+    ).toBe(true);
+  });
+
+  it.each([
     ["a keyed file", { data_nonce: KEYED_NONCE, meta_nonce: KEYED_NONCE }],
     ["nonces that are not loaded", { data_nonce: "", meta_nonce: "" }],
     ["unreadable details", { encrypted_meta: "", meta_nonce: ZERO_NONCE }],
@@ -93,6 +93,15 @@ describe("is_unverified_attachment", () => {
 
   it("is false when the message has a sealed file list", () => {
     register_sealed_attachment_manifest(MAIL_ITEM_ID, []);
+
+    expect(
+      is_unverified_attachment({
+        mail_item_id: MAIL_ITEM_ID,
+        data_nonce: KEYED_NONCE,
+        encrypted_meta: plain_meta("c2Vzc2lvbg=="),
+        meta_nonce: ZERO_NONCE,
+      }),
+    ).toBe(false);
 
     expect(
       is_unverified_attachment({

@@ -6042,6 +6042,10 @@ export const it = {
     partner_field_audience: "Visitatori o follower al mese",
     partner_field_commission: "Tasso di commissione",
     partner_field_plan: "Come intendi promuovere Aster",
+    partner_company_placeholder: "Recensioni Esempio",
+    partner_contact_name_placeholder: "Andrea Rossi",
+    partner_plan_placeholder:
+      "Aggiungerò Aster alla mia guida alle email private e lo recensirò in un video.",
     partner_site_type_review_site: "Sito di recensioni o confronti",
     partner_site_type_blog: "Blog o pubblicazione",
     partner_site_type_video: "Canale video o social",
@@ -13883,6 +13887,10 @@ export const it = {
     rotated: "Chiavi della casella rinnovate",
     rotate_conflict:
       "L'elenco dei membri è cambiato durante il rinnovo delle chiavi. Aster ha aggiornato l'elenco. Prova di nuovo a rinnovare le chiavi.",
+    grant_revoked_open_mailbox:
+      "Accesso rimosso. Per completare il rinnovo delle chiavi, apri la casella.",
+    rotated_open_mailbox:
+      "Password della casella rinnovata. Per completare il rinnovo delle chiavi, apri la casella.",
     revoke_rotation_pending:
       "Accesso rimosso, ma non è stato possibile rinnovare le chiavi. Per completare, tocca Rinnova chiavi. Fino ad allora il membro conserva l'accesso.",
     created_grant_pending:

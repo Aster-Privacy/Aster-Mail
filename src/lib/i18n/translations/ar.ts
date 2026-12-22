@@ -8242,6 +8242,10 @@ export const ar = {
     partner_field_audience: "الزوار أو المتابعون شهريًا",
     partner_field_commission: "نسبة العمولة",
     partner_field_plan: "كيف تخطط للترويج لـ Aster",
+    partner_company_placeholder: "مراجعات المثال",
+    partner_contact_name_placeholder: "سامي خليل",
+    partner_plan_placeholder:
+      "سأضيف Aster إلى دليلي للبريد الإلكتروني الخاص وأراجعه في فيديو.",
     partner_site_type_review_site: "موقع مراجعات أو مقارنات",
     partner_site_type_blog: "مدونة أو مطبوعة",
     partner_site_type_video: "قناة فيديو أو تواصل اجتماعي",
@@ -13403,6 +13407,10 @@ export const ar = {
     rotated: "تم تجديد مفاتيح الصندوق",
     rotate_conflict:
       "تغيّرت قائمة الأعضاء أثناء تجديد المفاتيح. حدّث Aster القائمة. حاول تجديد المفاتيح مرة أخرى.",
+    grant_revoked_open_mailbox:
+      "تمت إزالة الوصول. لإكمال تجديد مفاتيح الصندوق، افتح الصندوق.",
+    rotated_open_mailbox:
+      "تم تجديد كلمة مرور الصندوق. لإكمال تجديد المفاتيح، افتح الصندوق.",
     revoke_rotation_pending:
       "تمت إزالة الصلاحية، لكن تعذّر تجديد المفاتيح. لإنهاء العملية، انقر على تجديد المفاتيح. يحتفظ العضو بالصلاحية حتى تفعل ذلك.",
     created_grant_pending:

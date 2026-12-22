@@ -8210,6 +8210,10 @@ export const pt_br = {
     partner_field_audience: "Visitantes ou seguidores por mês",
     partner_field_commission: "Taxa de comissão",
     partner_field_plan: "Como você pretende divulgar o Aster",
+    partner_company_placeholder: "Exemplo Avaliações",
+    partner_contact_name_placeholder: "Alex Silva",
+    partner_plan_placeholder:
+      "Vou incluir o Aster no meu guia de e-mail privado e avaliá-lo em um vídeo.",
     partner_site_type_review_site: "Site de avaliações ou comparações",
     partner_site_type_blog: "Blog ou publicação",
     partner_site_type_video: "Canal de vídeo ou rede social",
@@ -13896,6 +13900,10 @@ export const pt_br = {
     rotated: "Chaves da caixa renovadas",
     rotate_conflict:
       "A lista de membros mudou enquanto você renovava as chaves. O Aster atualizou a lista. Tente renovar as chaves novamente.",
+    grant_revoked_open_mailbox:
+      "Acesso removido. Para concluir a renovação das chaves, abra a caixa de e-mail.",
+    rotated_open_mailbox:
+      "Senha da caixa de e-mail renovada. Para concluir a renovação das chaves, abra a caixa de e-mail.",
     revoke_rotation_pending:
       "Acesso removido, mas não foi possível renovar as chaves. Para concluir, toque em Renovar chaves. O membro mantém o acesso até você fazer isso.",
     created_grant_pending:

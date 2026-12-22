@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { html_nesting_exceeds_limits } from "@/lib/html_nesting";
 import type { InboxEmail } from "@/types/email";
 
 import { api_client } from "@/services/api/client";
@@ -295,7 +296,7 @@ function message_links(msg: ReportableMessage): string[] {
   const html = msg.html_content || msg.body || "";
   const links: string[] = [];
 
-  if (html) {
+  if (html && !html_nesting_exceeds_limits(html)) {
     const doc = new DOMParser().parseFromString(html, "text/html");
 
     for (const anchor of doc.querySelectorAll("a[href]")) {

@@ -766,6 +766,8 @@ export interface SharedMailboxesTranslations {
   rotation_explainer: string;
   rotate: string;
   rotated: string;
+  grant_revoked_open_mailbox: string;
+  rotated_open_mailbox: string;
   rotate_conflict: string;
   revoke_rotation_pending: string;
   created_grant_pending: string;
@@ -8779,6 +8781,9 @@ export interface SettingsTranslations {
   partner_field_audience: string;
   partner_field_commission: string;
   partner_field_plan: string;
+  partner_company_placeholder: string;
+  partner_contact_name_placeholder: string;
+  partner_plan_placeholder: string;
   partner_site_type_review_site: string;
   partner_site_type_blog: string;
   partner_site_type_video: string;

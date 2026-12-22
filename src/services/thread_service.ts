@@ -27,6 +27,7 @@ import type {
 import type { ThreadMessageItem } from "@/services/api/mail_threads";
 import type { SenderVerificationStatus } from "@/types/email";
 
+import { bounded_markup } from "@/lib/bounded_markup";
 import {
   get_thread_messages,
   create_thread,
@@ -509,7 +510,7 @@ async function decode_thread_envelope(
 
   const html_bundle = unwrap_bundle_html(effective_html);
 
-  effective_html = html_bundle.html;
+  effective_html = bounded_markup(html_bundle.html);
   if (html_bundle.subject !== null && !envelope.subject) {
     envelope.subject = html_bundle.subject;
   }
@@ -521,7 +522,7 @@ async function decode_thread_envelope(
     ...(resolve_forwarding_display(envelope.from, envelope.raw_headers, msg) ??
       {}),
     subject: envelope.subject,
-    body: body_content,
+    body: bounded_markup(body_content),
     html_content: effective_html,
     text_part:
       body_decrypted || ratchet_sealed
@@ -1094,7 +1095,7 @@ export async function fetch_and_decrypt_virtual_group(
 
     const html_bundle = unwrap_bundle_html(effective_html);
 
-    effective_html = html_bundle.html;
+    effective_html = bounded_markup(html_bundle.html);
     if (html_bundle.subject !== null && !envelope.subject) {
       envelope.subject = html_bundle.subject;
     }
@@ -1111,7 +1112,7 @@ export async function fetch_and_decrypt_virtual_group(
         item,
       ) ?? {}),
       subject: envelope.subject,
-      body: body_content,
+      body: bounded_markup(body_content),
       html_content: effective_html,
       text_part:
         body_decrypted || ratchet_sealed

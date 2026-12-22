@@ -850,7 +850,7 @@ export const InboxEmailListItem = memo(
 
               {alias_delivery && (
                 <AliasDeliveryTag
-                  className={cn("mail_row_chip", email.is_read && "opacity-70")}
+                  className="mail_row_chip"
                   delivery={alias_delivery}
                 />
               )}

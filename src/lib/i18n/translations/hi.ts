@@ -6184,6 +6184,10 @@ export const hi = {
     partner_field_audience: "हर महीने के विज़िटर या फ़ॉलोअर",
     partner_field_commission: "कमीशन दर",
     partner_field_plan: "आप Aster का प्रचार कैसे करेंगे",
+    partner_company_placeholder: "उदाहरण रिव्यूज़",
+    partner_contact_name_placeholder: "किरण शर्मा",
+    partner_plan_placeholder:
+      "मेरी योजना Aster को निजी ईमेल की अपनी गाइड में जोड़ने और वीडियो में उसकी समीक्षा करने की है।",
     partner_site_type_review_site: "समीक्षा या तुलना साइट",
     partner_site_type_blog: "ब्लॉग या प्रकाशन",
     partner_site_type_video: "वीडियो या सोशल चैनल",
@@ -13097,6 +13101,10 @@ export const hi = {
     rotated: "मेलबॉक्स की कुंजियां नई हो गईं",
     rotate_conflict:
       "कुंजियां नई करते समय सदस्यों की सूची बदल गई। Aster ने सूची ताज़ा कर दी है। कुंजियां फिर से नई करके देखें।",
+    grant_revoked_open_mailbox:
+      "एक्सेस हटा दिया गया। कुंजियों का नवीनीकरण पूरा करने के लिए, मेलबॉक्स खोलें।",
+    rotated_open_mailbox:
+      "मेलबॉक्स का पासवर्ड नवीनीकृत हो गया। कुंजियों का नवीनीकरण पूरा करने के लिए, मेलबॉक्स खोलें।",
     revoke_rotation_pending:
       "पहुंच हटा दी गई, लेकिन कुंजियां नई नहीं हो सकीं। पूरा करने के लिए कुंजियां नई करें पर टैप करें। तब तक सदस्य की पहुंच बनी रहती है।",
     created_grant_pending:

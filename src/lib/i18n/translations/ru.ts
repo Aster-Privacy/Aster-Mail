@@ -8392,6 +8392,10 @@ export const ru = {
     partner_field_audience: "Посетители или подписчики в месяц",
     partner_field_commission: "Ставка комиссии",
     partner_field_plan: "Как вы планируете продвигать Aster",
+    partner_company_placeholder: "Пример Обзоры",
+    partner_contact_name_placeholder: "Саша Иванов",
+    partner_plan_placeholder:
+      "Я добавлю Aster в свой гид по приватной почте и сделаю видеообзор.",
     partner_site_type_review_site: "Сайт с обзорами или сравнениями",
     partner_site_type_blog: "Блог или издание",
     partner_site_type_video: "Видеоканал или соцсети",
@@ -14026,6 +14030,10 @@ export const ru = {
     rotated: "Ключи ящика обновлены",
     rotate_conflict:
       "Список участников изменился во время обновления ключей. Aster обновил список. Попробуйте обновить ключи ещё раз.",
+    grant_revoked_open_mailbox:
+      "Доступ удален. Чтобы завершить обновление ключей, откройте ящик.",
+    rotated_open_mailbox:
+      "Пароль ящика обновлен. Чтобы завершить обновление ключей, откройте ящик.",
     revoke_rotation_pending:
       "Доступ удалён, но ключи не удалось обновить. Чтобы завершить, нажмите «Обновить ключи». До этого участник сохраняет доступ.",
     created_grant_pending:

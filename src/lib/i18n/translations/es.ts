@@ -8304,6 +8304,10 @@ export const es = {
     partner_field_audience: "Visitantes o seguidores al mes",
     partner_field_commission: "Tasa de comisión",
     partner_field_plan: "Cómo piensas promocionar Aster",
+    partner_company_placeholder: "Reseñas Ejemplo",
+    partner_contact_name_placeholder: "Alex García",
+    partner_plan_placeholder:
+      "Añadiré Aster a mi guía de correo privado y lo analizaré en un vídeo.",
     partner_site_type_review_site: "Sitio de reseñas o comparativas",
     partner_site_type_blog: "Blog o publicación",
     partner_site_type_video: "Canal de vídeo o redes sociales",
@@ -13871,6 +13875,10 @@ export const es = {
     rotated: "Claves del buzón renovadas",
     rotate_conflict:
       "La lista de miembros cambió mientras renovabas las claves. Aster actualizó la lista. Vuelve a intentar renovar las claves.",
+    grant_revoked_open_mailbox:
+      "Acceso eliminado. Para terminar de renovar las claves, abre el buzón.",
+    rotated_open_mailbox:
+      "Contraseña del buzón renovada. Para terminar de renovar las claves, abre el buzón.",
     revoke_rotation_pending:
       "Acceso eliminado, pero no se pudieron renovar las claves. Para terminar, toca Renovar claves. El miembro conserva el acceso hasta que lo hagas.",
     created_grant_pending:

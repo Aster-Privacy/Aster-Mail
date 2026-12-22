@@ -83,6 +83,7 @@ import {
   is_untrusted_ratchet_body,
   sender_identity_field,
 } from "@/components/email/shared/sender_identity_carry";
+import { bounded_markup } from "@/lib/bounded_markup";
 import {
   sanitize_html,
   sanitize_preview_html,
@@ -716,7 +717,8 @@ export async function preload_email_detail(
 
       const html_bundle = unwrap_bundle_html(safe_html);
 
-      safe_html = html_bundle.html;
+      safe_html = bounded_markup(html_bundle.html);
+      if (!password_protected) body_text = bounded_markup(body_text);
       if (html_bundle.subject !== null && !envelope.subject) {
         envelope.subject = html_bundle.subject;
       }

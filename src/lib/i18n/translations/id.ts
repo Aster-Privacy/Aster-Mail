@@ -2784,6 +2784,10 @@ const settings_id_additional = {
   partner_field_audience: "Pengunjung atau pengikut per bulan",
   partner_field_commission: "Tarif komisi",
   partner_field_plan: "Rencana Anda untuk mempromosikan Aster",
+  partner_company_placeholder: "Contoh Ulasan",
+  partner_contact_name_placeholder: "Dewi Lestari",
+  partner_plan_placeholder:
+    "Saya akan menambahkan Aster ke panduan email privat saya dan mengulasnya dalam video.",
   partner_site_type_review_site: "Situs ulasan atau perbandingan",
   partner_site_type_blog: "Blog atau publikasi",
   partner_site_type_video: "Kanal video atau media sosial",
@@ -7495,6 +7499,10 @@ export const id: Translations = {
     rotated: "Kunci kotak surat diperbarui",
     rotate_conflict:
       "Daftar anggota berubah saat Anda memperbarui kunci. Aster telah menyegarkan daftar. Coba perbarui kunci lagi.",
+    grant_revoked_open_mailbox:
+      "Akses dihapus. Untuk menyelesaikan pembaruan kunci, buka kotak surat.",
+    rotated_open_mailbox:
+      "Kata sandi kotak surat diperbarui. Untuk menyelesaikan pembaruan kunci, buka kotak surat.",
     revoke_rotation_pending:
       "Akses dihapus, tetapi kunci tidak dapat diperbarui. Untuk menyelesaikannya, ketuk Perbarui kunci. Anggota tersebut tetap memiliki akses sampai Anda melakukannya.",
     created_grant_pending:

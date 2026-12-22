@@ -67,7 +67,7 @@ const TEXT_FIELDS = [
   {
     field: "company",
     label: "settings.partner_field_company",
-    placeholder: "common.company_placeholder",
+    placeholder: "settings.partner_company_placeholder",
     type: "text",
     auto_complete: "organization",
     max: COMPANY_MAX,
@@ -83,7 +83,7 @@ const TEXT_FIELDS = [
   {
     field: "contact_name",
     label: "settings.partner_field_contact_name",
-    placeholder: "common.display_name_example",
+    placeholder: "settings.partner_contact_name_placeholder",
     type: "text",
     auto_complete: "name",
     max: CONTACT_NAME_MAX,

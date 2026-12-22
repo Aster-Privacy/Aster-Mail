@@ -21,6 +21,7 @@
 import type { AliasDelivery } from "@/hooks/use_sidebar_aliases";
 
 import { AliasAtIcon } from "@/components/icons/alias_icons";
+import { email_tag_variants } from "@/components/ui/email_tag";
 import { use_i18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 
@@ -42,14 +43,15 @@ export function AliasDeliveryTag({
     <span
       aria-label={description}
       className={cn(
-        "inline-flex min-w-0 max-w-[10rem] flex-shrink items-center gap-1 rounded border border-edge-secondary bg-surf-tertiary px-1.5 py-0.5 text-[11px] font-medium leading-3.5 text-txt-secondary",
+        email_tag_variants({ variant: "blue" }),
+        "mail_label_chip min-w-0 max-w-[10rem] flex-shrink",
         className,
       )}
       data-testid="alias-delivery-tag"
       role="img"
       title={description}
     >
-      <AliasAtIcon className="h-[11px] w-[11px] flex-shrink-0 text-txt-muted" />
+      <AliasAtIcon className="flex-shrink-0" />
       <span className="min-w-0 truncate">{delivery.label}</span>
     </span>
   );

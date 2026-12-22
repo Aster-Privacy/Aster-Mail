@@ -21,7 +21,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { zlibSync } from "fflate";
 
+import {
+  build_icc_profile,
+  DISPLAY_P3_COLORANTS,
+  SRGB_COLORANTS,
+} from "@/lib/__fixtures__/icc_profile";
+import { standard_icc_profile } from "@/lib/icc_profile";
 import { strip_metadata } from "@/lib/strip_image_metadata";
 
 const readback = vi.hoisted(() => ({ trusted: true }));
@@ -57,6 +64,10 @@ function build_jpeg(options: {
       0x00,
       0x00,
       0x01,
+      0x00,
+      0x01,
+      0x00,
+      0x00,
     ]),
     ...(options.exif
       ? jpeg_segment(0xe1, [
@@ -204,12 +215,12 @@ describe("jpeg", () => {
     expect(contains_ascii(out, "secret camera note")).toBe(false);
   });
 
-  it("preserves the icc profile and jfif header", async () => {
+  it("keeps the jfif header and drops an unreadable icc profile", async () => {
     const source = build_jpeg({ exif: true, icc: true });
     const result = await strip_metadata(to_buffer(source), "image/jpeg");
     const out = new Uint8Array(result.data);
 
-    expect(contains_ascii(out, "ICC_PROFILE")).toBe(true);
+    expect(contains_ascii(out, "ICC_PROFILE")).toBe(false);
     expect(contains_ascii(out, "JFIF")).toBe(true);
     expect(contains_ascii(out, "Exif")).toBe(false);
   });
@@ -419,5 +430,203 @@ describe("altered canvas reads", () => {
     expect(result.status).toBe("stripped");
     expect(result.data.byteLength).toBeLessThan(source.length);
     expect(constructed).toBe(0);
+  });
+});
+
+describe("details carried in color profiles and headers", () => {
+  const OWNER = "Jane Doe display";
+  const P3_PROFILE = build_icc_profile(DISPLAY_P3_COLORANTS, OWNER);
+  const SRGB_PROFILE = build_icc_profile(SRGB_COLORANTS, OWNER);
+
+  function jpeg_with(...segments: number[][]): Uint8Array {
+    const base = build_jpeg({});
+
+    return new Uint8Array([0xff, 0xd8, ...segments.flat(), ...base.slice(2)]);
+  }
+
+  function icc_segment(profile: Uint8Array): number[] {
+    return jpeg_segment(0xe2, [
+      ...ascii_bytes("ICC_PROFILE\0"),
+      1,
+      1,
+      ...profile,
+    ]);
+  }
+
+  function png_with(...chunks: number[][]): Uint8Array {
+    const base = build_png({});
+
+    return new Uint8Array([
+      ...base.slice(0, 33),
+      ...chunks.flat(),
+      ...base.slice(33),
+    ]);
+  }
+
+  async function strip(source: Uint8Array) {
+    const result = await strip_metadata(to_buffer(source), "");
+
+    return { status: result.status, out: new Uint8Array(result.data) };
+  }
+
+  it("builds the same standard profile every time", async () => {
+    const profile = standard_icc_profile(P3_PROFILE)!;
+    const digest = new Uint8Array(
+      await crypto.subtle.digest("SHA-256", new Uint8Array(profile)),
+    );
+
+    expect(standard_icc_profile(profile)).toEqual(profile);
+    expect(Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join(""))
+      .toBe("e94d40b03b4ea4565fb9425e3f16f9174aacd81b08b431022ac794c33934bb8c");
+  });
+
+  it("replaces a jpeg profile with the standard one for its colors", async () => {
+    const { status, out } = await strip(jpeg_with(icc_segment(P3_PROFILE)));
+
+    expect(status).toBe("stripped");
+    expect(contains_ascii(out, OWNER)).toBe(false);
+    expect(contains_ascii(out, "ICC_PROFILE")).toBe(true);
+  });
+
+  it("drops a profile that matches the default colors", async () => {
+    const { out } = await strip(jpeg_with(icc_segment(SRGB_PROFILE)));
+
+    expect(contains_ascii(out, OWNER)).toBe(false);
+    expect(contains_ascii(out, "ICC_PROFILE")).toBe(false);
+  });
+
+  it("removes the thumbnail from the jfif header", async () => {
+    const { out } = await strip(
+      new Uint8Array([
+        0xff,
+        0xd8,
+        ...jpeg_segment(0xe0, [
+          ...ascii_bytes("JFIF\0"),
+          ...[1, 2, 1, 0, 72, 0, 72, 2, 1],
+          ...ascii_bytes("thumb!"),
+        ]),
+        ...jpeg_segment(0xe0, ascii_bytes("JFXX\0thumbnail")),
+        ...build_jpeg({}).slice(20),
+      ]),
+    );
+
+    expect(contains_ascii(out, "thumb")).toBe(false);
+    expect(Array.from(out.slice(2, 20))).toEqual(
+      jpeg_segment(0xe0, [
+        ...ascii_bytes("JFIF\0"),
+        ...[1, 2, 1, 0, 72, 0, 72, 0, 0],
+      ]),
+    );
+  });
+
+  it("keeps only the color transform from the adobe segment", async () => {
+    const { out } = await strip(
+      jpeg_with(
+        jpeg_segment(0xee, [
+          ...ascii_bytes("Adobe"),
+          ...[0, 101, 9, 9, 9, 9, 2],
+          ...ascii_bytes("serial"),
+        ]),
+      ),
+    );
+
+    expect(contains_ascii(out, "serial")).toBe(false);
+    expect(Array.from(out.slice(2, 18))).toEqual(
+      jpeg_segment(0xee, [...ascii_bytes("Adobe"), 0, 100, 0, 0, 0, 0, 2]),
+    );
+  });
+
+  it("replaces a png profile and drops suggested palettes", async () => {
+    const { status, out } = await strip(
+      png_with(
+        png_chunk("iCCP", [
+          ...ascii_bytes(`${OWNER}\0\0`),
+          ...zlibSync(P3_PROFILE),
+        ]),
+        png_chunk("sPLT", ascii_bytes(`${OWNER}\0`)),
+      ),
+    );
+
+    expect(status).toBe("stripped");
+    expect(contains_ascii(out, OWNER)).toBe(false);
+    expect(contains_ascii(out, "sPLT")).toBe(false);
+    expect(contains_ascii(out, "iCCPicc")).toBe(true);
+  });
+
+  it("drops a png profile it cannot read", async () => {
+    const { status, out } = await strip(
+      png_with(png_chunk("iCCP", ascii_bytes(`${OWNER}\0\0broken`))),
+    );
+
+    expect(status).toBe("stripped");
+    expect(contains_ascii(out, "iCCP")).toBe(false);
+  });
+
+  it("drops a png profile that inflates past the size limit", async () => {
+    const oversized = new Uint8Array(5 * 1024 * 1024);
+
+    oversized.set(P3_PROFILE);
+
+    const { status, out } = await strip(
+      png_with(
+        png_chunk("iCCP", [
+          ...ascii_bytes(`${OWNER}\0\0`),
+          ...zlibSync(oversized),
+        ]),
+      ),
+    );
+
+    expect(status).toBe("stripped");
+    expect(contains_ascii(out, "iCCP")).toBe(false);
+  });
+
+  it("does not call a png with an unknown critical chunk cleaned", async () => {
+    readback.trusted = false;
+
+    const { status } = await strip(
+      png_with(png_chunk("JANE", ascii_bytes(OWNER))),
+    );
+
+    readback.trusted = true;
+
+    expect(status).toBe("failed");
+  });
+
+  it("keeps only known webp chunks, inside frames too", async () => {
+    const frame = [
+      ...new Array(16).fill(0),
+      ...riff_chunk("VP8 ", [1, 2, 3, 4]),
+      ...riff_chunk("NOTE", ascii_bytes(OWNER)),
+    ];
+    const body = [
+      ...riff_chunk("VP8X", [0x3e, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+      ...riff_chunk("ICCP", Array.from(P3_PROFILE)),
+      ...riff_chunk("ANIM", [0, 0, 0, 0, 0, 0]),
+      ...riff_chunk("ANMF", frame),
+      ...riff_chunk("NOTE", ascii_bytes(OWNER)),
+    ];
+    const { status, out } = await strip(
+      new Uint8Array([...riff_chunk("RIFF", [...ascii_bytes("WEBP"), ...body])]),
+    );
+
+    expect(status).toBe("stripped");
+    expect(contains_ascii(out, OWNER)).toBe(false);
+    expect(contains_ascii(out, "NOTE")).toBe(false);
+    expect(contains_ascii(out, "ANMF")).toBe(true);
+    expect(out[20]).toBe(0x32);
+  });
+
+  it("clears the webp profile flag when the profile goes", async () => {
+    const body = [
+      ...riff_chunk("VP8X", [0x20, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+      ...riff_chunk("ICCP", Array.from(SRGB_PROFILE)),
+      ...riff_chunk("VP8 ", [1, 2, 3, 4]),
+    ];
+    const { out } = await strip(
+      new Uint8Array([...riff_chunk("RIFF", [...ascii_bytes("WEBP"), ...body])]),
+    );
+
+    expect(contains_ascii(out, "ICCP")).toBe(false);
+    expect(out[20]).toBe(0);
   });
 });
