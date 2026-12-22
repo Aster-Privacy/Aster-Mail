@@ -54,6 +54,7 @@ import { create_account_message_source } from "./message_source";
 
 import {
   clear_attachment_keys,
+  is_opened_without_attachment_list,
   register_envelope_attachment_keys,
 } from "@/services/crypto/inbound_attachment_keys";
 
@@ -147,6 +148,33 @@ describe("export message source attachment reporting", () => {
     expect(decrypt_attachment_meta).toHaveBeenCalledTimes(1);
     expect(decrypt_attachment_meta.mock.calls[0][3]).toBe(1);
     expect(errors).toEqual([]);
+  });
+
+  it("opens the message before its attachments", async () => {
+    list_attachments.mockResolvedValue({
+      data: { attachments: [attachment(0)] },
+    });
+    decrypt_attachment_meta.mockResolvedValue({
+      filename: "ok.txt",
+      content_type: "text/plain",
+      session_key: "",
+      is_inline: false,
+    });
+
+    const opened_first: boolean[] = [];
+
+    decrypt_attachment_data.mockImplementation(async () => {
+      opened_first.push(is_opened_without_attachment_list("mail_1"));
+
+      return new Uint8Array([1, 2, 3]).buffer;
+    });
+
+    expect(is_opened_without_attachment_list("mail_1")).toBe(false);
+
+    const messages = await collect(() => {});
+
+    expect(messages[0].attachments).toHaveLength(1);
+    expect(opened_first).toEqual([true]);
   });
 
   it("reports an undecryptable attachment instead of swallowing it", async () => {

@@ -26,6 +26,8 @@ const persist_unsubscribe = vi.fn();
 const show_action_toast = vi.fn();
 const request_external_link = vi.fn(async (_url: string) => false);
 const open_external = vi.fn();
+const update_preference = vi.fn();
+let kept_senders: string[] = [];
 let lockdown = false;
 
 vi.mock("@/contexts/preferences_context", () => ({
@@ -34,7 +36,9 @@ vi.mock("@/contexts/preferences_context", () => ({
       undo_send_enabled: false,
       undo_send_seconds: 0,
       undo_send_period: "seconds",
+      kept_unsubscribe_senders: kept_senders,
     },
+    update_preference,
   }),
 }));
 
@@ -94,14 +98,12 @@ const EMAIL = {
   },
 };
 
-async function render_and_unsubscribe(): Promise<{
-  on_undo?: () => Promise<void>;
-  message?: string;
-  actions?: { label: string; on_press: () => void }[];
-}> {
-  container = document.createElement("div");
-  document.body.appendChild(container);
-  root = createRoot(container);
+async function render_banner(): Promise<HTMLDivElement> {
+  const host = document.createElement("div");
+
+  container = host;
+  document.body.appendChild(host);
+  root = createRoot(host);
   await act(async () => {
     root!.render(
       <MobileUnsubscribeBanner
@@ -112,7 +114,16 @@ async function render_and_unsubscribe(): Promise<{
     );
   });
 
-  const button = [...container.querySelectorAll("button")].find(
+  return host;
+}
+
+async function render_and_unsubscribe(): Promise<{
+  on_undo?: () => Promise<void>;
+  message?: string;
+  actions?: { label: string; on_press: () => void }[];
+}> {
+  const host = await render_banner();
+  const button = [...host.querySelectorAll("button")].find(
     (candidate) => candidate.textContent === "mail.unsubscribe",
   );
 
@@ -131,6 +142,7 @@ async function render_and_unsubscribe(): Promise<{
 
 beforeEach(() => {
   lockdown = false;
+  kept_senders = [];
 });
 
 afterEach(() => {
@@ -144,6 +156,32 @@ afterEach(() => {
 });
 
 describe("MobileUnsubscribeBanner", () => {
+  it("saves the sender from the labeled keep button", async () => {
+    const host = await render_banner();
+    const buttons = [...host.querySelectorAll("button")];
+
+    expect(buttons.map((button) => button.textContent)).toEqual([
+      "mail.keep_subscription",
+      "mail.unsubscribe",
+    ]);
+    await act(async () => buttons[0].click());
+
+    expect(update_preference).toHaveBeenCalledWith(
+      "kept_unsubscribe_senders",
+      ["news@news.example.com"],
+      true,
+    );
+    expect(host.textContent).toBe("");
+  });
+
+  it("is hidden for a sender the user keeps", async () => {
+    kept_senders = ["news@news.example.com"];
+
+    const host = await render_banner();
+
+    expect(host.textContent).toBe("");
+  });
+
   it("passes the address the message was delivered to", async () => {
     await render_and_unsubscribe();
 

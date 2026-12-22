@@ -27,6 +27,8 @@ const state = vi.hoisted(() => ({
   memory: null as EncryptedVault | null,
   stored: [] as EncryptedVault[],
   marker: undefined as number | undefined,
+  owner: null as string | null,
+  account: "user-refresh",
 }));
 
 vi.mock("../api/client", () => ({
@@ -42,7 +44,7 @@ vi.mock("../api/client", () => ({
 }));
 
 vi.mock("../account_manager", () => ({
-  get_current_account: async () => ({ user: { id: "user-refresh" } }),
+  get_current_account: async () => ({ user: { id: state.account } }),
 }));
 
 vi.mock("./key_manager", () => ({
@@ -53,12 +55,15 @@ vi.mock("./memory_key_store", () => ({
   get_passphrase_from_memory: () => "pass",
   get_vault_account_epoch: () => 0,
   get_vault_from_memory: () => state.memory,
+  is_vault_owned_by: (user_id: string) =>
+    state.owner === null || state.owner === user_id,
   store_vault_in_memory: vi.fn(async (vault: EncryptedVault) => {
     state.stored.push(vault);
   }),
 }));
 
 import {
+  adopt_own_key_vault_outcome,
   adopt_refreshed_vault,
   fetch_refreshed_vault,
   reset_vault_refresh_state,
@@ -87,6 +92,8 @@ beforeEach(() => {
   reset_account_write_gate();
   state.stored = [];
   state.marker = undefined;
+  state.owner = "user-refresh";
+  state.account = "user-refresh";
   state.memory = vault_at(5, "current-identity");
   pin_vault_generation("user-refresh", state.memory);
 });
@@ -143,6 +150,29 @@ describe("vault refresh", () => {
     await expect(
       adopt_refreshed_vault(refreshed as NonNullable<typeof refreshed>),
     ).resolves.toBe(false);
+    expect(state.stored).toHaveLength(0);
+    expect(
+      localStorage.getItem("astermail_encrypted_vault_user-refresh"),
+    ).toBeNull();
+  });
+
+  it.each([
+    ["the open vault belongs to another account", "user-next", "user-next"],
+    ["no vault is open for the account in use", null, "user-next"],
+  ])("leaves memory alone when %s", async (_name, owner, account) => {
+    state.server_vault = vault_at(6, "new-identity");
+
+    const refreshed = (await fetch_refreshed_vault()) as NonNullable<
+      Awaited<ReturnType<typeof fetch_refreshed_vault>>
+    >;
+
+    state.owner = owner;
+    state.account = account;
+
+    await expect(adopt_refreshed_vault(refreshed)).resolves.toBe(false);
+    await expect(adopt_own_key_vault_outcome(refreshed)).resolves.toBe(
+      "interrupted",
+    );
     expect(state.stored).toHaveLength(0);
     expect(
       localStorage.getItem("astermail_encrypted_vault_user-refresh"),

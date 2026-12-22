@@ -238,7 +238,9 @@ describe("the received chain record", () => {
       received_chains: [{ dh_public: "dh-a", next: -1 }],
     });
 
-    expect(DoubleRatchet.try_deserialize(state)).toBeNull();
+    expect(() => DoubleRatchet.deserialize(state)).toThrow(
+      "Invalid ratchet state",
+    );
   });
 
   it("refuses a stored state whose record is too long", () => {
@@ -249,7 +251,9 @@ describe("the received chain record", () => {
       ),
     });
 
-    expect(DoubleRatchet.try_deserialize(state)).toBeNull();
+    expect(() => DoubleRatchet.deserialize(state)).toThrow(
+      "Invalid ratchet state",
+    );
   });
 });
 

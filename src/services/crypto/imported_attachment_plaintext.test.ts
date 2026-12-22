@@ -42,6 +42,7 @@ vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
   attachment_keys_version: () => 0,
   get_attachment_key: vi.fn(() => ""),
   get_attachment_entry: vi.fn(() => null),
+  is_opened_without_attachment_list: (id: string) => id !== "unopened",
 }));
 
 import {
@@ -75,24 +76,79 @@ function imported_row(bytes: Uint8Array) {
 }
 
 describe("imported mail attachments stored without encryption", () => {
-  it("does not trust plain imported metadata", async () => {
+  it("reads the stored name and type", async () => {
     const row = imported_row(PDF_BYTES);
 
+    const meta = await decrypt_attachment_meta(
+      row.encrypted_meta,
+      row.meta_nonce,
+      "mail-1",
+      0,
+    );
+
+    expect(meta.filename).toBe("invoice.pdf");
+    expect(meta.content_type).toBe("application/pdf");
+    expect(meta.session_key).toBe("");
+  });
+
+  it.each([1, PDF_BYTES.byteLength, 200_000, 4_188_019])(
+    "opens stored data of length %i unchanged",
+    async (length) => {
+      const bytes =
+        length === PDF_BYTES.byteLength
+          ? PDF_BYTES
+          : new Uint8Array(length).fill(7);
+      const row = imported_row(bytes);
+
+      const opened = await decrypt_attachment_data(
+        row.encrypted_data,
+        row.data_nonce,
+        "",
+        "mail-1",
+        0,
+      );
+
+      expect(array_to_base64(new Uint8Array(opened))).toBe(row.encrypted_data);
+    },
+  );
+
+  it("refuses an empty payload", async () => {
+    const row = imported_row(new Uint8Array(0));
+
     await expect(
-      decrypt_attachment_meta(row.encrypted_meta, row.meta_nonce),
+      decrypt_attachment_data("", row.data_nonce, "", "mail-1", 0),
+    ).rejects.toThrow(/payload is empty/);
+  });
+
+  it("takes no key from plain metadata before the message is opened", async () => {
+    const row = imported_row(PDF_BYTES);
+    const keyed_meta = array_to_base64(
+      new TextEncoder().encode(
+        JSON.stringify({
+          filename: "invoice.pdf",
+          content_type: "application/pdf",
+          session_key: array_to_base64(new Uint8Array(32).fill(4)),
+        }),
+      ),
+    );
+
+    await expect(
+      decrypt_attachment_meta(keyed_meta, row.meta_nonce, "unopened", 1),
     ).rejects.toThrow(/metadata unavailable/);
   });
 
-  it.each([0, 1, PDF_BYTES.byteLength, 200_000, 4_188_019])(
-    "refuses unauthenticated imported data of length %i",
-    async (length) => {
-      const row = imported_row(length === PDF_BYTES.byteLength ? PDF_BYTES : new Uint8Array(length));
+  it("refuses plain metadata stored with any other nonce", async () => {
+    const row = imported_row(PDF_BYTES);
 
+    for (const nonce of [
+      array_to_base64(new Uint8Array(12).fill(1)),
+      array_to_base64(new Uint8Array(16)),
+    ]) {
       await expect(
-        decrypt_attachment_data(row.encrypted_data, row.data_nonce, "", "mail-1", 0),
-      ).rejects.toThrow(/refusing to return ciphertext/);
-    },
-  );
+        decrypt_attachment_meta(row.encrypted_meta, nonce, "mail-1", 2),
+      ).rejects.toThrow(/metadata unavailable/);
+    }
+  });
 
   it("still refuses to return ciphertext when the nonce is a real random nonce", async () => {
     const nonce = array_to_base64(crypto.getRandomValues(new Uint8Array(12)));

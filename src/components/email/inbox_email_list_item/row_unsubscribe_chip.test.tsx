@@ -27,6 +27,7 @@ const h = vi.hoisted(() => ({
     undo_send_enabled: false as boolean,
     undo_send_seconds: 0 as number,
     undo_send_period: "0 seconds",
+    kept_unsubscribe_senders: [] as string[],
   },
   show_action_toast: vi.fn(),
   execute_unsubscribe: vi.fn<
@@ -127,6 +128,7 @@ describe("RowUnsubscribeChip", () => {
     vi.useFakeTimers();
     h.preferences.undo_send_enabled = false;
     h.preferences.undo_send_seconds = 0;
+    h.preferences.kept_unsubscribe_senders = [];
     h.show_action_toast.mockClear();
     h.execute_unsubscribe.mockClear();
     h.execute_unsubscribe.mockImplementation(async () => "api");
@@ -140,6 +142,13 @@ describe("RowUnsubscribeChip", () => {
     root = null;
     container = null;
     vi.useRealTimers();
+  });
+
+  it("is hidden for a sender the user keeps", () => {
+    h.preferences.kept_unsubscribe_senders = ["news@example.com"];
+    render_chip({ ...ONE_CLICK, sender_email: "News@Example.com" });
+
+    expect(chip()).toBe(null);
   });
 
   it("shows for a one-click List-Unsubscribe header", () => {

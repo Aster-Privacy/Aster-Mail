@@ -46,6 +46,12 @@ import {
   seal_attachment_meta_v2,
 } from "./attachment_meta_v2";
 import { envelope_v2_write_key, wipe_envelope_v2_keys } from "./envelope_v2";
+import {
+  is_unkeyed_nonce,
+  read_imported_data,
+  read_imported_meta,
+  read_keyed_row_meta,
+} from "./imported_attachment";
 
 import { effective_content_type } from "@/lib/image_content_type";
 import { trigger_download } from "@/utils/download_blob";
@@ -54,6 +60,7 @@ import {
   get_attachment_key,
   get_attachment_entry,
   has_envelope_attachment_keys,
+  is_opened_without_attachment_list,
   type InboundAttachmentEntry,
 } from "@/services/crypto/inbound_attachment_keys";
 import { decrypt_legacy_ios_mail_envelope } from "@/services/crypto/legacy_ios_envelope";
@@ -80,8 +87,10 @@ export interface ExternalAttachmentForSend {
   is_inline?: boolean;
 }
 
+export type AttachmentDataVersion = 1 | 2 | "unlisted";
+
 export interface AttachmentMeta {
-  data_version?: 1 | 2;
+  data_version?: AttachmentDataVersion;
   filename: string;
   content_type: string;
   session_key: string;
@@ -91,7 +100,7 @@ export interface AttachmentMeta {
 }
 
 export interface ResolvedAttachmentMeta {
-  data_version?: 1 | 2;
+  data_version?: AttachmentDataVersion;
   filename: string | null;
   content_type: string | null;
   session_key: string;
@@ -574,6 +583,23 @@ async function read_row_attachment_meta(
     if (sealed) return sealed;
   }
 
+  const imported = entry?.key
+    ? null
+    : read_imported_meta(encrypted_meta, meta_nonce);
+
+  if (imported) return imported;
+
+  if (
+    !entry &&
+    row_key &&
+    mail_item_id !== undefined &&
+    is_opened_without_attachment_list(mail_item_id)
+  ) {
+    const keyed_row = read_keyed_row_meta(encrypted_meta, meta_nonce);
+
+    if (keyed_row) return { ...keyed_row, data_version: "unlisted" };
+  }
+
   const keys_version = attachment_keys_version(mail_item_id);
   const cached = row_key ? unreadable_rows.get(row_key) : undefined;
 
@@ -627,6 +653,14 @@ async function read_row_attachment_meta(
 
     return null;
   }
+}
+
+function resolved_data_version(
+  row_meta: AttachmentMeta | null,
+): AttachmentDataVersion {
+  if (row_meta?.data_version === "unlisted") return "unlisted";
+
+  return row_meta && row_meta.data_version === undefined ? 1 : 2;
 }
 
 export async function resolve_attachment_meta(
@@ -691,7 +725,7 @@ export async function resolve_attachment_meta(
         ? null
         : effective_content_type(content_type, filename),
     session_key: entry?.key || row_meta?.session_key || "",
-    data_version: row_meta && row_meta.data_version === undefined ? 1 : 2,
+    data_version: resolved_data_version(row_meta),
     content_id: entry?.content_id ?? row_meta?.content_id,
     is_inline: row_meta?.is_inline,
     size_bytes: entry?.size ?? row_meta?.size_bytes ?? input.size_bytes ?? 0,
@@ -817,7 +851,7 @@ export async function decrypt_attachment_data(
   session_key_b64: string,
   mail_item_id?: string,
   seq_num?: number,
-  data_version?: 1 | 2,
+  data_version?: AttachmentDataVersion,
 ): Promise<ArrayBuffer> {
   if (
     mail_item_id !== undefined &&
@@ -829,9 +863,24 @@ export async function decrypt_attachment_data(
       data_nonce_b64,
       get_attachment_entry(mail_item_id, seq_num),
       seq_num,
+      is_opened_without_attachment_list(mail_item_id),
     );
   }
 
+  const is_unlisted = data_version === "unlisted";
+
+  if (
+    is_unlisted &&
+    (mail_item_id === undefined ||
+      seq_num === undefined ||
+      !is_opened_without_attachment_list(mail_item_id))
+  ) {
+    throw new AttachmentKeyUnavailableError(
+      "attachment key is not available for this message",
+    );
+  }
+
+  const allows_unbound = is_unlisted || data_version === 1;
   const resolved_key =
     session_key_b64 && session_key_b64.length > 0
       ? session_key_b64
@@ -840,6 +889,15 @@ export async function decrypt_attachment_data(
         : "";
 
   if (!resolved_key || resolved_key.length === 0) {
+    if (
+      mail_item_id !== undefined &&
+      seq_num !== undefined &&
+      is_unkeyed_nonce(data_nonce_b64) &&
+      is_opened_without_attachment_list(mail_item_id)
+    ) {
+      return read_imported_data(encrypted_data_b64);
+    }
+
     throw new AttachmentKeyUnavailableError(
       "attachment decryption key unavailable; refusing to return ciphertext",
     );
@@ -862,27 +920,41 @@ export async function decrypt_attachment_data(
 
   if (seq_num !== undefined) {
     try {
-      return await crypto.subtle.decrypt(
-        {
-          name: "AES-GCM",
-          iv: nonce,
-          additionalData: attachment_data_aad(seq_num),
-        },
-        session_key,
-        encrypted_data,
+      return refuse_empty(
+        await crypto.subtle.decrypt(
+          {
+            name: "AES-GCM",
+            iv: nonce,
+            additionalData: attachment_data_aad(seq_num),
+          },
+          session_key,
+          encrypted_data,
+        ),
+        is_unlisted,
       );
     } catch (error) {
-      if (data_version !== 1) throw error;
+      if (!allows_unbound) throw error;
     }
-  } else if (data_version !== 1) {
+  } else if (!allows_unbound) {
     throw new AttachmentIntegrityError("attachment sequence is missing");
   }
 
-  return crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: nonce },
-    session_key,
-    encrypted_data,
+  return refuse_empty(
+    await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: nonce },
+      session_key,
+      encrypted_data,
+    ),
+    is_unlisted,
   );
+}
+
+function refuse_empty(data: ArrayBuffer, is_unlisted: boolean): ArrayBuffer {
+  if (is_unlisted && data.byteLength === 0) {
+    throw new AttachmentIntegrityError("attachment payload is empty");
+  }
+
+  return data;
 }
 
 async function decrypt_listed_attachment_data(
@@ -890,6 +962,7 @@ async function decrypt_listed_attachment_data(
   data_nonce_b64: string,
   entry: InboundAttachmentEntry | null,
   seq_num: number,
+  opened_without_list: boolean,
 ): Promise<ArrayBuffer> {
   if (!entry || entry.key.length === 0) {
     throw new AttachmentKeyUnavailableError(
@@ -931,7 +1004,13 @@ async function decrypt_listed_attachment_data(
       );
     })
     .catch((caught: unknown) => {
-      if (!entry.sealed) throw caught;
+      if (!entry.sealed) {
+        if (opened_without_list && is_unkeyed_nonce(data_nonce_b64)) {
+          return read_imported_data(encrypted_data_b64);
+        }
+
+        throw caught;
+      }
 
       throw new AttachmentIntegrityError(
         "attachment does not open with the sealed message key",
@@ -958,7 +1037,6 @@ async function decrypt_listed_attachment_data(
 
   return plaintext;
 }
-
 
 export function download_decrypted_attachment(
   data: ArrayBuffer,

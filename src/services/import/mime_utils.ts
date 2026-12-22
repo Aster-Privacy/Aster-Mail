@@ -586,6 +586,13 @@ function content_id_of(
   return value.replace(/^<|>$/g, "").trim() || undefined;
 }
 
+function default_attachment_filename(mime_type: string): string {
+  if (mime_type === "message/rfc822") return "message.eml";
+  if (mime_type === "text/calendar") return "invite.ics";
+
+  return "attachment";
+}
+
 function build_attachment(
   part_headers: Record<string, string>,
   content_type: string,
@@ -596,10 +603,9 @@ function build_attachment(
   budget: AttachmentBudget,
 ): ParsedAttachment {
   const mime_type = content_type.split(";")[0].trim().toLowerCase();
-  const is_message = mime_type === "message/rfc822";
   const filename =
     extract_part_filename(disposition, content_type) ??
-    (is_message ? "message.eml" : "attachment");
+    default_attachment_filename(mime_type);
   const content_id = content_id_of(part_headers);
   const is_inline =
     /^\s*inline/i.test(disposition) || (!disposition && !!content_id);
@@ -643,6 +649,23 @@ function is_body_part(disposition: string): boolean {
   return !/attachment/i.test(disposition) && !/filename/i.test(disposition);
 }
 
+function is_body_text_type(mime_type: string): boolean {
+  return mime_type === "text/plain" || mime_type === "text/html";
+}
+
+const ALTERNATIVE_BODY_TYPES = new Set([
+  "text/x-amp-html",
+  "text/watch-html",
+  "text/enriched",
+  "text/richtext",
+]);
+
+export function has_calendar_part(raw_body: string): boolean {
+  return /^content-type:[ \t]*(?:\r?\n[ \t]+)?text\/calendar\b/im.test(
+    raw_body,
+  );
+}
+
 export function may_carry_attachments(
   content_type: string | undefined,
 ): boolean {
@@ -663,6 +686,8 @@ export function parse_multipart(
     remaining: MAX_IMPORT_ATTACHMENTS_TOTAL_BYTES,
     count: 0,
   },
+  container_type = "multipart/mixed",
+  first_part_is_body = true,
 ): {
   html: string | null;
   text: string | null;
@@ -673,11 +698,18 @@ export function parse_multipart(
   let html: string | null = null;
   let text: string | null = null;
   const attachments: ParsedAttachment[] = [];
+  const is_alternative = /^\s*multipart\/alternative\b/i.test(container_type);
+  let part_count = 0;
 
-  for (const part of parts) {
+  for (const part of parts.length > 1 ? parts.slice(1) : parts) {
     const trimmed = part.trim();
 
     if (trimmed === "" || trimmed === "--") continue;
+
+    const may_be_body =
+      is_alternative || (first_part_is_body && part_count === 0);
+
+    part_count += 1;
 
     const normalized_part = part.replace(/^[\r\n]+/, "");
     const { headers: part_headers_raw, body: part_body } =
@@ -686,9 +718,17 @@ export function parse_multipart(
     const content_type = part_headers["content-type"] || "text/plain";
     const encoding = part_headers["content-transfer-encoding"];
     const disposition = part_headers["content-disposition"] || "";
-    const lower_type = content_type.toLowerCase();
+    const mime_type = content_type.split(";")[0].trim().toLowerCase();
+    const has_name =
+      !mime_type.startsWith("multipart/") &&
+      extract_part_filename(disposition, content_type) !== null;
 
-    if (!is_body_part(disposition)) {
+    const is_named_body =
+      may_be_body &&
+      ((mime_type === "text/html" && !html) ||
+        (mime_type === "text/plain" && !text));
+
+    if (!is_body_part(disposition) || (has_name && !is_named_body)) {
       attachments.push(
         build_attachment(
           part_headers,
@@ -700,11 +740,7 @@ export function parse_multipart(
           budget,
         ),
       );
-    } else if (lower_type.includes("text/html") && !html) {
-      html = decode_body(part_body, encoding, extract_charset(content_type));
-    } else if (lower_type.includes("text/plain") && !text) {
-      text = decode_text_part(part_body, encoding, content_type);
-    } else if (lower_type.includes("multipart/")) {
+    } else if (mime_type.startsWith("multipart/")) {
       const nested_boundary = extract_boundary(content_type);
 
       if (nested_boundary) {
@@ -713,13 +749,23 @@ export function parse_multipart(
           nested_boundary,
           options,
           budget,
+          mime_type,
+          may_be_body,
         );
 
         if (!html && nested.html) html = nested.html;
         if (!text && nested.text) text = nested.text;
         attachments.push(...nested.attachments);
       }
-    } else if (!lower_type.includes("text/") && part_body.trim().length > 0) {
+    } else if (mime_type === "text/html" && !html) {
+      html = decode_body(part_body, encoding, extract_charset(content_type));
+    } else if (mime_type === "text/plain" && !text) {
+      text = decode_text_part(part_body, encoding, content_type);
+    } else if (
+      !is_body_text_type(mime_type) &&
+      !ALTERNATIVE_BODY_TYPES.has(mime_type) &&
+      part_body.trim().length > 0
+    ) {
       attachments.push(
         build_attachment(
           part_headers,

@@ -26,6 +26,7 @@ import {
   get_vault_account_epoch,
   get_vault_from_memory,
   get_passphrase_from_memory,
+  is_vault_owned_by,
   store_vault_in_memory,
 } from "./memory_key_store";
 import { read_own_identity_keys } from "./own_identity_keys";
@@ -327,6 +328,12 @@ function watch_session(): WatchedSession | null {
   };
 }
 
+async function belongs_to_open_account(user_id: string): Promise<boolean> {
+  if (!is_vault_owned_by(user_id)) return false;
+
+  return (await get_current_account())?.user?.id === user_id;
+}
+
 async function store_adopted_vault(
   refreshed: RefreshedVault,
   current: EncryptedVault | null,
@@ -366,17 +373,16 @@ async function store_adopted_vault(
 export async function adopt_refreshed_vault(
   refreshed: RefreshedVault,
 ): Promise<boolean> {
-  if (adopted_encrypted_vault === refreshed.encrypted_vault) return true;
-
   const session = watch_session();
 
   if (!session) return false;
 
   return with_vault_write_lock(async () => {
-    if (!session.is_unchanged()) return false;
-    if (adopted_encrypted_vault === refreshed.encrypted_vault) return true;
-
     try {
+      if (!(await belongs_to_open_account(refreshed.user_id))) return false;
+      if (!session.is_unchanged()) return false;
+      if (adopted_encrypted_vault === refreshed.encrypted_vault) return true;
+
       if (is_rolled_back_vault(refreshed.user_id, refreshed.vault)) {
         return false;
       }
@@ -411,6 +417,10 @@ export async function adopt_own_key_vault_outcome(
 
   return with_vault_write_lock(async (): Promise<OwnKeyAdoption> => {
     try {
+      if (!(await belongs_to_open_account(refreshed.user_id))) {
+        return "interrupted";
+      }
+
       const current = get_vault_from_memory();
       const is_interrupted = () =>
         !session.is_unchanged() || get_vault_from_memory() !== current;

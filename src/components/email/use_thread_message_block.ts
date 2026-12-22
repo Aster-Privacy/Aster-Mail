@@ -190,6 +190,7 @@ export interface ThreadMessageBlockProps {
   on_unsubscribe?: () => Promise<"success" | "manual">;
   on_manual_unsubscribed?: () => void;
   unsubscribe_url?: string;
+  unsubscribe_sender?: string;
   loaded_content_types?: Set<string>;
   on_load_external_content?: (message_id: string, types: string[]) => void;
   island_ref?: Ref<HTMLDivElement>;

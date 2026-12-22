@@ -33,6 +33,11 @@ const ENTRY_SHAPE = /^[A-Za-z0-9+/]+$/;
 const DIGITS =
   "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+/";
 const MAX_TIME = 64 ** TIME_LENGTH - 1;
+const MAX_NUMBER = 0xffffffff;
+const NONCE_BYTES = 12;
+const COORDINATE_BYTES = 32;
+const POINT_BYTES = 1 + 2 * COORDINATE_BYTES;
+const POINT_PREFIX = 4;
 
 export interface DeliveryEntry {
   k: string;
@@ -93,6 +98,56 @@ export async function delivery_key(sealed: {
   }
 }
 
+function point_x(encoded: string): Uint8Array | null {
+  const point = base64_to_array(encoded);
+
+  return point.length === POINT_BYTES && point[0] === POINT_PREFIX
+    ? point.slice(1, 1 + COORDINATE_BYTES)
+    : null;
+}
+
+export async function position_key(
+  sender_identity_key: string | null | undefined,
+  sealed: {
+    header?: { dh_public?: unknown; message_number?: unknown };
+    nonce?: unknown;
+  },
+): Promise<string | null> {
+  const dh_public = sealed.header?.dh_public;
+  const number = sealed.header?.message_number;
+
+  if (
+    !sender_identity_key ||
+    typeof dh_public !== "string" ||
+    typeof sealed.nonce !== "string" ||
+    typeof number !== "number" ||
+    !Number.isInteger(number) ||
+    number < 0 ||
+    number > MAX_NUMBER
+  ) {
+    return null;
+  }
+
+  try {
+    const sender = point_x(sender_identity_key);
+    const ratchet = point_x(dh_public);
+    const nonce = base64_to_array(sealed.nonce);
+
+    if (!sender || !ratchet || nonce.length !== NONCE_BYTES) return null;
+
+    const counter = new Uint8Array(4);
+
+    new DataView(counter.buffer).setUint32(0, number);
+
+    return await digest(
+      [text_bytes("position"), sender, ratchet, counter, nonce],
+      16,
+    );
+  } catch {
+    return null;
+  }
+}
+
 export function delivery_item(message_id: string): Promise<string> {
   return digest([text_bytes("item"), text_bytes(message_id)], 16);
 }
@@ -104,6 +159,18 @@ export async function bind_delivery<T extends object>(
   const delivery = sealed ? await delivery_key(sealed) : null;
 
   return delivery ? { ...binding, delivery } : binding;
+}
+
+export async function bind_position<T extends object>(
+  binding: T,
+  sender_identity_key: string | undefined,
+  sealed: Parameters<typeof position_key>[1] | null,
+): Promise<T & { position?: string }> {
+  const position = sealed
+    ? await position_key(sender_identity_key, sealed)
+    : null;
+
+  return position ? { ...binding, position } : binding;
 }
 
 export function delivery_sender_tag(
@@ -285,62 +352,106 @@ export interface DeliveryJudgment {
   candidates: string[];
 }
 
+function oldest_held(
+  entries: Map<string, DeliveryEntry>,
+  keys: string[],
+  item: string,
+): DeliveryEntry | null {
+  let oldest: DeliveryEntry | null = null;
+
+  for (const key of keys) {
+    const held = entries.get(key);
+
+    if (!held) continue;
+    if (
+      !oldest ||
+      held.t < oldest.t ||
+      (held.t === oldest.t && held.m === item)
+    ) {
+      oldest = held;
+    }
+  }
+
+  return oldest;
+}
+
+function add_entries(
+  entries: Map<string, DeliveryEntry>,
+  keys: string[],
+  claim: { m: string; s: string; t: number },
+): DeliveryEntry[] {
+  const changed: DeliveryEntry[] = [];
+
+  for (const k of keys) {
+    const held = entries.get(k);
+
+    if (held?.m === claim.m) continue;
+
+    const added = { k, ...claim };
+
+    if (settle_delivery_entry(entries, added)) changed.push(added);
+  }
+
+  return changed;
+}
+
 export function judge_delivery(claim: {
   entries: Map<string, DeliveryEntry>;
   key: string;
+  position?: string | null;
   item: string;
   sender: string;
   now: number;
   record: boolean;
   siblings: string[];
 }): DeliveryJudgment {
-  const { entries, key, item } = claim;
-  const held = entries.get(key);
+  const { entries, key, position, item, sender } = claim;
+  const proven = [
+    ...(claim.record ? [key] : []),
+    ...(position ? [position] : []),
+  ];
+  const held = oldest_held(entries, position ? [key, position] : [key], item);
+  const changed = add_entries(entries, proven, {
+    m: held?.m ?? item,
+    s: sender,
+    t: held?.t ?? claim.now,
+  });
 
-  if (!held) {
-    if (!claim.record) return { verdict: "first", changed: [], candidates: [] };
-
-    const added = { k: key, m: item, s: claim.sender, t: claim.now };
-
-    entries.set(key, added);
-
-    return { verdict: "first", changed: [added], candidates: [] };
-  }
+  if (!held) return { verdict: "first", changed, candidates: [] };
 
   if (held.m === item) {
-    return { verdict: "same_item", changed: [], candidates: [] };
+    return { verdict: "same_item", changed, candidates: [] };
   }
 
   if (claim.siblings.some((sibling) => entries.get(sibling)?.m === item)) {
-    return { verdict: "partner", changed: [], candidates: [] };
+    return { verdict: "partner", changed, candidates: [] };
   }
 
   return {
     verdict: "repeat",
-    changed: [],
+    changed,
     candidates: claim.siblings.filter((sibling) => !entries.has(sibling)),
   };
 }
 
 export function claim_delivery_partner(claim: {
   entries: Map<string, DeliveryEntry>;
-  partner: string;
+  partner: string | null;
+  position?: string | null;
   item: string;
   sender: string;
   now: number;
 }): { claimed: boolean; changed: DeliveryEntry[] } {
-  const held = claim.entries.get(claim.partner);
+  const { entries, item, sender } = claim;
+  const keys = [claim.partner, claim.position].filter(
+    (key): key is string => !!key,
+  );
+  const taken = keys.some((key) => (entries.get(key)?.m ?? item) !== item);
 
-  if (held) return { claimed: held.m === claim.item, changed: [] };
+  if (taken || keys.length === 0) return { claimed: false, changed: [] };
 
-  const added = {
-    k: claim.partner,
-    m: claim.item,
-    s: claim.sender,
-    t: claim.now,
+  return {
+    claimed: true,
+    changed: add_entries(entries, keys, { m: item, s: sender, t: claim.now }),
   };
-
-  claim.entries.set(added.k, added);
-
-  return { claimed: true, changed: [added] };
 }

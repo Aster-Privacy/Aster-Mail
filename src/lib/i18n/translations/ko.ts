@@ -10439,6 +10439,7 @@ export const ko = {
     unsubscribe_use_email_link: "이메일에 있는 구독 취소 링크를 사용하세요.",
     unsubscribe_some_need_website: "일부 보낸 사람은 웹사이트에서 구독을 취소해야 합니다.",
     open_page: "페이지 열기",
+    keep_subscription: "구독 유지",
     open_unsubscribe_page: "구독 취소 페이지 열기",
     stop_receiving_from: "다음으로부터 이메일 수신 중지",
     send_email: "이메일 보내기",

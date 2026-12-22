@@ -11331,6 +11331,7 @@ export const nl = {
     op_search_by_message_id: "Zoeken op bericht-ID",
     op_exclude_sender: "Afzender uitsluiten",
     op_without_attachments: "Zonder bijlagen",
+    keep_subscription: "Abonnement behouden",
     open_unsubscribe_page: "Uitschrijfpagina openen",
     sort_by: "Sorteren op",
     sort_date: "Datum",

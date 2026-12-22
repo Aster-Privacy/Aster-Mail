@@ -846,11 +846,55 @@ describe("a delete that fails", () => {
 
     const restarted = await import("./pending_contact_cleanup");
 
+    vault.uid = null;
+
     expect(await restarted.retry_pending_contact_cleanup()).toBe(0);
     expect(restarted.read_pending_contact_cleanup()).toEqual({});
     expect(
       (await stored_names()).filter((name) => name.includes(ACCOUNT)),
     ).toEqual([]);
+  });
+});
+
+describe("contact cleanup around a new sign-in", () => {
+  async function open_noted_tab() {
+    const tab = await open_tab();
+    const cleanup = await import("./pending_contact_cleanup");
+
+    await seed_plain_entries(tab);
+    await tab.names.migrate_storage_names(ACCOUNT);
+    localStorage.removeItem(cleanup.PENDING_CONTACT_CLEANUP_KEY);
+    cleanup.note_pending_contact_cleanup(ACCOUNT, true);
+
+    return { tab, cleanup };
+  }
+
+  it("keeps the contact entries of an account that is signed in", async () => {
+    const { tab, cleanup } = await open_noted_tab();
+
+    expect(await cleanup.retry_pending_contact_cleanup()).toBe(1);
+    await expect_every_entry_readable(tab);
+  });
+
+  it("finishes the cleanup before the account signs in again", async () => {
+    const { cleanup } = await open_noted_tab();
+
+    vault.uid = null;
+    await cleanup.finish_contact_cleanup_before_sign_in(ACCOUNT);
+
+    expect(cleanup.read_pending_contact_cleanup()).toEqual({});
+    expect(
+      (await stored_names()).filter((name) => name.includes(ACCOUNT)),
+    ).toEqual([]);
+  });
+
+  it("drops the note without a delete when the account is already signed in", async () => {
+    const { tab, cleanup } = await open_noted_tab();
+
+    await cleanup.finish_contact_cleanup_before_sign_in(ACCOUNT);
+
+    expect(cleanup.read_pending_contact_cleanup()).toEqual({});
+    await expect_every_entry_readable(tab);
   });
 });
 

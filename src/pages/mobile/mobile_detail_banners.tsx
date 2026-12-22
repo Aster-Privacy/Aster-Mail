@@ -159,23 +159,16 @@ export function MobileUnsubscribeBanner({
 
   return (
     <div className="mx-4 mt-3 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-secondary)] px-3 py-2.5">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <EnvelopeIcon className="h-5 w-5 shrink-0 text-[var(--text-muted)]" />
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] text-[var(--text-primary)]">
+        <div className="min-w-0 grow basis-56">
+          <p className="break-words text-[13px] text-[var(--text-primary)]">
             {`${t("mail.stop_receiving_from")} ${domain}`}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="ms-auto flex flex-wrap items-center justify-end gap-1.5">
           <button
-            className="rounded-[var(--aster-radius-control)] bg-brand px-2.5 py-1 text-[12px] font-medium text-[var(--accent-fg,#ffffff)] active:opacity-70"
-            type="button"
-            onClick={handle_unsubscribe}
-          >
-            {t("mail.unsubscribe")}
-          </button>
-          <button
-            className="rounded-xl p-1 text-[var(--text-muted)] active:bg-[var(--bg-tertiary)]"
+            className="rounded-[var(--aster-radius-control)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={() => {
               update_preference(
@@ -189,7 +182,14 @@ export function MobileUnsubscribeBanner({
               set_dismissed(true);
             }}
           >
-            <XMarkIcon className="h-4 w-4" />
+            {t("mail.keep_subscription")}
+          </button>
+          <button
+            className="rounded-[var(--aster-radius-control)] bg-brand px-2.5 py-1 text-[12px] font-medium text-[var(--accent-fg,#ffffff)] active:opacity-70"
+            type="button"
+            onClick={handle_unsubscribe}
+          >
+            {t("mail.unsubscribe")}
           </button>
         </div>
       </div>

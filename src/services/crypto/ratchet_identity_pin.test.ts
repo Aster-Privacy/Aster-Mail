@@ -88,6 +88,7 @@ import {
   canonical_storage_name,
   reset_storage_name_state,
 } from "@/services/crypto/storage_key_names";
+import { encrypted_set } from "@/services/crypto/encrypted_storage";
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
 import {
   note_persistent_downgrade,
@@ -284,6 +285,41 @@ describe("ratchet identity pin", () => {
 
     expect(await get_identity_change("alice")).toBeNull();
     expect((await get_identity_pin_record("alice"))?.rotated).toBe(false);
+  });
+
+  it("keeps the change notice when the new pin could not be saved", async () => {
+    await check_and_pin_identity("alice", KEY_A, true);
+
+    const shown = await get_pinned_identity_fingerprint("alice");
+    const write = vi.mocked(encrypted_set);
+    const save = write.getMockImplementation()!;
+
+    write.mockImplementation(async (key, value) => {
+      if (key.startsWith("ratchet_identity_pin_")) {
+        throw new Error("storage closed");
+      }
+
+      return save(key, value);
+    });
+
+    try {
+      await rotate_to("alice", KEY_B).catch(() => null);
+    } finally {
+      write.mockImplementation(save);
+    }
+
+    expect(await get_pinned_identity_fingerprint("alice")).toBe(shown);
+    expect(await get_identity_change("alice")).not.toBeNull();
+
+    expect(await rotate_to("alice", KEY_B)).toBe("rotated");
+    expect((await get_identity_change("alice"))?.previous_fingerprint).toBe(
+      shown,
+    );
+    await acknowledge_identity_change(
+      "alice",
+      await get_pinned_identity_fingerprint("alice"),
+    );
+    expect(await get_identity_change("alice")).toBeNull();
   });
 
   it("does not record a change for drift or first contact", async () => {

@@ -10302,6 +10302,7 @@ export interface MailTranslations {
   unsubscribe_use_email_link: string;
   unsubscribe_some_need_website: string;
   open_page: string;
+  keep_subscription: string;
   open_unsubscribe_page: string;
   stop_receiving_from: string;
   send_email: string;

@@ -81,7 +81,6 @@ vi.mock("./ratchet_state_store", () => ({
 }));
 
 vi.mock("./ratchet_prekey_bundle", () => ({
-  detect_identity_pin_drift: vi.fn(),
   fetch_prekey_bundle: vi.fn(async () => h.bundle),
   fetch_ratchet_identity: vi.fn(async () => {
     if (h.identity_down) {

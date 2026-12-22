@@ -11058,6 +11058,7 @@ export const ja = {
     op_search_by_message_id: "メッセージIDで検索",
     op_exclude_sender: "送信者を除外",
     op_without_attachments: "添付ファイルなし",
+    keep_subscription: "購読を続ける",
     open_unsubscribe_page: "購読解除ページを開く",
     sort_by: "並べ替え",
     sort_date: "日付",

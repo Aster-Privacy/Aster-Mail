@@ -10902,6 +10902,7 @@ export const en: Translations = {
     unsubscribe_use_email_link: "Use the unsubscribe link in the email.",
     unsubscribe_some_need_website: "Some senders need you to unsubscribe on their website.",
     open_page: "Open page",
+    keep_subscription: "Keep subscription",
     open_unsubscribe_page: "Open unsubscribe page",
     stop_receiving_from: "Stop receiving emails from",
     send_email: "Send email",

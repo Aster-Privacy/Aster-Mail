@@ -11463,6 +11463,7 @@ export const ru = {
     op_starred_emails: "Отмеченные письма",
     op_unread_emails: "Непрочитанные письма",
     op_without_attachments: "Без вложений",
+    keep_subscription: "Оставить подписку",
     open_unsubscribe_page: "Открыть страницу отписки",
     param_removed_from_n_links: "{{param}} удалён из {{count}} ссылки(ок)",
     reply_quote_header: "{{ date }}, {{ name }} написал(а):",

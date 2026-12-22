@@ -43,6 +43,8 @@ const unsealed_entries = new Set<string>();
 
 const sealed_items = new Set<string>();
 
+const opened_without_list = new Set<string>();
+
 const item_fingerprints = new Map<string, string>();
 
 const entry_fingerprints = new Map<string, string>();
@@ -465,6 +467,7 @@ export const register_sealed_attachment_manifest = (
   const entries = read_sealed_manifest(manifest);
 
   if (entries === null) {
+    if (manifest !== undefined) opened_without_list.delete(mail_item_id);
     drop_sealed_entries(mail_item_id);
 
     return false;
@@ -489,11 +492,41 @@ export const register_sealed_attachment_manifest = (
 
   if (!item_seqs.has(mail_item_id)) return false;
 
+  opened_without_list.delete(mail_item_id);
   sealed_items.add(mail_item_id);
   listed_items.add(mail_item_id);
 
   return true;
 };
+
+export const note_opened_without_attachment_list = (
+  mail_item_id: string | undefined,
+): void => {
+  if (!mail_item_id || sealed_items.has(mail_item_id)) return;
+
+  arm_vault_listener();
+
+  const is_new = !opened_without_list.delete(mail_item_id);
+
+  opened_without_list.add(mail_item_id);
+  if (!is_new) return;
+
+  mark_item_changed(mail_item_id);
+
+  while (opened_without_list.size > MAX_REGISTERED_ITEMS) {
+    const oldest = opened_without_list.values().next();
+
+    if (oldest.done) return;
+
+    opened_without_list.delete(oldest.value);
+    if (!has_item_state(oldest.value)) item_versions.delete(oldest.value);
+  }
+};
+
+export const is_opened_without_attachment_list = (
+  mail_item_id: string,
+): boolean =>
+  opened_without_list.has(mail_item_id) && !sealed_items.has(mail_item_id);
 
 export const has_sealed_attachment_manifest = (mail_item_id: string): boolean =>
   sealed_items.has(mail_item_id);
@@ -530,6 +563,7 @@ export const clear_attachment_keys = (): void => {
   item_seqs.clear();
   listed_items.clear();
   sealed_items.clear();
+  opened_without_list.clear();
   item_versions.clear();
   item_fingerprints.clear();
   entry_fingerprints.clear();
