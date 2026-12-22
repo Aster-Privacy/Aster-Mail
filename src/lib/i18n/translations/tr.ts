@@ -1174,7 +1174,7 @@ export const tr = {
     failed_to_send_verification:
       "Doğrulama e-postası gönderilemedi. Birazdan tekrar deneyin.",
     failed_to_load_email:
-      "Bu e-posta yüklenmedi. Sayfayı yenilemeyi deneyin. E-posta sunucuda güvende.",
+      "Bu e-posta yüklenmedi.",
     failed_to_decrypt_email:
       "Bu e-posta bu cihazda açılamadı. Sayfayı yenileyin. Sorun devam ederse oturumu kapatıp yeniden oturum açın.",
     failed_to_disable_2fa:
@@ -14453,8 +14453,10 @@ export const tr = {
       "Bu, Aster Guard için onaylı tek cihaz olduğundan onu kaldıramaz veya oturumunu kapatamazsınız. Önce başka bir cihazı onaylayın ya da Aster Guard'ı kapatın.",
     error_backup_device_required:
       "Aster Guard'ı açmak için önce telefonunuz veya başka bir bilgisayar gibi ikinci bir cihazda Aster'da oturum açın.",
-    setup_needs_backup_device:
-      "Aster Guard'ı kurmak için önce telefonunuz veya başka bir bilgisayar gibi ikinci bir cihazda Aster'da oturum açın. Kurulumdan sonra o cihazı Aster Guard'a ekleyin; böylece bu cihazı kaybetseniz bile oturum açma isteklerini onaylayabilirsiniz.",
+    step_phone_title: "Telefonunuzdan açın",
+    step_phone_body: "Aster Mail'i açıp Ayarlar > Aster Guard'a gidin.",
+    step_device_title: "İkinci bir cihaz ekleyin",
+    step_device_body: "Yedeğiniz olması için başka bir telefonda veya bilgisayarda oturum açın.",
     error_device_pending:
       "Bu cihaz {{time}} itibarıyla istekleri onaylayabilir.",
     error_device_pending_soon:

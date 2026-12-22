@@ -737,6 +737,16 @@ export function ThreadMessageBlock(
               )}
               {on_trash && (
                 <DropdownMenuItem
+                  className={
+                    message.is_trashed ||
+                    !(
+                      (show_report_spam && on_spam) ||
+                      (show_report_phishing && on_report_phishing) ||
+                      show_block_sender
+                    )
+                      ? "text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400"
+                      : undefined
+                  }
                   onClick={(e) => {
                     e.stopPropagation();
                     on_trash(message);

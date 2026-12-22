@@ -1198,7 +1198,7 @@ export const pl = {
     failed_to_send_verification:
       "Nie udało się wysłać e-maila weryfikacyjnego. Spróbuj ponownie za chwilę.",
     failed_to_load_email:
-      "Ta wiadomość się nie załadowała. Spróbuj odświeżyć stronę. Wiadomość jest bezpieczna na serwerze.",
+      "Ta wiadomość się nie załadowała.",
     failed_to_decrypt_email:
       "Nie udało się otworzyć tej wiadomości na tym urządzeniu. Odśwież stronę. Jeśli problem się powtarza, wyloguj się i zaloguj ponownie.",
     failed_to_disable_2fa:
@@ -14893,8 +14893,10 @@ export const pl = {
       "To jedyne urządzenie zatwierdzone w Aster Guard, więc nie możesz go usunąć ani wylogować. Najpierw zatwierdź inne urządzenie lub wyłącz Aster Guard.",
     error_backup_device_required:
       "Aby włączyć Aster Guard, najpierw zaloguj się do Aster na drugim urządzeniu, na przykład na telefonie lub innym komputerze.",
-    setup_needs_backup_device:
-      "Aby skonfigurować Aster Guard, najpierw zaloguj się do Aster na drugim urządzeniu, na przykład na telefonie lub innym komputerze. Po konfiguracji dodaj to urządzenie do Aster Guard, aby móc zatwierdzać logowania nawet po utracie tego urządzenia.",
+    step_phone_title: "Włącz na telefonie",
+    step_phone_body: "Otwórz Aster Mail i przejdź do Ustawienia > Aster Guard.",
+    step_device_title: "Dodaj drugie urządzenie",
+    step_device_body: "Zaloguj się na innym telefonie lub komputerze, aby mieć urządzenie zapasowe.",
     error_device_pending:
       "To urządzenie będzie mogło zatwierdzać żądania od {{time}}.",
     error_device_pending_soon:

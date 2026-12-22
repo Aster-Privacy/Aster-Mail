@@ -1071,7 +1071,7 @@ export const de = {
     failed_to_update_rule:
       "Diese Regel wurde nicht gespeichert. Versuchen Sie es erneut. Die vorherige Version ist weiterhin aktiv.",
     failed_to_load_email:
-      "Diese E-Mail wurde nicht geladen. Versuchen Sie, die Seite zu aktualisieren. Die E-Mail ist auf dem Server sicher.",
+      "Diese E-Mail wurde nicht geladen.",
     failed_to_decrypt_email:
       "Diese E-Mail konnte auf diesem Gerät nicht geöffnet werden. Aktualisieren Sie die Seite. Wenn der Fehler weiterhin auftritt, melden Sie sich ab und erneut an.",
     failed_to_disable_2fa:
@@ -14893,8 +14893,10 @@ export const de = {
       "Dies ist das einzige für Aster Guard bestätigte Gerät, daher kannst du es weder entfernen noch abmelden. Bestätige zuerst ein anderes Gerät oder deaktiviere Aster Guard.",
     error_backup_device_required:
       "Um Aster Guard zu aktivieren, melde dich zuerst auf einem zweiten Gerät bei Aster an, zum Beispiel auf deinem Smartphone oder einem anderen Computer.",
-    setup_needs_backup_device:
-      "Um Aster Guard einzurichten, melde dich zuerst auf einem zweiten Gerät bei Aster an, zum Beispiel auf deinem Smartphone oder einem anderen Computer. Füge dieses Gerät nach der Einrichtung zu Aster Guard hinzu, damit du Anmeldungen auch dann bestätigen kannst, wenn du dieses Gerät verlierst.",
+    step_phone_title: "Mit dem Smartphone aktivieren",
+    step_phone_body: "Öffne Aster Mail und gehe zu Einstellungen > Aster Guard.",
+    step_device_title: "Zweites Gerät hinzufügen",
+    step_device_body: "Melde dich auf einem anderen Smartphone oder Computer an, damit du ein Ersatzgerät hast.",
     error_device_pending: "Dieses Gerät kann ab {{time}} Anfragen bestätigen.",
     error_device_pending_soon:
       "Dieses Gerät ist noch nicht bestätigt. In wenigen Minuten kann es Anfragen bestätigen.",

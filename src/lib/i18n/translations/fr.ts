@@ -1206,7 +1206,7 @@ export const fr = {
     failed_to_send_verification:
       "Impossible d'envoyer l'e-mail de vérification. Réessayez dans un instant.",
     failed_to_load_email:
-      "Ce message ne s'est pas chargé. Essayez d'actualiser la page. Le message est en sécurité sur le serveur.",
+      "Ce message ne s'est pas chargé.",
     failed_to_decrypt_email:
       "Impossible d'ouvrir ce message sur cet appareil. Actualisez la page. Si le problème persiste, déconnectez-vous puis reconnectez-vous.",
     failed_to_disable_2fa:
@@ -14842,8 +14842,10 @@ export const fr = {
       "C'est le seul appareil approuvé pour Aster Guard : vous ne pouvez donc ni le retirer ni le déconnecter. Approuvez d'abord un autre appareil ou désactivez Aster Guard.",
     error_backup_device_required:
       "Pour activer Aster Guard, connectez-vous d'abord à Aster sur un deuxième appareil, comme votre téléphone ou un autre ordinateur.",
-    setup_needs_backup_device:
-      "Pour configurer Aster Guard, connectez-vous d'abord à Aster sur un deuxième appareil, comme votre téléphone ou un autre ordinateur. Après la configuration, ajoutez cet appareil à Aster Guard afin de pouvoir approuver les connexions même si vous perdez celui-ci.",
+    step_phone_title: "Activez-le depuis votre téléphone",
+    step_phone_body: "Ouvrez Aster Mail et accédez à Paramètres > Aster Guard.",
+    step_device_title: "Ajoutez un deuxième appareil",
+    step_device_body: "Connectez-vous sur un autre téléphone ou ordinateur pour avoir un appareil de secours.",
     error_device_pending:
       "Cet appareil pourra approuver des demandes à partir de {{time}}.",
     error_device_pending_soon:

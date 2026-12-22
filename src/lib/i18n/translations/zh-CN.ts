@@ -1015,7 +1015,7 @@ export const zh_CN = {
     failed_to_update_rule: "此规则未能保存。请重试。之前的版本仍在生效。",
     failed_to_send_verification: "无法发送验证邮件。请稍后重试。",
     failed_to_load_email:
-      "这封邮件未能加载。请尝试刷新页面。邮件在服务器上是安全的。",
+      "这封邮件未能加载。",
     failed_to_decrypt_email:
       "无法在这台设备上打开这封邮件。请刷新页面。如果仍然失败，请退出登录后重新登录。",
     failed_to_disable_2fa: "无法关闭双重验证。请重试。您的账户仍受保护。",
@@ -12993,8 +12993,10 @@ export const zh_CN = {
       "这是 Aster Guard 唯一已批准的设备，因此您无法移除它或将其退出登录。请先批准另一台设备，或关闭 Aster Guard。",
     error_backup_device_required:
       "要开启 Aster Guard，请先在第二台设备（例如您的手机或另一台电脑）上登录 Aster。",
-    setup_needs_backup_device:
-      "要设置 Aster Guard，请先在第二台设备（例如您的手机或另一台电脑）上登录 Aster。设置完成后，将该设备添加到 Aster Guard，这样即使丢失这台设备，您仍然可以批准登录。",
+    step_phone_title: "在手机上开启",
+    step_phone_body: "打开 Aster Mail，前往“设置”>“Aster Guard”。",
+    step_device_title: "添加第二台设备",
+    step_device_body: "在另一部手机或电脑上登录，作为备用设备。",
     error_device_pending: "此设备从 {{time}} 起可以批准请求。",
     error_device_pending_soon: "此设备尚未获得批准。几分钟后即可批准请求。",
     error_held:

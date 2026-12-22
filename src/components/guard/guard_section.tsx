@@ -27,6 +27,7 @@ import {
   SettingControlRow,
 } from "@aster/ui";
 
+import { show_toast } from "@/components/toast/simple_toast";
 import { GuardDevicesList } from "@/components/guard/guard_devices_list";
 import { GuardHeldChanges } from "@/components/guard/guard_held_changes";
 import { GuardSetupWizard } from "@/components/guard/guard_setup_wizard";
@@ -129,10 +130,16 @@ export function GuardSection() {
             is_on ? undefined : (
               <Button
                 data-testid="guard_set_up"
-                disabled={waiting_for_backup}
                 size="sm"
                 variant="outline"
-                onClick={() => set_wizard_open(true)}
+                onClick={() => {
+                  if (waiting_for_backup) {
+                    show_toast(t("guard.error_backup_device_required"), "info");
+
+                    return;
+                  }
+                  set_wizard_open(true);
+                }}
               >
                 {t("guard.intro_start")}
               </Button>
@@ -144,22 +151,6 @@ export function GuardSection() {
               {is_on
                 ? t("guard.section_header_on_description")
                 : t("guard.section_description")}
-              {!is_on && (
-                <span
-                  className="mt-1.5 block text-[13px] text-txt-muted"
-                  data-testid="guard_setup_on_phone_hint"
-                >
-                  {t("guard.setup_on_phone")}
-                </span>
-              )}
-              {waiting_for_backup && (
-                <span
-                  className="mt-1.5 block text-[13px] text-txt-muted"
-                  data-testid="guard_setup_needs_backup"
-                >
-                  {t("guard.setup_needs_backup_device")}
-                </span>
-              )}
               {is_on && shown_devices.length > 0 && (
                 <span
                   className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-txt-muted"
@@ -199,6 +190,28 @@ export function GuardSection() {
             </span>
           }
         />
+        {!is_on && (
+          <SettingControlRow
+            control_width="auto"
+            description={
+              <span data-testid="guard_setup_on_phone_hint">
+                {t("guard.step_phone_body")}
+              </span>
+            }
+            label={t("guard.step_phone_title")}
+          />
+        )}
+        {waiting_for_backup && (
+          <SettingControlRow
+            control_width="auto"
+            description={
+              <span data-testid="guard_setup_needs_backup">
+                {t("guard.step_device_body")}
+              </span>
+            }
+            label={t("guard.step_device_title")}
+          />
+        )}
       </IslandSection>
       {is_on && (
         <IslandSection title={t("guard.section_protections_title")}>

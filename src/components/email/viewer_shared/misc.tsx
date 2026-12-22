@@ -26,12 +26,13 @@ import type {} from "@/components/email/use_email_viewer";
 import type {} from "@/components/email/hooks/preload_cache";
 
 import React from "react";
-import { NoSymbolIcon } from "@heroicons/react/24/solid";
+import { Button } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { ViewSourceModal } from "@/components/modals/view_source_modal";
 import { LockedMailNotice } from "@/components/email/viewer_shared/locked_mail_notice";
 import { FailedOpenPendingReplies } from "@/components/email/failed_open_pending_replies";
+import { viewer_error_code } from "@/components/email/viewer_shared/error_code";
 
 export interface ViewerViewSourceProps {
   view_source_message: DecryptedThreadMessage | null;
@@ -75,43 +76,49 @@ export function ViewerErrorState({
 }: ViewerErrorStateProps): React.ReactElement {
   const { t } = use_i18n();
 
+  const code = viewer_error_code({
+    error,
+    decrypt_failed,
+    payload_unavailable,
+    locked_folder_message: t("common.email_in_locked_folder"),
+    unavailable_message: t("common.message_temporarily_unavailable"),
+    missing_data_message: t("common.email_data_missing"),
+  });
+
   return (
     <div className="flex-1 flex items-center justify-center p-6">
       <div className="text-center">
-        <NoSymbolIcon className="w-12 h-12 mx-auto mb-3 text-txt-muted" />
         {decrypt_failed && error && !payload_unavailable ? (
           <LockedMailNotice
-            button_class_name="mt-4 mx-1 px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-brand text-[var(--accent-fg,#ffffff)]"
+            button_class_name="aster_btn aster_btn_depth aster_btn_md mt-4 mx-1"
             error={error}
             message_created_at={message_created_at}
             on_recovered={on_retry}
-            secondary_button_class_name="mt-4 mx-1 px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-surf-secondary text-txt-primary"
-            text_class_name="text-sm text-txt-muted max-w-sm mx-auto"
+            secondary_button_class_name="aster_btn aster_btn_secondary aster_btn_md mt-4 mx-1"
+            text_class_name="text-sm text-txt-primary max-w-sm mx-auto"
           />
         ) : (
-          <p className="text-sm text-txt-muted">
+          <p className="text-[15px] font-medium text-txt-primary max-w-sm mx-auto">
             {error || t("common.failed_to_load_email")}
           </p>
         )}
-        {on_retry && (
-          <button
-            className="mt-4 mx-1 px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-surf-secondary text-txt-primary"
-            type="button"
-            onClick={on_retry}
-          >
-            {payload_unavailable
-              ? t("common.unavailable_try_again")
-              : t("common.retry")}
-          </button>
-        )}
-        {show_back_button && (
-          <button
-            className="mt-4 px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-surf-secondary text-txt-primary"
-            onClick={on_dismiss}
-          >
-            {t("common.back_to_inbox")}
-          </button>
-        )}
+        <p className="mt-2 font-mono text-xs text-txt-muted select-all">
+          {code}
+        </p>
+        <div className="mt-5 flex items-center justify-center gap-2">
+          {on_retry && (
+            <Button type="button" variant="depth" onClick={on_retry}>
+              {payload_unavailable
+                ? t("common.unavailable_try_again")
+                : t("common.retry")}
+            </Button>
+          )}
+          {show_back_button && (
+            <Button type="button" variant="secondary" onClick={on_dismiss}>
+              {t("common.back_to_inbox")}
+            </Button>
+          )}
+        </div>
         <FailedOpenPendingReplies email_id={email_id} thread_token={null} />
       </div>
     </div>

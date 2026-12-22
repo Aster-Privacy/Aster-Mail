@@ -11858,7 +11858,10 @@ export interface GuardTranslations {
   error_request_conflict: string;
   error_last_device: string;
   error_backup_device_required: string;
-  setup_needs_backup_device: string;
+  step_phone_title: string;
+  step_phone_body: string;
+  step_device_title: string;
+  step_device_body: string;
   error_device_pending: string;
   error_device_pending_soon: string;
   error_held: string;

@@ -1171,7 +1171,7 @@ export const nl = {
     failed_to_send_verification:
       "De verificatie-e-mail kon niet worden verzonden. Probeer het zo opnieuw.",
     failed_to_load_email:
-      "Deze e-mail is niet geladen. Vernieuw de pagina. De e-mail staat veilig op de server.",
+      "Deze e-mail is niet geladen.",
     failed_to_decrypt_email:
       "Deze e-mail kon op dit apparaat niet worden geopend. Vernieuw de pagina. Als het blijft mislukken, meld je dan af en weer aan.",
     failed_to_disable_2fa:
@@ -14671,8 +14671,10 @@ export const nl = {
       "Dit is het enige apparaat dat voor Aster Guard is goedgekeurd, dus je kunt het niet verwijderen of afmelden. Keur eerst een ander apparaat goed of zet Aster Guard uit.",
     error_backup_device_required:
       "Als je Aster Guard wilt inschakelen, log je eerst in bij Aster op een tweede apparaat, zoals je telefoon of een andere computer.",
-    setup_needs_backup_device:
-      "Als je Aster Guard wilt instellen, log je eerst in bij Aster op een tweede apparaat, zoals je telefoon of een andere computer. Voeg dat apparaat na het instellen toe aan Aster Guard, zodat je aanmeldingen nog steeds kunt goedkeuren als je dit apparaat kwijtraakt.",
+    step_phone_title: "Schakel het in op je telefoon",
+    step_phone_body: "Open Aster Mail en ga naar Instellingen > Aster Guard.",
+    step_device_title: "Voeg een tweede apparaat toe",
+    step_device_body: "Log in op een andere telefoon of computer, zodat je een reserve hebt.",
     error_device_pending:
       "Dit apparaat kan vanaf {{time}} verzoeken goedkeuren.",
     error_device_pending_soon:

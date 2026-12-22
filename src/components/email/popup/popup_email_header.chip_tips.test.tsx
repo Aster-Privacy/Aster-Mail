@@ -68,7 +68,12 @@ function render(
   {
     label_tokens = [],
     sender_email = "me@example.com",
-  }: { label_tokens?: string[]; sender_email?: string } = {},
+    system_origin = false,
+  }: {
+    label_tokens?: string[];
+    sender_email?: string;
+    system_origin?: boolean;
+  } = {},
 ) {
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -82,6 +87,7 @@ function render(
             subject: "YOU GOT RECORDED!",
             sender: "me",
             sender_email,
+            system_origin,
             to: [],
             cc: [],
             timestamp: "2026-10-01T09:16:00Z",
@@ -130,14 +136,19 @@ describe("PopupEmailHeader chip tips", () => {
     expect(tip_of("Receipts")).toBe("common.chip_label_tip|Receipts");
   });
 
-  it("names the spam folder", () => {
+  it("explains why a message is marked as spam", () => {
     render({ is_spam: true });
 
-    expect(tip_of("mail.spam_label")).toBe("common.chip_folder_tip|mail.spam");
+    expect(
+      container!.querySelector('[data-testid="open-spam-tag"]')?.textContent,
+    ).toBe("mail.spam_label");
   });
 
   it("keeps the system message tip", () => {
-    render({}, { sender_email: "noreply@astermail.org" });
+    render(
+      {},
+      { sender_email: "noreply@astermail.org", system_origin: true },
+    );
 
     expect(tip_of("common.system")).toBe("common.system_email_tip");
   });

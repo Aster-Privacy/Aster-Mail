@@ -1223,7 +1223,7 @@ export const ja = {
     failed_to_send_verification:
       "認証メールを送信できませんでした。しばらくしてからもう一度お試しください。",
     failed_to_load_email:
-      "このメールを読み込めませんでした。ページを更新してください。メールはサーバー上で安全に保管されています。",
+      "このメールを読み込めませんでした。",
     failed_to_decrypt_email:
       "このデバイスでこのメールを開けませんでした。ページを更新してください。それでも失敗する場合は、サインアウトしてから再度サインインしてください。",
     failed_to_disable_2fa:
@@ -14420,8 +14420,10 @@ export const ja = {
       "これは Aster Guard で唯一の承認済みデバイスのため、削除やサインアウトはできません。先に別のデバイスを承認するか、Aster Guard をオフにしてください。",
     error_backup_device_required:
       "Aster Guard をオンにするには、まずスマートフォンや別のコンピュータなど、2 台目のデバイスで Aster にサインインしてください。",
-    setup_needs_backup_device:
-      "Aster Guard を設定するには、まずスマートフォンや別のコンピュータなど、2 台目のデバイスで Aster にサインインしてください。設定後にそのデバイスを Aster Guard に追加すると、このデバイスをなくしてもサインインを承認できます。",
+    step_phone_title: "スマートフォンでオンにする",
+    step_phone_body: "Aster Mail を開き、設定 > Aster Guard に移動します。",
+    step_device_title: "2 台目のデバイスを追加",
+    step_device_body: "予備として、別のスマートフォンかパソコンでサインインします。",
     error_device_pending:
       "このデバイスは {{time}} からリクエストを承認できます。",
     error_device_pending_soon:

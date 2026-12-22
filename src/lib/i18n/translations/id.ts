@@ -961,7 +961,7 @@ const common_id_additional = {
   failed_to_send_verification:
     "Email verifikasi tidak dapat dikirim. Coba lagi sebentar lagi.",
   failed_to_load_email:
-    "Email ini tidak dapat dimuat. Coba segarkan halaman. Email tetap aman di server.",
+    "Email ini tidak dapat dimuat.",
   failed_to_decrypt_email:
     "Email ini tidak dapat dibuka di perangkat ini. Segarkan halaman. Jika masalah terus terjadi, keluar lalu masuk kembali.",
   failed_to_disable_2fa:
@@ -9768,8 +9768,10 @@ export const id: Translations = {
       "Ini satu-satunya perangkat yang disetujui untuk Aster Guard, sehingga Anda tidak dapat menghapus atau mengeluarkannya. Setujui perangkat lain terlebih dahulu atau nonaktifkan Aster Guard.",
     error_backup_device_required:
       "Untuk mengaktifkan Aster Guard, masuklah ke Aster terlebih dahulu di perangkat kedua, seperti ponsel atau komputer lain.",
-    setup_needs_backup_device:
-      "Untuk menyiapkan Aster Guard, masuklah ke Aster terlebih dahulu di perangkat kedua, seperti ponsel atau komputer lain. Setelah penyiapan, tambahkan perangkat tersebut ke Aster Guard agar Anda tetap dapat menyetujui proses masuk jika kehilangan perangkat ini.",
+    step_phone_title: "Aktifkan dari ponsel Anda",
+    step_phone_body: "Buka Aster Mail, lalu masuk ke Setelan > Aster Guard.",
+    step_device_title: "Tambahkan perangkat kedua",
+    step_device_body: "Masuk di ponsel atau komputer lain agar Anda punya cadangan.",
     error_device_pending:
       "Perangkat ini dapat menyetujui permintaan mulai {{time}}.",
     error_device_pending_soon:

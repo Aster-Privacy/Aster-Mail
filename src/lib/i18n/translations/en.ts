@@ -1208,7 +1208,7 @@ export const en: Translations = {
     failed_to_send_verification:
       "Couldn't send the verification email. Try again in a moment.",
     failed_to_load_email:
-      "This email didn't load. Try refreshing the page. The email is safe on the server.",
+      "This email didn't load.",
     failed_to_decrypt_email:
       "Couldn't open this email on this device. Refresh the page. If it keeps failing, sign out and sign back in.",
     failed_to_disable_2fa:
@@ -14233,8 +14233,10 @@ export const en: Translations = {
       "This is the only device approved for Aster Guard, so you can't remove it or sign it out. Approve another device first, or turn off Aster Guard.",
     error_backup_device_required:
       "To turn on Aster Guard, first sign in to Aster on a second device, such as your phone or another computer.",
-    setup_needs_backup_device:
-      "To set up Aster Guard, first sign in to Aster on a second device, such as your phone or another computer. After setup, add that device to Aster Guard so you can still approve sign-ins if you lose this one.",
+    step_phone_title: "Turn it on from your phone",
+    step_phone_body: "Open Aster Mail and go to Settings > Aster Guard.",
+    step_device_title: "Add a second device",
+    step_device_body: "Sign in on another phone or computer so you have a backup.",
     error_device_pending:
       "This device can approve requests starting at {{time}}.",
     error_device_pending_soon:

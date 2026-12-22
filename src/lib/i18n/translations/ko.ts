@@ -1220,7 +1220,7 @@ export const ko = {
     failed_to_send_verification:
       "인증 이메일을 보낼 수 없습니다. 잠시 후 다시 시도하세요.",
     failed_to_load_email:
-      "이 이메일을 불러오지 못했습니다. 페이지를 새로고침해 보세요. 이메일은 서버에 안전하게 있습니다.",
+      "이 이메일을 불러오지 못했습니다.",
     failed_to_decrypt_email:
       "이 기기에서 이 이메일을 열 수 없습니다. 페이지를 새로고침하세요. 계속 실패하면 로그아웃한 후 다시 로그인하세요.",
     failed_to_disable_2fa:
@@ -14082,8 +14082,10 @@ export const ko = {
       "Aster Guard에서 승인된 유일한 기기이므로 제거하거나 로그아웃할 수 없습니다. 먼저 다른 기기를 승인하거나 Aster Guard를 끄세요.",
     error_backup_device_required:
       "Aster Guard를 켜려면 먼저 휴대폰이나 다른 컴퓨터 같은 두 번째 기기에서 Aster에 로그인하세요.",
-    setup_needs_backup_device:
-      "Aster Guard를 설정하려면 먼저 휴대폰이나 다른 컴퓨터 같은 두 번째 기기에서 Aster에 로그인하세요. 설정 후 그 기기를 Aster Guard에 추가하면 이 기기를 잃어버려도 로그인을 승인할 수 있습니다.",
+    step_phone_title: "휴대전화에서 켜기",
+    step_phone_body: "Aster Mail을 열고 설정 > Aster Guard로 이동합니다.",
+    step_device_title: "두 번째 기기 추가",
+    step_device_body: "백업용으로 다른 휴대전화나 컴퓨터에서 로그인하세요.",
     error_device_pending: "이 기기는 {{time}}부터 요청을 승인할 수 있습니다.",
     error_device_pending_soon:
       "이 기기는 아직 승인되지 않았습니다. 몇 분 후에 요청을 승인할 수 있습니다.",
