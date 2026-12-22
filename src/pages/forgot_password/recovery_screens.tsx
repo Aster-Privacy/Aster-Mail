@@ -524,6 +524,7 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
                 )}
                 id="recovery_new_password"
                 maxLength={128}
+                placeholder={t("auth.enter_password_placeholder")}
                 status={flow.error ? "error" : "default"}
                 type={flow.is_password_visible ? "text" : "password"}
                 value={flow.password}
@@ -544,6 +545,7 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
                 )}
                 id="recovery_confirm_password"
                 maxLength={128}
+                placeholder={t("auth.confirm_password_placeholder")}
                 status={flow.error ? "error" : "default"}
                 type={flow.is_confirm_visible ? "text" : "password"}
                 value={flow.confirm_password}

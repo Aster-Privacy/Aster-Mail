@@ -772,6 +772,13 @@ export const es = {
     tag_icon_code: "Código",
     tag_icon_key: "Llave",
     tag_icon_link: "Enlace",
+    tag_icon_graduation: "Birrete",
+    tag_icon_book: "Libro",
+    tag_icon_pencil: "Lápiz",
+    tag_icon_calculator: "Calculadora",
+    tag_icon_beaker: "Vaso de precipitados",
+    tag_icon_language: "Idioma",
+    pronouns_placeholder: "ella, él, elle",
     tag_icon_package: "Paquete",
     tag_icon_home: "Inicio",
     tag_icon_truck: "Camión",
@@ -8310,6 +8317,11 @@ export const es = {
     partner_choose: "Elige una opción",
     partner_higher_rate_hint:
       "En tu plan, indica la tasa que quieres y el público al que puedes llegar.",
+    device_type_desktop: "Escritorio",
+    device_type_mobile: "Móvil",
+    device_type_web: "Navegador web",
+    partner_plan_placeholder:
+      "Por ejemplo, una reseña en tu blog o un enlace en tu boletín",
     partner_plan_hint:
       "Incluye las páginas, listas o vídeos donde aparecería Aster.",
     partner_apply_note:
@@ -11613,6 +11625,8 @@ export const es = {
     order_details: "Detalles del pedido",
     ordered_on: "Pedido el {{date}}",
     merchant: "Comercio",
+    merchant_placeholder: "Nombre de la tienda o empresa",
+    add_subject_placeholder: "Agrega un asunto",
     order_number_label: "Número de pedido",
     show_details: "Mostrar detalles",
     hide_details: "Ocultar detalles",

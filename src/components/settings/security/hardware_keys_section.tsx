@@ -365,6 +365,7 @@ export function HardwareKeysSection() {
                         autoFocus
                         className="!w-44 font-medium"
                         maxLength={100}
+                        placeholder={t("settings.key_name_placeholder")}
                         size="sm"
                         type="text"
                         value={rename_draft}

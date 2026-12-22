@@ -165,6 +165,7 @@ function KeyRow({
               autoFocus
               className="!w-40 max-w-full font-medium"
               maxLength={100}
+              placeholder={t("settings.key_name_placeholder")}
               size="sm"
               type="text"
               value={draft}

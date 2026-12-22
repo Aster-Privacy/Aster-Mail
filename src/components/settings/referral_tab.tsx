@@ -755,6 +755,7 @@ export function ReferralTab() {
               id="affiliate_payout_amount"
               max={my_affiliate_status.outstanding_cents / 100}
               min="5.00"
+              placeholder="0.00"
               size="md"
               step="0.01"
               style={{ paddingInlineStart: "26px" }}

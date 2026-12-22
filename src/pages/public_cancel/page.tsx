@@ -145,6 +145,7 @@ export default function PublicCancelPage() {
                   className="notranslate"
                   id="public_cancel_address"
                   maxLength={MAX_ADDRESS_LENGTH}
+                  placeholder={t("common.email_placeholder")}
                   status={error ? "error" : "default"}
                   type="text"
                   value={address}

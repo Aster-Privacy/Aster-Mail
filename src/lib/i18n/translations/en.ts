@@ -760,6 +760,13 @@ export const en: Translations = {
     tag_icon_code: "Code",
     tag_icon_key: "Key",
     tag_icon_link: "Link",
+    tag_icon_graduation: "Graduation cap",
+    tag_icon_book: "Book",
+    tag_icon_pencil: "Pencil",
+    tag_icon_calculator: "Calculator",
+    tag_icon_beaker: "Beaker",
+    tag_icon_language: "Language",
+    pronouns_placeholder: "they/them",
     tag_icon_package: "Package",
     tag_icon_home: "Home",
     tag_icon_truck: "Truck",
@@ -6293,6 +6300,11 @@ export const en: Translations = {
     partner_choose: "Choose an option",
     partner_higher_rate_hint:
       "In your plan, tell us the rate you want and the audience you can reach.",
+    device_type_desktop: "Desktop",
+    device_type_mobile: "Mobile",
+    device_type_web: "Web browser",
+    partner_plan_placeholder:
+      "For example, a review on your blog or a link in your newsletter",
     partner_plan_hint:
       "Include the pages, lists, or videos where Aster would appear.",
     partner_apply_note:
@@ -11518,6 +11530,8 @@ export const en: Translations = {
     order_details: "Order details",
     ordered_on: "Ordered {{date}}",
     merchant: "Merchant",
+    merchant_placeholder: "Store or company name",
+    add_subject_placeholder: "Add a subject",
     order_number_label: "Order number",
     show_details: "Show details",
     hide_details: "Hide details",

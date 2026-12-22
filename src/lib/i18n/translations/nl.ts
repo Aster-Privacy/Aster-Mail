@@ -754,6 +754,13 @@ export const nl = {
     tag_icon_code: "Code",
     tag_icon_key: "Sleutel",
     tag_icon_link: "Koppeling",
+    tag_icon_graduation: "Afstudeerhoed",
+    tag_icon_book: "Boek",
+    tag_icon_pencil: "Potlood",
+    tag_icon_calculator: "Rekenmachine",
+    tag_icon_beaker: "Bekerglas",
+    tag_icon_language: "Taal",
+    pronouns_placeholder: "zij/haar, hij/hem, die/hen",
     tag_icon_package: "Pakket",
     tag_icon_home: "Home",
     tag_icon_truck: "Vrachtwagen",
@@ -8318,6 +8325,11 @@ export const nl = {
     partner_choose: "Kies een optie",
     partner_higher_rate_hint:
       "Vermeld in je plan welk tarief je wilt en welk publiek je kunt bereiken.",
+    device_type_desktop: "Desktop",
+    device_type_mobile: "Mobiel",
+    device_type_web: "Webbrowser",
+    partner_plan_placeholder:
+      "Bijvoorbeeld een review op je blog of een link in je nieuwsbrief",
     partner_plan_hint:
       "Noem de pagina's, lijsten of video's waarin Aster zou verschijnen.",
     partner_apply_note:
@@ -11576,6 +11588,8 @@ export const nl = {
     order_details: "Bestelgegevens",
     ordered_on: "Besteld op {{date}}",
     merchant: "Winkel",
+    merchant_placeholder: "Naam van winkel of bedrijf",
+    add_subject_placeholder: "Onderwerp toevoegen",
     order_number_label: "Bestelnummer",
     show_details: "Details tonen",
     hide_details: "Details verbergen",

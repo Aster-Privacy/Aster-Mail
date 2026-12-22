@@ -229,6 +229,7 @@ export function IncomingMailSection({
             inputMode="numeric"
             max={65535}
             min={0}
+            placeholder={form_protocol === "imap" ? "993" : "995"}
             size="md"
             type="number"
             value={form_port === 0 ? "" : form_port}
@@ -267,6 +268,7 @@ export function IncomingMailSection({
             is_visible={show_password}
             on_change={handle_password_change}
             on_toggle_visible={() => set_show_password(!show_password)}
+            placeholder={t("settings.enter_your_password_placeholder")}
             show_label={t("settings.show_password_toggle")}
             value={form_password}
           />

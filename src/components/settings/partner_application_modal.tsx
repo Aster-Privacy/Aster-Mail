@@ -67,6 +67,7 @@ const TEXT_FIELDS = [
   {
     field: "company",
     label: "settings.partner_field_company",
+    placeholder: "common.company_placeholder",
     type: "text",
     auto_complete: "organization",
     max: COMPANY_MAX,
@@ -74,6 +75,7 @@ const TEXT_FIELDS = [
   {
     field: "website",
     label: "settings.partner_field_website",
+    placeholder: "common.website_placeholder",
     type: "text",
     auto_complete: "url",
     max: WEBSITE_MAX,
@@ -81,6 +83,7 @@ const TEXT_FIELDS = [
   {
     field: "contact_name",
     label: "settings.partner_field_contact_name",
+    placeholder: "common.display_name_example",
     type: "text",
     auto_complete: "name",
     max: CONTACT_NAME_MAX,
@@ -274,34 +277,32 @@ export function PartnerApplicationModal({
 
         <ModalBody>
           <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
-            {TEXT_FIELDS.map(({ field, label, type, auto_complete, max }) => (
-              <div key={field} className="min-w-0">
-                <label className={LABEL_CLASS} htmlFor={field_id(field)}>
-                  {t(label)}
-                </label>
-                <Input
-                  aria-describedby={described_by(field)}
-                  aria-invalid={errors[field] ? true : undefined}
-                  autoComplete={auto_complete}
-                  className={`${FIELD_CLASS} !px-4`}
-                  disabled={is_sending}
-                  id={field_id(field)}
-                  inputMode={field === "website" ? "url" : undefined}
-                  maxLength={max}
-                  size="lg"
-                  status={errors[field] ? "error" : "default"}
-                  type={type}
-                  placeholder={
-                    field === "website"
-                      ? t("common.website_placeholder")
-                      : undefined
-                  }
-                  value={application[field]}
-                  onChange={(event) => update(field, event.target.value)}
-                />
-                {error_text(field)}
-              </div>
-            ))}
+            {TEXT_FIELDS.map(
+              ({ field, label, placeholder, type, auto_complete, max }) => (
+                <div key={field} className="min-w-0">
+                  <label className={LABEL_CLASS} htmlFor={field_id(field)}>
+                    {t(label)}
+                  </label>
+                  <Input
+                    aria-describedby={described_by(field)}
+                    aria-invalid={errors[field] ? true : undefined}
+                    autoComplete={auto_complete}
+                    className={`${FIELD_CLASS} !px-4`}
+                    disabled={is_sending}
+                    id={field_id(field)}
+                    inputMode={field === "website" ? "url" : undefined}
+                    maxLength={max}
+                    size="lg"
+                    status={errors[field] ? "error" : "default"}
+                    type={type}
+                    placeholder={t(placeholder)}
+                    value={application[field]}
+                    onChange={(event) => update(field, event.target.value)}
+                  />
+                  {error_text(field)}
+                </div>
+              ),
+            )}
 
             <div className="min-w-0">
               <label
@@ -384,6 +385,7 @@ export function PartnerApplicationModal({
                 disabled={is_sending}
                 id={field_id("promotion_plan")}
                 maxLength={PROMOTION_PLAN_MAX}
+                placeholder={t("settings.partner_plan_placeholder")}
                 rows={4}
                 value={application.promotion_plan}
                 onChange={(event) =>

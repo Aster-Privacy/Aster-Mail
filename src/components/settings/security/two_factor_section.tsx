@@ -61,6 +61,7 @@ import {
   KEY_HISTORY_OPTIONS,
 } from "@/components/settings/hooks/use_security";
 import { InfoPopover } from "@/components/ui/info_popover";
+import { device_display_name } from "@/lib/device_display_name";
 import { label_toggle_children } from "@/lib/labeled_control";
 import { TotpInlineSetup } from "@/components/settings/security/totp_inline_setup";
 import { ActionRecommendedBadge } from "@/components/settings/security/recommendation_box";
@@ -382,7 +383,7 @@ export function LoginAlertsSessionsGroup({
               icon={<DeviceLogo device={event.device_type} />}
               label={
                 <span className="block truncate">
-                  {event.device_type} - {event.browser}
+                  {device_display_name(event.device_type, t)} - {event.browser}
                 </span>
               }
               trailing={

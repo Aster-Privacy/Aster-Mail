@@ -454,6 +454,7 @@ function ImportModal({
                   disabled={busy}
                   id="external_key_passphrase"
                   maxLength={256}
+                  placeholder={t("settings.app_lock_text_placeholder")}
                   type="password"
                   value={passphrase}
                   onChange={(event) =>
