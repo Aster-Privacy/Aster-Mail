@@ -2225,7 +2225,9 @@ export const es = {
     post_quantum_downgrade_title:
       "¿Enviar sin las claves poscuánticas esperadas?",
     post_quantum_downgrade_message:
-      "{{recipients}} publica claves poscuánticas, pero el conjunto de claves entregado para este mensaje no incluye ninguna. Puede deberse a un problema del servidor o a una manipulación de la búsqueda de claves. Para mantener la protección poscuántica, cancela e inténtalo de nuevo más tarde.",
+      "{{recipients}} publica claves poscuánticas, pero Aster no encontró ninguna que pueda confirmar para este mensaje. Puede deberse a un problema del servidor o a una manipulación de la búsqueda de claves. Para mantener la protección poscuántica, cancela e inténtalo de nuevo más tarde.",
+    post_quantum_unverified_message:
+      "Aster no pudo confirmar las claves poscuánticas de {{recipients}}, así que este mensaje solo puede usar el cifrado de extremo a extremo estándar. Inténtalo de nuevo en un momento o pídele que abra Aster para volver a publicar sus claves.",
     post_quantum_unavailable_message:
       "{{recipients}} todavía no ha publicado claves poscuánticas, así que este mensaje solo puede usar el cifrado de extremo a extremo estándar. Pídele que abra Aster o actualice su app para volver a activar la protección poscuántica.",
     too_many_attachments:
@@ -10213,6 +10215,10 @@ export const es = {
     sidebar_show_all_folders_description: "Muestra todas las carpetas en la barra lateral, no solo las cinco primeras.",
     sidebar_spam_unread_count: "Mostrar contador de no leídos en Spam",
     sidebar_spam_unread_count_description: "Muestra cuántos mensajes de Spam están sin leer, para que el correo legítimo que llegue ahí no pase desapercibido.",
+    sidebar_label_unread_count:
+      "Mostrar contador de no leídos en las etiquetas",
+    sidebar_label_unread_count_description:
+      "Muestra cuántas conversaciones de cada etiqueta están sin leer.",
     sidebar_move_section_up: "Mover {{name}} hacia arriba",
     sidebar_move_section_down: "Mover {{name}} hacia abajo",
     screener_tab: "Filtro de remitentes",
@@ -10425,6 +10431,8 @@ export const es = {
     attachments: "Adjuntos",
     translation_offer: "Este mensaje está en {{language}}.",
     translation_translate: "Traducir",
+    translation_translate_to: "Traducir al {{language}}",
+    translation_message_language: "Idioma del mensaje",
     translation_offer_download:
       "Este mensaje está en {{language}}. Al traducirlo se descarga un paquete de idioma.",
     translation_translate_download: "Traducir (descarga de {{size}})",
@@ -12230,6 +12238,12 @@ export const es = {
     rename_saved: "Nombre actualizado",
   },
   errors: {
+    sending_limited: "El envío está limitado",
+    sending_limited_body: "Hemos limitado el envío en esta cuenta mientras revisamos cierta actividad inusual. Puedes seguir leyendo, buscando y exportando todo tu correo.",
+    sending_limited_body_verify: "Hemos limitado el envío en esta cuenta mientras revisamos cierta actividad inusual. Puedes seguir leyendo, buscando y exportando todo tu correo. Al cambiar a un plan de pago, se verifica tu cuenta y se vuelve a activar el envío.",
+    sending_limited_verify_action: "Mejorar plan para verificar",
+    alias_removed_for_safety: "Eliminado por seguridad",
+    alias_removed_for_safety_body: "Este alias se eliminó porque parecía que podía usarse para suplantar a otra persona.",
     alias_sending_disabled: "El envío desde este alias está desactivado. Para enviar desde él, activa primero el envío.",
     auth_salt_collision:
       "El inicio de sesión se detuvo porque el servidor envió un valor no seguro, así que no se desbloqueó nada. Contacta con soporte antes de volver a intentarlo.",
@@ -12572,6 +12586,10 @@ export const es = {
       "Esto se cambió antes en otro lugar. Actualiza para ver la versión más reciente.",
     post_quantum_unavailable:
       "Aster mantiene los mensajes entre cuentas de Aster con cifrado poscuántico, y {{recipients}} todavía no ha publicado claves poscuánticas. Pídele que abra Aster o actualice su app y vuelve a intentarlo. Tu borrador está guardado.",
+    post_quantum_unverified:
+      "Aster mantiene los mensajes entre cuentas de Aster con cifrado poscuántico, y no pudo confirmar las claves poscuánticas de {{recipients}}. Inténtalo de nuevo en un momento o pídele que abra Aster. Tu borrador está guardado.",
+    post_quantum_downgraded:
+      "{{recipients}} publica claves poscuánticas, pero Aster no encontró ninguna que pueda confirmar para este mensaje. Puede deberse a un problema del servidor o a una manipulación de la búsqueda de claves. Inténtalo de nuevo más tarde. Tu borrador está guardado.",
     load_failed: "No se ha podido cargar. Inténtalo de nuevo.",
     data_integrity_failed:
       "Estos datos no han superado la comprobación de integridad, así que no se han cargado.",
@@ -14070,6 +14088,8 @@ export const es = {
     sidebar_mail_items: "Elementos de correo, barra lateral, buzones, carpetas, mostrar carpetas, ocultar carpetas",
     sidebar_show_all_folders: "carpetas, mostrar todas las carpetas, más carpetas, expandir carpetas, barra lateral",
     sidebar_spam_unread_count: "spam, correo no deseado, no leídos, contador, barra lateral",
+    sidebar_label_unread_count:
+      "etiquetas, tags, no leídos, contador, barra lateral",
     quick_preview_text: "Texto de vista previa, vista previa, fragmento, vista previa del mensaje, líneas de vista previa",
     signature: "Firma, despedida, pie de página",
     haptic_feedback_title: "Respuesta háptica, háptica, vibración, vibrar",

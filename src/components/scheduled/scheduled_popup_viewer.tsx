@@ -35,6 +35,7 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { Button } from "@/components/ui/button";
+import { ScheduledFailureBanner } from "@/components/scheduled/scheduled_failure_banner";
 import { EmailTag } from "@/components/ui/email_tag";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import {
@@ -77,7 +78,7 @@ import {
   get_display_time_zone,
 } from "@/utils/date_format";
 import { ButtonSpinner } from "@/components/ui/spinner";
-import { scheduled_failure_message_key } from "@/components/scheduled/scheduled_failure";
+import { is_scheduled_sending_limited } from "@/components/scheduled/scheduled_failure";
 
 interface ScheduledData {
   id: string;
@@ -630,21 +631,22 @@ export function ScheduledPopupViewer({
             </div>
 
             <div className="flex items-center gap-1 flex-shrink-0">
-              <EmailTag
-                icon="clock"
-                label={format_scheduled_time(current_scheduled_at, t)}
-                variant="scheduled"
-              />
+              {!is_scheduled_sending_limited(scheduled_data) && (
+                <EmailTag
+                  icon="clock"
+                  label={format_scheduled_time(current_scheduled_at, t)}
+                  variant="scheduled"
+                />
+              )}
             </div>
           </div>
         </div>
 
         <div className="px-4 pb-4">
-          {scheduled_data.status === "failed" && (
-            <div className="mx-4 mb-3 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
-              {t(scheduled_failure_message_key(scheduled_data.failure_reason))}
-            </div>
-          )}
+          <ScheduledFailureBanner
+            className="mx-4 mb-3"
+            scheduled={scheduled_data}
+          />
           <SandboxedEmailRenderer
             is_plain_text={!has_rich_html(scheduled_data.body)}
             sanitized_html={scheduled_body_html(

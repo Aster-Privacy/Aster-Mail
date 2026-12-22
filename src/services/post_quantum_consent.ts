@@ -28,7 +28,10 @@ import {
   check_post_quantum_status,
   type PostQuantumCoverage,
 } from "./send_queue_encryption";
-import { recipient_not_on_aster_message } from "./send_queue_types";
+import {
+  recipient_not_on_aster_message,
+  type PostQuantumShortfall,
+} from "./send_queue_types";
 import { find_unconfirmed_recipients } from "./unconfirmed_recipient_keys";
 import {
   issue_post_quantum_grant,
@@ -40,12 +43,15 @@ import { get_active_translations } from "@/lib/i18n/translations";
 export type PostQuantumPromptHandler = (
   recipients: string[],
   downgraded: string[],
+  unverified: string[],
 ) => Promise<boolean>;
 
 export interface PostQuantumConsent {
   proceed: boolean;
   post_quantum_grant?: PostQuantumGrant;
   blocked_by?: PostQuantumConsentBlock;
+  declined_block?: PostQuantumConsentBlock;
+  shortfall?: PostQuantumShortfall;
   message?: string;
 }
 
@@ -91,10 +97,11 @@ export function can_ask_post_quantum_consent(): boolean {
 export async function request_post_quantum_send_confirmation(
   recipients: string[],
   downgraded: string[] = [],
+  unverified: string[] = [],
 ): Promise<boolean> {
   if (!prompt_handler) return false;
 
-  return prompt_handler(recipients, downgraded);
+  return prompt_handler(recipients, downgraded, unverified);
 }
 
 const BLOCKED: PostQuantumConsent = { proceed: false };
@@ -132,7 +139,7 @@ async function recheck_after_answer(
   result: InternalKeyTrustResult,
   block: PostQuantumConsentBlock,
 ): Promise<PostQuantumCoverage | PostQuantumConsent> {
-  if (result === "declined") return BLOCKED;
+  if (result === "declined") return { ...BLOCKED, declined_block: block };
   if (result === "unavailable") return { ...BLOCKED, blocked_by: block };
 
   const rechecked = await check_post_quantum_status(recipients, sender_email);
@@ -174,6 +181,7 @@ export async function ensure_post_quantum_consent(
 ): Promise<PostQuantumConsent> {
   let missing: string[];
   let downgraded: string[];
+  let unverified: string[];
   let identities: Record<string, string>;
 
   try {
@@ -190,6 +198,7 @@ export async function ensure_post_quantum_consent(
 
     missing = coverage.missing;
     downgraded = coverage.downgraded;
+    unverified = coverage.unverified;
     identities = coverage.identities ?? {};
   } catch {
     return { ...BLOCKED, blocked_by: "errors.key_trust_check_failed" };
@@ -212,9 +221,12 @@ export async function ensure_post_quantum_consent(
   const allowed = await request_post_quantum_send_confirmation(
     missing,
     downgraded,
+    unverified,
   );
 
-  if (!allowed) return BLOCKED;
+  if (!allowed) {
+    return { ...BLOCKED, shortfall: { missing, downgraded, unverified } };
+  }
 
   return {
     proceed: true,

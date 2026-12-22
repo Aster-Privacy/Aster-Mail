@@ -43,6 +43,7 @@ import { DkimShortKeyAction } from "@/components/settings/aliases/dkim_short_key
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { use_i18n } from "@/lib/i18n/context";
 import { format_number } from "@/lib/utils";
+import { AliasRemovedMark } from "@/components/common/alias_removed_mark";
 import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { show_upgrade_plans } from "@/stores/upgrade_store";
@@ -619,31 +620,42 @@ export function AliasesSection({
                     <span className="truncate">{alias.display_name}</span>
                   </p>
                 )}
-                <AliasNoteEditor
-                  alias_address={alias.full_address}
-                  note={alias.note}
-                  on_save={(note_value) =>
-                    update_alias(alias.id, { note: note_value || null })
-                  }
-                  on_saved={(note_value) =>
-                    hook.handle_note_saved(alias.id, note_value)
-                  }
-                  variant="mobile"
-                />
-                <AliasWebsitesEditor
-                  alias_address={alias.full_address}
-                  on_save={(websites_value) =>
-                    update_alias(alias.id, {
-                      websites:
-                        websites_value.length > 0 ? websites_value : null,
-                    })
-                  }
-                  on_saved={(websites_value) =>
-                    hook.handle_websites_saved(alias.id, websites_value)
-                  }
-                  variant="mobile"
-                  websites={alias.websites}
-                />
+                {alias.removed_for_safety ? (
+                  <>
+                    <AliasRemovedMark className="mt-1 text-[13px] text-[var(--mobile-text-secondary)]" />
+                    <p className="mt-1 text-[12px] text-[var(--mobile-text-muted)]">
+                      {t("errors.alias_removed_for_safety_body")}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <AliasNoteEditor
+                      alias_address={alias.full_address}
+                      note={alias.note}
+                      on_save={(note_value) =>
+                        update_alias(alias.id, { note: note_value || null })
+                      }
+                      on_saved={(note_value) =>
+                        hook.handle_note_saved(alias.id, note_value)
+                      }
+                      variant="mobile"
+                    />
+                    <AliasWebsitesEditor
+                      alias_address={alias.full_address}
+                      on_save={(websites_value) =>
+                        update_alias(alias.id, {
+                          websites:
+                            websites_value.length > 0 ? websites_value : null,
+                        })
+                      }
+                      on_saved={(websites_value) =>
+                        hook.handle_websites_saved(alias.id, websites_value)
+                      }
+                      variant="mobile"
+                      websites={alias.websites}
+                    />
+                  </>
+                )}
                 <p
                   className="mt-1 text-[12px] text-[var(--mobile-text-muted)]"
                   data-testid="alias_last_received"
@@ -655,49 +667,52 @@ export function AliasesSection({
                       })
                     : t("settings.alias_never_received")}
                 </p>
-                {alias.downgrade_grace_expires_at && (
-                  <p className="mt-2 text-[12px] text-amber-600 dark:text-amber-400">
-                    {t("settings.alias_grace_days", {
-                      days: String(
-                        get_grace_days_remaining(
-                          alias.downgrade_grace_expires_at,
+                {!alias.removed_for_safety &&
+                  alias.downgrade_grace_expires_at && (
+                    <p className="mt-2 text-[12px] text-amber-600 dark:text-amber-400">
+                      {t("settings.alias_grace_days", {
+                        days: String(
+                          get_grace_days_remaining(
+                            alias.downgrade_grace_expires_at,
+                          ),
                         ),
-                      ),
-                    })}{" "}
-                    {t("settings.alias_grace_upgrade_hint")}
-                  </p>
+                      })}{" "}
+                      {t("settings.alias_grace_upgrade_hint")}
+                    </p>
+                  )}
+                {!alias.removed_for_safety && (
+                  <div className="mt-2 flex items-center gap-3">
+                    <Switch
+                      aria-label={alias.full_address}
+                      checked={alias.is_enabled}
+                      disabled={
+                        hook.toggling_id === alias.id ||
+                        !!alias.downgrade_grace_expires_at
+                      }
+                      onCheckedChange={(v) =>
+                        hook.handle_alias_toggle(alias.id, v)
+                      }
+                    />
+                    <span
+                      className={`text-[12px] font-medium ${alias.is_enabled ? "text-[var(--color-success,#22c55e)]" : "text-[var(--mobile-text-muted)]"}`}
+                    >
+                      {alias.is_enabled
+                        ? t("common.enabled")
+                        : t("common.disabled")}
+                    </span>
+                    <button
+                      className="ms-auto text-[13px] text-[var(--mobile-danger)]"
+                      disabled={hook.alias_deleting_id === alias.id}
+                      type="button"
+                      onClick={() => hook.handle_alias_delete(alias.id)}
+                    >
+                      {t("common.delete")}
+                      {hook.alias_deleting_id === alias.id && (
+                        <ButtonSpinner size="xs" />
+                      )}
+                    </button>
+                  </div>
                 )}
-                <div className="mt-2 flex items-center gap-3">
-                  <Switch
-                    aria-label={alias.full_address}
-                    checked={alias.is_enabled}
-                    disabled={
-                      hook.toggling_id === alias.id ||
-                      !!alias.downgrade_grace_expires_at
-                    }
-                    onCheckedChange={(v) =>
-                      hook.handle_alias_toggle(alias.id, v)
-                    }
-                  />
-                  <span
-                    className={`text-[12px] font-medium ${alias.is_enabled ? "text-[var(--color-success,#22c55e)]" : "text-[var(--mobile-text-muted)]"}`}
-                  >
-                    {alias.is_enabled
-                      ? t("common.enabled")
-                      : t("common.disabled")}
-                  </span>
-                  <button
-                    className="ms-auto text-[13px] text-[var(--mobile-danger)]"
-                    disabled={hook.alias_deleting_id === alias.id}
-                    type="button"
-                    onClick={() => hook.handle_alias_delete(alias.id)}
-                  >
-                    {t("common.delete")}
-                    {hook.alias_deleting_id === alias.id && (
-                      <ButtonSpinner size="xs" />
-                    )}
-                  </button>
-                </div>
               </div>
             ))}
             <BottomPagination

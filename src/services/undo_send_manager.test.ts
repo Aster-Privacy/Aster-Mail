@@ -22,6 +22,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { undo_send_manager } from "./undo_send_manager";
 import { undo_send_api } from "./api/undo_send";
+import { api_client } from "./api/client";
+import {
+  apply_sending_status,
+  is_sending_limited,
+  reset_sending_state,
+} from "./sending_state";
 
 import { en } from "@/lib/i18n/translations/en";
 
@@ -450,5 +456,71 @@ describe("undo_send_manager restored sends", () => {
     } as never);
 
     expect(await undo_send_manager.sync_with_server()).toBe(false);
+  });
+});
+
+describe("undo_send_manager while sending is limited", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.spyOn(api_client, "get").mockResolvedValue({ error: "offline" });
+    mocked_api.get_pending.mockResolvedValue({
+      data: { emails: [] },
+      error: null,
+    } as never);
+    const scheduled = new Date(Date.now() + 1_000).toISOString();
+
+    mocked_api.queue_email.mockResolvedValue({
+      data: {
+        queue_id: "q9",
+        scheduled_send_time: scheduled,
+        can_cancel_until: scheduled,
+        delay_seconds: 1,
+      },
+      error: null,
+    } as never);
+  });
+
+  afterEach(() => {
+    undo_send_manager.destroy();
+    reset_sending_state();
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
+
+  const message = {
+    to: ["a@example.com"],
+    cc: [],
+    bcc: [],
+    subject: "hi",
+    body: "b",
+    delay_seconds: 1,
+  } as never;
+
+  it("hands a refused queued message back once and stops asking", async () => {
+    const on_sent = vi.fn();
+    const on_error = vi.fn();
+
+    mocked_api.get_status.mockResolvedValue({
+      data: { status: "failed", failure_reason: "SENDING_LIMITED" },
+      error: null,
+    } as never);
+    await undo_send_manager.queue_email(message, { on_sent, on_error });
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    expect(on_sent).not.toHaveBeenCalled();
+    expect(on_error).toHaveBeenCalledTimes(1);
+    expect(on_error).toHaveBeenCalledWith("Sending is limited");
+    expect(is_sending_limited()).toBe(true);
+    expect(mocked_api.queue_email).toHaveBeenCalledTimes(1);
+    expect(undo_send_manager.get_send("q9")).toBeUndefined();
+  });
+
+  it("does not ask the server to send early", async () => {
+    await undo_send_manager.queue_email(message, {});
+    apply_sending_status({ sending_limited: true });
+
+    await expect(undo_send_manager.send_immediately("q9")).resolves.toBe(false);
+    expect(mocked_api.send_now).not.toHaveBeenCalled();
   });
 });

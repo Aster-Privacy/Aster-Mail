@@ -32,6 +32,7 @@ import {
   type OriginalEmail,
 } from "@/services/mail_actions";
 import { use_auth } from "@/contexts/auth_context";
+import { block_if_sending_limited } from "@/services/sending_state";
 import { refuse_send_for_owner } from "@/services/compose_owner";
 import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -144,6 +145,8 @@ export function EmailReplySection({
     const now = Date.now();
 
     if (now - last_send_time_ref.current < 2000) return;
+
+    if (block_if_sending_limited()) return;
 
     const owner_refusal = refuse_send_for_owner(send_owner());
 

@@ -56,12 +56,27 @@ export class SendError extends Error {
 
 export class PostQuantumUnavailableError extends SendError {
   recipients: string[];
+  downgraded: string[];
+  unverified: string[];
 
-  constructor(message: string, recipients: string[]) {
+  constructor(
+    message: string,
+    recipients: string[],
+    downgraded: string[] = [],
+    unverified: string[] = [],
+  ) {
     super(message, "post_quantum_unavailable");
     this.recipients = recipients;
+    this.downgraded = downgraded;
+    this.unverified = unverified;
     this.name = "PostQuantumUnavailableError";
   }
+}
+
+export interface PostQuantumShortfall {
+  missing: string[];
+  downgraded: string[];
+  unverified: string[];
 }
 
 export class RecipientClassificationUnavailableError extends SendError {
@@ -91,6 +106,33 @@ export function recipient_keys_unavailable_error(
       "{{recipients}}",
       recipients.join(", "),
     ),
+  );
+}
+
+export function post_quantum_shortfall_message({
+  missing,
+  downgraded,
+  unverified,
+}: PostQuantumShortfall): string {
+  const errors = get_active_translations().errors;
+
+  if (downgraded.length > 0) {
+    return errors.post_quantum_downgraded.replace(
+      "{{recipients}}",
+      downgraded.join(", "),
+    );
+  }
+
+  if (unverified.length > 0) {
+    return errors.post_quantum_unverified.replace(
+      "{{recipients}}",
+      unverified.join(", "),
+    );
+  }
+
+  return errors.post_quantum_unavailable.replace(
+    "{{recipients}}",
+    missing.join(", "),
   );
 }
 

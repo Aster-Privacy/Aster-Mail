@@ -321,6 +321,7 @@ export interface SettingsKeywordsTranslations {
   sidebar_mail_items: string;
   sidebar_show_all_folders: string;
   sidebar_spam_unread_count: string;
+  sidebar_label_unread_count: string;
   quick_preview_text: string;
   signature: string;
   haptic_feedback_title: string;
@@ -1281,6 +1282,7 @@ export interface CommonTranslations {
   key_trust_unconfirmed_confirm: string;
   post_quantum_downgrade_title: string;
   post_quantum_downgrade_message: string;
+  post_quantum_unverified_message: string;
   upgrade_tooltip: string;
   help: string;
   removing: string;
@@ -9430,6 +9432,8 @@ export interface SettingsTranslations {
   sidebar_show_all_folders_description: string;
   sidebar_spam_unread_count: string;
   sidebar_spam_unread_count_description: string;
+  sidebar_label_unread_count: string;
+  sidebar_label_unread_count_description: string;
   sidebar_move_section_up: string;
   sidebar_move_section_down: string;
   screener_tab: string;
@@ -9615,6 +9619,8 @@ export interface MailTranslations {
   pdf_password_protected: string;
   translation_offer: string;
   translation_translate: string;
+  translation_translate_to: string;
+  translation_message_language: string;
   translation_offer_download: string;
   translation_translate_download: string;
   translation_in_progress: string;
@@ -11061,6 +11067,12 @@ export interface AuthTranslations {
 }
 
 export interface ErrorTranslations {
+  sending_limited: string;
+  sending_limited_body: string;
+  sending_limited_body_verify: string;
+  sending_limited_verify_action: string;
+  alias_removed_for_safety: string;
+  alias_removed_for_safety_body: string;
   alias_sending_disabled: string;
   crypto_module_unavailable: string;
   ratchet_key_generation_failed: string;
@@ -11068,6 +11080,8 @@ export interface ErrorTranslations {
   legacy_login_salt_new_device: string;
   upload_too_large: string;
   post_quantum_unavailable: string;
+  post_quantum_unverified: string;
+  post_quantum_downgraded: string;
   generic: string;
   failed_remove_reaction: string;
   cannot_react_own_message: string;

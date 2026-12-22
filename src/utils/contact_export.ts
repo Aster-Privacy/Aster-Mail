@@ -22,6 +22,7 @@ import type { DecryptedContact } from "@/types/contacts";
 
 import { vcard_date_value } from "@/utils/date_utils";
 import { trigger_download } from "@/utils/download_blob";
+import { clean_pronouns } from "@/utils/contact_pronouns";
 import {
   decode_related_people,
   relation_ab_label,
@@ -163,7 +164,9 @@ export const contact_to_vcard = (
   }
   if (contact.job_title) push(`TITLE:${escape_value(contact.job_title)}`);
   if (contact.role) push(`ROLE:${escape_value(contact.role)}`);
-  if (contact.pronouns) push(`X-PRONOUNS:${escape_value(contact.pronouns)}`);
+  const pronouns = clean_pronouns(contact.pronouns);
+
+  if (pronouns) push(`X-PRONOUNS:${escape_value(pronouns)}`);
   if (contact.phonetic_first_name) {
     push(`X-PHONETIC-FIRST-NAME:${escape_value(contact.phonetic_first_name)}`);
   }
@@ -351,7 +354,13 @@ export const contacts_to_csv = (contacts: DecryptedContact[]): string => {
     (max, list) => Math.max(max, list.length),
     0,
   );
+  const pronouns_of = contacts.map((contact) =>
+    clean_pronouns(contact.pronouns),
+  );
+  const has_pronouns = pronouns_of.some(Boolean);
   const headers: string[] = [...CONTACT_CSV_HEADERS];
+
+  if (has_pronouns) headers.push("Pronouns");
 
   for (let index = 1; index <= relation_columns; index++) {
     headers.push(`Relation ${index} - Label`, `Relation ${index} - Value`);
@@ -390,6 +399,7 @@ export const contacts_to_csv = (contacts: DecryptedContact[]): string => {
       contact.birthday || "",
       contact.notes || "",
       contact.is_favorite ? "true" : "false",
+      ...(has_pronouns ? [pronouns_of[contact_index] ?? ""] : []),
       ...Array.from({ length: relation_columns }).flatMap((_, index) => {
         const decoded = relations_of[contact_index][index];
 

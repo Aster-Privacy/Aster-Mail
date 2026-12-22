@@ -279,6 +279,8 @@ const { api_client } = await import("@/services/api/client");
 const { begin_account_transition, register_account_count_source } =
   await import("@/services/compose_owner");
 const { get_translations_async } = await import("@/lib/i18n/translations");
+const { apply_sending_status, reset_sending_state } =
+  await import("@/services/sending_state");
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let latest: ReturnType<typeof use_forward_modal>;
 let root: Root;
@@ -428,5 +430,26 @@ describe("forwards stay with the account that opened them", () => {
 
     expect(mocks.save_failed).toHaveBeenCalledTimes(1);
     expect(mocks.save_failed.mock.calls[0][6]).toBe("account-a");
+  });
+
+  it("keeps a forward open while sending is limited", async () => {
+    vi.spyOn(api_client, "get").mockResolvedValue({ error: "offline" });
+    await setup("FYI", false);
+    apply_sending_status({ sending_limited: true });
+    await act(async () => {
+      await latest.handle_forward();
+    });
+    await act(async () =>
+      latest.set_scheduled_time(new Date("2027-01-01T10:00:00Z")),
+    );
+    await act(async () => {
+      await latest.handle_scheduled_send();
+    });
+    reset_sending_state();
+
+    expect(mocks.send_forward).not.toHaveBeenCalled();
+    expect(mocks.schedule).not.toHaveBeenCalled();
+    expect(mocks.undo_add).not.toHaveBeenCalled();
+    expect(mocks.discard_failed).not.toHaveBeenCalled();
   });
 });

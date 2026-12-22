@@ -2207,7 +2207,9 @@ export const pt_br = {
     post_quantum_downgrade_title:
       "Enviar sem as chaves pós-quânticas esperadas?",
     post_quantum_downgrade_message:
-      "{{recipients}} publica chaves pós-quânticas, mas o conjunto de chaves entregue para esta mensagem não tem nenhuma. Isso pode ser um problema do servidor ou uma adulteração da busca de chaves. Para manter a proteção pós-quântica, cancele e tente novamente mais tarde.",
+      "{{recipients}} publica chaves pós-quânticas, mas o Aster não encontrou nenhuma que possa confirmar para esta mensagem. Isso pode ser um problema do servidor ou uma adulteração da busca de chaves. Para manter a proteção pós-quântica, cancele e tente novamente mais tarde.",
+    post_quantum_unverified_message:
+      "O Aster não conseguiu confirmar as chaves pós-quânticas de {{recipients}}, então esta mensagem só pode usar a criptografia de ponta a ponta padrão. Tente novamente daqui a pouco ou peça para essa pessoa abrir o Aster para publicar as chaves de novo.",
     post_quantum_unavailable_message:
       "{{recipients}} ainda não publicou chaves pós-quânticas, então esta mensagem só pode usar a criptografia de ponta a ponta padrão. Peça para essa pessoa abrir a Aster ou atualizar o app para reativar a proteção pós-quântica.",
     too_many_attachments:
@@ -10243,6 +10245,9 @@ export const pt_br = {
     sidebar_show_all_folders_description: "Mostra todas as pastas na barra lateral, não só as cinco primeiras.",
     sidebar_spam_unread_count: "Mostrar contagem de não lidas no Spam",
     sidebar_spam_unread_count_description: "Mostra quantas mensagens no Spam não foram lidas, para que e-mails legítimos que caiam lá não passem despercebidos.",
+    sidebar_label_unread_count: "Mostrar contagem de não lidas nas etiquetas",
+    sidebar_label_unread_count_description:
+      "Mostra quantas conversas de cada etiqueta não foram lidas.",
     sidebar_move_section_up: "Mover {{name}} para cima",
     sidebar_move_section_down: "Mover {{name}} para baixo",
     screener_tab: "Filtro de remetentes",
@@ -10458,6 +10463,8 @@ export const pt_br = {
     attachments: "Anexos",
     translation_offer: "Esta mensagem está em {{language}}.",
     translation_translate: "Traduzir",
+    translation_translate_to: "Traduzir para {{language}}",
+    translation_message_language: "Idioma da mensagem",
     translation_offer_download:
       "Esta mensagem está em {{language}}. Traduzi-la baixa um pacote de idioma.",
     translation_translate_download: "Traduzir (download de {{size}})",
@@ -12268,6 +12275,12 @@ export const pt_br = {
     rename_saved: "Nome atualizado",
   },
   errors: {
+    sending_limited: "O envio está limitado",
+    sending_limited_body: "Limitamos o envio nesta conta enquanto analisamos algumas atividades incomuns. Você ainda pode ler, pesquisar e exportar todos os seus e-mails.",
+    sending_limited_body_verify: "Limitamos o envio nesta conta enquanto analisamos algumas atividades incomuns. Você ainda pode ler, pesquisar e exportar todos os seus e-mails. Fazer upgrade para um plano pago verifica sua conta e reativa o envio.",
+    sending_limited_verify_action: "Atualizar plano para verificar",
+    alias_removed_for_safety: "Removido por segurança",
+    alias_removed_for_safety_body: "Este alias foi removido porque parecia que poderia ser usado para se passar por outra pessoa.",
     alias_sending_disabled: "O envio a partir deste alias está desativado. Para enviar com ele, ative o envio primeiro.",
     auth_salt_collision:
       "O login foi interrompido porque o servidor enviou um valor inseguro, então nada foi desbloqueado. Entre em contato com o suporte antes de tentar novamente.",
@@ -12620,6 +12633,10 @@ export const pt_br = {
       "Isso foi alterado em outro lugar primeiro. Atualize para ver a versão mais recente.",
     post_quantum_unavailable:
       "O Aster mantém as mensagens entre contas Aster com criptografia pós-quântica, e {{recipients}} ainda não publicou chaves pós-quânticas. Peça para essa pessoa abrir o Aster ou atualizar o aplicativo e tente novamente. Seu rascunho está salvo.",
+    post_quantum_unverified:
+      "O Aster mantém as mensagens entre contas Aster com criptografia pós-quântica e não conseguiu confirmar as chaves pós-quânticas de {{recipients}}. Tente novamente daqui a pouco ou peça para essa pessoa abrir o Aster. Seu rascunho está salvo.",
+    post_quantum_downgraded:
+      "{{recipients}} publica chaves pós-quânticas, mas o Aster não encontrou nenhuma que possa confirmar para esta mensagem. Isso pode ser um problema do servidor ou uma adulteração da busca de chaves. Tente novamente mais tarde. Seu rascunho está salvo.",
     load_failed: "Não foi possível carregar. Tente novamente.",
     data_integrity_failed:
       "Esses dados não passaram na verificação de integridade e não foram carregados.",
@@ -14116,6 +14133,8 @@ export const pt_br = {
     sidebar_mail_items: "itens de email, barra lateral, caixas de correio, pastas, mostrar pastas, ocultar pastas",
     sidebar_show_all_folders: "pastas, mostrar todas as pastas, mais pastas, expandir pastas, barra lateral",
     sidebar_spam_unread_count: "spam, lixo eletrônico, não lidas, contagem, contador, barra lateral",
+    sidebar_label_unread_count:
+      "etiquetas, marcadores, tags, não lidas, contagem, contador, barra lateral",
     quick_preview_text: "texto de prévia, prévia, trecho, prévia da mensagem, linhas de prévia",
     signature: "assinatura, despedida, rodapé",
     haptic_feedback_title: "resposta tátil, vibração, vibrar, háptico",

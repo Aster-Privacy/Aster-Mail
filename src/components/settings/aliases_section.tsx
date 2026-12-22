@@ -183,7 +183,7 @@ export function AliasesSection() {
   const alias_limit = hook.alias_counts?.max ?? hook.max_aliases;
 
   const editing_alias = hook.aliases.find(
-    (item) => item.id === editing_alias_id,
+    (item) => item.id === editing_alias_id && !item.removed_for_safety,
   );
   const editing_domain_address = hook.domain_addresses.find(
     (item) => item.id === editing_address_id,

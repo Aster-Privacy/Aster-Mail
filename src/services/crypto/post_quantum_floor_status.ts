@@ -20,12 +20,29 @@
 //
 import { read_peer_downgrade_floor } from "./ratchet_identity_pin";
 
-type CoverageStatus = "supported" | "unsupported" | "downgraded" | "untrusted";
+type CoverageStatus =
+  | "supported"
+  | "unsupported"
+  | "unverified"
+  | "downgraded"
+  | "untrusted";
+
+export type SessionPostQuantumStatus =
+  | "supported"
+  | "unsupported"
+  | "unverified"
+  | "renewing";
+
+export function uncovered_status(
+  advertised_key: string | null | undefined,
+): "unsupported" | "unverified" {
+  return advertised_key ? "unverified" : "unsupported";
+}
 
 export async function with_remembered_post_quantum<
   Status extends CoverageStatus,
 >(recipient: string, status: Status): Promise<Status | "downgraded"> {
-  if (status !== "unsupported") return status;
+  if (status !== "unsupported" && status !== "unverified") return status;
 
   const floor = await Promise.resolve()
     .then(() => read_peer_downgrade_floor(recipient.trim().toLowerCase()))
@@ -33,5 +50,8 @@ export async function with_remembered_post_quantum<
 
   if (floor === "unreadable") return status;
 
-  return floor.pq_seen || floor.pq_signed_seen ? "downgraded" : status;
+  const seen_before =
+    floor.pq_signed_seen || (status === "unsupported" && floor.pq_seen);
+
+  return seen_before ? "downgraded" : status;
 }
