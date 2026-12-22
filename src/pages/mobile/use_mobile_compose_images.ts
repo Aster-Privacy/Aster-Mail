@@ -77,6 +77,27 @@ export function use_mobile_compose_images(compose: ComposeHandle) {
   const { preferences } = use_preferences();
   const { t } = use_i18n();
 
+  const clean_inline_image = useCallback(
+    async (data_url: string, name?: string): Promise<string> => {
+      if (!preferences.strip_exif_on_compose) return data_url;
+
+      const cleaned = await strip_image_metadata_data_url(data_url);
+
+      if (!cleaned.stripped) {
+        show_toast(
+          t("common.metadata_not_removed", {
+            names: name || t("common.image"),
+          }),
+          "warning",
+          5000,
+        );
+      }
+
+      return cleaned.data_url;
+    },
+    [preferences.strip_exif_on_compose, t],
+  );
+
   const insert_image_file = useCallback(
     (file: File) => {
       if (file.size > MAX_PASTE_IMAGE_SIZE) {
@@ -103,9 +124,7 @@ export function use_mobile_compose_images(compose: ComposeHandle) {
           return;
         }
 
-        if (preferences.strip_exif_on_compose) {
-          data_url = await strip_image_metadata_data_url(data_url);
-        }
+        data_url = await clean_inline_image(data_url, file.name);
 
         const img = document.createElement("img");
 
@@ -124,7 +143,7 @@ export function use_mobile_compose_images(compose: ComposeHandle) {
       };
       reader.readAsDataURL(file);
     },
-    [compose, preferences.strip_exif_on_compose, t],
+    [clean_inline_image, compose, t],
   );
 
   const insert_data_url_image = useCallback(
@@ -137,9 +156,7 @@ export function use_mobile_compose_images(compose: ComposeHandle) {
         return;
       }
 
-      const processed = preferences.strip_exif_on_compose
-        ? await strip_image_metadata_data_url(data_url)
-        : data_url;
+      const processed = await clean_inline_image(data_url);
       const img = document.createElement("img");
 
       img.src = processed;
@@ -151,7 +168,7 @@ export function use_mobile_compose_images(compose: ComposeHandle) {
       insert_at_cursor_or_append(editor, img);
       compose.handle_editor_input();
     },
-    [compose, preferences.strip_exif_on_compose, t],
+    [clean_inline_image, compose, t],
   );
 
   const process_pasted_image_node = useCallback(
@@ -170,11 +187,11 @@ export function use_mobile_compose_images(compose: ComposeHandle) {
           .then((blob) => {
             const reader = new FileReader();
 
-            reader.onload = (evt) => {
+            reader.onload = async (evt) => {
               const data_url = evt.target?.result as string;
 
               if (data_url) {
-                img.src = data_url;
+                img.src = await clean_inline_image(data_url);
                 style_inline_image(img);
                 compose.handle_editor_input();
               }
@@ -198,7 +215,7 @@ export function use_mobile_compose_images(compose: ComposeHandle) {
           const data_url = await read_clipboard_uri(src);
 
           if (data_url) {
-            img.src = data_url;
+            img.src = await clean_inline_image(data_url);
             style_inline_image(img);
             compose.handle_editor_input();
 
@@ -207,7 +224,7 @@ export function use_mobile_compose_images(compose: ComposeHandle) {
           const fallback = await read_clipboard_image();
 
           if (fallback) {
-            img.src = fallback;
+            img.src = await clean_inline_image(fallback);
             style_inline_image(img);
             compose.handle_editor_input();
           } else {
@@ -221,7 +238,7 @@ export function use_mobile_compose_images(compose: ComposeHandle) {
       }
       style_inline_image(img);
     },
-    [compose],
+    [clean_inline_image, compose],
   );
 
   const handle_image_select = useCallback(
