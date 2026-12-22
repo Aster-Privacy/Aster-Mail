@@ -43,7 +43,6 @@ import {
   perform_x3dh_sender,
   negotiate_x3dh_version,
   perform_x3dh_receiver,
-  bundle_supports_transcript_binding,
   type PrekeyBundle,
 } from "./x3dh";
 
@@ -97,42 +96,6 @@ async function build_parties(x3dh_max_version?: number | null) {
 }
 
 describe("x3dh transcript binding capability gate", () => {
-  it("treats a missing advertisement as legacy", () => {
-    expect(
-      bundle_supports_transcript_binding({
-        kem_identity_key: "",
-        signed_prekey: "",
-        signed_prekey_signature: "",
-      }),
-    ).toBe(false);
-  });
-
-  it("rejects every value below the transcript bound version", () => {
-    for (const advertised of [null, undefined, 0, 1, -1, NaN, Infinity]) {
-      expect(
-        bundle_supports_transcript_binding({
-          kem_identity_key: "",
-          signed_prekey: "",
-          signed_prekey_signature: "",
-          x3dh_max_version: advertised as number,
-        }),
-      ).toBe(false);
-    }
-  });
-
-  it("accepts the transcript bound version and anything newer", () => {
-    for (const advertised of [2, 3, 99]) {
-      expect(
-        bundle_supports_transcript_binding({
-          kem_identity_key: "",
-          signed_prekey: "",
-          signed_prekey_signature: "",
-          x3dh_max_version: advertised,
-        }),
-      ).toBe(true);
-    }
-  });
-
   it("keeps transcript binding for a recipient that advertised it before", async () => {
     const parties = await build_parties(1);
 

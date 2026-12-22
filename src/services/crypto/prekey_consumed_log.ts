@@ -20,7 +20,7 @@
 import {
   encrypted_get,
   encrypted_has,
-  encrypted_set,
+  encrypted_update,
 } from "./encrypted_storage";
 import { has_vault_in_memory } from "./memory_key_store";
 import { load_storage_write_key_bytes } from "./storage_write_key";
@@ -42,6 +42,7 @@ function unreadable_log(): PrekeyConsumedLogUnreadableError {
 
 export interface PrekeyConsumedLog {
   consumer(key_id: number): Promise<string | null>;
+  used_among(key_ids: ReadonlyArray<number>): Promise<number[]>;
   record(key_id: number, ephemeral_b64: string): Promise<void>;
   defer_delete(key_id: number): Promise<void>;
   retry_deletes(remove: (key_id: number) => Promise<boolean>): Promise<void>;
@@ -267,13 +268,40 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
     return `${storage_prefix}${uid}`;
   }
 
-  async function save_extras(
-    scope: string,
-    extras: PrekeyLogExtras,
+  async function update_stored<T>(
+    key: string,
+    merge: (stored: unknown) => T,
   ): Promise<void> {
-    memory.set(extras_key(scope), extras);
-    await get_storage_key();
-    await encrypted_set(extras_key(scope), extras);
+    const last_read = await read_stored(key);
+
+    await encrypted_update<unknown>(key, (stored) => {
+      const merged = merge(stored ?? last_read);
+
+      memory.set(key, merged);
+
+      return merged;
+    });
+  }
+
+  async function update_extras(
+    scope: string,
+    change: (extras: PrekeyLogExtras) => PrekeyLogExtras,
+  ): Promise<void> {
+    const key = extras_key(scope);
+    const remembered = memory.get(key) as PrekeyLogExtras | undefined;
+
+    await update_stored(key, (stored) =>
+      change(union_extras(stored, remembered)),
+    );
+  }
+
+  async function save_evicted(scope: string, evicted: number[]): Promise<void> {
+    if (evicted.length === 0) return;
+
+    await update_extras(scope, (extras) => ({
+      ...extras,
+      evicted: capped_union(extras.evicted, evicted, MAX_PREKEY_EVICTED_IDS),
+    }));
   }
 
   async function update_pending(
@@ -281,11 +309,13 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
   ): Promise<void> {
     const scope = await scope_key();
     const { extras } = await read(scope);
-    const pending = change(extras.pending);
 
-    if (same_ids(pending, extras.pending)) return;
+    if (same_ids(change(extras.pending), extras.pending)) return;
 
-    await save_extras(scope, { ...extras, pending });
+    await update_extras(scope, (latest) => ({
+      ...latest,
+      pending: change(latest.pending),
+    }));
   }
 
   return {
@@ -297,13 +327,21 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
 
       return extras.evicted.includes(key_id) ? PREKEY_EVICTED_CONSUMER : null;
     },
+    async used_among(key_ids) {
+      const { record, extras } = await read(await scope_key());
+      const used = new Set([
+        ...record.map(([id]) => Number(id)),
+        ...extras.evicted,
+      ]);
+
+      return key_ids.filter((key_id) => used.has(key_id));
+    },
     async record(key_id, ephemeral_b64) {
       const scope = await scope_key();
       let current: PrekeyConsumedRecord;
-      let extras: PrekeyLogExtras;
 
       try {
-        ({ record: current, extras } = await read(scope));
+        ({ record: current } = await read(scope));
       } catch (caught) {
         const remembered =
           (memory.get(scope) as PrekeyConsumedRecord | undefined) ?? [];
@@ -321,21 +359,17 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
 
       memory.set(scope, next);
 
-      const evicted = evicted_ids(current, next);
+      let evicted = evicted_ids(current, next);
 
-      if (evicted.length > 0) {
-        await save_extras(scope, {
-          ...extras,
-          evicted: capped_union(
-            extras.evicted,
-            evicted,
-            MAX_PREKEY_EVICTED_IDS,
-          ),
-        });
-      }
+      await save_evicted(scope, evicted);
+      await update_stored(scope, (stored) => {
+        const merged = union_consumed(stored, next);
 
-      await get_storage_key();
-      await encrypted_set(scope, next);
+        evicted = evicted_ids([...stored_entries(stored), ...next], merged);
+
+        return merged;
+      });
+      await save_evicted(scope, evicted);
     },
     async defer_delete(key_id) {
       await update_pending((pending) =>

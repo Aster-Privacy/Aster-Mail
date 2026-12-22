@@ -56,6 +56,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
+import { marketing_url } from "@/lib/site_hosts";
 
 const GHOST_ALIAS_MAX_LIFETIME_MS = 90 * 24 * 60 * 60 * 1000;
 const GHOST_ALIAS_GRACE_PERIOD_MS = 30 * 24 * 60 * 60 * 1000;
@@ -314,7 +315,9 @@ export function GhostAliasesSection({
           title={t("settings.ghost_aliases_title")}
           title_info={
             <InfoHint
-              learn_more_url="https://astermail.org/blog/what-ghost-aliases-are-and-how-they-work"
+              learn_more_url={marketing_url(
+                "/blog/what-ghost-aliases-are-and-how-they-work",
+              )}
               tip={t("settings.ghost_aliases_info")}
               title={t("settings.ghost_aliases_title")}
             />
@@ -455,7 +458,7 @@ export function GhostAliasesSection({
       <p className="mt-5 px-1.5 text-xs leading-relaxed text-txt-muted">
         {t("settings.ghost_aliases_policy_explanation")}{" "}
         <a
-          href="https://astermail.org/terms"
+          href={marketing_url("/terms")}
           target="_blank"
           rel="noopener noreferrer"
           className="text-brand underline underline-offset-2"
@@ -482,7 +485,9 @@ export function GhostAliasesSection({
       />
       <ConfirmationModal
         is_open={confirm_expire_info !== null}
-        learn_more_url="https://astermail.org/blog/what-ghost-aliases-are-and-how-they-work"
+        learn_more_url={marketing_url(
+          "/blog/what-ghost-aliases-are-and-how-they-work",
+        )}
         message={
           expiring_alias_address
             ? t("settings.ghost_alias_expire_confirm_message_named", {

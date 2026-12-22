@@ -242,13 +242,16 @@ function preload_of(opened: ThreadMessage, thread: ThreadMessage[]) {
 function render_hook(email_id: string): {
   root: Root;
   thread_ids: () => string[];
+  verdicts: () => (string | undefined)[];
 } {
   let latest: string[] = [];
+  const verdicts: (string | undefined)[] = [];
 
   function Harness() {
     const view = use_email_viewer({ email_id, on_dismiss: () => {} });
 
     latest = view.thread_messages.map((m) => m.id);
+    if (view.email) verdicts.push(view.email.sender_verification);
 
     return null;
   }
@@ -261,7 +264,7 @@ function render_hook(email_id: string): {
     root.render(createElement(Harness));
   });
 
-  return { root, thread_ids: () => latest };
+  return { root, thread_ids: () => latest, verdicts: () => verdicts };
 }
 
 async function flush(): Promise<void> {
@@ -317,6 +320,25 @@ describe("opening a preloaded message after a sibling arrived", () => {
     expect(
       invalidated.some((key) => key.includes("threads/thread-a/messages")),
     ).toBe(false);
+
+    act(() => rendered.root.unmount());
+  });
+
+  it("shows the preloaded signature result with the message", async () => {
+    server_thread.push(first);
+    const entry = preload_of(first, [first]);
+
+    preloaded_entry = {
+      ...entry,
+      email: { ...entry.email, sender_verification: "invalid" },
+    };
+    entry_is_fresh = true;
+
+    const rendered = render_hook("a1");
+
+    await flush();
+
+    expect(rendered.verdicts()[0]).toBe("invalid");
 
     act(() => rendered.root.unmount());
   });

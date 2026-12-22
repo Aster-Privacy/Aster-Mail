@@ -46,6 +46,7 @@ import {
   set_suspension_state,
   use_suspension_state,
 } from "@/lib/suspension_state";
+import { marketing_url } from "@/lib/site_hosts";
 
 const ExportModal = lazy(() =>
   import("@/components/settings/export_modal").then((m) => ({
@@ -54,8 +55,8 @@ const ExportModal = lazy(() =>
 );
 
 export { ACCOUNT_SUSPENDED_EVENT };
-const TERMS_URL = "https://astermail.org/terms";
-const APPEAL_URL = "https://astermail.org/appeal";
+const TERMS_URL = marketing_url("/terms");
+const APPEAL_URL = marketing_url("/appeal");
 const SUSPENSION_ENDPOINT = "/core/v1/account/suspension";
 
 interface SuspensionStatus {

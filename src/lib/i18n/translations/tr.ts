@@ -1091,6 +1091,8 @@ export const tr = {
       "Zamanlanmış e-postalar henüz ek içeremez. Şimdi gönderin veya zamanlamak için dosyaları kaldırın.",
     scheduled_connected_account:
       "Zamanlanmış gönderim bağlı hesaplar için kullanılamaz. Bu iletiyi şimdi gönderin ya da bir Aster adresi seçin.",
+    connected_account_no_protection:
+      "Bağlı hesaplar şifrelenmiş, parola korumalı veya süresi dolan e-postalar gönderemez. Bu iletiyi göndermek için bir Aster adresi seçin veya bu seçenekleri kapatın.",
     scheduled_no_expiry:
       "Zamanlanmış e-postalar henüz süre sonu kullanamaz. Şimdi gönder ya da zamanlamak için süre sonunu kaldır.",
     scheduled_too_far_ahead:
@@ -1874,6 +1876,8 @@ export const tr = {
       "Anahtarlarınızı yeniden yüklemek için oturumu kapatıp yeniden oturum açın. Mesaj hâlâ açılmazsa hello@astermail.org ile iletişime geçin.",
     files_protected_in_transit:
       "Bu dosyalar aktarım sırasında korunmuş ve şifrelenmiştir.",
+    file_unverified_desc:
+      "Aster, bu dosyanın içe aktarıldıktan sonra değişmediğini doğrulayamıyor.",
     files_outside_encrypted_label: "Şifreli mesajın dışında",
     files_outside_encrypted:
       "Bu dosyalar şifreli mesajın parçası değil. Yalnızca gönderene güveniyorsanız açın.",
@@ -9332,6 +9336,14 @@ export const tr = {
     block_remote_fonts_description:
       "E-postaların harici sunuculardan yazı tipi yüklemesini engelle",
     block_remote_css_label: "Uzak CSS'yi engelle",
+    trusted_image_domains_label: "Güvenilen görsel alan adları",
+    trusted_image_domains_description:
+      "Bu alan adlarından gelen doğrulanmış e-postalarda görseller otomatik olarak yüklenir.",
+    trusted_image_domains_empty:
+      "Güvendiğiniz alan adı yok. Eklemek için gizli görseller içeren bir e-posta açın.",
+    trusted_image_domains_full:
+      "En fazla {{max}} alan adına güvenebilirsiniz. Başka bir tane eklemek için Ayarlar'dan birini kaldırın.",
+    trusted_image_domains_remove: "{{domain}} alan adını kaldır",
     block_remote_css_description:
       "E-postaların harici sunuculardan stil sayfası yüklemesini engelle",
     strip_exif_on_compose_label: "Görüntü meta verilerini kaldır",
@@ -11639,6 +11651,7 @@ export const tr = {
     show_external_content: "İçeriği göster",
     trackers_blocked_count: "Engellenen izleyiciler: {{count}}",
     trackers_stay_blocked: "İçerik gösterildiğinde izleyiciler engelli kalır.",
+    always_load_images_from: "{{domain}} görsellerini her zaman yükle",
     image_loading_settings: "Görsel ayarları",
     image: "görsel",
     images: "görseller",
@@ -15125,6 +15138,8 @@ export const tr = {
       "izleme koruması, izleyici, izleme, casus piksel, gizlilik",
     images_section_title:
       "görseller, uzak görseller, resimler, görselleri yükle",
+    trusted_image_domains_label:
+      "güvenilen alan adları, görselleri her zaman yükle, izin verilen alan adları, görsel istisnaları",
     block_remote_images_label:
       "uzak görselleri engelle, uzak görseller, görselleri yükle, harici görseller, görselleri engelle",
     html_content_section_title:

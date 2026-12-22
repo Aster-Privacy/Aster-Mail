@@ -82,18 +82,25 @@ function use_sender_identity_kind(
 interface SenderIdentityMarkProps {
   message: NoticeMessage;
   className?: string;
+  show_mismatch?: boolean;
 }
 
 export function SenderIdentityMark({
   message,
   className = "",
+  show_mismatch = false,
 }: SenderIdentityMarkProps) {
   const { t } = use_i18n();
   const kind = use_sender_identity_kind(message);
 
-  if (kind !== "unverified") return null;
+  if (kind !== "unverified" && !(show_mismatch && kind === "mismatch")) {
+    return null;
+  }
 
-  const explanation = t("mail.sender_identity_unverified");
+  const explanation =
+    kind === "mismatch"
+      ? t("mail.sender_identity_mismatch")
+      : t("mail.sender_identity_unverified");
 
   return (
     <Popover>

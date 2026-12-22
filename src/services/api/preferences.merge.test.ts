@@ -554,3 +554,28 @@ describe("kept_unsubscribe_senders", () => {
     expect(bad.kept_unsubscribe_senders).toEqual([]);
   });
 });
+
+describe("trusted_image_domains", () => {
+  const with_domains = (trusted_image_domains: unknown) =>
+    ({ ...DEFAULT_PREFERENCES, trusted_image_domains }) as UserPreferences;
+
+  it("defaults to an empty list and repairs a malformed one", () => {
+    expect(DEFAULT_PREFERENCES.trusted_image_domains).toEqual([]);
+    expect(
+      build_merged_preferences(
+        { trusted_image_domains: "oops" },
+        DEFAULT_PREFERENCES,
+      ).trusted_image_domains,
+    ).toEqual([]);
+  });
+
+  it("doesn't bring back a domain removed on another device", () => {
+    const merged = reconcile_preferences(
+      with_domains(["a-shop.com", "b-shop.com"]),
+      with_domains(["a-shop.com", "b-shop.com", "c-shop.com"]),
+      with_domains(["b-shop.com"]),
+    );
+
+    expect(merged.trusted_image_domains).toEqual(["b-shop.com", "c-shop.com"]);
+  });
+});

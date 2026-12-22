@@ -47,6 +47,7 @@ import {
   open_pin_contact,
   read_sender_history,
 } from "./ratchet_identity_pin";
+import { is_settled, settled_value } from "./ratchet_pin_records";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import { is_address_identity_mode_enabled } from "./crypto_enforcement_policy";
 import { owner_pin_admits, owner_pin_keeps } from "./owner_pin_gate";
@@ -140,11 +141,11 @@ async function remember_identity(
 
       const history = await read_sender_history(slot);
 
-      if (history.state !== "found" && history.state !== "absent") {
+      if (!is_settled(history)) {
         return "refused";
       }
 
-      const remembered = history.state === "found" ? history.value : [];
+      const remembered = settled_value(history) ?? [];
 
       if (remembered.includes(identity_key)) return "present";
       if (!persist) return "stored";
@@ -355,11 +356,11 @@ async function resolve_continuity(
 
     const history = await read_sender_history(slot);
 
-    if (history.state !== "found" && history.state !== "absent") {
+    if (!is_settled(history)) {
       return "unreadable";
     }
 
-    const remembered = history.state === "found" ? history.value : [];
+    const remembered = settled_value(history) ?? [];
 
     if (pinned) {
       if (pinned.rotated) return "changed";
@@ -428,9 +429,9 @@ async function is_endorsed_by_known_key(
 
   const history = await read_sender_history(peer.slot);
 
-  if (history.state !== "found" && history.state !== "absent") return false;
+  if (!is_settled(history)) return false;
 
-  const remembered = history.state === "found" ? history.value : [];
+  const remembered = settled_value(history) ?? [];
 
   return endorsers.some((endorser) => remembered.includes(endorser));
 }
@@ -485,7 +486,7 @@ export async function accept_endorsed_sender_rotation(
       if (!adopted) return null;
 
       const history = await read_sender_history(slot);
-      const remembered = history.state === "found" ? history.value : [];
+      const remembered = settled_value(history) ?? [];
 
       if (!remembered.includes(sender_identity_key)) {
         await write_contact_entry(

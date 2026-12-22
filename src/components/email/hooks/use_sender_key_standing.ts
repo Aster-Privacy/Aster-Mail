@@ -20,6 +20,7 @@
 //
 import { useEffect, useState } from "react";
 
+import { ignore_error } from "@/lib/ignore_error";
 import { get_recipient_identity_status } from "@/services/crypto/recipient_identity_check";
 
 export type SenderKeyStanding = "checking" | "retired" | "current";
@@ -39,11 +40,15 @@ export function use_sender_key_standing(
     let cancelled = false;
 
     get_recipient_identity_status(email)
-      .then((status) => status === "retired")
-      .catch(() => false)
-      .then((retired) => {
-        if (!cancelled) set_checked({ email, retired });
-      });
+      .then((status) => {
+        if (!cancelled) set_checked({ email, retired: status === "retired" });
+      })
+      .catch((error) =>
+        ignore_error(
+          "components/email/hooks/use_sender_key_standing:check",
+          error,
+        ),
+      );
 
     return () => {
       cancelled = true;

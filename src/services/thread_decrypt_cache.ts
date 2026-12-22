@@ -520,7 +520,7 @@ export async function decrypt_thread_metadata_cached(
 
 export interface CachedReaction {
   emoji: string;
-  reactor_email: string;
+  reactor_email?: string;
 }
 
 const REACTION_CACHE_LIMIT = 256;

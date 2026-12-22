@@ -35,6 +35,7 @@ import {
   StepShell,
 } from "@/components/register/register_shared";
 import { PASSWORD_MIN_LENGTH, clamp_password } from "@/services/sanitize";
+import { marketing_url } from "@/lib/site_hosts";
 
 interface RegisterStepPasswordProps {
   reg: UseRegistrationReturn;
@@ -101,8 +102,8 @@ const RuleRow = ({ label, met }: RuleRowProps) => (
   </li>
 );
 
-const TERMS_URL = "https://astermail.org/terms";
-const PRIVACY_URL = "https://astermail.org/privacy";
+const TERMS_URL = marketing_url("/terms");
+const PRIVACY_URL = marketing_url("/privacy");
 
 export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
   const is_captcha_pending = !!TURNSTILE_SITE_KEY && !reg.captcha_token;

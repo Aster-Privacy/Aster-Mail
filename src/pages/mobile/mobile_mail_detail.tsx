@@ -45,6 +45,7 @@ import { use_mobile_mail_detail } from "./use_mobile_mail_detail";
 
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
 import { MobileHeader } from "@/components/mobile/mobile_header";
+import { displayed_header } from "@/components/email/shared/displayed_header";
 import { invite_sender_proof } from "@/components/email/shared/sender_identity_carry";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
 import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
@@ -76,6 +77,7 @@ import {
   use_phishing_reported,
 } from "@/components/email/viewer_shared/report_phishing";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
+import { use_trust_image_domain } from "@/hooks/use_image_domain_trust";
 import { has_sender_identity_doubt, is_spam_reportable } from "@/lib/utils";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 import { use_can_translate } from "@/components/email/translation_request_store";
@@ -106,6 +108,7 @@ function MobilePendingMessageRow() {
 }
 
 function MobileMailDetail() {
+  const trust_image_domain = use_trust_image_domain();
   const {
     detail,
     format_email_detail,
@@ -126,6 +129,8 @@ function MobileMailDetail() {
     set_view_source_message,
     pending_external_content_report,
     record_external_content_report,
+    offered_image_domains,
+    record_image_domain_offer,
     remote_content_grants,
     lockdown_active,
     show_toolbar_customizer,
@@ -286,6 +291,7 @@ function MobileMailDetail() {
   }
 
   const email = detail.email;
+  const header_email = displayed_header(email, detail.thread_messages);
   const starred = is_starred ?? email.is_starred;
   const pinned = is_pinned ?? email.is_pinned ?? false;
   const thread_count = display_messages.length + pending_thread_count;
@@ -355,7 +361,7 @@ function MobileMailDetail() {
             type="button"
             onClick={() => set_subject_expanded((prev) => !prev)}
           >
-            {email.subject || t("mail.no_subject")}
+            {header_email.subject || t("mail.no_subject")}
           </button>
           <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
             {thread_count}{" "}
@@ -422,12 +428,14 @@ function MobileMailDetail() {
                 expanded_ids.has(msg.id) &&
                 pending_external_content_report(msg.id) && (
                   <MobileExternalContentBanner
+                    image_domain={offered_image_domains.get(msg.id)}
                     on_load={
                       image_grant_allowed
                         ? () => handle_load_external_content(msg.id)
                         : undefined
                     }
                     on_open_settings={open_image_loading_settings}
+                    on_trust_image_domain={trust_image_domain}
                     report={pending_external_content_report(msg.id)!}
                     t={detail.t}
                   />
@@ -449,6 +457,7 @@ function MobileMailDetail() {
                 }
                 message={msg}
                 on_external_content_detected={record_external_content_report}
+                on_image_domain_offered={record_image_domain_offer}
                 on_forward={(m) => dispatch_compose(m, "forward")}
                 on_open_menu={(msg) => {
                   set_menu_source("message");

@@ -296,6 +296,26 @@ describe("ThreadMessageBlock translate menu", () => {
     expect(container!.textContent).toContain("mail.translation_translate");
   });
 
+  it("asks for the password again when the locked text changes", () => {
+    const locked = (payload: string): DecryptedThreadMessage => ({
+      ...received,
+      body: `${PGP_PASSWORD_PROTECTED_SENTINEL}${payload}`,
+      html_content: undefined,
+    });
+    const unlock_button = () =>
+      container!.querySelector<HTMLButtonElement>('[data-testid="unlock"]');
+
+    render_block(locked("e30="));
+    act(() => unlock_button()!.click());
+    expect(unlock_button()).toBe(null);
+
+    render_block({ ...locked("e30="), is_starred: true });
+    expect(unlock_button()).toBe(null);
+
+    render_block(locked("e31="));
+    expect(unlock_button()).not.toBe(null);
+  });
+
   it("does not offer translation while the source is shown", () => {
     render_block();
 

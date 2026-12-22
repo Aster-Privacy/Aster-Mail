@@ -90,6 +90,10 @@ import {
 import { locale_date_format, locale_time_format } from "@/utils/date_format";
 import { sanitize_kept_senders } from "@/utils/kept_unsubscribe_senders";
 import {
+  reconcile_trusted_image_domains,
+  sanitize_trusted_image_domains,
+} from "@/lib/trusted_image_domains";
+import {
   is_week_start_preference,
   type WeekStartPreference,
 } from "@/utils/week_start";
@@ -345,6 +349,7 @@ export interface UserPreferences {
   translate_never_languages: string[];
   muted_folder_tokens: string[];
   kept_unsubscribe_senders: string[];
+  trusted_image_domains: string[];
   muted_notification_categories: string[];
   inbox_page_size: number;
   iconic_sounds_enabled: boolean;
@@ -1198,6 +1203,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   translate_never_languages: [],
   muted_folder_tokens: [],
   kept_unsubscribe_senders: [],
+  trusted_image_domains: [],
   muted_notification_categories: [],
   inbox_page_size: DEFAULT_INBOX_PAGE_SIZE,
   iconic_sounds_enabled: false,
@@ -1450,6 +1456,9 @@ export function build_merged_preferences(
     : [];
   merged.kept_unsubscribe_senders = sanitize_kept_senders(
     merged.kept_unsubscribe_senders,
+  );
+  merged.trusted_image_domains = sanitize_trusted_image_domains(
+    merged.trusted_image_domains,
   );
   merged.muted_folder_tokens = Array.isArray(merged.muted_folder_tokens)
     ? merged.muted_folder_tokens.filter((c) => typeof c === "string")
@@ -1840,6 +1849,12 @@ export function reconcile_preferences(
       server.learned_category_senders,
     );
   }
+
+  reconciled.trusted_image_domains = reconcile_trusted_image_domains(
+    base.trusted_image_domains,
+    current.trusted_image_domains,
+    server.trusted_image_domains,
+  );
 
   return reconciled;
 }

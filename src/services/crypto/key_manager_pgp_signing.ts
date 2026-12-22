@@ -30,6 +30,9 @@ import { array_to_base64, base64_to_array } from "./key_manager_core";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 
+const ALLOWED_SIGNATURE_TYPES = [0, 1];
+const ALLOWED_HASH_ALGORITHMS = [8, 9, 10, 12, 14];
+
 export async function verify_prekey_signature(
   prekey_public: string,
   signature: string,
@@ -83,10 +86,18 @@ export async function verify_prekey_signature_time(
         const packet = (await entry.signature).packets[0];
         const created = packet?.created?.getTime() ?? 0;
 
-        if (!Number.isFinite(created) || created <= 0 || created > now.getTime()) {
+        if (
+          !Number.isFinite(created) ||
+          created <= 0 ||
+          created > now.getTime()
+        ) {
           return null;
         }
-        if (packet.isExpired(now) || ![0, 1].includes(Number(packet.signatureType)) || ![8, 9, 10, 12, 14].includes(Number(packet.hashAlgorithm))) {
+        if (
+          packet.isExpired(now) ||
+          !ALLOWED_SIGNATURE_TYPES.includes(Number(packet.signatureType)) ||
+          !ALLOWED_HASH_ALGORITHMS.includes(Number(packet.hashAlgorithm))
+        ) {
           return null;
         }
         signed_at = Math.max(signed_at, created);
@@ -103,38 +114,6 @@ export async function verify_prekey_signature_time(
   } catch {
     return null;
   }
-}
-
-export async function verify_key_binding(
-  identity_public_key: string,
-  signed_prekey_public: string,
-  prekey_signature: string,
-): Promise<{
-  valid: boolean;
-  identity_fingerprint: string;
-  prekey_fingerprint: string;
-}> {
-  const openpgp = await load_openpgp();
-
-  const identity_key = await openpgp.readKey({
-    armoredKey: identity_public_key,
-  });
-  const identity_fingerprint = identity_key.getFingerprint();
-
-  const prekey = await openpgp.readKey({ armoredKey: signed_prekey_public });
-  const prekey_fingerprint = prekey.getFingerprint();
-
-  const signature_valid = await verify_prekey_signature(
-    signed_prekey_public,
-    prekey_signature,
-    identity_public_key,
-  );
-
-  return {
-    valid: signature_valid,
-    identity_fingerprint,
-    prekey_fingerprint,
-  };
 }
 
 const PGP_CLEARTEXT_HEADER = "-----BEGIN PGP SIGNED MESSAGE-----";
@@ -168,9 +147,9 @@ export async function sign_cleartext(
   const openpgp = await load_openpgp();
 
   const identity_key = await decrypt_private_key_for_session(
-  await openpgp.readPrivateKey({ armoredKey: identity_secret_key }),
-  passphrase,
-);
+    await openpgp.readPrivateKey({ armoredKey: identity_secret_key }),
+    passphrase,
+  );
   const message = await openpgp.createCleartextMessage({ text });
   const signed = await openpgp.sign({
     message,

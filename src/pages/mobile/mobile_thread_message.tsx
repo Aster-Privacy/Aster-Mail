@@ -89,6 +89,7 @@ import {
   trusted_sender_name,
   use_sender_trust,
 } from "@/hooks/use_sender_trust";
+import { use_image_domain_trust } from "@/hooks/use_image_domain_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { use_preferences } from "@/contexts/preferences_context";
 import {
@@ -180,6 +181,7 @@ function MobileThreadMessageContent({
   on_forward,
   on_open_menu,
   on_external_content_detected,
+  on_image_domain_offered,
   format_detail,
   t,
   force_dark_mode,
@@ -189,6 +191,7 @@ function MobileThreadMessageContent({
   is_expanded: boolean;
   is_own_message: boolean;
   load_remote_content: boolean;
+  on_image_domain_offered?: (domain: string | null, message_id: string) => void;
   on_toggle: () => void;
   on_reply: (msg: DecryptedThreadMessage) => void;
   on_forward: (msg: DecryptedThreadMessage) => void;
@@ -223,15 +226,19 @@ function MobileThreadMessageContent({
     };
   }, [auth?.current_account_id]);
 
-  const [password_unlocked_body, set_password_unlocked_body] = useState<
-    string | null
-  >(null);
+  const [password_unlock, set_password_unlock] = useState<{
+    id: string;
+    body: string;
+    text: string;
+  } | null>(null);
+  const password_unlocked_body =
+    password_unlock?.id === message.id && password_unlock.body === message.body
+      ? password_unlock.text
+      : null;
+  const set_password_unlocked_body = (text: string) =>
+    set_password_unlock({ id: message.id, body: message.body, text });
   const password_protected =
     is_password_protected_body(message.body) && password_unlocked_body === null;
-
-  useEffect(() => {
-    set_password_unlocked_body(null);
-  }, [message.id]);
 
   const clean_body = useMemo(() => {
     if (password_unlocked_body !== null) {
@@ -379,6 +386,17 @@ function MobileThreadMessageContent({
     !password_protected &&
     !is_ratchet_undecryptable;
 
+  const { offered_domain, loads_images } = use_image_domain_trust(
+    message,
+    sender_trust,
+    lockdown_active,
+    is_body_visible,
+  );
+
+  useEffect(() => {
+    on_image_domain_offered?.(offered_domain, message.id);
+  }, [offered_domain, message.id, on_image_domain_offered]);
+
   const sanitize_job = useMemo((): SanitizeJob => {
     const fallback_content = (): SanitizeResult => ({
       html: readable_fallback_html(clean_body, message.body),
@@ -430,7 +448,10 @@ function MobileThreadMessageContent({
               }
             : is_system
               ? undefined
-              : resolve_remote_content_preferences(preferences),
+              : {
+                  ...resolve_remote_content_preferences(preferences),
+                  ...(loads_images && { block_remote_images: false }),
+                },
         });
 
       return {
@@ -457,6 +478,7 @@ function MobileThreadMessageContent({
     is_system,
     preferences,
     lockdown_active,
+    loads_images,
   ]);
 
   const [deferred_content, set_deferred_content] = useState<{
@@ -509,6 +531,9 @@ function MobileThreadMessageContent({
 
   const translation_enabled = preferences.translate_incoming !== "off";
 
+  const [found_unverified_ids, set_found_unverified_ids] = useState<
+    ReadonlySet<string>
+  >(() => new Set());
   const [downloading_attachment_id, set_downloading_attachment_id] = useState<
     string | null
   >(null);
@@ -522,8 +547,11 @@ function MobileThreadMessageContent({
   );
 
   use_attachment_keys_version(message.id);
+  const is_unverified_row = (att: (typeof attachments)[number]): boolean =>
+    !!att.is_unverified || found_unverified_ids.has(att.id);
   const stored_files_encryption =
-    attachments.length > 0 && !attachments.some((att) => att.data)
+    attachments.length > 0 &&
+    !attachments.some((att) => att.data || is_unverified_row(att))
       ? stored_attachment_encryption({
           mail_item_id: message.id,
           is_external: message.is_external,
@@ -595,7 +623,7 @@ function MobileThreadMessageContent({
   useEffect(() => {
     if (
       is_expanded &&
-      sanitize_result.external_content.blocked_count > 0 &&
+      (loads_images || sanitize_result.external_content.blocked_count > 0) &&
       on_external_content_detected
     ) {
       on_external_content_detected(
@@ -605,6 +633,7 @@ function MobileThreadMessageContent({
     }
   }, [
     is_expanded,
+    loads_images,
     message.id,
     sanitize_result.external_content,
     on_external_content_detected,
@@ -645,14 +674,17 @@ function MobileThreadMessageContent({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span
-                className={`flex-1 truncate text-[14px] ${
-                  message.is_read
-                    ? "text-[var(--text-secondary)]"
-                    : "font-semibold text-[var(--text-primary)]"
-                }`}
-              >
-                {show_sender_name}
+              <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                <span
+                  className={`truncate text-[14px] ${
+                    message.is_read
+                      ? "text-[var(--text-secondary)]"
+                      : "font-semibold text-[var(--text-primary)]"
+                  }`}
+                >
+                  {show_sender_name}
+                </span>
+                <SenderIdentityMark show_mismatch message={message} />
               </span>
               <span className="shrink-0 text-[11px] tabular-nums text-[var(--text-muted)]">
                 {format_safe_date(message.timestamp, format_detail)}
@@ -875,6 +907,7 @@ function MobileThreadMessageContent({
               content_type={att.content_type}
               filename={att.filename}
               is_downloading={downloading_attachment_id === att.id}
+              is_unverified={is_unverified_row(att)}
               on_download={async () => {
                 if (downloading_attachment_id) return;
                 if (att.data) {
@@ -889,7 +922,15 @@ function MobileThreadMessageContent({
                 set_downloading_attachment_id(att.id);
 
                 try {
-                  await download_attachment_by_id(att.id, message.id);
+                  const downloaded = await download_attachment_by_id(
+                    att.id,
+                    message.id,
+                  );
+
+                  if (downloaded?.is_unverified && !is_unverified_row(att)) {
+                    set_found_unverified_ids((ids) => new Set(ids).add(att.id));
+                    show_toast(t("common.file_unverified_desc"), "info");
+                  }
                   note_attachment_opened(user_id, att.id);
                 } catch (error) {
                   if (is_locked_attachment_error(error)) {

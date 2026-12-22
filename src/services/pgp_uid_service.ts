@@ -38,7 +38,10 @@ import {
   session_password_needed,
   with_session_password,
 } from "@/services/crypto/session_password_access";
-import { get_current_account } from "@/services/account_manager";
+import {
+  capture_publish_owner,
+  publish_owner_is_current,
+} from "@/services/crypto/publish_owner";
 import { ignore_error } from "@/lib/ignore_error";
 import { identity_addresses_for } from "@/utils/address_dots";
 
@@ -272,19 +275,27 @@ function with_legacy_identity_key(
   };
 }
 
-export async function republish_renewed_identity_key(): Promise<boolean> {
+export async function republish_renewed_identity_key(
+  owner_user_id: string | null = capture_publish_owner(),
+): Promise<boolean> {
+  if (!owner_user_id) return false;
   if (!get_raw_passphrase_from_memory() && session_password_needed()) {
     const deferred = await with_session_password(
-      () => republish_renewed_identity_key(),
+      () => republish_renewed_identity_key(owner_user_id),
       { interactive: false, defer_key: "identity_key_renewal" },
     );
 
     return deferred ?? false;
   }
 
-  if ((await run_identity_republish(renew_identity_key_expiry, true)) === "failed") {
-    return false;
-  }
+  const result = await run_identity_republish(
+    renew_identity_key_expiry,
+    true,
+    owner_user_id,
+  );
+
+  if (result === "failed") return false;
+  if (capture_publish_owner() !== owner_user_id) return false;
 
   const identity_key = get_vault_from_memory()?.identity_key;
 
@@ -308,11 +319,13 @@ let uid_update_in_flight: {
 export async function republish_identity_with_new_address(
   new_address: string,
   display_name: string,
+  owner_user_id: string | null = capture_publish_owner(),
 ): Promise<boolean> {
   const result = await shared_identity_republish(
     [{ email: new_address, name: display_name }],
     "first",
     true,
+    owner_user_id,
   );
 
   return result !== "failed";
@@ -337,6 +350,7 @@ export async function ensure_published_key_has_account_addresses(
   published_armored: string,
   email: string,
   display_name: string,
+  owner_user_id: string | null = capture_publish_owner(),
 ): Promise<IdentityAddressResult> {
   if (!email.includes("@")) return "unchanged";
 
@@ -351,6 +365,7 @@ export async function ensure_published_key_has_account_addresses(
   );
 
   if (missing.length === 0) return "unchanged";
+  if (capture_publish_owner() !== owner_user_id) return "failed";
 
   const vault = get_vault_from_memory();
 
@@ -369,8 +384,7 @@ export async function ensure_published_key_has_account_addresses(
     return "unchanged";
   }
 
-  const account = await get_current_account();
-  const marker = `${account?.user?.id ?? ""}|${fingerprint}|${email.toLowerCase()}`;
+  const marker = `${owner_user_id ?? ""}|${fingerprint}|${email.toLowerCase()}`;
 
   if (attempted_address_heals.has(marker)) return "unchanged";
 
@@ -382,37 +396,58 @@ export async function ensure_published_key_has_account_addresses(
     (entry) => entry.email.toLowerCase() === wanted[0].toLowerCase(),
   );
 
-  return shared_identity_republish(
+  const result = await shared_identity_republish(
     wanted.map((address) => ({ email: address, name })),
     display_missing ? "first" : "last",
     true,
+    owner_user_id,
   );
+
+  if (result === "failed" && !(await publish_owner_is_current(owner_user_id))) {
+    attempted_address_heals.delete(marker);
+  }
+
+  return result;
 }
 
 export async function ensure_identity_key_addresses(
   addresses: IdentityAddress[],
   force_republish = false,
+  owner_user_id: string | null = capture_publish_owner(),
 ): Promise<IdentityAddressResult> {
-  return shared_identity_republish(addresses, "last", force_republish);
+  return shared_identity_republish(
+    addresses,
+    "last",
+    force_republish,
+    owner_user_id,
+  );
 }
 
 async function shared_identity_republish(
   addresses: IdentityAddress[],
   placement: "first" | "last",
   always_republish: boolean,
+  owner_user_id: string | null,
 ): Promise<IdentityAddressResult> {
-  const account = await get_current_account();
+  if (!owner_user_id) return "failed";
+
   const emails = addresses
     .map((address) => address.email.trim().toLowerCase())
     .sort()
     .join(",");
-  const key = `${account?.user?.id ?? ""}|${placement}|${always_republish}|${emails}`;
+  const key = `${owner_user_id}|${placement}|${always_republish}|${emails}`;
 
   if (uid_update_in_flight?.key === key) return uid_update_in_flight.run;
 
   if (!get_raw_passphrase_from_memory() && session_password_needed()) {
     const deferred = await with_session_password(
-      () => shared_identity_republish(addresses, placement, always_republish),
+      () =>
+        shared_identity_republish(
+          addresses,
+          placement,
+          always_republish,
+          owner_user_id,
+        ),
       { interactive: false, defer_key: `identity_republish:${key}` },
     );
 
@@ -423,6 +458,7 @@ async function shared_identity_republish(
     (vault, passphrase) =>
       add_addresses_to_identity_key(vault, passphrase, addresses, placement),
     always_republish,
+    owner_user_id,
   );
 
   uid_update_in_flight = { key, run };
@@ -440,14 +476,18 @@ async function run_identity_republish(
     passphrase: string,
   ) => Promise<EncryptedVault | null>,
   always_republish: boolean,
+  owner_user_id: string,
 ): Promise<IdentityAddressResult> {
   try {
     return await with_vault_write_lock(async () => {
+      if (!(await publish_owner_is_current(owner_user_id))) return "failed";
+
       const { sync_vault_with_server } =
         await import("@/services/crypto/ensure_ratchet_keys");
       const freshness = await sync_vault_with_server();
 
       if (freshness.status === "unverified") return "failed";
+      if (!(await publish_owner_is_current(owner_user_id))) return "failed";
 
       const current_vault =
         freshness.status === "adopted"
@@ -477,14 +517,15 @@ async function run_identity_republish(
           passphrase,
         );
 
-        const current_account = await get_current_account();
+        if (!(await publish_owner_is_current(owner_user_id))) return "failed";
+
         const vault_saved = await update_vault(
           encrypted_vault,
           vault_nonce,
           next_vault.data_kek
             ? MASTER_KEY_VAULT_FORMAT
             : next_vault.vault_format,
-          current_account?.user?.id,
+          owner_user_id,
           true,
           next_vault,
           current_vault,
@@ -507,6 +548,8 @@ async function run_identity_republish(
         },
         passphrase,
       );
+
+      if (!(await publish_owner_is_current(owner_user_id))) return "failed";
 
       const published = await republish_pgp_key(
         pgp_key_data as unknown as Record<string, unknown>,

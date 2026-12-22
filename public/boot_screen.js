@@ -401,7 +401,24 @@
     lockup.parentNode.replaceChild(domains, lockup);
   }
 
+  function apply_site_links() {
+    if (!/(^|\.)aster\.me$/i.test(location.hostname)) return;
+
+    var links = loader.querySelectorAll('a[href^="https://astermail.org/"]');
+    var i;
+
+    for (i = 0; i < links.length; i++) {
+      links[i].setAttribute(
+        "href",
+        links[i]
+          .getAttribute("href")
+          .replace("https://astermail.org/", "https://aster.me/"),
+      );
+    }
+  }
+
   apply_strings(pick_language());
+  apply_site_links();
   show_product_lockup();
 
   if (

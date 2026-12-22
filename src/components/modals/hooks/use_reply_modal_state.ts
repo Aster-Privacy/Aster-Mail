@@ -125,8 +125,8 @@ import { use_my_badge_prefs } from "@/stores/my_badge_prefs_store";
 import {
   attachments_to_draft_data,
   build_badge_html,
-  draft_data_to_attachments,
 } from "@/components/compose/compose_draft_helpers";
+import { restore_draft_attachments } from "@/components/compose/restore_draft_attachments";
 import { drop_blanks_before_newline } from "@/lib/address_scans";
 import { ignore_error } from "@/lib/ignore_error";
 import {
@@ -822,6 +822,14 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
   existing_draft_ref.current = existing_draft;
 
+  const strip_photos_ref = useRef(true);
+
+  strip_photos_ref.current = preferences.strip_exif_on_compose;
+
+  const translate_ref = useRef(t);
+
+  translate_ref.current = t;
+
   useEffect(() => {
     content_initialized_ref.current = false;
     body_edited_ref.current = false;
@@ -842,11 +850,21 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     send_lock_started_at_ref.current = 0;
     set_is_sending(false);
     set_error_message(null);
-    set_attachments(
-      matching_draft?.content.attachments
-        ? draft_data_to_attachments(matching_draft.content.attachments)
-        : [],
+    const restored_files = restore_draft_attachments(
+      matching_draft?.content.attachments ?? [],
+      strip_photos_ref.current,
     );
+
+    set_attachments(restored_files.attachments);
+    if (restored_files.unstripped.length > 0) {
+      show_toast(
+        translate_ref.current("common.metadata_not_removed", {
+          names: restored_files.unstripped.join(", "),
+        }),
+        "warning",
+        5000,
+      );
+    }
     set_attachment_error(null);
     set_show_quoted(false);
     set_include_quoted(reply_includes_quoted_by_default());

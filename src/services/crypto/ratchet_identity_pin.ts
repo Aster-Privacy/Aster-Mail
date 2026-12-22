@@ -41,6 +41,7 @@ import {
 import {
   create_contact_entry,
   delete_contact_entry,
+  is_shared_unreadable,
   mark_contact_reviewed,
   open_contact,
   open_contact_as,
@@ -1139,7 +1140,9 @@ export async function read_recipient_pins(
       health: worst_health([identity, owner, history]),
       identity_fingerprint: settled_value(identity)?.fingerprint ?? null,
       owner_fingerprint: settled_value(owner)?.fingerprint ?? null,
-      flagged: is_flag_raised(flag),
+      flagged:
+        is_flag_raised(flag) ||
+        (flag.state === "unreadable" && !is_shared_unreadable(flag)),
       change: settled_value(change),
       retired: retired_fingerprints(
         settled_value(identity),
@@ -1185,8 +1188,11 @@ export async function trust_recipient_keys(
       known && settled_value(known)?.pq_signed_seen,
     );
     const x3dh_seen = known ? settled_value(known)?.x3dh_seen : undefined;
+    const replaces_shared = confirmed_by_user && fingerprint !== null;
     const refusal = trust_refusal(
-      [known, change],
+      [known, change].filter(
+        (read) => !replaces_shared || !is_shared_unreadable(read),
+      ),
       [
         [known_pin, fingerprint],
         [owner_pin, owner_fingerprint],
@@ -1244,6 +1250,7 @@ export async function trust_recipient_keys(
         pinned_at: Date.now(),
         ...hosted_field(slot),
         saved_late: false,
+        ...confirmed_field(confirmed_by_user),
         ...replaced_pin_field(owner_pin, owner_fingerprint),
       } satisfies StoredOwnerKeyPin);
     } else if (!owner || worst_health([owner]) !== "settled") {
@@ -1264,7 +1271,9 @@ export async function trust_recipient_keys(
       await confirm_first_contact_in_lock(slot, kem_identity_key);
     }
 
-    await delete_contact_entry(IDENTITY_CHANGE_PREFIX, slot);
+    if (kem_identity_key) {
+      await delete_contact_entry(IDENTITY_CHANGE_PREFIX, slot);
+    }
     await delete_contact_entry(IDENTITY_UNTRUSTED_PREFIX, slot);
     await mark_contact_reviewed(slot);
 
@@ -1486,11 +1495,14 @@ export async function acknowledge_identity_change(
     const loaded = await load_identity_change(slot).catch(() => null);
     const change = loaded && settled_value(loaded);
     const read = await load_identity_pin(slot).catch(() => null);
-    const pinned = read?.state === "found" ? read.value.fingerprint : null;
+
+    if (!read || !is_settled(read)) return false;
+
+    const pinned = settled_value(read)?.fingerprint ?? null;
 
     if (shown !== undefined && pinned !== shown) return false;
     if (
-      read?.state === "found" &&
+      read.state === "found" &&
       !read.conflict &&
       (read.value.rotated || change)
     ) {

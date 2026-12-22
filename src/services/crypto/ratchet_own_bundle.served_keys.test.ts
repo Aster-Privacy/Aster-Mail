@@ -42,6 +42,7 @@ vi.mock("@/services/send_private_bcc", () => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_owner_id: () => "acct-1",
   get_derived_encryption_key: () => new Uint8Array(32).fill(7),
   get_vault_from_memory: () => h.memory,
 }));

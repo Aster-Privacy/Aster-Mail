@@ -1114,6 +1114,8 @@ export const pl = {
       "Zaplanowane wiadomości nie mogą jeszcze zawierać załączników. Wyślij teraz lub usuń pliki, aby zaplanować.",
     scheduled_connected_account:
       "Wysyłanie zaplanowane nie jest dostępne dla połączonych kont. Wyślij tę wiadomość teraz albo wybierz adres Aster.",
+    connected_account_no_protection:
+      "Z połączonych kont nie można wysyłać wiadomości zaszyfrowanych, chronionych hasłem ani wygasających. Aby wysłać tę wiadomość, wybierz adres Aster lub wyłącz te opcje.",
     scheduled_no_expiry:
       "Zaplanowane wiadomości nie obsługują jeszcze wygasania. Wyślij teraz albo usuń wygasanie, aby zaplanować wiadomość.",
     scheduled_too_far_ahead:
@@ -1602,6 +1604,8 @@ export const pl = {
     files_end_to_end_encrypted: "Te pliki są szyfrowane end-to-end.",
     files_protected_in_transit:
       "Te pliki były chronione i szyfrowane podczas przesyłania.",
+    file_unverified_desc:
+      "Aster nie może potwierdzić, że ten plik nie zmienił się od czasu importu.",
     files_outside_encrypted_label: "Poza zaszyfrowaną wiadomością",
     files_outside_encrypted:
       "Te pliki nie są częścią zaszyfrowanej wiadomości. Otwieraj je tylko wtedy, gdy ufasz nadawcy.",
@@ -9609,6 +9613,14 @@ export const pl = {
     block_remote_fonts_description:
       "Zapobiegaj ładowaniu przez wiadomości e-mail czcionek z zewnętrznych serwerów",
     block_remote_css_label: "Blokuj zdalne CSS",
+    trusted_image_domains_label: "Zaufane domeny obrazów",
+    trusted_image_domains_description:
+      "Obrazy ładują się automatycznie w zweryfikowanych wiadomościach z tych domen.",
+    trusted_image_domains_empty:
+      "Nie masz zaufanych domen. Aby dodać domenę, otwórz wiadomość z ukrytymi obrazami.",
+    trusted_image_domains_full:
+      "Liczba zaufanych domen jest ograniczona do {{max}}. Aby dodać kolejną, usuń jedną w ustawieniach.",
+    trusted_image_domains_remove: "Usuń {{domain}}",
     block_remote_css_description:
       "Zapobiegaj ładowaniu przez wiadomości e-mail arkuszy stylów z zewnętrznych serwerów",
     strip_exif_on_compose_label: "Usuń metadane obrazów",
@@ -12021,6 +12033,7 @@ export const pl = {
     trackers_blocked_count: "Zablokowane elementy śledzące: {{count}}",
     trackers_stay_blocked:
       "Elementy śledzące pozostają zablokowane po wyświetleniu zawartości.",
+    always_load_images_from: "Zawsze ładuj obrazy z {{domain}}",
     image_loading_settings: "Ustawienia obrazów",
     image: "obraz",
     images: "obrazy",
@@ -15524,6 +15537,8 @@ export const pl = {
     tracking_protection_title:
       "tracker, śledzenie, piksel szpiegujący, prywatność, ochrona przed śledzeniem",
     images_section_title: "obrazy, zdalne obrazy, zdjęcia, ładuj obrazy",
+    trusted_image_domains_label:
+      "zaufane domeny, zawsze ładuj obrazy, dozwolone domeny, wyjątki dla obrazów",
     block_remote_images_label:
       "zdalne obrazy, ładuj obrazy, zewnętrzne obrazy, blokuj obrazy",
     html_content_section_title: "html, bogata treść, style, czcionki",

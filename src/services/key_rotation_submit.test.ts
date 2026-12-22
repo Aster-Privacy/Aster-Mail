@@ -28,6 +28,11 @@ const mocks = vi.hoisted(() => ({
   encrypt_vault: vi.fn(),
 }));
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "user-1",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("@/services/crypto/vault_cas_write", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/vault_cas_write")
@@ -239,5 +244,42 @@ describe("submit_identity_rotation", () => {
     expect(
       "expected_vault_sha256" in mocks.rotate_identity_key.mock.calls[0][0],
     ).toBe(false);
+  });
+
+  it("refuses to replace a vault newer than the one it was built from", async () => {
+    mocks.fetch_latest_vault.mockResolvedValue(snapshot("bmV3ZXItdmF1bHQ="));
+
+    const result = await submit_identity_rotation(
+      FIELDS,
+      NEW_VAULT,
+      "pw",
+      "YmFzZS12YXVsdA==",
+    );
+
+    expect(result).toEqual({
+      ok: false,
+      error: "vault_changed",
+      error_code: "VAULT_CHANGED",
+    });
+    expect(mocks.encrypt_vault).not.toHaveBeenCalled();
+    expect(mocks.rotate_identity_key).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the stored vault is the base", "YmFzZS12YXVsdA=="],
+    ["the server reports no hash", null],
+  ])("posts when %s", async (_name, stored_hash) => {
+    mocks.fetch_latest_vault.mockResolvedValue(snapshot(stored_hash));
+    mocks.rotate_identity_key.mockResolvedValue(SUCCESS);
+
+    const result = await submit_identity_rotation(
+      FIELDS,
+      NEW_VAULT,
+      "pw",
+      "YmFzZS12YXVsdA==",
+    );
+
+    expect(result.ok).toBe(true);
+    expect(mocks.rotate_identity_key).toHaveBeenCalledTimes(1);
   });
 });

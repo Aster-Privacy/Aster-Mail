@@ -133,7 +133,7 @@ export function SettingsRow({
       )}
       <span className="min-w-0 flex-1">
         <span
-          className={`block text-[15px] ${destructive ? "text-[var(--color-danger,#ef4444)]" : "text-[var(--text-primary)]"}`}
+          className={`block break-words text-[15px] ${destructive ? "text-[var(--color-danger,#ef4444)]" : "text-[var(--text-primary)]"}`}
           id={label_id}
         >
           {label}

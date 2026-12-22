@@ -68,7 +68,6 @@ vi.mock("@/services/crypto/ratchet_manager", async (importOriginal) => {
         },
       }),
     ),
-    recipient_supports_post_quantum: vi.fn(async () => h.supports_pq),
     recipient_post_quantum_status: vi.fn(async () =>
       h.supports_pq ? "supported" : "unsupported",
     ),

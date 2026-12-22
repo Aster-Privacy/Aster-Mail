@@ -33,6 +33,7 @@ import {
   extract_subject_bundle,
   unwrap_bundle_html,
   is_ratchet_envelope,
+  is_decrypted_ratchet_body,
   is_password_protected_body,
   is_ratchet_end_to_end_body,
   is_ratchet_verified_body,
@@ -42,6 +43,7 @@ import { detect_unsubscribe_info } from "@/utils/unsubscribe_detector";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import { build_body_preview } from "@/utils/preview_text";
 import { ignore_error } from "@/lib/ignore_error";
+import { received_reactions } from "@/services/received_reactions";
 import {
   has_sealed_details,
   sealed_html_source,
@@ -202,7 +204,10 @@ async function resolve_envelope_body(
     message_id,
   );
 
-  resolved_html = sealed_html_source(resolved_html, ratchet_verified);
+  resolved_html = sealed_html_source(
+    resolved_html,
+    is_decrypted_ratchet_body(resolved_text, body_text),
+  );
   body_text = pgp_body_source(body_text, resolved_html, resolved_text);
   const pre_pgp_text = body_text;
 
@@ -406,7 +411,7 @@ export function build_single_thread_message(
     sender_verification: envelope.sender_verification,
     message_group_id: item.message_group_id,
     routing_token: item.routing_token,
-    reactions: item.reactions,
+    reactions: received_reactions(item.reactions),
     spf_result: item.spf_result,
     dkim_result: item.dkim_result,
     dmarc_result: item.dmarc_result,

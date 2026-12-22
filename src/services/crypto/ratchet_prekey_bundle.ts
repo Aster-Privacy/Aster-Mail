@@ -258,10 +258,6 @@ function schedule_deferred_publish(): void {
   armed = true;
 }
 
-export function has_deferred_prekey_publish(): boolean {
-  return deferred_publish_unsubscribe !== null;
-}
-
 export async function upload_prekey_bundle_result(
   vault: EncryptedVault,
   owner_user_id: string | null = capture_publish_owner(),
@@ -272,31 +268,30 @@ export async function upload_prekey_bundle_result(
 
   if (!identity_public || !signed_prekey_public) return { ok: false };
 
-  const passphrase = get_passphrase_from_memory();
-  let signature: string;
-  let account_fields: Record<string, string> = {};
+  if (!vault.identity_key) return { ok: false, code: "unsigned_refused" };
 
-  if (vault.identity_key && !passphrase) {
+  const passphrase = get_passphrase_from_memory();
+
+  if (!passphrase) {
     schedule_deferred_publish();
 
     return { ok: false, code: "deferred" };
   }
 
-  if (vault.identity_key && passphrase) {
-    await load_openpgp();
+  let signature: string;
+  let account_fields: Record<string, string>;
 
-    try {
-      ({ signature, account_fields } = await sign_prekey_bundle_upload(
-        vault,
-        passphrase,
-        identity_public,
-        signed_prekey_public,
-      ));
-    } catch {
-      return { ok: false, code: "signing_failed" };
-    }
-  } else {
-    return { ok: false, code: "unsigned_refused" };
+  await load_openpgp();
+
+  try {
+    ({ signature, account_fields } = await sign_prekey_bundle_upload(
+      vault,
+      passphrase,
+      identity_public,
+      signed_prekey_public,
+    ));
+  } catch {
+    return { ok: false, code: "signing_failed" };
   }
 
   if (

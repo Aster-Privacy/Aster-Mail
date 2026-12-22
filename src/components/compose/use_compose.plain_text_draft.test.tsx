@@ -32,6 +32,7 @@ const mocks = vi.hoisted(() => ({
     low_network_mode: false,
   } as Record<string, unknown>,
   save_draft: vi.fn(),
+  delete_draft: vi.fn(),
   queued_email_id: null as string | null,
 }));
 
@@ -90,7 +91,7 @@ vi.mock("@/services/crypto/encrypted_drafts", () => ({
     clear_context: vi.fn(),
     get_context: () => null,
     await_pending_save: async () => {},
-    delete_draft: async () => {},
+    delete_draft: mocks.delete_draft,
     save_draft: mocks.save_draft,
   },
 }));
@@ -136,15 +137,18 @@ let editor_el: HTMLDivElement | null = null;
 function Probe({
   edit_draft,
   restore_undo_in_place,
+  init_trigger,
 }: {
   edit_draft: EditDraftData | null;
   restore_undo_in_place?: boolean;
+  init_trigger?: unknown;
 }) {
   hook = use_compose({
     on_close: () => {},
     edit_draft,
     session_storage_key: "compose-plain-draft",
     restore_undo_in_place,
+    init_trigger,
   });
 
   return (
@@ -194,6 +198,8 @@ beforeEach(() => {
   vi.useFakeTimers();
   mocks.save_draft.mockReset();
   mocks.save_draft.mockResolvedValue({ success: true, id: "draft-1" });
+  mocks.delete_draft.mockReset();
+  mocks.delete_draft.mockResolvedValue(true);
   mocks.queued_email_id = null;
   mocks.preferences.compose_mode = "rich_text";
   editor_el = null;
@@ -264,6 +270,123 @@ describe("reopening a draft in the compose window", () => {
       message: "Hello",
       is_plain_text: true,
     });
+  });
+
+  it("keeps a saved rich hyperlink draft in rich mode when plain text is the default", async () => {
+    mocks.preferences.compose_mode = "plain_text";
+    await open(
+      saved_draft({
+        is_plain_text: undefined,
+        message: '<a href="https://example.com">Example</a>',
+      }),
+    );
+
+    expect(hook.is_plain_text_mode).toBe(false);
+    expect(hook.message).toContain('<a href="https://example.com"');
+
+    await act(async () => hook.handle_close());
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(mocks.delete_draft).not.toHaveBeenCalled();
+    expect(mocks.save_draft).toHaveBeenCalled();
+    const data = mocks.save_draft.mock.calls.at(-1)?.[1];
+
+    expect(data.is_plain_text).toBeUndefined();
+    expect(data.message).toContain('<a href="https://example.com"');
+  });
+
+  it("keeps an image-only saved rich draft when plain text is the default", async () => {
+    mocks.preferences.compose_mode = "plain_text";
+    await open(
+      saved_draft({
+        to_recipients: [],
+        subject: "",
+        is_plain_text: false,
+        message: '<img src="data:image/png;base64,AAAA" alt="pic">',
+      }),
+    );
+
+    expect(hook.is_plain_text_mode).toBe(false);
+    expect(hook.message).toContain("<img");
+
+    await act(async () => hook.handle_close());
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(mocks.delete_draft).not.toHaveBeenCalled();
+    expect(mocks.save_draft).toHaveBeenCalled();
+    const data = mocks.save_draft.mock.calls.at(-1)?.[1];
+
+    expect(data.is_plain_text).toBeUndefined();
+    expect(data.message).toContain("<img");
+  });
+
+  it("still opens a saved plain text draft in plain mode when plain text is the default", async () => {
+    mocks.preferences.compose_mode = "plain_text";
+    await open(saved_draft({ is_plain_text: true }));
+
+    expect(hook.is_plain_text_mode).toBe(true);
+    expect(hook.message).toBe(typed_text);
+  });
+
+  it("still starts a new compose in plain mode when plain text is the default", async () => {
+    mocks.preferences.compose_mode = "plain_text";
+    await open(null);
+
+    expect(hook.is_plain_text_mode).toBe(true);
+  });
+
+  it("starts an empty-ID new prefill in plain mode when plain text is the default", async () => {
+    mocks.preferences.compose_mode = "plain_text";
+    await open(
+      saved_draft({
+        id: "",
+        draft_type: "new",
+        to_recipients: ["alice@example.org"],
+        subject: "",
+        message: "",
+      }),
+    );
+
+    expect(hook.is_plain_text_mode).toBe(true);
+  });
+
+  it("resets to rich mode when reopening a rich draft after a plain draft while mounted", async () => {
+    mocks.preferences.compose_mode = "plain_text";
+    await act(async () =>
+      root.render(
+        <Probe
+          edit_draft={saved_draft({ is_plain_text: true })}
+          init_trigger={1}
+        />,
+      ),
+    );
+    await act(async () => {
+      vi.advanceTimersByTime(10);
+    });
+    expect(hook.is_plain_text_mode).toBe(true);
+
+    await act(async () =>
+      root.render(
+        <Probe
+          edit_draft={saved_draft({
+            id: "draft-2",
+            is_plain_text: false,
+            message: '<a href="https://example.com">Example</a>',
+          })}
+          init_trigger={2}
+        />,
+      ),
+    );
+    await act(async () => {
+      vi.advanceTimersByTime(10);
+    });
+
+    expect(hook.is_plain_text_mode).toBe(false);
+    expect(hook.message).toContain('<a href="https://example.com"');
   });
 });
 

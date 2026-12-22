@@ -82,6 +82,7 @@ export function ImagePreviewModal({
   src,
   filename,
   caption,
+  note,
   on_close,
   on_download,
   on_open_link,
@@ -94,6 +95,7 @@ export function ImagePreviewModal({
   src: string;
   filename: string;
   caption?: string;
+  note?: string;
   on_close: () => void;
   on_download: () => void;
   on_open_link?: () => void;
@@ -402,7 +404,8 @@ export function ImagePreviewModal({
   };
 
   const is_zoomed = zoom.scale > PREVIEW_MIN_SCALE;
-  const caption_text = caption?.trim() ?? "";
+  const alt_text = caption?.trim() ?? "";
+  const caption_text = note ?? alt_text;
   const image_cursor = is_dragging
     ? "grabbing"
     : is_zoomed
@@ -526,7 +529,7 @@ export function ImagePreviewModal({
         >
           <motion.img
             ref={image_ref}
-            alt={caption_text || filename}
+            alt={alt_text || filename}
             animate={{ x: zoom.x, y: zoom.y, scale: zoom.scale }}
             className={`max-h-full max-w-full select-none rounded-lg object-contain ${FOCUS_RING}`}
             data-testid="image_preview_image"

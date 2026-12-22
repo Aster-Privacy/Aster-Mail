@@ -181,20 +181,50 @@ describe("carry_local_reply_bodies", () => {
     ).toBe(server);
   });
 
-  it("pairs several replies with arrivals oldest first", () => {
+  const first = local_reply("local-1", "2026-10-02", "First");
+  const second = local_reply("local-2", "2026-10-03", "Second");
+  const local_ids = new Set(["local-1", "local-2"]);
+
+  it("carries nothing when several replies have no known sent copy", () => {
+    const both = [sent("s1", "2026-10-02", ""), sent("s2", "2026-10-03", "")];
+    const one = [sent("s2", "2026-10-03", "")];
+
+    expect(carry_local_reply_bodies([first, second], both, local_ids)).toBe(
+      both,
+    );
+    expect(carry_local_reply_bodies([first, second], one, local_ids)).toBe(one);
+  });
+
+  it("carries nothing when one reply could match several arrivals", () => {
+    const server = [sent("s1", "2026-10-02", ""), sent("s2", "2026-10-03", "")];
+
+    expect(carry_local_reply_bodies([first], server, local_ids)).toBe(server);
+  });
+
+  it("gives each reply to its own sent copy whatever the order", () => {
+    const sent_ids: Record<string, string> = {
+      "local-1": "s1",
+      "local-2": "s2",
+    };
     const result = carry_local_reply_bodies(
-      [
-        local_reply("local-2", "2026-10-03", "Second"),
-        local_reply("local-1", "2026-10-02", "First"),
-      ],
-      [sent("s2", "2026-10-03", ""), sent("s1", "2026-10-02", "")],
-      new Set(["local-1", "local-2"]),
+      [first, second],
+      [sent("s2", "2026-10-02", ""), sent("s1", "2026-10-03", "")],
+      local_ids,
+      (id) => sent_ids[id],
     );
 
     expect(result.map((m) => [m.id, m.body])).toEqual([
       ["s2", "Second"],
       ["s1", "First"],
     ]);
+  });
+
+  it("leaves an arrival alone when the reply was sent as another message", () => {
+    const server = [sent("other", "2026-10-02", "")];
+
+    expect(
+      carry_local_reply_bodies([first], server, local_ids, () => "s1"),
+    ).toBe(server);
   });
 });
 

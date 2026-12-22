@@ -39,7 +39,7 @@ vi.mock("./ec_prekey_store", () => ({
   },
 }));
 
-import { discard_used_one_time_prekey } from "./ratchet_decrypt";
+import { discard_used_one_time_prekey } from "./ratchet_receive_io";
 import { PQ_IDENTITY_KEY_ID } from "./x3dh";
 import type { RatchetRecipientData } from "./ratchet_types";
 

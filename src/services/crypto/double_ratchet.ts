@@ -68,6 +68,12 @@ const ECDH_CURVE = "P-256";
 const KDF_INFO_ROOT = new TextEncoder().encode("Aster Mail_Root_KDF");
 const KDF_INFO_CHAIN = new TextEncoder().encode("Aster Mail_Chain_KDF");
 const MAX_SKIP = 1000;
+const HEADER_VERSION_BOUND = 2;
+const HEADER_VERSION_COMMITTED = 3;
+const MAX_HEADER_VERSION = HEADER_VERSION_COMMITTED;
+const RAW_P256_PUBLIC_KEY_LEN = 65;
+const GCM_NONCE_LEN = 12;
+const ENCODED_NONCE_MAX_LEN = 24;
 
 interface RatchetKeyPair {
   public_key: Uint8Array;
@@ -144,16 +150,14 @@ function header_ad(
 ): Uint8Array | null {
   if (
     session_binding &&
-    ((header.v ?? 1) < 3 || header.sb !== session_binding)
+    ((header.v ?? 1) < HEADER_VERSION_COMMITTED ||
+      header.sb !== session_binding)
   ) {
     throw new Error("Refusing a header outside the bound session");
   }
 
   return encode_ratchet_header_ad(header);
 }
-
-const MAX_HEADER_VERSION = 3;
-const RAW_P256_PUBLIC_KEY_LEN = 65;
 
 function is_header_version(value: unknown): boolean {
   return (
@@ -301,13 +305,13 @@ function split_raw_public_key(public_key: Uint8Array): {
   x: Uint8Array;
   y: Uint8Array;
 } {
-  if (public_key.length !== 65 || public_key[0] !== 0x04) {
+  if (public_key.length !== RAW_P256_PUBLIC_KEY_LEN || public_key[0] !== 0x04) {
     throw new Error("Invalid uncompressed P-256 public key");
   }
 
   return {
     x: public_key.slice(1, 33),
-    y: public_key.slice(33, 65),
+    y: public_key.slice(33, RAW_P256_PUBLIC_KEY_LEN),
   };
 }
 
@@ -442,7 +446,7 @@ async function encrypt_with_key(
     ["encrypt"],
   );
 
-  const nonce = crypto.getRandomValues(new Uint8Array(12));
+  const nonce = crypto.getRandomValues(new Uint8Array(GCM_NONCE_LEN));
   const params: AesGcmParams = associated_data
     ? { name: "AES-GCM", iv: nonce, additionalData: associated_data }
     : { name: "AES-GCM", iv: nonce };
@@ -459,9 +463,6 @@ interface OpenedMessage {
   header_bound: boolean;
   key_committed: boolean;
 }
-
-const GCM_NONCE_LEN = 12;
-const ENCODED_NONCE_MAX_LEN = 24;
 
 function decode_message_nonce(encoded: unknown): Uint8Array {
   if (typeof encoded !== "string" || encoded.length > ENCODED_NONCE_MAX_LEN) {
@@ -492,7 +493,11 @@ async function decrypt_with_key(
 
   const key_committed = commitment !== undefined && commitment !== null;
 
-  if (commitment_required && !key_committed && is_ratchet_key_commitment_required()) {
+  if (
+    commitment_required &&
+    !key_committed &&
+    is_ratchet_key_commitment_required()
+  ) {
     throw new Error("Refusing an uncommitted message with a bound header");
   }
 
@@ -655,7 +660,9 @@ export class DoubleRatchet {
       dh_public: this.state.dh_keypair.public_key,
       previous_chain_length: this.state.previous_chain_length,
       message_number: this.state.send_message_number,
-      v: this.state.session_binding ? 3 : 2,
+      v: this.state.session_binding
+        ? HEADER_VERSION_COMMITTED
+        : HEADER_VERSION_BOUND,
       ...(this.state.session_binding ? { sb: this.state.session_binding } : {}),
     };
 
@@ -704,8 +711,8 @@ export class DoubleRatchet {
       decode_message_nonce(message.nonce),
       message_key,
       ad,
-      (message.header.v ?? 1) >= 2,
-      (message.header.v ?? 1) >= 3,
+      (message.header.v ?? 1) >= HEADER_VERSION_BOUND,
+      (message.header.v ?? 1) >= HEADER_VERSION_COMMITTED,
       message.kc,
     );
 
@@ -715,7 +722,7 @@ export class DoubleRatchet {
   async decrypt(message: EncryptedMessage): Promise<string> {
     assert_well_formed_header(message.header);
 
-    const header_bound = (message.header.v ?? 1) >= 2;
+    const header_bound = (message.header.v ?? 1) >= HEADER_VERSION_BOUND;
 
     if (this.state.header_bound && !header_bound) {
       throw new Error("Refusing an unbound header on a bound session");
@@ -799,8 +806,10 @@ export class DoubleRatchet {
         nonce,
         message_key,
         ad,
-        this.state.header_bound === true || (message.header.v ?? 1) >= 2,
-        this.state.key_committed === true || (message.header.v ?? 1) >= 3,
+        this.state.header_bound === true ||
+          (message.header.v ?? 1) >= HEADER_VERSION_BOUND,
+        this.state.key_committed === true ||
+          (message.header.v ?? 1) >= HEADER_VERSION_COMMITTED,
         message.kc,
       );
       work.chain_key_recv = array_to_base64(new_chain_key);
@@ -861,8 +870,10 @@ export class DoubleRatchet {
         nonce,
         message_key,
         header_ad(message.header, state.session_binding),
-        state.header_bound === true || (message.header.v ?? 1) >= 2,
-        state.key_committed === true || (message.header.v ?? 1) >= 3,
+        state.header_bound === true ||
+          (message.header.v ?? 1) >= HEADER_VERSION_BOUND,
+        state.key_committed === true ||
+          (message.header.v ?? 1) >= HEADER_VERSION_COMMITTED,
         message.kc,
       );
     } catch {
@@ -967,10 +978,6 @@ export class DoubleRatchet {
     );
   }
 
-  get_public_key(): string {
-    return this.state.dh_keypair.public_key;
-  }
-
   get_conversation_id(): string {
     return this.conversation_id;
   }
@@ -1008,7 +1015,11 @@ export class DoubleRatchet {
   }
 
   get_remote_identity_key(): string | null {
-    return this.state.remote_identity_key ?? null;
+    return (
+      this.state.remote_identity_key ||
+      this.state.bootstrap?.recipient_identity_key ||
+      null
+    );
   }
 
   is_weak_bootstrap(): boolean {
@@ -1032,11 +1043,6 @@ export class DoubleRatchet {
     if ((this.state.account_unbound === true) === account_unbound) return;
 
     this.state.account_unbound = account_unbound || undefined;
-    this.state.dirty_since_sync = true;
-  }
-
-  set_remote_identity_key(remote_identity_key: string): void {
-    this.state.remote_identity_key = remote_identity_key;
     this.state.dirty_since_sync = true;
   }
 

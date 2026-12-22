@@ -975,6 +975,8 @@ export const pt_br = {
       "E-mails agendados ainda não podem incluir anexos. Envie agora ou remova os arquivos para agendar.",
     scheduled_connected_account:
       "O envio agendado não está disponível para contas conectadas. Envie esta mensagem agora ou escolha um endereço Aster.",
+    connected_account_no_protection:
+      "As contas conectadas não podem enviar e-mails criptografados, protegidos por senha ou com expiração. Para enviar esta mensagem, escolha um endereço Aster ou desative essas opções.",
     scheduled_no_expiry:
       "E-mails agendados ainda não podem ter prazo de expiração. Envie agora ou remova a expiração para agendar.",
     scheduled_too_far_ahead:
@@ -1602,6 +1604,8 @@ export const pt_br = {
     empty: "Vazio",
     files_protected_in_transit:
       "Estes arquivos foram protegidos e criptografados em trânsito.",
+    file_unverified_desc:
+      "O Aster não consegue confirmar que este arquivo não mudou desde a importação.",
     files_outside_encrypted_label: "Fora da mensagem criptografada",
     files_outside_encrypted:
       "Estes arquivos não fazem parte da mensagem criptografada. Abra-os somente se você confiar no remetente.",
@@ -9408,6 +9412,14 @@ export const pt_br = {
     block_remote_fonts_description:
       "Impede o carregamento de fontes de servidores externos que podem rastrear você.",
     block_remote_css_label: "Bloquear CSS remoto",
+    trusted_image_domains_label: "Domínios de imagens confiáveis",
+    trusted_image_domains_description:
+      "As imagens são carregadas automaticamente em e-mails verificados desses domínios.",
+    trusted_image_domains_empty:
+      "Você ainda não confia em nenhum domínio. Para adicionar um, abra um e-mail com imagens ocultas.",
+    trusted_image_domains_full:
+      "Você pode confiar em até {{max}} domínios. Para adicionar outro, remova um nas Configurações.",
+    trusted_image_domains_remove: "Remover {{domain}}",
     block_remote_css_description:
       "Impede o carregamento de folhas de estilo externas que podem rastrear você.",
     strip_exif_on_compose_label: "Remover metadados de imagens",
@@ -11826,6 +11838,7 @@ export const pt_br = {
     trackers_blocked_count: "Rastreadores bloqueados: {{count}}",
     trackers_stay_blocked:
       "Os rastreadores continuam bloqueados mesmo ao mostrar o conteúdo.",
+    always_load_images_from: "Sempre carregar imagens de {{domain}}",
     image_loading_settings: "Configurações de imagens",
     image: "imagem",
     images: "imagens",
@@ -15423,6 +15436,8 @@ export const pt_br = {
     tracking_protection_title:
       "proteção contra rastreamento, rastreador, rastreamento, pixel espião, privacidade",
     images_section_title: "imagens, imagens remotas, fotos, carregar imagens",
+    trusted_image_domains_label:
+      "domínios confiáveis, sempre carregar imagens, domínios permitidos, exceções de imagens",
     block_remote_images_label:
       "bloquear imagens remotas, imagens remotas, carregar imagens, imagens externas, bloquear imagens",
     html_content_section_title:

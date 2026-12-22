@@ -728,7 +728,7 @@ export async function execute_external_email_send(
   const drop_reply = () => {
     if (reply_id) drop_queued_reply(reply_id);
   };
-  const needs_encryption = require_encryption && !link_send;
+  const needs_encryption = require_encryption && !email_data.secure_external;
 
   const external_email_data = {
     ...email_data,

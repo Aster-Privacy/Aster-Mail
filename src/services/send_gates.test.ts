@@ -250,6 +250,52 @@ describe("check_scheduled_send", () => {
     ).toEqual({ proceed: true, post_quantum_grant: undefined });
   });
 
+  it("blocks an outside recipient without a shown status when encryption was chosen", async () => {
+    for (const recipients of [
+      ["bob@example.com"],
+      ["friend@astermail.org", "bob@example.com"],
+    ]) {
+      expect(
+        await check_scheduled_send(
+          recipients,
+          "me@astermail.org",
+          soon(),
+          false,
+          lock_scope,
+          true,
+        ),
+      ).toEqual({ proceed: false, blocked_by: "common.scheduled_no_pgp" });
+    }
+
+    expect(consent).not.toHaveBeenCalled();
+  });
+
+  it("schedules when encryption was not chosen or every recipient is on Aster", async () => {
+    for (const pgp_override of [null, false]) {
+      expect(
+        await check_scheduled_send(
+          ["bob@example.com"],
+          "me@astermail.org",
+          soon(),
+          false,
+          lock_scope,
+          pgp_override,
+        ),
+      ).toEqual({ proceed: true, post_quantum_grant: undefined });
+    }
+
+    expect(
+      await check_scheduled_send(
+        ["friend@astermail.org"],
+        "me@astermail.org",
+        soon(),
+        false,
+        lock_scope,
+        true,
+      ),
+    ).toEqual({ proceed: true, post_quantum_grant: undefined });
+  });
+
   it("runs post-quantum consent for Aster recipients", async () => {
     const grant = {
       epoch: "e",

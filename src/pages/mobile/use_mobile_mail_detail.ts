@@ -1164,6 +1164,25 @@ export function use_mobile_mail_detail() {
     [open_email_id],
   );
 
+  const [offered_image_domains, set_offered_image_domains] = useState<
+    ReadonlyMap<string, string>
+  >(new Map());
+  const record_image_domain_offer = useCallback(
+    (domain: string | null, message_id: string) => {
+      set_offered_image_domains((prev) => {
+        if ((prev.get(message_id) ?? null) === domain) return prev;
+
+        const next = new Map(prev);
+
+        if (domain) next.set(message_id, domain);
+        else next.delete(message_id);
+
+        return next;
+      });
+    },
+    [],
+  );
+
   const handle_load_external_content = useCallback(
     (message_id: string) => {
       grant_remote_content(message_id, ["image", "font", "css"]);
@@ -1337,6 +1356,8 @@ export function use_mobile_mail_detail() {
     set_view_source_message,
     pending_external_content_report,
     record_external_content_report,
+    offered_image_domains,
+    record_image_domain_offer,
     remote_content_grants,
     lockdown_active,
     show_toolbar_customizer,

@@ -1123,6 +1123,8 @@ export const fr = {
       "Les e-mails programmés ne peuvent pas encore inclure de pièces jointes. Envoyez maintenant, ou retirez les fichiers pour programmer.",
     scheduled_connected_account:
       "L'envoi programmé n'est pas disponible pour les comptes connectés. Envoie ce message maintenant ou choisis une adresse Aster.",
+    connected_account_no_protection:
+      "Les comptes connectés ne peuvent pas envoyer d'e-mails chiffrés, protégés par mot de passe ou avec expiration. Pour envoyer ce message, choisis une adresse Aster ou désactive ces options.",
     scheduled_no_expiry:
       "Les messages programmés ne prennent pas encore en charge l’expiration. Envoyez-le maintenant ou retirez l’expiration pour le programmer.",
     scheduled_too_far_ahead:
@@ -1924,6 +1926,8 @@ export const fr = {
     disabled: "Désactivé",
     files_protected_in_transit:
       "Ces fichiers ont été protégés et chiffrés en transit.",
+    file_unverified_desc:
+      "Aster ne peut pas confirmer que ce fichier est inchangé depuis son importation.",
     files_outside_encrypted_label: "Hors du message chiffré",
     files_outside_encrypted:
       "Ces fichiers ne font pas partie du message chiffré. Ouvrez-les uniquement si vous faites confiance à l'expéditeur.",
@@ -9324,6 +9328,14 @@ export const fr = {
     auto_forward_tab_label: "Transfert automatique",
     billing_postal: "Code postal de facturation",
     billing_postal_placeholder: "Code postal",
+    trusted_image_domains_label: "Domaines d'images approuvés",
+    trusted_image_domains_description:
+      "Les images se chargent automatiquement dans les e-mails vérifiés de ces domaines.",
+    trusted_image_domains_empty:
+      "Vous n'avez approuvé aucun domaine. Pour en ajouter un, ouvrez un e-mail dont les images sont masquées.",
+    trusted_image_domains_full:
+      "Vous pouvez approuver jusqu'à {{max}} domaines. Pour en ajouter un autre, supprimez-en un dans les paramètres.",
+    trusted_image_domains_remove: "Supprimer {{domain}}",
     block_remote_css_description:
       "Empêcher le chargement de feuilles de style externes.",
     block_remote_css_label: "Bloquer les CSS distants",
@@ -12002,6 +12014,7 @@ export const fr = {
     trackers_blocked_count: "Traqueurs bloqués : {{count}}",
     trackers_stay_blocked:
       "Les traqueurs restent bloqués lorsque le contenu est affiché.",
+    always_load_images_from: "Toujours charger les images de {{domain}}",
     image_loading_settings: "Paramètres des images",
     location_label: "Emplacement",
     message_details: "Détails du message",
@@ -15565,6 +15578,8 @@ export const fr = {
       "Protection contre le pistage, traqueur, pistage, pixel espion, confidentialité",
     images_section_title:
       "Images, images distantes, photos, charger les images",
+    trusted_image_domains_label:
+      "domaines approuvés, toujours charger les images, domaines autorisés, exceptions d'images",
     block_remote_images_label:
       "Bloquer les images distantes, images distantes, charger les images, images externes, bloquer les images",
     html_content_section_title:

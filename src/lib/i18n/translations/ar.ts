@@ -1064,6 +1064,8 @@ export const ar = {
       "لا يمكن للرسائل المجدولة أن تتضمن مرفقات بعد. أرسلها الآن، أو أزل الملفات لجدولتها.",
     scheduled_connected_account:
       "الإرسال المجدول غير متاح للحسابات المتصلة. أرسل هذه الرسالة الآن أو اختر عنوان Aster.",
+    connected_account_no_protection:
+      "لا يمكن للحسابات المتصلة إرسال رسائل مشفرة أو محمية بكلمة مرور أو ذات مدة صلاحية. لإرسال هذه الرسالة، اختر عنوان Aster أو أوقف هذه الخيارات.",
     scheduled_no_expiry:
       "لا تدعم الرسائل المجدولة انتهاء الصلاحية بعد. أرسل الآن أو أزل انتهاء الصلاحية لجدولة الرسالة.",
     scheduled_too_far_ahead:
@@ -1522,6 +1524,8 @@ export const ar = {
     state_province: "الولاية / المقاطعة",
     files_end_to_end_encrypted: "هذه الملفات مشفرة من طرف إلى طرف.",
     files_protected_in_transit: "هذه الملفات كانت محمية ومشفرة أثناء النقل.",
+    file_unverified_desc:
+      "لا يمكن لـ Aster التأكد من أن هذا الملف لم يتغير منذ استيراده.",
     files_outside_encrypted_label: "ليست ضمن الرسالة المشفرة",
     files_outside_encrypted:
       "هذه الملفات ليست جزءًا من الرسالة المشفرة. لا تفتحها إلا إذا كنت تثق بالمرسل.",
@@ -9138,6 +9142,14 @@ export const ar = {
     block_remote_fonts_description:
       "منع الرسائل من تحميل الخطوط من خوادم خارجية",
     block_remote_css_label: "حظر CSS البعيد",
+    trusted_image_domains_label: "النطاقات الموثوقة للصور",
+    trusted_image_domains_description:
+      "تُحمَّل الصور تلقائيًا في الرسائل التي تم التحقق منها من هذه النطاقات.",
+    trusted_image_domains_empty:
+      "ليس لديك نطاقات موثوقة. لإضافة نطاق، افتح رسالة تحتوي على صور مخفية.",
+    trusted_image_domains_full:
+      "الحد الأقصى للنطاقات الموثوقة هو {{max}}. لإضافة نطاق آخر، أزل أحدها من الإعدادات.",
+    trusted_image_domains_remove: "إزالة {{domain}}",
     block_remote_css_description:
       "منع الرسائل من تحميل أوراق الأنماط من خوادم خارجية",
     strip_exif_on_compose_label: "إزالة بيانات الصورة",
@@ -11428,6 +11440,7 @@ export const ar = {
     show_external_content: "عرض المحتوى",
     trackers_blocked_count: "أدوات التتبع المحظورة: {{count}}",
     trackers_stay_blocked: "تبقى أدوات التتبع محظورة عند عرض المحتوى.",
+    always_load_images_from: "تحميل الصور دائمًا من {{domain}}",
     image_loading_settings: "إعدادات الصور",
     images: "صور",
     tracker: "متتبع",
@@ -14812,6 +14825,8 @@ export const ar = {
     tracking_protection_title:
       "الحماية من التتبع, متتبع, تتبع, بكسل التجسس, الخصوصية",
     images_section_title: "الصور, الصور البعيدة, تحميل الصور",
+    trusted_image_domains_label:
+      "النطاقات الموثوقة, تحميل الصور دائمًا, النطاقات المسموح بها, استثناءات الصور",
     block_remote_images_label:
       "حظر الصور البعيدة, الصور البعيدة, تحميل الصور, صور خارجية, حظر الصور",
     html_content_section_title: "محتوى HTML, html, محتوى منسق, الأنماط, الخطوط",

@@ -1116,6 +1116,8 @@ export const it = {
       "Le email programmate non possono ancora includere allegati. Invia ora oppure rimuovi i file per programmarla.",
     scheduled_connected_account:
       "L'invio programmato non è disponibile per gli account collegati. Invia subito questo messaggio oppure scegli un indirizzo Aster.",
+    connected_account_no_protection:
+      "Gli account collegati non possono inviare email crittografate, protette da password o con scadenza. Per inviare questo messaggio, scegli un indirizzo Aster o disattiva queste opzioni.",
     scheduled_no_expiry:
       "Le email programmate non supportano ancora la scadenza. Invia ora oppure rimuovi la scadenza per programmarla.",
     scheduled_too_far_ahead:
@@ -1903,6 +1905,8 @@ export const it = {
     files_end_to_end_encrypted: "Questi file sono crittografati end-to-end.",
     files_protected_in_transit:
       "Questi file sono stati protetti e crittografati durante il transito.",
+    file_unverified_desc:
+      "Aster non può confermare che questo file sia rimasto invariato dopo l'importazione.",
     files_outside_encrypted_label: "Fuori dal messaggio crittografato",
     files_outside_encrypted:
       "Questi file non fanno parte del messaggio crittografato. Aprili solo se ti fidi del mittente.",
@@ -9467,6 +9471,14 @@ export const it = {
     block_remote_fonts_description:
       "Impedisci alle email di caricare font da server esterni",
     block_remote_css_label: "Blocca CSS remoto",
+    trusted_image_domains_label: "Domini attendibili per le immagini",
+    trusted_image_domains_description:
+      "Le immagini si caricano automaticamente nelle email verificate di questi domini.",
+    trusted_image_domains_empty:
+      "Non hai aggiunto domini attendibili. Per aggiungerne uno, apri un'email con immagini nascoste.",
+    trusted_image_domains_full:
+      "Puoi considerare attendibili fino a {{max}} domini. Per aggiungerne un altro, rimuovine uno nelle impostazioni.",
+    trusted_image_domains_remove: "Rimuovi {{domain}}",
     block_remote_css_description:
       "Impedisci alle email di caricare fogli di stile da server esterni",
     strip_exif_on_compose_label: "Rimuovi metadati immagini",
@@ -11844,6 +11856,7 @@ export const it = {
     trackers_blocked_count: "Tracker bloccati: {{count}}",
     trackers_stay_blocked:
       "I tracker restano bloccati anche quando mostri il contenuto.",
+    always_load_images_from: "Carica sempre le immagini da {{domain}}",
     image_loading_settings: "Impostazioni immagini",
     image: "immagine",
     images: "immagini",
@@ -15404,6 +15417,8 @@ export const it = {
     tracking_protection_title:
       "protezione dal tracciamento, tracker, tracciamento, pixel spia, privacy",
     images_section_title: "immagini, immagini remote, foto, carica immagini",
+    trusted_image_domains_label:
+      "domini attendibili, carica sempre immagini, domini consentiti, eccezioni immagini",
     block_remote_images_label:
       "blocca immagini remote, immagini remote, carica immagini, immagini esterne, blocca immagini",
     html_content_section_title:

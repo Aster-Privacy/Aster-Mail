@@ -1100,6 +1100,8 @@ export const hi = {
       "शेड्यूल किए गए ईमेल में अभी अटैचमेंट नहीं जोड़े जा सकते। अभी भेजें, या शेड्यूल करने के लिए फ़ाइलें हटा दें।",
     scheduled_connected_account:
       "जुड़े हुए खातों के लिए शेड्यूल करके भेजना उपलब्ध नहीं है। यह संदेश अभी भेजें, या कोई Aster पता चुनें।",
+    connected_account_no_protection:
+      "जुड़े हुए खातों से एन्क्रिप्टेड, पासवर्ड से सुरक्षित या समय-सीमा वाले ईमेल नहीं भेजे जा सकते। यह संदेश भेजने के लिए, कोई Aster पता चुनें या ये विकल्प बंद करें।",
     scheduled_no_expiry:
       "शेड्यूल किए गए ईमेल में अभी समाप्ति नहीं लगाई जा सकती। अभी भेजें, या शेड्यूल करने के लिए समाप्ति हटा दें।",
     scheduled_too_far_ahead:
@@ -1315,6 +1317,8 @@ export const hi = {
       "प्राप्तकर्ता की प्रकाशित सार्वजनिक कुंजी से एन्क्रिप्ट किया गया।",
     files_end_to_end_encrypted: "ये फ़ाइलें एंड-टू-एंड एन्क्रिप्टेड हैं।",
     files_protected_in_transit: "ये फ़ाइलें रास्ते में सुरक्षित और एन्क्रिप्टेड रहीं।",
+    file_unverified_desc:
+      "Aster पुष्टि नहीं कर सकता कि आयात करने के बाद से यह फ़ाइल बदली नहीं है।",
     files_outside_encrypted_label: "एन्क्रिप्टेड संदेश का हिस्सा नहीं",
     files_outside_encrypted:
       "ये फ़ाइलें एन्क्रिप्टेड संदेश का हिस्सा नहीं हैं। इन्हें तभी खोलें जब आप प्रेषक पर भरोसा करते हों।",
@@ -3700,6 +3704,14 @@ export const hi = {
     block_remote_fonts_label: "बाहरी फ़ॉन्ट रोकें",
     block_remote_fonts_description: "ईमेल को बाहरी सर्वर से फ़ॉन्ट लोड करने से रोकें",
     block_remote_css_label: "बाहरी CSS रोकें",
+    trusted_image_domains_label: "तस्वीरों के लिए भरोसेमंद डोमेन",
+    trusted_image_domains_description:
+      "इन डोमेन से आए सत्यापित ईमेल में तस्वीरें अपने आप लोड होती हैं।",
+    trusted_image_domains_empty:
+      "आपने किसी डोमेन पर भरोसा नहीं किया है। डोमेन जोड़ने के लिए, छिपी तस्वीरों वाला कोई ईमेल खोलें।",
+    trusted_image_domains_full:
+      "आप अधिकतम {{max}} डोमेन पर भरोसा कर सकते हैं। दूसरा जोड़ने के लिए, सेटिंग में से एक हटाएं।",
+    trusted_image_domains_remove: "{{domain}} हटाएं",
     block_remote_css_description: "ईमेल को बाहरी सर्वर से स्टाइलशीट लोड करने से रोकें",
     strip_exif_on_compose_label: "तस्वीर का मेटाडेटा हटाएं",
     strip_exif_on_compose_description:
@@ -10630,6 +10642,7 @@ export const hi = {
     show_external_content: "सामग्री दिखाएं",
     trackers_blocked_count: "ब्लॉक किए गए ट्रैकर: {{count}}",
     trackers_stay_blocked: "सामग्री दिखाने पर भी ट्रैकर ब्लॉक रहते हैं।",
+    always_load_images_from: "{{domain}} की तस्वीरें हमेशा लोड करें",
     image_loading_settings: "तस्वीर सेटिंग",
     image: "छवि",
     images: "छवियां",
@@ -14441,6 +14454,8 @@ export const hi = {
     tracking_protection_title:
       "ट्रैकिंग सुरक्षा, ट्रैकर, ट्रैकिंग, जासूसी पिक्सेल, गोपनीयता",
     images_section_title: "तस्वीरें, रिमोट तस्वीरें, इमेज, तस्वीरें लोड करें",
+    trusted_image_domains_label:
+      "भरोसेमंद डोमेन, तस्वीरें हमेशा लोड करें, अनुमति वाले डोमेन, तस्वीर अपवाद",
     block_remote_images_label:
       "रिमोट तस्वीरें ब्लॉक करें, रिमोट तस्वीरें, तस्वीरें लोड करें, बाहरी तस्वीरें, तस्वीरें ब्लॉक",
     html_content_section_title: "HTML सामग्री, html, रिच सामग्री, स्टाइल, फ़ॉन्ट",

@@ -945,6 +945,8 @@ export const zh_CN = {
       "定时邮件暂时无法包含附件。请立即发送，或移除文件后再定时。",
     scheduled_connected_account:
       "已连接的账户不支持定时发送。请立即发送此邮件，或选择一个 Aster 地址。",
+    connected_account_no_protection:
+      "已连接的账户无法发送加密、受密码保护或会过期的邮件。要发送此邮件，请选择 Aster 地址或关闭这些选项。",
     scheduled_no_expiry:
       "定时邮件暂时不支持设置有效期。请立即发送，或删除有效期后再定时发送。",
     scheduled_too_far_ahead:
@@ -1431,6 +1433,8 @@ export const zh_CN = {
     state_province: "省/州",
     files_end_to_end_encrypted: "这些文件已端到端加密。",
     files_protected_in_transit: "这些文件在传输过程中受到保护和加密。",
+    file_unverified_desc:
+      "Aster 无法确认此文件自导入后未被更改。",
     files_outside_encrypted_label: "不在加密邮件内",
     files_outside_encrypted: "这些文件不属于加密邮件。请仅在信任发件人时打开。",
     duplicate_send_blocked:
@@ -8388,6 +8392,11 @@ export const zh_CN = {
     block_remote_fonts_label: "屏蔽远程字体",
     block_remote_fonts_description: "阻止邮件从外部服务器加载字体",
     block_remote_css_label: "屏蔽远程样式表",
+    trusted_image_domains_label: "受信任的图片域名",
+    trusted_image_domains_description: "来自这些域名且通过验证的邮件会自动加载图片。",
+    trusted_image_domains_empty: "您尚未信任任何域名。要添加域名，请打开一封隐藏了图片的邮件。",
+    trusted_image_domains_full: "最多可以信任 {{max}} 个域名。要添加其他域名，请先在设置中移除一个。",
+    trusted_image_domains_remove: "移除 {{domain}}",
     block_remote_css_description: "阻止邮件从外部服务器加载样式表",
     strip_exif_on_compose_label: "清除图片元数据",
     strip_exif_on_compose_description:
@@ -10412,6 +10421,7 @@ export const zh_CN = {
     show_external_content: "显示内容",
     trackers_blocked_count: "已拦截跟踪器：{{count}}",
     trackers_stay_blocked: "显示内容后，跟踪器仍保持拦截。",
+    always_load_images_from: "始终加载来自 {{domain}} 的图片",
     image_loading_settings: "图片设置",
     image: "图片",
     images: "图片",
@@ -13477,6 +13487,7 @@ export const zh_CN = {
     encryption: "加密, PGP, OpenPGP, 密钥, 端到端加密",
     tracking_protection_title: "防跟踪保护, 跟踪器, 跟踪, 间谍像素, 隐私",
     images_section_title: "图片, 远程图片, 照片, 加载图片",
+    trusted_image_domains_label: "受信任的域名, 始终加载图片, 允许的域名, 图片例外",
     block_remote_images_label:
       "拦截远程图片, 远程图片, 加载图片, 外部图片, 屏蔽图片",
     html_content_section_title: "HTML 内容, HTML, 富内容, 样式, 字体",

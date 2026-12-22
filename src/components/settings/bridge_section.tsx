@@ -74,8 +74,9 @@ import {
   bridge_download_url,
   open_bridge_download,
 } from "@/components/settings/bridge_download";
+import { help_center_url, marketing_url } from "@/lib/site_hosts";
 
-const CLI_DOCS_URL = "https://astermail.org/bridge/docs/command-line";
+const CLI_DOCS_URL = marketing_url("/bridge/docs/command-line");
 
 type DesktopPlatform = "windows" | "macos" | "linux";
 
@@ -797,7 +798,7 @@ const SUPPORT_LINKS: {
   {
     label_key: "settings.bridge_support_help",
     desc_key: "settings.bridge_support_help_desc",
-    href: "https://astermail.org/help",
+    href: help_center_url(),
     icon: help_icon,
     color_class: "text-txt-secondary",
   },
@@ -1006,7 +1007,7 @@ export function BridgeSection() {
             <InfoPopover
               description={t("settings.bridge_popover_description")}
               learn_more_label={t("settings.bridge_info_link")}
-              learn_more_url="https://astermail.org/bridge"
+              learn_more_url={marketing_url("/bridge")}
               title={t("settings.bridge_app_name")}
             />
           </span>

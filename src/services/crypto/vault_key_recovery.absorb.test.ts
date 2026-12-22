@@ -60,6 +60,11 @@ vi.mock("@/services/api/key_rotation", () => ({
   update_vault: (...args: unknown[]) => update_vault(...args),
 }));
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "user-1",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("@/services/account_manager", () => ({
   get_current_account: () => get_current_account(),
 }));

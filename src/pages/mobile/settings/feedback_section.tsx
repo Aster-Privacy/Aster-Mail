@@ -39,11 +39,12 @@ import { ignore_error } from "@/lib/ignore_error";
 import { show_toast } from "@/components/toast/simple_toast";
 import { is_desktop } from "@/native/invoke_bridge";
 import { open_external } from "@/utils/open_link";
+import { help_center_url, status_page_url } from "@/lib/site_hosts";
 
 const SUPPORT_ADDRESS = "hello@astermail.org";
 const SECURITY_ADDRESS = "security@astermail.org";
-const HELP_CENTER_URL = "https://astermail.org/help";
-const STATUS_PAGE_URL = "https://status.astermail.org";
+const HELP_CENTER_URL = help_center_url();
+const STATUS_PAGE_URL = status_page_url();
 const NOTICE_EMAIL_TOKEN = "\u0000";
 
 function compose_to(address: string) {

@@ -39,7 +39,7 @@ vi.mock("./memory_key_store", () => ({
   has_vault_in_memory: vi.fn(() => true),
 }));
 
-async function make_pair(): Promise<{
+async function make_pair(sender_identity_key?: string): Promise<{
   alice: DoubleRatchet;
   bob: DoubleRatchet;
 }> {
@@ -49,6 +49,7 @@ async function make_pair(): Promise<{
     shared_secret,
     bob_keypair,
     "conv-1",
+    sender_identity_key,
   );
   const alice = await DoubleRatchet.init_sender(
     shared_secret,
@@ -173,9 +174,8 @@ describe("ratchet header binding pin", () => {
 
   it("keeps the pin and the sender identity when a newer epoch lacks them", async () => {
     const NEWER_ROOT = "bmV3ZXItcm9vdC1rZXktMzItYnl0ZXMtbG9uZy4uLi4=";
-    const { alice, bob } = await make_pair();
+    const { alice, bob } = await make_pair("sender-identity");
 
-    bob.set_remote_identity_key("sender-identity");
     await bob.decrypt(await alice.encrypt("one"));
 
     const pinned = await bob.serialize();

@@ -51,6 +51,7 @@ import {
   read_cached_totp_setup,
   store_totp_setup,
 } from "@/components/settings/security/totp_setup_cache";
+import { marketing_url } from "@/lib/site_hosts";
 
 interface TotpInlineSetupProps {
   on_success: () => void;
@@ -195,7 +196,9 @@ export function TotpInlineSetup({
           </p>
           <a
             className="flex items-center gap-1 text-xs font-medium text-txt-muted hover:text-txt-primary transition-colors flex-shrink-0"
-            href="https://astermail.org/blog/how-to-set-up-two-factor-authentication"
+            href={marketing_url(
+              "/blog/how-to-set-up-two-factor-authentication",
+            )}
             rel="noopener noreferrer"
             target="_blank"
           >

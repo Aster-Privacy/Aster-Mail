@@ -1140,6 +1140,8 @@ export const ja = {
       "予約送信のメールにはまだ添付ファイルを含められません。今すぐ送信するか、ファイルを削除して予約してください。",
     scheduled_connected_account:
       "接続済みアカウントでは送信予約を利用できません。今すぐ送信するか、Aster のアドレスを選んでください。",
+    connected_account_no_protection:
+      "接続済みアカウントでは、暗号化、パスワード保護、有効期限付きのメールを送信できません。このメッセージを送信するには、Aster のアドレスを選択するか、これらのオプションをオフにしてください。",
     scheduled_no_expiry:
       "予約送信のメールはまだ有効期限を設定できません。すぐに送信するか、有効期限を削除して予約してください。",
     scheduled_too_far_ahead:
@@ -1607,6 +1609,8 @@ export const ja = {
       "これらのファイルはエンドツーエンドで暗号化されています。",
     files_protected_in_transit:
       "これらのファイルは転送中に保護・暗号化されていました。",
+    file_unverified_desc:
+      "このファイルがインポート後に変更されていないことを Aster では確認できません。",
     files_outside_encrypted_label: "暗号化されたメッセージ外",
     files_outside_encrypted:
       "これらのファイルは暗号化されたメッセージに含まれていません。送信者を信頼できる場合にのみ開いてください。",
@@ -9065,6 +9069,13 @@ export const ja = {
     auto_forward_tab_label: "自動転送",
     billing_postal: "郵便番号",
     billing_postal_placeholder: "150-0001",
+    trusted_image_domains_label: "画像を信頼するドメイン",
+    trusted_image_domains_description:
+      "これらのドメインから届いた確認済みのメールでは、画像が自動的に読み込まれます。",
+    trusted_image_domains_empty: "信頼するドメインはありません。追加するには、画像が非表示になっているメールを開きます。",
+    trusted_image_domains_full:
+      "信頼できるドメインは {{max}} 件までです。別のドメインを追加するには、設定で 1 件削除してください。",
+    trusted_image_domains_remove: "{{domain}} を削除",
     block_remote_css_description:
       "外部サーバーからのスタイルシートの読み込みをブロックします",
     block_remote_css_label: "リモートCSSをブロック",
@@ -11579,6 +11590,7 @@ export const ja = {
     trackers_blocked_count: "ブロックしたトラッカー: {{count}}",
     trackers_stay_blocked:
       "コンテンツを表示してもトラッカーはブロックされたままです。",
+    always_load_images_from: "{{domain}} からの画像を常に読み込む",
     image_loading_settings: "画像の設定",
     image: "画像",
     images: "画像",
@@ -15068,6 +15080,7 @@ export const ja = {
     tracking_protection_title:
       "トラッキング防止, トラッカー, 追跡, スパイピクセル, プライバシー",
     images_section_title: "画像, 外部画像, 写真, 画像を読み込む",
+    trusted_image_domains_label: "信頼するドメイン, 画像を常に読み込む, 許可したドメイン, 画像の例外",
     block_remote_images_label:
       "外部画像をブロック, リモート画像, 画像を読み込む, 外部画像, 画像をブロック",
     html_content_section_title:

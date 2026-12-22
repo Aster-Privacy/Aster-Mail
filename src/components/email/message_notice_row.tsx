@@ -23,6 +23,7 @@ import type { BlockedItem } from "@/lib/html_sanitizer";
 import { Fragment } from "react";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { domain_for_display } from "@/lib/sender_trust";
 
 export type ExternalContentAction =
   { kind: "load"; types: BlockedItem["type"][] } | { kind: "settings" };
@@ -66,9 +67,11 @@ export type UnsubscribeNoticeState = "idle" | "loading" | "manual";
 
 interface MessageNoticeRowProps {
   external_action: ExternalContentAction | null;
+  image_domain?: string | null;
   tracker_count?: number;
   on_load_external_content: (types: BlockedItem["type"][]) => void;
   on_open_image_settings: () => void;
+  on_trust_image_domain?: (domain: string) => void;
   unsubscribe_state: UnsubscribeNoticeState | null;
   on_unsubscribe: () => void;
   on_keep_subscription: () => void;
@@ -80,9 +83,11 @@ const LINK_CLASS =
 
 export function MessageNoticeRow({
   external_action,
+  image_domain,
   tracker_count = 0,
   on_load_external_content,
   on_open_image_settings,
+  on_trust_image_domain,
   unsubscribe_state,
   on_unsubscribe,
   on_keep_subscription,
@@ -129,6 +134,29 @@ export function MessageNoticeRow({
           {t("mail.image_loading_settings")}
         </button>
       ),
+    );
+  }
+
+  if (
+    image_domain &&
+    external_action?.kind === "load" &&
+    external_action.types.includes("image")
+  ) {
+    external_parts.push(
+      <button
+        key="trust-domain"
+        className={`${LINK_CLASS} max-w-full break-words text-start`}
+        data-testid="trust-image-domain"
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          on_trust_image_domain?.(image_domain);
+        }}
+      >
+        {t("mail.always_load_images_from", {
+          domain: domain_for_display(image_domain),
+        })}
+      </button>,
     );
   }
 

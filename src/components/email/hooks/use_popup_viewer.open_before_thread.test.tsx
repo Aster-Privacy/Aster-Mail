@@ -55,6 +55,7 @@ const h = vi.hoisted(() => ({
   opened_is_read: true,
   read_updates: [] as string[],
   item_error: null as string | null,
+  preloaded: null as Record<string, unknown> | null,
 }));
 
 function timestamp(index: number): string {
@@ -195,7 +196,7 @@ vi.mock("@/services/api/multi_drafts", () => ({
 }));
 
 vi.mock("@/components/email/hooks/preload_cache", () => ({
-  await_preloaded_email: async () => null,
+  await_preloaded_email: async () => h.preloaded,
 }));
 
 vi.mock("@/components/email/use_email_viewer", () => ({
@@ -250,6 +251,7 @@ const { use_popup_viewer } =
 type View = {
   error: string | null;
   shown: boolean;
+  verdict: string | undefined;
   messages: DecryptedThreadMessage[];
   pending: number;
 };
@@ -257,7 +259,13 @@ type View = {
 let root: Root | null = null;
 
 function render_popup(): () => View {
-  let latest: View = { error: null, shown: false, messages: [], pending: 0 };
+  let latest: View = {
+    error: null,
+    shown: false,
+    verdict: undefined,
+    messages: [],
+    pending: 0,
+  };
 
   function Harness() {
     const view = use_popup_viewer({
@@ -268,6 +276,7 @@ function render_popup(): () => View {
     latest = {
       error: view.error,
       shown: !!view.email,
+      verdict: view.email?.sender_verification,
       messages: view.thread_messages,
       pending: view.pending_thread_count,
     };
@@ -304,6 +313,7 @@ describe("opening a threaded message in the popup", () => {
     h.opened_is_read = true;
     h.read_updates = [];
     h.item_error = null;
+    h.preloaded = null;
   });
 
   afterEach(() => {
@@ -334,6 +344,33 @@ describe("opening a threaded message in the popup", () => {
     expect(view().pending).toBe(0);
     expect(view().messages).toHaveLength(THREAD_SIZE);
     expect(view().messages.at(-1)?.id).toBe(OPENED);
+  });
+
+  it("shows the preloaded signature result with the message", async () => {
+    h.preloaded = {
+      mail_item: { ...server_message(THREAD_SIZE - 1), labels: [] },
+      email: {
+        id: OPENED,
+        sender: "Sender",
+        sender_email: "sender@example.org",
+        subject: "Weekly update",
+        preview: "",
+        is_read: true,
+        is_starred: false,
+        body: "Signed words",
+        to: [],
+        cc: [],
+        bcc: [],
+        sender_verification: "invalid",
+      },
+      thread_messages: [],
+    };
+    const view = render_popup();
+
+    await settle();
+
+    expect(view().shown).toBe(true);
+    expect(view().verdict).toBe("invalid");
   });
 
   it("asks for the thread before the opened message has finished decrypting", async () => {

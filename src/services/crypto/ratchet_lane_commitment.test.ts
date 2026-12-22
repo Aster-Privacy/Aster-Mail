@@ -22,6 +22,15 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const entries = new Map<string, unknown>();
 const policy = vi.hoisted(() => ({ required: false }));
+const session = vi.hoisted(() => ({
+  identity_key: "account-a",
+  next_identity_key: null as string | null,
+}));
+
+vi.mock("./memory_key_store", async (import_original) => ({
+  ...(await import_original<typeof import("./memory_key_store")>()),
+  get_vault_from_memory: () => ({ identity_key: session.identity_key }),
+}));
 
 vi.mock("./contact_entries", () => ({
   open_contact: vi.fn(async (email: string) =>
@@ -43,6 +52,7 @@ vi.mock("./contact_entries", () => ({
       value: unknown,
     ) => {
       entries.set(`${prefix}${slot.contact.id}`, value);
+      session.identity_key = session.next_identity_key ?? session.identity_key;
     },
   ),
   with_contact_lock: vi.fn(async (_slot: unknown, task: () => unknown) =>
@@ -60,7 +70,9 @@ vi.mock("./crypto_enforcement_policy", () => ({
 }));
 
 import { lane_commitment, settle_lane_pin } from "./ratchet_lane_commitment";
+import { queue_lane_replay } from "./lane_replay_sync";
 import {
+  claim_lane_nonce,
   lookup_lane_commit_pin,
   lookup_lane_sender_pin,
   pin_lane_sender,
@@ -83,6 +95,25 @@ const confirmed_transcript: RecoveryLaneEvidence = {
 beforeEach(() => {
   entries.clear();
   policy.required = false;
+  session.identity_key = "account-a";
+  session.next_identity_key = null;
+});
+
+describe("lane replay records", () => {
+  it("queues a record only while the account that opened it is active", async () => {
+    vi.mocked(queue_lane_replay).mockClear();
+
+    const claim = (nonce: string) =>
+      claim_lane_nonce(SENDER, "conversation", nonce, nonce, Date.now());
+
+    expect(await claim("bm9uY2UtMQ==")).toBe("fresh");
+    expect(queue_lane_replay).toHaveBeenCalledTimes(1);
+
+    session.next_identity_key = "account-b";
+
+    expect(await claim("bm9uY2UtMg==")).toBe("fresh");
+    expect(queue_lane_replay).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("lane sender commitment pin", () => {

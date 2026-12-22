@@ -42,6 +42,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_owner_id: () => "user-1",
   on_vault_cleared: () => () => {},
   on_vault_stored: () => () => {},
   on_keys_ready: () => () => {},
@@ -249,6 +250,18 @@ describe("archived ratchet state expiry", () => {
 
     vi.setSystemTime(START + 29 * DAY_MS);
     expect(await loaded_tags()).toEqual(["root-old"]);
+
+    vi.setSystemTime(START + 31 * DAY_MS);
+    expect(await loaded_tags()).toEqual([]);
+  });
+
+  it("counts an archive time ahead of the clock from now", async () => {
+    await write_raw([
+      { ...make_state("ahead"), archived_at: START + 400 * DAY_MS },
+    ]);
+
+    expect(await loaded_tags()).toEqual(["root-ahead"]);
+    expect((await read_raw())![0].archived_at).toBe(START);
 
     vi.setSystemTime(START + 31 * DAY_MS);
     expect(await loaded_tags()).toEqual([]);

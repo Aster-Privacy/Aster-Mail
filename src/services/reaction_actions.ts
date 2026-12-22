@@ -34,6 +34,7 @@ import {
   resolve_reaction_recipient,
 } from "./reaction_restrictions";
 import { get_cached_preferences } from "./api/preferences";
+import { live_account_id } from "./compose_owner";
 import {
   describe_consent_block,
   ensure_post_quantum_consent,
@@ -208,6 +209,7 @@ export async function send_reaction(
     };
   }
 
+  const owner = live_account_id();
   const current_user = await resolve_current_user();
 
   if (!current_user?.email) {
@@ -309,6 +311,13 @@ export async function send_reaction(
       queued_email,
       sender_email,
     );
+
+    if (owner !== null && live_account_id() !== owner) {
+      return {
+        success: false,
+        error: get_active_translations().errors.failed_send_reaction,
+      };
+    }
 
     const response = await react_to_message({
       target_message_id: message.id,

@@ -233,6 +233,65 @@ describe("reply and forward carry the recipients shown with a lock", () => {
     expect(result).toEqual({ success: false, error: message });
   });
 
+  it("refuses an expiring outside reply under required encryption", async () => {
+    const callbacks = make_callbacks();
+    const message = get_active_translations().common.expiry_no_pgp;
+
+    const result = await send_reply(
+      {
+        original,
+        message: "my reply",
+        expires_at: new Date(Date.now() + 60_000).toISOString(),
+        require_encryption: true,
+        lock_scope,
+      },
+      callbacks,
+      5000,
+    );
+
+    expect(queue_email_to_server).not.toHaveBeenCalled();
+    expect(callbacks.on_error).toHaveBeenCalledWith(message);
+    expect(result).toEqual({ success: false, error: message });
+  });
+
+  it("refuses an expiring outside forward under required encryption", async () => {
+    const callbacks = make_callbacks();
+
+    await send_forward(
+      {
+        original,
+        message: "fyi",
+        recipients: ["dave@example.com"],
+        expires_at: new Date(Date.now() + 60_000).toISOString(),
+        require_encryption: true,
+        lock_scope,
+      },
+      callbacks,
+      5000,
+    );
+
+    expect(queue_email_to_server).not.toHaveBeenCalled();
+    expect(callbacks.on_error).toHaveBeenCalledWith(
+      get_active_translations().common.expiry_no_pgp,
+    );
+  });
+
+  it("still sends an expiring outside reply without required encryption", async () => {
+    await send_reply(
+      {
+        original,
+        message: "my reply",
+        expires_at: new Date(Date.now() + 60_000).toISOString(),
+        require_encryption: false,
+        lock_scope,
+      },
+      make_callbacks(),
+      5000,
+    );
+
+    expect(queue_email_to_server).toHaveBeenCalledTimes(1);
+  });
+
   it("ignores a lock another composer shows for the same recipient", async () => {
     record_recipient_lock_status("bob@example.com", "encrypted");
 

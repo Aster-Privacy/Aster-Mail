@@ -24,6 +24,7 @@ import {
   encrypted_set,
   encrypted_delete,
 } from "./encrypted_storage";
+import { ec_prekey_consumer } from "./ec_prekey_consumed";
 import { has_vault_in_memory } from "./memory_key_store";
 import {
   load_prekey_seal_key,
@@ -437,6 +438,10 @@ export async function load_ec_one_time_secret(
 
     try {
       await save_ec_one_time_secret(key_id, fetched);
+
+      if ((await ec_prekey_consumer(key_id)) !== null) {
+        await delete_local_ec_one_time_secret(key_id);
+      }
     } catch {
       return private_jwk_from_scalar(fetched);
     }
@@ -452,17 +457,19 @@ export async function load_ec_one_time_secret(
 export async function delete_local_ec_one_time_secret(
   key_id: number,
   current?: () => boolean,
-): Promise<void> {
-  if (!is_valid_key_id(key_id)) return;
+): Promise<boolean> {
+  if (!is_valid_key_id(key_id)) return true;
 
   try {
     const uid = await current_account_uid();
 
-    if (current && !current()) return;
+    if (current && !current()) return false;
     await encrypted_delete(record_key(uid, key_id));
     mark_missing(record_key(uid, key_id));
+
+    return true;
   } catch {
-    return;
+    return false;
   }
 }
 
@@ -472,8 +479,7 @@ export async function delete_ec_one_time_secret(
   if (!is_valid_key_id(key_id)) return true;
 
   const uid = await current_account_uid();
-
-  await delete_local_ec_one_time_secret(key_id);
+  const removed = await delete_local_ec_one_time_secret(key_id);
 
   for (let attempt = 0; attempt < EC_DELETE_ATTEMPTS; attempt++) {
     try {
@@ -481,7 +487,7 @@ export async function delete_ec_one_time_secret(
 
       const response = await api_client.delete(`${EC_PREKEY_ROUTE}/${key_id}`);
 
-      if (!response?.error || response.code === "NOT_FOUND") return true;
+      if (!response?.error || response.code === "NOT_FOUND") return removed;
     } catch {
       continue;
     }

@@ -24,6 +24,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+import { build_photo, exif_segment } from "@/lib/__fixtures__/jpeg_photo";
+
 const mocks = vi.hoisted(() => ({
   create_draft: vi.fn(),
   update_draft: vi.fn(),
@@ -31,6 +33,7 @@ const mocks = vi.hoisted(() => ({
   send_reply: vi.fn(),
   send_via_external_account: vi.fn(),
   undo_add: vi.fn(),
+  draft_files: [] as unknown[],
   sender_state: {
     options: [] as unknown[],
     resolved: null as unknown,
@@ -48,6 +51,7 @@ const stable = vi.hoisted(() => ({
     undo_send_period: "seconds",
     auto_save_recent_recipients: false,
     signature_placement: "below",
+    strip_exif_on_compose: true,
   },
   auth: {
     user: { email: "me@astermail.org", username: "me", display_name: "Me" },
@@ -247,7 +251,7 @@ vi.mock("@/stores/my_badge_prefs_store", () => ({
 vi.mock("@/components/compose/compose_draft_helpers", () => ({
   attachments_to_draft_data: () => [],
   build_badge_html: () => "",
-  draft_data_to_attachments: () => [],
+  draft_data_to_attachments: () => mocks.draft_files,
 }));
 
 vi.mock("@/lib/overlay_layer_stack", () => ({
@@ -409,6 +413,7 @@ describe("reply modal drafts around a send", () => {
     mocks.send_via_external_account.mockReset();
     mocks.undo_add.mockReset();
     mocks.sender_state.options = [];
+    mocks.draft_files = [];
     mocks.sender_state.resolved = null;
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -454,6 +459,33 @@ describe("reply modal drafts around a send", () => {
       latest!.set_edited_subject(subject);
     });
   }
+
+  it("cleans photos in a reply draft when it opens", async () => {
+    const source = build_photo({ before_scan: exif_segment(1) });
+    const clean = build_photo({});
+
+    mocks.draft_files = [
+      {
+        id: "file_1",
+        name: "beach.jpg",
+        size: "1 KB",
+        size_bytes: source.byteLength,
+        mime_type: "image/jpeg",
+        data: source.buffer,
+      },
+    ];
+
+    const props = bcc_draft_props();
+
+    props.existing_draft!.content.attachments = [];
+    await render_hook(props);
+
+    expect(latest!.attachments).toHaveLength(1);
+    expect(Array.from(new Uint8Array(latest!.attachments[0].data))).toEqual(
+      Array.from(clean),
+    );
+    expect(latest!.attachments[0].size_bytes).toBe(clean.byteLength);
+  });
 
   it("leaves the subject to the default when the user does not edit it", async () => {
     mocks.send_reply.mockResolvedValue(queued_send_result());

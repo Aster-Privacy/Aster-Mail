@@ -25,6 +25,7 @@ const BUILT_IN_DOMAINS = [
   "aster.cx",
   "astermail.me",
   "astermail.net",
+  "aster.me",
   "realiased.me",
 ];
 

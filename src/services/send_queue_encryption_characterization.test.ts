@@ -51,6 +51,7 @@ const h = vi.hoisted(() => ({
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_from_memory: () => h.vault,
   get_passphrase_from_memory: () => "passphrase",
+  get_vault_owner_id: () => "user-1",
   get_passphrase_bytes: () =>
     h.passphrase_bytes === null ? null : h.passphrase_bytes.slice(),
   has_passphrase_in_memory: () => h.has_passphrase,
@@ -191,6 +192,8 @@ import {
   array_to_base64,
   base64_to_array,
 } from "./crypto/envelope";
+
+import { get_active_translations } from "@/lib/i18n/translations";
 
 function reset_state(): void {
   h.format_writes = false;
@@ -843,6 +846,27 @@ describe("execute_external_send", () => {
     expect(request.expiry_password).toBeUndefined();
     expect(request.attachments).toBeUndefined();
     expect(request.force_pgp).toBeUndefined();
+  });
+
+  it("refuses an expiring message without a password under required encryption", async () => {
+    await expect(
+      execute_external_send({
+        to: ["outsider@example.com"],
+        subject: "External subject",
+        body: "External body",
+        expires_at: "2030-01-01T00:00:00Z",
+        encryption_options: {
+          auto_discover_keys: true,
+          encrypt_emails: false,
+          require_encryption: true,
+          obscure_subject: false,
+        },
+      }),
+    ).rejects.toMatchObject({
+      message: get_active_translations().common.expiry_no_pgp,
+    });
+
+    expect(vi.mocked(send_external_email)).not.toHaveBeenCalled();
   });
 
   it("still reports success when the sent copy attachment upload fails", async () => {
