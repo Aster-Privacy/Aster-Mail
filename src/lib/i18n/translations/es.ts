@@ -11729,6 +11729,16 @@ export const es = {
     scheduled_label: "Programado",
     trashed_label: "En papelera",
     spam_label: "Spam",
+    spam_tip_general: "Este mensaje está en tu carpeta de spam.",
+    spam_tip_moved: "Este mensaje se movió a spam después de llegar.",
+    spam_tip_sender: "Elegiste enviar a spam los mensajes de este remitente.",
+    spam_tip_rule:
+      "Una de tus reglas o ajustes de dirección envió este mensaje a spam.",
+    spam_tip_filter: "El filtro de spam marcó este mensaje como probable spam.",
+    spam_tip_filter_unconfirmed:
+      "El filtro de spam marcó este mensaje, que además no superó las comprobaciones que confirman quién lo envió.",
+    spam_tip_caution:
+      "No abras enlaces ni archivos adjuntos, ni compartas datos personales, a menos que confíes en el remitente.",
     attachment_chips_more: "+{{count}} más",
     page_of_total: "Página {{current}} de {{total}}",
     page_jump_newest: "Más recientes",

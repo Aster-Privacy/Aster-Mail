@@ -10892,6 +10892,17 @@ export const id: Translations = {
     scheduled_label: "Terjadwal",
     trashed_label: "Dibuang",
     spam_label: "Spam",
+    spam_tip_general: "Pesan ini ada di folder Spam Anda.",
+    spam_tip_moved: "Pesan ini dipindahkan ke Spam setelah diterima.",
+    spam_tip_sender:
+      "Anda memilih untuk mengirim pesan dari pengirim ini ke Spam.",
+    spam_tip_rule:
+      "Salah satu aturan atau pengaturan alamat Anda mengirim pesan ini ke Spam.",
+    spam_tip_filter: "Filter spam menandai pesan ini sebagai kemungkinan spam.",
+    spam_tip_filter_unconfirmed:
+      "Filter spam menandai pesan ini, dan pesan ini gagal dalam pemeriksaan yang memastikan siapa pengirimnya.",
+    spam_tip_caution:
+      "Jangan buka tautan atau lampiran, atau membagikan data pribadi, kecuali Anda memercayai pengirimnya.",
     show_trimmed_content: "Tampilkan konten yang dipotong",
     bounced: "Gagal terkirim",
     delivered: "Terkirim",

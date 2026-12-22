@@ -27,6 +27,7 @@ interface ExplainTipProps {
   tip: string | null;
   position?: ExplainTipPosition;
   delay?: number;
+  open_on_tap?: boolean;
   children: ReactNode;
 }
 
@@ -34,10 +35,12 @@ export function ExplainTip({
   tip,
   position = "bottom",
   delay = 400,
+  open_on_tap = false,
   children,
 }: ExplainTipProps) {
   const [open, set_open] = useState(false);
   const pointer_inside_ref = useRef(false);
+  const opens_on_tap_ref = useRef(false);
   const trigger_ref = useRef<HTMLButtonElement>(null);
   const is_open = open && !!tip;
 
@@ -84,6 +87,16 @@ export function ExplainTip({
           onPointerLeave={() => {
             pointer_inside_ref.current = false;
             set_open(false);
+          }}
+          onPointerDown={(event) => {
+            opens_on_tap_ref.current =
+              open_on_tap && event.pointerType !== "mouse" && !is_open;
+          }}
+          onClick={(event) => {
+            if (!opens_on_tap_ref.current) return;
+            opens_on_tap_ref.current = false;
+            event.preventDefault();
+            set_open(true);
           }}
         >
           {children}

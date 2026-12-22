@@ -11744,6 +11744,19 @@ export const it = {
     scheduled_label: "Programmata",
     trashed_label: "Cestinata",
     spam_label: "Spam",
+    spam_tip_general: "Questo messaggio si trova nella cartella Spam.",
+    spam_tip_moved:
+      "Questo messaggio è stato spostato nello spam dopo l'arrivo.",
+    spam_tip_sender:
+      "Hai scelto di inviare allo spam i messaggi di questo mittente.",
+    spam_tip_rule:
+      "Una delle tue regole o impostazioni dell'indirizzo ha inviato questo messaggio allo spam.",
+    spam_tip_filter:
+      "Il filtro antispam ha segnalato questo messaggio come probabile spam.",
+    spam_tip_filter_unconfirmed:
+      "Il filtro antispam ha segnalato questo messaggio, che non ha superato i controlli che confermano chi l'ha inviato.",
+    spam_tip_caution:
+      "Non aprire link o allegati e non condividere dati personali, a meno che tu non ti fidi del mittente.",
     attachment_chips_more: "+{{count}} altri",
     page_of_total: "Pagina {{current}} di {{total}}",
     page_jump_newest: "Più recenti",

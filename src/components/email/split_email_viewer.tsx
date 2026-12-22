@@ -20,6 +20,7 @@
 //
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
+import { OpenSpamTag } from "@/components/email/open_spam_tag";
 import { quotable_source } from "@/lib/html_text";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { ArrowsPointingOutIcon } from "@heroicons/react/24/solid";
@@ -649,10 +650,9 @@ export function SplitEmailViewer({
                   {header_email.subject || t("mail.no_subject")}
                 </h1>
                 {viewer.mail_item?.is_spam === true && (
-                  <EmailTag
-                    className="flex-shrink-0 select-none"
-                    label={t("mail.spam_label")}
-                    variant="spam"
+                  <OpenSpamTag
+                    dmarc_result={viewer.mail_item.dmarc_result}
+                    raw_headers={header_email.raw_headers}
                   />
                 )}
                 {label_chips.map((chip) => (

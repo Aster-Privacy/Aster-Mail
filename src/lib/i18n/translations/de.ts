@@ -11832,6 +11832,19 @@ export const de = {
     scheduled_label: "Geplant",
     trashed_label: "Im Papierkorb",
     spam_label: "Spam",
+    spam_tip_general: "Diese Nachricht befindet sich in Ihrem Spam-Ordner.",
+    spam_tip_moved:
+      "Diese Nachricht wurde nach dem Eingang in den Spam-Ordner verschoben.",
+    spam_tip_sender:
+      "Sie haben festgelegt, dass Nachrichten von diesem Absender im Spam-Ordner landen.",
+    spam_tip_rule:
+      "Eine Ihrer Regeln oder Adresseinstellungen hat diese Nachricht in den Spam-Ordner verschoben.",
+    spam_tip_filter:
+      "Der Spamfilter hat diese Nachricht als wahrscheinlichen Spam eingestuft.",
+    spam_tip_filter_unconfirmed:
+      "Der Spamfilter hat diese Nachricht markiert, und sie hat die Prüfungen nicht bestanden, die den Absender bestätigen.",
+    spam_tip_caution:
+      "Öffnen Sie keine Links oder Anhänge und geben Sie keine persönlichen Daten weiter, es sei denn, Sie vertrauen dem Absender.",
     attachment_chips_more: "+{{count}} weitere",
     page_of_total: "Seite {{current}} von {{total}}",
     page_jump_newest: "Neueste",

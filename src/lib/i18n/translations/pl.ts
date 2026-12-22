@@ -11919,6 +11919,19 @@ export const pl = {
     scheduled_label: "Zaplanowane",
     trashed_label: "Usunięte",
     spam_label: "Spam",
+    spam_tip_general: "Ta wiadomość znajduje się w folderze Spam.",
+    spam_tip_moved:
+      "Ta wiadomość została przeniesiona do folderu Spam po dostarczeniu.",
+    spam_tip_sender:
+      "Wiadomości od tego nadawcy trafiają do folderu Spam zgodnie z Twoim wyborem.",
+    spam_tip_rule:
+      "Jedna z Twoich reguł lub ustawień adresu przeniosła tę wiadomość do folderu Spam.",
+    spam_tip_filter:
+      "Filtr spamu oznaczył tę wiadomość jako prawdopodobny spam.",
+    spam_tip_filter_unconfirmed:
+      "Filtr spamu oznaczył tę wiadomość, a ponadto nie przeszła ona kontroli potwierdzających nadawcę.",
+    spam_tip_caution:
+      "Nie otwieraj linków ani załączników i nie udostępniaj danych osobowych, chyba że ufasz nadawcy.",
     attachment_chips_more: "+{{count}} więcej",
     page_of_total: "Strona {{current}} z {{total}}",
     page_jump_newest: "Najnowsze",
