@@ -86,7 +86,7 @@ export async function verify_prekey_signature_time(
         if (!Number.isFinite(created) || created <= 0 || created > now.getTime()) {
           return null;
         }
-        if (packet.isExpired(now) || ![8, 9, 10, 12, 14].includes(Number(packet.hashAlgorithm))) {
+        if (packet.isExpired(now) || ![0, 1].includes(Number(packet.signatureType)) || ![8, 9, 10, 12, 14].includes(Number(packet.hashAlgorithm))) {
           return null;
         }
         signed_at = Math.max(signed_at, created);

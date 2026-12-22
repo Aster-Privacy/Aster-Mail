@@ -148,21 +148,15 @@ async function resolve_our_email(): Promise<string | undefined> {
   }
 }
 
-export async function load_eml_source(
-  mail_id: string,
-): Promise<EmlSource | null> {
+export async function open_stored_message(mail_id: string) {
   const [
     { get_mail_item },
     { decrypt_mail_envelope },
     { readable_export_envelope },
-    { build_attachments },
-    { get_decrypted_mime_attachments },
   ] = await Promise.all([
     import("@/services/api/mail"),
     import("@/components/email/shared/decrypt_envelope"),
     import("@/services/export/readable_envelope"),
-    import("@/services/export/message_source"),
-    import("@/services/decrypted_mime_attachments"),
   ]);
 
   const response = await get_mail_item(mail_id);
@@ -185,15 +179,29 @@ export async function load_eml_source(
     item.created_at,
   );
 
-  if (!readable) return null;
+  return readable ? { item, envelope: readable } : null;
+}
 
+export async function load_eml_source(
+  mail_id: string,
+): Promise<EmlSource | null> {
+  const [{ build_attachments }, { get_decrypted_mime_attachments }, opened] =
+    await Promise.all([
+      import("@/services/export/message_source"),
+      import("@/services/decrypted_mime_attachments"),
+      open_stored_message(mail_id),
+    ]);
+
+  if (!opened) return null;
+
+  const { item, envelope } = opened;
   const stored = await build_attachments(item.id, item.has_attachments);
   const attachments = merge_eml_attachments(
     stored,
     get_decrypted_mime_attachments(item.id),
   );
 
-  return { envelope: readable, attachments };
+  return { envelope, attachments };
 }
 
 export interface EmlBuildResult {

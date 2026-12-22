@@ -135,13 +135,16 @@ describe("UnsubscribeBanner kept senders", () => {
     expect(container!.textContent).not.toBe("");
   });
 
-  it("saves the sender when the banner is dismissed", () => {
+  it("saves the sender from the labeled keep button", () => {
     render_banner("News@Sender.example");
 
-    const buttons = container!.querySelectorAll("button");
+    const keep = Array.from(container!.querySelectorAll("button")).find(
+      (button) => button.textContent === "mail.keep_subscription",
+    );
 
+    expect(container!.querySelectorAll("button")).toHaveLength(2);
     act(() => {
-      buttons[buttons.length - 1].dispatchEvent(
+      keep!.dispatchEvent(
         new MouseEvent("click", { bubbles: true }),
       );
     });

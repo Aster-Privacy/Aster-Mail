@@ -28,11 +28,13 @@ import {
   delivery_key,
   delivery_sender_tag,
   judge_delivery,
+  position_key,
   type DeliveryVerdict,
 } from "./delivery_log";
 import { with_delivery_log } from "./delivery_log_store";
 import {
   get_cached_ratchet_delivery,
+  get_cached_ratchet_position,
   get_cached_ratchet_sender_key,
   type PlaintextBinding,
 } from "./ratchet_plaintext_cache";
@@ -85,6 +87,12 @@ interface Sibling {
   address: string;
   data: RatchetRecipientData;
   key: string;
+  position: string | null;
+}
+
+interface OpeningProof {
+  delivery: boolean;
+  position: boolean;
 }
 
 export function delivery_mark_key(
@@ -104,18 +112,27 @@ async function opened_binding(
   };
 }
 
-async function is_verified_opening(
+async function opening_proof(
   opened: OpenedDelivery,
-  address: string,
-  data: RatchetRecipientData,
-  key: string,
-): Promise<boolean> {
-  const stored = await get_cached_ratchet_delivery(
-    delivery_mark_key(opened.message_id, data),
-    await opened_binding(opened, address),
-  );
+  { address, data, key, position }: Sibling,
+): Promise<OpeningProof> {
+  const mark_key = delivery_mark_key(opened.message_id, data);
 
-  return stored === key;
+  if (is_unauthenticated_plaintext(opened.plaintext, mark_key)) {
+    return { delivery: false, position: false };
+  }
+
+  const binding = await opened_binding(opened, address);
+  const delivery =
+    (await get_cached_ratchet_delivery(mark_key, binding)) === key;
+
+  return {
+    delivery,
+    position:
+      position !== null &&
+      (delivery ||
+        (await get_cached_ratchet_position(mark_key, binding)) === position),
+  };
 }
 
 function is_own_ratchet_key(
@@ -133,6 +150,7 @@ function is_own_ratchet_key(
 async function sibling_entries(
   opened: OpenedDelivery,
   key: string,
+  sender_key: string | null,
 ): Promise<Sibling[]> {
   const own = new Set(
     [opened.account_email, ...get_sender_trust_context().own_addresses].map(
@@ -153,17 +171,22 @@ async function sibling_entries(
     const sibling_key = data ? await delivery_key(data) : null;
 
     if (data && sibling_key && sibling_key !== key) {
-      siblings.push({ address, data, key: sibling_key });
+      siblings.push({
+        address,
+        data,
+        key: sibling_key,
+        position: await position_key(sender_key, data),
+      });
     }
   }
 
   return siblings;
 }
 
-async function opens_as_partner(
+async function partner_proof(
   opened: OpenedDelivery,
   sibling: Sibling,
-): Promise<boolean> {
+): Promise<OpeningProof | null> {
   try {
     const tried = await opened.attempt(
       sibling.address,
@@ -176,21 +199,13 @@ async function opens_as_partner(
       opened.sent_at,
     );
 
-    return (
-      tried.plaintext === opened.plaintext &&
-      !is_unauthenticated_plaintext(
-        opened.plaintext,
-        delivery_mark_key(opened.message_id, sibling.data),
-      ) &&
-      (await is_verified_opening(
-        opened,
-        sibling.address,
-        sibling.data,
-        sibling.key,
-      ))
-    );
+    if (tried.plaintext !== opened.plaintext) return null;
+
+    const proof = await opening_proof(opened, sibling);
+
+    return proof.delivery || proof.position ? proof : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -212,29 +227,39 @@ async function judge_opened_delivery(
   const item = await delivery_item(opened.message_id);
   const sender = await delivery_sender_tag(sender_key);
   const now = (): number => Math.floor(Date.now() / 1000);
-  const record =
-    !is_unauthenticated_plaintext(opened.plaintext, mark_key) &&
-    (await is_verified_opening(opened, opened.address, opened.data, key));
+  const position = await position_key(sender_key, opened.data);
+  const proof = await opening_proof(opened, {
+    address: opened.address,
+    data: opened.data,
+    key,
+    position,
+  });
   const judge = (siblings: Sibling[]) =>
     with_delivery_log((entries) => {
       const judged = judge_delivery({
         entries,
         key,
+        position: proof.position ? position : null,
         item,
         sender,
         now: now(),
-        record,
-        siblings: siblings.map((sibling) => sibling.key),
+        record: proof.delivery,
+        siblings: siblings.flatMap((sibling) => [
+          sibling.key,
+          ...(sibling.position ? [sibling.position] : []),
+        ]),
       });
 
       return { result: judged, changed: judged.changed };
     });
   const first = await judge([]);
 
-  if (!record && first?.verdict === "first") return null;
+  if (!proof.delivery && !proof.position && first?.verdict === "first") {
+    return null;
+  }
   if (!first || first.verdict !== "repeat") return first?.verdict ?? null;
 
-  const siblings = await sibling_entries(opened, key);
+  const siblings = await sibling_entries(opened, key, sender_key);
 
   if (siblings.length === 0) return "repeat";
 
@@ -246,13 +271,22 @@ async function judge_opened_delivery(
 
   try {
     for (const sibling of siblings) {
-      if (!judged.candidates.includes(sibling.key)) continue;
-      if (!(await opens_as_partner(opened, sibling))) continue;
+      if (
+        !judged.candidates.includes(sibling.key) ||
+        (sibling.position && !judged.candidates.includes(sibling.position))
+      ) {
+        continue;
+      }
+
+      const shown = await partner_proof(opened, sibling);
+
+      if (!shown) continue;
 
       const claimed = await with_delivery_log((entries) => {
         const outcome = claim_delivery_partner({
           entries,
-          partner: sibling.key,
+          partner: shown.delivery ? sibling.key : null,
+          position: shown.position ? sibling.position : null,
           item,
           sender,
           now: now(),

@@ -174,12 +174,6 @@ export async function get_recipient_identity_status(
   return (await snapshot_recipient_identity(email)).status;
 }
 
-export async function has_recipient_identity_changed(
-  email: string,
-): Promise<boolean> {
-  return (await get_recipient_identity_status(email)) !== "unchanged";
-}
-
 export type RecipientKeyKind = "account" | "identity";
 
 export interface RecipientKeyFingerprint {

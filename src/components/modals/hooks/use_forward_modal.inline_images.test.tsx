@@ -258,6 +258,8 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
 
 vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
   listed_attachment_rows: <T,>(rows: T) => rows,
+  has_sealed_attachment_manifest: () => false,
+  is_opened_without_attachment_list: () => false,
 }));
 
 vi.mock("@/lib/ignore_error", () => ({ ignore_error: () => undefined }));

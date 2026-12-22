@@ -43,7 +43,11 @@ vi.mock("@/utils/open_link", () => ({
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
-  use_i18n: () => ({ t: (key: string) => key, language: "en" }),
+  use_i18n: () => ({
+    t: (key: string, values?: { email?: string }) =>
+      values?.email ? `${key}:${values.email}` : key,
+    language: "en",
+  }),
 }));
 
 vi.mock("@/provider", () => ({
@@ -110,13 +114,17 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 
-async function render_sign_in(on_cancel?: () => void) {
+async function render_sign_in(on_cancel?: () => void, account_email?: string) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
     root!.render(
-      <DesktopCodeSignIn on_cancel={on_cancel} on_signed_in={async () => {}} />,
+      <DesktopCodeSignIn
+        account_email={account_email}
+        on_cancel={on_cancel}
+        on_signed_in={async () => {}}
+      />,
     );
   });
   await advance(100);
@@ -244,6 +252,18 @@ describe("desktop code sign-in", () => {
     expect(container!.textContent).toContain("auth.device_code_title");
     expect(container!.textContent).not.toContain("auth.device_code_expired");
     expect(poll_device_code_status_mock.mock.calls.length).toBeGreaterThan(60);
+  });
+
+  it.each([
+    ["user@example.test", "auth.device_code_for_account:user@example.test"],
+    [undefined, "auth.device_code_any_account"],
+  ])("says which account the code signs in for %s", async (email, text) => {
+    await render_sign_in(undefined, email);
+
+    expect(
+      container!.querySelector('[data-testid="device_code_account"]')
+        ?.textContent,
+    ).toBe(text);
   });
 
   it("never offers to create an account", async () => {

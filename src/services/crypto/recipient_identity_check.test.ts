@@ -107,7 +107,6 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
 import {
   describe_recipient_identity_change,
   get_recipient_identity_status,
-  has_recipient_identity_changed,
   RecipientKeysChangedError,
   trust_recipient_identity,
   snapshot_recipient_keys,
@@ -178,9 +177,6 @@ describe("get_recipient_identity_status", () => {
   it("skips recipients you have never exchanged keys with", async () => {
     expect(await get_recipient_identity_status("bob@astermail.org")).toBe(
       "unchanged",
-    );
-    expect(await has_recipient_identity_changed("bob@astermail.org")).toBe(
-      false,
     );
     expect(h.fetch_calls).toHaveLength(0);
   });

@@ -84,6 +84,7 @@ export interface ViewerThreadContentProps {
   on_unsubscribe?: () => Promise<"success" | "manual">;
   on_manual_unsubscribed?: () => void;
   unsubscribe_url?: string;
+  unsubscribe_sender?: string;
   remote_content_grants?: RemoteContentGrants;
   on_load_external_content?: (message_id: string, types: string[]) => void;
   has_older_messages?: boolean;
@@ -123,6 +124,7 @@ export function ViewerThreadContent({
   on_unsubscribe,
   on_manual_unsubscribed,
   unsubscribe_url,
+  unsubscribe_sender,
   remote_content_grants,
   on_load_external_content,
   has_older_messages,
@@ -311,6 +313,7 @@ export function ViewerThreadContent({
           size_bytes={size_bytes}
           subject={email.subject}
           thread_token={email.thread_token}
+          unsubscribe_sender={unsubscribe_sender}
           unsubscribe_url={unsubscribe_url}
           footer={
             (thread_draft && !inline_reply_msg) || sending_message ? (

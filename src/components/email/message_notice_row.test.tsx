@@ -98,6 +98,7 @@ describe("MessageNoticeRow", () => {
       on_load_external_content: vi.fn(),
       on_open_image_settings: vi.fn(),
       on_unsubscribe: vi.fn(),
+      on_keep_subscription: vi.fn(),
       on_open_unsubscribe_page: vi.fn(),
     };
 
@@ -178,6 +179,29 @@ describe("MessageNoticeRow", () => {
     expect(handlers.on_unsubscribe).not.toHaveBeenCalled();
   });
 
+  it("offers to keep the subscription next to unsubscribe", () => {
+    const handlers = render({ unsubscribe_state: "idle" });
+
+    expect(by_id("message-keep-subscription")?.textContent).toBe(
+      "mail.keep_subscription",
+    );
+    act(() => by_id("message-keep-subscription")!.click());
+    expect(handlers.on_keep_subscription).toHaveBeenCalledTimes(1);
+    expect(handlers.on_unsubscribe).not.toHaveBeenCalled();
+  });
+
+  it("disables keep while an unsubscribe request runs", () => {
+    render({ unsubscribe_state: "loading" });
+
+    expect(by_id("message-keep-subscription")?.disabled).toBe(true);
+  });
+
+  it("shows no keep control without an unsubscribe notice", () => {
+    render({ external_action: { kind: "settings" } });
+
+    expect(by_id("message-keep-subscription")).toBe(null);
+  });
+
   it("keeps clicks from toggling the message", () => {
     const parent_click = vi.fn();
 
@@ -187,6 +211,7 @@ describe("MessageNoticeRow", () => {
           <MessageNoticeRow
             external_action={{ kind: "load", types: ["image"] }}
             unsubscribe_state="idle"
+            on_keep_subscription={vi.fn()}
             on_load_external_content={vi.fn()}
             on_open_image_settings={vi.fn()}
             on_open_unsubscribe_page={vi.fn()}
@@ -197,6 +222,7 @@ describe("MessageNoticeRow", () => {
     );
     act(() => by_id("load-external-content")!.click());
     act(() => by_id("message-unsubscribe")!.click());
+    act(() => by_id("message-keep-subscription")!.click());
     expect(parent_click).not.toHaveBeenCalled();
   });
 });

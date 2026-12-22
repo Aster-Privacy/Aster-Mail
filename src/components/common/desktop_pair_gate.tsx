@@ -60,6 +60,11 @@ import { WebPinOverlay } from "@/components/mobile/app_lock";
 import { get_app_lock_config } from "@/services/app_lock_store";
 import { settle_app_unlock } from "@/services/app_lock_wrap";
 import { ignore_error } from "@/lib/ignore_error";
+import {
+  clear_account_choice_request,
+  is_account_choice_requested,
+} from "@/lib/account_choice_request";
+import { AccountChooserPanel } from "@/components/auth/account_chooser_panel";
 
 type GateState =
   | "loading"
@@ -82,6 +87,10 @@ function is_keyring_locked(error: unknown): boolean {
 }
 
 const RETRY_DELAYS_MS = [10_000, 30_000, 60_000, 120_000];
+
+interface LinkTarget {
+  account_id: string | null;
+}
 
 export function unavailable_retry_delay(round: number): number {
   return RETRY_DELAYS_MS[Math.min(round, RETRY_DELAYS_MS.length - 1)];
@@ -116,6 +125,8 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
   const [unlock_account_id, set_unlock_account_id] = useState<string | null>(
     null,
   );
+  const [choice_requested, set_choice_requested] = useState(false);
+  const [link_target, set_link_target] = useState<LinkTarget | null>(null);
   const prev_auth_ref = useRef(is_authenticated);
   const t_ref = useRef(t);
   const auth_state_ref = useRef({ is_authenticated, is_loading });
@@ -171,6 +182,9 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
     }
 
     let cancelled = false;
+
+    set_choice_requested(is_account_choice_requested());
+    set_link_target(null);
 
     const finalize = async (
       pending: PendingDeviceLogin,
@@ -337,6 +351,7 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
 
     if (!was_auth && is_authenticated) {
       clear_explicit_sign_out();
+      clear_account_choice_request();
     }
 
     if (was_auth && !is_authenticated && checked && is_tauri()) {
@@ -403,25 +418,68 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
     ...accounts.slice(0, Math.max(0, index)),
   ].find((account) => account.kind !== "shared" && account.device_id);
 
-  const use_another_account = async () => {
-    if (!next_account) return;
+  const saved_accounts = accounts.filter(
+    (account) => account.kind !== "shared",
+  );
+  const offers_choice = choice_requested && saved_accounts.length > 0;
+  const linked_account_id = link_target
+    ? link_target.account_id
+    : current_account_id;
+  const linked_account = saved_accounts.find(
+    (account) => account.id === linked_account_id,
+  );
+
+  const use_account = async (account_id: string) => {
     set_gate_state("loading");
     try {
-      await switch_to_account(next_account.id);
-      if ((await get_current_account())?.id === next_account.id) return;
+      await switch_to_account(account_id);
+      if ((await get_current_account())?.id === account_id) return;
     } catch {
       show_toast(t("settings.switch_failed"), "error");
     }
     set_gate_state("pair");
   };
 
+  const use_another_account = async () => {
+    if (next_account) await use_account(next_account.id);
+  };
+
+  const choose_account = (account_id: string) => {
+    const account = saved_accounts.find((saved) => saved.id === account_id);
+
+    if (!account?.device_id || account_id === current_account_id) {
+      set_link_target({ account_id });
+
+      return;
+    }
+    void use_account(account_id);
+  };
+
+  if (gate_state === "pair" && offers_choice && !link_target) {
+    if (is_loading) return <FullPageLoader />;
+
+    return (
+      <AccountChooserPanel
+        accounts={saved_accounts}
+        body={t("auth.account_chooser_signed_out_body")}
+        on_add={() => set_link_target({ account_id: null })}
+        on_choose={(account) => choose_account(account.id)}
+      />
+    );
+  }
+
   if (gate_state === "pair") {
+    const back_to_choice = offers_choice
+      ? () => set_link_target(null)
+      : undefined;
+    const switch_account =
+      next_account && !is_loading ? use_another_account : undefined;
+
     return (
       <DesktopCodeSignIn
+        account_email={linked_account?.user.email}
         cancel_label={t("auth.link_device_use_another_account")}
-        on_cancel={
-          next_account && !is_loading ? use_another_account : undefined
-        }
+        on_cancel={back_to_choice ?? switch_account}
         on_signed_in={sign_in_with_session}
       />
     );

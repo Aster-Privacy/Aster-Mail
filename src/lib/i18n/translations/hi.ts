@@ -10959,6 +10959,7 @@ export const hi = {
     unsubscribe_use_email_link: "ईमेल में दिए गए सदस्यता छोड़ने के लिंक का उपयोग करें।",
     unsubscribe_some_need_website: "कुछ प्रेषकों की सदस्यता उनकी वेबसाइट पर छोड़नी होगी।",
     open_page: "पेज खोलें",
+    keep_subscription: "सदस्यता बनाए रखें",
     open_unsubscribe_page: "सदस्यता छोड़ने का पेज खोलें",
     stop_receiving_from: "इनसे ईमेल आना बंद करें",
     send_email: "ईमेल भेजें",
@@ -11271,6 +11272,8 @@ export const hi = {
     password_requirements: "पासवर्ड की ज़रूरतें",
     account_chooser_title: "खाता चुनें",
     account_chooser_body: "यह पता इस डिवाइस पर साइन इन किए गए किसी भी खाते से मेल नहीं खाता। जारी रखने के लिए कोई खाता चुनें।",
+    account_chooser_signed_out_body:
+      "जारी रखने के लिए इस डिवाइस पर सहेजा गया कोई खाता चुनें।",
     account_chooser_empty: "इस डिवाइस पर कोई खाता साइन इन नहीं है।",
     captcha_load_failed:
       "सुरक्षा जांच लोड नहीं हो सकी। अपना कनेक्शन या कोई कंटेंट ब्लॉकर जांचें, फिर से कोशिश करें।",
@@ -11321,6 +11324,10 @@ export const hi = {
       "पेयरिंग पूरी नहीं हो सकी। अपने डेस्कटॉप ऐप से दोबारा शुरू करें। आपका खाता जस का तस है।",
     signing_in: "साइन इन किया जा रहा है...",
     device_code_title: "यह डिवाइस लिंक करें",
+    device_code_for_account:
+      "{{email}} में साइन इन करने के लिए, इस कोड को उसी खाते से मंज़ूरी दें। अगर आप किसी दूसरे खाते से मंज़ूरी देते हैं, तो आप उस दूसरे खाते में साइन इन होंगे।",
+    device_code_any_account:
+      "यह कोड आपको उस खाते में साइन इन करता है जिससे आप इसे मंज़ूरी देते हैं।",
     device_code_instruction:
       "अपना खाता लिंक करने के लिए app.astermail.org/link-device पर यह कोड डालें।",
     device_code_copy: "कोड कॉपी करें",

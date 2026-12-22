@@ -99,6 +99,8 @@ type device_login_detail = {
   passphrase: string | null;
 };
 
+const CHECKOUT_DOMAINS = ["astermail.org", "aster.cx", "aster.me"];
+
 function scrub_checkout_secrets(): void {
   const clean_url = new URL(window.location.href);
 
@@ -190,7 +192,9 @@ export function use_sign_in_page() {
   >(null);
   const [is_checkout_payment_pending, set_is_checkout_payment_pending] =
     useState(false);
-  const checkout_runner = useRef<(() => Promise<void>) | null>(null);
+  const checkout_runner = useRef<
+    ((checkout_captcha_token?: string) => Promise<void>) | null
+  >(null);
   const [hub_account_list, set_hub_account_list] = useState<hub_account[]>([]);
   const [hub_signing_in_id, set_hub_signing_in_id] = useState<string | null>(
     null,
@@ -461,8 +465,9 @@ export function use_sign_in_page() {
       checkout_at_index === -1
         ? ""
         : checkout_identity.slice(checkout_at_index + 1).toLowerCase();
-    const checkout_domain =
-      checkout_raw_domain === "aster.cx" ? "aster.cx" : "astermail.org";
+    const checkout_domain = CHECKOUT_DOMAINS.includes(checkout_raw_domain)
+      ? checkout_raw_domain
+      : "astermail.org";
     const checkout_plan = params.get("plan") || "";
     const checkout_interval =
       params.get("billing") === "year" ? "year" : "month";
@@ -497,7 +502,7 @@ export function use_sign_in_page() {
 
     const translate = t;
 
-    checkout_runner.current = async () => {
+    checkout_runner.current = async (checkout_captcha_token) => {
       try {
         set_checkout_status(translate("auth.authenticating"));
 
@@ -556,6 +561,7 @@ export function use_sign_in_page() {
           password_hash,
           remember_me: false,
           is_adding_account,
+          captcha_token: checkout_captcha_token || undefined,
         });
 
         if (response.error || !response.data) {
@@ -688,15 +694,6 @@ export function use_sign_in_page() {
     };
   }, [auth_loading, login, has_existing_session]);
 
-  const confirm_checkout_login = useCallback(() => {
-    const run = checkout_runner.current;
-
-    checkout_runner.current = null;
-    set_checkout_confirm_email(null);
-
-    if (run) void run();
-  }, []);
-
   const cancel_checkout_login = useCallback(() => {
     checkout_runner.current = null;
     set_checkout_confirm_email(null);
@@ -706,6 +703,17 @@ export function use_sign_in_page() {
 
   const [captcha_token, set_captcha_token] = useState("");
   const turnstile_ref = useRef<TurnstileWidgetRef>(null);
+
+  const confirm_checkout_login = useCallback(() => {
+    const run = checkout_runner.current;
+
+    checkout_runner.current = null;
+    set_checkout_confirm_email(null);
+    set_captcha_token("");
+
+    if (run) void run(captcha_token);
+  }, [captcha_token]);
+
   const [pending_verification_hash, set_pending_verification_hash] = useState<
     string | null
   >(null);

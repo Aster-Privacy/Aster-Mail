@@ -20,12 +20,19 @@
 //
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { list_attachments, decrypt_attachment_meta, decrypt_attachment_data } =
-  vi.hoisted(() => ({
-    list_attachments: vi.fn(),
-    decrypt_attachment_meta: vi.fn(),
-    decrypt_attachment_data: vi.fn(),
-  }));
+const {
+  list_attachments,
+  decrypt_attachment_meta,
+  decrypt_attachment_data,
+  open_stored_message,
+} = vi.hoisted(() => ({
+  list_attachments: vi.fn(),
+  decrypt_attachment_meta: vi.fn(),
+  decrypt_attachment_data: vi.fn(),
+  open_stored_message: vi.fn(),
+}));
+
+vi.mock("./forward_as_attachment", () => ({ open_stored_message }));
 
 vi.mock("@/services/api/attachments", () => ({ list_attachments }));
 
@@ -47,7 +54,10 @@ import { load_forward_attachments } from "./forward_attachments";
 
 import {
   clear_attachment_keys,
+  is_opened_without_attachment_list,
+  note_opened_without_attachment_list,
   register_envelope_attachment_keys,
+  register_sealed_attachment_manifest,
 } from "@/services/crypto/inbound_attachment_keys";
 
 interface StoredAttachment {
@@ -57,7 +67,17 @@ interface StoredAttachment {
   content_id?: string;
   is_inline?: boolean;
   fails?: boolean;
+  data_nonce?: string;
+  row_key?: string;
 }
+
+const zero_nonce = btoa(String.fromCharCode(...new Uint8Array(12)));
+const imported_file: StoredAttachment = {
+  filename: "imported.pdf",
+  content_type: "application/pdf",
+  bytes: 64,
+  data_nonce: zero_nonce,
+};
 
 function stub_source_attachments(stored: StoredAttachment[]): void {
   list_attachments.mockResolvedValue({
@@ -68,9 +88,17 @@ function stub_source_attachments(stored: StoredAttachment[]): void {
         seq_num: index,
         size_bytes: entry.bytes,
         encrypted_data: `data-${index}`,
-        data_nonce: `nonce-${index}`,
-        encrypted_meta: `meta-${index}`,
-        meta_nonce: `meta-nonce-${index}`,
+        data_nonce: entry.data_nonce ?? `nonce-${index}`,
+        encrypted_meta: entry.row_key
+          ? btoa(
+              JSON.stringify({
+                filename: entry.filename,
+                content_type: entry.content_type,
+                session_key: entry.row_key,
+              }),
+            )
+          : `meta-${index}`,
+        meta_nonce: entry.row_key ? zero_nonce : `meta-nonce-${index}`,
         created_at: new Date(0).toISOString(),
       })),
       total: stored.length,
@@ -78,7 +106,7 @@ function stub_source_attachments(stored: StoredAttachment[]): void {
   });
 
   decrypt_attachment_meta.mockImplementation(async (encrypted_meta: string) => {
-    const index = Number(encrypted_meta.split("-")[1]);
+    const index = Number(encrypted_meta.split("-")[1] ?? 0);
     const entry = stored[index];
 
     return {
@@ -129,6 +157,66 @@ describe("load_forward_attachments", () => {
     ]);
     expect(decrypt_attachment_meta).toHaveBeenCalledTimes(1);
     expect(decrypt_attachment_data).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["an imported file", imported_file],
+    [
+      "a file whose key is in its row",
+      { ...imported_file, data_nonce: undefined, row_key: "row-key" },
+    ],
+  ])("opens the source message before %s", async (_label, file) => {
+    stub_source_attachments([file]);
+    open_stored_message.mockImplementation(async (mail_id: string) => {
+      note_opened_without_attachment_list(mail_id);
+    });
+
+    const opened_first: boolean[] = [];
+
+    decrypt_attachment_data.mockImplementation(async () => {
+      opened_first.push(is_opened_without_attachment_list("mail-1"));
+
+      return new ArrayBuffer(64);
+    });
+
+    const carried = await load_forward_attachments("mail-1", {
+      body_html: "<p>original body</p>",
+    });
+
+    expect(open_stored_message).toHaveBeenCalledTimes(1);
+    expect(open_stored_message).toHaveBeenCalledWith("mail-1");
+    expect(opened_first).toEqual([true]);
+    expect(carried.map((attachment) => attachment.name)).toEqual([
+      "imported.pdf",
+    ]);
+  });
+
+  it("does not reopen a source that needs no opening", async () => {
+    stub_source_attachments([{ ...imported_file, data_nonce: undefined }]);
+    await load_forward_attachments("mail-1", {});
+
+    stub_source_attachments([imported_file]);
+    note_opened_without_attachment_list("mail-1");
+    await load_forward_attachments("mail-1", {});
+
+    register_sealed_attachment_manifest("mail-1", []);
+    await load_forward_attachments("mail-1", {});
+
+    clear_attachment_keys();
+    stub_source_attachments([
+      { ...imported_file, data_nonce: undefined, row_key: "row-key" },
+    ]);
+    register_envelope_attachment_keys("mail-1", {
+      attachment_keys: [
+        {
+          seq: 0,
+          key: btoa(String.fromCharCode(...new Uint8Array(32).fill(1))),
+        },
+      ],
+    });
+    await load_forward_attachments("mail-1", {});
+
+    expect(open_stored_message).not.toHaveBeenCalled();
   });
 
   it("carries non-inline attachments of the forwarded message", async () => {

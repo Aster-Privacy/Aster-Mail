@@ -173,7 +173,6 @@ describe("ratchet state loading", () => {
   it("loads a well formed state", async () => {
     const serialized = await valid_serialized();
 
-    expect(DoubleRatchet.try_deserialize(serialized)).not.toBeNull();
     expect(() => DoubleRatchet.deserialize(serialized)).not.toThrow();
   });
 
@@ -278,7 +277,6 @@ describe("ratchet state loading", () => {
 
       corrupt(serialized);
 
-      expect(DoubleRatchet.try_deserialize(serialized)).toBeNull();
       expect(() => DoubleRatchet.deserialize(serialized)).toThrow(
         InvalidRatchetStateError,
       );
@@ -294,7 +292,7 @@ describe("ratchet state loading", () => {
       d: "c2VjcmV0",
     });
 
-    expect(DoubleRatchet.try_deserialize(serialized)).not.toBeNull();
+    expect(() => DoubleRatchet.deserialize(serialized)).not.toThrow();
   });
 
   it("loads a well formed session binding and bootstrap", async () => {
@@ -310,19 +308,19 @@ describe("ratchet state loading", () => {
       signed_prekey_id: "spk-1",
     };
 
-    expect(DoubleRatchet.try_deserialize(serialized)).not.toBeNull();
+    expect(() => DoubleRatchet.deserialize(serialized)).not.toThrow();
   });
 
   it("treats a state that is not an object as missing", () => {
-    expect(
-      DoubleRatchet.try_deserialize(null as unknown as SerializedState),
-    ).toBeNull();
-    expect(
-      DoubleRatchet.try_deserialize({
+    expect(() =>
+      DoubleRatchet.deserialize(null as unknown as SerializedState),
+    ).toThrow(InvalidRatchetStateError);
+    expect(() =>
+      DoubleRatchet.deserialize({
         state: "x",
         conversation_id: "c",
       } as unknown as SerializedState),
-    ).toBeNull();
+    ).toThrow(InvalidRatchetStateError);
   });
 });
 

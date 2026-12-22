@@ -32,12 +32,14 @@ import {
   judge_delivery,
   merge_delivery_logs,
   pack_delivery_entry,
+  position_key,
   read_delivery_log,
   unpack_delivery_entry,
   unsynced_delivery_entries,
   write_delivery_log,
   type DeliveryEntry,
 } from "./delivery_log";
+import { other_point_form } from "./p256_point_form";
 
 const NONCE = btoa("nonce-of-12b");
 const CIPHERTEXT = btoa("sealed body and its tag, sixteen bytes or more");
@@ -124,6 +126,115 @@ function view(
 }
 
 const ITEMS = [1, 2, 3, 4, 5].map((index) => label("m", 900 + index));
+
+const POINT_ONE =
+  "BGsX0fLhLEJH+Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT+NC4v4af5uO5+tKfA+eFivOM1drMV7Oy7ZAaDe/UfU=";
+const POINT_TWO =
+  "BHzyexiNA09+ilI4AwS1GsPAiWnid/IbNaYLSPxHZpl4B3dVENuO0EApPZrGn3Qw27p9reY86YIpngS3nSJ4c9E=";
+
+function placed(header: Record<string, unknown> = {}, nonce?: string) {
+  return {
+    header: { dh_public: POINT_TWO, message_number: 7, ...header },
+    nonce: nonce ?? "AAECAwQFBgcICQoL",
+  };
+}
+
+describe("position key", () => {
+  it("matches the shared vector", async () => {
+    expect(await position_key(POINT_ONE, placed())).toBe(
+      "LIZkcw6ZQlsiAJ3wjwY5pw",
+    );
+  });
+
+  it("is the same for the other form of a point", async () => {
+    const base = await position_key(POINT_ONE, placed());
+
+    expect(await position_key(other_point_form(POINT_ONE)!, placed())).toBe(
+      base,
+    );
+    expect(
+      await position_key(
+        POINT_ONE,
+        placed({ dh_public: other_point_form(POINT_TWO) }),
+      ),
+    ).toBe(base);
+  });
+
+  it("changes with every part and is absent for a malformed one", async () => {
+    const base = await position_key(POINT_ONE, placed());
+
+    for (const other of [
+      await position_key(POINT_TWO, placed()),
+      await position_key(POINT_ONE, placed({ dh_public: POINT_ONE })),
+      await position_key(POINT_ONE, placed({ message_number: 8 })),
+      await position_key(POINT_ONE, placed({}, "AAECAwQFBgcICQoM")),
+    ]) {
+      expect(other).toHaveLength(22);
+      expect(other).not.toBe(base);
+    }
+
+    for (const missing of [
+      await position_key(null, placed()),
+      await position_key(btoa("short"), placed()),
+      await position_key(POINT_ONE, placed({ message_number: -1 })),
+      await position_key(POINT_ONE, placed({ message_number: 2 ** 32 })),
+      await position_key(POINT_ONE, placed({ dh_public: "%%" })),
+      await position_key(POINT_ONE, placed({}, btoa("short"))),
+      await position_key(POINT_ONE, {}),
+    ]) {
+      expect(missing).toBeNull();
+    }
+  });
+});
+
+describe("positions in the log", () => {
+  const K = label("k", 1);
+  const OTHER = label("k", 2);
+  const P = label("p", 1);
+  const judge = (
+    entries: Map<string, DeliveryEntry>,
+    key: string,
+    item: string,
+    now: number,
+    record = true,
+    position: string | null = P,
+  ) =>
+    judge_delivery({
+      entries,
+      key,
+      position,
+      item,
+      sender: tag(1),
+      now,
+      record,
+      siblings: [],
+    });
+
+  it("finds a repeat by position and keeps it for its own sealed bytes", () => {
+    const entries = new Map<string, DeliveryEntry>();
+
+    expect(judge(entries, K, ITEMS[0], 10, false).verdict).toBe("first");
+    expect(judge(entries, OTHER, ITEMS[1], 20).verdict).toBe("repeat");
+    expect(judge(entries, OTHER, ITEMS[1], 30, false, null).verdict).toBe(
+      "repeat",
+    );
+    expect(judge(entries, OTHER, ITEMS[0], 40).verdict).toBe("same_item");
+  });
+
+  it("gives an older entry its position with the time it already had", () => {
+    const entries = new Map<string, DeliveryEntry>();
+
+    judge(entries, K, ITEMS[0], 10, true, null);
+    judge(entries, OTHER, ITEMS[1], 20, false);
+
+    expect(judge(entries, K, ITEMS[0], 30)).toEqual({
+      verdict: "same_item",
+      changed: [{ k: P, m: ITEMS[0], s: tag(1), t: 10 }],
+      candidates: [],
+    });
+    expect(judge(entries, OTHER, ITEMS[1], 40, false).verdict).toBe("repeat");
+  });
+});
 
 describe("delivery key", () => {
   it("has a fixed short length and depends on the nonce and the sealed body", async () => {
