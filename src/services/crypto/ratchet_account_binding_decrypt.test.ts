@@ -1263,7 +1263,7 @@ describe("decrypting an older start after an account bound opening", () => {
     }
 
     async function expect_text_without_a_confirmed_sender(
-      read: () => Promise<string>,
+      read: () => Promise<string | null>,
       message_id: string,
     ) {
       for (let pass = 0; pass < 3; pass++) {

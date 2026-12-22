@@ -894,10 +894,7 @@ export async function preload_email_detail(
       }
 
       const thread_sanitized = new Map<string, PreloadedSanitizedContent>();
-      const thread_cid_resolved = new Map<
-        string,
-        { html: string; blob_urls: string[] }
-      >();
+      const thread_cid_resolved = new Map<string, PreloadedCidHtml>();
       const old_entry = preload_cache.get(target_id);
 
       if (old_entry) revoke_entry_cid_urls(old_entry);
