@@ -24,6 +24,8 @@ import { useMemo } from "react";
 
 import { detect_unsubscribe_info } from "@/utils/unsubscribe_detector";
 import { use_unsubscribed_senders } from "@/hooks/use_unsubscribed_senders";
+import { use_preferences } from "@/contexts/preferences_context";
+import { is_sender_kept } from "@/utils/kept_unsubscribe_senders";
 import { use_unsubscribe_action } from "@/hooks/use_unsubscribe_action";
 import { use_i18n } from "@/lib/i18n/context";
 import { safe_sender_name } from "@/lib/sender_trust_store";
@@ -51,6 +53,7 @@ export function row_has_unsubscribe_header(
 export function RowUnsubscribeChip({ email }: RowUnsubscribeChipProps) {
   const { t } = use_i18n();
   const { is_unsubscribed } = use_unsubscribed_senders();
+  const { preferences } = use_preferences();
   const unsubscribe_info = useMemo(
     () =>
       detect_unsubscribe_info(undefined, undefined, {
@@ -76,6 +79,7 @@ export function RowUnsubscribeChip({ email }: RowUnsubscribeChipProps) {
   if (
     !unsubscribe_info.has_unsubscribe ||
     is_pending ||
+    is_sender_kept(preferences.kept_unsubscribe_senders, email.sender_email) ||
     is_unsubscribed(email.sender_email)
   ) {
     return null;

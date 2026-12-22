@@ -71,6 +71,7 @@ interface MessageNoticeRowProps {
   on_open_image_settings: () => void;
   unsubscribe_state: UnsubscribeNoticeState | null;
   on_unsubscribe: () => void;
+  on_keep_subscription: () => void;
   on_open_unsubscribe_page: () => void;
 }
 
@@ -84,6 +85,7 @@ export function MessageNoticeRow({
   on_open_image_settings,
   unsubscribe_state,
   on_unsubscribe,
+  on_keep_subscription,
   on_open_unsubscribe_page,
 }: MessageNoticeRowProps): React.ReactElement | null {
   const { t } = use_i18n();
@@ -163,25 +165,44 @@ export function MessageNoticeRow({
         </div>
       )}
       {unsubscribe_state && (
-        <button
-          aria-busy={unsubscribe_state === "loading" || undefined}
-          className={`${LINK_CLASS} ${external_parts.length > 0 ? "sm:ms-auto" : ""}`}
-          data-testid="message-unsubscribe"
-          disabled={unsubscribe_state === "loading"}
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (unsubscribe_state === "manual") {
-              on_open_unsubscribe_page();
-            } else {
-              on_unsubscribe();
-            }
-          }}
+        <div
+          className={`flex min-w-0 flex-wrap items-center gap-x-1.5 ${external_parts.length > 0 ? "sm:ms-auto" : ""}`}
         >
-          {unsubscribe_state === "manual"
-            ? t("mail.open_unsubscribe_page")
-            : t("mail.unsubscribe")}
-        </button>
+          <button
+            aria-busy={unsubscribe_state === "loading" || undefined}
+            className={LINK_CLASS}
+            data-testid="message-unsubscribe"
+            disabled={unsubscribe_state === "loading"}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (unsubscribe_state === "manual") {
+                on_open_unsubscribe_page();
+              } else {
+                on_unsubscribe();
+              }
+            }}
+          >
+            {unsubscribe_state === "manual"
+              ? t("mail.open_unsubscribe_page")
+              : t("mail.unsubscribe")}
+          </button>
+          <span aria-hidden="true" className="text-txt-muted">
+            ·
+          </span>
+          <button
+            className={LINK_CLASS}
+            data-testid="message-keep-subscription"
+            disabled={unsubscribe_state === "loading"}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              on_keep_subscription();
+            }}
+          >
+            {t("mail.keep_subscription")}
+          </button>
+        </div>
       )}
     </div>
   );

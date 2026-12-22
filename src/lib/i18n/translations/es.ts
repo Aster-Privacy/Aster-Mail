@@ -11274,6 +11274,7 @@ export const es = {
     op_starred_emails: "Correos con estrella",
     op_unread_emails: "Correos no leídos",
     op_without_attachments: "Sin adjuntos",
+    keep_subscription: "Mantener suscripción",
     open_unsubscribe_page: "Abrir página para cancelar suscripción",
     param_removed_from_n_links: "{{param}} eliminado de {{count}} enlace(s)",
     reply_quote_header: "El {{date}}, {{name}} escribió:",
