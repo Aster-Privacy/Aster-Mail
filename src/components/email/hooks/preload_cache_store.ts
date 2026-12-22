@@ -23,6 +23,7 @@ import type { DecryptedThreadMessage } from "@/types/thread";
 import type { DecryptedEmail } from "@/components/email/hooks/email_detail_types";
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 import type { MailItem } from "@/services/api/mail";
+import type { PreloadedBody } from "@/components/email/shared/preloaded_body";
 import type { DraftWithContent } from "@/services/api/multi_drafts";
 
 import { LOCKDOWN_CHANGED_EVENT } from "@/services/lockdown_store";
@@ -31,6 +32,7 @@ import {
   get_vault_account_epoch,
   on_vault_cleared,
 } from "@/services/crypto/memory_key_store";
+import { is_same_body } from "@/components/email/shared/preloaded_body";
 import { clear_iframe_height_cache } from "@/components/email/sandboxed_email_renderer/helpers";
 import { revoke_cid_blob_urls } from "@/lib/cid_resolver";
 import { clear_attachment_meta_cache } from "@/services/attachment_meta_cache";
@@ -38,10 +40,17 @@ import { clear_attachment_preview_cache } from "@/services/attachment_preview_ca
 import { were_decrypted_mime_attachments_evicted } from "@/services/decrypted_mime_attachments";
 
 export interface PreloadedSanitizedContent {
+  source: PreloadedBody;
   html: string;
   body_background?: string;
   is_plain_text: boolean;
   external_content: ExternalContentReport;
+}
+
+export interface PreloadedCidHtml {
+  source: PreloadedBody;
+  html: string;
+  blob_urls: string[];
 }
 
 export interface PreloadedEmail {
@@ -54,8 +63,8 @@ export interface PreloadedEmail {
   current_user_name: string;
   vault_account_epoch?: number;
   thread_sanitized: Map<string, PreloadedSanitizedContent>;
-  cid_resolved?: { html: string; blob_urls: string[] };
-  thread_cid_resolved: Map<string, { html: string; blob_urls: string[] }>;
+  cid_resolved?: PreloadedCidHtml;
+  thread_cid_resolved: Map<string, PreloadedCidHtml>;
   time: number;
   is_stale: boolean;
   conversation_grouping: boolean;
@@ -378,10 +387,12 @@ export function delete_preloaded_email(email_id: string): void {
 
 export function pop_preloaded_cid(
   email_id: string,
-): { html: string; blob_urls: string[] } | null {
+  live: Partial<PreloadedBody>,
+): PreloadedCidHtml | null {
   const entry = peek_preloaded_email(email_id);
 
   if (!entry?.cid_resolved) return null;
+  if (!is_same_body(entry.cid_resolved.source, live)) return null;
   const result = entry.cid_resolved;
 
   if (entry.thread_cid_resolved.get(email_id)?.blob_urls === result.blob_urls) {
@@ -395,13 +406,14 @@ export function pop_preloaded_cid(
 
 export function pop_preloaded_thread_cid(
   message_id: string,
-): { html: string; blob_urls: string[] } | null {
+  live: Partial<PreloadedBody>,
+): PreloadedCidHtml | null {
   for (const [email_id, entry] of preload_cache) {
     if (!is_from_current_account(entry)) continue;
 
     const result = entry.thread_cid_resolved.get(message_id);
 
-    if (result) {
+    if (result && is_same_body(result.source, live)) {
       entry.thread_cid_resolved.delete(message_id);
 
       if (entry.cid_resolved?.blob_urls === result.blob_urls) {

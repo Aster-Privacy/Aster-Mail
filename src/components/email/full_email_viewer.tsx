@@ -24,6 +24,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { useMemo } from "react";
 
+import { displayed_header } from "@/components/email/shared/displayed_header";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
 import { TrackingProtectionShield } from "@/components/email/tracking_protection_shield";
@@ -432,6 +433,9 @@ export function FullEmailViewer({
   }
 
   const email = viewer.email!;
+  const header_email = email
+    ? displayed_header(email, viewer.thread_messages)
+    : email;
   const show_content_skeleton =
     (!content_ready ||
       viewer.is_loading ||
@@ -538,20 +542,20 @@ export function FullEmailViewer({
                     style={{ verticalAlign: "-0.15em" }}
                   >
                     <EncryptionInfoDropdown
-                      e2e_verified={viewer.e2e_verified}
-                      sender_bound={viewer.e2e_sender_bound}
-                      details_sealed={viewer.e2e_details_sealed}
-                      sent_encryption_scope={viewer.sent_encryption_scope}
+                      e2e_verified={!!header_email.e2e_verified}
+                      sender_bound={!!header_email.e2e_sender_bound}
+                      details_sealed={!!header_email.e2e_details_sealed}
+                      sent_encryption_scope={header_email.sent_encryption_scope}
                       has_pq_protection={viewer.has_pq_protection}
                       has_recipient_key={viewer.has_recipient_key}
                       is_external={viewer.is_external}
                       is_received={viewer.mail_item?.item_type === "received"}
-                      sender_verification={email.sender_verification}
+                      sender_verification={header_email.sender_verification}
                       size={22}
                     />
                     <SafetyNumberNotice
-                      email={email.sender_email}
-                      name={email.sender}
+                      email={header_email.sender_email}
+                      name={header_email.sender}
                     />
                     {external_content_state.report && (
                       <TrackingProtectionShield
@@ -560,7 +564,7 @@ export function FullEmailViewer({
                       />
                     )}
                   </span>
-                  {email.subject || t("mail.no_subject")}
+                  {header_email.subject || t("mail.no_subject")}
                 </h1>
                 {viewer.mail_item?.is_spam === true && (
                   <EmailTag

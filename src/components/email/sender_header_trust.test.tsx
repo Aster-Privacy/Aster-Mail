@@ -37,7 +37,9 @@ vi.mock("@/components/email/email_profile_trigger", () => ({
   EmailProfileTrigger: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("@/components/common/encryption_info_dropdown", () => ({
-  EncryptionInfoDropdown: () => null,
+  EncryptionInfoDropdown: (props: { sender_bound?: boolean }) => (
+    <span>{props.sender_bound ? "lock-bound" : "lock-open"}</span>
+  ),
 }));
 vi.mock("@/components/email/verified_sender_badge", () => ({
   VerifiedSenderBadge: () => <span>verified-badge</span>,
@@ -150,5 +152,54 @@ describe.each(HEADERS)("the %s header of mail filed as sent", (_name, show) => {
     expect(shown_text(show(mail("other@example.com")))).toContain(
       "verified-badge",
     );
+  });
+});
+
+describe("the popup header of a message shown from its thread", () => {
+  function popup_text(thread_messages: unknown[]): string {
+    return shown_text(
+      <PopupEmailHeader
+        email={
+          {
+            ...(mail("item@example.com") as object),
+            e2e_verified: true,
+            e2e_sender_bound: true,
+          } as never
+        }
+        format_email_popup={() => "Today"}
+        is_fullscreen={false}
+        mail_item={{ id: "1", item_type: "received" } as never}
+        on_close={() => {}}
+        pending_thread_count={0}
+        t={(key) => key}
+        thread_messages={thread_messages as never}
+        timestamp_date={{ current: null }}
+      />,
+    );
+  }
+
+  it("takes the lock and the sender from the copy on screen", () => {
+    const text = popup_text([
+      {
+        id: "1",
+        item_type: "received",
+        sender_name: "Thread Sender",
+        sender_email: "thread@example.com",
+        subject: "Hello",
+        body: "shown words",
+      },
+    ]);
+
+    expect(text).toContain("lock-open");
+    expect(text).not.toContain("lock-bound");
+    expect(text).toContain("Thread Sender");
+    expect(text).not.toContain("Someone");
+  });
+
+  it("stays as it was while the thread loads", () => {
+    const text = popup_text([]);
+
+    expect(text).toContain("lock-bound");
+    expect(text).toContain("Someone");
   });
 });

@@ -146,4 +146,28 @@ describe("preload_email_detail with decrypted attachments", () => {
     expect(entry?.thread_messages[0]?.decrypted_content_tag).toBeUndefined();
     expect(entry?.email.has_attachment).toBe(false);
   });
+
+  it.each([
+    [true, "invalid"],
+    [true, "verified"],
+    [false, undefined],
+  ])(
+    "carries the signature result when decrypted is %s: %s",
+    async (decrypted, expected) => {
+      seed_server(decrypted);
+      mocks.resolve_inbound_pgp_body.mockResolvedValue({
+        body: decrypted ? "Signed words." : ARMORED,
+        decrypted,
+        verified: expected === "verified",
+        sender_verification: expected ?? "invalid",
+      });
+
+      await preload_email_detail("msg_pgp", undefined, true, false);
+
+      const entry = get_preload_cache().get("msg_pgp");
+
+      expect(entry?.email.sender_verification).toBe(expected);
+      expect(entry?.thread_messages[0]?.sender_verification).toBe(expected);
+    },
+  );
 });

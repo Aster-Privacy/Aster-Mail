@@ -228,6 +228,7 @@ function build_preloaded_email(preloaded: PreloadedEmail): DecryptedEmail {
     e2e_sender_bound: !!pe.e2e_sender_bound,
     e2e_details_sealed: !!pe.e2e_details_sealed,
     sent_encryption_scope: pe.sent_encryption_scope,
+    sender_verification: pe.sender_verification,
   };
 }
 

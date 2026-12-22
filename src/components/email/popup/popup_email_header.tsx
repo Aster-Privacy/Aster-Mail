@@ -48,6 +48,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { displayed_header } from "@/components/email/shared/displayed_header";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
 import { TrackingProtectionShield } from "@/components/email/tracking_protection_shield";
@@ -102,7 +103,7 @@ interface PopupEmailHeaderProps {
 
 export function PopupEmailHeader({
   t,
-  email: source_email,
+  email: opened_email,
   mail_item,
   is_fullscreen,
   thread_messages,
@@ -115,6 +116,7 @@ export function PopupEmailHeader({
   tracking_report,
   label_hints,
 }: PopupEmailHeaderProps) {
+  const source_email = displayed_header(opened_email, thread_messages);
   const live_identity = useSyncExternalStore(
     subscribe_message_sender_identity,
     live_sender_identity_reader(source_email.id),

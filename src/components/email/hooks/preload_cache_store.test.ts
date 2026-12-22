@@ -49,6 +49,8 @@ import {
   set_cached_iframe_height,
 } from "@/components/email/sandboxed_email_renderer";
 
+const SOURCE = { html_content: "<p>body</p>", body: "body" };
+
 function seed_entry(overrides: Record<string, unknown> = {}): void {
   get_preload_cache().set("email_1", {
     mail_item: { id: "email_1", thread_token: "thread_1" },
@@ -208,20 +210,36 @@ describe("preload cache account scope", () => {
   it("does not resolve inline images from an earlier account epoch", () => {
     seed_entry({
       vault_account_epoch: get_vault_account_epoch() - 1,
-      cid_resolved: { html: "<p>body</p>", blob_urls: [] },
+      cid_resolved: { source: SOURCE, html: "<p>body</p>", blob_urls: [] },
       thread_cid_resolved: new Map([
-        ["message_1", { html: "<p>thread</p>", blob_urls: [] }],
+        ["message_1", { source: SOURCE, html: "<p>thread</p>", blob_urls: [] }],
       ]),
     });
 
-    expect(pop_preloaded_thread_cid("message_1")).toBeNull();
-    expect(pop_preloaded_cid("email_1")).toBeNull();
+    expect(pop_preloaded_thread_cid("message_1", SOURCE)).toBeNull();
+    expect(pop_preloaded_cid("email_1", SOURCE)).toBeNull();
+  });
+
+  it("hands out inline images only for the body they were made from", () => {
+    const resolved = { source: SOURCE, html: "<p>resolved</p>", blob_urls: [] };
+    const other = { html_content: "<p>other</p>", body: "body" };
+
+    seed_entry({
+      cid_resolved: { ...resolved, blob_urls: [] },
+      thread_cid_resolved: new Map([["message_1", resolved]]),
+    });
+
+    expect(pop_preloaded_thread_cid("message_1", other)).toBeNull();
+    expect(pop_preloaded_cid("email_1", other)).toBeNull();
+    expect(pop_preloaded_thread_cid("message_1", SOURCE)).toBe(resolved);
+    expect(pop_preloaded_cid("email_1", SOURCE)?.html).toBe("<p>resolved</p>");
   });
 
   it("keeps a thread view's inline images after it takes the preloaded body", () => {
     const revoked: string[] = [];
     const original = URL.revokeObjectURL;
     const shared = {
+      source: SOURCE,
       html: '<img src="blob:shared">',
       blob_urls: ["blob:shared"],
     };
@@ -236,8 +254,8 @@ describe("preload cache account scope", () => {
         thread_cid_resolved: new Map([["email_1", shared]]),
       });
 
-      expect(pop_preloaded_thread_cid("email_1")).toBe(shared);
-      expect(pop_preloaded_cid("email_1")).toBeNull();
+      expect(pop_preloaded_thread_cid("email_1", SOURCE)).toBe(shared);
+      expect(pop_preloaded_cid("email_1", SOURCE)).toBeNull();
 
       clear_preload_cache();
     } finally {
@@ -250,7 +268,7 @@ describe("preload cache account scope", () => {
   it("keeps a viewer's inline images after it takes the preloaded body", () => {
     const revoked: string[] = [];
     const original = URL.revokeObjectURL;
-    const shared = { html: "", blob_urls: ["blob:shared"] };
+    const shared = { source: SOURCE, html: "", blob_urls: ["blob:shared"] };
 
     URL.revokeObjectURL = (url: string) => {
       revoked.push(url);
@@ -262,8 +280,8 @@ describe("preload cache account scope", () => {
         thread_cid_resolved: new Map([["email_1", shared]]),
       });
 
-      expect(pop_preloaded_cid("email_1")).toBe(shared);
-      expect(pop_preloaded_thread_cid("email_1")).toBeNull();
+      expect(pop_preloaded_cid("email_1", SOURCE)).toBe(shared);
+      expect(pop_preloaded_thread_cid("email_1", SOURCE)).toBeNull();
 
       clear_preload_cache();
     } finally {
@@ -283,9 +301,12 @@ describe("preload cache account scope", () => {
 
     try {
       seed_entry({
-        cid_resolved: { html: "", blob_urls: ["blob:body"] },
+        cid_resolved: { source: SOURCE, html: "", blob_urls: ["blob:body"] },
         thread_cid_resolved: new Map([
-          ["message_1", { html: "", blob_urls: ["blob:thread"] }],
+          [
+            "message_1",
+            { source: SOURCE, html: "", blob_urls: ["blob:thread"] },
+          ],
         ]),
       });
 
