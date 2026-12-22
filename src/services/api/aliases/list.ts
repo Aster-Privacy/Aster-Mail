@@ -142,6 +142,9 @@ export async function get_alias_counts(): Promise<
         count: (d.count ?? d.current_count ?? 0) as number,
         max: (d.max ?? d.max_aliases ?? 0) as number,
         can_create: (d.can_create ?? false) as boolean,
+        ...(Array.isArray(d.offered_domains)
+          ? { offered_domains: d.offered_domains as string[] }
+          : {}),
       },
     };
   }
