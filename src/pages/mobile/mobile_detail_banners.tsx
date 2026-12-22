@@ -31,6 +31,7 @@ import {
 import { ChevronRightIcon } from "@heroicons/react/16/solid";
 import { XMarkIcon } from "@heroicons/react/20/solid";
 
+import { NEUTRAL_ALERT_CLASS } from "@/components/ui/status_alert";
 import { is_system_email } from "@/lib/utils";
 import {
   TrackingProtectionDetails,
@@ -161,7 +162,7 @@ export function MobileUnsubscribeBanner({
   };
 
   return (
-    <div className="mx-4 mt-3 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-secondary)] px-3 py-2.5">
+    <div className={`mx-4 mt-3 px-3 py-2.5 ${NEUTRAL_ALERT_CLASS}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <EnvelopeIcon className="h-5 w-5 shrink-0 text-[var(--text-muted)]" />
         <div className="min-w-0 grow basis-56">
@@ -241,7 +242,7 @@ export function MobileExternalContentBanner({
         : "";
 
   return (
-    <div className="mx-4 mt-3 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-secondary)] px-3 py-2.5">
+    <div className={`mx-4 mt-3 px-3 py-2.5 ${NEUTRAL_ALERT_CLASS}`}>
       <div className="flex items-center gap-3">
         <ShieldExclamationIcon className="h-5 w-5 shrink-0 text-amber-500" />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">

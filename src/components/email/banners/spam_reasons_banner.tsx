@@ -25,6 +25,7 @@ import { ExclamationTriangleIcon } from "@heroicons/react/24/solid";
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/16/solid";
 import { motion, AnimatePresence } from "framer-motion";
 
+import { NEUTRAL_ALERT_CLASS } from "@/components/ui/status_alert";
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 
@@ -81,7 +82,7 @@ export function SpamReasonsBanner({
   }
 
   return (
-    <div className="mx-4 mt-2 mb-3 rounded-md bg-surf-secondary border border-edge-secondary">
+    <div className={`mx-4 mt-2 mb-3 ${NEUTRAL_ALERT_CLASS}`}>
       <div className="flex items-start gap-2 px-3 py-2">
         <ExclamationTriangleIcon className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">

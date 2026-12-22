@@ -23,6 +23,7 @@ import type { TranslationKey } from "@/lib/i18n";
 import type { RefObject } from "react";
 
 import { motion } from "framer-motion";
+import { StatusAlert } from "@/components/ui/status_alert";
 import { StarIcon } from "@/components/icons/theme_icons";
 import {
   StarIcon as StarIconSolid,
@@ -472,10 +473,10 @@ export function ModalContactList({
       {error && (
         <motion.div
           animate={{ opacity: 1, y: 0 }}
-          className="mx-5 mt-4 p-3 rounded-lg bg-red-500/10 border border-red-500/20"
+          className="mx-5 mt-4"
           initial={reduce_motion ? false : { opacity: 0, y: -10 }}
         >
-          <p className="text-[13px] text-red-500">{error}</p>
+          <StatusAlert tone="error">{error}</StatusAlert>
         </motion.div>
       )}
 
