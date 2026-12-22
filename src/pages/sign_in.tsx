@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { FullPageLoader } from "@/components/common/full_page_loader";
 import { SectionSpinner } from "@/components/ui/section_spinner";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
@@ -162,11 +163,7 @@ export default function SignInPage() {
   } = use_sign_in_page();
 
   if (auth_loading || has_existing_session) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center bg-surf-primary">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <FullPageLoader />;
   }
 
   if (is_checkout_login) {
