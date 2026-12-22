@@ -69,7 +69,7 @@ const CATEGORY_ICON: Record<
 
 const TEMPLATE_ICON: Record<
   string,
-  React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>
+  React.ComponentType<React.SVGProps<SVGSVGElement>>
 > = {
   folder_auto_clean: ClockIcon,
   newsletters: NewspaperIcon,

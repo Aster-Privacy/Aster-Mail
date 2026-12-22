@@ -6997,6 +6997,22 @@ const settings_id_additional = {
   alias_export_source_directories: "Direktori",
   alias_export_source_ghost: "Alias Ghost",
   plan_f_alias_transfer: "Pemindahan alias",
+  encryption_pq_heading:
+    "Perlindungan pascakuantum",
+  encryption_pq_detail:
+    "Jika kedua akun Aster memiliki kunci yang kompatibel, aplikasi menggabungkan kesepakatan kunci klasik dengan ML-KEM-768 dan menurunkan rahasia bersama menggunakan HKDF-SHA-256. Ini membantu melindungi pesan dari serangan kuantum di masa depan.",
+  encryption_pq_compatibility:
+    "OpenPGP standar tetap tersedia untuk penerima yang kompatibel di luar Aster. Perlindungan pascakuantum memerlukan kunci penerima yang kompatibel.",
+  export_private_key_confirm:
+    "Saya memahami risikonya dan akan menjaga kunci pribadi saya tetap aman.",
+  ghost_aliases_send_explanation:
+    "Buat alamat pengiriman sementara di Tulis untuk menjaga alamat utama Anda tetap pribadi.",
+  ghost_aliases_receive_explanation:
+    "Balasan dan percakapan berkelanjutan diperbolehkan. Untuk email yang hanya masuk, gunakan alias biasa.",
+  ghost_aliases_policy_explanation:
+    "Anda bertanggung jawab atas alias yang Anda buat. Aster dapat menyelidiki penyalahgunaan dan membatasi akun sesuai ketentuannya.",
+  sending_blocks_primary_always_enabled:
+    "Pengiriman selalu aktif untuk alamat utama Anda.",
 } satisfies Partial<Translations["settings"]>;
 
 export const id: Translations = {

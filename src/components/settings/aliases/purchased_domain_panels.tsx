@@ -232,7 +232,7 @@ export function DnsIncluded() {
           title={t("settings.domain_purchase_included_heading")}
         >
           <dl className="flex flex-col gap-0.5">
-            {items.map((item, index) => (
+            {items.map((item) => (
               <div
                 key={item.title}
                 className={`flex min-h-[84px] flex-col justify-center px-5 py-3.5 ${FLOATING_ROW_CLASS}`}

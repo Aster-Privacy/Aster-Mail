@@ -24,7 +24,6 @@ import type { TranslationKey } from "@/lib/i18n";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ChartPieIcon,
   CircleStackIcon,
   EnvelopeIcon,
   PaperClipIcon,
@@ -64,7 +63,7 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_storage_palette } from "@/lib/storage_palette";
 import { payment_url_or_throw } from "@/lib/payment_url";
-import { format_bytes, format_decimal, format_number } from "@/lib/utils";
+import { format_bytes, format_number } from "@/lib/utils";
 import { AsterMarkIcon } from "@/components/common/aster_mark_icon";
 import {
   addon_return_url,
@@ -274,12 +273,6 @@ export function build_bar_segments(shares: number[]): number[] {
   return visible.map((share) => share * scale);
 }
 
-function share_of(bytes: number, total: number): number {
-  if (total <= 0 || bytes <= 0) return 0;
-
-  return Math.min(100, (bytes / total) * 100);
-}
-
 export function StorageSection() {
   const { t } = use_i18n();
   const storage_palette = use_storage_palette();
@@ -436,11 +429,6 @@ export function StorageSection() {
       ? (total_used / total_limit) * 100
       : (overview?.percentage_used ?? 0);
   const available_bytes = Math.max(0, total_limit - total_used);
-  const categories = useMemo(
-    () => (overview?.categories ?? []).filter((entry) => entry.bytes_used > 0),
-    [overview],
-  );
-
   const breakdown_rows = useMemo(() => {
     const by_name = new Map(
       (overview?.categories ?? []).map((entry) => [entry.name, entry]),
@@ -581,11 +569,6 @@ export function StorageSection() {
       />
     );
   }
-
-  const total_breakdown_bytes = breakdown_rows.reduce(
-    (sum, entry) => sum + entry.bytes_used,
-    0,
-  );
 
   const status_label =
     percentage >= 100
