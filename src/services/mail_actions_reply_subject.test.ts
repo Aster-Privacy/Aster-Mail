@@ -48,7 +48,7 @@ vi.mock("./key_trust_consent", () => ({
 vi.mock("./post_quantum_consent", () => ({
   ensure_post_quantum_consent: vi.fn(async () => ({
     proceed: true,
-    allow_non_post_quantum: false,
+    post_quantum_grant: undefined,
   })),
 }));
 
@@ -64,6 +64,10 @@ vi.mock("./account_manager", () => ({
 
 vi.mock("@/components/compose/compose_shared_core", () => ({
   get_aster_footer: vi.fn(() => ""),
+  extract_inline_images: vi.fn((html: string) => ({
+    processed_html: html,
+    images: [],
+  })),
 }));
 
 vi.mock("@/lib/html_sanitizer", () => ({
@@ -88,6 +92,17 @@ const callbacks = {
   on_error: vi.fn(),
 };
 
+function queued_payload(): Record<string, unknown> {
+  const calls = [
+    ...queue_email.mock.calls,
+    ...queue_email_to_server.mock.calls,
+  ];
+
+  expect(calls).toHaveLength(1);
+
+  return calls[0][0];
+}
+
 describe("send_reply subject", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -96,18 +111,25 @@ describe("send_reply subject", () => {
   it("prefixes the original subject when the composer passes none", async () => {
     await send_reply({ original, message: "body", reply_all: true }, callbacks);
 
-    const payload = queue_email.mock.calls[0][0];
+    const payload = queued_payload();
 
     expect(payload.subject).toBe("Re: Hello");
     expect(payload.envelope_subject).toBe("Hello");
   });
 
-  it.each([0, 5000])(
-    "sends an edited reply-all subject and keeps the threading headers (delay %i)",
-    async (delay) => {
+  it.each([
+    ["directly", 0, "astermail.org", queue_email],
+    ["through the server queue", 5000, "example.com", queue_email_to_server],
+  ])(
+    "sends an edited reply-all subject %s and keeps the threading headers",
+    async (_path, delay, domain, queue) => {
       await send_reply(
         {
-          original,
+          original: {
+            ...original,
+            sender_email: `sender@${domain}`,
+            cc: [`alice@${domain}`],
+          },
           message: "body",
           reply_all: true,
           subject: "Re: Updated plan",
@@ -118,15 +140,15 @@ describe("send_reply subject", () => {
         delay,
       );
 
-      const payload = delay
-        ? queue_email_to_server.mock.calls[0][0]
-        : queue_email.mock.calls[0][0];
+      expect(queue).toHaveBeenCalledTimes(1);
+
+      const payload = queued_payload();
 
       expect(payload.subject).toBe("Re: Updated plan");
       expect(payload.envelope_subject).toBe("Updated plan");
       expect(payload.in_reply_to).toBe("<original@example.com>");
       expect(payload.thread_id).toBe("thread-1");
-      expect(payload.cc).toEqual(["alice@example.com"]);
+      expect(payload.cc).toEqual([`alice@${domain}`]);
     },
   );
 
@@ -136,7 +158,7 @@ describe("send_reply subject", () => {
       callbacks,
     );
 
-    const payload = queue_email.mock.calls[0][0];
+    const payload = queued_payload();
 
     expect(payload.subject).toBe("Different topic");
     expect(payload.envelope_subject).toBe("Different topic");
@@ -145,7 +167,7 @@ describe("send_reply subject", () => {
   it("sends an empty subject when the user clears it", async () => {
     await send_reply({ original, message: "body", subject: "" }, callbacks);
 
-    expect(queue_email.mock.calls[0][0].subject).toBe("");
+    expect(queued_payload().subject).toBe("");
   });
 
   it("folds line breaks and limits the length", async () => {
@@ -158,7 +180,7 @@ describe("send_reply subject", () => {
       callbacks,
     );
 
-    const subject = queue_email.mock.calls[0][0].subject as string;
+    const subject = queued_payload().subject as string;
 
     expect(subject.startsWith("New Bcc: x@example.com a")).toBe(true);
     expect(subject).toHaveLength(998);
