@@ -27,6 +27,7 @@ import { set_post_quantum_prompt_handler } from "@/services/post_quantum_consent
 interface PromptState {
   recipients: string[];
   downgraded: string[];
+  unverified: string[];
 }
 
 export function PostQuantumSendPrompt(): React.ReactElement {
@@ -35,12 +36,12 @@ export function PostQuantumSendPrompt(): React.ReactElement {
   const pending_resolve = useRef<((allow: boolean) => void) | null>(null);
 
   useEffect(() => {
-    set_post_quantum_prompt_handler((recipients, downgraded) => {
+    set_post_quantum_prompt_handler((recipients, downgraded, unverified) => {
       pending_resolve.current?.(false);
 
       return new Promise<boolean>((resolve) => {
         pending_resolve.current = resolve;
-        set_state({ recipients, downgraded });
+        set_state({ recipients, downgraded, unverified });
       });
     });
 
@@ -58,38 +59,47 @@ export function PostQuantumSendPrompt(): React.ReactElement {
   };
 
   const downgraded = state?.downgraded ?? [];
-  const is_downgrade = downgraded.length > 0;
-
-  const downgraded_keys = new Set(downgraded.map((r) => r.toLowerCase()));
-  const unavailable = (state?.recipients ?? []).filter(
-    (r) => !downgraded_keys.has(r.toLowerCase()),
+  const unverified = state?.unverified ?? [];
+  const unpublished = (state?.recipients ?? []).filter(
+    (recipient) =>
+      !downgraded.includes(recipient) && !unverified.includes(recipient),
   );
-  const description = [
-    is_downgrade &&
-      t("common.post_quantum_downgrade_message", {
-        recipients: downgraded.join(", "),
-      }),
-    (!is_downgrade || unavailable.length > 0) &&
-      t("common.post_quantum_unavailable_message", {
-        recipients: unavailable.join(", "),
-      }),
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const reasons = [
+    {
+      key: "common.post_quantum_downgrade_message" as const,
+      recipients: downgraded,
+    },
+    {
+      key: "common.post_quantum_unverified_message" as const,
+      recipients: unverified,
+    },
+    {
+      key: "common.post_quantum_unavailable_message" as const,
+      recipients: unpublished,
+    },
+  ].filter(({ recipients }) => recipients.length > 0);
 
   return (
     <ConfirmModal
       hide_dont_ask
       confirm_text={t("common.post_quantum_send_anyway")}
       confirm_variant="destructive"
-      description={description}
+      description={
+        <span className="block max-h-[calc(100dvh-13rem)] overflow-y-auto">
+          {reasons.map(({ key, recipients }) => (
+            <span key={key} className="mt-2 block break-words first:mt-0">
+              {t(key, { recipients: recipients.join(", ") })}
+            </span>
+          ))}
+        </span>
+      }
       dont_ask={false}
       on_cancel={() => settle(false)}
       on_confirm={() => settle(true)}
       on_dont_ask_change={() => {}}
       show={state !== null}
       title={t(
-        is_downgrade
+        downgraded.length > 0
           ? "common.post_quantum_downgrade_title"
           : "common.post_quantum_unavailable_title",
       )}

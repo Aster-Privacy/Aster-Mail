@@ -1280,6 +1280,7 @@ export interface CommonTranslations {
   key_trust_unconfirmed_confirm: string;
   post_quantum_downgrade_title: string;
   post_quantum_downgrade_message: string;
+  post_quantum_unverified_message: string;
   upgrade_tooltip: string;
   help: string;
   removing: string;
@@ -9614,6 +9615,8 @@ export interface MailTranslations {
   pdf_password_protected: string;
   translation_offer: string;
   translation_translate: string;
+  translation_translate_to: string;
+  translation_message_language: string;
   translation_offer_download: string;
   translation_translate_download: string;
   translation_in_progress: string;
@@ -11067,6 +11070,8 @@ export interface ErrorTranslations {
   legacy_login_salt_new_device: string;
   upload_too_large: string;
   post_quantum_unavailable: string;
+  post_quantum_unverified: string;
+  post_quantum_downgraded: string;
   generic: string;
   failed_remove_reaction: string;
   cannot_react_own_message: string;

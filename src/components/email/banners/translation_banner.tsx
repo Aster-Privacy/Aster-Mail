@@ -22,7 +22,7 @@ import type { LanguageCode } from "@/services/translation/engine_types";
 import type { TranslationStatus } from "@/components/email/hooks/use_email_translation";
 
 import { useEffect, useRef, useState } from "react";
-import { GlobeAltIcon } from "@heroicons/react/24/outline";
+import { LanguageIcon } from "@heroicons/react/24/outline";
 import { motion, type Transition } from "framer-motion";
 
 import { use_should_reduce_motion } from "@/provider";
@@ -243,7 +243,7 @@ export function TranslationBanner({
                     : { duration: 0.2 }
                 }
               >
-                <GlobeAltIcon className="w-3.5 h-3.5" />
+                <LanguageIcon className="w-3.5 h-3.5" />
               </motion.span>
               <motion.span
                 key={message}

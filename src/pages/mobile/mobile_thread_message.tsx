@@ -105,6 +105,7 @@ import {
 } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import { PgpPasswordProtectedMessage } from "@/components/email/pgp_password_prompt";
+import { use_translatable_message } from "@/components/email/translation_request_store";
 import {
   is_lockdown_enabled,
   LOCKDOWN_CHANGED_EVENT,
@@ -261,6 +262,17 @@ function MobileThreadMessageContent({
       message.body === PGP_UNDECRYPTABLE_SENTINEL ||
       is_ratchet_envelope(message.body) ||
       is_ratchet_envelope(message.html_content));
+
+  use_translatable_message(
+    message.id,
+    !password_protected &&
+      !is_decrypt_pending &&
+      !is_ratchet_undecryptable &&
+      !message.payload_unavailable &&
+      !message.is_deleted &&
+      message.item_type !== "draft" &&
+      !!(message.body || message.html_content),
+  );
 
   const plain_view_override = use_plain_view_override(message.id);
   const has_text_alternative = useMemo(

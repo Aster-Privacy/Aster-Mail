@@ -1170,6 +1170,66 @@ describe("offline queue replay gates", () => {
   });
 
   it.each([
+    [
+      "never published",
+      { shortfall: { missing: ["friend@astermail.org"], downgraded: [], unverified: [] } },
+      "has not published post-quantum keys yet",
+    ],
+    [
+      "not confirmed",
+      {
+        shortfall: {
+          missing: ["friend@astermail.org"],
+          downgraded: [],
+          unverified: ["friend@astermail.org"],
+        },
+      },
+      "could not confirm post-quantum keys for friend@astermail.org",
+    ],
+    [
+      "downgraded",
+      {
+        shortfall: {
+          missing: ["friend@astermail.org"],
+          downgraded: ["friend@astermail.org"],
+          unverified: [],
+        },
+      },
+      "found none it can confirm for this message",
+    ],
+    [
+      "changed and not trusted",
+      { declined_block: "errors.recipient_key_untrusted" },
+      "errors.recipient_key_untrusted",
+    ],
+  ])(
+    "keeps the reason with a declined replay when the keys are %s",
+    async (_name, consent, expected) => {
+      hoisted.ensure_post_quantum_consent.mockResolvedValue({
+        proceed: false,
+        ...consent,
+      });
+      localStorage.setItem(
+        SCOPED_KEY_A,
+        JSON.stringify([
+          send_payload({
+            to: ["friend@astermail.org"],
+            cc: ["other@astermail.org"],
+          }),
+        ]),
+      );
+
+      await process_offline_queue();
+
+      const failed = await get_failed_actions();
+
+      expect(hoisted.execute_send).not.toHaveBeenCalled();
+      expect(failed).toHaveLength(1);
+      expect(JSON.stringify(failed[0])).toContain(expected);
+    },
+  );
+
+  it.each([
     ["the key check is unavailable", true, "errors.key_trust_check_failed"],
     ["nothing can show the consent prompt", false, undefined],
   ])("keeps a replay queued while %s", async (_name, can_ask, blocked_by) => {

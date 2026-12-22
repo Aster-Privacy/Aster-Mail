@@ -269,7 +269,9 @@ describe("consent to send without post-quantum protection", () => {
       "me@astermail.org",
     );
 
-    expect(declined).toEqual({ proceed: false });
+    expect(declined).toMatchObject({ proceed: false });
+    expect(declined.post_quantum_grant).toBeUndefined();
+    expect(declined.blocked_by).toBeUndefined();
     await expect(
       encrypt_for_recipients("body", [FRIEND], "me@astermail.org"),
     ).rejects.toThrow();

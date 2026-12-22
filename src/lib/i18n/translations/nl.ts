@@ -2214,7 +2214,9 @@ export const nl = {
     post_quantum_downgrade_title:
       "Verzenden zonder de verwachte post-quantumsleutels?",
     post_quantum_downgrade_message:
-      "{{recipients}} publiceert post-quantumsleutels, maar de sleutelset die voor dit bericht is opgehaald bevat er geen. Dit kan door een serverprobleem komen of door manipulatie van de sleutelopvraging. Annuleer en probeer het later opnieuw om de post-quantumbescherming te behouden.",
+      "{{recipients}} publiceert post-quantumsleutels, maar Aster heeft er geen gevonden die voor dit bericht te bevestigen is. Dit kan door een serverprobleem komen of door manipulatie van de sleutelopvraging. Annuleer en probeer het later opnieuw om de post-quantumbescherming te behouden.",
+    post_quantum_unverified_message:
+      "Aster kon de post-quantumsleutels van {{recipients}} niet bevestigen, dus dit bericht kan alleen standaard end-to-endversleuteling gebruiken. Probeer het zo opnieuw of vraag of diegene Aster opent om de sleutels opnieuw te publiceren.",
     post_quantum_unavailable_message:
       "{{recipients}} heeft nog geen post-quantumsleutels gepubliceerd, dus dit bericht kan alleen standaard end-to-endversleuteling gebruiken. Vraag of diegene Aster opent of de app bijwerkt om post-quantumbeveiliging weer aan te zetten.",
     too_many_attachments:
@@ -10395,6 +10397,8 @@ export const nl = {
     attachments: "Bijlagen",
     translation_offer: "Dit bericht is in het {{language}}.",
     translation_translate: "Vertalen",
+    translation_translate_to: "Vertalen naar het {{language}}",
+    translation_message_language: "Taal van het bericht",
     translation_offer_download:
       "Dit bericht is in het {{language}}. Vertalen downloadt een taalpakket.",
     translation_translate_download: "Vertalen ({{size}} download)",
@@ -12547,6 +12551,10 @@ export const nl = {
       "Alle {{count}} e-mails in dit bestand zijn overgeslagen omdat bij elk een afzender of inhoud ontbrak, dus er is niets geïmporteerd. Controleer de bronexport en probeer het opnieuw.",
     post_quantum_unavailable:
       "Aster beveiligt berichten tussen Aster-accounts met post-quantumversleuteling, en {{recipients}} heeft nog geen post-quantumsleutels gepubliceerd. Vraag of diegene Aster opent of de app bijwerkt en probeer het opnieuw. Je concept is opgeslagen.",
+    post_quantum_unverified:
+      "Aster beveiligt berichten tussen Aster-accounts met post-quantumversleuteling en kon de post-quantumsleutels van {{recipients}} niet bevestigen. Probeer het zo opnieuw of vraag of diegene Aster opent. Je concept is opgeslagen.",
+    post_quantum_downgraded:
+      "{{recipients}} publiceert post-quantumsleutels, maar Aster heeft er geen gevonden die voor dit bericht te bevestigen is. Dit kan door een serverprobleem komen of door manipulatie van de sleutelopvraging. Probeer het later opnieuw. Je concept is opgeslagen.",
     load_failed: "Kan dit niet laden. Probeer het opnieuw.",
     data_integrity_failed:
       "Deze gegevens zijn niet door de integriteitscontrole gekomen en zijn niet geladen.",

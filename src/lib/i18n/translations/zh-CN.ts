@@ -2062,7 +2062,9 @@ export const zh_CN = {
     key_trust_unconfirmed_confirm: "信任密钥",
     post_quantum_downgrade_title: "要在缺少预期的后量子密钥的情况下发送吗？",
     post_quantum_downgrade_message:
-      "{{recipients}} 已发布后量子密钥，但本次发送获取到的密钥包中没有任何后量子密钥。这可能是服务器故障，也可能是密钥查询遭到篡改。若要保留后量子保护，请取消并稍后重试。",
+      "{{recipients}} 已发布后量子密钥，但 Aster 没有找到可为这封邮件确认的后量子密钥。这可能是服务器故障，也可能是密钥查询遭到篡改。若要保留后量子保护，请取消并稍后重试。",
+    post_quantum_unverified_message:
+      "Aster 无法确认 {{recipients}} 的后量子密钥，因此这封邮件只能使用标准端到端加密。请稍后重试，或请对方打开 Aster 以重新发布密钥。",
     post_quantum_unavailable_message:
       "{{recipients}} 尚未发布后量子密钥，因此这封邮件只能使用标准端到端加密。请对方打开 Aster 或更新 App 以恢复后量子保护。",
     too_many_attachments:
@@ -9322,6 +9324,8 @@ export const zh_CN = {
     attachments: "附件",
     translation_offer: "此邮件为{{language}}。",
     translation_translate: "翻译",
+    translation_translate_to: "翻译为{{language}}",
+    translation_message_language: "邮件语言",
     translation_offer_download: "此邮件为{{language}}。翻译时会下载语言包。",
     translation_translate_download: "翻译（下载 {{size}}）",
     translation_in_progress: "正在您的设备上翻译…",
@@ -11269,6 +11273,10 @@ export const zh_CN = {
       "此文件中的全部 {{count}} 封邮件都已跳过，因为每封邮件都缺少发件人或正文，所以没有导入任何内容。请检查源导出文件后重试。",
     post_quantum_unavailable:
       "Aster 账户之间的邮件采用后量子加密，而 {{recipients}} 尚未发布后量子密钥。请对方打开 Aster 或更新 App，然后重试。您的草稿已保存。",
+    post_quantum_unverified:
+      "Aster 账户之间的邮件采用后量子加密，但 Aster 无法确认 {{recipients}} 的后量子密钥。请稍后重试，或请对方打开 Aster。您的草稿已保存。",
+    post_quantum_downgraded:
+      "{{recipients}} 已发布后量子密钥，但 Aster 没有找到可为这封邮件确认的后量子密钥。这可能是服务器故障，也可能是密钥查询遭到篡改。请稍后重试。您的草稿已保存。",
     load_failed: "无法加载。请重试。",
     data_integrity_failed: "此数据未通过完整性校验，因此未加载。",
     note_too_large: "此备注过长。请缩短后重试。",

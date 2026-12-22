@@ -2141,7 +2141,9 @@ export const de = {
     post_quantum_downgrade_title:
       "Ohne die erwarteten post-quantensicheren Schlüssel senden?",
     post_quantum_downgrade_message:
-      "{{recipients}} veröffentlicht post-quantensichere Schlüssel, aber das für diese Nachricht gelieferte Schlüsselpaket enthält keine. Das kann an einem Serverproblem liegen oder an einer Manipulation der Schlüsselabfrage. Um den post-quantensicheren Schutz zu behalten, brechen Sie ab und versuchen Sie es später erneut.",
+      "{{recipients}} veröffentlicht post-quantensichere Schlüssel, aber Aster hat für diese Nachricht keinen gefunden, der sich bestätigen lässt. Das kann an einem Serverproblem liegen oder an einer Manipulation der Schlüsselabfrage. Um den post-quantensicheren Schutz zu behalten, brechen Sie ab und versuchen Sie es später erneut.",
+    post_quantum_unverified_message:
+      "Aster konnte die post-quantensicheren Schlüssel für {{recipients}} nicht bestätigen, daher kann diese Nachricht nur die normale Ende-zu-Ende-Verschlüsselung verwenden. Versuchen Sie es gleich noch einmal oder bitten Sie die Person, Aster zu öffnen, damit ihre Schlüssel neu veröffentlicht werden.",
     post_quantum_unavailable_message:
       "{{recipients}} hat noch keine post-quantensicheren Schlüssel veröffentlicht, daher kann diese Nachricht nur die normale Ende-zu-Ende-Verschlüsselung verwenden. Bitten Sie die Person, Aster zu öffnen oder ihre App zu aktualisieren.",
     too_many_attachments:
@@ -10514,6 +10516,8 @@ export const de = {
     attachments: "Anhänge",
     translation_offer: "Diese Nachricht ist auf {{language}}.",
     translation_translate: "Übersetzen",
+    translation_translate_to: "Auf {{language}} übersetzen",
+    translation_message_language: "Sprache der Nachricht",
     translation_offer_download:
       "Diese Nachricht ist auf {{language}}. Beim Übersetzen wird ein Sprachpaket heruntergeladen.",
     translation_translate_download: "Übersetzen ({{size}} Download)",
@@ -12704,6 +12708,10 @@ export const de = {
       "Dies wurde zuerst an anderer Stelle geändert. Aktualisieren Sie, um die neueste Version zu sehen.",
     post_quantum_unavailable:
       "Aster schützt Nachrichten zwischen Aster-Konten mit post-quantensicherer Verschlüsselung, und {{recipients}} hat noch keine post-quantensicheren Schlüssel veröffentlicht. Bitten Sie die Person, Aster zu öffnen oder ihre App zu aktualisieren, und versuchen Sie es erneut. Ihr Entwurf ist gespeichert.",
+    post_quantum_unverified:
+      "Aster schützt Nachrichten zwischen Aster-Konten mit post-quantensicherer Verschlüsselung und konnte die post-quantensicheren Schlüssel für {{recipients}} nicht bestätigen. Versuchen Sie es gleich noch einmal oder bitten Sie die Person, Aster zu öffnen. Ihr Entwurf ist gespeichert.",
+    post_quantum_downgraded:
+      "{{recipients}} veröffentlicht post-quantensichere Schlüssel, aber Aster hat für diese Nachricht keinen gefunden, der sich bestätigen lässt. Das kann an einem Serverproblem liegen oder an einer Manipulation der Schlüsselabfrage. Versuchen Sie es später erneut. Ihr Entwurf ist gespeichert.",
     load_failed: "Das konnte nicht geladen werden. Versuchen Sie es erneut.",
     data_integrity_failed:
       "Diese Daten haben die Integritätsprüfung nicht bestanden und wurden nicht geladen.",
