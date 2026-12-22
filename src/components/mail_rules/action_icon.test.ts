@@ -72,11 +72,11 @@ describe("rule_icon", () => {
 
 describe("rule_icon_mirrors", () => {
   it("mirrors only the icons that point outward", () => {
-    expect(rule_icon_mirrors([{ type: "skip_inbox" }])).toBe(true);
+    expect(rule_icon_mirrors([{ type: "skip_inbox", value: true }])).toBe(true);
     expect(rule_icon_mirrors([{ type: "forward", to: "a@example.com" }])).toBe(
       true,
     );
-    expect(rule_icon_mirrors([{ type: "star" }])).toBe(false);
+    expect(rule_icon_mirrors([{ type: "star", value: true }])).toBe(false);
     expect(rule_icon_mirrors([])).toBe(false);
   });
 });
