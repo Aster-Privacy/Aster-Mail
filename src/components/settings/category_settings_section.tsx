@@ -420,7 +420,7 @@ export function CategorySettingsSection({
                             <PencilIcon className="w-4 h-4" />
                           </Button>
                           <Button
-                            className="text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
+                            className="trash_btn text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
                             size="icon"
                             title={t("common.delete")}
                             variant="ghost"

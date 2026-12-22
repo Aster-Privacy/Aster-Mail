@@ -922,7 +922,7 @@ export function AliasesSection({
                             )}
                             <button
                               aria-label={t("common.delete_domain")}
-                              className="text-[var(--color-danger,#ef4444)] disabled:opacity-50"
+                              className="trash_btn text-[var(--color-danger,#ef4444)] disabled:opacity-50"
                               disabled={hook.domain_deleting_id === domain.id}
                               type="button"
                               onClick={() =>

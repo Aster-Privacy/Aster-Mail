@@ -1039,7 +1039,7 @@ export function QuickContactsPanel({
             <Tooltip position="bottom" tip={t("common.delete_contacts")}>
               <Button
                 aria-label={t("common.delete_contacts")}
-                className="h-8 w-8 flex-shrink-0 text-txt-secondary"
+                className="trash_btn h-8 w-8 flex-shrink-0 text-txt-secondary"
                 disabled={is_bulk_busy}
                 size="icon"
                 variant="ghost"

@@ -545,7 +545,7 @@ export function AliasItem({
             {!alias.is_retained_primary && (
               <Button
                 aria-label={t("common.delete")}
-                className="h-8 w-8 hover:text-txt-primary hover:bg-[var(--aster-hover)]"
+                className="trash_btn h-8 w-8 hover:text-txt-primary hover:bg-[var(--aster-hover)]"
                 disabled={deleting}
                 size="icon"
                 variant="ghost"
@@ -861,7 +861,7 @@ export function DomainAddressItem({
 
           <Button
             aria-label={t("common.delete")}
-            className="h-8 w-8 hover:text-txt-primary hover:bg-[var(--aster-hover)]"
+            className="trash_btn h-8 w-8 hover:text-txt-primary hover:bg-[var(--aster-hover)]"
             disabled={deleting}
             size="icon"
             variant="ghost"

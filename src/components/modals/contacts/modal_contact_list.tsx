@@ -259,7 +259,7 @@ export function ModalContactList({
               </DropdownMenu>
 
               <Button
-                className="h-7 w-7 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
+                className="trash_btn h-7 w-7 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
                 size="icon"
                 variant="ghost"
                 onClick={on_delete_selected}

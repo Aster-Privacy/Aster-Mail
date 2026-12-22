@@ -252,7 +252,7 @@ export function MemberRow({
               </button>
               <button
                 aria-label={t("settings.family_remove_member")}
-                className={`${icon_button} hover:!text-[var(--color-danger)]`}
+                className={`trash_btn ${icon_button} hover:!text-[var(--color-danger)]`}
                 title={t("settings.family_remove_member")}
                 type="button"
                 onClick={() => on_remove(member)}

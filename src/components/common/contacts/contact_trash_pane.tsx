@@ -133,7 +133,7 @@ export function ContactTrashPane({
               <Tooltip tip={t("mail.delete_permanently")}>
                 <button
                   aria-label={t("mail.delete_permanently")}
-                  className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-txt-muted opacity-0 transition-opacity hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:opacity-100 group-hover/trash:opacity-100 group-focus-within/trash:opacity-100"
+                  className="trash_btn inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-txt-muted opacity-0 transition-opacity hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:opacity-100 group-hover/trash:opacity-100 group-focus-within/trash:opacity-100"
                   type="button"
                   onClick={() => on_delete_forever(contact)}
                 >

@@ -283,7 +283,7 @@ export function ForwardingRuleBuilder({
               {conditions.length > 1 && (
                 <button
                   aria-label={t("common.remove")}
-                  className="p-1 rounded-xl transition-colors hover:bg-surf-hover"
+                  className="trash_btn p-1 rounded-xl transition-colors hover:bg-surf-hover"
                   type="button"
                   onClick={() => remove_condition(index)}
                 >

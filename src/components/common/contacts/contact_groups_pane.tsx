@@ -815,7 +815,7 @@ export function ContactGroupsPane({
                   <Tooltip tip={t("common.delete_group")}>
                     <button
                       aria-label={`${t("common.delete_group")}: ${group.name}`}
-                      className="contact_group_icon_button contact_group_reveal"
+                      className="trash_btn contact_group_icon_button contact_group_reveal"
                       data-testid={`contact_group_row_delete_${group.id}`}
                       data-tone="danger"
                       type="button"

@@ -384,6 +384,7 @@ export function ImportSection({
                   </span>
                   {job.status !== "processing" && job.status !== "pending" && (
                     <button
+                      className="trash_btn"
                       aria-label={t("common.delete")}
                       type="button"
                       onClick={() => set_confirm_delete_id(job.id)}

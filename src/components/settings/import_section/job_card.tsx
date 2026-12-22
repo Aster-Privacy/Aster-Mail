@@ -89,7 +89,7 @@ export function ImportJobCard({
             </span>
             {can_delete && (
               <IslandIconButton
-                className="ms-1"
+                className="trash_btn ms-1"
                 label={t("common.delete")}
                 size="sm"
                 onClick={() => on_delete(job.id)}

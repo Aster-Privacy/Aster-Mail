@@ -115,7 +115,9 @@ vi.mock("@/components/email/email_list_header", () => ({
   },
 }));
 vi.mock("@/components/email/inbox/category_tabs", () => ({
-  CategoryTabs: () => null,
+  CategoryTabs: ({ active_category }: { active_category: string }) => (
+    <div data-active={active_category} data-testid="category-tabs" />
+  ),
 }));
 vi.mock("@/components/email/inbox/mail_filter_chips", () => ({
   MailFilterChips: () => null,
@@ -204,7 +206,11 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
         tags_state: { tags: [] },
         current_page: 0,
         page_size: 100,
-        categories: { enabled: hoisted.categories, restored: true },
+        categories: {
+          enabled: hoisted.categories,
+          restored: true,
+          active_category: "social",
+        },
         is_drafts_view: false,
         is_scheduled_view: false,
         is_archive_view: false,
@@ -246,7 +252,7 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
         held_scope: hoisted.held
           ? {
               view: hoisted.held_view,
-              category: null,
+              category: hoisted.categories ? "primary" : null,
               filter: "all",
               row_count: 1,
             }
@@ -383,6 +389,20 @@ describe("EmailInbox while a view loads", () => {
     hoisted.held_view = "sent";
     render_inbox();
     expect(count()).toBeNull();
+  });
+
+  it("highlights the chosen category tab while the previous rows stay", () => {
+    hoisted.skeleton = true;
+    hoisted.empty = true;
+    hoisted.held = true;
+    hoisted.categories = true;
+    render_inbox();
+
+    expect(
+      host
+        .querySelector('[data-testid="category-tabs"]')!
+        .getAttribute("data-active"),
+    ).toBe("social");
   });
 
   it("makes held rows inert so they cannot be activated", () => {
