@@ -20,46 +20,52 @@
 //
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { stub_module, with_stub, wipe_all_storage, clear_search_index } =
-  vi.hoisted(() => {
-    const skip = (key: string | symbol) =>
-      typeof key === "symbol" || key === "then";
-    const callable = (): unknown =>
-      new Proxy(() => undefined, {
+const {
+  stub_module,
+  with_stub,
+  wipe_all_storage,
+  clear_search_index,
+  delete_device_recovery_database,
+} = vi.hoisted(() => {
+  const skip = (key: string | symbol) =>
+    typeof key === "symbol" || key === "then";
+  const callable = (): unknown =>
+    new Proxy(() => undefined, {
+      get: (_target, key) => (skip(key) ? undefined : callable()),
+      apply: () => Promise.resolve(undefined),
+    });
+  const stub_module = () =>
+    new Proxy(
+      {},
+      {
         get: (_target, key) => (skip(key) ? undefined : callable()),
-        apply: () => Promise.resolve(undefined),
-      });
-    const stub_module = () =>
-      new Proxy(
-        {},
-        {
-          get: (_target, key) => (skip(key) ? undefined : callable()),
-          has: () => true,
-        },
-      );
-
-    const with_stub = (known: Record<string, unknown>) =>
-      new Proxy(known, {
-        get: (target, key) => {
-          if (typeof key === "string" && key in target) return target[key];
-
-          return skip(key) ? undefined : callable();
-        },
         has: () => true,
-      });
+      },
+    );
 
-    return {
-      stub_module,
-      with_stub,
-      wipe_all_storage: vi.fn(
-        async (_options?: {
-          keep_encrypted_entry?: (key: string) => boolean;
-          keep_vault_history?: boolean | ((key: string) => boolean);
-        }) => undefined,
-      ),
-      clear_search_index: vi.fn(async (_scope?: string) => undefined),
-    };
-  });
+  const with_stub = (known: Record<string, unknown>) =>
+    new Proxy(known, {
+      get: (target, key) => {
+        if (typeof key === "string" && key in target) return target[key];
+
+        return skip(key) ? undefined : callable();
+      },
+      has: () => true,
+    });
+
+  return {
+    stub_module,
+    with_stub,
+    wipe_all_storage: vi.fn(
+      async (_options?: {
+        keep_encrypted_entry?: (key: string) => boolean;
+        keep_vault_history?: boolean | ((key: string) => boolean);
+      }) => undefined,
+    ),
+    clear_search_index: vi.fn(async (_scope?: string) => undefined),
+    delete_device_recovery_database: vi.fn(async () => undefined),
+  };
+});
 
 vi.mock("./session_passphrase", () => stub_module());
 vi.mock("./account_memory_stores", () => stub_module());
@@ -95,7 +101,9 @@ vi.mock("@/services/app_lock_store", () => stub_module());
 vi.mock("@/services/category_index", () => stub_module());
 vi.mock("@/services/crypto/memory_key_store", () => stub_module());
 vi.mock("@/services/crypto/ratchet_state_store", () => stub_module());
-vi.mock("@/services/crypto/device_recovery_store", () => stub_module());
+vi.mock("@/services/crypto/device_recovery_store", () =>
+  with_stub({ delete_device_recovery_database }),
+);
 vi.mock("@/services/crypto/inbound_attachment_keys", () => stub_module());
 vi.mock("@/services/crypto/attachment_crypto", () => stub_module());
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => stub_module());
@@ -165,6 +173,7 @@ describe("purge_all_local_data search snapshots", () => {
   beforeEach(() => {
     wipe_all_storage.mockClear();
     clear_search_index.mockClear();
+    delete_device_recovery_database.mockClear();
     localStorage.clear();
   });
 
@@ -183,6 +192,15 @@ describe("purge_all_local_data search snapshots", () => {
     ]);
     expect(clear_search_index).toHaveBeenCalledWith("keep");
     expect(clear_search_index).not.toHaveBeenCalledWith("all");
+  });
+
+  it("runs the later sign-out steps when a local cache cannot be cleared", async () => {
+    clear_search_index.mockImplementationOnce(() => {
+      throw new Error("blocked");
+    });
+
+    await expect(purge_all_local_data()).resolves.toBe(false);
+    expect(delete_device_recovery_database).toHaveBeenCalledTimes(1);
   });
 
   it("keeps only contact keys when a session ends by itself", async () => {

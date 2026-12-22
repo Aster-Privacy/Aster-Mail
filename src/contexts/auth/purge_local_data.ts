@@ -337,7 +337,10 @@ async function sign_out_locally(
 
   await run_steps(storage_steps_keeping(kept_account_id, erase), failed);
   if (!clear_handoff_grants()) failed.push("session_handoff");
-  await clear_local_caches(kept_account_id !== null);
+  await run_steps(
+    [[LOCAL_CACHES_STEP, () => clear_local_caches(kept_account_id !== null)]],
+    failed,
+  );
   await run_steps(STORE_STEPS, failed);
   if (!keep_device_recovery) {
     await run_steps(DEVICE_RECOVERY_STEPS, failed);

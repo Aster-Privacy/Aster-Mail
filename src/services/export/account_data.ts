@@ -127,24 +127,30 @@ function contact_to_vcard(
   };
 }
 
-async function safe<T>(label: string, fn: () => Promise<T>): Promise<T | null> {
+async function safe<T>(
+  label: string,
+  fn: () => Promise<T>,
+  on_failure?: () => void,
+): Promise<T | null> {
   try {
     return await fn();
   } catch (err) {
     if (import.meta.env.DEV) {
       console.warn(`[export] ${label} failed`, err);
     }
+    on_failure?.();
 
     return null;
   }
 }
 
-async function fetch_all_contacts(): Promise<DecryptedContact[]> {
-  const all: DecryptedContact[] = [];
+async function fetch_all_contacts(all: DecryptedContact[]): Promise<void> {
   let cursor: string | undefined = undefined;
 
   for (let i = 0; i < 200; i++) {
     const res = await list_contacts({ limit: 200, cursor });
+
+    if (res.error) throw new Error(res.error);
     const page = res.data;
 
     if (!page?.items?.length) break;
@@ -154,8 +160,6 @@ async function fetch_all_contacts(): Promise<DecryptedContact[]> {
     if (!page.has_more || !page.next_cursor) break;
     cursor = page.next_cursor;
   }
-
-  return all;
 }
 
 const ALLOWED_SENDERS_PAGE_SIZE = 500;
@@ -179,13 +183,71 @@ async function fetch_all_allowed_senders(): Promise<DecryptedAllowedSender[]> {
   return all;
 }
 
+const README_FILE_LINES: readonly (readonly [string, readonly string[]])[] = [
+  [
+    "contacts.vcf",
+    [
+      "  - contacts.vcf           Standard vCard 4.0, importable into",
+      "                           any mail/contacts app (Apple, Google,",
+      "                           Thunderbird, Outlook, etc.)",
+    ],
+  ],
+  [
+    "contacts.json",
+    [
+      "  - contacts.json          Full contact data including extended",
+      "                           fields not covered by vCard",
+    ],
+  ],
+  ["aliases.json", ["  - aliases.json           Email aliases"]],
+  [
+    "ghost_aliases.json",
+    ["  - ghost_aliases.json     Temporary ghost aliases"],
+  ],
+  ["mail_rules.json", ["  - mail_rules.json        Inbox automation rules"]],
+  ["auto_forward_rules.json", ["  - auto_forward_rules.json Forwarding rules"]],
+  ["signatures.json", ["  - signatures.json        Email signatures"]],
+  ["templates.json", ["  - templates.json         Saved templates"]],
+  ["vacation_reply.json", ["  - vacation_reply.json    Out-of-office reply"]],
+  ["blocked_senders.json", ["  - blocked_senders.json   Blocklist"]],
+  ["allowed_senders.json", ["  - allowed_senders.json   Allowlist"]],
+  [
+    "external_accounts.json",
+    [
+      "  - external_accounts.json Connected external accounts",
+      "                           (credentials are not included)",
+    ],
+  ],
+  ["folders.json", ["  - folders.json           Folder/label structure"]],
+];
+
 export async function build_account_data_files(
   selection: AccountDataSelection,
 ): Promise<AccountDataFile[]> {
   const files: AccountDataFile[] = [];
+  const failed_files: string[] = [];
+  const note_failed =
+    (...names: string[]) =>
+    () => {
+      failed_files.push(...names);
+    };
+  const push_failed_files = () => {
+    if (failed_files.length === 0) return;
+
+    files.push({
+      name: "failed_files.json",
+      bytes: to_json_bytes(failed_files),
+    });
+  };
 
   if (selection.contacts) {
-    const contacts = (await safe("contacts", fetch_all_contacts)) ?? [];
+    const contacts: DecryptedContact[] = [];
+
+    await safe(
+      "contacts",
+      () => fetch_all_contacts(contacts),
+      note_failed("contacts.vcf", "contacts.json"),
+    );
 
     if (contacts.length > 0) {
       const grouped = await safe("contact_groups", () =>
@@ -205,45 +267,71 @@ export async function build_account_data_files(
     }
   }
 
-  if (!selection.settings) return files;
+  if (!selection.settings) {
+    push_failed_files();
 
-  const aliases = await safe("aliases", async () => {
-    const res = await list_all_aliases();
+    return files;
+  }
 
-    if (res.error) throw new Error(res.error);
+  const aliases = await safe(
+    "aliases",
+    async () => {
+      const res = await list_all_aliases();
 
-    return decrypt_aliases(res.aliases);
-  });
+      if (res.error) throw new Error(res.error);
+
+      return decrypt_aliases(res.aliases);
+    },
+    note_failed("aliases.json"),
+  );
 
   if (aliases?.length) {
     files.push({ name: "aliases.json", bytes: to_json_bytes(aliases) });
   }
 
-  const ghost = await safe("ghost_aliases", async () => {
-    const res = await list_ghost_aliases();
+  const ghost = await safe(
+    "ghost_aliases",
+    async () => {
+      const res = await list_ghost_aliases();
 
-    return decrypt_ghost_aliases(res.data?.aliases ?? []);
-  });
+      if (res.error) throw new Error(res.error);
+
+      return decrypt_ghost_aliases(res.data?.aliases ?? []);
+    },
+    note_failed("ghost_aliases.json"),
+  );
 
   if (ghost?.length) {
     files.push({ name: "ghost_aliases.json", bytes: to_json_bytes(ghost) });
   }
 
-  const rules = await safe("mail_rules", async () => {
-    const res = await list_rules();
+  const rules = await safe(
+    "mail_rules",
+    async () => {
+      const res = await list_rules();
 
-    return res.data?.rules ?? [];
-  });
+      if (res.error) throw new Error(res.error);
+
+      return res.data?.rules ?? [];
+    },
+    note_failed("mail_rules.json"),
+  );
 
   if (rules?.length) {
     files.push({ name: "mail_rules.json", bytes: to_json_bytes(rules) });
   }
 
-  const forwarding = await safe("auto_forward", async () => {
-    const res = await list_forwarding_rules();
+  const forwarding = await safe(
+    "auto_forward",
+    async () => {
+      const res = await list_forwarding_rules();
 
-    return res.data ?? [];
-  });
+      if (res.error) throw new Error(res.error);
+
+      return res.data ?? [];
+    },
+    note_failed("auto_forward_rules.json"),
+  );
 
   if (forwarding?.length) {
     files.push({
@@ -252,11 +340,17 @@ export async function build_account_data_files(
     });
   }
 
-  const signatures = await safe("signatures", async () => {
-    const res = await list_signatures();
+  const signatures = await safe(
+    "signatures",
+    async () => {
+      const res = await list_signatures();
 
-    return res.data?.signatures ?? [];
-  });
+      if (res.error) throw new Error(res.error);
+
+      return res.data?.signatures ?? [];
+    },
+    note_failed("signatures.json"),
+  );
 
   if (signatures?.length) {
     files.push({
@@ -265,11 +359,17 @@ export async function build_account_data_files(
     });
   }
 
-  const templates = await safe("templates", async () => {
-    const res = await list_templates();
+  const templates = await safe(
+    "templates",
+    async () => {
+      const res = await list_templates();
 
-    return res.data?.templates ?? [];
-  });
+      if (res.error) throw new Error(res.error);
+
+      return res.data?.templates ?? [];
+    },
+    note_failed("templates.json"),
+  );
 
   if (templates?.length) {
     files.push({
@@ -278,11 +378,17 @@ export async function build_account_data_files(
     });
   }
 
-  const vacation = await safe("vacation_reply", async () => {
-    const res = await get_vacation_reply();
+  const vacation = await safe(
+    "vacation_reply",
+    async () => {
+      const res = await get_vacation_reply();
 
-    return res.data ?? null;
-  });
+      if (res.error && res.code !== "NOT_FOUND") throw new Error(res.error);
+
+      return res.data ?? null;
+    },
+    note_failed("vacation_reply.json"),
+  );
 
   if (vacation) {
     files.push({
@@ -291,11 +397,17 @@ export async function build_account_data_files(
     });
   }
 
-  const blocked = await safe("blocked_senders", async () => {
-    const res = await list_blocked_senders();
+  const blocked = await safe(
+    "blocked_senders",
+    async () => {
+      const res = await list_blocked_senders();
 
-    return res.data ?? [];
-  });
+      if (res.error) throw new Error(res.error);
+
+      return res.data ?? [];
+    },
+    note_failed("blocked_senders.json"),
+  );
 
   if (blocked?.length) {
     files.push({
@@ -304,7 +416,11 @@ export async function build_account_data_files(
     });
   }
 
-  const allowed = await safe("allowed_senders", fetch_all_allowed_senders);
+  const allowed = await safe(
+    "allowed_senders",
+    fetch_all_allowed_senders,
+    note_failed("allowed_senders.json"),
+  );
 
   if (allowed?.length) {
     files.push({
@@ -313,11 +429,17 @@ export async function build_account_data_files(
     });
   }
 
-  const external = await safe("external_accounts", async () => {
-    const res = await list_external_accounts();
+  const external = await safe(
+    "external_accounts",
+    async () => {
+      const res = await list_external_accounts();
 
-    return res.data ?? [];
-  });
+      if (res.error) throw new Error(res.error);
+
+      return res.data ?? [];
+    },
+    note_failed("external_accounts.json"),
+  );
 
   if (external?.length) {
     files.push({
@@ -337,6 +459,10 @@ export async function build_account_data_files(
     });
   }
 
+  push_failed_files();
+
+  const included = new Set(files.map((file) => file.name));
+
   files.push({
     name: "README.txt",
     bytes: new TextEncoder().encode(
@@ -347,23 +473,9 @@ export async function build_account_data_files(
         "",
         "Files included:",
         "  - mailbox.mbox or eml/   Your messages in RFC5322 format",
-        "  - contacts.vcf           Standard vCard 4.0, importable into",
-        "                           any mail/contacts app (Apple, Google,",
-        "                           Thunderbird, Outlook, etc.)",
-        "  - contacts.json          Full contact data including extended",
-        "                           fields not covered by vCard",
-        "  - aliases.json           Email aliases",
-        "  - ghost_aliases.json     Temporary ghost aliases",
-        "  - mail_rules.json        Inbox automation rules",
-        "  - auto_forward_rules.json Forwarding rules",
-        "  - signatures.json        Email signatures",
-        "  - templates.json         Saved templates",
-        "  - vacation_reply.json    Out-of-office reply",
-        "  - blocked_senders.json   Blocklist",
-        "  - allowed_senders.json   Allowlist",
-        "  - external_accounts.json Connected external accounts",
-        "                           (credentials are not included)",
-        "  - folders.json           Folder/label structure",
+        ...README_FILE_LINES.filter(([name]) => included.has(name)).flatMap(
+          ([, lines]) => lines,
+        ),
         "",
         "Privacy note: this export contains your decrypted data in plain",
         "text. Treat it as sensitive and store it accordingly.",

@@ -215,6 +215,55 @@ describe("schedule_legacy_envelope_migration", () => {
     expect(reencrypt_mail_item_envelope).toHaveBeenCalledTimes(3);
   });
 
+  it("keeps migrating after an answer arrives for a vault that is no longer open", async () => {
+    let finish = () => {};
+
+    reencrypt_mail_item_envelope.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = () =>
+            resolve({ error: "gone", status: 410 } as unknown as {
+              data: { success: boolean };
+            });
+        }),
+    );
+
+    schedule_legacy_envelope_migration("late-1", "received", make_envelope());
+    await flush();
+
+    get_vault_from_memory.mockReturnValue({ identity_key: "another" });
+    finish();
+    await flush();
+
+    schedule_legacy_envelope_migration("late-2", "received", make_envelope());
+    await flush();
+
+    expect(reencrypt_mail_item_envelope).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps migrating after a request fails for a vault that is no longer open", async () => {
+    let fail = () => {};
+
+    reencrypt_mail_item_envelope.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          fail = () => reject(new Error("offline"));
+        }),
+    );
+
+    schedule_legacy_envelope_migration("drop-1", "received", make_envelope());
+    await flush();
+
+    get_vault_from_memory.mockReturnValue({ identity_key: "another" });
+    fail();
+    await flush();
+
+    schedule_legacy_envelope_migration("drop-2", "received", make_envelope());
+    await flush();
+
+    expect(reencrypt_mail_item_envelope).toHaveBeenCalledTimes(2);
+  });
+
   it("retires the migration for good once the server reports the endpoint is gone", async () => {
     reencrypt_mail_item_envelope.mockResolvedValueOnce({
       error: "gone",
