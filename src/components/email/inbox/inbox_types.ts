@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { MessageChipKind } from "@/components/email/message_chip_tip";
 import type { ScheduledEmailWithContent } from "@/services/api/scheduled";
 import type { DraftType } from "@/services/api/multi_drafts";
 
@@ -119,6 +120,7 @@ export interface EmailInboxProps {
           color?: string;
           icon?: string;
           show_icon?: boolean;
+          kind?: MessageChipKind;
         }[]
       | undefined
     >,

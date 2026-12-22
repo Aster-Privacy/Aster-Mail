@@ -1400,7 +1400,9 @@ export const it = {
       "Non è stato possibile aggiungere alcuni allegati a questo messaggio.",
     image: "Immagine",
     system_email_tip: "Questa è un’email di sistema di Aster",
-    personal_label_tip: "Hai creato l’etichetta «{{label}}»",
+    chip_folder_tip: "Cartella: {{folder}}",
+    chip_label_tip: "Etichetta: {{label}}",
+    chip_domain_tip: "Inviato a un indirizzo di {{domain}}",
     system: "Sistema",
     failed_to_permanently_delete:
       "Questi elementi non sono stati rimossi. Riprova.",

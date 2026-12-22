@@ -18,6 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  message_chip_tip,
+  system_folder_chip_tip,
+  type MessageChipKind,
+} from "@/components/email/message_chip_tip";
 import type { DecryptedThreadMessage } from "@/types/thread";
 import {
   build_recipient_summary_labels,
@@ -100,6 +105,7 @@ interface PopupEmailHeaderProps {
     color?: string;
     icon?: string;
     show_icon?: boolean;
+    kind?: MessageChipKind;
   }[];
   label_tokens: string[];
   is_hint_visible: (hint: LabelHint) => boolean;
@@ -152,6 +158,7 @@ export function PopupEmailHeader({
       color?: string;
       icon?: string;
       show_icon: boolean;
+      kind: MessageChipKind;
     }[] = [];
 
     for (const f of mail_item?.labels ?? []) {
@@ -163,6 +170,7 @@ export function PopupEmailHeader({
           color: f.color as string | undefined,
           icon: f.icon,
           show_icon: true,
+          kind: "folder",
         });
       }
     }
@@ -175,6 +183,7 @@ export function PopupEmailHeader({
           color: (f.color as string | undefined) || "#3b82f6",
           icon: f.icon || "folder",
           show_icon: true,
+          kind: "folder",
         });
       }
     }
@@ -189,6 +198,7 @@ export function PopupEmailHeader({
           color: tag.color,
           icon: tag.icon,
           show_icon: true,
+          kind: "label",
         });
       }
     }
@@ -213,6 +223,7 @@ export function PopupEmailHeader({
           color: "#3b82f6",
           icon: "info",
           show_icon: true,
+          kind: "system",
         },
         ...resolved,
       ];
@@ -310,6 +321,7 @@ export function PopupEmailHeader({
             <EmailTag
               className="flex-shrink-0"
               label={t("mail.spam_label")}
+              tip={system_folder_chip_tip(t, "spam", mail_item)}
               variant="spam"
             />
           )}
@@ -320,14 +332,8 @@ export function PopupEmailHeader({
               custom_color={chip.color}
               icon={(chip.icon as TagIconName) || "folder"}
               label={chip.name}
-              tip={
-                chip.token === "__system__"
-                  ? t("common.system_email_tip")
-                  : chip.icon === "folder"
-                    ? undefined
-                    : t("common.personal_label_tip", { label: chip.name })
-              }
               show_icon={chip.show_icon}
+              tip={message_chip_tip(t, chip.kind, chip.name)}
               variant={chip.color ? hex_to_variant(chip.color) : "neutral"}
             />
           ))}

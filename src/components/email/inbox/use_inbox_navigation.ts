@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { MessageChipKind } from "@/components/email/message_chip_tip";
 import type { InboxEmail } from "@/types/email";
 import type { DraftType } from "@/services/api/multi_drafts";
 import type { DraftListItem } from "@/hooks/use_drafts_list";
@@ -74,6 +75,7 @@ interface UseInboxNavigationOptions {
           color?: string;
           icon?: string;
           show_icon?: boolean;
+          kind?: MessageChipKind;
         }[]
       | undefined
     >,
@@ -126,6 +128,7 @@ export function use_inbox_navigation({
             color?: string;
             icon?: string;
             show_icon?: boolean;
+            kind?: MessageChipKind;
           }[]
         | undefined
       > = {};
@@ -146,6 +149,7 @@ export function use_inbox_navigation({
           color?: string;
           icon?: string;
           show_icon?: boolean;
+          kind?: MessageChipKind;
         }[] = [];
 
         for (const f of e.folders ?? []) {
@@ -156,6 +160,7 @@ export function use_inbox_navigation({
               color: f.color,
               icon: f.icon,
               show_icon: true,
+              kind: "folder",
             });
         }
         for (const tag of e.tags ?? []) {
@@ -166,6 +171,7 @@ export function use_inbox_navigation({
               color: tag.color,
               icon: tag.icon,
               show_icon: true,
+              kind: "label",
             });
         }
         if (hints.length > 0) {

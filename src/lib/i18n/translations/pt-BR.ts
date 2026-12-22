@@ -1259,7 +1259,9 @@ export const pt_br = {
       "Não foi possível adicionar alguns anexos a esta mensagem.",
     image: "Imagem",
     system_email_tip: "Este é um e-mail do sistema da Aster",
-    personal_label_tip: "Você criou o marcador “{{label}}”",
+    chip_folder_tip: "Pasta: {{folder}}",
+    chip_label_tip: "Etiqueta: {{label}}",
+    chip_domain_tip: "Enviado para um endereço de {{domain}}",
     system: "Sistema",
     failed_to_permanently_delete:
       "Esses itens não foram removidos. Tente novamente.",

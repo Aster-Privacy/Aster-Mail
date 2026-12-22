@@ -18,6 +18,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { MessageChipKind } from "@/components/email/message_chip_tip";
 import type { SentEncryptionScope } from "@/services/crypto/sent_encryption_evidence";
 import type { UnsubscribeInfo, SenderVerificationStatus } from "@/types/email";
 
@@ -123,6 +124,7 @@ export interface EmailPopupViewerProps {
     color?: string;
     icon?: string;
     show_icon?: boolean;
+    kind?: MessageChipKind;
   }[];
 }
 

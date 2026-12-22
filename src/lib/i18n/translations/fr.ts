@@ -1409,7 +1409,9 @@ export const fr = {
       "Certaines pièces jointes n'ont pas pu être ajoutées à ce message.",
     image: "Image",
     system_email_tip: "C’est un message système d’Aster",
-    personal_label_tip: "Vous avez créé le libellé « {{label}} »",
+    chip_folder_tip: "Dossier : {{folder}}",
+    chip_label_tip: "Libellé : {{label}}",
+    chip_domain_tip: "Envoyé à une adresse de {{domain}}",
     system: "Système",
     failed_to_permanently_delete:
       "Ces éléments n'ont pas été supprimés. Réessayez.",

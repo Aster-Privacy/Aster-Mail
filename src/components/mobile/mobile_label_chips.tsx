@@ -18,6 +18,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { message_chip_tip } from "@/components/email/message_chip_tip";
 import {
   EmailTag,
   hex_to_variant,
@@ -60,7 +61,7 @@ export function MobileLabelChips({
           icon={tag.icon as TagIconName}
           label={tag.name}
           show_icon={!!tag.icon}
-          tip={t("common.personal_label_tip", { label: tag.name })}
+          tip={message_chip_tip(t, "label", tag.name)}
           variant={tag.color ? hex_to_variant(tag.color) : "neutral"}
         />
       ))}

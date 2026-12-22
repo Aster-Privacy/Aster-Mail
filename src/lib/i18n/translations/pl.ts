@@ -1400,7 +1400,9 @@ export const pl = {
       "Nie można dodać niektórych załączników do tej wiadomości.",
     image: "Obraz",
     system_email_tip: "To jest wiadomość systemowa od Aster",
-    personal_label_tip: "Twoja etykieta „{{label}}”",
+    chip_folder_tip: "Folder: {{folder}}",
+    chip_label_tip: "Etykieta: {{label}}",
+    chip_domain_tip: "Wysłano na adres w domenie {{domain}}",
     system: "Systemowy",
     failed_to_permanently_delete:
       "Te elementy nie zostały usunięte. Spróbuj ponownie.",

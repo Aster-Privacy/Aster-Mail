@@ -683,6 +683,7 @@ export function EmailViewerContent({
                   icon="info"
                   label={t("common.system")}
                   size="default"
+                  tip={t("common.system_email_tip")}
                   variant="blue"
                 />
               )}

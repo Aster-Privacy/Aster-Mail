@@ -18,6 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  message_chip_tip,
+  system_folder_chip_tip,
+} from "@/components/email/message_chip_tip";
 import type {} from "@/types/email";
 import type {} from "@/hooks/use_attachment_previews";
 
@@ -799,6 +803,7 @@ export const InboxEmailListItem = memo(
                     className="flex-shrink-0 hidden sm:inline-flex text-xs"
                     label={t("mail.archived_label")}
                     muted={email.is_read}
+                    tip={system_folder_chip_tip(t, "archive", email)}
                     variant="archived"
                   />
                 )}
@@ -808,6 +813,7 @@ export const InboxEmailListItem = memo(
                   className="flex-shrink-0 hidden sm:inline-flex text-xs"
                   label={t("mail.trashed_label")}
                   muted={email.is_read}
+                  tip={system_folder_chip_tip(t, "trash", email)}
                   variant="trashed"
                 />
               )}
@@ -817,6 +823,7 @@ export const InboxEmailListItem = memo(
                   className="flex-shrink-0 hidden sm:inline-flex text-xs"
                   label={t("mail.spam_label")}
                   muted={email.is_read}
+                  tip={system_folder_chip_tip(t, "spam", email)}
                   variant="spam"
                 />
               )}
@@ -835,6 +842,9 @@ export const InboxEmailListItem = memo(
                   icon="globe"
                   label={custom_domain_label}
                   muted={email.is_read}
+                  tip={t("common.chip_domain_tip", {
+                    domain: custom_domain_label,
+                  })}
                   variant="blue"
                 />
               )}
@@ -880,6 +890,7 @@ export const InboxEmailListItem = memo(
                         icon={(folder.icon as TagIconName) || "folder"}
                         label={folder.name}
                         muted={email.is_read}
+                        tip={message_chip_tip(t, "folder", folder.name)}
                         variant={hex_to_variant(folder_color)}
                       />
                     );
@@ -901,8 +912,8 @@ export const InboxEmailListItem = memo(
                       custom_color={tag.color}
                       icon={tag.icon as TagIconName}
                       label={tag.name}
-                      tip={t("common.personal_label_tip", { label: tag.name })}
                       show_icon={!!tag.icon}
+                      tip={message_chip_tip(t, "label", tag.name)}
                       variant={
                         tag.color ? hex_to_variant(tag.color) : "neutral"
                       }

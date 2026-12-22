@@ -2548,7 +2548,9 @@ export interface CommonTranslations {
   forward_attachments_unavailable: string;
   image: string;
   system_email_tip: string;
-  personal_label_tip: string;
+  chip_folder_tip: string;
+  chip_label_tip: string;
+  chip_domain_tip: string;
   system: string;
   failed_to_permanently_delete: string;
   failed_to_delete_emails: string;
