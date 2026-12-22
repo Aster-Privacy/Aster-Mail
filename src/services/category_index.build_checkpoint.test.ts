@@ -175,9 +175,14 @@ describe("an interrupted first index build after a reload", () => {
     const index = await import("@/services/category_index");
 
     await index.init_category_index();
-    await vi.waitFor(() => expect(list_mail_items).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(list_mail_items).toHaveBeenCalled());
     await settle();
     expect(first_cursor()).toBe("saved_cursor");
+    expect(
+      list_mail_items.mock.calls.filter(
+        ([params]) => params.include_envelope !== false,
+      ),
+    ).toHaveLength(1);
     list_mail_items.mockClear();
     await index.build_index();
 
