@@ -10181,6 +10181,9 @@ export const nl = {
     sidebar_show_all_folders_description: "Toont alle mappen in de zijbalk, niet alleen de eerste vijf.",
     sidebar_spam_unread_count: "Aantal ongelezen bij Spam tonen",
     sidebar_spam_unread_count_description: "Toont hoeveel berichten in Spam ongelezen zijn, zodat echte e-mail die daar belandt niet onopgemerkt blijft.",
+    sidebar_label_unread_count: "Aantal ongelezen bij labels tonen",
+    sidebar_label_unread_count_description:
+      "Toont hoeveel gesprekken met elk label ongelezen zijn.",
     sidebar_move_section_up: "{{name}} omhoog verplaatsen",
     sidebar_move_section_down: "{{name}} omlaag verplaatsen",
     screener_tab: "Afzenderfilter",
@@ -14043,6 +14046,8 @@ export const nl = {
     sidebar_mail_items: "zijbalk, mailboxen, mappen, mappen tonen, mappen verbergen",
     sidebar_show_all_folders: "mappen, alle mappen tonen, meer mappen, mappen uitvouwen, zijbalk",
     sidebar_spam_unread_count: "spam, ongewenst, ongelezen, aantal, teller, zijbalk",
+    sidebar_label_unread_count:
+      "labels, tags, ongelezen, aantal, teller, zijbalk",
     quick_preview_text: "voorbeeld, fragment, berichtvoorbeeld, voorbeeldregels",
     signature: "handtekening, afsluiting, voettekst",
     haptic_feedback_title: "haptiek, trilling, trillen, haptische feedback",

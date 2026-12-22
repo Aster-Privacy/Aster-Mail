@@ -10020,6 +10020,9 @@ export const hi = {
     sidebar_show_all_folders_description: "साइडबार में सिर्फ़ पहले पांच नहीं, बल्कि सभी फ़ोल्डर दिखाएं।",
     sidebar_spam_unread_count: "स्पैम पर अपठित संख्या दिखाएँ",
     sidebar_spam_unread_count_description: "दिखाता है कि स्पैम में कितने संदेश अपठित हैं, ताकि वहाँ पहुँची असली मेल नज़र से न छूटे।",
+    sidebar_label_unread_count: "लेबल पर अपठित संख्या दिखाएँ",
+    sidebar_label_unread_count_description:
+      "दिखाता है कि हर लेबल में कितनी बातचीत अपठित हैं।",
     sidebar_move_section_up: "{{name}} को ऊपर ले जाएँ",
     sidebar_move_section_down: "{{name}} को नीचे ले जाएँ",
     screener_tab: "प्रेषक जाँच",
@@ -13815,6 +13818,7 @@ export const hi = {
     sidebar_mail_items: "मेल आइटम, साइडबार, मेलबॉक्स, फ़ोल्डर, फ़ोल्डर दिखाएं, फ़ोल्डर छिपाएं",
     sidebar_show_all_folders: "फ़ोल्डर, सभी फ़ोल्डर दिखाएं, और फ़ोल्डर, फ़ोल्डर विस्तृत करें, साइडबार",
     sidebar_spam_unread_count: "स्पैम, जंक, अपठित, गिनती, काउंटर, साइडबार",
+    sidebar_label_unread_count: "लेबल, टैग, अपठित, गिनती, काउंटर, साइडबार",
     quick_preview_text: "प्रीव्यू टेक्स्ट, प्रीव्यू, स्निपेट, संदेश प्रीव्यू, प्रीव्यू लाइनें",
     signature: "हस्ताक्षर, सिग्नेचर, समापन, फ़ुटर",
     haptic_feedback_title: "हैप्टिक फ़ीडबैक, कंपन, वाइब्रेशन, वाइब्रेट",

@@ -10311,6 +10311,9 @@ export const de = {
     sidebar_show_all_folders_description: "Zeigt alle Ordner in der Seitenleiste an, nicht nur die ersten fünf.",
     sidebar_spam_unread_count: "Ungelesen-Zähler bei Spam anzeigen",
     sidebar_spam_unread_count_description: "Zeigt, wie viele Nachrichten im Spam ungelesen sind, damit echte E-Mails dort nicht unbemerkt bleiben.",
+    sidebar_label_unread_count: "Ungelesen-Zähler bei Labels anzeigen",
+    sidebar_label_unread_count_description:
+      "Zeigt, wie viele Unterhaltungen mit dem jeweiligen Label ungelesen sind.",
     sidebar_move_section_up: "{{name}} nach oben verschieben",
     sidebar_move_section_down: "{{name}} nach unten verschieben",
     screener_tab: "Screener",
@@ -14218,6 +14221,8 @@ export const de = {
     sidebar_mail_items: "Mail-Elemente, Seitenleiste, Postfächer, Ordner, Ordner anzeigen, Ordner ausblenden",
     sidebar_show_all_folders: "Ordner, alle Ordner anzeigen, weitere Ordner, Ordner erweitern, Seitenleiste",
     sidebar_spam_unread_count: "spam, junk, ungelesen, zähler, anzahl, seitenleiste",
+    sidebar_label_unread_count:
+      "labels, tags, etiketten, ungelesen, zähler, anzahl, seitenleiste",
     quick_preview_text: "Vorschautext, Vorschau, Textausschnitt, Nachrichtenvorschau, Vorschauzeilen",
     signature: "Signatur, Grußformel, Fußzeile, Unterschrift",
     haptic_feedback_title: "Haptisches Feedback, Haptik, Vibration, vibrieren, Rückmeldung",

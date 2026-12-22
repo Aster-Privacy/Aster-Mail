@@ -84,7 +84,7 @@ export interface UpdateTagRequest {
 }
 
 export interface TagCountsResponse {
-  counts: { tag_token: string; count: number }[];
+  counts: { tag_token: string; count: number; unread_count?: number }[];
 }
 
 export async function list_tags(
@@ -158,13 +158,35 @@ export async function get_tag_counts(): Promise<
   });
 }
 
+const tag_assignment_listeners = new Set<() => void>();
+
+export function on_tag_assignments_changed(listener: () => void): () => void {
+  tag_assignment_listeners.add(listener);
+
+  return () => {
+    tag_assignment_listeners.delete(listener);
+  };
+}
+
+function announce_tag_assignments<T extends { error?: string }>(
+  response: T,
+): T {
+  if (!response.error) {
+    for (const listener of [...tag_assignment_listeners]) listener();
+  }
+
+  return response;
+}
+
 export async function add_tag_to_item(
   item_id: string,
   data: { tag_token: string },
 ): Promise<ApiResponse<{ status: string }>> {
-  return api_client.post<{ status: string }>(
-    `/mail/v1/messages/${item_id}/tags`,
-    data,
+  return announce_tag_assignments(
+    await api_client.post<{ status: string }>(
+      `/mail/v1/messages/${item_id}/tags`,
+      data,
+    ),
   );
 }
 
@@ -172,8 +194,10 @@ export async function remove_tag_from_item(
   item_id: string,
   tag_token: string,
 ): Promise<ApiResponse<{ status: string }>> {
-  return api_client.delete<{ status: string }>(
-    `/mail/v1/messages/${item_id}/tags/${encodeURIComponent(tag_token)}`,
+  return announce_tag_assignments(
+    await api_client.delete<{ status: string }>(
+      `/mail/v1/messages/${item_id}/tags/${encodeURIComponent(tag_token)}`,
+    ),
   );
 }
 
@@ -181,15 +205,17 @@ export async function bulk_add_tag(
   ids: string[],
   tag_token: string,
 ): Promise<ApiResponse<{ status: string; affected: number }>> {
-  return send_in_chunks(
-    ids,
-    BULK_REQUEST_LIMIT,
-    (chunk) =>
-      api_client.post<{ status: string; affected: number }>(
-        "/mail/v1/messages/bulk/tags",
-        { ids: chunk, tag_token },
-      ),
-    merge_affected,
+  return announce_tag_assignments(
+    await send_in_chunks(
+      ids,
+      BULK_REQUEST_LIMIT,
+      (chunk) =>
+        api_client.post<{ status: string; affected: number }>(
+          "/mail/v1/messages/bulk/tags",
+          { ids: chunk, tag_token },
+        ),
+      merge_affected,
+    ),
   );
 }
 
@@ -197,15 +223,17 @@ export async function bulk_remove_tag(
   ids: string[],
   tag_token: string,
 ): Promise<ApiResponse<{ status: string; affected: number }>> {
-  return send_in_chunks(
-    ids,
-    BULK_REQUEST_LIMIT,
-    (chunk) =>
-      api_client.post<{ status: string; affected: number }>(
-        "/mail/v1/messages/bulk/tags/remove",
-        { ids: chunk, tag_token },
-      ),
-    merge_affected,
+  return announce_tag_assignments(
+    await send_in_chunks(
+      ids,
+      BULK_REQUEST_LIMIT,
+      (chunk) =>
+        api_client.post<{ status: string; affected: number }>(
+          "/mail/v1/messages/bulk/tags/remove",
+          { ids: chunk, tag_token },
+        ),
+      merge_affected,
+    ),
   );
 }
 

@@ -10243,6 +10243,9 @@ export const pt_br = {
     sidebar_show_all_folders_description: "Mostra todas as pastas na barra lateral, não só as cinco primeiras.",
     sidebar_spam_unread_count: "Mostrar contagem de não lidas no Spam",
     sidebar_spam_unread_count_description: "Mostra quantas mensagens no Spam não foram lidas, para que e-mails legítimos que caiam lá não passem despercebidos.",
+    sidebar_label_unread_count: "Mostrar contagem de não lidas nas etiquetas",
+    sidebar_label_unread_count_description:
+      "Mostra quantas conversas de cada etiqueta não foram lidas.",
     sidebar_move_section_up: "Mover {{name}} para cima",
     sidebar_move_section_down: "Mover {{name}} para baixo",
     screener_tab: "Filtro de remetentes",
@@ -14107,6 +14110,8 @@ export const pt_br = {
     sidebar_mail_items: "itens de email, barra lateral, caixas de correio, pastas, mostrar pastas, ocultar pastas",
     sidebar_show_all_folders: "pastas, mostrar todas as pastas, mais pastas, expandir pastas, barra lateral",
     sidebar_spam_unread_count: "spam, lixo eletrônico, não lidas, contagem, contador, barra lateral",
+    sidebar_label_unread_count:
+      "etiquetas, marcadores, tags, não lidas, contagem, contador, barra lateral",
     quick_preview_text: "texto de prévia, prévia, trecho, prévia da mensagem, linhas de prévia",
     signature: "assinatura, despedida, rodapé",
     haptic_feedback_title: "resposta tátil, vibração, vibrar, háptico",

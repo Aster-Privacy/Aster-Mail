@@ -85,6 +85,10 @@ export function use_sidebar_layout_controls() {
     set_show_spam_unread: (show: boolean) => {
       update_preference("sidebar_spam_unread_count", show, true);
     },
+    show_label_unread: preferences.sidebar_label_unread_count === true,
+    set_show_label_unread: (show: boolean) => {
+      update_preference("sidebar_label_unread_count", show, true);
+    },
     is_hidden: (id: SidebarHideableItemId) =>
       is_sidebar_item_hidden(hidden, id),
     can_move: (id: SidebarSectionId, direction: -1 | 1) =>

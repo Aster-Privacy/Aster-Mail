@@ -10044,6 +10044,9 @@ export const ar = {
     sidebar_show_all_folders_description: "إظهار كل المجلدات في الشريط الجانبي، وليس أول خمسة فقط.",
     sidebar_spam_unread_count: "إظهار عدد غير المقروءة في الرسائل المزعجة",
     sidebar_spam_unread_count_description: "يعرض عدد الرسائل غير المقروءة في الرسائل المزعجة، حتى لا تفوتك رسالة حقيقية وصلت إليها.",
+    sidebar_label_unread_count: "إظهار عدد غير المقروءة على التصنيفات",
+    sidebar_label_unread_count_description:
+      "يعرض عدد المحادثات غير المقروءة في كل تصنيف.",
     sidebar_move_section_up: "نقل {{name}} لأعلى",
     sidebar_move_section_down: "نقل {{name}} لأسفل",
     screener_tab: "فرز المرسلين",
@@ -13804,6 +13807,8 @@ export const ar = {
     sidebar_mail_items: "عناصر البريد, الشريط الجانبي, صناديق البريد, المجلدات, إظهار المجلدات, إخفاء المجلدات",
     sidebar_show_all_folders: "المجلدات, إظهار كل المجلدات, مزيد من المجلدات, توسيع المجلدات, الشريط الجانبي",
     sidebar_spam_unread_count: "مزعجة, سبام, غير مقروءة, عدد, عداد, الشريط الجانبي",
+    sidebar_label_unread_count:
+      "تصنيفات, تصنيف, وسوم, غير مقروءة, عدد, عداد, الشريط الجانبي",
     quick_preview_text: "نص المعاينة, معاينة, مقتطف, معاينة الرسالة, أسطر المعاينة",
     signature: "التوقيع, توقيع, الخاتمة, تذييل",
     haptic_feedback_title: "الاستجابة اللمسية, اهتزاز, اهتزاز الجهاز, ردود الفعل اللمسية",

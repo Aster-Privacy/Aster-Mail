@@ -10406,6 +10406,9 @@ export const ru = {
     sidebar_show_all_folders_description: "Показывает все папки на боковой панели, а не только первые пять.",
     sidebar_spam_unread_count: "Показывать число непрочитанных в «Спаме»",
     sidebar_spam_unread_count_description: "Показывает, сколько писем в «Спаме» не прочитано, чтобы не пропустить настоящие письма, попавшие туда.",
+    sidebar_label_unread_count: "Показывать число непрочитанных у меток",
+    sidebar_label_unread_count_description:
+      "Показывает, сколько бесед с каждой меткой не прочитано.",
     sidebar_move_section_up: "Переместить {{name}} вверх",
     sidebar_move_section_down: "Переместить {{name}} вниз",
     screener_tab: "Фильтр отправителей",
@@ -14274,6 +14277,8 @@ export const ru = {
     sidebar_mail_items: "боковая панель, почтовые ящики, папки, показать папки, скрыть папки",
     sidebar_show_all_folders: "папки, показать все папки, другие папки, развернуть папки, боковая панель",
     sidebar_spam_unread_count: "спам, нежелательные, непрочитанные, счётчик, боковая панель",
+    sidebar_label_unread_count:
+      "метки, ярлыки, теги, непрочитанные, счётчик, боковая панель",
     quick_preview_text: "предпросмотр, фрагмент, превью письма, строки превью",
     signature: "подпись, завершение письма, нижний колонтитул",
     haptic_feedback_title: "тактильный отклик, вибрация, вибрировать, отклик",

@@ -9944,6 +9944,9 @@ export const ja = {
     sidebar_show_all_folders_description: "サイドバーに最初の5件だけでなく、すべてのフォルダを表示します。",
     sidebar_spam_unread_count: "スパムに未読数を表示",
     sidebar_spam_unread_count_description: "スパム内の未読メッセージ数を表示し、そこに入った本物のメールを見逃さないようにします。",
+    sidebar_label_unread_count: "ラベルに未読数を表示",
+    sidebar_label_unread_count_description:
+      "各ラベルにある未読の会話の数を表示します。",
     sidebar_move_section_up: "{{name}}を上に移動",
     sidebar_move_section_down: "{{name}}を下に移動",
     screener_tab: "スクリーナー",
@@ -13744,6 +13747,8 @@ export const ja = {
     sidebar_mail_items: "メール項目, サイドバー, メールボックス, フォルダ, フォルダを表示, フォルダを非表示",
     sidebar_show_all_folders: "フォルダ, すべてのフォルダを表示, その他のフォルダ, フォルダを展開, サイドバー",
     sidebar_spam_unread_count: "スパム, 迷惑メール, 未読, 件数, カウンター, サイドバー",
+    sidebar_label_unread_count:
+      "ラベル, タグ, 未読, 件数, カウンター, サイドバー",
     quick_preview_text: "プレビューテキスト, プレビュー, 本文の抜粋, メッセージのプレビュー, プレビュー行数",
     signature: "署名, 結びの言葉, フッター",
     haptic_feedback_title: "触覚フィードバック, 振動, バイブレーション, ハプティクス",

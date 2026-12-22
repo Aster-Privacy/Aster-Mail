@@ -47,10 +47,11 @@ import {
   MobileDrawerNavIndicator,
   MobileDrawerSectionHeader,
   MobileDrawerSectionPlaceholder,
-  MobileDrawerTagIcon,
+  tag_icon_map,
 } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { resolve_label_icon_name } from "@/lib/label_icon";
 import { use_preferences } from "@/contexts/preferences_context";
 import type { SidebarSectionId } from "@/lib/sidebar_layout";
 import {
@@ -485,6 +486,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
       )}
       {tag_rows.map(({ tag, depth }) => {
         const path = `/tag/${encodeURIComponent(tag.tag_token)}`;
+        const LabelIcon = tag_icon_map[resolve_label_icon_name(tag.icon)];
 
         return (
           <div
@@ -498,9 +500,9 @@ export const DrawerNavContent = memo(function DrawerNavContent({
               active={is_active(path)}
               count={tag_counts[tag.tag_token]}
               icon={
-                <MobileDrawerTagIcon
-                  color={tag.color || "#3b82f6"}
-                  icon={tag.icon}
+                <LabelIcon
+                  className="h-5 w-5"
+                  style={{ color: tag.color || "#3b82f6" }}
                 />
               }
               label={tag.name}

@@ -10213,6 +10213,10 @@ export const es = {
     sidebar_show_all_folders_description: "Muestra todas las carpetas en la barra lateral, no solo las cinco primeras.",
     sidebar_spam_unread_count: "Mostrar contador de no leídos en Spam",
     sidebar_spam_unread_count_description: "Muestra cuántos mensajes de Spam están sin leer, para que el correo legítimo que llegue ahí no pase desapercibido.",
+    sidebar_label_unread_count:
+      "Mostrar contador de no leídos en las etiquetas",
+    sidebar_label_unread_count_description:
+      "Muestra cuántas conversaciones de cada etiqueta están sin leer.",
     sidebar_move_section_up: "Mover {{name}} hacia arriba",
     sidebar_move_section_down: "Mover {{name}} hacia abajo",
     screener_tab: "Filtro de remitentes",
@@ -14061,6 +14065,8 @@ export const es = {
     sidebar_mail_items: "Elementos de correo, barra lateral, buzones, carpetas, mostrar carpetas, ocultar carpetas",
     sidebar_show_all_folders: "carpetas, mostrar todas las carpetas, más carpetas, expandir carpetas, barra lateral",
     sidebar_spam_unread_count: "spam, correo no deseado, no leídos, contador, barra lateral",
+    sidebar_label_unread_count:
+      "etiquetas, tags, no leídos, contador, barra lateral",
     quick_preview_text: "Texto de vista previa, vista previa, fragmento, vista previa del mensaje, líneas de vista previa",
     signature: "Firma, despedida, pie de página",
     haptic_feedback_title: "Respuesta háptica, háptica, vibración, vibrar",

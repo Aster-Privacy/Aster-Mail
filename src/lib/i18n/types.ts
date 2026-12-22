@@ -321,6 +321,7 @@ export interface SettingsKeywordsTranslations {
   sidebar_mail_items: string;
   sidebar_show_all_folders: string;
   sidebar_spam_unread_count: string;
+  sidebar_label_unread_count: string;
   quick_preview_text: string;
   signature: string;
   haptic_feedback_title: string;
@@ -9429,6 +9430,8 @@ export interface SettingsTranslations {
   sidebar_show_all_folders_description: string;
   sidebar_spam_unread_count: string;
   sidebar_spam_unread_count_description: string;
+  sidebar_label_unread_count: string;
+  sidebar_label_unread_count_description: string;
   sidebar_move_section_up: string;
   sidebar_move_section_down: string;
   screener_tab: string;
