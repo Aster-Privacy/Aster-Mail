@@ -60,9 +60,11 @@ import { PinIcon } from "@/components/common/icons";
 import { AliasDisplayNameEditor } from "@/components/settings/aliases/alias_display_name_editor";
 import { AliasMetaEditor } from "@/components/settings/aliases/alias_meta_editor";
 import { AliasNoteEditor } from "@/components/settings/aliases/alias_note_editor";
+import { AliasPictureDialog } from "@/components/settings/aliases/alias_picture_dialog";
 import { AliasAtIcon, AliasGlyphAvatar } from "@/components/icons/alias_icons";
 
 export function AliasAvatar({
+  address,
   profile_picture,
   icon,
   size = 40,
@@ -72,18 +74,21 @@ export function AliasAvatar({
   on_file_select,
   on_remove,
 }: {
+  address: string;
   profile_picture?: string;
   icon: React.ReactNode;
   size?: number;
   is_locked: boolean;
   is_read_only?: boolean;
   uploading: boolean;
-  on_file_select: (file: File) => void;
+  on_file_select: (file: File) => void | Promise<void>;
   on_remove: () => void;
 }) {
   const { t } = use_i18n();
   const file_ref = useRef<HTMLInputElement>(null);
   const [image_failed, set_image_failed] = useState(false);
+  const [picker_mounted, set_picker_mounted] = useState(false);
+  const [picker_open, set_picker_open] = useState(false);
 
   useEffect(() => {
     set_image_failed(false);
@@ -149,7 +154,8 @@ export function AliasAvatar({
 
                 return;
               }
-              file_ref.current?.click();
+              set_picker_mounted(true);
+              set_picker_open(true);
             }}
           >
             {is_locked ? (
@@ -177,6 +183,21 @@ export function AliasAvatar({
             type="file"
             onChange={handle_file_change}
           />
+          {picker_mounted && (
+            <AliasPictureDialog
+              address={address}
+              has_saved_picture={!!profile_picture}
+              is_open={picker_open}
+              on_choose_file={async (file) => {
+                await on_file_select(file);
+              }}
+              on_close={() => set_picker_open(false)}
+              on_remove={on_remove}
+              on_upload={() => file_ref.current?.click()}
+              picture={has_picture ? profile_picture : null}
+              uploading={uploading}
+            />
+          )}
         </>
       )}
     </div>
@@ -394,6 +415,7 @@ export function AliasItem({
           }}
         >
           <AliasAvatar
+            address={alias.full_address}
             icon={
               alias.is_random ? (
                 <BoltIcon className="w-5 h-5" />
@@ -729,6 +751,7 @@ export function DomainAddressItem({
     <Island className="group">
       <div className="flex flex-wrap items-center gap-3 p-4">
         <AliasAvatar
+          address={full_address}
           icon={<GlobeAltIcon className="w-5 h-5" />}
           is_locked={is_avatar_locked}
           on_file_select={handle_file_select}
