@@ -120,6 +120,50 @@ export function trim_outgoing_trailing_blanks(html: string): string {
   return doc.body.innerHTML;
 }
 
+function trim_leading_nodes(root: Node): boolean {
+  let changed = false;
+  let container: Node = root;
+
+  for (;;) {
+    let first = container.firstChild;
+
+    while (first && is_blank_node(first)) {
+      const next: ChildNode | null = first.nextSibling;
+
+      first.remove();
+      changed = true;
+      first = next;
+    }
+
+    if (
+      first &&
+      first.nodeType === Node.ELEMENT_NODE &&
+      DESCEND_TAGS.has((first as Element).tagName) &&
+      !(first as Element).matches(QUOTE_SELECTOR)
+    ) {
+      container = first as Element;
+      continue;
+    }
+
+    return changed;
+  }
+}
+
+export function trim_outgoing_leading_blanks(html: string): string {
+  if (!html || typeof DOMParser === "undefined") return html;
+
+  const doc = new DOMParser().parseFromString(
+    `<!DOCTYPE html><html><body>${html}</body></html>`,
+    "text/html",
+  );
+
+  if (!doc.body || !trim_leading_nodes(doc.body)) return html;
+
+  return doc.body.innerHTML;
+}
+
 export function prepare_outgoing_html(html: string): string {
-  return trim_outgoing_trailing_blanks(strip_outgoing_markers(html));
+  return trim_outgoing_leading_blanks(
+    trim_outgoing_trailing_blanks(strip_outgoing_markers(html)),
+  );
 }

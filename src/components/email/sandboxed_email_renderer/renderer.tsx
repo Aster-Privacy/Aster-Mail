@@ -629,6 +629,11 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
     [],
   );
 
+  const trim_leading_empty_blocks = useCallback(
+    (doc: Document) => dom_cleanup.trim_leading_empty_blocks(doc),
+    [],
+  );
+
   const trim_trailing_empty_blocks = useCallback(
     (doc: Document) => dom_cleanup.trim_trailing_empty_blocks(doc),
     [],
@@ -733,9 +738,11 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
         !has_rich_layout ||
         dom_cleanup.has_aster_compose_markup(iframe.contentDocument)
       ) {
+        trim_leading_empty_blocks(iframe.contentDocument);
         trim_trailing_empty_blocks(iframe.contentDocument);
       }
     } else if (dom_cleanup.has_aster_compose_markup(iframe.contentDocument)) {
+      trim_leading_empty_blocks(iframe.contentDocument);
       trim_trailing_empty_blocks(iframe.contentDocument);
     }
 
@@ -843,6 +850,7 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
     collapse_forwarded_content,
     collapse_quoted_replies,
     collapse_empty_block_runs,
+    trim_leading_empty_blocks,
     trim_trailing_empty_blocks,
     unblock_remote_content,
     defer_images,

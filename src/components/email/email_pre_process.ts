@@ -26,6 +26,7 @@ import {
   convert_plain_quotes,
   collapse_quoted_replies,
   has_aster_compose_markup,
+  trim_leading_empty_blocks,
   trim_trailing_empty_blocks,
 } from "./sandboxed_email_renderer/dom_cleanup";
 
@@ -126,7 +127,10 @@ export function pre_process_email_html(
   collapse_quoted_replies(doc, t);
   convert_plain_quotes(doc);
   if (!options.preserve_formatting) collapse_empty_block_runs(doc);
-  if (has_aster_compose_markup(doc)) trim_trailing_empty_blocks(doc);
+  if (has_aster_compose_markup(doc)) {
+    trim_leading_empty_blocks(doc);
+    trim_trailing_empty_blocks(doc);
+  }
 
   return doc.body ? doc.body.innerHTML : body_html;
 }
