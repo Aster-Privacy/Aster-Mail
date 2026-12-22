@@ -22,6 +22,11 @@ import type { EncryptedVault } from "@/services/crypto/key_manager_core";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "user-1",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("@/services/api/key_rotation", () => ({
   get_identity_key_status: vi.fn(),
   rotate_identity_key: vi.fn(async () => ({

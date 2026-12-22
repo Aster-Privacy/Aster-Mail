@@ -36,6 +36,7 @@ const DEFAULT_DOMAINS = [
   "aster.cx",
   "astermail.me",
   "astermail.net",
+  "aster.me",
 ];
 
 export interface VerifiedDomainAddress {

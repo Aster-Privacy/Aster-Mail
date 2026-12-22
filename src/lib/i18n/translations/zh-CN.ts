@@ -1433,6 +1433,8 @@ export const zh_CN = {
     state_province: "省/州",
     files_end_to_end_encrypted: "这些文件已端到端加密。",
     files_protected_in_transit: "这些文件在传输过程中受到保护和加密。",
+    file_unverified_desc:
+      "Aster 无法确认此文件自导入后未被更改。",
     files_outside_encrypted_label: "不在加密邮件内",
     files_outside_encrypted: "这些文件不属于加密邮件。请仅在信任发件人时打开。",
     duplicate_send_blocked:

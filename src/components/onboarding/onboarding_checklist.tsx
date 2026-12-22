@@ -39,6 +39,7 @@ import {
   safe_session_set,
 } from "@/lib/safe_storage";
 import { open_external } from "@/utils/open_link";
+import { marketing_url } from "@/lib/site_hosts";
 
 interface OnboardingChecklistProps {
   on_compose: () => void;
@@ -60,7 +61,7 @@ interface ChecklistRow {
   on_click: () => void;
 }
 
-const DOWNLOAD_URL = "https://astermail.org/download";
+const DOWNLOAD_URL = marketing_url("/download");
 const COLLAPSED_STORAGE_KEY = "aster_tutorial_list_collapsed";
 const DOMAIN_PURCHASE_SESSION_KEY = "alias_domains_purchase_open";
 const DOMAIN_PURCHASE_EVENT = "aster:open-domain-purchase";

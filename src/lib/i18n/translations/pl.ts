@@ -1604,6 +1604,8 @@ export const pl = {
     files_end_to_end_encrypted: "Te pliki są szyfrowane end-to-end.",
     files_protected_in_transit:
       "Te pliki były chronione i szyfrowane podczas przesyłania.",
+    file_unverified_desc:
+      "Aster nie może potwierdzić, że ten plik nie zmienił się od czasu importu.",
     files_outside_encrypted_label: "Poza zaszyfrowaną wiadomością",
     files_outside_encrypted:
       "Te pliki nie są częścią zaszyfrowanej wiadomości. Otwieraj je tylko wtedy, gdy ufasz nadawcy.",

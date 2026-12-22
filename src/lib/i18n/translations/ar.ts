@@ -1524,6 +1524,8 @@ export const ar = {
     state_province: "الولاية / المقاطعة",
     files_end_to_end_encrypted: "هذه الملفات مشفرة من طرف إلى طرف.",
     files_protected_in_transit: "هذه الملفات كانت محمية ومشفرة أثناء النقل.",
+    file_unverified_desc:
+      "لا يمكن لـ Aster التأكد من أن هذا الملف لم يتغير منذ استيراده.",
     files_outside_encrypted_label: "ليست ضمن الرسالة المشفرة",
     files_outside_encrypted:
       "هذه الملفات ليست جزءًا من الرسالة المشفرة. لا تفتحها إلا إذا كنت تثق بالمرسل.",

@@ -35,6 +35,12 @@ const mocks = vi.hoisted(() => ({
   rotate: vi.fn(),
   adopt: vi.fn(),
   persist: vi.fn(),
+  repair: vi.fn(),
+  status: vi.fn(),
+  vault_owner: "account-a",
+  session_user: "account-a",
+  pending: false,
+  raw_passphrase: null as string | null,
 }));
 
 vi.mock("@/contexts/auth_context", () => ({ use_auth: () => mocks.auth }));
@@ -44,19 +50,21 @@ vi.mock("@/contexts/preferences_context", () => ({
 vi.mock("@/lib/i18n/context", () => ({ use_i18n: () => ({ t: mocks.t }) }));
 vi.mock("@/services/key_rotation_service", () => ({
   check_rotation_needed: vi.fn(),
-  has_pending_identity_rotation: () => false,
+  has_pending_identity_rotation: () => mocks.pending,
   perform_key_rotation: mocks.rotate,
   verify_vault_password: async () => true,
   VAULT_CHANGED_CODE: "VAULT_CHANGED",
 }));
 vi.mock("@/services/api/key_rotation", () => ({
-  get_identity_key_status: async () => ({
-    data: { current_public_key: "server-key" },
-  }),
+  get_identity_key_status: mocks.status,
 }));
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_from_memory: () => mocks.vault,
-  get_raw_passphrase_from_memory: () => null,
+  get_raw_passphrase_from_memory: () => mocks.raw_passphrase,
+  get_vault_owner_id: () => mocks.vault_owner,
+}));
+vi.mock("@/services/account_manager", () => ({
+  get_current_account_id: async () => mocks.session_user,
 }));
 vi.mock("@/contexts/auth/session_passphrase", () => ({
   store_encrypted_vault: vi.fn(),
@@ -84,7 +92,7 @@ vi.mock("@/services/crypto/ensure_pgp_key_published", () => ({
   ensure_pgp_key_published: async () => undefined,
 }));
 vi.mock("@/services/crypto/identity_republish", () => ({
-  repair_identity_key: vi.fn(),
+  repair_identity_key: mocks.repair,
 }));
 vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
 vi.mock("@/services/rotation_failure", () => ({
@@ -116,6 +124,11 @@ async function rotate(): Promise<string | null> {
   return message;
 }
 
+function use_account(account_id: string): void {
+  mocks.vault_owner = account_id;
+  mocks.session_user = account_id;
+}
+
 describe("key rotation against a changed vault", () => {
   beforeEach(async () => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -123,6 +136,14 @@ describe("key rotation against a changed vault", () => {
     mocks.rotate.mockReset();
     mocks.adopt.mockReset();
     mocks.persist.mockReset();
+    mocks.repair.mockReset();
+    mocks.status.mockReset();
+    mocks.status.mockResolvedValue({
+      data: { current_public_key: "server-key" },
+    });
+    mocks.pending = false;
+    mocks.raw_passphrase = null;
+    use_account("account-a");
     root = createRoot(document.createElement("div"));
     await act(async () => root.render(<Probe />));
   });
@@ -161,5 +182,85 @@ describe("key rotation against a changed vault", () => {
       "second",
     ]);
     expect(mocks.adopt).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not rotate a vault that belongs to another account", async () => {
+    mocks.vault_owner = "account-b";
+    mocks.sync.mockResolvedValue({ status: "current", vault_sha256: "first" });
+    mocks.rotate.mockResolvedValue({ success: false, error: "stopped" });
+
+    expect(await rotate()).toBe("common.session_expired_login");
+    expect(mocks.sync).not.toHaveBeenCalled();
+    expect(mocks.rotate).not.toHaveBeenCalled();
+  });
+
+  it("does not rotate when the account switches during the sync", async () => {
+    mocks.sync.mockImplementation(async () => {
+      use_account("account-b");
+
+      return { status: "current", vault_sha256: "first" };
+    });
+    mocks.rotate.mockResolvedValue({ success: false, error: "stopped" });
+
+    expect(await rotate()).toBe("common.failed_to_rotate_keys");
+    expect(mocks.rotate).not.toHaveBeenCalled();
+    expect(mocks.adopt).not.toHaveBeenCalled();
+  });
+
+  it("does not repair when the account switches before the last retry", async () => {
+    mocks.sync.mockResolvedValue({ status: "current", vault_sha256: "first" });
+    mocks.rotate.mockResolvedValue({
+      success: false,
+      error: "stale",
+      error_code: "STALE_KEY_VAULT",
+    });
+    mocks.status.mockImplementation(async () => {
+      if (mocks.rotate.mock.calls.length === 2) use_account("account-b");
+
+      return { data: { current_public_key: "server-key" } };
+    });
+
+    expect(await rotate()).toBe("common.session_expired_login");
+    expect(mocks.rotate).toHaveBeenCalledTimes(2);
+    expect(mocks.repair).not.toHaveBeenCalled();
+  });
+
+  it("repairs and retries for the account that started the rotation", async () => {
+    mocks.sync.mockResolvedValue({ status: "current", vault_sha256: "first" });
+    mocks.rotate.mockResolvedValue({
+      success: false,
+      error: "stale",
+      error_code: "STALE_KEY_VAULT",
+    });
+    mocks.repair.mockResolvedValue("repaired");
+
+    await rotate();
+
+    expect(mocks.repair).toHaveBeenCalledTimes(1);
+    expect(mocks.repair.mock.calls[0][3]).toBe("account-a");
+    expect(mocks.rotate).toHaveBeenCalledTimes(3);
+  });
+
+  it("runs a waiting rotation again after an account switch stopped it", async () => {
+    mocks.pending = true;
+    mocks.raw_passphrase = "password";
+    mocks.rotate.mockResolvedValue({ success: false, error: "stopped" });
+    mocks.sync.mockImplementationOnce(async () => {
+      use_account("account-b");
+
+      return { status: "current", vault_sha256: "first" };
+    });
+    await act(async () => root.unmount());
+    root = createRoot(document.createElement("div"));
+    await act(async () => root.render(<Probe />));
+    expect(mocks.sync).toHaveBeenCalledTimes(1);
+
+    use_account("account-a");
+    mocks.sync.mockResolvedValue({ status: "current", vault_sha256: "first" });
+    await act(async () => root.unmount());
+    root = createRoot(document.createElement("div"));
+    await act(async () => root.render(<Probe />));
+
+    expect(mocks.sync).toHaveBeenCalledTimes(2);
   });
 });

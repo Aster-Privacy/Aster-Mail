@@ -23,6 +23,7 @@ import type { ApiErrorCode } from "@/services/api/client";
 import { use_i18n } from "@/lib/i18n/context";
 import { type DomainSearchResult } from "@/services/api/domains";
 import { ignore_error } from "@/lib/ignore_error";
+import { marketing_url } from "@/lib/site_hosts";
 
 const PENDING_ORDER_KEY = "aster_pending_domain_order";
 
@@ -108,7 +109,7 @@ export const TERMS_LINKS: {
   key: "aster" | "registrar" | "icann";
   url: string;
 }[] = [
-  { key: "aster", url: "https://astermail.org/terms" },
+  { key: "aster", url: marketing_url("/terms") },
   {
     key: "registrar",
     url: "https://www.namesilo.com/support/v2/articles/general-terms/terms-and-conditions",

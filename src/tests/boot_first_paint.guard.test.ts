@@ -426,6 +426,51 @@ describe("boot screen language", () => {
   });
 });
 
+describe("boot screen links", () => {
+  afterEach(async () => {
+    await unmount_shell();
+  });
+
+  function site_links_on(hostname: string): (string | null)[] {
+    mount_shell();
+    new Function("location", boot_script)({ hostname, reload: vi.fn() });
+
+    return Array.from(
+      document.querySelectorAll('a[href$="/terms"], a[href$="/privacy"]'),
+    ).map((link) => link.getAttribute("href"));
+  }
+
+  it("follows the new site", () => {
+    const links = site_links_on("mail.aster.me");
+
+    expect(links).toHaveLength(2);
+    expect(links).toEqual(
+      expect.arrayContaining([
+        "https://aster.me/terms",
+        "https://aster.me/privacy",
+      ]),
+    );
+  });
+
+  it.each([
+    "app.astermail.org",
+    "app.aster.cx",
+    "tauri.localhost",
+    "evilaster.me",
+    "aster.me.evil.example",
+  ])("keeps the current links on %s", (hostname) => {
+    const links = site_links_on(hostname);
+
+    expect(links).toHaveLength(2);
+    expect(links).toEqual(
+      expect.arrayContaining([
+        "https://astermail.org/terms",
+        "https://astermail.org/privacy",
+      ]),
+    );
+  });
+});
+
 describe("boot loader dismissal", () => {
   afterEach(async () => {
     await unmount_shell();

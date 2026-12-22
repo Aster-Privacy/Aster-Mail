@@ -1350,6 +1350,8 @@ export const en: Translations = {
     files_end_to_end_encrypted: "These files are end-to-end encrypted.",
     files_protected_in_transit:
       "These files were protected and encrypted in transit.",
+    file_unverified_desc:
+      "Aster can't confirm that this file is unchanged since you imported it.",
     files_outside_encrypted_label: "Not in the encrypted message",
     files_outside_encrypted:
       "These files aren't part of the encrypted message. Open them only if you trust the sender.",

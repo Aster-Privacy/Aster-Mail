@@ -23,6 +23,7 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import { get_alias_min_length } from "./short_alias_grant";
 
 import { get_active_translations } from "@/lib/i18n/translations";
+import { is_new_alias_domain } from "@/lib/offered_alias_domains";
 
 export const RESERVED_ALIAS_NAMES = new Set([
   "noreply",
@@ -44,7 +45,10 @@ export const RESERVED_ALIAS_NAMES = new Set([
   "no-reply",
 ]);
 
-export function validate_local_part(local_part: string): {
+export function validate_local_part(
+  local_part: string,
+  domain?: string,
+): {
   valid: boolean;
   error?: string;
   error_key?: TranslationKey;
@@ -99,7 +103,9 @@ export function validate_local_part(local_part: string): {
     };
   }
 
-  if (RESERVED_ALIAS_NAMES.has(local_part.toLowerCase())) {
+  const server_decides = domain !== undefined && is_new_alias_domain(domain);
+
+  if (!server_decides && RESERVED_ALIAS_NAMES.has(local_part.toLowerCase())) {
     return {
       valid: false,
       error: get_active_translations().errors.alias_not_available,

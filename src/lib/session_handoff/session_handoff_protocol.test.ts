@@ -23,6 +23,8 @@ import { describe, it, expect } from "vitest";
 import {
   CALENDAR_WEB_ORIGIN,
   MAIL_WEB_ORIGIN,
+  NEW_CALENDAR_WEB_ORIGIN,
+  NEW_MAIL_WEB_ORIGIN,
   SESSION_HANDOFF_PROTOCOL,
   build_handoff_message,
   get_handoff_sibling_origin,
@@ -60,9 +62,24 @@ describe("get_handoff_sibling_origin", () => {
     );
   });
 
+  it("pairs the aster.me origins with each other only", () => {
+    expect(NEW_MAIL_WEB_ORIGIN).toBe("https://mail.aster.me");
+    expect(NEW_CALENDAR_WEB_ORIGIN).toBe("https://calendar.aster.me");
+    expect(get_handoff_sibling_origin(NEW_MAIL_WEB_ORIGIN)).toBe(
+      NEW_CALENDAR_WEB_ORIGIN,
+    );
+    expect(get_handoff_sibling_origin(NEW_CALENDAR_WEB_ORIGIN)).toBe(
+      NEW_MAIL_WEB_ORIGIN,
+    );
+  });
+
   it("returns null for every other origin", () => {
     for (const origin of [
       "https://cal.astermail.org",
+      "https://cal.aster.me",
+      "https://app.aster.me",
+      "http://mail.aster.me",
+      "https://mail.aster.me.evil.example",
       "https://calendar.aster.cx",
       "https://app.aster.cx",
       "http://app.astermail.org",

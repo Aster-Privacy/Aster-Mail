@@ -45,6 +45,7 @@ import {
 import { hard_redirect } from "@/lib/hard_redirect";
 import { use_i18n } from "@/lib/i18n/context";
 import { set_post_switch_path } from "@/lib/post_switch_path";
+import { marketing_url } from "@/lib/site_hosts";
 import { UNLIMITED_ACCOUNTS } from "@/services/plan_limits";
 
 const AUTH_WAIT_MS = 15_000;
@@ -132,7 +133,7 @@ function JoinFamilyTerms() {
       {t("settings.family_join_terms_prefix")}{" "}
       <a
         className="underline"
-        href="https://astermail.org/terms"
+        href={marketing_url("/terms")}
         rel="noopener noreferrer"
         target="_blank"
       >
@@ -141,7 +142,7 @@ function JoinFamilyTerms() {
       {t("settings.family_join_terms_and")}{" "}
       <a
         className="underline"
-        href="https://astermail.org/privacy"
+        href={marketing_url("/privacy")}
         rel="noopener noreferrer"
         target="_blank"
       >

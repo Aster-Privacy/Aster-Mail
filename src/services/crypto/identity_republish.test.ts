@@ -39,6 +39,11 @@ const api = vi.hoisted(() => ({
   republish_identity_key: vi.fn(),
 }));
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "user-1",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("@/services/api/key_rotation", () => api);
 
 vi.mock("@/services/api/step_up", async (import_original) => ({
@@ -104,6 +109,7 @@ describe("identity key repair", () => {
       raw_identity_b64(),
       vault_identity_key,
       "correct horse",
+      "user-1",
     );
 
     expect(outcome).toBe("repaired");
@@ -133,6 +139,7 @@ describe("identity key repair", () => {
       raw_identity_b64(),
       vault_identity_key,
       "correct horse",
+      "user-1",
     );
 
     expect(outcome).toBe("repaired");
@@ -147,6 +154,7 @@ describe("identity key repair", () => {
       btoa(vault_public_key),
       vault_identity_key,
       "correct horse",
+      "user-1",
     );
 
     expect(outcome).toBe("not_needed");
@@ -158,6 +166,7 @@ describe("identity key repair", () => {
       raw_identity_b64(),
       raw_identity_b64(),
       "correct horse",
+      "user-1",
     );
 
     expect(outcome).toBe("unavailable");
@@ -175,6 +184,7 @@ describe("identity key repair", () => {
       raw_identity_b64(),
       vault_identity_key,
       "correct horse",
+      "user-1",
     );
 
     expect(outcome).toBe("failed");

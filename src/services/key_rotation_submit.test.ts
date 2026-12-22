@@ -28,6 +28,11 @@ const mocks = vi.hoisted(() => ({
   encrypt_vault: vi.fn(),
 }));
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "user-1",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("@/services/crypto/vault_cas_write", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/vault_cas_write")

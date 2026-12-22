@@ -37,7 +37,11 @@ export function same_address_ignoring_dots(
   );
 }
 
-const DOT_INSENSITIVE_DOMAINS = new Set(["astermail.org", "aster.cx"]);
+const DOT_INSENSITIVE_DOMAINS = new Set([
+  "astermail.org",
+  "aster.cx",
+  "aster.me",
+]);
 
 export function identity_addresses_for(address: string): string[] {
   const trimmed = address.trim();

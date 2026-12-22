@@ -1048,7 +1048,9 @@ export function validate_domain_name(domain: string): {
     domain_lower.endsWith(".astermail.org") ||
     domain_lower.endsWith(".aster.cx") ||
     domain_lower === "astermail.org" ||
-    domain_lower === "aster.cx"
+    domain_lower === "aster.cx" ||
+    domain_lower.endsWith(".aster.me") ||
+    domain_lower === "aster.me"
   ) {
     return {
       valid: false,

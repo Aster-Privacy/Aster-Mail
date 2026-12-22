@@ -41,8 +41,9 @@ import { ignore_error } from "@/lib/ignore_error";
 import { show_toast } from "@/components/toast/simple_toast";
 import { is_composing } from "@/utils/ime";
 import { is_valid_email } from "@/components/compose/compose_shared_core";
+import { marketing_url } from "@/lib/site_hosts";
 
-const FALLBACK_INVITE_URL = "https://astermail.org";
+const FALLBACK_INVITE_URL = marketing_url("");
 
 interface ShareModalProps {
   is_open: boolean;

@@ -121,6 +121,7 @@ import { is_composing } from "@/utils/ime";
 import { MAX_DISPLAY_NAME_LENGTH } from "@/services/sanitize";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { is_email_shape } from "@/lib/email_shape";
+import { marketing_url } from "@/lib/site_hosts";
 
 function mask_email(email: string): string {
   const [local, domain] = email.split("@");
@@ -1103,7 +1104,7 @@ export function AccountSection() {
               {t("common.inactivity_window")}
               <InfoPopover
                 description={inactivity_window_info_description}
-                learn_more_url="https://astermail.org/terms#section-9"
+                learn_more_url={marketing_url("/terms#section-9")}
                 title={t("common.inactivity_window_info_title")}
               />
             </span>

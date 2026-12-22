@@ -71,6 +71,7 @@ interface DecryptedAttachmentInfo {
 interface PdfPreviewModalProps {
   att?: DecryptedAttachmentInfo;
   filename: string;
+  note?: string;
   on_close: () => void;
   reduce_motion: boolean;
   local_data?: ArrayBuffer;
@@ -595,6 +596,7 @@ function PdfPage({
 export function PdfPreviewModal({
   att,
   filename,
+  note,
   on_close,
   reduce_motion,
   local_data,
@@ -1122,6 +1124,15 @@ export function PdfPreviewModal({
               ))}
             </div>
           </div>
+        )}
+
+        {note && (
+          <p
+            className="mt-2 max-w-[80ch] px-4 text-center text-sm text-white/80"
+            data-testid="pdf-note"
+          >
+            {note}
+          </p>
         )}
 
         {view_state !== "loading" && (

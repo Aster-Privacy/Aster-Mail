@@ -2473,6 +2473,7 @@ export interface CommonTranslations {
   wkd_encrypted_description: string;
   files_end_to_end_encrypted: string;
   files_protected_in_transit: string;
+  file_unverified_desc: string;
   files_outside_encrypted_label: string;
   files_outside_encrypted: string;
   sender_verified: string;

@@ -118,10 +118,10 @@ import {
   get_aster_footer,
 } from "@/components/compose/compose_shared";
 import {
-  draft_data_to_attachments,
   build_badge_html,
   forward_source_to_load,
 } from "@/components/compose/compose_draft_helpers";
+import { restore_draft_attachments } from "@/components/compose/restore_draft_attachments";
 import { use_compose_attachments } from "@/components/compose/use_compose_attachments";
 import { use_compose_send } from "@/components/compose/use_compose_send";
 import { use_compose_drafts } from "@/components/compose/use_compose_drafts";
@@ -391,6 +391,10 @@ export function use_compose({
   const initialized_ref = useRef(false);
   const content_initialized_ref = useRef(false);
   const inject_token_ref = useRef(0);
+  const strip_photos_ref = useRef(true);
+
+  strip_photos_ref.current = preferences.strip_exif_on_compose;
+
   const [scheduled_time, set_scheduled_time] = useState<Date | null>(null);
   const [is_scheduling, set_is_scheduling] = useState(false);
   const [expires_at, set_expires_at] = useState<Date | null>(null);
@@ -472,6 +476,17 @@ export function use_compose({
     return local_part ?? "";
   }, []);
 
+  const initial_plain_text_mode =
+    edit_draft &&
+    (edit_draft.id !== "" ||
+      Boolean(edit_draft.is_restored_send) ||
+      Boolean(edit_draft.is_plain_text))
+      ? Boolean(
+          edit_draft.is_plain_text &&
+          escaped_html_to_plain_text(edit_draft.message) !== null,
+        )
+      : undefined;
+
   const editor_hook = use_compose_editor({
     message_textarea_ref,
     set_message,
@@ -480,6 +495,7 @@ export function use_compose({
     get_inline_image_budget: () =>
       get_max_total_attachments_size() -
       attachment_hook.get_total_attachments_size(),
+    initial_plain_text_mode,
   });
 
   const is_plain_text_ref = useRef(editor_hook.is_plain_text_mode);
@@ -1085,13 +1101,20 @@ export function use_compose({
         emails: edit_draft.bcc_recipients,
       });
       set_subject(edit_draft.subject);
+      const is_saved_draft =
+        edit_draft.id !== "" || Boolean(edit_draft.is_restored_send);
       const plain_draft_text = edit_draft.is_plain_text
         ? escaped_html_to_plain_text(edit_draft.message)
         : null;
+      const next_plain_text_mode =
+        plain_draft_text !== null
+          ? true
+          : is_saved_draft
+            ? false
+            : preferences.compose_mode === "plain_text";
 
-      if (plain_draft_text !== null) {
-        editor_hook.set_plain_text_mode(true);
-      }
+      is_plain_text_ref.current = next_plain_text_mode;
+      editor_hook.set_plain_text_mode(next_plain_text_mode);
       set_message(plain_draft_text ?? edit_draft.message);
       const parsed_expiry = edit_draft.expires_at
         ? new Date(edit_draft.expires_at)
@@ -1114,9 +1137,21 @@ export function use_compose({
         plan_gate_ref.current.plan_limits === null &&
         (!!restored.expires_at || !!restored.expiry_password);
       if (edit_draft.attachments && edit_draft.attachments.length > 0) {
-        attachment_hook.set_attachments(
-          draft_data_to_attachments(edit_draft.attachments),
+        const restored_files = restore_draft_attachments(
+          edit_draft.attachments,
+          strip_photos_ref.current,
         );
+
+        attachment_hook.set_attachments(restored_files.attachments);
+        if (restored_files.unstripped.length > 0) {
+          show_toast(
+            t("common.metadata_not_removed", {
+              names: restored_files.unstripped.join(", "),
+            }),
+            "warning",
+            5000,
+          );
+        }
       }
       set_visibility({
         cc: edit_draft.cc_recipients.length > 0,
@@ -1215,6 +1250,10 @@ export function use_compose({
         );
       }
     } else {
+      const next_plain_text_mode = preferences.compose_mode === "plain_text";
+
+      is_plain_text_ref.current = next_plain_text_mode;
+      editor_hook.set_plain_text_mode(next_plain_text_mode);
       draft_context_id_ref.current = draft_manager.create_context("new");
       if (session_storage_key) {
         draft_manager.set_context_owner(

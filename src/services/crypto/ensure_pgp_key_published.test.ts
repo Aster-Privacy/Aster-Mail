@@ -47,6 +47,11 @@ import {
   fetch_refreshed_vault,
 } from "@/services/crypto/vault_refresh";
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "test-account-id",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("@/services/crypto/vault_refresh", () => ({
   fetch_refreshed_vault: vi.fn(async () => null),
   adopt_refreshed_vault: vi.fn(async () => true),
@@ -711,6 +716,7 @@ describe("ensure_pgp_key_published", () => {
     expect(rekey_pgp_if_needed).toHaveBeenCalledWith(
       "test_user@aster.cx",
       "test_user",
+      "test-account-id",
     );
   });
 
@@ -762,6 +768,7 @@ describe("ensure_pgp_key_published", () => {
     expect(install_missing_identity_key).toHaveBeenCalledWith(
       "test_user@aster.cx",
       "test_user",
+      "test-account-id",
     );
   });
 

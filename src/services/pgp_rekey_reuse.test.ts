@@ -69,6 +69,7 @@ const EMAIL = "user@example.com";
 
 vi.mock("@/services/account_manager", () => ({
   get_current_account: async () => ({ user: { id: state.owner } }),
+  get_current_account_id: async () => state.owner,
 }));
 
 vi.mock("@/services/crypto/session_password_access", () => ({

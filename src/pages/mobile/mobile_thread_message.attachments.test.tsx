@@ -31,7 +31,11 @@ vi.mock("@/services/crypto/attachment_meta_v2", async (original) => ({
   ...(await original<typeof import("@/services/crypto/attachment_meta_v2")>()),
   open_attachment_meta_v2: async (fixture: string) => {
     try {
-      return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(fixture), c => c.charCodeAt(0))));
+      return JSON.parse(
+        new TextDecoder().decode(
+          Uint8Array.from(atob(fixture), (c) => c.charCodeAt(0)),
+        ),
+      );
     } catch {
       return null;
     }
@@ -121,7 +125,8 @@ vi.mock("@/contexts/preferences_context", () => ({
 
 const { DEFAULT_PREFERENCES } = await import("@/services/api/preferences");
 const { MobileThreadMessage } = await import("./mobile_thread_message");
-const { ATTACHMENT_META_V2_NONCE } = await import("@/services/crypto/attachment_meta_v2");
+const { ATTACHMENT_META_V2_NONCE } =
+  await import("@/services/crypto/attachment_meta_v2");
 const { array_to_base64 } = await import("@/services/crypto/envelope");
 const { clear_attachment_meta_cache } =
   await import("@/services/attachment_meta_cache");
@@ -147,7 +152,9 @@ function unreadable_meta(): string {
   return array_to_base64(new Uint8Array(48).fill(173));
 }
 
-function meta_payload(rows: { seq_num: number; encrypted_meta: string }[]) {
+function meta_payload(
+  rows: { seq_num: number; encrypted_meta: string; meta_nonce?: string }[],
+) {
   return {
     data: {
       items: {
@@ -156,7 +163,7 @@ function meta_payload(rows: { seq_num: number; encrypted_meta: string }[]) {
           mail_item_id: MAIL_ITEM_ID,
           seq_num: row.seq_num,
           size_bytes: 2048,
-          meta_nonce: ATTACHMENT_META_V2_NONCE,
+          meta_nonce: row.meta_nonce ?? ATTACHMENT_META_V2_NONCE,
           encrypted_meta: row.encrypted_meta,
         })),
       },
@@ -302,6 +309,45 @@ describe("MobileThreadMessage attachments", () => {
     expect(container?.textContent).toContain("contract_v2.pdf");
     expect(container?.textContent).not.toContain("common.encrypted_attachment");
     expect(download_buttons()).toHaveLength(1);
+  });
+
+  it("marks an imported file as unverified", async () => {
+    batch_attachment_meta_mock.mockResolvedValue(
+      meta_payload([
+        {
+          seq_num: 0,
+          encrypted_meta: readable_meta("statement.pdf", "application/pdf"),
+          meta_nonce: array_to_base64(new Uint8Array(12)),
+        },
+      ]),
+    );
+
+    await render_message();
+
+    expect(container?.textContent).toContain("mail.email_auth_unverified");
+  });
+
+  it("marks a file once its download turns out to be unverified", async () => {
+    batch_attachment_meta_mock.mockResolvedValue(
+      meta_payload([
+        {
+          seq_num: 0,
+          encrypted_meta: readable_meta("budget.xlsx", "application/zip"),
+        },
+      ]),
+    );
+    download_attachment_by_id_mock.mockResolvedValue({ is_unverified: true });
+
+    await render_message();
+
+    expect(container?.textContent).not.toContain("mail.email_auth_unverified");
+
+    await act(async () => {
+      download_buttons()[0].click();
+    });
+    await settle();
+
+    expect(container?.textContent).toContain("mail.email_auth_unverified");
   });
 
   it("shows no file list for a message without files", async () => {

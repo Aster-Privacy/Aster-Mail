@@ -30,6 +30,7 @@ interface MobileAttachmentRowProps {
   size: number;
   on_download?: () => void;
   is_downloading?: boolean;
+  is_unverified?: boolean;
 }
 
 export const MobileAttachmentRow = memo(function MobileAttachmentRow({
@@ -38,6 +39,7 @@ export const MobileAttachmentRow = memo(function MobileAttachmentRow({
   size,
   on_download,
   is_downloading = false,
+  is_unverified = false,
 }: MobileAttachmentRowProps) {
   const { t } = use_i18n();
 
@@ -47,7 +49,11 @@ export const MobileAttachmentRow = memo(function MobileAttachmentRow({
       download_label={t("common.download")}
       filename={filename}
       is_downloading={is_downloading}
-      size_label={format_bytes(size)}
+      size_label={
+        is_unverified
+          ? `${format_bytes(size)} · ${t("mail.email_auth_unverified")}`
+          : format_bytes(size)
+      }
       on_download={on_download}
     />
   );

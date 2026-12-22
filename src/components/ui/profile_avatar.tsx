@@ -102,6 +102,7 @@ const ASTER_DOMAINS = new Set([
   "aster.cx",
   "astermail.me",
   "astermail.net",
+  "aster.me",
 ]);
 
 const AVATAR_PIXEL_SIZES: Record<

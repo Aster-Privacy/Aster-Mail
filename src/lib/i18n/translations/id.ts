@@ -1106,6 +1106,8 @@ const common_id_additional = {
   files_end_to_end_encrypted: "File ini dienkripsi ujung ke ujung.",
   files_protected_in_transit:
     "File ini dilindungi dan dienkripsi selama transit.",
+  file_unverified_desc:
+    "Aster tidak dapat memastikan bahwa file ini tidak berubah sejak Anda mengimpornya.",
   files_outside_encrypted_label: "Tidak termasuk dalam pesan terenkripsi",
   files_outside_encrypted:
     "File ini tidak termasuk dalam pesan terenkripsi. Buka hanya jika Anda memercayai pengirimnya.",

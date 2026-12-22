@@ -134,6 +134,24 @@ describe("VerificationCodeCard", () => {
     expect(show_toast).toHaveBeenCalledWith("mail.code_copied", "success");
   });
 
+  it("centers the copy button beside the whole text block", async () => {
+    const view = await render(props());
+    const card = view.querySelector('[data-testid="verification_code_card"]')!;
+    const text = card.querySelector('[data-testid="verification_code_text"]')!;
+    const button = card.querySelector(
+      '[data-testid="verification_code_copy"]',
+    )!;
+
+    expect(text.textContent).toContain("mail.code_card_title");
+    expect(text.textContent).toContain("mail.code_card_caption");
+    expect(
+      text.querySelector('[data-testid="verification_code_value"]'),
+    ).not.toBeNull();
+    expect(text.parentElement).toBe(card);
+    expect(button.parentElement).toBe(card);
+    expect(card.classList.contains("items-center")).toBe(true);
+  });
+
   it("keeps the button label and icon the same after copying", async () => {
     const view = await render(props());
     const button = view.querySelector<HTMLButtonElement>(

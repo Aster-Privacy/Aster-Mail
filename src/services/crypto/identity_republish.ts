@@ -30,6 +30,7 @@ import {
   with_key_publish_proof,
   type KeyPublishAttempt,
 } from "@/services/crypto/key_publish_step_up";
+import { publish_owner_is_current } from "@/services/crypto/publish_owner";
 
 export type IdentityRepairOutcome =
   "repaired" | "not_needed" | "unavailable" | "declined" | "failed";
@@ -96,6 +97,7 @@ export async function repair_identity_key(
   server_public_key_b64: string,
   vault_identity_key: string,
   password: string,
+  owner_user_id: string | null,
 ): Promise<IdentityRepairOutcome> {
   if (await is_openpgp_identity_key(server_public_key_b64)) {
     return "not_needed";
@@ -105,6 +107,8 @@ export async function repair_identity_key(
 
   if (!public_key) return "unavailable";
 
+  if (!(await publish_owner_is_current(owner_user_id))) return "failed";
+
   const new_identity_key = btoa(public_key);
   const password_proof = to_reauth_proof(
     await derive_step_up_credentials(password),
@@ -113,13 +117,20 @@ export async function repair_identity_key(
   const outcome = await with_key_publish_proof<boolean>(
     "identity_repair",
     async (proof?: ReauthProof): Promise<KeyPublishAttempt<boolean>> => {
+      if (!(await publish_owner_is_current(owner_user_id))) {
+        return { status: "finished", value: false };
+      }
+
       const result = await republish_identity_key(
         new_identity_key,
         proof ?? password_proof,
       );
 
       if (result.data?.success) return { status: "finished", value: true };
-      if (is_step_up_refusal({ code: result.code })) {
+      if (
+        is_step_up_refusal({ code: result.code }) &&
+        (await publish_owner_is_current(owner_user_id))
+      ) {
         return { status: "step_up_refused" };
       }
 

@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { use_i18n } from "@/lib/i18n/context";
+import { marketing_url } from "@/lib/site_hosts";
 
 export function EncryptionFlowBanner() {
   const { t } = use_i18n();
@@ -65,7 +66,9 @@ export function EncryptionFlowBanner() {
         </p>
         <a
           className="inline-block pt-1 text-sm font-medium text-brand hover:underline focus-visible:underline"
-          href="https://astermail.org/support/articles/security-encryption/how-encryption-works"
+          href={marketing_url(
+            "/support/articles/security-encryption/how-encryption-works",
+          )}
           rel="noopener noreferrer"
           target="_blank"
         >
