@@ -1176,7 +1176,7 @@ export function QuickContactsPanel({
             >
               <button
                 aria-selected={!is_groups_tab}
-                className="flex h-7 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium whitespace-nowrap text-txt-muted transition-colors hover:text-txt-primary aria-selected:bg-[var(--bg-primary)] aria-selected:text-txt-primary aria-selected:shadow-[0_1px_3px_rgba(0,0,0,0.12)] dark:aria-selected:bg-[color-mix(in_srgb,var(--text-primary)_15%,var(--bg-primary))] dark:aria-selected:shadow-none"
+                className="flex h-7 items-center gap-1.5 rounded-full px-3 max-[340px]:gap-1 max-[340px]:px-2 text-[13px] font-medium whitespace-nowrap text-txt-muted transition-colors hover:text-txt-primary aria-selected:bg-[var(--bg-primary)] aria-selected:text-txt-primary aria-selected:shadow-[0_1px_3px_rgba(0,0,0,0.12)] dark:aria-selected:bg-[color-mix(in_srgb,var(--text-primary)_15%,var(--bg-primary))] dark:aria-selected:shadow-none"
                 role="tab"
                 type="button"
                 onClick={() => select_tab("contacts")}
@@ -1190,7 +1190,7 @@ export function QuickContactsPanel({
               </button>
               <button
                 aria-selected={is_groups_tab}
-                className="flex h-7 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium whitespace-nowrap text-txt-muted transition-colors hover:text-txt-primary aria-selected:bg-[var(--bg-primary)] aria-selected:text-txt-primary aria-selected:shadow-[0_1px_3px_rgba(0,0,0,0.12)] dark:aria-selected:bg-[color-mix(in_srgb,var(--text-primary)_15%,var(--bg-primary))] dark:aria-selected:shadow-none"
+                className="flex h-7 items-center gap-1.5 rounded-full px-3 max-[340px]:gap-1 max-[340px]:px-2 text-[13px] font-medium whitespace-nowrap text-txt-muted transition-colors hover:text-txt-primary aria-selected:bg-[var(--bg-primary)] aria-selected:text-txt-primary aria-selected:shadow-[0_1px_3px_rgba(0,0,0,0.12)] dark:aria-selected:bg-[color-mix(in_srgb,var(--text-primary)_15%,var(--bg-primary))] dark:aria-selected:shadow-none"
                 role="tab"
                 type="button"
                 onClick={() => select_tab("groups")}

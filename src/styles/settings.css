@@ -1,6 +1,7 @@
 [data-settings-page],
 .quick_settings_panel,
-.settings_mobile_list {
+.settings_mobile_list,
+.quick_contacts_panel {
   --settings-surface: color-mix(
     in srgb,
     var(--text-primary) 6%,
@@ -19,7 +20,13 @@
   --island-bg: var(--settings-surface);
 }
 
-.dark :is([data-settings-page], .quick_settings_panel, .settings_mobile_list) {
+.dark
+  :is(
+    [data-settings-page],
+    .quick_settings_panel,
+    .settings_mobile_list,
+    .quick_contacts_panel
+  ) {
   --settings-surface: color-mix(
     in srgb,
     var(--text-primary) 9%,
@@ -59,7 +66,7 @@
   font-weight: 550;
 }
 
-[data-settings-page]
+:is([data-settings-page], .quick_contacts_panel)
   .aster_island:has(> .aster_island_row):not(
     [class*="aster_island_tone_"],
     [class*="aster_island_pad_"]
@@ -477,7 +484,7 @@ body:has(
 }
 
 /* Use one gap for adjacent settings rows. */
-[data-settings-page]
+:is([data-settings-page], .quick_contacts_panel)
   .aster_island:has(> .aster_island_row):not(
     [class*="aster_island_tone_"],
     [class*="aster_island_pad_"]
@@ -485,7 +492,7 @@ body:has(
   > .aster_island_row {
   margin-block: 0;
 }
-[data-settings-page]
+:is([data-settings-page], .quick_contacts_panel)
   .aster_island:has(> .aster_island_row):not(
     [class*="aster_island_tone_"],
     [class*="aster_island_pad_"]
@@ -494,7 +501,7 @@ body:has(
   flex-direction: column;
   gap: 2px;
 }
-[data-settings-page]
+:is([data-settings-page], .quick_contacts_panel)
   .aster_island:has(> .aster_island_row):not(
     [class*="aster_island_tone_"],
     [class*="aster_island_pad_"]

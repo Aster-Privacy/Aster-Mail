@@ -3014,22 +3014,6 @@ button.press_scale:active {
   transition: background-color 0.15s ease;
 }
 
-.quick_contacts_row[data-selected="true"] {
-  background-color: color-mix(
-    in srgb,
-    var(--accent-color) 9%,
-    var(--bg-primary)
-  );
-}
-
-.quick_contacts_row[data-selected="true"]:hover {
-  background-color: color-mix(
-    in srgb,
-    var(--accent-color) 13%,
-    var(--bg-primary)
-  );
-}
-
 .quick_contacts_avatar_hint {
   opacity: 0;
   background-color: var(--bg-primary);
@@ -6041,22 +6025,17 @@ html[data-input-modality="keyboard"]
   }
 }
 
-.quick_contacts_row.aster_island_row {
-  border-radius: 0;
-}
-
-.aster_island > .quick_contacts_row.aster_island_row:first-child {
-  border-top-left-radius: inherit;
-  border-top-right-radius: inherit;
-}
-
-.aster_island > .quick_contacts_row.aster_island_row:last-child {
-  border-bottom-left-radius: inherit;
-  border-bottom-right-radius: inherit;
-}
-
-.quick_contacts_row.aster_island_row:not([data-selected="true"]):hover {
-  background-color: var(--aster-island-hover);
+.quick_contacts_row[data-selected="true"] {
+  --aster-island-fill: color-mix(
+    in srgb,
+    var(--accent-color) 14%,
+    var(--bg-primary)
+  );
+  --settings-hover: color-mix(
+    in srgb,
+    var(--accent-color) 20%,
+    var(--bg-primary)
+  );
 }
 
 .contact_group_row:hover {
