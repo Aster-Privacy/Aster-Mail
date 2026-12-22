@@ -69,8 +69,10 @@ import { PriorityBadge } from "@/components/email/priority_badge";
 import { priority_from_headers } from "@/services/mail_priority";
 import { VerifiedSenderBadge } from "@/components/email/verified_sender_badge";
 import {
+  is_sender_judged,
   trusted_sender_name,
   use_sender_trust,
+  use_sender_trust_context,
 } from "@/hooks/use_sender_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { ForwardedViaLine } from "@/components/email/shared/forwarded_via_line";
@@ -248,10 +250,14 @@ export function PopupEmailHeader({
     },
     { shown_name: raw_sender_name, shown_email: show_sender_email },
   );
-  const sender_trust =
-    (mail_item?.item_type ?? "received") === "received"
-      ? evaluated_trust
-      : null;
+  const { own_addresses } = use_sender_trust_context();
+  const sender_trust = is_sender_judged(
+    mail_item?.item_type,
+    email,
+    own_addresses,
+  )
+    ? evaluated_trust
+    : null;
   const marks_hidden = sender_trust?.show_identity_marks === false;
   const show_sender_name = trusted_sender_name(
     sender_trust,

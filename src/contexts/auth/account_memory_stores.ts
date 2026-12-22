@@ -37,6 +37,8 @@ import { clear_unsaved_handshake_markers } from "@/services/crypto/handshake_key
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
 import { clear_address_key_set_cache } from "@/services/crypto/address_identity_entry";
 import { clear_address_identity_directory_state } from "@/services/crypto/address_identity_directory";
+import { reset_lane_replay_queue } from "@/services/crypto/lane_replay_sync";
+import { clear_sender_verification_cache } from "@/services/crypto/sender_verification";
 import { reset_own_key_refresh_state } from "@/services/crypto/own_key_refresh";
 import { reset_rotation_notices } from "@/services/crypto/rotation_notice";
 import {
@@ -78,6 +80,8 @@ const ACCOUNT_MEMORY_CLEARERS: ReadonlyArray<() => void> = [
   () => clear_sender_identity_authentication_cache(),
   () => clear_address_key_set_cache(),
   () => clear_address_identity_directory_state(),
+  () => reset_lane_replay_queue(),
+  () => clear_sender_verification_cache(),
   () => reset_own_key_refresh_state(),
   () => reset_rotation_notices(),
   () => reset_published_signing_key_cache(),

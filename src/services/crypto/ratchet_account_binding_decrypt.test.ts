@@ -47,6 +47,11 @@ const h = vi.hoisted(() => ({
   one_time_secrets: new Map<number, string>(),
   deleted_one_time_ids: [] as number[],
   owner_fingerprint: null as string | null,
+  owner_pin: null as null | {
+    fingerprint: string;
+    conflict: boolean;
+    retired?: string[];
+  },
   recovered_vault: null as unknown,
   recovery_calls: 0,
   own_addresses: [] as string[],
@@ -230,6 +235,19 @@ vi.mock("@/services/crypto/ratchet_receive_io", async (import_original) => {
   };
 });
 
+vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => {
+  const original =
+    await import_original<
+      typeof import("@/services/crypto/ratchet_identity_pin")
+    >();
+
+  return {
+    ...original,
+    lookup_owner_key_pin: async (peer: string) =>
+      h.owner_pin ?? original.lookup_owner_key_pin(peer),
+  };
+});
+
 vi.mock("@/services/api/client", () => ({
   api_client: {
     get: vi.fn(async (url: string) => {
@@ -293,7 +311,11 @@ import {
   sender_account_binding,
 } from "@/services/crypto/ratchet_decrypt";
 import { DoubleRatchet } from "@/services/crypto/double_ratchet";
-import { fetch_from_escrow } from "@/services/crypto/message_escrow";
+import {
+  fetch_from_escrow,
+  fetch_verified_from_escrow,
+} from "@/services/crypto/message_escrow";
+import { get_cached_ratchet_sender_key } from "@/services/crypto/ratchet_plaintext_cache";
 import {
   AccountBindingRefusedError,
   clear_sender_identity_authentication_cache,
@@ -312,7 +334,9 @@ import {
   get_message_sender_identity,
   get_peer_identity_event,
   is_downgraded_plaintext,
+  is_unauthenticated_plaintext,
   is_unconfirmed_sender_plaintext,
+  mark_unauthenticated_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
 import {
   check_and_pin_identity,
@@ -769,6 +793,8 @@ describe("decrypting an older start after an account bound opening", () => {
   afterEach(() => {
     h.cache_on = false;
     h.cache.clear();
+    h.owner_pin = null;
+    h.owner_fingerprint = null;
   });
 
   async function pinned_first_message() {
@@ -1182,6 +1208,164 @@ describe("decrypting an older start after an account bound opening", () => {
     } finally {
       h.owner_fingerprint = null;
     }
+  });
+
+  describe("reading a saved opening made with an earlier account key", () => {
+    const EARLIER_OWNER = "cd".repeat(20);
+
+    afterEach(() => {
+      vi.mocked(get_cached_ratchet_sender_key).mockResolvedValue(null);
+      vi.mocked(fetch_verified_from_escrow).mockResolvedValue(null);
+    });
+
+    async function saved_opening(message_id: string, account_unbound = false) {
+      const { receiver_vault, sender_vault, envelope } =
+        await pinned_first_message();
+
+      expect(await receive(envelope, receiver_vault, message_id, 2000)).toBe(
+        "first",
+      );
+      expect(h.cache.size).toBe(1);
+
+      for (const entry of h.cache.values()) {
+        entry.account_unbound = account_unbound;
+      }
+
+      vi.mocked(get_cached_ratchet_sender_key).mockResolvedValue(
+        sender_vault.ratchet_identity_public!,
+      );
+      clear_ratchet_verification_status();
+
+      const bound = as_account_bound(
+        envelope,
+        sender_vault.ratchet_identity_public!,
+        EARLIER_OWNER,
+        true,
+      );
+
+      return {
+        read: () => receive(bound, receiver_vault, message_id, 2000),
+        dedupe_key: [...h.cache.keys()][0],
+      };
+    }
+
+    async function unopened(message_id: string) {
+      const { receiver_vault, sender_vault, envelope } =
+        await pinned_first_message();
+      const bound = as_account_bound(
+        envelope,
+        sender_vault.ratchet_identity_public!,
+        EARLIER_OWNER,
+        true,
+      );
+
+      return () => receive(bound, receiver_vault, message_id, 2000);
+    }
+
+    async function expect_text_without_a_confirmed_sender(
+      read: () => Promise<string>,
+      message_id: string,
+    ) {
+      for (let pass = 0; pass < 3; pass++) {
+        const text = await read().catch(() => null);
+
+        expect(text).toBe("first");
+        expect(is_unconfirmed_sender_plaintext(text, message_id)).toBe(true);
+        expect(get_message_sender_identity(message_id)).toBe("unverified");
+
+        if (pass === 1) clear_ratchet_verification_status();
+      }
+    }
+
+    it("shows the text as unverified once the account key was replaced", async () => {
+      const { read } = await saved_opening("earlier-1");
+
+      h.owner_pin = {
+        fingerprint: FOREIGN_FINGERPRINT,
+        conflict: false,
+        retired: [EARLIER_OWNER],
+      };
+
+      await expect_text_without_a_confirmed_sender(read, "earlier-1");
+    });
+
+    it("shows the text as unverified when only the published key differs", async () => {
+      const { read } = await saved_opening("earlier-2");
+
+      h.owner_fingerprint = FOREIGN_FINGERPRINT;
+
+      await expect_text_without_a_confirmed_sender(read, "earlier-2");
+    });
+
+    it("stays unverified after the saved copy is confirmed from escrow", async () => {
+      const { read, dedupe_key } = await saved_opening("earlier-3");
+
+      h.owner_pin = {
+        fingerprint: FOREIGN_FINGERPRINT,
+        conflict: false,
+        retired: [EARLIER_OWNER],
+      };
+      mark_unauthenticated_plaintext("first", dedupe_key);
+      vi.mocked(fetch_verified_from_escrow).mockClear();
+      vi.mocked(fetch_verified_from_escrow).mockResolvedValue("first");
+
+      const text = await read().catch(() => null);
+
+      expect(text).toBe("first");
+      expect(fetch_verified_from_escrow).toHaveBeenCalledTimes(1);
+      expect(is_unauthenticated_plaintext(text, dedupe_key)).toBe(false);
+      expect(is_unconfirmed_sender_plaintext(text, dedupe_key)).toBe(true);
+      expect(get_message_sender_identity("earlier-3")).toBe("unverified");
+
+      await expect_text_without_a_confirmed_sender(read, "earlier-3");
+    });
+
+    it("refuses a key that was never pinned for this sender", async () => {
+      const { read } = await saved_opening("earlier-4");
+
+      h.owner_pin = {
+        fingerprint: FOREIGN_FINGERPRINT,
+        conflict: false,
+        retired: ["ef".repeat(20)],
+      };
+
+      await expect(read()).rejects.toBeInstanceOf(AccountBindingRefusedError);
+      expect(get_message_sender_identity("earlier-4")).toBe("unverified");
+    });
+
+    it("refuses a replaced key when the saved opening named no account", async () => {
+      const { read } = await saved_opening("earlier-5", true);
+
+      h.owner_pin = {
+        fingerprint: FOREIGN_FINGERPRINT,
+        conflict: false,
+        retired: [EARLIER_OWNER],
+      };
+
+      await expect(read()).rejects.toBeInstanceOf(AccountBindingRefusedError);
+    });
+
+    it("refuses a first opening made with a replaced key", async () => {
+      const read = await unopened("earlier-6");
+
+      h.owner_pin = {
+        fingerprint: FOREIGN_FINGERPRINT,
+        conflict: false,
+        retired: [EARLIER_OWNER],
+      };
+
+      await expect(read()).rejects.toBeInstanceOf(AccountBindingRefusedError);
+      expect(get_message_sender_identity("earlier-6")).toBe("unverified");
+    });
+
+    it("refuses a first opening when only the published key differs", async () => {
+      const read = await unopened("earlier-7");
+
+      h.owner_fingerprint = FOREIGN_FINGERPRINT;
+
+      await expect(read()).rejects.toBeInstanceOf(AccountBindingRefusedError);
+      expect(get_message_sender_identity("earlier-7")).toBe("unverified");
+    });
   });
 
   it("marks an older start opened through the recovery copy after the floor", async () => {

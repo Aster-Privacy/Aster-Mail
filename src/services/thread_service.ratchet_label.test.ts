@@ -176,6 +176,28 @@ describe("received ratchet mail encryption status in a thread", () => {
     expect(message.e2e_sender_bound).toBe(false);
   });
 
+  it.each([
+    ["a thread", thread_message],
+    ["a grouped conversation", group_message],
+  ])("shows only the opened text in %s", async (_place, open_message) => {
+    envelope_mocks.decrypt_mail_envelope.mockResolvedValue({
+      ...ratchet_envelope(),
+      body_html: "<p>Other text</p>",
+    });
+    ratchet_mocks.decrypt_ratchet_message.mockImplementation(async () => {
+      mark_unconfirmed_sender_plaintext("Opened text", "outer-html");
+
+      return "Opened text";
+    });
+
+    const message = await open_message("outer-html");
+
+    expect(message.e2e_verified).toBe(true);
+    expect(message.body).toContain("Opened text");
+    expect(message.body).not.toContain("Other text");
+    expect(message.html_content ?? "").not.toContain("Other text");
+  });
+
   it("does not claim end to end for an unauthenticated recovered plaintext", async () => {
     ratchet_mocks.decrypt_ratchet_message.mockImplementation(async () => {
       mark_unauthenticated_plaintext("Recovered copy", "recovered");
