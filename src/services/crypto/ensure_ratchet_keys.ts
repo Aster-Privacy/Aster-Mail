@@ -161,7 +161,12 @@ export async function push_vault_to_server(
   return result.status === "written" ? result.vault : null;
 }
 
-let in_flight: Promise<boolean> | null = null;
+interface KeyRun {
+  owner: string | null;
+  done: Promise<boolean>;
+}
+
+let in_flight: KeyRun | null = null;
 let archives_pruned_at = 0;
 
 const ARCHIVE_PRUNE_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -211,27 +216,55 @@ async function report_capability(): Promise<void> {
   }
 }
 
+function current_owner(): string | null {
+  try {
+    return capture_publish_owner();
+  } catch {
+    return null;
+  }
+}
+
+function share_run(
+  owner: string | null,
+  work: Promise<boolean>,
+): Promise<boolean> {
+  const entry: KeyRun = {
+    owner,
+    done: work.finally(() => {
+      if (in_flight === entry) in_flight = null;
+    }),
+  };
+
+  in_flight = entry;
+
+  return entry.done;
+}
+
 export async function ensure_ratchet_keys(): Promise<boolean> {
-  if (in_flight) return in_flight;
+  const owner = current_owner();
 
-  in_flight = run().finally(() => {
-    in_flight = null;
-  });
-  track_own_report(in_flight.catch(() => false).then(report_capability));
+  if (in_flight?.owner === owner) return in_flight.done;
 
-  return in_flight;
+  const done = share_run(owner, run());
+
+  track_own_report(done.catch(() => false).then(report_capability));
+
+  return done;
 }
 
 export async function rotate_shared_ratchet_identity(): Promise<boolean> {
-  if (in_flight) await in_flight.catch(() => false);
+  const owner = current_owner();
 
-  in_flight = with_vault_write_lock(() =>
-    run_locked_with_vault(get_vault_from_memory(), true, true),
-  ).finally(() => {
-    in_flight = null;
-  });
+  if (in_flight) await in_flight.done.catch(() => false);
 
-  return in_flight;
+  return share_run(
+    owner,
+    with_vault_write_lock(async () =>
+      current_owner() === owner
+        ? run_locked_with_vault(get_vault_from_memory(), true, true)
+        : false,
+    ),
+  );
 }
 
 function base64url_to_bytes(b64url: string): Uint8Array {
@@ -914,7 +947,9 @@ async function run_locked_with_vault(
     if (!pushed) return false;
 
     if (clear_states) {
-      await clear_all_ratchet_states();
+      const still_current = (await get_current_account())?.user?.id === user_id;
+
+      await clear_all_ratchet_states(still_current ? undefined : user_id);
     }
 
     await upload_prekey_bundle_with_retry(pushed);

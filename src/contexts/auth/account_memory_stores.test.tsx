@@ -84,6 +84,14 @@ vi.mock("@/services/crypto/sender_identity_authentication", () => ({
   ),
 }));
 
+vi.mock("@/services/crypto/sender_verification", () => ({
+  clear_sender_verification_cache: record("clear_sender_verification_cache"),
+}));
+
+vi.mock("@/services/crypto/lane_replay_sync", () => ({
+  reset_lane_replay_queue: record("reset_lane_replay_queue"),
+}));
+
 vi.mock("@/services/crypto/own_key_refresh", () => ({
   reset_own_key_refresh_state: record("reset_own_key_refresh_state"),
 }));
@@ -257,6 +265,8 @@ describe("clearing account state held in memory", () => {
       "clear_signed_handshake_drops",
       "clear_unsaved_handshake_markers",
       "clear_sender_identity_authentication_cache",
+      "reset_lane_replay_queue",
+      "clear_sender_verification_cache",
       "reset_own_key_refresh_state",
       "reset_rotation_notices",
       "reset_published_signing_key_cache",

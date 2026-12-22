@@ -88,6 +88,7 @@ describe("schedule_legacy_envelope_migration", () => {
     reencrypt_mail_item_envelope.mockClear();
     encrypt_envelope_with_identity_key.mockClear();
     get_vault_from_memory.mockClear();
+    get_vault_from_memory.mockReturnValue({ identity_key: "identity" });
     reset_legacy_migration_state();
   });
 
@@ -134,6 +135,45 @@ describe("schedule_legacy_envelope_migration", () => {
     await flush();
 
     expect(reencrypt_mail_item_envelope).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a queued item alone once another vault is open", async () => {
+    let finish = () => {};
+
+    reencrypt_mail_item_envelope.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ data: { success: true } });
+        }),
+    );
+
+    schedule_legacy_envelope_migration("held-1", "received", make_envelope());
+    schedule_legacy_envelope_migration("held-2", "received", make_envelope());
+    await flush();
+    expect(reencrypt_mail_item_envelope).toHaveBeenCalledTimes(1);
+
+    get_vault_from_memory.mockReturnValue({ identity_key: "another" });
+    finish();
+    await flush();
+
+    expect(encrypt_envelope_with_identity_key).toHaveBeenCalledTimes(1);
+    expect(reencrypt_mail_item_envelope).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends nothing when another vault opens while the item is sealed", async () => {
+    encrypt_envelope_with_identity_key.mockImplementationOnce(
+      async (envelope: object) => {
+        get_vault_from_memory.mockReturnValue({ identity_key: "another" });
+
+        return { encrypted: JSON.stringify(envelope), nonce: "bm9uY2U=" };
+      },
+    );
+
+    schedule_legacy_envelope_migration("sealed-1", "received", make_envelope());
+    await flush();
+
+    expect(encrypt_envelope_with_identity_key).toHaveBeenCalledTimes(1);
+    expect(reencrypt_mail_item_envelope).not.toHaveBeenCalled();
   });
 
   it("ignores non-received items", async () => {

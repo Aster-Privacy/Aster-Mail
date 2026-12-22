@@ -47,6 +47,12 @@ const resolver_cache = new Map<
   string,
   { keys: string[]; previous_keys: string[]; timestamp: number }
 >();
+let resolver_epoch = 0;
+
+export function clear_sender_verification_cache(): void {
+  resolver_epoch++;
+  resolver_cache.clear();
+}
 
 function read_entry(
   email: string,
@@ -104,11 +110,15 @@ export async function resolve_sender_verification_keys(
 
   if (!username) return [];
 
+  const epoch = resolver_epoch;
+
   try {
     const response = await get_recipient_public_key(username, sender_email);
 
     if (response.error || !response.data?.public_key) {
-      if (response.status === 404) write_cache(sender_email, []);
+      if (response.status === 404 && epoch === resolver_epoch) {
+        write_cache(sender_email, []);
+      }
 
       return [];
     }
@@ -118,7 +128,9 @@ export async function resolve_sender_verification_keys(
       (key) => typeof key === "string" && key.length > 0,
     );
 
-    write_cache(sender_email, keys, previous_keys);
+    if (epoch === resolver_epoch) {
+      write_cache(sender_email, keys, previous_keys);
+    }
 
     return keys;
   } catch {

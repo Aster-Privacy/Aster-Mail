@@ -63,6 +63,7 @@ import {
   read_peer_downgrade_floor,
 } from "./ratchet_identity_pin";
 import { is_owner_pin_satisfied } from "./owner_pin_gate";
+import { is_replaced_key } from "./retired_identity_keys";
 import { delivered, track_delivery } from "./ratchet_repeated_delivery";
 import { bind_delivery, bind_position } from "./delivery_log";
 import {
@@ -457,7 +458,12 @@ async function is_weak_bootstrap_session(
   }
 }
 
-type OwnerClaimStanding = "none" | "matched" | "refused" | "unknown";
+type OwnerClaimStanding =
+  | "none"
+  | "matched"
+  | "outdated"
+  | "refused"
+  | "unknown";
 
 async function owner_claim_standing(
   data: RatchetRecipientData | null,
@@ -473,16 +479,26 @@ async function owner_claim_standing(
     const pin = await lookup_owner_key_pin(peer);
 
     if (pin === "unreadable" || pin?.conflict) return "unknown";
+    if (is_replaced_key(pin, data.ifp)) return "outdated";
     if (pin) return pin.fingerprint === data.ifp ? "matched" : "refused";
 
     const published = await published_owner_fingerprint(peer);
 
     if (published === null) return "unknown";
 
-    return published === data.ifp ? "matched" : "refused";
+    return published === data.ifp ? "matched" : "outdated";
   } catch {
     return "unknown";
   }
+}
+
+async function is_account_bound_opening(
+  dedupe_key: string,
+  binding: PlaintextBinding,
+): Promise<boolean> {
+  const opening = await read_cached_opening(dedupe_key, binding);
+
+  return opening !== null && !opening.account_unbound;
 }
 
 async function settle_cached_plaintext(
@@ -499,7 +515,11 @@ async function settle_cached_plaintext(
 ): Promise<RatchetDecryptAttempt> {
   const claim = await owner_claim_standing(data, sender_email);
 
-  if (claim === "refused") {
+  if (
+    claim === "refused" ||
+    (claim === "outdated" &&
+      !(await is_account_bound_opening(dedupe_key, binding)))
+  ) {
     record_message_sender_identity(message_id ?? dedupe_key, "unverified");
 
     return {
@@ -517,13 +537,15 @@ async function settle_cached_plaintext(
   const opening = await read_cached_opening(dedupe_key, binding);
   const standing: OpeningStanding = opening?.downgraded
     ? "downgraded"
-    : await judge_opening(
-        account_email,
-        sender_email,
-        opening?.account_unbound === true,
-        opening?.sent_at,
-        opening?.server_sent_at,
-      );
+    : claim === "outdated"
+      ? "unknown"
+      : await judge_opening(
+          account_email,
+          sender_email,
+          opening?.account_unbound === true,
+          opening?.sent_at,
+          opening?.server_sent_at,
+        );
 
   if (standing !== "clean") {
     if (standing === "downgraded") {
