@@ -482,6 +482,29 @@ describe("mail from a sender the session cannot name", () => {
     expect(recorded_sender_keys()).not.toEqual([]);
   });
 
+  it("verifies a reply in a session that kept the contact key only in its opening", async () => {
+    const { receiver_store, receiver_vault, sender_store, sender_vault } =
+      await establish();
+
+    restore(receiver_store);
+    const later = await reply("later", receiver_vault);
+
+    restore(with_sessions(sender_store, { remote_identity_key: undefined }));
+    expect(recorded_sender_keys()).toEqual([]);
+    h.vault = sender_vault;
+    await trust_recipient_keys(
+      RECIPIENT,
+      receiver_vault.ratchet_identity_public!,
+      null,
+      null,
+      false,
+      true,
+    );
+
+    expect(await read_reply(later, sender_vault, "r2")).toBe("later");
+    expect(get_message_sender_identity("r2")).toBe("verified");
+  });
+
   it.each([
     [null, "verified"],
     ["unknown", "unverified"],

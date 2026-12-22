@@ -38,6 +38,12 @@ import { clear_sender_identity_authentication_cache } from "@/services/crypto/se
 import { clear_address_key_set_cache } from "@/services/crypto/address_identity_entry";
 import { clear_address_identity_directory_state } from "@/services/crypto/address_identity_directory";
 import { reset_own_key_refresh_state } from "@/services/crypto/own_key_refresh";
+import { reset_rotation_notices } from "@/services/crypto/rotation_notice";
+import {
+  reset_published_key_heal_attempts,
+  reset_published_signing_key_cache,
+} from "@/services/crypto/published_signing_key";
+import { reset_ratchet_sync_memory } from "@/services/crypto/ratchet_sync";
 import { clear_recipient_classification_cache } from "@/services/recipient_classification";
 import { reset_account_key_capabilities_cache } from "@/services/api/account_key";
 import { forget_current_user } from "@/services/current_identity";
@@ -73,6 +79,10 @@ const ACCOUNT_MEMORY_CLEARERS: ReadonlyArray<() => void> = [
   () => clear_address_key_set_cache(),
   () => clear_address_identity_directory_state(),
   () => reset_own_key_refresh_state(),
+  () => reset_rotation_notices(),
+  () => reset_published_signing_key_cache(),
+  () => reset_published_key_heal_attempts(),
+  () => reset_ratchet_sync_memory(),
   () => clear_recipient_classification_cache(),
   () => reset_account_key_capabilities_cache(),
   () => forget_current_user(),

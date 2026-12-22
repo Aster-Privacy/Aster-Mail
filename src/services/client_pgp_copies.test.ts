@@ -977,6 +977,22 @@ describe("build_client_pgp_copies", () => {
     expect(discover).not.toHaveBeenCalled();
   });
 
+  it("stops a large send when encryption is required", async () => {
+    saved_recipient_key.mockResolvedValue(null);
+    owner_pin.mockResolvedValue(null);
+    saved_key.mockResolvedValue(null);
+
+    await expect(
+      build_client_pgp_copies(
+        params({
+          require_encryption: true,
+          attachments: [attachment(12 * 1024 * 1024)],
+        }),
+      ),
+    ).rejects.toMatchObject({ type: "encryption_failed" });
+    expect(discover).not.toHaveBeenCalled();
+  });
+
   it("reports when attachments exceed the copy limit", () => {
     expect(CLIENT_COPY_ATTACHMENT_LIMIT_MB).toBe(11);
     expect(

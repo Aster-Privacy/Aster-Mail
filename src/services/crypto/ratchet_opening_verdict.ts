@@ -93,6 +93,24 @@ export function opening_sets_floor(
   return identity_status === "verified" && standing_confirms(key_standing ?? null);
 }
 
+async function is_proven_own_sender(
+  sender_email: string,
+  account_email: string,
+): Promise<boolean> {
+  const sender = sender_email.trim();
+
+  if (!sender) return false;
+  if (same_address_ignoring_dots(sender, account_email.trim())) return true;
+
+  try {
+    const { own_address_standing } = await import("./own_address_lookup");
+
+    return (await own_address_standing(sender)) === "own";
+  } catch {
+    return false;
+  }
+}
+
 async function judge_opening_with(
   account_email: string,
   sender_email: string,
@@ -101,32 +119,36 @@ async function judge_opening_with(
   backdated_sent_at: (bound_at: number, first_opened: number) => number | undefined,
 ): Promise<OpeningStanding> {
   if (!account_unbound) return "clean";
-  if (is_own_sender_address(sender_email, account_email)) return "clean";
+
+  const mark = async (standing: OpeningStanding): Promise<OpeningStanding> =>
+    (await is_proven_own_sender(sender_email, account_email))
+      ? "clean"
+      : standing;
 
   const floor = await read_peer_downgrade_floor(
     sender_email.trim().toLowerCase(),
   ).catch(() => "unreadable" as const);
 
-  if (floor === "unreadable") return "unknown";
+  if (floor === "unreadable") return mark("unknown");
   if (Object.keys(floor.bound_at).length === 0) return "clean";
 
   const scope = account_bound_floor_key(account_email);
 
-  if (!scope) return "unknown";
+  if (!scope) return mark("unknown");
 
   const bound_at =
     floor.bound_at[scope] ?? Math.min(...Object.values(floor.bound_at));
 
   const first_opened = valid_opened_at(opened_at);
 
-  if (first_opened === null) return "unknown";
+  if (first_opened === null) return mark("unknown");
   if (first_opened <= bound_at) return "clean";
 
   const sent = backdated_sent_at(bound_at, first_opened);
 
-  if (sent !== undefined && sent < bound_at) return "unknown";
+  if (sent !== undefined && sent < bound_at) return mark("unknown");
 
-  return "downgraded";
+  return mark("downgraded");
 }
 
 export async function judge_opening(
@@ -176,7 +198,10 @@ export async function judge_first_opening(
     },
   );
 
-  return { standing, saved_sent_at };
+  return {
+    standing,
+    saved_sent_at: standing === "clean" ? undefined : saved_sent_at,
+  };
 }
 
 export function is_own_sender_address(

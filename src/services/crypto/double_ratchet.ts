@@ -1008,7 +1008,11 @@ export class DoubleRatchet {
   }
 
   get_remote_identity_key(): string | null {
-    return this.state.remote_identity_key ?? null;
+    return (
+      this.state.remote_identity_key ||
+      this.state.bootstrap?.recipient_identity_key ||
+      null
+    );
   }
 
   is_weak_bootstrap(): boolean {

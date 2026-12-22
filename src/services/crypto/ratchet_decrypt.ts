@@ -2240,7 +2240,8 @@ async function open_ratchet_for_recipient(
       remote_identity_key &&
       bootstrap_primary &&
       !is_unbound_handshake(data.x3dh_v) &&
-      !is_own_sender_address(sender_email, account_email)
+      !is_own_identity_key(vault, remote_identity_key) &&
+      !is_own_address_identity_key(vault, [sender_email], remote_identity_key)
     ) {
       await record_bound_opening(
         ratchet.is_weak_bootstrap(),

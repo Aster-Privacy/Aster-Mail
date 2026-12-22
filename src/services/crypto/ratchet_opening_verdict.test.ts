@@ -36,6 +36,10 @@ vi.mock("@/lib/sender_trust_store", () => ({
   get_sender_trust_context: () => ({ own_addresses: [] }),
 }));
 
+vi.mock("./own_address_lookup", () => ({
+  own_address_standing: async () => "other",
+}));
+
 import { judge_first_opening, judge_opening } from "./ratchet_opening_verdict";
 
 const ACCOUNT = "me@astermail.org";

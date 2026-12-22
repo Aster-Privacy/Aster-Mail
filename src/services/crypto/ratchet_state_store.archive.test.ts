@@ -255,6 +255,18 @@ describe("archived ratchet state expiry", () => {
     expect(await loaded_tags()).toEqual([]);
   });
 
+  it("counts an archive time ahead of the clock from now", async () => {
+    await write_raw([
+      { ...make_state("ahead"), archived_at: START + 400 * DAY_MS },
+    ]);
+
+    expect(await loaded_tags()).toEqual(["root-ahead"]);
+    expect((await read_raw())![0].archived_at).toBe(START);
+
+    vi.setSystemTime(START + 31 * DAY_MS);
+    expect(await loaded_tags()).toEqual([]);
+  });
+
   it("keeps only the two most recent archived states", async () => {
     for (const tag of ["a", "b", "c", "d"]) {
       await archive_ratchet_state(make_state(tag));

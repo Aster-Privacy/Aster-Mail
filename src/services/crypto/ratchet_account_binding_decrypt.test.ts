@@ -49,6 +49,7 @@ const h = vi.hoisted(() => ({
   owner_fingerprint: null as string | null,
   recovered_vault: null as unknown,
   recovery_calls: 0,
+  own_addresses: [] as string[],
   cache_on: false,
   cache: new Map<
     string,
@@ -269,6 +270,13 @@ vi.mock("@/services/account_manager", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   get_current_account: vi.fn(async () => ({ user: { id: "user-1" } })),
   get_current_account_id: vi.fn(async () => "user-1"),
+}));
+
+vi.mock("@/services/crypto/own_address_lookup", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  own_address_standing: vi.fn(async (address: string) =>
+    h.own_addresses.includes(address) ? "own" : "unknown",
+  ),
 }));
 
 import {
@@ -1342,7 +1350,7 @@ describe("decrypting an older start after an account bound opening", () => {
       await pinned_first_message();
 
     await seed_floor(sender_vault, RECIPIENT, 1000);
-    set_trust_own_addresses([SENDER]);
+    h.own_addresses = [SENDER];
 
     try {
       const plaintext = await receive(
@@ -1354,6 +1362,28 @@ describe("decrypting an older start after an account bound opening", () => {
 
       expect(plaintext).toBe("first");
       expect(is_downgraded_plaintext(plaintext, "floor-18")).toBe(false);
+    } finally {
+      h.own_addresses = [];
+    }
+  });
+
+  it("judges mail from an address that is only listed against a floor", async () => {
+    const { receiver_vault, sender_vault, envelope } =
+      await pinned_first_message();
+
+    await seed_floor(sender_vault, RECIPIENT, 1000);
+    set_trust_own_addresses([SENDER]);
+
+    try {
+      const plaintext = await receive(
+        envelope,
+        receiver_vault,
+        "floor-30",
+        2000,
+      );
+
+      expect(plaintext).toBe("first");
+      expect(is_downgraded_plaintext(plaintext, "floor-30")).toBe(true);
     } finally {
       set_trust_own_addresses([]);
     }
