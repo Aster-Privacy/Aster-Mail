@@ -21,7 +21,7 @@
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 import type { RatchetEnvelope } from "@/services/crypto/ratchet_types";
 
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, vi, onTestFinished } from "vitest";
 
 vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
   ...(await import_original<
@@ -87,9 +87,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 
 vi.mock("@/services/crypto/vault_cas_write", async (import_original) => {
   const real =
-    await import_original<
-      typeof import("@/services/crypto/vault_cas_write")
-    >();
+    await import_original<typeof import("@/services/crypto/vault_cas_write")>();
 
   return {
     ...real,
@@ -150,13 +148,11 @@ vi.mock(
       get_cached_ratchet_position: vi.fn(
         async (key: string) => h.cache.get(key)?.position ?? null,
       ),
-      get_cached_ratchet_sender_key: vi.fn(
-        async (key: string) => {
-          if (h.sender_key_fails) throw new Error("cache closed");
+      get_cached_ratchet_sender_key: vi.fn(async (key: string) => {
+        if (h.sender_key_fails) throw new Error("cache closed");
 
-          return h.sender_key_override ?? h.cache.get(key)?.sender_key ?? null;
-        },
-      ),
+        return h.sender_key_override ?? h.cache.get(key)?.sender_key ?? null;
+      }),
       set_cached_ratchet_plaintext: vi.fn(
         async (
           key: string,
@@ -792,15 +788,14 @@ describe("repeated deliveries of one message", () => {
   it.each([
     ["the opening key left out", without_ephemeral],
     ["another opening key", with_other_ephemeral],
-    ["the opening key in its other point form", mirrored_ephemeral],
   ])(
     "marks the full message after a copy with %s was opened",
     async (_, reshape) => {
       const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
 
-      expect(
-        await view(envelopes[0], receiver_vault, "item-1", reshape),
-      ).toBe("pay the invoice");
+      expect(await view(envelopes[0], receiver_vault, "item-1", reshape)).toBe(
+        "pay the invoice",
+      );
       expect(await view(envelopes[0], receiver_vault, "item-2")).toBe(
         "pay the invoice",
       );
@@ -812,20 +807,74 @@ describe("repeated deliveries of one message", () => {
   it.each([
     ["the opening key left out", without_ephemeral],
     ["another opening key", with_other_ephemeral],
-    ["the opening key in its other point form", mirrored_ephemeral],
   ])(
     "marks a copy with %s after the full message was opened",
     async (_, reshape) => {
       const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
 
       await view(envelopes[0], receiver_vault, "item-1");
-      expect(
-        await view(envelopes[0], receiver_vault, "item-2", reshape),
-      ).toBe("pay the invoice");
+      expect(await view(envelopes[0], receiver_vault, "item-2", reshape)).toBe(
+        "pay the invoice",
+      );
       expect(clean(["item-1", "item-2"])).toEqual(["item-1"]);
       expect(is_repeated_delivery("item-2")).toBe(true);
     },
   );
+
+  it("marks an opening key in its other point form when signed keys are required", async () => {
+    vi.stubEnv("VITE_REQUIRE_SIGNED_RATCHET_KEYS", "1");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    const copy_first = await mailbox(["pay the invoice"]);
+
+    expect(
+      await view(
+        copy_first.envelopes[0],
+        copy_first.receiver_vault,
+        "item-1",
+        mirrored_ephemeral,
+      ),
+    ).toBe("pay the invoice");
+    expect(
+      await view(copy_first.envelopes[0], copy_first.receiver_vault, "item-2"),
+    ).toBe("pay the invoice");
+    expect(clean(["item-1", "item-2"])).toEqual(["item-1"]);
+    expect(is_repeated_delivery("item-2")).toBe(true);
+  });
+
+  it("marks a later copy with the other point form when signed keys are required", async () => {
+    vi.stubEnv("VITE_REQUIRE_SIGNED_RATCHET_KEYS", "1");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
+
+    await view(envelopes[0], receiver_vault, "item-1");
+    expect(
+      await view(envelopes[0], receiver_vault, "item-2", mirrored_ephemeral),
+    ).toBe("pay the invoice");
+    expect(clean(["item-1", "item-2"])).toEqual(["item-1"]);
+    expect(is_repeated_delivery("item-2")).toBe(true);
+  });
+
+  it("refuses the other point form by default and still opens the full message", async () => {
+    const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
+
+    expect(
+      await view(envelopes[0], receiver_vault, "item-1", mirrored_ephemeral),
+    ).toBeNull();
+    expect(await view(envelopes[0], receiver_vault, "item-2")).toBe(
+      "pay the invoice",
+    );
+    expect(clean(["item-1", "item-2"])).toEqual(["item-2"]);
+    expect(is_repeated_delivery("item-2")).toBe(false);
+    expect(
+      await view(envelopes[0], receiver_vault, "item-3", mirrored_ephemeral),
+    ).toBeNull();
+  });
 
   it("shows the saved text when the key commitment of an opened item is unreadable", async () => {
     const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
@@ -840,20 +889,10 @@ describe("repeated deliveries of one message", () => {
     await view(envelopes[0], receiver_vault, "item-1");
 
     expect(
-      await view(
-        envelopes[0],
-        receiver_vault,
-        "item-1",
-        unreadable_commitment,
-      ),
+      await view(envelopes[0], receiver_vault, "item-1", unreadable_commitment),
     ).toBe("pay the invoice");
     expect(
-      await view(
-        envelopes[0],
-        receiver_vault,
-        "item-2",
-        unreadable_commitment,
-      ),
+      await view(envelopes[0], receiver_vault, "item-2", unreadable_commitment),
     ).toBeNull();
   });
 
