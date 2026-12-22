@@ -63,7 +63,7 @@ describe("alias icons", () => {
     expect(svg?.getAttribute("width")).toBeNull();
     expect(svg?.getAttribute("class")).toBe("w-4 h-4");
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
-    expect(svg?.querySelectorAll("path").length).toBe(1);
+    expect(svg?.querySelectorAll("path").length).toBe(3);
   });
 
   it("keeps the two icons distinct", () => {

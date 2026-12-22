@@ -66,13 +66,21 @@ describe("AccountProtectionScore", () => {
     });
   };
 
-  const open_breakdown = async () => {
-    const review = Array.from(container.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("account_security_review_cta"),
+  const score_button = () =>
+    container.querySelector<HTMLButtonElement>("button[data-percent]");
+
+  const score_label = () => score_button()?.getAttribute("aria-label") ?? "";
+
+  const breakdown_rows = () =>
+    Array.from(
+      document.querySelectorAll<HTMLElement>(
+        ".protection_score_rows .aster_island_row",
+      ),
     );
 
+  const open_breakdown = async () => {
     await act(async () => {
-      review?.click();
+      score_button()?.click();
     });
   };
 
@@ -93,7 +101,8 @@ describe("AccountProtectionScore", () => {
   it("reports zero percent when nothing is turned on", async () => {
     await render_card();
 
-    expect(container.textContent).toContain('"percent":0');
+    expect(score_label()).toContain('"percent":0');
+    expect(score_button()?.textContent).toBe("0%");
   });
 
   it("reports one hundred percent when everything is turned on", async () => {
@@ -108,15 +117,16 @@ describe("AccountProtectionScore", () => {
       strip_exif_on_compose: true,
     });
 
-    expect(container.textContent).toContain('"percent":100');
+    expect(score_label()).toContain('"percent":100');
+    expect(score_button()?.textContent).toBe("100%");
   });
 
   it("lists the shared criteria in order in the breakdown", async () => {
     await render_card();
     await open_breakdown();
 
-    const labels = Array.from(document.querySelectorAll("li > button")).map(
-      (b) => b.querySelector("span")?.textContent,
+    const labels = breakdown_rows().map(
+      (row) => row.querySelector(".aster_island_row_label")?.textContent,
     );
 
     expect(labels).toEqual(
@@ -130,10 +140,9 @@ describe("AccountProtectionScore", () => {
     await render_card({ on_criterion_click: handlers });
     await open_breakdown();
 
-    const buttons = Array.from(
-      document.querySelectorAll<HTMLButtonElement>("li > button"),
-    );
+    const buttons = breakdown_rows();
 
+    expect(buttons.every((row) => row.tagName === "BUTTON")).toBe(true);
     await act(async () => {
       buttons[4]?.click();
     });
@@ -151,14 +160,14 @@ describe("AccountProtectionScore", () => {
     await render_card({ guard_enabled: false, on_criterion_click: handlers });
     await open_breakdown();
 
-    const buttons = Array.from(
-      document.querySelectorAll<HTMLButtonElement>("li > button"),
-    );
+    const buttons = breakdown_rows();
+    const weight = (row: HTMLElement) =>
+      row.querySelector(".aster_island_row_value")?.textContent;
 
     expect(buttons).toHaveLength(9);
     expect(buttons[8].textContent).toContain("guard.criterion_guard");
-    expect(buttons[8].textContent).toContain("+1");
-    expect(buttons[0].textContent).toContain("+1");
+    expect(weight(buttons[8])).toBe("+11%");
+    expect(weight(buttons[0])).toBe(weight(buttons[8]));
     await act(async () => {
       buttons[8].click();
     });
@@ -168,13 +177,13 @@ describe("AccountProtectionScore", () => {
   it("raises the score when Aster Guard is on", async () => {
     await render_card({ guard_enabled: true });
 
-    expect(container.textContent).toContain('"percent":11');
+    expect(score_label()).toContain('"percent":11');
   });
 
-  it("shows a skeleton until the security status loads", async () => {
+  it("shows no score until the security status loads", async () => {
     await render_card({ security_loaded: false });
 
-    expect(container.querySelector(".animate-pulse")).not.toBeNull();
-    expect(container.textContent).not.toContain("account_security_review_cta");
+    expect(score_button()).toBeNull();
+    expect(container.textContent).not.toContain("%");
   });
 });

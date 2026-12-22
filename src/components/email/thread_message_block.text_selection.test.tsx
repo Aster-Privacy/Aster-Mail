@@ -158,7 +158,7 @@ function render_block(is_expanded: boolean, on_toggle: () => void): void {
 function find_text(text: string): HTMLElement {
   const match = Array.from(
     container!.querySelectorAll<HTMLElement>("span, bdi"),
-  ).find((node) => node.textContent === text);
+  ).find((node) => node.textContent?.replace(/^<(.*)>$/, "$1") === text);
 
   if (!match) throw new Error(`missing ${text}`);
 

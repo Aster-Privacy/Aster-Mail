@@ -52,6 +52,39 @@ vi.mock("@/components/toast/simple_toast", () => ({
 
 const rotate_dkim = vi.fn();
 
+vi.mock("@/components/modals/confirmation_modal", () => ({
+  ConfirmationModal: ({
+    is_open,
+    title,
+    message,
+    confirm_text,
+    cancel_text,
+    is_loading,
+    on_confirm,
+    on_cancel,
+  }: {
+    is_open: boolean;
+    title: string;
+    message: string;
+    confirm_text: string;
+    cancel_text: string;
+    is_loading?: boolean;
+    on_confirm: () => void;
+    on_cancel: () => void;
+  }) =>
+    is_open ? (
+      <div aria-label={title} role="dialog">
+        <p>{message}</p>
+        <button disabled={is_loading} type="button" onClick={on_confirm}>
+          {confirm_text}
+        </button>
+        <button type="button" onClick={on_cancel}>
+          {cancel_text}
+        </button>
+      </div>
+    ) : null,
+}));
+
 vi.mock("@/services/api/domains", () => ({
   rotate_dkim: (...args: unknown[]) => rotate_dkim(...args),
 }));

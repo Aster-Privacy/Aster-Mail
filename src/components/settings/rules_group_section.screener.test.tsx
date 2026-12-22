@@ -23,6 +23,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
 
 const api = vi.hoisted(() => ({
   get_screener_settings: vi.fn(),
@@ -94,7 +95,11 @@ let root: Root;
 
 async function render() {
   await act(async () => {
-    root.render(<RulesGroupSection />);
+    root.render(
+      <MemoryRouter>
+        <RulesGroupSection />
+      </MemoryRouter>,
+    );
   });
   await act(async () => {
     for (let i = 0; i < 12; i++) await Promise.resolve();

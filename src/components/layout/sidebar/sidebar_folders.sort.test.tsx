@@ -115,8 +115,31 @@ function render_sidebar_folders(
   });
 }
 
-function sort_button() {
-  return document.querySelector("[data-testid='folders-sort-a-to-z']");
+function sort_menu() {
+  return document.querySelector<HTMLElement>("[data-testid='folders-sort-menu']");
+}
+
+function sort_a_to_z_item() {
+  return document.querySelector<HTMLElement>(
+    "[data-testid='folders-sort-a-to-z']",
+  );
+}
+
+async function choose_a_to_z(): Promise<void> {
+  await act(async () => {
+    sort_menu()!.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
+    );
+  });
+
+  expect(sort_a_to_z_item()).not.toBeNull();
+  expect(sort_a_to_z_item()?.textContent).toBe("mail.sort_a_to_z");
+
+  await act(async () => {
+    sort_a_to_z_item()!.dispatchEvent(
+      new MouseEvent("click", { bubbles: true }),
+    );
+  });
 }
 
 describe("sidebar folders sort A to Z", () => {
@@ -130,7 +153,7 @@ describe("sidebar folders sort A to Z", () => {
     hoisted.show_toast.mockClear();
   });
 
-  it("offers the sort button when folders are out of order", async () => {
+  it("offers the sort menu when folders are out of order", async () => {
     const sort = vi.fn(async () => true);
 
     render_sidebar_folders(
@@ -138,14 +161,10 @@ describe("sidebar folders sort A to Z", () => {
       sort,
     );
 
-    expect(sort_button()).not.toBeNull();
-    expect(sort_button()?.getAttribute("aria-label")).toBe(
-      "common.sort_a_to_z",
-    );
+    expect(sort_menu()).not.toBeNull();
+    expect(sort_menu()?.getAttribute("aria-label")).toBe("common.sort_a_to_z");
 
-    await act(async () => {
-      sort_button()!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    });
+    await choose_a_to_z();
 
     expect(sort).toHaveBeenCalledTimes(1);
     expect(hoisted.show_toast).toHaveBeenCalledWith(
@@ -160,9 +179,7 @@ describe("sidebar folders sort A to Z", () => {
       async () => false,
     );
 
-    await act(async () => {
-      sort_button()!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    });
+    await choose_a_to_z();
 
     expect(hoisted.show_toast).toHaveBeenCalledWith(
       "common.something_went_wrong_try_again",
@@ -170,18 +187,26 @@ describe("sidebar folders sort A to Z", () => {
     );
   });
 
-  it("hides the sort button when folders are already A to Z", () => {
+  it("does not save again when folders are already A to Z", async () => {
+    const sort = vi.fn(async () => true);
+
     render_sidebar_folders(
       [folder("a", "Alpha", 0), folder("b", "Bravo", 1)],
-      async () => true,
+      sort,
     );
 
-    expect(sort_button()).toBeNull();
+    await choose_a_to_z();
+
+    expect(sort).not.toHaveBeenCalled();
+    expect(hoisted.show_toast).toHaveBeenCalledWith(
+      "common.folders_sorted_a_to_z",
+      "success",
+    );
   });
 
-  it("hides the sort button for a single folder", () => {
+  it("hides the sort menu for a single folder", () => {
     render_sidebar_folders([folder("a", "Alpha", 0)], async () => true);
 
-    expect(sort_button()).toBeNull();
+    expect(sort_menu()).toBeNull();
   });
 });

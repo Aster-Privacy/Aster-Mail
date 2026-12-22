@@ -170,9 +170,11 @@ describe("boot screen Try again matches the app's depth button", () => {
     )![1];
     const shadow = globals_css.match(/--aster-primary-shadow:\s*([^;]+);/)![1];
 
-    expect(head_css.match(/--boot-accent: var\(--accent-color,/g)).toHaveLength(
-      2,
-    );
+    expect(
+      head_css.match(
+        /--boot-accent: var\(--boot-cache-accent, var\(--accent-color,/g,
+      ),
+    ).toHaveLength(2);
     for (const name of [
       "--aster-primary-top",
       "--aster-primary-bottom",

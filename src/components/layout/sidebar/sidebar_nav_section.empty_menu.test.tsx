@@ -43,6 +43,8 @@ vi.mock("@/components/email/inbox/empty_folder_request", () => ({
 
 import { SidebarNavSection } from "./sidebar_nav_section";
 
+import { NATIVE_MENU_GRACE_MS } from "@/components/ui/context_menu";
+
 const BASE_STATS = {
   inbox: 4,
   unread: 2,
@@ -161,7 +163,10 @@ describe("SidebarNavSection empty folder menu", () => {
     expect(menu_item()?.textContent).toContain("mail.empty_spam_button");
   });
 
-  it("keeps the browser menu on Inbox", () => {
+  it("keeps the browser menu on Inbox", async () => {
+    await new Promise((resolve) =>
+      setTimeout(resolve, NATIVE_MENU_GRACE_MS + 50),
+    );
     render_nav();
     const event = new MouseEvent("contextmenu", {
       bubbles: true,

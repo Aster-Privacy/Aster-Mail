@@ -103,6 +103,7 @@ vi.mock("@aster/ui", () => ({
     <div>{children}</div>
   ),
   Switch: () => null,
+  Tooltip: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
 const rotate_dkim = vi.fn();

@@ -79,18 +79,12 @@ vi.mock("@/components/email/reveal_on_fonts_ready", () => ({
 const { SandboxedEmailRenderer } = await import(
   "@/components/email/sandboxed_email_renderer"
 );
-const { SKELETON_DELAY_MS, needs_settle_remeasure } = await import(
+const { LOADING_NOTICE_DELAY_MS, needs_settle_remeasure } = await import(
   "@/components/email/sandboxed_email_renderer/helpers"
 );
 
-function pulse_bars(container: HTMLElement): HTMLElement[] {
-  return Array.from(container.querySelectorAll<HTMLElement>(".animate-pulse"));
-}
-
-function skeleton_layer(container: HTMLElement): HTMLElement | null {
-  const bar = pulse_bars(container)[0];
-
-  return bar ? (bar.parentElement as HTMLElement) : null;
+function loading_pill(): HTMLElement | null {
+  return document.body.querySelector<HTMLElement>('[data-mail-loading="page"]');
 }
 
 describe("SandboxedEmailRenderer loading state", () => {
@@ -102,7 +96,7 @@ describe("SandboxedEmailRenderer loading state", () => {
     vi.useRealTimers();
   });
 
-  it("holds the skeleton back so a fast message never flashes it", () => {
+  it("holds the loading pill back so a fast message never flashes it", () => {
     const container = document.createElement("div");
 
     document.body.appendChild(container);
@@ -118,19 +112,25 @@ describe("SandboxedEmailRenderer loading state", () => {
       );
     });
 
-    expect(pulse_bars(container)).toHaveLength(0);
+    expect(loading_pill()).toBeNull();
 
     act(() => {
-      vi.advanceTimersByTime(SKELETON_DELAY_MS + 20);
+      vi.advanceTimersByTime(LOADING_NOTICE_DELAY_MS - 50);
     });
 
-    expect(pulse_bars(container).length).toBeGreaterThan(0);
+    expect(loading_pill()).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(70);
+    });
+
+    expect(loading_pill()).not.toBeNull();
 
     act(() => root.unmount());
     container.remove();
   });
 
-  it("keeps the skeleton out of the layout so the reply bar does not move", () => {
+  it("keeps the loading pill out of the layout so the reply bar does not move", () => {
     const container = document.createElement("div");
 
     document.body.appendChild(container);
@@ -147,14 +147,18 @@ describe("SandboxedEmailRenderer loading state", () => {
     });
 
     act(() => {
-      vi.advanceTimersByTime(SKELETON_DELAY_MS + 20);
+      vi.advanceTimersByTime(LOADING_NOTICE_DELAY_MS + 20);
     });
 
-    const layer = skeleton_layer(container);
+    const pill = loading_pill();
+    const slot = container.querySelector<HTMLElement>('[aria-busy="true"]');
 
-    expect(layer).not.toBeNull();
-    expect(layer?.style.position).toBe("absolute");
-    expect(layer?.style.pointerEvents).toBe("none");
+    expect(pill).not.toBeNull();
+    expect(container.contains(pill)).toBe(false);
+    expect(pill?.className.split(/\s+/)).toContain("fixed");
+    expect(slot).not.toBeNull();
+    expect(slot?.childElementCount).toBe(0);
+    expect(slot?.className.split(/\s+/)).toContain("pointer-events-none");
 
     act(() => root.unmount());
     container.remove();

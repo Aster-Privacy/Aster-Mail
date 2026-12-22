@@ -393,7 +393,7 @@ describe("EmailInbox while a view loads", () => {
     expect(hoisted.row_clicks).toBe(1);
   });
 
-  it("shows skeleton rows and no pill on a cold load", () => {
+  it("shows the loading pill instead of skeleton rows on a cold load", () => {
     vi.useFakeTimers();
     try {
       hoisted.skeleton = true;
@@ -403,14 +403,12 @@ describe("EmailInbox while a view loads", () => {
         vi.advanceTimersByTime(1_000);
       });
 
-      expect(
-        host.querySelector('[data-testid="loading-state"]'),
-      ).not.toBeNull();
+      expect(host.querySelector('[data-testid="loading-state"]')).toBeNull();
       expect(
         host
           .querySelector("[data-list-loading-indicator]")
           ?.getAttribute("data-list-loading-indicator"),
-      ).toBe("hidden");
+      ).toBe("loading");
     } finally {
       vi.useRealTimers();
     }

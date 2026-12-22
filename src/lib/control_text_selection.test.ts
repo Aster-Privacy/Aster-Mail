@@ -237,7 +237,7 @@ describe("composer and chrome source", () => {
     expect(line_with(dropdown, "overflow-y-auto overflow-x-hidden")).toContain(
       "select-none",
     );
-    expect(context.match(/"select-none"/g)?.length).toBe(2);
+    expect(context.match(/"select-none[ "]/g)?.length).toBe(2);
   });
 
   it("marks the sidebar, chips and attachments unselectable", () => {
@@ -247,7 +247,7 @@ describe("composer and chrome source", () => {
     expect(
       line_with(
         source("src/components/compose/compose_recipients.tsx"),
-        "bg-surf-tertiary rounded-full px-2 py-1 border border-transparent",
+        "rounded-full px-2 py-1 border border-transparent select-none",
       ),
     ).toContain("select-none");
     expect(
@@ -259,9 +259,12 @@ describe("composer and chrome source", () => {
     expect(
       line_with(
         source("src/components/email/attachment_chip.tsx"),
-        "inline-flex h-5 min-w-0 max-w-[168px]",
+        'className="mail_attachment_chip"',
       ),
-    ).toContain("select-none");
+    ).toBeDefined();
+    expect(globals_css).toMatch(
+      /\.mail_attachment_chip \{[^}]*user-select: none;[^}]*\}/,
+    );
     expect(
       line_with(
         source("src/components/compose/compose_attachments.tsx"),

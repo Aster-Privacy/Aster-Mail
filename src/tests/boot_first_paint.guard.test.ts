@@ -131,8 +131,12 @@ describe("first paint of the boot screen", () => {
     expect(css_block(".boot_spinner svg")).toContain("boot_rotate 940ms linear infinite");
     expect(spinner).toContain("width: 36px;");
     expect(spinner).toContain("height: 36px;");
-    expect(head_css).toMatch(/--boot-accent: var\(--accent-color, #4f84ff\);/);
-    expect(head_css).toMatch(/--boot-accent: var\(--accent-color, #1b5cfc\);/);
+    expect(head_css).toMatch(
+      /--boot-accent: var\(--boot-cache-accent, var\(--accent-color, #4f84ff\)\);/,
+    );
+    expect(head_css).toMatch(
+      /--boot-accent: var\(--boot-cache-accent, var\(--accent-color, #1b5cfc\)\);/,
+    );
     expect(shell_html).not.toMatch(/boot_track|--boot-track|boot_bar/);
   });
 
@@ -237,24 +241,61 @@ describe("boot screen timers", () => {
 });
 
 describe("boot screen failures", () => {
+  const original_location = window.location;
+  let reload: ReturnType<typeof vi.fn>;
+
   beforeEach(() => {
+    reload = vi.fn();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...original_location, reload },
+    });
+    window.sessionStorage.clear();
     start_boot_screen();
   });
 
   afterEach(async () => {
+    vi.useRealTimers();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: original_location,
+    });
     await unmount_shell();
+    window.sessionStorage.clear();
   });
 
-  it("fails right away when the app script fails to load", () => {
+  it("reloads once right away when the app script fails to load", () => {
+    vi.useFakeTimers();
+    fail_to_load("script");
+
+    expect(boot_loader_state()).toBe("");
+    vi.advanceTimersByTime(500);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("reloads once right away when a module chunk fails to load", () => {
+    vi.useFakeTimers();
+    fail_to_load("link");
+
+    expect(boot_loader_state()).toBe("");
+    vi.advanceTimersByTime(500);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("fails right away when the app script fails again after the reload", () => {
+    window.sessionStorage.setItem("aster_boot_resource_retry", "1");
     fail_to_load("script");
 
     expect(boot_loader_state()).toBe("failed");
+    expect(reload).not.toHaveBeenCalled();
   });
 
-  it("fails right away when a module chunk fails to load", () => {
+  it("fails right away when a module chunk fails again after the reload", () => {
+    window.sessionStorage.setItem("aster_boot_resource_retry", "1");
     fail_to_load("link");
 
     expect(boot_loader_state()).toBe("failed");
+    expect(reload).not.toHaveBeenCalled();
   });
 
   it("fails when the app crashes before it draws anything", () => {
