@@ -13845,6 +13845,10 @@ export const es = {
     rotated: "Claves del buzón renovadas",
     rotate_conflict:
       "La lista de miembros cambió mientras renovabas las claves. Aster actualizó la lista. Vuelve a intentar renovar las claves.",
+    grant_revoked_open_mailbox:
+      "Acceso eliminado. Para terminar de renovar las claves, abre el buzón.",
+    rotated_open_mailbox:
+      "Contraseña del buzón renovada. Para terminar de renovar las claves, abre el buzón.",
     revoke_rotation_pending:
       "Acceso eliminado, pero no se pudieron renovar las claves. Para terminar, toca Renovar claves. El miembro conserva el acceso hasta que lo hagas.",
     created_grant_pending:

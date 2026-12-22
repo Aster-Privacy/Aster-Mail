@@ -20,11 +20,13 @@
 //
 import DOMPurify from "dompurify";
 
+import { html_nesting_exceeds_limits } from "@/lib/html_nesting";
 import {
   prepare_blocked_image,
   type BlockedImageLabels,
 } from "./blocked_image_placeholder";
 import { split_autolinks } from "./autolink";
+import { degraded_text_html } from "./degraded_text";
 import { mark_brand_backgrounds } from "./email_brand_backgrounds";
 import {
   mark_inline_background_images,
@@ -63,7 +65,6 @@ import {
   sanitize_attribute,
   find_close_tag,
   find_close_tag_end,
-  find_tag_open,
 } from "./html_sanitizer_utils";
 import {
   is_js_whitespace,
@@ -79,6 +80,11 @@ import {
   type SrcsetCandidate,
 } from "./url_value";
 export { repair_comment_markup } from "./html_sanitizer_utils";
+export {
+  degraded_text_html,
+  strip_raw_text_blocks,
+  strip_raw_text_tail,
+} from "./degraded_text";
 export {
   is_html_content,
   strip_quoted_sections,
@@ -233,71 +239,15 @@ export interface SanitizeOptions {
   blocked_image_labels?: BlockedImageLabels;
 }
 
-export function strip_raw_text_blocks(text: string, name: string): string {
-  const last_close = text.lastIndexOf(">");
-  let result = "";
-  let copied = 0;
-  let from = 0;
-
-  for (;;) {
-    const start = find_tag_open(text, name, from);
-
-    if (start === -1) break;
-
-    const close = find_tag_open(text, `/${name}`, start + name.length + 1);
-
-    if (close === -1 || last_close < close + name.length + 2) break;
-
-    const end = text.indexOf(">", close + name.length + 2) + 1;
-
-    result += `${text.slice(copied, start)} `;
-    copied = end;
-    from = end;
-  }
-
-  return copied === 0 ? text : result + text.slice(copied);
-}
-
-export function strip_raw_text_tail(text: string, name: string): string {
-  const start = find_tag_open(text, name, 0);
-
-  if (start === -1 || text.lastIndexOf(">") < start + name.length + 1) {
-    return text;
-  }
-
-  return `${text.slice(0, start)} `;
-}
-
-export function degraded_text_html(html: string): string {
-  const text =
-    typeof html === "string"
-      ? replace_up_to_last(
-          strip_raw_text_tail(
-            strip_raw_text_blocks(
-              strip_raw_text_tail(strip_raw_text_blocks(html, "style"), "style"),
-              "script",
-            ),
-            "script",
-          ),
-          ">",
-          /<[^>]*>/g,
-          " ",
-        )
-          .replace(/\s+/g, " ")
-          .trim()
-      : "";
-
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
 export function sanitize_html(
   html: string,
   options: SanitizeOptions = {},
 ): SanitizeResult {
   try {
+    if (html_nesting_exceeds_limits(html)) {
+      throw new RangeError("markup nesting limit");
+    }
+
     return sanitize_html_impl(html, options);
   } catch {
     const fallback_report: ExternalContentReport = {
@@ -641,6 +591,7 @@ function preview_fallback_sanitize(input: string): string {
 
 export function sanitize_preview_html(html: string): string {
   if (!html || typeof html !== "string") return "";
+  if (html_nesting_exceeds_limits(html)) return degraded_text_html(html);
 
   const working = strip_until_stable(html, strip_preview_style_blocks);
 

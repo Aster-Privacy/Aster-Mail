@@ -20,7 +20,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { unzlibSync, zlibSync } from "fflate";
+
 import { canvas_readback_trusted } from "@/lib/canvas_readback";
+import { standard_icc_profile } from "@/lib/icc_profile";
 
 export type StripStatus = "stripped" | "unsupported" | "failed";
 
@@ -50,12 +53,10 @@ const PNG_KEEP_CHUNKS = new Set([
   "gAMA",
   "cHRM",
   "sRGB",
-  "iCCP",
   "sBIT",
   "bKGD",
   "hIST",
   "pHYs",
-  "sPLT",
   "acTL",
   "fcTL",
   "fdAT",
@@ -63,6 +64,13 @@ const PNG_KEEP_CHUNKS = new Set([
   "mDCv",
   "cLLi",
 ]);
+
+const MAX_ICC_BYTES = 4 * 1024 * 1024;
+const ICC_SEGMENT_HEADER = "ICC_PROFILE\0";
+const WEBP_IMAGE_CHUNKS = new Set(["VP8 ", "VP8L", "ALPH", "ANIM"]);
+const WEBP_FRAME_HEADER_BYTES = 16;
+const WEBP_FLAG_ICC = 0x20;
+const WEBP_FLAGS_KEPT = 0x12;
 
 function read_u32_be(bytes: Uint8Array, offset: number): number {
   return (
@@ -156,26 +164,66 @@ function detect_format(bytes: Uint8Array): ImageFormat | null {
   return null;
 }
 
-function should_drop_jpeg_segment(
-  bytes: Uint8Array,
+function jpeg_segment(marker: number, payload: Uint8Array): Uint8Array {
+  const length = payload.length + 2;
+
+  return concat_chunks([
+    new Uint8Array([0xff, marker, length >>> 8, length & 0xff]),
+    payload,
+  ]);
+}
+
+function clean_jfif_segment(payload: Uint8Array): Uint8Array | null {
+  if (payload.length < 12) return null;
+  if (!has_ascii_prefix(payload, 0, payload.length, "JFIF\0")) return null;
+
+  const clean = new Uint8Array(14);
+
+  clean.set(payload.subarray(0, 12));
+
+  return jpeg_segment(0xe0, clean);
+}
+
+function clean_icc_segment(payload: Uint8Array): Uint8Array | null {
+  const start = ICC_SEGMENT_HEADER.length + 2;
+
+  if (payload.length < start) return null;
+  if (!has_ascii_prefix(payload, 0, payload.length, ICC_SEGMENT_HEADER)) {
+    return null;
+  }
+
+  if (payload[start - 2] !== 1 || payload[start - 1] !== 1) return null;
+
+  const profile = standard_icc_profile(payload.subarray(start));
+
+  return (
+    profile &&
+    jpeg_segment(0xe2, concat_chunks([payload.subarray(0, start), profile]))
+  );
+}
+
+function clean_adobe_segment(payload: Uint8Array): Uint8Array | null {
+  if (payload.length < 12) return null;
+  if (!has_ascii_prefix(payload, 0, payload.length, "Adobe")) return null;
+
+  const clean = new Uint8Array(12);
+
+  clean.set(payload.subarray(0, 5));
+  clean[6] = 100;
+  clean[11] = payload[11];
+
+  return jpeg_segment(0xee, clean);
+}
+
+function clean_app_segment(
   marker: number,
-  payload_start: number,
-  payload_end: number,
-): boolean {
-  if (marker === 0xfe) return true;
-  if (marker === 0xe1) return true;
+  payload: Uint8Array,
+): Uint8Array | null {
+  if (marker === 0xe0) return clean_jfif_segment(payload);
+  if (marker === 0xe2) return clean_icc_segment(payload);
+  if (marker === 0xee) return clean_adobe_segment(payload);
 
-  if (marker === 0xe2) {
-    return !has_ascii_prefix(bytes, payload_start, payload_end, "ICC_PROFILE");
-  }
-
-  if (marker === 0xee) {
-    return !has_ascii_prefix(bytes, payload_start, payload_end, "Adobe");
-  }
-
-  if (marker >= 0xe3 && marker <= 0xef) return true;
-
-  return false;
+  return null;
 }
 
 const EXIF_HEADER = "Exif\0\0";
@@ -297,6 +345,7 @@ function strip_jpeg(bytes: Uint8Array): Uint8Array | null {
   let offset = 2;
   let has_scan = false;
   let has_orientation = false;
+  const rebuilt = new Set<number>();
 
   while (offset < bytes.length) {
     if (bytes[offset] !== 0xff) return null;
@@ -351,9 +400,19 @@ function strip_jpeg(bytes: Uint8Array): Uint8Array | null {
       continue;
     }
 
-    if (
-      should_drop_jpeg_segment(bytes, marker, length_offset + 2, segment_end)
-    ) {
+    if (marker === 0xfe || (marker >= 0xe0 && marker <= 0xef)) {
+      const clean = rebuilt.has(marker)
+        ? null
+        : clean_app_segment(
+            marker,
+            bytes.subarray(length_offset + 2, segment_end),
+          );
+
+      if (clean) {
+        kept.push(clean);
+        rebuilt.add(marker);
+      }
+
       if (marker === 0xe1 && !has_scan && !has_orientation) {
         const orientation = read_exif_orientation(
           bytes,
@@ -376,6 +435,61 @@ function strip_jpeg(bytes: Uint8Array): Uint8Array | null {
   }
 
   return has_scan ? concat_chunks(kept) : null;
+}
+
+function crc32(bytes: Uint8Array): number {
+  let crc = 0xffffffff;
+
+  for (const byte of bytes) {
+    crc ^= byte;
+
+    for (let bit = 0; bit < 8; bit++) {
+      crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
+    }
+  }
+
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function u32_be(value: number): Uint8Array {
+  return new Uint8Array([
+    value >>> 24,
+    (value >>> 16) & 0xff,
+    (value >>> 8) & 0xff,
+    value & 0xff,
+  ]);
+}
+
+function clean_png_icc_chunk(payload: Uint8Array): Uint8Array | null {
+  const name_end = payload.indexOf(0);
+
+  if (name_end < 1 || name_end > 79 || payload[name_end + 1] !== 0) {
+    return null;
+  }
+
+  if (payload.length > MAX_ICC_BYTES) return null;
+
+  let profile: Uint8Array | null = null;
+
+  try {
+    const inflated = unzlibSync(payload.subarray(name_end + 2), {
+      out: new Uint8Array(MAX_ICC_BYTES),
+    });
+
+    if (inflated.length >= MAX_ICC_BYTES) return null;
+    profile = standard_icc_profile(inflated);
+  } catch {
+    return null;
+  }
+
+  if (!profile) return null;
+
+  const body = concat_chunks([
+    new Uint8Array([0x69, 0x43, 0x43, 0x50, 0x69, 0x63, 0x63, 0x00, 0x00]),
+    zlibSync(profile),
+  ]);
+
+  return concat_chunks([u32_be(body.length - 4), body, u32_be(crc32(body))]);
 }
 
 function strip_png(bytes: Uint8Array): Uint8Array | null {
@@ -401,8 +515,16 @@ function strip_png(bytes: Uint8Array): Uint8Array | null {
 
     const is_critical = (bytes[offset + 4] & 0x20) === 0;
 
-    if (is_critical || PNG_KEEP_CHUNKS.has(type)) {
+    if (PNG_KEEP_CHUNKS.has(type)) {
       kept.push(bytes.subarray(offset, chunk_end));
+    } else if (is_critical) {
+      return null;
+    } else if (type === "iCCP") {
+      const clean = clean_png_icc_chunk(
+        bytes.subarray(offset + 8, chunk_end - 4),
+      );
+
+      if (clean) kept.push(clean);
     }
 
     offset = chunk_end;
@@ -418,58 +540,88 @@ function strip_png(bytes: Uint8Array): Uint8Array | null {
   return concat_chunks(kept);
 }
 
-function strip_webp(bytes: Uint8Array): Uint8Array | null {
-  if (bytes.length < 12) return null;
-  if (read_ascii(bytes, 0, 4) !== "RIFF") return null;
-  if (read_ascii(bytes, 8, 4) !== "WEBP") return null;
+function webp_chunk(fourcc: string, payload: Uint8Array): Uint8Array {
+  const chunk = new Uint8Array(8 + payload.length + (payload.length % 2));
 
-  const riff_size = read_u32_le(bytes, 4);
-  const declared_end = Math.min(bytes.length, 8 + riff_size);
+  for (let i = 0; i < 4; i++) chunk[i] = fourcc.charCodeAt(i);
 
-  if (declared_end < 12) return null;
+  write_u32_le(chunk, 4, payload.length);
+  chunk.set(payload, 8);
 
+  return chunk;
+}
+
+function clean_webp_chunks(bytes: Uint8Array): Uint8Array[] | null {
   const kept: Uint8Array[] = [];
-  let offset = 12;
+  let header: Uint8Array | null = null;
+  let has_icc = false;
+  let offset = 0;
 
-  while (offset + 8 <= declared_end) {
+  while (offset + 8 <= bytes.length) {
     const fourcc = read_ascii(bytes, offset, 4);
     const size = read_u32_le(bytes, offset + 4);
+    const chunk_end = offset + 8 + size + (size % 2);
 
-    if (size > 0x7fffffff) return null;
+    if (chunk_end > bytes.length) return null;
 
-    const padded_size = size + (size % 2);
-    const chunk_end = offset + 8 + padded_size;
+    const payload = bytes.subarray(offset + 8, offset + 8 + size);
 
-    if (chunk_end > declared_end) return null;
+    if (WEBP_IMAGE_CHUNKS.has(fourcc)) {
+      kept.push(webp_chunk(fourcc, payload));
+    } else if (fourcc === "VP8X" && size >= 10 && !header) {
+      header = webp_chunk(fourcc, payload.subarray(0, 10));
+      kept.push(header);
+    } else if (fourcc === "ANMF" && size >= WEBP_FRAME_HEADER_BYTES) {
+      const frame = clean_webp_chunks(
+        payload.subarray(WEBP_FRAME_HEADER_BYTES),
+      );
 
-    if (fourcc !== "EXIF" && fourcc !== "XMP ") {
-      const chunk = bytes.slice(offset, chunk_end);
+      if (!frame) return null;
 
-      if (fourcc === "VP8X" && size >= 1) chunk[8] &= ~0x0c;
+      kept.push(
+        webp_chunk(
+          fourcc,
+          concat_chunks([
+            payload.subarray(0, WEBP_FRAME_HEADER_BYTES),
+            ...frame,
+          ]),
+        ),
+      );
+    } else if (fourcc === "ICCP" && header && !has_icc) {
+      const profile = standard_icc_profile(payload);
 
-      kept.push(chunk);
+      if (profile) {
+        kept.push(webp_chunk(fourcc, profile));
+        has_icc = true;
+      }
     }
 
     offset = chunk_end;
   }
 
-  if (kept.length === 0) return null;
-
-  let body_length = 0;
-
-  for (const chunk of kept) body_length += chunk.length;
-
-  const out = new Uint8Array(12 + body_length);
-
-  out.set(bytes.subarray(0, 12));
-  write_u32_le(out, 4, 4 + body_length);
-
-  let write_offset = 12;
-
-  for (const chunk of kept) {
-    out.set(chunk, write_offset);
-    write_offset += chunk.length;
+  if (header) {
+    header[8] = (header[8] & WEBP_FLAGS_KEPT) | (has_icc ? WEBP_FLAG_ICC : 0);
   }
+
+  return kept;
+}
+
+function strip_webp(bytes: Uint8Array): Uint8Array | null {
+  if (bytes.length < 12) return null;
+  if (read_ascii(bytes, 0, 4) !== "RIFF") return null;
+  if (read_ascii(bytes, 8, 4) !== "WEBP") return null;
+
+  const declared_end = Math.min(bytes.length, 8 + read_u32_le(bytes, 4));
+
+  if (declared_end < 12) return null;
+
+  const kept = clean_webp_chunks(bytes.subarray(12, declared_end));
+
+  if (!kept || kept.length === 0) return null;
+
+  const out = concat_chunks([bytes.slice(0, 12), ...kept]);
+
+  write_u32_le(out, 4, out.length - 8);
 
   return out;
 }

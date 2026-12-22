@@ -14016,6 +14016,10 @@ export const de = {
     rotated: "Postfach-Schlüssel erneuert",
     rotate_conflict:
       "Die Mitgliederliste hat sich geändert, während Sie die Schlüssel erneuert haben. Aster hat die Liste aktualisiert. Versuchen Sie erneut, die Schlüssel zu erneuern.",
+    grant_revoked_open_mailbox:
+      "Zugriff entfernt. Öffne das Postfach, um die Erneuerung der Schlüssel abzuschließen.",
+    rotated_open_mailbox:
+      "Postfachpasswort erneuert. Öffne das Postfach, um die Erneuerung der Schlüssel abzuschließen.",
     revoke_rotation_pending:
       "Zugriff entfernt, aber die Schlüssel konnten nicht erneuert werden. Um den Vorgang abzuschließen, tippen Sie auf Schlüssel erneuern. Bis dahin behält das Mitglied Zugriff.",
     created_grant_pending:

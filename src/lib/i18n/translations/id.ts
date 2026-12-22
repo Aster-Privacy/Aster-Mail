@@ -7481,6 +7481,10 @@ export const id: Translations = {
     rotated: "Kunci kotak surat diperbarui",
     rotate_conflict:
       "Daftar anggota berubah saat Anda memperbarui kunci. Aster telah menyegarkan daftar. Coba perbarui kunci lagi.",
+    grant_revoked_open_mailbox:
+      "Akses dihapus. Untuk menyelesaikan pembaruan kunci, buka kotak surat.",
+    rotated_open_mailbox:
+      "Kata sandi kotak surat diperbarui. Untuk menyelesaikan pembaruan kunci, buka kotak surat.",
     revoke_rotation_pending:
       "Akses dihapus, tetapi kunci tidak dapat diperbarui. Untuk menyelesaikannya, ketuk Perbarui kunci. Anggota tersebut tetap memiliki akses sampai Anda melakukannya.",
     created_grant_pending:

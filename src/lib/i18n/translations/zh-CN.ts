@@ -12203,6 +12203,10 @@ export const zh_CN = {
     rotated: "邮箱密钥已更新",
     rotate_conflict:
       "更新密钥期间成员列表发生了变化。Aster 已刷新列表。请重新更新密钥。",
+    grant_revoked_open_mailbox:
+      "已移除访问权限。要完成密钥更新，请打开该邮箱。",
+    rotated_open_mailbox:
+      "邮箱密码已更新。要完成密钥更新，请打开该邮箱。",
     revoke_rotation_pending:
       "已移除访问权限，但密钥未能更新。要完成操作，请点按“更新密钥”。在此之前，该成员仍保有访问权限。",
     created_grant_pending:

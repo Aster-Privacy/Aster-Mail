@@ -13976,6 +13976,10 @@ export const fr = {
     rotated: "Clés de la boîte renouvelées",
     rotate_conflict:
       "La liste des membres a changé pendant le renouvellement des clés. Aster a actualisé la liste. Renouvelez à nouveau les clés.",
+    grant_revoked_open_mailbox:
+      "Accès supprimé. Pour terminer le renouvellement des clés, ouvrez la boîte mail.",
+    rotated_open_mailbox:
+      "Mot de passe de la boîte mail renouvelé. Pour terminer le renouvellement des clés, ouvrez la boîte mail.",
     revoke_rotation_pending:
       "Accès retiré, mais les clés n'ont pas pu être renouvelées. Pour terminer, touchez Renouveler les clés. Le membre garde l'accès jusque-là.",
     created_grant_pending:

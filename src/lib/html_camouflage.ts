@@ -16,6 +16,8 @@
 // AGPLv3 for more details.
 //
 // You should have received a copy of the AGPLv3
+import { html_nesting_exceeds_limits } from "@/lib/html_nesting";
+
 const CAMOUFLAGE_SCAN_LIMIT = 200_000;
 const NON_CONTENT_SELECTOR = "script, style, template, head, title, noscript";
 const COLOR_RE = /(?:^|;)\s*color\s*:\s*([^;!]+)/i;
@@ -184,6 +186,7 @@ function nearest_paint(
 
 export function html_text_is_camouflaged(html: string | undefined): boolean {
   if (!html || html.length > CAMOUFLAGE_SCAN_LIMIT) return false;
+  if (html_nesting_exceeds_limits(html)) return false;
 
   try {
     const doc = new DOMParser().parseFromString(html, "text/html");

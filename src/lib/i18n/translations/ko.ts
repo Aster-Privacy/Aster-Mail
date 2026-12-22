@@ -13246,6 +13246,10 @@ export const ko = {
     rotated: "메일함 키를 갱신했습니다",
     rotate_conflict:
       "키를 갱신하는 동안 구성원 목록이 변경되었습니다. Aster가 목록을 새로 고쳤습니다. 키 갱신을 다시 시도하세요.",
+    grant_revoked_open_mailbox:
+      "액세스 권한을 제거했습니다. 키 갱신을 완료하려면 메일함을 여세요.",
+    rotated_open_mailbox:
+      "메일함 비밀번호를 갱신했습니다. 키 갱신을 완료하려면 메일함을 여세요.",
     revoke_rotation_pending:
       "접근 권한을 제거했지만 키를 갱신하지 못했습니다. 완료하려면 키 갱신를 누르세요. 그때까지 구성원은 접근 권한을 유지합니다.",
     created_grant_pending:

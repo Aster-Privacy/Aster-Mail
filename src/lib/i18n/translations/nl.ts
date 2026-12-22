@@ -13808,6 +13808,10 @@ export const nl = {
     rotated: "Mailboxsleutels vernieuwd",
     rotate_conflict:
       "De ledenlijst is gewijzigd terwijl je de sleutels vernieuwde. Aster heeft de lijst bijgewerkt. Probeer de sleutels opnieuw te vernieuwen.",
+    grant_revoked_open_mailbox:
+      "Toegang verwijderd. Open de mailbox om het vernieuwen van de sleutels te voltooien.",
+    rotated_open_mailbox:
+      "Mailboxwachtwoord vernieuwd. Open de mailbox om het vernieuwen van de sleutels te voltooien.",
     revoke_rotation_pending:
       "Toegang verwijderd, maar de sleutels konden niet worden vernieuwd. Tik op Sleutels vernieuwen om dit af te ronden. Tot die tijd behoudt het lid toegang.",
     created_grant_pending:

@@ -13397,6 +13397,10 @@ export const en: Translations = {
     rotated: "Mailbox keys renewed",
     rotate_conflict:
       "The member list changed while you were renewing keys. Aster refreshed the list. Try renewing keys again.",
+    grant_revoked_open_mailbox:
+      "Access removed. To finish renewing the mailbox keys, open the mailbox.",
+    rotated_open_mailbox:
+      "Mailbox password renewed. To finish renewing the keys, open the mailbox.",
     revoke_rotation_pending:
       "Access removed, but the keys couldn't be renewed. To finish, tap Renew keys. The member keeps access until you do.",
     created_grant_pending:

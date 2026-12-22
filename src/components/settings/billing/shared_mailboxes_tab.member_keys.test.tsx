@@ -779,7 +779,7 @@ describe("rotating a mailbox", () => {
 
     expect(renewed_for()).toEqual([OWNER_ID, "a"]);
     expect(show_toast).toHaveBeenCalledWith(
-      "shared_mailboxes.grant_revoked",
+      "shared_mailboxes.grant_revoked_open_mailbox",
       "success",
     );
   });
