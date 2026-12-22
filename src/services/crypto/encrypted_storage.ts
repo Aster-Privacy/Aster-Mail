@@ -467,11 +467,12 @@ export async function encrypted_set_if_absent(
   key: string,
   value: unknown,
   since: number = account_write_epoch(),
+  still_valid: () => boolean = () => true,
 ): Promise<boolean> {
   const db = await open_database();
   const entry = await seal_entry(key, value);
 
-  if (storage_write_refused(key, since)) return false;
+  if (storage_write_refused(key, since) || !still_valid()) return false;
 
   return new Promise<boolean>((resolve, reject) => {
     const transaction = db.transaction(STORE_NAME, "readwrite");
