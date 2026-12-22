@@ -182,6 +182,9 @@ export function css_nesting_exceeds(css: string, limit: number): boolean {
   return false;
 }
 
+const CDATA_MARKER = /<!\[CDATA\[|\]\]>/;
+const MARKUP_TAG = /<\/?[a-z][^<>]*>/i;
+
 function without_comments(text: string): string {
   const kept: string[] = [];
   let index = 0;
@@ -206,8 +209,10 @@ function style_text_exceeds(text: string): boolean {
 
   const as_markup = decode_markup_characters(
     without_comments(text)
-      .replace(/<!\[CDATA\[|\]\]>/g, "")
-      .replace(/<\/?[a-z][^<>]*>/gi, ""),
+      .split(CDATA_MARKER)
+      .join("")
+      .split(MARKUP_TAG)
+      .join(""),
   );
 
   return css_nesting_exceeds(as_markup, MAX_CSS_NESTING);
