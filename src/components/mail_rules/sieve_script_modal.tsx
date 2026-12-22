@@ -453,7 +453,7 @@ export function SieveScriptModal({
                 autoCapitalize="none"
                 autoComplete="off"
                 autoCorrect="off"
-                className="aster_input w-full h-[220px] font-mono text-[13px] leading-relaxed resize-none overflow-auto"
+                className="aster_input w-full h-[220px] !font-mono text-[13px] leading-relaxed resize-none overflow-auto"
                 data-testid="script_source"
                 dir="ltr"
                 id={field_id}
