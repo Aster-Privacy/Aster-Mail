@@ -11771,6 +11771,8 @@ export const zh_CN = {
     access_unverified_tag: "未验证",
     unknown_member_access:
       "有不属于你家庭方案活跃成员的人可以访问此邮箱，因此未更新其密钥。请联系 Aster 支持。",
+    renew_confirm_message:
+      "你和此处列出的人员将获得 {{address}} 的新密钥。如需排除某人，请先取消，再移除其访问权限。",
   },
   found_us: {
     banner_message: "您最初是从哪里了解到 Aster Mail 的？只有一个问题，可以不答。",

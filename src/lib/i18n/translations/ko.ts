@@ -12595,6 +12595,8 @@ export const ko = {
     access_unverified_tag: "확인되지 않음",
     unknown_member_access:
       "패밀리 요금제의 활성 구성원이 아닌 사람이 이 메일함에 액세스할 수 있어 키가 갱신되지 않았습니다. Aster 지원팀에 문의하세요.",
+    renew_confirm_message:
+      "나와 여기에 표시된 사람들이 {{address}}의 새 키를 받습니다. 제외할 사람이 있으면 취소한 다음 먼저 그 사람의 접근 권한을 제거하세요.",
   },
   found_us: {
     banner_message: "Aster Mail을 처음 어떻게 알게 되셨나요? 질문은 하나이며 선택 사항입니다.",

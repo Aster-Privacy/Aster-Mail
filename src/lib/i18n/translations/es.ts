@@ -13126,6 +13126,8 @@ export const es = {
     access_unverified_tag: "Sin verificar",
     unknown_member_access:
       "Alguien que no es miembro activo de tu plan familiar tiene acceso a este buzón, así que sus claves no se renovaron. Contacta con el soporte de Aster.",
+    renew_confirm_message:
+      "Tú y las personas que aparecen aquí reciben las nuevas claves de {{address}}. Para excluir a alguien, cancela y quítale antes el acceso.",
   },
   found_us: {
     banner_message: "¿Cómo conociste Aster Mail? Es una sola pregunta y es opcional.",

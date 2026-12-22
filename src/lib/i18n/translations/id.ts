@@ -7240,6 +7240,8 @@ export const id: Translations = {
     access_unverified_tag: "Belum diverifikasi",
     unknown_member_access:
       "Seseorang yang bukan anggota aktif paket keluarga Anda memiliki akses ke kotak surat ini, sehingga kuncinya tidak diperbarui. Hubungi dukungan Aster.",
+    renew_confirm_message:
+      "Anda dan orang-orang yang tercantum di sini mendapatkan kunci baru untuk {{address}}. Untuk mengecualikan seseorang, batalkan dan hapus aksesnya terlebih dahulu.",
   },
   found_us: {
     banner_message:

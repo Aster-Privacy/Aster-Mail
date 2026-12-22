@@ -798,6 +798,7 @@ export interface SharedMailboxesTranslations {
   granter_access_unverified: string;
   access_unverified_tag: string;
   unknown_member_access: string;
+  renew_confirm_message: string;
 }
 
 export interface PasskeysTranslations {

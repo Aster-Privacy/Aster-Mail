@@ -13262,6 +13262,8 @@ export const fr = {
     access_unverified_tag: "Non vérifiée",
     unknown_member_access:
       "Une personne qui n'est pas membre actif de votre forfait familial a accès à cette boîte, ses clés n'ont donc pas été renouvelées. Contactez l'assistance Aster.",
+    renew_confirm_message:
+      "Vous et les personnes indiquées ici recevez les nouvelles clés de {{address}}. Pour exclure quelqu'un, annulez et retirez d'abord son accès.",
   },
   found_us: {
     banner_message: "Comment avez-vous découvert Aster Mail ? Une seule question, facultative.",

@@ -13183,6 +13183,8 @@ export const it = {
     access_unverified_tag: "Non verificata",
     unknown_member_access:
       "Una persona che non è un membro attivo del tuo piano famiglia ha accesso a questa casella, quindi le sue chiavi non sono state rinnovate. Contatta l'assistenza Aster.",
+    renew_confirm_message:
+      "Tu e le persone elencate qui ricevete le nuove chiavi di {{address}}. Per escludere qualcuno, annulla e rimuovi prima il suo accesso.",
   },
   found_us: {
     banner_message: "Come hai conosciuto Aster Mail? È una sola domanda ed è facoltativa.",

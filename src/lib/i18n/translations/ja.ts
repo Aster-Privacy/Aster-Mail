@@ -12808,6 +12808,8 @@ export const ja = {
     access_unverified_tag: "未検証",
     unknown_member_access:
       "ファミリープランの有効なメンバーではない人がこのメールボックスにアクセスできるため、鍵は更新されませんでした。Aster サポートにお問い合わせください。",
+    renew_confirm_message:
+      "あなたと、ここに表示されているメンバーが {{address}} の新しい鍵を受け取ります。除外したい人がいる場合は、キャンセルして、先にその人のアクセス権を削除してください。",
   },
   found_us: {
     banner_message: "Aster Mail を最初に知ったきっかけは何ですか？質問は 1 つだけで、回答は任意です。",

@@ -13358,6 +13358,8 @@ export const pl = {
     access_unverified_tag: "Niezweryfikowana",
     unknown_member_access:
       "Osoba, która nie jest aktywnym członkiem Twojego planu rodzinnego, ma dostęp do tej skrzynki, więc jej klucze nie zostały odnowione. Skontaktuj się z pomocą techniczną Aster.",
+    renew_confirm_message:
+      "Ty i wymienione tu osoby otrzymacie nowe klucze do {{address}}. Aby kogoś pominąć, anuluj i najpierw usuń dostęp tej osoby.",
   },
   found_us: {
     banner_message: "Skąd po raz pierwszy dowiedziałeś się o Aster Mail? To jedno pytanie i nie musisz odpowiadać.",

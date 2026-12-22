@@ -259,6 +259,22 @@ export function plan_rotation_grantees(
   return planned;
 }
 
+export function same_grantees(
+  listed: RotationGrantee[],
+  confirmed: RotationGrantee[],
+): boolean {
+  return (
+    listed.length === confirmed.length &&
+    listed.every((grantee) =>
+      confirmed.some(
+        (other) =>
+          other.member_user_id === grantee.member_user_id &&
+          other.email === grantee.email,
+      ),
+    )
+  );
+}
+
 export async function seal_grant(
   payload: SharedMailboxGrantPayload,
   recipient_public_key: string,

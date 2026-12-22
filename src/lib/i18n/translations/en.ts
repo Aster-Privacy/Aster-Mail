@@ -12828,6 +12828,8 @@ export const en: Translations = {
     access_unverified_tag: "Not verified",
     unknown_member_access:
       "Someone who isn't an active member of your family plan has access to this mailbox, so its keys weren't renewed. Contact Aster support.",
+    renew_confirm_message:
+      "You and the people listed here get the new keys for {{address}}. To leave someone out, cancel and remove their access first.",
   },
   found_us: {
     banner_message: "How did you first hear about Aster Mail? It's one optional question.",

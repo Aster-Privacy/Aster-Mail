@@ -23,6 +23,7 @@ import { confirm_unconfirmed_keys } from "./key_trust_consent";
 import { owner_key_pinned_before_send } from "./send_queue_recipients";
 import {
   find_unconfirmed_contacts,
+  find_unsaved_contacts,
   is_first_contact,
 } from "./unconfirmed_recipient_keys";
 
@@ -35,14 +36,20 @@ export class MemberKeyUnconfirmedError extends Error {
   }
 }
 
-export async function confirm_member_keys(emails: string[]): Promise<boolean> {
-  const result = await confirm_unconfirmed_keys(
-    await find_unconfirmed_contacts(emails, ""),
-  );
+async function confirm_keys(emails: string[]): Promise<boolean> {
+  const result = await confirm_unconfirmed_keys(emails);
 
   if (result === "unavailable") throw new MemberKeyUnconfirmedError();
 
   return result === "trusted";
+}
+
+export async function confirm_member_keys(emails: string[]): Promise<boolean> {
+  return confirm_keys(await find_unconfirmed_contacts(emails, ""));
+}
+
+export async function confirm_renewal_keys(emails: string[]): Promise<boolean> {
+  return confirm_keys(await find_unsaved_contacts(emails));
 }
 
 export async function fetch_confirmed_member_key(
@@ -57,4 +64,15 @@ export async function fetch_confirmed_member_key(
   }
 
   return public_key;
+}
+
+export async function fetch_saved_member_key(
+  username: string,
+  email: string,
+): Promise<string> {
+  if (!(await owner_key_pinned_before_send(email))) {
+    throw new MemberKeyUnconfirmedError();
+  }
+
+  return fetch_member_public_key(username, email);
 }

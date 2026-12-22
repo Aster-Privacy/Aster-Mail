@@ -13103,6 +13103,8 @@ export const nl = {
     access_unverified_tag: "Niet geverifieerd",
     unknown_member_access:
       "Iemand die geen actief lid van je gezinsabonnement is, heeft toegang tot deze mailbox, dus de sleutels zijn niet vernieuwd. Neem contact op met Aster-support.",
+    renew_confirm_message:
+      "Jij en de personen in deze lijst krijgen de nieuwe sleutels voor {{address}}. Als je iemand wilt uitsluiten, annuleer je en verwijder je eerst de toegang van die persoon.",
   },
   found_us: {
     banner_message: "Hoe heb je voor het eerst van Aster Mail gehoord? Het is één vraag en die is optioneel.",

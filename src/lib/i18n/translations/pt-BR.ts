@@ -13172,6 +13172,8 @@ export const pt_br = {
     access_unverified_tag: "Não verificada",
     unknown_member_access:
       "Alguém que não é membro ativo do seu plano familiar tem acesso a esta caixa de correio, então as chaves não foram renovadas. Entre em contato com o suporte da Aster.",
+    renew_confirm_message:
+      "Você e as pessoas listadas aqui recebem as novas chaves de {{address}}. Para deixar alguém de fora, cancele e remova primeiro o acesso dessa pessoa.",
   },
   found_us: {
     banner_message: "Como você conheceu o Aster Mail? É só uma pergunta e é opcional.",
