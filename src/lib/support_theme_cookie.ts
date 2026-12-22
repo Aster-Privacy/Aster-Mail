@@ -18,7 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-const SHARED_DOMAINS = ["astermail.org", "astermail.me", "astermail.net"];
+const SHARED_DOMAINS = [
+  "aster.me",
+  "astermail.org",
+  "astermail.me",
+  "astermail.net",
+];
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 

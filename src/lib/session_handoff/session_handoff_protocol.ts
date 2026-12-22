@@ -20,12 +20,16 @@
 //
 export const MAIL_WEB_ORIGIN = "https://app.astermail.org";
 export const CALENDAR_WEB_ORIGIN = "https://calendar.astermail.org";
+export const NEW_MAIL_WEB_ORIGIN = "https://mail.aster.me";
+export const NEW_CALENDAR_WEB_ORIGIN = "https://calendar.aster.me";
 export const SESSION_BRIDGE_PATH = "/session_bridge.html";
 export const SESSION_HANDOFF_PROTOCOL = "aster-session-handoff-2";
 
 const SIBLING_ORIGINS: ReadonlyMap<string, string> = new Map([
   [MAIL_WEB_ORIGIN, CALENDAR_WEB_ORIGIN],
   [CALENDAR_WEB_ORIGIN, MAIL_WEB_ORIGIN],
+  [NEW_MAIL_WEB_ORIGIN, NEW_CALENDAR_WEB_ORIGIN],
+  [NEW_CALENDAR_WEB_ORIGIN, NEW_MAIL_WEB_ORIGIN],
 ]);
 
 const USER_ID_PATTERN =

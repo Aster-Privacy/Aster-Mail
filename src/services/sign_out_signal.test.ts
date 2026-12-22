@@ -121,6 +121,23 @@ describe("sign-out marker format", () => {
     );
   });
 
+  it("keeps the marker inside the site that set it", () => {
+    for (const host of ["mail.aster.me", "calendar.aster.me"]) {
+      const attributes = sign_out_cookie_attributes(host, "https:");
+
+      expect(attributes, host).toContain("Domain=.aster.me");
+      expect(attributes, host).not.toContain("astermail.org");
+    }
+    expect(sign_out_cookie_attributes("app.astermail.org", "https:")).toContain(
+      "Domain=.astermail.org",
+    );
+    for (const host of ["evilaster.me", "aster.me.evil.example"]) {
+      expect(sign_out_cookie_attributes(host, "https:"), host).not.toContain(
+        "Domain=",
+      );
+    }
+  });
+
   it("writes a short-lived marker that keeps other recent sign-outs", async () => {
     await announce_sign_out([ACCOUNT_A], 1_000_000);
     await announce_sign_out([ACCOUNT_B], 1_005_000);

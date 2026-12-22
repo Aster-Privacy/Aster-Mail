@@ -33,7 +33,7 @@ import domains_mark from "@/assets/nav_domains_mark.svg?inline";
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
 import mail_icon from "@/assets/app_icons/mail.png?inline";
 import { DatedCalendarImage } from "@/components/icons/dated_calendar_image";
-import { CALENDAR_WEB_ORIGIN } from "@/lib/session_handoff/session_handoff_protocol";
+import { calendar_web_origin } from "@/lib/site_hosts";
 import { open_external } from "@/utils/open_link";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
 import { sibling_app_launch_url } from "@/contexts/auth/sibling_session_handoff";
@@ -113,7 +113,7 @@ export function AppSwitcher() {
       label: t("common.app_name_calendar"),
       description: t("common.app_description_calendar"),
       icon: null,
-      href: CALENDAR_WEB_ORIGIN,
+      href: calendar_web_origin(),
     },
     {
       id: "domains",

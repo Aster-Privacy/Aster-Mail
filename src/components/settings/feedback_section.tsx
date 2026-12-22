@@ -45,13 +45,14 @@ import { AsterMarkIcon } from "@/components/common/aster_mark_icon";
 import { use_i18n } from "@/lib/i18n/context";
 import { open_external } from "@/utils/open_link";
 import { take_feedback_category } from "@/lib/feedback_preset";
+import { help_center_url, status_page_url } from "@/lib/site_hosts";
 
 const MAX_FEEDBACK_LENGTH = 2000;
 
 const SUPPORT_ADDRESS = "hello@astermail.org";
 const SECURITY_ADDRESS = "security@astermail.org";
-const HELP_CENTER_URL = "https://astermail.org/help";
-const STATUS_PAGE_URL = "https://status.astermail.org";
+const HELP_CENTER_URL = help_center_url();
+const STATUS_PAGE_URL = status_page_url();
 
 const FEEDBACK_CATEGORIES = [
   { value: "general", label_key: "settings.feedback_category_general" },

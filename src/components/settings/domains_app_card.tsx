@@ -43,8 +43,9 @@ import { DomainsWordmark } from "@/components/settings/aliases/domain_purchase_f
 import { use_i18n } from "@/lib/i18n/context";
 import { list_domains } from "@/services/api/domains";
 import { safe_session_get } from "@/lib/safe_storage";
+import { marketing_url } from "@/lib/site_hosts";
 
-const TERMS_URL = "https://astermail.org/terms";
+const TERMS_URL = marketing_url("/terms");
 const DOMAIN_PURCHASE_SESSION_KEY = "alias_domains_purchase_open";
 const DOMAIN_ROUTE_STATE_KEYS = [
   "domain_purchase_pushed",

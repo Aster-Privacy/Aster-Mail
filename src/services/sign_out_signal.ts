@@ -25,7 +25,7 @@ const HASH_PREFIX = "aster-sign-out:";
 const HASH_LENGTH = 16;
 const MAX_HASHES = 20;
 const MARKER_MAX_AGE_SECONDS = 120;
-const SHARED_COOKIE_DOMAIN = "astermail.org";
+const SHARED_COOKIE_DOMAINS: readonly string[] = ["astermail.org", "aster.me"];
 const POLL_INTERVAL_MS = 1000;
 const RETRY_DELAY_MS = 2000;
 const MAX_ATTEMPTS = 3;
@@ -90,11 +90,11 @@ export function sign_out_cookie_attributes(
   protocol: string,
 ): string {
   const parts = [`Max-Age=${MARKER_MAX_AGE_SECONDS}`, "Path=/", "SameSite=Lax"];
-  const is_shared_host =
-    hostname === SHARED_COOKIE_DOMAIN ||
-    hostname.endsWith(`.${SHARED_COOKIE_DOMAIN}`);
+  const shared_domain = SHARED_COOKIE_DOMAINS.find(
+    (domain) => hostname === domain || hostname.endsWith(`.${domain}`),
+  );
 
-  if (is_shared_host) parts.push(`Domain=.${SHARED_COOKIE_DOMAIN}`);
+  if (shared_domain) parts.push(`Domain=.${shared_domain}`);
   if (protocol === "https:") parts.push("Secure");
 
   return parts.join("; ");

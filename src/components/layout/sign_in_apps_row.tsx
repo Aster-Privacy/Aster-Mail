@@ -23,9 +23,10 @@ import { Tooltip } from "@aster/ui";
 import { use_i18n } from "@/lib/i18n/context";
 import mail_icon from "@/assets/app_icons/mail.png?inline";
 import { DatedCalendarImage } from "@/components/icons/dated_calendar_image";
+import { calendar_web_origin, mail_web_origin } from "@/lib/site_hosts";
 
-const MAIL_SIGN_IN_URL = "https://app.astermail.org/sign-in";
-const CALENDAR_SIGN_IN_URL = "https://calendar.astermail.org/sign-in";
+const MAIL_SIGN_IN_URL = `${mail_web_origin()}/sign-in`;
+const CALENDAR_SIGN_IN_URL = `${calendar_web_origin()}/sign-in`;
 
 interface SignInAppEntry {
   id: "mail" | "calendar";

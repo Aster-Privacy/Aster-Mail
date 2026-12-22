@@ -48,6 +48,7 @@ import {
   fetch_recovery_section_data,
   peek_recovery_section_data,
 } from "@/components/settings/security/recovery_section_cache";
+import { help_center_url } from "@/lib/site_hosts";
 
 const LOW_CODES_THRESHOLD = 3;
 
@@ -186,7 +187,7 @@ export function AccountRecoverySection({
               {t("settings.recovery_status_protected")}
               <InfoPopover
                 description={t("settings.recovery_status_protected_desc")}
-                learn_more_url="https://astermail.org/help"
+                learn_more_url={help_center_url()}
                 title={t("settings.recovery_status_protected")}
               />
             </span>

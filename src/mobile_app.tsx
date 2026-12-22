@@ -94,6 +94,7 @@ import { abandon_restored_compose } from "@/hooks/restored_compose_tickets";
 import { use_mobile_undo_restore } from "@/hooks/use_mobile_undo_restore";
 import { selected_alias_from_location } from "@/components/compose/selected_alias";
 import { PUBLIC_CANCEL_ENABLED } from "@/pages/public_cancel/enabled";
+import { marketing_url } from "@/lib/site_hosts";
 
 const MobileInbox = lazy_with_retry(
   () => import("@/pages/mobile/mobile_inbox"),
@@ -901,13 +902,11 @@ function MobileApp() {
                 path="/link-device"
               />
               <Route
-                element={<ExternalRedirect url="https://astermail.org/terms" />}
+                element={<ExternalRedirect url={marketing_url("/terms")} />}
                 path="/terms"
               />
               <Route
-                element={
-                  <ExternalRedirect url="https://astermail.org/privacy" />
-                }
+                element={<ExternalRedirect url={marketing_url("/privacy")} />}
                 path="/privacy"
               />
               <Route

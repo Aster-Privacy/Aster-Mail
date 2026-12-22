@@ -62,11 +62,12 @@ import { show_special_offer } from "@/stores/special_offer_store";
 import { use_special_offer_status } from "@/stores/special_offer_status";
 import { is_special_offer_pill_visible } from "@/lib/special_offer";
 import { special_offer_copy } from "@/lib/special_offer_copy";
+import { help_center_url, marketing_url } from "@/lib/site_hosts";
 
-const HELP_CENTER_URL = "https://astermail.org/help";
+const HELP_CENTER_URL = help_center_url();
 const SUPPORT_ADDRESS = "hello@astermail.org";
-const PRIVACY_URL = "https://astermail.org/privacy";
-const TERMS_URL = "https://astermail.org/terms";
+const PRIVACY_URL = marketing_url("/privacy");
+const TERMS_URL = marketing_url("/terms");
 
 interface TopBarProps {
   hide_search?: boolean;
