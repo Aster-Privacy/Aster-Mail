@@ -75,8 +75,19 @@ vi.mock("@/components/ui/profile_avatar", () => ({
 }));
 
 vi.mock("@/components/profile/sender_profile_trigger", () => ({
-  SenderProfileTrigger: ({ children }: { children: ReactNode }) => (
-    <>{children}</>
+  SenderProfileTrigger: ({
+    children,
+    sender_authenticated,
+  }: {
+    children: ReactNode;
+    sender_authenticated?: boolean;
+  }) => (
+    <span
+      data-authenticated={String(sender_authenticated)}
+      data-testid="sender-trigger"
+    >
+      {children}
+    </span>
   ),
 }));
 
@@ -149,15 +160,20 @@ afterEach(() => {
   clear_ratchet_verification_status();
 });
 
-function render_block(message: DecryptedThreadMessage): void {
+function render_block(
+  message: DecryptedThreadMessage,
+  is_expanded = true,
+  on_toggle: () => void = () => {},
+  is_single_message = true,
+): void {
   act(() => {
     root!.render(
       <ThreadMessageBlock
-        is_expanded
-        is_single_message
+        is_expanded={is_expanded}
         is_own_message={message.item_type === "sent"}
+        is_single_message={is_single_message}
         message={message}
-        on_toggle={() => {}}
+        on_toggle={on_toggle}
       />,
     );
   });
@@ -175,7 +191,59 @@ function notice(): HTMLElement | null {
   );
 }
 
+function trigger_states(): (string | undefined)[] {
+  return Array.from(
+    container!.querySelectorAll<HTMLElement>('[data-testid="sender-trigger"]'),
+  ).map((node) => node.dataset.authenticated);
+}
+
 describe("ThreadMessageBlock sender identity notice", () => {
+  it("shows the key mismatch mark on a collapsed message", () => {
+    render_block(
+      { ...base_message, sender_identity: "mismatch" },
+      false,
+      vi.fn(),
+      false,
+    );
+    expect(mark()?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_mismatch",
+    );
+  });
+
+  it("shows the mark on a collapsed message without expanding it", () => {
+    const on_toggle = vi.fn();
+
+    render_block(base_message, false, on_toggle);
+    expect(mark()).toBe(null);
+
+    render_block(
+      { ...base_message, sender_identity: "unverified" },
+      false,
+      on_toggle,
+    );
+    expect(mark()?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_unverified",
+    );
+
+    act(() => mark()!.click());
+    expect(on_toggle).not.toHaveBeenCalled();
+  });
+
+  it("passes the official state to the profile only while marks are shown", () => {
+    const official: DecryptedThreadMessage = {
+      ...base_message,
+      sender_name: "Support",
+      sender_email: "support@astermail.org",
+      sender_verification: "verified",
+    };
+
+    render_block(official);
+    expect(trigger_states()).toEqual(["true", "true"]);
+
+    render_block({ ...official, sender_name: "Help (robin@example.com)" });
+    expect(trigger_states()).toEqual(["false", "false"]);
+  });
+
   it("shows the notice for a message the client recorded as unverified", () => {
     render_block(base_message);
     expect(notice()).toBe(null);

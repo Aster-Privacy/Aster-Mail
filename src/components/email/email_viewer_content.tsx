@@ -158,17 +158,24 @@ export function EmailViewerContent({
     };
   }, [auth?.current_account_id]);
 
-  const [password_unlocked_body, set_password_unlocked_body] = useState<
-    string | null
-  >(null);
+  const [password_unlock, set_password_unlock] = useState<{
+    id: string;
+    body: string;
+    text: string;
+  } | null>(null);
+  const email_body = email.body ?? "";
+  const password_unlocked_body =
+    password_unlock?.id === email.id && password_unlock.body === email_body
+      ? password_unlock.text
+      : null;
+  const set_password_unlocked_body = (text: string) =>
+    set_password_unlock({ id: email.id, body: email_body, text });
   const password_protected =
-    is_password_protected_body(email.body ?? "") &&
-    password_unlocked_body === null;
+    is_password_protected_body(email_body) && password_unlocked_body === null;
 
   useEffect(() => {
     set_force_load_content(false);
     set_banner_dismissed(false);
-    set_password_unlocked_body(null);
   }, [email.id]);
 
   const preloaded_sanitized = use_latched_by_id(

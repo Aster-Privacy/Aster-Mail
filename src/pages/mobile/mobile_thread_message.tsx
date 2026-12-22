@@ -226,15 +226,19 @@ function MobileThreadMessageContent({
     };
   }, [auth?.current_account_id]);
 
-  const [password_unlocked_body, set_password_unlocked_body] = useState<
-    string | null
-  >(null);
+  const [password_unlock, set_password_unlock] = useState<{
+    id: string;
+    body: string;
+    text: string;
+  } | null>(null);
+  const password_unlocked_body =
+    password_unlock?.id === message.id && password_unlock.body === message.body
+      ? password_unlock.text
+      : null;
+  const set_password_unlocked_body = (text: string) =>
+    set_password_unlock({ id: message.id, body: message.body, text });
   const password_protected =
     is_password_protected_body(message.body) && password_unlocked_body === null;
-
-  useEffect(() => {
-    set_password_unlocked_body(null);
-  }, [message.id]);
 
   const clean_body = useMemo(() => {
     if (password_unlocked_body !== null) {
@@ -664,14 +668,17 @@ function MobileThreadMessageContent({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span
-                className={`flex-1 truncate text-[14px] ${
-                  message.is_read
-                    ? "text-[var(--text-secondary)]"
-                    : "font-semibold text-[var(--text-primary)]"
-                }`}
-              >
-                {show_sender_name}
+              <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                <span
+                  className={`truncate text-[14px] ${
+                    message.is_read
+                      ? "text-[var(--text-secondary)]"
+                      : "font-semibold text-[var(--text-primary)]"
+                  }`}
+                >
+                  {show_sender_name}
+                </span>
+                <SenderIdentityMark show_mismatch message={message} />
               </span>
               <span className="shrink-0 text-[11px] tabular-nums text-[var(--text-muted)]">
                 {format_safe_date(message.timestamp, format_detail)}

@@ -34,6 +34,7 @@ import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { MessageDetailsModal } from "@/components/email/message_details_modal";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
+import { SenderIdentityMark } from "@/components/email/banners/sender_identity_notice";
 import { MessageHeaderDate } from "@/components/email/message_header_date";
 
 export function render_collapsed_thread_message(
@@ -103,6 +104,7 @@ export function render_collapsed_thread_message(
           >
             {name}
           </span>
+          <SenderIdentityMark show_mismatch message={message} />
           {is_ghost_sender && (
             <Tooltip tip={t("common.ghost_mode_tooltip")}>
               <EmailTag
