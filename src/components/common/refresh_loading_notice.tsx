@@ -20,9 +20,9 @@
 //
 import { useSyncExternalStore } from "react";
 
-import { LoadingPill } from "@/components/common/page_loading_notice";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
-import { use_loading_slot } from "@/hooks/use_loading_slot";
+import { use_i18n } from "@/lib/i18n/context";
+import { use_loading_toast } from "@/lib/loading_toast_store";
 import {
   is_refreshing_mail,
   subscribe_refreshing,
@@ -36,10 +36,18 @@ export function RefreshLoadingNotice() {
     is_refreshing_mail,
     () => false,
   );
-  const visible = use_loading_slot(
-    use_delayed_flag(refreshing, 0, REFRESH_NOTICE_MIN_VISIBLE_MS),
-    true,
+  const { t } = use_i18n();
+  const due = use_delayed_flag(refreshing, 0, REFRESH_NOTICE_MIN_VISIBLE_MS);
+
+  use_loading_toast(
+    due
+      ? {
+          due,
+          priority: true,
+          content: { kind: "page", label: t("common.loading"), spinner: true },
+        }
+      : null,
   );
 
-  return <LoadingPill show={visible} />;
+  return null;
 }

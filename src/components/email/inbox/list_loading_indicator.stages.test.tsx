@@ -31,6 +31,8 @@ vi.mock("@/provider", () => ({ use_should_reduce_motion: () => false }));
 
 const { ListLoadingIndicator } =
   await import("@/components/email/inbox/list_loading_indicator");
+const { LoadingToastHost, LOADING_TOAST_LINGER_MS } =
+  await import("@/components/common/loading_toast_host");
 const { LIST_LOADING_INDICATOR_DELAY_MS, LIST_LOADING_SLOW_MS } =
   await import("@/components/email/inbox/use_list_load_stage");
 
@@ -56,7 +58,9 @@ const on_reload = vi.fn();
 function render(scenario: Scenario): void {
   act(() => {
     root.render(
-      <ListLoadingIndicator
+      <>
+        <LoadingToastHost />
+        <ListLoadingIndicator
         failed={scenario.failed ?? false}
         is_online={scenario.is_online ?? true}
         on_go_back={scenario.on_go_back ?? null}
@@ -65,7 +69,8 @@ function render(scenario: Scenario): void {
         pending={scenario.pending}
         quiet_loading={scenario.quiet_loading}
         scope_key={scenario.scope_key ?? "sent"}
-      />,
+        />
+      </>,
     );
   });
 }
@@ -78,9 +83,9 @@ function advance(ms: number): void {
 
 function stage(): string | null {
   return (
-    host
+    document
       .querySelector("[data-list-loading-indicator]")
-      ?.getAttribute("data-list-loading-indicator") ?? null
+      ?.getAttribute("data-list-loading-indicator") ?? "hidden"
   );
 }
 
@@ -89,7 +94,7 @@ function status_text(): string {
 }
 
 function spinner(): Element | null {
-  return host.querySelector("[data-list-loading-spinner]");
+  return document.querySelector("[data-list-loading-spinner]");
 }
 
 function alert_text(): string {
@@ -98,7 +103,7 @@ function alert_text(): string {
 
 function button(label: string): HTMLButtonElement | null {
   return (
-    Array.from(host.querySelectorAll("button")).find(
+    Array.from(document.querySelectorAll("button")).find(
       (node) => node.textContent === label,
     ) ?? null
   );
@@ -161,7 +166,7 @@ describe("ListLoadingIndicator spinner", () => {
     render({ pending: true });
     advance(LIST_LOADING_INDICATOR_DELAY_MS);
 
-    const pill = host.querySelector("[data-list-loading-indicator]")!;
+    const pill = document.querySelector("[data-list-loading-indicator]")!;
 
     expect(spinner()).not.toBeNull();
     expect(spinner()!.tagName.toLowerCase()).toBe("svg");
@@ -210,7 +215,7 @@ describe("ListLoadingIndicator stages", () => {
     render({ pending: false });
     advance(LIST_LOADING_SLOW_MS * 2);
     expect(stage()).toBe("hidden");
-    expect(host.querySelectorAll("button")).toHaveLength(0);
+    expect(document.querySelectorAll("button")).toHaveLength(0);
   });
 
   it("shows the plain indicator after the delay and hides it on resolve", () => {
@@ -218,11 +223,12 @@ describe("ListLoadingIndicator stages", () => {
     advance(LIST_LOADING_INDICATOR_DELAY_MS);
     expect(stage()).toBe("loading");
     expect(status_text()).toBe("mail.list_loading");
-    expect(host.querySelectorAll("button")).toHaveLength(0);
+    expect(document.querySelectorAll("button")).toHaveLength(0);
 
     render({ pending: false });
-    expect(stage()).toBe("hidden");
     expect(status_text()).toBe("");
+    advance(LOADING_TOAST_LINGER_MS);
+    expect(stage()).toBe("hidden");
   });
 
   it("offers actions once the load is slow", () => {
@@ -295,6 +301,7 @@ describe("ListLoadingIndicator stages", () => {
     expect(stage()).toBe("loading");
 
     render({ pending: false, is_online: true });
+    advance(LOADING_TOAST_LINGER_MS);
     expect(stage()).toBe("hidden");
   });
 
@@ -328,7 +335,7 @@ describe("ListLoadingIndicator stages", () => {
   it("never takes pointer events outside its actions", () => {
     render({ pending: true });
     advance(LIST_LOADING_INDICATOR_DELAY_MS);
-    const chip = host.querySelector("[data-list-loading-indicator]")!;
+    const chip = document.querySelector("[data-list-loading-indicator]")!;
 
     expect(chip.parentElement!.className).toContain("pointer-events-none");
     expect(chip.className).not.toContain("pointer-events-auto");
@@ -340,13 +347,8 @@ describe("ListLoadingIndicator on a first load", () => {
     render({ pending: true, quiet_loading: true });
     advance(LIST_LOADING_INDICATOR_DELAY_MS + 50);
 
-    const chip = host.querySelector<HTMLElement>(
-      "[data-list-loading-indicator]",
-    )!;
-
     expect(stage()).toBe("hidden");
-    expect(chip.getAttribute("data-state")).toBe("closed");
-    expect(chip.parentElement!.style.display).toBe("none");
+    expect(document.querySelector(".app_loading_toast")).toBeNull();
     expect(status_text()).toBe("");
   });
 

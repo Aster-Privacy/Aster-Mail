@@ -18,16 +18,17 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { use_exit_presence } from "@/hooks/use_exit_presence";
-import { use_loading_slot } from "@/hooks/use_loading_slot";
-import { useCallback, useRef, useState } from "react";
-import { Button, Spinner } from "@aster/ui";
+import { useCallback, useState } from "react";
 
 import {
   use_list_load_stage,
   type ListLoadStage,
 } from "@/components/email/inbox/use_list_load_stage";
 import { use_i18n } from "@/lib/i18n/context";
+import {
+  use_loading_toast,
+  type LoadingToastAction,
+} from "@/lib/loading_toast_store";
 
 interface ListLoadingIndicatorProps {
   pending: boolean;
@@ -64,78 +65,68 @@ export function ListLoadingIndicator({
   });
   const stage: ListLoadStage =
     quiet_loading && load_stage === "loading" ? "hidden" : load_stage;
-  const last_stage_ref = useRef<ListLoadStage>("loading");
-
-  if (stage !== "hidden") last_stage_ref.current = stage;
-  const visible = use_loading_slot(stage !== "hidden", true);
-  const mounted = use_exit_presence(visible);
-  const shown_stage = last_stage_ref.current;
   const labels: Record<Exclude<ListLoadStage, "hidden">, string> = {
     loading: t("mail.list_loading"),
     slow: t("common.loading_stuck"),
     offline: t("mail.list_offline_waiting"),
     error: t("mail.list_load_failed_title"),
   };
-  const label = labels[shown_stage === "hidden" ? "loading" : shown_stage];
-  const has_actions = visible && stage !== "loading";
-  const has_spinner = shown_stage === "loading" || shown_stage === "slow";
+  const label = labels[stage === "hidden" ? "loading" : stage];
   const handle_retry = useCallback(() => {
     set_attempt((count) => count + 1);
     on_retry();
   }, [on_retry]);
+  const actions: LoadingToastAction[] = [];
+
+  if (stage !== "hidden" && stage !== "loading") {
+    if (stage !== "offline") {
+      actions.push({
+        id: "retry",
+        label: t("common.try_again_action"),
+        run: handle_retry,
+      });
+    }
+    if (on_go_back) {
+      actions.push({ id: "back", label: t("common.go_back"), run: on_go_back });
+    }
+    if (stage === "error") {
+      actions.push({
+        id: "reload",
+        label: t("common.reload_page"),
+        run: on_reload,
+      });
+    }
+  }
+
+  use_loading_toast(
+    stage !== "hidden" || pending
+      ? {
+          due: stage !== "hidden",
+          priority: true,
+          content: {
+            kind: "list",
+            label,
+            spinner: stage === "hidden" || stage === "loading" || stage === "slow",
+            stage,
+            actions: actions.length ? actions : undefined,
+          },
+        }
+      : null,
+  );
 
   return (
-    <div
-      data-mail-loading={visible ? "list" : undefined}
-      style={{ display: mounted ? "flex" : "none" }}
-      className="pointer-events-none fixed inset-x-0 top-3 z-[100] justify-center px-3"
-    >
+    <>
       <span
         aria-atomic="true"
         aria-live="polite"
         className="sr-only"
         role="status"
       >
-        {visible && stage !== "error" ? label : ""}
+        {stage !== "hidden" && stage !== "error" ? label : ""}
       </span>
       <span className="sr-only" role="alert">
         {stage === "error" ? label : ""}
       </span>
-      <div
-        className={`app_loading_toast ${
-          has_actions ? "pointer-events-auto" : ""
-        }`}
-        data-list-loading-indicator={visible ? stage : "hidden"}
-        data-state={visible ? "open" : "closed"}
-      >
-        {visible && has_spinner && (
-          <Spinner
-            className="shrink-0"
-            data-list-loading-spinner=""
-            size="md"
-          />
-        )}
-        <span aria-hidden="true">{label}</span>
-        {has_actions && (
-          <span className="flex items-center gap-1">
-            {stage !== "offline" && (
-              <Button size="sm" variant="outline" onClick={handle_retry}>
-                {t("common.try_again_action")}
-              </Button>
-            )}
-            {on_go_back && (
-              <Button size="sm" variant="outline" onClick={on_go_back}>
-                {t("common.go_back")}
-              </Button>
-            )}
-            {stage === "error" && (
-              <Button size="sm" variant="outline" onClick={on_reload}>
-                {t("common.reload_page")}
-              </Button>
-            )}
-          </span>
-        )}
-      </div>
-    </div>
+    </>
   );
 }

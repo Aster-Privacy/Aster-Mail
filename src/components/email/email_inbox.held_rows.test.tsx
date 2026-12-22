@@ -303,6 +303,9 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
   };
 });
 
+const { LoadingToastHost } = await import(
+  "@/components/common/loading_toast_host"
+);
 const { EmailInbox } = await import("@/components/email/email_inbox");
 
 let root: Root;
@@ -311,12 +314,15 @@ let host: HTMLDivElement;
 function render_inbox(open_email_id: string | null = null): void {
   act(() => {
     root.render(
-      <EmailInbox
-        active_email_id={open_email_id}
-        current_view="inbox"
-        on_settings_click={() => {}}
-        split_email_id={open_email_id}
-      />,
+      <>
+        <LoadingToastHost />
+        <EmailInbox
+          active_email_id={open_email_id}
+          current_view="inbox"
+          on_settings_click={() => {}}
+          split_email_id={open_email_id}
+        />
+      </>,
     );
   });
 }
@@ -458,7 +464,7 @@ describe("EmailInbox while a view loads", () => {
 
       expect(host.querySelector('[data-testid="loading-state"]')).toBeNull();
       expect(
-        host
+        document
           .querySelector("[data-list-loading-indicator]")
           ?.getAttribute("data-list-loading-indicator"),
       ).toBe("loading");
@@ -480,7 +486,7 @@ describe("EmailInbox while a view loads", () => {
 
       expect(host.querySelector('[data-testid="loading-state"]')).toBeNull();
       expect(
-        host
+        document
           .querySelector("[data-list-loading-indicator]")
           ?.getAttribute("data-list-loading-indicator"),
       ).toBe("loading");
@@ -512,7 +518,7 @@ describe("EmailInbox while a view loads", () => {
     expect(list().getAttribute("data-view")).toBe("sent");
     expect(host.querySelector('[data-testid="empty-state"]')).toBeNull();
     expect(
-      host
+      document
         .querySelector("[data-list-loading-indicator]")
         ?.getAttribute("data-list-loading-indicator"),
     ).toBe("error");
