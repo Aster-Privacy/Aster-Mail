@@ -21,13 +21,23 @@
 import type { Attachment } from "@/components/compose/compose_shared";
 import type { AttachmentMeta } from "@/services/crypto/attachment_crypto";
 
+import { ignore_error } from "@/lib/ignore_error";
 import { strip_angle_edges } from "@/lib/address_scans";
 import { list_attachments } from "@/services/api/attachments";
 import {
   decrypt_attachment_meta,
   decrypt_attachment_data,
 } from "@/services/crypto/attachment_crypto";
-import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
+import {
+  has_envelope_attachment_keys,
+  has_sealed_attachment_manifest,
+  is_opened_without_attachment_list,
+  listed_attachment_rows,
+} from "@/services/crypto/inbound_attachment_keys";
+import {
+  is_unkeyed_nonce,
+  read_keyed_row_meta,
+} from "@/services/crypto/imported_attachment";
 import { array_to_base64 } from "@/services/crypto/envelope";
 import {
   extract_cid_references,
@@ -182,6 +192,32 @@ function carry_decrypted_parts(
   return carried;
 }
 
+async function open_imported_source(
+  mail_item_id: string,
+  rows: { data_nonce: string; encrypted_meta: string; meta_nonce: string }[],
+): Promise<void> {
+  if (
+    is_opened_without_attachment_list(mail_item_id) ||
+    has_sealed_attachment_manifest(mail_item_id) ||
+    !rows.some(
+      (row) =>
+        is_unkeyed_nonce(row.data_nonce) ||
+        (!has_envelope_attachment_keys(mail_item_id) &&
+          read_keyed_row_meta(row.encrypted_meta, row.meta_nonce) !== null),
+    )
+  ) {
+    return;
+  }
+
+  try {
+    const { open_stored_message } = await import("./forward_as_attachment");
+
+    await open_stored_message(mail_item_id);
+  } catch (caught) {
+    ignore_error("services/forward_attachments:open_source", caught);
+  }
+}
+
 export async function load_forward_attachments(
   mail_item_id: string,
   options: LoadForwardAttachmentsOptions = {},
@@ -214,6 +250,10 @@ export async function load_forward_attachments(
     on_dropped?.(1, "unavailable");
 
     return [];
+  }
+
+  if (response.data?.attachments) {
+    await open_imported_source(mail_item_id, response.data.attachments);
   }
 
   const items = response.data?.attachments

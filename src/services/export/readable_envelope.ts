@@ -22,6 +22,7 @@ import type { MailOrigin } from "@/services/crypto/internal_sender_authenticatio
 import type { DecryptedEnvelope } from "@/types/email";
 
 import { is_html_content } from "@/lib/html_text";
+import { settle_sealed_fields } from "@/services/crypto/sealed_message_fields";
 import { process_envelope_body } from "@/components/email/shared/build_email_from_envelope";
 import {
   ASTER_SUBJECT_BUNDLE_MARKER,
@@ -78,7 +79,16 @@ export async function readable_export_envelope(
   created_at?: string,
   origin?: MailOrigin,
 ): Promise<DecryptedEnvelope | null> {
-  if (!needs_inner_decryption(envelope)) return envelope;
+  if (!needs_inner_decryption(envelope)) {
+    settle_sealed_fields(
+      envelope,
+      { subject: null, body: envelope.body_text ?? envelope.text_body ?? "" },
+      false,
+      message_id,
+    );
+
+    return envelope;
+  }
 
   const our_email = await resolve_our_email();
 

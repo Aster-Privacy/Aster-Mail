@@ -957,7 +957,7 @@ export const ASTER_SUBJECT_BUNDLE_PREFIX =
 export interface SubjectBundle {
   subject: string | null;
   body: string;
-  attachment_manifest?: unknown[];
+  attachment_manifest?: unknown[] | null;
   details?: SealedMessageDetails;
 }
 
@@ -1077,7 +1077,7 @@ function scan_bundle_payload(payload: string): SubjectBundle | null {
 
   if (body === null) return null;
 
-  return { subject, body };
+  return { subject, body, attachment_manifest: null };
 }
 
 const MAX_SUBJECT_BUNDLE_DEPTH = 8;
@@ -1118,6 +1118,8 @@ function unwrap_subject_bundle_layer(text: string): SubjectBundle | null {
           ? { attachment_manifest: [] }
           : Array.isArray(parsed.attachment_manifest) && parsed.attachment_manifest.length > 0
           ? { attachment_manifest: parsed.attachment_manifest }
+          : "attachment_manifest" in parsed || "attachment_count" in parsed
+          ? { attachment_manifest: null }
           : {}),
         ...(details ? { details } : {}),
       };
@@ -1135,7 +1137,7 @@ export function extract_subject_bundle(decrypted: string): SubjectBundle {
   let subject: string | null = null;
   let body = decrypted;
   let unwrapped = false;
-  let attachment_manifest: unknown[] | undefined;
+  let attachment_manifest: SubjectBundle["attachment_manifest"];
   let details: SealedMessageDetails | undefined;
 
   for (let depth = 0; depth < MAX_SUBJECT_BUNDLE_DEPTH; depth += 1) {
@@ -1156,7 +1158,7 @@ export function extract_subject_bundle(decrypted: string): SubjectBundle {
   return {
     subject: subject ?? "",
     body,
-    ...(attachment_manifest ? { attachment_manifest } : {}),
+    ...(attachment_manifest !== undefined ? { attachment_manifest } : {}),
     ...(details ? { details } : {}),
   };
 }
