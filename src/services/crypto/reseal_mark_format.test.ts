@@ -20,6 +20,12 @@
 //
 import { describe, it, expect, vi } from "vitest";
 
+const readiness = vi.hoisted(() => ({ fields: false }));
+
+vi.mock("@/services/api/stored_key_readiness", () => ({
+  get_stored_field_readiness: async () => readiness.fields,
+}));
+
 import { carries_reseal_mark, derive_reseal_mark_key, open_resealed_or_legacy, reseal_params, register_reseal_mark, reseal_write, encrypt_resealed_field } from "./reseal_mark";
 
 function key(seed: number): Uint8Array {
@@ -55,6 +61,23 @@ describe("reseal mark format", () => {
       }
     } finally {
       vi.unstubAllEnvs();
+    }
+  });
+
+  it("writes the current format once every client on the account reads it", async () => {
+    const raw = key(46);
+    const aes = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+    const plaintext = new TextEncoder().encode("work");
+
+    await register_reseal_mark(aes, raw);
+    expect((await reseal_write(aes, plaintext)).params.additionalData).toBeUndefined();
+    readiness.fields = true;
+    try {
+      const next = await reseal_write(aes, plaintext);
+
+      expect(next.params.additionalData).toEqual(new TextEncoder().encode("aster-resealed-field-v2:ASTERR02"));
+    } finally {
+      readiness.fields = false;
     }
   });
 

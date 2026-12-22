@@ -21,6 +21,8 @@
 import { HASH_ALG } from "./constants";
 import { zero_uint8_array } from "./secure_memory";
 
+import { get_stored_field_readiness } from "@/services/api/stored_key_readiness";
+
 export const RESEAL_MARK_INFO = "astermail-reseal-mark-v1";
 
 const NONCE_LENGTH = 12;
@@ -151,7 +153,11 @@ export async function reseal_write(
   plaintext: Uint8Array,
   marked = true,
 ): Promise<{ nonce: Uint8Array; params: AesGcmParams }> {
-  if (!marked || import.meta.env.VITE_RESEAL_FIELD_V2 === "true") {
+  if (
+    !marked ||
+    import.meta.env.VITE_RESEAL_FIELD_V2 === "true" ||
+    (await get_stored_field_readiness())
+  ) {
     const nonce = crypto.getRandomValues(new Uint8Array(NONCE_LENGTH));
 
     return { nonce, params: reseal_params(nonce, marked) };

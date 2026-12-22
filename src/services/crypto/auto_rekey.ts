@@ -31,6 +31,7 @@ import { HASH_ALG } from "@/services/crypto/constants";
 import { list_aliases } from "@/services/api/aliases";
 import { list_contacts } from "@/services/api/contacts";
 import { rekey_user_data } from "@/services/api/auth";
+import { get_stored_field_readiness } from "@/services/api/stored_key_readiness";
 
 let rekey_attempted = false;
 
@@ -115,7 +116,7 @@ async function derive_hmac_key(
 }
 
 export async function auto_rekey_if_needed(): Promise<boolean> {
-  if (rekey_attempted || import.meta.env.VITE_BOUND_ACCOUNT_REKEY !== "true") return false;
+  if (rekey_attempted) return false;
 
   const owner = get_vault_owner_id();
 
@@ -124,6 +125,16 @@ export async function auto_rekey_if_needed(): Promise<boolean> {
   const vault = get_vault_from_memory();
   const still_current = () =>
     get_vault_owner_id() === owner && get_vault_from_memory() === vault;
+
+  if (
+    import.meta.env.VITE_BOUND_ACCOUNT_REKEY !== "true" &&
+    !(await get_stored_field_readiness())
+  ) {
+    return false;
+  }
+
+  if (rekey_attempted || !still_current()) return false;
+
   const new_raw = await load_storage_write_key_bytes();
 
   const old_keks = without_retired_keks(vault?.legacy_keks).filter(
