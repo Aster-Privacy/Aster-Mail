@@ -661,43 +661,46 @@ export async function perform_x3dh_sender(
 
   const ephemeral = await generate_ephemeral_keypair();
 
+  const pq_target = select_pq_encapsulation_target(
+    recipient_bundle,
+    account_bound,
+  );
   const [dh1, dh2, dh3] = await Promise.all([
     compute_agreement_bits(own_ik_private, spk_public),
     compute_agreement_bits(ephemeral.secret_key, ik_public),
     compute_agreement_bits(ephemeral.secret_key, spk_public),
   ]);
 
-  const pq_target = select_pq_encapsulation_target(
-    recipient_bundle,
-    account_bound,
-  );
-
   let dh4: Uint8Array | null = null;
-
-  if (one_time_target && one_time_public) {
-    try {
-      dh4 = await compute_agreement_bits(ephemeral.secret_key, one_time_public);
-    } catch {
-      one_time_target = null;
-      dh4 = null;
-    }
-  }
-
-  const version = account_bound
-    ? X3DH_VERSION_ACCOUNT_BOUND
-    : one_time_target && dh4
-      ? X3DH_VERSION_ONE_TIME_BOUND
-      : binding_enabled
-        ? negotiate_x3dh_version(
-            recipient_bundle.x3dh_max_version,
-            remembered_x3dh_version,
-          )
-        : X3DH_VERSION_LEGACY;
-
-  const encap = pq_target ? ml_kem768.encapsulate(pq_target.public_key) : null;
+  let encap: ReturnType<typeof ml_kem768.encapsulate> | null = null;
+  let version: number;
   let derived: HandshakeSecret;
 
   try {
+    if (one_time_target && one_time_public) {
+      try {
+        dh4 = await compute_agreement_bits(
+          ephemeral.secret_key,
+          one_time_public,
+        );
+      } catch {
+        one_time_target = null;
+      }
+    }
+
+    version = account_bound
+      ? X3DH_VERSION_ACCOUNT_BOUND
+      : one_time_target && dh4
+        ? X3DH_VERSION_ONE_TIME_BOUND
+        : binding_enabled
+          ? negotiate_x3dh_version(
+              recipient_bundle.x3dh_max_version,
+              remembered_x3dh_version,
+            )
+          : X3DH_VERSION_LEGACY;
+
+    if (pq_target) encap = ml_kem768.encapsulate(pq_target.public_key);
+
     derived = await derive_handshake_secret(
       version,
       pq_target ? pq_target.mode : "none",
@@ -844,14 +847,15 @@ export async function receive_handshake(
     compute_agreement_bits(signed_prekey_private, sender_ek),
   ]);
 
-  const dh4 = one_time_private
-    ? await compute_agreement_bits(one_time_private, sender_ek)
-    : null;
   const from_identity = pq_input?.pq_key_id === PQ_IDENTITY_KEY_ID;
+  let dh4: Uint8Array | null = null;
   let pq_ss: Uint8Array | null = null;
   let pq_public: Uint8Array | null = null;
 
   try {
+    if (one_time_private) {
+      dh4 = await compute_agreement_bits(one_time_private, sender_ek);
+    }
     if (pq_input) {
       if (
         !from_identity &&

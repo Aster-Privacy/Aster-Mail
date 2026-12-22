@@ -62,6 +62,7 @@ interface CachedPlaintext {
   sender?: string;
   conversation_id?: string;
   delivery?: string;
+  position?: string;
   downgraded?: boolean;
   account_unbound?: boolean;
   sent_at?: number;
@@ -117,6 +118,7 @@ export interface PlaintextBinding {
   sender: string;
   conversation_id: string;
   delivery?: string;
+  position?: string;
 }
 
 function normalize_binding(binding: PlaintextBinding): PlaintextBinding {
@@ -222,6 +224,7 @@ function claimed_entry(
 
   delete claimed.sender_identity_key;
   delete claimed.delivery;
+  delete claimed.position;
 
   return claimed;
 }
@@ -262,6 +265,7 @@ function build_entry(
   sender_identity_key: string | undefined,
   opening: CachedOpening = {},
   delivery?: string,
+  position?: string,
 ): CachedPlaintext {
   const bound = binding ? normalize_binding(binding) : null;
 
@@ -275,6 +279,7 @@ function build_entry(
     ...opening_fields(opening),
     ...(sender_identity_key && !unauthenticated ? { sender_identity_key } : {}),
     ...(delivery && !unauthenticated ? { delivery } : {}),
+    ...(position && !unauthenticated ? { position } : {}),
     ...(bound
       ? {
           sender: bound.sender,
@@ -517,6 +522,22 @@ export async function get_cached_ratchet_delivery(
   }
 }
 
+export async function get_cached_ratchet_position(
+  message_id: string,
+  binding?: PlaintextBinding,
+): Promise<string | null> {
+  if (!message_id) return null;
+  try {
+    const found = await read_entry(message_id);
+
+    if (!found || is_unusable_entry(found.entry, binding)) return null;
+
+    return found.entry.position ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function next_written_entry(
   existing: CachedPlaintext | null,
   plaintext: string,
@@ -566,6 +587,7 @@ function next_written_entry(
     sender_identity_key ?? heir?.sender_identity_key,
     kept,
     binding?.delivery ?? heir?.delivery,
+    binding?.position ?? heir?.position,
   );
 
   if (!is_unverified_entry(entry)) return entry;

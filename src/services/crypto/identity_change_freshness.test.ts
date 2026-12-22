@@ -85,6 +85,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  is_vault_owned_by: () => true,
   on_vault_cleared: () => () => undefined,
   get_vault_from_memory: () =>
     h.vault && {
@@ -565,5 +566,29 @@ describe("identity change freshness", () => {
     );
 
     expect((await pin_now()).signed_at).toBe(signed_at);
+  });
+
+  it("refuses an open session whose key is not the one the user trusts", async () => {
+    const k2 = alice_k2.ratchet_identity_public!;
+    const e1 = await make_owner_signed_entry(
+      alice_k1,
+      owner_private,
+      new Date(t0 - 2 * DAY),
+    );
+
+    serve_account(ALIAS, alice_k1);
+    serve(e1);
+    expect((await send_outcome(bob_vault, "first")).sent).toBe(true);
+    expect((await send_outcome(bob_vault, "second")).sent).toBe(true);
+
+    await trust_recipient_keys(ALIAS, k2, owner_public, null, false, true);
+    vi.setSystemTime(t0 + DAY);
+    serve(e1);
+
+    const outcome = await send_outcome(bob_vault, "third");
+
+    expect(outcome.sent).toBe(false);
+    expect(outcome.error).toBeInstanceOf(RecipientKeyUntrustedError);
+    expect((await pin_now()).fingerprint).toBe(await fp(k2));
   });
 });

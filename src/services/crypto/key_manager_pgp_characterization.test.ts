@@ -169,6 +169,49 @@ describe("verify_prekey_signature", () => {
     ).toBe(false);
   });
 
+  it("rejects a signature of a type that does not cover the text", async () => {
+    const signing_key = await openpgp.decryptKey({
+      privateKey: await openpgp.readPrivateKey({
+        armoredKey: fx.identity_secret,
+      }),
+      passphrase: password,
+    });
+    const packet = Object.assign(new openpgp.SignaturePacket(), {
+      signatureType: openpgp.enums.signature.standalone,
+      publicKeyAlgorithm: signing_key.keyPacket.algorithm,
+      hashAlgorithm: openpgp.enums.hash.sha512,
+    });
+
+    await (
+      packet as unknown as {
+        sign: (
+          key: unknown,
+          data: unknown,
+          date: Date,
+          detached: boolean,
+          config: unknown,
+        ) => Promise<void>;
+      }
+    ).sign(signing_key.keyPacket, {}, new Date(), true, openpgp.config);
+
+    const packets = new openpgp.PacketList<openpgp.SignaturePacket>();
+
+    packets.push(packet);
+
+    const message = new openpgp.CleartextMessage(
+      fx.prekey_public,
+      new openpgp.Signature(packets),
+    );
+
+    expect(
+      await verify_prekey_signature(
+        fx.prekey_public,
+        message.armor(),
+        fx.identity_public,
+      ),
+    ).toBe(false);
+  });
+
   it("rejects a signature checked against an unrelated identity key", async () => {
     const other = await generate_identity_keypair(
       "Other",

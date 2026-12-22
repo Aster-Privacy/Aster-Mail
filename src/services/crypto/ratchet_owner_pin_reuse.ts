@@ -20,12 +20,29 @@
 //
 import { get_recipient_public_key } from "../api/keys";
 import type { DirectoryVerdict } from "./address_identity_directory";
+import { base64_to_array, compute_hash } from "./key_manager_core";
 import {
   check_owner_key_pin,
   flag_recipient_untrusted,
+  lookup_identity_pin_record,
 } from "./ratchet_identity_pin";
 import type { BundleVerification } from "./ratchet_own_bundle";
 import { RecipientKeyUntrustedError } from "./ratchet_types";
+
+export async function session_contradicts_pin(
+  pin_id: string,
+  identity_key: string | null | undefined,
+): Promise<boolean> {
+  if (!identity_key) return false;
+
+  const pinned = await lookup_identity_pin_record(pin_id);
+
+  if (!pinned || pinned === "unreadable") return false;
+
+  return (
+    pinned.fingerprint !== (await compute_hash(base64_to_array(identity_key)))
+  );
+}
 
 export async function commit_verified_owner_pin(
   pin_id: string,

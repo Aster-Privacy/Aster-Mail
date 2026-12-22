@@ -65,7 +65,10 @@ import {
 } from "./session_confirmation";
 
 import { ensure_ratchet_keys } from "@/services/crypto/ensure_ratchet_keys";
-import { retry_pending_contact_cleanup } from "@/services/crypto/pending_contact_cleanup";
+import {
+  finish_contact_cleanup_before_sign_in,
+  retry_pending_contact_cleanup,
+} from "@/services/crypto/pending_contact_cleanup";
 import { forget_reported_capability } from "@/services/crypto/envelope_capability";
 import { check_recovery_backup_coverage } from "@/services/crypto/recovery_backup_refresh";
 import {
@@ -1262,6 +1265,7 @@ export function use_auth_account_state() {
             () => show_toast(t("errors.vault_rolled_back"), "error"),
             vault_recovered_write_count,
           );
+          await finish_contact_cleanup_before_sign_in(user.id);
           await store_vault_in_memory(vault, passphrase, user.id);
           api_client.set_expected_user_id(user.id);
           ensure_level2_storage(user.id);
@@ -1436,6 +1440,7 @@ export function use_auth_account_state() {
         () => show_toast(t("errors.vault_rolled_back"), "error"),
         vault_recovered_write_count,
       );
+      await finish_contact_cleanup_before_sign_in(user.id);
       await store_vault_in_memory(vault, passphrase, user.id);
       api_client.set_expected_user_id(user.id);
       ensure_level2_storage(user.id);

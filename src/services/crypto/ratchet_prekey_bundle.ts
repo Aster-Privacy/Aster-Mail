@@ -26,18 +26,10 @@ import {
 } from "./handshake_keys/bundle_signing";
 import { type EncryptedVault } from "./key_manager";
 import {
-  PINNED_FINGERPRINTS,
-  base64_to_array as core_base64_to_array,
-  compute_hash,
-  pin_fingerprint,
-  verify_pinned_fingerprint,
-} from "./key_manager_core";
-import {
   get_passphrase_from_memory,
   get_vault_from_memory,
   on_keys_ready,
 } from "./memory_key_store";
-import { lookup_pinned_identity } from "./ratchet_identity_pin";
 import {
   capture_publish_owner,
   publish_owner_is_current,
@@ -48,54 +40,6 @@ import { type PublishedIdentityEntry } from "./sender_key_retirement";
 
 import { strip_plus_tag } from "@/utils/address_dots";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
-
-export async function detect_identity_pin_drift(
-  pin_id: string,
-  kem_identity_key: string,
-): Promise<void> {
-  try {
-    if (!pin_id || !kem_identity_key) {
-      return;
-    }
-
-    const fingerprint = await compute_hash(
-      core_base64_to_array(kem_identity_key),
-    );
-
-    const pinned = await lookup_pinned_identity(pin_id);
-
-    if (!pinned) {
-      return;
-    }
-
-    const namespaced_pin_id = `ratchet_identity:${pinned.id}`;
-
-    if (!PINNED_FINGERPRINTS.has(namespaced_pin_id)) {
-      pin_fingerprint(
-        namespaced_pin_id,
-        pinned.fingerprint ?? fingerprint,
-        "identity",
-      );
-
-      if (!pinned.fingerprint) {
-        return;
-      }
-    }
-
-    const matches = await verify_pinned_fingerprint(
-      namespaced_pin_id,
-      fingerprint,
-    );
-
-    if (!matches && import.meta.env.DEV) {
-      console.warn(
-        `ratchet identity pin drift detected for ${pin_id} (fp ${fingerprint.slice(0, 8)})`,
-      );
-    }
-  } catch {
-    /* best-effort detection only */
-  }
-}
 
 const RATCHET_MISS_TTL_MS = 5 * 60 * 1000;
 const ratchet_lookup_misses = new Map<string, number>();

@@ -375,10 +375,14 @@ async function kdf_root_key(
 ): Promise<{ new_root_key: Uint8Array; chain_key: Uint8Array }> {
   const output = await hkdf(dh_output, root_key, KDF_INFO_ROOT, 64);
 
-  return {
+  const keys = {
     new_root_key: output.slice(0, 32),
     chain_key: output.slice(32, 64),
   };
+
+  zero_uint8_array(output);
+
+  return keys;
 }
 
 async function kdf_chain_key(
@@ -386,10 +390,14 @@ async function kdf_chain_key(
 ): Promise<{ new_chain_key: Uint8Array; message_key: Uint8Array }> {
   const output = await hkdf(chain_key, new Uint8Array(32), KDF_INFO_CHAIN, 64);
 
-  return {
+  const keys = {
     new_chain_key: output.slice(0, 32),
     message_key: output.slice(32, 64),
   };
+
+  zero_uint8_array(output);
+
+  return keys;
 }
 
 async function encrypt_with_key(
@@ -560,6 +568,11 @@ export class DoubleRatchet {
       ...bound_session_field(session_binding),
     };
 
+    zero_uint8_array(dh_output);
+    zero_uint8_array(new_root_key);
+    zero_uint8_array(chain_key);
+    zero_uint8_array(dh_keypair.secret_key);
+
     return new DoubleRatchet(state, conversation_id);
   }
 
@@ -645,6 +658,7 @@ export class DoubleRatchet {
     this.state.updated_at = Date.now();
 
     zero_uint8_array(chain_key);
+    zero_uint8_array(new_chain_key);
 
     return {
       message: {
@@ -755,15 +769,13 @@ export class DoubleRatchet {
     const chain_key = base64_to_array(work.chain_key_recv);
     const { new_chain_key, message_key } = await kdf_chain_key(chain_key);
 
-    const ciphertext = base64_to_array(message.ciphertext);
-
-    const ad = header_ad(message.header, this.state.session_binding);
-
     let opened: OpenedMessage;
 
     try {
+      const ad = header_ad(message.header, this.state.session_binding);
+
       opened = await decrypt_with_key(
-        ciphertext,
+        base64_to_array(message.ciphertext),
         nonce,
         message_key,
         ad,
@@ -771,20 +783,20 @@ export class DoubleRatchet {
         this.state.key_committed === true || (message.header.v ?? 1) >= 3,
         message.kc,
       );
+      work.chain_key_recv = array_to_base64(new_chain_key);
     } catch (error) {
-      zero_uint8_array(chain_key);
-      zero_uint8_array(message_key);
       remember_failed_opening(attempt, error as Error);
       throw error;
+    } finally {
+      zero_uint8_array(chain_key);
+      zero_uint8_array(new_chain_key);
+      zero_uint8_array(message_key);
     }
 
     if (!opened.header_bound && skip_total > MAX_UNBOUND_SKIP) {
-      zero_uint8_array(chain_key);
-      zero_uint8_array(message_key);
       throw new SkipLimitError();
     }
 
-    work.chain_key_recv = array_to_base64(new_chain_key);
     work.recv_message_number++;
     work.dirty_since_sync = true;
     work.updated_at = Date.now();
@@ -800,12 +812,7 @@ export class DoubleRatchet {
     }
     this.state = work;
 
-    zero_uint8_array(chain_key);
-    zero_uint8_array(message_key);
-
-    const decoder = new TextDecoder();
-
-    return decoder.decode(opened.plaintext);
+    return new TextDecoder().decode(opened.plaintext);
   }
 
   private static async try_skipped_message_keys_on(
@@ -827,8 +834,6 @@ export class DoubleRatchet {
     const message_key = base64_to_array(skipped.message_key);
     const ciphertext = base64_to_array(message.ciphertext);
 
-    const ad = header_ad(message.header, state.session_binding);
-
     let opened: OpenedMessage;
 
     try {
@@ -836,19 +841,18 @@ export class DoubleRatchet {
         ciphertext,
         nonce,
         message_key,
-        ad,
+        header_ad(message.header, state.session_binding),
         state.header_bound === true || (message.header.v ?? 1) >= 2,
         state.key_committed === true || (message.header.v ?? 1) >= 3,
         message.kc,
       );
     } catch {
-      zero_uint8_array(message_key);
-
       return null;
+    } finally {
+      zero_uint8_array(message_key);
     }
 
     state.skipped_message_keys.splice(index, 1);
-    zero_uint8_array(message_key);
 
     return opened;
   }
@@ -877,12 +881,14 @@ export class DoubleRatchet {
         timestamp: Date.now(),
       });
 
+      zero_uint8_array(message_key);
       zero_uint8_array(chain_key);
       chain_key = new_chain_key;
       state.recv_message_number++;
     }
 
     state.chain_key_recv = array_to_base64(chain_key);
+    zero_uint8_array(chain_key);
     DoubleRatchet.cleanup_old_skipped_keys_on(state);
   }
 
@@ -1069,15 +1075,6 @@ export class DoubleRatchet {
     this.state.dirty_since_sync = true;
     this.state.updated_at = Date.now();
     zero_uint8_array(chain_key);
-  }
-
-  static try_deserialize(data: SerializedState): DoubleRatchet | null {
-    try {
-      return DoubleRatchet.deserialize(data);
-    } catch (error) {
-      if (error instanceof InvalidRatchetStateError) return null;
-      throw error;
-    }
   }
 
   static deserialize(data: SerializedState): DoubleRatchet {
