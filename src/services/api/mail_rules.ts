@@ -704,7 +704,7 @@ function rule_from_wire(w: WireRule): Rule {
   };
 }
 
-function create_request_to_wire(
+export function create_request_to_wire(
   req: CreateRuleRequest,
 ): Record<string, unknown> {
   return {
