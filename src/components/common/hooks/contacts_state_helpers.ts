@@ -309,3 +309,21 @@ export function contact_to_form_data(
 
   return rest;
 }
+
+export function contact_from_form_data(
+  contact: DecryptedContact,
+  data: ContactFormData,
+  updated_at: string,
+): DecryptedContact {
+  const { id, created_at, last_contacted, email_count, is_favorite } = contact;
+
+  return {
+    ...data,
+    id,
+    created_at,
+    updated_at,
+    is_favorite: data.is_favorite ?? is_favorite,
+    ...(last_contacted !== undefined ? { last_contacted } : {}),
+    ...(email_count !== undefined ? { email_count } : {}),
+  };
+}
