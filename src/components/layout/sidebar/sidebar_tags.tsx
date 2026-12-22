@@ -40,10 +40,6 @@ import {
 } from "@aster/ui";
 import { CountBadge } from "@/components/common/count_badge";
 import { RailUnreadDot } from "@/components/common/rail_unread_dot";
-import {
-  SidebarExpandRow,
-  SidebarSectionHeading,
-} from "@/components/layout/sidebar/sidebar_section_controls";
 
 import {
   is_email_drag,
