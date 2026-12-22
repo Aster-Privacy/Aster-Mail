@@ -28,8 +28,8 @@ import {
 import {
   mark_unauthenticated_plaintext,
   mark_unconfirmed_sender_plaintext,
-  record_message_sender_identity,
 } from "./ratchet_verification_status";
+import { note_unproven_sender } from "./sender_evidence";
 
 export async function opening_undecided(
   dedupe_key: string,
@@ -54,7 +54,7 @@ export async function held_escrow(
 
   mark_unauthenticated_plaintext(escrowed.plaintext, dedupe_key);
   mark_unconfirmed_sender_plaintext(escrowed.plaintext, dedupe_key);
-  record_message_sender_identity(message_id ?? dedupe_key, "unverified");
+  note_unproven_sender(message_id ?? dedupe_key);
 
   return true;
 }

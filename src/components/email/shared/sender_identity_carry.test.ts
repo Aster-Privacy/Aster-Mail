@@ -18,9 +18,52 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
-import { invite_sender_proof } from "./sender_identity_carry";
+import {
+  carried_sender_identity,
+  invite_sender_proof,
+  settle_envelope_binding,
+  stronger_sender_identity,
+} from "./sender_identity_carry";
+
+import {
+  clear_ratchet_verification_status,
+  record_message_sender_identity,
+} from "@/services/crypto/ratchet_verification_status";
+
+describe("carried sender identity", () => {
+  beforeEach(() => clear_ratchet_verification_status());
+
+  it("carries a message without evidence as unknown", () => {
+    record_message_sender_identity("mail-1", "unknown");
+    expect(carried_sender_identity({}, "mail-1", true)).toBe("unknown");
+  });
+
+  it("keeps a failed check over missing evidence", () => {
+    record_message_sender_identity("mail-1", "unverified");
+    expect(carried_sender_identity({}, "mail-1", true)).toBe("unverified");
+    expect(stronger_sender_identity("unknown", "unverified")).toBe(
+      "unverified",
+    );
+    expect(stronger_sender_identity("unknown", "mismatch")).toBe("mismatch");
+  });
+
+  it("warns for an envelope that is not bound to its message", () => {
+    record_message_sender_identity("mail-1", "unknown");
+    expect(
+      carried_sender_identity(
+        settle_envelope_binding({}, true),
+        "mail-1",
+        true,
+      ),
+    ).toBe("unverified");
+  });
+
+  it("warns for an untrusted body that no check recorded", () => {
+    expect(carried_sender_identity({}, "mail-1", true)).toBe("unverified");
+  });
+});
 
 describe("invite sender proof", () => {
   it("takes the binding of the opened message", () => {

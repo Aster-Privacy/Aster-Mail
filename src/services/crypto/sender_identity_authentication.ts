@@ -44,6 +44,7 @@ import {
   MAX_REMEMBERED_IDENTITIES,
   adopt_endorsed_identity_in_lock,
   lookup_identity_pin_record,
+  lookup_owner_key_pin,
   open_pin_contact,
   read_sender_history,
 } from "./ratchet_identity_pin";
@@ -308,6 +309,26 @@ function claim_directory_refresh(peer: string): boolean {
   return true;
 }
 
+async function resolve_refused_status(
+  peer: SenderPeer,
+  sender_identity_key: string,
+  standing: SenderKeyStanding,
+  admitted: boolean,
+): Promise<SenderIdentityStatus> {
+  if ((await lookup_owner_key_pin(peer.address)) === "unreadable") {
+    return "unknown";
+  }
+
+  const continuity = await resolve_continuity(peer, sender_identity_key);
+
+  if (continuity === "unreadable") return "unknown";
+  if (!admitted || continuity === "changed") return "unverified";
+
+  return continuity === "superseded" && standing !== "in_window"
+    ? "unverified"
+    : "unknown";
+}
+
 async function resolve_directory_status(
   peer: SenderPeer,
   sender_identity_key: string,
@@ -324,13 +345,20 @@ async function resolve_directory_status(
   );
 
   if (standing_confirms(standing)) {
-    return (await owner_pin_admits(peer, sender_identity_key, standing)) &&
+    const admitted = await owner_pin_admits(
+      peer,
+      sender_identity_key,
+      standing,
+    );
+
+    return admitted &&
       (await remember_identity(peer, sender_identity_key, persist)) !==
         "refused"
       ? "verified"
-      : "unverified";
+      : resolve_refused_status(peer, sender_identity_key, standing, admitted);
   }
 
+  if (standing === "undated" || standing === "unavailable") return "unknown";
   if (standing !== "unlisted") return "unverified";
 
   return (await resolve_published_history(peer.address))?.history_complete
@@ -570,7 +598,7 @@ export async function authenticate_sender_identity(
   sent_at?: number,
   persist = true,
 ): Promise<SenderIdentityStatus> {
-  if (!sender_email || !sender_identity_key) return "unverified";
+  if (!sender_email || !sender_identity_key) return "unknown";
 
   const peer = await resolve_sender_peer(sender_email);
   const continuity = await resolve_continuity(peer, sender_identity_key);
@@ -607,7 +635,7 @@ export async function authenticate_sender_identity(
 export function note_message_sender_identity(message_key: string): void {
   if (!message_key || get_message_sender_identity(message_key) !== null) return;
 
-  record_message_sender_identity(message_key, "unverified");
+  record_message_sender_identity(message_key, "unknown");
 }
 
 function forget_peer_lookups(peer: string): void {

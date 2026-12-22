@@ -298,6 +298,21 @@ describe("ThreadMessageBlock sender identity notice", () => {
     expect(notice()).toBe(null);
   });
 
+  it("shows nothing for a message without sender evidence", () => {
+    render_block({ ...base_message, sender_identity: "unknown" }, false);
+    expect(mark()).toBe(null);
+    expect(notice()).toBe(null);
+
+    act(() => record_message_sender_identity(base_message.id, "unknown"));
+    expect(mark()).toBe(null);
+    expect(notice()).toBe(null);
+
+    act(() => record_message_sender_identity(base_message.id, "unverified"));
+    expect(mark()?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_unverified",
+    );
+  });
+
   it("shows the notice whatever the server says the message is", () => {
     render_block({
       ...base_message,

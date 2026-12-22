@@ -39,7 +39,7 @@ interface HeaderFields {
   e2e_details_sealed?: boolean;
   sent_encryption_scope?: SentEncryptionScope;
   sender_verification?: SenderVerificationStatus;
-  sender_identity?: "unverified" | "mismatch";
+  sender_identity?: "unknown" | "unverified" | "mismatch";
 }
 
 export function displayed_header<T extends HeaderFields>(
