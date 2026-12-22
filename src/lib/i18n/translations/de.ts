@@ -13945,6 +13945,7 @@ export const de = {
     script_warning_late_flag: "Diese Markierung folgt erst nach dem Ablegen der Nachricht und hat daher keine Wirkung.",
     script_warning_unreachable: "Dieser Teil wird nie ausgeführt.",
     script_warning_no_effect: "Dieser Teil hat keine Wirkung.",
+    script_notes_title: "Über das Filtern mit Skripten",
     script_note_aster: "Skripte filtern neue E-Mails von außerhalb von Aster. Nachrichten von anderen Aster-Adressen werden nicht gefiltert.",
     script_note_spam: "Als Spam markierte E-Mails bleiben im Spam-Ordner, auch wenn Ihr Skript sie in einen anderen Ordner verschiebt.",
     script_note_other_rules: "Ihre anderen E-Mail-Regeln werden weiterhin ausgeführt.",

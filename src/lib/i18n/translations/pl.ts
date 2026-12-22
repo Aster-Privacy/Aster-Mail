@@ -13970,6 +13970,7 @@ export const pl = {
     script_warning_late_flag: "Ta flaga występuje po umieszczeniu wiadomości w folderze, więc nie działa.",
     script_warning_unreachable: "Ta część nigdy się nie wykonuje.",
     script_warning_no_effect: "Ta część nie ma żadnego skutku.",
+    script_notes_title: "Informacje o filtrowaniu za pomocą skryptów",
     script_note_aster: "Skrypty filtrują nową pocztę spoza Aster. Wiadomości z innych adresów Aster nie są filtrowane.",
     script_note_spam: "Poczta oznaczona jako spam pozostaje w folderze Spam, nawet jeśli skrypt przenosi ją do innego folderu.",
     script_note_other_rules: "Pozostałe reguły pocztowe nadal działają.",

@@ -13181,6 +13181,7 @@ export const ko = {
     script_warning_late_flag: "이 플래그는 메시지를 폴더로 옮긴 뒤에 나오므로 효과가 없습니다.",
     script_warning_unreachable: "이 부분은 실행되지 않습니다.",
     script_warning_no_effect: "이 부분은 효과가 없습니다.",
+    script_notes_title: "스크립트 필터링 정보",
     script_note_aster: "스크립트는 Aster 외부에서 온 새 메일을 필터링합니다. 다른 Aster 주소에서 온 메시지는 필터링하지 않습니다.",
     script_note_spam: "스팸으로 표시된 메일은 스크립트가 다른 폴더로 옮기더라도 스팸에 남습니다.",
     script_note_other_rules: "다른 메일 규칙은 계속 실행됩니다.",

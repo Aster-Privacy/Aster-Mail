@@ -25,9 +25,22 @@ import type { UseRuleScriptReturn } from "@/hooks/use_rule_script";
 import type { Rule } from "@/services/api/mail_rules";
 
 import * as React from "react";
-import { Button, Switch } from "@aster/ui";
+import {
+  ArrowDownTrayIcon,
+  ArrowUpTrayIcon,
+  ExclamationTriangleIcon,
+  InformationCircleIcon,
+} from "@heroicons/react/16/solid";
+import {
+  Button,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Switch,
+} from "@aster/ui";
 
 import {
+  EXAMPLE_SCRIPT,
   compile_script,
   create_script_folders,
   describe_effects,
@@ -61,11 +74,6 @@ const COMPILE_DELAY_MS = 500;
 const SCRIPT_FILE_NAME = "aster-mail.sieve";
 const RULES_FILE_NAME = "aster-mail-rules.sieve";
 const SIEVE_MIME_TYPE = "application/sieve;charset=utf-8";
-const EXAMPLE_SCRIPT = `require ["fileinto"];
-
-if header :contains "subject" "invoice" {
-  fileinto "Invoices";
-}`;
 
 const WARNING_KEYS: Record<SieveWarningCode, TranslationKey> = {
   flag_after_delivery: "mail_rules.script_warning_late_flag",
@@ -91,6 +99,60 @@ interface SieveScriptModalProps {
     parent_token?: string,
   ) => Promise<DecryptedFolder | null>;
   on_close: () => void;
+}
+
+function ScriptProblem({
+  children,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      {...props}
+      className="flex items-start gap-1.5 text-[12.5px] leading-5 text-rose-500"
+    >
+      <ExclamationTriangleIcon
+        aria-hidden="true"
+        className="mt-0.5 h-4 w-4 shrink-0"
+      />
+      <div className="min-w-0 break-words">{children}</div>
+    </div>
+  );
+}
+
+function ScriptNotes({ note_keys }: { note_keys: TranslationKey[] }) {
+  const { t } = use_i18n();
+  const title = t("mail_rules.script_notes_title");
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          aria-label={title}
+          className="-m-1 inline-flex shrink-0 rounded-full p-1 text-txt-muted transition-colors hover:text-txt-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          type="button"
+        >
+          <InformationCircleIcon aria-hidden="true" className="h-4 w-4" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        aria-label={title}
+        className="aster_info_popover z-[200]"
+        collisionPadding={12}
+        data-testid="script_notes"
+        sideOffset={6}
+      >
+        <p className="aster_info_popover_title">{title}</p>
+        <div className="flex flex-col gap-2">
+          {note_keys.map((key) => (
+            <p key={key} className="aster_info_popover_body">
+              {t(key)}
+            </p>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 function to_lf(text: string): string {
@@ -395,10 +457,14 @@ export function SieveScriptModal({
               <Button
                 className="disabled:opacity-50"
                 disabled={busy}
-                size="sm"
-                variant="outline"
+                size="md"
+                variant="secondary"
                 onClick={() => file_ref.current?.click()}
               >
+                <ArrowUpTrayIcon
+                  aria-hidden="true"
+                  className="size-4 shrink-0"
+                />
                 {t("mail_rules.script_import")}
               </Button>
               <DropdownMenu>
@@ -408,9 +474,13 @@ export function SieveScriptModal({
                     disabled={
                       is_empty && (unreadable || other_rules.length === 0)
                     }
-                    size="sm"
-                    variant="outline"
+                    size="md"
+                    variant="secondary"
                   >
+                    <ArrowDownTrayIcon
+                      aria-hidden="true"
+                      className="size-4 shrink-0"
+                    />
                     {t("mail_rules.script_export")}
                   </Button>
                 </DropdownMenuTrigger>
@@ -473,11 +543,7 @@ export function SieveScriptModal({
                 }}
               />
             </div>
-            {failure && (
-              <p className="text-[12.5px] leading-5 text-rose-500" role="alert">
-                {failure}
-              </p>
-            )}
+            {failure && <ScriptProblem role="alert">{failure}</ScriptProblem>}
             <div
               aria-live="polite"
               className="flex flex-col gap-3 text-[12.5px] leading-5 text-txt-secondary"
@@ -499,20 +565,22 @@ export function SieveScriptModal({
 
                     return (
                       <li key={`${problem.code}_${problem.line}_${index}`}>
-                        {line === null ? (
-                          <span className="text-rose-500">{text}</span>
-                        ) : (
-                          <button
-                            className="text-start text-rose-500 break-words rounded-[var(--aster-radius-control)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,var(--color-blue-500))]"
-                            type="button"
-                            onClick={() => go_to_line(line)}
-                          >
-                            {t("mail_rules.script_line", {
-                              line,
-                              message: text,
-                            })}
-                          </button>
-                        )}
+                        <ScriptProblem>
+                          {line === null ? (
+                            text
+                          ) : (
+                            <button
+                              className="max-w-full text-start break-words rounded-[var(--aster-radius-control)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,var(--color-blue-500))]"
+                              type="button"
+                              onClick={() => go_to_line(line)}
+                            >
+                              {t("mail_rules.script_line", {
+                                line,
+                                message: text,
+                              })}
+                            </button>
+                          )}
+                        </ScriptProblem>
                       </li>
                     );
                   })}
@@ -548,25 +616,31 @@ export function SieveScriptModal({
                 </div>
               )}
               {over_limit && (
-                <p className="text-rose-500">
+                <ScriptProblem>
                   {t("mail_rules.script_over_limit", {
                     needed: over_limit.needed,
                     available: over_limit.available,
                   })}
-                </p>
+                </ScriptProblem>
               )}
               {folders_ready && is_out_of_date && is_valid && (
                 <p>{t("mail_rules.script_out_of_date")}</p>
               )}
-              <div className="flex flex-col gap-1 text-txt-muted">
-                {FILTER_NOTE_KEYS.map((key) => (
-                  <p key={key}>{t(key)}</p>
-                ))}
-                {other_rules.length > 0 && (
-                  <p>{t("mail_rules.script_note_other_rules")}</p>
-                )}
-                <p>{t("mail_rules.editor_server_notice")}</p>
-              </div>
+            </div>
+            <div className="flex items-start gap-1.5 text-[12.5px] leading-5 text-txt-muted">
+              <p className="min-w-0">{t("mail_rules.editor_server_notice")}</p>
+              <span className="mt-0.5 inline-flex shrink-0">
+                <ScriptNotes
+                  note_keys={
+                    other_rules.length > 0
+                      ? [
+                          ...FILTER_NOTE_KEYS,
+                          "mail_rules.script_note_other_rules",
+                        ]
+                      : FILTER_NOTE_KEYS
+                  }
+                />
+              </span>
             </div>
           </div>
         </ModalBody>

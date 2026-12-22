@@ -25,6 +25,7 @@ import type { RuleScriptText } from "@/services/api/mail_rule_script";
 
 import { compile_sieve, type SieveCompileResult } from "@/lib/sieve/compiler";
 import {
+  HIDDEN_CHARACTERS,
   build_folder_directory,
   type SieveFolderDirectory,
 } from "@/lib/sieve/folder_lookup";
@@ -34,6 +35,12 @@ type Translate = (
   key: TranslationKey,
   params?: Record<string, string | number>,
 ) => string;
+
+export const EXAMPLE_SCRIPT = `require ["fileinto", "mailbox"];
+
+if header :contains "subject" "invoice" {
+  fileinto :create "Invoices";
+}`;
 
 const DETAIL_LENGTH = 60;
 
@@ -116,11 +123,11 @@ export function compile_script(
 }
 
 function short_detail(detail: string): string {
-  const characters = Array.from(detail);
+  const characters = Array.from(detail.replace(HIDDEN_CHARACTERS, "\uFFFD"));
 
   return characters.length > DETAIL_LENGTH
     ? `${characters.slice(0, DETAIL_LENGTH).join("")}…`
-    : detail;
+    : characters.join("");
 }
 
 export function describe_problem(

@@ -1263,6 +1263,7 @@ export interface MailRulesTranslations {
   script_warning_late_flag: string;
   script_warning_unreachable: string;
   script_warning_no_effect: string;
+  script_notes_title: string;
   script_note_aster: string;
   script_note_spam: string;
   script_note_other_rules: string;

@@ -13910,6 +13910,7 @@ export const fr = {
     script_warning_late_flag: "Cet indicateur vient après le classement du message, il n'a donc aucun effet.",
     script_warning_unreachable: "Cette partie ne s'exécute jamais.",
     script_warning_no_effect: "Cette partie n'a aucun effet.",
+    script_notes_title: "À propos du filtrage par script",
     script_note_aster: "Les scripts filtrent les nouveaux e-mails provenant de l'extérieur d'Aster. Les messages d'autres adresses Aster ne sont pas filtrés.",
     script_note_spam: "Les e-mails marqués comme indésirables restent dans Indésirables, même si votre script les classe dans un autre dossier.",
     script_note_other_rules: "Vos autres règles de messagerie continuent de s'exécuter.",

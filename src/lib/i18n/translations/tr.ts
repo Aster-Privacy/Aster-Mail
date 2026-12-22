@@ -13541,6 +13541,7 @@ export const tr = {
     script_warning_late_flag: "Bu işaret, ileti klasöre yerleştirildikten sonra geldiği için etkisizdir.",
     script_warning_unreachable: "Bu bölüm hiç çalışmaz.",
     script_warning_no_effect: "Bu bölümün etkisi yoktur.",
+    script_notes_title: "Betikle filtreleme hakkında",
     script_note_aster: "Betikler Aster dışından gelen yeni postaları filtreler. Diğer Aster adreslerinden gelen iletiler filtrelenmez.",
     script_note_spam: "Önemsiz olarak işaretlenen postalar, betiğiniz başka bir klasöre taşısa bile Önemsiz klasöründe kalır.",
     script_note_other_rules: "Diğer posta kurallarınız çalışmaya devam eder.",

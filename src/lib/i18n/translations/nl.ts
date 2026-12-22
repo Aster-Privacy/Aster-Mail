@@ -13740,6 +13740,7 @@ export const nl = {
     script_warning_late_flag: "Deze markering komt nadat het bericht is opgeborgen en heeft dus geen effect.",
     script_warning_unreachable: "Dit deel wordt nooit uitgevoerd.",
     script_warning_no_effect: "Dit deel heeft geen effect.",
+    script_notes_title: "Over filteren met scripts",
     script_note_aster: "Scripts filteren nieuwe e-mail van buiten Aster. Berichten van andere Aster-adressen worden niet gefilterd.",
     script_note_spam: "E-mail die als spam is gemarkeerd, blijft in Spam, ook als je script die in een andere map plaatst.",
     script_note_other_rules: "Je andere e-mailregels blijven actief.",

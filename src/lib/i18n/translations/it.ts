@@ -13787,6 +13787,7 @@ export const it = {
     script_warning_late_flag: "Questo contrassegno arriva dopo l'archiviazione del messaggio, quindi non ha effetto.",
     script_warning_unreachable: "Questa parte non viene mai eseguita.",
     script_warning_no_effect: "Questa parte non ha effetto.",
+    script_notes_title: "Informazioni sul filtraggio con script",
     script_note_aster: "Gli script filtrano la nuova posta proveniente dall'esterno di Aster. I messaggi di altri indirizzi Aster non vengono filtrati.",
     script_note_spam: "La posta contrassegnata come spam rimane in Spam, anche se lo script la sposta in un'altra cartella.",
     script_note_other_rules: "Le altre regole posta continuano a funzionare.",

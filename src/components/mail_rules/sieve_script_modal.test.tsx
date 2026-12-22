@@ -100,6 +100,7 @@ vi.mock("@/components/modals/confirmation_modal", () => ({
 }));
 
 import { SieveScriptModal } from "./sieve_script_modal";
+import { EXAMPLE_SCRIPT } from "./sieve_script_model";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -226,11 +227,83 @@ describe("SieveScriptModal", () => {
     vi.useRealTimers();
   });
 
-  it("always says which mail scripts don't filter", async () => {
+  it("keeps the server notice visible and opens the notes on request", async () => {
+    vi.useRealTimers();
+    const notes = () =>
+      document.body.querySelector('[data-testid="script_notes"]');
+
+    await render({ other_rules: [{ id: "o", name: "Other" } as Rule] });
+    expect(container.textContent).toContain("mail_rules.editor_server_notice");
+    expect(container.textContent).not.toContain("mail_rules.script_note_");
+    const info = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="mail_rules.script_notes_title"]',
+    )!;
+
+    expect(info.getAttribute("aria-expanded")).toBe("false");
+    expect(notes()).toBeNull();
+    await act(async () => info.click());
+    expect(info.getAttribute("aria-expanded")).toBe("true");
+    for (const note of ["aster", "spam", "other_rules"]) {
+      expect(notes()?.textContent).toContain(`mail_rules.script_note_${note}`);
+    }
+    await act(async () => {
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+    });
+    expect(info.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("puts an icon before the import and export labels", async () => {
     await render();
-    expect(container.textContent).toContain("mail_rules.script_note_aster");
-    expect(container.textContent).toContain("mail_rules.script_note_spam");
-    expect(button("common.save").disabled).toBe(true);
+    for (const key of ["script_import", "script_export"]) {
+      const first = button(`mail_rules.${key}`).firstElementChild;
+
+      expect(first?.tagName.toLowerCase()).toBe("svg");
+      expect(first?.getAttribute("aria-hidden")).toBe("true");
+    }
+  });
+
+  it("puts an alert icon before each problem", async () => {
+    await render();
+    await type('require "nope";');
+    const items = part("script_problems")!.querySelectorAll("li");
+
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    }
+    await choose_file("a".repeat(33 * 1024));
+    expect(
+      container.querySelector('[role="alert"] svg[aria-hidden="true"]'),
+    ).not.toBeNull();
+  });
+
+  it("shows script text and problems as plain text", async () => {
+    await render();
+    await type('require "<img src=x onerror=alert(1)>";');
+    expect(part("script_problems")?.textContent).toContain("<img src=x");
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("never treats the example as script text", async () => {
+    await render();
+    expect(editor().placeholder).toBe(EXAMPLE_SCRIPT);
+    expect(editor().value).toBe("");
+    expect(part("script_effects")).toBeNull();
+    expect(part("script_problems")).toBeNull();
+    for (const key of [
+      "common.save",
+      "mail_rules.script_export",
+      "mail_rules.script_export_this",
+    ]) {
+      expect(button(key).disabled).toBe(true);
+      await click(key);
+    }
+    expect(api.save).not.toHaveBeenCalled();
+    expect(download).not.toHaveBeenCalled();
+    await click("common.cancel");
+    expect(on_close).toHaveBeenCalled();
   });
 
   it("turns off typing corrections", async () => {

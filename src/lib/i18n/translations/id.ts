@@ -9095,6 +9095,7 @@ export const id: Translations = {
     script_warning_late_flag: "Tanda ini muncul setelah pesan ditempatkan di folder, jadi tidak berpengaruh.",
     script_warning_unreachable: "Bagian ini tidak pernah dijalankan.",
     script_warning_no_effect: "Bagian ini tidak berpengaruh.",
+    script_notes_title: "Tentang pemfilteran skrip",
     script_note_aster: "Skrip memfilter email baru dari luar Aster. Pesan dari alamat Aster lain tidak difilter.",
     script_note_spam: "Email yang ditandai sebagai spam tetap berada di Spam, meskipun skrip Anda memindahkannya ke folder lain.",
     script_note_other_rules: "Aturan email Anda yang lain tetap berjalan.",

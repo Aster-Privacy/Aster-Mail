@@ -13490,6 +13490,7 @@ export const ja = {
     script_warning_late_flag: "このフラグはメッセージの振り分け後にあるため、効果がありません。",
     script_warning_unreachable: "この部分は実行されません。",
     script_warning_no_effect: "この部分には効果がありません。",
+    script_notes_title: "スクリプトによる振り分けについて",
     script_note_aster: "スクリプトは Aster の外部から届く新着メールを振り分けます。他の Aster アドレスからのメッセージは振り分けられません。",
     script_note_spam: "スパムと判定されたメールは、スクリプトで別のフォルダに振り分けてもスパムに残ります。",
     script_note_other_rules: "その他のメールルールは引き続き実行されます。",

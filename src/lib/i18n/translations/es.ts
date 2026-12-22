@@ -13779,6 +13779,7 @@ export const es = {
     script_warning_late_flag: "Esta marca aparece después de archivar el mensaje, por lo que no tiene efecto.",
     script_warning_unreachable: "Esta parte nunca se ejecuta.",
     script_warning_no_effect: "Esta parte no tiene efecto.",
+    script_notes_title: "Acerca del filtrado con scripts",
     script_note_aster: "Los scripts filtran el correo nuevo que llega de fuera de Aster. Los mensajes de otras direcciones de Aster no se filtran.",
     script_note_spam: "El correo marcado como spam permanece en Spam, aunque tu script lo mueva a otra carpeta.",
     script_note_other_rules: "Tus otras reglas de correo se siguen ejecutando.",

@@ -24,6 +24,7 @@ import type { Rule } from "@/services/api/mail_rules";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  EXAMPLE_SCRIPT,
   SCRIPT_ITEM_ID,
   compile_script,
   create_script_folders,
@@ -73,6 +74,41 @@ function plain(id: string): Rule {
 }
 
 describe("sieve script model", () => {
+  it("accepts the example with and without the folder", () => {
+    for (const folders of [[], [folder("Invoices")]]) {
+      const compiled = compile_script(
+        EXAMPLE_SCRIPT,
+        build_folder_directory(folders, [], t),
+        t,
+      );
+
+      expect(compiled.problems).toEqual([]);
+      expect(compiled.warnings).toEqual([]);
+      expect(compiled.rules).toHaveLength(1);
+      expect(compiled.folders_to_create).toEqual(
+        folders.length > 0 ? [] : ["Invoices"],
+      );
+    }
+  });
+
+  it("refuses new folder names that change how text is displayed", () => {
+    for (const hidden of ["\u202E", "\u2066", "\u0007"]) {
+      const compiled = compile_script(
+        `require ["fileinto", "mailbox"];
+if header :is "subject" "a" { fileinto :create "In${hidden}box"; }`,
+        directory,
+        t,
+      );
+
+      expect(compiled.problems[0]?.code).toBe("folder_not_allowed");
+      const { text } = describe_problem(compiled.problems[0], directory, {}, t);
+
+      expect(text).not.toContain(hidden);
+      expect(text).not.toContain(JSON.stringify(hidden).slice(1, -1));
+      expect(text).toContain("In\uFFFDbox");
+    }
+  });
+
   it("records the folders a script uses and names rules without them", () => {
     const compiled = compile_script(FILE_WORK, directory, t);
 

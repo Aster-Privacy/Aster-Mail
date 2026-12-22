@@ -42,6 +42,8 @@ const SYSTEM_FOLDER_NAMES: Record<RuleSystemFolderType, string[]> = {
 
 const MAX_FOLDER_NAME_LENGTH = 100;
 
+export const HIDDEN_CHARACTERS = /[\p{Cc}\u202A-\u202E\u2066-\u2069]/gu;
+
 const CLOSED_FOLDERS: { name: string; label_key: TranslationKey }[] = [
   { name: "Sent", label_key: "mail.sent" },
   { name: "Drafts", label_key: "mail.drafts" },
@@ -62,6 +64,7 @@ function is_possible_path(name: string): boolean {
   const segments = name.split("/");
 
   return (
+    name.search(HIDDEN_CHARACTERS) === -1 &&
     segments.length <= MAX_FOLDER_DEPTH &&
     segments.every(
       (segment) =>

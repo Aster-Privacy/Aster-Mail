@@ -12144,6 +12144,7 @@ export const zh_CN = {
     script_warning_late_flag: "此标志出现在邮件归档之后，因此不起作用。",
     script_warning_unreachable: "此部分永远不会运行。",
     script_warning_no_effect: "此部分不起作用。",
+    script_notes_title: "关于脚本过滤",
     script_note_aster: "脚本会过滤来自 Aster 外部的新邮件。来自其他 Aster 地址的邮件不会被过滤。",
     script_note_spam: "标记为垃圾邮件的邮件会留在垃圾邮件中，即使您的脚本将其归入其他文件夹。",
     script_note_other_rules: "您的其他邮件规则仍会运行。",

@@ -13332,6 +13332,7 @@ export const en: Translations = {
     script_warning_late_flag: "This flag comes after the message is filed, so it has no effect.",
     script_warning_unreachable: "This part never runs.",
     script_warning_no_effect: "This part has no effect.",
+    script_notes_title: "About script filtering",
     script_note_aster: "Scripts filter new mail from outside Aster. Messages from other Aster addresses aren't filtered.",
     script_note_spam: "Mail that's marked as spam stays in Spam, even if your script files it in another folder.",
     script_note_other_rules: "Your other mail rules still run.",
