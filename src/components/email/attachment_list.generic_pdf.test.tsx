@@ -234,11 +234,16 @@ describe("AttachmentList with a PDF sent as a generic binary type", () => {
 
     await click_card(el);
 
-    const viewer = el.ownerDocument.querySelector(
-      '[data-testid="pdf-preview-open"]',
-    );
+    const viewer = await vi.waitFor(() => {
+      const found = el.ownerDocument.querySelector(
+        '[data-testid="pdf-preview-open"]',
+      );
 
-    expect(viewer).not.toBeNull();
+      expect(found).not.toBeNull();
+
+      return found;
+    });
+
     expect(viewer!.getAttribute("data-filename")).toBe("INVOICE.PDF");
     expect(captured.filename).toBe("");
     expect(show_toast_mock).not.toHaveBeenCalled();
