@@ -8848,6 +8848,10 @@ export const nl = {
       "Bewerken staat uit omdat dit domein is verlopen. Verleng het om wijzigingen aan te brengen.",
     purchased_dns_lock_suspended:
       "Bewerken staat uit omdat dit domein is opgeschort.",
+    purchased_dns_lock_editing_off:
+      "Je kunt deze records bekijken, maar bewerken is op dit moment niet beschikbaar.",
+    purchased_dns_no_zone:
+      "Aster beheert geen DNS-records voor dit domein. Neem contact op met support om ze te wijzigen.",
     purchased_dns_unlock_title: "Bevestig dat jij het bent",
     purchased_dns_add: "Record toevoegen",
     purchased_dns_add_title: "Record toevoegen",

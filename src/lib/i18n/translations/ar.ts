@@ -8713,6 +8713,10 @@ export const ar = {
     purchased_dns_lock_lapsed:
       "التعديل متوقف لأن هذا النطاق انتهت صلاحيته. جدّده لإجراء تغييرات.",
     purchased_dns_lock_suspended: "التعديل متوقف لأن هذا النطاق معلّق.",
+    purchased_dns_lock_editing_off:
+      "يمكنك عرض هذه السجلات، لكن التعديل غير متاح حاليًا.",
+    purchased_dns_no_zone:
+      "لا يدير Aster سجلات DNS لهذا النطاق. لتغييرها، تواصل مع الدعم.",
     purchased_dns_unlock_title: "تأكيد هويتك",
     purchased_dns_add: "إضافة سجل",
     purchased_dns_add_title: "إضافة سجل",

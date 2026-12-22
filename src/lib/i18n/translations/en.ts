@@ -7872,6 +7872,10 @@ export const en: Translations = {
       "Editing is off because this domain expired. Renew it to make changes.",
     purchased_dns_lock_suspended:
       "Editing is off because this domain is suspended.",
+    purchased_dns_lock_editing_off:
+      "You can view these records, but editing isn't available right now.",
+    purchased_dns_no_zone:
+      "Aster doesn't manage DNS records for this domain. To change them, contact support.",
     purchased_dns_unlock_title: "Confirm it's you",
     purchased_dns_add: "Add record",
     purchased_dns_add_title: "Add record",

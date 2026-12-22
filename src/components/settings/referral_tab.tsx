@@ -37,8 +37,8 @@ import {
   ClockIcon,
   UserGroupIcon,
 } from "@heroicons/react/16/solid";
-import { ArrowTurnDownRightIcon } from "@heroicons/react/20/solid";
 import { extract_invite_code } from "@/components/settings/invite_code";
+import { StepFlow } from "@/components/settings/step_flow";
 import {
   Button,
   Input,
@@ -1242,31 +1242,7 @@ export function ReferralTab() {
         padding="md"
         title={t("settings.referral_how_it_works")}
       >
-        <ol className="flex flex-col gap-2">
-          {how_it_works_steps.map((step, index) => (
-            <li
-              key={index}
-              className="flex items-start gap-2"
-              style={{ paddingInlineStart: index > 1 ? (index - 1) * 26 : 0 }}
-            >
-              {index > 0 && (
-                <ArrowTurnDownRightIcon
-                  aria-hidden="true"
-                  className="mt-px h-[18px] w-[18px] flex-shrink-0 text-txt-muted rtl:-scale-x-100"
-                />
-              )}
-              <span
-                className={
-                  index === how_it_works_steps.length - 1
-                    ? "text-[14px] font-medium leading-5 text-txt-primary"
-                    : "text-[14px] leading-5 text-txt-secondary"
-                }
-              >
-                {step}
-              </span>
-            </li>
-          ))}
-        </ol>
+        <StepFlow steps={how_it_works_steps} />
       </IslandSection>
 
       {!my_affiliate_status?.is_affiliate && (

@@ -7725,6 +7725,10 @@ export const hi = {
     purchased_dns_lock_lapsed:
       "एडिटिंग बंद है क्योंकि इस डोमेन की अवधि खत्म हो गई है। बदलाव करने के लिए इसे रिन्यू करें।",
     purchased_dns_lock_suspended: "एडिटिंग बंद है क्योंकि यह डोमेन निलंबित है।",
+    purchased_dns_lock_editing_off:
+      "आप ये रिकॉर्ड देख सकते हैं, लेकिन अभी एडिटिंग उपलब्ध नहीं है।",
+    purchased_dns_no_zone:
+      "Aster इस डोमेन के DNS रिकॉर्ड प्रबंधित नहीं करता। उन्हें बदलने के लिए, सहायता से संपर्क करें।",
     purchased_dns_unlock_title: "पुष्टि करें कि यह आप हैं",
     purchased_dns_add: "रिकॉर्ड जोड़ें",
     purchased_dns_add_title: "रिकॉर्ड जोड़ें",

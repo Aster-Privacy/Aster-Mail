@@ -8903,6 +8903,10 @@ export const pt_br = {
       "A edição está desativada porque este domínio expirou. Renove-o para fazer alterações.",
     purchased_dns_lock_suspended:
       "A edição está desativada porque este domínio está suspenso.",
+    purchased_dns_lock_editing_off:
+      "Você pode ver estes registros, mas a edição não está disponível no momento.",
+    purchased_dns_no_zone:
+      "O Aster não gerencia os registros DNS deste domínio. Para alterá-los, entre em contato com o suporte.",
     purchased_dns_unlock_title: "Confirme que é você",
     purchased_dns_add: "Adicionar registro",
     purchased_dns_add_title: "Adicionar registro",

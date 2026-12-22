@@ -31,7 +31,6 @@ import {
 import { Island } from "@aster/ui";
 import {
   ArrowPathIcon,
-  ArrowRightIcon,
   BoltIcon,
   BuildingOffice2Icon,
   CalendarDaysIcon,
@@ -51,6 +50,7 @@ import { get_tld_info } from "./tld_info";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { domain_tld } from "@/components/settings/aliases/domain_results_utils";
+import { StepFlow } from "@/components/settings/step_flow";
 import { FLOATING_ROW_CLASS } from "./shared";
 
 type SpecIcon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -221,22 +221,9 @@ export function AfterPaySteps() {
       data-testid="domain-after-pay"
       padding="none"
     >
-      <ol className="flex flex-col gap-x-2.5 gap-y-2 rounded-[4px] rounded-t-[20px] bg-[var(--settings-surface,var(--bg-secondary))] px-5 py-4 @2xl:flex-row @2xl:items-center @2xl:justify-between">
-        {steps.map((step, index) => (
-          <li
-            key={step}
-            className="flex min-w-0 items-center gap-2.5 text-[13px] font-medium leading-5 text-txt-primary"
-          >
-            {step}
-            {index < steps.length - 1 ? (
-              <ArrowRightIcon
-                aria-hidden="true"
-                className="hidden h-3.5 w-3.5 flex-shrink-0 text-txt-muted @2xl:block rtl:rotate-180"
-              />
-            ) : null}
-          </li>
-        ))}
-      </ol>
+      <div className="rounded-[4px] rounded-t-[20px] bg-[var(--settings-surface,var(--bg-secondary))] px-5 py-4">
+        <StepFlow steps={steps} />
+      </div>
       <p className="mt-0.5 rounded-[4px] rounded-b-[20px] bg-[var(--settings-surface,var(--bg-secondary))] px-5 py-3 text-[13px] leading-5 text-txt-secondary">
         {t("settings.domain_purchase_how_live_desc")}
       </p>

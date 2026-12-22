@@ -9044,6 +9044,10 @@ export const pl = {
       "Edycja jest wyłączona, ponieważ ta domena wygasła. Odnów ją, aby wprowadzić zmiany.",
     purchased_dns_lock_suspended:
       "Edycja jest wyłączona, ponieważ ta domena jest zawieszona.",
+    purchased_dns_lock_editing_off:
+      "Możesz przeglądać te rekordy, ale edycja jest obecnie niedostępna.",
+    purchased_dns_no_zone:
+      "Aster nie zarządza rekordami DNS tej domeny. Aby je zmienić, skontaktuj się z pomocą techniczną.",
     purchased_dns_unlock_title: "Potwierdź swoją tożsamość",
     purchased_dns_add: "Dodaj rekord",
     purchased_dns_add_title: "Dodaj rekord",

@@ -6415,6 +6415,8 @@ export interface SettingsTranslations {
   purchased_dns_lock_payment: string;
   purchased_dns_lock_lapsed: string;
   purchased_dns_lock_suspended: string;
+  purchased_dns_lock_editing_off: string;
+  purchased_dns_no_zone: string;
   purchased_dns_unlock_title: string;
   purchased_dns_add: string;
   purchased_dns_add_title: string;

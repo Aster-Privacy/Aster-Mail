@@ -8689,6 +8689,9 @@ export const ko = {
     purchased_dns_lock_lapsed:
       "이 도메인이 만료되어 편집이 꺼져 있습니다. 변경하려면 갱신하세요.",
     purchased_dns_lock_suspended: "이 도메인이 정지되어 편집이 꺼져 있습니다.",
+    purchased_dns_lock_editing_off: "이 레코드를 볼 수 있지만 지금은 편집할 수 없습니다.",
+    purchased_dns_no_zone:
+      "Aster는 이 도메인의 DNS 레코드를 관리하지 않습니다. 변경하려면 지원팀에 문의하세요.",
     purchased_dns_unlock_title: "본인 확인",
     purchased_dns_add: "레코드 추가",
     purchased_dns_add_title: "레코드 추가",

@@ -380,16 +380,16 @@ function AsideBlock({
   children: ReactNode;
 }) {
   return (
-    <Island className="overflow-hidden !bg-transparent" padding="none">
-      <section className="grid gap-0.5">
-        <div className="flex flex-col items-start gap-2 px-1 pb-2.5">
-          {lead}
-          <h3 className="text-[14px] font-semibold leading-5 text-txt-primary">
-            {title}
-          </h3>
-        </div>
+    <section>
+      <div className="flex flex-col items-start gap-2 px-1 pb-3">
+        {lead}
+        <h3 className="text-[14px] font-semibold leading-5 text-txt-primary">
+          {title}
+        </h3>
+      </div>
+      <Island className="overflow-hidden !bg-transparent" padding="none">
         {children}
-      </section>
-    </Island>
+      </Island>
+    </section>
   );
 }

@@ -7885,6 +7885,8 @@ export const zh_CN = {
     purchased_dns_lock_payment: "此域名的付款已撤销，因此编辑已关闭。",
     purchased_dns_lock_lapsed: "此域名已过期，因此编辑已关闭。续订后即可更改。",
     purchased_dns_lock_suspended: "此域名已被暂停，因此编辑已关闭。",
+    purchased_dns_lock_editing_off: "你可以查看这些记录，但目前无法编辑。",
+    purchased_dns_no_zone: "Aster 不管理此域名的 DNS 记录。如需更改，请联系支持团队。",
     purchased_dns_unlock_title: "确认是你本人",
     purchased_dns_add: "添加记录",
     purchased_dns_add_title: "添加记录",
