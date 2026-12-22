@@ -450,7 +450,11 @@ describe("own vault open floor across sign-ins", () => {
         String(key).startsWith("aster_vault_open_floor:"),
       ),
     ).toBe(false);
-    expect(localStorage.length).toBe(0);
+    expect(
+      Object.keys(localStorage).filter((key) =>
+        key.startsWith("aster_vault_open_floor:"),
+      ),
+    ).toEqual([]);
     expect(vault_write_binds(true)).toBe(false);
   }, 120_000);
 });

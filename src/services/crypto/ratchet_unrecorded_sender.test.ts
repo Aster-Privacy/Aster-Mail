@@ -47,16 +47,13 @@ vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
   }),
 }));
 
-vi.mock(
-  "@/services/crypto/ratchet_identity_pin",
-  async (import_original) => ({
-    ...(await import_original<
-      typeof import("@/services/crypto/ratchet_identity_pin")
-    >()),
-    lookup_owner_key_pin: vi.fn(async () => null),
-    check_owner_key_pin: vi.fn(async () => "ok"),
-  }),
-);
+vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_identity_pin")
+  >()),
+  lookup_owner_key_pin: vi.fn(async () => null),
+  check_owner_key_pin: vi.fn(async () => "ok"),
+}));
 
 vi.mock("@/services/crypto/vault_cas_write", async (import_original) => {
   const original =
@@ -68,7 +65,10 @@ vi.mock("@/services/crypto/vault_cas_write", async (import_original) => {
     ...original,
     write_vault_merged: vi.fn(
       async (request: Parameters<typeof original.write_vault_merged>[0]) => {
-        if (!h.vault || other_fields(request.next) !== other_fields(request.base)) {
+        if (
+          !h.vault ||
+          other_fields(request.next) !== other_fields(request.base)
+        ) {
           return original.write_vault_merged(request);
         }
 
@@ -224,6 +224,8 @@ import {
   parse_ratchet_envelope,
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
+import { derive_conversation_id } from "@/services/crypto/ratchet_conversation";
+import { load_ratchet_state } from "@/services/crypto/ratchet_state_store";
 import { flush_bootstrap_replay } from "@/services/crypto/bootstrap_replay_sync";
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
 import { trust_recipient_keys } from "@/services/crypto/ratchet_identity_pin";
@@ -444,20 +446,44 @@ describe("mail from a sender the session cannot name", () => {
     );
   }
 
-  async function next_message() {
-    const established = await establish();
+  async function share_session() {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
 
-    restore(established.sender_store);
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+
+    restore(new Map());
+    const first = await send("first", sender_vault);
+    const next = await send("second", sender_vault);
+    const sender_store = snapshot();
+
+    restore(new Map());
+    expect(await receive(first, receiver_vault, "m1")).toBe("first");
+    const receiver_store = snapshot();
+
+    const session = await load_ratchet_state(
+      await derive_conversation_id(RECIPIENT, SENDER),
+    );
+    const { message } = await session!.encrypt_returning_message_key("later");
+    const later = build_ratchet_envelope(
+      receiver_vault.ratchet_identity_public!,
+      { [SENDER]: { ephemeral_key: "", ...message } },
+    );
 
     return {
-      ...established,
-      next: await send("second", established.sender_vault),
+      next,
+      later,
+      receiver_vault,
+      sender_vault,
+      sender_store,
+      receiver_store,
     };
   }
 
   it("opens mail in a session with no recorded sender key as unconfirmed", async () => {
     const { next, receiver_store, receiver_vault, sender_vault } =
-      await next_message();
+      await share_session();
 
     restore(with_sessions(receiver_store, { remote_identity_key: undefined }));
     await confirm_sender(receiver_vault, sender_vault);
@@ -474,7 +500,7 @@ describe("mail from a sender the session cannot name", () => {
 
   it("verifies mail in a session that recorded the confirmed sender", async () => {
     const { next, receiver_store, receiver_vault, sender_vault } =
-      await next_message();
+      await share_session();
 
     restore(receiver_store);
     await confirm_sender(receiver_vault, sender_vault);
@@ -485,11 +511,8 @@ describe("mail from a sender the session cannot name", () => {
   });
 
   it("verifies a reply in a session that kept the contact key only in its opening", async () => {
-    const { receiver_store, receiver_vault, sender_store, sender_vault } =
-      await establish();
-
-    restore(receiver_store);
-    const later = await reply("later", receiver_vault);
+    const { later, receiver_vault, sender_store, sender_vault } =
+      await share_session();
 
     restore(with_sessions(sender_store, { remote_identity_key: undefined }));
     expect(recorded_sender_keys()).toEqual([]);

@@ -47,9 +47,8 @@ vi.mock("@/components/email/verified_sender_badge", () => ({
 
 const { PopupEmailHeader } = await import("./popup/popup_email_header");
 const { ViewerEmailHeader } = await import("./viewer_shared/email_header");
-const { clear_sender_trust_context, set_trust_own_addresses } = await import(
-  "@/lib/sender_trust_store"
-);
+const { clear_sender_trust_context, set_trust_own_addresses } =
+  await import("@/lib/sender_trust_store");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -175,7 +174,7 @@ describe("the popup header of a message shown from its thread", () => {
         label_tokens={[]}
         mail_item={{ id: "1", item_type: "received" } as never}
         on_close={() => {}}
-        pending_thread_count={0}
+        pending_thread_count={2}
         t={(key) => key}
         thread_messages={thread_messages as never}
         timestamp_date={{ current: null }}
