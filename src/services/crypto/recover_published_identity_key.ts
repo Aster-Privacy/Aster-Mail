@@ -28,6 +28,7 @@ import {
   vault_lacks_identity_key,
 } from "@/services/crypto/install_missing_identity_key";
 import { KEY_DERIVATION_ITERATIONS } from "@/services/crypto/key_manager_core";
+import { publish_owner_is_current } from "@/services/crypto/publish_owner";
 import { ignore_error } from "@/lib/ignore_error";
 
 export type IdentityKeyRecoveryResult =
@@ -139,6 +140,7 @@ async function open_wrapped_key(
 }
 
 async function fetch_published_private_key(
+  account_id: string,
   fingerprint: string,
   passphrase: string,
 ): Promise<string | IdentityKeyRecoveryResult> {
@@ -149,6 +151,7 @@ async function fetch_published_private_key(
 
   if (salt_response.error || !salt_response.data?.salt) return "failed";
   if (salt_response.data.totp_required) return "second_factor_required";
+  if (!(await publish_owner_is_current(account_id))) return "failed";
 
   const { derive_current_account_proof, read_kdf_version } =
     await import("@/services/crypto/login_proof");
@@ -157,6 +160,9 @@ async function fetch_published_private_key(
     base64_to_array(salt_response.data.salt),
     read_kdf_version(salt_response.data.kdf_version),
   );
+
+  if (!(await publish_owner_is_current(account_id))) return "failed";
+
   const response = await api_client.post<ExportResponse>(
     "/crypto/v1/keys/pgp/export",
     { include_private: true, password_hash, format: "armored" },
@@ -229,8 +235,13 @@ async function adopt_under_lock(
   if (!vault || !passphrase || !vault_lacks_identity_key(vault)) {
     return "failed";
   }
+  if (!(await publish_owner_is_current(account_id))) return "failed";
 
-  const fetched = await fetch_published_private_key(fingerprint, passphrase);
+  const fetched = await fetch_published_private_key(
+    account_id,
+    fingerprint,
+    passphrase,
+  );
 
   if (!fetched.trimStart().startsWith("-----BEGIN PGP PRIVATE KEY")) {
     return fetched as IdentityKeyRecoveryResult;

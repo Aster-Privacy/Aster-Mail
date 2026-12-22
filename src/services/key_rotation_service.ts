@@ -65,6 +65,7 @@ import {
 import { with_aes_kw_fallback } from "@/services/crypto/webcrypto_aes_kw";
 import { ignore_error } from "@/lib/ignore_error";
 import { fetch_latest_vault } from "@/services/crypto/vault_cas_write";
+import { publish_owner_is_current } from "@/services/crypto/publish_owner";
 import {
   VAULT_KDF_ITERATIONS_LEGACY,
   note_vault_written,
@@ -255,6 +256,7 @@ export async function check_rotation_needed(
 }
 
 export const VAULT_CHANGED_CODE = "VAULT_CHANGED";
+const OWNER_CHANGED_ERROR = "owner_changed";
 
 export function has_pending_identity_rotation(
   vault: EncryptedVault | null | undefined,
@@ -288,11 +290,16 @@ export async function submit_identity_rotation(
   new_vault: EncryptedVault,
   password: string,
   base_vault_sha256?: string,
+  owner_user_id: string | null = get_vault_owner_id(),
 ): Promise<IdentityRotationSubmit> {
   const fetched = await fetch_latest_vault();
 
   if (fetched.kind === "error") {
     return { ok: false, error: "vault_unavailable" };
+  }
+
+  if (!(await publish_owner_is_current(owner_user_id))) {
+    return { ok: false, error: OWNER_CHANGED_ERROR };
   }
 
   const snapshot = fetched.kind === "ok" ? fetched.snapshot : null;
@@ -313,15 +320,20 @@ export async function submit_identity_rotation(
   const written = await write_vault_at_level(
     vault_write_iterations(snapshot?.encrypted_vault ?? null),
     (iterations) => encrypt_vault(new_vault, password, iterations),
-    (sealed, field) =>
-      rotate_identity_key({
+    async (sealed, field): ReturnType<typeof rotate_identity_key> => {
+      if (!(await publish_owner_is_current(owner_user_id))) {
+        return { error: OWNER_CHANGED_ERROR };
+      }
+
+      return rotate_identity_key({
         ...fields,
         encrypted_vault: sealed.encrypted_vault,
         vault_nonce: sealed.vault_nonce,
         vault_kdf_iterations:
           field.vault_kdf_iterations ?? VAULT_KDF_ITERATIONS_LEGACY,
         ...(expected_vault_sha256 ? { expected_vault_sha256 } : {}),
-      }),
+      });
+    },
   );
   const response = written.response;
 
@@ -360,10 +372,13 @@ export async function perform_key_rotation(
   key_history_limit: number,
   server_public_key: string,
   base_vault_sha256?: string,
+  owner_user_id: string | null = get_vault_owner_id(),
 ): Promise<RotationResult> {
-  const owner_user_id = get_vault_owner_id();
-
   try {
+    if (!(await publish_owner_is_current(owner_user_id))) {
+      return { success: false, error: OWNER_CHANGED_ERROR };
+    }
+
     const current_public_key = atob(server_public_key);
     const current_key_hash = await compute_key_hash(current_public_key);
 
@@ -517,6 +532,7 @@ export async function perform_key_rotation(
       new_vault,
       password,
       base_vault_sha256,
+      owner_user_id,
     );
 
     if (!submitted.ok) {

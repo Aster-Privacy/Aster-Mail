@@ -1124,7 +1124,7 @@ export function use_auth_account_state() {
         : info.email;
 
       if ((info as { pgp_rekey_required?: boolean }).pgp_rekey_required) {
-        void rekey_pgp_if_needed(uid_address, info.display_name);
+        void rekey_pgp_if_needed(uid_address, info.display_name, info.user_id);
       } else {
         void settle_pending_rekey();
 
@@ -1136,6 +1136,7 @@ export function use_auth_account_state() {
           void republish_identity_with_new_address(
             uid_address,
             info.display_name || "",
+            info.user_id,
           ).catch((caught) =>
             ignore_error("contexts/auth:republish_identity_uid", caught),
           );

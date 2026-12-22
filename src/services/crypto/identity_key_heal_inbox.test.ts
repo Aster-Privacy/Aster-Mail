@@ -26,6 +26,11 @@ const h = vi.hoisted(() => ({
   passphrase: "correct horse battery staple" as string | null,
 }));
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "user-1",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("@/services/crypto/memory_key_store", () => ({
   is_vault_owned_by: () => true,
   on_vault_cleared: () => () => {},
