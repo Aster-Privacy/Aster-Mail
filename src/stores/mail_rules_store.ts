@@ -173,12 +173,7 @@ interface PendingSwitch {
 }
 
 export type RuleSwitchOutcome =
-  | "saved"
-  | "held"
-  | "offline"
-  | "from_script"
-  | "failed"
-  | "superseded";
+  "saved" | "held" | "offline" | "from_script" | "failed" | "superseded";
 
 const RULE_FROM_SCRIPT = "RULE_FROM_SCRIPT";
 

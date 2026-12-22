@@ -335,9 +335,9 @@ describe("MailRulesSection", () => {
       "text-txt-secondary",
     );
     expect(icon_of("Plain").getAttribute("style")).toBeNull();
-    expect(
-      icon_of("Chosen").style.getPropertyValue("--rule_tint_light"),
-    ).toBe("#ef4444");
+    expect(icon_of("Chosen").style.getPropertyValue("--rule_tint_light")).toBe(
+      "#ef4444",
+    );
     expect(icon_of("Chosen").getAttribute("class")).not.toContain("opacity-60");
     expect(icon_of("Resting").getAttribute("class")).toContain("opacity-60");
   });

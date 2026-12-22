@@ -13636,7 +13636,8 @@ export const nl = {
     rule_deleted: "Regel {{name}} verwijderd",
     delete_failed: "Kan de regel niet verwijderen. Probeer het opnieuw.",
     toggle_failed: "Kan de regel niet bijwerken. Probeer het opnieuw.",
-    toggle_from_script: "Deze regel komt uit een script. Bewerk het script om de regel aan of uit te zetten.",
+    toggle_from_script:
+      "Deze regel komt uit een script. Bewerk het script om de regel aan of uit te zetten.",
     summary_when: "Als",
     summary_then: "Dan",
     summary_and: "en",

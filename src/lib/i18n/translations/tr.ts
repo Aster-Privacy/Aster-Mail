@@ -13437,7 +13437,8 @@ export const tr = {
     rule_deleted: "{{name}} kuralı silindi",
     delete_failed: "Kural silinemedi. Tekrar deneyin.",
     toggle_failed: "Kural güncellenemedi. Tekrar deneyin.",
-    toggle_from_script: "Bu kural bir betikten geliyor. Açmak veya kapatmak için betiği düzenleyin.",
+    toggle_from_script:
+      "Bu kural bir betikten geliyor. Açmak veya kapatmak için betiği düzenleyin.",
     summary_when: "Koşul",
     summary_then: "Eylem",
     summary_and: "ve",

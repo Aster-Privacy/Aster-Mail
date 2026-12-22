@@ -13388,7 +13388,8 @@ export const ja = {
     rule_deleted: "ルール {{name}} を削除しました",
     delete_failed: "ルールを削除できませんでした。もう一度お試しください。",
     toggle_failed: "ルールを更新できませんでした。もう一度お試しください。",
-    toggle_from_script: "このルールはスクリプトによるものです。オン/オフを切り替えるには、スクリプトを編集してください。",
+    toggle_from_script:
+      "このルールはスクリプトによるものです。オン/オフを切り替えるには、スクリプトを編集してください。",
     summary_when: "条件",
     summary_then: "処理",
     summary_and: "かつ",
