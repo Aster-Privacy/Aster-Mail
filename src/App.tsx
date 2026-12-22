@@ -71,6 +71,7 @@ import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_pr
 import { CreationTokenPrompt } from "@/components/auth/creation_token_prompt";
 import { UnsubscribeConfirmationModal } from "@/components/modals/unsubscribe_confirmation_modal";
 import { BlockSenderDialogHost } from "@/components/modals/block_sender_dialog_host";
+import { CreateTagModalHost } from "@/components/tags/create_tag_modal_host";
 import {
   show_checkout_cancelled_upgrade,
   use_upgrade_prompt_events,
@@ -796,6 +797,7 @@ function App() {
       </OverlayBoundary>
       <OverlayBoundary reset_key={pathname}>
         <BlockSenderDialogHost />
+        <CreateTagModalHost />
       </OverlayBoundary>
       <KeyTrustChangePrompt />
       <SharedGrantPrompt />

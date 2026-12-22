@@ -74,7 +74,7 @@ import {
 } from "@/hooks/use_sender_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { ForwardedViaLine } from "@/components/email/shared/forwarded_via_line";
-import { get_label_hints } from "@/stores/label_hints_store";
+import { get_label_hints, type LabelHint } from "@/stores/label_hints_store";
 
 interface PopupEmailHeaderProps {
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
@@ -96,6 +96,8 @@ interface PopupEmailHeaderProps {
     icon?: string;
     show_icon?: boolean;
   }[];
+  label_tokens: string[];
+  is_hint_visible: (hint: LabelHint) => boolean;
 }
 
 export function PopupEmailHeader({
@@ -112,6 +114,8 @@ export function PopupEmailHeader({
   on_compose,
   tracking_report,
   label_hints,
+  label_tokens,
+  is_hint_visible,
 }: PopupEmailHeaderProps) {
   const live_identity = useSyncExternalStore(
     subscribe_message_sender_identity,
@@ -168,7 +172,7 @@ export function PopupEmailHeader({
         });
       }
     }
-    for (const token of mail_item?.tag_tokens ?? []) {
+    for (const token of label_tokens) {
       const tag = get_tag_by_token(token);
 
       if (tag?.name && !seen.has(token)) {
@@ -184,12 +188,15 @@ export function PopupEmailHeader({
     }
     const resolved =
       from_item.length === 0
-        ? label_hints?.length
-          ? label_hints
-          : get_label_hints(mail_item?.id ?? email.id)
+        ? (label_hints?.length
+            ? label_hints
+            : get_label_hints(mail_item?.id ?? email.id)
+          ).filter(is_hint_visible)
         : [
             ...from_item,
-            ...(label_hints ?? []).filter((hint) => !seen.has(hint.token)),
+            ...(label_hints ?? []).filter(
+              (hint) => !seen.has(hint.token) && is_hint_visible(hint),
+            ),
           ];
 
     if (is_system_email(email)) {
@@ -209,7 +216,8 @@ export function PopupEmailHeader({
   }, [
     mail_item?.labels,
     mail_item?.folders,
-    mail_item?.tag_tokens,
+    label_tokens,
+    is_hint_visible,
     mail_item?.id,
     label_hints,
     get_tag_by_token,

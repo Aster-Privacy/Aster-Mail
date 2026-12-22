@@ -34,6 +34,7 @@ import {
   EllipsisHorizontalIcon,
   FolderIcon,
   TagIcon,
+  PlusIcon,
   CheckIcon,
   StarIcon,
   AdjustmentsHorizontalIcon,
@@ -84,6 +85,7 @@ import { ignore_error } from "@/lib/ignore_error";
 import { app_locale } from "@/utils/date_format";
 import { compute_snooze_target } from "@/utils/snooze_targets";
 import { folder_option_indent } from "@/hooks/use_folders/tree";
+import { open_create_tag_modal } from "@/components/tags/create_tag_modal_host";
 import { tag_option_indent } from "@/hooks/tag_tree";
 import { CategoryMoveDropdownSub } from "@/components/email/inbox/category_move_menu";
 
@@ -763,7 +765,6 @@ export function InboxHeader({
               {advanced_toolbar &&
                 !is_native &&
                 !hide_mail_actions &&
-                tags.length > 0 &&
                 on_tag_toggle && (
                   <DropdownMenu>
                     <Tooltip tip={t("common.labels")}>
@@ -808,6 +809,11 @@ export function InboxHeader({
                           )}
                         </DropdownMenuItem>
                       ))}
+                      {tags.length > 0 && <DropdownMenuSeparator />}
+                      <DropdownMenuItem onSelect={open_create_tag_modal}>
+                        <PlusIcon className="me-2 h-4 w-4" />
+                        {t("common.create_new_label")}
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 )}
@@ -977,7 +983,6 @@ export function InboxHeader({
                       )}
                     {!is_native &&
                       !hide_mail_actions &&
-                      tags.length > 0 &&
                       on_tag_toggle && (
                         <>
                           <DropdownMenuSeparator />
@@ -1014,6 +1019,11 @@ export function InboxHeader({
                               )}
                             </DropdownMenuItem>
                           ))}
+                          {tags.length > 0 && <DropdownMenuSeparator />}
+                          <DropdownMenuItem onSelect={open_create_tag_modal}>
+                            <PlusIcon className="me-2 h-4 w-4" />
+                            {t("common.create_new_label")}
+                          </DropdownMenuItem>
                         </>
                       )}
                     <DropdownMenuSeparator />

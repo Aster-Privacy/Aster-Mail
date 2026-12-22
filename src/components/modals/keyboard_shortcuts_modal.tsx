@@ -84,6 +84,7 @@ export function KeyboardShortcutsModal({
     mark_read: "mail.mark_as_read",
     mark_unread: "mail.mark_as_unread",
     snooze: "mail.snooze",
+    labels: "common.labels",
     select_email: "mail.select",
     go_inbox: "mail.inbox",
     go_starred: "mail.starred",

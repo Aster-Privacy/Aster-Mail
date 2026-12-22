@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+export const KEYBOARD_LABELS_EVENT = "astermail:keyboard-labels";
+
 export type ShortcutModifier =
   "cmd" | "ctrl" | "shift" | "alt" | "cmd+shift" | "ctrl+shift";
 export type ShortcutCategory = "navigation" | "actions" | "compose" | "global";
@@ -38,6 +40,7 @@ export type ShortcutActionId =
   | "reply_all"
   | "forward"
   | "snooze"
+  | "labels"
   | "select_email"
   | "go_inbox"
   | "go_starred"
@@ -132,6 +135,12 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     description: "Snooze",
     category: "actions",
     action_id: "snooze",
+  },
+  {
+    key: "l",
+    description: "Labels",
+    category: "actions",
+    action_id: "labels",
   },
   {
     key: "x",

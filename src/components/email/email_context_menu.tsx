@@ -33,6 +33,7 @@ import {
   ArrowUturnRightIcon,
   FolderPlusIcon,
   TagIcon,
+  PlusIcon,
   ArchiveBoxIcon,
   TrashIcon,
   PrinterIcon,
@@ -81,6 +82,7 @@ import {
 import { compute_snooze_target } from "@/utils/snooze_targets";
 import { is_tauri_env } from "@/services/api/client/helpers";
 import { folder_option_indent } from "@/hooks/use_folders/tree";
+import { open_create_tag_modal } from "@/components/tags/create_tag_modal_host";
 import { tag_option_indent } from "@/hooks/tag_tree";
 import { safe_sender_name } from "@/lib/sender_trust_store";
 import {
@@ -556,7 +558,6 @@ function EmailContextMenuContentInner({
 
       {(show_move_menu ||
         (supports_id_scope &&
-          tags.length > 0 &&
           on_tag_toggle &&
           !is_drafts &&
           !is_scheduled) ||
@@ -617,7 +618,6 @@ function EmailContextMenuContentInner({
       )}
 
       {supports_id_scope &&
-        tags.length > 0 &&
         on_tag_toggle &&
         !is_drafts &&
         !is_scheduled && (
@@ -653,6 +653,11 @@ function EmailContextMenuContentInner({
                   <span className="truncate">{tag.name}</span>
                 </ContextMenuItem>
               ))}
+              {tags.length > 0 && <ContextMenuSeparator />}
+              <ContextMenuItem onSelect={open_create_tag_modal}>
+                <PlusIcon className="me-2 h-4 w-4" />
+                {t("common.create_new_label")}
+              </ContextMenuItem>
             </ContextMenuSubContent>
           </ContextMenuSub>
         )}
