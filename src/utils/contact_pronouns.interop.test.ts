@@ -22,7 +22,13 @@ import type { DecryptedContact } from "@/types/contacts";
 
 import { describe, expect, it } from "vitest";
 
-import { contact_to_vcard, contacts_to_csv } from "./contact_export";
+import {
+  contact_to_share_text,
+  contact_to_vcard,
+  contact_vcard_file,
+  contacts_to_csv,
+  contacts_to_vcard,
+} from "./contact_export";
 import { serialize_vcard } from "./export/vcard";
 
 import {
@@ -183,5 +189,21 @@ describe("contact pronouns in csv files", () => {
 
     expect(parsed[0].pronouns).toBe("she her");
     expect(parsed[0].notes ?? "").not.toContain("she");
+  });
+});
+
+describe("contact pronouns when sharing and exporting", () => {
+  it("keeps the value in a full export and in a contact card file", async () => {
+    const saved = contact("they/them");
+
+    expect(contacts_to_vcard([saved])).toContain("X-PRONOUNS:they/them");
+    expect(contacts_to_csv([saved])).toContain("they/them");
+    expect(await contact_vcard_file(saved)?.text()).toContain(
+      "X-PRONOUNS:they/them",
+    );
+  });
+
+  it("leaves the value out of shared text", () => {
+    expect(contact_to_share_text(contact("they/them"))).toBe("Sam Rivera");
   });
 });

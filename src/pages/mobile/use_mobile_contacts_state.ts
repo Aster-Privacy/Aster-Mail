@@ -828,7 +828,7 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
     return () => window.removeEventListener("popstate", handle_popstate);
   }, []);
   const handle_save = useCallback(async () => {
-    const saved_form = sync_legacy_fields(form_data);
+    const saved_form = sync_legacy_fields(form_data, editing_contact);
 
     if (saved_form.emails.length === 0) return;
     set_is_saving(true);

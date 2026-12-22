@@ -58,6 +58,7 @@ import {
 
 import {
   contact_to_form_data,
+  reconcile_entry_fields,
   sync_legacy_fields,
 } from "@/components/common/hooks/contacts_state_helpers";
 import { CONTACT_DATA_VERSION } from "@/types/contacts";
@@ -176,5 +177,21 @@ describe("contact pronouns storage", () => {
         sync_legacy_fields(form("\u{1f308}".repeat(500))).pronouns ?? "",
       ),
     ).toHaveLength(200);
+  });
+
+  it("keeps a longer saved value until the field itself is edited", async () => {
+    const long_value = "a".repeat(260);
+    const first = contact_to_form_data(await saved(form(long_value)));
+
+    for (const save of [sync_legacy_fields, reconcile_entry_fields]) {
+      const other_edit = await saved(save({ ...first, company: "Acme" }, first));
+
+      expect(other_edit.company).toBe("Acme");
+      expect(other_edit.pronouns).toBe(long_value);
+      expect(
+        save({ ...first, pronouns: `${long_value}b` }, first).pronouns,
+      ).toBe("a".repeat(200));
+      expect(save({ ...first, pronouns: "" }, first).pronouns).toBeUndefined();
+    }
   });
 });

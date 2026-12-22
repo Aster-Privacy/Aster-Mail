@@ -220,4 +220,21 @@ describe("mobile contact pronouns", () => {
       state.contacts.find((entry) => entry.id === "c1")?.pronouns,
     ).toBeUndefined();
   });
+
+  it("keeps a longer saved value when another field is edited", async () => {
+    const long_value = "a".repeat(260);
+    const update = vi
+      .spyOn(contacts_api, "update_contact_encrypted")
+      .mockResolvedValue({ data: { success: true } } as never);
+
+    await render(<Probe />);
+    await act(async () =>
+      state.handle_open_edit({ ...contact, pronouns: long_value }),
+    );
+    await act(async () => state.update_form("company", "Acme"));
+    await act(async () => state.handle_save());
+
+    expect(update.mock.calls[0][1].company).toBe("Acme");
+    expect(update.mock.calls[0][1].pronouns).toBe(long_value);
+  });
 });

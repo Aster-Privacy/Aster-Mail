@@ -151,4 +151,18 @@ describe("contact form pronouns", () => {
     expect(submitted).toHaveLength(1);
     expect(submitted[0].pronouns).toBeUndefined();
   });
+
+  it("shortens a longer saved value only when the field is edited", async () => {
+    const long_value = "a".repeat(260);
+
+    await render_form({ ...contact, pronouns: long_value });
+    await submit();
+    await type_into(field(), `${long_value}b`);
+    await submit();
+
+    expect(submitted.map((data) => data.pronouns)).toEqual([
+      long_value,
+      "a".repeat(200),
+    ]);
+  });
 });

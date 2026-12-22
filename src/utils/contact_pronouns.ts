@@ -25,3 +25,12 @@ export const MAX_PRONOUNS_LENGTH = 200;
 export function clean_pronouns(raw: unknown): string | undefined {
   return clean_relation_text(raw, MAX_PRONOUNS_LENGTH) || undefined;
 }
+
+export function edited_pronouns(
+  value: string | undefined,
+  original: string | undefined,
+): string | undefined {
+  if (original?.trim() && value === original) return original;
+
+  return clean_pronouns(value);
+}
