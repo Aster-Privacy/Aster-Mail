@@ -99,31 +99,48 @@ interface PreviewRow extends ParsedRow {
   invalid_reason?: string;
 }
 
-function parse_csv_row(line: string): string[] {
-  const cols: string[] = [];
+function parse_csv_records(text: string): string[][] {
+  const records: string[][] = [];
+  let cols: string[] = [];
   let cur = "";
   let in_quotes = false;
 
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
 
-    if (ch === '"') {
-      if (in_quotes && line[i + 1] === '"') {
+    if (ch === '"' && in_quotes) {
+      if (text[i + 1] === '"') {
         cur += '"';
         i++;
       } else {
-        in_quotes = !in_quotes;
+        in_quotes = false;
       }
+    } else if (ch === '"' && !in_quotes && cur.length === 0) {
+      in_quotes = true;
     } else if (ch === "," && !in_quotes) {
       cols.push(cur);
       cur = "";
+    } else if ((ch === "\r" || ch === "\n") && !in_quotes) {
+      if (ch === "\r" && text[i + 1] === "\n") {
+        i++;
+      }
+      cols.push(cur);
+      cur = "";
+      if (cols.some((col) => col.trim().length > 0)) {
+        records.push(cols);
+      }
+      cols = [];
     } else {
       cur += ch;
     }
   }
-  cols.push(cur);
 
-  return cols;
+  cols.push(cur);
+  if (cols.some((col) => col.trim().length > 0)) {
+    records.push(cols);
+  }
+
+  return records;
 }
 
 interface ProtonPassItem {
@@ -256,19 +273,19 @@ function read_cell(cols: string[], index: number): string | undefined {
 
 function parse_csv_file(text: string): ParsedRow[] {
   const without_bom = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-  const lines = without_bom.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  const records = parse_csv_records(without_bom);
 
-  if (lines.length === 0) return [];
+  if (records.length === 0) return [];
 
-  const first_cols = parse_csv_row(lines[0]);
+  const first_cols = records[0];
   const first_row_is_data = (first_cols[0] ?? "").includes("@");
 
   const header = first_row_is_data
     ? []
     : first_cols.map((h) => h.toLowerCase().trim());
-  const data_lines = first_row_is_data ? lines : lines.slice(1);
+  const data_records = first_row_is_data ? records : records.slice(1);
 
-  if (data_lines.length === 0) return [];
+  if (data_records.length === 0) return [];
 
   const alias_col = header.findIndex((h) =>
     ["alias", "email", "address"].includes(h),
@@ -282,8 +299,8 @@ function parse_csv_file(text: string): ParsedRow[] {
   const rows: ParsedRow[] = [];
   const seen = new Set<string>();
 
-  for (let i = 0; i < data_lines.length; i++) {
-    const cols = parse_csv_row(data_lines[i]);
+  for (let i = 0; i < data_records.length; i++) {
+    const cols = data_records[i];
 
     let raw_address = "";
 
