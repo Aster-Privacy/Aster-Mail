@@ -98,6 +98,7 @@ import { emit_email_sent } from "@/hooks/mail_events";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import { show_toast } from "@/components/toast/simple_toast";
 import { refuse_send_for_owner } from "@/services/compose_owner";
+import { is_sending_limited } from "@/services/sending_state";
 import {
   extract_inline_images,
   type Attachment,
@@ -1080,6 +1081,8 @@ export async function send_email_with_undo(
         is_server_queued: true,
       };
     }
+
+    if (is_sending_limited()) return null;
   }
 
   const delay_ms = delay_seconds * 1000;

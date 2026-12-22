@@ -12106,6 +12106,12 @@ export const tr = {
     rename_saved: "Ad güncellendi",
   },
   errors: {
+    sending_limited: "Gönderim sınırlandı",
+    sending_limited_body: "Olağan dışı bazı etkinlikleri incelerken bu hesaptan gönderimi sınırladık. Tüm postalarınızı okumaya, aramaya ve dışa aktarmaya devam edebilirsiniz.",
+    sending_limited_body_verify: "Olağan dışı bazı etkinlikleri incelerken bu hesaptan gönderimi sınırladık. Tüm postalarınızı okumaya, aramaya ve dışa aktarmaya devam edebilirsiniz. Ücretli bir plana yükseltmek hesabınızı doğrular ve gönderimi yeniden açar.",
+    sending_limited_verify_action: "Doğrulamak için yükselt",
+    alias_removed_for_safety: "Güvenlik nedeniyle kaldırıldı",
+    alias_removed_for_safety_body: "Bu takma ad, başka birinin kimliğine bürünmek için kullanılabilecek gibi göründüğünden kaldırıldı.",
     alias_sending_disabled: "Bu takma addan gönderim kapalı. Bu adresten göndermek için önce gönderimi açın.",
     auth_salt_collision:
       "Sunucu güvenli olmayan bir değer gönderdiği için oturum açma durduruldu ve hiçbir şeyin kilidi açılmadı. Yeniden denemeden önce destek ile iletişime geç.",

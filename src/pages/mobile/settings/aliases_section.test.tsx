@@ -38,6 +38,7 @@ const mock_state = vi.hoisted(() => ({
     display_name?: string;
     is_enabled: boolean;
     downgrade_grace_expires_at?: string;
+    removed_for_safety?: boolean;
   }[],
 }));
 
@@ -284,5 +285,25 @@ describe("mobile AliasesSection downgrade grace period", () => {
 
     expect(switch_for("shopping@astermail.org")?.disabled).toBe(false);
     expect(host.textContent).not.toContain("settings.alias_grace_upgrade_hint");
+  });
+});
+
+describe("mobile AliasesSection alias removed for safety", () => {
+  it("explains the removal and offers no controls", async () => {
+    mock_state.aliases = [
+      {
+        id: "1",
+        full_address: "billing@example.com",
+        is_enabled: false,
+        removed_for_safety: true,
+      },
+    ];
+    await render(<AliasesSection on_back={() => {}} on_close={() => {}} />);
+
+    expect(host.textContent).toContain("errors.alias_removed_for_safety");
+    expect(host.textContent).toContain("errors.alias_removed_for_safety_body");
+    expect(
+      host.querySelector('input[aria-label="billing@example.com"]'),
+    ).toBeNull();
   });
 });

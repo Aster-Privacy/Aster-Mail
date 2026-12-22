@@ -38,6 +38,7 @@ import {
   StarIcon as StarSolidIcon,
 } from "@heroicons/react/24/solid";
 
+import { SendingLimitedMark } from "@/components/common/sending_limited_tip";
 import { MarkUnreadIcon } from "@/components/email/read_state_icons";
 import {
   SwipeActions,
@@ -624,7 +625,11 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             }`}
             data-testid="mobile-row-time"
           >
-            {format_email_list(new Date(timestamp))}
+            {email.sending_limited ? (
+              <SendingLimitedMark />
+            ) : (
+              format_email_list(new Date(timestamp))
+            )}
           </span>
         </div>
 

@@ -113,11 +113,15 @@ import {
   is_sender_alias_cache_populated,
 } from "./use_sender_aliases";
 
+import { decrypt_aliases } from "@/services/api/aliases";
+
 let container: HTMLDivElement;
 let root: Root;
 
+let seen_options: { email: string }[] = [];
+
 function Probe() {
-  use_sender_aliases([]);
+  seen_options = use_sender_aliases([]).sender_options;
 
   return null;
 }
@@ -166,5 +170,28 @@ describe("own address entries", () => {
       ALIAS_ADDRESS,
       DOMAIN_ADDRESS,
     ]);
+  });
+});
+
+describe("aliases removed for safety", () => {
+  it("are not offered as a sender", async () => {
+    vi.mocked(decrypt_aliases).mockResolvedValueOnce([
+      { id: "a1", full_address: ALIAS_ADDRESS, is_enabled: true },
+      {
+        id: "a2",
+        full_address: "removed@astermail.org",
+        is_enabled: true,
+        removed_for_safety: true,
+      },
+    ] as never);
+    await act(async () => {
+      root.render(<Probe />);
+    });
+    await flush();
+
+    const offered = seen_options.map((option) => option.email);
+
+    expect(offered).toContain(ALIAS_ADDRESS);
+    expect(offered).not.toContain("removed@astermail.org");
   });
 });

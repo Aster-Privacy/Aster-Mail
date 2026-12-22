@@ -50,6 +50,11 @@ import { api_client, type ApiResponse } from "../client";
 import { array_to_base64 } from "../sender_utils";
 
 import {
+  block_if_sending_limited,
+  sending_limited_response,
+} from "@/services/sending_state";
+
+import {
   generate_account_token,
   encrypt_account_data,
   decrypt_account_data,
@@ -747,6 +752,8 @@ export async function send_via_external_account(
   if (to.length === 0 && cc.length === 0 && bcc.length === 0) {
     return { error: get_active_translations().errors.no_recipients };
   }
+
+  if (block_if_sending_limited()) return sending_limited_response();
 
   try {
     const payload: Record<string, unknown> = {

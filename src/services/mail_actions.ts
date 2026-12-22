@@ -51,6 +51,10 @@ import { get_aster_footer } from "@/components/compose/compose_shared_core";
 import { sanitize_outgoing_html } from "@/lib/html_sanitizer";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { refuse_send_for_owner } from "@/services/compose_owner";
+import {
+  block_if_sending_limited,
+  sending_limited_message,
+} from "@/services/sending_state";
 import { resolve_reply_prefix } from "@/lib/reply_defaults";
 import { ignore_error } from "@/lib/ignore_error";
 import { safe_sender_name } from "@/lib/sender_trust_store";
@@ -394,6 +398,14 @@ async function dispatch_reply(
 
   if (refused_at_start) return refused_at_start;
 
+  if (block_if_sending_limited()) {
+    const error = sending_limited_message();
+
+    callbacks.on_error?.(error);
+
+    return { success: false, error };
+  }
+
   const { resolve_current_user } = await import("./current_identity");
   const current_user = await resolve_current_user();
 
@@ -636,6 +648,14 @@ async function dispatch_forward(
   );
 
   if (refused_at_start) return refused_at_start;
+
+  if (block_if_sending_limited()) {
+    const error = sending_limited_message();
+
+    callbacks.on_error?.(error);
+
+    return { success: false, error };
+  }
 
   if (params.recipients.length === 0) {
     const error = get_active_translations().errors.no_recipients;

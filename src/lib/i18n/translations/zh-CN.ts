@@ -10983,6 +10983,12 @@ export const zh_CN = {
     rename_saved: "名称已更新",
   },
   errors: {
+    sending_limited: "发送受限",
+    sending_limited_body: "我们正在审核一些异常活动，在此期间限制了此账户的发送功能。你仍然可以阅读、搜索和导出所有邮件。",
+    sending_limited_body_verify: "我们正在审核一些异常活动，在此期间限制了此账户的发送功能。你仍然可以阅读、搜索和导出所有邮件。升级到付费套餐即可验证你的账户并恢复发送功能。",
+    sending_limited_verify_action: "升级以验证",
+    alias_removed_for_safety: "出于安全考虑已移除",
+    alias_removed_for_safety_body: "此别名已被移除，因为它看起来可能被用来冒充他人。",
     alias_sending_disabled: "已关闭从此别名发送。要从此别名发送，请先开启发送功能。",
     auth_salt_collision:
       "由于服务器发送了不安全的值，登录已停止，没有解锁任何内容。请先联系支持团队，然后再重试。",

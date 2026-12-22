@@ -44,6 +44,7 @@ import {
   Squares2X2Icon,
 } from "@heroicons/react/24/outline";
 
+import { ScheduledFailureBanner } from "@/components/scheduled/scheduled_failure_banner";
 import { ReadToggleIcon } from "@/components/email/read_state_icons";
 import {
   archive_keeps_row,
@@ -125,7 +126,6 @@ import {
 } from "@/components/screener/new_senders_banner";
 import { FoundUsPrompt } from "@/components/survey/found_us_prompt";
 import { TwoFactorBanner } from "@/components/onboarding/two_factor_banner";
-import { scheduled_failure_message_key } from "@/components/scheduled/scheduled_failure";
 import { use_sender_alias_backfill } from "@/hooks/use_sender_alias_backfill";
 import { use_auth } from "@/contexts/auth/use_auth_hook";
 import { is_spam_reportable } from "@/lib/utils";
@@ -1899,12 +1899,11 @@ function MobileInbox({
                 )
               : ""}
           </p>
-          {scheduled_target?.status === "failed" && (
-            <div className="mb-3 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-[12px] text-danger">
-              {t(
-                scheduled_failure_message_key(scheduled_target?.failure_reason),
-              )}
-            </div>
+          {scheduled_target && (
+            <ScheduledFailureBanner
+              className="mb-3"
+              scheduled={scheduled_target}
+            />
           )}
           <div className="space-y-1">
             {scheduled_target_readable && (

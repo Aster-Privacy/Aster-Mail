@@ -176,6 +176,21 @@ describe("heal_legacy_routing_hashes", () => {
     expect(post_mock).toHaveBeenCalledTimes(2);
   });
 
+  it("leaves an alias removed for safety alone", async () => {
+    const heal = await load_heal();
+    const legacy = await compute_legacy_routing_hash("a.b", "aster.cx");
+
+    decrypt_mock.mockResolvedValue({
+      local_part: "a.b",
+      decryption_failed: false,
+    });
+
+    expect(
+      await heal([make_alias("x", legacy, { removed_for_safety: true })]),
+    ).toBe(false);
+    expect(post_mock).not.toHaveBeenCalled();
+  });
+
   it("sends nothing that is not shaped like a local part", async () => {
     const heal = await load_heal();
     const texts = [

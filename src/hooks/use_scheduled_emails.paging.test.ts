@@ -26,6 +26,7 @@ interface ServerItem {
   id: string;
   scheduled_at: string;
   status: string;
+  failure_reason?: string;
 }
 
 const server = vi.hoisted(() => ({
@@ -234,6 +235,26 @@ describe("use_scheduled_emails paging", () => {
     expect(latest().state.has_more).toBe(false);
     expect(ids(latest())).toEqual(make_items(120).map((i) => i.id));
     expect(server.list_calls.map((c) => c.offset ?? 0)).toEqual([0, 45, 90]);
+
+    act(() => root.unmount());
+  });
+
+  it("labels a message kept because sending is limited", async () => {
+    server.items = [
+      {
+        id: "limited",
+        scheduled_at: new Date(Date.now() - 60_000).toISOString(),
+        status: "failed",
+        failure_reason: "SENDING_LIMITED",
+      },
+    ];
+    const { latest, root } = render_hook();
+
+    await flush();
+
+    expect(latest().state.emails.map((e) => e.timestamp)).toEqual([
+      "errors.sending_limited",
+    ]);
 
     act(() => root.unmount());
   });

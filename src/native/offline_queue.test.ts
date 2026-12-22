@@ -155,10 +155,16 @@ import {
   initialize_offline_queue,
   is_permanent_failure,
   process_offline_queue,
+  resume_held_sends,
   retry_failed_actions,
 } from "./offline_queue";
 
 import { MAIL_EVENTS } from "@/hooks/mail_events";
+import {
+  SENDING_LIMITED_EVENT,
+  apply_sending_status,
+  reset_sending_state,
+} from "@/services/sending_state";
 import { RecipientClassificationUnavailableError } from "@/services/send_queue_types";
 
 const LEGACY_KEY = "aster_offline_queue";
@@ -1304,5 +1310,69 @@ describe("offline queue replay gates", () => {
         >
       ).client_send_id,
     ).toBe("g1");
+  });
+});
+
+describe("offline queue while sending is limited", () => {
+  const announced = vi.fn();
+
+  beforeEach(() => {
+    localStorage.clear();
+    hoisted.account_id.value = "acct_a";
+    hoisted.execute_send.mockReset();
+    hoisted.execute_send.mockResolvedValue(undefined);
+    hoisted.update_item_metadata.mockClear();
+    announced.mockReset();
+    window.addEventListener(SENDING_LIMITED_EVENT, announced);
+  });
+
+  afterEach(async () => {
+    window.removeEventListener(SENDING_LIMITED_EVENT, announced);
+    reset_sending_state();
+    resume_held_sends();
+    await process_offline_queue();
+  });
+
+  it("keeps the message, never retries it, and says so once", async () => {
+    apply_sending_status({ sending_limited: true });
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([send_action("s1"), send_action("s2"), star_action("a1")]),
+    );
+
+    await process_offline_queue();
+    await process_offline_queue();
+
+    const queue = await get_queue();
+
+    expect(hoisted.execute_send).not.toHaveBeenCalled();
+    expect(hoisted.update_item_metadata).toHaveBeenCalledTimes(1);
+    expect(queue.map((action) => action.id)).toEqual(["s1", "s2"]);
+    expect(queue.every((action) => action.retry_count === 0)).toBe(true);
+    expect(await get_failed_actions()).toHaveLength(0);
+    expect(announced).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a message the server refuses and sends it after sending is back", async () => {
+    hoisted.execute_send.mockImplementationOnce(async () => {
+      apply_sending_status({ sending_limited: true });
+      throw http_error(403);
+    });
+    localStorage.setItem(SCOPED_KEY_A, JSON.stringify([send_action("s3")]));
+
+    await process_offline_queue();
+    await process_offline_queue();
+
+    expect(hoisted.execute_send).toHaveBeenCalledTimes(1);
+    expect(await get_queue()).toHaveLength(1);
+    expect(await get_failed_actions()).toHaveLength(0);
+
+    apply_sending_status({ sending_limited: false });
+    resume_held_sends();
+
+    await vi.waitFor(async () => {
+      expect(hoisted.execute_send).toHaveBeenCalledTimes(2);
+      expect(await get_queue()).toHaveLength(0);
+    });
   });
 });

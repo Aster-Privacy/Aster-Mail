@@ -24,12 +24,17 @@ import { is_native_platform, get_network_status } from "./capacitor_bridge";
 import { haptic_notification } from "./haptic_feedback";
 
 import { user_facing_error } from "@/utils/user_facing_error";
+import { ignore_error } from "@/lib/ignore_error";
 import { MAIL_EVENTS } from "@/hooks/mail_events";
 import {
   accounts_storage_unreadable,
   get_current_account_id,
 } from "@/services/account_manager";
 import { send_owner_refusal } from "@/services/compose_owner";
+import {
+  announce_sending_limited,
+  is_sending_limited,
+} from "@/services/sending_state";
 
 export type OfflineActionType =
   "send_email" | "archive" | "delete" | "star" | "mark_read" | "move";
@@ -457,6 +462,21 @@ export async function get_failed_actions(): Promise<QueuedAction[]> {
   return run_exclusive(read_failed_unlocked);
 }
 
+let held_sends_announced = false;
+
+function announce_held_sends(): void {
+  if (held_sends_announced) return;
+  held_sends_announced = true;
+  announce_sending_limited();
+}
+
+export function resume_held_sends(): void {
+  held_sends_announced = false;
+  void process_offline_queue().catch((caught) =>
+    ignore_error("native/offline_queue:resume_held_sends", caught),
+  );
+}
+
 export async function process_offline_queue(): Promise<void> {
   if (is_processing) return;
 
@@ -488,6 +508,11 @@ export async function process_offline_queue(): Promise<void> {
         break;
       }
 
+      if (action.type === "send_email" && is_sending_limited()) {
+        announce_held_sends();
+        continue;
+      }
+
       try {
         await process_action(action, owner);
         await remove_from_queue(action.id, owner);
@@ -500,6 +525,11 @@ export async function process_offline_queue(): Promise<void> {
         ) {
           owner_changed = true;
           break;
+        }
+
+        if (action.type === "send_email" && is_sending_limited()) {
+          announce_held_sends();
+          continue;
         }
 
         if (!(error instanceof OfflineActionError && error.awaits_prompt)) {

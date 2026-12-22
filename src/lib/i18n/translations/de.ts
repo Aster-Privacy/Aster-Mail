@@ -12364,6 +12364,12 @@ export const de = {
     rename_saved: "Name aktualisiert",
   },
   errors: {
+    sending_limited: "Das Senden ist eingeschränkt",
+    sending_limited_body: "Wir haben das Senden für dieses Konto eingeschränkt, während wir ungewöhnliche Aktivitäten prüfen. Du kannst weiterhin alle deine E-Mails lesen, durchsuchen und exportieren.",
+    sending_limited_body_verify: "Wir haben das Senden für dieses Konto eingeschränkt, während wir ungewöhnliche Aktivitäten prüfen. Du kannst weiterhin alle deine E-Mails lesen, durchsuchen und exportieren. Mit dem Wechsel zu einem kostenpflichtigen Tarif wird dein Konto verifiziert und das Senden wieder eingeschaltet.",
+    sending_limited_verify_action: "Zum Verifizieren erweitern",
+    alias_removed_for_safety: "Aus Sicherheitsgründen entfernt",
+    alias_removed_for_safety_body: "Dieser Alias wurde entfernt, weil er den Eindruck erweckte, dass sich damit jemand als eine andere Person ausgeben könnte.",
     alias_sending_disabled: "Das Senden von diesem Alias ist ausgeschaltet. Um von ihm zu senden, schalte das Senden zuerst ein.",
     auth_salt_collision:
       "Die Anmeldung wurde abgebrochen, weil der Server einen unsicheren Wert gesendet hat. Es wurde nichts entsperrt. Kontaktieren Sie den Support, bevor Sie es erneut versuchen.",

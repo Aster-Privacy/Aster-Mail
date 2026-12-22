@@ -32,6 +32,10 @@ import {
   begin_account_transition,
   register_account_count_source,
 } from "@/services/compose_owner";
+import {
+  apply_sending_status,
+  reset_sending_state,
+} from "@/services/sending_state";
 import { get_translations_async } from "@/lib/i18n/translations";
 
 vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
@@ -315,5 +319,26 @@ describe("inline replies stay with the account that opened them", () => {
 
     expect(mocked_create).toHaveBeenCalledTimes(1);
     expect(mocked_create.mock.calls[0][6]).toBe("account-a");
+  });
+
+  it("keeps an inline reply open while sending is limited", async () => {
+    const on_close = vi.fn();
+
+    vi.spyOn(api_client, "get").mockResolvedValue({ error: "offline" });
+    await render_section(on_close);
+    await type_text("a quick reply");
+    apply_sending_status({ sending_limited: true });
+    await click_send();
+
+    expect(mocked_send).not.toHaveBeenCalled();
+    expect(on_close).not.toHaveBeenCalled();
+    expect(
+      (container.querySelector("textarea") as HTMLTextAreaElement).value,
+    ).toBe("a quick reply");
+
+    reset_sending_state();
+    await click_send();
+
+    expect(mocked_send).toHaveBeenCalledTimes(1);
   });
 });

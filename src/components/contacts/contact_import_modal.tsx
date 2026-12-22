@@ -110,6 +110,7 @@ function get_csv_field_options(t: (key: TranslationKey) => string): {
     { value: "last_name", label: t("common.last_name") },
     { value: "name_suffix", label: t("common.name_suffix") },
     { value: "nickname", label: t("common.nickname") },
+    { value: "pronouns", label: t("common.pronouns") },
     { value: "emails", label: t("common.email") },
     { value: "phone", label: t("common.phone") },
     { value: "company", label: t("common.company") },

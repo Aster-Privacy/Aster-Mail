@@ -305,6 +305,11 @@ export function ContactDetailView({
             <p className="text-[20px] font-bold text-[var(--text-primary)]">
               {display_name}
             </p>
+            {contact.pronouns && (
+              <p className="mt-0.5 break-words text-[14px] text-[var(--text-muted)]">
+                {contact.pronouns}
+              </p>
+            )}
             {contact.company && (
               <p className="mt-0.5 text-[14px] text-[var(--text-muted)]">
                 {contact.job_title

@@ -139,7 +139,8 @@ function UndecryptableAliasCard({
 }) {
   const { t } = use_i18n();
   const orphaned = alias.orphaned_by_key_rotation === true;
-  const restorable = alias_is_restorable(alias);
+  const removed = alias.removed_for_safety === true;
+  const restorable = !removed && alias_is_restorable(alias);
   const [restore_open, set_restore_open] = useState(false);
   const [claimed_local_part, set_claimed_local_part] = useState("");
   const [restoring, set_restoring] = useState(false);
@@ -200,6 +201,11 @@ function UndecryptableAliasCard({
             ? t("settings.alias_orphaned_hint")
             : t("settings.alias_decrypt_failed_hint")}
         </p>
+        {removed && (
+          <p className="text-xs mt-0.5 text-txt-muted">
+            {t("errors.alias_removed_for_safety_body")}
+          </p>
+        )}
         {restorable && !restore_open && (
           <button
             className="mt-1.5 text-xs font-medium text-brand hover:underline"
@@ -255,20 +261,22 @@ function UndecryptableAliasCard({
           </div>
         )}
       </div>
-      <Button
-        className={`h-8 w-8 flex-shrink-0 ${
-          orphaned
-            ? "text-txt-muted hover:text-[var(--color-danger)] hover:bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)]"
-            : "text-[var(--color-danger)] hover:text-[var(--color-danger)] hover:bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)]"
-        }`}
-        disabled={deleting}
-        size="icon"
-        title={t("common.delete")}
-        variant="ghost"
-        onClick={() => on_delete(alias.id)}
-      >
-        {deleting ? <Spinner size="xs" /> : <TrashIcon className="w-4 h-4" />}
-      </Button>
+      {!removed && (
+        <Button
+          className={`h-8 w-8 flex-shrink-0 ${
+            orphaned
+              ? "text-txt-muted hover:text-[var(--color-danger)] hover:bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)]"
+              : "text-[var(--color-danger)] hover:text-[var(--color-danger)] hover:bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)]"
+          }`}
+          disabled={deleting}
+          size="icon"
+          title={t("common.delete")}
+          variant="ghost"
+          onClick={() => on_delete(alias.id)}
+        >
+          {deleting ? <Spinner size="xs" /> : <TrashIcon className="w-4 h-4" />}
+        </Button>
+      )}
     </Island>
   );
 }
@@ -410,15 +418,20 @@ export function AliasList({
     set_current_page(0);
   }, [search_query, filter_mode, sort_mode]);
 
+  const selectable_aliases = useMemo(
+    () => filtered_aliases.filter((a) => !a.removed_for_safety),
+    [filtered_aliases],
+  );
+
   useEffect(() => {
     set_selected_ids((prev) => {
       if (prev.size === 0) return prev;
-      const visible = new Set(filtered_aliases.map((a) => a.id));
+      const visible = new Set(selectable_aliases.map((a) => a.id));
       const next = new Set(Array.from(prev).filter((id) => visible.has(id)));
 
       return next.size === prev.size ? prev : next;
     });
-  }, [filtered_aliases]);
+  }, [selectable_aliases]);
 
   useEffect(() => {
     if (current_page > total_pages - 1) {
@@ -459,7 +472,7 @@ export function AliasList({
 
   const handle_select_all = (checked: boolean) => {
     if (checked) {
-      set_selected_ids(new Set(filtered_aliases.map((a) => a.id)));
+      set_selected_ids(new Set(selectable_aliases.map((a) => a.id)));
     } else {
       set_selected_ids(new Set());
     }
@@ -626,8 +639,8 @@ export function AliasList({
   const skeleton_visible = use_delayed_flag(aliases_loading);
 
   const all_filtered_selected =
-    filtered_aliases.length > 0 &&
-    filtered_aliases.every((a) => selected_ids.has(a.id));
+    selectable_aliases.length > 0 &&
+    selectable_aliases.every((a) => selected_ids.has(a.id));
 
   if (aliases_loading) {
     if (!skeleton_visible) return null;
