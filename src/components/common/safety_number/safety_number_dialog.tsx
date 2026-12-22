@@ -36,6 +36,7 @@ import {
   clear_safety_number_verification,
   load_safety_number,
   mark_safety_number_verified,
+  type SafetyNumberConfirmation,
   type SafetyNumberView,
 } from "@/services/crypto/safety_number_status";
 
@@ -65,9 +66,11 @@ export function SafetyNumberDialog({
     let live = true;
 
     set_loaded(null);
-    void load_safety_number(email).then((view) => {
-      if (live) set_loaded(view ?? "unavailable");
-    });
+    void load_safety_number(email)
+      .catch(() => null)
+      .then((view) => {
+        if (live) set_loaded(view ?? "unavailable");
+      });
 
     return () => {
       live = false;
@@ -92,14 +95,19 @@ export function SafetyNumberDialog({
 
     set_is_saving(true);
 
-    const outcome =
-      view.state === "verified"
-        ? (await clear_safety_number_verification(view.email))
-          ? "verified"
-          : "failed"
-        : await mark_safety_number_verified(view);
+    let outcome: SafetyNumberConfirmation = "failed";
 
-    set_is_saving(false);
+    try {
+      if (view.state !== "verified") {
+        outcome = await mark_safety_number_verified(view);
+      } else if (await clear_safety_number_verification(view.email)) {
+        outcome = "verified";
+      }
+    } catch {
+      outcome = "failed";
+    } finally {
+      set_is_saving(false);
+    }
 
     if (outcome !== "verified") {
       show_toast(
@@ -111,7 +119,9 @@ export function SafetyNumberDialog({
         "error",
       );
       set_loaded(null);
-      set_loaded((await load_safety_number(email)) ?? "unavailable");
+      set_loaded(
+        (await load_safety_number(email).catch(() => null)) ?? "unavailable",
+      );
 
       return;
     }
@@ -134,6 +144,14 @@ export function SafetyNumberDialog({
             <p className="truncate text-[15px] font-medium text-txt-primary">
               {label}
             </p>
+            {label.toLowerCase() !== email.toLowerCase() && (
+              <p
+                className="truncate text-[13px] text-txt-muted"
+                data-testid="safety_number_email"
+              >
+                {email}
+              </p>
+            )}
             {view?.state === "verified" && (
               <p className="text-[13px] text-txt-muted">
                 {t("common.safety_number_verified")}

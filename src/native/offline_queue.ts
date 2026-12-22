@@ -29,6 +29,7 @@ import {
   accounts_storage_unreadable,
   get_current_account_id,
 } from "@/services/account_manager";
+import { send_owner_refusal } from "@/services/compose_owner";
 
 export type OfflineActionType =
   "send_email" | "archive" | "delete" | "star" | "mark_read" | "move";
@@ -56,6 +57,13 @@ class OfflineActionError extends Error {
     this.status = status;
     this.awaits_prompt = awaits_prompt;
     this.name = "OfflineActionError";
+  }
+}
+
+class ReplayOwnerChangedError extends Error {
+  constructor() {
+    super("replay owner changed");
+    this.name = "ReplayOwnerChangedError";
   }
 }
 
@@ -107,8 +115,24 @@ async function resolve_account_scope(): Promise<string | null> {
   return account_id;
 }
 
-async function resolve_queue_key(): Promise<string> {
-  const account_id = await resolve_account_scope();
+async function replay_owner_is_current(owner: string | null): Promise<boolean> {
+  try {
+    if ((await resolve_account_scope()) !== owner) return false;
+  } catch {
+    return false;
+  }
+
+  return send_owner_refusal(owner) === null;
+}
+
+async function assert_replay_owner(owner: string | null): Promise<void> {
+  if (await replay_owner_is_current(owner)) return;
+
+  throw new ReplayOwnerChangedError();
+}
+
+async function resolve_queue_key(owner?: string | null): Promise<string> {
+  const account_id = owner ?? (await resolve_account_scope());
 
   return account_id ? `${QUEUE_KEY}:${account_id}` : QUEUE_KEY;
 }
@@ -315,8 +339,10 @@ export async function enqueue_action(
   return action.id;
 }
 
-async function read_queue_unlocked(): Promise<QueuedAction[]> {
-  const key = await resolve_queue_key();
+async function read_queue_unlocked(
+  owner?: string | null,
+): Promise<QueuedAction[]> {
+  const key = await resolve_queue_key(owner);
 
   await migrate_legacy_queue(key);
 
@@ -347,9 +373,12 @@ async function quarantine_unreadable_queue(
   await remove_raw(key);
 }
 
-async function write_queue_unlocked(queue: QueuedAction[]): Promise<void> {
+async function write_queue_unlocked(
+  queue: QueuedAction[],
+  owner?: string | null,
+): Promise<void> {
   const value = JSON.stringify(queue);
-  const key = await resolve_queue_key();
+  const key = await resolve_queue_key(owner);
 
   await write_raw(key, value);
 }
@@ -362,24 +391,29 @@ async function save_queue(queue: QueuedAction[]): Promise<void> {
   await run_exclusive(() => write_queue_unlocked(queue));
 }
 
-export async function remove_from_queue(id: string): Promise<void> {
+export async function remove_from_queue(
+  id: string,
+  owner?: string | null,
+): Promise<void> {
   await run_exclusive(async () => {
-    const queue = await read_queue_unlocked();
+    const queue = await read_queue_unlocked(owner);
     const filtered = queue.filter((action) => action.id !== id);
 
-    await write_queue_unlocked(filtered);
+    await write_queue_unlocked(filtered, owner);
   });
 }
 
-async function resolve_failed_key(): Promise<string> {
-  const account_id = await resolve_account_scope();
+async function resolve_failed_key(owner?: string | null): Promise<string> {
+  const account_id = owner ?? (await resolve_account_scope());
 
   return account_id ? `${FAILED_KEY}:${account_id}` : FAILED_KEY;
 }
 
-async function read_failed_unlocked(): Promise<QueuedAction[]> {
+async function read_failed_unlocked(
+  owner?: string | null,
+): Promise<QueuedAction[]> {
   try {
-    const key = await resolve_failed_key();
+    const key = await resolve_failed_key(owner);
     const stored = await read_raw(key);
     const parsed = stored ? JSON.parse(stored) : [];
 
@@ -389,24 +423,33 @@ async function read_failed_unlocked(): Promise<QueuedAction[]> {
   }
 }
 
-async function write_failed_unlocked(actions: QueuedAction[]): Promise<void> {
-  const key = await resolve_failed_key();
+async function write_failed_unlocked(
+  actions: QueuedAction[],
+  owner?: string | null,
+): Promise<void> {
+  const key = await resolve_failed_key(owner);
 
   await write_raw(key, JSON.stringify(actions));
 }
 
-async function move_action_to_failed(action: QueuedAction): Promise<void> {
+async function move_action_to_failed(
+  action: QueuedAction,
+  owner: string | null,
+): Promise<void> {
   await run_exclusive(async () => {
-    const queue = await read_queue_unlocked();
+    const queue = await read_queue_unlocked(owner);
 
-    await write_queue_unlocked(queue.filter((a) => a.id !== action.id));
+    await write_queue_unlocked(
+      queue.filter((a) => a.id !== action.id),
+      owner,
+    );
 
-    const failed = await read_failed_unlocked();
+    const failed = await read_failed_unlocked(owner);
 
     if (!failed.some((a) => a.id === action.id)) {
       failed.push(action);
     }
-    await write_failed_unlocked(failed);
+    await write_failed_unlocked(failed, owner);
   });
 }
 
@@ -429,34 +472,53 @@ export async function process_offline_queue(): Promise<void> {
 
   let replayed_count = 0;
   let dropped_count = 0;
+  let replay_owner: string | null = null;
+  let owner_changed = false;
 
   try {
-    const queue = await get_queue();
+    const owner = await resolve_account_scope();
+
+    replay_owner = owner;
+
+    const queue = await run_exclusive(() => read_queue_unlocked(owner));
 
     for (const action of queue) {
+      if (!(await replay_owner_is_current(owner))) {
+        owner_changed = true;
+        break;
+      }
+
       try {
-        await process_action(action);
-        await remove_from_queue(action.id);
+        await process_action(action, owner);
+        await remove_from_queue(action.id, owner);
         replayed_count++;
         await haptic_notification("success");
       } catch (error) {
+        if (
+          error instanceof ReplayOwnerChangedError ||
+          !(await replay_owner_is_current(owner))
+        ) {
+          owner_changed = true;
+          break;
+        }
+
         if (!(error instanceof OfflineActionError && error.awaits_prompt)) {
           action.retry_count++;
         }
         action.last_error = user_facing_error(error, "Unknown error");
 
         if (action.retry_count >= MAX_RETRIES || is_permanent_failure(error)) {
-          await move_action_to_failed(action);
+          await move_action_to_failed(action, owner);
           dropped_count++;
           notify_queue_failure(action);
         } else {
           await run_exclusive(async () => {
-            const queue = await read_queue_unlocked();
+            const queue = await read_queue_unlocked(owner);
             const index = queue.findIndex((a) => a.id === action.id);
 
             if (index !== -1) {
               queue[index] = action;
-              await write_queue_unlocked(queue);
+              await write_queue_unlocked(queue, owner);
             }
           });
         }
@@ -473,12 +535,25 @@ export async function process_offline_queue(): Promise<void> {
       emit_window_event(MAIL_EVENTS.MAIL_STATS_STALE);
     }
   }
+
+  if (!owner_changed) return;
+
+  const current_owner = await resolve_account_scope().catch(() => replay_owner);
+
+  if (current_owner !== replay_owner) await process_offline_queue();
 }
 
-async function process_action(action: QueuedAction): Promise<void> {
+async function process_action(
+  action: QueuedAction,
+  owner: string | null,
+): Promise<void> {
   switch (action.type) {
     case "send_email":
-      await process_send_email(action.payload as SendEmailPayload, action.id);
+      await process_send_email(
+        action.payload as SendEmailPayload,
+        action.id,
+        owner,
+      );
       break;
     case "archive":
       await process_archive(action.payload as EmailActionPayload);
@@ -540,6 +615,7 @@ const GATE_REJECTED_STATUS = 422;
 async function process_send_email(
   payload: SendEmailPayload,
   client_send_id: string,
+  owner: string | null,
 ): Promise<void> {
   const { get_active_translations } = await import("@/lib/i18n/translations");
   const strings = get_active_translations().common;
@@ -596,6 +672,7 @@ async function process_send_email(
     pgp_recipients: payload.pgp_recipients,
     attachments: attachments.length > 0 ? attachments : undefined,
     client_send_id,
+    owner_account_id: owner ?? undefined,
   };
 
   if (has_external && has_internal) {
@@ -604,24 +681,31 @@ async function process_send_email(
       recipients,
       recipients.filter((r) => is_internal_recipient(r)),
       strings,
+      owner,
     );
 
     return;
   }
 
   if (has_external) {
-    await send_external_after_gates(email, recipients, strings);
+    await send_external_after_gates(email, recipients, strings, owner);
 
     return;
   }
 
+  const post_quantum_grant = await offline_post_quantum_grant(
+    recipients,
+    email,
+  );
+
+  await assert_replay_owner(owner);
   await execute_send({
     ...email,
     id: crypto.randomUUID(),
     scheduled_time: Date.now(),
     timeout_id: 0,
     callbacks: { on_complete: () => {}, on_cancel: () => {} },
-    post_quantum_grant: await offline_post_quantum_grant(recipients, email),
+    post_quantum_grant,
   });
 }
 
@@ -668,11 +752,13 @@ async function offline_post_quantum_grant(
 
 interface OfflineGateStrings {
   cannot_send_key_changed_offline: string;
+  expiry_no_pgp: string;
   offline_settings_unavailable: string;
 }
 
 async function offline_encryption_options(
   recipients: string[],
+  expires_at: string | undefined,
   strings: OfflineGateStrings,
 ): Promise<
   NonNullable<
@@ -686,6 +772,12 @@ async function offline_encryption_options(
     throw new OfflineActionError(strings.offline_settings_unavailable);
   }
 
+  const require_encryption = preferences.require_encryption === true;
+
+  if (require_encryption && expires_at) {
+    throw new OfflineActionError(strings.expiry_no_pgp, GATE_REJECTED_STATUS);
+  }
+
   const { find_key_fingerprint_changes } =
     await import("@/services/key_trust_consent");
 
@@ -697,7 +789,6 @@ async function offline_encryption_options(
   }
 
   const use_pgp = preferences.encrypt_emails === true;
-  const require_encryption = preferences.require_encryption === true;
 
   return {
     auto_discover_keys: use_pgp || require_encryption,
@@ -711,14 +802,17 @@ async function send_external_after_gates(
   email: import("@/services/send_queue_types").EmailParams,
   recipients: string[],
   strings: OfflineGateStrings,
+  owner: string | null,
 ): Promise<void> {
   const encryption_options = await offline_encryption_options(
     recipients,
+    email.expires_at,
     strings,
   );
   const { execute_external_send } =
     await import("@/services/send_queue_encryption");
 
+  await assert_replay_owner(owner);
   await execute_external_send({ ...email, encryption_options }, true);
 }
 
@@ -729,14 +823,19 @@ async function send_mixed_after_gates(
   recipients: string[],
   internal: string[],
   strings: OfflineGateStrings,
+  owner: string | null,
 ): Promise<void> {
   const encryption_options = await offline_encryption_options(
     recipients,
+    email.expires_at,
     strings,
   );
   const post_quantum_grant = await offline_post_quantum_grant(internal, email);
   const { queue_email_to_server } = await import("@/services/send_queue");
   let queue_error: string | null = null;
+  let refused_for_owner = false;
+
+  await assert_replay_owner(owner);
 
   const result = await queue_email_to_server(
     { ...email, encryption_options, post_quantum_grant },
@@ -744,9 +843,12 @@ async function send_mixed_after_gates(
     {
       on_error: (message) => {
         queue_error = message;
+        refused_for_owner = send_owner_refusal(owner) !== null;
       },
     },
   );
+
+  if (!result && refused_for_owner) throw new ReplayOwnerChangedError();
 
   if (!result) {
     const { get_active_translations } =

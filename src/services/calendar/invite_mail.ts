@@ -21,10 +21,12 @@
 import type { Attachment } from "@/components/compose/compose_shared_core";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
+import { get_cached_preferences } from "@/services/api/preferences";
 import { confirm_unconfirmed_keys } from "@/services/key_trust_consent";
 import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
 import { classify_recipients } from "@/services/recipient_classification";
-import { queue_email } from "@/services/send_queue";
+import { check_reply_send } from "@/services/reply_send_gate";
+import { queue_email, type EncryptionOptions } from "@/services/send_queue";
 import { resolve_sending_address } from "@/services/sending_address";
 import { find_unconfirmed_recipients } from "@/services/unconfirmed_recipient_keys";
 import type {
@@ -67,6 +69,7 @@ export interface SendInvitationsOptions {
   sequence: number;
   is_update?: boolean;
   owner_account_id?: string | null;
+  on_refused?: (message: string) => void;
   t: Translate;
   language: string;
 }
@@ -78,6 +81,7 @@ export interface SendReplyOptions {
   sender?: InviteSender | null;
   response: CalendarAttendeeResponse;
   owner_account_id?: string | null;
+  on_refused?: (message: string) => void;
   t: Translate;
   language: string;
 }
@@ -237,6 +241,19 @@ async function post_quantum_grant_for(
   }
 }
 
+function required_encryption_options(): EncryptionOptions | undefined {
+  const preferences = get_cached_preferences();
+
+  if (preferences?.require_encryption !== true) return undefined;
+
+  return {
+    auto_discover_keys: true,
+    encrypt_emails: preferences.encrypt_emails === true,
+    require_encryption: true,
+    obscure_subject: preferences.obscure_subject_when_encrypted === true,
+  };
+}
+
 async function send_one(
   to: string,
   subject: string,
@@ -246,6 +263,7 @@ async function send_one(
   sender?: InviteSender | null,
   owner_account_id?: string | null,
   shared_consent?: InviteConsent,
+  on_refused?: (message: string) => void,
 ): Promise<boolean> {
   const safe_display_name =
     sender_display_name === undefined
@@ -253,6 +271,18 @@ async function send_one(
       : header_safe(sender_display_name);
 
   if (!(await classified([header_safe(to)]))) return false;
+
+  const encryption_options = required_encryption_options();
+
+  if (encryption_options) {
+    const refusal = await check_reply_send([header_safe(to)], true);
+
+    if (refusal) {
+      on_refused?.(refusal);
+
+      return false;
+    }
+  }
 
   if (!(await recipient_key_confirmed(header_safe(to), sender))) return false;
 
@@ -274,9 +304,13 @@ async function send_one(
         sender_alias_hash: sender?.address_hash,
         owner_account_id,
         post_quantum_grant: consent.post_quantum_grant,
+        ...(encryption_options ? { encryption_options } : {}),
         on_complete: () => resolve(true),
         on_cancel: () => resolve(false),
-        on_error: () => resolve(false),
+        on_error: (error) => {
+          if (encryption_options) on_refused?.(error);
+          resolve(false);
+        },
       },
       0,
     );
@@ -377,6 +411,7 @@ export async function send_invitations(
       options.sender,
       options.owner_account_id,
       consent.proceed ? consent : undefined,
+      options.on_refused,
     );
 
     if (ok) {
@@ -424,5 +459,7 @@ export async function send_reply(options: SendReplyOptions): Promise<boolean> {
     attendee.display_name ?? undefined,
     options.sender,
     options.owner_account_id,
+    undefined,
+    options.on_refused,
   );
 }

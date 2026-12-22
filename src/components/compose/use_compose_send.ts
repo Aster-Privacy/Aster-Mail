@@ -476,8 +476,20 @@ export function use_compose_send({
         network_status = { connected: true };
       }
 
-      if (!network_status.connected && expiry_password) {
-        show_toast(t("common.offline_password_protected_unavailable"), "error");
+      const offline_refusal = network_status.connected
+        ? null
+        : expiry_password
+          ? t("common.offline_password_protected_unavailable")
+          : expires_at &&
+              preferences.require_encryption === true &&
+              [...recipients.to, ...recipients.cc, ...recipients.bcc].some(
+                (r) => !is_internal_recipient(r),
+              )
+            ? t("common.expiry_no_pgp")
+            : null;
+
+      if (offline_refusal) {
+        show_toast(offline_refusal, "error");
         last_send_time_ref.current = 0;
         forget_send(send_fingerprint);
         is_sending_ref.current = false;
@@ -884,7 +896,8 @@ export function use_compose_send({
       if (
         email_data.expires_at &&
         !email_data.expiry_password &&
-        pgp_recipients.length > 0
+        (pgp_recipients.length > 0 ||
+          (has_external && preferences.require_encryption === true))
       ) {
         show_toast(t("common.expiry_no_pgp"), "error");
         void keep_unsent_message();

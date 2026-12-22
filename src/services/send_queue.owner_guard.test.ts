@@ -110,6 +110,29 @@ describe("the send queue only sends for the owning account", () => {
     expect(pending_send_count()).toBe(0);
   });
 
+  it("carries every send option through to the send", async () => {
+    const options = {
+      is_plain_text: true,
+      priority: "high" as const,
+      client_send_id: "send-1",
+      expiry_password: "Correct-Horse-Battery-9",
+      secure_external: true,
+      recipient_keys: [],
+      encryption_options: {
+        auto_discover_keys: true,
+        encrypt_emails: true,
+        require_encryption: true,
+        obscure_subject: true,
+      },
+    };
+
+    queue_email({ ...make_email("account-a"), ...options }, 10_000);
+    flush_pending_sends();
+
+    await vi.waitFor(() => expect(mocks.execute_send).toHaveBeenCalledTimes(1));
+    expect(mocks.execute_send.mock.calls[0][0]).toMatchObject(options);
+  });
+
   it("refuses to queue while the account is switching", async () => {
     const text = await notice("send_kept_as_draft");
     const email = make_email("account-a");

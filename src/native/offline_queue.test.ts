@@ -23,6 +23,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 const hoisted = vi.hoisted(() => ({
   account_id: { value: "acct_a" as string | null },
   storage_unreadable: { value: false },
+  live_account_id: { value: null as string | null },
   connected: { value: true },
   update_item_metadata: vi.fn(async () => ({ success: true })),
   execute_send: vi.fn(async (_email: unknown): Promise<void> => {}),
@@ -81,6 +82,15 @@ vi.mock("./haptic_feedback", () => ({
 vi.mock("@/services/account_manager", () => ({
   get_current_account_id: async () => hoisted.account_id.value,
   accounts_storage_unreadable: () => hoisted.storage_unreadable.value,
+}));
+
+vi.mock("@/services/compose_owner", () => ({
+  send_owner_refusal: (owner: string | null) =>
+    owner &&
+    hoisted.live_account_id.value &&
+    hoisted.live_account_id.value !== owner
+      ? "other_account"
+      : null,
 }));
 
 vi.mock("@/services/api/auth", () => ({
@@ -350,6 +360,197 @@ describe("offline queue replay events", () => {
 
     expect(mail_changed_events).toBe(0);
     expect(stats_stale_events).toBe(0);
+  });
+});
+
+describe("offline queue account changes during a replay", () => {
+  function send_action(id: string, payload: Record<string, unknown>) {
+    return {
+      id,
+      type: "send_email",
+      payload: { subject: "Hello", body: "<p>Hello</p>", ...payload },
+      created_at: Date.now(),
+      retry_count: 0,
+    };
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    hoisted.account_id.value = "acct_a";
+    hoisted.live_account_id.value = null;
+    hoisted.update_item_metadata.mockReset();
+    hoisted.update_item_metadata.mockResolvedValue({ success: true });
+    hoisted.execute_send.mockReset();
+    hoisted.execute_send.mockResolvedValue(undefined);
+    hoisted.execute_external_send.mockReset();
+    hoisted.execute_external_send.mockResolvedValue(undefined);
+    hoisted.queue_email_to_server.mockClear();
+    hoisted.classify_recipients.mockReset();
+    hoisted.classify_recipients.mockResolvedValue(undefined);
+    hoisted.ensure_post_quantum_consent.mockReset();
+    hoisted.ensure_post_quantum_consent.mockResolvedValue({ proceed: true });
+  });
+
+  afterEach(() => {
+    hoisted.account_id.value = "acct_a";
+    hoisted.live_account_id.value = null;
+    hoisted.classify_recipients.mockReset();
+    hoisted.classify_recipients.mockResolvedValue(undefined);
+  });
+
+  it("stops at the change and leaves the rest of the queue untouched", async () => {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([star_action("a1"), star_action("a2")]),
+    );
+    hoisted.update_item_metadata.mockImplementationOnce(async () => {
+      hoisted.account_id.value = "acct_b";
+
+      return { success: true };
+    });
+
+    await process_offline_queue();
+
+    expect(hoisted.update_item_metadata).toHaveBeenCalledTimes(1);
+    expect(unseal(localStorage.getItem(SCOPED_KEY_A))).toMatchObject([
+      { id: "a2", retry_count: 0 },
+    ]);
+    expect(await get_queue()).toHaveLength(0);
+    expect(await get_failed_actions()).toHaveLength(0);
+  });
+
+  it("stops when the session already belongs to another account", async () => {
+    hoisted.live_account_id.value = "acct_b";
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([send_action("a1", { to: ["friend@astermail.org"] })]),
+    );
+
+    await process_offline_queue();
+
+    expect(hoisted.execute_send).not.toHaveBeenCalled();
+    expect(await get_queue()).toMatchObject([{ id: "a1", retry_count: 0 }]);
+  });
+
+  it("does not send when the account changes while a message is prepared", async () => {
+    for (const to of [
+      ["friend@astermail.org"],
+      ["friend@example.com"],
+      ["friend@astermail.org", "friend@example.com"],
+    ]) {
+      hoisted.account_id.value = "acct_a";
+      localStorage.setItem(
+        SCOPED_KEY_A,
+        JSON.stringify([send_action("a1", { to })]),
+      );
+      hoisted.classify_recipients.mockImplementationOnce(async () => {
+        hoisted.account_id.value = "acct_b";
+      });
+
+      await process_offline_queue();
+
+      expect(hoisted.execute_send).not.toHaveBeenCalled();
+      expect(hoisted.execute_external_send).not.toHaveBeenCalled();
+      expect(hoisted.queue_email_to_server).not.toHaveBeenCalled();
+      expect(unseal(localStorage.getItem(SCOPED_KEY_A))).toMatchObject([
+        { id: "a1", retry_count: 0 },
+      ]);
+
+      hoisted.account_id.value = "acct_a";
+      expect(await get_failed_actions()).toHaveLength(0);
+    }
+  });
+
+  it("does not count a failure caused by the change against the message", async () => {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([
+        {
+          ...send_action("a1", { to: ["friend@astermail.org"] }),
+          retry_count: 2,
+        },
+      ]),
+    );
+    hoisted.execute_send.mockImplementationOnce(async () => {
+      hoisted.account_id.value = "acct_b";
+      throw new Error("rejected");
+    });
+
+    await process_offline_queue();
+
+    hoisted.account_id.value = "acct_a";
+
+    const queue = await get_queue();
+
+    expect(queue).toHaveLength(1);
+    expect(queue[0].retry_count).toBe(2);
+    expect(queue[0].last_error).toBeUndefined();
+    expect(await get_failed_actions()).toHaveLength(0);
+  });
+
+  it("removes a delivered message from the queue it came from", async () => {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([send_action("a1", { to: ["friend@astermail.org"] })]),
+    );
+    hoisted.execute_send.mockImplementationOnce(async () => {
+      hoisted.account_id.value = "acct_b";
+    });
+
+    await process_offline_queue();
+
+    hoisted.account_id.value = "acct_a";
+    await process_offline_queue();
+
+    expect(hoisted.execute_send).toHaveBeenCalledTimes(1);
+    expect(await get_queue()).toHaveLength(0);
+  });
+
+  it("continues with the queue of the account that is now active", async () => {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([star_action("a1"), star_action("a2")]),
+    );
+    localStorage.setItem(SCOPED_KEY_B, JSON.stringify([star_action("b1")]));
+    hoisted.update_item_metadata.mockImplementationOnce(async () => {
+      hoisted.account_id.value = "acct_b";
+
+      return { success: true };
+    });
+
+    await process_offline_queue();
+
+    expect(hoisted.update_item_metadata).toHaveBeenCalledTimes(2);
+    expect(await get_queue()).toHaveLength(0);
+    expect(unseal(localStorage.getItem(SCOPED_KEY_A))).toMatchObject([
+      { id: "a2", retry_count: 0 },
+    ]);
+  });
+
+  it("passes the queue owner to every kind of send", async () => {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([
+        send_action("a1", { to: ["friend@astermail.org"] }),
+        send_action("a2", { to: ["friend@example.com"] }),
+        send_action("a3", {
+          to: ["friend@astermail.org", "friend@example.com"],
+        }),
+      ]),
+    );
+
+    await process_offline_queue();
+
+    for (const send of [
+      hoisted.execute_send,
+      hoisted.execute_external_send,
+      hoisted.queue_email_to_server,
+    ]) {
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(send.mock.calls[0][0]).toMatchObject({
+        owner_account_id: "acct_a",
+      });
+    }
   });
 });
 
@@ -789,6 +990,50 @@ describe("offline queue replay gates", () => {
       obscure_subject: true,
     });
     expect(await get_queue()).toHaveLength(0);
+  });
+
+  it("refuses an expiring outside message under required encryption", async () => {
+    for (const to of [
+      ["friend@example.com"],
+      ["friend@astermail.org", "friend@example.com"],
+    ]) {
+      localStorage.clear();
+      hoisted.preferences.value = {
+        encrypt_emails: true,
+        require_encryption: true,
+        obscure_subject_when_encrypted: false,
+      };
+      localStorage.setItem(
+        SCOPED_KEY_A,
+        JSON.stringify([
+          send_payload({ to, expires_at: "2030-01-01T00:00:00.000Z" }),
+        ]),
+      );
+
+      await process_offline_queue();
+
+      expect(hoisted.execute_external_send).not.toHaveBeenCalled();
+      expect(hoisted.queue_email_to_server).not.toHaveBeenCalled();
+      expect(await get_queue()).toHaveLength(0);
+      expect(await get_failed_actions()).toHaveLength(1);
+    }
+  });
+
+  it("still sends an expiring outside message without required encryption", async () => {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([
+        send_payload({
+          to: ["friend@example.com"],
+          expires_at: "2030-01-01T00:00:00.000Z",
+        }),
+      ]),
+    );
+
+    await process_offline_queue();
+
+    expect(hoisted.execute_external_send).toHaveBeenCalledTimes(1);
+    expect(await get_failed_actions()).toHaveLength(0);
   });
 
   it("keeps outside mail queued while preferences are unavailable", async () => {

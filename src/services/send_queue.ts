@@ -49,7 +49,10 @@ import {
   execute_send,
   create_sent_envelope,
 } from "./send_queue_encryption";
-import { resolve_client_send_id } from "./send_queue_execute";
+import {
+  assert_required_encryption_expiry,
+  resolve_client_send_id,
+} from "./send_queue_execute";
 import {
   build_signed_mime_payload,
   should_attach_signed_mime,
@@ -262,13 +265,20 @@ class SendQueue {
       sender_email: email.sender_email,
       sender_alias_hash: email.sender_alias_hash,
       sender_display_name: email.sender_display_name,
+      encryption_options: email.encryption_options,
+      recipient_keys: email.recipient_keys,
       expires_at: email.expires_at,
+      expiry_password: email.expiry_password,
+      secure_external: email.secure_external,
       attachments: email.attachments,
       forward_original_mail_id: email.forward_original_mail_id,
       in_reply_to: email.in_reply_to,
       force_pgp: email.force_pgp,
       pgp_recipients: email.pgp_recipients,
       post_quantum_grant: email.post_quantum_grant,
+      client_send_id: email.client_send_id,
+      is_plain_text: email.is_plain_text,
+      priority: email.priority,
       owner_account_id: email.owner_account_id,
       scheduled_time,
       timeout_id,
@@ -567,8 +577,13 @@ async function prepare_email_with_plans(
   );
 
   if (email.encryption_options?.require_encryption) {
+    const outside_recipients = all_recipients.filter(
+      (recipient) => !is_internal_recipient(recipient),
+    );
+
+    assert_required_encryption_expiry(email, outside_recipients);
     await assert_required_encryption_keys(
-      all_recipients.filter((recipient) => !is_internal_recipient(recipient)),
+      outside_recipients,
       email.recipient_keys,
     );
   }
