@@ -481,11 +481,13 @@ export function AliasesSection({
           <p className="text-[13px] text-[var(--text-muted)] mb-3">
             {t("settings.aliases_description")}
           </p>
-          <AliasUsageMeter
-            className="mb-3"
-            limit={max_count}
-            used={total_count}
-          />
+          {hook.alias_counts && max_count !== -1 && (
+            <AliasUsageMeter
+              className="mb-3"
+              limit={max_count}
+              used={total_count}
+            />
+          )}
         </div>
 
         <div className="px-4">

@@ -92,6 +92,10 @@ import {
   dispatch_auto_open_create_alias,
   request_auto_open_create_alias,
 } from "@/components/settings/aliases/create_alias_request";
+import {
+  dispatch_alias_settings_request,
+  request_alias_settings,
+} from "@/components/settings/aliases/manage_alias_request";
 
 function LockdownBanner({
   on_settings_click,
@@ -401,11 +405,17 @@ const sidebar_base = ({
   const create_alias_timer_ref = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
+  const manage_alias_timer_ref = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
 
   useEffect(
     () => () => {
       if (create_alias_timer_ref.current !== null) {
         clearTimeout(create_alias_timer_ref.current);
+      }
+      if (manage_alias_timer_ref.current !== null) {
+        clearTimeout(manage_alias_timer_ref.current);
       }
     },
     [],
@@ -715,6 +725,23 @@ const sidebar_base = ({
     }, 100);
   }, [on_settings_click]);
 
+  const manage_alias = useCallback(
+    (alias_id: string) => {
+      request_alias_settings(alias_id);
+      on_settings_click("aliases");
+
+      if (manage_alias_timer_ref.current !== null) {
+        clearTimeout(manage_alias_timer_ref.current);
+      }
+
+      manage_alias_timer_ref.current = setTimeout(() => {
+        manage_alias_timer_ref.current = null;
+        dispatch_alias_settings_request();
+      }, 100);
+    },
+    [on_settings_click],
+  );
+
   const handle_nav_click = useCallback(
     (callback: () => void) => {
       if (on_nav_click) startTransition(on_nav_click);
@@ -949,6 +976,7 @@ const sidebar_base = ({
         load_failed={aliases_load_failed}
         navigate={sidebar_navigate}
         on_create_alias={create_alias}
+        on_manage_alias={manage_alias}
         on_retry={retry_aliases}
         on_reveal_section={reveal_aliases}
         on_settings_click={on_settings_click}

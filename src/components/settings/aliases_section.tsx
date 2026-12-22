@@ -34,6 +34,7 @@ import {
   prompt_upgrade,
 } from "@/components/settings/aliases/feature_lock";
 import { AliasUsageMeter } from "@/components/settings/aliases/alias_usage_meter";
+import { resolve_alias_limit } from "@/lib/alias_usage";
 import { plan_allows_premium_alias_domains } from "@/components/settings/billing/billing_constants";
 import { get_alias_preferences } from "@/services/api/aliases";
 import { SettingsTabBar } from "@/components/settings/settings_tab_bar";
@@ -60,6 +61,10 @@ import {
   AUTO_OPEN_CREATE_ALIAS_EVENT,
   consume_auto_open_create_alias,
 } from "@/components/settings/aliases/create_alias_request";
+import {
+  OPEN_ALIAS_SETTINGS_EVENT,
+  consume_alias_settings_request,
+} from "@/components/settings/aliases/manage_alias_request";
 import { AliasAtIcon } from "@/components/icons/alias_icons";
 
 export { DomainSetupWizard } from "@/components/settings/aliases/domain_setup_wizard";
@@ -209,10 +214,37 @@ export function AliasesSection() {
     };
   }, [hook.set_show_create_alias_modal]);
 
+  useEffect(() => {
+    const open_requested_alias = () => {
+      const requested_id = consume_alias_settings_request();
+
+      if (!requested_id) return;
+
+      const domain_address_id = requested_id.startsWith("domain-")
+        ? requested_id.slice("domain-".length)
+        : null;
+
+      handle_tab("aliases");
+      set_editing_address_id(domain_address_id);
+      set_editing_alias_id(domain_address_id ? null : requested_id);
+    };
+
+    open_requested_alias();
+    window.addEventListener(OPEN_ALIAS_SETTINGS_EVENT, open_requested_alias);
+
+    return () => {
+      window.removeEventListener(
+        OPEN_ALIAS_SETTINGS_EVENT,
+        open_requested_alias,
+      );
+    };
+  }, []);
+
   const alias_used =
     (hook.alias_counts?.count ?? hook.aliases.length) +
     hook.domain_addresses.length;
   const alias_limit = hook.alias_counts?.max ?? hook.max_aliases;
+  const usage_limit = resolve_alias_limit(hook.alias_counts?.max, plan_code);
 
   const editing_alias = hook.aliases.find(
     (item) => item.id === editing_alias_id && !item.removed_for_safety,
@@ -309,7 +341,13 @@ export function AliasesSection() {
               </div>
             }
           >
-            <AliasUsageMeter in_heading limit={alias_limit} used={alias_used} />
+            {usage_limit !== null && (
+              <AliasUsageMeter
+                in_heading
+                limit={usage_limit}
+                used={alias_used}
+              />
+            )}
 
             <TwinAddressCard
               on_claim={(local_part, domain) => {

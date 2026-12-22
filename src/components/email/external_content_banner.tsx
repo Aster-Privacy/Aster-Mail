@@ -281,7 +281,7 @@ export function ExternalContentBanner({
                         maxWidth: `${POPOVER_MAX_WIDTH_PX}px`,
                       }}
                       transition={{
-                        duration: reduce_motion ? 0 : 0.12,
+                        duration: reduce_motion ? 0 : 0.06,
                       }}
                     >
                       <div className="px-3 py-2.5">

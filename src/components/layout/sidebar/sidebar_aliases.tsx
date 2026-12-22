@@ -63,6 +63,7 @@ interface SidebarAliasesProps {
   navigate: (path: string) => void;
   on_settings_click: (section?: SettingsSection) => void;
   on_create_alias: () => void;
+  on_manage_alias?: (alias_id: string) => void;
   alias_refs: MutableRefObject<Record<string, HTMLButtonElement | null>>;
   section_collapsed?: boolean;
   on_toggle_section?: () => void;
@@ -88,6 +89,7 @@ export const SidebarAliases = memo(function SidebarAliases({
   navigate,
   on_settings_click,
   on_create_alias,
+  on_manage_alias,
   alias_refs,
   section_collapsed = false,
   on_toggle_section,
@@ -228,7 +230,11 @@ export const SidebarAliases = memo(function SidebarAliases({
                     ? () => on_hide_alias(alias.id)
                     : undefined
                 }
-                on_manage={() => on_settings_click("aliases")}
+                on_manage={() =>
+                  on_manage_alias
+                    ? on_manage_alias(alias.id)
+                    : on_settings_click("aliases")
+                }
                 on_move_down={
                   orderable && on_move_alias
                     ? () => on_move_alias(alias.id, "down")

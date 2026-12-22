@@ -143,7 +143,11 @@ export function AliasSendingBlocksSection() {
               }
               label={
                 <span className="flex min-w-0 items-center gap-2">
-                  <span className="truncate" title={option.email}>
+                  <span
+                    className="truncate"
+                    data-selectable=""
+                    title={option.email}
+                  >
                     {option.email}
                   </span>
                   {option.type === "primary" && (

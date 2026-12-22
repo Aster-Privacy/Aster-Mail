@@ -1138,7 +1138,7 @@ export function AliasImportModal({
                       className={[
                         "border-b border-[var(--aster-island-divider,var(--aster-floating-divider,var(--border-secondary)))] last:border-0",
                         row.status !== "invalid"
-                          ? "cursor-pointer hover:bg-[var(--aster-hover)]"
+                          ? "cursor-pointer select-none hover:bg-[var(--aster-hover)]"
                           : "opacity-50",
                       ].join(" ")}
                       onClick={() => row.status !== "invalid" && toggle_row(i)}
@@ -1154,7 +1154,10 @@ export function AliasImportModal({
                           onChange={() => toggle_row(i)}
                         />
                       </td>
-                      <td className="px-3 py-2 text-txt-primary font-mono truncate max-w-[220px]">
+                      <td
+                        className="px-3 py-2 text-txt-primary font-mono truncate max-w-[220px]"
+                        data-selectable=""
+                      >
                         {row.address}
                       </td>
                       <td className="px-3 py-2">

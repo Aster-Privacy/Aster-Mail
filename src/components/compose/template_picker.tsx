@@ -107,7 +107,7 @@ export function TemplatePicker({
               transformOrigin: open_direction === "up" ? "bottom" : "top",
             }}
             transition={{
-              duration: reduce_motion ? 0 : 0.11,
+              duration: reduce_motion ? 0 : 0.06,
               ease: [0.2, 0, 0, 1],
             }}
           >
