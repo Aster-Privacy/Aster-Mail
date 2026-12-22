@@ -71,13 +71,30 @@ function in_thread_order(
   );
 }
 
+function is_bound_copy(message: DecryptedThreadMessage): boolean {
+  return !!message.e2e_verified && !!message.e2e_sender_bound;
+}
+
+function has_sender_doubt(message: DecryptedThreadMessage): boolean {
+  return (
+    !!message.sender_identity || message.sender_verification === "invalid"
+  );
+}
+
 function should_keep(
   earlier: DecryptedThreadMessage,
   incoming: DecryptedThreadMessage,
 ): boolean {
   if (incoming.payload_unavailable) return !earlier.payload_unavailable;
 
-  return !has_readable_body(incoming) && has_readable_body(earlier);
+  if (!has_readable_body(earlier)) return false;
+  if (!has_readable_body(incoming)) return true;
+
+  return (
+    is_bound_copy(earlier) &&
+    !is_bound_copy(incoming) &&
+    !has_sender_doubt(incoming)
+  );
 }
 
 export function keep_readable_bodies(

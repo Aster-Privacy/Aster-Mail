@@ -139,6 +139,7 @@ import {
   peek_preloaded_email,
   register_speculative_preload,
   release_speculative_preload,
+  type PreloadedCidHtml,
   type PreloadedEmail,
   type SpeculativePreload,
   type PreloadedSanitizedContent,
@@ -435,6 +436,7 @@ function presanitize(
   body: string,
   sender: SenderTrustSource,
 ): PreloadedSanitizedContent {
+  const source = { html_content, body };
   const raw = move_leading_footer_to_end(
     renderable_html_part(html_content, body) || body,
   );
@@ -443,6 +445,7 @@ function presanitize(
 
   if (!is_html_content(raw)) {
     return {
+      source,
       html: plain_text_to_html(raw),
       is_plain_text: true,
       external_content: EMPTY_EXTERNAL_CONTENT,
@@ -457,6 +460,7 @@ function presanitize(
   });
 
   return {
+    source,
     html: result.html,
     body_background: result.body_background,
     is_plain_text: is_plain,
@@ -723,6 +727,10 @@ export async function preload_email_detail(
       );
 
       const preload_reply_to = extract_reply_to(envelope.raw_headers);
+      const sender_verification =
+        pgp.decrypted && pgp.sender_verification
+          ? { sender_verification: pgp.sender_verification }
+          : {};
       const decrypted: DecryptedEmail = {
         id: item.id,
         sender: envelope.from.name || get_email_username(envelope.from.email),
@@ -735,6 +743,7 @@ export async function preload_email_detail(
         e2e_sender_bound,
         e2e_details_sealed,
         sent_encryption_scope,
+        ...sender_verification,
         sender_verified_domain: item.sender_verified
           ? item.sender_verified_domain
           : undefined,
@@ -802,6 +811,7 @@ export async function preload_email_detail(
         e2e_sender_bound,
         e2e_details_sealed,
         sent_encryption_scope,
+        ...sender_verification,
         ...sender_identity_field(sender_identity),
         sender_verified_domain: item.sender_verified
           ? item.sender_verified_domain
@@ -948,11 +958,8 @@ export async function preload_email_detail(
         );
       });
 
-      let cid_resolved: { html: string; blob_urls: string[] } | undefined;
-      const resolved_cids = new Map<
-        string,
-        { html: string; blob_urls: string[] }
-      >();
+      let cid_resolved: PreloadedCidHtml | undefined;
+      const resolved_cids = new Map<string, PreloadedCidHtml>();
 
       await Promise.allSettled(
         thread_messages.map(async (msg) => {
@@ -975,11 +982,13 @@ export async function preload_email_detail(
             }
             if (result.blob_urls.length > 0) {
               resolved_cids.set(msg.id, {
+                source: sanitized.source,
                 html: result.html,
                 blob_urls: result.blob_urls,
               });
               if (msg.id === target_id) {
                 cid_resolved = {
+                  source: sanitized.source,
                   html: result.html,
                   blob_urls: result.blob_urls,
                 };

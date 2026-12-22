@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { SentEncryptionScope } from "@/services/crypto/sent_encryption_evidence";
-import type { UnsubscribeInfo } from "@/types/email";
+import type { SenderVerificationStatus, UnsubscribeInfo } from "@/types/email";
 
 export interface DecryptedEmail {
   id: string;
@@ -60,6 +60,7 @@ export interface DecryptedEmail {
   e2e_sender_bound?: boolean;
   e2e_details_sealed?: boolean;
   sent_encryption_scope?: SentEncryptionScope;
+  sender_verification?: SenderVerificationStatus;
   sender_identity?: "unverified" | "mismatch";
   sender_verified_domain?: string;
   sender_aligned?: boolean;
