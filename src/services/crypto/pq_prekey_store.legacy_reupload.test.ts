@@ -24,6 +24,10 @@ const CURRENT_BYTE = vi.hoisted(() => 3);
 const LEGACY_BYTE = vi.hoisted(() => 4);
 const get_mock = vi.hoisted(() => vi.fn());
 const post_mock = vi.hoisted(() => vi.fn());
+const delete_mock = vi.hoisted(() =>
+  vi.fn(async (_path: string) => ({ data: { deleted: true } })),
+);
+const saved = vi.hoisted(() => new Map<string, unknown>());
 const vault = vi.hoisted(() => ({
   current: {} as Record<string, unknown>,
 }));
@@ -47,7 +51,7 @@ vi.mock("@/services/api/client", () => ({
   api_client: {
     get: (...args: unknown[]) => get_mock(...args),
     post: (...args: unknown[]) => post_mock(...args),
-    delete: vi.fn(),
+    delete: (path: string) => delete_mock(path),
   },
 }));
 
@@ -61,9 +65,21 @@ vi.mock("./storage_write_key", () => ({
 }));
 
 vi.mock("./encrypted_storage", () => ({
-  encrypted_get: async () => null,
-  encrypted_set: async () => {},
-  encrypted_delete: async () => {},
+  encrypted_get: async (key: string) =>
+    key.startsWith("pq_prekey_consumed_") ? (saved.get(key) ?? null) : null,
+  encrypted_has: async (key: string) => saved.has(key),
+  encrypted_set: async (key: string, value: unknown) => {
+    saved.set(key, value);
+  },
+  encrypted_update: async (
+    key: string,
+    build: (current: unknown) => unknown,
+  ) => {
+    saved.set(key, build(saved.get(key) ?? null));
+  },
+  encrypted_delete: async (key: string) => {
+    saved.delete(key);
+  },
 }));
 
 vi.mock("./ratchet_sync", () => ({
@@ -100,7 +116,11 @@ vi.mock("@/services/account_manager", () => ({
 
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 
-import { load_pq_secret, save_pq_secret } from "./pq_prekey_store";
+import {
+  load_pq_secret,
+  record_pq_prekey_consumed,
+  save_pq_secret,
+} from "./pq_prekey_store";
 
 function b64(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes));
@@ -266,6 +286,22 @@ describe("pq secret fetch under a legacy key", () => {
     expect(post_mock).not.toHaveBeenCalled();
   });
 
+  it("gives each concurrent caller its own copy", async () => {
+    const secret = new Uint8Array(48).fill(7);
+
+    get_mock.mockResolvedValue(await vault_sealed_row(4112, secret));
+
+    const [first, second] = await Promise.all([
+      load_pq_secret(4112),
+      load_pq_secret(4112),
+    ]);
+
+    first!.fill(0);
+
+    expect(second).toEqual(secret);
+    await flush();
+  });
+
   it("still returns the secret when the re-upload fails", async () => {
     const secret = new Uint8Array(48).fill(5);
 
@@ -378,6 +414,28 @@ describe("pq secrets bound to their key id", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+  });
+
+  it("does not keep a fetched secret that was used in the meantime", async () => {
+    const secret = new Uint8Array(48).fill(25);
+    const row = await sealed_row(CURRENT_BYTE, 4307, secret);
+
+    get_mock.mockImplementation(async () => {
+      await record_pq_prekey_consumed(4307, "eph-a");
+
+      return row;
+    });
+
+    expect(await load_pq_secret(4307)).toEqual(secret);
+    await flush();
+
+    expect(saved.has("pq_prekey_secret_u1_4307")).toBe(false);
+    expect(delete_mock).toHaveBeenLastCalledWith(
+      "/crypto/v1/ratchet/pq-secret/4307",
+    );
+    expect(delete_mock.mock.invocationCallOrder.at(-1)).toBeGreaterThan(
+      post_mock.mock.invocationCallOrder.at(-1)!,
+    );
   });
 
   it("opens a server copy sealed to the requested key id", async () => {

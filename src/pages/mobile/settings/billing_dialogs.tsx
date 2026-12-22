@@ -22,7 +22,7 @@
 import type { use_billing_section } from "./use_billing_section";
 
 import { button_variants } from "@aster/ui";
-import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
+import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/solid";
 
 import { clamp_password } from "@/services/sanitize";
 import {
@@ -166,8 +166,7 @@ export function render_billing_dialogs(
     cancel_offers.yearly && !cancel_offers.yearly.is_family
       ? cancel_offers.yearly
       : null;
-  const can_pause =
-    !!pause_status?.eligible && pause_status.status === "none";
+  const can_pause = !!pause_status?.eligible && pause_status.status === "none";
   const is_paused = pause_status?.status === "paused";
   const save_offer = get_save_offer_for(cancel_reason, save_offer_status);
   const has_offer = !!(downgrade_offer || yearly_offer);
@@ -219,9 +218,9 @@ export function render_billing_dialogs(
           <AlertDialogHeader>
             <AlertDialogTitle>
               {cancel_step === "reason"
-                  ? t("settings.cancel_reason_title")
-                  : cancel_step === "save"
-                    ? t("settings.save_offer_title")
+                ? t("settings.cancel_reason_title")
+                : cancel_step === "save"
+                  ? t("settings.save_offer_title")
                   : cancel_step === "offer"
                     ? offer_key === "both"
                       ? t("settings.cancel_offer_both_title")
@@ -234,9 +233,9 @@ export function render_billing_dialogs(
             </AlertDialogTitle>
             <AlertDialogDescription>
               {cancel_step === "reason"
-                  ? t("settings.cancel_reason_description")
-                  : cancel_step === "save"
-                    ? t("settings.save_offer_description")
+                ? t("settings.cancel_reason_description")
+                : cancel_step === "save"
+                  ? t("settings.save_offer_description")
                   : cancel_step === "offer"
                     ? offer_key === "both"
                       ? t("settings.cancel_offer_both_description")
@@ -373,6 +372,11 @@ export function render_billing_dialogs(
                     }}
                   />
                   <button
+                    aria-label={
+                      show_cancel_password
+                        ? t("settings.hide_password_toggle")
+                        : t("settings.show_password_toggle")
+                    }
                     className="absolute end-2 top-1/2 -translate-y-1/2 p-1 text-txt-muted hover:text-txt-secondary"
                     tabIndex={-1}
                     type="button"

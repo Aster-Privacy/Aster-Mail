@@ -23,7 +23,7 @@ import type { ComponentType, ReactElement, SVGProps } from "react";
 import { describe, expect, it } from "vitest";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { EnvelopeIcon } from "@heroicons/react/24/outline";
+import { EnvelopeIcon } from "@heroicons/react/24/solid";
 
 import {
   MarkReadIcon,
@@ -32,6 +32,11 @@ import {
   read_toggle_icon,
 } from "./read_state_icons";
 import { NotSpamIcon } from "./spam_action_icons";
+
+function without_mask_ids(markup: string | undefined): string | undefined {
+  return markup?.replace(/(not_spam|mark_unread)_[A-Za-z0-9_]+/g, "$1");
+}
+
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -46,8 +51,7 @@ function render_svg(node: ReactElement): SVGSVGElement | undefined {
 
   act(() => root.render(node));
   const svg = host.querySelector("svg")?.cloneNode(true) as
-    | SVGSVGElement
-    | undefined;
+    SVGSVGElement | undefined;
 
   act(() => root.unmount());
 
@@ -55,7 +59,7 @@ function render_svg(node: ReactElement): SVGSVGElement | undefined {
 }
 
 function icon_markup(Icon: Icon): string | undefined {
-  return render_svg(<Icon />)?.innerHTML;
+  return without_mask_ids(render_svg(<Icon />)?.innerHTML);
 }
 
 describe("read state icons", () => {
@@ -66,29 +70,26 @@ describe("read state icons", () => {
     expect(markups.size).toBe(glyphs.length);
   });
 
-  it("uses solid envelopes without notification dots", () => {
-    for (const Glyph of [MarkReadIcon, MarkUnreadIcon]) {
-      const svg = render_svg(<Glyph />);
+  it("marks the unread glyph with a dot in the icon color", () => {
+    const svg = render_svg(<MarkUnreadIcon />);
 
-      expect(svg?.getAttribute("fill")).toBe("currentColor");
-      expect(svg?.querySelector("path")).toBeTruthy();
-      expect(svg?.querySelector("circle")).toBeNull();
-    }
+    expect(svg?.getAttribute("fill")).toBe("currentColor");
+    expect(svg?.querySelector("circle")).not.toBeNull();
   });
 
   it("shows the result of the toggle for the current state", () => {
     expect(read_toggle_icon(true)).toBe(MarkUnreadIcon);
     expect(read_toggle_icon(false)).toBe(MarkReadIcon);
     expect(read_toggle_icon(undefined)).toBe(MarkReadIcon);
-    expect(render_svg(<ReadToggleIcon is_read />)?.innerHTML).toBe(
+    expect(without_mask_ids(render_svg(<ReadToggleIcon is_read />)?.innerHTML)).toBe(
       icon_markup(MarkUnreadIcon),
     );
   });
 
-  it("accepts sizing props without adding a stroke", () => {
+  it("matches the solid set and accepts sizing props", () => {
     const svg = render_svg(<MarkUnreadIcon className="w-4 h-4" />);
 
-    expect(svg?.hasAttribute("stroke-width")).toBe(false);
+    expect(svg?.getAttribute("stroke")).toBeNull();
     expect(svg?.getAttribute("viewBox")).toBe("0 0 24 24");
     expect(svg?.getAttribute("class")).toBe("w-4 h-4");
     expect(svg?.getAttribute("aria-hidden")).toBe("true");

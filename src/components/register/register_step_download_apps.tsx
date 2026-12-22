@@ -23,20 +23,21 @@ import type { UseRegistrationReturn } from "@/components/register/hooks/use_regi
 import {
   ComputerDesktopIcon,
   DevicePhoneMobileIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import {
   OnboardingButton,
   OptionList,
   StepShell,
 } from "@/components/register/register_shared";
+import { marketing_url } from "@/lib/site_hosts";
 
 interface RegisterStepDownloadAppsProps {
   reg: UseRegistrationReturn;
 }
 
-const MOBILE_DOWNLOAD_URL = "https://astermail.org/download#mobile";
-const DESKTOP_DOWNLOAD_URL = "https://astermail.org/download";
+const MOBILE_DOWNLOAD_URL = marketing_url("/download#mobile");
+const DESKTOP_DOWNLOAD_URL = marketing_url("/download");
 
 export const RegisterStepDownloadApps = ({
   reg,

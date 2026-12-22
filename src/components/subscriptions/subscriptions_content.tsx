@@ -23,12 +23,12 @@ import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import {
+  ShieldCheckIcon,
   MagnifyingGlassIcon,
   NewspaperIcon,
-  Bars3Icon,
   TrashIcon,
-} from "@heroicons/react/24/outline";
-import { ShieldCheckIcon } from "@heroicons/react/24/solid";
+} from "@heroicons/react/24/solid";
+import { Bars3Icon } from "@heroicons/react/20/solid";
 import { Badge, Checkbox, PillButton } from "@aster/ui";
 
 import { ListEmptyState } from "@/components/common/list_empty_state";
@@ -394,6 +394,7 @@ export function SubscriptionsContent({
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2 px-4 h-14 flex-shrink-0">
         <button
+          aria-label={t("common.open_menu")}
           className="md:hidden flex items-center justify-center w-9 h-9 rounded-full transition-colors hover:bg-[var(--aster-hover)] text-txt-primary"
           onClick={on_mobile_menu_toggle}
         >

@@ -37,14 +37,14 @@ import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import {
   MagnifyingGlassIcon,
-  XMarkIcon,
+  ExclamationTriangleIcon,
+  AdjustmentsHorizontalIcon,
   PaperClipIcon,
   CalendarIcon,
   UserIcon,
-  AdjustmentsHorizontalIcon,
-  ExclamationTriangleIcon,
   ArrowPathIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { AdvancedFilterModal } from "@/components/search/advanced_filter_modal";
 import { SearchContentBanner } from "@/components/search/search_content_banner";
@@ -125,7 +125,9 @@ export function SearchBar({
   const { t } = use_i18n();
   const location = useLocation();
   const held_view = use_held_view();
-  const scope_path = held_view ? route_for_view(held_view).split("?")[0] : location.pathname;
+  const scope_path = held_view
+    ? route_for_view(held_view).split("?")[0]
+    : location.pathname;
   const scope_view = search_view_for_path(scope_path);
   const scope_label_key = search_placeholder_label_key(scope_view);
   const { state: folders_state } = use_folders();

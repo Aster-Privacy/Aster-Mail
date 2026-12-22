@@ -27,8 +27,8 @@ import { motion } from "framer-motion";
 import {
   ExclamationTriangleIcon,
   MagnifyingGlassIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { use_search } from "@/hooks/use_search";
 import { use_email_actions } from "@/hooks/use_email_actions";
@@ -49,6 +49,7 @@ import { resolve_effective_page_size } from "@/lib/inbox_page_size";
 import { filter_locked_folder_emails } from "@/services/locked_folders";
 import { use_folders } from "@/hooks/use_folders";
 import { use_tags } from "@/hooks/use_tags";
+import { tags_from_tokens } from "@/components/search/search_results_page/selection_membership";
 import {
   build_label_name_to_tokens,
   rescope_search_query,
@@ -249,16 +250,24 @@ function MobileSearchPage() {
     [actions],
   );
 
+  const tags_lookup = useMemo(
+    () => new Map(tags_state.tags.map((tag) => [tag.tag_token, tag])),
+    [tags_state.tags],
+  );
+
   const filtered_results = useMemo(
     () =>
       filter_locked_folder_emails(
         (search.state.results ?? []) as InboxEmail[],
-      ).map((email) =>
-        email.id in star_overrides
-          ? { ...email, is_starred: star_overrides[email.id] }
-          : email,
-      ),
-    [search.state.results, star_overrides],
+      ).map((email) => ({
+        ...email,
+        is_starred: star_overrides[email.id] ?? email.is_starred,
+        tags: tags_from_tokens(
+          (email as InboxEmail & { tag_tokens?: string[] }).tag_tokens,
+          tags_lookup,
+        ),
+      })),
+    [search.state.results, star_overrides, tags_lookup],
   );
 
   useEffect(() => {

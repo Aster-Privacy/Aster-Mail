@@ -26,6 +26,13 @@ export const MIN_DETECTION_LENGTH = 40;
 export const MIN_CJK_DETECTION_LENGTH = 12;
 export const MIN_DETECTION_CONFIDENCE = 0.62;
 
+const PART_SCRIPT_SHARE_THRESHOLD = 0.3;
+const MIN_PART_CONFIDENCE = 0.8;
+const MIN_KEPT_CONFIDENCE = 0.95;
+const MAX_PENDING_PART_LENGTH = 400;
+const MIN_FOREIGN_SHARE = 0.2;
+const MIN_FOREIGN_LENGTH = 60;
+const SUBSTANTIAL_FOREIGN_LENGTH = 400;
 const MIN_STOPWORD_HIT_RATE = 0.04;
 const MIN_STOPWORD_HITS = 2;
 const SCRIPT_CONFIDENCE = 0.95;
@@ -171,13 +178,19 @@ export function replace_urls_and_emails(
   return copied === 0 ? text : result + text.slice(copied);
 }
 
-export function strip_for_detection(text: string): string {
+function remove_ignored_text(text: string): string {
   return replace_urls_and_emails(
     replace_quote_lines(text, " ").replace(SIGNATURE_BLOCK, " "),
     " ",
-  )
-    .replace(/\s+/g, " ")
-    .trim();
+  );
+}
+
+export function strip_for_detection(text: string): string {
+  return remove_ignored_text(text).replace(/\s+/g, " ").trim();
+}
+
+function visible_length(text: string): number {
+  return text.replace(/\s/g, "").length;
 }
 
 const SCRIPT_TESTS: ReadonlyArray<{ language: LanguageCode; pattern: RegExp }> =
@@ -193,8 +206,11 @@ const SCRIPT_SHARE_THRESHOLD = 0.1;
 const KANA_JA_FLOOR = 0.05;
 const JA_KANA_PATTERN = /[぀-ゟ゠-ヿ]/g;
 
-function detect_by_script(text: string): DetectionResult | null {
-  const total = text.replace(/\s/g, "").length;
+function detect_by_script(
+  text: string,
+  min_share = SCRIPT_SHARE_THRESHOLD,
+): DetectionResult | null {
+  const total = visible_length(text);
 
   if (total === 0) return null;
 
@@ -213,7 +229,7 @@ function detect_by_script(text: string): DetectionResult | null {
     }
   }
 
-  if (!best || best_share < SCRIPT_SHARE_THRESHOLD) return null;
+  if (!best || best_share < min_share) return null;
 
   if (best === "zh") {
     JA_KANA_PATTERN.lastIndex = 0;
@@ -293,6 +309,10 @@ const STOPWORDS: Readonly<Record<string, readonly string[]>> = {
     "mir",
     "schon",
     "jetzt",
+    "du",
+    "dein",
+    "deine",
+    "wenn",
   ],
   es: [
     "que",
@@ -474,6 +494,14 @@ const STOPWORDS: Readonly<Record<string, readonly string[]>> = {
     "nog",
     "wel",
     "graag",
+    "je",
+    "jouw",
+    "deze",
+    "wordt",
+    "geen",
+    "bent",
+    "hebt",
+    "wilt",
   ],
   pl: [
     "nie",
@@ -727,6 +755,128 @@ export function detect_language(text: string): DetectionResult | null {
   return detect_by_stopwords(stripped);
 }
 
+const KANA = /[぀-ヿ]/;
+const TEXT_PART = /[^.!?。！？\n]+[.!?。！？]*/g;
+
+function detect_part(text: string, has_kana: boolean): DetectionResult | null {
+  const script = detect_by_script(text, PART_SCRIPT_SHARE_THRESHOLD);
+
+  if (script) {
+    return script.language === "zh" && has_kana
+      ? { language: "ja", confidence: script.confidence }
+      : script;
+  }
+
+  return text.length >= MIN_DETECTION_LENGTH ? detect_by_stopwords(text) : null;
+}
+
+function language_lengths(text: string): Map<LanguageCode, number> {
+  const has_kana = KANA.test(text);
+  const lengths = new Map<LanguageCode, number>();
+  let pending = "";
+
+  const claim = (part: string): boolean => {
+    const result = detect_part(part, has_kana);
+
+    if (!result || result.confidence < MIN_PART_CONFIDENCE) return false;
+
+    lengths.set(
+      result.language,
+      (lengths.get(result.language) ?? 0) + visible_length(part),
+    );
+
+    return true;
+  };
+
+  for (const raw of text.match(TEXT_PART) ?? []) {
+    const part = raw.trim();
+
+    if (!part) continue;
+
+    if (claim(part)) {
+      pending = "";
+      continue;
+    }
+
+    pending = pending ? `${pending} ${part}` : part;
+
+    if (pending !== part && claim(pending)) pending = "";
+
+    if (pending.length > MAX_PENDING_PART_LENGTH) pending = "";
+  }
+
+  return lengths;
+}
+
+function detect_foreign_part(
+  text: string,
+  accepted: readonly LanguageCode[],
+): DetectionResult | null {
+  const cleaned = remove_ignored_text(text);
+  let language: LanguageCode | null = null;
+  let longest = 0;
+
+  for (const [candidate, length] of language_lengths(cleaned)) {
+    if (accepted.includes(candidate) || length <= longest) continue;
+
+    language = candidate;
+    longest = length;
+  }
+
+  if (!language) return null;
+
+  const has_own_script = SCRIPT_TESTS.some(
+    (test) => test.language === language,
+  );
+
+  if (
+    longest < (has_own_script ? MIN_CJK_DETECTION_LENGTH : MIN_FOREIGN_LENGTH)
+  ) {
+    return null;
+  }
+
+  if (
+    longest < SUBSTANTIAL_FOREIGN_LENGTH &&
+    longest / visible_length(cleaned) < MIN_FOREIGN_SHARE
+  ) {
+    return null;
+  }
+
+  return { language, confidence: MIN_PART_CONFIDENCE };
+}
+
+export function kept_segments(
+  segments: readonly string[],
+  from: LanguageCode,
+): boolean[] {
+  const has_kana =
+    from !== "zh" &&
+    (from === "ja" || segments.some((segment) => KANA.test(segment)));
+  const known = segments.map((segment) => {
+    const result = detect_part(segment.trim(), has_kana);
+
+    return result && result.confidence >= MIN_KEPT_CONFIDENCE
+      ? result.language
+      : null;
+  });
+  const following = known.slice();
+
+  for (let index = following.length - 2; index >= 0; index -= 1) {
+    following[index] ??= following[index + 1];
+  }
+
+  let previous: LanguageCode | null = null;
+
+  return known.map((language, index) => {
+    if (language) previous = language;
+
+    const resolved =
+      language ?? (previous === following[index] ? previous : null);
+
+    return resolved !== null && resolved !== from;
+  });
+}
+
 const negative_cache = new Set<string>();
 
 function cache_key(
@@ -769,19 +919,16 @@ export function detect_translatable_language(
       ? detect_by_stopwords(stripped)
       : null);
 
-  if (stripped.length < MIN_DETECTION_LENGTH && !result) return null;
+  const is_confident =
+    result !== null && result.confidence >= MIN_DETECTION_CONFIDENCE;
 
-  if (!result) return null;
+  if (is_confident && !accepted.includes(result.language)) return result;
 
-  if (accepted.includes(result.language)) {
-    if (result.confidence >= MIN_DETECTION_CONFIDENCE) remember_negative(key);
+  const foreign = detect_foreign_part(text, accepted);
 
-    return null;
-  }
+  if (!foreign && is_confident) remember_negative(key);
 
-  if (result.confidence < MIN_DETECTION_CONFIDENCE) return null;
-
-  return result;
+  return foreign;
 }
 
 export type TranslationMode = "off" | "ask" | "always";
@@ -851,12 +998,10 @@ export function decide_translation(
   const detected = detect_translatable_language(
     input.message_id,
     input.body_text,
-    accepted,
+    [...new Set([...accepted, ...input.never_languages])],
   );
 
-  if (!detected || input.never_languages.has(detected.language)) {
-    return { kind: "idle" };
-  }
+  if (!detected) return { kind: "idle" };
 
   return input.mode === "always"
     ? { kind: "translate", language: detected.language }

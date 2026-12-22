@@ -25,12 +25,12 @@ import type {
 } from "@/types/contacts";
 
 import { useState, useEffect, useMemo, useRef } from "react";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
-  XMarkIcon,
-  StarIcon,
   AdjustmentsHorizontalIcon,
   CameraIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { ContactCustomFields } from "./contact_custom_fields";
@@ -47,6 +47,7 @@ import { ButtonSpinner } from "@/components/ui/spinner";
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
 import { PROFILE_PICTURE_ACCEPT } from "@/hooks/use_profile_picture_upload";
 import { compress_contact_avatar_file } from "@/utils/contact_avatar_image";
+import { edited_pronouns } from "@/utils/contact_pronouns";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_dialog_shell } from "@/lib/use_dialog_shell";
 import { ConfirmModal } from "@/components/email/inbox/inbox_confirmation_dialog";
@@ -253,6 +254,7 @@ export function ContactForm({
     const seen_emails = new Set<string>();
     const cleaned_data: ContactFormData = {
       ...form_data,
+      pronouns: edited_pronouns(form_data.pronouns, contact?.pronouns),
       emails: form_data.emails.filter((email) => {
         const normalized = email.trim().toLowerCase();
 
@@ -378,6 +380,11 @@ export function ContactForm({
               </button>
             )}
             <button
+              aria-label={t(
+                form_data.is_favorite
+                  ? "common.remove_from_favorites"
+                  : "common.add_to_favorites",
+              )}
               className={cn(
                 "absolute -bottom-1 -right-1 p-0.5 rounded transition-colors",
                 form_data.is_favorite

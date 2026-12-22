@@ -64,7 +64,15 @@ describe("dropdown trigger focus ring", () => {
       rule.selectors.some((selector) => selector.includes(".aster_input") && selector.includes(":focus")),
     );
 
-    expect(field_focus_rules).toHaveLength(0);
+    for (const rule of field_focus_rules) {
+      for (const selector of rule.selectors) {
+        expect(selector).toBe('[role="dialog"] .aster_modal_body .aster_input:focus');
+      }
+      expect(rule.body.replace(/\s+/g, " ").trim()).toBe(
+        "box-shadow: inset 0 0 0 2px var(--accent-color);",
+      );
+    }
+    expect(field_focus_rules.length).toBeLessThanOrEqual(1);
   });
 
   it("hides the select trigger ring after pointer use", () => {

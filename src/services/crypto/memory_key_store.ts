@@ -28,6 +28,7 @@ import {
   note_vault_floor_owner,
   reset_vault_binding_state,
 } from "./vault_binding";
+import { note_vault_owner } from "./vault_owner_note";
 import { array_to_base64 } from "./key_manager_core";
 import {
   SecureBuffer,
@@ -247,6 +248,7 @@ if (import.meta.hot) {
   }
   if (hmr_state?.vault_owner_id) {
     vault_owner_id = hmr_state.vault_owner_id;
+    note_vault_owner(vault_owner_id);
   }
   if (hmr_state?.derived_encryption_key) {
     derived_encryption_key = hmr_state.derived_encryption_key;
@@ -630,6 +632,7 @@ export async function store_vault_in_memory(
 
   retain_untrusted_raws(stripped.removed);
   vault_owner_id = next_owner_id;
+  note_vault_owner(next_owner_id);
   note_vault_floor_owner(next_owner_id);
   if (next_owner_id !== null) {
     last_vault_owner_id = next_owner_id;
@@ -908,6 +911,7 @@ export function clear_vault_from_memory(
   }
   vault_in_memory = null;
   vault_owner_id = null;
+  note_vault_owner(null);
   clear_password_storage_keys();
   clear_crypto_key_cache();
   clear_unlocked_key_cache();

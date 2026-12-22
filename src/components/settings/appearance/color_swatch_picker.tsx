@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useEffect, useRef, useState } from "react";
-import { Input } from "@aster/ui";
+import { Button, Input } from "@aster/ui";
 
 import {
   Popover,
@@ -35,6 +35,10 @@ interface ColorSwatchPickerProps {
   onCommit?: (hex: string) => void;
   label: string;
   size?: "sm" | "md";
+  trigger_text?: string;
+  theme_default?: boolean;
+  on_reset?: () => void;
+  reset_label?: string;
 }
 
 export function ColorSwatchPicker({
@@ -43,6 +47,10 @@ export function ColorSwatchPicker({
   onCommit,
   label,
   size = "md",
+  trigger_text,
+  theme_default = false,
+  on_reset,
+  reset_label,
 }: ColorSwatchPickerProps) {
   const safe_value = is_valid_hex_color(value) ? value : "#3b82f6";
   const [hsv, set_hsv] = useState<Hsv>(() => hex_to_hsv(safe_value));
@@ -75,7 +83,7 @@ export function ColorSwatchPicker({
     if (dragging_ref.current === null) return;
 
     dragging_ref.current = null;
-    if (hex_draft !== last_committed_hex_ref.current) {
+    if (!on_reset && hex_draft !== last_committed_hex_ref.current) {
       last_committed_hex_ref.current = hex_draft;
       onChange(hex_draft);
       onCommit?.(hex_draft);
@@ -131,7 +139,7 @@ export function ColorSwatchPicker({
     if (is_valid_hex_color(next)) {
       set_hex_error(false);
       set_hsv(hex_to_hsv(next));
-      onChange(next);
+      if (!on_reset) onChange(next);
 
       return;
     }
@@ -140,6 +148,7 @@ export function ColorSwatchPicker({
   };
 
   const commit_hex_draft = () => {
+    if (on_reset) return;
     if (!is_valid_hex_color(hex_draft)) {
       const restored = last_committed_hex_ref.current;
 
@@ -167,12 +176,42 @@ export function ColorSwatchPicker({
       <PopoverTrigger asChild>
         <button
           aria-label={label}
-          className={`${swatch_size} rounded-[var(--aster-radius-control)] border border-edge-secondary cursor-pointer flex-shrink-0 transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand`}
-          style={{ backgroundColor: safe_value }}
+          className={
+            trigger_text
+              ? "settings_color_trigger inline-flex min-h-10 items-center gap-2 rounded-[var(--aster-radius-control)] px-3 text-sm text-txt-primary focus-visible:ring-2 focus-visible:ring-brand"
+              : `${swatch_size} rounded-[var(--aster-radius-control)] border border-edge-secondary cursor-pointer flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand`
+          }
+          style={trigger_text ? undefined : { backgroundColor: safe_value }}
           type="button"
-        />
+        >
+          {trigger_text && (
+            <>
+              <span
+                aria-hidden="true"
+                className="size-5 shrink-0 rounded-full border border-edge-secondary"
+                style={{
+                  backgroundColor: theme_default
+                    ? "var(--text-primary)"
+                    : safe_value,
+                }}
+              />
+              {trigger_text}
+              <span aria-hidden="true" className="text-txt-muted">
+                &#8964;
+              </span>
+            </>
+          )}
+        </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 p-4 z-[200]" sideOffset={8}>
+      <PopoverContent
+        align="end"
+        className="settings_color_picker w-64 p-4 z-[200]"
+        sideOffset={8}
+        onOpenAutoFocus={(event) => {
+          if (document.documentElement.dataset.inputModality !== "keyboard")
+            event.preventDefault();
+        }}
+      >
         <div
           ref={sv_ref}
           className="relative h-36 w-full rounded-lg cursor-crosshair select-none"
@@ -190,7 +229,9 @@ export function ColorSwatchPicker({
             style={{
               left: `${hsv.s * 100}%`,
               top: `${(1 - hsv.v) * 100}%`,
-              backgroundColor: safe_value,
+              backgroundColor: is_valid_hex_color(hex_draft)
+                ? hex_draft
+                : safe_value,
             }}
           />
         </div>
@@ -225,11 +266,16 @@ export function ColorSwatchPicker({
         <div className="mt-3 flex items-center gap-2">
           <div
             className="h-8 w-8 flex-shrink-0 rounded-md border border-edge-secondary"
-            style={{ backgroundColor: safe_value }}
+            style={{
+              backgroundColor: is_valid_hex_color(hex_draft)
+                ? hex_draft
+                : safe_value,
+            }}
           />
           <Input
             aria-invalid={hex_error}
             className="w-auto flex-1 min-w-0 font-mono"
+            aria-label={label}
             size="sm"
             spellCheck={false}
             status={hex_error ? "error" : "default"}
@@ -244,6 +290,31 @@ export function ColorSwatchPicker({
             }}
           />
         </div>
+        {on_reset && (
+          <div className="mt-4 flex items-center justify-between gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                on_reset();
+                set_is_open(false);
+              }}
+            >
+              {reset_label}
+            </Button>
+            <Button
+              size="sm"
+              variant="depth"
+              disabled={!is_valid_hex_color(hex_draft)}
+              onClick={() => {
+                onChange(hex_draft);
+                set_is_open(false);
+              }}
+            >
+              Save
+            </Button>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );

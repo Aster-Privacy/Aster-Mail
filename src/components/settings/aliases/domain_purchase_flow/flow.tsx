@@ -33,12 +33,13 @@ import {
   CheckIcon,
   ChevronDownIcon,
   CreditCardIcon,
+  InformationCircleIcon,
   LockClosedIcon,
   MagnifyingGlassIcon,
   ServerStackIcon,
   ShieldCheckIcon,
-  XMarkIcon,
 } from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
   Input,
   Island,
@@ -62,6 +63,7 @@ import {
 } from "../domain_results_utils";
 
 import {
+  FLOATING_ROW_CLASS,
   DomainPurchaseFlowProps,
   option_card_class,
   PurchaseView,
@@ -247,10 +249,7 @@ function AccentTitle({ text, accent }: { text: string; accent: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <span
-        className="text-[var(--accent-color,var(--color-primary))]"
-        data-testid="domain-hero-accent"
-      >
+      <span className="text-[#2563eb]" data-testid="domain-hero-accent">
         {accent}
       </span>
       {text.slice(at + accent.length)}
@@ -1263,14 +1262,14 @@ export function DomainPurchaseFlow({
                   title={t("settings.domain_purchase_nav_group")}
                 >
                   <Island
-                    className="divide-y divide-[var(--aster-island-divider,var(--border-secondary))]"
+                    className="grid gap-0.5 !bg-transparent"
                     data-testid="domain-checkout-items"
                     padding="none"
                   >
                     {checkout_items.map((item) => (
                       <div
                         key={item.domain}
-                        className="flex items-center gap-3 px-4 py-3"
+                        className={`flex items-center gap-3 px-4 py-3 ${FLOATING_ROW_CLASS}`}
                         data-testid="domain-checkout-item"
                       >
                         <div className="min-w-0 flex-1">
@@ -1414,6 +1413,7 @@ export function DomainPurchaseFlow({
                   icon={<ArrowPathIcon />}
                   label={t("settings.domain_purchase_auto_renew_label")}
                   toggle={{
+                    size: "lg",
                     checked: auto_renew,
                     on_change: set_auto_renew,
                     aria_label: t("settings.domain_purchase_auto_renew_label"),
@@ -1468,42 +1468,44 @@ export function DomainPurchaseFlow({
 
           <aside className="min-w-0 @3xl:sticky @3xl:top-4">
             <Island
-              className="flow-root"
+              className="flow-root !bg-transparent"
               data-testid="domain-order-summary"
               padding="none"
             >
-              <div className="px-5 pb-5 pt-5">
-                <h4 className="text-[15px] font-semibold leading-6 text-txt-primary">
-                  {t("settings.domain_purchase_order_summary")}
-                </h4>
-                <p className="mt-0.5 text-[13px] leading-5 text-txt-muted">
-                  {years === 1
-                    ? t("settings.domain_purchase_one_year")
-                    : t("settings.domain_purchase_n_years", { count: years })}
-                </p>
-                <div className="mt-4 space-y-2.5 border-t border-[var(--aster-island-divider,var(--border-secondary))] pt-4">
-                  {checkout_items.map((item) =>
-                    summary_line(
-                      item.domain,
-                      format_domain_price(
-                        item_total_cents(item, years),
-                        item.currency,
+              <div className="grid gap-0.5">
+                <div className={`px-5 py-5 ${FLOATING_ROW_CLASS}`}>
+                  <h4 className="text-[15px] font-semibold leading-6 text-txt-primary">
+                    {t("settings.domain_purchase_order_summary")}
+                  </h4>
+                  <p className="mt-0.5 text-[13px] leading-5 text-txt-muted">
+                    {years === 1
+                      ? t("settings.domain_purchase_one_year")
+                      : t("settings.domain_purchase_n_years", { count: years })}
+                  </p>
+                  <div className="mt-4 space-y-2.5">
+                    {checkout_items.map((item) =>
+                      summary_line(
+                        item.domain,
+                        format_domain_price(
+                          item_total_cents(item, years),
+                          item.currency,
+                        ),
+                        item.domain,
                       ),
-                      item.domain,
-                    ),
-                  )}
-                  {summary_line(
-                    t("settings.domain_purchase_summary_whois"),
-                    whois_included
-                      ? t("settings.domain_purchase_summary_included")
-                      : t("settings.domain_purchase_summary_not_available"),
-                  )}
-                  {summary_line(
-                    t("settings.domain_purchase_summary_dns"),
-                    t("settings.domain_purchase_summary_included"),
-                  )}
+                    )}
+                    {summary_line(
+                      t("settings.domain_purchase_summary_whois"),
+                      whois_included
+                        ? t("settings.domain_purchase_summary_included")
+                        : t("settings.domain_purchase_summary_not_available"),
+                    )}
+                    {summary_line(
+                      t("settings.domain_purchase_summary_dns"),
+                      t("settings.domain_purchase_summary_included"),
+                    )}
+                  </div>
                 </div>
-                <div className="mt-4 border-t border-[var(--aster-island-divider,var(--border-secondary))] pt-4">
+                <div className={`px-5 py-4 ${FLOATING_ROW_CLASS}`}>
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-[13px] font-medium text-txt-primary">
                       {t("settings.domain_purchase_total_today")}
@@ -1528,102 +1530,106 @@ export function DomainPurchaseFlow({
                           },
                         )}
                   </p>
-                </div>
 
-                {turnstile_required && (
-                  <div className="mt-4 flex origin-top justify-center">
-                    <TurnstileWidget
-                      ref={turnstile_ref}
-                      on_expire={() => set_captcha_token(null)}
-                      on_verify={set_captcha_token}
-                    />
-                  </div>
-                )}
-
-                {error && (
-                  <div className="mt-4">
-                    <SettingNote tone="warning">{error}</SettingNote>
-                  </div>
-                )}
-
-                <div
-                  className="mt-5 border-t border-[var(--aster-island-divider,var(--border-secondary))] pt-4"
-                  data-testid="domain-purchase-agreement"
-                >
-                  <label className="flex cursor-pointer items-start gap-3">
-                    <span className="mt-0.5 flex-shrink-0">
-                      <Checkbox
-                        aria-describedby="domain-purchase-agreement-details"
-                        checked={agreed}
-                        data-testid="domain-purchase-agree"
-                        disabled={buying}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                          set_agreed(e.target.checked)
-                        }
+                  {turnstile_required && (
+                    <div className="mt-4 flex origin-top justify-center">
+                      <TurnstileWidget
+                        ref={turnstile_ref}
+                        on_expire={() => set_captcha_token(null)}
+                        on_verify={set_captcha_token}
                       />
-                    </span>
-                    <TermsSentence
-                      on_external={set_leave_url}
-                      variant="agreement"
-                    />
-                  </label>
-                  <p
-                    className="mt-2.5 ps-8 text-xs leading-relaxed text-txt-muted"
-                    id="domain-purchase-agreement-details"
-                  >
-                    {t("settings.domain_purchase_agree_details", {
-                      domain: domain_names,
-                    })}{" "}
-                    <span data-testid="domain-purchase-withdrawal">
-                      {t("settings.domain_purchase_withdrawal_notice")}
-                    </span>
-                    {auto_renew && (
-                      <>
-                        {" "}
-                        <span data-testid="domain-purchase-renew-consent">
-                          {t("settings.domain_purchase_auto_renew_consent", {
-                            price: renewal_price,
-                          })}
-                        </span>
-                      </>
-                    )}
-                  </p>
+                    </div>
+                  )}
+
+                  {error && (
+                    <div className="mt-4">
+                      <SettingNote tone="warning">{error}</SettingNote>
+                    </div>
+                  )}
                 </div>
 
-                <Button
-                  className="mt-5 w-full"
-                  data-testid="domain-purchase-buy"
-                  disabled={
-                    buying || !agreed || (turnstile_required && !captcha_token)
-                  }
-                  is_loading={buying}
-                  size="lg"
-                  variant="primary"
-                  onClick={handle_buy}
-                >
-                  {t("settings.domain_purchase_buy", {
-                    price: format_domain_price(checkout_total, currency),
-                  })}
-                </Button>
-                {!agreed && (
-                  <p
-                    className="mt-2 text-center text-xs text-txt-muted"
-                    data-testid="domain-purchase-agree-hint"
+                <div className={`px-5 py-5 ${FLOATING_ROW_CLASS}`}>
+                  <div data-testid="domain-purchase-agreement">
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <span className="mt-0.5 flex-shrink-0">
+                        <Checkbox
+                          aria-describedby="domain-purchase-agreement-details"
+                          checked={agreed}
+                          data-testid="domain-purchase-agree"
+                          disabled={buying}
+                          onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                            set_agreed(e.target.checked)
+                          }
+                        />
+                      </span>
+                      <TermsSentence
+                        on_external={set_leave_url}
+                        variant="agreement"
+                      />
+                    </label>
+                    <p
+                      className="mt-2.5 ps-8 text-xs leading-relaxed text-txt-muted"
+                      id="domain-purchase-agreement-details"
+                    >
+                      {t("settings.domain_purchase_agree_details", {
+                        domain: domain_names,
+                      })}{" "}
+                      <span data-testid="domain-purchase-withdrawal">
+                        {t("settings.domain_purchase_withdrawal_notice")}
+                      </span>
+                      {auto_renew && (
+                        <>
+                          {" "}
+                          <span data-testid="domain-purchase-renew-consent">
+                            {t("settings.domain_purchase_auto_renew_consent", {
+                              price: renewal_price,
+                            })}
+                          </span>
+                        </>
+                      )}
+                    </p>
+                  </div>
+
+                  <Button
+                    className="mt-5 w-full"
+                    data-testid="domain-purchase-buy"
+                    disabled={
+                      buying ||
+                      !agreed ||
+                      (turnstile_required && !captcha_token)
+                    }
+                    is_loading={buying}
+                    size="lg"
+                    variant="primary"
+                    onClick={handle_buy}
                   >
-                    {t("settings.domain_purchase_agree_required")}
+                    {t("settings.domain_purchase_buy", {
+                      price: format_domain_price(checkout_total, currency),
+                    })}
+                  </Button>
+                  {!agreed && (
+                    <p
+                      className="mt-2 text-center text-xs text-txt-muted"
+                      data-testid="domain-purchase-agree-hint"
+                    >
+                      {t("settings.domain_purchase_agree_required")}
+                    </p>
+                  )}
+                  <p
+                    className="mt-4 flex items-center justify-center gap-1.5 text-xs text-txt-muted"
+                    data-testid="domain-purchase-secure"
+                  >
+                    <LockClosedIcon
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5"
+                    />
+                    {t("settings.domain_purchase_secure_checkout")}
                   </p>
-                )}
-                <p
-                  className="mt-4 flex items-center justify-center gap-1.5 text-xs text-txt-muted"
-                  data-testid="domain-purchase-secure"
-                >
-                  <LockClosedIcon aria-hidden="true" className="h-3.5 w-3.5" />
-                  {t("settings.domain_purchase_secure_checkout")}
-                </p>
-                <p className="mt-1 text-center text-xs text-txt-muted">
-                  {t("settings.domain_settings_registrar")}:{" "}
-                  {t("settings.domain_purchase_spec_registrar_value")}
-                </p>
+                  <p className="mt-1 text-center text-xs text-txt-muted">
+                    {t("settings.domain_settings_registrar")}:{" "}
+                    {t("settings.domain_purchase_spec_registrar_value")}
+                  </p>
+                </div>
               </div>
             </Island>
           </aside>
@@ -1938,7 +1944,11 @@ export function DomainPurchaseFlow({
         {cart_button}
       </div>
       {landing && (
-        <p className="mt-2.5 px-1 text-center text-xs text-txt-muted">
+        <p className="mt-2.5 flex items-center justify-center gap-1.5 px-1 text-center text-xs text-txt-muted">
+          <InformationCircleIcon
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0"
+          />
           {t("settings.domain_purchase_search_hint")}
         </p>
       )}
@@ -2129,35 +2139,33 @@ export function DomainPurchaseFlow({
           <LandingSection
             title={t("settings.domain_purchase_included_heading")}
           >
-            <ul className="grid grid-cols-1 gap-2 @lg:grid-cols-2">
-              {included_items.map((item) => (
-                <li key={item.title}>
-                  <Island className="h-full px-5 py-5" padding="none">
+            <Island padding="none">
+              <ul className="grid grid-cols-1 @lg:grid-cols-2">
+                {included_items.map((item, index) => (
+                  <li
+                    key={item.title}
+                    className={`px-5 py-4 ${index > 0 ? "border-t border-[var(--aster-divider,var(--border-secondary))]" : ""} ${index === 1 ? "@lg:border-t-0" : ""}`}
+                  >
                     <LandingItem {...item} />
-                  </Island>
-                </li>
-              ))}
-            </ul>
+                  </li>
+                ))}
+              </ul>
+            </Island>
           </LandingSection>
           <TldPriceTable prices={price_list} on_pick={pick_tld} />
           <LandingSection title={t("settings.domain_purchase_how_heading")}>
-            <ol className="grid grid-cols-1 gap-2 @2xl:grid-cols-3">
-              {how_items.map((item, index) => (
-                <li key={item.title}>
-                  <Island className="h-full p-5" padding="none">
+            <Island padding="none">
+              <ul className="grid grid-cols-1 gap-x-8 gap-y-5 px-5 py-5 @2xl:grid-cols-3">
+                {how_items.map((item) => (
+                  <li key={item.title}>
                     <LandingItem
-                      icon={
-                        <span className="text-lg font-semibold tabular-nums text-txt-secondary">
-                          {index + 1}
-                        </span>
-                      }
                       description={item.description}
                       title={item.title}
                     />
-                  </Island>
-                </li>
-              ))}
-            </ol>
+                  </li>
+                ))}
+              </ul>
+            </Island>
           </LandingSection>
           <LandingSection title={t("settings.domain_purchase_faq_heading")}>
             <DomainFaq />

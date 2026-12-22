@@ -25,8 +25,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
-  FaceSmileIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { FaceSmileIcon } from "@/components/icons/theme_icons";
 import { PillButton, Tooltip } from "@aster/ui";
 
 import {
@@ -43,6 +43,7 @@ import {
   reaction_restriction_keys,
 } from "@/services/reaction_restrictions";
 import { show_toast } from "@/components/toast/simple_toast";
+import { block_if_sending_limited } from "@/services/sending_state";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { is_system_email } from "@/lib/utils";
 import { use_i18n } from "@/lib/i18n/context";
@@ -127,6 +128,8 @@ export function ThreadMessageActions({
   }, [can_react]);
 
   function send_reaction_emoji(emoji: string): void {
+    if (block_if_sending_limited()) return;
+
     if (restriction !== null) {
       show_toast(
         t(`errors.${reaction_restriction_keys[restriction]}`),
@@ -234,7 +237,7 @@ export function ThreadMessageActions({
   return (
     <>
       {reaction_groups.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 px-4 pt-3 pb-1 select-none">
+        <div className="flex flex-wrap items-center gap-2 px-4 pt-3 pb-1 select-none">
           <AnimatePresence initial={false}>
             {reaction_groups.map((group) => {
               const tooltip = group.includes_self
@@ -252,7 +255,7 @@ export function ThreadMessageActions({
                   animate={{ opacity: 1, scale: 1 }}
                   aria-disabled={is_locked}
                   aria-pressed={group.includes_self}
-                  className={`group/chip inline-flex items-center gap-1 h-7 ps-2.5 pe-2 rounded-full select-none transition-colors duration-150 ${
+                  className={`group/chip inline-flex items-center gap-1.5 h-8 ps-2.5 pe-3 rounded-full select-none transition-colors duration-150 ${
                     group.includes_self
                       ? "cursor-default bg-[color-mix(in_srgb,var(--accent-color)_18%,transparent)]"
                       : is_locked
@@ -268,14 +271,14 @@ export function ThreadMessageActions({
                   type="button"
                   onClick={() => handle_chip_click(group)}
                 >
-                  <span className="flex items-center justify-center w-4 h-4 text-base leading-none">
+                  <span className="flex items-center justify-center w-5 h-5 text-[18px] leading-none">
                     {group.emoji}
                   </span>
                   <AnimatePresence initial={false} mode="popLayout">
                     <motion.span
                       key={group.count}
                       animate={{ opacity: 1, y: 0 }}
-                      className={`text-[13px] font-normal tabular-nums leading-4 ${
+                      className={`text-[13px] font-medium tabular-nums leading-4 ${
                         group.includes_self
                           ? "text-[color-mix(in_srgb,var(--accent-color)_70%,var(--text-primary))]"
                           : "text-[var(--text-secondary)]"

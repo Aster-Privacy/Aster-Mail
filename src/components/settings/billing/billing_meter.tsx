@@ -24,8 +24,9 @@ import {
   CheckCircleIcon,
   ExclamationCircleIcon,
   ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
+import { Tooltip } from "@aster/ui";
 import { use_i18n } from "@/lib/i18n/context";
 import { format_bytes } from "@/lib/utils";
 
@@ -50,6 +51,12 @@ const status_styles: Record<
   full: { color: "var(--color-danger)", icon: ExclamationCircleIcon },
 };
 
+const fill_colors: Record<BillingMeterStatus, string> = {
+  ok: "var(--accent-color)",
+  near: "var(--color-warning)",
+  full: "var(--color-danger)",
+};
+
 function MeterBar({
   percent,
   status,
@@ -59,29 +66,28 @@ function MeterBar({
   status: BillingMeterStatus;
   label: string;
 }) {
+  const color = fill_colors[status];
+
   return (
     <div
       aria-label={label}
       aria-valuemax={100}
       aria-valuemin={0}
       aria-valuenow={Math.round(percent)}
-      className="h-1.5 w-full overflow-hidden rounded-full"
+      className="h-2 w-full overflow-hidden rounded-full"
       role="progressbar"
       style={{
         backgroundColor:
           "color-mix(in srgb, var(--text-primary) 10%, transparent)",
+        boxShadow: "inset 0 1px 2px rgba(0, 0, 0, 0.25)",
       }}
     >
       <div
-        className="h-full rounded-full transition-[width] duration-300"
+        className={`h-full rounded-full transition-[width] duration-300 ${percent > 0 ? "min-w-2" : ""}`}
         style={{
           width: `${percent}%`,
-          backgroundColor:
-            status === "full"
-              ? "var(--color-danger)"
-              : status === "near"
-                ? "var(--color-warning)"
-                : "var(--accent-color)",
+          background: `linear-gradient(to bottom, color-mix(in srgb, ${color} 75%, white), ${color} 55%, color-mix(in srgb, ${color} 85%, black))`,
+          boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.3)",
         }}
       />
     </div>
@@ -101,6 +107,7 @@ function MeterHeader({
   status_label: string | null;
   trailing?: ReactNode;
 }) {
+  const { t } = use_i18n();
   const styles = status_styles[status];
   const StatusIcon = styles.icon;
 
@@ -111,13 +118,16 @@ function MeterHeader({
           {label}
         </span>
         {status !== "ok" && status_label && (
-          <span
-            className="inline-flex flex-shrink-0 items-center gap-1 text-[12px] font-semibold"
-            style={{ color: styles.color }}
-          >
-            <StatusIcon aria-hidden="true" className="h-[14px] w-[14px]" />
-            {status_label}
-          </span>
+          <Tooltip tip={t(`settings.billing_storage_status_${status}_tip`)}>
+            <span
+              className="inline-flex flex-shrink-0 cursor-default items-center gap-1 text-[12px] font-semibold"
+              style={{ color: styles.color }}
+              tabIndex={0}
+            >
+              <StatusIcon aria-hidden="true" className="h-[14px] w-[14px]" />
+              {status_label}
+            </span>
+          </Tooltip>
         )}
       </div>
       <div className="flex flex-shrink-0 items-baseline gap-3">

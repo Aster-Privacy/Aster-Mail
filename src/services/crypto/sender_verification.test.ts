@@ -35,6 +35,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_owner_id: () => "acct-1",
   get_derived_encryption_key: () => new Uint8Array(32).fill(7),
   get_vault_from_memory: () => h.vault,
   get_vault_account_epoch: () => 0,
@@ -95,7 +96,9 @@ import {
   owner_key_fingerprint,
   replace_owner_key_pin,
 } from "@/services/crypto/ratchet_identity_pin";
+import { get_recipient_public_key } from "@/services/api/keys";
 import {
+  clear_sender_verification_cache,
   resolve_sender_verification_keys,
   settle_sender_verification,
   verify_with_sender_key_history,
@@ -199,6 +202,49 @@ beforeEach(() => {
   reset_storage_name_state();
   reset_contact_entry_state();
   clear_ratchet_verification_status();
+});
+
+describe("remembered sender keys", () => {
+  it("asks again once the remembered keys were cleared", async () => {
+    const email = next_sender(first_key, []);
+
+    expect(await resolve_sender_verification_keys(email)).toEqual([
+      first_key.public_key,
+    ]);
+    h.published.set(email, { current: second_key.public_key, previous: [] });
+    expect(await resolve_sender_verification_keys(email)).toEqual([
+      first_key.public_key,
+    ]);
+
+    clear_sender_verification_cache();
+
+    expect(await resolve_sender_verification_keys(email)).toEqual([
+      second_key.public_key,
+    ]);
+  });
+
+  it("does not remember an answer that arrives after a clear", async () => {
+    const email = next_sender(second_key, []);
+    let answer = () => {};
+
+    vi.mocked(get_recipient_public_key).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = () =>
+            resolve({ data: { public_key: first_key.public_key } } as never);
+        }),
+    );
+
+    const pending = resolve_sender_verification_keys(email);
+
+    clear_sender_verification_cache();
+    answer();
+    await pending;
+
+    expect(await resolve_sender_verification_keys(email)).toEqual([
+      second_key.public_key,
+    ]);
+  });
 });
 
 describe("earlier sender keys", () => {

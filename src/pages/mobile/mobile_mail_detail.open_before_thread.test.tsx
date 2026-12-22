@@ -32,6 +32,11 @@ const h = vi.hoisted(() => ({
   detail: null as Record<string, unknown> | null,
   read_updates: [] as string[],
   mark_as_read_delay: "immediate" as string,
+  tags: {
+    state: { tags: [{ id: "1", tag_token: "t-1", name: "Receipts" }] },
+    get_tag_by_token: (token: string) =>
+      token === "t-1" ? { tag_token: "t-1", name: "Receipts" } : undefined,
+  },
 }));
 
 function message(index: number, is_read = true): DecryptedThreadMessage {
@@ -104,6 +109,7 @@ vi.mock("./mobile_detail_sheets", () => ({
 vi.mock("@/components/mobile/mobile_header", () => ({
   MobileHeader: () => null,
 }));
+vi.mock("@/hooks/use_tags", () => ({ use_tags: () => h.tags }));
 vi.mock("@/components/mobile/mobile_category_sheet", () => ({
   MobileCategorySheet: () => null,
 }));
@@ -289,7 +295,11 @@ function show(
       cc: [],
       bcc: [],
     },
-    mail_item: { id: opened, item_type: "received" },
+    mail_item: {
+      id: opened,
+      item_type: "received",
+      tag_tokens: ["t-1"],
+    },
     thread_messages: messages,
     pending_thread_count: pending,
     current_user_email: "me@astermail.org",
@@ -358,6 +368,16 @@ describe("mobile detail when the rest of the thread arrives", () => {
       host.querySelectorAll('div[aria-hidden="true"].overflow-hidden'),
     ).toHaveLength(3);
     expect(host.textContent).toContain(`${THREAD_SIZE} mail.messages_label`);
+  });
+
+  it("shows the subject of the opened message in the thread", async () => {
+    const opened = { ...message(0), subject: "Agenda for Monday" };
+
+    show([opened], opened.id);
+    await flush();
+
+    expect(host.textContent).toContain("Agenda for Monday");
+    expect(host.textContent).not.toContain("Weekly update");
   });
 
   it("keeps the opened message where it was when earlier messages appear above it", async () => {
@@ -650,5 +670,13 @@ describe("mobile detail when the rest of the thread arrives", () => {
 
       expect(observers.some((o) => o.connected)).toBe(false);
     });
+  });
+
+  it("shows the labels of the open message", () => {
+    show([message(0)], "m0");
+
+    expect(
+      host.querySelector('[data-testid="mobile-label-chips"]')?.textContent,
+    ).toContain("Receipts");
   });
 });

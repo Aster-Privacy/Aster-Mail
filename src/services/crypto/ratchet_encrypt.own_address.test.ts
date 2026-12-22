@@ -129,7 +129,7 @@ import {
   RecipientKeyUntrustedError,
 } from "@/services/crypto/ratchet_types";
 import {
-  snapshot_recipient_keys,
+  describe_recipient_identity_change,
   trust_recipient_identity,
 } from "@/services/crypto/recipient_identity_check";
 import {
@@ -312,7 +312,7 @@ describe("an own address saved with a key that is not an own key", () => {
         RecipientKeyUntrustedError,
       );
 
-      await trust_recipient_identity(ME, await snapshot_recipient_keys(ME));
+      await trust_recipient_identity(ME, (await describe_recipient_identity_change(ME)).keys);
 
       expect(await send(ME, vault)).not.toBeNull();
       expect(await lookup_owner_key_pin(ME)).toMatchObject({

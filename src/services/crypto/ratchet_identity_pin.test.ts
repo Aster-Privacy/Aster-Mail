@@ -43,6 +43,7 @@ vi.mock("@/services/crypto/openpgp_loader", async (import_original) => {
 });
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_owner_id: () => "acct-1",
   get_derived_encryption_key: () => (h.key ? new Uint8Array(h.key) : null),
 }));
 
@@ -76,8 +77,7 @@ import {
   is_recipient_flagged_untrusted,
   read_peer_downgrade_floor,
   trust_recipient_keys,
-  get_identity_change,
-  reset_identity_pin,
+  read_recipient_pins,
 } from "@/services/crypto/ratchet_identity_pin";
 import {
   clear_ratchet_verification_status,
@@ -210,15 +210,12 @@ describe("ratchet identity pin", () => {
     expect(await check_and_pin_identity("bob", KEY_B)).toBe("ok");
   });
 
-  it("exposes and resets the pinned fingerprint", async () => {
+  it("exposes the pinned fingerprint", async () => {
+    expect(await get_pinned_identity_fingerprint("alice")).toBeNull();
+
     await check_and_pin_identity("alice", KEY_A);
 
     expect(await get_pinned_identity_fingerprint("alice")).not.toBeNull();
-
-    await reset_identity_pin("alice");
-
-    expect(await get_pinned_identity_fingerprint("alice")).toBeNull();
-    expect(await check_and_pin_identity("alice", KEY_B)).toBe("first");
   });
 
   it("reports unknown instead of ok when key material is unavailable", async () => {
@@ -233,12 +230,12 @@ describe("ratchet identity pin", () => {
 
     const previous = await get_pinned_identity_fingerprint("alice");
 
-    expect(await get_identity_change("alice")).toBeNull();
+    expect((await read_recipient_pins("alice")).change).toBeNull();
     expect((await get_identity_pin_record("alice"))?.rotated).toBe(false);
     expect(await rotate_to("alice", KEY_B)).toBe("rotated");
     expect((await get_identity_pin_record("alice"))?.rotated).toBe(true);
 
-    const change = await get_identity_change("alice");
+    const change = (await read_recipient_pins("alice")).change;
 
     expect(change?.previous_fingerprint).toBe(previous);
     expect(change?.fingerprint).toBe(
@@ -250,7 +247,7 @@ describe("ratchet identity pin", () => {
     expect(get_peer_identity_event("alice")?.event).toBe("rotated");
 
     expect(await check_and_pin_identity("alice", KEY_B, true)).toBe("ok");
-    expect(await get_identity_change("alice")).not.toBeNull();
+    expect((await read_recipient_pins("alice")).change).not.toBeNull();
   });
 
   it("clears the key change once the sender acknowledges it", async () => {
@@ -259,7 +256,7 @@ describe("ratchet identity pin", () => {
 
     await acknowledge_identity_change("alice");
 
-    expect(await get_identity_change("alice")).toBeNull();
+    expect((await read_recipient_pins("alice")).change).toBeNull();
     expect(get_peer_identity_event("alice")).toBeNull();
     expect(await get_pinned_identity_fingerprint("alice")).not.toBeNull();
     expect((await get_identity_pin_record("alice"))?.rotated).toBe(false);
@@ -274,7 +271,7 @@ describe("ratchet identity pin", () => {
     await rotate_to("alice", KEY_B);
     await acknowledge_identity_change("alice", shown);
 
-    expect(await get_identity_change("alice")).not.toBeNull();
+    expect((await read_recipient_pins("alice")).change).not.toBeNull();
     expect(get_peer_identity_event("alice")?.event).toBe("rotated");
     expect((await get_identity_pin_record("alice"))?.rotated).toBe(true);
 
@@ -283,7 +280,7 @@ describe("ratchet identity pin", () => {
       await get_pinned_identity_fingerprint("alice"),
     );
 
-    expect(await get_identity_change("alice")).toBeNull();
+    expect((await read_recipient_pins("alice")).change).toBeNull();
     expect((await get_identity_pin_record("alice"))?.rotated).toBe(false);
   });
 
@@ -309,24 +306,24 @@ describe("ratchet identity pin", () => {
     }
 
     expect(await get_pinned_identity_fingerprint("alice")).toBe(shown);
-    expect(await get_identity_change("alice")).not.toBeNull();
+    expect((await read_recipient_pins("alice")).change).not.toBeNull();
 
     expect(await rotate_to("alice", KEY_B)).toBe("rotated");
-    expect((await get_identity_change("alice"))?.previous_fingerprint).toBe(
+    expect((await read_recipient_pins("alice")).change?.previous_fingerprint).toBe(
       shown,
     );
     await acknowledge_identity_change(
       "alice",
       await get_pinned_identity_fingerprint("alice"),
     );
-    expect(await get_identity_change("alice")).toBeNull();
+    expect((await read_recipient_pins("alice")).change).toBeNull();
   });
 
   it("does not record a change for drift or first contact", async () => {
     await check_and_pin_identity("alice", KEY_A);
     await check_and_pin_identity("alice", KEY_B);
 
-    expect(await get_identity_change("alice")).toBeNull();
+    expect((await read_recipient_pins("alice")).change).toBeNull();
   });
 
   it("moves a legacy unscoped pin into the account and removes the old entry", async () => {
@@ -556,15 +553,6 @@ describe("owner key pin", () => {
     );
   });
 
-  it("drops the acceptance on reset", async () => {
-    await trust_recipient_keys("alice", KEY_A, owner_a, ACCEPTED_BUNDLE);
-    await reset_identity_pin("alice");
-
-    expect(await is_recipient_bundle_accepted("alice", ACCEPTED_BUNDLE)).toBe(
-      false,
-    );
-  });
-
   it("reports no acceptance when key material is unavailable", async () => {
     await trust_recipient_keys("alice", KEY_A, owner_a, ACCEPTED_BUNDLE);
     h.key = null;
@@ -609,14 +597,5 @@ describe("owner key pin", () => {
     );
     expect(get_peer_identity_event("alice")?.event).toBe("downgraded");
     expect(await restore_handshake_downgrade("alice")).toBe(true);
-  });
-
-  it("clears the owner pin and flag on reset", async () => {
-    await check_owner_key_pin("alice", owner_a);
-    await flag_recipient_untrusted("alice");
-    await reset_identity_pin("alice");
-
-    expect(await get_pinned_owner_key_fingerprint("alice")).toBeNull();
-    expect(await is_recipient_flagged_untrusted("alice")).toBe(false);
   });
 });

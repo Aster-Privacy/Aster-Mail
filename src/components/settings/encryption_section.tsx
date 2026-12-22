@@ -21,7 +21,6 @@
 import { IslandSections } from "@aster/ui";
 
 import { use_encryption } from "@/components/settings/hooks/use_encryption";
-import { EncryptionFlowBanner } from "@/components/settings/encryption/encryption_flow_banner";
 import { KeyRotationPanel } from "@/components/settings/encryption/key_rotation_panel";
 import { ExternalKeyPanel } from "@/components/settings/encryption/external_key_panel";
 import { EncryptionSettingsForm } from "@/components/settings/encryption/encryption_settings_form";
@@ -36,10 +35,6 @@ export function EncryptionSection() {
 
   return (
     <IslandSections>
-      <EncryptionFlowBanner
-        your_fingerprint={encryption.pgp_key?.fingerprint}
-      />
-
       <KeyRotationPanel
         close_export_prompt={encryption.close_export_prompt}
         export_error={encryption.export_error}

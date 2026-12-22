@@ -83,6 +83,11 @@ import {
   begin_account_transition,
   register_account_count_source,
 } from "./compose_owner";
+import {
+  apply_sending_status,
+  reset_sending_state,
+} from "@/services/sending_state";
+
 import { get_translations_async } from "@/lib/i18n/translations";
 
 const original = {
@@ -269,5 +274,45 @@ describe("forwards stay with the account that opened them", () => {
 
     expect(result.success).toBe(true);
     expect(queued_owners()).toEqual(["account-a"]);
+  });
+});
+
+describe("replies and forwards while sending is limited", () => {
+  beforeEach(() => {
+    vi.spyOn(api_client, "get").mockResolvedValue({ error: "offline" });
+    apply_sending_status({ sending_limited: true });
+  });
+
+  afterEach(() => reset_sending_state());
+
+  it("queues no reply", async () => {
+    const callbacks = make_callbacks();
+    const result = await send_reply(
+      { original, message: "reply", owner_account_id: "account-a" },
+      callbacks,
+      5000,
+    );
+
+    expect(result).toEqual({ success: false, error: "Sending is limited" });
+    expect(callbacks.on_error).toHaveBeenCalledTimes(1);
+    nothing_queued();
+  });
+
+  it("queues no forward", async () => {
+    const callbacks = make_callbacks();
+    const result = await send_forward(
+      {
+        original,
+        recipients: ["carol@example.com"],
+        message: "fyi",
+        owner_account_id: "account-a",
+      },
+      callbacks,
+      0,
+    );
+
+    expect(result).toEqual({ success: false, error: "Sending is limited" });
+    expect(callbacks.on_error).toHaveBeenCalledTimes(1);
+    nothing_queued();
   });
 });

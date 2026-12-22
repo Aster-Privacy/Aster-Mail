@@ -22,7 +22,7 @@ import type { GuardDevice } from "@/services/guard/guard_device";
 
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { DocumentDuplicateIcon } from "@heroicons/react/24/outline";
+import { DocumentDuplicateIcon } from "@heroicons/react/24/solid";
 
 import { show_toast } from "@/components/toast/simple_toast";
 import { Button } from "@/components/ui/button";
@@ -147,7 +147,7 @@ export function GuardCodeCard({ device }: GuardCodeCardProps) {
       className="flex flex-col items-center text-center"
       data-testid="guard_code_card"
     >
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-txt-muted">
+      <p className="text-[12px] font-semibold text-txt-muted">
         {t("guard.code_title")}
       </p>
       <div className="mt-3">

@@ -169,7 +169,7 @@ export function RecipientBadge({
   return (
     <div
       className={cn(
-        "flex min-w-0 max-w-full items-center gap-1.5 bg-surf-tertiary rounded-full px-2 py-1 border border-transparent select-none",
+        "flex min-w-0 max-w-full items-center gap-1.5 bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] rounded-full px-2 py-1 border border-transparent select-none",
         class_name,
       )}
     >
@@ -365,6 +365,7 @@ interface RecipientFieldProps {
   pgp_override?: boolean | null;
   on_toggle_pgp?: () => void;
   lock_scope?: RecipientLockScope;
+  sender_is_linked?: boolean;
   all_recipients?: string[];
   label_class_name?: string;
   chip_class_name?: string;
@@ -396,6 +397,7 @@ export function RecipientField({
   pgp_override = null,
   on_toggle_pgp,
   lock_scope,
+  sender_is_linked = false,
   all_recipients,
   label_class_name,
   chip_class_name,
@@ -473,6 +475,14 @@ export function RecipientField({
     email: string,
   ): EncryptionStatus | undefined => {
     const status = encryption_map.get(email);
+
+    if (
+      sender_is_linked &&
+      (status === "encrypted" ||
+        (status === "available" && pgp_override !== true))
+    ) {
+      return "transit";
+    }
 
     if (
       status === "encrypted" &&
@@ -928,8 +938,7 @@ export function RecipientField({
     );
     const index = chips.indexOf(from);
     const is_rtl =
-      getComputedStyle(field_ref.current ?? document.body).direction ===
-      "rtl";
+      getComputedStyle(field_ref.current ?? document.body).direction === "rtl";
     const next = index + (is_rtl ? -step : step);
 
     if (next >= chips.length) {
@@ -1071,33 +1080,49 @@ export function RecipientField({
         >
           {visible_recipients.map((email) =>
             editing_email === email ? (
-              <div key={email} className="flex min-w-[160px] max-w-full flex-col">
-                <input
-                  ref={edit_input_ref}
-                  aria-describedby={edit_invalid ? edit_error_id : undefined}
-                  aria-invalid={edit_invalid}
-                  aria-label={t("mail.edit_recipient_address")}
-                  autoCapitalize="off"
-                  autoComplete="off"
-                  className={cn(
-                    "rounded-full border bg-transparent px-2.5 py-1 text-sm text-txt-primary outline-none",
-                    edit_invalid
-                      ? "border-red-500"
-                      : "border-[var(--border-secondary)] focus:border-[var(--accent-color)]",
-                  )}
-                  data-recipient-edit
-                  inputMode="email"
-                  spellCheck={false}
-                  style={{ width: `${Math.max(edit_value.length, 12) + 2}ch` }}
-                  type="text"
-                  value={edit_value}
-                  onBlur={() => commit_edit(false)}
-                  onChange={(e) => {
-                    set_edit_value(e.target.value);
-                    set_edit_invalid(false);
-                  }}
-                  onKeyDown={handle_edit_key_down}
-                />
+              <div
+                key={email}
+                className="flex min-w-[160px] max-w-full flex-col"
+              >
+                <div className="flex min-w-0 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] ps-2">
+                  <ProfileAvatar
+                    className="shrink-0"
+                    email={edit_value || email}
+                    image_url={contact_avatar_map.get(
+                      edit_value.trim().toLowerCase(),
+                    )}
+                    name={get_email_username(edit_value || email)}
+                    size="xs"
+                  />
+                  <input
+                    ref={edit_input_ref}
+                    aria-describedby={edit_invalid ? edit_error_id : undefined}
+                    aria-invalid={edit_invalid}
+                    aria-label={t("mail.edit_recipient_address")}
+                    autoCapitalize="off"
+                    autoComplete="off"
+                    className={cn(
+                      "min-w-0 max-w-full rounded-full border bg-transparent px-2.5 py-1 text-sm text-txt-primary outline-none",
+                      edit_invalid
+                        ? "border-red-500"
+                        : "border-[var(--border-secondary)] focus:border-[var(--accent-color)]",
+                    )}
+                    data-recipient-edit
+                    inputMode="email"
+                    spellCheck={false}
+                    style={{
+                      width: `${Math.max(edit_value.length, 12) + 2}ch`,
+                    }}
+                    type="text"
+                    value={edit_value}
+                    onBlur={() => commit_edit(false)}
+                    onChange={(e) => {
+                      set_edit_value(e.target.value);
+                      set_edit_invalid(false);
+                    }}
+                    onKeyDown={handle_edit_key_down}
+                  />
+                </div>
                 {edit_invalid && (
                   <span
                     className="px-2.5 pt-0.5 text-xs text-red-500"
@@ -1109,28 +1134,28 @@ export function RecipientField({
                 )}
               </div>
             ) : (
-            <RecipientBadge
-              key={email}
-              class_name={chip_class_name}
-              email={email}
-              encryption_status={
-                show_locks ? resolve_encryption_status(email) : undefined
-              }
-              image_url={contact_avatar_map.get(email.toLowerCase())}
-              move_targets={recipient_move_targets(field)}
-              on_edit={
-                on_replace_recipient ? () => start_edit(email) : undefined
-              }
-              on_move={
-                on_move_recipient
-                  ? (target) => on_move_recipient(email, target)
-                  : undefined
-              }
-              on_remove={() => remove_and_focus(email)}
-              on_toggle_encryption={on_toggle_pgp}
-              pgp_override={pgp_override}
-              with_menu={field !== undefined}
-            />
+              <RecipientBadge
+                key={email}
+                class_name={chip_class_name}
+                email={email}
+                encryption_status={
+                  show_locks ? resolve_encryption_status(email) : undefined
+                }
+                image_url={contact_avatar_map.get(email.toLowerCase())}
+                move_targets={recipient_move_targets(field)}
+                on_edit={
+                  on_replace_recipient ? () => start_edit(email) : undefined
+                }
+                on_move={
+                  on_move_recipient
+                    ? (target) => on_move_recipient(email, target)
+                    : undefined
+                }
+                on_remove={() => remove_and_focus(email)}
+                on_toggle_encryption={on_toggle_pgp}
+                pgp_override={pgp_override}
+                with_menu={field !== undefined}
+              />
             ),
           )}
           {hidden_count > 0 && (
@@ -1243,7 +1268,7 @@ export function ComposeFormFields({
 
   return (
     <>
-      <div className="px-4 py-2 aster_field_row">
+      <div className="px-4 py-2 aster_field_row border-b border-[var(--aster-floating-divider)]">
         <RecipientField
           show_cc_bcc_buttons
           all_recipients={compose_all_recipients}
@@ -1251,6 +1276,7 @@ export function ComposeFormFields({
           contacts={compose.contacts}
           input_value={compose.inputs.to}
           label={t("mail.to")}
+          label_class_name="compose_field_label"
           field="to"
           on_move_recipient={(email, target) =>
             compose.move_recipient("to", target, email)
@@ -1266,23 +1292,23 @@ export function ComposeFormFields({
           on_show_cc={compose.show_cc_field}
           on_toggle_pgp={compose.toggle_pgp}
           lock_scope={compose.lock_scope}
+          sender_is_linked={compose.selected_sender?.type === "external"}
           pgp_override={compose.pgp_override}
           recent_recipients={compose.recent_recipients}
           recipients={compose.recipients.to}
-          show_bcc={
-            compose.visibility.bcc || compose.recipients.bcc.length > 0
-          }
+          show_bcc={compose.visibility.bcc || compose.recipients.bcc.length > 0}
           show_cc={compose.visibility.cc || compose.recipients.cc.length > 0}
         />
       </div>
 
       {(compose.visibility.cc || compose.recipients.cc.length > 0) && (
-        <div className="px-4 py-2 aster_field_row">
+        <div className="px-4 py-2 aster_field_row border-b border-[var(--aster-floating-divider)]">
           <RecipientField
             all_recipients={compose_all_recipients}
             contacts={compose.contacts}
             input_value={compose.inputs.cc}
             label={t("mail.cc")}
+            label_class_name="compose_field_label"
             field="cc"
             on_move_recipient={(email, target) =>
               compose.move_recipient("cc", target, email)
@@ -1299,6 +1325,7 @@ export function ComposeFormFields({
             }
             on_toggle_pgp={compose.toggle_pgp}
             lock_scope={compose.lock_scope}
+            sender_is_linked={compose.selected_sender?.type === "external"}
             pgp_override={compose.pgp_override}
             recent_recipients={compose.recent_recipients}
             recipients={compose.recipients.cc}
@@ -1307,12 +1334,13 @@ export function ComposeFormFields({
       )}
 
       {(compose.visibility.bcc || compose.recipients.bcc.length > 0) && (
-        <div className="px-4 py-2 aster_field_row">
+        <div className="px-4 py-2 aster_field_row border-b border-[var(--aster-floating-divider)]">
           <RecipientField
             all_recipients={compose_all_recipients}
             contacts={compose.contacts}
             input_value={compose.inputs.bcc}
             label={t("mail.bcc")}
+            label_class_name="compose_field_label"
             field="bcc"
             on_move_recipient={(email, target) =>
               compose.move_recipient("bcc", target, email)
@@ -1329,6 +1357,7 @@ export function ComposeFormFields({
             }
             on_toggle_pgp={compose.toggle_pgp}
             lock_scope={compose.lock_scope}
+            sender_is_linked={compose.selected_sender?.type === "external"}
             pgp_override={compose.pgp_override}
             recent_recipients={compose.recent_recipients}
             recipients={compose.recipients.bcc}
@@ -1343,9 +1372,9 @@ export function ComposeFormFields({
         recipients={compose_all_recipients}
       />
 
-      <div className="flex items-start gap-2 px-4 py-2 aster_field_row">
+      <div className="flex items-start gap-2 px-4 py-2 aster_field_row border-b border-[var(--aster-floating-divider)]">
         <button
-          className="text-sm flex-shrink-0 py-1.5 text-txt-tertiary cursor-text"
+          className="compose_field_label text-sm flex-shrink-0 py-1.5 text-txt-tertiary cursor-text"
           type="button"
           onClick={() => subject_ref.current?.focus()}
         >

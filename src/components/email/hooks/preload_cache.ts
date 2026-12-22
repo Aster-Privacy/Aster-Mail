@@ -41,6 +41,7 @@ import {
   fetch_and_decrypt_thread_messages,
   resolve_reaction_emojis,
 } from "@/services/thread_service";
+import { received_reactions } from "@/services/received_reactions";
 import {
   try_decrypt_ratchet_body,
   resolve_inbound_pgp_body,
@@ -50,6 +51,7 @@ import {
   extract_subject_bundle,
   unwrap_bundle_html,
   is_ratchet_envelope,
+  is_decrypted_ratchet_body,
   is_password_protected_body,
   is_ratchet_end_to_end_body,
   is_ratchet_verified_body,
@@ -137,6 +139,7 @@ import {
   peek_preloaded_email,
   register_speculative_preload,
   release_speculative_preload,
+  type PreloadedCidHtml,
   type PreloadedEmail,
   type SpeculativePreload,
   type PreloadedSanitizedContent,
@@ -368,6 +371,7 @@ if (typeof window !== "undefined") {
     const has_metadata_change =
       detail.encrypted_metadata !== undefined &&
       detail.metadata_nonce !== undefined;
+    const has_tags_change = detail.tags !== undefined;
     const has_unrepresentable_change =
       detail.is_archived !== undefined ||
       detail.is_trashed !== undefined ||
@@ -385,7 +389,8 @@ if (typeof window !== "undefined") {
       !has_read_change &&
       !has_star_change &&
       !has_pin_change &&
-      !has_metadata_change
+      !has_metadata_change &&
+      !has_tags_change
     ) {
       return;
     }
@@ -402,6 +407,9 @@ if (typeof window !== "undefined") {
         ...(has_read_change && { is_read: detail.is_read }),
         ...(has_star_change && { is_starred: detail.is_starred }),
         ...(has_pin_change && { is_pinned: detail.is_pinned }),
+        ...(has_tags_change && {
+          tag_tokens: detail.tags!.map((tag) => tag.id),
+        }),
         ...(has_pin_change &&
           cached.mail_item.metadata && {
             metadata: {
@@ -433,6 +441,7 @@ function presanitize(
   body: string,
   sender: SenderTrustSource,
 ): PreloadedSanitizedContent {
+  const source = { html_content, body };
   const raw = move_leading_footer_to_end(
     renderable_html_part(html_content, body) || body,
   );
@@ -441,6 +450,7 @@ function presanitize(
 
   if (!is_html_content(raw)) {
     return {
+      source,
       html: plain_text_to_html(raw),
       is_plain_text: true,
       external_content: EMPTY_EXTERNAL_CONTENT,
@@ -455,6 +465,7 @@ function presanitize(
   });
 
   return {
+    source,
     html: result.html,
     body_background: result.body_background,
     is_plain_text: is_plain,
@@ -631,7 +642,10 @@ export async function preload_email_detail(
         is_untrusted_ratchet_body(resolved_text, body_text, item.id),
       );
 
-      resolved_html = sealed_html_source(resolved_html, ratchet_sealed);
+      resolved_html = sealed_html_source(
+        resolved_html,
+        is_decrypted_ratchet_body(resolved_text, body_text),
+      );
       body_text = pgp_body_source(body_text, resolved_html, resolved_text);
       const pre_pgp_text = body_text;
       const pgp = await resolve_inbound_pgp_body(
@@ -718,6 +732,10 @@ export async function preload_email_detail(
       );
 
       const preload_reply_to = extract_reply_to(envelope.raw_headers);
+      const sender_verification =
+        pgp.decrypted && pgp.sender_verification
+          ? { sender_verification: pgp.sender_verification }
+          : {};
       const decrypted: DecryptedEmail = {
         id: item.id,
         sender: envelope.from.name || get_email_username(envelope.from.email),
@@ -730,6 +748,7 @@ export async function preload_email_detail(
         e2e_sender_bound,
         e2e_details_sealed,
         sent_encryption_scope,
+        ...sender_verification,
         sender_verified_domain: item.sender_verified
           ? item.sender_verified_domain
           : undefined,
@@ -797,6 +816,7 @@ export async function preload_email_detail(
         e2e_sender_bound,
         e2e_details_sealed,
         sent_encryption_scope,
+        ...sender_verification,
         ...sender_identity_field(sender_identity),
         sender_verified_domain: item.sender_verified
           ? item.sender_verified_domain
@@ -810,7 +830,7 @@ export async function preload_email_detail(
         raw_headers: envelope.raw_headers,
         message_group_id: item.message_group_id,
         routing_token: item.routing_token,
-        reactions: item.reactions,
+        reactions: received_reactions(item.reactions),
         spf_result: item.spf_result,
         dkim_result: item.dkim_result,
         dmarc_result: item.dmarc_result,
@@ -879,10 +899,7 @@ export async function preload_email_detail(
       }
 
       const thread_sanitized = new Map<string, PreloadedSanitizedContent>();
-      const thread_cid_resolved = new Map<
-        string,
-        { html: string; blob_urls: string[] }
-      >();
+      const thread_cid_resolved = new Map<string, PreloadedCidHtml>();
       const old_entry = preload_cache.get(target_id);
 
       if (old_entry) revoke_entry_cid_urls(old_entry);
@@ -943,11 +960,8 @@ export async function preload_email_detail(
         );
       });
 
-      let cid_resolved: { html: string; blob_urls: string[] } | undefined;
-      const resolved_cids = new Map<
-        string,
-        { html: string; blob_urls: string[] }
-      >();
+      let cid_resolved: PreloadedCidHtml | undefined;
+      const resolved_cids = new Map<string, PreloadedCidHtml>();
 
       await Promise.allSettled(
         thread_messages.map(async (msg) => {
@@ -970,11 +984,13 @@ export async function preload_email_detail(
             }
             if (result.blob_urls.length > 0) {
               resolved_cids.set(msg.id, {
+                source: sanitized.source,
                 html: result.html,
                 blob_urls: result.blob_urls,
               });
               if (msg.id === target_id) {
                 cid_resolved = {
+                  source: sanitized.source,
                   html: result.html,
                   blob_urls: result.blob_urls,
                 };

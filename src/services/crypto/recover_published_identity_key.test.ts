@@ -36,6 +36,11 @@ import {
   is_vault_owned_by,
 } from "@/services/crypto/memory_key_store";
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "user-1",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("@/services/api/client", () => ({
   api_client: { get: vi.fn(), post: vi.fn() },
 }));

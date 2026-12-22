@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { Square2StackIcon } from "@heroicons/react/24/outline";
+import { Square2StackIcon } from "@heroicons/react/24/solid";
 
 import { DropdownMenuItem } from "@/components/ui/dropdown_menu";
 import { use_i18n } from "@/lib/i18n/context";

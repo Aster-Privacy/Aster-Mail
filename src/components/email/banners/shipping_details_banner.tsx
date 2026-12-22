@@ -31,7 +31,7 @@ import {
   CubeIcon,
   HashtagIcon,
   TruckIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { request_external_link } from "@/utils/external_link_request";
 import { use_i18n } from "@/lib/i18n/context";

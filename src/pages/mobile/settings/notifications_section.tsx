@@ -18,8 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { MoonIcon } from "@heroicons/react/24/solid";
+import { OptionSelect } from "@/components/ui/option_select";
 import { useEffect, useState } from "react";
-import { InformationCircleIcon } from "@heroicons/react/24/outline";
+import { InformationCircleIcon } from "@heroicons/react/24/solid";
 import { Switch } from "@aster/ui";
 
 import { SettingsGroup, SettingsHeader, SettingsRow } from "./shared";
@@ -284,31 +286,35 @@ export function NotificationsSection({
             <SettingsRow
               label={t("settings.notification_content")}
               trailing={
-                <select
+                <OptionSelect
                   aria-label={t("settings.notification_content")}
-                  className="rounded-lg bg-[var(--mobile-bg-card)] px-2 py-1 text-[13px] text-[var(--mobile-text-primary)] outline-none"
+                  className="!h-9 !w-auto"
                   data-testid="mobile_notification_content"
+                  options={[
+                    {
+                      value: "full",
+                      label: t("settings.notification_content_full"),
+                    },
+                    {
+                      value: "sender_only",
+                      label: t("settings.notification_content_sender"),
+                    },
+                    {
+                      value: "hidden",
+                      label: t("settings.notification_content_hidden"),
+                    },
+                  ]}
                   value={sanitize_notification_content(
                     preferences.notification_content,
                   )}
-                  onChange={(e) =>
+                  on_value_change={(next) =>
                     update_preference(
                       "notification_content",
-                      sanitize_notification_content(e.target.value),
+                      sanitize_notification_content(next),
                       true,
                     )
                   }
-                >
-                  <option value="full">
-                    {t("settings.notification_content_full")}
-                  </option>
-                  <option value="sender_only">
-                    {t("settings.notification_content_sender")}
-                  </option>
-                  <option value="hidden">
-                    {t("settings.notification_content_hidden")}
-                  </option>
-                </select>
+                />
               }
             />
             <SettingsRow
@@ -433,6 +439,7 @@ export function NotificationsSection({
           <UpgradeGate
             description={t("settings.quiet_hours_locked")}
             feature_name={t("settings.quiet_hours")}
+            icon={MoonIcon}
             is_locked={is_feature_locked("has_quiet_hours")}
             min_plan="Star"
           >

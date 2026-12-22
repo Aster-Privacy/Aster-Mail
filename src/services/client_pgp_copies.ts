@@ -467,7 +467,9 @@ async function build_copies_for(
   if (total_attachment_bytes > MAX_COPY_ATTACHMENT_BYTES) {
     return copy_failure(
       explicit,
-      listed || (await any_saved_pin(recipients)),
+      listed ||
+        params.require_encryption === true ||
+        (await any_saved_pin(recipients)),
       true,
     );
   }

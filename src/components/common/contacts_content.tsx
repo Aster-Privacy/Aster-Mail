@@ -20,8 +20,9 @@
 //
 import type { DecryptedContact } from "@/types/contacts";
 
-import { useEffect, useState } from "react";
-import { UserCircleIcon } from "@heroicons/react/24/outline";
+import type { CSSProperties } from "react";
+
+import { useEffect, useRef, useState } from "react";
 
 import { ContactForm } from "@/components/contacts";
 import { ContactImportModal } from "@/components/contacts/contact_import_modal";
@@ -30,6 +31,7 @@ import { ComposeModal } from "@/components/compose/compose_modal";
 import { use_contacts_state } from "@/components/common/hooks/use_contacts_state";
 import { ContactList } from "@/components/common/contacts/contact_list";
 import { ContactDetailPanel } from "@/components/common/contacts/contact_detail_panel";
+import { use_contact_list_resize } from "@/components/common/contacts/use_contact_list_resize";
 import { prewarm_search_index } from "@/hooks/use_search";
 import { use_page_search } from "@/hooks/use_page_search";
 import { use_auth } from "@/contexts/auth_context";
@@ -83,9 +85,21 @@ export function ContactsContent({
     }
   }, [user?.email, preferences.search_encrypted_content]);
 
+  const split_ref = useRef<HTMLDivElement>(null);
+  const list_resize = use_contact_list_resize(split_ref);
+  const show_detail = !!(state.selected_contact || state.is_creating_new);
+
   return (
     <>
-      <div className="flex h-full min-h-0 min-w-0 w-full">
+      <div
+        ref={split_ref}
+        className="contact_split flex h-full min-h-0 min-w-0 w-full"
+        style={
+          {
+            "--contact_list_width": `${list_resize.width}px`,
+          } as CSSProperties
+        }
+      >
         <ContactList
           alphabetical_index={state.alphabetical_index}
           contact_refs={state.contact_refs}
@@ -98,9 +112,11 @@ export function ContactsContent({
           focused_index={state.focused_index}
           group_filter={state.group_filter}
           has_selection={state.has_selection}
+          is_full={!state.selected_contact && !state.is_creating_new}
           is_loading={state.is_loading}
           list_container_ref={state.list_container_ref}
           on_add_click={state.handle_add_click}
+          on_clear_selection={state.handle_clear_selection}
           on_add_selected_to_group={state.handle_add_selected_to_group}
           on_bulk_create={state.handle_bulk_create}
           on_compose_email={state.handle_compose_email}
@@ -143,7 +159,22 @@ export function ContactsContent({
           view_mode={state.view_mode}
         />
 
-        {state.selected_contact || state.is_creating_new ? (
+        {show_detail ? (
+          <div
+            aria-label={state.t("mail.resize_reading_pane")}
+            aria-orientation="vertical"
+            className={`contact_split_handle hidden md:block w-px cursor-col-resize relative z-[1] shrink-0 hover:bg-[var(--accent-color)] focus-visible:bg-[var(--accent-color)] focus-visible:outline-none ${list_resize.is_dragging ? "bg-[var(--accent-color)]" : "bg-edge-primary"}`}
+            role="separator"
+            tabIndex={0}
+            onDoubleClick={list_resize.handle_reset}
+            onKeyDown={list_resize.handle_key_down}
+            onPointerDown={list_resize.handle_pointer_down}
+          >
+            <div className="absolute inset-y-0 -start-1.5 -end-1.5" />
+          </div>
+        ) : null}
+
+        {show_detail ? (
           <ContactDetailPanel
             is_creating_new={state.is_creating_new}
             is_submitting={state.is_submitting}
@@ -167,17 +198,7 @@ export function ContactsContent({
             show_history={state.show_history}
             t={state.t}
           />
-        ) : (
-          <div className="hidden md:flex flex-1 min-h-0 min-w-0 flex-col items-center justify-center px-6 text-center">
-            <UserCircleIcon className="w-10 h-10 mb-3 text-txt-muted" />
-            <p className="text-[15px] font-medium text-txt-primary mb-1">
-              {state.t("common.no_contact_selected")}
-            </p>
-            <p className="text-[13px] text-txt-muted">
-              {state.t("common.select_contact_hint")}
-            </p>
-          </div>
-        )}
+        ) : null}
       </div>
 
       <ContactForm

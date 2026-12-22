@@ -21,7 +21,7 @@
 import type { SmtpConnectionSettings } from "@/services/api/smtp_tokens";
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import { ClipboardDocumentIcon } from "@heroicons/react/24/outline";
+import { ClipboardDocumentIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { NamedViewEmpty } from "@/components/email/inbox/named_view_empty";
 import type { InboxEmail } from "@/types/email";
 import type { MailDateGroup, MailListGroupKey } from "@/lib/mail_date_groups";
 
@@ -33,18 +34,18 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronUpIcon,
+  ShieldExclamationIcon,
   InboxIcon,
   PaperAirplaneIcon,
   PencilSquareIcon,
-  StarIcon,
   ArchiveBoxArrowDownIcon,
-  ShieldExclamationIcon,
   TrashIcon,
   ClockIcon,
   FolderIcon,
   TagIcon,
   EnvelopeIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { StarIcon } from "@/components/icons/theme_icons";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { use_settled_empty_state } from "@/components/email/inbox/use_settled_empty_state";
@@ -102,6 +103,7 @@ interface MobileEmailListProps {
   date_groups?: MailDateGroup<InboxEmail>[] | null;
   collapsed_date_groups?: ReadonlySet<MailListGroupKey>;
   on_toggle_date_group?: (group: MailListGroupKey) => void;
+  named_empty?: NamedViewEmpty;
 }
 
 type HeroIcon = React.ForwardRefExoticComponent<
@@ -221,6 +223,7 @@ export const MobileEmailList = memo(function MobileEmailList({
   list_filtered = false,
   fill_reset_key = "",
   current_view,
+  named_empty,
   scroll_key,
   filter_active,
   on_clear_filter,
@@ -718,16 +721,31 @@ export const MobileEmailList = memo(function MobileEmailList({
       current_view,
       t as (key: string) => string,
     );
+    const NamedIcon = named_empty?.view_icon ?? EmptyIcon;
+    const empty_title = named_empty?.view_name
+      ? t(
+          current_view.startsWith("folder-")
+            ? "mail.empty_folder_named_title"
+            : current_view.startsWith("alias-")
+              ? "mail.empty_alias_named_title"
+              : "mail.empty_tag_named_title",
+          { name: named_empty.view_name },
+        )
+      : empty_text.title;
 
     return (
       <div className="relative flex flex-1 flex-col items-center justify-center gap-3 px-8">
-        <EmptyIcon className={`h-12 w-12 ${icon_color}`} strokeWidth={1.25} />
+        <NamedIcon
+          className={`h-12 w-12 ${icon_color}`}
+          strokeWidth={1.25}
+          style={{ color: named_empty?.icon_color }}
+        />
         <div className="flex w-full flex-col items-center text-center">
           <p
             className="max-w-[280px] text-balance break-words text-[15px] font-medium text-[var(--text-primary)]"
             data-testid="mobile-empty-title"
           >
-            {empty_text.title}
+            {empty_title}
           </p>
           {empty_text.subtitle && (
             <p
@@ -765,7 +783,7 @@ export const MobileEmailList = memo(function MobileEmailList({
         {pinned_emails && pinned_emails.length > 0 && (
           <>
             <div className="sticky top-0 z-10 bg-[var(--bg-primary)] px-4 py-1.5">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <span className="text-[12px] font-semibold text-[var(--text-muted)]">
                 {t("mail.pin_to_top")}
               </span>
             </div>

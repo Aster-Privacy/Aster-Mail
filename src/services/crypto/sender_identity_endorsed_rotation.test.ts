@@ -35,6 +35,7 @@ const h = vi.hoisted(() => ({
 vi.mock("@/services/crypto/owner_pin_gate", () => ({
   is_owner_pin_satisfied: vi.fn(async () => true),
   owner_pin_admits: vi.fn(async () => true),
+  owner_pin_keeps: vi.fn(async () => true),
 }));
 
 vi.mock("@/services/crypto/crypto_enforcement_policy", async (original) => ({
@@ -55,6 +56,7 @@ vi.mock("@/services/recipient_classification", () => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_owner_id: () => "acct-1",
   get_derived_encryption_key: () => new Uint8Array(32).fill(3),
   on_vault_cleared: () => () => {},
 }));

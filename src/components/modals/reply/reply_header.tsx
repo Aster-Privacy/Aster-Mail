@@ -31,11 +31,12 @@ import { CloseIcon } from "@/components/common/icons";
 import { RecipientField } from "@/components/compose/compose_shared";
 import { SenderSelector } from "@/components/compose/sender_selector";
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
-import { ReadOnlyField } from "@/components/compose/read_only_field";
+import {
+  ReplySubjectRow,
+  type ReplySubjectControls,
+} from "@/components/compose/reply_subject_field";
 import { build_chip_menu_props } from "@/components/compose/recipient_chip_actions";
 import { use_i18n } from "@/lib/i18n/context";
-import { build_reply_subject } from "@/lib/reply_subject";
-import { resolve_reply_prefix } from "@/lib/reply_defaults";
 
 interface ReplyHeaderProps {
   handle_drag_start: (e: React.MouseEvent) => void;
@@ -56,7 +57,7 @@ interface ReplyHeaderProps {
   show_bcc: boolean;
   set_show_bcc: (val: boolean) => void;
   contacts?: DecryptedContact[];
-  original_subject: string;
+  subject: ReplySubjectControls;
   on_create_ghost?: () => void;
   is_creating_ghost?: boolean;
   ghost_expiry_days?: number;
@@ -89,7 +90,7 @@ export function ReplyHeader({
   show_bcc,
   set_show_bcc,
   contacts,
-  original_subject,
+  subject,
   on_create_ghost,
   is_creating_ghost,
   ghost_expiry_days,
@@ -220,6 +221,7 @@ export function ReplyHeader({
           <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
             <RecipientField
               lock_scope={lock_scope}
+              sender_is_linked={selected_sender?.type === "external"}
               show_bcc={show_bcc}
               show_cc_bcc_buttons
               contacts={contacts}
@@ -254,6 +256,7 @@ export function ReplyHeader({
             <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
               <RecipientField
                 lock_scope={lock_scope}
+                sender_is_linked={selected_sender?.type === "external"}
                 contacts={contacts}
                 input_value={inputs.cc}
                 label={t("mail.cc")}
@@ -289,6 +292,7 @@ export function ReplyHeader({
             <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
               <RecipientField
                 lock_scope={lock_scope}
+                sender_is_linked={selected_sender?.type === "external"}
                 contacts={contacts}
                 input_value={inputs.bcc}
                 label={t("mail.bcc")}
@@ -331,16 +335,7 @@ export function ReplyHeader({
             recipients={[...recipients.to, ...recipients.cc, ...recipients.bcc]}
           />
 
-          <ReadOnlyField
-            dir="auto"
-            label={t("mail.subject")}
-            value={
-              build_reply_subject(
-                original_subject,
-                resolve_reply_prefix(t("mail.reply_subject_prefix")),
-              ) || t("mail.no_subject")
-            }
-          />
+          <ReplySubjectRow subject={subject} />
         </div>
       )}
     </>

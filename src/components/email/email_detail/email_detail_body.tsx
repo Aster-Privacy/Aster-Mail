@@ -31,10 +31,11 @@ import {
   ExclamationCircleIcon,
   LockClosedIcon,
   DocumentTextIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_skeleton";
+import { displayed_header } from "@/components/email/shared/displayed_header";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
 import { ExpirationCountdown } from "@/components/email/expiration_countdown";
@@ -52,7 +53,7 @@ import { ThreadDraftBadge } from "@/components/email/thread_draft_badge";
 import { PriorityBadge } from "@/components/email/priority_badge";
 import { priority_from_headers } from "@/services/mail_priority";
 import { use_preferences } from "@/contexts/preferences_context";
-import { is_system_email } from "@/lib/utils";
+import { has_system_origin, is_system_email } from "@/lib/utils";
 import { is_mail_item_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import {
   FailedOpenPendingReplies,
@@ -150,6 +151,8 @@ export function EmailDetailBody({
     set_inline_reply_msg(null);
   }, []);
 
+  const header_email = email ? displayed_header(email, thread_messages) : null;
+
   const show_sender_name = email?.display_sender_name ?? email?.sender ?? "";
   const show_sender_email =
     email?.display_sender_email ?? email?.sender_email ?? "";
@@ -201,7 +204,7 @@ export function EmailDetailBody({
           </div>
           <FailedOpenPendingReplies email_id={email_id} thread_token={null} />
         </div>
-      ) : email ? (
+      ) : email && header_email ? (
         <div className="w-full flex flex-col h-full">
           {is_offline_copy && (
             <div className="mb-4">
@@ -218,22 +221,28 @@ export function EmailDetailBody({
                     style={{ verticalAlign: "-0.15em" }}
                   >
                     <EncryptionInfoDropdown
-                      e2e_verified={!!email.e2e_verified}
-                      sender_bound={!!email.e2e_sender_bound}
-                      details_sealed={!!email.e2e_details_sealed}
-                      sent_encryption_scope={email.sent_encryption_scope}
+                      e2e_verified={!!header_email.e2e_verified}
+                      sender_bound={!!header_email.e2e_sender_bound}
+                      details_sealed={!!header_email.e2e_details_sealed}
+                      sent_encryption_scope={header_email.sent_encryption_scope}
                       has_pq_protection={!!mail_item?.ephemeral_pq_key}
                       has_recipient_key={!!mail_item?.has_recipient_key}
                       is_external={!!mail_item?.is_external}
                       is_received={mail_item?.item_type === "received"}
+                      system_origin={has_system_origin({
+                        system_origin: mail_item?.system_origin,
+                        is_external: mail_item?.is_external,
+                        sender_identity: header_email.sender_identity,
+                      })}
+                      sender_verification={header_email.sender_verification}
                       size={20}
                     />
                     <SafetyNumberNotice
-                      email={email.sender_email}
-                      name={email.sender}
+                      email={header_email.sender_email}
+                      name={header_email.sender}
                     />
                   </span>
-                  {email.subject || t("mail.no_subject")}
+                  {header_email.subject || t("mail.no_subject")}
                 </h1>
                 {mail_item?.expires_at && (
                   <ExpirationCountdown
@@ -470,9 +479,10 @@ export function EmailDetailBody({
         </div>
       ) : mail_item ? (
         <div className="flex flex-col items-center justify-center h-full gap-4 px-4">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-            <LockClosedIcon className="w-7 h-7 sm:w-8 sm:h-8 text-amber-500" />
-          </div>
+          <LockClosedIcon
+            aria-hidden="true"
+            className="h-8 w-8 text-txt-muted"
+          />
           <div className="text-center max-w-sm">
             <h3 className="text-sm sm:text-base font-semibold mb-1 text-txt-primary">
               {t("common.unable_to_decrypt" as TranslationKey)}
@@ -481,11 +491,9 @@ export function EmailDetailBody({
               {t("common.decrypt_session_expired_message" as TranslationKey)}
             </p>
           </div>
-          <div className="p-3 rounded-lg max-w-sm w-full bg-amber-500/[0.08] border border-amber-500/20">
-            <p className="text-xs text-txt-secondary text-center">
-              {t("common.decrypt_try_sign_out" as TranslationKey)}
-            </p>
-          </div>
+          <p className="max-w-sm text-center text-xs text-txt-secondary">
+            {t("common.decrypt_try_sign_out" as TranslationKey)}
+          </p>
           <Button onClick={on_go_back}>{t("auth.back_to_inbox")}</Button>
         </div>
       ) : null}

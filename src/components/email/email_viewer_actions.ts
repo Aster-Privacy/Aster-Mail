@@ -38,7 +38,11 @@ import {
   trashed_conversation_ids,
 } from "./viewer_shared/trash_placement";
 
-import { is_system_email, is_spam_reportable } from "@/lib/utils";
+import {
+  has_sender_identity_doubt,
+  is_system_email,
+  is_spam_reportable,
+} from "@/lib/utils";
 import { extract_reply_to } from "@/utils/reply_to";
 import { build_reply_recipient } from "@/components/email/build_reply_recipient";
 import {
@@ -212,9 +216,16 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
       const is_reply_all =
         options?.reply_all === true ||
         deps.preferences_default_reply_behavior === "reply_all";
+      const opened_id = deps.email.id;
+      const is_sender_doubted =
+        has_sender_identity_doubt(deps.email) ||
+        has_sender_identity_doubt(
+          deps.thread_messages.find((message) => message.id === opened_id),
+        );
       const is_own_message =
         deps.mail_item?.item_type === "sent" ||
-        (!!deps.current_user_email &&
+        (!is_sender_doubted &&
+          !!deps.current_user_email &&
           same_address_ignoring_dots(
             deps.email.sender_email,
             deps.current_user_email,

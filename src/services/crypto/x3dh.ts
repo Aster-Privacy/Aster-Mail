@@ -24,7 +24,7 @@ import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64, base64_to_array } from "./base64";
-import { encode_fields, encode_u32 } from "./handshake_encoding";
+import { concat_bytes, encode_fields, encode_u32 } from "./handshake_encoding";
 import {
   import_ke_public_key,
   import_ke_private_key,
@@ -50,13 +50,14 @@ const X3DH_SALT = new Uint8Array(32);
 const TRANSCRIPT_LABEL = "aster/handshake/transcript/v5";
 const ONE_TIME_PREKEY_SIGNATURE_LABEL = "aster/handshake/one-time-prekey/v5";
 const ML_KEM_768_DK_PKE_LEN = 1152;
+const ML_KEM_768_CIPHERTEXT_LEN = 1088;
 
 export const X3DH_VERSION_LEGACY = 1;
 export const X3DH_VERSION_TRANSCRIPT_BOUND = 2;
 export const X3DH_VERSION_KEY_BOUND = 3;
 export const X3DH_VERSION_ONE_TIME_BOUND = 4;
 export const X3DH_VERSION_ACCOUNT_BOUND = 5;
-export const X3DH_VERSION_MAX = X3DH_VERSION_KEY_BOUND;
+export const X3DH_NEGOTIATED_VERSION_MAX = X3DH_VERSION_KEY_BOUND;
 export const X3DH_READ_VERSION_MAX = X3DH_VERSION_ACCOUNT_BOUND;
 
 export const PQ_IDENTITY_KEY_ID = -1;
@@ -178,6 +179,25 @@ async function generate_ephemeral_keypair(): Promise<{
   };
 }
 
+async function agree_on_all(
+  pairs: [CryptoKey, CryptoKey][],
+): Promise<Uint8Array[]> {
+  const settled = await Promise.allSettled(
+    pairs.map(([secret_key, public_key]) =>
+      compute_agreement_bits(secret_key, public_key),
+    ),
+  );
+  const secrets = settled.flatMap((result) =>
+    result.status === "fulfilled" ? [result.value] : [],
+  );
+  const failed = settled.find((result) => result.status === "rejected");
+
+  if (!failed) return secrets;
+  for (const secret of secrets) secret.fill(0);
+
+  throw failed.reason;
+}
+
 function jwk_to_raw_public(private_jwk: JsonWebKey): Uint8Array | null {
   const jwk = complete_p256_private_jwk(private_jwk);
 
@@ -235,14 +255,6 @@ export async function compute_signed_prekey_id(
     .join("");
 }
 
-export async function signed_prekey_id_from_private_jwk(
-  signed_prekey_jwk: JsonWebKey,
-): Promise<string | null> {
-  const raw = jwk_to_raw_public(signed_prekey_jwk);
-
-  return raw ? compute_signed_prekey_id(raw) : null;
-}
-
 function hash_or_null(value: Uint8Array | null | undefined): Uint8Array | null {
   return value ? sha256(value) : null;
 }
@@ -293,11 +305,7 @@ async function derive_handshake_secret(
   const transcript = encode_fields(fields);
   const ikm = spec.framed
     ? encode_fields([...dh_outputs, pq_ss, transcript])
-    : Uint8Array.from(
-        [...dh_outputs, pq_ss, ...fields].flatMap((part) =>
-          part ? Array.from(part) : [],
-        ),
-      );
+    : concat_bytes([...dh_outputs, pq_ss, ...fields]);
 
   try {
     return {
@@ -374,14 +382,14 @@ export function negotiate_x3dh_version(
   remembered: number | null | undefined,
 ): number {
   return Math.max(
-    bounded_x3dh_version(advertised, X3DH_VERSION_MAX),
-    bounded_x3dh_version(remembered, X3DH_VERSION_MAX),
+    bounded_x3dh_version(advertised, X3DH_NEGOTIATED_VERSION_MAX),
+    bounded_x3dh_version(remembered, X3DH_NEGOTIATED_VERSION_MAX),
     minimum_x3dh_version(),
   );
 }
 
 export function minimum_x3dh_version(): number {
-  if (is_signed_ratchet_keys_required()) return X3DH_VERSION_MAX;
+  if (is_signed_ratchet_keys_required()) return X3DH_NEGOTIATED_VERSION_MAX;
   return is_remembered_handshake_floor_enforced()
     ? X3DH_VERSION_TRANSCRIPT_BOUND
     : X3DH_VERSION_LEGACY;
@@ -554,16 +562,10 @@ function carries_post_quantum_material(
 function carries_usable_one_time_pq_key(
   recipient_bundle: PrekeyBundle,
 ): boolean {
-  if (!recipient_bundle.pq_prekey?.public_key) return false;
-
-  try {
-    return (
-      base64_to_array(recipient_bundle.pq_prekey.public_key).length ===
-      ML_KEM_768_EK_LEN
-    );
-  } catch {
-    return false;
-  }
+  return (
+    decode_optional_field(recipient_bundle.pq_prekey?.public_key)?.length ===
+    ML_KEM_768_EK_LEN
+  );
 }
 
 export function bundle_is_downgraded(recipient_bundle: PrekeyBundle): boolean {
@@ -592,18 +594,6 @@ export function signed_bundle_x3dh_floor(
   return Math.max(
     remembered_version ?? X3DH_VERSION_LEGACY,
     X3DH_VERSION_TRANSCRIPT_BOUND,
-  );
-}
-
-export function bundle_supports_transcript_binding(
-  recipient_bundle: PrekeyBundle,
-): boolean {
-  const advertised = recipient_bundle.x3dh_max_version;
-
-  return (
-    typeof advertised === "number" &&
-    Number.isFinite(advertised) &&
-    advertised >= X3DH_VERSION_TRANSCRIPT_BOUND
   );
 }
 
@@ -665,10 +655,10 @@ export async function perform_x3dh_sender(
     recipient_bundle,
     account_bound,
   );
-  const [dh1, dh2, dh3] = await Promise.all([
-    compute_agreement_bits(own_ik_private, spk_public),
-    compute_agreement_bits(ephemeral.secret_key, ik_public),
-    compute_agreement_bits(ephemeral.secret_key, spk_public),
+  const [dh1, dh2, dh3] = await agree_on_all([
+    [own_ik_private, spk_public],
+    [ephemeral.secret_key, ik_public],
+    [ephemeral.secret_key, spk_public],
   ]);
 
   let dh4: Uint8Array | null = null;
@@ -755,8 +745,6 @@ export async function perform_x3dh_sender(
   return result;
 }
 
-const ML_KEM_768_CIPHERTEXT_LEN = 1088;
-
 function is_well_formed_pq_receiver_input(input: PqReceiverInput): boolean {
   const key_id: unknown = input.pq_key_id;
   const id_ok =
@@ -837,10 +825,10 @@ export async function receive_handshake(
       import_ke_public_key(sender_identity_raw),
       import_ke_public_key(sender_ephemeral_raw),
     ]);
-  const [dh1, dh2, dh3] = await Promise.all([
-    compute_agreement_bits(signed_prekey_private, sender_ik),
-    compute_agreement_bits(identity_private, sender_ek),
-    compute_agreement_bits(signed_prekey_private, sender_ek),
+  const [dh1, dh2, dh3] = await agree_on_all([
+    [signed_prekey_private, sender_ik],
+    [identity_private, sender_ek],
+    [signed_prekey_private, sender_ek],
   ]);
 
   const from_identity = pq_input?.pq_key_id === PQ_IDENTITY_KEY_ID;
@@ -877,7 +865,7 @@ export async function receive_handshake(
         import("./pq_secret_reconciler")
           .then((m) => m.handle_missing_pq_secret(pq_input.pq_key_id))
           .catch((caught) =>
-            ignore_error("services/crypto/x3dh:perform_x3dh_receiver", caught),
+            ignore_error("services/crypto/x3dh:receive_handshake", caught),
           );
         throw new Error("Missing PQ prekey secret for the supplied key id");
       }
@@ -915,8 +903,6 @@ export async function receive_handshake(
     for (const secret of [dh1, dh2, dh3, dh4, pq_ss]) secret?.fill(0);
   }
 }
-
-export { encode_fields, encode_u32 };
 
 export type {
   PrekeyBundle,

@@ -26,6 +26,35 @@ import { ContactBirthdayInput } from "./contact_birthday_input";
 
 import { set_display_locale } from "@/utils/date_format";
 
+vi.mock("@/components/ui/option_select", () => ({
+  OptionSelect: ({
+    options,
+    value,
+    disabled,
+    on_value_change,
+    "aria-label": aria_label,
+  }: {
+    options: Array<{ value: string; label: string }>;
+    value: string;
+    disabled?: boolean;
+    on_value_change: (value: string) => void;
+    "aria-label"?: string;
+  }) => (
+    <select
+      aria-label={aria_label}
+      disabled={disabled}
+      value={value}
+      onChange={(event) => on_value_change(event.target.value)}
+    >
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  ),
+}));
+
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
 }));
@@ -163,12 +192,11 @@ describe("ContactBirthdayInput", () => {
     render_input("--01-15");
 
     const day_box = day_select().parentElement!;
-    const select_classes = day_select().className.split(" ");
+    const month_box = month_select().parentElement!;
 
     expect(day_box.className).toContain("flex-none");
-    expect(day_box.className).toContain("w-20");
-    expect(select_classes).toContain("ps-3");
-    expect(select_classes).toContain("pe-7");
+    expect(day_box.className).toContain("w-24");
+    expect(month_box.className).toContain("min-w-0");
     expect(year_input().className).toContain("min-w-[4.5rem]");
     expect(day_select().selectedOptions[0].textContent).toBe("15");
     expect(month_select().selectedOptions[0].textContent).toBe("Jan");

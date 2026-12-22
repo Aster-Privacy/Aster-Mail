@@ -27,12 +27,12 @@ import {
   TrashIcon,
   ShieldCheckIcon,
   ArchiveBoxIcon,
-  PlusIcon,
   GlobeAltIcon,
   ChartBarIcon,
   ArrowsRightLeftIcon,
   MagnifyingGlassIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/20/solid";
 
 import {
   activity_event_text,
@@ -47,7 +47,6 @@ import {
 } from "./family_ui";
 import { FamilyLoadFailed } from "./filters";
 
-import { Input } from "@/components/ui/input";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import {
   Select,
@@ -65,6 +64,7 @@ import { type FamilyMemberInfo } from "@/services/api/family";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
 import type {} from "@/lib/i18n/types";
+import { SearchField } from "@/components/ui/search_field";
 
 function activity_event_icon(
   event_type: string,
@@ -144,12 +144,11 @@ export function ActivityContent({ members }: { members: FamilyMemberInfo[] }) {
   return (
     <div className="flex flex-col gap-4">
       <FamilyCreateBar>
-        <Input
-          aria-label={t("settings.fam_org_activity_search_placeholder")}
-          className="aster_input_tonal sm:flex-1"
+        <SearchField
           placeholder={t("settings.fam_org_activity_search_placeholder")}
           value={search}
-          onChange={(e) => set_search(e.target.value)}
+          wrapper_class_name="sm:flex-1"
+          on_value_change={set_search}
         />
         <Select
           value={filter_type || "all"}

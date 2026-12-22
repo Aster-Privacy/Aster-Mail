@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { FolderIcon as MenuFolderIcon } from "@heroicons/react/24/solid";
 import { LabelMenuIcon } from "@/components/ui/email_tag";
 import type { EmailCategory, InboxFilterType } from "@/types/email";
 import type { AliasDirection } from "@/hooks/email_list_helpers/alias_view";
@@ -25,21 +26,21 @@ import type { AliasDirection } from "@/hooks/email_list_helpers/alias_view";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ChevronDownIcon,
+  AdjustmentsHorizontalIcon,
+  CalendarIcon,
   ArchiveBoxArrowDownIcon,
   TrashIcon,
   ArrowUturnLeftIcon,
   InboxIcon,
   ClockIcon,
-  EllipsisHorizontalIcon,
   FolderIcon,
   TagIcon,
-  CheckIcon,
+  PlusIcon,
   StarIcon,
-  AdjustmentsHorizontalIcon,
   ArrowPathIcon,
-  CalendarIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { ChevronDownIcon, CheckIcon } from "@heroicons/react/16/solid";
+import { EllipsisHorizontalIcon } from "@heroicons/react/20/solid";
 import { Button, Tooltip } from "@aster/ui";
 import { Capacitor } from "@capacitor/core";
 
@@ -84,6 +85,7 @@ import { ignore_error } from "@/lib/ignore_error";
 import { app_locale } from "@/utils/date_format";
 import { compute_snooze_target } from "@/utils/snooze_targets";
 import { folder_option_indent } from "@/hooks/use_folders/tree";
+import { open_create_tag_modal } from "@/components/tags/create_tag_modal_host";
 import { tag_option_indent } from "@/hooks/tag_tree";
 import { CategoryMoveDropdownSub } from "@/components/email/inbox/category_move_menu";
 
@@ -450,9 +452,7 @@ export function InboxHeader({
               compact={compact_rows}
               disabled={!has_selection && (select_all_disabled ?? list_empty)}
               label={select_all_label}
-              on_select_by_filter={
-                hide_mail_actions ? undefined : on_select_by_filter
-              }
+              on_select_by_filter={on_select_by_filter}
               on_toggle={on_toggle_select_all}
               show_profile_pictures={show_profile_pictures}
               some_selected={some_selected}
@@ -595,6 +595,7 @@ export function InboxHeader({
                 }
               >
                 <button
+                  aria-label={t("common.delete")}
                   className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                   onClick={on_delete}
                 >
@@ -743,9 +744,10 @@ export function InboxHeader({
                               }}
                             />
                           ) : null}
-                          <div
-                            className="w-2.5 h-2.5 rounded-full me-2 flex-shrink-0"
-                            style={{ backgroundColor: folder.color }}
+                          <MenuFolderIcon
+                            aria-hidden="true"
+                            className="w-4 h-4 flex-shrink-0 me-2"
+                            style={{ color: folder.color || "#3b82f6" }}
                           />
                           <span className="flex-1 truncate">{folder.name}</span>
                           {(folder.status === "all" ||
@@ -763,7 +765,6 @@ export function InboxHeader({
               {advanced_toolbar &&
                 !is_native &&
                 !hide_mail_actions &&
-                tags.length > 0 &&
                 on_tag_toggle && (
                   <DropdownMenu>
                     <Tooltip tip={t("common.labels")}>
@@ -808,6 +809,11 @@ export function InboxHeader({
                           )}
                         </DropdownMenuItem>
                       ))}
+                      {tags.length > 0 && <DropdownMenuSeparator />}
+                      <DropdownMenuItem onSelect={open_create_tag_modal}>
+                        <PlusIcon className="me-2 h-4 w-4" />
+                        {t("common.create_new_label")}
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 )}
@@ -845,7 +851,10 @@ export function InboxHeader({
                       !is_spam_view &&
                       !hide_mail_actions &&
                       on_spam && (
-                        <DropdownMenuItem onClick={on_spam}>
+                        <DropdownMenuItem
+                          className="text-amber-600 dark:text-amber-400"
+                          onClick={on_spam}
+                        >
                           <ReportSpamIcon className="w-4 h-4 me-2" />
                           {t("mail.report_spam")}
                         </DropdownMenuItem>
@@ -958,9 +967,10 @@ export function InboxHeader({
                                   }}
                                 />
                               ) : null}
-                              <div
-                                className="w-2.5 h-2.5 rounded-full me-2 flex-shrink-0"
-                                style={{ backgroundColor: folder.color }}
+                              <MenuFolderIcon
+                                aria-hidden="true"
+                                className="w-4 h-4 flex-shrink-0 me-2"
+                                style={{ color: folder.color || "#3b82f6" }}
                               />
                               <span className="flex-1 truncate">
                                 {folder.name}
@@ -975,47 +985,47 @@ export function InboxHeader({
                           ))}
                         </>
                       )}
-                    {!is_native &&
-                      !hide_mail_actions &&
-                      tags.length > 0 &&
-                      on_tag_toggle && (
-                        <>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuLabel>
-                            {t("common.labels")}
-                          </DropdownMenuLabel>
-                          {tags.map((tag) => (
-                            <DropdownMenuItem
-                              key={tag.tag_token}
-                              onClick={() => on_tag_toggle(tag.tag_token)}
-                            >
-                              {tag.depth ? (
-                                <span
-                                  aria-hidden="true"
-                                  className="flex-shrink-0"
-                                  style={{
-                                    width: tag_option_indent(tag.depth),
-                                  }}
-                                />
-                              ) : null}
-                              <LabelMenuIcon
-                                icon={tag.icon}
-                                color={tag.color}
-                                className="me-2"
+                    {!is_native && !hide_mail_actions && on_tag_toggle && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuLabel>
+                          {t("common.labels")}
+                        </DropdownMenuLabel>
+                        {tags.map((tag) => (
+                          <DropdownMenuItem
+                            key={tag.tag_token}
+                            onClick={() => on_tag_toggle(tag.tag_token)}
+                          >
+                            {tag.depth ? (
+                              <span
+                                aria-hidden="true"
+                                className="flex-shrink-0"
+                                style={{
+                                  width: tag_option_indent(tag.depth),
+                                }}
                               />
-                              <span className="flex-1 truncate">
-                                {tag.name}
-                              </span>
-                              {(tag.status === "all" ||
-                                tag.status === "some") && (
-                                <CheckIcon
-                                  className={`w-4 h-4 ms-2 flex-shrink-0 ${tag.status === "some" ? "opacity-50" : ""}`}
-                                />
-                              )}
-                            </DropdownMenuItem>
-                          ))}
-                        </>
-                      )}
+                            ) : null}
+                            <LabelMenuIcon
+                              icon={tag.icon}
+                              color={tag.color}
+                              className="me-2"
+                            />
+                            <span className="flex-1 truncate">{tag.name}</span>
+                            {(tag.status === "all" ||
+                              tag.status === "some") && (
+                              <CheckIcon
+                                className={`w-4 h-4 ms-2 flex-shrink-0 ${tag.status === "some" ? "opacity-50" : ""}`}
+                              />
+                            )}
+                          </DropdownMenuItem>
+                        ))}
+                        {tags.length > 0 && <DropdownMenuSeparator />}
+                        <DropdownMenuItem onSelect={open_create_tag_modal}>
+                          <PlusIcon className="me-2 h-4 w-4" />
+                          {t("common.create_new_label")}
+                        </DropdownMenuItem>
+                      </>
+                    )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       onClick={(e) => {
@@ -1038,7 +1048,7 @@ export function InboxHeader({
         <div data-bar-space className="flex-1 min-w-0" />
 
         <div className="flex items-center gap-0.5 flex-shrink-0">
-          <div className="flex items-center gap-0.5 @max-[580px]/listbar:hidden!">
+          <div className="flex items-center gap-0.5 @max-[360px]/listbar:hidden">
             <HeaderToolbar
               filter_slot={
                 hide_filter ? undefined : (

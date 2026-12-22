@@ -107,7 +107,10 @@ import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { normalize_address_ignoring_dots } from "@/utils/address_dots";
 import { viewer_still_showing } from "@/components/email/thread_reply_target";
 import { use_thread_draft_removal } from "@/components/email/hooks/use_thread_draft_removal";
-import { use_pending_reply_messages } from "@/hooks/pending_reply_messages";
+import {
+  get_pending_reply_sent_id,
+  use_pending_reply_messages,
+} from "@/hooks/pending_reply_messages";
 import {
   is_offline_load_failure,
   offline_cached_copy,
@@ -177,7 +180,12 @@ function reconcile_thread_messages(
   if (pending.length === 0) return server;
 
   const prev_ids = new Set(prev.map((m) => m.id));
-  const filled = carry_local_reply_bodies(pending, server, prev_ids);
+  const filled = carry_local_reply_bodies(
+    pending,
+    server,
+    prev_ids,
+    get_pending_reply_sent_id,
+  );
   const new_sent_count = filled.filter(
     (m) => m.item_type === "sent" && !prev_ids.has(m.id),
   ).length;
@@ -228,6 +236,7 @@ function build_preloaded_email(preloaded: PreloadedEmail): DecryptedEmail {
     e2e_sender_bound: !!pe.e2e_sender_bound,
     e2e_details_sealed: !!pe.e2e_details_sealed,
     sent_encryption_scope: pe.sent_encryption_scope,
+    sender_verification: pe.sender_verification,
   };
 }
 

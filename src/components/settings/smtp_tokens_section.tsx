@@ -19,14 +19,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useEffect, useCallback } from "react";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import {
   ArrowRightIcon,
+  PencilIcon,
+  ServerIcon,
   ExclamationTriangleIcon,
   KeyIcon,
-  PencilIcon,
-  PlusIcon,
-  ServerIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import {
   Button,
   Island,

@@ -26,7 +26,7 @@ import {
   ClockIcon,
   ExclamationTriangleIcon,
   TrashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button, Island } from "@aster/ui";
 
 import { get_provider_icon } from "./provider_icon";

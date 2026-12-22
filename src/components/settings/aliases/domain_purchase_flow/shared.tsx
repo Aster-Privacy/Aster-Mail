@@ -23,10 +23,14 @@ import type { ApiErrorCode } from "@/services/api/client";
 import { use_i18n } from "@/lib/i18n/context";
 import { type DomainSearchResult } from "@/services/api/domains";
 import { ignore_error } from "@/lib/ignore_error";
+import { marketing_url } from "@/lib/site_hosts";
 
 const PENDING_ORDER_KEY = "aster_pending_domain_order";
 
 export type PurchaseView = "search" | "confirm" | "progress";
+
+export const FLOATING_ROW_CLASS =
+  "rounded-[4px] bg-[var(--settings-surface,var(--bg-secondary))] first:rounded-t-[20px] last:rounded-b-[20px]";
 
 const OPTION_CARD_CLASS =
   "flex h-full w-full flex-col items-start rounded-[var(--aster-island-radius,16px)] border-2 bg-[var(--island-bg,color-mix(in_srgb,var(--bg-primary)_96%,#000000))] dark:bg-[var(--island-bg,color-mix(in_srgb,var(--bg-primary)_94.5%,#ffffff))] px-4 py-4 text-start transition-[border-color,background-color] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]";
@@ -105,7 +109,7 @@ export const TERMS_LINKS: {
   key: "aster" | "registrar" | "icann";
   url: string;
 }[] = [
-  { key: "aster", url: "https://astermail.org/terms" },
+  { key: "aster", url: marketing_url("/terms") },
   {
     key: "registrar",
     url: "https://www.namesilo.com/support/v2/articles/general-terms/terms-and-conditions",

@@ -265,13 +265,15 @@ describe("EmailContextMenuContent selection scope", () => {
       (button) => button.textContent?.includes("One"),
     );
 
-    expect(rows[0].querySelector("svg")).not.toBeNull();
+    expect(rows[0].querySelector('svg[viewBox="0 0 16 16"]')).not.toBeNull();
+    expect(rows[0].querySelectorAll("svg")).toHaveLength(2);
 
     const other = Array.from(container!.querySelectorAll("button")).filter(
       (button) => button.textContent?.includes("Two"),
     );
 
-    expect(other[0].querySelector("svg")).toBeNull();
+    expect(other[0].querySelector('svg[viewBox="0 0 16 16"]')).toBeNull();
+    expect(other[0].querySelectorAll("svg")).toHaveLength(1);
   });
 
   it("offers move to inbox only when the message sits in a user folder", async () => {
@@ -367,5 +369,12 @@ describe("EmailContextMenuContent selection scope", () => {
     });
 
     expect(on_archive).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers label creation when there are no labels yet", () => {
+    render({ tags: [] });
+
+    expect(text()).toContain("common.labels");
+    expect(button_labels()).toContain("common.create_new_label");
   });
 });

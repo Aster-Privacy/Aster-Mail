@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 import type { AvailablePlan } from "@/services/api/billing";
 
@@ -30,7 +31,7 @@ import {
   ShieldCheckIcon,
   TagIcon,
   UserGroupIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import {
   Select,
@@ -678,7 +679,7 @@ export const RegisterStepPlanSelection = ({
   ) : is_promo_open ? (
     <div className="flex flex-col gap-2">
       <label
-        className="text-[11px] font-semibold uppercase tracking-wider text-txt-muted"
+        className="text-[12px] font-semibold text-txt-muted"
         htmlFor="register_promo_code"
       >
         {t("settings.promo_code")}
@@ -885,10 +886,7 @@ export const RegisterStepPlanSelection = ({
       </p>
 
       {is_loading ? (
-        <div className="flex items-center gap-2 mt-10 text-txt-tertiary">
-          <Spinner size="md" />
-          <span className="text-sm">{t("auth.plan_loading")}</span>
-        </div>
+        <SectionSpinner className="mt-10" />
       ) : plan_type === "family" ? (
         <div className="w-full grid gap-5 mt-10 md:grid-cols-2 max-w-3xl items-stretch">
           {FAMILY_PLAN_TIERS.map((tier) => {

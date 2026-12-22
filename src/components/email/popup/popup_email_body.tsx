@@ -26,12 +26,13 @@ import type {
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 import type { RemoteContentGrants } from "@/lib/remote_content_grants";
 import type { MailItem } from "@/services/api/mail";
+import type { LabelHint } from "@/stores/label_hints_store";
 import type { TranslationKey } from "@/lib/i18n";
 import type { DraftContent } from "@/services/api/multi_drafts";
 import type { DecryptedEmail } from "@/components/email/hooks/use_popup_viewer";
 
 import { useState, useCallback, useMemo } from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";
@@ -129,6 +130,8 @@ interface PopupEmailBodyProps {
     icon?: string;
     show_icon?: boolean;
   }[];
+  label_tokens: string[];
+  is_hint_visible: (hint: LabelHint) => boolean;
 }
 
 export function PopupEmailBody({
@@ -175,6 +178,8 @@ export function PopupEmailBody({
   email_id = null,
   is_offline_copy = false,
   label_hints,
+  label_tokens,
+  is_hint_visible,
 }: PopupEmailBodyProps) {
   const { preferences } = use_preferences();
   const { is_unsubscribed, mark_unsubscribed } = use_unsubscribed_senders();
@@ -346,7 +351,9 @@ export function PopupEmailBody({
             email={email}
             format_email_popup={format_email_popup}
             is_fullscreen={is_fullscreen}
+            is_hint_visible={is_hint_visible}
             label_hints={label_hints}
+            label_tokens={label_tokens}
             mail_item={mail_item}
             on_close={on_close}
             on_compose={on_compose}

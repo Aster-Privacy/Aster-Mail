@@ -41,7 +41,7 @@ import {
   GiftIcon,
   FolderIcon,
   SparklesIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
 
 export const CATEGORY_ICON_MAP: Record<CategoryIconKey, typeof InboxIcon> = {
   inbox: InboxIcon,
@@ -66,6 +66,33 @@ export const CATEGORY_ICON_MAP: Record<CategoryIconKey, typeof InboxIcon> = {
   sparkles: SparklesIcon,
 };
 
-export function category_icon(key: CategoryIconKey): typeof InboxIcon {
+import * as SolidIcons from "@heroicons/react/24/solid";
+const FILLED_CATEGORY_ICON_MAP: Record<CategoryIconKey, typeof InboxIcon> = {
+  inbox: SolidIcons.InboxIcon,
+  tag: SolidIcons.TagIcon,
+  users: SolidIcons.UsersIcon,
+  bell: SolidIcons.BellIcon,
+  chat: SolidIcons.ChatBubbleLeftRightIcon,
+  credit_card: SolidIcons.CreditCardIcon,
+  plane: SolidIcons.PaperAirplaneIcon,
+  shopping_bag: SolidIcons.ShoppingBagIcon,
+  star: SolidIcons.StarIcon,
+  heart: SolidIcons.HeartIcon,
+  briefcase: SolidIcons.BriefcaseIcon,
+  home: SolidIcons.HomeIcon,
+  globe: SolidIcons.GlobeAltIcon,
+  academic_cap: SolidIcons.AcademicCapIcon,
+  megaphone: SolidIcons.MegaphoneIcon,
+  newspaper: SolidIcons.NewspaperIcon,
+  receipt: SolidIcons.ReceiptPercentIcon,
+  gift: SolidIcons.GiftIcon,
+  folder: SolidIcons.FolderIcon,
+  sparkles: SolidIcons.SparklesIcon,
+};
+export function category_icon(
+  key: CategoryIconKey,
+  filled = false,
+): typeof InboxIcon {
+  if (filled) return FILLED_CATEGORY_ICON_MAP[key] ?? SolidIcons.TagIcon;
   return CATEGORY_ICON_MAP[key] ?? TagIcon;
 }

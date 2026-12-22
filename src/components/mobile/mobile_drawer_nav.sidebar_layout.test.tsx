@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { ReactNode } from "react";
+
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -39,7 +41,6 @@ vi.mock("@aster/ui", async (import_original) => {
     MobileDrawerNavIndicator: () => null,
     MobileDrawerBackButton: () => null,
     MobileDrawerSectionPlaceholder: () => null,
-    MobileDrawerTagIcon: () => null,
     MobileDrawerSectionHeader: ({
       label,
       is_first,
@@ -53,13 +54,13 @@ vi.mock("@aster/ui", async (import_original) => {
     ),
     MobileSidebarNavButton: ({
       label,
-      count,
+      trailing,
     }: {
       label: string;
-      count?: number;
+      trailing?: ReactNode;
     }) => (
-      <button data-count={count ?? ""} data-item={label} type="button">
-        {label}
+      <button data-item={label} type="button">
+        <span data-count>{trailing}</span>
       </button>
     ),
   };
@@ -134,8 +135,8 @@ describe("mobile drawer sidebar layout", () => {
 
   const spam_count = () =>
     container
-      .querySelector('button[data-item="mail.spam"]')
-      ?.getAttribute("data-count");
+      .querySelector('button[data-item="mail.spam"] [data-count]')
+      ?.textContent;
 
   const item_labels = () =>
     Array.from(container.querySelectorAll("button[data-item]")).map((node) =>

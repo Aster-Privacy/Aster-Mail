@@ -53,10 +53,10 @@ interface ConfirmationModalProps {
   is_loading?: boolean;
 }
 
-const VARIANT_MAP: Record<ConfirmationVariant, "destructive" | "primary"> = {
+const VARIANT_MAP: Record<ConfirmationVariant, "destructive" | "depth"> = {
   danger: "destructive",
   warning: "destructive",
-  info: "primary",
+  info: "depth",
 };
 
 const ANIMATION_DURATION = 150;

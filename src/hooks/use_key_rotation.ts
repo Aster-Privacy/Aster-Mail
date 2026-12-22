@@ -28,7 +28,9 @@ import {
   has_pending_identity_rotation,
   perform_key_rotation,
   verify_vault_password,
+  VAULT_CHANGED_CODE,
   type RotationCheckResult,
+  type RotationResult,
 } from "@/services/key_rotation_service";
 import { get_identity_key_status } from "@/services/api/key_rotation";
 import {
@@ -46,6 +48,7 @@ import { sync_vault_with_server } from "@/services/crypto/ensure_ratchet_keys";
 import { plan_rotation_history } from "@/services/crypto/rotation_history";
 import { ensure_pgp_key_published } from "@/services/crypto/ensure_pgp_key_published";
 import { repair_identity_key } from "@/services/crypto/identity_republish";
+import { publish_owner_is_current } from "@/services/crypto/publish_owner";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
   classify_rotation_failure,
@@ -58,6 +61,7 @@ const pending_rotation_accounts = new Set<string>();
 const STALE_VAULT_ROTATION_CODES = new Set([
   "STALE_KEY_VAULT",
   "IDENTITY_CONTINUITY_REQUIRED",
+  VAULT_CHANGED_CODE,
 ]);
 
 export interface KeyRotationState {
@@ -148,6 +152,10 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
       is_rotating_ref.current = true;
 
       try {
+        if (!(await publish_owner_is_current(user.id))) {
+          return t("common.session_expired_login");
+        }
+
         const current_vault = get_vault_from_memory();
 
         if (!current_vault) {
@@ -180,9 +188,16 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
         let rotation_public_key = server_public_key;
         const vault_gate = begin_gated_vault_write(user.id);
 
-        const rotate_from_server_vault = () =>
+        const rotate_from_server_vault = (): Promise<RotationResult> =>
           with_vault_write_lock(async () => {
-            await sync_vault_with_server();
+            const freshness = await sync_vault_with_server();
+
+            if (
+              freshness.status === "unverified" ||
+              !(await publish_owner_is_current(user.id))
+            ) {
+              return { success: false, error: "vault_unavailable" };
+            }
 
             const locked_vault = get_vault_from_memory() ?? current_vault;
             const rotation = await perform_key_rotation(
@@ -192,6 +207,8 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
               user.display_name ?? user.username ?? "User",
               preferences.key_history_limit,
               rotation_public_key,
+              freshness.vault_sha256,
+              user.id,
             );
 
             if (rotation.success && rotation.new_vault) {
@@ -217,10 +234,16 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
 
         if (!result.success && result.error_code === "STALE_KEY_VAULT") {
           const repair_status = await get_identity_key_status();
+
+          if (!(await publish_owner_is_current(user.id))) {
+            return t("common.session_expired_login");
+          }
+
           const repair = await repair_identity_key(
             repair_status.data?.current_public_key ?? rotation_public_key,
             (get_vault_from_memory() ?? current_vault).identity_key,
             password,
+            user.id,
           );
 
           if (repair === "repaired") {
@@ -309,6 +332,19 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
     check_rotation,
   ]);
 
+  const run_pending_rotation = useCallback(
+    async (account_id: string, passphrase: string): Promise<void> => {
+      pending_rotation_accounts.add(account_id);
+
+      const failure = await perform_rotation(passphrase);
+
+      if (failure && !(await publish_owner_is_current(account_id))) {
+        pending_rotation_accounts.delete(account_id);
+      }
+    },
+    [perform_rotation],
+  );
+
   useEffect(() => {
     if (!is_authenticated || !has_keys || !user || !preferences) return;
     if (pending_rotation_accounts.has(user.id)) return;
@@ -326,8 +362,7 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
           const granted = get_raw_passphrase_from_memory();
 
           if (!granted || pending_rotation_accounts.has(account_id)) return;
-          pending_rotation_accounts.add(account_id);
-          await perform_rotation(granted);
+          await run_pending_rotation(account_id, granted);
         },
         {
           interactive: false,
@@ -338,9 +373,8 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
       return;
     }
 
-    pending_rotation_accounts.add(user.id);
-    void perform_rotation(passphrase);
-  }, [is_authenticated, has_keys, user, preferences, perform_rotation]);
+    void run_pending_rotation(user.id, passphrase);
+  }, [is_authenticated, has_keys, user, preferences, run_pending_rotation]);
 
   return {
     ...state,

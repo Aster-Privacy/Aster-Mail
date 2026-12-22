@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 
 const { get_mock, allowed_mock } = vi.hoisted(() => ({
   get_mock: vi.fn(),
@@ -54,7 +54,13 @@ vi.mock("@/services/api/allowed_senders", () => ({
 vi.mock("@/services/api/contacts", () => ({
   list_contacts: vi.fn(async () => ({ data: { items: [{ id: "ann" }] } })),
   decrypt_contacts: vi.fn(async () => [
-    { id: "ann", first_name: "Ann", last_name: "Doe", emails: [] },
+    {
+      id: "ann",
+      first_name: "Ann",
+      last_name: "Doe",
+      emails: [],
+      pronouns: "she/her",
+    },
   ]),
   list_contact_groups: vi.fn(async () => ({
     data: { groups: [{ id: "g1", name: "Friends, old" }] },
@@ -97,6 +103,79 @@ vi.mock("@/services/locked_folders", () => ({
 
 import { build_account_data_files } from "./account_data";
 
+import { list_contacts } from "@/services/api/contacts";
+import { list_rules } from "@/services/api/mail_rules";
+import { get_vacation_reply } from "@/services/api/vacation_reply";
+
+function text_of(
+  files: Awaited<ReturnType<typeof build_account_data_files>>,
+  name: string,
+): string | null {
+  const file = files.find((entry) => entry.name === name);
+
+  return file ? new TextDecoder().decode(file.bytes) : null;
+}
+
+describe("build_account_data_files failed files", () => {
+  beforeEach(() => {
+    get_mock.mockReset();
+    get_mock.mockResolvedValue({
+      data: { aliases: [], total: 0, has_more: false },
+    });
+    allowed_mock.mockReset();
+    allowed_mock.mockResolvedValue({ data: [] });
+  });
+
+  it("names a file that could not be loaded and leaves it out of the README", async () => {
+    vi.mocked(list_rules).mockResolvedValueOnce({ error: "offline" });
+
+    const files = await build_account_data_files({
+      contacts: true,
+      settings: true,
+    });
+    const readme = text_of(files, "README.txt");
+
+    expect(JSON.parse(text_of(files, "failed_files.json") ?? "[]")).toEqual([
+      "mail_rules.json",
+    ]);
+    expect(readme).toContain("contacts.vcf");
+    expect(readme).not.toContain("mail_rules.json");
+  });
+
+  it("adds no list of failed files when everything loads", async () => {
+    vi.mocked(get_vacation_reply).mockResolvedValueOnce({
+      error: "not found",
+      code: "NOT_FOUND",
+    });
+
+    const files = await build_account_data_files({
+      contacts: true,
+      settings: true,
+    });
+
+    expect(text_of(files, "failed_files.json")).toBeNull();
+  });
+
+  it("keeps the loaded contacts when a later page fails", async () => {
+    vi.mocked(list_contacts)
+      .mockResolvedValueOnce({
+        data: { items: [{ id: "ann" }], has_more: true, next_cursor: "next" },
+      } as never)
+      .mockResolvedValueOnce({ error: "offline" });
+
+    const files = await build_account_data_files({
+      contacts: true,
+      settings: false,
+    });
+
+    expect(text_of(files, "contacts.vcf")).toContain("Ann");
+    expect(JSON.parse(text_of(files, "failed_files.json") ?? "[]")).toEqual([
+      "contacts.vcf",
+      "contacts.json",
+    ]);
+  });
+});
+
 describe("build_account_data_files contact groups", () => {
   it("writes group names as vcard categories", async () => {
     const files = await build_account_data_files({
@@ -107,6 +186,18 @@ describe("build_account_data_files contact groups", () => {
 
     expect(new TextDecoder().decode(vcf!.bytes)).toContain(
       "CATEGORIES:Friends\\, old\r\n",
+    );
+  });
+
+  it("writes pronouns to the vcard file", async () => {
+    const files = await build_account_data_files({
+      contacts: true,
+      settings: false,
+    });
+    const vcf = files.find((f) => f.name === "contacts.vcf");
+
+    expect(new TextDecoder().decode(vcf!.bytes)).toContain(
+      "PRONOUNS:she/her\r\n",
     );
   });
 });

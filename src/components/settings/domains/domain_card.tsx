@@ -18,17 +18,17 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { InboxStackIcon } from "@heroicons/react/24/solid";
 import { useState } from "react";
+import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
   TrashIcon,
   ClipboardDocumentIcon,
   CheckCircleIcon,
-  XMarkIcon,
-  ChevronDownIcon,
-  ChevronRightIcon,
-  GlobeAltIcon,
   ArrowPathIcon,
-} from "@heroicons/react/24/outline";
+  GlobeAltIcon,
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 import { Switch } from "@aster/ui";
 
@@ -269,7 +269,7 @@ export function DomainCard({
 
           <Button
             aria-label={t("common.delete")}
-            className="text-red-500 hover:text-red-500 hover:bg-red-500/10"
+            className="text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
             disabled={deleting}
             size="icon"
             variant="ghost"
@@ -292,6 +292,7 @@ export function DomainCard({
                 <UpgradeGate
                   description={t("settings.catch_all_locked")}
                   feature_name={t("settings.catch_all_label")}
+                  icon={InboxStackIcon}
                   is_locked={true}
                   min_plan="Star"
                 >

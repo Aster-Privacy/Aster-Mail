@@ -33,7 +33,7 @@ import {
   ComputerDesktopIcon,
   DevicePhoneMobileIcon,
   GlobeAltIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { BrowserIcon } from "@/components/settings/security/browser_icon";
 import { use_i18n } from "@/lib/i18n/context";
@@ -98,11 +98,7 @@ export function GuardOsIcon({
 }
 
 export type GuardDevicePlatform =
-  | "browser"
-  | "android"
-  | "apple"
-  | "windows"
-  | "linux";
+  "browser" | "android" | "apple" | "windows" | "linux";
 
 const BROWSER_NAME =
   /edge|chrome|chromium|firefox|safari|brave|opera|vivaldi|duckduckgo/i;
@@ -358,7 +354,7 @@ export function GuardDetailRow({
       className="grid grid-cols-[24px_minmax(0,1fr)] items-center gap-x-3"
       data-testid={test_id}
     >
-      <dt className="col-start-2 text-[11px] font-medium uppercase tracking-wide text-txt-muted">
+      <dt className="col-start-2 text-[12px] font-medium text-txt-muted">
         {label}
       </dt>
       <div
@@ -617,9 +613,6 @@ export function GuardPlatformGlyph({
       : PLATFORM_ICONS[platform];
 
   return (
-    <Icon
-      aria-hidden
-      className="h-3.5 w-3.5 shrink-0 text-txt-secondary"
-    />
+    <Icon aria-hidden className="h-3.5 w-3.5 shrink-0 text-txt-secondary" />
   );
 }

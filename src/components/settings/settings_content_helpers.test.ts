@@ -25,6 +25,8 @@ import { afterEach, describe, it, expect } from "vitest";
 
 import {
   SETTINGS_SECTION_IDS,
+  flatten_nav_items,
+  get_nav_items,
   SETTINGS_TAB_EVENT,
   consume_settings_tab,
   request_settings_target,
@@ -32,6 +34,25 @@ import {
   resolve_settings_section,
   settings_tab_for,
 } from "@/components/settings/settings_content_helpers";
+
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { nav_icon } from "@/lib/nav_icon_pairs";
+
+describe("settings sidebar icons", () => {
+  it("uses a filled glyph only for the selected section", () => {
+    const items = flatten_nav_items(get_nav_items((key) => key));
+
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      const glyph = (active: boolean) =>
+        renderToStaticMarkup(createElement(nav_icon(item.icon, active)));
+
+      expect(glyph(false), item.id).toContain('fill="none"');
+      expect(glyph(true), item.id).toContain('fill="currentColor"');
+    }
+  });
+});
 
 function rendered_sections(): string[] {
   const source = readFileSync(

@@ -21,7 +21,7 @@
 import type { DecryptedExternalAccount } from "@/services/api/external_accounts";
 import type { UseExternalAccountsReturn } from "@/components/settings/hooks/use_external_accounts";
 
-import { ServerStackIcon } from "@heroicons/react/24/outline";
+import { ServerStackIcon } from "@heroicons/react/24/solid";
 import { Island, IslandEmpty } from "@aster/ui";
 
 import { AccountCard } from "@/components/settings/external_accounts/account_card";

@@ -34,6 +34,11 @@ import {
   reaches_outside_recipients,
   shows_end_to_end,
 } from "@/services/crypto/sent_encryption_evidence";
+import { marketing_url } from "@/lib/site_hosts";
+
+const ENCRYPTION_ARTICLE_URL = marketing_url(
+  "/support/articles/security-encryption/how-encryption-works",
+);
 
 interface EncryptionInfoDropdownProps {
   is_external: boolean;
@@ -51,6 +56,7 @@ interface EncryptionInfoDropdownProps {
   show_cipher?: boolean;
   sender_verification?: SenderVerificationStatus;
   is_received?: boolean;
+  system_origin?: boolean;
 }
 
 export function EncryptionInfoDropdown({
@@ -69,6 +75,7 @@ export function EncryptionInfoDropdown({
   show_cipher = true,
   sender_verification: reported_sender_verification,
   is_received,
+  system_origin = false,
 }: EncryptionInfoDropdownProps) {
   const { t } = use_i18n();
   const { preferences } = use_preferences();
@@ -116,7 +123,9 @@ export function EncryptionInfoDropdown({
               ? t("common.only_you_and_sender")
               : t("common.only_you_and_sender_details_from_server")
             : t("common.encrypted_to_you_unconfirmed_sender")
-        : t("common.encrypted_in_transit_stored");
+        : system_origin && !is_external
+          ? t("common.encrypted_in_transit_from_aster")
+          : t("common.encrypted_in_transit_stored");
 
   const sender_title =
     sender_verification === "verified"
@@ -140,9 +149,31 @@ export function EncryptionInfoDropdown({
             ? t("common.sender_unsigned_desc")
             : undefined;
 
+  const article_section = !is_encrypted
+    ? is_received
+      ? "mail-from-people-outside-aster"
+      : "mail-to-people-outside-aster"
+    : reaches_outside_recipients(flags)
+      ? "mail-to-people-outside-aster"
+      : "mail-between-aster-accounts";
+
+  const description_with_link = (
+    <>
+      <span>{description}</span>
+      <a
+        className="mt-2 block text-[13px] font-medium text-[var(--accent-color)] hover:underline focus-visible:underline"
+        href={`${ENCRYPTION_ARTICLE_URL}#${article_section}`}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        {t("common.learn_more")}
+      </a>
+    </>
+  );
+
   return (
     <EncryptionInfoDropdownView
-      description={description}
+      description={description_with_link}
       has_pq_protection={has_pq_protection && is_encrypted}
       heading={
         heading_key

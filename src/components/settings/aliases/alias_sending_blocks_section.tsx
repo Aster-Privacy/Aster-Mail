@@ -23,9 +23,9 @@ import type { SenderOption } from "@/hooks/use_sender_aliases";
 import { useMemo, useState } from "react";
 import {
   AtSymbolIcon,
-  MagnifyingGlassIcon,
   PaperAirplaneIcon,
-} from "@heroicons/react/24/outline";
+  MagnifyingGlassIcon,
+} from "@heroicons/react/24/solid";
 import {
   Badge,
   Island,
@@ -35,7 +35,6 @@ import {
   IslandSections,
 } from "@aster/ui";
 
-import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_sender_aliases } from "@/hooks/use_sender_aliases";
@@ -45,6 +44,7 @@ import {
   sending_block_change_for_option,
   update_sending_blocks,
 } from "@/services/api/alias_sending_blocks";
+import { SearchField } from "@/components/ui/search_field";
 
 const SENDING_BLOCK_OPTION_TYPES: SenderOption["type"][] = [
   "primary",
@@ -99,6 +99,7 @@ export function AliasSendingBlocksSection() {
   const all_disabled = are_all_sending_options_disabled(all_options);
 
   const handle_toggle = async (option: SenderOption, enabled: boolean) => {
+    if (option.type === "primary") return;
     const change = sending_block_change_for_option(option.id, !enabled);
 
     if (!change) return;
@@ -127,14 +128,15 @@ export function AliasSendingBlocksSection() {
           {visible_options.map((option) => (
             <IslandRow
               key={option.id}
-              data-sending-disabled={
-                option.sending_disabled ? "true" : "false"
-              }
+              className="sending_block_row"
+              data-sending-disabled={option.sending_disabled ? "true" : "false"}
               description={
                 option.sending_disabled ? (
                   <span className="text-[var(--color-danger)]">
                     {t("mail.sending_disabled_badge")}
                   </span>
+                ) : option.type === "primary" ? (
+                  t("settings.sending_blocks_primary_always_enabled")
                 ) : (
                   t("settings.sending_blocks_sending_allowed")
                 )
@@ -153,7 +155,8 @@ export function AliasSendingBlocksSection() {
               }
               toggle={{
                 checked: !option.sending_disabled,
-                disabled: pending_ids.has(option.id),
+                disabled:
+                  option.type === "primary" || pending_ids.has(option.id),
                 size: "lg",
                 aria_label: t("settings.sending_blocks_toggle_label", {
                   email: option.email,
@@ -201,18 +204,12 @@ export function AliasSendingBlocksSection() {
         title={t("settings.sending_blocks_title")}
       >
         <div className="flex items-center gap-3">
-          <div className="relative flex-1 max-w-xs">
-            <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-txt-muted pointer-events-none" />
-            <Input
-              aria-label={t("settings.sending_blocks_search_placeholder")}
-              className="aster_input_tonal"
-              placeholder={t("settings.sending_blocks_search_placeholder")}
-              size="md"
-              style={{ paddingInlineStart: "38px" }}
-              value={query}
-              onChange={(e) => set_query(e.target.value)}
-            />
-          </div>
+          <SearchField
+            placeholder={t("settings.sending_blocks_search_placeholder")}
+            value={query}
+            wrapper_class_name="max-w-xs flex-1"
+            on_value_change={set_query}
+          />
         </div>
         {all_disabled && (
           <Island
@@ -221,7 +218,9 @@ export function AliasSendingBlocksSection() {
             role="status"
             tone="danger"
           >
-            <p className="text-sm">{t("settings.sending_blocks_all_disabled")}</p>
+            <p className="text-sm">
+              {t("settings.sending_blocks_all_disabled")}
+            </p>
           </Island>
         )}
         {render_list()}

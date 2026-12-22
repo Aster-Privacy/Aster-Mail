@@ -22,11 +22,11 @@ import type { DraftContent } from "@/services/api/multi_drafts";
 
 import { forwardRef, useState, useRef, useCallback, useEffect } from "react";
 import {
-  XMarkIcon,
-  ChevronDownIcon,
   ArrowsPointingOutIcon,
   ArrowsPointingInIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 
 import { IslandIconButton } from "@aster/ui";
 
@@ -45,6 +45,12 @@ import {
 } from "@/components/ui/dropdown_menu";
 import { RecipientField } from "@/components/compose/compose_shared";
 import { build_chip_menu_props } from "@/components/compose/recipient_chip_actions";
+import {
+  EditSubjectButton,
+  ReplySubjectInput,
+  build_reply_subject_controls,
+  open_reply_subject,
+} from "@/components/compose/reply_subject_field";
 import { SenderSelector } from "@/components/compose/sender_selector";
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
 import { use_mail_drop_attach } from "@/components/compose/use_forward_as_attachment";
@@ -209,6 +215,12 @@ export const InlineReplyComposer = forwardRef<
     existing_draft,
   });
 
+  const reply_subject_ref = useRef<HTMLInputElement>(null);
+  const reply_subject = build_reply_subject_controls(
+    reply_modal,
+    reply_modal.is_sending || reply_modal.is_scheduling,
+  );
+
   const reply_all_recipients = [
     ...reply_modal.recipients.to,
     ...reply_modal.recipients.cc,
@@ -259,6 +271,7 @@ export const InlineReplyComposer = forwardRef<
     <div className="py-0.5">
       <RecipientField
         lock_scope={forward_modal.lock_scope}
+        sender_is_linked={forward_modal.selected_sender?.type === "external"}
         all_recipients={forward_all_recipients}
         chip_class_name={field_chip_class}
         class_name="items-start"
@@ -268,7 +281,11 @@ export const InlineReplyComposer = forwardRef<
         contacts={forward_modal.contacts}
         input_value={forward_modal.inputs[field]}
         label={t(field === "cc" ? "mail.cc" : "mail.bcc")}
-        {...build_chip_menu_props(field, forward_modal.dispatch_recipients, reveal_forward_field)}
+        {...build_chip_menu_props(
+          field,
+          forward_modal.dispatch_recipients,
+          reveal_forward_field,
+        )}
         on_add_recipient={(email) =>
           forward_modal.dispatch_recipients({ type: "ADD", field, email })
         }
@@ -403,6 +420,14 @@ export const InlineReplyComposer = forwardRef<
         )}
       </div>
       <div className="flex items-center gap-0.5 flex-shrink-0">
+        {is_reply_mode && !reply_subject.is_editing && (
+          <EditSubjectButton
+            is_sending={reply_subject.is_sending}
+            on_click={() =>
+              open_reply_subject(reply_subject.on_edit, reply_subject_ref)
+            }
+          />
+        )}
         <IslandIconButton
           label={
             is_fullscreen
@@ -458,6 +483,7 @@ export const InlineReplyComposer = forwardRef<
       <div className="py-0.5">
         <RecipientField
           lock_scope={reply_modal.lock_scope}
+          sender_is_linked={reply_modal.selected_sender?.type === "external"}
           show_bcc={reply_modal.show_bcc}
           show_cc_bcc_buttons
           all_recipients={reply_all_recipients}
@@ -469,7 +495,11 @@ export const InlineReplyComposer = forwardRef<
           contacts={reply_modal.contacts}
           input_value={reply_modal.inputs.to}
           label={t("mail.to")}
-          {...build_chip_menu_props("to", reply_modal.dispatch_recipients, reveal_reply_field)}
+          {...build_chip_menu_props(
+            "to",
+            reply_modal.dispatch_recipients,
+            reveal_reply_field,
+          )}
           on_add_recipient={(email) =>
             reply_modal.dispatch_recipients({ type: "ADD", field: "to", email })
           }
@@ -499,6 +529,7 @@ export const InlineReplyComposer = forwardRef<
         <div className="py-0.5">
           <RecipientField
             lock_scope={reply_modal.lock_scope}
+            sender_is_linked={reply_modal.selected_sender?.type === "external"}
             all_recipients={reply_all_recipients}
             chip_class_name={field_chip_class}
             class_name="items-start"
@@ -508,7 +539,11 @@ export const InlineReplyComposer = forwardRef<
             contacts={reply_modal.contacts}
             input_value={reply_modal.inputs.cc}
             label={t("mail.cc")}
-            {...build_chip_menu_props("cc", reply_modal.dispatch_recipients, reveal_reply_field)}
+            {...build_chip_menu_props(
+              "cc",
+              reply_modal.dispatch_recipients,
+              reveal_reply_field,
+            )}
             on_add_recipient={(email) =>
               reply_modal.dispatch_recipients({
                 type: "ADD",
@@ -549,6 +584,7 @@ export const InlineReplyComposer = forwardRef<
         <div className="py-0.5">
           <RecipientField
             lock_scope={reply_modal.lock_scope}
+            sender_is_linked={reply_modal.selected_sender?.type === "external"}
             all_recipients={reply_all_recipients}
             chip_class_name={field_chip_class}
             class_name="items-start"
@@ -558,7 +594,11 @@ export const InlineReplyComposer = forwardRef<
             contacts={reply_modal.contacts}
             input_value={reply_modal.inputs.bcc}
             label={t("mail.bcc")}
-            {...build_chip_menu_props("bcc", reply_modal.dispatch_recipients, reveal_reply_field)}
+            {...build_chip_menu_props(
+              "bcc",
+              reply_modal.dispatch_recipients,
+              reveal_reply_field,
+            )}
             on_add_recipient={(email) =>
               reply_modal.dispatch_recipients({
                 type: "ADD",
@@ -601,6 +641,14 @@ export const InlineReplyComposer = forwardRef<
         lane_viewer={reply_modal.lane_viewer}
         recipients={reply_all_recipients}
       />
+      {reply_subject.is_editing && (
+        <ReplySubjectInput
+          input_ref={reply_subject_ref}
+          label_class_name="flex h-9 min-w-12 flex-shrink-0 items-center text-sm text-txt-muted"
+          row_class_name={field_row_class}
+          subject={reply_subject}
+        />
+      )}
     </div>
   ) : null;
 
@@ -630,6 +678,9 @@ export const InlineReplyComposer = forwardRef<
         <div className="py-0.5">
           <RecipientField
             lock_scope={forward_modal.lock_scope}
+            sender_is_linked={
+              forward_modal.selected_sender?.type === "external"
+            }
             auto_focus
             show_cc_bcc_buttons
             all_recipients={forward_all_recipients}
@@ -641,7 +692,11 @@ export const InlineReplyComposer = forwardRef<
             label_class_name={field_label_class}
             input_value={forward_modal.inputs.to}
             label={t("mail.to")}
-            {...build_chip_menu_props("to", forward_modal.dispatch_recipients, reveal_forward_field)}
+            {...build_chip_menu_props(
+              "to",
+              forward_modal.dispatch_recipients,
+              reveal_forward_field,
+            )}
             on_add_recipient={(email) => {
               forward_modal.dispatch_recipients({
                 type: "ADD",

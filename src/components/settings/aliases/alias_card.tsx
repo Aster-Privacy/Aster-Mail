@@ -28,14 +28,14 @@ import {
   TrashIcon,
   GlobeAltIcon,
   BoltIcon,
-  CameraIcon,
-  XMarkIcon,
-  LockClosedIcon,
-  ClockIcon,
   Cog6ToothIcon,
   EyeIcon,
   EyeSlashIcon,
-} from "@heroicons/react/24/outline";
+  CameraIcon,
+  LockClosedIcon,
+  ClockIcon,
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Badge, Button, Checkbox, Island, Switch } from "@aster/ui";
 
 import { get_grace_days_remaining } from "./grace_period";
@@ -43,6 +43,7 @@ import { format_created_at, format_relative_time } from "./alias_stats_format";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { compress_square_avatar } from "@/utils/square_avatar_image";
+import { AliasRemovedMark } from "@/components/common/alias_removed_mark";
 import { Spinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -59,22 +60,23 @@ import { PinIcon } from "@/components/common/icons";
 import { AliasDisplayNameEditor } from "@/components/settings/aliases/alias_display_name_editor";
 import { AliasMetaEditor } from "@/components/settings/aliases/alias_meta_editor";
 import { AliasNoteEditor } from "@/components/settings/aliases/alias_note_editor";
-import {
-  AliasAtIcon,
-  AliasGlyphAvatar,
-} from "@/components/icons/alias_icons";
+import { AliasAtIcon, AliasGlyphAvatar } from "@/components/icons/alias_icons";
 
-function AliasAvatar({
+export function AliasAvatar({
   profile_picture,
   icon,
+  size = 40,
   is_locked,
+  is_read_only = false,
   uploading,
   on_file_select,
   on_remove,
 }: {
   profile_picture?: string;
   icon: React.ReactNode;
+  size?: number;
   is_locked: boolean;
+  is_read_only?: boolean;
   uploading: boolean;
   on_file_select: (file: File) => void;
   on_remove: () => void;
@@ -102,7 +104,10 @@ function AliasAvatar({
   return (
     <div className="relative group/avatar flex-shrink-0">
       {has_picture ? (
-        <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
+        <div
+          className="rounded-full overflow-hidden flex-shrink-0"
+          style={{ width: size, height: size }}
+        >
           <img
             alt=""
             className="w-full h-full object-cover"
@@ -111,65 +116,69 @@ function AliasAvatar({
           />
         </div>
       ) : (
-        <AliasGlyphAvatar size={40}>{icon}</AliasGlyphAvatar>
+        <AliasGlyphAvatar size={size}>{icon}</AliasGlyphAvatar>
       )}
-      {uploading && (
-        <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/55 text-white">
-          <Spinner size="xs" />
-        </div>
-      )}
-      <button
-        aria-label={
-          is_locked
-            ? t("common.alias_avatars_locked" as TranslationKey)
-            : t("common.change_alias_avatar" as TranslationKey)
-        }
-        className="absolute inset-0 flex items-center justify-center rounded-full border-0 bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover/avatar:opacity-100 focus-visible:opacity-100 disabled:invisible disabled:cursor-not-allowed"
-        disabled={uploading}
-        title={
-          is_locked
-            ? t("common.alias_avatars_locked" as TranslationKey)
-            : t("common.change_alias_avatar" as TranslationKey)
-        }
-        type="button"
-        onClick={() => {
-          if (is_locked) {
-            prompt_upgrade(
-              t("settings.feature_requires_upgrade"),
-              undefined,
-              "has_alias_avatars",
-            );
+      {!is_read_only && (
+        <>
+          {uploading && (
+            <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/55 text-white">
+              <Spinner size="xs" />
+            </div>
+          )}
+          <button
+            aria-label={
+              is_locked
+                ? t("common.alias_avatars_locked" as TranslationKey)
+                : t("common.change_alias_avatar" as TranslationKey)
+            }
+            className="absolute inset-0 flex items-center justify-center rounded-full border-0 bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover/avatar:opacity-100 focus-visible:opacity-100 disabled:invisible disabled:cursor-not-allowed"
+            disabled={uploading}
+            title={
+              is_locked
+                ? t("common.alias_avatars_locked" as TranslationKey)
+                : t("common.change_alias_avatar" as TranslationKey)
+            }
+            type="button"
+            onClick={() => {
+              if (is_locked) {
+                prompt_upgrade(
+                  t("settings.feature_requires_upgrade"),
+                  undefined,
+                  "has_alias_avatars",
+                );
 
-            return;
-          }
-          file_ref.current?.click();
-        }}
-      >
-        {is_locked ? (
-          <LockClosedIcon className="h-4 w-4" />
-        ) : (
-          <CameraIcon className="h-4 w-4" />
-        )}
-      </button>
-      {!is_locked && has_picture && (
-        <button
-          aria-label={t("common.remove_alias_avatar" as TranslationKey)}
-          className="absolute -top-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full border-0 bg-black/70 text-white opacity-0 transition hover:bg-black/85 hover:text-[var(--color-danger)] group-hover/avatar:opacity-100 focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:none)]:opacity-100"
-          disabled={uploading}
-          title={t("common.remove_alias_avatar" as TranslationKey)}
-          type="button"
-          onClick={on_remove}
-        >
-          <XMarkIcon className="h-3 w-3" />
-        </button>
+                return;
+              }
+              file_ref.current?.click();
+            }}
+          >
+            {is_locked ? (
+              <LockClosedIcon className="h-4 w-4" />
+            ) : (
+              <CameraIcon className="h-4 w-4" />
+            )}
+          </button>
+          {!is_locked && has_picture && (
+            <button
+              aria-label={t("common.remove_alias_avatar" as TranslationKey)}
+              className="absolute -top-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full border-0 bg-black/70 text-white opacity-0 transition hover:bg-black/85 group-hover/avatar:opacity-100 focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:none)]:opacity-100"
+              disabled={uploading}
+              title={t("common.remove_alias_avatar" as TranslationKey)}
+              type="button"
+              onClick={on_remove}
+            >
+              <XMarkIcon className="h-3 w-3" />
+            </button>
+          )}
+          <input
+            ref={file_ref}
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            type="file"
+            onChange={handle_file_change}
+          />
+        </>
       )}
-      <input
-        ref={file_ref}
-        accept="image/jpeg,image/png,image/webp"
-        className="hidden"
-        type="file"
-        onChange={handle_file_change}
-      />
     </div>
   );
 }
@@ -265,7 +274,8 @@ export function AliasItem({
     ? t("settings.alias_last_received", { time: last_received_relative })
     : t("settings.alias_never_received");
 
-  const in_grace_period = !!alias.downgrade_grace_expires_at;
+  const is_removed = alias.removed_for_safety === true;
+  const in_grace_period = !is_removed && !!alias.downgrade_grace_expires_at;
   const grace_days = in_grace_period
     ? get_grace_days_remaining(alias.downgrade_grace_expires_at!)
     : 0;
@@ -369,7 +379,7 @@ export function AliasItem({
   return (
     <Island className="group">
       <div className="flex flex-wrap items-center gap-3 p-4">
-        {bulk_mode && (
+        {bulk_mode && !is_removed && (
           <Checkbox
             checked={!!is_selected}
             className="shrink-0"
@@ -379,7 +389,8 @@ export function AliasItem({
         <div
           className="flex flex-1 basis-56 min-w-0 items-center gap-3"
           style={{
-            opacity: alias.is_enabled && !in_grace_period ? 1 : 0.5,
+            opacity:
+              is_removed || (alias.is_enabled && !in_grace_period) ? 1 : 0.5,
           }}
         >
           <AliasAvatar
@@ -391,13 +402,20 @@ export function AliasItem({
               )
             }
             is_locked={is_avatar_locked}
+            is_read_only={is_removed}
             on_file_select={handle_file_select}
             on_remove={handle_remove}
             profile_picture={displayed_picture}
             uploading={uploading}
           />
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
+            <div
+              className={
+                is_removed
+                  ? "flex flex-wrap items-center gap-x-2 gap-y-1"
+                  : "flex items-center gap-2"
+              }
+            >
               <button
                 className="min-w-0 truncate text-start text-sm font-medium text-txt-primary transition-colors hover:text-txt-secondary"
                 title={t("common.copy_address")}
@@ -406,6 +424,7 @@ export function AliasItem({
               >
                 {alias.full_address}
               </button>
+              {is_removed && <AliasRemovedMark />}
               {alias.is_random && (
                 <Badge className="flex-shrink-0" color="gray">
                   {t("common.random")}
@@ -424,13 +443,19 @@ export function AliasItem({
                 </span>
               )}
             </div>
-            <AliasMetaEditor
-              alias_address={alias.full_address}
-              display_name={alias.display_name}
-              note={alias.note}
-              on_open={on_open_editor}
-              websites={alias.websites}
-            />
+            {is_removed ? (
+              <p className="mt-0.5 text-xs text-txt-muted">
+                {t("errors.alias_removed_for_safety_body")}
+              </p>
+            ) : (
+              <AliasMetaEditor
+                alias_address={alias.full_address}
+                display_name={alias.display_name}
+                note={alias.note}
+                on_open={on_open_editor}
+                websites={alias.websites}
+              />
+            )}
             <p
               className="mt-0.5 truncate text-xs text-txt-muted"
               data-testid="alias_last_received"
@@ -450,89 +475,91 @@ export function AliasItem({
           </div>
         </div>
 
-        <div className="ms-auto flex items-center gap-2 flex-shrink-0">
-          <Button
-            className="h-8 w-8"
-            size="icon"
-            title={t("settings.alias_advanced_show" as TranslationKey)}
-            variant="ghost"
-            onClick={on_open_editor}
-          >
-            <Cog6ToothIcon className="w-[18px] h-[18px]" />
-          </Button>
-
-          {on_sidebar_hidden_toggle && (
-            <SidebarVisibilityButton
-              hidden={!!alias.sidebar_hidden}
-              on_toggle={on_sidebar_hidden_toggle}
-            />
-          )}
-
-          {on_pin_toggle && (
+        {!is_removed && (
+          <div className="ms-auto flex items-center gap-2 flex-shrink-0">
             <Button
-              className={
-                alias.is_pinned
-                  ? "h-8 w-8 text-brand hover:text-brand hover:bg-brand/10"
-                  : "hidden group-hover:inline-flex h-8 w-8"
-              }
+              className="h-8 w-8"
               size="icon"
-              title={
-                alias.is_pinned
-                  ? t("settings.alias_unpin")
-                  : t("settings.alias_pin")
-              }
+              title={t("settings.alias_advanced_show" as TranslationKey)}
               variant="ghost"
-              onClick={() => {
-                if (is_feature_locked("has_advanced_aliases")) {
-                  prompt_upgrade(
-                    t("settings.feature_requires_upgrade"),
-                    undefined,
-                    "has_advanced_aliases",
-                  );
-
-                  return;
-                }
-                on_pin_toggle(alias.id);
-              }}
+              onClick={on_open_editor}
             >
-              <PinIcon
+              <Cog6ToothIcon className="w-[18px] h-[18px]" />
+            </Button>
+
+            {on_sidebar_hidden_toggle && (
+              <SidebarVisibilityButton
+                hidden={!!alias.sidebar_hidden}
+                on_toggle={on_sidebar_hidden_toggle}
+              />
+            )}
+
+            {on_pin_toggle && (
+              <Button
                 className={
                   alias.is_pinned
-                    ? "w-[18px] h-[18px] -rotate-[38deg] transition-transform duration-200"
-                    : "w-[18px] h-[18px] transition-transform duration-200"
+                    ? "h-8 w-8 text-brand hover:text-brand hover:bg-brand/10"
+                    : "hidden group-hover:inline-flex h-8 w-8"
                 }
-                filled={!!alias.is_pinned}
-              />
-            </Button>
-          )}
+                size="icon"
+                title={
+                  alias.is_pinned
+                    ? t("settings.alias_unpin")
+                    : t("settings.alias_pin")
+                }
+                variant="ghost"
+                onClick={() => {
+                  if (is_feature_locked("has_advanced_aliases")) {
+                    prompt_upgrade(
+                      t("settings.feature_requires_upgrade"),
+                      undefined,
+                      "has_advanced_aliases",
+                    );
 
-          <Switch
-            aria-label={t("common.toggle_alias")}
-            checked={alias.is_enabled}
-            disabled={
-              toggling || in_grace_period || !!alias.is_retained_primary
-            }
-            size="lg"
-            onCheckedChange={(checked) => on_toggle(alias.id, checked)}
-          />
+                    return;
+                  }
+                  on_pin_toggle(alias.id);
+                }}
+              >
+                <PinIcon
+                  className={
+                    alias.is_pinned
+                      ? "w-[18px] h-[18px] -rotate-[38deg] transition-transform duration-200"
+                      : "w-[18px] h-[18px] transition-transform duration-200"
+                  }
+                  filled={!!alias.is_pinned}
+                />
+              </Button>
+            )}
 
-          {!alias.is_retained_primary && (
-            <Button
-              aria-label={t("common.delete")}
-              className="h-8 w-8 hover:text-[var(--color-danger)] hover:bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)]"
-              disabled={deleting}
-              size="icon"
-              variant="ghost"
-              onClick={() => on_delete(alias.id)}
-            >
-              {deleting ? (
-                <Spinner size="xs" />
-              ) : (
-                <TrashIcon className="w-[18px] h-[18px]" />
-              )}
-            </Button>
-          )}
-        </div>
+            <Switch
+              aria-label={t("common.toggle_alias")}
+              checked={alias.is_enabled}
+              disabled={
+                toggling || in_grace_period || !!alias.is_retained_primary
+              }
+              size="lg"
+              onCheckedChange={(checked) => on_toggle(alias.id, checked)}
+            />
+
+            {!alias.is_retained_primary && (
+              <Button
+                aria-label={t("common.delete")}
+                className="h-8 w-8 hover:text-txt-primary hover:bg-[var(--aster-hover)]"
+                disabled={deleting}
+                size="icon"
+                variant="ghost"
+                onClick={() => on_delete(alias.id)}
+              >
+                {deleting ? (
+                  <Spinner size="xs" />
+                ) : (
+                  <TrashIcon className="w-[18px] h-[18px]" />
+                )}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
     </Island>
   );
@@ -783,7 +810,10 @@ export function DomainAddressItem({
             variant="ghost"
             onClick={toggle_primary}
           >
-            <PinIcon className="w-[18px] h-[18px]" filled={is_primary} />
+            <PinIcon
+              className={`w-[18px] h-[18px] transition-transform duration-200 ${is_primary ? "-rotate-[38deg]" : ""}`}
+              filled={is_primary}
+            />
           </Button>
 
           <Switch
@@ -831,7 +861,7 @@ export function DomainAddressItem({
 
           <Button
             aria-label={t("common.delete")}
-            className="h-8 w-8 hover:text-[var(--color-danger)] hover:bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)]"
+            className="h-8 w-8 hover:text-txt-primary hover:bg-[var(--aster-hover)]"
             disabled={deleting}
             size="icon"
             variant="ghost"

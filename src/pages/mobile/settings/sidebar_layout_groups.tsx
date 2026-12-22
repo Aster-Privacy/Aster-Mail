@@ -21,7 +21,7 @@
 import type { SidebarSectionId } from "@/lib/sidebar_layout";
 
 import { Switch } from "@aster/ui";
-import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/16/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
@@ -121,6 +121,17 @@ export function MobileSidebarLayoutGroups() {
               aria-label={t("settings.sidebar_spam_unread_count")}
               checked={layout.show_spam_unread}
               onCheckedChange={layout.set_show_spam_unread}
+            />
+          }
+        />
+        <SettingsRow
+          description={t("settings.sidebar_label_unread_count_description")}
+          label={t("settings.sidebar_label_unread_count")}
+          trailing={
+            <Switch
+              aria-label={t("settings.sidebar_label_unread_count")}
+              checked={layout.show_label_unread}
+              onCheckedChange={layout.set_show_label_unread}
             />
           }
         />

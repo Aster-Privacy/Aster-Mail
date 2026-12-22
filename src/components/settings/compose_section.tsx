@@ -18,17 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import {
-  IslandRow,
-  IslandSection,
-  IslandSections,
-  PillButton,
-} from "@aster/ui";
+import { IslandRow, IslandSection, IslandSections } from "@aster/ui";
 import {
   ArrowUturnLeftIcon,
   AtSymbolIcon,
   PaintBrushIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/20/solid";
 
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
@@ -136,25 +131,20 @@ export function ComposeSection() {
           layout="stacked"
           trailing={
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs font-mono text-txt-muted">
-                {has_font_color
-                  ? font_color
-                  : t("settings.compose_default_font_color_theme")}
-              </span>
               <ColorSwatchPicker
                 label={t("settings.compose_default_font_color_picker_label")}
                 size="sm"
+                trigger_text={
+                  has_font_color
+                    ? font_color
+                    : t("settings.compose_default_font_color_theme")
+                }
+                theme_default={!has_font_color}
                 value={has_font_color ? font_color : COLOR_SWATCH_PLACEHOLDER}
                 onChange={commit_font_color}
+                on_reset={() => commit_font_color(DEFAULT_COMPOSE_FONT_COLOR)}
+                reset_label={t("settings.compose_default_font_color_reset")}
               />
-              <PillButton
-                disabled={!has_font_color}
-                size="sm"
-                variant="neutral"
-                onClick={() => commit_font_color(DEFAULT_COMPOSE_FONT_COLOR)}
-              >
-                {t("settings.compose_default_font_color_reset")}
-              </PillButton>
             </div>
           }
         />

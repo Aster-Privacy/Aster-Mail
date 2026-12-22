@@ -21,7 +21,7 @@
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
 import { Island, IslandDivider, Skeleton } from "@aster/ui";
-import { ChevronLeftIcon } from "@heroicons/react/24/outline";
+import { ChevronLeftIcon } from "@heroicons/react/16/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 
@@ -90,8 +90,7 @@ export function FamilyStatusText({
   tone: "success" | "warning" | "danger" | "muted";
   children: ReactNode;
 }) {
-  const color =
-    tone === "muted" ? "var(--text-muted)" : `var(--color-${tone})`;
+  const color = tone === "muted" ? "var(--text-muted)" : `var(--color-${tone})`;
 
   return (
     <span className="text-[14px] font-semibold" style={{ color }}>
@@ -182,7 +181,12 @@ export function FamilyMeter({
 function SkeletonRow({ index }: { index: number }) {
   return (
     <div className="flex min-h-[60px] items-center gap-3.5 px-4 py-3">
-      <Skeleton className="flex-shrink-0" height={22} variant="circular" width={22} />
+      <Skeleton
+        className="flex-shrink-0"
+        height={22}
+        variant="circular"
+        width={22}
+      />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Skeleton height={12} width={`${38 + (index % 3) * 12}%`} />
         <Skeleton height={10} width={`${22 + (index % 2) * 14}%`} />

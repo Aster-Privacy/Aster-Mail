@@ -44,6 +44,10 @@ import {
   type VaultHistoryEntry,
 } from "@/services/api/key_rotation";
 import { get_current_account } from "@/services/account_manager";
+import {
+  capture_publish_owner,
+  publish_owner_is_current,
+} from "@/services/crypto/publish_owner";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import {
   missing_same_key_texts,
@@ -56,6 +60,16 @@ import { array_to_base64, base64_to_array } from "@/services/crypto/base64";
 import { parse_vault_kdf_iterations } from "@/services/crypto/vault_level2";
 
 const PGP_PRIVATE_KEY_HEADER = "-----BEGIN PGP PRIVATE KEY";
+
+async function current_vault_owner(
+  owner: string | null,
+): Promise<string | null> {
+  const account = await get_current_account();
+
+  if (!owner || account?.user?.id !== owner) return null;
+
+  return (await publish_owner_is_current(owner)) ? owner : null;
+}
 
 async function derive_public_or_null(
   armored_secret_key: string,
@@ -140,6 +154,7 @@ export async function merge_recovered_keys_into_vault(
   return with_vault_write_lock(async () => {
     const vault = get_vault_from_memory();
     const passphrase = get_passphrase_from_memory();
+    const owner = capture_publish_owner();
 
     if (!vault || !passphrase) return false;
 
@@ -168,12 +183,15 @@ export async function merge_recovered_keys_into_vault(
       new_vault,
       passphrase,
     );
-    const current_account = await get_current_account();
+    const user_id = await current_vault_owner(owner);
+
+    if (!user_id) return false;
+
     const saved = await update_vault(
       encrypted_vault,
       vault_nonce,
       new_vault.data_kek ? MASTER_KEY_VAULT_FORMAT : new_vault.vault_format,
-      current_account?.user?.id,
+      user_id,
       undefined,
       new_vault,
       vault,
@@ -203,7 +221,7 @@ function known_ratchet_identities(vault: EncryptedVault): Set<string> {
   return known;
 }
 
-async function fetch_history_vaults(
+export async function fetch_history_vaults(
   passphrase: string,
 ): Promise<EncryptedVault[] | null> {
   const response = await get_vault_history();
@@ -228,10 +246,22 @@ async function fetch_history_vaults(
 export async function recover_ratchet_keys_from_history_locked(
   archived?: readonly EncryptedVault[],
 ): Promise<EncryptedVault | null> {
+  const recovered = await run_ratchet_key_recovery(archived);
+  const attempted = ratchet_recovery_attempted_for;
+
+  if (!recovered && attempted && !(await publish_owner_is_current(attempted))) {
+    ratchet_recovery_attempted_for = null;
+  }
+
+  return recovered;
+}
+
+async function run_ratchet_key_recovery(
+  archived?: readonly EncryptedVault[],
+): Promise<EncryptedVault | null> {
   const vault = get_vault_from_memory();
   const passphrase = get_passphrase_from_memory();
-  const current_account = await get_current_account();
-  const user_id = current_account?.user?.id;
+  const user_id = await current_vault_owner(capture_publish_owner());
 
   if (!vault || !passphrase || !user_id) return null;
 
@@ -351,10 +381,22 @@ function archived_pgp_keys(vault: EncryptedVault): string[] {
 export async function recover_pgp_keys_from_history_locked(
   archived?: readonly EncryptedVault[],
 ): Promise<EncryptedVault | null> {
+  const recovered = await run_pgp_key_recovery(archived);
+  const attempted = pgp_recovery_attempted_for;
+
+  if (!recovered && attempted && !(await publish_owner_is_current(attempted))) {
+    pgp_recovery_attempted_for = null;
+  }
+
+  return recovered;
+}
+
+async function run_pgp_key_recovery(
+  archived?: readonly EncryptedVault[],
+): Promise<EncryptedVault | null> {
   const vault = get_vault_from_memory();
   const passphrase = get_passphrase_from_memory();
-  const current_account = await get_current_account();
-  const user_id = current_account?.user?.id;
+  const user_id = await current_vault_owner(capture_publish_owner());
 
   if (!vault?.identity_key || !passphrase || !user_id) return null;
 
@@ -476,8 +518,7 @@ export async function recover_identity_texts_from_history_locked(
 ): Promise<IdentityTextRecoveryResult> {
   const vault = get_vault_from_memory();
   const passphrase = get_passphrase_from_memory();
-  const current_account = await get_current_account();
-  const user_id = current_account?.user?.id;
+  const user_id = await current_vault_owner(capture_publish_owner());
 
   if (!vault?.identity_key || !passphrase || !user_id) {
     return { texts: [], complete: false };
@@ -605,8 +646,7 @@ export async function recover_storage_keys_from_history_locked(
 ): Promise<{ recovered: number; complete: boolean }> {
   const vault = get_vault_from_memory();
   const passphrase = get_passphrase_from_memory();
-  const current_account = await get_current_account();
-  const user_id = current_account?.user?.id;
+  const user_id = await current_vault_owner(capture_publish_owner());
 
   if (!vault?.data_kek || !passphrase || !user_id) {
     return { recovered: 0, complete: false };

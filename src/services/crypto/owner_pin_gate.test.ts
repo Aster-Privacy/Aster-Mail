@@ -81,7 +81,11 @@ vi.mock("./ratchet_encrypt", () => ({
   },
 }));
 
-import { is_owner_pin_satisfied, owner_pin_admits } from "./owner_pin_gate";
+import {
+  is_owner_pin_satisfied,
+  owner_pin_admits,
+  owner_pin_keeps,
+} from "./owner_pin_gate";
 import { note_hand_verified_pin_in_lock } from "./sender_history_source";
 import type { ContactSlot } from "./contact_entries";
 
@@ -190,6 +194,34 @@ describe.each([
     h.identity_pin = "unreadable";
 
     await expect_both("ik", false);
+  });
+});
+
+describe("owner_pin_keeps", () => {
+  const peer = { address: "peer@example.com", slot: {} as ContactSlot };
+
+  beforeEach(() => {
+    reset();
+    h.pin = { fingerprint: "AAAA", conflict: false };
+    h.identity_pin = { fingerprint: "fp:ik", rotated: false };
+    h.remembered = ["ik", "old-ik"];
+  });
+
+  it("keeps the saved identity without a lookup", async () => {
+    expect(await owner_pin_keeps(peer, "ik")).toBe(true);
+    expect(h.bound_calls).toEqual([]);
+  });
+
+  it("does not keep a remembered key nothing on this device vouches for", async () => {
+    expect(await owner_pin_keeps(peer, "old-ik")).toBe(false);
+  });
+
+  it("keeps nothing while the owner pin is unreadable or in conflict", async () => {
+    h.pin = "unreadable";
+    expect(await owner_pin_keeps(peer, "ik")).toBe(false);
+
+    h.pin = { fingerprint: "AAAA", conflict: true };
+    expect(await owner_pin_keeps(peer, "ik")).toBe(false);
   });
 });
 

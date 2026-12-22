@@ -30,6 +30,7 @@ interface QueuedEmail {
   attachments: Array<{ name: string; mime_type: string; data: ArrayBuffer }>;
   sender_display_name?: string;
   post_quantum_grant?: unknown;
+  encryption_options?: Record<string, boolean>;
   on_complete: () => void;
   on_cancel: () => void;
   on_error: (error: string) => void;
@@ -40,6 +41,8 @@ const find_unconfirmed = vi.fn();
 const confirm_keys = vi.fn();
 const ensure_consent = vi.fn();
 const classify = vi.fn();
+const check_reply_send = vi.fn();
+let preferences: Record<string, boolean> | null = null;
 const ACCOUNT = "me@astermail.org";
 
 vi.mock("@/services/send_queue", () => ({
@@ -61,6 +64,14 @@ vi.mock("@/services/post_quantum_consent", () => ({
 
 vi.mock("@/services/recipient_classification", () => ({
   classify_recipients: (...args: unknown[]) => classify(...args),
+}));
+
+vi.mock("@/services/reply_send_gate", () => ({
+  check_reply_send: (...args: unknown[]) => check_reply_send(...args),
+}));
+
+vi.mock("@/services/api/preferences", () => ({
+  get_cached_preferences: () => preferences,
 }));
 
 vi.mock("@/services/current_identity", () => ({
@@ -144,6 +155,9 @@ beforeEach(() => {
   ensure_consent.mockResolvedValue({ proceed: true });
   classify.mockReset();
   classify.mockResolvedValue(new Map());
+  check_reply_send.mockReset();
+  check_reply_send.mockResolvedValue(null);
+  preferences = null;
   queue_email.mockReset();
   queue_email.mockImplementation((email: QueuedEmail) => {
     queueMicrotask(() => email.on_complete());
@@ -303,6 +317,96 @@ describe("send_invitations", () => {
     });
 
     expect(result).toEqual({ sent: 0, failed: 3 });
+  });
+});
+
+describe("required encryption", () => {
+  const on_refused = vi.fn();
+
+  function reply() {
+    return send_reply({
+      event: make_event(),
+      organizer: HOST,
+      attendee: { email: GUEST.email, display_name: "Guest" },
+      response: "accepted",
+      on_refused,
+      t,
+      language: "en-US",
+    });
+  }
+
+  beforeEach(() => {
+    on_refused.mockReset();
+  });
+
+  it("does not queue a refused reply and reports the reason", async () => {
+    preferences = { require_encryption: true };
+    check_reply_send.mockResolvedValue("no key");
+
+    expect(await reply()).toBe(false);
+    expect(check_reply_send).toHaveBeenCalledWith([HOST.email], true);
+    expect(on_refused).toHaveBeenCalledWith("no key");
+    expect(queue_email).not.toHaveBeenCalled();
+  });
+
+  it("does not queue a refused invitation", async () => {
+    preferences = { require_encryption: true };
+    check_reply_send.mockResolvedValue("no key");
+
+    const result = await send_invitations({
+      event: make_event(),
+      guests: [GUEST],
+      method: "REQUEST",
+      organizer: HOST,
+      sequence: 1,
+      on_refused,
+      t,
+      language: "en-US",
+    });
+
+    expect(result).toEqual({ sent: 0, failed: 1 });
+    expect(on_refused).toHaveBeenCalledWith("no key");
+    expect(queue_email).not.toHaveBeenCalled();
+  });
+
+  it("passes the encryption options on an allowed reply", async () => {
+    preferences = {
+      require_encryption: true,
+      encrypt_emails: true,
+      obscure_subject_when_encrypted: true,
+    };
+
+    expect(await reply()).toBe(true);
+    expect(
+      (queue_email.mock.calls[0][0] as QueuedEmail).encryption_options,
+    ).toEqual({
+      auto_discover_keys: true,
+      encrypt_emails: true,
+      require_encryption: true,
+      obscure_subject: true,
+    });
+  });
+
+  it("reports why a queued reply failed", async () => {
+    preferences = { require_encryption: true };
+    queue_email.mockImplementation((email: QueuedEmail) => {
+      queueMicrotask(() => email.on_error("not encrypted"));
+
+      return "queued-1";
+    });
+
+    expect(await reply()).toBe(false);
+    expect(on_refused).toHaveBeenCalledWith("not encrypted");
+  });
+
+  it("changes nothing when encryption is not required", async () => {
+    preferences = { require_encryption: false, encrypt_emails: true };
+
+    expect(await reply()).toBe(true);
+    expect(check_reply_send).not.toHaveBeenCalled();
+    expect(queue_email.mock.calls[0][0]).not.toHaveProperty(
+      "encryption_options",
+    );
   });
 });
 

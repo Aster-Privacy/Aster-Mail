@@ -20,7 +20,7 @@
 //
 import { LabelMenuIcon } from "@/components/ui/email_tag";
 import { useState, useEffect, useMemo } from "react";
-import { TagIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { TagIcon, ExclamationTriangleIcon } from "@heroicons/react/24/solid";
 
 import { Button } from "@/components/ui/button";
 import {

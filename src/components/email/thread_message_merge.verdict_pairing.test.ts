@@ -205,6 +205,50 @@ describe("keep_readable_bodies verdict pairing", () => {
   });
 });
 
+describe("readable copies that disagree", () => {
+  it.each([
+    [
+      "a refresh",
+      () => keep_readable_bodies([verified_copy("m1")], [outer_copy("m1")]),
+    ],
+    [
+      "an opened message",
+      () => include_opened_message([outer_copy("m1")], verified_copy("m1")),
+    ],
+  ])("keeps the bound copy over an unbound one for %s", (_name, merge) => {
+    const [merged] = merge();
+
+    expect(merged.body).toBe(SIGNED_TEXT);
+    expect(merged.html_content).toBeUndefined();
+    expect(merged.e2e_verified).toBe(true);
+    expect(merged.e2e_sender_bound).toBe(true);
+  });
+
+  it("takes the bound copy when it arrives second", () => {
+    const [merged] = keep_readable_bodies(
+      [outer_copy("m1")],
+      [verified_copy("m1")],
+    );
+
+    expect(merged.body).toBe(SIGNED_TEXT);
+    expect(merged.e2e_sender_bound).toBe(true);
+  });
+
+  it.each([
+    [{ sender_verification: "invalid" as const }],
+    [{ sender_identity: "mismatch" as const }],
+  ])("lets a newer doubt about the sender through: %o", (doubt) => {
+    const [merged] = keep_readable_bodies(
+      [verified_copy("m1")],
+      [{ ...outer_copy("m1"), ...doubt }],
+    );
+
+    expect(merged).toMatchObject(doubt);
+    expect(merged.html_content).toBe(OUTER_HTML);
+    expect(merged.e2e_sender_bound).toBe(false);
+  });
+});
+
 describe("include_opened_message verdict pairing", () => {
   it("never shows the thread copy verdict on the opened outer body", () => {
     const [merged] = include_opened_message(

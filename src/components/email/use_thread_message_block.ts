@@ -39,6 +39,7 @@ import {
   readable_fallback_html,
 } from "./message_body_fallback";
 
+import { is_same_body } from "@/components/email/shared/preloaded_body";
 import { pop_preloaded_thread_cid } from "@/components/email/hooks/preload_cache";
 import {
   allows_remote_image_grant,
@@ -99,6 +100,7 @@ import {
   trusted_sender_name,
   use_sender_trust,
 } from "@/hooks/use_sender_trust";
+import { use_image_domain_trust } from "@/hooks/use_image_domain_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
 import { ignore_error } from "@/lib/ignore_error";
@@ -166,7 +168,7 @@ export interface ThreadMessageBlockProps {
   on_external_content_detected?: (report: ExternalContentReport) => void;
   force_dark_mode?: boolean;
   disable_auto_dark_mode?: boolean;
-  on_toggle_dark_mode?: () => void;
+  on_toggle_dark_mode?: (value?: boolean) => void;
   show_inline_reply?: boolean;
   inline_reply_thread_token?: string;
   inline_reply_references?: string;
@@ -229,16 +231,20 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     preloaded_sanitized_prop,
   );
 
-  const [password_unlocked_body, set_password_unlocked_body] = useState<
-    string | null
-  >(null);
+  const [password_unlock, set_password_unlock] = useState<{
+    id: string;
+    body: string;
+    text: string;
+  } | null>(null);
+  const password_unlocked_body =
+    password_unlock?.id === message.id && password_unlock.body === message.body
+      ? password_unlock.text
+      : null;
+  const set_password_unlocked_body = (text: string) =>
+    set_password_unlock({ id: message.id, body: message.body, text });
   const password_protected =
     is_password_protected_body(message.body) && password_unlocked_body === null;
   const is_decrypt_pending = is_pending_decrypt_body(message.body);
-
-  useEffect(() => {
-    set_password_unlocked_body(null);
-  }, [message.id]);
 
   const clean_body = useMemo(() => {
     if (password_unlocked_body !== null) {
@@ -504,10 +510,21 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
 
   const image_grant_allowed =
     is_system || allows_remote_image_grant(preferences);
-  const loaded_content_types = useMemo(
-    () => honored_content_types(granted_content_types, image_grant_allowed),
-    [granted_content_types, image_grant_allowed],
-  );
+  const { offered_domain: offered_image_domain, loads_images } =
+    use_image_domain_trust(
+      message,
+      sender_trust,
+      lockdown_active,
+      is_body_visible,
+    );
+  const loaded_content_types = useMemo(() => {
+    const types = honored_content_types(
+      granted_content_types,
+      image_grant_allowed,
+    );
+
+    return loads_images ? new Set([...types, "image" as const]) : types;
+  }, [granted_content_types, image_grant_allowed, loads_images]);
   const has_loaded_types = loaded_content_types.size > 0;
 
   const preloaded_check = useMemo((): {
@@ -527,6 +544,9 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
 
   const uses_preloaded_content =
     preloaded_check.renderable &&
+    password_unlocked_body === null &&
+    !!preloaded_sanitized &&
+    is_same_body(preloaded_sanitized.source, message) &&
     base_image_mode !== "always" &&
     !load_remote_content &&
     !has_loaded_types;
@@ -734,33 +754,35 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
   }, [message.id]);
 
   const cid_blob_urls_ref = useRef<string[]>([]);
-  const cid_preload_consumed_ref = useRef(false);
+  const cid_preload_consumed_ref = useRef<string | null>(null);
   const attachment_keys_version = use_attachment_keys_version(message.id);
   const [cid_failed, set_cid_failed] = useState(false);
 
-  const [cid_resolved_html, set_cid_resolved_html] = useState<string | null>(
-    () => {
-      if (!is_expanded || base_image_mode === "always") return null;
-      const preloaded = pop_preloaded_thread_cid(message.id);
+  const [cid_resolved, set_cid_resolved] = useState<{
+    source: string;
+    html: string;
+  } | null>(() => {
+    if (!is_expanded || base_image_mode === "always") return null;
+    const preloaded = pop_preloaded_thread_cid(message.id, message);
 
-      if (preloaded) {
-        cid_blob_urls_ref.current = preloaded.blob_urls;
-        cid_preload_consumed_ref.current = true;
+    if (preloaded) {
+      cid_blob_urls_ref.current = preloaded.blob_urls;
+      cid_preload_consumed_ref.current = clean_body;
 
-        return preloaded.html;
-      }
+      return { source: clean_body, html: preloaded.html };
+    }
 
-      return null;
-    },
-  );
+    return null;
+  });
+  const cid_resolved_html =
+    cid_resolved?.source === clean_body ? cid_resolved.html : null;
 
   useEffect(() => {
     if (is_sanitize_pending) return;
-    if (cid_preload_consumed_ref.current) {
-      cid_preload_consumed_ref.current = false;
+    const consumed_body = cid_preload_consumed_ref.current;
 
-      return;
-    }
+    cid_preload_consumed_ref.current = null;
+    if (consumed_body === clean_body) return;
 
     let cancelled = false;
 
@@ -780,20 +802,20 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     ) {
       revoke_cid_blob_urls(cid_blob_urls_ref.current);
       cid_blob_urls_ref.current = [];
-      set_cid_resolved_html(null);
+      set_cid_resolved(null);
 
       return;
     }
 
     const preloaded =
-      base_image_mode !== "always"
-        ? pop_preloaded_thread_cid(message.id)
+      base_image_mode !== "always" && password_unlocked_body === null
+        ? pop_preloaded_thread_cid(message.id, message)
         : null;
 
     if (preloaded) {
       revoke_cid_blob_urls(cid_blob_urls_ref.current);
       cid_blob_urls_ref.current = preloaded.blob_urls;
-      set_cid_resolved_html(preloaded.html);
+      set_cid_resolved({ source: clean_body, html: preloaded.html });
 
       return;
     }
@@ -812,7 +834,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
         }
         revoke_cid_blob_urls(cid_blob_urls_ref.current);
         cid_blob_urls_ref.current = result.blob_urls;
-        set_cid_resolved_html(result.html);
+        set_cid_resolved({ source: clean_body, html: result.html });
         set_cid_failed(result.unresolved > 0 || !!result.records_unavailable);
       })
       .catch((caught) => {
@@ -829,6 +851,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
   }, [
     is_sanitize_pending,
     sanitized_content.html,
+    clean_body,
     message.id,
     is_expanded,
     preferences.low_network_mode,
@@ -929,6 +952,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     collapsed_preview,
     lockdown_active,
     image_grant_allowed,
+    offered_image_domain,
     is_system,
     is_ghost_sender,
     show_sender_name,

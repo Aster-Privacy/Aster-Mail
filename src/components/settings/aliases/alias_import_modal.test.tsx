@@ -576,6 +576,45 @@ describe("notes", () => {
     expect(items[1].legacy_routing_address_hash).toBeUndefined();
   });
 
+  it("sends the name for addresses on the new domain", async () => {
+    await render_modal({ available_domains: ["aster.me", "astermail.org"] });
+    await load_csv(["alias", "travel@aster.me", ""].join("\n"));
+    await confirm_import();
+
+    const items = vi.mocked(bulk_create_aliases).mock.calls[0][0];
+
+    expect(items).toHaveLength(1);
+    expect(items[0].domain).toBe("aster.me");
+    expect(items[0].local_part).toBe("travel");
+  });
+
+  it("does not send the name for addresses on other domains", async () => {
+    await render_modal({ available_domains: ["aster.me", "astermail.org"] });
+    await load_csv(["alias", "plain@astermail.org", ""].join("\n"));
+    await confirm_import();
+
+    const items = vi.mocked(bulk_create_aliases).mock.calls[0][0];
+
+    expect(items).toHaveLength(1);
+    expect(items[0].domain).toBe("astermail.org");
+    expect(items[0]).not.toHaveProperty("local_part");
+  });
+
+  it("keeps a file with several domains off the new domain by default", async () => {
+    await render_modal({ available_domains: ["aster.me", "astermail.org"] });
+    await load_csv(
+      ["alias", "travel@aster.me", "plain@astermail.org", ""].join("\n"),
+    );
+    await confirm_import();
+
+    const items = vi.mocked(bulk_create_aliases).mock.calls[0][0];
+
+    expect(items.map((item) => item.domain)).toEqual([
+      "astermail.org",
+      "astermail.org",
+    ]);
+  });
+
   it("still uses the note as the display name when there is no display_name column", async () => {
     await render_modal();
     await load_csv("alias,note\ntravel@astermail.org,Travel\n");

@@ -44,7 +44,7 @@
     "tauri:build:universal": "tauri build --target universal-apple-darwin"
   },
   "dependencies": {
-    "@aster/ui": "npm:@aster-privacy/ui@0.2.2",
+    "@aster/ui": "file:vendor/aster-privacy-ui-0.2.8.tgz",
     "@capacitor-community/contacts": "^6.1.1",
     "@capacitor/app": "^6.0.0",
     "@capacitor/browser": "^6.0.0",
@@ -90,6 +90,7 @@
     "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-shell": "^2.6.0",
     "@tauri-apps/plugin-updater": "2.14.1",
+    "buffer": "^6.0.3",
     "capacitor-native-biometric": "^4.2.2",
     "capacitor-webview-print": "^6.0.1",
     "class-variance-authority": "^0.7.1",

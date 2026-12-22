@@ -18,18 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   format_storage,
   type CancelImpactResponse,
 } from "@/services/api/billing";
 
-export type CancelStep =
-  | "reason"
-  | "save"
-  | "offer"
-  | "pause"
-  | "password";
+export type CancelStep = "reason" | "save" | "offer" | "pause" | "password";
 
 interface ImpactLine {
   key: string;
@@ -42,7 +38,10 @@ interface CancelImpactListProps {
   is_loading: boolean;
 }
 
-export function CancelImpactList({ impact, is_loading }: CancelImpactListProps) {
+export function CancelImpactList({
+  impact,
+  is_loading,
+}: CancelImpactListProps) {
   const { t } = use_i18n();
 
   const lines: ImpactLine[] = [];
@@ -142,12 +141,7 @@ export function CancelImpactList({ impact, is_loading }: CancelImpactListProps) 
   return (
     <div>
       {is_loading ? (
-        <div className="flex items-center gap-2.5 rounded-lg border border-edge-secondary px-3 py-6">
-          <div className="h-4 w-4 animate-spin rounded-full border-2 border-edge-secondary border-t-txt-muted" />
-          <span className="text-sm text-txt-muted">
-            {t("settings.cancel_impact_loading")}
-          </span>
-        </div>
+        <SectionSpinner className="rounded-lg border border-edge-secondary py-6" />
       ) : lines.length === 0 ? (
         <p className="rounded-lg border border-edge-secondary px-3 py-4 text-sm text-txt-secondary">
           {t("settings.cancel_impact_unavailable")}

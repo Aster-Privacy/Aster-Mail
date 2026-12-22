@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_owner_id: () => "acct-1",
   get_derived_encryption_key: () => (h.key ? new Uint8Array(h.key) : null),
 }));
 
@@ -50,7 +51,7 @@ vi.mock("@/services/account_manager", () => ({
 
 import {
   check_and_pin_identity,
-  get_identity_change,
+  read_recipient_pins,
   trust_recipient_keys,
 } from "@/services/crypto/ratchet_identity_pin";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
@@ -140,7 +141,7 @@ describe("ratchet identity pin bundle keys", () => {
     await pin("kit", KEY_A, T0, SPK_1);
     expect(await pin("kit", KEY_B, T0 + HOUR_MS, SPK_2, true)).toBe("rotated");
 
-    const change = await get_identity_change("kit");
+    const change = (await read_recipient_pins("kit")).change;
     const stored = h.store.get(
       await pin_name("ratchet_identity_pin_", "kit"),
     ) as { rotated?: boolean };

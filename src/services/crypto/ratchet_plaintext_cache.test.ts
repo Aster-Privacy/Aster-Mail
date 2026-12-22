@@ -42,6 +42,7 @@ vi.mock("./encrypted_storage", async () => ({
 }));
 
 vi.mock("./memory_key_store", () => ({
+  get_vault_owner_id: () => h.state.uid,
   get_derived_encryption_key: vi.fn(() => new Uint8Array(32).fill(1)),
   has_vault_in_memory: vi.fn(() => true),
 }));
@@ -401,6 +402,33 @@ describe("ratchet plaintext cache sender binding", () => {
     expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("older start");
     expect(is_downgraded_plaintext("older start")).toBe(true);
     expect(is_unconfirmed_sender_plaintext("older start")).toBe(true);
+  });
+
+  it("keeps the unconfirmed sender mark until the sender is confirmed", async () => {
+    await set_cached_ratchet_plaintext("k1", "new key body", false, ALICE, true);
+    await set_cached_ratchet_plaintext("k1", "new key body", false, ALICE);
+    clear_ratchet_verification_status();
+
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe(
+      "new key body",
+    );
+    expect(is_unconfirmed_sender_plaintext("new key body")).toBe(true);
+
+    await set_cached_ratchet_plaintext(
+      "k1",
+      "new key body",
+      false,
+      ALICE,
+      false,
+      "key-a",
+      { sender_confirmed: true },
+    );
+    clear_ratchet_verification_status();
+
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe(
+      "new key body",
+    );
+    expect(is_unconfirmed_sender_plaintext("new key body")).toBe(false);
   });
 
   it("marks a cached entry as downgraded for its own sender only", async () => {

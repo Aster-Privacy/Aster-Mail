@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { IconButtonTooltips } from "@/components/common/icon_button_tooltips";
 import { Suspense, useSyncExternalStore } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, HashRouter } from "react-router-dom";
@@ -76,6 +77,7 @@ import {
   app_pathname,
   resolve_account_basename,
 } from "@/lib/account_index_url";
+import { bind_mouse_history_buttons } from "@/lib/mouse_history_buttons";
 import "@/styles/fonts.css";
 import "@/styles/globals.css";
 import "@/styles/mobile.css";
@@ -445,6 +447,7 @@ if ("serviceWorker" in navigator && import.meta.env.PROD && !is_tauri_runtime) {
 
 const Router = is_tauri_runtime ? HashRouter : BrowserRouter;
 const router_basename = resolve_account_basename();
+bind_mouse_history_buttons(window);
 
 function RootShell(): JSX.Element {
   const use_mobile = use_mobile_experience();
@@ -507,6 +510,7 @@ function mount_app(): void {
         <Provider>
           <ErrorBoundary>
             <RootShell />
+            <IconButtonTooltips />
           </ErrorBoundary>
         </Provider>
       </Router>,

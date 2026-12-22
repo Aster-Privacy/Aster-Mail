@@ -597,6 +597,12 @@ const sync_locks = new Map<string, Promise<number>>();
 const sync_lock_owners = new Map<string, symbol>();
 const known_server_versions = new Map<string, number>();
 
+export function reset_ratchet_sync_memory(): void {
+  known_server_versions.clear();
+  not_found_cache.clear();
+  bound_server_copies.clear();
+}
+
 const MAX_SYNC_ATTEMPTS = 4;
 
 async function put_state(

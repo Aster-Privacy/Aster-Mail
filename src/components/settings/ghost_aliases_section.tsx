@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { PencilSquareIcon } from "@heroicons/react/24/outline";
+import { PencilSquareIcon } from "@heroicons/react/24/solid";
 import {
   Button,
   Island,
@@ -27,7 +27,6 @@ import {
   IslandRow,
   IslandSection,
   IslandSections,
-  PillButton,
 } from "@aster/ui";
 
 import {
@@ -47,11 +46,17 @@ import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
 import { InfoHint } from "@/components/settings/aliases/info_hint";
 import { INSTANT_ALIAS_DELETE_KEY } from "@/components/settings/hooks/use_aliases";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
-import { show_upgrade_plans } from "@/stores/upgrade_store";
+import {
+  show_plan_limit_upgrade,
+  show_upgrade_plans,
+} from "@/stores/upgrade_store";
+import { HeadingUsage } from "@/components/settings/heading_usage";
+import { ALIAS_USAGE_HEADING_ID } from "@/components/settings/aliases/alias_usage_meter";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
+import { marketing_url } from "@/lib/site_hosts";
 
 const GHOST_ALIAS_MAX_LIFETIME_MS = 90 * 24 * 60 * 60 * 1000;
 const GHOST_ALIAS_GRACE_PERIOD_MS = 30 * 24 * 60 * 60 * 1000;
@@ -74,7 +79,13 @@ function is_at_max_extension(alias: DecryptedGhostAlias): boolean {
   return current_expires >= max_expires - 60_000;
 }
 
-export function GhostAliasesSection() {
+let cached_ghost_aliases: DecryptedGhostAlias[] | null = null;
+
+export function GhostAliasesSection({
+  usage_active = true,
+}: {
+  usage_active?: boolean;
+}) {
   const { t } = use_i18n();
   const { limits } = use_plan_limits();
   const can_expire_instantly = useMemo(
@@ -82,8 +93,10 @@ export function GhostAliasesSection() {
       !limits || (limits.limits[INSTANT_ALIAS_DELETE_KEY]?.limit ?? 0) !== 0,
     [limits],
   );
-  const [aliases, set_aliases] = useState<DecryptedGhostAlias[]>([]);
-  const [loading, set_loading] = useState(true);
+  const [aliases, set_aliases] = useState<DecryptedGhostAlias[]>(
+    cached_ghost_aliases ?? [],
+  );
+  const [loading, set_loading] = useState(cached_ghost_aliases === null);
   const [load_error, set_load_error] = useState(false);
   const [action_loading, set_action_loading] = useState<string | null>(null);
   const [too_new_info, set_too_new_info] = useState<{
@@ -99,7 +112,7 @@ export function GhostAliasesSection() {
     ? aliases.find((a) => a.id === confirm_expire_info.alias_id)?.full_address
     : undefined;
 
-  const loaded_once_ref = useRef(false);
+  const loaded_once_ref = useRef(cached_ghost_aliases !== null);
 
   const load_aliases = useCallback(async () => {
     if (!loaded_once_ref.current) set_loading(true);
@@ -111,6 +124,7 @@ export function GhostAliasesSection() {
         const decrypted = await decrypt_ghost_aliases(response.data.aliases);
 
         decrypted.forEach((a) => register_ghost_email(a.full_address));
+        cached_ghost_aliases = decrypted;
         set_aliases(decrypted);
       } else {
         set_load_error(true);
@@ -235,15 +249,6 @@ export function GhostAliasesSection() {
   const expired_aliases = aliases.filter(
     (a) => !a.is_enabled || (a.expires_at && new Date(a.expires_at) <= now),
   );
-  const this_month_count = aliases.filter((a) => {
-    const created = new Date(a.created_at);
-
-    return (
-      created.getMonth() === now.getMonth() &&
-      created.getFullYear() === now.getFullYear()
-    );
-  }).length;
-
   const format_date = (iso?: string) => {
     if (!iso) return "-";
 
@@ -264,12 +269,44 @@ export function GhostAliasesSection() {
     return diff > 0 ? diff : 0;
   };
 
-  if (loading) {
-    return <SettingsSkeleton variant="list" />;
-  }
+  const ghost_limit = limits?.limits["max_ghost_aliases_monthly"];
+  const ghost_active_count = aliases.filter((a) => a.is_enabled).length;
+  const ghost_created_this_month = aliases.filter((a) => {
+    const created = new Date(a.created_at);
+
+    return (
+      created.getUTCMonth() === now.getUTCMonth() &&
+      created.getUTCFullYear() === now.getUTCFullYear()
+    );
+  }).length;
+  const ghost_used =
+    limits?.plan_code === "free"
+      ? Math.max(ghost_active_count, ghost_created_this_month)
+      : ghost_active_count;
 
   return (
     <div>
+      {ghost_limit && !loading && (
+        <HeadingUsage
+          active={usage_active}
+          icon={
+            <GhostMaskIcon
+              className="size-3.5 text-txt-primary"
+              strokeWidth={2.2}
+            />
+          }
+          limit={ghost_limit.limit}
+          on_upgrade={() =>
+            show_plan_limit_upgrade({ resource: "ghost aliases" })
+          }
+          slot_id={ALIAS_USAGE_HEADING_ID}
+          tip={t("settings.ghost_aliases_usage_tip", {
+            current: ghost_used,
+            max: ghost_limit.limit,
+          })}
+          used={ghost_used}
+        />
+      )}
       <IslandSections>
         <IslandSection
           bare
@@ -278,20 +315,59 @@ export function GhostAliasesSection() {
           title={t("settings.ghost_aliases_title")}
           title_info={
             <InfoHint
-              learn_more_url="https://astermail.org/blog/what-ghost-aliases-are-and-how-they-work"
+              learn_more_url={marketing_url(
+                "/blog/what-ghost-aliases-are-and-how-they-work",
+              )}
               tip={t("settings.ghost_aliases_info")}
               title={t("settings.ghost_aliases_title")}
             />
           }
-          trailing={
-            <span className="text-xs text-txt-muted">
-              {t("settings.ghost_aliases_this_month", {
-                count: this_month_count,
-              })}
-            </span>
-          }
         >
-          {load_error ? (
+          <Island padding="lg">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <div>
+                  <h3 className="text-lg font-semibold text-txt-primary">
+                    {t("common.ghost_mode_title")}
+                  </h3>
+                  <p className="mt-1 text-sm leading-relaxed text-txt-secondary">
+                    {t("settings.ghost_aliases_send_explanation")}
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="depth"
+                onClick={() =>
+                  window.dispatchEvent(
+                    new CustomEvent("astermail:open-compose-ghost"),
+                  )
+                }
+              >
+                <PencilSquareIcon className="size-4" />
+                {t("settings.ghost_aliases_compose_cta")}
+              </Button>
+            </div>
+            <div className="mt-4 flex flex-col gap-3">
+              <div className="flex items-center gap-3 rounded-[var(--aster-radius-field)] bg-[var(--aster-field-bg)] px-4 py-3">
+                <span
+                  aria-hidden="true"
+                  className="size-7 shrink-0 text-txt-secondary"
+                  style={{
+                    backgroundColor: "currentColor",
+                    mask: "url(/mail_logo.png) center / contain no-repeat",
+                    WebkitMask:
+                      "url(/mail_logo.png) center / contain no-repeat",
+                  }}
+                />
+                <p className="text-sm leading-relaxed text-txt-secondary">
+                  {t("settings.ghost_aliases_receive_explanation")}
+                </p>
+              </div>
+            </div>
+          </Island>
+          {loading ? (
+            <SettingsSkeleton variant="list" />
+          ) : load_error ? (
             <Island
               className="flex flex-wrap items-center justify-between gap-2"
               padding="sm"
@@ -309,26 +385,13 @@ export function GhostAliasesSection() {
             </Island>
           ) : aliases.length === 0 ? (
             <IslandEmpty
-              action={
-                <PillButton
-                  leading={<PencilSquareIcon className="w-4 h-4" />}
-                  variant="filled"
-                  onClick={() =>
-                    window.dispatchEvent(
-                      new CustomEvent("astermail:open-compose-ghost"),
-                    )
-                  }
-                >
-                  {t("settings.ghost_aliases_compose_cta")}
-                </PillButton>
-              }
               icon={<GhostMaskIcon className="w-6 h-6" />}
               title={t("settings.ghost_aliases_empty")}
             />
           ) : null}
         </IslandSection>
 
-        {!load_error && active_aliases.length > 0 && (
+        {!loading && !load_error && active_aliases.length > 0 && (
           <IslandSection divided title={t("settings.ghost_alias_active")}>
             {active_aliases.map((alias) => (
               <IslandRow
@@ -350,7 +413,7 @@ export function GhostAliasesSection() {
                   <div className="flex items-center gap-1.5 flex-shrink-0">
                     <Button
                       disabled={action_loading === alias.id}
-                      size="sm"
+                      size="md"
                       variant="secondary"
                       onClick={() => handle_extend(alias)}
                     >
@@ -358,7 +421,7 @@ export function GhostAliasesSection() {
                     </Button>
                     <Button
                       disabled={action_loading === alias.id}
-                      size="sm"
+                      size="md"
                       variant="depth_destructive"
                       onClick={() => handle_expire(alias.id)}
                     >
@@ -371,7 +434,7 @@ export function GhostAliasesSection() {
           </IslandSection>
         )}
 
-        {!load_error && expired_aliases.length > 0 && (
+        {!loading && !load_error && expired_aliases.length > 0 && (
           <IslandSection
             divided
             title={t("settings.ghost_alias_expired_grace")}
@@ -392,6 +455,17 @@ export function GhostAliasesSection() {
           </IslandSection>
         )}
       </IslandSections>
+      <p className="mt-5 px-1.5 text-xs leading-relaxed text-txt-muted">
+        {t("settings.ghost_aliases_policy_explanation")}{" "}
+        <a
+          href={marketing_url("/terms")}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-brand underline underline-offset-2"
+        >
+          {t("auth.terms_of_service")}
+        </a>
+      </p>
       <ConfirmationModal
         cancel_text={t("common.close")}
         confirm_text={t("common.upgrade")}
@@ -411,7 +485,9 @@ export function GhostAliasesSection() {
       />
       <ConfirmationModal
         is_open={confirm_expire_info !== null}
-        learn_more_url="https://astermail.org/blog/what-ghost-aliases-are-and-how-they-work"
+        learn_more_url={marketing_url(
+          "/blog/what-ghost-aliases-are-and-how-they-work",
+        )}
         message={
           expiring_alias_address
             ? t("settings.ghost_alias_expire_confirm_message_named", {

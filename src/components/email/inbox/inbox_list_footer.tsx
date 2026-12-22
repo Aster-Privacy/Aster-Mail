@@ -31,9 +31,10 @@ import {
 import { list_sessions } from "@/services/api/sessions";
 import { open_external } from "@/utils/open_link";
 import { app_locale } from "@/utils/date_format";
+import { marketing_url } from "@/lib/site_hosts";
 
-const TERMS_URL = "https://astermail.org/terms";
-const PRIVACY_URL = "https://astermail.org/privacy";
+const TERMS_URL = marketing_url("/terms");
+const PRIVACY_URL = marketing_url("/privacy");
 const SESSIONS_CACHE_MS = 60_000;
 const CRITICAL_STORAGE_PERCENT = 95;
 const WARNING_STORAGE_PERCENT = 80;

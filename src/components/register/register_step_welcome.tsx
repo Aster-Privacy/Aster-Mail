@@ -22,7 +22,7 @@ import type { UseRegistrationReturn } from "@/components/register/hooks/use_regi
 
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { AcademicCapIcon, NewspaperIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon, NewspaperIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { Logo } from "@/components/auth/auth_styles";
@@ -31,6 +31,7 @@ import {
   page_transition,
 } from "@/components/register/register_types";
 import { read_offer_prefill } from "@/components/register/academic_offer_prefill";
+import { marketing_url } from "@/lib/site_hosts";
 
 interface RegisterStepWelcomeProps {
   reg: UseRegistrationReturn;
@@ -139,7 +140,7 @@ export const RegisterStepWelcome = ({ reg }: RegisterStepWelcomeProps) => {
         {reg.t("auth.by_continuing")}{" "}
         <a
           className="underline transition-colors hover:opacity-80"
-          href="https://astermail.org/terms"
+          href={marketing_url("/terms")}
           rel="noopener noreferrer"
           style={{ color: "var(--accent-blue)" }}
           target="_blank"
@@ -149,7 +150,7 @@ export const RegisterStepWelcome = ({ reg }: RegisterStepWelcomeProps) => {
         {reg.t("common.and")}{" "}
         <a
           className="underline transition-colors hover:opacity-80"
-          href="https://astermail.org/privacy"
+          href={marketing_url("/privacy")}
           rel="noopener noreferrer"
           style={{ color: "var(--accent-blue)" }}
           target="_blank"

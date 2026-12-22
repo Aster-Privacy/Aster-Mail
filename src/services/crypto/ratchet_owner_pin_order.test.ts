@@ -129,7 +129,7 @@ import {
   trust_recipient_keys,
 } from "@/services/crypto/ratchet_identity_pin";
 import {
-  snapshot_recipient_keys,
+  describe_recipient_identity_change,
   trust_recipient_identity,
 } from "@/services/crypto/recipient_identity_check";
 import {
@@ -440,7 +440,7 @@ describe("contact published with an address entry", () => {
     await expect_refused("two");
     await trust_recipient_identity(
       CONTACT,
-      await snapshot_recipient_keys(CONTACT),
+      (await describe_recipient_identity_change(CONTACT)).keys,
     );
     expect(await send("two")).not.toBeNull();
     expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("late");
@@ -537,7 +537,7 @@ describe("confirming a contact whose owner key was saved late", () => {
     await expect_refused("two");
     await trust_recipient_identity(
       CONTACT,
-      await snapshot_recipient_keys(CONTACT),
+      (await describe_recipient_identity_change(CONTACT)).keys,
     );
 
     expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("late");

@@ -31,6 +31,11 @@ import {
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
 
+function without_mask_ids(markup: string | undefined): string | undefined {
+  return markup?.replace(/(not_spam|mark_unread)_[A-Za-z0-9_]+/g, "$1");
+}
+
+
 let toolbar_mode: "simple" | "advanced" = "advanced";
 
 vi.mock("@aster/ui", async (import_original) => ({
@@ -71,7 +76,7 @@ const icon_markup = (Icon: ComponentType<SVGProps<SVGSVGElement>>) => {
   const icon_root = createRoot(host);
 
   act(() => icon_root.render(<Icon />));
-  const markup = host.querySelector("svg")?.innerHTML;
+  const markup = without_mask_ids(host.querySelector("svg")?.innerHTML);
 
   act(() => icon_root.unmount());
 
@@ -203,9 +208,11 @@ describe("ViewerToolbarActions button order", () => {
   it("gives not spam its own icon instead of the report spam one", async () => {
     toolbar_mode = "advanced";
     const button_icon = (label: string) =>
-      container
-        .querySelector(`button[aria-label="${label}"]`)
-        ?.querySelector("svg")?.innerHTML;
+      without_mask_ids(
+        container
+          .querySelector(`button[aria-label="${label}"]`)
+          ?.querySelector("svg")?.innerHTML,
+      );
 
     await render();
     const report_icon = button_icon("mail.report_spam");

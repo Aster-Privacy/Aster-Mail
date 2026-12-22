@@ -65,6 +65,10 @@ vi.mock("@/components/settings/billing/storage_addons_section", () => ({
   StorageAddonsSection: () => null,
 }));
 
+vi.mock("@/contexts/preferences_context", () => ({
+  use_preferences: () => ({ preferences: { profile_color: "" } }),
+}));
+
 vi.mock("@/components/settings/hooks/use_storage_format", () => ({
   use_storage_format: () => ({
     storage_format: "aster",

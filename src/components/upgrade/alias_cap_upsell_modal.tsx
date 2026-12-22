@@ -20,18 +20,17 @@
 //
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { SparklesIcon } from "@heroicons/react/24/solid";
-import { Button } from "@aster/ui";
+import { Button, Island } from "@aster/ui";
+import { CheckCircleIcon, LightBulbIcon } from "@heroicons/react/24/solid";
 
 import {
   Modal,
   ModalBody,
-  ModalDescription,
   ModalFooter,
   ModalHeader,
   ModalTitle,
 } from "@/components/ui/modal";
-import { AliasUsageMeter } from "@/components/settings/aliases/alias_usage_meter";
+import { AsterPlanTitle } from "@/components/common/aster_plan_title";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -99,6 +98,15 @@ export function AliasCapUpsellModal() {
     currency,
   );
 
+  const perks = [
+    offer.is_unlimited
+      ? t("settings.special_offer_feature_aliases")
+      : t("settings.plan_f_aliases", { value: offer.alias_allowance }),
+    t("settings.plan_f_alias_avatars"),
+    t("settings.feature_per_alias_rules"),
+    t("settings.feature_alias_stats_restore"),
+  ];
+
   const open_plans = () => {
     close_alias_cap_upsell();
     show_plan_limit_upgrade({
@@ -115,52 +123,61 @@ export function AliasCapUpsellModal() {
       size="md"
     >
       <ModalHeader>
-        <ModalTitle>{t("common.alias_limit_reached")}</ModalTitle>
-        <ModalDescription>
-          {t("settings.alias_limit_all_used", { used, count: limit })}
-        </ModalDescription>
+        <ModalTitle>
+          {used < limit
+            ? t("settings.alias_cap_upsell_title")
+            : t("common.alias_limit_reached")}
+        </ModalTitle>
       </ModalHeader>
 
       <ModalBody className="space-y-3">
-        <AliasUsageMeter
-          limit={limit}
-          show_upgrade_action={false}
-          used={used}
-        />
-
-        <div
-          className="flex items-start gap-2.5 rounded-2xl px-3.5 py-3"
-          style={{
-            backgroundColor:
-              "color-mix(in srgb, var(--accent-color) 10%, transparent)",
-          }}
-        >
-          <SparklesIcon
-            className="mt-0.5 h-4 w-4 flex-shrink-0"
-            style={{ color: "var(--accent-color)" }}
-          />
-          <div className="space-y-1">
-            <p className="text-[13px] font-medium text-txt-primary">
-              {offer.is_unlimited
-                ? t("settings.alias_cap_upsell_benefit_unlimited", {
-                    plan: offer_tier.name,
-                    price: monthly_price,
-                  })
-                : t("settings.alias_cap_upsell_benefit", {
-                    plan: offer_tier.name,
-                    aliases: offer.alias_allowance,
-                    price: monthly_price,
-                  })}
-            </p>
-            {alternative_tier && (
-              <p className="text-[13px] text-txt-secondary">
-                {t("settings.alias_cap_upsell_alternative", {
-                  plan: alternative_tier.name,
-                })}
+        <Island className="free_plan_banner" padding="none" tone="accent">
+          <div className="space-y-4 px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <AsterPlanTitle
+                className="text-[24px] text-txt-primary"
+                name={offer_tier.name}
+              />
+              <p className="text-txt-muted">
+                <span className="text-2xl font-bold text-txt-primary">
+                  {monthly_price}
+                </span>
+                <span className="text-sm">{t("settings.per_month_short")}</span>
               </p>
-            )}
+            </div>
+            <ul className="space-y-2">
+              {perks.map((perk) => (
+                <li
+                  key={perk}
+                  className="flex items-center gap-2.5 text-sm text-txt-primary"
+                >
+                  <CheckCircleIcon
+                    aria-hidden="true"
+                    className="h-[18px] w-[18px] shrink-0"
+                    style={{ color: "var(--accent-blue)" }}
+                  />
+                  {perk}
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
+        </Island>
+        {alternative_tier && (
+          <p className="flex items-start justify-center gap-2 text-sm text-txt-muted">
+            <LightBulbIcon
+              aria-hidden="true"
+              className="mt-0.5 h-4 w-4 shrink-0"
+            />
+            <span>
+              <span className="font-medium text-txt-primary">
+                {t("common.tip")}:
+              </span>{" "}
+              {t("settings.alias_cap_upsell_alternative", {
+                plan: alternative_tier.name,
+              })}
+            </span>
+          </p>
+        )}
       </ModalBody>
 
       <ModalFooter>

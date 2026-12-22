@@ -18,9 +18,13 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { ReactElement } from "react";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
+import { GlobeAltIcon, LanguageIcon } from "@heroicons/react/24/solid";
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({
@@ -48,6 +52,14 @@ declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+function icon_path(icon: ReactElement): string {
+  return / d="([^"]+)"/.exec(renderToStaticMarkup(icon))![1];
+}
+
+function has_icon(node: Element | null | undefined, icon: ReactElement) {
+  return node?.querySelector(`path[d="${icon_path(icon)}"]`) != null;
+}
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
@@ -83,6 +95,13 @@ const base = {
 };
 
 describe("TranslationBanner", () => {
+  it("shows the translate icon", async () => {
+    const view = await render(<TranslationBanner {...base} status="offer" />);
+
+    expect(has_icon(view, <LanguageIcon />)).toBe(true);
+    expect(has_icon(view, <GlobeAltIcon />)).toBe(false);
+  });
+
   it("explains an unsupported language behind an info icon", async () => {
     const view = await render(
       <TranslationBanner {...base} status="unsupported" />,

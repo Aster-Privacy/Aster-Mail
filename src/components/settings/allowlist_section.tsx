@@ -21,13 +21,13 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   CheckCircleIcon,
-  PlusIcon,
+  GlobeAltIcon,
+  ExclamationTriangleIcon,
   TrashIcon,
   MagnifyingGlassIcon,
-  GlobeAltIcon,
   ArrowPathIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import { Button } from "@aster/ui";
 import {
   Checkbox,
@@ -62,6 +62,7 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { is_composing } from "@/utils/ime";
+import { SearchField } from "@/components/ui/search_field";
 
 export function AllowlistSection() {
   const { t } = use_i18n();
@@ -330,17 +331,12 @@ export function AllowlistSection() {
         }
       >
         <div className="flex items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-xs">
-            <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-txt-muted" />
-            <Input
-              className="aster_input_tonal"
-              placeholder={t("common.search_allowlist")}
-              size="md"
-              style={{ paddingInlineStart: "38px" }}
-              value={search_query}
-              onChange={(e) => set_search_query(e.target.value)}
-            />
-          </div>
+          <SearchField
+            placeholder={t("common.search_allowlist")}
+            value={search_query}
+            wrapper_class_name="max-w-xs flex-1"
+            on_value_change={set_search_query}
+          />
           {selected_ids.size > 0 && (
             <Button
               className="gap-2"
@@ -499,7 +495,9 @@ export function AllowlistSection() {
                   use_domain_logo
                   className="flex-shrink-0"
                   email={sender.email}
-                  name={safe_sender_name(sender.name, sender.email) || sender.email}
+                  name={
+                    safe_sender_name(sender.name, sender.email) || sender.email
+                  }
                   size="md"
                 />
               )}

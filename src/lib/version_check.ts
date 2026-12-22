@@ -40,7 +40,7 @@ const AUTO_RELOAD_MARKER = "aster:auto_reload_at";
 
 const loaded_build =
   typeof __BUILD_HASH__ !== "undefined" ? __BUILD_HASH__ : "";
-const loaded_version =
+export const APP_VERSION =
   typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "";
 
 let check_interval: ReturnType<typeof setInterval> | null = null;
@@ -120,9 +120,8 @@ function fetch_manifest(): Promise<VersionManifest | null> {
 
 async function request_manifest(): Promise<VersionManifest | null> {
   try {
-    const { connection_store } = await import(
-      "@/services/routing/connection_store"
-    );
+    const { connection_store } =
+      await import("@/services/routing/connection_store");
     const method = connection_store.get_method();
 
     if (method === "tor" || method === "tor_snowflake") {
@@ -296,7 +295,7 @@ export function start_version_check(): void {
   }
 
   (window as unknown as { __aster_version?: unknown }).__aster_version = {
-    version: loaded_version,
+    version: APP_VERSION,
     build: loaded_build,
     ts: Date.now(),
   };

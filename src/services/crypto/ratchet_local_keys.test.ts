@@ -38,12 +38,23 @@ vi.mock("./encrypted_storage", async () => ({
       h.store.set(key, value);
     },
   ),
+  encrypted_update: vi.fn(
+    async (
+      key: string,
+      build: (current: unknown) => unknown,
+      since?: number,
+    ) => {
+      h.write_epochs.push(since);
+      h.store.set(key, build(h.store.get(key) ?? null));
+    },
+  ),
   encrypted_delete: vi.fn(async (key: string) => {
     h.store.delete(key);
   }),
 }));
 
 vi.mock("./memory_key_store", () => ({
+  get_vault_owner_id: () => "acct-a",
   get_derived_encryption_key: vi.fn(() => new Uint8Array(32).fill(1)),
   has_vault_in_memory: vi.fn(() => true),
 }));

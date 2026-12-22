@@ -91,7 +91,10 @@ export function RulesGroupSection() {
         ]}
       />
 
-      {render_tab("rules", <MailRulesSection />)}
+      {render_tab(
+        "rules",
+        <MailRulesSection usage_active={active_tab === "rules"} />,
+      )}
       {render_tab("blocked", <BlockedSection />)}
       {render_tab("allowlist", <AllowlistSection />)}
       {screener_available && render_tab("screener", <ScreenerSection />)}

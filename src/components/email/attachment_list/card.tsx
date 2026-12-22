@@ -20,97 +20,161 @@
 //
 import type {} from "@/lib/i18n/types";
 
-import { LockClosedIcon } from "@heroicons/react/24/outline";
+import { LockClosedIcon, ArrowDownTrayIcon } from "@heroicons/react/24/solid";
 
-import { DownloadIcon, FileTypeIcon } from "./icons";
 import { DecryptedAttachmentInfo } from "./types";
 
+import { TruncatedName } from "@/components/common/truncated_name";
+import { FileKindIcon } from "@/components/common/file_kind_icon";
 import { use_i18n } from "@/lib/i18n/context";
 import { format_bytes } from "@/lib/utils";
 import {
   get_type_label,
-  get_type_color,
-  get_type_glyph,
   is_previewable_image,
   is_previewable_pdf,
 } from "@/lib/attachment_utils";
+
+interface AttachmentCardProps {
+  att: DecryptedAttachmentInfo;
+  is_downloading: boolean;
+  is_password_protected?: boolean;
+  is_unverified?: boolean;
+  on_click: () => void;
+  on_download: (e: React.MouseEvent) => void;
+}
+
+function has_attachment_preview(att: DecryptedAttachmentInfo): boolean {
+  return (
+    !!att.preview_url &&
+    (is_previewable_image(att.content_type) ||
+      is_previewable_pdf(att.content_type, att.filename))
+  );
+}
+
+function DownloadButton({
+  filename,
+  on_download,
+}: {
+  filename: string;
+  on_download: (e: React.MouseEvent) => void;
+}) {
+  const { t } = use_i18n();
+  const label = t("mail.download_file_named", { filename });
+
+  return (
+    <button
+      aria-label={label}
+      className="message_attachment_download flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-txt-secondary hover:text-txt-primary transition-colors"
+      title={label}
+      type="button"
+      onClick={on_download}
+    >
+      <ArrowDownTrayIcon aria-hidden="true" className="w-4 h-4" />
+    </button>
+  );
+}
+
+function FileMeta({ att }: { att: DecryptedAttachmentInfo }) {
+  return (
+    <div className="mt-0.5 min-w-0 truncate text-[11px] leading-4 text-txt-muted tabular-nums">
+      {get_type_label(att.content_type, att.filename)}
+      <span aria-hidden="true"> · </span>
+      {format_bytes(att.size_bytes)}
+    </div>
+  );
+}
 
 export function AttachmentCard({
   att,
   is_downloading,
   is_password_protected = false,
+  is_unverified = false,
   on_click,
   on_download,
-}: {
-  att: DecryptedAttachmentInfo;
-  is_downloading: boolean;
-  is_password_protected?: boolean;
-  on_click: () => void;
-  on_download: (e: React.MouseEvent) => void;
-}) {
+}: AttachmentCardProps) {
   const { t } = use_i18n();
   const is_pdf = is_previewable_pdf(att.content_type, att.filename);
-  const has_preview =
-    (is_previewable_image(att.content_type) || is_pdf) && att.preview_url;
-  const color = get_type_color(att.content_type);
-  const label = get_type_label(att.content_type, att.filename);
-  const glyph = get_type_glyph(att.content_type);
+  const has_preview = has_attachment_preview(att);
 
   return (
     <div
-      className="message_attachment_card relative w-[200px] rounded-xl overflow-hidden cursor-pointer select-none"
+      className="message_attachment_card relative w-full max-w-[260px] rounded-xl overflow-hidden cursor-pointer select-none"
       style={{ opacity: is_downloading ? 0.5 : 1 }}
       onClick={on_click}
     >
-      {has_preview ? (
-        <div className="message_attachment_well relative w-full h-[128px] overflow-hidden">
+      <div className="message_attachment_well relative flex w-full h-[136px] items-center justify-center overflow-hidden">
+        {has_preview ? (
           <img
             alt={att.filename}
-            className="w-full h-full object-cover"
+            className={`w-full h-full object-cover ${is_pdf ? "object-top" : ""}`}
             draggable={false}
             src={att.preview_url}
           />
-          {is_pdf && (
-            <div
-              className="absolute bottom-2 start-2 px-1.5 py-0.5 rounded-md text-[9px] font-bold tracking-[0.05em] text-white"
-              style={{ backgroundColor: color }}
-            >
-              {label}
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="message_attachment_well relative w-full h-[128px] flex items-center justify-center">
-          <FileTypeIcon color={color} glyph={glyph} label={label} />
-          {is_pdf && is_password_protected && (
-            <div
-              className="message_attachment_badge absolute top-2 end-2 flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium text-txt-secondary"
-              data-testid="attachment-password-protected"
-            >
-              <LockClosedIcon aria-hidden="true" className="w-3 h-3" />
-              {t("mail.pdf_password_protected")}
-            </div>
-          )}
-        </div>
-      )}
-
-      <div className="ps-3 pe-2 py-2.5 flex items-center justify-between gap-1.5">
-        <div className="min-w-0 flex-1">
-          <div className="text-xs font-medium text-txt-primary truncate">
-            {att.filename}
-          </div>
-          <div className="text-[10.5px] text-txt-muted leading-tight mt-0.5">
-            {format_bytes(att.size_bytes)}
-          </div>
-        </div>
-        <button
-          className="message_attachment_download flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-md text-txt-secondary hover:text-txt-primary transition-colors"
-          title={t("mail.download_file_named", { filename: att.filename })}
-          onClick={on_download}
-        >
-          <DownloadIcon className="w-4 h-4" />
-        </button>
+        ) : (
+          <FileKindIcon
+            className="h-12 w-12"
+            content_type={att.content_type}
+            filename={att.filename}
+          />
+        )}
       </div>
+      <div className="flex items-center gap-2.5 ps-3 pe-2 py-2.5">
+        {has_preview && (
+          <FileKindIcon
+            className="h-5 w-5"
+            content_type={att.content_type}
+            filename={att.filename}
+          />
+        )}
+        <div className="min-w-0 flex-1">
+          <TruncatedName
+            className="text-[13px] font-medium leading-[18px] text-txt-primary"
+            name={att.filename}
+          />
+          <div className="flex min-w-0 items-center">
+            {is_pdf && is_password_protected ? (
+              <div
+                className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] leading-4 text-txt-muted"
+                data-testid="attachment-password-protected"
+              >
+                <LockClosedIcon
+                  aria-hidden="true"
+                  className="h-3 w-3 flex-shrink-0"
+                />
+                <span className="truncate">
+                  {t("mail.pdf_password_protected")}
+                </span>
+              </div>
+            ) : (
+              <FileMeta att={att} />
+            )}
+            {is_unverified && (
+              <span
+                className="mt-0.5 flex-shrink-0 whitespace-pre text-[11px] leading-4 text-txt-muted"
+                data-testid="attachment_unverified"
+                title={t("common.file_unverified_desc")}
+              >
+                {` · ${t("mail.email_auth_unverified")}`}
+              </span>
+            )}
+          </div>
+        </div>
+        <DownloadButton filename={att.filename} on_download={on_download} />
+      </div>
+    </div>
+  );
+}
+
+export function AttachmentGrid({
+  attachments,
+  render_card,
+}: {
+  attachments: DecryptedAttachmentInfo[];
+  render_card: (att: DecryptedAttachmentInfo) => React.ReactNode;
+}) {
+  return (
+    <div className="message_attachment_grid">
+      {attachments.map(render_card)}
     </div>
   );
 }

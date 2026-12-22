@@ -24,7 +24,7 @@ import { useMemo, useState } from "react";
 import {
   ArrowDownTrayIcon,
   ClipboardDocumentIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { trigger_download } from "@/utils/download_blob";
 import { copy_text_or_throw } from "@/utils/copy_text";
@@ -36,7 +36,11 @@ import {
 } from "@/components/ui/modal";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { shows_end_to_end } from "@/services/crypto/sent_encryption_evidence";
-import { format_bytes, has_sender_identity_doubt } from "@/lib/utils";
+import {
+  format_bytes,
+  has_sender_identity_doubt,
+  has_system_origin,
+} from "@/lib/utils";
 import { use_i18n } from "@/lib/i18n/context";
 import { forwarding_address } from "@/utils/forwarding_alias";
 import { use_date_format } from "@/hooks/use_date_format";
@@ -272,6 +276,7 @@ export function MessageDetailsModal({
               has_recipient_key={message.has_recipient_key}
               is_external={message.is_external}
               is_received={message.item_type === "received"}
+              system_origin={has_system_origin(message)}
               label={
                 shows_end_to_end({
                   ...message,

@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { PageLoadingNotice } from "@/components/common/page_loading_notice";
+
 export function NavSectionSkeleton(_props: { rows?: number }) {
-  return <div aria-busy="true" className="h-8" />;
+  return <PageLoadingNotice delay={600} />;
 }

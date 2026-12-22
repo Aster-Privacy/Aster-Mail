@@ -19,9 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ClipboardDocumentIcon } from "@heroicons/react/24/outline";
+import { ClipboardDocumentIcon } from "@heroicons/react/24/solid";
 
-import { Button } from "@/components/ui/button";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
 import { analyze_email_content } from "@/lib/phishing_analyzer";
@@ -119,37 +118,41 @@ export function VerificationCodeCard({
   return (
     <section
       aria-label={t("mail.code_card_title")}
-      className={cn("aster_island px-4 py-3.5", className)}
+      className={cn(
+        "aster_island flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-4",
+        className,
+      )}
       data-testid="verification_code_card"
     >
-      <p className="text-sm font-semibold text-txt-primary">
-        {t("mail.code_card_title")}
-      </p>
-      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <span
-          className="select-all font-mono text-[28px] font-semibold leading-none tracking-[0.2em] tabular-nums text-txt-primary [font-variant-ligatures:none]"
+      <div
+        className="min-w-min flex-1 basis-0"
+        data-testid="verification_code_text"
+      >
+        <p className="text-sm font-medium leading-5 text-txt-secondary">
+          {t("mail.code_card_title")}
+        </p>
+        <p
+          className="mt-1 select-all text-[28px] font-semibold leading-8 tracking-[0.12em] tabular-nums text-txt-primary [font-variant-ligatures:none]"
           data-testid="verification_code_value"
           dir="ltr"
           translate="no"
         >
           {code}
-        </span>
-        <Button
-          aria-label={t("mail.copy_code_value", { code })}
-          className="gap-1.5"
-          data-testid="verification_code_copy"
-          size="md"
-          type="button"
-          variant="primary"
-          onClick={() => void handle_copy()}
-        >
-          <ClipboardDocumentIcon aria-hidden="true" className="h-4 w-4" />
-          {t("mail.copy_code")}
-        </Button>
+        </p>
+        <p className="mt-1 text-xs leading-4 text-txt-muted">
+          {t("mail.code_card_caption")}
+        </p>
       </div>
-      <p className="mt-2.5 text-xs text-txt-muted">
-        {t("mail.code_card_caption")}
-      </p>
+      <button
+        aria-label={t("mail.copy_code_value", { code })}
+        className="aster_pill aster_pill_tonal aster_pill_sm shrink-0"
+        data-testid="verification_code_copy"
+        type="button"
+        onClick={() => void handle_copy()}
+      >
+        <ClipboardDocumentIcon aria-hidden="true" className="h-4 w-4" />
+        {t("mail.copy_code")}
+      </button>
     </section>
   );
 }

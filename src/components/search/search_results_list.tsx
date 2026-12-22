@@ -103,7 +103,7 @@ export function EmptySearchState({ query }: { query: string }) {
         </p>
       </div>
       <div className="search_well rounded-[var(--aster-radius-control)] px-3.5 pb-3.5 pt-3">
-        <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-txt-muted">
+        <p className="mb-2.5 text-[12px] font-semibold text-txt-muted">
           {t("mail.search_operators")}
         </p>
         <div className="space-y-2">

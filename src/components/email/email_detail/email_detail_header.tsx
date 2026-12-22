@@ -25,13 +25,11 @@ import {
   ArrowLeftIcon,
   ArchiveBoxIcon,
   TrashIcon,
-  EllipsisVerticalIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   PrinterIcon,
   DocumentTextIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { EllipsisVerticalIcon, XMarkIcon } from "@heroicons/react/20/solid";
+import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/16/solid";
 import { Button, IslandIconButton, Tooltip } from "@aster/ui";
 
 import {
@@ -237,22 +235,24 @@ export function EmailDetailHeader({
               {is_trashed ? t("mail.delete_permanently") : t("common.delete")}
             </DropdownMenuItem>
             {handle_report_spam && (
-              <DropdownMenuItem onClick={handle_report_spam}>
+              <DropdownMenuItem
+                className="text-amber-600 dark:text-amber-400"
+                onClick={handle_report_spam}
+              >
                 <ReportSpamIcon className="w-4 h-4 me-2" />
                 {t("mail.report_spam")}
               </DropdownMenuItem>
             )}
             {handle_report_phishing && (
               <DropdownMenuItem
+                className="text-red-600 dark:text-red-400"
                 disabled={is_phishing_reported}
                 onClick={handle_report_phishing}
               >
-                <ReportPhishingIcon className="w-4 h-4 me-2 text-amber-500" />
-                <span className="text-amber-500">
-                  {is_phishing_reported
-                    ? t("common.reported_as_phishing")
-                    : t("common.report_phishing")}
-                </span>
+                <ReportPhishingIcon className="w-4 h-4 me-2" />
+                {is_phishing_reported
+                  ? t("common.reported_as_phishing")
+                  : t("common.report_phishing")}
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />

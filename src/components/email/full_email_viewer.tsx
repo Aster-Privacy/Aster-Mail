@@ -21,19 +21,23 @@
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon } from "@heroicons/react/24/solid";
 import { useMemo } from "react";
 
+import { displayed_header } from "@/components/email/shared/displayed_header";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
 import { TrackingProtectionShield } from "@/components/email/tracking_protection_shield";
 import { CONTENT_READY_FALLBACK_MS } from "@/components/email/sandboxed_email_renderer";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_skeleton";
 import { use_i18n } from "@/lib/i18n/context";
 import { OfflineCopyNotice } from "@/components/email/failed_open_pending_replies";
 import { type DraftWithContent } from "@/services/api/multi_drafts";
-import { is_system_email, is_spam_reportable } from "@/lib/utils";
+import {
+  has_system_origin,
+  is_system_email,
+  is_spam_reportable,
+} from "@/lib/utils";
 import {
   EmailTag,
   hex_to_variant,
@@ -62,6 +66,7 @@ import {
 import { execute_unsubscribe } from "@/utils/unsubscribe_detector";
 import { show_unsubscribe_toast } from "@/utils/unsubscribe_toast";
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
+import { use_message_labels } from "@/components/email/hooks/use_message_labels";
 import { get_label_hints } from "@/stores/label_hints_store";
 import {
   persist_unsubscribe,
@@ -147,6 +152,16 @@ export function FullEmailViewer({
     use_refresh_listener: !local_email,
     grouped_email_ids,
   });
+  const {
+    labels,
+    tokens: label_tokens,
+    is_hint_visible,
+  } = use_message_labels({
+    email_id,
+    mail_item: viewer.mail_item,
+    grouped_email_ids,
+    label_hints,
+  });
   const phishing_target = reportable_message(
     viewer.thread_messages,
     email_id,
@@ -197,7 +212,7 @@ export function FullEmailViewer({
         });
       }
     }
-    for (const token of viewer.mail_item?.tag_tokens ?? []) {
+    for (const token of label_tokens) {
       const tag = get_tag_by_token(token);
 
       if (tag?.name && !seen.has(token)) {
@@ -213,12 +228,15 @@ export function FullEmailViewer({
     }
     const resolved =
       from_item.length === 0
-        ? label_hints?.length
-          ? label_hints
-          : get_label_hints(email_id)
+        ? (label_hints?.length
+            ? label_hints
+            : get_label_hints(email_id)
+          ).filter(is_hint_visible)
         : [
             ...from_item,
-            ...(label_hints ?? []).filter((hint) => !seen.has(hint.token)),
+            ...(label_hints ?? []).filter(
+              (hint) => !seen.has(hint.token) && is_hint_visible(hint),
+            ),
           ];
 
     if (viewer.email && is_system_email(viewer.email)) {
@@ -238,7 +256,8 @@ export function FullEmailViewer({
   }, [
     viewer.mail_item?.labels,
     viewer.mail_item?.folders,
-    viewer.mail_item?.tag_tokens,
+    label_tokens,
+    is_hint_visible,
     label_hints,
     get_tag_by_token,
     viewer.email,
@@ -432,6 +451,9 @@ export function FullEmailViewer({
   }
 
   const email = viewer.email!;
+  const header_email = email
+    ? displayed_header(email, viewer.thread_messages)
+    : email;
   const show_content_skeleton =
     (!content_ready ||
       viewer.is_loading ||
@@ -453,6 +475,7 @@ export function FullEmailViewer({
         {email ? (
           <>
             <ViewerToolbarActions
+              labels={labels}
               spread_layout
               can_go_next={can_go_next}
               can_go_prev={can_go_prev}
@@ -514,11 +537,7 @@ export function FullEmailViewer({
             />
           </>
         ) : (
-          <div className="flex items-center gap-1 flex-shrink-0">
-            <Skeleton className="w-8 h-8 rounded-full" />
-            <Skeleton className="w-8 h-8 rounded-full" />
-            <Skeleton className="w-8 h-8 rounded-full" />
-          </div>
+          <div className="flex items-center gap-1 flex-shrink-0"></div>
         )}
       </div>
       {viewer.is_offline_copy && <OfflineCopyNotice />}
@@ -538,20 +557,21 @@ export function FullEmailViewer({
                     style={{ verticalAlign: "-0.15em" }}
                   >
                     <EncryptionInfoDropdown
-                      e2e_verified={viewer.e2e_verified}
-                      sender_bound={viewer.e2e_sender_bound}
-                      details_sealed={viewer.e2e_details_sealed}
-                      sent_encryption_scope={viewer.sent_encryption_scope}
+                      e2e_verified={!!header_email.e2e_verified}
+                      sender_bound={!!header_email.e2e_sender_bound}
+                      details_sealed={!!header_email.e2e_details_sealed}
+                      sent_encryption_scope={header_email.sent_encryption_scope}
                       has_pq_protection={viewer.has_pq_protection}
                       has_recipient_key={viewer.has_recipient_key}
                       is_external={viewer.is_external}
                       is_received={viewer.mail_item?.item_type === "received"}
-                      sender_verification={email.sender_verification}
+                      system_origin={has_system_origin(header_email)}
+                      sender_verification={header_email.sender_verification}
                       size={22}
                     />
                     <SafetyNumberNotice
-                      email={email.sender_email}
-                      name={email.sender}
+                      email={header_email.sender_email}
+                      name={header_email.sender}
                     />
                     {external_content_state.report && (
                       <TrackingProtectionShield
@@ -560,7 +580,7 @@ export function FullEmailViewer({
                       />
                     )}
                   </span>
-                  {email.subject || t("mail.no_subject")}
+                  {header_email.subject || t("mail.no_subject")}
                 </h1>
                 {viewer.mail_item?.is_spam === true && (
                   <EmailTag

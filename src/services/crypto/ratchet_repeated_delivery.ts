@@ -352,13 +352,22 @@ async function settle_delivery(
   }
 }
 
+function leave_undecided(message_id: string | undefined): void {
+  if (!message_id) return;
+  if (get_message_sender_identity(message_id) === "mismatch") return;
+
+  record_message_sender_identity(message_id, "unverified");
+}
+
 export async function delivered(result: {
   plaintext: string | null;
   opening: DeliveryOpening;
 }): Promise<string | null> {
   if (result.plaintext === null) return null;
 
-  await settle_delivery(result.opening, result.plaintext).catch(() => null);
+  await settle_delivery(result.opening, result.plaintext).catch(() =>
+    leave_undecided(result.opening.args[6]),
+  );
 
   return result.plaintext;
 }

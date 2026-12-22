@@ -96,6 +96,7 @@ import {
 } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import { PgpPasswordProtectedMessage } from "@/components/email/pgp_password_prompt";
+import { is_same_body } from "@/components/email/shared/preloaded_body";
 import { EmailTag } from "@/components/ui/email_tag";
 import { use_latched_by_id } from "@/hooks/use_latched_by_id";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
@@ -157,17 +158,24 @@ export function EmailViewerContent({
     };
   }, [auth?.current_account_id]);
 
-  const [password_unlocked_body, set_password_unlocked_body] = useState<
-    string | null
-  >(null);
+  const [password_unlock, set_password_unlock] = useState<{
+    id: string;
+    body: string;
+    text: string;
+  } | null>(null);
+  const email_body = email.body ?? "";
+  const password_unlocked_body =
+    password_unlock?.id === email.id && password_unlock.body === email_body
+      ? password_unlock.text
+      : null;
+  const set_password_unlocked_body = (text: string) =>
+    set_password_unlock({ id: email.id, body: email_body, text });
   const password_protected =
-    is_password_protected_body(email.body ?? "") &&
-    password_unlocked_body === null;
+    is_password_protected_body(email_body) && password_unlocked_body === null;
 
   useEffect(() => {
     set_force_load_content(false);
     set_banner_dismissed(false);
-    set_password_unlocked_body(null);
   }, [email.id]);
 
   const preloaded_sanitized = use_latched_by_id(
@@ -252,6 +260,9 @@ export function EmailViewerContent({
 
   const uses_preloaded_content =
     preloaded_is_renderable &&
+    password_unlocked_body === null &&
+    !!preloaded_sanitized &&
+    is_same_body(preloaded_sanitized.source, email) &&
     effective_content_mode !== "always" &&
     !lockdown_active &&
     !force_load_content;
@@ -387,7 +398,7 @@ export function EmailViewerContent({
   }, [sanitize_result.external_content, on_external_content_detected]);
 
   const cid_blob_urls_ref = useRef<string[]>([]);
-  const cid_preload_consumed_ref = useRef(false);
+  const cid_preload_consumed_ref = useRef<string | null>(null);
   const cid_retry_attempt_ref = useRef(0);
   const retry_timer_ref = useRef<number | null>(null);
   const [cid_retry, set_cid_retry] = useState(0);
@@ -395,22 +406,29 @@ export function EmailViewerContent({
 
   const [cid_resolved, set_cid_resolved] = useState<{
     email_id: string;
+    source: string;
     html: string;
   } | null>(() => {
     if (effective_content_mode === "always") return null;
-    const preloaded = pop_preloaded_cid(email.id);
+    const preloaded = pop_preloaded_cid(email.id, email);
 
     if (preloaded) {
       cid_blob_urls_ref.current = preloaded.blob_urls;
-      cid_preload_consumed_ref.current = true;
+      cid_preload_consumed_ref.current = raw_content;
 
-      return { email_id: email.id, html: preloaded.html };
+      return {
+        email_id: email.id,
+        source: raw_content,
+        html: preloaded.html,
+      };
     }
 
     return null;
   });
   const cid_resolved_html =
-    cid_resolved?.email_id === email.id ? cid_resolved.html : null;
+    cid_resolved?.email_id === email.id && cid_resolved.source === raw_content
+      ? cid_resolved.html
+      : null;
 
   useEffect(() => {
     cid_retry_attempt_ref.current = 0;
@@ -418,11 +436,10 @@ export function EmailViewerContent({
   }, [email.id]);
 
   useEffect(() => {
-    if (cid_preload_consumed_ref.current) {
-      cid_preload_consumed_ref.current = false;
+    const consumed_body = cid_preload_consumed_ref.current;
 
-      return;
-    }
+    cid_preload_consumed_ref.current = null;
+    if (consumed_body === raw_content) return;
 
     let cancelled = false;
     const resolving_email_id = email.id;
@@ -438,12 +455,18 @@ export function EmailViewerContent({
     }
 
     const preloaded =
-      effective_content_mode !== "always" ? pop_preloaded_cid(email.id) : null;
+      effective_content_mode !== "always" && password_unlocked_body === null
+        ? pop_preloaded_cid(email.id, email)
+        : null;
 
     if (preloaded) {
       revoke_cid_blob_urls(cid_blob_urls_ref.current);
       cid_blob_urls_ref.current = preloaded.blob_urls;
-      set_cid_resolved({ email_id: resolving_email_id, html: preloaded.html });
+      set_cid_resolved({
+        email_id: resolving_email_id,
+        source: raw_content,
+        html: preloaded.html,
+      });
 
       return;
     }
@@ -457,7 +480,11 @@ export function EmailViewerContent({
         }
         revoke_cid_blob_urls(cid_blob_urls_ref.current);
         cid_blob_urls_ref.current = result.blob_urls;
-        set_cid_resolved({ email_id: resolving_email_id, html: result.html });
+        set_cid_resolved({
+          email_id: resolving_email_id,
+          source: raw_content,
+          html: result.html,
+        });
 
         if (
           result.records_unavailable &&
@@ -486,6 +513,7 @@ export function EmailViewerContent({
     };
   }, [
     sanitize_result.html,
+    raw_content,
     email.id,
     preferences.low_network_mode,
     attachment_keys_version,

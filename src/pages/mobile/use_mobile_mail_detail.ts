@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { LanguageCode } from "@/services/translation/engine_types";
 import type { DecryptedThreadMessage } from "@/types/thread";
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
@@ -90,6 +91,7 @@ import {
   set_plain_view_override,
   use_plain_view_override,
 } from "@/components/email/plain_view_store";
+import { request_translation } from "@/components/email/translation_request_store";
 import { is_spam_reportable } from "@/lib/utils";
 
 const RELEASE_EVENTS = ["touchstart", "wheel", "pointerdown", "keydown"];
@@ -1050,6 +1052,11 @@ export function use_mobile_mail_detail() {
     set_menu_message(null);
   }, [menu_message, menu_plain_view.active]);
 
+  const handle_translate = useCallback((id: string, language: LanguageCode) => {
+    set_expanded_ids((prev) => new Set(prev).add(id));
+    request_translation(id, language);
+  }, []);
+
   const handle_report_phishing = useCallback(() => {
     if (menu_message) {
       const target = menu_message;
@@ -1155,6 +1162,25 @@ export function use_mobile_mail_detail() {
       });
     },
     [open_email_id],
+  );
+
+  const [offered_image_domains, set_offered_image_domains] = useState<
+    ReadonlyMap<string, string>
+  >(new Map());
+  const record_image_domain_offer = useCallback(
+    (domain: string | null, message_id: string) => {
+      set_offered_image_domains((prev) => {
+        if ((prev.get(message_id) ?? null) === domain) return prev;
+
+        const next = new Map(prev);
+
+        if (domain) next.set(message_id, domain);
+        else next.delete(message_id);
+
+        return next;
+      });
+    },
+    [],
   );
 
   const handle_load_external_content = useCallback(
@@ -1330,6 +1356,8 @@ export function use_mobile_mail_detail() {
     set_view_source_message,
     pending_external_content_report,
     record_external_content_report,
+    offered_image_domains,
+    record_image_domain_offer,
     remote_content_grants,
     lockdown_active,
     show_toolbar_customizer,
@@ -1371,6 +1399,7 @@ export function use_mobile_mail_detail() {
     handle_view_source,
     menu_plain_view,
     handle_toggle_plain_view,
+    handle_translate,
     handle_report_phishing,
     handle_menu_archive,
     handle_menu_trash,

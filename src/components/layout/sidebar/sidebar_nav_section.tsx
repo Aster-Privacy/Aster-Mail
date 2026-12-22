@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { SidebarCountKind } from "@/components/common/sidebar_count";
 import type { DragEvent, ElementType, ReactNode, RefObject } from "react";
 
 import { Fragment, memo, useEffect, useRef, useState } from "react";
@@ -33,10 +34,8 @@ import {
   TrashIcon,
   UsersIcon,
   EnvelopeOpenIcon,
-} from "@heroicons/react/24/outline";
-import {
-  SidebarNavRow,
-} from "@aster/ui";
+} from "@/components/icons/theme_icons";
+import { SidebarNavRow } from "@aster/ui";
 import { SidebarExpandRow } from "@/components/layout/sidebar/sidebar_section_controls";
 
 import { AllMailIcon } from "@/components/common/icons";
@@ -60,6 +59,7 @@ import {
   is_system_drop_target,
   system_drop_verdict,
 } from "@/lib/system_drop_targets";
+import { nav_icon } from "@/lib/nav_icon_pairs";
 
 const DROP_OVER_CLASS =
   "[&_.sidebar-nav-btn]:!bg-brand/10 [&_.sidebar-nav-btn]:ring-2 [&_.sidebar-nav-btn]:ring-brand/60 forced-colors:[&_.sidebar-nav-btn]:outline-2 forced-colors:[&_.sidebar-nav-btn]:outline-solid forced-colors:[&_.sidebar-nav-btn]:outline-[Highlight]";
@@ -112,6 +112,7 @@ interface NavItem {
   path: string;
   button_ref: RefObject<HTMLButtonElement>;
   count?: number;
+  count_kind?: SidebarCountKind;
   hide_count?: boolean;
   on_after_navigate?: () => void;
   after?: ReactNode;
@@ -224,6 +225,7 @@ export const SidebarNavSection = memo(function SidebarNavSection({
       path: "/",
       button_ref: inbox_ref,
       count: stats.unread,
+      count_kind: "unread",
       on_after_navigate: () =>
         window.dispatchEvent(new CustomEvent("astermail:inbox-home")),
       after: inbox_children_slot,
@@ -297,6 +299,7 @@ export const SidebarNavSection = memo(function SidebarNavSection({
       path: "/spam",
       button_ref: spam_ref,
       count: spam_unread ?? stats.spam,
+      count_kind: spam_unread === null ? "total" : "unread",
       hide_count: spam_unread === null,
       empty_action: { folder: "spam", label: t("mail.empty_spam_button") },
     },
@@ -340,14 +343,18 @@ export const SidebarNavSection = memo(function SidebarNavSection({
             <RailUnreadDot count={stats.unread} label={item.label} />
           ) : undefined
         }
-        icon={item.icon}
+        icon={nav_icon(item.icon, selected)}
         is_collapsed={is_collapsed}
         label={item.label}
         on_click={go_to_item}
         selected={selected}
         trailing={
           item.count !== undefined && !item.hide_count && !stats_loading ? (
-            <CountBadge count={item.count} is_active={selected} />
+            <CountBadge
+              count={item.count}
+              is_active={selected}
+              kind={item.count_kind ?? "total"}
+            />
           ) : undefined
         }
       />
@@ -357,7 +364,11 @@ export const SidebarNavSection = memo(function SidebarNavSection({
     return (
       <Fragment key={item.id}>
         <div
-          className={drop_over_id === item.id ? `contents ${DROP_OVER_CLASS}` : "contents"}
+          className={
+            drop_over_id === item.id
+              ? `contents ${DROP_OVER_CLASS}`
+              : "contents"
+          }
           data-drop-target={item.id}
           {...drop_handlers(item.id)}
         >
@@ -394,10 +405,6 @@ export const SidebarNavSection = memo(function SidebarNavSection({
         <>
           {is_collapsed && <div className="mt-3" />}
 
-          {(!section_collapsed || is_collapsed) && (
-            <>{visible_more_items.map(render_item)}</>
-          )}
-
           {!is_collapsed && (
             <div className="contents" {...toggle_drop_handlers}>
               <SidebarExpandRow
@@ -407,6 +414,10 @@ export const SidebarNavSection = memo(function SidebarNavSection({
                 on_toggle={on_toggle_section}
               />
             </div>
+          )}
+
+          {(!section_collapsed || is_collapsed) && (
+            <>{visible_more_items.map(render_item)}</>
           )}
         </>
       )}

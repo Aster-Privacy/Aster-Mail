@@ -21,7 +21,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { LinkIcon } from "@heroicons/react/24/outline";
+import { LinkIcon } from "@heroicons/react/24/solid";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { ErrorBoundary } from "@/components/ui/error_boundary";

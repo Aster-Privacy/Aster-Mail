@@ -21,12 +21,8 @@
 import type { ApiResponse } from "@/services/api/client";
 
 import { useState, useEffect, useCallback } from "react";
-import {
-  KeyIcon,
-  TrashIcon,
-  PlusIcon,
-  PencilIcon,
-} from "@heroicons/react/24/outline";
+import { KeyIcon, TrashIcon, PencilIcon } from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import {
   Island,
   IslandEmpty,
@@ -230,10 +226,7 @@ export function HardwareKeysSection() {
     set_register_step_up(false);
   };
 
-  const handle_remove = async (
-    key_id: string,
-    credentials?: ReauthProof,
-  ) => {
+  const handle_remove = async (key_id: string, credentials?: ReauthProof) => {
     set_removing_key_id(key_id);
     const response = await remove_hardware_key(key_id, credentials);
 
@@ -422,7 +415,7 @@ export function HardwareKeysSection() {
                         <PencilIcon className="w-4 h-4" />
                       </IslandIconButton>
                       <IslandIconButton
-                        className="text-red-500 hover:text-red-500"
+                        className="text-txt-secondary hover:text-txt-primary"
                         disabled={removing_key_id === key.id}
                         label={t("common.delete")}
                         size="sm"

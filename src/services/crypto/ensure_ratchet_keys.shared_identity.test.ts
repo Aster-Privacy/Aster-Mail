@@ -29,6 +29,9 @@ const h = vi.hoisted(() => ({
   passphrase: null as string | null,
   account_id: "user-A",
   switch_account_on_generate: false,
+  switch_account_on_store: false,
+  generate_gate: null as Promise<void> | null,
+  cleared: [] as Array<string | null>,
   server: null as { encrypted_vault: string; vault_nonce: string } | null,
   uploads: [] as EncryptedVault[],
   written: [] as EncryptedVault[],
@@ -40,6 +43,15 @@ vi.mock("./memory_key_store", () => ({
   get_passphrase_from_memory: () => h.passphrase,
   store_vault_in_memory: async (vault: EncryptedVault) => {
     h.vault = vault;
+
+    if (h.switch_account_on_store) h.account_id = "user-B";
+  },
+}));
+
+vi.mock("./ratchet_state_store", async (original) => ({
+  ...(await original<typeof import("./ratchet_state_store")>()),
+  clear_all_ratchet_states: async (account_id?: string) => {
+    h.cleared.push(account_id ?? null);
   },
 }));
 
@@ -48,6 +60,7 @@ vi.mock("./ratchet_manager", () => ({
     h.generated++;
 
     if (h.switch_account_on_generate) h.account_id = "user-B";
+    if (h.generate_gate) await h.generate_gate;
 
     return {
       identity_jwk: "ik-new",
@@ -74,7 +87,7 @@ vi.mock("./ratchet_prekey_bundle", () => ({
 }));
 
 vi.mock("@/services/crypto/publish_owner", () => ({
-  capture_publish_owner: () => "user-A",
+  capture_publish_owner: () => h.account_id,
   publish_owner_is_current: async () => h.account_id === "user-A",
 }));
 
@@ -121,7 +134,10 @@ vi.mock("../api/client", () => ({
   },
 }));
 
-import { rotate_shared_ratchet_identity } from "./ensure_ratchet_keys";
+import {
+  ensure_ratchet_keys,
+  rotate_shared_ratchet_identity,
+} from "./ensure_ratchet_keys";
 
 const PASSWORD = "account-password";
 
@@ -148,6 +164,9 @@ beforeEach(async () => {
   h.passphrase = PASSWORD;
   h.account_id = "user-A";
   h.switch_account_on_generate = false;
+  h.switch_account_on_store = false;
+  h.generate_gate = null;
+  h.cleared = [];
   h.uploads = [];
   h.written = [];
   h.generated = 0;
@@ -199,5 +218,93 @@ describe("rotate_shared_ratchet_identity", () => {
 
     expect(h.generated).toBe(0);
     expect(h.uploads).toHaveLength(0);
+  });
+});
+
+async function open_second_account(): Promise<void> {
+  const vault = { ...shared_vault(), identity_key: "identity-B" };
+  const sealed = await encrypt_vault(vault, PASSWORD);
+
+  localStorage.setItem(
+    "astermail_encrypted_vault_user-B",
+    sealed.encrypted_vault,
+  );
+  localStorage.setItem("astermail_vault_nonce_user-B", sealed.vault_nonce);
+  h.server = sealed;
+  h.vault = vault;
+  h.account_id = "user-B";
+}
+
+function hold_generation(): () => void {
+  let release = () => {};
+
+  h.generate_gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+
+  return () => {
+    h.generate_gate = null;
+    release();
+  };
+}
+
+describe("key setup across accounts", () => {
+  it("shares one run between callers of the same account", async () => {
+    const results = await Promise.all([
+      ensure_ratchet_keys(),
+      ensure_ratchet_keys(),
+    ]);
+
+    expect(results).toEqual([true, true]);
+    expect(h.generated).toBe(1);
+  });
+
+  it("runs its own check for an account opened during another one's run", async () => {
+    const release = hold_generation();
+    const first = ensure_ratchet_keys();
+
+    await vi.waitFor(() => expect(h.generated).toBe(1));
+    await open_second_account();
+
+    const second = ensure_ratchet_keys();
+
+    release();
+
+    await expect(first).resolves.toBe(false);
+    await expect(second).resolves.toBe(true);
+    expect(h.uploads.map((vault) => vault.identity_key)).toEqual([
+      "identity-B",
+    ]);
+  });
+
+  it("does not rotate the keys of an account opened while it waited", async () => {
+    const release = hold_generation();
+    const first = ensure_ratchet_keys();
+
+    await vi.waitFor(() => expect(h.generated).toBe(1));
+
+    const rotation = rotate_shared_ratchet_identity();
+
+    await open_second_account();
+    release();
+
+    await expect(first).resolves.toBe(false);
+    await expect(rotation).resolves.toBe(false);
+    expect(h.generated).toBe(1);
+    expect(h.uploads).toHaveLength(0);
+  });
+
+  it("clears the conversation state of the open account after new keys", async () => {
+    await expect(rotate_shared_ratchet_identity()).resolves.toBe(true);
+
+    expect(h.cleared).toEqual([null]);
+  });
+
+  it("clears only its own conversation state when the account changes after the save", async () => {
+    h.switch_account_on_store = true;
+
+    await rotate_shared_ratchet_identity();
+
+    expect(h.cleared).toEqual(["user-A"]);
   });
 });

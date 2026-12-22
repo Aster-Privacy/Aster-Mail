@@ -22,7 +22,8 @@ import type {} from "@/services/api/aliases";
 import type {} from "@/lib/i18n/types";
 
 import { useCallback, useEffect, useState } from "react";
-import { TrashIcon, PlusIcon, NoSymbolIcon } from "@heroicons/react/24/outline";
+import { TrashIcon, NoSymbolIcon } from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import {
   Badge,
   Button,
@@ -214,7 +215,7 @@ export function ContactsPanel({
         <Button
           disabled={busy || !email.trim()}
           size="lg"
-          variant="primary"
+          variant="depth"
           onClick={handle_add}
         >
           <PlusIcon className="w-4 h-4" />

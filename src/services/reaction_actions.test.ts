@@ -38,12 +38,18 @@ const h = vi.hoisted(() => ({
   routed_aliases: {} as Record<string, string>,
   routed_ghosts: {} as Record<string, string>,
   populated: true,
+  live: "account-a",
   after_load: null as null | (() => void),
   ensure: vi.fn(),
   react_response: { data: { success: true, own_reaction_mail_item_id: "own_1" } } as Record<
     string,
     unknown
   >,
+}));
+
+vi.mock("./compose_owner", async (original) => ({
+  ...(await original<typeof import("./compose_owner")>()),
+  live_account_id: () => h.live,
 }));
 
 vi.mock("./current_identity", () => ({
@@ -139,6 +145,7 @@ describe("send_reaction", () => {
     h.encrypt_calls = [];
     h.encrypt_impl = null;
     h.react_calls = [];
+    h.live = "account-a";
     h.identities = {};
     h.routed_aliases = {};
     h.routed_ghosts = {};
@@ -165,7 +172,7 @@ describe("send_reaction", () => {
 
     const result = await send_reaction(build_message(), "👍");
 
-    expect(prompt).toHaveBeenCalledWith(["friend@astermail.org"], []);
+    expect(prompt).toHaveBeenCalledWith(["friend@astermail.org"], [], []);
     expect(h.encrypt_calls[0][3]).toMatchObject({
       recipients: ["friend@astermail.org"],
     });
@@ -224,6 +231,22 @@ describe("send_reaction", () => {
 
     expect(result.success).toBe(false);
     expect(result.error).toBe("specific reason");
+    expect(h.react_calls).toHaveLength(0);
+  });
+
+  it("sends nothing when the account changes while it is sealed", async () => {
+    h.encrypt_impl = async () => {
+      h.live = "account-b";
+
+      return { encrypted_body: "sealed", is_encrypted: true };
+    };
+
+    const result = await send_reaction(build_message(), "👍");
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe(
+      get_active_translations().errors.failed_send_reaction,
+    );
     expect(h.react_calls).toHaveLength(0);
   });
 

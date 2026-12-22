@@ -48,6 +48,7 @@ vi.mock("@/services/send_private_bcc", () => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_owner_id: () => "acct-1",
   get_derived_encryption_key: () => new Uint8Array(32).fill(7),
   get_vault_from_memory: () => h.memory,
 }));
@@ -94,7 +95,7 @@ import {
   check_and_pin_identity,
   check_owner_key_pin,
   flag_recipient_untrusted,
-  get_recipient_pin_health,
+  read_recipient_pins,
   lookup_identity_pin_record,
   lookup_owner_key_pin,
   owner_key_fingerprint,
@@ -606,7 +607,7 @@ describe("own bundle handling for an own address", () => {
     );
     forget_stored_names();
 
-    expect(await get_recipient_pin_health(ME)).toBe("conflict");
+    expect((await read_recipient_pins(ME)).health).toBe("conflict");
     expect(await lookup_owner_key_pin(ME)).toEqual({
       fingerprint: await owner_key_fingerprint(own.publicKey),
       conflict: false,

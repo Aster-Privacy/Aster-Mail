@@ -69,7 +69,7 @@ export function use_contacts_modal({
   const [is_submitting, set_is_submitting] = useState(false);
   const [is_loading, set_is_loading] = useState(true);
   const [error, set_error] = useState<string | null>(null);
-  const [copied_field, set_copied_field] = useState<string | null>(null);
+  const [copied_field] = useState<string | null>(null);
   const [selected_ids, set_selected_ids] = useState<Set<string>>(new Set());
   const [is_bulk_deleting, set_is_bulk_deleting] = useState(false);
   const [sort_by, set_sort_by] = useState<
@@ -391,20 +391,17 @@ export function use_contacts_modal({
     [on_compose_to, on_close],
   );
 
-  const handle_copy = useCallback(async (text: string, field: string) => {
-    try {
-      await copy_text_or_throw(text);
-      set_copied_field(field);
-      if (copy_timeout_ref.current) {
-        clearTimeout(copy_timeout_ref.current);
+  const handle_copy = useCallback(
+    async (text: string) => {
+      try {
+        await copy_text_or_throw(text);
+        show_toast(t("common.copied"), "success");
+      } catch {
+        show_toast(t("common.failed_to_copy"), "error");
       }
-      copy_timeout_ref.current = setTimeout(() => {
-        set_copied_field(null);
-      }, 2000);
-    } catch {
-      show_toast(t("common.failed_to_copy"), "error");
-    }
-  }, []);
+    },
+    [t],
+  );
 
   const shift_ref = use_shift_key_ref();
   const last_selected_id_ref = useRef<string | null>(null);
@@ -620,24 +617,18 @@ export function use_contacts_modal({
     if (emails.length > 0) {
       copy_text_or_throw(emails.join(", "))
         .then(() => {
-          set_copied_field("bulk-emails");
-          if (copy_timeout_ref.current) {
-            clearTimeout(copy_timeout_ref.current);
-          }
-          copy_timeout_ref.current = setTimeout(() => {
-            set_copied_field(null);
-          }, 2000);
+          show_toast(t("common.copied"), "success");
         })
         .catch(() => show_toast(t("common.failed_to_copy"), "error"));
     }
-  }, [contacts, selected_ids]);
+  }, [contacts, selected_ids, t]);
 
   const selected_all_favorited = useMemo(() => {
     if (selected_ids.size === 0) return false;
     const selected_contacts = contacts.filter((c) => selected_ids.has(c.id));
 
     return selected_contacts.every((c) => c.is_favorite);
-  }, [contacts, selected_ids]);
+  }, [contacts, selected_ids, t]);
 
   const filter_label = useMemo(() => {
     switch (filter_by) {

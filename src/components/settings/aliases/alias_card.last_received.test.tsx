@@ -108,3 +108,30 @@ describe("alias last received", () => {
     expect(label()).toBe("No mail received yet");
   });
 });
+
+describe("alias removed for safety", () => {
+  it("explains the removal and offers no controls", () => {
+    render({ ...make_alias(), is_enabled: false, removed_for_safety: true });
+
+    expect(container.textContent).toContain("shop@astermail.org");
+    expect(container.textContent).toContain("Removed for safety");
+    expect(container.textContent).toContain(
+      "This alias was removed because it looked like it could be used to impersonate someone else.",
+    );
+    expect(container.querySelectorAll("input, [role='switch']")).toHaveLength(
+      0,
+    );
+    expect(
+      container.querySelector("[aria-label*='elete'], [title*='elete']"),
+    ).toBeNull();
+  });
+
+  it("keeps the controls on every other alias", () => {
+    render(make_alias());
+
+    expect(container.textContent).not.toContain("Removed for safety");
+    expect(
+      container.querySelectorAll("input, [role='switch']").length,
+    ).toBeGreaterThan(0);
+  });
+});

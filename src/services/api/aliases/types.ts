@@ -47,6 +47,7 @@ export interface EmailAlias {
   last_received_at?: string | null;
   sidebar_order?: number | null;
   sidebar_hidden?: boolean;
+  removed_for_safety?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -76,6 +77,7 @@ export interface DecryptedEmailAlias {
   last_received_at?: string | null;
   sidebar_order?: number | null;
   sidebar_hidden?: boolean;
+  removed_for_safety?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -102,6 +104,7 @@ export interface CreateAliasRequest {
   encrypted_websites?: string;
   websites_nonce?: string;
   captcha_token?: string;
+  local_part?: string;
 }
 
 export interface CreateAliasResponse {
@@ -130,6 +133,7 @@ export interface AliasLimitResponse {
   current_count: number;
   max_aliases: number;
   can_create: boolean;
+  offered_domains?: string[];
 }
 
 export interface CheckAvailabilityResponse {
@@ -174,6 +178,7 @@ export interface AliasCountsResponse {
   count: number;
   max: number;
   can_create: boolean;
+  offered_domains?: string[];
 }
 
 export interface AliasUnreadCount {
@@ -265,6 +270,7 @@ export interface BulkCreateAliasItem {
   encrypted_websites?: string;
   websites_nonce?: string;
   is_enabled?: boolean;
+  local_part?: string;
 }
 
 export interface BulkCreateAliasResponse {

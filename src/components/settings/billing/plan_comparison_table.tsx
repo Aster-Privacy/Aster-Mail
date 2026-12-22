@@ -24,8 +24,8 @@ import type { ComponentType, SVGProps } from "react";
 
 import { useMemo } from "react";
 import {
+  CheckCircleIcon,
   AtSymbolIcon,
-  EnvelopeIcon,
   LifebuoyIcon,
   LockClosedIcon,
   NewspaperIcon,
@@ -33,10 +33,10 @@ import {
   Squares2X2Icon,
   UserGroupIcon,
   XCircleIcon,
-} from "@heroicons/react/24/outline";
-import { CheckCircleIcon } from "@heroicons/react/24/solid";
+} from "@heroicons/react/24/solid";
 import { IslandRow, IslandSection, IslandSections } from "@aster/ui";
 
+import { AsterMarkIcon } from "@/components/common/aster_mark_icon";
 import { InfoPopover } from "@/components/ui/info_popover";
 import { use_i18n } from "@/lib/i18n/context";
 
@@ -789,15 +789,15 @@ export function get_plan_comparison_rows(
   ];
 }
 
-type ColumnKey = "free" | "star" | "nova" | "supernova";
+export type ColumnKey = "free" | "star" | "nova" | "supernova";
 
 const COLUMNS: ColumnKey[] = ["free", "star", "nova", "supernova"];
 
 type HeroIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
-const CATEGORY_ICONS: [TranslationKey, HeroIcon][] = [
+export const CATEGORY_ICONS: [TranslationKey, HeroIcon][] = [
   ["settings.plan_cat_general", Squares2X2Icon],
-  ["settings.plan_cat_mail", EnvelopeIcon],
+  ["settings.plan_cat_mail", AsterMarkIcon],
   ["settings.plan_cat_advanced_aliases", AtSymbolIcon],
   ["settings.plan_cat_contacts", UserGroupIcon],
   ["settings.plan_cat_security", ShieldCheckIcon],
@@ -817,7 +817,7 @@ const ROW_CLASS =
 const VALUES_CLASS =
   "grid w-full grid-cols-4 items-center gap-x-1.5 @max-md:-mx-2 @max-md:w-[calc(100%+1rem)] @max-md:gap-x-1";
 
-function group_rows(rows: ComparisonRow[]): ComparisonGroup[] {
+export function group_rows(rows: ComparisonRow[]): ComparisonGroup[] {
   return rows.reduce<ComparisonGroup[]>((groups, row) => {
     const last = groups[groups.length - 1];
 
@@ -878,7 +878,7 @@ function ComparisonCell({
   );
 }
 
-function FeatureLabel({ label, tip }: { label: string; tip?: string }) {
+export function FeatureLabel({ label, tip }: { label: string; tip?: string }) {
   if (!tip) {
     return <>{label}</>;
   }

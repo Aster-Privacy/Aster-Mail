@@ -27,7 +27,7 @@ import {
   ClockIcon,
   StarIcon,
   FolderArrowDownIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { MarkReadIcon } from "@/components/email/read_state_icons";
 import { ReportSpamIcon } from "@/components/email/spam_action_icons";

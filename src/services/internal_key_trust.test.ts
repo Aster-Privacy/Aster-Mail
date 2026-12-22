@@ -25,6 +25,7 @@ const h = vi.hoisted(() => ({
     missing: string[];
     downgraded: string[];
     untrusted: string[];
+    unverified: string[];
     unreadable: string[];
   }>,
   check_calls: 0,
@@ -65,7 +66,6 @@ function shown_keys(email: string) {
 }
 
 vi.mock("@/services/crypto/recipient_identity_check", () => ({
-  base64_to_hex: (value: string) => value,
   describe_recipient_identity_change: vi.fn(async (email: string) => {
     if (h.fail_describe) throw new Error("lookup failed");
 
@@ -124,6 +124,7 @@ function coverage(
     missing: [],
     downgraded: [],
     untrusted: [],
+    unverified: [],
     unreadable: [],
     ...partial,
   };
@@ -204,13 +205,32 @@ describe("ensure_post_quantum_consent", () => {
     expect(h.prompts[0]).toEqual([expect.objectContaining({ own: true })]);
   });
 
+  it("does not call a dotted address on another domain the sender's own", async () => {
+    h.coverage = [
+      coverage({ untrusted: ["j.doe@custom.example"] }),
+      coverage(),
+    ];
+
+    await ensure_post_quantum_consent(
+      ["bob@astermail.org"],
+      "jdoe@custom.example",
+    );
+
+    expect(h.prompts[0]).toEqual([
+      expect.not.objectContaining({ own: true }),
+    ]);
+  });
+
   it("stops quietly when the user cancels", async () => {
     h.answer = false;
     h.coverage = [coverage({ untrusted: ["bob@astermail.org"] })];
 
     await expect(
       ensure_post_quantum_consent(["bob@astermail.org"], "me@astermail.org"),
-    ).resolves.toEqual({ proceed: false, post_quantum_grant: undefined });
+    ).resolves.toEqual({
+      proceed: false,
+      declined_block: "errors.recipient_key_untrusted",
+    });
     expect(h.trusted).toEqual([]);
   });
 

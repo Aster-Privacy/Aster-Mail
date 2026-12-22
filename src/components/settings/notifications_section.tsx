@@ -23,9 +23,9 @@ import {
   BellIcon,
   BellAlertIcon,
   BellSlashIcon,
-  InformationCircleIcon,
   MoonIcon,
-} from "@heroicons/react/24/outline";
+  InformationCircleIcon,
+} from "@heroicons/react/24/solid";
 import {
   Button,
   IslandRow,
@@ -887,6 +887,7 @@ export function NotificationsSection() {
         <UpgradeGate
           description={t("settings.quiet_hours_locked")}
           feature_name={t("settings.quiet_hours")}
+          icon={MoonIcon}
           is_locked={!plan_load_failed && is_feature_locked("has_quiet_hours")}
           min_plan="Star"
         >

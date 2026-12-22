@@ -41,6 +41,7 @@ import { AppLock } from "@/components/mobile/app_lock";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MobileDrawer } from "@/components/mobile/mobile_drawer";
 import { MobileFab } from "@/components/mobile/mobile_fab";
+import { RefreshLoadingNotice } from "@/components/common/refresh_loading_notice";
 import { SimpleToast } from "@/components/toast/simple_toast";
 import { KeyTrustChangePrompt } from "@/components/compose/key_trust_change_prompt";
 import { KeptContactKeysPrompt } from "@/components/common/kept_contact_keys_prompt";
@@ -73,7 +74,9 @@ import { MobileBillingReturnHandler } from "@/pages/mobile/mobile_billing_return
 import { MobileDomainOrderReturn } from "@/pages/mobile/mobile_domain_order_return";
 import { UnsubscribeConfirmationModal } from "@/components/modals/unsubscribe_confirmation_modal";
 import { BlockSenderDialogHost } from "@/components/modals/block_sender_dialog_host";
+import { CreateTagModalHost } from "@/components/tags/create_tag_modal_host";
 import { PendingDeletionDialog } from "@/components/common/pending_deletion_dialog";
+import { SendingLimitedHost } from "@/components/common/sending_limited_host";
 import {
   SuspendedPage,
   SuspensionStatusWatcher,
@@ -91,6 +94,7 @@ import { abandon_restored_compose } from "@/hooks/restored_compose_tickets";
 import { use_mobile_undo_restore } from "@/hooks/use_mobile_undo_restore";
 import { selected_alias_from_location } from "@/components/compose/selected_alias";
 import { PUBLIC_CANCEL_ENABLED } from "@/pages/public_cancel/enabled";
+import { marketing_url } from "@/lib/site_hosts";
 
 const MobileInbox = lazy_with_retry(
   () => import("@/pages/mobile/mobile_inbox"),
@@ -147,9 +151,7 @@ const ForgotPasswordPage = lazy_with_retry(
 const GuardVetoPage = lazy_with_retry(
   () => import("@/pages/guard/guard_veto_page"),
 );
-const PublicCancelPage = lazy_with_retry(
-  () => import("@/pages/public_cancel"),
-);
+const PublicCancelPage = lazy_with_retry(() => import("@/pages/public_cancel"));
 const PublicCancelConfirmPage = lazy_with_retry(
   () => import("@/pages/public_cancel/confirm_page"),
 );
@@ -900,13 +902,11 @@ function MobileApp() {
                 path="/link-device"
               />
               <Route
-                element={<ExternalRedirect url="https://astermail.org/terms" />}
+                element={<ExternalRedirect url={marketing_url("/terms")} />}
                 path="/terms"
               />
               <Route
-                element={
-                  <ExternalRedirect url="https://astermail.org/privacy" />
-                }
+                element={<ExternalRedirect url={marketing_url("/privacy")} />}
                 path="/privacy"
               />
               <Route
@@ -951,13 +951,16 @@ function MobileApp() {
         </AnimatePresence>
         <SuspensionStatusWatcher />
         <PendingDeletionDialog />
+        <SendingLimitedHost />
         <Family2faDialog />
         <SimpleToast position="top" />
+        <RefreshLoadingNotice />
         <ActionToast position="top" />
         <UndoSendContainer is_mobile max_visible={1} position="bottom-center" />
         <UndoSendPreviewModal />
         <UnsubscribeConfirmationModal />
         <BlockSenderDialogHost />
+        <CreateTagModalHost />
         <KeyTrustChangePrompt />
         <SharedGrantPrompt />
         <SessionPasswordPrompt />

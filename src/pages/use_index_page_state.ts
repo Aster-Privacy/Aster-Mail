@@ -43,6 +43,7 @@ import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_auto_advance } from "@/components/email/hooks/use_auto_advance";
 import { use_metadata_migration } from "@/hooks/use_metadata_migration";
+import { KEYBOARD_LABELS_EVENT } from "@/constants/keyboard_shortcuts";
 import { announce_undo_send_consumer } from "@/hooks/use_undo_send";
 import { use_background_subscription_scan } from "@/hooks/use_background_subscription_scan";
 import { use_account_data_conversion } from "@/hooks/use_account_data_conversion";
@@ -129,6 +130,26 @@ export interface ForwardData {
   email_timestamp: string;
   is_external?: boolean;
   original_mail_id?: string;
+}
+
+function mail_history_depth(state: unknown): number {
+  return (state as { mail_depth?: number } | null)?.mail_depth ?? 1;
+}
+
+function next_mail_state(
+  location: { hash: string; state: unknown },
+  id: string,
+) {
+  const base = (location.state as Record<string, unknown> | null) ?? {};
+
+  if (!location.hash.startsWith("#")) return { ...base, mail_depth: 1 };
+
+  const depth = mail_history_depth(location.state);
+
+  return {
+    ...base,
+    mail_depth: location.hash === `#${id}` ? depth : depth + 1,
+  };
 }
 
 export function use_index_page_state() {
@@ -347,13 +368,13 @@ export function use_index_page_state() {
       ?.idx;
 
     if (typeof history_index === "number" && history_index > 0) {
-      navigate(-1);
+      navigate(-Math.min(mail_history_depth(location.state), history_index));
 
       return;
     }
 
     navigate(`${location.pathname}${location.search}`, { replace: true });
-  }, [navigate, location.pathname, location.search]);
+  }, [navigate, location.pathname, location.search, location.state]);
 
   const open_compose = useCallback(
     (initial_to?: string) => {
@@ -610,6 +631,7 @@ export function use_index_page_state() {
       if (!is_mobile) {
         navigate(`${location.pathname}${location.search}#${id}`, {
           replace: true,
+          state: location.state,
         });
       }
     },
@@ -637,7 +659,8 @@ export function use_index_page_state() {
       }
       if (!is_mobile) {
         navigate(`${location.pathname}${location.search}#${id}`, {
-          replace: location.hash.startsWith("#"),
+          replace: location.hash === `#${id}`,
+          state: next_mail_state(location, id),
         });
       }
     },
@@ -695,13 +718,15 @@ export function use_index_page_state() {
         set_split_email_id(null);
         set_popup_email_id(id);
         navigate(`${location.pathname}${location.search}#${id}`, {
-          replace: location.hash.startsWith("#"),
+          replace: location.hash === `#${id}`,
+          state: next_mail_state(location, id),
         });
       } else {
         set_popup_email_id(null);
         set_split_email_id(id);
         navigate(`${location.pathname}${location.search}#${id}`, {
-          replace: location.hash.startsWith("#"),
+          replace: location.hash === `#${id}`,
+          state: next_mail_state(location, id),
         });
       }
     },
@@ -757,11 +782,11 @@ export function use_index_page_state() {
   }, [location.hash, is_mobile, use_popup_mode]);
 
   const close_desktop_email_view = useCallback(() => {
-    skipping_hash_effect.current = true;
     set_popup_email_id(null);
     set_split_email_id(null);
     set_preview_local_email(null);
     if (!is_mobile && location.hash.startsWith("#")) {
+      skipping_hash_effect.current = true;
       close_hash_entry();
     }
   }, [is_mobile, location.hash, close_hash_entry]);
@@ -1794,6 +1819,15 @@ export function use_index_page_state() {
     );
   }, [get_target_email_id]);
 
+  const handle_keyboard_labels = useCallback(() => {
+    const id = get_target_email_id();
+
+    if (!id) return;
+    window.dispatchEvent(
+      new CustomEvent(KEYBOARD_LABELS_EVENT, { detail: { id } }),
+    );
+  }, [get_target_email_id]);
+
   const handle_keyboard_select = useCallback(() => {
     if (!focused_email_id) return;
     window.dispatchEvent(
@@ -1831,6 +1865,7 @@ export function use_index_page_state() {
       on_mark_read: handle_keyboard_mark_read,
       on_mark_unread: handle_keyboard_mark_unread,
       on_snooze: handle_keyboard_snooze,
+      on_labels: handle_keyboard_labels,
       on_select_email: handle_keyboard_select,
       on_go_inbox: () => handle_keyboard_go("/"),
       on_go_starred: () => handle_keyboard_go("/starred"),

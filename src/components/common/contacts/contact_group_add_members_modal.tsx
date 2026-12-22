@@ -32,12 +32,12 @@ import {
   ModalBody,
   ModalFooter,
 } from "@/components/ui/modal";
-import { Input } from "@/components/ui/input";
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
 import {
   contact_display_name,
   group_add_candidates,
 } from "@/components/common/contacts/contact_group_members";
+import { SearchField } from "@/components/ui/search_field";
 
 interface ContactGroupAddMembersModalProps {
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
@@ -125,14 +125,11 @@ export function ContactGroupAddMembersModal({
           </p>
         ) : (
           <div className="space-y-3">
-            <Input
+            <SearchField
               autoFocus
-              aria-label={t("common.search_contacts")}
-              className="aster_input_tonal"
               placeholder={t("common.search_contacts")}
-              size="md"
               value={query}
-              onChange={(event) => set_query(event.target.value)}
+              on_value_change={set_query}
             />
             <div
               aria-label={t("common.add_members")}

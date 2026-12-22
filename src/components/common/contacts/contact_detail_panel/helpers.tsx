@@ -222,9 +222,6 @@ export function empty_edit_state(): EditState {
 export const FIELD_CLASS =
   "aster_input aster_input_xl read-only:cursor-default";
 
-export const SELECT_CLASS =
-  "h-11 rounded-[var(--aster-radius-field)] bg-[var(--aster-field-bg)] px-3.5 text-[13px] text-txt-primary outline-none transition-[background-color,box-shadow] hover:bg-[var(--aster-field-hover)] focus-visible:shadow-[inset_0_0_0_2px_var(--accent-color)] disabled:cursor-default appearance-none";
-
 export const EMAIL_TYPE_OPTIONS: EmailEntryType[] = [
   "home",
   "personal",

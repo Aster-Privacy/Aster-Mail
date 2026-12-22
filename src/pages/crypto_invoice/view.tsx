@@ -18,19 +18,20 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BanknotesIcon,
-  CheckCircleIcon,
   ClipboardDocumentIcon,
-  ClockIcon,
-  ExclamationTriangleIcon,
   LockClosedIcon,
   QrCodeIcon,
   WalletIcon,
-} from "@heroicons/react/24/outline";
+  CheckCircleIcon,
+  ClockIcon,
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/solid";
 
 import { measure_clock_skew, write_to_clipboard } from "./clipboard";
 import {
@@ -77,7 +78,6 @@ import { safe_wallet_uri } from "./wallet";
 import { Button } from "@/components/ui/button";
 import { CoinIcon } from "@/components/ui/coin_icon";
 import { RoundedQrCode } from "@/components/ui/rounded_qr_code";
-import { Spinner } from "@/components/ui/spinner";
 import { ConfirmModal } from "@/components/email/inbox/inbox_confirmation_dialog";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
@@ -516,7 +516,7 @@ export function CryptoInvoiceView({ id }: { id?: string }) {
           tone="muted"
         >
           <div className="mt-6">
-            <Button className="w-full" variant="primary" onClick={handle_retry}>
+            <Button className="w-full" variant="depth" onClick={handle_retry}>
               {t("common.retry")}
             </Button>
           </div>
@@ -538,11 +538,7 @@ export function CryptoInvoiceView({ id }: { id?: string }) {
           tone="muted"
         >
           <div className="mt-6">
-            <Button
-              className="w-full"
-              variant="primary"
-              onClick={go_to_billing}
-            >
+            <Button className="w-full" variant="depth" onClick={go_to_billing}>
               {t("settings.crypto_native_view_billing")}
             </Button>
           </div>
@@ -617,7 +613,7 @@ export function CryptoInvoiceView({ id }: { id?: string }) {
               <div className="mt-6 flex flex-col gap-2">
                 <Button
                   className="w-full"
-                  variant="primary"
+                  variant="depth"
                   onClick={() => navigate("/")}
                 >
                   {t("settings.crypto_native_go_to_inbox")}
@@ -641,13 +637,7 @@ export function CryptoInvoiceView({ id }: { id?: string }) {
     if (cancel_requested.current) {
       return (
         <PageShell back_label={back_label} on_back={go_to_billing}>
-          <div className="flex flex-col items-center gap-4">
-            <Spinner
-              className="h-10 w-10 text-[var(--accent-color)]"
-              size="lg"
-            />
-            <p className="text-sm text-txt-secondary">{t("common.loading")}</p>
-          </div>
+          <SectionSpinner />
         </PageShell>
       );
     }
@@ -668,7 +658,7 @@ export function CryptoInvoiceView({ id }: { id?: string }) {
           <div className="mt-5 flex flex-col gap-2">
             <Button
               className="w-full"
-              variant="primary"
+              variant="depth"
               onClick={start_new_payment}
             >
               {t("settings.crypto_native_start_new_payment")}
@@ -703,7 +693,7 @@ export function CryptoInvoiceView({ id }: { id?: string }) {
           <div className="mt-5 flex flex-col gap-2">
             <Button
               className="w-full"
-              variant="primary"
+              variant="depth"
               onClick={start_new_payment}
             >
               {t("settings.crypto_native_start_new_payment")}

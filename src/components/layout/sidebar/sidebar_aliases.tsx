@@ -27,12 +27,13 @@ import {
   SidebarEmptyText,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
+  SidebarSectionToggle,
   SidebarTagRow,
+  Tooltip,
 } from "@aster/ui";
-import {
-  SidebarExpandRow,
-  SidebarSectionHeading,
-} from "@/components/layout/sidebar/sidebar_section_controls";
+import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
+
+import { SidebarExpandRow } from "@/components/layout/sidebar/sidebar_section_controls";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
@@ -40,6 +41,7 @@ import {
   use_retry_on_recovery,
 } from "@/hooks/use_load_recovery";
 import { CountBadge } from "@/components/common/count_badge";
+import { ExplainTip } from "@/components/ui/explain_tip";
 import { NavSectionSkeleton } from "@/components/common/nav_section_skeleton";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { RailUnreadDot } from "@/components/common/rail_unread_dot";
@@ -106,6 +108,7 @@ export const SidebarAliases = memo(function SidebarAliases({
   use_retry_on_recovery(show_failure, on_retry);
 
   const max_visible = is_collapsed ? 3 : 5;
+  const removed_explanation = t("errors.alias_removed_for_safety_body");
   const has_more = aliases.length > max_visible;
   const visible_aliases = aliases_expanded
     ? aliases
@@ -135,7 +138,7 @@ export const SidebarAliases = memo(function SidebarAliases({
 
   return (
     <>
-      <SidebarSectionHeading
+      <SidebarSectionToggle
         is_collapsed={is_collapsed}
         label={t("common.aliases")}
         on_toggle={on_toggle_section ?? (() => {})}
@@ -170,6 +173,49 @@ export const SidebarAliases = memo(function SidebarAliases({
               : 0;
             const selected = effective_selected === alias_item_id;
             const orderable = is_sidebar_orderable(alias);
+            const is_removed = alias.removed_for_safety === true;
+
+            const row = (
+              <SidebarTagRow
+                button_ref={(el: HTMLButtonElement | null) => {
+                  alias_refs.current[alias.full_address] = el;
+                }}
+                collapsed_slot={
+                  <RailUnreadDot
+                    count={unread_count}
+                    label={alias.full_address}
+                  />
+                }
+                icon_slot={
+                  <AliasNavIcon
+                    picture_size={is_collapsed ? 24 : 20}
+                    profile_picture={alias.profile_picture}
+                    size={is_collapsed ? 20 : 16}
+                  />
+                }
+                is_collapsed={is_collapsed}
+                label={
+                  is_removed && is_collapsed
+                    ? `${alias.full_address}: ${removed_explanation}`
+                    : alias.full_address
+                }
+                on_click={() => open_alias(alias)}
+                rail_tip={is_collapsed || !is_removed}
+                selected={selected}
+                trailing={
+                  <>
+                    {is_removed && (
+                      <ShieldExclamationIcon
+                        aria-label={t("errors.alias_removed_for_safety")}
+                        className="h-4 w-4 flex-shrink-0 text-[var(--color-warning)]"
+                        role="img"
+                      />
+                    )}
+                    <CountBadge count={unread_count} is_active={selected} />
+                  </>
+                }
+              />
+            );
 
             return (
               <AliasContextMenu
@@ -194,32 +240,29 @@ export const SidebarAliases = memo(function SidebarAliases({
                     : undefined
                 }
               >
-                <SidebarTagRow
-                  rail_tip
-                  button_ref={(el: HTMLButtonElement | null) => {
-                    alias_refs.current[alias.full_address] = el;
-                  }}
-                  collapsed_slot={
-                    <RailUnreadDot
-                      count={unread_count}
-                      label={alias.full_address}
-                    />
-                  }
-                  icon_slot={
-                    <AliasNavIcon
-                      picture_size={is_collapsed ? 24 : 20}
-                      profile_picture={alias.profile_picture}
-                      size={is_collapsed ? 20 : 16}
-                    />
-                  }
-                  is_collapsed={is_collapsed}
-                  label={alias.full_address}
-                  on_click={() => open_alias(alias)}
-                  selected={selected}
-                  trailing={
-                    <CountBadge count={unread_count} is_active={selected} />
-                  }
-                />
+                {is_collapsed ? (
+                  row
+                ) : is_removed ? (
+                  <div>
+                    <ExplainTip
+                      delay={500}
+                      position="right"
+                      tip={removed_explanation}
+                    >
+                      {row}
+                    </ExplainTip>
+                  </div>
+                ) : (
+                  <div>
+                    <Tooltip
+                      delay={500}
+                      position="right"
+                      tip={alias.full_address}
+                    >
+                      {row}
+                    </Tooltip>
+                  </div>
+                )}
               </AliasContextMenu>
             );
           })}

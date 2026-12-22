@@ -35,6 +35,7 @@ const h = vi.hoisted(() => ({
   signed_pq_seen: false,
   pq_seen: false,
   identity_down: false,
+  identity_error: false,
   x3dh_seen: 0,
 }));
 
@@ -90,6 +91,8 @@ vi.mock("./ratchet_prekey_bundle", () => ({
       throw new RatchetLookupUnavailableError();
     }
 
+    if (h.identity_error) throw new Error("unreadable identity");
+
     return h.identity;
   }),
 }));
@@ -129,6 +132,7 @@ describe("recipient_post_quantum_status", () => {
     h.signed_pq_seen = false;
     h.pq_seen = false;
     h.identity_down = false;
+    h.identity_error = false;
     h.x3dh_seen = 0;
   });
 
@@ -190,12 +194,12 @@ describe("recipient_post_quantum_status", () => {
     ).resolves.toBe("supported");
   });
 
-  it("reports unsupported, not downgraded, for a verified v1 bundle that carries an uncovered post-quantum key", async () => {
+  it("reports unverified, not downgraded, for a verified v1 bundle that carries an uncovered post-quantum key", async () => {
     h.verification = { verdict: "verified", format: "v1", strict: false };
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
-    ).resolves.toBe("unsupported");
+    ).resolves.toBe("unverified");
   });
 
   it("reports downgraded for a v1 bundle from a peer that previously signed its post-quantum key", async () => {
@@ -239,20 +243,20 @@ describe("recipient_post_quantum_status", () => {
     ).resolves.toBe("supported");
   });
 
-  it("reports unsupported for a v1 bundle with an unknown signer", async () => {
+  it("reports unverified for a v1 bundle with an unknown signer", async () => {
     h.verification = { verdict: "unknown", format: "v1", strict: false };
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
-    ).resolves.toBe("unsupported");
+    ).resolves.toBe("unverified");
   });
 
-  it("reports unsupported for a legacy hash-bound bundle that carries post-quantum keys", async () => {
+  it("reports unverified for a legacy hash-bound bundle that carries post-quantum keys", async () => {
     h.verification = { verdict: "legacy", format: "hash", strict: false };
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
-    ).resolves.toBe("unsupported");
+    ).resolves.toBe("unverified");
   });
 
   it("reports unsupported for a legacy bundle whose only post-quantum key is a server-supplied one-time prekey", async () => {
@@ -310,13 +314,13 @@ describe("recipient_post_quantum_status", () => {
     ).resolves.toBe("untrusted");
   });
 
-  it("reports unsupported, never supported, for a tampered bundle the user accepted", async () => {
+  it("reports unverified, never supported, for a tampered bundle the user accepted", async () => {
     h.verification = { verdict: "tampered", format: "v2", strict: false };
     h.accepted = true;
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
-    ).resolves.toBe("unsupported");
+    ).resolves.toBe("unverified");
   });
 
   it("reports untrusted for an accepted bundle once the owner key changes", async () => {
@@ -351,7 +355,7 @@ describe("recipient_post_quantum_status", () => {
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
-    ).resolves.toBe("unsupported");
+    ).resolves.toBe("unverified");
   });
 
   it("counts an existing session built on the signed post-quantum identity key", async () => {
@@ -370,7 +374,7 @@ describe("recipient_post_quantum_status", () => {
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
-    ).resolves.toBe("unsupported");
+    ).resolves.toBe("unverified");
   });
 
   it("does not count a session built on an unsigned one-time prekey", async () => {
@@ -380,7 +384,7 @@ describe("recipient_post_quantum_status", () => {
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
-    ).resolves.toBe("unsupported");
+    ).resolves.toBe("unverified");
   });
 
   it("counts a one-time prekey session that the next send restarts on the signed key", async () => {
@@ -410,7 +414,7 @@ describe("recipient_post_quantum_status", () => {
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
-    ).resolves.toBe("unsupported");
+    ).resolves.toBe("unverified");
     expect(h.flagged).toEqual([]);
   });
 
@@ -421,7 +425,7 @@ describe("recipient_post_quantum_status", () => {
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
-    ).resolves.toBe("unsupported");
+    ).resolves.toBe("unverified");
     expect(h.flagged).toEqual([]);
   });
 
@@ -444,6 +448,45 @@ describe("recipient_post_quantum_status", () => {
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).resolves.toBe("unverified");
+  });
+
+  it.each([
+    ["comes back empty", false],
+    ["cannot be read", true],
+  ])(
+    "reports unverified for an existing session when the identity lookup %s",
+    async (_name, identity_error) => {
+      h.bootstrap = signed_session();
+      h.identity_error = identity_error;
+
+      await expect(
+        recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+      ).resolves.toBe("unverified");
+    },
+  );
+
+  it("reports unsupported for an existing session whose peer advertises no post-quantum key", async () => {
+    h.bootstrap = { recipient_identity_key: "kem" };
+    h.identity = { kem_identity_key: "kem" };
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
     ).resolves.toBe("unsupported");
+  });
+
+  it("does not flag the recipient when the caller only wants the reason", async () => {
+    h.verification = { verdict: "tampered", format: "v2", strict: false };
+
+    await expect(
+      recipient_post_quantum_status(
+        "a@astermail.org",
+        "b@aster.cx",
+        "b",
+        undefined,
+        false,
+      ),
+    ).resolves.toBe("untrusted");
+    expect(h.flagged).toEqual([]);
   });
 });

@@ -20,7 +20,7 @@
 //
 import type { ContactFormData } from "@/types/contacts";
 
-import { GlobeAltIcon } from "@heroicons/react/24/outline";
+import { GlobeAltIcon } from "@heroicons/react/24/solid";
 
 import { ContactFormSection } from "./contact_form_section";
 

@@ -566,6 +566,7 @@ export function use_popup_viewer({
         e2e_sender_bound: !!pe.e2e_sender_bound,
         e2e_details_sealed: !!pe.e2e_details_sealed,
         sent_encryption_scope: pe.sent_encryption_scope,
+        sender_verification: pe.sender_verification,
         send_status: pe.send_status,
         send_error: pe.send_error,
         subject: pe.subject,

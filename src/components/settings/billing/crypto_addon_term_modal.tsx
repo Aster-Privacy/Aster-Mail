@@ -18,10 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
-import { BanknotesIcon } from "@heroicons/react/24/outline";
+import { BanknotesIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { checkout_error_text } from "./checkout_error_text";
@@ -437,7 +438,7 @@ export function crypto_addon_term_modal({
               </Button>
               <Button
                 disabled={is_loading}
-                variant="primary"
+                variant="depth"
                 onClick={advance_to_method}
               >
                 {native_supported
@@ -484,12 +485,7 @@ export function crypto_addon_term_modal({
                 </dl>
               </div>
               {coins_status === "loading" ? (
-                <div className="flex items-center justify-center gap-3 py-8 text-txt-secondary">
-                  <Spinner size="md" />
-                  <span className="text-sm">
-                    {t("settings.crypto_native_loading_coins")}
-                  </span>
-                </div>
+                <SectionSpinner />
               ) : (
                 <div className="space-y-2">
                   {coins_status === "failed" && (

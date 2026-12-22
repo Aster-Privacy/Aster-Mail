@@ -19,17 +19,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
+import { SectionSpinner } from "@/components/ui/section_spinner";
+import { OptionSelect } from "@/components/ui/option_select";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Badge } from "@aster/ui";
+import { CheckIcon } from "@heroicons/react/16/solid";
 import {
-  CheckIcon,
   UserGroupIcon,
   ClipboardDocumentIcon,
   EnvelopeIcon,
   ArrowPathIcon,
   CreditCardIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { SettingsGroup, SettingsHeader } from "./shared";
 import { render_billing_dialogs } from "./billing_dialogs";
@@ -321,19 +323,16 @@ export function BillingSection({
                             ? t("settings.prices_in_usd_note")
                             : t("settings.prices_converted_note")}
                         </p>
-                        <select
-                          className="rounded-lg bg-[var(--mobile-bg-card-hover)] px-2 py-1 text-[12px] text-[var(--text-secondary)] outline-none"
+                        <OptionSelect
+                          aria-label={t("settings.select_currency")}
+                          className="!h-9 !w-auto"
+                          options={SUPPORTED_CURRENCIES.map((c) => ({
+                            value: c.code,
+                            label: c.label,
+                          }))}
                           value={preferred_currency}
-                          onChange={(e) =>
-                            handle_currency_change(e.target.value)
-                          }
-                        >
-                          {SUPPORTED_CURRENCIES.map((c) => (
-                            <option key={c.code} value={c.code}>
-                              {c.label}
-                            </option>
-                          ))}
-                        </select>
+                          on_value_change={handle_currency_change}
+                        />
                       </div>
 
                       {plan_type === "family" && (
@@ -997,13 +996,15 @@ export function BillingSection({
                       )}
                   </>
                 ) : (
-                  <div className="text-center py-4">
-                    <p className="text-sm text-txt-secondary">
-                      {state.referral_load_failed
-                        ? t("common.something_went_wrong_try_again")
-                        : t("settings.referral_loading")}
-                    </p>
-                  </div>
+                  <>
+                    {state.referral_load_failed ? (
+                      <p className="py-4 text-center text-sm text-txt-secondary">
+                        {t("common.something_went_wrong_try_again")}
+                      </p>
+                    ) : (
+                      <SectionSpinner />
+                    )}
+                  </>
                 )}
               </div>
             </SettingsGroup>

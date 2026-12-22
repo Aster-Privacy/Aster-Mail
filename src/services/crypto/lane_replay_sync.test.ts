@@ -129,4 +129,38 @@ describe("lane replay sync", () => {
 
     expect(h.writes).toHaveLength(1);
   });
+
+  it("never writes the records of one account into the vault of another", async () => {
+    vi.useFakeTimers();
+    h.vault = { identity_key: "account-a" };
+    queue_lane_replay(SENDER, { f: 0, e: [{ k: "k1", m: "m1", t: 3 }] });
+    h.vault = { identity_key: "account-b" };
+
+    await vi.advanceTimersByTimeAsync(LANE_REPLAY_FLUSH_DELAY_MS);
+
+    expect(h.writes).toHaveLength(0);
+    expect(pending_lane_replay().size).toBe(0);
+  });
+
+  it("writes only its own records when another account queues next", async () => {
+    h.vault = { identity_key: "account-a" };
+    queue_lane_replay(SENDER, { f: 0, e: [{ k: "k1", m: "m1", t: 3 }] });
+    h.vault = { identity_key: "account-b" };
+    queue_lane_replay(SENDER, { f: 0, e: [{ k: "k2", m: "m2", t: 4 }] });
+
+    expect(await flush_lane_replay()).toBe(true);
+    expect(h.writes).toHaveLength(1);
+    expect(h.writes[0].next.lane_replay).toEqual({
+      [SENDER]: { f: 0, e: [{ k: "k2", m: "m2", t: 4 }] },
+    });
+  });
+
+  it("follows the account through a change of its identity key", async () => {
+    h.vault = { identity_key: "account-a" };
+    queue_lane_replay(SENDER, { f: 0, e: [{ k: "k1", m: "m1", t: 3 }] });
+    h.vault = { identity_key: "account-a2", previous_keys: ["account-a"] };
+
+    expect(await flush_lane_replay()).toBe(true);
+    expect(h.writes).toHaveLength(1);
+  });
 });

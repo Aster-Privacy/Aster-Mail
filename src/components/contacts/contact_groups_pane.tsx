@@ -23,10 +23,10 @@ import type { CSSProperties } from "react";
 
 import {
   PencilIcon,
-  PlusIcon,
   TrashIcon,
   UserGroupIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/20/solid";
 import { PillButton, Spinner, Tooltip } from "@aster/ui";
 
 import { ContactGroupGlyph } from "@/components/common/contacts/contact_group_glyph";

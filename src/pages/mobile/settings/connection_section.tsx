@@ -25,7 +25,7 @@ import type {
 } from "@/services/routing/types";
 
 import { useState, useEffect, useCallback } from "react";
-import { CheckIcon } from "@heroicons/react/24/outline";
+import { CheckIcon } from "@heroicons/react/20/solid";
 
 import { SettingsHeader } from "./shared";
 

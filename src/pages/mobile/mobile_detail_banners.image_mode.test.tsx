@@ -110,4 +110,35 @@ describe("MobileExternalContentBanner image loading modes", () => {
     act(() => settings_button()!.click());
     expect(on_open_settings).toHaveBeenCalledTimes(1);
   });
+
+  it("offers the sender's domain beside the per-message action", () => {
+    const on_trust_image_domain = vi.fn();
+    const render = (on_load?: () => void, report = REPORT) =>
+      act(() => {
+        root.render(
+          <MobileExternalContentBanner
+            image_domain="shop-example.com"
+            on_load={on_load}
+            on_trust_image_domain={on_trust_image_domain}
+            report={report}
+            t={t}
+          />,
+        );
+      });
+    const trust_button = () =>
+      container.querySelector<HTMLButtonElement>(
+        "[data-testid='trust-image-domain']",
+      );
+
+    render();
+    expect(trust_button()).toBe(null);
+    render(vi.fn(), {
+      ...REPORT,
+      blocked_items: REPORT.blocked_items.slice(1),
+    });
+    expect(trust_button()).toBe(null);
+    render(vi.fn());
+    act(() => trust_button()!.click());
+    expect(on_trust_image_domain).toHaveBeenCalledWith("shop-example.com");
+  });
 });

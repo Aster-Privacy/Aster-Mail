@@ -27,14 +27,19 @@ export const nl = {
     safety_number_verified: "Geverifieerd",
     safety_number_status_changed: "Gewijzigd",
     safety_number_changed: "Veiligheidsnummer gewijzigd",
-    safety_number_description: "Om zeker te weten dat alleen {{name}} je versleutelde mail kan lezen, vergelijk je deze cijfers met die op het apparaat van {{name}}, persoonlijk of tijdens een gesprek.",
-    safety_number_changed_description: "De accountsleutel van {{name}} is gewijzigd. Je mail is nog steeds versleuteld. Om zeker te weten dat niemand anders de sleutels van {{name}} heeft, vergelijk je de veiligheidsnummers opnieuw.",
-    safety_number_unavailable: "Het veiligheidsnummer is nu niet beschikbaar. Probeer het later opnieuw.",
+    safety_number_description:
+      "Om zeker te weten dat alleen {{name}} je versleutelde mail kan lezen, vergelijk je deze cijfers met die op het apparaat van {{name}}, persoonlijk of tijdens een gesprek.",
+    safety_number_changed_description:
+      "De accountsleutel van {{name}} is gewijzigd. Je mail is nog steeds versleuteld. Om zeker te weten dat niemand anders de sleutels van {{name}} heeft, vergelijk je de veiligheidsnummers opnieuw.",
+    safety_number_unavailable:
+      "Het veiligheidsnummer is nu niet beschikbaar. Probeer het later opnieuw.",
     safety_number_copy: "Nummer kopiëren",
     safety_number_mark_verified: "Markeren als geverifieerd",
     safety_number_clear: "Verificatie verwijderen",
-    safety_number_save_failed: "De verificatie is niet opgeslagen. Probeer het opnieuw.",
-    safety_number_unbound: "Je kunt dit veiligheidsnummer nog niet verifiëren, omdat de versleutelingssleutels van dit contact niet overeenkomen met zijn account. Stuur een bericht en probeer het daarna opnieuw.",
+    safety_number_save_failed:
+      "De verificatie is niet opgeslagen. Probeer het opnieuw.",
+    safety_number_unbound:
+      "Je kunt dit veiligheidsnummer nog niet verifiëren, omdat de versleutelingssleutels van dit contact niet overeenkomen met zijn account. Stuur een bericht en probeer het daarna opnieuw.",
     couldnt_load: "Laden mislukt.",
     try_again_action: "Opnieuw proberen",
     merge_primary_label: "Primair",
@@ -45,8 +50,6 @@ export const nl = {
     add_new_group: "Nieuwe groep",
     add_to_group: "Aan groep toevoegen",
     added_to_group: "Toegevoegd aan groep",
-    birthdays_upcoming: "{{count}} verjaardagen komen eraan",
-    birthdays_upcoming_one: "{{count}} verjaardag komt eraan",
     bulk_create_hint:
       "Voeg één contact per regel toe. Als je een e-mailadres bij een naam wilt bewaren, zet je het adres tussen punthaken.",
     bulk_create_placeholder: "Ada Lovelace <ada@example.com>",
@@ -84,7 +87,8 @@ export const nl = {
     add_members_title: "Leden toevoegen aan {{name}}",
     add_members_none_left: "Alle contacten zitten al in deze groep.",
     edit_group: "Groep bewerken",
-    group_empty_add_hint: "Kies Leden toevoegen om contacten aan deze groep toe te voegen.",
+    group_empty_add_hint:
+      "Kies Leden toevoegen om contacten aan deze groep toe te voegen.",
     group_members_label: "Leden van {{name}}",
     group_empty_title: "Geen contacten in deze groep",
     group_name: "Groepsnaam",
@@ -118,7 +122,8 @@ export const nl = {
     review: "Bekijken",
     add_to_favorites: "Toevoegen aan favorieten",
     remove_from_favorites: "Verwijderen uit favorieten",
-    duplicates_found_hint: "Voeg ze samen zodat elke persoon één contact heeft.",
+    duplicates_found_hint:
+      "Voeg ze samen zodat elke persoon één contact heeft.",
     search_groups: "Groepen zoeken",
     select_contact: "Contact selecteren",
     share_contact: "Contact delen",
@@ -154,8 +159,10 @@ export const nl = {
     mail_key_upgrade_retry: "Opnieuw proberen",
     mail_key_upgrade_done_title:
       "Een deel van je opgeslagen e-mail is nog vergrendeld",
-    mail_key_upgrade_skipped: "{count} berichten konden nog niet worden bijgewerkt.",
-    mail_key_upgrade_skipped_one: "{count} bericht kon nog niet worden bijgewerkt.",
+    mail_key_upgrade_skipped:
+      "{count} berichten konden nog niet worden bijgewerkt.",
+    mail_key_upgrade_skipped_one:
+      "{count} bericht kon nog niet worden bijgewerkt.",
     mail_key_upgrade_unreadable:
       "Aster Mail heeft je opgeslagen e-mail bijgewerkt, maar kon {count} oudere berichten niet openen met je huidige sleutels. Die berichten blijven ongewijzigd. Herstel je gegevens met een herstelcode, een vorig wachtwoord of een sleutelbestand om ze te ontgrendelen.",
     mail_key_upgrade_unreadable_one:
@@ -258,6 +265,7 @@ export const nl = {
     app_description_mail: "End-to-end versleutelde e-mail",
     app_you_are_here: "Je bent hier",
     app_description_calendar: "End-to-end versleutelde agenda",
+    app_description_domains: "Buy and manage your domains",
     aster_account: "Mijn Aster-account",
     signs_in_as: "Aster-adres: {{email}}",
     workspace_title: "Werkruimte van {{name}} | Aster Mail",
@@ -298,7 +306,8 @@ export const nl = {
       "Dit is het e-mailadres dat wordt gebruikt om je account te herstellen",
     recovery_email_modal_description:
       "Dit e-mailadres wordt gebruikt om je account te herstellen als je de toegang verliest.",
-    recovery_email_readable_notice: "Om verificatie- en wachtwoordherstelberichten naar dit adres te sturen, bewaart Aster Mail een leesbare kopie ervan op de server.",
+    recovery_email_readable_notice:
+      "Om verificatie- en wachtwoordherstelberichten naar dit adres te sturen, bewaart Aster Mail een leesbare kopie ervan op de server.",
     enter_recovery_email: "Voer herstel-e-mailadres in",
     enter_valid_email: "Voer een geldig e-mailadres in",
     failed_to_save:
@@ -335,6 +344,7 @@ export const nl = {
     apply: "Toepassen",
     manage: "Beheren",
     undo: "Ongedaan maken",
+    undo_all: "Alle {count} ongedaan maken",
     send_now: "Nu verzenden",
     create_subfolder: "Submap maken",
     mute_notifications: "Meldingen dempen",
@@ -344,7 +354,8 @@ export const nl = {
     lock: "Vergrendelen",
     folder_password_settings: "Wachtwoordinstellingen",
     lock_all_folders: "Alle beveiligde mappen vergrendelen",
-    lock_all_folders_description: "Vergrendelt alle beveiligde mappen die nu ontgrendeld zijn",
+    lock_all_folders_description:
+      "Vergrendelt alle beveiligde mappen die nu ontgrendeld zijn",
     folder_locked_notice: "Map vergrendeld",
     folders_locked_notice: "Beveiligde mappen vergrendeld",
     change_color: "Kleur wijzigen",
@@ -385,7 +396,8 @@ export const nl = {
     hidden_from_sidebar: "Verborgen in zijbalk",
     alias_hidden_from_sidebar_toast: "Alias verborgen in de zijbalk",
     alias_shown_in_sidebar_toast: "Alias getoond in de zijbalk",
-    aliases_all_hidden_from_sidebar: "Al je aliassen zijn verborgen in de zijbalk.",
+    aliases_all_hidden_from_sidebar:
+      "Al je aliassen zijn verborgen in de zijbalk.",
     labels_sorted_a_to_z: "Labels gesorteerd van A tot Z",
     move_down: "Omlaag",
     sort_a_to_z: "Sorteren van A tot Z",
@@ -644,6 +656,8 @@ export const nl = {
     password_strength_fair: "Redelijk",
     password_strength_strong: "Sterk",
     password_strength_very_secure: "Zeer veilig",
+    password_strength_very_secure_tip:
+      "Your password is long and unique enough to resist guessing.",
     selected: "geselecteerd",
     are_you_sure: "Weet je het zeker?",
     go_back: "Ga terug",
@@ -812,9 +826,32 @@ export const nl = {
     host_name: "Hostnaam",
     dns_required: "Vereist",
     dns_recommended: "Aanbevolen",
+    dns_required_tip:
+      "Your domain needs this record for mail to work. Add it at your DNS provider, then verify.",
+    dns_recommended_tip:
+      "Optional. This record improves delivery and security, but mail works without it.",
+    dns_check_txt_tip:
+      "Proves you own the domain. Aster looks for this record to confirm it.",
+    dns_check_mx_tip:
+      "Sends incoming mail for your domain to Aster. Without it, you can't receive mail.",
+    dns_check_spf_tip:
+      "Lists the servers allowed to send mail for your domain, so it's less likely to land in spam.",
+    dns_check_dkim_tip:
+      "Adds a signature to your outgoing mail so recipients can tell it wasn't altered.",
+    dns_check_dmarc_tip:
+      "Tells recipients what to do with mail that fails SPF or DKIM checks.",
+    dns_status_verified: "Verified",
+    dns_status_warning: "Not set up yet",
+    dns_status_failed: "Record missing",
+    dns_status_verified_note: "Aster found this record and it is correct.",
+    dns_status_warning_note:
+      "Aster hasn't found this record yet. Add it at your DNS provider, then verify.",
+    dns_status_failed_note:
+      "This record worked before, but Aster can't find it now. Add it again at your DNS provider.",
     dns_caveat_mx_replaces_existing:
       "Dit vervangt bestaande MX-records. Verwijder de MX-records van je vorige mailprovider, anders bereikt nieuwe post Aster niet.",
-    dns_caveat_spf_single_record_other_senders: "Je domein mag maar één TXT-record hebben dat met v=spf1 begint. Heb je er al een, voeg dan {{include}} daaraan toe in plaats van een tweede record te maken.",
+    dns_caveat_spf_single_record_other_senders:
+      "Je domein mag maar één TXT-record hebben dat met v=spf1 begint. Heb je er al een, voeg dan {{include}} daaraan toe in plaats van een tweede record te maken.",
     dns_caveat_dmarc_add_after_spf_dkim:
       "Voeg dit als laatste toe, zodra SPF en DKIM geverifieerd zijn. Te vroeg publiceren kan je eigen mail naar spam sturen.",
     dns_caveat_dkim_long_value:
@@ -1054,6 +1091,8 @@ export const nl = {
       "Geplande e-mails kunnen nog geen bijlagen bevatten. Verstuur nu of verwijder de bestanden om te plannen.",
     scheduled_connected_account:
       "Gepland verzenden is niet beschikbaar voor gekoppelde accounts. Verstuur dit bericht nu of kies een Aster-adres.",
+    connected_account_no_protection:
+      "Gekoppelde accounts kunnen geen versleutelde, met een wachtwoord beveiligde of verlopende e-mails verzenden. Als je dit bericht wilt verzenden, kies je een Aster-adres of schakel je deze opties uit.",
     scheduled_no_expiry:
       "Geplande e-mails kunnen nog geen vervaldatum hebben. Verstuur nu of verwijder de vervaldatum om te plannen.",
     scheduled_too_far_ahead:
@@ -1095,7 +1134,8 @@ export const nl = {
     error_copied_to_clipboard: "Fout naar klembord gekopieerd",
     failed_to_update_contact:
       "Je contactwijzigingen zijn niet opgeslagen. Probeer het opnieuw. De eerdere versie is er nog.",
-    failed_to_block_sender: "Deze afzender kon niet worden geblokkeerd. Probeer het opnieuw.",
+    failed_to_block_sender:
+      "Deze afzender kon niet worden geblokkeerd. Probeer het opnieuw.",
     failed_to_rename_folder:
       "Deze map is niet hernoemd. Probeer het opnieuw. De map en de e-mails erin zijn ongewijzigd.",
     failed_to_change_folder_color: "Probeer het opnieuw.",
@@ -1171,8 +1211,7 @@ export const nl = {
       "Je concepten zijn niet geladen. Probeer het opnieuw. Je opgeslagen concepten zijn veilig.",
     failed_to_load_scheduled_emails:
       "Je geplande e-mails zijn niet geladen. Probeer het opnieuw. Ze staan nog steeds gepland voor verzending.",
-    value_too_long:
-      "Deze waarde is te lang. Gebruik een kortere waarde.",
+    value_too_long: "Deze waarde is te lang. Gebruik een kortere waarde.",
     please_enter_valid_domain:
       "Dit is geen geldig domein. Voer een domein in zoals example.com.",
     please_enter_valid_email:
@@ -1183,7 +1222,8 @@ export const nl = {
     forwarding_rule_created: "Doorstuurregel aangemaakt",
     email_sent_via_external: "E-mail verzonden via extern account.",
     encryption_keys_rotated: "Versleutelingssleutels geroteerd",
-    failed_to_retrieve_key: "Je huidige sleutel kon niet van de server worden opgehaald. Probeer het opnieuw.",
+    failed_to_retrieve_key:
+      "Je huidige sleutel kon niet van de server worden opgehaald. Probeer het opnieuw.",
     sending: "Verzenden...",
     in_one_minute: "Over 1 min",
     marketing: "Marketing",
@@ -1191,15 +1231,14 @@ export const nl = {
     folder_label: "Map",
     please_enter_valid_url:
       "Dit is geen geldig webadres. Voer een volledige link in zoals https://example.com.",
-    contact_import_hint: "Een bedrijfsnaam of telefoonnummer is genoeg. Je kunt elk contact voor het importeren controleren.",
+    contact_import_hint:
+      "Een bedrijfsnaam of telefoonnummer is genoeg. Je kunt elk contact voor het importeren controleren.",
     contact_import_auto: "Automatisch",
-    contact_import_skips: "Geen contactgegevens herkend in de volgende vermeldingen: {{records}}. Controleer de velden of voeg een bedrijfsnaam of telefoonnummer toe.",
-    csv_file_empty:
-      "Deze CSV bevat geen rijen. Probeer een ander bestand.",
-    label_name_cannot_be_empty:
-      "Voer een naam in voor dit label.",
-    folder_name_cannot_be_empty:
-      "Voer een naam in voor deze map.",
+    contact_import_skips:
+      "Geen contactgegevens herkend in de volgende vermeldingen: {{records}}. Controleer de velden of voeg een bedrijfsnaam of telefoonnummer toe.",
+    csv_file_empty: "Deze CSV bevat geen rijen. Probeer een ander bestand.",
+    label_name_cannot_be_empty: "Voer een naam in voor dit label.",
+    folder_name_cannot_be_empty: "Voer een naam in voor deze map.",
     please_enter_password: "Voer je wachtwoord in om door te gaan.",
     rotation_failed:
       "De sleutelvernieuwing is niet voltooid. Controleer je wachtwoord en probeer het opnieuw. Je oude sleutels werken nog en je gegevens zijn veilig.",
@@ -1440,13 +1479,16 @@ export const nl = {
     app_locked: "Aster Mail is vergrendeld",
     wrong_pin: "Onjuiste PIN",
     app_lock_locked_out: "Te veel onjuiste pogingen",
-    app_lock_server_unreachable: "Aster Mail kan je pincode nu niet controleren. Controleer je verbinding of ontgrendel met je wachtwoord.",
+    app_lock_server_unreachable:
+      "Aster Mail kan je pincode nu niet controleren. Controleer je verbinding of ontgrendel met je wachtwoord.",
     app_lock_unlock_with_password: "Ontgrendelen met wachtwoord",
     app_lock_use_pin: "Pincode gebruiken",
     app_lock_enter_password: "Voer je wachtwoord in",
     app_lock_wrong_password: "Onjuist wachtwoord. Probeer het opnieuw.",
-    app_lock_try_again_later: "Te veel pogingen. Wacht even en probeer het dan opnieuw.",
-    app_lock_pin_reset: "De app-vergrendeling is op dit apparaat uitgeschakeld. Als je moet inloggen, gebruik dan je wachtwoord en stel daarna een nieuwe pincode in via Instellingen.",
+    app_lock_try_again_later:
+      "Te veel pogingen. Wacht even en probeer het dan opnieuw.",
+    app_lock_pin_reset:
+      "De app-vergrendeling is op dit apparaat uitgeschakeld. Als je moet inloggen, gebruik dan je wachtwoord en stel daarna een nieuwe pincode in via Instellingen.",
     app_lock_attempts_remaining: "Nog {{count}} pogingen",
     app_lock_try_again_in: "Probeer opnieuw over {{s}}s",
     duress_confirm_title: "Weet je het zeker?",
@@ -1522,9 +1564,13 @@ export const nl = {
       "Je account kon niet worden verwijderd. Probeer het zo opnieuw. Als het probleem aanhoudt, neem dan contact op met hello@astermail.org.",
     encrypted_in_transit_stored:
       "Versleuteld tijdens verzending en opgeslagen als versleuteld.",
+    encrypted_in_transit_from_aster:
+      "Dit bericht komt van Aster, dus Aster kende de inhoud bij het verzenden. Het is beschermd tijdens verzending, maar niet end-to-end versleuteld.",
     files_end_to_end_encrypted: "Deze bestanden zijn end-to-end versleuteld.",
     files_protected_in_transit:
       "Deze bestanden waren beveiligd en versleuteld tijdens het transport.",
+    file_unverified_desc:
+      "Aster kan niet bevestigen dat dit bestand ongewijzigd is sinds je het hebt geïmporteerd.",
     files_outside_encrypted_label: "Niet in het versleutelde bericht",
     files_outside_encrypted:
       "Deze bestanden maken geen deel uit van het versleutelde bericht. Open ze alleen als je de afzender vertrouwt.",
@@ -1583,8 +1629,10 @@ export const nl = {
     recover_data_success: "Je oudere gegevens zijn ontgrendeld.",
     recover_data_no_match:
       "Met dat wachtwoord zijn geen gegevens ontgrendeld. Probeer een ander eerder wachtwoord.",
-    recover_data_current_password: "Dat is je huidige wachtwoord. Voer een wachtwoord in dat je gebruikte vóór je laatste wachtwoordwijziging.",
-    recover_data_unrecoverable_note: "Herstel werkt alleen voor gegevens die zijn vergrendeld door een wachtwoordwijziging of -reset. Als je je wachtwoord nooit hebt gewijzigd of gereset, kunnen vergrendelde items niet worden hersteld en kun je de afzender vragen ze opnieuw te sturen.",
+    recover_data_current_password:
+      "Dat is je huidige wachtwoord. Voer een wachtwoord in dat je gebruikte vóór je laatste wachtwoordwijziging.",
+    recover_data_unrecoverable_note:
+      "Herstel werkt alleen voor gegevens die zijn vergrendeld door een wachtwoordwijziging of -reset. Als je je wachtwoord nooit hebt gewijzigd of gereset, kunnen vergrendelde items niet worden hersteld en kun je de afzender vragen ze opnieuw te sturen.",
     recover_data_code_description:
       "Om e-mail van vóór een wachtwoordherstel te ontgrendelen, voer je een van de herstelcodes in die je vóór het herstel hebt opgeslagen.",
     recover_data_code_no_match:
@@ -1616,8 +1664,10 @@ export const nl = {
       "Je laatste betaling is niet gelukt. Werk je betaalmethode binnen {{days}} dagen bij om je abonnement te behouden.",
     payment_past_due_action: "Betaling bijwerken",
     pay_now: "Nu betalen",
-    payment_past_due_pay_message: "Je laatste betaling is niet gelukt. Betaal nu om {{plan}} te houden.",
-    payment_past_due_pay_message_days: "Je laatste betaling is niet gelukt. Betaal binnen {{days}} dagen om {{plan}} te houden.",
+    payment_past_due_pay_message:
+      "Je laatste betaling is niet gelukt. Betaal nu om {{plan}} te houden.",
+    payment_past_due_pay_message_days:
+      "Je laatste betaling is niet gelukt. Betaal binnen {{days}} dagen om {{plan}} te houden.",
     ghost_label: "Ghost",
     ghost_mode_tooltip:
       "Verzonden via Ghost-modus. Je echte adres was verborgen.",
@@ -1633,7 +1683,8 @@ export const nl = {
     blind_carbon_copy: "BCC",
     terms_of_service: "Servicevoorwaarden",
     privacy_policy: "Privacybeleid",
-    invite_encrypted_email: "Nodig vrienden uit om versleutelde e-mail te proberen",
+    invite_encrypted_email:
+      "Nodig vrienden uit om versleutelde e-mail te proberen",
     password_set: "Wachtwoord ingesteld",
     sending_as: "Verzenden als",
     auto_expire_after: "Automatisch verlopen na",
@@ -1849,6 +1900,8 @@ export const nl = {
     confirm_delete_label: "Weet je zeker dat je het label wilt verwijderen",
     add_another_email_count: "Nog een e-mail toevoegen ({{current}}/{{max}})",
     n_messages_count: "{{count}} berichten",
+    n_messages_count_one: "{{count}} bericht",
+    n_messages_count_other: "{{count}} berichten",
     unable_to_decrypt: "Dit bericht kon niet worden geopend",
     decrypt_session_expired_message:
       "Dit bericht kon op dit apparaat niet worden geopend. Dit gebeurt vaak als je sessie is beëindigd. Je bericht en sleutels op de server zijn ongewijzigd.",
@@ -1922,30 +1975,32 @@ export const nl = {
     alias_websites_count: "{{count}} websites",
     remove_alias_website: "Website verwijderen",
     failed_update_alias_note: "Probeer het opnieuw.",
-    alias_note_too_long: "Deze notitie is te lang. Gebruik een kortere notitie.",
+    alias_note_too_long:
+      "Deze notitie is te lang. Gebruik een kortere notitie.",
     add_alias_note_placeholder: "Notitie toevoegen",
     edit_alias_note: "Notitie bewerken",
     failed_save_profile_color: "Probeer het opnieuw.",
     failed_to_change_folder_password:
       "Het mapwachtwoord is niet gewijzigd. Probeer het opnieuw. Het oude wachtwoord werkt nog.",
-    failed_to_read_named_file: "\"{{name}}\" kon niet worden gelezen. Probeer een ander bestand.",
+    failed_to_read_named_file:
+      '"{{name}}" kon niet worden gelezen. Probeer een ander bestand.',
     failed_to_remove_folder_password:
       "Het mapwachtwoord kon niet worden verwijderd. Probeer het opnieuw. De map blijft vergrendeld.",
     failed_to_set_folder_password:
       "Het mapwachtwoord is niet opgeslagen. Probeer het opnieuw. De inhoud van de map is ongewijzigd.",
     failed_update_alias_avatar: "Probeer het opnieuw.",
     failed_update_alias_display_name: "Probeer het opnieuw.",
-    file_already_attached:
-      "\"{{name}}\" is al aan deze e-mail toegevoegd.",
+    file_already_attached: '"{{name}}" is al aan deze e-mail toegevoegd.',
     metadata_not_removed:
       "Verborgen metagegevens konden niet uit {{names}} worden verwijderd. Het bestand is ongewijzigd bijgevoegd.",
     file_exceeds_max_size:
-      "\"{{name}}\" overschrijdt de limiet van {{size}} per bestand. Gebruik een kleiner bestand of deel in plaats daarvan een link.",
+      '"{{name}}" overschrijdt de limiet van {{size}} per bestand. Gebruik een kleiner bestand of deel in plaats daarvan een link.',
     file_exceeds_max_size_upgradable:
       '"{{name}}" overschrijdt de limiet van {{size}} per bestand in je abonnement. Upgraden verhoogt dit naar {{max_size}}.',
     folder_fallback: "Map",
     image_load_failed: "Deze afbeelding is niet geladen. Vernieuw de pagina.",
-    image_processing_failed: "Deze afbeelding kon niet worden voorbereid. Probeer een ander bestand.",
+    image_processing_failed:
+      "Deze afbeelding kon niet worden voorbereid. Probeer een ander bestand.",
     images_count: "{{count}} afbeeldingen",
     import_n_contacts: "{{count}} contacten importeren",
     import_one_contact: "1 contact importeren",
@@ -2047,10 +2102,12 @@ export const nl = {
     profile: "Profiel",
     recovery_email_removed: "Herstele-mailadres verwijderd",
     recovery_email_hidden: "Opgeslagen in dit account",
-    recovery_email_delivery_description: "Om berichten over wachtwoordherstel en je account op dit adres te ontvangen, moet Aster Mail er een leesbare kopie van op de server bewaren.",
+    recovery_email_delivery_description:
+      "Om berichten over wachtwoordherstel en je account op dit adres te ontvangen, moet Aster Mail er een leesbare kopie van op de server bewaren.",
     recovery_email_delivery_allow: "Herstelmail toestaan",
     recovery_email_delivery_allowed: "Herstelmail staat aan voor dit adres.",
-    recovery_email_delivery_failed: "Herstelmail kon niet worden ingeschakeld. Probeer het opnieuw.",
+    recovery_email_delivery_failed:
+      "Herstelmail kon niet worden ingeschakeld. Probeer het opnieuw.",
     recovery_pdf_account: "Account:",
     recovery_pdf_code_used_once: "Elke code kan maar een keer worden gebruikt",
     recovery_pdf_footer: "Aster Mail - End-to-end versleutelde e-mail",
@@ -2105,8 +2162,7 @@ export const nl = {
       "Aster kon geen beveiligingssleutel verifiëren die al aan je account is gekoppeld. Sluit een sleutel aan die je al hebt toegevoegd, niet de nieuwe, en probeer het opnieuw.",
     security_key_error_failed:
       "Er is iets misgegaan met de beveiligingssleutel. Probeer het opnieuw.",
-    save_recovery_codes_dialog:
-      "Herstelcodes opslaan",
+    save_recovery_codes_dialog: "Herstelcodes opslaan",
     save_recovery_codes_title: "Herstelcodes voor Aster Mail",
     scanning_mailbox: "Postvak scannen...",
     scheduled_category: "Gepland",
@@ -2123,7 +2179,8 @@ export const nl = {
     sender_invalid_desc:
       "Dit bericht is ondertekend, maar de handtekening komt niet overeen met de identiteit die de afzender publiceert. Het is mogelijk gewijzigd of door iemand anders verzonden. Bevestig iets belangrijks eerst via een ander kanaal voordat je ernaar handelt.",
     sender_invalid_short: "Handtekening komt niet overeen",
-    sender_no_keys: "De identiteit van deze afzender kon niet worden gecontroleerd",
+    sender_no_keys:
+      "De identiteit van deze afzender kon niet worden gecontroleerd",
     sender_no_keys_desc:
       "De identiteit van deze afzender kon niet worden opgezocht, dus Aster kan niet bevestigen dat het bericht van deze afzender komt. Wees voorzichtig met gevoelige inhoud.",
     sender_unsigned: "Niet ondertekend",
@@ -2161,8 +2218,7 @@ export const nl = {
     yourname_placeholder: "Je naam",
     back_to_inbox: "Terug naar inbox",
     health_check_failed: "Probeer het opnieuw.",
-    unknown_error:
-      "Er is iets misgegaan. Probeer het opnieuw.",
+    unknown_error: "Er is iets misgegaan. Probeer het opnieuw.",
     or: "of",
     help: "Help",
     go_to_inbox: "Naar inbox",
@@ -2214,7 +2270,9 @@ export const nl = {
     post_quantum_downgrade_title:
       "Verzenden zonder de verwachte post-quantumsleutels?",
     post_quantum_downgrade_message:
-      "{{recipients}} publiceert post-quantumsleutels, maar de sleutelset die voor dit bericht is opgehaald bevat er geen. Dit kan door een serverprobleem komen of door manipulatie van de sleutelopvraging. Annuleer en probeer het later opnieuw om de post-quantumbescherming te behouden.",
+      "{{recipients}} publiceert post-quantumsleutels, maar Aster heeft er geen gevonden die voor dit bericht te bevestigen is. Dit kan door een serverprobleem komen of door manipulatie van de sleutelopvraging. Annuleer en probeer het later opnieuw om de post-quantumbescherming te behouden.",
+    post_quantum_unverified_message:
+      "Aster kon de post-quantumsleutels van {{recipients}} niet bevestigen, dus dit bericht kan alleen standaard end-to-endversleuteling gebruiken. Probeer het zo opnieuw of vraag of diegene Aster opent om de sleutels opnieuw te publiceren.",
     post_quantum_unavailable_message:
       "{{recipients}} heeft nog geen post-quantumsleutels gepubliceerd, dus dit bericht kan alleen standaard end-to-endversleuteling gebruiken. Vraag of diegene Aster opent of de app bijwerkt om post-quantumbeveiliging weer aan te zetten.",
     too_many_attachments:
@@ -2358,8 +2416,10 @@ export const nl = {
     tray_show: "Aster Mail tonen",
     tray_quit: "Stop",
     tray_troubleshooting: "Weergaveproblemen (leeg of zwart venster)",
-    tray_compat_on: "Compatibiliteitsmodus gebruiken en opnieuw starten (blijft aan)",
-    tray_compat_off: "Hardwareversnelling gebruiken en opnieuw starten (standaard)",
+    tray_compat_on:
+      "Compatibiliteitsmodus gebruiken en opnieuw starten (blijft aan)",
+    tray_compat_off:
+      "Hardwareversnelling gebruiken en opnieuw starten (standaard)",
     tray_display_reset: "Weergavecache wissen en opnieuw starten",
     push_new_message: "Je hebt een nieuw bericht",
     new_reaction_body: "Je hebt een nieuwe reactie",
@@ -2369,9 +2429,6 @@ export const nl = {
       "Eén bericht kan maximaal {{max}} adressen bevatten in Aan, Cc en Bcc samen. Splits de lijst op in kleinere berichten.",
     credit_balance_changed:
       "Je kredietsaldo is gewijzigd terwijl het afrekenen openstond. Sluit het afrekenen en begin opnieuw om het saldo van dit moment toe te passen.",
-    add_birthdays: "Verjaardagen toevoegen",
-    add_birthdays_hint:
-      "Voeg een verjaardag toe aan een contact en Aster herinnert je er vooraf aan.",
     checking_for_keys: "Sleutels zoeken",
     compose_to_selection: "Selectie mailen",
     contact_encryption_info:
@@ -2423,8 +2480,7 @@ export const nl = {
     sandbox_off_notice:
       "Dit venster draait zonder sandbox. Installeer bubblewrap en start Aster Mail opnieuw om de sandbox in te schakelen.",
     bill_thanks_title: "Bedankt dat je Aster steunt",
-    bill_thanks_body:
-      "Met je steun kan een klein team Aster blijven bouwen.",
+    bill_thanks_body: "Met je steun kan een klein team Aster blijven bouwen.",
     bill_thanks_free_title: "Bedankt dat je Aster gebruikt",
     bill_thanks_free_body:
       "Een klein team bouwt Aster met zorg. Upgrade wanneer je meer opslag, aliassen of eigen domeinen nodig hebt.",
@@ -2510,9 +2566,11 @@ export const nl = {
     not_synced_tooltip: "Dit account is nog niet gesynchroniseerd.",
     remove_account_tooltip: "Account verwijderen",
     show_reply_buttons: "Antwoordknoppen tonen",
-    show_reply_buttons_description: "Toont de knoppen Beantwoorden en Doorsturen onder elk bericht. Je kunt nog steeds antwoorden via het berichtmenu of met sneltoetsen.",
+    show_reply_buttons_description:
+      "Toont de knoppen Beantwoorden en Doorsturen onder elk bericht. Je kunt nog steeds antwoorden via het berichtmenu of met sneltoetsen.",
     show_inbox_footer: "Voettekst van de maillijst tonen",
-    show_inbox_footer_description: "Toont opslaggebruik, juridische links en recente apparaatactiviteit onder je maillijst.",
+    show_inbox_footer_description:
+      "Toont opslaggebruik, juridische links en recente apparaatactiviteit onder je maillijst.",
     show_side_panel: "Zijpaneel tonen",
     sync_now_tooltip: "Nu synchroniseren",
     purge_locked_folder_on_delete: "Inhoud van beveiligde mappen vernietigen",
@@ -2525,6 +2583,7 @@ export const nl = {
     see_all_settings: "Alle instellingen bekijken",
     quick_inbox_list: "Postvaklijst",
     quick_layout: "Lay-out",
+    quick_pane_hidden: "Verborgen",
     quick_more_appearance: "Meer thema's",
     quick_preview_text: "Voorbeeldtekst",
     quick_sender_pictures: "Afzenderafbeeldingen",
@@ -2534,7 +2593,8 @@ export const nl = {
     quick_categories_turned_off: "Inboxcategorieën uitgeschakeld",
     sender_pictures: "Afzenderafbeeldingen",
     date_headers: "Groepskoppen",
-    date_headers_description: "Groepeert e-mails onder kopjes zoals Vandaag en Vorige week of, bij sorteren op afzender, onder elke afzender. Elke groep kan via het kopje worden ingeklapt.",
+    date_headers_description:
+      "Groepeert e-mails onder kopjes zoals Vandaag en Vorige week of, bij sorteren op afzender, onder elke afzender. Elke groep kan via het kopje worden ingeklapt.",
     sender_pictures_description:
       "Toont de foto of initialen van de afzender naast elk bericht in je Postvak IN.",
     sender_logos: "Bedrijfslogo's",
@@ -2544,8 +2604,7 @@ export const nl = {
     fam_welcome_step1_desc:
       "Iedereen in je familie krijgt een eigen, privé en versleutelde inbox, gescheiden van de jouwe.",
     fam_welcome_step1_point1: "Elk lid krijgt een eigen @astermail.org-adres",
-    fam_welcome_step1_point2:
-      "Leden kunnen elkaars e-mail niet zien",
+    fam_welcome_step1_point2: "Leden kunnen elkaars e-mail niet zien",
     fam_welcome_step1_point3: "Post-kwantumversleuteling tussen Aster-accounts",
     fam_welcome_step2_title: "Eén opslagpool, jij bepaalt",
     fam_welcome_step2_desc:
@@ -2783,11 +2842,13 @@ export const nl = {
     muted_categories_empty:
       "Schakel inboxcategorieën in om te kiezen welke je dempt.",
     learn_from_moves: "Leren van je verplaatsingen",
-    learn_from_moves_description: "Als je een e-mail naar een categorie verplaatst, kun je kiezen of toekomstige e-mail van die afzender daar ook heen gaat. Je keuzes blijven versleuteld en worden nooit met ons gedeeld.",
+    learn_from_moves_description:
+      "Als je een e-mail naar een categorie verplaatst, kun je kiezen of toekomstige e-mail van die afzender daar ook heen gaat. Je keuzes blijven versleuteld en worden nooit met ons gedeeld.",
     forget_learned_senders: "Geleerde afzenders vergeten ({{count}})",
     forget_learned_senders_one: "Geleerde afzenders vergeten ({{count}})",
     forget_learned_senders_title: "Geleerde afzenders vergeten?",
-    forget_learned_senders_description: "E-mail van deze afzenders wordt weer automatisch gesorteerd. E-mail die je zelf hebt verplaatst, blijft waar je hem neerzette.",
+    forget_learned_senders_description:
+      "E-mail van deze afzenders wordt weer automatisch gesorteerd. E-mail die je zelf hebt verplaatst, blijft waar je hem neerzette.",
     forget_learned_senders_confirm: "Vergeten",
     custom_categories_title: "Aangepaste categorieën",
     custom_categories_tutorial:
@@ -2983,15 +3044,19 @@ export const nl = {
     family_groups_deleted: "Groep verwijderd",
     family_groups_member_added: "Lid toegevoegd",
     family_groups_member_removed: "Lid verwijderd",
-    family_groups_load_failed: "Groepen konden niet worden geladen. Probeer het opnieuw.",
-    family_groups_create_failed: "De groep kon niet worden aangemaakt. Probeer het opnieuw.",
-    family_groups_delete_failed: "De groep kon niet worden verwijderd. Probeer het opnieuw.",
+    family_groups_load_failed:
+      "Groepen konden niet worden geladen. Probeer het opnieuw.",
+    family_groups_create_failed:
+      "De groep kon niet worden aangemaakt. Probeer het opnieuw.",
+    family_groups_delete_failed:
+      "De groep kon niet worden verwijderd. Probeer het opnieuw.",
     family_activity_events: "{{count}} gebeurtenissen",
     family_activity_events_plural: "{{count}} gebeurtenissen",
     family_activity_all_events: "Alle gebeurtenissen",
     family_activity_empty: "Nog geen activiteit.",
     family_activity_load_more: "Meer laden",
-    family_activity_load_failed: "Activiteit kon niet worden geladen. Probeer het opnieuw.",
+    family_activity_load_failed:
+      "Activiteit kon niet worden geladen. Probeer het opnieuw.",
     family_filters_subtitle:
       "Filters gelden voor de inboxen van alle gezinsleden.",
     family_filters_new: "Nieuw filter",
@@ -3009,16 +3074,20 @@ export const nl = {
     family_filters_empty: "Nog geen organisatiefilters.",
     family_filters_created: "Filter aangemaakt",
     family_filters_deleted: "Filter verwijderd",
-    family_filters_load_failed: "Filters konden niet worden geladen. Probeer het opnieuw.",
-    family_filters_create_failed: "Het filter kon niet worden aangemaakt. Probeer het opnieuw.",
+    family_filters_load_failed:
+      "Filters konden niet worden geladen. Probeer het opnieuw.",
+    family_filters_create_failed:
+      "Het filter kon niet worden aangemaakt. Probeer het opnieuw.",
     family_domains_subtitle:
       "Deel aangepaste domeinen zodat gezinsleden er aliassen op kunnen aanmaken.",
     family_domains_empty:
       "Geen aangepaste domeinen gevonden. Leden kunnen domeinen toevoegen in de instellingen voor Aliassen en domeinen.",
     family_domains_share: "Delen",
     family_domains_shared: "Domein gedeeld",
-    family_domains_share_failed: "Het domein kon niet worden gedeeld. Probeer het opnieuw.",
-    family_domains_load_failed: "Domeinen konden niet worden geladen. Probeer het opnieuw.",
+    family_domains_share_failed:
+      "Het domein kon niet worden gedeeld. Probeer het opnieuw.",
+    family_domains_load_failed:
+      "Domeinen konden niet worden geladen. Probeer het opnieuw.",
     family_domains_select_member: "Lid selecteren...",
     family_security_require_2fa: "Tweefactorauthenticatie vereisen",
     family_security_require_2fa_hint:
@@ -3040,8 +3109,10 @@ export const nl = {
       "Leden afmelden na N uur inactiviteit.",
     family_security_save: "Beveiligingsbeleid opslaan",
     family_security_saved: "Beveiligingsbeleid opgeslagen",
-    family_security_save_failed: "Het beveiligingsbeleid kon niet worden opgeslagen. Probeer het opnieuw.",
-    family_security_load_failed: "Beveiligingsinstellingen konden niet worden geladen. Probeer het opnieuw.",
+    family_security_save_failed:
+      "Het beveiligingsbeleid kon niet worden opgeslagen. Probeer het opnieuw.",
+    family_security_load_failed:
+      "Beveiligingsinstellingen konden niet worden geladen. Probeer het opnieuw.",
     family_security_compliance: "Naleving door leden",
     family_security_warning_2fa:
       "{{count}} leden hebben tweefactorauthenticatie niet ingeschakeld",
@@ -3062,8 +3133,10 @@ export const nl = {
       "Pas dit beleid toe op elk account in dit gezin",
     family_retention_save: "Bewaarbeleid opslaan",
     family_retention_saved: "Bewaarbeleid opgeslagen",
-    family_retention_save_failed: "Het bewaarbeleid kon niet worden opgeslagen. Probeer het opnieuw.",
-    family_retention_load_failed: "Bewaarinstellingen konden niet worden geladen. Probeer het opnieuw.",
+    family_retention_save_failed:
+      "Het bewaarbeleid kon niet worden opgeslagen. Probeer het opnieuw.",
+    family_retention_load_failed:
+      "Bewaarinstellingen konden niet worden geladen. Probeer het opnieuw.",
     family_per_member: "Per lid",
     family_seat_upgrade_msg:
       "Alle {{count}} plaatsen zijn gebruikt. Upgrade naar het Gezinsabonnement voor maximaal 6 leden.",
@@ -3124,7 +3197,8 @@ export const nl = {
     alias_deleted_at: "Verwijderd op {{ date }}",
     restore_alias_action: "Herstellen",
     alias_restored: "Alias hersteld",
-    failed_restore_alias: "Kan deze alias niet herstellen. Probeer het opnieuw.",
+    failed_restore_alias:
+      "Kan deze alias niet herstellen. Probeer het opnieuw.",
     recently_deleted_empty_trash: "Prullenbak legen",
     delete_alias_permanently_action: "Permanent verwijderen",
     purge_alias_confirm_title: "Alias permanent verwijderen?",
@@ -3144,7 +3218,8 @@ export const nl = {
     recently_deleted_directories_description:
       "Herstel een directory die je hebt verwijderd. Verwijderde directories ontvangen geen nieuwe e-mail totdat ze zijn hersteld.",
     directory_restored: "Directory hersteld",
-    failed_restore_directory: "Kan deze directory niet herstellen. Probeer het opnieuw.",
+    failed_restore_directory:
+      "Kan deze directory niet herstellen. Probeer het opnieuw.",
     purge_directory_confirm_title: "Directory definitief verwijderen?",
     purge_directory_confirm_message:
       "{{ key }}@{{ domain }} definitief verwijderen? Dit kan niet ongedaan worden gemaakt. De directory blijft gereserveerd voor je account, zodat niemand anders deze ooit kan claimen.",
@@ -3208,22 +3283,26 @@ export const nl = {
     alias_sender_add: "Afzender toevoegen",
     alias_sender_add_from_contacts: "Toevoegen uit contacten",
     alias_sender_pick_title: "Afzenders uit contacten toevoegen",
-    alias_sender_pick_description: "Kies wie naar dit adres mag sturen. Elk gekozen contact komt op de toegestane lijst en je kunt het altijd weer verwijderen.",
+    alias_sender_pick_description:
+      "Kies wie naar dit adres mag sturen. Elk gekozen contact komt op de toegestane lijst en je kunt het altijd weer verwijderen.",
     alias_sender_pick_select_all: "Alles selecteren",
     alias_sender_pick_selected: "{{count}} geselecteerd",
     alias_sender_pick_selected_one: "{{count}} geselecteerd",
     alias_sender_pick_already_added: "Al toegevoegd",
     alias_sender_pick_blocked: "Geblokkeerd",
     alias_sender_pick_no_contacts_title: "Geen contacten met een e-mailadres",
-    alias_sender_pick_no_contacts_description: "Contacten die je met een e-mailadres opslaat, verschijnen hier.",
+    alias_sender_pick_no_contacts_description:
+      "Contacten die je met een e-mailadres opslaat, verschijnen hier.",
     alias_sender_pick_all_added: "Al je contacten staan al op deze lijst.",
-    alias_sender_pick_limit: "Je kunt maximaal {{count}} afzenders tegelijk toevoegen.",
+    alias_sender_pick_limit:
+      "Je kunt maximaal {{count}} afzenders tegelijk toevoegen.",
     alias_sender_pick_submit: "Afzenders toevoegen",
     alias_sender_pick_submit_count: "{{count}} afzenders toevoegen",
     alias_sender_pick_submit_count_one: "{{count}} afzender toevoegen",
     alias_sender_pick_added: "{{count}} afzenders toegevoegd",
     alias_sender_pick_added_one: "{{count}} afzender toegevoegd",
-    alias_sender_pick_partial: "{{added}} van {{total}} afzenders toegevoegd. De rest blijft geselecteerd, zodat je het opnieuw kunt proberen.",
+    alias_sender_pick_partial:
+      "{{added}} van {{total}} afzenders toegevoegd. De rest blijft geselecteerd, zodat je het opnieuw kunt proberen.",
     alias_sender_pick_address_count: "{{count}} adressen",
     alias_sender_pick_address_count_one: "{{count}} adres",
     alias_sender_email_placeholder: "afzender@voorbeeld.com",
@@ -3255,8 +3334,7 @@ export const nl = {
     alias_rule_added: "Regel toegevoegd",
     alias_rule_removed: "Regel verwijderd",
     alias_rule_updated: "Regel bijgewerkt",
-    alias_rule_save_failed:
-      "Kan deze regel niet opslaan. Probeer het opnieuw.",
+    alias_rule_save_failed: "Kan deze regel niet opslaan. Probeer het opnieuw.",
     alias_rule_when: "Wanneer",
     alias_rule_then: "Dan",
     alias_rule_add_condition: "Voorwaarde toevoegen",
@@ -3314,7 +3392,8 @@ export const nl = {
       "Mail die naar deze alias wordt gestuurd, komt terecht in de map die je kiest. Postvak IN is de standaard.",
     alias_delivery_folder_info:
       "E-mail aan deze alias gaat zonder regel naar de map die je kiest. Als een e-mailregel overeenkomt met het bericht, heeft de map van die regel voorrang.",
-    alias_delivery_folder_error: "Kan deze instelling niet opslaan. Probeer het opnieuw.",
+    alias_delivery_folder_error:
+      "Kan deze instelling niet opslaan. Probeer het opnieuw.",
     alias_delivery_folder_missing: "Verwijderde map",
     alias_delivery_label: "Label",
     alias_delivery_label_desc:
@@ -3351,7 +3430,8 @@ export const nl = {
       "E-mail die deze alias al heeft ontvangen, wordt verplaatst naar {{folder}}. E-mail in de prullenbak en spam blijft waar hij is.",
     alias_apply_existing_confirm_label:
       "E-mail die deze alias al heeft ontvangen, krijgt het label {{label}}. E-mail in de prullenbak en spam blijft waar hij is.",
-    alias_delivery_label_error: "Kan deze instelling niet opslaan. Probeer het opnieuw.",
+    alias_delivery_label_error:
+      "Kan deze instelling niet opslaan. Probeer het opnieuw.",
     alias_delivery_rule_note:
       'Regel "{{ rule }}" verplaatst post voor deze alias al naar {{ target }}.',
     alias_delivery_rule_conflict:
@@ -3450,14 +3530,32 @@ export const nl = {
     alias_tab_ghost: "Ghost-aliassen",
     alias_tab_sending: "Verzenden",
     sending_blocks_title: "Verzenden",
-    sending_blocks_description: "Kies welke adressen e-mail mogen versturen. Als je versturen voor een adres uitschakelt, ontvangt het nog steeds e-mail.",
+    sending_blocks_description:
+      "Kies welke adressen e-mail mogen versturen. Als je versturen voor een adres uitschakelt, ontvangt het nog steeds e-mail.",
     sending_blocks_search_placeholder: "Adressen zoeken",
     sending_blocks_empty: "Je hebt nog geen aliassen of domeinadressen.",
     sending_blocks_sending_allowed: "Verzenden toegestaan",
     sending_blocks_toggle_label: "Verzenden vanaf {{ email }} toestaan",
-    sending_blocks_update_failed: "Kan versturen voor dit adres niet bijwerken. Probeer het opnieuw.",
+    sending_blocks_update_failed:
+      "Kan versturen voor dit adres niet bijwerken. Probeer het opnieuw.",
+    encryption_pq_heading: "Post-kwantumbescherming",
+    encryption_pq_detail:
+      "Als beide Aster-accounts compatibele sleutels hebben, combineert de app klassieke sleuteluitwisseling met ML-KEM-768 en leidt een gedeeld geheim af met HKDF-SHA-256. Dit helpt berichten te beschermen tegen toekomstige kwantumaanvallen.",
+    encryption_pq_compatibility:
+      "Standaard OpenPGP blijft beschikbaar voor compatibele ontvangers buiten Aster. Post-kwantumbescherming vereist compatibele sleutels van de ontvanger.",
+    export_private_key_confirm:
+      "Ik begrijp de risico's en houd mijn privésleutel veilig.",
+    ghost_aliases_send_explanation:
+      "Maak een tijdelijk verzendadres aan in Opstellen om je hoofdadres privé te houden.",
+    ghost_aliases_receive_explanation:
+      "Antwoorden en doorlopende gesprekken zijn toegestaan. Gebruik voor alleen inkomende mail gewone aliassen.",
+    ghost_aliases_policy_explanation:
+      "Je bent verantwoordelijk voor de aliassen die je aanmaakt. Aster kan misbruik onderzoeken en accounts beperken volgens de voorwaarden.",
+    sending_blocks_primary_always_enabled:
+      "Verzenden is altijd ingeschakeld voor je hoofdadres.",
     sending_blocks_primary_label: "Primair adres",
-    sending_blocks_all_disabled: "Versturen staat uit voor elk adres, dus je kunt geen e-mail versturen. Schakel versturen in voor minstens één adres om e-mail te versturen.",
+    sending_blocks_all_disabled:
+      "Versturen staat uit voor elk adres, dus je kunt geen e-mail versturen. Schakel versturen in voor minstens één adres om e-mail te versturen.",
     alias_tab_preferences: "Voorkeuren",
     alias_search_placeholder: "Aliassen zoeken...",
     alias_filter_all: "Alle",
@@ -3526,7 +3624,8 @@ export const nl = {
     alias_export_undecryptable_ghost_one:
       "{{count}} ghost-alias kon niet worden ontsleuteld en is niet opgenomen.",
     alias_export_load_failed: "Kan directory's of ghost-aliassen niet laden.",
-    alias_export_failed: "Kan je aliassen niet exporteren. Er is niets gedownload.",
+    alias_export_failed:
+      "Kan je aliassen niet exporteren. Er is niets gedownload.",
     alias_import_csv: "Aliassen importeren",
     alias_import_progress: "{{current}} van {{total}} importeren...",
     alias_import_done: "{{count}} aliassen geïmporteerd.",
@@ -3823,7 +3922,8 @@ export const nl = {
     fam_org_domains_shared: "Domein gedeeld",
     fam_org_domains_revoked: "Domeindeling ingetrokken",
     fam_org_domains_share_failed: "Het domein kon niet worden gedeeld",
-    fam_org_domains_revoke_failed: "De domeindeling kon niet worden ingetrokken",
+    fam_org_domains_revoke_failed:
+      "De domeindeling kon niet worden ingetrokken",
     fam_org_domains_load_failed: "Domeinen konden niet worden geladen",
     fam_org_2fa_banner:
       "{{count}} leden hebben tweefactorauthenticatie niet ingeschakeld",
@@ -3882,7 +3982,8 @@ export const nl = {
     fam_org_sec_no_sessions: "Geen actieve sessies",
     fam_org_sec_last_seen: "laatst gezien {{time}}",
     fam_org_sec_never_signed_in: "Nooit aangemeld",
-    fam_org_sec_load_failed: "Beveiligingsinstellingen konden niet worden geladen",
+    fam_org_sec_load_failed:
+      "Beveiligingsinstellingen konden niet worden geladen",
     fam_org_sec_save_failed: "Wijzigingen konden niet worden opgeslagen",
     fam_org_ret_intro:
       'Stel limieten in om oude berichten automatisch te verwijderen. Wijzigingen worden automatisch opgeslagen. Laat leeg om voor altijd te bewaren. Geldt voor alle leden wanneer "Afdwingen voor alle leden" aanstaat.',
@@ -4263,7 +4364,8 @@ export const nl = {
     date_format: "Datumnotatie",
     date_format_description: "Hoe datums worden weergegeven",
     calendar_invitations: "Agenda-uitnodigingen",
-    calendar_invitations_description: "Kies wanneer een uitnodiging aan je agenda wordt toegevoegd",
+    calendar_invitations_description:
+      "Kies wanneer een uitnodiging aan je agenda wordt toegevoegd",
     calendar_invitations_when_responding: "Wanneer je reageert",
     calendar_invitations_on_open: "Wanneer je de uitnodiging opent",
     week_starts_on: "Eerste dag van de week",
@@ -4290,51 +4392,68 @@ export const nl = {
     your_encryption_key: "Je OpenPGP-sleutel",
     key_fingerprint: "Verificatiecode",
     external_key_title: "Je eigen OpenPGP-sleutel",
-    external_key_description: "Importeer een sleutel die je al in andere apps gebruikt. Aster Mail gebruikt hem om e-mail te lezen die met die sleutel is versleuteld, en als je hem publiceert, kunnen mensen buiten Aster hem vinden.",
+    external_key_description:
+      "Importeer een sleutel die je al in andere apps gebruikt. Aster Mail gebruikt hem om e-mail te lezen die met die sleutel is versleuteld, en als je hem publiceert, kunnen mensen buiten Aster hem vinden.",
     external_key_none: "Je hebt geen sleutel geïmporteerd.",
     external_key_import: "Sleutel importeren",
     external_key_import_title: "Je OpenPGP-sleutel importeren",
-    external_key_import_description: "Kies het bestand met je privésleutel. Aster Mail versleutelt de sleutel met je accountsleutels voordat hij dit apparaat verlaat.",
+    external_key_import_description:
+      "Kies het bestand met je privésleutel. Aster Mail versleutelt de sleutel met je accountsleutels voordat hij dit apparaat verlaat.",
     external_key_file_label: "Sleutelbestand",
     external_key_choose_file: "Bestand kiezen",
     external_key_passphrase_label: "Wachtwoordzin van de sleutel",
-    external_key_passphrase_hint: "Als je sleutel een wachtwoordzin heeft, voer je die hier in. Aster Mail slaat hem niet op.",
+    external_key_passphrase_hint:
+      "Als je sleutel een wachtwoordzin heeft, voer je die hier in. Aster Mail slaat hem niet op.",
     external_key_check: "Doorgaan",
     external_key_review_title: "Je sleutel controleren",
-    external_key_review_description: "Controleer deze gegevens voordat je de sleutel importeert.",
+    external_key_review_description:
+      "Controleer deze gegevens voordat je de sleutel importeert.",
     external_key_algorithm: "Algoritme",
     external_key_expiry: "Verloopt",
     external_key_never_expires: "Verloopt nooit",
     external_key_expires_on: "Verloopt op {{date}}",
-    external_key_expires_soon: "Deze sleutel verloopt op {{date}}. Verleng de geldigheid in de app waarin je de sleutel hebt gemaakt en vervang hem daarna hier, zodat je versleutelde e-mail blijft ontvangen.",
+    external_key_expires_soon:
+      "Deze sleutel verloopt op {{date}}. Verleng de geldigheid in de app waarin je de sleutel hebt gemaakt en vervang hem daarna hier, zodat je versleutelde e-mail blijft ontvangen.",
     external_key_expires_soon_short: "Verloopt binnenkort",
-    external_key_warning_rsa_2048: "Deze sleutel gebruikt RSA met 2048 bits, wat onder de huidige aanbevelingen ligt. Overweeg een sterkere sleutel te maken.",
-    external_key_changes_title: "Aster Mail brengt deze wijzigingen aan in de sleutel:",
-    external_key_change_preferences: "Werkt de algoritmevoorkeuren bij zodat afzenders sterke versleuteling gebruiken.",
+    external_key_warning_rsa_2048:
+      "Deze sleutel gebruikt RSA met 2048 bits, wat onder de huidige aanbevelingen ligt. Overweeg een sterkere sleutel te maken.",
+    external_key_changes_title:
+      "Aster Mail brengt deze wijzigingen aan in de sleutel:",
+    external_key_change_preferences:
+      "Werkt de algoritmevoorkeuren bij zodat afzenders sterke versleuteling gebruiken.",
     external_key_change_user_id: "Voegt {{address}} toe aan de sleutel.",
-    external_key_change_attributes: "Verwijdert foto's die aan de sleutel zijn gekoppeld.",
-    external_key_change_certifications: "Verwijdert handtekeningen van andere mensen.",
-    external_key_change_user_ids_removed: "Verwijdert verlopen of ingetrokken identiteiten.",
+    external_key_change_attributes:
+      "Verwijdert foto's die aan de sleutel zijn gekoppeld.",
+    external_key_change_certifications:
+      "Verwijdert handtekeningen van andere mensen.",
+    external_key_change_user_ids_removed:
+      "Verwijdert verlopen of ingetrokken identiteiten.",
     external_key_change_subkeys_removed: "Verwijdert ongeldige subsleutels.",
-    external_key_replace_warning: "Als je de sleutel vervangt, wordt je huidige sleutel verwijderd. E-mail die met de oude sleutel is versleuteld, kun je dan op geen enkel apparaat meer lezen.",
+    external_key_replace_warning:
+      "Als je de sleutel vervangt, wordt je huidige sleutel verwijderd. E-mail die met de oude sleutel is versleuteld, kun je dan op geen enkel apparaat meer lezen.",
     external_key_imported: "Sleutel geïmporteerd",
     external_key_your_key: "Geïmporteerde sleutel",
     external_key_published: "Gepubliceerd",
     external_key_not_published: "Niet gepubliceerd",
     external_key_publish_label: "Publiceren voor externe afzenders",
-    external_key_publish_description: "Mensen buiten Aster die {{address}} opzoeken, vinden deze sleutel en gebruiken hem om e-mail aan jou te versleutelen.",
+    external_key_publish_description:
+      "Mensen buiten Aster die {{address}} opzoeken, vinden deze sleutel en gebruiken hem om e-mail aan jou te versleutelen.",
     external_key_stop_publishing: "Publiceren stoppen",
     external_key_published_toast: "Sleutel gepubliceerd",
     external_key_unpublished_toast: "Sleutel niet meer gepubliceerd",
     external_key_replace: "Sleutel vervangen",
     external_key_delete: "Sleutel verwijderen",
     external_key_delete_title: "Je geïmporteerde sleutel verwijderen?",
-    external_key_delete_message: "E-mail die externe afzenders met deze sleutel hebben versleuteld, kun je dan op geen enkel apparaat meer lezen. Je kunt dit niet ongedaan maken.",
+    external_key_delete_message:
+      "E-mail die externe afzenders met deze sleutel hebben versleuteld, kun je dan op geen enkel apparaat meer lezen. Je kunt dit niet ongedaan maken.",
     external_key_deleted_toast: "Sleutel verwijderd",
-    external_key_devices_not_ready: "Sommige van je apparaten kunnen deze sleutel nog niet gebruiken. Werk Aster Mail op deze apparaten bij en probeer het opnieuw.",
+    external_key_devices_not_ready:
+      "Sommige van je apparaten kunnen deze sleutel nog niet gebruiken. Werk Aster Mail op deze apparaten bij en probeer het opnieuw.",
     external_key_device_row: "{{platform}}, laatst actief op {{date}}",
-    external_key_needs_reimport: "Aster Mail kan je geïmporteerde sleutel op dit apparaat niet openen. Importeer de sleutel opnieuw om e-mail te blijven lezen die ermee is versleuteld.",
-    external_key_needs_upgrade: "Wijzig eerst je wachtwoord om je eigen sleutel te importeren. Daarmee zet je je account over op het sleutelformaat dat deze functie nodig heeft.",
+    external_key_needs_reimport:
+      "Aster Mail kan je geïmporteerde sleutel op dit apparaat niet openen. Importeer de sleutel opnieuw om e-mail te blijven lezen die ermee is versleuteld.",
+    external_key_needs_upgrade:
+      "Wijzig eerst je wachtwoord om je eigen sleutel te importeren. Daarmee zet je je account over op het sleutelformaat dat deze functie nodig heeft.",
     external_key_open_password_settings: "Wachtwoordinstellingen openen",
     external_key_export_public: "Publieke sleutel exporteren",
     external_key_device_android: "Android",
@@ -4343,51 +4462,86 @@ export const nl = {
     external_key_device_web: "Web",
     external_key_device_bridge: "Aster Bridge",
     external_key_device_other: "Ander apparaat",
-    external_key_uid_mismatch: "Deze sleutel bevat {{address}} niet en is daarom niet gepubliceerd. Voeg om hem te publiceren een gebruikers-ID met dit adres toe in de app waarin je de sleutel hebt gemaakt en importeer de sleutel daarna opnieuw.",
-    external_key_error_unreadable: "Aster Mail kan dit bestand niet lezen. Kies een bestand met een OpenPGP-privésleutel.",
-    external_key_error_read_file: "Aster Mail kan dit bestand niet openen. Probeer het opnieuw.",
-    external_key_error_not_private: "Dit bestand bevat een openbare sleutel. Kies het bestand met je privésleutel.",
-    external_key_error_unsupported_version: "Aster Mail ondersteunt deze sleutelversie niet. Gebruik een sleutel van versie 4.",
-    external_key_error_unsupported_algorithm: "Aster Mail ondersteunt RSA- en Curve25519-sleutels. Deze sleutel gebruikt een ander algoritme.",
-    external_key_error_weak_rsa: "Deze RSA-sleutel is korter dan 2048 bits. Gebruik een sterkere sleutel.",
-    external_key_error_stub_key: "Deze sleutel bevat niet al zijn privéonderdelen. Als je hem op een smartcard bewaart, exporteer dan een volledige kopie.",
-    external_key_error_passphrase_required: "Deze sleutel heeft een wachtwoordzin. Voer die in om door te gaan.",
+    external_key_uid_mismatch:
+      "Deze sleutel bevat {{address}} niet en is daarom niet gepubliceerd. Voeg om hem te publiceren een gebruikers-ID met dit adres toe in de app waarin je de sleutel hebt gemaakt en importeer de sleutel daarna opnieuw.",
+    external_key_error_unreadable:
+      "Aster Mail kan dit bestand niet lezen. Kies een bestand met een OpenPGP-privésleutel.",
+    external_key_error_read_file:
+      "Aster Mail kan dit bestand niet openen. Probeer het opnieuw.",
+    external_key_error_not_private:
+      "Dit bestand bevat een openbare sleutel. Kies het bestand met je privésleutel.",
+    external_key_error_unsupported_version:
+      "Aster Mail ondersteunt deze sleutelversie niet. Gebruik een sleutel van versie 4.",
+    external_key_error_unsupported_algorithm:
+      "Aster Mail ondersteunt RSA- en Curve25519-sleutels. Deze sleutel gebruikt een ander algoritme.",
+    external_key_error_weak_rsa:
+      "Deze RSA-sleutel is korter dan 2048 bits. Gebruik een sterkere sleutel.",
+    external_key_error_stub_key:
+      "Deze sleutel bevat niet al zijn privéonderdelen. Als je hem op een smartcard bewaart, exporteer dan een volledige kopie.",
+    external_key_error_passphrase_required:
+      "Deze sleutel heeft een wachtwoordzin. Voer die in om door te gaan.",
     external_key_error_wrong_passphrase: "De wachtwoordzin is onjuist.",
-    external_key_error_expired: "Deze sleutel is verlopen. Verleng de geldigheid in de app waarin je hem hebt gemaakt en importeer hem daarna opnieuw.",
-    external_key_error_revoked: "Deze sleutel is ingetrokken, dus je kunt hem niet importeren.",
-    external_key_revocation_saved: "Intrekking opgeslagen. Je sleutel wordt niet meer gepubliceerd.",
-    external_key_error_invalid_signature: "Deze sleutel heeft een ongeldige eigen handtekening.",
-    external_key_error_weak_signature: "Deze sleutel is ondertekend met een zwak hash-algoritme. Onderteken hem opnieuw met SHA-256 of sterker.",
-    external_key_error_no_encryption_subkey: "Deze sleutel heeft geen subsleutel die e-mail kan versleutelen.",
-    external_key_error_fingerprint_changed: "Aster Mail kan deze sleutel niet voorbereiden zonder de vingerafdruk te wijzigen. Probeer een andere sleutel.",
-    external_key_error_exists: "Je hebt al een geïmporteerde sleutel. Vervang hem om een andere te gebruiken.",
+    external_key_error_expired:
+      "Deze sleutel is verlopen. Verleng de geldigheid in de app waarin je hem hebt gemaakt en importeer hem daarna opnieuw.",
+    external_key_error_revoked:
+      "Deze sleutel is ingetrokken, dus je kunt hem niet importeren.",
+    external_key_revocation_saved:
+      "Intrekking opgeslagen. Je sleutel wordt niet meer gepubliceerd.",
+    external_key_error_invalid_signature:
+      "Deze sleutel heeft een ongeldige eigen handtekening.",
+    external_key_error_weak_signature:
+      "Deze sleutel is ondertekend met een zwak hash-algoritme. Onderteken hem opnieuw met SHA-256 of sterker.",
+    external_key_error_no_encryption_subkey:
+      "Deze sleutel heeft geen subsleutel die e-mail kan versleutelen.",
+    external_key_error_fingerprint_changed:
+      "Aster Mail kan deze sleutel niet voorbereiden zonder de vingerafdruk te wijzigen. Probeer een andere sleutel.",
+    external_key_error_exists:
+      "Je hebt al een geïmporteerde sleutel. Vervang hem om een andere te gebruiken.",
     external_key_error_generic: "Er is iets misgegaan. Probeer het opnieuw.",
     key_publish_step_up_title: "Bevestig je wachtwoord",
-    key_publish_step_up_renewal_description: "Je versleutelingssleutel is vernieuwd. Voer je wachtwoord in om de nieuwe sleutel te publiceren, zodat anderen je versleutelde e-mail kunnen sturen.",
-    key_publish_step_up_external_description: "Voer je wachtwoord in om je sleutel te publiceren, zodat anderen hem kunnen vinden.",
+    key_publish_step_up_renewal_description:
+      "Je versleutelingssleutel is vernieuwd. Voer je wachtwoord in om de nieuwe sleutel te publiceren, zodat anderen je versleutelde e-mail kunnen sturen.",
+    key_publish_step_up_external_description:
+      "Voer je wachtwoord in om je sleutel te publiceren, zodat anderen hem kunnen vinden.",
     key_publish_step_up_repair_description:
       "Voer je wachtwoord in om de identiteitssleutel van je account bij te werken en het vernieuwen van sleutels te voltooien.",
     key_publish_step_up_confirm: "Sleutel publiceren",
-    external_key_error_step_up: "Bevestig je wachtwoord en probeer het opnieuw om je sleutel te publiceren.",
-    external_key_error_file_too_large: "Dit bestand is groter dan 1 MB. Kies het bestand dat alleen je sleutel bevat.",
-    external_key_error_rsa_too_large: "Deze RSA-sleutel is langer dan 4096 bits. Aster Mail ondersteunt RSA-sleutels tot 4096 bits.",
-    external_key_error_invalid_key_material: "Het privégedeelte van deze sleutel komt niet overeen met het openbare gedeelte, dus het bestand is mogelijk beschadigd. Exporteer een nieuwe kopie van de sleutel en probeer het opnieuw.",
-    external_key_error_no_user_id: "Deze sleutel heeft geen geldige gebruikers-ID. Voeg er een toe in de app waarin je de sleutel hebt gemaakt en importeer hem daarna opnieuw.",
-    external_key_error_aster_key: "Deze sleutel is door Aster Mail voor je account gemaakt. Importeer een sleutel die je in een andere app hebt gemaakt.",
-    external_key_error_bad_challenge: "Het verificatieverzoek is verlopen. Probeer het opnieuw.",
-    external_key_error_bad_signature: "Aster Mail kan niet bevestigen dat deze sleutel van jou is. Controleer of je het juiste sleutelbestand hebt gekozen en probeer het daarna opnieuw.",
-    external_key_error_not_available: "Een eigen sleutel importeren is niet beschikbaar voor je account.",
-    external_key_error_account_changed: "Je bent van account gewisseld terwijl de sleutel werd opgeslagen. Ga terug naar het account dat je wilt gebruiken en probeer het daarna opnieuw.",
-    external_key_error_key_changed: "Je geïmporteerde sleutel is op een ander apparaat gewijzigd. Sluit dit venster en probeer het opnieuw.",
-    external_key_error_stop_publishing: "Aster Mail kan het publiceren van je sleutel niet stoppen. Probeer het opnieuw.",
+    external_key_error_step_up:
+      "Bevestig je wachtwoord en probeer het opnieuw om je sleutel te publiceren.",
+    external_key_error_file_too_large:
+      "Dit bestand is groter dan 1 MB. Kies het bestand dat alleen je sleutel bevat.",
+    external_key_error_rsa_too_large:
+      "Deze RSA-sleutel is langer dan 4096 bits. Aster Mail ondersteunt RSA-sleutels tot 4096 bits.",
+    external_key_error_invalid_key_material:
+      "Het privégedeelte van deze sleutel komt niet overeen met het openbare gedeelte, dus het bestand is mogelijk beschadigd. Exporteer een nieuwe kopie van de sleutel en probeer het opnieuw.",
+    external_key_error_no_user_id:
+      "Deze sleutel heeft geen geldige gebruikers-ID. Voeg er een toe in de app waarin je de sleutel hebt gemaakt en importeer hem daarna opnieuw.",
+    external_key_error_aster_key:
+      "Deze sleutel is door Aster Mail voor je account gemaakt. Importeer een sleutel die je in een andere app hebt gemaakt.",
+    external_key_error_bad_challenge:
+      "Het verificatieverzoek is verlopen. Probeer het opnieuw.",
+    external_key_error_bad_signature:
+      "Aster Mail kan niet bevestigen dat deze sleutel van jou is. Controleer of je het juiste sleutelbestand hebt gekozen en probeer het daarna opnieuw.",
+    external_key_error_not_available:
+      "Een eigen sleutel importeren is niet beschikbaar voor je account.",
+    external_key_error_account_changed:
+      "Je bent van account gewisseld terwijl de sleutel werd opgeslagen. Ga terug naar het account dat je wilt gebruiken en probeer het daarna opnieuw.",
+    external_key_error_key_changed:
+      "Je geïmporteerde sleutel is op een ander apparaat gewijzigd. Sluit dit venster en probeer het opnieuw.",
+    external_key_error_stop_publishing:
+      "Aster Mail kan het publiceren van je sleutel niet stoppen. Probeer het opnieuw.",
     external_key_revocation_confirm_title: "Ingetrokken sleutel opslaan?",
-    external_key_revocation_confirm_message: "Dit bestand trekt je geïmporteerde sleutel in. Als je het opslaat, publiceert Aster Mail de sleutel niet meer en kunnen anderen hem niet meer gebruiken om nieuwe e-mail aan jou te versleutelen. Je kunt e-mail die je al hebt ontvangen nog steeds lezen.",
+    external_key_revocation_confirm_message:
+      "Dit bestand trekt je geïmporteerde sleutel in. Als je het opslaat, publiceert Aster Mail de sleutel niet meer en kunnen anderen hem niet meer gebruiken om nieuwe e-mail aan jou te versleutelen. Je kunt e-mail die je al hebt ontvangen nog steeds lezen.",
     external_key_revocation_confirm: "Intrekking opslaan",
     external_key_loading: "Sleutelinstellingen laden",
     external_key_expired_short: "Verlopen",
     info_fingerprint_title: "Wat is deze code?",
     info_fingerprint_description:
       "Een korte code die is gemaakt op basis van je versleutelingssleutel. Als iemand met wie je mailt deze code vergelijkt met die van hen en ze komen overeen, kunnen jullie er beiden zeker van zijn dat jullie berichten privé zijn en niet zijn gemanipuleerd.",
+    info_active_key_title: "Actieve sleutel",
+    info_active_key_description:
+      "Aster gebruikt deze sleutel om je e-mail te versleutelen en te ondertekenen. Eerdere sleutels blijven bewaard, zodat je oudere berichten kunt blijven lezen.",
     copy_fingerprint: "Verificatiecode kopiëren",
     copy_public_key: "Openbare sleutel kopiëren",
     view_public_key: "Openbare sleutel weergeven",
@@ -4469,8 +4623,7 @@ export const nl = {
     unsubscribe_confirm: "Afmeldbevestiging",
     unsubscribe_confirm_enabled:
       "Bevestigen voordat de afmeldpagina van een afzender wordt geopend",
-    unsubscribe_confirm_disabled:
-      "Afmeldpagina's openen zonder bevestiging",
+    unsubscribe_confirm_disabled: "Afmeldpagina's openen zonder bevestiging",
     external_link_warning_enabled:
       "Toon waarschuwing voordat externe links in e-mails worden geopend",
     ipfs_attachment_storage: "IPFS-bijlageopslag",
@@ -4505,6 +4658,7 @@ export const nl = {
     rotate_keys_now: "Sleutels nu roteren",
     rotate_keys_description:
       "Roteer handmatig je versleutelingssleutels. Oude e-mails blijven leesbaar.",
+    rotate_keys_button: "Roteren",
     password: "Wachtwoord",
     change_password: "Wachtwoord wijzigen",
     change_password_description: "Wijzig je accountwachtwoord",
@@ -4519,10 +4673,10 @@ export const nl = {
     password_min_length: "Wachtwoord moet minimaal 8 tekens bevatten",
     password_max_length: "Wachtwoord mag maximaal 128 tekens bevatten",
     user_not_found: "Gebruiker niet gevonden",
-    session_expired_sign_in:
-      "Je sessie is verlopen. Meld je opnieuw aan.",
+    session_expired_sign_in: "Je sessie is verlopen. Meld je opnieuw aan.",
     current_password_incorrect: "Huidig wachtwoord is onjuist",
-    failed_change_password: "Je wachtwoord kon niet worden gewijzigd. Probeer het opnieuw.",
+    failed_change_password:
+      "Je wachtwoord kon niet worden gewijzigd. Probeer het opnieuw.",
     plan_badge_star: "Star",
     plan_badge_nova: "Nova",
     plan_badge_supernova: "Supernova",
@@ -4557,8 +4711,7 @@ export const nl = {
     previous_password: "Vorig wachtwoord",
     password_change_sent_mail_locked:
       "Je wachtwoord is gewijzigd. {{count}} verzonden e-mails waren versleuteld met een eerder wachtwoord en zijn niet bijgewerkt. Selecteer Gegevens herstellen in de banner boven je inbox om ze te ontgrendelen.",
-    password_changed_signing_out:
-      "Wachtwoord gewijzigd. Je wordt uitgelogd...",
+    password_changed_signing_out: "Wachtwoord gewijzigd. Je wordt uitgelogd...",
     password_changed_success: "Wachtwoord gewijzigd",
     session_security: "Sessiebeveiliging",
     browsers_and_devices: "Browsers en apparaten",
@@ -4571,7 +4724,8 @@ export const nl = {
     sign_out_everywhere_confirm:
       "Overal elders uitloggen? Dit beëindigt alle andere actieve sessies.",
     sign_out_everywhere_success: "Uitgelogd bij {{count}} andere sessie(s)",
-    failed_sign_out: "Andere sessies konden niet worden uitgelogd. Probeer het opnieuw.",
+    failed_sign_out:
+      "Andere sessies konden niet worden uitgelogd. Probeer het opnieuw.",
     active_now: "Nu actief",
     minutes_ago: "{{count}} minuten geleden",
     minutes_ago_one: "{{count}} minuut geleden",
@@ -4583,10 +4737,10 @@ export const nl = {
     signed_in_date: "Ingelogd op {{date}}",
     sign_out: "Uitloggen",
     sign_out_all_other: "Alle andere sessies uitloggen",
-    sign_out_session_confirm:
-      "Deze sessie uitloggen?",
+    sign_out_session_confirm: "Deze sessie uitloggen?",
     no_active_sessions: "Geen actieve sessies gevonden",
-    failed_load_sessions: "Sessies konden niet worden geladen. Probeer het opnieuw.",
+    failed_load_sessions:
+      "Sessies konden niet worden geladen. Probeer het opnieuw.",
     failed_load_security_status:
       "Je beveiligingsinstellingen zijn niet geladen. Probeer het opnieuw.",
     load_more_sessions: "{{count}} meer sessies laden",
@@ -4649,7 +4803,8 @@ export const nl = {
     toast_duration_longer: "Langer (10 s)",
     toast_duration_longest: "Langst (20 s)",
     notification_content: "Tonen",
-    notification_content_description: "Kies wat meldingen van nieuwe e-mails laten zien",
+    notification_content_description:
+      "Kies wat meldingen van nieuwe e-mails laten zien",
     notification_content_full: "Afzender en onderwerp",
     notification_content_sender: "Alleen afzender",
     notification_content_hidden: "Geen afzender of onderwerp",
@@ -4666,7 +4821,8 @@ export const nl = {
     emails_per_page_description:
       "Aantal e-mails per pagina in Postvak IN, Archief en andere mappen",
     continuous_scrolling: "Doorlopend scrollen",
-    continuous_scrolling_description: "Laadt meer e-mails terwijl je scrolt, in plaats van ze per pagina te tonen",
+    continuous_scrolling_description:
+      "Laadt meer e-mails terwijl je scrolt, in plaats van ze per pagina te tonen",
     immediately: "Direct",
     after_1_second: "Na 1 seconde",
     after_3_seconds: "Na 3 seconden",
@@ -4765,11 +4921,15 @@ export const nl = {
     developer_mode_description:
       "Toon het tabblad Ontwikkelaar met build-info, cryptostatus en foutopsporingstools",
     launch_at_login: "Aster Mail openen bij het inloggen",
-    launch_at_login_description: "Aster Mail start wanneer je inlogt op je computer, zodat nieuwe e-mail binnenkomt zonder dat je de app eerst opent.",
+    launch_at_login_description:
+      "Aster Mail start wanneer je inlogt op je computer, zodat nieuwe e-mail binnenkomt zonder dat je de app eerst opent.",
     start_minimized: "Geminimaliseerd starten",
-    start_minimized_description: "Wanneer Aster Mail bij het inloggen opent, blijft het zonder venster op de achtergrond. Klik op het pictogram in het systeemvak of de menubalk om het te openen.",
-    launch_at_login_move_to_applications: "Verplaats Aster Mail eerst naar de map Apps om het bij het inloggen te openen.",
-    launch_at_login_reason: "Open Aster Mail bij het inloggen zodat nieuwe e-mail op de achtergrond binnenkomt.",
+    start_minimized_description:
+      "Wanneer Aster Mail bij het inloggen opent, blijft het zonder venster op de achtergrond. Klik op het pictogram in het systeemvak of de menubalk om het te openen.",
+    launch_at_login_move_to_applications:
+      "Verplaats Aster Mail eerst naar de map Apps om het bij het inloggen te openen.",
+    launch_at_login_reason:
+      "Open Aster Mail bij het inloggen zodat nieuwe e-mail op de achtergrond binnenkomt.",
     close_to_tray: "Blijven draaien als je het venster sluit",
     close_to_tray_description:
       "Aster Mail blijft in het meldingengebied staan, zodat nieuwe e-mail binnen blijft komen. Zet dit uit om af te sluiten als je het venster sluit.",
@@ -4777,13 +4937,18 @@ export const nl = {
     hide_dock_on_close_description:
       "Als je het venster sluit, verdwijnt Aster Mail uit het Dock en de appkiezer en blijft het actief in de menubalk. Klik op het symbool in de menubalk om het weer te openen.",
     download_location: "Downloadlocatie",
-    download_location_description: "Kies de map waarin je gedownloade bestanden worden opgeslagen.",
+    download_location_description:
+      "Kies de map waarin je gedownloade bestanden worden opgeslagen.",
     download_location_change: "Wijzigen",
     download_location_reset: "Herstellen",
-    download_location_changed: "Downloads worden nu opgeslagen in de map die je hebt gekozen.",
-    download_location_reset_done: "Downloads worden nu opgeslagen in je map Downloads.",
-    download_location_unwritable: "Je kunt geen downloads opslaan in deze map. Kies een andere map.",
-    download_location_unavailable: "Deze map is niet beschikbaar. Totdat hij terug is, worden downloads opgeslagen in je map Downloads.",
+    download_location_changed:
+      "Downloads worden nu opgeslagen in de map die je hebt gekozen.",
+    download_location_reset_done:
+      "Downloads worden nu opgeslagen in je map Downloads.",
+    download_location_unwritable:
+      "Je kunt geen downloads opslaan in deze map. Kies een andere map.",
+    download_location_unavailable:
+      "Deze map is niet beschikbaar. Totdat hij terug is, worden downloads opgeslagen in je map Downloads.",
     time_format: "Tijdnotatie",
     time_format_description: "Kies hoe de tijd wordt weergegeven",
     twelve_hours: "12 uur",
@@ -4888,6 +5053,10 @@ export const nl = {
     billing_storage_status_ok: "Ruim voldoende ruimte",
     billing_storage_status_near: "Bijna vol",
     billing_storage_status_full: "Actie vereist",
+    billing_storage_status_full_tip:
+      "You have reached the limit for your plan. Upgrade to add more.",
+    billing_storage_status_near_tip:
+      "You are close to the limit for your plan.",
     billing_upgrade_note: "Altijd opzegbaar. Je e-mail blijft van jou.",
     billing_thanks_title: "Bedankt dat je Aster steunt",
     billing_thanks_body:
@@ -5080,7 +5249,8 @@ export const nl = {
     too_many_requests:
       "Je doet dat te snel. Wacht even en probeer het opnieuw.",
     please_log_in_feedback: "Meld je aan om feedback te verzenden.",
-    failed_send_feedback: "Je feedback kon niet worden verzonden. Probeer het opnieuw.",
+    failed_send_feedback:
+      "Je feedback kon niet worden verzonden. Probeer het opnieuw.",
     other_ways_to_reach: "Contact opnemen met support",
     reset_to_defaults: "Standaardinstellingen herstellen",
     section_reset: "Sectie naar standaard hersteld",
@@ -5146,7 +5316,8 @@ export const nl = {
     dmarc_record: "DMARC-record (TXT)",
     tls_reporting: "TLS-rapportage",
     tlsrpt_record: "TLS-RPT-record",
-    tlsrpt_description: "Ontvangende servers sturen je een dagelijks overzicht als versleutelde bezorging naar je domein mislukt, zodat je problemen ziet voordat je gebruikers ze merken.",
+    tlsrpt_description:
+      "Ontvangende servers sturen je een dagelijks overzicht als versleutelde bezorging naar je domein mislukt, zodat je problemen ziet voordat je gebruikers ze merken.",
     dns_instruction_set_tlsrpt_host:
       "Kopieer de hostnaam hieronder naar het hostveld",
     dns_instruction_set_tlsrpt_value:
@@ -5202,8 +5373,7 @@ export const nl = {
     alias_too_new_title: "Deze alias kan nog niet worden verwijderd",
     alias_too_new_message:
       "Nieuwe aliassen blijven 30 dagen actief. Je kunt deze vanaf {{date}} verwijderen, of upgrade naar Supernova om aliassen meteen te verwijderen.",
-    ghost_alias_too_new_title:
-      "Deze ghost-alias kan nog niet verlopen",
+    ghost_alias_too_new_title: "Deze ghost-alias kan nog niet verlopen",
     ghost_alias_too_new_message:
       "Nieuwe ghost-aliassen blijven 30 dagen actief. Je kunt deze vanaf {{date}} laten verlopen, of upgrade naar Supernova om ghost-aliassen meteen te laten verlopen.",
     delete_signature_confirmation:
@@ -5267,6 +5437,14 @@ export const nl = {
     keyserver_status_not_published: "Niet gepubliceerd",
     keyserver_status_awaiting: "Wacht op bevestiging",
     keyserver_status_failed: "Mislukt",
+    keyserver_tip_published:
+      "Your public key is listed on keyservers. People who look up your address can find it and encrypt mail to you.",
+    keyserver_tip_not_published:
+      "Your public key is not listed on any keyserver yet. Nobody can find it by searching, so publish it only if you want people to encrypt mail to you with a key lookup.",
+    keyserver_tip_awaiting:
+      "A keyserver sent a confirmation email. Open it and confirm to finish publishing your key.",
+    keyserver_tip_failed:
+      "Publishing your key did not work. Try again in a few minutes.",
     keyserver_awaiting_hint:
       "Je sleutel is geüpload. Controleer je inbox op een bevestigingsmail van keys.openpgp.org en klik op de link om het publiceren af te ronden.",
     keyserver_failed_hint:
@@ -5452,8 +5630,7 @@ export const nl = {
     address_change_done_partial:
       "Je adres is gewijzigd, maar je versleutelingssleutel is niet volledig bijgewerkt. Tot die tijd staat je nieuwe adres niet op je sleutel.",
     address_change_updating_key: "Je encryptiesleutel wordt bijgewerkt",
-    address_change_failed:
-      "Kan je adres niet wijzigen. Probeer het opnieuw.",
+    address_change_failed: "Kan je adres niet wijzigen. Probeer het opnieuw.",
     address_change_code_too_many:
       "Te veel onjuiste codes. Start de wijziging opnieuw om een nieuwe code te krijgen.",
     address_change_code_expired:
@@ -5502,12 +5679,10 @@ export const nl = {
     alias_grace_upgrade_hint: "Upgrade om deze alias actief te houden",
     alias_reserved_upgrade_hint: "Upgrade om deze alias te heractiveren",
     invalid_address: "Voer een geldig e-mailadres in.",
-    alias_already_taken:
-      "Deze alias is al in gebruik. Probeer een andere.",
+    alias_already_taken: "Deze alias is al in gebruik. Probeer een andere.",
     alias_create_failed:
       "Kan deze alias niet aanmaken. Probeer het opnieuw. Je andere aliassen zijn ongewijzigd.",
-    alias_generate_failed:
-      "Kan geen alias genereren. Probeer het opnieuw.",
+    alias_generate_failed: "Kan geen alias genereren. Probeer het opnieuw.",
     alias_invalid:
       "Deze alias is niet geldig. Gebruik alleen letters, cijfers, punten, underscores en koppeltekens.",
     domain_not_available:
@@ -5588,11 +5763,15 @@ export const nl = {
       "Je provider accepteert de opgeslagen aanmelding voor dit account niet meer. Als je het account wilt blijven gebruiken, koppel je het opnieuw.",
     external_message_rejected:
       "De mailserver van dit account heeft geweigerd dit bericht te verzenden.",
-    external_send_reconnect_required: "Als je vanaf dit account wilt verzenden, koppel je het opnieuw en geef je Aster Mail toestemming om e-mail te verzenden.",
-    external_provider_not_ready: "Je provider heeft de aanmelding geaccepteerd, maar heeft de mailbox nog niet geopend voor Aster Mail. Wacht een paar minuten en probeer het daarna opnieuw.",
+    external_send_reconnect_required:
+      "Als je vanaf dit account wilt verzenden, koppel je het opnieuw en geef je Aster Mail toestemming om e-mail te verzenden.",
+    external_provider_not_ready:
+      "Je provider heeft de aanmelding geaccepteerd, maar heeft de mailbox nog niet geopend voor Aster Mail. Wacht een paar minuten en probeer het daarna opnieuw.",
     oauth_folder_picker_title: "Kies mappen om te synchroniseren",
-    oauth_folder_picker_description: "Aster Mail kopieert alleen e-mail uit de mappen die je selecteert. Postvak IN is al geselecteerd.",
-    oauth_folder_picker_load_failed: "De mappen van dit account kunnen niet worden geladen.",
+    oauth_folder_picker_description:
+      "Aster Mail kopieert alleen e-mail uit de mappen die je selecteert. Postvak IN is al geselecteerd.",
+    oauth_folder_picker_load_failed:
+      "De mappen van dit account kunnen niet worden geladen.",
     oauth_folder_picker_none_selected: "Selecteer ten minste één map.",
     oauth_folder_picker_start: "Synchronisatie starten",
     show_password_toggle: "Wachtwoord tonen",
@@ -5600,8 +5779,7 @@ export const nl = {
     hide_smtp_password: "SMTP-wachtwoord verbergen",
     show_smtp_password: "SMTP-wachtwoord tonen",
     please_enter_password: "Voer je wachtwoord in om door te gaan.",
-    please_enter_2fa_code:
-      "Voer de huidige code uit je authenticator-app in.",
+    please_enter_2fa_code: "Voer de huidige code uit je authenticator-app in.",
     invalid_2fa_code:
       "Die code komt niet overeen. Voer de huidige code uit je authenticator-app in.",
     incorrect_password_error:
@@ -5827,7 +6005,8 @@ export const nl = {
       "Maak alternatieve e-mailadressen aan die doorsturen naar je hoofdinbox. Gebruik ze om je privacy te beschermen of inkomende e-mail te organiseren.",
     twin_address_reserved: "Voor je gereserveerd",
     twin_address_available: "Voor je beschikbaar",
-    twin_address_reserved_multiple: "Op {{ count }} domeinen voor je gereserveerd",
+    twin_address_reserved_multiple:
+      "Op {{ count }} domeinen voor je gereserveerd",
     twin_address_create: "Alias aanmaken",
     twin_address_dismiss: "Sluiten",
     custom_domain_addresses_note:
@@ -5848,6 +6027,88 @@ export const nl = {
     domain_receives_mail_send_pending:
       "Ontvangt e-mail. Rond de installatie af om vanaf dit domein te verzenden.",
     used_count: "{{current}} / {{max}} gebruikt",
+    domains_usage_tip:
+      "You have used {{current}} of {{max}} domains on your plan.",
+    domains_app_what_you_can_do: "What you can do",
+    domains_app_know_heading: "Good to know",
+    domains_app_know_middleman_title: "Aster handles the registrar for you",
+    domains_app_know_middleman_desc:
+      "Aster registers and manages your domain through NameSilo, an ICANN-accredited registrar. You work only with Aster, and you never need a separate registrar account.",
+    domains_app_know_privacy_title: "Your details stay private",
+    domains_app_know_privacy_desc:
+      "Aster keeps your contact details out of public WHOIS where the registry allows. A few extensions require public data, and Aster cannot hide it there.",
+    domains_app_know_accurate_title: "Registration details must be accurate",
+    domains_app_know_accurate_desc:
+      "ICANN rules require accurate contact details for every domain. A domain with false details can be suspended.",
+    domains_app_know_transfer_title: "New domains are locked for 60 days",
+    domains_app_know_transfer_desc:
+      "ICANN rules lock every new registration and transfer for 60 days. You can move the domain to another registrar after that.",
+    domains_app_know_renew_title: "Renewals keep your addresses working",
+    domains_app_know_renew_desc:
+      "You see the renewal price before you pay. If a domain expires, its website and email addresses stop working, so turn on automatic renewal or renew it yourself.",
+    domains_app_know_refund_title: "Registrations are final",
+    domains_app_know_refund_desc:
+      "Check the name before you pay. If the domain becomes unavailable before Aster registers it, you are refunded automatically.",
+    domains_app_info_dns:
+      "DNS records are public settings that tell the internet where to deliver your mail and how to check it came from you. MX records receive mail. SPF, DKIM, and DMARC help other servers trust mail from your domain.",
+    domains_app_info_whois:
+      "WHOIS is a public directory that lists who registered a domain. Aster keeps your details out of it where the registry allows.",
+    domains_app_info_icann:
+      "ICANN is the nonprofit that sets the rules for domain names. Every registrar must follow them.",
+    domains_app_info_lock:
+      "A registrar lock stops a domain from moving to another registrar. ICANN requires it for the first 60 days after a new registration or transfer.",
+    domains_app_terms: "Terms of service",
+    domains_app_moved_note:
+      "Your current domains have moved over to Aster Domains automatically. Nothing has changed, and this is a new interface for the same domains.",
+    domain_action_hide_records: "Hide DNS records",
+    domain_action_manage_dns: "Edit DNS records",
+    domain_action_registration: "Renewal and registration",
+    domains_app_process_heading: "How it works",
+    domains_app_step_choose_title: "Choose a domain",
+    domains_app_step_choose_desc:
+      "Search for a name, transfer one in, or connect your own.",
+    domains_app_step_register_title: "Pay and register",
+    domains_app_step_register_desc:
+      "Aster registers it for you, with no separate registrar account.",
+    domains_app_step_dns_title: "Set up DNS",
+    domains_app_step_dns_desc: "Aster adds and checks your mail records.",
+    domains_app_step_address_title: "Add addresses",
+    domains_app_step_address_desc:
+      "Create addresses on the domain and use them in Aster Mail.",
+    domains_app_step_renew_title: "Renew",
+    domains_app_step_renew_desc:
+      "See the price first, then turn on automatic renewal.",
+    domains_app_title: "Aster Domains",
+    domains_app_intro:
+      "Register domains, manage your DNS, and run everything through Aster as your DNS provider.",
+    domains_app_register_title: "Register new domains",
+    domains_app_register_desc:
+      "Search for a domain and buy it. Aster sets up your mail DNS records for you.",
+    domains_app_transfer_title: "Transfer domains in",
+    domains_app_transfer_desc:
+      "Move a domain you already own to Aster and manage it in one place.",
+    domains_app_dns_title: "Manage your DNS",
+    domains_app_dns_desc:
+      "Edit records, check your email setup, and control renewals without leaving Aster.",
+    domains_app_connect_title: "Connect a domain you own",
+    domains_app_connect_desc:
+      "Keep your registrar and use the domain with Aster Mail addresses.",
+    domains_app_more_note:
+      "We may add more services to Aster Domains, and some may be free with your Aster account.",
+    domains_app_open: "Open Aster Domains",
+    domains_app_path_heading: "Which one are you?",
+    domains_app_path_own_title: "I already have a domain",
+    domains_app_path_own_desc:
+      "Keep it at your current registrar. Aster shows you the DNS records to add there, then checks them for you.",
+    domains_app_manage_cta: "Manage my domains",
+    domains_app_path_own_cta: "Add my domain",
+    domains_app_path_buy_title: "I need a domain",
+    domains_app_path_buy_desc:
+      "Search for a name and buy it from Aster. We set up all DNS records for you, so there is nothing to copy.",
+    domains_app_path_buy_cta: "Buy a domain",
+    domains_app_learn_more: "Learn more",
+    app_version_tip:
+      "This is your current version number. It tells you which release of {{product}} you are using. Include it when you contact support so we can match your report to the right release, and check Settings to see if an update is available.",
     alias_usage_remaining: "Je hebt nog {{count}} aliassen in je abonnement",
     alias_usage_remaining_one: "Je hebt nog {{count}} alias in je abonnement",
     alias_usage_remaining_other:
@@ -5858,6 +6119,7 @@ export const nl = {
       "{{plan}} geeft je onbeperkt aliassen voor {{price}} per maand.",
     alias_cap_upsell_alternative:
       "{{plan}} heft de aliaslimiet op als je er meer nodig hebt.",
+    alias_cap_upsell_title: "Meer aliassen krijgen",
     alias_cap_upsell_cta: "Upgraden naar {{plan}}",
     special_offer_button: "Speciale aanbieding",
     special_offer_title: "Privé-e-mail voor de helft van de prijs",
@@ -5899,12 +6161,16 @@ export const nl = {
     special_offer_fine_print_year:
       "Je betaalt {{offer_price}} voor het eerste jaar. Daarna wordt je abonnement verlengd voor {{price}} per jaar totdat je het opzegt in Instellingen.",
     special_offer_billing_period: "Factuurperiode",
-    special_offer_black_friday_title: "Black Friday: {{percent}}% korting gedurende {{months}} maanden",
-    special_offer_black_friday_body: "Krijg {{percent}}% korting op elk jaarabonnement, of elk maandabonnement behalve Star, voor je eerste {{months}} maanden.",
+    special_offer_black_friday_title:
+      "Black Friday: {{percent}}% korting gedurende {{months}} maanden",
+    special_offer_black_friday_body:
+      "Krijg {{percent}}% korting op elk jaarabonnement, of elk maandabonnement behalve Star, voor je eerste {{months}} maanden.",
     holiday_offer_hero_off: "KORTING",
     holiday_offer_hero_first_months: "voor je eerste {{months}} maanden",
-    holiday_offer_title: "Feestdagenaanbieding: {{percent}}% korting voor {{months}} maanden",
-    holiday_offer_body: "Krijg {{percent}}% korting op je eerste {{months}} maanden van elk jaarabonnement, of elk maandabonnement behalve Star.",
+    holiday_offer_title:
+      "Feestdagenaanbieding: {{percent}}% korting voor {{months}} maanden",
+    holiday_offer_body:
+      "Krijg {{percent}}% korting op je eerste {{months}} maanden van elk jaarabonnement, of elk maandabonnement behalve Star.",
     holiday_offer_mode_label: "Voor wie de aanbieding is",
     holiday_offer_for_me: "Voor mij",
     holiday_offer_as_gift: "Als cadeau",
@@ -5919,14 +6185,19 @@ export const nl = {
     gift_button_hide: "Cadeauknop verbergen",
     gift_button_dont_show: "Cadeauknop niet meer tonen",
     gift_button_hidden_toast: "De cadeauknop is verborgen.",
-    gift_error_limit_reached: "Je hebt het maximale aantal cadeaus voor deze aanbieding gekocht.",
-    gift_error_checkouts_open: "Je hebt meerdere onvoltooide cadeau-aankopen. Probeer het later opnieuw.",
+    gift_error_limit_reached:
+      "Je hebt het maximale aantal cadeaus voor deze aanbieding gekocht.",
+    gift_error_checkouts_open:
+      "Je hebt meerdere onvoltooide cadeau-aankopen. Probeer het later opnieuw.",
     gift_error_unavailable: "Cadeaus zijn momenteel niet beschikbaar.",
     gift_error_already_redeemed: "Dit cadeau is al ingewisseld.",
     gift_error_void: "Dit cadeau is niet meer geldig.",
-    gift_error_not_found: "Deze cadeaulink is ongeldig. Controleer of je de hele link hebt gekopieerd.",
-    gift_error_own_purchase: "Je kunt een cadeau dat je zelf hebt gekocht niet inwisselen. Stuur de link naar de persoon voor wie het is.",
-    gift_error_recipient_has_plan: "Dit account heeft al een betaald abonnement. Log in met een account op het gratis abonnement om dit cadeau te gebruiken.",
+    gift_error_not_found:
+      "Deze cadeaulink is ongeldig. Controleer of je de hele link hebt gekopieerd.",
+    gift_error_own_purchase:
+      "Je kunt een cadeau dat je zelf hebt gekocht niet inwisselen. Stuur de link naar de persoon voor wie het is.",
+    gift_error_recipient_has_plan:
+      "Dit account heeft al een betaald abonnement. Log in met een account op het gratis abonnement om dit cadeau te gebruiken.",
     gift_error_generic: "Er is iets misgegaan. Probeer het opnieuw.",
     gift_status_ready: "Klaar om te versturen",
     gift_status_redeemed: "Ingewisseld",
@@ -5935,39 +6206,49 @@ export const nl = {
     gift_row_title: "{{plan}} voor {{term}}",
     gift_copy_link: "Link kopiëren",
     gift_buy_unavailable: "Cadeaus zijn momenteel niet te koop.",
-    gift_purchase_received: "Bedankt voor je aankoop. Je cadeaulink verschijnt hier zo.",
-    gift_purchase_cancelled: "Afrekenen geannuleerd. Er is niets in rekening gebracht.",
+    gift_purchase_received:
+      "Bedankt voor je aankoop. Je cadeaulink verschijnt hier zo.",
+    gift_purchase_cancelled:
+      "Afrekenen geannuleerd. Er is niets in rekening gebracht.",
     gift_back_to_mail: "Terug naar Mail",
     gift_page_title: "Cadeaus",
-    gift_page_body: "Stuur elke link naar de persoon voor wie hij bedoeld is. Die meldt zich aan of maakt een account om hem in te wisselen.",
-    gift_pending: "Je betaling wordt bevestigd. Je cadeaulink verschijnt hier binnenkort.",
+    gift_page_body:
+      "Stuur elke link naar de persoon voor wie hij bedoeld is. Die meldt zich aan of maakt een account om hem in te wisselen.",
+    gift_pending:
+      "Je betaling wordt bevestigd. Je cadeaulink verschijnt hier binnenkort.",
     gift_buy_title: "Een cadeau geven",
     gift_redeem_unavailable_title: "Dit cadeau is niet beschikbaar",
     gift_redeemed_title: "Je hebt nu {{plan}}",
     gift_redeemed_body: "Je cadeau geldt voor {{term}}.",
     gift_open_mail: "Aster Mail openen",
     gift_redeem_title: "Je hebt Aster {{plan}} cadeau gekregen",
-    gift_redeem_body: "Iemand heeft je {{term}} Aster {{plan}} gegeven. Meld je aan met een account met het gratis abonnement om het in te wisselen.",
+    gift_redeem_body:
+      "Iemand heeft je {{term}} Aster {{plan}} gegeven. Meld je aan met een account met het gratis abonnement om het in te wisselen.",
     gift_redeem_cta: "Cadeau inwisselen",
-    gift_redeem_fine_print: "Het cadeau geldt voor het account waarmee je bent ingelogd.",
+    gift_redeem_fine_print:
+      "Het cadeau geldt voor het account waarmee je bent ingelogd.",
     gift_create_account: "Account aanmaken",
     gift_sign_in: "Inloggen",
     gift_billing_entry_title: "Geef Aster cadeau",
-    gift_billing_entry_body: "Koop Aster voor iemand en stuur een link om het in te wisselen.",
+    gift_billing_entry_body:
+      "Koop Aster voor iemand en stuur een link om het in te wisselen.",
     gift_billing_entry_cta: "Een cadeau geven",
     gift_hero_line: "Geef Aster cadeau voor {{percent}}% minder",
     gift_modal_title: "Geef iemand Aster",
     gift_page_headline: "Geef Aster cadeau voor {{percent}}% minder",
-    gift_recipient_benefit: "Ze krijgen een privé, versleutelde inbox en agenda zonder advertenties.",
+    gift_recipient_benefit:
+      "Ze krijgen een privé, versleutelde inbox en agenda zonder advertenties.",
     gift_offer_ends_on: "Aanbieding eindigt op {{date}}",
     gift_features_title: "Wat ze krijgen met {{plan}}",
     gift_cta_full: "Geef {{term}} {{plan}} voor {{price}}",
     gift_how_it_works: "Eén keer betalen. Het cadeau wordt nooit verlengd.",
-    gift_page_lead: "Geef een vriend of familielid privé-e-mail en een privéagenda, beveiligd met end-to-end-versleuteling. Kies een abonnement en een looptijd, betaal één keer en stuur de cadeaulink. Aster heeft geen advertenties en geen investeerders, dus elk cadeau helpt te financieren wat er komt.",
+    gift_page_lead:
+      "Geef een vriend of familielid privé-e-mail en een privéagenda, beveiligd met end-to-end-versleuteling. Kies een abonnement en een looptijd, betaal één keer en stuur de cadeaulink. Aster heeft geen advertenties en geen investeerders, dus elk cadeau helpt te financieren wat er komt.",
     gift_history_title: "Jouw cadeaus",
     special_offer_ends_in: "Eindigt over {{time}}",
     special_offer_not_on_star_monthly: "Niet beschikbaar voor Star maandelijks",
-    special_offer_renews_at: "Wordt na {{months}} maanden verlengd voor {{price}}",
+    special_offer_renews_at:
+      "Wordt na {{months}} maanden verlengd voor {{price}}",
     special_offer_prices_in_usd:
       "Prijzen zijn in Amerikaanse dollars (USD), de valuta waarin je betaalt.",
     special_offer_success_title_plan: "Bedankt. Je hebt nu {{plan}}.",
@@ -5999,7 +6280,8 @@ export const nl = {
       "Voer je domeinnaam in. Nadat je het domein hebt toegevoegd, begeleidt Aster je door de DNS-instelling.",
     domain_limit_all_used:
       "Je hebt alle {{count}} domeinen van je huidige abonnement gebruikt.",
-    domain_limit_all_used_one: "Je huidige abonnement bevat 1 domein, en dat gebruik je al.",
+    domain_limit_all_used_one:
+      "Je huidige abonnement bevat 1 domein, en dat gebruik je al.",
     domain_without_www_note: "Voer je domein in zonder www of https://",
     catch_all_label: "Catch-all",
     bimi_adj_added_title: "Titel toegevoegd.",
@@ -6143,19 +6425,31 @@ export const nl = {
     mta_sts_state_pending_certificate: "Certificaat wordt uitgegeven",
     mta_sts_state_live: "Actief",
     mta_sts_state_attention: "Aandacht nodig",
-    mta_sts_row_off: "Vereis versleutelde verbindingen voor mail naar dit domein.",
-    mta_sts_row_locked: "Gehoste MTA-STS is beschikbaar bij Nova, Supernova, Duo en Family.",
-    mta_sts_row_retiring: "Je beleid wordt uitgeschakeld. Afzenders vereisen geen versleuteling meer zodra hun gecachte kopie verloopt.",
-    mta_sts_row_pending_dns: "Voeg de DNS-records toe die in de MTA-STS-instellingen staan.",
-    mta_sts_row_pending_dns_managed: "Aster voegt de DNS-records voor je toe. Dit kan een paar minuten duren.",
-    mta_sts_row_pending_certificate: "Je DNS-records staan klaar. Aster geeft een certificaat uit.",
+    mta_sts_row_off:
+      "Vereis versleutelde verbindingen voor mail naar dit domein.",
+    mta_sts_row_locked:
+      "Gehoste MTA-STS is beschikbaar bij Nova, Supernova, Duo en Family.",
+    mta_sts_row_retiring:
+      "Je beleid wordt uitgeschakeld. Afzenders vereisen geen versleuteling meer zodra hun gecachte kopie verloopt.",
+    mta_sts_row_pending_dns:
+      "Voeg de DNS-records toe die in de MTA-STS-instellingen staan.",
+    mta_sts_row_pending_dns_managed:
+      "Aster voegt de DNS-records voor je toe. Dit kan een paar minuten duren.",
+    mta_sts_row_pending_certificate:
+      "Je DNS-records staan klaar. Aster geeft een certificaat uit.",
     mta_sts_row_live: "Afzenders kunnen je beleid vinden en gebruiken.",
-    mta_sts_row_attention: "Er is iets veranderd. Open de MTA-STS-instellingen om het te controleren.",
-    mta_sts_row_inactive: "Verifieer eerst dit domein om MTA-STS in te stellen.",
-    mta_sts_attention_plan: "Je abonnement bevat geen gehoste MTA-STS. Upgrade je abonnement om je beleid te behouden.",
-    mta_sts_attention_domain: "Dit domein is niet geverifieerd, dus Aster publiceert je beleid niet. Verifieer het domein om het weer te publiceren.",
-    mta_sts_attention_certificate: "Aster kon geen certificaat uitgeven voor je beleidshost. Controleer of het CNAME-record overeenkomt met de getoonde waarde en controleer daarna opnieuw.",
-    mta_sts_attention_records: "Een of meer DNS-records ontbreken of komen niet overeen. Werk ze bij met de getoonde waarden.",
+    mta_sts_row_attention:
+      "Er is iets veranderd. Open de MTA-STS-instellingen om het te controleren.",
+    mta_sts_row_inactive:
+      "Verifieer eerst dit domein om MTA-STS in te stellen.",
+    mta_sts_attention_plan:
+      "Je abonnement bevat geen gehoste MTA-STS. Upgrade je abonnement om je beleid te behouden.",
+    mta_sts_attention_domain:
+      "Dit domein is niet geverifieerd, dus Aster publiceert je beleid niet. Verifieer het domein om het weer te publiceren.",
+    mta_sts_attention_certificate:
+      "Aster kon geen certificaat uitgeven voor je beleidshost. Controleer of het CNAME-record overeenkomt met de getoonde waarde en controleer daarna opnieuw.",
+    mta_sts_attention_records:
+      "Een of meer DNS-records ontbreken of komen niet overeen. Werk ze bij met de getoonde waarden.",
     mta_sts_record_policy_host: "Beleidshost",
     mta_sts_record_policy_id: "Beleids-ID",
     mta_sts_record_tls_reporting: "TLS-rapporten",
@@ -6165,42 +6459,60 @@ export const nl = {
     mta_sts_status_wrong: "Komt niet overeen",
     mta_sts_status_stale: "Oude ID",
     mta_sts_status_multiple: "Meer dan één record",
-    mta_sts_error_throttled: "Je brengt te snel wijzigingen aan. Wacht een paar minuten en probeer het daarna opnieuw.",
-    mta_sts_error_registrar: "Aster kon de DNS-records bij je registrar niet bijwerken. Probeer het later opnieuw.",
-    mta_sts_error_record_conflict: "Dit domein heeft al een ander MTA-STS-record. Verwijder het en probeer het daarna opnieuw.",
-    mta_sts_error_domain_in_use: "MTA-STS is voor dit domein al ingesteld in een ander account.",
-    mta_sts_error_capacity: "Aster kan op dit moment geen nieuwe MTA-STS-beleidsregels instellen. Probeer het later opnieuw.",
-    mta_sts_error_not_verified: "Verifieer dit domein voordat je MTA-STS inschakelt.",
+    mta_sts_error_throttled:
+      "Je brengt te snel wijzigingen aan. Wacht een paar minuten en probeer het daarna opnieuw.",
+    mta_sts_error_registrar:
+      "Aster kon de DNS-records bij je registrar niet bijwerken. Probeer het later opnieuw.",
+    mta_sts_error_record_conflict:
+      "Dit domein heeft al een ander MTA-STS-record. Verwijder het en probeer het daarna opnieuw.",
+    mta_sts_error_domain_in_use:
+      "MTA-STS is voor dit domein al ingesteld in een ander account.",
+    mta_sts_error_capacity:
+      "Aster kan op dit moment geen nieuwe MTA-STS-beleidsregels instellen. Probeer het later opnieuw.",
+    mta_sts_error_not_verified:
+      "Verifieer dit domein voordat je MTA-STS inschakelt.",
     mta_sts_error_unsupported: "Dit domein kan geen gehoste MTA-STS gebruiken.",
     mta_sts_error_not_enabled: "MTA-STS is niet ingeschakeld voor dit domein.",
-    mta_sts_locked_description: "Met gehoste MTA-STS leveren andere mailservers mail aan je domein alleen af via versleutelde verbindingen. Het is beschikbaar bij Nova, Supernova, Duo en Family.",
-    mta_sts_intro: "MTA-STS vertelt andere mailservers dat ze mail aan je domein alleen mogen afleveren via versleutelde, geverifieerde verbindingen. Aster host het beleidsbestand en het bijbehorende certificaat voor je.",
+    mta_sts_locked_description:
+      "Met gehoste MTA-STS leveren andere mailservers mail aan je domein alleen af via versleutelde verbindingen. Het is beschikbaar bij Nova, Supernova, Duo en Family.",
+    mta_sts_intro:
+      "MTA-STS vertelt andere mailservers dat ze mail aan je domein alleen mogen afleveren via versleutelde, geverifieerde verbindingen. Aster host het beleidsbestand en het bijbehorende certificaat voor je.",
     mta_sts_mode_label: "Modus",
     mta_sts_mode_testing: "Testen",
-    mta_sts_mode_testing_description: "Afzenders melden verbindingsproblemen, maar leveren mail toch af als een beveiligde verbinding mislukt. Begin met deze modus.",
+    mta_sts_mode_testing_description:
+      "Afzenders melden verbindingsproblemen, maar leveren mail toch af als een beveiligde verbinding mislukt. Begin met deze modus.",
     mta_sts_mode_enforce: "Afdwingen",
-    mta_sts_mode_enforce_description: "Afzenders leveren geen mail af tenzij ze een beveiligde verbinding kunnen maken.",
+    mta_sts_mode_enforce_description:
+      "Afzenders leveren geen mail af tenzij ze een beveiligde verbinding kunnen maken.",
     mta_sts_turn_on: "Inschakelen",
     mta_sts_turning_on: "Wordt ingeschakeld",
     mta_sts_save_mode: "Modus opslaan",
     mta_sts_records_title: "DNS-records",
-    mta_sts_records_description: "Voeg deze records toe bij je DNS-provider. Aster controleert ze automatisch.",
-    mta_sts_records_managed: "Aster beheert de DNS van dit domein en voegt deze records voor je toe.",
-    mta_sts_tls_reporting_description: "Het TLS-rapportagerecord is optioneel. Het vraagt afzenders om verbindingsproblemen aan Aster te melden.",
-    mta_sts_certificate_pending: "Aster geeft een certificaat uit voor je beleidshost. Dit duurt meestal een paar minuten.",
+    mta_sts_records_description:
+      "Voeg deze records toe bij je DNS-provider. Aster controleert ze automatisch.",
+    mta_sts_records_managed:
+      "Aster beheert de DNS van dit domein en voegt deze records voor je toe.",
+    mta_sts_tls_reporting_description:
+      "Het TLS-rapportagerecord is optioneel. Het vraagt afzenders om verbindingsproblemen aan Aster te melden.",
+    mta_sts_certificate_pending:
+      "Aster geeft een certificaat uit voor je beleidshost. Dit duurt meestal een paar minuten.",
     mta_sts_live_message: "Je beleid is actief op {url}.",
     mta_sts_policy_preview: "Beleidsbestand",
-    mta_sts_retiring_message: "MTA-STS wordt uitgeschakeld. Afzenders krijgen tot {date} een beleid met modus none, daarna stopt Aster met publiceren. Schakel MTA-STS opnieuw in om het te behouden.",
+    mta_sts_retiring_message:
+      "MTA-STS wordt uitgeschakeld. Afzenders krijgen tot {date} een beleid met modus none, daarna stopt Aster met publiceren. Schakel MTA-STS opnieuw in om het te behouden.",
     mta_sts_turn_off: "MTA-STS uitschakelen",
-    mta_sts_turn_off_description: "Afzenders vereisen geen versleutelde verbindingen meer zodra hun gecachte beleid verloopt.",
+    mta_sts_turn_off_description:
+      "Afzenders vereisen geen versleutelde verbindingen meer zodra hun gecachte beleid verloopt.",
     mta_sts_turn_off_title: "MTA-STS uitschakelen?",
-    mta_sts_turn_off_body: "Aster publiceert 8 dagen lang een beleid met modus none zodat afzenders hun gecachte kopie bijwerken, en stopt daarna met publiceren. Daarna kun je de DNS-records verwijderen.",
+    mta_sts_turn_off_body:
+      "Aster publiceert 8 dagen lang een beleid met modus none zodat afzenders hun gecachte kopie bijwerken, en stopt daarna met publiceren. Daarna kun je de DNS-records verwijderen.",
     mta_sts_turn_off_confirm: "Uitschakelen",
     mta_sts_check_again: "Opnieuw controleren",
     mta_sts_checking: "Wordt gecontroleerd",
     mta_sts_last_checked: "Laatst gecontroleerd: {date}",
     mta_sts_plan_feature: "Gehoste MTA-STS",
-    mta_sts_plan_feature_description: "Aster host een MTA-STS-beleid voor je eigen domeinen, zodat afzenders mail alleen via versleutelde verbindingen aan je afleveren.",
+    mta_sts_plan_feature_description:
+      "Aster host een MTA-STS-beleid voor je eigen domeinen, zodat afzenders mail alleen via versleutelde verbindingen aan je afleveren.",
     bimi_turn_off: "Uitschakelen",
     bimi_turn_off_body:
       "Je logo wordt direct niet meer gehost en inboxen tonen in plaats daarvan een standaardpictogram.",
@@ -6378,147 +6690,216 @@ export const nl = {
       "Sommige items kunnen op dit apparaat niet worden gelezen en worden hier daarom niet getoond.",
     external_accounts_limit_reached:
       "Je kunt maximaal {{count}} accounts koppelen. Verwijder er eerst een om een nieuw account toe te voegen.",
-    ext_v2_smtp_verify_failed: "De SMTP-server heeft het inloggen geweigerd. Controleer de server, poort, gebruikersnaam en het wachtwoord en probeer het opnieuw.",
-    ext_v2_send_only_credentials_invalid: "Sommige verzendgegevens zijn ongeldig. Controleer elk veld en probeer het opnieuw.",
+    ext_v2_smtp_verify_failed:
+      "De SMTP-server heeft het inloggen geweigerd. Controleer de server, poort, gebruikersnaam en het wachtwoord en probeer het opnieuw.",
+    ext_v2_send_only_credentials_invalid:
+      "Sommige verzendgegevens zijn ongeldig. Controleer elk veld en probeer het opnieuw.",
     ext_v2_mode_invalid: "Dit accounttype wordt niet ondersteund.",
-    ext_v2_mode_unavailable: "Dit accounttype is niet beschikbaar voor je account.",
-    ext_v2_from_not_verified: "Je kunt vanuit dit account alleen verzenden met het geverifieerde adres.",
-    ext_v2_account_paused_send: "Dit account is gepauzeerd, dus je kunt er niet vanuit verzenden. Upgrade je abonnement of verwijder een ander account om het te hervatten.",
-    ext_v2_account_changed: "Dit account is gewijzigd terwijl je het bewerkte. Laad de pagina opnieuw en probeer het nog eens.",
-    ext_v2_test_throttled: "Te veel verbindingstests. Wacht een paar minuten en probeer het opnieuw.",
-    ext_v2_send_only_limit_reached: "Je hebt de limiet voor verzendaccounts van je abonnement bereikt.",
-    ext_v2_sync_limit_reached: "Je hebt de limiet voor gesynchroniseerde accounts van je abonnement bereikt.",
+    ext_v2_mode_unavailable:
+      "Dit accounttype is niet beschikbaar voor je account.",
+    ext_v2_from_not_verified:
+      "Je kunt vanuit dit account alleen verzenden met het geverifieerde adres.",
+    ext_v2_account_paused_send:
+      "Dit account is gepauzeerd, dus je kunt er niet vanuit verzenden. Upgrade je abonnement of verwijder een ander account om het te hervatten.",
+    ext_v2_account_changed:
+      "Dit account is gewijzigd terwijl je het bewerkte. Laad de pagina opnieuw en probeer het nog eens.",
+    ext_v2_test_throttled:
+      "Te veel verbindingstests. Wacht een paar minuten en probeer het opnieuw.",
+    ext_v2_send_only_limit_reached:
+      "Je hebt de limiet voor verzendaccounts van je abonnement bereikt.",
+    ext_v2_sync_limit_reached:
+      "Je hebt de limiet voor gesynchroniseerde accounts van je abonnement bereikt.",
     ext_v2_protocol_tooltip_smtp: "Verzendt via de SMTP-server van het account",
     ext_v2_send_only_badge: "Alleen verzenden",
-    ext_v2_send_only_tooltip: "Aster Mail verzendt vanaf dit adres, maar haalt geen e-mail op.",
+    ext_v2_send_only_tooltip:
+      "Aster Mail verzendt vanaf dit adres, maar haalt geen e-mail op.",
     ext_v2_plan_paused_badge: "Gepauzeerd",
-    ext_v2_plan_paused_tooltip: "Dit account valt buiten de limiet van je abonnement en is daarom gepauzeerd. Upgrade je abonnement om het te hervatten.",
-    ext_v2_sync_limit_footer: "Je hebt de limiet voor gesynchroniseerde accounts bereikt. Je kunt nog wel verzendaccounts toevoegen.",
-    ext_v2_send_only_limit_footer: "Je hebt de limiet voor verzendaccounts bereikt. Je kunt nog wel gesynchroniseerde accounts toevoegen.",
+    ext_v2_plan_paused_tooltip:
+      "Dit account valt buiten de limiet van je abonnement en is daarom gepauzeerd. Upgrade je abonnement om het te hervatten.",
+    ext_v2_sync_limit_footer:
+      "Je hebt de limiet voor gesynchroniseerde accounts bereikt. Je kunt nog wel verzendaccounts toevoegen.",
+    ext_v2_send_only_limit_footer:
+      "Je hebt de limiet voor verzendaccounts bereikt. Je kunt nog wel gesynchroniseerde accounts toevoegen.",
     ext_v2_mode_chooser_title: "Een account toevoegen",
-    ext_v2_mode_chooser_description: "Kies hoe Aster Mail met dit account werkt.",
+    ext_v2_mode_chooser_description:
+      "Kies hoe Aster Mail met dit account werkt.",
     ext_v2_mode_sync_title: "E-mail synchroniseren",
-    ext_v2_mode_sync_description: "Aster Mail haalt e-mail op van het account en kan ermee verzenden.",
+    ext_v2_mode_sync_description:
+      "Aster Mail haalt e-mail op van het account en kan ermee verzenden.",
     ext_v2_mode_send_only_title: "Alleen verzenden",
-    ext_v2_mode_send_only_description: "Verzend vanaf het adres via de bijbehorende SMTP-server. Aster Mail haalt nooit e-mail op.",
+    ext_v2_mode_send_only_description:
+      "Verzend vanaf het adres via de bijbehorende SMTP-server. Aster Mail haalt nooit e-mail op.",
     ext_v2_upgrade_badge: "Upgrade",
     ext_v2_send_only_add_title: "Een verzendaccount toevoegen",
     ext_v2_send_only_edit_title: "Verzendaccount bewerken",
-    ext_v2_send_only_description: "Voer de SMTP-gegevens van je e-mailprovider in. Aster Mail versleutelt je wachtwoord en haalt nooit e-mail op van dit account.",
+    ext_v2_send_only_description:
+      "Voer de SMTP-gegevens van je e-mailprovider in. Aster Mail versleutelt je wachtwoord en haalt nooit e-mail op van dit account.",
     ext_v2_from_address: "Afzenderadres",
     ext_v2_from_name: "Weergavenaam",
-    ext_v2_send_only_verify_note: "Wanneer je opslaat, logt Aster Mail in op de SMTP-server om deze gegevens te controleren.",
+    ext_v2_send_only_verify_note:
+      "Wanneer je opslaat, logt Aster Mail in op de SMTP-server om deze gegevens te controleren.",
     ext_v2_send_only_verifying: "Controleren...",
     ext_v2_field_host_invalid: "Voer een geldige SMTP-servernaam in.",
     ext_v2_field_port_invalid: "Gebruik poort 465, 587 of 2525.",
     ext_v2_field_username_invalid: "Voer een geldige gebruikersnaam in.",
     ext_v2_field_password_invalid: "Voer een geldig wachtwoord in.",
     ext_v2_field_from_address_invalid: "Voer een geldig e-mailadres in.",
-    ext_v2_field_from_name_invalid: "De weergavenaam moet op één regel passen en mag maximaal 128 tekens bevatten.",
+    ext_v2_field_from_name_invalid:
+      "De weergavenaam moet op één regel passen en mag maximaal 128 tekens bevatten.",
     ext_v2_usage_send_only_accounts: "Verzendaccounts",
-    ext_v2_oauth_limit_reason: "Je hebt de limiet voor externe accounts van je abonnement bereikt.",
-    ext_v2_upgrade_send_only_note: "Upgrade om meer verzendaccounts toe te voegen.",
+    ext_v2_oauth_limit_reason:
+      "Je hebt de limiet voor externe accounts van je abonnement bereikt.",
+    ext_v2_upgrade_send_only_note:
+      "Upgrade om meer verzendaccounts toe te voegen.",
     ext_v2_plan_free_import: "1, alleen importeren",
-    ext_v2_plan_tip_external_accounts: "Haal e-mail uit je andere accounts via IMAP of POP3 naar Aster Mail. Met het Free-abonnement importeert Aster Mail e-mail van één account in één richting.",
+    ext_v2_plan_tip_external_accounts:
+      "Haal e-mail uit je andere accounts via IMAP of POP3 naar Aster Mail. Met het Free-abonnement importeert Aster Mail e-mail van één account in één richting.",
     ext_v2_plan_f_send_only_accounts: "Verzendaccounts",
-    ext_v2_plan_tip_send_only_accounts: "Verzend vanaf een ander adres via de bijbehorende SMTP-server. Aster Mail haalt nooit e-mail op van deze accounts.",
+    ext_v2_plan_tip_send_only_accounts:
+      "Verzend vanaf een ander adres via de bijbehorende SMTP-server. Aster Mail haalt nooit e-mail op van deze accounts.",
     ext_v2_plan_f_two_way_sync: "Synchronisatie in twee richtingen",
-    ext_v2_plan_tip_two_way_sync: "Als je in Aster Mail e-mail leest, een ster geeft, verplaatst of verwijdert, gebeurt hetzelfde in het andere account.",
+    ext_v2_plan_tip_two_way_sync:
+      "Als je in Aster Mail e-mail leest, een ster geeft, verplaatst of verwijdert, gebeurt hetzelfde in het andere account.",
     ext_v2_plan_f_instant_sync: "Directe synchronisatie",
-    ext_v2_plan_tip_instant_sync: "Nieuwe e-mail van je andere accounts komt binnen zodra die is bezorgd, niet volgens een schema.",
+    ext_v2_plan_tip_instant_sync:
+      "Nieuwe e-mail van je andere accounts komt binnen zodra die is bezorgd, niet volgens een schema.",
     ext_v2_plan_f_source_cleanup: "Verwijderen bij de bron",
-    ext_v2_plan_tip_source_cleanup: "Zodra e-mail veilig in Aster Mail staat, worden oudere kopieën uit het andere account verwijderd.",
+    ext_v2_plan_tip_source_cleanup:
+      "Zodra e-mail veilig in Aster Mail staat, worden oudere kopieën uit het andere account verwijderd.",
     ext_v2_plan_f_catch_all_send: "Verzenden vanaf elk catch-all-adres",
-    ext_v2_plan_tip_catch_all_send: "Verzend en beantwoord vanaf elk adres op een eigen domein waarvoor catch-all is ingeschakeld.",
+    ext_v2_plan_tip_catch_all_send:
+      "Verzend en beantwoord vanaf elk adres op een eigen domein waarvoor catch-all is ingeschakeld.",
     ext_v2_plan_f_custom_domain_primary: "Eigen domein als hoofdadres",
-    ext_v2_plan_tip_custom_domain_primary: "Maak een adres op je eigen domein het hoofdadres van je account.",
-    ext_v2_plan_feat_external_accounts: "{{value}} externe accounts met synchronisatie in twee richtingen",
-    ext_v2_plan_desc_external_accounts: "Synchronisatie in twee richtingen, directe bezorging en opruimen van oude e-mail bij de bron",
-    ext_v2_plan_synced_accounts_suffix: "externe accounts met synchronisatie in twee richtingen",
+    ext_v2_plan_tip_custom_domain_primary:
+      "Maak een adres op je eigen domein het hoofdadres van je account.",
+    ext_v2_plan_feat_external_accounts:
+      "{{value}} externe accounts met synchronisatie in twee richtingen",
+    ext_v2_plan_desc_external_accounts:
+      "Synchronisatie in twee richtingen, directe bezorging en opruimen van oude e-mail bij de bron",
+    ext_v2_plan_synced_accounts_suffix:
+      "externe accounts met synchronisatie in twee richtingen",
     ext_v2_rule_field_source: "Ontvangen via",
     ext_v2_rule_source_aster: "Aster-adres",
     ext_v2_notify_sources_title: "Bronnen",
-    ext_v2_notify_sources_description: "Kies welke bronnen je meldingen sturen over nieuwe e-mail.",
+    ext_v2_notify_sources_description:
+      "Kies welke bronnen je meldingen sturen over nieuwe e-mail.",
     ext_v2_notify_source_all: "Alle nieuwe e-mail",
     ext_v2_notify_source_none: "Geen",
-    ext_v2_notify_source_save_failed: "Je meldingsinstelling is niet opgeslagen. Probeer het opnieuw.",
+    ext_v2_notify_source_save_failed:
+      "Je meldingsinstelling is niet opgeslagen. Probeer het opnieuw.",
     ext_v2_source_removed: "Verwijderde bron",
     ext_v2_source_device: "Import vanaf apparaat",
     ext_v2_source_forwarding: "Doorgestuurde e-mail",
-    ext_v2_protocol_tooltip_oauth: "Verbonden door in te loggen bij je provider. Aster Mail ziet je wachtwoord nooit.",
-    ext_v2_all_limits_footer: "Je hebt de limiet voor gesynchroniseerde accounts en verzendaccounts bereikt. Verwijder er een of upgrade je abonnement om een ander toe te voegen.",
+    ext_v2_protocol_tooltip_oauth:
+      "Verbonden door in te loggen bij je provider. Aster Mail ziet je wachtwoord nooit.",
+    ext_v2_all_limits_footer:
+      "Je hebt de limiet voor gesynchroniseerde accounts en verzendaccounts bereikt. Verwijder er een of upgrade je abonnement om een ander toe te voegen.",
     ext_v2_usage_synced_accounts: "Gesynchroniseerde accounts",
-    ext_v2_usage_over_limit_note: "Accounts boven de limiet van je abonnement zijn gepauzeerd. Upgrade je abonnement of verwijder een account om ze te hervatten.",
-    ext_v2_label_description: "Aster Mail voegt dit label toe aan e-mail van dit account.",
-    ext_v2_folders_inbox_note: "Inbox wordt altijd gesynchroniseerd. Kies andere mappen die je ook wilt synchroniseren.",
+    ext_v2_usage_over_limit_note:
+      "Accounts boven de limiet van je abonnement zijn gepauzeerd. Upgrade je abonnement of verwijder een account om ze te hervatten.",
+    ext_v2_label_description:
+      "Aster Mail voegt dit label toe aan e-mail van dit account.",
+    ext_v2_folders_inbox_note:
+      "Inbox wordt altijd gesynchroniseerd. Kies andere mappen die je ook wilt synchroniseren.",
     ext_v2_tls_description: "Versleutel de verbinding met de server.",
-    ext_v2_smtp_same_description: "Log in op de uitgaande server met de gebruikersnaam en het wachtwoord van inkomende e-mail.",
+    ext_v2_smtp_same_description:
+      "Log in op de uitgaande server met de gebruikersnaam en het wachtwoord van inkomende e-mail.",
     ext_v2_folders_selected: "{{selected}} van {{total}} geselecteerd",
-    ext_v2_sync_frequency_description: "Hoe vaak Aster Mail dit account op nieuwe e-mail controleert.",
-    ext_v2_advanced_description: "Versleutelingsmethode en verbindingstime-out.",
-    ext_v2_tls_method_description: "Hoe de verbinding met de server wordt versleuteld.",
-    ext_v2_timeout_description: "Aantal seconden dat op de server wordt gewacht voordat de verbinding mislukt.",
-    ext_v2_two_way_needs_imap: "Synchronisatie in twee richtingen werkt alleen met IMAP-accounts en accounts die via inloggen zijn verbonden.",
-    ext_v2_two_way_unverified: "Test eerst de verbinding met dit account om synchronisatie in twee richtingen in te schakelen.",
-    ext_v2_two_way_needs_folders: "Kies eerst de mappen die je wilt synchroniseren om synchronisatie in twee richtingen in te schakelen.",
-    ext_v2_cleanup_needs_two_way: "Schakel eerst synchronisatie in twee richtingen in om e-mail op de server op te ruimen.",
+    ext_v2_sync_frequency_description:
+      "Hoe vaak Aster Mail dit account op nieuwe e-mail controleert.",
+    ext_v2_advanced_description:
+      "Versleutelingsmethode en verbindingstime-out.",
+    ext_v2_tls_method_description:
+      "Hoe de verbinding met de server wordt versleuteld.",
+    ext_v2_timeout_description:
+      "Aantal seconden dat op de server wordt gewacht voordat de verbinding mislukt.",
+    ext_v2_two_way_needs_imap:
+      "Synchronisatie in twee richtingen werkt alleen met IMAP-accounts en accounts die via inloggen zijn verbonden.",
+    ext_v2_two_way_unverified:
+      "Test eerst de verbinding met dit account om synchronisatie in twee richtingen in te schakelen.",
+    ext_v2_two_way_needs_folders:
+      "Kies eerst de mappen die je wilt synchroniseren om synchronisatie in twee richtingen in te schakelen.",
+    ext_v2_cleanup_needs_two_way:
+      "Schakel eerst synchronisatie in twee richtingen in om e-mail op de server op te ruimen.",
     ext_v2_two_way_title: "Synchronisatie in twee richtingen",
     ext_v2_two_way_label: "Wijzigingen terugsturen naar dit account",
-    ext_v2_two_way_description: "Als je in Aster e-mail leest, markeert, verplaatst of verwijdert, gebeurt dezelfde wijziging in {{email}}.",
+    ext_v2_two_way_description:
+      "Als je in Aster e-mail leest, markeert, verplaatst of verwijdert, gebeurt dezelfde wijziging in {{email}}.",
     ext_v2_two_way_on: "Synchronisatie in twee richtingen staat aan.",
     ext_v2_two_way_off: "Synchronisatie in twee richtingen staat uit.",
-    ext_v2_two_way_confirm_title: "Synchronisatie in twee richtingen aanzetten?",
-    ext_v2_two_way_confirm_message: "Als je in Aster mail leest, markeert, verplaatst of verwijdert, gebeurt dezelfde wijziging in {{email}}. Berichten die je in Aster verwijdert, gaan in {{email}} ook naar de prullenbak.",
+    ext_v2_two_way_confirm_title:
+      "Synchronisatie in twee richtingen aanzetten?",
+    ext_v2_two_way_confirm_message:
+      "Als je in Aster mail leest, markeert, verplaatst of verwijdert, gebeurt dezelfde wijziging in {{email}}. Berichten die je in Aster verwijdert, gaan in {{email}} ook naar de prullenbak.",
     ext_v2_two_way_confirm_action: "Aanzetten",
-    ext_v2_two_way_matching: "Aster koppelt bestaande e-mail aan {{email}}. Tot nu toe zijn {{count}} berichten gekoppeld.",
+    ext_v2_two_way_matching:
+      "Aster koppelt bestaande e-mail aan {{email}}. Tot nu toe zijn {{count}} berichten gekoppeld.",
     ext_v2_two_way_pending: "{{count}} wijzigingen wachten op synchronisatie.",
-    ext_v2_two_way_failing: "{{count}} wijzigingen hebben {{email}} niet bereikt. Aster probeert het automatisch opnieuw.",
+    ext_v2_two_way_failing:
+      "{{count}} wijzigingen hebben {{email}} niet bereikt. Aster probeert het automatisch opnieuw.",
     ext_v2_two_way_up_to_date: "Alle wijzigingen zijn gesynchroniseerd.",
-    ext_v2_two_way_paused_no_trash: "Synchronisatie in twee richtingen is gepauzeerd omdat Aster geen prullenbakmap kan vinden in {{email}}.",
+    ext_v2_two_way_paused_no_trash:
+      "Synchronisatie in twee richtingen is gepauzeerd omdat Aster geen prullenbakmap kan vinden in {{email}}.",
     ext_v2_cleanup_title: "Opschonen op de server",
-    ext_v2_cleanup_description: "Verplaatst oudere e-mail naar de prullenbak in {{email}} nadat Aster deze heeft opgeslagen. Gemarkeerde e-mail blijft waar hij is.",
+    ext_v2_cleanup_description:
+      "Verplaatst oudere e-mail naar de prullenbak in {{email}} nadat Aster deze heeft opgeslagen. Gemarkeerde e-mail blijft waar hij is.",
     ext_v2_cleanup_label: "E-mail naar de prullenbak verplaatsen na",
     ext_v2_cleanup_never: "Nooit",
     ext_v2_cleanup_days: "{{count}} dagen",
     ext_v2_cleanup_review_title: "Eerste opschoning controleren",
-    ext_v2_cleanup_review_description: "Controleer wat de eerste opschoning omvat voordat Aster iets verplaatst.",
+    ext_v2_cleanup_review_description:
+      "Controleer wat de eerste opschoning omvat voordat Aster iets verplaatst.",
     ext_v2_cleanup_preview: "Controleren",
-    ext_v2_cleanup_summary_count: "{{count}} berichten worden naar de prullenbak in {{email}} verplaatst.",
-    ext_v2_cleanup_summary_none: "Er zijn nog geen berichten die oud genoeg zijn om te verplaatsen. Opschonen start zodra dat wel zo is.",
+    ext_v2_cleanup_summary_count:
+      "{{count}} berichten worden naar de prullenbak in {{email}} verplaatst.",
+    ext_v2_cleanup_summary_none:
+      "Er zijn nog geen berichten die oud genoeg zijn om te verplaatsen. Opschonen start zodra dat wel zo is.",
     ext_v2_cleanup_summary_oldest: "Oudste bericht: {{date}}",
     ext_v2_cleanup_summary_folders: "Mappen: {{folders}}",
-    ext_v2_cleanup_skipped_flagged: "{{count}} gemarkeerde berichten blijven waar ze zijn.",
-    ext_v2_cleanup_skipped_no_id: "{{count}} berichten blijven waar ze zijn omdat Aster ze niet betrouwbaar kan koppelen.",
+    ext_v2_cleanup_skipped_flagged:
+      "{{count}} gemarkeerde berichten blijven waar ze zijn.",
+    ext_v2_cleanup_skipped_no_id:
+      "{{count}} berichten blijven waar ze zijn omdat Aster ze niet betrouwbaar kan koppelen.",
     ext_v2_cleanup_confirm: "Opschonen inschakelen",
-    ext_v2_cleanup_active: "E-mail ouder dan {{count}} dagen wordt naar de prullenbak in {{email}} verplaatst nadat Aster deze heeft opgeslagen.",
+    ext_v2_cleanup_active:
+      "E-mail ouder dan {{count}} dagen wordt naar de prullenbak in {{email}} verplaatst nadat Aster deze heeft opgeslagen.",
     ext_v2_cleanup_confirmed: "Opschonen op de server staat aan.",
     ext_v2_cleanup_saved: "Instelling voor opschonen opgeslagen.",
-    ext_v2_cleanup_paused_plan: "Opschonen is gepauzeerd omdat je abonnement dit niet bevat.",
-    ext_v2_cleanup_paused_no_trash: "Opschonen is gepauzeerd omdat Aster geen prullenbakmap kan vinden in {{email}}.",
+    ext_v2_cleanup_paused_plan:
+      "Opschonen is gepauzeerd omdat je abonnement dit niet bevat.",
+    ext_v2_cleanup_paused_no_trash:
+      "Opschonen is gepauzeerd omdat Aster geen prullenbakmap kan vinden in {{email}}.",
     ext_v2_cleanup_history: "Opschoongeschiedenis",
     ext_v2_cleanup_history_empty: "Er is nog niet opgeschoond.",
     ext_v2_cleanup_run_moved: "{{moved}} van {{eligible}} berichten verplaatst",
     ext_v2_cleanup_run_skipped: "{{count}} overgeslagen",
     ext_v2_cleanup_run_in_progress: "Bezig",
     ext_v2_forwarding_title: "Doorstuuradres",
-    ext_v2_forwarding_description: "Ontvang e-mail van {{email}} zonder het wachtwoord van dat account te delen. E-mail die naar dit adres wordt gestuurd, krijgt het label {{label}}.",
+    ext_v2_forwarding_description:
+      "Ontvang e-mail van {{email}} zonder het wachtwoord van dat account te delen. E-mail die naar dit adres wordt gestuurd, krijgt het label {{label}}.",
     ext_v2_forwarding_step_copy: "Kopieer het adres hierboven.",
-    ext_v2_forwarding_step_add: "Stuur in de instellingen van {{email}} e-mail door naar dit adres.",
-    ext_v2_forwarding_step_confirm: "Als {{email}} een bevestigingsbericht stuurt, komt het in Aster binnen met het label {{label}}.",
+    ext_v2_forwarding_step_add:
+      "Stuur in de instellingen van {{email}} e-mail door naar dit adres.",
+    ext_v2_forwarding_step_confirm:
+      "Als {{email}} een bevestigingsbericht stuurt, komt het in Aster binnen met het label {{label}}.",
     ext_v2_forwarding_create: "Adres maken",
     ext_v2_forwarding_created: "Doorstuuradres gemaakt.",
     ext_v2_forwarding_last_received: "Laatste bericht ontvangen: {{date}}",
     ext_v2_forwarding_never_received: "Nog geen e-mail ontvangen",
-    ext_v2_forwarding_hidden: "Dit adres kan niet op dit apparaat worden getoond. Vervang het om een nieuw adres te krijgen.",
+    ext_v2_forwarding_hidden:
+      "Dit adres kan niet op dit apparaat worden getoond. Vervang het om een nieuw adres te krijgen.",
     ext_v2_forwarding_replace: "Vervangen",
     ext_v2_forwarding_replace_title: "Doorstuuradres vervangen?",
-    ext_v2_forwarding_replace_message: "Aster maakt een nieuw adres en accepteert geen e-mail meer op het oude. Werk daarna de doorstuurinstelling in {{email}} bij.",
+    ext_v2_forwarding_replace_message:
+      "Aster maakt een nieuw adres en accepteert geen e-mail meer op het oude. Werk daarna de doorstuurinstelling in {{email}} bij.",
     ext_v2_forwarding_replaced: "Doorstuuradres vervangen.",
     ext_v2_forwarding_remove: "Verwijderen",
     ext_v2_forwarding_remove_title: "Doorstuuradres verwijderen?",
-    ext_v2_forwarding_remove_message: "Aster accepteert geen e-mail meer op dit adres. E-mail die je al hebt ontvangen, blijft in Aster.",
+    ext_v2_forwarding_remove_message:
+      "Aster accepteert geen e-mail meer op dit adres. E-mail die je al hebt ontvangen, blijft in Aster.",
     ext_v2_forwarding_removed: "Doorstuuradres verwijderd.",
-    ext_v2_forwarding_limit: "Je hebt de limiet van je abonnement voor doorstuuradressen bereikt.",
+    ext_v2_forwarding_limit:
+      "Je hebt de limiet van je abonnement voor doorstuuradressen bereikt.",
     no_allowed_senders: "Geen toegestane afzenders",
     add_senders_allowlist_hint:
       "Voeg afzenders of domeinen toe om ervoor te zorgen dat hun e-mails altijd je inbox bereiken",
@@ -6542,35 +6923,55 @@ export const nl = {
     emails_imported_count_one: "{{count}} e-mail geïmporteerd",
     duplicates_skipped: "{{count}} duplicaten overgeslagen",
     duplicates_skipped_one: "{{count}} duplicaat overgeslagen",
-    import_attachments_filled: "Bijlagen toegevoegd aan {{count}} eerder geïmporteerde berichten",
-    import_attachments_filled_one: "Bijlagen toegevoegd aan {{count}} eerder geïmporteerd bericht",
-    import_attachment_daily_limit: "Je hebt de daglimiet voor geïmporteerde bijlagen bereikt, dus sommige berichten zijn zonder bijlagen geïmporteerd. Importeer morgen hetzelfde bestand opnieuw om ze toe te voegen.",
-    import_review_attachments_free: "{{count}} berichten hebben bijlagen. Met het gratis abonnement komen deze berichten zonder bijlagen binnen. Upgrade voordat je importeert om de bijlagen te behouden.",
-    import_review_attachments_free_one: "{{count}} bericht heeft bijlagen. Met het gratis abonnement komt het zonder bijlagen binnen. Upgrade voordat je importeert om de bijlagen te behouden.",
-    import_attachments_skipped_free: "{{count}} berichten zijn zonder bijlagen binnengekomen, omdat bestandsimports met het gratis abonnement geen bijlagen bevatten. Upgrade en importeer daarna dezelfde bestanden opnieuw om ze toe te voegen. Je berichten worden niet gedupliceerd.",
-    import_attachments_skipped_free_one: "{{count}} bericht is zonder bijlagen binnengekomen, omdat bestandsimports met het gratis abonnement geen bijlagen bevatten. Upgrade en importeer daarna dezelfde bestanden opnieuw om ze toe te voegen. Je berichten worden niet gedupliceerd.",
-    import_attachments_skipped_retry: "{{count}} berichten zijn zonder bijlagen binnengekomen. Importeer later dezelfde bestanden opnieuw om ze toe te voegen. Je berichten worden niet gedupliceerd.",
-    import_attachments_skipped_retry_one: "{{count}} bericht is zonder bijlagen binnengekomen. Importeer later dezelfde bestanden opnieuw om ze toe te voegen. Je berichten worden niet gedupliceerd.",
+    import_attachments_filled:
+      "Bijlagen toegevoegd aan {{count}} eerder geïmporteerde berichten",
+    import_attachments_filled_one:
+      "Bijlagen toegevoegd aan {{count}} eerder geïmporteerd bericht",
+    import_attachment_daily_limit:
+      "Je hebt de daglimiet voor geïmporteerde bijlagen bereikt, dus sommige berichten zijn zonder bijlagen geïmporteerd. Importeer morgen hetzelfde bestand opnieuw om ze toe te voegen.",
+    import_review_attachments_free:
+      "{{count}} berichten hebben bijlagen. Met het gratis abonnement komen deze berichten zonder bijlagen binnen. Upgrade voordat je importeert om de bijlagen te behouden.",
+    import_review_attachments_free_one:
+      "{{count}} bericht heeft bijlagen. Met het gratis abonnement komt het zonder bijlagen binnen. Upgrade voordat je importeert om de bijlagen te behouden.",
+    import_attachments_skipped_free:
+      "{{count}} berichten zijn zonder bijlagen binnengekomen, omdat bestandsimports met het gratis abonnement geen bijlagen bevatten. Upgrade en importeer daarna dezelfde bestanden opnieuw om ze toe te voegen. Je berichten worden niet gedupliceerd.",
+    import_attachments_skipped_free_one:
+      "{{count}} bericht is zonder bijlagen binnengekomen, omdat bestandsimports met het gratis abonnement geen bijlagen bevatten. Upgrade en importeer daarna dezelfde bestanden opnieuw om ze toe te voegen. Je berichten worden niet gedupliceerd.",
+    import_attachments_skipped_retry:
+      "{{count}} berichten zijn zonder bijlagen binnengekomen. Importeer later dezelfde bestanden opnieuw om ze toe te voegen. Je berichten worden niet gedupliceerd.",
+    import_attachments_skipped_retry_one:
+      "{{count}} bericht is zonder bijlagen binnengekomen. Importeer later dezelfde bestanden opnieuw om ze toe te voegen. Je berichten worden niet gedupliceerd.",
     import_review_ready: "{{count}} e-mails zijn klaar om te importeren.",
     import_review_ready_one: "{{count}} e-mail is klaar om te importeren.",
-    import_review_trash_found: "{{count}} daarvan stonden in de prullenbak van je oude account. Kies waar ze heen gaan.",
-    import_review_trash_found_one: "{{count}} daarvan stond in de prullenbak van je oude account. Kies waar deze heen gaat.",
+    import_review_trash_found:
+      "{{count}} daarvan stonden in de prullenbak van je oude account. Kies waar ze heen gaan.",
+    import_review_trash_found_one:
+      "{{count}} daarvan stond in de prullenbak van je oude account. Kies waar deze heen gaat.",
     import_review_trash_label: "Berichten uit de prullenbak",
     import_trash_mode_archive: "Naar archief verplaatsen",
-    import_trash_mode_archive_hint: "Houdt ze uit je inbox zonder ze te verwijderen.",
+    import_trash_mode_archive_hint:
+      "Houdt ze uit je inbox zonder ze te verwijderen.",
     import_trash_mode_trash: "In prullenbak laten",
-    import_trash_mode_trash_hint: "Aster verwijdert berichten in de prullenbak na 30 dagen definitief.",
+    import_trash_mode_trash_hint:
+      "Aster verwijdert berichten in de prullenbak na 30 dagen definitief.",
     import_trash_mode_skip: "Niet importeren",
     import_trash_mode_skip_hint: "Laat ze buiten deze import.",
     import_review_spam_note: "{{count}} e-mails uit spam gaan naar je spammap.",
-    import_review_spam_note_one: "{{count}} e-mail uit spam gaat naar je spammap.",
+    import_review_spam_note_one:
+      "{{count}} e-mail uit spam gaat naar je spammap.",
     import_review_start: "Import starten",
-    import_trash_archived: "{{count}} e-mails uit je oude prullenbak staan in het archief",
-    import_trash_archived_one: "{{count}} e-mail uit je oude prullenbak staat in het archief",
-    import_trash_kept: "{{count}} e-mails staan in de prullenbak en worden na 30 dagen definitief verwijderd",
-    import_trash_kept_one: "{{count}} e-mail staat in de prullenbak en wordt na 30 dagen definitief verwijderd",
-    import_trash_skipped: "{{count}} e-mails uit je oude prullenbak overgeslagen",
-    import_trash_skipped_one: "{{count}} e-mail uit je oude prullenbak overgeslagen",
+    import_trash_archived:
+      "{{count}} e-mails uit je oude prullenbak staan in het archief",
+    import_trash_archived_one:
+      "{{count}} e-mail uit je oude prullenbak staat in het archief",
+    import_trash_kept:
+      "{{count}} e-mails staan in de prullenbak en worden na 30 dagen definitief verwijderd",
+    import_trash_kept_one:
+      "{{count}} e-mail staat in de prullenbak en wordt na 30 dagen definitief verwijderd",
+    import_trash_skipped:
+      "{{count}} e-mails uit je oude prullenbak overgeslagen",
+    import_trash_skipped_one:
+      "{{count}} e-mail uit je oude prullenbak overgeslagen",
     import_drafts_chats_skipped: "{{count}} concepten en chats overgeslagen",
     import_drafts_chats_skipped_one: "{{count}} concept of chat overgeslagen",
     import_invalid_skipped:
@@ -6584,12 +6985,17 @@ export const nl = {
     import_folder_hint:
       "Sommige e-mails niet gevonden? Controleer de mappen Spam en Verzonden - geïmporteerde e-mails kunnen daar worden gesorteerd.",
     n_failed_count: "{{count}} mislukt",
-    import_failure_read_failed: "{{count}} konden niet uit het bestand worden gelezen",
-    import_failure_prepare_failed: "{{count}} konden niet worden voorbereid voor import",
-    import_failure_server_rejected: "{{count}} zijn niet door de server geaccepteerd",
-    import_failure_upload_failed: "{{count}} konden niet worden geüpload. Controleer je verbinding.",
+    import_failure_read_failed:
+      "{{count}} konden niet uit het bestand worden gelezen",
+    import_failure_prepare_failed:
+      "{{count}} konden niet worden voorbereid voor import",
+    import_failure_server_rejected:
+      "{{count}} zijn niet door de server geaccepteerd",
+    import_failure_upload_failed:
+      "{{count}} konden niet worden geüpload. Controleer je verbinding.",
     import_reason_too_large: "Te groot om te importeren",
-    import_reason_unreadable_encoding: "De tekstcodering kon niet worden gelezen",
+    import_reason_unreadable_encoding:
+      "De tekstcodering kon niet worden gelezen",
     import_reason_missing_sender: "Geen afzenderadres",
     import_reason_empty_message: "Geen onderwerp, tekst of bijlagen",
     import_reason_unsupported_file: "Geen e-mailbestand",
@@ -6603,7 +7009,8 @@ export const nl = {
     import_reason_encryption_failed: "Kon niet worden versleuteld",
     import_reason_upload_failed: "Uploaden mislukt",
     import_reason_server_rejected: "Geweigerd door de server",
-    import_reason_unconfirmed: "Upload niet bevestigd. Importeer het bestand opnieuw.",
+    import_reason_unconfirmed:
+      "Upload niet bevestigd. Importeer het bestand opnieuw.",
     import_reason_storage_full: "Je opslag is vol",
     import_reason_cancelled: "Importeren geannuleerd",
     import_skipped_list_title: "Niet geïmporteerd ({{count}})",
@@ -6676,17 +7083,25 @@ export const nl = {
     block_dialog_title_sender: "{{sender}} blokkeren?",
     block_dialog_title_domain: "{{domain}} blokkeren?",
     block_mode_block: "Volledig blokkeren",
-    block_mode_block_description: "Berichten van deze afzender worden niet afgeleverd. Ze verschijnen in geen enkele map, ook niet in Spam.",
+    block_mode_block_description:
+      "Berichten van deze afzender worden niet afgeleverd. Ze verschijnen in geen enkele map, ook niet in Spam.",
     block_mode_spam: "Naar Spam sturen",
-    block_mode_spam_description: "Berichten van deze afzender gaan naar je map Spam.",
-    block_move_existing: "Bestaande berichten van deze afzender ook naar de prullenbak verplaatsen",
-    block_move_existing_count: "Ook {{count}} bestaande berichten van deze afzender naar de prullenbak verplaatsen",
-    block_move_existing_count_one: "Ook {{count}} bestaand bericht van deze afzender naar de prullenbak verplaatsen",
-    block_restore_hint_days: "Je kunt ze {{count}} dagen lang terugzetten vanuit de prullenbak.",
-    block_restore_hint_days_one: "Je kunt ze {{count}} dag lang terugzetten vanuit de prullenbak.",
+    block_mode_spam_description:
+      "Berichten van deze afzender gaan naar je map Spam.",
+    block_move_existing:
+      "Bestaande berichten van deze afzender ook naar de prullenbak verplaatsen",
+    block_move_existing_count:
+      "Ook {{count}} bestaande berichten van deze afzender naar de prullenbak verplaatsen",
+    block_move_existing_count_one:
+      "Ook {{count}} bestaand bericht van deze afzender naar de prullenbak verplaatsen",
+    block_restore_hint_days:
+      "Je kunt ze {{count}} dagen lang terugzetten vanuit de prullenbak.",
+    block_restore_hint_days_one:
+      "Je kunt ze {{count}} dag lang terugzetten vanuit de prullenbak.",
     block_restore_hint: "Je kunt ze terugzetten vanuit de prullenbak.",
     block_also_report: "Ook als spam melden",
-    blocked_senders_mode_description: "E-mail van geblokkeerde afzenders en domeinen wordt niet aan je afgeleverd of gaat naar Spam, afhankelijk van de optie die je voor elk kiest. Als je een domein blokkeert, worden ook de subdomeinen geblokkeerd.",
+    blocked_senders_mode_description:
+      "E-mail van geblokkeerde afzenders en domeinen wordt niet aan je afgeleverd of gaat naar Spam, afhankelijk van de optie die je voor elk kiest. Als je een domein blokkeert, worden ook de subdomeinen geblokkeerd.",
     block_default_mode: "Standaard voor nieuwe blokkeringen",
     blocked_mode_block_label: "Volledig geblokkeerd",
     blocked_mode_spam_label: "Naar Spam gestuurd",
@@ -6694,8 +7109,10 @@ export const nl = {
     unblock_new_mail_only: "Deblokkeren geldt alleen voor nieuwe e-mail.",
     block_moved_to_trash: "{{count}} berichten naar de prullenbak verplaatst",
     block_moved_to_trash_one: "{{count}} bericht naar de prullenbak verplaatst",
-    block_move_partial: "Sommige bestaande berichten konden niet naar de prullenbak worden verplaatst. Probeer het later opnieuw.",
-    block_system_sender_refused: "Je kunt systeemberichten van Aster niet blokkeren.",
+    block_move_partial:
+      "Sommige bestaande berichten konden niet naar de prullenbak worden verplaatst. Probeer het later opnieuw.",
+    block_system_sender_refused:
+      "Je kunt systeemberichten van Aster niet blokkeren.",
     block_mode_updated: "Blokkeeroptie bijgewerkt",
     snooze_description:
       "Stel ongewenste abonnementen uit. Aster filtert uitgestelde afzenders automatisch uit je inbox.",
@@ -6709,21 +7126,26 @@ export const nl = {
     delete_selected_subscriptions: "Verwijderen ({{count}})",
     delete_subscriptions_title: "{{count}} abonnementen verwijderen?",
     delete_subscriptions_title_one: "{{count}} abonnement verwijderen?",
-    delete_subscriptions_body: "Je kunt verwijderde items niet herstellen. Als een afzender je opnieuw mailt, verschijnt die weer in deze lijst.",
-    bulk_unsubscribe_pages_note: "Afzenders met een website worden daarna getoond, zodat je ze een voor een kunt afronden.",
+    delete_subscriptions_body:
+      "Je kunt verwijderde items niet herstellen. Als een afzender je opnieuw mailt, verschijnt die weer in deze lijst.",
+    bulk_unsubscribe_pages_note:
+      "Afzenders met een website worden daarna getoond, zodat je ze een voor een kunt afronden.",
     bulk_unsubscribe_position: "{{current}} van {{total}}",
     bulk_unsubscribe_pages_title: "Rond af op elke website",
-    bulk_unsubscribe_pages_body: "Deze afzenders accepteren geen automatische verzoeken. Open de pagina, schrijf je daar uit en markeer het daarna als gedaan.",
+    bulk_unsubscribe_pages_body:
+      "Deze afzenders accepteren geen automatische verzoeken. Open de pagina, schrijf je daar uit en markeer het daarna als gedaan.",
     bulk_unsubscribe_mark_done: "Markeren als gedaan",
     bulk_unsubscribe_summary_title: "Resultaten van uitschrijven",
     bulk_unsubscribe_summary_automatic: "Automatisch uitgeschreven",
     bulk_unsubscribe_summary_website: "Uitgeschreven op de website",
     bulk_unsubscribe_summary_skipped: "Overgeslagen",
     bulk_unsubscribe_summary_failed: "Uitschrijven mislukt",
-    bulk_unsubscribe_summary_note: "Afzenders die je hebt overgeslagen of waarbij uitschrijven mislukte, blijven in je lijst Actief.",
+    bulk_unsubscribe_summary_note:
+      "Afzenders die je hebt overgeslagen of waarbij uitschrijven mislukte, blijven in je lijst Actief.",
     subscriptions_deleted: "{{count}} abonnementen verwijderd",
     subscriptions_deleted_one: "{{count}} abonnement verwijderd",
-    delete_subscriptions_failed: "Kan de geselecteerde abonnementen niet verwijderen. Probeer het opnieuw.",
+    delete_subscriptions_failed:
+      "Kan de geselecteerde abonnementen niet verwijderen. Probeer het opnieuw.",
     snoozed_appear_here: "Afzenders die je uitstelt verschijnen hier",
     scan_inbox_description:
       "Klik op Inbox scannen om nieuwsbrieven en marketing-e-mails te detecteren",
@@ -6813,6 +7235,20 @@ export const nl = {
     status_in_progress: "Bezig",
     status_completed: "Voltooid",
     status_failed: "Mislukt",
+    status_active_attention_tip:
+      "Aster can't find some of this domain's DNS records. Check that they're still in place, then verify them again.",
+    status_active_tip:
+      "Your domain is set up and ready to send and receive mail.",
+    status_pending_tip:
+      "Pending because Aster hasn't found your DNS records yet. Add them at your DNS provider, then verify.",
+    status_verifying_tip:
+      "Aster is checking your DNS records. This can take a few minutes after you add them.",
+    status_dns_pending_tip:
+      "Pending because some DNS records are missing or haven't spread yet. DNS changes can take up to 48 hours.",
+    status_suspended_tip:
+      "This domain is suspended. Contact support to restore it.",
+    status_failed_tip:
+      "Aster couldn't verify this domain. Check that your DNS records match, then verify again.",
     status_cancelled: "Geannuleerd",
     status_interrupted: "Onderbroken",
     import_interrupted_hint:
@@ -7002,6 +7438,10 @@ export const nl = {
     default_sender_description:
       "Nieuwe berichten vertrekken vanaf dit adres. Antwoorden gebruiken het adres waarnaar het bericht is verstuurd.",
     default_sender_no_addresses: "Geen andere adressen",
+    default_sender_summary: "Used when you start a new message.",
+    default_sender_info_title: "How your sender address is chosen",
+    default_sender_info_description:
+      "New messages start from the address you pick here. You can still change it in the From field while you write. When you reply, Aster uses the address the message was sent to, so your reply comes from the address the sender wrote to.",
     display_address_title: "Weergaveadres",
     display_address_description: "Toon een alias of domeinadres op je account.",
     display_address_info:
@@ -7043,8 +7483,10 @@ export const nl = {
     grace_period_remaining:
       "Je hebt {{days}} dagen om je betaalmethode bij te werken voordat je abonnement overgaat op Gratis.",
     update_payment_method: "Betaalmethode bijwerken",
-    payment_past_due_pay_body: "Betaal de openstaande factuur om {{plan}} te houden. Je kunt met elke kaart betalen en je e-mail blijft gewoon werken.",
-    payment_past_due_pay_body_days: "Betaal de openstaande factuur binnen {{days}} dagen om {{plan}} te houden. Daarna gaat je abonnement naar Free. Je kunt met elke kaart betalen en je e-mail blijft gewoon werken.",
+    payment_past_due_pay_body:
+      "Betaal de openstaande factuur om {{plan}} te houden. Je kunt met elke kaart betalen en je e-mail blijft gewoon werken.",
+    payment_past_due_pay_body_days:
+      "Betaal de openstaande factuur binnen {{days}} dagen om {{plan}} te houden. Daarna gaat je abonnement naar Free. Je kunt met elke kaart betalen en je e-mail blijft gewoon werken.",
     currency: "Valuta",
     select_currency: "Selecteer valuta",
     prices_in_usd_note:
@@ -7062,10 +7504,13 @@ export const nl = {
     plan_change_confirm_description:
       "Upgrade naar {{plan}}. De resterende tijd van je huidige plan wordt als tegoed verrekend.",
     plan_change_credit: "Tegoed van huidig plan",
-    yearly_switch_description: "Je abonnement gaat nu over op jaarlijkse facturering. Je betaalt vandaag de jaarprijs, min een tegoed voor het ongebruikte deel van deze maand.",
+    yearly_switch_description:
+      "Je abonnement gaat nu over op jaarlijkse facturering. Je betaalt vandaag de jaarprijs, min een tegoed voor het ongebruikte deel van deze maand.",
     yearly_switch_credit: "Tegoed voor de rest van deze maand",
-    yearly_switch_discount_ends: "Je huidige korting geldt niet voor jaarlijkse facturering, dus het bedrag hierboven bevat die niet.",
-    yearly_switch_preview_failed: "Het bedrag voor vandaag kon niet worden geladen. Sluit dit venster en probeer het opnieuw.",
+    yearly_switch_discount_ends:
+      "Je huidige korting geldt niet voor jaarlijkse facturering, dus het bedrag hierboven bevat die niet.",
+    yearly_switch_preview_failed:
+      "Het bedrag voor vandaag kon niet worden geladen. Sluit dit venster en probeer het opnieuw.",
     plan_change_due_today: "Vandaag te betalen",
     plan_change_preview_failed:
       "Het prijsoverzicht kon niet worden geladen. Probeer het opnieuw.",
@@ -7132,8 +7577,7 @@ export const nl = {
     add_storage: "Opslag toevoegen",
     popular: "Populair",
     best_value: "Beste waarde",
-    storage_purchase_coming_soon:
-      "Opslag-add-ons komen binnenkort.",
+    storage_purchase_coming_soon: "Opslag-add-ons komen binnenkort.",
     purchase_addon: "Add-on kopen",
     addon_purchased: "Opslag-add-on gekocht.",
     cancel_addon: "Annuleren",
@@ -7167,8 +7611,7 @@ export const nl = {
     billing_yearly: "Jaarlijks",
     subscribe: "Abonneren",
     free_plan_includes: "3 aliassen · 1 eigen domein",
-    upgrade_for_more:
-      "Upgrade voor meer opslag, aliassen en functies",
+    upgrade_for_more: "Upgrade voor meer opslag, aliassen en functies",
     free_upgrade_title: "Doe meer met {{plan}}",
     free_upgrade_price_note: "Abonnementen beginnen bij {{price}} per maand.",
     upgrade_for_more_short: "Upgrade voor meer",
@@ -7275,10 +7718,12 @@ export const nl = {
       "Selecteer eerst een optie om meer opslag te kopen.",
     storage_promo_cta: "Add-ons bekijken",
     storage_used_of_total: "{{used}} van {{total}} gebruikt",
+    storage_hero_title: "Aster storage",
     inbox_footer_legal: "Juridisch",
     inbox_footer_terms: "Voorwaarden",
     inbox_footer_privacy: "Privacy",
-    inbox_footer_other_device_activity: "Laatste activiteit op een ander apparaat: {{time}}",
+    inbox_footer_other_device_activity:
+      "Laatste activiteit op een ander apparaat: {{time}}",
     inbox_footer_only_this_device: "Alleen dit apparaat is ingelogd",
     storage_nudge_almost_title: "Opslag is bijna vol",
     storage_nudge_critical_title: "Je opslag is bijna op",
@@ -7306,6 +7751,29 @@ export const nl = {
     storage_family_allocation: "Gezinstoewijzing",
     storage_total_capacity: "Totale capaciteit",
     storage_available: "Beschikbaar",
+    storage_folders_title: "Largest folders",
+    storage_folders_desc:
+      "Each block is sized by the space its folder uses. Select a block to see the details.",
+    storage_folders_empty: "No folder is using storage yet.",
+    storage_folder_share: "{{percent}} of used storage",
+    storage_folder_emails: "{{count}} emails",
+    storage_folder_emails_one: "{{count}} email",
+    storage_folder_attachments: "{{count}} attachments",
+    storage_folder_attachments_one: "{{count}} attachment",
+    storage_folder_average: "{{size}} average per email",
+    storage_other_folders: "Other folders",
+    storage_insights_title: "At a glance",
+    storage_insight_reclaimable: "Can be cleared",
+    storage_insight_reclaimable_hint: "Trash and spam",
+    storage_insight_largest: "Largest category",
+    storage_insight_average: "Average item size",
+    storage_insight_items: "Total items",
+    storage_status_healthy: "Plenty of space",
+    storage_status_filling: "Getting full",
+    storage_status_critical: "Almost full",
+    storage_status_full: "Storage full",
+    storage_meter_free: "Free",
+    storage_capacity_cell_note: "Each square is 1% of your storage.",
     storage_cleanup_done: "Opslag vrijgemaakt",
     storage_cleanup_failed: "Kan geen ruimte vrijmaken. Probeer het opnieuw.",
     storage_cleanup_confirm:
@@ -7427,10 +7895,12 @@ export const nl = {
     cancel_reason_payment_issue: "Problemen met betaling of facturering",
     cancel_reason_no_auto_renew: "Ik wil geen automatische verlenging",
     cancel_reason_duplicate_account: "Ik heb een ander Aster-account",
-    cancel_reason_placeholder_delivery_problems: "Welke berichten werden niet verzonden of kwamen niet aan?",
+    cancel_reason_placeholder_delivery_problems:
+      "Welke berichten werden niet verzonden of kwamen niet aan?",
     cancel_reason_placeholder_payment_issue: "Wat ging er mis met de betaling?",
     cancel_reason_placeholder_no_auto_renew: "Hoe zou je liever betalen?",
-    cancel_reason_placeholder_duplicate_account: "Waarom houd je het andere account?",
+    cancel_reason_placeholder_duplicate_account:
+      "Waarom houd je het andere account?",
     cancel_reason_text_placeholder: "Wil je iets toevoegen? (optioneel)",
     cancel_reason_placeholder_too_expensive:
       "Welke prijs had je redelijk gevonden?",
@@ -7487,14 +7957,19 @@ export const nl = {
       "Er wordt niets verwijderd. Opnieuw abonneren herstelt wat is uitgeschakeld, binnen de limieten van je nieuwe abonnement.",
     cancel_impact_continue: "Doorgaan met opzeggen",
     cancel_offer_yearly_title: "Liever jaarlijks betalen",
-    cancel_offer_yearly_description: "Je kunt je abonnement houden en minder betalen met jaarlijkse facturering.",
+    cancel_offer_yearly_description:
+      "Je kunt je abonnement houden en minder betalen met jaarlijkse facturering.",
     cancel_offer_both_title: "Manieren om minder te betalen",
-    cancel_offer_both_description: "Je kunt je huidige abonnement jaarlijks betalen, of overstappen naar een goedkoper abonnement en je account houden.",
-    cancel_offer_yearly_body: "Houd {{plan}} voor {{price}} per maand, jaarlijks gefactureerd. Je bespaart {{amount}} per jaar ten opzichte van maandelijkse facturering.",
+    cancel_offer_both_description:
+      "Je kunt je huidige abonnement jaarlijks betalen, of overstappen naar een goedkoper abonnement en je account houden.",
+    cancel_offer_yearly_body:
+      "Houd {{plan}} voor {{price}} per maand, jaarlijks gefactureerd. Je bespaart {{amount}} per jaar ten opzichte van maandelijkse facturering.",
     cancel_offer_yearly_heading: "{{plan}}, jaarlijks gefactureerd",
     cancel_offer_per_month: "per maand",
-    cancel_offer_yearly_billed: "Eén keer per jaar {{total}}. Je bespaart {{amount}} ten opzichte van maandelijks betalen.",
-    cancel_offer_downgrade_detail: "Je e-mail, aliassen en instellingen blijven waar ze zijn.",
+    cancel_offer_yearly_billed:
+      "Eén keer per jaar {{total}}. Je bespaart {{amount}} ten opzichte van maandelijks betalen.",
+    cancel_offer_downgrade_detail:
+      "Je e-mail, aliassen en instellingen blijven waar ze zijn.",
     cancel_offer_save_badge: "Bespaar {{amount}}",
     cancel_offer_title: "Liever een kleiner abonnement",
     cancel_offer_description:
@@ -7508,12 +7983,15 @@ export const nl = {
     cancel_now: "Abonnement opzeggen",
     cancel_see_options: "Opties bekijken om mijn abonnement te houden",
     public_cancel_title: "Je abonnement opzeggen",
-    public_cancel_description: "Voer het adres van het account in om een abonnement zonder inloggen op te zeggen. Je krijgt een e-mail met een bevestigingslink.",
+    public_cancel_description:
+      "Voer het adres van het account in om een abonnement zonder inloggen op te zeggen. Je krijgt een e-mail met een bevestigingslink.",
     public_cancel_address_label: "Aster Mail-adres",
     public_cancel_submit: "Opzeglink versturen",
     public_cancel_done_title: "Bekijk je inbox",
-    public_cancel_done_body: "Als dit adres een abonnement heeft dat je hier kunt opzeggen, gaat er een bevestigingslink naar de inbox en het herstel-e-mailadres. Open de link binnen 24 uur om het opzeggen af te ronden.",
-    public_cancel_store_note: "Als je via Google Play of de App Store bent geabonneerd, zeg je op in de abonnementsinstellingen van die winkel.",
+    public_cancel_done_body:
+      "Als dit adres een abonnement heeft dat je hier kunt opzeggen, gaat er een bevestigingslink naar de inbox en het herstel-e-mailadres. Open de link binnen 24 uur om het opzeggen af te ronden.",
+    public_cancel_store_note:
+      "Als je via Google Play of de App Store bent geabonneerd, zeg je op in de abonnementsinstellingen van die winkel.",
     public_cancel_invalid: "Voer een geldig adres in.",
     public_cancel_error: "Je verzoek is niet verstuurd. Probeer het opnieuw.",
     public_cancel_rate_limited: "Te veel verzoeken. Probeer het later opnieuw.",
@@ -7521,47 +7999,69 @@ export const nl = {
     public_cancel_reason_label: "Reden voor opzeggen (optioneel)",
     public_cancel_confirm_title: "Bevestig je opzegging",
     public_cancel_ends_on: "Je {{plan}}-abonnement eindigt op {{date}}.",
-    public_cancel_ends_period: "Je {{plan}}-abonnement eindigt aan het einde van de huidige factuurperiode.",
-    public_cancel_confirm_note: "Tot die tijd houd je alle functies en wordt er niets meer afgeschreven.",
+    public_cancel_ends_period:
+      "Je {{plan}}-abonnement eindigt aan het einde van de huidige factuurperiode.",
+    public_cancel_confirm_note:
+      "Tot die tijd houd je alle functies en wordt er niets meer afgeschreven.",
     public_cancel_confirm_button: "Abonnement opzeggen",
     public_cancel_keep: "Abonnement houden",
-    public_cancel_alternatives: "Log in en open Facturering om je abonnement te pauzeren of naar een lagere prijs over te stappen.",
+    public_cancel_alternatives:
+      "Log in en open Facturering om je abonnement te pauzeren of naar een lagere prijs over te stappen.",
     public_cancel_confirmed_title: "Je abonnement is opgezegd",
-    public_cancel_confirmed_note: "Er is een bevestiging onderweg naar je inbox. Log in, open Facturering en klik op Heractiveren als je het abonnement toch wilt houden.",
+    public_cancel_confirmed_note:
+      "Er is een bevestiging onderweg naar je inbox. Log in, open Facturering en klik op Heractiveren als je het abonnement toch wilt houden.",
     public_cancel_already_title: "Dit abonnement is al opgezegd",
     public_cancel_link_invalid_title: "Deze link werkt niet meer",
-    public_cancel_link_invalid_body: "Opzeglinks werken één keer en verlopen na 24 uur. Voer je adres opnieuw in voor een nieuwe link.",
+    public_cancel_link_invalid_body:
+      "Opzeglinks werken één keer en verlopen na 24 uur. Voer je adres opnieuw in voor een nieuwe link.",
     public_cancel_request_again: "Nieuwe link aanvragen",
     pause_offer_title: "Pauzeer je abonnement in plaats daarvan",
-    pause_offer_description: "Neem tot 3 maanden pauze zonder iets kwijt te raken.",
-    pause_offer_body: "Je houdt {{plan}} tot {{date}}. Tijdens de pauze betaal je niets, gebruikt je account de limieten van het gratis abonnement en blijven je adressen e-mail ontvangen. Er wordt niets verwijderd.",
+    pause_offer_description:
+      "Neem tot 3 maanden pauze zonder iets kwijt te raken.",
+    pause_offer_body:
+      "Je houdt {{plan}} tot {{date}}. Tijdens de pauze betaal je niets, gebruikt je account de limieten van het gratis abonnement en blijven je adressen e-mail ontvangen. Er wordt niets verwijderd.",
     pause_offer_length_label: "Duur van de pauze",
     pause_length_1: "1 maand",
     pause_length_2: "2 maanden",
     pause_length_3: "3 maanden",
-    pause_offer_resume_on: "De facturering wordt op {{date}} automatisch hervat.",
+    pause_offer_resume_on:
+      "De facturering wordt op {{date}} automatisch hervat.",
     pause_offer_action: "Pauzeren in plaats daarvan",
-    pause_offer_scheduled_toast: "Je pauze is gepland. De facturering wordt op {{date}} hervat.",
-    pause_offer_failed: "Je abonnement kon niet worden gepauzeerd. Probeer het opnieuw.",
+    pause_offer_scheduled_toast:
+      "Je pauze is gepland. De facturering wordt op {{date}} hervat.",
+    pause_offer_failed:
+      "Je abonnement kon niet worden gepauzeerd. Probeer het opnieuw.",
     save_offer_title: "Een lagere prijs",
-    save_offer_description: "U kunt uw abonnement houden en een tijdje minder betalen.",
-    save_offer_body: "Houd {{plan}} met {{percent}}% korting op de volgende {{count}} maandbetalingen. Uw e-mail, adressen en instellingen blijven zoals ze zijn.",
-    save_offer_body_one: "Houd {{plan}} met {{percent}}% korting op uw volgende maandbetaling. Uw e-mail, adressen en instellingen blijven zoals ze zijn.",
+    save_offer_description:
+      "U kunt uw abonnement houden en een tijdje minder betalen.",
+    save_offer_body:
+      "Houd {{plan}} met {{percent}}% korting op de volgende {{count}} maandbetalingen. Uw e-mail, adressen en instellingen blijven zoals ze zijn.",
+    save_offer_body_one:
+      "Houd {{plan}} met {{percent}}% korting op uw volgende maandbetaling. Uw e-mail, adressen en instellingen blijven zoals ze zijn.",
     save_offer_action: "Abonnement houden met {{percent}}% korting",
-    save_offer_hint: "Na afloop van de korting wordt uw abonnement verlengd tegen de normale prijs. Deze aanbieding geldt één keer per account.",
-    save_offer_applied_toast: "Uw korting is actief. U betaalt {{percent}}% minder voor de volgende {{count}} maandbetalingen.",
-    save_offer_applied_toast_one: "Uw korting is actief. U betaalt {{percent}}% minder voor uw volgende maandbetaling.",
-    save_offer_failed: "De korting kon niet worden toegepast. Probeer het opnieuw.",
-    pause_cancel_note: "Je abonnement is gepauzeerd, dus opzeggen gaat direct in en de facturering wordt niet hervat.",
+    save_offer_hint:
+      "Na afloop van de korting wordt uw abonnement verlengd tegen de normale prijs. Deze aanbieding geldt één keer per account.",
+    save_offer_applied_toast:
+      "Uw korting is actief. U betaalt {{percent}}% minder voor de volgende {{count}} maandbetalingen.",
+    save_offer_applied_toast_one:
+      "Uw korting is actief. U betaalt {{percent}}% minder voor uw volgende maandbetaling.",
+    save_offer_failed:
+      "De korting kon niet worden toegepast. Probeer het opnieuw.",
+    pause_cancel_note:
+      "Je abonnement is gepauzeerd, dus opzeggen gaat direct in en de facturering wordt niet hervat.",
     pause_scheduled_title: "Pauze gepland",
-    pause_scheduled_body: "Je abonnement wordt op {{start}} gepauzeerd en de facturering wordt op {{end}} hervat. Tot die tijd verandert er niets.",
+    pause_scheduled_body:
+      "Je abonnement wordt op {{start}} gepauzeerd en de facturering wordt op {{end}} hervat. Tot die tijd verandert er niets.",
     pause_active_title: "Gepauzeerd tot {{date}}",
-    pause_active_body: "Tijdens de pauze betaal je niets en gebruikt je account de limieten van het gratis abonnement. Je e-mail, adressen en instellingen blijven zoals ze zijn.",
+    pause_active_body:
+      "Tijdens de pauze betaal je niets en gebruikt je account de limieten van het gratis abonnement. Je e-mail, adressen en instellingen blijven zoals ze zijn.",
     pause_resume_action: "Hervatten",
     pause_cancel_scheduled_action: "Pauze annuleren",
     pause_resumed_toast: "Je abonnement is weer actief.",
-    pause_schedule_cleared_toast: "Je pauze is geannuleerd en je abonnement wordt zoals gewoonlijk verlengd.",
-    pause_resume_failed: "Je abonnement kon niet worden hervat. Probeer het opnieuw.",
+    pause_schedule_cleared_toast:
+      "Je pauze is geannuleerd en je abonnement wordt zoals gewoonlijk verlengd.",
+    pause_resume_failed:
+      "Je abonnement kon niet worden hervat. Probeer het opnieuw.",
     cancel_final_title: "Opzegging bevestigen",
     cancel_final_description:
       "Je {{plan}}-abonnement wordt opgezegd en eindigt op {{date}}. Tot dan houd je volledige toegang.",
@@ -7627,6 +8127,30 @@ export const nl = {
     offer_modal_action: "Deze aanbieding gebruiken",
     offer_modal_badge: "{{percent}}% korting",
     offer_modal_dismiss: "Niet nu",
+    new_domain_title: "Welkom bij aster.me",
+    new_domain_intro:
+      "aster.me is het nieuwe hoofddomein van Aster Mail. Je kunt inloggen op mail.aster.me of app.astermail.org en ziet dezelfde mailbox.",
+    new_domain_keep_title: "Je adres blijft werken",
+    new_domain_keep_body:
+      "Er verandert niets voor {{address}}. Je kunt er e-mail mee blijven versturen en ontvangen, en je hoeft je contacten niet in te lichten of je accounts bij te werken.",
+    new_domain_move_title: "Stap gratis over naar aster.me",
+    new_domain_move_body:
+      "Je naam is voor je gereserveerd. Je kunt je primaire adres bij elk abonnement één keer wijzigen in {{address}} en je oude adres houden.",
+    new_domain_move_body_any:
+      "Je kunt je primaire adres bij elk abonnement één keer wijzigen in een beschikbare naam op aster.me en je oude adres houden.",
+    new_domain_move_action: "Je adres wijzigen",
+    new_domain_cx_title: "aster.cx blijft van jou",
+    new_domain_cx_body:
+      "Je account kan aster.cx volledig blijven gebruiken. Nieuwe accounts hebben voor aster.cx-aliassen een betaald abonnement nodig.",
+    new_domain_terms_title: "Bijgewerkte servicevoorwaarden",
+    new_domain_terms_body:
+      "We werken onze servicevoorwaarden bij, samen met onze nieuwe website. De bijgewerkte voorwaarden gelden voor alle producten en domeinen van Aster, inclusief aster.me.",
+    new_domain_terms_action: "Voorwaarden lezen",
+    new_domain_support_title: "Steun de overstap",
+    new_domain_support_body:
+      "Aster heeft {{amount}} in dit domein geïnvesteerd. Als je Aster wilt steunen, kies dan een betaald abonnement.",
+    new_domain_support_paid:
+      "Aster heeft {{amount}} in dit domein geïnvesteerd. Je betaalde abonnement steunt dit werk. Bedankt.",
     offer_modal_fine_print:
       "Code {{code}} wordt bij het afrekenen toegepast. Eén keer per account.",
     offer_modal_first_year_note:
@@ -7772,7 +8296,7 @@ export const nl = {
       "Je hebt je aangemeld op {{ date }}. We antwoorden per e-mail op het adres in je aanmelding.",
     partner_apply_title: "Aanmelden voor het affiliateprogramma",
     partner_apply_description:
-      "Vertel ons over je bedrijf en hoe je Aster Mail wilt presenteren.",
+      "Vertel ons over je bedrijf en hoe je Aster wilt presenteren.",
     partner_field_company: "Bedrijf",
     partner_field_website: "Website",
     partner_field_contact_name: "Je naam",
@@ -7780,7 +8304,7 @@ export const nl = {
     partner_field_site_type: "Wat je beheert",
     partner_field_audience: "Bezoekers of volgers per maand",
     partner_field_commission: "Commissietarief",
-    partner_field_plan: "Hoe je Aster Mail wilt promoten",
+    partner_field_plan: "Hoe je Aster wilt promoten",
     partner_site_type_review_site: "Review- of vergelijkingssite",
     partner_site_type_blog: "Blog of publicatie",
     partner_site_type_video: "Video- of socialmediakanaal",
@@ -7797,9 +8321,9 @@ export const nl = {
     partner_higher_rate_hint:
       "Vermeld in je plan welk tarief je wilt en welk publiek je kunt bereiken.",
     partner_plan_hint:
-      "Noem de pagina's, lijsten of video's waarin Aster Mail zou verschijnen.",
+      "Noem de pagina's, lijsten of video's waarin Aster zou verschijnen.",
     partner_apply_note:
-      "We gebruiken deze gegevens alleen om je aanmelding te beoordelen. De commissie is beperkt tot $ 5.000 per kalendermaand en partners moeten overal waar ze Aster Mail promoten vermelden dat ze commissie ontvangen.",
+      "We gebruiken deze gegevens alleen om je aanmelding te beoordelen. De commissie is beperkt tot $ 5.000 per kalendermaand en partners moeten overal waar ze Aster promoten vermelden dat ze commissie ontvangen.",
     partner_send: "Aanmelding versturen",
     partner_sent: "Aanmelding verstuurd",
     partner_error_company: "Voer je bedrijfsnaam in.",
@@ -7947,6 +8471,8 @@ export const nl = {
     font_size_description:
       "Wijzigt de grootte van e-mailtekst en een deel van de tekst in de app. Als je alles groter wilt maken, gebruik je de zoomfunctie van je browser.",
     font_size_reset: "Resetten",
+    font_size_decrease: "Kleinere tekst",
+    font_size_increase: "Grotere tekst",
     font_size_description_desktop:
       "Wijzigt de grootte van e-mailtekst en een deel van de tekst in de app. Als je alles groter wilt maken, wijzig je Interfacegrootte bij Uiterlijk.",
     interface_zoom: "Interfacegrootte",
@@ -7958,7 +8484,8 @@ export const nl = {
       "Als je de grootte met het toetsenbord wilt wijzigen, druk je op Command+Plus of Command+Min. Als je de grootte wilt herstellen, druk je op Command+0.",
     vision_description:
       "Instellingen voor verbeterde zichtbaarheid en contrast",
-    reading_description: "Pas lettertype en afstand aan voor betere leesbaarheid",
+    reading_description:
+      "Pas lettertype en afstand aan voor betere leesbaarheid",
     keyboard_shortcuts_description:
       "Gebruik sneltoetsen voor veelgebruikte acties",
     verify_identity_export:
@@ -7983,28 +8510,37 @@ export const nl = {
     domain_purchase_spec_heading: "Domeingegevens",
     domain_purchase_spec_registrar_value: "NameSilo, ICANN-geaccrediteerd",
     domain_purchase_spec_transfer: "Verhuisblokkering",
-    domain_purchase_spec_transfer_value: "60 dagen na registratie, volgens de ICANN-regels",
+    domain_purchase_spec_transfer_value:
+      "60 dagen na registratie, volgens de ICANN-regels",
     domain_purchase_spec_records: "DNS-records die je kunt toevoegen",
     domain_purchase_spec_setup: "Insteltijd",
     domain_purchase_spec_setup_value: "Ongeveer een minuut na betaling",
     domain_purchase_after_heading: "Na het betalen",
     domain_purchase_how_search_title: "Zoek een naam",
-    domain_purchase_how_search_desc: "Aster controleert elke extensie die het verkoopt en toont per extensie de prijs voor het eerste jaar en de verlengingsprijs.",
+    domain_purchase_how_search_desc:
+      "Aster controleert elke extensie die het verkoopt en toont per extensie de prijs voor het eerste jaar en de verlengingsprijs.",
     domain_purchase_how_pay_title: "Betaal veilig",
-    domain_purchase_how_pay_desc: "Kies 1 tot 3 jaar en betaal op een Stripe-betaalpagina. Je ziet de verlengingsprijs voordat je betaalt.",
+    domain_purchase_how_pay_desc:
+      "Kies 1 tot 3 jaar en betaal op een Stripe-betaalpagina. Je ziet de verlengingsprijs voordat je betaalt.",
     domain_purchase_how_live_title: "Ga aan de slag",
-    domain_purchase_how_live_desc: "Aster registreert het domein, voegt de DNS-records voor e-mail toe en maakt het in ongeveer een minuut klaar voor nieuwe adressen.",
+    domain_purchase_how_live_desc:
+      "Aster registreert het domein, voegt de DNS-records voor e-mail toe en maakt het in ongeveer een minuut klaar voor nieuwe adressen.",
     domain_purchase_faq_heading: "Veelgestelde vragen",
     domain_purchase_faq_registrar_q: "Waar wordt het domein geregistreerd?",
-    domain_purchase_faq_registrar_a: "Aster registreert het voor je via NameSilo, een door ICANN geaccrediteerde registrar. Neem contact op met support om het later naar een andere registrar te verhuizen. ICANN vergrendelt nieuwe registraties de eerste 60 dagen.",
+    domain_purchase_faq_registrar_a:
+      "Aster registreert het voor je via NameSilo, een door ICANN geaccrediteerde registrar. Neem contact op met support om het later naar een andere registrar te verhuizen. ICANN vergrendelt nieuwe registraties de eerste 60 dagen.",
     domain_purchase_faq_renew_q: "Hoe werkt verlengen?",
-    domain_purchase_faq_renew_a: "Met automatisch verlengen aan stuurt Aster je de prijs per e-mail en schrijft daarna 30 dagen voor de vervaldatum je opgeslagen kaart af. Je kunt het uitzetten en het domein zelf verlengen.",
+    domain_purchase_faq_renew_a:
+      "Met automatisch verlengen aan stuurt Aster je de prijs per e-mail en schrijft daarna 30 dagen voor de vervaldatum je opgeslagen kaart af. Je kunt het uitzetten en het domein zelf verlengen.",
     domain_purchase_faq_web_q: "Kan ik het domein voor een website gebruiken?",
-    domain_purchase_faq_web_a: "Ja. In DNS-beheer kun je het domein naar een website laten verwijzen of andere records toevoegen.",
+    domain_purchase_faq_web_a:
+      "Ja. In DNS-beheer kun je het domein naar een website laten verwijzen of andere records toevoegen.",
     domain_purchase_faq_refund_q: "Kan ik mijn geld terugkrijgen?",
-    domain_purchase_faq_refund_a: "Registraties zijn definitief zodra het domein is aangemaakt. Als het domein niet meer beschikbaar is voordat Aster het registreert, wordt je betaling automatisch terugbetaald.",
+    domain_purchase_faq_refund_a:
+      "Registraties zijn definitief zodra het domein is aangemaakt. Als het domein niet meer beschikbaar is voordat Aster het registreert, wordt je betaling automatisch terugbetaald.",
     domain_purchase_faq_own_q: "Heb je al een domein?",
-    domain_purchase_faq_own_a: "Voeg het toe in Instellingen onder Domeinen. Aster toont je welke DNS-records je bij je huidige registrar toevoegt.",
+    domain_purchase_faq_own_a:
+      "Voeg het toe in Instellingen onder Domeinen. Aster toont je welke DNS-records je bij je huidige registrar toevoegt.",
     domain_purchase_taken: "Bezet",
     domain_purchase_unchecked: "Niet gecontroleerd",
     domain_purchase_unchecked_hint:
@@ -8012,11 +8548,14 @@ export const nl = {
     domain_purchase_no_results: "Geen beschikbare domeinen gevonden",
     domain_purchase_renews_at: "Verlengt tegen {{price}}/jaar",
     domain_purchase_years: "Registratieperiode",
-    domain_purchase_search_hint: "Voer een naam of een volledig domein in, zoals jouwnaam.nl.",
+    domain_purchase_search_hint:
+      "Voer een naam of een volledig domein in, zoals jouwnaam.nl.",
     domain_purchase_status_available: "Beschikbaar",
-    domain_purchase_taken_note: "Dit domein is al geregistreerd. Probeer een van de extensies hieronder.",
+    domain_purchase_taken_note:
+      "Dit domein is al geregistreerd. Probeer een van de extensies hieronder.",
     domain_purchase_not_offered: "Niet aangeboden",
-    domain_purchase_tld_not_offered: "Aster verkoopt geen .{{tld}}-domeinen. Probeer een van de extensies hieronder.",
+    domain_purchase_tld_not_offered:
+      "Aster verkoopt geen .{{tld}}-domeinen. Probeer een van de extensies hieronder.",
     domain_purchase_first_year: "Eerste jaar",
     domain_purchase_first_year_then: "Eerste jaar, daarna {{price}} per jaar",
     domain_purchase_per_year_note: "Per jaar",
@@ -8025,34 +8564,48 @@ export const nl = {
     domain_purchase_select: "Kiezen",
     domain_purchase_select_domain: "{{domain}} kiezen",
     domain_purchase_other_endings: "Meer extensies",
-    domain_purchase_no_results_hint: "Probeer een ander woord of een kortere naam.",
-    domain_purchase_included_privacy_desc: "Je naam en contactgegevens staan niet in het openbare WHOIS-record, als het register dat toestaat.",
-    domain_purchase_included_dns_desc: "Aster voegt alle DNS-records voor e-mail voor je toe.",
+    domain_purchase_no_results_hint:
+      "Probeer een ander woord of een kortere naam.",
+    domain_purchase_included_privacy_desc:
+      "Je naam en contactgegevens staan niet in het openbare WHOIS-record, als het register dat toestaat.",
+    domain_purchase_included_dns_desc:
+      "Aster voegt alle DNS-records voor e-mail voor je toe.",
     domain_purchase_included_addresses_title: "Adressen op je domein",
-    domain_purchase_included_addresses_desc: "Maak adressen op het domein. Ze tellen mee voor de adreslimiet van je abonnement.",
+    domain_purchase_included_addresses_desc:
+      "Maak adressen op het domein. Ze tellen mee voor de adreslimiet van je abonnement.",
     domain_purchase_renewal_heading: "Verlenging",
-    domain_purchase_included_renewal_desc: "Verleng automatisch, of verleng het domein zelf voordat het verloopt.",
-    domain_purchase_renews_on: "Verloopt op {{date}}. Wordt automatisch verlengd voor {{price}} per jaar.",
-    domain_purchase_expires_on_many: "Deze domeinen verlopen op {{date}}. Verleng ze vóór die datum voor in totaal {{price}} per jaar om ze te behouden.",
-    domain_purchase_expires_on: "Verloopt op {{date}}. Verleng het domein vóór die datum voor {{price}} per jaar om het te houden.",
-    domain_purchase_card_note: "Je betaalt op een beveiligde betaalpagina van Stripe.",
+    domain_purchase_included_renewal_desc:
+      "Verleng automatisch, of verleng het domein zelf voordat het verloopt.",
+    domain_purchase_renews_on:
+      "Verloopt op {{date}}. Wordt automatisch verlengd voor {{price}} per jaar.",
+    domain_purchase_expires_on_many:
+      "Deze domeinen verlopen op {{date}}. Verleng ze vóór die datum voor in totaal {{price}} per jaar om ze te behouden.",
+    domain_purchase_expires_on:
+      "Verloopt op {{date}}. Verleng het domein vóór die datum voor {{price}} per jaar om het te houden.",
+    domain_purchase_card_note:
+      "Je betaalt op een beveiligde betaalpagina van Stripe.",
     domain_purchase_one_year: "1 jaar",
     domain_purchase_n_years: "{{count}} jaar",
     domain_purchase_pay_with: "Betalen met",
     domain_purchase_pay_card: "Kaart",
     domain_purchase_buy: "Kopen voor {{price}}",
-    domain_purchase_error: "Kan de aankoop niet voltooien. Probeer het opnieuw.",
+    domain_purchase_error:
+      "Kan de aankoop niet voltooien. Probeer het opnieuw.",
     domain_purchase_error_taken:
       "Dit domein is zojuist geregistreerd. Kies een ander domein.",
-    domain_purchase_error_item_taken: "{{domain}} is zojuist geregistreerd. Verwijder het uit de bestelling en probeer het opnieuw.",
-    domain_purchase_error_order_not_allowed: "Deze bestelling is momenteel niet beschikbaar voor je account. Probeer minder domeinen of een kortere periode, of neem contact op met support.",
+    domain_purchase_error_item_taken:
+      "{{domain}} is zojuist geregistreerd. Verwijder het uit de bestelling en probeer het opnieuw.",
+    domain_purchase_error_order_not_allowed:
+      "Deze bestelling is momenteel niet beschikbaar voor je account. Probeer minder domeinen of een kortere periode, of neem contact op met support.",
     domain_purchase_error_limit:
       "Je hebt de domeinlimiet van je abonnement bereikt. Upgrade om er meer toe te voegen.",
     domain_purchase_error_slow_down:
       "Te veel domeinbestellingen tegelijk. Rond de lopende bestellingen af of wacht even.",
     domain_purchase_setting_up_label: "Even geduld, we zetten alles klaar",
-    domain_purchase_agree_label: "Ik ga akkoord met de {{aster}}, de {{registrar}} en de {{icann}}.",
-    domain_purchase_agree_details: "Aster registreert {{domain}} voor je via NameSilo, een door ICANN geaccrediteerde registrar. Registraties zijn definitief zodra het domein is aangemaakt.",
+    domain_purchase_agree_label:
+      "Ik ga akkoord met de {{aster}}, de {{registrar}} en de {{icann}}.",
+    domain_purchase_agree_details:
+      "Aster registreert {{domain}} voor je via NameSilo, een door ICANN geaccrediteerde registrar. Registraties zijn definitief zodra het domein is aangemaakt.",
     domain_purchase_agree_required: "Accepteer de voorwaarden om door te gaan.",
     domain_purchase_detail_renewal: "Verlenging",
     domain_purchase_detail_term: "Registratie",
@@ -8090,32 +8643,41 @@ export const nl = {
     domain_purchase_step_activate: "Live gaan",
     domain_purchase_steps_label: "Aankoopstappen",
     domain_dns_checked: "Records gecontroleerd",
-    domain_dns_records_load_failed: "De records voor dit domein konden niet worden geladen.",
+    domain_dns_records_load_failed:
+      "De records voor dit domein konden niet worden geladen.",
     domain_dns_record_found: "Gevonden",
     domain_dns_record_missing: "Nog niet gevonden",
     domain_dns_check_records: "Records controleren",
     domain_dns_filter_placeholder: "Domeinen filteren",
     domain_dns_preview_title: "Records die Aster voor je toevoegt",
-    domain_dns_preview_desc: "Als je een domein koopt, maakt Aster deze records aan zodat je e-mail meteen werkt. Je kunt ernaast records voor een website of andere diensten toevoegen.",
+    domain_dns_preview_desc:
+      "Als je een domein koopt, maakt Aster deze records aan zodat je e-mail meteen werkt. Je kunt ernaast records voor een website of andere diensten toevoegen.",
     domain_dns_preview_mx: "Levert e-mail voor je domein af in je Aster-inbox.",
-    domain_dns_preview_spf: "Geeft aan welke servers e-mail vanaf je domein mogen versturen.",
-    domain_dns_preview_dkim: "Ondertekent je uitgaande e-mail zodat andere providers die kunnen controleren.",
-    domain_dns_preview_dmarc: "Vertelt andere providers wat ze moeten doen met e-mail die je domein vervalst.",
+    domain_dns_preview_spf:
+      "Geeft aan welke servers e-mail vanaf je domein mogen versturen.",
+    domain_dns_preview_dkim:
+      "Ondertekent je uitgaande e-mail zodat andere providers die kunnen controleren.",
+    domain_dns_preview_dmarc:
+      "Vertelt andere providers wat ze moeten doen met e-mail die je domein vervalst.",
     domain_settings_defaults_title: "Inbegrepen bij elk domein",
     domain_settings_registrar: "Registrar",
-    domain_settings_registrar_desc: "NameSilo, een door ICANN geaccrediteerde registrar. Neem contact op met support om een domein over te dragen.",
+    domain_settings_registrar_desc:
+      "NameSilo, een door ICANN geaccrediteerde registrar. Neem contact op met support om een domein over te dragen.",
     domain_settings_payments: "Betalingen",
     domain_dns_connect_domain: "Eigen domein koppelen",
-    domain_dns_empty_desc: "Koop een domein of koppel je eigen domein om de DNS-records hier te beheren.",
+    domain_dns_empty_desc:
+      "Koop een domein of koppel je eigen domein om de DNS-records hier te beheren.",
     domain_dns_empty_title: "Nog geen domeinen",
     domain_dns_filter_empty: "Geen domeinen komen overeen met je filter.",
-    domain_dns_connected_desc: "Deze domeinen gebruiken een andere DNS-provider. Voeg deze records daar toe en controleer ze hier.",
+    domain_dns_connected_desc:
+      "Deze domeinen gebruiken een andere DNS-provider. Voeg deze records daar toe en controleer ze hier.",
     domain_dns_connected_title: "Gekoppelde domeinen",
     domain_dns_status_ready: "Alle records gevonden",
     domain_dns_status_partial: "{{found}} van {{total}} records gevonden",
     domain_dns_show_records: "Records tonen",
     domain_dns_hide_records: "Records verbergen",
-    domain_dns_expires_soon: "Verloopt op {{date}} en wordt niet automatisch verlengd. Verleng het om het domein te houden.",
+    domain_dns_expires_soon:
+      "Verloopt op {{date}} en wordt niet automatisch verlengd. Verleng het om het domein te houden.",
     domain_purchase_intro_title: "Vind je e-maildomein",
     domain_purchase_intro_sub:
       "Beantwoord twee vragen om te zien welke domeinen beschikbaar zijn.",
@@ -8154,13 +8716,18 @@ export const nl = {
     domain_purchase_nav_connect: "Domein koppelen",
     domain_purchase_nav_search: "Zoek een domein",
     domain_purchase_pricing_filter: "Extensies filteren",
-    domain_purchase_pricing_empty: "Geen extensies komen overeen met je zoekopdracht.",
-    domain_purchase_sample_prices: "Voorbeeldprijzen voor {{name}}. Zoek je domein om de prijs te zien.",
+    domain_purchase_pricing_empty:
+      "Geen extensies komen overeen met je zoekopdracht.",
+    domain_purchase_sample_prices:
+      "Voorbeeldprijzen voor {{name}}. Zoek je domein om de prijs te zien.",
     domain_transfer_in_support: "Vraag support naar een domeinverhuizing",
     domain_transfer_in_subject: "Een domein naar Aster verhuizen",
-    domain_purchase_prices_failed: "De prijzen zijn niet geladen. Probeer het later opnieuw.",
-    domain_purchase_withdrawal_notice: "Aster start de registratie zodra je betaalt. Nadat het domein is geregistreerd, kun je de bestelling niet meer herroepen en krijg je geen terugbetaling.",
-    domain_purchase_auto_renew_consent: "Je machtigt Aster om bij elke verlenging jaarlijks {{price}} van je kaart af te schrijven. Je kunt automatisch verlengen altijd uitzetten bij Mijn domeinen.",
+    domain_purchase_prices_failed:
+      "De prijzen zijn niet geladen. Probeer het later opnieuw.",
+    domain_purchase_withdrawal_notice:
+      "Aster start de registratie zodra je betaalt. Nadat het domein is geregistreerd, kun je de bestelling niet meer herroepen en krijg je geen terugbetaling.",
+    domain_purchase_auto_renew_consent:
+      "Je machtigt Aster om bij elke verlenging jaarlijks {{price}} van je kaart af te schrijven. Je kunt automatisch verlengen altijd uitzetten bij Mijn domeinen.",
     domain_purchase_cart_aria: "Winkelwagen, {{count}} domeinen",
     domain_purchase_cart_aria_one: "Winkelwagen, {{count}} domein",
     domain_purchase_add_to_cart: "{{domain}} aan winkelwagen toevoegen",
@@ -8168,7 +8735,8 @@ export const nl = {
     domain_purchase_checkout: "Afrekenen",
     domain_purchase_one_domain: "1 domein",
     domain_purchase_n_domains: "{{count}} domeinen",
-    domain_purchase_cart_full: "Je winkelwagen kan maximaal {{count}} domeinen bevatten.",
+    domain_purchase_cart_full:
+      "Je winkelwagen kan maximaal {{count}} domeinen bevatten.",
     domain_purchase_search_button: "Zoeken",
     domain_purchase_popular_endings: "Populaire extensies",
     domain_purchase_pricing_heading: "Domeinprijzen",
@@ -8185,21 +8753,31 @@ export const nl = {
     domain_purchase_my_domains: "Mijn domeinen",
     domain_purchase_nav_group: "Domeinen",
     domain_purchase_nav_dns: "DNS-beheer",
-    domain_purchase_dns_desc: "Bewerk de DNS-records van de domeinen die je via Aster hebt gekocht.",
-    domain_purchase_dns_empty_desc: "Als je een domein koopt, kun je de DNS-records hier beheren.",
+    domain_purchase_dns_desc:
+      "Bewerk de DNS-records van de domeinen die je via Aster hebt gekocht.",
+    domain_purchase_dns_empty_desc:
+      "Als je een domein koopt, kun je de DNS-records hier beheren.",
     domain_purchase_settings_renewal_title: "Verlenging",
-    domain_purchase_settings_renewal_desc: "Kies welke domeinen automatisch worden verlengd voordat ze verlopen.",
+    domain_purchase_settings_renewal_desc:
+      "Kies welke domeinen automatisch worden verlengd voordat ze verlopen.",
     domain_purchase_settings_addresses_title: "Adressen en verzenden",
-    domain_purchase_settings_addresses_desc: "Maak adressen, stel een catch-all in en controleer de DNS-status in Instellingen.",
-    domain_purchase_orders_error: "Je domeinen zijn niet geladen. Probeer het opnieuw.",
+    domain_purchase_settings_addresses_desc:
+      "Maak adressen, stel een catch-all in en controleer de DNS-status in Instellingen.",
+    domain_purchase_orders_error:
+      "Je domeinen zijn niet geladen. Probeer het opnieuw.",
     domain_purchase_hero_title: "Vind een domein voor je e-mail",
     domain_purchase_hero_title_accent: "domein",
-    domain_purchase_tld_kind_generic: "Algemene extensie. Iedereen kan deze registreren.",
-    domain_purchase_tld_kind_https: "Algemene extensie. Websites moeten HTTPS gebruiken, en e-mail werkt gewoon.",
-    domain_purchase_tld_kind_country_open: "Landcode voor {{country}}, wereldwijd open voor iedereen.",
-    domain_purchase_tld_kind_country_local: "Landcode voor {{country}}. Het register kan een lokaal adres of lokale aanwezigheid vereisen.",
+    domain_purchase_tld_kind_generic:
+      "Algemene extensie. Iedereen kan deze registreren.",
+    domain_purchase_tld_kind_https:
+      "Algemene extensie. Websites moeten HTTPS gebruiken, en e-mail werkt gewoon.",
+    domain_purchase_tld_kind_country_open:
+      "Landcode voor {{country}}, wereldwijd open voor iedereen.",
+    domain_purchase_tld_kind_country_local:
+      "Landcode voor {{country}}. Het register kan een lokaal adres of lokale aanwezigheid vereisen.",
     domain_purchase_tld_info_label: "Over .{{tld}}",
-    domain_purchase_hero_sub: "Zoek een naam, en Aster stelt het domein in voor je e-mail.",
+    domain_purchase_hero_sub:
+      "Zoek een naam, en Aster stelt het domein in voor je e-mail.",
     domain_purchase_buy_action: "Kopen",
     domain_purchase_buy_domain: "{{domain}} kopen",
     domain_purchase_included_heading: "Alles wat bij je domein is inbegrepen",
@@ -8228,21 +8806,28 @@ export const nl = {
       "Neem contact op met support voor vragen over facturering of een terugbetaling.",
     domain_purchase_manage_support_subject: "Hulp bij {{domain}}",
     domain_manage_tab_registration: "Registratie",
-    domain_manage_summary_renews: "Actief tot {{date}}. Wordt automatisch verlengd.",
-    domain_manage_summary_expires: "Actief tot {{date}}. Verleng het daarvoor om het te houden.",
+    domain_manage_summary_renews:
+      "Actief tot {{date}}. Wordt automatisch verlengd.",
+    domain_manage_summary_expires:
+      "Actief tot {{date}}. Verleng het daarvoor om het te houden.",
     domain_manage_summary_lapsed: "Verlopen op {{date}}.",
-    domain_manage_dns_note: "Voeg records toe voor je website, verificaties en andere diensten. Wijzigingen werken meestal binnen een uur.",
-    domain_manage_dns_unavailable: "Aster host de DNS van dit domein niet. Beheer de records waar je het hebt geregistreerd.",
+    domain_manage_dns_note:
+      "Voeg records toe voor je website, verificaties en andere diensten. Wijzigingen werken meestal binnen een uur.",
+    domain_manage_dns_unavailable:
+      "Aster host de DNS van dit domein niet. Beheer de records waar je het hebt geregistreerd.",
     domain_manage_open_mail_setup: "Mailinstellingen openen",
     domain_manage_renew_title: "Nu verlengen",
-    domain_manage_renew_hint: "Betaal de volgende termijn nu in plaats van te wachten op de verlengdatum.",
+    domain_manage_renew_hint:
+      "Betaal de volgende termijn nu in plaats van te wachten op de verlengdatum.",
     domain_manage_details_title: "Details",
     domain_manage_renewal_title: "Verlenging",
     domain_manage_help_title: "Overdracht en ondersteuning",
-    domain_manage_support_hint: "Mail ons team over facturering, overdrachten of DNS voor dit domein.",
+    domain_manage_support_hint:
+      "Mail ons team over facturering, overdrachten of DNS voor dit domein.",
     domain_manage_back_to_list: "Terug naar Mijn domeinen",
     domain_manage_missing_title: "Domein niet gevonden",
-    domain_manage_missing_desc: "Dit domein staat niet in je account of kon niet worden geladen. Ga terug naar de lijst en probeer het opnieuw.",
+    domain_manage_missing_desc:
+      "Dit domein staat niet in je account of kon niet worden geladen. Ga terug naar de lijst en probeer het opnieuw.",
     domain_manage_dns_unavailable_title: "DNS wordt hier niet beheerd",
     domain_transfer_button: "Verhuizen",
     domain_transfer_title: "Domein verhuizen",
@@ -8276,7 +8861,8 @@ export const nl = {
     purchased_dns_delete_message:
       "Het {{type}}-record voor {{name}} wordt kort na het verwijderen niet meer opgelost.",
     purchased_dns_edit_record: "{{type}}-record voor {{name}} bewerken",
-    purchased_dns_copy_record: "Waarde van {{type}}-record voor {{name}} kopiëren",
+    purchased_dns_copy_record:
+      "Waarde van {{type}}-record voor {{name}} kopiëren",
     purchased_dns_mail_group_tip:
       "Aster beheert deze records zodat je e-mail blijft werken. Je kunt ze niet bewerken of verwijderen.",
     purchased_dns_empty: "Je hebt nog geen records toegevoegd.",
@@ -8356,15 +8942,19 @@ export const nl = {
     purchased_dns_error_rate_limited: "Je brengt te snel wijzigingen aan.",
     purchased_dns_error_retry_in:
       "{{message}} Probeer het over {{count}} seconden opnieuw.",
-    purchased_dns_error_retry_in_one: "{{message}} Probeer het over {{count}} seconde opnieuw.",
+    purchased_dns_error_retry_in_one:
+      "{{message}} Probeer het over {{count}} seconde opnieuw.",
     purchased_dns_ttl_seconds: "{{count}} seconden",
     purchased_dns_filter_placeholder: "Records filteren",
-    purchased_dns_filter_no_results: "Geen records komen overeen met je filter.",
+    purchased_dns_filter_no_results:
+      "Geen records komen overeen met je filter.",
     purchased_dns_keep_editing: "Doorgaan met bewerken",
-    purchased_dns_error_unlock_failed: "Bewerken kon niet worden ingeschakeld. Probeer het opnieuw.",
+    purchased_dns_error_unlock_failed:
+      "Bewerken kon niet worden ingeschakeld. Probeer het opnieuw.",
     purchased_dns_error_generic:
       "Je wijziging kan niet worden opgeslagen. Probeer het opnieuw.",
-    purchased_dns_load_failed: "Kan DNS-records niet laden. Probeer het opnieuw.",
+    purchased_dns_load_failed:
+      "Kan DNS-records niet laden. Probeer het opnieuw.",
     purchased_dns_records_count: "{{count}} records",
     purchased_dns_records_filtered: "{{shown}} van {{count}}",
     purchased_dns_records_count_one: "{{count}} record",
@@ -8374,11 +8964,15 @@ export const nl = {
     domain_purchase_done_next: "Meer opties",
     domain_purchase_done_eyebrow: "Aankoop voltooid",
     domain_purchase_done_renews: "Geregistreerd tot {{date}}",
-    domain_purchase_done_address_hint: "Verstuur en ontvang e-mail op jij@{{domain}}.",
-    domain_purchase_done_dns_hint: "Verwijs je domein naar een website of voeg andere records toe.",
+    domain_purchase_done_address_hint:
+      "Verstuur en ontvang e-mail op jij@{{domain}}.",
+    domain_purchase_done_dns_hint:
+      "Verwijs je domein naar een website of voeg andere records toe.",
     domain_purchase_done_registration: "Registratie bekijken",
-    domain_purchase_done_registration_hint: "Bekijk verlenging, automatisch verlengen en verhuisopties.",
-    purchased_dns_unlock_description: "Bevestig je identiteit om wijzigingen in je DNS-records op te slaan. Dit wordt 15 minuten niet opnieuw gevraagd.",
+    domain_purchase_done_registration_hint:
+      "Bekijk verlenging, automatisch verlengen en verhuisopties.",
+    purchased_dns_unlock_description:
+      "Bevestig je identiteit om wijzigingen in je DNS-records op te slaan. Dit wordt 15 minuten niet opnieuw gevraagd.",
     domain_purchase_filter_all: "Alle",
     domain_purchase_filter_available: "Beschikbaar",
     domain_purchase_filter_taken: "Bezet",
@@ -8401,6 +8995,8 @@ export const nl = {
       "Deze link opent {{host}} in een nieuw tabblad.",
     domain_purchase_purchased_label: "Gekochte domeinen",
     domain_purchase_purchased_empty: "Nog geen gekochte domeinen",
+    domain_purchase_renewal_empty_desc:
+      "After you buy a domain, you can turn on automatic renewal here so it never lapses.",
     domain_purchase_purchased_expires: "Verloopt op {{date}}",
     domain_purchase_purchased_in_progress: "Bezig met instellen...",
     domain_purchase_purchased_awaiting: "Wacht op betaling",
@@ -8409,7 +9005,8 @@ export const nl = {
     domain_purchase_done_warmup:
       "Het kan tot een uur duren voordat de DNS van je domein zich over het internet verspreidt, en grote mailproviders behandelen nieuwe domeinen aanvankelijk voorzichtig. De bezorgbaarheid verbetert naarmate je domein een geschiedenis opbouwt.",
     domain_purchase_create_first_address: "Maak je eerste adres",
-    domain_purchase_progress_note: "We maken {{domain}} klaar. Dit duurt meestal ongeveer een minuut.",
+    domain_purchase_progress_note:
+      "We maken {{domain}} klaar. Dit duurt meestal ongeveer een minuut.",
     domain_purchase_complete_cta: "Aankoop voltooien",
     domain_purchase_open_checkout: "Betaalpagina opnieuw openen",
     domain_purchase_cancel_payment_title: "Deze betaling annuleren?",
@@ -8618,6 +9215,14 @@ export const nl = {
     auto_forward_tab_label: "Automatisch doorsturen",
     billing_postal: "Postcode",
     billing_postal_placeholder: "1234 AB",
+    trusted_image_domains_label: "Vertrouwde afbeeldingsdomeinen",
+    trusted_image_domains_description:
+      "Afbeeldingen worden automatisch geladen in geverifieerde e-mails van deze domeinen.",
+    trusted_image_domains_empty:
+      "Je vertrouwt nog geen domeinen. Open een e-mail met verborgen afbeeldingen om er een toe te voegen.",
+    trusted_image_domains_full:
+      "Je kunt maximaal {{max}} domeinen vertrouwen. Verwijder er een in Instellingen om een ander toe te voegen.",
+    trusted_image_domains_remove: "{{domain}} verwijderen",
     block_remote_css_description:
       "Voorkom dat e-mails stijlbladen laden van externe servers",
     block_remote_css_label: "Externe CSS blokkeren",
@@ -8645,6 +9250,9 @@ export const nl = {
     account_security_dismiss: "Sluiten",
     account_security_review_cta: "Beveiliging bekijken",
     account_security_dont_show_again: "Niet meer tonen",
+    account_security_hide_title: "Beveiligingsscore verbergen?",
+    account_security_hide_message:
+      "De beveiligingsscore wordt niet meer weergegeven in je beveiligingsinstellingen.",
     protection_breakdown_title: "Beveiligingsdetails",
     security_center_recommended: "Aanbevolen acties",
     security_center_protected: "Beveiligd",
@@ -8715,8 +9323,7 @@ export const nl = {
     checkout_method_wallet: "Digitale portemonnee",
     checkout_pay_now: "Nu betalen",
     composing_and_replies: "Opstellen en beantwoorden",
-    confirm_remove_key:
-      "Deze beveiligingssleutel verwijderen?",
+    confirm_remove_key: "Deze beveiligingssleutel verwijderen?",
     connect_modal_description:
       "Meld je aan bij {{ provider }} om je e-mail naar Aster te importeren. De servers van Aster downloaden je berichten van {{ provider }} en versleutelen ze voordat ze worden opgeslagen.",
     connect_modal_privacy_note:
@@ -8813,7 +9420,8 @@ export const nl = {
     crypto_native_refund_notice:
       "Als je meer stuurt dan het verschuldigde bedrag, komt het extra bedrag in Amerikaanse dollars op je Aster-accountsaldo.",
     crypto_native_cancel_invoice: "Deze factuur annuleren",
-    crypto_native_cancel_failed: "Deze factuur kon niet worden geannuleerd. Probeer het opnieuw.",
+    crypto_native_cancel_failed:
+      "Deze factuur kon niet worden geannuleerd. Probeer het opnieuw.",
     crypto_native_cancel_has_payment:
       "Voor deze factuur is al een betaling ontvangen, dus deze kan niet meer worden geannuleerd.",
     crypto_native_paid_title: "Betaling voltooid",
@@ -8941,14 +9549,11 @@ export const nl = {
       "Je bank kon de betaling op dit moment niet verwerken. Er is niets afgeschreven. Wacht even en probeer het opnieuw.",
     checkout_decline_limit_exceeded:
       "Deze betaling is hoger dan de bestedingslimiet van je kaart. Er is niets afgeschreven. Vraag je bank om de limiet te verhogen, of probeer een andere kaart of betaalmethode.",
-    checkout_decline_switch_card:
-      "Betaal in plaats daarvan met een kaart",
+    checkout_decline_switch_card: "Betaal in plaats daarvan met een kaart",
     checkout_decline_switch_wallet:
       "Betaal in plaats daarvan met Apple Pay of Google Pay",
-    checkout_decline_switch_cashapp:
-      "Betaal in plaats daarvan met Cash App",
-    checkout_decline_switch_crypto:
-      "Betaal in plaats daarvan met crypto",
+    checkout_decline_switch_cashapp: "Betaal in plaats daarvan met Cash App",
+    checkout_decline_switch_crypto: "Betaal in plaats daarvan met crypto",
     checkout_too_many_attempts:
       "Je bank heeft meerdere pogingen geweigerd, daarom zijn betalingen voor deze checkout gepauzeerd. Er is niets afgeschreven. Sluit de checkout en probeer het later opnieuw, of betaal met crypto.",
     crypto_pay_button: "Betalen met crypto",
@@ -9012,8 +9617,10 @@ export const nl = {
     bridge_support_reddit_desc: "Volg aankondigingen en praat mee",
     bridge_support_github_desc: "Bekijk de broncode en meld een probleem",
     bridge_all_platforms: "Alle platforms",
+    bridge_upgrade_headline:
+      "Gebruik je favoriete e-mailprogramma met {{ plan }}",
     bridge_upgrade_benefit_clients:
-      "Werkt met Apple Mail, Thunderbird en Outlook",
+      "En bijna elke andere e-mailapp. Als de app IMAP en SMTP ondersteunt, werkt hij met Aster Bridge.",
     bridge_upgrade_benefit_local:
       "Draait lokaal, zodat je e-mail versleuteld blijft",
     bridge_upgrade_benefit_platforms:
@@ -9187,6 +9794,12 @@ export const nl = {
     export_security_vault_row_help:
       "Deze controle gebeurt alleen op dit apparaat. Het is hetzelfde wachtwoord waarmee je inlogt, en het ontgrendelt hier ook je versleutelingssleutels.",
     export_security_required_badge: "Vereist",
+    export_security_password_required_tip:
+      "Je kunt deze stap niet overslaan. Elke export vraagt om je wachtwoord, en om je authenticatiecode als 2FA aanstaat.",
+    export_security_vault_required_tip:
+      "Je kunt deze controle niet overslaan. De export blijft vergrendeld tot je wachtwoord op dit apparaat klopt.",
+    domain_empty_address_prefix: "jij",
+    plan_features_see_other_plans: "Functies van andere abonnementen bekijken",
     export_reauth_prompt:
       "Voer je accountwachtwoord in om je gegevens te exporteren.",
     export_reauth_submit: "Verifiëren",
@@ -9202,7 +9815,8 @@ export const nl = {
       "Selecteer ten minste een item om te exporteren",
     export_scope_folders_label: "Mappen",
     export_scope_labels_label: "Labels",
-    export_scope_mail_body: "Al je berichten en bijlagen in het standaard MBOX- of .eml-formaat.",
+    export_scope_mail_body:
+      "Al je berichten en bijlagen in het standaard MBOX- of .eml-formaat.",
     export_scope_mail_title: "E-mail",
     export_scope_preset_all: "Alles",
     export_scope_preset_custom: "Aangepast",
@@ -9245,7 +9859,8 @@ export const nl = {
       "Kan je import niet starten. Probeer het opnieuw. Je bestaande e-mails zijn veilig.",
     failed_to_load_allowlist:
       "Kan je toelatingslijst niet laden. Probeer het opnieuw.",
-    failed_to_load_blocklist: "Kan je blokkeerlijst niet laden. Probeer het opnieuw.",
+    failed_to_load_blocklist:
+      "Kan je blokkeerlijst niet laden. Probeer het opnieuw.",
     feature_tracker_protection: "Trackerbeveiliging",
     ghost_alias_active: "Actief",
     ghost_alias_expire_now: "Nu laten verlopen",
@@ -9275,6 +9890,7 @@ export const nl = {
       "Nog geen ghost-aliassen. Gebruik Ghost-modus tijdens het opstellen om er een te maken.",
     ghost_aliases_compose_cta: "Opstellen met Ghost-modus",
     ghost_aliases_this_month: "Deze maand: {{count}}",
+    ghost_aliases_usage_tip: "{{current}} van {{max}} ghost-aliassen gebruikt",
     ghost_aliases_title: "Tijdelijke aliassen",
     import_delete_confirm_description:
       "Hiermee worden alle e-mails verwijderd die door deze taak zijn geïmporteerd. Je kunt ze later opnieuw importeren, en er wordt dan niets overgeslagen. Dit kan niet ongedaan worden gemaakt.",
@@ -9346,7 +9962,8 @@ export const nl = {
       "Voer je PIN in om de vergrendeling uit te schakelen",
     app_lock_enter_to_change: "Voer je huidige PIN in om door te gaan",
     app_lock_wrong_pin: "Onjuiste PIN",
-    app_lock_locked_out_for: "Te veel pogingen. Probeer het over {{s}}s opnieuw.",
+    app_lock_locked_out_for:
+      "Te veel pogingen. Probeer het over {{s}}s opnieuw.",
     vanguard_title: "Aster Vanguard",
     vanguard_description:
       "Geavanceerde bescherming voor journalisten, activisten en accounts met een hoog risico.",
@@ -9423,8 +10040,7 @@ export const nl = {
       "Deze provider is nog niet ingesteld in Aster. Neem voor hulp contact op met hello@astermail.org.",
     oauth_reason_token_exchange_failed:
       "De verbinding is niet voltooid. Probeer het opnieuw. Je andere accounts zijn ongewijzigd.",
-    oauth_reason_unknown:
-      "Er is iets misgegaan. Probeer het opnieuw.",
+    oauth_reason_unknown: "Er is iets misgegaan. Probeer het opnieuw.",
     oauth_setting_up_folders: "Mappen instellen...",
     oldest_first: "Oudste eerst",
     or_pay_with_card: "Of betalen met kaart",
@@ -9460,19 +10076,22 @@ export const nl = {
       "Geldt alleen voor je {{period}}, daarna weer {{price}}{{interval}}",
     promo_then_reverts:
       "Daarna terug naar {{price}}{{interval}} na {{months}} maanden",
-    provider_cf_add_mx: "Klik op Add Record, selecteer MX, stel de prioriteit in en plak de onderstaande waarden",
+    provider_cf_add_mx:
+      "Klik op Add Record, selecteer MX, stel de prioriteit in en plak de onderstaande waarden",
     provider_cf_add_record: "Record toevoegen in Cloudflare",
     provider_cf_add_txt_record: "TXT-record toevoegen in Cloudflare",
     provider_cf_login: "Log in bij het Cloudflare-dashboard",
     provider_cf_save: "Opslaan in Cloudflare",
     provider_cf_select_domain: "Selecteer je domein in Cloudflare",
-    provider_gd_add_mx: "Klik op Add, selecteer MX, stel de prioriteit in en voer de onderstaande waarden in",
+    provider_gd_add_mx:
+      "Klik op Add, selecteer MX, stel de prioriteit in en voer de onderstaande waarden in",
     provider_gd_add_record: "Record toevoegen in GoDaddy",
     provider_gd_add_txt: "TXT-record toevoegen in GoDaddy",
     provider_gd_login: "Log in bij je GoDaddy-account",
     provider_gd_manage_dns: "DNS beheren in GoDaddy",
     provider_gd_save: "Opslaan in GoDaddy",
-    provider_nc_add_mx: "Klik op Add New Record, selecteer MX, stel de prioriteit in en voer de onderstaande waarden in",
+    provider_nc_add_mx:
+      "Klik op Add New Record, selecteer MX, stel de prioriteit in en voer de onderstaande waarden in",
     provider_nc_add_record: "Record toevoegen in Namecheap",
     provider_nc_add_txt: "TXT-record toevoegen in Namecheap",
     provider_nc_advanced_dns: "Geavanceerde DNS in Namecheap",
@@ -9543,12 +10162,16 @@ export const nl = {
     remote_images_ask: "Vragen",
     remote_images_never: "Nooit laden",
     image_cache_label: "Geladen afbeeldingen op dit apparaat bewaren",
-    image_cache_description: "Bewaart de afbeeldingen die je laadt versleuteld op dit apparaat, zodat het opnieuw openen van een bericht niets naar de afzender stuurt.",
+    image_cache_description:
+      "Bewaart de afbeeldingen die je laadt versleuteld op dit apparaat, zodat het opnieuw openen van een bericht niets naar de afzender stuurt.",
     image_prefetch_label: "Afbeeldingen laden bij binnenkomst van e-mail",
-    image_prefetch_description: "Haalt afbeeldingen via Aster op zodra nieuwe e-mail dit apparaat bereikt, zodat afzenders niet kunnen zien wanneer je die opent.",
-    image_prefetch_unavailable: "Beschikbaar wanneer externe afbeeldingen automatisch laden en bewaarde afbeeldingen aan staan.",
+    image_prefetch_description:
+      "Haalt afbeeldingen via Aster op zodra nieuwe e-mail dit apparaat bereikt, zodat afzenders niet kunnen zien wanneer je die opent.",
+    image_prefetch_unavailable:
+      "Beschikbaar wanneer externe afbeeldingen automatisch laden en bewaarde afbeeldingen aan staan.",
     image_cache_clear_label: "Bewaarde afbeeldingen",
-    image_cache_clear_description: "Verwijdert alle afbeeldingen die op dit apparaat zijn bewaard.",
+    image_cache_clear_description:
+      "Verwijdert alle afbeeldingen die op dit apparaat zijn bewaard.",
     image_cache_clear_button: "Wissen",
     image_cache_cleared: "Bewaarde afbeeldingen gewist",
     remove_key: "Sleutel verwijderen",
@@ -9649,60 +10272,99 @@ export const nl = {
     trusted_devices_never: "Nooit",
     trusted_devices_revoke: "Apparaat intrekken",
     trusted_devices_revoke_all: "Alle apparaten intrekken",
-    trusted_devices_revoke_all_confirm:
-      "Alle apparaten intrekken?",
+    trusted_devices_revoke_all_confirm: "Alle apparaten intrekken?",
     trusted_devices_revoked_all_toast: "Alle apparaten ingetrokken",
     trusted_devices_revoke_confirm: "{{name}} intrekken?",
     two_factor_auth_disabled: "Tweefactorauthenticatie uitgeschakeld",
     upgrade_buy_storage: "Opslag kopen",
     upgrade_generic_resource: "Je limiet is bereikt",
-    upgrade_inline_card_description: "Upgrade je abonnement of verwijder wat items om ruimte te maken.",
+    upgrade_inline_card_description:
+      "Upgrade je abonnement of verwijder wat items om ruimte te maken.",
     upgrade_inline_card_title: "Je hebt de limiet van je abonnement bereikt",
     upgrade_modal_description_generic:
       "Je hebt een limiet van je huidige abonnement bereikt. Upgrade voor meer.",
     upgrade_modal_description_specific:
       "Je hebt de {{resource}}-limiet bereikt voor het {{plan}}-abonnement. Upgrade voor meer.",
+    upgrade_headroom_title: "Meer {{resource}}",
+    upgrade_headroom_subtitle:
+      "Je gebruikt {{current}} van {{max}} {{resource}} op {{plan}}. Upgrade om de limiet te verhogen.",
     upgrade_modal_title: "Je hebt de limiet van je abonnement bereikt",
-    plan_picker_limit_subtitle: "U hebt de limiet voor {{resource}} op {{plan}} bereikt.",
-    plan_picker_generic_subtitle: "U hebt een limiet van uw abonnement bereikt.",
-    plan_picker_storage_subtitle: "Nieuwe e-mail is gepauzeerd totdat u ruimte vrijmaakt of upgradet.",
+    plan_picker_limit_subtitle:
+      "U hebt de limiet voor {{resource}} op {{plan}} bereikt.",
+    plan_picker_generic_subtitle:
+      "U hebt een limiet van uw abonnement bereikt.",
+    plan_picker_storage_subtitle:
+      "Nieuwe e-mail is gepauzeerd totdat u ruimte vrijmaakt of upgradet.",
     plan_picker_family_link: "Gezinsabonnementen bekijken",
     plan_picker_individual_link: "Individuele abonnementen bekijken",
-    plan_required_for_aliases: "Abonnement {{plan}} vereist voor meer e-mailaliassen",
-    plan_required_for_domains: "Abonnement {{plan}} vereist voor meer eigen domeinen",
-    plan_required_for_templates: "Abonnement {{plan}} vereist voor meer e-mailsjablonen",
-    plan_required_for_signatures: "Abonnement {{plan}} vereist voor meer handtekeningen",
-    plan_required_for_filters: "Abonnement {{plan}} vereist voor meer eigen filters",
-    plan_required_for_categories: "Abonnement {{plan}} vereist voor eigen categorieën",
-    plan_required_for_linked_accounts: "Abonnement {{plan}} vereist voor meer ingelogde accounts",
-    plan_required_for_synced_accounts: "Abonnement {{plan}} vereist voor meer gesynchroniseerde accounts",
-    plan_required_for_send_only_accounts: "Abonnement {{plan}} vereist voor meer accounts voor alleen verzenden",
+    plan_required_for_aliases:
+      "Abonnement {{plan}} vereist voor meer e-mailaliassen",
+    plan_required_for_domains:
+      "Abonnement {{plan}} vereist voor meer eigen domeinen",
+    plan_required_for_templates:
+      "Abonnement {{plan}} vereist voor meer e-mailsjablonen",
+    plan_required_for_signatures:
+      "Abonnement {{plan}} vereist voor meer handtekeningen",
+    plan_required_for_filters:
+      "Abonnement {{plan}} vereist voor meer eigen filters",
+    plan_required_for_categories:
+      "Abonnement {{plan}} vereist voor eigen categorieën",
+    plan_required_for_linked_accounts:
+      "Abonnement {{plan}} vereist voor meer ingelogde accounts",
+    plan_required_for_synced_accounts:
+      "Abonnement {{plan}} vereist voor meer gesynchroniseerde accounts",
+    plan_required_for_send_only_accounts:
+      "Abonnement {{plan}} vereist voor meer accounts voor alleen verzenden",
     plan_required_for_folders: "Abonnement {{plan}} vereist voor meer mappen",
     plan_required_for_storage: "Abonnement {{plan}} vereist voor meer opslag",
-    plan_required_for_advanced_aliases: "Abonnement {{plan}} vereist voor geavanceerde aliasinstellingen",
-    plan_required_for_alias_photos: "Abonnement {{plan}} vereist voor aliasfoto’s",
-    plan_required_for_alias_rules: "Abonnement {{plan}} vereist voor aliasregels",
-    plan_required_for_external_relay: "Abonnement {{plan}} vereist voor extern doorsturen",
-    plan_required_for_auto_delete: "Abonnement {{plan}} vereist voor automatisch opschonen van spam en prullenbak",
-    plan_required_for_auto_forwarding: "Abonnement {{plan}} vereist voor automatisch doorsturen",
-    plan_required_for_catch_all: "Abonnement {{plan}} vereist voor catch-alladressen",
-    plan_required_for_priority_support: "Abonnement {{plan}} vereist voor ondersteuning met voorrang",
-    plan_required_for_quiet_hours: "Abonnement {{plan}} vereist voor stille uren",
-    plan_required_for_remove_branding: "Abonnement {{plan}} vereist om de Aster-branding te verwijderen",
-    plan_required_for_vacation_reply: "Abonnement {{plan}} vereist voor afwezigheidsberichten",
-    plan_required_for_directories: "Abonnement {{plan}} vereist voor aliasmappen",
-    plan_required_for_contact_merge: "Abonnement {{plan}} vereist voor het samenvoegen van dubbele contacten",
-    plan_required_for_key_rotation: "Abonnement {{plan}} vereist voor eigen sleutelrotatie",
-    plan_required_for_encrypted_export: "Abonnement {{plan}} vereist voor versleutelde export",
-    plan_required_for_mta_sts: "Abonnement {{plan}} vereist voor MTA-STS-hosting",
-    plan_required_for_locked_folders: "Abonnement {{plan}} vereist voor met wachtwoord beveiligde mappen",
-    plan_required_for_dedicated_support: "Abonnement {{plan}} vereist voor persoonlijke ondersteuning",
-    plan_required_for_early_access: "Abonnement {{plan}} vereist voor vroege toegang",
-    plan_required_for_receipt_tracking: "Abonnement {{plan}} vereist voor het volgen van bonnen en zendingen",
-    plan_required_for_primary_renames: "Abonnement {{plan}} vereist om je hoofdadres te wijzigen",
-    plan_required_for_display_address: "{{plan}}-abonnement vereist om een weergaveadres te kiezen",
-    plan_required_for_sender_pinning: "Abonnement {{plan}} vereist voor het vastzetten van afzenders",
-    plan_required_for_reverse_contacts: "Abonnement {{plan}} vereist voor meer omgekeerde contacten",
+    plan_required_for_advanced_aliases:
+      "Abonnement {{plan}} vereist voor geavanceerde aliasinstellingen",
+    plan_required_for_alias_photos:
+      "Abonnement {{plan}} vereist voor aliasfoto’s",
+    plan_required_for_alias_rules:
+      "Abonnement {{plan}} vereist voor aliasregels",
+    plan_required_for_external_relay:
+      "Abonnement {{plan}} vereist voor extern doorsturen",
+    plan_required_for_auto_delete:
+      "Abonnement {{plan}} vereist voor automatisch opschonen van spam en prullenbak",
+    plan_required_for_auto_forwarding:
+      "Abonnement {{plan}} vereist voor automatisch doorsturen",
+    plan_required_for_catch_all:
+      "Abonnement {{plan}} vereist voor catch-alladressen",
+    plan_required_for_priority_support:
+      "Abonnement {{plan}} vereist voor ondersteuning met voorrang",
+    plan_required_for_quiet_hours:
+      "Abonnement {{plan}} vereist voor stille uren",
+    plan_required_for_remove_branding:
+      "Abonnement {{plan}} vereist om de Aster-branding te verwijderen",
+    plan_required_for_vacation_reply:
+      "Abonnement {{plan}} vereist voor afwezigheidsberichten",
+    plan_required_for_directories:
+      "Abonnement {{plan}} vereist voor aliasmappen",
+    plan_required_for_contact_merge:
+      "Abonnement {{plan}} vereist voor het samenvoegen van dubbele contacten",
+    plan_required_for_key_rotation:
+      "Abonnement {{plan}} vereist voor eigen sleutelrotatie",
+    plan_required_for_encrypted_export:
+      "Abonnement {{plan}} vereist voor versleutelde export",
+    plan_required_for_mta_sts:
+      "Abonnement {{plan}} vereist voor MTA-STS-hosting",
+    plan_required_for_locked_folders:
+      "Abonnement {{plan}} vereist voor met wachtwoord beveiligde mappen",
+    plan_required_for_dedicated_support:
+      "Abonnement {{plan}} vereist voor persoonlijke ondersteuning",
+    plan_required_for_early_access:
+      "Abonnement {{plan}} vereist voor vroege toegang",
+    plan_required_for_receipt_tracking:
+      "Abonnement {{plan}} vereist voor het volgen van bonnen en zendingen",
+    plan_required_for_primary_renames:
+      "Abonnement {{plan}} vereist om je hoofdadres te wijzigen",
+    plan_required_for_display_address:
+      "{{plan}}-abonnement vereist om een weergaveadres te kiezen",
+    plan_required_for_sender_pinning:
+      "Abonnement {{plan}} vereist voor het vastzetten van afzenders",
+    plan_required_for_reverse_contacts:
+      "Abonnement {{plan}} vereist voor meer omgekeerde contacten",
     upgrade_perk_aliases: "Meer e-mailaliassen",
     upgrade_perk_domains: "Meer aangepaste domeinen",
     upgrade_perk_features: "Afwezigheidsantwoorden, gepland verzenden en meer",
@@ -9835,13 +10497,15 @@ export const nl = {
     domain_health_ok_title: "{{domain}} werkt",
     domain_connect_field_type: "Type",
     domain_connect_host_blank: "Leeg laten of @ invullen",
-    domain_connect_at_hint: "@ staat voor {{domain}} zelf. Als je DNS-provider @ niet accepteert, laat je dit veld leeg.",
+    domain_connect_at_hint:
+      "@ staat voor {{domain}} zelf. Als je DNS-provider @ niet accepteert, laat je dit veld leeg.",
     domain_connect_status_found: "Gevonden",
     domain_connect_record_found: "Record gevonden",
     domain_connect_moving_next: "Door naar de volgende stap",
     domain_connect_not_found_title: "Nog niet gevonden",
     domain_connect_not_found_body:
       "DNS-wijzigingen kunnen een paar minuten duren. Controleer het zo opnieuw.",
+    domain_connect_progress: "{{verified}} of {{total}} records verified.",
     domain_connect_using_domain: "Aster gebruikt {{domain}}",
     domain_connect_howto_signin:
       "Meld je aan waar je de DNS van je domein beheert. Meestal is dat het bedrijf waar je het domein hebt gekocht.",
@@ -9859,12 +10523,14 @@ export const nl = {
     domain_connect_status_checking: "Controleren",
     domain_connect_status_waiting: "Nog niet gecontroleerd",
     domain_connect_how_to: "Zo voeg je het toe",
-    domain_connect_intro: "Gebruik een domein dat je al bezit voor je e-mailadressen. Daarna voeg je een paar DNS-records toe en controleert Aster ze voor je.",
+    domain_connect_intro:
+      "Gebruik een domein dat je al bezit voor je e-mailadressen. Daarna voeg je een paar DNS-records toe en controleert Aster ze voor je.",
     domain_connect_no_domain: "Heb je geen domein?",
     domain_connect_buy_link: "Koop er een bij Aster",
     domain_connect_title: "{{domain}} koppelen",
     domain_connect_done_title: "{{domain}} is gekoppeld",
-    domain_connect_done_body: "Je domein is klaar. Je kunt nu adressen maken die het gebruiken.",
+    domain_connect_done_body:
+      "Je domein is klaar. Je kunt nu adressen maken die het gebruiken.",
     domain_connect_saved_note: "Alle vereiste records zijn aanwezig.",
     domain_connect_finish_later: "Later afronden",
     domain_connect_check_now: "Nu controleren",
@@ -9980,7 +10646,8 @@ export const nl = {
     fam_kids_cancel: "Annuleren",
     fam_kids_created: "Adres gereserveerd · link gekopieerd",
     fam_kids_address_reserved: "Adres gereserveerd",
-    fam_kids_create_failed: "Dit adres kon niet worden gereserveerd. Probeer het opnieuw.",
+    fam_kids_create_failed:
+      "Dit adres kon niet worden gereserveerd. Probeer het opnieuw.",
     fam_kids_copy_link: "Instellink kopiëren",
     fam_kids_link_copied: "Instellink gekopieerd",
     fam_kids_regenerate: "Nieuwe link genereren",
@@ -9993,7 +10660,8 @@ export const nl = {
     fam_kids_status_reserved: "Gereserveerd",
     fam_kids_status_claimed: "Actief",
     fam_kids_claimed_active: "Account ingesteld en toegevoegd aan je gezin",
-    fam_kids_load_failed: "Reserveringen konden niet worden geladen. Probeer het opnieuw.",
+    fam_kids_load_failed:
+      "Reserveringen konden niet worden geladen. Probeer het opnieuw.",
     fam_kids_claim_setup_for: "{{address}} instellen",
     fam_kids_claim_intro:
       "Kies een wachtwoord om de installatie van dit gezinsadres af te ronden.",
@@ -10174,30 +10842,41 @@ export const nl = {
     show_side_panel_description:
       "Houd je contacten en andere hulpmiddelen in een paneel naast je berichten.",
     sidebar_layout: "Indeling van de zijbalk",
-    sidebar_layout_description: "Kies de volgorde van de onderdelen in de zijbalk en welke worden getoond.",
+    sidebar_layout_description:
+      "Kies de volgorde van de onderdelen in de zijbalk en welke worden getoond.",
     reset_sidebar_layout: "Indeling herstellen",
     sidebar_mail_section_description: "Inbox staat altijd in de zijbalk.",
     sidebar_mail_items: "E-mailonderdelen",
-    sidebar_mail_items_description: "Kies welke mappen in het onderdeel E-mail worden getoond.",
+    sidebar_mail_items_description:
+      "Kies welke mappen in het onderdeel E-mail worden getoond.",
     sidebar_show_all_folders: "Alle mappen tonen",
-    sidebar_show_all_folders_description: "Toont alle mappen in de zijbalk, niet alleen de eerste vijf.",
+    sidebar_show_all_folders_description:
+      "Toont alle mappen in de zijbalk, niet alleen de eerste vijf.",
     sidebar_spam_unread_count: "Aantal ongelezen bij Spam tonen",
     sidebar_spam_unread_count_description: "Toont hoeveel berichten in Spam ongelezen zijn, zodat echte e-mail die daar belandt niet onopgemerkt blijft.",
+    sidebar_label_unread_count: "Aantal ongelezen bij labels tonen",
+    sidebar_label_unread_count_description:
+      "Toont hoeveel gesprekken met elk label ongelezen zijn.",
     sidebar_move_section_up: "{{name}} omhoog verplaatsen",
     sidebar_move_section_down: "{{name}} omlaag verplaatsen",
     screener_tab: "Afzenderfilter",
     screener_title: "Afzenderfilter",
-    screener_description: "Houd e-mail vast van mensen van wie je nog niets hebt gehoord, tot je beslist.",
+    screener_description:
+      "Houd e-mail vast van mensen van wie je nog niets hebt gehoord, tot je beslist.",
     screener_hold: "E-mail van nieuwe afzenders vasthouden",
-    screener_hold_description: "Iedereen die al in je mailbox staat, blijft je bereiken.",
+    screener_hold_description:
+      "Iedereen die al in je mailbox staat, blijft je bereiken.",
     screener_scope: "E-mail filteren die is verstuurd naar",
-    screener_scope_description: "Aliassen met vastgezette afzenders worden overgeslagen, omdat die al bepalen wie ze bereikt.",
+    screener_scope_description:
+      "Aliassen met vastgezette afzenders worden overgeslagen, omdat die al bepalen wie ze bereikt.",
     screener_scope_all: "Alle adressen",
     screener_scope_some: "Alleen sommige adressen",
-    screener_scope_pinned: "Vastgezette afzenders bepalen al wie deze alias bereikt",
+    screener_scope_pinned:
+      "Vastgezette afzenders bepalen al wie deze alias bereikt",
     screener_scope_none: "Kies minstens één adres, of filter ze allemaal.",
     screener_undecided: "Als je niet beslist",
-    screener_undecided_description: "Wat er gebeurt met e-mail van afzenders die je nooit beantwoordt.",
+    screener_undecided_description:
+      "Wat er gebeurt met e-mail van afzenders die je nooit beantwoordt.",
     screener_undecided_keep: "Blijven wachten",
     screener_undecided_30: "Na 30 dagen verwijderen",
     screener_undecided_90: "Na 90 dagen verwijderen",
@@ -10206,15 +10885,18 @@ export const nl = {
     screener_bypass_title: "Doorlaten zonder te vragen",
     screener_bypass_description: "E-mail van deze mensen slaat de filter over.",
     screener_bypass_contacts: "Mensen in je contacten",
-    screener_bypass_contacts_description: "Gecontroleerd op je apparaat. Je contacten verlaten het nooit.",
+    screener_bypass_contacts_description:
+      "Gecontroleerd op je apparaat. Je contacten verlaten het nooit.",
     screener_bypass_sent_to: "Mensen aan wie je hebt geschreven",
     screener_bypass_replies: "Antwoorden op e-mails die je stuurde",
     screener_bypass_allowlist: "Afzenders op je toelatingslijst",
     screener_decisions_title: "Je beslissingen",
-    screener_decisions_description: "Verander van gedachten over iedereen die je hebt toegelaten of geblokkeerd.",
+    screener_decisions_description:
+      "Verander van gedachten over iedereen die je hebt toegelaten of geblokkeerd.",
     screener_decisions_search: "Afzenders zoeken...",
     screener_decisions_empty: "Je hebt nog over niemand beslist.",
-    screener_decisions_no_match: "Geen afzenders komen overeen met je zoekopdracht.",
+    screener_decisions_no_match:
+      "Geen afzenders komen overeen met je zoekopdracht.",
     screener_decision_let_in: "Toegelaten",
     screener_decision_block: "Volledig geblokkeerd",
     screener_decision_spam: "Naar Spam",
@@ -10222,7 +10904,8 @@ export const nl = {
     screener_decisions_more: "Meer tonen",
     screener_decisions_failed: "Je beslissingen konden niet worden geladen.",
     screener_decision_changed: "Beslissing bijgewerkt",
-    screener_footer: "Afzenders die je toelaat, gaan nog steeds door de spamfilter. Geblokkeerde afzenders staan ook onder Geblokkeerd.",
+    screener_footer:
+      "Afzenders die je toelaat, gaan nog steeds door de spamfilter. Geblokkeerde afzenders staan ook onder Geblokkeerd.",
     screener_settings_failed: "Filterinstellingen konden niet worden geladen.",
   },
   mail: {
@@ -10397,6 +11080,8 @@ export const nl = {
     attachments: "Bijlagen",
     translation_offer: "Dit bericht is in het {{language}}.",
     translation_translate: "Vertalen",
+    translation_translate_to: "Vertalen naar het {{language}}",
+    translation_message_language: "Taal van het bericht",
     translation_offer_download:
       "Dit bericht is in het {{language}}. Vertalen downloadt een taalpakket.",
     translation_translate_download: "Vertalen ({{size}} download)",
@@ -10472,7 +11157,8 @@ export const nl = {
     pending_send_failed: "Dit bericht kan niet worden verstuurd.",
     pending_send_offline:
       "Wachten op verbinding. Dit bericht wordt verstuurd zodra je weer online bent.",
-    offline_saved_copy: "Je bent offline. Dit is de kopie die op dit apparaat is opgeslagen.",
+    offline_saved_copy:
+      "Je bent offline. Dit is de kopie die op dit apparaat is opgeslagen.",
     send_failed_title: "Dit bericht is niet bezorgd.",
     send_failed_help: "Controleer het adres en verstuur het bericht opnieuw.",
     spam_reasons_title: "Dit bericht is naar spam verplaatst",
@@ -10511,8 +11197,7 @@ export const nl = {
     copy_subject: "Onderwerp kopiëren",
     code_copied: "Code gekopieerd",
     subject_copied: "Onderwerp gekopieerd",
-    unsubscribe_confirm_message:
-      "Uitschrijven van deze mailinglijst?",
+    unsubscribe_confirm_message: "Uitschrijven van deze mailinglijst?",
     max_composers_warning:
       "Je kunt maximaal drie opstelvensters tegelijk open hebben. Sluit er een om een nieuwe te starten. Je concepten zijn opgeslagen.",
     edit_draft: "Concept bewerken",
@@ -10593,13 +11278,11 @@ export const nl = {
       "Dit tabblad wordt nog geïndexeerd. Je actie start zodra de index klaar is.",
     bulk_action_index_capped:
       "Dit tabblad bevat te veel gesprekken om in één keer bij te werken. Selecteer gesprekken en probeer het opnieuw.",
-    archive_messages_confirmation:
-      "De geselecteerde berichten archiveren?",
+    archive_messages_confirmation: "De geselecteerde berichten archiveren?",
     spam_email_sender_message:
       "Dit bericht gaat naar Spam, samen met andere berichten van deze afzender in deze weergave. Nieuwe berichten van deze afzender komen ook in Spam terecht.",
     mark_spam_title: "Als spam markeren?",
-    mark_spam_confirmation:
-      "De geselecteerde berichten als spam markeren?",
+    mark_spam_confirmation: "De geselecteerde berichten als spam markeren?",
     archive_email_title: "E-mail archiveren?",
     delete_email_confirmation:
       "Hiermee wordt de e-mail definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
@@ -10671,11 +11354,15 @@ export const nl = {
     empty_starred_title: "Geen berichten met ster",
     empty_archive_title: "Niets gearchiveerd",
     empty_spam_title: "Geen spam",
-    empty_spam_subtitle: "Berichten die als spam zijn gemarkeerd, verschijnen hier",
+    empty_spam_subtitle:
+      "Berichten die als spam zijn gemarkeerd, verschijnen hier",
     empty_trash_title: "Prullenbak is leeg",
     empty_folder_title: "Deze map is leeg",
     empty_folder_subtitle: "Verplaats e-mails hierheen om ze te organiseren",
     empty_tag_title: "Geen e-mails met dit label",
+    empty_folder_named_title: "{{name}} is leeg",
+    empty_tag_named_title: "Geen e-mails met het label {{name}}",
+    empty_alias_named_title: "Geen e-mails voor {{name}}",
     empty_default_subtitle: "Nog niets om hier te tonen",
     add_label: "Label toevoegen",
     later_today_snooze: "Later vandaag (4 uur)",
@@ -10856,11 +11543,14 @@ export const nl = {
     replying_to: "Antwoord aan {{name}}",
     reply_sent_successfully: "Antwoord verzonden",
     successfully_unsubscribed: "Uitgeschreven",
-    unsubscribe_failed: "Uitschrijven is niet gelukt. Probeer het later opnieuw.",
+    unsubscribe_failed:
+      "Uitschrijven is niet gelukt. Probeer het later opnieuw.",
     unsubscribe_on_website: "Schrijf je uit voor deze afzender op hun website.",
-    unsubscribe_not_confirmed: "De afzender heeft het niet bevestigd. Schrijf je uit op hun website.",
+    unsubscribe_not_confirmed:
+      "De afzender heeft het niet bevestigd. Schrijf je uit op hun website.",
     unsubscribe_use_email_link: "Gebruik de afmeldlink in de e-mail.",
-    unsubscribe_some_need_website: "Bij sommige afzenders moet je je uitschrijven op hun website.",
+    unsubscribe_some_need_website:
+      "Bij sommige afzenders moet je je uitschrijven op hun website.",
     open_page: "Pagina openen",
     stop_receiving_from: "Stop met het ontvangen van e-mails van",
     send_email: "E-mail verzenden",
@@ -11035,22 +11725,29 @@ export const nl = {
     unsubscribe_title: "Uitschrijven",
     unsubscribe_from_sender_title: "Uitschrijven bij {{name}}?",
     unsubscribe_from_list_title: "Uitschrijven bij deze lijst?",
-    unsubscribe_one_click_body: "Aster Mail verstuurt het uitschrijfverzoek voor je.",
+    unsubscribe_one_click_body:
+      "Aster Mail verstuurt het uitschrijfverzoek voor je.",
     unsubscribe_mailto_body: "Aster Mail verstuurt een uitschrijfmail voor je.",
-    unsubscribe_link_body: "Deze afzender verwerkt uitschrijvingen op zijn website.",
+    unsubscribe_link_body:
+      "Deze afzender verwerkt uitschrijvingen op zijn website.",
     unsubscribe_senders_title: "Uitschrijven bij {{count}} afzenders?",
     unsubscribe_senders_title_one: "Uitschrijven bij {{count}} afzender?",
-    unsubscribe_bulk_body: "Aster Mail verstuurt een uitschrijfverzoek naar elke afzender die dat accepteert.",
+    unsubscribe_bulk_body:
+      "Aster Mail verstuurt een uitschrijfverzoek naar elke afzender die dat accepteert.",
     manual_unsubscribe_link: "Handmatige uitschrijflink:",
     empty_starred_subtitle:
       "Markeer belangrijke e-mails met een ster om ze snel terug te vinden",
     empty_snoozed_title: "Geen uitgestelde berichten",
-    empty_snoozed_subtitle: "Uitgestelde berichten verschijnen hier tot ze terugkeren naar je inbox",
-    enter_password_to_access: "Voer je wachtwoord in om \"{{folder}}\" te openen.",
+    empty_snoozed_subtitle:
+      "Uitgestelde berichten verschijnen hier tot ze terugkeren naar je inbox",
+    enter_password_to_access:
+      'Voer je wachtwoord in om "{{folder}}" te openen.',
     empty_scheduled_title: "Niets ingepland",
-    empty_scheduled_subtitle: "E-mails die je voor later inplant, verschijnen hier",
+    empty_scheduled_subtitle:
+      "E-mails die je voor later inplant, verschijnen hier",
     empty_alias_title: "Nog geen mail voor deze alias",
-    empty_alias_subtitle: "Mail die naar of vanaf deze alias is verzonden, verschijnt hier",
+    empty_alias_subtitle:
+      "Mail die naar of vanaf deze alias is verzonden, verschijnt hier",
     list_loading: "Laden",
     list_offline_waiting:
       "Je bent offline. Je e-mail wordt geladen zodra je weer verbinding hebt.",
@@ -11065,7 +11762,8 @@ export const nl = {
       "Alle {{ count }} gesprekken in {{ folder }} selecteren",
     select_all_in_folder_one: "{{ count }} gesprek in {{ folder }} selecteren",
     select_all_in_folder_unknown: "Alle gesprekken in {{ folder }} selecteren",
-    all_in_folder_selected_unknown: "Alle gesprekken in {{ folder }} zijn geselecteerd.",
+    all_in_folder_selected_unknown:
+      "Alle gesprekken in {{ folder }} zijn geselecteerd.",
     all_in_folder_selected: "Alle {{ count }} gesprekken zijn geselecteerd.",
     all_in_folder_selected_one: "{{ count }} gesprek is geselecteerd.",
     reply_subject_prefix: "Re:",
@@ -11077,7 +11775,8 @@ export const nl = {
     shake_feedback_prompt: "Werkt er iets niet? Laat het ons weten.",
     shake_feedback_send: "Feedback sturen",
     shake_feedback_dismiss: "Nee, bedankt",
-    reply_from_mismatch_banner: "Deze e-mail is ontvangen op {{ received }}, maar je antwoord wordt verzonden vanaf {{ selected }}.",
+    reply_from_mismatch_banner:
+      "Deze e-mail is ontvangen op {{ received }}, maar je antwoord wordt verzonden vanaf {{ selected }}.",
     reply_from_mismatch_banner_switch: "Verzenden vanaf {{ received }}",
     reply_from_mismatch_send_anyway: "Toch verzenden",
     reply_from_unknown_title: "Controleer het afzenderadres",
@@ -11085,13 +11784,16 @@ export const nl = {
       "Aster kan niet bepalen welk van je adressen deze e-mail heeft ontvangen. Je antwoord wordt verzonden vanaf {{ selected }}. Annuleer en kies eerst een ander adres als je vanaf een ander adres wilt verzenden.",
     forward_subject_prefix: "Fwd:",
     forward_as_attachment: "Doorsturen als bijlage",
-    forward_as_attachment_failed: "Deze e-mail kan niet worden bijgevoegd. Probeer het opnieuw.",
+    forward_as_attachment_failed:
+      "Deze e-mail kan niet worden bijgevoegd. Probeer het opnieuw.",
     priority: "Prioriteit",
     priority_high: "Hoog",
     priority_normal: "Normaal",
     priority_low: "Laag",
     high_priority: "Hoge prioriteit",
     low_priority: "Lage prioriteit",
+    edit_subject: "Onderwerp bewerken",
+    reset_subject: "Onderwerp resetten",
     field_not_editable: "Je kunt dit veld niet bewerken",
     reply_quote_header: "Op {{ date }} schreef {{ name }}:",
     download_file_named: "{{ filename }} downloaden",
@@ -11120,6 +11822,7 @@ export const nl = {
     trackers_blocked_count: "Geblokkeerde trackers: {{count}}",
     trackers_stay_blocked:
       "Trackers blijven geblokkeerd, ook als de inhoud wordt weergegeven.",
+    always_load_images_from: "Afbeeldingen van {{domain}} altijd laden",
     image_loading_settings: "Afbeeldingsinstellingen",
     image: "afbeelding",
     images: "afbeeldingen",
@@ -11344,7 +12047,8 @@ export const nl = {
     sort_z_to_a: "Z tot A",
     sort_largest_first: "Grootste eerst",
     sort_smallest_first: "Kleinste eerst",
-    sort_waiting_for_index: "Beschikbaar zodra zoeken klaar is met indexeren ({{percent}}%)",
+    sort_waiting_for_index:
+      "Beschikbaar zodra zoeken klaar is met indexeren ({{percent}}%)",
     sort_not_with_categories: "Niet beschikbaar met inboxcategorieën",
     sort_only_by_date_here: "Hier alleen op datum",
     list_load_more_failed: "Kan niet meer e-mails laden.",
@@ -11389,28 +12093,44 @@ export const nl = {
       "Nieuwe berichten van deze afzender komen nu in {{category}}.",
     sender_rule_offer:
       "Je verplaatst berichten van {{sender}} vaak naar {{category}}. Wil je dat automatisch doen?",
-    category_future_prompt_one: "Verplaatst naar {{category}}. Dit ook doen voor toekomstige berichten van {{sender}}?",
-    category_future_prompt_many: "Verplaatst naar {{category}}. Dit ook doen voor toekomstige berichten van deze {{count}} afzenders?",
-    category_future_done_one: "Toekomstige berichten van {{sender}} gaan naar {{category}}.",
-    category_future_done_many: "Toekomstige berichten van deze {{count}} afzenders gaan naar {{category}}.",
+    category_future_prompt_one:
+      "Verplaatst naar {{category}}. Dit ook doen voor toekomstige berichten van {{sender}}?",
+    category_future_prompt_many:
+      "Verplaatst naar {{category}}. Dit ook doen voor toekomstige berichten van deze {{count}} afzenders?",
+    category_future_done_one:
+      "Toekomstige berichten van {{sender}} gaan naar {{category}}.",
+    category_future_done_many:
+      "Toekomstige berichten van deze {{count}} afzenders gaan naar {{category}}.",
     screener_everyone_at: "iedereen bij @{{domain}}",
-    screener_result_let_in: "{{who}} toegelaten. {{count}} e-mails verplaatst naar {{place}}.",
-    screener_result_let_in_one: "{{who}} toegelaten. {{count}} e-mail verplaatst naar {{place}}.",
-    screener_result_blocked: "{{who}} geblokkeerd. {{count}} e-mails verplaatst naar de Prullenbak.",
-    screener_result_blocked_one: "{{who}} geblokkeerd. {{count}} e-mail verplaatst naar de Prullenbak.",
-    screener_result_spam: "{{who}} naar Spam gestuurd. {{count}} e-mails verplaatst naar Spam.",
-    screener_result_spam_one: "{{who}} naar Spam gestuurd. {{count}} e-mail verplaatst naar Spam.",
-    screener_sender_gone: "Deze afzender is al op een ander apparaat afgehandeld.",
+    screener_result_let_in:
+      "{{who}} toegelaten. {{count}} e-mails verplaatst naar {{place}}.",
+    screener_result_let_in_one:
+      "{{who}} toegelaten. {{count}} e-mail verplaatst naar {{place}}.",
+    screener_result_blocked:
+      "{{who}} geblokkeerd. {{count}} e-mails verplaatst naar de Prullenbak.",
+    screener_result_blocked_one:
+      "{{who}} geblokkeerd. {{count}} e-mail verplaatst naar de Prullenbak.",
+    screener_result_spam:
+      "{{who}} naar Spam gestuurd. {{count}} e-mails verplaatst naar Spam.",
+    screener_result_spam_one:
+      "{{who}} naar Spam gestuurd. {{count}} e-mail verplaatst naar Spam.",
+    screener_sender_gone:
+      "Deze afzender is al op een ander apparaat afgehandeld.",
     screener_undo_failed: "Ongedaan maken mislukt. Probeer het opnieuw.",
     screener_banner_title: "{{count}} nieuwe afzenders wachten",
     screener_banner_title_one: "{{count}} nieuwe afzender wacht",
-    screener_banner_body: "Hun e-mail wordt vastgehouden tot je beslist. De oudste wacht al {{count}} dagen.",
-    screener_banner_body_one: "Hun e-mail wordt vastgehouden tot je beslist. De oudste wacht al {{count}} dag.",
-    screener_banner_body_today: "Hun e-mail wordt vastgehouden tot je beslist. De oudste is vandaag binnengekomen.",
+    screener_banner_body:
+      "Hun e-mail wordt vastgehouden tot je beslist. De oudste wacht al {{count}} dagen.",
+    screener_banner_body_one:
+      "Hun e-mail wordt vastgehouden tot je beslist. De oudste wacht al {{count}} dag.",
+    screener_banner_body_today:
+      "Hun e-mail wordt vastgehouden tot je beslist. De oudste is vandaag binnengekomen.",
     screener_review: "Afzenders bekijken",
     screener_title: "Nieuwe afzenders",
-    screener_subtitle: "{{count}} wachten, oudste eerst. Afzenders horen nooit wat je beslist.",
-    screener_subtitle_one: "{{count}} wacht. Afzenders horen nooit wat je beslist.",
+    screener_subtitle:
+      "{{count}} wachten, oudste eerst. Afzenders horen nooit wat je beslist.",
+    screener_subtitle_one:
+      "{{count}} wacht. Afzenders horen nooit wat je beslist.",
     screener_back_to_inbox: "Terug naar Postvak in",
     screener_let_in: "Toelaten",
     screener_block: "Blokkeren",
@@ -11422,7 +12142,8 @@ export const nl = {
     screener_only_address: "Alleen {{address}}",
     screener_everyone_at_domain: "Iedereen bij @{{domain}}",
     screener_block_completely: "Volledig blokkeren",
-    screener_block_completely_hint: "Wachtende e-mail gaat naar de Prullenbak. Nieuwe e-mail wordt niet bezorgd.",
+    screener_block_completely_hint:
+      "Wachtende e-mail gaat naar de Prullenbak. Nieuwe e-mail wordt niet bezorgd.",
     screener_block_spam: "Naar Spam sturen",
     screener_block_spam_hint: "Wachtende en nieuwe e-mail gaat naar Spam.",
     screener_waiting_days: "Wacht al {{count}} dagen",
@@ -11430,14 +12151,19 @@ export const nl = {
     screener_waiting_today: "Vandaag binnengekomen",
     screener_show_all: "Alle {{count}} e-mails tonen",
     screener_show_fewer: "Minder tonen",
-    screener_more_hidden: "Nog {{count}} e-mails kunnen hier niet worden getoond.",
-    screener_more_hidden_one: "Nog {{count}} e-mail kan hier niet worden getoond.",
+    screener_more_hidden:
+      "Nog {{count}} e-mails kunnen hier niet worden getoond.",
+    screener_more_hidden_one:
+      "Nog {{count}} e-mail kan hier niet worden getoond.",
     screener_no_preview: "Deze e-mail kan hier niet worden getoond.",
-    screener_read_only: "Getoond als platte tekst. Links en afbeeldingen blijven uit tot je de afzender toelaat.",
+    screener_read_only:
+      "Getoond als platte tekst. Links en afbeeldingen blijven uit tot je de afzender toelaat.",
     screener_empty_title: "Niemand wacht",
-    screener_empty_body: "Nieuwe afzenders verschijnen hier en in je Postvak in.",
+    screener_empty_body:
+      "Nieuwe afzenders verschijnen hier en in je Postvak in.",
     screener_off_title: "De afzenderfilter staat uit",
-    screener_off_body: "Zet hem aan om e-mail vast te houden van mensen van wie je nog niets hebt gehoord.",
+    screener_off_body:
+      "Zet hem aan om e-mail vast te houden van mensen van wie je nog niets hebt gehoord.",
     screener_open_settings: "Filterinstellingen",
     screener_load_failed: "Nieuwe afzenders konden niet worden geladen.",
     screener_shortcut_let_in: "Toelaten",
@@ -11450,11 +12176,15 @@ export const nl = {
   auth: {
     mail_mobile_platforms: "iPhone, iPad en Android",
     mail_desktop_platforms: "Windows, Mac en Linux",
-    download_apps_sync_note: "Je e-mail, contacten en instellingen blijven gesynchroniseerd op elk apparaat waarop je inlogt.",
-    custom_domain_later_note: "Je kunt later een domein toevoegen in Instellingen.",
-    notifications_private_note: "In Instellingen kies je op elk moment welke meldingen je krijgt.",
+    download_apps_sync_note:
+      "Je e-mail, contacten en instellingen blijven gesynchroniseerd op elk apparaat waarop je inlogt.",
+    custom_domain_later_note:
+      "Je kunt later een domein toevoegen in Instellingen.",
+    notifications_private_note:
+      "In Instellingen kies je op elk moment welke meldingen je krijgt.",
     turn_on_notifications: "Meldingen inschakelen",
-    recovery_codes_only_way: "Aster kan je wachtwoord niet zien en je e-mail niet lezen. Als je je wachtwoord vergeet, heb je deze codes nodig om je account te herstellen.",
+    recovery_codes_only_way:
+      "Aster kan je wachtwoord niet zien en je e-mail niet lezen. Als je je wachtwoord vergeet, heb je deze codes nodig om je account te herstellen.",
     password_requirements: "Wachtwoordvereisten",
     account_chooser_title: "Kies een account",
     account_chooser_body: "Dit adres hoort niet bij een account dat op dit apparaat is ingelogd. Kies een account om door te gaan.",
@@ -11462,7 +12192,8 @@ export const nl = {
       "Kies een account dat op dit apparaat is opgeslagen om door te gaan.",
     account_chooser_empty: "Er is geen account ingelogd op dit apparaat.",
     passkey_verification: "Verifiëren met passkey",
-    use_passkey_or_key: "Gebruik de toegangssleutel op dit apparaat, in je wachtwoordmanager of op je beveiligingssleutel",
+    use_passkey_or_key:
+      "Gebruik de toegangssleutel op dit apparaat, in je wachtwoordmanager of op je beveiligingssleutel",
     use_passkey_instead: "Gebruik in plaats daarvan een passkey",
     sign_in: "Inloggen",
     sign_out: "Uitloggen",
@@ -11474,11 +12205,10 @@ export const nl = {
     greeting_evening: "Goedenavond",
     greeting_comma: ",",
     greeting_night: "Nog wakker",
-    manage_account: "Accountinstellingen",
+    manage_account: "Aster-account beheren",
     sign_out_all: "Uitloggen bij alle accounts",
     session_expired_tag: "Sessie verlopen",
     default_account: "Standaard",
-    storage_of_used: "{{used}} van {{total}} gebruikt",
     change_photo: "Foto wijzigen",
     add_another_account: "Nog een account toevoegen",
     resubscribe_to_aster: "Opnieuw abonneren op Aster",
@@ -11507,11 +12237,16 @@ export const nl = {
     authenticating: "Authenticeren...",
     fetching_auth_data: "Authenticatiegegevens ophalen...",
     verifying_credentials: "Inloggegevens verifiëren...",
-    sign_in_enhanced_unavailable: "Aster Mail kon de uitgebreide aanmeldbeveiliging voor dit account niet gebruiken, dus je bent nog niet aangemeld. Als je je wachtwoord op een ander apparaat hebt gewijzigd, meld je dan opnieuw aan om verder te gaan met standaardbeveiliging.",
-    sign_in_older_method_requested: "De server heeft dit apparaat gevraagd de oudere inlogmethode voor je account te gebruiken, dus je bent nog niet ingelogd. Dit hoort alleen te gebeuren als je je wachtwoord op een ander apparaat hebt gewijzigd. Als je het hebt gewijzigd, log je opnieuw in om door te gaan. Als je dat niet hebt gedaan, log dan niet in op dit apparaat en neem contact op met support.",
-    sign_in_standard_protection: "Uitgebreide aanmeldbeveiliging is nu niet beschikbaar, dus je bent aangemeld met standaardbeveiliging.",
-    sign_in_enhanced_required: "Aster Mail kon de uitgebreide aanmeldbeveiliging niet gebruiken, dus je bent niet aangemeld. Dit apparaat meldt zich bij dit account alleen aan met uitgebreide beveiliging. Probeer het over een paar minuten opnieuw.",
-    checkout_link_expired: "Deze aanmeldlink is verlopen. Meld je aan met je gebruikersnaam en wachtwoord.",
+    sign_in_enhanced_unavailable:
+      "Aster Mail kon de uitgebreide aanmeldbeveiliging voor dit account niet gebruiken, dus je bent nog niet aangemeld. Als je je wachtwoord op een ander apparaat hebt gewijzigd, meld je dan opnieuw aan om verder te gaan met standaardbeveiliging.",
+    sign_in_older_method_requested:
+      "De server heeft dit apparaat gevraagd de oudere inlogmethode voor je account te gebruiken, dus je bent nog niet ingelogd. Dit hoort alleen te gebeuren als je je wachtwoord op een ander apparaat hebt gewijzigd. Als je het hebt gewijzigd, log je opnieuw in om door te gaan. Als je dat niet hebt gedaan, log dan niet in op dit apparaat en neem contact op met support.",
+    sign_in_standard_protection:
+      "Uitgebreide aanmeldbeveiliging is nu niet beschikbaar, dus je bent aangemeld met standaardbeveiliging.",
+    sign_in_enhanced_required:
+      "Aster Mail kon de uitgebreide aanmeldbeveiliging niet gebruiken, dus je bent niet aangemeld. Dit apparaat meldt zich bij dit account alleen aan met uitgebreide beveiliging. Probeer het over een paar minuten opnieuw.",
+    checkout_link_expired:
+      "Deze aanmeldlink is verlopen. Meld je aan met je gebruikersnaam en wachtwoord.",
     decrypting_vault: "Je sleutelkluis ontsleutelen...",
     getting_user_info: "Gebruikersinformatie ophalen...",
     checkout_confirm_title: "Aanmelden voltooien",
@@ -11562,7 +12297,8 @@ export const nl = {
       "Bewaar deze codes op een veilige plek. Ze zijn de enige manier om je account te herstellen als je je wachtwoord vergeet.",
     download_key: "Sleutel downloaden",
     download_as_text: "Downloaden als tekst",
-    recovery_download_failed: "Kan het bestand niet downloaden. Probeer het opnieuw.",
+    recovery_download_failed:
+      "Kan het bestand niet downloaden. Probeer het opnieuw.",
     add_backup_email: "Voeg een back-up-e-mailadres toe",
     skip_for_now: "Voorlopig overslaan",
     create_your_account: "Maak je account aan",
@@ -11572,7 +12308,8 @@ export const nl = {
     switch_domain: "Domein wisselen",
     sign_in_domain_hint:
       "Kies het domein van je adres. Weet je het niet zeker? Beide werken.",
-    terms_footer_continue: "Door verder te gaan bevestig je dat je het volgende van Aster hebt gelezen en accepteert:",
+    terms_footer_continue:
+      "Door verder te gaan bevestig je dat je het volgende van Aster hebt gelezen en accepteert:",
     terms_footer_next:
       "Door hierboven op Volgende te klikken bevestig je dat je het volgende van Aster hebt gelezen en accepteert:",
     create_a_password: "Maak een wachtwoord aan",
@@ -11630,10 +12367,10 @@ export const nl = {
     password_req_lowercase: "Eén kleine letter",
     password_req_number: "Eén cijfer",
     password_max_length_register: "Gebruik minder dan 128 tekens.",
-    password_invalid_chars:
-      "Gebruik alleen standaard toetsenbordtekens.",
+    password_invalid_chars: "Gebruik alleen standaard toetsenbordtekens.",
     password_error_length: "Gebruik minimaal 8 tekens voor je wachtwoord.",
-    password_error_length_register: "Gebruik minimaal 12 tekens voor je wachtwoord.",
+    password_error_length_register:
+      "Gebruik minimaal 12 tekens voor je wachtwoord.",
     complete_captcha_first: "Voltooi de beveiligingscontrole om door te gaan.",
     password_error_uppercase: "Gebruik minimaal één hoofdletter.",
     password_error_lowercase: "Gebruik minimaal één kleine letter.",
@@ -11762,18 +12499,15 @@ export const nl = {
     sending_reset_link: "Resetlink verzenden...",
     reset_your_password: "Stel je wachtwoord opnieuw in",
     reset_choose_new_password: "Kies een nieuw wachtwoord voor je account.",
-    reset_current_password:
-      "Huidig wachtwoord",
+    reset_current_password: "Huidig wachtwoord",
     reset_current_password_keeps_keys:
       "Voer je huidige wachtwoord in zodat je versleutelingssleutels hetzelfde blijven en je e-mail leesbaar blijft. Weet je het niet, gebruik dan een herstelcode.",
     reset_current_password_required:
       "Voer je huidige wachtwoord in of gebruik een herstelcode.",
     reset_legacy_login_salt:
       "Open deze resetlink op een apparaat dat je eerder met Aster hebt gebruikt om je eerdere e-mail met je huidige wachtwoord te behouden. Lukt dat niet, gebruik dan een herstelcode.",
-    reset_lost_everything:
-      "Ik ben mijn wachtwoord en herstelcodes kwijt",
-    reset_remember_password:
-      "Ik weet mijn wachtwoord",
+    reset_lost_everything: "Ik ben mijn wachtwoord en herstelcodes kwijt",
+    reset_remember_password: "Ik weet mijn wachtwoord",
     reset_lost_everything_warning:
       "Zonder je wachtwoord of een herstelcode kan Aster je versleutelingssleutels niet ontgrendelen. Bij het resetten worden nieuwe sleutels gemaakt en wordt je bestaande e-mail onleesbaar, tenzij je later je vorige wachtwoord of een herstelcode terugvindt.",
     reset_lost_everything_confirm:
@@ -11849,18 +12583,15 @@ export const nl = {
     review_recovery_email_kept: "Je herstel-e-mail is nog ingesteld.",
     review_no_recovery_email: "Geen herstel-e-mail.",
     review_add: "Toevoegen",
-    recovery_previous_password_placeholder:
-      "Voer je vorige wachtwoord in",
+    recovery_previous_password_placeholder: "Voer je vorige wachtwoord in",
     recovery_previous_password_body:
       "Je versleutelingssleutels zijn nog beveiligd met het wachtwoord dat je vóór deze reset gebruikte. Voer dat vorige wachtwoord in om je e-mail leesbaar te houden. Je sleutels blijven hetzelfde en worden vanaf nu beveiligd met je nieuwe wachtwoord.",
     recovery_previous_password_required:
       "Voer je vorige wachtwoord in of selecteer Ik weet het niet meer.",
     recovery_previous_password_incorrect:
       "Dat wachtwoord ontgrendelt je versleutelingssleutels niet. Controleer het en probeer het opnieuw.",
-    recovery_previous_password_forgot:
-      "Ik weet het niet meer",
-    recovery_previous_password_use:
-      "Mijn vorige wachtwoord invoeren",
+    recovery_previous_password_forgot: "Ik weet het niet meer",
+    recovery_previous_password_use: "Mijn vorige wachtwoord invoeren",
     recovery_previous_password_skipped_warning:
       "Je wachtwoord wordt gereset en je versleutelingssleutels blijven behouden, maar ze blijven vergrendeld met je vorige wachtwoord. Je e-mail is pas leesbaar nadat je dat wachtwoord invoert via de banner Gegevens herstellen.",
     review_keys_left_locked:
@@ -11928,9 +12659,11 @@ export const nl = {
     install_limit_sign_in: "Inloggen",
     install_limit_upgrade: "Upgraden",
     onboarding_address_label: "Je Aster-adres",
-    onboarding_address_subtitle: "Kies je adres. Eén Aster-account voor alle Aster-diensten.",
+    onboarding_address_subtitle:
+      "Kies je adres. Eén Aster-account voor alle Aster-diensten.",
     install_limit_sign_in_desc: "Gebruik een account dat je al hebt.",
-    install_limit_upgrade_desc: "Met een betaald abonnement kun je meer accounts maken op dit apparaat. Log in en kies daarna een abonnement.",
+    install_limit_upgrade_desc:
+      "Met een betaald abonnement kun je meer accounts maken op dit apparaat. Log in en kies daarna een abonnement.",
     sign_up_temporarily_unavailable:
       "Aanmelden is tijdelijk niet beschikbaar. Probeer het over een paar minuten opnieuw.",
     account_created_sign_in_pending:
@@ -12060,8 +12793,10 @@ export const nl = {
     use_another_method: "Een andere verificatiemethode gebruiken",
     webauthn_not_supported:
       "Deze browser ondersteunt geen beveiligingssleutels. Probeer een andere browser of log in met je wachtwoord.",
-    username_taken_during_signup: "Dit adres is in gebruik genomen terwijl je je aanmeldde. Kies een andere gebruikersnaam om door te gaan.",
-    username_check_rate_limited: "Je hebt te veel adressen gecontroleerd. Probeer het later opnieuw.",
+    username_taken_during_signup:
+      "Dit adres is in gebruik genomen terwijl je je aanmeldde. Kies een andere gebruikersnaam om door te gaan.",
+    username_check_rate_limited:
+      "Je hebt te veel adressen gecontroleerd. Probeer het later opnieuw.",
     username_in_use:
       "Deze gebruikersnaam is al in gebruik. Probeer een andere.",
     password_breach_warning:
@@ -12204,6 +12939,12 @@ export const nl = {
     rename_saved: "Naam bijgewerkt",
   },
   errors: {
+    sending_limited: "Verzenden is beperkt",
+    sending_limited_body: "We hebben verzenden vanaf dit account beperkt terwijl we ongebruikelijke activiteit bekijken. Je kunt al je e-mail nog steeds lezen, doorzoeken en exporteren.",
+    sending_limited_body_verify: "We hebben verzenden vanaf dit account beperkt terwijl we ongebruikelijke activiteit bekijken. Je kunt al je e-mail nog steeds lezen, doorzoeken en exporteren. Als je upgradet naar een betaald abonnement, wordt je account geverifieerd en wordt verzenden weer ingeschakeld.",
+    sending_limited_verify_action: "Upgraden om te verifiëren",
+    alias_removed_for_safety: "Verwijderd voor de veiligheid",
+    alias_removed_for_safety_body: "Deze alias is verwijderd omdat het erop leek dat iemand zich ermee als een ander kon voordoen.",
     alias_sending_disabled: "Verzenden vanaf deze alias staat uit. Zet verzenden eerst aan om vanaf deze alias te verzenden.",
     auth_salt_collision:
       "Het aanmelden is gestopt omdat de server een onveilige waarde heeft gestuurd, dus er is niets ontgrendeld. Neem contact op met support voordat je het opnieuw probeert.",
@@ -12241,11 +12982,9 @@ export const nl = {
       "Kan de server niet bereiken. Controleer je verbinding en probeer het opnieuw.",
     unauthorized:
       "Je hebt geen toestemming om dat te doen. Denk je dat dit een vergissing is, neem dan contact op met je beheerder.",
-    not_found:
-      "Kan dat niet vinden. Het is mogelijk verplaatst of verwijderd.",
+    not_found: "Kan dat niet vinden. Het is mogelijk verplaatst of verwijderd.",
     validation: "Controleer de gemarkeerde velden en probeer het opnieuw.",
-    server:
-      "Er is aan onze kant iets misgegaan. Probeer het zo opnieuw.",
+    server: "Er is aan onze kant iets misgegaan. Probeer het zo opnieuw.",
     timeout:
       "Er is een time-out opgetreden. Controleer je verbinding en probeer het opnieuw.",
     rate_limit: "Je doet dat te vaak. Wacht even en probeer het opnieuw.",
@@ -12271,11 +13010,11 @@ export const nl = {
     ip_blocked:
       "Te veel mislukte aanmeldpogingen. Wacht {{time}} en probeer het opnieuw. Je account is niet vergrendeld.",
     an_error_occurred: "Er is iets misgegaan. Probeer het opnieuw.",
-    failed_to_block_sender: "Kan deze afzender niet blokkeren. Probeer het opnieuw.",
+    failed_to_block_sender:
+      "Kan deze afzender niet blokkeren. Probeer het opnieuw.",
     failed_to_snooze:
       "Kan deze e-mail niet uitstellen. Probeer het opnieuw. De e-mail staat nog in je inbox.",
-    ghost_alias_not_found:
-      "Kan de ghost-alias voor dit gesprek niet vinden.",
+    ghost_alias_not_found: "Kan de ghost-alias voor dit gesprek niet vinden.",
     failed_to_resolve_ghost_alias:
       "Kan de ghost-alias voor dit gesprek niet laden. Probeer het opnieuw.",
     ghost_alias_rate_limit:
@@ -12337,7 +13076,8 @@ export const nl = {
       "Kan je niet aanmelden. Probeer het opnieuw. Je account is niet vergrendeld.",
     failed_to_snooze_email:
       "Kan deze e-mail niet uitstellen. Probeer het opnieuw. De e-mail staat nog in je inbox.",
-    failed_to_snooze_emails: "Kan deze e-mails niet uitstellen. Probeer het opnieuw.",
+    failed_to_snooze_emails:
+      "Kan deze e-mails niet uitstellen. Probeer het opnieuw.",
     failed_to_unsnooze_email:
       "Kan deze e-mail niet terugzetten naar je inbox. Probeer het opnieuw.",
     failed_to_list_snoozed:
@@ -12468,10 +13208,14 @@ export const nl = {
     registration_cancelled: "Aanmelden geannuleerd",
     registration_failed:
       "Aanmelden is niet voltooid en er is geen account aangemaakt. Begin opnieuw en probeer het nog eens.",
-    authentication_failed_webauthn: "Kan je niet aanmelden met je toegangssleutel. Probeer het opnieuw of gebruik een andere verificatiemethode.",
-    passkey_sign_in_not_found: "Aanmelden met je toegangssleutel is geannuleerd, of er is geen toegangssleutel voor dit account gevonden. Probeer het opnieuw of gebruik een andere verificatiemethode.",
-    passkey_sign_in_timed_out: "Aanmelden met je toegangssleutel duurde te lang. Probeer het opnieuw en bevestig op je apparaat wanneer daarom wordt gevraagd.",
-    passkey_sign_in_not_supported: "Deze browser kan op deze pagina geen toegangssleutels gebruiken. Probeer een andere browser of gebruik een andere verificatiemethode.",
+    authentication_failed_webauthn:
+      "Kan je niet aanmelden met je toegangssleutel. Probeer het opnieuw of gebruik een andere verificatiemethode.",
+    passkey_sign_in_not_found:
+      "Aanmelden met je toegangssleutel is geannuleerd, of er is geen toegangssleutel voor dit account gevonden. Probeer het opnieuw of gebruik een andere verificatiemethode.",
+    passkey_sign_in_timed_out:
+      "Aanmelden met je toegangssleutel duurde te lang. Probeer het opnieuw en bevestig op je apparaat wanneer daarom wordt gevraagd.",
+    passkey_sign_in_not_supported:
+      "Deze browser kan op deze pagina geen toegangssleutels gebruiken. Probeer een andere browser of gebruik een andere verificatiemethode.",
     authentication_cancelled: "Authenticatie geannuleerd",
     alias_empty: "Voer een aliasnaam in.",
     alias_too_short: "Gebruik minstens 3 tekens.",
@@ -12518,7 +13262,8 @@ export const nl = {
       "Dit MBOX-bestand bevat geen leesbare e-mails. Probeer een andere export.",
     no_emails_in_pst:
       "Dit PST-bestand bevat geen leesbare e-mails. Probeer een andere export.",
-    no_data_in_csv: "Dit CSV-bestand bevat geen rijen. Probeer een ander bestand.",
+    no_data_in_csv:
+      "Dit CSV-bestand bevat geen rijen. Probeer een ander bestand.",
     email_skipped_size:
       "E-mail {{number}} is overgeslagen omdat het de limiet van {{limit}} MB overschrijdt. De rest van je import gaat door.",
     failed_parse_email:
@@ -12541,14 +13286,18 @@ export const nl = {
       "We hebben {{count}} e-mails overgeslagen die geen afzender of inhoud hadden. De rest is geïmporteerd.",
     unrecognized_format:
       "Aster kan {{name}} niet lezen. Ondersteunde formaten zijn MBOX, EML, CSV en PST. Sla het bestand op in een van deze formaten en probeer het opnieuw.",
-    unknown_error:
-      "Er is iets misgegaan. Probeer het opnieuw.",
+    unknown_error: "Er is iets misgegaan. Probeer het opnieuw.",
     health_check_failed: "Probeer het opnieuw.",
-    unexpected_health_check_error: "Er is een fout opgetreden bij de diagnose. Probeer het opnieuw.",
+    unexpected_health_check_error:
+      "Er is een fout opgetreden bij de diagnose. Probeer het opnieuw.",
     all_emails_rejected:
       "Alle {{count}} e-mails in dit bestand zijn overgeslagen omdat bij elk een afzender of inhoud ontbrak, dus er is niets geïmporteerd. Controleer de bronexport en probeer het opnieuw.",
     post_quantum_unavailable:
       "Aster beveiligt berichten tussen Aster-accounts met post-quantumversleuteling, en {{recipients}} heeft nog geen post-quantumsleutels gepubliceerd. Vraag of diegene Aster opent of de app bijwerkt en probeer het opnieuw. Je concept is opgeslagen.",
+    post_quantum_unverified:
+      "Aster beveiligt berichten tussen Aster-accounts met post-quantumversleuteling en kon de post-quantumsleutels van {{recipients}} niet bevestigen. Probeer het zo opnieuw of vraag of diegene Aster opent. Je concept is opgeslagen.",
+    post_quantum_downgraded:
+      "{{recipients}} publiceert post-quantumsleutels, maar Aster heeft er geen gevonden die voor dit bericht te bevestigen is. Dit kan door een serverprobleem komen of door manipulatie van de sleutelopvraging. Probeer het later opnieuw. Je concept is opgeslagen.",
     load_failed: "Kan dit niet laden. Probeer het opnieuw.",
     data_integrity_failed:
       "Deze gegevens zijn niet door de integriteitscontrole gekomen en zijn niet geladen.",
@@ -12626,7 +13375,7 @@ export const nl = {
       'Voer een waarde tussen aanhalingstekens in, zoals "example.com".',
     expr_expected_number: "Voer hier een getal in.",
     expr_invalid_number: "Dat getal is niet geldig.",
-    expr_expected_is: "Hier werd het woord \"is\" verwacht.",
+    expr_expected_is: 'Hier werd het woord "is" verwacht.',
     expr_expected_bool_value: "Voer hier true of false in.",
     expr_expected_bool_value_got:
       'Voer hier true of false in, niet "{{value}}".',
@@ -12679,9 +13428,11 @@ export const nl = {
     apply_to_existing: "Nu toepassen op bestaande e-mail",
     apply_to_existing_started:
       "Deze regel wordt toegepast op je bestaande e-mail. Dit gebeurt op de achtergrond.",
-    apply_to_existing_failed: "Kan het toepassen van deze regel niet starten. Probeer het opnieuw.",
+    apply_to_existing_failed:
+      "Kan het toepassen van deze regel niet starten. Probeer het opnieuw.",
     apply_to_existing_cancel: "Toepassen stoppen",
-    apply_to_existing_cancel_failed: "Kan deze uitvoering niet stoppen. Probeer het opnieuw.",
+    apply_to_existing_cancel_failed:
+      "Kan deze uitvoering niet stoppen. Probeer het opnieuw.",
     apply_to_existing_queued: "In wachtrij...",
     apply_to_existing_progress:
       "Toepassen: {{scanned}} gescand, {{applied}} bijgewerkt",
@@ -12790,9 +13541,9 @@ export const nl = {
     regex_empty: "Er is een regex-patroon nodig voor het opslaan.",
     regex_too_complex:
       "Dit regex-patroon is te complex om op te slaan. Gebruik minder herhalingen of alternatieven en probeer het opnieuw.",
-    regex_invalid_reason:
-      "Dit regex-patroon is ongeldig: {{reason}}",
-    regex_too_long: "Deze regex is te lang. Maak hem korter en probeer het opnieuw.",
+    regex_invalid_reason: "Dit regex-patroon is ongeldig: {{reason}}",
+    regex_too_long:
+      "Deze regex is te lang. Maak hem korter en probeer het opnieuw.",
     last_condition_required:
       "Voeg minstens één voorwaarde toe voordat je deze regel opslaat.",
     last_action_required:
@@ -12995,8 +13746,10 @@ export const nl = {
     preview: "Voorbeeld",
     preview_attachment: "Voorbeeld van {{name}}",
     download_attachment: "{{name}} downloaden",
-    text_preview_truncated: "Dit voorbeeld toont de eerste MB. Download het bestand om alles te zien.",
-    media_unsupported: "Je browser kan dit bestand niet afspelen. Download het om het te openen.",
+    text_preview_truncated:
+      "Dit voorbeeld toont de eerste MB. Download het bestand om alles te zien.",
+    media_unsupported:
+      "Je browser kan dit bestand niet afspelen. Download het om het te openen.",
     expires_on: "Verloopt op {{date}}",
     powered_by_prefix: "Veilig verzonden via",
     title: "Beveiligd bericht",
@@ -13028,15 +13781,15 @@ export const nl = {
       "Dit bericht verwijderen? Dit kan niet ongedaan worden gemaakt.",
     delete_confirm_yes: "Verwijderen",
     delete_confirm_no: "Annuleren",
-    delete_failed:
-      "Kan dit bericht niet verwijderen. Probeer het opnieuw.",
+    delete_failed: "Kan dit bericht niet verwijderen. Probeer het opnieuw.",
   },
   compose: {},
   shared_mailboxes: {
     tab_label: "Gedeelde mailboxen",
     create: "Aanmaken",
     created: "Gedeelde mailbox aangemaakt",
-    create_failed: "Kan de gedeelde mailbox niet aanmaken. Probeer het opnieuw.",
+    create_failed:
+      "Kan de gedeelde mailbox niet aanmaken. Probeer het opnieuw.",
     create_hint:
       "{{count}}/{{max}} gedeelde mailboxen. Iedereen met toegang leest en verstuurt vanaf hetzelfde adres.",
     limit_reached:
@@ -13054,7 +13807,7 @@ export const nl = {
     rotate_conflict:
       "De ledenlijst is gewijzigd terwijl je de sleutels vernieuwde. Aster heeft de lijst bijgewerkt. Probeer de sleutels opnieuw te vernieuwen.",
     revoke_rotation_pending:
-      "Toegang verwijderd, maar de sleutels konden niet worden vernieuwd. Tik op Toegang bijwerken om dit af te ronden. Tot die tijd behoudt het lid toegang.",
+      "Toegang verwijderd, maar de sleutels konden niet worden vernieuwd. Tik op Sleutels vernieuwen om dit af te ronden. Tot die tijd behoudt het lid toegang.",
     created_grant_pending:
       "Mailbox aangemaakt, maar Aster kon je toegang niet instellen. Open de mailboxregel en geef jezelf toegang om de mailbox te gebruiken.",
     load_failed_retry:
@@ -13105,15 +13858,19 @@ export const nl = {
     access_unverified_tag: "Niet geverifieerd",
     unknown_member_access:
       "Iemand die geen actief lid van je gezinsabonnement is, heeft toegang tot deze mailbox, dus de sleutels zijn niet vernieuwd. Neem contact op met Aster-support.",
+    renew_confirm_message:
+      "Jij en de personen in deze lijst krijgen de nieuwe sleutels voor {{address}}. Als je iemand wilt uitsluiten, annuleer je en verwijder je eerst de toegang van die persoon.",
   },
   found_us: {
-    banner_message: "Hoe heb je voor het eerst van Aster Mail gehoord? Het is één vraag en die is optioneel.",
+    banner_message:
+      "Hoe heb je voor het eerst van Aster Mail gehoord? Het is één vraag en die is optioneel.",
     banner_answer: "Beantwoorden",
     banner_dismiss: "Sluiten",
     remind_later: "Volgende week herinneren",
     dont_ask: "Niet meer vragen",
     modal_title: "Hoe heb je voor het eerst van Aster Mail gehoord?",
-    modal_subtitle: "Kies wat het best past. Weten wat je hierheen bracht, helpt een klein team meer mensen te bereiken die om privacy geven.",
+    modal_subtitle:
+      "Kies wat het best past. Weten wat je hierheen bracht, helpt een klein team meer mensen te bereiken die om privacy geven.",
     source_reddit: "Reddit",
     source_youtube: "Een YouTube-video of -maker",
     source_friend: "Een vriend, familielid of collega",
@@ -13132,9 +13889,12 @@ export const nl = {
     other_label: "Waar heb je van Aster Mail gehoord?",
     other_placeholder: "Bijvoorbeeld een podcast",
     char_count: "{{used}} van {{max}}",
-    pick_one_error: "Kies een optie om je antwoord te versturen, of selecteer Overslaan.",
-    other_required_error: "Vertel ons waar je ervan hoorde, of kies een andere optie.",
-    privacy_note: "Je antwoord wordt los opgeslagen, zonder koppeling aan je account of adres, zodat het niet naar jou te herleiden is.",
+    pick_one_error:
+      "Kies een optie om je antwoord te versturen, of selecteer Overslaan.",
+    other_required_error:
+      "Vertel ons waar je ervan hoorde, of kies een andere optie.",
+    privacy_note:
+      "Je antwoord wordt los opgeslagen, zonder koppeling aan je account of adres, zodat het niet naar jou te herleiden is.",
     skip: "Overslaan",
     send: "Versturen",
     thanks: "Bedankt dat je het ons vertelt.",
@@ -13235,12 +13995,15 @@ export const nl = {
     panel_next_day: "Volgende dag",
     panel_show_month: "Maand tonen",
     panel_hide_month: "Maand verbergen",
-    panel_empty_day: "Niets gepland. Klik op een tijd om een afspraak toe te voegen.",
+    panel_empty_day:
+      "Niets gepland. Klik op een tijd om een afspraak toe te voegen.",
     panel_upcoming: "Binnenkort",
     birthday_title: "Verjaardag van {{name}}",
-    panel_save_failed: "De afspraak kan niet worden bewaard. Probeer het opnieuw.",
+    panel_save_failed:
+      "De afspraak kan niet worden bewaard. Probeer het opnieuw.",
     panel_show_less: "Minder tonen",
-    panel_timeline_hint: "Dagtijdlijn. Klik op een tijd of sleep erover om een afspraak toe te voegen.",
+    panel_timeline_hint:
+      "Dagtijdlijn. Klik op een tijd of sleep erover om een afspraak toe te voegen.",
     invite_yes: "Ja",
     invite_maybe: "Misschien",
     invite_no: "Nee",
@@ -13344,8 +14107,10 @@ export const nl = {
     invite_your_response: "Je antwoord",
     untitled_event: "(Geen titel)",
     invite_card_join: "Deelnemen aan vergadering",
-    invite_card_calendar_failed: "Je antwoord is verzonden, maar Aster kon deze afspraak niet aan je agenda toevoegen.",
-    invite_card_reply_send_failed: "Je antwoord is niet verzonden. Probeer het opnieuw.",
+    invite_card_calendar_failed:
+      "Je antwoord is verzonden, maar Aster kon deze afspraak niet aan je agenda toevoegen.",
+    invite_card_reply_send_failed:
+      "Je antwoord is niet verzonden. Probeer het opnieuw.",
     invite_card_reply_address_unavailable:
       "Aster heeft je antwoord niet verzonden, omdat het adres dat deze uitnodiging ontving geen e-mail kan versturen. Zet dat adres weer aan om te antwoorden.",
     invite_card_organizer_mismatch:
@@ -13484,60 +14249,93 @@ export const nl = {
   },
   guard: {
     step_up_title: "Bevestig dat jij het bent",
-    step_up_description: "Voer je wachtwoord in om de instellingen van Guard te wijzigen.",
+    step_up_description:
+      "Voer je wachtwoord in om de instellingen van Guard te wijzigen.",
     step_up_confirm: "Doorgaan",
     step_up_use_passkey: "Een passkey gebruiken",
     sign_in_waiting_title: "Keur deze aanmelding goed",
-    sign_in_waiting_description: "Open Aster Mail op een apparaat waarop je al bent aangemeld en keur dit verzoek goed.",
+    sign_in_waiting_description:
+      "Open Aster Mail op een apparaat waarop je al bent aangemeld en keur dit verzoek goed.",
     sign_in_number_label: "Jouw nummer",
-    sign_in_match_number: "Voer dit nummer in wanneer je andere apparaat erom vraagt om goed te keuren.",
+    sign_in_match_number:
+      "Voer dit nummer in wanneer je andere apparaat erom vraagt om goed te keuren.",
     sign_in_starting: "Verzoek starten…",
-    sign_in_completing: "Je aanmelding is goedgekeurd en Aster meldt je nu aan…",
-    sign_in_paused: "Er waren te veel pogingen, dus het verzoek is gepauzeerd. Het gaat zo verder.",
+    sign_in_completing:
+      "Je aanmelding is goedgekeurd en Aster meldt je nu aan…",
+    sign_in_paused:
+      "Er waren te veel pogingen, dus het verzoek is gepauzeerd. Het gaat zo verder.",
     sign_in_denied: "Deze aanmelding is geweigerd op je andere apparaat.",
-    sign_in_expired: "Meld je opnieuw aan om een nieuw verzoek naar je apparaten te sturen.",
-    sign_in_error: "Aster kon dit verzoek niet afronden. Meld je opnieuw aan om het nog eens te proberen.",
+    sign_in_expired:
+      "Meld je opnieuw aan om een nieuw verzoek naar je apparaten te sturen.",
+    sign_in_error:
+      "Aster kon dit verzoek niet afronden. Meld je opnieuw aan om het nog eens te proberen.",
     sign_in_denied_title: "Aanmelding geweigerd",
     sign_in_expired_title: "Verzoek verlopen",
     sign_in_error_title: "Aanmelden is niet voltooid",
     sign_in_use_code: "Een Guard-code gebruiken",
     sign_in_code_label: "Guard-code",
-    sign_in_code_hint: "Open op je andere apparaat Instellingen > Guard om een code van 5 tekens te zien.",
+    sign_in_code_hint:
+      "Open op je andere apparaat Instellingen > Guard om een code van 5 tekens te zien.",
     sign_in_code_submit: "Doorgaan",
-    sign_in_code_wrong: "Die code werkte niet. Controleer je andere apparaat en probeer het opnieuw.",
+    sign_in_code_wrong:
+      "Die code werkte niet. Controleer je andere apparaat en probeer het opnieuw.",
     sign_in_use_rescue: "Je herstelcode gebruiken",
     sign_in_rescue_label: "Herstelcode",
-    sign_in_rescue_hint: "Voer je volledige herstelcode in, met alle vijf groepen samen. Je account opent na een wachttijd van 72 uur, en je apparaten kunnen dat stoppen.",
+    sign_in_rescue_hint:
+      "Voer je volledige herstelcode in, met alle vijf groepen samen. Je account opent na een wachttijd van 72 uur, en je apparaten kunnen dat stoppen.",
     sign_in_rescue_submit: "Herstel starten",
-    sign_in_rescue_invalid: "Die herstelcode werkte niet. Controleer de code en probeer het opnieuw.",
-    sign_in_rescue_incomplete: "Dat is maar een deel van je herstelcode. Het is één code van 25 tekens, dus voer alle vijf groepen samen in.",
-    sign_in_rescue_not_allowed: "Vanuit deze aanmelding kan geen herstel starten. Ga terug, meld je aan met je wachtwoord en probeer het opnieuw.",
-    sign_in_rescue_paused: "Te veel pogingen. Wacht 15 minuten en voer je herstelcode daarna opnieuw in.",
-    sign_in_rescue_in_progress: "Voor dit account loopt al een herstel. In je e-mail zie je wanneer het klaar is.",
-    sign_in_rescue_failed: "Het herstel kon niet starten. Controleer je verbinding en probeer het opnieuw.",
-    sign_in_rescue_only: "Geen van je apparaten kan deze aanmelding goedkeuren. Voer je herstelcode in om weer toegang te krijgen.",
-    sign_in_code_or_rescue: "Geen van je apparaten kan deze aanmelding goedkeuren. Voer een code uit Aster Guard op een van je apparaten in of gebruik je herstelcode.",
+    sign_in_rescue_invalid:
+      "Die herstelcode werkte niet. Controleer de code en probeer het opnieuw.",
+    sign_in_rescue_incomplete:
+      "Dat is maar een deel van je herstelcode. Het is één code van 25 tekens, dus voer alle vijf groepen samen in.",
+    sign_in_rescue_not_allowed:
+      "Vanuit deze aanmelding kan geen herstel starten. Ga terug, meld je aan met je wachtwoord en probeer het opnieuw.",
+    sign_in_rescue_paused:
+      "Te veel pogingen. Wacht 15 minuten en voer je herstelcode daarna opnieuw in.",
+    sign_in_rescue_in_progress:
+      "Voor dit account loopt al een herstel. In je e-mail zie je wanneer het klaar is.",
+    sign_in_rescue_failed:
+      "Het herstel kon niet starten. Controleer je verbinding en probeer het opnieuw.",
+    sign_in_rescue_only:
+      "Geen van je apparaten kan deze aanmelding goedkeuren. Voer je herstelcode in om weer toegang te krijgen.",
+    sign_in_code_or_rescue:
+      "Geen van je apparaten kan deze aanmelding goedkeuren. Voer een code uit Aster Guard op een van je apparaten in of gebruik je herstelcode.",
     sign_in_no_approver_title: "Bevestig dat jij het bent",
-    setup_on_phone: "Als je Aster Guard wilt inschakelen, open je de Aster Mail-app op je telefoon en ga je naar Instellingen > Aster Guard. Je telefoon keurt daarna nieuwe aanmeldingen goed.",
+    setup_on_phone:
+      "Als je Aster Guard wilt inschakelen, open je de Aster Mail-app op je telefoon en ga je naar Instellingen > Aster Guard. Je telefoon keurt daarna nieuwe aanmeldingen goed.",
     setup_on_phone_done: "OK",
-    error_setup_on_phone: "Als je Aster Guard wilt inschakelen, open je de Aster Mail-app op je telefoon en ga je naar Instellingen > Aster Guard. Hier kun je het niet inschakelen.",
-    error_phone_device_required: "Als je deze instelling wilt inschakelen, voeg je eerst je telefoon toe aan Aster Guard in de Aster Mail-app.",
-    error_no_approver: "Geen van je Aster Guard-apparaten kan dit goedkeuren. Log uit, meld je opnieuw aan en gebruik je herstelcode.",
-    sign_in_no_method: "Geen enkel apparaat kan deze aanmelding goedkeuren en je account heeft geen herstelcode. Reset je wachtwoord met je herstelsleutel om weer toegang te krijgen.",
-    sign_in_on_hold: "Inloggen is gepauzeerd voor dit account omdat meerdere verzoeken onbeantwoord bleven. Probeer het over ongeveer een uur opnieuw.",
-    sign_in_rescue_started: "Herstel gestart. Je kunt je aanmelden na {{date}}. Tot die tijd kan elk aangemeld apparaat het stoppen.",
+    error_setup_on_phone:
+      "Als je Aster Guard wilt inschakelen, open je de Aster Mail-app op je telefoon en ga je naar Instellingen > Aster Guard. Hier kun je het niet inschakelen.",
+    error_phone_device_required:
+      "Als je deze instelling wilt inschakelen, voeg je eerst je telefoon toe aan Aster Guard in de Aster Mail-app.",
+    error_no_approver:
+      "Geen van je Aster Guard-apparaten kan dit goedkeuren. Log uit, meld je opnieuw aan en gebruik je herstelcode.",
+    sign_in_no_method:
+      "Geen enkel apparaat kan deze aanmelding goedkeuren en je account heeft geen herstelcode. Reset je wachtwoord met je herstelsleutel om weer toegang te krijgen.",
+    sign_in_on_hold:
+      "Inloggen is gepauzeerd voor dit account omdat meerdere verzoeken onbeantwoord bleven. Probeer het over ongeveer een uur opnieuw.",
+    sign_in_rescue_started:
+      "Herstel gestart. Je kunt je aanmelden na {{date}}. Tot die tijd kan elk aangemeld apparaat het stoppen.",
     sign_in_back: "Terug naar aanmelden",
-    link_device_needs_approver: "Guard staat aan voor dit account, dus een apparaat met Guard moet nieuwe apparaten goedkeuren. Open Aster op een apparaat dat je met Guard hebt ingesteld en probeer het opnieuw.",
-    link_device_keys_changed: "De apparaatsleutels zijn tijdens het koppelen gewijzigd. Begin opnieuw met een nieuwe code.",
-    link_device_replace_old: "Dit apparaat is al met oudere sleutels aan je account gekoppeld. Trek eerst de oude koppeling in om het opnieuw te koppelen.",
+    link_device_needs_approver:
+      "Guard staat aan voor dit account, dus een apparaat met Guard moet nieuwe apparaten goedkeuren. Open Aster op een apparaat dat je met Guard hebt ingesteld en probeer het opnieuw.",
+    link_device_keys_changed:
+      "De apparaatsleutels zijn tijdens het koppelen gewijzigd. Begin opnieuw met een nieuwe code.",
+    link_device_replace_old:
+      "Dit apparaat is al met oudere sleutels aan je account gekoppeld. Trek eerst de oude koppeling in om het opnieuw te koppelen.",
     link_device_replace_button: "Oude koppeling intrekken en doorgaan",
-    link_device_replace_failed: "De oude koppeling kan niet worden ingetrokken. Trek deze in via Instellingen > Beveiliging > Vertrouwde apparaten en probeer het opnieuw.",
-    link_device_replace_held: "Aster Guard houdt het verwijderen van de oude koppeling tegen om je account te beschermen. Koppel dit apparaat opnieuw zodra de wachttijd voorbij is.",
-    link_device_not_allowed: "Dit apparaat is al met oudere sleutels aan je account gekoppeld. Trek het in via Instellingen > Beveiliging > Vertrouwde apparaten en koppel het daarna opnieuw.",
-    mail_app_activates_at: "Je account heeft dit apparaat goedgekeurd. Het wordt op {{date}} actief en meldt zich dan aan. Houd Aster open.",
+    link_device_replace_failed:
+      "De oude koppeling kan niet worden ingetrokken. Trek deze in via Instellingen > Beveiliging > Vertrouwde apparaten en probeer het opnieuw.",
+    link_device_replace_held:
+      "Aster Guard houdt het verwijderen van de oude koppeling tegen om je account te beschermen. Koppel dit apparaat opnieuw zodra de wachttijd voorbij is.",
+    link_device_not_allowed:
+      "Dit apparaat is al met oudere sleutels aan je account gekoppeld. Trek het in via Instellingen > Beveiliging > Vertrouwde apparaten en koppel het daarna opnieuw.",
+    mail_app_activates_at:
+      "Je account heeft dit apparaat goedgekeurd. Het wordt op {{date}} actief en meldt zich dan aan. Houd Aster open.",
     mail_app_activation_title: "Wachten tot dit apparaat actief wordt",
     approve_title: "Meld jij je aan?",
-    approve_description: "Een nieuw apparaat probeert zich aan te melden bij je account. Keur het alleen goed als jij deze aanmelding hebt gestart.",
+    approve_description:
+      "Een nieuw apparaat probeert zich aan te melden bij je account. Keur het alleen goed als jij deze aanmelding hebt gestart.",
     approve_device_label: "Apparaat",
     approve_location_label: "Locatie",
     approve_time_label: "Tijd",
@@ -13547,94 +14345,134 @@ export const nl = {
     approve_number_label: "Voer het nummer in dat op het nieuwe apparaat staat",
     approve_confirm: "Goedkeuren",
     approve_deny: "Weigeren",
-    approve_wrong_number: "Dat nummer klopt niet. Controleer het nieuwe apparaat en probeer het opnieuw.",
-    approve_request_ended: "Dit aanmeldverzoek is beëindigd. Begin opnieuw op het nieuwe apparaat om je aan te melden.",
-    approve_number_rejected: "Dit nummer komt niet overeen, dus Guard heeft deze aanmelding geweigerd. Begin opnieuw op het nieuwe apparaat om je aan te melden.",
-    approve_unlock_first: "Ontgrendel eerst Aster op dit apparaat om goed te keuren.",
-    approve_keys_changed: "De sleutels van het nieuwe apparaat zijn gewijzigd, dus Aster kan het niet goedkeuren. Start een nieuwe aanmelding op dat apparaat.",
+    approve_wrong_number:
+      "Dat nummer klopt niet. Controleer het nieuwe apparaat en probeer het opnieuw.",
+    approve_request_ended:
+      "Dit aanmeldverzoek is beëindigd. Begin opnieuw op het nieuwe apparaat om je aan te melden.",
+    approve_number_rejected:
+      "Dit nummer komt niet overeen, dus Guard heeft deze aanmelding geweigerd. Begin opnieuw op het nieuwe apparaat om je aan te melden.",
+    approve_unlock_first:
+      "Ontgrendel eerst Aster op dit apparaat om goed te keuren.",
+    approve_keys_changed:
+      "De sleutels van het nieuwe apparaat zijn gewijzigd, dus Aster kan het niet goedkeuren. Start een nieuwe aanmelding op dat apparaat.",
     approve_error: "Aster kon je antwoord niet versturen. Probeer het opnieuw.",
     approve_approved: "Nieuw apparaat goedgekeurd",
     approve_denied: "Aanmelding geweigerd",
-    push_sign_in: "Een nieuw apparaat wil zich aanmelden bij je account. Open Aster Mail om het te bekijken.",
-    push_activity: "Je account heeft nieuwe Aster Guard-activiteit. Open Aster Mail om die te bekijken.",
+    push_sign_in:
+      "Een nieuw apparaat wil zich aanmelden bij je account. Open Aster Mail om het te bekijken.",
+    push_activity:
+      "Je account heeft nieuwe Aster Guard-activiteit. Open Aster Mail om die te bekijken.",
     push_ended: "Een aanmeldverzoek voor je account is beëindigd.",
     switch_account_title: "Aanmeldverzoek voor een ander account",
-    switch_account_message: "Er wacht een aanmeldverzoek voor {{email}}. Schakel over naar dat account om het te bekijken.",
+    switch_account_message:
+      "Er wacht een aanmeldverzoek voor {{email}}. Schakel over naar dat account om het te bekijken.",
     switch_account_confirm: "Account wisselen",
-    link_device_step_up_failed: "Aster Guard kon je identiteit voor deze goedkeuring niet bevestigen. Probeer het opnieuw.",
+    link_device_step_up_failed:
+      "Aster Guard kon je identiteit voor deze goedkeuring niet bevestigen. Probeer het opnieuw.",
     code_title: "Guard-code",
-    code_description: "Als een nieuw apparaat om een Guard-code vraagt, voer deze code dan op dat apparaat in. De code verandert elke 30 seconden.",
+    code_description:
+      "Als een nieuw apparaat om een Guard-code vraagt, voer deze code dan op dat apparaat in. De code verandert elke 30 seconden.",
     code_copy: "Kopiëren",
     code_copied: "Guard-code gekopieerd",
-    code_unavailable: "Dit apparaat heeft geen Guard-code. Om hier een code te tonen, keur je dit apparaat goed vanaf een apparaat dat Aster Guard al heeft.",
+    code_unavailable:
+      "Dit apparaat heeft geen Guard-code. Om hier een code te tonen, keur je dit apparaat goed vanaf een apparaat dat Aster Guard al heeft.",
     code_seconds_left: "Verandert over {{seconds}} s",
     setup_step_counter: "Stap {{step}} van 3",
     setup_choose_title: "Kies je beveiliging",
-    setup_choose_description: "Aster Guard checkt bij een vertrouwd apparaat voordat belangrijke accountwijzigingen ingaan. Je kunt deze instellingen later wijzigen.",
+    setup_choose_description:
+      "Aster Guard checkt bij een vertrouwd apparaat voordat belangrijke accountwijzigingen ingaan. Je kunt deze instellingen later wijzigen.",
     setup_new_device_approval: "Nieuwe apparaten goedkeuren",
-    setup_new_device_approval_description: "Een nieuw apparaat kan zich pas aanmelden nadat je het hebt goedgekeurd vanaf een apparaat dat je al gebruikt.",
+    setup_new_device_approval_description:
+      "Een nieuw apparaat kan zich pas aanmelden nadat je het hebt goedgekeurd vanaf een apparaat dat je al gebruikt.",
     setup_approve_mail_apps: "Mail-apps goedkeuren",
-    setup_approve_mail_apps_description: "Nieuwe Bridge-verbindingen en SMTP-tokens werken pas nadat je ze hebt goedgekeurd.",
+    setup_approve_mail_apps_description:
+      "Nieuwe Bridge-verbindingen en SMTP-tokens werken pas nadat je ze hebt goedgekeurd.",
     setup_hold_changes: "Gevoelige wijzigingen vasthouden",
-    setup_hold_changes_description: "Gevoelige wijzigingen wachten voordat ze ingaan, zodat je tijd hebt om wijzigingen te annuleren die je niet zelf hebt gedaan.",
+    setup_hold_changes_description:
+      "Gevoelige wijzigingen wachten voordat ze ingaan, zodat je tijd hebt om wijzigingen te annuleren die je niet zelf hebt gedaan.",
     setup_scope_forwarding: "Doorsturen en mailregels",
     setup_scope_recovery_password: "Herstelopties en wachtwoord",
     setup_scope_security_export: "Beveiligingsinstellingen en gegevensexports",
     setup_recovery_wait: "Een wachttijd toevoegen aan accountherstel",
-    setup_recovery_wait_description: "Accountherstel wacht 72 uur, en je goedgekeurde apparaten kunnen het stoppen.",
+    setup_recovery_wait_description:
+      "Accountherstel wacht 72 uur, en je goedgekeurde apparaten kunnen het stoppen.",
     setup_rescue_title: "Bewaar je herstelcode",
-    setup_rescue_description: "Als je al je goedgekeurde apparaten kwijtraakt, kun je met deze code Aster Guard na een wachttijd van 72 uur uitschakelen. Bewaar de code op een veilige plek, want Aster kan hem niet opnieuw tonen.",
+    setup_rescue_description:
+      "Als je al je goedgekeurde apparaten kwijtraakt, kun je met deze code Aster Guard na een wachttijd van 72 uur uitschakelen. Bewaar de code op een veilige plek, want Aster kan hem niet opnieuw tonen.",
     setup_rescue_copied: "Herstelcode gekopieerd",
     setup_rescue_file_heading: "Aster Guard-herstelcode",
-    setup_rescue_one_code: "Dit is één code, geen vijf aparte codes. Als je de code gebruikt, voer je alle 25 tekens in.",
+    setup_rescue_one_code:
+      "Dit is één code, geen vijf aparte codes. Als je de code gebruikt, voer je alle 25 tekens in.",
     setup_rescue_saved: "Ik heb mijn herstelcode op een veilige plek bewaard",
-    setup_rescue_confirm_label: "Voer ter bevestiging dat je de code hebt bewaard de laatste 5 tekens van je herstelcode in",
+    setup_rescue_confirm_label:
+      "Voer ter bevestiging dat je de code hebt bewaard de laatste 5 tekens van je herstelcode in",
     setup_confirm_title: "Aster Guard inschakelen",
-    setup_confirm_description: "Bevestig je identiteit om af te ronden. Dit apparaat wordt je eerste goedgekeurde apparaat.",
+    setup_confirm_description:
+      "Bevestig je identiteit om af te ronden. Dit apparaat wordt je eerste goedgekeurde apparaat.",
     setup_confirm_button: "Inschakelen",
     setup_already_on: "Aster Guard staat al aan voor dit account.",
-    setup_error: "Aster Guard kon niet worden ingeschakeld. Probeer het opnieuw.",
-    setup_wrong_credentials: "Het wachtwoord of de code is onjuist. Probeer het opnieuw.",
-    setup_code_used: "Deze code is al gebruikt. Wacht op een nieuwe code en probeer het dan opnieuw.",
-    setup_locked: "Te veel pogingen. Wacht een paar minuten en probeer het dan opnieuw.",
+    setup_error:
+      "Aster Guard kon niet worden ingeschakeld. Probeer het opnieuw.",
+    setup_wrong_credentials:
+      "Het wachtwoord of de code is onjuist. Probeer het opnieuw.",
+    setup_code_used:
+      "Deze code is al gebruikt. Wacht op een nieuwe code en probeer het dan opnieuw.",
+    setup_locked:
+      "Te veel pogingen. Wacht een paar minuten en probeer het dan opnieuw.",
     setup_done_title: "Aster Guard staat aan",
-    setup_done_description: "Als je je op een nieuw apparaat aanmeldt, keur je het hier goed of voer je de Guard-code hieronder in.",
+    setup_done_description:
+      "Als je je op een nieuw apparaat aanmeldt, keur je het hier goed of voer je de Guard-code hieronder in.",
     section_title: "Aster Guard",
-    section_description: "Keur nieuwe apparaten goed en houd gevoelige wijzigingen vast vanaf een vertrouwd apparaat.",
+    section_description:
+      "Keur nieuwe apparaten goed en houd gevoelige wijzigingen vast vanaf een vertrouwd apparaat.",
     section_set_up: "Instellen",
     section_off: "Uit",
     section_on: "Aan",
-    switches_error: "Aster kon de Guard-instellingen niet wijzigen. Probeer het opnieuw.",
+    switches_error:
+      "Aster kon de Guard-instellingen niet wijzigen. Probeer het opnieuw.",
     switches_joined: "Deze browser kan nu aanmeldingen goedkeuren.",
-    switches_paused_until: "Goedkeuringsverzoeken zijn gepauzeerd tot {{time}} vanwege herhaaldelijk geweigerde verzoeken.",
-    switches_recovery_wait_pending: "De herstelwachttijd beschermt accountherstel zodra de wachtperiode voorbij is.",
-    switches_no_rescue_code: "Je account heeft geen herstelcode. Zonder code kom je er niet meer in als je alle goedkeurende apparaten kwijtraakt.",
-    switches_single_approver: "Maar één apparaat kan aanmeldingen goedkeuren. Als je het kwijtraakt, heb je je herstelcode nodig om er weer in te komen. Voeg een tweede goedkeurend apparaat toe en bewaar je herstelcode op een veilige plek, zodat je toegang tot je account houdt.",
+    switches_paused_until:
+      "Goedkeuringsverzoeken zijn gepauzeerd tot {{time}} vanwege herhaaldelijk geweigerde verzoeken.",
+    switches_recovery_wait_pending:
+      "De herstelwachttijd beschermt accountherstel zodra de wachtperiode voorbij is.",
+    switches_no_rescue_code:
+      "Je account heeft geen herstelcode. Zonder code kom je er niet meer in als je alle goedkeurende apparaten kwijtraakt.",
+    switches_single_approver:
+      "Maar één apparaat kan aanmeldingen goedkeuren. Als je het kwijtraakt, heb je je herstelcode nodig om er weer in te komen. Voeg een tweede goedkeurend apparaat toe en bewaar je herstelcode op een veilige plek, zodat je toegang tot je account houdt.",
     rescue_row_title: "Herstelcode",
-    rescue_row_body: "Maak een nieuwe code als je de jouwe kwijt bent of denkt dat iemand anders hem heeft gezien.",
+    rescue_row_body:
+      "Maak een nieuwe code als je de jouwe kwijt bent of denkt dat iemand anders hem heeft gezien.",
     rescue_rotate_button: "Nieuwe code maken",
     rescue_rotate_title: "Nieuwe herstelcode maken",
-    rescue_rotate_description: "Zodra je nieuwe code ingaat, werkt je oude code niet meer. Bewaar de nieuwe code op een veilige plek, want Aster kan hem niet opnieuw tonen.",
+    rescue_rotate_description:
+      "Zodra je nieuwe code ingaat, werkt je oude code niet meer. Bewaar de nieuwe code op een veilige plek, want Aster kan hem niet opnieuw tonen.",
     rescue_rotate_confirm: "Deze code gebruiken",
     rescue_rotate_applied: "Je nieuwe herstelcode is actief.",
     rescue_rotate_held: "Je nieuwe herstelcode gaat in om {{time}}.",
-    rescue_rotate_error: "Kan geen nieuwe herstelcode maken. Probeer het opnieuw.",
-    switches_not_an_approver: "Deze browser kan geen aanmeldingen goedkeuren of Guard wijzigen. Voeg hem toe als goedkeurend apparaat om hier wijzigingen te doen.",
+    rescue_rotate_error:
+      "Kan geen nieuwe herstelcode maken. Probeer het opnieuw.",
+    switches_not_an_approver:
+      "Deze browser kan geen aanmeldingen goedkeuren of Guard wijzigen. Voeg hem toe als goedkeurend apparaat om hier wijzigingen te doen.",
     switches_locked_reason: "Alleen een goedkeurend apparaat kan dit wijzigen.",
     section_info_title: "Over Aster Guard",
-    section_info_description: "Aster Guard laat elke nieuwe aanmelding goedkeuren door een apparaat dat je al vertrouwt en houdt riskante wijzigingen tegen zodat je ze kunt stoppen. Alleen een apparaat dat aanmeldingen goedkeurt, kan deze instellingen wijzigen. Zijn de schakelaars gedimd, dan is deze browser nog geen goedkeurend apparaat. Voeg hem toe vanaf een vertrouwd apparaat.",
+    section_info_description:
+      "Aster Guard laat elke nieuwe aanmelding goedkeuren door een apparaat dat je al vertrouwt en houdt riskante wijzigingen tegen zodat je ze kunt stoppen. Alleen een apparaat dat aanmeldingen goedkeurt, kan deze instellingen wijzigen. Zijn de schakelaars gedimd, dan is deze browser nog geen goedkeurend apparaat. Voeg hem toe vanaf een vertrouwd apparaat.",
     switches_add_this_browser: "Deze browser toevoegen",
-    switches_join_waiting: "Voer dit nummer in op een apparaat dat al aanmeldingen goedkeurt:",
-    switches_join_failed: "Deze browser is niet toegevoegd. Probeer het opnieuw.",
+    switches_join_waiting:
+      "Voer dit nummer in op een apparaat dat al aanmeldingen goedkeurt:",
+    switches_join_failed:
+      "Deze browser is niet toegevoegd. Probeer het opnieuw.",
     switches_turning_off_at: "Wordt uitgeschakeld om {{time}}",
     devices_title: "Goedkeurende apparaten",
     devices_this_device: "Dit apparaat",
     devices_added_at: "Toegevoegd {{time}}",
     devices_remove: "Verwijderen",
     devices_remove_title: "Dit apparaat verwijderen?",
-    devices_remove_this_device: "Dit apparaat keurt dan geen aanmeldingen meer goed en kan de Guard-instellingen niet meer wijzigen.",
+    devices_remove_this_device:
+      "Dit apparaat keurt dan geen aanmeldingen meer goed en kan de Guard-instellingen niet meer wijzigen.",
     devices_remove_held: "Dit apparaat wordt om {{time}} verwijderd.",
-    devices_remove_error: "Aster kon het apparaat niet verwijderen. Probeer het opnieuw.",
+    devices_remove_error:
+      "Aster kon het apparaat niet verwijderen. Probeer het opnieuw.",
     devices_removed: "Apparaat verwijderd",
     held_title: "Wacht op bevestiging",
     held_applies_at: "Gaat in {{time}} ({{left}})",
@@ -13642,10 +14480,13 @@ export const nl = {
     held_cancelled: "De wijziging is geannuleerd.",
     held_skipped: "De wijziging is toegepast.",
     held_error: "Aster kon deze wijziging niet bijwerken. Probeer het opnieuw.",
-    held_already_ended: "Deze wijziging is al beëindigd, dus er was niets om te annuleren.",
-    held_stale: "Aster kon deze wijziging niet toepassen, omdat je account na de aanvraag is gewijzigd.",
+    held_already_ended:
+      "Deze wijziging is al beëindigd, dus er was niets om te annuleren.",
+    held_stale:
+      "Aster kon deze wijziging niet toepassen, omdat je account na de aanvraag is gewijzigd.",
     held_toast: "In de wacht tot {{time}}",
-    held_toast_confirm: "Bevestig deze wijziging op dit apparaat om hem nu toe te passen. Anders wordt hij toegepast op {{time}}.",
+    held_toast_confirm:
+      "Bevestig deze wijziging op dit apparaat om hem nu toe te passen. Anders wordt hij toegepast op {{time}}.",
     held_view: "Bekijken",
     held_kind_forwarding_change: "Wijziging van doorsturen",
     held_kind_mail_rule_change: "Wijziging van een mailregel",
@@ -13664,82 +14505,111 @@ export const nl = {
     held_kind_unknown: "Accountwijziging",
     not_me: "Dit was ik niet",
     panic_title: "Beveilig je account",
-    panic_description: "Guard meldt elke sessie en elk apparaat af dat niet vóór dit apparaat is goedgekeurd, verwijdert nieuwere goedkeurende apparaten, annuleert vastgehouden wijzigingen en pauzeert aanmeldverzoeken een uur lang.",
+    panic_description:
+      "Guard meldt elke sessie en elk apparaat af dat niet vóór dit apparaat is goedgekeurd, verwijdert nieuwere goedkeurende apparaten, annuleert vastgehouden wijzigingen en pauzeert aanmeldverzoeken een uur lang.",
     panic_confirm: "Account beveiligen",
     panic_done_title: "Je account is beveiligd",
     panic_done_info_title: "Wat er is gebeurd",
-    panic_done_info_description: "Je hebt Aster Guard laten weten dat iemand anders je account misschien gebruikt. Om die persoon buiten te sluiten, heeft Guard elke sessie afgemeld die niet vóór dit apparaat was goedgekeurd, later toegevoegde goedkeurders verwijderd en elke wijziging in de wacht geannuleerd. Je e-mail, contacten en instellingen blijven zoals ze waren. Wijzig nu je wachtwoord, want wie binnenkwam kent het misschien.",
-    panic_done_description: "Guard heeft je account beveiligd, en dit is er veranderd.",
+    panic_done_info_description:
+      "Je hebt Aster Guard laten weten dat iemand anders je account misschien gebruikt. Om die persoon buiten te sluiten, heeft Guard elke sessie afgemeld die niet vóór dit apparaat was goedgekeurd, later toegevoegde goedkeurders verwijderd en elke wijziging in de wacht geannuleerd. Je e-mail, contacten en instellingen blijven zoals ze waren. Wijzig nu je wachtwoord, want wie binnenkwam kent het misschien.",
+    panic_done_description:
+      "Guard heeft je account beveiligd, en dit is er veranderd.",
     panic_signed_out_sessions: "Afgemelde sessies: {{count}}",
     panic_removed_devices: "Verwijderde apparaten: {{count}}",
     panic_cancelled_changes: "Geannuleerde wijzigingen: {{count}}",
     panic_change_password: "Wachtwoord wijzigen",
-    panic_password_later: "Gebruik een apparaat dat minstens 7 dagen goedkeurend apparaat is om je wachtwoord te wijzigen.",
+    panic_password_later:
+      "Gebruik een apparaat dat minstens 7 dagen goedkeurend apparaat is om je wachtwoord te wijzigen.",
     panic_error: "Aster kon je account niet beveiligen. Probeer het opnieuw.",
-    panic_needs_approver: "Open hiervoor Aster Mail op een van je goedkeurende apparaten.",
+    panic_needs_approver:
+      "Open hiervoor Aster Mail op een van je goedkeurende apparaten.",
     recovery_held_title: "Herstel wordt vastgehouden",
-    recovery_held_body: "Guard houdt accountherstel 72 uur vast. Je nieuwe wachtwoord gaat in {{time}}, tenzij een goedkeurend apparaat het stopt.",
+    recovery_held_body:
+      "Guard houdt accountherstel 72 uur vast. Je nieuwe wachtwoord gaat in {{time}}, tenzij een goedkeurend apparaat het stopt.",
     rescue_waiting_title: "Herstel bezig",
     rescue_applied_title: "Herstel voltooid",
-    rescue_applied_body: "Aster Guard staat uit. Meld je aan met je wachtwoord en stel Guard daarna opnieuw in om je account te beschermen.",
+    rescue_applied_body:
+      "Aster Guard staat uit. Meld je aan met je wachtwoord en stel Guard daarna opnieuw in om je account te beschermen.",
     rescue_sign_in: "Aanmelden",
     rescue_stopped_title: "Herstel gestopt",
-    rescue_stopped_body: "Een apparaat dat bij je account is aangemeld heeft dit herstel gestopt, dus Aster Guard blijft aan.",
+    rescue_stopped_body:
+      "Een apparaat dat bij je account is aangemeld heeft dit herstel gestopt, dus Aster Guard blijft aan.",
     veto_title: "Een herstel stoppen",
     veto_working: "Herstel wordt gestopt…",
     veto_done_title: "Herstel gestopt",
-    veto_done_body: "Het herstel is gestopt en Aster Guard blijft aan. Wijzig je wachtwoord om je account veilig te houden.",
+    veto_done_body:
+      "Het herstel is gestopt en Aster Guard blijft aan. Wijzig je wachtwoord om je account veilig te houden.",
     veto_invalid: "Deze link is verlopen of al gebruikt.",
-    veto_error: "Het herstel kon niet worden gestopt. Probeer het opnieuw of meld je aan op een goedgekeurd apparaat om het te stoppen.",
+    veto_error:
+      "Het herstel kon niet worden gestopt. Probeer het opnieuw of meld je aan op een goedgekeurd apparaat om het te stoppen.",
     veto_sign_in: "Naar aanmelden",
-    veto_prompt: "Als u niet hebt gevraagd om Aster Guard uit te schakelen of uw account te herstellen, stop het verzoek dan nu. Aster Guard blijft aan.",
+    veto_prompt:
+      "Als u niet hebt gevraagd om Aster Guard uit te schakelen of uw account te herstellen, stop het verzoek dan nu. Aster Guard blijft aan.",
     veto_confirm: "Verzoek stoppen",
-    rescue_banner: "Iemand heeft een herstel gestart dat Aster Guard uitschakelt.",
+    rescue_banner:
+      "Iemand heeft een herstel gestart dat Aster Guard uitschakelt.",
     rescue_banner_stop: "Herstel stoppen",
-    rescue_banner_stopped: "Je hebt het herstel gestopt en Aster Guard blijft aan. Als jij het niet hebt gestart, wijzig dan meteen je wachtwoord.",
-    rescue_banner_error: "Het herstel kon niet worden gestopt. Probeer het opnieuw.",
+    rescue_banner_stopped:
+      "Je hebt het herstel gestopt en Aster Guard blijft aan. Als jij het niet hebt gestart, wijzig dan meteen je wachtwoord.",
+    rescue_banner_error:
+      "Het herstel kon niet worden gestopt. Probeer het opnieuw.",
     criterion_guard: "Goedkeuring van nieuwe apparaten met Aster Guard",
     criterion_guard_turning_off: "Wordt uitgeschakeld",
     approve_request_label: "Details van het inlogverzoek",
     approve_expires_in: "Verloopt over {{time}}",
     approve_expired_chip: "Verlopen",
     approve_approved_body: "Het nieuwe apparaat kan het inloggen nu voltooien.",
-    approve_denied_body: "Het nieuwe apparaat kan zich niet aanmelden. Als jij niet probeerde aan te melden, wijzig dan je wachtwoord om je account te beschermen.",
+    approve_denied_body:
+      "Het nieuwe apparaat kan zich niet aanmelden. Als jij niet probeerde aan te melden, wijzig dan je wachtwoord om je account te beschermen.",
     approve_unknown_location: "Onbekende locatie",
     held_empty_title: "Niets in de wacht",
-    held_empty_body: "Als Guard een gevoelige wijziging tegenhoudt, verschijnt die hier zodat je hem kunt annuleren.",
+    held_empty_body:
+      "Als Guard een gevoelige wijziging tegenhoudt, verschijnt die hier zodat je hem kunt annuleren.",
     held_count: "In de wacht: {{count}}",
     held_status_chip: "In de wacht",
     held_urgent_chip: "Vraagt aandacht",
-    held_urgent_body: "Heb je dit niet zelf gestart, annuleer het dan nu en beveilig je account.",
+    held_urgent_body:
+      "Heb je dit niet zelf gestart, annuleer het dan nu en beveilig je account.",
     held_progress_label: "Wachttijd",
     setup_hold_scopes_title: "Wijzigingen om tegen te houden",
     sign_in_waiting_chip: "Wachten op goedkeuring",
     panic_will_sign_out: "Meldt elke nieuwere of niet-goedgekeurde sessie af",
-    panic_will_remove_devices: "Verwijdert goedkeurders die na dit apparaat zijn toegevoegd",
+    panic_will_remove_devices:
+      "Verwijdert goedkeurders die na dit apparaat zijn toegevoegd",
     panic_will_cancel_changes: "Annuleert elke wijziging in de wacht",
     section_protections_count: "{{on}} van {{total}} beschermingen aan",
-    section_on_description: "Je goedgekeurde apparaten beschermen aanmeldingen en gevoelige wijzigingen.",
+    section_on_description:
+      "Je goedgekeurde apparaten beschermen aanmeldingen en gevoelige wijzigingen.",
     intro_title: "Aster Guard",
-    intro_lead: "Met Aster Guard keuren je eigen apparaten elke nieuwe aanmelding goed, en wachten riskante wijzigingen zodat je ze kunt stoppen.",
+    intro_lead:
+      "Met Aster Guard keuren je eigen apparaten elke nieuwe aanmelding goed, en wachten riskante wijzigingen zodat je ze kunt stoppen.",
     intro_approve_title: "Nieuwe aanmeldingen goedkeuren",
-    intro_approve_body: "Typ het getal van het nieuwe apparaat in op een telefoon die je vertrouwt.",
+    intro_approve_body:
+      "Typ het getal van het nieuwe apparaat in op een telefoon die je vertrouwt.",
     intro_hold_title: "Riskante wijzigingen tegenhouden",
-    intro_hold_body: "Wijzigingen in wachtwoord, herstel en doorsturen wachten tot je ze op een vertrouwd apparaat bevestigt, zodat je ze kunt stoppen.",
+    intro_hold_body:
+      "Wijzigingen in wachtwoord, herstel en doorsturen wachten tot je ze op een vertrouwd apparaat bevestigt, zodat je ze kunt stoppen.",
     intro_rescue_title: "Bewaar een reddingscode",
-    intro_rescue_body: "Als je al je apparaten kwijtraakt, brengt je herstelcode je terug in je account, en niemand bij Aster kan Guard voor je uitschakelen.",
-    intro_note: "Aster Guard is gratis bij elk abonnement, en het instellen duurt ongeveer een minuut.",
+    intro_rescue_body:
+      "Als je al je apparaten kwijtraakt, brengt je herstelcode je terug in je account, en niemand bij Aster kan Guard voor je uitschakelen.",
+    intro_note:
+      "Aster Guard is gratis bij elk abonnement, en het instellen duurt ongeveer een minuut.",
     intro_start: "Aster Guard instellen",
     intro_not_now: "Niet nu",
     section_header_on: "Aster Guard staat aan",
     section_header_off: "Aster Guard staat uit",
-    section_header_on_description: "Nieuwe aanmeldingen hebben goedkeuring van een van je apparaten nodig.",
+    section_header_on_description:
+      "Nieuwe aanmeldingen hebben goedkeuring van een van je apparaten nodig.",
     section_more_devices: "+{{count}}",
     section_protections_title: "Beveiligingen",
-    section_off_description: "Aster Guard staat uit. Stel het in om nieuwe apparaten goed te keuren vanaf een vertrouwd apparaat.",
-    setup_scope_forwarding_description: "Nieuwe doorstuuradressen en wijzigingen in mailregels wachten voordat ze ingaan.",
-    setup_scope_recovery_password_description: "Wachtwoordwijzigingen en nieuwe herstel-e-mails of telefoonnummers wachten voordat ze ingaan.",
-    setup_scope_security_export_description: "Tweestapsverificatie uitzetten en je gegevens of sleutels exporteren wachten voordat ze ingaan.",
+    section_off_description:
+      "Aster Guard staat uit. Stel het in om nieuwe apparaten goed te keuren vanaf een vertrouwd apparaat.",
+    setup_scope_forwarding_description:
+      "Nieuwe doorstuuradressen en wijzigingen in mailregels wachten voordat ze ingaan.",
+    setup_scope_recovery_password_description:
+      "Wachtwoordwijzigingen en nieuwe herstel-e-mails of telefoonnummers wachten voordat ze ingaan.",
+    setup_scope_security_export_description:
+      "Tweestapsverificatie uitzetten en je gegevens of sleutels exporteren wachten voordat ze ingaan.",
     panic_sessions_label: "sessies afgemeld",
     panic_sessions_label_one: "sessie afgemeld",
     panic_sessions_label_other: "sessies afgemeld",
@@ -13749,144 +14619,256 @@ export const nl = {
     panic_changes_label: "wijzigingen geannuleerd",
     panic_changes_label_one: "wijziging geannuleerd",
     panic_changes_label_other: "wijzigingen geannuleerd",
-    error_paused: "Aster Guard heeft dit verzoek gepauzeerd na te veel pogingen. Je kunt het om {{time}} opnieuw proberen.",
-    error_paused_soon: "Aster Guard heeft dit verzoek gepauzeerd na te veel pogingen. Probeer het zo opnieuw.",
-    error_too_many: "Dit account heeft op dit moment te veel inlogverzoeken. Je kunt het om {{time}} opnieuw proberen.",
-    error_too_many_soon: "Dit account heeft op dit moment te veel verzoeken. Wacht even en probeer het dan opnieuw.",
-    error_request_gone: "Dit verzoek is verlopen of is al op een ander apparaat beantwoord.",
-    error_device_required: "Alleen een goedgekeurd apparaat kan dit doen. Gebruik een apparaat dat je voor Aster Guard hebt goedgekeurd.",
-    error_not_allowed: "Dit apparaat kan dat niet doen. Gebruik een ander goedgekeurd apparaat.",
-    error_disabled: "Aster Guard staat uit voor dit account, dus er is niets om goed te keuren.",
-    error_request_conflict: "Een ander apparaat heeft dit verzoek tegelijkertijd gewijzigd. Vernieuw de pagina en probeer het opnieuw.",
-    error_last_device: "Dit is het enige apparaat dat voor Aster Guard is goedgekeurd, dus je kunt het niet verwijderen of afmelden. Keur eerst een ander apparaat goed of zet Aster Guard uit.",
-    error_backup_device_required: "Als je Aster Guard wilt inschakelen, log je eerst in bij Aster op een tweede apparaat, zoals je telefoon of een andere computer.",
-    setup_needs_backup_device: "Als je Aster Guard wilt instellen, log je eerst in bij Aster op een tweede apparaat, zoals je telefoon of een andere computer. Voeg dat apparaat na het instellen toe aan Aster Guard, zodat je aanmeldingen nog steeds kunt goedkeuren als je dit apparaat kwijtraakt.",
-    error_device_pending: "Dit apparaat kan vanaf {{time}} verzoeken goedkeuren.",
-    error_device_pending_soon: "Dit apparaat is nog niet goedgekeurd. Over een paar minuten kan het verzoeken goedkeuren.",
-    error_held: "Aster Guard houdt deze wijziging tegen om je account te beschermen. Ze gaat om {{time}} in, tenzij je haar annuleert.",
-    error_held_soon: "Aster Guard houdt deze wijziging tegen om je account te beschermen. Ze gaat binnenkort in, tenzij je haar annuleert.",
-    error_upgrade: "Deze versie van Aster Mail is verouderd. Werk de app bij en probeer het opnieuw.",
-    error_action_invalid: "Aster Guard kon de handtekening van dit apparaat niet controleren. Laad de pagina opnieuw en probeer het nog eens.",
+    error_paused:
+      "Aster Guard heeft dit verzoek gepauzeerd na te veel pogingen. Je kunt het om {{time}} opnieuw proberen.",
+    error_paused_soon:
+      "Aster Guard heeft dit verzoek gepauzeerd na te veel pogingen. Probeer het zo opnieuw.",
+    error_too_many:
+      "Dit account heeft op dit moment te veel inlogverzoeken. Je kunt het om {{time}} opnieuw proberen.",
+    error_too_many_soon:
+      "Dit account heeft op dit moment te veel verzoeken. Wacht even en probeer het dan opnieuw.",
+    error_request_gone:
+      "Dit verzoek is verlopen of is al op een ander apparaat beantwoord.",
+    error_device_required:
+      "Alleen een goedgekeurd apparaat kan dit doen. Gebruik een apparaat dat je voor Aster Guard hebt goedgekeurd.",
+    error_not_allowed:
+      "Dit apparaat kan dat niet doen. Gebruik een ander goedgekeurd apparaat.",
+    error_disabled:
+      "Aster Guard staat uit voor dit account, dus er is niets om goed te keuren.",
+    error_request_conflict:
+      "Een ander apparaat heeft dit verzoek tegelijkertijd gewijzigd. Vernieuw de pagina en probeer het opnieuw.",
+    error_last_device:
+      "Dit is het enige apparaat dat voor Aster Guard is goedgekeurd, dus je kunt het niet verwijderen of afmelden. Keur eerst een ander apparaat goed of zet Aster Guard uit.",
+    error_backup_device_required:
+      "Als je Aster Guard wilt inschakelen, log je eerst in bij Aster op een tweede apparaat, zoals je telefoon of een andere computer.",
+    setup_needs_backup_device:
+      "Als je Aster Guard wilt instellen, log je eerst in bij Aster op een tweede apparaat, zoals je telefoon of een andere computer. Voeg dat apparaat na het instellen toe aan Aster Guard, zodat je aanmeldingen nog steeds kunt goedkeuren als je dit apparaat kwijtraakt.",
+    error_device_pending:
+      "Dit apparaat kan vanaf {{time}} verzoeken goedkeuren.",
+    error_device_pending_soon:
+      "Dit apparaat is nog niet goedgekeurd. Over een paar minuten kan het verzoeken goedkeuren.",
+    error_held:
+      "Aster Guard houdt deze wijziging tegen om je account te beschermen. Ze gaat om {{time}} in, tenzij je haar annuleert.",
+    error_held_soon:
+      "Aster Guard houdt deze wijziging tegen om je account te beschermen. Ze gaat binnenkort in, tenzij je haar annuleert.",
+    error_upgrade:
+      "Deze versie van Aster Mail is verouderd. Werk de app bij en probeer het opnieuw.",
+    error_action_invalid:
+      "Aster Guard kon de handtekening van dit apparaat niet controleren. Laad de pagina opnieuw en probeer het nog eens.",
     error_step_up: "Bevestig je identiteit opnieuw om door te gaan.",
     step_up_password_wrong: "Het wachtwoord is onjuist.",
-    step_up_password_wrong_held: "Het wachtwoord is onjuist. Zolang een wachtwoordwijziging wordt vastgehouden, voer je je huidige wachtwoord in, niet het nieuwe.",
-    step_up_code_wrong: "De authenticatiecode is onjuist. Voer de huidige code uit je authenticatie-app in.",
-    step_up_code_required: "Voer de 6-cijferige code uit je authenticatie-app in.",
-    step_up_key_failed: "Je beveiligingssleutel kon niet worden geverifieerd. Probeer het opnieuw.",
-    step_up_attempts_left: "Je hebt nog {{count}} pogingen voordat je account 15 minuten wordt vergrendeld.",
-    step_up_attempts_left_one: "Je hebt nog 1 poging voordat je account 15 minuten wordt vergrendeld.",
-    step_up_attempts_left_other: "Je hebt nog {{count}} pogingen voordat je account 15 minuten wordt vergrendeld.",
-    step_up_locked: "Te veel onjuiste pogingen, dus je account is vergrendeld. Je kunt het om {{time}} opnieuw proberen.",
-    step_up_locked_soon: "Te veel onjuiste pogingen. Wacht even en probeer het dan opnieuw.",
-    step_up_description_password_held: "Er wordt een wachtwoordwijziging vastgehouden. Voer ter bevestiging je huidige wachtwoord in, niet het nieuwe. Gebruik je een authenticatie-app, voer dan ook de code daaruit in.",
-    error_device_keys: "De Aster Guard-sleutels van dit apparaat zijn ongeldig. Verwijder dit apparaat uit Aster Guard en voeg het daarna opnieuw toe.",
-    error_device_unknown: "Aster Guard herkent dit apparaat niet. Voeg het opnieuw toe in de instellingen van Aster Guard.",
-    error_veto_invalid: "Je kunt dit herstel niet meer stoppen, omdat het al is voltooid of gestopt.",
-    error_offline: "Je bent offline. Controleer je verbinding en probeer het opnieuw.",
-    sign_in_where_to_approve: "Het verzoek verschijnt in Aster Mail op je goedgekeurde apparaten, zoals je telefoon. Open daar Aster Mail om het goed te keuren.",
-    sign_in_paused_until: "Er waren te veel pogingen, dus dit verzoek is gepauzeerd tot {{time}}.",
+    step_up_password_wrong_held:
+      "Het wachtwoord is onjuist. Zolang een wachtwoordwijziging wordt vastgehouden, voer je je huidige wachtwoord in, niet het nieuwe.",
+    step_up_code_wrong:
+      "De authenticatiecode is onjuist. Voer de huidige code uit je authenticatie-app in.",
+    step_up_code_required:
+      "Voer de 6-cijferige code uit je authenticatie-app in.",
+    step_up_key_failed:
+      "Je beveiligingssleutel kon niet worden geverifieerd. Probeer het opnieuw.",
+    step_up_attempts_left:
+      "Je hebt nog {{count}} pogingen voordat je account 15 minuten wordt vergrendeld.",
+    step_up_attempts_left_one:
+      "Je hebt nog 1 poging voordat je account 15 minuten wordt vergrendeld.",
+    step_up_attempts_left_other:
+      "Je hebt nog {{count}} pogingen voordat je account 15 minuten wordt vergrendeld.",
+    step_up_locked:
+      "Te veel onjuiste pogingen, dus je account is vergrendeld. Je kunt het om {{time}} opnieuw proberen.",
+    step_up_locked_soon:
+      "Te veel onjuiste pogingen. Wacht even en probeer het dan opnieuw.",
+    step_up_description_password_held:
+      "Er wordt een wachtwoordwijziging vastgehouden. Voer ter bevestiging je huidige wachtwoord in, niet het nieuwe. Gebruik je een authenticatie-app, voer dan ook de code daaruit in.",
+    error_device_keys:
+      "De Aster Guard-sleutels van dit apparaat zijn ongeldig. Verwijder dit apparaat uit Aster Guard en voeg het daarna opnieuw toe.",
+    error_device_unknown:
+      "Aster Guard herkent dit apparaat niet. Voeg het opnieuw toe in de instellingen van Aster Guard.",
+    error_veto_invalid:
+      "Je kunt dit herstel niet meer stoppen, omdat het al is voltooid of gestopt.",
+    error_offline:
+      "Je bent offline. Controleer je verbinding en probeer het opnieuw.",
+    sign_in_where_to_approve:
+      "Het verzoek verschijnt in Aster Mail op je goedgekeurde apparaten, zoals je telefoon. Open daar Aster Mail om het goed te keuren.",
+    sign_in_paused_until:
+      "Er waren te veel pogingen, dus dit verzoek is gepauzeerd tot {{time}}.",
     sign_in_again: "Opnieuw inloggen",
     sign_in_on_hold_title: "Inloggen gepauzeerd",
-    sign_in_on_hold_until: "Inloggen is gepauzeerd voor dit account, omdat meerdere verzoeken onbeantwoord bleven. Je kunt het om {{time}} opnieuw proberen.",
-    switches_join_denied: "Je andere apparaat heeft het verzoek om deze browser toe te voegen geweigerd.",
-    switches_join_expired: "Het verzoek om deze browser toe te voegen is verlopen. Probeer het opnieuw en keur het goed op je andere apparaat.",
-    setup_who_for: "Aster Guard is bedoeld voor accounts met een hoog risico. Na de installatie moet elke nieuwe login worden goedgekeurd op een apparaat dat je hebt goedgekeurd, en het uitzetten van Aster Guard duurt 24 uur.",
-    setup_only_device_warning: "Deze browser wordt je enige goedgekeurde apparaat. Als je er geen toegang meer toe hebt, heb je je herstelcode nodig om in te loggen.",
-    setup_carry_device_tip: "Keur na de installatie een apparaat goed dat je altijd bij je hebt, zoals je telefoon.",
-    intro_hold_timing_body: "Wijzigingen aan wachtwoord en beveiliging wachten 24 uur, doorsturen en e-mailregels 1 uur en herstelwijzigingen 72 uur, zodat je ze kunt stoppen.",
+    sign_in_on_hold_until:
+      "Inloggen is gepauzeerd voor dit account, omdat meerdere verzoeken onbeantwoord bleven. Je kunt het om {{time}} opnieuw proberen.",
+    switches_join_denied:
+      "Je andere apparaat heeft het verzoek om deze browser toe te voegen geweigerd.",
+    switches_join_expired:
+      "Het verzoek om deze browser toe te voegen is verlopen. Probeer het opnieuw en keur het goed op je andere apparaat.",
+    setup_who_for:
+      "Aster Guard is bedoeld voor accounts met een hoog risico. Na de installatie moet elke nieuwe login worden goedgekeurd op een apparaat dat je hebt goedgekeurd, en het uitzetten van Aster Guard duurt 24 uur.",
+    setup_only_device_warning:
+      "Deze browser wordt je enige goedgekeurde apparaat. Als je er geen toegang meer toe hebt, heb je je herstelcode nodig om in te loggen.",
+    setup_carry_device_tip:
+      "Keur na de installatie een apparaat goed dat je altijd bij je hebt, zoals je telefoon.",
+    intro_hold_timing_body:
+      "Wijzigingen aan wachtwoord en beveiliging wachten 24 uur, doorsturen en e-mailregels 1 uur en herstelwijzigingen 72 uur, zodat je ze kunt stoppen.",
     setup_progress_keys: "Stap 1 van 3: sleutels voor dit apparaat maken",
-    setup_progress_server: "Stap 2 van 3: Aster Guard inschakelen voor je account",
+    setup_progress_server:
+      "Stap 2 van 3: Aster Guard inschakelen voor je account",
     setup_progress_device: "Stap 3 van 3: dit apparaat opslaan als goedgekeurd",
     setup_retry: "Opnieuw proberen",
   },
   settings_keywords: {
-    date_headers: "datum, kopjes, groeperen, secties, vandaag, gisteren, week, maand, ouder, inklappen, afzender, van",
+    date_headers:
+      "datum, kopjes, groeperen, secties, vandaag, gisteren, week, maand, ouder, inklappen, afzender, van",
     theme_dark: "donkere modus, nachtmodus, donker thema, thema",
     theme_light: "lichte modus, licht thema, thema",
-    theme_system: "systeemthema, automatisch thema, apparaat volgen, systeeminstelling",
-    theme_sync_across_devices: "thema synchroniseren, thema per apparaat, apparaatthema, apart thema",
-    hide_scrollbars: "schuifbalken, schuifbalken verbergen, scrollen, scrollbalk",
-    custom_theme_colors_title: "kleurthema, paars, groen, roze, oranje, blauwgroen, indigo, amber, cyaan, leigrijs, aster blauw, blauw, limoen, fuchsia, magenta, smaragd, zwart, donker, oled, accentkleur",
-    custom_theme_title: "eigen kleur, kleurenpalet, basiskleur, eigen palet, starplan, premium thema",
-    font_choice_title: "lettertype wisselen, lettertype, letterfamilie, starplan",
-    email_font_choice_title: "monospace, mono, berichtlettertype, leeslettertype, lettertype e-mail, courier",
+    theme_system:
+      "systeemthema, automatisch thema, apparaat volgen, systeeminstelling",
+    theme_sync_across_devices:
+      "thema synchroniseren, thema per apparaat, apparaatthema, apart thema",
+    hide_scrollbars:
+      "schuifbalken, schuifbalken verbergen, scrollen, scrollbalk",
+    custom_theme_colors_title:
+      "kleurthema, paars, groen, roze, oranje, blauwgroen, indigo, amber, cyaan, leigrijs, aster blauw, blauw, limoen, fuchsia, magenta, smaragd, zwart, donker, oled, accentkleur",
+    custom_theme_title:
+      "eigen kleur, kleurenpalet, basiskleur, eigen palet, starplan, premium thema",
+    font_choice_title:
+      "lettertype wisselen, lettertype, letterfamilie, starplan",
+    email_font_choice_title:
+      "monospace, mono, berichtlettertype, leeslettertype, lettertype e-mail, courier",
     density: "weergavedichtheid, compact, comfortabel, ruim",
     settings_search_language: "taal, landinstelling, regio",
     date_format: "datumnotatie, dd/mm/jjjj, mm/dd/jjjj, datumweergave",
     time_format: "12 uur, 24 uur, klok, tijdnotatie",
     time_zone: "tijdzone, utc, regio, lokale tijd",
-    alias_display_name_label: "naam wijzigen, gebruikersnaam, schermnaam, profielfoto, avatar, afbeelding, foto wijzigen",
-    common_recovery_email_label: "herstel e-mail, back-up e-mail, reset e-mail, wachtwoord vergeten",
-    session_timeout: "automatisch afmelden, auto uitloggen, time-out bij inactiviteit, sessie verloopt",
-    common_delete_account: "account verwijderen, account sluiten, account opheffen",
+    alias_display_name_label:
+      "naam wijzigen, gebruikersnaam, schermnaam, profielfoto, avatar, afbeelding, foto wijzigen",
+    common_recovery_email_label:
+      "herstel e-mail, back-up e-mail, reset e-mail, wachtwoord vergeten",
+    session_timeout:
+      "automatisch afmelden, auto uitloggen, time-out bij inactiviteit, sessie verloopt",
+    timeout_duration:
+      "sessieduur, afmelden na, inactieve tijd, duur van inactiviteit",
+    key_rotation_interval:
+      "sleutels automatisch roteren, rotatieschema, leeftijd van sleutel, rotatiefrequentie",
+    key_history_limit:
+      "oude sleutels, vorige sleutels bewaren, sleutelarchief, aantal sleutels",
+    common_delete_account:
+      "account verwijderen, account sluiten, account opheffen",
     font_size: "lettergrootte, grotere tekst, tekstgrootte, zoomen",
     reduce_motion: "beweging verminderen, animaties, overgangen",
     high_contrast: "contrast, hoog contrast, zichtbaarheid, toegankelijkheid",
-    common_change_password_label: "wachtwoord wijzigen, wachtwoord resetten, wachtwoord bijwerken",
-    criterion_two_factor: "2FA, totp, authenticator-app, otp, google authenticator, tweestapsverificatie, tweefactorauthenticatie",
-    settings_search_passkeys: "passkeys, toegangssleutels, FIDO, webauthn, biometrie, face id, touch id, vingerafdruk, hardwaresleutel, YubiKey, fido2, beveiligingssleutel, usb-sleutel, passkey hernoemen",
+    common_change_password_label:
+      "wachtwoord wijzigen, wachtwoord resetten, wachtwoord bijwerken",
+    criterion_two_factor:
+      "2FA, totp, authenticator-app, otp, google authenticator, tweestapsverificatie, tweefactorauthenticatie",
+    settings_search_passkeys:
+      "passkeys, toegangssleutels, FIDO, webauthn, biometrie, face id, touch id, vingerafdruk, hardwaresleutel, YubiKey, fido2, beveiligingssleutel, usb-sleutel, passkey hernoemen",
     backup_codes: "back-upcodes, herstelcodes, eenmalige codes",
-    settings_search_account_recovery: "account herstellen, wachtwoord vergeten, herstelmethoden, accountherstel",
-    feature_recovery_codes: "codes opnieuw genereren, back-upcodes, herstelzin, eenmalige codes, herstelcodes",
-    settings_search_active_sessions: "actieve sessies, overal afmelden, alle apparaten uitloggen, inloggeschiedenis",
-    link_device: "apparaat toevoegen, apparaat koppelen, inloggen op ander apparaat, apparaatcode",
-    account_security_review_cta: "beveiligingscontrole, beveiligingsscore, accountbeveiliging, beveiliging controleren",
-    export_public_key_label: "openbare sleutel downloaden, openbare sleutel delen, sleutelalgoritme, ecc, curve25519, rsa, algoritme",
-    export_private_key_label: "privésleutel downloaden, privésleutel back-up, sleutel importeren, sleutel uploaden, sleutel herstellen",
-    rotate_keys_now: "versleutelingssleutel vernieuwen, sleutelrotatie, nieuwe sleutel, sleutel opnieuw genereren",
-    feature_recovery_codes_encryption: "codes opnieuw genereren, back-upcodes, herstelcodes",
+    settings_search_account_recovery:
+      "account herstellen, wachtwoord vergeten, herstelmethoden, accountherstel",
+    feature_recovery_codes:
+      "codes opnieuw genereren, back-upcodes, herstelzin, eenmalige codes, herstelcodes",
+    settings_search_active_sessions:
+      "actieve sessies, overal afmelden, alle apparaten uitloggen, inloggeschiedenis",
+    link_device:
+      "apparaat toevoegen, apparaat koppelen, inloggen op ander apparaat, apparaatcode",
+    account_security_review_cta:
+      "beveiligingscontrole, beveiligingsscore, accountbeveiliging, beveiliging controleren",
+    export_public_key_label:
+      "openbare sleutel downloaden, openbare sleutel delen, sleutelalgoritme, ecc, curve25519, rsa, algoritme",
+    export_private_key_label:
+      "privésleutel downloaden, privésleutel back-up, sleutel importeren, sleutel uploaden, sleutel herstellen",
+    rotate_keys_now:
+      "versleutelingssleutel vernieuwen, sleutelrotatie, nieuwe sleutel, sleutel opnieuw genereren",
+    feature_recovery_codes_encryption:
+      "codes opnieuw genereren, back-upcodes, herstelcodes",
     storage_format_title: "opslagformaat, ipfs, gedecentraliseerd",
-    obscure_subject_title: "onderwerp verbergen, beschermde headers, versleuteld onderwerp, onderwerp versleutelen",
-    trusted_devices: "vertrouwde apparaten, onthouden apparaten, apparatenlijst",
-    trusted_devices_revoke: "apparaat intrekken, apparaat verwijderen, vertrouwen intrekken",
-    sign_out_all_other: "apparaat afmelden, andere apparaten uitloggen, overal afmelden",
-    create_alias: "nieuwe alias, alias toevoegen, alias aanmaken, gemaskeerd e-mailadres",
-    settings_search_custom_domain: "eigen domein, domein toevoegen, domein instellen",
-    domain_purchase_banner_cta: "domein kopen, domein registreren, domein zoeken, nieuw domein",
-    verify_all_records: "domeinverificatie, domein verifiëren, DNS instellen, records controleren",
+    obscure_subject_title:
+      "onderwerp verbergen, beschermde headers, versleuteld onderwerp, onderwerp versleutelen",
+    trusted_devices:
+      "vertrouwde apparaten, onthouden apparaten, apparatenlijst",
+    trusted_devices_revoke:
+      "apparaat intrekken, apparaat verwijderen, vertrouwen intrekken",
+    sign_out_all_other:
+      "apparaat afmelden, andere apparaten uitloggen, overal afmelden",
+    create_alias:
+      "nieuwe alias, alias toevoegen, alias aanmaken, gemaskeerd e-mailadres",
+    settings_search_custom_domain:
+      "eigen domein, domein toevoegen, domein instellen",
+    domain_purchase_banner_cta:
+      "domein kopen, domein registreren, domein zoeken, nieuw domein",
+    verify_all_records:
+      "domeinverificatie, domein verifiëren, DNS instellen, records controleren",
     settings_search_dns_records: "DNS-records, mx-record, DKIM, SPF, dmarc",
     common_delete_alias: "alias verwijderen, alias deactiveren, alias wissen",
     current_plan: "abonnement, huidig abonnement, pakket, niveau",
-    manage_plan: "abonnement upgraden, upgraden, abonnement wijzigen, pro, star, supernova",
+    manage_plan:
+      "abonnement upgraden, upgraden, abonnement wijzigen, pro, star, supernova",
     cancel_subscription: "opzeggen, abonnement opzeggen, downgraden",
-    settings_search_payment_method: "betaalmethode, creditcard, kaart toevoegen, kaart bijwerken",
-    billing_history: "facturen, bonnen, eerdere betalingen, factuurgeschiedenis",
-    settings_search_storage_add_on: "opslag kopen, extra opslag, meer ruimte, opslaguitbreiding",
-    your_referral_link: "verwijzingscode, uitnodigingscode, code delen, verwijzingslink",
+    settings_search_payment_method:
+      "betaalmethode, creditcard, kaart toevoegen, kaart bijwerken",
+    billing_history:
+      "facturen, bonnen, eerdere betalingen, factuurgeschiedenis",
+    settings_search_storage_add_on:
+      "opslag kopen, extra opslag, meer ruimte, opslaguitbreiding",
+    your_referral_link:
+      "verwijzingscode, uitnodigingscode, code delen, verwijzingslink",
     copy_link: "vriend uitnodigen, doorverwijzen, delen, link kopiëren",
     gmail_import: "importeren uit gmail, google import, gmail overzetten",
-    outlook_import: "importeren uit outlook, microsoft import, outlook overzetten",
-    manual_import: "importeren via IMAP, IMAP import, pop3 import, IMAP overzetten, mbox, eml, proton, protonmail, handmatig importeren",
-    bridge_app_name: "Bridge downloaden, installatieprogramma, desktop Bridge, thunderbird, apple mail, mac mail",
-    bridge_cli_name: "cli, opdrachtregel, terminal, headless, ssh, server, aster-bridge",
-    smtp_tokens: "SMTP-instellingen, SMTP-server, SMTP-poort, uitgaande mail, IMAP-instellingen, IMAP-server, IMAP-poort, inkomende mail, pop3, jmap",
-    settings_search_connect_apple_mail: "apple mail instellen, mac mail, apple mail koppelen",
-    common_push_notifications: "pushmeldingen, meldingen inschakelen, meldingen uitschakelen",
-    desktop_notifications: "bureaubladmeldingen, browsermeldingen, systeemmeldingen",
-    ext_v2_notify_sources_title: "meldingsbronnen, externe accounts, gekoppelde accounts, accountmeldingen",
-    notification_sound: "meldingsgeluid, geluid nieuwe mail, audio, belgeluid, geluid afspelen, dempen",
-    iconic_sounds: "geluidseffecten, audio, belgeluid, verzendgeluid, verzenden ongedaan maken, aster geluiden",
-    badge_count_setting: "badge-teller, app-icoon badge, aantal ongelezen, ongelezen badge",
-    toast_position: "meldingspositie, pop-uppositie, rechtsboven, rechtsonder, linksboven, linksonder",
-    add_signature: "nieuwe handtekening, handtekening maken, handtekening toevoegen",
-    signature_mode: "handtekening bewerken, handtekeningmodus, html-handtekening, opgemaakte tekst, platte tekst handtekening, automatisch, handmatig",
+    outlook_import:
+      "importeren uit outlook, microsoft import, outlook overzetten",
+    manual_import:
+      "importeren via IMAP, IMAP import, pop3 import, IMAP overzetten, mbox, eml, proton, protonmail, handmatig importeren",
+    bridge_app_name:
+      "Bridge downloaden, installatieprogramma, desktop Bridge, thunderbird, apple mail, mac mail",
+    bridge_cli_name:
+      "cli, opdrachtregel, terminal, headless, ssh, server, aster-bridge",
+    smtp_tokens:
+      "SMTP-instellingen, SMTP-server, SMTP-poort, uitgaande mail, IMAP-instellingen, IMAP-server, IMAP-poort, inkomende mail, pop3, jmap",
+    settings_search_connect_apple_mail:
+      "apple mail instellen, mac mail, apple mail koppelen",
+    common_push_notifications:
+      "pushmeldingen, meldingen inschakelen, meldingen uitschakelen",
+    desktop_notifications:
+      "bureaubladmeldingen, browsermeldingen, systeemmeldingen",
+    ext_v2_notify_sources_title:
+      "meldingsbronnen, externe accounts, gekoppelde accounts, accountmeldingen",
+    notification_sound:
+      "meldingsgeluid, geluid nieuwe mail, audio, belgeluid, geluid afspelen, dempen",
+    iconic_sounds:
+      "geluidseffecten, audio, belgeluid, verzendgeluid, verzenden ongedaan maken, aster geluiden",
+    badge_count_setting:
+      "badge-teller, app-icoon badge, aantal ongelezen, ongelezen badge",
+    toast_position:
+      "meldingspositie, pop-uppositie, rechtsboven, rechtsonder, linksboven, linksonder",
+    add_signature:
+      "nieuwe handtekening, handtekening maken, handtekening toevoegen",
+    signature_mode:
+      "handtekening bewerken, handtekeningmodus, html-handtekening, opgemaakte tekst, platte tekst handtekening, automatisch, handmatig",
     create_template: "nieuwe sjabloon, sjabloon toevoegen, sjabloon maken",
-    email_templates_title: "sjablonen beheren, sjabloon bewerken, sjabloon verwijderen, e-mailsjablonen",
-    settings_search_reading_pane: "leesvenster, voorbeeldvenster, gesplitste weergave",
-    settings_view_mode: "instellingen pop-up, instellingen volledig scherm, instellingenvenster, instellingen openen",
-    feature_undo_send: "verzenden ongedaan maken, e-mail terughalen, terugroepen",
+    email_templates_title:
+      "sjablonen beheren, sjabloon bewerken, sjabloon verwijderen, e-mailsjablonen",
+    settings_search_reading_pane:
+      "leesvenster, voorbeeldvenster, gesplitste weergave",
+    settings_view_mode:
+      "instellingen pop-up, instellingen volledig scherm, instellingenvenster, instellingen openen",
+    feature_undo_send:
+      "verzenden ongedaan maken, e-mail terughalen, terugroepen",
     family_filters_action_mark_read: "markeren als gelezen, gelezen, ongelezen",
-    auto_advance: "automatisch doorgaan, volgende e-mail, volgende openen, automatisch openen",
+    auto_advance:
+      "automatisch doorgaan, volgende e-mail, volgende openen, automatisch openen",
     swipe_actions: "veegacties, veeggebaar, vegen",
-    alias_pref_unsubscribe_block_contact: "afzender blokkeren, blokkeerlijst, afzender verbannen",
-    settings_search_allowlist: "toestaanlijst, witte lijst, veilige afzenders, vertrouwde afzenders",
-    mail_rules_create_rule: "regel toevoegen, nieuw filter, filter maken, filter, filters, e-mailfilter, mail ordenen",
-    settings_search_auto_label: "automatisch label, e-mail labelen, label toevoegen",
+    alias_pref_unsubscribe_block_contact:
+      "afzender blokkeren, blokkeerlijst, afzender verbannen",
+    settings_search_allowlist:
+      "toestaanlijst, witte lijst, veilige afzenders, vertrouwde afzenders",
+    mail_rules_create_rule:
+      "regel toevoegen, nieuw filter, filter maken, filter, filters, e-mailfilter, mail ordenen",
+    settings_search_auto_label:
+      "automatisch label, e-mail labelen, label toevoegen",
     settings_search_auto_archive: "automatisch archiveren, auto archief",
     mail_move_to_folder: "verplaatsen naar map, map, ordenen",
-    smtp_token_generate: "SMTP-token, SMTP-wachtwoord, app-wachtwoord, token maken, SMTP-token intrekken, token verwijderen",
-    your_feedback: "feedback, bug melden, foutrapport, bug indienen, functieverzoek, functie voorstellen",
-    other_ways_to_reach: "hulp krijgen, supportticket, contact opnemen, klantenservice",
+    smtp_token_generate:
+      "SMTP-token, SMTP-wachtwoord, app-wachtwoord, token maken, SMTP-token intrekken, token verwijderen",
+    your_feedback:
+      "feedback, bug melden, foutrapport, bug indienen, functieverzoek, functie voorstellen",
+    other_ways_to_reach:
+      "hulp krijgen, supportticket, contact opnemen, klantenservice",
     developer_mode: "ontwikkelaarsmodus, dev-modus, debugmodus",
     network: "netwerk, verzoeklogboek, api-logboek, verbinding",
     updates_check_now: "controleren op updates, nu bijwerken, nieuwe versie",
@@ -13895,251 +14877,415 @@ export const nl = {
     family_invite_member: "gezinslid uitnodigen, lid toevoegen, lid uitnodigen",
     fam_org_tab_members: "gezinsleden beheren, gezinsleden, leden",
     fam_kids_tab: "kinderaccounts, kinderaccount, account voor kind, kinderen",
-    email_view_mode: "pop-up, gesplitste weergave, volledige pagina, e-mail openen, leesindeling",
-    close_popup_on_outside_click: "pop-up, buiten klikken, pop-up sluiten, wegklikken",
+    email_view_mode:
+      "pop-up, gesplitste weergave, volledige pagina, e-mail openen, leesindeling",
+    close_popup_on_outside_click:
+      "pop-up, buiten klikken, pop-up sluiten, wegklikken",
     open_popup_maximized: "pop-up, volledig scherm, maximaliseren",
-    compose_window_mode: "zwevende pop-up, opstellen volledig scherm, geminimaliseerd opstellen, opstelweergave",
+    compose_window_mode:
+      "zwevende pop-up, opstellen volledig scherm, geminimaliseerd opstellen, opstelweergave",
     reduce_transparency: "transparantie, vervaging, ondoorzichtig",
     underline_links: "links, onderstrepen, links onderstrepen",
     dyslexia_friendly_font: "dyslexie, opendyslexic, leesbaar lettertype",
     text_spacing: "letterafstand, regelhoogte, tekstafstand, witruimte",
     compact_mode: "compacte modus, dichtheid, afstand, meer inhoud",
-    common_enable_shortcuts: "sneltoetsen, toetsenbordsneltoetsen, toetscombinaties, toetsenbordnavigatie, schermlezer, toegankelijkheid",
-    common_keyboard_shortcuts: "lijst met sneltoetsen, sneltoetsenoverzicht, alle sneltoetsen bekijken",
-    low_network_mode_label: "netwerk, prestaties, trage verbinding, beperkte data, databesparing, platte tekst, bandbreedte, offline",
+    common_enable_shortcuts:
+      "sneltoetsen, toetsenbordsneltoetsen, toetscombinaties, toetsenbordnavigatie, schermlezer, toegankelijkheid",
+    common_keyboard_shortcuts:
+      "lijst met sneltoetsen, sneltoetsenoverzicht, alle sneltoetsen bekijken",
+    low_network_mode_label:
+      "netwerk, prestaties, trage verbinding, beperkte data, databesparing, platte tekst, bandbreedte, offline",
     primary_address_label: "e-mailadres, hoofdadres, primair adres",
-    change_address: "hernoemen, nieuw adres, e-mailadres wijzigen, adres wijzigen",
-    common_inactivity_window: "automatisch afmelden, sessie-time-out, inactiviteit",
-    common_reset_all_settings: "standaardwaarden, standaard herstellen, fabrieksinstellingen, instellingen resetten",
-    settings_search_quiet_hours: "niet storen, stille uren, stilte, planning, meldingen dempen",
+    change_address:
+      "hernoemen, nieuw adres, e-mailadres wijzigen, adres wijzigen",
+    common_inactivity_window:
+      "automatisch afmelden, sessie-time-out, inactiviteit",
+    common_reset_all_settings:
+      "standaardwaarden, standaard herstellen, fabrieksinstellingen, instellingen resetten",
+    settings_search_quiet_hours:
+      "niet storen, stille uren, stilte, planning, meldingen dempen",
     toast_duration: "meldingsduur, pop-upduur, hoe lang, weergaveduur",
-    notification_content: "privacy, afzender verbergen, onderwerp verbergen, voorbeeld van melding, vergrendelscherm, inhoud",
-    new_emails: "melding nieuwe mail, waarschuwing inkomende mail, nieuwe e-mails",
+    notification_content:
+      "privacy, afzender verbergen, onderwerp verbergen, voorbeeld van melding, vergrendelscherm, inhoud",
+    new_emails:
+      "melding nieuwe mail, waarschuwing inkomende mail, nieuwe e-mails",
     replies: "antwoorden, meldingen bij antwoorden, reacties",
-    send_test_notification: "testmelding, melding proberen, testmelding versturen",
-    muted_categories: "categorie dempen, categorie stil, aanbiedingen, nieuwsbrieven, sociaal, meldingen, aankopen, discussies, financiën, reizen, winkelen, promoties, updates",
-    translate_incoming: "vertaling, vertalen, taal, bergamot, inkomende mail vertalen",
+    send_test_notification:
+      "testmelding, melding proberen, testmelding versturen",
+    muted_categories:
+      "categorie dempen, categorie stil, aanbiedingen, nieuwsbrieven, sociaal, meldingen, aankopen, discussies, financiën, reizen, winkelen, promoties, updates",
+    translate_incoming:
+      "vertaling, vertalen, taal, bergamot, inkomende mail vertalen",
     translate_my_languages: "bekende talen, niet vertalen, talen die je leest",
-    translate_never_languages: "nooit vertalen, vertaling overslaan, taal uitsluiten",
-    translation_packs: "taalpakket, downloaden, opslag, offline, modellen verwijderen",
-    conversation_grouping: "conversatie, conversatieweergave, e-mails groeperen, groeperen per gesprek, gespreksweergave, threads",
+    translate_never_languages:
+      "nooit vertalen, vertaling overslaan, taal uitsluiten",
+    translation_packs:
+      "taalpakket, downloaden, opslag, offline, modellen verwijderen",
+    conversation_grouping:
+      "conversatie, conversatieweergave, e-mails groeperen, groeperen per gesprek, gespreksweergave, threads",
     conversation_order: "oudste eerst, nieuwste eerst, volgorde gesprek",
-    thread_count_position: "aantal berichten in gesprek, badgepositie, tellerpositie",
-    reading_pane_position: "leesvenster, rechts, onder, verborgen, positie leesvenster",
-    force_dark_mode_emails: "donkere e-mails, e-mail omkeren, donkere modus e-mail",
+    thread_count_position:
+      "aantal berichten in gesprek, badgepositie, tellerpositie",
+    reading_pane_position:
+      "leesvenster, rechts, onder, verborgen, positie leesvenster",
+    force_dark_mode_emails:
+      "donkere e-mails, e-mail omkeren, donkere modus e-mail",
     sidebar_width: "zijbalkbreedte, zijbalkgrootte, paneelbreedte",
-    minimize_sidebar: "zijbalk inklappen, zijbalk verbergen, zijbalk minimaliseren",
-    show_reply_buttons: "antwoordknop, doorstuurknop, antwoorden verbergen, minder rommel",
+    minimize_sidebar:
+      "zijbalk inklappen, zijbalk verbergen, zijbalk minimaliseren",
+    show_reply_buttons:
+      "antwoordknop, doorstuurknop, antwoorden verbergen, minder rommel",
     show_inbox_footer: "voettekst, opslagbalk, voettekst verbergen, onderbalk",
     show_side_panel: "contactenbalk, zijpaneel, zijpaneel uitschakelen",
-    sidebar_layout: "zijbalk herschikken, mappen verbergen, labels verbergen, aliassen verbergen, zijbalkitems verbergen, volgorde zijbalk, linkerpaneel",
-    default_reply: "allen beantwoorden, afzender beantwoorden, standaard antwoord",
-    auto_save_recipients_to_contacts: "contacten automatisch opslaan, recente ontvangers, adresboek, ontvangers opslaan",
+    sidebar_layout:
+      "zijbalk herschikken, mappen verbergen, labels verbergen, aliassen verbergen, zijbalkitems verbergen, volgorde zijbalk, linkerpaneel",
+    default_reply:
+      "allen beantwoorden, afzender beantwoorden, standaard antwoord",
+    auto_save_recipients_to_contacts:
+      "contacten automatisch opslaan, recente ontvangers, adresboek, ontvangers opslaan",
     reactions_enabled: "reacties, emoji-reacties, duim omhoog",
     emoji_skin_tone: "emoji, huidskleur, reacties, hand, kleur",
-    purge_locked_folder_on_delete: "map leegmaken, mail vernietigen, beveiligde map verwijderen, definitief verwijderen",
-    protected_folders: "mapwachtwoord, map vergrendelen, mapvergrendeling, ontgrendelen, beveiligde mappen",
-    folder_lock_mode: "vergrendelen bij verlaten, ontgrendeld voor sessie, vergrendelmodus",
-    cancellation_period: "vertraging verzenden ongedaan maken, annuleringstermijn, seconden, verzendvertraging, vertraagd verzenden, gepland verzenden",
+    purge_locked_folder_on_delete:
+      "map leegmaken, mail vernietigen, beveiligde map verwijderen, definitief verwijderen",
+    protected_folders:
+      "mapwachtwoord, map vergrendelen, mapvergrendeling, ontgrendelen, beveiligde mappen",
+    folder_lock_mode:
+      "vergrendelen bij verlaten, ontgrendeld voor sessie, vergrendelmodus",
+    cancellation_period:
+      "vertraging verzenden ongedaan maken, annuleringstermijn, seconden, verzendvertraging, vertraagd verzenden, gepland verzenden",
     confirm_delete: "bevestiging verwijderen, vragen voor verwijderen",
-    confirm_permanent_delete: "definitief verwijderen bevestigen, vragen voor definitief verwijderen",
+    confirm_permanent_delete:
+      "definitief verwijderen bevestigen, vragen voor definitief verwijderen",
     confirm_archive: "bevestiging archiveren, vragen voor archiveren",
     confirm_spam: "bevestiging spam, vragen voor spam markeren",
-    spam_filter_enabled: "spamfilter, ongewenste mail, junkfilter, spaminstellingen, spamgevoeligheid, laag gemiddeld hoog",
-    tracking_protection_enabled: "trackers blokkeren, privacybescherming, trackingbescherming",
-    block_spy_pixels: "trackingpixel, spionagepixel, 1x1 pixel, openingen volgen",
-    block_tracking_links: "utm, linktracking, parameters verwijderen, trackinglinks opschonen",
-    remote_image_loading: "externe afbeeldingen blokkeren, afbeeldingen laden, externe afbeeldingen, vragen voor laden",
-    block_remote_fonts_label: "externe lettertypen, weblettertypen, lettertypen blokkeren",
-    block_remote_css_label: "externe stijlbladen, externe stijlen, CSS blokkeren",
-    image_cache_label: "afbeeldingscache, opgeslagen afbeeldingen, afbeeldingen bewaren",
-    image_prefetch_label: "afbeeldingen vooraf laden, afbeeldingen laden bij ontvangst, open-tracking",
-    image_cache_clear_label: "opgeslagen afbeeldingen wissen, afbeeldingscache legen",
-    strip_exif_on_compose_label: "exif, metadata verwijderen, privacy afbeeldingen, afbeeldingsmetadata",
-    send_error_reports_label: "telemetrie, diagnose, crashrapporten, foutrapporten",
-    prefer_plain_text_label: "platte tekst versie, tekstalternatief, multipart, platte tekst",
-    html_rendering_mode_label: "alleen platte tekst, html uitschakelen, html blokkeren",
-    settings_search_app_lock: "pincodevergrendeling, app vergrendelen, pincode, appvergrendeling",
+    spam_filter_enabled:
+      "spamfilter, ongewenste mail, junkfilter, spaminstellingen, spamgevoeligheid, laag gemiddeld hoog",
+    tracking_protection_enabled:
+      "trackers blokkeren, privacybescherming, trackingbescherming",
+    block_spy_pixels:
+      "trackingpixel, spionagepixel, 1x1 pixel, openingen volgen",
+    block_tracking_links:
+      "utm, linktracking, parameters verwijderen, trackinglinks opschonen",
+    remote_image_loading:
+      "externe afbeeldingen blokkeren, afbeeldingen laden, externe afbeeldingen, vragen voor laden",
+    block_remote_fonts_label:
+      "externe lettertypen, weblettertypen, lettertypen blokkeren",
+    block_remote_css_label:
+      "externe stijlbladen, externe stijlen, CSS blokkeren",
+    image_cache_label:
+      "afbeeldingscache, opgeslagen afbeeldingen, afbeeldingen bewaren",
+    image_prefetch_label:
+      "afbeeldingen vooraf laden, afbeeldingen laden bij ontvangst, open-tracking",
+    image_cache_clear_label:
+      "opgeslagen afbeeldingen wissen, afbeeldingscache legen",
+    strip_exif_on_compose_label:
+      "exif, metadata verwijderen, privacy afbeeldingen, afbeeldingsmetadata",
+    send_error_reports_label:
+      "telemetrie, diagnose, crashrapporten, foutrapporten",
+    prefer_plain_text_label:
+      "platte tekst versie, tekstalternatief, multipart, platte tekst",
+    html_rendering_mode_label:
+      "alleen platte tekst, html uitschakelen, html blokkeren",
+    settings_search_app_lock:
+      "pincodevergrendeling, app vergrendelen, pincode, appvergrendeling",
     settings_search_duress_pin: "paniek-PIN, nep-PIN, dwang, noodcode",
-    plan_feat_vanguard: "Vanguard, geavanceerde bescherming, vergrendeling, lockdown-modus",
-    info_login_alerts_title: "melding nieuwe login, inlogmeldingen, aanmeldwaarschuwing",
-    external_link_warnings: "linkwaarschuwing, verdachte links, links bevestigen, externe links",
+    plan_feat_vanguard:
+      "Vanguard, geavanceerde bescherming, vergrendeling, lockdown-modus",
+    info_login_alerts_title:
+      "melding nieuwe login, inlogmeldingen, aanmeldwaarschuwing",
+    external_link_warnings:
+      "linkwaarschuwing, verdachte links, links bevestigen, externe links",
     unsubscribe_confirm: "afmelden, afmelden bevestigen, mailinglijsten",
-    settings_search_vacation_reply: "automatisch antwoord, afwezigheidsbericht, buiten kantoor, afwezig, autoreply, vakantie",
-    auto_forward_tab_label: "doorsturen, automatisch doorsturen, e-mail doorsturen, alle mail doorsturen, mail omleiden",
-    settings_search_external_accounts: "gekoppelde accounts, gmail synchroniseren, mail ophalen, andere mailbox",
-    export_title: "mail downloaden, back-up e-mails, mbox, eml, contacten exporteren, takeout, abonnementenbeheer, afmelden, nieuwsbrieven, mailinglijsten",
-    folder_retention_add: "map automatisch opschonen, bewaartermijn, automatisch verwijderen, map opschonen, oude e-mails verwijderen, e-mails laten verlopen, ouder dan",
-    inbox_categories: "tabbladen, categorietabbladen, inbox sorteren, primair, aanbiedingen, nieuwsbrieven, sociaal, meldingen, aankopen, discussies, financiën, reizen, winkelen, promoties",
-    learn_from_category_moves: "leren, geleerde afzenders, categorie onthouden, automatisch sorteren, afzendercategorie, vergeten, geleerde afzenders wissen, geleerde categorieën herstellen",
-    custom_categories_title: "categorie toevoegen, nieuwe categorie, eigen tabblad, eigen categorieën",
-    settings_search_ghost_aliases: "spookmodus, verlopende alias, tijdelijk e-mailadres, wegwerpadres, spookalias maken, anoniem adres, gemaskeerd e-mailadres, e-mailadres verbergen, anonieme e-mail",
-    ghost_aliases_compose_cta: "spookmodus opstellen, anoniem verzenden, spookbericht",
-    settings_search_directories: "mappen, directorysleutel, automatisch aliassen maken, wildcard-alias, catch-all directory",
-    catch_all_label: "catch-all e-mailadres, catch-all, wildcard, elk adres, verzameladres",
-    settings_search_credits: "tegoed, saldo, opwaarderen, verwijzingstegoed, transacties, tegoed gebruiken voor verlenging",
-    settings_search_build_info: "versie, release, buildnummer, omgeving, platform",
-    crypto_status: "kluis, vingerafdruk, sleutelleeftijd, WKD, sleutelserver, kdf, cryptografische status",
-    email_statistics: "totaal e-mails, gebruikte opslag, aantal ongelezen, statistieken",
+    settings_search_vacation_reply:
+      "automatisch antwoord, afwezigheidsbericht, buiten kantoor, afwezig, autoreply, vakantie",
+    auto_forward_tab_label:
+      "doorsturen, automatisch doorsturen, e-mail doorsturen, alle mail doorsturen, mail omleiden",
+    settings_search_external_accounts:
+      "gekoppelde accounts, gmail synchroniseren, mail ophalen, andere mailbox",
+    export_title:
+      "mail downloaden, back-up e-mails, mbox, eml, contacten exporteren, takeout, abonnementenbeheer, afmelden, nieuwsbrieven, mailinglijsten",
+    folder_retention_add:
+      "map automatisch opschonen, bewaartermijn, automatisch verwijderen, map opschonen, oude e-mails verwijderen, e-mails laten verlopen, ouder dan",
+    inbox_categories:
+      "tabbladen, categorietabbladen, inbox sorteren, primair, aanbiedingen, nieuwsbrieven, sociaal, meldingen, aankopen, discussies, financiën, reizen, winkelen, promoties",
+    learn_from_category_moves:
+      "leren, geleerde afzenders, categorie onthouden, automatisch sorteren, afzendercategorie, vergeten, geleerde afzenders wissen, geleerde categorieën herstellen",
+    custom_categories_title:
+      "categorie toevoegen, nieuwe categorie, eigen tabblad, eigen categorieën",
+    settings_search_ghost_aliases:
+      "spookmodus, verlopende alias, tijdelijk e-mailadres, wegwerpadres, spookalias maken, anoniem adres, gemaskeerd e-mailadres, e-mailadres verbergen, anonieme e-mail",
+    ghost_aliases_compose_cta:
+      "spookmodus opstellen, anoniem verzenden, spookbericht",
+    settings_search_directories:
+      "mappen, directorysleutel, automatisch aliassen maken, wildcard-alias, catch-all directory",
+    catch_all_label:
+      "catch-all e-mailadres, catch-all, wildcard, elk adres, verzameladres",
+    settings_search_credits:
+      "tegoed, saldo, opwaarderen, verwijzingstegoed, transacties, tegoed gebruiken voor verlenging",
+    settings_search_build_info:
+      "versie, release, buildnummer, omgeving, platform",
+    crypto_status:
+      "kluis, vingerafdruk, sleutelleeftijd, WKD, sleutelserver, kdf, cryptografische status",
+    email_statistics:
+      "totaal e-mails, gebruikte opslag, aantal ongelezen, statistieken",
     service_worker: "sw, cache, pwa, offline, service worker",
     vision: "zicht, zichtbaarheid, contrast, gezichtsvermogen, slechtziend",
     reading: "lezen, leesbaarheid, tekst, leescomfort",
     motion_layout: "animatie, beweging, indeling, dichtheid",
     low_network_mode_section_title: "snelheid, traag, snel, prestaties, data",
-    display_name: "naam, volledige naam, je naam, afzendernaam, profiel, weergavenaam",
+    display_name:
+      "naam, volledige naam, je naam, afzendernaam, profiel, weergavenaam",
     badges_show_on_profile: "badge, profiel, insigne, tonen op profiel",
     badges_show_in_signature: "badge, handtekening, insigne",
     badges_active_badge: "badge, insigne, onderscheiding, badge kiezen",
-    common_recovery_email: "herstel e-mail, back-up e-mail, reset e-mail, wachtwoord vergeten",
-    recovery_email_reminder: "herinnering herstel-e-mail, herstelherinnering, herinnering verbergen, niet meer tonen",
-    auth_display_name_optional: "naam, volledige naam, je naam, afzendernaam, profiel",
+    common_recovery_email:
+      "herstel e-mail, back-up e-mail, reset e-mail, wachtwoord vergeten",
+    recovery_email_reminder:
+      "herinnering herstel-e-mail, herstelherinnering, herinnering verbergen, niet meer tonen",
+    auth_display_name_optional:
+      "naam, volledige naam, je naam, afzendernaam, profiel",
     auth_profile_color: "avatarkleur, profielkleur, kleur initialen",
     alias_delivery_folder: "bezorgen in, map, bestemming, aliasmail routeren",
     alias_delivery_label: "label, tag, aliaslabel",
-    alias_apply_existing: "bestaande mail, oude mail sorteren, toepassen op oude berichten",
+    alias_apply_existing:
+      "bestaande mail, oude mail sorteren, toepassen op oude berichten",
     alias_note_label: "notitie, memo, opmerking, beschrijving",
     common_websites: "websites, sites, aanmeldingen, gebruikte domeinen",
     alias_sent_mail_label: "verzonden mail, verzonden vanaf alias, uitgaand",
     alias_rules_title: "aliasregels, filters, aliasfilter, regels",
-    alias_sender_pin_mode_label: "afzender vastzetten, afzender koppelen, toegestane afzenders, afzender vergrendelen, modus",
-    alias_pref_section: "aliasvoorkeuren, aliasstandaarden, aliasopties, voorkeuren",
-    alias_pref_default_domain: "aliasdomein, standaarddomein, domein nieuwe alias",
-    alias_pref_sender_format: "afzenderformaat, van-naam, doorgestuurde afzender, weergaveformaat",
-    alias_pref_readable_reverse: "omgekeerde alias, antwoordalias, afzenderadres",
-    alias_pref_unsubscribe_action: "afmelden, afmeldknop, nieuwsbrief, uitschrijven",
-    alias_pref_disabled_response: "bounce, weigeren, geblokkeerde mail, uitgeschakelde alias, terugsturen",
-    alias_pref_delete_action: "alias verwijderen, alias wissen, alias prullenbak",
-    sending_blocks_title: "alias verzenden, verzenden vanaf alias, verzenden uitschakelen, verzenden blokkeren, alleen ontvangen",
-    email_aliases: "alias, aliassen, alternatief adres, gemaskeerd e-mailadres, doorstuuradres",
-    alias_directories_title: "directory, automatisch aanmaken, wildcard, catch-all alias, mappen",
-    allowlist_title: "toestaanlijst, witte lijst, veilige afzenders, vertrouwde afzenders, nooit spam",
-    interface_zoom: "zoomen, schaal, interfacegrootte, interfaceschaal, groter, kleiner",
-    theme: "donkere modus, lichte modus, nachtmodus, kleurenschema, uiterlijk, thema",
-    language_format_title: "taal, landinstelling, regio, datumnotatie, tijdnotatie",
+    alias_sender_pin_mode_label:
+      "afzender vastzetten, afzender koppelen, toegestane afzenders, afzender vergrendelen, modus",
+    alias_pref_section:
+      "aliasvoorkeuren, aliasstandaarden, aliasopties, voorkeuren",
+    alias_pref_default_domain:
+      "aliasdomein, standaarddomein, domein nieuwe alias",
+    alias_pref_sender_format:
+      "afzenderformaat, van-naam, doorgestuurde afzender, weergaveformaat",
+    alias_pref_readable_reverse:
+      "omgekeerde alias, antwoordalias, afzenderadres",
+    alias_pref_unsubscribe_action:
+      "afmelden, afmeldknop, nieuwsbrief, uitschrijven",
+    alias_pref_disabled_response:
+      "bounce, weigeren, geblokkeerde mail, uitgeschakelde alias, terugsturen",
+    alias_pref_delete_action:
+      "alias verwijderen, alias wissen, alias prullenbak",
+    sending_blocks_title:
+      "alias verzenden, verzenden vanaf alias, verzenden uitschakelen, verzenden blokkeren, alleen ontvangen",
+    email_aliases:
+      "alias, aliassen, alternatief adres, gemaskeerd e-mailadres, doorstuuradres",
+    alias_directories_title:
+      "directory, automatisch aanmaken, wildcard, catch-all alias, mappen",
+    allowlist_title:
+      "toestaanlijst, witte lijst, veilige afzenders, vertrouwde afzenders, nooit spam",
+    interface_zoom:
+      "zoomen, schaal, interfacegrootte, interfaceschaal, groter, kleiner",
+    theme:
+      "donkere modus, lichte modus, nachtmodus, kleurenschema, uiterlijk, thema",
+    language_format_title:
+      "taal, landinstelling, regio, datumnotatie, tijdnotatie",
     language: "taal, landinstelling, vertaling, interfacetaal, regio",
-    week_starts_on: "begin van de week, maandag, zondag, zaterdag, eerste dag, kalender",
-    auto_forward_title: "doorsturen, e-mail doorsturen, mail omleiden, automatisch doorsturen",
+    week_starts_on:
+      "begin van de week, maandag, zondag, zaterdag, eerste dag, kalender",
+    auto_forward_title:
+      "doorsturen, e-mail doorsturen, mail omleiden, automatisch doorsturen",
     reading_and_conversations: "lezen, gesprekken, conversaties, inboxweergave",
-    calendar_invitations: "agenda, kalender, uitnodiging, vergadering, afspraak, automatisch toevoegen",
-    mark_as_read: "leesstatus, ongelezen, markeren als gelezen, leesbevestiging, vertraging",
-    emails_per_page: "paginagrootte, per pagina, paginering, resultaten, lijstlengte",
-    continuous_scrolling: "oneindig scrollen, doorlopend scrollen, doorlopende lijst, pagina's, paginering, meer laden",
+    calendar_invitations:
+      "agenda, kalender, uitnodiging, vergadering, afspraak, automatisch toevoegen",
+    mark_as_read:
+      "leesstatus, ongelezen, markeren als gelezen, leesbevestiging, vertraging",
+    emails_per_page:
+      "paginagrootte, per pagina, paginering, resultaten, lijstlengte",
+    continuous_scrolling:
+      "oneindig scrollen, doorlopend scrollen, doorlopende lijst, pagina's, paginering, meer laden",
     relative_dates: "relatief, vandaag, gisteren, tijdstempel, datum, tijd",
     show_alias_indicators: "alias, indicator, badge, bezorgd aan",
-    sender_pictures: "avatar, afbeelding, foto, initialen, afzenderafbeelding, profiel",
-    sender_logos: "bedrijf, logo, logo's, favicon, merk, merkicoon, bedrijfsicoon",
+    sender_pictures:
+      "avatar, afbeelding, foto, initialen, afzenderafbeelding, profiel",
+    sender_logos:
+      "bedrijf, logo, logo's, favicon, merk, merkicoon, bedrijfsicoon",
     translation: "vertalen, vertaling, taal, buitenlands",
     navigation_panel: "zijbalk, navigatie, linkerpaneel, mappen",
     composing_and_replies: "opstellen, schrijven, beantwoorden, antwoorden",
-    compose_from_selected_alias: "alias, van, afzender, opstellen, nieuw bericht",
-    undo_send: "verzenden ongedaan maken, e-mail terughalen, vertraagd verzenden, verzenden annuleren",
-    enable_undo_send: "verzenden ongedaan maken, e-mail terughalen, vertraagd verzenden, verzenden annuleren",
-    sent_mail: "verzonden, kopieën van verzonden e-mail, verzonden e-mail bewaren",
-    save_sent_copies: "verzonden, kopieën van verzonden e-mail, verzonden e-mail bewaren",
-    confirmations: "bevestigen, eerst vragen, prompt, weet je het zeker, bevestigingen",
+    compose_from_selected_alias:
+      "alias, van, afzender, opstellen, nieuw bericht",
+    undo_send:
+      "verzenden ongedaan maken, e-mail terughalen, vertraagd verzenden, verzenden annuleren",
+    enable_undo_send:
+      "verzenden ongedaan maken, e-mail terughalen, vertraagd verzenden, verzenden annuleren",
+    sent_mail:
+      "verzonden, kopieën van verzonden e-mail, verzonden e-mail bewaren",
+    save_sent_copies:
+      "verzonden, kopieën van verzonden e-mail, verzonden e-mail bewaren",
+    confirmations:
+      "bevestigen, eerst vragen, prompt, weet je het zeker, bevestigingen",
     spam_filtering_title: "spam, ongewenste mail, filter, spamfilter",
-    spam_sensitivity: "spamniveau, spamgevoeligheid, agressief, laag, gemiddeld, hoog",
-    auto_delete_spam_after: "spam verwijderen, spam legen, ongewenste mail opschonen, spam bewaartermijn",
+    spam_sensitivity:
+      "spamniveau, spamgevoeligheid, agressief, laag, gemiddeld, hoog",
+    auto_delete_spam_after:
+      "spam verwijderen, spam legen, ongewenste mail opschonen, spam bewaartermijn",
     mail_trash: "prullenbak, verwijderde items, vuilnisbak",
-    auto_delete_trash_after: "prullenbak legen, prullenbak verwijderen, prullenbak opschonen, bewaartermijn prullenbak",
+    auto_delete_trash_after:
+      "prullenbak legen, prullenbak verwijderen, prullenbak opschonen, bewaartermijn prullenbak",
     advanced: "geavanceerd, desktop-app, opstarten",
-    default_email_app: "mailto, standaard mail-app, standaardclient, standaard e-mailprogramma",
-    launch_at_login: "opstarten, automatisch starten, starten bij opstarten, openen bij aanmelden",
-    start_minimized: "geminimaliseerd, achtergrond, verborgen bij start, systeemvak",
-    close_to_tray: "systeemvak, achtergrond, actief blijven, sluiten, op de achtergrond draaien",
+    default_email_app:
+      "mailto, standaard mail-app, standaardclient, standaard e-mailprogramma",
+    launch_at_login:
+      "opstarten, automatisch starten, starten bij opstarten, openen bij aanmelden",
+    start_minimized:
+      "geminimaliseerd, achtergrond, verborgen bij start, systeemvak",
+    close_to_tray:
+      "systeemvak, achtergrond, actief blijven, sluiten, op de achtergrond draaien",
     hide_dock_on_close: "dock, menubalk, app-wisselaar, app verbergen",
     download_location: "download, downloads, map, opslaglocatie, opslaan in, downloadpad, bijlagen",
     sidebar_mail_items: "zijbalk, mailboxen, mappen, mappen tonen, mappen verbergen",
     sidebar_show_all_folders: "mappen, alle mappen tonen, meer mappen, mappen uitvouwen, zijbalk",
     sidebar_spam_unread_count: "spam, ongewenst, ongelezen, aantal, teller, zijbalk",
+    sidebar_label_unread_count:
+      "labels, tags, ongelezen, aantal, teller, zijbalk",
     quick_preview_text: "voorbeeld, fragment, berichtvoorbeeld, voorbeeldregels",
     signature: "handtekening, afsluiting, voettekst",
     haptic_feedback_title: "haptiek, trilling, trillen, haptische feedback",
     haptic_feedback_label: "haptiek, trilling, trillen",
-    customize_toolbar: "werkbalk, acties, knoppen, snelle acties, werkbalk aanpassen",
-    academic_discount_title: "student, journalist, onderwijs, academisch, korting, school",
-    change_plan: "upgraden, downgraden, abonnement wijzigen, abonnement wisselen, abonnement",
-    billing_payment_method: "creditcard, kaart, betaling, kaart bijwerken, paypal, betaalmethode",
+    customize_toolbar:
+      "werkbalk, acties, knoppen, snelle acties, werkbalk aanpassen",
+    academic_discount_title:
+      "student, journalist, onderwijs, academisch, korting, school",
+    change_plan:
+      "upgraden, downgraden, abonnement wijzigen, abonnement wisselen, abonnement",
+    billing_payment_method:
+      "creditcard, kaart, betaling, kaart bijwerken, paypal, betaalmethode",
     switch_to_yearly: "jaarlijks, per jaar, factuurperiode, geld besparen",
-    switch_to_monthly: "maandelijks, per maand, factuurperiode, maandelijkse betaling",
-    cancel_plan: "opzeggen, abonnement opzeggen, downgraden, stoppen met betalen",
+    switch_to_monthly:
+      "maandelijks, per maand, factuurperiode, maandelijkse betaling",
+    cancel_plan:
+      "opzeggen, abonnement opzeggen, downgraden, stoppen met betalen",
     use_credits_for_renewals: "tegoed, verlengen, verlenging, saldo",
-    recent_transactions: "transacties, geschiedenis, tegoedgeschiedenis, betalingen",
+    recent_transactions:
+      "transacties, geschiedenis, tegoedgeschiedenis, betalingen",
     credits: "saldo, opwaarderen, tegoed, krediet",
-    billing_renewals_heading: "verlenging, verlengen, automatisch verlengen, volgende betaling",
+    billing_renewals_heading:
+      "verlenging, verlengen, automatisch verlengen, volgende betaling",
     billing_plan_heading: "abonnement, huidig abonnement, pakket, niveau",
-    fam_org_manage_billing: "gezinsfacturering, gezinsbetaling, gezinsabonnement, facturering beheren",
-    family_leave: "gezin verlaten, uit gezin stappen, mij verwijderen, gezinsabonnement verlaten",
+    fam_org_manage_billing:
+      "gezinsfacturering, gezinsbetaling, gezinsabonnement, facturering beheren",
+    family_leave:
+      "gezin verlaten, uit gezin stappen, mij verwijderen, gezinsabonnement verlaten",
     fam_org_add_member: "lid toevoegen, uitnodigen, gezinslid, plaats",
     family_members: "leden, gezinsleden, personen, plaatsen",
     fam_org_filters_new: "gezinsfilter, organisatiefilter, nieuw filter",
-    fam_org_sec_require_2fa: "2FA verplichten, tweestapsverificatie afdwingen, gezinsbeveiliging",
-    fam_org_sec_grace: "respijtperiode, nieuwe leden, insteltijd, overgangsperiode",
-    fam_org_sec_max_sessions: "sessielimiet, maximaal aantal sessies, apparaten per lid",
-    fam_org_sec_auto_signout: "automatisch afmelden, sessie-time-out, inactiviteit",
-    referral_program: "verwijzing, doorverwijzen, vrienden uitnodigen, code delen, verwijzingsprogramma",
+    fam_org_sec_require_2fa:
+      "2FA verplichten, tweestapsverificatie afdwingen, gezinsbeveiliging",
+    fam_org_sec_grace:
+      "respijtperiode, nieuwe leden, insteltijd, overgangsperiode",
+    fam_org_sec_max_sessions:
+      "sessielimiet, maximaal aantal sessies, apparaten per lid",
+    fam_org_sec_auto_signout:
+      "automatisch afmelden, sessie-time-out, inactiviteit",
+    referral_program:
+      "verwijzing, doorverwijzen, vrienden uitnodigen, code delen, verwijzingsprogramma",
     add_storage: "opslag kopen, extra opslag, meer ruimte, opslaguitbreiding",
     storage: "opslag, ruimte, quotum, schijf, gebruik",
     available_plans: "abonnementen, prijzen, upgraden, niveaus",
-    compare_plans: "abonnementen vergelijken, prijzen, functies per abonnement, upgraden",
-    common_contact_support: "support, hulp, contact, vraag over facturering, klantenservice",
-    blocked_senders_title: "blokkeren, blokkeerlijst, zwarte lijst, afzender verbannen, geblokkeerde adressen",
-    bridge_installations: "Bridge-apparaten, installaties, gekoppeld, Bridge intrekken",
-    bridge_support_title: "hulp bij Bridge, hulp bij instellen, problemen oplossen",
+    compare_plans:
+      "abonnementen vergelijken, prijzen, functies per abonnement, upgraden",
+    common_contact_support:
+      "support, hulp, contact, vraag over facturering, klantenservice",
+    blocked_senders_title:
+      "blokkeren, blokkeerlijst, zwarte lijst, afzender verbannen, geblokkeerde adressen",
+    bridge_installations:
+      "Bridge-apparaten, installaties, gekoppeld, Bridge intrekken",
+    bridge_support_title:
+      "hulp bij Bridge, hulp bij instellen, problemen oplossen",
     categories_title: "categorieën, tabbladen, inbox-tabbladen, sorteren",
     default_sender_group: "verzenden, van-adres, afzender",
     compose_defaults_title: "opmaak, standaardopmaak, opstelstijl",
-    plain_text_compose_label: "platte tekst, opgemaakte tekst, html, opmaak, opstellen",
-    compose_default_font_size: "lettergrootte, tekstgrootte, opstellen, standaardlettertype",
-    compose_default_font_color: "letterkleur, tekstkleur, opstellen, standaardkleur",
-    compose_spellcheck: "spelling, spellingcontrole, rode onderstreping, typfouten",
+    plain_text_compose_label:
+      "platte tekst, opgemaakte tekst, html, opmaak, opstellen",
+    compose_default_font_size:
+      "lettergrootte, tekstgrootte, opstellen, standaardlettertype",
+    compose_default_font_color:
+      "letterkleur, tekstkleur, opstellen, standaardkleur",
+    compose_spellcheck:
+      "spelling, spellingcontrole, rode onderstreping, typfouten",
     reply_defaults_title: "beantwoorden, antwoorden, citeren",
-    reply_include_quoted: "citaat, geciteerde tekst, oorspronkelijk bericht, beantwoorden",
-    reply_prefix_subject: "re, onderwerpvoorvoegsel, antwoordonderwerp, Re: toevoegen",
-    default_sender_title: "standaardafzender, van-adres, verzenden als, alias, identiteit",
-    display_address_title: "weergaveadres, getoond adres, accountadres, eigen domein, alias",
+    reply_include_quoted:
+      "citaat, geciteerde tekst, oorspronkelijk bericht, beantwoorden",
+    reply_prefix_subject:
+      "re, onderwerpvoorvoegsel, antwoordonderwerp, Re: toevoegen",
+    default_sender_title:
+      "standaardafzender, van-adres, verzenden als, alias, identiteit",
+    display_address_title:
+      "weergaveadres, getoond adres, accountadres, eigen domein, alias",
     build_info: "versie, build, release, buildnummer",
     session_account: "sessie, account-id, debugsessie",
     performance: "prestaties, geheugen, snelheid, statistieken",
     actions: "ontwikkelaarsacties, cache wissen, resetten, debug",
     alias_tab_domains: "domeinen, eigen domein, aangepast domein",
-    domain_purchase_purchased_label: "gekochte domeinen, aangeschafte domeinen, geregistreerde domeinen",
-    encryption_behavior: "versleuteling, PGP, OpenPGP, e2ee, end-to-end versleuteling",
-    auto_discover_keys_title: "WKD, DANE, sleutelserver, sleutel opzoeken, sleutels ontvanger",
-    encrypt_by_default_title: "altijd versleutelen, PGP, automatisch versleutelen",
-    require_encryption_title: "versleuteling verplichten, onversleuteld blokkeren, PGP afdwingen",
-    show_encryption_indicators_title: "slotje, versleuteld badge, indicator, versleutelingsindicator",
-    publish_keys_wkd_title: "WKD, web key directory, sleutel publiceren, openbare sleutel",
-    alias_pgp_title: "alias, PGP, handtekening, ondertekenen, openbare sleutel, sleutel delen",
-    publish_to_keyservers_title: "sleutelserver, keys.openpgp.org, sleutel publiceren",
-    keyserver_addresses_title: "sleutelserver, adressen publiceren, adressen openbare sleutel",
+    domain_purchase_purchased_label:
+      "gekochte domeinen, aangeschafte domeinen, geregistreerde domeinen",
+    encryption_behavior:
+      "versleuteling, PGP, OpenPGP, e2ee, end-to-end versleuteling",
+    auto_discover_keys_title:
+      "WKD, DANE, sleutelserver, sleutel opzoeken, sleutels ontvanger",
+    encrypt_by_default_title:
+      "altijd versleutelen, PGP, automatisch versleutelen",
+    require_encryption_title:
+      "versleuteling verplichten, onversleuteld blokkeren, PGP afdwingen",
+    show_encryption_indicators_title:
+      "slotje, versleuteld badge, indicator, versleutelingsindicator",
+    publish_keys_wkd_title:
+      "WKD, web key directory, sleutel publiceren, openbare sleutel",
+    alias_pgp_title:
+      "alias, PGP, handtekening, ondertekenen, openbare sleutel, sleutel delen",
+    publish_to_keyservers_title:
+      "sleutelserver, keys.openpgp.org, sleutel publiceren",
+    keyserver_addresses_title:
+      "sleutelserver, adressen publiceren, adressen openbare sleutel",
     key_fingerprint: "vingerafdruk, verificatiecode, sleutel-id",
     external_key_algorithm: "algoritme, rsa, ecc, curve25519",
-    external_key_expiry: "verloopdatum, vervaldatum, verloopt, geldigheid sleutel",
-    external_key_title: "PGP, OpenPGP, gpg, sleutel importeren, eigen sleutel, externe sleutel, privésleutel",
+    external_key_expiry:
+      "verloopdatum, vervaldatum, verloopt, geldigheid sleutel",
+    external_key_title:
+      "PGP, OpenPGP, gpg, sleutel importeren, eigen sleutel, externe sleutel, privésleutel",
     external_key_your_key: "geïmporteerde sleutel, PGP-sleutel, eigen sleutel",
-    external_key_publish_label: "sleutel publiceren, externe afzenders, WKD, openbare sleutel",
-    external_key_stop_publishing: "publicatie intrekken, stoppen met publiceren, sleutel verbergen",
-    encryption_keys: "sleutels, versleutelingssleutels, PGP-sleutels, sleutelpaar",
+    external_key_publish_label:
+      "sleutel publiceren, externe afzenders, WKD, openbare sleutel",
+    external_key_stop_publishing:
+      "publicatie intrekken, stoppen met publiceren, sleutel verbergen",
+    encryption_keys:
+      "sleutels, versleutelingssleutels, PGP-sleutels, sleutelpaar",
     your_encryption_key: "PGP-sleutel, OpenPGP, openbare sleutel, vingerafdruk",
     current_key_status: "sleutelstatus, sleutelleeftijd, huidige sleutel",
-    export_step_scope_title: "exportbereik, wat exporteren, gegevens selecteren",
-    export_scope_settings_title: "instellingen exporteren, regels exporteren, back-up instellingen",
-    export_security_section_title: "verificatie, identiteit bevestigen, exportbeveiliging",
+    export_step_scope_title:
+      "exportbereik, wat exporteren, gegevens selecteren",
+    export_scope_settings_title:
+      "instellingen exporteren, regels exporteren, back-up instellingen",
+    export_security_section_title:
+      "verificatie, identiteit bevestigen, exportbeveiliging",
     export_security_password_row_title: "wachtwoord, 2FA, export verifiëren",
     support_email_label: "e-mailsupport, contact, hulp, supportadres",
-    support_help_label: "helpcentrum, veelgestelde vragen, handleidingen, documentatie, kennisbank",
-    support_status_label: "status, storing, uitval, servicestatus, beschikbaarheid",
-    support_security_label: "beveiligingsmelding, kwetsbaarheid, bug bounty, verantwoorde openbaarmaking",
-    folder_retention_title: "map automatisch opschonen, bewaartermijn, automatisch verwijderen, map opschonen, oude e-mails verwijderen",
-    mail_rules_templates_button: "regelsjablonen, vooraf ingestelde regels, voorbeelden, sjablonen",
-    ghost_aliases_title: "spookmodus, wegwerpadres, tijdelijk e-mailadres, wegwerp",
-    import_emails_title: "importeren, overzetten, mail verplaatsen, e-mail overdragen",
-    connected_accounts_title: "verbonden accounts, gekoppelde accounts, externe mailbox",
+    support_help_label:
+      "helpcentrum, veelgestelde vragen, handleidingen, documentatie, kennisbank",
+    support_status_label:
+      "status, storing, uitval, servicestatus, beschikbaarheid",
+    support_security_label:
+      "beveiligingsmelding, kwetsbaarheid, bug bounty, verantwoorde openbaarmaking",
+    folder_retention_title:
+      "map automatisch opschonen, bewaartermijn, automatisch verwijderen, map opschonen, oude e-mails verwijderen",
+    mail_rules_templates_button:
+      "regelsjablonen, vooraf ingestelde regels, voorbeelden, sjablonen",
+    ghost_aliases_title:
+      "spookmodus, wegwerpadres, tijdelijk e-mailadres, wegwerp",
+    import_emails_title:
+      "importeren, overzetten, mail verplaatsen, e-mail overdragen",
+    connected_accounts_title:
+      "verbonden accounts, gekoppelde accounts, externe mailbox",
     recent_imports: "importgeschiedenis, eerdere imports, importstatus",
     import_how_it_works: "hulp bij importeren, hoe importeren werkt",
-    regroup_conversations_title: "hergroeperen, gesprekken, threads, antwoorden groeperen",
-    regroup_conversations_label: "hergroeperen, gesprekken samenvoegen, geïmporteerde e-mail",
+    regroup_conversations_title:
+      "hergroeperen, gesprekken, threads, antwoorden groeperen",
+    regroup_conversations_label:
+      "hergroeperen, gesprekken samenvoegen, geïmporteerde e-mail",
     mail_rules_title: "filters, regels, mailregels, ordenen, automatisering",
     notifications: "meldingen, waarschuwingen, notificaties",
     desktop: "bureaubladmeldingen, browsermeldingen, systeemmeldingen",
@@ -14152,56 +15298,87 @@ export const nl = {
     channels: "kanalen, meldingskanalen, push, bureaublad",
     sound_new_notifications: "geluid, belgeluid, audio, meldingsgeluid",
     referral_your_discount: "korting, verwijzingskorting, besparing",
-    affiliate_program: "affiliate, partner, commissie, verdienen, partnerprogramma",
-    referral_claim_title: "uitnodigingscode, verwijzing claimen, code inwisselen",
-    send_referral_to_contacts: "contacten mailen, contacten uitnodigen, verwijzing delen",
+    affiliate_program:
+      "affiliate, partner, commissie, verdienen, partnerprogramma",
+    referral_claim_title:
+      "uitnodigingscode, verwijzing claimen, code inwisselen",
+    send_referral_to_contacts:
+      "contacten mailen, contacten uitnodigen, verwijzing delen",
     referral_how_it_works: "hoe verwijzingen werken, hulp bij verwijzingen",
     referral_rewards: "beloningen, bonus, gratis opslag, verdienen",
-    referral_history: "verwijzingsgeschiedenis, uitgenodigde vrienden, eerdere verwijzingen",
-    account_recovery_title: "herstel, account herstellen, wachtwoord vergeten, herstelmethoden",
+    referral_history:
+      "verwijzingsgeschiedenis, uitgenodigde vrienden, eerdere verwijzingen",
+    account_recovery_title:
+      "herstel, account herstellen, wachtwoord vergeten, herstelmethoden",
     recovery_codes_show: "codes tonen, herstelcodes, back-upcodes",
-    common_recover_data_title: "gegevens herstellen, vergrendelde gegevens, oude mail ontgrendelen",
-    app_lock_pin: "PIN, appvergrendeling, app vergrendelen, pincode, toegangscode",
+    common_recover_data_title:
+      "gegevens herstellen, vergrendelde gegevens, oude mail ontgrendelen",
+    app_lock_pin:
+      "PIN, appvergrendeling, app vergrendelen, pincode, toegangscode",
     basics_section_title: "basis, wachtwoord, accountbeveiliging",
     duress_pin: "paniek-PIN, nep-PIN, dwang, noodcode",
-    security_keys: "YubiKey, FIDO, webauthn, passkey, hardwaresleutel, beveiligingssleutel",
-    password: "wachtwoord, wachtwoord wijzigen, wachtwoord resetten, wachtwoordzin",
-    change_password: "wachtwoord, wachtwoord wijzigen, wachtwoord resetten, wachtwoordzin",
+    security_keys:
+      "YubiKey, FIDO, webauthn, passkey, hardwaresleutel, beveiligingssleutel",
+    password:
+      "wachtwoord, wachtwoord wijzigen, wachtwoord resetten, wachtwoordzin",
+    change_password:
+      "wachtwoord, wachtwoord wijzigen, wachtwoord resetten, wachtwoordzin",
     browsers_and_devices: "sessies, apparaten, browsers, aangemeld, afmelden",
-    trusted_2fa_title: "vertrouwde apparaten, apparaat onthouden, 2FA overslaan",
-    authenticator_app: "2FA, tweestapsverificatie, otp, totp, authenticator, mfa",
-    two_factor_auth: "2FA, tweestapsverificatie, tweefactorauthenticatie, otp, totp, authenticator, mfa",
-    login_alerts_sessions_title: "inlogmeldingen, sessies, aanmeldwaarschuwingen",
+    trusted_2fa_title:
+      "vertrouwde apparaten, apparaat onthouden, 2FA overslaan",
+    authenticator_app:
+      "2FA, tweestapsverificatie, otp, totp, authenticator, mfa",
+    two_factor_auth:
+      "2FA, tweestapsverificatie, tweefactorauthenticatie, otp, totp, authenticator, mfa",
+    login_alerts_sessions_title:
+      "inlogmeldingen, sessies, aanmeldwaarschuwingen",
     login_alerts: "inlogmeldingen, nieuwe aanmelding, aanmeldmelding",
     session_security: "sessiebeveiliging, sessie-time-out, sessies",
-    recent_sign_ins: "aanmeldgeschiedenis, inloggeschiedenis, recente aanmeldingen",
+    recent_sign_ins:
+      "aanmeldgeschiedenis, inloggeschiedenis, recente aanmeldingen",
     forward_secrecy: "forward secrecy, ratchet, sleutelrotatie, pfs",
     encryption: "versleuteling, encryptie, PGP, OpenPGP, sleutels, e2ee",
-    tracking_protection_title: "tracker, tracking, spionagepixel, privacy, trackingbescherming",
-    images_section_title: "afbeeldingen, externe afbeeldingen, plaatjes, afbeeldingen laden",
-    block_remote_images_label: "externe afbeeldingen, afbeeldingen laden, afbeeldingen blokkeren",
+    tracking_protection_title:
+      "tracker, tracking, spionagepixel, privacy, trackingbescherming",
+    images_section_title:
+      "afbeeldingen, externe afbeeldingen, plaatjes, afbeeldingen laden",
+    trusted_image_domains_label:
+      "vertrouwde domeinen, afbeeldingen altijd laden, toegestane domeinen, uitzonderingen voor afbeeldingen",
+    block_remote_images_label:
+      "externe afbeeldingen, afbeeldingen laden, afbeeldingen blokkeren",
     html_content_section_title: "html, opgemaakte inhoud, stijlen, lettertypen",
     error_reports_title: "crashrapporten, telemetrie, diagnose, foutrapporten",
-    vanguard_title: "Vanguard, vergrendeling, geavanceerde bescherming, lockdown",
-    email_signature_title: "handtekening, afsluiting, voettekst, e-mailhandtekening",
+    vanguard_title:
+      "Vanguard, vergrendeling, geavanceerde bescherming, lockdown",
+    email_signature_title:
+      "handtekening, afsluiting, voettekst, e-mailhandtekening",
     show_badges_in_signature: "badge, handtekeningbadge, insigne",
-    signature_placement: "handtekeningpositie, boven citaat, onder citaat, plaatsing",
-    show_signature_separator: "scheidingsteken, streepjes, handtekeningregel, scheidingslijn",
+    signature_placement:
+      "handtekeningpositie, boven citaat, onder citaat, plaatsing",
+    show_signature_separator:
+      "scheidingsteken, streepjes, handtekeningregel, scheidingslijn",
     show_aster_branding: "watermerk, branding, verzonden met Aster, voettekst",
     sound: "geluid, audio, belgeluid, volume",
     storage_breakdown_title: "opslaggebruik, wat neemt ruimte in, verdeling",
     storage_capacity_title: "capaciteit, quotum, opslaglimiet, ruimte",
-    desktop_bridge_upgrade_title: "Bridge, mailprogramma, IMAP, SMTP, desktopclient",
+    desktop_bridge_upgrade_title:
+      "Bridge, mailprogramma, IMAP, SMTP, desktopclient",
     desktop_bridge_title: "Bridge, mailprogramma, IMAP, SMTP, desktopclient",
     updates: "updates, nieuwe versie, app bijwerken",
-    updates_auto_label: "automatisch bijwerken, automatische updates, updates automatisch zoeken",
-    vacation_reply_title: "automatisch antwoord, afwezigheidsbericht, buiten kantoor, afwezig, autoreply, vakantie",
+    updates_auto_label:
+      "automatisch bijwerken, automatische updates, updates automatisch zoeken",
+    vacation_reply_title:
+      "automatisch antwoord, afwezigheidsbericht, buiten kantoor, afwezig, autoreply, vakantie",
     build: "versie, build, buildnummer, release",
     auth_privacy_policy: "privacybeleid, gegevensbeleid, juridisch",
-    auth_terms_of_service: "voorwaarden, servicevoorwaarden, gebruiksvoorwaarden, juridisch",
-    mail_view_keyboard_shortcuts: "sneltoetsen, toetsenbordsneltoetsen, toetscombinaties",
-    trusted_devices_revoke_all: "alles intrekken, apparaten verwijderen, alle vertrouwen intrekken",
-    screener_title: "afzenderfilter, nieuwe afzenders, onbekende afzenders, eerste e-mail",
+    auth_terms_of_service:
+      "voorwaarden, servicevoorwaarden, gebruiksvoorwaarden, juridisch",
+    mail_view_keyboard_shortcuts:
+      "sneltoetsen, toetsenbordsneltoetsen, toetscombinaties",
+    trusted_devices_revoke_all:
+      "alles intrekken, apparaten verwijderen, alle vertrouwen intrekken",
+    screener_title:
+      "afzenderfilter, nieuwe afzenders, onbekende afzenders, eerste e-mail",
     screener_hold: "e-mail vasthouden, quarantaine, afzenders goedkeuren",
     screener_scope: "aliassen, adressen, welke adressen",
     screener_undecided: "automatisch verwijderen, verlopen, opruimen",
@@ -14211,6 +15388,7 @@ export const nl = {
     screener_bypass_sent_to: "verzonden e-mail, uitgaand",
     screener_bypass_replies: "antwoord, gesprek, draad",
     screener_bypass_allowlist: "whitelist, veilige afzenders",
-    screener_decisions_title: "toelaten, geblokkeerde afzenders, beslissing wijzigen",
+    screener_decisions_title:
+      "toelaten, geblokkeerde afzenders, beslissing wijzigen",
   },
 };

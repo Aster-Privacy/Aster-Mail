@@ -31,20 +31,21 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
-  BarsArrowDownIcon,
-  FolderIcon,
-  LockClosedIcon,
-} from "@heroicons/react/24/outline";
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown_menu";
+import { sort_folder_tree_a_z } from "@/hooks/use_folders/sort";
+import { BarsArrowDownIcon } from "@heroicons/react/16/solid";
+import { FolderIcon, LockClosedIcon } from "@heroicons/react/24/solid";
 import {
   SidebarEmptyText,
-  SidebarFolderRowView,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
+  SidebarSectionToggle,
 } from "@aster/ui";
-import {
-  SidebarExpandRow,
-  SidebarSectionHeading,
-} from "@/components/layout/sidebar/sidebar_section_controls";
+import { SidebarExpandRow } from "@/components/layout/sidebar/sidebar_section_controls";
 
 import {
   build_folder_tree,
@@ -59,6 +60,7 @@ import {
   read_email_drag,
   run_scope_drop,
 } from "@/components/email/inbox/category_drag";
+import { SidebarFolderRow } from "@/components/layout/sidebar/sidebar_folder_row";
 import { NavSectionSkeleton } from "@/components/common/nav_section_skeleton";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { FolderContextMenu } from "@/components/folders/folder_context_menu";
@@ -83,7 +85,6 @@ import {
   set_expanded_folders,
   subscribe_expanded_folders,
 } from "@/services/expanded_folders_store";
-import { app_locale } from "@/utils/date_format";
 import { new_tab_handlers } from "@/components/layout/sidebar/new_tab_target";
 import { get_rail_section_action } from "@/components/layout/sidebar/rail_section_action";
 
@@ -217,13 +218,14 @@ export const SidebarFolders = memo(function SidebarFolders({
     [preferences.muted_folder_tokens],
   );
   const tree = useMemo(() => build_folder_tree(folders), [folders]);
+  const [sorting_folders, set_sorting_folders] = useState(false);
   const can_sort_a_to_z = useMemo(
     () => folders.length > 1 && !is_folder_tree_sorted_a_z(folders),
     [folders],
   );
   const handle_sort_a_to_z = sort_folders_a_z
     ? async () => {
-        if (await sort_folders_a_z()) {
+        if (!can_sort_a_to_z || (await sort_folders_a_z())) {
           show_toast(t("common.folders_sorted_a_to_z"), "success");
         } else {
           show_toast(t("common.something_went_wrong_try_again"), "error");
@@ -325,24 +327,71 @@ export const SidebarFolders = memo(function SidebarFolders({
   return (
     <>
       {!is_pinned && (
-        <SidebarSectionHeading
+        <SidebarSectionToggle
           data_onboarding="folders-section"
           is_collapsed={is_collapsed}
           label={t("common.folders")}
           on_toggle={on_toggle_section ?? (() => {})}
           right_slot={
             <>
-              {handle_sort_a_to_z && can_sort_a_to_z && (
-                <button
-                  aria-label={t("common.sort_a_to_z")}
-                  className="p-1 text-icon-muted"
-                  data-rail-tip={t("common.sort_a_to_z")}
-                  data-testid="folders-sort-a-to-z"
-                  type="button"
-                  onClick={() => void handle_sort_a_to_z()}
-                >
-                  <BarsArrowDownIcon aria-hidden="true" className="w-4 h-4" />
-                </button>
+              {handle_sort_a_to_z && folders.length > 1 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      aria-label={t("common.sort_a_to_z")}
+                      data-testid="folders-sort-menu"
+                      className="flex size-6 items-center justify-center rounded-md text-icon-muted hover:bg-[var(--bg-hover)]"
+                      disabled={sorting_folders}
+                      type="button"
+                    >
+                      <BarsArrowDownIcon
+                        aria-hidden="true"
+                        className="size-4"
+                      />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="min-w-32">
+                    <DropdownMenuItem
+                      data-testid="folders-sort-a-to-z"
+                      disabled={sorting_folders}
+                      onClick={async () => {
+                        set_sorting_folders(true);
+                        try {
+                          await handle_sort_a_to_z();
+                        } finally {
+                          set_sorting_folders(false);
+                        }
+                      }}
+                    >
+                      {t("mail.sort_a_to_z")}
+                    </DropdownMenuItem>
+                    {reorder_folders && (
+                      <DropdownMenuItem
+                        disabled={sorting_folders}
+                        onClick={async () => {
+                          set_sorting_folders(true);
+                          try {
+                            const saved = await reorder_folders(
+                              sort_folder_tree_a_z(folders, true),
+                            );
+                            show_toast(
+                              t(
+                                saved
+                                  ? "common.saved"
+                                  : "common.something_went_wrong_try_again",
+                              ),
+                              saved ? "success" : "error",
+                            );
+                          } finally {
+                            set_sorting_folders(false);
+                          }
+                        }}
+                      >
+                        {t("mail.sort_z_to_a")}
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
               {unlocked_folder_count > 0 && (
                 <button
@@ -502,7 +551,7 @@ export const SidebarFolders = memo(function SidebarFolders({
                       : `/folder/${encodeURIComponent(folder.folder_token)}`,
                   )}
                 >
-                  <SidebarFolderRowView
+                  <SidebarFolderRow
                     button_ref={(el: HTMLButtonElement | null) => {
                       folder_refs.current[folder.folder_token] = el;
                     }}
@@ -518,7 +567,6 @@ export const SidebarFolders = memo(function SidebarFolders({
                     is_expanded={is_expanded}
                     is_locked_closed={is_locked_closed}
                     label={folder.name}
-                    locale={app_locale()}
                     muted_label={
                       muted_folder_tokens.has(folder.folder_token)
                         ? t("common.notifications_muted")

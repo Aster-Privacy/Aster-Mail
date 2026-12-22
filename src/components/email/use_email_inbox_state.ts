@@ -488,6 +488,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
   const previous = held_list.value;
   const safe_to_hold =
     held_list.is_held &&
+    previous.row_count > 0 &&
     previous.account_id === user?.id &&
     !locked_folder &&
     !folder_not_found &&
@@ -1272,7 +1273,12 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     [],
   );
 
-  const is_split_view = !!split_email_id || !!split_scheduled_data;
+  const is_split_view =
+    !!split_email_id ||
+    !!split_scheduled_data ||
+    (preferences.keep_empty_reading_pane === true &&
+      preferences.email_view_mode === "split" &&
+      preferences.reading_pane_position !== "hidden");
   const is_wide_layout = use_min_width(WIDE_LAYOUT_MIN_WIDTH);
   const is_full_view_mode =
     preferences.email_view_mode === "fullpage" ||

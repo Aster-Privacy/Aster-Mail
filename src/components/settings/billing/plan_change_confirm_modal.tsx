@@ -83,8 +83,8 @@ export function PlanChangeConfirmModal({
       set_loading(true);
       set_preview(null);
       set_preview_failed(false);
-      preview_plan_change(plan_code, billing_interval, applied_promo_code).then(
-        (res) => {
+      preview_plan_change(plan_code, billing_interval, applied_promo_code)
+        .then((res) => {
           if (fetch_gen.current !== gen) return;
           if (res.data) {
             if (applied_promo_code && !res.data.promo_code_applied) {
@@ -102,12 +102,12 @@ export function PlanChangeConfirmModal({
             set_preview_failed(true);
           }
           set_loading(false);
-        },
-      ).catch(() => {
-        if (fetch_gen.current !== gen) return;
-        set_preview_failed(true);
-        set_loading(false);
-      });
+        })
+        .catch(() => {
+          if (fetch_gen.current !== gen) return;
+          set_preview_failed(true);
+          set_loading(false);
+        });
     } else {
       fetch_gen.current++;
       set_preview(null);
@@ -318,7 +318,7 @@ export function PlanChangeConfirmModal({
         </Button>
         <Button
           disabled={loading || is_confirming || !preview}
-          variant="primary"
+          variant="depth"
           onClick={() =>
             on_confirm(promo_applied ? shown_promo_code : undefined)
           }

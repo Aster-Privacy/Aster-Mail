@@ -34,6 +34,7 @@ export interface UseComposeEditorOptions {
   on_files_drop: (files: File[]) => void;
   get_recipient_name?: () => string;
   get_inline_image_budget?: () => number;
+  initial_plain_text_mode?: boolean;
 }
 
 export interface UseComposeEditorReturn {
@@ -56,11 +57,12 @@ export function use_compose_editor({
   on_files_drop,
   get_recipient_name,
   get_inline_image_budget,
+  initial_plain_text_mode,
 }: UseComposeEditorOptions): UseComposeEditorReturn {
   const { preferences } = use_preferences();
 
   const [is_plain_text_mode, set_is_plain_text_mode] = useState(
-    preferences.compose_mode === "plain_text",
+    initial_plain_text_mode ?? preferences.compose_mode === "plain_text",
   );
 
   const editor = use_editor({

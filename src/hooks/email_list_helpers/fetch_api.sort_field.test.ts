@@ -162,7 +162,6 @@ function fetch_page(
     offset,
     grouping,
     "newest_first",
-    undefined,
     options,
   );
 }

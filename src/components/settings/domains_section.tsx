@@ -19,6 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
+import { GlobeAltIcon as GlobeOutlineIcon } from "@heroicons/react/20/solid";
+import { HeadingUsage } from "@/components/settings/heading_usage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -26,7 +28,8 @@ import {
   GlobeAltIcon,
   ShoppingBagIcon,
   MagnifyingGlassIcon,
-} from "@heroicons/react/24/outline";
+  ChevronRightIcon,
+} from "@/components/icons/theme_icons";
 import {
   Button,
   Input,
@@ -34,19 +37,20 @@ import {
   IslandEmpty,
   IslandSection,
   IslandSections,
-  IslandStack,
   PillButton,
-  SettingNote,
+  Skeleton,
 } from "@aster/ui";
 
 import { show_toast } from "@/components/toast/simple_toast";
+import { show_plan_limit_upgrade } from "@/stores/upgrade_store";
+import { DomainsWordmark } from "@/components/settings/aliases/domain_purchase_flow/domains_wordmark";
 import { use_i18n } from "@/lib/i18n/context";
+import { cancel_domain_order, type DomainOrder } from "@/services/api/domains";
+import { FLOATING_ROW_CLASS } from "@/components/settings/aliases/domain_purchase_flow/shared";
 import {
-  cancel_domain_order,
-  list_domain_orders,
-  type DomainOrder,
-} from "@/services/api/domains";
-import { PageLoadingNotice } from "@/components/common/page_loading_notice";
+  fetch_domain_orders,
+  read_domain_orders_cache,
+} from "@/components/settings/aliases/domain_orders_cache";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { InfoPopover } from "@/components/ui/info_popover";
@@ -81,6 +85,13 @@ type purchase_route_state = {
   open_create_address?: boolean;
   open_domain_setup?: string;
 } & Record<string, unknown>;
+
+function is_listed_order(order: DomainOrder): boolean {
+  return (
+    order.order_type === "registration" &&
+    !["expired", "refunded", "failed"].includes(order.status)
+  );
+}
 
 export function DomainsSection({
   use_route = true,
@@ -180,8 +191,12 @@ export function DomainsSection({
     clear_purchase_url_param();
   };
   const [search_query, set_search_query] = useState("");
-  const [purchased_orders, set_purchased_orders] = useState<DomainOrder[]>([]);
-  const [purchased_loaded, set_purchased_loaded] = useState(false);
+  const [purchased_orders, set_purchased_orders] = useState<DomainOrder[]>(
+    () => read_domain_orders_cache()?.filter(is_listed_order) ?? [],
+  );
+  const [purchased_loaded, set_purchased_loaded] = useState(
+    () => read_domain_orders_cache() !== null,
+  );
   const [purchased_load_failed, set_purchased_load_failed] = useState(false);
   const [purchased_reload, set_purchased_reload] = useState(0);
   const [cancelling_order_id, set_cancelling_order_id] = useState<
@@ -195,22 +210,22 @@ export function DomainsSection({
       state: { domain_purchase_pushed: true },
     });
 
+  const order_by_domain_id = new Map(
+    purchased_orders
+      .filter((order) => order.custom_domain_id)
+      .map((order) => [order.custom_domain_id as string, order.id]),
+  );
+
   useEffect(() => {
     if (purchase_open) return;
     let cancelled = false;
 
-    list_domain_orders()
+    fetch_domain_orders()
       .then((r) => {
         if (cancelled) return;
         if (r.data) {
           set_purchased_load_failed(false);
-          set_purchased_orders(
-            r.data.orders.filter(
-              (o) =>
-                o.order_type === "registration" &&
-                !["expired", "refunded", "failed"].includes(o.status),
-            ),
-          );
+          set_purchased_orders(r.data.orders.filter(is_listed_order));
 
           return;
         }
@@ -330,20 +345,33 @@ export function DomainsSection({
     !hook.domains_loading &&
     hook.max_domains > 0 &&
     owned_domain_count >= hook.max_domains;
-  const [limit_notice_open, set_limit_notice_open] = useState(false);
-  const open_billing_settings = () =>
-    window.dispatchEvent(
-      new CustomEvent("navigate-settings", { detail: "billing" }),
-    );
   const request_add_domain = () => {
     if (hook.max_domains === 0) return;
     if (at_domain_limit) {
-      set_limit_notice_open(true);
+      show_plan_limit_upgrade({ resource: "domains" });
 
       return;
     }
     hook.handle_open_add_domain();
   };
+
+  const wants_add_domain =
+    use_route && new URLSearchParams(location.search).get("add") === "1";
+
+  useEffect(() => {
+    if (!wants_add_domain || hook.domains_loading) return;
+    const current = route_location_ref.current;
+    const params = new URLSearchParams(current.search);
+
+    params.delete("add");
+    const search = params.toString();
+
+    navigate(`${current.pathname}${search ? `?${search}` : ""}`, {
+      replace: true,
+      state: current.state,
+    });
+    request_add_domain();
+  }, [wants_add_domain, hook.domains_loading]);
 
   useEffect(() => {
     if (!use_route || !route_state?.open_create_address) return;
@@ -505,21 +533,23 @@ export function DomainsSection({
 
   return (
     <div className="space-y-4">
+      {!hook.domains_loading && hook.max_domains > 0 && (
+        <HeadingUsage
+          icon={<GlobeOutlineIcon className="size-3.5 text-txt-primary" />}
+          limit={hook.max_domains}
+          on_upgrade={() => show_plan_limit_upgrade({ resource: "domains" })}
+          tip={t("settings.domains_usage_tip", {
+            current: owned_domain_count,
+            max: hook.max_domains,
+          })}
+          used={owned_domain_count}
+        />
+      )}
       <IslandSections>
         <IslandSection
           bare
           description={t("settings.domains_page_description")}
           title={t("settings.alias_tab_domains")}
-          trailing={
-            !hook.domains_loading && hook.max_domains !== 0 ? (
-              <span className="text-sm text-txt-muted">
-                {t("settings.used_count", {
-                  current: owned_domain_count,
-                  max: hook.max_domains === -1 ? "∞" : hook.max_domains,
-                })}
-              </span>
-            ) : undefined
-          }
         >
           {!hook.domains_loading && hook.domains_load_failed ? (
             <IslandEmpty
@@ -579,27 +609,6 @@ export function DomainsSection({
                     </Button>
                   </div>
                 )}
-                {limit_notice_open && at_domain_limit && (
-                  <div data-testid="domain-limit-notice" role="status">
-                    <SettingNote>
-                      <span className="flex flex-wrap items-center justify-between gap-3">
-                        <span>
-                          {t("settings.domain_limit_all_used", {
-                            count: hook.max_domains,
-                          })}{" "}
-                          {t("settings.upgrade_plan_more_domains")}
-                        </span>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={open_billing_settings}
-                        >
-                          {t("common.upgrade_plan")}
-                        </Button>
-                      </span>
-                    </SettingNote>
-                  </div>
-                )}
                 {hook.domains.length + purchased_orders.length >= 5 && (
                   <div className="relative">
                     <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-txt-muted" />
@@ -620,17 +629,37 @@ export function DomainsSection({
                   title={t("settings.no_matching_domains")}
                 />
               ) : lists_loading ? (
-                <div className="min-h-52">
-                  <PageLoadingNotice test_id="island-empty-loading" />
-                </div>
+                <Island
+                  aria-busy="true"
+                  className="!border-0 !rounded-[20px]"
+                  data-testid="island-empty-loading"
+                >
+                  <div className="flex items-center gap-3 p-4">
+                    <Skeleton className="size-6 rounded-md" />
+                    <Skeleton className="size-5 rounded-md" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-40" />
+                      <Skeleton className="h-3 w-28" />
+                    </div>
+                    <Skeleton className="h-9 w-32 rounded-full" />
+                  </div>
+                </Island>
               ) : visible_domains.length === 0 && !normalized_query ? (
                 has_purchased ? null : (
-                  <IslandEmpty
-                    action={
-                      <div className="flex flex-col items-center gap-3">
+                  <div className="grid gap-2" data-testid="domains-empty">
+                    <Island className="free_plan_banner" padding="none">
+                      <div className="flex flex-col items-center px-5 pb-8 pt-9 text-center">
+                        <DomainsWordmark className="h-9" />
+                        <h3 className="mt-6 text-[20px] font-semibold leading-7 text-txt-primary">
+                          {t("settings.no_domains_yet")}
+                        </h3>
+                        <p className="mt-1.5 max-w-[440px] text-balance text-sm leading-5 text-txt-secondary">
+                          {t("settings.domain_purchase_hero_sub")}
+                        </p>
                         <form
-                          className="mx-auto flex w-[440px] max-w-[calc(100vw-6rem)] gap-2"
+                          className="relative mt-6 w-full max-w-[520px] text-start"
                           data-testid="domains-empty-search"
+                          dir="ltr"
                           role="search"
                           onSubmit={(event) => {
                             event.preventDefault();
@@ -639,52 +668,56 @@ export function DomainsSection({
                             open_purchase_flow(value || null);
                           }}
                         >
-                          <div className="min-w-0 flex-1">
-                            <Input
-                              aria-label={t(
-                                "settings.domain_purchase_search_placeholder",
-                              )}
-                              autoCapitalize="off"
-                              autoComplete="off"
-                              className="w-full"
-                              maxLength={253}
-                              placeholder={t(
-                                "settings.domain_purchase_search_placeholder",
-                              )}
-                              size="md"
-                              spellCheck={false}
-                              value={empty_query}
-                              onChange={(event) =>
-                                set_empty_query(event.target.value)
-                              }
-                            />
-                          </div>
+                          <MagnifyingGlassIcon
+                            aria-hidden="true"
+                            className="pointer-events-none absolute start-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-txt-muted"
+                          />
+                          <Input
+                            aria-label={t(
+                              "settings.domain_purchase_search_placeholder",
+                            )}
+                            autoCapitalize="off"
+                            autoComplete="off"
+                            className="ps-11 pe-[92px]"
+                            enterKeyHint="search"
+                            maxLength={253}
+                            placeholder={t(
+                              "settings.domain_purchase_search_placeholder",
+                            )}
+                            size="xl"
+                            spellCheck={false}
+                            type="text"
+                            value={empty_query}
+                            onChange={(event) =>
+                              set_empty_query(event.target.value)
+                            }
+                          />
                           <Button
-                            className="shrink-0"
+                            className="absolute end-1.5 top-1/2 -translate-y-1/2"
                             size="md"
                             type="submit"
-                            variant="depth"
+                            variant="primary"
                           >
                             {t("common.search")}
                           </Button>
                         </form>
-                        <Button
-                          className="shrink-0 whitespace-nowrap"
-                          size="md"
-                          variant="outline"
-                          onClick={request_add_domain}
-                        >
-                          <PlusIcon className="w-4 h-4" />
-                          {t("settings.add_domain_you_own")}
-                        </Button>
                       </div>
-                    }
-                    description={t("settings.domain_purchase_hero_sub")}
-                    title={t("settings.no_domains_yet")}
-                  />
+                    </Island>
+                    <button
+                      className={`flex w-full items-center gap-3 px-5 py-4 text-start text-sm font-medium text-txt-primary transition-colors hover:!bg-[var(--settings-hover)] ${FLOATING_ROW_CLASS} !rounded-[20px]`}
+                      type="button"
+                      onClick={request_add_domain}
+                    >
+                      <PlusIcon className="h-5 w-5 shrink-0 text-txt-secondary" />
+                      <span className="flex-1">
+                        {t("settings.add_domain_you_own")}
+                      </span>
+                      <ChevronRightIcon className="h-4 w-4 shrink-0 text-txt-muted rtl:-scale-x-100" />
+                    </button>
+                  </div>
                 )
               ) : visible_domains.length === 0 ? null : (
-                <IslandStack>
+                <div className="flex flex-col gap-0.5">
                   {visible_domains.map((domain) => (
                     <DomainCardV2
                       key={domain.id}
@@ -692,10 +725,19 @@ export function DomainsSection({
                       domain={domain}
                       on_delete={hook.handle_domain_delete}
                       on_domains_changed={hook.load_domains}
+                      on_manage={
+                        order_by_domain_id.has(domain.id)
+                          ? (tab) =>
+                              navigate(
+                                `/domains/manage/${encodeURIComponent(order_by_domain_id.get(domain.id) ?? "")}?tab=${tab}`,
+                                { state: { domain_purchase_pushed: true } },
+                              )
+                          : undefined
+                      }
                       on_setup={hook.handle_open_setup}
                     />
                   ))}
-                </IslandStack>
+                </div>
               )}
             </>
           )}
@@ -707,6 +749,7 @@ export function DomainsSection({
           (visible_orders.length > 0 || purchased_load_failed) && (
             <IslandSection
               bare
+              icon={<GlobeAltIcon className="size-5" />}
               title={t("settings.domain_purchase_purchased_label")}
               title_info={
                 <InfoPopover

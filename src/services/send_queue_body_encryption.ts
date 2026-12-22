@@ -86,9 +86,11 @@ import {
 import {
   PostQuantumUnavailableError,
   create_error,
+  post_quantum_shortfall_message,
   recipient_keys_unavailable_error,
   recipient_not_on_aster_error,
   type EncryptionResult,
+  type PostQuantumShortfall,
   type SendReadinessResult,
 } from "./send_queue_types";
 
@@ -218,19 +220,66 @@ export function check_send_readiness_internal(): SendReadinessResult {
   return { ready: true };
 }
 
-function post_quantum_error(recipients: string[]): PostQuantumUnavailableError {
+async function shortfall_reason(
+  recipient: string,
+  ratchet_sender: string | undefined,
+): Promise<"unsupported" | "unverified" | "downgraded"> {
+  try {
+    const username = await resolve_username_for_key_lookup(recipient);
+
+    if (!username) {
+      return await with_remembered_post_quantum(recipient, "unsupported");
+    }
+
+    if (!ratchet_sender) return "unverified";
+
+    const status = await recipient_post_quantum_status(
+      ratchet_sender,
+      recipient,
+      username,
+      undefined,
+      false,
+    );
+
+    return await with_remembered_post_quantum(
+      recipient,
+      status === "unsupported" || status === "downgraded"
+        ? status
+        : "unverified",
+    );
+  } catch {
+    return "unverified";
+  }
+}
+
+async function post_quantum_error(
+  recipients: string[],
+  ratchet_sender: string | undefined,
+): Promise<PostQuantumUnavailableError> {
+  const shortfall: PostQuantumShortfall = {
+    missing: recipients,
+    downgraded: [],
+    unverified: [],
+  };
+
+  for (const recipient of recipients) {
+    const reason = await shortfall_reason(recipient, ratchet_sender);
+
+    if (reason !== "unsupported") shortfall[reason].push(recipient);
+  }
+
   return new PostQuantumUnavailableError(
-    get_active_translations().errors.post_quantum_unavailable.replace(
-      "{{recipients}}",
-      recipients.join(", "),
-    ),
+    post_quantum_shortfall_message(shortfall),
     recipients,
+    shortfall.downgraded,
+    shortfall.unverified,
   );
 }
 
 export interface PostQuantumCoverage {
   missing: string[];
   downgraded: string[];
+  unverified: string[];
   untrusted: string[];
   unreadable: string[];
   identities?: Record<string, string>;
@@ -264,6 +313,7 @@ export async function check_post_quantum_status(
   const coverage: PostQuantumCoverage = {
     missing: [],
     downgraded: [],
+    unverified: [],
     untrusted: [],
     unreadable: [],
     identities: {},
@@ -318,6 +368,7 @@ export async function check_post_quantum_status(
       coverage.missing.push(recipient);
 
       if (status === "downgraded") coverage.downgraded.push(recipient);
+      if (status === "unverified") coverage.unverified.push(recipient);
     } catch (err) {
       if (err instanceof RecipientPinUnreadableError) {
         coverage.unreadable.push(recipient);
@@ -681,7 +732,9 @@ export async function encrypt_for_recipients(
         post_quantum_grant,
       );
 
-      if (refused.length > 0) throw post_quantum_error(refused);
+      if (refused.length > 0) {
+        throw await post_quantum_error(refused, ratchet_sender);
+      }
 
       const envelope = build_ratchet_envelope(
         sender_identity.identity_public,
@@ -752,7 +805,12 @@ async function seal_with_pgp(
       throw recipient_not_on_aster_error(unregistered);
     }
 
-    throw post_quantum_error(unconsented);
+    throw await post_quantum_error(
+      unconsented,
+      sender_email
+        ? await resolve_ratchet_sender(sender_email).catch(() => undefined)
+        : undefined,
+    );
   }
 
   const public_keys: string[] = [];

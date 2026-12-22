@@ -28,7 +28,7 @@ import {
   BuildingOffice2Icon,
   CheckCircleIcon,
   MoonIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import {
   end_of_day,

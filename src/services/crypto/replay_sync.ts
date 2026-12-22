@@ -30,6 +30,7 @@ export interface ReplaySync<T> {
   queue(batch: T): void;
   pending(): T | null;
   flush(): Promise<boolean>;
+  reset(): void;
 }
 
 interface PendingReplay<T> {
@@ -56,6 +57,7 @@ export function create_replay_sync<T>(
   let held: PendingReplay<T> | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let attempts = 0;
+  let epoch = 0;
 
   const schedule = (): void => {
     if (timer !== null) return;
@@ -97,15 +99,27 @@ export function create_replay_sync<T>(
     if (attempts < MAX_REPLAY_FLUSH_ATTEMPTS) schedule();
   };
 
+  const stop_timer = (): void => {
+    if (timer === null) return;
+
+    clearTimeout(timer);
+    timer = null;
+  };
+
+  const reset = (): void => {
+    stop_timer();
+    epoch += 1;
+    held = null;
+    attempts = 0;
+  };
+
   const flush = async (): Promise<boolean> => {
-    if (timer !== null) {
-      clearTimeout(timer);
-      timer = null;
-    }
+    stop_timer();
 
     if (!held) return true;
 
     const taken = held;
+    const started = epoch;
 
     held = null;
 
@@ -127,16 +141,17 @@ export function create_replay_sync<T>(
           : ("retry" as const);
       });
 
+      if (started !== epoch) return outcome === "written";
       if (outcome === "written") attempts = 0;
       if (outcome === "retry") requeue(taken);
 
       return outcome === "written";
     } catch {
-      requeue(taken);
+      if (started === epoch) requeue(taken);
 
       return false;
     }
   };
 
-  return { queue, pending: () => (held ? held.batch : null), flush };
+  return { queue, pending: () => (held ? held.batch : null), flush, reset };
 }

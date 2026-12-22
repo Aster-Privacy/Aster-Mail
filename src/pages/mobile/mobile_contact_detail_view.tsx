@@ -23,12 +23,13 @@ import type { DecryptedContact } from "@/types/contacts";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import { StarIcon as StarOutline } from "@/components/icons/theme_icons";
 import {
-  StarIcon as StarOutline,
+  StarIcon as StarSolid,
   EnvelopeIcon,
   ClipboardIcon,
-  ChevronLeftIcon,
   PhoneIcon,
+  MagnifyingGlassIcon,
   BuildingOfficeIcon,
   CakeIcon,
   GlobeAltIcon,
@@ -37,13 +38,12 @@ import {
   PencilSquareIcon,
   TrashIcon,
   LinkIcon,
-  MagnifyingGlassIcon,
   ArrowUpOnSquareIcon,
   ChatBubbleBottomCenterTextIcon,
   IdentificationIcon,
   UsersIcon,
-} from "@heroicons/react/24/outline";
-import { StarIcon as StarSolid } from "@heroicons/react/24/solid";
+} from "@heroicons/react/24/solid";
+import { ChevronLeftIcon } from "@heroicons/react/16/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
@@ -97,7 +97,7 @@ function DetailCardHeader({
   return (
     <div className="flex items-center gap-2 px-4 pb-1 pt-3">
       <span className="text-[var(--text-muted)]">{icon}</span>
-      <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+      <span className="text-[12px] font-semibold text-[var(--text-muted)]">
         {label}
       </span>
     </div>
@@ -305,6 +305,11 @@ export function ContactDetailView({
             <p className="text-[20px] font-bold text-[var(--text-primary)]">
               {display_name}
             </p>
+            {contact.pronouns && (
+              <p className="mt-0.5 break-words text-[14px] text-[var(--text-muted)]">
+                {contact.pronouns}
+              </p>
+            )}
             {contact.company && (
               <p className="mt-0.5 text-[14px] text-[var(--text-muted)]">
                 {contact.job_title
@@ -584,12 +589,7 @@ export function ContactDetailView({
           )}
 
           <button
-            className="flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-[14px] font-medium text-white active:opacity-70"
-            style={{
-              background: "linear-gradient(180deg, #ef4444 0%, #dc2626 100%)",
-              boxShadow:
-                "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-            }}
+            className="aster_btn_depth_destructive flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-[14px] font-medium text-white active:opacity-70"
             type="button"
             onClick={() => on_delete(contact)}
           >

@@ -22,7 +22,7 @@ import {
   ArrowDownTrayIcon,
   ClipboardDocumentIcon,
   InformationCircleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { Button } from "@/components/ui/button";
 import { trigger_download } from "@/utils/download_blob";

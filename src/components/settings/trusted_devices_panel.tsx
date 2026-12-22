@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { BridgeUpgradeCard } from "./bridge_section";
 import type { ApiResponse } from "@/services/api/client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -26,7 +27,7 @@ import {
   EnvelopeIcon,
   ShieldCheckIcon,
   TrashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import {
   Button,
   Island,
@@ -34,7 +35,6 @@ import {
   IslandRow,
   IslandSection,
   IslandSections,
-  UpgradeBtn,
 } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -190,9 +190,7 @@ export function TrustedDevicesPanel() {
       set_sessions(response.data.sessions);
       set_sessions_error(null);
     } else {
-      set_sessions_error(
-        response.error || t("settings.failed_load_sessions"),
-      );
+      set_sessions_error(response.error || t("settings.failed_load_sessions"));
     }
     set_sessions_loading(false);
   }, [t]);
@@ -333,16 +331,7 @@ export function TrustedDevicesPanel() {
   return (
     <IslandSections>
       {is_free_plan ? (
-        <IslandSection
-          description={t("settings.desktop_bridge_upgrade_description")}
-          icon={<EnvelopeIcon />}
-          padding="md"
-          title={t("settings.desktop_bridge_upgrade_title")}
-        >
-          <UpgradeBtn size="sm" onClick={open_billing_settings}>
-            {t("settings.desktop_bridge_upgrade_cta")}
-          </UpgradeBtn>
-        </IslandSection>
+        <BridgeUpgradeCard on_upgrade={open_billing_settings} />
       ) : (
         <IslandSection
           divided

@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { ALIAS_USAGE_HEADING_ID } from "@/components/settings/aliases/alias_usage_meter";
+import { HeadingUsageSlot } from "@/components/settings/heading_usage";
 import type { SettingsSearchHit } from "@/components/settings/use_settings_search";
 import type {
   NavGroup,
@@ -37,12 +39,12 @@ import {
 import { createPortal } from "react-dom";
 import {
   XMarkIcon,
-  ArrowLeftIcon,
   ArrowUturnLeftIcon,
   MagnifyingGlassIcon,
-  ChevronRightIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/20/solid";
+import { ArrowLeftIcon, ChevronRightIcon } from "@heroicons/react/16/solid";
 import { Button, Input } from "@aster/ui";
+import { DomainsAppCard } from "./domains_app_card";
 
 import { StorageSection } from "./settings_lazy_sections";
 import {
@@ -96,6 +98,7 @@ import { SecurityGroupSection } from "@/components/settings/security_group_secti
 import { BillingGroupSection } from "@/components/settings/billing_group_section";
 import { prefetch_billing_data } from "@/components/settings/billing_section";
 import { prefetch_family_data } from "@/components/settings/billing/family_section/family_cache";
+import { nav_icon } from "@/lib/nav_icon_pairs";
 import { use_auth } from "@/contexts/auth_context";
 import { NotificationsSection } from "@/components/settings/notifications_section";
 import { SoundSection } from "@/components/settings/sound_section";
@@ -105,22 +108,6 @@ import { RulesGroupSection } from "@/components/settings/rules_group_section";
 import { ImportGroupSection } from "@/components/settings/import_group_section";
 import { HelpGroupSection } from "@/components/settings/help_group_section";
 import { AliasesSection } from "@/components/settings/aliases_section";
-import { Navigate, useLocation } from "react-router-dom";
-
-function DomainsRedirect() {
-  const location = useLocation();
-  return (
-    <Navigate
-      replace
-      to={{
-        pathname: "/domains/manage",
-        search: location.search,
-        hash: location.hash,
-      }}
-      state={location.state}
-    />
-  );
-}
 import { ReferralTab } from "@/components/settings/referral_tab";
 import { BridgeSection } from "@/components/settings/bridge_section";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
@@ -129,6 +116,7 @@ import { SettingsCacheProvider } from "@/contexts/settings_cache_context";
 import { is_onion_host } from "@/lib/onion_host";
 import { is_desktop_runtime } from "@/services/updates/updater";
 import { is_composing } from "@/utils/ime";
+import { SearchField } from "@/components/ui/search_field";
 
 export type { SettingsSection } from "./settings_content_helpers";
 
@@ -198,7 +186,7 @@ function SettingsContentInner(props: SettingsContentProps) {
       case "aliases":
         return <AliasesSection />;
       case "domains":
-        return <DomainsRedirect />;
+        return <DomainsAppCard />;
       case "storage":
         return (
           <Suspense fallback={<SettingsSkeleton />}>
@@ -267,10 +255,12 @@ function SettingsContentInner(props: SettingsContentProps) {
 
   const render_nav_item = (item: NavItem) => {
     const is_selected = section === item.id;
+    const NavGlyph = nav_icon(item.icon, is_selected);
 
     return (
       <button
         key={item.id}
+        aria-current={is_selected ? "page" : undefined}
         ref={(el) => {
           nav_item_refs.current[item.id] = el;
         }}
@@ -278,7 +268,7 @@ function SettingsContentInner(props: SettingsContentProps) {
         style={{ color: settings_nav_item_color(is_selected) }}
         onClick={() => handle_desktop_nav_click(item.id)}
       >
-        <item.icon
+        <NavGlyph
           className={SETTINGS_NAV_ICON_CLASS}
           style={{ transform: "translateZ(0)" }}
         />
@@ -288,6 +278,8 @@ function SettingsContentInner(props: SettingsContentProps) {
   };
 
   const render_mobile_nav_item = (item: NavItem) => {
+    const RowGlyph = nav_icon(item.icon, true);
+
     return (
       <button
         key={item.id}
@@ -300,7 +292,7 @@ function SettingsContentInner(props: SettingsContentProps) {
           on_section_change(item.id);
         }}
       >
-        <item.icon className={SETTINGS_MOBILE_NAV_ICON_CLASS} />
+        <RowGlyph className={SETTINGS_MOBILE_NAV_ICON_CLASS} />
         <span>{item.label}</span>
       </button>
     );
@@ -317,7 +309,7 @@ function SettingsContentInner(props: SettingsContentProps) {
     <div key={group.id}>
       <div
         className={
-          "text-[11px] font-semibold uppercase tracking-wider px-4 py-3 text-txt-muted" +
+          "text-[12px] font-semibold px-4 py-3 text-txt-muted" +
           (index === 0 ? "" : " mt-2")
         }
       >
@@ -439,33 +431,16 @@ function SettingsContentInner(props: SettingsContentProps) {
       ? null
       : createPortal(
           <div ref={search_field_ref} className="relative w-full max-w-[620px]">
-            <MagnifyingGlassIcon
-              className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5"
-              style={{ color: "var(--icon-muted)" }}
-            />
-            <input
-              autoComplete="off"
-              className="aster_search_field w-full h-10 ps-11 pe-4 rounded-full border-0 text-sm text-txt-primary placeholder:text-[var(--text-secondary)] outline-none focus:outline-none focus:ring-0"
+            <SearchField
+              className="aster_search_field"
               placeholder={t("settings.search_placeholder")}
-              spellCheck={false}
-              type="search"
               value={search_query}
-              onChange={(e) => set_search_query(e.target.value)}
+              on_value_change={set_search_query}
               onClick={() => set_results_dismissed(false)}
               onKeyDown={handle_search_keydown}
             />
-            {search_query.length > 0 && (
-              <button
-                aria-label={t("common.clear")}
-                className="absolute end-3 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-surf-hover hover:text-txt-primary"
-                type="button"
-                onClick={() => set_search_query("")}
-              >
-                <XMarkIcon className="h-4 w-4" />
-              </button>
-            )}
             {is_searching && results_open && (
-              <div className="aster_search_field absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 w-full max-w-[620px] rounded-2xl z-50 p-1.5 shadow-lg">
+              <div className="bg-[var(--aster-floating-bg)] absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 w-full max-w-[620px] rounded-2xl z-50 p-1.5 shadow-lg">
                 <div className="max-h-80 overflow-y-auto">
                   {registry_results.length === 0 ? (
                     <div
@@ -487,7 +462,7 @@ function SettingsContentInner(props: SettingsContentProps) {
                       return (
                         <button
                           key={hit.entry.id}
-                          className={`w-full flex items-center gap-2.5 px-3 py-2 text-start rounded-lg transition-colors duration-100 cursor-pointer ${is_active ? "bg-surf-hover" : ""}`}
+                          className={`w-full flex items-center gap-2.5 px-3 py-2 text-start rounded-lg transition-colors duration-100 cursor-pointer ${is_active ? "bg-[var(--aster-floating-hover)]" : ""}`}
                           type="button"
                           onClick={() => open_search_result(hit)}
                           onMouseMove={() => set_active_result_index(idx)}
@@ -577,7 +552,7 @@ function SettingsContentInner(props: SettingsContentProps) {
             )}
           </div>
         </nav>
-        <div className="flex-shrink-0 px-3 pt-2 pb-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex-shrink-0 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <StorageMeter
             on_buy_more={
               is_onion_host()
@@ -748,6 +723,35 @@ function SettingsContentInner(props: SettingsContentProps) {
             )}
             <div
               key={section}
+              data-settings-page={section}
+              onMouseDownCapture={(event) => {
+                if (
+                  event.detail > 1 &&
+                  event.target instanceof Element &&
+                  event.target.closest(
+                    ".aster_island_row:has(.aster_switch), .aster_switch_labeled",
+                  ) &&
+                  !event.target.closest(
+                    "input:not([type=checkbox]), textarea, [contenteditable=true]",
+                  )
+                ) {
+                  event.preventDefault();
+                }
+              }}
+              onKeyDownCapture={(event) => {
+                if (
+                  (event.metaKey ||
+                    event.ctrlKey ||
+                    event.altKey ||
+                    (event.shiftKey && event.key.length === 1)) &&
+                  event.target instanceof Element &&
+                  event.target.closest(
+                    '.aster_select_trigger, [role="listbox"]',
+                  )
+                ) {
+                  event.stopPropagation();
+                }
+              }}
               className={
                 is_popup
                   ? "w-full py-4 md:py-6"
@@ -803,9 +807,26 @@ function SettingsContentInner(props: SettingsContentProps) {
                       {get_current_section_label()}
                     </span>
                   </nav>
-                  <h1 className={SETTINGS_PAGE_TITLE_CLASS}>
-                    {get_current_section_label()}
-                  </h1>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h1 className={SETTINGS_PAGE_TITLE_CLASS}>
+                      {get_current_section_label()}
+                    </h1>
+                    {section === "security" && (
+                      <span
+                        id="settings-security-score"
+                        className="flex shrink-0 items-center self-center"
+                      />
+                    )}
+                    {section === "aliases" && (
+                      <span
+                        id={ALIAS_USAGE_HEADING_ID}
+                        className="flex shrink-0 items-center self-center"
+                      />
+                    )}
+                    {section !== "aliases" && section !== "security" && (
+                      <HeadingUsageSlot />
+                    )}
+                  </div>
                 </div>
               )}
               {active_section_element}

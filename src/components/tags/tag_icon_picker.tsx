@@ -40,18 +40,21 @@ export function TagIconPicker({
   const { t } = use_i18n();
 
   return (
-    <div className="tag_icon_picker">
+    <div
+      className="tag_icon_picker"
+      style={{ "--tag-icon-accent": accent_color } as React.CSSProperties}
+    >
       <div className="flex flex-col gap-2.5">
         {TAG_ICON_GROUPS.map((group, group_index) => (
           <div key={group.key}>
-            <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-txt-muted">
+            <div className="mb-1.5 text-[12px] font-semibold text-txt-muted">
               {t(group.label_key)}
             </div>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(36px,1fr))] gap-1">
               {group_index === 0 && (
                 <button
                   aria-pressed={!selected_icon}
-                  className="tag_icon_picker_cell"
+                  className="tag_icon_picker_cell tag_icon_picker_clear"
                   data-selected={!selected_icon}
                   title={t("common.no_icon")}
                   type="button"
@@ -80,13 +83,6 @@ export function TagIconPicker({
                     aria-pressed={is_selected}
                     className="tag_icon_picker_cell"
                     data-selected={is_selected}
-                    style={
-                      is_selected
-                        ? ({
-                            "--tag-icon-accent": accent_color,
-                          } as React.CSSProperties)
-                        : undefined
-                    }
                     title={t(tag_icon_label_key(icon_name))}
                     type="button"
                     onClick={() =>

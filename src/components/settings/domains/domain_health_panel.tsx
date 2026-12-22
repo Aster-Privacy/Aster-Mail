@@ -26,7 +26,7 @@ import {
   ExclamationTriangleIcon,
   QuestionMarkCircleIcon,
   XCircleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -309,7 +309,10 @@ export function DomainHealthPanel({
               target="_blank"
             >
               {t("settings.domain_provider_open", { provider: provider.name })}
-              <ArrowTopRightOnSquareIcon className="w-3 h-3" />
+              <ArrowTopRightOnSquareIcon
+                aria-hidden="true"
+                className="size-4 shrink-0"
+              />
             </a>
           )}
         </div>

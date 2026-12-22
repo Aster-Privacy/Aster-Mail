@@ -21,7 +21,7 @@
 import type { DecryptedExternalAccount } from "@/services/api/external_accounts";
 import type { TranslationFn } from "@/components/settings/external_accounts/form_types";
 
-import { ServerStackIcon, EnvelopeIcon } from "@heroicons/react/24/outline";
+import { ServerStackIcon, EnvelopeIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 interface FormFooterProps {

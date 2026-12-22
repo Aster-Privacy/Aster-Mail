@@ -20,7 +20,7 @@
 //
 import type { theme_colors } from "./checkout_modal";
 
-import { TagIcon } from "@heroicons/react/24/outline";
+import { TagIcon } from "@heroicons/react/24/solid";
 
 import {
   format_price,

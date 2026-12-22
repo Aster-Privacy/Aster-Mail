@@ -27,14 +27,17 @@ export const ar = {
     safety_number_verified: "تم التحقق",
     safety_number_status_changed: "تغيّر",
     safety_number_changed: "تغيّر رقم الأمان",
-    safety_number_description: "للتأكد من أن {{name}} وحده يمكنه قراءة بريدك المشفّر، قارن هذه الأرقام بالأرقام الظاهرة على جهاز {{name}}، وجهًا لوجه أو خلال مكالمة.",
-    safety_number_changed_description: "تغيّر مفتاح حساب {{name}}. لا يزال بريدك مشفّرًا. للتأكد من أن لا أحد غيره يملك مفاتيح {{name}}، قارن أرقام الأمان مرة أخرى.",
+    safety_number_description:
+      "للتأكد من أن {{name}} وحده يمكنه قراءة بريدك المشفّر، قارن هذه الأرقام بالأرقام الظاهرة على جهاز {{name}}، وجهًا لوجه أو خلال مكالمة.",
+    safety_number_changed_description:
+      "تغيّر مفتاح حساب {{name}}. لا يزال بريدك مشفّرًا. للتأكد من أن لا أحد غيره يملك مفاتيح {{name}}، قارن أرقام الأمان مرة أخرى.",
     safety_number_unavailable: "رقم الأمان غير متاح الآن. حاول مرة أخرى لاحقًا.",
     safety_number_copy: "نسخ الرقم",
     safety_number_mark_verified: "وضع علامة تم التحقق",
     safety_number_clear: "إزالة التحقق",
     safety_number_save_failed: "لم يتم حفظ التحقق. حاول مرة أخرى.",
-    safety_number_unbound: "لا يمكنك التحقق من رقم الأمان هذا بعد لأن مفاتيح التشفير لدى جهة الاتصال هذه لا تطابق حسابها. أرسل إليها رسالة، ثم حاول مرة أخرى.",
+    safety_number_unbound:
+      "لا يمكنك التحقق من رقم الأمان هذا بعد لأن مفاتيح التشفير لدى جهة الاتصال هذه لا تطابق حسابها. أرسل إليها رسالة، ثم حاول مرة أخرى.",
     couldnt_load: "تعذّر التحميل.",
     try_again_action: "إعادة المحاولة",
     merge_primary_label: "أساسية",
@@ -44,8 +47,6 @@ export const ar = {
     add_group: "إضافة مجموعة",
     add_new_group: "مجموعة جديدة",
     added_to_group: "تمت الإضافة إلى المجموعة",
-    birthdays_upcoming: "{{count}} عيد ميلاد قادم",
-    birthdays_upcoming_one: "{{count}} عيد ميلاد قادم",
     bulk_create_hint:
       "أضف جهة اتصال واحدة في كل سطر. لحفظ عنوان بريد مع اسم، اكتب العنوان بين قوسين زاويين.",
     bulk_create_placeholder: "Ada Lovelace <ada@example.com>",
@@ -90,7 +91,8 @@ export const ar = {
     add_members_title: "إضافة أعضاء إلى {{name}}",
     add_members_none_left: "كل جهات الاتصال موجودة بالفعل في هذه المجموعة.",
     edit_group: "تعديل المجموعة",
-    group_empty_add_hint: "لإضافة جهات اتصال إلى هذه المجموعة، اختر إضافة أعضاء.",
+    group_empty_add_hint:
+      "لإضافة جهات اتصال إلى هذه المجموعة، اختر إضافة أعضاء.",
     group_members_label: "أعضاء {{name}}",
     group_empty_title: "لا توجد جهات اتصال في هذه المجموعة",
     group_name: "اسم المجموعة",
@@ -157,8 +159,7 @@ export const ar = {
       "تحقق من كلمة السر والرمز ثم أعد المحاولة.",
     qr_code: "رمز QR",
     profile_picture_removed: "تمت إزالة صورة الملف الشخصي",
-    failed_remove_profile_picture:
-      "تعذّرت إزالة صورة ملفك الشخصي. حاول مجددًا.",
+    failed_remove_profile_picture: "تعذّرت إزالة صورة ملفك الشخصي. حاول مجددًا.",
     remove_photo: "إزالة الصورة",
     profile_picture_title: "تغيير صورة الملف الشخصي",
     profile_picture_gallery: "الاختيار من المعرض",
@@ -251,6 +252,7 @@ export const ar = {
     app_description_mail: "بريد إلكتروني مشفّر تشفيرًا تامًا",
     app_you_are_here: "أنت هنا",
     app_description_calendar: "تقويم مشفّر تشفيرًا تامًا",
+    app_description_domains: "Buy and manage your domains",
     aster_account: "حسابي في Aster",
     signs_in_as: "عنوان Aster: {{email}}",
     workspace_title: "مساحة عمل {{name}} | Aster Mail",
@@ -291,7 +293,8 @@ export const ar = {
       "هذا هو البريد الإلكتروني المستخدم لاسترداد حسابك",
     recovery_email_modal_description:
       "سيتم استخدام هذا البريد الإلكتروني لاسترداد حسابك إذا فقدت الوصول إليه.",
-    recovery_email_readable_notice: "لإرسال رسائل التحقق وإعادة تعيين كلمة المرور إلى هذا العنوان، يحتفظ Aster Mail بنسخة مقروءة منه على الخادم.",
+    recovery_email_readable_notice:
+      "لإرسال رسائل التحقق وإعادة تعيين كلمة المرور إلى هذا العنوان، يحتفظ Aster Mail بنسخة مقروءة منه على الخادم.",
     enter_recovery_email: "أدخل بريد الاسترداد",
     enter_valid_email: "أدخل بريدًا إلكترونيًا صالحًا",
     failed_to_save:
@@ -330,6 +333,7 @@ export const ar = {
     apply: "تطبيق",
     manage: "إدارة",
     undo: "تراجع",
+    undo_all: "تراجع عن الكل ({count})",
     send_now: "إرسال الآن",
     create_subfolder: "إنشاء مجلد فرعي",
     mute_notifications: "كتم الإشعارات",
@@ -380,9 +384,11 @@ export const ar = {
     hide_from_sidebar: "إخفاء من الشريط الجانبي",
     show_in_sidebar: "إظهار في الشريط الجانبي",
     hidden_from_sidebar: "مخفي من الشريط الجانبي",
-    alias_hidden_from_sidebar_toast: "تم إخفاء الاسم المستعار من الشريط الجانبي",
+    alias_hidden_from_sidebar_toast:
+      "تم إخفاء الاسم المستعار من الشريط الجانبي",
     alias_shown_in_sidebar_toast: "تم إظهار الاسم المستعار في الشريط الجانبي",
-    aliases_all_hidden_from_sidebar: "جميع أسمائك المستعارة مخفية من الشريط الجانبي.",
+    aliases_all_hidden_from_sidebar:
+      "جميع أسمائك المستعارة مخفية من الشريط الجانبي.",
     labels_sorted_a_to_z: "تم ترتيب التصنيفات من A إلى Z",
     move_down: "تحريك لأسفل",
     sort_a_to_z: "ترتيب من أ إلى ي",
@@ -404,12 +410,10 @@ export const ar = {
     unsubscribe_link_available: "رابط إلغاء الاشتراك متاح",
     folder_name_too_long:
       "أسماء المجلدات محدودة بـ {{max}} حرفًا. استخدم اسمًا أقصر.",
-    folder_already_exists:
-      "لديك مجلد بهذا الاسم بالفعل. اختر اسمًا آخر.",
+    folder_already_exists: "لديك مجلد بهذا الاسم بالفعل. اختر اسمًا آخر.",
     label_name_too_long:
       "أسماء التسميات محدودة بـ {{max}} حرفًا. استخدم اسمًا أقصر.",
-    label_already_exists:
-      "لديك تسمية بهذا الاسم بالفعل. اختر اسمًا آخر.",
+    label_already_exists: "لديك تسمية بهذا الاسم بالفعل. اختر اسمًا آخر.",
     saved_at_time: "تم الحفظ في {{ time }}",
     saved_on_date: "تم الحفظ {{ date }}",
     now: "الآن",
@@ -639,6 +643,8 @@ export const ar = {
     password_strength_fair: "مقبولة",
     password_strength_strong: "قوية",
     password_strength_very_secure: "آمنة جدًا",
+    password_strength_very_secure_tip:
+      "Your password is long and unique enough to resist guessing.",
     selected: "محدد",
     are_you_sure: "هل أنت متأكد؟",
     go_back: "الرجوع",
@@ -775,11 +781,9 @@ export const ar = {
     failed_to_unarchive_emails:
       "لم يكتمل النقل إلى صندوق الوارد. حاول مجددًا. الرسائل لا تزال في الأرشيف.",
     keyboard_shortcut_label: "اختصار لوحة المفاتيح: {shortcut}",
-    something_went_wrong_try_again:
-      "حدث خطأ ما. حاول مرة أخرى بعد لحظات.",
+    something_went_wrong_try_again: "حدث خطأ ما. حاول مرة أخرى بعد لحظات.",
     something_went_wrong: "حدث خطأ ما.",
-    unexpected_error_refresh:
-      "حدث خطأ ما. حدّث الصفحة للمتابعة.",
+    unexpected_error_refresh: "حدث خطأ ما. حدّث الصفحة للمتابعة.",
     unsupported_browser: "متصفح غير مدعوم.",
     unsupported_browser_detail: "جرّب متصفحًا آخر.",
     try_again: "إعادة المحاولة",
@@ -810,9 +814,32 @@ export const ar = {
     host_name: "اسم المضيف",
     dns_required: "مطلوب",
     dns_recommended: "موصى به",
+    dns_required_tip:
+      "Your domain needs this record for mail to work. Add it at your DNS provider, then verify.",
+    dns_recommended_tip:
+      "Optional. This record improves delivery and security, but mail works without it.",
+    dns_check_txt_tip:
+      "Proves you own the domain. Aster looks for this record to confirm it.",
+    dns_check_mx_tip:
+      "Sends incoming mail for your domain to Aster. Without it, you can't receive mail.",
+    dns_check_spf_tip:
+      "Lists the servers allowed to send mail for your domain, so it's less likely to land in spam.",
+    dns_check_dkim_tip:
+      "Adds a signature to your outgoing mail so recipients can tell it wasn't altered.",
+    dns_check_dmarc_tip:
+      "Tells recipients what to do with mail that fails SPF or DKIM checks.",
+    dns_status_verified: "Verified",
+    dns_status_warning: "Not set up yet",
+    dns_status_failed: "Record missing",
+    dns_status_verified_note: "Aster found this record and it is correct.",
+    dns_status_warning_note:
+      "Aster hasn't found this record yet. Add it at your DNS provider, then verify.",
+    dns_status_failed_note:
+      "This record worked before, but Aster can't find it now. Add it again at your DNS provider.",
     dns_caveat_mx_replaces_existing:
       "يحل هذا محل سجلات MX الحالية. احذف سجلات MX الخاصة بمزود البريد السابق وإلا لن يصل البريد الجديد إلى Aster.",
-    dns_caveat_spf_single_record_other_senders: "يمكن أن يكون لنطاقك سجل TXT واحد فقط يبدأ بـ v=spf1. إذا كان لديك واحد بالفعل، فأضف {{include}} إليه بدلًا من إضافة سجل ثانٍ.",
+    dns_caveat_spf_single_record_other_senders:
+      "يمكن أن يكون لنطاقك سجل TXT واحد فقط يبدأ بـ v=spf1. إذا كان لديك واحد بالفعل، فأضف {{include}} إليه بدلًا من إضافة سجل ثانٍ.",
     dns_caveat_dmarc_add_after_spf_dkim:
       "أضف هذا في النهاية، بعد التحقق من SPF وDKIM. نشره مبكرًا قد يرسل بريدك أنت إلى المزعج.",
     dns_caveat_dkim_long_value:
@@ -1037,6 +1064,8 @@ export const ar = {
       "لا يمكن للرسائل المجدولة أن تتضمن مرفقات بعد. أرسلها الآن، أو أزل الملفات لجدولتها.",
     scheduled_connected_account:
       "الإرسال المجدول غير متاح للحسابات المتصلة. أرسل هذه الرسالة الآن أو اختر عنوان Aster.",
+    connected_account_no_protection:
+      "لا يمكن للحسابات المتصلة إرسال رسائل مشفرة أو محمية بكلمة مرور أو ذات مدة صلاحية. لإرسال هذه الرسالة، اختر عنوان Aster أو أوقف هذه الخيارات.",
     scheduled_no_expiry:
       "لا تدعم الرسائل المجدولة انتهاء الصلاحية بعد. أرسل الآن أو أزل انتهاء الصلاحية لجدولة الرسالة.",
     scheduled_too_far_ahead:
@@ -1163,7 +1192,8 @@ export const ar = {
     forwarding_rule_created: "تم إنشاء قاعدة التحويل",
     email_sent_via_external: "تم إرسال البريد عبر حساب خارجي.",
     encryption_keys_rotated: "تم تدوير مفاتيح التشفير",
-    failed_to_retrieve_key: "تعذّر الحصول على مفتاحك الحالي من الخادم. حاول مرة أخرى.",
+    failed_to_retrieve_key:
+      "تعذّر الحصول على مفتاحك الحالي من الخادم. حاول مرة أخرى.",
     sending: "جارٍ الإرسال...",
     in_one_minute: "خلال دقيقة واحدة",
     marketing: "تسويق",
@@ -1171,11 +1201,12 @@ export const ar = {
     folder_label: "مجلد",
     please_enter_valid_url:
       "هذا ليس عنوان ويب صالحًا. أدخل رابطًا كاملًا مثل https://example.com.",
-    contact_import_hint: "يكفي اسم الشركة أو رقم الهاتف. يمكنك مراجعة كل جهة اتصال قبل الاستيراد.",
+    contact_import_hint:
+      "يكفي اسم الشركة أو رقم الهاتف. يمكنك مراجعة كل جهة اتصال قبل الاستيراد.",
     contact_import_auto: "تلقائي",
-    contact_import_skips: "لم يتم العثور على معلومات اتصال في السجلات التالية: {{records}}. راجع مطابقة الحقول أو أضف اسم شركة أو رقم هاتف.",
-    csv_file_empty:
-      "لا يحتوي ملف CSV هذا على أي صفوف. جرّب ملفًا آخر.",
+    contact_import_skips:
+      "لم يتم العثور على معلومات اتصال في السجلات التالية: {{records}}. راجع مطابقة الحقول أو أضف اسم شركة أو رقم هاتف.",
+    csv_file_empty: "لا يحتوي ملف CSV هذا على أي صفوف. جرّب ملفًا آخر.",
     label_name_cannot_be_empty: "أدخل اسمًا لهذه التسمية.",
     folder_name_cannot_be_empty: "أدخل اسمًا لهذا المجلد.",
     please_enter_password: "أدخل كلمة المرور للمتابعة.",
@@ -1221,6 +1252,8 @@ export const ar = {
       "تعذّر التحقق من مفاتيح هذا المستلم. حاول مرة أخرى لمعرفة ما إذا كان يمكن تشفير هذه الرسالة من طرف إلى طرف.",
     end_to_end_encrypted_label: "مشفر من طرف إلى طرف",
     encrypted_in_transit_stored: "مشفر أثناء النقل ومخزن بشكل مشفر.",
+    encrypted_in_transit_from_aster:
+      "هذه الرسالة من Aster، لذا كانت Aster تعرف محتواها عند إرسالها. وهي محمية أثناء النقل، لكنها غير مشفرة من طرف إلى طرف.",
     only_you_and_sender: "أنت والمرسل فقط يمكنكما قراءة هذا.",
     only_you_and_sender_details_from_server:
       "أنت والمرسل فقط يمكنكما قراءة هذا. اسم المرسل والمستلمون والتاريخ مصدرها الخادم ولا يشملها التشفير من طرف إلى طرف.",
@@ -1239,8 +1272,7 @@ export const ar = {
     storage_key_update_pending:
       "تعذّر على Aster Mail إكمال تحديث المفتاح الذي يحمي بياناتك المحفوظة. لا تزال تغييراتك تُحفظ، ويواصل Aster Mail المحاولة في الخلفية.",
     offline_send_failed: "تعذّر إرسال رسالة كتبتها أثناء عدم الاتصال.",
-    offline_email_queued:
-      "أنت غير متصل. سيُرسل هذا البريد عند عودة الاتصال.",
+    offline_email_queued: "أنت غير متصل. سيُرسل هذا البريد عند عودة الاتصال.",
     failed_to_queue_offline:
       "تعذّر وضع هذه الرسالة في قائمة الانتظار لإرسالها لاحقًا. حاول مجددًا. مسوّدتك محفوظة.",
     password_needs_outside_recipients_only:
@@ -1250,8 +1282,7 @@ export const ar = {
       "تعذّرت استعادة هذه المسودّة. جرّب فتحها مجددًا. لم تتأثر مسوّداتك الأخرى.",
     failed_to_undo_spam: "تعذّر التراجع عن ذلك. أعِدها يدويًا.",
     conversation_moved_to_trash_toast: "تم نقل المحادثة إلى سلة المهملات",
-    failed_to_undo_trash:
-      "تعذّر التراجع عن ذلك. أعِدها يدويًا.",
+    failed_to_undo_trash: "تعذّر التراجع عن ذلك. أعِدها يدويًا.",
     message_archived: "تمت أرشفة الرسالة",
     message_moved_to_trash: "تم نقل الرسالة إلى سلة المهملات",
     message_marked_as_spam: "تم تعليم الرسالة كرسالة مزعجة",
@@ -1304,8 +1335,7 @@ export const ar = {
     failed_to_delete_emails: "لم تتم إزالة هذه الرسائل. حاول مجددًا.",
     failed_to_mark_as_read:
       "لا تزال هذه الرسائل مُعلَّمة كغير مقروءة. حاول مجددًا.",
-    failed_to_mark_as_unread:
-      "لا تزال هذه الرسائل مُعلَّمة كمقروءة. حاول مجددًا.",
+    failed_to_mark_as_unread: "لا تزال هذه الرسائل مُعلَّمة كمقروءة. حاول مجددًا.",
     n_conversations_archived: "تمت أرشفة {{ count }} محادثة",
     n_conversations_archived_one: "{{count}} محادثة تمت أرشفتها",
     n_conversations_archived_other: "{{count}} محادثة تمت أرشفتها",
@@ -1422,13 +1452,16 @@ export const ar = {
     app_locked: "Aster Mail مقفل",
     wrong_pin: "رمز غير صحيح",
     app_lock_locked_out: "محاولات كثيرة جداً",
-    app_lock_server_unreachable: "يتعذر على Aster Mail التحقق من رمز PIN الآن. تحقق من اتصالك، أو افتح القفل بكلمة المرور.",
+    app_lock_server_unreachable:
+      "يتعذر على Aster Mail التحقق من رمز PIN الآن. تحقق من اتصالك، أو افتح القفل بكلمة المرور.",
     app_lock_unlock_with_password: "فتح القفل بكلمة المرور",
     app_lock_use_pin: "استخدام رمز PIN بدلاً من ذلك",
     app_lock_enter_password: "أدخل كلمة المرور",
     app_lock_wrong_password: "كلمة المرور غير صحيحة. حاول مرة أخرى.",
-    app_lock_try_again_later: "محاولات كثيرة جداً. انتظر قليلاً، ثم حاول مرة أخرى.",
-    app_lock_pin_reset: "تم إيقاف قفل التطبيق على هذا الجهاز. إذا طُلب منك تسجيل الدخول، فاستخدم كلمة المرور، ثم عيّن رمز PIN جديداً من الإعدادات.",
+    app_lock_try_again_later:
+      "محاولات كثيرة جداً. انتظر قليلاً، ثم حاول مرة أخرى.",
+    app_lock_pin_reset:
+      "تم إيقاف قفل التطبيق على هذا الجهاز. إذا طُلب منك تسجيل الدخول، فاستخدم كلمة المرور، ثم عيّن رمز PIN جديداً من الإعدادات.",
     app_lock_attempts_remaining: "بقيت {{count}} محاولات",
     app_lock_try_again_in: "حاول مرة أخرى بعد {{s}} ثانية",
     duress_confirm_title: "هل أنت متأكد؟",
@@ -1491,6 +1524,8 @@ export const ar = {
     state_province: "الولاية / المقاطعة",
     files_end_to_end_encrypted: "هذه الملفات مشفرة من طرف إلى طرف.",
     files_protected_in_transit: "هذه الملفات كانت محمية ومشفرة أثناء النقل.",
+    file_unverified_desc:
+      "لا يمكن لـ Aster التأكد من أن هذا الملف لم يتغير منذ استيراده.",
     files_outside_encrypted_label: "ليست ضمن الرسالة المشفرة",
     files_outside_encrypted:
       "هذه الملفات ليست جزءًا من الرسالة المشفرة. لا تفتحها إلا إذا كنت تثق بالمرسل.",
@@ -1534,8 +1569,10 @@ export const ar = {
     recover_data_success: "تم فتح بياناتك الأقدم.",
     recover_data_no_match:
       "لم تفتح كلمة السر هذه أي بيانات. جرّب كلمة سر سابقة أخرى.",
-    recover_data_current_password: "هذه كلمة المرور الحالية. أدخل كلمة مرور كنت تستخدمها قبل آخر تغيير لكلمة المرور.",
-    recover_data_unrecoverable_note: "لا يعمل الاسترداد إلا مع البيانات التي قُفلت بسبب تغيير كلمة المرور أو إعادة تعيينها. إذا لم تغيّر كلمة المرور أو تُعِد تعيينها مطلقًا، فلا يمكن استرداد العناصر المقفلة، ويمكنك أن تطلب من المرسل إرسالها مرة أخرى.",
+    recover_data_current_password:
+      "هذه كلمة المرور الحالية. أدخل كلمة مرور كنت تستخدمها قبل آخر تغيير لكلمة المرور.",
+    recover_data_unrecoverable_note:
+      "لا يعمل الاسترداد إلا مع البيانات التي قُفلت بسبب تغيير كلمة المرور أو إعادة تعيينها. إذا لم تغيّر كلمة المرور أو تُعِد تعيينها مطلقًا، فلا يمكن استرداد العناصر المقفلة، ويمكنك أن تطلب من المرسل إرسالها مرة أخرى.",
     recover_data_code_description:
       "لفتح البريد السابق لإعادة تعيين كلمة المرور، أدخل أحد رموز الاسترداد التي حفظتها قبل إعادة التعيين.",
     recover_data_code_no_match:
@@ -1567,8 +1604,10 @@ export const ar = {
       "لم تتم عملية الدفع الأخيرة. حدّث طريقة الدفع خلال {{days}} يومًا للاحتفاظ بخطتك.",
     payment_past_due_action: "تحديث الدفع",
     pay_now: "ادفع الآن",
-    payment_past_due_pay_message: "لم تكتمل دفعتك الأخيرة. ادفع الآن للاحتفاظ بخطة {{plan}}.",
-    payment_past_due_pay_message_days: "لم تكتمل دفعتك الأخيرة. ادفع خلال {{days}} يومًا للاحتفاظ بخطة {{plan}}.",
+    payment_past_due_pay_message:
+      "لم تكتمل دفعتك الأخيرة. ادفع الآن للاحتفاظ بخطة {{plan}}.",
+    payment_past_due_pay_message_days:
+      "لم تكتمل دفعتك الأخيرة. ادفع خلال {{days}} يومًا للاحتفاظ بخطة {{plan}}.",
     ghost_label: "شبح",
     ghost_mode_tooltip: "تم الإرسال عبر وضع الشبح. تم إخفاء عنوانك الحقيقي.",
     bounced_label: "مرفوضة",
@@ -1630,8 +1669,7 @@ export const ar = {
     empty: "فارغ",
     disabled: "معطل",
     ghost_mode_title: "الوضع الشبحي",
-    ghost_mode_description:
-      "ردّ من اسم مستعار مؤقت. يبقى عنوانك الحقيقي مخفيًا.",
+    ghost_mode_description: "ردّ من اسم مستعار مؤقت. يبقى عنوانك الحقيقي مخفيًا.",
     edit_folder: "تعديل المجلد",
     edit_label: "تعديل التصنيف",
     communication_history: "سجل التواصل",
@@ -1668,8 +1706,7 @@ export const ar = {
     send_invite_via_email: "إرسال دعوة عبر البريد",
     copy_invite_link: "نسخ رابط الدعوة",
     share_on_social: "مشاركة على الشبكات الاجتماعية",
-    check_out_aster_mail:
-      "جرّب Aster Mail، طريقة أفضل لإدارة بريدك الإلكتروني.",
+    check_out_aster_mail: "جرّب Aster Mail، طريقة أفضل لإدارة بريدك الإلكتروني.",
     n_lines: "{{ count }} أسطر",
     n_lines_one: "{{ count }} سطر",
     hide_details: "إخفاء التفاصيل",
@@ -1794,6 +1831,11 @@ export const ar = {
     confirm_delete_label: "هل أنت متأكد أنك تريد حذف التصنيف",
     add_another_email_count: "إضافة بريد آخر ({{current}}/{{max}})",
     n_messages_count: "{{count}} رسائل",
+    n_messages_count_one: "{{count}} رسالة",
+    n_messages_count_two: "{{count}} رسالتين",
+    n_messages_count_few: "{{count}} رسائل",
+    n_messages_count_many: "{{count}} رسالة",
+    n_messages_count_other: "{{count}} رسالة",
     unable_to_decrypt: "تعذّر فتح هذه الرسالة",
     decrypt_session_expired_message:
       "تعذّر فتح هذه الرسالة على هذا الجهاز. يحدث هذا غالبًا عند انتهاء جلستك. لم تتغير رسالتك ولا مفاتيحك على الخادم.",
@@ -1817,16 +1859,15 @@ export const ar = {
     family_2fa_sign_out: "تسجيل الخروج",
     n_more_recipients: "+{{count}} آخرون",
     file_exceeds_max_size:
-      "\"{{name}}\" يتجاوز حد الملف الواحد البالغ {{size}}. استخدم ملفًا أصغر أو شارك رابطًا بدلًا منه.",
+      '"{{name}}" يتجاوز حد الملف الواحد البالغ {{size}}. استخدم ملفًا أصغر أو شارك رابطًا بدلًا منه.',
     file_exceeds_max_size_upgradable:
       '"{{name}}" يتجاوز حد الملف الواحد البالغ {{size}} في خطتك. الترقية ترفعه إلى {{max_size}}.',
     adding_file_would_exceed_limit:
-      "إضافة \"{{name}}\" ستجعل مرفقاتك تتجاوز حد {{size}}. أزِل ملفًا أولًا، أو أرسله في رسالة منفصلة.",
-    file_already_attached:
-      "\"{{name}}\" مرفق بالفعل بهذا البريد.",
+      'إضافة "{{name}}" ستجعل مرفقاتك تتجاوز حد {{size}}. أزِل ملفًا أولًا، أو أرسله في رسالة منفصلة.',
+    file_already_attached: '"{{name}}" مرفق بالفعل بهذا البريد.',
     metadata_not_removed:
       "تعذر إزالة البيانات الوصفية المخفية من {{names}}. تم إرفاق الملف دون تغيير.",
-    failed_to_read_named_file: "تعذّرت قراءة \"{{name}}\". جرّب ملفًا آخر.",
+    failed_to_read_named_file: 'تعذّرت قراءة "{{name}}". جرّب ملفًا آخر.',
     unknown_error: "حدث خطأ ما. حاول مجددًا.",
     unsaved_changes_title: "تجاهل التغييرات؟",
     unsaved_changes_body:
@@ -2002,7 +2043,8 @@ export const ar = {
     security_key_error_failed: "حدثت مشكلة في مفتاح الأمان. حاول مرة أخرى.",
     recovery_email_removed: "تمت إزالة بريد الاسترداد",
     recovery_email_hidden: "محفوظ في هذا الحساب",
-    recovery_email_delivery_description: "لتلقي رسائل إعادة تعيين كلمة المرور ورسائل الحساب على هذا العنوان، يحتاج Aster Mail إلى الاحتفاظ بنسخة مقروءة منه على الخادم.",
+    recovery_email_delivery_description:
+      "لتلقي رسائل إعادة تعيين كلمة المرور ورسائل الحساب على هذا العنوان، يحتاج Aster Mail إلى الاحتفاظ بنسخة مقروءة منه على الخادم.",
     recovery_email_delivery_allow: "السماح ببريد الاسترداد",
     recovery_email_delivery_allowed: "بريد الاسترداد مفعّل لهذا العنوان.",
     recovery_email_delivery_failed: "تعذّر تفعيل بريد الاسترداد. أعد المحاولة.",
@@ -2011,12 +2053,11 @@ export const ar = {
     image_processing_failed: "تعذّر تجهيز هذه الصورة. جرّب ملفًا آخر.",
     alias_avatar_updated: "تم تحديث صورة الاسم المستعار",
     alias_avatar_removed: "تمت إزالة صورة الاسم المستعار",
-    failed_update_alias_avatar:
-      "لم يتم تحديث صورة الاسم المستعار. حاول مجددًا.",
+    failed_update_alias_avatar: "لم يتم تحديث صورة الاسم المستعار. حاول مجددًا.",
     alias_display_name_updated: "تم تحديث الاسم المعروض",
-    failed_update_alias_display_name:
-      "لم يتم تحديث الاسم المعروض. حاول مجددًا.",
-    display_name_too_long: "هذا الاسم المعروض يتجاوز حد الطول. استخدم اسمًا أقصر.",
+    failed_update_alias_display_name: "لم يتم تحديث الاسم المعروض. حاول مجددًا.",
+    display_name_too_long:
+      "هذا الاسم المعروض يتجاوز حد الطول. استخدم اسمًا أقصر.",
     add_display_name_placeholder: "أضف اسمًا معروضًا",
     edit_display_name: "تعديل الاسم المعروض",
     alias_note_updated: "تم تحديث الملاحظة",
@@ -2068,8 +2109,7 @@ export const ar = {
     switch_to_advanced: "التبديل إلى المتقدم",
     star_selected: "تمييز بنجمة",
     all_short: "الكل",
-    search_failed_try_again:
-      "لم يكتمل البحث. حاول مرة أخرى بعد لحظات.",
+    search_failed_try_again: "لم يكتمل البحث. حاول مرة أخرى بعد لحظات.",
     search_load_failed_try_again:
       "تعذّر تحميل رسائلك للبحث. حاول مجددًا. بريدك آمن.",
     failed_to_set_folder_password:
@@ -2142,7 +2182,9 @@ export const ar = {
     post_quantum_downgrade_title:
       "هل تريد الإرسال بدون مفاتيح ما بعد الكم المتوقعة؟",
     post_quantum_downgrade_message:
-      "ينشر {{recipients}} مفاتيح ما بعد الكم، لكن حزمة المفاتيح التي وصلت لهذه الرسالة لا تتضمن أيًا منها. قد يكون السبب مشكلة في الخادم أو تلاعبًا بعملية جلب المفاتيح. للحفاظ على حماية ما بعد الكم، ألغِ الإرسال وحاول مرة أخرى لاحقًا.",
+      "ينشر {{recipients}} مفاتيح ما بعد الكم، لكن Aster لم يجد أي مفتاح منها يمكنه تأكيده لهذه الرسالة. قد يكون السبب مشكلة في الخادم أو تلاعبًا بعملية جلب المفاتيح. للحفاظ على حماية ما بعد الكم، ألغِ الإرسال وحاول مرة أخرى لاحقًا.",
+    post_quantum_unverified_message:
+      "لم يتمكن Aster من تأكيد مفاتيح ما بعد الكم الخاصة بـ {{recipients}}، لذا يمكن لهذه الرسالة استخدام التشفير القياسي من طرف إلى طرف فقط. حاول مرة أخرى بعد قليل، أو اطلب منه فتح Aster لإعادة نشر مفاتيحه.",
     post_quantum_unavailable_message:
       "لم ينشر {{recipients}} مفاتيح ما بعد الكم بعد، لذا يمكن لهذه الرسالة استخدام التشفير القياسي من طرف إلى طرف فقط. اطلب منه فتح Aster أو تحديث التطبيق لإعادة تفعيل حماية ما بعد الكم.",
     too_many_attachments:
@@ -2270,15 +2312,13 @@ export const ar = {
       "{{count}} رسالتين مزعجتين نُقلت إلى المهملات",
     spam_emails_moved_to_trash_few: "{{count}} رسائل مزعجة نُقلت إلى المهملات",
     spam_emails_moved_to_trash_many: "{{count}} رسالة مزعجة نُقلت إلى المهملات",
-    spam_emails_moved_to_trash_other:
-      "{{count}} رسالة مزعجة نُقلت إلى المهملات",
+    spam_emails_moved_to_trash_other: "{{count}} رسالة مزعجة نُقلت إلى المهملات",
     spam_emails_permanently_deleted_one: "{{count}} رسالة مزعجة حُذفت نهائيًا",
     spam_emails_permanently_deleted_two:
       "{{count}} رسالتين مزعجتين حُذفت نهائيًا",
     spam_emails_permanently_deleted_few: "{{count}} رسائل مزعجة حُذفت نهائيًا",
     spam_emails_permanently_deleted_many: "{{count}} رسالة مزعجة حُذفت نهائيًا",
-    spam_emails_permanently_deleted_other:
-      "{{count}} رسالة مزعجة حُذفت نهائيًا",
+    spam_emails_permanently_deleted_other: "{{count}} رسالة مزعجة حُذفت نهائيًا",
     newsletters_archived_one: "{{count}} نشرة تمت أرشفتها",
     newsletters_archived_two: "{{count}} نشرتين تمت أرشفتها",
     newsletters_archived_few: "{{count}} نشرات تمت أرشفتها",
@@ -2320,8 +2360,7 @@ export const ar = {
       "{{count}} محادثتين وُضعت عليها علامة غير مزعج",
     conversations_removed_from_folder_two:
       "{{count}} محادثتين أُزيلت من {{folder}}",
-    conversations_moved_to_folder_two:
-      "{{count}} محادثتين نُقلت إلى {{folder}}",
+    conversations_moved_to_folder_two: "{{count}} محادثتين نُقلت إلى {{folder}}",
     conversations_removed_label_two:
       "{{count}} محادثتين: أُزيلت التسمية {{label}}",
     conversations_added_label_two:
@@ -2345,8 +2384,7 @@ export const ar = {
     conversations_moved_to_folder_few: "{{count}} محادثات نُقلت إلى {{folder}}",
     conversations_removed_label_few:
       "{{count}} محادثات: أُزيلت التسمية {{label}}",
-    conversations_added_label_few:
-      "{{count}} محادثات: أُضيفت التسمية {{label}}",
+    conversations_added_label_few: "{{count}} محادثات: أُضيفت التسمية {{label}}",
     conversations_marked_as_spam_bulk_many:
       "{{count}} محادثة وُضعت عليها علامة مزعج",
     conversations_restored_bulk_many: "{{count}} محادثة استُعيدت",
@@ -2366,8 +2404,7 @@ export const ar = {
     conversations_moved_to_folder_many: "{{count}} محادثة نُقلت إلى {{folder}}",
     conversations_removed_label_many:
       "{{count}} محادثة: أُزيلت التسمية {{label}}",
-    conversations_added_label_many:
-      "{{count}} محادثة: أُضيفت التسمية {{label}}",
+    conversations_added_label_many: "{{count}} محادثة: أُضيفت التسمية {{label}}",
     conversations_marked_as_spam_bulk_other:
       "{{count}} محادثة وُضعت عليها علامة مزعج",
     conversations_restored_bulk_other: "{{count}} محادثة استُعيدت",
@@ -2384,8 +2421,7 @@ export const ar = {
       "{{count}} محادثة وُضعت عليها علامة غير مزعج",
     conversations_removed_from_folder_other:
       "{{count}} محادثة أُزيلت من {{folder}}",
-    conversations_moved_to_folder_other:
-      "{{count}} محادثة نُقلت إلى {{folder}}",
+    conversations_moved_to_folder_other: "{{count}} محادثة نُقلت إلى {{folder}}",
     conversations_removed_label_other:
       "{{count}} محادثة: أُزيلت التسمية {{label}}",
     conversations_added_label_other:
@@ -2481,8 +2517,6 @@ export const ar = {
       "يمكن أن تحتوي الرسالة الواحدة على {{max}} عنوانًا كحد أقصى في حقول إلى ونسخة ونسخة مخفية. قسّم القائمة إلى رسائل أصغر.",
     credit_balance_changed:
       "تغير رصيد الأرصدة لديك أثناء فتح صفحة الدفع. أغلق صفحة الدفع وابدأ من جديد لتطبيق الرصيد المتاح الآن.",
-    add_birthdays: "إضافة أعياد الميلاد",
-    add_birthdays_hint: "أضف عيد ميلاد إلى جهة اتصال ليذكّرك Aster قبل موعده.",
     add_to_group: "الإضافة إلى مجموعة",
     checking_for_keys: "جارٍ البحث عن المفاتيح",
     contact_encryption_info:
@@ -2532,8 +2566,7 @@ export const ar = {
     sandbox_off_notice:
       "تعمل هذه النافذة بدون وضع الحماية. لتشغيل وضع الحماية، ثبّت bubblewrap ثم أعد تشغيل Aster Mail.",
     bill_thanks_title: "شكرًا لدعمك Aster",
-    bill_thanks_body:
-      "يساعد دعمك فريقًا صغيرًا على مواصلة بناء Aster.",
+    bill_thanks_body: "يساعد دعمك فريقًا صغيرًا على مواصلة بناء Aster.",
     bill_thanks_free_title: "شكرًا لاستخدامك Aster",
     bill_thanks_free_body:
       "يبني فريق صغير Aster بعناية. قم بالترقية متى احتجت إلى مساحة تخزين أو أسماء مستعارة أو نطاقات مخصصة إضافية.",
@@ -2631,9 +2664,11 @@ export const ar = {
     not_synced_tooltip: "لم تتم مزامنة هذا الحساب بعد.",
     remove_account_tooltip: "إزالة الحساب",
     show_reply_buttons: "إظهار أزرار الرد",
-    show_reply_buttons_description: "يعرض زري الرد وإعادة التوجيه أسفل كل رسالة. لا يزال بإمكانك الرد من قائمة الرسالة أو باستخدام اختصارات لوحة المفاتيح.",
+    show_reply_buttons_description:
+      "يعرض زري الرد وإعادة التوجيه أسفل كل رسالة. لا يزال بإمكانك الرد من قائمة الرسالة أو باستخدام اختصارات لوحة المفاتيح.",
     show_inbox_footer: "إظهار تذييل قائمة البريد",
-    show_inbox_footer_description: "يعرض استخدام التخزين والروابط القانونية ونشاط الأجهزة الأخير أسفل قائمة البريد.",
+    show_inbox_footer_description:
+      "يعرض استخدام التخزين والروابط القانونية ونشاط الأجهزة الأخير أسفل قائمة البريد.",
     show_side_panel: "إظهار اللوحة الجانبية",
     purge_locked_folder_on_delete: "إتلاف محتوى المجلدات المحمية",
     purge_locked_folder_on_delete_description:
@@ -2644,6 +2679,7 @@ export const ar = {
     see_all_settings: "عرض جميع الإعدادات",
     quick_inbox_list: "قائمة البريد الوارد",
     quick_layout: "التخطيط",
+    quick_pane_hidden: "مخفي",
     quick_more_appearance: "المزيد من السمات",
     quick_preview_text: "نص المعاينة",
     quick_sender_pictures: "صور المرسلين",
@@ -2653,7 +2689,8 @@ export const ar = {
     quick_categories_turned_off: "تم إيقاف فئات البريد الوارد",
     sender_pictures: "صور المرسلين",
     date_headers: "عناوين المجموعات",
-    date_headers_description: "يجمع الرسائل تحت عناوين مثل اليوم والأسبوع الماضي، أو تحت كل مرسل عند الترتيب حسب المرسل. يمكن طي كل مجموعة من عنوانها.",
+    date_headers_description:
+      "يجمع الرسائل تحت عناوين مثل اليوم والأسبوع الماضي، أو تحت كل مرسل عند الترتيب حسب المرسل. يمكن طي كل مجموعة من عنوانها.",
     sender_pictures_description:
       "يعرض صورة المرسل أو الأحرف الأولى من اسمه بجوار كل رسالة في البريد الوارد.",
     sender_logos: "شعارات الشركات",
@@ -2663,8 +2700,7 @@ export const ar = {
     fam_welcome_step1_desc:
       "يحصل كل فرد في عائلتك على صندوق وارد خاص ومشفّر، منفصل عن صندوقك.",
     fam_welcome_step1_point1: "يحصل كل عضو على عنوان @astermail.org خاص به",
-    fam_welcome_step1_point2:
-      "لا يمكن للأعضاء رؤية رسائل بعضهم البعض",
+    fam_welcome_step1_point2: "لا يمكن للأعضاء رؤية رسائل بعضهم البعض",
     fam_welcome_step1_point3: "تشفير مقاوم للحوسبة الكمومية بين حسابات Aster",
     fam_welcome_step2_title: "مساحة تخزين واحدة تحت تحكمك",
     fam_welcome_step2_desc:
@@ -2796,8 +2832,7 @@ export const ar = {
     smtp_token_revoke_message:
       "سيؤدي هذا إلى إلغاء {{ name }} نهائيًا. لن يتمكن أي تطبيق يستخدمه من إرسال البريد بعد الآن.",
     smtp_token_revoked_toast: "تم إلغاء رمز SMTP",
-    smtp_token_revoke_failed_toast:
-      "تعذّر إلغاء رمز SMTP. حاول مرة أخرى.",
+    smtp_token_revoke_failed_toast: "تعذّر إلغاء رمز SMTP. حاول مرة أخرى.",
     smtp_token_not_e2e_title:
       "الرسائل المُرسَلة برموز SMTP ليست مشفرة من طرف إلى طرف",
     smtp_token_not_e2e_body:
@@ -2838,8 +2873,7 @@ export const ar = {
     plan_desc_external_accounts: "اقرأ صناديق بريدك الأخرى داخل Aster",
     plan_desc_alias_directory: "تُنشأ أسماء مستعارة جديدة فور وصول الرسائل",
     plan_desc_multi_accounts: "ابق مسجل الدخول في عدة حسابات في آن واحد",
-    plan_desc_instant_alias_delete:
-      "احذف الأسماء المستعارة دون انتظار 30 يومًا",
+    plan_desc_instant_alias_delete: "احذف الأسماء المستعارة دون انتظار 30 يومًا",
     plan_desc_encrypted_exports: "نزّل بريدك في أرشيف مشفر",
     plan_desc_support_dedicated: "دردشة مباشرة مع مسؤول يعرف حسابك",
     plan_desc_early_access: "جرّب الميزات الجديدة قبل الجميع",
@@ -2935,14 +2969,15 @@ export const ar = {
     muted_categories: "الفئات المكتومة",
     muted_categories_description:
       "فعّل فئة لكتم إشعاراتها. تستمر الفئات المكتومة في استقبال البريد وتظهر في صندوق الوارد.",
-    muted_categories_empty:
-      "فعّل فئات صندوق الوارد لاختيار الفئات التي تكتمها.",
+    muted_categories_empty: "فعّل فئات صندوق الوارد لاختيار الفئات التي تكتمها.",
     learn_from_moves: "التعلّم من عمليات النقل",
-    learn_from_moves_description: "عندما تنقل رسالة إلى فئة، يمكنك اختيار نقل الرسائل المستقبلية من ذلك المرسل إليها أيضًا. تبقى اختياراتك مشفّرة ولا تتم مشاركتها معنا أبدًا.",
+    learn_from_moves_description:
+      "عندما تنقل رسالة إلى فئة، يمكنك اختيار نقل الرسائل المستقبلية من ذلك المرسل إليها أيضًا. تبقى اختياراتك مشفّرة ولا تتم مشاركتها معنا أبدًا.",
     forget_learned_senders: "نسيان المرسلين المحفوظين ({{count}})",
     forget_learned_senders_one: "نسيان المرسلين المحفوظين ({{count}})",
     forget_learned_senders_title: "هل تريد نسيان المرسلين المحفوظين؟",
-    forget_learned_senders_description: "تُفرز رسائل هؤلاء المرسلين تلقائيًا مرة أخرى. تبقى الرسائل التي نقلتها بنفسك حيث وضعتها.",
+    forget_learned_senders_description:
+      "تُفرز رسائل هؤلاء المرسلين تلقائيًا مرة أخرى. تبقى الرسائل التي نقلتها بنفسك حيث وضعتها.",
     forget_learned_senders_confirm: "نسيان",
     custom_categories_title: "الفئات المخصصة",
     custom_categories_tutorial:
@@ -3280,8 +3315,7 @@ export const ar = {
     purge_alias_confirm_message:
       "هل تريد حذف {{ address }} نهائيًا؟ لا يمكن التراجع عن هذا الإجراء. يبقى العنوان محجوزًا لحسابك، لذا لا يمكن لأي شخص آخر المطالبة به أبدًا.",
     alias_purged: "تم حذف الاسم المستعار نهائيًا",
-    failed_purge_alias:
-      "تعذّر حذف هذا الاسم المستعار. حاول مجددًا.",
+    failed_purge_alias: "تعذّر حذف هذا الاسم المستعار. حاول مجددًا.",
     empty_trash_confirm_title: "إفراغ المحذوفة مؤخرًا؟",
     empty_trash_confirm_message:
       "هل تريد حذف جميع الأسماء المستعارة البالغ عددها {{ count }} في المحذوفة مؤخرًا نهائيًا؟ لا يمكن التراجع عن هذا الإجراء. تبقى العناوين محجوزة لحسابك، لذا لا يمكن لأي شخص آخر المطالبة بها.",
@@ -3339,7 +3373,7 @@ export const ar = {
     alias_field_websites_label: "المواقع",
     alias_sender_pinning_title: "تثبيت المُرسِل",
     alias_sender_pinning_info:
-      "اختر من يمكنه إرسال البريد إلى هذا الاسم المستعار. مع \"إيقاف\"، يمكن لأي شخص الوصول إليك. \"القفل على أول مُرسِل\" يقبل البريد فقط ممن يراسل هذا الاسم المستعار أولًا، وهو مناسب للتسجيلات لمرة واحدة. \"قائمة السماح\" تقبل البريد فقط من الأشخاص الذين تضيفهم.",
+      'اختر من يمكنه إرسال البريد إلى هذا الاسم المستعار. مع "إيقاف"، يمكن لأي شخص الوصول إليك. "القفل على أول مُرسِل" يقبل البريد فقط ممن يراسل هذا الاسم المستعار أولًا، وهو مناسب للتسجيلات لمرة واحدة. "قائمة السماح" تقبل البريد فقط من الأشخاص الذين تضيفهم.',
     alias_sender_pinning_description:
       "تحكّم في المُرسِلين المسموح لهم بالوصول إلى هذا الاسم المستعار.",
     alias_sender_pin_mode_off: "إيقاف",
@@ -3353,22 +3387,28 @@ export const ar = {
     alias_sender_add: "إضافة مُرسِل",
     alias_sender_add_from_contacts: "إضافة من جهات الاتصال",
     alias_sender_pick_title: "إضافة مُرسِلين من جهات الاتصال",
-    alias_sender_pick_description: "اختر من يمكنه الإرسال إلى هذا العنوان. تُضاف كل جهة اتصال تختارها إلى قائمة السماح، ويمكنك إزالتها في أي وقت.",
+    alias_sender_pick_description:
+      "اختر من يمكنه الإرسال إلى هذا العنوان. تُضاف كل جهة اتصال تختارها إلى قائمة السماح، ويمكنك إزالتها في أي وقت.",
     alias_sender_pick_select_all: "تحديد الكل",
     alias_sender_pick_selected: "المحدد: {{count}}",
     alias_sender_pick_selected_one: "المحدد: {{count}}",
     alias_sender_pick_already_added: "مُضاف بالفعل",
     alias_sender_pick_blocked: "محظور",
-    alias_sender_pick_no_contacts_title: "لا توجد جهات اتصال لديها عنوان بريد إلكتروني",
-    alias_sender_pick_no_contacts_description: "تظهر هنا جهات الاتصال التي تحفظها مع عنوان بريد إلكتروني.",
-    alias_sender_pick_all_added: "جميع جهات اتصالك موجودة بالفعل في هذه القائمة.",
-    alias_sender_pick_limit: "يمكنك إضافة ما يصل إلى {{count}} مُرسِل في المرة الواحدة.",
+    alias_sender_pick_no_contacts_title:
+      "لا توجد جهات اتصال لديها عنوان بريد إلكتروني",
+    alias_sender_pick_no_contacts_description:
+      "تظهر هنا جهات الاتصال التي تحفظها مع عنوان بريد إلكتروني.",
+    alias_sender_pick_all_added:
+      "جميع جهات اتصالك موجودة بالفعل في هذه القائمة.",
+    alias_sender_pick_limit:
+      "يمكنك إضافة ما يصل إلى {{count}} مُرسِل في المرة الواحدة.",
     alias_sender_pick_submit: "إضافة المُرسِلين",
     alias_sender_pick_submit_count: "إضافة المُرسِلين ({{count}})",
     alias_sender_pick_submit_count_one: "إضافة المُرسِلين ({{count}})",
     alias_sender_pick_added: "المُرسِلون المضافون: {{count}}",
     alias_sender_pick_added_one: "المُرسِلون المضافون: {{count}}",
-    alias_sender_pick_partial: "تمت إضافة {{added}} من أصل {{total}}. يبقى الباقي محددًا لتتمكن من المحاولة مرة أخرى.",
+    alias_sender_pick_partial:
+      "تمت إضافة {{added}} من أصل {{total}}. يبقى الباقي محددًا لتتمكن من المحاولة مرة أخرى.",
     alias_sender_pick_address_count: "العناوين: {{count}}",
     alias_sender_pick_address_count_one: "العناوين: {{count}}",
     alias_sender_email_placeholder: "sender@example.com",
@@ -3385,8 +3425,7 @@ export const ar = {
     alias_delete_failed: "تعذّر حذف الاسم المستعار. حاول مرة أخرى.",
     domain_address_delete_failed: "تعذّر حذف العنوان. حاول مرة أخرى.",
     domain_delete_failed: "تعذّر حذف النطاق. حاول مرة أخرى.",
-    aliases_load_failed:
-      "تعذّر تحميل أسمائك المستعارة. حاول مرة أخرى.",
+    aliases_load_failed: "تعذّر تحميل أسمائك المستعارة. حاول مرة أخرى.",
     alias_rules_title: "القواعد",
     alias_rules_info:
       "تتعامل القواعد مع البريد قبل وصوله إلى صندوق الوارد. بناءً على المُرسِل أو الموضوع، يمكن للقاعدة حظر الرسالة أو نقلها إلى المهملات أو تطبيق تصنيف عليها.",
@@ -3468,7 +3507,8 @@ export const ar = {
     alias_apply_existing_started:
       "يجري تطبيق إعدادات التسليم على البريد الحالي. تعمل العملية في الخلفية.",
     alias_apply_existing_failed: "تعذّر بدء تطبيق هذه الإعدادات. حاول مرة أخرى.",
-    alias_apply_existing_cancel_failed: "تعذّر إيقاف هذه العملية. حاول مرة أخرى.",
+    alias_apply_existing_cancel_failed:
+      "تعذّر إيقاف هذه العملية. حاول مرة أخرى.",
     alias_apply_existing_queued: "في قائمة الانتظار...",
     alias_apply_existing_progress:
       "جارٍ التطبيق: تم فحص {{scanned}}، وتحديث {{applied}}",
@@ -3476,7 +3516,8 @@ export const ar = {
       "جارٍ التطبيق: تم فحص {{scanned}} من {{total}}، وتحديث {{applied}}",
     alias_apply_existing_done: "تم: فحص {{scanned}}، وتحديث {{applied}}",
     alias_apply_existing_canceled: "تم الإيقاف: تحديث {{applied}}",
-    alias_apply_existing_error: "تعذّر تطبيق هذه الإعدادات على البريد الحالي. حاول مرة أخرى.",
+    alias_apply_existing_error:
+      "تعذّر تطبيق هذه الإعدادات على البريد الحالي. حاول مرة أخرى.",
     alias_apply_existing_unavailable:
       "لا يمكن نقل البريد الموجود في حسابك بالفعل إلى البريد العشوائي.",
     alias_apply_existing_confirm_folder_label:
@@ -3582,14 +3623,31 @@ export const ar = {
     alias_tab_ghost: "الأسماء المستعارة الشبحية",
     alias_tab_sending: "الإرسال",
     sending_blocks_title: "الإرسال",
-    sending_blocks_description: "اختر العناوين التي يمكنها إرسال البريد. عند إيقاف الإرسال لعنوان ما، يظل يستقبل البريد.",
+    sending_blocks_description:
+      "اختر العناوين التي يمكنها إرسال البريد. عند إيقاف الإرسال لعنوان ما، يظل يستقبل البريد.",
     sending_blocks_search_placeholder: "البحث في العناوين",
     sending_blocks_empty: "ليس لديك أسماء مستعارة أو عناوين نطاق بعد.",
     sending_blocks_sending_allowed: "الإرسال مسموح",
     sending_blocks_toggle_label: "السماح بالإرسال من {{ email }}",
-    sending_blocks_update_failed: "تعذّر تحديث الإرسال لهذا العنوان. حاول مرة أخرى.",
+    sending_blocks_update_failed:
+      "تعذّر تحديث الإرسال لهذا العنوان. حاول مرة أخرى.",
+    encryption_pq_heading: "الحماية ما بعد الكمّية",
+    encryption_pq_detail:
+      "عندما يمتلك حسابا Aster مفاتيح متوافقة، يجمع التطبيق بين اتفاق المفاتيح التقليدي وML-KEM-768 ويشتق سرًا مشتركًا باستخدام HKDF-SHA-256. يساعد ذلك على حماية الرسائل من الهجمات الكمّية المستقبلية.",
+    encryption_pq_compatibility:
+      "يظل OpenPGP القياسي متاحًا للمستلمين المتوافقين خارج Aster. تتطلب الحماية ما بعد الكمّية مفاتيح متوافقة لدى المستلم.",
+    export_private_key_confirm: "أفهم المخاطر وسأحافظ على أمان مفتاحي الخاص.",
+    ghost_aliases_send_explanation:
+      "أنشئ عنوان إرسال مؤقتًا في نافذة الإنشاء للحفاظ على خصوصية عنوانك الأساسي.",
+    ghost_aliases_receive_explanation:
+      "الردود والمحادثات المستمرة مسموح بها. للبريد الوارد فقط، استخدم الأسماء المستعارة العادية بدلًا من ذلك.",
+    ghost_aliases_policy_explanation:
+      "أنت مسؤول عن الأسماء المستعارة التي تنشئها. قد يحقق Aster في إساءة الاستخدام ويقيّد الحسابات وفقًا لشروطه.",
+    sending_blocks_primary_always_enabled:
+      "الإرسال مفعّل دائمًا لعنوانك الأساسي.",
     sending_blocks_primary_label: "العنوان الأساسي",
-    sending_blocks_all_disabled: "الإرسال متوقف لكل العناوين، لذا لا يمكنك إرسال البريد. لإرسال البريد، شغّل الإرسال لعنوان واحد على الأقل.",
+    sending_blocks_all_disabled:
+      "الإرسال متوقف لكل العناوين، لذا لا يمكنك إرسال البريد. لإرسال البريد، شغّل الإرسال لعنوان واحد على الأقل.",
     alias_tab_preferences: "التفضيلات",
     alias_search_placeholder: "البحث في الأسماء المستعارة...",
     alias_filter_all: "الكل",
@@ -3657,8 +3715,7 @@ export const ar = {
       "تعذّر فك تشفير {{count}} من الأسماء المستعارة الشبحية ولم تُدرج.",
     alias_export_undecryptable_ghost_one:
       "تعذّر فك تشفير {{count}} اسم مستعار شبحي ولم يُدرج.",
-    alias_export_load_failed:
-      "تعذّر تحميل الأدلة أو الأسماء المستعارة الشبحية.",
+    alias_export_load_failed: "تعذّر تحميل الأدلة أو الأسماء المستعارة الشبحية.",
     alias_export_failed: "تعذّر تصدير أسمائك المستعارة. لم يتم تنزيل أي شيء.",
     alias_import_csv: "استيراد الأسماء المستعارة",
     alias_import_progress: "جارٍ استيراد {{current}} من {{total}}...",
@@ -4022,7 +4079,8 @@ export const ar = {
     fam_org_ret_enforce_info_title: "الفرض على جميع الأعضاء",
     fam_org_ret_enforce_info_desc:
       "عند التفعيل، تُطبَّق قيود الاحتفاظ هذه على كل حساب عضو ولا يمكن للأعضاء تغييرها. عند التعطيل، تنطبق القيود على حسابك فقط.",
-    fam_org_ret_enforce_on_desc: "مفروض على جميع الأعضاء. لا يمكن للأعضاء تجاوزه.",
+    fam_org_ret_enforce_on_desc:
+      "مفروض على جميع الأعضاء. لا يمكن للأعضاء تجاوزه.",
     fam_org_ret_enforce_off_desc:
       "عند التفعيل، تنطبق هذه القيود على جميع حسابات الأعضاء. لا يمكن للأعضاء تجاوزها.",
     fam_org_ret_saving: "جارٍ الحفظ...",
@@ -4237,8 +4295,7 @@ export const ar = {
     trusted_devices_last_seen: "آخر ظهور",
     trusted_devices_revoke_confirm: "إلغاء {{ name }}؟",
     trusted_devices_revoke_all: "إلغاء الكل",
-    trusted_devices_revoke_all_confirm:
-      "هل تريد إلغاء جميع الأجهزة؟",
+    trusted_devices_revoke_all_confirm: "هل تريد إلغاء جميع الأجهزة؟",
     trusted_devices_revoked_all_toast: "تم إلغاء جميع الأجهزة",
     bridge: "Bridge",
     bridge_description: "اربط Aster بأي تطبيق بريد يدعم IMAP أو SMTP",
@@ -4272,7 +4329,9 @@ export const ar = {
     bridge_support_reddit_desc: "تابع الإعلانات وشارك في النقاشات",
     bridge_support_github_desc: "اطّلع على الشفرة المصدرية وأبلغ عن مشكلة",
     bridge_all_platforms: "جميع المنصات",
-    bridge_upgrade_benefit_clients: "يعمل مع Apple Mail وThunderbird وOutlook",
+    bridge_upgrade_headline: "استخدم تطبيق البريد المفضل لديك مع {{ plan }}",
+    bridge_upgrade_benefit_clients:
+      "وكل تطبيقات البريد الأخرى تقريبًا. إذا كان التطبيق يدعم IMAP وSMTP، فهو يعمل مع Aster Bridge.",
     bridge_upgrade_benefit_local: "يعمل محليًا، لذا يبقى بريدك مشفّرًا",
     bridge_upgrade_benefit_platforms: "متوفر على Windows وmacOS وLinux",
     bridge_upgrade_benefit_cli: "يتضمّن إصدارًا لسطر الأوامر للخوادم",
@@ -4370,8 +4429,7 @@ export const ar = {
     color_theme_pink: "وردي",
     color_theme_black: "أسود",
     custom_theme_title: "سمة مخصصة",
-    custom_theme_description:
-      "أنشئ لوحة ألوانك الخاصة، وتُخزَّن على جهازك",
+    custom_theme_description: "أنشئ لوحة ألوانك الخاصة، وتُخزَّن على جهازك",
     custom_theme_colors_title: "ألوان السمة",
     custom_theme_color_label: "اللون الأساسي",
     language_format_title: "اللغة والتنسيق",
@@ -4442,51 +4500,64 @@ export const ar = {
     your_encryption_key: "مفتاح OpenPGP الخاص بك",
     key_fingerprint: "رمز التحقق",
     external_key_title: "مفتاح OpenPGP الخاص بك",
-    external_key_description: "استورد مفتاحًا تستخدمه بالفعل في تطبيقات أخرى. يستخدمه Aster Mail لقراءة البريد المشفّر بهذا المفتاح، وعندما تنشره يمكن للأشخاص من خارج Aster العثور عليه.",
+    external_key_description:
+      "استورد مفتاحًا تستخدمه بالفعل في تطبيقات أخرى. يستخدمه Aster Mail لقراءة البريد المشفّر بهذا المفتاح، وعندما تنشره يمكن للأشخاص من خارج Aster العثور عليه.",
     external_key_none: "لم تستورد أي مفتاح.",
     external_key_import: "استيراد مفتاح",
     external_key_import_title: "استيراد مفتاح OpenPGP الخاص بك",
-    external_key_import_description: "اختر الملف الذي يحتوي على مفتاحك الخاص. يشفّر Aster Mail المفتاح بمفاتيح حسابك قبل أن يغادر هذا الجهاز.",
+    external_key_import_description:
+      "اختر الملف الذي يحتوي على مفتاحك الخاص. يشفّر Aster Mail المفتاح بمفاتيح حسابك قبل أن يغادر هذا الجهاز.",
     external_key_file_label: "ملف المفتاح",
     external_key_choose_file: "اختيار ملف",
     external_key_passphrase_label: "عبارة مرور المفتاح",
-    external_key_passphrase_hint: "إذا كان لمفتاحك عبارة مرور، فأدخلها هنا. لا يخزّنها Aster Mail.",
+    external_key_passphrase_hint:
+      "إذا كان لمفتاحك عبارة مرور، فأدخلها هنا. لا يخزّنها Aster Mail.",
     external_key_check: "متابعة",
     external_key_review_title: "مراجعة مفتاحك",
-    external_key_review_description: "تحقق من هذه التفاصيل قبل استيراد المفتاح.",
+    external_key_review_description:
+      "تحقق من هذه التفاصيل قبل استيراد المفتاح.",
     external_key_algorithm: "الخوارزمية",
     external_key_expiry: "تاريخ الانتهاء",
     external_key_never_expires: "لا تنتهي صلاحيته",
     external_key_expires_on: "تنتهي صلاحيته في {{date}}",
-    external_key_expires_soon: "تنتهي صلاحية هذا المفتاح في {{date}}. لمواصلة تلقي البريد المشفّر، مدّد الصلاحية في التطبيق الذي أنشأت فيه المفتاح، ثم استبدله هنا.",
+    external_key_expires_soon:
+      "تنتهي صلاحية هذا المفتاح في {{date}}. لمواصلة تلقي البريد المشفّر، مدّد الصلاحية في التطبيق الذي أنشأت فيه المفتاح، ثم استبدله هنا.",
     external_key_expires_soon_short: "تنتهي صلاحيته قريبًا",
-    external_key_warning_rsa_2048: "يستخدم هذا المفتاح RSA بطول 2048 بت، وهو أقل من التوصيات الحالية. فكّر في إنشاء مفتاح أقوى.",
+    external_key_warning_rsa_2048:
+      "يستخدم هذا المفتاح RSA بطول 2048 بت، وهو أقل من التوصيات الحالية. فكّر في إنشاء مفتاح أقوى.",
     external_key_changes_title: "يُجري Aster Mail هذه التغييرات على المفتاح:",
-    external_key_change_preferences: "يحدّث تفضيلات الخوارزميات حتى يستخدم المرسلون تشفيرًا قويًا.",
+    external_key_change_preferences:
+      "يحدّث تفضيلات الخوارزميات حتى يستخدم المرسلون تشفيرًا قويًا.",
     external_key_change_user_id: "يضيف {{address}} إلى المفتاح.",
     external_key_change_attributes: "يزيل الصور المرفقة بالمفتاح.",
     external_key_change_certifications: "يزيل توقيعات الأشخاص الآخرين.",
     external_key_change_user_ids_removed: "يزيل الهويات المنتهية أو الملغاة.",
     external_key_change_subkeys_removed: "يزيل المفاتيح الفرعية غير الصالحة.",
-    external_key_replace_warning: "يؤدي استبدال المفتاح إلى حذف مفتاحك الحالي. يصبح البريد المشفّر بالمفتاح القديم غير قابل للقراءة على كل الأجهزة.",
+    external_key_replace_warning:
+      "يؤدي استبدال المفتاح إلى حذف مفتاحك الحالي. يصبح البريد المشفّر بالمفتاح القديم غير قابل للقراءة على كل الأجهزة.",
     external_key_imported: "تم استيراد المفتاح",
     external_key_your_key: "المفتاح المستورد",
     external_key_published: "منشور",
     external_key_not_published: "غير منشور",
     external_key_publish_label: "النشر للمرسلين الخارجيين",
-    external_key_publish_description: "يعثر الأشخاص من خارج Aster الذين يبحثون عن {{address}} على هذا المفتاح ويستخدمونه لتشفير البريد المرسل إليك.",
+    external_key_publish_description:
+      "يعثر الأشخاص من خارج Aster الذين يبحثون عن {{address}} على هذا المفتاح ويستخدمونه لتشفير البريد المرسل إليك.",
     external_key_stop_publishing: "إيقاف النشر",
     external_key_published_toast: "تم نشر المفتاح",
     external_key_unpublished_toast: "لم يعد المفتاح منشورًا",
     external_key_replace: "استبدال المفتاح",
     external_key_delete: "حذف المفتاح",
     external_key_delete_title: "هل تريد حذف المفتاح المستورد؟",
-    external_key_delete_message: "يصبح البريد الذي شفّره المرسلون الخارجيون بهذا المفتاح غير قابل للقراءة على كل الأجهزة. لا يمكنك التراجع عن هذا الإجراء.",
+    external_key_delete_message:
+      "يصبح البريد الذي شفّره المرسلون الخارجيون بهذا المفتاح غير قابل للقراءة على كل الأجهزة. لا يمكنك التراجع عن هذا الإجراء.",
     external_key_deleted_toast: "تم حذف المفتاح",
-    external_key_devices_not_ready: "لا يمكن لبعض أجهزتك استخدام هذا المفتاح بعد. حدّث Aster Mail على هذه الأجهزة، ثم حاول مرة أخرى.",
+    external_key_devices_not_ready:
+      "لا يمكن لبعض أجهزتك استخدام هذا المفتاح بعد. حدّث Aster Mail على هذه الأجهزة، ثم حاول مرة أخرى.",
     external_key_device_row: "{{platform}}، آخر نشاط في {{date}}",
-    external_key_needs_reimport: "لا يستطيع Aster Mail فتح المفتاح المستورد على هذا الجهاز. لمواصلة قراءة البريد المشفّر به، استورد المفتاح مرة أخرى.",
-    external_key_needs_upgrade: "لاستيراد مفتاحك الخاص، غيّر كلمة المرور أولًا. يؤدي تغييرها إلى ترقية حسابك إلى صيغة المفتاح التي تحتاجها هذه الميزة.",
+    external_key_needs_reimport:
+      "لا يستطيع Aster Mail فتح المفتاح المستورد على هذا الجهاز. لمواصلة قراءة البريد المشفّر به، استورد المفتاح مرة أخرى.",
+    external_key_needs_upgrade:
+      "لاستيراد مفتاحك الخاص، غيّر كلمة المرور أولًا. يؤدي تغييرها إلى ترقية حسابك إلى صيغة المفتاح التي تحتاجها هذه الميزة.",
     external_key_open_password_settings: "فتح إعدادات كلمة المرور",
     external_key_export_public: "تصدير المفتاح العام",
     external_key_device_android: "Android",
@@ -4495,56 +4566,85 @@ export const ar = {
     external_key_device_web: "الويب",
     external_key_device_bridge: "Aster Bridge",
     external_key_device_other: "جهاز آخر",
-    external_key_uid_mismatch: "لا يتضمن هذا المفتاح {{address}}، لذا فهو غير منشور. لنشره، أضف معرّف مستخدم بهذا العنوان في التطبيق الذي أنشأت فيه المفتاح، ثم استورد المفتاح مرة أخرى.",
-    external_key_error_unreadable: "لا يستطيع Aster Mail قراءة هذا الملف. اختر ملفًا يحتوي على مفتاح OpenPGP خاص.",
-    external_key_error_read_file: "لا يستطيع Aster Mail فتح هذا الملف. حاول مرة أخرى.",
-    external_key_error_not_private: "يحتوي هذا الملف على مفتاح عام. اختر الملف الذي يحتوي على مفتاحك الخاص.",
-    external_key_error_unsupported_version: "لا يدعم Aster Mail إصدار المفتاح هذا. استخدم مفتاحًا من الإصدار 4.",
-    external_key_error_unsupported_algorithm: "يدعم Aster Mail مفاتيح RSA وCurve25519. يستخدم هذا المفتاح خوارزمية أخرى.",
-    external_key_error_weak_rsa: "طول مفتاح RSA هذا أقل من 2048 بت. استخدم مفتاحًا أقوى.",
-    external_key_error_stub_key: "لا يحتوي هذا المفتاح على كل أجزائه الخاصة. إذا كنت تحفظه على بطاقة ذكية، فصدّر نسخة كاملة بدلًا من ذلك.",
-    external_key_error_passphrase_required: "لهذا المفتاح عبارة مرور. أدخلها للمتابعة.",
+    external_key_uid_mismatch:
+      "لا يتضمن هذا المفتاح {{address}}، لذا فهو غير منشور. لنشره، أضف معرّف مستخدم بهذا العنوان في التطبيق الذي أنشأت فيه المفتاح، ثم استورد المفتاح مرة أخرى.",
+    external_key_error_unreadable:
+      "لا يستطيع Aster Mail قراءة هذا الملف. اختر ملفًا يحتوي على مفتاح OpenPGP خاص.",
+    external_key_error_read_file:
+      "لا يستطيع Aster Mail فتح هذا الملف. حاول مرة أخرى.",
+    external_key_error_not_private:
+      "يحتوي هذا الملف على مفتاح عام. اختر الملف الذي يحتوي على مفتاحك الخاص.",
+    external_key_error_unsupported_version:
+      "لا يدعم Aster Mail إصدار المفتاح هذا. استخدم مفتاحًا من الإصدار 4.",
+    external_key_error_unsupported_algorithm:
+      "يدعم Aster Mail مفاتيح RSA وCurve25519. يستخدم هذا المفتاح خوارزمية أخرى.",
+    external_key_error_weak_rsa:
+      "طول مفتاح RSA هذا أقل من 2048 بت. استخدم مفتاحًا أقوى.",
+    external_key_error_stub_key:
+      "لا يحتوي هذا المفتاح على كل أجزائه الخاصة. إذا كنت تحفظه على بطاقة ذكية، فصدّر نسخة كاملة بدلًا من ذلك.",
+    external_key_error_passphrase_required:
+      "لهذا المفتاح عبارة مرور. أدخلها للمتابعة.",
     external_key_error_wrong_passphrase: "عبارة المرور غير صحيحة.",
-    external_key_error_expired: "انتهت صلاحية هذا المفتاح. مدّد صلاحيته في التطبيق الذي أنشأته فيه، ثم استورده مرة أخرى.",
+    external_key_error_expired:
+      "انتهت صلاحية هذا المفتاح. مدّد صلاحيته في التطبيق الذي أنشأته فيه، ثم استورده مرة أخرى.",
     external_key_error_revoked: "هذا المفتاح ملغى، لذا لا يمكنك استيراده.",
     external_key_revocation_saved: "تم حفظ الإبطال. لم يعد مفتاحك منشورًا.",
-    external_key_error_invalid_signature: "التوقيع الذاتي لهذا المفتاح غير صالح.",
-    external_key_error_weak_signature: "هذا المفتاح موقّع بخوارزمية تجزئة ضعيفة. وقّعه مرة أخرى باستخدام SHA-256 أو أقوى.",
-    external_key_error_no_encryption_subkey: "لا يحتوي هذا المفتاح على مفتاح فرعي يمكنه تشفير البريد.",
-    external_key_error_fingerprint_changed: "لا يستطيع Aster Mail تجهيز هذا المفتاح دون تغيير بصمته. جرّب مفتاحًا آخر.",
-    external_key_error_exists: "لديك مفتاح مستورد بالفعل. لاستخدام مفتاح آخر، استبدله.",
+    external_key_error_invalid_signature:
+      "التوقيع الذاتي لهذا المفتاح غير صالح.",
+    external_key_error_weak_signature:
+      "هذا المفتاح موقّع بخوارزمية تجزئة ضعيفة. وقّعه مرة أخرى باستخدام SHA-256 أو أقوى.",
+    external_key_error_no_encryption_subkey:
+      "لا يحتوي هذا المفتاح على مفتاح فرعي يمكنه تشفير البريد.",
+    external_key_error_fingerprint_changed:
+      "لا يستطيع Aster Mail تجهيز هذا المفتاح دون تغيير بصمته. جرّب مفتاحًا آخر.",
+    external_key_error_exists:
+      "لديك مفتاح مستورد بالفعل. لاستخدام مفتاح آخر، استبدله.",
     external_key_error_generic: "حدث خطأ ما. حاول مرة أخرى.",
     key_publish_step_up_title: "أكّد كلمة المرور",
-    key_publish_step_up_renewal_description: "تم تجديد مفتاح التشفير الخاص بك. لنشر المفتاح الجديد حتى يتمكن الآخرون من إرسال بريد مشفر إليك، أدخل كلمة المرور.",
-    key_publish_step_up_external_description: "لنشر مفتاحك حتى يتمكن الآخرون من العثور عليه، أدخل كلمة المرور.",
+    key_publish_step_up_renewal_description:
+      "تم تجديد مفتاح التشفير الخاص بك. لنشر المفتاح الجديد حتى يتمكن الآخرون من إرسال بريد مشفر إليك، أدخل كلمة المرور.",
+    key_publish_step_up_external_description:
+      "لنشر مفتاحك حتى يتمكن الآخرون من العثور عليه، أدخل كلمة المرور.",
     key_publish_step_up_repair_description:
       "لتحديث مفتاح هوية حسابك وإكمال تحديث المفاتيح، أدخل كلمة المرور.",
     key_publish_step_up_confirm: "نشر المفتاح",
     external_key_error_step_up: "لنشر مفتاحك، أكّد كلمة المرور وحاول مرة أخرى.",
-    external_key_error_file_too_large: "يتجاوز حجم هذا الملف 1 ميغابايت. اختر الملف الذي يحتوي على مفتاحك فقط.",
-    external_key_error_rsa_too_large: "يتجاوز طول مفتاح RSA هذا 4096 بت. يدعم Aster Mail مفاتيح RSA حتى 4096 بت.",
-    external_key_error_invalid_key_material: "لا يتطابق الجزء الخاص من هذا المفتاح مع جزئه العام، لذا قد يكون الملف تالفًا. صدّر نسخة جديدة من المفتاح وحاول مرة أخرى.",
-    external_key_error_no_user_id: "لا يحتوي هذا المفتاح على معرّف مستخدم صالح. أضف معرّفًا في التطبيق الذي أنشأت فيه المفتاح، ثم استورده مرة أخرى.",
-    external_key_error_aster_key: "أنشأ Aster Mail هذا المفتاح لحسابك. استورد مفتاحًا أنشأته في تطبيق آخر.",
+    external_key_error_file_too_large:
+      "يتجاوز حجم هذا الملف 1 ميغابايت. اختر الملف الذي يحتوي على مفتاحك فقط.",
+    external_key_error_rsa_too_large:
+      "يتجاوز طول مفتاح RSA هذا 4096 بت. يدعم Aster Mail مفاتيح RSA حتى 4096 بت.",
+    external_key_error_invalid_key_material:
+      "لا يتطابق الجزء الخاص من هذا المفتاح مع جزئه العام، لذا قد يكون الملف تالفًا. صدّر نسخة جديدة من المفتاح وحاول مرة أخرى.",
+    external_key_error_no_user_id:
+      "لا يحتوي هذا المفتاح على معرّف مستخدم صالح. أضف معرّفًا في التطبيق الذي أنشأت فيه المفتاح، ثم استورده مرة أخرى.",
+    external_key_error_aster_key:
+      "أنشأ Aster Mail هذا المفتاح لحسابك. استورد مفتاحًا أنشأته في تطبيق آخر.",
     external_key_error_bad_challenge: "انتهت صلاحية طلب التحقق. حاول مرة أخرى.",
-    external_key_error_bad_signature: "تعذّر على Aster Mail التحقق من أن هذا المفتاح يخصك. تأكد من أنك اخترت ملف المفتاح الصحيح، ثم حاول مرة أخرى.",
+    external_key_error_bad_signature:
+      "تعذّر على Aster Mail التحقق من أن هذا المفتاح يخصك. تأكد من أنك اخترت ملف المفتاح الصحيح، ثم حاول مرة أخرى.",
     external_key_error_not_available: "استيراد مفتاحك الخاص غير متاح لحسابك.",
-    external_key_error_account_changed: "بدّلت الحساب أثناء حفظ المفتاح. ارجع إلى الحساب الذي تريد استخدامه، ثم حاول مرة أخرى.",
-    external_key_error_key_changed: "تغيّر مفتاحك المستورد على جهاز آخر. أغلق هذه النافذة وحاول مرة أخرى.",
-    external_key_error_stop_publishing: "تعذّر على Aster Mail إيقاف نشر مفتاحك. حاول مرة أخرى.",
+    external_key_error_account_changed:
+      "بدّلت الحساب أثناء حفظ المفتاح. ارجع إلى الحساب الذي تريد استخدامه، ثم حاول مرة أخرى.",
+    external_key_error_key_changed:
+      "تغيّر مفتاحك المستورد على جهاز آخر. أغلق هذه النافذة وحاول مرة أخرى.",
+    external_key_error_stop_publishing:
+      "تعذّر على Aster Mail إيقاف نشر مفتاحك. حاول مرة أخرى.",
     external_key_revocation_confirm_title: "هل تريد حفظ المفتاح الملغى؟",
-    external_key_revocation_confirm_message: "يلغي هذا الملف مفتاحك المستورد. عند حفظه، يتوقف Aster Mail عن نشر المفتاح، ولا يمكن لأحد استخدامه لتشفير رسائل جديدة إليك. يظل بإمكانك قراءة الرسائل التي تلقيتها بالفعل.",
+    external_key_revocation_confirm_message:
+      "يلغي هذا الملف مفتاحك المستورد. عند حفظه، يتوقف Aster Mail عن نشر المفتاح، ولا يمكن لأحد استخدامه لتشفير رسائل جديدة إليك. يظل بإمكانك قراءة الرسائل التي تلقيتها بالفعل.",
     external_key_revocation_confirm: "حفظ الإلغاء",
     external_key_loading: "جارٍ تحميل إعدادات مفتاحك",
     external_key_expired_short: "منتهي الصلاحية",
     info_fingerprint_title: "ما هذا الرمز؟",
     info_fingerprint_description:
       "رمز قصير يُنشأ من مفتاح التشفير الخاص بك. إذا قارن الشخص الذي تتراسل معه هذا الرمز برمزه وتطابقا، يمكن لكليكما التأكد من أن رسائلكما خاصة ولم يتم العبث بها.",
+    info_active_key_title: "المفتاح النشط",
+    info_active_key_description:
+      "يستخدم Aster هذا المفتاح لتشفير بريدك وتوقيعه. تبقى المفاتيح السابقة محفوظة، لذا يمكنك قراءة الرسائل الأقدم.",
     copy_fingerprint: "نسخ رمز التحقق",
     copy_public_key: "نسخ المفتاح العام",
     view_public_key: "عرض المفتاح العام",
-    failed_download_codes:
-      "تعذّر تنزيل رموز الاسترداد. حاول مرة أخرى.",
+    failed_download_codes: "تعذّر تنزيل رموز الاسترداد. حاول مرة أخرى.",
     export_keys: "تصدير المفاتيح ورموز الاسترداد",
     recovery_codes: "رموز الاسترداد",
     changes_saved_automatically: "يتم حفظ التغييرات تلقائيًا",
@@ -4619,8 +4719,7 @@ export const ar = {
     unsubscribe_confirm: "تأكيد إلغاء الاشتراك",
     unsubscribe_confirm_enabled:
       "التأكيد قبل فتح صفحة إلغاء الاشتراك الخاصة بالمرسل",
-    unsubscribe_confirm_disabled:
-      "تُفتح صفحات إلغاء الاشتراك دون تأكيد",
+    unsubscribe_confirm_disabled: "تُفتح صفحات إلغاء الاشتراك دون تأكيد",
     external_link_warning_enabled:
       "إظهار تحذير قبل فتح الروابط الخارجية في الرسائل",
     external_link_warning_disabled: "تُفتح الروابط مباشرة بدون تأكيد",
@@ -4654,6 +4753,7 @@ export const ar = {
     rotate_keys_now: "تدوير المفاتيح الآن",
     rotate_keys_description:
       "تدوير مفاتيح التشفير يدويًا. ستظل الرسائل القديمة قابلة للقراءة.",
+    rotate_keys_button: "تدوير",
     password: "كلمة المرور",
     change_password: "تغيير كلمة المرور",
     change_password_description: "تغيير كلمة مرور حسابك",
@@ -4705,8 +4805,7 @@ export const ar = {
     previous_password: "كلمة السر السابقة",
     password_change_sent_mail_locked:
       "تم تغيير كلمة السر. كانت {{count}} من الرسائل المرسلة مشفّرة بكلمة سر سابقة ولم يتم تحديثها. لفتحها، اختر استعادة البيانات في الشريط أعلى صندوق الوارد.",
-    password_changed_signing_out:
-      "تم تغيير كلمة المرور. جارٍ تسجيل خروجك...",
+    password_changed_signing_out: "تم تغيير كلمة المرور. جارٍ تسجيل خروجك...",
     password_changed_success: "تم تغيير كلمة المرور",
     session_security: "أمان الجلسة",
     browsers_and_devices: "المتصفحات والأجهزة",
@@ -4806,7 +4905,8 @@ export const ar = {
     emails_per_page_description:
       "عدد الرسائل المعروضة في كل صفحة في البريد الوارد والأرشيف والمجلدات الأخرى",
     continuous_scrolling: "التمرير المستمر",
-    continuous_scrolling_description: "تحميل المزيد من الرسائل أثناء التمرير بدلًا من عرضها في صفحات",
+    continuous_scrolling_description:
+      "تحميل المزيد من الرسائل أثناء التمرير بدلًا من عرضها في صفحات",
     immediately: "فورًا",
     after_1_second: "بعد ثانية واحدة",
     after_3_seconds: "بعد 3 ثوانٍ",
@@ -4875,8 +4975,7 @@ export const ar = {
     save_sent_copies: "حفظ البريد المرسل",
     save_sent_copies_description:
       "احتفظ بنسخة من كل رسالة ترسلها في مجلد المرسل. عند إيقاف هذا الخيار، لا يحتفظ Aster Mail بأي نسخة من الرسائل بعد تسليمها.",
-    save_sent_copies_failed:
-      "تعذر تحديث إعداد البريد المرسل. حاول مرة أخرى.",
+    save_sent_copies_failed: "تعذر تحديث إعداد البريد المرسل. حاول مرة أخرى.",
     undo_send_delay_description:
       "تأخير إرسال الرسائل حتى تتمكن من التراجع إذا لزم الأمر",
     cancellation_period: "فترة الإلغاء",
@@ -4908,11 +5007,15 @@ export const ar = {
     developer_mode_description:
       "إظهار علامة تبويب المطور مع معلومات البناء وحالة التشفير وأدوات التصحيح",
     launch_at_login: "فتح Aster Mail عند تسجيل الدخول",
-    launch_at_login_description: "يبدأ Aster Mail عند تسجيل الدخول إلى الكمبيوتر، لذا يصل البريد الجديد دون فتح التطبيق أولاً.",
+    launch_at_login_description:
+      "يبدأ Aster Mail عند تسجيل الدخول إلى الكمبيوتر، لذا يصل البريد الجديد دون فتح التطبيق أولاً.",
     start_minimized: "البدء مصغرًا",
-    start_minimized_description: "عند فتح Aster Mail عند تسجيل الدخول، يبقى في الخلفية دون نافذة. لفتحه، انقر على أيقونته في منطقة الإشعارات أو شريط القوائم.",
-    launch_at_login_move_to_applications: "لفتح Aster Mail عند تسجيل الدخول، انقله أولاً إلى مجلد التطبيقات.",
-    launch_at_login_reason: "افتح Aster Mail عند تسجيل الدخول ليصل البريد الجديد في الخلفية.",
+    start_minimized_description:
+      "عند فتح Aster Mail عند تسجيل الدخول، يبقى في الخلفية دون نافذة. لفتحه، انقر على أيقونته في منطقة الإشعارات أو شريط القوائم.",
+    launch_at_login_move_to_applications:
+      "لفتح Aster Mail عند تسجيل الدخول، انقله أولاً إلى مجلد التطبيقات.",
+    launch_at_login_reason:
+      "افتح Aster Mail عند تسجيل الدخول ليصل البريد الجديد في الخلفية.",
     close_to_tray: "الاستمرار بالعمل عند إغلاق النافذة",
     close_to_tray_description:
       "يبقى Aster Mail في منطقة الإشعارات ليستمر وصول البريد الجديد. أوقف هذا الخيار للإنهاء عند إغلاق النافذة.",
@@ -4920,13 +5023,16 @@ export const ar = {
     hide_dock_on_close_description:
       "عند إغلاق النافذة، يختفي Aster Mail من Dock ومن مبدّل التطبيقات ويستمر في العمل في شريط القائمة. لفتحه مرة أخرى، انقر على أيقونته في شريط القائمة.",
     download_location: "موقع التنزيل",
-    download_location_description: "اختر المجلد الذي تُحفظ فيه الملفات التي تنزّلها.",
+    download_location_description:
+      "اختر المجلد الذي تُحفظ فيه الملفات التي تنزّلها.",
     download_location_change: "تغيير",
     download_location_reset: "إعادة تعيين",
     download_location_changed: "تُحفظ التنزيلات الآن في المجلد الذي اخترته.",
     download_location_reset_done: "تُحفظ التنزيلات الآن في مجلد التنزيلات.",
-    download_location_unwritable: "لا يمكنك حفظ التنزيلات في هذا المجلد. اختر مجلدًا آخر.",
-    download_location_unavailable: "هذا المجلد غير متاح، لذا تُحفظ التنزيلات في مجلد التنزيلات حتى يعود.",
+    download_location_unwritable:
+      "لا يمكنك حفظ التنزيلات في هذا المجلد. اختر مجلدًا آخر.",
+    download_location_unavailable:
+      "هذا المجلد غير متاح، لذا تُحفظ التنزيلات في مجلد التنزيلات حتى يعود.",
     time_format: "تنسيق الوقت",
     time_format_description: "اختر كيفية عرض الوقت",
     twelve_hours: "12 ساعة",
@@ -4962,6 +5068,10 @@ export const ar = {
     default_sender_description:
       "تبدأ الرسائل الجديدة من هذا العنوان. وتستخدم الردود العنوان الذي وصلت إليه الرسالة.",
     default_sender_no_addresses: "لا توجد عناوين أخرى",
+    default_sender_summary: "Used when you start a new message.",
+    default_sender_info_title: "How your sender address is chosen",
+    default_sender_info_description:
+      "New messages start from the address you pick here. You can still change it in the From field while you write. When you reply, Aster uses the address the message was sent to, so your reply comes from the address the sender wrote to.",
     display_address_title: "عنوان العرض",
     display_address_description: "اعرض اسمًا مستعارًا أو عنوان نطاق في حسابك.",
     display_address_info:
@@ -5071,8 +5181,7 @@ export const ar = {
     billing_member_since: "عضو منذ {{date}}",
     billing_keep_title: "احتفظ بخطتك",
     billing_payment_method: "طريقة الدفع",
-    billing_switch_yearly_subtitle:
-      "{{monthly}}/شهريًا، تُفوتر {{yearly}} سنويًا",
+    billing_switch_yearly_subtitle: "{{monthly}}/شهريًا، تُفوتر {{yearly}} سنويًا",
     billing_save_amount: "وفّر {{amount}}",
     billing_term_heading: "فترة الفوترة",
     billing_pay_yearly: "الدفع سنويًا",
@@ -5088,10 +5197,13 @@ export const ar = {
     billing_storage_status_ok: "مساحة وفيرة",
     billing_storage_status_near: "ممتلئ تقريبًا",
     billing_storage_status_full: "إجراء مطلوب",
+    billing_storage_status_full_tip:
+      "You have reached the limit for your plan. Upgrade to add more.",
+    billing_storage_status_near_tip:
+      "You are close to the limit for your plan.",
     billing_upgrade_note: "ألغِ في أي وقت. بريدك يبقى معك.",
     billing_thanks_title: "شكرًا لدعمك Aster",
-    billing_thanks_body:
-      "يساعد دعمك فريقًا صغيرًا على مواصلة بناء Aster.",
+    billing_thanks_body: "يساعد دعمك فريقًا صغيرًا على مواصلة بناء Aster.",
     billing_thanks_free_title: "شكرًا لاستخدامك Aster",
     billing_thanks_free_body:
       "يبني فريق صغير Aster بعناية. قم بالترقية متى احتجت إلى مساحة أكبر أو أسماء مستعارة أو نطاقات مخصصة.",
@@ -5142,8 +5254,7 @@ export const ar = {
     credit_desc_returned_checkout_incomplete: "أُعيد لعدم إكمال عملية الدفع",
     credit_desc_returned_payment_failed: "أُعيد لفشل الدفعة المؤجّلة",
     credit_desc_reversed_invoice_voided: "أُلغي لإبطال الفاتورة",
-    credit_desc_reversed_refunded:
-      "أُلغي لاسترداد قيمة الشراء أو الاعتراض عليه",
+    credit_desc_reversed_refunded: "أُلغي لاسترداد قيمة الشراء أو الاعتراض عليه",
     credit_desc_referral_commission: "عمولة إحالة من اشتراك صديق",
     credit_desc_reversal_crypto_overpayment:
       "إلغاء رصيد الدفع الزائد بالعملات الرقمية",
@@ -5196,11 +5307,10 @@ export const ar = {
       "تعذّر تحصيل الدفعة. حدّث طريقة الدفع من الإعدادات، الفوترة، ثم أعد المحاولة.",
     plan_not_available:
       "هذه الخطة غير متاحة للشراء حاليًا. اختر خطة أخرى، أو عُد لاحقًا.",
-    failed_checkout:
-      "تعذّر فتح صفحة الدفع. حاول مجددًا. لم تتغير الفوترة.",
-    failed_billing_portal:
-      "تعذّر فتح بوابة الفوترة. حاول مجددًا. خطتك لم تتغير.",
-    subscription_cancelled: "تم إلغاء الاشتراك. يظل نشطًا حتى نهاية فترة الفوترة.",
+    failed_checkout: "تعذّر فتح صفحة الدفع. حاول مجددًا. لم تتغير الفوترة.",
+    failed_billing_portal: "تعذّر فتح بوابة الفوترة. حاول مجددًا. خطتك لم تتغير.",
+    subscription_cancelled:
+      "تم إلغاء الاشتراك. يظل نشطًا حتى نهاية فترة الفوترة.",
     failed_cancel_subscription:
       "تعذّر إلغاء اشتراكك. حاول مجددًا. خطتك لا تزال نشطة.",
     subscription_reactivated: "تمت إعادة تفعيل الاشتراك",
@@ -5302,8 +5412,7 @@ export const ar = {
       "تمرّ الطلبات عبر مرحّل تشغّله Aster على Cloudflare قبل وصولها إلى خوادم Aster. تبدو حركة المرور لشبكتك مثل حركة CDN العادية، وقد يفيد ذلك في الأماكن التي يُحجب فيها Aster. يظل Aster يرى عنوان IP الخاص بك. لإخفائه عن Aster، استخدم Tor.",
     "connection.status_connected": "متصل",
     "connection.status_connecting": "جارٍ الاتصال...",
-    "connection.status_error":
-      "انقطع الاتصال. تجري إعادة المحاولة تلقائيًا.",
+    "connection.status_error": "انقطع الاتصال. تجري إعادة المحاولة تلقائيًا.",
     "connection.status_disconnected": "غير متصل",
     "connection.tor_unavailable_fallback":
       "Tor غير متاحة في Aster Mail، لذا أصبح اتصالك الآن مباشرًا. لاستخدام Tor، افتح Aster Mail في Tor Browser.",
@@ -5329,7 +5438,8 @@ export const ar = {
     dmarc_record: "سجل DMARC (TXT)",
     tls_reporting: "تقارير TLS",
     tlsrpt_record: "سجل TLS-RPT",
-    tlsrpt_description: "ترسل لك خوادم الاستقبال ملخصًا يوميًا عندما يفشل التسليم المشفر إلى نطاقك، حتى تكتشف المشكلات قبل مستخدميك.",
+    tlsrpt_description:
+      "ترسل لك خوادم الاستقبال ملخصًا يوميًا عندما يفشل التسليم المشفر إلى نطاقك، حتى تكتشف المشكلات قبل مستخدميك.",
     dns_instruction_set_tlsrpt_host:
       "انسخ اسم المضيف المعروض أدناه إلى حقل المضيف",
     dns_instruction_set_tlsrpt_value: "الصق قيمة TLS-RPT كما هي تمامًا",
@@ -5451,6 +5561,14 @@ export const ar = {
     keyserver_status_not_published: "غير منشور",
     keyserver_status_awaiting: "في انتظار التأكيد",
     keyserver_status_failed: "فشل",
+    keyserver_tip_published:
+      "Your public key is listed on keyservers. People who look up your address can find it and encrypt mail to you.",
+    keyserver_tip_not_published:
+      "Your public key is not listed on any keyserver yet. Nobody can find it by searching, so publish it only if you want people to encrypt mail to you with a key lookup.",
+    keyserver_tip_awaiting:
+      "A keyserver sent a confirmation email. Open it and confirm to finish publishing your key.",
+    keyserver_tip_failed:
+      "Publishing your key did not work. Try again in a few minutes.",
     keyserver_awaiting_hint:
       "تم رفع مفتاحك. تحقق من بريدك الوارد للعثور على رسالة التأكيد من keys.openpgp.org وانقر على الرابط لإكمال النشر.",
     keyserver_failed_hint: "رفض خادم المفاتيح مفتاحك. حاول النشر مرة أخرى.",
@@ -5674,8 +5792,7 @@ export const ar = {
     alias_grace_upgrade_hint: "قم بالترقية للحفاظ على هذا الاسم المستعار نشطاً",
     alias_reserved_upgrade_hint: "قم بالترقية لإعادة تفعيل هذا الاسم المستعار",
     invalid_address: "أدخل عنوان بريد إلكتروني صالحًا.",
-    alias_already_taken:
-      "هذا الاسم المستعار مستخدَم بالفعل. جرّب اسمًا آخر.",
+    alias_already_taken: "هذا الاسم المستعار مستخدَم بالفعل. جرّب اسمًا آخر.",
     alias_create_failed:
       "تعذّر إنشاء هذا الاسم المستعار. حاول مجددًا. أسماؤك المستعارة الأخرى لم تتغير.",
     alias_generate_failed: "تعذّر إنشاء اسم مستعار. حاول مجددًا.",
@@ -5755,10 +5872,13 @@ export const ar = {
     external_reconnect_required:
       "لم يعد مزودك يقبل بيانات تسجيل الدخول المحفوظة لهذا الحساب. لمواصلة استخدامه، أعد ربط الحساب.",
     external_message_rejected: "رفض خادم البريد لهذا الحساب إرسال هذه الرسالة.",
-    external_send_reconnect_required: "للإرسال من هذا الحساب، أعد ربطه واسمح لـ Aster Mail بإرسال البريد.",
-    external_provider_not_ready: "قبِل مزوّدك تسجيل الدخول لكنه لم يفتح صندوق البريد لـ Aster Mail بعد. انتظر بضع دقائق، ثم حاول مرة أخرى.",
+    external_send_reconnect_required:
+      "للإرسال من هذا الحساب، أعد ربطه واسمح لـ Aster Mail بإرسال البريد.",
+    external_provider_not_ready:
+      "قبِل مزوّدك تسجيل الدخول لكنه لم يفتح صندوق البريد لـ Aster Mail بعد. انتظر بضع دقائق، ثم حاول مرة أخرى.",
     oauth_folder_picker_title: "اختر المجلدات المراد مزامنتها",
-    oauth_folder_picker_description: "ينسخ Aster Mail البريد من المجلدات التي تختارها فقط. تم تحديد البريد الوارد لك.",
+    oauth_folder_picker_description:
+      "ينسخ Aster Mail البريد من المجلدات التي تختارها فقط. تم تحديد البريد الوارد لك.",
     oauth_folder_picker_load_failed: "تعذر تحميل مجلدات هذا الحساب.",
     oauth_folder_picker_none_selected: "اختر مجلدًا واحدًا على الأقل.",
     oauth_folder_picker_start: "بدء المزامنة",
@@ -5795,8 +5915,7 @@ export const ar = {
       "تعذّر نشر مفتاحك العام في الدليل العام. حاول مجددًا. مفاتيحك لم تتغير.",
     failed_remove_wkd: "تعذّرت إزالة مفتاحك من الدليل العام. حاول مجددًا.",
     key_published_keyserver: "تم نشر المفتاح إلى خادم المفاتيح",
-    keyserver_publish_unconfirmed:
-      "تم إرسال طلب النشر، لكن تعذّر تأكيد الحالة.",
+    keyserver_publish_unconfirmed: "تم إرسال طلب النشر، لكن تعذّر تأكيد الحالة.",
     failed_publish_keyserver:
       "تعذّر نشر مفتاحك العام على خادم المفاتيح. حاول مجددًا.",
     mailto_unregister_manual:
@@ -5918,8 +6037,7 @@ export const ar = {
     enter_password_required: "أدخل كلمة المرور للمتابعة.",
     enter_current_password_required: "أدخل كلمة المرور الحالية.",
     new_password_min_8: "استخدم 8 أحرف على الأقل.",
-    new_passwords_do_not_match:
-      "كلمتا المرور غير متطابقتين. أدخلهما مرة أخرى.",
+    new_passwords_do_not_match: "كلمتا المرور غير متطابقتين. أدخلهما مرة أخرى.",
     choose_stronger_new_password:
       "كلمة المرور هذه ضعيفة. استخدم كلمة مرور أطول أو أكثر تنوّعًا.",
     enter_password_confirm_required: "أدخل كلمة المرور للمتابعة.",
@@ -5946,6 +6064,8 @@ export const ar = {
     font_size_description:
       "يغيّر حجم نص الرسائل وبعض النصوص في التطبيق. لتكبير كل شيء، استخدم ميزة التكبير في المتصفح.",
     font_size_reset: "إعادة تعيين",
+    font_size_decrease: "نص أصغر",
+    font_size_increase: "نص أكبر",
     font_size_description_desktop:
       "يغيّر حجم نص الرسائل وبعض النصوص في التطبيق. لتكبير كل شيء، غيّر حجم الواجهة من قسم المظهر.",
     interface_zoom: "حجم الواجهة",
@@ -6023,6 +6143,88 @@ export const ar = {
     domain_receives_mail_send_pending:
       "يستقبل البريد. لإرسال البريد منه، أكمل الإعداد.",
     used_count: "{{current}} / {{max}} مستخدم",
+    domains_usage_tip:
+      "You have used {{current}} of {{max}} domains on your plan.",
+    domains_app_what_you_can_do: "What you can do",
+    domains_app_know_heading: "Good to know",
+    domains_app_know_middleman_title: "Aster handles the registrar for you",
+    domains_app_know_middleman_desc:
+      "Aster registers and manages your domain through NameSilo, an ICANN-accredited registrar. You work only with Aster, and you never need a separate registrar account.",
+    domains_app_know_privacy_title: "Your details stay private",
+    domains_app_know_privacy_desc:
+      "Aster keeps your contact details out of public WHOIS where the registry allows. A few extensions require public data, and Aster cannot hide it there.",
+    domains_app_know_accurate_title: "Registration details must be accurate",
+    domains_app_know_accurate_desc:
+      "ICANN rules require accurate contact details for every domain. A domain with false details can be suspended.",
+    domains_app_know_transfer_title: "New domains are locked for 60 days",
+    domains_app_know_transfer_desc:
+      "ICANN rules lock every new registration and transfer for 60 days. You can move the domain to another registrar after that.",
+    domains_app_know_renew_title: "Renewals keep your addresses working",
+    domains_app_know_renew_desc:
+      "You see the renewal price before you pay. If a domain expires, its website and email addresses stop working, so turn on automatic renewal or renew it yourself.",
+    domains_app_know_refund_title: "Registrations are final",
+    domains_app_know_refund_desc:
+      "Check the name before you pay. If the domain becomes unavailable before Aster registers it, you are refunded automatically.",
+    domains_app_info_dns:
+      "DNS records are public settings that tell the internet where to deliver your mail and how to check it came from you. MX records receive mail. SPF, DKIM, and DMARC help other servers trust mail from your domain.",
+    domains_app_info_whois:
+      "WHOIS is a public directory that lists who registered a domain. Aster keeps your details out of it where the registry allows.",
+    domains_app_info_icann:
+      "ICANN is the nonprofit that sets the rules for domain names. Every registrar must follow them.",
+    domains_app_info_lock:
+      "A registrar lock stops a domain from moving to another registrar. ICANN requires it for the first 60 days after a new registration or transfer.",
+    domains_app_terms: "Terms of service",
+    domains_app_moved_note:
+      "Your current domains have moved over to Aster Domains automatically. Nothing has changed, and this is a new interface for the same domains.",
+    domain_action_hide_records: "Hide DNS records",
+    domain_action_manage_dns: "Edit DNS records",
+    domain_action_registration: "Renewal and registration",
+    domains_app_process_heading: "How it works",
+    domains_app_step_choose_title: "Choose a domain",
+    domains_app_step_choose_desc:
+      "Search for a name, transfer one in, or connect your own.",
+    domains_app_step_register_title: "Pay and register",
+    domains_app_step_register_desc:
+      "Aster registers it for you, with no separate registrar account.",
+    domains_app_step_dns_title: "Set up DNS",
+    domains_app_step_dns_desc: "Aster adds and checks your mail records.",
+    domains_app_step_address_title: "Add addresses",
+    domains_app_step_address_desc:
+      "Create addresses on the domain and use them in Aster Mail.",
+    domains_app_step_renew_title: "Renew",
+    domains_app_step_renew_desc:
+      "See the price first, then turn on automatic renewal.",
+    domains_app_title: "Aster Domains",
+    domains_app_intro:
+      "Register domains, manage your DNS, and run everything through Aster as your DNS provider.",
+    domains_app_register_title: "Register new domains",
+    domains_app_register_desc:
+      "Search for a domain and buy it. Aster sets up your mail DNS records for you.",
+    domains_app_transfer_title: "Transfer domains in",
+    domains_app_transfer_desc:
+      "Move a domain you already own to Aster and manage it in one place.",
+    domains_app_dns_title: "Manage your DNS",
+    domains_app_dns_desc:
+      "Edit records, check your email setup, and control renewals without leaving Aster.",
+    domains_app_connect_title: "Connect a domain you own",
+    domains_app_connect_desc:
+      "Keep your registrar and use the domain with Aster Mail addresses.",
+    domains_app_more_note:
+      "We may add more services to Aster Domains, and some may be free with your Aster account.",
+    domains_app_open: "Open Aster Domains",
+    domains_app_path_heading: "Which one are you?",
+    domains_app_path_own_title: "I already have a domain",
+    domains_app_path_own_desc:
+      "Keep it at your current registrar. Aster shows you the DNS records to add there, then checks them for you.",
+    domains_app_manage_cta: "Manage my domains",
+    domains_app_path_own_cta: "Add my domain",
+    domains_app_path_buy_title: "I need a domain",
+    domains_app_path_buy_desc:
+      "Search for a name and buy it from Aster. We set up all DNS records for you, so there is nothing to copy.",
+    domains_app_path_buy_cta: "Buy a domain",
+    domains_app_learn_more: "Learn more",
+    app_version_tip:
+      "This is your current version number. It tells you which release of {{product}} you are using. Include it when you contact support so we can match your report to the right release, and check Settings to see if an update is available.",
     alias_usage_remaining: "تبقّى {{count}} اسم مستعار في خطتك",
     alias_usage_remaining_one: "تبقّى {{count}} اسم مستعار في خطتك",
     alias_usage_remaining_other: "تبقّى {{count}} اسم مستعار في خطتك",
@@ -6032,6 +6234,7 @@ export const ar = {
       "يمنحك {{plan}} أسماء مستعارة غير محدودة مقابل {{price}} شهريًا.",
     alias_cap_upsell_alternative:
       "يزيل {{plan}} حد الأسماء المستعارة إذا احتجت إلى المزيد.",
+    alias_cap_upsell_title: "احصل على المزيد من الأسماء المستعارة",
     alias_cap_upsell_cta: "الترقية إلى {{plan}}",
     special_offer_button: "عرض خاص",
     special_offer_title: "بريد خاص بنصف السعر",
@@ -6068,12 +6271,15 @@ export const ar = {
     special_offer_fine_print_year:
       "تدفع {{offer_price}} للسنة الأولى. بعد ذلك تُجدَّد خطتك بسعر {{price}} سنويًا حتى تلغيها من الإعدادات.",
     special_offer_billing_period: "فترة الفوترة",
-    special_offer_black_friday_title: "الجمعة السوداء: خصم {{percent}}% لمدة {{months}} شهرًا",
-    special_offer_black_friday_body: "احصل على خصم {{percent}}% على أي خطة سنوية، أو أي خطة شهرية باستثناء Star، خلال أول {{months}} شهرًا.",
+    special_offer_black_friday_title:
+      "الجمعة السوداء: خصم {{percent}}% لمدة {{months}} شهرًا",
+    special_offer_black_friday_body:
+      "احصل على خصم {{percent}}% على أي خطة سنوية، أو أي خطة شهرية باستثناء Star، خلال أول {{months}} شهرًا.",
     holiday_offer_hero_off: "خصم",
     holiday_offer_hero_first_months: "لأول {{months}} شهرًا",
     holiday_offer_title: "عرض العطلات: خصم {{percent}}% لمدة {{months}} شهرًا",
-    holiday_offer_body: "احصل على خصم {{percent}}% لأول {{months}} شهرًا على أي خطة سنوية، أو أي خطة شهرية باستثناء Star.",
+    holiday_offer_body:
+      "احصل على خصم {{percent}}% لأول {{months}} شهرًا على أي خطة سنوية، أو أي خطة شهرية باستثناء Star.",
     holiday_offer_mode_label: "لمن هذا العرض",
     holiday_offer_for_me: "لي",
     holiday_offer_as_gift: "كهدية",
@@ -6089,13 +6295,17 @@ export const ar = {
     gift_button_dont_show: "عدم إظهار زر الهدية مرة أخرى",
     gift_button_hidden_toast: "تم إخفاء زر الهدية.",
     gift_error_limit_reached: "لقد اشتريت الحد الأقصى من الهدايا لهذا العرض.",
-    gift_error_checkouts_open: "لديك عدة عمليات شراء هدايا غير مكتملة. حاول مرة أخرى لاحقًا.",
+    gift_error_checkouts_open:
+      "لديك عدة عمليات شراء هدايا غير مكتملة. حاول مرة أخرى لاحقًا.",
     gift_error_unavailable: "الهدايا غير متاحة حاليًا.",
     gift_error_already_redeemed: "تم استرداد هذه الهدية بالفعل.",
     gift_error_void: "لم تعد هذه الهدية صالحة.",
-    gift_error_not_found: "رابط الهدية هذا غير صالح. تحقق من أنك نسخت الرابط بالكامل.",
-    gift_error_own_purchase: "لا يمكنك استرداد هدية اشتريتها. أرسل الرابط إلى الشخص المقصود.",
-    gift_error_recipient_has_plan: "هذا الحساب لديه خطة مدفوعة بالفعل. لاستخدام هذه الهدية، سجّل الدخول بحساب على الخطة المجانية.",
+    gift_error_not_found:
+      "رابط الهدية هذا غير صالح. تحقق من أنك نسخت الرابط بالكامل.",
+    gift_error_own_purchase:
+      "لا يمكنك استرداد هدية اشتريتها. أرسل الرابط إلى الشخص المقصود.",
+    gift_error_recipient_has_plan:
+      "هذا الحساب لديه خطة مدفوعة بالفعل. لاستخدام هذه الهدية، سجّل الدخول بحساب على الخطة المجانية.",
     gift_error_generic: "حدث خطأ. حاول مرة أخرى.",
     gift_status_ready: "جاهزة للإرسال",
     gift_status_redeemed: "مستردة",
@@ -6108,7 +6318,8 @@ export const ar = {
     gift_purchase_cancelled: "تم إلغاء الدفع. لم يتم تحصيل أي مبلغ منك.",
     gift_back_to_mail: "العودة إلى البريد",
     gift_page_title: "الهدايا",
-    gift_page_body: "أرسل كل رابط إلى الشخص المقصود. يسجّل الدخول أو ينشئ حسابًا لاسترداده.",
+    gift_page_body:
+      "أرسل كل رابط إلى الشخص المقصود. يسجّل الدخول أو ينشئ حسابًا لاسترداده.",
     gift_pending: "جارٍ تأكيد الدفع. سيظهر رابط هديتك هنا قريبًا.",
     gift_buy_title: "تقديم هدية",
     gift_redeem_unavailable_title: "هذه الهدية غير متاحة",
@@ -6116,7 +6327,8 @@ export const ar = {
     gift_redeemed_body: "تغطي هديتك مدة {{term}}.",
     gift_open_mail: "فتح Aster Mail",
     gift_redeem_title: "لقد حصلت على Aster {{plan}} كهدية",
-    gift_redeem_body: "أهداك شخص ما Aster {{plan}} لمدة {{term}}. لاستردادها، سجّل الدخول بحساب يستخدم الخطة المجانية.",
+    gift_redeem_body:
+      "أهداك شخص ما Aster {{plan}} لمدة {{term}}. لاستردادها، سجّل الدخول بحساب يستخدم الخطة المجانية.",
     gift_redeem_cta: "استرداد الهدية",
     gift_redeem_fine_print: "تُطبَّق الهدية على الحساب الذي سجّلت الدخول إليه.",
     gift_create_account: "إنشاء حساب",
@@ -6132,7 +6344,8 @@ export const ar = {
     gift_features_title: "ما يحصل عليه مع {{plan}}",
     gift_cta_full: "أهدِ {{plan}} لمدة {{term}} مقابل {{price}}",
     gift_how_it_works: "ادفع مرة واحدة. لا تتجدد الهدية أبدًا.",
-    gift_page_lead: "امنح صديقًا أو أحد أفراد عائلتك بريدًا إلكترونيًا خاصًا وتقويمًا خاصًا محميين بالتشفير التام بين الطرفين. اختر خطة ومدة، وادفع مرة واحدة، ثم أرسل رابط الهدية. لا يحتوي Aster على إعلانات ولا مستثمرين، لذا تساعد كل هدية في تمويل ما يأتي بعد ذلك.",
+    gift_page_lead:
+      "امنح صديقًا أو أحد أفراد عائلتك بريدًا إلكترونيًا خاصًا وتقويمًا خاصًا محميين بالتشفير التام بين الطرفين. اختر خطة ومدة، وادفع مرة واحدة، ثم أرسل رابط الهدية. لا يحتوي Aster على إعلانات ولا مستثمرين، لذا تساعد كل هدية في تمويل ما يأتي بعد ذلك.",
     gift_history_title: "هداياك",
     special_offer_ends_in: "ينتهي خلال {{time}}",
     special_offer_not_on_star_monthly: "غير متاح لخطة Star الشهرية",
@@ -6167,7 +6380,8 @@ export const ar = {
       "أدخل اسم نطاقك. بعد إضافته، يرشدك Aster خلال إعداد DNS.",
     domain_limit_all_used:
       "لقد استخدمت جميع النطاقات البالغ عددها {{count}} في خطتك الحالية.",
-    domain_limit_all_used_one: "تتضمن خطتك الحالية نطاقًا واحدًا، وأنت تستخدمه بالفعل.",
+    domain_limit_all_used_one:
+      "تتضمن خطتك الحالية نطاقًا واحدًا، وأنت تستخدمه بالفعل.",
     domain_without_www_note: "أدخل نطاقك بدون www أو https://",
     catch_all_label: "استقبال الكل",
     bimi_adj_added_title: "تمت إضافة عنوان.",
@@ -6203,8 +6417,7 @@ export const ar = {
     bimi_err_invalid_reference: "يحتوي الملف على مرجع داخلي معطّل.",
     bimi_err_invalid_value: "يحتوي الملف على قيمة سمة غير مسموح بها.",
     bimi_err_malformed: "هذا الملف ليس SVG صالحاً.",
-    bimi_err_missing_view_box:
-      "لا تحتوي الصورة على viewBox. صدّرها مع viewBox.",
+    bimi_err_missing_view_box: "لا تحتوي الصورة على viewBox. صدّرها مع viewBox.",
     bimi_err_not_square: "الشعار ليس مربعاً. اجعل العرض والارتفاع متساويين.",
     bimi_err_not_svg: "هذا الملف ليس صورة SVG.",
     bimi_err_not_utf8: "هذا الملف ليس ملف SVG نصياً.",
@@ -6292,18 +6505,25 @@ export const ar = {
     mta_sts_state_live: "نشط",
     mta_sts_state_attention: "يحتاج إلى مراجعة",
     mta_sts_row_off: "اشترط اتصالات مشفرة للبريد المرسل إلى هذا النطاق.",
-    mta_sts_row_locked: "تتوفر استضافة MTA-STS في خطط Nova وSupernova وDuo وFamily.",
-    mta_sts_row_retiring: "يجري إيقاف سياستك. يتوقف المرسلون عن اشتراط التشفير عند انتهاء صلاحية النسخة المخزنة لديهم.",
+    mta_sts_row_locked:
+      "تتوفر استضافة MTA-STS في خطط Nova وSupernova وDuo وFamily.",
+    mta_sts_row_retiring:
+      "يجري إيقاف سياستك. يتوقف المرسلون عن اشتراط التشفير عند انتهاء صلاحية النسخة المخزنة لديهم.",
     mta_sts_row_pending_dns: "أضف سجلات DNS الظاهرة في إعدادات MTA-STS.",
-    mta_sts_row_pending_dns_managed: "يضيف Aster سجلات DNS نيابةً عنك. قد يستغرق ذلك بضع دقائق.",
+    mta_sts_row_pending_dns_managed:
+      "يضيف Aster سجلات DNS نيابةً عنك. قد يستغرق ذلك بضع دقائق.",
     mta_sts_row_pending_certificate: "سجلات DNS جاهزة. يصدر Aster شهادة الآن.",
     mta_sts_row_live: "يمكن للمرسلين العثور على سياستك واستخدامها.",
     mta_sts_row_attention: "حدث تغيير. افتح إعدادات MTA-STS لمراجعته.",
     mta_sts_row_inactive: "لإعداد MTA-STS، تحقق من هذا النطاق أولاً.",
-    mta_sts_attention_plan: "لا تتضمن خطتك استضافة MTA-STS. للاحتفاظ بسياستك، قم بترقية خطتك.",
-    mta_sts_attention_domain: "لم يتم التحقق من هذا النطاق، لذا لا يقدم Aster سياستك. لتقديمها مرة أخرى، تحقق من النطاق.",
-    mta_sts_attention_certificate: "تعذر على Aster إصدار شهادة لمضيف السياسة. تأكد من أن سجل CNAME يطابق القيمة المعروضة، ثم تحقق مرة أخرى.",
-    mta_sts_attention_records: "سجل DNS واحد أو أكثر مفقود أو غير مطابق. حدّثها لتطابق القيم المعروضة.",
+    mta_sts_attention_plan:
+      "لا تتضمن خطتك استضافة MTA-STS. للاحتفاظ بسياستك، قم بترقية خطتك.",
+    mta_sts_attention_domain:
+      "لم يتم التحقق من هذا النطاق، لذا لا يقدم Aster سياستك. لتقديمها مرة أخرى، تحقق من النطاق.",
+    mta_sts_attention_certificate:
+      "تعذر على Aster إصدار شهادة لمضيف السياسة. تأكد من أن سجل CNAME يطابق القيمة المعروضة، ثم تحقق مرة أخرى.",
+    mta_sts_attention_records:
+      "سجل DNS واحد أو أكثر مفقود أو غير مطابق. حدّثها لتطابق القيم المعروضة.",
     mta_sts_record_policy_host: "مضيف السياسة",
     mta_sts_record_policy_id: "معرّف السياسة",
     mta_sts_record_tls_reporting: "تقارير TLS",
@@ -6313,42 +6533,59 @@ export const ar = {
     mta_sts_status_wrong: "غير مطابق",
     mta_sts_status_stale: "معرّف قديم",
     mta_sts_status_multiple: "أكثر من سجل",
-    mta_sts_error_throttled: "أنت تُجري التغييرات بسرعة كبيرة. انتظر بضع دقائق، ثم حاول مرة أخرى.",
-    mta_sts_error_registrar: "تعذر على Aster تحديث سجلات DNS لدى مسجّل النطاق. حاول مرة أخرى لاحقًا.",
-    mta_sts_error_record_conflict: "يحتوي هذا النطاق بالفعل على سجل MTA-STS آخر. احذفه، ثم حاول مرة أخرى.",
-    mta_sts_error_domain_in_use: "تم إعداد MTA-STS لهذا النطاق بالفعل في حساب آخر.",
-    mta_sts_error_capacity: "لا يمكن لـ Aster إعداد سياسات MTA-STS جديدة الآن. حاول مرة أخرى لاحقًا.",
+    mta_sts_error_throttled:
+      "أنت تُجري التغييرات بسرعة كبيرة. انتظر بضع دقائق، ثم حاول مرة أخرى.",
+    mta_sts_error_registrar:
+      "تعذر على Aster تحديث سجلات DNS لدى مسجّل النطاق. حاول مرة أخرى لاحقًا.",
+    mta_sts_error_record_conflict:
+      "يحتوي هذا النطاق بالفعل على سجل MTA-STS آخر. احذفه، ثم حاول مرة أخرى.",
+    mta_sts_error_domain_in_use:
+      "تم إعداد MTA-STS لهذا النطاق بالفعل في حساب آخر.",
+    mta_sts_error_capacity:
+      "لا يمكن لـ Aster إعداد سياسات MTA-STS جديدة الآن. حاول مرة أخرى لاحقًا.",
     mta_sts_error_not_verified: "تحقق من هذا النطاق قبل تشغيل MTA-STS.",
     mta_sts_error_unsupported: "لا يمكن لهذا النطاق استخدام استضافة MTA-STS.",
     mta_sts_error_not_enabled: "MTA-STS غير مشغّل لهذا النطاق.",
-    mta_sts_locked_description: "تطلب استضافة MTA-STS من خوادم البريد الأخرى تسليم البريد إلى نطاقك عبر اتصالات مشفرة فقط. وهي متوفرة في خطط Nova وSupernova وDuo وFamily.",
-    mta_sts_intro: "يطلب MTA-STS من خوادم البريد الأخرى تسليم البريد إلى نطاقك عبر اتصالات مشفرة وموثقة فقط. يستضيف Aster ملف السياسة وشهادته نيابةً عنك.",
+    mta_sts_locked_description:
+      "تطلب استضافة MTA-STS من خوادم البريد الأخرى تسليم البريد إلى نطاقك عبر اتصالات مشفرة فقط. وهي متوفرة في خطط Nova وSupernova وDuo وFamily.",
+    mta_sts_intro:
+      "يطلب MTA-STS من خوادم البريد الأخرى تسليم البريد إلى نطاقك عبر اتصالات مشفرة وموثقة فقط. يستضيف Aster ملف السياسة وشهادته نيابةً عنك.",
     mta_sts_mode_label: "الوضع",
     mta_sts_mode_testing: "اختبار",
-    mta_sts_mode_testing_description: "يُبلغ المرسلون عن مشكلات الاتصال لكنهم يواصلون تسليم البريد إذا فشل الاتصال الآمن. ابدأ بهذا الوضع.",
+    mta_sts_mode_testing_description:
+      "يُبلغ المرسلون عن مشكلات الاتصال لكنهم يواصلون تسليم البريد إذا فشل الاتصال الآمن. ابدأ بهذا الوضع.",
     mta_sts_mode_enforce: "فرض",
-    mta_sts_mode_enforce_description: "لا يسلّم المرسلون البريد ما لم يتمكنوا من الاتصال بأمان.",
+    mta_sts_mode_enforce_description:
+      "لا يسلّم المرسلون البريد ما لم يتمكنوا من الاتصال بأمان.",
     mta_sts_turn_on: "تشغيل",
     mta_sts_turning_on: "جارٍ التشغيل",
     mta_sts_save_mode: "حفظ الوضع",
     mta_sts_records_title: "سجلات DNS",
-    mta_sts_records_description: "أضف هذه السجلات لدى مزوّد DNS. يتحقق Aster منها تلقائيًا.",
-    mta_sts_records_managed: "يدير Aster نظام DNS لهذا النطاق ويضيف هذه السجلات نيابةً عنك.",
-    mta_sts_tls_reporting_description: "سجل تقارير TLS اختياري. يطلب من المرسلين إبلاغ Aster بمشكلات الاتصال.",
-    mta_sts_certificate_pending: "يصدر Aster شهادة لمضيف السياسة. يستغرق ذلك عادةً بضع دقائق.",
+    mta_sts_records_description:
+      "أضف هذه السجلات لدى مزوّد DNS. يتحقق Aster منها تلقائيًا.",
+    mta_sts_records_managed:
+      "يدير Aster نظام DNS لهذا النطاق ويضيف هذه السجلات نيابةً عنك.",
+    mta_sts_tls_reporting_description:
+      "سجل تقارير TLS اختياري. يطلب من المرسلين إبلاغ Aster بمشكلات الاتصال.",
+    mta_sts_certificate_pending:
+      "يصدر Aster شهادة لمضيف السياسة. يستغرق ذلك عادةً بضع دقائق.",
     mta_sts_live_message: "سياستك نشطة على {url}.",
     mta_sts_policy_preview: "ملف السياسة",
-    mta_sts_retiring_message: "يجري إيقاف MTA-STS. يحصل المرسلون على سياسة بالوضع none حتى {date}، ثم يتوقف Aster عن تقديمها. للاحتفاظ بـ MTA-STS، شغّله مرة أخرى.",
+    mta_sts_retiring_message:
+      "يجري إيقاف MTA-STS. يحصل المرسلون على سياسة بالوضع none حتى {date}، ثم يتوقف Aster عن تقديمها. للاحتفاظ بـ MTA-STS، شغّله مرة أخرى.",
     mta_sts_turn_off: "إيقاف MTA-STS",
-    mta_sts_turn_off_description: "يتوقف المرسلون عن اشتراط الاتصالات المشفرة عند انتهاء صلاحية السياسة المخزنة لديهم.",
+    mta_sts_turn_off_description:
+      "يتوقف المرسلون عن اشتراط الاتصالات المشفرة عند انتهاء صلاحية السياسة المخزنة لديهم.",
     mta_sts_turn_off_title: "هل تريد إيقاف MTA-STS؟",
-    mta_sts_turn_off_body: "يقدم Aster سياسة بالوضع none لمدة 8 أيام حتى يحدّث المرسلون النسخة المخزنة لديهم، ثم يتوقف عن تقديمها. بعد ذلك، يمكنك حذف سجلات DNS.",
+    mta_sts_turn_off_body:
+      "يقدم Aster سياسة بالوضع none لمدة 8 أيام حتى يحدّث المرسلون النسخة المخزنة لديهم، ثم يتوقف عن تقديمها. بعد ذلك، يمكنك حذف سجلات DNS.",
     mta_sts_turn_off_confirm: "إيقاف",
     mta_sts_check_again: "تحقق مرة أخرى",
     mta_sts_checking: "جارٍ التحقق",
     mta_sts_last_checked: "آخر تحقق: {date}",
     mta_sts_plan_feature: "استضافة MTA-STS",
-    mta_sts_plan_feature_description: "يستضيف Aster سياسة MTA-STS لنطاقاتك المخصصة، حتى يسلّمك المرسلون البريد عبر اتصالات مشفرة فقط.",
+    mta_sts_plan_feature_description:
+      "يستضيف Aster سياسة MTA-STS لنطاقاتك المخصصة، حتى يسلّمك المرسلون البريد عبر اتصالات مشفرة فقط.",
     bimi_turn_off: "إيقاف",
     bimi_turn_off_body:
       "تتوقف استضافة شعارك فوراً، وتعرض صناديق الوارد رمزاً افتراضياً بدلاً منه.",
@@ -6512,8 +6749,7 @@ export const ar = {
     edit_forwarding_rule: "تعديل قاعدة التحويل",
     create_forwarding_rule: "إنشاء قاعدة تحويل",
     no_forwarding_rules: "لا توجد قواعد تحويل",
-    create_rule_description:
-      "أنشئ قاعدة لتحويل رسائلك تلقائيًا إلى عناوين أخرى",
+    create_rule_description: "أنشئ قاعدة لتحويل رسائلك تلقائيًا إلى عناوين أخرى",
     try_different_search: "جرب مصطلح بحث مختلف",
     allowlist_title: "القائمة المسموح بها",
     allowlist_description:
@@ -6527,145 +6763,203 @@ export const ar = {
       "لا يمكن قراءة بعض الإدخالات على هذا الجهاز، لذا لا تظهر هنا.",
     external_accounts_limit_reached:
       "يمكنك ربط حتى {{count}} حسابات. لإضافة حساب آخر، أزل أحدها أولاً.",
-    ext_v2_smtp_verify_failed: "رفض خادم SMTP تسجيل الدخول. تحقق من الخادم والمنفذ واسم المستخدم وكلمة المرور، ثم حاول مرة أخرى.",
-    ext_v2_send_only_credentials_invalid: "بعض بيانات الإرسال غير صالحة. تحقق من كل حقل ثم حاول مرة أخرى.",
+    ext_v2_smtp_verify_failed:
+      "رفض خادم SMTP تسجيل الدخول. تحقق من الخادم والمنفذ واسم المستخدم وكلمة المرور، ثم حاول مرة أخرى.",
+    ext_v2_send_only_credentials_invalid:
+      "بعض بيانات الإرسال غير صالحة. تحقق من كل حقل ثم حاول مرة أخرى.",
     ext_v2_mode_invalid: "نوع الحساب هذا غير مدعوم.",
     ext_v2_mode_unavailable: "نوع الحساب هذا غير متاح لحسابك.",
-    ext_v2_from_not_verified: "يمكنك الإرسال من هذا الحساب باستخدام عنوانه الذي تم التحقق منه فقط.",
-    ext_v2_account_paused_send: "هذا الحساب متوقف مؤقتًا، لذا لا يمكنك الإرسال منه. لاستئنافه، قم بترقية خطتك أو أزل حسابًا آخر.",
-    ext_v2_account_changed: "تغير هذا الحساب أثناء تعديلك له. أعد تحميل الصفحة ثم حاول مرة أخرى.",
-    ext_v2_test_throttled: "عدد كبير جدًا من اختبارات الاتصال. انتظر بضع دقائق ثم حاول مرة أخرى.",
+    ext_v2_from_not_verified:
+      "يمكنك الإرسال من هذا الحساب باستخدام عنوانه الذي تم التحقق منه فقط.",
+    ext_v2_account_paused_send:
+      "هذا الحساب متوقف مؤقتًا، لذا لا يمكنك الإرسال منه. لاستئنافه، قم بترقية خطتك أو أزل حسابًا آخر.",
+    ext_v2_account_changed:
+      "تغير هذا الحساب أثناء تعديلك له. أعد تحميل الصفحة ثم حاول مرة أخرى.",
+    ext_v2_test_throttled:
+      "عدد كبير جدًا من اختبارات الاتصال. انتظر بضع دقائق ثم حاول مرة أخرى.",
     ext_v2_send_only_limit_reached: "لقد وصلت إلى حد خطتك لحسابات الإرسال فقط.",
     ext_v2_sync_limit_reached: "لقد وصلت إلى حد خطتك للحسابات المتزامنة.",
     ext_v2_protocol_tooltip_smtp: "يرسل عبر خادم SMTP الخاص بالحساب",
     ext_v2_send_only_badge: "إرسال فقط",
-    ext_v2_send_only_tooltip: "يرسل Aster Mail من هذا العنوان لكنه لا يجلب بريده.",
+    ext_v2_send_only_tooltip:
+      "يرسل Aster Mail من هذا العنوان لكنه لا يجلب بريده.",
     ext_v2_plan_paused_badge: "متوقف مؤقتًا",
-    ext_v2_plan_paused_tooltip: "يتجاوز هذا الحساب حد خطتك، لذا تم إيقافه مؤقتًا. لاستئنافه، قم بترقية خطتك.",
-    ext_v2_sync_limit_footer: "لقد وصلت إلى حد الحسابات المتزامنة. لا يزال بإمكانك إضافة حسابات للإرسال فقط.",
-    ext_v2_send_only_limit_footer: "لقد وصلت إلى حد حسابات الإرسال فقط. لا يزال بإمكانك إضافة حسابات متزامنة.",
+    ext_v2_plan_paused_tooltip:
+      "يتجاوز هذا الحساب حد خطتك، لذا تم إيقافه مؤقتًا. لاستئنافه، قم بترقية خطتك.",
+    ext_v2_sync_limit_footer:
+      "لقد وصلت إلى حد الحسابات المتزامنة. لا يزال بإمكانك إضافة حسابات للإرسال فقط.",
+    ext_v2_send_only_limit_footer:
+      "لقد وصلت إلى حد حسابات الإرسال فقط. لا يزال بإمكانك إضافة حسابات متزامنة.",
     ext_v2_mode_chooser_title: "إضافة حساب",
     ext_v2_mode_chooser_description: "اختر طريقة عمل Aster Mail مع هذا الحساب.",
     ext_v2_mode_sync_title: "مزامنة البريد",
-    ext_v2_mode_sync_description: "يجلب Aster Mail البريد من الحساب ويمكنه الإرسال منه.",
+    ext_v2_mode_sync_description:
+      "يجلب Aster Mail البريد من الحساب ويمكنه الإرسال منه.",
     ext_v2_mode_send_only_title: "إرسال فقط",
-    ext_v2_mode_send_only_description: "أرسل من العنوان عبر خادم SMTP الخاص به. لا يجلب Aster Mail بريده أبدًا.",
+    ext_v2_mode_send_only_description:
+      "أرسل من العنوان عبر خادم SMTP الخاص به. لا يجلب Aster Mail بريده أبدًا.",
     ext_v2_upgrade_badge: "ترقية",
     ext_v2_send_only_add_title: "إضافة حساب للإرسال فقط",
     ext_v2_send_only_edit_title: "تعديل حساب الإرسال فقط",
-    ext_v2_send_only_description: "أدخل بيانات SMTP من مزود البريد الإلكتروني. يشفر Aster Mail كلمة المرور ولا يجلب البريد من هذا الحساب أبدًا.",
+    ext_v2_send_only_description:
+      "أدخل بيانات SMTP من مزود البريد الإلكتروني. يشفر Aster Mail كلمة المرور ولا يجلب البريد من هذا الحساب أبدًا.",
     ext_v2_from_address: "عنوان المرسل",
     ext_v2_from_name: "الاسم المعروض",
-    ext_v2_send_only_verify_note: "عند الحفظ، يسجل Aster Mail الدخول إلى خادم SMTP للتحقق من هذه البيانات.",
+    ext_v2_send_only_verify_note:
+      "عند الحفظ، يسجل Aster Mail الدخول إلى خادم SMTP للتحقق من هذه البيانات.",
     ext_v2_send_only_verifying: "جارٍ التحقق...",
     ext_v2_field_host_invalid: "أدخل اسم خادم SMTP صالحًا.",
     ext_v2_field_port_invalid: "استخدم المنفذ 465 أو 587 أو 2525.",
     ext_v2_field_username_invalid: "أدخل اسم مستخدم صالحًا.",
     ext_v2_field_password_invalid: "أدخل كلمة مرور صالحة.",
     ext_v2_field_from_address_invalid: "أدخل عنوان بريد إلكتروني صالحًا.",
-    ext_v2_field_from_name_invalid: "يجب أن يكون الاسم المعروض في سطر واحد وألا يتجاوز 128 حرفًا.",
+    ext_v2_field_from_name_invalid:
+      "يجب أن يكون الاسم المعروض في سطر واحد وألا يتجاوز 128 حرفًا.",
     ext_v2_usage_send_only_accounts: "حسابات الإرسال فقط",
     ext_v2_oauth_limit_reason: "لقد وصلت إلى حد خطتك للحسابات الخارجية.",
-    ext_v2_upgrade_send_only_note: "قم بالترقية لإضافة المزيد من حسابات الإرسال فقط.",
+    ext_v2_upgrade_send_only_note:
+      "قم بالترقية لإضافة المزيد من حسابات الإرسال فقط.",
     ext_v2_plan_free_import: "1، استيراد فقط",
-    ext_v2_plan_tip_external_accounts: "اجلب البريد من حساباتك الأخرى إلى Aster Mail عبر IMAP أو POP3. في خطة Free، يستورد Aster Mail البريد من حساب واحد في اتجاه واحد.",
+    ext_v2_plan_tip_external_accounts:
+      "اجلب البريد من حساباتك الأخرى إلى Aster Mail عبر IMAP أو POP3. في خطة Free، يستورد Aster Mail البريد من حساب واحد في اتجاه واحد.",
     ext_v2_plan_f_send_only_accounts: "حسابات الإرسال فقط",
-    ext_v2_plan_tip_send_only_accounts: "أرسل من عنوان آخر عبر خادم SMTP الخاص به. لا يجلب Aster Mail البريد من هذه الحسابات أبدًا.",
+    ext_v2_plan_tip_send_only_accounts:
+      "أرسل من عنوان آخر عبر خادم SMTP الخاص به. لا يجلب Aster Mail البريد من هذه الحسابات أبدًا.",
     ext_v2_plan_f_two_way_sync: "مزامنة ثنائية الاتجاه",
-    ext_v2_plan_tip_two_way_sync: "عندما تقرأ البريد أو تميزه بنجمة أو تنقله أو تحذفه في Aster Mail، يحدث التغيير نفسه في الحساب الآخر.",
+    ext_v2_plan_tip_two_way_sync:
+      "عندما تقرأ البريد أو تميزه بنجمة أو تنقله أو تحذفه في Aster Mail، يحدث التغيير نفسه في الحساب الآخر.",
     ext_v2_plan_f_instant_sync: "مزامنة فورية",
-    ext_v2_plan_tip_instant_sync: "يصل البريد الجديد من حساباتك الأخرى فور تسليمه، وليس وفق جدول زمني.",
+    ext_v2_plan_tip_instant_sync:
+      "يصل البريد الجديد من حساباتك الأخرى فور تسليمه، وليس وفق جدول زمني.",
     ext_v2_plan_f_source_cleanup: "الحذف من المصدر",
-    ext_v2_plan_tip_source_cleanup: "بعد أن يصبح البريد في أمان داخل Aster Mail، تُزال النسخ الأقدم من الحساب الآخر.",
+    ext_v2_plan_tip_source_cleanup:
+      "بعد أن يصبح البريد في أمان داخل Aster Mail، تُزال النسخ الأقدم من الحساب الآخر.",
     ext_v2_plan_f_catch_all_send: "الإرسال من أي عنوان شامل",
-    ext_v2_plan_tip_catch_all_send: "أرسل ورد من أي عنوان في نطاق مخصص مفعّل فيه العنوان الشامل.",
+    ext_v2_plan_tip_catch_all_send:
+      "أرسل ورد من أي عنوان في نطاق مخصص مفعّل فيه العنوان الشامل.",
     ext_v2_plan_f_custom_domain_primary: "نطاق مخصص كعنوان أساسي",
-    ext_v2_plan_tip_custom_domain_primary: "اجعل عنوانًا على نطاقك الخاص العنوان الأساسي لحسابك.",
-    ext_v2_plan_feat_external_accounts: "{{value}} حسابات خارجية مع مزامنة ثنائية الاتجاه",
-    ext_v2_plan_desc_external_accounts: "مزامنة ثنائية الاتجاه وتسليم فوري وتنظيف البريد القديم في المصدر",
-    ext_v2_plan_synced_accounts_suffix: "حسابات خارجية مع مزامنة ثنائية الاتجاه",
+    ext_v2_plan_tip_custom_domain_primary:
+      "اجعل عنوانًا على نطاقك الخاص العنوان الأساسي لحسابك.",
+    ext_v2_plan_feat_external_accounts:
+      "{{value}} حسابات خارجية مع مزامنة ثنائية الاتجاه",
+    ext_v2_plan_desc_external_accounts:
+      "مزامنة ثنائية الاتجاه وتسليم فوري وتنظيف البريد القديم في المصدر",
+    ext_v2_plan_synced_accounts_suffix:
+      "حسابات خارجية مع مزامنة ثنائية الاتجاه",
     ext_v2_rule_field_source: "تم الاستلام عبر",
     ext_v2_rule_source_aster: "عنوان Aster",
     ext_v2_notify_sources_title: "المصادر",
-    ext_v2_notify_sources_description: "اختر المصادر التي ترسل إليك إشعارات بالبريد الجديد.",
+    ext_v2_notify_sources_description:
+      "اختر المصادر التي ترسل إليك إشعارات بالبريد الجديد.",
     ext_v2_notify_source_all: "كل البريد الجديد",
     ext_v2_notify_source_none: "لا شيء",
-    ext_v2_notify_source_save_failed: "لم يتم حفظ إعداد الإشعارات. حاول مرة أخرى.",
+    ext_v2_notify_source_save_failed:
+      "لم يتم حفظ إعداد الإشعارات. حاول مرة أخرى.",
     ext_v2_source_removed: "مصدر محذوف",
     ext_v2_source_device: "استيراد من الجهاز",
     ext_v2_source_forwarding: "بريد معاد توجيهه",
-    ext_v2_protocol_tooltip_oauth: "تم الاتصال بتسجيل الدخول لدى مزودك. لا يرى Aster Mail كلمة مرورك أبدًا.",
-    ext_v2_all_limits_footer: "لقد وصلت إلى حد الحسابات المتزامنة وحسابات الإرسال فقط. لإضافة حساب آخر، أزل حسابًا أو قم بترقية خطتك.",
+    ext_v2_protocol_tooltip_oauth:
+      "تم الاتصال بتسجيل الدخول لدى مزودك. لا يرى Aster Mail كلمة مرورك أبدًا.",
+    ext_v2_all_limits_footer:
+      "لقد وصلت إلى حد الحسابات المتزامنة وحسابات الإرسال فقط. لإضافة حساب آخر، أزل حسابًا أو قم بترقية خطتك.",
     ext_v2_usage_synced_accounts: "الحسابات المتزامنة",
-    ext_v2_usage_over_limit_note: "تم إيقاف الحسابات التي تتجاوز حد خطتك مؤقتًا. لاستئنافها، قم بترقية خطتك أو أزل حسابًا.",
-    ext_v2_label_description: "يضيف Aster Mail هذه التسمية إلى البريد الوارد من هذا الحساب.",
-    ext_v2_folders_inbox_note: "تتم مزامنة البريد الوارد دائمًا. اختر أي مجلدات أخرى تريد مزامنتها.",
+    ext_v2_usage_over_limit_note:
+      "تم إيقاف الحسابات التي تتجاوز حد خطتك مؤقتًا. لاستئنافها، قم بترقية خطتك أو أزل حسابًا.",
+    ext_v2_label_description:
+      "يضيف Aster Mail هذه التسمية إلى البريد الوارد من هذا الحساب.",
+    ext_v2_folders_inbox_note:
+      "تتم مزامنة البريد الوارد دائمًا. اختر أي مجلدات أخرى تريد مزامنتها.",
     ext_v2_tls_description: "تشفير الاتصال بالخادم.",
-    ext_v2_smtp_same_description: "تسجيل الدخول إلى خادم البريد الصادر باسم المستخدم وكلمة المرور الخاصين بالبريد الوارد.",
+    ext_v2_smtp_same_description:
+      "تسجيل الدخول إلى خادم البريد الصادر باسم المستخدم وكلمة المرور الخاصين بالبريد الوارد.",
     ext_v2_folders_selected: "تم تحديد {{selected}} من {{total}}",
-    ext_v2_sync_frequency_description: "عدد مرات تحقق Aster Mail من وجود بريد جديد في هذا الحساب.",
+    ext_v2_sync_frequency_description:
+      "عدد مرات تحقق Aster Mail من وجود بريد جديد في هذا الحساب.",
     ext_v2_advanced_description: "طريقة التشفير ومهلة الاتصال.",
     ext_v2_tls_method_description: "كيفية تشفير الاتصال بالخادم.",
     ext_v2_timeout_description: "عدد الثواني لانتظار الخادم قبل فشل الاتصال.",
-    ext_v2_two_way_needs_imap: "تعمل المزامنة ثنائية الاتجاه مع حسابات IMAP والحسابات المتصلة بتسجيل الدخول فقط.",
-    ext_v2_two_way_unverified: "لتشغيل المزامنة ثنائية الاتجاه، اختبر الاتصال بهذا الحساب أولًا.",
-    ext_v2_two_way_needs_folders: "لتشغيل المزامنة ثنائية الاتجاه، اختر المجلدات المراد مزامنتها أولًا.",
-    ext_v2_cleanup_needs_two_way: "لتنظيف البريد على الخادم، شغّل المزامنة ثنائية الاتجاه أولًا.",
+    ext_v2_two_way_needs_imap:
+      "تعمل المزامنة ثنائية الاتجاه مع حسابات IMAP والحسابات المتصلة بتسجيل الدخول فقط.",
+    ext_v2_two_way_unverified:
+      "لتشغيل المزامنة ثنائية الاتجاه، اختبر الاتصال بهذا الحساب أولًا.",
+    ext_v2_two_way_needs_folders:
+      "لتشغيل المزامنة ثنائية الاتجاه، اختر المجلدات المراد مزامنتها أولًا.",
+    ext_v2_cleanup_needs_two_way:
+      "لتنظيف البريد على الخادم، شغّل المزامنة ثنائية الاتجاه أولًا.",
     ext_v2_two_way_title: "المزامنة ثنائية الاتجاه",
     ext_v2_two_way_label: "إرسال التغييرات مرة أخرى إلى هذا الحساب",
-    ext_v2_two_way_description: "عندما تقرأ البريد أو تضع عليه علامة أو تنقله أو تحذفه في Aster، يحدث التغيير نفسه في {{email}}.",
+    ext_v2_two_way_description:
+      "عندما تقرأ البريد أو تضع عليه علامة أو تنقله أو تحذفه في Aster، يحدث التغيير نفسه في {{email}}.",
     ext_v2_two_way_on: "المزامنة ثنائية الاتجاه قيد التشغيل.",
     ext_v2_two_way_off: "المزامنة ثنائية الاتجاه متوقفة.",
     ext_v2_two_way_confirm_title: "هل تريد تشغيل المزامنة ثنائية الاتجاه؟",
-    ext_v2_two_way_confirm_message: "عند قراءة البريد أو وضع علامة عليه أو نقله أو حذفه في Aster، يحدث التغيير نفسه في {{email}}. تنتقل الرسائل التي تحذفها في Aster أيضًا إلى المهملات في {{email}}.",
+    ext_v2_two_way_confirm_message:
+      "عند قراءة البريد أو وضع علامة عليه أو نقله أو حذفه في Aster، يحدث التغيير نفسه في {{email}}. تنتقل الرسائل التي تحذفها في Aster أيضًا إلى المهملات في {{email}}.",
     ext_v2_two_way_confirm_action: "تشغيل",
-    ext_v2_two_way_matching: "يطابق Aster البريد الموجود مع {{email}}. تمت مطابقة {{count}} من الرسائل حتى الآن.",
+    ext_v2_two_way_matching:
+      "يطابق Aster البريد الموجود مع {{email}}. تمت مطابقة {{count}} من الرسائل حتى الآن.",
     ext_v2_two_way_pending: "{{count}} من التغييرات في انتظار المزامنة.",
-    ext_v2_two_way_failing: "لم يصل {{count}} من التغييرات إلى {{email}}. يعيد Aster المحاولة تلقائيًا.",
+    ext_v2_two_way_failing:
+      "لم يصل {{count}} من التغييرات إلى {{email}}. يعيد Aster المحاولة تلقائيًا.",
     ext_v2_two_way_up_to_date: "جميع التغييرات متزامنة.",
-    ext_v2_two_way_paused_no_trash: "تم إيقاف المزامنة ثنائية الاتجاه مؤقتًا لأن Aster لا يمكنه العثور على مجلد سلة المهملات في {{email}}.",
+    ext_v2_two_way_paused_no_trash:
+      "تم إيقاف المزامنة ثنائية الاتجاه مؤقتًا لأن Aster لا يمكنه العثور على مجلد سلة المهملات في {{email}}.",
     ext_v2_cleanup_title: "تنظيف الخادم",
-    ext_v2_cleanup_description: "ينقل البريد الأقدم إلى سلة المهملات في {{email}} بعد أن يخزنه Aster. يبقى البريد الذي عليه علامة في مكانه.",
+    ext_v2_cleanup_description:
+      "ينقل البريد الأقدم إلى سلة المهملات في {{email}} بعد أن يخزنه Aster. يبقى البريد الذي عليه علامة في مكانه.",
     ext_v2_cleanup_label: "نقل البريد إلى سلة المهملات بعد",
     ext_v2_cleanup_never: "أبدًا",
     ext_v2_cleanup_days: "{{count}} يومًا",
     ext_v2_cleanup_review_title: "مراجعة التنظيف الأول",
-    ext_v2_cleanup_review_description: "قبل أن ينقل Aster أي شيء، تحقق مما يتضمنه التنظيف الأول.",
+    ext_v2_cleanup_review_description:
+      "قبل أن ينقل Aster أي شيء، تحقق مما يتضمنه التنظيف الأول.",
     ext_v2_cleanup_preview: "مراجعة",
-    ext_v2_cleanup_summary_count: "سيتم نقل {{count}} من الرسائل إلى سلة المهملات في {{email}}.",
-    ext_v2_cleanup_summary_none: "لا توجد رسائل قديمة بما يكفي لنقلها بعد. يبدأ التنظيف عندما تصبح كذلك.",
+    ext_v2_cleanup_summary_count:
+      "سيتم نقل {{count}} من الرسائل إلى سلة المهملات في {{email}}.",
+    ext_v2_cleanup_summary_none:
+      "لا توجد رسائل قديمة بما يكفي لنقلها بعد. يبدأ التنظيف عندما تصبح كذلك.",
     ext_v2_cleanup_summary_oldest: "أقدم رسالة: {{date}}",
     ext_v2_cleanup_summary_folders: "المجلدات: {{folders}}",
-    ext_v2_cleanup_skipped_flagged: "تبقى {{count}} من الرسائل التي عليها علامة في مكانها.",
-    ext_v2_cleanup_skipped_no_id: "تبقى {{count}} من الرسائل في مكانها لأن Aster لا يمكنه مطابقتها بشكل موثوق.",
+    ext_v2_cleanup_skipped_flagged:
+      "تبقى {{count}} من الرسائل التي عليها علامة في مكانها.",
+    ext_v2_cleanup_skipped_no_id:
+      "تبقى {{count}} من الرسائل في مكانها لأن Aster لا يمكنه مطابقتها بشكل موثوق.",
     ext_v2_cleanup_confirm: "تشغيل التنظيف",
-    ext_v2_cleanup_active: "يُنقل البريد الأقدم من {{count}} يومًا إلى سلة المهملات في {{email}} بعد أن يخزنه Aster.",
+    ext_v2_cleanup_active:
+      "يُنقل البريد الأقدم من {{count}} يومًا إلى سلة المهملات في {{email}} بعد أن يخزنه Aster.",
     ext_v2_cleanup_confirmed: "تنظيف الخادم قيد التشغيل.",
     ext_v2_cleanup_saved: "تم حفظ إعداد التنظيف.",
     ext_v2_cleanup_paused_plan: "تم إيقاف التنظيف مؤقتًا لأن خطتك لا تتضمنه.",
-    ext_v2_cleanup_paused_no_trash: "تم إيقاف التنظيف مؤقتًا لأن Aster لا يمكنه العثور على مجلد سلة المهملات في {{email}}.",
+    ext_v2_cleanup_paused_no_trash:
+      "تم إيقاف التنظيف مؤقتًا لأن Aster لا يمكنه العثور على مجلد سلة المهملات في {{email}}.",
     ext_v2_cleanup_history: "سجل التنظيف",
     ext_v2_cleanup_history_empty: "لم يتم تشغيل أي تنظيف بعد.",
     ext_v2_cleanup_run_moved: "تم نقل {{moved}} من {{eligible}} رسالة",
     ext_v2_cleanup_run_skipped: "تم تخطي {{count}}",
     ext_v2_cleanup_run_in_progress: "قيد التنفيذ",
     ext_v2_forwarding_title: "عنوان إعادة التوجيه",
-    ext_v2_forwarding_description: "استلم البريد من {{email}} دون مشاركة كلمة مرور الحساب. يحصل البريد المرسل إلى هذا العنوان على التسمية {{label}}.",
+    ext_v2_forwarding_description:
+      "استلم البريد من {{email}} دون مشاركة كلمة مرور الحساب. يحصل البريد المرسل إلى هذا العنوان على التسمية {{label}}.",
     ext_v2_forwarding_step_copy: "انسخ العنوان أعلاه.",
-    ext_v2_forwarding_step_add: "في إعدادات {{email}}، أعد توجيه البريد إلى هذا العنوان.",
-    ext_v2_forwarding_step_confirm: "إذا أرسل {{email}} رسالة تأكيد، فستصل إلى Aster مع التسمية {{label}}.",
+    ext_v2_forwarding_step_add:
+      "في إعدادات {{email}}، أعد توجيه البريد إلى هذا العنوان.",
+    ext_v2_forwarding_step_confirm:
+      "إذا أرسل {{email}} رسالة تأكيد، فستصل إلى Aster مع التسمية {{label}}.",
     ext_v2_forwarding_create: "إنشاء عنوان",
     ext_v2_forwarding_created: "تم إنشاء عنوان إعادة التوجيه.",
     ext_v2_forwarding_last_received: "آخر رسالة مستلمة: {{date}}",
     ext_v2_forwarding_never_received: "لم يتم استلام أي بريد بعد",
-    ext_v2_forwarding_hidden: "لا يمكن عرض هذا العنوان على هذا الجهاز. استبدله للحصول على عنوان جديد.",
+    ext_v2_forwarding_hidden:
+      "لا يمكن عرض هذا العنوان على هذا الجهاز. استبدله للحصول على عنوان جديد.",
     ext_v2_forwarding_replace: "استبدال",
     ext_v2_forwarding_replace_title: "هل تريد استبدال عنوان إعادة التوجيه؟",
-    ext_v2_forwarding_replace_message: "ينشئ Aster عنوانًا جديدًا ويتوقف عن قبول البريد على العنوان القديم. بعد ذلك، حدّث إعداد إعادة التوجيه في {{email}}.",
+    ext_v2_forwarding_replace_message:
+      "ينشئ Aster عنوانًا جديدًا ويتوقف عن قبول البريد على العنوان القديم. بعد ذلك، حدّث إعداد إعادة التوجيه في {{email}}.",
     ext_v2_forwarding_replaced: "تم استبدال عنوان إعادة التوجيه.",
     ext_v2_forwarding_remove: "إزالة",
     ext_v2_forwarding_remove_title: "هل تريد إزالة عنوان إعادة التوجيه؟",
-    ext_v2_forwarding_remove_message: "يتوقف Aster عن قبول البريد على هذا العنوان. يبقى البريد الذي استلمته بالفعل في Aster.",
+    ext_v2_forwarding_remove_message:
+      "يتوقف Aster عن قبول البريد على هذا العنوان. يبقى البريد الذي استلمته بالفعل في Aster.",
     ext_v2_forwarding_removed: "تمت إزالة عنوان إعادة التوجيه.",
     ext_v2_forwarding_limit: "لقد وصلت إلى حد خطتك لعناوين إعادة التوجيه.",
     no_allowed_senders: "لا يوجد مرسلون مسموح بهم",
@@ -6691,33 +6985,49 @@ export const ar = {
     emails_imported_count_one: "تم استيراد {{count}} رسالة",
     duplicates_skipped: "تم تخطي {{count}} مكرر",
     duplicates_skipped_one: "تم تخطي {{count}} مكرر",
-    import_attachments_filled: "تمت إضافة المرفقات إلى {{count}} من الرسائل التي استوردتها من قبل",
-    import_attachments_filled_one: "تمت إضافة المرفقات إلى رسالة واحدة استوردتها من قبل",
-    import_attachment_daily_limit: "وصلت إلى الحد اليومي للمرفقات المستوردة، لذلك وصلت بعض الرسائل بدون مرفقاتها. لإضافتها، استورد الملف نفسه مرة أخرى غدًا.",
-    import_review_attachments_free: "تحتوي {{count}} رسالة على مرفقات. في الخطة المجانية، تصل هذه الرسائل من دون مرفقاتها. للاحتفاظ بالمرفقات، قم بالترقية قبل الاستيراد.",
-    import_review_attachments_free_one: "تحتوي رسالة واحدة على مرفقات. في الخطة المجانية، تصل من دون مرفقاتها. للاحتفاظ بالمرفقات، قم بالترقية قبل الاستيراد.",
-    import_attachments_skipped_free: "وصلت {{count}} رسالة من دون مرفقاتها لأن استيراد الملفات في الخطة المجانية لا يشمل المرفقات. لإضافتها، قم بالترقية ثم استورد الملفات نفسها مرة أخرى. لن تتكرر رسائلك.",
-    import_attachments_skipped_free_one: "وصلت رسالة واحدة من دون مرفقاتها لأن استيراد الملفات في الخطة المجانية لا يشمل المرفقات. لإضافتها، قم بالترقية ثم استورد الملفات نفسها مرة أخرى. لن تتكرر رسائلك.",
-    import_attachments_skipped_retry: "وصلت {{count}} رسالة من دون مرفقاتها. لإضافتها، استورد الملفات نفسها مرة أخرى لاحقًا. لن تتكرر رسائلك.",
-    import_attachments_skipped_retry_one: "وصلت رسالة واحدة من دون مرفقاتها. لإضافتها، استورد الملفات نفسها مرة أخرى لاحقًا. لن تتكرر رسائلك.",
+    import_attachments_filled:
+      "تمت إضافة المرفقات إلى {{count}} من الرسائل التي استوردتها من قبل",
+    import_attachments_filled_one:
+      "تمت إضافة المرفقات إلى رسالة واحدة استوردتها من قبل",
+    import_attachment_daily_limit:
+      "وصلت إلى الحد اليومي للمرفقات المستوردة، لذلك وصلت بعض الرسائل بدون مرفقاتها. لإضافتها، استورد الملف نفسه مرة أخرى غدًا.",
+    import_review_attachments_free:
+      "تحتوي {{count}} رسالة على مرفقات. في الخطة المجانية، تصل هذه الرسائل من دون مرفقاتها. للاحتفاظ بالمرفقات، قم بالترقية قبل الاستيراد.",
+    import_review_attachments_free_one:
+      "تحتوي رسالة واحدة على مرفقات. في الخطة المجانية، تصل من دون مرفقاتها. للاحتفاظ بالمرفقات، قم بالترقية قبل الاستيراد.",
+    import_attachments_skipped_free:
+      "وصلت {{count}} رسالة من دون مرفقاتها لأن استيراد الملفات في الخطة المجانية لا يشمل المرفقات. لإضافتها، قم بالترقية ثم استورد الملفات نفسها مرة أخرى. لن تتكرر رسائلك.",
+    import_attachments_skipped_free_one:
+      "وصلت رسالة واحدة من دون مرفقاتها لأن استيراد الملفات في الخطة المجانية لا يشمل المرفقات. لإضافتها، قم بالترقية ثم استورد الملفات نفسها مرة أخرى. لن تتكرر رسائلك.",
+    import_attachments_skipped_retry:
+      "وصلت {{count}} رسالة من دون مرفقاتها. لإضافتها، استورد الملفات نفسها مرة أخرى لاحقًا. لن تتكرر رسائلك.",
+    import_attachments_skipped_retry_one:
+      "وصلت رسالة واحدة من دون مرفقاتها. لإضافتها، استورد الملفات نفسها مرة أخرى لاحقًا. لن تتكرر رسائلك.",
     import_review_ready: "{{count}} رسالة جاهزة للاستيراد.",
     import_review_ready_one: "رسالة واحدة جاهزة للاستيراد.",
-    import_review_trash_found: "كان {{count}} منها في سلة المهملات في حسابك القديم. اختر مكان وضعها.",
-    import_review_trash_found_one: "كانت واحدة منها في سلة المهملات في حسابك القديم. اختر مكان وضعها.",
+    import_review_trash_found:
+      "كان {{count}} منها في سلة المهملات في حسابك القديم. اختر مكان وضعها.",
+    import_review_trash_found_one:
+      "كانت واحدة منها في سلة المهملات في حسابك القديم. اختر مكان وضعها.",
     import_review_trash_label: "الرسائل من سلة المهملات",
     import_trash_mode_archive: "نقل إلى الأرشيف",
     import_trash_mode_archive_hint: "يبقيها خارج صندوق الوارد دون حذفها.",
     import_trash_mode_trash: "الإبقاء في سلة المهملات",
-    import_trash_mode_trash_hint: "يحذف Aster الرسائل في سلة المهملات نهائيًا بعد 30 يومًا.",
+    import_trash_mode_trash_hint:
+      "يحذف Aster الرسائل في سلة المهملات نهائيًا بعد 30 يومًا.",
     import_trash_mode_skip: "عدم استيرادها",
     import_trash_mode_skip_hint: "يستبعدها من عملية الاستيراد هذه.",
-    import_review_spam_note: "تنتقل {{count}} رسالة من البريد العشوائي إلى مجلد البريد العشوائي.",
-    import_review_spam_note_one: "تنتقل رسالة واحدة من البريد العشوائي إلى مجلد البريد العشوائي.",
+    import_review_spam_note:
+      "تنتقل {{count}} رسالة من البريد العشوائي إلى مجلد البريد العشوائي.",
+    import_review_spam_note_one:
+      "تنتقل رسالة واحدة من البريد العشوائي إلى مجلد البريد العشوائي.",
     import_review_start: "بدء الاستيراد",
     import_trash_archived: "{{count}} رسالة من سلة المهملات القديمة في الأرشيف",
     import_trash_archived_one: "رسالة واحدة من سلة المهملات القديمة في الأرشيف",
-    import_trash_kept: "{{count}} رسالة في سلة المهملات وتُحذف نهائيًا بعد 30 يومًا",
-    import_trash_kept_one: "رسالة واحدة في سلة المهملات وتُحذف نهائيًا بعد 30 يومًا",
+    import_trash_kept:
+      "{{count}} رسالة في سلة المهملات وتُحذف نهائيًا بعد 30 يومًا",
+    import_trash_kept_one:
+      "رسالة واحدة في سلة المهملات وتُحذف نهائيًا بعد 30 يومًا",
     import_trash_skipped: "تم تخطي {{count}} رسالة من سلة المهملات القديمة",
     import_trash_skipped_one: "تم تخطي رسالة واحدة من سلة المهملات القديمة",
     import_drafts_chats_skipped: "تم تخطي {{count}} من المسودات والمحادثات",
@@ -6818,17 +7128,23 @@ export const ar = {
     block_dialog_title_sender: "هل تريد حظر {{sender}}؟",
     block_dialog_title_domain: "هل تريد حظر {{domain}}؟",
     block_mode_block: "حظر كامل",
-    block_mode_block_description: "لا يتم تسليم الرسائل من هذا المرسل. ولا تظهر في أي مجلد، بما في ذلك البريد العشوائي.",
+    block_mode_block_description:
+      "لا يتم تسليم الرسائل من هذا المرسل. ولا تظهر في أي مجلد، بما في ذلك البريد العشوائي.",
     block_mode_spam: "إرسال إلى البريد العشوائي",
-    block_mode_spam_description: "تنتقل الرسائل من هذا المرسل إلى مجلد البريد العشوائي.",
+    block_mode_spam_description:
+      "تنتقل الرسائل من هذا المرسل إلى مجلد البريد العشوائي.",
     block_move_existing: "نقل الرسائل الحالية من هذا المرسل إلى المهملات أيضًا",
-    block_move_existing_count: "نقل الرسائل الحالية من هذا المرسل إلى المهملات أيضًا ({{count}})",
-    block_move_existing_count_one: "نقل الرسائل الحالية من هذا المرسل إلى المهملات أيضًا ({{count}})",
+    block_move_existing_count:
+      "نقل الرسائل الحالية من هذا المرسل إلى المهملات أيضًا ({{count}})",
+    block_move_existing_count_one:
+      "نقل الرسائل الحالية من هذا المرسل إلى المهملات أيضًا ({{count}})",
     block_restore_hint_days: "يمكنك استعادتها من المهملات لمدة {{count}} يوم.",
-    block_restore_hint_days_one: "يمكنك استعادتها من المهملات لمدة {{count}} يوم.",
+    block_restore_hint_days_one:
+      "يمكنك استعادتها من المهملات لمدة {{count}} يوم.",
     block_restore_hint: "يمكنك استعادتها من المهملات.",
     block_also_report: "الإبلاغ عنه كبريد عشوائي أيضًا",
-    blocked_senders_mode_description: "لا يتم تسليم البريد من المرسلين والنطاقات المحظورة إليك، أو ينتقل إلى البريد العشوائي، بحسب الخيار الذي تختاره لكل منها. حظر نطاق يحظر أيضًا نطاقاته الفرعية.",
+    blocked_senders_mode_description:
+      "لا يتم تسليم البريد من المرسلين والنطاقات المحظورة إليك، أو ينتقل إلى البريد العشوائي، بحسب الخيار الذي تختاره لكل منها. حظر نطاق يحظر أيضًا نطاقاته الفرعية.",
     block_default_mode: "الإعداد الافتراضي لعمليات الحظر الجديدة",
     blocked_mode_block_label: "محظور بالكامل",
     blocked_mode_spam_label: "يُرسل إلى البريد العشوائي",
@@ -6836,7 +7152,8 @@ export const ar = {
     unblock_new_mail_only: "إلغاء الحظر يؤثر على البريد الجديد فقط.",
     block_moved_to_trash: "تم نقل {{count}} رسالة إلى المهملات",
     block_moved_to_trash_one: "تم نقل {{count}} رسالة إلى المهملات",
-    block_move_partial: "تعذر نقل بعض الرسائل الحالية إلى المهملات. حاول مرة أخرى لاحقًا.",
+    block_move_partial:
+      "تعذر نقل بعض الرسائل الحالية إلى المهملات. حاول مرة أخرى لاحقًا.",
     block_system_sender_refused: "لا يمكنك حظر رسائل نظام Aster.",
     block_mode_updated: "تم تحديث خيار الحظر",
     snooze_description:
@@ -6855,18 +7172,22 @@ export const ar = {
     delete_subscriptions_title_two: "حذف اشتراكين؟",
     delete_subscriptions_title_few: "حذف {{count}} اشتراكات؟",
     delete_subscriptions_title_many: "حذف {{count}} اشتراكًا؟",
-    delete_subscriptions_body: "لا يمكنك استعادة الإدخالات المحذوفة. إذا راسلك المرسل مرة أخرى، فسيظهر في هذه القائمة من جديد.",
-    bulk_unsubscribe_pages_note: "تظهر بعد ذلك قائمة المرسِلين الذين يستخدمون موقعًا، لتكمل معهم واحدًا تلو الآخر.",
+    delete_subscriptions_body:
+      "لا يمكنك استعادة الإدخالات المحذوفة. إذا راسلك المرسل مرة أخرى، فسيظهر في هذه القائمة من جديد.",
+    bulk_unsubscribe_pages_note:
+      "تظهر بعد ذلك قائمة المرسِلين الذين يستخدمون موقعًا، لتكمل معهم واحدًا تلو الآخر.",
     bulk_unsubscribe_position: "{{current}} من {{total}}",
     bulk_unsubscribe_pages_title: "أكمل على كل موقع",
-    bulk_unsubscribe_pages_body: "لا يقبل هؤلاء المرسِلون الطلبات التلقائية. افتح الصفحة، وألغِ الاشتراك هناك، ثم ضع عليه علامة تم.",
+    bulk_unsubscribe_pages_body:
+      "لا يقبل هؤلاء المرسِلون الطلبات التلقائية. افتح الصفحة، وألغِ الاشتراك هناك، ثم ضع عليه علامة تم.",
     bulk_unsubscribe_mark_done: "وضع علامة تم",
     bulk_unsubscribe_summary_title: "نتائج إلغاء الاشتراك",
     bulk_unsubscribe_summary_automatic: "أُلغي تلقائيًا",
     bulk_unsubscribe_summary_website: "أُلغي على الموقع",
     bulk_unsubscribe_summary_skipped: "تم التخطي",
     bulk_unsubscribe_summary_failed: "تعذّر إلغاء الاشتراك",
-    bulk_unsubscribe_summary_note: "يبقى المرسِلون الذين تخطيتهم أو تعذّر إلغاء الاشتراك منهم في قائمة النشطة.",
+    bulk_unsubscribe_summary_note:
+      "يبقى المرسِلون الذين تخطيتهم أو تعذّر إلغاء الاشتراك منهم في قائمة النشطة.",
     subscriptions_deleted: "تم حذف {{count}} اشتراك",
     subscriptions_deleted_zero: "تم حذف {{count}} اشتراك",
     subscriptions_deleted_one: "تم حذف اشتراك واحد",
@@ -6974,6 +7295,20 @@ export const ar = {
     status_in_progress: "قيد التنفيذ",
     status_completed: "مكتمل",
     status_failed: "فشل",
+    status_active_attention_tip:
+      "Aster can't find some of this domain's DNS records. Check that they're still in place, then verify them again.",
+    status_active_tip:
+      "Your domain is set up and ready to send and receive mail.",
+    status_pending_tip:
+      "Pending because Aster hasn't found your DNS records yet. Add them at your DNS provider, then verify.",
+    status_verifying_tip:
+      "Aster is checking your DNS records. This can take a few minutes after you add them.",
+    status_dns_pending_tip:
+      "Pending because some DNS records are missing or haven't spread yet. DNS changes can take up to 48 hours.",
+    status_suspended_tip:
+      "This domain is suspended. Contact support to restore it.",
+    status_failed_tip:
+      "Aster couldn't verify this domain. Check that your DNS records match, then verify again.",
     status_cancelled: "ملغي",
     status_interrupted: "متوقف",
     import_interrupted_hint:
@@ -7021,8 +7356,7 @@ export const ar = {
     server_capabilities: "قدرات الخادم",
     tls_information: "معلومات TLS",
     run_health_check: "تشغيل فحص الصحة",
-    connection_failed:
-      "تعذّر الاتصال. تحقّق من إعداداتك وحاول مرة أخرى.",
+    connection_failed: "تعذّر الاتصال. تحقّق من إعداداتك وحاول مرة أخرى.",
     removed_forwarding_rule: 'تمت إزالة قاعدة التحويل "{{ name }}"',
     removed_forwarding_rules_count: "تمت إزالة {{ count }} قاعدة تحويل",
     removed_forwarding_rules_count_one: "تمت إزالة {{ count }} قاعدة تحويل",
@@ -7117,8 +7451,10 @@ export const ar = {
     grace_period_remaining:
       "أمامك {{days}} يومًا لتحديث طريقة الدفع قبل أن تنتقل خطتك إلى المجانية.",
     update_payment_method: "تحديث طريقة الدفع",
-    payment_past_due_pay_body: "ادفع الفاتورة المستحقة للاحتفاظ بخطة {{plan}}. يمكنك الدفع بأي بطاقة، ولن يتأثر بريدك.",
-    payment_past_due_pay_body_days: "ادفع الفاتورة المستحقة خلال {{days}} يومًا للاحتفاظ بخطة {{plan}}. بعد ذلك تنتقل خطتك إلى Free. يمكنك الدفع بأي بطاقة، ولن يتأثر بريدك.",
+    payment_past_due_pay_body:
+      "ادفع الفاتورة المستحقة للاحتفاظ بخطة {{plan}}. يمكنك الدفع بأي بطاقة، ولن يتأثر بريدك.",
+    payment_past_due_pay_body_days:
+      "ادفع الفاتورة المستحقة خلال {{days}} يومًا للاحتفاظ بخطة {{plan}}. بعد ذلك تنتقل خطتك إلى Free. يمكنك الدفع بأي بطاقة، ولن يتأثر بريدك.",
     currency: "العملة",
     select_currency: "اختر العملة",
     prices_in_usd_note:
@@ -7136,13 +7472,15 @@ export const ar = {
     plan_change_confirm_description:
       "الترقية الى {{plan}}. سيتم احتساب الوقت المتبقي من خطتك الحالية كرصيد للخطة الجديدة.",
     plan_change_credit: "رصيد من الخطة الحالية",
-    yearly_switch_description: "تنتقل خطتك الآن إلى الفوترة السنوية. تدفع السعر السنوي اليوم، مخصومًا منه رصيد للجزء غير المستخدم من هذا الشهر.",
+    yearly_switch_description:
+      "تنتقل خطتك الآن إلى الفوترة السنوية. تدفع السعر السنوي اليوم، مخصومًا منه رصيد للجزء غير المستخدم من هذا الشهر.",
     yearly_switch_credit: "رصيد لبقية هذا الشهر",
-    yearly_switch_discount_ends: "لا ينتقل خصمك الحالي إلى الفوترة السنوية، لذلك لا يتضمنه المبلغ أعلاه.",
-    yearly_switch_preview_failed: "تعذر تحميل المبلغ المستحق اليوم. أغلق هذه النافذة وحاول مرة أخرى.",
+    yearly_switch_discount_ends:
+      "لا ينتقل خصمك الحالي إلى الفوترة السنوية، لذلك لا يتضمنه المبلغ أعلاه.",
+    yearly_switch_preview_failed:
+      "تعذر تحميل المبلغ المستحق اليوم. أغلق هذه النافذة وحاول مرة أخرى.",
     plan_change_due_today: "المستحق اليوم",
-    plan_change_preview_failed:
-      "تعذّر تحميل تفاصيل السعر. حاول مرة أخرى.",
+    plan_change_preview_failed: "تعذّر تحميل تفاصيل السعر. حاول مرة أخرى.",
     plan_change_confirm_button: "التأكيد والدفع",
     plan_change_confirming: "جاري المعالجة...",
     promo_error_invalid:
@@ -7339,6 +7677,7 @@ export const ar = {
     storage_select_option_first: "لشراء مساحة إضافية، حدد خيارًا أولاً.",
     storage_promo_cta: "عرض الإضافات",
     storage_used_of_total: "{{used}} من {{total}} مستخدمة",
+    storage_hero_title: "Aster storage",
     inbox_footer_legal: "قانوني",
     inbox_footer_terms: "الشروط",
     inbox_footer_privacy: "الخصوصية",
@@ -7370,6 +7709,29 @@ export const ar = {
     storage_family_allocation: "حصة العائلة",
     storage_total_capacity: "السعة الإجمالية",
     storage_available: "المتاحة",
+    storage_folders_title: "Largest folders",
+    storage_folders_desc:
+      "Each block is sized by the space its folder uses. Select a block to see the details.",
+    storage_folders_empty: "No folder is using storage yet.",
+    storage_folder_share: "{{percent}} of used storage",
+    storage_folder_emails: "{{count}} emails",
+    storage_folder_emails_one: "{{count}} email",
+    storage_folder_attachments: "{{count}} attachments",
+    storage_folder_attachments_one: "{{count}} attachment",
+    storage_folder_average: "{{size}} average per email",
+    storage_other_folders: "Other folders",
+    storage_insights_title: "At a glance",
+    storage_insight_reclaimable: "Can be cleared",
+    storage_insight_reclaimable_hint: "Trash and spam",
+    storage_insight_largest: "Largest category",
+    storage_insight_average: "Average item size",
+    storage_insight_items: "Total items",
+    storage_status_healthy: "Plenty of space",
+    storage_status_filling: "Getting full",
+    storage_status_critical: "Almost full",
+    storage_status_full: "Storage full",
+    storage_meter_free: "Free",
+    storage_capacity_cell_note: "Each square is 1% of your storage.",
     storage_cleanup_done: "تم تحرير مساحة",
     storage_cleanup_failed: "تعذّر تحرير مساحة. حاول مرة أخرى.",
     storage_cleanup_confirm:
@@ -7485,7 +7847,8 @@ export const ar = {
     cancel_reason_payment_issue: "مشكلات في الدفع أو الفوترة",
     cancel_reason_no_auto_renew: "لا أريد التجديد التلقائي",
     cancel_reason_duplicate_account: "لدي حساب Aster آخر",
-    cancel_reason_placeholder_delivery_problems: "ما الرسائل التي لم تُرسل أو لم تصل؟",
+    cancel_reason_placeholder_delivery_problems:
+      "ما الرسائل التي لم تُرسل أو لم تصل؟",
     cancel_reason_placeholder_payment_issue: "ما الخطأ الذي حدث في الدفع؟",
     cancel_reason_placeholder_no_auto_renew: "كيف تفضّل أن تدفع؟",
     cancel_reason_placeholder_duplicate_account: "لماذا تحتفظ بالحساب الآخر؟",
@@ -7508,8 +7871,7 @@ export const ar = {
     cancel_impact_description: "تظل خطتك نشطة حتى {{date}}. بعد ذلك:",
     cancel_impact_description_nodate: "عند انتهاء دورة الفوترة الحالية:",
     cancel_impact_loading: "جارٍ التحقق مما سيتغير في حسابك...",
-    cancel_impact_unavailable:
-      "تعذّر تحميل التفاصيل. لا يزال بإمكانك الإلغاء.",
+    cancel_impact_unavailable: "تعذّر تحميل التفاصيل. لا يزال بإمكانك الإلغاء.",
     cancel_impact_storage: "تنخفض المساحة من {{current}} إلى {{after}}.",
     cancel_impact_storage_over:
       "تستخدم {{used}}، وهو أعلى من هذا الحد. طالما تجاوزت الحد يُرفض البريد الوارد، وبعد 7 أيام يُرفض بشكل دائم.",
@@ -7538,14 +7900,19 @@ export const ar = {
       "لا يتم حذف أي شيء. إعادة الاشتراك تستعيد ما تم تعطيله، ضمن حدود خطتك الجديدة.",
     cancel_impact_continue: "المتابعة إلى الإلغاء",
     cancel_offer_yearly_title: "ادفع سنويًا بدلاً من ذلك",
-    cancel_offer_yearly_description: "يمكنك الاحتفاظ بخطتك ودفع مبلغ أقل عند الفوترة مرة واحدة في السنة.",
+    cancel_offer_yearly_description:
+      "يمكنك الاحتفاظ بخطتك ودفع مبلغ أقل عند الفوترة مرة واحدة في السنة.",
     cancel_offer_both_title: "طرق لدفع مبلغ أقل",
-    cancel_offer_both_description: "يمكنك الدفع سنويًا لخطتك الحالية، أو الانتقال إلى خطة أقل تكلفة والاحتفاظ بحسابك.",
-    cancel_offer_yearly_body: "احتفظ بخطة {{plan}} مقابل {{price}} شهريًا مع الفوترة السنوية. ستوفر {{amount}} سنويًا مقارنة بالفوترة الشهرية.",
+    cancel_offer_both_description:
+      "يمكنك الدفع سنويًا لخطتك الحالية، أو الانتقال إلى خطة أقل تكلفة والاحتفاظ بحسابك.",
+    cancel_offer_yearly_body:
+      "احتفظ بخطة {{plan}} مقابل {{price}} شهريًا مع الفوترة السنوية. ستوفر {{amount}} سنويًا مقارنة بالفوترة الشهرية.",
     cancel_offer_yearly_heading: "{{plan}}، بفوترة سنوية",
     cancel_offer_per_month: "شهريًا",
-    cancel_offer_yearly_billed: "يُدفع {{total}} مرة واحدة سنويًا. توفّر {{amount}} مقارنةً بالفوترة الشهرية.",
-    cancel_offer_downgrade_detail: "يبقى بريدك وأسماؤك المستعارة وإعداداتك كما هي.",
+    cancel_offer_yearly_billed:
+      "يُدفع {{total}} مرة واحدة سنويًا. توفّر {{amount}} مقارنةً بالفوترة الشهرية.",
+    cancel_offer_downgrade_detail:
+      "يبقى بريدك وأسماؤك المستعارة وإعداداتك كما هي.",
     cancel_offer_save_badge: "وفّر {{amount}}",
     cancel_offer_title: "خطة أصغر بدلاً من ذلك",
     cancel_offer_description:
@@ -7559,12 +7926,15 @@ export const ar = {
     cancel_now: "إلغاء الاشتراك",
     cancel_see_options: "عرض خيارات الاحتفاظ بخطتي",
     public_cancel_title: "إلغاء خطتك",
-    public_cancel_description: "لإلغاء خطة دون تسجيل الدخول، أدخل عنوان الحساب. ستتلقى رسالة بريد إلكتروني تحتوي على رابط للتأكيد.",
+    public_cancel_description:
+      "لإلغاء خطة دون تسجيل الدخول، أدخل عنوان الحساب. ستتلقى رسالة بريد إلكتروني تحتوي على رابط للتأكيد.",
     public_cancel_address_label: "عنوان Aster Mail",
     public_cancel_submit: "إرسال رابط الإلغاء",
     public_cancel_done_title: "تحقق من صندوق الوارد",
-    public_cancel_done_body: "إذا كان لهذا العنوان خطة يمكن إلغاؤها هنا، فسيُرسل رابط تأكيد إلى صندوق الوارد الخاص به وإلى بريد الاسترداد. افتح الرابط خلال 24 ساعة لإكمال الإلغاء.",
-    public_cancel_store_note: "إذا اشتركت عبر Google Play أو App Store، فقم بالإلغاء من إعدادات الاشتراكات في ذلك المتجر.",
+    public_cancel_done_body:
+      "إذا كان لهذا العنوان خطة يمكن إلغاؤها هنا، فسيُرسل رابط تأكيد إلى صندوق الوارد الخاص به وإلى بريد الاسترداد. افتح الرابط خلال 24 ساعة لإكمال الإلغاء.",
+    public_cancel_store_note:
+      "إذا اشتركت عبر Google Play أو App Store، فقم بالإلغاء من إعدادات الاشتراكات في ذلك المتجر.",
     public_cancel_invalid: "أدخل عنوانًا صالحًا.",
     public_cancel_error: "لم يتم إرسال طلبك. حاول مرة أخرى.",
     public_cancel_rate_limited: "طلبات كثيرة جدًا. حاول لاحقًا.",
@@ -7572,46 +7942,63 @@ export const ar = {
     public_cancel_reason_label: "سبب الإلغاء (اختياري)",
     public_cancel_confirm_title: "أكّد الإلغاء",
     public_cancel_ends_on: "تنتهي خطة {{plan}} في {{date}}.",
-    public_cancel_ends_period: "تنتهي خطة {{plan}} في نهاية فترة الفوترة الحالية.",
-    public_cancel_confirm_note: "تحتفظ بجميع الميزات حتى ذلك الحين، ولن يتم تحصيل أي رسوم أخرى.",
+    public_cancel_ends_period:
+      "تنتهي خطة {{plan}} في نهاية فترة الفوترة الحالية.",
+    public_cancel_confirm_note:
+      "تحتفظ بجميع الميزات حتى ذلك الحين، ولن يتم تحصيل أي رسوم أخرى.",
     public_cancel_confirm_button: "إلغاء خطتي",
     public_cancel_keep: "الاحتفاظ بخطتي",
-    public_cancel_alternatives: "لإيقاف خطتك مؤقتًا أو الانتقال إلى سعر أقل بدلًا من ذلك، سجّل الدخول وافتح الفوترة.",
+    public_cancel_alternatives:
+      "لإيقاف خطتك مؤقتًا أو الانتقال إلى سعر أقل بدلًا من ذلك، سجّل الدخول وافتح الفوترة.",
     public_cancel_confirmed_title: "تم إلغاء خطتك",
-    public_cancel_confirmed_note: "التأكيد في طريقه إلى صندوق الوارد. للاحتفاظ بخطتك، سجّل الدخول وافتح الفوترة وانقر على إعادة التفعيل.",
+    public_cancel_confirmed_note:
+      "التأكيد في طريقه إلى صندوق الوارد. للاحتفاظ بخطتك، سجّل الدخول وافتح الفوترة وانقر على إعادة التفعيل.",
     public_cancel_already_title: "هذه الخطة ملغاة بالفعل",
     public_cancel_link_invalid_title: "هذا الرابط لم يعد يعمل",
-    public_cancel_link_invalid_body: "تعمل روابط الإلغاء مرة واحدة وتنتهي صلاحيتها بعد 24 ساعة. للحصول على رابط جديد، أدخل عنوانك مرة أخرى.",
+    public_cancel_link_invalid_body:
+      "تعمل روابط الإلغاء مرة واحدة وتنتهي صلاحيتها بعد 24 ساعة. للحصول على رابط جديد، أدخل عنوانك مرة أخرى.",
     public_cancel_request_again: "الحصول على رابط جديد",
     pause_offer_title: "أوقف خطتك مؤقتًا بدلاً من ذلك",
-    pause_offer_description: "خذ استراحة لمدة تصل إلى 3 أشهر دون أن تفقد أي شيء.",
-    pause_offer_body: "تحتفظ بخطة {{plan}} حتى {{date}}. أثناء الإيقاف المؤقت، لا يتم تحصيل أي رسوم منك، ويستخدم حسابك حدود الخطة المجانية، وتستمر عناوينك في تلقي البريد. لا يتم حذف أي شيء.",
+    pause_offer_description:
+      "خذ استراحة لمدة تصل إلى 3 أشهر دون أن تفقد أي شيء.",
+    pause_offer_body:
+      "تحتفظ بخطة {{plan}} حتى {{date}}. أثناء الإيقاف المؤقت، لا يتم تحصيل أي رسوم منك، ويستخدم حسابك حدود الخطة المجانية، وتستمر عناوينك في تلقي البريد. لا يتم حذف أي شيء.",
     pause_offer_length_label: "مدة الإيقاف المؤقت",
     pause_length_1: "شهر واحد",
     pause_length_2: "شهران",
     pause_length_3: "3 أشهر",
     pause_offer_resume_on: "تُستأنف الفوترة تلقائيًا في {{date}}.",
     pause_offer_action: "إيقاف مؤقت بدلاً من ذلك",
-    pause_offer_scheduled_toast: "تمت جدولة الإيقاف المؤقت. تُستأنف الفوترة في {{date}}.",
+    pause_offer_scheduled_toast:
+      "تمت جدولة الإيقاف المؤقت. تُستأنف الفوترة في {{date}}.",
     pause_offer_failed: "تعذّر إيقاف خطتك مؤقتًا. حاول مرة أخرى.",
     save_offer_title: "سعر أقل بدلاً من الإلغاء",
     save_offer_description: "يمكنك الاحتفاظ بخطتك ودفع مبلغ أقل لفترة.",
-    save_offer_body: "احتفظ بخطة {{plan}} بخصم {{percent}}% على الدفعات الشهرية الـ {{count}} القادمة. يبقى بريدك وعناوينك وإعداداتك كما هي.",
-    save_offer_body_one: "احتفظ بخطة {{plan}} بخصم {{percent}}% على دفعتك الشهرية القادمة. يبقى بريدك وعناوينك وإعداداتك كما هي.",
+    save_offer_body:
+      "احتفظ بخطة {{plan}} بخصم {{percent}}% على الدفعات الشهرية الـ {{count}} القادمة. يبقى بريدك وعناوينك وإعداداتك كما هي.",
+    save_offer_body_one:
+      "احتفظ بخطة {{plan}} بخصم {{percent}}% على دفعتك الشهرية القادمة. يبقى بريدك وعناوينك وإعداداتك كما هي.",
     save_offer_action: "الاحتفاظ بخطتي بخصم {{percent}}%",
-    save_offer_hint: "بعد انتهاء الخصم، تتجدد خطتك بسعرها المعتاد. هذا العرض متاح مرة واحدة لكل حساب.",
-    save_offer_applied_toast: "تم تفعيل الخصم. تدفع أقل بنسبة {{percent}}% على الدفعات الشهرية الـ {{count}} القادمة.",
-    save_offer_applied_toast_one: "تم تفعيل الخصم. تدفع أقل بنسبة {{percent}}% على دفعتك الشهرية القادمة.",
+    save_offer_hint:
+      "بعد انتهاء الخصم، تتجدد خطتك بسعرها المعتاد. هذا العرض متاح مرة واحدة لكل حساب.",
+    save_offer_applied_toast:
+      "تم تفعيل الخصم. تدفع أقل بنسبة {{percent}}% على الدفعات الشهرية الـ {{count}} القادمة.",
+    save_offer_applied_toast_one:
+      "تم تفعيل الخصم. تدفع أقل بنسبة {{percent}}% على دفعتك الشهرية القادمة.",
     save_offer_failed: "تعذر تطبيق الخصم. حاول مرة أخرى.",
-    pause_cancel_note: "خطتك متوقفة مؤقتًا، لذا يسري الإلغاء فورًا ولن تُستأنف الفوترة.",
+    pause_cancel_note:
+      "خطتك متوقفة مؤقتًا، لذا يسري الإلغاء فورًا ولن تُستأنف الفوترة.",
     pause_scheduled_title: "تمت جدولة الإيقاف المؤقت",
-    pause_scheduled_body: "تتوقف خطتك مؤقتًا في {{start}} وتُستأنف الفوترة في {{end}}. لن يتغير شيء حتى ذلك الحين.",
+    pause_scheduled_body:
+      "تتوقف خطتك مؤقتًا في {{start}} وتُستأنف الفوترة في {{end}}. لن يتغير شيء حتى ذلك الحين.",
     pause_active_title: "متوقفة مؤقتًا حتى {{date}}",
-    pause_active_body: "لا يتم تحصيل أي رسوم منك أثناء الإيقاف المؤقت، ويستخدم حسابك حدود الخطة المجانية. يبقى بريدك وعناوينك وإعداداتك كما هي.",
+    pause_active_body:
+      "لا يتم تحصيل أي رسوم منك أثناء الإيقاف المؤقت، ويستخدم حسابك حدود الخطة المجانية. يبقى بريدك وعناوينك وإعداداتك كما هي.",
     pause_resume_action: "استئناف",
     pause_cancel_scheduled_action: "إلغاء الإيقاف المؤقت",
     pause_resumed_toast: "أصبحت خطتك نشطة مرة أخرى.",
-    pause_schedule_cleared_toast: "تم إلغاء الإيقاف المؤقت، وتتجدد خطتك كالمعتاد.",
+    pause_schedule_cleared_toast:
+      "تم إلغاء الإيقاف المؤقت، وتتجدد خطتك كالمعتاد.",
     pause_resume_failed: "تعذّر استئناف خطتك. حاول مرة أخرى.",
     cancel_final_title: "تأكيد الإلغاء",
     cancel_final_description:
@@ -7667,7 +8054,8 @@ export const ar = {
       "{{offer_price}} شهريًا لمدة {{months}} شهرًا، ثم {{price}} شهريًا",
     checkout_card_details: "بيانات البطاقة",
     checkout_full_features_title: "مزايا {{plan}}",
-    checkout_leave_warning: "لديك عملية دفع جارية. إذا خرجت الآن، فلن تكتمل عملية الدفع.",
+    checkout_leave_warning:
+      "لديك عملية دفع جارية. إذا خرجت الآن، فلن تكتمل عملية الدفع.",
     checkout_pay_amount: "ادفع {{amount}}",
     checkout_review_title: "المراجعة والدفع",
     checkout_what_you_get: "ما تحصل عليه",
@@ -7677,6 +8065,30 @@ export const ar = {
     offer_modal_action: "الحصول على العرض",
     offer_modal_badge: "خصم {{percent}}٪",
     offer_modal_dismiss: "ليس الآن",
+    new_domain_title: "مرحبًا بك في aster.me",
+    new_domain_intro:
+      "aster.me هو النطاق الرئيسي الجديد لـ Aster Mail. يمكنك تسجيل الدخول من mail.aster.me أو app.astermail.org ورؤية صندوق البريد نفسه.",
+    new_domain_keep_title: "عنوانك ما زال يعمل",
+    new_domain_keep_body:
+      "لن يتغير شيء في {{address}}. يمكنك الاستمرار في استخدامه لإرسال البريد واستقباله، ولا تحتاج إلى إبلاغ جهات اتصالك أو تحديث حساباتك.",
+    new_domain_move_title: "انتقل إلى aster.me مجانًا",
+    new_domain_move_body:
+      "اسمك محجوز لك. يمكنك تغيير عنوانك الأساسي إلى {{address}} مرة واحدة، في أي خطة، مع الاحتفاظ بعنوانك القديم.",
+    new_domain_move_body_any:
+      "يمكنك تغيير عنوانك الأساسي إلى اسم متاح على aster.me مرة واحدة، في أي خطة، مع الاحتفاظ بعنوانك القديم.",
+    new_domain_move_action: "تغيير عنوانك",
+    new_domain_cx_title: "يبقى aster.cx لك",
+    new_domain_cx_body:
+      "يحتفظ حسابك بالاستخدام الكامل لنطاق aster.cx. في الحسابات الجديدة، تتطلب الأسماء المستعارة على aster.cx خطة مدفوعة.",
+    new_domain_terms_title: "شروط الخدمة المحدَّثة",
+    new_domain_terms_body:
+      "نحدّث شروط الخدمة لدينا بالتزامن مع موقعنا الإلكتروني الجديد. تشمل الشروط المحدَّثة جميع منتجات Aster ونطاقاتها، بما في ذلك aster.me.",
+    new_domain_terms_action: "قراءة الشروط",
+    new_domain_support_title: "ادعم هذا الانتقال",
+    new_domain_support_body:
+      "استثمرت Aster مبلغ {{amount}} في هذا النطاق. إذا أردت دعم Aster، فاختر خطة مدفوعة.",
+    new_domain_support_paid:
+      "استثمرت Aster مبلغ {{amount}} في هذا النطاق. خطتك المدفوعة تدعم هذا العمل. شكرًا لك.",
     offer_modal_fine_print:
       "يُطبَّق الرمز {{code}} عند الدفع. استخدام واحد لكل حساب.",
     offer_modal_first_year_note:
@@ -7814,7 +8226,7 @@ export const ar = {
     partner_pending_description:
       "قدّمت طلبك في {{ date }}. نرد عبر البريد الإلكتروني على العنوان المذكور في طلبك.",
     partner_apply_title: "التقديم على برنامج الشركاء",
-    partner_apply_description: "أخبرنا عن شركتك وكيف تخطط لعرض Aster Mail.",
+    partner_apply_description: "أخبرنا عن شركتك وكيف تخطط لعرض Aster.",
     partner_field_company: "الشركة",
     partner_field_website: "الموقع الإلكتروني",
     partner_field_contact_name: "اسمك",
@@ -7822,7 +8234,7 @@ export const ar = {
     partner_field_site_type: "ما الذي تديره",
     partner_field_audience: "الزوار أو المتابعون شهريًا",
     partner_field_commission: "نسبة العمولة",
-    partner_field_plan: "كيف تخطط للترويج لـ Aster Mail",
+    partner_field_plan: "كيف تخطط للترويج لـ Aster",
     partner_site_type_review_site: "موقع مراجعات أو مقارنات",
     partner_site_type_blog: "مدونة أو مطبوعة",
     partner_site_type_video: "قناة فيديو أو تواصل اجتماعي",
@@ -7839,9 +8251,9 @@ export const ar = {
     partner_higher_rate_hint:
       "اذكر في خطتك النسبة التي تريدها والجمهور الذي يمكنك الوصول إليه.",
     partner_plan_hint:
-      "اذكر الصفحات أو القوائم أو مقاطع الفيديو التي سيظهر فيها Aster Mail.",
+      "اذكر الصفحات أو القوائم أو مقاطع الفيديو التي سيظهر فيها Aster.",
     partner_apply_note:
-      "نستخدم هذه البيانات لمراجعة طلبك فقط. الحد الأقصى للعمولة هو 5,000 دولار لكل شهر ميلادي، ويجب على الشركاء الإفصاح عن حصولهم عليها أينما روّجوا لـ Aster Mail.",
+      "نستخدم هذه البيانات لمراجعة طلبك فقط. الحد الأقصى للعمولة هو 5,000 دولار لكل شهر ميلادي، ويجب على الشركاء الإفصاح عن حصولهم عليها أينما روّجوا لـ Aster.",
     partner_send: "إرسال الطلب",
     partner_sent: "تم إرسال الطلب",
     partner_error_company: "أدخل اسم شركتك.",
@@ -7900,8 +8312,7 @@ export const ar = {
     affiliate_payout_email_body:
       "مرحبًا،\n\nأود طلب دفعة الشريك الخاصة بي.\n\nمعرف الطلب: {{ request_id }}\nنسبة العمولة: {{ commission_percent }}%\nإجمالي المكتسب: {{ total_earned }}\nتم دفعه بالفعل: {{ total_paid_out }}\nالمبلغ المستحق: {{ outstanding }}\n\nيرجى إخباري بالخطوات التالية.\n\nشكرًا",
     affiliate_nothing_owed: "ليس لديك أي دفعة مستحقة لطلبها حتى الآن.",
-    affiliate_payout_request_failed:
-      "تعذّر إنشاء طلب الدفع. حاول مرة أخرى.",
+    affiliate_payout_request_failed: "تعذّر إنشاء طلب الدفع. حاول مرة أخرى.",
     affiliate_email_link_button: "إرسال الرابط بالبريد",
     affiliate_payout_amount_label: "المبلغ المطلوب",
     affiliate_payout_amount_max: "الحد الأقصى",
@@ -7960,8 +8371,7 @@ export const ar = {
     delete_signature_message:
       "هل تريد حذف هذا التوقيع؟ لا يمكن التراجع عن ذلك.",
     delete_template_title: "حذف القالب",
-    delete_template_message:
-      "هل تريد حذف هذا القالب؟ لا يمكن التراجع عن ذلك.",
+    delete_template_message: "هل تريد حذف هذا القالب؟ لا يمكن التراجع عن ذلك.",
     all_info_permanently_deleted: "سيتم حذف جميع معلوماتك نهائيًا.",
     password_label: "كلمة المرور",
     two_factor_code_label: "رمز المصادقة الثنائية",
@@ -7991,22 +8401,30 @@ export const ar = {
     domain_purchase_spec_setup_value: "نحو دقيقة بعد الدفع",
     domain_purchase_after_heading: "بعد الدفع",
     domain_purchase_how_search_title: "ابحث عن اسم",
-    domain_purchase_how_search_desc: "يتحقق Aster من كل امتداد يبيعه ويعرض سعر السنة الأولى وسعر التجديد لكل منها.",
+    domain_purchase_how_search_desc:
+      "يتحقق Aster من كل امتداد يبيعه ويعرض سعر السنة الأولى وسعر التجديد لكل منها.",
     domain_purchase_how_pay_title: "ادفع بأمان",
-    domain_purchase_how_pay_desc: "اختر من سنة إلى 3 سنوات وادفع في صفحة دفع Stripe. ترى سعر التجديد قبل الدفع.",
+    domain_purchase_how_pay_desc:
+      "اختر من سنة إلى 3 سنوات وادفع في صفحة دفع Stripe. ترى سعر التجديد قبل الدفع.",
     domain_purchase_how_live_title: "ابدأ الاستخدام",
-    domain_purchase_how_live_desc: "يسجّل Aster النطاق ويضيف سجلات DNS الخاصة بالبريد ويجهّزه لعناوين جديدة في نحو دقيقة.",
+    domain_purchase_how_live_desc:
+      "يسجّل Aster النطاق ويضيف سجلات DNS الخاصة بالبريد ويجهّزه لعناوين جديدة في نحو دقيقة.",
     domain_purchase_faq_heading: "أسئلة شائعة",
     domain_purchase_faq_registrar_q: "أين يُسجَّل النطاق؟",
-    domain_purchase_faq_registrar_a: "يسجّله Aster لك عبر NameSilo، وهو مسجِّل معتمد من ICANN. لنقله لاحقًا إلى مسجِّل آخر، تواصل مع الدعم. تقفل ICANN التسجيلات الجديدة خلال أول 60 يومًا.",
+    domain_purchase_faq_registrar_a:
+      "يسجّله Aster لك عبر NameSilo، وهو مسجِّل معتمد من ICANN. لنقله لاحقًا إلى مسجِّل آخر، تواصل مع الدعم. تقفل ICANN التسجيلات الجديدة خلال أول 60 يومًا.",
     domain_purchase_faq_renew_q: "كيف يعمل التجديد؟",
-    domain_purchase_faq_renew_a: "عند تفعيل التجديد التلقائي، يرسل إليك Aster السعر بالبريد الإلكتروني، ثم يخصم من بطاقتك المحفوظة قبل انتهاء النطاق بـ 30 يومًا. يمكنك إيقافه وتجديد النطاق بنفسك.",
+    domain_purchase_faq_renew_a:
+      "عند تفعيل التجديد التلقائي، يرسل إليك Aster السعر بالبريد الإلكتروني، ثم يخصم من بطاقتك المحفوظة قبل انتهاء النطاق بـ 30 يومًا. يمكنك إيقافه وتجديد النطاق بنفسك.",
     domain_purchase_faq_web_q: "هل يمكنني استخدام النطاق لموقع ويب؟",
-    domain_purchase_faq_web_a: "نعم. في إدارة DNS، يمكنك توجيه النطاق إلى موقع ويب أو إضافة أي سجلات أخرى.",
+    domain_purchase_faq_web_a:
+      "نعم. في إدارة DNS، يمكنك توجيه النطاق إلى موقع ويب أو إضافة أي سجلات أخرى.",
     domain_purchase_faq_refund_q: "هل يمكنني استرداد المبلغ؟",
-    domain_purchase_faq_refund_a: "التسجيلات نهائية بمجرد إنشاء النطاق. إذا أصبح النطاق غير متاح قبل أن يسجّله Aster، تُسترد دفعتك تلقائيًا.",
+    domain_purchase_faq_refund_a:
+      "التسجيلات نهائية بمجرد إنشاء النطاق. إذا أصبح النطاق غير متاح قبل أن يسجّله Aster، تُسترد دفعتك تلقائيًا.",
     domain_purchase_faq_own_q: "هل لديك نطاق بالفعل؟",
-    domain_purchase_faq_own_a: "أضفه من الإعدادات ضمن النطاقات. يعرض لك Aster سجلات DNS التي تضيفها لدى مسجِّلك الحالي.",
+    domain_purchase_faq_own_a:
+      "أضفه من الإعدادات ضمن النطاقات. يعرض لك Aster سجلات DNS التي تضيفها لدى مسجِّلك الحالي.",
     domain_purchase_taken: "محجوز",
     domain_purchase_unchecked: "تعذّر التحقق",
     domain_purchase_unchecked_hint:
@@ -8016,9 +8434,11 @@ export const ar = {
     domain_purchase_years: "مدة التسجيل",
     domain_purchase_search_hint: "أدخل اسمًا أو نطاقًا كاملًا، مثل yourname.com.",
     domain_purchase_status_available: "متاح",
-    domain_purchase_taken_note: "هذا النطاق مسجل بالفعل. جرّب أحد الامتدادات أدناه.",
+    domain_purchase_taken_note:
+      "هذا النطاق مسجل بالفعل. جرّب أحد الامتدادات أدناه.",
     domain_purchase_not_offered: "غير معروض",
-    domain_purchase_tld_not_offered: "لا تبيع Aster نطاقات .{{tld}}. جرّب أحد الامتدادات أدناه.",
+    domain_purchase_tld_not_offered:
+      "لا تبيع Aster نطاقات .{{tld}}. جرّب أحد الامتدادات أدناه.",
     domain_purchase_first_year: "السنة الأولى",
     domain_purchase_first_year_then: "السنة الأولى، ثم {{price}} سنويًا",
     domain_purchase_per_year_note: "سنويًا",
@@ -8028,15 +8448,22 @@ export const ar = {
     domain_purchase_select_domain: "اختيار {{domain}}",
     domain_purchase_other_endings: "امتدادات أخرى",
     domain_purchase_no_results_hint: "جرّب كلمة أخرى أو اسمًا أقصر.",
-    domain_purchase_included_privacy_desc: "يبقى اسمك وبيانات الاتصال الخاصة بك خارج سجل WHOIS العام متى سمح السجل بذلك.",
-    domain_purchase_included_dns_desc: "تضيف Aster جميع سجلات DNS الخاصة بالبريد نيابةً عنك.",
+    domain_purchase_included_privacy_desc:
+      "يبقى اسمك وبيانات الاتصال الخاصة بك خارج سجل WHOIS العام متى سمح السجل بذلك.",
+    domain_purchase_included_dns_desc:
+      "تضيف Aster جميع سجلات DNS الخاصة بالبريد نيابةً عنك.",
     domain_purchase_included_addresses_title: "عناوين على نطاقك",
-    domain_purchase_included_addresses_desc: "أنشئ عناوين على النطاق. تُحتسب ضمن حد العناوين في خطتك.",
+    domain_purchase_included_addresses_desc:
+      "أنشئ عناوين على النطاق. تُحتسب ضمن حد العناوين في خطتك.",
     domain_purchase_renewal_heading: "التجديد",
-    domain_purchase_included_renewal_desc: "جدّد تلقائيًا، أو جدّد النطاق بنفسك قبل انتهاء صلاحيته.",
-    domain_purchase_renews_on: "ينتهي في {{date}}. يتجدد تلقائيًا مقابل {{price}} سنويًا.",
-    domain_purchase_expires_on_many: "تنتهي صلاحية هذه النطاقات في {{date}}. للاحتفاظ بها، جدّدها قبل ذلك مقابل {{price}} سنويًا إجمالًا.",
-    domain_purchase_expires_on: "ينتهي في {{date}}. للاحتفاظ بالنطاق، جدّده قبل هذا التاريخ مقابل {{price}} سنويًا.",
+    domain_purchase_included_renewal_desc:
+      "جدّد تلقائيًا، أو جدّد النطاق بنفسك قبل انتهاء صلاحيته.",
+    domain_purchase_renews_on:
+      "ينتهي في {{date}}. يتجدد تلقائيًا مقابل {{price}} سنويًا.",
+    domain_purchase_expires_on_many:
+      "تنتهي صلاحية هذه النطاقات في {{date}}. للاحتفاظ بها، جدّدها قبل ذلك مقابل {{price}} سنويًا إجمالًا.",
+    domain_purchase_expires_on:
+      "ينتهي في {{date}}. للاحتفاظ بالنطاق، جدّده قبل هذا التاريخ مقابل {{price}} سنويًا.",
     domain_purchase_card_note: "تدفع عبر صفحة دفع آمنة من Stripe.",
     domain_purchase_one_year: "سنة واحدة",
     domain_purchase_n_years: "{{count}} سنوات",
@@ -8045,15 +8472,19 @@ export const ar = {
     domain_purchase_buy: "اشترِ مقابل {{price}}",
     domain_purchase_error: "تعذّر إتمام الشراء. حاول مرة أخرى.",
     domain_purchase_error_taken: "تم حجز هذا النطاق للتو. اختر نطاقًا آخر.",
-    domain_purchase_error_item_taken: "تم حجز {{domain}} للتو. أزله من الطلب وحاول مرة أخرى.",
-    domain_purchase_error_order_not_allowed: "هذا الطلب غير متاح لحسابك حاليًا. جرّب عددًا أقل من النطاقات أو مدة أقصر، أو تواصل مع الدعم.",
+    domain_purchase_error_item_taken:
+      "تم حجز {{domain}} للتو. أزله من الطلب وحاول مرة أخرى.",
+    domain_purchase_error_order_not_allowed:
+      "هذا الطلب غير متاح لحسابك حاليًا. جرّب عددًا أقل من النطاقات أو مدة أقصر، أو تواصل مع الدعم.",
     domain_purchase_error_limit:
       "لقد وصلت إلى الحد الأقصى للنطاقات في خطتك. قم بالترقية لإضافة المزيد.",
     domain_purchase_error_slow_down:
       "هناك عدد كبير جدًا من طلبات النطاقات الآن. أكمل الطلبات الجارية أو انتظرها.",
     domain_purchase_setting_up_label: "يرجى الانتظار، نحن نجهّز كل شيء",
-    domain_purchase_agree_label: "أوافق على {{aster}} و{{registrar}} و{{icann}}.",
-    domain_purchase_agree_details: "تسجّل Aster النطاق {{domain}} نيابةً عنك عبر NameSilo، وهو مسجّل معتمد من ICANN. يصبح التسجيل نهائيًا بعد إنشاء النطاق.",
+    domain_purchase_agree_label:
+      "أوافق على {{aster}} و{{registrar}} و{{icann}}.",
+    domain_purchase_agree_details:
+      "تسجّل Aster النطاق {{domain}} نيابةً عنك عبر NameSilo، وهو مسجّل معتمد من ICANN. يصبح التسجيل نهائيًا بعد إنشاء النطاق.",
     domain_purchase_agree_required: "وافق على الشروط للمتابعة.",
     domain_purchase_detail_renewal: "التجديد",
     domain_purchase_detail_term: "التسجيل",
@@ -8096,26 +8527,34 @@ export const ar = {
     domain_dns_check_records: "فحص السجلات",
     domain_dns_filter_placeholder: "تصفية النطاقات",
     domain_dns_preview_title: "السجلات التي يضيفها Aster لك",
-    domain_dns_preview_desc: "عند شراء نطاق، ينشئ Aster هذه السجلات حتى يعمل بريدك فورًا. يمكنك إضافة سجلات لموقع ويب أو خدمات أخرى بجانبها.",
-    domain_dns_preview_mx: "يوصل البريد المرسل إلى نطاقك إلى صندوق Aster الخاص بك.",
+    domain_dns_preview_desc:
+      "عند شراء نطاق، ينشئ Aster هذه السجلات حتى يعمل بريدك فورًا. يمكنك إضافة سجلات لموقع ويب أو خدمات أخرى بجانبها.",
+    domain_dns_preview_mx:
+      "يوصل البريد المرسل إلى نطاقك إلى صندوق Aster الخاص بك.",
     domain_dns_preview_spf: "يحدد الخوادم التي يمكنها إرسال البريد من نطاقك.",
-    domain_dns_preview_dkim: "يوقّع بريدك الصادر حتى يتمكن المزودون الآخرون من التحقق منه.",
-    domain_dns_preview_dmarc: "يخبر المزودين الآخرين بما يجب فعله مع البريد الذي ينتحل نطاقك.",
+    domain_dns_preview_dkim:
+      "يوقّع بريدك الصادر حتى يتمكن المزودون الآخرون من التحقق منه.",
+    domain_dns_preview_dmarc:
+      "يخبر المزودين الآخرين بما يجب فعله مع البريد الذي ينتحل نطاقك.",
     domain_settings_defaults_title: "مضمّن مع كل نطاق",
     domain_settings_registrar: "المسجّل",
-    domain_settings_registrar_desc: "NameSilo، مسجّل معتمد من ICANN. لنقل نطاق، تواصل مع الدعم.",
+    domain_settings_registrar_desc:
+      "NameSilo، مسجّل معتمد من ICANN. لنقل نطاق، تواصل مع الدعم.",
     domain_settings_payments: "المدفوعات",
     domain_dns_connect_domain: "ربط نطاق تملكه",
-    domain_dns_empty_desc: "اشترِ نطاقًا أو اربط نطاقًا تملكه لإدارة سجلات DNS الخاصة به هنا.",
+    domain_dns_empty_desc:
+      "اشترِ نطاقًا أو اربط نطاقًا تملكه لإدارة سجلات DNS الخاصة به هنا.",
     domain_dns_empty_title: "لا توجد نطاقات بعد",
     domain_dns_filter_empty: "لا توجد نطاقات تطابق عامل التصفية.",
-    domain_dns_connected_desc: "تستخدم هذه النطاقات مزود DNS آخر. أضف هذه السجلات هناك، ثم افحصها هنا.",
+    domain_dns_connected_desc:
+      "تستخدم هذه النطاقات مزود DNS آخر. أضف هذه السجلات هناك، ثم افحصها هنا.",
     domain_dns_connected_title: "النطاقات المرتبطة",
     domain_dns_status_ready: "تم العثور على جميع السجلات",
     domain_dns_status_partial: "تم العثور على {{found}} من {{total}} سجلات",
     domain_dns_show_records: "إظهار السجلات",
     domain_dns_hide_records: "إخفاء السجلات",
-    domain_dns_expires_soon: "ينتهي في {{date}} ولن يتجدد تلقائيًا. جدّده للاحتفاظ بالنطاق.",
+    domain_dns_expires_soon:
+      "ينتهي في {{date}} ولن يتجدد تلقائيًا. جدّده للاحتفاظ بالنطاق.",
     domain_purchase_intro_title: "اعثر على نطاق بريدك الإلكتروني",
     domain_purchase_intro_sub: "أجب عن سؤالين لمعرفة النطاقات المتاحة.",
     domain_purchase_intro_name_q:
@@ -8153,12 +8592,15 @@ export const ar = {
     domain_purchase_nav_search: "ابحث عن نطاق",
     domain_purchase_pricing_filter: "تصفية الامتدادات",
     domain_purchase_pricing_empty: "لا توجد امتدادات تطابق بحثك.",
-    domain_purchase_sample_prices: "أمثلة على أسعار {{name}}. ابحث عن نطاقك لمعرفة سعره.",
+    domain_purchase_sample_prices:
+      "أمثلة على أسعار {{name}}. ابحث عن نطاقك لمعرفة سعره.",
     domain_transfer_in_support: "اسأل الدعم عن نقل نطاق",
     domain_transfer_in_subject: "نقل نطاق إلى Aster",
     domain_purchase_prices_failed: "تعذّر تحميل الأسعار. حاول مرة أخرى لاحقًا.",
-    domain_purchase_withdrawal_notice: "تبدأ Aster التسجيل فور الدفع. بعد تسجيل النطاق، لا يمكنك الانسحاب من الطلب أو استرداد المبلغ.",
-    domain_purchase_auto_renew_consent: "أنت تأذن لـ Aster بخصم {{price}} من بطاقتك كل عام عند تجديد النطاق. يمكنك إيقاف التجديد التلقائي من نطاقاتي في أي وقت.",
+    domain_purchase_withdrawal_notice:
+      "تبدأ Aster التسجيل فور الدفع. بعد تسجيل النطاق، لا يمكنك الانسحاب من الطلب أو استرداد المبلغ.",
+    domain_purchase_auto_renew_consent:
+      "أنت تأذن لـ Aster بخصم {{price}} من بطاقتك كل عام عند تجديد النطاق. يمكنك إيقاف التجديد التلقائي من نطاقاتي في أي وقت.",
     domain_purchase_cart_aria: "السلة، {{count}} نطاقات",
     domain_purchase_cart_aria_one: "السلة، {{count}} نطاق",
     domain_purchase_add_to_cart: "إضافة {{domain}} إلى السلة",
@@ -8184,18 +8626,24 @@ export const ar = {
     domain_purchase_nav_group: "النطاقات",
     domain_purchase_nav_dns: "إدارة DNS",
     domain_purchase_dns_desc: "عدّل سجلات DNS للنطاقات التي اشتريتها عبر Aster.",
-    domain_purchase_dns_empty_desc: "عندما تشتري نطاقًا، يمكنك إدارة سجلات DNS الخاصة به هنا.",
+    domain_purchase_dns_empty_desc:
+      "عندما تشتري نطاقًا، يمكنك إدارة سجلات DNS الخاصة به هنا.",
     domain_purchase_settings_renewal_title: "التجديد",
-    domain_purchase_settings_renewal_desc: "اختر النطاقات التي تتجدد تلقائيًا قبل انتهاء صلاحيتها.",
+    domain_purchase_settings_renewal_desc:
+      "اختر النطاقات التي تتجدد تلقائيًا قبل انتهاء صلاحيتها.",
     domain_purchase_settings_addresses_title: "العناوين والإرسال",
-    domain_purchase_settings_addresses_desc: "أنشئ عناوين، واضبط عنوانًا شاملًا، وتحقق من حالة DNS في الإعدادات.",
+    domain_purchase_settings_addresses_desc:
+      "أنشئ عناوين، واضبط عنوانًا شاملًا، وتحقق من حالة DNS في الإعدادات.",
     domain_purchase_orders_error: "تعذّر تحميل نطاقاتك. حاول مرة أخرى.",
     domain_purchase_hero_title: "اعثر على نطاق لبريدك الإلكتروني",
     domain_purchase_hero_title_accent: "نطاق",
     domain_purchase_tld_kind_generic: "امتداد عام. يمكن لأي شخص تسجيله.",
-    domain_purchase_tld_kind_https: "امتداد عام. يجب أن تستخدم المواقع HTTPS، ويعمل البريد كالمعتاد.",
-    domain_purchase_tld_kind_country_open: "رمز دولة {{country}}، متاح للجميع حول العالم.",
-    domain_purchase_tld_kind_country_local: "رمز دولة {{country}}. قد يشترط السجل عنوانًا أو وجودًا محليًا.",
+    domain_purchase_tld_kind_https:
+      "امتداد عام. يجب أن تستخدم المواقع HTTPS، ويعمل البريد كالمعتاد.",
+    domain_purchase_tld_kind_country_open:
+      "رمز دولة {{country}}، متاح للجميع حول العالم.",
+    domain_purchase_tld_kind_country_local:
+      "رمز دولة {{country}}. قد يشترط السجل عنوانًا أو وجودًا محليًا.",
     domain_purchase_tld_info_label: "حول .{{tld}}",
     domain_purchase_hero_sub: "ابحث عن اسم، وسيُعِدّ Aster النطاق لبريدك.",
     domain_purchase_buy_action: "شراء",
@@ -8227,20 +8675,26 @@ export const ar = {
     domain_purchase_manage_support_subject: "مساعدة بشأن {{domain}}",
     domain_manage_tab_registration: "التسجيل",
     domain_manage_summary_renews: "نشط حتى {{date}}. يتجدد تلقائيًا.",
-    domain_manage_summary_expires: "نشط حتى {{date}}. جدّده قبل ذلك للاحتفاظ به.",
+    domain_manage_summary_expires:
+      "نشط حتى {{date}}. جدّده قبل ذلك للاحتفاظ به.",
     domain_manage_summary_lapsed: "انتهت صلاحيته في {{date}}.",
-    domain_manage_dns_note: "أضف سجلات لموقعك والتحققات والخدمات الأخرى. تسري التغييرات عادةً خلال ساعة.",
-    domain_manage_dns_unavailable: "لا يستضيف Aster نظام DNS لهذا النطاق، لذا أدر سجلاته لدى الجهة التي سجّلته فيها.",
+    domain_manage_dns_note:
+      "أضف سجلات لموقعك والتحققات والخدمات الأخرى. تسري التغييرات عادةً خلال ساعة.",
+    domain_manage_dns_unavailable:
+      "لا يستضيف Aster نظام DNS لهذا النطاق، لذا أدر سجلاته لدى الجهة التي سجّلته فيها.",
     domain_manage_open_mail_setup: "فتح إعداد البريد",
     domain_manage_renew_title: "جدّد الآن",
-    domain_manage_renew_hint: "ادفع الفترة التالية الآن بدلًا من انتظار تاريخ التجديد.",
+    domain_manage_renew_hint:
+      "ادفع الفترة التالية الآن بدلًا من انتظار تاريخ التجديد.",
     domain_manage_details_title: "التفاصيل",
     domain_manage_renewal_title: "التجديد",
     domain_manage_help_title: "النقل والدعم",
-    domain_manage_support_hint: "راسل فريقنا بشأن الفوترة أو النقل أو DNS لهذا النطاق.",
+    domain_manage_support_hint:
+      "راسل فريقنا بشأن الفوترة أو النقل أو DNS لهذا النطاق.",
     domain_manage_back_to_list: "العودة إلى نطاقاتي",
     domain_manage_missing_title: "لم يتم العثور على النطاق",
-    domain_manage_missing_desc: "هذا النطاق غير موجود في حسابك أو تعذر تحميله. ارجع إلى القائمة وحاول مرة أخرى.",
+    domain_manage_missing_desc:
+      "هذا النطاق غير موجود في حسابك أو تعذر تحميله. ارجع إلى القائمة وحاول مرة أخرى.",
     domain_manage_dns_unavailable_title: "لا تتم إدارة DNS هنا",
     domain_transfer_button: "نقل",
     domain_transfer_title: "نقل النطاق",
@@ -8347,7 +8801,8 @@ export const ar = {
     purchased_dns_error_rate_limited: "أنت تُجري التغييرات بسرعة كبيرة.",
     purchased_dns_error_retry_in:
       "{{message}} حاول مرة أخرى بعد {{count}} ثانية.",
-    purchased_dns_error_retry_in_one: "{{message}} حاول مرة أخرى بعد ثانية واحدة.",
+    purchased_dns_error_retry_in_one:
+      "{{message}} حاول مرة أخرى بعد ثانية واحدة.",
     purchased_dns_ttl_seconds: "{{count}} ثانية",
     purchased_dns_filter_placeholder: "تصفية السجلات",
     purchased_dns_filter_no_results: "لا توجد سجلات تطابق عامل التصفية.",
@@ -8364,11 +8819,14 @@ export const ar = {
     domain_purchase_done_next: "خيارات أخرى",
     domain_purchase_done_eyebrow: "اكتمل الشراء",
     domain_purchase_done_renews: "مسجّل حتى {{date}}",
-    domain_purchase_done_address_hint: "أرسل البريد واستقبله على you@{{domain}}.",
+    domain_purchase_done_address_hint:
+      "أرسل البريد واستقبله على you@{{domain}}.",
     domain_purchase_done_dns_hint: "وجّه نطاقك إلى موقع ويب أو أضف سجلات أخرى.",
     domain_purchase_done_registration: "عرض التسجيل",
-    domain_purchase_done_registration_hint: "راجع التجديد والتجديد التلقائي وخيارات النقل.",
-    purchased_dns_unlock_description: "لحفظ التغييرات على سجلات DNS، أكّد هويتك. لن يُطلب منك ذلك مرة أخرى لمدة 15 دقيقة.",
+    domain_purchase_done_registration_hint:
+      "راجع التجديد والتجديد التلقائي وخيارات النقل.",
+    purchased_dns_unlock_description:
+      "لحفظ التغييرات على سجلات DNS، أكّد هويتك. لن يُطلب منك ذلك مرة أخرى لمدة 15 دقيقة.",
     domain_purchase_filter_all: "الكل",
     domain_purchase_filter_available: "متاح",
     domain_purchase_filter_taken: "محجوز",
@@ -8391,6 +8849,8 @@ export const ar = {
       "يفتح هذا الرابط {{host}} في علامة تبويب جديدة.",
     domain_purchase_purchased_label: "النطاقات المشتراة",
     domain_purchase_purchased_empty: "لا توجد نطاقات مشتراة بعد",
+    domain_purchase_renewal_empty_desc:
+      "After you buy a domain, you can turn on automatic renewal here so it never lapses.",
     domain_purchase_purchased_expires: "تنتهي في {{date}}",
     domain_purchase_purchased_in_progress: "جارٍ الإعداد...",
     domain_purchase_purchased_awaiting: "في انتظار الدفع",
@@ -8399,7 +8859,8 @@ export const ar = {
     domain_purchase_done_warmup:
       "قد يستغرق انتشار DNS لنطاقك عبر الإنترنت ما يصل إلى ساعة، ويتعامل كبار مزودي البريد بحذر مع النطاقات الجديدة في البداية. تتحسن قابلية التسليم مع تراكم سجل نطاقك.",
     domain_purchase_create_first_address: "أنشئ عنوانك الأول",
-    domain_purchase_progress_note: "نجهّز {{domain}} الآن. يستغرق ذلك عادةً دقيقة تقريبًا.",
+    domain_purchase_progress_note:
+      "نجهّز {{domain}} الآن. يستغرق ذلك عادةً دقيقة تقريبًا.",
     domain_purchase_complete_cta: "إكمال الشراء",
     domain_purchase_open_checkout: "فتح صفحة الدفع مجددًا",
     domain_purchase_cancel_payment_title: "إلغاء هذه الدفعة؟",
@@ -8456,8 +8917,7 @@ export const ar = {
     import_labels_description:
       "إذا كان حسابك الآخر يستخدم التصنيفات، فقد تحمل الرسالة الواحدة عدة تصنيفات. يضع Aster كل رسالة في مجلد واحد ويضيف تصنيف Aster لكل تصنيف من تصنيفاتها، لتجدها تحت كل تصنيف كانت تحمله.",
     import_manual_title: "استيراد يدوي",
-    import_manual_step_1:
-      "صدّر رسائلك من مزودك الحالي بصيغة MBOX أو EML أو PST",
+    import_manual_step_1: "صدّر رسائلك من مزودك الحالي بصيغة MBOX أو EML أو PST",
     import_manual_step_2:
       "لـ Gmail، استخدم Google Takeout. لـ Outlook، صدّر بصيغة PST أو MBOX",
     import_manual_step_3: 'اختر مزودك أعلاه وانقر "يدوي" لرفع ملفاتك',
@@ -8504,8 +8964,7 @@ export const ar = {
     encrypted_export_locked: "تصدير بياناتك بتشفير من طرف إلى طرف",
     folder_lock_locked: "حماية المجلدات الحساسة بكلمة مرور إضافية",
     key_rotation_locked: "تعيين فترات مخصصة لتدوير مفاتيح التشفير التلقائي",
-    receipt_tracking_locked:
-      "استخراج تفاصيل الشراء تلقائيًا من رسائل الإيصالات",
+    receipt_tracking_locked: "استخراج تفاصيل الشراء تلقائيًا من رسائل الإيصالات",
     mail_section: "البريد",
     about: "حول",
     scan_qr_code_description: "امسح رمز QR بتطبيق المصادقة الذي تفضله",
@@ -8529,8 +8988,7 @@ export const ar = {
     keys_rotated_successfully: "تم تدوير المفاتيح",
     encryption_keys_updated: "تم تحديث مفاتيح التشفير الخاصة بك",
     current_key_age: "عمر المفتاح الحالي",
-    rotate_keys_description_manual:
-      "أدخل كلمة المرور لتدوير مفاتيح التشفير.",
+    rotate_keys_description_manual: "أدخل كلمة المرور لتدوير مفاتيح التشفير.",
     rotate_keys_description_required:
       "مفاتيح التشفير الخاصة بك حان موعد تدويرها. أدخل كلمة المرور لإنشاء مفاتيح جديدة.",
     rotating: "جارٍ التدوير...",
@@ -8577,7 +9035,8 @@ export const ar = {
     app_lock_enter_to_disable: "أدخل رمزك لتعطيل القفل",
     app_lock_enter_to_change: "أدخل رمزك الحالي للمتابعة",
     app_lock_wrong_pin: "رمز غير صحيح",
-    app_lock_locked_out_for: "محاولات كثيرة جدًا. حاول مرة أخرى بعد {{s}} ثانية.",
+    app_lock_locked_out_for:
+      "محاولات كثيرة جدًا. حاول مرة أخرى بعد {{s}} ثانية.",
     vanguard_title: "Aster Vanguard",
     vanguard_description:
       "حماية متقدمة للصحفيين والناشطين والحسابات عالية الخطورة.",
@@ -8660,10 +9119,13 @@ export const ar = {
     remote_images_ask: "السؤال قبل التحميل",
     remote_images_never: "عدم التحميل أبدًا",
     image_cache_label: "الاحتفاظ بالصور المحمّلة على هذا الجهاز",
-    image_cache_description: "يحفظ الصور التي تحمّلها مشفّرة على هذا الجهاز، فلا يُرسل أي شيء إلى المرسل عند فتح الرسالة مرة أخرى.",
+    image_cache_description:
+      "يحفظ الصور التي تحمّلها مشفّرة على هذا الجهاز، فلا يُرسل أي شيء إلى المرسل عند فتح الرسالة مرة أخرى.",
     image_prefetch_label: "تحميل الصور عند وصول البريد",
-    image_prefetch_description: "يجلب الصور عبر Aster فور وصول البريد الجديد إلى هذا الجهاز، فلا يعرف المرسلون متى تفتحه.",
-    image_prefetch_unavailable: "متاح عندما تُحمَّل الصور البعيدة تلقائيًا ويكون حفظ الصور مفعّلًا.",
+    image_prefetch_description:
+      "يجلب الصور عبر Aster فور وصول البريد الجديد إلى هذا الجهاز، فلا يعرف المرسلون متى تفتحه.",
+    image_prefetch_unavailable:
+      "متاح عندما تُحمَّل الصور البعيدة تلقائيًا ويكون حفظ الصور مفعّلًا.",
     image_cache_clear_label: "الصور المحفوظة",
     image_cache_clear_description: "يزيل كل الصور المحفوظة على هذا الجهاز.",
     image_cache_clear_button: "مسح",
@@ -8682,6 +9144,14 @@ export const ar = {
     block_remote_fonts_description:
       "منع الرسائل من تحميل الخطوط من خوادم خارجية",
     block_remote_css_label: "حظر CSS البعيد",
+    trusted_image_domains_label: "النطاقات الموثوقة للصور",
+    trusted_image_domains_description:
+      "تُحمَّل الصور تلقائيًا في الرسائل التي تم التحقق منها من هذه النطاقات.",
+    trusted_image_domains_empty:
+      "ليس لديك نطاقات موثوقة. لإضافة نطاق، افتح رسالة تحتوي على صور مخفية.",
+    trusted_image_domains_full:
+      "الحد الأقصى للنطاقات الموثوقة هو {{max}}. لإضافة نطاق آخر، أزل أحدها من الإعدادات.",
+    trusted_image_domains_remove: "إزالة {{domain}}",
     block_remote_css_description:
       "منع الرسائل من تحميل أوراق الأنماط من خوادم خارجية",
     strip_exif_on_compose_label: "إزالة بيانات الصورة",
@@ -8708,6 +9178,9 @@ export const ar = {
     account_security_dismiss: "إغلاق",
     account_security_review_cta: "مراجعة الأمان",
     account_security_dont_show_again: "عدم الإظهار مرة أخرى",
+    account_security_hide_title: "هل تريد إخفاء درجة الأمان؟",
+    account_security_hide_message:
+      "لن تظهر درجة الأمان بعد الآن في إعدادات الأمان.",
     protection_breakdown_title: "تفاصيل الحماية",
     security_center_recommended: "الإجراءات الموصى بها",
     security_center_protected: "محمي",
@@ -8773,14 +9246,11 @@ export const ar = {
       "تعذّر على البنك معالجة الدفع الآن. لم يتم خصم أي مبلغ. انتظر لحظة ثم حاول مرة أخرى.",
     checkout_decline_limit_exceeded:
       "تتجاوز هذه الدفعة حد الإنفاق في بطاقتك. لم يتم خصم أي مبلغ. اطلب من البنك رفع الحد، أو جرّب بطاقة أو طريقة دفع أخرى.",
-    checkout_decline_switch_card:
-      "ادفع ببطاقة بدلًا من ذلك",
+    checkout_decline_switch_card: "ادفع ببطاقة بدلًا من ذلك",
     checkout_decline_switch_wallet:
       "ادفع عبر Apple Pay أو Google Pay بدلًا من ذلك",
-    checkout_decline_switch_cashapp:
-      "ادفع عبر Cash App بدلًا من ذلك",
-    checkout_decline_switch_crypto:
-      "ادفع بالعملات المشفرة بدلًا من ذلك",
+    checkout_decline_switch_cashapp: "ادفع عبر Cash App بدلًا من ذلك",
+    checkout_decline_switch_crypto: "ادفع بالعملات المشفرة بدلًا من ذلك",
     checkout_too_many_attempts:
       "رفض البنك عدة محاولات، لذا أُوقف الدفع مؤقتًا في هذه العملية. لم يتم خصم أي مبلغ. أغلق نافذة الدفع وحاول لاحقًا، أو ادفع بالعملات المشفرة.",
     crypto_pay_button: "الدفع بالعملة المشفرة",
@@ -8833,8 +9303,7 @@ export const ar = {
       "أرسل {{coin}} فقط عبر شبكة {{chain}}. إرسال أي أصل آخر أو استخدام شبكة أخرى سيؤدي إلى فقدان الأموال.",
     crypto_native_usd_value_label: "المبلغ المستحق",
     crypto_native_usd_total_label: "إجمالي الفاتورة",
-    crypto_native_rate_locked:
-      "سعر الصرف مثبَّت حتى انتهاء صلاحية هذه الفاتورة.",
+    crypto_native_rate_locked: "سعر الصرف مثبَّت حتى انتهاء صلاحية هذه الفاتورة.",
     crypto_native_expires_in: "تنتهي الصلاحية خلال {{time}}",
     crypto_native_status_awaiting: "في انتظار الدفع",
     crypto_native_status_detected: "تم رصد الدفعة",
@@ -8960,47 +9429,69 @@ export const ar = {
     f_folder_lock: "قفل المجلدات",
     usage_filters: "الفلاتر المخصصة",
     usage_custom_categories: "الفئات المخصصة",
+    upgrade_headroom_title: "احصل على المزيد من {{resource}}",
+    upgrade_headroom_subtitle:
+      "تستخدم {{current}} من {{max}} من {{resource}} في خطة {{plan}}. قم بالترقية لرفع الحد.",
     upgrade_modal_title: "لقد وصلت إلى حد خطتك",
     plan_picker_limit_subtitle: "لقد بلغت حد {{resource}} في {{plan}}.",
     plan_picker_generic_subtitle: "لقد بلغت أحد حدود خطتك.",
-    plan_picker_storage_subtitle: "تم إيقاف البريد الجديد مؤقتًا حتى تفرغ مساحة أو تقوم بالترقية.",
+    plan_picker_storage_subtitle:
+      "تم إيقاف البريد الجديد مؤقتًا حتى تفرغ مساحة أو تقوم بالترقية.",
     plan_picker_family_link: "عرض خطط العائلة",
     plan_picker_individual_link: "عرض الخطط الفردية",
-    plan_required_for_aliases: "خطة {{plan}} مطلوبة لمزيد من الأسماء المستعارة للبريد",
+    plan_required_for_aliases:
+      "خطة {{plan}} مطلوبة لمزيد من الأسماء المستعارة للبريد",
     plan_required_for_domains: "خطة {{plan}} مطلوبة لمزيد من النطاقات المخصصة",
     plan_required_for_templates: "خطة {{plan}} مطلوبة لمزيد من قوالب البريد",
     plan_required_for_signatures: "خطة {{plan}} مطلوبة لمزيد من التواقيع",
-    plan_required_for_filters: "خطة {{plan}} مطلوبة لمزيد من عوامل التصفية المخصصة",
+    plan_required_for_filters:
+      "خطة {{plan}} مطلوبة لمزيد من عوامل التصفية المخصصة",
     plan_required_for_categories: "خطة {{plan}} مطلوبة للفئات المخصصة",
-    plan_required_for_linked_accounts: "خطة {{plan}} مطلوبة لمزيد من الحسابات المسجّل دخولها",
-    plan_required_for_synced_accounts: "خطة {{plan}} مطلوبة لمزيد من الحسابات المتزامنة",
-    plan_required_for_send_only_accounts: "خطة {{plan}} مطلوبة لمزيد من حسابات الإرسال فقط",
+    plan_required_for_linked_accounts:
+      "خطة {{plan}} مطلوبة لمزيد من الحسابات المسجّل دخولها",
+    plan_required_for_synced_accounts:
+      "خطة {{plan}} مطلوبة لمزيد من الحسابات المتزامنة",
+    plan_required_for_send_only_accounts:
+      "خطة {{plan}} مطلوبة لمزيد من حسابات الإرسال فقط",
     plan_required_for_folders: "خطة {{plan}} مطلوبة لمزيد من المجلدات",
     plan_required_for_storage: "خطة {{plan}} مطلوبة لمزيد من مساحة التخزين",
-    plan_required_for_advanced_aliases: "خطة {{plan}} مطلوبة لإعدادات الأسماء المستعارة المتقدمة",
-    plan_required_for_alias_photos: "خطة {{plan}} مطلوبة لصور الأسماء المستعارة",
-    plan_required_for_alias_rules: "خطة {{plan}} مطلوبة لقواعد الأسماء المستعارة",
+    plan_required_for_advanced_aliases:
+      "خطة {{plan}} مطلوبة لإعدادات الأسماء المستعارة المتقدمة",
+    plan_required_for_alias_photos:
+      "خطة {{plan}} مطلوبة لصور الأسماء المستعارة",
+    plan_required_for_alias_rules:
+      "خطة {{plan}} مطلوبة لقواعد الأسماء المستعارة",
     plan_required_for_external_relay: "خطة {{plan}} مطلوبة للترحيل الخارجي",
-    plan_required_for_auto_delete: "خطة {{plan}} مطلوبة للتنظيف التلقائي للرسائل غير المرغوب فيها والمهملات",
-    plan_required_for_auto_forwarding: "خطة {{plan}} مطلوبة لإعادة التوجيه التلقائي",
+    plan_required_for_auto_delete:
+      "خطة {{plan}} مطلوبة للتنظيف التلقائي للرسائل غير المرغوب فيها والمهملات",
+    plan_required_for_auto_forwarding:
+      "خطة {{plan}} مطلوبة لإعادة التوجيه التلقائي",
     plan_required_for_catch_all: "خطة {{plan}} مطلوبة لعناوين الالتقاط الشامل",
     plan_required_for_priority_support: "خطة {{plan}} مطلوبة للدعم ذي الأولوية",
     plan_required_for_quiet_hours: "خطة {{plan}} مطلوبة لساعات الهدوء",
     plan_required_for_remove_branding: "خطة {{plan}} مطلوبة لإزالة علامة Aster",
-    plan_required_for_vacation_reply: "خطة {{plan}} مطلوبة للردود التلقائية أثناء الإجازة",
-    plan_required_for_directories: "خطة {{plan}} مطلوبة لأدلة الأسماء المستعارة",
-    plan_required_for_contact_merge: "خطة {{plan}} مطلوبة لدمج جهات الاتصال المكررة",
-    plan_required_for_key_rotation: "خطة {{plan}} مطلوبة للتدوير المخصص للمفاتيح",
+    plan_required_for_vacation_reply:
+      "خطة {{plan}} مطلوبة للردود التلقائية أثناء الإجازة",
+    plan_required_for_directories:
+      "خطة {{plan}} مطلوبة لأدلة الأسماء المستعارة",
+    plan_required_for_contact_merge:
+      "خطة {{plan}} مطلوبة لدمج جهات الاتصال المكررة",
+    plan_required_for_key_rotation:
+      "خطة {{plan}} مطلوبة للتدوير المخصص للمفاتيح",
     plan_required_for_encrypted_export: "خطة {{plan}} مطلوبة للتصدير المشفّر",
     plan_required_for_mta_sts: "خطة {{plan}} مطلوبة لاستضافة MTA-STS",
-    plan_required_for_locked_folders: "خطة {{plan}} مطلوبة للمجلدات المحمية بكلمة مرور",
+    plan_required_for_locked_folders:
+      "خطة {{plan}} مطلوبة للمجلدات المحمية بكلمة مرور",
     plan_required_for_dedicated_support: "خطة {{plan}} مطلوبة للدعم المخصص",
     plan_required_for_early_access: "خطة {{plan}} مطلوبة للوصول المبكر",
-    plan_required_for_receipt_tracking: "خطة {{plan}} مطلوبة لتتبع الإيصالات والشحنات",
-    plan_required_for_primary_renames: "خطة {{plan}} مطلوبة لتغيير عنوانك الأساسي",
+    plan_required_for_receipt_tracking:
+      "خطة {{plan}} مطلوبة لتتبع الإيصالات والشحنات",
+    plan_required_for_primary_renames:
+      "خطة {{plan}} مطلوبة لتغيير عنوانك الأساسي",
     plan_required_for_display_address: "يلزم اشتراك {{plan}} لاختيار عنوان عرض",
     plan_required_for_sender_pinning: "خطة {{plan}} مطلوبة لتثبيت المرسِل",
-    plan_required_for_reverse_contacts: "خطة {{plan}} مطلوبة لمزيد من جهات الاتصال العكسية",
+    plan_required_for_reverse_contacts:
+      "خطة {{plan}} مطلوبة لمزيد من جهات الاتصال العكسية",
     upgrade_modal_description_specific:
       "لقد وصلت إلى حد {{resource}} في خطة {{plan}}. قم بالترقية للحصول على المزيد.",
     upgrade_modal_description_generic:
@@ -9131,14 +9622,14 @@ export const ar = {
     referral_email_subject: "عليك تجربة Aster Mail",
     referral_email_body:
       "مرحبًا،\n\nأستخدم Aster Mail منذ فترة وأنا معجب به كثيرًا. يخزّن بريدك مشفّرًا بمفاتيح لا يملكها أحد سواك، فلا يستطيع القائمون على الخدمة قراءة صندوق بريدك.\n\nإذا أردت تجربته، هذا رابط دعوتي:\n\n{{ referral_link }}\n\nنحصل كلانا على {{ amount }} من التخزين الإضافي بمجرد أن تبدأ باستخدامه، فلك نصيب من ذلك أيضًا.\n\nتحياتي",
-    referral_no_contacts:
-      "لم يتم العثور على جهات اتصال. أضف جهات اتصال أولًا.",
+    referral_no_contacts: "لم يتم العثور على جهات اتصال. أضف جهات اتصال أولًا.",
     referral_loading_contacts: "جارٍ تحميل جهات الاتصال...",
     two_factor_auth_disabled: "تم تعطيل المصادقة الثنائية",
     feature_tracker_protection: "حماية التتبع",
     domain_pending_hint:
       "لتهيئة سجلات DNS والتحقق من نطاقك، انقر على متابعة الإعداد.",
-    failed_to_load_allowlist: "تعذّر تحميل القائمة المسموح بها لديك. حاول مجددًا.",
+    failed_to_load_allowlist:
+      "تعذّر تحميل القائمة المسموح بها لديك. حاول مجددًا.",
     failed_to_load_blocklist: "تعذّر تحميل قائمة الحظر لديك. حاول مجددًا.",
     show_signature_separator: "فاصل التوقيع",
     show_signature_separator_description:
@@ -9174,8 +9665,7 @@ export const ar = {
     sync_result_imported_one: "تم استيراد {{ count }} رسالة جديدة",
     sync_result_up_to_date: "محدّث. لا توجد رسائل جديدة.",
     sync_stopped: "تم إيقاف المزامنة",
-    purging_progress:
-      "جارٍ حذف الرسائل المستوردة… {{ current }} من {{ total }}",
+    purging_progress: "جارٍ حذف الرسائل المستوردة… {{ current }} من {{ total }}",
     purging_simple: "جارٍ حذف الرسائل المستوردة…",
     disconnect_title: "قطع اتصال الحساب",
     disconnect_confirm:
@@ -9230,8 +9720,7 @@ export const ar = {
     oauth_reason_session_expired: "انتهت جلسة تسجيل الدخول. حاول مرة أخرى.",
     oauth_reason_wrong_account:
       "بدأ الاتصال من حساب Aster Mail مختلف. سجّل الدخول بذلك الحساب وحاول مرة أخرى.",
-    oauth_reason_unknown:
-      "حدث خطأ ما. حاول مجددًا.",
+    oauth_reason_unknown: "حدث خطأ ما. حاول مجددًا.",
     oauth_setting_up_folders: "جارٍ إعداد المجلدات...",
     oauth_folders_ready: "تمت مزامنة المجلدات",
     oauth_folders_error: "تعذّر إكمال إعداد مجلداتك. حاول مجددًا.",
@@ -9251,8 +9740,7 @@ export const ar = {
       "سجل MX يحتاج الأولوية 10 ويجب أن يشير إلى خادم البريد المعروض أعلاه.",
     error_tip_spf:
       "إذا كان سجل SPF موجودًا بالفعل، فادمجه مع السجل أعلاه. سجلان لـ SPF يُلغيان بعضهما.",
-    error_tip_dkim:
-      "سجل التوقيع طويل. تأكّد من لصق القيمة كاملة دون اقتطاع.",
+    error_tip_dkim: "سجل التوقيع طويل. تأكّد من لصق القيمة كاملة دون اقتطاع.",
     error_tip_dmarc:
       "بعض موفري DNS يضيفون نطاقك تلقائيًا. أدخل _dmarc فقط كاسم المضيف، وليس _dmarc.yourdomain.com.",
     verify_all_records: "التحقق من جميع السجلات",
@@ -9339,6 +9827,7 @@ export const ar = {
     domain_placeholder: "example.com",
     ghost_aliases_title: "الأسماء المستعارة الشبحية",
     ghost_aliases_this_month: "{{ count }} هذا الشهر",
+    ghost_aliases_usage_tip: "تم استخدام {{current}} من {{max}} عناوين وهمية",
     ghost_aliases_description:
       "أسماء مستعارة مؤقتة أُنشئت عبر الوضع الشبحي. يبقى عنوانك الحقيقي مخفيًا.",
     ghost_aliases_empty:
@@ -9429,8 +9918,7 @@ export const ar = {
     navigation_panel: "لوحة التنقل",
     sidebar_width: "عرض الشريط الجانبي",
     sidebar_width_description: "اضبط عرض شريط التنقل الجانبي.",
-    import_folder_prep_status:
-      "جارٍ تجهيز المجلدات... ({{ done }}/{{ total }})",
+    import_folder_prep_status: "جارٍ تجهيز المجلدات... ({{ done }}/{{ total }})",
     export_title: "تصدير الرسائل",
     export_description:
       "نزّل صندوق بريدك كملف MBOX قياسي أو مجلد من رسائل .EML منفردة.",
@@ -9452,6 +9940,12 @@ export const ar = {
     export_security_vault_row_help:
       "يتم هذا التحقق على هذا الجهاز فقط. ويستخدم كلمة المرور نفسها التي تسجّل الدخول بها، وهي التي تفتح مفاتيح التشفير هنا أيضًا.",
     export_security_required_badge: "مطلوب",
+    export_security_password_required_tip:
+      "لا يمكنك تخطي هذه الخطوة. يطلب كل تصدير كلمة مرورك، ورمز المصادقة إذا كانت المصادقة الثنائية مفعّلة.",
+    export_security_vault_required_tip:
+      "لا يمكنك تخطي هذا التحقق. يظل التصدير مقفلاً حتى تتطابق كلمة مرورك على هذا الجهاز.",
+    domain_empty_address_prefix: "you",
+    plan_features_see_other_plans: "عرض ميزات الخطط الأخرى",
     export_warning_title: "قبل المتابعة",
     export_warning_body:
       "يحتوي الملف المُصدَّر على رسائلك بصيغة غير مشفرة. أي تطبيق يقرأ الملفات على هذا الجهاز، بما في ذلك المزامنة السحابية (OneDrive أو iCloud أو Dropbox)، يمكنه قراءته. احفظه في موقع غير مزامَن.",
@@ -9542,8 +10036,7 @@ export const ar = {
     product_updates_info:
       "تصلك دائمًا إعلانات الأمان والسياسات، حتى عند إيقاف هذا الخيار. لا يسجّل Aster ما إذا كنت تفتح هذه الرسائل أو تنقر فيها.",
     product_updates_turned_off: "مستجدات المنتج متوقفة. يمكنك تفعيلها من هنا.",
-    product_updates_save_failed:
-      "لم يُحفظ إعداد مستجدات المنتج. حاول مرة أخرى.",
+    product_updates_save_failed: "لم يُحفظ إعداد مستجدات المنتج. حاول مرة أخرى.",
     special_offers: "العروض الخاصة",
     special_offers_description:
       "اعرض من حين لآخر عروضًا مخفّضة على الخطط داخل التطبيق. عند إيقاف هذا الخيار، لا تظهر لك العروض ولا تُحتسب ضمن نتائج العروض.",
@@ -9641,31 +10134,32 @@ export const ar = {
     domain_health_ok_title: "{{domain}} يعمل",
     domain_connect_field_type: "النوع",
     domain_connect_host_blank: "اتركه فارغًا أو أدخل @",
-    domain_connect_at_hint: "يرمز @ إلى النطاق {{domain}} نفسه. إذا كان مزود DNS لا يقبل @، فاترك هذا الحقل فارغًا.",
+    domain_connect_at_hint:
+      "يرمز @ إلى النطاق {{domain}} نفسه. إذا كان مزود DNS لا يقبل @، فاترك هذا الحقل فارغًا.",
     domain_connect_status_found: "تم العثور عليه",
     domain_connect_record_found: "تم العثور على السجل",
     domain_connect_moving_next: "جارٍ الانتقال إلى الخطوة التالية",
     domain_connect_not_found_title: "لم يُعثر عليه بعد",
     domain_connect_not_found_body:
       "قد يستغرق ظهور تغييرات DNS بضع دقائق. تحقّق مرة أخرى بعد قليل.",
+    domain_connect_progress: "{{verified}} of {{total}} records verified.",
     domain_connect_using_domain: "سيستخدم Aster النطاق {{domain}}",
     domain_connect_howto_signin:
       "سجّل الدخول إلى المكان الذي تدير فيه DNS لنطاقك. عادةً ما تكون الشركة التي اشتريت منها النطاق.",
-    domain_connect_howto_open:
-      "افتح إعدادات DNS وأضف سجلًا جديدًا.",
+    domain_connect_howto_open: "افتح إعدادات DNS وأضف سجلًا جديدًا.",
     domain_connect_howto_fill:
       "اختر {{type}} كنوع السجل، ثم انسخ اسم المضيف والقيمة من الأعلى إلى الحقول المطابقة.",
     domain_connect_howto_fill_mx:
       "اختر MX كنوع السجل، ثم انسخ اسم المضيف والأولوية وخادم البريد من الأعلى إلى الحقول المطابقة.",
-    domain_connect_howto_save:
-      "احفظ السجل، ثم انقر على تحقق الآن.",
+    domain_connect_howto_save: "احفظ السجل، ثم انقر على تحقق الآن.",
     domain_connect_ownership_description:
       "أضف سجل TXT هذا ليتمكن Aster من التأكد من أن النطاق ملكك. يتم التحقق من السجلات الأخرى بعد العثور على هذا السجل.",
     domain_connect_status_missing: "لم يتم العثور عليه بعد",
     domain_connect_status_checking: "جارٍ التحقق",
     domain_connect_status_waiting: "لم يتم التحقق بعد",
     domain_connect_how_to: "طريقة إضافته",
-    domain_connect_intro: "استخدم نطاقًا تملكه لعناوين بريدك الإلكتروني. بعد ذلك تضيف بعض سجلات DNS، ويتحقق Aster منها نيابةً عنك.",
+    domain_connect_intro:
+      "استخدم نطاقًا تملكه لعناوين بريدك الإلكتروني. بعد ذلك تضيف بعض سجلات DNS، ويتحقق Aster منها نيابةً عنك.",
     domain_connect_no_domain: "ليس لديك نطاق؟",
     domain_connect_buy_link: "اشترِ نطاقًا من Aster",
     domain_connect_title: "ربط {{domain}}",
@@ -9698,8 +10192,7 @@ export const ar = {
       "يصل البريد المرسل إلى هذا النطاق إلى بريدك الوارد في Aster.",
     domain_check_spf_pass:
       "تقبل المزوّدات الأخرى البريد الذي يرسله Aster نيابةً عنك.",
-    domain_check_dkim_pass:
-      "بريدك الصادر موقَّع، لذا لا يُعامل على أنه مزوَّر.",
+    domain_check_dkim_pass: "بريدك الصادر موقَّع، لذا لا يُعامل على أنه مزوَّر.",
     domain_check_dmarc_pass: "لا يستطيع أحد آخر إرسال بريد منتحلًا نطاقك.",
     domain_check_unknown: "تعذّرت قراءة هذا السجل بعد. ما زال الفحص جاريًا.",
     domain_check_generic_failure:
@@ -10037,15 +10530,22 @@ export const ar = {
       "أبقِ جهات اتصالك وأدواتك الأخرى في لوحة بجوار رسائلك.",
     sync_now_tooltip: "المزامنة الآن",
     sidebar_layout: "تخطيط الشريط الجانبي",
-    sidebar_layout_description: "اختر ترتيب أقسام الشريط الجانبي والأقسام التي تظهر.",
+    sidebar_layout_description:
+      "اختر ترتيب أقسام الشريط الجانبي والأقسام التي تظهر.",
     reset_sidebar_layout: "إعادة تعيين التخطيط",
-    sidebar_mail_section_description: "يظهر البريد الوارد دائمًا في الشريط الجانبي.",
+    sidebar_mail_section_description:
+      "يظهر البريد الوارد دائمًا في الشريط الجانبي.",
     sidebar_mail_items: "عناصر البريد",
-    sidebar_mail_items_description: "اختر صناديق البريد التي تظهر في قسم البريد.",
+    sidebar_mail_items_description:
+      "اختر صناديق البريد التي تظهر في قسم البريد.",
     sidebar_show_all_folders: "إظهار كل المجلدات",
-    sidebar_show_all_folders_description: "إظهار كل المجلدات في الشريط الجانبي، وليس أول خمسة فقط.",
+    sidebar_show_all_folders_description:
+      "إظهار كل المجلدات في الشريط الجانبي، وليس أول خمسة فقط.",
     sidebar_spam_unread_count: "إظهار عدد غير المقروءة في الرسائل المزعجة",
     sidebar_spam_unread_count_description: "يعرض عدد الرسائل غير المقروءة في الرسائل المزعجة، حتى لا تفوتك رسالة حقيقية وصلت إليها.",
+    sidebar_label_unread_count: "إظهار عدد غير المقروءة على التصنيفات",
+    sidebar_label_unread_count_description:
+      "يعرض عدد المحادثات غير المقروءة في كل تصنيف.",
     sidebar_move_section_up: "نقل {{name}} لأعلى",
     sidebar_move_section_down: "نقل {{name}} لأسفل",
     screener_tab: "فرز المرسلين",
@@ -10054,13 +10554,16 @@ export const ar = {
     screener_hold: "احتجاز رسائل المرسلين الجدد",
     screener_hold_description: "كل من في صندوق بريدك بالفعل يواصل الوصول إليك.",
     screener_scope: "فرز الرسائل المرسلة إلى",
-    screener_scope_description: "تُتخطى الأسماء المستعارة التي تثبّت المرسلين، لأن التثبيت يحدد بالفعل من يصل إليها.",
+    screener_scope_description:
+      "تُتخطى الأسماء المستعارة التي تثبّت المرسلين، لأن التثبيت يحدد بالفعل من يصل إليها.",
     screener_scope_all: "كل العناوين",
     screener_scope_some: "بعض العناوين فقط",
-    screener_scope_pinned: "تثبيت المرسلين يحدد بالفعل من يصل إلى هذا الاسم المستعار",
+    screener_scope_pinned:
+      "تثبيت المرسلين يحدد بالفعل من يصل إلى هذا الاسم المستعار",
     screener_scope_none: "اختر عنوانًا واحدًا على الأقل، أو افرز كل العناوين.",
     screener_undecided: "إذا لم تقرر",
-    screener_undecided_description: "ما يحدث لرسائل المرسلين الذين لا تبتّ في أمرهم أبدًا.",
+    screener_undecided_description:
+      "ما يحدث لرسائل المرسلين الذين لا تبتّ في أمرهم أبدًا.",
     screener_undecided_keep: "مواصلة الانتظار",
     screener_undecided_30: "الحذف بعد 30 يومًا",
     screener_undecided_90: "الحذف بعد 90 يومًا",
@@ -10069,7 +10572,8 @@ export const ar = {
     screener_bypass_title: "السماح دون سؤال",
     screener_bypass_description: "رسائل هؤلاء الأشخاص تتخطى الفرز.",
     screener_bypass_contacts: "الأشخاص في جهات اتصالك",
-    screener_bypass_contacts_description: "يُتحقق من ذلك على جهازك. جهات اتصالك لا تغادره أبدًا.",
+    screener_bypass_contacts_description:
+      "يُتحقق من ذلك على جهازك. جهات اتصالك لا تغادره أبدًا.",
     screener_bypass_sent_to: "الأشخاص الذين راسلتهم",
     screener_bypass_replies: "الردود على رسائلك",
     screener_bypass_allowlist: "المرسلون في قائمتك المسموح بها",
@@ -10085,13 +10589,14 @@ export const ar = {
     screener_decisions_more: "عرض المزيد",
     screener_decisions_failed: "تعذر تحميل قراراتك.",
     screener_decision_changed: "تم تحديث القرار",
-    screener_footer: "المرسلون الذين تسمح لهم يمرون مع ذلك عبر فلتر الرسائل المزعجة. ويظهر المرسلون الذين تحظرهم أيضًا في المحظورين.",
+    screener_footer:
+      "المرسلون الذين تسمح لهم يمرون مع ذلك عبر فلتر الرسائل المزعجة. ويظهر المرسلون الذين تحظرهم أيضًا في المحظورين.",
     screener_settings_failed: "تعذر تحميل إعدادات الفرز.",
   },
   mail: {
-    move_to_to_field: "نقل إلى \"إلى\"",
-    move_to_cc_field: "نقل إلى \"نسخة\"",
-    move_to_bcc_field: "نقل إلى \"نسخة مخفية\"",
+    move_to_to_field: 'نقل إلى "إلى"',
+    move_to_cc_field: 'نقل إلى "نسخة"',
+    move_to_bcc_field: 'نقل إلى "نسخة مخفية"',
     recipient_options: "خيارات {email}",
     edit_recipient_address: "تعديل عنوان المستلم",
     remove_recipient: "إزالة {email}",
@@ -10242,6 +10747,8 @@ export const ar = {
     attachments: "المرفقات",
     translation_offer: "هذه الرسالة باللغة {{language}}.",
     translation_translate: "ترجمة",
+    translation_translate_to: "الترجمة إلى {{language}}",
+    translation_message_language: "لغة الرسالة",
     translation_offer_download:
       "هذه الرسالة بلغة {{language}}. ستؤدي ترجمتها إلى تنزيل حزمة لغة.",
     translation_translate_download: "ترجمة (تنزيل {{size}})",
@@ -10315,7 +10822,8 @@ export const ar = {
     pending_send_failed: "تعذّر إرسال هذه الرسالة.",
     pending_send_offline:
       "في انتظار الاتصال. سيتم إرسال هذه الرسالة عند عودتك إلى الإنترنت.",
-    offline_saved_copy: "أنت غير متصل بالإنترنت. هذه هي النسخة المحفوظة على هذا الجهاز.",
+    offline_saved_copy:
+      "أنت غير متصل بالإنترنت. هذه هي النسخة المحفوظة على هذا الجهاز.",
     send_failed_title: "لم يتم تسليم هذه الرسالة.",
     send_failed_help: "تحقق من العنوان، ثم أرسل الرسالة مرة أخرى.",
     spam_reasons_title: "تم نقل هذه الرسالة إلى البريد المزعج",
@@ -10423,15 +10931,14 @@ export const ar = {
       "لا تزال فهرسة هذه العلامة جارية. سيبدأ الإجراء فور جاهزية الفهرس.",
     bulk_action_index_capped:
       "تحتوي هذه العلامة على محادثات أكثر من أن تُحدّث دفعة واحدة. حدّد محادثات ثم أعد المحاولة.",
-    archive_messages_confirmation:
-      "هل تريد أرشفة الرسائل المحددة؟",
+    archive_messages_confirmation: "هل تريد أرشفة الرسائل المحددة؟",
     spam_email_sender_message:
       "تنتقل هذه الرسالة إلى مجلد البريد غير الهام، مع الرسائل الأخرى من هذا المرسل في هذا العرض. كما تنتقل الرسائل الجديدة من هذا المرسل إلى البريد غير الهام.",
     mark_spam_title: "تعليم كمزعج؟",
-    mark_spam_confirmation:
-      "هل تريد تعليم الرسائل المحددة كمزعجة؟",
+    mark_spam_confirmation: "هل تريد تعليم الرسائل المحددة كمزعجة؟",
     archive_email_title: "أرشفة البريد؟",
-    delete_email_confirmation: "يحذف هذا الرسالة نهائيًا. لا يمكن التراجع عن ذلك.",
+    delete_email_confirmation:
+      "يحذف هذا الرسالة نهائيًا. لا يمكن التراجع عن ذلك.",
     empty_trash_confirmation:
       "يحذف هذا كل ما في سلة المهملات نهائيًا. لا يمكن التراجع عن ذلك.",
     empty_tag_subtitle: "ستظهر الرسائل المصنفة بهذا التصنيف هنا",
@@ -10504,6 +11011,9 @@ export const ar = {
     empty_folder_title: "هذا المجلد فارغ",
     empty_folder_subtitle: "انقل الرسائل هنا لتنظيمها",
     empty_tag_title: "لا توجد رسائل بهذا التصنيف",
+    empty_folder_named_title: "{{name}} فارغ",
+    empty_tag_named_title: "لا توجد رسائل بالتصنيف {{name}}",
+    empty_alias_named_title: "لا توجد رسائل لـ {{name}}",
     empty_default_subtitle: "لا يوجد شيء لعرضه بعد",
     add_label: "إضافة تصنيف",
     later_today_snooze: "لاحقًا اليوم (4 ساعات)",
@@ -10658,7 +11168,7 @@ export const ar = {
     tag_not_found_subtitle:
       "قد تكون هذه التسمية قد حُذفت أو لم توجد أصلًا. اختر تسمية أخرى من الشريط الجانبي.",
     folder_locked_title: "هذا المجلد مقفل.",
-    enter_password_to_access: "لفتح \"{{folder}}\"، أدخل كلمة المرور.",
+    enter_password_to_access: 'لفتح "{{folder}}"، أدخل كلمة المرور.',
     shortcut_next_email: "البريد التالي",
     shortcut_previous_email: "البريد السابق",
     shortcut_open_email: "فتح البريد",
@@ -10688,7 +11198,8 @@ export const ar = {
     unsubscribe_on_website: "ألغِ الاشتراك من هذا المرسل عبر موقعه.",
     unsubscribe_not_confirmed: "لم يؤكد المرسل الطلب. ألغِ الاشتراك عبر موقعه.",
     unsubscribe_use_email_link: "استخدم رابط إلغاء الاشتراك الموجود في البريد.",
-    unsubscribe_some_need_website: "يتطلب بعض المرسلين إلغاء الاشتراك عبر مواقعهم.",
+    unsubscribe_some_need_website:
+      "يتطلب بعض المرسلين إلغاء الاشتراك عبر مواقعهم.",
     open_page: "فتح الصفحة",
     stop_receiving_from: "التوقف عن تلقي رسائل من",
     send_email: "إرسال بريد",
@@ -10783,8 +11294,7 @@ export const ar = {
       "لم تؤكد الفحوص أن {{domain}} أرسل هذه الرسالة.",
     email_auth_summary_unavailable: "نتائج المصادقة غير متاحة لهذه الرسالة.",
     email_auth_spf_pass: "يُسمح للخادم المرسل بإرسال البريد باسم هذا النطاق.",
-    email_auth_spf_fail:
-      "لا يُسمح للخادم المرسل بإرسال البريد باسم هذا النطاق.",
+    email_auth_spf_fail: "لا يُسمح للخادم المرسل بإرسال البريد باسم هذا النطاق.",
     email_auth_dkim_pass: "التوقيع صالح، لذا لم تُعدَّل الرسالة بعد توقيعها.",
     email_auth_dkim_fail: "التوقيع غير صالح، أو عُدّلت الرسالة بعد توقيعها.",
     email_auth_dmarc_pass: "تستوفي الرسالة سياسة نطاق المرسل.",
@@ -10864,7 +11374,8 @@ export const ar = {
     unsubscribe_senders_title_two: "إلغاء الاشتراك من مرسِلَين؟",
     unsubscribe_senders_title_few: "إلغاء الاشتراك من {{count}} مرسِلين؟",
     unsubscribe_senders_title_many: "إلغاء الاشتراك من {{count}} مرسِلًا؟",
-    unsubscribe_bulk_body: "يرسل Aster Mail طلب إلغاء الاشتراك إلى كل مرسِل يقبله.",
+    unsubscribe_bulk_body:
+      "يرسل Aster Mail طلب إلغاء الاشتراك إلى كل مرسِل يقبله.",
     unsubscribe_confirm_message:
       "هل تريد إلغاء الاشتراك في هذه القائمة البريدية؟",
     manual_unsubscribe_link: "رابط إلغاء الاشتراك يدويًا:",
@@ -10872,14 +11383,15 @@ export const ar = {
       "يمكنك فتح ما يصل إلى ثلاث نوافذ إنشاء في وقت واحد. لبدء نافذة جديدة، أغلق إحداها. مسوّداتك محفوظة.",
     self_destruct_tooltip: "سيتم حذف هذا البريد نهائيًا بعد انتهاء المؤقت",
     empty_snoozed_title: "لا توجد رسائل مؤجلة",
-    empty_snoozed_subtitle: "تظهر الرسائل المؤجلة هنا حتى تعود إلى صندوق الوارد",
+    empty_snoozed_subtitle:
+      "تظهر الرسائل المؤجلة هنا حتى تعود إلى صندوق الوارد",
     empty_scheduled_title: "لا توجد رسائل مجدولة",
     empty_scheduled_subtitle: "تظهر هنا الرسائل التي تجدول إرسالها لاحقًا",
     empty_alias_title: "لا يوجد بريد لهذا الاسم المستعار بعد",
-    empty_alias_subtitle: "يظهر هنا البريد المرسل إلى هذا الاسم المستعار أو منه",
+    empty_alias_subtitle:
+      "يظهر هنا البريد المرسل إلى هذا الاسم المستعار أو منه",
     list_loading: "جارٍ التحميل",
-    list_offline_waiting:
-      "أنت غير متصل. يُحمَّل بريدك عند عودة الاتصال.",
+    list_offline_waiting: "أنت غير متصل. يُحمَّل بريدك عند عودة الاتصال.",
     list_load_failed_title: "لم يتم تحميل بريدك",
     all_on_page_selected: "تم تحديد جميع {{ count }} محادثات في هذه الصفحة.",
     all_on_page_selected_one: "تم تحديد {{ count }} محادثة في هذه الصفحة.",
@@ -10898,7 +11410,8 @@ export const ar = {
     shake_feedback_prompt: "هل هناك شيء لا يعمل؟ أخبرنا بذلك.",
     shake_feedback_send: "إرسال ملاحظات",
     shake_feedback_dismiss: "لا، شكرًا",
-    reply_from_mismatch_banner: "تم استلام هذه الرسالة على {{ received }}، لكن ردك سيُرسل من {{ selected }}.",
+    reply_from_mismatch_banner:
+      "تم استلام هذه الرسالة على {{ received }}، لكن ردك سيُرسل من {{ selected }}.",
     reply_from_mismatch_banner_switch: "الإرسال من {{ received }}",
     reply_from_mismatch_send_anyway: "الإرسال على أي حال",
     reply_from_unknown_title: "تحقق من عنوان المرسل",
@@ -10913,6 +11426,8 @@ export const ar = {
     priority_low: "منخفضة",
     high_priority: "أولوية عالية",
     low_priority: "أولوية منخفضة",
+    edit_subject: "تعديل الموضوع",
+    reset_subject: "إعادة تعيين الموضوع",
     field_not_editable: "لا يمكنك تعديل هذا الحقل",
     reply_quote_header: "بتاريخ {{ date }}، كتب {{ name }}:",
     download_file_named: "تنزيل {{ filename }}",
@@ -10927,6 +11442,7 @@ export const ar = {
     show_external_content: "عرض المحتوى",
     trackers_blocked_count: "أدوات التتبع المحظورة: {{count}}",
     trackers_stay_blocked: "تبقى أدوات التتبع محظورة عند عرض المحتوى.",
+    always_load_images_from: "تحميل الصور دائمًا من {{domain}}",
     image_loading_settings: "إعدادات الصور",
     images: "صور",
     tracker: "متتبع",
@@ -11212,10 +11728,14 @@ export const ar = {
     sender_rule_name: "{{category}} لـ {{sender}}",
     sender_rule_offer:
       "أنت تنقل الرسائل من {{sender}} إلى {{category}} كثيرًا. هل تريد أن يتم ذلك تلقائيًا؟",
-    category_future_prompt_one: "تم النقل إلى {{category}}. هل تريد تطبيق ذلك على الرسائل المستقبلية من {{sender}}؟",
-    category_future_prompt_many: "تم النقل إلى {{category}}. هل تريد تطبيق ذلك على الرسائل المستقبلية من هؤلاء المرسلين ({{count}})؟",
-    category_future_done_one: "ستنتقل الرسائل المستقبلية من {{sender}} إلى {{category}}.",
-    category_future_done_many: "ستنتقل الرسائل المستقبلية من هؤلاء المرسلين ({{count}}) إلى {{category}}.",
+    category_future_prompt_one:
+      "تم النقل إلى {{category}}. هل تريد تطبيق ذلك على الرسائل المستقبلية من {{sender}}؟",
+    category_future_prompt_many:
+      "تم النقل إلى {{category}}. هل تريد تطبيق ذلك على الرسائل المستقبلية من هؤلاء المرسلين ({{count}})؟",
+    category_future_done_one:
+      "ستنتقل الرسائل المستقبلية من {{sender}} إلى {{category}}.",
+    category_future_done_many:
+      "ستنتقل الرسائل المستقبلية من هؤلاء المرسلين ({{count}}) إلى {{category}}.",
     bulk_archive_title_one: "هل تريد أرشفة رسالة واحدة؟",
     bulk_archive_title_other: "هل تريد أرشفة {{count}} رسالة؟",
     bulk_delete_title_one: "هل تريد حذف رسالة واحدة نهائيًا؟",
@@ -11230,22 +11750,31 @@ export const ar = {
     confirm_bulk_action_scope_description_other:
       "يؤثر هذا في {{count}} رسالة كلها في {{scope}}.",
     screener_everyone_at: "الجميع في @{{domain}}",
-    screener_result_let_in: "سمحت لـ {{who}}. نُقلت {{count}} رسائل إلى {{place}}.",
-    screener_result_let_in_one: "سمحت لـ {{who}}. نُقلت رسالة واحدة إلى {{place}}.",
-    screener_result_blocked: "حظرت {{who}}. نُقلت {{count}} رسائل إلى سلة المهملات.",
-    screener_result_blocked_one: "حظرت {{who}}. نُقلت رسالة واحدة إلى سلة المهملات.",
-    screener_result_spam: "أرسلت {{who}} إلى الرسائل المزعجة. نُقلت {{count}} رسائل إلى الرسائل المزعجة.",
-    screener_result_spam_one: "أرسلت {{who}} إلى الرسائل المزعجة. نُقلت رسالة واحدة إلى الرسائل المزعجة.",
+    screener_result_let_in:
+      "سمحت لـ {{who}}. نُقلت {{count}} رسائل إلى {{place}}.",
+    screener_result_let_in_one:
+      "سمحت لـ {{who}}. نُقلت رسالة واحدة إلى {{place}}.",
+    screener_result_blocked:
+      "حظرت {{who}}. نُقلت {{count}} رسائل إلى سلة المهملات.",
+    screener_result_blocked_one:
+      "حظرت {{who}}. نُقلت رسالة واحدة إلى سلة المهملات.",
+    screener_result_spam:
+      "أرسلت {{who}} إلى الرسائل المزعجة. نُقلت {{count}} رسائل إلى الرسائل المزعجة.",
+    screener_result_spam_one:
+      "أرسلت {{who}} إلى الرسائل المزعجة. نُقلت رسالة واحدة إلى الرسائل المزعجة.",
     screener_sender_gone: "تمت معالجة هذا المرسل بالفعل على جهاز آخر.",
     screener_undo_failed: "تعذّر التراجع. حاول مرة أخرى.",
     screener_banner_title: "{{count}} مرسلين جدد في الانتظار",
     screener_banner_title_one: "مرسل جديد واحد في الانتظار",
-    screener_banner_body: "تُحتجز رسائلهم حتى تقرر. أقدمها ينتظر منذ {{count}} أيام.",
-    screener_banner_body_one: "تُحتجز رسائلهم حتى تقرر. أقدمها ينتظر منذ يوم واحد.",
+    screener_banner_body:
+      "تُحتجز رسائلهم حتى تقرر. أقدمها ينتظر منذ {{count}} أيام.",
+    screener_banner_body_one:
+      "تُحتجز رسائلهم حتى تقرر. أقدمها ينتظر منذ يوم واحد.",
     screener_banner_body_today: "تُحتجز رسائلهم حتى تقرر. وصل أقدمها اليوم.",
     screener_review: "مراجعة المرسلين",
     screener_title: "مرسلون جدد",
-    screener_subtitle: "{{count}} في الانتظار، الأقدم أولًا. لا يعرف المرسلون أبدًا ما تقرره.",
+    screener_subtitle:
+      "{{count}} في الانتظار، الأقدم أولًا. لا يعرف المرسلون أبدًا ما تقرره.",
     screener_subtitle_one: "واحد في الانتظار. لا يعرف المرسلون أبدًا ما تقرره.",
     screener_back_to_inbox: "العودة إلى صندوق الوارد",
     screener_let_in: "السماح",
@@ -11258,9 +11787,11 @@ export const ar = {
     screener_only_address: "{{address}} فقط",
     screener_everyone_at_domain: "الجميع في @{{domain}}",
     screener_block_completely: "حظر كامل",
-    screener_block_completely_hint: "تنتقل الرسائل المنتظرة إلى سلة المهملات. ولن تُسلَّم الرسائل اللاحقة.",
+    screener_block_completely_hint:
+      "تنتقل الرسائل المنتظرة إلى سلة المهملات. ولن تُسلَّم الرسائل اللاحقة.",
     screener_block_spam: "الإرسال إلى الرسائل المزعجة",
-    screener_block_spam_hint: "تذهب الرسائل المنتظرة واللاحقة إلى الرسائل المزعجة.",
+    screener_block_spam_hint:
+      "تذهب الرسائل المنتظرة واللاحقة إلى الرسائل المزعجة.",
     screener_waiting_days: "ينتظر منذ {{count}} أيام",
     screener_waiting_days_one: "ينتظر منذ يوم واحد",
     screener_waiting_today: "وصل اليوم",
@@ -11269,7 +11800,8 @@ export const ar = {
     screener_more_hidden: "لا يمكن عرض {{count}} رسائل أخرى هنا.",
     screener_more_hidden_one: "لا يمكن عرض رسالة أخرى هنا.",
     screener_no_preview: "لا يمكن عرض هذه الرسالة هنا.",
-    screener_read_only: "معروضة كنص عادي. تبقى الروابط والصور معطلة حتى تسمح للمرسل.",
+    screener_read_only:
+      "معروضة كنص عادي. تبقى الروابط والصور معطلة حتى تسمح للمرسل.",
     screener_empty_title: "لا أحد في الانتظار",
     screener_empty_body: "سيظهر المرسلون الجدد هنا وفي صندوق الوارد.",
     screener_off_title: "فرز المرسلين متوقف",
@@ -11286,11 +11818,14 @@ export const ar = {
   auth: {
     mail_mobile_platforms: "iPhone وiPad وAndroid",
     mail_desktop_platforms: "Windows وMac وLinux",
-    download_apps_sync_note: "يبقى بريدك وجهات اتصالك وإعداداتك متزامنة على كل جهاز تسجّل الدخول إليه.",
+    download_apps_sync_note:
+      "يبقى بريدك وجهات اتصالك وإعداداتك متزامنة على كل جهاز تسجّل الدخول إليه.",
     custom_domain_later_note: "يمكنك إضافة نطاق لاحقًا من الإعدادات.",
-    notifications_private_note: "يمكنك اختيار الإشعارات التي تصلك في أي وقت من الإعدادات.",
+    notifications_private_note:
+      "يمكنك اختيار الإشعارات التي تصلك في أي وقت من الإعدادات.",
     turn_on_notifications: "تشغيل الإشعارات",
-    recovery_codes_only_way: "لا يستطيع Aster رؤية كلمة مرورك أو قراءة بريدك. إذا نسيت كلمة المرور، فستحتاج إلى هذه الرموز لاستعادة حسابك.",
+    recovery_codes_only_way:
+      "لا يستطيع Aster رؤية كلمة مرورك أو قراءة بريدك. إذا نسيت كلمة المرور، فستحتاج إلى هذه الرموز لاستعادة حسابك.",
     password_requirements: "متطلبات كلمة المرور",
     account_chooser_title: "اختر حسابًا",
     account_chooser_body: "لا يطابق هذا العنوان أي حساب مسجَّل الدخول على هذا الجهاز. اختر حسابًا للمتابعة.",
@@ -11298,7 +11833,8 @@ export const ar = {
       "اختر حسابًا محفوظًا على هذا الجهاز للمتابعة.",
     account_chooser_empty: "لا توجد حسابات مسجَّلة الدخول على هذا الجهاز.",
     passkey_verification: "التحقق باستخدام مفتاح المرور",
-    use_passkey_or_key: "استخدم مفتاح المرور على هذا الجهاز أو في مدير كلمات المرور أو على مفتاح الأمان",
+    use_passkey_or_key:
+      "استخدم مفتاح المرور على هذا الجهاز أو في مدير كلمات المرور أو على مفتاح الأمان",
     use_passkey_instead: "استخدام مفتاح المرور بدلًا من ذلك",
     sign_in: "تسجيل الدخول",
     sign_out: "تسجيل الخروج",
@@ -11310,11 +11846,10 @@ export const ar = {
     greeting_evening: "مساء الخير",
     greeting_comma: "،",
     greeting_night: "ليلة متأخرة",
-    manage_account: "إعدادات الحساب",
+    manage_account: "إدارة حساب Aster",
     sign_out_all: "تسجيل الخروج من كل الحسابات",
     session_expired_tag: "انتهت الجلسة",
     default_account: "افتراضي",
-    storage_of_used: "تم استخدام {{used}} من {{total}}",
     change_photo: "تغيير الصورة",
     add_another_account: "إضافة حساب آخر",
     resubscribe_to_aster: "إعادة الاشتراك في Aster",
@@ -11344,11 +11879,16 @@ export const ar = {
     authenticating: "جارٍ المصادقة...",
     fetching_auth_data: "جارٍ جلب بيانات المصادقة...",
     verifying_credentials: "جارٍ التحقق من بيانات الاعتماد...",
-    sign_in_enhanced_unavailable: "تعذّر على Aster Mail استخدام الحماية المحسّنة لتسجيل الدخول لهذا الحساب، لذا لم يتم تسجيل دخولك بعد. إذا غيّرت كلمة المرور على جهاز آخر، فسجّل الدخول مرة أخرى للمتابعة بالحماية القياسية.",
-    sign_in_older_method_requested: "طلب الخادم من هذا الجهاز استخدام طريقة تسجيل الدخول الأقدم لحسابك، لذلك لم تسجّل الدخول بعد. يجب ألا يحدث هذا إلا إذا غيّرت كلمة المرور على جهاز آخر. إذا غيّرتها، فسجّل الدخول مرة أخرى للمتابعة. وإذا لم تغيّرها، فلا تسجّل الدخول على هذا الجهاز وتواصل مع الدعم.",
-    sign_in_standard_protection: "الحماية المحسّنة لتسجيل الدخول غير متاحة حاليًا، لذلك سجّلت الدخول بالحماية القياسية.",
-    sign_in_enhanced_required: "تعذّر على Aster Mail استخدام الحماية المحسّنة لتسجيل الدخول، لذلك لم يتم تسجيل دخولك. لا يسجّل هذا الجهاز الدخول إلى هذا الحساب إلا بالحماية المحسّنة. أعد المحاولة بعد بضع دقائق.",
-    checkout_link_expired: "انتهت صلاحية رابط تسجيل الدخول هذا. سجّل الدخول باسم المستخدم وكلمة المرور.",
+    sign_in_enhanced_unavailable:
+      "تعذّر على Aster Mail استخدام الحماية المحسّنة لتسجيل الدخول لهذا الحساب، لذا لم يتم تسجيل دخولك بعد. إذا غيّرت كلمة المرور على جهاز آخر، فسجّل الدخول مرة أخرى للمتابعة بالحماية القياسية.",
+    sign_in_older_method_requested:
+      "طلب الخادم من هذا الجهاز استخدام طريقة تسجيل الدخول الأقدم لحسابك، لذلك لم تسجّل الدخول بعد. يجب ألا يحدث هذا إلا إذا غيّرت كلمة المرور على جهاز آخر. إذا غيّرتها، فسجّل الدخول مرة أخرى للمتابعة. وإذا لم تغيّرها، فلا تسجّل الدخول على هذا الجهاز وتواصل مع الدعم.",
+    sign_in_standard_protection:
+      "الحماية المحسّنة لتسجيل الدخول غير متاحة حاليًا، لذلك سجّلت الدخول بالحماية القياسية.",
+    sign_in_enhanced_required:
+      "تعذّر على Aster Mail استخدام الحماية المحسّنة لتسجيل الدخول، لذلك لم يتم تسجيل دخولك. لا يسجّل هذا الجهاز الدخول إلى هذا الحساب إلا بالحماية المحسّنة. أعد المحاولة بعد بضع دقائق.",
+    checkout_link_expired:
+      "انتهت صلاحية رابط تسجيل الدخول هذا. سجّل الدخول باسم المستخدم وكلمة المرور.",
     decrypting_vault: "جارٍ فك تشفير خزنة المفاتيح...",
     getting_user_info: "جارٍ الحصول على معلومات المستخدم...",
     checkout_confirm_title: "إكمال تسجيل الدخول",
@@ -11410,7 +11950,8 @@ export const ar = {
     switch_domain: "تبديل النطاق",
     sign_in_domain_hint:
       "اختر النطاق الموجود في عنوانك. إذا لم تكن متأكدًا، فكلا الخيارين يعمل.",
-    terms_footer_continue: "بالمتابعة، تقر بأنك قرأت ووافقت على ما يلي من Aster:",
+    terms_footer_continue:
+      "بالمتابعة، تقر بأنك قرأت ووافقت على ما يلي من Aster:",
     terms_footer_next:
       "بالنقر على التالي أعلاه، تقر بأنك قرأت ووافقت على ما يلي من Aster:",
     create_a_password: "أنشئ كلمة مرور",
@@ -11588,18 +12129,15 @@ export const ar = {
     sending_reset_link: "جارٍ إرسال رابط إعادة التعيين...",
     reset_your_password: "إعادة تعيين كلمة المرور",
     reset_choose_new_password: "اختر كلمة مرور جديدة لحسابك.",
-    reset_current_password:
-      "كلمة المرور الحالية",
+    reset_current_password: "كلمة المرور الحالية",
     reset_current_password_keeps_keys:
       "أدخل كلمة المرور الحالية لتبقى مفاتيح التشفير كما هي ويبقى بريدك قابلاً للقراءة. إذا لم تكن تعرفها، فاستخدم رمز استرداد بدلاً من ذلك.",
     reset_current_password_required:
       "أدخل كلمة المرور الحالية أو استخدم رمز استرداد بدلاً من ذلك.",
     reset_legacy_login_salt:
       "للاحتفاظ ببريدك السابق باستخدام كلمة المرور الحالية، افتح رابط إعادة التعيين هذا على جهاز استخدمته مع Aster من قبل. إذا لم تتمكن من ذلك، فاستخدم رمز استرداد بدلاً من ذلك.",
-    reset_lost_everything:
-      "فقدت كلمة المرور ورموز الاسترداد",
-    reset_remember_password:
-      "أتذكر كلمة المرور",
+    reset_lost_everything: "فقدت كلمة المرور ورموز الاسترداد",
+    reset_remember_password: "أتذكر كلمة المرور",
     reset_lost_everything_warning:
       "بدون كلمة المرور أو رمز استرداد، لا يمكن لـ Aster فتح مفاتيح التشفير. تؤدي إعادة التعيين إلى إنشاء مفاتيح جديدة، ويصبح بريدك الحالي غير قابل للقراءة ما لم تعثر لاحقًا على كلمة المرور السابقة أو رمز استرداد.",
     reset_lost_everything_confirm:
@@ -11672,18 +12210,15 @@ export const ar = {
     review_recovery_email_kept: "بريد الاسترداد ما زال مضبوطًا.",
     review_no_recovery_email: "لا يوجد بريد استرداد.",
     review_add: "إضافة",
-    recovery_previous_password_placeholder:
-      "أدخل كلمة المرور السابقة",
+    recovery_previous_password_placeholder: "أدخل كلمة المرور السابقة",
     recovery_previous_password_body:
       "لا تزال مفاتيح التشفير محمية بكلمة المرور التي كنت تستخدمها قبل إعادة التعيين هذه. لكي يبقى بريدك قابلاً للقراءة، أدخل كلمة المرور السابقة. تبقى مفاتيحك كما هي وتحميها كلمة المرور الجديدة من الآن فصاعدًا.",
     recovery_previous_password_required:
       "أدخل كلمة المرور السابقة أو اختر لا أتذكرها.",
     recovery_previous_password_incorrect:
       "كلمة المرور هذه لا تفتح مفاتيح التشفير. تحقق منها وحاول مرة أخرى.",
-    recovery_previous_password_forgot:
-      "لا أتذكرها",
-    recovery_previous_password_use:
-      "إدخال كلمة المرور السابقة",
+    recovery_previous_password_forgot: "لا أتذكرها",
+    recovery_previous_password_use: "إدخال كلمة المرور السابقة",
     recovery_previous_password_skipped_warning:
       "تتم إعادة تعيين كلمة المرور ويتم الاحتفاظ بمفاتيح التشفير، لكنها تبقى مقفلة بكلمة المرور السابقة. لا يمكن قراءة بريدك حتى تدخل كلمة المرور تلك من شريط استعادة البيانات.",
     review_keys_left_locked:
@@ -11747,17 +12282,18 @@ export const ar = {
     install_limit_sign_in: "تسجيل الدخول",
     install_limit_upgrade: "ترقية",
     onboarding_address_label: "عنوان Aster الخاص بك",
-    onboarding_address_subtitle: "اختر عنوانك. حساب Aster واحد يعمل مع جميع خدمات Aster.",
+    onboarding_address_subtitle:
+      "اختر عنوانك. حساب Aster واحد يعمل مع جميع خدمات Aster.",
     install_limit_sign_in_desc: "استخدم حسابًا لديك بالفعل.",
-    install_limit_upgrade_desc: "تتيح لك الخطط المدفوعة إنشاء حسابات أكثر على هذا الجهاز. سجّل الدخول ثم اختر خطة.",
+    install_limit_upgrade_desc:
+      "تتيح لك الخطط المدفوعة إنشاء حسابات أكثر على هذا الجهاز. سجّل الدخول ثم اختر خطة.",
     sign_up_temporarily_unavailable:
       "التسجيل غير متاح مؤقتًا. حاول مرة أخرى بعد بضع دقائق.",
     account_created_sign_in_pending:
       "حسابك جاهز، لكنك لم تسجّل الدخول بعد. احفظ رموز الاسترداد، ثم تابع لتسجيل الدخول.",
     contact_support: "التواصل مع الدعم",
     recovery_email_verified: "تم التحقق من بريد الاسترداد",
-    recovery_email_verified_desc:
-      "تم التحقق من بريد الاسترداد وربطه بحسابك.",
+    recovery_email_verified_desc: "تم التحقق من بريد الاسترداد وربطه بحسابك.",
     verification_failed: "تعذّر التحقق من بريدك الإلكتروني.",
     verification_failed_desc:
       "انتهت صلاحية هذا الرابط أو لم يعد صالحًا. أرسل بريد تحقق جديدًا من إعدادات حسابك.",
@@ -11872,8 +12408,10 @@ export const ar = {
     use_another_method: "استخدام طريقة تحقق أخرى",
     webauthn_not_supported:
       "هذا المتصفح لا يدعم مفاتيح الأمان. جرّب متصفحًا آخر، أو سجّل الدخول بكلمة المرور.",
-    username_taken_during_signup: "حُجز هذا العنوان أثناء إنشاء حسابك. اختر اسم مستخدم آخر للمتابعة.",
-    username_check_rate_limited: "تحققت من عناوين كثيرة جدًا. حاول مرة أخرى لاحقًا.",
+    username_taken_during_signup:
+      "حُجز هذا العنوان أثناء إنشاء حسابك. اختر اسم مستخدم آخر للمتابعة.",
+    username_check_rate_limited:
+      "تحققت من عناوين كثيرة جدًا. حاول مرة أخرى لاحقًا.",
     username_in_use: "اسم المستخدم هذا محجوز بالفعل. جرّب اسمًا آخر.",
     password_breach_warning:
       "ظهرت كلمة المرور هذه في خرق بيانات. يُفضل استخدام كلمة مرور مختلفة.",
@@ -12010,6 +12548,12 @@ export const ar = {
     rename_saved: "تم تحديث الاسم",
   },
   errors: {
+    sending_limited: "الإرسال مقيّد",
+    sending_limited_body: "قيّدنا الإرسال من هذا الحساب بينما نراجع نشاطًا غير معتاد. لا يزال بإمكانك قراءة كل بريدك والبحث فيه وتصديره.",
+    sending_limited_body_verify: "قيّدنا الإرسال من هذا الحساب بينما نراجع نشاطًا غير معتاد. لا يزال بإمكانك قراءة كل بريدك والبحث فيه وتصديره. تؤدي الترقية إلى خطة مدفوعة إلى التحقق من حسابك وإعادة تشغيل الإرسال.",
+    sending_limited_verify_action: "الترقية للتحقق",
+    alias_removed_for_safety: "أُزيل حفاظًا على السلامة",
+    alias_removed_for_safety_body: "أُزيل هذا الاسم المستعار لأنه بدا أنه قد يُستخدم لانتحال شخصية شخص آخر.",
     alias_sending_disabled: "الإرسال من هذا الاسم المستعار متوقف. للإرسال منه، شغّل الإرسال أولًا.",
     auth_salt_collision:
       "توقف تسجيل الدخول لأن الخادم أرسل قيمة غير آمنة، لذلك لم يتم فتح أي شيء. تواصل مع الدعم قبل المحاولة مرة أخرى.",
@@ -12043,10 +12587,8 @@ export const ar = {
       "ليس لديك إذن للقيام بذلك. إذا كنت تعتقد أن هذا خطأ، فتواصل مع المسؤول.",
     not_found: "تعذّر العثور على ذلك. قد يكون قد نُقل أو أُزيل.",
     validation: "تحقق من الحقول المميزة وحاول مجددًا.",
-    server:
-      "حدث خطأ ما من جانبنا. حاول مجددًا بعد لحظات.",
-    timeout:
-      "انتهت مهلة الطلب. تحقق من اتصالك وحاول مجددًا.",
+    server: "حدث خطأ ما من جانبنا. حاول مجددًا بعد لحظات.",
+    timeout: "انتهت مهلة الطلب. تحقق من اتصالك وحاول مجددًا.",
     rate_limit: "تكرر ذلك كثيرًا. انتظر لحظة ثم حاول مرة أخرى.",
     invalid_credentials:
       "البريد الإلكتروني أو كلمة المرور غير صحيحة. حاول مجددًا أو أعد تعيين كلمة المرور على astermail.org/reset.",
@@ -12080,7 +12622,8 @@ export const ar = {
     ghost_alias_already_exists: "هذا الاسم الشبحي موجود في حسابك بالفعل.",
     failed_to_create_ghost_alias:
       "تعذّر حفظ هذا الاسم المستعار الشبحي. حاول مجددًا. أسماؤك المستعارة الأخرى لم تتغير.",
-    ghost_expiry_extend_only: "يمكنك تمديد مدة صلاحية الاسم المستعار الشبحي فقط، وليس تقصيرها.",
+    ghost_expiry_extend_only:
+      "يمكنك تمديد مدة صلاحية الاسم المستعار الشبحي فقط، وليس تقصيرها.",
     ghost_expiry_update_failed: "تعذّر تحديث مدة الصلاحية. حاول مرة أخرى.",
     failed_to_activate_ghost_mode: "تعذّر تشغيل الوضع الشبحي. حاول مجددًا.",
     wrong_vault_password:
@@ -12126,8 +12669,7 @@ export const ar = {
     failed_to_send_queued: "تعذّر إرسال هذه الرسالة. حاول مجددًا. مسوّدتك محفوظة.",
     failed_to_send_external_queued:
       "تعذّر إرسال هذه الرسالة عبر حسابك الخارجي المرتبط. حاول مجددًا. مسوّدتك محفوظة.",
-    authentication_failed:
-      "تعذّر تسجيل دخولك. حاول مجددًا. حسابك ليس مقفلًا.",
+    authentication_failed: "تعذّر تسجيل دخولك. حاول مجددًا. حسابك ليس مقفلًا.",
     failed_to_snooze_email:
       "تعذّر تأجيل هذه الرسالة. حاول مجددًا. لا تزال في صندوق الوارد.",
     failed_to_unsnooze_email:
@@ -12140,13 +12682,12 @@ export const ar = {
     invalid_request: "تعذّرت معالجة هذا الطلب. حدّث الصفحة وحاول مجددًا.",
     conflict: "تم تغيير هذا في مكان آخر أولًا. حدّث الصفحة لرؤية أحدث إصدار.",
     rate_limited: "تكرر ذلك كثيرًا. انتظر لحظة ثم حاول مرة أخرى.",
-    internal_error:
-      "حدث خطأ ما من جانبنا. حاول مجددًا بعد لحظات.",
-    request_timeout:
-      "انتهت مهلة الطلب. تحقق من اتصالك وحاول مجددًا.",
+    internal_error: "حدث خطأ ما من جانبنا. حاول مجددًا بعد لحظات.",
+    request_timeout: "انتهت مهلة الطلب. تحقق من اتصالك وحاول مجددًا.",
     encryption_keys_not_loaded:
       "مفاتيحك الخاصة مقفلة على هذا الجهاز. أدخل كلمة المرور لفتحها. مفاتيحك على الخادم لم تتغير.",
-    session_expired_reenter: "انتهت جلستك. أدخل كلمة المرور للمتابعة. عملك محفوظ.",
+    session_expired_reenter:
+      "انتهت جلستك. أدخل كلمة المرور للمتابعة. عملك محفوظ.",
     encryption_keys_unavailable:
       "مفاتيحك الخاصة مقفلة على هذا الجهاز. أدخل كلمة المرور لفتحها. مفاتيحك على الخادم لم تتغير.",
     crypto_module_unavailable:
@@ -12245,15 +12786,20 @@ export const ar = {
     storage_compromised:
       "البيانات المشفرة على هذا الجهاز لا تتطابق مع ما توقعه Aster، وقد يدل ذلك على تلاعب. سجّل الخروج ثم سجّل الدخول مجددًا. إذا عاد التحذير، فتواصل مع hello@astermail.org فورًا. بياناتك على الخادم لم تتغير.",
     registration_cancelled: "تم إلغاء التسجيل",
-    authentication_failed_webauthn: "تعذّر تسجيل الدخول بمفتاح المرور. حاول مجددًا، أو استخدم طريقة تحقق أخرى.",
-    passkey_sign_in_not_found: "تم إلغاء تسجيل الدخول بمفتاح المرور، أو لم يُعثر على مفتاح مرور لهذا الحساب. حاول مجددًا أو استخدم طريقة تحقق أخرى.",
-    passkey_sign_in_timed_out: "انتهت مهلة تسجيل الدخول بمفتاح المرور. حاول مجددًا وأكّد على جهازك عندما يطلب منك ذلك.",
-    passkey_sign_in_not_supported: "لا يمكن لهذا المتصفح استخدام مفاتيح المرور في هذه الصفحة. جرّب متصفحًا آخر أو استخدم طريقة تحقق أخرى.",
+    authentication_failed_webauthn:
+      "تعذّر تسجيل الدخول بمفتاح المرور. حاول مجددًا، أو استخدم طريقة تحقق أخرى.",
+    passkey_sign_in_not_found:
+      "تم إلغاء تسجيل الدخول بمفتاح المرور، أو لم يُعثر على مفتاح مرور لهذا الحساب. حاول مجددًا أو استخدم طريقة تحقق أخرى.",
+    passkey_sign_in_timed_out:
+      "انتهت مهلة تسجيل الدخول بمفتاح المرور. حاول مجددًا وأكّد على جهازك عندما يطلب منك ذلك.",
+    passkey_sign_in_not_supported:
+      "لا يمكن لهذا المتصفح استخدام مفاتيح المرور في هذه الصفحة. جرّب متصفحًا آخر أو استخدم طريقة تحقق أخرى.",
     authentication_cancelled: "تم إلغاء المصادقة",
     alias_empty: "أدخل اسمًا مستعارًا.",
     alias_too_short: "استخدم 3 أحرف على الأقل.",
     alias_too_long: "استخدم 64 حرفًا أو أقل.",
-    alias_consecutive_dots: "لا يمكن أن يحتوي الاسم المستعار على نقطتين متتاليتين.",
+    alias_consecutive_dots:
+      "لا يمكن أن يحتوي الاسم المستعار على نقطتين متتاليتين.",
     alias_numeric_only: "لا يمكن أن يتكون الاسم المستعار من أرقام فقط.",
     alias_invalid_chars:
       "استخدم الأحرف والأرقام والنقاط والشرطات السفلية والشرطات فقط.",
@@ -12317,8 +12863,7 @@ export const ar = {
     all_emails_rejected:
       "تم تخطي جميع الرسائل البالغ عددها {{count}} في هذا الملف لأن كل واحدة منها تفتقر إلى مرسل أو نص، لذا لم يتم استيراد أي شيء. تحقق من ملف التصدير الأصلي وحاول مجددًا.",
     alias_not_available: "هذا الاسم المستعار مأخوذ. جرّب اسمًا آخر.",
-    connection_failed:
-      "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مجددًا.",
+    connection_failed: "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مجددًا.",
     failed_to_snooze_emails: "تعذّر تأجيل هذه الرسائل. حاول مجددًا.",
     file_too_large:
       "حجم هذا الملف {{size}} ميغابايت، وهو يتجاوز حد {{limit}} ميغابايت. جرّب ملفًا أصغر.",
@@ -12333,6 +12878,10 @@ export const ar = {
     unknown_error: "حدث خطأ ما. حاول مجددًا.",
     post_quantum_unavailable:
       "يحمي Aster الرسائل بين حسابات Aster بتشفير ما بعد الكم، ولم ينشر {{recipients}} مفاتيح ما بعد الكم بعد. اطلب منه فتح Aster أو تحديث التطبيق ثم أعد المحاولة. تم حفظ مسودتك.",
+    post_quantum_unverified:
+      "يحمي Aster الرسائل بين حسابات Aster بتشفير ما بعد الكم، ولم يتمكن من تأكيد مفاتيح ما بعد الكم الخاصة بـ {{recipients}}. حاول مرة أخرى بعد قليل، أو اطلب منه فتح Aster. تم حفظ مسودتك.",
+    post_quantum_downgraded:
+      "ينشر {{recipients}} مفاتيح ما بعد الكم، لكن Aster لم يجد أي مفتاح منها يمكنه تأكيده لهذه الرسالة. قد يكون السبب مشكلة في الخادم أو تلاعبًا بعملية جلب المفاتيح. حاول مرة أخرى لاحقًا. تم حفظ مسودتك.",
     load_failed: "تعذّر التحميل. حاول مجددًا.",
     data_integrity_failed:
       "لم تجتز هذه البيانات فحص السلامة، لذا لم يتم تحميلها.",
@@ -12402,7 +12951,7 @@ export const ar = {
     expr_expected_string: 'أدخل قيمة بين علامتي اقتباس، مثل "example.com".',
     expr_expected_number: "أدخل هنا رقمًا.",
     expr_invalid_number: "هذا الرقم غير صالح.",
-    expr_expected_is: "كان من المتوقع وجود كلمة \"is\" هنا.",
+    expr_expected_is: 'كان من المتوقع وجود كلمة "is" هنا.',
     expr_expected_bool_value: "أدخل هنا true أو false.",
     expr_expected_bool_value_got: 'أدخل هنا true أو false، وليس "{{value}}".',
     expr_expected_auth_value: "أدخل هنا pass أو fail أو none أو missing.",
@@ -12573,8 +13122,7 @@ export const ar = {
     regex_empty: "نمط تعبير نمطي مطلوب قبل الحفظ.",
     regex_too_complex:
       "نمط التعبير النمطي هذا معقد جدًا بحيث لا يمكن حفظه. استخدم تكرارات أو بدائل أقل ثم حاول مرة أخرى.",
-    regex_invalid_reason:
-      "نمط التعبير النمطي هذا غير صالح: {{reason}}",
+    regex_invalid_reason: "نمط التعبير النمطي هذا غير صالح: {{reason}}",
     regex_too_long: "هذا التعبير النمطي طويل جدًا. اختصره وحاول مجددًا.",
     last_condition_required: "أضف شرطًا واحدًا على الأقل قبل حفظ هذه القاعدة.",
     last_action_required: "أضف إجراءً واحدًا على الأقل قبل حفظ هذه القاعدة.",
@@ -12582,8 +13130,7 @@ export const ar = {
     unread: "غير مقروء",
     none: "بدون",
     no_labels: "لا توجد تصنيفات",
-    no_labels_create_hint:
-      "لا توجد تصنيفات بعد. أنشئ واحدًا من الشريط الجانبي.",
+    no_labels_create_hint: "لا توجد تصنيفات بعد. أنشئ واحدًا من الشريط الجانبي.",
     delete_rule_title: "حذف القاعدة؟",
     delete_rule_body: "لن يتم تصفية البريد الوارد بهذه القاعدة بعد الآن.",
     menu_enable: "تفعيل",
@@ -12639,7 +13186,8 @@ export const ar = {
     hint_conditions_required: "أضف شرطًا واحدًا على الأقل قبل حفظ هذه القاعدة.",
     hint_actions_required: "أضف إجراءً واحدًا على الأقل قبل حفظ هذه القاعدة.",
     hint_condition_incomplete: "أكمل كل الشروط قبل حفظ هذه القاعدة.",
-    hint_forward_required: "أدخل عنوان البريد الإلكتروني الذي تريد التحويل إليه.",
+    hint_forward_required:
+      "أدخل عنوان البريد الإلكتروني الذي تريد التحويل إليه.",
     hint_snooze_required: "اختر تاريخ التأجيل.",
     hint_categorize_required: "اختر فئة.",
     hint_move_to_required: "اختر مجلدًا للنقل إليه.",
@@ -12769,7 +13317,8 @@ export const ar = {
     preview: "معاينة",
     preview_attachment: "معاينة {{name}}",
     download_attachment: "تنزيل {{name}}",
-    text_preview_truncated: "تعرض هذه المعاينة أول 1 ميغابايت. نزّل الملف لعرضه كاملًا.",
+    text_preview_truncated:
+      "تعرض هذه المعاينة أول 1 ميغابايت. نزّل الملف لعرضه كاملًا.",
     media_unsupported: "لا يمكن لمتصفحك تشغيل هذا الملف. نزّله لفتحه.",
     expires_on: "تنتهي صلاحيته في {{date}}",
     powered_by_prefix: "أُرسِلت بأمان عبر",
@@ -12825,7 +13374,7 @@ export const ar = {
     rotate_conflict:
       "تغيّرت قائمة الأعضاء أثناء تجديد المفاتيح. حدّث Aster القائمة. حاول تجديد المفاتيح مرة أخرى.",
     revoke_rotation_pending:
-      "تمت إزالة الصلاحية، لكن تعذّر تجديد المفاتيح. لإنهاء العملية، انقر على تحديث الصلاحيات. يحتفظ العضو بالصلاحية حتى تفعل ذلك.",
+      "تمت إزالة الصلاحية، لكن تعذّر تجديد المفاتيح. لإنهاء العملية، انقر على تجديد المفاتيح. يحتفظ العضو بالصلاحية حتى تفعل ذلك.",
     created_grant_pending:
       "تم إنشاء الصندوق، لكن تعذّر على Aster إعداد صلاحيتك. لاستخدامه، افتح صف الصندوق وامنح نفسك الصلاحية.",
     load_failed_retry:
@@ -12875,6 +13424,8 @@ export const ar = {
     access_unverified_tag: "لم يتم التحقق",
     unknown_member_access:
       "لدى شخص ليس عضوًا نشطًا في خطتك العائلية وصول إلى صندوق البريد هذا، لذلك لم يتم تجديد مفاتيحه. تواصل مع دعم Aster.",
+    renew_confirm_message:
+      "ستحصل أنت والأشخاص المدرجون هنا على المفاتيح الجديدة لـ {{address}}. لاستبعاد شخص ما، ألغِ العملية وأزل صلاحيته أولًا.",
   },
   found_us: {
     banner_message: "كيف عرفت Aster Mail أول مرة؟ إنه سؤال واحد واختياري.",
@@ -12883,7 +13434,8 @@ export const ar = {
     remind_later: "ذكّرني الأسبوع القادم",
     dont_ask: "لا تسألني مرة أخرى",
     modal_title: "كيف عرفت Aster Mail أول مرة؟",
-    modal_subtitle: "اختر الإجابة الأقرب. معرفة ما أوصلك إلى هنا تساعد فريقًا صغيرًا على الوصول إلى مزيد من الأشخاص المهتمين بالخصوصية.",
+    modal_subtitle:
+      "اختر الإجابة الأقرب. معرفة ما أوصلك إلى هنا تساعد فريقًا صغيرًا على الوصول إلى مزيد من الأشخاص المهتمين بالخصوصية.",
     source_reddit: "Reddit",
     source_youtube: "فيديو أو صانع محتوى على YouTube",
     source_friend: "صديق أو أحد أفراد العائلة أو زميل عمل",
@@ -12904,7 +13456,8 @@ export const ar = {
     char_count: "{{used}} من {{max}}",
     pick_one_error: "اختر خيارًا لإرسال إجابتك، أو اختر تخطي.",
     other_required_error: "أخبرنا أين عرفت عنه، أو اختر خيارًا آخر.",
-    privacy_note: "تُحفظ إجابتك منفصلة، دون أي ربط بحسابك أو عنوانك، فلا يمكن إرجاعها إليك.",
+    privacy_note:
+      "تُحفظ إجابتك منفصلة، دون أي ربط بحسابك أو عنوانك، فلا يمكن إرجاعها إليك.",
     skip: "تخطي",
     send: "إرسال",
     thanks: "شكرًا لإخبارنا.",
@@ -12983,8 +13536,7 @@ export const ar = {
     panel_no_calendars:
       "ليس لديك أي تقويمات بعد. لإنشاء تقويم، افتح Aster Calendar.",
     panel_no_calendars_title: "لا توجد تقويمات بعد",
-    panel_no_calendars_hint:
-      "لعرض جدولك هنا، أنشئ تقويمًا في Aster Calendar.",
+    panel_no_calendars_hint: "لعرض جدولك هنا، أنشئ تقويمًا في Aster Calendar.",
     panel_unavailable: "Aster Calendar غير متاح الآن.",
     panel_refresh_failed: "تعذّر تحديث التقويم. أنت ترى الأحداث المحفوظة.",
     panel_up_next: "التالي",
@@ -13004,7 +13556,8 @@ export const ar = {
     birthday_title: "عيد ميلاد {{name}}",
     panel_save_failed: "تعذّر حفظ الحدث. حاول مرة أخرى.",
     panel_show_less: "عرض أقل",
-    panel_timeline_hint: "الجدول الزمني لليوم. لإضافة حدث، انقر على وقت أو اسحب عبره.",
+    panel_timeline_hint:
+      "الجدول الزمني لليوم. لإضافة حدث، انقر على وقت أو اسحب عبره.",
     invite_yes: "نعم",
     invite_maybe: "ربما",
     invite_no: "لا",
@@ -13105,7 +13658,8 @@ export const ar = {
     invite_your_response: "ردك",
     untitled_event: "(بلا عنوان)",
     invite_card_join: "الانضمام إلى الاجتماع",
-    invite_card_calendar_failed: "تم إرسال ردك، لكن تعذّر على Aster إضافة هذا الحدث إلى تقويمك.",
+    invite_card_calendar_failed:
+      "تم إرسال ردك، لكن تعذّر على Aster إضافة هذا الحدث إلى تقويمك.",
     invite_card_reply_send_failed: "تعذّر إرسال ردك. حاول مرة أخرى.",
     invite_card_reply_address_unavailable:
       "لم يرسل Aster ردك لأن العنوان الذي تلقى هذه الدعوة لا يمكنه إرسال البريد. للرد، أعد تفعيل هذا العنوان.",
@@ -13249,56 +13803,84 @@ export const ar = {
     step_up_confirm: "متابعة",
     step_up_use_passkey: "استخدم مفتاح المرور بدلاً من ذلك",
     sign_in_waiting_title: "وافق على تسجيل الدخول هذا",
-    sign_in_waiting_description: "افتح Aster Mail على جهاز مسجّل الدخول بالفعل ووافق على هذا الطلب.",
+    sign_in_waiting_description:
+      "افتح Aster Mail على جهاز مسجّل الدخول بالفعل ووافق على هذا الطلب.",
     sign_in_number_label: "رقمك",
     sign_in_match_number: "عندما يطلب جهازك الآخر، أدخل هذا الرقم للموافقة.",
     sign_in_starting: "جارٍ بدء الطلب…",
-    sign_in_completing: "تمت الموافقة على تسجيل دخولك، ويقوم Aster الآن بتسجيل دخولك…",
-    sign_in_paused: "حدثت محاولات كثيرة جدًا، لذلك تم إيقاف هذا الطلب مؤقتًا. سيستمر بعد قليل.",
+    sign_in_completing:
+      "تمت الموافقة على تسجيل دخولك، ويقوم Aster الآن بتسجيل دخولك…",
+    sign_in_paused:
+      "حدثت محاولات كثيرة جدًا، لذلك تم إيقاف هذا الطلب مؤقتًا. سيستمر بعد قليل.",
     sign_in_denied: "تم رفض تسجيل الدخول هذا على جهازك الآخر.",
     sign_in_expired: "سجّل الدخول مرة أخرى لإرسال طلب جديد إلى أجهزتك.",
-    sign_in_error: "تعذّر على Aster إكمال هذا الطلب. للمحاولة مرة أخرى، سجّل الدخول من جديد.",
+    sign_in_error:
+      "تعذّر على Aster إكمال هذا الطلب. للمحاولة مرة أخرى، سجّل الدخول من جديد.",
     sign_in_denied_title: "تم رفض تسجيل الدخول",
     sign_in_expired_title: "انتهت صلاحية الطلب",
     sign_in_error_title: "لم يكتمل تسجيل الدخول",
     sign_in_use_code: "استخدم رمز Guard بدلاً من ذلك",
     sign_in_code_label: "رمز Guard",
-    sign_in_code_hint: "على جهازك الآخر، افتح الإعدادات > Guard لرؤية رمز من 5 أحرف.",
+    sign_in_code_hint:
+      "على جهازك الآخر، افتح الإعدادات > Guard لرؤية رمز من 5 أحرف.",
     sign_in_code_submit: "متابعة",
-    sign_in_code_wrong: "لم يعمل هذا الرمز. تحقّق من جهازك الآخر وحاول مرة أخرى.",
+    sign_in_code_wrong:
+      "لم يعمل هذا الرمز. تحقّق من جهازك الآخر وحاول مرة أخرى.",
     sign_in_use_rescue: "استخدم رمز الإنقاذ",
     sign_in_rescue_label: "رمز الإنقاذ",
-    sign_in_rescue_hint: "أدخل رمز الإنقاذ كاملًا، بمجموعاته الخمس معًا. يُفتح حسابك بعد انتظار 72 ساعة، ويمكن لأجهزتك إيقاف ذلك.",
+    sign_in_rescue_hint:
+      "أدخل رمز الإنقاذ كاملًا، بمجموعاته الخمس معًا. يُفتح حسابك بعد انتظار 72 ساعة، ويمكن لأجهزتك إيقاف ذلك.",
     sign_in_rescue_submit: "بدء الإنقاذ",
     sign_in_rescue_invalid: "لم يعمل رمز الإنقاذ هذا. تحقّق منه وحاول مرة أخرى.",
-    sign_in_rescue_incomplete: "هذا جزء فقط من رمز الإنقاذ. إنه رمز واحد من 25 حرفًا، لذا أدخل المجموعات الخمس معًا.",
-    sign_in_rescue_not_allowed: "لا يمكن بدء الإنقاذ من عملية تسجيل الدخول هذه. ارجع وسجّل الدخول بكلمة المرور ثم حاول مرة أخرى.",
-    sign_in_rescue_paused: "محاولات كثيرة جدًا. انتظر 15 دقيقة ثم أدخل رمز الإنقاذ مرة أخرى.",
-    sign_in_rescue_in_progress: "هناك عملية إنقاذ جارية بالفعل لهذا الحساب. تحقّق من بريدك الإلكتروني لمعرفة موعد انتهائها.",
+    sign_in_rescue_incomplete:
+      "هذا جزء فقط من رمز الإنقاذ. إنه رمز واحد من 25 حرفًا، لذا أدخل المجموعات الخمس معًا.",
+    sign_in_rescue_not_allowed:
+      "لا يمكن بدء الإنقاذ من عملية تسجيل الدخول هذه. ارجع وسجّل الدخول بكلمة المرور ثم حاول مرة أخرى.",
+    sign_in_rescue_paused:
+      "محاولات كثيرة جدًا. انتظر 15 دقيقة ثم أدخل رمز الإنقاذ مرة أخرى.",
+    sign_in_rescue_in_progress:
+      "هناك عملية إنقاذ جارية بالفعل لهذا الحساب. تحقّق من بريدك الإلكتروني لمعرفة موعد انتهائها.",
     sign_in_rescue_failed: "تعذّر بدء الإنقاذ. تحقّق من اتصالك وحاول مرة أخرى.",
-    sign_in_rescue_only: "لا يمكن لأي من أجهزتك الموافقة على تسجيل الدخول هذا، لذا أدخل رمز الإنقاذ للعودة إلى حسابك.",
-    sign_in_code_or_rescue: "لا يمكن لأي من أجهزتك الموافقة على تسجيل الدخول هذا. أدخل رمزًا من Aster Guard على أحد أجهزتك، أو استخدم رمز الإنقاذ.",
+    sign_in_rescue_only:
+      "لا يمكن لأي من أجهزتك الموافقة على تسجيل الدخول هذا، لذا أدخل رمز الإنقاذ للعودة إلى حسابك.",
+    sign_in_code_or_rescue:
+      "لا يمكن لأي من أجهزتك الموافقة على تسجيل الدخول هذا. أدخل رمزًا من Aster Guard على أحد أجهزتك، أو استخدم رمز الإنقاذ.",
     sign_in_no_approver_title: "أكّد هويتك",
-    setup_on_phone: "لتشغيل Aster Guard، افتح تطبيق Aster Mail على هاتفك وانتقل إلى الإعدادات > Aster Guard. بعد ذلك يوافق هاتفك على عمليات تسجيل الدخول الجديدة.",
+    setup_on_phone:
+      "لتشغيل Aster Guard، افتح تطبيق Aster Mail على هاتفك وانتقل إلى الإعدادات > Aster Guard. بعد ذلك يوافق هاتفك على عمليات تسجيل الدخول الجديدة.",
     setup_on_phone_done: "OK",
-    error_setup_on_phone: "لتشغيل Aster Guard، افتح تطبيق Aster Mail على هاتفك وانتقل إلى الإعدادات > Aster Guard. لا يمكنك تشغيله من هنا.",
-    error_phone_device_required: "لتشغيل هذا الإعداد، أضف هاتفك أولاً إلى Aster Guard في تطبيق Aster Mail.",
-    error_no_approver: "لا يمكن لأي من أجهزة Aster Guard لديك الموافقة على هذا. سجّل الخروج، ثم سجّل الدخول مجددًا واستخدم رمز الإنقاذ.",
-    sign_in_no_method: "لا يمكن لأي جهاز الموافقة على تسجيل الدخول هذا، وليس لحسابك رمز إنقاذ. للعودة إلى حسابك، أعد تعيين كلمة المرور باستخدام مفتاح الاسترداد.",
-    sign_in_on_hold: "تم إيقاف تسجيل الدخول مؤقتًا في هذا الحساب لأن عدة طلبات بقيت دون رد. حاول مرة أخرى بعد ساعة تقريبًا.",
-    sign_in_rescue_started: "بدأ الإنقاذ. يمكنك تسجيل الدخول بعد {{date}}. حتى ذلك الحين، يمكن لأي من أجهزتك المسجّلة الدخول إيقافه.",
+    error_setup_on_phone:
+      "لتشغيل Aster Guard، افتح تطبيق Aster Mail على هاتفك وانتقل إلى الإعدادات > Aster Guard. لا يمكنك تشغيله من هنا.",
+    error_phone_device_required:
+      "لتشغيل هذا الإعداد، أضف هاتفك أولاً إلى Aster Guard في تطبيق Aster Mail.",
+    error_no_approver:
+      "لا يمكن لأي من أجهزة Aster Guard لديك الموافقة على هذا. سجّل الخروج، ثم سجّل الدخول مجددًا واستخدم رمز الإنقاذ.",
+    sign_in_no_method:
+      "لا يمكن لأي جهاز الموافقة على تسجيل الدخول هذا، وليس لحسابك رمز إنقاذ. للعودة إلى حسابك، أعد تعيين كلمة المرور باستخدام مفتاح الاسترداد.",
+    sign_in_on_hold:
+      "تم إيقاف تسجيل الدخول مؤقتًا في هذا الحساب لأن عدة طلبات بقيت دون رد. حاول مرة أخرى بعد ساعة تقريبًا.",
+    sign_in_rescue_started:
+      "بدأ الإنقاذ. يمكنك تسجيل الدخول بعد {{date}}. حتى ذلك الحين، يمكن لأي من أجهزتك المسجّلة الدخول إيقافه.",
     sign_in_back: "العودة إلى تسجيل الدخول",
-    link_device_needs_approver: "Guard مفعّل لهذا الحساب، لذا يجب أن يوافق جهاز مزوّد بـ Guard على الأجهزة الجديدة. افتح Aster على جهاز أعددته باستخدام Guard وحاول مرة أخرى.",
-    link_device_keys_changed: "تغيّرت مفاتيح الجهاز أثناء الربط. ابدأ من جديد برمز جديد.",
-    link_device_replace_old: "هذا الجهاز مرتبط بحسابك بالفعل بمفاتيح أقدم. لربطه مرة أخرى، ألغِ الربط القديم أولًا.",
+    link_device_needs_approver:
+      "Guard مفعّل لهذا الحساب، لذا يجب أن يوافق جهاز مزوّد بـ Guard على الأجهزة الجديدة. افتح Aster على جهاز أعددته باستخدام Guard وحاول مرة أخرى.",
+    link_device_keys_changed:
+      "تغيّرت مفاتيح الجهاز أثناء الربط. ابدأ من جديد برمز جديد.",
+    link_device_replace_old:
+      "هذا الجهاز مرتبط بحسابك بالفعل بمفاتيح أقدم. لربطه مرة أخرى، ألغِ الربط القديم أولًا.",
     link_device_replace_button: "إلغاء الربط القديم والمتابعة",
-    link_device_replace_failed: "تعذّر إلغاء الربط القديم. ألغِه من الإعدادات > الأمان > الأجهزة الموثوقة، ثم حاول مرة أخرى.",
-    link_device_replace_held: "يُعلّق Aster Guard إزالة الربط القديم لحماية حسابك. بعد انتهاء التعليق، اربط هذا الجهاز مرة أخرى.",
-    link_device_not_allowed: "هذا الجهاز مرتبط بحسابك بالفعل بمفاتيح أقدم. ألغِه من الإعدادات > الأمان > الأجهزة الموثوقة، ثم اربطه مرة أخرى.",
-    mail_app_activates_at: "وافق حسابك على هذا الجهاز. سيتم تفعيله في {{date}} وسيسجّل الدخول حينها. أبقِ Aster مفتوحًا.",
+    link_device_replace_failed:
+      "تعذّر إلغاء الربط القديم. ألغِه من الإعدادات > الأمان > الأجهزة الموثوقة، ثم حاول مرة أخرى.",
+    link_device_replace_held:
+      "يُعلّق Aster Guard إزالة الربط القديم لحماية حسابك. بعد انتهاء التعليق، اربط هذا الجهاز مرة أخرى.",
+    link_device_not_allowed:
+      "هذا الجهاز مرتبط بحسابك بالفعل بمفاتيح أقدم. ألغِه من الإعدادات > الأمان > الأجهزة الموثوقة، ثم اربطه مرة أخرى.",
+    mail_app_activates_at:
+      "وافق حسابك على هذا الجهاز. سيتم تفعيله في {{date}} وسيسجّل الدخول حينها. أبقِ Aster مفتوحًا.",
     mail_app_activation_title: "في انتظار تفعيل هذا الجهاز",
     approve_title: "هل أنت من يسجّل الدخول؟",
-    approve_description: "يحاول جهاز جديد تسجيل الدخول إلى حسابك. وافق عليه فقط إذا كنت أنت من بدأ تسجيل الدخول هذا.",
+    approve_description:
+      "يحاول جهاز جديد تسجيل الدخول إلى حسابك. وافق عليه فقط إذا كنت أنت من بدأ تسجيل الدخول هذا.",
     approve_device_label: "الجهاز",
     approve_location_label: "الموقع",
     approve_time_label: "الوقت",
@@ -13308,84 +13890,115 @@ export const ar = {
     approve_number_label: "أدخل الرقم الظاهر على الجهاز الجديد",
     approve_confirm: "موافقة",
     approve_deny: "رفض",
-    approve_wrong_number: "هذا الرقم غير مطابق. تحقّق من الجهاز الجديد وحاول مرة أخرى.",
-    approve_request_ended: "انتهى طلب تسجيل الدخول هذا. لتسجيل الدخول، ابدأ من جديد على الجهاز الجديد.",
-    approve_number_rejected: "هذا الرقم غير مطابق، لذلك رفض Guard تسجيل الدخول هذا. لتسجيل الدخول، ابدأ من جديد على الجهاز الجديد.",
+    approve_wrong_number:
+      "هذا الرقم غير مطابق. تحقّق من الجهاز الجديد وحاول مرة أخرى.",
+    approve_request_ended:
+      "انتهى طلب تسجيل الدخول هذا. لتسجيل الدخول، ابدأ من جديد على الجهاز الجديد.",
+    approve_number_rejected:
+      "هذا الرقم غير مطابق، لذلك رفض Guard تسجيل الدخول هذا. لتسجيل الدخول، ابدأ من جديد على الجهاز الجديد.",
     approve_unlock_first: "للموافقة، افتح قفل Aster على هذا الجهاز أولاً.",
-    approve_keys_changed: "تغيّرت مفاتيح الجهاز الجديد، لذا لا يمكن لـ Aster الموافقة عليه. ابدأ تسجيل دخول جديدًا على ذلك الجهاز.",
+    approve_keys_changed:
+      "تغيّرت مفاتيح الجهاز الجديد، لذا لا يمكن لـ Aster الموافقة عليه. ابدأ تسجيل دخول جديدًا على ذلك الجهاز.",
     approve_error: "تعذّر على Aster إرسال ردّك. حاول مرة أخرى.",
     approve_approved: "تمت الموافقة على الجهاز الجديد",
     approve_denied: "تم رفض تسجيل الدخول",
-    push_sign_in: "يريد جهاز جديد تسجيل الدخول إلى حسابك. افتح Aster Mail لمراجعته.",
-    push_activity: "يوجد نشاط جديد في Aster Guard على حسابك. افتح Aster Mail لمراجعته.",
+    push_sign_in:
+      "يريد جهاز جديد تسجيل الدخول إلى حسابك. افتح Aster Mail لمراجعته.",
+    push_activity:
+      "يوجد نشاط جديد في Aster Guard على حسابك. افتح Aster Mail لمراجعته.",
     push_ended: "انتهى طلب تسجيل دخول إلى حسابك.",
     switch_account_title: "طلب تسجيل دخول لحساب آخر",
-    switch_account_message: "يوجد طلب تسجيل دخول في انتظار {{email}}. بدّل إلى ذلك الحساب لمراجعته.",
+    switch_account_message:
+      "يوجد طلب تسجيل دخول في انتظار {{email}}. بدّل إلى ذلك الحساب لمراجعته.",
     switch_account_confirm: "تبديل الحساب",
-    link_device_step_up_failed: "تعذر على Aster Guard تأكيد هويتك لهذه الموافقة. حاول مرة أخرى.",
+    link_device_step_up_failed:
+      "تعذر على Aster Guard تأكيد هويتك لهذه الموافقة. حاول مرة أخرى.",
     code_title: "رمز Guard",
-    code_description: "إذا طلب جهاز جديد رمز Guard، فاكتب هذا الرمز على ذلك الجهاز. يتغيّر كل 30 ثانية.",
+    code_description:
+      "إذا طلب جهاز جديد رمز Guard، فاكتب هذا الرمز على ذلك الجهاز. يتغيّر كل 30 ثانية.",
     code_copy: "نسخ",
     code_copied: "تم نسخ رمز Guard",
-    code_unavailable: "لا يحتوي هذا الجهاز على رمز Guard. لعرض رمز هنا، وافق على هذا الجهاز من جهاز يحتوي على Aster Guard بالفعل.",
+    code_unavailable:
+      "لا يحتوي هذا الجهاز على رمز Guard. لعرض رمز هنا، وافق على هذا الجهاز من جهاز يحتوي على Aster Guard بالفعل.",
     code_seconds_left: "يتغيّر خلال {{seconds}} ث",
     setup_step_counter: "الخطوة {{step}} من 3",
     setup_choose_title: "اختر وسائل الحماية",
-    setup_choose_description: "يتحقّق Aster Guard مع جهاز تثق به قبل أن تسري التغييرات المهمة على الحساب. يمكنك تغيير هذه الإعدادات لاحقًا.",
+    setup_choose_description:
+      "يتحقّق Aster Guard مع جهاز تثق به قبل أن تسري التغييرات المهمة على الحساب. يمكنك تغيير هذه الإعدادات لاحقًا.",
     setup_new_device_approval: "الموافقة على الأجهزة الجديدة",
-    setup_new_device_approval_description: "لا يمكن لجهاز جديد تسجيل الدخول إلا بعد أن توافق عليه من جهاز تستخدمه بالفعل.",
+    setup_new_device_approval_description:
+      "لا يمكن لجهاز جديد تسجيل الدخول إلا بعد أن توافق عليه من جهاز تستخدمه بالفعل.",
     setup_approve_mail_apps: "الموافقة على تطبيقات البريد",
-    setup_approve_mail_apps_description: "لا تعمل اتصالات Bridge الجديدة ورموز SMTP المميزة إلا بعد موافقتك عليها.",
+    setup_approve_mail_apps_description:
+      "لا تعمل اتصالات Bridge الجديدة ورموز SMTP المميزة إلا بعد موافقتك عليها.",
     setup_hold_changes: "تعليق التغييرات الحساسة",
-    setup_hold_changes_description: "تنتظر التغييرات الحساسة قبل تطبيقها، ليكون لديك وقت لإلغاء أي تغيير لم تُجرِه.",
+    setup_hold_changes_description:
+      "تنتظر التغييرات الحساسة قبل تطبيقها، ليكون لديك وقت لإلغاء أي تغيير لم تُجرِه.",
     setup_scope_forwarding: "إعادة التوجيه وقواعد البريد",
     setup_scope_recovery_password: "خيارات الاسترداد وكلمة المرور",
     setup_scope_security_export: "إعدادات الأمان وعمليات تصدير البيانات",
     setup_recovery_wait: "إضافة فترة انتظار لاسترداد الحساب",
-    setup_recovery_wait_description: "ينتظر استرداد الحساب 72 ساعة، ويمكن لأجهزتك المعتمدة إيقافه.",
+    setup_recovery_wait_description:
+      "ينتظر استرداد الحساب 72 ساعة، ويمكن لأجهزتك المعتمدة إيقافه.",
     setup_rescue_title: "احفظ رمز الإنقاذ",
-    setup_rescue_description: "إذا فقدت جميع أجهزتك المعتمدة، يمكنك استخدام هذا الرمز لإيقاف Aster Guard بعد انتظار 72 ساعة. احفظه في مكان آمن، لأن Aster لا يمكنه عرضه مرة أخرى.",
+    setup_rescue_description:
+      "إذا فقدت جميع أجهزتك المعتمدة، يمكنك استخدام هذا الرمز لإيقاف Aster Guard بعد انتظار 72 ساعة. احفظه في مكان آمن، لأن Aster لا يمكنه عرضه مرة أخرى.",
     setup_rescue_copied: "تم نسخ رمز الإنقاذ",
     setup_rescue_file_heading: "رمز إنقاذ Aster Guard",
-    setup_rescue_one_code: "هذا رمز واحد، وليس خمسة رموز منفصلة. عند استخدامه، أدخل الأحرف الـ 25 كلها.",
+    setup_rescue_one_code:
+      "هذا رمز واحد، وليس خمسة رموز منفصلة. عند استخدامه، أدخل الأحرف الـ 25 كلها.",
     setup_rescue_saved: "حفظت رمز الإنقاذ في مكان آمن",
-    setup_rescue_confirm_label: "للتأكيد على أنك حفظته، أدخل آخر 5 أحرف من رمز الإنقاذ",
+    setup_rescue_confirm_label:
+      "للتأكيد على أنك حفظته، أدخل آخر 5 أحرف من رمز الإنقاذ",
     setup_confirm_title: "تفعيل Aster Guard",
-    setup_confirm_description: "للإنهاء، أكّد هويتك. يصبح هذا الجهاز أول جهاز معتمد لديك.",
+    setup_confirm_description:
+      "للإنهاء، أكّد هويتك. يصبح هذا الجهاز أول جهاز معتمد لديك.",
     setup_confirm_button: "تفعيل",
     setup_already_on: "Aster Guard مفعّل بالفعل لهذا الحساب.",
     setup_error: "تعذّر تفعيل Aster Guard. حاول مرة أخرى.",
     setup_wrong_credentials: "كلمة المرور أو الرمز غير صحيح. حاول مرة أخرى.",
-    setup_code_used: "تم استخدام هذا الرمز بالفعل. انتظر رمزًا جديدًا، ثم حاول مرة أخرى.",
+    setup_code_used:
+      "تم استخدام هذا الرمز بالفعل. انتظر رمزًا جديدًا، ثم حاول مرة أخرى.",
     setup_locked: "محاولات كثيرة جدًا. انتظر بضع دقائق، ثم حاول مرة أخرى.",
     setup_done_title: "Aster Guard مفعّل",
-    setup_done_description: "عند تسجيل الدخول على جهاز جديد، وافق عليه هنا أو أدخل رمز Guard أدناه.",
+    setup_done_description:
+      "عند تسجيل الدخول على جهاز جديد، وافق عليه هنا أو أدخل رمز Guard أدناه.",
     section_title: "Aster Guard",
-    section_description: "وافق على الأجهزة الجديدة وعلّق التغييرات الحساسة من جهاز تثق به.",
+    section_description:
+      "وافق على الأجهزة الجديدة وعلّق التغييرات الحساسة من جهاز تثق به.",
     section_set_up: "إعداد",
     section_off: "متوقف",
     section_on: "مفعّل",
     switches_error: "تعذّر على Aster تغيير إعدادات Guard. حاول مرة أخرى.",
     switches_joined: "يمكن لهذا المتصفح الآن الموافقة على عمليات تسجيل الدخول.",
-    switches_paused_until: "تم إيقاف طلبات الموافقة مؤقتًا حتى {{time}} بسبب تكرار رفض الطلبات.",
-    switches_recovery_wait_pending: "تبدأ فترة انتظار الاسترداد في حماية استرداد الحساب بعد انتهاء فترة الانتظار.",
-    switches_no_rescue_code: "لا يوجد رمز إنقاذ لحسابك. بدونه، لا يمكنك العودة إلى حسابك إذا فقدت جميع أجهزة الموافقة.",
-    switches_single_approver: "يمكن لجهاز واحد فقط الموافقة على عمليات تسجيل الدخول. إذا فقدته، فستحتاج إلى رمز الإنقاذ للعودة إلى حسابك. للحفاظ على الوصول إلى حسابك، أضف جهاز موافقة ثانيًا واحفظ رمز الإنقاذ في مكان آمن.",
+    switches_paused_until:
+      "تم إيقاف طلبات الموافقة مؤقتًا حتى {{time}} بسبب تكرار رفض الطلبات.",
+    switches_recovery_wait_pending:
+      "تبدأ فترة انتظار الاسترداد في حماية استرداد الحساب بعد انتهاء فترة الانتظار.",
+    switches_no_rescue_code:
+      "لا يوجد رمز إنقاذ لحسابك. بدونه، لا يمكنك العودة إلى حسابك إذا فقدت جميع أجهزة الموافقة.",
+    switches_single_approver:
+      "يمكن لجهاز واحد فقط الموافقة على عمليات تسجيل الدخول. إذا فقدته، فستحتاج إلى رمز الإنقاذ للعودة إلى حسابك. للحفاظ على الوصول إلى حسابك، أضف جهاز موافقة ثانيًا واحفظ رمز الإنقاذ في مكان آمن.",
     rescue_row_title: "رمز الإنقاذ",
-    rescue_row_body: "أنشئ رمزًا جديدًا إذا فقدت رمزك أو كنت تعتقد أن شخصًا آخر قد رآه.",
+    rescue_row_body:
+      "أنشئ رمزًا جديدًا إذا فقدت رمزك أو كنت تعتقد أن شخصًا آخر قد رآه.",
     rescue_rotate_button: "إنشاء رمز جديد",
     rescue_rotate_title: "إنشاء رمز إنقاذ جديد",
-    rescue_rotate_description: "عندما يصبح رمزك الجديد ساريًا، يتوقف رمزك القديم عن العمل. احفظ الرمز الجديد في مكان آمن، لأن Aster لا يمكنه عرضه مرة أخرى.",
+    rescue_rotate_description:
+      "عندما يصبح رمزك الجديد ساريًا، يتوقف رمزك القديم عن العمل. احفظ الرمز الجديد في مكان آمن، لأن Aster لا يمكنه عرضه مرة أخرى.",
     rescue_rotate_confirm: "استخدام هذا الرمز",
     rescue_rotate_applied: "رمز الإنقاذ الجديد نشط الآن.",
     rescue_rotate_held: "يصبح رمز الإنقاذ الجديد ساريًا في {{time}}.",
     rescue_rotate_error: "تعذر إنشاء رمز إنقاذ جديد. حاول مرة أخرى.",
-    switches_not_an_approver: "لا يمكن لهذا المتصفح الموافقة على عمليات تسجيل الدخول أو تغيير Guard. أضِفه كجهاز موافقة لإجراء التغييرات هنا.",
+    switches_not_an_approver:
+      "لا يمكن لهذا المتصفح الموافقة على عمليات تسجيل الدخول أو تغيير Guard. أضِفه كجهاز موافقة لإجراء التغييرات هنا.",
     switches_locked_reason: "يمكن لجهاز معتمد فقط تغيير هذا.",
     section_info_title: "حول Aster Guard",
-    section_info_description: "يطلب Aster Guard من جهاز تثق به الموافقة على كل تسجيل دخول جديد، ويؤجل التغييرات الحساسة حتى تتمكن من إيقافها. لا يمكن تغيير هذه الإعدادات إلا من جهاز يوافق على تسجيلات الدخول. إذا كانت المفاتيح باهتة، فهذا المتصفح ليس جهاز موافقة بعد، لذا أضفه من جهاز تثق به.",
+    section_info_description:
+      "يطلب Aster Guard من جهاز تثق به الموافقة على كل تسجيل دخول جديد، ويؤجل التغييرات الحساسة حتى تتمكن من إيقافها. لا يمكن تغيير هذه الإعدادات إلا من جهاز يوافق على تسجيلات الدخول. إذا كانت المفاتيح باهتة، فهذا المتصفح ليس جهاز موافقة بعد، لذا أضفه من جهاز تثق به.",
     switches_add_this_browser: "إضافة هذا المتصفح",
-    switches_join_waiting: "على جهاز يوافق بالفعل على عمليات تسجيل الدخول، أدخل هذا الرقم:",
+    switches_join_waiting:
+      "على جهاز يوافق بالفعل على عمليات تسجيل الدخول، أدخل هذا الرقم:",
     switches_join_failed: "لم تتم إضافة هذا المتصفح. حاول مرة أخرى.",
     switches_turning_off_at: "سيتوقف في {{time}}",
     devices_title: "أجهزة الموافقة",
@@ -13393,7 +14006,8 @@ export const ar = {
     devices_added_at: "أُضيف في {{time}}",
     devices_remove: "إزالة",
     devices_remove_title: "إزالة هذا الجهاز؟",
-    devices_remove_this_device: "سيتوقف هذا الجهاز عن الموافقة على عمليات تسجيل الدخول ولن يتمكن بعد ذلك من تغيير إعدادات Guard.",
+    devices_remove_this_device:
+      "سيتوقف هذا الجهاز عن الموافقة على عمليات تسجيل الدخول ولن يتمكن بعد ذلك من تغيير إعدادات Guard.",
     devices_remove_held: "ستتم إزالة هذا الجهاز في {{time}}.",
     devices_remove_error: "تعذّر على Aster إزالة الجهاز. حاول مرة أخرى.",
     devices_removed: "تمت إزالة الجهاز",
@@ -13403,10 +14017,12 @@ export const ar = {
     held_cancelled: "تم إلغاء التغيير.",
     held_skipped: "تم تطبيق التغيير.",
     held_error: "تعذّر على Aster تحديث هذا التغيير. حاول مرة أخرى.",
-    held_already_ended: "انتهى هذا التغيير بالفعل، لذلك لم يكن هناك ما يمكن إلغاؤه.",
+    held_already_ended:
+      "انتهى هذا التغيير بالفعل، لذلك لم يكن هناك ما يمكن إلغاؤه.",
     held_stale: "تعذّر على Aster تطبيق هذا التغيير لأن حسابك تغيّر بعد طلبه.",
     held_toast: "معلّق حتى {{time}}",
-    held_toast_confirm: "أكّد هذا التغيير من هذا الجهاز لتطبيقه الآن. وإلا فسيُطبَّق في {{time}}.",
+    held_toast_confirm:
+      "أكّد هذا التغيير من هذا الجهاز لتطبيقه الآن. وإلا فسيُطبَّق في {{time}}.",
     held_view: "عرض",
     held_kind_forwarding_change: "تغيير إعادة التوجيه",
     held_kind_mail_rule_change: "تغيير قاعدة البريد",
@@ -13425,39 +14041,50 @@ export const ar = {
     held_kind_unknown: "تغيير في الحساب",
     not_me: "لم أكن أنا",
     panic_title: "تأمين حسابك",
-    panic_description: "يسجّل Guard الخروج من كل جلسة وجهاز لم تتم الموافقة عليه قبل هذا الجهاز، ويزيل أجهزة الموافقة الأحدث، ويلغي التغييرات المعلّقة، ويوقف طلبات تسجيل الدخول مؤقتًا لمدة ساعة.",
+    panic_description:
+      "يسجّل Guard الخروج من كل جلسة وجهاز لم تتم الموافقة عليه قبل هذا الجهاز، ويزيل أجهزة الموافقة الأحدث، ويلغي التغييرات المعلّقة، ويوقف طلبات تسجيل الدخول مؤقتًا لمدة ساعة.",
     panic_confirm: "تأمين الحساب",
     panic_done_title: "تم تأمين حسابك",
     panic_done_info_title: "ما الذي حدث",
-    panic_done_info_description: "أخبرت Aster Guard أن شخصًا آخر قد يستخدم حسابك. لإبعاده، سجّل Guard الخروج من كل جلسة لم تتم الموافقة عليها قبل هذا الجهاز، وأزال أجهزة الموافقة المضافة بعده، وألغى كل تغيير مؤجل. يبقى بريدك وجهات اتصالك وإعداداتك كما هي. غيّر كلمة المرور بعد ذلك، لأن من دخل قد يعرفها.",
+    panic_done_info_description:
+      "أخبرت Aster Guard أن شخصًا آخر قد يستخدم حسابك. لإبعاده، سجّل Guard الخروج من كل جلسة لم تتم الموافقة عليها قبل هذا الجهاز، وأزال أجهزة الموافقة المضافة بعده، وألغى كل تغيير مؤجل. يبقى بريدك وجهات اتصالك وإعداداتك كما هي. غيّر كلمة المرور بعد ذلك، لأن من دخل قد يعرفها.",
     panic_done_description: "أمّن Guard حسابك، وهذه هي التغييرات التي أجراها.",
     panic_signed_out_sessions: "الجلسات التي تم تسجيل الخروج منها: {{count}}",
     panic_removed_devices: "الأجهزة التي تمت إزالتها: {{count}}",
     panic_cancelled_changes: "التغييرات الملغاة: {{count}}",
     panic_change_password: "تغيير كلمة المرور",
-    panic_password_later: "لتغيير كلمة المرور، استخدم جهازًا كان جهاز موافقة لمدة 7 أيام على الأقل.",
+    panic_password_later:
+      "لتغيير كلمة المرور، استخدم جهازًا كان جهاز موافقة لمدة 7 أيام على الأقل.",
     panic_error: "تعذّر على Aster تأمين حسابك. حاول مرة أخرى.",
-    panic_needs_approver: "لاستخدام هذا، افتح Aster Mail على أحد أجهزة الموافقة لديك.",
+    panic_needs_approver:
+      "لاستخدام هذا، افتح Aster Mail على أحد أجهزة الموافقة لديك.",
     recovery_held_title: "الاسترداد معلّق",
-    recovery_held_body: "يعلّق Guard استرداد الحساب لمدة 72 ساعة. تسري كلمة المرور الجديدة في {{time}} ما لم يوقفها جهاز موافقة.",
+    recovery_held_body:
+      "يعلّق Guard استرداد الحساب لمدة 72 ساعة. تسري كلمة المرور الجديدة في {{time}} ما لم يوقفها جهاز موافقة.",
     rescue_waiting_title: "الإنقاذ قيد التنفيذ",
     rescue_applied_title: "اكتمل الإنقاذ",
-    rescue_applied_body: "Aster Guard متوقف. سجّل الدخول بكلمة المرور، ثم أعِد إعداد Guard لحماية حسابك.",
+    rescue_applied_body:
+      "Aster Guard متوقف. سجّل الدخول بكلمة المرور، ثم أعِد إعداد Guard لحماية حسابك.",
     rescue_sign_in: "تسجيل الدخول",
     rescue_stopped_title: "تم إيقاف الإنقاذ",
-    rescue_stopped_body: "أوقف جهاز مسجّل الدخول إلى حسابك عملية الإنقاذ هذه، لذلك يبقى Aster Guard مفعّلًا.",
+    rescue_stopped_body:
+      "أوقف جهاز مسجّل الدخول إلى حسابك عملية الإنقاذ هذه، لذلك يبقى Aster Guard مفعّلًا.",
     veto_title: "إيقاف عملية إنقاذ",
     veto_working: "جارٍ إيقاف الإنقاذ…",
     veto_done_title: "تم إيقاف الإنقاذ",
-    veto_done_body: "تم إيقاف الإنقاذ ويبقى Aster Guard مفعّلاً. للحفاظ على أمان حسابك، غيّر كلمة المرور.",
+    veto_done_body:
+      "تم إيقاف الإنقاذ ويبقى Aster Guard مفعّلاً. للحفاظ على أمان حسابك، غيّر كلمة المرور.",
     veto_invalid: "انتهت صلاحية هذا الرابط أو تم استخدامه بالفعل.",
-    veto_error: "تعذّر إيقاف الإنقاذ. حاول مرة أخرى، أو سجّل الدخول على جهاز معتمد لإيقافه.",
+    veto_error:
+      "تعذّر إيقاف الإنقاذ. حاول مرة أخرى، أو سجّل الدخول على جهاز معتمد لإيقافه.",
     veto_sign_in: "الانتقال إلى تسجيل الدخول",
-    veto_prompt: "إذا لم تطلب إيقاف Aster Guard أو استرداد حسابك، فأوقف الطلب الآن. سيبقى Aster Guard مفعلاً.",
+    veto_prompt:
+      "إذا لم تطلب إيقاف Aster Guard أو استرداد حسابك، فأوقف الطلب الآن. سيبقى Aster Guard مفعلاً.",
     veto_confirm: "إيقاف الطلب",
     rescue_banner: "بدأ شخص ما عملية إنقاذ توقف Aster Guard.",
     rescue_banner_stop: "إيقاف الإنقاذ",
-    rescue_banner_stopped: "أوقفت عملية الإنقاذ، ويبقى Aster Guard مفعّلًا. إذا لم تبدأها أنت، فغيّر كلمة المرور فورًا.",
+    rescue_banner_stopped:
+      "أوقفت عملية الإنقاذ، ويبقى Aster Guard مفعّلًا. إذا لم تبدأها أنت، فغيّر كلمة المرور فورًا.",
     rescue_banner_error: "تعذّر إيقاف الإنقاذ. حاول مرة أخرى.",
     criterion_guard: "الموافقة على الأجهزة الجديدة باستخدام Aster Guard",
     criterion_guard_turning_off: "جارٍ الإيقاف",
@@ -13465,10 +14092,12 @@ export const ar = {
     approve_expires_in: "تنتهي خلال {{time}}",
     approve_expired_chip: "منتهي",
     approve_approved_body: "يمكن للجهاز الجديد الآن إكمال تسجيل الدخول.",
-    approve_denied_body: "لا يمكن للجهاز الجديد تسجيل الدخول. إذا لم تكن أنت من حاول تسجيل الدخول، فغيّر كلمة المرور للحفاظ على أمان حسابك.",
+    approve_denied_body:
+      "لا يمكن للجهاز الجديد تسجيل الدخول. إذا لم تكن أنت من حاول تسجيل الدخول، فغيّر كلمة المرور للحفاظ على أمان حسابك.",
     approve_unknown_location: "موقع غير معروف",
     held_empty_title: "لا توجد تغييرات معلّقة",
-    held_empty_body: "عندما يعلّق Guard تغييرًا حساسًا، يظهر هنا لتتمكن من إلغائه.",
+    held_empty_body:
+      "عندما يعلّق Guard تغييرًا حساسًا، يظهر هنا لتتمكن من إلغائه.",
     held_count: "معلّقة: {{count}}",
     held_status_chip: "معلّق",
     held_urgent_chip: "يتطلب انتباهك",
@@ -13480,27 +14109,36 @@ export const ar = {
     panic_will_remove_devices: "يزيل أجهزة الموافقة المضافة بعد هذا الجهاز",
     panic_will_cancel_changes: "يلغي كل تغيير مؤجل",
     section_protections_count: "{{on}} من {{total}} حمايات مفعّلة",
-    section_on_description: "تحمي أجهزتك المعتمدة عمليات تسجيل الدخول والتغييرات الحساسة.",
+    section_on_description:
+      "تحمي أجهزتك المعتمدة عمليات تسجيل الدخول والتغييرات الحساسة.",
     intro_title: "Aster Guard",
-    intro_lead: "مع Aster Guard، توافق أجهزتك أنت على كل تسجيل دخول جديد، وتنتظر التغييرات الحساسة حتى تتمكن من إيقافها.",
+    intro_lead:
+      "مع Aster Guard، توافق أجهزتك أنت على كل تسجيل دخول جديد، وتنتظر التغييرات الحساسة حتى تتمكن من إيقافها.",
     intro_approve_title: "الموافقة على عمليات تسجيل الدخول الجديدة",
     intro_approve_body: "اكتب الرقم الظاهر على الجهاز الجديد في هاتف تثق به.",
     intro_hold_title: "تعليق التغييرات الخطرة",
-    intro_hold_body: "تنتظر تغييرات كلمة المرور والاسترداد وإعادة التوجيه حتى تؤكدها من جهاز تثق به، لتتمكن من إيقافها.",
+    intro_hold_body:
+      "تنتظر تغييرات كلمة المرور والاسترداد وإعادة التوجيه حتى تؤكدها من جهاز تثق به، لتتمكن من إيقافها.",
     intro_rescue_title: "احتفظ برمز إنقاذ",
-    intro_rescue_body: "إذا فقدت كل أجهزتك، فإن رمز الإنقاذ يعيدك إلى حسابك، ولا يستطيع أي شخص في Aster إيقاف Guard نيابةً عنك.",
+    intro_rescue_body:
+      "إذا فقدت كل أجهزتك، فإن رمز الإنقاذ يعيدك إلى حسابك، ولا يستطيع أي شخص في Aster إيقاف Guard نيابةً عنك.",
     intro_note: "Aster Guard مجاني في كل الخطط، ويستغرق إعداده دقيقة تقريبًا.",
     intro_start: "إعداد Aster Guard",
     intro_not_now: "ليس الآن",
     section_header_on: "Aster Guard مفعّل",
     section_header_off: "Aster Guard متوقف",
-    section_header_on_description: "تحتاج عمليات تسجيل الدخول الجديدة إلى موافقة أحد أجهزتك.",
+    section_header_on_description:
+      "تحتاج عمليات تسجيل الدخول الجديدة إلى موافقة أحد أجهزتك.",
     section_more_devices: "+{{count}}",
     section_protections_title: "وسائل الحماية",
-    section_off_description: "Aster Guard متوقف. اضبطه لتعتمد الأجهزة الجديدة من جهاز تثق به.",
-    setup_scope_forwarding_description: "تنتظر عناوين إعادة التوجيه الجديدة وتغييرات قواعد البريد قبل تطبيقها.",
-    setup_scope_recovery_password_description: "تنتظر تغييرات كلمة المرور وعناوين البريد أو أرقام الهاتف الجديدة للاسترداد قبل تطبيقها.",
-    setup_scope_security_export_description: "ينتظر إيقاف المصادقة الثنائية وتصدير بياناتك أو مفاتيحك قبل التطبيق.",
+    section_off_description:
+      "Aster Guard متوقف. اضبطه لتعتمد الأجهزة الجديدة من جهاز تثق به.",
+    setup_scope_forwarding_description:
+      "تنتظر عناوين إعادة التوجيه الجديدة وتغييرات قواعد البريد قبل تطبيقها.",
+    setup_scope_recovery_password_description:
+      "تنتظر تغييرات كلمة المرور وعناوين البريد أو أرقام الهاتف الجديدة للاسترداد قبل تطبيقها.",
+    setup_scope_security_export_description:
+      "ينتظر إيقاف المصادقة الثنائية وتصدير بياناتك أو مفاتيحك قبل التطبيق.",
     panic_sessions_label: "جلسات سُجّل الخروج منها",
     panic_sessions_label_one: "جلسة سُجّل الخروج منها",
     panic_sessions_label_other: "جلسات سُجّل الخروج منها",
@@ -13510,299 +14148,477 @@ export const ar = {
     panic_changes_label: "تغييرات أُلغيت",
     panic_changes_label_one: "تغيير أُلغي",
     panic_changes_label_other: "تغييرات أُلغيت",
-    error_paused: "أوقف Aster Guard هذا الطلب مؤقتًا بعد محاولات كثيرة جدًا. يمكنك المحاولة مرة أخرى في {{time}}.",
-    error_paused_soon: "أوقف Aster Guard هذا الطلب مؤقتًا بعد محاولات كثيرة جدًا. حاول مرة أخرى بعد لحظات.",
-    error_too_many: "لدى هذا الحساب طلبات تسجيل دخول كثيرة جدًا الآن. يمكنك المحاولة مرة أخرى في {{time}}.",
-    error_too_many_soon: "لدى هذا الحساب طلبات كثيرة جدًا الآن. انتظر لحظة، ثم حاول مرة أخرى.",
-    error_request_gone: "انتهت صلاحية هذا الطلب أو تمّ الرد عليه بالفعل على جهاز آخر.",
-    error_device_required: "لا يمكن تنفيذ هذا إلا من جهاز معتمد. استخدم جهازًا اعتمدته في Aster Guard.",
-    error_not_allowed: "لا يمكن لهذا الجهاز تنفيذ ذلك. استخدم جهازًا معتمدًا آخر.",
-    error_disabled: "Aster Guard متوقف في هذا الحساب، لذا لا يوجد ما يمكن اعتماده.",
-    error_request_conflict: "غيّر جهاز آخر هذا الطلب في الوقت نفسه. حدّث الصفحة وحاول مرة أخرى.",
-    error_last_device: "هذا هو الجهاز الوحيد المعتمد في Aster Guard، لذا لا يمكنك إزالته أو تسجيل خروجه. اعتمد جهازًا آخر أولًا، أو أوقف Aster Guard.",
-    error_backup_device_required: "لتشغيل Aster Guard، سجّل الدخول أولًا إلى Aster على جهاز ثانٍ، مثل هاتفك أو كمبيوتر آخر.",
-    setup_needs_backup_device: "لإعداد Aster Guard، سجّل الدخول أولًا إلى Aster على جهاز ثانٍ، مثل هاتفك أو كمبيوتر آخر. بعد الإعداد، أضف ذلك الجهاز إلى Aster Guard حتى تتمكن من اعتماد عمليات تسجيل الدخول حتى إذا فقدت هذا الجهاز.",
+    error_paused:
+      "أوقف Aster Guard هذا الطلب مؤقتًا بعد محاولات كثيرة جدًا. يمكنك المحاولة مرة أخرى في {{time}}.",
+    error_paused_soon:
+      "أوقف Aster Guard هذا الطلب مؤقتًا بعد محاولات كثيرة جدًا. حاول مرة أخرى بعد لحظات.",
+    error_too_many:
+      "لدى هذا الحساب طلبات تسجيل دخول كثيرة جدًا الآن. يمكنك المحاولة مرة أخرى في {{time}}.",
+    error_too_many_soon:
+      "لدى هذا الحساب طلبات كثيرة جدًا الآن. انتظر لحظة، ثم حاول مرة أخرى.",
+    error_request_gone:
+      "انتهت صلاحية هذا الطلب أو تمّ الرد عليه بالفعل على جهاز آخر.",
+    error_device_required:
+      "لا يمكن تنفيذ هذا إلا من جهاز معتمد. استخدم جهازًا اعتمدته في Aster Guard.",
+    error_not_allowed:
+      "لا يمكن لهذا الجهاز تنفيذ ذلك. استخدم جهازًا معتمدًا آخر.",
+    error_disabled:
+      "Aster Guard متوقف في هذا الحساب، لذا لا يوجد ما يمكن اعتماده.",
+    error_request_conflict:
+      "غيّر جهاز آخر هذا الطلب في الوقت نفسه. حدّث الصفحة وحاول مرة أخرى.",
+    error_last_device:
+      "هذا هو الجهاز الوحيد المعتمد في Aster Guard، لذا لا يمكنك إزالته أو تسجيل خروجه. اعتمد جهازًا آخر أولًا، أو أوقف Aster Guard.",
+    error_backup_device_required:
+      "لتشغيل Aster Guard، سجّل الدخول أولًا إلى Aster على جهاز ثانٍ، مثل هاتفك أو كمبيوتر آخر.",
+    setup_needs_backup_device:
+      "لإعداد Aster Guard، سجّل الدخول أولًا إلى Aster على جهاز ثانٍ، مثل هاتفك أو كمبيوتر آخر. بعد الإعداد، أضف ذلك الجهاز إلى Aster Guard حتى تتمكن من اعتماد عمليات تسجيل الدخول حتى إذا فقدت هذا الجهاز.",
     error_device_pending: "يمكن لهذا الجهاز اعتماد الطلبات بدءًا من {{time}}.",
-    error_device_pending_soon: "لم يُعتمد هذا الجهاز بعد. سيتمكن من اعتماد الطلبات خلال بضع دقائق.",
-    error_held: "يحتجز Aster Guard هذا التغيير لحماية حسابك. سيسري في {{time}} ما لم تلغه.",
-    error_held_soon: "يحتجز Aster Guard هذا التغيير لحماية حسابك. سيسري قريبًا ما لم تلغه.",
-    error_upgrade: "هذا الإصدار من Aster Mail قديم. حدّث التطبيق، ثم حاول مرة أخرى.",
-    error_action_invalid: "تعذّر على Aster Guard التحقق من توقيع هذا الجهاز. أعد تحميل الصفحة وحاول مرة أخرى.",
+    error_device_pending_soon:
+      "لم يُعتمد هذا الجهاز بعد. سيتمكن من اعتماد الطلبات خلال بضع دقائق.",
+    error_held:
+      "يحتجز Aster Guard هذا التغيير لحماية حسابك. سيسري في {{time}} ما لم تلغه.",
+    error_held_soon:
+      "يحتجز Aster Guard هذا التغيير لحماية حسابك. سيسري قريبًا ما لم تلغه.",
+    error_upgrade:
+      "هذا الإصدار من Aster Mail قديم. حدّث التطبيق، ثم حاول مرة أخرى.",
+    error_action_invalid:
+      "تعذّر على Aster Guard التحقق من توقيع هذا الجهاز. أعد تحميل الصفحة وحاول مرة أخرى.",
     error_step_up: "للمتابعة، أكّد هويتك مرة أخرى.",
     step_up_password_wrong: "كلمة المرور غير صحيحة.",
-    step_up_password_wrong_held: "كلمة المرور غير صحيحة. أثناء تعليق تغيير كلمة المرور، أدخل كلمة مرورك الحالية وليس الجديدة.",
-    step_up_code_wrong: "رمز المصادقة غير صحيح. أدخل الرمز الحالي من تطبيق المصادقة.",
+    step_up_password_wrong_held:
+      "كلمة المرور غير صحيحة. أثناء تعليق تغيير كلمة المرور، أدخل كلمة مرورك الحالية وليس الجديدة.",
+    step_up_code_wrong:
+      "رمز المصادقة غير صحيح. أدخل الرمز الحالي من تطبيق المصادقة.",
     step_up_code_required: "أدخل الرمز المكون من 6 أرقام من تطبيق المصادقة.",
     step_up_key_failed: "تعذر التحقق من مفتاح الأمان. حاول مرة أخرى.",
-    step_up_attempts_left: "تبقى لديك {{count}} محاولات قبل قفل حسابك لمدة 15 دقيقة.",
-    step_up_attempts_left_one: "تبقت لديك محاولة واحدة قبل قفل حسابك لمدة 15 دقيقة.",
-    step_up_attempts_left_other: "تبقى لديك {{count}} محاولات قبل قفل حسابك لمدة 15 دقيقة.",
-    step_up_locked: "محاولات خاطئة كثيرة، لذلك تم قفل حسابك. يمكنك المحاولة مرة أخرى في {{time}}.",
+    step_up_attempts_left:
+      "تبقى لديك {{count}} محاولات قبل قفل حسابك لمدة 15 دقيقة.",
+    step_up_attempts_left_one:
+      "تبقت لديك محاولة واحدة قبل قفل حسابك لمدة 15 دقيقة.",
+    step_up_attempts_left_other:
+      "تبقى لديك {{count}} محاولات قبل قفل حسابك لمدة 15 دقيقة.",
+    step_up_locked:
+      "محاولات خاطئة كثيرة، لذلك تم قفل حسابك. يمكنك المحاولة مرة أخرى في {{time}}.",
     step_up_locked_soon: "محاولات خاطئة كثيرة. انتظر لحظة، ثم حاول مرة أخرى.",
-    step_up_description_password_held: "يوجد تغيير معلق لكلمة المرور. لتأكيد هويتك، أدخل كلمة مرورك الحالية وليس الجديدة. وإذا كنت تستخدم تطبيق مصادقة، فأدخل رمزه أيضًا.",
-    error_device_keys: "مفاتيح Aster Guard على هذا الجهاز غير صالحة. أزل هذا الجهاز من Aster Guard، ثم أضفه مرة أخرى.",
-    error_device_unknown: "لا يتعرّف Aster Guard على هذا الجهاز. أضفه مرة أخرى من إعدادات Aster Guard.",
-    error_veto_invalid: "لم يعد بإمكانك إيقاف عملية الإنقاذ هذه لأنها انتهت أو أُوقفت بالفعل.",
+    step_up_description_password_held:
+      "يوجد تغيير معلق لكلمة المرور. لتأكيد هويتك، أدخل كلمة مرورك الحالية وليس الجديدة. وإذا كنت تستخدم تطبيق مصادقة، فأدخل رمزه أيضًا.",
+    error_device_keys:
+      "مفاتيح Aster Guard على هذا الجهاز غير صالحة. أزل هذا الجهاز من Aster Guard، ثم أضفه مرة أخرى.",
+    error_device_unknown:
+      "لا يتعرّف Aster Guard على هذا الجهاز. أضفه مرة أخرى من إعدادات Aster Guard.",
+    error_veto_invalid:
+      "لم يعد بإمكانك إيقاف عملية الإنقاذ هذه لأنها انتهت أو أُوقفت بالفعل.",
     error_offline: "أنت غير متصل بالإنترنت. تحقّق من اتصالك وحاول مرة أخرى.",
-    sign_in_where_to_approve: "يظهر الطلب في Aster Mail على أجهزتك المعتمدة، مثل هاتفك. افتح Aster Mail هناك لاعتماده.",
-    sign_in_paused_until: "كانت هناك محاولات كثيرة جدًا، لذا هذا الطلب متوقف مؤقتًا حتى {{time}}.",
+    sign_in_where_to_approve:
+      "يظهر الطلب في Aster Mail على أجهزتك المعتمدة، مثل هاتفك. افتح Aster Mail هناك لاعتماده.",
+    sign_in_paused_until:
+      "كانت هناك محاولات كثيرة جدًا، لذا هذا الطلب متوقف مؤقتًا حتى {{time}}.",
     sign_in_again: "سجّل الدخول مرة أخرى",
     sign_in_on_hold_title: "تسجيل الدخول متوقف مؤقتًا",
-    sign_in_on_hold_until: "تم إيقاف تسجيل الدخول مؤقتًا في هذا الحساب لأن عدة طلبات بقيت دون رد. يمكنك المحاولة مرة أخرى في {{time}}.",
+    sign_in_on_hold_until:
+      "تم إيقاف تسجيل الدخول مؤقتًا في هذا الحساب لأن عدة طلبات بقيت دون رد. يمكنك المحاولة مرة أخرى في {{time}}.",
     switches_join_denied: "رفض جهازك الآخر طلب إضافة هذا المتصفح.",
-    switches_join_expired: "انتهت صلاحية طلب إضافة هذا المتصفح. حاول مرة أخرى، واعتمده على جهازك الآخر.",
-    setup_who_for: "صُمّم Aster Guard للحسابات عالية الخطورة. بعد إعداده، يحتاج كل تسجيل دخول جديد إلى اعتماد من جهاز اعتمدته، ويستغرق إيقاف Aster Guard 24 ساعة.",
-    setup_only_device_warning: "يصبح هذا المتصفح جهازك المعتمد الوحيد. إذا فقدت الوصول إليه، فستحتاج إلى رمز الإنقاذ لتسجيل الدخول.",
+    switches_join_expired:
+      "انتهت صلاحية طلب إضافة هذا المتصفح. حاول مرة أخرى، واعتمده على جهازك الآخر.",
+    setup_who_for:
+      "صُمّم Aster Guard للحسابات عالية الخطورة. بعد إعداده، يحتاج كل تسجيل دخول جديد إلى اعتماد من جهاز اعتمدته، ويستغرق إيقاف Aster Guard 24 ساعة.",
+    setup_only_device_warning:
+      "يصبح هذا المتصفح جهازك المعتمد الوحيد. إذا فقدت الوصول إليه، فستحتاج إلى رمز الإنقاذ لتسجيل الدخول.",
     setup_carry_device_tip: "بعد الإعداد، اعتمد جهازًا تحمله دائمًا، مثل هاتفك.",
-    intro_hold_timing_body: "تنتظر تغييرات كلمة المرور والأمان 24 ساعة، وتنتظر إعادة التوجيه وقواعد البريد ساعة واحدة، وتنتظر تغييرات الاسترداد 72 ساعة، حتى تتمكن من إيقافها.",
+    intro_hold_timing_body:
+      "تنتظر تغييرات كلمة المرور والأمان 24 ساعة، وتنتظر إعادة التوجيه وقواعد البريد ساعة واحدة، وتنتظر تغييرات الاسترداد 72 ساعة، حتى تتمكن من إيقافها.",
     setup_progress_keys: "الخطوة 1 من 3: إنشاء مفاتيح لهذا الجهاز",
     setup_progress_server: "الخطوة 2 من 3: تشغيل Aster Guard لحسابك",
     setup_progress_device: "الخطوة 3 من 3: حفظ هذا الجهاز كجهاز معتمد",
     setup_retry: "حاول مرة أخرى",
   },
   settings_keywords: {
-    date_headers: "تاريخ, عناوين, تجميع, أقسام, اليوم, أمس, أسبوع, شهر, أقدم, طي, مرسل, من",
+    date_headers:
+      "تاريخ, عناوين, تجميع, أقسام, اليوم, أمس, أسبوع, شهر, أقدم, طي, مرسل, من",
     theme_dark: "الوضع الداكن, الوضع الليلي, سمة داكنة, مظهر",
     theme_light: "الوضع الفاتح, سمة فاتحة, مظهر",
     theme_system: "سمة النظام, سمة تلقائية, مطابقة الجهاز",
-    theme_sync_across_devices: "مزامنة السمة, سمة لكل جهاز, سمة الجهاز, سمة منفصلة",
+    theme_sync_across_devices:
+      "مزامنة السمة, سمة لكل جهاز, سمة الجهاز, سمة منفصلة",
     hide_scrollbars: "أشرطة التمرير, إخفاء أشرطة التمرير, التمرير",
-    custom_theme_colors_title: "ألوان السمة, بنفسجي, أخضر, وردي, برتقالي, أزرق, أسود, داكن, لون التمييز",
+    custom_theme_colors_title:
+      "ألوان السمة, بنفسجي, أخضر, وردي, برتقالي, أزرق, أسود, داكن, لون التمييز",
     custom_theme_title: "لون مخصص, لوحة ألوان, سمة مخصصة, سمة مميزة, starplan",
     font_choice_title: "الخط, نوع الخط, عائلة الخط, تغيير الخط",
-    email_font_choice_title: "خط أحادي المسافة, خط الرسائل, خط القراءة, خط البريد",
+    email_font_choice_title:
+      "خط أحادي المسافة, خط الرسائل, خط القراءة, خط البريد",
     density: "كثافة العرض, مضغوط, مريح, تخطيط",
     settings_search_language: "اللغة, الإعدادات المحلية, المنطقة",
     date_format: "تنسيق التاريخ, dd/mm/yyyy, mm/dd/yyyy, شكل التاريخ",
     time_format: "تنسيق الوقت, 12 ساعة, 24 ساعة, الساعة",
     time_zone: "المنطقة الزمنية, التوقيت, utc, الوقت المحلي",
-    alias_display_name_label: "تغيير الاسم, اسم المستخدم, صورة الملف الشخصي, الصورة الرمزية, تغيير الصورة",
-    common_recovery_email_label: "بريد الاسترداد, بريد احتياطي, إعادة تعيين البريد, نسيت كلمة المرور",
-    session_timeout: "تسجيل الخروج التلقائي, مهلة الخمول, انتهاء الجلسة, خروج تلقائي",
+    alias_display_name_label:
+      "تغيير الاسم, اسم المستخدم, صورة الملف الشخصي, الصورة الرمزية, تغيير الصورة",
+    common_recovery_email_label:
+      "بريد الاسترداد, بريد احتياطي, إعادة تعيين البريد, نسيت كلمة المرور",
+    session_timeout:
+      "تسجيل الخروج التلقائي, مهلة الخمول, انتهاء الجلسة, خروج تلقائي",
+    timeout_duration:
+      "مدة الجلسة, تسجيل الخروج بعد, وقت الخمول, مدة عدم النشاط",
+    key_rotation_interval:
+      "تدوير المفاتيح تلقائيًا, جدول التدوير, عمر المفتاح, عدد مرات التدوير",
+    key_history_limit:
+      "المفاتيح القديمة, الاحتفاظ بالمفاتيح السابقة, أرشيف المفاتيح, عدد المفاتيح",
     common_delete_account: "حذف الحساب, إغلاق الحساب, إزالة الحساب",
     font_size: "حجم الخط, حجم النص, نص أكبر, تكبير",
     reduce_motion: "تقليل الحركة, الرسوم المتحركة, الانتقالات",
     high_contrast: "تباين عال, التباين, الوضوح, إمكانية الوصول",
-    common_change_password_label: "تغيير كلمة المرور, إعادة تعيين كلمة المرور, تحديث كلمة المرور",
-    criterion_two_factor: "2FA, المصادقة الثنائية, تطبيق المصادقة, رمز لمرة واحدة, totp, google authenticator",
-    settings_search_passkeys: "مفاتيح المرور, FIDO, webauthn, بصمة الإصبع, التعرف على الوجه, مفتاح أمان, YubiKey, مفتاح USB, إعادة تسمية مفتاح",
+    common_change_password_label:
+      "تغيير كلمة المرور, إعادة تعيين كلمة المرور, تحديث كلمة المرور",
+    criterion_two_factor:
+      "2FA, المصادقة الثنائية, تطبيق المصادقة, رمز لمرة واحدة, totp, google authenticator",
+    settings_search_passkeys:
+      "مفاتيح المرور, FIDO, webauthn, بصمة الإصبع, التعرف على الوجه, مفتاح أمان, YubiKey, مفتاح USB, إعادة تسمية مفتاح",
     backup_codes: "رموز احتياطية, رموز الاسترداد, رموز لمرة واحدة",
-    settings_search_account_recovery: "استرداد الحساب, استعادة الحساب, نسيت كلمة المرور, طرق الاسترداد",
-    feature_recovery_codes: "رموز الاسترداد, إعادة إنشاء الرموز, رموز احتياطية, عبارة الاسترداد",
-    settings_search_active_sessions: "الجلسات النشطة, تسجيل الخروج من كل الأجهزة, سجل تسجيل الدخول",
-    link_device: "إضافة جهاز, إقران جهاز, تسجيل الدخول على جهاز آخر, رمز الجهاز",
-    account_security_review_cta: "مراجعة الأمان, فحص الأمان, حماية الحساب, درجة الحماية",
-    export_public_key_label: "تصدير المفتاح العام, تنزيل المفتاح العام, مشاركة المفتاح العام, خوارزمية المفتاح, rsa, curve25519",
-    export_private_key_label: "تصدير المفتاح الخاص, تنزيل المفتاح الخاص, نسخ احتياطي للمفتاح, استيراد مفتاح, استعادة المفتاح",
-    rotate_keys_now: "تدوير المفاتيح, تدوير مفتاح التشفير, مفتاح جديد, إعادة إنشاء المفتاح",
-    feature_recovery_codes_encryption: "رموز الاسترداد, إعادة إنشاء الرموز, رموز احتياطية",
+    settings_search_account_recovery:
+      "استرداد الحساب, استعادة الحساب, نسيت كلمة المرور, طرق الاسترداد",
+    feature_recovery_codes:
+      "رموز الاسترداد, إعادة إنشاء الرموز, رموز احتياطية, عبارة الاسترداد",
+    settings_search_active_sessions:
+      "الجلسات النشطة, تسجيل الخروج من كل الأجهزة, سجل تسجيل الدخول",
+    link_device:
+      "إضافة جهاز, إقران جهاز, تسجيل الدخول على جهاز آخر, رمز الجهاز",
+    account_security_review_cta:
+      "مراجعة الأمان, فحص الأمان, حماية الحساب, درجة الحماية",
+    export_public_key_label:
+      "تصدير المفتاح العام, تنزيل المفتاح العام, مشاركة المفتاح العام, خوارزمية المفتاح, rsa, curve25519",
+    export_private_key_label:
+      "تصدير المفتاح الخاص, تنزيل المفتاح الخاص, نسخ احتياطي للمفتاح, استيراد مفتاح, استعادة المفتاح",
+    rotate_keys_now:
+      "تدوير المفاتيح, تدوير مفتاح التشفير, مفتاح جديد, إعادة إنشاء المفتاح",
+    feature_recovery_codes_encryption:
+      "رموز الاسترداد, إعادة إنشاء الرموز, رموز احتياطية",
     storage_format_title: "تنسيق التخزين, ipfs, لامركزي",
-    obscure_subject_title: "إخفاء الموضوع, موضوع مشفر, ترويسات محمية, البريد المشفر",
+    obscure_subject_title:
+      "إخفاء الموضوع, موضوع مشفر, ترويسات محمية, البريد المشفر",
     trusted_devices: "الأجهزة الموثوقة, الأجهزة المحفوظة, قائمة الأجهزة",
     trusted_devices_revoke: "إلغاء الجهاز, إزالة الجهاز, إلغاء الثقة, سحب",
-    sign_out_all_other: "تسجيل الخروج من الجلسات الأخرى, تسجيل الخروج من الأجهزة الأخرى, خروج من كل مكان",
-    create_alias: "إنشاء اسم مستعار, اسم مستعار جديد, إضافة اسم مستعار, بريد مقنع",
+    sign_out_all_other:
+      "تسجيل الخروج من الجلسات الأخرى, تسجيل الخروج من الأجهزة الأخرى, خروج من كل مكان",
+    create_alias:
+      "إنشاء اسم مستعار, اسم مستعار جديد, إضافة اسم مستعار, بريد مقنع",
     settings_search_custom_domain: "نطاق مخصص, إضافة نطاق, إعداد النطاق, دومين",
-    domain_purchase_banner_cta: "شراء نطاق, تسجيل نطاق, البحث عن نطاق, نطاق جديد",
+    domain_purchase_banner_cta:
+      "شراء نطاق, تسجيل نطاق, البحث عن نطاق, نطاق جديد",
     verify_all_records: "التحقق من السجلات, التحقق من النطاق, إعداد DNS",
     settings_search_dns_records: "سجلات DNS, سجل mx, DKIM, SPF, dmarc",
-    common_delete_alias: "حذف الاسم المستعار, إزالة الاسم المستعار, تعطيل الاسم المستعار",
+    common_delete_alias:
+      "حذف الاسم المستعار, إزالة الاسم المستعار, تعطيل الاسم المستعار",
     current_plan: "الخطة الحالية, الاشتراك, الباقة, المستوى",
-    manage_plan: "إدارة الخطة, ترقية الخطة, ترقية, تغيير الخطة, pro, star, supernova",
+    manage_plan:
+      "إدارة الخطة, ترقية الخطة, ترقية, تغيير الخطة, pro, star, supernova",
     cancel_subscription: "إلغاء الاشتراك, إلغاء, تخفيض الخطة",
-    settings_search_payment_method: "طريقة الدفع, بطاقة ائتمان, إضافة بطاقة, تحديث البطاقة",
+    settings_search_payment_method:
+      "طريقة الدفع, بطاقة ائتمان, إضافة بطاقة, تحديث البطاقة",
     billing_history: "سجل الفواتير, الفواتير, الإيصالات, المدفوعات السابقة",
-    settings_search_storage_add_on: "إضافة تخزين, شراء مساحة, مساحة إضافية, تخزين إضافي",
+    settings_search_storage_add_on:
+      "إضافة تخزين, شراء مساحة, مساحة إضافية, تخزين إضافي",
     your_referral_link: "رابط الإحالة, رمز الإحالة, رمز الدعوة, مشاركة الرمز",
     copy_link: "نسخ الرابط, دعوة صديق, إحالة, مشاركة",
     gmail_import: "استيراد من Gmail, استيراد Google, نقل Gmail, Gmail",
-    outlook_import: "استيراد من Outlook, استيراد Microsoft, نقل Outlook, Outlook",
-    manual_import: "استيراد يدوي, استيراد IMAP, استيراد pop3, نقل البريد, mbox, eml, proton",
-    bridge_app_name: "تنزيل Bridge, مثبت, Bridge لسطح المكتب, thunderbird, apple mail, Aster Bridge",
-    bridge_cli_name: "سطر الأوامر, cli, الطرفية, خادم, ssh, بدون واجهة, aster-bridge",
-    smtp_tokens: "إعدادات SMTP, خادم SMTP, منفذ SMTP, البريد الصادر, إعدادات IMAP, خادم IMAP, البريد الوارد, pop3, jmap",
-    settings_search_connect_apple_mail: "ربط Apple Mail, إعداد Apple Mail, بريد Mac",
-    common_push_notifications: "الإشعارات الفورية, تفعيل الإشعارات, تعطيل الإشعارات",
-    desktop_notifications: "إشعارات سطح المكتب, إشعارات المتصفح, تنبيهات النظام",
-    ext_v2_notify_sources_title: "مصادر الإشعارات, الحسابات الخارجية, الحسابات المتصلة, إشعارات الحساب",
+    outlook_import:
+      "استيراد من Outlook, استيراد Microsoft, نقل Outlook, Outlook",
+    manual_import:
+      "استيراد يدوي, استيراد IMAP, استيراد pop3, نقل البريد, mbox, eml, proton",
+    bridge_app_name:
+      "تنزيل Bridge, مثبت, Bridge لسطح المكتب, thunderbird, apple mail, Aster Bridge",
+    bridge_cli_name:
+      "سطر الأوامر, cli, الطرفية, خادم, ssh, بدون واجهة, aster-bridge",
+    smtp_tokens:
+      "إعدادات SMTP, خادم SMTP, منفذ SMTP, البريد الصادر, إعدادات IMAP, خادم IMAP, البريد الوارد, pop3, jmap",
+    settings_search_connect_apple_mail:
+      "ربط Apple Mail, إعداد Apple Mail, بريد Mac",
+    common_push_notifications:
+      "الإشعارات الفورية, تفعيل الإشعارات, تعطيل الإشعارات",
+    desktop_notifications:
+      "إشعارات سطح المكتب, إشعارات المتصفح, تنبيهات النظام",
+    ext_v2_notify_sources_title:
+      "مصادر الإشعارات, الحسابات الخارجية, الحسابات المتصلة, إشعارات الحساب",
     notification_sound: "صوت الإشعار, صوت البريد الجديد, صوت, نغمة, كتم الصوت",
-    iconic_sounds: "المؤثرات الصوتية, صوت, نغمة, صوت الإرسال, التراجع عن الإرسال, أصوات Aster",
-    badge_count_setting: "شارة غير المقروء, عدد الرسائل غير المقروءة, شارة أيقونة التطبيق",
-    toast_position: "موضع الإشعار, موضع النافذة المنبثقة, أعلى اليمين, أسفل اليمين, أعلى اليسار, أسفل اليسار",
+    iconic_sounds:
+      "المؤثرات الصوتية, صوت, نغمة, صوت الإرسال, التراجع عن الإرسال, أصوات Aster",
+    badge_count_setting:
+      "شارة غير المقروء, عدد الرسائل غير المقروءة, شارة أيقونة التطبيق",
+    toast_position:
+      "موضع الإشعار, موضع النافذة المنبثقة, أعلى اليمين, أسفل اليمين, أعلى اليسار, أسفل اليسار",
     add_signature: "إضافة توقيع, توقيع جديد, إنشاء توقيع",
-    signature_mode: "وضع التوقيع, تعديل التوقيع, توقيع html, نص منسق, توقيع نص عادي, تلقائي, يدوي",
+    signature_mode:
+      "وضع التوقيع, تعديل التوقيع, توقيع html, نص منسق, توقيع نص عادي, تلقائي, يدوي",
     create_template: "إنشاء قالب, قالب جديد, إضافة قالب",
     email_templates_title: "قوالب البريد, إدارة القوالب, تعديل قالب, حذف قالب",
     settings_search_reading_pane: "جزء القراءة, جزء المعاينة, عرض مقسم",
-    settings_view_mode: "عرض الإعدادات, نافذة الإعدادات, الإعدادات بملء الشاشة, فتح الإعدادات",
+    settings_view_mode:
+      "عرض الإعدادات, نافذة الإعدادات, الإعدادات بملء الشاشة, فتح الإعدادات",
     feature_undo_send: "التراجع عن الإرسال, إلغاء الإرسال, استرجاع الرسالة",
     family_filters_action_mark_read: "وضع علامة مقروء, مقروء, غير مقروء",
-    auto_advance: "التقدم التلقائي, الرسالة التالية, فتح التالي, بعد الأرشفة أو الحذف",
+    auto_advance:
+      "التقدم التلقائي, الرسالة التالية, فتح التالي, بعد الأرشفة أو الحذف",
     swipe_actions: "إجراءات السحب, إيماءة السحب, سحب",
     alias_pref_unsubscribe_block_contact: "حظر المرسل, قائمة الحظر, منع المرسل",
-    settings_search_allowlist: "قائمة السماح, القائمة البيضاء, المرسلون الآمنون, المرسلون الموثوقون",
-    mail_rules_create_rule: "إنشاء قاعدة, إضافة قاعدة, فلتر جديد, إنشاء فلتر, عوامل التصفية, تنظيم البريد",
+    settings_search_allowlist:
+      "قائمة السماح, القائمة البيضاء, المرسلون الآمنون, المرسلون الموثوقون",
+    mail_rules_create_rule:
+      "إنشاء قاعدة, إضافة قاعدة, فلتر جديد, إنشاء فلتر, عوامل التصفية, تنظيم البريد",
     settings_search_auto_label: "تصنيف تلقائي, تسمية تلقائية, وسم البريد",
     settings_search_auto_archive: "أرشفة تلقائية, الأرشيف التلقائي",
     mail_move_to_folder: "نقل إلى مجلد, مجلد, تنظيم",
-    smtp_token_generate: "إنشاء رمز, رمز SMTP, كلمة مرور SMTP, كلمة مرور التطبيق, إلغاء الرمز, حذف الرمز",
-    your_feedback: "إرسال ملاحظات, ملاحظاتك, الإبلاغ عن خطأ, تقرير خطأ, طلب ميزة, اقتراح ميزة",
-    other_ways_to_reach: "التواصل مع الدعم, الحصول على مساعدة, تذكرة دعم, اتصل بنا",
+    smtp_token_generate:
+      "إنشاء رمز, رمز SMTP, كلمة مرور SMTP, كلمة مرور التطبيق, إلغاء الرمز, حذف الرمز",
+    your_feedback:
+      "إرسال ملاحظات, ملاحظاتك, الإبلاغ عن خطأ, تقرير خطأ, طلب ميزة, اقتراح ميزة",
+    other_ways_to_reach:
+      "التواصل مع الدعم, الحصول على مساعدة, تذكرة دعم, اتصل بنا",
     developer_mode: "وضع المطور, وضع التصحيح, مطور",
     network: "الشبكة, سجلات الطلبات, سجلات api, الاتصال",
     updates_check_now: "التحقق من التحديثات, تحديث الآن, إصدار جديد",
-    settings_search_auto_update: "التحديث التلقائي, تحديثات تلقائية, تحديث تلقائيا",
+    settings_search_auto_update:
+      "التحديث التلقائي, تحديثات تلقائية, تحديث تلقائيا",
     updates_release_notes: "ملاحظات الإصدار, سجل التغييرات, ما الجديد",
     family_invite_member: "دعوة عضو, دعوة فرد من العائلة, إضافة عضو",
     fam_org_tab_members: "الأعضاء, أفراد العائلة, إدارة أفراد العائلة",
     fam_kids_tab: "الأطفال, حسابات الأطفال, حساب طفل",
-    email_view_mode: "وضع عرض البريد, نافذة منبثقة, عرض مقسم, صفحة كاملة, فتح البريد, تخطيط القراءة",
-    close_popup_on_outside_click: "إغلاق النافذة المنبثقة, النقر خارجها, نافذة منبثقة, إغلاق",
+    email_view_mode:
+      "وضع عرض البريد, نافذة منبثقة, عرض مقسم, صفحة كاملة, فتح البريد, تخطيط القراءة",
+    close_popup_on_outside_click:
+      "إغلاق النافذة المنبثقة, النقر خارجها, نافذة منبثقة, إغلاق",
     open_popup_maximized: "نافذة منبثقة, ملء الشاشة, تكبير, فتح مكبرة",
-    compose_window_mode: "وضع نافذة الإنشاء, نافذة عائمة, إنشاء بملء الشاشة, إنشاء مصغر, تخطيط الكتابة",
+    compose_window_mode:
+      "وضع نافذة الإنشاء, نافذة عائمة, إنشاء بملء الشاشة, إنشاء مصغر, تخطيط الكتابة",
     reduce_transparency: "تقليل الشفافية, الشفافية, التمويه, معتم",
     underline_links: "تسطير الروابط, الروابط, خط تحت الروابط",
-    dyslexia_friendly_font: "خط لعسر القراءة, عسر القراءة, opendyslexic, خط سهل القراءة",
+    dyslexia_friendly_font:
+      "خط لعسر القراءة, عسر القراءة, opendyslexic, خط سهل القراءة",
     text_spacing: "تباعد النص, تباعد الأحرف, ارتفاع السطر, التباعد",
     compact_mode: "الوضع المضغوط, الكثافة, التباعد, محتوى أكثر",
-    common_enable_shortcuts: "تفعيل الاختصارات, اختصارات لوحة المفاتيح, مفاتيح الاختصار, التنقل بلوحة المفاتيح, قارئ الشاشة, إمكانية الوصول",
-    common_keyboard_shortcuts: "اختصارات لوحة المفاتيح, قائمة الاختصارات, عرض كل الاختصارات",
-    low_network_mode_label: "وضع الشبكة الضعيفة, اتصال بطيء, توفير البيانات, الأداء, نص عادي, عرض النطاق, بدون اتصال",
+    common_enable_shortcuts:
+      "تفعيل الاختصارات, اختصارات لوحة المفاتيح, مفاتيح الاختصار, التنقل بلوحة المفاتيح, قارئ الشاشة, إمكانية الوصول",
+    common_keyboard_shortcuts:
+      "اختصارات لوحة المفاتيح, قائمة الاختصارات, عرض كل الاختصارات",
+    low_network_mode_label:
+      "وضع الشبكة الضعيفة, اتصال بطيء, توفير البيانات, الأداء, نص عادي, عرض النطاق, بدون اتصال",
     primary_address_label: "العنوان الأساسي, عنوان البريد, العنوان الرئيسي",
     change_address: "تغيير العنوان, إعادة تسمية, عنوان جديد, تغيير البريد",
-    common_inactivity_window: "فترة الخمول, تسجيل الخروج التلقائي, مهلة الجلسة, عدم النشاط",
-    common_reset_all_settings: "إعادة تعيين كل الإعدادات, الإعدادات الافتراضية, استعادة الافتراضي, إعادة ضبط المصنع",
-    settings_search_quiet_hours: "ساعات الهدوء, عدم الإزعاج, صامت, جدولة, كتم الإشعارات",
+    common_inactivity_window:
+      "فترة الخمول, تسجيل الخروج التلقائي, مهلة الجلسة, عدم النشاط",
+    common_reset_all_settings:
+      "إعادة تعيين كل الإعدادات, الإعدادات الافتراضية, استعادة الافتراضي, إعادة ضبط المصنع",
+    settings_search_quiet_hours:
+      "ساعات الهدوء, عدم الإزعاج, صامت, جدولة, كتم الإشعارات",
     toast_duration: "مدة الإشعار, مدة النافذة المنبثقة, مدة الظهور",
-    notification_content: "الخصوصية, إخفاء المرسل, إخفاء الموضوع, معاينة الإشعار, شاشة القفل, المحتوى",
+    notification_content:
+      "الخصوصية, إخفاء المرسل, إخفاء الموضوع, معاينة الإشعار, شاشة القفل, المحتوى",
     new_emails: "رسائل جديدة, إشعار بريد جديد, تنبيه البريد الوارد",
     replies: "الردود, إشعارات الردود",
     send_test_notification: "إرسال إشعار تجريبي, إشعار تجريبي, تجربة الإشعار",
-    muted_categories: "الفئات المكتومة, كتم الفئة, عروض, نشرات إخبارية, اجتماعي, مشتريات, مالية, سفر, تسوق, ترويج, تحديثات",
+    muted_categories:
+      "الفئات المكتومة, كتم الفئة, عروض, نشرات إخبارية, اجتماعي, مشتريات, مالية, سفر, تسوق, ترويج, تحديثات",
     translate_incoming: "ترجمة البريد الوارد, ترجمة, اللغة, bergamot",
     translate_my_languages: "اللغات التي تقرأها, اللغات المعروفة, بدون ترجمة",
     translate_never_languages: "عدم الترجمة أبدا, تخطي الترجمة, استبعاد لغة",
-    translation_packs: "حزم اللغات, حزمة لغة, تنزيل, تخزين, بدون اتصال, إزالة النماذج",
-    conversation_grouping: "تجميع المحادثات, سلسلة الرسائل, عرض المحادثة, تجميع الرسائل",
-    conversation_order: "ترتيب المحادثة, الأقدم أولا, الأحدث أولا, ترتيب السلسلة",
+    translation_packs:
+      "حزم اللغات, حزمة لغة, تنزيل, تخزين, بدون اتصال, إزالة النماذج",
+    conversation_grouping:
+      "تجميع المحادثات, سلسلة الرسائل, عرض المحادثة, تجميع الرسائل",
+    conversation_order:
+      "ترتيب المحادثة, الأقدم أولا, الأحدث أولا, ترتيب السلسلة",
     thread_count_position: "موضع عدد الرسائل, عدد السلسلة, موضع الشارة",
-    reading_pane_position: "موضع جزء القراءة, جزء المعاينة, الجانب الأيمن, الأسفل, مخفي",
-    force_dark_mode_emails: "فرض الوضع الداكن للبريد, رسائل داكنة, عكس ألوان البريد, الوضع الداكن",
+    reading_pane_position:
+      "موضع جزء القراءة, جزء المعاينة, الجانب الأيمن, الأسفل, مخفي",
+    force_dark_mode_emails:
+      "فرض الوضع الداكن للبريد, رسائل داكنة, عكس ألوان البريد, الوضع الداكن",
     sidebar_width: "عرض الشريط الجانبي, حجم الشريط الجانبي, عرض اللوحة",
-    minimize_sidebar: "تصغير الشريط الجانبي, طي الشريط الجانبي, إخفاء الشريط الجانبي",
+    minimize_sidebar:
+      "تصغير الشريط الجانبي, طي الشريط الجانبي, إخفاء الشريط الجانبي",
     show_reply_buttons: "زر الرد, زر إعادة التوجيه, إخفاء الرد, ازدحام أقل",
     show_inbox_footer: "تذييل, شريط التخزين, إخفاء التذييل, الشريط السفلي",
-    show_side_panel: "إظهار اللوحة الجانبية, اللوحة الجانبية, شريط جهات الاتصال, تعطيل اللوحة الجانبية",
-    sidebar_layout: "تخطيط الشريط الجانبي, إعادة ترتيب الشريط الجانبي, إخفاء المجلدات, إخفاء التصنيفات, إخفاء الأسماء المستعارة, اللوحة اليسرى",
+    show_side_panel:
+      "إظهار اللوحة الجانبية, اللوحة الجانبية, شريط جهات الاتصال, تعطيل اللوحة الجانبية",
+    sidebar_layout:
+      "تخطيط الشريط الجانبي, إعادة ترتيب الشريط الجانبي, إخفاء المجلدات, إخفاء التصنيفات, إخفاء الأسماء المستعارة, اللوحة اليسرى",
     default_reply: "الرد الافتراضي, الرد على الكل, الرد على المرسل",
-    auto_save_recipients_to_contacts: "حفظ جهات الاتصال تلقائيا, المستلمون الأخيرون, دفتر العناوين, حفظ تلقائي",
+    auto_save_recipients_to_contacts:
+      "حفظ جهات الاتصال تلقائيا, المستلمون الأخيرون, دفتر العناوين, حفظ تلقائي",
     reactions_enabled: "التفاعلات, تفاعلات emoji, إعجاب",
     emoji_skin_tone: "لون بشرة emoji, emoji, لون البشرة, التفاعلات, اليد",
-    purge_locked_folder_on_delete: "مسح محتويات المجلد المحمي, مسح المجلد, إتلاف البريد, حذف نهائي",
-    protected_folders: "المجلدات المحمية, كلمة مرور المجلد, قفل المجلد, فتح القفل",
+    purge_locked_folder_on_delete:
+      "مسح محتويات المجلد المحمي, مسح المجلد, إتلاف البريد, حذف نهائي",
+    protected_folders:
+      "المجلدات المحمية, كلمة مرور المجلد, قفل المجلد, فتح القفل",
     folder_lock_mode: "وضع قفل المجلد, القفل عند المغادرة, مفتوح طوال الجلسة",
-    cancellation_period: "فترة الإلغاء, مهلة التراجع عن الإرسال, تأخير الإرسال, ثوان, إرسال مجدول",
+    cancellation_period:
+      "فترة الإلغاء, مهلة التراجع عن الإرسال, تأخير الإرسال, ثوان, إرسال مجدول",
     confirm_delete: "تأكيد الحذف, السؤال قبل الحذف",
     confirm_permanent_delete: "تأكيد الحذف النهائي, السؤال قبل الحذف نهائيًا",
     confirm_archive: "تأكيد الأرشفة, السؤال قبل الأرشفة",
     confirm_spam: "تأكيد البريد العشوائي, السؤال قبل نقله للعشوائي, سبام",
-    spam_filter_enabled: "تفعيل فلتر البريد العشوائي, فلتر السبام, البريد غير المرغوب, حساسية السبام, منخفض متوسط مرتفع",
-    tracking_protection_enabled: "تفعيل الحماية من التتبع, حظر المتتبعات, حماية الخصوصية",
+    spam_filter_enabled:
+      "تفعيل فلتر البريد العشوائي, فلتر السبام, البريد غير المرغوب, حساسية السبام, منخفض متوسط مرتفع",
+    tracking_protection_enabled:
+      "تفعيل الحماية من التتبع, حظر المتتبعات, حماية الخصوصية",
     block_spy_pixels: "حظر بكسلات التجسس, بكسل التتبع, بكسل التجسس, تتبع الفتح",
-    block_tracking_links: "تنظيف روابط التتبع, utm, تتبع الروابط, إزالة المعلمات",
-    remote_image_loading: "تحميل الصور البعيدة, حظر الصور البعيدة, تحميل الصور, صور خارجية, السؤال قبل التحميل",
+    block_tracking_links:
+      "تنظيف روابط التتبع, utm, تتبع الروابط, إزالة المعلمات",
+    remote_image_loading:
+      "تحميل الصور البعيدة, حظر الصور البعيدة, تحميل الصور, صور خارجية, السؤال قبل التحميل",
     block_remote_fonts_label: "حظر الخطوط البعيدة, خطوط خارجية, خطوط الويب",
     block_remote_css_label: "حظر CSS البعيد, أوراق أنماط خارجية, أنماط بعيدة",
     image_cache_label: "ذاكرة الصور المؤقتة, الصور المحفوظة, الاحتفاظ بالصور",
-    image_prefetch_label: "تحميل الصور مسبقا, تحميل الصور عند الوصول, تتبع الفتح",
+    image_prefetch_label:
+      "تحميل الصور مسبقا, تحميل الصور عند الوصول, تتبع الفتح",
     image_cache_clear_label: "مسح الصور المحفوظة, حذف ذاكرة الصور المؤقتة",
-    strip_exif_on_compose_label: "إزالة بيانات الصور الوصفية, exif, إزالة البيانات الوصفية, خصوصية الصور",
-    send_error_reports_label: "إرسال تقارير الأخطاء, القياس عن بعد, التشخيص, تقارير الأعطال",
-    prefer_plain_text_label: "تفضيل النص العادي, نسخة نص عادي, بديل نصي, multipart",
+    strip_exif_on_compose_label:
+      "إزالة بيانات الصور الوصفية, exif, إزالة البيانات الوصفية, خصوصية الصور",
+    send_error_reports_label:
+      "إرسال تقارير الأخطاء, القياس عن بعد, التشخيص, تقارير الأعطال",
+    prefer_plain_text_label:
+      "تفضيل النص العادي, نسخة نص عادي, بديل نصي, multipart",
     html_rendering_mode_label: "حظر عرض HTML, نص عادي فقط, تعطيل html",
     settings_search_app_lock: "قفل التطبيق, قفل PIN, رمز PIN, قفل",
     settings_search_duress_pin: "PIN الإكراه, PIN الطوارئ, PIN مزيف, إكراه",
-    plan_feat_vanguard: "Aster Vanguard, Vanguard, حماية متقدمة, وضع الإغلاق, إغلاق",
-    info_login_alerts_title: "تنبيهات تسجيل الدخول, إشعار تسجيل دخول جديد, تنبيه دخول",
-    external_link_warnings: "تحذيرات الروابط الخارجية, تحذير الرابط, روابط مشبوهة, تأكيد الروابط",
-    unsubscribe_confirm: "إلغاء الاشتراك, تأكيد إلغاء الاشتراك, القوائم البريدية",
-    settings_search_vacation_reply: "الرد أثناء الإجازة, الرد التلقائي, خارج المكتب, رسالة الغياب, مجيب تلقائي",
-    auto_forward_tab_label: "إعادة التوجيه التلقائي, إعادة توجيه البريد, توجيه كل البريد, تحويل البريد",
-    settings_search_external_accounts: "الحسابات الخارجية, الحسابات المتصلة, مزامنة Gmail, جلب البريد, صندوق بريد آخر",
-    export_title: "تصدير الرسائل, تنزيل البريد, نسخ احتياطي للبريد, mbox, eml, تصدير جهات الاتصال, إلغاء الاشتراك, النشرات الإخبارية",
-    folder_retention_add: "إضافة تنظيف تلقائي, تنظيف المجلد تلقائيا, الاحتفاظ, حذف تلقائي, حذف الرسائل القديمة, أقدم من",
-    inbox_categories: "فئات البريد الوارد, علامات التبويب, فرز البريد الوارد, رئيسي, عروض, نشرات, اجتماعي, إشعارات, مشتريات, سفر, تسوق",
-    learn_from_category_moves: "تعلّم, المرسلون المحفوظون, تذكّر الفئة, فرز تلقائي, فئة المرسل, نسيان, مسح المرسلين المحفوظين, إعادة تعيين الفئات المحفوظة",
-    custom_categories_title: "فئات مخصصة, إضافة فئة, فئة جديدة, علامة تبويب مخصصة",
-    settings_search_ghost_aliases: "الأسماء المستعارة الشبحية, الوضع الشبحي, بريد مؤقت, اسم مستعار منتهي الصلاحية, عنوان مجهول, بريد مقنع, بريد يستخدم مرة واحدة",
+    plan_feat_vanguard:
+      "Aster Vanguard, Vanguard, حماية متقدمة, وضع الإغلاق, إغلاق",
+    info_login_alerts_title:
+      "تنبيهات تسجيل الدخول, إشعار تسجيل دخول جديد, تنبيه دخول",
+    external_link_warnings:
+      "تحذيرات الروابط الخارجية, تحذير الرابط, روابط مشبوهة, تأكيد الروابط",
+    unsubscribe_confirm:
+      "إلغاء الاشتراك, تأكيد إلغاء الاشتراك, القوائم البريدية",
+    settings_search_vacation_reply:
+      "الرد أثناء الإجازة, الرد التلقائي, خارج المكتب, رسالة الغياب, مجيب تلقائي",
+    auto_forward_tab_label:
+      "إعادة التوجيه التلقائي, إعادة توجيه البريد, توجيه كل البريد, تحويل البريد",
+    settings_search_external_accounts:
+      "الحسابات الخارجية, الحسابات المتصلة, مزامنة Gmail, جلب البريد, صندوق بريد آخر",
+    export_title:
+      "تصدير الرسائل, تنزيل البريد, نسخ احتياطي للبريد, mbox, eml, تصدير جهات الاتصال, إلغاء الاشتراك, النشرات الإخبارية",
+    folder_retention_add:
+      "إضافة تنظيف تلقائي, تنظيف المجلد تلقائيا, الاحتفاظ, حذف تلقائي, حذف الرسائل القديمة, أقدم من",
+    inbox_categories:
+      "فئات البريد الوارد, علامات التبويب, فرز البريد الوارد, رئيسي, عروض, نشرات, اجتماعي, إشعارات, مشتريات, سفر, تسوق",
+    learn_from_category_moves:
+      "تعلّم, المرسلون المحفوظون, تذكّر الفئة, فرز تلقائي, فئة المرسل, نسيان, مسح المرسلين المحفوظين, إعادة تعيين الفئات المحفوظة",
+    custom_categories_title:
+      "فئات مخصصة, إضافة فئة, فئة جديدة, علامة تبويب مخصصة",
+    settings_search_ghost_aliases:
+      "الأسماء المستعارة الشبحية, الوضع الشبحي, بريد مؤقت, اسم مستعار منتهي الصلاحية, عنوان مجهول, بريد مقنع, بريد يستخدم مرة واحدة",
     ghost_aliases_compose_cta: "الكتابة بالوضع الشبحي, إنشاء شبحي, إرسال مجهول",
-    settings_search_directories: "الأدلة, مفتاح الدليل, إنشاء أسماء مستعارة تلقائيا, اسم مستعار شامل, دليل التقاط الكل",
+    settings_search_directories:
+      "الأدلة, مفتاح الدليل, إنشاء أسماء مستعارة تلقائيا, اسم مستعار شامل, دليل التقاط الكل",
     catch_all_label: "التقاط الكل, عنوان شامل, أي عنوان, catch-all",
-    settings_search_credits: "الرصيد, رصيد الائتمان, شحن الرصيد, أرصدة الإحالة, المعاملات, استخدام الرصيد للتجديد",
-    settings_search_build_info: "معلومات الإصدار, الإصدار, رقم البناء, البيئة, المنصة",
-    crypto_status: "حالة التشفير, الخزنة, البصمة, عمر المفتاح, WKD, خادم المفاتيح, kdf",
-    email_statistics: "إحصاءات البريد, إجمالي الرسائل, المساحة المستخدمة, عدد غير المقروء",
+    settings_search_credits:
+      "الرصيد, رصيد الائتمان, شحن الرصيد, أرصدة الإحالة, المعاملات, استخدام الرصيد للتجديد",
+    settings_search_build_info:
+      "معلومات الإصدار, الإصدار, رقم البناء, البيئة, المنصة",
+    crypto_status:
+      "حالة التشفير, الخزنة, البصمة, عمر المفتاح, WKD, خادم المفاتيح, kdf",
+    email_statistics:
+      "إحصاءات البريد, إجمالي الرسائل, المساحة المستخدمة, عدد غير المقروء",
     service_worker: "Service Worker, ذاكرة التخزين المؤقت, pwa, بدون اتصال",
     vision: "الرؤية, الوضوح, التباين, ضعف البصر",
     reading: "القراءة, سهولة القراءة, النص, راحة القراءة",
     motion_layout: "الحركة والتخطيط, الرسوم المتحركة, الحركة, التخطيط, الكثافة",
     low_network_mode_section_title: "الأداء, السرعة, بطيء, سريع, البيانات",
-    display_name: "الاسم المعروض, الاسم, الاسم الكامل, اسمك, اسم المرسل, الملف الشخصي",
+    display_name:
+      "الاسم المعروض, الاسم, الاسم الكامل, اسمك, اسم المرسل, الملف الشخصي",
     badges_show_on_profile: "إظهار في الملف الشخصي, شارة, الملف الشخصي",
     badges_show_in_signature: "إظهار في التوقيع, شارة, التوقيع",
     badges_active_badge: "الشارة النشطة, شارة, وسام, اختيار الشارة",
-    common_recovery_email: "عنوان بريد الاسترداد, بريد الاسترداد, بريد احتياطي, نسيت كلمة المرور",
-    recovery_email_reminder: "تذكير بريد الاسترداد, تذكير الاسترداد, إخفاء التذكير, عدم الإظهار مرة أخرى",
-    auth_display_name_optional: "الاسم المعروض, الاسم, الاسم الكامل, اسمك, اسم المرسل, الملف الشخصي",
-    auth_profile_color: "لون الملف الشخصي, لون الصورة الرمزية, لون الأحرف الأولى",
-    alias_delivery_folder: "التسليم إلى, مجلد, الوجهة, توجيه بريد الاسم المستعار",
+    common_recovery_email:
+      "عنوان بريد الاسترداد, بريد الاسترداد, بريد احتياطي, نسيت كلمة المرور",
+    recovery_email_reminder:
+      "تذكير بريد الاسترداد, تذكير الاسترداد, إخفاء التذكير, عدم الإظهار مرة أخرى",
+    auth_display_name_optional:
+      "الاسم المعروض, الاسم, الاسم الكامل, اسمك, اسم المرسل, الملف الشخصي",
+    auth_profile_color:
+      "لون الملف الشخصي, لون الصورة الرمزية, لون الأحرف الأولى",
+    alias_delivery_folder:
+      "التسليم إلى, مجلد, الوجهة, توجيه بريد الاسم المستعار",
     alias_delivery_label: "تصنيف, وسم, تصنيف الاسم المستعار",
-    alias_apply_existing: "تطبيق على البريد الحالي, البريد الحالي, فرز البريد القديم, الرسائل القديمة",
+    alias_apply_existing:
+      "تطبيق على البريد الحالي, البريد الحالي, فرز البريد القديم, الرسائل القديمة",
     alias_note_label: "ملاحظة, مذكرة, تعليق, وصف",
     common_websites: "المواقع, مواقع الويب, التسجيلات, النطاقات المستخدمة",
     alias_sent_mail_label: "البريد المرسل, مرسل من الاسم المستعار, صادر",
-    alias_rules_title: "القواعد, قواعد الاسم المستعار, فلاتر, فلتر الاسم المستعار",
-    alias_sender_pin_mode_label: "الوضع, تثبيت المرسل, المرسلون المسموح لهم, قفل المرسل",
-    alias_pref_section: "التفضيلات, تفضيلات الاسم المستعار, الإعدادات الافتراضية للأسماء المستعارة, خيارات الاسم المستعار",
-    alias_pref_default_domain: "النطاق الافتراضي, نطاق الاسم المستعار, نطاق الأسماء المستعارة الجديدة",
-    alias_pref_sender_format: "تنسيق عرض المرسل, تنسيق المرسل, اسم المرسل, المرسل المعاد توجيهه",
-    alias_pref_readable_reverse: "الاسم المستعار العكسي, اسم مستعار للرد, عنوان المرسل",
-    alias_pref_unsubscribe_action: "إجراء زر إلغاء الاشتراك, إلغاء الاشتراك, زر إلغاء الاشتراك, النشرة الإخبارية",
-    alias_pref_disabled_response: "الرد على البريد المحظور, ارتداد, رفض, بريد محظور, اسم مستعار معطل",
-    alias_pref_delete_action: "عند حذف اسم مستعار, حذف الاسم المستعار, إزالة الاسم المستعار, سلة الأسماء المستعارة",
-    sending_blocks_title: "إرسال الأسماء المستعارة, الإرسال من اسم مستعار, تعطيل الإرسال, حظر الإرسال, استقبال فقط",
-    email_aliases: "الأسماء المستعارة للبريد, اسم مستعار, عنوان بديل, بريد مقنع, عنوان إعادة التوجيه",
-    alias_directories_title: "الأدلة, دليل, إنشاء تلقائي, اسم مستعار شامل, catch-all",
-    allowlist_title: "قائمة السماح, القائمة البيضاء, المرسلون الآمنون, المرسلون الموثوقون, ليس سبام أبدا",
+    alias_rules_title:
+      "القواعد, قواعد الاسم المستعار, فلاتر, فلتر الاسم المستعار",
+    alias_sender_pin_mode_label:
+      "الوضع, تثبيت المرسل, المرسلون المسموح لهم, قفل المرسل",
+    alias_pref_section:
+      "التفضيلات, تفضيلات الاسم المستعار, الإعدادات الافتراضية للأسماء المستعارة, خيارات الاسم المستعار",
+    alias_pref_default_domain:
+      "النطاق الافتراضي, نطاق الاسم المستعار, نطاق الأسماء المستعارة الجديدة",
+    alias_pref_sender_format:
+      "تنسيق عرض المرسل, تنسيق المرسل, اسم المرسل, المرسل المعاد توجيهه",
+    alias_pref_readable_reverse:
+      "الاسم المستعار العكسي, اسم مستعار للرد, عنوان المرسل",
+    alias_pref_unsubscribe_action:
+      "إجراء زر إلغاء الاشتراك, إلغاء الاشتراك, زر إلغاء الاشتراك, النشرة الإخبارية",
+    alias_pref_disabled_response:
+      "الرد على البريد المحظور, ارتداد, رفض, بريد محظور, اسم مستعار معطل",
+    alias_pref_delete_action:
+      "عند حذف اسم مستعار, حذف الاسم المستعار, إزالة الاسم المستعار, سلة الأسماء المستعارة",
+    sending_blocks_title:
+      "إرسال الأسماء المستعارة, الإرسال من اسم مستعار, تعطيل الإرسال, حظر الإرسال, استقبال فقط",
+    email_aliases:
+      "الأسماء المستعارة للبريد, اسم مستعار, عنوان بديل, بريد مقنع, عنوان إعادة التوجيه",
+    alias_directories_title:
+      "الأدلة, دليل, إنشاء تلقائي, اسم مستعار شامل, catch-all",
+    allowlist_title:
+      "قائمة السماح, القائمة البيضاء, المرسلون الآمنون, المرسلون الموثوقون, ليس سبام أبدا",
     interface_zoom: "حجم الواجهة, تكبير, مقياس, أكبر, أصغر",
-    theme: "السمة, الوضع الداكن, الوضع الفاتح, الوضع الليلي, نظام الألوان, المظهر",
-    language_format_title: "اللغة والتنسيق, اللغة, المنطقة, تنسيق التاريخ, تنسيق الوقت",
+    theme:
+      "السمة, الوضع الداكن, الوضع الفاتح, الوضع الليلي, نظام الألوان, المظهر",
+    language_format_title:
+      "اللغة والتنسيق, اللغة, المنطقة, تنسيق التاريخ, تنسيق الوقت",
     language: "اللغة, لغة الواجهة, الترجمة, المنطقة",
-    week_starts_on: "أول يوم في الأسبوع, بداية الأسبوع, الاثنين, الأحد, السبت, التقويم",
-    auto_forward_title: "إعادة التوجيه التلقائي, إعادة توجيه البريد, تحويل البريد, توجيه تلقائي",
-    reading_and_conversations: "القراءة والمحادثات, القراءة, المحادثات, سلاسل الرسائل, عرض البريد الوارد",
+    week_starts_on:
+      "أول يوم في الأسبوع, بداية الأسبوع, الاثنين, الأحد, السبت, التقويم",
+    auto_forward_title:
+      "إعادة التوجيه التلقائي, إعادة توجيه البريد, تحويل البريد, توجيه تلقائي",
+    reading_and_conversations:
+      "القراءة والمحادثات, القراءة, المحادثات, سلاسل الرسائل, عرض البريد الوارد",
     calendar_invitations: "التقويم، دعوة، اجتماع، حدث، إضافة تلقائية",
-    mark_as_read: "وضع علامة مقروء, حالة القراءة, غير مقروء, إيصال القراءة, تأخير",
-    emails_per_page: "الرسائل في كل صفحة, حجم الصفحة, لكل صفحة, ترقيم الصفحات, طول القائمة",
-    continuous_scrolling: "تمرير لا نهائي, تمرير مستمر, قائمة متصلة, صفحات, ترقيم الصفحات, تحميل المزيد",
-    relative_dates: "التواريخ النسبية, نسبي, اليوم, أمس, الطابع الزمني, التاريخ, الوقت",
-    show_alias_indicators: "إظهار مؤشرات الاسم المستعار, اسم مستعار, مؤشر, شارة, تم التسليم إلى",
-    sender_pictures: "صور المرسلين, الصورة الرمزية, صورة, الأحرف الأولى, صورة المرسل, الملف الشخصي",
-    sender_logos: "شعارات الشركات, شركة, شعار, أيقونة الموقع, العلامة التجارية, أيقونة الشركة",
+    mark_as_read:
+      "وضع علامة مقروء, حالة القراءة, غير مقروء, إيصال القراءة, تأخير",
+    emails_per_page:
+      "الرسائل في كل صفحة, حجم الصفحة, لكل صفحة, ترقيم الصفحات, طول القائمة",
+    continuous_scrolling:
+      "تمرير لا نهائي, تمرير مستمر, قائمة متصلة, صفحات, ترقيم الصفحات, تحميل المزيد",
+    relative_dates:
+      "التواريخ النسبية, نسبي, اليوم, أمس, الطابع الزمني, التاريخ, الوقت",
+    show_alias_indicators:
+      "إظهار مؤشرات الاسم المستعار, اسم مستعار, مؤشر, شارة, تم التسليم إلى",
+    sender_pictures:
+      "صور المرسلين, الصورة الرمزية, صورة, الأحرف الأولى, صورة المرسل, الملف الشخصي",
+    sender_logos:
+      "شعارات الشركات, شركة, شعار, أيقونة الموقع, العلامة التجارية, أيقونة الشركة",
     translation: "الترجمة, ترجمة, اللغة, لغة أجنبية",
-    navigation_panel: "لوحة التنقل, الشريط الجانبي, التنقل, اللوحة اليسرى, المجلدات",
+    navigation_panel:
+      "لوحة التنقل, الشريط الجانبي, التنقل, اللوحة اليسرى, المجلدات",
     composing_and_replies: "الكتابة والردود, إنشاء رسالة, كتابة, رد, الردود",
-    compose_from_selected_alias: "الكتابة من الاسم المستعار المحدد, اسم مستعار, من, المرسل, رسالة جديدة",
-    undo_send: "التراجع عن الإرسال, إلغاء الإرسال, استرجاع الرسالة, تأخير الإرسال",
-    enable_undo_send: "تفعيل التراجع عن الإرسال, إلغاء الإرسال, استرجاع الرسالة, تأخير الإرسال",
+    compose_from_selected_alias:
+      "الكتابة من الاسم المستعار المحدد, اسم مستعار, من, المرسل, رسالة جديدة",
+    undo_send:
+      "التراجع عن الإرسال, إلغاء الإرسال, استرجاع الرسالة, تأخير الإرسال",
+    enable_undo_send:
+      "تفعيل التراجع عن الإرسال, إلغاء الإرسال, استرجاع الرسالة, تأخير الإرسال",
     sent_mail: "المرسل, نسخ المرسل, حفظ البريد المرسل",
     save_sent_copies: "المرسل, نسخ المرسل, حفظ البريد المرسل",
     confirmations: "التأكيدات, تأكيد, السؤال قبل, هل أنت متأكد",
-    spam_filtering_title: "تصفية البريد العشوائي, سبام, بريد غير مرغوب, فلتر, فلتر السبام",
-    spam_sensitivity: "حساسية البريد العشوائي, مستوى السبام, صارم, منخفض, متوسط, مرتفع",
-    auto_delete_spam_after: "حذف البريد العشوائي تلقائيا, حذف السبام, إفراغ السبام, الاحتفاظ بالسبام",
+    spam_filtering_title:
+      "تصفية البريد العشوائي, سبام, بريد غير مرغوب, فلتر, فلتر السبام",
+    spam_sensitivity:
+      "حساسية البريد العشوائي, مستوى السبام, صارم, منخفض, متوسط, مرتفع",
+    auto_delete_spam_after:
+      "حذف البريد العشوائي تلقائيا, حذف السبام, إفراغ السبام, الاحتفاظ بالسبام",
     mail_trash: "سلة المهملات, المهملات, العناصر المحذوفة, محذوفات",
-    auto_delete_trash_after: "حذف المهملات تلقائيا, إفراغ سلة المهملات, حذف المهملات, الاحتفاظ بالمهملات",
+    auto_delete_trash_after:
+      "حذف المهملات تلقائيا, إفراغ سلة المهملات, حذف المهملات, الاحتفاظ بالمهملات",
     advanced: "متقدم, إعدادات متقدمة, تطبيق سطح المكتب, بدء التشغيل",
     default_email_app: "تطبيق البريد الافتراضي, mailto, عميل البريد الافتراضي, المعالج الافتراضي",
     launch_at_login: "فتح عند تسجيل الدخول, بدء التشغيل, تشغيل تلقائي, التشغيل مع النظام",
@@ -13813,94 +14629,149 @@ export const ar = {
     sidebar_mail_items: "عناصر البريد, الشريط الجانبي, صناديق البريد, المجلدات, إظهار المجلدات, إخفاء المجلدات",
     sidebar_show_all_folders: "المجلدات, إظهار كل المجلدات, مزيد من المجلدات, توسيع المجلدات, الشريط الجانبي",
     sidebar_spam_unread_count: "مزعجة, سبام, غير مقروءة, عدد, عداد, الشريط الجانبي",
+    sidebar_label_unread_count:
+      "تصنيفات, تصنيف, وسوم, غير مقروءة, عدد, عداد, الشريط الجانبي",
     quick_preview_text: "نص المعاينة, معاينة, مقتطف, معاينة الرسالة, أسطر المعاينة",
     signature: "التوقيع, توقيع, الخاتمة, تذييل",
-    haptic_feedback_title: "الاستجابة اللمسية, اهتزاز, اهتزاز الجهاز, ردود الفعل اللمسية",
-    haptic_feedback_label: "الاهتزاز عند الإجراءات المهمة, اهتزاز, استجابة لمسية",
-    customize_toolbar: "تخصيص شريط الأدوات, شريط الأدوات, الإجراءات, الأزرار, إجراءات سريعة",
-    academic_discount_title: "خصم الطلاب والصحفيين, طالب, صحفي, تعليم, أكاديمي, خصم, مدرسة, جامعة",
+    haptic_feedback_title:
+      "الاستجابة اللمسية, اهتزاز, اهتزاز الجهاز, ردود الفعل اللمسية",
+    haptic_feedback_label:
+      "الاهتزاز عند الإجراءات المهمة, اهتزاز, استجابة لمسية",
+    customize_toolbar:
+      "تخصيص شريط الأدوات, شريط الأدوات, الإجراءات, الأزرار, إجراءات سريعة",
+    academic_discount_title:
+      "خصم الطلاب والصحفيين, طالب, صحفي, تعليم, أكاديمي, خصم, مدرسة, جامعة",
     change_plan: "تغيير الخطة, ترقية, تخفيض, تبديل الخطة, الاشتراك",
-    billing_payment_method: "طريقة الدفع, بطاقة ائتمان, بطاقة, الدفع, تحديث البطاقة, paypal",
-    switch_to_yearly: "التحويل إلى سنوي, اشتراك سنوي, دورة الفوترة, توفير المال",
-    switch_to_monthly: "التحويل إلى شهري, اشتراك شهري, دورة الفوترة, فوترة شهرية",
+    billing_payment_method:
+      "طريقة الدفع, بطاقة ائتمان, بطاقة, الدفع, تحديث البطاقة, paypal",
+    switch_to_yearly:
+      "التحويل إلى سنوي, اشتراك سنوي, دورة الفوترة, توفير المال",
+    switch_to_monthly:
+      "التحويل إلى شهري, اشتراك شهري, دورة الفوترة, فوترة شهرية",
     cancel_plan: "إلغاء الخطة, إلغاء, إلغاء الاشتراك, تخفيض, إيقاف الدفع",
-    use_credits_for_renewals: "استخدام الرصيد للتجديد, الرصيد, تجديد, رصيد الائتمان",
-    recent_transactions: "المعاملات الأخيرة, المعاملات, السجل, سجل الرصيد, المدفوعات",
+    use_credits_for_renewals:
+      "استخدام الرصيد للتجديد, الرصيد, تجديد, رصيد الائتمان",
+    recent_transactions:
+      "المعاملات الأخيرة, المعاملات, السجل, سجل الرصيد, المدفوعات",
     credits: "الرصيد, رصيد الائتمان, شحن الرصيد, أرصدة",
     billing_renewals_heading: "التجديدات, تجديد, تجديد تلقائي, الدفعة التالية",
     billing_plan_heading: "الخطة, الاشتراك, الخطة الحالية, الباقة",
-    fam_org_manage_billing: "إدارة الفوترة, فوترة العائلة, دفع العائلة, خطة العائلة",
-    family_leave: "مغادرة خطة العائلة, مغادرة العائلة, الخروج من العائلة, إزالتي",
+    fam_org_manage_billing:
+      "إدارة الفوترة, فوترة العائلة, دفع العائلة, خطة العائلة",
+    family_leave:
+      "مغادرة خطة العائلة, مغادرة العائلة, الخروج من العائلة, إزالتي",
     fam_org_add_member: "إضافة عضو, دعوة, فرد من العائلة, مقعد",
     family_members: "الأعضاء, أفراد العائلة, الأشخاص, المقاعد",
     fam_org_filters_new: "فلتر جديد, فلتر العائلة, فلتر المؤسسة",
-    fam_org_sec_require_2fa: "طلب المصادقة الثنائية, فرض 2FA, فرض المصادقة الثنائية, أمان العائلة",
-    fam_org_sec_grace: "فترة السماح للأعضاء الجدد, فترة السماح, أعضاء جدد, وقت الإعداد",
-    fam_org_sec_max_sessions: "الحد الأقصى للجلسات لكل عضو, حد الجلسات, الأجهزة لكل عضو",
-    fam_org_sec_auto_signout: "تسجيل الخروج التلقائي بعد, خروج تلقائي, مهلة الجلسة, عدم النشاط",
+    fam_org_sec_require_2fa:
+      "طلب المصادقة الثنائية, فرض 2FA, فرض المصادقة الثنائية, أمان العائلة",
+    fam_org_sec_grace:
+      "فترة السماح للأعضاء الجدد, فترة السماح, أعضاء جدد, وقت الإعداد",
+    fam_org_sec_max_sessions:
+      "الحد الأقصى للجلسات لكل عضو, حد الجلسات, الأجهزة لكل عضو",
+    fam_org_sec_auto_signout:
+      "تسجيل الخروج التلقائي بعد, خروج تلقائي, مهلة الجلسة, عدم النشاط",
     referral_program: "برنامج الإحالة, إحالة, دعوة الأصدقاء, مشاركة الرمز",
     add_storage: "إضافة تخزين, شراء مساحة, مساحة إضافية, تخزين إضافي",
     storage: "التخزين, المساحة, الحصة, القرص, الاستخدام",
     available_plans: "الخطط المتاحة, الخطط, الأسعار, ترقية, الباقات",
     compare_plans: "مقارنة الخطط, الأسعار, ميزات الخطط, ترقية",
-    common_contact_support: "التواصل مع الدعم, الدعم, مساعدة, اتصال, سؤال عن الفوترة",
-    blocked_senders_title: "المرسلون المحظورون, حظر, قائمة الحظر, القائمة السوداء, العناوين المحظورة",
-    bridge_installations: "التثبيتات المتصلة, أجهزة Bridge, التثبيتات, مقترن, إلغاء Bridge",
-    bridge_support_title: "هل تحتاج إلى مساعدة, مساعدة Bridge, مساعدة الإعداد, حل المشكلات",
+    common_contact_support:
+      "التواصل مع الدعم, الدعم, مساعدة, اتصال, سؤال عن الفوترة",
+    blocked_senders_title:
+      "المرسلون المحظورون, حظر, قائمة الحظر, القائمة السوداء, العناوين المحظورة",
+    bridge_installations:
+      "التثبيتات المتصلة, أجهزة Bridge, التثبيتات, مقترن, إلغاء Bridge",
+    bridge_support_title:
+      "هل تحتاج إلى مساعدة, مساعدة Bridge, مساعدة الإعداد, حل المشكلات",
     categories_title: "الفئات, علامات التبويب, تبويبات البريد الوارد, الفرز",
     default_sender_group: "الإرسال, عنوان المرسل, المرسل",
     compose_defaults_title: "التنسيق الافتراضي, التنسيق, نمط الكتابة",
     plain_text_compose_label: "الكتابة بنص عادي, نص عادي, نص منسق, html, تنسيق",
-    compose_default_font_size: "حجم الخط الافتراضي, حجم الخط, حجم النص, الكتابة",
-    compose_default_font_color: "لون النص الافتراضي, لون الخط, لون النص, الكتابة",
+    compose_default_font_size:
+      "حجم الخط الافتراضي, حجم الخط, حجم النص, الكتابة",
+    compose_default_font_color:
+      "لون النص الافتراضي, لون الخط, لون النص, الكتابة",
     compose_spellcheck: "إملاء, تدقيق إملائي, خط أحمر, أخطاء, spelling",
     reply_defaults_title: "الردود, رد, الاقتباس",
-    reply_include_quoted: "تضمين النص المقتبس, اقتباس, النص المقتبس, الرسالة الأصلية, رد",
+    reply_include_quoted:
+      "تضمين النص المقتبس, اقتباس, النص المقتبس, الرسالة الأصلية, رد",
     reply_prefix_subject: "إضافة Re إلى الموضوع, re, بادئة الموضوع, موضوع الرد",
-    default_sender_title: "المرسل الافتراضي, عنوان المرسل, الإرسال باسم, اسم مستعار, الهوية",
-    display_address_title: "عنوان العرض, العنوان المعروض, عنوان الحساب, نطاق مخصص, اسم مستعار",
+    default_sender_title:
+      "المرسل الافتراضي, عنوان المرسل, الإرسال باسم, اسم مستعار, الهوية",
+    display_address_title:
+      "عنوان العرض, العنوان المعروض, عنوان الحساب, نطاق مخصص, اسم مستعار",
     build_info: "معلومات الإصدار, الإصدار, البناء, رقم البناء",
     session_account: "الجلسة والحساب, الجلسة, معرف الحساب, جلسة التصحيح",
     performance: "الأداء, الذاكرة, السرعة, المقاييس",
-    actions: "الإجراءات, إجراءات المطور, مسح ذاكرة التخزين المؤقت, إعادة تعيين, تصحيح",
+    actions:
+      "الإجراءات, إجراءات المطور, مسح ذاكرة التخزين المؤقت, إعادة تعيين, تصحيح",
     alias_tab_domains: "النطاقات, نطاق مخصص, نطاقك الخاص, دومين",
-    domain_purchase_purchased_label: "النطاقات المشتراة, نطاقات تم شراؤها, النطاقات المسجلة",
-    encryption_behavior: "سلوك التشفير, التشفير, PGP, OpenPGP, تشفير من طرف إلى طرف",
-    auto_discover_keys_title: "اكتشاف مفاتيح المستلمين تلقائيا, WKD, dane, خادم المفاتيح, البحث عن مفتاح",
-    encrypt_by_default_title: "التشفير افتراضيا, التشفير دائما, PGP, تشفير تلقائي",
-    require_encryption_title: "طلب التشفير, فرض التشفير, حظر غير المشفر, فرض PGP",
-    show_encryption_indicators_title: "إظهار مؤشرات التشفير, أيقونة القفل, شارة مشفر, مؤشر",
-    publish_keys_wkd_title: "نشر المفاتيح في WKD, WKD, دليل مفاتيح الويب, نشر المفتاح, المفتاح العام",
-    alias_pgp_title: "اسم مستعار, PGP, توقيع, التوقيع, مفتاح عام, مشاركة المفتاح",
-    publish_to_keyservers_title: "النشر على خوادم المفاتيح, خادم المفاتيح, keys.openpgp.org, نشر المفتاح",
-    keyserver_addresses_title: "العناوين المراد نشرها, خادم المفاتيح, نشر العناوين, عناوين المفتاح العام",
+    domain_purchase_purchased_label:
+      "النطاقات المشتراة, نطاقات تم شراؤها, النطاقات المسجلة",
+    encryption_behavior:
+      "سلوك التشفير, التشفير, PGP, OpenPGP, تشفير من طرف إلى طرف",
+    auto_discover_keys_title:
+      "اكتشاف مفاتيح المستلمين تلقائيا, WKD, dane, خادم المفاتيح, البحث عن مفتاح",
+    encrypt_by_default_title:
+      "التشفير افتراضيا, التشفير دائما, PGP, تشفير تلقائي",
+    require_encryption_title:
+      "طلب التشفير, فرض التشفير, حظر غير المشفر, فرض PGP",
+    show_encryption_indicators_title:
+      "إظهار مؤشرات التشفير, أيقونة القفل, شارة مشفر, مؤشر",
+    publish_keys_wkd_title:
+      "نشر المفاتيح في WKD, WKD, دليل مفاتيح الويب, نشر المفتاح, المفتاح العام",
+    alias_pgp_title:
+      "اسم مستعار, PGP, توقيع, التوقيع, مفتاح عام, مشاركة المفتاح",
+    publish_to_keyservers_title:
+      "النشر على خوادم المفاتيح, خادم المفاتيح, keys.openpgp.org, نشر المفتاح",
+    keyserver_addresses_title:
+      "العناوين المراد نشرها, خادم المفاتيح, نشر العناوين, عناوين المفتاح العام",
     key_fingerprint: "رمز التحقق, البصمة, بصمة المفتاح, معرف المفتاح",
     external_key_algorithm: "الخوارزمية, rsa, ecc, curve25519",
-    external_key_expiry: "تاريخ الانتهاء, انتهاء الصلاحية, ينتهي, صلاحية المفتاح",
-    external_key_title: "مفتاح OpenPGP الخاص بك, PGP, OpenPGP, gpg, استيراد مفتاح, مفتاح خارجي, المفتاح الخاص",
+    external_key_expiry:
+      "تاريخ الانتهاء, انتهاء الصلاحية, ينتهي, صلاحية المفتاح",
+    external_key_title:
+      "مفتاح OpenPGP الخاص بك, PGP, OpenPGP, gpg, استيراد مفتاح, مفتاح خارجي, المفتاح الخاص",
     external_key_your_key: "المفتاح المستورد, مفتاح PGP, مفتاحك الخاص",
-    external_key_publish_label: "النشر للمرسلين الخارجيين, نشر المفتاح, مرسلون خارجيون, WKD, المفتاح العام",
-    external_key_stop_publishing: "إيقاف النشر, إلغاء نشر المفتاح, إخفاء المفتاح",
+    external_key_publish_label:
+      "النشر للمرسلين الخارجيين, نشر المفتاح, مرسلون خارجيون, WKD, المفتاح العام",
+    external_key_stop_publishing:
+      "إيقاف النشر, إلغاء نشر المفتاح, إخفاء المفتاح",
     encryption_keys: "مفاتيح التشفير, المفاتيح, مفاتيح PGP, زوج المفاتيح",
     your_encryption_key: "مفتاح OpenPGP, مفتاح PGP, المفتاح العام, البصمة",
-    current_key_status: "حالة المفتاح الحالي, حالة المفتاح, عمر المفتاح, المفتاح الحالي",
-    export_step_scope_title: "ما الذي تريد تصديره, نطاق التصدير, تحديد البيانات",
-    export_scope_settings_title: "الإعدادات والقواعد, تصدير الإعدادات, تصدير القواعد, نسخ احتياطي للإعدادات",
-    export_security_section_title: "التحقق مطلوب, التحقق, تأكيد الهوية, أمان التصدير",
-    export_security_password_row_title: "كلمة مرور الحساب و2FA, كلمة المرور, 2FA, التحقق من التصدير",
-    support_email_label: "الدعم عبر البريد, بريد الدعم, اتصال, مساعدة, عنوان الدعم",
-    support_help_label: "مركز المساعدة, الأسئلة الشائعة, أدلة, التوثيق, قاعدة المعرفة",
-    support_status_label: "حالة الخدمة, الحالة, انقطاع, توقف الخدمة, وقت التشغيل",
-    support_security_label: "الإبلاغ عن مشكلة أمنية, تقرير أمني, ثغرة, مكافأة الثغرات, الإفصاح المسؤول",
-    folder_retention_title: "التنظيف التلقائي للمجلد, الاحتفاظ, حذف تلقائي, تنظيف المجلد, حذف الرسائل القديمة",
+    current_key_status:
+      "حالة المفتاح الحالي, حالة المفتاح, عمر المفتاح, المفتاح الحالي",
+    export_step_scope_title:
+      "ما الذي تريد تصديره, نطاق التصدير, تحديد البيانات",
+    export_scope_settings_title:
+      "الإعدادات والقواعد, تصدير الإعدادات, تصدير القواعد, نسخ احتياطي للإعدادات",
+    export_security_section_title:
+      "التحقق مطلوب, التحقق, تأكيد الهوية, أمان التصدير",
+    export_security_password_row_title:
+      "كلمة مرور الحساب و2FA, كلمة المرور, 2FA, التحقق من التصدير",
+    support_email_label:
+      "الدعم عبر البريد, بريد الدعم, اتصال, مساعدة, عنوان الدعم",
+    support_help_label:
+      "مركز المساعدة, الأسئلة الشائعة, أدلة, التوثيق, قاعدة المعرفة",
+    support_status_label:
+      "حالة الخدمة, الحالة, انقطاع, توقف الخدمة, وقت التشغيل",
+    support_security_label:
+      "الإبلاغ عن مشكلة أمنية, تقرير أمني, ثغرة, مكافأة الثغرات, الإفصاح المسؤول",
+    folder_retention_title:
+      "التنظيف التلقائي للمجلد, الاحتفاظ, حذف تلقائي, تنظيف المجلد, حذف الرسائل القديمة",
     mail_rules_templates_button: "القوالب, قوالب القواعد, قواعد جاهزة, أمثلة",
-    ghost_aliases_title: "الأسماء المستعارة الشبحية, الوضع الشبحي, بريد مؤقت, بريد يستخدم مرة واحدة",
+    ghost_aliases_title:
+      "الأسماء المستعارة الشبحية, الوضع الشبحي, بريد مؤقت, بريد يستخدم مرة واحدة",
     import_emails_title: "استيراد الرسائل, استيراد, ترحيل, نقل البريد",
-    connected_accounts_title: "الحسابات المتصلة, الحسابات المرتبطة, صندوق بريد خارجي",
+    connected_accounts_title:
+      "الحسابات المتصلة, الحسابات المرتبطة, صندوق بريد خارجي",
     recent_imports: "عمليات الاستيراد الأخيرة, سجل الاستيراد, حالة الاستيراد",
     import_how_it_works: "كيف يعمل, مساعدة الاستيراد, كيف يعمل الاستيراد",
-    regroup_conversations_title: "إعادة التجميع، المحادثات، سلاسل الرسائل، تجميع الردود",
-    regroup_conversations_label: "إعادة التجميع، دمج المحادثات، إصلاح السلاسل، البريد المستورد",
+    regroup_conversations_title:
+      "إعادة التجميع، المحادثات، سلاسل الرسائل، تجميع الردود",
+    regroup_conversations_label:
+      "إعادة التجميع، دمج المحادثات، إصلاح السلاسل، البريد المستورد",
     mail_rules_title: "قواعد البريد, فلاتر, القواعد, تنظيم, أتمتة",
     notifications: "الإشعارات, التنبيهات, إشعار",
     desktop: "سطح المكتب, إشعارات سطح المكتب, إشعارات المتصفح, تنبيهات النظام",
@@ -13911,56 +14782,83 @@ export const ar = {
     quiet_hours: "ساعات الهدوء, عدم الإزعاج, صامت, جدولة, كتم الإشعارات",
     enable_quiet_hours: "تفعيل ساعات الهدوء, عدم الإزعاج, صامت, كتم",
     channels: "القنوات, قنوات الإشعارات, إشعارات فورية, سطح المكتب",
-    sound_new_notifications: "تشغيل صوت للإشعارات الجديدة, صوت, نغمة, صوت الإشعار",
+    sound_new_notifications:
+      "تشغيل صوت للإشعارات الجديدة, صوت, نغمة, صوت الإشعار",
     referral_your_discount: "خصمك, خصم, خصم الإحالة, التوفير",
     affiliate_program: "برنامج الشركاء, شريك, تسويق بالعمولة, عمولة, ربح",
-    referral_claim_title: "هل تمت دعوتك, رمز الدعوة, المطالبة بالإحالة, استرداد الرمز",
-    send_referral_to_contacts: "مراسلة كل جهات الاتصال, دعوة جهات الاتصال, مشاركة الإحالة",
+    referral_claim_title:
+      "هل تمت دعوتك, رمز الدعوة, المطالبة بالإحالة, استرداد الرمز",
+    send_referral_to_contacts:
+      "مراسلة كل جهات الاتصال, دعوة جهات الاتصال, مشاركة الإحالة",
     referral_how_it_works: "كيف تعمل الإحالات, مساعدة الإحالة, كيف يعمل",
     referral_rewards: "المكافآت, مكافأة, تخزين مجاني, ربح",
     referral_history: "سجل الإحالات, الأصدقاء المدعوون, الإحالات السابقة",
-    account_recovery_title: "استرداد الحساب, استعادة الحساب, نسيت كلمة المرور, طرق الاسترداد",
+    account_recovery_title:
+      "استرداد الحساب, استعادة الحساب, نسيت كلمة المرور, طرق الاسترداد",
     recovery_codes_show: "إظهار الرموز, رموز الاسترداد, رموز احتياطية",
-    common_recover_data_title: "استرداد البيانات, بيانات مقفلة, فتح البريد القديم",
+    common_recover_data_title:
+      "استرداد البيانات, بيانات مقفلة, فتح البريد القديم",
     app_lock_pin: "قفل التطبيق برمز PIN, PIN, قفل التطبيق, رمز PIN, رمز المرور",
     basics_section_title: "الأساسيات, كلمة المرور, أمان الحساب",
     duress_pin: "PIN الإكراه, PIN الطوارئ, PIN مزيف, إكراه",
-    security_keys: "مفاتيح الأمان, YubiKey, FIDO, webauthn, مفتاح مرور, مفتاح أجهزة",
-    password: "كلمة المرور, تغيير كلمة المرور, إعادة تعيين كلمة المرور, عبارة المرور",
-    change_password: "تغيير كلمة المرور, كلمة المرور, إعادة تعيين كلمة المرور, عبارة المرور",
-    browsers_and_devices: "المتصفحات والأجهزة, الجلسات, الأجهزة, المتصفحات, مسجل الدخول, تسجيل الخروج",
-    trusted_2fa_title: "أجهزة 2FA الموثوقة, الأجهزة الموثوقة, تذكر الجهاز, تخطي 2FA",
-    authenticator_app: "تطبيق المصادقة, 2FA, المصادقة الثنائية, رمز لمرة واحدة, totp, mfa",
-    two_factor_auth: "المصادقة الثنائية, 2FA, التحقق بخطوتين, رمز لمرة واحدة, totp, mfa",
-    login_alerts_sessions_title: "تنبيهات تسجيل الدخول والجلسات, تنبيهات الدخول, الجلسات",
+    security_keys:
+      "مفاتيح الأمان, YubiKey, FIDO, webauthn, مفتاح مرور, مفتاح أجهزة",
+    password:
+      "كلمة المرور, تغيير كلمة المرور, إعادة تعيين كلمة المرور, عبارة المرور",
+    change_password:
+      "تغيير كلمة المرور, كلمة المرور, إعادة تعيين كلمة المرور, عبارة المرور",
+    browsers_and_devices:
+      "المتصفحات والأجهزة, الجلسات, الأجهزة, المتصفحات, مسجل الدخول, تسجيل الخروج",
+    trusted_2fa_title:
+      "أجهزة 2FA الموثوقة, الأجهزة الموثوقة, تذكر الجهاز, تخطي 2FA",
+    authenticator_app:
+      "تطبيق المصادقة, 2FA, المصادقة الثنائية, رمز لمرة واحدة, totp, mfa",
+    two_factor_auth:
+      "المصادقة الثنائية, 2FA, التحقق بخطوتين, رمز لمرة واحدة, totp, mfa",
+    login_alerts_sessions_title:
+      "تنبيهات تسجيل الدخول والجلسات, تنبيهات الدخول, الجلسات",
     login_alerts: "تنبيهات تسجيل الدخول, تسجيل دخول جديد, إشعار تسجيل الدخول",
     session_security: "أمان الجلسة, مهلة الجلسة, الجلسات",
-    recent_sign_ins: "عمليات تسجيل الدخول الأخيرة, سجل تسجيل الدخول, سجل الدخول",
+    recent_sign_ins:
+      "عمليات تسجيل الدخول الأخيرة, سجل تسجيل الدخول, سجل الدخول",
     forward_secrecy: "السرية المستقبلية, ratchet, تدوير المفاتيح, pfs",
     encryption: "التشفير, PGP, OpenPGP, المفاتيح, تشفير من طرف إلى طرف",
-    tracking_protection_title: "الحماية من التتبع, متتبع, تتبع, بكسل التجسس, الخصوصية",
+    tracking_protection_title:
+      "الحماية من التتبع, متتبع, تتبع, بكسل التجسس, الخصوصية",
     images_section_title: "الصور, الصور البعيدة, تحميل الصور",
-    block_remote_images_label: "حظر الصور البعيدة, الصور البعيدة, تحميل الصور, صور خارجية, حظر الصور",
+    trusted_image_domains_label:
+      "النطاقات الموثوقة, تحميل الصور دائمًا, النطاقات المسموح بها, استثناءات الصور",
+    block_remote_images_label:
+      "حظر الصور البعيدة, الصور البعيدة, تحميل الصور, صور خارجية, حظر الصور",
     html_content_section_title: "محتوى HTML, html, محتوى منسق, الأنماط, الخطوط",
-    error_reports_title: "تقارير الأخطاء, تقارير الأعطال, القياس عن بعد, التشخيص",
+    error_reports_title:
+      "تقارير الأخطاء, تقارير الأعطال, القياس عن بعد, التشخيص",
     vanguard_title: "Aster Vanguard, Vanguard, وضع الإغلاق, حماية متقدمة",
     email_signature_title: "توقيع البريد, التوقيع, الخاتمة, تذييل",
     show_badges_in_signature: "إظهار الشارات في الرسائل, شارة, شارة التوقيع",
-    signature_placement: "موضع التوقيع, فوق الاقتباس, أسفل الاقتباس, مكان التوقيع",
+    signature_placement:
+      "موضع التوقيع, فوق الاقتباس, أسفل الاقتباس, مكان التوقيع",
     show_signature_separator: "فاصل التوقيع, فاصل, شرطات, خط التوقيع",
-    show_aster_branding: "علامة Aster Mail المائية, علامة مائية, العلامة التجارية, مرسل عبر Aster, تذييل",
+    show_aster_branding:
+      "علامة Aster Mail المائية, علامة مائية, العلامة التجارية, مرسل عبر Aster, تذييل",
     sound: "الصوت, صوت, نغمة, مستوى الصوت",
-    storage_breakdown_title: "ما الذي يستخدم مساحتك, استخدام التخزين, ما يشغل المساحة, تفصيل",
+    storage_breakdown_title:
+      "ما الذي يستخدم مساحتك, استخدام التخزين, ما يشغل المساحة, تفصيل",
     storage_capacity_title: "السعة, الحصة, حد التخزين, المساحة",
-    desktop_bridge_upgrade_title: "استخدم عميل البريد المفضل, Bridge, عميل البريد, IMAP, SMTP, عميل سطح المكتب",
-    desktop_bridge_title: "عميل البريد لسطح المكتب, Bridge, عميل البريد, IMAP, SMTP",
+    desktop_bridge_upgrade_title:
+      "استخدم عميل البريد المفضل, Bridge, عميل البريد, IMAP, SMTP, عميل سطح المكتب",
+    desktop_bridge_title:
+      "عميل البريد لسطح المكتب, Bridge, عميل البريد, IMAP, SMTP",
     updates: "التحديثات, إصدار جديد, تحديث التطبيق",
-    updates_auto_label: "التحقق من التحديثات تلقائيا, تحديث تلقائي, تحديثات تلقائية",
-    vacation_reply_title: "الرد أثناء الإجازة, الرد التلقائي, خارج المكتب, رسالة الغياب, مجيب تلقائي, إجازة",
+    updates_auto_label:
+      "التحقق من التحديثات تلقائيا, تحديث تلقائي, تحديثات تلقائية",
+    vacation_reply_title:
+      "الرد أثناء الإجازة, الرد التلقائي, خارج المكتب, رسالة الغياب, مجيب تلقائي, إجازة",
     build: "البناء, الإصدار, رقم البناء, إصدار",
     auth_privacy_policy: "سياسة الخصوصية, سياسة البيانات, قانوني",
     auth_terms_of_service: "شروط الخدمة, الشروط, شروط الاستخدام, قانوني",
-    mail_view_keyboard_shortcuts: "عرض كل اختصارات لوحة المفاتيح, اختصارات لوحة المفاتيح, مفاتيح الاختصار",
+    mail_view_keyboard_shortcuts:
+      "عرض كل اختصارات لوحة المفاتيح, اختصارات لوحة المفاتيح, مفاتيح الاختصار",
     trusted_devices_revoke_all: "إلغاء الكل, إزالة الأجهزة, إلغاء الثقة بالكل",
     screener_title: "فرز المرسلين، مرسلون جدد، مرسلون مجهولون، أول رسالة",
     screener_hold: "احتجاز الرسائل، حجر، الموافقة على المرسلين",

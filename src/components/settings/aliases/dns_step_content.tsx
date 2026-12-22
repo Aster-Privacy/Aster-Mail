@@ -23,7 +23,7 @@ import type { DnsProvider } from "@/data/dns_providers";
 import type { StepStatus } from "./dns_checklist";
 import type { DnsRecord } from "@/services/api/domains";
 
-import { ChevronDownIcon, ClockIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, ClockIcon } from "@/components/icons/theme_icons";
 import { CheckCircleIcon } from "@heroicons/react/20/solid";
 
 import { DnsRecordRows } from "./dns_record_rows";
@@ -197,8 +197,12 @@ function StepResult({
           </p>
           <p className="mt-0.5 text-[13px] leading-5 text-txt-muted">
             {t("settings.domain_connect_not_found_body")}
-            {tip && <> {t(tip)}</>}
           </p>
+          {tip && (
+            <p className="mt-2 text-[13px] leading-5 text-txt-secondary">
+              {t(tip)}
+            </p>
+          )}
         </div>
       </div>
     );
@@ -288,16 +292,15 @@ export function DnsStepContent({
               : t("settings.domain_connect_how_to")}
             <ChevronDownIcon className="h-3.5 w-3.5 flex-shrink-0 transition-transform duration-200 ease-out group-open:rotate-180" />
           </summary>
-          <ol className="mt-3 space-y-2">
+          <ol className="mt-3 space-y-2.5">
             {instructions.map((instruction, i) => (
-              <li
-                key={i}
-                className="flex items-start gap-2.5 text-[13px] leading-5 text-txt-secondary"
-              >
-                <span className="w-4 flex-shrink-0 text-end tabular-nums text-txt-muted">
-                  {i + 1}.
+              <li key={i} className="flex items-baseline gap-3">
+                <span className="w-4 flex-shrink-0 text-[13px] font-medium leading-5 tabular-nums text-txt-muted">
+                  {i + 1}
                 </span>
-                <span>{instruction}</span>
+                <span className="min-w-0 text-[13px] leading-5 text-txt-secondary">
+                  {instruction}
+                </span>
               </li>
             ))}
           </ol>

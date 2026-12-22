@@ -22,7 +22,7 @@ import type { DecryptedThreadMessage } from "@/types/thread";
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useCallback, useEffect, useRef, forwardRef } from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
@@ -34,6 +34,7 @@ import {
   type OriginalEmail,
 } from "@/services/mail_actions";
 import { use_auth } from "@/contexts/auth_context";
+import { block_if_sending_limited } from "@/services/sending_state";
 import {
   draft_save_refused,
   refuse_send_for_owner,
@@ -462,6 +463,8 @@ export const InlineReplySection = forwardRef<
     const now = Date.now();
 
     if (now - last_send_time_ref.current < 2000) return;
+
+    if (block_if_sending_limited()) return;
 
     const owner_refusal = refuse_send_for_owner(send_owner());
 

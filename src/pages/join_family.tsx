@@ -25,7 +25,7 @@ import {
   CheckCircleIcon,
   ExclamationTriangleIcon,
   ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import {
   join_family,
@@ -39,6 +39,7 @@ import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
 import { Logo } from "@/components/auth/auth_styles";
 import { ScrollablePage } from "@/components/common/scrollable_page";
 import { settle_within } from "@/lib/settle_within";
+import { marketing_url } from "@/lib/site_hosts";
 
 const PREVIEW_TIMEOUT_MS = 15000;
 const AUTH_WAIT_MS = 15000;
@@ -52,7 +53,6 @@ const TRANSPORT_FAILURE_CODES = new Set([
 function is_transport_failure(code?: string): boolean {
   return code !== undefined && TRANSPORT_FAILURE_CODES.has(code);
 }
-
 
 export default function JoinFamilyPage() {
   const [search_params] = useSearchParams();
@@ -206,7 +206,7 @@ export default function JoinFamilyPage() {
             </p>
           </div>
           <button
-            className="aster_btn aster_btn_primary aster_btn_lg w-full text-center block"
+            className="aster_btn aster_btn_depth aster_btn_lg w-full text-center block"
             type="button"
             onClick={() => window.location.reload()}
           >
@@ -259,7 +259,7 @@ export default function JoinFamilyPage() {
           </div>
           {preview_unreachable && (
             <button
-              className="aster_btn aster_btn_primary aster_btn_lg w-full text-center block"
+              className="aster_btn aster_btn_depth aster_btn_lg w-full text-center block"
               type="button"
               onClick={() => set_preview_attempt((n) => n + 1)}
             >
@@ -268,7 +268,7 @@ export default function JoinFamilyPage() {
           )}
           <Link
             className={`aster_btn aster_btn_lg w-full text-center block ${
-              preview_unreachable ? "aster_btn_secondary" : "aster_btn_primary"
+              preview_unreachable ? "aster_btn_secondary" : "aster_btn_depth"
             }`}
             to="/sign-in"
           >
@@ -311,7 +311,7 @@ export default function JoinFamilyPage() {
         </div>
 
         <div className="account_menu_card rounded-xl p-5 space-y-3">
-          <p className="text-xs font-semibold text-txt-muted uppercase tracking-wide">
+          <p className="text-[12px] font-semibold text-txt-muted">
             {t("settings.family_join_benefits_heading")}
           </p>
           {[
@@ -398,7 +398,7 @@ export default function JoinFamilyPage() {
 
         {is_authenticated && !is_wrong_recipient && !is_already_in_group ? (
           <button
-            className="aster_btn aster_btn_primary aster_btn_lg w-full flex items-center justify-center gap-2 disabled:opacity-60"
+            className="aster_btn aster_btn_depth aster_btn_lg w-full flex items-center justify-center gap-2 disabled:opacity-60"
             disabled={joining}
             onClick={handle_join}
           >
@@ -409,7 +409,7 @@ export default function JoinFamilyPage() {
           <div className="space-y-3">
             {!is_authenticated && (
               <Link
-                className="aster_btn aster_btn_primary aster_btn_lg w-full text-center block"
+                className="aster_btn aster_btn_depth aster_btn_lg w-full text-center block"
                 to={`/register?next=${encodeURIComponent(`/join/family?token=${token}`)}`}
               >
                 {t("settings.family_join_create_account")}
@@ -417,7 +417,7 @@ export default function JoinFamilyPage() {
             )}
             <Link
               className={`aster_btn aster_btn_lg w-full text-center block ${
-                is_authenticated ? "aster_btn_primary" : "aster_btn_secondary"
+                is_authenticated ? "aster_btn_depth" : "aster_btn_secondary"
               }`}
               to={`/sign-in?next=${encodeURIComponent(`/join/family?token=${token}`)}`}
             >
@@ -430,7 +430,7 @@ export default function JoinFamilyPage() {
           {t("settings.family_join_terms_prefix")}{" "}
           <a
             className="underline"
-            href="https://astermail.org/terms"
+            href={marketing_url("/terms")}
             rel="noopener noreferrer"
             target="_blank"
           >
@@ -439,7 +439,7 @@ export default function JoinFamilyPage() {
           {t("settings.family_join_terms_and")}{" "}
           <a
             className="underline"
-            href="https://astermail.org/privacy"
+            href={marketing_url("/privacy")}
             rel="noopener noreferrer"
             target="_blank"
           >

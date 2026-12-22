@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { Button, Checkbox } from "@aster/ui";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDownIcon, ChevronLeftIcon } from "@heroicons/react/20/solid";
@@ -47,12 +48,8 @@ import { GuardSignInPanel } from "@/components/guard/guard_sign_in_gate";
 import {
   stagger_container,
   fade_up_item,
-  button_tap,
   DEPTH_INPUT_WRAPPER_CLASS,
-  DEPTH_CTA_CLASS,
-  DEPTH_CTA_STYLE,
   BACK_BUTTON_CLASS,
-  BACK_BUTTON_STYLE,
   LABEL_CLASS,
   INNER_INPUT_CLASS,
 } from "@/components/auth/mobile_auth_motion";
@@ -290,12 +287,12 @@ export default function MobileSignInPage() {
         )}
       </AnimatePresence>
 
-      <div className="flex-1 overflow-y-auto px-6">
-        <div className="flex min-h-full flex-col justify-center py-10">
+      <div className="relative flex-1 overflow-y-auto px-5">
+        <div className="flex min-h-full flex-col justify-center py-8">
           {is_adding_account && (is_authenticated || !!previous_account_id) ? (
             <motion.div
               animate={{ opacity: 1 }}
-              className="mb-6"
+              className="absolute start-5 top-5"
               initial={reduce_motion ? false : { opacity: 0 }}
             >
               <button
@@ -324,12 +321,11 @@ export default function MobileSignInPage() {
           ) : (
             <motion.div
               animate={{ opacity: 1 }}
-              className="mb-4"
+              className="absolute start-5 top-2"
               initial={reduce_motion ? false : { opacity: 0 }}
             >
               <motion.button
                 className={BACK_BUTTON_CLASS}
-                style={BACK_BUTTON_STYLE}
                 type="button"
                 whileTap={{ opacity: 0.7 }}
                 onClick={() => navigate("/welcome")}
@@ -355,10 +351,10 @@ export default function MobileSignInPage() {
                 draggable={false}
                 src="/text_logo.png"
               />
-              <h1 className="mt-5 text-2xl font-semibold leading-tight text-[var(--text-primary)]">
+              <h1 className="mt-5 text-base font-semibold text-[var(--text-primary)]">
                 {t("auth.sign_in_to_aster")}
               </h1>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--text-tertiary)]">
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-tertiary)]">
                 {t("auth.enter_credentials")}
               </p>
             </motion.div>
@@ -525,45 +521,12 @@ export default function MobileSignInPage() {
               variants={reduce_motion ? undefined : fade_up_item}
             >
               <div className="flex items-center">
-                <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                  <button
-                    className="flex h-5 w-5 items-center justify-center rounded border transition-colors"
-                    disabled={is_loading}
-                    style={{
-                      backgroundColor: remember_me
-                        ? "var(--mobile-accent)"
-                        : is_dark
-                          ? "#1f1f1f"
-                          : "#ffffff",
-                      borderColor: remember_me
-                        ? "var(--mobile-accent)"
-                        : is_dark
-                          ? "#404040"
-                          : "#d1d5db",
-                    }}
-                    type="button"
-                    onClick={() => set_remember_me(!remember_me)}
-                  >
-                    {remember_me && (
-                      <svg
-                        className="h-3 w-3 text-[var(--accent-fg,#ffffff)]"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="3"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          d="M5 13l4 4L19 7"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    )}
-                  </button>
-                  <span className="text-sm text-[var(--text-secondary)]">
-                    {t("auth.keep_signed_in")}
-                  </span>
-                </label>
+                <Checkbox
+                  checked={remember_me}
+                  disabled={is_loading}
+                  label={t("auth.keep_signed_in")}
+                  onChange={() => set_remember_me(!remember_me)}
+                />
               </div>
             </motion.div>
 
@@ -583,17 +546,16 @@ export default function MobileSignInPage() {
               className="mt-4"
               variants={reduce_motion ? undefined : fade_up_item}
             >
-              <motion.button
-                className={DEPTH_CTA_CLASS}
+              <Button
+                className="!h-11 w-full"
+                variant="depth"
                 disabled={
                   is_loading || (!!TURNSTILE_SITE_KEY && !captcha_token)
                 }
-                style={DEPTH_CTA_STYLE}
-                whileTap={button_tap}
                 onClick={handle_login}
               >
                 {t("auth.sign_in")}
-              </motion.button>
+              </Button>
             </motion.div>
 
             <motion.p

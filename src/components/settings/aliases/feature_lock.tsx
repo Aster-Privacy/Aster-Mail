@@ -134,7 +134,21 @@ export function LockedFeature({
     return <>{children}</>;
   }
 
-  return <PlanLockedPanel description={message} feature={feature} />;
+  return (
+    <div className="relative space-y-2">
+      <PlanLockedPanel description={message} feature={feature} />
+      <fieldset
+        disabled
+        aria-hidden="true"
+        ref={(node) => {
+          if (node) node.inert = true;
+        }}
+        className="pointer-events-none m-0 min-w-0 border-0 p-0 opacity-75"
+      >
+        {children}
+      </fieldset>
+    </div>
+  );
 }
 
 export function LockedFeatureCard({

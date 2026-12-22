@@ -71,13 +71,30 @@ function in_thread_order(
   );
 }
 
+function is_bound_copy(message: DecryptedThreadMessage): boolean {
+  return !!message.e2e_verified && !!message.e2e_sender_bound;
+}
+
+function has_sender_doubt(message: DecryptedThreadMessage): boolean {
+  return (
+    !!message.sender_identity || message.sender_verification === "invalid"
+  );
+}
+
 function should_keep(
   earlier: DecryptedThreadMessage,
   incoming: DecryptedThreadMessage,
 ): boolean {
   if (incoming.payload_unavailable) return !earlier.payload_unavailable;
 
-  return !has_readable_body(incoming) && has_readable_body(earlier);
+  if (!has_readable_body(earlier)) return false;
+  if (!has_readable_body(incoming)) return true;
+
+  return (
+    is_bound_copy(earlier) &&
+    !is_bound_copy(incoming) &&
+    !has_sender_doubt(incoming)
+  );
 }
 
 export function keep_readable_bodies(
@@ -106,22 +123,26 @@ export function carry_local_reply_bodies(
   local_replies: DecryptedThreadMessage[],
   server: DecryptedThreadMessage[],
   previous_ids: Set<string>,
+  sent_id_of: (reply_id: string) => string | undefined = () => undefined,
 ): DecryptedThreadMessage[] {
-  const replies = [...local_replies].sort((a, b) =>
-    compare_timestamps_asc(a.timestamp, b.timestamp),
+  const arrivals = server.filter(
+    (m) => m.item_type === "sent" && !previous_ids.has(m.id),
   );
-  const arrivals = server
-    .filter((m) => m.item_type === "sent" && !previous_ids.has(m.id))
-    .sort((a, b) => compare_timestamps_asc(a.timestamp, b.timestamp));
+  const is_single_pair = local_replies.length === 1 && arrivals.length === 1;
   const fills = new Map<string, DecryptedThreadMessage>();
 
-  arrivals.slice(0, replies.length).forEach((arrival, index) => {
-    const reply = replies[index];
+  for (const reply of local_replies) {
+    const sent_id = sent_id_of(reply.id);
+    const arrival = sent_id
+      ? arrivals.find((m) => m.id === sent_id)
+      : is_single_pair
+        ? arrivals[0]
+        : undefined;
 
-    if (!has_readable_body(arrival) && has_readable_body(reply)) {
+    if (arrival && !has_readable_body(arrival) && has_readable_body(reply)) {
       fills.set(arrival.id, reply);
     }
-  });
+  }
 
   if (fills.size === 0) return server;
 

@@ -93,6 +93,7 @@ import {
 } from "@/services/key_trust_consent";
 import { carries_files } from "@/services/outgoing_files";
 import { save_failed_send_as_draft } from "@/components/compose/compose_failed_send_draft";
+import { block_if_sending_limited } from "@/services/sending_state";
 import {
   capture_send_owner,
   refuse_send_for_owner,
@@ -107,8 +108,10 @@ import {
   find_locked_expiry_feature,
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
+import { linked_sender_lacks_protection } from "@/components/compose/linked_sender_gate";
 import {
   collect_pgp_recipients,
+  has_chosen_lock,
   use_recipient_lock_scope,
   type RecipientLockScope,
 } from "@/services/recipient_lock_state";
@@ -338,6 +341,8 @@ export function use_compose_send({
       return;
     }
 
+    if (block_if_sending_limited()) return;
+
     const owner_refusal = refuse_send_for_owner(send_owner);
 
     if (owner_refusal) {
@@ -354,6 +359,28 @@ export function use_compose_send({
 
     if (selected_sender?.sending_disabled) {
       show_toast(t("errors.alias_sending_disabled"), "error");
+
+      return;
+    }
+
+    if (
+      linked_sender_lacks_protection({
+        sender: selected_sender,
+        require_encryption: preferences.require_encryption,
+        expires_at,
+        expiry_password,
+        locked_by_choice:
+          preferences.show_encryption_indicators &&
+          has_chosen_lock(
+            lock_scope,
+            [...recipients.to, ...recipients.cc, ...recipients.bcc].filter(
+              (r) => !is_internal_recipient(r),
+            ),
+            pgp_override,
+          ),
+      })
+    ) {
+      show_toast(t("common.connected_account_no_protection"), "error");
 
       return;
     }
@@ -476,8 +503,20 @@ export function use_compose_send({
         network_status = { connected: true };
       }
 
-      if (!network_status.connected && expiry_password) {
-        show_toast(t("common.offline_password_protected_unavailable"), "error");
+      const offline_refusal = network_status.connected
+        ? null
+        : expiry_password
+          ? t("common.offline_password_protected_unavailable")
+          : expires_at &&
+              preferences.require_encryption === true &&
+              [...recipients.to, ...recipients.cc, ...recipients.bcc].some(
+                (r) => !is_internal_recipient(r),
+              )
+            ? t("common.expiry_no_pgp")
+            : null;
+
+      if (offline_refusal) {
+        show_toast(offline_refusal, "error");
         last_send_time_ref.current = 0;
         forget_send(send_fingerprint);
         is_sending_ref.current = false;
@@ -884,7 +923,8 @@ export function use_compose_send({
       if (
         email_data.expires_at &&
         !email_data.expiry_password &&
-        pgp_recipients.length > 0
+        (pgp_recipients.length > 0 ||
+          (has_external && preferences.require_encryption === true))
       ) {
         show_toast(t("common.expiry_no_pgp"), "error");
         void keep_unsent_message();
@@ -1101,6 +1141,8 @@ export function use_compose_send({
       !scheduled_time
     )
       return;
+
+    if (block_if_sending_limited()) return;
 
     const scheduled_owner = capture_send_owner(
       draft_manager,

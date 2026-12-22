@@ -23,14 +23,13 @@ import type { SnoozeTargetId } from "@/utils/snooze_targets";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { CheckIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
-  MagnifyingGlassIcon,
-  XMarkIcon,
   ClockIcon,
   CalendarIcon,
-  CheckIcon,
   CheckCircleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 import { Checkbox } from "@aster/ui";
 
@@ -65,10 +64,10 @@ import {
   remove_ids as remove_index_ids,
   reindex_ids,
 } from "@/services/category_index";
-import { Input } from "@/components/ui/input";
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
+import { SearchField } from "@/components/ui/search_field";
 
 interface DecryptedEnvelope {
   from: { name: string; email: string };
@@ -438,20 +437,11 @@ export function SnoozeSimilarModal({
                 ) : (
                   <div key="content" className="flex flex-col">
                     <div className="px-4 pb-3">
-                      <div className="relative">
-                        <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-txt-muted" />
-                        <Input
-                          className="w-full"
-                          placeholder={t("common.search_senders")}
-                          style={{
-                            paddingInlineStart: "40px",
-                            paddingInlineEnd: "16px",
-                          }}
-                          type="text"
-                          value={search_query}
-                          onChange={(e) => set_search_query(e.target.value)}
-                        />
-                      </div>
+                      <SearchField
+                        placeholder={t("common.search_senders")}
+                        value={search_query}
+                        on_value_change={set_search_query}
+                      />
                     </div>
 
                     <div

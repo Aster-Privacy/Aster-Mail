@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { ReactNode, RefObject } from "react";
+import { InformationCircleIcon } from "@heroicons/react/24/solid";
 import type { DecryptedFolder } from "@/hooks/use_folders";
 import type { DecryptedTag } from "@/hooks/use_tags";
 import type { User } from "@/services/account_manager";
@@ -42,6 +43,7 @@ import { format_bytes } from "@/lib/utils";
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { show_toast } from "@/components/toast/simple_toast";
 import { TagIconPicker } from "@/components/tags/tag_icon_picker";
+import { AccountAvatarButton } from "@/components/ui/account_avatar_button";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
 import { FolderPasswordModal } from "@/components/folders/folder_password_modal";
 import { prompt_alias_limit_upgrade } from "@/components/settings/aliases/feature_lock";
@@ -49,9 +51,14 @@ import {
   TurnstileWidget,
   type TurnstileWidgetRef,
 } from "@/components/auth/turnstile_widget";
+import { scroll_to_storage_addons } from "@/components/layout/storage_meter";
 import mail_logo_url from "@/assets/mail_logo.webp";
+import { APP_VERSION } from "@/lib/version_check";
 import { show_upgrade_plans } from "@/stores/upgrade_store";
+import { PlanBadge, plan_badge_tier } from "@/components/common/plan_badge";
+import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { use_resubscribe } from "@/hooks/use_resubscribe";
+import { resolve_label_icon_name } from "@/lib/label_icon";
 import { use_primary_identity } from "@/lib/primary_identity";
 import { MobileAccountList } from "@/components/mobile/mobile_account_list";
 
@@ -77,11 +84,28 @@ export function AccountMenuSheet({
   handle_logout,
 }: AccountMenuSheetProps) {
   const { can_resubscribe, resubscribe } = use_resubscribe(is_open);
+  const { limits } = use_plan_limits();
   const { t } = use_i18n();
   const account_email = user?.email ?? "";
   const primary_identity = use_primary_identity(account_email);
   const shown_email = primary_identity.email || account_email;
   const shows_aster_address = primary_identity.is_custom && !!account_email;
+
+  const display_name = user?.display_name ?? user?.username ?? "";
+  const identity = {
+    avatar: (
+      <AccountAvatarButton
+        email={account_email}
+        image_url={user?.profile_picture}
+        is_paid_plan={user?.is_paid_plan === true}
+        name={display_name}
+        profile_color={user?.profile_color}
+        ring_offset_color="var(--bg-primary)"
+        size="xl"
+      />
+    ),
+    plan_badge: <PlanBadge plan_code={limits?.plan_code} />,
+  };
 
   const copy_address = async (address: string) => {
     if (!address) return;
@@ -100,6 +124,14 @@ export function AccountMenuSheet({
       on_close={on_close}
     >
       <AccountMenuSheetView
+        {...{
+          brand_src: "/text_logo_56.webp",
+          on_storage: () => {
+            on_close();
+            handle_nav("/settings/storage");
+            scroll_to_storage_addons();
+          },
+        }}
         email={shown_email}
         sign_in_text={
           shows_aster_address
@@ -112,14 +144,19 @@ export function AccountMenuSheet({
           shows_aster_address ? () => copy_address(account_email) : undefined
         }
         logo_src={mail_logo_url}
-        name={user?.display_name ?? user?.username ?? ""}
+        {...identity}
+        name={display_name}
         settings_label={t("settings.title")}
         sign_out_label={t("auth.sign_out")}
         storage_detail={`${format_bytes(storage_used)} ${t("common.of")} ${format_bytes(storage_total)}`}
         storage_label={t("common.storage_used")}
         storage_pct={storage_pct}
         upgrade_label={
-          can_resubscribe ? t("auth.resubscribe_to_aster") : t("common.upgrade")
+          can_resubscribe
+            ? t("auth.resubscribe_to_aster")
+            : plan_badge_tier(limits?.plan_code) === "supernova"
+              ? null
+              : t("common.upgrade")
         }
         on_settings={() => {
           on_close();
@@ -133,6 +170,12 @@ export function AccountMenuSheet({
         }}
       />
       <MobileAccountList handle_nav={handle_nav} on_close={on_close} />
+      {APP_VERSION && (
+        <p className="account_sheet_version">
+          <InformationCircleIcon aria-hidden="true" />
+          <span dir="ltr">{`Aster Mail ${APP_VERSION}`}</span>
+        </p>
+      )}
     </MobileBottomSheet>
   );
 }
@@ -145,7 +188,11 @@ interface DrawerCustomColorProps {
   children: ReactNode;
 }
 
-function DrawerCustomColor({ color, on_change, children }: DrawerCustomColorProps) {
+function DrawerCustomColor({
+  color,
+  on_change,
+  children,
+}: DrawerCustomColorProps) {
   const container_ref = useRef<HTMLDivElement>(null);
   const host_ref = useRef<HTMLElement | null>(null);
   const [host, set_host] = useState<HTMLElement | null>(null);
@@ -281,7 +328,7 @@ export function CreateLabelSheet({
           color={label_color}
           color_label={t("common.color_label")}
           colors={DRAWER_ROW_PLACEHOLDER}
-          icon={label_icon}
+          icon={resolve_label_icon_name(label_icon)}
           icon_label={t("common.icon_label")}
           icon_picker={
             <TagIconPicker
@@ -413,7 +460,7 @@ export function EditTagSheet({
           color_label={t("common.color_label")}
           colors={DRAWER_ROW_PLACEHOLDER}
           delete_label={t("common.delete")}
-          icon={edit_icon}
+          icon={resolve_label_icon_name(edit_icon)}
           icon_label={t("common.icon_label")}
           icon_picker={
             <TagIconPicker

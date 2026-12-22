@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeftIcon, GiftIcon, LinkIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, LinkIcon, GiftIcon } from "@heroicons/react/24/solid";
 
 import { IslandRow, IslandSection } from "@aster/ui";
 
@@ -336,18 +336,18 @@ export default function GiftsPage() {
         )}
         {load.state === "ready" &&
           (load.gifts.length > 0 || is_awaiting_new_gift) && (
-          <IslandSection
-            className="mt-12"
-            description={t("settings.gift_page_body")}
-            divided
-            title={t("settings.gift_history_title")}
-          >
-            {show_pending && <IslandRow label={t("settings.gift_pending")} />}
-            {load.gifts.map((gift) => (
-              <GiftRow key={gift.id} gift={gift} />
-            ))}
-          </IslandSection>
-        )}
+            <IslandSection
+              className="mt-12"
+              description={t("settings.gift_page_body")}
+              divided
+              title={t("settings.gift_history_title")}
+            >
+              {show_pending && <IslandRow label={t("settings.gift_pending")} />}
+              {load.gifts.map((gift) => (
+                <GiftRow key={gift.id} gift={gift} />
+              ))}
+            </IslandSection>
+          )}
       </div>
     </div>
   );

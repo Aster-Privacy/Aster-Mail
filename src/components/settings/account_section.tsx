@@ -26,12 +26,12 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import {
   CameraIcon,
   CheckCircleIcon,
-  ChevronDownIcon,
   ClipboardIcon,
   ExclamationCircleIcon,
   LockClosedIcon,
   PencilSquareIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 import { Island, IslandRow, IslandSection, IslandSections } from "@aster/ui";
 
 import { StepUpModal } from "./step_up_modal";
@@ -121,6 +121,7 @@ import { is_composing } from "@/utils/ime";
 import { MAX_DISPLAY_NAME_LENGTH } from "@/services/sanitize";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { is_email_shape } from "@/lib/email_shape";
+import { marketing_url } from "@/lib/site_hosts";
 
 function mask_email(email: string): string {
   const [local, domain] = email.split("@");
@@ -219,8 +220,7 @@ function FreePlanBanner() {
   if (is_onion_host() || plan_code !== "free") return null;
 
   return (
-    <Island className="relative" padding="none" tone="accent">
-      <span className="free_plan_ring" aria-hidden="true" />
+    <Island className="free_plan_banner" padding="none" tone="accent">
       <IslandRow
         description={t("settings.free_plan_description")}
         label={t("settings.free_plan_banner_title")}
@@ -970,6 +970,7 @@ export function AccountSection() {
                   description={t("badges.show_on_profile_description")}
                   label={t("badges.show_on_profile")}
                   toggle={{
+                    size: "lg",
                     checked: badge_prefs.show_badge_profile,
                     aria_label: t("badges.show_on_profile"),
                     on_change: (v) =>
@@ -980,6 +981,7 @@ export function AccountSection() {
                   description={t("badges.show_in_signature_description")}
                   label={t("badges.show_in_signature")}
                   toggle={{
+                    size: "lg",
                     checked: badge_prefs.show_badge_signature,
                     aria_label: t("badges.show_in_signature"),
                     on_change: (v) =>
@@ -1085,6 +1087,7 @@ export function AccountSection() {
             description={t("common.recovery_email_reminder_description")}
             label={t("common.recovery_email_reminder")}
             toggle={{
+              size: "lg",
               checked: !preferences.hide_recovery_email_reminder,
               aria_label: t("common.recovery_email_reminder"),
               on_change: (v) =>
@@ -1101,7 +1104,7 @@ export function AccountSection() {
               {t("common.inactivity_window")}
               <InfoPopover
                 description={inactivity_window_info_description}
-                learn_more_url="https://astermail.org/terms#section-9"
+                learn_more_url={marketing_url("/terms#section-9")}
                 title={t("common.inactivity_window_info_title")}
               />
             </span>

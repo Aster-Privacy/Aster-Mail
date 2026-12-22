@@ -112,10 +112,18 @@ export function sender_identity_field(
 export function invite_sender_proof(
   messages: readonly Pick<
     DecryptedThreadMessage,
-    "id" | "sender_identity" | "sent_encryption_scope"
+    "id" | "sender_identity" | "sent_encryption_scope" | "e2e_sender_bound"
   >[],
-  email: { id: string; sent_encryption_scope?: string },
-): { sender_identity?: string; sent_encryption_scope?: string } {
+  email: {
+    id: string;
+    sent_encryption_scope?: string;
+    e2e_sender_bound?: boolean;
+  },
+): {
+  sender_identity?: string;
+  sent_encryption_scope?: string;
+  e2e_sender_bound?: boolean;
+} {
   const entry = messages.find((message) => message.id === email.id);
 
   return {
@@ -123,5 +131,6 @@ export function invite_sender_proof(
     sent_encryption_scope: entry
       ? entry.sent_encryption_scope
       : email.sent_encryption_scope,
+    e2e_sender_bound: (entry ?? email).e2e_sender_bound,
   };
 }

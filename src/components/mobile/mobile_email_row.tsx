@@ -25,19 +25,18 @@ import type { MobileActionSheetItem } from "@aster/ui";
 import { memo, useRef, useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import {
-  PaperClipIcon,
-  StarIcon as StarOutlineIcon,
-  CheckIcon,
-  InboxIcon,
-  ClipboardDocumentIcon,
-  DocumentDuplicateIcon,
-} from "@heroicons/react/24/outline";
+import { StarIcon as StarOutlineIcon } from "@/components/icons/theme_icons";
 import {
   FaceSmileIcon,
   StarIcon as StarSolidIcon,
+  PaperClipIcon,
+  InboxIcon,
+  ClipboardDocumentIcon,
+  DocumentDuplicateIcon,
 } from "@heroicons/react/24/solid";
+import { CheckIcon } from "@heroicons/react/20/solid";
 
+import { SendingLimitedMark } from "@/components/common/sending_limited_tip";
 import { MarkUnreadIcon } from "@/components/email/read_state_icons";
 import {
   SwipeActions,
@@ -79,6 +78,7 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { list_select_slot_class } from "@/lib/list_density";
 import { custom_forward_via_domain } from "@/utils/forwarding_alias";
 import { strip_preview_filler } from "@/utils/preview_text";
+import { MobileLabelChips } from "@/components/mobile/mobile_label_chips";
 import { use_date_format } from "@/hooks/use_date_format";
 import {
   outgoing_profile_email,
@@ -624,7 +624,11 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             }`}
             data-testid="mobile-row-time"
           >
-            {format_email_list(new Date(timestamp))}
+            {email.sending_limited ? (
+              <SendingLimitedMark />
+            ) : (
+              format_email_list(new Date(timestamp))
+            )}
           </span>
         </div>
 
@@ -719,6 +723,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             )}
           </div>
         </div>
+        <MobileLabelChips className="mt-1" tags={email.tags ?? []} />
       </div>
     </div>
   );

@@ -23,30 +23,30 @@ import type { TranslationKey } from "@/lib/i18n";
 import type { RefObject } from "react";
 
 import { motion } from "framer-motion";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
-  XMarkIcon,
+  StarIcon as StarIconSolid,
+  UserPlusIcon,
   MagnifyingGlassIcon,
-  PlusIcon,
-  ChevronRightIcon,
   EnvelopeIcon,
   PhoneIcon,
   BuildingOffice2Icon,
   TrashIcon,
-  StarIcon,
   ClipboardDocumentIcon,
-  CheckIcon,
-  UserPlusIcon,
   ArrowDownTrayIcon,
   FunnelIcon,
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
+import {
+  PlusIcon,
+  ChevronRightIcon,
   BarsArrowDownIcon,
   BarsArrowUpIcon,
-} from "@heroicons/react/24/outline";
-import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
+} from "@heroicons/react/16/solid";
 import { Button } from "@aster/ui";
 import { Checkbox } from "@aster/ui";
 
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
-import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,6 +59,7 @@ import {
 } from "@/components/ui/dropdown_menu";
 import { use_should_reduce_motion } from "@/provider";
 import { format_number } from "@/lib/utils";
+import { SearchField } from "@/components/ui/search_field";
 
 interface ModalContactListProps {
   contacts: DecryptedContact[];
@@ -112,7 +113,6 @@ export function ModalContactList({
   selection_state,
   has_selection,
   selected_all_favorited,
-  copied_field,
   is_loading,
   error,
   sort_by,
@@ -173,39 +173,25 @@ export function ModalContactList({
           </div>
         </div>
 
-        <div className="relative">
-          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-[16px] h-[16px] pointer-events-none text-txt-muted" />
-          <Input
-            ref={search_input_ref}
-            className="w-full"
-            placeholder={t("common.search_contacts")}
-            style={{ paddingInlineStart: "38px", paddingInlineEnd: "36px" }}
-            value={search_query}
-            onChange={(e) => set_search_query(e.target.value)}
-          />
-          {search_query && (
-            <motion.button
-              animate={{ opacity: 1, scale: 1 }}
-              className="absolute end-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md"
-              initial={reduce_motion ? false : { opacity: 0, scale: 0.8 }}
-              whileHover={{ backgroundColor: "rgba(0,0,0,0.05)" }}
-              onClick={() => set_search_query("")}
-            >
-              <XMarkIcon className="w-3.5 h-3.5 text-txt-muted" />
-            </motion.button>
-          )}
-        </div>
+        <SearchField
+          ref={search_input_ref}
+          placeholder={t("common.search_contacts")}
+          value={search_query}
+          on_value_change={set_search_query}
+        />
       </div>
 
       {contacts.length > 0 && (
         <div className="flex items-center gap-2 px-5 py-2 border-b border-edge-secondary">
-          <div className="flex-shrink-0">
-            <Checkbox
-              checked={selection_state.all_selected}
-              indeterminate={selection_state.some_selected}
-              onCheckedChange={on_toggle_select_all}
-            />
-          </div>
+          {has_selection && (
+            <div className="flex-shrink-0">
+              <Checkbox
+                checked={selection_state.all_selected}
+                indeterminate={selection_state.some_selected}
+                onCheckedChange={on_toggle_select_all}
+              />
+            </div>
+          )}
 
           {has_selection ? (
             <div className="flex items-center gap-1 ms-1 flex-1">
@@ -243,11 +229,7 @@ export function ModalContactList({
                 variant="ghost"
                 onClick={on_copy_emails}
               >
-                {copied_field === "bulk-emails" ? (
-                  <CheckIcon className="h-3.5 w-3.5 text-green-500" />
-                ) : (
-                  <ClipboardDocumentIcon className="h-3.5 w-3.5 text-txt-secondary" />
-                )}
+                <ClipboardDocumentIcon className="h-3.5 w-3.5 text-txt-secondary" />
               </Button>
 
               <DropdownMenu>
@@ -276,7 +258,7 @@ export function ModalContactList({
               </DropdownMenu>
 
               <Button
-                className="h-7 w-7 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
+                className="h-7 w-7 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
                 size="icon"
                 variant="ghost"
                 onClick={on_delete_selected}
@@ -287,14 +269,11 @@ export function ModalContactList({
           ) : (
             <div className="flex items-center justify-between flex-1">
               <span className="text-[13px] ms-1 text-txt-muted">
-                {filtered_contacts.length === contacts.length
-                  ? t("common.contact_count", {
-                      count: contacts.length,
-                    })
-                  : t("common.n_of_n_contacts", {
-                      filtered: filtered_contacts.length,
-                      total: contacts.length,
-                    })}
+                {filtered_contacts.length !== contacts.length &&
+                  t("common.n_of_n_contacts", {
+                    filtered: filtered_contacts.length,
+                    total: contacts.length,
+                  })}
               </span>
 
               <div className="flex items-center gap-1">

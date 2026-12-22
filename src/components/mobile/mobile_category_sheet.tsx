@@ -20,7 +20,7 @@
 //
 import type { EmailCategory } from "@/types/email";
 
-import { CheckIcon } from "@heroicons/react/24/outline";
+import { CheckIcon } from "@heroicons/react/20/solid";
 
 import { category_icon } from "@/data/category_icons";
 import { use_i18n } from "@/lib/i18n/context";

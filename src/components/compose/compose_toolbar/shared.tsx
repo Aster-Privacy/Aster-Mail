@@ -167,7 +167,7 @@ const COMPOSE_CONTROL_BASE_CLASS =
   "press_scale flex-shrink-0 rounded-full transition-[background-color,color,transform] duration-150 disabled:cursor-not-allowed disabled:opacity-50";
 
 const COMPOSE_CONTROL_IDLE_CLASS =
-  "text-txt-tertiary hover:bg-[var(--aster-hover)] hover:text-txt-primary";
+  "text-txt-secondary hover:bg-[var(--aster-hover)] hover:text-txt-primary";
 
 export const COMPOSE_ICON_BUTTON_CLASS = `${COMPOSE_CONTROL_BASE_CLASS} ${COMPOSE_CONTROL_IDLE_CLASS} flex h-9 w-9 items-center justify-center`;
 

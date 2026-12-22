@@ -42,6 +42,7 @@ import { clear_attachment_preview_cache as revoke_attachment_preview_blobs } fro
 import { clear_decrypted_mime_attachments } from "@/services/decrypted_mime_attachments";
 import { clear_attachment_keys } from "@/services/crypto/inbound_attachment_keys";
 import { clear_unreadable_attachment_rows } from "@/services/crypto/attachment_crypto";
+import { clear_ratchet_lookup_misses } from "@/services/crypto/ratchet_prekey_bundle";
 import { clear_all_ratchet_states } from "@/services/crypto/ratchet_state_store";
 import { clear_preferred_sender_local } from "@/lib/preferred_sender";
 import { clear_display_address_local } from "@/lib/display_address_preference";
@@ -148,6 +149,7 @@ export async function clear_account_scoped_caches(
   clear_unreadable_attachment_rows();
   clear_profiles_cache();
   clear_external_key_cache();
+  clear_ratchet_lookup_misses();
   clear_contact_photo_cache();
   clear_unsubscribed_senders_cache();
   clear_removed_items();

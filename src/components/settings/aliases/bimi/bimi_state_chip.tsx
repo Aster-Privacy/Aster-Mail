@@ -27,7 +27,7 @@ import {
   ExclamationTriangleIcon,
   GlobeAltIcon,
   PencilSquareIcon,
-} from "@heroicons/react/16/solid";
+} from "@heroicons/react/24/solid";
 import { Badge } from "@aster/ui";
 
 import { BIMI_STATE_LABELS } from "./bimi_copy";

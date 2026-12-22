@@ -39,7 +39,7 @@ import {
   LockClosedIcon,
   MagnifyingGlassMinusIcon,
   MagnifyingGlassPlusIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";
@@ -71,6 +71,7 @@ interface DecryptedAttachmentInfo {
 interface PdfPreviewModalProps {
   att?: DecryptedAttachmentInfo;
   filename: string;
+  note?: string;
   on_close: () => void;
   reduce_motion: boolean;
   local_data?: ArrayBuffer;
@@ -595,6 +596,7 @@ function PdfPage({
 export function PdfPreviewModal({
   att,
   filename,
+  note,
   on_close,
   reduce_motion,
   local_data,
@@ -1000,9 +1002,6 @@ export function PdfPreviewModal({
           <div className="flex items-center justify-center w-[400px] max-w-[88vw] h-[300px]">
             <div className="flex flex-col items-center gap-2">
               <Spinner className="text-white/80" size="lg" />
-              <span className="text-white/60 text-sm">
-                {t("mail.loading_preview")}
-              </span>
             </div>
           </div>
         )}
@@ -1125,6 +1124,15 @@ export function PdfPreviewModal({
               ))}
             </div>
           </div>
+        )}
+
+        {note && (
+          <p
+            className="mt-2 max-w-[80ch] px-4 text-center text-sm text-white/80"
+            data-testid="pdf-note"
+          >
+            {note}
+          </p>
         )}
 
         {view_state !== "loading" && (

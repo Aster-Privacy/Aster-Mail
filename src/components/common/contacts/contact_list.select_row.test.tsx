@@ -74,12 +74,13 @@ const contacts: DecryptedContact[] = ["Ana", "Bruno"].map((name, i) => ({
 
 const noop = () => {};
 
-describe("contact list select-all and auto-save rows", () => {
+describe("contact list selection bar and auto-save setting", () => {
   let container: HTMLDivElement;
   let root: Root;
   let on_toggle_select_all: ReturnType<typeof vi.fn<() => void>>;
+  let on_clear_selection: ReturnType<typeof vi.fn<() => void>>;
 
-  const render_list = async () => {
+  const render_list = async (selected: string[] = []) => {
     await act(async () => {
       root.render(
         <MemoryRouter>
@@ -94,12 +95,13 @@ describe("contact list select-all and auto-save rows", () => {
             filtered_contacts={contacts}
             focused_index={-1}
             group_filter={null}
-            has_selection={false}
+            has_selection={selected.length > 0}
             is_loading={false}
             list_container_ref={createRef<HTMLDivElement>() as never}
             on_add_click={noop}
             on_add_selected_to_group={noop}
             on_bulk_create={async () => {}}
+            on_clear_selection={on_clear_selection}
             on_compose_email={noop}
             on_compose_to_recipients={noop}
             on_compose_to_selected={noop}
@@ -124,11 +126,12 @@ describe("contact list select-all and auto-save rows", () => {
             selected_all_favorited={false}
             selected_contact={null}
             selected_contacts={[]}
-            selected_ids={new Set()}
+            selected_ids={new Set(selected)}
             selection_state={{
-              selected_count: 0,
-              all_selected: false,
-              some_selected: false,
+              selected_count: selected.length,
+              all_selected: selected.length === contacts.length,
+              some_selected:
+                selected.length > 0 && selected.length < contacts.length,
             }}
             set_filter_by={noop}
             set_selected_contact={noop}
@@ -146,28 +149,31 @@ describe("contact list select-all and auto-save rows", () => {
     });
   };
 
-  const label_for = (text: string) =>
-    Array.from(container.querySelectorAll("label")).find(
-      (label) => label.textContent === text,
-    ) as HTMLLabelElement;
+  const selection_bar = () =>
+    container.querySelector("[role='toolbar']") as HTMLElement | null;
 
-  const control_for = (text: string) => {
-    const label = label_for(text);
+  const tab_row = () =>
+    container.querySelector("[role='tablist']")!.parentElement!;
 
-    return label.htmlFor
-      ? (container.ownerDocument.getElementById(
-          label.htmlFor,
-        ) as HTMLInputElement)
-      : null;
+  const open_menu = async () => {
+    const trigger = container.querySelector(
+      "button[aria-label='common.manage_contacts']",
+    ) as HTMLElement;
+
+    await act(async () => {
+      trigger.focus();
+      trigger.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+      );
+    });
   };
 
-  const select_all_checkbox = () =>
-    container.querySelector(
-      "input[aria-label='common.select_all']",
-    ) as HTMLInputElement | null;
-
-  const header_count = () =>
-    container.querySelector(".contact_list_header_label") as HTMLElement;
+  const auto_save_item = () =>
+    Array.from(
+      document.body.querySelectorAll<HTMLElement>("[role='menuitemcheckbox']"),
+    ).find((item) =>
+      item.textContent?.includes("settings.auto_save_recipients_to_contacts"),
+    );
 
   const click = async (element: Element) => {
     await act(async () => {
@@ -179,6 +185,7 @@ describe("contact list select-all and auto-save rows", () => {
     auto_save = false;
     update_preference.mockReset();
     on_toggle_select_all = vi.fn<() => void>();
+    on_clear_selection = vi.fn<() => void>();
     vi.spyOn(contacts_api, "list_contact_groups").mockResolvedValue({
       data: { groups: [] },
     } as never);
@@ -193,62 +200,67 @@ describe("contact list select-all and auto-save rows", () => {
     vi.restoreAllMocks();
   });
 
-  it("labels select-all and the auto-save switch as separate controls", async () => {
+  it("shows the tabs and no selection bar when nothing is selected", async () => {
     await render_list();
 
-    const select_all = select_all_checkbox();
-    const auto_save_switch = control_for(
-      "settings.auto_save_recipients_to_contacts",
+    expect(selection_bar()).toBeNull();
+    expect(tab_row().className).not.toContain("hidden");
+  });
+
+  it("puts the selection bar in place of the tabs", async () => {
+    await render_list(["c0"]);
+
+    expect(selection_bar()).toBeTruthy();
+    expect(tab_row().className).toContain("hidden");
+    expect(
+      selection_bar()!.querySelector(".contact_list_header_label")!.textContent,
+    ).toBe("common.selected_count");
+  });
+
+  it("selects all only from the checkbox, not from the count beside it", async () => {
+    await render_list(["c0"]);
+
+    await click(selection_bar()!.querySelector(".contact_list_header_label")!);
+    expect(on_toggle_select_all).not.toHaveBeenCalled();
+
+    await click(
+      selection_bar()!.querySelector("input[aria-label='common.select_all']")!,
+    );
+    expect(on_toggle_select_all).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears the selection from the close button", async () => {
+    await render_list(["c0", "c1"]);
+
+    await click(
+      selection_bar()!.querySelector(
+        "button[aria-label='common.clear_selection']",
+      )!,
     );
 
-    expect(select_all).toBeTruthy();
-    expect(auto_save_switch).toBeTruthy();
-    expect(select_all).not.toBe(auto_save_switch);
-    expect(select_all!.getAttribute("role")).toBeNull();
-    expect(select_all!.getAttribute("aria-label")).toBe("common.select_all");
-    expect(auto_save_switch!.getAttribute("role")).toBe("switch");
-    expect(auto_save_switch!.getAttribute("aria-checked")).toBe("false");
-    expect(
-      label_for("settings.auto_save_recipients_to_contacts").contains(
-        select_all,
-      ),
-    ).toBe(false);
-    expect(select_all!.closest("div")!.contains(auto_save_switch)).toBe(false);
+    expect(on_clear_selection).toHaveBeenCalledTimes(1);
   });
 
-  it("reflects the saved setting on the switch", async () => {
+  it("reflects the saved auto-save setting in the menu", async () => {
     auto_save = true;
     await render_list();
+    await open_menu();
 
-    const auto_save_switch = control_for(
-      "settings.auto_save_recipients_to_contacts",
-    )!;
-
-    expect(auto_save_switch.checked).toBe(true);
-    expect(auto_save_switch.getAttribute("aria-checked")).toBe("true");
+    expect(auto_save_item()!.getAttribute("aria-checked")).toBe("true");
   });
 
-  it("toggles the setting, not the selection, when its label is clicked", async () => {
+  it("saves the auto-save setting from the menu", async () => {
     await render_list();
+    await open_menu();
 
-    await click(label_for("settings.auto_save_recipients_to_contacts"));
+    expect(auto_save_item()!.getAttribute("aria-checked")).toBe("false");
 
-    expect(update_preference).toHaveBeenCalledTimes(1);
+    await click(auto_save_item()!);
+
     expect(update_preference).toHaveBeenCalledWith(
       "auto_save_recent_recipients",
       true,
       true,
     );
-    expect(on_toggle_select_all).not.toHaveBeenCalled();
-  });
-
-  it("selects all only from the checkbox, not from the count beside it", async () => {
-    await render_list();
-
-    await click(select_all_checkbox()!);
-    await click(header_count());
-
-    expect(on_toggle_select_all).toHaveBeenCalledTimes(1);
-    expect(update_preference).not.toHaveBeenCalled();
   });
 });

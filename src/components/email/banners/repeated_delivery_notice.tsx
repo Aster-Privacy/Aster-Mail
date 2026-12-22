@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useSyncExternalStore } from "react";
-import { ShieldExclamationIcon } from "@heroicons/react/24/outline";
+import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {

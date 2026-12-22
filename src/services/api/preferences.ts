@@ -90,6 +90,10 @@ import {
 import { locale_date_format, locale_time_format } from "@/utils/date_format";
 import { sanitize_kept_senders } from "@/utils/kept_unsubscribe_senders";
 import {
+  reconcile_trusted_image_domains,
+  sanitize_trusted_image_domains,
+} from "@/lib/trusted_image_domains";
+import {
   is_week_start_preference,
   type WeekStartPreference,
 } from "@/utils/week_start";
@@ -258,6 +262,8 @@ export interface UserPreferences {
   reduce_transparency: boolean;
   link_underlines: boolean;
   hide_scrollbars: boolean;
+  fill_all_icons: boolean;
+  keep_empty_reading_pane: boolean;
   hide_recovery_email_reminder: boolean;
   dyslexia_font: boolean;
   text_spacing: boolean;
@@ -291,6 +297,7 @@ export interface UserPreferences {
   sidebar_aliases_collapsed: boolean;
   sidebar_folders_show_all: boolean;
   sidebar_spam_unread_count: boolean;
+  sidebar_label_unread_count: boolean;
   sidebar_labels_show_all: boolean;
   sidebar_aliases_show_all: boolean;
   sidebar_minimized: boolean;
@@ -342,6 +349,7 @@ export interface UserPreferences {
   translate_never_languages: string[];
   muted_folder_tokens: string[];
   kept_unsubscribe_senders: string[];
+  trusted_image_domains: string[];
   muted_notification_categories: string[];
   inbox_page_size: number;
   iconic_sounds_enabled: boolean;
@@ -1109,6 +1117,8 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   reduce_transparency: false,
   link_underlines: false,
   hide_scrollbars: false,
+  fill_all_icons: false,
+  keep_empty_reading_pane: false,
   hide_recovery_email_reminder: false,
   dyslexia_font: false,
   text_spacing: false,
@@ -1141,6 +1151,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   sidebar_aliases_collapsed: true,
   sidebar_folders_show_all: false,
   sidebar_spam_unread_count: false,
+  sidebar_label_unread_count: false,
   sidebar_labels_show_all: false,
   sidebar_aliases_show_all: false,
   sidebar_minimized: false,
@@ -1192,6 +1203,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   translate_never_languages: [],
   muted_folder_tokens: [],
   kept_unsubscribe_senders: [],
+  trusted_image_domains: [],
   muted_notification_categories: [],
   inbox_page_size: DEFAULT_INBOX_PAGE_SIZE,
   iconic_sounds_enabled: false,
@@ -1417,6 +1429,8 @@ export function build_merged_preferences(
       ? merged.learn_from_category_moves
       : true;
   merged.hide_scrollbars = merged.hide_scrollbars === true;
+  merged.fill_all_icons = merged.fill_all_icons === true;
+  merged.keep_empty_reading_pane = merged.keep_empty_reading_pane === true;
   merged.show_date_headers = merged.show_date_headers === true;
   merged.inbox_continuous_scroll = merged.inbox_continuous_scroll === true;
   merged.hide_recovery_email_reminder =
@@ -1442,6 +1456,9 @@ export function build_merged_preferences(
     : [];
   merged.kept_unsubscribe_senders = sanitize_kept_senders(
     merged.kept_unsubscribe_senders,
+  );
+  merged.trusted_image_domains = sanitize_trusted_image_domains(
+    merged.trusted_image_domains,
   );
   merged.muted_folder_tokens = Array.isArray(merged.muted_folder_tokens)
     ? merged.muted_folder_tokens.filter((c) => typeof c === "string")
@@ -1469,6 +1486,8 @@ export function build_merged_preferences(
   );
   merged.sidebar_folders_show_all = merged.sidebar_folders_show_all === true;
   merged.sidebar_spam_unread_count = merged.sidebar_spam_unread_count === true;
+  merged.sidebar_label_unread_count =
+    merged.sidebar_label_unread_count === true;
   merged.sidebar_labels_show_all = merged.sidebar_labels_show_all === true;
   merged.sidebar_aliases_show_all = merged.sidebar_aliases_show_all === true;
 
@@ -1761,7 +1780,11 @@ export async function save_preferences(
   mode: "save" | "register" = "save",
 ): Promise<{ data: { success: boolean; blob_marker?: string | null } }> {
   try {
-    const blob_marker = await save_preferences_via_http(preferences, vault, mode);
+    const blob_marker = await save_preferences_via_http(
+      preferences,
+      vault,
+      mode,
+    );
 
     return { data: { success: blob_marker !== null, blob_marker } };
   } catch {
@@ -1827,6 +1850,12 @@ export function reconcile_preferences(
     );
   }
 
+  reconciled.trusted_image_domains = reconcile_trusted_image_domains(
+    base.trusted_image_domains,
+    current.trusted_image_domains,
+    server.trusted_image_domains,
+  );
+
   return reconciled;
 }
 
@@ -1842,11 +1871,13 @@ export async function prepare_preferences_payload(
 } | null> {
   try {
     const account = preference_account();
-    const expected_version = mode === "register" ? 0 :
-      accepted_preferences_version(account) ??
-      (revision_writes(account) && may_initialize_preferences(account)
+    const expected_version =
+      mode === "register"
         ? 0
-        : undefined);
+        : (accepted_preferences_version(account) ??
+          (revision_writes(account) && may_initialize_preferences(account)
+            ? 0
+            : undefined));
     const sealed = await encrypt_preferences(
       preferences,
       vault,

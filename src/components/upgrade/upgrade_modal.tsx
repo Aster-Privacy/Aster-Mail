@@ -22,6 +22,7 @@ import type { ChangeEvent, ComponentType, SVGProps } from "react";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { CheckCircleIcon } from "@heroicons/react/24/solid";
 import {
   ArrowTopRightOnSquareIcon,
   ArrowUpTrayIcon,
@@ -29,7 +30,6 @@ import {
   BeakerIcon,
   BoltIcon,
   ChatBubbleBottomCenterTextIcon,
-  CheckCircleIcon,
   CircleStackIcon,
   DocumentDuplicateIcon,
   EnvelopeOpenIcon,
@@ -45,8 +45,8 @@ import {
   TrashIcon,
   UserIcon,
   UsersIcon,
-} from "@heroicons/react/24/outline";
-import { Button } from "@aster/ui";
+} from "@/components/icons/theme_icons";
+import { Badge, Button } from "@aster/ui";
 
 import {
   Modal,
@@ -101,6 +101,7 @@ import {
 } from "@/stores/upgrade_store";
 import { checkout_error_text } from "@/components/settings/billing/checkout_error_text";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
+import { marketing_url } from "@/lib/site_hosts";
 
 const LIMIT_LABEL_KEY: Record<UpgradeLimitKey, string> = {
   max_email_aliases: "settings.usage_aliases",
@@ -113,6 +114,7 @@ const LIMIT_LABEL_KEY: Record<UpgradeLimitKey, string> = {
   max_external_accounts: "settings.ext_v2_usage_synced_accounts",
   max_send_only_accounts: "settings.ext_v2_usage_send_only_accounts",
   max_labels: "settings.folders_limit",
+  max_ghost_aliases_monthly: "settings.ghost_aliases_title",
   generic: "settings.upgrade_generic_resource",
 };
 
@@ -333,6 +335,7 @@ const PLAN_HIGHLIGHTS: Record<string, PlanHighlight[]> = {
 
 const LIMIT_HIGHLIGHT_KIND: Partial<Record<UpgradeLimitKey, HighlightKind>> = {
   max_email_aliases: "aliases",
+  max_ghost_aliases_monthly: "aliases",
   max_custom_domains: "domains",
   max_linked_accounts: "accounts",
 };
@@ -677,15 +680,29 @@ export function UpgradeModal() {
     ? t(LIMIT_LABEL_KEY[state.limit_key] as never) || state.resource_label
     : state.resource_label;
 
-  const title = is_storage
-    ? t("settings.storage_locked_title")
-    : is_resume
-      ? t("settings.upgrade_resume_title")
-      : is_offer
-        ? t("settings.offer_upgrade_title")
-        : is_manual
-          ? t("settings.win_back_offer_action")
-          : t("settings.upgrade_modal_title");
+  const has_headroom =
+    state.reason === "plan_limit" &&
+    !required_tier &&
+    limit_info !== null &&
+    limit_info.limit > 0 &&
+    limit_info.current < limit_info.limit;
+
+  const headroom_resource = resource_label
+    ? String(resource_label).toLowerCase()
+    : "";
+
+  const title =
+    has_headroom && headroom_resource
+      ? t("settings.upgrade_headroom_title", { resource: headroom_resource })
+      : is_storage
+        ? t("settings.storage_locked_title")
+        : is_resume
+          ? t("settings.upgrade_resume_title")
+          : is_offer
+            ? t("settings.offer_upgrade_title")
+            : is_manual
+              ? t("settings.win_back_offer_action")
+              : t("settings.upgrade_modal_title");
 
   const description = is_storage
     ? t("settings.plan_picker_storage_subtitle")
@@ -695,16 +712,23 @@ export function UpgradeModal() {
         ? t("settings.offer_upgrade_description")
         : is_manual
           ? t("settings.upgrade_for_more")
-          : required_tier
-            ? null
-            : limit_info && resource_label && plan_name
-              ? t("settings.plan_picker_limit_subtitle", {
-                  resource: String(resource_label).toLowerCase(),
-                  plan: plan_name,
-                })
-              : state.server_message && state.server_message.trim().length > 0
-                ? state.server_message
-                : t("settings.plan_picker_generic_subtitle");
+          : has_headroom && headroom_resource && plan_name && limit_info
+            ? t("settings.upgrade_headroom_subtitle", {
+                current: limit_info.current,
+                max: limit_info.limit,
+                resource: headroom_resource,
+                plan: plan_name,
+              })
+            : required_tier
+              ? null
+              : limit_info && resource_label && plan_name
+                ? t("settings.plan_picker_limit_subtitle", {
+                    resource: String(resource_label).toLowerCase(),
+                    plan: plan_name,
+                  })
+                : state.server_message && state.server_message.trim().length > 0
+                  ? state.server_message
+                  : t("settings.plan_picker_generic_subtitle");
 
   const required_for =
     is_manual || is_resume || is_offer
@@ -930,12 +954,12 @@ export function UpgradeModal() {
         <ModalHeader>
           {required_for_text && RequiredForIcon ? (
             <p
-              className="mb-1.5 flex items-start gap-1.5 text-[13px] font-medium leading-4 text-amber-700 dark:text-[var(--color-warning)]"
+              className="mb-2 flex items-center gap-2 text-sm font-medium leading-5 text-amber-700 dark:text-[var(--color-warning)]"
               data-testid="plan_required_for"
             >
               <RequiredForIcon
                 aria-hidden="true"
-                className="h-4 w-4 shrink-0"
+                className="size-5 shrink-0"
                 strokeWidth={1.75}
               />
               <span>{required_for_text}</span>
@@ -961,7 +985,7 @@ export function UpgradeModal() {
                   {" "}
                   <a
                     className="font-medium underline underline-offset-2"
-                    href="https://astermail.org/terms#section-2"
+                    href={marketing_url("/terms#section-2")}
                     rel="noopener noreferrer"
                     style={{ color: "var(--accent-color)" }}
                     target="_blank"
@@ -1114,12 +1138,9 @@ export function UpgradeModal() {
                             {tier.name}
                           </h5>
                           {is_featured && (
-                            <span
-                              className="text-[12px] font-medium"
-                              style={{ color: "var(--accent-color)" }}
-                            >
+                            <Badge className="flex-shrink-0" color="blue">
                               {t("settings.plan_recommended")}
-                            </span>
+                            </Badge>
                           )}
                         </div>
                         <div className="mt-2 flex items-baseline gap-1">

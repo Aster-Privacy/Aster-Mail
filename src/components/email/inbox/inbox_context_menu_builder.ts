@@ -30,6 +30,7 @@ import type {
 } from "./inbox_context_menu_types";
 
 import { build_core_context_menu_actions } from "./inbox_context_menu_actions_core";
+import { undo_snooze } from "@/components/email/inbox/undo_snooze";
 import { is_list_email_in_trash } from "@/components/email/viewer_shared/trash_placement";
 
 import { show_action_toast } from "@/components/toast/action_toast";
@@ -652,7 +653,11 @@ export function build_context_menu_actions(
         ? email.grouped_email_ids
         : [email.id];
 
-    const keeps_row = unarchive_keeps_row(current_view);
+    const was_snoozed =
+      current_view === "snoozed" ||
+      (!!email.snoozed_until &&
+        new Date(email.snoozed_until).getTime() > Date.now());
+    const keeps_row = unarchive_keeps_row(current_view) && !was_snoozed;
 
     if (keeps_row) update_email(email.id, { is_archived: false });
     else remove_email(email.id);
@@ -660,6 +665,14 @@ export function build_context_menu_actions(
     const result = await batch_unarchive({ ids: all_ids });
 
     if (result.data?.success) {
+      if (was_snoozed) {
+        await undo_snooze(all_ids).catch((caught) =>
+          ignore_error(
+            "components/email/inbox/inbox_context_menu_builder:handle_move_to_inbox",
+            caught,
+          ),
+        );
+      }
       await bulk_update_metadata_by_ids(all_ids, { is_archived: false }).catch(
         (caught) =>
           ignore_error(

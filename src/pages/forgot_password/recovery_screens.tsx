@@ -26,7 +26,6 @@ import { useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import {
   ArrowDownTrayIcon,
-  CheckIcon,
   DocumentDuplicateIcon,
   EnvelopeIcon,
   ExclamationTriangleIcon,
@@ -34,7 +33,8 @@ import {
   LifebuoyIcon,
   PrinterIcon,
   QuestionMarkCircleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { CheckIcon } from "@heroicons/react/20/solid";
 import { Checkbox, Island, IslandRow } from "@aster/ui";
 
 import { AccountChip, Alert, PasswordStrengthIndicator } from "./shared";
@@ -69,11 +69,12 @@ import { sanitize_username, clamp_password } from "@/services/sanitize";
 import { format_guard_time } from "@/components/guard/guard_waiting_screen";
 import { Spinner } from "@/components/ui/spinner";
 import { open_external } from "@/utils/open_link";
+import { help_center_url } from "@/lib/site_hosts";
 
 export type RecoveryFlow = ReturnType<typeof use_recovery_flow>;
 
 const SUPPORT_MAIL_URL = "mailto:support@astermail.org";
-const HELP_CENTER_URL = "https://astermail.org/help";
+const HELP_CENTER_URL = help_center_url();
 const ASTER_DOMAINS = ["astermail.org", "aster.cx"] as const;
 
 type AsterDomain = (typeof ASTER_DOMAINS)[number];
@@ -658,7 +659,10 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
         t("auth.save_new_recovery_codes"),
         t("auth.old_codes_invalidated"),
         <>
-          <RecoveryCodeList codes={flow.new_recovery_codes} test_id="recovery-new-code" />
+          <RecoveryCodeList
+            codes={flow.new_recovery_codes}
+            test_id="recovery-new-code"
+          />
           <OnboardingNote
             className="mt-3"
             icon={<ExclamationTriangleIcon />}
@@ -677,14 +681,8 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
                 },
                 {
                   id: "copy",
-                  icon: flow.copy_success ? (
-                    <CheckIcon />
-                  ) : (
-                    <DocumentDuplicateIcon />
-                  ),
-                  label: flow.copy_success
-                    ? t("common.copied")
-                    : t("auth.copy_codes_to_clipboard"),
+                  icon: <DocumentDuplicateIcon />,
+                  label: t("auth.copy_codes_to_clipboard"),
                   on_press: () => void flow.handle_copy_codes(),
                 },
                 {

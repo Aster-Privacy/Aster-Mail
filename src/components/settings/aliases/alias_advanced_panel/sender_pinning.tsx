@@ -22,7 +22,8 @@ import type {} from "@/services/api/aliases";
 import type {} from "@/lib/i18n/types";
 
 import { useCallback, useEffect, useState } from "react";
-import { TrashIcon, PlusIcon, UsersIcon } from "@heroicons/react/24/outline";
+import { TrashIcon, UsersIcon } from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import { Button, Input, Island, IslandEmpty, IslandRow } from "@aster/ui";
 
 import { ContactPickModal } from "./contact_pick_modal";
@@ -246,7 +247,7 @@ export function SenderPinningPanel({
             <Button
               disabled={busy || !email.trim()}
               size="lg"
-              variant="primary"
+              variant="depth"
               onClick={handle_add}
             >
               <PlusIcon className="w-4 h-4" />

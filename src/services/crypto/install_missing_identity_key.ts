@@ -30,6 +30,10 @@ import {
 } from "@/services/crypto/legacy_keks";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { HASH_ALG } from "@/services/crypto/constants";
+import {
+  capture_publish_owner,
+  publish_owner_is_current,
+} from "@/services/crypto/publish_owner";
 
 const MISSING_IDENTITY_KEY_MATERIAL = "undefined";
 const MISSING_IDENTITY_MAIL_CONTEXTS = [
@@ -121,8 +125,9 @@ let install_in_progress = false;
 export async function install_missing_identity_key(
   user_email: string | null,
   user_name: string | null,
+  owner_user_id: string | null = capture_publish_owner(),
 ): Promise<boolean> {
-  if (install_in_progress || !user_email) return false;
+  if (install_in_progress || !user_email || !owner_user_id) return false;
 
   const { get_vault_from_memory, get_raw_passphrase_from_memory } =
     await import("@/services/crypto/memory_key_store");
@@ -135,7 +140,7 @@ export async function install_missing_identity_key(
     if (!session_password_needed()) return false;
 
     const deferred = await with_session_password(
-      () => install_missing_identity_key(user_email, user_name),
+      () => install_missing_identity_key(user_email, user_name, owner_user_id),
       { interactive: false, defer_key: "identity_key_install" },
     );
 
@@ -149,7 +154,7 @@ export async function install_missing_identity_key(
       await import("@/services/crypto/vault_write_lock");
 
     return await with_vault_write_lock(() =>
-      install_under_lock(user_email, user_name || user_email),
+      install_under_lock(user_email, user_name || user_email, owner_user_id),
     );
   } catch (caught) {
     const { ignore_error } = await import("@/lib/ignore_error");
@@ -168,20 +173,22 @@ export async function install_missing_identity_key(
 async function install_under_lock(
   user_email: string,
   user_name: string,
+  owner_user_id: string,
 ): Promise<boolean> {
   const { sync_vault_with_server } =
     await import("@/services/crypto/ensure_ratchet_keys");
   const {
     get_vault_from_memory,
     get_raw_passphrase_from_memory,
-    get_vault_owner_id,
     MASTER_KEY_VAULT_FORMAT,
   } = await import("@/services/crypto/memory_key_store");
-  const owner_user_id = get_vault_owner_id();
+
+  if (!(await publish_owner_is_current(owner_user_id))) return false;
 
   const freshness = await sync_vault_with_server();
 
   if (freshness.status === "unverified") return false;
+  if (!(await publish_owner_is_current(owner_user_id))) return false;
 
   const vault =
     freshness.status === "adopted" ? freshness.vault : get_vault_from_memory();
@@ -192,7 +199,6 @@ async function install_under_lock(
   const { encrypt_vault } = await import("@/services/crypto/key_manager");
   const { update_vault, republish_pgp_key } =
     await import("@/services/api/key_rotation");
-  const { get_current_account } = await import("@/services/account_manager");
 
   const { new_vault, pgp_key_data } = await build_identity_key_install(
     vault,
@@ -205,18 +211,21 @@ async function install_under_lock(
     new_vault,
     passphrase,
   );
-  const account = await get_current_account();
+
+  if (!(await publish_owner_is_current(owner_user_id))) return false;
+
   const saved = await update_vault(
     encrypted_vault,
     vault_nonce,
     vault.data_kek ? MASTER_KEY_VAULT_FORMAT : new_vault.vault_format,
-    account?.user?.id,
+    owner_user_id,
     true,
     new_vault,
     vault,
   );
 
   if (!saved.success) return false;
+  if (!(await publish_owner_is_current(owner_user_id))) return false;
 
   const published = await republish_pgp_key(
     pgp_key_data as unknown as Record<string, unknown>,

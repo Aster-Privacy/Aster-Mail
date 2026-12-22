@@ -151,7 +151,7 @@ import {
   decrypt_ratchet_message,
   derive_conversation_id,
 } from "@/services/crypto/ratchet_manager";
-import { escrow_account_bound } from "@/services/crypto/ratchet_decrypt";
+import { escrow_account_bound } from "@/services/crypto/ratchet_opening_verdict";
 
 import {
   fetch_from_escrow,
@@ -1987,6 +1987,7 @@ describe("recovery lane trust", () => {
       expect.objectContaining({ sender: SENDER }),
       false,
       new_vault.ratchet_identity_public!,
+      { sender_confirmed: true },
     );
   });
 

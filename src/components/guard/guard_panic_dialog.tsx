@@ -29,7 +29,7 @@ import {
   ArrowRightStartOnRectangleIcon,
   ComputerDesktopIcon,
   NoSymbolIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import {
   guard_error_text,

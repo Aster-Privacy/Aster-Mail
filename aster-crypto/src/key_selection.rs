@@ -210,6 +210,13 @@ fn subkey_algo_is_supported(sub: &SignedPublicSubKey) -> bool {
     }
 }
 
+pub(crate) fn signature_expired(signature: &Signature, now: DateTime<Utc>) -> bool {
+    match (signature.created(), signature.signature_expiration_time()) {
+        (Some(signed_at), Some(duration)) if !duration.is_zero() => *signed_at + *duration <= now,
+        _ => false,
+    }
+}
+
 fn binding_state(sub: &SignedPublicSubKey, binding: &Signature, now: DateTime<Utc>) -> SubkeyState {
     let Some(signed_at) = binding.created() else {
         return SubkeyState::Unusable;
@@ -219,15 +226,10 @@ fn binding_state(sub: &SignedPublicSubKey, binding: &Signature, now: DateTime<Ut
     {
         return SubkeyState::NotYetValid;
     }
-    let signature_expired = binding
-        .signature_expiration_time()
-        .filter(|duration| !duration.is_zero())
-        .map(|duration| *signed_at + *duration <= now)
-        .unwrap_or(false);
     let key_expired = binding_expires_at(sub, binding)
         .map(|expiry| expiry <= now)
         .unwrap_or(false);
-    if signature_expired || key_expired {
+    if signature_expired(binding, now) || key_expired {
         SubkeyState::Expired
     } else {
         SubkeyState::Usable
@@ -394,8 +396,10 @@ pub(crate) fn select_encryption_subkey(
 fn newest_key_timestamp(spk: &SignedPublicKey) -> DateTime<Utc> {
     let primary = *PublicKeyTrait::created_at(&spk.primary_key);
     let subkeys = spk.public_subkeys.iter().flat_map(|sub| {
-        std::iter::once(*PublicKeyTrait::created_at(&sub.key))
-            .chain(sub.signatures.iter().filter_map(|s| s.created().copied()))
+        std::iter::once(*PublicKeyTrait::created_at(&sub.key)).chain(
+            certified_signatures(spk, sub, SignatureType::SubkeyBinding)
+                .filter_map(|s| s.created().copied()),
+        )
     });
     let certifications = verified_self_certifications(spk).filter_map(|s| s.created().copied());
     subkeys
@@ -694,6 +698,28 @@ mod tests {
 
     fn key_lifetime(lifetime: Duration) -> pgp::packet::Subpacket {
         pgp::packet::Subpacket::regular(SubpacketData::KeyExpirationTime(lifetime))
+    }
+
+    #[test]
+    fn only_certified_bindings_move_the_own_key_evaluation_time() {
+        let (secret, mut owner) = owner_pair();
+        let (other, _) = owner_pair();
+        let now = Utc::now() + Duration::hours(1);
+        let ahead = now + Duration::hours(9);
+        let binding_by = |signer: &pgp::composed::SignedSecretKey, sub: &SignedPublicSubKey| {
+            signature_config(SignatureType::SubkeyBinding, signer, ahead, Vec::new())
+                .sign_key_binding(signer, String::new, &sub.key)
+                .unwrap()
+        };
+
+        let foreign = binding_by(&other, &owner.public_subkeys[0]);
+        owner.public_subkeys[0].signatures.push(foreign);
+        assert_eq!(own_key_evaluation_time(&owner, now), now);
+
+        let certified = binding_by(&secret, &owner.public_subkeys[0]);
+        let certified_at = *certified.created().unwrap();
+        owner.public_subkeys[0].signatures.push(certified);
+        assert_eq!(own_key_evaluation_time(&owner, now), certified_at);
     }
 
     #[test]

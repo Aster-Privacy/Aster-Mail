@@ -136,6 +136,7 @@ import { use_sender_signature } from "@/hooks/use_sender_signature";
 import { use_ghost_mode } from "@/hooks/use_ghost_mode";
 import { use_ghost_sender_binding } from "@/hooks/use_ghost_sender_binding";
 import { send_via_external_account } from "@/services/api/external_accounts";
+import { block_if_sending_limited } from "@/services/sending_state";
 import { refuse_send_for_owner } from "@/services/compose_owner";
 import { use_send_owner_snapshot } from "@/hooks/use_send_owner_snapshot";
 import { list_attachments } from "@/services/api/attachments";
@@ -181,6 +182,7 @@ import {
   find_locked_expiry_feature,
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
+import { linked_sender_lacks_protection } from "@/components/compose/linked_sender_gate";
 
 export function use_forward_modal({
   is_open,
@@ -881,6 +883,8 @@ export function use_forward_modal({
     )
       return;
 
+    if (block_if_sending_limited()) return;
+
     const owner_refusal = refuse_send_for_owner(send_owner());
 
     if (owner_refusal) {
@@ -938,6 +942,19 @@ export function use_forward_modal({
 
     if (selected_sender?.sending_disabled) {
       show_toast(t("errors.alias_sending_disabled"), "error");
+
+      return;
+    }
+
+    if (
+      linked_sender_lacks_protection({
+        sender: selected_sender,
+        require_encryption: preferences.require_encryption,
+        expires_at,
+        expiry_password,
+      })
+    ) {
+      show_toast(t("common.connected_account_no_protection"), "error");
 
       return;
     }
@@ -1284,6 +1301,8 @@ export function use_forward_modal({
     preferences_from_server,
     on_close,
     expires_at,
+    expiry_password,
+    preferences.require_encryption,
     plan_limits,
     is_feature_locked,
     selected_sender,
@@ -1307,6 +1326,8 @@ export function use_forward_modal({
     if (schedule_gate_pending_ref.current || is_sending_ref.current) return;
 
     if (!user || !vault || !scheduled_time) return;
+
+    if (block_if_sending_limited()) return;
 
     const scheduled_owner_refusal = refuse_send_for_owner(send_owner());
 

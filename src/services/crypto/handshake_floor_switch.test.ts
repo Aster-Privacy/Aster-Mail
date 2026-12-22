@@ -245,6 +245,15 @@ describe("classical fallback for a contact seen with a signed post-quantum key",
     await expect(refuse_classical_fallback(PEER)).resolves.toBeUndefined();
   });
 
+  it("records the fallback for a contact seen with an unsigned post-quantum key", async () => {
+    h.enforced = true;
+    h.floor = floor_of(3, true, false);
+
+    await refuse_classical_fallback(PEER);
+
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
+  });
+
   it("refuses the fallback with the switch on when the remembered floor cannot be read", async () => {
     h.enforced = true;
     h.floor = "unreadable";

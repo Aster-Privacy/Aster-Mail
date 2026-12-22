@@ -18,11 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { OptionSelect } from "@/components/ui/option_select";
 import type { ReactElement } from "react";
 import type { ContactDateField, ContactDateFields } from "@/utils/date_utils";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { app_locale } from "@/utils/date_format";
@@ -94,45 +94,39 @@ export function ContactBirthdayInput({
     });
   };
 
-  const select_class = `${field_class_name} w-full appearance-none ps-3 pe-7`;
-
   const controls: Record<ContactDateField, ReactElement> = {
     month: (
       <div key="month" className="relative min-w-0 flex-[1.4] basis-0">
-        <select
+        <OptionSelect
           aria-label={`${label}, ${t("common.birthday_month")}`}
-          className={select_class}
           disabled={disabled}
+          options={[
+            { value: "", label: t("common.birthday_month") },
+            ...month_names.map((name, index) => ({
+              value: String(index + 1),
+              label: name,
+            })),
+          ]}
           value={fields.month}
-          onChange={(e) => update("month", e.target.value)}
-        >
-          <option value="">{t("common.birthday_month")}</option>
-          {month_names.map((name, index) => (
-            <option key={name} value={String(index + 1)}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <ChevronDownIcon className="pointer-events-none absolute end-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-txt-muted" />
+          on_value_change={(next) => update("month", next)}
+        />
       </div>
     ),
     day: (
-      <div key="day" className="relative w-20 flex-none">
-        <select
+      <div key="day" className="relative w-24 flex-none">
+        <OptionSelect
           aria-label={`${label}, ${t("common.birthday_day")}`}
-          className={select_class}
           disabled={disabled}
+          options={[
+            { value: "", label: t("common.birthday_day") },
+            ...Array.from({ length: max_day }, (_, index) => ({
+              value: String(index + 1),
+              label: String(index + 1),
+            })),
+          ]}
           value={fields.day}
-          onChange={(e) => update("day", e.target.value)}
-        >
-          <option value="">{t("common.birthday_day")}</option>
-          {Array.from({ length: max_day }, (_, index) => (
-            <option key={index} value={String(index + 1)}>
-              {index + 1}
-            </option>
-          ))}
-        </select>
-        <ChevronDownIcon className="pointer-events-none absolute end-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-txt-muted" />
+          on_value_change={(next) => update("day", next)}
+        />
       </div>
     ),
     year: (

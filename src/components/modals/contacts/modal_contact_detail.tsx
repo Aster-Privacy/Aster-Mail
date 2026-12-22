@@ -22,8 +22,8 @@ import type { DecryptedContact } from "@/types/contacts";
 import type { TranslationKey } from "@/lib/i18n";
 
 import { motion } from "framer-motion";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
-  XMarkIcon,
   ArrowLeftIcon,
   EnvelopeIcon,
   PhoneIcon,
@@ -31,16 +31,15 @@ import {
   DocumentTextIcon,
   PencilIcon,
   TrashIcon,
-  StarIcon,
   ClipboardDocumentIcon,
-  CheckIcon,
   UserPlusIcon,
   PaperAirplaneIcon,
   BriefcaseIcon,
   CalendarIcon,
   MapPinIcon,
   GlobeAltIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
@@ -83,7 +82,6 @@ interface ModalContactDetailProps {
 export function ModalContactDetail({
   selected_contact,
   full_name,
-  copied_field,
   t,
   on_back,
   on_close,
@@ -147,6 +145,11 @@ export function ModalContactDetail({
               <StarIcon className="w-5 h-5 fill-amber-400 text-amber-400" />
             )}
           </div>
+          {selected_contact.pronouns && (
+            <p className="text-[14px] mt-0.5 break-words text-txt-secondary">
+              {selected_contact.pronouns}
+            </p>
+          )}
           {(selected_contact.job_title || selected_contact.company) && (
             <p className="text-[14px] mt-0.5 text-txt-secondary">
               {selected_contact.job_title && selected_contact.company
@@ -177,7 +180,7 @@ export function ModalContactDetail({
               {t("common.edit")}
             </Button>
             <Button
-              className="h-10 w-10 p-0 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 border-transparent hover:border-red-200 dark:hover:border-red-500/30"
+              className="h-10 w-10 p-0 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)] border-transparent"
               variant="outline"
               onClick={() => on_delete(selected_contact)}
             >
@@ -196,7 +199,7 @@ export function ModalContactDetail({
                 <EnvelopeIcon className="w-4 h-4 text-txt-muted" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-txt-muted">
+                <p className="text-[12px] font-medium text-txt-muted">
                   {t("auth.email")}
                 </p>
                 <EmailProfileTrigger
@@ -219,11 +222,7 @@ export function ModalContactDetail({
                   on_copy(email, `email-${index}`);
                 }}
               >
-                {copied_field === `email-${index}` ? (
-                  <CheckIcon className="w-4 h-4 text-green-500" />
-                ) : (
-                  <ClipboardDocumentIcon className="w-4 h-4 text-txt-muted" />
-                )}
+                <ClipboardDocumentIcon className="w-4 h-4 text-txt-muted" />
               </motion.button>
             </div>
           ))}
@@ -234,7 +233,7 @@ export function ModalContactDetail({
                 <PhoneIcon className="w-4 h-4 text-txt-muted" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-txt-muted">
+                <p className="text-[12px] font-medium text-txt-muted">
                   {t("common.phone")}
                 </p>
                 <p className="text-[14px] -mt-0.5 text-txt-primary">
@@ -248,11 +247,7 @@ export function ModalContactDetail({
                 }}
                 onClick={() => on_copy(selected_contact.phone!, "phone")}
               >
-                {copied_field === "phone" ? (
-                  <CheckIcon className="w-4 h-4 text-green-500" />
-                ) : (
-                  <ClipboardDocumentIcon className="w-4 h-4 text-txt-muted" />
-                )}
+                <ClipboardDocumentIcon className="w-4 h-4 text-txt-muted" />
               </motion.button>
             </div>
           )}
@@ -263,7 +258,7 @@ export function ModalContactDetail({
                 <BuildingOffice2Icon className="w-4 h-4 text-txt-muted" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-txt-muted">
+                <p className="text-[12px] font-medium text-txt-muted">
                   {t("common.company")}
                 </p>
                 <p className="text-[14px] -mt-0.5 text-txt-primary">
@@ -279,7 +274,7 @@ export function ModalContactDetail({
                 <BriefcaseIcon className="w-4 h-4 text-txt-muted" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-txt-muted">
+                <p className="text-[12px] font-medium text-txt-muted">
                   {t("common.job_title")}
                 </p>
                 <p className="text-[14px] -mt-0.5 text-txt-primary">
@@ -295,7 +290,7 @@ export function ModalContactDetail({
                 <UserPlusIcon className="w-4 h-4 text-txt-muted" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-txt-muted">
+                <p className="text-[12px] font-medium text-txt-muted">
                   {t("common.relationship")}
                 </p>
                 <p className="text-[14px] -mt-0.5 text-txt-primary">
@@ -311,7 +306,7 @@ export function ModalContactDetail({
                 <CalendarIcon className="w-4 h-4 text-txt-muted" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-txt-muted">
+                <p className="text-[12px] font-medium text-txt-muted">
                   {t("common.birthday")}
                 </p>
                 <p className="text-[14px] -mt-0.5 text-txt-primary">
@@ -330,7 +325,7 @@ export function ModalContactDetail({
                   <MapPinIcon className="w-4 h-4 text-txt-muted" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-txt-muted">
+                  <p className="text-[12px] font-medium text-txt-muted">
                     {t("common.address")}
                   </p>
                   <p className="text-[14px] -mt-0.5 leading-relaxed text-txt-primary">
@@ -363,7 +358,7 @@ export function ModalContactDetail({
                 <GlobeAltIcon className="w-4 h-4 text-txt-muted" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-wider mb-1 text-txt-muted">
+                <p className="text-[12px] font-medium mb-1 text-txt-muted">
                   {t("common.social_links")}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -447,7 +442,7 @@ export function ModalContactDetail({
                 <DocumentTextIcon className="w-4 h-4 text-txt-muted" />
               </div>
               <div className="flex-1 min-w-0 pt-0.5">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-txt-muted">
+                <p className="text-[12px] font-medium text-txt-muted">
                   {t("common.notes")}
                 </p>
                 <p

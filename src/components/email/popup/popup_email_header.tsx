@@ -30,7 +30,8 @@ import type { DecryptedEmail } from "@/components/email/hooks/use_popup_viewer";
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
 import { useState, useMemo, useSyncExternalStore } from "react";
-import { ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import {
   live_sender_identity_reader,
@@ -48,6 +49,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { displayed_header } from "@/components/email/shared/displayed_header";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
 import { TrackingProtectionShield } from "@/components/email/tracking_protection_shield";
@@ -60,6 +62,7 @@ import {
 } from "@/components/ui/email_tag";
 import { use_tags } from "@/hooks/use_tags";
 import {
+  has_system_origin,
   is_system_email,
   trust_source_for_display,
   is_aster_trusted_sender,
@@ -69,12 +72,14 @@ import { PriorityBadge } from "@/components/email/priority_badge";
 import { priority_from_headers } from "@/services/mail_priority";
 import { VerifiedSenderBadge } from "@/components/email/verified_sender_badge";
 import {
+  is_sender_judged,
   trusted_sender_name,
   use_sender_trust,
+  use_sender_trust_context,
 } from "@/hooks/use_sender_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { ForwardedViaLine } from "@/components/email/shared/forwarded_via_line";
-import { get_label_hints } from "@/stores/label_hints_store";
+import { get_label_hints, type LabelHint } from "@/stores/label_hints_store";
 
 interface PopupEmailHeaderProps {
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
@@ -96,11 +101,13 @@ interface PopupEmailHeaderProps {
     icon?: string;
     show_icon?: boolean;
   }[];
+  label_tokens: string[];
+  is_hint_visible: (hint: LabelHint) => boolean;
 }
 
 export function PopupEmailHeader({
   t,
-  email: source_email,
+  email: opened_email,
   mail_item,
   is_fullscreen,
   thread_messages,
@@ -112,7 +119,10 @@ export function PopupEmailHeader({
   on_compose,
   tracking_report,
   label_hints,
+  label_tokens,
+  is_hint_visible,
 }: PopupEmailHeaderProps) {
+  const source_email = displayed_header(opened_email, thread_messages);
   const live_identity = useSyncExternalStore(
     subscribe_message_sender_identity,
     live_sender_identity_reader(source_email.id),
@@ -168,7 +178,7 @@ export function PopupEmailHeader({
         });
       }
     }
-    for (const token of mail_item?.tag_tokens ?? []) {
+    for (const token of label_tokens) {
       const tag = get_tag_by_token(token);
 
       if (tag?.name && !seen.has(token)) {
@@ -184,12 +194,15 @@ export function PopupEmailHeader({
     }
     const resolved =
       from_item.length === 0
-        ? label_hints?.length
-          ? label_hints
-          : get_label_hints(mail_item?.id ?? email.id)
+        ? (label_hints?.length
+            ? label_hints
+            : get_label_hints(mail_item?.id ?? email.id)
+          ).filter(is_hint_visible)
         : [
             ...from_item,
-            ...(label_hints ?? []).filter((hint) => !seen.has(hint.token)),
+            ...(label_hints ?? []).filter(
+              (hint) => !seen.has(hint.token) && is_hint_visible(hint),
+            ),
           ];
 
     if (is_system_email(email)) {
@@ -209,7 +222,8 @@ export function PopupEmailHeader({
   }, [
     mail_item?.labels,
     mail_item?.folders,
-    mail_item?.tag_tokens,
+    label_tokens,
+    is_hint_visible,
     mail_item?.id,
     label_hints,
     get_tag_by_token,
@@ -248,10 +262,14 @@ export function PopupEmailHeader({
     },
     { shown_name: raw_sender_name, shown_email: show_sender_email },
   );
-  const sender_trust =
-    (mail_item?.item_type ?? "received") === "received"
-      ? evaluated_trust
-      : null;
+  const { own_addresses } = use_sender_trust_context();
+  const sender_trust = is_sender_judged(
+    mail_item?.item_type,
+    email,
+    own_addresses,
+  )
+    ? evaluated_trust
+    : null;
   const marks_hidden = sender_trust?.show_identity_marks === false;
   const show_sender_name = trusted_sender_name(
     sender_trust,
@@ -272,6 +290,7 @@ export function PopupEmailHeader({
             has_recipient_key={!!mail_item?.has_recipient_key}
             is_external={!!mail_item?.is_external}
             is_received={mail_item?.item_type === "received"}
+            system_origin={has_system_origin(email)}
             sender_verification={email.sender_verification}
             size={20}
           />

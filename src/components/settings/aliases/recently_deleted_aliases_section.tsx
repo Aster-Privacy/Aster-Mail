@@ -22,11 +22,8 @@
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  ArrowUturnLeftIcon,
-  ChevronDownIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+import { ArrowUturnLeftIcon, TrashIcon } from "@heroicons/react/24/solid";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 import { Button, Island, IslandRow } from "@aster/ui";
 
 import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
@@ -290,7 +287,7 @@ export function RecentlyDeletedAliasesSection({
         type="button"
         onClick={() => set_expanded((v) => !v)}
       >
-        <h3 className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-txt-muted">
+        <h3 className="flex items-center gap-2 text-[12px] font-medium text-txt-muted">
           <TrashIcon aria-hidden="true" className="w-4 h-4 flex-shrink-0" />
           {t("settings.recently_deleted_aliases_title" as TranslationKey)}
           <span className="text-txt-muted opacity-70">({aliases.length})</span>

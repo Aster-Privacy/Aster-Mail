@@ -71,7 +71,6 @@ function AppRailComponent({
   const location = useLocation();
   const is_settings_view = location.pathname.startsWith("/settings");
   const [is_hidden, set_is_hidden] = useState(read_hidden);
-  const [is_swapping, set_is_swapping] = useState(false);
 
   const close_contacts = useCallback(() => {
     write_rail_contacts_open(false);
@@ -86,7 +85,6 @@ function AppRailComponent({
   const toggle_contacts = useCallback(() => {
     const next = !is_contacts_open;
 
-    set_is_swapping(next && (is_security_open || is_calendar_open));
     write_rail_contacts_open(next);
     on_contacts_open_change(next);
     if (next) {
@@ -106,7 +104,6 @@ function AppRailComponent({
   const toggle_security = useCallback(() => {
     const next = !is_security_open;
 
-    set_is_swapping(next && (is_contacts_open || is_calendar_open));
     write_rail_security_open(next);
     on_security_open_change(next);
     if (next) {
@@ -130,7 +127,6 @@ function AppRailComponent({
   const toggle_calendar = useCallback(() => {
     const next = !is_calendar_open;
 
-    set_is_swapping(next && (is_contacts_open || is_security_open));
     on_calendar_open_change(next);
     if (next) {
       write_rail_contacts_open(false);
@@ -146,12 +142,6 @@ function AppRailComponent({
     on_contacts_open_change,
     on_security_open_change,
   ]);
-
-  useEffect(() => {
-    if (!is_swapping) return;
-
-    set_is_swapping(false);
-  }, [is_swapping]);
 
   const is_slot_open = is_contacts_open || is_security_open || is_calendar_open;
 
@@ -232,18 +222,15 @@ function AppRailComponent({
         <>
           <QuickContactsPanel
             is_open={is_contacts_open}
-            is_swapping={is_swapping}
             on_close={close_contacts}
             on_compose={on_compose}
           />
           <QuickSecurityPanel
             is_open={is_security_open}
-            is_swapping={is_swapping}
             on_close={close_security}
           />
           <DesktopCalendarPanel
             is_open={is_calendar_open}
-            is_swapping={is_swapping}
             on_close={close_calendar}
           />
         </>

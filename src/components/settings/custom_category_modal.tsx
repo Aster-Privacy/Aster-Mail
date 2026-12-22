@@ -22,11 +22,11 @@ import type { CustomCategoryRule } from "@/data/category_catalog";
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
-  XMarkIcon,
   ArrowsPointingOutIcon,
   ArrowsPointingInIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { Input } from "@/components/ui/input";

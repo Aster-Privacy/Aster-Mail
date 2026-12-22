@@ -22,8 +22,9 @@ import type { PendingSendAttachment } from "@/services/pending_send_attachments"
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
+import { PaperClipIcon } from "@heroicons/react/24/solid";
 
-import { AttachmentCard } from "./card";
+import { AttachmentCard, AttachmentGrid } from "./card";
 import { ImagePreviewModal } from "./preview_modal";
 import { DecryptedAttachmentInfo } from "./types";
 
@@ -52,8 +53,8 @@ interface PendingAttachmentListProps {
   files: PendingSendAttachment[];
 }
 
-const PDF_THUMBNAIL_WIDTH = 400;
-const PDF_THUMBNAIL_HEIGHT = 280;
+const PDF_THUMBNAIL_WIDTH = 480;
+const PDF_THUMBNAIL_HEIGHT = 960;
 
 export function PendingAttachmentList({
   mail_item_id,
@@ -191,19 +192,7 @@ export function PendingAttachmentList({
     <>
       <div className="px-3 @md:px-4 py-3" data-testid="pending_attachments">
         <div className="text-xs text-txt-muted mb-2.5 font-medium flex items-center gap-1.5">
-          <svg
-            className="w-3.5 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.8}
-            viewBox="0 0 24 24"
-          >
-            <path
-              d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <PaperClipIcon aria-hidden="true" className="w-3.5 h-3.5" />
           {files.length}{" "}
           {files.length === 1
             ? t("mail.attachment_singular")
@@ -220,17 +209,22 @@ export function PendingAttachmentList({
             </>
           )}
         </div>
-        <div className="flex flex-wrap gap-2.5">
-          {files.map((file, index) => (
-            <AttachmentCard
-              key={file.id}
-              att={cards[index]}
-              is_downloading={false}
-              on_click={() => open(file)}
-              on_download={(e) => download(file, e)}
-            />
-          ))}
-        </div>
+        <AttachmentGrid
+          attachments={cards}
+          render_card={(att) => {
+            const file = files[att.seq_num];
+
+            return (
+              <AttachmentCard
+                key={att.id}
+                att={att}
+                is_downloading={false}
+                on_click={() => open(file)}
+                on_download={(e) => download(file, e)}
+              />
+            );
+          }}
+        />
       </div>
 
       <AnimatePresence>

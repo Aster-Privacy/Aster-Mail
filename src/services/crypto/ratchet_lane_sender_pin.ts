@@ -37,6 +37,7 @@ import {
   merge_lane_replay,
 } from "./lane_replay";
 import { queue_lane_replay, vault_lane_replay } from "./lane_replay_sync";
+import { get_vault_from_memory } from "./memory_key_store";
 
 export type LaneSenderPin = "pinned" | "unpinned" | "unreadable";
 
@@ -196,6 +197,8 @@ export async function claim_lane_nonce(
     return "unknown";
   }
 
+  const owner = get_vault_from_memory()?.identity_key;
+
   try {
     const slot = await open_contact(sender);
 
@@ -225,7 +228,9 @@ export async function claim_lane_nonce(
 
       await write_contact_entry(LANE_SEEN_PREFIX, slot, claim.record);
 
-      if (claim.changed) queue_lane_replay(sender, claim.record);
+      if (claim.changed && get_vault_from_memory()?.identity_key === owner) {
+        queue_lane_replay(sender, claim.record);
+      }
 
       return claim.freshness;
     });

@@ -26,7 +26,7 @@ import type {} from "@/components/email/use_email_viewer";
 import type {} from "@/components/email/hooks/preload_cache";
 
 import React from "react";
-import { NoSymbolIcon } from "@heroicons/react/24/outline";
+import { NoSymbolIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { ViewSourceModal } from "@/components/modals/view_source_modal";

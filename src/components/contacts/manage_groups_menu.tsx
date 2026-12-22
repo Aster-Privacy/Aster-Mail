@@ -18,16 +18,13 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import type { DecryptedContact } from "@/types/contacts";
 
 import { useMemo, useState } from "react";
 import { Tooltip } from "@aster/ui";
-import {
-  CheckIcon,
-  MinusIcon,
-  PlusIcon,
-  UserGroupIcon,
-} from "@heroicons/react/24/outline";
+import { UserGroupIcon } from "@heroicons/react/24/solid";
+import { CheckIcon, MinusIcon, PlusIcon } from "@heroicons/react/16/solid";
 
 import {
   DropdownMenu,
@@ -97,11 +94,13 @@ export function ManageGroupsMenu({
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           {groups.length === 0 ? (
-            <p className="px-2 py-2 text-[12px] text-txt-muted">
-              {is_loading
-                ? t("common.loading")
-                : t("common.no_contact_groups_yet")}
-            </p>
+            is_loading ? (
+              <SectionSpinner className="py-2" />
+            ) : (
+              <p className="px-2 py-2 text-[12px] text-txt-muted">
+                {t("common.no_contact_groups_yet")}
+              </p>
+            )
           ) : (
             groups.map((group) => {
               const state = membership.get(group.id) ?? "none";

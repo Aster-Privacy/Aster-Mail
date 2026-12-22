@@ -37,6 +37,7 @@ vi.mock("@/components/ui/dropdown_menu", () => {
     DropdownMenuSub: Pass,
     DropdownMenuSubTrigger: Pass,
     DropdownMenuSubContent: Pass,
+    DropdownMenuLabel: Pass,
   };
 });
 
@@ -158,7 +159,7 @@ function render_block(is_expanded: boolean, on_toggle: () => void): void {
 function find_text(text: string): HTMLElement {
   const match = Array.from(
     container!.querySelectorAll<HTMLElement>("span, bdi"),
-  ).find((node) => node.textContent === text);
+  ).find((node) => node.textContent?.replace(/^<(.*)>$/, "$1") === text);
 
   if (!match) throw new Error(`missing ${text}`);
 
@@ -201,7 +202,7 @@ describe("ThreadMessageBlock sender text selection", () => {
     const address = find_text("kosei@astermail.org");
 
     select_contents(address);
-    expect(window.getSelection()!.toString()).toBe("kosei@astermail.org");
+    expect(window.getSelection()!.toString()).toBe("<kosei@astermail.org>");
     drag_click(address);
 
     expect(on_toggle).not.toHaveBeenCalled();

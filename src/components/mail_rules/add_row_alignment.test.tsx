@@ -112,7 +112,7 @@ describe("add condition and add action rows", () => {
         "rounded-[var(--aster-radius-control)]",
       );
       expect(trigger!.className).toContain("focus-visible:ring-2");
-      expect(trigger!.closest("[data-add-row]")!.className).toContain("p-1.5");
+      expect(trigger!.closest("[data-add-row]")!.className).toContain("pt-1");
     }
   });
 

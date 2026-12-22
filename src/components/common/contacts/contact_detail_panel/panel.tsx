@@ -30,10 +30,19 @@ import type {
 import type {} from "@/lib/i18n";
 
 import { useEffect, useRef, useState } from "react";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
-  TrashIcon,
+  StarIcon as StarSolidIcon,
   CameraIcon,
+  TrashIcon,
   EnvelopeIcon,
+  MagnifyingGlassIcon,
+  PencilSquareIcon,
+  ArrowUpOnSquareIcon,
+  ArrowDownTrayIcon,
+  ChatBubbleBottomCenterTextIcon,
+  IdentificationIcon,
+  ClockIcon,
   PhoneIcon,
   ChatBubbleLeftRightIcon,
   CakeIcon,
@@ -42,20 +51,13 @@ import {
   MapPinIcon,
   GlobeAltIcon,
   HashtagIcon,
-  StarIcon,
+} from "@heroicons/react/24/solid";
+import {
   ChevronDownIcon,
   ChevronRightIcon,
-  MagnifyingGlassIcon,
-  PencilSquareIcon,
-  ArrowUpOnSquareIcon,
-  ArrowDownTrayIcon,
-  ChatBubbleBottomCenterTextIcon,
-  IdentificationIcon,
-  EllipsisHorizontalIcon,
-  ClockIcon,
   CheckIcon,
-} from "@heroicons/react/24/outline";
-import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
+} from "@heroicons/react/16/solid";
+import { EllipsisHorizontalIcon } from "@heroicons/react/20/solid";
 import { Button, Tooltip } from "@aster/ui";
 import { useNavigate } from "react-router-dom";
 
@@ -119,6 +121,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown_menu";
 import { compress_contact_avatar_file } from "@/utils/contact_avatar_image";
+import { MAX_PRONOUNS_LENGTH } from "@/utils/contact_pronouns";
 import { normalize_related_people } from "@/utils/contact_relations";
 import {
   MAX_SOCIAL_LABEL_LENGTH,
@@ -249,41 +252,44 @@ export function ContactDetailPanel({
       m.value.trim(),
     );
 
-    const base: ContactFormData = sync_legacy_fields({
-      first_name: draft.first_name.trim(),
-      last_name: draft.last_name.trim(),
-      emails: [],
-      birthday: draft.birthday.trim() || undefined,
-      notes: draft.notes.trim() || undefined,
-      profile_color: draft.profile_color,
-      avatar_url: draft.avatar_url,
-      is_favorite: selected_contact?.is_favorite ?? false,
-      company: draft.company.trim() || undefined,
-      job_title: draft.role.trim() || undefined,
-      social_links: selected_contact?.social_links,
-      relationship: selected_contact?.relationship,
-      groups: selected_contact?.groups,
-      middle_name: draft.middle_name.trim() || undefined,
-      title: draft.title.trim() || undefined,
-      name_suffix: draft.name_suffix.trim() || undefined,
-      phonetic_first_name: draft.phonetic_first_name.trim() || undefined,
-      phonetic_middle_name: draft.phonetic_middle_name.trim() || undefined,
-      phonetic_last_name: draft.phonetic_last_name.trim() || undefined,
-      nickname: draft.nickname.trim() || undefined,
-      role: draft.role.trim() || undefined,
-      department: draft.department.trim() || undefined,
-      comment: draft.comment.trim() || undefined,
-      pronouns: draft.pronouns.trim() || undefined,
-      email_entries: draft.email_entries,
-      phone_entries: draft.phone_entries,
-      address_entries: draft.address_entries,
-      date_entries,
-      related_people,
-      social_networks,
-      websites,
-      instant_messengers,
-      extra_fields: selected_contact?.extra_fields,
-    });
+    const base: ContactFormData = sync_legacy_fields(
+      {
+        first_name: draft.first_name.trim(),
+        last_name: draft.last_name.trim(),
+        emails: [],
+        birthday: draft.birthday.trim() || undefined,
+        notes: draft.notes.trim() || undefined,
+        profile_color: draft.profile_color,
+        avatar_url: draft.avatar_url,
+        is_favorite: selected_contact?.is_favorite ?? false,
+        company: draft.company.trim() || undefined,
+        job_title: draft.role.trim() || undefined,
+        social_links: selected_contact?.social_links,
+        relationship: selected_contact?.relationship,
+        groups: selected_contact?.groups,
+        middle_name: draft.middle_name.trim() || undefined,
+        title: draft.title.trim() || undefined,
+        name_suffix: draft.name_suffix.trim() || undefined,
+        phonetic_first_name: draft.phonetic_first_name.trim() || undefined,
+        phonetic_middle_name: draft.phonetic_middle_name.trim() || undefined,
+        phonetic_last_name: draft.phonetic_last_name.trim() || undefined,
+        nickname: draft.nickname.trim() || undefined,
+        role: draft.role.trim() || undefined,
+        department: draft.department.trim() || undefined,
+        comment: draft.comment.trim() || undefined,
+        pronouns: draft.pronouns,
+        email_entries: draft.email_entries,
+        phone_entries: draft.phone_entries,
+        address_entries: draft.address_entries,
+        date_entries,
+        related_people,
+        social_networks,
+        websites,
+        instant_messengers,
+        extra_fields: selected_contact?.extra_fields,
+      },
+      is_creating_new ? undefined : selected_contact,
+    );
 
     if (is_creating_new) {
       if (!on_inline_create) return;
@@ -536,7 +542,7 @@ export function ContactDetailPanel({
                       </DropdownMenuItem>
                       {can_share_native && (
                         <DropdownMenuItem onSelect={handle_download_vcard}>
-                          <ArrowDownTrayIcon className="w-4 h-4" />
+                          <ArrowDownTrayIcon className="w-4 h-4 stroke-current stroke-[1.1]" />
                           {t("common.export_selection_vcf")}
                         </DropdownMenuItem>
                       )}
@@ -663,6 +669,7 @@ export function ContactDetailPanel({
                 />
                 <input
                   className={FIELD_CLASS}
+                  maxLength={MAX_PRONOUNS_LENGTH}
                   placeholder={t("common.pronouns")}
                   readOnly={!is_editing}
                   value={draft.pronouns}

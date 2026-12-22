@@ -24,6 +24,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   MESSAGE_SKIP_BUDGET,
+  PAYLOAD_SKIP_BUDGET,
   SKIPPED_KEY_RETENTION_MS,
   clamp_skipped_timestamps,
   consume_skip_budget,
@@ -178,6 +179,42 @@ describe("skip budget per message", () => {
         MESSAGE_SKIP_BUDGET,
       ),
     ).toBe(true);
+  });
+
+  it("keeps the budget of the original apart from a copy with other fields", () => {
+    const header = {
+      dh_public: "dh",
+      previous_chain_length: 0,
+      message_number: 1,
+      v: 3,
+      sb: "binding",
+    };
+    const original = { nonce: "n-kc", ciphertext: "c-kc", header, kc: "kc" };
+    const copies = [
+      { ...original, kc: "other" },
+      { ...original, header: { ...header, previous_chain_length: 9 } },
+      { ...original, header: { ...header, sb: "other" } },
+    ];
+
+    for (const copy of copies) {
+      expect(consume_skip_budget(copy, MESSAGE_SKIP_BUDGET)).toBe(true);
+      expect(consume_skip_budget(copy, 1)).toBe(false);
+    }
+    expect(consume_skip_budget(original, MESSAGE_SKIP_BUDGET)).toBe(true);
+  });
+
+  it("limits the work for all copies of one ciphertext together", () => {
+    const attempt = (index: number) =>
+      consume_skip_budget(
+        { nonce: "n-all", ciphertext: "c-all", kc: `kc-${index}` },
+        MESSAGE_SKIP_BUDGET,
+      );
+    const allowed = PAYLOAD_SKIP_BUDGET / MESSAGE_SKIP_BUDGET;
+
+    for (let index = 0; index < allowed; index++) {
+      expect(attempt(index)).toBe(true);
+    }
+    expect(attempt(allowed)).toBe(false);
   });
 
   it("refuses a negative cost", () => {

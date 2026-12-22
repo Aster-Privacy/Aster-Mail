@@ -628,3 +628,167 @@ describe("short spanish replies in one thread", () => {
     ).toBe("nl");
   });
 });
+
+const PARAGRAPHS = {
+  en: "Hello everyone, the summer schedule for the community garden is ready and you can find it below. We have moved the watering hours to the evening because it is cooler, and we would like you to tell us if this works for you.",
+  de: "Hallo zusammen, der Sommerplan für den Gemeinschaftsgarten ist fertig und Sie finden ihn unten. Wir haben die Zeiten zum Gießen auf den Abend verlegt, weil es dann kühler ist, und wir bitten Sie um eine kurze Antwort.",
+  fr: "Bonjour à tous, le programme du jardin est prêt et vous pouvez le consulter dans le document joint. Nous avons déplacé les heures pour le soir, merci de nous dire si cette solution est bonne pour vous.",
+  ja: "こんにちは。夏の予定表ができましたのでお知らせします。水やりの時間は夕方に変更しました。ご都合が悪い場合はご連絡ください。",
+};
+
+function offered(
+  body_text: string,
+  accepted: LanguageCode[] = ["en"],
+  never: LanguageCode[] = [],
+): LanguageCode | null {
+  const decision = decide_translation({
+    mode: "ask",
+    translatable: true,
+    message_id: body_text,
+    body_text,
+    target: accepted[0],
+    configured_accepted: accepted,
+    never_languages: new Set(never),
+  });
+
+  return decision.kind === "idle" ? null : decision.language;
+}
+
+describe("mixed language mail", () => {
+  beforeEach(clear_detection_cache);
+
+  it("leaves mail written only in an accepted language alone", () => {
+    const accepted_mail: Array<[LanguageCode, string]> = [
+      ["en", PARAGRAPHS.en],
+      ["de", PARAGRAPHS.de],
+      ["fr", PARAGRAPHS.fr],
+      ["ja", `${PARAGRAPHS.ja}\n\n東京都千代田区丸の内一丁目九番一号`],
+    ];
+
+    for (const [language, text] of accepted_mail) {
+      expect(offered(text, [language])).toBeNull();
+      expect(offered(`${text}\n\n${text}`, [language])).toBeNull();
+    }
+  });
+
+  it("offers mail written only in another language", () => {
+    expect(offered(PARAGRAPHS.de)).toBe("de");
+    expect(offered(PARAGRAPHS.fr)).toBe("fr");
+    expect(offered(PARAGRAPHS.ja)).toBe("ja");
+  });
+
+  it.each(["de", "fr", "ja"] as const)(
+    "offers %s in a half and half mail in either order",
+    (language) => {
+      expect(offered(`${PARAGRAPHS.en}\n\n${PARAGRAPHS[language]}`)).toBe(
+        language,
+      );
+      expect(offered(`${PARAGRAPHS[language]}\n\n${PARAGRAPHS.en}`)).toBe(
+        language,
+      );
+    },
+  );
+
+  it("offers a half and half mail that has no line breaks", () => {
+    expect(offered(`${PARAGRAPHS.en} ${PARAGRAPHS.de}`)).toBe("de");
+  });
+
+  it("offers a foreign paragraph in a mostly english mail", () => {
+    expect(
+      offered(
+        [PARAGRAPHS.en, PARAGRAPHS.en, PARAGRAPHS.de, PARAGRAPHS.en].join(
+          "\n\n",
+        ),
+      ),
+    ).toBe("de");
+  });
+
+  it("offers a long foreign section in a very long english mail", () => {
+    expect(
+      offered(
+        [
+          ...Array.from({ length: 12 }, () => PARAGRAPHS.en),
+          ...Array.from({ length: 3 }, () => PARAGRAPHS.de),
+        ].join("\n\n"),
+      ),
+    ).toBe("de");
+  });
+
+  it("offers the unread language when every other part is accepted", () => {
+    expect(
+      offered([PARAGRAPHS.en, PARAGRAPHS.de, PARAGRAPHS.fr].join("\n\n"), [
+        "en",
+        "de",
+      ]),
+    ).toBe("fr");
+    expect(
+      offered(`${PARAGRAPHS.en}\n\n${PARAGRAPHS.de}`, ["en", "de"]),
+    ).toBeNull();
+  });
+
+  it("skips never translated languages and offers the other one", () => {
+    expect(
+      offered(`${PARAGRAPHS.en}\n\n${PARAGRAPHS.de}`, ["en"], ["de"]),
+    ).toBeNull();
+    expect(
+      offered(
+        [PARAGRAPHS.de, PARAGRAPHS.de, PARAGRAPHS.fr].join("\n\n"),
+        ["en"],
+        ["de"],
+      ),
+    ).toBe("fr");
+  });
+
+  it("leaves an english mail with a short foreign quote alone", () => {
+    expect(
+      offered(
+        `${PARAGRAPHS.en}\n\nAs my neighbor says, "Der frühe Vogel fängt den Wurm, und das ist auch gut."\n\n${PARAGRAPHS.en}`,
+      ),
+    ).toBeNull();
+    expect(
+      offered(
+        `${PARAGRAPHS.en}\n\nThe sign said 本日は休業です.\n\n${PARAGRAPHS.en}`,
+      ),
+    ).toBeNull();
+  });
+
+  it("does not guess on a very short mail in a shared script", () => {
+    expect(offered("Danke, bis morgen.")).toBeNull();
+    expect(offered("Thanks, see you.")).toBeNull();
+    expect(offered("ok 好的")).toBeNull();
+  });
+
+  it("offers a short mail written in another script", () => {
+    expect(offered("明日の会議は十時からです。")).toBe("ja");
+  });
+
+  it("does not guess on mail with little text", () => {
+    expect(offered("")).toBeNull();
+    expect(
+      offered(
+        "https://example.com/a\n\nOrder 48213\n\n12:30\n\n+49 30 1234567\n\nBerlin, Hamburg, München",
+      ),
+    ).toBeNull();
+  });
+
+  it("ignores foreign text inside quoted lines and signatures", () => {
+    expect(
+      offered(`${PARAGRAPHS.en}\n\n> ${PARAGRAPHS.de}\n-- \n${PARAGRAPHS.de}`),
+    ).toBeNull();
+  });
+
+  it("does not take informal dutch or german for french", () => {
+    expect(
+      offered(
+        "Hiermee ontgrendel je de map en verwijder je de extra beveiligingslaag. Je gegevens blijven versleuteld.",
+        ["nl"],
+      ),
+    ).toBeNull();
+    expect(
+      offered(
+        "Dein Konto hat keinen Rettungscode. Ohne ihn kommst du nicht mehr hinein, wenn du alle Geräte verlierst.",
+        ["de"],
+      ),
+    ).toBeNull();
+  });
+});

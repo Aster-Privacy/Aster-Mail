@@ -20,6 +20,11 @@
 //
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowsPointingInIcon,
+  ArrowsPointingOutIcon,
+} from "@heroicons/react/24/solid";
+import { MinusIcon } from "@heroicons/react/16/solid";
 
 import {
   compose_shell_mode,
@@ -198,53 +203,35 @@ export function ComposeModal({
                 >
                   <button
                     className="hidden sm:flex transition-colors duration-150 p-1.5 w-7 h-7 items-center justify-center rounded hover_bg text-txt-muted"
+                    aria-label={t("mail.minimize_compose")}
+                    type="button"
                     onClick={() => set_is_minimized(!is_minimized)}
                   >
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="M20 12H4" strokeLinecap="round" />
-                    </svg>
+                    <MinusIcon aria-hidden="true" className="w-4 h-4" />
                   </button>
                   <button
                     className="hidden sm:flex transition-colors duration-150 p-1.5 w-7 h-7 items-center justify-center rounded hover_bg text-txt-muted"
+                    aria-label={t(
+                      is_expanded
+                        ? "mail.exit_fullscreen"
+                        : "mail.enter_fullscreen",
+                    )}
+                    type="button"
                     onClick={() => {
                       set_is_expanded(!is_expanded);
                       set_is_minimized(false);
                     }}
                   >
                     {is_expanded ? (
-                      <svg
+                      <ArrowsPointingInIcon
+                        aria-hidden="true"
                         className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                      />
                     ) : (
-                      <svg
+                      <ArrowsPointingOutIcon
+                        aria-hidden="true"
                         className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                      />
                     )}
                   </button>
                   <button
@@ -259,10 +246,10 @@ export function ComposeModal({
 
               {!is_minimized && (
                 <div className="flex-1 flex flex-col min-h-0">
-                  <div className="pt-3 relative z-20">
+                  <div className="relative z-20">
                     <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--aster-floating-divider)]">
                       <span
-                        className="text-sm flex-shrink-0 text-txt-tertiary select-none"
+                        className="compose_field_label text-sm flex-shrink-0 text-txt-tertiary select-none"
                         draggable={false}
                       >
                         {t("mail.from")}

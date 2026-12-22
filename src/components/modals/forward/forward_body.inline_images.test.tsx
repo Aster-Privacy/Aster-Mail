@@ -135,9 +135,13 @@ async function render_body(is_plain_text_mode: boolean) {
 }
 
 function listed_names(): string[] {
+  const shown = Array.from(container.querySelectorAll(".truncate")).map(
+    (node) => node.textContent,
+  );
+
   return attachments
     .map((attachment) => attachment.name)
-    .filter((name) => container.querySelector(`[title="${name}"]`));
+    .filter((name) => shown.includes(name));
 }
 
 describe("forward composer attachment list", () => {

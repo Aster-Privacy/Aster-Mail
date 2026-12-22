@@ -24,7 +24,7 @@ import { useSyncExternalStore } from "react";
 import {
   InformationCircleIcon,
   ShieldExclamationIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
@@ -82,18 +82,25 @@ function use_sender_identity_kind(
 interface SenderIdentityMarkProps {
   message: NoticeMessage;
   className?: string;
+  show_mismatch?: boolean;
 }
 
 export function SenderIdentityMark({
   message,
   className = "",
+  show_mismatch = false,
 }: SenderIdentityMarkProps) {
   const { t } = use_i18n();
   const kind = use_sender_identity_kind(message);
 
-  if (kind !== "unverified") return null;
+  if (kind !== "unverified" && !(show_mismatch && kind === "mismatch")) {
+    return null;
+  }
 
-  const explanation = t("mail.sender_identity_unverified");
+  const explanation =
+    kind === "mismatch"
+      ? t("mail.sender_identity_mismatch")
+      : t("mail.sender_identity_unverified");
 
   return (
     <Popover>
@@ -119,7 +126,10 @@ export function SenderIdentityMark({
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
       >
-        <p className="text-[13px] leading-snug text-txt-secondary" role="status">
+        <p
+          className="text-[13px] leading-snug text-txt-secondary"
+          role="status"
+        >
           {explanation}
         </p>
       </PopoverContent>

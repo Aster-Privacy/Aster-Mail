@@ -25,11 +25,11 @@ import {
   LockClosedIcon,
   ClipboardDocumentIcon,
   ArrowDownTrayIcon,
-  ServerStackIcon,
-  LinkIcon,
   CheckCircleIcon,
   ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+  ServerStackIcon,
+  LinkIcon,
+} from "@heroicons/react/24/solid";
 import { Switch, Radio } from "@aster/ui";
 
 import {
@@ -217,18 +217,12 @@ export function EncryptionSection({
               </p>
             )}
             <motion.button
-              className="flex w-full items-center justify-center rounded-xl py-3.5 text-[16px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
+              className="aster_btn_depth flex w-full items-center justify-center rounded-xl py-3.5 text-[16px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
               disabled={
                 !password.trim() ||
                 (totp_required && !totp_code.trim()) ||
                 is_loading
               }
-              style={{
-                background:
-                  "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                boxShadow:
-                  "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-              }}
               type="button"
               onClick={handle_authenticate}
             >
@@ -347,13 +341,7 @@ export function EncryptionSection({
                 </div>
                 <div className="px-4 py-3 border-t border-[var(--mobile-border)] flex flex-col gap-2">
                   <motion.button
-                    className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)]"
-                    style={{
-                      background:
-                        "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                      boxShadow:
-                        "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-                    }}
+                    className="aster_btn_depth flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)]"
                     type="button"
                     onClick={enc.handle_export_public_key}
                   >
@@ -361,13 +349,7 @@ export function EncryptionSection({
                     {t("settings.export_public_key_label")}
                   </motion.button>
                   <motion.button
-                    className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)]"
-                    style={{
-                      background:
-                        "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                      boxShadow:
-                        "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-                    }}
+                    className="aster_btn_depth flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)]"
                     type="button"
                     onClick={enc.open_export_prompt}
                   >
@@ -563,6 +545,7 @@ export function EncryptionSection({
         <UpgradeGate
           description={t("settings.key_rotation_locked")}
           feature_name={t("settings.key_rotation_interval")}
+          icon={KeyIcon}
           is_locked={is_feature_locked_enc("has_custom_key_rotation")}
           min_plan="Nova"
         >
@@ -730,19 +713,13 @@ export function EncryptionSection({
                   {t("common.cancel")}
                 </button>
                 <motion.button
-                  className="flex flex-1 items-center justify-center rounded-xl py-3.5 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
+                  className="aster_btn_depth flex flex-1 items-center justify-center rounded-xl py-3.5 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
                   disabled={
                     enc.is_exporting_private_key ||
                     !enc.export_password.trim() ||
                     (enc.export_totp_required &&
                       enc.export_totp_code.length !== 6)
                   }
-                  style={{
-                    background:
-                      "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                    boxShadow:
-                      "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-                  }}
                   type="button"
                   onClick={enc.handle_export_secret_key}
                 >

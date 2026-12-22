@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { QueueListIcon } from "@heroicons/react/24/solid";
 import { SubscriptionsContent } from "@/components/subscriptions/subscriptions_content";
 import { UpgradeGate } from "@/components/common/upgrade_gate";
 import { use_i18n } from "@/lib/i18n/context";
@@ -36,6 +37,7 @@ export default function MobileSubscriptionsPage({
       <UpgradeGate
         description={t("settings.subscription_manager_locked")}
         feature_name={t("settings.plan_f_subscription_manager")}
+        icon={QueueListIcon}
         is_locked={false}
         min_plan="Star"
         variant="centered"

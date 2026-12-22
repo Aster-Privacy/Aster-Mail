@@ -59,6 +59,11 @@ describe("upgrade_store auth route guard", () => {
     }
   });
 
+  it("ties the ghost alias prompt to the monthly ghost alias limit", () => {
+    show_plan_limit_upgrade({ resource: "ghost aliases" });
+    expect(get_upgrade_snapshot().limit_key).toBe("max_ghost_aliases_monthly");
+  });
+
   it("leaves an unrelated limit on the generic label", () => {
     show_plan_limit_upgrade({ resource: "custom filters" });
     expect(get_upgrade_snapshot().limit_key).toBe("max_custom_filters");

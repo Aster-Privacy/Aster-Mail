@@ -48,7 +48,10 @@ export function ReadingGroupSection() {
       />
 
       {render_tab("behavior", <BehaviorSection />)}
-      {render_tab("categories", <CategorySettingsSection />)}
+      {render_tab(
+        "categories",
+        <CategorySettingsSection usage_active={active_tab === "categories"} />,
+      )}
     </div>
   );
 }

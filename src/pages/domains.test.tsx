@@ -126,11 +126,13 @@ vi.mock("@/components/layout/top_bar", () => ({
     hide_search,
     is_settings_view,
     on_brand_click,
+    on_settings_click,
   }: {
     product?: string;
     hide_search?: boolean;
     is_settings_view?: boolean;
     on_brand_click?: () => void;
+    on_settings_click?: () => void;
   }) => (
     <header
       data-hide-search={hide_search ? "true" : "false"}
@@ -140,6 +142,9 @@ vi.mock("@/components/layout/top_bar", () => ({
     >
       <button data-testid="top-bar-brand" onClick={on_brand_click}>
         brand
+      </button>
+      <button data-testid="top-bar-settings" onClick={on_settings_click}>
+        settings
       </button>
       {is_settings_view && !hide_search && <div id="settings_search_slot" />}
     </header>
@@ -221,8 +226,8 @@ describe("aster domains page", () => {
       container.querySelectorAll<HTMLAnchorElement>("aside nav a"),
     ).map((link) => link.getAttribute("href"));
 
-    expect(top_bar?.dataset.product).toBeUndefined();
-    expect(top_bar?.dataset.customBrand).toBe("false");
+    expect(top_bar?.dataset.product).toBe("domains");
+    expect(top_bar?.dataset.customBrand).toBe("true");
     expect(top_bar?.dataset.hideSearch).toBe("false");
     expect(active?.getAttribute("href")).toBe("/domains");
     expect(links).toEqual([
@@ -232,6 +237,12 @@ describe("aster domains page", () => {
       "/domains/dns",
       "/domains/settings",
     ]);
+  });
+
+  it("returns to all settings from the domain workspace", async () => {
+    await render_with(["/domains/manage"]);
+    await act(async () => click("top-bar-settings"));
+    expect(current_path).toBe("/settings/appearance");
   });
 
   it("searches for a domain from the top bar search", async () => {
@@ -309,15 +320,28 @@ describe("aster domains page", () => {
     expect(container.querySelector("h1")?.textContent).toBe("settings.title");
   });
 
-  it("keeps the mail brand so the logo leads back to the app", async () => {
+  it("shows the domains brand and leads the logo to the domains home", async () => {
     await render_with(["/domains/manage"]);
 
     const top_bar = container.querySelector<HTMLElement>(
       '[data-testid="top-bar"]',
     );
 
-    expect(top_bar?.dataset.product).toBeUndefined();
-    expect(top_bar?.dataset.customBrand).toBe("false");
+    expect(top_bar?.dataset.product).toBe("domains");
+    await act(async () => click("top-bar-brand"));
+    expect(current_path).toBe("/domains");
+  });
+
+  it("keeps a way back to the inbox from the domain workspace", async () => {
+    await render_with(["/domains/manage"]);
+
+    const back = Array.from(
+      container.querySelectorAll<HTMLButtonElement>("aside button"),
+    ).find((button) => button.textContent?.includes("common.back_to_inbox"));
+
+    expect(back).toBeDefined();
+    await act(async () => back!.click());
+    expect(current_path).toBe("/");
   });
 
   it("opens an unsent transfer inquiry from My domains", async () => {

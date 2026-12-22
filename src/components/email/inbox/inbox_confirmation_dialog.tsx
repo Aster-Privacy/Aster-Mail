@@ -36,7 +36,7 @@ import { use_i18n } from "@/lib/i18n/context";
 interface ConfirmModalProps {
   show: boolean;
   title: string;
-  description: string;
+  description: React.ReactNode;
   confirm_text: string;
   confirm_variant: "default" | "destructive";
   dont_ask: boolean;
@@ -67,12 +67,12 @@ export function ConfirmModal({
         className="gap-0 p-0 overflow-hidden max-w-[380px]"
         on_overlay_click={on_cancel}
       >
-        <div className="px-6 pt-6 pb-5">
+        <div className="min-w-0 px-6 pt-6 pb-5">
           <AlertDialogHeader className="space-y-2">
             <AlertDialogTitle className="text-base font-semibold">
               {title}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm leading-normal">
+            <AlertDialogDescription className="text-sm leading-normal [overflow-wrap:anywhere]">
               {description}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -108,7 +108,7 @@ export function ConfirmModal({
           <AlertDialogAction asChild>
             <Button
               className="whitespace-nowrap max-sm:flex-1"
-              variant={is_destructive ? "destructive" : "primary"}
+              variant={is_destructive ? "destructive" : "depth"}
               onClick={on_confirm}
             >
               {confirm_text}
@@ -147,12 +147,12 @@ export function EmptyTrashModal({
         className="gap-0 p-0 overflow-hidden max-w-[380px]"
         on_overlay_click={on_cancel}
       >
-        <div className="px-6 pt-6 pb-5">
+        <div className="min-w-0 px-6 pt-6 pb-5">
           <AlertDialogHeader className="space-y-2">
             <AlertDialogTitle className="text-base font-semibold">
               {t("mail.empty_trash_question")}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm leading-normal">
+            <AlertDialogDescription className="text-sm leading-normal [overflow-wrap:anywhere]">
               {t("mail.empty_trash_description", { count: trash_count })}
             </AlertDialogDescription>
           </AlertDialogHeader>

@@ -21,7 +21,7 @@
 import type { SettingsSection } from "@/components/settings/settings_content";
 
 import { useRef } from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button, Switch } from "@aster/ui";
 
 import { THEME_PREVIEW_IMAGES } from "@/components/settings/appearance/preview_images";
@@ -121,21 +121,35 @@ function ThumbPaneBottom() {
 
 function RadioMark({ checked }: { checked: boolean }) {
   return (
-    <span
-      className="relative grid h-[18px] w-[18px] flex-shrink-0 place-items-center rounded-full transition-colors duration-150"
+    <svg
+      aria-hidden="true"
+      className="shrink-0 transition-colors duration-150 motion-reduce:transition-none"
+      height="18"
       style={{
-        boxShadow: checked
-          ? "inset 0 0 0 2px var(--quick-link, #3b82f6)"
-          : "inset 0 0 0 2px color-mix(in srgb, var(--text-primary) 34%, transparent)",
+        color: checked
+          ? "var(--quick-link, #3b82f6)"
+          : "color-mix(in srgb, var(--text-primary) 34%, transparent)",
       }}
+      viewBox="0 0 18 18"
+      width="18"
     >
-      {checked && (
-        <span
-          className="h-2 w-2 rounded-full"
-          style={{ backgroundColor: "var(--quick-link, #3b82f6)" }}
-        />
-      )}
-    </span>
+      <circle
+        cx="9"
+        cy="9"
+        fill="none"
+        r="8"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <circle
+        className="transition-opacity duration-150 motion-reduce:transition-none"
+        cx="9"
+        cy="9"
+        fill="currentColor"
+        opacity={checked ? 1 : 0}
+        r="4"
+      />
+    </svg>
   );
 }
 
@@ -168,7 +182,7 @@ function QuickSection({
     : -1;
 
   const handle_option_keydown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (!options) return;
+    if (!options || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 
     const is_rtl =
       typeof document !== "undefined" &&
@@ -190,12 +204,9 @@ function QuickSection({
   };
 
   return (
-    <section
-      className="px-4 py-3"
-      style={{ borderTop: "1px solid var(--border-secondary)" }}
-    >
+    <section className="settings_quick_group">
       <header className="mb-1 flex min-h-[24px] items-center gap-2 px-1">
-        <h3 className="flex-1 truncate text-[13px] font-medium text-txt-secondary">
+        <h3 className="flex-1 [overflow-wrap:anywhere] text-[13px] font-medium text-txt-secondary">
           {title}
         </h3>
         {action}
@@ -225,7 +236,7 @@ function QuickSection({
               >
                 <RadioMark checked={is_selected} />
                 <span
-                  className="min-w-0 flex-1 truncate text-[14px] leading-snug"
+                  className="min-w-0 flex-1 [overflow-wrap:anywhere] text-[14px] leading-snug"
                   style={{
                     color: is_selected
                       ? "var(--text-primary)"
@@ -254,7 +265,7 @@ function QuickSection({
         </div>
       )}
 
-      {children}
+      {children && <div className="settings_quick_controls">{children}</div>}
     </section>
   );
 }
@@ -308,7 +319,7 @@ function QuickCategoriesToggle() {
       <div className="aster_switch_labeled">
         <span className="flex min-w-0 flex-1 items-center gap-1.5 self-stretch">
           <label
-            className="aster_switch_labeled_title cursor-pointer truncate"
+            className="aster_switch_labeled_title cursor-pointer [overflow-wrap:anywhere]"
             htmlFor="quick_categories_switch"
             id="quick_categories_label"
           >
@@ -391,7 +402,7 @@ export function QuickSettingsPanel({
       <div className="aster_scrollbar_thin flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
         <div className="px-4 pb-3.5">
           <Button
-            className="w-full"
+            className="w-full !bg-[var(--settings-surface)] hover:!bg-[var(--settings-hover)]"
             size="lg"
             type="button"
             variant="outline"
@@ -401,6 +412,35 @@ export function QuickSettingsPanel({
           </Button>
         </div>
 
+        <QuickSection
+          title={t("settings.email_view_mode")}
+          value={
+            preferences.email_view_mode === "split" &&
+            preferences.reading_pane_position === "hidden"
+              ? "popup"
+              : preferences.email_view_mode
+          }
+          options={[
+            { value: "split", label: t("settings.split_view") },
+            { value: "fullpage", label: t("settings.full_page") },
+            { value: "popup", label: t("settings.popup") },
+          ]}
+          on_change={(mode) => {
+            if (mode !== "split" && mode !== "popup" && mode !== "fullpage")
+              return;
+            if (
+              mode === "split" &&
+              preferences.reading_pane_position === "hidden"
+            ) {
+              update_preferences(
+                { email_view_mode: "split", reading_pane_position: "right" },
+                true,
+              );
+            } else {
+              update_preference("email_view_mode", mode, true);
+            }
+          }}
+        />
         <QuickSection
           on_change={(v) =>
             update_preferences(

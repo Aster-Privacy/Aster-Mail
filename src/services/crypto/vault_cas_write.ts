@@ -895,9 +895,10 @@ export async function write_vault_merged(
 ): Promise<VaultWriteResult> {
   const since = account_write_epoch();
   const passphrase = request.passphrase ?? vault_passphrase();
+  const owner_id = request.user_id ?? get_vault_owner_id();
   const account = await get_current_account();
   const account_id = account?.user?.id ?? null;
-  const user_id = request.user_id ?? account_id;
+  const user_id = owner_id ?? account_id;
 
   if (!passphrase || !user_id) return { status: "failed", error: "no_session" };
   if (account_id && account_id !== user_id) {

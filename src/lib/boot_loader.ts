@@ -108,6 +108,14 @@ export function dismiss_boot_loader(): void {
   });
 }
 
+export function align_boot_animations(node: Element | null): void {
+  const animations = node?.getAnimations?.({ subtree: true }) ?? [];
+
+  for (const animation of animations) {
+    animation.startTime = 0;
+  }
+}
+
 export function boot_loader_state(
   doc: Document | undefined = current_document(),
 ): string | null {

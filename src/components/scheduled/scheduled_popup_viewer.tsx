@@ -18,23 +18,25 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import type { TranslationKey } from "@/lib/i18n";
 
 import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  XMarkIcon,
   ArrowsPointingOutIcon,
   ArrowsPointingInIcon,
   ArrowTopRightOnSquareIcon,
   PaperAirplaneIcon,
   PencilIcon,
   TrashIcon,
-  EllipsisHorizontalIcon,
   ClockIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { EllipsisHorizontalIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { Button } from "@/components/ui/button";
+import { ScheduledFailureBanner } from "@/components/scheduled/scheduled_failure_banner";
 import { EmailTag } from "@/components/ui/email_tag";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import {
@@ -77,7 +79,7 @@ import {
   get_display_time_zone,
 } from "@/utils/date_format";
 import { ButtonSpinner } from "@/components/ui/spinner";
-import { scheduled_failure_message_key } from "@/components/scheduled/scheduled_failure";
+import { is_scheduled_sending_limited } from "@/components/scheduled/scheduled_failure";
 
 interface ScheduledData {
   id: string;
@@ -433,7 +435,7 @@ export function ScheduledPopupViewer({
         <Button
           data-no-drag
           aria-label={t("mail.cancel_scheduled_email")}
-          className="h-7 w-7 text-txt-muted hover:text-red-500"
+          className="h-7 w-7 text-txt-muted hover:text-txt-primary"
           disabled={is_cancelling}
           size="icon"
           variant="ghost"
@@ -470,9 +472,11 @@ export function ScheduledPopupViewer({
                     onClick={handle_edit}
                   >
                     <PencilIcon className="w-4 h-4 me-2" />
-                    {is_loading_content
-                      ? t("common.loading")
-                      : t("common.edit_reschedule")}
+                    {is_loading_content ? (
+                      <SectionSpinner className="w-auto py-0" />
+                    ) : (
+                      t("common.edit_reschedule")
+                    )}
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
@@ -630,21 +634,22 @@ export function ScheduledPopupViewer({
             </div>
 
             <div className="flex items-center gap-1 flex-shrink-0">
-              <EmailTag
-                icon="clock"
-                label={format_scheduled_time(current_scheduled_at, t)}
-                variant="scheduled"
-              />
+              {!is_scheduled_sending_limited(scheduled_data) && (
+                <EmailTag
+                  icon="clock"
+                  label={format_scheduled_time(current_scheduled_at, t)}
+                  variant="scheduled"
+                />
+              )}
             </div>
           </div>
         </div>
 
         <div className="px-4 pb-4">
-          {scheduled_data.status === "failed" && (
-            <div className="mx-4 mb-3 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
-              {t(scheduled_failure_message_key(scheduled_data.failure_reason))}
-            </div>
-          )}
+          <ScheduledFailureBanner
+            className="mx-4 mb-3"
+            scheduled={scheduled_data}
+          />
           <SandboxedEmailRenderer
             is_plain_text={!has_rich_html(scheduled_data.body)}
             sanitized_html={scheduled_body_html(

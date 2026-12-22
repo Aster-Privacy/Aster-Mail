@@ -23,6 +23,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { marketing_url } from "@/lib/site_hosts";
+
 const root = process.cwd();
 const read = (...parts: string[]) => readFileSync(join(root, ...parts), "utf8");
 const shell_html = read("index.html");
@@ -101,9 +103,9 @@ describe("boot screen legal links match the app footer", () => {
     const legal = declarations(block_in(head_css, ".boot_legal"));
 
     expect(shell.querySelector(".boot_apps")).toBeNull();
-    expect(legal["grid-template-columns"]).toBe(
-      "minmax(0, 1fr) auto minmax(0, 1fr)",
-    );
+    expect(legal.display).toBe("flex");
+    expect(legal["justify-content"]).toBe("center");
+    expect(legal["grid-template-columns"]).toBeUndefined();
     expect(legal["font-size"]).toBe("12px");
     expect(legal["line-height"]).toBe("20px");
     expect(legal.gap).toBe("8px");
@@ -124,9 +126,13 @@ describe("boot screen legal links match the app footer", () => {
     expect(footer.indexOf('inbox_footer_terms")')).toBeLessThan(
       footer.indexOf('inbox_footer_privacy")'),
     );
-    expect(footer).toContain('const TERMS_URL = "https://astermail.org/terms"');
-    expect(footer).toContain(
-      'const PRIVACY_URL = "https://astermail.org/privacy"',
+    expect(footer).toContain('const TERMS_URL = marketing_url("/terms")');
+    expect(footer).toContain('const PRIVACY_URL = marketing_url("/privacy")');
+    expect(marketing_url("/terms", "app.astermail.org")).toBe(
+      "https://astermail.org/terms",
+    );
+    expect(marketing_url("/privacy", "app.astermail.org")).toBe(
+      "https://astermail.org/privacy",
     );
     expect(footer).toContain(
       "flex items-center justify-center gap-2 text-txt-muted",
@@ -170,9 +176,11 @@ describe("boot screen Try again matches the app's depth button", () => {
     )![1];
     const shadow = globals_css.match(/--aster-primary-shadow:\s*([^;]+);/)![1];
 
-    expect(head_css.match(/--boot-accent: var\(--accent-color,/g)).toHaveLength(
-      2,
-    );
+    expect(
+      head_css.match(
+        /--boot-accent: var\(--boot-cache-accent, var\(--accent-color,/g,
+      ),
+    ).toHaveLength(2);
     for (const name of [
       "--aster-primary-top",
       "--aster-primary-bottom",

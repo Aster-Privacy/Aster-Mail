@@ -111,6 +111,12 @@ export async function is_mbox_import_file(file: File): Promise<boolean> {
   return (await detect_file_format(file)) === "mbox";
 }
 
+export async function is_pst_import_file(file: File): Promise<boolean> {
+  if (REJECTED_EXTENSIONS.has(file_extension(file))) return false;
+
+  return (await detect_file_format(file)) === "pst";
+}
+
 async function detect_file_format(
   file: File,
 ): Promise<"mbox" | "eml" | "csv" | "pst" | "unknown"> {

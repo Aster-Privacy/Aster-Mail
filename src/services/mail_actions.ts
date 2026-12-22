@@ -51,6 +51,10 @@ import { get_aster_footer } from "@/components/compose/compose_shared_core";
 import { sanitize_outgoing_html } from "@/lib/html_sanitizer";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { refuse_send_for_owner } from "@/services/compose_owner";
+import {
+  block_if_sending_limited,
+  sending_limited_message,
+} from "@/services/sending_state";
 import { resolve_reply_prefix } from "@/lib/reply_defaults";
 import { ignore_error } from "@/lib/ignore_error";
 import { safe_sender_name } from "@/lib/sender_trust_store";
@@ -58,6 +62,7 @@ import { hold_lane_arms } from "@/services/crypto/ratchet_verification_status";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
 import {
   build_reply_subject as build_reply_subject_value,
+  clamp_subject,
   strip_reply_prefix,
 } from "@/lib/reply_subject";
 
@@ -75,6 +80,7 @@ export interface OriginalEmail {
 
 export interface ReplyParams {
   original: OriginalEmail;
+  subject?: string;
   message: string;
   reply_all?: boolean;
   to_recipients?: string[];
@@ -272,6 +278,21 @@ function locked_outside_recipients(
   );
 }
 
+function expiry_leaves_readable(
+  expires_at: string | undefined,
+  require_encryption: boolean | undefined,
+  recipients: string[],
+  pgp_recipients: string[],
+): boolean {
+  if (!expires_at) return false;
+  if (pgp_recipients.length > 0) return true;
+
+  return (
+    requires_encryption(require_encryption) &&
+    recipients.some((r) => !is_internal_recipient(r))
+  );
+}
+
 async function blocked_by_send_policy(
   recipients: string[],
   require_encryption: boolean | undefined,
@@ -379,6 +400,14 @@ async function dispatch_reply(
 
   if (refused_at_start) return refused_at_start;
 
+  if (block_if_sending_limited()) {
+    const error = sending_limited_message();
+
+    callbacks.on_error?.(error);
+
+    return { success: false, error };
+  }
+
   const { resolve_current_user } = await import("./current_identity");
   const current_user = await resolve_current_user();
 
@@ -406,9 +435,12 @@ async function dispatch_reply(
 
   const cc = cc_recipients.length > 0 ? cc_recipients : undefined;
   const bcc = params.bcc_recipients?.length ? params.bcc_recipients : undefined;
-  const subject = build_reply_subject(params.original.subject);
+  const edited_subject =
+    params.subject === undefined ? undefined : clamp_subject(params.subject);
+  const subject =
+    edited_subject ?? build_reply_subject(params.original.subject);
   const base_subject = strip_reply_prefix(
-    params.original.subject,
+    edited_subject ?? params.original.subject,
     get_active_translations().mail.reply_subject_prefix,
   );
   const delay_seconds = Math.max(0, undo_send_delay_ms) / 1000;
@@ -483,7 +515,14 @@ async function dispatch_reply(
     ...(bcc ?? []),
   ]);
 
-  if (params.expires_at && pgp_recipients.length > 0) {
+  if (
+    expiry_leaves_readable(
+      params.expires_at,
+      params.require_encryption,
+      reply_recipients,
+      pgp_recipients,
+    )
+  ) {
     const message = get_active_translations().common.expiry_no_pgp;
 
     callbacks.on_error?.(message);
@@ -615,6 +654,14 @@ async function dispatch_forward(
 
   if (refused_at_start) return refused_at_start;
 
+  if (block_if_sending_limited()) {
+    const error = sending_limited_message();
+
+    callbacks.on_error?.(error);
+
+    return { success: false, error };
+  }
+
   if (params.recipients.length === 0) {
     const error = get_active_translations().errors.no_recipients;
 
@@ -724,7 +771,14 @@ async function dispatch_forward(
     ...(params.bcc_recipients ?? []),
   ]);
 
-  if (params.expires_at && pgp_recipients.length > 0) {
+  if (
+    expiry_leaves_readable(
+      params.expires_at,
+      params.require_encryption,
+      forward_recipients,
+      pgp_recipients,
+    )
+  ) {
     const message = get_active_translations().common.expiry_no_pgp;
 
     callbacks.on_error?.(message);

@@ -139,6 +139,7 @@ export function schedule_legacy_envelope_migration(
 
   legacy_migration_attempted.add(item_id);
 
+  const identity_key = get_vault_from_memory()?.identity_key;
   const envelope_snapshot = JSON.stringify(envelope);
 
   const run = async () => {
@@ -147,7 +148,7 @@ export function schedule_legacy_envelope_migration(
     try {
       const vault = get_vault_from_memory();
 
-      if (!vault?.identity_key) return;
+      if (!vault?.identity_key || vault.identity_key !== identity_key) return;
 
       const snapshot = JSON.parse(envelope_snapshot) as DecryptedEnvelope;
 
@@ -161,10 +162,14 @@ export function schedule_legacy_envelope_migration(
         item_id,
       );
 
+      if (get_vault_from_memory()?.identity_key !== identity_key) return;
+
       const response = await reencrypt_mail_item_envelope(item_id, {
         encrypted_envelope: encrypted,
         envelope_nonce: nonce,
       });
+
+      if (get_vault_from_memory()?.identity_key !== identity_key) return;
 
       if (response.status === 404 || response.status === 410) {
         legacy_migration_retired = true;
@@ -173,6 +178,7 @@ export function schedule_legacy_envelope_migration(
       } else if (response.data) legacy_migration_succeeded = true;
       else if (!legacy_migration_succeeded) legacy_migration_disabled = true;
     } catch {
+      if (get_vault_from_memory()?.identity_key !== identity_key) return;
       if (!legacy_migration_succeeded) legacy_migration_disabled = true;
     } finally {
       if (legacy_migration_disabled) legacy_migration_queue.length = 0;

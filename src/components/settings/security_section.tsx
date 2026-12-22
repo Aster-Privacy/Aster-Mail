@@ -40,7 +40,7 @@ import {
   CpuChipIcon,
   BugAntIcon,
   ComputerDesktopIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { TotpDisableModal } from "./totp_disable_modal";
 import { RegenerateBackupCodesModal } from "./regenerate_backup_codes_modal";
@@ -62,6 +62,7 @@ import { BasicsSection } from "@/components/settings/security/basics_section";
 import { VanguardSection } from "@/components/settings/security/vanguard_section";
 import { SessionSection } from "@/components/settings/security/session_section";
 import { SavedImagesRows } from "@/components/settings/security/saved_images_rows";
+import { TrustedImageDomainRows } from "@/components/settings/security/trusted_image_domain_rows";
 import { TrustedDevicesSection } from "@/components/settings/security/trusted_devices_section";
 import { AccountRecoverySection } from "@/components/settings/security/account_recovery_section";
 import { use_recovery_section_preload } from "@/components/settings/security/recovery_section_cache";
@@ -218,7 +219,10 @@ export function SecuritySection({
     guard_settled: !guard_status.loading,
   });
 
-  if (!is_ready) {
+  if (
+    !is_ready ||
+    (!security.security_score_loaded && !security.totp_status_failed)
+  ) {
     return <SettingsSkeleton />;
   }
 
@@ -588,6 +592,8 @@ export function SecuritySection({
             )
           }
         />
+
+        <TrustedImageDomainRows />
 
         <SavedImagesRows
           images_load_automatically={

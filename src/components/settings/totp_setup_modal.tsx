@@ -22,9 +22,9 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ClipboardDocumentIcon,
-  ExclamationTriangleIcon,
   QuestionMarkCircleIcon,
-} from "@heroicons/react/24/outline";
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/solid";
 
 import { Button } from "@/components/ui/button";
 import { RoundedQrCode } from "@/components/ui/rounded_qr_code";
@@ -56,6 +56,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";
 import mail_logo_url from "@/assets/mail_logo.webp";
 import { copy_text } from "@/utils/copy_text";
+import { marketing_url } from "@/lib/site_hosts";
 
 interface TotpSetupModalProps {
   is_open: boolean;
@@ -216,7 +217,9 @@ export function TotpSetupModal({
           <ModalTitle>{t("settings.setup_two_factor_auth")}</ModalTitle>
           <a
             className="flex items-center gap-1 text-xs font-medium text-txt-muted hover:text-txt-primary transition-colors flex-shrink-0"
-            href="https://astermail.org/blog/how-to-set-up-two-factor-authentication"
+            href={marketing_url(
+              "/blog/how-to-set-up-two-factor-authentication",
+            )}
             rel="noopener noreferrer"
             target="_blank"
           >

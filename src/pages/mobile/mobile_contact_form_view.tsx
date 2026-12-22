@@ -26,7 +26,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   UsersIcon,
   EnvelopeIcon,
-  ChevronLeftIcon,
   PhoneIcon,
   BuildingOfficeIcon,
   BriefcaseIcon,
@@ -34,13 +33,15 @@ import {
   GlobeAltIcon,
   MapPinIcon,
   ChatBubbleLeftIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { ChevronLeftIcon } from "@heroicons/react/20/solid";
 
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { use_keep_focused_field_visible } from "@/hooks/use_keep_focused_field_visible";
 import { ContactBirthdayInput } from "@/components/contacts/contact_birthday_input";
+import { MAX_PRONOUNS_LENGTH } from "@/utils/contact_pronouns";
 import {
   EMAIL_TYPE_OPTIONS,
   PHONE_TYPE_OPTIONS,
@@ -89,7 +90,7 @@ function FormSection({
     <div>
       <div className="mb-2 flex items-center gap-2 border-b border-[var(--border-primary)] pb-2">
         <span className="text-[var(--text-muted)]">{icon}</span>
-        <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+        <span className="text-[12px] font-medium text-[var(--text-muted)]">
           {label}
         </span>
       </div>
@@ -104,17 +105,20 @@ function FormInput({
   on_change,
   type = "text",
   autoFocus,
+  max_length,
 }: {
   placeholder?: string;
   value: string;
   on_change: (v: string) => void;
   type?: string;
   autoFocus?: boolean;
+  max_length?: number;
 }) {
   return (
     <Input
       autoFocus={autoFocus}
       className="w-full"
+      maxLength={max_length}
       placeholder={placeholder}
       type={type}
       value={value}
@@ -182,12 +186,8 @@ export function ContactFormView({
           {contact ? t("common.edit") : t("common.add_contact")}
         </span>
         <button
-          className="rounded-[var(--aster-radius-control)] px-4 py-1.5 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-40"
+          className="aster_btn_depth rounded-[var(--aster-radius-control)] px-4 py-1.5 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-40"
           disabled={!first_email || is_saving}
-          style={{
-            background:
-              "linear-gradient(to bottom, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-          }}
           type="button"
           onClick={on_save}
         >
@@ -280,6 +280,12 @@ export function ContactFormView({
                     value={form_data.last_name}
                   />
                 </div>
+                <FormInput
+                  max_length={MAX_PRONOUNS_LENGTH}
+                  on_change={(v) => on_update_form("pronouns", v)}
+                  placeholder={t("common.pronouns")}
+                  value={form_data.pronouns ?? ""}
+                />
               </FormSection>
               <FormSection
                 icon={<EnvelopeIcon className="h-4 w-4" />}
@@ -291,7 +297,9 @@ export function ContactFormView({
                   input_type="email"
                   max_rows={10}
                   min_rows={1}
-                  on_change={(next) => on_update_entries({ email_entries: next })}
+                  on_change={(next) =>
+                    on_update_entries({ email_entries: next })
+                  }
                   options={EMAIL_TYPE_OPTIONS}
                   placeholder={t("auth.email")}
                   t={t}
@@ -317,7 +325,9 @@ export function ContactFormView({
                   default_type="mobile"
                   entries={phone_entries}
                   input_type="tel"
-                  on_change={(next) => on_update_entries({ phone_entries: next })}
+                  on_change={(next) =>
+                    on_update_entries({ phone_entries: next })
+                  }
                   options={PHONE_TYPE_OPTIONS}
                   placeholder={t("common.phone")}
                   t={t}

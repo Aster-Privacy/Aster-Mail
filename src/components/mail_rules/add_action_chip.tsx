@@ -22,7 +22,7 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import type { Action } from "@/services/api/mail_rules";
 
 import * as React from "react";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "@heroicons/react/16/solid";
 
 import {
   DropdownMenu,

@@ -177,7 +177,6 @@ async function fetch_view(
     0,
     false,
     "newest_first",
-    undefined,
     { reuse_known_envelopes },
   );
 
@@ -379,7 +378,6 @@ describe("silent refresh without envelopes", () => {
       0,
       false,
       "newest_first",
-      undefined,
       { reuse_known_envelopes: true },
     );
     const calls = list_calls();
@@ -415,7 +413,6 @@ describe("silent refresh without envelopes", () => {
       0,
       false,
       "newest_first",
-      undefined,
       { reuse_known_envelopes: true },
     );
 

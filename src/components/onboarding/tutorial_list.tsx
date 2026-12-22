@@ -20,12 +20,9 @@
 //
 import { useId, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  BookOpenIcon,
-  CheckIcon,
-  ChevronRightIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+import { BookOpenIcon } from "@heroicons/react/24/solid";
+import { ChevronRightIcon, XMarkIcon } from "@heroicons/react/20/solid";
+import { CheckIcon } from "@heroicons/react/16/solid";
 
 export interface TutorialListTask {
   key: string;
@@ -108,7 +105,7 @@ export function TutorialList({
 
   return (
     <div
-      className="pointer-events-none fixed bottom-24 start-4 end-4 z-30 flex flex-col-reverse items-end gap-2 md:bottom-5 md:start-auto md:end-16"
+      className="pointer-events-none fixed bottom-24 start-4 end-4 z-30 flex flex-col-reverse items-end gap-2 md:bottom-16 md:start-auto md:end-16"
       data-testid="tutorial-list"
       onKeyDown={handle_key_down}
     >

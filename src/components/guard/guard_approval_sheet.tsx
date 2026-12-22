@@ -38,7 +38,7 @@ import {
   ClockIcon,
   MapPinIcon,
   QuestionMarkCircleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import {
   GuardHeldToast,
@@ -283,7 +283,12 @@ function SheetResult({
       live
       actions={
         approved ? (
-          <Button className="w-full" size="lg" variant="depth" onClick={on_close}>
+          <Button
+            className="w-full"
+            size="lg"
+            variant="depth"
+            onClick={on_close}
+          >
             {t("common.done")}
           </Button>
         ) : (
@@ -297,7 +302,12 @@ function SheetResult({
             >
               {t("guard.panic_change_password")}
             </Button>
-            <Button className="w-full" size="lg" variant="outline" onClick={on_close}>
+            <Button
+              className="w-full"
+              size="lg"
+              variant="outline"
+              onClick={on_close}
+            >
               {t("common.done")}
             </Button>
           </>
@@ -328,9 +338,12 @@ export function GuardApprovalSheet({
   const [number, set_number] = useState("");
   const [fingerprint, set_fingerprint] = useState("");
   const expected = fingerprint_of_encoded_device_keys(view.summary.new_device);
-  const matches = !!view.summary.new_device.action_pk && !!expected &&
+  const matches =
+    !!view.summary.new_device.action_pk &&
+    !!expected &&
     fingerprint_matches(fingerprint, expected);
-  const mismatch = !matches &&
+  const mismatch =
+    !matches &&
     normalize_fingerprint_input(fingerprint).length === FINGERPRINT_CHARS;
   const [message, set_message] = useState<SheetMessage>(null);
   const [failure, set_failure] = useState<GuardFailure | null>(null);
@@ -548,11 +561,15 @@ export function GuardApprovalSheet({
                       dir="ltr"
                       disabled={busy !== null || ended || expired}
                       id="guard_device_fingerprint"
-                      placeholder={t("auth.link_device_fingerprint_placeholder")}
+                      placeholder={t(
+                        "auth.link_device_fingerprint_placeholder",
+                      )}
                       spellCheck={false}
                       value={fingerprint}
                       onChange={(event) =>
-                        set_fingerprint(format_fingerprint_input(event.target.value))
+                        set_fingerprint(
+                          format_fingerprint_input(event.target.value),
+                        )
                       }
                       onKeyDown={(event) => {
                         if (event.key === "Enter") void approve();
@@ -563,7 +580,10 @@ export function GuardApprovalSheet({
                     <p role="alert">{t("guard.error_upgrade")}</p>
                   )}
                   {mismatch && (
-                    <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+                    <p
+                      className="text-sm text-red-600 dark:text-red-400"
+                      role="alert"
+                    >
                       {t("auth.link_device_fingerprint_mismatch")}
                     </p>
                   )}
@@ -583,7 +603,11 @@ export function GuardApprovalSheet({
                 <Button
                   className="w-full"
                   disabled={
-                    busy !== null || ended || expired || number.length !== 2 || !matches
+                    busy !== null ||
+                    ended ||
+                    expired ||
+                    number.length !== 2 ||
+                    !matches
                   }
                   is_loading={busy === "approve"}
                   size="lg"

@@ -22,11 +22,8 @@ import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useMemo } from "react";
 import { motion } from "framer-motion";
-import {
-  CheckIcon,
-  XMarkIcon,
-  ArrowLeftIcon,
-} from "@heroicons/react/24/outline";
+import { CheckIcon, XMarkIcon } from "@heroicons/react/20/solid";
+import { ArrowLeftIcon } from "@heroicons/react/24/solid";
 import { Card, CardContent } from "@aster/ui";
 import { Button } from "@aster/ui";
 

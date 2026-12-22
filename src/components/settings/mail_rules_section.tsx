@@ -18,20 +18,15 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 import type { Condition, Rule, RuleRun } from "@/services/api/mail_rules";
 import type { RetentionPolicy } from "@/services/api/retention_policies";
 import type { DecryptedFolder } from "@/hooks/use_folders";
 
 import * as React from "react";
-import {
-  PlusIcon,
-  Bars3Icon,
-  BoltIcon,
-  Squares2X2Icon,
-  ClockIcon,
-  EllipsisHorizontalIcon,
-  MagnifyingGlassIcon,
-} from "@heroicons/react/24/outline";
+import { Squares2X2Icon, ClockIcon, BoltIcon } from "@heroicons/react/24/solid";
+import { PlusIcon, Bars3Icon } from "@heroicons/react/16/solid";
+import { EllipsisHorizontalIcon } from "@heroicons/react/20/solid";
 import {
   Button,
   Island,
@@ -55,10 +50,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown_menu";
-import { Input } from "@/components/ui/input";
 import { use_i18n } from "@/lib/i18n/context";
-import { format_number } from "@/lib/utils";
-import { ELLIPSIS } from "@/utils/preview_text";
+import { BoltIcon as BoltOutlineIcon } from "@heroicons/react/20/solid";
+
+import { HeadingUsage } from "@/components/settings/heading_usage";
+import { show_plan_limit_upgrade } from "@/stores/upgrade_store";
 import { use_folders } from "@/hooks/use_folders";
 import { use_tags } from "@/hooks/use_tags";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -100,6 +96,7 @@ import {
 } from "@/components/settings/folder_retention_section";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
+import { SearchField } from "@/components/ui/search_field";
 
 const DELETE_UNDO_MS = 6000;
 const SEARCH_MIN_RULES = 4;
@@ -149,17 +146,27 @@ function cancel_rule_delete(id: string) {
 function contains_source(conditions: Condition[]): boolean {
   return conditions.some((c) => {
     if (c.type === "source") return true;
-    if (c.type === "and" || c.type === "or") return contains_source(c.conditions);
+    if (c.type === "and" || c.type === "or")
+      return contains_source(c.conditions);
     if (c.type === "not") return contains_source([c.condition]);
 
     return false;
   });
 }
 
-export function MailRulesSection() {
+export function MailRulesSection({
+  usage_active = true,
+}: {
+  usage_active?: boolean;
+}) {
   const { t } = use_i18n();
-  const { rules: store_rules, loading, loaded, runs, error } =
-    use_mail_rules_store();
+  const {
+    rules: store_rules,
+    loading,
+    loaded,
+    runs,
+    error,
+  } = use_mail_rules_store();
   const local_applies = use_local_applies();
   const { state: folders_state, fetch_folders } = use_folders();
   const { state: tags_state, fetch_tags } = use_tags();
@@ -172,8 +179,6 @@ export function MailRulesSection() {
     [store_rules, hidden_key],
   );
   const rules_limit = limits?.limits["max_custom_filters"]?.limit ?? -1;
-  const rules_limit_label =
-    rules_limit === -1 ? "∞" : format_number(rules_limit);
   const at_limit = rules_limit !== -1 && rules.length >= rules_limit;
   const [editor_open, set_editor_open] = React.useState(false);
   const [editing_rule, set_editing_rule] = React.useState<Rule | null>(null);
@@ -377,18 +382,21 @@ export function MailRulesSection() {
 
   return (
     <IslandSections>
+      {!loading && rules_limit > 0 && (
+        <HeadingUsage
+          active={usage_active}
+          icon={<BoltOutlineIcon className="size-3.5 text-txt-primary" />}
+          limit={rules_limit}
+          on_upgrade={() => show_plan_limit_upgrade({ resource: "filters" })}
+          tip={t("mail_rules.title")}
+          used={rules.length}
+        />
+      )}
       <IslandSection
         bare
         description={t("mail_rules.subtitle")}
         icon={<BoltIcon />}
         title={t("mail_rules.title")}
-        title_info={
-          <span className="tabular-nums">
-            {loading
-              ? ELLIPSIS
-              : `${format_number(rules.length)}/${rules_limit_label}`}
-          </span>
-        }
       >
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -443,17 +451,7 @@ export function MailRulesSection() {
 
       {(loading || retention.loading) &&
         rules.length === 0 &&
-        retention.policies.length === 0 && (
-          <div
-            aria-busy="true"
-            aria-label={t("common.loading")}
-            className="flex flex-col gap-2"
-          >
-            {[0, 1, 2].map((i) => (
-              <Island key={i} className="h-20" />
-            ))}
-          </div>
-        )}
+        retention.policies.length === 0 && <PageLoadingNotice delay={350} />}
 
       {!loading && error && rules.length === 0 && (
         <IslandEmpty
@@ -495,22 +493,12 @@ export function MailRulesSection() {
         )}
 
       {show_list && rules.length >= SEARCH_MIN_RULES && (
-        <div className="relative w-full max-w-xs">
-          <MagnifyingGlassIcon
-            aria-hidden="true"
-            className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-txt-muted"
-          />
-          <Input
-            aria-label={t("mail_rules.search_placeholder")}
-            className="aster_input_tonal"
-            placeholder={t("mail_rules.search_placeholder")}
-            size="md"
-            style={{ paddingInlineStart: "38px" }}
-            type="search"
-            value={search_query}
-            onChange={(e) => set_search_query(e.target.value)}
-          />
-        </div>
+        <SearchField
+          placeholder={t("mail_rules.search_placeholder")}
+          value={search_query}
+          wrapper_class_name="max-w-xs"
+          on_value_change={set_search_query}
+        />
       )}
 
       {show_list && search_active && visible_rules.length === 0 && (

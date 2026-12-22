@@ -155,7 +155,7 @@ function trust_source_address(source: SenderTrustSource): string | null {
   return null;
 }
 
-function has_system_origin(source: SenderTrustSource): boolean {
+export function has_system_origin(source: SenderTrustSource): boolean {
   return (
     source.system_origin === true &&
     source.is_external !== true &&

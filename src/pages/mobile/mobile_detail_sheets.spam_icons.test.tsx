@@ -25,6 +25,11 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+function without_mask_ids(markup: string | undefined): string | undefined {
+  return markup?.replace(/(not_spam|mark_unread)_[A-Za-z0-9_]+/g, "$1");
+}
+
+
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key, language: "en" }),
 }));
@@ -78,14 +83,17 @@ function icon_markup(Icon: Icon): string | undefined {
   const icon_root = createRoot(host);
 
   act(() => icon_root.render(<Icon />));
-  const markup = host.querySelector("svg")?.innerHTML;
+  const markup = without_mask_ids(host.querySelector("svg")?.innerHTML);
 
   act(() => icon_root.unmount());
 
   return markup;
 }
 
-function render_sheet(is_spam: boolean): HTMLDivElement {
+function render_sheet(
+  is_spam: boolean,
+  on_labels?: () => void,
+): HTMLDivElement {
   const container = document.createElement("div");
   const noop = () => {};
 
@@ -108,6 +116,7 @@ function render_sheet(is_spam: boolean): HTMLDivElement {
         on_copy_id={noop}
         on_customize_toolbar={noop}
         on_forward={noop}
+        on_labels={on_labels}
         on_message_details={noop}
         on_not_spam={noop}
         on_print={noop}
@@ -136,7 +145,7 @@ function row_icon(container: HTMLElement, label: string): string | undefined {
     (button) => button.textContent === label,
   );
 
-  return row?.querySelector("svg")?.innerHTML;
+  return without_mask_ids(row?.querySelector("svg")?.innerHTML);
 }
 
 describe("MobileActionMenuSheet spam icons", () => {
@@ -158,5 +167,19 @@ describe("MobileActionMenuSheet spam icons", () => {
     const container = render_sheet(true);
 
     expect(row_icon(container, "mail.not_spam")).toBe(icon_markup(NotSpamIcon));
+  });
+
+  it("opens labels only for a message that can be labeled", () => {
+    const on_labels = vi.fn();
+    const container = render_sheet(false, on_labels);
+    const row = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent === "common.labels",
+    );
+
+    act(() => row!.click());
+    expect(on_labels).toHaveBeenCalledTimes(1);
+
+    act(() => root?.unmount());
+    expect(render_sheet(false).textContent).not.toContain("common.labels");
   });
 });

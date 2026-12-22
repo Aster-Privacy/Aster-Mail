@@ -24,26 +24,29 @@ import type { DecryptedFolder } from "@/hooks/use_folders/tree";
 
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
-  FunnelIcon,
   CheckIcon,
-  Cog6ToothIcon,
-  XMarkIcon,
-  ArchiveBoxIcon,
-  InboxIcon,
-  TrashIcon,
-  StarIcon,
-  FolderIcon,
-  TagIcon,
-  BellSnoozeIcon,
-  CalendarIcon,
-  ExclamationTriangleIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+} from "@heroicons/react/16/solid";
+import {
+  FolderIcon,
+  FunnelIcon,
+  Cog6ToothIcon,
+  ArchiveBoxIcon,
+  InboxIcon,
+  TrashIcon,
+  BellSnoozeIcon,
+  CalendarIcon,
   Squares2X2Icon,
-} from "@heroicons/react/24/outline";
+  TagIcon,
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
+import { ScheduledFailureBanner } from "@/components/scheduled/scheduled_failure_banner";
 import { ReadToggleIcon } from "@/components/email/read_state_icons";
 import {
   archive_keeps_row,
@@ -66,6 +69,10 @@ import {
 } from "@/components/email/inbox/category_move";
 import { use_category_tab_options } from "@/components/email/inbox/category_move_menu";
 import { MobileCategorySheet } from "@/components/mobile/mobile_category_sheet";
+import { MobileLabelSheet } from "@/components/mobile/mobile_label_sheet";
+import { open_create_tag_modal } from "@/components/tags/create_tag_modal_host";
+import { use_folder_tag_actions } from "@/components/email/inbox/use_folder_tag_actions";
+import { selection_tag_status } from "@/components/search/search_results_page/selection_membership";
 import { MobileFolderSheet } from "@/components/mobile/mobile_folder_sheet";
 import { use_drafts_list, type DraftListItem } from "@/hooks/use_drafts_list";
 import { use_scheduled_emails } from "@/hooks/use_scheduled_emails";
@@ -79,6 +86,7 @@ import { use_email_actions } from "@/hooks/use_email_actions";
 import { use_snooze } from "@/hooks/use_snooze";
 import { use_tags } from "@/hooks/use_tags";
 import { use_folders } from "@/hooks/use_folders";
+import { named_view_empty } from "@/components/email/inbox/named_view_empty";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_platform } from "@/hooks/use_platform";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -125,7 +133,6 @@ import {
 } from "@/components/screener/new_senders_banner";
 import { FoundUsPrompt } from "@/components/survey/found_us_prompt";
 import { TwoFactorBanner } from "@/components/onboarding/two_factor_banner";
-import { scheduled_failure_message_key } from "@/components/scheduled/scheduled_failure";
 import { use_sender_alias_backfill } from "@/hooks/use_sender_alias_backfill";
 import { use_auth } from "@/contexts/auth/use_auth_hook";
 import { is_spam_reportable } from "@/lib/utils";
@@ -621,6 +628,50 @@ function MobileInbox({
     },
     [],
   );
+
+  const [label_sheet_open, set_label_sheet_open] = useState(false);
+  const label_email_state = useMemo(() => {
+    const emails = active_emails
+      .filter((email) => selected_ids.has(email.id))
+      .map((email) => ({ ...email, is_selected: true }));
+
+    return { emails, total_messages: emails.length };
+  }, [active_emails, selected_ids]);
+  const label_folders_lookup = useMemo(
+    () =>
+      new Map(
+        folders_state.folders.map((folder) => [folder.folder_token, folder]),
+      ),
+    [folders_state.folders],
+  );
+  const label_tags_lookup = useMemo(
+    () => new Map(tags_state.tags.map((tag) => [tag.tag_token, tag])),
+    [tags_state.tags],
+  );
+  const { handle_toolbar_toggle_tag } = use_folder_tag_actions({
+    t,
+    current_view,
+    email_state: label_email_state,
+    update_email,
+    remove_email,
+    conversation_grouping: preferences.conversation_grouping !== false,
+    folders_lookup: label_folders_lookup,
+    tags_lookup: label_tags_lookup,
+    is_drafts_view,
+    is_scheduled_view,
+  });
+  const tokens_with_status = (status: "all" | "some") =>
+    tags_state.tags
+      .map((tag) => tag.tag_token)
+      .filter(
+        (token) =>
+          selection_tag_status(
+            label_email_state.emails,
+            selected_ids,
+            token,
+          ) === status,
+      );
+  const is_label_sheet_visible = label_sheet_open && selection_mode;
 
   const is_archive_view = current_view === "archive";
 
@@ -1342,6 +1393,17 @@ function MobileInbox({
               <Squares2X2Icon className="h-5 w-5" />
             </button>
           )}
+          {!is_drafts_view && !is_scheduled_view && (
+            <button
+              aria-label={t("common.labels")}
+              className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)] disabled:opacity-50"
+              disabled={selected_ids.size === 0 || bulk_action_busy}
+              type="button"
+              onClick={() => set_label_sheet_open(true)}
+            >
+              <TagIcon className="h-5 w-5" />
+            </button>
+          )}
           <button
             className="rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[13px] font-medium text-[var(--accent-color,#3b82f6)]"
             type="button"
@@ -1360,6 +1422,7 @@ function MobileInbox({
             <>
               {is_trash_view && active_emails.length > 0 && (
                 <button
+                  aria-label={t("mail.empty_trash")}
                   className="flex h-11 w-11 items-center justify-center rounded-full text-red-500 active:bg-[var(--bg-tertiary)]"
                   type="button"
                   onClick={() => set_show_empty_trash_dialog(true)}
@@ -1368,6 +1431,7 @@ function MobileInbox({
                 </button>
               )}
               <button
+                aria-label={t("settings_search.settings")}
                 className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)]"
                 type="button"
                 onClick={() => navigate("/settings")}
@@ -1493,9 +1557,7 @@ function MobileInbox({
                 category_page === 0 || mail_state.is_loading || bulk_action_busy
               }
               type="button"
-              onClick={() =>
-                set_category_page(category_page - 1)
-              }
+              onClick={() => set_category_page(category_page - 1)}
             >
               <ChevronLeftIcon className="h-4 w-4 rtl:rotate-180" />
             </button>
@@ -1508,9 +1570,7 @@ function MobileInbox({
                 bulk_action_busy
               }
               type="button"
-              onClick={() =>
-                set_category_page(category_page + 1)
-              }
+              onClick={() => set_category_page(category_page + 1)}
             >
               <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" />
             </button>
@@ -1629,6 +1689,11 @@ function MobileInbox({
             key={list_scroll_key}
             collapsed_date_groups={date_groups.collapsed}
             current_view={current_view}
+            named_empty={named_view_empty(
+              current_view,
+              folders_state.folders,
+              tags_state.tags,
+            )}
             date_groups={date_groups.groups}
             emails={enriched_unpinned}
             fill_reset_key={active_filter}
@@ -1899,12 +1964,11 @@ function MobileInbox({
                 )
               : ""}
           </p>
-          {scheduled_target?.status === "failed" && (
-            <div className="mb-3 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-[12px] text-danger">
-              {t(
-                scheduled_failure_message_key(scheduled_target?.failure_reason),
-              )}
-            </div>
+          {scheduled_target && (
+            <ScheduledFailureBanner
+              className="mb-3"
+              scheduled={scheduled_target}
+            />
           )}
           <div className="space-y-1">
             {scheduled_target_readable && (
@@ -1959,6 +2023,27 @@ function MobileInbox({
         is_open={category_sheet_open && selection_mode}
         on_close={() => set_category_sheet_open(false)}
         on_select={handle_bulk_category_move}
+      />
+
+      <MobileLabelSheet
+        assigned_tokens={
+          is_label_sheet_visible ? tokens_with_status("all") : []
+        }
+        is_open={is_label_sheet_visible}
+        partial_tokens={
+          is_label_sheet_visible ? tokens_with_status("some") : []
+        }
+        tags={tags_state.tags}
+        on_close={() => set_label_sheet_open(false)}
+        on_create={() => {
+          set_label_sheet_open(false);
+          open_create_tag_modal();
+        }}
+        on_toggle={(tag_token, is_adding) =>
+          void run_bulk_action(() =>
+            handle_toolbar_toggle_tag(tag_token, !is_adding),
+          )
+        }
       />
 
       {spam_confirm_dialog}

@@ -30,7 +30,6 @@ import {
 } from "@/lib/safe_storage";
 import {
   decrypt_aes_gcm_bound_or_unbound,
-  local_unbound_policy,
   type UnboundPolicy,
 } from "@/services/crypto/aes_gcm_aad_fallback";
 import {
@@ -585,39 +584,12 @@ export async function has_duress_pin(account_id: string): Promise<boolean> {
 
   const { duress_pin_salt, duress_tag } = config;
 
-  if (
-    await open_duress_tag(
-      account_id,
-      duress_pin_salt,
-      duress_tag,
-      "refuse_unbound",
-    )
-  ) {
-    return true;
-  }
-
-  const local_policy = local_unbound_policy();
-
-  if (local_policy === "refuse_unbound") return false;
-
-  if (
-    !(await open_duress_tag(
-      account_id,
-      duress_pin_salt,
-      duress_tag,
-      local_policy,
-    ))
-  ) {
-    return false;
-  }
-
-  const bound_tag = await seal_duress_tag(account_id, duress_pin_salt);
-
-  if (bound_tag) {
-    save_app_lock_config(account_id, { ...config, duress_tag: bound_tag });
-  }
-
-  return true;
+  return open_duress_tag(
+    account_id,
+    duress_pin_salt,
+    duress_tag,
+    "refuse_unbound",
+  );
 }
 
 export async function save_duress_pin(

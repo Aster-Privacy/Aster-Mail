@@ -52,12 +52,14 @@ import {
   get_cached_reaction,
   reaction_cache_key,
   remember_reaction,
+  type CachedReaction,
   type ThreadMessageContent,
 } from "./thread_decrypt_cache";
 
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import {
   carried_sender_identity,
+  is_unbound_envelope,
   sender_identity_field,
   stronger_sender_identity,
 } from "@/components/email/shared/sender_identity_carry";
@@ -82,6 +84,7 @@ import { pgp_body_end_to_end } from "@/services/crypto/internal_sender_authentic
 import { filter_locked_mail_items } from "@/services/locked_folders";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import { is_reaction_payload_body } from "@/lib/reaction_payload";
+import { received_reactions } from "@/services/received_reactions";
 import { compare_timestamps_asc } from "@/utils/email_timestamp";
 import {
   settle_within,
@@ -99,6 +102,7 @@ import {
 } from "@/services/crypto/ratchet_verification_status";
 import {
   has_sealed_details,
+  sealed_html_source,
   settle_sealed_fields,
 } from "@/services/crypto/sealed_message_fields";
 import {
@@ -128,7 +132,7 @@ interface DecryptedEnvelope {
 async function decrypt_reaction_body(
   mail_item_id: string,
   our_email: string,
-): Promise<{ emoji: string; reactor_email: string } | null> {
+): Promise<CachedReaction | null> {
   try {
     const response = await get_mail_item(mail_item_id);
 
@@ -154,6 +158,7 @@ async function decrypt_reaction_body(
     if (!envelope) return null;
 
     let body_content = envelope.body_text || envelope.text_body || "";
+    let reactor_email = item.item_type === "sent" ? our_email : undefined;
 
     if (body_content.startsWith("{") && is_ratchet_envelope(body_content)) {
       const ratchet_env = parse_ratchet_envelope(body_content);
@@ -181,6 +186,12 @@ async function decrypt_reaction_body(
       if (!decrypted) return null;
 
       body_content = decrypted;
+      if (
+        !is_unbound_envelope(envelope) &&
+        is_trusted_ratchet_plaintext(decrypted, mail_item_id)
+      ) {
+        reactor_email = envelope.from.email;
+      }
     }
 
     const parsed = JSON.parse(body_content) as {
@@ -190,12 +201,9 @@ async function decrypt_reaction_body(
 
     if (!parsed.aster_reaction || !parsed.emoji) return null;
 
-    const reaction = {
-      emoji: parsed.emoji,
-      reactor_email: envelope.from.email,
-    };
+    const reaction = { emoji: parsed.emoji, reactor_email };
 
-    remember_reaction(cache_key, reaction);
+    if (reactor_email) remember_reaction(cache_key, reaction);
 
     return reaction;
   } catch {
@@ -221,7 +229,7 @@ export async function resolve_reaction_emojis(
 
   if (!unresolved.size) return;
 
-  const resolved = new Map<string, { emoji: string; reactor_email: string }>();
+  const resolved = new Map<string, CachedReaction>();
 
   await Promise.all(
     Array.from(unresolved.keys()).map(async (mail_item_id) => {
@@ -439,11 +447,12 @@ async function decode_thread_envelope(
   let effective_html: string | undefined =
     (body_decrypted || mime_extracted) && content_is_html
       ? body_content
-      : ((html_had_pgp || has_inbound_pgp_block(resolved_text)) &&
-            body_decrypted) ||
-          ratchet_sealed
+      : (html_had_pgp || has_inbound_pgp_block(resolved_text)) && body_decrypted
         ? undefined
-        : resolved_html;
+        : sealed_html_source(
+            resolved_html,
+            ratchet_sealed || ratchet_untrusted,
+          );
 
   if (is_ratchet_envelope(effective_html) || password_protected) {
     effective_html = undefined;
@@ -573,7 +582,7 @@ export function late_thread_message(
     metadata_nonce: msg.metadata_nonce,
     is_spam: msg.is_spam,
     routing_token: msg.routing_token,
-    reactions: msg.reactions,
+    reactions: received_reactions(msg.reactions),
   };
 }
 
@@ -738,7 +747,7 @@ export async function fetch_and_decrypt_thread_messages(
         spam_signals: msg.spam_signals,
         is_spam: msg.is_spam,
         routing_token: msg.routing_token,
-        reactions: msg.reactions,
+        reactions: received_reactions(msg.reactions),
       };
     }
 
@@ -804,7 +813,7 @@ export async function fetch_and_decrypt_thread_messages(
       is_spam: msg.is_spam,
       message_group_id: msg.message_group_id,
       routing_token: msg.routing_token,
-      reactions: msg.reactions,
+      reactions: received_reactions(msg.reactions),
     };
   };
   const decrypt_promises = messages_to_decrypt.map((msg) =>
@@ -900,7 +909,7 @@ export async function fetch_and_decrypt_virtual_group(
         encrypted_metadata: item.encrypted_metadata,
         metadata_nonce: item.metadata_nonce,
         routing_token: item.routing_token,
-        reactions: item.reactions,
+        reactions: received_reactions(item.reactions),
         spf_result: item.spf_result,
         dkim_result: item.dkim_result,
         dmarc_result: item.dmarc_result,
@@ -1032,11 +1041,13 @@ export async function fetch_and_decrypt_virtual_group(
     let effective_html: string | undefined =
       (body_decrypted || mime_extracted) && content_is_html
         ? body_content
-        : ((html_had_pgp || has_inbound_pgp_block(resolved_text)) &&
-              body_decrypted) ||
-            ratchet_sealed
+        : (html_had_pgp || has_inbound_pgp_block(resolved_text)) &&
+            body_decrypted
           ? undefined
-          : resolved_html;
+          : sealed_html_source(
+              resolved_html,
+              ratchet_sealed || ratchet_untrusted,
+            );
 
     if (is_ratchet_envelope(effective_html) || password_protected) {
       effective_html = undefined;
@@ -1102,7 +1113,7 @@ export async function fetch_and_decrypt_virtual_group(
       raw_headers: envelope.raw_headers,
       message_group_id: item.message_group_id,
       routing_token: item.routing_token,
-      reactions: item.reactions,
+      reactions: received_reactions(item.reactions),
       spf_result: item.spf_result,
       dkim_result: item.dkim_result,
       dmarc_result: item.dmarc_result,

@@ -27,6 +27,7 @@ import {
   shows_expanded_backdrop,
 } from "@/components/compose/compose_shell_mode";
 import { use_reply_modal } from "@/components/modals/hooks/use_reply_modal";
+import { build_reply_subject_controls } from "@/components/compose/reply_subject_field";
 import { ReplyHeader } from "@/components/modals/reply/reply_header";
 import { ReplyBody } from "@/components/modals/reply/reply_body";
 import { use_mail_drop_attach } from "@/components/compose/use_forward_as_attachment";
@@ -213,7 +214,10 @@ export function ReplyModal({
                   : modal.ghost_mode.set_ghost_expiry_days
               }
               on_set_preferred={modal.handle_set_preferred}
-              original_subject={modal.original_subject}
+              subject={build_reply_subject_controls(
+                modal,
+                modal.is_sending || modal.is_scheduling,
+              )}
               preferred_id={modal.preferred_sender_id}
               recipients={modal.recipients}
               selected_sender={modal.selected_sender}

@@ -37,8 +37,10 @@ import {
   invalid_email_reason,
   is_eml_import_file,
   is_mbox_import_file,
+  is_pst_import_file,
   parse_import_file,
 } from "./parser";
+import { open_pst_attachments } from "./pst_attachments";
 import { import_display_name, import_relative_path } from "./file_collection";
 import {
   apply_export_metadata,
@@ -75,6 +77,7 @@ type ImportPart =
       start: number;
       emails: ParsedEmail[];
       eml_file: File | null;
+      pst_file: File | null;
     }
   | { kind: "mbox"; start: number; file: File; ordinals: number[] };
 
@@ -262,6 +265,16 @@ async function with_eml_attachment_content(
   }
 }
 
+type PstAttachmentLoader = (email: ParsedEmail) => Promise<ParsedEmail>;
+
+async function pst_attachment_loader(file: File): Promise<PstAttachmentLoader> {
+  try {
+    return await open_pst_attachments(file);
+  } catch {
+    return async (email) => email;
+  }
+}
+
 function load_mbox_email(
   raw_email: string,
   summary: ParsedEmail,
@@ -409,7 +422,15 @@ export async function build_import_collection(
             ? file
             : null;
 
-        parts.push({ kind: "memory", start, emails: result.emails, eml_file });
+        const pst_file = (await is_pst_import_file(file)) ? file : null;
+
+        parts.push({
+          kind: "memory",
+          start,
+          emails: result.emails,
+          eml_file,
+          pst_file,
+        });
       }
     }
 
@@ -430,18 +451,24 @@ export async function build_import_collection(
   ): AsyncGenerator<ImportLoadItem> {
     for (const part of parts) {
       if (part.kind === "memory") {
+        let load_pst: PstAttachmentLoader | null = null;
+
         for (let j = 0; j < part.emails.length; j++) {
           const index = part.start + j;
 
           if (!indices.has(index)) continue;
 
           const email = part.emails[j];
-          const loaded =
-            options.attachment_content &&
-            part.eml_file &&
-            needs_attachment_content(email)
-              ? await with_eml_attachment_content(email, part.eml_file)
-              : email;
+          let loaded = email;
+
+          if (options.attachment_content && needs_attachment_content(email)) {
+            if (part.eml_file) {
+              loaded = await with_eml_attachment_content(email, part.eml_file);
+            } else if (part.pst_file) {
+              load_pst ??= await pst_attachment_loader(part.pst_file);
+              loaded = await load_pst(email);
+            }
+          }
 
           yield { index, email: loaded, status: "ready" };
         }

@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useCallback, useEffect } from "react";
-import { BellIcon } from "@heroicons/react/24/outline";
+import { BellIcon } from "@heroicons/react/24/solid";
 import { StatusBanner } from "@aster/ui";
 
 import { use_preferences } from "@/contexts/preferences_context";
@@ -30,7 +30,8 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { ignore_error } from "@/lib/ignore_error";
 
 const DISMISSED_CACHE_KEY = "aster_notification_banner_dismissed";
-const DEVICE_PROMPT_DISMISSED_KEY = "aster_notification_device_prompt_dismissed";
+const DEVICE_PROMPT_DISMISSED_KEY =
+  "aster_notification_device_prompt_dismissed";
 
 function get_cached_flag(key: string): boolean {
   try {
@@ -195,7 +196,10 @@ export function NotificationBanner() {
   return (
     <StatusBanner
       actions={[
-        { label: t("common.notification_banner_allow"), on_click: handle_allow },
+        {
+          label: t("common.notification_banner_allow"),
+          on_click: handle_allow,
+        },
         {
           label: t("common.notification_banner_no_thanks"),
           on_click: handle_dismiss,

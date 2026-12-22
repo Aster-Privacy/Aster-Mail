@@ -198,7 +198,7 @@ export interface RecipientIdentityChange {
   retired?: boolean;
 }
 
-export function base64_to_hex(value: string): string {
+function base64_to_hex(value: string): string {
   return Array.from(base64_to_array(value))
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("");
@@ -262,16 +262,6 @@ async function fetch_recipient_keys(
     scoped: published?.scoped ?? false,
     owner_public_key,
   };
-}
-
-export async function snapshot_recipient_keys(
-  email: string,
-): Promise<RecipientKeySnapshot | null> {
-  const { pin_id, username } = lookup_parts(email);
-
-  if (!pin_id || !username) return null;
-
-  return fetch_recipient_keys(pin_id, username);
 }
 
 export async function describe_recipient_identity_change(

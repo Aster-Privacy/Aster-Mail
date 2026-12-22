@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/20/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import { PageJumpMenu } from "@/components/inbox/header/page_jump_menu";
@@ -141,12 +141,12 @@ export function HeaderPagination({
   const show_label = !continuous && (!is_message_mode || message_index_known);
 
   return (
-    <div className="hidden select-none md:flex items-center gap-0.5 text-sm text-[var(--text-muted)] ms-1">
+    <div className="hidden h-8 flex-shrink-0 select-none items-center rounded-full bg-[var(--aster-field-bg)] text-[13px] text-[var(--text-secondary)] ms-1 md:flex">
       <Tooltip tip={t("common.previous")}>
         <span className="inline-flex">
           <Button
             aria-disabled={prev_disabled}
-            className={`h-9 w-9 rounded-xl text-[var(--icon-secondary)] ${prev_disabled ? "opacity-40 pointer-events-none" : "hover:text-[var(--icon-active)]"}`}
+            className={`h-8 w-8 rounded-full text-[var(--icon-secondary)] ${prev_disabled ? "opacity-40 pointer-events-none" : "hover:text-[var(--icon-active)]"}`}
             size="icon"
             tabIndex={prev_disabled ? -1 : undefined}
             variant="ghost"
@@ -160,7 +160,7 @@ export function HeaderPagination({
             }}
             onMouseDown={(e) => e.preventDefault()}
           >
-            <ChevronLeftIcon className="w-5 h-5 rtl:-scale-x-100" />
+            <ChevronLeftIcon className="h-4 w-4 rtl:-scale-x-100" />
           </Button>
         </span>
       </Tooltip>
@@ -177,7 +177,7 @@ export function HeaderPagination({
         ) : is_message_mode ? (
           <span
             data-page-count=""
-            className="tabular-nums text-sm whitespace-nowrap min-w-[3ch] px-1 text-center @max-[390px]/listbar:px-0.5!"
+            className="tabular-nums text-[13px] font-medium whitespace-nowrap min-w-[3ch] px-1 text-center @max-[420px]/listbar:hidden!"
           >
             {message_label}
           </span>
@@ -186,7 +186,7 @@ export function HeaderPagination({
             <span
               aria-label={range_label}
               data-page-count=""
-              className="tabular-nums text-sm whitespace-nowrap px-1 text-center @max-[390px]/listbar:px-0.5!"
+              className="tabular-nums text-[13px] font-medium whitespace-nowrap px-1 text-center @max-[420px]/listbar:hidden!"
             >
               {range_content}
             </span>
@@ -196,7 +196,7 @@ export function HeaderPagination({
         <span className="inline-flex">
           <Button
             aria-disabled={next_disabled}
-            className={`h-9 w-9 rounded-xl text-[var(--icon-secondary)] ${next_disabled ? "opacity-40 pointer-events-none" : "hover:text-[var(--icon-active)]"}`}
+            className={`h-8 w-8 rounded-full text-[var(--icon-secondary)] ${next_disabled ? "opacity-40 pointer-events-none" : "hover:text-[var(--icon-active)]"}`}
             size="icon"
             tabIndex={next_disabled ? -1 : undefined}
             variant="ghost"
@@ -210,7 +210,7 @@ export function HeaderPagination({
             }}
             onMouseDown={(e) => e.preventDefault()}
           >
-            <ChevronRightIcon className="w-5 h-5 rtl:-scale-x-100" />
+            <ChevronRightIcon className="h-4 w-4 rtl:-scale-x-100" />
           </Button>
         </span>
       </Tooltip>
@@ -231,7 +231,7 @@ function DisabledPageButton({
         <Button
           aria-disabled
           aria-label={label}
-          className="h-9 w-9 rounded-[10px] text-[var(--icon-secondary)] opacity-40 pointer-events-none"
+          className="h-8 w-8 rounded-full text-[var(--icon-secondary)] opacity-40 pointer-events-none"
           size="icon"
           tabIndex={-1}
           variant="ghost"
@@ -249,20 +249,20 @@ function EmptyPagination() {
 
   return (
     <div
-      className="hidden select-none md:flex items-center gap-0.5 text-sm text-[var(--text-muted)] ms-1"
+      className="hidden h-8 flex-shrink-0 select-none items-center rounded-full bg-[var(--aster-field-bg)] text-[13px] text-[var(--text-secondary)] ms-1 md:flex"
       data-testid="header-pagination-empty"
     >
       <DisabledPageButton label={t("common.previous")}>
-        <ChevronLeftIcon className="w-5 h-5 rtl:-scale-x-100" />
+        <ChevronLeftIcon className="h-4 w-4 rtl:-scale-x-100" />
       </DisabledPageButton>
       <span
         data-page-count=""
-        className="tabular-nums text-sm whitespace-nowrap px-1 text-center @max-[390px]/listbar:px-0.5!"
+        className="tabular-nums text-[13px] font-medium whitespace-nowrap px-1 text-center @max-[420px]/listbar:hidden!"
       >
         {zero} {t("common.of")} {zero}
       </span>
       <DisabledPageButton label={t("common.next")}>
-        <ChevronRightIcon className="w-5 h-5 rtl:-scale-x-100" />
+        <ChevronRightIcon className="h-4 w-4 rtl:-scale-x-100" />
       </DisabledPageButton>
     </div>
   );

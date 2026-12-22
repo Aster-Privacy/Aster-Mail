@@ -29,8 +29,9 @@ import {
   useSyncExternalStore,
 } from "react";
 import { AnimatePresence } from "framer-motion";
+import { PaperClipIcon } from "@heroicons/react/24/solid";
 
-import { AttachmentCard } from "./card";
+import { AttachmentCard, AttachmentGrid } from "./card";
 import { AttachmentCardSkeleton } from "./icons";
 import { PendingAttachmentList } from "./pending_list";
 import { ImagePreviewModal } from "./preview_modal";
@@ -63,6 +64,7 @@ import {
   is_attachment_row_listed,
   listed_attachment_rows,
 } from "@/services/crypto/inbound_attachment_keys";
+import { is_unverified_attachment } from "@/services/crypto/unverified_attachment";
 import { without_pgp_mime_placeholders } from "@/lib/pgp_mime_placeholders";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
 import {
@@ -107,7 +109,6 @@ import {
 
 const UNAVAILABLE_TOAST_MS = 8000;
 
-
 function use_decrypted_mime_files(
   mail_item_id: string,
   content_tag: string | undefined,
@@ -119,9 +120,8 @@ function use_decrypted_mime_files(
     [mail_item_id, content_tag],
   );
 
-  const parts = useSyncExternalStore(
-    subscribe_decrypted_mime_attachments,
-    () => get_shown_decrypted_mime_attachments(mail_item_id, content_tag),
+  const parts = useSyncExternalStore(subscribe_decrypted_mime_attachments, () =>
+    get_shown_decrypted_mime_attachments(mail_item_id, content_tag),
   );
 
   return useMemo(
@@ -354,7 +354,7 @@ function ServerAttachmentList({
             meta.data_version,
           );
 
-          const thumbnail_promise = render_pdf_thumbnail(data, 400, 280);
+          const thumbnail_promise = render_pdf_thumbnail(data, 480, 960);
           let timed_out = false;
           const timeout_promise = new Promise<never>((_, reject) =>
             setTimeout(() => {
@@ -952,19 +952,7 @@ function ServerAttachmentList({
             set_user_expanded(true);
           }}
         >
-          <svg
-            className="w-3.5 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.8}
-            viewBox="0 0 24 24"
-          >
-            <path
-              d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <PaperClipIcon aria-hidden="true" className="w-3.5 h-3.5" />
           {t("mail.load_attachments")}
         </button>
       </div>
@@ -983,7 +971,7 @@ function ServerAttachmentList({
           className="h-3 w-20 rounded mb-2.5 animate-pulse"
           style={{ backgroundColor: "var(--aster-skeleton-fill)" }}
         />
-        <div className="flex flex-wrap gap-2.5">
+        <div className="message_attachment_grid">
           {Array.from({ length: skeleton_count }, (_, i) => (
             <AttachmentCardSkeleton key={i} />
           ))}
@@ -992,6 +980,7 @@ function ServerAttachmentList({
     );
   }
 
+  const has_unverified = shown_attachments.some(is_unverified_attachment);
   const total_size_bytes = shown_attachments.reduce(
     (total, att) => total + Math.max(0, att.size_bytes || 0),
     0,
@@ -1018,19 +1007,7 @@ function ServerAttachmentList({
     <>
       <div className="px-3 @md:px-4 py-3">
         <div className="text-xs text-txt-muted mb-2.5 font-medium flex items-center gap-1.5">
-          <svg
-            className="w-3.5 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.8}
-            viewBox="0 0 24 24"
-          >
-            <path
-              d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <PaperClipIcon aria-hidden="true" className="w-3.5 h-3.5" />
           {shown_attachments.length}{" "}
           {shown_attachments.length === 1
             ? t("mail.attachment_singular")
@@ -1046,59 +1023,70 @@ function ServerAttachmentList({
               </span>
             </>
           )}
-          <span className="text-txt-muted/40">·</span>
-          <span
-            className="message_attachments_encryption inline-flex"
-            data-encrypted={shows_end_to_end}
-            data-outside-encrypted={files_outside_encrypted}
-          >
-            <EncryptionInfoDropdown
-              context="attachments"
-              description_key={
-                files_outside_encrypted
-                  ? "common.files_outside_encrypted"
-                  : undefined
-              }
-              e2e_verified={files_e2e_verified}
-              heading_key={
-                files_outside_encrypted
-                  ? "common.files_outside_encrypted_label"
-                  : undefined
-              }
-              sent_encryption_scope={sent_encryption_scope}
-              show_cipher={!files_outside_encrypted}
-              has_pq_protection={false}
-              has_recipient_key={has_recipient_key}
-              is_external={is_external}
-              is_received={is_received}
-              label={
-                files_outside_encrypted
-                  ? t("common.files_outside_encrypted_label")
-                  : shows_end_to_end
-                    ? t("common.end_to_end_encrypted_label")
-                    : t("common.protected_in_transit")
-              }
-              size={13}
-            />
-          </span>
+          {(files_outside_encrypted || !has_unverified) && (
+            <>
+              <span className="text-txt-muted/40">·</span>
+              <span
+                className="message_attachments_encryption inline-flex"
+                data-encrypted={shows_end_to_end}
+                data-outside-encrypted={files_outside_encrypted}
+              >
+                <EncryptionInfoDropdown
+                  context="attachments"
+                  description_key={
+                    files_outside_encrypted
+                      ? "common.files_outside_encrypted"
+                      : undefined
+                  }
+                  e2e_verified={files_e2e_verified}
+                  heading_key={
+                    files_outside_encrypted
+                      ? "common.files_outside_encrypted_label"
+                      : undefined
+                  }
+                  sent_encryption_scope={sent_encryption_scope}
+                  show_cipher={!files_outside_encrypted}
+                  has_pq_protection={false}
+                  has_recipient_key={has_recipient_key}
+                  is_external={is_external}
+                  is_received={is_received}
+                  label={
+                    files_outside_encrypted
+                      ? t("common.files_outside_encrypted_label")
+                      : shows_end_to_end
+                        ? t("common.end_to_end_encrypted_label")
+                        : t("common.protected_in_transit")
+                  }
+                  size={13}
+                />
+              </span>
+            </>
+          )}
         </div>
-        <div className="flex flex-wrap gap-2.5">
-          {shown_attachments.map((att) => (
+        <AttachmentGrid
+          attachments={shown_attachments}
+          render_card={(att) => (
             <AttachmentCard
               key={att.id}
               att={att}
               is_downloading={downloading === att.id}
               is_password_protected={locked_pdf_ids.has(att.id)}
+              is_unverified={is_unverified_attachment(att)}
               on_click={() => handle_click(att)}
               on_download={(e) => handle_download(att, e)}
             />
-          ))}
-        </div>
+          )}
+        />
       </div>
 
       <AnimatePresence>
         {preview_state?.type === "image" && (
           <ImagePreviewModal
+            note={
+              is_unverified_attachment(preview_state.att)
+                ? t("common.file_unverified_desc")
+                : undefined
+            }
             counter={
               show_image_nav
                 ? `${current_image_index + 1} / ${previewable_images.length}`
@@ -1118,6 +1106,11 @@ function ServerAttachmentList({
           <PdfPreviewModal
             att={preview_state.att}
             filename={preview_state.filename}
+            note={
+              is_unverified_attachment(preview_state.att)
+                ? t("common.file_unverified_desc")
+                : undefined
+            }
             on_close={() => set_preview_state(null)}
             reduce_motion={reduce_motion}
           />

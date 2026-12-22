@@ -225,4 +225,23 @@ describe("replay sync", () => {
     expect(h.writes[h.writes.length - 1].next.noted).toEqual(["two", "one"]);
     expect(sync.pending()).toBeNull();
   });
+
+  it("forgets a batch on reset, also one whose write is still running", async () => {
+    const sync = make_sync();
+
+    sync.queue(["one"]);
+    sync.reset();
+
+    expect(sync.pending()).toBeNull();
+
+    h.status = "conflict";
+    sync.queue(["two"]);
+
+    const running = sync.flush();
+
+    sync.reset();
+
+    expect(await running).toBe(false);
+    expect(sync.pending()).toBeNull();
+  });
 });

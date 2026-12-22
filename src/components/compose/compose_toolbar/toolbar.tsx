@@ -22,7 +22,7 @@ import type {} from "@/lib/i18n/types";
 import type { ComposeToolbarState } from "@/components/compose/compose_shared";
 
 import { useEffect, useRef, useState } from "react";
-import { TrashIcon } from "@heroicons/react/24/outline";
+import { TrashIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { DraftStatusIndicator } from "./draft_status";
@@ -36,6 +36,10 @@ import {
 } from "./shared";
 
 import { use_i18n } from "@/lib/i18n/context";
+import {
+  SendingLimitedTip,
+  use_is_sending_limited,
+} from "@/components/common/sending_limited_tip";
 import { ButtonSpinner } from "@/components/ui/spinner";
 
 export interface ComposeToolbarProps {
@@ -126,6 +130,15 @@ export function ComposeToolbar({
     });
   };
 
+  const is_limited = use_is_sending_limited();
+  const send_shortcut = compose.is_mac ? "⌘+Enter" : "Ctrl+Enter";
+  const is_schedule_disabled =
+    !compose.has_recipients || compose.is_loading_attachments;
+  const is_send_disabled =
+    !compose.has_recipients ||
+    compose.is_sending ||
+    compose.is_loading_attachments;
+
   return (
     <div
       ref={root_ref}
@@ -139,32 +152,32 @@ export function ComposeToolbar({
         className={`px-4 ${show_format_bar && !compose.is_plain_text_mode ? "pt-1" : "pt-2.5"} pb-2.5 flex min-w-0 items-center gap-2`}
       >
         {compose.scheduled_time ? (
-          <Button
-            className="px-5 rounded-[var(--aster-radius-control)]"
-            disabled={!compose.has_recipients || compose.is_loading_attachments}
-            is_loading={compose.is_scheduling}
-            size="lg"
-            variant="depth"
-            onClick={compose.handle_scheduled_send}
-          >
-            {t("mail.schedule")}
-          </Button>
+          <SendingLimitedTip is_disabled={is_schedule_disabled}>
+            <Button
+              className="px-5 rounded-[var(--aster-radius-control)]"
+              disabled={is_schedule_disabled}
+              is_loading={compose.is_scheduling}
+              size="lg"
+              variant="depth"
+              onClick={compose.handle_scheduled_send}
+            >
+              {t("mail.schedule")}
+            </Button>
+          </SendingLimitedTip>
         ) : (
-          <Button
-            className="px-6 rounded-[var(--aster-radius-control)]"
-            disabled={
-              !compose.has_recipients ||
-              compose.is_sending ||
-              compose.is_loading_attachments
-            }
-            size="lg"
-            title={compose.is_mac ? "⌘+Enter" : "Ctrl+Enter"}
-            variant="depth"
-            onClick={compose.handle_send}
-          >
-            {t("mail.send")}
-            {compose.is_sending && <ButtonSpinner />}
-          </Button>
+          <SendingLimitedTip is_disabled={is_send_disabled}>
+            <Button
+              className="px-6 rounded-[var(--aster-radius-control)]"
+              disabled={is_send_disabled}
+              size="lg"
+              title={is_limited ? undefined : send_shortcut}
+              variant="depth"
+              onClick={compose.handle_send}
+            >
+              {t("mail.send")}
+              {compose.is_sending && <ButtonSpinner />}
+            </Button>
+          </SendingLimitedTip>
         )}
 
         {compose.is_plain_text_mode && compose.toggle_plain_text_mode && (
@@ -183,7 +196,7 @@ export function ComposeToolbar({
               title={t("mail.text_formatting")}
               onClick={toggle_format_bar}
             >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M5 17v2h14v-2H5zm4.5-4.2h5l.9 2.2h2.1L12.75 4h-1.5L6.5 15h2.1l.9-2.2zm2.5-6.13L13.87 11h-3.74L12 6.67z" />
               </svg>
             </ToolbarButton>
@@ -199,7 +212,7 @@ export function ComposeToolbar({
               }
               onClick={compose.toggle_plain_text_mode}
             >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M4 5h16v2H4V5zm0 4h16v2H4V9zm0 4h10v2H4v-2zm0 4h10v2H4v-2z" />
               </svg>
             </ToolbarButton>
@@ -228,7 +241,7 @@ export function ComposeToolbar({
               title={`${t("common.delete_draft")} (${discard_shortcut_label})`}
               onClick={compose.handle_show_delete_confirm}
             >
-              <TrashIcon className="w-4 h-4" />
+              <TrashIcon className="w-5 h-5" />
             </ToolbarButton>
           )}
         </div>

@@ -18,12 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useRef, useState } from "react";
-import {
-  LinkIcon,
-  CheckIcon,
-  PaperAirplaneIcon,
-} from "@heroicons/react/24/outline";
+import { useEffect, useState } from "react";
+import { LinkIcon, PaperAirplaneIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
@@ -45,8 +41,9 @@ import { ignore_error } from "@/lib/ignore_error";
 import { show_toast } from "@/components/toast/simple_toast";
 import { is_composing } from "@/utils/ime";
 import { is_valid_email } from "@/components/compose/compose_shared_core";
+import { marketing_url } from "@/lib/site_hosts";
 
-const FALLBACK_INVITE_URL = "https://astermail.org";
+const FALLBACK_INVITE_URL = marketing_url("");
 
 interface ShareModalProps {
   is_open: boolean;
@@ -61,14 +58,11 @@ export function ShareModal({
 }: ShareModalProps) {
   const { t } = use_i18n();
   const [email, set_email] = useState("");
-  const [copy_success, set_copy_success] = useState(false);
   const [invite_url, set_invite_url] = useState(FALLBACK_INVITE_URL);
-  const copy_timeout_ref = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (!is_open) {
       set_email("");
-      set_copy_success(false);
 
       return;
     }
@@ -90,21 +84,9 @@ export function ShareModal({
     };
   }, [is_open]);
 
-  useEffect(
-    () => () => {
-      if (copy_timeout_ref.current) clearTimeout(copy_timeout_ref.current);
-    },
-    [],
-  );
-
   const handle_close = () => {
     on_close();
     set_email("");
-    if (copy_timeout_ref.current) {
-      clearTimeout(copy_timeout_ref.current);
-      copy_timeout_ref.current = null;
-    }
-    set_copy_success(false);
   };
 
   const handle_send = () => {
@@ -115,11 +97,6 @@ export function ShareModal({
   };
 
   const handle_copy_link = async () => {
-    if (copy_timeout_ref.current) {
-      clearTimeout(copy_timeout_ref.current);
-      copy_timeout_ref.current = null;
-    }
-
     try {
       await copy_text_or_throw(invite_url);
     } catch (caught) {
@@ -129,11 +106,7 @@ export function ShareModal({
       return;
     }
 
-    set_copy_success(true);
-    copy_timeout_ref.current = setTimeout(() => {
-      set_copy_success(false);
-      copy_timeout_ref.current = null;
-    }, 2000);
+    show_toast(t("common.link_copied"), "success");
   };
 
   const handle_twitter_share = () => {
@@ -191,7 +164,7 @@ export function ShareModal({
       <div className="px-6 pb-4 space-y-5">
         <div>
           <label
-            className="block text-[12px] font-medium uppercase tracking-wider mb-2"
+            className="block text-[12px] font-medium mb-2"
             htmlFor="share-invite-email"
             style={{ color: "var(--text-muted)" }}
           >
@@ -227,7 +200,7 @@ export function ShareModal({
 
         <div>
           <label
-            className="block text-[12px] font-medium uppercase tracking-wider mb-3"
+            className="block text-[12px] font-medium mb-3"
             htmlFor="share-copy-link"
             style={{ color: "var(--text-muted)" }}
           >
@@ -245,49 +218,36 @@ export function ShareModal({
             <div
               className="w-9 h-9 rounded-lg flex items-center justify-center"
               style={{
-                backgroundColor: copy_success
-                  ? "rgba(34, 197, 94, 0.15)"
-                  : "color-mix(in srgb, var(--accent-color) 15%, transparent)",
-                color: copy_success
-                  ? "var(--color-success)"
-                  : "var(--color-info)",
+                backgroundColor:
+                  "color-mix(in srgb, var(--accent-color) 15%, transparent)",
+                color: "var(--color-info)",
               }}
             >
-              {copy_success ? (
-                <CheckIcon className="w-4 h-4" />
-              ) : (
-                <LinkIcon className="w-4 h-4" />
-              )}
+              <LinkIcon className="w-4 h-4" />
             </div>
             <div className="flex-1 text-start">
               <p
                 className="text-[13px] font-medium"
                 style={{ color: "var(--text-primary)" }}
               >
-                {copy_success
-                  ? t("common.link_copied")
-                  : invite_url.replace(/^https?:\/\//, "")}
+                {invite_url.replace(/^https?:\/\//, "")}
               </p>
             </div>
             <span
               className="text-[12px] font-medium px-2.5 py-1 rounded-md"
               style={{
-                backgroundColor: copy_success
-                  ? "rgba(34, 197, 94, 0.15)"
-                  : "var(--bg-card)",
-                color: copy_success
-                  ? "var(--color-success)"
-                  : "var(--text-muted)",
+                backgroundColor: "var(--bg-card)",
+                color: "var(--text-muted)",
               }}
             >
-              {copy_success ? t("common.copied") : t("common.copy")}
+              {t("common.copy")}
             </span>
           </button>
         </div>
 
         <div>
           <span
-            className="block text-[12px] font-medium uppercase tracking-wider mb-3"
+            className="block text-[12px] font-medium mb-3"
             id="share-social-label"
             style={{ color: "var(--text-muted)" }}
           >

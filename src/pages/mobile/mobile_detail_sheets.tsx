@@ -23,8 +23,9 @@ import type { UserPreferences } from "@/services/api/preferences";
 import type { TranslationKey } from "@/lib/i18n";
 
 import { useState } from "react";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
-  StarIcon,
+  StarIcon as StarSolidIcon,
   ArchiveBoxIcon,
   InboxIcon,
   TrashIcon,
@@ -41,10 +42,11 @@ import {
   MoonIcon,
   SunIcon,
   InformationCircleIcon,
-  ArrowDownTrayIcon,
   Squares2X2Icon,
-} from "@heroicons/react/24/outline";
-import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
+  ArrowDownTrayIcon,
+  TagIcon,
+  LanguageIcon,
+} from "@heroicons/react/24/solid";
 
 import { format_safe_date } from "./mobile_thread_message";
 import {
@@ -76,7 +78,11 @@ import {
 } from "@/hooks/use_sender_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { show_toast } from "@/components/toast/simple_toast";
-import { format_bytes, has_sender_identity_doubt } from "@/lib/utils";
+import {
+  format_bytes,
+  has_sender_identity_doubt,
+  has_system_origin,
+} from "@/lib/utils";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { shows_end_to_end } from "@/services/crypto/sent_encryption_evidence";
 import {
@@ -132,6 +138,7 @@ export function MobileActionMenuSheet({
   on_toggle_read,
   on_snooze,
   on_move_to_category,
+  on_labels,
   on_archive,
   is_archived = false,
   on_spam,
@@ -144,6 +151,7 @@ export function MobileActionMenuSheet({
   on_view_source,
   plain_view,
   on_toggle_plain_view,
+  on_translate,
   on_copy_id,
   on_message_details,
   on_block,
@@ -169,6 +177,7 @@ export function MobileActionMenuSheet({
   on_toggle_read: () => void;
   on_snooze: () => void;
   on_move_to_category?: () => void;
+  on_labels?: () => void;
   on_archive: () => void;
   is_archived?: boolean;
   on_spam?: () => void;
@@ -181,6 +190,7 @@ export function MobileActionMenuSheet({
   on_view_source: () => void;
   plain_view?: { available: boolean; active: boolean };
   on_toggle_plain_view?: () => void;
+  on_translate?: () => void;
   on_copy_id: () => void;
   on_message_details: () => void;
   on_block: () => void;
@@ -337,6 +347,18 @@ export function MobileActionMenuSheet({
               </span>
             </button>
           )}
+          {on_labels && (
+            <button
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              type="button"
+              onClick={on_labels}
+            >
+              <TagIcon className="h-5 w-5 text-[var(--text-muted)]" />
+              <span className="text-[14px] text-[var(--text-primary)]">
+                {t("common.labels")}
+              </span>
+            </button>
+          )}
           <button
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
@@ -368,8 +390,8 @@ export function MobileActionMenuSheet({
               type="button"
               onClick={on_spam}
             >
-              <ReportSpamIcon className="h-5 w-5 text-[var(--text-muted)]" />
-              <span className="text-[14px] text-[var(--text-primary)]">
+              <ReportSpamIcon className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+              <span className="text-[14px] text-amber-600 dark:text-amber-400">
                 {t("mail.report_spam")}
               </span>
             </button>
@@ -379,8 +401,12 @@ export function MobileActionMenuSheet({
             type="button"
             onClick={on_trash}
           >
-            <TrashIcon className="h-5 w-5 text-[var(--color-danger,#ef4444)]" />
-            <span className="text-[14px] text-[var(--color-danger,#ef4444)]">
+            <TrashIcon
+              className={`h-5 w-5 ${menu_message?.is_trashed ? "text-[var(--color-danger,#ef4444)]" : "text-[var(--text-secondary)]"}`}
+            />
+            <span
+              className={`text-[14px] ${menu_message?.is_trashed ? "text-[var(--color-danger,#ef4444)]" : "text-[var(--text-primary)]"}`}
+            >
               {menu_message?.is_trashed
                 ? t("mail.delete_permanently")
                 : t("mail.move_to_trash")}
@@ -449,6 +475,18 @@ export function MobileActionMenuSheet({
               </span>
             </button>
           )}
+          {on_translate && (
+            <button
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              type="button"
+              onClick={on_translate}
+            >
+              <LanguageIcon className="h-5 w-5 text-[var(--text-muted)]" />
+              <span className="text-[14px] text-[var(--text-primary)]">
+                {t("mail.translation_translate")}
+              </span>
+            </button>
+          )}
           <button
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
@@ -501,8 +539,8 @@ export function MobileActionMenuSheet({
                 type="button"
                 onClick={on_report_phishing}
               >
-                <ReportPhishingIcon className="h-5 w-5 text-amber-500" />
-                <span className="text-[14px] text-amber-500">
+                <ReportPhishingIcon className="h-5 w-5 text-red-600 dark:text-red-400" />
+                <span className="text-[14px] text-red-600 dark:text-red-400">
                   {is_phishing_reported
                     ? t("common.reported_as_phishing")
                     : t("common.report_phishing")}
@@ -705,7 +743,7 @@ export function MobileToolbarCustomizerSheet({
 
           return (
             <div key={group} className="mb-3">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <p className="mb-2 text-[12px] font-semibold text-[var(--text-muted)]">
                 {group_label}
               </p>
               <div className="space-y-1">
@@ -1011,6 +1049,7 @@ export function MobileMessageDetailsSheet({
                 has_recipient_key={message.has_recipient_key}
                 is_external={message.is_external}
                 is_received={message.item_type === "received"}
+                system_origin={has_system_origin(message)}
                 label={
                   shows_end_to_end({
                     ...message,

@@ -20,22 +20,29 @@
 //
 import type {
   ParsedEmail,
-  ParsedAttachment,
   ParseResult,
   ParseProgressCallback,
-  PstMessage,
-  PstFolder,
+  ParseSkip,
 } from "./types";
+import type { PstMessageNode } from "./pst_library";
 
 import { MAX_FILE_SIZE } from "./types";
 import { secure_hex } from "./mime_utils";
+import { PstReader } from "./pst_library";
+import {
+  pst_attachment_metadata,
+  remember_pst_descriptor,
+} from "./pst_attachments";
 
 import { get_active_translations } from "@/lib/i18n/translations";
-import { ignore_error } from "@/lib/ignore_error";
 import { format_decimal } from "@/lib/utils";
 
+const MAX_WARNINGS = 20;
+const NON_MAIL_CLASSES =
+  /^IPM\.(Appointment|Contact|DistList|Task|StickyNote|Activity)(\.|$)/i;
+
 function convert_pst_message(
-  msg: PstMessage,
+  msg: PstMessageNode,
   index: number,
   source_folder: string,
 ): ParsedEmail {
@@ -91,30 +98,6 @@ function convert_pst_message(
   const html_body = msg.bodyHTML || null;
   const text_body = msg.body || null;
 
-  const attachments: ParsedAttachment[] = [];
-  const attachment_count = msg.numberOfAttachments ?? 0;
-
-  if (msg.hasAttachments && attachment_count > 0) {
-    for (let i = 0; i < attachment_count; i++) {
-      try {
-        const att = msg.getAttachment(i);
-
-        if (att && att.filename) {
-          // Imported mail is envelope-only; record metadata without reading the
-          // attachment stream to avoid buffering large payloads in memory.
-          attachments.push({
-            filename: att.filename,
-            content_type: att.mimeTag || "application/octet-stream",
-            content: new Uint8Array(0),
-            size: att.attachSize ?? 0,
-          });
-        }
-      } catch (caught) {
-        ignore_error("services/import/pst_parser:convert_pst_message", caught);
-      }
-    }
-  }
-
   return {
     message_id: message_id.replace(/[<>]/g, ""),
     from,
@@ -126,7 +109,7 @@ function convert_pst_message(
     date_inferred,
     html_body,
     text_body,
-    attachments,
+    attachments: [],
     raw_headers: {},
     source_folder: source_folder || undefined,
   };
@@ -152,71 +135,79 @@ export async function parse_pst_file(
   }
 
   try {
-    const { PSTFile } = await import("pst-extractor");
-    const buffer = await file.arrayBuffer();
-    const pst = new PSTFile(Buffer.from(buffer));
-
+    const reader = await PstReader.open(await file.arrayBuffer());
+    const translations = get_active_translations();
     const emails: ParsedEmail[] = [];
     const errors: string[] = [];
     const warnings: string[] = [];
+    const skipped: ParseSkip[] = [];
     let processed = 0;
     let total_estimate = 100;
+    let current_folder: string | null = null;
 
-    const process_folder = (folder: PstFolder, path: string) => {
-      if (folder.contentCount > 0) {
-        total_estimate = Math.max(
-          total_estimate,
-          processed + folder.contentCount * 2,
-        );
-        let message = folder.getNextChild();
+    const record_damage = (error: unknown) => {
+      const warning = translations.errors.failed_parse_pst.replace(
+        "{{error}}",
+        error instanceof Error
+          ? error.message
+          : translations.errors.unknown_error,
+      );
 
-        while (message !== null) {
-          try {
-            const parsed = convert_pst_message(message, processed, path);
-
-            emails.push(parsed);
-          } catch (err) {
-            const error_msg =
-              err instanceof Error
-                ? err.message
-                : get_active_translations().errors.unknown_error;
-
-            warnings.push(
-              get_active_translations().errors.failed_parse_pst.replace(
-                "{{error}}",
-                error_msg,
-              ),
-            );
-          }
-          processed++;
-          if (on_progress && processed % 10 === 0) {
-            on_progress({
-              current: processed,
-              total: total_estimate,
-              percentage: Math.min(
-                95,
-                Math.round((processed / total_estimate) * 100),
-              ),
-            });
-          }
-          message = folder.getNextChild();
-        }
+      if (warnings.length < MAX_WARNINGS && !warnings.includes(warning)) {
+        warnings.push(warning);
       }
-
-      if (folder.hasSubfolders) {
-        const subfolders = folder.getSubFolders();
-
-        for (const subfolder of subfolders) {
-          const name = (subfolder.displayName || "").trim();
-
-          process_folder(subfolder, path && name ? `${path}/${name}` : name);
-        }
-      }
+      skipped.push({ message_number: processed + 1, reason: "parse_failed" });
     };
 
-    const root = pst.getRootFolder();
+    for (const entry of reader.entries()) {
+      if (entry.kind === "damaged") {
+        record_damage(entry.error);
+      } else {
+        const { message, path, expected } = entry;
 
-    process_folder(root, "");
+        if (path !== current_folder) {
+          current_folder = path;
+          total_estimate = Math.max(total_estimate, processed + expected * 2);
+        }
+
+        try {
+          const is_mail = !NON_MAIL_CLASSES.test(
+            reader.step(() => message.messageClass ?? ""),
+          );
+
+          if (is_mail) {
+            const parsed = reader.step(() =>
+              convert_pst_message(message, processed, path),
+            );
+
+            try {
+              parsed.attachments = pst_attachment_metadata(reader, message);
+            } catch {
+              parsed.attachments = [];
+            }
+            remember_pst_descriptor(
+              parsed,
+              message.descriptorNodeId?.toNumber(),
+            );
+            emails.push(parsed);
+          }
+        } catch (error) {
+          record_damage(error);
+        }
+      }
+
+      processed++;
+      if (on_progress && processed % 10 === 0) {
+        on_progress({
+          current: processed,
+          total: total_estimate,
+          percentage: Math.min(
+            95,
+            Math.round((processed / total_estimate) * 100),
+          ),
+        });
+      }
+    }
 
     if (on_progress) {
       on_progress({ current: processed, total: processed, percentage: 100 });
@@ -226,7 +217,7 @@ export async function parse_pst_file(
       errors.push(get_active_translations().errors.no_emails_in_pst);
     }
 
-    return { emails, errors, warnings };
+    return { emails, errors, warnings, skipped };
   } catch (err) {
     const error_message =
       err instanceof Error

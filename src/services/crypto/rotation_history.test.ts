@@ -89,6 +89,26 @@ describe("plan_rotation_history", () => {
     expect(plan.removed_key_count).toBe(0);
   });
 
+  it("keeps the same history when the storage key list is longer", () => {
+    const entries = (count: number) =>
+      Array.from({ length: count }, () => ({
+        k: "k".repeat(2000),
+        added_at: "",
+      }));
+    const vault = vault_with(40, 0, 0, 14_000);
+    const full = plan_rotation_history(
+      { ...vault, legacy_keks: entries(64) },
+      0,
+    );
+    const longer = plan_rotation_history(
+      { ...vault, legacy_keks: entries(80) },
+      0,
+    );
+
+    expect(full.removed_identity_keys).toBeGreaterThan(0);
+    expect(longer).toEqual(full);
+  });
+
   it("removes nothing on a first rotation", () => {
     const plan = plan_rotation_history(vault_with(0, 0), 0);
 

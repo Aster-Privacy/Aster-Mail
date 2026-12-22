@@ -12,7 +12,7 @@
     <style>
       html,
       body {
-        background-color: #0a0a0a;
+        background-color: var(--bg-secondary, #0a0a0a);
         height: 100%;
         overflow: hidden;
       }
@@ -70,20 +70,20 @@
         justify-content: center;
         background-color: var(--bg-secondary, #0a0a0a);
         color: var(--text-primary, #f5f5f5);
-        --boot-text: var(--text-primary, #f5f5f5);
-        --boot-muted: var(--text-muted, #909090);
-        --boot-accent: var(--accent-color, #4f84ff);
-        --boot-surface: var(--bg-primary, #121212);
+        --boot-text: var(--boot-cache-text, var(--text-primary, #f5f5f5));
+        --boot-muted: var(--boot-cache-muted, var(--text-muted, #909090));
+        --boot-accent: var(--boot-cache-accent, var(--accent-color, #4f84ff));
+        --boot-surface: var(--boot-cache-surface, var(--bg-primary, #121212));
         -webkit-font-smoothing: antialiased;
       }
       html.light #initial-loader,
       html.light .boot_screen {
         background-color: var(--bg-secondary, #f5f5f5);
         color: var(--text-primary, #111827);
-        --boot-text: var(--text-primary, #111827);
-        --boot-muted: var(--text-muted, #5c616d);
-        --boot-accent: var(--accent-color, #1b5cfc);
-        --boot-surface: var(--bg-primary, #ffffff);
+        --boot-text: var(--boot-cache-text, var(--text-primary, #111827));
+        --boot-muted: var(--boot-cache-muted, var(--text-muted, #5c616d));
+        --boot-accent: var(--boot-cache-accent, var(--accent-color, #1b5cfc));
+        --boot-surface: var(--boot-cache-surface, var(--bg-primary, #ffffff));
       }
       .boot_sprite {
         position: absolute;
@@ -104,6 +104,15 @@
         height: 36px;
         width: calc(36px * 4.8452);
         color: var(--boot-text);
+      }
+      .boot_lockup_domains {
+        width: calc(36px * 6.773);
+        max-width: calc(100vw - 48px);
+        background: url("/aster_domains_logo_dark.png") center / contain
+          no-repeat;
+      }
+      html.light .boot_lockup_domains {
+        background-image: url("/aster_domains_logo_light.png");
       }
       .boot_spinner {
         display: block;
@@ -327,20 +336,14 @@
       }
       .boot_legal {
         width: 100%;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: center;
         gap: 8px;
         font-size: 12px;
         line-height: 20px;
         color: var(--boot-muted);
-      }
-      .boot_legal a:first-child {
-        justify-self: end;
-      }
-      .boot_legal a:last-child {
-        justify-self: start;
       }
       .boot_legal a {
         overflow-wrap: anywhere;
@@ -420,6 +423,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Aster Mail</title>
+    <script src="/domains_title.js"></script>
     <meta
       key="viewport"
       content="viewport-fit=cover, width=device-width, initial-scale=1.0"

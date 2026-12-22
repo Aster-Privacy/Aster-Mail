@@ -20,6 +20,7 @@
 //
 import type { DecryptedFolder } from "@/hooks/use_folders";
 import type { DecryptedTag } from "@/hooks/use_tags";
+import type { SidebarCountKind } from "@/components/common/sidebar_count";
 
 import type { ReactNode } from "react";
 
@@ -35,22 +36,22 @@ import {
   ExclamationTriangleIcon,
   TrashIcon,
   EnvelopeIcon,
-  BarsArrowDownIcon,
-  LockClosedIcon,
-  PlusIcon,
   UsersIcon,
   NewspaperIcon,
-} from "@heroicons/react/24/outline";
+  LockClosedIcon,
+} from "@/components/icons/theme_icons";
+import { nav_icon } from "@/lib/nav_icon_pairs";
+import { BarsArrowDownIcon, PlusIcon } from "@heroicons/react/16/solid";
 import {
   MobileDrawerBackButton,
-  MobileDrawerFolderRow,
   MobileDrawerNavIndicator,
   MobileDrawerSectionHeader,
   MobileDrawerSectionPlaceholder,
-  MobileDrawerTagIcon,
+  tag_icon_map,
 } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { resolve_label_icon_name } from "@/lib/label_icon";
 import { use_preferences } from "@/contexts/preferences_context";
 import type { SidebarSectionId } from "@/lib/sidebar_layout";
 import {
@@ -72,9 +73,9 @@ import {
 import { use_unlocked_folder_count } from "@/hooks/use_folder_unlock_state";
 import { show_toast } from "@/components/toast/simple_toast";
 import { AliasNavIcon } from "@/components/common/alias_nav_icon";
+import { MobileFolderRow } from "@/components/mobile/mobile_folder_row";
 import { SidebarNavButton } from "@/components/mobile/sidebar_nav_button";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
-import { app_locale } from "@/utils/date_format";
 
 interface NavItem {
   id: string;
@@ -82,6 +83,7 @@ interface NavItem {
   icon: typeof InboxIcon;
   path: string;
   count?: number;
+  count_kind?: SidebarCountKind;
 }
 
 interface SidebarAlias {
@@ -204,6 +206,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
       icon: InboxIcon,
       path: "/",
       count: stats.unread,
+      count_kind: "unread",
     },
     {
       id: "sent",
@@ -259,6 +262,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
       icon: ExclamationTriangleIcon,
       path: "/spam",
       count: spam_unread ?? stats.spam,
+      count_kind: spam_unread === null ? "total" : "unread",
     },
     {
       id: "trash",
@@ -273,6 +277,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
       icon: UsersIcon,
       path: "/contacts",
       count: stats.contacts,
+      count_kind: "contacts",
     },
     {
       id: "subscriptions",
@@ -291,18 +296,22 @@ export const DrawerNavContent = memo(function DrawerNavContent({
     preferences.sidebar_section_order,
   ).filter((section_id) => !is_sidebar_item_hidden(hidden_items, section_id));
 
-  const render_nav_item = (item: NavItem) => (
-    <SidebarNavButton
-      key={item.id}
-      active={is_active(item.path)}
-      count={item.count}
-      icon={<item.icon className="h-5 w-5" />}
-      label={item.label}
-      on_click={() => handle_nav(item.path)}
-    />
-  );
+  const render_nav_item = (item: NavItem) => {
+    const active = is_active(item.path);
+    const NavGlyph = nav_icon(item.icon, active);
 
-  const locale = app_locale();
+    return (
+      <SidebarNavButton
+        key={item.id}
+        active={active}
+        count={item.count}
+        count_kind={item.count_kind ?? "total"}
+        icon={<NavGlyph className="h-5 w-5" />}
+        label={item.label}
+        on_click={() => handle_nav(item.path)}
+      />
+    );
+  };
 
   const render_mail_section = (is_first: boolean) => (
     <>
@@ -322,7 +331,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
       {(on_sort_folders && can_sort_folders) || has_unlocked_folders ? (
         <div className={is_first ? "mb-1 px-2.5" : "mb-1 mt-5 px-2.5"}>
           <div className="flex w-full items-center justify-between">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)] opacity-70">
+            <span className="text-[12px] font-semibold text-[var(--text-muted)] opacity-70">
               {t("common.folders")}
             </span>
             <div className="flex items-center gap-2">
@@ -394,7 +403,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
             0);
 
         return (
-          <MobileDrawerFolderRow
+          <MobileFolderRow
             key={folder.folder_token}
             active={is_active(path)}
             color={folder.color || "#3b82f6"}
@@ -403,7 +412,6 @@ export const DrawerNavContent = memo(function DrawerNavContent({
             guide_has_next={guides?.has_next}
             guide_trail={guides?.trail}
             label={folder.name}
-            locale={locale}
             lock_closed={folder.is_locked || !is_folder_unlocked(folder.id)}
             muted_label={
               muted_folder_tokens.has(folder.folder_token)
@@ -485,6 +493,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
       )}
       {tag_rows.map(({ tag, depth }) => {
         const path = `/tag/${encodeURIComponent(tag.tag_token)}`;
+        const LabelIcon = tag_icon_map[resolve_label_icon_name(tag.icon)];
 
         return (
           <div
@@ -497,10 +506,15 @@ export const DrawerNavContent = memo(function DrawerNavContent({
             <SidebarNavButton
               active={is_active(path)}
               count={tag_counts[tag.tag_token]}
+              count_kind={
+                preferences.sidebar_label_unread_count === true
+                  ? "unread"
+                  : "total"
+              }
               icon={
-                <MobileDrawerTagIcon
-                  color={tag.color || "#3b82f6"}
-                  icon={tag.icon}
+                <LabelIcon
+                  className="h-5 w-5"
+                  style={{ color: tag.color || "#3b82f6" }}
                 />
               }
               label={tag.name}
@@ -549,10 +563,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
             active={is_active(path)}
             count={unread_count}
             icon={
-              <AliasNavIcon
-                profile_picture={alias.profile_picture}
-                size={20}
-              />
+              <AliasNavIcon profile_picture={alias.profile_picture} size={20} />
             }
             label={alias.full_address}
             on_click={() => handle_nav(path)}

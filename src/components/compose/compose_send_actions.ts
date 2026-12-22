@@ -50,6 +50,7 @@ import {
 import { send_via_external_account } from "@/services/api/external_accounts";
 import { prepare_external_account_send } from "@/components/compose/external_account_send_content";
 import { dismiss_toast, show_toast } from "@/components/toast/simple_toast";
+import { block_if_sending_limited } from "@/services/sending_state";
 import { refuse_send_for_owner } from "@/services/compose_owner";
 import {
   play_email_sent_sound,
@@ -428,9 +429,11 @@ export async function execute_internal_send(
     is_plain_text?: boolean;
     priority?: OutgoingPriority;
     thread_id?: string;
+    in_reply_to?: string;
   },
 ): Promise<boolean> {
   if (refused_for_owner(ctx)) return false;
+  if (block_if_sending_limited()) return false;
   if (blocked_by_plan(ctx, email_data)) return false;
 
   const { delay_ms, delay_seconds } = compute_delay(ctx);
@@ -585,6 +588,7 @@ export async function execute_mixed_send(
   obscure_subject = false,
 ): Promise<boolean> {
   if (refused_for_owner(ctx)) return false;
+  if (block_if_sending_limited()) return false;
   if (blocked_by_plan(ctx, email_data)) return false;
 
   const { delay_ms, delay_seconds } = compute_delay(ctx);
@@ -706,6 +710,7 @@ export async function execute_external_email_send(
   obscure_subject = false,
 ): Promise<boolean> {
   if (refused_for_owner(ctx)) return false;
+  if (block_if_sending_limited()) return false;
   if (blocked_by_plan(ctx, email_data)) return false;
 
   const { delay_ms, delay_seconds } = compute_delay(ctx);
@@ -723,7 +728,7 @@ export async function execute_external_email_send(
   const drop_reply = () => {
     if (reply_id) drop_queued_reply(reply_id);
   };
-  const needs_encryption = require_encryption && !link_send;
+  const needs_encryption = require_encryption && !email_data.secure_external;
 
   const external_email_data = {
     ...email_data,
@@ -1021,6 +1026,7 @@ export async function execute_external_account_email_send(
   },
 ): Promise<boolean> {
   if (refused_for_owner(ctx)) return false;
+  if (block_if_sending_limited()) return false;
 
   if (!email_data.sender_alias_hash) {
     show_toast(ctx.t("common.external_account_token_missing"), "error");

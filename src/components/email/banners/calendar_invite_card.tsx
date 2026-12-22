@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import type { ItipMessage } from "@/services/calendar/itip";
 import type { InviteAnswer } from "@/services/calendar/invite_answers";
 import type {
@@ -33,15 +34,14 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { CheckIcon, XMarkIcon } from "@heroicons/react/20/solid";
 import {
-  CheckIcon,
+  QuestionMarkCircleIcon,
   ExclamationTriangleIcon,
   MapPinIcon,
-  QuestionMarkCircleIcon,
   UserIcon,
   VideoCameraIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { IslandDivider } from "@aster/ui";
 
 import { cn } from "@/lib/utils";
@@ -113,6 +113,7 @@ import {
   save_request_response,
   update_from_organizer,
 } from "@/services/calendar/invite_store";
+import { is_aster_domain_sender } from "@/services/learned_sender_gate";
 import { get_display_time_zone } from "@/utils/date_format";
 
 interface InviteAttachmentHint {
@@ -129,6 +130,7 @@ interface CalendarInviteCardProps {
   html_content?: string;
   sender_identity?: string;
   sent_encryption_scope?: string;
+  e2e_sender_bound?: boolean;
   className?: string;
 }
 
@@ -297,6 +299,7 @@ export function CalendarInviteCard({
   has_attachment,
   sender_identity,
   sent_encryption_scope,
+  e2e_sender_bound,
   className,
 }: CalendarInviteCardProps) {
   const { t, language } = use_i18n();
@@ -319,6 +322,7 @@ export function CalendarInviteCard({
   const [series, set_series] = useState<DecryptedCalendarEvent | null>(null);
   const [provenance, set_provenance] = useState(UNTRUSTED_PROVENANCE);
   const [is_own_copy, set_is_own_copy] = useState(false);
+  const [is_external, set_is_external] = useState(false);
   const [calendar_ok, set_calendar_ok] = useState(false);
   const [stored_answer, set_stored_answer] = useState<InviteAnswer | null>(
     null,
@@ -348,6 +352,11 @@ export function CalendarInviteCard({
     !identity_notice &&
     as_sent_encryption_scope(sent_encryption_scope) !== undefined;
   const trusted_sender = sender_trusted ? sender_email : undefined;
+  const sender_proven =
+    e2e_sender_bound === true ||
+    live_identity === "verified" ||
+    (is_external && !is_aster_domain_sender(sender_email ?? ""));
+  const proven_sender = sender_proven ? trusted_sender : undefined;
 
   useEffect(() => {
     let cancelled = false;
@@ -358,6 +367,7 @@ export function CalendarInviteCard({
     set_series(null);
     set_provenance(UNTRUSTED_PROVENANCE);
     set_is_own_copy(false);
+    set_is_external(false);
     set_calendar_ok(false);
     set_stored_answer(null);
     set_optimistic(null);
@@ -418,6 +428,7 @@ export function CalendarInviteCard({
         mail_item_provenance(item, get_message_sender_identity(email_id)),
       );
       set_is_own_copy(item?.item_type === "sent");
+      set_is_external(item?.is_external === true);
       set_calendar_ok(available);
       set_stored_answer(answer);
 
@@ -459,12 +470,12 @@ export function CalendarInviteCard({
       !message ||
       message.method !== "REPLY" ||
       !calendar_ok ||
-      applied_reply.current === `${email_id}:${trusted_sender ?? ""}`
+      applied_reply.current === `${email_id}:${proven_sender ?? ""}`
     ) {
       return;
     }
 
-    applied_reply.current = `${email_id}:${trusted_sender ?? ""}`;
+    applied_reply.current = `${email_id}:${proven_sender ?? ""}`;
 
     if (!event) {
       set_reply_note(t("calendar.invite_card_reply_no_event"));
@@ -472,7 +483,7 @@ export function CalendarInviteCard({
       return;
     }
 
-    if (!reply_from_sender(message, event, trusted_sender)) {
+    if (!reply_from_sender(message, event, proven_sender)) {
       set_reply_note(t("calendar.invite_card_reply_unmatched"));
 
       return;
@@ -483,7 +494,7 @@ export function CalendarInviteCard({
     apply_reply(
       message,
       event,
-      trusted_sender,
+      proven_sender,
       self_email,
       provenance.received_at,
     )
@@ -521,11 +532,11 @@ export function CalendarInviteCard({
     email_id,
     event,
     message,
+    proven_sender,
     provenance.received_at,
     self_email,
     state,
     t,
-    trusted_sender,
   ]);
 
   const when_label = useMemo(() => {
@@ -565,7 +576,7 @@ export function CalendarInviteCard({
       self_name,
     ).attendee_email,
     sender_email,
-    trusted_sender,
+    trusted_sender: proven_sender,
     ready: state === "ready",
     calendar_ok,
     is_own_copy,
@@ -602,7 +613,7 @@ export function CalendarInviteCard({
         )}
         data-testid="calendar-invite-card-loading"
       >
-        {t("calendar.invite_card_loading")}
+        <SectionSpinner className="py-1" />
       </div>
     );
   }
@@ -835,6 +846,7 @@ export function CalendarInviteCard({
           "",
           new Date().toISOString(),
         );
+      let refusal: string | null = null;
       const sent = identity.blocked
         ? false
         : await send_reply({
@@ -850,6 +862,9 @@ export function CalendarInviteCard({
             sender: identity.sender,
             response: next,
             owner_account_id: send_owner(),
+            on_refused: (message) => {
+              refusal = message;
+            },
             t,
             language,
           }).catch(() => false);
@@ -872,7 +887,7 @@ export function CalendarInviteCard({
         show_toast(
           identity.blocked
             ? t("calendar.invite_card_reply_address_unavailable")
-            : t("calendar.invite_card_reply_send_failed"),
+            : (refusal ?? t("calendar.invite_card_reply_send_failed")),
           "error",
         );
 
@@ -1271,13 +1286,13 @@ export function CalendarInviteCard({
         has_organizer &&
         !can_respond &&
         !foreign_update && (
-        <>
-          <IslandDivider />
-          <div className="px-4 py-3 text-[12px] text-txt-muted">
-            {t("calendar.invite_card_organizer_self")}
-          </div>
-        </>
-      )}
+          <>
+            <IslandDivider />
+            <div className="px-4 py-3 text-[12px] text-txt-muted">
+              {t("calendar.invite_card_organizer_self")}
+            </div>
+          </>
+        )}
 
       {foreign_update && (
         <>

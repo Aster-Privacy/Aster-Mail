@@ -54,6 +54,7 @@ vi.mock("@/components/ui/modal", () => ({
   ModalHeader: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   ModalBody: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   ModalTitle: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
+  ModalFooter: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 
 describe("PlanFeaturesModal title", () => {

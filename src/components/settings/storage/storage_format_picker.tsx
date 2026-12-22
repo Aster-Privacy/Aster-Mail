@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState } from "react";
-import { CircleStackIcon } from "@heroicons/react/24/outline";
+import { CircleStackIcon } from "@heroicons/react/24/solid";
 import { Button, Island, IslandSection, SelectionMark } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -31,6 +31,7 @@ import {
   ModalDescription,
   ModalFooter,
 } from "@/components/ui/modal";
+import { marketing_url } from "@/lib/site_hosts";
 
 interface StorageFormatPickerProps {
   storage_format: "aster" | "ipfs";
@@ -88,6 +89,10 @@ export function StorageFormatPicker({
       title_info={
         <InfoPopover
           description={t("settings.info_storage_format_description")}
+          learn_more_label={t("common.learn_more")}
+          learn_more_url={marketing_url(
+            "/blog/how-our-decentralized-storage-works/",
+          )}
           title={t("settings.info_storage_format_title")}
         />
       }

@@ -23,7 +23,7 @@ import type { Matcher } from "react-day-picker";
 import { useCallback, useEffect, useState, useMemo } from "react";
 import { Checkbox, Island, IslandRow, IslandSection } from "@aster/ui";
 import { Button } from "@/components/ui/button";
-import { CalendarIcon, PaperAirplaneIcon } from "@heroicons/react/24/outline";
+import { CalendarIcon, PaperAirplaneIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { Input } from "@/components/ui/input";
@@ -377,6 +377,7 @@ export function VacationReplySection() {
     <UpgradeGate
       description={t("settings.vacation_reply_locked")}
       feature_name={t("settings.vacation_reply_title")}
+      icon={PaperAirplaneIcon}
       is_locked={is_feature_locked("has_vacation_reply")}
       min_plan="Star"
     >

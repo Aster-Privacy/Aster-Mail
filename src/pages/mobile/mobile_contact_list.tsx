@@ -21,22 +21,19 @@
 import type { DecryptedContact } from "@/types/contacts";
 
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  MagnifyingGlassIcon,
-  UsersIcon,
-  PlusIcon,
-  StarIcon as StarOutline,
-  XMarkIcon,
-  EnvelopeIcon,
-  ClipboardIcon,
-  TrashIcon,
-  ChevronRightIcon,
-  ArrowPathIcon,
-} from "@heroicons/react/24/outline";
+import { StarIcon as StarOutline } from "@/components/icons/theme_icons";
 import {
   StarIcon as StarSolid,
   CheckCircleIcon,
+  UsersIcon,
+  MagnifyingGlassIcon,
+  EnvelopeIcon,
+  ClipboardIcon,
+  TrashIcon,
+  ArrowPathIcon,
 } from "@heroicons/react/24/solid";
+import { PlusIcon, XMarkIcon } from "@heroicons/react/20/solid";
+import { ChevronRightIcon } from "@heroicons/react/16/solid";
 import { Capacitor } from "@capacitor/core";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -185,14 +182,7 @@ export function MobileContactList({
               )}
               <button
                 aria-label={t("common.add_contact")}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--accent-fg,#ffffff)] active:brightness-90"
-                style={{
-                  background:
-                    "linear-gradient(to bottom, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                  border: "1px solid rgba(255, 255, 255, 0.15)",
-                  borderBottom: "1px solid rgba(0, 0, 0, 0.15)",
-                  boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-                }}
+                className="aster_btn_depth flex h-8 w-8 items-center justify-center rounded-full text-[var(--accent-fg,#ffffff)] active:brightness-90"
                 type="button"
                 onClick={on_open_create}
               >
@@ -205,7 +195,7 @@ export function MobileContactList({
       )}
 
       <div className="px-4 py-2">
-        <div className="flex h-11 items-center gap-2 rounded-[var(--aster-radius-field)] bg-[var(--bg-tertiary)] px-3.5">
+        <div className="aster_search_inline flex h-11 items-center gap-2 rounded-full px-4">
           <MagnifyingGlassIcon className="h-4.5 w-4.5 shrink-0 text-[var(--text-muted)]" />
           <input
             aria-label={t("common.search_contacts")}
@@ -217,6 +207,7 @@ export function MobileContactList({
           />
           {search_query && (
             <button
+              aria-label={t("common.clear")}
               className="shrink-0 text-[var(--text-muted)]"
               type="button"
               onClick={() => set_search_query("")}
@@ -346,86 +337,86 @@ export function MobileContactList({
         {!is_loading &&
           grouped.map(([letter, group_contacts]) => (
             <div key={letter}>
-              <div className="sticky top-0 z-10 bg-[var(--bg-primary)] px-4 py-1">
+              <div className="sticky top-0 z-10 bg-[var(--bg-primary)] px-7 pb-1.5 pt-3">
                 <span className="text-[12px] font-semibold text-[var(--text-muted)]">
                   {letter}
                 </span>
               </div>
-              {group_contacts.map((contact) => {
-                const display_name =
-                  [contact.first_name, contact.last_name]
-                    .filter(Boolean)
-                    .join(" ") ||
-                  contact.emails[0] ||
-                  "";
-                const primary_email = contact.emails[0] ?? "";
-                const subtitle = contact.company
-                  ? contact.job_title
-                    ? `${contact.job_title} · ${contact.company}`
-                    : contact.company
-                  : primary_email;
+              <div className="mobile_contact_tiles">
+                {group_contacts.map((contact) => {
+                  const display_name =
+                    [contact.first_name, contact.last_name]
+                      .filter(Boolean)
+                      .join(" ") ||
+                    contact.emails[0] ||
+                    "";
+                  const primary_email = contact.emails[0] ?? "";
+                  const subtitle = contact.company
+                    ? contact.job_title
+                      ? `${contact.job_title} · ${contact.company}`
+                      : contact.company
+                    : primary_email;
 
-                const is_selected = selected_ids.has(contact.id);
+                  const is_selected = selected_ids.has(contact.id);
 
-                return (
-                  <button
-                    key={contact.id}
-                    className={`flex w-full items-center gap-3 px-4 py-2.5 text-start active:bg-[var(--bg-tertiary)] ${is_select_mode && is_selected ? "bg-[var(--bg-selected,color-mix(in srgb, var(--accent-color) 8%, transparent))]" : ""}`}
-                    type="button"
-                    onClick={() => {
-                      if (on_long_press_consume()) return;
+                  return (
+                    <button
+                      key={contact.id}
+                      className="mobile_contact_tile"
+                      data-selected={is_select_mode && is_selected}
+                      type="button"
+                      onClick={() => {
+                        if (on_long_press_consume()) return;
 
-                      if (is_select_mode) {
-                        toggle_select(contact.id);
-                      } else {
-                        on_contact_press(contact);
-                      }
-                    }}
-                    onContextMenu={(e) => e.preventDefault()}
-                    onTouchCancel={on_long_press_end}
-                    onTouchEnd={on_long_press_end}
-                    onTouchMove={on_long_press_end}
-                    onTouchStart={() => on_long_press_start(contact.id)}
-                  >
-                    {is_select_mode ? (
-                      <div className="h-10 w-10 shrink-0 flex items-center justify-center">
-                        {is_selected ? (
-                          <CheckCircleIcon className="h-6 w-6 text-[var(--accent-color,#3b82f6)]" />
-                        ) : (
-                          <div className="h-6 w-6 rounded-full border-2 border-[var(--border-secondary)]" />
-                        )}
-                      </div>
-                    ) : (
-                      <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full">
-                        <ProfileAvatar
-                          use_domain_logo
-                          email={primary_email}
-                          name={display_name}
-                          size="md"
-                        />
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <p className="truncate text-[15px] font-medium text-[var(--text-primary)]">
-                          {display_name}
-                        </p>
-                        {contact.is_favorite && (
-                          <StarSolid className="h-3.5 w-3.5 shrink-0 text-amber-400" />
-                        )}
-                      </div>
-                      {subtitle && (
-                        <p className="truncate text-[13px] text-[var(--text-muted)]">
-                          {subtitle}
-                        </p>
+                        if (is_select_mode) {
+                          toggle_select(contact.id);
+                        } else {
+                          on_contact_press(contact);
+                        }
+                      }}
+                      onContextMenu={(e) => e.preventDefault()}
+                      onTouchCancel={on_long_press_end}
+                      onTouchEnd={on_long_press_end}
+                      onTouchMove={on_long_press_end}
+                      onTouchStart={() => on_long_press_start(contact.id)}
+                    >
+                      {is_select_mode ? (
+                        <div className="h-10 w-10 shrink-0 flex items-center justify-center">
+                          {is_selected ? (
+                            <CheckCircleIcon className="h-6 w-6 text-[var(--accent-color,#3b82f6)]" />
+                          ) : (
+                            <div className="h-6 w-6 rounded-full border-2 border-[var(--border-secondary)]" />
+                          )}
+                        </div>
+                      ) : (
+                        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full">
+                          <ProfileAvatar
+                            use_domain_logo
+                            email={primary_email}
+                            name={display_name}
+                            size="md"
+                          />
+                        </div>
                       )}
-                    </div>
-                    {!is_select_mode && (
-                      <ChevronRightIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)] rtl:-scale-x-100" />
-                    )}
-                  </button>
-                );
-              })}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <p className="truncate text-[15px] font-medium text-[var(--text-primary)]">
+                            {display_name}
+                          </p>
+                        </div>
+                        {subtitle && (
+                          <p className="truncate text-[13px] text-[var(--text-muted)]">
+                            {subtitle}
+                          </p>
+                        )}
+                      </div>
+                      {!is_select_mode && (
+                        <ChevronRightIcon className="h-4 w-4 shrink-0 text-[var(--text-muted)] rtl:-scale-x-100" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           ))}
       </div>

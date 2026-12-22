@@ -22,6 +22,7 @@ import type { InboxEmail, EmailCategory } from "@/types/email";
 import type { MailDateGroup, MailListGroupKey } from "@/lib/mail_date_groups";
 
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
   ArchiveBoxIcon,
   ArrowPathIcon,
@@ -35,11 +36,10 @@ import {
   InboxIcon,
   LockClosedIcon,
   PaperAirplaneIcon,
-  StarIcon,
   TagIcon,
   TrashIcon,
   WifiIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import {
   InboxEmailListItem,
@@ -1076,6 +1076,9 @@ export function LoadingState(): React.ReactElement {
 
 interface EmptyStateProps {
   current_view: string;
+  view_name?: string;
+  icon_color?: string;
+  view_icon?: ListEmptyIcon;
   user_email: string | undefined;
   has_load_error?: boolean;
   on_retry?: () => void;
@@ -1152,6 +1155,9 @@ function empty_copy_for(view: string): EmptyCopy {
 
 export function EmptyState({
   current_view,
+  view_name,
+  icon_color,
+  view_icon,
   user_email,
   has_load_error,
   on_retry,
@@ -1187,8 +1193,20 @@ export function EmptyState({
     <ListEmptyState
       caption={is_inbox ? user_email : undefined}
       description={t(subtitle_key)}
-      icon={icon}
-      title={t(title_key)}
+      icon={view_icon ?? icon}
+      icon_color={icon_color}
+      title={
+        view_name
+          ? t(
+              current_view.startsWith("folder-")
+                ? "mail.empty_folder_named_title"
+                : current_view.startsWith("alias-")
+                  ? "mail.empty_alias_named_title"
+                  : "mail.empty_tag_named_title",
+              { name: view_name },
+            )
+          : t(title_key)
+      }
     />
   );
 }

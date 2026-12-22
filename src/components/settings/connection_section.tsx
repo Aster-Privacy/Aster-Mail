@@ -25,7 +25,7 @@ import type {
 } from "@/services/routing/types";
 
 import { useState, useEffect, useCallback } from "react";
-import { SignalIcon } from "@heroicons/react/24/outline";
+import { SignalIcon } from "@heroicons/react/24/solid";
 import { Island, IslandSection, SelectionMark } from "@aster/ui";
 
 import { cn } from "@/lib/utils";

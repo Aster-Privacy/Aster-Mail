@@ -21,16 +21,17 @@
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState, useCallback, useEffect } from "react";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
-  XMarkIcon,
   PaperAirplaneIcon,
   PencilIcon,
   TrashIcon,
   ClockIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@/components/ui/button";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
+import { ScheduledFailureBanner } from "@/components/scheduled/scheduled_failure_banner";
 import { EmailTag } from "@/components/ui/email_tag";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
@@ -63,7 +64,7 @@ import {
   get_display_time_zone,
 } from "@/utils/date_format";
 import { ButtonSpinner } from "@/components/ui/spinner";
-import { scheduled_failure_message_key } from "@/components/scheduled/scheduled_failure";
+import { is_scheduled_sending_limited } from "@/components/scheduled/scheduled_failure";
 
 interface ScheduledData {
   id: string;
@@ -300,12 +301,14 @@ export function SplitScheduledViewer({
                   size="default"
                   variant="scheduled"
                 />
-                <EmailTag
-                  icon="clock"
-                  label={format_scheduled_time(current_scheduled_at, t)}
-                  size="default"
-                  variant="scheduled"
-                />
+                {!is_scheduled_sending_limited(scheduled_data) && (
+                  <EmailTag
+                    icon="clock"
+                    label={format_scheduled_time(current_scheduled_at, t)}
+                    size="default"
+                    variant="scheduled"
+                  />
+                )}
               </div>
               <button
                 className="text-base @md:text-lg @2xl:text-xl font-semibold cursor-pointer hover:opacity-80 transition-opacity text-start break-words min-w-0 text-txt-primary"
@@ -397,11 +400,10 @@ export function SplitScheduledViewer({
             </div>
           </div>
 
-          {scheduled_data.status === "failed" && (
-            <div className="mx-4 mb-3 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
-              {t(scheduled_failure_message_key(scheduled_data.failure_reason))}
-            </div>
-          )}
+          <ScheduledFailureBanner
+            className="mx-4 mb-3"
+            scheduled={scheduled_data}
+          />
           <SandboxedEmailRenderer
             is_plain_text={!has_rich_html(scheduled_data.body)}
             sanitized_html={scheduled_body_html(

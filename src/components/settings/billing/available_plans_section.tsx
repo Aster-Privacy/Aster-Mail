@@ -22,8 +22,7 @@ import type { ReactNode } from "react";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState } from "react";
-import { ShieldCheckIcon } from "@heroicons/react/24/outline";
-import { CheckCircleIcon } from "@heroicons/react/24/solid";
+import { CheckCircleIcon, ShieldCheckIcon } from "@heroicons/react/24/solid";
 import { Badge, Button, IslandSection } from "@aster/ui";
 
 import { checkout_error_text } from "./checkout_error_text";

@@ -22,7 +22,8 @@ import type { DecryptedFolder } from "@/hooks/use_folders";
 
 import { useState, useMemo, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FolderIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
+import { FolderIcon } from "@heroicons/react/24/solid";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 
 import { Button } from "@/components/ui/button";
 import {

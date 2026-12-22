@@ -107,6 +107,12 @@ export function add_pending_reply_message(
   notify();
 }
 
+export function get_pending_reply_sent_id(
+  optimistic_id: string,
+): string | undefined {
+  return pending_entries.get(optimistic_id)?.sent_id;
+}
+
 export function remove_pending_reply_message(optimistic_id: string): void {
   const timer = settle_timers.get(optimistic_id);
 

@@ -25,8 +25,8 @@ import {
   SunIcon,
   MoonIcon,
   ComputerDesktopIcon,
-  CheckIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { CheckIcon } from "@heroicons/react/20/solid";
 import { Switch } from "@aster/ui";
 
 import {

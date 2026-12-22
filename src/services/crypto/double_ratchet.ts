@@ -68,6 +68,12 @@ const ECDH_CURVE = "P-256";
 const KDF_INFO_ROOT = new TextEncoder().encode("Aster Mail_Root_KDF");
 const KDF_INFO_CHAIN = new TextEncoder().encode("Aster Mail_Chain_KDF");
 const MAX_SKIP = 1000;
+const HEADER_VERSION_BOUND = 2;
+const HEADER_VERSION_COMMITTED = 3;
+const MAX_HEADER_VERSION = HEADER_VERSION_COMMITTED;
+const RAW_P256_PUBLIC_KEY_LEN = 65;
+const GCM_NONCE_LEN = 12;
+const ENCODED_NONCE_MAX_LEN = 24;
 
 interface RatchetKeyPair {
   public_key: Uint8Array;
@@ -144,16 +150,14 @@ function header_ad(
 ): Uint8Array | null {
   if (
     session_binding &&
-    ((header.v ?? 1) < 3 || header.sb !== session_binding)
+    ((header.v ?? 1) < HEADER_VERSION_COMMITTED ||
+      header.sb !== session_binding)
   ) {
     throw new Error("Refusing a header outside the bound session");
   }
 
   return encode_ratchet_header_ad(header);
 }
-
-const MAX_HEADER_VERSION = 3;
-const RAW_P256_PUBLIC_KEY_LEN = 65;
 
 function is_header_version(value: unknown): boolean {
   return (
@@ -301,13 +305,13 @@ function split_raw_public_key(public_key: Uint8Array): {
   x: Uint8Array;
   y: Uint8Array;
 } {
-  if (public_key.length !== 65 || public_key[0] !== 0x04) {
+  if (public_key.length !== RAW_P256_PUBLIC_KEY_LEN || public_key[0] !== 0x04) {
     throw new Error("Invalid uncompressed P-256 public key");
   }
 
   return {
     x: public_key.slice(1, 33),
-    y: public_key.slice(33, 65),
+    y: public_key.slice(33, RAW_P256_PUBLIC_KEY_LEN),
   };
 }
 
@@ -346,6 +350,28 @@ async function dh(
   return new Uint8Array(shared_bits);
 }
 
+async function fresh_dh_step(remote_public_key: CryptoKey): Promise<{
+  encoded_keypair: RatchetState["dh_keypair"];
+  dh_output: Uint8Array;
+}> {
+  const { public_key, secret_key } = await generate_dh_keypair();
+
+  try {
+    return {
+      encoded_keypair: {
+        public_key: array_to_base64(public_key),
+        secret_key: array_to_base64(secret_key),
+      },
+      dh_output: await dh(
+        await import_secret_key(secret_key, public_key),
+        remote_public_key,
+      ),
+    };
+  } finally {
+    zero_uint8_array(secret_key);
+  }
+}
+
 async function hkdf(
   input_key_material: Uint8Array,
   salt: Uint8Array,
@@ -373,31 +399,38 @@ async function kdf_root_key(
   root_key: Uint8Array,
   dh_output: Uint8Array,
 ): Promise<{ new_root_key: Uint8Array; chain_key: Uint8Array }> {
-  const output = await hkdf(dh_output, root_key, KDF_INFO_ROOT, 64);
+  try {
+    const output = await hkdf(dh_output, root_key, KDF_INFO_ROOT, 64);
+    const keys = {
+      new_root_key: output.slice(0, 32),
+      chain_key: output.slice(32, 64),
+    };
 
-  const keys = {
-    new_root_key: output.slice(0, 32),
-    chain_key: output.slice(32, 64),
-  };
+    zero_uint8_array(output);
 
-  zero_uint8_array(output);
-
-  return keys;
+    return keys;
+  } finally {
+    zero_uint8_array(dh_output);
+  }
 }
 
 async function kdf_chain_key(
   chain_key: Uint8Array,
 ): Promise<{ new_chain_key: Uint8Array; message_key: Uint8Array }> {
-  const output = await hkdf(chain_key, new Uint8Array(32), KDF_INFO_CHAIN, 64);
+  try {
+    const salt = new Uint8Array(32);
+    const output = await hkdf(chain_key, salt, KDF_INFO_CHAIN, 64);
+    const keys = {
+      new_chain_key: output.slice(0, 32),
+      message_key: output.slice(32, 64),
+    };
 
-  const keys = {
-    new_chain_key: output.slice(0, 32),
-    message_key: output.slice(32, 64),
-  };
+    zero_uint8_array(output);
 
-  zero_uint8_array(output);
-
-  return keys;
+    return keys;
+  } finally {
+    zero_uint8_array(chain_key);
+  }
 }
 
 async function encrypt_with_key(
@@ -413,7 +446,7 @@ async function encrypt_with_key(
     ["encrypt"],
   );
 
-  const nonce = crypto.getRandomValues(new Uint8Array(12));
+  const nonce = crypto.getRandomValues(new Uint8Array(GCM_NONCE_LEN));
   const params: AesGcmParams = associated_data
     ? { name: "AES-GCM", iv: nonce, additionalData: associated_data }
     : { name: "AES-GCM", iv: nonce };
@@ -430,9 +463,6 @@ interface OpenedMessage {
   header_bound: boolean;
   key_committed: boolean;
 }
-
-const GCM_NONCE_LEN = 12;
-const ENCODED_NONCE_MAX_LEN = 24;
 
 function decode_message_nonce(encoded: unknown): Uint8Array {
   if (typeof encoded !== "string" || encoded.length > ENCODED_NONCE_MAX_LEN) {
@@ -463,7 +493,11 @@ async function decrypt_with_key(
 
   const key_committed = commitment !== undefined && commitment !== null;
 
-  if (commitment_required && !key_committed && is_ratchet_key_commitment_required()) {
+  if (
+    commitment_required &&
+    !key_committed &&
+    is_ratchet_key_commitment_required()
+  ) {
     throw new Error("Refusing an uncommitted message with a bound header");
   }
 
@@ -533,24 +567,15 @@ export class DoubleRatchet {
     remote_identity_key?: string,
     session_binding?: Uint8Array | null,
   ): Promise<DoubleRatchet> {
-    const dh_keypair = await generate_dh_keypair();
-    const secret_key = await import_secret_key(
-      dh_keypair.secret_key,
-      dh_keypair.public_key,
-    );
     const public_key = await import_public_key(remote_public_key);
-    const dh_output = await dh(secret_key, public_key);
-
+    const { encoded_keypair, dh_output } = await fresh_dh_step(public_key);
     const { new_root_key, chain_key } = await kdf_root_key(
       shared_secret,
       dh_output,
     );
 
     const state: RatchetState = {
-      dh_keypair: {
-        public_key: array_to_base64(dh_keypair.public_key),
-        secret_key: array_to_base64(dh_keypair.secret_key),
-      },
+      dh_keypair: encoded_keypair,
       dh_remote_public: array_to_base64(remote_public_key),
       root_key: array_to_base64(new_root_key),
       chain_key_send: array_to_base64(chain_key),
@@ -568,10 +593,8 @@ export class DoubleRatchet {
       ...bound_session_field(session_binding),
     };
 
-    zero_uint8_array(dh_output);
     zero_uint8_array(new_root_key);
     zero_uint8_array(chain_key);
-    zero_uint8_array(dh_keypair.secret_key);
 
     return new DoubleRatchet(state, conversation_id);
   }
@@ -637,38 +660,42 @@ export class DoubleRatchet {
       dh_public: this.state.dh_keypair.public_key,
       previous_chain_length: this.state.previous_chain_length,
       message_number: this.state.send_message_number,
-      v: this.state.session_binding ? 3 : 2,
+      v: this.state.session_binding
+        ? HEADER_VERSION_COMMITTED
+        : HEADER_VERSION_BOUND,
       ...(this.state.session_binding ? { sb: this.state.session_binding } : {}),
     };
 
-    const ad = header_ad(header);
+    try {
+      const { ciphertext, nonce } = await encrypt_with_key(
+        plaintext_bytes,
+        message_key,
+        header_ad(header),
+      );
+      const kc = is_ratchet_key_commitment_sent()
+        ? await derive_key_commitment(message_key)
+        : undefined;
 
-    const { ciphertext, nonce } = await encrypt_with_key(
-      plaintext_bytes,
-      message_key,
-      ad,
-    );
-    const kc = is_ratchet_key_commitment_sent()
-      ? await derive_key_commitment(message_key)
-      : undefined;
+      this.state.chain_key_send = array_to_base64(new_chain_key);
+      this.state.send_message_number++;
+      this.state.dirty_since_sync = true;
+      this.state.updated_at = Date.now();
 
-    this.state.chain_key_send = array_to_base64(new_chain_key);
-    this.state.send_message_number++;
-    this.state.dirty_since_sync = true;
-    this.state.updated_at = Date.now();
-
-    zero_uint8_array(chain_key);
-    zero_uint8_array(new_chain_key);
-
-    return {
-      message: {
-        header,
-        ciphertext: array_to_base64(ciphertext),
-        nonce: array_to_base64(nonce),
-        ...(kc ? { kc } : {}),
-      },
-      message_key,
-    };
+      return {
+        message: {
+          header,
+          ciphertext: array_to_base64(ciphertext),
+          nonce: array_to_base64(nonce),
+          ...(kc ? { kc } : {}),
+        },
+        message_key,
+      };
+    } catch (error) {
+      zero_uint8_array(message_key);
+      throw error;
+    } finally {
+      zero_uint8_array(new_chain_key);
+    }
   }
 
   static async decrypt_with_message_key(
@@ -684,8 +711,8 @@ export class DoubleRatchet {
       decode_message_nonce(message.nonce),
       message_key,
       ad,
-      (message.header.v ?? 1) >= 2,
-      (message.header.v ?? 1) >= 3,
+      (message.header.v ?? 1) >= HEADER_VERSION_BOUND,
+      (message.header.v ?? 1) >= HEADER_VERSION_COMMITTED,
       message.kc,
     );
 
@@ -695,7 +722,7 @@ export class DoubleRatchet {
   async decrypt(message: EncryptedMessage): Promise<string> {
     assert_well_formed_header(message.header);
 
-    const header_bound = (message.header.v ?? 1) >= 2;
+    const header_bound = (message.header.v ?? 1) >= HEADER_VERSION_BOUND;
 
     if (this.state.header_bound && !header_bound) {
       throw new Error("Refusing an unbound header on a bound session");
@@ -779,8 +806,10 @@ export class DoubleRatchet {
         nonce,
         message_key,
         ad,
-        this.state.header_bound === true || (message.header.v ?? 1) >= 2,
-        this.state.key_committed === true || (message.header.v ?? 1) >= 3,
+        this.state.header_bound === true ||
+          (message.header.v ?? 1) >= HEADER_VERSION_BOUND,
+        this.state.key_committed === true ||
+          (message.header.v ?? 1) >= HEADER_VERSION_COMMITTED,
         message.kc,
       );
       work.chain_key_recv = array_to_base64(new_chain_key);
@@ -788,7 +817,6 @@ export class DoubleRatchet {
       remember_failed_opening(attempt, error as Error);
       throw error;
     } finally {
-      zero_uint8_array(chain_key);
       zero_uint8_array(new_chain_key);
       zero_uint8_array(message_key);
     }
@@ -842,8 +870,10 @@ export class DoubleRatchet {
         nonce,
         message_key,
         header_ad(message.header, state.session_binding),
-        state.header_bound === true || (message.header.v ?? 1) >= 2,
-        state.key_committed === true || (message.header.v ?? 1) >= 3,
+        state.header_bound === true ||
+          (message.header.v ?? 1) >= HEADER_VERSION_BOUND,
+        state.key_committed === true ||
+          (message.header.v ?? 1) >= HEADER_VERSION_COMMITTED,
         message.kc,
       );
     } catch {
@@ -882,7 +912,6 @@ export class DoubleRatchet {
       });
 
       zero_uint8_array(message_key);
-      zero_uint8_array(chain_key);
       chain_key = new_chain_key;
       state.recv_message_number++;
     }
@@ -910,45 +939,35 @@ export class DoubleRatchet {
     state.recv_message_number = 0;
     state.dh_remote_public = array_to_base64(remote_public_key);
 
-    const root_key = base64_to_array(state.root_key);
-    const secret_key = await import_secret_key(
+    const held = [
+      base64_to_array(state.root_key),
       base64_to_array(state.dh_keypair.secret_key),
-      base64_to_array(state.dh_keypair.public_key),
-    );
-    const public_key = await import_public_key(remote_public_key);
+    ];
 
-    const dh_output = await dh(secret_key, public_key);
-    const { new_root_key, chain_key } = await kdf_root_key(root_key, dh_output);
+    try {
+      const secret_key = await import_secret_key(
+        held[1],
+        base64_to_array(state.dh_keypair.public_key),
+      );
+      const public_key = await import_public_key(remote_public_key);
+      const received = await kdf_root_key(
+        held[0],
+        await dh(secret_key, public_key),
+      );
 
-    state.root_key = array_to_base64(new_root_key);
-    state.chain_key_recv = array_to_base64(chain_key);
+      held.push(received.new_root_key, received.chain_key);
+      state.chain_key_recv = array_to_base64(received.chain_key);
 
-    const new_dh_keypair = await generate_dh_keypair();
+      const { encoded_keypair, dh_output } = await fresh_dh_step(public_key);
+      const sending = await kdf_root_key(received.new_root_key, dh_output);
 
-    state.dh_keypair = {
-      public_key: array_to_base64(new_dh_keypair.public_key),
-      secret_key: array_to_base64(new_dh_keypair.secret_key),
-    };
-
-    const new_secret_key = await import_secret_key(
-      new_dh_keypair.secret_key,
-      new_dh_keypair.public_key,
-    );
-    const new_dh_output = await dh(new_secret_key, public_key);
-    const { new_root_key: newer_root_key, chain_key: send_chain_key } =
-      await kdf_root_key(new_root_key, new_dh_output);
-
-    state.root_key = array_to_base64(newer_root_key);
-    state.chain_key_send = array_to_base64(send_chain_key);
-
-    zero_uint8_array(root_key);
-    zero_uint8_array(dh_output);
-    zero_uint8_array(new_root_key);
-    zero_uint8_array(chain_key);
-    zero_uint8_array(new_dh_keypair.secret_key);
-    zero_uint8_array(new_dh_output);
-    zero_uint8_array(newer_root_key);
-    zero_uint8_array(send_chain_key);
+      held.push(sending.new_root_key, sending.chain_key);
+      state.dh_keypair = encoded_keypair;
+      state.root_key = array_to_base64(sending.new_root_key);
+      state.chain_key_send = array_to_base64(sending.chain_key);
+    } finally {
+      held.forEach((buffer) => zero_uint8_array(buffer));
+    }
   }
 
   private static cleanup_old_skipped_keys_on(state: RatchetState): void {
@@ -957,10 +976,6 @@ export class DoubleRatchet {
       state,
       Date.now(),
     );
-  }
-
-  get_public_key(): string {
-    return this.state.dh_keypair.public_key;
   }
 
   get_conversation_id(): string {
@@ -1000,7 +1015,11 @@ export class DoubleRatchet {
   }
 
   get_remote_identity_key(): string | null {
-    return this.state.remote_identity_key ?? null;
+    return (
+      this.state.remote_identity_key ||
+      this.state.bootstrap?.recipient_identity_key ||
+      null
+    );
   }
 
   is_weak_bootstrap(): boolean {
@@ -1024,11 +1043,6 @@ export class DoubleRatchet {
     if ((this.state.account_unbound === true) === account_unbound) return;
 
     this.state.account_unbound = account_unbound || undefined;
-    this.state.dirty_since_sync = true;
-  }
-
-  set_remote_identity_key(remote_identity_key: string): void {
-    this.state.remote_identity_key = remote_identity_key;
     this.state.dirty_since_sync = true;
   }
 
@@ -1066,7 +1080,6 @@ export class DoubleRatchet {
       const { new_chain_key, message_key } = await kdf_chain_key(chain_key);
 
       zero_uint8_array(message_key);
-      zero_uint8_array(chain_key);
       chain_key = new_chain_key;
     }
 

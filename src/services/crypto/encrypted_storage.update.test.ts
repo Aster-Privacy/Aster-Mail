@@ -28,6 +28,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 
 import {
   encrypted_clear_all,
+  encrypted_delete,
   encrypted_get,
   encrypted_set,
   encrypted_update,
@@ -89,5 +90,27 @@ describe("encrypted_update", () => {
     );
 
     expect(await encrypted_get("fresh")).toEqual({ was_absent: true });
+  });
+});
+
+describe("encrypted_set and encrypted_delete", () => {
+  it("rejects a write whose transaction is aborted", async () => {
+    await encrypted_set("entry", { value: "kept" });
+    database.abort_next_write();
+
+    await expect(encrypted_set("entry", { value: "new" })).rejects.toThrow(
+      "Failed to store encrypted data",
+    );
+    expect(await encrypted_get("entry")).toEqual({ value: "kept" });
+  });
+
+  it("rejects a delete whose transaction is aborted", async () => {
+    await encrypted_set("entry", { value: "kept" });
+    database.abort_next_write();
+
+    await expect(encrypted_delete("entry")).rejects.toThrow(
+      "Failed to delete encrypted data",
+    );
+    expect(await encrypted_get("entry")).toEqual({ value: "kept" });
   });
 });

@@ -20,17 +20,15 @@
 //
 import type { ContactFormData } from "@/types/contacts";
 
-import {
-  UserIcon,
-  EnvelopeIcon,
-  PlusIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+import { UserIcon, EnvelopeIcon } from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { ContactFormSection } from "./contact_form_section";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { Input } from "@/components/ui/input";
+import { MAX_PRONOUNS_LENGTH } from "@/utils/contact_pronouns";
 
 interface ContactFormBasicProps {
   form_data: ContactFormData;
@@ -98,6 +96,22 @@ export function ContactFormBasic({
           {errors.first_name}
         </p>
       )}
+      <div>
+        <label
+          className="block text-[11px] font-medium mb-1.5 text-txt-secondary"
+          htmlFor="contact-pronouns"
+        >
+          {t("common.pronouns")}
+        </label>
+        <Input
+          className="aster_input_tonal"
+          id="contact-pronouns"
+          maxLength={MAX_PRONOUNS_LENGTH}
+          size="md"
+          value={form_data.pronouns ?? ""}
+          onChange={(e) => on_change("pronouns", e.target.value || undefined)}
+        />
+      </div>
 
       <ContactFormSection
         class_name="mt-6"
@@ -118,6 +132,7 @@ export function ContactFormBasic({
             />
             {form_data.emails.length > 1 && (
               <button
+                aria-label={t("common.remove")}
                 className="p-2 rounded-xl transition-colors hover:bg-[var(--aster-hover)]"
                 type="button"
                 onClick={() => on_remove_email(index)}

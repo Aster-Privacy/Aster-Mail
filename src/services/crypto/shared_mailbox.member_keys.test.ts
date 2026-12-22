@@ -67,6 +67,7 @@ vi.mock("@/services/account_manager", () => ({
 
 vi.mock("@/lib/i18n/translations", () => ({
   get_active_translations: () => ({
+    common: { encryption_vault_not_available: "keys locked" },
     errors: {
       recipient_key_untrusted: "untrusted",
       recipient_key_unreadable: "unreadable",
@@ -77,7 +78,10 @@ vi.mock("@/lib/i18n/translations", () => ({
 
 import {
   fetch_member_public_key,
+  get_grant_signing_keys,
+  get_own_grant_public_key,
   plan_rotation_grantees,
+  same_grantees,
 } from "@/services/crypto/shared_mailbox";
 
 const MEMBER_EMAIL = "bob@astermail.org";
@@ -112,6 +116,13 @@ function grant(
     created_at: "2026-01-01T00:00:00Z",
   };
 }
+
+describe("grant keys without an open vault", () => {
+  it("explains a locked account in the interface language", async () => {
+    expect(() => get_grant_signing_keys()).toThrow("keys locked");
+    await expect(get_own_grant_public_key()).rejects.toThrow("keys locked");
+  });
+});
 
 describe("fetch_member_public_key", () => {
   beforeEach(() => {
@@ -168,6 +179,35 @@ describe("fetch_member_public_key", () => {
     await expect(fetch_member_public_key("bob", MEMBER_EMAIL)).rejects.toThrow(
       "not found",
     );
+  });
+});
+
+describe("same_grantees", () => {
+  const alice = {
+    member_user_id: "alice-id",
+    username: "alice",
+    email: "alice@astermail.org",
+  };
+  const bob = {
+    member_user_id: "bob-id",
+    username: "bob",
+    email: "bob@astermail.org",
+  };
+
+  it("matches the same people in any order", () => {
+    expect(same_grantees([bob, alice], [alice, bob])).toBe(true);
+  });
+
+  it("differs when someone is added, missing, or replaced", () => {
+    expect(same_grantees([alice, bob], [alice])).toBe(false);
+    expect(same_grantees([alice], [alice, bob])).toBe(false);
+    expect(same_grantees([bob], [alice])).toBe(false);
+  });
+
+  it("differs when an address changed", () => {
+    expect(
+      same_grantees([{ ...alice, email: "alicia@astermail.org" }], [alice]),
+    ).toBe(false);
   });
 });
 

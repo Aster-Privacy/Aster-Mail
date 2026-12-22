@@ -21,7 +21,7 @@
 import type { CustomDomain } from "@/services/api/domains";
 
 import { useState } from "react";
-import { PhotoIcon } from "@heroicons/react/24/outline";
+import { PhotoIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { BimiModal } from "./bimi_modal";

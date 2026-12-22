@@ -20,19 +20,22 @@
 //
 import {
   lane_replay_for_sender,
-  merge_lane_replay,
   merge_lane_replay_maps,
+  type LaneReplayMap,
   type LaneReplayRecord,
 } from "./lane_replay";
 import { get_vault_from_memory } from "./memory_key_store";
-import { with_vault_write_lock } from "./vault_write_lock";
+import { REPLAY_FLUSH_DELAY_MS, create_replay_sync } from "./replay_sync";
 
-export const LANE_REPLAY_FLUSH_DELAY_MS = 2000;
-export const MAX_LANE_REPLAY_FLUSH_ATTEMPTS = 5;
+export const LANE_REPLAY_FLUSH_DELAY_MS = REPLAY_FLUSH_DELAY_MS;
 
-const pending = new Map<string, LaneReplayRecord>();
-let timer: ReturnType<typeof setTimeout> | null = null;
-let attempts = 0;
+const sync = create_replay_sync<LaneReplayMap>(
+  merge_lane_replay_maps,
+  (vault, batch) => ({
+    ...vault,
+    lane_replay: merge_lane_replay_maps(vault.lane_replay, batch),
+  }),
+);
 
 export function vault_lane_replay(sender_email: string): LaneReplayRecord {
   return lane_replay_for_sender(
@@ -41,81 +44,21 @@ export function vault_lane_replay(sender_email: string): LaneReplayRecord {
   );
 }
 
-function schedule(): void {
-  if (timer !== null) return;
-
-  timer = setTimeout(() => {
-    timer = null;
-    void flush_lane_replay();
-  }, LANE_REPLAY_FLUSH_DELAY_MS);
-}
-
-function requeue(batch: Map<string, LaneReplayRecord>): void {
-  for (const [sender, record] of batch) {
-    pending.set(sender, merge_lane_replay(pending.get(sender), record));
-  }
-
-  attempts += 1;
-
-  if (attempts < MAX_LANE_REPLAY_FLUSH_ATTEMPTS) schedule();
-}
-
 export function queue_lane_replay(
   sender_email: string,
   record: LaneReplayRecord,
 ): void {
-  if (!sender_email) return;
-
-  pending.set(sender_email, merge_lane_replay(record, pending.get(sender_email)));
-  attempts = 0;
-  schedule();
+  if (sender_email) sync.queue({ [sender_email]: record });
 }
 
 export function pending_lane_replay(): Map<string, LaneReplayRecord> {
-  return new Map(pending);
+  return new Map(Object.entries(sync.pending() ?? {}));
 }
 
-export async function flush_lane_replay(): Promise<boolean> {
-  if (timer !== null) {
-    clearTimeout(timer);
-    timer = null;
-  }
+export function flush_lane_replay(): Promise<boolean> {
+  return sync.flush();
+}
 
-  if (pending.size === 0) return true;
-
-  const batch = new Map(pending);
-
-  pending.clear();
-
-  try {
-    const { write_vault_merged } = await import("./vault_cas_write");
-    const written = await with_vault_write_lock(async () => {
-      const vault = get_vault_from_memory();
-
-      if (!vault) return false;
-
-      const lane_replay = merge_lane_replay_maps(
-        vault.lane_replay,
-        Object.fromEntries(batch),
-      );
-      const result = await write_vault_merged({
-        next: { ...vault, lane_replay },
-        base: vault,
-      });
-
-      return result.status === "written";
-    });
-
-    if (written) {
-      attempts = 0;
-    } else {
-      requeue(batch);
-    }
-
-    return written;
-  } catch {
-    requeue(batch);
-
-    return false;
-  }
+export function reset_lane_replay_queue(): void {
+  sync.reset();
 }

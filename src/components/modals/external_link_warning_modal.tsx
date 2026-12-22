@@ -25,10 +25,10 @@ import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   DocumentDuplicateIcon,
   EnvelopeIcon,
-  ExclamationTriangleIcon,
   GlobeAltIcon,
   NoSymbolIcon,
-} from "@heroicons/react/24/outline";
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/solid";
 import { Checkbox, Island, IslandIconButton, Tooltip } from "@aster/ui";
 
 import { Button } from "@/components/ui/button";
@@ -61,7 +61,6 @@ interface ExternalLinkWarningModalProps {
 }
 
 const ANIMATION_DURATION = 150;
-const COPIED_DURATION = 1600;
 
 export const LONG_ADDRESS_LENGTH = 96;
 
@@ -176,9 +175,7 @@ export function ExternalLinkWarningModal({
   const [dont_show_again, set_dont_show_again] = useState(false);
   const [internal_open, set_internal_open] = useState(false);
   const [expanded, set_expanded] = useState(false);
-  const [copied, set_copied] = useState(false);
   const closing_ref = useRef(false);
-  const copied_timer_ref = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancel_button_ref = useRef<HTMLButtonElement>(null);
   const base_id = useId();
   const description_id = `${base_id}-description`;
@@ -206,16 +203,8 @@ export function ExternalLinkWarningModal({
       set_internal_open(false);
       set_dont_show_again(false);
       set_expanded(false);
-      set_copied(false);
     }
   }, [is_open]);
-
-  useEffect(
-    () => () => {
-      if (copied_timer_ref.current) clearTimeout(copied_timer_ref.current);
-    },
-    [],
-  );
 
   const close_with_animation = (action: () => void) => {
     if (closing_ref.current) return;
@@ -250,12 +239,6 @@ export function ExternalLinkWarningModal({
         ? t("common.address_copied_to_clipboard")
         : t("common.link_copied"),
       "success",
-    );
-    set_copied(true);
-    if (copied_timer_ref.current) clearTimeout(copied_timer_ref.current);
-    copied_timer_ref.current = setTimeout(
-      () => set_copied(false),
-      COPIED_DURATION,
     );
   };
 
@@ -390,11 +373,11 @@ export function ExternalLinkWarningModal({
               </div>
 
               {!is_blocked && (
-                <Tooltip tip={copied ? t("common.copied") : copy_label}>
+                <Tooltip tip={copy_label}>
                   <IslandIconButton
                     className="-my-2"
-                    data-copied={copied ? "true" : "false"}
-                    label={copied ? t("common.copied") : copy_label}
+                    data-testid="link_copy_button"
+                    label={copy_label}
                     onClick={handle_copy}
                   >
                     <DocumentDuplicateIcon
@@ -405,19 +388,6 @@ export function ExternalLinkWarningModal({
                 </Tooltip>
               )}
             </Island>
-            <p
-              aria-atomic="true"
-              aria-live="polite"
-              className="sr-only"
-              data-testid="link_copy_status"
-              role="status"
-            >
-              {copied
-                ? is_mail
-                  ? t("common.address_copied_to_clipboard")
-                  : t("common.link_copied")
-                : ""}
-            </p>
 
             {has_signal && (
               <ul
@@ -489,7 +459,7 @@ export function ExternalLinkWarningModal({
               <Button
                 className="whitespace-nowrap max-sm:flex-1"
                 data-action="open"
-                variant="primary"
+                variant="depth"
                 onClick={handle_confirm}
               >
                 {is_unsubscribe

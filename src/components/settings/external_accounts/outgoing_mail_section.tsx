@@ -21,7 +21,7 @@
 import type { DecryptedExternalAccount } from "@/services/api/external_accounts";
 import type { TranslationFn } from "@/components/settings/external_accounts/form_types";
 
-import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
+import { PaperAirplaneIcon } from "@heroicons/react/24/solid";
 import { IslandDivider, IslandSection, SettingToggleRow } from "@aster/ui";
 
 import { Input } from "@/components/ui/input";

@@ -31,12 +31,8 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import {
-  PlusIcon,
-  DocumentTextIcon,
-  CheckIcon,
-  PhotoIcon,
-} from "@heroicons/react/24/outline";
+import { PlusIcon, CheckIcon } from "@heroicons/react/20/solid";
+import { DocumentTextIcon, PhotoIcon } from "@heroicons/react/24/solid";
 import { Button, Switch } from "@aster/ui";
 
 import {
@@ -838,13 +834,7 @@ export function SignaturesSection({
       <div className="flex-1 overflow-y-auto pb-8">
         <div className="px-4 py-3">
           <button
-            className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] active:opacity-80"
-            style={{
-              background:
-                "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-              boxShadow:
-                "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-            }}
+            className="aster_btn_depth flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] active:opacity-80"
             type="button"
             onClick={open_create}
           >

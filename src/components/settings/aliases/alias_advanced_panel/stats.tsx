@@ -22,7 +22,7 @@ import type {} from "@/services/api/aliases";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useEffect, useState } from "react";
-import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
+import { PaperAirplaneIcon } from "@heroicons/react/24/solid";
 import { Island } from "@aster/ui";
 
 import { format_created_at, format_relative_time } from "../alias_stats_format";

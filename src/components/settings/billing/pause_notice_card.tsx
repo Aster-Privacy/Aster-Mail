@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState } from "react";
-import { PauseCircleIcon } from "@heroicons/react/24/outline";
+import { PauseCircleIcon } from "@heroicons/react/24/solid";
 import { PillButton } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";

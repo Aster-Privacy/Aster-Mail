@@ -22,7 +22,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-import { DomainPricingPanel, sort_price_list } from "./pricing_panel";
+import {
+  DomainPricingPanel,
+  clear_domain_price_cache,
+  sort_price_list,
+} from "./pricing_panel";
 import { clean_tld } from "./shared";
 
 import {
@@ -85,6 +89,7 @@ async function type_filter(value: string) {
 describe("domain pricing panel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clear_domain_price_cache();
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -176,6 +181,35 @@ describe("domain pricing panel", () => {
     expect(order("price_high")).toEqual(["io", "com", "xyz"]);
     expect(order("az")).toEqual(["com", "io", "xyz"]);
     expect(order("discount")).toEqual(["xyz", "io", "com"]);
+  });
+
+  it("falls back to sample quotes when the catalog is empty", async () => {
+    mocked_prices.mockResolvedValue({
+      data: { prices: [], cart_max: 5 },
+    } as never);
+    vi.mocked(search_purchasable_domains).mockResolvedValue({
+      data: { results: [] },
+    } as never);
+    await render_panel();
+
+    expect(search_purchasable_domains).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the last prices when a later load fails", async () => {
+    mocked_prices.mockResolvedValue({
+      data: { prices: [entry("com", 1200)], cart_max: 5 },
+    } as never);
+    await render_panel();
+    act(() => root.unmount());
+    root = createRoot(container);
+
+    mocked_prices.mockResolvedValue({ status: 500 });
+    await render_panel();
+
+    expect(container.textContent).toContain("com");
+    expect(container.textContent).not.toContain(
+      "settings.domain_purchase_prices_failed",
+    );
   });
 
   it("says when prices fail to load", async () => {

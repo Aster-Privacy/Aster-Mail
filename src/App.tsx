@@ -55,10 +55,12 @@ import { KeptContactKeysPrompt } from "@/components/common/kept_contact_keys_pro
 import { MailKeyUpgradeGate } from "@/components/common/mail_key_upgrade_gate";
 import { Family2faDialog } from "@/components/common/family_2fa_dialog";
 import { PendingDeletionDialog } from "@/components/common/pending_deletion_dialog";
+import { SendingLimitedHost } from "@/components/common/sending_limited_host";
 import { DesktopPairGate } from "@/components/common/desktop_pair_gate";
 import { UpdateBanner } from "@/components/updates/update_banner";
 import { WebSandboxNotice } from "@/components/common/web_sandbox_notice";
 import { ActionToast } from "@/components/toast/action_toast";
+import { RefreshLoadingNotice } from "@/components/common/refresh_loading_notice";
 import { SimpleToast } from "@/components/toast/simple_toast";
 import { DesktopDownloadNotifier } from "@/native/desktop_download_bridge";
 import { KeyTrustChangePrompt } from "@/components/compose/key_trust_change_prompt";
@@ -71,6 +73,7 @@ import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_pr
 import { CreationTokenPrompt } from "@/components/auth/creation_token_prompt";
 import { UnsubscribeConfirmationModal } from "@/components/modals/unsubscribe_confirmation_modal";
 import { BlockSenderDialogHost } from "@/components/modals/block_sender_dialog_host";
+import { CreateTagModalHost } from "@/components/tags/create_tag_modal_host";
 import {
   show_checkout_cancelled_upgrade,
   use_upgrade_prompt_events,
@@ -82,6 +85,7 @@ import { request_special_offer_checkout } from "@/stores/special_offer_store";
 import {
   AliasCapUpsellModalHost,
   SpecialOfferModalHost,
+  NewDomainModalHost,
   OfferModalHost,
   UpgradeModalHost,
 } from "@/components/upgrade/upgrade_modal_hosts";
@@ -99,6 +103,7 @@ import { ignore_error } from "@/lib/ignore_error";
 import { safe_local_get } from "@/lib/safe_storage";
 import { lazy_with_retry } from "@/utils/lazy_with_retry";
 import { PUBLIC_CANCEL_ENABLED } from "@/pages/public_cancel/enabled";
+import { marketing_url } from "@/lib/site_hosts";
 
 const IndexPage = lazy_with_retry(() => import("@/pages/index"));
 
@@ -497,6 +502,7 @@ function App() {
       <CheckoutReturnHandler />
       <SuspensionStatusWatcher />
       <PendingDeletionDialog />
+      <SendingLimitedHost />
       <Family2faDialog />
       <OverlayBoundary reset_key={pathname}>
         <UpdateBanner />
@@ -508,6 +514,12 @@ function App() {
         <DesktopPairGate>
           <Suspense fallback={<FullPageLoader />}>
             <Routes>
+              <Route
+                element={
+                  <Navigate replace to={{ pathname: "/", search, hash }} />
+                }
+                path="/inbox"
+              />
               <Route
                 element={
                   <Navigate replace to={{ pathname: "/", search, hash }} />
@@ -640,13 +652,11 @@ function App() {
                 path="/verify-recovery-email"
               />
               <Route
-                element={<ExternalRedirect url="https://astermail.org/terms" />}
+                element={<ExternalRedirect url={marketing_url("/terms")} />}
                 path="/terms"
               />
               <Route
-                element={
-                  <ExternalRedirect url="https://astermail.org/privacy" />
-                }
+                element={<ExternalRedirect url={marketing_url("/privacy")} />}
                 path="/privacy"
               />
               <Route
@@ -789,6 +799,9 @@ function App() {
         <SimpleToast />
       </OverlayBoundary>
       <OverlayBoundary reset_key={pathname}>
+        <RefreshLoadingNotice />
+      </OverlayBoundary>
+      <OverlayBoundary reset_key={pathname}>
         <DesktopDownloadNotifier />
       </OverlayBoundary>
       <OverlayBoundary reset_key={pathname}>
@@ -796,6 +809,7 @@ function App() {
       </OverlayBoundary>
       <OverlayBoundary reset_key={pathname}>
         <BlockSenderDialogHost />
+        <CreateTagModalHost />
       </OverlayBoundary>
       <KeyTrustChangePrompt />
       <SharedGrantPrompt />
@@ -816,6 +830,7 @@ function App() {
       </OverlayBoundary>
       <ErrorBoundary fallback={null}>
         <SpecialOfferModalHost />
+        <NewDomainModalHost />
         <OfferModalHost />
       </ErrorBoundary>
       <OverlayBoundary reset_key={pathname}>

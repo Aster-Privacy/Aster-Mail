@@ -37,7 +37,15 @@ import { clear_unsaved_handshake_markers } from "@/services/crypto/handshake_key
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
 import { clear_address_key_set_cache } from "@/services/crypto/address_identity_entry";
 import { clear_address_identity_directory_state } from "@/services/crypto/address_identity_directory";
+import { reset_lane_replay_queue } from "@/services/crypto/lane_replay_sync";
+import { clear_sender_verification_cache } from "@/services/crypto/sender_verification";
 import { reset_own_key_refresh_state } from "@/services/crypto/own_key_refresh";
+import { reset_rotation_notices } from "@/services/crypto/rotation_notice";
+import {
+  reset_published_key_heal_attempts,
+  reset_published_signing_key_cache,
+} from "@/services/crypto/published_signing_key";
+import { reset_ratchet_sync_memory } from "@/services/crypto/ratchet_sync";
 import { clear_recipient_classification_cache } from "@/services/recipient_classification";
 import { reset_account_key_capabilities_cache } from "@/services/api/account_key";
 import { forget_current_user } from "@/services/current_identity";
@@ -50,6 +58,7 @@ import { clear_guard_status_cache } from "@/hooks/use_guard_status";
 import { clear_recovery_section_cache } from "@/components/settings/security/recovery_section_cache";
 import { clear_behavior_load_cache } from "@/components/settings/behavior_section/behavior_load_cache";
 import { reset_image_proxy_grant_state } from "@/lib/image_proxy_grant";
+import { clear_domain_orders_cache } from "@/components/settings/aliases/domain_orders_cache";
 import { ignore_error } from "@/lib/ignore_error";
 
 const ACCOUNT_MEMORY_CLEARERS: ReadonlyArray<() => void> = [
@@ -72,7 +81,13 @@ const ACCOUNT_MEMORY_CLEARERS: ReadonlyArray<() => void> = [
   () => clear_sender_identity_authentication_cache(),
   () => clear_address_key_set_cache(),
   () => clear_address_identity_directory_state(),
+  () => reset_lane_replay_queue(),
+  () => clear_sender_verification_cache(),
   () => reset_own_key_refresh_state(),
+  () => reset_rotation_notices(),
+  () => reset_published_signing_key_cache(),
+  () => reset_published_key_heal_attempts(),
+  () => reset_ratchet_sync_memory(),
   () => clear_recipient_classification_cache(),
   () => reset_account_key_capabilities_cache(),
   () => forget_current_user(),
@@ -85,6 +100,7 @@ const ACCOUNT_MEMORY_CLEARERS: ReadonlyArray<() => void> = [
   () => clear_recovery_section_cache(),
   () => clear_behavior_load_cache(),
   () => reset_image_proxy_grant_state(),
+  () => clear_domain_orders_cache(),
 ];
 
 export function clear_account_memory_stores(): void {

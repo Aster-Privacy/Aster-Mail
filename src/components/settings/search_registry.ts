@@ -170,6 +170,26 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     crumb_key: "settings_search.session",
   },
   {
+    id: "timeout_duration",
+    label_key: "settings.timeout_duration",
+    section: "security",
+    crumb_key: "settings_search.session",
+  },
+  {
+    id: "key_rotation_interval",
+    label_key: "settings.key_rotation_interval",
+    section: "security",
+    crumb_key: "settings_search.key_rotation",
+    description_key: "settings.info_key_rotation_interval_description",
+  },
+  {
+    id: "key_history_limit",
+    label_key: "settings.key_history_limit",
+    section: "security",
+    crumb_key: "settings_search.key_rotation",
+    description_key: "settings.key_history_description",
+  },
+  {
     id: "common_delete_account",
     label_key: "common.delete_account",
     section: "security",
@@ -1725,6 +1745,12 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.sidebar_spam_unread_count_description",
   },
   {
+    id: "sidebar_label_unread_count",
+    label_key: "settings.sidebar_label_unread_count",
+    section: "behavior",
+    description_key: "settings.sidebar_label_unread_count_description",
+  },
+  {
     id: "quick_preview_text",
     label_key: "settings.quick_preview_text",
     section: "behavior",
@@ -2470,6 +2496,12 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
   {
     id: "block_remote_images_label",
     label_key: "settings.block_remote_images_label",
+    section: "security",
+    crumb_key: "settings.images_section_title",
+  },
+  {
+    id: "trusted_image_domains_label",
+    label_key: "settings.trusted_image_domains_label",
     section: "security",
     crumb_key: "settings.images_section_title",
   },
