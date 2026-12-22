@@ -1609,6 +1609,8 @@ export const ja = {
       "これらのファイルはエンドツーエンドで暗号化されています。",
     files_protected_in_transit:
       "これらのファイルは転送中に保護・暗号化されていました。",
+    file_unverified_desc:
+      "このファイルがインポート後に変更されていないことを Aster では確認できません。",
     files_outside_encrypted_label: "暗号化されたメッセージ外",
     files_outside_encrypted:
       "これらのファイルは暗号化されたメッセージに含まれていません。送信者を信頼できる場合にのみ開いてください。",

@@ -127,7 +127,9 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const MAIL_ITEM_ID = "8c1f0a55-0000-4000-8000-0000000034cd";
 
-function meta_payload() {
+const STORED_KEY = array_to_base64(new Uint8Array(32).fill(7));
+
+function meta_payload(session_key = "") {
   return {
     data: {
       items: {
@@ -143,7 +145,7 @@ function meta_payload() {
                 JSON.stringify({
                   filename: "outer_invoice.pdf",
                   content_type: "application/pdf",
-                  session_key: "",
+                  session_key,
                 }),
               ),
             ),
@@ -235,6 +237,9 @@ describe("attachments next to a decrypted outside message", () => {
     });
 
     expect(container?.textContent).toContain("outer_invoice.pdf");
+    expect(
+      container?.querySelector('[data-testid="attachment_unverified"]'),
+    ).not.toBeNull();
     expect(badge().textContent).toBe("common.files_outside_encrypted_label");
     expect(badge().dataset.description).toBe("common.files_outside_encrypted");
     expect(badge().dataset.heading).toBe("common.files_outside_encrypted_label");
@@ -275,6 +280,8 @@ describe("attachments next to a decrypted outside message", () => {
   });
 
   it("keeps the in-transit label for outside mail that was not decrypted", async () => {
+    batch_attachment_meta_mock.mockResolvedValue(meta_payload(STORED_KEY));
+
     await render_list({ is_external: true, e2e_verified: false });
 
     expect(badge().textContent).toBe("common.protected_in_transit");
@@ -318,6 +325,8 @@ describe("attachments next to a decrypted outside message", () => {
   });
 
   it("keeps the end-to-end label for files you sent encrypted", async () => {
+    batch_attachment_meta_mock.mockResolvedValue(meta_payload(STORED_KEY));
+
     await render_list({
       is_external: true,
       has_recipient_key: true,
