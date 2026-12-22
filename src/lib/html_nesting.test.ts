@@ -16,6 +16,8 @@
 // AGPLv3 for more details.
 //
 // You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
 import { describe, expect, it } from "vitest";
 
 import { bounded_markup } from "./bounded_markup";

@@ -139,7 +139,9 @@ function meta_payload(session_key = "") {
             mail_item_id: MAIL_ITEM_ID,
             seq_num: 0,
             size_bytes: 24,
-            meta_nonce: array_to_base64(new Uint8Array(12)),
+            meta_nonce: array_to_base64(
+              new Uint8Array(12).fill(session_key ? 1 : 0),
+            ),
             encrypted_meta: array_to_base64(
               new TextEncoder().encode(
                 JSON.stringify({

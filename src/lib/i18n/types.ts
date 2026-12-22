@@ -765,6 +765,8 @@ export interface SharedMailboxesTranslations {
   rotation_explainer: string;
   rotate: string;
   rotated: string;
+  grant_revoked_open_mailbox: string;
+  rotated_open_mailbox: string;
   rotate_conflict: string;
   revoke_rotation_pending: string;
   created_grant_pending: string;

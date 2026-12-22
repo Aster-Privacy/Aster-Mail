@@ -16,7 +16,8 @@
 // AGPLv3 for more details.
 //
 // You should have received a copy of the AGPLv3
-
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
 export const MAX_ELEMENT_NESTING = 1000;
 export const MAX_SELF_CLOSED_ELEMENTS = 2000;
 export const MAX_CSS_NESTING = 256;

@@ -472,11 +472,12 @@ function clean_png_icc_chunk(payload: Uint8Array): Uint8Array | null {
   let profile: Uint8Array | null = null;
 
   try {
-    profile = standard_icc_profile(
-      unzlibSync(payload.subarray(name_end + 2), {
-        out: new Uint8Array(MAX_ICC_BYTES),
-      }),
-    );
+    const inflated = unzlibSync(payload.subarray(name_end + 2), {
+      out: new Uint8Array(MAX_ICC_BYTES),
+    });
+
+    if (inflated.length >= MAX_ICC_BYTES) return null;
+    profile = standard_icc_profile(inflated);
   } catch {
     return null;
   }
