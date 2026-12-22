@@ -65,7 +65,6 @@ function shown_keys(email: string) {
 }
 
 vi.mock("@/services/crypto/recipient_identity_check", () => ({
-  base64_to_hex: (value: string) => value,
   describe_recipient_identity_change: vi.fn(async (email: string) => {
     if (h.fail_describe) throw new Error("lookup failed");
 

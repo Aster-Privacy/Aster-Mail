@@ -132,6 +132,7 @@ import {
 } from "./ratchet_owner_pin_reuse";
 import { null_unless_unavailable } from "./ratchet_lookup_outcome";
 
+import { ignore_error } from "@/lib/ignore_error";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
 export async function encrypt_for_ratchet_recipient(
@@ -960,8 +961,11 @@ async function encrypt_for_ratchet_recipient_unlocked(
     if (sync_key_send) {
       try {
         await sync_ratchet_to_server(ratchet, sync_key_send);
-      } catch {
-        /* best-effort */
+      } catch (caught) {
+        ignore_error(
+          "services/crypto/ratchet_encrypt:encrypt_for_ratchet_recipient_unlocked",
+          caught,
+        );
       }
     }
 
@@ -1166,18 +1170,4 @@ export async function recipient_post_quantum_status(
   const dropped_pq = !bundle.pq_kem_public_key && floor.pq_seen;
 
   return floor.pq_signed_seen || dropped_pq ? "downgraded" : "unsupported";
-}
-
-export async function recipient_supports_post_quantum(
-  sender_email: string,
-  recipient_email: string,
-  recipient_username: string,
-): Promise<boolean> {
-  const status = await recipient_post_quantum_status(
-    sender_email,
-    recipient_email,
-    recipient_username,
-  );
-
-  return status === "supported";
 }

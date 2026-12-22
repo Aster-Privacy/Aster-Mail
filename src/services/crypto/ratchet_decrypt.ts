@@ -1934,8 +1934,11 @@ async function open_ratchet_for_recipient(
               note_session_decrypt_failure(message_key, caught);
             }
           }
-        } catch {
-          /* best-effort */
+        } catch (caught) {
+          ignore_error(
+            "services/crypto/ratchet_decrypt:open_ratchet_for_recipient",
+            caught,
+          );
         }
       }
     }
@@ -1968,7 +1971,7 @@ async function open_ratchet_for_recipient(
           refreshed.vault,
           (caught) =>
             ignore_error(
-              "services/crypto/ratchet_decrypt:decrypt_ratchet_for_recipient",
+              "services/crypto/ratchet_decrypt:open_ratchet_for_recipient",
               caught,
             ),
         );
@@ -2225,8 +2228,11 @@ async function open_ratchet_for_recipient(
   if (sync_key_recv) {
     try {
       await sync_ratchet_to_server(ratchet, sync_key_recv);
-    } catch {
-      /* best-effort */
+    } catch (caught) {
+      ignore_error(
+        "services/crypto/ratchet_decrypt:open_ratchet_for_recipient",
+        caught,
+      );
     }
   }
 
@@ -2371,10 +2377,3 @@ async function trusted_lane_plaintext(
     ...(unconfirmed_key ? { key_standing } : {}),
   };
 }
-
-export { discard_used_one_time_prekey } from "./ratchet_receive_io";
-export {
-  escrow_account_bound,
-  plausible_server_sent_at,
-  opening_sets_floor,
-} from "./ratchet_opening_verdict";

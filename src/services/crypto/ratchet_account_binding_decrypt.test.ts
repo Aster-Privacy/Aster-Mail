@@ -289,9 +289,9 @@ import {
 import {
   AmbiguousRatchetMessageError,
   has_case_duplicates,
-  opening_sets_floor,
   sender_account_binding,
 } from "@/services/crypto/ratchet_decrypt";
+import { opening_sets_floor } from "@/services/crypto/ratchet_opening_verdict";
 import { DoubleRatchet } from "@/services/crypto/double_ratchet";
 import { fetch_from_escrow } from "@/services/crypto/message_escrow";
 import {

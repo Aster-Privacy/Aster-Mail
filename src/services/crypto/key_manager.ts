@@ -64,7 +64,6 @@ export {
   generate_identity_keypair,
   generate_signed_prekey,
   verify_prekey_signature,
-  verify_key_binding,
   generate_recovery_codes,
   RECOVERY_CODE_SET_SIZE,
   prepare_pgp_key_data,

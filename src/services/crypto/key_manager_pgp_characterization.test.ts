@@ -30,7 +30,6 @@ import {
   generate_identity_keypair,
   generate_signed_prekey,
   verify_prekey_signature,
-  verify_key_binding,
   encrypt_vault,
   decrypt_vault,
   decrypt_vault_to_handles,
@@ -249,42 +248,6 @@ describe("verify_prekey_signature", () => {
     expect(await verify_prekey_signature("x", "", fx.identity_public)).toBe(
       false,
     );
-  });
-});
-
-describe("verify_key_binding", () => {
-  it("reports the two fingerprints and a valid binding", async () => {
-    const result = await verify_key_binding(
-      fx.identity_public,
-      fx.prekey_public,
-      await cleartext_sign(fx.prekey_public),
-    );
-
-    const identity = await openpgp.readKey({ armoredKey: fx.identity_public });
-    const prekey = await openpgp.readKey({ armoredKey: fx.prekey_public });
-
-    expect(result.valid).toBe(true);
-    expect(result.identity_fingerprint).toBe(identity.getFingerprint());
-    expect(result.prekey_fingerprint).toBe(prekey.getFingerprint());
-    expect(result.identity_fingerprint).not.toBe(result.prekey_fingerprint);
-  });
-
-  it("reports an invalid binding but still returns both fingerprints", async () => {
-    const result = await verify_key_binding(
-      fx.identity_public,
-      fx.prekey_public,
-      "garbage",
-    );
-
-    expect(result.valid).toBe(false);
-    expect(result.identity_fingerprint).toBeTruthy();
-    expect(result.prekey_fingerprint).toBeTruthy();
-  });
-
-  it("throws when a key cannot be read at all", async () => {
-    await expect(
-      verify_key_binding("not a key", fx.prekey_public, fx.prekey_signature),
-    ).rejects.toThrow();
   });
 });
 

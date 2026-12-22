@@ -253,8 +253,6 @@ describe("DoubleRatchet sync-safety (dirty tracking)", () => {
     );
 
     expect(legacy.get_remote_identity_key()).toBeNull();
-    legacy.set_remote_identity_key("sender-identity");
-    expect(legacy.get_remote_identity_key()).toBe("sender-identity");
   });
 
   it("a legacy state without the flag deserializes as dirty so it is never clobbered", async () => {

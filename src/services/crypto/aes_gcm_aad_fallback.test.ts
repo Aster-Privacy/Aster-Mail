@@ -18,12 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 
-import {
-  decrypt_aes_gcm_bound_or_unbound,
-  local_unbound_policy,
-} from "./aes_gcm_aad_fallback";
+import { decrypt_aes_gcm_bound_or_unbound } from "./aes_gcm_aad_fallback";
 
 const plaintext = new TextEncoder().encode("sealed payload");
 const aad = new TextEncoder().encode("aster.context.v1");
@@ -129,36 +126,5 @@ describe("decrypt_aes_gcm_bound_or_unbound", () => {
     );
 
     expect(new Uint8Array(opened)).toEqual(plaintext);
-  });
-});
-
-describe("local_unbound_policy", () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it("refuses unbound data in a browser", () => {
-    vi.stubGlobal("window", {});
-    vi.stubGlobal("navigator", {
-      userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
-    });
-
-    expect(local_unbound_policy()).toBe("refuse_unbound");
-  });
-
-  it("refuses unbound data in the desktop app on other systems", () => {
-    vi.stubGlobal("window", { __TAURI_INTERNALS__: {} });
-    vi.stubGlobal("navigator", {
-      userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-    });
-
-    expect(local_unbound_policy()).toBe("refuse_unbound");
-  });
-
-  it("refuses unbound data in the Mac desktop app", () => {
-    vi.stubGlobal("window", { __TAURI_INTERNALS__: {} });
-    vi.stubGlobal("navigator", {
-      userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
-    });
-
-    expect(local_unbound_policy()).toBe("refuse_unbound");
   });
 });
