@@ -244,6 +244,53 @@ describe("use_email_inbox_state list total before the first page arrives", () =>
     expect(state().pager_total).toBe(25);
   });
 
+  it("keeps the category total on screen while the index reloads", async () => {
+    view_state.categories.enabled = true;
+    view_state.categories.counts = { primary: { total: 1042, unread: 10 } };
+    await render("inbox", {
+      ...loading_state(),
+      has_initial_load: true,
+      is_loading: false,
+      emails: rows(50),
+    });
+    expect(state().pager_total).toBe(1042);
+
+    index_ready = false;
+    await render("inbox", { ...loading_state(), has_initial_load: true });
+    expect(state().pager_total).toBe(1042);
+
+    view_state.categories.active_category = "updates";
+    await render("inbox", { ...loading_state(), has_initial_load: true });
+    view_state.categories.active_category = "primary";
+    expect(state().pager_total).toBe(0);
+  });
+
+  it("opens another category page from the cache instead of forcing a reload", async () => {
+    const fetch_page = vi.fn(() => Promise.resolve());
+    const ready = {
+      ...loading_state(),
+      has_initial_load: true,
+      is_loading: false,
+      emails: rows(50),
+      total_messages: 500,
+      has_more: true,
+    };
+
+    view_state.categories.enabled = true;
+    view_state.categories.counts = { primary: { total: 500, unread: 0 } };
+    view_state.fetch_page = fetch_page;
+    await render("inbox", ready);
+    view_state.current_page = 1;
+    await render("inbox", ready);
+    view_state.current_page = 0;
+    view_state.fetch_page = () => Promise.resolve();
+
+    expect(fetch_page).toHaveBeenCalledWith(1, 50, {
+      force: false,
+      silent: true,
+    });
+  });
+
   it("does not show the Sent stats count as the list total while loading", async () => {
     await render("sent", loading_state());
 
