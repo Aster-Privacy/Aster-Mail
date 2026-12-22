@@ -374,6 +374,7 @@ describe("re-enable if disabled", () => {
     await load_csv(`${EXPORT_HEADER}\nbilling@example.com,Billing team,true\n`);
     await choose_reenable();
     const radios = container.querySelectorAll('input[name="conflict_mode"]');
+
     await click(radios[0]);
     await confirm_import();
 
@@ -732,6 +733,85 @@ describe("notes", () => {
       note_nonce: "nonce",
       is_enabled: false,
     });
+  });
+});
+
+describe("damaged and unusual csv files", () => {
+  async function imported(csv: string) {
+    await render_modal();
+    await load_csv(csv);
+    await confirm_import();
+
+    return vi.mocked(bulk_create_aliases).mock.calls[0][0];
+  }
+
+  it("keeps the rows after a quote that is never closed", async () => {
+    const items = await imported(
+      "address,display_name,note,enabled\n" +
+        'one@astermail.org,One,"never closed,true\n' +
+        "two@astermail.org,Two,Second,true\n" +
+        "three@astermail.org,Three,Third,true\n",
+    );
+
+    expect(items.map((item) => item.encrypted_local_part)).toEqual([
+      "enc:one",
+      "enc:two",
+      "enc:three",
+    ]);
+  });
+
+  it("keeps the rows after an unclosed quote when later rows are quoted", async () => {
+    const items = await imported(
+      "address,display_name,note,enabled\n" +
+        'one@astermail.org,One,"never closed\n' +
+        '"two@astermail.org","Two","Second","true"\n' +
+        '"three@astermail.org","Three","Third","true"\n',
+    );
+
+    expect(items.map((item) => item.encrypted_local_part)).toEqual([
+      "enc:one",
+      "enc:two",
+      "enc:three",
+    ]);
+  });
+
+  it("reads a quoted field that follows a space", async () => {
+    const items = await imported(
+      "address,display_name,note\n" +
+        'space@astermail.org, "Acme, Inc.", "Rent, power" \n',
+    );
+
+    expect(items[0]).toMatchObject({
+      encrypted_display_name: "enc:Acme, Inc.",
+      encrypted_note: "enc:Rent, power",
+    });
+  });
+
+  it("puts a multi-line display name on one line", async () => {
+    const items = await imported(
+      '"address","display_name"\n' +
+        '"lines@astermail.org","Acme\r\nBcc: other@vendor.example"\n',
+    );
+
+    expect(items[0].encrypted_display_name).toBe(
+      "enc:Acme Bcc: other@vendor.example",
+    );
+  });
+
+  it("puts a multi-line note on one line when it becomes the display name", async () => {
+    const items = await imported(
+      '"address","note"\n"note@astermail.org","First line\nSecond line"\n',
+    );
+
+    expect(items[0].encrypted_display_name).toBe("enc:First line Second line");
+  });
+
+  it("limits a long display name to the length the editor accepts", async () => {
+    const items = await imported(
+      `address,display_name\nlong@astermail.org,${"a".repeat(200)}\n`,
+    );
+
+    expect(items[0].encrypted_display_name).toBe(`enc:${"a".repeat(128)}`);
   });
 });
 

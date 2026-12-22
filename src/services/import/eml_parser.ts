@@ -98,7 +98,13 @@ export function parse_eml(
     const boundary = extract_boundary(content_type);
 
     if (boundary) {
-      const parsed = parse_multipart(body, boundary, options);
+      const parsed = parse_multipart(
+        body,
+        boundary,
+        options,
+        undefined,
+        content_type,
+      );
 
       html_body = parsed.html;
       text_body = parsed.text;

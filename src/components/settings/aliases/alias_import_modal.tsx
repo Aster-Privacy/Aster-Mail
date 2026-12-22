@@ -99,11 +99,46 @@ interface PreviewRow extends ParsedRow {
   invalid_reason?: string;
 }
 
+const MAX_IMPORT_DISPLAY_NAME_LENGTH = 128;
+
+function sanitize_import_display_name(
+  value: string | undefined,
+): string | undefined {
+  if (!value) return undefined;
+
+  const single_line = value
+    .replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]+/g, " ")
+    .trim();
+
+  return (
+    Array.from(single_line)
+      .slice(0, MAX_IMPORT_DISPLAY_NAME_LENGTH)
+      .join("")
+      .trim() || undefined
+  );
+}
+
+function has_closing_quote(text: string, open_index: number): boolean {
+  let at = text.indexOf('"', open_index + 1);
+
+  while (at !== -1 && text[at + 1] === '"') {
+    at = text.indexOf('"', at + 2);
+  }
+  if (at === -1) return false;
+
+  let next = at + 1;
+
+  while (text[next] === " " || text[next] === "\t") next++;
+
+  return next >= text.length || ",\r\n".includes(text[next]);
+}
+
 function parse_csv_records(text: string): string[][] {
   const records: string[][] = [];
   let cols: string[] = [];
   let cur = "";
   let in_quotes = false;
+  let spans_lines = false;
 
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
@@ -115,12 +150,15 @@ function parse_csv_records(text: string): string[][] {
       } else {
         in_quotes = false;
       }
-    } else if (ch === '"' && !in_quotes && cur.length === 0) {
+    } else if (ch === '"' && !in_quotes && cur.trim().length === 0) {
       in_quotes = true;
+      spans_lines = has_closing_quote(text, i);
+      cur = "";
     } else if (ch === "," && !in_quotes) {
       cols.push(cur);
       cur = "";
-    } else if ((ch === "\r" || ch === "\n") && !in_quotes) {
+    } else if ((ch === "\r" || ch === "\n") && (!in_quotes || !spans_lines)) {
+      in_quotes = false;
       if (ch === "\r" && text[i + 1] === "\n") {
         i++;
       }
@@ -201,7 +239,7 @@ function parse_protonpass_json(text: string): ParsedRow[] {
 
       const name = item.data?.metadata?.name?.trim();
       const note = item.data?.metadata?.note?.trim();
-      const display_name = name || note || undefined;
+      const display_name = sanitize_import_display_name(name || note);
 
       rows.push({ local_part, original_domain, display_name });
     }
@@ -255,7 +293,7 @@ function parse_exported_entries(entries: unknown[]): ParsedRow[] {
       original_domain,
       display_name:
         typeof display_name === "string"
-          ? display_name.trim() || undefined
+          ? sanitize_import_display_name(display_name)
           : undefined,
       note: typeof note === "string" ? sanitize_note(note) : undefined,
       enabled: typeof enabled === "boolean" ? enabled : undefined,
@@ -325,8 +363,9 @@ function parse_csv_file(text: string): ParsedRow[] {
     seen.add(seen_key);
 
     const note_cell = read_cell(cols, note_col);
-    const display_name =
-      display_name_col >= 0 ? read_cell(cols, display_name_col) : note_cell;
+    const display_name = sanitize_import_display_name(
+      display_name_col >= 0 ? read_cell(cols, display_name_col) : note_cell,
+    );
     const note =
       display_name_col >= 0 && note_cell ? sanitize_note(note_cell) : undefined;
     const enabled_raw =
