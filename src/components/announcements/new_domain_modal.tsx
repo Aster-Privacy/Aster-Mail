@@ -44,11 +44,12 @@ import {
   use_upgrade_state,
 } from "@/stores/upgrade_store";
 import { open_external } from "@/utils/open_link";
+import { marketing_url } from "@/lib/site_hosts";
 
 const REVEAL_DELAY_MS = 1500;
 const DOMAIN_COST = "$15,000";
 const FREE_PLAN_CODE = "free";
-const TERMS_URL = "https://astermail.org/terms";
+const TERMS_URL = marketing_url("/terms");
 
 function PointAction({
   children,

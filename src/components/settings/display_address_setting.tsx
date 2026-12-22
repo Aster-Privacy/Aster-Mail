@@ -41,10 +41,12 @@ import {
 import { sender_id_matches } from "@/lib/preferred_sender";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_plan_limit_upgrade } from "@/stores/upgrade_store";
+import { marketing_url } from "@/lib/site_hosts";
 
 const PRIMARY_ID = "primary";
-const DISPLAY_ADDRESS_HELP_URL =
-  "https://astermail.org/support/articles/settings/display-address";
+const DISPLAY_ADDRESS_HELP_URL = marketing_url(
+  "/support/articles/settings/display-address",
+);
 const DISPLAY_ADDRESS_FEATURE_KEY = "has_display_address";
 const PLANS_WITH_DISPLAY_ADDRESS: ReadonlySet<string> = new Set([
   "supernova",

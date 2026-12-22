@@ -61,6 +61,24 @@ describe("site hosts", () => {
     vi.resetModules();
   });
 
+  it.each([
+    ["mail.aster.me", "https://aster.me/pricing", "https://help.aster.me"],
+    [
+      "app.astermail.org",
+      "https://astermail.org/pricing",
+      "https://astermail.org/help",
+    ],
+  ])("resolves shared page links on %s", async (hostname, pricing, help) => {
+    vi.resetModules();
+    vi.stubGlobal("window", { location: { hostname } });
+    const { pricing_comparison_url } = await import("@/lib/canonical_urls");
+    const { HELP_CENTER_URL } =
+      await import("@/pages/crypto_invoice/constants");
+
+    expect(pricing_comparison_url()).toBe(pricing);
+    expect(HELP_CENTER_URL).toBe(help);
+  });
+
   it("keeps every current host on the current links", () => {
     for (const host of CURRENT_HOSTS) {
       expect(mail_web_origin(host), host).toBe("https://app.astermail.org");

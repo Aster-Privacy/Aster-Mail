@@ -37,6 +37,7 @@ import {
   safe_session_remove,
   safe_session_set,
 } from "@/lib/safe_storage";
+import { marketing_url } from "@/lib/site_hosts";
 
 const SLOW_AFTER_MS = 8000;
 const STALLED_AFTER_MS = 20000;
@@ -211,7 +212,7 @@ export function FullPageLoader() {
       <footer className="boot_footer">
         <nav aria-label={labels.legal} className="boot_legal">
           <a
-            href="https://astermail.org/terms"
+            href={marketing_url("/terms")}
             rel="noopener noreferrer"
             target="_blank"
           >
@@ -219,7 +220,7 @@ export function FullPageLoader() {
           </a>
           <span aria-hidden="true">{"\u00b7"}</span>
           <a
-            href="https://astermail.org/privacy"
+            href={marketing_url("/privacy")}
             rel="noopener noreferrer"
             target="_blank"
           >

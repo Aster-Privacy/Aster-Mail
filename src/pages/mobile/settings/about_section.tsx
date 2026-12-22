@@ -32,6 +32,7 @@ import {
 import { show_toast } from "@/components/toast/simple_toast";
 import { clear_local_storage_keeping_login_v3_pins } from "@/services/crypto/login_v3";
 import { open_external } from "@/utils/open_link";
+import { marketing_url } from "@/lib/site_hosts";
 
 function DevInfoRow({ label, value }: { label: string; value: string }) {
   return (
@@ -185,11 +186,11 @@ export function AboutSection({
         <SettingsGroup>
           <SettingsRow
             label={t("auth.privacy_policy")}
-            on_press={() => open_external("https://astermail.org/privacy")}
+            on_press={() => open_external(marketing_url("/privacy"))}
           />
           <SettingsRow
             label={t("auth.terms_of_service")}
-            on_press={() => open_external("https://astermail.org/terms")}
+            on_press={() => open_external(marketing_url("/terms"))}
           />
         </SettingsGroup>
 

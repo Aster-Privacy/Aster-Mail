@@ -36,6 +36,7 @@ import {
   trigger_chunk_recovery,
 } from "@/lib/chunk_recovery";
 import { error_kind, report_client_error } from "@/services/error_reporter";
+import { status_page_url } from "@/lib/site_hosts";
 
 const RENDER_ERROR_FEATURE = "react_render";
 
@@ -154,7 +155,7 @@ function ErrorBoundaryFallback({
       title={t("common.something_went_wrong")}
       on_copy_error={handle_copy}
       on_retry={on_retry}
-      on_view_status={() => open_external("https://status.astermail.org/")}
+      on_view_status={() => open_external(status_page_url())}
     />
   );
 }

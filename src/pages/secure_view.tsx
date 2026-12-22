@@ -58,6 +58,7 @@ import {
   secure_view_unlock_mode,
 } from "@/services/api/secure_view";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
+import { marketing_url } from "@/lib/site_hosts";
 
 type ViewState =
   | "loading"
@@ -919,7 +920,7 @@ export default function SecureViewPage() {
             {sv("secure_view.powered_by_prefix")}{" "}
             <a
               className="text-blue-400 hover:text-blue-300 underline"
-              href="https://astermail.org"
+              href={marketing_url("")}
               rel="noopener noreferrer"
               target="_blank"
             >

@@ -69,11 +69,12 @@ import { sanitize_username, clamp_password } from "@/services/sanitize";
 import { format_guard_time } from "@/components/guard/guard_waiting_screen";
 import { Spinner } from "@/components/ui/spinner";
 import { open_external } from "@/utils/open_link";
+import { help_center_url } from "@/lib/site_hosts";
 
 export type RecoveryFlow = ReturnType<typeof use_recovery_flow>;
 
 const SUPPORT_MAIL_URL = "mailto:support@astermail.org";
-const HELP_CENTER_URL = "https://astermail.org/help";
+const HELP_CENTER_URL = help_center_url();
 const ASTER_DOMAINS = ["astermail.org", "aster.cx"] as const;
 
 type AsterDomain = (typeof ASTER_DOMAINS)[number];
