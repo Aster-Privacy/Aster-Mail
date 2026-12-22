@@ -198,7 +198,11 @@ describe("verify_prekey_signature", () => {
 
     packets.push(packet);
 
-    const message = new openpgp.CleartextMessage(
+    const build_cleartext = openpgp.CleartextMessage as unknown as new (
+      text: string,
+      signature: openpgp.Signature,
+    ) => openpgp.CleartextMessage;
+    const message = new build_cleartext(
       fx.prekey_public,
       new openpgp.Signature(packets),
     );
