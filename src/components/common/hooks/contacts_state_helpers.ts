@@ -27,6 +27,7 @@ import type {
   PhoneEntry,
 } from "@/types/contacts";
 
+import { clean_pronouns } from "@/utils/contact_pronouns";
 import { normalize_related_people } from "@/utils/contact_relations";
 import { normalize_social_networks } from "@/utils/contact_socials";
 
@@ -132,6 +133,10 @@ export function sync_legacy_fields(form: ContactFormData): ContactFormData {
 
   if (form.social_networks !== undefined) {
     next.social_networks = normalize_social_networks(form.social_networks);
+  }
+
+  if (form.pronouns !== undefined) {
+    next.pronouns = clean_pronouns(form.pronouns);
   }
 
   return next;

@@ -54,7 +54,13 @@ vi.mock("@/services/api/allowed_senders", () => ({
 vi.mock("@/services/api/contacts", () => ({
   list_contacts: vi.fn(async () => ({ data: { items: [{ id: "ann" }] } })),
   decrypt_contacts: vi.fn(async () => [
-    { id: "ann", first_name: "Ann", last_name: "Doe", emails: [] },
+    {
+      id: "ann",
+      first_name: "Ann",
+      last_name: "Doe",
+      emails: [],
+      pronouns: "she/her",
+    },
   ]),
   list_contact_groups: vi.fn(async () => ({
     data: { groups: [{ id: "g1", name: "Friends, old" }] },
@@ -107,6 +113,18 @@ describe("build_account_data_files contact groups", () => {
 
     expect(new TextDecoder().decode(vcf!.bytes)).toContain(
       "CATEGORIES:Friends\\, old\r\n",
+    );
+  });
+
+  it("writes pronouns to the vcard file", async () => {
+    const files = await build_account_data_files({
+      contacts: true,
+      settings: false,
+    });
+    const vcf = files.find((f) => f.name === "contacts.vcf");
+
+    expect(new TextDecoder().decode(vcf!.bytes)).toContain(
+      "PRONOUNS:she/her\r\n",
     );
   });
 });

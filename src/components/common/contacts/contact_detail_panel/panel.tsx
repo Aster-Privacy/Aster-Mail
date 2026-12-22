@@ -119,6 +119,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown_menu";
 import { compress_contact_avatar_file } from "@/utils/contact_avatar_image";
+import { MAX_PRONOUNS_LENGTH } from "@/utils/contact_pronouns";
 import { normalize_related_people } from "@/utils/contact_relations";
 import {
   MAX_SOCIAL_LABEL_LENGTH,
@@ -663,6 +664,7 @@ export function ContactDetailPanel({
                 />
                 <input
                   className={FIELD_CLASS}
+                  maxLength={MAX_PRONOUNS_LENGTH}
                   placeholder={t("common.pronouns")}
                   readOnly={!is_editing}
                   value={draft.pronouns}

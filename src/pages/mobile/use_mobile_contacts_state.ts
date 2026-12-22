@@ -884,6 +884,7 @@ export function use_mobile_contacts_state(on_compose: (to?: string) => void) {
           id: result.data.id,
           first_name: saved_form.first_name,
           last_name: saved_form.last_name,
+          pronouns: saved_form.pronouns,
           emails: saved_form.emails,
           phone: saved_form.phone || undefined,
           company: saved_form.company || undefined,

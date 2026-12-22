@@ -99,6 +99,7 @@ function contact_to_vcard(
     middle_name: c.middle_name,
     last_name: c.last_name,
     nickname: c.nickname,
+    pronouns: c.pronouns,
     display_name: `${c.first_name ?? ""} ${c.last_name ?? ""}`.trim(),
     emails: c.emails,
     email_entries: c.email_entries?.map((entry) => ({
