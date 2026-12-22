@@ -178,11 +178,125 @@ function should_drop_jpeg_segment(
   return false;
 }
 
+const EXIF_HEADER = "Exif\0\0";
+const TIFF_ORIENTATION_TAG = 0x0112;
+const TIFF_SHORT = 3;
+
+function read_exif_orientation(
+  bytes: Uint8Array,
+  payload_start: number,
+  payload_end: number,
+): number | null {
+  if (!has_ascii_prefix(bytes, payload_start, payload_end, EXIF_HEADER)) {
+    return null;
+  }
+
+  const tiff = payload_start + EXIF_HEADER.length;
+
+  if (tiff + 8 > payload_end) return null;
+
+  const order = read_ascii(bytes, tiff, 2);
+
+  if (order !== "II" && order !== "MM") return null;
+
+  const little = order === "II";
+  const u16 = (at: number) =>
+    little
+      ? bytes[at] | (bytes[at + 1] << 8)
+      : (bytes[at] << 8) | bytes[at + 1];
+  const u32 = (at: number) =>
+    little ? read_u32_le(bytes, at) : read_u32_be(bytes, at);
+
+  if (u16(tiff + 2) !== 0x002a) return null;
+
+  const directory = tiff + u32(tiff + 4);
+
+  if (directory + 2 > payload_end) return null;
+
+  const entry_count = u16(directory);
+
+  for (let i = 0; i < entry_count; i++) {
+    const entry = directory + 2 + i * 12;
+
+    if (entry + 12 > payload_end) return null;
+    if (u16(entry) !== TIFF_ORIENTATION_TAG) continue;
+    if (u16(entry + 2) !== TIFF_SHORT || u32(entry + 4) !== 1) return null;
+
+    const value = u16(entry + 8);
+
+    return value >= 2 && value <= 8 ? value : null;
+  }
+
+  return null;
+}
+
+function build_orientation_segment(orientation: number): Uint8Array {
+  return new Uint8Array([
+    0xff,
+    0xe1,
+    0x00,
+    0x22,
+    0x45,
+    0x78,
+    0x69,
+    0x66,
+    0x00,
+    0x00,
+    0x4d,
+    0x4d,
+    0x00,
+    0x2a,
+    0x00,
+    0x00,
+    0x00,
+    0x08,
+    0x00,
+    0x01,
+    0x01,
+    0x12,
+    0x00,
+    0x03,
+    0x00,
+    0x00,
+    0x00,
+    0x01,
+    0x00,
+    orientation,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+  ]);
+}
+
+function find_scan_end(bytes: Uint8Array, scan_start: number): number {
+  let at = bytes.indexOf(0xff, scan_start);
+
+  while (at !== -1 && at + 1 < bytes.length) {
+    const next = bytes[at + 1];
+
+    if (next === 0xff) {
+      at += 1;
+      continue;
+    }
+
+    if (next !== 0x00 && (next < 0xd0 || next > 0xd7)) return at;
+
+    at = bytes.indexOf(0xff, at + 2);
+  }
+
+  return bytes.length;
+}
+
 function strip_jpeg(bytes: Uint8Array): Uint8Array | null {
   if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
 
   const kept: Uint8Array[] = [bytes.subarray(0, 2)];
   let offset = 2;
+  let has_scan = false;
+  let has_orientation = false;
 
   while (offset < bytes.length) {
     if (bytes[offset] !== 0xff) return null;
@@ -193,12 +307,18 @@ function strip_jpeg(bytes: Uint8Array): Uint8Array | null {
       marker_offset++;
     }
 
-    if (marker_offset >= bytes.length) return null;
+    if (marker_offset >= bytes.length) {
+      return has_scan ? concat_chunks(kept) : null;
+    }
 
     const marker = bytes[marker_offset];
 
-    if (marker === 0xda || marker === 0xd9) {
-      kept.push(bytes.subarray(offset));
+    if (marker === 0xd8) return null;
+
+    if (marker === 0xd9) {
+      if (!has_scan) return null;
+
+      kept.push(bytes.subarray(offset, marker_offset + 1));
 
       return concat_chunks(kept);
     }
@@ -222,9 +342,31 @@ function strip_jpeg(bytes: Uint8Array): Uint8Array | null {
 
     if (segment_end > bytes.length) return null;
 
+    if (marker === 0xda) {
+      const scan_end = find_scan_end(bytes, segment_end);
+
+      kept.push(bytes.subarray(offset, scan_end));
+      offset = scan_end;
+      has_scan = true;
+      continue;
+    }
+
     if (
       should_drop_jpeg_segment(bytes, marker, length_offset + 2, segment_end)
     ) {
+      if (marker === 0xe1 && !has_scan && !has_orientation) {
+        const orientation = read_exif_orientation(
+          bytes,
+          length_offset + 2,
+          segment_end,
+        );
+
+        if (orientation !== null) {
+          kept.push(build_orientation_segment(orientation));
+          has_orientation = true;
+        }
+      }
+
       offset = segment_end;
       continue;
     }
@@ -233,7 +375,7 @@ function strip_jpeg(bytes: Uint8Array): Uint8Array | null {
     offset = segment_end;
   }
 
-  return concat_chunks(kept);
+  return has_scan ? concat_chunks(kept) : null;
 }
 
 function strip_png(bytes: Uint8Array): Uint8Array | null {
@@ -422,24 +564,34 @@ function redraw_via_canvas(blob: Blob, mime_type: string): Promise<Blob> {
   });
 }
 
+export function strip_metadata_lossless(data: ArrayBuffer): StripResult {
+  const bytes = new Uint8Array(data);
+  const format = detect_format(bytes);
+
+  if (!format) return { data, status: "unsupported" };
+
+  try {
+    const stripped = strip_lossless(bytes, format);
+
+    if (stripped && stripped.length > 0) {
+      return { data: to_array_buffer(stripped), status: "stripped" };
+    }
+  } catch (error) {
+    if (import.meta.env.DEV) console.error(error);
+  }
+
+  return { data, status: "failed" };
+}
+
 export async function strip_metadata(
   data: ArrayBuffer,
   mime_type: string,
 ): Promise<StripResult> {
-  const bytes = new Uint8Array(data);
-  const format = detect_format(bytes);
+  const lossless = strip_metadata_lossless(data);
 
-  if (format) {
-    try {
-      const stripped = strip_lossless(bytes, format);
+  if (lossless.status === "stripped") return lossless;
 
-      if (stripped && stripped.length > 0) {
-        return { data: to_array_buffer(stripped), status: "stripped" };
-      }
-    } catch (error) {
-      if (import.meta.env.DEV) console.error(error);
-    }
-  }
+  const format = detect_format(new Uint8Array(data));
 
   const canvas_mime = format ? FORMAT_MIME[format] : mime_type;
 
@@ -464,17 +616,23 @@ export async function strip_image_metadata(
   return (await strip_metadata(data, mime_type)).data;
 }
 
+export interface StrippedDataUrl {
+  data_url: string;
+  stripped: boolean;
+}
+
 export async function strip_image_metadata_data_url(
   data_url: string,
-): Promise<string> {
+): Promise<StrippedDataUrl> {
+  const unchanged = { data_url, stripped: false };
   const match = data_url.match(/^data:([^;,]+);base64,/);
 
-  if (!match) return data_url;
+  if (!match) return unchanged;
 
   try {
     const base64 = data_url.split(",")[1];
 
-    if (!base64) return data_url;
+    if (!base64) return unchanged;
 
     const binary = atob(base64);
     const bytes = new Uint8Array(binary.length);
@@ -483,18 +641,20 @@ export async function strip_image_metadata_data_url(
 
     const result = await strip_metadata(to_array_buffer(bytes), match[1]);
 
-    if (result.status !== "stripped") return data_url;
+    if (result.status !== "stripped") return unchanged;
 
     const blob = new Blob([result.data], { type: match[1] });
 
-    return await new Promise((resolve, reject) => {
+    const cleaned = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
 
       reader.onload = () => resolve(reader.result as string);
       reader.onerror = reject;
       reader.readAsDataURL(blob);
     });
+
+    return { data_url: cleaned, stripped: true };
   } catch {
-    return data_url;
+    return unchanged;
   }
 }

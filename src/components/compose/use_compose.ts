@@ -118,10 +118,10 @@ import {
   get_aster_footer,
 } from "@/components/compose/compose_shared";
 import {
-  draft_data_to_attachments,
   build_badge_html,
   forward_source_to_load,
 } from "@/components/compose/compose_draft_helpers";
+import { restore_draft_attachments } from "@/components/compose/restore_draft_attachments";
 import { use_compose_attachments } from "@/components/compose/use_compose_attachments";
 import { use_compose_send } from "@/components/compose/use_compose_send";
 import { use_compose_drafts } from "@/components/compose/use_compose_drafts";
@@ -391,6 +391,10 @@ export function use_compose({
   const initialized_ref = useRef(false);
   const content_initialized_ref = useRef(false);
   const inject_token_ref = useRef(0);
+  const strip_photos_ref = useRef(true);
+
+  strip_photos_ref.current = preferences.strip_exif_on_compose;
+
   const [scheduled_time, set_scheduled_time] = useState<Date | null>(null);
   const [is_scheduling, set_is_scheduling] = useState(false);
   const [expires_at, set_expires_at] = useState<Date | null>(null);
@@ -1114,9 +1118,21 @@ export function use_compose({
         plan_gate_ref.current.plan_limits === null &&
         (!!restored.expires_at || !!restored.expiry_password);
       if (edit_draft.attachments && edit_draft.attachments.length > 0) {
-        attachment_hook.set_attachments(
-          draft_data_to_attachments(edit_draft.attachments),
+        const restored_files = restore_draft_attachments(
+          edit_draft.attachments,
+          strip_photos_ref.current,
         );
+
+        attachment_hook.set_attachments(restored_files.attachments);
+        if (restored_files.unstripped.length > 0) {
+          show_toast(
+            t("common.metadata_not_removed", {
+              names: restored_files.unstripped.join(", "),
+            }),
+            "warning",
+            5000,
+          );
+        }
       }
       set_visibility({
         cc: edit_draft.cc_recipients.length > 0,
