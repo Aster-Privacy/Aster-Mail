@@ -127,7 +127,7 @@ export function FolderSelectionSection({
                   key={folder_path}
                   className={`flex items-center gap-3 min-h-10 pe-4 py-1.5 transition-colors ${
                     is_selectable
-                      ? "cursor-pointer hover:bg-[var(--aster-hover)]"
+                      ? "cursor-pointer select-none hover:bg-[var(--aster-hover)]"
                       : "cursor-default opacity-60"
                   }`}
                   data-folder-row={folder_path}

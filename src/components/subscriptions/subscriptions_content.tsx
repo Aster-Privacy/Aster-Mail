@@ -646,7 +646,9 @@ function SubscriptionRow({
           )}
         </div>
         <div className="flex items-center gap-2 text-xs text-txt-muted">
-          <span className="truncate">{sub.sender_email}</span>
+          <span className="truncate" data-selectable="">
+            {sub.sender_email}
+          </span>
           <span>·</span>
           <span className="flex-shrink-0">
             {sub.email_count === 1

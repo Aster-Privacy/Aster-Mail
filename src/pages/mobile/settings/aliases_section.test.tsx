@@ -32,6 +32,7 @@ const load_alias_counts = vi.fn();
 let captured_on_restored: (() => void) | null = null;
 
 const mock_state = vi.hoisted(() => ({
+  alias_counts: null as { count: number; max: number } | null,
   aliases: [] as {
     id: string;
     full_address: string;
@@ -103,7 +104,7 @@ vi.mock("@/components/settings/hooks/use_aliases", () => ({
     set_alias_delete_confirm: vi.fn(),
     alias_too_new_info: { is_open: false, eligible_date: null },
     set_alias_too_new_info: vi.fn(),
-    alias_counts: null,
+    alias_counts: mock_state.alias_counts,
     domain_addresses: [],
     domain_addr_deleting_id: null,
     domain_addr_delete_confirm: { is_open: false, id: null, domain_id: null },
@@ -155,6 +156,7 @@ beforeEach(() => {
   load_alias_counts.mockClear();
   captured_on_restored = null;
   mock_state.aliases = [];
+  mock_state.alias_counts = null;
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -184,6 +186,26 @@ describe("mobile AliasesSection recently-deleted parity", () => {
 
     expect(load_aliases).toHaveBeenCalledTimes(1);
     expect(load_alias_counts).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("mobile AliasesSection usage", () => {
+  const meter = () => host.querySelector('[data-testid="alias-usage-meter"]');
+
+  it("shows no meter until counts load, then settles on the plan limit", async () => {
+    await render(<AliasesSection on_back={() => {}} on_close={() => {}} />);
+    expect(meter()).toBeNull();
+
+    mock_state.alias_counts = { count: 42, max: -1 };
+    await render(<AliasesSection on_back={() => {}} on_close={() => {}} />);
+    expect(meter()).toBeNull();
+    expect(host.textContent).toContain("42/∞");
+  });
+
+  it("shows the meter for limited plans", async () => {
+    mock_state.alias_counts = { count: 4, max: 15 };
+    await render(<AliasesSection on_back={() => {}} on_close={() => {}} />);
+    expect(meter()).not.toBeNull();
   });
 });
 

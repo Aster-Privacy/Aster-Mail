@@ -609,7 +609,7 @@ export function SenderSelector({
               initial={reduce_motion ? false : { opacity: 0, scale: 0.98 }}
               style={{ ...panel_style, transformOrigin: "top" }}
               transition={{
-                duration: reduce_motion ? 0 : 0.11,
+                duration: reduce_motion ? 0 : 0.06,
                 ease: [0.2, 0, 0, 1],
               }}
             >

@@ -262,7 +262,7 @@ export function ContactMergeModal({
                   return (
                     <div
                       key={contact.id}
-                      className="flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--aster-island-hover)]"
+                      className="flex cursor-pointer select-none items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--aster-island-hover)]"
                       role="presentation"
                       style={{ borderTop: index > 0 ? ROW_DIVIDER : "none" }}
                       onClick={() => !is_merging && toggle(contact.id)}
@@ -295,7 +295,7 @@ export function ContactMergeModal({
                             {name}
                           </p>
                           <p className="truncate text-[12px] text-txt-muted">
-                            <bdi>
+                            <bdi data-selectable="">
                               {contact.emails.join(", ") ||
                                 t("common.no_email")}
                             </bdi>

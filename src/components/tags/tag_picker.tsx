@@ -179,7 +179,7 @@ export function TagPicker({
             left: computed_position.left,
           }}
           transition={{
-            duration: reduce_motion ? 0 : 0.11,
+            duration: reduce_motion ? 0 : 0.06,
             ease: [0.2, 0, 0, 1],
           }}
         >

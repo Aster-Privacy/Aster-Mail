@@ -310,6 +310,7 @@ function AccountScreenerSection() {
             {(addresses ?? []).map((entry) => (
               <SettingToggleRow
                 key={entry.id}
+                className="select-text"
                 checked={
                   !entry.pinned && settings.address_ids.includes(entry.id)
                 }

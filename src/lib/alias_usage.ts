@@ -48,6 +48,17 @@ const ALIAS_CAP_OFFERS: Record<string, AliasCapOffer> = {
   },
 };
 
+export function resolve_alias_limit(
+  loaded_limit: number | undefined,
+  plan_code: string | null,
+): number | null {
+  if (loaded_limit !== undefined) return loaded_limit;
+
+  return plan_code && !alias_cap_offer_for_plan(plan_code)
+    ? ALIAS_LIMIT_UNLIMITED
+    : null;
+}
+
 export function compute_alias_usage(used: number, limit: number): AliasUsage {
   const safe_used = Number.isFinite(used) ? Math.max(0, Math.trunc(used)) : 0;
   const safe_limit = Number.isFinite(limit) ? Math.trunc(limit) : 0;
