@@ -370,6 +370,16 @@ describe("mobile detail when the rest of the thread arrives", () => {
     expect(host.textContent).toContain(`${THREAD_SIZE} mail.messages_label`);
   });
 
+  it("shows the subject of the opened message in the thread", async () => {
+    const opened = { ...message(0), subject: "Agenda for Monday" };
+
+    show([opened], opened.id);
+    await flush();
+
+    expect(host.textContent).toContain("Agenda for Monday");
+    expect(host.textContent).not.toContain("Weekly update");
+  });
+
   it("keeps the opened message where it was when earlier messages appear above it", async () => {
     const thread = Array.from({ length: THREAD_SIZE }, (_, i) => message(i));
     const opened = thread[THREAD_SIZE - 1];

@@ -138,12 +138,13 @@ afterEach(() => {
 async function render_message(
   message: DecryptedThreadMessage,
   on_toggle: () => void = () => {},
+  is_expanded = true,
 ): Promise<void> {
   act(() => {
     root!.render(
       <MobileThreadMessage
-        is_expanded
         format_detail={() => "Dec 10, 2026"}
+        is_expanded={is_expanded}
         is_own_message={false}
         load_remote_content={false}
         message={message}
@@ -173,6 +174,36 @@ function notice(): HTMLElement | null {
 }
 
 describe("MobileThreadMessage sender identity notice", () => {
+  it("shows the key mismatch mark on a collapsed message", async () => {
+    await render_message(
+      { ...base_message, sender_identity: "mismatch" },
+      vi.fn(),
+      false,
+    );
+    expect(mark()?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_mismatch",
+    );
+  });
+
+  it("shows the mark on a collapsed message without expanding it", async () => {
+    const on_toggle = vi.fn();
+
+    await render_message(base_message, on_toggle, false);
+    expect(mark()).toBe(null);
+
+    await render_message(
+      { ...base_message, sender_identity: "unverified" },
+      on_toggle,
+      false,
+    );
+    expect(mark()?.getAttribute("aria-label")).toBe(
+      "mail.sender_identity_unverified",
+    );
+
+    act(() => mark()!.click());
+    expect(on_toggle).not.toHaveBeenCalled();
+  });
+
   it("shows the notice for a message the client recorded as unverified", async () => {
     await render_message(base_message);
     expect(notice()).toBe(null);
