@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { get_mock, post_mock, put_mock, patch_mock } = vi.hoisted(() => ({
   get_mock: vi.fn(),
@@ -73,6 +73,21 @@ afterEach(() => {
 });
 
 describe("get_screener_settings", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_SCREENER_LIVE", "true");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("sends no request while the screener is off", async () => {
+    vi.stubEnv("VITE_SCREENER_LIVE", "");
+
+    expect(await get_screener_settings()).toEqual({ status: "unsupported" });
+    expect(get_mock).not.toHaveBeenCalled();
+  });
+
   it("maps a 404 on settings to unsupported", async () => {
     get_mock.mockResolvedValue({ error: "Not found", status: 404 });
 
