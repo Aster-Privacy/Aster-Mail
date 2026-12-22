@@ -3700,6 +3700,14 @@ export const hi = {
     block_remote_fonts_label: "बाहरी फ़ॉन्ट रोकें",
     block_remote_fonts_description: "ईमेल को बाहरी सर्वर से फ़ॉन्ट लोड करने से रोकें",
     block_remote_css_label: "बाहरी CSS रोकें",
+    trusted_image_domains_label: "तस्वीरों के लिए भरोसेमंद डोमेन",
+    trusted_image_domains_description:
+      "इन डोमेन से आए सत्यापित ईमेल में तस्वीरें अपने आप लोड होती हैं।",
+    trusted_image_domains_empty:
+      "आपने किसी डोमेन पर भरोसा नहीं किया है। डोमेन जोड़ने के लिए, छिपी तस्वीरों वाला कोई ईमेल खोलें।",
+    trusted_image_domains_full:
+      "आप अधिकतम {{max}} डोमेन पर भरोसा कर सकते हैं। दूसरा जोड़ने के लिए, सेटिंग में से एक हटाएं।",
+    trusted_image_domains_remove: "{{domain}} हटाएं",
     block_remote_css_description: "ईमेल को बाहरी सर्वर से स्टाइलशीट लोड करने से रोकें",
     strip_exif_on_compose_label: "तस्वीर का मेटाडेटा हटाएं",
     strip_exif_on_compose_description:
@@ -10630,6 +10638,7 @@ export const hi = {
     show_external_content: "सामग्री दिखाएं",
     trackers_blocked_count: "ब्लॉक किए गए ट्रैकर: {{count}}",
     trackers_stay_blocked: "सामग्री दिखाने पर भी ट्रैकर ब्लॉक रहते हैं।",
+    always_load_images_from: "{{domain}} की तस्वीरें हमेशा लोड करें",
     image_loading_settings: "तस्वीर सेटिंग",
     image: "छवि",
     images: "छवियां",
@@ -14440,6 +14449,8 @@ export const hi = {
     tracking_protection_title:
       "ट्रैकिंग सुरक्षा, ट्रैकर, ट्रैकिंग, जासूसी पिक्सेल, गोपनीयता",
     images_section_title: "तस्वीरें, रिमोट तस्वीरें, इमेज, तस्वीरें लोड करें",
+    trusted_image_domains_label:
+      "भरोसेमंद डोमेन, तस्वीरें हमेशा लोड करें, अनुमति वाले डोमेन, तस्वीर अपवाद",
     block_remote_images_label:
       "रिमोट तस्वीरें ब्लॉक करें, रिमोट तस्वीरें, तस्वीरें लोड करें, बाहरी तस्वीरें, तस्वीरें ब्लॉक",
     html_content_section_title: "HTML सामग्री, html, रिच सामग्री, स्टाइल, फ़ॉन्ट",

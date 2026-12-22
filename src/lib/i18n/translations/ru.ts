@@ -9334,6 +9334,14 @@ export const ru = {
     auto_forward_tab_label: "Автопересылка",
     billing_postal: "Почтовый индекс",
     billing_postal_placeholder: "123456",
+    trusted_image_domains_label: "Доверенные домены для изображений",
+    trusted_image_domains_description:
+      "Изображения загружаются автоматически в проверенных письмах с этих доменов.",
+    trusted_image_domains_empty:
+      "У вас нет доверенных доменов. Чтобы добавить домен, откройте письмо со скрытыми изображениями.",
+    trusted_image_domains_full:
+      "Максимальное число доверенных доменов: {{max}}. Чтобы добавить новый, удалите один из них в настройках.",
+    trusted_image_domains_remove: "Удалить {{domain}}",
     block_remote_css_description:
       "Запретить письмам загружать таблицы стилей с внешних серверов",
     block_remote_css_label: "Блокировать внешний CSS",
@@ -12033,6 +12041,7 @@ export const ru = {
     trackers_blocked_count: "Заблокировано трекеров: {{count}}",
     trackers_stay_blocked:
       "Трекеры остаются заблокированными, даже если показать контент.",
+    always_load_images_from: "Всегда загружать изображения с {{domain}}",
     image_loading_settings: "Настройки изображений",
     location_label: "Место:",
     message_details: "Детали сообщения",
@@ -15506,6 +15515,8 @@ export const ru = {
       "трекер, отслеживание, шпионский пиксель, конфиденциальность, защита от слежки",
     images_section_title:
       "изображения, внешние изображения, картинки, загружать изображения",
+    trusted_image_domains_label:
+      "доверенные домены, всегда загружать изображения, разрешенные домены, исключения для изображений",
     block_remote_images_label:
       "внешние изображения, загружать изображения, удаленные картинки, блокировать изображения",
     html_content_section_title:

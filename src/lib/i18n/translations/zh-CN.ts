@@ -8388,6 +8388,11 @@ export const zh_CN = {
     block_remote_fonts_label: "屏蔽远程字体",
     block_remote_fonts_description: "阻止邮件从外部服务器加载字体",
     block_remote_css_label: "屏蔽远程样式表",
+    trusted_image_domains_label: "受信任的图片域名",
+    trusted_image_domains_description: "来自这些域名且通过验证的邮件会自动加载图片。",
+    trusted_image_domains_empty: "您尚未信任任何域名。要添加域名，请打开一封隐藏了图片的邮件。",
+    trusted_image_domains_full: "最多可以信任 {{max}} 个域名。要添加其他域名，请先在设置中移除一个。",
+    trusted_image_domains_remove: "移除 {{domain}}",
     block_remote_css_description: "阻止邮件从外部服务器加载样式表",
     strip_exif_on_compose_label: "清除图片元数据",
     strip_exif_on_compose_description:
@@ -10412,6 +10417,7 @@ export const zh_CN = {
     show_external_content: "显示内容",
     trackers_blocked_count: "已拦截跟踪器：{{count}}",
     trackers_stay_blocked: "显示内容后，跟踪器仍保持拦截。",
+    always_load_images_from: "始终加载来自 {{domain}} 的图片",
     image_loading_settings: "图片设置",
     image: "图片",
     images: "图片",
@@ -13476,6 +13482,7 @@ export const zh_CN = {
     encryption: "加密, PGP, OpenPGP, 密钥, 端到端加密",
     tracking_protection_title: "防跟踪保护, 跟踪器, 跟踪, 间谍像素, 隐私",
     images_section_title: "图片, 远程图片, 照片, 加载图片",
+    trusted_image_domains_label: "受信任的域名, 始终加载图片, 允许的域名, 图片例外",
     block_remote_images_label:
       "拦截远程图片, 远程图片, 加载图片, 外部图片, 屏蔽图片",
     html_content_section_title: "HTML 内容, HTML, 富内容, 样式, 字体",

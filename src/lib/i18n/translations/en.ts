@@ -3726,6 +3726,14 @@ export const en: Translations = {
     block_remote_fonts_description:
       "Prevent emails from loading fonts from external servers",
     block_remote_css_label: "Block remote CSS",
+    trusted_image_domains_label: "Trusted image domains",
+    trusted_image_domains_description:
+      "Images load automatically in verified emails from these domains.",
+    trusted_image_domains_empty:
+      "You haven't trusted any domains. To add one, open an email with hidden images.",
+    trusted_image_domains_full:
+      "You can trust up to {{max}} domains. To add another, remove one in Settings.",
+    trusted_image_domains_remove: "Remove {{domain}}",
     block_remote_css_description:
       "Prevent emails from loading stylesheets from external servers",
     strip_exif_on_compose_label: "Strip image metadata",
@@ -10890,6 +10898,7 @@ export const en: Translations = {
     show_external_content: "Show content",
     trackers_blocked_count: "Trackers blocked: {{count}}",
     trackers_stay_blocked: "Trackers stay blocked when you show content.",
+    always_load_images_from: "Always load images from {{domain}}",
     image_loading_settings: "Image settings",
     image: "image",
     images: "images",
@@ -14758,6 +14767,8 @@ export const en: Translations = {
     encryption: "encryption, pgp, openpgp, keys, e2ee",
     tracking_protection_title: "tracker, tracking, spy pixel, privacy",
     images_section_title: "images, remote images, pictures, load images",
+    trusted_image_domains_label:
+      "trusted domains, always load images, allowed domains, image exceptions",
     block_remote_images_label:
       "remote images, load images, external images, block images",
     html_content_section_title: "html, rich content, styles, fonts",

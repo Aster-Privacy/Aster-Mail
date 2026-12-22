@@ -9560,6 +9560,14 @@ export const pt = {
     block_remote_fonts_description:
       "Impede o carregamento de tipos de letra de servidores externos que o podem rastrear.",
     block_remote_css_label: "Bloquear CSS remoto",
+    trusted_image_domains_label: "Domínios de imagens fidedignos",
+    trusted_image_domains_description:
+      "As imagens são carregadas automaticamente em emails verificados destes domínios.",
+    trusted_image_domains_empty:
+      "Ainda não confia em nenhum domínio. Para adicionar um, abra um email com imagens ocultas.",
+    trusted_image_domains_full:
+      "Pode confiar em até {{max}} domínios. Para adicionar outro, remova um nas Definições.",
+    trusted_image_domains_remove: "Remover {{domain}}",
     block_remote_css_description:
       "Impede o carregamento de folhas de estilo externas que o podem rastrear.",
     strip_exif_on_compose_label: "Remover metadados de imagens",
@@ -11897,6 +11905,7 @@ export const pt = {
     trackers_blocked_count: "Rastreadores bloqueados: {{count}}",
     trackers_stay_blocked:
       "Os rastreadores continuam bloqueados mesmo ao mostrar o conteúdo.",
+    always_load_images_from: "Carregar sempre as imagens de {{domain}}",
     image_loading_settings: "Definições de imagens",
     image: "imagem",
     images: "imagens",
@@ -15505,6 +15514,8 @@ export const pt = {
       "proteção contra rastreio, rastreador, rastreio, píxel espião, privacidade",
     images_section_title:
       "imagens, imagens remotas, fotografias, carregar imagens",
+    trusted_image_domains_label:
+      "domínios fidedignos, carregar sempre imagens, domínios permitidos, exceções de imagens",
     block_remote_images_label:
       "bloquear imagens remotas, imagens remotas, carregar imagens, imagens externas, bloquear imagens",
     html_content_section_title:

@@ -872,6 +872,35 @@ function is_shared_domain(parsed: ParsedAddress): boolean {
   );
 }
 
+export function organization_domain(
+  raw_address: string | null | undefined,
+): string | null {
+  if (typeof raw_address !== "string") return null;
+  if (raw_address.split("@").length !== 2) return null;
+
+  const parsed = parse_address(raw_address);
+
+  if (!parsed) return null;
+
+  const { ascii_domain, registrable } = parsed;
+  const [first, last, ...rest] = ascii_domain.split(".");
+  const is_public_suffix =
+    last === undefined ||
+    (rest.length === 0 && last.length === 2 && SECOND_LEVEL.has(first));
+
+  if (
+    is_public_suffix ||
+    is_shared_domain(parsed) ||
+    is_tenant_host(registrable) ||
+    SHARED_TENANT_DOMAINS.includes(ascii_domain) ||
+    RELAY_DOMAINS.some((relay) => within_domain(ascii_domain, relay))
+  ) {
+    return null;
+  }
+
+  return ascii_domain;
+}
+
 function is_letter_lookalike(code: number): boolean {
   if (code < 0x80) return false;
 
