@@ -24,13 +24,13 @@ import type { SettingsSection } from "@/components/settings/settings_content";
 
 import { memo } from "react";
 import {
-  SidebarEmptyText,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
   SidebarSectionToggle,
   SidebarTagRow,
   Tooltip,
 } from "@aster/ui";
+import { SidebarEmptyRow } from "@/components/layout/sidebar/sidebar_section_controls";
 import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
 
 import { SidebarExpandRow } from "@/components/layout/sidebar/sidebar_section_controls";
@@ -286,11 +286,11 @@ export const SidebarAliases = memo(function SidebarAliases({
           (show_failure && on_retry ? (
             <LoadFailedNotice compact on_retry={on_retry} />
           ) : (
-            <SidebarEmptyText>
+            <SidebarEmptyRow>
               {hidden_alias_count > 0
                 ? t("common.aliases_all_hidden_from_sidebar")
                 : t("common.no_aliases_yet")}
-            </SidebarEmptyText>
+            </SidebarEmptyRow>
           ))}
       </div>
     </>
