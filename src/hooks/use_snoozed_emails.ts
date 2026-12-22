@@ -47,6 +47,15 @@ import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
+import {
+  is_decrypt_pending,
+  keep_decrypt_pending,
+  on_pending_decrypt_retry,
+} from "@/services/crypto/decrypt_readiness";
+import {
+  fill_pending_rows,
+  has_decrypting_rows,
+} from "@/hooks/email_list_helpers/row_store";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
@@ -80,6 +89,7 @@ export function mail_to_email(
   no_subject_text: string,
   unknown_sender_text: string,
   snoozed_until?: string,
+  decrypt_pending = false,
 ): InboxEmail {
   const folders = item.labels?.map((label) => ({
     folder_token: label.token,
@@ -109,10 +119,10 @@ export function mail_to_email(
     return {
       id: item.id,
       item_type: item.item_type,
-      sender_name: "•••••••",
+      sender_name: "",
       sender_email: "",
-      subject: "••••••••••••••",
-      preview: "•••••••••••••••••••••••••••",
+      subject: "",
+      preview: "",
       timestamp: format_email_list_timestamp(
         new Date(item.created_at),
         format_options,
@@ -129,6 +139,7 @@ export function mail_to_email(
       category_color: "",
       avatar_url: "",
       is_encrypted: true,
+      is_decrypt_pending: decrypt_pending || undefined,
       folders,
       snoozed_until,
       encrypted_metadata: item.encrypted_metadata,
@@ -340,6 +351,7 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
             t("mail.no_subject"),
             t("common.unknown_sender"),
             snooze_time,
+            body_pending || (!envelope && is_decrypt_pending(item.id)),
           );
         }),
       );
@@ -373,14 +385,16 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
       );
 
       if (is_current()) {
-        set_state({
-          emails: visible_emails,
+        set_state((prev) => ({
+          emails: fill_pending_rows(visible_emails, [
+            new Map(prev.emails.map((email) => [email.id, email])),
+          ]),
           snoozed_items,
           is_loading: false,
           has_loaded: true,
           error: null,
           total: visible_emails.length,
-        });
+        }));
       }
 
       return is_current() ? true : undefined;
@@ -400,6 +414,20 @@ export function use_snoozed_emails(): UseSnoozedEmailsReturn {
       return is_current() ? false : undefined;
     }
   }, [user, preferences.date_format, preferences.time_format, t]);
+
+  useEffect(() => {
+    if (!has_decrypting_rows(state.emails)) return;
+
+    keep_decrypt_pending(
+      state.emails
+        .filter((e) => e.is_decrypt_pending && !is_decrypt_pending(e.id))
+        .map((e) => e.id),
+    );
+
+    return on_pending_decrypt_retry((ids) => {
+      if (state.emails.some((e) => ids.has(e.id))) void fetch_snoozed();
+    });
+  }, [state.emails, fetch_snoozed]);
 
   const unsnooze = useCallback(
     async (mail_item_id: string) => {

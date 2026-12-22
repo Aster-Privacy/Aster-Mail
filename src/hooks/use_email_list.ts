@@ -73,7 +73,16 @@ import {
   has_passphrase_in_memory,
   on_keys_ready,
 } from "@/services/crypto/memory_key_store";
-import { on_pending_decrypt_retry } from "@/services/crypto/decrypt_readiness";
+import {
+  fill_pending_rows,
+  has_decrypting_rows,
+} from "./email_list_helpers/row_store";
+
+import {
+  is_decrypt_pending,
+  keep_decrypt_pending,
+  on_pending_decrypt_retry,
+} from "@/services/crypto/decrypt_readiness";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { clear_preload_cache } from "@/components/email/hooks/preload_cache_store";
@@ -677,7 +686,10 @@ export function use_email_list(
           const selected_ids = new Set(
             prev.emails.filter((e) => e.is_selected).map((e) => e.id),
           );
-          const surviving = settle_fetched_rows(result.emails, start);
+          const surviving = fill_pending_rows(
+            settle_fetched_rows(result.emails, start),
+            [new Map(prev.emails.map((e) => [e.id, e]))],
+          );
           const { emails: kept, retained } = retain_left_filter_rows(
             prev.emails,
             surviving,
@@ -707,6 +719,11 @@ export function use_email_list(
             has_load_error: false,
           };
 
+          if (has_decrypting_rows(emails)) {
+            page_cache_ref.current.delete(page);
+
+            return next_state;
+          }
           page_cache_ref.current.set(page, { state: next_state, time: now });
           if (page_cache_ref.current.size > 10) {
             const oldest_key = page_cache_ref.current.keys().next().value;
@@ -722,6 +739,7 @@ export function use_email_list(
         if (
           Capacitor.isNativePlatform() &&
           result.emails.length > 0 &&
+          !has_decrypting_rows(result.emails) &&
           read_filter === "all"
         ) {
           cache_email_list(current_view, result.emails).catch((caught) =>
@@ -776,6 +794,7 @@ export function use_email_list(
                 next_page + 1,
                 next_offset + prefetched.raw_consumed,
               );
+              if (has_decrypting_rows(prefetched.state.emails)) return;
               page_cache_ref.current.set(next_page, {
                 state: prefetched.state,
                 time: prefetched.fetched_at,
@@ -1210,13 +1229,17 @@ export function use_email_list(
       set_view_cache(current_view, {
         state,
         time: Date.now(),
-        is_stale: false,
+        is_stale: has_decrypting_rows(state.emails),
         conversation_grouping: preferences.conversation_grouping ?? true,
         page: page_ref.current,
         page_offsets: [...page_offset_ref.current.entries()],
       });
 
-      if (page_ref.current === 0 && SNAPSHOT_VIEWS.has(current_view)) {
+      if (
+        page_ref.current === 0 &&
+        SNAPSHOT_VIEWS.has(current_view) &&
+        !has_decrypting_rows(state.emails)
+      ) {
         const { owner, signature } = snapshot_context_ref.current;
 
         schedule_list_snapshot(
@@ -1604,6 +1627,11 @@ export function use_email_list(
       }
       if (triggered) return;
       triggered = true;
+      if (has_emails_ref.current) {
+        void silent_fetch_ref.current?.();
+
+        return;
+      }
       fetch_page_ref.current?.(0, page_size, { force: true });
     });
   }, [has_keys, is_mail_view, page_size]);
@@ -1612,14 +1640,26 @@ export function use_email_list(
     if (!is_mail_view) return;
 
     return on_pending_decrypt_retry((ids) => {
-      const has_pending_row = loaded_emails_ref.current.some((email) =>
-        ids.has(email.id),
+      const has_pending_row = loaded_emails_ref.current.some(
+        (email) =>
+          ids.has(email.id) ||
+          email.grouped_email_ids?.some((id) => ids.has(id)),
       );
 
       if (!has_pending_row) return;
-      fetch_page_ref.current?.(0, page_size, { force: true });
+      void silent_fetch_ref.current?.();
     });
-  }, [is_mail_view, page_size]);
+  }, [is_mail_view]);
+
+  useEffect(() => {
+    if (!is_mail_view) return;
+
+    keep_decrypt_pending(
+      state.emails
+        .filter((e) => e.is_decrypt_pending && !is_decrypt_pending(e.id))
+        .map((e) => e.id),
+    );
+  }, [is_mail_view, state.emails]);
 
   const update_email = useCallback(
     (id: string, updates: Partial<InboxEmail>): void => {

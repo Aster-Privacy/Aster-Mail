@@ -34,6 +34,7 @@ import { decrypt_mail_metadata } from "@/services/crypto/mail_metadata";
 import { type FormatOptions } from "@/utils/date_format";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
+import { is_decrypt_pending } from "@/services/crypto/decrypt_readiness";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
 import { apply_flag_intents } from "@/services/read_intent";
 
@@ -182,7 +183,13 @@ export async function fetch_mail_by_ids_reconciled(
           return { envelope, metadata, cacheable };
         });
 
-      return { item, envelope, metadata, body_summary };
+      return {
+        item,
+        envelope,
+        metadata,
+        body_summary,
+        decrypt_pending: !envelope && is_decrypt_pending(item.id),
+      };
     }),
     (index) => ({
       item: items[index],
@@ -197,9 +204,10 @@ export async function fetch_mail_by_ids_reconciled(
   );
   const mapped = await map_sync_in_chunks(
     decrypted,
-    ({ item, envelope, metadata, body_summary }) =>
+    ({ item, envelope, metadata, body_summary, decrypt_pending }) =>
       mail_to_email_safe(item, envelope, metadata, format_options, {
         body_summary,
+        decrypt_pending,
       }),
     MAP_CHUNK_SIZE,
   );

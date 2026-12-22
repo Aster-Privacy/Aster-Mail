@@ -107,11 +107,13 @@ const harness: {
   state: InboxState | null;
   view_overrides: Record<string, unknown>;
   has_passphrase: boolean;
+  split_email_id: string | null;
 } = {
   email_state: loading_state(),
   state: null,
   view_overrides: {},
   has_passphrase: true,
+  split_email_id: null,
 };
 
 const view_state = {
@@ -193,6 +195,7 @@ function sent_email(id: string): InboxEmail {
 function Probe({ current_view }: { current_view: string }): null {
   harness.state = use_email_inbox_state({
     current_view,
+    split_email_id: harness.split_email_id,
     on_settings_click: noop,
     on_view_change: spies.view_change,
   });
@@ -267,6 +270,7 @@ describe("use_email_inbox_state keeps the previous list while a view loads", () 
     spies.view_change.mockClear();
     harness.view_overrides = {};
     harness.has_passphrase = true;
+    harness.split_email_id = null;
   });
 
   afterEach(() => {
@@ -304,6 +308,31 @@ describe("use_email_inbox_state keeps the previous list while a view loads", () 
       "se0",
       "se1",
     ]);
+  });
+
+  it("does not bring back a list that was behind the open message", async () => {
+    harness.view_overrides = {
+      preferences: {
+        conversation_grouping: true,
+        custom_categories: [],
+        email_view_mode: "fullpage",
+      },
+    };
+    harness.split_email_id = "in0";
+    await render("inbox", loaded("in", 3));
+
+    harness.split_email_id = null;
+    await render("sent", loading_state());
+    expect(state().held_rows).toBeNull();
+
+    await render("sent", loaded("se", 2));
+    expect(state().filtered_emails.map((row) => row.id)).toEqual([
+      "se0",
+      "se1",
+    ]);
+
+    await render("archive", loading_state());
+    expect(held_ids()).toEqual(["se0", "se1"]);
   });
 
   it("ends rapid switching on the last view only", async () => {
@@ -348,7 +377,9 @@ describe("use_email_inbox_state keeps the previous list while a view loads", () 
 
   it("goes back to the view whose rows are on screen", async () => {
     harness.view_overrides = {
-      folders_state: { folders: [{ folder_token: "abc", is_password_protected: false }] },
+      folders_state: {
+        folders: [{ folder_token: "abc", is_password_protected: false }],
+      },
     };
     await render("folder-abc", loaded("fo", 2));
     await render("sent", loading_state());
@@ -366,7 +397,9 @@ describe("use_email_inbox_state keeps the previous list while a view loads", () 
     expect(state().held_rows).toBeNull();
     expect(state().return_to_held_list).toBeNull();
     harness.view_overrides = {
-      folders_state: { folders: [{ folder_token: "abc", is_password_protected: true }] },
+      folders_state: {
+        folders: [{ folder_token: "abc", is_password_protected: true }],
+      },
     };
     await render("sent", loading_state());
     expect(state().held_rows).toBeNull();

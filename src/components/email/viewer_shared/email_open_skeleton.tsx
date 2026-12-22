@@ -18,18 +18,63 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { PageLoadingNotice } from "@/components/common/page_loading_notice";
+import { Skeleton } from "@/components/ui/skeleton";
+import { use_delayed_flag } from "@/hooks/use_delayed_flag";
+import { cn } from "@/lib/utils";
+
+const REVEAL_DELAY_MS = 80;
 
 export type EmailOpenSkeletonVariant = "full" | "split" | "popup" | "detail";
 
 interface EmailOpenSkeletonProps {
   variant?: EmailOpenSkeletonVariant;
+  is_message_shown?: boolean;
 }
 
-export function EmailOpenSkeleton({ variant }: EmailOpenSkeletonProps) {
+export function EmailOpenSkeleton({
+  variant,
+  is_message_shown = false,
+}: EmailOpenSkeletonProps) {
+  const is_revealed = use_delayed_flag(!is_message_shown, REVEAL_DELAY_MS, 0);
+
   return (
-    <div className={variant === "popup" ? "mx-auto w-full max-w-4xl" : "w-full"}>
-      <PageLoadingNotice delay={400} />
+    <div
+      className={variant === "popup" ? "mx-auto w-full max-w-4xl" : "w-full"}
+    >
+      <div
+        aria-busy="true"
+        className={
+          is_message_shown
+            ? "pointer-events-none"
+            : "pointer-events-none absolute inset-0 z-10 bg-surf-primary"
+        }
+      >
+        {is_revealed && (
+          <div
+            aria-hidden="true"
+            className={cn(
+              "px-4 py-4 sm:px-5 sm:py-5",
+              variant === "popup" && "mx-auto w-full max-w-4xl",
+            )}
+            data-testid="email_open_skeleton"
+          >
+            <Skeleton className="h-7 w-3/5" />
+            <div className="mt-6 flex items-center gap-3">
+              <Skeleton className="size-10 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-40 max-w-full" />
+                <Skeleton className="h-3 w-56 max-w-full" />
+              </div>
+            </div>
+            <div className="mt-8 space-y-3">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-11/12" />
+              <Skeleton className="h-4 w-4/5" />
+              <Skeleton className="h-4 w-2/3" />
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

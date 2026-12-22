@@ -185,6 +185,7 @@ export interface InboxEmail {
   send_error?: string;
   size_bytes?: number;
   payload_unavailable?: boolean;
+  is_decrypt_pending?: boolean;
   phishing_level?: "safe" | "suspicious" | "dangerous";
   list_unsubscribe?: string;
   list_unsubscribe_post?: string;

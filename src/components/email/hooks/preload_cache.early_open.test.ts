@@ -90,6 +90,7 @@ import {
   get_preload_cache,
   preload_email_detail,
 } from "./preload_cache";
+import { await_opened_preload } from "./preload_opened";
 
 const TARGET_HTML =
   '<div style="background:#fff"><p>Weekly <b>digest</b> for you.</p></div>';
@@ -207,5 +208,38 @@ describe("opening a conversation that is still preloading", () => {
     await task;
 
     expect(get_preload_cache().has("msg_target")).toBe(false);
+  });
+
+  it("hands over the opened message while the thread is still loading", async () => {
+    const thread = deferred<unknown>();
+
+    mocks.fetch_and_decrypt_thread_messages.mockReturnValue(thread.promise);
+    const task = preload_email_detail("msg_target", undefined, false, true);
+    const opened = await await_opened_preload("msg_target", true);
+
+    expect(opened?.thread_messages.map((m) => m.id)).toEqual(["msg_target"]);
+    expect(get_preload_cache().has("msg_target")).toBe(false);
+
+    thread.resolve({
+      messages: [
+        thread_message("msg_earlier", EARLIER_HTML, "2026-01-01T10:00:00Z"),
+        thread_message("msg_target", TARGET_HTML, "2026-01-02T10:00:00Z"),
+      ],
+    });
+    await task;
+
+    expect(
+      get_preload_cache()
+        .get("msg_target")
+        ?.thread_messages.map((m) => m.id),
+    ).toEqual(["msg_earlier", "msg_target"]);
+    expect(await await_opened_preload("msg_target", true)).toBeNull();
+  });
+
+  it("never hands over a message for another grouping setting", async () => {
+    const task = preload_email_detail("msg_target", undefined, false, true);
+
+    expect(await await_opened_preload("msg_target", false)).toBeNull();
+    await task;
   });
 });

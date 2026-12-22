@@ -50,3 +50,4 @@ export {
   grow_list_total,
 } from "./views";
 export type { MailView } from "./views";
+export { row_text_state } from "./row_store";
