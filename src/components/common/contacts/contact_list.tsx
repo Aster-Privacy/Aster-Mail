@@ -746,7 +746,7 @@ export function ContactList({
             <Tooltip tip={t("common.delete")}>
               <button
                 aria-label={t("common.delete")}
-                className="contact_list_icon_button"
+                className="trash_btn contact_list_icon_button"
                 data-tone="danger"
                 type="button"
                 onClick={on_delete_selected}

@@ -111,7 +111,9 @@ vi.mock("@/components/email/email_list_header", () => ({
   },
 }));
 vi.mock("@/components/email/inbox/category_tabs", () => ({
-  CategoryTabs: () => null,
+  CategoryTabs: ({ active_category }: { active_category: string }) => (
+    <div data-active={active_category} data-testid="category-tabs" />
+  ),
 }));
 vi.mock("@/components/email/inbox/mail_filter_chips", () => ({
   MailFilterChips: () => null,
@@ -200,7 +202,11 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
         tags_state: { tags: [] },
         current_page: 0,
         page_size: 100,
-        categories: { enabled: hoisted.categories, restored: true },
+        categories: {
+          enabled: hoisted.categories,
+          restored: true,
+          active_category: "social",
+        },
         is_drafts_view: false,
         is_scheduled_view: false,
         is_archive_view: false,
@@ -239,7 +245,9 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
         handle_category_drop: noop,
         empty_state_visible: hoisted.empty && !hoisted.skeleton,
         list_pending: hoisted.skeleton,
-        held_scope: hoisted.held ? { view: "sent", row_count: 1 } : null,
+        held_scope: hoisted.held
+          ? { view: "sent", row_count: 1, category: "primary" }
+          : null,
         held_rows: hoisted.held
           ? {
               view: "sent",
@@ -350,6 +358,20 @@ describe("EmailInbox while a view loads", () => {
     expect(host.querySelector('[data-testid="loading-state"]')).toBeNull();
     expect(host.querySelector('[data-testid="empty-state"]')).toBeNull();
     expect(list_panel().getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("highlights the chosen category tab while the previous rows stay", () => {
+    hoisted.skeleton = true;
+    hoisted.empty = true;
+    hoisted.held = true;
+    hoisted.categories = true;
+    render_inbox();
+
+    expect(
+      host
+        .querySelector('[data-testid="category-tabs"]')!
+        .getAttribute("data-active"),
+    ).toBe("social");
   });
 
   it("makes held rows inert so they cannot be activated", () => {

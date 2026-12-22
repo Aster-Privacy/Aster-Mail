@@ -8551,3 +8551,37 @@ html[data-input-modality="keyboard"]
   z-index: 1;
   white-space: nowrap;
 }
+
+.aster_input::placeholder,
+.dark .aster_input::placeholder {
+  color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+  opacity: 1;
+}
+
+:where(.trash_btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trash_btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px;
+  padding: 0 !important;
+  flex-shrink: 0;
+}
+
+.trash_btn svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.account_menu_row.group {
+  gap: 16px;
+}
+
+.account_menu_row.group > span:first-child,
+.account_menu_row.group > span:first-child .plan_ring {
+  margin: 0;
+}

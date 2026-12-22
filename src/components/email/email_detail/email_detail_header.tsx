@@ -163,7 +163,7 @@ export function EmailDetailHeader({
           }
         >
           <Button
-            className="h-8 w-8"
+            className="trash_btn h-8 w-8"
             disabled={is_trash_loading}
             size="icon"
             variant="ghost"

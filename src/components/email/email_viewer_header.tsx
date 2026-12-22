@@ -177,6 +177,7 @@ export function EmailViewerHeader({
                   ? t("mail.delete_permanently")
                   : t("mail.move_to_trash")
             }
+            className="trash_btn"
             disabled={is_trash_loading}
             size="icon"
             variant="ghost"

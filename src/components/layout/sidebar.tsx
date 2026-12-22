@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { use_held_view } from "@/components/email/inbox/held_view_context";
 import { is_tablet_layout } from "@/lib/tablet_layout";
 import type { EditDraftData } from "@/components/compose/compose_manager";
 import type { SettingsSection } from "@/components/settings/settings_content";
@@ -332,10 +331,9 @@ const sidebar_base = ({
   const [selected_item, set_selected_item] = useState(
     get_initial_selected_item(),
   );
-  const held_view = use_held_view();
   const effective_selected = is_search_active
     ? null
-    : (held_view ?? get_initial_selected_item());
+    : get_initial_selected_item();
   const [indicator_style, set_indicator_style] = useState({});
   const [is_share_open, set_is_share_open] = useState(false);
   const [is_create_folder_open, set_is_create_folder_open] = useState(false);

@@ -404,7 +404,7 @@ export function ContactCustomFields({
                   </span>
                   <div className="flex-1" />
                   <Button
-                    className="p-1 h-auto opacity-0 group-hover:opacity-100 transition-opacity text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
+                    className="trash_btn p-1 h-auto opacity-0 group-hover:opacity-100 transition-opacity text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
                     disabled={disabled || is_deleting}
                     size="md"
                     variant="ghost"

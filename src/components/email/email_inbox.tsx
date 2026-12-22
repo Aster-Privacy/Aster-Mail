@@ -628,7 +628,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
 
       {shown_category && !show_full_email_viewer && (
         <CategoryTabs
-          active_category={shown_category}
+          active_category={categories.active_category}
           counts={categories.counts}
           counts_pending={!!held_scope || categories.counts_pending}
           on_category_drop={handle_category_drop}

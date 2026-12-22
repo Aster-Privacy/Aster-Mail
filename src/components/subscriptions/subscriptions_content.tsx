@@ -694,7 +694,7 @@ function SubscriptionRow({
       )}
       <button
         aria-label={t("common.delete")}
-        className="flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 transition-colors hover:bg-[var(--aster-hover)] text-txt-muted"
+        className="trash_btn flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 transition-colors hover:bg-[var(--aster-hover)] text-txt-muted"
         title={t("common.delete")}
         type="button"
         onClick={(e) => on_request_delete(e, sub.sender_email)}

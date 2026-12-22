@@ -147,7 +147,7 @@ export function ContactGroupsPane({
             <Tooltip position="top" tip={t("common.delete_group")}>
               <button
                 aria-label={t("common.delete_group")}
-                className="quick_contacts_action flex h-7 w-7 items-center justify-center rounded-full"
+                className="trash_btn quick_contacts_action flex h-7 w-7 items-center justify-center rounded-full"
                 type="button"
                 onClick={() => on_delete(group)}
               >

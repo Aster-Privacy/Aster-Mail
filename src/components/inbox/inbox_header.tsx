@@ -498,7 +498,7 @@ export function InboxHeader({
                     {view_title}
                   </span>
                   {!!display_count && display_count > 0 && (
-                    <span className="text-[18px] leading-tight font-bold text-[var(--accent-color)] tabular-nums flex-shrink-0">
+                    <span className="text-base leading-tight font-semibold text-[var(--accent-color)] tabular-nums flex-shrink-0">
                       {display_count.toLocaleString(app_locale())}
                     </span>
                   )}
