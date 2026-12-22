@@ -678,7 +678,7 @@ export function StorageSection() {
               <span className="text-[32px] font-semibold leading-9 text-txt-primary">
                 {format_bytes(total_used)}
               </span>
-              {used_parts[1].replace("{{total}}", format_bytes(total_limit))}
+              {(used_parts[1] ?? "").replace("{{total}}", format_bytes(total_limit))}
             </p>
             <p className="mt-1.5 text-[13px] leading-5 text-txt-secondary">
               {percentage >= 75 && (

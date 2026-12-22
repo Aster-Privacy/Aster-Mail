@@ -44,6 +44,11 @@ import {
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
 
+function without_mask_ids(markup: string | undefined): string | undefined {
+  return markup?.replace(/(not_spam|mark_unread)_[A-Za-z0-9_]+/g, "$1");
+}
+
+
 function render_toolbar(props: Partial<Parameters<typeof MobileToolbar>[0]>) {
   const host = document.createElement("div");
 
@@ -95,7 +100,7 @@ function first_icon(props: Partial<Parameters<typeof MobileToolbar>[0]>) {
       />,
     );
   });
-  const markup = host.querySelector("button svg")?.innerHTML;
+  const markup = without_mask_ids(host.querySelector("button svg")?.innerHTML);
 
   act(() => root.unmount());
 
@@ -107,7 +112,7 @@ function icon_markup(Icon: ComponentType<SVGProps<SVGSVGElement>>) {
   const root = createRoot(host);
 
   act(() => root.render(<Icon />));
-  const markup = host.querySelector("svg")?.innerHTML;
+  const markup = without_mask_ids(host.querySelector("svg")?.innerHTML);
 
   act(() => root.unmount());
 

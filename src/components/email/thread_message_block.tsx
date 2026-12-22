@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 import { useState } from "react";
 import { FolderIcon as MenuFolderIcon } from "@heroicons/react/24/solid";
 import { request_undecryptable_recovery } from "@/services/crypto/undecryptable_recovery";
@@ -104,6 +103,8 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { AttachmentList } from "@/components/email/attachment_list";
 import { InlineReplyComposer } from "@/components/email/inline_reply_composer";
 import { build_reply_recipient_for_message } from "@/components/email/build_reply_recipient";
+import { get_cached_iframe_height } from "@/components/email/sandboxed_email_renderer";
+import { UNMEASURED_PLACEHOLDER_HEIGHT } from "@/components/email/sandboxed_email_renderer/helpers";
 import { ThreadMessageBody } from "@/components/email/thread_message_body";
 import { SpamReasonsBanner } from "@/components/email/banners/spam_reasons_banner";
 import { TranslationBanner } from "@/components/email/banners/translation_banner";
@@ -279,6 +280,9 @@ export function ThreadMessageBlock(
     t("common.me"),
   );
 
+  const pending_body_height = is_sanitize_pending
+    ? get_cached_iframe_height(message.id)
+    : undefined;
   const shows_full_message =
     !message.is_deleted &&
     (is_expanded || is_last_in_thread || is_single_message);
@@ -1099,7 +1103,14 @@ export function ThreadMessageBlock(
             </button>
           </div>
         ) : (is_sanitize_pending && !show_as_text) || is_decrypt_pending ? (
-          <PageLoadingNotice delay={400} />
+          <div
+            aria-hidden="true"
+            style={{
+              height: pending_body_height
+                ? `${pending_body_height}px`
+                : UNMEASURED_PLACEHOLDER_HEIGHT,
+            }}
+          />
         ) : (
           <ThreadMessageBody
             body_background={

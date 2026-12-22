@@ -33,6 +33,11 @@ import {
 } from "./read_state_icons";
 import { NotSpamIcon } from "./spam_action_icons";
 
+function without_mask_ids(markup: string | undefined): string | undefined {
+  return markup?.replace(/(not_spam|mark_unread)_[A-Za-z0-9_]+/g, "$1");
+}
+
+
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
 }
@@ -54,7 +59,7 @@ function render_svg(node: ReactElement): SVGSVGElement | undefined {
 }
 
 function icon_markup(Icon: Icon): string | undefined {
-  return render_svg(<Icon />)?.innerHTML;
+  return without_mask_ids(render_svg(<Icon />)?.innerHTML);
 }
 
 describe("read state icons", () => {
@@ -76,7 +81,7 @@ describe("read state icons", () => {
     expect(read_toggle_icon(true)).toBe(MarkUnreadIcon);
     expect(read_toggle_icon(false)).toBe(MarkReadIcon);
     expect(read_toggle_icon(undefined)).toBe(MarkReadIcon);
-    expect(render_svg(<ReadToggleIcon is_read />)?.innerHTML).toBe(
+    expect(without_mask_ids(render_svg(<ReadToggleIcon is_read />)?.innerHTML)).toBe(
       icon_markup(MarkUnreadIcon),
     );
   });

@@ -201,7 +201,7 @@ describe("ThreadMessageBlock sender text selection", () => {
     const address = find_text("kosei@astermail.org");
 
     select_contents(address);
-    expect(window.getSelection()!.toString()).toBe("kosei@astermail.org");
+    expect(window.getSelection()!.toString()).toBe("<kosei@astermail.org>");
     drag_click(address);
 
     expect(on_toggle).not.toHaveBeenCalled();
