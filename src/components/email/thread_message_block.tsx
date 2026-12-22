@@ -1043,7 +1043,6 @@ export function ThreadMessageBlock(
         on_load_external_content={(types) =>
           on_load_external_content?.(message.id, types)
         }
-        on_trust_image_domain={trust_image_domain}
         on_open_image_settings={() =>
           open_settings_target({
             section: "security",
@@ -1059,6 +1058,7 @@ export function ThreadMessageBlock(
           set_unsub_state("done");
           on_manual_unsubscribed?.();
         }}
+        on_trust_image_domain={trust_image_domain}
         on_unsubscribe={async () => {
           if (!on_unsubscribe) return;
           set_unsub_state("loading");

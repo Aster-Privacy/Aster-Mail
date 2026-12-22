@@ -81,7 +81,8 @@ export function use_image_domain_trust(
     message,
     sender_trust,
     contacts_ready,
-    content_verdict: verdict?.content_key === content_key ? verdict.level : null,
+    content_verdict:
+      verdict?.content_key === content_key ? verdict.level : null,
     image_mode: effective_remote_image_mode(preferences),
     lockdown_active,
     trusted_domains: preferences.trusted_image_domains,

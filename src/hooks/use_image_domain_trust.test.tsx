@@ -45,12 +45,10 @@ vi.mock("@/lib/i18n/context", () => ({
   }),
 }));
 
-const desktop = await import(
-  "@/components/settings/security/trusted_image_domain_rows"
-);
-const mobile = await import(
-  "@/pages/mobile/settings/trusted_image_domain_rows"
-);
+const desktop =
+  await import("@/components/settings/security/trusted_image_domain_rows");
+const mobile =
+  await import("@/pages/mobile/settings/trusted_image_domain_rows");
 const { use_trust_image_domain } = await import("./use_image_domain_trust");
 
 declare global {

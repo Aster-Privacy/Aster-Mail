@@ -175,7 +175,8 @@ describe("decide_image_domain", () => {
     (content_verdict) => {
       expect(
         decide({
-          content_verdict: content_verdict as ImageDomainInput["content_verdict"],
+          content_verdict:
+            content_verdict as ImageDomainInput["content_verdict"],
         }),
       ).toEqual({
         candidate: "shop-example.com",

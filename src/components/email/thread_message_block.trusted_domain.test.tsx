@@ -121,9 +121,7 @@ vi.mock("@/lib/phishing_analyzer", () => ({
 }));
 
 vi.mock("@/services/contact_email_index", async (import_original) => ({
-  ...(await import_original<
-    typeof import("@/services/contact_email_index")
-  >()),
+  ...(await import_original<typeof import("@/services/contact_email_index")>()),
   has_contact_index: () => true,
 }));
 
@@ -174,7 +172,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const NEWSLETTER_HTML = [
   "<html><head>",
   '<link rel="stylesheet" href="https://cdn.news.example/style.css">',
-  "<style>@import url(https://cdn.news.example/fonts.css); .hero{background:url(https://cdn.news.example/bg.png)}</style>",
+  "<style>@import url(https://cdn.news.example/fonts.css); @font-face{font-family:Garden;src:url(https://cdn.news.example/garden.woff2)} .hero{background:url(https://cdn.news.example/bg.png)}</style>",
   "</head><body>",
   '<table width="600"><tr><td class="hero">',
   '<img src="https://cdn.news.example/banner.png" alt="Autumn issue">',
@@ -309,8 +307,13 @@ describe("ThreadMessageBlock trusted image domains", () => {
 
     expect(blocked_types()).not.toContain("image");
     expect(blocked_types()).toContain("tracking_pixel");
-    expect(blocked_types()).toContain("css");
-    expect(probe.bodies.at(-1)?.html).toContain("banner.png");
+    expect(blocked_types()).toContain("font");
+    const html = probe.bodies.at(-1)?.html;
+
+    expect(html).toContain("banner.png");
+    expect(html).not.toContain("garden.woff2");
+    expect(html).not.toContain("style.css");
+    expect(html).not.toContain("fonts.css");
     expect(load_button()).not.toBe(null);
     expect(trust_button()).toBe(null);
   });
@@ -331,12 +334,15 @@ describe("ThreadMessageBlock trusted image domains", () => {
     ["is pending", () => new Promise(() => {})],
     ["fails", () => Promise.reject(new Error("offline"))],
     ["finds a problem", () => Promise.resolve({ level: "suspicious" })],
-  ])("keeps images blocked when the content check %s", async (_name, result) => {
-    verdict.result = result;
-    use_domains(["news.example"]);
-    await render_block();
+  ])(
+    "keeps images blocked when the content check %s",
+    async (_name, result) => {
+      verdict.result = result;
+      use_domains(["news.example"]);
+      await render_block();
 
-    expect(blocked_types()).toContain("image");
-    expect(trust_button()).toBe(null);
-  });
+      expect(blocked_types()).toContain("image");
+      expect(trust_button()).toBe(null);
+    },
+  );
 });

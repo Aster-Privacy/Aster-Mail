@@ -426,12 +426,12 @@ function MobileMailDetail() {
                 expanded_ids.has(msg.id) &&
                 pending_external_content_report(msg.id) && (
                   <MobileExternalContentBanner
+                    image_domain={offered_image_domains.get(msg.id)}
                     on_load={
                       image_grant_allowed
                         ? () => handle_load_external_content(msg.id)
                         : undefined
                     }
-                    image_domain={offered_image_domains.get(msg.id)}
                     on_open_settings={open_image_loading_settings}
                     on_trust_image_domain={trust_image_domain}
                     report={pending_external_content_report(msg.id)!}

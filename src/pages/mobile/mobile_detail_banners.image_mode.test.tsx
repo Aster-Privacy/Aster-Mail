@@ -113,14 +113,14 @@ describe("MobileExternalContentBanner image loading modes", () => {
 
   it("offers the sender's domain beside the per-message action", () => {
     const on_trust_image_domain = vi.fn();
-    const render = (on_load?: () => void) =>
+    const render = (on_load?: () => void, report = REPORT) =>
       act(() => {
         root.render(
           <MobileExternalContentBanner
             image_domain="shop-example.com"
             on_load={on_load}
             on_trust_image_domain={on_trust_image_domain}
-            report={REPORT}
+            report={report}
             t={t}
           />,
         );
@@ -131,6 +131,11 @@ describe("MobileExternalContentBanner image loading modes", () => {
       );
 
     render();
+    expect(trust_button()).toBe(null);
+    render(vi.fn(), {
+      ...REPORT,
+      blocked_items: REPORT.blocked_items.slice(1),
+    });
     expect(trust_button()).toBe(null);
     render(vi.fn());
     act(() => trust_button()!.click());

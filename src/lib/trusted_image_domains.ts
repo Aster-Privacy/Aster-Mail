@@ -94,7 +94,9 @@ export function reconcile_trusted_image_domains(
   const now = new Set(sanitize_trusted_image_domains(current));
 
   return sanitize_trusted_image_domains([
-    ...server_domains.filter((domain) => now.has(domain) || !before.has(domain)),
+    ...server_domains.filter(
+      (domain) => now.has(domain) || !before.has(domain),
+    ),
     ...[...now].filter((domain) => !before.has(domain)),
   ]);
 }

@@ -223,11 +223,12 @@ export function MobileExternalContentBanner({
 
   if (dismissed || report.blocked_count === 0) return null;
   const parts: string[] = [];
+  const image_count = report.blocked_items.filter(
+    (i) => i.type === "image",
+  ).length;
 
-  if (report.has_remote_images) {
-    const count = report.blocked_items.filter((i) => i.type === "image").length;
-
-    if (count > 0) parts.push(t("common.images_count", { count }));
+  if (image_count > 0) {
+    parts.push(t("common.images_count", { count: image_count }));
   }
   if (report.has_remote_fonts) parts.push(t("common.fonts"));
   if (report.has_remote_css) parts.push(t("common.stylesheets"));
@@ -303,7 +304,7 @@ export function MobileExternalContentBanner({
           </button>
         </div>
       </div>
-      {image_domain && on_load && report.has_remote_images && (
+      {image_domain && on_load && image_count > 0 && (
         <button
           className="ms-7 mt-1 max-w-full break-words rounded-[var(--aster-radius-control)] px-1 py-1 text-start text-[12px] font-medium text-[var(--accent-color,#4f6ef7)] active:bg-[var(--bg-tertiary)]"
           data-testid="trust-image-domain"
