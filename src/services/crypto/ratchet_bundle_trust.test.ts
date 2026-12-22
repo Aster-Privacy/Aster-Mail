@@ -21,7 +21,7 @@
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 vi.mock(
   "@/services/crypto/own_address_lookup",
@@ -233,6 +233,32 @@ describe("recipient bundle trust", () => {
   beforeEach(reset);
 
   it("never records a post-quantum key the signature does not cover as signed", async () => {
+    const sender_vault = await make_vault();
+
+    h.bundle = pq_bundle_for(await make_vault());
+    h.bundle_verification = {
+      verdict: "verified",
+      format: "v1",
+      strict: false,
+    };
+
+    const data = await send(sender_vault);
+
+    expect(data?.pq_ciphertext).toBeDefined();
+    expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
+      pq_signed_seen: false,
+    });
+    expect(
+      await recipient_post_quantum_status(SENDER, RECIPIENT, "recipient"),
+    ).toBe("unverified");
+  });
+
+  it("does not send to a post-quantum key the signature does not cover when signed keys are required", async () => {
+    vi.stubEnv("VITE_REQUIRE_SIGNED_RATCHET_KEYS", "1");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
     const sender_vault = await make_vault();
 
     h.bundle = pq_bundle_for(await make_vault());

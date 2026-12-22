@@ -130,7 +130,7 @@ import type { RatchetEnvelope, RatchetRecipientData } from "./ratchet_types";
 import { adopt_refreshed_vault, fetch_refreshed_vault } from "./vault_refresh";
 import { recover_ratchet_keys_from_history } from "./vault_key_recovery";
 import { is_authenticated_ratchet_enforced } from "./crypto_enforcement_policy";
-import { decode_key_commitment } from "./ratchet_key_commitment";
+import { check_required_commitment } from "./ratchet_key_commitment";
 import { is_transient_decrypt_error } from "./decrypt_readiness";
 import {
   standing_confirms,
@@ -670,12 +670,7 @@ async function attempt_ratchet_decrypt(
       decrypt_error = new SkipLimitError();
     } else if (data) {
       try {
-        if (
-          (data.x3dh_v ?? 0) >= X3DH_VERSION_ACCOUNT_BOUND ||
-          (data.header?.v ?? 1) >= 3
-        ) {
-          decode_key_commitment(data.kc);
-        }
+        check_required_commitment(data);
         decrypted = await decrypt_ratchet_for_recipient(
           our_email,
           account_email,

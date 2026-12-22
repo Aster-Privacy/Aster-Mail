@@ -227,14 +227,37 @@ describe("committed ratchet messages", () => {
     expect(await bob.decrypt(first)).toBe("first");
   });
 
-  it("rejects uncommitted messages on a committed session by default", async () => {
+  it("opens uncommitted messages on a committed session by default", async () => {
     send_commitments();
     const { alice, bob } = await make_pair();
 
     await bob.decrypt(await alice.encrypt("one"));
     const uncommitted = { ...(await alice.encrypt("two")), kc: undefined };
 
-    await expect(bob.decrypt(uncommitted)).rejects.toThrow(/uncommitted/);
+    expect(await bob.decrypt(uncommitted)).toBe("two");
+  });
+
+  it("opens a bound conversation whose sender never commits", async () => {
+    const { alice, bob } = await make_pair(new Uint8Array(32).fill(1));
+
+    for (const text of ["first", "second", "third"]) {
+      const message = await alice.encrypt(text);
+
+      expect(message.header.v).toBe(3);
+      expect(await bob.decrypt({ ...message, kc: undefined })).toBe(text);
+    }
+  });
+
+  it("still refuses a wrong commitment when commitments are optional", async () => {
+    send_commitments();
+    const { alice, bob } = await make_pair(new Uint8Array(32).fill(1));
+    const message = await alice.encrypt("first");
+    const altered = { ...message, kc: flipped_commitment(message.kc!) };
+
+    await expect(bob.decrypt(altered)).rejects.toBeInstanceOf(
+      KeyCommitmentMismatchError,
+    );
+    expect(await bob.decrypt(message)).toBe("first");
   });
 
   it("refuses uncommitted messages on a committed session when required", async () => {

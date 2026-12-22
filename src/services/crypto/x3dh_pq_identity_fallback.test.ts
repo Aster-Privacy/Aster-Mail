@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 
 const pq_secret_table = new Map<number, Uint8Array>();
@@ -176,7 +176,7 @@ describe("X3DH post-quantum fallback chain", () => {
     expect(load_pq_secret_spy).not.toHaveBeenCalled();
   });
 
-  it("excludes the unsigned one-time prekey when the signature does not cover the PQ identity key", async () => {
+  it("keeps the one-time prekey when the signature does not cover the PQ identity key", async () => {
     const parties = await build_parties();
     const onetime = ml_kem768.keygen();
 
@@ -185,7 +185,29 @@ describe("X3DH post-quantum fallback chain", () => {
       public_key: array_to_base64(onetime.publicKey),
     };
 
-    expect(restrict_bundle_to_signed_pq_key(parties.bundle, false).pq_prekey).toBeUndefined();
+    expect(restrict_bundle_to_signed_pq_key(parties.bundle, false)).toBe(
+      parties.bundle,
+    );
+    expect(bundle_is_downgraded(parties.bundle)).toBe(false);
+  });
+
+  it("excludes the unsigned one-time prekey when the signature does not cover the PQ identity key and signed keys are required", async () => {
+    vi.stubEnv("VITE_REQUIRE_SIGNED_RATCHET_KEYS", "1");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    const parties = await build_parties();
+    const onetime = ml_kem768.keygen();
+
+    parties.bundle.pq_prekey = {
+      key_id: 77,
+      public_key: array_to_base64(onetime.publicKey),
+    };
+
+    expect(
+      restrict_bundle_to_signed_pq_key(parties.bundle, false).pq_prekey,
+    ).toBeUndefined();
     expect(bundle_is_downgraded(parties.bundle)).toBe(false);
   });
 

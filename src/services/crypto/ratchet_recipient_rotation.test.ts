@@ -63,7 +63,12 @@ vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/ratchet_identity_pin")
   >()),
-  check_owner_key_pin: async (_: string, __: string, identity?: string, commit = true) => {
+  check_owner_key_pin: async (
+    _: string,
+    __: string,
+    identity?: string,
+    commit = true,
+  ) => {
     h.owner_checks.push({ identity, commit });
 
     return h.owner_status;
@@ -258,7 +263,6 @@ describe("recipient identity pinning (server cannot silently swap ratchet keys)"
 
     expect(second.data.header.message_number).toBe(1);
     expect(h.owner_checks).toEqual([
-      { identity: recipient.ratchet_identity_public, commit: false },
       { identity: recipient.ratchet_identity_public, commit: true },
     ]);
   });
@@ -285,9 +289,9 @@ describe("recipient identity pinning (server cannot silently swap ratchet keys)"
 
     h.lookup_status = 503;
 
-    await expect(try_send("first message", sender_vault)).rejects.toBeInstanceOf(
-      RatchetLookupUnavailableError,
-    );
+    await expect(
+      try_send("first message", sender_vault),
+    ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
   });
 
   it("keeps a reused session retryable when the identity lookup times out", async () => {

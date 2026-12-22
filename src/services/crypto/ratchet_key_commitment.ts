@@ -20,12 +20,15 @@
 //
 import { array_to_base64, canonical_base64_to_array } from "./base64";
 import { constant_time_equals } from "./auth_salt_guard";
+import { is_ratchet_key_commitment_required } from "./crypto_enforcement_policy";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 
 export const KEY_COMMITMENT_LABEL = "aster-ratchet-key-commit-v1";
 export const KEY_COMMITMENT_LEN = 32;
 const ENCODED_COMMITMENT_MAX_LEN = 48;
+const COMMITTED_HANDSHAKE_VERSION = 5;
+const COMMITTED_HEADER_VERSION = 3;
 
 export class KeyCommitmentMismatchError extends Error {
   constructor() {
@@ -91,4 +94,20 @@ export async function assert_key_commitment(
   if (!constant_time_equals(expected, claimed)) {
     throw new KeyCommitmentMismatchError();
   }
+}
+
+export function check_required_commitment(data: {
+  x3dh_v?: number;
+  header?: { v?: number };
+  kc?: string;
+}): void {
+  if (!is_ratchet_key_commitment_required()) return;
+  if (
+    (data.x3dh_v ?? 0) < COMMITTED_HANDSHAKE_VERSION &&
+    (data.header?.v ?? 1) < COMMITTED_HEADER_VERSION
+  ) {
+    return;
+  }
+
+  decode_key_commitment(data.kc);
 }
