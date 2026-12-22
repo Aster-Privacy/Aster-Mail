@@ -219,15 +219,15 @@ export function AccountProtectionScore({
                 set_confirm_dismiss(true);
               }}
             >
-              Don't show again
+              {t("settings.account_security_dont_show_again")}
             </button>
           </div>
         </ModalBody>
       </Modal>
       <ConfirmationModal
         is_open={confirm_dismiss}
-        title="Hide security score?"
-        message="The security score will be hidden from your Security settings."
+        title={t("settings.account_security_hide_title")}
+        message={t("settings.account_security_hide_message")}
         confirm_text={t("common.dismiss")}
         on_cancel={() => set_confirm_dismiss(false)}
         on_confirm={() => {

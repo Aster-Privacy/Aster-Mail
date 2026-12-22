@@ -18,9 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { SVGProps } from "react";
+
+import { useId } from "react";
 import {
   ExclamationTriangleIcon,
-  ShieldCheckIcon,
   ShieldExclamationIcon,
 } from "@heroicons/react/24/solid";
 
@@ -28,4 +30,34 @@ export const ReportSpamIcon = ExclamationTriangleIcon;
 
 export const ReportPhishingIcon = ShieldExclamationIcon;
 
-export const NotSpamIcon = ShieldCheckIcon;
+export function NotSpamIcon(props: SVGProps<SVGSVGElement>) {
+  const mask_id = `not_spam_${useId().replace(/:/g, "")}`;
+
+  return (
+    <svg
+      aria-hidden="true"
+      data-slot="icon"
+      fill="currentColor"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <mask id={mask_id}>
+        <rect fill="white" height="24" width="24" />
+        <circle cx="18.5" cy="18.75" fill="black" r="5.75" />
+      </mask>
+      <g mask={`url(#${mask_id})`}>
+        <path d="M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0L1.5 8.67Z" />
+        <path d="M22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0L22.5 6.908Z" />
+      </g>
+      <path
+        d="M14.75 18.5l2.5 2.5 4.75-4.75"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+      />
+    </svg>
+  );
+}

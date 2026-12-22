@@ -51,7 +51,7 @@ const MENU_MAX_WIDTH =
 
 const ContextMenuOpenContext = createContext<boolean | null>(null);
 
-const NATIVE_MENU_GRACE_MS = 450;
+export const NATIVE_MENU_GRACE_MS = 450;
 
 function is_editable_target(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -116,9 +116,14 @@ export const ContextMenuContent = forwardRef<
   React.ComponentPropsWithoutRef<typeof RadixContextMenuContent>
 >(({ className, ...props }, ref) => {
   const open = useContext(ContextMenuOpenContext);
+  const [settled, set_settled] = useState(false);
   const [placed, set_placed] = useState(false);
 
   use_suppress_native_menu(open);
+
+  useEffect(() => {
+    set_settled(open === true);
+  }, [open]);
 
   useLayoutEffect(() => {
     if (open !== true) set_placed(false);
@@ -132,6 +137,8 @@ export const ContextMenuContent = forwardRef<
       frame.current = requestAnimationFrame(() => set_placed(true));
     });
   }, []);
+
+  if (open === true && !settled) return null;
 
   const placement_gate = { onPlaced: handle_placed } as Record<string, unknown>;
 

@@ -261,13 +261,11 @@ export const MAX_FRAME_RESTORES = 3;
 
 export const SETTLE_REMEASURE_DELAYS_MS = [250, 700, 1400];
 
-export const SKELETON_DELAY_MS = 180;
+export const LOADING_NOTICE_DELAY_MS = 400;
 
 export const UNMEASURED_PLACEHOLDER_HEIGHT = "96px";
 
 export const MAX_FRAME_HEIGHT_PX = 8_000_000;
-
-export const SKELETON_DELAY_MEASURED_MS = 90;
 
 export function needs_settle_remeasure(body: HTMLElement): boolean {
   return (

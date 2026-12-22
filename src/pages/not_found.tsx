@@ -21,6 +21,7 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@aster/ui";
 
+import { ScrollablePage } from "@/components/common/scrollable_page";
 import mail_icon from "@/assets/app_icons/mail.png?inline";
 import { use_i18n } from "@/lib/i18n/context";
 
@@ -29,7 +30,11 @@ export default function NotFoundPage() {
   const { t } = use_i18n();
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-surf-secondary px-6 text-center">
+    <ScrollablePage
+      as="main"
+      class_name="bg-surf-secondary"
+      inner_class_name="flex-col px-6 py-6 text-center"
+    >
       <img
         alt={t("common.app_name")}
         className="mb-5 h-14 w-14"
@@ -47,6 +52,6 @@ export default function NotFoundPage() {
       >
         {t("common.go_to_inbox")}
       </Button>
-    </main>
+    </ScrollablePage>
   );
 }

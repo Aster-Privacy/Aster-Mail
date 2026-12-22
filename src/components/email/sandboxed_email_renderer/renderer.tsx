@@ -44,6 +44,7 @@ import {
   CONTENT_READY_FALLBACK_MS,
   MAX_FRAME_RESTORES,
   SETTLE_REMEASURE_DELAYS_MS,
+  LOADING_NOTICE_DELAY_MS,
   UNMEASURED_PLACEHOLDER_HEIGHT,
   MAX_FRAME_HEIGHT_PX,
   dispatch_iframe_ready,
@@ -1033,7 +1034,7 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
           overflow: "hidden",
         }}
       >
-        {is_settling && <PageLoadingNotice delay={400} />}
+        {is_settling && <PageLoadingNotice delay={LOADING_NOTICE_DELAY_MS} />}
         <iframe
           key={frame_revision}
           ref={(el) => {

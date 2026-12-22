@@ -129,6 +129,10 @@ let cached_price_list: {
   is_sample: boolean;
 } | null = null;
 
+export function clear_domain_price_cache(): void {
+  cached_price_list = null;
+}
+
 export function DomainPricingPanel({
   on_pick,
 }: {
@@ -152,6 +156,17 @@ export function DomainPricingPanel({
     get_domain_price_list()
       .then(async (response) => {
         if (!active) return;
+        const errored =
+          response.status !== 404 &&
+          (Boolean(response.error) ||
+            (response.status ?? 0) >= 400 ||
+            !response.data);
+
+        if (errored) {
+          if (!cached_price_list) set_failed(true);
+
+          return;
+        }
         const missing =
           response.status === 404 ||
           !Array.isArray(response.data?.prices) ||

@@ -746,7 +746,7 @@ function EmailContextMenuContentInner({
             disabled={loading_action === "spam"}
             onClick={() => handle_action("spam", on_spam)}
           >
-            <ReportSpamIcon className="me-2 h-4 w-4 " />
+            <ReportSpamIcon className="me-2 h-4 w-4" />
             {t("mail.report_spam")}
           </ContextMenuItem>
         )}
@@ -761,7 +761,7 @@ function EmailContextMenuContentInner({
             disabled={loading_action === "report_phishing"}
             onClick={() => handle_action("report_phishing", on_report_phishing)}
           >
-            <ReportPhishingIcon className="me-2 h-4 w-4 " />
+            <ReportPhishingIcon className="me-2 h-4 w-4" />
             {t("common.report_phishing")}
           </ContextMenuItem>
         )}

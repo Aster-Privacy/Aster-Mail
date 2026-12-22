@@ -67,6 +67,7 @@ import {
   UserGroupIcon,
   UsersIcon,
 } from "@/components/icons/theme_icons";
+import { AliasAtIcon } from "@/components/icons/alias_icons";
 import {
   AcademicCapIcon as AcademicCapSolidIcon,
   AdjustmentsHorizontalIcon as AdjustmentsHorizontalSolidIcon,
@@ -74,6 +75,7 @@ import {
   ArrowDownTrayIcon as ArrowDownTraySolidIcon,
   ArrowUpTrayIcon as ArrowUpTraySolidIcon,
   ArrowsRightLeftIcon as ArrowsRightLeftSolidIcon,
+  AtSymbolIcon as AtSymbolSolidIcon,
   BellAlertIcon as BellAlertSolidIcon,
   BellIcon as BellSolidIcon,
   BellSnoozeIcon as BellSnoozeSolidIcon,
@@ -122,6 +124,7 @@ const SOLID_BY_OUTLINE = new Map<ElementType, ElementType>([
   [ArrowDownTrayIcon, ArrowDownTraySolidIcon],
   [ArrowUpTrayIcon, ArrowUpTraySolidIcon],
   [ArrowsRightLeftIcon, ArrowsRightLeftSolidIcon],
+  [AliasAtIcon, AtSymbolSolidIcon],
   [BellAlertIcon, BellAlertSolidIcon],
   [BellIcon, BellSolidIcon],
   [BellSnoozeIcon, BellSnoozeSolidIcon],

@@ -175,13 +175,17 @@ export function HeaderPagination({
             on_jump={jump_to_page}
           />
         ) : is_message_mode ? (
-          <span className="tabular-nums text-[13px] font-medium whitespace-nowrap min-w-[3ch] px-1 text-center @max-[420px]/listbar:hidden!">
+          <span
+            data-page-count=""
+            className="tabular-nums text-[13px] font-medium whitespace-nowrap min-w-[3ch] px-1 text-center @max-[420px]/listbar:hidden!"
+          >
             {message_label}
           </span>
         ) : (
           <Tooltip tip={page_label}>
             <span
               aria-label={range_label}
+              data-page-count=""
               className="tabular-nums text-[13px] font-medium whitespace-nowrap px-1 text-center @max-[420px]/listbar:hidden!"
             >
               {range_content}
@@ -251,7 +255,10 @@ function EmptyPagination() {
       <DisabledPageButton label={t("common.previous")}>
         <ChevronLeftIcon className="h-4 w-4 rtl:-scale-x-100" />
       </DisabledPageButton>
-      <span className="tabular-nums text-[13px] font-medium whitespace-nowrap px-1 text-center @max-[420px]/listbar:hidden!">
+      <span
+        data-page-count=""
+        className="tabular-nums text-[13px] font-medium whitespace-nowrap px-1 text-center @max-[420px]/listbar:hidden!"
+      >
         {zero} {t("common.of")} {zero}
       </span>
       <DisabledPageButton label={t("common.next")}>

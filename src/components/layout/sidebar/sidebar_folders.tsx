@@ -335,11 +335,12 @@ export const SidebarFolders = memo(function SidebarFolders({
           on_toggle={on_toggle_section ?? (() => {})}
           right_slot={
             <>
-              {handle_sort_a_to_z && (
+              {handle_sort_a_to_z && folders.length > 1 && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button
                       aria-label={t("common.sort_a_to_z")}
+                      data-testid="folders-sort-menu"
                       className="flex size-6 items-center justify-center rounded-md text-icon-muted hover:bg-[var(--bg-hover)]"
                       disabled={sorting_folders}
                       type="button"
@@ -352,6 +353,7 @@ export const SidebarFolders = memo(function SidebarFolders({
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="min-w-32">
                     <DropdownMenuItem
+                      data-testid="folders-sort-a-to-z"
                       disabled={sorting_folders}
                       onClick={async () => {
                         set_sorting_folders(true);
@@ -362,7 +364,7 @@ export const SidebarFolders = memo(function SidebarFolders({
                         }
                       }}
                     >
-                      A to Z
+                      {t("mail.sort_a_to_z")}
                     </DropdownMenuItem>
                     {reorder_folders && (
                       <DropdownMenuItem
@@ -386,7 +388,7 @@ export const SidebarFolders = memo(function SidebarFolders({
                           }
                         }}
                       >
-                        Z to A
+                        {t("mail.sort_z_to_a")}
                       </DropdownMenuItem>
                     )}
                   </DropdownMenuContent>

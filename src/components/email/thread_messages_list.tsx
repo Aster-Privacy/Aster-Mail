@@ -1284,7 +1284,31 @@ export const ThreadMessagesList = forwardRef<
     rows.push({ key: msg.id, node: render_message(msg, idx) });
   });
 
-  if (pending_earlier_count > 0) return <PageLoadingNotice delay={400} />;
+  if (pending_earlier_count > 0) {
+    const is_desc = preferences.conversation_order === "desc";
+    const kinds: ("message" | "group")[] =
+      regular_messages.length > 1
+        ? ["message"]
+        : pending_earlier_count + 1 > visible_tail_count + 2
+        ? is_desc
+          ? ["group", "message", "message"]
+          : ["message", "group", "message"]
+        : Array.from({ length: pending_earlier_count }, () => "message");
+    const placeholders = kinds.map((kind, idx) => ({
+      key: `pending_${idx}`,
+      node: (
+        <div
+          aria-hidden="true"
+          className={kind === "group" ? "h-[42px]" : "h-[68px]"}
+        >
+          {idx === 0 && <PageLoadingNotice delay={400} />}
+        </div>
+      ),
+    }));
+
+    if (is_desc) rows.push(...placeholders);
+    else rows.unshift(...placeholders);
+  }
 
   if (footer) {
     rows.push({ key: "footer", node: footer });

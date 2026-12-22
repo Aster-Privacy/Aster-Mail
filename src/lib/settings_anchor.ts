@@ -170,12 +170,19 @@ export function scroll_to_settings_anchor(id: string, wait_for_mount = false) {
       const highlight = el.matches(".aster_island_row")
         ? el
         : (el.querySelector<HTMLElement>(".aster_island_row") ?? el);
-      highlight
-        .getAnimations()
-        .filter((animation) => animation.id === "settings-target-highlight")
-        .forEach((animation) => animation.cancel());
+      const can_animate =
+        typeof highlight.animate === "function" &&
+        typeof highlight.getAnimations === "function";
+
+      if (can_animate) {
+        highlight
+          .getAnimations()
+          .filter((animation) => animation.id === "settings-target-highlight")
+          .forEach((animation) => animation.cancel());
+      }
       if (
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        can_animate &&
+        !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches &&
         !document.documentElement.classList.contains("reduce-motion")
       ) {
         const animation = highlight.animate(
