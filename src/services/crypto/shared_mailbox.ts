@@ -52,6 +52,8 @@ import {
   install_random_storage_key,
 } from "@/services/crypto/storage_write_key";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
+import { with_legacy_identity_texts } from "@/services/crypto/identity_key_materials";
+import { decrypt_private_key_for_session } from "@/services/crypto/session_secret";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import {
   prepare_vault_write,
@@ -352,6 +354,24 @@ export async function unseal_grant(
   return payload;
 }
 
+async function is_locked_with(
+  armored: string,
+  secret: string,
+): Promise<boolean> {
+  const openpgp = await load_openpgp();
+
+  try {
+    const key = await openpgp.readPrivateKey({ armoredKey: armored });
+
+    if (key.isDecrypted()) return false;
+    await decrypt_private_key_for_session(key, secret);
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function generate_rotated_credential(
   vault_data: EncryptedVault,
   old_login_secret: string,
@@ -374,8 +394,24 @@ export async function generate_rotated_credential(
     hash_v2: password_hash_v2,
   } = await derive_password_hash(login_secret, salt);
 
+  const previous_keys: string[] = [];
+  const replaced_texts = [vault_data.identity_key];
+
+  for (const armored of vault_data.previous_keys ?? []) {
+    if (!(await is_locked_with(armored, old_login_secret))) {
+      previous_keys.push(armored);
+      continue;
+    }
+
+    previous_keys.push(
+      await reprotect_pgp_key(armored, old_login_secret, login_secret),
+    );
+    replaced_texts.push(armored);
+  }
+
   const rotated_vault: EncryptedVault = {
-    ...vault_data,
+    ...with_legacy_identity_texts(vault_data, replaced_texts),
+    ...(vault_data.previous_keys ? { previous_keys } : {}),
     identity_rotation_pending: true,
     identity_key: await reprotect_pgp_key(
       vault_data.identity_key,
