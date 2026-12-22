@@ -1959,6 +1959,8 @@ export const en: Translations = {
     confirm_delete_label: "Are you sure you want to delete the label",
     add_another_email_count: "Add another email ({{current}}/{{max}})",
     n_messages_count: "{{count}} messages",
+    n_messages_count_one: "{{count}} message",
+    n_messages_count_other: "{{count}} messages",
     unable_to_decrypt: "Couldn't open this message",
     decrypt_session_expired_message:
       "Couldn't open this message on this device. This often happens when your session has ended. Your message and keys on the server are unchanged.",

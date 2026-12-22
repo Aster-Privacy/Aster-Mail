@@ -1894,6 +1894,8 @@ export const hi = {
     confirm_delete_label: "क्या आप वाकई यह लेबल हटाना चाहते हैं",
     add_another_email_count: "एक और ईमेल जोड़ें ({{current}}/{{max}})",
     n_messages_count: "{{count}} संदेश",
+    n_messages_count_one: "{{count}} संदेश",
+    n_messages_count_other: "{{count}} संदेश",
     unable_to_decrypt: "यह संदेश नहीं खोला जा सका",
     decrypt_session_expired_message:
       "इस डिवाइस पर यह संदेश नहीं खोला जा सका। ऐसा अक्सर तब होता है जब आपका सेशन खत्म हो चुका हो। सर्वर पर आपका संदेश और कुंजियां जस की तस हैं।",

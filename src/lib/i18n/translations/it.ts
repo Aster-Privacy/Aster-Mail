@@ -1893,6 +1893,8 @@ export const it = {
     confirm_delete_label: "Sei sicuro di voler eliminare l'etichetta",
     add_another_email_count: "Aggiungi un'altra email ({{current}}/{{max}})",
     n_messages_count: "{{count}} messaggi",
+    n_messages_count_one: "{{count}} messaggio",
+    n_messages_count_other: "{{count}} messaggi",
     unable_to_decrypt: "Impossibile aprire questo messaggio",
     decrypt_session_expired_message:
       "Impossibile aprire questo messaggio su questo dispositivo. Questo accade spesso quando la sessione è terminata. Il suo messaggio e le sue chiavi sul server sono invariati.",

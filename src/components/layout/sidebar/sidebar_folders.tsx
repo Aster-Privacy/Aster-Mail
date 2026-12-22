@@ -41,7 +41,6 @@ import { BarsArrowDownIcon } from "@heroicons/react/16/solid";
 import { FolderIcon, LockClosedIcon } from "@heroicons/react/24/solid";
 import {
   SidebarEmptyText,
-  SidebarFolderRowView,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
   SidebarSectionToggle,
@@ -61,6 +60,7 @@ import {
   read_email_drag,
   run_scope_drop,
 } from "@/components/email/inbox/category_drag";
+import { SidebarFolderRow } from "@/components/layout/sidebar/sidebar_folder_row";
 import { NavSectionSkeleton } from "@/components/common/nav_section_skeleton";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { FolderContextMenu } from "@/components/folders/folder_context_menu";
@@ -85,7 +85,6 @@ import {
   set_expanded_folders,
   subscribe_expanded_folders,
 } from "@/services/expanded_folders_store";
-import { app_locale } from "@/utils/date_format";
 import { new_tab_handlers } from "@/components/layout/sidebar/new_tab_target";
 import { get_rail_section_action } from "@/components/layout/sidebar/rail_section_action";
 
@@ -552,7 +551,7 @@ export const SidebarFolders = memo(function SidebarFolders({
                       : `/folder/${encodeURIComponent(folder.folder_token)}`,
                   )}
                 >
-                  <SidebarFolderRowView
+                  <SidebarFolderRow
                     button_ref={(el: HTMLButtonElement | null) => {
                       folder_refs.current[folder.folder_token] = el;
                     }}
@@ -568,7 +567,6 @@ export const SidebarFolders = memo(function SidebarFolders({
                     is_expanded={is_expanded}
                     is_locked_closed={is_locked_closed}
                     label={folder.name}
-                    locale={app_locale()}
                     muted_label={
                       muted_folder_tokens.has(folder.folder_token)
                         ? t("common.notifications_muted")

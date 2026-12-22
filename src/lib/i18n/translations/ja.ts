@@ -1920,6 +1920,8 @@ export const ja = {
     confirm_delete_label: "このラベルを削除してもよろしいですか",
     add_another_email_count: "別のメールを追加 ({{current}}/{{max}})",
     n_messages_count: "{{count}} 件のメッセージ",
+    n_messages_count_one: "{{count}} 件のメッセージ",
+    n_messages_count_other: "{{count}} 件のメッセージ",
     unable_to_decrypt: "このメッセージを開けませんでした。",
     decrypt_session_expired_message:
       "このデバイスでこのメッセージを開けませんでした。多くの場合、セッションが終了したことが原因です。サーバー上のメッセージと鍵には変更ありません。",

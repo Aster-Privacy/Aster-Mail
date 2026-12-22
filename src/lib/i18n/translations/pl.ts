@@ -1917,6 +1917,10 @@ export const pl = {
     confirm_delete_label: "Czy na pewno chcesz usunąć etykietę",
     add_another_email_count: "Dodaj kolejny e-mail ({{current}}/{{max}})",
     n_messages_count: "{{count}} wiadomości",
+    n_messages_count_one: "{{count}} wiadomość",
+    n_messages_count_few: "{{count}} wiadomości",
+    n_messages_count_many: "{{count}} wiadomości",
+    n_messages_count_other: "{{count}} wiadomości",
     unable_to_decrypt: "Nie udało się otworzyć tej wiadomości",
     decrypt_session_expired_message:
       "Nie udało się otworzyć tej wiadomości na tym urządzeniu. Zwykle dzieje się tak, gdy sesja się zakończyła. Wiadomość i klucze na serwerze pozostają bez zmian.",
