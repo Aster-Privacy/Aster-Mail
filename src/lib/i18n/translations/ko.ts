@@ -1100,6 +1100,8 @@ export const ko = {
       "예약 메일에는 아직 첨부 파일을 포함할 수 없습니다. 지금 보내거나 파일을 제거한 후 예약하세요.",
     scheduled_connected_account:
       "연결된 계정에서는 예약 보내기를 사용할 수 없습니다. 지금 보내거나 Aster 주소를 선택하세요.",
+    connected_account_no_protection:
+      "연결된 계정에서는 암호화되거나 비밀번호로 보호되거나 만료 기한이 있는 이메일을 보낼 수 없습니다. 이 메시지를 보내려면 Aster 주소를 선택하거나 이 옵션을 끄세요.",
     scheduled_no_expiry:
       "예약 메일은 아직 만료를 사용할 수 없습니다. 지금 보내거나 만료를 지우고 예약하세요.",
     scheduled_too_far_ahead:

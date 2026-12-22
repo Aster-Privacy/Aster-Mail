@@ -1054,6 +1054,8 @@ export const nl = {
       "Geplande e-mails kunnen nog geen bijlagen bevatten. Verstuur nu of verwijder de bestanden om te plannen.",
     scheduled_connected_account:
       "Gepland verzenden is niet beschikbaar voor gekoppelde accounts. Verstuur dit bericht nu of kies een Aster-adres.",
+    connected_account_no_protection:
+      "Gekoppelde accounts kunnen geen versleutelde, met een wachtwoord beveiligde of verlopende e-mails verzenden. Als je dit bericht wilt verzenden, kies je een Aster-adres of schakel je deze opties uit.",
     scheduled_no_expiry:
       "Geplande e-mails kunnen nog geen vervaldatum hebben. Verstuur nu of verwijder de vervaldatum om te plannen.",
     scheduled_too_far_ahead:

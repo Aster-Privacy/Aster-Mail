@@ -1082,6 +1082,8 @@ export const es = {
       "Los correos programados aún no pueden incluir archivos adjuntos. Envíalo ahora o quita los archivos para programarlo.",
     scheduled_connected_account:
       "El envío programado no está disponible para las cuentas conectadas. Envía este mensaje ahora o elige una dirección de Aster.",
+    connected_account_no_protection:
+      "Las cuentas conectadas no pueden enviar correos cifrados, protegidos con contraseña o con caducidad. Para enviar este mensaje, elige una dirección de Aster o desactiva estas opciones.",
     scheduled_no_expiry:
       "Los correos programados aún no admiten caducidad. Envíalo ahora o quita la caducidad para programarlo.",
     scheduled_too_far_ahead:

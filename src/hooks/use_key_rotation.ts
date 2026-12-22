@@ -28,7 +28,9 @@ import {
   has_pending_identity_rotation,
   perform_key_rotation,
   verify_vault_password,
+  VAULT_CHANGED_CODE,
   type RotationCheckResult,
+  type RotationResult,
 } from "@/services/key_rotation_service";
 import { get_identity_key_status } from "@/services/api/key_rotation";
 import {
@@ -58,6 +60,7 @@ const pending_rotation_accounts = new Set<string>();
 const STALE_VAULT_ROTATION_CODES = new Set([
   "STALE_KEY_VAULT",
   "IDENTITY_CONTINUITY_REQUIRED",
+  VAULT_CHANGED_CODE,
 ]);
 
 export interface KeyRotationState {
@@ -180,9 +183,13 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
         let rotation_public_key = server_public_key;
         const vault_gate = begin_gated_vault_write(user.id);
 
-        const rotate_from_server_vault = () =>
+        const rotate_from_server_vault = (): Promise<RotationResult> =>
           with_vault_write_lock(async () => {
-            await sync_vault_with_server();
+            const freshness = await sync_vault_with_server();
+
+            if (freshness.status === "unverified") {
+              return { success: false, error: "vault_unavailable" };
+            }
 
             const locked_vault = get_vault_from_memory() ?? current_vault;
             const rotation = await perform_key_rotation(
@@ -192,6 +199,7 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
               user.display_name ?? user.username ?? "User",
               preferences.key_history_limit,
               rotation_public_key,
+              freshness.vault_sha256,
             );
 
             if (rotation.success && rotation.new_vault) {

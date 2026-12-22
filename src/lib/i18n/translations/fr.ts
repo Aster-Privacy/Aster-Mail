@@ -1087,6 +1087,8 @@ export const fr = {
       "Les e-mails programmés ne peuvent pas encore inclure de pièces jointes. Envoyez maintenant, ou retirez les fichiers pour programmer.",
     scheduled_connected_account:
       "L'envoi programmé n'est pas disponible pour les comptes connectés. Envoie ce message maintenant ou choisis une adresse Aster.",
+    connected_account_no_protection:
+      "Les comptes connectés ne peuvent pas envoyer d'e-mails chiffrés, protégés par mot de passe ou avec expiration. Pour envoyer ce message, choisis une adresse Aster ou désactive ces options.",
     scheduled_no_expiry:
       "Les messages programmés ne prennent pas encore en charge l’expiration. Envoyez-le maintenant ou retirez l’expiration pour le programmer.",
     scheduled_too_far_ahead:

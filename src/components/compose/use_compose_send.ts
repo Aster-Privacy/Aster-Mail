@@ -107,8 +107,10 @@ import {
   find_locked_expiry_feature,
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
+import { linked_sender_lacks_protection } from "@/components/compose/linked_sender_gate";
 import {
   collect_pgp_recipients,
+  has_chosen_lock,
   use_recipient_lock_scope,
   type RecipientLockScope,
 } from "@/services/recipient_lock_state";
@@ -354,6 +356,28 @@ export function use_compose_send({
 
     if (selected_sender?.sending_disabled) {
       show_toast(t("errors.alias_sending_disabled"), "error");
+
+      return;
+    }
+
+    if (
+      linked_sender_lacks_protection({
+        sender: selected_sender,
+        require_encryption: preferences.require_encryption,
+        expires_at,
+        expiry_password,
+        locked_by_choice:
+          preferences.show_encryption_indicators &&
+          has_chosen_lock(
+            lock_scope,
+            [...recipients.to, ...recipients.cc, ...recipients.bcc].filter(
+              (r) => !is_internal_recipient(r),
+            ),
+            pgp_override,
+          ),
+      })
+    ) {
+      show_toast(t("common.connected_account_no_protection"), "error");
 
       return;
     }
