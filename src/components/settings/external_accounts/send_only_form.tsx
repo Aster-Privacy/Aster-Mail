@@ -254,6 +254,7 @@ export function SendOnlyForm({
                   disabled={busy}
                   id="send-only-from-address"
                   maxLength={254}
+                  placeholder={t("common.email_placeholder")}
                   size="md"
                   spellCheck={false}
                   type="email"
@@ -272,6 +273,7 @@ export function SendOnlyForm({
                   disabled={busy}
                   id="send-only-from-name"
                   maxLength={128}
+                  placeholder={t("common.display_name_example")}
                   size="md"
                   type="text"
                   value={from_name}
@@ -319,6 +321,7 @@ export function SendOnlyForm({
                   inputMode="numeric"
                   max={65535}
                   min={1}
+                  placeholder="587"
                   size="md"
                   type="number"
                   value={smtp_port === 0 ? "" : smtp_port}
@@ -342,6 +345,7 @@ export function SendOnlyForm({
                   disabled={busy}
                   id="send-only-smtp-username"
                   maxLength={255}
+                  placeholder={t("settings.username_placeholder")}
                   size="md"
                   spellCheck={false}
                   type="text"
@@ -367,6 +371,7 @@ export function SendOnlyForm({
                   is_visible={show_password}
                   on_change={set_smtp_password}
                   on_toggle_visible={() => set_show_password(!show_password)}
+                  placeholder={t("settings.enter_your_password_placeholder")}
                   show_label={t("settings.show_smtp_password")}
                   value={smtp_password}
                 />

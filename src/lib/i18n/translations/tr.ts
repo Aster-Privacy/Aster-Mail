@@ -752,6 +752,13 @@ export const tr = {
     tag_icon_code: "Kod",
     tag_icon_key: "Anahtar",
     tag_icon_link: "Bağlantı",
+    tag_icon_graduation: "Mezuniyet kepi",
+    tag_icon_book: "Kitap",
+    tag_icon_pencil: "Kurşun kalem",
+    tag_icon_calculator: "Hesap makinesi",
+    tag_icon_beaker: "Beher",
+    tag_icon_language: "Dil",
+    pronouns_placeholder: "o/onun",
     tag_icon_package: "Paket",
     tag_icon_home: "Ana sayfa",
     tag_icon_truck: "Kamyon",
@@ -8160,6 +8167,11 @@ export const tr = {
     partner_choose: "Bir seçenek belirleyin",
     partner_higher_rate_hint:
       "Planınızda istediğiniz oranı ve ulaşabileceğiniz kitleyi belirtin.",
+    device_type_desktop: "Masaüstü",
+    device_type_mobile: "Mobil",
+    device_type_web: "Web tarayıcısı",
+    partner_plan_placeholder:
+      "Örneğin, blogunuzda bir inceleme veya bülteninizde bir bağlantı",
     partner_plan_hint:
       "Aster'in yer alacağı sayfaları, listeleri veya videoları ekleyin.",
     partner_apply_note:
@@ -11431,6 +11443,8 @@ export const tr = {
     order_details: "Sipariş ayrıntıları",
     ordered_on: "{{date}} tarihinde sipariş edildi",
     merchant: "Satıcı",
+    merchant_placeholder: "Mağaza veya şirket adı",
+    add_subject_placeholder: "Konu ekleyin",
     order_number_label: "Sipariş numarası",
     show_details: "Ayrıntıları göster",
     hide_details: "Ayrıntıları gizle",

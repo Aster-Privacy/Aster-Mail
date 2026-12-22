@@ -506,6 +506,13 @@ const common_id_additional = {
   tag_icon_code: "Kode",
   tag_icon_key: "Kunci",
   tag_icon_link: "Tautan",
+  tag_icon_graduation: "Topi wisuda",
+  tag_icon_book: "Buku",
+  tag_icon_pencil: "Pensil",
+  tag_icon_calculator: "Kalkulator",
+  tag_icon_beaker: "Gelas kimia",
+  tag_icon_language: "Bahasa",
+  pronouns_placeholder: "dia, ia",
   tag_icon_package: "Paket",
   tag_icon_home: "Beranda",
   tag_icon_truck: "Truk",
@@ -2792,6 +2799,11 @@ const settings_id_additional = {
   partner_choose: "Pilih opsi",
   partner_higher_rate_hint:
     "Dalam rencana Anda, sebutkan tarif yang Anda inginkan dan audiens yang dapat Anda jangkau.",
+  device_type_desktop: "Desktop",
+  device_type_mobile: "Ponsel",
+  device_type_web: "Browser web",
+  partner_plan_placeholder:
+    "Misalnya, ulasan di blog Anda atau tautan di buletin Anda",
   partner_plan_hint:
     "Sertakan halaman, daftar, atau video tempat Aster akan muncul.",
   partner_apply_note:
@@ -10755,6 +10767,8 @@ export const id: Translations = {
     order_details: "Detail pesanan",
     ordered_on: "Dipesan {{date}}",
     merchant: "Pedagang",
+    merchant_placeholder: "Nama toko atau perusahaan",
+    add_subject_placeholder: "Tambahkan subjek",
     order_number_label: "Nomor pesanan",
     show_details: "Tampilkan detail",
     hide_details: "Sembunyikan detail",

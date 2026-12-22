@@ -804,6 +804,13 @@ export const ja = {
     tag_icon_code: "コード",
     tag_icon_key: "鍵",
     tag_icon_link: "リンク",
+    tag_icon_graduation: "卒業帽",
+    tag_icon_book: "本",
+    tag_icon_pencil: "鉛筆",
+    tag_icon_calculator: "電卓",
+    tag_icon_beaker: "ビーカー",
+    tag_icon_language: "言語",
+    pronouns_placeholder: "彼女、彼",
     tag_icon_package: "荷物",
     tag_icon_home: "ホーム",
     tag_icon_truck: "トラック",
@@ -8268,6 +8275,10 @@ export const ja = {
     partner_choose: "選択してください",
     partner_higher_rate_hint:
       "希望する料率と、リーチできる読者層を計画に記載してください。",
+    device_type_desktop: "デスクトップ",
+    device_type_mobile: "モバイル",
+    device_type_web: "ウェブブラウザ",
+    partner_plan_placeholder: "例: ブログでのレビュー、ニュースレター内のリンク",
     partner_plan_hint:
       "Asterを掲載するページ、リスト、動画を記載してください。",
     partner_apply_note:
@@ -11368,6 +11379,8 @@ export const ja = {
     order_details: "注文の詳細",
     ordered_on: "{{date}}に注文",
     merchant: "販売店",
+    merchant_placeholder: "店舗名または会社名",
+    add_subject_placeholder: "件名を追加",
     order_number_label: "注文番号",
     show_details: "詳細を表示",
     hide_details: "詳細を非表示",

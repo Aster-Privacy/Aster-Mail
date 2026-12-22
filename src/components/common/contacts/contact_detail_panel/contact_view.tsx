@@ -41,12 +41,14 @@ import { Tooltip } from "@aster/ui";
 
 import {
   ADDRESS_TYPE_OPTIONS,
+  DATE_TYPE_OPTIONS,
   EMAIL_TYPE_OPTIONS,
+  IM_TYPE_OPTIONS,
   PHONE_TYPE_OPTIONS,
   SOCIAL_TYPE_OPTIONS,
+  WEBSITE_TYPE_OPTIONS,
   entry_type_text,
   format_address_lines,
-  type_label_key,
 } from "./helpers";
 
 import { ExpandableName } from "@/components/common/contacts/contact_detail_panel/expandable_name";
@@ -180,7 +182,7 @@ export function ContactView({
       lines: dates.map((entry, index) => ({
         key: `date_${index}`,
         text: format_contact_date(entry.value),
-        label: t(type_label_key(entry.type)),
+        label: entry_type_text(t, entry, DATE_TYPE_OPTIONS),
       })),
     });
   }
@@ -195,7 +197,7 @@ export function ContactView({
         key: `website_${index}`,
         text: entry.value,
         href: normalize_url(entry.value),
-        label: t(type_label_key(entry.type)),
+        label: entry_type_text(t, entry, WEBSITE_TYPE_OPTIONS),
       })),
     });
   }
@@ -226,7 +228,7 @@ export function ContactView({
       lines: messengers.map((entry, index) => ({
         key: `messenger_${index}`,
         text: entry.value,
-        label: t(type_label_key(entry.type)),
+        label: entry_type_text(t, entry, IM_TYPE_OPTIONS),
       })),
     });
   }

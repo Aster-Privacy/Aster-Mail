@@ -740,6 +740,13 @@ export const ar = {
     tag_icon_code: "رمز",
     tag_icon_key: "مفتاح",
     tag_icon_link: "رابط",
+    tag_icon_graduation: "قبعة التخرج",
+    tag_icon_book: "كتاب",
+    tag_icon_pencil: "قلم رصاص",
+    tag_icon_calculator: "آلة حاسبة",
+    tag_icon_beaker: "كأس مختبر",
+    tag_icon_language: "لغة",
+    pronouns_placeholder: "هي، هو",
     tag_icon_package: "طرد",
     tag_icon_home: "الرئيسية",
     tag_icon_truck: "شاحنة",
@@ -8250,6 +8257,11 @@ export const ar = {
     partner_choose: "اختر خيارًا",
     partner_higher_rate_hint:
       "اذكر في خطتك النسبة التي تريدها والجمهور الذي يمكنك الوصول إليه.",
+    device_type_desktop: "الكمبيوتر",
+    device_type_mobile: "الهاتف",
+    device_type_web: "متصفح الويب",
+    partner_plan_placeholder:
+      "على سبيل المثال، مراجعة في مدونتك أو رابط في نشرتك البريدية",
     partner_plan_hint:
       "اذكر الصفحات أو القوائم أو مقاطع الفيديو التي سيظهر فيها Aster.",
     partner_apply_note:
@@ -11231,6 +11243,8 @@ export const ar = {
     order_details: "تفاصيل الطلب",
     ordered_on: "تم الطلب في {{date}}",
     merchant: "المتجر",
+    merchant_placeholder: "اسم المتجر أو الشركة",
+    add_subject_placeholder: "أضف موضوعًا",
     order_number_label: "رقم الطلب",
     show_details: "إظهار التفاصيل",
     hide_details: "إخفاء التفاصيل",

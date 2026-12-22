@@ -753,6 +753,13 @@ export const ru = {
     tag_icon_code: "Код",
     tag_icon_key: "Ключ",
     tag_icon_link: "Ссылка",
+    tag_icon_graduation: "Шапочка выпускника",
+    tag_icon_book: "Книга",
+    tag_icon_pencil: "Карандаш",
+    tag_icon_calculator: "Калькулятор",
+    tag_icon_beaker: "Мензурка",
+    tag_icon_language: "Язык",
+    pronouns_placeholder: "она/её, он/его",
     tag_icon_package: "Посылка",
     tag_icon_home: "Дом",
     tag_icon_truck: "Грузовик",
@@ -8400,6 +8407,11 @@ export const ru = {
     partner_choose: "Выберите вариант",
     partner_higher_rate_hint:
       "Укажите в плане желаемую ставку и аудиторию, которую вы можете охватить.",
+    device_type_desktop: "Компьютер",
+    device_type_mobile: "Телефон",
+    device_type_web: "Веб-браузер",
+    partner_plan_placeholder:
+      "Например, обзор в вашем блоге или ссылка в вашей рассылке",
     partner_plan_hint:
       "Укажите страницы, подборки или видео, где появится Aster.",
     partner_apply_note:
@@ -11759,6 +11771,8 @@ export const ru = {
     order_details: "Сведения о заказе",
     ordered_on: "Заказано {{date}}",
     merchant: "Продавец",
+    merchant_placeholder: "Название магазина или компании",
+    add_subject_placeholder: "Добавьте тему",
     order_number_label: "Номер заказа",
     show_details: "Показать сведения",
     hide_details: "Скрыть сведения",

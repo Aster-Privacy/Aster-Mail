@@ -122,6 +122,7 @@ export function OutgoingMailSection({
                 inputMode="numeric"
                 max={65535}
                 min={0}
+                placeholder="587"
                 size="md"
                 type="number"
                 value={form_smtp_port === 0 ? "" : form_smtp_port}
@@ -162,6 +163,7 @@ export function OutgoingMailSection({
                 on_toggle_visible={() =>
                   set_show_smtp_password(!show_smtp_password)
                 }
+                placeholder={t("settings.enter_your_password_placeholder")}
                 show_label={t("settings.show_smtp_password")}
                 value={form_smtp_password}
               />

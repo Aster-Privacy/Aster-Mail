@@ -276,6 +276,7 @@ export function ColorSwatchPicker({
             aria-invalid={hex_error}
             className="w-auto flex-1 min-w-0 font-mono"
             aria-label={label}
+            placeholder="#000000"
             size="sm"
             spellCheck={false}
             status={hex_error ? "error" : "default"}

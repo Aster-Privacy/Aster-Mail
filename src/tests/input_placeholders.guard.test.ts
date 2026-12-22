@@ -42,6 +42,7 @@ const UNPROMPTED_TYPES =
 const INLINE_EDITORS = new Set([
   "components/compose/compose_recipients.tsx",
   "components/compose/image_resize_overlay.tsx",
+  "pages/mobile/mobile_compose_recipients.tsx",
 ]);
 
 function component_files(directory: string): string[] {

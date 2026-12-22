@@ -939,6 +939,7 @@ function ProfileRecoveryCodes({
                   disabled={is_working}
                   id="codes-current-password"
                   name="password"
+                  placeholder={t("settings.enter_your_password_placeholder")}
                   status={error ? "error" : "default"}
                   type="password"
                   value={password}

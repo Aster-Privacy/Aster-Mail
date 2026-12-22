@@ -105,6 +105,7 @@ export function ReplySubjectInput({
         disabled={subject.is_sending}
         id={input_id}
         maxLength={MAX_SUBJECT_LENGTH}
+        placeholder={t("mail.add_subject_placeholder")}
         spellCheck={spellcheck}
         type="text"
         value={subject.value}

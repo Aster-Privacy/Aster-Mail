@@ -1927,6 +1927,13 @@ export interface CommonTranslations {
   tag_icon_code: string;
   tag_icon_key: string;
   tag_icon_link: string;
+  tag_icon_graduation: string;
+  tag_icon_book: string;
+  tag_icon_pencil: string;
+  tag_icon_calculator: string;
+  tag_icon_beaker: string;
+  tag_icon_language: string;
+  pronouns_placeholder: string;
   tag_icon_package: string;
   tag_icon_home: string;
   tag_icon_truck: string;
@@ -8785,6 +8792,10 @@ export interface SettingsTranslations {
   partner_commission_higher: string;
   partner_choose: string;
   partner_higher_rate_hint: string;
+  device_type_desktop: string;
+  device_type_mobile: string;
+  device_type_web: string;
+  partner_plan_placeholder: string;
   partner_plan_hint: string;
   partner_apply_note: string;
   partner_send: string;
@@ -10510,6 +10521,8 @@ export interface MailTranslations {
   order_details: string;
   ordered_on: string;
   merchant: string;
+  merchant_placeholder: string;
+  add_subject_placeholder: string;
   order_number_label: string;
   show_details: string;
   hide_details: string;

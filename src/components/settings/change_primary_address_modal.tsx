@@ -1115,6 +1115,7 @@ export function ChangePrimaryAddressModal({
                 autoCapitalize="none"
                 autoCorrect="off"
                 id="primary-address-confirm"
+                placeholder={new_address}
                 spellCheck={false}
                 value={confirm_text}
                 onChange={(e) => set_confirm_text(e.target.value)}

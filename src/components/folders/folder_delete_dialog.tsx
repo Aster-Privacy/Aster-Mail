@@ -370,6 +370,7 @@ export function FolderDeleteDialog({
               className="w-full"
               id={`folder-delete-password-${variant}`}
               name="password"
+              placeholder={t("settings.enter_your_password_placeholder")}
               type="password"
               value={account_password}
               onChange={(e) => set_account_password(e.target.value)}
@@ -390,6 +391,7 @@ export function FolderDeleteDialog({
                 className="w-full"
                 id={`folder-delete-totp-${variant}`}
                 inputMode="numeric"
+                placeholder="000000"
                 type="text"
                 value={totp_code}
                 onChange={(e) => set_totp_code(e.target.value)}
