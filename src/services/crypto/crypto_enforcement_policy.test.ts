@@ -44,15 +44,22 @@ describe("crypto enforcement policy defaults", () => {
     expect(is_pqxdh_transcript_binding_enabled()).toBe(true);
   });
 
-  it("flags incomplete signatures and keeps the handshake floor", () => {
+  it("flags incomplete signatures", () => {
     expect(is_verdict_flagged({ verdict: "verified", strict: false }, "owner")).toBe(true);
     expect(is_verdict_flagged({ verdict: "verified", strict: true }, "owner")).toBe(false);
-    expect(is_remembered_handshake_floor_enforced()).toBe(true);
   });
 
-  it("requires signed keys by default", () => {
-    expect(REQUIRE_SIGNED_RATCHET_KEYS).toBe(true);
-    expect(is_signed_ratchet_keys_required()).toBe(true);
+  it("enforces the remembered handshake version only when switched on", () => {
+    expect(is_remembered_handshake_floor_enforced()).toBe(false);
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "1");
+    expect(is_remembered_handshake_floor_enforced()).toBe(true);
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "0");
+    expect(is_remembered_handshake_floor_enforced()).toBe(false);
+  });
+
+  it("accepts keys from older app versions by default", () => {
+    expect(REQUIRE_SIGNED_RATCHET_KEYS).toBe(false);
+    expect(is_signed_ratchet_keys_required()).toBe(false);
   });
 
   it("advertises the v5 handshake by default", () => {
@@ -71,11 +78,11 @@ describe("crypto enforcement policy defaults", () => {
     expect(is_handshake_v5_advertised()).toBe(true);
   });
 
-  it("keeps signed keys mandatory regardless of the build environment", () => {
+  it("requires signed keys only when the build environment asks for them", () => {
     vi.stubEnv("VITE_REQUIRE_SIGNED_RATCHET_KEYS", "1");
     expect(is_signed_ratchet_keys_required()).toBe(true);
     vi.unstubAllEnvs();
-    expect(is_signed_ratchet_keys_required()).toBe(true);
+    expect(is_signed_ratchet_keys_required()).toBe(false);
   });
 
   it("keeps the authenticated ratchet enforced", () => {
@@ -100,11 +107,11 @@ afterEach(() => {
 });
 
 describe("ratchet key commitment switches", () => {
-  it("sends and requires commitments by default", () => {
+  it("sends commitments by default and requires them only when switched on", () => {
     expect(SEND_RATCHET_KEY_COMMITMENT).toBe(true);
-    expect(REQUIRE_RATCHET_KEY_COMMITMENT).toBe(true);
+    expect(REQUIRE_RATCHET_KEY_COMMITMENT).toBe(false);
     expect(is_ratchet_key_commitment_sent()).toBe(true);
-    expect(is_ratchet_key_commitment_required()).toBe(true);
+    expect(is_ratchet_key_commitment_required()).toBe(false);
   });
 
   it("keeps sending commitments despite legacy build flags", () => {
@@ -118,11 +125,16 @@ describe("ratchet key commitment switches", () => {
     expect(is_ratchet_key_commitment_sent()).toBe(true);
   });
 
-  it("keeps commitments mandatory despite legacy build flags", () => {
+  it("requires commitments only for an explicit build flag", () => {
     vi.stubEnv("VITE_REQUIRE_RATCHET_KEY_COMMITMENT", "true");
     expect(is_ratchet_key_commitment_required()).toBe(true);
 
-    vi.stubEnv("VITE_REQUIRE_RATCHET_KEY_COMMITMENT", "yes");
+    vi.stubEnv("VITE_REQUIRE_RATCHET_KEY_COMMITMENT", "1");
     expect(is_ratchet_key_commitment_required()).toBe(true);
+
+    for (const value of ["yes", "0", "false", ""]) {
+      vi.stubEnv("VITE_REQUIRE_RATCHET_KEY_COMMITMENT", value);
+      expect(is_ratchet_key_commitment_required()).toBe(false);
+    }
   });
 });
