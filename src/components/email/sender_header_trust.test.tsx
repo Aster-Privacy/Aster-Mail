@@ -106,6 +106,8 @@ const HEADERS = [
         email={email}
         format_email_popup={() => "Today"}
         is_fullscreen={false}
+        is_hint_visible={() => false}
+        label_tokens={[]}
         mail_item={{ id: "1", item_type: "sent" } as never}
         on_close={() => {}}
         pending_thread_count={2}
@@ -168,6 +170,8 @@ describe("the popup header of a message shown from its thread", () => {
         }
         format_email_popup={() => "Today"}
         is_fullscreen={false}
+        is_hint_visible={() => false}
+        label_tokens={[]}
         mail_item={{ id: "1", item_type: "received" } as never}
         on_close={() => {}}
         pending_thread_count={0}
