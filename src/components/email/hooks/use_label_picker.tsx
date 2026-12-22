@@ -33,14 +33,14 @@ import { TagPicker } from "@/components/tags/tag_picker";
 import { KEYBOARD_LABELS_EVENT } from "@/constants/keyboard_shortcuts";
 
 export function use_label_picker(labels: MessageLabels | undefined): {
-  button_ref: RefObject<HTMLButtonElement | null>;
-  more_ref: RefObject<HTMLButtonElement | null>;
+  button_ref: RefObject<HTMLButtonElement>;
+  more_ref: RefObject<HTMLButtonElement>;
   open_picker: () => void;
   keep_focus_in_picker: (event: Event) => void;
   picker: ReactElement | null;
 } {
-  const button_ref = useRef<HTMLButtonElement | null>(null);
-  const more_ref = useRef<HTMLButtonElement | null>(null);
+  const button_ref = useRef<HTMLButtonElement>(null);
+  const more_ref = useRef<HTMLButtonElement>(null);
   const anchor_ref = useRef<HTMLElement | null>(null);
   const is_open_ref = useRef(false);
   const [open_for, set_open_for] = useState<string | null>(null);
