@@ -32,6 +32,8 @@ const h = vi.hoisted(() => ({
     account_id: "user-A",
   },
   put_calls: [] as Array<{ encrypted_vault: string; vault_nonce: string }>,
+  published: vi.fn(),
+  upload_bundle: vi.fn(async () => ({ ok: true })),
 }));
 
 vi.mock("./memory_key_store", () => ({
@@ -57,11 +59,13 @@ vi.mock("./ratchet_manager", () => ({
 }));
 
 vi.mock("../account_manager", () => ({
-  get_current_account: async () => ({ user: { id: h.state.account_id } }),
+  get_current_account: async () => ({
+    user: { id: h.state.account_id, email: "user-a@example.test" },
+  }),
 }));
 
 vi.mock("./ratchet_prekey_bundle", () => ({
-  upload_prekey_bundle_result: async () => ({ ok: true }),
+  upload_prekey_bundle_result: h.upload_bundle,
 }));
 
 vi.mock("../api/client", () => ({
@@ -77,7 +81,9 @@ vi.mock("../api/client", () => ({
 
       return {};
     },
-    get: async () => {
+    get: async (url: string) => {
+      if (url.includes("/ratchet/identity/")) return h.published(url);
+
       const last = h.put_calls.length
         ? h.put_calls[h.put_calls.length - 1]
         : null;
@@ -135,6 +141,12 @@ function authoritative_server_vault(): {
 describe("ratchet backfill vault corruption", () => {
   beforeEach(async () => {
     h.put_calls.length = 0;
+    h.upload_bundle.mockClear();
+    h.published.mockReset();
+    h.published.mockResolvedValue({
+      error: "Resource not found",
+      code: "NOT_FOUND",
+    });
     h.state.account_id = "user-A";
     localStorage.clear();
     await seed_login_vault();
@@ -195,5 +207,43 @@ describe("ratchet backfill vault corruption", () => {
 
     expect(decrypted.recovery_codes).toEqual(["newer-code"]);
     expect(decrypted.ratchet_identity_key).toBeTruthy();
+  });
+
+  it("writes nothing when the published key lookup fails", async () => {
+    const before = authoritative_server_vault();
+
+    h.published.mockResolvedValue({
+      error: "Network error",
+      code: "NETWORK_ERROR",
+    });
+    h.state.vault = base_vault();
+    h.state.passphrase = REAL_PASSWORD;
+
+    expect(await ensure_ratchet_keys()).toBe(false);
+
+    expect(h.published).toHaveBeenCalled();
+    expect(h.put_calls).toEqual([]);
+    expect(h.upload_bundle).not.toHaveBeenCalled();
+    expect(authoritative_server_vault()).toEqual(before);
+    expect(h.state.vault.ratchet_identity_key).toBeUndefined();
+  });
+
+  it("creates keys when no key is published for the address", async () => {
+    h.state.vault = base_vault();
+    h.state.passphrase = REAL_PASSWORD;
+
+    await ensure_ratchet_keys();
+
+    const server = authoritative_server_vault();
+    const decrypted = await decrypt_vault(
+      server.encrypted_vault,
+      server.vault_nonce,
+      REAL_PASSWORD,
+    );
+
+    expect(h.published).toHaveBeenCalled();
+    expect(h.put_calls.length).toBeGreaterThan(0);
+    expect(decrypted.identity_key).toBe("identity-A");
+    expect(decrypted.ratchet_identity_key).toBe("ratchet-identity-jwk");
   });
 });

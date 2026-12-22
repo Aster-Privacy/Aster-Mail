@@ -34,6 +34,10 @@ const h = vi.hoisted(() => ({
   put_calls: [] as Array<{ encrypted_vault: string; vault_nonce: string }>,
   identity_regenerations: 0,
   uploaded: [] as EncryptedVault[],
+  history: [] as Array<{ encrypted_vault: string; vault_nonce: string }>,
+  history_reachable: true,
+  published: null as Record<string, string> | null,
+  published_reachable: true,
 }));
 
 vi.mock("@/services/crypto/publish_owner", () => ({
@@ -68,7 +72,13 @@ vi.mock("./ratchet_manager", () => ({
     pq_identity_public: "added-pq-public",
     pq_identity_seed: "added-pq-seed",
   }),
-  derive_pq_identity_from_seed: () => null,
+  derive_pq_identity_from_seed: (seed: string) =>
+    seed === "existing-pq-seed"
+      ? {
+          pq_identity_secret: "existing-pq-secret",
+          pq_identity_public: "existing-pq-public",
+        }
+      : null,
 }));
 
 vi.mock("../account_manager", () => ({
@@ -100,6 +110,20 @@ vi.mock("../api/client", () => ({
     },
     post: async () => ({ data: {} }),
     get: async (url: string) => {
+      if (url.endsWith("/keys/vault/history")) {
+        return h.history_reachable
+          ? { data: { entries: h.history } }
+          : { error: "Service unavailable", code: "NETWORK_ERROR" };
+      }
+
+      if (url.includes("/ratchet/identity/")) {
+        if (!h.published_reachable) {
+          return { error: "Service unavailable", code: "NETWORK_ERROR" };
+        }
+
+        if (h.published) return { data: h.published };
+      }
+
       if (!url.includes("/keys/vault")) {
         return { error: "Resource not found", code: "NOT_FOUND" };
       }
@@ -261,4 +285,317 @@ describe("first sign-in to a vault created by a mobile app", () => {
       identity.public_b64,
     );
   });
+});
+
+async function complete_vault(): Promise<EncryptedVault> {
+  const identity = await generate_mobile_keypair();
+  const signed_prekey = await generate_mobile_keypair();
+
+  return {
+    ...mobile_vault(identity, signed_prekey),
+    ratchet_identity_key: identity.full_jwk,
+    ratchet_signed_prekey: signed_prekey.full_jwk,
+    ratchet_pq_identity_key: "existing-pq-secret",
+    ratchet_pq_identity_public: "existing-pq-public",
+    ratchet_pq_identity_seed: "existing-pq-seed",
+  };
+}
+
+function reset_server(): void {
+  h.put_calls.length = 0;
+  h.uploaded.length = 0;
+  h.identity_regenerations = 0;
+  h.history = [];
+  h.history_reachable = true;
+  h.published = null;
+  h.published_reachable = true;
+  localStorage.clear();
+}
+
+describe("sign-in on a device without the web marker", () => {
+  beforeEach(reset_server);
+
+  it("keeps a consistent identity on every sign-in", async () => {
+    const vault = await complete_vault();
+
+    for (let sign_in = 0; sign_in < 3; sign_in += 1) {
+      localStorage.clear();
+      await seed_signed_in_vault(vault);
+
+      expect(await ensure_ratchet_keys()).toBe(true);
+    }
+
+    expect(h.identity_regenerations).toBe(0);
+    expect(h.put_calls).toHaveLength(0);
+    expect(
+      h.uploaded.every(
+        (sent) =>
+          sent.ratchet_identity_public === vault.ratchet_identity_public,
+      ),
+    ).toBe(true);
+  });
+
+  it("creates an identity when the vault has none", async () => {
+    await seed_signed_in_vault({
+      identity_key: "identity-A",
+      signed_prekey: "signed-prekey",
+      signed_prekey_private: "signed-prekey-private",
+      recovery_codes: ["code-one"],
+    });
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+    expect(h.identity_regenerations).toBe(1);
+    expect((await server_vault()).ratchet_identity_public).toBe(
+      "regenerated-identity-public",
+    );
+  });
+
+  it("creates an identity when the stored private key is unusable", async () => {
+    await seed_signed_in_vault({
+      ...(await complete_vault()),
+      ratchet_identity_key: "{}",
+    });
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+    expect(h.identity_regenerations).toBe(1);
+  });
+
+  it("corrects a wrong public key without replacing the identity", async () => {
+    const vault = await complete_vault();
+    const other = await generate_mobile_keypair();
+
+    await seed_signed_in_vault({
+      ...vault,
+      ratchet_identity_public: other.public_b64,
+    });
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+    expect(h.identity_regenerations).toBe(0);
+
+    const saved = await server_vault();
+
+    expect(saved.ratchet_identity_key).toBe(vault.ratchet_identity_key);
+    expect(saved.ratchet_identity_public).toBe(vault.ratchet_identity_public);
+  });
+});
+
+describe("sign-in with a key pair whose halves differ", () => {
+  beforeEach(reset_server);
+
+  function with_private_part_of(target: string, source: string): string {
+    return JSON.stringify({
+      ...JSON.parse(target),
+      d: JSON.parse(source).d,
+    });
+  }
+
+  it("corrects a wrong signed prekey public key and keeps both private keys", async () => {
+    const vault = await complete_vault();
+    const other = await generate_mobile_keypair();
+
+    await seed_signed_in_vault({
+      ...vault,
+      ratchet_signed_prekey_public: other.public_b64,
+    });
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+
+    const saved = await server_vault();
+
+    expect(h.identity_regenerations).toBe(0);
+    expect(saved.ratchet_identity_key).toBe(vault.ratchet_identity_key);
+    expect(saved.ratchet_signed_prekey).toBe(vault.ratchet_signed_prekey);
+    expect(saved.ratchet_signed_prekey_public).toBe(
+      vault.ratchet_signed_prekey_public,
+    );
+    expect(h.uploaded.at(-1)?.ratchet_signed_prekey_public).toBe(
+      vault.ratchet_signed_prekey_public,
+    );
+  });
+
+  it("replaces an identity whose private part belongs to another pair", async () => {
+    const vault = await complete_vault();
+    const other = await generate_mobile_keypair();
+
+    await seed_signed_in_vault({
+      ...vault,
+      ratchet_identity_key: with_private_part_of(
+        vault.ratchet_identity_key!,
+        other.full_jwk,
+      ),
+    });
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+    expect((await server_vault()).ratchet_identity_public).toBe(
+      "regenerated-identity-public",
+    );
+  });
+
+  it("replaces only a signed prekey whose private part belongs to another pair", async () => {
+    const vault = await complete_vault();
+    const other = await generate_mobile_keypair();
+
+    await seed_signed_in_vault({
+      ...vault,
+      ratchet_signed_prekey: with_private_part_of(
+        vault.ratchet_signed_prekey!,
+        other.full_jwk,
+      ),
+    });
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+
+    const saved = await server_vault();
+
+    expect(saved.ratchet_identity_key).toBe(vault.ratchet_identity_key);
+    expect(saved.ratchet_signed_prekey_public).toBe(
+      "regenerated-signed-prekey-public",
+    );
+  });
+});
+
+describe("sign-in with an identity but no usable signed prekey", () => {
+  beforeEach(reset_server);
+
+  for (const [name, stored] of [
+    ["missing", undefined],
+    ["unusable", "{}"],
+  ] as const) {
+    it(`keeps the identity and replaces a ${name} signed prekey`, async () => {
+      const vault = await complete_vault();
+
+      await seed_signed_in_vault({
+        ...vault,
+        ratchet_signed_prekey: stored,
+        ratchet_signed_prekey_public: undefined,
+      });
+
+      expect(await ensure_ratchet_keys()).toBe(true);
+
+      const saved = await server_vault();
+
+      expect(saved.ratchet_identity_key).toBe(vault.ratchet_identity_key);
+      expect(saved.ratchet_identity_public).toBe(vault.ratchet_identity_public);
+      expect(saved.ratchet_pq_identity_public).toBe("existing-pq-public");
+      expect(saved.ratchet_signed_prekey).toBe("regenerated-signed-prekey-jwk");
+      expect(saved.ratchet_signed_prekey_public).toBe(
+        "regenerated-signed-prekey-public",
+      );
+    });
+  }
+});
+
+describe("sign-in with a vault that has no identity", () => {
+  beforeEach(reset_server);
+
+  function without_identity(vault: EncryptedVault): EncryptedVault {
+    return {
+      identity_key: vault.identity_key,
+      signed_prekey: vault.signed_prekey,
+      signed_prekey_private: vault.signed_prekey_private,
+      recovery_codes: vault.recovery_codes,
+    };
+  }
+
+  async function publish_from_first_client(
+    vault: EncryptedVault,
+  ): Promise<void> {
+    h.history = [await encrypt_vault(vault, PASSWORD)];
+    h.published = {
+      kem_identity_key: vault.ratchet_identity_public!,
+      signed_prekey: vault.ratchet_signed_prekey_public!,
+      pq_kem_public_key: vault.ratchet_pq_identity_public!,
+    };
+  }
+
+  it("restores the published identity from the account's own history", async () => {
+    const first = await complete_vault();
+
+    await publish_from_first_client(first);
+    await seed_signed_in_vault(without_identity(first));
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+
+    const saved = await server_vault();
+
+    expect(h.identity_regenerations).toBe(0);
+    expect(saved.ratchet_identity_key).toBe(first.ratchet_identity_key);
+    expect(saved.ratchet_identity_public).toBe(first.ratchet_identity_public);
+    expect(saved.ratchet_signed_prekey).toBe(first.ratchet_signed_prekey);
+    expect(saved.ratchet_pq_identity_public).toBe("existing-pq-public");
+  });
+
+  it("creates an identity when no saved copy matches", async () => {
+    const unsaved = await complete_vault();
+
+    await publish_from_first_client(unsaved);
+    h.history = [];
+    await seed_signed_in_vault(without_identity(unsaved));
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+    expect(h.identity_regenerations).toBe(1);
+    expect((await server_vault()).ratchet_identity_public).toBe(
+      "regenerated-identity-public",
+    );
+  });
+
+  it("never takes a published identity it holds no private key for", async () => {
+    const own = await complete_vault();
+    const foreign = await complete_vault();
+
+    await publish_from_first_client(own);
+    h.published = {
+      ...h.published!,
+      kem_identity_key: foreign.ratchet_identity_public!,
+    };
+    await seed_signed_in_vault(without_identity(own));
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+
+    const saved = await server_vault();
+
+    expect(h.identity_regenerations).toBe(1);
+    expect(saved.ratchet_identity_public).toBe("regenerated-identity-public");
+    expect(saved.ratchet_previous_keys ?? []).toHaveLength(0);
+  });
+
+  it("rejects a history entry whose public key does not match", async () => {
+    const own = await complete_vault();
+    const foreign = await complete_vault();
+
+    await publish_from_first_client({
+      ...own,
+      ratchet_identity_public: foreign.ratchet_identity_public,
+    });
+    await seed_signed_in_vault(without_identity(own));
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+    expect((await server_vault()).ratchet_identity_public).not.toBe(
+      foreign.ratchet_identity_public,
+    );
+  });
+
+  for (const unreachable of [
+    "history_reachable",
+    "published_reachable",
+  ] as const) {
+    it(`waits when ${unreachable} is false`, async () => {
+      const first = await complete_vault();
+
+      await publish_from_first_client(first);
+      await seed_signed_in_vault(without_identity(first));
+      h[unreachable] = false;
+
+      expect(await ensure_ratchet_keys()).toBe(false);
+      expect(h.identity_regenerations).toBe(0);
+      expect(h.put_calls).toHaveLength(0);
+
+      h[unreachable] = true;
+
+      expect(await ensure_ratchet_keys()).toBe(true);
+      expect((await server_vault()).ratchet_identity_public).toBe(
+        first.ratchet_identity_public,
+      );
+    });
+  }
 });
