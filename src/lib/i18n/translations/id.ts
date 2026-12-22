@@ -9660,6 +9660,8 @@ export const id: Translations = {
     pdf_password_protected: "Dilindungi kata sandi",
     translation_offer: "Pesan ini menggunakan bahasa {{language}}.",
     translation_translate: "Terjemahkan",
+    translation_translate_to: "Terjemahkan ke {{language}}",
+    translation_message_language: "Bahasa pesan",
     translation_offer_download:
       "Pesan ini menggunakan bahasa {{language}}. Untuk menerjemahkannya, paket bahasa akan diunduh.",
     translation_translate_download: "Terjemahkan (unduhan {{size}})",

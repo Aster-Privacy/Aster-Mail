@@ -10511,6 +10511,8 @@ export const pt = {
     attachments: "Anexos",
     translation_offer: "Esta mensagem está em {{language}}.",
     translation_translate: "Traduzir",
+    translation_translate_to: "Traduzir para {{language}}",
+    translation_message_language: "Idioma da mensagem",
     translation_offer_download:
       "Esta mensagem está em {{language}}. Traduzi-la transfere um pacote de idioma.",
     translation_translate_download: "Traduzir (transferência de {{size}})",

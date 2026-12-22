@@ -10397,6 +10397,8 @@ export const nl = {
     attachments: "Bijlagen",
     translation_offer: "Dit bericht is in het {{language}}.",
     translation_translate: "Vertalen",
+    translation_translate_to: "Vertalen naar het {{language}}",
+    translation_message_language: "Taal van het bericht",
     translation_offer_download:
       "Dit bericht is in het {{language}}. Vertalen downloadt een taalpakket.",
     translation_translate_download: "Vertalen ({{size}} download)",

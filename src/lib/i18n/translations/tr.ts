@@ -10321,6 +10321,8 @@ export const tr = {
     attachments: "Ekler",
     translation_offer: "Bu ileti {{language}} dilinde.",
     translation_translate: "Çevir",
+    translation_translate_to: "Şu dile çevir: {{language}}",
+    translation_message_language: "İletinin dili",
     translation_offer_download:
       "Bu ileti {{language}} dilinde. Çevirmek bir dil paketi indirir.",
     translation_translate_download: "Çevir ({{size}} indirme)",

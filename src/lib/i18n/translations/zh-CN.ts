@@ -9324,6 +9324,8 @@ export const zh_CN = {
     attachments: "附件",
     translation_offer: "此邮件为{{language}}。",
     translation_translate: "翻译",
+    translation_translate_to: "翻译为{{language}}",
+    translation_message_language: "邮件语言",
     translation_offer_download: "此邮件为{{language}}。翻译时会下载语言包。",
     translation_translate_download: "翻译（下载 {{size}}）",
     translation_in_progress: "正在您的设备上翻译…",

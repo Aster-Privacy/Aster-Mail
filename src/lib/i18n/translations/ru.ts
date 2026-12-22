@@ -10615,6 +10615,8 @@ export const ru = {
     attachments: "Вложения",
     translation_offer: "Это сообщение на {{language}}.",
     translation_translate: "Перевести",
+    translation_translate_to: "Перевести: {{language}}",
+    translation_message_language: "Язык сообщения",
     translation_offer_download:
       "Это сообщение на языке {{language}}. При переводе будет загружен языковой пакет.",
     translation_translate_download: "Перевести (загрузка {{size}})",

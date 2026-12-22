@@ -9615,6 +9615,8 @@ export interface MailTranslations {
   pdf_password_protected: string;
   translation_offer: string;
   translation_translate: string;
+  translation_translate_to: string;
+  translation_message_language: string;
   translation_offer_download: string;
   translation_translate_download: string;
   translation_in_progress: string;

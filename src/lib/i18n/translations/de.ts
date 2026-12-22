@@ -10516,6 +10516,8 @@ export const de = {
     attachments: "Anhänge",
     translation_offer: "Diese Nachricht ist auf {{language}}.",
     translation_translate: "Übersetzen",
+    translation_translate_to: "Auf {{language}} übersetzen",
+    translation_message_language: "Sprache der Nachricht",
     translation_offer_download:
       "Diese Nachricht ist auf {{language}}. Beim Übersetzen wird ein Sprachpaket heruntergeladen.",
     translation_translate_download: "Übersetzen ({{size}} Download)",

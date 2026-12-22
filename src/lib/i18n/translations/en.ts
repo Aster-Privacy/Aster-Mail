@@ -10183,6 +10183,8 @@ export const en: Translations = {
     pdf_password_protected: "Password-protected",
     translation_offer: "This message is in {{language}}.",
     translation_translate: "Translate",
+    translation_translate_to: "Translate to {{language}}",
+    translation_message_language: "Message language",
     translation_offer_download:
       "This message is in {{language}}. Translating it downloads a language pack.",
     translation_translate_download: "Translate ({{size}} download)",

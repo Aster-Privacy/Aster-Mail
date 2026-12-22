@@ -10531,6 +10531,8 @@ export const fr = {
     attachments: "Pièces jointes",
     translation_offer: "Ce message est en {{language}}.",
     translation_translate: "Traduire",
+    translation_translate_to: "Traduire en {{language}}",
+    translation_message_language: "Langue du message",
     translation_offer_download:
       "Ce message est en {{language}}. Le traduire télécharge un pack linguistique.",
     translation_translate_download: "Traduire (téléchargement de {{size}})",

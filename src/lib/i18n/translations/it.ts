@@ -10464,6 +10464,8 @@ export const it = {
     attachments: "Allegati",
     translation_offer: "Questo messaggio è in {{language}}.",
     translation_translate: "Traduci",
+    translation_translate_to: "Traduci in {{language}}",
+    translation_message_language: "Lingua del messaggio",
     translation_offer_download:
       "Questo messaggio è in {{language}}. Tradurlo scarica un pacchetto lingua.",
     translation_translate_download: "Traduci (download di {{size}})",

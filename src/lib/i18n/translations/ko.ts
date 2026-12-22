@@ -9998,6 +9998,8 @@ export const ko = {
     attachments: "첨부 파일",
     translation_offer: "이 메시지는 {{language}}입니다.",
     translation_translate: "번역",
+    translation_translate_to: "{{language}}(으)로 번역",
+    translation_message_language: "메시지 언어",
     translation_offer_download:
       "이 메시지는 {{language}}입니다. 번역하면 언어 팩을 다운로드합니다.",
     translation_translate_download: "번역({{size}} 다운로드)",
