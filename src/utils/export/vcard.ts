@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { clean_pronouns } from "@/utils/contact_pronouns";
 import { vcard_date_value } from "@/utils/date_utils";
 
 export interface VCardAddress {
@@ -39,6 +40,7 @@ export interface VCardContact {
   middle_name?: string;
   last_name?: string;
   nickname?: string;
+  pronouns?: string;
   display_name?: string;
   emails?: string[];
   email_entries?: VCardTypedValue[];
@@ -125,6 +127,7 @@ export function serialize_vcard(contact: VCardContact): string {
   );
 
   emit(lines, "NICKNAME", contact.nickname);
+  emit(lines, "PRONOUNS", clean_pronouns(contact.pronouns));
 
   const email_entries = contact.email_entries?.length
     ? contact.email_entries

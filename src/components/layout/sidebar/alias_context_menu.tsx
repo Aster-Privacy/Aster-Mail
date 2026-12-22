@@ -149,7 +149,9 @@ export function AliasContextMenu({
   };
 
   const show_toggle_enabled =
-    is_real_alias && !alias.downgrade_grace_expires_at;
+    is_real_alias &&
+    !alias.removed_for_safety &&
+    !alias.downgrade_grace_expires_at;
   const enabled_color = alias.is_enabled
     ? "var(--color-red-500, #ef4444)"
     : "var(--color-green-500, #22c55e)";
@@ -168,7 +170,7 @@ export function AliasContextMenu({
           {t("mail.alias_view_sent")}
         </ContextMenuItem>
 
-        {is_real_alias && (
+        {is_real_alias && !alias.removed_for_safety && (
           <ContextMenuItem onClick={toggle_pin}>
             <PinIcon
               className={`me-2 h-4 w-4 ${alias.is_pinned ? "-rotate-[38deg]" : ""}`}

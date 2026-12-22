@@ -27,6 +27,10 @@ vi.mock("@/services/api/client", () => ({
 }));
 
 import { send_via_external_account } from "@/services/api/external_accounts/api";
+import {
+  apply_sending_status,
+  reset_sending_state,
+} from "@/services/sending_state";
 
 function sent_body(): unknown {
   return (post_mock.mock.calls[0][1] as { body: unknown }).body;
@@ -83,5 +87,27 @@ describe("send_via_external_account", () => {
     );
 
     expect(sent_body()).toBe(typed);
+  });
+});
+
+describe("send_via_external_account while sending is limited", () => {
+  it("makes no request", async () => {
+    post_mock.mockReset();
+    apply_sending_status({ sending_limited: true });
+
+    const result = await send_via_external_account(
+      "token-1",
+      ["someone@example.com"],
+      [],
+      [],
+      "Hello",
+      "Hi",
+    );
+
+    reset_sending_state();
+
+    expect(post_mock).not.toHaveBeenCalled();
+    expect(result.server_code).toBe("SENDING_LIMITED");
+    expect(result.status).toBe(403);
   });
 });

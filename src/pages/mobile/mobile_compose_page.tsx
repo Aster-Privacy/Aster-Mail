@@ -63,6 +63,7 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { ReplyFromMismatchModal } from "@/components/modals/reply_from_mismatch_modal";
 import { MobileHeader } from "@/components/mobile/mobile_header";
+import { SendingLimitedTip } from "@/components/common/sending_limited_tip";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
@@ -375,32 +376,34 @@ function MobileComposePage({
       <MobileHeader
         on_back={compose.handle_close}
         right_actions={
-          <Button
-            className="h-8 gap-1.5 px-4"
-            disabled={
-              is_sending ||
-              compose.is_scheduling ||
-              compose.is_loading_attachments
-            }
-            size="md"
-            variant="depth"
-            onClick={handle_send}
-          >
-            {compose.scheduled_time ? (
-              <>
-                <ClockIcon className="h-4 w-4" />
-                {t("mail.schedule")}
-              </>
-            ) : (
-              <>
-                <PaperAirplaneIcon className="h-4 w-4" />
-                {t("mail.send")}
-              </>
-            )}
-            {(is_sending || compose.is_scheduling) && (
-              <ButtonSpinner size="xs" />
-            )}
-          </Button>
+          <SendingLimitedTip>
+            <Button
+              className="h-8 gap-1.5 px-4"
+              disabled={
+                is_sending ||
+                compose.is_scheduling ||
+                compose.is_loading_attachments
+              }
+              size="md"
+              variant="depth"
+              onClick={handle_send}
+            >
+              {compose.scheduled_time ? (
+                <>
+                  <ClockIcon className="h-4 w-4" />
+                  {t("mail.schedule")}
+                </>
+              ) : (
+                <>
+                  <PaperAirplaneIcon className="h-4 w-4" />
+                  {t("mail.send")}
+                </>
+              )}
+              {(is_sending || compose.is_scheduling) && (
+                <ButtonSpinner size="xs" />
+              )}
+            </Button>
+          </SendingLimitedTip>
         }
         title={
           edit_draft?.draft_type === "reply"

@@ -8336,6 +8336,12 @@ export const id: Translations = {
   },
 
   errors: {
+    sending_limited: "Pengiriman dibatasi",
+    sending_limited_body: "Kami membatasi pengiriman di akun ini selagi kami meninjau aktivitas yang tidak biasa. Anda tetap dapat membaca, mencari, dan mengekspor semua email Anda.",
+    sending_limited_body_verify: "Kami membatasi pengiriman di akun ini selagi kami meninjau aktivitas yang tidak biasa. Anda tetap dapat membaca, mencari, dan mengekspor semua email Anda. Meningkatkan ke paket berbayar akan memverifikasi akun Anda dan mengaktifkan kembali pengiriman.",
+    sending_limited_verify_action: "Tingkatkan paket untuk verifikasi",
+    alias_removed_for_safety: "Dihapus demi keamanan",
+    alias_removed_for_safety_body: "Alias ini dihapus karena tampaknya dapat digunakan untuk menyamar sebagai orang lain.",
     alias_sending_disabled:
       "Pengiriman dari alias ini dinonaktifkan. Aktifkan pengiriman terlebih dahulu untuk menggunakannya.",
     auth_salt_collision:

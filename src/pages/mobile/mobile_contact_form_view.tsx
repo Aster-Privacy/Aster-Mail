@@ -41,6 +41,7 @@ import { ButtonSpinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { use_keep_focused_field_visible } from "@/hooks/use_keep_focused_field_visible";
 import { ContactBirthdayInput } from "@/components/contacts/contact_birthday_input";
+import { MAX_PRONOUNS_LENGTH } from "@/utils/contact_pronouns";
 import {
   EMAIL_TYPE_OPTIONS,
   PHONE_TYPE_OPTIONS,
@@ -104,17 +105,20 @@ function FormInput({
   on_change,
   type = "text",
   autoFocus,
+  max_length,
 }: {
   placeholder?: string;
   value: string;
   on_change: (v: string) => void;
   type?: string;
   autoFocus?: boolean;
+  max_length?: number;
 }) {
   return (
     <Input
       autoFocus={autoFocus}
       className="w-full"
+      maxLength={max_length}
       placeholder={placeholder}
       type={type}
       value={value}
@@ -276,6 +280,12 @@ export function ContactFormView({
                     value={form_data.last_name}
                   />
                 </div>
+                <FormInput
+                  max_length={MAX_PRONOUNS_LENGTH}
+                  on_change={(v) => on_update_form("pronouns", v)}
+                  placeholder={t("common.pronouns")}
+                  value={form_data.pronouns ?? ""}
+                />
               </FormSection>
               <FormSection
                 icon={<EnvelopeIcon className="h-4 w-4" />}

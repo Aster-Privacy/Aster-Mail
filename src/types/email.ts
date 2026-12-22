@@ -144,6 +144,7 @@ export interface InboxEmail {
   body_html?: string;
   timestamp: string;
   raw_timestamp?: string;
+  sending_limited?: boolean;
   is_pinned: boolean;
   is_starred: boolean;
   is_selected: boolean;

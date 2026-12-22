@@ -250,10 +250,14 @@ async function load_sender_alias_caches(
 
   if (!alias_result.error) {
     const decrypted = await decrypt_aliases(alias_result.aliases);
-    const enabled_aliases = decrypted.filter((a) => a.is_enabled);
+    const enabled_aliases = decrypted.filter(
+      (a) => a.is_enabled && !a.removed_for_safety,
+    );
 
     for (const alias of decrypted) {
-      if (!alias.is_enabled) disabled_addresses.push(alias.full_address);
+      if (!alias.is_enabled || alias.removed_for_safety) {
+        disabled_addresses.push(alias.full_address);
+      }
     }
 
     const hashes = await build_alias_hash_map(enabled_aliases);

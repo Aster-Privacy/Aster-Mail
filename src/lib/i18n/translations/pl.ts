@@ -13138,8 +13138,13 @@ export const pl = {
     rename_saved: "Nazwa zaktualizowana",
   },
   errors: {
-    alias_sending_disabled:
-      "Wysyłanie z tego aliasu jest wyłączone. Aby z niego wysyłać, najpierw włącz wysyłanie.",
+    sending_limited: "Wysyłanie jest ograniczone",
+    sending_limited_body: "Ograniczyliśmy wysyłanie z tego konta na czas sprawdzania nietypowej aktywności. Nadal możesz czytać, przeszukiwać i eksportować całą swoją pocztę.",
+    sending_limited_body_verify: "Ograniczyliśmy wysyłanie z tego konta na czas sprawdzania nietypowej aktywności. Nadal możesz czytać, przeszukiwać i eksportować całą swoją pocztę. Przejście na płatny plan weryfikuje konto i ponownie włącza wysyłanie.",
+    sending_limited_verify_action: "Ulepsz, aby zweryfikować",
+    alias_removed_for_safety: "Usunięto ze względów bezpieczeństwa",
+    alias_removed_for_safety_body: "Ten alias został usunięty, ponieważ wyglądało na to, że można go użyć do podszywania się pod inną osobę.",
+    alias_sending_disabled: "Wysyłanie z tego aliasu jest wyłączone. Aby z niego wysyłać, najpierw włącz wysyłanie.",
     auth_salt_collision:
       "Logowanie zostało przerwane, ponieważ serwer wysłał niebezpieczną wartość, więc nic nie zostało odblokowane. Skontaktuj się z pomocą, zanim spróbujesz ponownie.",
     legacy_login_salt_new_device:

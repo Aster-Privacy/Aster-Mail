@@ -66,7 +66,7 @@ export async function backfill_missing_routing_hashes(
     }
 
     for (const alias of aliases) {
-      if (alias.routing_address_hash) continue;
+      if (alias.routing_address_hash || alias.removed_for_safety) continue;
 
       try {
         const decrypted = await decrypt_alias(alias);
@@ -102,6 +102,7 @@ export async function heal_legacy_routing_hashes(
   for (const alias of aliases) {
     if (!alias.routing_address_hash) continue;
     if (alias.orphaned_by_key_rotation || alias.is_retained_primary) continue;
+    if (alias.removed_for_safety) continue;
 
     try {
       const decrypted = await decrypt_alias(alias);

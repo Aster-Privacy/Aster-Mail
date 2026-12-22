@@ -38,3 +38,11 @@ describe("scheduled_failure_message_key", () => {
     );
   });
 });
+
+describe("scheduled messages held while sending is limited", () => {
+  it("names the reason instead of the generic failure", () => {
+    expect(scheduled_failure_message_key("SENDING_LIMITED")).toBe(
+      "errors.sending_limited",
+    );
+  });
+});

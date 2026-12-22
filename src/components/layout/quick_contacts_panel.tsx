@@ -1324,6 +1324,11 @@ export function QuickContactsPanel({
                     />
                   )}
                 </div>
+                {detail_contact.pronouns && (
+                  <p className="mt-0.5 max-w-full break-words text-[12.5px] text-txt-muted">
+                    {detail_contact.pronouns}
+                  </p>
+                )}
                 {(detail_contact.job_title || detail_contact.company) && (
                   <p className="mt-0.5 max-w-full break-words text-[12.5px] text-txt-muted">
                     {[detail_contact.job_title, detail_contact.company]

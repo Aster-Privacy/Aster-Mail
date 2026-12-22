@@ -144,6 +144,21 @@ describe("quick contacts panel detail view", () => {
     expect(panel!.classList.contains("hidden")).toBe(false);
   });
 
+  it("shows pronouns as text under the name", async () => {
+    vi.mocked(contacts_api.decrypt_contacts).mockResolvedValue([
+      { ...contact, pronouns: "<b>they</b>" },
+    ] as never);
+    await render_panel();
+    await click(container.querySelector(".quick_contacts_row_open")!);
+
+    const line = Array.from(container.querySelectorAll("p")).find(
+      (element) => element.textContent === "<b>they</b>",
+    );
+
+    expect(line).toBeDefined();
+    expect(line!.children).toHaveLength(0);
+  });
+
   it("closes from the header close action", async () => {
     const on_close = vi.fn();
 

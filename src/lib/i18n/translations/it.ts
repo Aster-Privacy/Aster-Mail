@@ -12965,8 +12965,13 @@ export const it = {
     rename_saved: "Nome aggiornato",
   },
   errors: {
-    alias_sending_disabled:
-      "L'invio da questo alias è disattivato. Per inviare da questo alias, attiva prima l'invio.",
+    sending_limited: "L'invio è limitato",
+    sending_limited_body: "Abbiamo limitato l'invio da questo account mentre esaminiamo alcune attività insolite. Puoi comunque leggere, cercare ed esportare tutta la tua posta.",
+    sending_limited_body_verify: "Abbiamo limitato l'invio da questo account mentre esaminiamo alcune attività insolite. Puoi comunque leggere, cercare ed esportare tutta la tua posta. Il passaggio a un piano a pagamento verifica il tuo account e riattiva l'invio.",
+    sending_limited_verify_action: "Aggiorna per verificare",
+    alias_removed_for_safety: "Rimosso per sicurezza",
+    alias_removed_for_safety_body: "Questo alias è stato rimosso perché sembrava poter essere usato per spacciarsi per qualcun altro.",
+    alias_sending_disabled: "L'invio da questo alias è disattivato. Per inviare da questo alias, attiva prima l'invio.",
     auth_salt_collision:
       "L'accesso è stato interrotto perché il server ha inviato un valore non sicuro, quindi non è stato sbloccato nulla. Contatta l'assistenza prima di riprovare.",
     legacy_login_salt_new_device:

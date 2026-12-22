@@ -55,6 +55,7 @@ import {
   NotSpamIcon,
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
+import { SendingLimitedMark } from "@/components/common/sending_limited_tip";
 import { ReadToggleIcon } from "@/components/email/read_state_icons";
 import { use_i18n } from "@/lib/i18n/context";
 import { custom_forward_via_domain } from "@/utils/forwarding_alias";
@@ -1007,7 +1008,11 @@ export const InboxEmailListItem = memo(
             </div>
 
             <span className={cn(MAIL_ROW_LAYOUT.mobile_date, "text-txt-muted")}>
-              {format_mobile_timestamp(email.timestamp)}
+              {email.sending_limited ? (
+                <SendingLimitedMark />
+              ) : (
+                format_mobile_timestamp(email.timestamp)
+              )}
             </span>
           </div>
 
@@ -1041,11 +1046,13 @@ export const InboxEmailListItem = memo(
             <span
               className={cn(
                 "text-xs text-txt-muted tabular-nums whitespace-nowrap",
-                show_hover_actions &&
-                  "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
+                email.sending_limited
+                  ? "order-last inline-flex items-center"
+                  : show_hover_actions &&
+                      "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
               )}
             >
-              {email.timestamp}
+              {email.sending_limited ? <SendingLimitedMark /> : email.timestamp}
             </span>
 
             {show_hover_actions && (
