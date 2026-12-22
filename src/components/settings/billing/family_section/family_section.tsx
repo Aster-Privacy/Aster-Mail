@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { CheckIcon } from "@heroicons/react/24/outline";
+import { invite_error_message } from "@/components/family/invitation_text";
 import { UsageRing } from "@/components/settings/usage_ring";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
@@ -145,6 +146,7 @@ import { ignore_error } from "@/lib/ignore_error";
 import { copy_pending_text, copy_text } from "@/utils/copy_text";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { format_decimal } from "@/lib/utils";
+import { MAIL_EVENTS, mail_event_bus } from "@/hooks/mail_events";
 import { use_sticky_value } from "@/hooks/use_sticky_value";
 import { is_email_shape } from "@/lib/email_shape";
 
@@ -449,6 +451,14 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
     return () => document.removeEventListener("visibilitychange", on_visible);
   }, [is_family_plan, load_group]);
 
+  useEffect(() => {
+    if (!is_family_plan) return;
+
+    return mail_event_bus.subscribe(MAIL_EVENTS.FAMILY_CHANGED, () => {
+      void load_group();
+    });
+  }, [is_family_plan, load_group]);
+
   const is_owner = group?.viewer_role === "owner";
   const has_pending_link =
     group?.pending_invites.some((i) => i.link_only) ?? false;
@@ -510,12 +520,7 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
       );
 
       if (res.error) {
-        show_toast(
-          res.error && res.error.toLowerCase().includes("pending invite")
-            ? t("settings.fam_org_invite_exists")
-            : t("settings.fam_org_action_failed"),
-          "error",
-        );
+        show_toast(invite_error_message(t, res), "error");
 
         return;
       }
@@ -578,12 +583,7 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
       );
 
       if (res.error) {
-        show_toast(
-          res.error && res.error.toLowerCase().includes("pending invite")
-            ? t("settings.fam_org_invite_exists")
-            : t("settings.fam_org_action_failed"),
-          "error",
-        );
+        show_toast(invite_error_message(t, res), "error");
 
         return;
       }

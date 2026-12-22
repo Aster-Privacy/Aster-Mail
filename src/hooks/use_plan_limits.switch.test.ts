@@ -102,3 +102,21 @@ it("does not display another profile's plan while the next plan loads", async ()
   expect(second.result.current.plan_code).toBeNull();
   second.unmount();
 });
+
+it("loads the plan again when another part of the app changes it", async () => {
+  state.get.mockResolvedValue({ data: { plan_code: "free", limits: {} } });
+  const hook = render_hook(use_plan_limits, { initialProps: null });
+
+  await act(async () => {
+    await Promise.resolve();
+  });
+  expect(hook.result.current.plan_code).toBe("free");
+
+  state.get.mockResolvedValue({ data: { plan_code: "nova", limits: {} } });
+  await act(async () => {
+    window.dispatchEvent(new CustomEvent("aster:plan-changed"));
+    await Promise.resolve();
+  });
+  expect(hook.result.current.plan_code).toBe("nova");
+  hook.unmount();
+});

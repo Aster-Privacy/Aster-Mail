@@ -99,6 +99,10 @@ vi.mock("@/components/toast/simple_toast", () => ({
   show_toast: vi.fn(),
 }));
 
+vi.mock("@/components/family/family_invitation_cards", () => ({
+  FamilyInvitationCards: () => null,
+}));
+
 vi.mock("./shared", () => ({
   SettingsHeader: () => null,
   SettingsGroup: ({ children }: { children?: React.ReactNode }) => (

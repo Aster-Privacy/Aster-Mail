@@ -3000,11 +3000,60 @@ export const es = {
     family_invite_expires: "Caduca el {{date}}",
     family_invite_pending: "Pendiente",
     family_invite_revoke: "Revocar",
+    family_invitations_heading: "Invitaciones al plan familiar",
+    family_invitation_message:
+      "{{ name }} te invitó a unirte al plan {{ plan }}",
+    family_invitation_accept: "Aceptar",
+    family_invitation_decline: "Rechazar",
+    family_invitation_join: "Unirse al plan",
+    family_invitation_joined: "Te uniste al plan {{ plan }}",
+    family_invitation_declined: "Invitación rechazada",
+    family_invitation_changed:
+      "Esta invitación cambió. Revísala y vuelve a intentarlo.",
+    family_invitation_retry:
+      "No pudimos conectar con Aster. Comprueba tu conexión y vuelve a intentarlo.",
+    family_invitation_gone:
+      "Esta invitación caducó, se canceló o ya se usó. Pide al propietario del plan que envíe una nueva.",
+    family_invitation_full:
+      "No queda espacio en este plan. Pide a {{ name }} que libere espacio y vuelve a intentarlo.",
+    family_invitation_unavailable:
+      "Ahora no puedes unirte a este plan. Pide más información a {{ name }}.",
+    family_invitation_other_family:
+      "Ya estás en un plan familiar de {{ name }}. Para aceptar esta invitación, abandona antes ese plan.",
+    family_invitation_own_family:
+      "Ya tienes un plan familiar propio. Para aceptar esta invitación, transfiere o cancela antes tu plan.",
+    family_invitation_not_eligible:
+      "Un buzón compartido no puede unirse a un plan familiar. Para aceptar esta invitación, usa tu cuenta personal.",
+    family_invitation_other_account_title:
+      "Esta invitación es para otra cuenta",
+    family_invitation_other_account:
+      "Iniciaste sesión como {{ email }}. Para unirte, cambia a la cuenta invitada.",
+    family_invitation_switch: "Cambiar a {{ email }}",
+    family_invitation_use_another: "Usar otra cuenta",
+    family_invitation_already_member: "Ya estás en este plan familiar",
+    family_invitation_signed_out:
+      "Para unirte, inicia sesión o crea una cuenta. Te añadimos al plan en cuanto inicias sesión.",
+    family_invitation_confirm_title: "¿Unirte al plan {{ plan }}?",
+    family_invitation_ends_card:
+      "Tu plan {{ plan }} termina en cuanto te unes y no se te vuelve a cobrar. El tiempo restante no se reembolsa.",
+    family_invitation_ends_google_play:
+      "Tu plan {{ plan }} termina en cuanto te unes. Tu suscripción de Google Play no se cancela al unirte, así que cancélala en Google Play para evitar más cobros.",
+    family_invitation_ends_prepaid:
+      "Tu plan {{ plan }} termina en cuanto te unes. Pierdes el tiempo prepagado restante y no se reembolsa.",
+    family_invitation_ends_lifetime:
+      "Tu plan {{ plan }} de por vida termina en cuanto te unes y no se reembolsa.",
+    family_invitation_shares_address:
+      "{{ name }} verá tu dirección principal, {{ email }}.",
+    family_invitation_open_link:
+      "Este enlace funciona una sola vez. Si te unes, se usa para {{ email }}.",
+    family_invitation_two_factor:
+      "Esta familia exige la autenticación de dos factores. Si la tienes desactivada, actívala después de unirte.",
+    family_invitation_storage: "Incluye {{ size }} de almacenamiento para ti",
+    family_invitation_storage_shared: "Incluye almacenamiento compartido",
+    family_invite_self:
+      "No puedes invitarte a ti mismo. Introduce la dirección de otra persona.",
+    family_invite_member_exists: "Esta persona ya está en tu plan familiar.",
     family_join_signed_in_as: "Sesión iniciada como {{ email }}",
-    family_join_already_in_group:
-      "Esta cuenta ya pertenece a un plan familiar. Para unirte con otra cuenta, cambia a ella y vuelve a abrir este enlace.",
-    family_invite_wrong_recipient:
-      "Esta invitación se envió a otra dirección. Pide a quien te la envió que comparta el enlace directamente.",
     family_member_owner: "Propietario",
     family_member_member: "Miembro",
     family_member_grace: "Periodo de gracia",
@@ -3025,12 +3074,8 @@ export const es = {
       "Dispondrás de 30 días de acceso antes de que tu plan vuelva a Gratuito. Tu correo y tus datos permanecen contigo.",
     family_leave_confirm_action: "Abandonar",
     family_join_title: "Unirse a un plan familiar en Aster Mail",
-    family_join_body:
-      "Te han invitado a unirte a un plan familiar de correo electrónico privado y cifrado.",
     family_join_create_account: "Crear cuenta y unirse",
     family_join_login: "Iniciar sesión y unirse",
-    family_join_invalid:
-      "Este enlace de invitación ha caducado o ya no es válido.",
     invite_title_named: "{{ name }} te invitó a Aster Mail",
     invite_title_generic: "Te han invitado a Aster Mail",
     invite_subtitle:
@@ -3049,29 +3094,7 @@ export const es = {
       "Puede haber caducado o el enlace puede ser incorrecto. Aún puedes crear una cuenta gratuita de Aster Mail.",
     invite_not_found_cta_register: "Crea tu cuenta",
     invite_not_found_cta_sign_in: "Iniciar sesión",
-    family_join_inviter: "{{ name }} te ha invitado",
-    family_join_shared_storage: "almacenamiento compartido",
-    family_join_storage_suffix: "{{ size }} de almacenamiento",
-    family_join_benefits_heading: "Lo que obtienes",
-    family_join_benefit_private_inbox:
-      "Tu propia bandeja de entrada privada y cifrada",
-    family_join_benefit_separate: "Separada de otros miembros de la familia",
-    family_join_benefit_e2e: "Correo cifrado de extremo a extremo",
-    family_join_benefit_no_tracking: "Sin anuncios, sin rastreo",
-    family_join_2fa_title: "Requisito de seguridad",
-    family_join_2fa_body:
-      "Esta familia requiere autenticación de dos factores. Deberás activar la 2FA después de unirte.",
-    family_join_accept: "Aceptar y unirse",
-    family_join_joining: "Uniéndose...",
-    family_join_success_title: "Te damos la bienvenida al plan familiar",
-    family_join_success_body:
-      "Te has unido al plan familiar con {{ size }} de almacenamiento.",
-    family_join_redirecting: "Redirigiendo a tu bandeja de entrada...",
-    family_join_invalid_title: "Invitación no válida",
-    family_join_invalid_link: "Enlace de invitación no válido.",
-    family_join_failed:
-      "No pudimos añadirte a esta familia. La invitación puede haber caducado o ya haberse usado.",
-    family_join_sign_in_cta: "Iniciar sesión en Aster",
+    family_join_invalid_title: "Esta invitación no está disponible",
     family_join_terms_prefix: "Al unirte, aceptas nuestros",
     family_join_terms_link: "Términos de servicio",
     family_join_terms_and: "y",

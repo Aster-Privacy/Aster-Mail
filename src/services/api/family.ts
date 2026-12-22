@@ -190,10 +190,88 @@ export function revoke_invite(
 
 export function join_family(
   token: string,
+  confirmed: boolean,
+  session_unverified = false,
 ): Promise<ApiResponse<JoinFamilyResponse>> {
-  return api_client.post<JoinFamilyResponse>("/payments/v1/family/join", {
-    token,
-  });
+  return api_client.post<JoinFamilyResponse>(
+    "/payments/v1/family/join",
+    { token, confirmed },
+    session_unverified ? { public_endpoint: true } : {},
+  );
+}
+
+export type FamilyInvitationState =
+  | "ready"
+  | "other_family"
+  | "full"
+  | "unavailable"
+  | "other_account"
+  | "already_member"
+  | "not_eligible"
+  | "gone";
+
+export type ReplacedPlanBilling =
+  | "card"
+  | "google_play"
+  | "prepaid"
+  | "lifetime";
+
+export interface FamilyInvitation {
+  state: FamilyInvitationState;
+  id: string | null;
+  owner_name: string | null;
+  plan_name: string | null;
+  allocated_storage_bytes: number | null;
+  require_two_factor: boolean;
+  created_at: string | null;
+  expires_at: string | null;
+  account_address: string;
+  needs_confirmation: boolean;
+  open_link: boolean;
+  shares_main_address: boolean;
+  replaces_plan: { name: string; billing: ReplacedPlanBilling } | null;
+  current_owner_name: string | null;
+}
+
+export const FAMILY_INVITATIONS_PATH = "/payments/v1/family/invitations";
+
+export function list_family_invitations(): Promise<
+  ApiResponse<{ invitations: FamilyInvitation[] }>
+> {
+  return api_client.get<{ invitations: FamilyInvitation[] }>(
+    FAMILY_INVITATIONS_PATH,
+    { skip_cache: true },
+  );
+}
+
+export function get_family_invitation(
+  token: string,
+  session_unverified = false,
+): Promise<ApiResponse<FamilyInvitation>> {
+  return api_client.post<FamilyInvitation>(
+    `${FAMILY_INVITATIONS_PATH}/status`,
+    { token },
+    session_unverified ? { public_endpoint: true } : {},
+  );
+}
+
+export function accept_family_invitation(
+  id: string,
+  confirmed: boolean,
+): Promise<ApiResponse<JoinFamilyResponse>> {
+  return api_client.post<JoinFamilyResponse>(
+    `${FAMILY_INVITATIONS_PATH}/${encodeURIComponent(id)}/accept`,
+    { confirmed },
+  );
+}
+
+export function decline_family_invitation(
+  id: string,
+): Promise<ApiResponse<{ id: string }>> {
+  return api_client.post<{ id: string }>(
+    `${FAMILY_INVITATIONS_PATH}/${encodeURIComponent(id)}/decline`,
+    {},
+  );
 }
 
 export function remove_family_member(

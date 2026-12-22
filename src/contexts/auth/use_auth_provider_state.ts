@@ -128,7 +128,7 @@ import {
   account_index_routing_enabled,
   app_pathname,
   get_active_account_index,
-  is_gift_claim_path,
+  stays_open_signed_out,
   is_public_entry_path,
   redirect_to_account_index,
 } from "@/lib/account_index_url";
@@ -907,7 +907,7 @@ export function use_auth_provider_state() {
               caught,
             ),
           );
-        if (!is_gift_claim_path(path)) navigate(restore_path(""));
+        if (!stays_open_signed_out(path)) navigate(restore_path(""));
 
         return;
       }
@@ -948,7 +948,7 @@ export function use_auth_provider_state() {
       const local = target?.user.email.split("@")[0] ?? "";
 
       if (message_key) show_toast(t(message_key), "info");
-      if (!is_gift_claim_path(path)) navigate(restore_path(local, reason));
+      if (!stays_open_signed_out(path)) navigate(restore_path(local, reason));
     };
 
     const handle_session_expired = async () => {

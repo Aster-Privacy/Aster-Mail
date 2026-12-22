@@ -41,6 +41,7 @@ export const MAIL_EVENTS = {
   CONTACTS_CHANGED: "astermail:contacts-changed",
   SNOOZED_CHANGED: "astermail:snoozed-changed",
   TAGS_CHANGED: "astermail:tags-changed",
+  FAMILY_CHANGED: "astermail:family-changed",
   DEFINITIONS_STALE: "astermail:definitions-stale",
   ALIASES_CHANGED: "astermail:aliases-changed",
   THREAD_REPLY_SENT: "astermail:thread-reply-sent",
@@ -211,6 +212,7 @@ type EventDetailMap = {
   [MAIL_EVENTS.CONTACTS_CHANGED]: undefined;
   [MAIL_EVENTS.SNOOZED_CHANGED]: undefined;
   [MAIL_EVENTS.TAGS_CHANGED]: undefined;
+  [MAIL_EVENTS.FAMILY_CHANGED]: undefined;
   [MAIL_EVENTS.DEFINITIONS_STALE]: undefined;
   [MAIL_EVENTS.ALIASES_CHANGED]: undefined;
   [MAIL_EVENTS.THREAD_REPLY_SENT]: ThreadReplySentEventDetail;
@@ -332,6 +334,10 @@ export function emit_email_sent(): void {
 
 export function emit_drafts_changed(): void {
   mail_event_bus.emit(MAIL_EVENTS.DRAFTS_CHANGED);
+}
+
+export function emit_family_changed(): void {
+  mail_event_bus.emit(MAIL_EVENTS.FAMILY_CHANGED);
 }
 
 export function emit_folders_changed(): void {

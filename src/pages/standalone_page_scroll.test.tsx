@@ -54,6 +54,11 @@ vi.mock("@/services/api/invite", () => ({
 
 vi.mock("@/services/api/family", () => ({
   preview_invite: () => Promise.resolve({ data: { valid: false } }),
+  get_family_invitation: () =>
+    Promise.resolve({ code: "UNAUTHORIZED", status: 401 }),
+  list_family_invitations: () => Promise.resolve({ data: { invitations: [] } }),
+  accept_family_invitation: vi.fn(),
+  decline_family_invitation: vi.fn(),
   join_family: vi.fn(),
 }));
 

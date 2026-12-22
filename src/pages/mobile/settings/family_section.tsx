@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { FamilyInvitationCards } from "@/components/family/family_invitation_cards";
+import { invite_error_message } from "@/components/family/invitation_text";
 import type {
   FamilyGroupResponse,
   FamilyMemberInfo,
@@ -68,6 +70,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_auth } from "@/contexts/auth_context";
 import { copy_pending_text } from "@/utils/copy_text";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
+import { MAIL_EVENTS, mail_event_bus } from "@/hooks/mail_events";
 import { use_sticky_value } from "@/hooks/use_sticky_value";
 
 const GB = 1_073_741_824;
@@ -171,6 +174,10 @@ export function FamilySection({
 
   useEffect(() => {
     load();
+
+    return mail_event_bus.subscribe(MAIL_EVENTS.FAMILY_CHANGED, () => {
+      void load();
+    });
   }, [load]);
 
   const handle_invite_email = useCallback(async () => {
@@ -191,7 +198,7 @@ export function FamilySection({
       );
 
       if (res.error) {
-        show_toast(res.error, "error");
+        show_toast(invite_error_message(t, res), "error");
         turnstile_invite_ref.current?.reset();
         set_invite_captcha(null);
 
@@ -359,6 +366,10 @@ export function FamilySection({
           on_close={on_close}
           title={t("settings.family_plan_title")}
         />
+        <FamilyInvitationCards
+          card_class_name="rounded-2xl bg-[var(--mobile-bg-card)] px-4 py-3.5"
+          class_name="space-y-3 px-4 pt-4"
+        />
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
           <p className="text-[15px] text-[var(--text-primary)]">
             {load_error
@@ -412,6 +423,10 @@ export function FamilySection({
       />
 
       <div className="flex-1 overflow-y-auto pb-12">
+        <FamilyInvitationCards
+          card_class_name="rounded-2xl bg-[var(--mobile-bg-card)] px-4 py-3.5"
+          class_name="space-y-3 px-4 pt-4"
+        />
         <div className="px-4 pt-4 pb-1">
           <div className="rounded-2xl bg-[var(--mobile-bg-card)] px-4 py-3.5">
             <div className="mb-1.5 flex items-center justify-between text-[13px]">

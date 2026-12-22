@@ -2951,11 +2951,59 @@ export const tr = {
     family_invite_expires: "Son geçerlilik: {{date}}",
     family_invite_pending: "Beklemede",
     family_invite_revoke: "İptal Et",
+    family_invitations_heading: "Aile planı davetleri",
+    family_invitation_message: "{{ name }} sizi {{ plan }} planına davet etti",
+    family_invitation_accept: "Kabul et",
+    family_invitation_decline: "Reddet",
+    family_invitation_join: "Plana katıl",
+    family_invitation_joined: "{{ plan }} planına katıldınız",
+    family_invitation_declined: "Davet reddedildi",
+    family_invitation_changed:
+      "Bu davet değişti. Gözden geçirip yeniden deneyin.",
+    family_invitation_retry:
+      "Aster'a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
+    family_invitation_gone:
+      "Bu davetin süresi doldu, davet iptal edildi veya zaten kullanıldı. Plan sahibinden yeni bir davet göndermesini isteyin.",
+    family_invitation_full:
+      "Bu planda yer kalmadı. {{ name }} adlı kişiden yer açmasını isteyip yeniden deneyin.",
+    family_invitation_unavailable:
+      "Şu anda bu plana katılamazsınız. Ayrıntılar için {{ name }} ile görüşün.",
+    family_invitation_other_family:
+      "Zaten {{ name }} adlı kişinin aile planındasınız. Bu daveti kabul etmek için önce o plandan ayrılın.",
+    family_invitation_own_family:
+      "Zaten kendi aile planınız var. Bu daveti kabul etmek için önce planınızı devredin veya iptal edin.",
+    family_invitation_not_eligible:
+      "Paylaşılan bir posta kutusu aile planına katılamaz. Bu daveti kabul etmek için kişisel hesabınızı kullanın.",
+    family_invitation_other_account_title: "Bu davet başka bir hesap için",
+    family_invitation_other_account:
+      "{{ email }} olarak oturum açtınız. Katılmak için davet edilen hesaba geçin.",
+    family_invitation_switch: "{{ email }} hesabına geç",
+    family_invitation_use_another: "Başka bir hesap kullan",
+    family_invitation_already_member: "Zaten bu aile planındasınız",
+    family_invitation_signed_out:
+      "Katılmak için oturum açın veya hesap oluşturun. Oturum açtığınız anda plana eklenirsiniz.",
+    family_invitation_confirm_title:
+      "{{ plan }} planına katılmak istiyor musunuz?",
+    family_invitation_ends_card:
+      "{{ plan }} planınız katıldığınız anda sona erer ve sizden bir daha ücret alınmaz. Kalan süre için iade yapılmaz.",
+    family_invitation_ends_google_play:
+      "{{ plan }} planınız katıldığınız anda sona erer. Google Play aboneliğiniz iptal edilmez. Başka ücret alınmaması için aboneliği Google Play'de iptal edin.",
+    family_invitation_ends_prepaid:
+      "{{ plan }} planınız katıldığınız anda sona erer. Kalan ön ödemeli süreyi kaybedersiniz ve iade yapılmaz.",
+    family_invitation_ends_lifetime:
+      "Ömür boyu {{ plan }} planınız katıldığınız anda sona erer ve iade yapılmaz.",
+    family_invitation_shares_address:
+      "{{ name }} ana adresinizi görür: {{ email }}.",
+    family_invitation_open_link:
+      "Bu bağlantı bir kez çalışır. Katılırsanız {{ email }} için kullanılır.",
+    family_invitation_two_factor:
+      "Bu aile iki faktörlü kimlik doğrulama gerektirir. Sizinki kapalıysa katıldıktan sonra açın.",
+    family_invitation_storage: "Size özel {{ size }} depolama alanı içerir",
+    family_invitation_storage_shared: "Paylaşılan depolama alanı içerir",
+    family_invite_self:
+      "Kendinizi davet edemezsiniz. Başka bir kişinin adresini girin.",
+    family_invite_member_exists: "Bu kişi zaten aile planınızda.",
     family_join_signed_in_as: "{{ email }} olarak oturum açıldı",
-    family_join_already_in_group:
-      "Bu hesap zaten bir aile planına dahil. Başka bir hesapla katılmak için o hesaba geçin ve bu bağlantıyı yeniden açın.",
-    family_invite_wrong_recipient:
-      "Bu davet farklı bir adrese gönderildi. Göndericiden davet bağlantısını doğrudan paylaşmasını isteyin.",
     family_member_owner: "Sahip",
     family_member_member: "Üye",
     family_member_grace: "Ek süre",
@@ -2977,12 +3025,8 @@ export const tr = {
       "Planınız Ücretsiz'e dönmeden önce 30 günlük erişime sahip olacaksınız. Postalarınız ve verileriniz sizde kalır.",
     family_leave_confirm_action: "Ayrıl",
     family_join_title: "Aster Mail'de bir aile planına katıl",
-    family_join_body:
-      "Gizli, şifreli bir e-posta aile planına katılmaya davet edildiniz.",
     family_join_create_account: "Hesap oluştur ve katıl",
     family_join_login: "Oturum aç ve katıl",
-    family_join_invalid:
-      "Bu davet bağlantısının süresi dolmuş veya artık geçerli değil.",
     invite_title_named: "{{ name }} sizi Aster Mail'e davet etti",
     invite_title_generic: "Aster Mail'e davet edildiniz",
     invite_subtitle:
@@ -3000,28 +3044,7 @@ export const tr = {
       "Süresi dolmuş ya da bağlantı hatalı olabilir. Yine de ücretsiz bir Aster Mail hesabı oluşturabilirsiniz.",
     invite_not_found_cta_register: "Hesabınızı oluşturun",
     invite_not_found_cta_sign_in: "Giriş yapın",
-    family_join_inviter: "{{ name }} sizi davet etti",
-    family_join_shared_storage: "paylaşılan depolama",
-    family_join_storage_suffix: "{{ size }} depolama",
-    family_join_benefits_heading: "Neler elde edersiniz",
-    family_join_benefit_private_inbox: "Kendi özel, şifreli gelen kutunuz",
-    family_join_benefit_separate: "Diğer aile üyelerinden ayrı",
-    family_join_benefit_e2e: "Uçtan uca şifreli e-posta",
-    family_join_benefit_no_tracking: "Reklam yok, takip yok",
-    family_join_2fa_title: "Güvenlik gereksinimi",
-    family_join_2fa_body:
-      "Bu aile iki faktörlü kimlik doğrulama gerektirir. Katıldıktan sonra 2FA'yı etkinleştirmeniz gerekir.",
-    family_join_accept: "Kabul et ve katıl",
-    family_join_joining: "Katılıyor...",
-    family_join_success_title: "Aile planına hoş geldiniz",
-    family_join_success_body:
-      "{{ size }} depolama alanına sahip aile planına katıldınız.",
-    family_join_redirecting: "Gelen kutunuza yönlendiriliyor...",
-    family_join_invalid_title: "Geçersiz davet",
-    family_join_invalid_link: "Geçersiz davet bağlantısı.",
-    family_join_failed:
-      "Sizi bu aileye ekleyemedik. Davetin süresi dolmuş veya zaten kullanılmış olabilir.",
-    family_join_sign_in_cta: "Aster'e giriş yap",
+    family_join_invalid_title: "Bu davet kullanılamıyor",
     family_join_terms_prefix: "Katılarak şunları kabul etmiş olursunuz:",
     family_join_terms_link: "Hizmet Şartları",
     family_join_terms_and: "ve",

@@ -2973,11 +2973,52 @@ export const ja = {
     family_invite_expires: "有効期限 {{date}}",
     family_invite_pending: "保留中",
     family_invite_revoke: "取り消す",
+    family_invitations_heading: "ファミリープランへの招待",
+    family_invitation_message: "{{ name }}さんから{{ plan }}プランへの招待が届いています",
+    family_invitation_accept: "承諾",
+    family_invitation_decline: "辞退",
+    family_invitation_join: "プランに参加",
+    family_invitation_joined: "{{ plan }}プランに参加しました",
+    family_invitation_declined: "招待を辞退しました",
+    family_invitation_changed: "この招待の内容が変わりました。確認してから、もう一度お試しください。",
+    family_invitation_retry: "Asterに接続できませんでした。接続を確認してから、もう一度お試しください。",
+    family_invitation_gone:
+      "この招待は期限切れか、取り消し済みか、使用済みです。プランのオーナーに新しい招待を送ってもらってください。",
+    family_invitation_full:
+      "このプランには空きがありません。{{ name }}さんに空きを作ってもらってから、もう一度お試しください。",
+    family_invitation_unavailable:
+      "現在、このプランには参加できません。詳しくは{{ name }}さんにお問い合わせください。",
+    family_invitation_other_family:
+      "すでに{{ name }}さんのファミリープランに参加しています。この招待を承諾するには、先にそのプランから退出してください。",
+    family_invitation_own_family:
+      "すでにご自身のファミリープランをお持ちです。この招待を承諾するには、先にプランを譲渡するか解約してください。",
+    family_invitation_not_eligible:
+      "共有メールボックスはファミリープランに参加できません。この招待を承諾するには、個人用アカウントを使用してください。",
+    family_invitation_other_account_title: "この招待は別のアカウント宛てです",
+    family_invitation_other_account:
+      "{{ email }}としてサインインしています。参加するには、招待されたアカウントに切り替えてください。",
+    family_invitation_switch: "{{ email }}に切り替える",
+    family_invitation_use_another: "別のアカウントを使用",
+    family_invitation_already_member: "すでにこのファミリープランに参加しています",
+    family_invitation_signed_out:
+      "参加するには、サインインするかアカウントを作成してください。サインインするとすぐにプランに追加されます。",
+    family_invitation_confirm_title: "{{ plan }}プランに参加しますか？",
+    family_invitation_ends_card:
+      "参加すると、現在の{{ plan }}プランはすぐに終了し、以後の請求はありません。残りの期間は返金されません。",
+    family_invitation_ends_google_play:
+      "参加すると、現在の{{ plan }}プランはすぐに終了します。Google Playの定期購入は解約されないため、今後の請求を止めるにはGoogle Playで解約してください。",
+    family_invitation_ends_prepaid:
+      "参加すると、現在の{{ plan }}プランはすぐに終了します。前払いした残りの期間は失われ、返金されません。",
+    family_invitation_ends_lifetime: "参加すると、永久版の{{ plan }}プランはすぐに終了し、返金されません。",
+    family_invitation_shares_address:
+      "{{ name }}さんにメインのアドレス（{{ email }}）が表示されます。",
+    family_invitation_open_link: "このリンクは1回だけ使用できます。参加すると、{{ email }}用に使用されます。",
+    family_invitation_two_factor: "このファミリーでは2要素認証が必要です。オフの場合は、参加後にオンにしてください。",
+    family_invitation_storage: "{{ size }}の専用ストレージが含まれます",
+    family_invitation_storage_shared: "共有ストレージが含まれます",
+    family_invite_self: "自分自身を招待することはできません。別の人のアドレスを入力してください。",
+    family_invite_member_exists: "この人はすでにファミリープランに参加しています。",
     family_join_signed_in_as: "{{ email }} としてログイン中",
-    family_join_already_in_group:
-      "このアカウントはすでにファミリープランに参加しています。別のアカウントで参加するには、そのアカウントに切り替えてからこのリンクをもう一度開いてください。",
-    family_invite_wrong_recipient:
-      "この招待は別のアドレス宛てに送られています。送信者に招待リンクを直接共有してもらってください。",
     family_member_owner: "オーナー",
     family_member_member: "メンバー",
     family_member_grace: "猶予期間",
@@ -2998,11 +3039,8 @@ export const ja = {
       "プランが無料版に戻るまで30日間アクセスできます。メールとデータはご本人に残ります。",
     family_leave_confirm_action: "退出",
     family_join_title: "Aster Mailのファミリープランに参加",
-    family_join_body:
-      "プライベートで暗号化されたメールのファミリープランに招待されました。",
     family_join_create_account: "アカウントを作成して参加",
     family_join_login: "サインインして参加",
-    family_join_invalid: "この招待リンクは期限切れか、無効になっています。",
     invite_title_named: "{{ name }} さんが Aster Mail に招待しました",
     invite_title_generic: "Aster Mail に招待されました",
     invite_subtitle:
@@ -3020,29 +3058,7 @@ export const ja = {
       "リンクの期限が切れているか、正しくない可能性があります。無料の Aster Mail アカウントを作成することもできます。",
     invite_not_found_cta_register: "アカウントを作成",
     invite_not_found_cta_sign_in: "サインイン",
-    family_join_inviter: "{{ name }} さんがあなたを招待しました",
-    family_join_shared_storage: "共有ストレージ",
-    family_join_storage_suffix: "ストレージ {{ size }}",
-    family_join_benefits_heading: "利用できる特典",
-    family_join_benefit_private_inbox:
-      "あなた専用のプライベートな暗号化受信トレイ",
-    family_join_benefit_separate: "他の家族メンバーとは分離",
-    family_join_benefit_e2e: "エンドツーエンドで暗号化されたメール",
-    family_join_benefit_no_tracking: "広告なし、追跡なし",
-    family_join_2fa_title: "セキュリティ要件",
-    family_join_2fa_body:
-      "このファミリーでは二要素認証が必要です。参加後に2FAを有効にする必要があります。",
-    family_join_accept: "承認して参加",
-    family_join_joining: "参加しています...",
-    family_join_success_title: "ファミリープランへようこそ",
-    family_join_success_body:
-      "ストレージ {{ size }} のファミリープランに参加しました。",
-    family_join_redirecting: "受信トレイにリダイレクトしています...",
-    family_join_invalid_title: "無効な招待",
-    family_join_invalid_link: "無効な招待リンクです。",
-    family_join_failed:
-      "このファミリーに追加できませんでした。招待の有効期限が切れているか、すでに使用されている可能性があります。",
-    family_join_sign_in_cta: "Aster にサインイン",
+    family_join_invalid_title: "この招待は利用できません",
     family_join_terms_prefix: "参加すると、以下に同意したことになります",
     family_join_terms_link: "利用規約",
     family_join_terms_and: "および",

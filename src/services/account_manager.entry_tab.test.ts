@@ -73,10 +73,25 @@ describe("account for a fresh tab on an entry page", () => {
     seed();
   });
 
-  it("signs a fresh invite tab in with the account for its index", async () => {
+  it("opens a fresh family invitation tab with the last used account", async () => {
     const manager = await open_fresh_tab(
       `/join/family?token=${"a".repeat(64)}`,
     );
+
+    expect((await manager.get_current_account())?.id).toBe(SECOND);
+  });
+
+  it("uses the first account when the last used one is gone", async () => {
+    const saved = store.get(ACCOUNTS_KEY) as { current_account_id: string };
+
+    store.set(ACCOUNTS_KEY, { ...saved, current_account_id: "missing" });
+    const manager = await open_fresh_tab("/join/family?token=x");
+
+    expect((await manager.get_current_account())?.id).toBe(FIRST);
+  });
+
+  it("keeps the first account when the invitation address names it", async () => {
+    const manager = await open_fresh_tab("/u/0/join/family?token=x");
 
     expect((await manager.get_current_account())?.id).toBe(FIRST);
   });

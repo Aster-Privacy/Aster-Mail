@@ -2988,11 +2988,62 @@ export const de = {
     family_invite_expires: "Läuft am {{date}} ab",
     family_invite_pending: "Ausstehend",
     family_invite_revoke: "Widerrufen",
+    family_invitations_heading: "Einladungen zum Familientarif",
+    family_invitation_message:
+      "{{ name }} hat Sie zum Tarif {{ plan }} eingeladen",
+    family_invitation_accept: "Annehmen",
+    family_invitation_decline: "Ablehnen",
+    family_invitation_join: "Tarif beitreten",
+    family_invitation_joined: "Sie sind dem Tarif {{ plan }} beigetreten",
+    family_invitation_declined: "Einladung abgelehnt",
+    family_invitation_changed:
+      "Diese Einladung hat sich geändert. Prüfen Sie sie und versuchen Sie es dann erneut.",
+    family_invitation_retry:
+      "Aster ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es dann erneut.",
+    family_invitation_gone:
+      "Diese Einladung ist abgelaufen, wurde zurückgezogen oder bereits verwendet. Bitten Sie den Tarifinhaber um eine neue.",
+    family_invitation_full:
+      "In diesem Tarif ist kein Platz mehr frei. Bitten Sie {{ name }}, Platz zu schaffen, und versuchen Sie es dann erneut.",
+    family_invitation_unavailable:
+      "Sie können diesem Tarif derzeit nicht beitreten. Fragen Sie {{ name }} nach Einzelheiten.",
+    family_invitation_other_family:
+      "Sie gehören bereits zu einem Familientarif von {{ name }}. Verlassen Sie diesen Tarif zuerst, um die Einladung anzunehmen.",
+    family_invitation_own_family:
+      "Sie besitzen bereits einen Familientarif. Übertragen oder kündigen Sie ihn zuerst, um die Einladung anzunehmen.",
+    family_invitation_not_eligible:
+      "Ein gemeinsames Postfach kann keinem Familientarif beitreten. Verwenden Sie Ihr persönliches Konto, um die Einladung anzunehmen.",
+    family_invitation_other_account_title:
+      "Diese Einladung gilt für ein anderes Konto",
+    family_invitation_other_account:
+      "Sie sind als {{ email }} angemeldet. Wechseln Sie zum eingeladenen Konto, um beizutreten.",
+    family_invitation_switch: "Zu {{ email }} wechseln",
+    family_invitation_use_another: "Anderes Konto verwenden",
+    family_invitation_already_member:
+      "Sie gehören bereits zu diesem Familientarif",
+    family_invitation_signed_out:
+      "Melden Sie sich an oder erstellen Sie ein Konto, um beizutreten. Sobald Sie angemeldet sind, werden Sie dem Tarif hinzugefügt.",
+    family_invitation_confirm_title: "Dem Tarif {{ plan }} beitreten?",
+    family_invitation_ends_card:
+      "Ihr Tarif {{ plan }} endet mit dem Beitritt und wird nicht mehr berechnet. Die verbleibende Zeit wird nicht erstattet.",
+    family_invitation_ends_google_play:
+      "Ihr Tarif {{ plan }} endet mit dem Beitritt. Ihr Google Play-Abo wird dadurch nicht gekündigt. Kündigen Sie es in Google Play, um weitere Abbuchungen zu vermeiden.",
+    family_invitation_ends_prepaid:
+      "Ihr Tarif {{ plan }} endet mit dem Beitritt. Die verbleibende bezahlte Zeit verfällt und wird nicht erstattet.",
+    family_invitation_ends_lifetime:
+      "Ihr lebenslanger Tarif {{ plan }} endet mit dem Beitritt und wird nicht erstattet.",
+    family_invitation_shares_address:
+      "{{ name }} sieht dann Ihre Hauptadresse {{ email }}.",
+    family_invitation_open_link:
+      "Dieser Link funktioniert einmal. Wenn Sie beitreten, wird er für {{ email }} verwendet.",
+    family_invitation_two_factor:
+      "Diese Familie verlangt die Zwei-Faktor-Authentifizierung. Falls sie bei Ihnen deaktiviert ist, aktivieren Sie sie nach dem Beitritt.",
+    family_invitation_storage: "Enthält {{ size }} Speicherplatz für Sie",
+    family_invitation_storage_shared: "Enthält gemeinsamen Speicherplatz",
+    family_invite_self:
+      "Sie können sich nicht selbst einladen. Geben Sie die Adresse einer anderen Person ein.",
+    family_invite_member_exists:
+      "Diese Person gehört bereits zu Ihrem Familientarif.",
     family_join_signed_in_as: "Angemeldet als {{ email }}",
-    family_join_already_in_group:
-      "Dieses Konto gehört bereits zu einem Familientarif. Um mit einem anderen Konto beizutreten, wechseln Sie zu diesem Konto und öffnen Sie diesen Link erneut.",
-    family_invite_wrong_recipient:
-      "Diese Einladung wurde an eine andere Adresse gesendet. Bitten Sie den Absender, den Einladungslink direkt zu teilen.",
     family_member_owner: "Inhaber",
     family_member_member: "Mitglied",
     family_member_grace: "Übergangsfrist",
@@ -3013,12 +3064,8 @@ export const de = {
       "Sie haben noch 30 Tage Zugriff, bevor Ihr Tarif auf Kostenlos zurückgesetzt wird. Ihre E-Mails und Daten bleiben erhalten.",
     family_leave_confirm_action: "Verlassen",
     family_join_title: "Einem Familientarif bei Aster Mail beitreten",
-    family_join_body:
-      "Sie wurden eingeladen, einem privaten, verschlüsselten E-Mail-Familientarif beizutreten.",
     family_join_create_account: "Konto erstellen & beitreten",
     family_join_login: "Anmelden & beitreten",
-    family_join_invalid:
-      "Dieser Einladungslink ist abgelaufen oder nicht mehr gültig.",
     invite_title_named: "{{ name }} hat Sie zu Aster Mail eingeladen",
     invite_title_generic: "Sie wurden zu Aster Mail eingeladen",
     invite_subtitle:
@@ -3037,29 +3084,7 @@ export const de = {
       "Die Einladung ist möglicherweise abgelaufen, oder der Link ist falsch. Sie können trotzdem ein kostenloses Aster Mail-Konto erstellen.",
     invite_not_found_cta_register: "Konto erstellen",
     invite_not_found_cta_sign_in: "Anmelden",
-    family_join_inviter: "{{ name }} hat Sie eingeladen",
-    family_join_shared_storage: "gemeinsamer Speicher",
-    family_join_storage_suffix: "{{ size }} Speicher",
-    family_join_benefits_heading: "Das erhalten Sie",
-    family_join_benefit_private_inbox:
-      "Ihr eigenes privates, verschlüsseltes Postfach",
-    family_join_benefit_separate: "Getrennt von anderen Familienmitgliedern",
-    family_join_benefit_e2e: "Ende-zu-Ende-verschlüsselte E-Mail",
-    family_join_benefit_no_tracking: "Keine Werbung, kein Tracking",
-    family_join_2fa_title: "Sicherheitsanforderung",
-    family_join_2fa_body:
-      "Diese Familie erfordert die Zwei-Faktor-Authentifizierung. Nach dem Beitritt müssen Sie 2FA aktivieren.",
-    family_join_accept: "Annehmen & beitreten",
-    family_join_joining: "Beitreten...",
-    family_join_success_title: "Willkommen im Familientarif",
-    family_join_success_body:
-      "Sie sind dem Familientarif mit {{ size }} Speicher beigetreten.",
-    family_join_redirecting: "Weiterleitung zu Ihrem Postfach...",
-    family_join_invalid_title: "Ungültige Einladung",
-    family_join_invalid_link: "Ungültiger Einladungslink.",
-    family_join_failed:
-      "Wir konnten Sie nicht zu dieser Familie hinzufügen. Die Einladung ist möglicherweise abgelaufen oder wurde bereits verwendet.",
-    family_join_sign_in_cta: "Bei Aster anmelden",
+    family_join_invalid_title: "Diese Einladung ist nicht verfügbar",
     family_join_terms_prefix: "Mit dem Beitritt akzeptieren Sie unsere",
     family_join_terms_link: "Nutzungsbedingungen",
     family_join_terms_and: "und",

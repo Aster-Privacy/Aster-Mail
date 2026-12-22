@@ -18,66 +18,126 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useState, useEffect, useRef } from "react";
-import { useSearchParams, useNavigate, Link } from "react-router-dom";
-import {
-  UserGroupIcon,
-  CheckCircleIcon,
-  ExclamationTriangleIcon,
-  ShieldCheckIcon,
-} from "@heroicons/react/24/solid";
+import type { ReactNode } from "react";
 
-import {
-  join_family,
-  preview_invite,
-  type InvitePreview,
-} from "@/services/api/family";
-import { use_auth } from "@/contexts/auth/use_auth_hook";
-import { use_i18n } from "@/lib/i18n/context";
-import { format_bytes } from "@/lib/utils";
-import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+
 import { Logo } from "@/components/auth/auth_styles";
 import { ScrollablePage } from "@/components/common/scrollable_page";
-import { settle_within } from "@/lib/settle_within";
+import {
+  invitation_consequences,
+  invitation_message,
+  invitation_obstacle,
+  invitation_storage,
+} from "@/components/family/invitation_text";
+import { show_toast } from "@/components/toast/simple_toast";
+import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
+import { build_restore_sign_in_path } from "@/contexts/auth/restore_sign_in_path";
+import { use_auth } from "@/contexts/auth/use_auth_hook";
+import { use_join_family } from "@/hooks/use_join_family";
+import {
+  account_index_path,
+  account_index_routing_enabled,
+} from "@/lib/account_index_url";
+import { hard_redirect } from "@/lib/hard_redirect";
+import { use_i18n } from "@/lib/i18n/context";
+import { set_post_switch_path } from "@/lib/post_switch_path";
+import { UNLIMITED_ACCOUNTS } from "@/services/plan_limits";
 
-const PREVIEW_TIMEOUT_MS = 15000;
-const AUTH_WAIT_MS = 15000;
+const AUTH_WAIT_MS = 15_000;
+const JOIN_PATHNAME = "/join/family";
+const PRIMARY_ACTION =
+  "aster_btn aster_btn_depth aster_btn_lg w-full text-center block";
+const SECONDARY_ACTION =
+  "aster_btn aster_btn_secondary aster_btn_lg w-full text-center block";
 
-const TRANSPORT_FAILURE_CODES = new Set([
-  "NETWORK_ERROR",
-  "TIMEOUT_ERROR",
-  "SERVER_ERROR",
-]);
+function JoinFamilyLayout({
+  title,
+  lines = [],
+  children,
+}: {
+  title: string;
+  lines?: (string | null | undefined)[];
+  children: ReactNode;
+}) {
+  return (
+    <ScrollablePage class_name="bg-surf-secondary" inner_class_name="p-4">
+      <main className="max-w-sm w-full space-y-6">
+        <div className="flex flex-col items-center gap-6 text-center">
+          <Logo />
+          <div className="w-full space-y-3" role="status">
+            <h1 className="text-2xl font-bold text-txt-primary [overflow-wrap:anywhere]">
+              {title}
+            </h1>
+            {lines
+              .filter((line) => line)
+              .map((line) => (
+                <p
+                  key={line}
+                  className="text-sm leading-relaxed text-txt-secondary [overflow-wrap:anywhere]"
+                >
+                  {line}
+                </p>
+              ))}
+          </div>
+        </div>
+        <div className="space-y-3">{children}</div>
+      </main>
+    </ScrollablePage>
+  );
+}
 
-function is_transport_failure(code?: string): boolean {
-  return code !== undefined && TRANSPORT_FAILURE_CODES.has(code);
+function JoinFamilyTerms() {
+  const { t } = use_i18n();
+
+  return (
+    <p className="pt-3 text-center text-xs text-txt-muted">
+      {t("settings.family_join_terms_prefix")}{" "}
+      <a
+        className="underline"
+        href="https://astermail.org/terms"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        {t("settings.family_join_terms_link")}
+      </a>{" "}
+      {t("settings.family_join_terms_and")}{" "}
+      <a
+        className="underline"
+        href="https://astermail.org/privacy"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        {t("settings.family_join_privacy_link")}
+      </a>
+    </p>
+  );
 }
 
 export default function JoinFamilyPage() {
   const [search_params] = useSearchParams();
   const navigate = useNavigate();
-  const { is_authenticated, is_loading, user } = use_auth();
+  const {
+    is_authenticated,
+    is_loading,
+    user,
+    accounts,
+    current_account_id,
+    max_account_limit,
+    set_is_adding_account,
+    switch_to_account,
+  } = use_auth();
   const { t } = use_i18n();
   const token = search_params.get("token") ?? "";
-
-  const [preview, set_preview] = useState<InvitePreview | null>(null);
-  const [preview_loading, set_preview_loading] = useState(true);
-  const [joining, set_joining] = useState(false);
-  const [error_msg, set_error_msg] = useState<string | null>(null);
-  const [is_wrong_recipient, set_is_wrong_recipient] = useState(false);
-  const [is_already_in_group, set_is_already_in_group] = useState(false);
-  const [joined_bytes, set_joined_bytes] = useState<number | null>(null);
-  const [preview_attempt, set_preview_attempt] = useState(0);
-  const [preview_unreachable, set_preview_unreachable] = useState(false);
   const [auth_wait_expired, set_auth_wait_expired] = useState(false);
-  const redirect_timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (redirect_timer.current) clearTimeout(redirect_timer.current);
-    },
-    [],
-  );
+  const [switching_id, set_switching_id] = useState<string | null>(null);
+  const { view, is_joining, open_invitation, confirm_join } = use_join_family({
+    token,
+    is_ready: !is_loading,
+    is_authenticated,
+    account_id: current_account_id,
+  });
 
   useEffect(() => {
     if (!is_loading) {
@@ -91,7 +151,9 @@ export default function JoinFamilyPage() {
     return () => clearTimeout(timer);
   }, [is_loading]);
 
-  const is_waiting = (is_loading && !auth_wait_expired) || preview_loading;
+  const is_waiting = is_loading
+    ? !auth_wait_expired
+    : view.kind === "loading";
 
   useEffect(() => {
     if (!is_waiting) {
@@ -99,88 +161,16 @@ export default function JoinFamilyPage() {
     }
   }, [is_waiting]);
 
-  useEffect(() => {
-    if (!token) {
-      set_preview_loading(false);
-      set_error_msg(t("settings.family_join_invalid_link"));
-
-      return;
-    }
-    let cancelled = false;
-
-    set_preview_loading(true);
-    set_error_msg(null);
-    set_preview_unreachable(false);
-
-    settle_within(preview_invite(token), PREVIEW_TIMEOUT_MS)
-      .then((r) => {
-        if (cancelled) return;
-
-        if (!r) {
-          set_preview_unreachable(true);
-          set_error_msg(t("common.something_went_wrong_try_again"));
-
-          return;
-        }
-
-        if (r.data?.valid) {
-          set_preview(r.data);
-
-          return;
-        }
-
-        if (!r.data && is_transport_failure(r.code)) {
-          set_preview_unreachable(true);
-          set_error_msg(t("common.something_went_wrong_try_again"));
-
-          return;
-        }
-
-        set_error_msg(t("settings.family_join_invalid"));
-      })
-      .finally(() => {
-        if (!cancelled) set_preview_loading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [token, t, preview_attempt]);
-
-  const handle_join = async () => {
-    if (!token || joining) return;
-    set_joining(true);
-    set_error_msg(null);
-    set_is_wrong_recipient(false);
-    set_is_already_in_group(false);
-    try {
-      const res = await join_family(token);
-
-      if (!res.data) {
-        const lowered_error = res.error?.toLowerCase() ?? "";
-
-        if (lowered_error.includes("different email")) {
-          set_is_wrong_recipient(true);
-        } else if (lowered_error.includes("already in a family group")) {
-          set_is_already_in_group(true);
-        } else {
-          set_error_msg(res.error || t("settings.family_join_failed"));
-        }
-
-        return;
-      }
-      set_joined_bytes(res.data.allocated_storage_bytes);
-      window.dispatchEvent(new CustomEvent("aster:plan-changed"));
-      redirect_timer.current = setTimeout(
-        () => navigate("/", { replace: true }),
-        2500,
-      );
-    } catch {
-      set_error_msg(t("settings.family_join_failed"));
-    } finally {
-      set_joining(false);
-    }
-  };
+  const join_search = `?token=${encodeURIComponent(token)}`;
+  const join_path = `${JOIN_PATHNAME}${join_search}`;
+  const current_account = accounts.find(
+    (account) => account.id === current_account_id,
+  );
+  const current_local = (
+    current_account?.user.email ??
+    user?.email ??
+    ""
+  ).split("@")[0];
 
   if (is_waiting) {
     return (
@@ -192,260 +182,281 @@ export default function JoinFamilyPage() {
 
   if (is_loading) {
     return (
-      <ScrollablePage class_name="bg-surf-secondary" inner_class_name="p-4">
-        <div className="max-w-sm w-full text-center space-y-6 flex flex-col items-center">
-          <Logo />
-          <ExclamationTriangleIcon className="w-12 h-12 text-red-500" />
-          <div className="space-y-2">
-            <h1 className="text-xl font-bold text-txt-primary">
-              {t("common.loading_stuck")}
-            </h1>
-            <p className="text-txt-muted text-sm">
-              {t("common.something_went_wrong_try_again")}
-            </p>
-          </div>
+      <JoinFamilyLayout
+        lines={[t("common.something_went_wrong_try_again")]}
+        title={t("common.loading_stuck")}
+      >
+        <button
+          className={PRIMARY_ACTION}
+          type="button"
+          onClick={() => window.location.reload()}
+        >
+          {t("common.retry")}
+        </button>
+      </JoinFamilyLayout>
+    );
+  }
+
+  const inbox_action = (class_name: string) =>
+    is_authenticated ? (
+      <button
+        className={class_name}
+        type="button"
+        onClick={() => navigate("/", { replace: true })}
+      >
+        {t("common.go_to_inbox")}
+      </button>
+    ) : (
+      <Link
+        className={class_name}
+        to={build_restore_sign_in_path(current_local, "/", "")}
+      >
+        {t("common.go_to_inbox")}
+      </Link>
+    );
+
+  if (view.kind === "gone") {
+    return (
+      <JoinFamilyLayout
+        lines={[t("settings.family_invitation_gone")]}
+        title={t("settings.family_join_invalid_title")}
+      >
+        {inbox_action(PRIMARY_ACTION)}
+      </JoinFamilyLayout>
+    );
+  }
+
+  if (view.kind === "unreachable" || view.kind === "loading") {
+    return (
+      <JoinFamilyLayout
+        lines={[t("settings.family_invitation_retry")]}
+        title={t("common.something_went_wrong")}
+      >
+        <button
+          className={PRIMARY_ACTION}
+          type="button"
+          onClick={open_invitation}
+        >
+          {t("common.retry")}
+        </button>
+      </JoinFamilyLayout>
+    );
+  }
+
+  if (view.kind === "signed_out") {
+    const { preview } = view;
+    const has_accounts = accounts.length > 0;
+    const sign_in = (
+      <Link
+        className={has_accounts ? PRIMARY_ACTION : SECONDARY_ACTION}
+        to={build_restore_sign_in_path(
+          current_local,
+          JOIN_PATHNAME,
+          join_search,
+        )}
+      >
+        {t("settings.family_join_login")}
+      </Link>
+    );
+    const create_account = (
+      <Link
+        className={has_accounts ? SECONDARY_ACTION : PRIMARY_ACTION}
+        to={`/register?next=${encodeURIComponent(join_path)}`}
+      >
+        {t("settings.family_join_create_account")}
+      </Link>
+    );
+
+    return (
+      <JoinFamilyLayout
+        lines={[
+          invitation_storage(t, preview.allocated_storage_bytes),
+          t("settings.family_invitation_signed_out"),
+          preview.require_2fa ? t("settings.family_invitation_two_factor") : "",
+        ]}
+        title={
+          preview.inviter_name && preview.plan_name
+            ? t("settings.family_invitation_message", {
+                name: preview.inviter_name,
+                plan: preview.plan_name,
+              })
+            : t("settings.family_join_title")
+        }
+      >
+        {has_accounts ? sign_in : create_account}
+        {has_accounts ? create_account : sign_in}
+        <JoinFamilyTerms />
+      </JoinFamilyLayout>
+    );
+  }
+
+  const { invitation } = view;
+
+  if (view.kind === "joined") {
+    return (
+      <JoinFamilyLayout
+        lines={[
+          invitation_storage(t, view.storage_bytes),
+          invitation.require_two_factor
+            ? t("settings.family_invitation_two_factor")
+            : "",
+          t("settings.family_join_signed_in_as", {
+            email: invitation.account_address,
+          }),
+        ]}
+        title={
+          invitation.plan_name
+            ? t("settings.family_invitation_joined", {
+                plan: invitation.plan_name,
+              })
+            : t("settings.family_invitation_already_member")
+        }
+      >
+        {inbox_action(PRIMARY_ACTION)}
+      </JoinFamilyLayout>
+    );
+  }
+
+  if (invitation.state === "ready") {
+    return (
+      <JoinFamilyLayout
+        lines={[
+          invitation_storage(t, invitation.allocated_storage_bytes),
+          ...invitation_consequences(t, invitation),
+          t("settings.family_join_signed_in_as", {
+            email: invitation.account_address,
+          }),
+        ]}
+        title={invitation_message(t, invitation)}
+      >
+        <button
+          className="aster_btn aster_btn_depth aster_btn_lg w-full flex items-center justify-center gap-2 disabled:opacity-60"
+          disabled={is_joining}
+          type="button"
+          onClick={() => confirm_join(invitation)}
+        >
+          {t("settings.family_invitation_join")}
+          {is_joining && <ButtonSpinner />}
+        </button>
+        {inbox_action(SECONDARY_ACTION)}
+        <JoinFamilyTerms />
+      </JoinFamilyLayout>
+    );
+  }
+
+  const is_account_problem =
+    invitation.state === "other_account" ||
+    invitation.state === "not_eligible";
+  const other_accounts = accounts.filter(
+    (account) =>
+      account.id !== current_account_id && account.kind !== "shared",
+  );
+
+  const handle_switch = async (account_id: string) => {
+    if (switching_id) return;
+
+    set_switching_id(account_id);
+
+    if (account_index_routing_enabled()) {
+      const index = accounts.findIndex((account) => account.id === account_id);
+
+      hard_redirect(account_index_path(index, join_path));
+
+      return;
+    }
+
+    set_post_switch_path(join_path);
+
+    try {
+      await switch_to_account(account_id);
+    } catch {
+      show_toast(t("settings.switch_failed"), "error");
+    } finally {
+      set_switching_id(null);
+    }
+  };
+
+  const handle_use_another = () => {
+    const personal_accounts = accounts.filter(
+      (account) => account.kind !== "shared",
+    );
+
+    if (
+      max_account_limit !== null &&
+      max_account_limit !== UNLIMITED_ACCOUNTS &&
+      max_account_limit > 0 &&
+      personal_accounts.length >= max_account_limit
+    ) {
+      show_toast(
+        t("auth.account_limit_for_plan", { max: String(max_account_limit) }),
+        "info",
+      );
+
+      return;
+    }
+
+    set_is_adding_account(true);
+    navigate(`/sign-in?next=${encodeURIComponent(join_path)}`);
+  };
+
+  return (
+    <JoinFamilyLayout
+      lines={[
+        invitation.state === "other_account"
+          ? t("settings.family_invitation_other_account", {
+              email: invitation.account_address,
+            })
+          : invitation_obstacle(t, invitation),
+        is_account_problem
+          ? ""
+          : t("settings.family_join_signed_in_as", {
+              email: invitation.account_address,
+            }),
+      ]}
+      title={
+        is_account_problem
+          ? t("settings.family_invitation_other_account_title")
+          : invitation_message(t, invitation)
+      }
+    >
+      {is_account_problem ? (
+        <>
+          {other_accounts.map((account) => (
+            <button
+              key={account.id}
+              className={`${PRIMARY_ACTION} truncate disabled:opacity-60`}
+              disabled={switching_id !== null}
+              type="button"
+              onClick={() => void handle_switch(account.id)}
+            >
+              {t("settings.family_invitation_switch", {
+                email: account.user.email,
+              })}
+            </button>
+          ))}
           <button
-            className="aster_btn aster_btn_depth aster_btn_lg w-full text-center block"
+            className={
+              other_accounts.length > 0 ? SECONDARY_ACTION : PRIMARY_ACTION
+            }
             type="button"
-            onClick={() => window.location.reload()}
+            onClick={handle_use_another}
+          >
+            {t("settings.family_invitation_use_another")}
+          </button>
+          {inbox_action(SECONDARY_ACTION)}
+        </>
+      ) : (
+        <>
+          <button
+            className={PRIMARY_ACTION}
+            type="button"
+            onClick={open_invitation}
           >
             {t("common.retry")}
           </button>
-        </div>
-      </ScrollablePage>
-    );
-  }
-
-  if (joined_bytes !== null) {
-    return (
-      <ScrollablePage class_name="bg-surf-secondary" inner_class_name="p-4">
-        <div className="max-w-sm w-full text-center space-y-6 flex flex-col items-center">
-          <CheckCircleIcon className="w-16 h-16 text-green-500" />
-          <div className="space-y-2">
-            <h1 className="text-2xl font-bold text-txt-primary">
-              {t("settings.family_join_success_title")}
-            </h1>
-            <p className="text-txt-muted">
-              {t("settings.family_join_success_body", {
-                size: format_bytes(joined_bytes),
-              })}
-            </p>
-            <p className="text-sm text-txt-muted">
-              {t("settings.family_join_redirecting")}
-            </p>
-          </div>
-          <div className="flex justify-center">
-            <Spinner size="sm" />
-          </div>
-        </div>
-      </ScrollablePage>
-    );
-  }
-
-  if (error_msg && !preview) {
-    return (
-      <ScrollablePage class_name="bg-surf-secondary" inner_class_name="p-4">
-        <div className="max-w-sm w-full text-center space-y-6 flex flex-col items-center">
-          <Logo />
-          <ExclamationTriangleIcon className="w-12 h-12 text-red-500" />
-          <div className="space-y-2">
-            <h1 className="text-xl font-bold text-txt-primary">
-              {preview_unreachable
-                ? t("common.something_went_wrong")
-                : t("settings.family_join_invalid_title")}
-            </h1>
-            <p className="text-txt-muted text-sm">{error_msg}</p>
-          </div>
-          {preview_unreachable && (
-            <button
-              className="aster_btn aster_btn_depth aster_btn_lg w-full text-center block"
-              type="button"
-              onClick={() => set_preview_attempt((n) => n + 1)}
-            >
-              {t("common.retry")}
-            </button>
-          )}
-          <Link
-            className={`aster_btn aster_btn_lg w-full text-center block ${
-              preview_unreachable ? "aster_btn_secondary" : "aster_btn_depth"
-            }`}
-            to="/sign-in"
-          >
-            {t("settings.family_join_sign_in_cta")}
-          </Link>
-        </div>
-      </ScrollablePage>
-    );
-  }
-
-  return (
-    <ScrollablePage class_name="bg-surf-secondary" inner_class_name="p-4">
-      <div className="max-w-sm w-full space-y-6">
-        <div className="text-center space-y-3 flex flex-col items-center">
-          <Logo />
-          <UserGroupIcon className="w-12 h-12 text-brand" />
-          <div>
-            <h1 className="text-2xl font-bold text-txt-primary">
-              {t("settings.family_join_title")}
-            </h1>
-            {preview?.inviter_name && (
-              <p className="text-txt-primary text-sm mt-2 font-medium">
-                {t("settings.family_join_inviter", {
-                  name: preview.inviter_name,
-                })}
-              </p>
-            )}
-            {preview?.plan_name && (
-              <p className="text-txt-muted text-sm mt-1">
-                {preview.plan_name}
-                {preview.allocated_storage_bytes
-                  ? ` · ${t("settings.family_join_storage_suffix", { size: format_bytes(preview.allocated_storage_bytes) })}`
-                  : ` · ${t("settings.family_join_shared_storage")}`}
-              </p>
-            )}
-            <p className="text-txt-muted text-sm mt-3 max-w-xs mx-auto leading-relaxed">
-              {t("settings.family_join_body")}
-            </p>
-          </div>
-        </div>
-
-        <div className="account_menu_card rounded-xl p-5 space-y-3">
-          <p className="text-[12px] font-semibold text-txt-muted">
-            {t("settings.family_join_benefits_heading")}
-          </p>
-          {[
-            t("settings.family_join_benefit_private_inbox"),
-            t("settings.family_join_benefit_separate"),
-            t("settings.family_join_benefit_e2e"),
-            t("settings.family_join_benefit_no_tracking"),
-          ].map((item) => (
-            <div key={item} className="flex items-center gap-2">
-              <CheckCircleIcon className="w-4 h-4 text-green-500 flex-shrink-0" />
-              <span className="text-sm text-txt-primary">{item}</span>
-            </div>
-          ))}
-        </div>
-
-        {preview?.require_2fa && (
-          <div
-            className="rounded-2xl p-4 space-y-2"
-            style={{ background: "#f59e0b", border: "none" }}
-          >
-            <div className="flex items-center gap-2">
-              <ShieldCheckIcon className="w-4 h-4 text-white flex-shrink-0" />
-              <p className="text-sm font-semibold text-white">
-                {t("settings.family_join_2fa_title")}
-              </p>
-            </div>
-            <p className="text-xs text-white">
-              {t("settings.family_join_2fa_body")}
-            </p>
-          </div>
-        )}
-
-        {is_already_in_group && (
-          <div
-            className="flex items-center gap-2 px-4 py-3 rounded-xl"
-            style={{
-              background: "#ef4444",
-              backgroundImage: "none",
-              border: "none",
-            }}
-          >
-            <ExclamationTriangleIcon className="w-4 h-4 text-white flex-shrink-0" />
-            <p className="text-sm font-medium text-white">
-              {t("settings.family_join_already_in_group")}
-            </p>
-          </div>
-        )}
-
-        {is_wrong_recipient && (
-          <div
-            className="flex items-center gap-2 px-4 py-3 rounded-xl"
-            style={{
-              background: "#ef4444",
-              backgroundImage: "none",
-              border: "none",
-            }}
-          >
-            <ExclamationTriangleIcon className="w-4 h-4 text-white flex-shrink-0" />
-            <p className="text-sm font-medium text-white">
-              {t("settings.family_invite_wrong_recipient")}
-            </p>
-          </div>
-        )}
-
-        {error_msg && (
-          <div
-            className="flex items-center gap-2 px-4 py-3 rounded-xl"
-            style={{
-              background: "#ef4444",
-              backgroundImage: "none",
-              border: "none",
-            }}
-          >
-            <ExclamationTriangleIcon className="w-4 h-4 text-white flex-shrink-0" />
-            <p className="text-sm font-medium text-white">{error_msg}</p>
-          </div>
-        )}
-
-        {is_authenticated && user?.email && (
-          <p className="text-center text-sm text-txt-muted">
-            {t("settings.family_join_signed_in_as", { email: user.email })}
-          </p>
-        )}
-
-        {is_authenticated && !is_wrong_recipient && !is_already_in_group ? (
-          <button
-            className="aster_btn aster_btn_depth aster_btn_lg w-full flex items-center justify-center gap-2 disabled:opacity-60"
-            disabled={joining}
-            onClick={handle_join}
-          >
-            {t("settings.family_join_accept")}
-            {joining && <ButtonSpinner />}
-          </button>
-        ) : (
-          <div className="space-y-3">
-            {!is_authenticated && (
-              <Link
-                className="aster_btn aster_btn_depth aster_btn_lg w-full text-center block"
-                to={`/register?next=${encodeURIComponent(`/join/family?token=${token}`)}`}
-              >
-                {t("settings.family_join_create_account")}
-              </Link>
-            )}
-            <Link
-              className={`aster_btn aster_btn_lg w-full text-center block ${
-                is_authenticated ? "aster_btn_depth" : "aster_btn_secondary"
-              }`}
-              to={`/sign-in?next=${encodeURIComponent(`/join/family?token=${token}`)}`}
-            >
-              {t("settings.family_join_login")}
-            </Link>
-          </div>
-        )}
-
-        <p className="text-center text-xs text-txt-muted">
-          {t("settings.family_join_terms_prefix")}{" "}
-          <a
-            className="underline"
-            href="https://astermail.org/terms"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {t("settings.family_join_terms_link")}
-          </a>{" "}
-          {t("settings.family_join_terms_and")}{" "}
-          <a
-            className="underline"
-            href="https://astermail.org/privacy"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {t("settings.family_join_privacy_link")}
-          </a>
-        </p>
-      </div>
-    </ScrollablePage>
+          {inbox_action(SECONDARY_ACTION)}
+        </>
+      )}
+    </JoinFamilyLayout>
   );
 }

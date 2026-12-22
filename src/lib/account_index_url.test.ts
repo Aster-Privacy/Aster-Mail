@@ -24,13 +24,16 @@ import {
   account_index_path,
   account_index_url,
   app_pathname,
+  is_family_invitation_path,
   is_gift_claim_path,
   is_public_entry_path,
   is_signed_in_entry_path,
   get_active_account_index,
   parse_account_index,
   resolve_account_basename,
+  stays_open_signed_out,
   strip_account_prefix,
+  was_account_named_in_url,
 } from "./account_index_url";
 
 function set_location(pathname: string, search = "", hash = ""): void {
@@ -166,6 +169,33 @@ describe("account_index_url", () => {
 
     expect(resolve_account_basename()).toBe("/u/0");
     expect(window.location.pathname).toBe("/u/0/user/1/all");
+  });
+});
+
+describe("family invitation path", () => {
+  it("matches only the family invitation page", () => {
+    expect(is_family_invitation_path("/join/family")).toBe(true);
+    expect(is_family_invitation_path("/join/family/")).toBe(true);
+
+    for (const path of ["/join", "/join/familyx", "/family/claim/a", "/"]) {
+      expect(is_family_invitation_path(path)).toBe(false);
+    }
+  });
+
+  it("stays open while signed out, like a gift link", () => {
+    expect(stays_open_signed_out("/join/family")).toBe(true);
+    expect(stays_open_signed_out("/gift/GIFT-AAAA")).toBe(true);
+    expect(stays_open_signed_out("/settings")).toBe(false);
+  });
+
+  it("remembers whether the address named an account", () => {
+    set_location("/join/family", "?token=x");
+    resolve_account_basename();
+    expect(was_account_named_in_url()).toBe(false);
+
+    set_location("/u/0/join/family", "?token=x");
+    resolve_account_basename();
+    expect(was_account_named_in_url()).toBe(true);
   });
 });
 

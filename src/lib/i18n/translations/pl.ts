@@ -3153,11 +3153,59 @@ export const pl = {
     family_invite_expires: "Wygasa {{date}}",
     family_invite_pending: "Oczekujące",
     family_invite_revoke: "Cofnij",
+    family_invitations_heading: "Zaproszenia do planu rodzinnego",
+    family_invitation_message: "{{ name }} zaprasza Cię do planu {{ plan }}",
+    family_invitation_accept: "Zaakceptuj",
+    family_invitation_decline: "Odrzuć",
+    family_invitation_join: "Dołącz do planu",
+    family_invitation_joined: "Dołączono do planu {{ plan }}",
+    family_invitation_declined: "Zaproszenie odrzucone",
+    family_invitation_changed:
+      "To zaproszenie się zmieniło. Sprawdź je i spróbuj ponownie.",
+    family_invitation_retry:
+      "Nie udało się połączyć z Aster. Sprawdź połączenie i spróbuj ponownie.",
+    family_invitation_gone:
+      "To zaproszenie wygasło, zostało anulowane lub już wykorzystane. Poproś właściciela planu o nowe.",
+    family_invitation_full:
+      "W tym planie nie ma już miejsca. Poproś właściciela ({{ name }}) o zwolnienie miejsca i spróbuj ponownie.",
+    family_invitation_unavailable:
+      "Nie możesz teraz dołączyć do tego planu. O szczegóły zapytaj właściciela: {{ name }}.",
+    family_invitation_other_family:
+      "Należysz już do planu rodzinnego, którego właścicielem jest {{ name }}. Aby przyjąć to zaproszenie, najpierw opuść tamten plan.",
+    family_invitation_own_family:
+      "Masz już własny plan rodzinny. Aby przyjąć to zaproszenie, najpierw przekaż lub anuluj swój plan.",
+    family_invitation_not_eligible:
+      "Wspólna skrzynka nie może dołączyć do planu rodzinnego. Aby przyjąć to zaproszenie, użyj konta osobistego.",
+    family_invitation_other_account_title:
+      "To zaproszenie jest dla innego konta",
+    family_invitation_other_account:
+      "Zalogowano jako {{ email }}. Aby dołączyć, przełącz się na zaproszone konto.",
+    family_invitation_switch: "Przełącz na {{ email }}",
+    family_invitation_use_another: "Użyj innego konta",
+    family_invitation_already_member: "Należysz już do tego planu rodzinnego",
+    family_invitation_signed_out:
+      "Aby dołączyć, zaloguj się lub utwórz konto. Dodamy Cię do planu od razu po zalogowaniu.",
+    family_invitation_confirm_title: "Dołączyć do planu {{ plan }}?",
+    family_invitation_ends_card:
+      "Twój plan {{ plan }} kończy się z chwilą dołączenia i nie pobierzemy za niego kolejnych opłat. Pozostały czas nie podlega zwrotowi.",
+    family_invitation_ends_google_play:
+      "Twój plan {{ plan }} kończy się z chwilą dołączenia. Subskrypcja w Google Play nie zostanie anulowana, więc anuluj ją w Google Play, aby uniknąć kolejnych opłat.",
+    family_invitation_ends_prepaid:
+      "Twój plan {{ plan }} kończy się z chwilą dołączenia. Pozostały opłacony czas przepada i nie podlega zwrotowi.",
+    family_invitation_ends_lifetime:
+      "Twój dożywotni plan {{ plan }} kończy się z chwilą dołączenia i nie podlega zwrotowi.",
+    family_invitation_shares_address:
+      "{{ name }} zobaczy Twój główny adres: {{ email }}.",
+    family_invitation_open_link:
+      "Ten link działa raz. Jeśli dołączysz, zostanie wykorzystany dla konta {{ email }}.",
+    family_invitation_two_factor:
+      "Ta rodzina wymaga uwierzytelniania dwuskładnikowego. Jeśli masz je wyłączone, włącz je po dołączeniu.",
+    family_invitation_storage: "Obejmuje {{ size }} miejsca dla Ciebie",
+    family_invitation_storage_shared: "Obejmuje wspólne miejsce",
+    family_invite_self: "Nie możesz zaprosić siebie. Wpisz adres innej osoby.",
+    family_invite_member_exists:
+      "Ta osoba należy już do Twojego planu rodzinnego.",
     family_join_signed_in_as: "Zalogowano jako {{ email }}",
-    family_join_already_in_group:
-      "To konto należy już do planu rodzinnego. Aby dołączyć z innego konta, przełącz się na nie i ponownie otwórz ten link.",
-    family_invite_wrong_recipient:
-      "To zaproszenie wysłano na inny adres. Poproś nadawcę o udostępnienie linku bezpośrednio.",
     family_member_owner: "Właściciel",
     family_member_member: "Członek",
     family_member_grace: "Okres karencji",
@@ -3179,11 +3227,8 @@ export const pl = {
       "Będziesz mieć 30 dni dostępu, zanim Twój plan zostanie przywrócony do Darmowego. Twoja poczta i dane pozostają przy Tobie.",
     family_leave_confirm_action: "Opuść",
     family_join_title: "Dołącz do planu rodzinnego w Aster Mail",
-    family_join_body:
-      "Zostałeś zaproszony do dołączenia do prywatnego, szyfrowanego planu rodzinnego poczty e-mail.",
     family_join_create_account: "Utwórz konto i dołącz",
     family_join_login: "Zaloguj się i dołącz",
-    family_join_invalid: "Ten link zaproszenia wygasł lub jest już nieważny.",
     invite_title_named: "{{ name }} zaprosił(a) Cię do Aster Mail",
     invite_title_generic: "Zostałeś zaproszony do Aster Mail",
     invite_subtitle:
@@ -3202,29 +3247,7 @@ export const pl = {
       "Mógł wygasnąć lub być nieprawidłowy. Nadal możesz utworzyć bezpłatne konto Aster Mail.",
     invite_not_found_cta_register: "Utwórz konto",
     invite_not_found_cta_sign_in: "Zaloguj się",
-    family_join_inviter: "{{ name }} zaprosił(a) Cię",
-    family_join_shared_storage: "współdzielona przestrzeń",
-    family_join_storage_suffix: "{{ size }} przestrzeni",
-    family_join_benefits_heading: "Co otrzymujesz",
-    family_join_benefit_private_inbox:
-      "Twoja własna prywatna, szyfrowana skrzynka odbiorcza",
-    family_join_benefit_separate: "Oddzielona od innych członków rodziny",
-    family_join_benefit_e2e: "Poczta szyfrowana end-to-end",
-    family_join_benefit_no_tracking: "Bez reklam, bez śledzenia",
-    family_join_2fa_title: "Wymóg bezpieczeństwa",
-    family_join_2fa_body:
-      "Ta rodzina wymaga uwierzytelniania dwuskładnikowego. Po dołączeniu musisz włączyć 2FA.",
-    family_join_accept: "Zaakceptuj i dołącz",
-    family_join_joining: "Dołączanie...",
-    family_join_success_title: "Witamy w planie rodzinnym",
-    family_join_success_body:
-      "Dołączyłeś do planu rodzinnego z {{ size }} przestrzeni.",
-    family_join_redirecting: "Przekierowywanie do skrzynki odbiorczej...",
-    family_join_invalid_title: "Nieprawidłowe zaproszenie",
-    family_join_invalid_link: "Nieprawidłowy link zaproszenia.",
-    family_join_failed:
-      "Nie mogliśmy dodać Cię do tej rodziny. Zaproszenie mogło wygasnąć lub zostało już użyte.",
-    family_join_sign_in_cta: "Zaloguj się do Aster",
+    family_join_invalid_title: "To zaproszenie jest niedostępne",
     family_join_terms_prefix: "Dołączając, akceptujesz nasze",
     family_join_terms_link: "Warunki korzystania z usługi",
     family_join_terms_and: "oraz",

@@ -3018,11 +3018,62 @@ export const fr = {
     family_invite_expires: "Expire le {{date}}",
     family_invite_pending: "En attente",
     family_invite_revoke: "Révoquer",
+    family_invitations_heading: "Invitations au forfait familial",
+    family_invitation_message:
+      "{{ name }} vous a invité à rejoindre le forfait {{ plan }}",
+    family_invitation_accept: "Accepter",
+    family_invitation_decline: "Refuser",
+    family_invitation_join: "Rejoindre le forfait",
+    family_invitation_joined: "Vous avez rejoint le forfait {{ plan }}",
+    family_invitation_declined: "Invitation refusée",
+    family_invitation_changed:
+      "Cette invitation a changé. Vérifiez-la, puis réessayez.",
+    family_invitation_retry:
+      "Impossible de joindre Aster. Vérifiez votre connexion, puis réessayez.",
+    family_invitation_gone:
+      "Cette invitation a expiré, a été annulée ou a déjà été utilisée. Demandez au propriétaire du forfait d'en envoyer une nouvelle.",
+    family_invitation_full:
+      "Il n'y a plus de place dans ce forfait. Demandez à {{ name }} de faire de la place, puis réessayez.",
+    family_invitation_unavailable:
+      "Vous ne pouvez pas rejoindre ce forfait pour le moment. Demandez des précisions à {{ name }}.",
+    family_invitation_other_family:
+      "Vous faites déjà partie d'un forfait familial de {{ name }}. Pour accepter cette invitation, quittez d'abord ce forfait.",
+    family_invitation_own_family:
+      "Vous possédez déjà un forfait familial. Pour accepter cette invitation, transférez ou résiliez d'abord votre forfait.",
+    family_invitation_not_eligible:
+      "Une boîte partagée ne peut pas rejoindre un forfait familial. Pour accepter cette invitation, utilisez votre compte personnel.",
+    family_invitation_other_account_title:
+      "Cette invitation concerne un autre compte",
+    family_invitation_other_account:
+      "Vous êtes connecté en tant que {{ email }}. Pour rejoindre le forfait, passez au compte invité.",
+    family_invitation_switch: "Passer à {{ email }}",
+    family_invitation_use_another: "Utiliser un autre compte",
+    family_invitation_already_member:
+      "Vous faites déjà partie de ce forfait familial",
+    family_invitation_signed_out:
+      "Pour rejoindre le forfait, connectez-vous ou créez un compte. Vous y êtes ajouté dès que vous êtes connecté.",
+    family_invitation_confirm_title: "Rejoindre le forfait {{ plan }} ?",
+    family_invitation_ends_card:
+      "Votre forfait {{ plan }} prend fin dès que vous rejoignez ce forfait et ne vous est plus facturé. Le temps restant n'est pas remboursé.",
+    family_invitation_ends_google_play:
+      "Votre forfait {{ plan }} prend fin dès que vous rejoignez ce forfait. Votre abonnement Google Play n'est pas résilié pour autant : résiliez-le dans Google Play pour arrêter les prélèvements.",
+    family_invitation_ends_prepaid:
+      "Votre forfait {{ plan }} prend fin dès que vous rejoignez ce forfait. Le temps prépayé restant est perdu et n'est pas remboursé.",
+    family_invitation_ends_lifetime:
+      "Votre forfait {{ plan }} à vie prend fin dès que vous rejoignez ce forfait et n'est pas remboursé.",
+    family_invitation_shares_address:
+      "{{ name }} verra votre adresse principale, {{ email }}.",
+    family_invitation_open_link:
+      "Ce lien ne fonctionne qu'une fois. Si vous rejoignez le forfait, il est utilisé pour {{ email }}.",
+    family_invitation_two_factor:
+      "Cette famille exige l'authentification à deux facteurs. Si la vôtre est désactivée, activez-la après avoir rejoint le forfait.",
+    family_invitation_storage: "Comprend {{ size }} de stockage pour vous",
+    family_invitation_storage_shared: "Comprend un stockage partagé",
+    family_invite_self:
+      "Vous ne pouvez pas vous inviter vous-même. Saisissez l'adresse d'une autre personne.",
+    family_invite_member_exists:
+      "Cette personne fait déjà partie de votre forfait familial.",
     family_join_signed_in_as: "Connecté en tant que {{ email }}",
-    family_join_already_in_group:
-      "Ce compte fait déjà partie d'un forfait familial. Pour rejoindre le forfait avec un autre compte, passez à ce compte et rouvrez ce lien.",
-    family_invite_wrong_recipient:
-      "Cette invitation a été envoyée à une autre adresse. Demandez à l’expéditeur de partager le lien directement.",
     family_member_owner: "Propriétaire",
     family_member_member: "Membre",
     family_member_grace: "Période de grâce",
@@ -3043,11 +3094,8 @@ export const fr = {
       "Vous disposerez de 30 jours d'accès avant que votre forfait ne repasse à Gratuit. Vos e-mails et vos données vous restent acquis.",
     family_leave_confirm_action: "Quitter",
     family_join_title: "Rejoindre un forfait Famille sur Aster Mail",
-    family_join_body:
-      "Vous avez été invité à rejoindre un forfait e-mail familial privé et chiffré.",
     family_join_create_account: "Créer un compte et rejoindre",
     family_join_login: "Se connecter et rejoindre",
-    family_join_invalid: "Ce lien d'invitation a expiré ou n'est plus valide.",
     invite_title_named: "{{ name }} vous a invité sur Aster Mail",
     invite_title_generic: "Vous avez été invité sur Aster Mail",
     invite_subtitle:
@@ -3066,29 +3114,7 @@ export const fr = {
       "Il a peut-être expiré, ou le lien est incorrect. Vous pouvez tout de même créer un compte Aster Mail gratuit.",
     invite_not_found_cta_register: "Créer votre compte",
     invite_not_found_cta_sign_in: "Se connecter",
-    family_join_inviter: "{{ name }} vous a invité",
-    family_join_shared_storage: "stockage partagé",
-    family_join_storage_suffix: "{{ size }} de stockage",
-    family_join_benefits_heading: "Ce que vous obtenez",
-    family_join_benefit_private_inbox:
-      "Votre propre boîte de réception privée et chiffrée",
-    family_join_benefit_separate: "Séparée des autres membres de la famille",
-    family_join_benefit_e2e: "E-mail chiffré de bout en bout",
-    family_join_benefit_no_tracking: "Pas de publicité, pas de suivi",
-    family_join_2fa_title: "Exigence de sécurité",
-    family_join_2fa_body:
-      "Cette famille requiert l'authentification à deux facteurs. Une fois membre, vous devrez activer la 2FA.",
-    family_join_accept: "Accepter et rejoindre",
-    family_join_joining: "Adhésion...",
-    family_join_success_title: "Bienvenue dans le forfait Famille",
-    family_join_success_body:
-      "Vous avez rejoint le forfait Famille avec {{ size }} de stockage.",
-    family_join_redirecting: "Redirection vers votre boîte de réception...",
-    family_join_invalid_title: "Invitation non valide",
-    family_join_invalid_link: "Lien d'invitation non valide.",
-    family_join_failed:
-      "Nous n'avons pas pu vous ajouter à cette famille. L'invitation a peut-être expiré ou a déjà été utilisée.",
-    family_join_sign_in_cta: "Se connecter à Aster",
+    family_join_invalid_title: "Cette invitation n’est pas disponible",
     family_join_terms_prefix: "En rejoignant, vous acceptez nos",
     family_join_terms_link: "Conditions d'utilisation",
     family_join_terms_and: "et",

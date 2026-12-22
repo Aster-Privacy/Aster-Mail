@@ -3053,11 +3053,57 @@ export const ar = {
     family_invite_expires: "تنتهي الصلاحية في {{date}}",
     family_invite_pending: "قيد الانتظار",
     family_invite_revoke: "إلغاء",
+    family_invitations_heading: "دعوات خطة العائلة",
+    family_invitation_message:
+      "دعاك {{ name }} إلى الانضمام إلى خطة {{ plan }}",
+    family_invitation_accept: "قبول",
+    family_invitation_decline: "رفض",
+    family_invitation_join: "الانضمام إلى الخطة",
+    family_invitation_joined: "لقد انضممت إلى خطة {{ plan }}",
+    family_invitation_declined: "تم رفض الدعوة",
+    family_invitation_changed: "تغيّرت هذه الدعوة. راجعها ثم حاول مرة أخرى.",
+    family_invitation_retry:
+      "تعذّر الوصول إلى Aster. تحقق من اتصالك ثم حاول مرة أخرى.",
+    family_invitation_gone:
+      "انتهت صلاحية هذه الدعوة أو أُلغيت أو سبق استخدامها. اطلب من مالك الخطة إرسال دعوة جديدة.",
+    family_invitation_full:
+      "لا توجد أماكن متبقية في هذه الخطة. اطلب من {{ name }} توفير مكان ثم حاول مرة أخرى.",
+    family_invitation_unavailable:
+      "لا يمكنك الانضمام إلى هذه الخطة الآن. اسأل {{ name }} عن التفاصيل.",
+    family_invitation_other_family:
+      "أنت بالفعل في خطة عائلة يملكها {{ name }}. لقبول هذه الدعوة، غادر تلك الخطة أولاً.",
+    family_invitation_own_family:
+      "لديك بالفعل خطة عائلة خاصة بك. لقبول هذه الدعوة، انقل خطتك أو ألغها أولاً.",
+    family_invitation_not_eligible:
+      "لا يمكن لصندوق بريد مشترك الانضمام إلى خطة عائلة. لقبول هذه الدعوة، استخدم حسابك الشخصي.",
+    family_invitation_other_account_title: "هذه الدعوة لحساب آخر",
+    family_invitation_other_account:
+      "لقد سجّلت الدخول باسم {{ email }}. للانضمام، بدّل إلى الحساب المدعو.",
+    family_invitation_switch: "التبديل إلى {{ email }}",
+    family_invitation_use_another: "استخدام حساب آخر",
+    family_invitation_already_member: "أنت بالفعل في خطة العائلة هذه",
+    family_invitation_signed_out:
+      "للانضمام، سجّل الدخول أو أنشئ حساباً. تتم إضافتك إلى الخطة فور تسجيل الدخول.",
+    family_invitation_confirm_title: "هل تريد الانضمام إلى خطة {{ plan }}؟",
+    family_invitation_ends_card:
+      "تنتهي خطتك {{ plan }} فور انضمامك، ولن تُحاسَب عليها مرة أخرى. لا يُسترد مقابل الوقت المتبقي.",
+    family_invitation_ends_google_play:
+      "تنتهي خطتك {{ plan }} فور انضمامك. لا يؤدي الانضمام إلى إلغاء اشتراكك في Google Play، لذا ألغه في Google Play لإيقاف الرسوم المقبلة.",
+    family_invitation_ends_prepaid:
+      "تنتهي خطتك {{ plan }} فور انضمامك. تفقد الوقت المتبقي المدفوع مسبقاً، ولا يُسترد مقابله.",
+    family_invitation_ends_lifetime:
+      "تنتهي خطتك {{ plan }} مدى الحياة فور انضمامك، ولا يُسترد مقابلها.",
+    family_invitation_shares_address:
+      "سيرى {{ name }} عنوانك الرئيسي {{ email }}.",
+    family_invitation_open_link:
+      "يعمل هذا الرابط مرة واحدة. إذا انضممت، فسيُستخدم لحساب {{ email }}.",
+    family_invitation_two_factor:
+      "تتطلب هذه العائلة المصادقة الثنائية. إذا كانت متوقفة لديك، فشغّلها بعد الانضمام.",
+    family_invitation_storage: "تشمل {{ size }} من مساحة التخزين لك",
+    family_invitation_storage_shared: "تشمل مساحة تخزين مشتركة",
+    family_invite_self: "لا يمكنك دعوة نفسك. أدخل عنوان شخص آخر.",
+    family_invite_member_exists: "هذا الشخص موجود بالفعل في خطة عائلتك.",
     family_join_signed_in_as: "تم تسجيل الدخول باسم {{ email }}",
-    family_join_already_in_group:
-      "هذا الحساب ينتمي بالفعل إلى خطة عائلية. للانضمام بحساب آخر، انتقل إليه وافتح هذا الرابط مرة أخرى.",
-    family_invite_wrong_recipient:
-      "أُرسلت هذه الدعوة إلى عنوان مختلف. اطلب من المرسل مشاركة رابط الدعوة مباشرةً.",
     family_member_owner: "المالك",
     family_member_member: "عضو",
     family_member_grace: "فترة سماح",
@@ -3078,11 +3124,8 @@ export const ar = {
       "سيظل لديك 30 يومًا من الوصول قبل أن تعود خطتك إلى المجانية. يبقى بريدك وبياناتك معك.",
     family_leave_confirm_action: "مغادرة",
     family_join_title: "الانضمام إلى خطة عائلية على Aster Mail",
-    family_join_body:
-      "تمت دعوتك للانضمام إلى خطة عائلية للبريد الإلكتروني خاصة ومشفّرة.",
     family_join_create_account: "إنشاء حساب والانضمام",
     family_join_login: "تسجيل الدخول والانضمام",
-    family_join_invalid: "انتهت صلاحية رابط الدعوة هذا أو لم يعد صالحًا.",
     invite_title_named: "دعاك {{ name }} إلى Aster Mail",
     invite_title_generic: "لقد تمت دعوتك إلى Aster Mail",
     invite_subtitle:
@@ -3101,28 +3144,7 @@ export const ar = {
       "قد يكون منتهي الصلاحية أو غير صحيح. لا يزال بإمكانك إنشاء حساب مجاني في Aster Mail.",
     invite_not_found_cta_register: "أنشئ حسابك",
     invite_not_found_cta_sign_in: "سجّل الدخول",
-    family_join_inviter: "دعاك {{ name }}",
-    family_join_shared_storage: "تخزين مشترك",
-    family_join_storage_suffix: "{{ size }} تخزين",
-    family_join_benefits_heading: "ما الذي ستحصل عليه",
-    family_join_benefit_private_inbox: "صندوق وارد خاص ومشفّر خاص بك",
-    family_join_benefit_separate: "منفصل عن أفراد العائلة الآخرين",
-    family_join_benefit_e2e: "بريد إلكتروني مشفّر من طرف إلى طرف",
-    family_join_benefit_no_tracking: "بلا إعلانات، بلا تتبّع",
-    family_join_2fa_title: "متطلّب أمني",
-    family_join_2fa_body:
-      "تتطلّب هذه العائلة المصادقة الثنائية. بعد الانضمام، يجب عليك تفعيل المصادقة الثنائية.",
-    family_join_accept: "قبول والانضمام",
-    family_join_joining: "جارٍ الانضمام...",
-    family_join_success_title: "مرحبًا بك في خطة العائلة",
-    family_join_success_body:
-      "لقد انضممت إلى خطة العائلة بمساحة تخزين {{ size }}.",
-    family_join_redirecting: "جارٍ إعادة التوجيه إلى صندوق الوارد...",
-    family_join_invalid_title: "دعوة غير صالحة",
-    family_join_invalid_link: "رابط دعوة غير صالح.",
-    family_join_failed:
-      "تعذّر علينا إضافتك إلى هذه العائلة. ربما انتهت صلاحية الدعوة أو سبق استخدامها.",
-    family_join_sign_in_cta: "تسجيل الدخول إلى Aster",
+    family_join_invalid_title: "هذه الدعوة غير متاحة",
     family_join_terms_prefix: "بالانضمام، فإنك توافق على",
     family_join_terms_link: "شروط الخدمة",
     family_join_terms_and: "و",

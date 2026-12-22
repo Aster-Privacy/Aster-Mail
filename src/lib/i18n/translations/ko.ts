@@ -2892,11 +2892,53 @@ export const ko = {
     family_invite_expires: "{{date}}에 만료",
     family_invite_pending: "대기 중",
     family_invite_revoke: "취소",
+    family_invitations_heading: "가족 요금제 초대",
+    family_invitation_message: "{{ name }} 님이 {{ plan }} 요금제에 초대했습니다",
+    family_invitation_accept: "수락",
+    family_invitation_decline: "거절",
+    family_invitation_join: "요금제 참여",
+    family_invitation_joined: "{{ plan }} 요금제에 참여했습니다",
+    family_invitation_declined: "초대를 거절했습니다",
+    family_invitation_changed: "초대 내용이 변경되었습니다. 확인한 후 다시 시도하세요.",
+    family_invitation_retry: "Aster에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요.",
+    family_invitation_gone:
+      "이 초대는 만료되었거나 취소되었거나 이미 사용되었습니다. 요금제 소유자에게 새 초대를 요청하세요.",
+    family_invitation_full:
+      "이 요금제에는 남은 자리가 없습니다. {{ name }} 님에게 자리를 마련해 달라고 요청한 후 다시 시도하세요.",
+    family_invitation_unavailable:
+      "지금은 이 요금제에 참여할 수 없습니다. 자세한 내용은 {{ name }} 님에게 문의하세요.",
+    family_invitation_other_family:
+      "이미 {{ name }} 님의 가족 요금제에 속해 있습니다. 이 초대를 수락하려면 먼저 해당 요금제에서 나가세요.",
+    family_invitation_own_family:
+      "이미 본인 소유의 가족 요금제가 있습니다. 이 초대를 수락하려면 먼저 요금제를 이전하거나 취소하세요.",
+    family_invitation_not_eligible:
+      "공유 사서함은 가족 요금제에 참여할 수 없습니다. 이 초대를 수락하려면 개인 계정을 사용하세요.",
+    family_invitation_other_account_title: "다른 계정에 보낸 초대입니다",
+    family_invitation_other_account:
+      "{{ email }} 계정으로 로그인되어 있습니다. 참여하려면 초대받은 계정으로 전환하세요.",
+    family_invitation_switch: "{{ email }} 계정으로 전환",
+    family_invitation_use_another: "다른 계정 사용",
+    family_invitation_already_member: "이미 이 가족 요금제에 속해 있습니다",
+    family_invitation_signed_out: "참여하려면 로그인하거나 계정을 만드세요. 로그인하면 바로 요금제에 추가됩니다.",
+    family_invitation_confirm_title: "{{ plan }} 요금제에 참여할까요?",
+    family_invitation_ends_card:
+      "참여하면 현재 {{ plan }} 요금제가 바로 종료되고 더 이상 청구되지 않습니다. 남은 기간은 환불되지 않습니다.",
+    family_invitation_ends_google_play:
+      "참여하면 현재 {{ plan }} 요금제가 바로 종료됩니다. Google Play 구독은 취소되지 않으므로 이후 청구를 막으려면 Google Play에서 취소하세요.",
+    family_invitation_ends_prepaid:
+      "참여하면 현재 {{ plan }} 요금제가 바로 종료됩니다. 남은 선불 기간은 사라지며 환불되지 않습니다.",
+    family_invitation_ends_lifetime:
+      "참여하면 평생 {{ plan }} 요금제가 바로 종료되며 환불되지 않습니다.",
+    family_invitation_shares_address:
+      "{{ name }} 님에게 기본 주소 {{ email }}이 표시됩니다.",
+    family_invitation_open_link:
+      "이 링크는 한 번만 사용할 수 있습니다. 참여하면 {{ email }} 계정에 사용됩니다.",
+    family_invitation_two_factor: "이 가족은 2단계 인증이 필요합니다. 꺼져 있다면 참여한 후에 켜세요.",
+    family_invitation_storage: "전용 저장 공간 {{ size }} 포함",
+    family_invitation_storage_shared: "공유 저장 공간 포함",
+    family_invite_self: "본인은 초대할 수 없습니다. 다른 사람의 주소를 입력하세요.",
+    family_invite_member_exists: "이 사람은 이미 가족 요금제에 속해 있습니다.",
     family_join_signed_in_as: "{{ email }}(으)로 로그인됨",
-    family_join_already_in_group:
-      "이 계정은 이미 가족 요금제에 속해 있습니다. 다른 계정으로 참여하려면 해당 계정으로 전환한 후 이 링크를 다시 여세요.",
-    family_invite_wrong_recipient:
-      "이 초대는 다른 주소로 발송되었습니다. 보낸 사람에게 초대 링크를 직접 공유해 달라고 요청하세요.",
     family_member_owner: "소유자",
     family_member_member: "구성원",
     family_member_grace: "유예 기간",
@@ -2917,11 +2959,8 @@ export const ko = {
       "요금제가 무료로 전환되기 전까지 30일간 이용할 수 있습니다. 메일과 데이터는 그대로 유지됩니다.",
     family_leave_confirm_action: "나가기",
     family_join_title: "Aster Mail에서 가족 요금제 참여",
-    family_join_body: "비공개 암호화 이메일 가족 요금제에 초대되었습니다.",
     family_join_create_account: "계정 만들고 참여하기",
     family_join_login: "로그인하고 참여하기",
-    family_join_invalid:
-      "이 초대 링크가 만료되었거나 더 이상 유효하지 않습니다.",
     invite_title_named: "{{ name }} 님이 Aster Mail에 초대했습니다",
     invite_title_generic: "Aster Mail에 초대되었습니다",
     invite_subtitle:
@@ -2939,28 +2978,7 @@ export const ko = {
       "링크가 만료되었거나 잘못되었을 수 있습니다. 그래도 무료로 Aster Mail 계정을 만들 수 있습니다.",
     invite_not_found_cta_register: "계정 만들기",
     invite_not_found_cta_sign_in: "로그인",
-    family_join_inviter: "{{ name }} 님이 회원님을 초대했습니다",
-    family_join_shared_storage: "공유 저장공간",
-    family_join_storage_suffix: "저장공간 {{ size }}",
-    family_join_benefits_heading: "받을 수 있는 혜택",
-    family_join_benefit_private_inbox: "나만의 비공개 암호화 받은편지함",
-    family_join_benefit_separate: "다른 가족 구성원과 분리됨",
-    family_join_benefit_e2e: "종단 간 암호화 이메일",
-    family_join_benefit_no_tracking: "광고 없음, 추적 없음",
-    family_join_2fa_title: "보안 요구사항",
-    family_join_2fa_body:
-      "이 가족은 2단계 인증이 필요합니다. 참여한 후 2FA를 활성화해야 합니다.",
-    family_join_accept: "수락하고 참여하기",
-    family_join_joining: "참여하는 중...",
-    family_join_success_title: "가족 요금제에 오신 것을 환영합니다",
-    family_join_success_body:
-      "저장공간 {{ size }}의 가족 요금제에 참여했습니다.",
-    family_join_redirecting: "받은편지함으로 이동 중...",
-    family_join_invalid_title: "유효하지 않은 초대",
-    family_join_invalid_link: "유효하지 않은 초대 링크입니다.",
-    family_join_failed:
-      "회원님을 이 가족에 추가하지 못했습니다. 초대가 만료되었거나 이미 사용되었을 수 있습니다.",
-    family_join_sign_in_cta: "Aster에 로그인",
+    family_join_invalid_title: "이 초대를 사용할 수 없습니다",
     family_join_terms_prefix: "참여하면 다음에 동의하는 것입니다",
     family_join_terms_link: "서비스 약관",
     family_join_terms_and: "및",

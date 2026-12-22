@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
+import { FamilyInvitationCards } from "@/components/family/family_invitation_cards";
 import { SectionSpinner } from "@/components/ui/section_spinner";
 import { OptionSelect } from "@/components/ui/option_select";
 import { useState } from "react";
@@ -178,6 +179,10 @@ export function BillingSection({
         ) : (
           <>
             <div className="space-y-8 px-4 pt-4">
+              <FamilyInvitationCards
+                card_class_name="rounded-2xl bg-[var(--mobile-bg-card)] px-4 py-3.5"
+                class_name="space-y-3"
+              />
               {!subscription && subscription_load_failed && (
                 <LoadFailedNotice on_retry={() => void load_data()} />
               )}
