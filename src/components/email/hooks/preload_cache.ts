@@ -892,6 +892,7 @@ export async function preload_email_detail(
         thread_messages.some(
           (message) =>
             message.payload_unavailable ||
+            message.decrypt_failed ||
             is_pending_decrypt_body(message.body),
         )
       ) {
