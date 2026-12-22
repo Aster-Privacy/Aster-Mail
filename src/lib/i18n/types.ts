@@ -8801,7 +8801,6 @@ export interface SettingsTranslations {
   device_type_desktop: string;
   device_type_mobile: string;
   device_type_web: string;
-  partner_plan_placeholder: string;
   partner_plan_hint: string;
   partner_apply_note: string;
   partner_send: string;

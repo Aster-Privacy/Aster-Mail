@@ -6309,8 +6309,6 @@ export const en: Translations = {
     device_type_desktop: "Desktop",
     device_type_mobile: "Mobile",
     device_type_web: "Web browser",
-    partner_plan_placeholder:
-      "For example, a review on your blog or a link in your newsletter",
     partner_plan_hint:
       "Include the pages, lists, or videos where Aster would appear.",
     partner_apply_note:

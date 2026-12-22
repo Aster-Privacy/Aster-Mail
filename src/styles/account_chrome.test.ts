@@ -49,6 +49,16 @@ describe("account chrome shared with every Aster web app", () => {
     );
   });
 
+  it("keeps the suspended account rows out of the picture sizing rule", () => {
+    const gate = read_source(
+      "src/components/common/suspended_account_gate.tsx",
+    );
+
+    expect(gate).not.toContain(
+      '<span className="flex min-w-0 flex-1 flex-col gap-1">',
+    );
+  });
+
   it("loads the shared file right after the package styles", () => {
     expect(read_source("src/styles/globals.css")).toContain(
       '@import "@aster/ui/styles";\n@import "./account_chrome.css";\n',

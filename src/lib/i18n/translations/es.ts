@@ -8326,8 +8326,6 @@ export const es = {
     device_type_desktop: "Escritorio",
     device_type_mobile: "Móvil",
     device_type_web: "Navegador web",
-    partner_plan_placeholder:
-      "Por ejemplo, una reseña en tu blog o un enlace en tu boletín",
     partner_plan_hint:
       "Incluye las páginas, listas o vídeos donde aparecería Aster.",
     partner_apply_note:

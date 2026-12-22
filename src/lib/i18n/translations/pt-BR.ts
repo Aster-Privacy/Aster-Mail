@@ -8232,8 +8232,6 @@ export const pt_br = {
     device_type_desktop: "Computador",
     device_type_mobile: "Celular",
     device_type_web: "Navegador da web",
-    partner_plan_placeholder:
-      "Por exemplo, uma análise no seu blog ou um link na sua newsletter",
     partner_plan_hint:
       "Inclua as páginas, listas ou vídeos em que o Aster apareceria.",
     partner_apply_note:

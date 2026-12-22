@@ -8414,8 +8414,6 @@ export const ru = {
     device_type_desktop: "Компьютер",
     device_type_mobile: "Телефон",
     device_type_web: "Веб-браузер",
-    partner_plan_placeholder:
-      "Например, обзор в вашем блоге или ссылка в вашей рассылке",
     partner_plan_hint:
       "Укажите страницы, подборки или видео, где появится Aster.",
     partner_apply_note:

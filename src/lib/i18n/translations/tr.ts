@@ -8174,8 +8174,6 @@ export const tr = {
     device_type_desktop: "Masaüstü",
     device_type_mobile: "Mobil",
     device_type_web: "Web tarayıcısı",
-    partner_plan_placeholder:
-      "Örneğin, blogunuzda bir inceleme veya bülteninizde bir bağlantı",
     partner_plan_hint:
       "Aster'in yer alacağı sayfaları, listeleri veya videoları ekleyin.",
     partner_apply_note:

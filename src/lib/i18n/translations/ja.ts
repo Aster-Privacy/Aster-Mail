@@ -8281,7 +8281,6 @@ export const ja = {
     device_type_desktop: "デスクトップ",
     device_type_mobile: "モバイル",
     device_type_web: "ウェブブラウザ",
-    partner_plan_placeholder: "例: ブログでのレビュー、ニュースレター内のリンク",
     partner_plan_hint:
       "Asterを掲載するページ、リスト、動画を記載してください。",
     partner_apply_note:

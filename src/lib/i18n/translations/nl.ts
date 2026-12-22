@@ -8334,8 +8334,6 @@ export const nl = {
     device_type_desktop: "Desktop",
     device_type_mobile: "Mobiel",
     device_type_web: "Webbrowser",
-    partner_plan_placeholder:
-      "Bijvoorbeeld een review op je blog of een link in je nieuwsbrief",
     partner_plan_hint:
       "Noem de pagina's, lijsten of video's waarin Aster zou verschijnen.",
     partner_apply_note:

@@ -8219,7 +8219,6 @@ export const ko = {
     device_type_desktop: "데스크톱",
     device_type_mobile: "모바일",
     device_type_web: "웹 브라우저",
-    partner_plan_placeholder: "예: 블로그 리뷰 또는 뉴스레터에 넣은 링크",
     partner_plan_hint: "Aster이 실릴 페이지, 목록 또는 동영상을 적어 주세요.",
     partner_apply_note:
       "이 정보는 신청 검토에만 사용합니다. 수수료는 월 5,000달러로 제한되며, 파트너는 Aster을 홍보하는 모든 곳에서 수수료를 받는다는 사실을 밝혀야 합니다.",

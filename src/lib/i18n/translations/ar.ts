@@ -8264,8 +8264,6 @@ export const ar = {
     device_type_desktop: "الكمبيوتر",
     device_type_mobile: "الهاتف",
     device_type_web: "متصفح الويب",
-    partner_plan_placeholder:
-      "على سبيل المثال، مراجعة في مدونتك أو رابط في نشرتك البريدية",
     partner_plan_hint:
       "اذكر الصفحات أو القوائم أو مقاطع الفيديو التي سيظهر فيها Aster.",
     partner_apply_note:

@@ -7455,7 +7455,6 @@ export const zh_CN = {
     device_type_desktop: "桌面端",
     device_type_mobile: "移动端",
     device_type_web: "网页浏览器",
-    partner_plan_placeholder: "例如，在你的博客上发表评测，或在你的简报中放置链接",
     partner_plan_hint: "请列出会展示 Aster 的页面、榜单或视频。",
     partner_apply_note:
       "这些信息仅用于审核你的申请。佣金上限为每个自然月 5,000 美元，合作伙伴在推广 Aster 的所有地方都必须披露自己会获得佣金。",

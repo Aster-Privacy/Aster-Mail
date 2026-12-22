@@ -2806,8 +2806,6 @@ const settings_id_additional = {
   device_type_desktop: "Desktop",
   device_type_mobile: "Ponsel",
   device_type_web: "Browser web",
-  partner_plan_placeholder:
-    "Misalnya, ulasan di blog Anda atau tautan di buletin Anda",
   partner_plan_hint:
     "Sertakan halaman, daftar, atau video tempat Aster akan muncul.",
   partner_apply_note:
