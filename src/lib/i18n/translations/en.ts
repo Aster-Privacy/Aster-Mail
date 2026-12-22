@@ -1299,6 +1299,8 @@ export const en: Translations = {
       "Couldn't check this recipient's keys. Try again to see whether this message can be end-to-end encrypted.",
     end_to_end_encrypted_label: "End-to-end encrypted",
     encrypted_in_transit_stored: "Encrypted in transit and stored encrypted.",
+    encrypted_in_transit_from_aster:
+      "This message is from Aster, so Aster knew its contents when sending it. It's protected in transit, but not end-to-end encrypted.",
     only_you_and_sender: "Only you and the sender can read this.",
     only_you_and_sender_details_from_server:
       "Only you and the sender can read this. The server supplies the sender's name, the recipients, and the date, so end-to-end encryption doesn't cover them.",

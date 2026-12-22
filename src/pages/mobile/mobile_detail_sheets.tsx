@@ -78,7 +78,11 @@ import {
 } from "@/hooks/use_sender_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { show_toast } from "@/components/toast/simple_toast";
-import { format_bytes, has_sender_identity_doubt } from "@/lib/utils";
+import {
+  format_bytes,
+  has_sender_identity_doubt,
+  has_system_origin,
+} from "@/lib/utils";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { shows_end_to_end } from "@/services/crypto/sent_encryption_evidence";
 import {
@@ -1041,6 +1045,7 @@ export function MobileMessageDetailsSheet({
                 has_recipient_key={message.has_recipient_key}
                 is_external={message.is_external}
                 is_received={message.item_type === "received"}
+                system_origin={has_system_origin(message)}
                 label={
                   shows_end_to_end({
                     ...message,

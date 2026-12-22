@@ -50,7 +50,11 @@ import {
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
 import { TrackingProtectionShield } from "@/components/email/tracking_protection_shield";
-import { is_system_email, trust_source_for_display } from "@/lib/utils";
+import {
+  has_system_origin,
+  is_system_email,
+  trust_source_for_display,
+} from "@/lib/utils";
 import { OfficialBadge } from "@/components/email/official_badge";
 import { VerifiedSenderBadge } from "@/components/email/verified_sender_badge";
 import { use_sender_trust } from "@/hooks/use_sender_trust";
@@ -181,6 +185,7 @@ export function ViewerEmailHeader({
               has_recipient_key={has_recipient_key}
               is_external={is_external}
               is_received={mail_item?.item_type === "received"}
+              system_origin={has_system_origin(email)}
               sender_verification={email.sender_verification}
               size={encryption_size}
             />

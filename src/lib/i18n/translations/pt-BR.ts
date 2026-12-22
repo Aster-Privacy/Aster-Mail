@@ -1138,6 +1138,8 @@ export const pt_br = {
     end_to_end_encrypted_label: "Criptografado de ponta a ponta",
     encrypted_in_transit_stored:
       "Criptografado em trânsito e armazenado criptografado.",
+    encrypted_in_transit_from_aster:
+      "Esta mensagem é da Aster, então a Aster conhecia o conteúdo ao enviá-la. Ela está protegida em trânsito, mas não é criptografada de ponta a ponta.",
     only_you_and_sender: "Apenas você e o remetente podem ler isso.",
     only_you_and_sender_details_from_server:
       "Apenas você e o remetente podem ler isso. O nome do remetente, os destinatários e a data vêm do servidor e não são cobertos pela criptografia de ponta a ponta.",

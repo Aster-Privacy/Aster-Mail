@@ -52,7 +52,7 @@ import { ThreadDraftBadge } from "@/components/email/thread_draft_badge";
 import { PriorityBadge } from "@/components/email/priority_badge";
 import { priority_from_headers } from "@/services/mail_priority";
 import { use_preferences } from "@/contexts/preferences_context";
-import { is_system_email } from "@/lib/utils";
+import { has_system_origin, is_system_email } from "@/lib/utils";
 import { is_mail_item_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import {
   FailedOpenPendingReplies,
@@ -226,6 +226,11 @@ export function EmailDetailBody({
                       has_recipient_key={!!mail_item?.has_recipient_key}
                       is_external={!!mail_item?.is_external}
                       is_received={mail_item?.item_type === "received"}
+                      system_origin={has_system_origin({
+                        system_origin: mail_item?.system_origin,
+                        is_external: mail_item?.is_external,
+                        sender_identity: email.sender_identity,
+                      })}
                       size={20}
                     />
                     <SafetyNumberNotice

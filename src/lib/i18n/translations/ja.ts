@@ -1296,6 +1296,8 @@ export const ja = {
       "この受信者の鍵を確認できませんでした。もう一度お試しいただくと、このメッセージをエンドツーエンドで暗号化できるかどうかを確認できます。",
     end_to_end_encrypted_label: "エンドツーエンド暗号化",
     encrypted_in_transit_stored: "転送中も保管中も暗号化されています。",
+    encrypted_in_transit_from_aster:
+      "このメッセージはAsterからのもので、Asterは送信時に内容を把握していました。転送中は保護されていますが、エンドツーエンドでは暗号化されていません。",
     only_you_and_sender: "あなたと送信者だけがこのメールを読めます。",
     only_you_and_sender_details_from_server:
       "あなたと送信者だけがこのメールを読めます。送信者名、宛先、日付はサーバーから提供されるため、エンドツーエンド暗号化の対象ではありません。",

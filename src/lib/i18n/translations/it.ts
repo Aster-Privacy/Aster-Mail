@@ -1276,6 +1276,8 @@ export const it = {
     end_to_end_encrypted_label: "Crittografia end-to-end",
     encrypted_in_transit_stored:
       "Crittografato in transito e archiviato crittografato.",
+    encrypted_in_transit_from_aster:
+      "Questo messaggio proviene da Aster, che quindi ne conosceva il contenuto al momento dell'invio. È protetto in transito, ma non è crittografato end-to-end.",
     only_you_and_sender: "Solo tu e il mittente potete leggere questo.",
     only_you_and_sender_details_from_server:
       "Solo tu e il mittente potete leggere questo. Il nome del mittente, i destinatari e la data provengono dal server e non sono coperti dalla crittografia end-to-end.",

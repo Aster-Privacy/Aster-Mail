@@ -51,6 +51,7 @@ interface EncryptionInfoDropdownProps {
   show_cipher?: boolean;
   sender_verification?: SenderVerificationStatus;
   is_received?: boolean;
+  system_origin?: boolean;
 }
 
 export function EncryptionInfoDropdown({
@@ -69,6 +70,7 @@ export function EncryptionInfoDropdown({
   show_cipher = true,
   sender_verification: reported_sender_verification,
   is_received,
+  system_origin = false,
 }: EncryptionInfoDropdownProps) {
   const { t } = use_i18n();
   const { preferences } = use_preferences();
@@ -116,7 +118,9 @@ export function EncryptionInfoDropdown({
               ? t("common.only_you_and_sender")
               : t("common.only_you_and_sender_details_from_server")
             : t("common.encrypted_to_you_unconfirmed_sender")
-        : t("common.encrypted_in_transit_stored");
+        : system_origin && !is_external
+          ? t("common.encrypted_in_transit_from_aster")
+          : t("common.encrypted_in_transit_stored");
 
   const sender_title =
     sender_verification === "verified"

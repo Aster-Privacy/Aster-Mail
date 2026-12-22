@@ -1062,6 +1062,8 @@ const common_id_additional = {
   end_to_end_encrypted_label: "Dienkripsi ujung ke ujung",
   encrypted_in_transit_stored:
     "Dienkripsi saat transit dan disimpan dalam keadaan terenkripsi.",
+  encrypted_in_transit_from_aster:
+    "Pesan ini berasal dari Aster, jadi Aster mengetahui isinya saat mengirimnya. Pesan ini dilindungi saat transit, tetapi tidak dienkripsi ujung ke ujung.",
   only_you_and_sender: "Hanya Anda dan pengirim yang dapat membacanya.",
   only_you_and_sender_details_from_server:
     "Hanya Anda dan pengirim yang dapat membaca pesan ini. Server menyediakan nama pengirim, penerima, dan tanggal, sehingga informasi tersebut tidak tercakup dalam enkripsi ujung ke ujung.",

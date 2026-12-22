@@ -1277,6 +1277,8 @@ export const es = {
       "No se pudieron comprobar las claves de este destinatario. Inténtalo de nuevo para ver si este mensaje se puede cifrar de extremo a extremo.",
     end_to_end_encrypted_label: "Cifrado de extremo a extremo",
     encrypted_in_transit_stored: "Cifrado en tránsito y almacenado cifrado.",
+    encrypted_in_transit_from_aster:
+      "Este mensaje es de Aster, así que Aster conocía su contenido al enviarlo. Está protegido en tránsito, pero no cifrado de extremo a extremo.",
     only_you_and_sender: "Solo tú y el remitente pueden leer esto.",
     only_you_and_sender_details_from_server:
       "Solo tú y el remitente pueden leer esto. El nombre del remitente, los destinatarios y la fecha provienen del servidor, y el cifrado de extremo a extremo no los cubre.",
