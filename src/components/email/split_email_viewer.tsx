@@ -63,6 +63,7 @@ import {
 } from "@/components/email/viewer_shared/report_phishing";
 import { set_forward_mail_id } from "@/services/forward_store";
 import { remember_forward_from_message } from "@/components/email/delivery_reply_address";
+import { use_message_labels } from "@/components/email/hooks/use_message_labels";
 import { get_label_hints } from "@/stores/label_hints_store";
 import { execute_unsubscribe } from "@/utils/unsubscribe_detector";
 import { show_unsubscribe_toast } from "@/utils/unsubscribe_toast";
@@ -153,6 +154,16 @@ export function SplitEmailViewer({
     grouped_email_ids,
     keep_open_on_unread: true,
   });
+  const {
+    labels,
+    tokens: label_tokens,
+    is_hint_visible,
+  } = use_message_labels({
+    email_id,
+    mail_item: viewer.mail_item,
+    grouped_email_ids,
+    label_hints,
+  });
   const phishing_target = reportable_message(
     viewer.thread_messages,
     email_id,
@@ -203,7 +214,7 @@ export function SplitEmailViewer({
         });
       }
     }
-    for (const token of viewer.mail_item?.tag_tokens ?? []) {
+    for (const token of label_tokens) {
       const tag = get_tag_by_token(token);
 
       if (tag?.name && !seen.has(token)) {
@@ -219,12 +230,15 @@ export function SplitEmailViewer({
     }
     const resolved =
       from_item.length === 0
-        ? label_hints?.length
-          ? label_hints
-          : get_label_hints(email_id)
+        ? (label_hints?.length
+            ? label_hints
+            : get_label_hints(email_id)
+          ).filter(is_hint_visible)
         : [
             ...from_item,
-            ...(label_hints ?? []).filter((hint) => !seen.has(hint.token)),
+            ...(label_hints ?? []).filter(
+              (hint) => !seen.has(hint.token) && is_hint_visible(hint),
+            ),
           ];
 
     if (viewer.email && is_system_email(viewer.email)) {
@@ -244,7 +258,8 @@ export function SplitEmailViewer({
   }, [
     viewer.mail_item?.labels,
     viewer.mail_item?.folders,
-    viewer.mail_item?.tag_tokens,
+    label_tokens,
+    is_hint_visible,
     label_hints,
     get_tag_by_token,
     viewer.email,
@@ -491,6 +506,7 @@ export function SplitEmailViewer({
       <div className="flex items-center gap-1 px-2 @md:px-3 min-h-[52px] border-b border-edge-primary flex-shrink-0">
         {email ? (
           <ViewerToolbarActions
+            labels={labels}
             show_nav
             show_read_toggle
             button_px={36}

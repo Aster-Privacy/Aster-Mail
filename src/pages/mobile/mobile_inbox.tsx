@@ -67,6 +67,10 @@ import {
 } from "@/components/email/inbox/category_move";
 import { use_category_tab_options } from "@/components/email/inbox/category_move_menu";
 import { MobileCategorySheet } from "@/components/mobile/mobile_category_sheet";
+import { MobileLabelSheet } from "@/components/mobile/mobile_label_sheet";
+import { open_create_tag_modal } from "@/components/tags/create_tag_modal_host";
+import { use_folder_tag_actions } from "@/components/email/inbox/use_folder_tag_actions";
+import { selection_tag_status } from "@/components/search/search_results_page/selection_membership";
 import { MobileFolderSheet } from "@/components/mobile/mobile_folder_sheet";
 import { use_drafts_list, type DraftListItem } from "@/hooks/use_drafts_list";
 import { use_scheduled_emails } from "@/hooks/use_scheduled_emails";
@@ -621,6 +625,50 @@ function MobileInbox({
     },
     [],
   );
+
+  const [label_sheet_open, set_label_sheet_open] = useState(false);
+  const label_email_state = useMemo(() => {
+    const emails = active_emails
+      .filter((email) => selected_ids.has(email.id))
+      .map((email) => ({ ...email, is_selected: true }));
+
+    return { emails, total_messages: emails.length };
+  }, [active_emails, selected_ids]);
+  const label_folders_lookup = useMemo(
+    () =>
+      new Map(
+        folders_state.folders.map((folder) => [folder.folder_token, folder]),
+      ),
+    [folders_state.folders],
+  );
+  const label_tags_lookup = useMemo(
+    () => new Map(tags_state.tags.map((tag) => [tag.tag_token, tag])),
+    [tags_state.tags],
+  );
+  const { handle_toolbar_toggle_tag } = use_folder_tag_actions({
+    t,
+    current_view,
+    email_state: label_email_state,
+    update_email,
+    remove_email,
+    conversation_grouping: preferences.conversation_grouping !== false,
+    folders_lookup: label_folders_lookup,
+    tags_lookup: label_tags_lookup,
+    is_drafts_view,
+    is_scheduled_view,
+  });
+  const tokens_with_status = (status: "all" | "some") =>
+    tags_state.tags
+      .map((tag) => tag.tag_token)
+      .filter(
+        (token) =>
+          selection_tag_status(
+            label_email_state.emails,
+            selected_ids,
+            token,
+          ) === status,
+      );
+  const is_label_sheet_visible = label_sheet_open && selection_mode;
 
   const is_archive_view = current_view === "archive";
 
@@ -1342,6 +1390,17 @@ function MobileInbox({
               <Squares2X2Icon className="h-5 w-5" />
             </button>
           )}
+          {!is_drafts_view && !is_scheduled_view && (
+            <button
+              aria-label={t("common.labels")}
+              className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)] disabled:opacity-50"
+              disabled={selected_ids.size === 0 || bulk_action_busy}
+              type="button"
+              onClick={() => set_label_sheet_open(true)}
+            >
+              <TagIcon className="h-5 w-5" />
+            </button>
+          )}
           <button
             className="rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[13px] font-medium text-[var(--accent-color,#3b82f6)]"
             type="button"
@@ -1958,6 +2017,27 @@ function MobileInbox({
         is_open={category_sheet_open && selection_mode}
         on_close={() => set_category_sheet_open(false)}
         on_select={handle_bulk_category_move}
+      />
+
+      <MobileLabelSheet
+        assigned_tokens={
+          is_label_sheet_visible ? tokens_with_status("all") : []
+        }
+        is_open={is_label_sheet_visible}
+        partial_tokens={
+          is_label_sheet_visible ? tokens_with_status("some") : []
+        }
+        tags={tags_state.tags}
+        on_close={() => set_label_sheet_open(false)}
+        on_create={() => {
+          set_label_sheet_open(false);
+          open_create_tag_modal();
+        }}
+        on_toggle={(tag_token, is_adding) =>
+          void run_bulk_action(() =>
+            handle_toolbar_toggle_tag(tag_token, !is_adding),
+          )
+        }
       />
 
       {spam_confirm_dialog}

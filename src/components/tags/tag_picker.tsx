@@ -19,7 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { LabelMenuIcon } from "@/components/ui/email_tag";
-import { useState, useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/24/outline";
 import { CheckIcon } from "@heroicons/react/16/solid";
@@ -32,6 +33,41 @@ import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
 import { fold_search_text } from "@/utils/search_fold";
+
+const PANEL_WIDTH = 256;
+const VIEWPORT_MARGIN = 8;
+const ANCHOR_GAP = 4;
+
+interface AnchorBox {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
+export function place_tag_picker(
+  anchor: AnchorBox,
+  panel_height: number,
+  viewport: { width: number; height: number },
+  is_rtl: boolean,
+): { top: number; left: number } {
+  const wanted_left = is_rtl ? anchor.right - PANEL_WIDTH : anchor.left;
+  const max_left = viewport.width - PANEL_WIDTH - VIEWPORT_MARGIN;
+  const max_top = viewport.height - panel_height - VIEWPORT_MARGIN;
+  const below = anchor.bottom + ANCHOR_GAP;
+  const above = anchor.top - ANCHOR_GAP - panel_height;
+  const wanted_top =
+    below > max_top && above >= VIEWPORT_MARGIN ? above : below;
+
+  return {
+    top: Math.max(VIEWPORT_MARGIN, Math.min(wanted_top, max_top)),
+    left: Math.max(VIEWPORT_MARGIN, Math.min(wanted_left, max_left)),
+  };
+}
+
+function stop_propagation(event: React.SyntheticEvent): void {
+  event.stopPropagation();
+}
 
 interface TagPickerProps {
   is_open: boolean;
@@ -68,38 +104,79 @@ export function TagPicker({
       .map((tag) => ({ tag, depth: 0 }));
   }, [tags_state.tags, search_query]);
 
-  const computed_position = useMemo(() => {
-    if (position) return position;
-    if (anchor_ref?.current) {
-      const rect = anchor_ref.current.getBoundingClientRect();
+  const panel_ref = useRef<HTMLDivElement | null>(null);
+  const [computed_position, set_computed_position] = useState({
+    top: 0,
+    left: 0,
+  });
+  const position_top = position?.top;
+  const position_left = position?.left;
 
-      return {
-        top: rect.bottom + 4,
-        left: rect.left,
-      };
-    }
+  useLayoutEffect(() => {
+    if (!is_open) return;
 
-    return { top: 0, left: 0 };
-  }, [position, anchor_ref]);
+    const update_position = () => {
+      const anchor = anchor_ref?.current;
+      const has_position =
+        position_top !== undefined && position_left !== undefined;
+
+      if (!has_position && !anchor) return;
+
+      const rect = has_position
+        ? {
+            top: position_top,
+            bottom: position_top - ANCHOR_GAP,
+            left: position_left,
+            right: position_left + PANEL_WIDTH,
+          }
+        : anchor!.getBoundingClientRect();
+
+      set_computed_position(
+        place_tag_picker(
+          rect,
+          panel_ref.current?.offsetHeight ?? 0,
+          { width: window.innerWidth, height: window.innerHeight },
+          !!anchor && getComputedStyle(anchor).direction === "rtl",
+        ),
+      );
+    };
+
+    update_position();
+    window.addEventListener("resize", update_position);
+
+    return () => window.removeEventListener("resize", update_position);
+  }, [is_open, position_top, position_left, anchor_ref, filtered_tags.length]);
 
   const is_tag_assigned = (tag_token: string) =>
     assigned_tag_tokens.includes(tag_token);
 
   if (!is_open) return null;
 
-  return (
-    <>
-      <div className="fixed inset-0 z-40" onClick={on_close} />
+  return createPortal(
+    <div
+      data-no-drag
+      data-popup-outside-ignore
+      onClick={stop_propagation}
+      onMouseDown={stop_propagation}
+    >
+      <div
+        className="fixed inset-0 z-[60]"
+        data-testid="tag-picker-backdrop"
+        onClick={on_close}
+      />
       <AnimatePresence>
         <motion.div
+          ref={panel_ref}
           animate={{ opacity: 1, scale: 1 }}
-          className="fixed z-50 w-64 rounded-[var(--aster-radius-floating)] overflow-hidden bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+          aria-label={t("common.labels")}
+          className="fixed z-[60] w-64 rounded-[var(--aster-radius-floating)] overflow-hidden bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+          data-testid="tag-picker"
           exit={{ opacity: 0, transition: { duration: 0 } }}
           initial={reduce_motion ? false : { opacity: 0, scale: 0.98 }}
+          role="dialog"
           style={{
             top: computed_position.top,
             left: computed_position.left,
-            transformOrigin: "top left",
           }}
           transition={{
             duration: reduce_motion ? 0 : 0.11,
@@ -107,13 +184,14 @@ export function TagPicker({
           }}
         >
           <div className="p-1.5">
-            <div className="flex items-center gap-2 px-2.5 h-8 rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)]">
-              <MagnifyingGlassIcon className="w-3.5 h-3.5 flex-shrink-0 text-txt-muted" />
+            <div className="relative">
+              <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none text-txt-muted" />
               <Input
                 autoFocus
-                className="flex-1 bg-transparent border-none"
+                className="w-full"
                 placeholder={t("common.search_labels")}
                 size="sm"
+                style={{ paddingInlineStart: "34px" }}
                 type="text"
                 value={search_query}
                 onChange={(e) => set_search_query(e.target.value)}
@@ -121,7 +199,11 @@ export function TagPicker({
             </div>
           </div>
 
-          <div className="max-h-56 overflow-y-auto px-1.5">
+          <div
+            aria-label={t("common.labels")}
+            className="max-h-56 overflow-y-auto px-1.5"
+            role="group"
+          >
             {filtered_tags.length === 0 && (
               <p className="text-[12px] px-3 py-3 text-center text-txt-muted">
                 {search_query
@@ -135,13 +217,16 @@ export function TagPicker({
               return (
                 <button
                   key={tag.id}
+                  aria-checked={assigned}
                   className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[var(--aster-radius-item)] text-[13px] transition-colors hover:bg-[var(--aster-floating-hover,var(--bg-hover))] text-txt-primary"
                   data-testid={`tag-picker-option-${tag.id}`}
+                  role="checkbox"
                   style={
                     depth > 0
                       ? { paddingInlineStart: 10 + tag_option_indent(depth) }
                       : undefined
                   }
+                  type="button"
                   onClick={() => on_toggle_tag(tag.tag_token, !assigned)}
                 >
                   <LabelMenuIcon icon={tag.icon} color={tag.color} />
@@ -160,6 +245,7 @@ export function TagPicker({
           <div className="mt-1.5 border-t p-1.5 border-[var(--aster-floating-divider,var(--border-secondary))]">
             <button
               className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[var(--aster-radius-item)] text-[12px] transition-colors hover:bg-[var(--aster-floating-hover,var(--bg-hover))] text-txt-muted"
+              type="button"
               onClick={() => set_is_create_open(true)}
             >
               <PlusIcon className="w-3.5 h-3.5" />
@@ -173,6 +259,7 @@ export function TagPicker({
         is_open={is_create_open}
         on_close={() => set_is_create_open(false)}
       />
-    </>
+    </div>,
+    document.body,
   );
 }

@@ -122,4 +122,15 @@ describe("preload cache flag updates", () => {
       }),
     ).not.toBeNull();
   });
+
+  it("applies a label change without marking the entry stale", () => {
+    seed_entry();
+
+    emit_update({ tags: [{ id: "t-1", name: "Alpha" }] });
+
+    const cached = get_preload_cache().get("email_1")!;
+
+    expect(cached.mail_item.tag_tokens).toEqual(["t-1"]);
+    expect(cached.is_stale).toBe(false);
+  });
 });
