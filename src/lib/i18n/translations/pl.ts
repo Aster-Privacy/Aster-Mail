@@ -10650,6 +10650,8 @@ export const pl = {
     attachments: "Załączniki",
     translation_offer: "Ta wiadomość jest w języku {{language}}.",
     translation_translate: "Przetłumacz",
+    translation_translate_to: "Przetłumacz na: {{language}}",
+    translation_message_language: "Język wiadomości",
     translation_offer_download:
       "Ta wiadomość jest w języku {{language}}. Tłumaczenie pobierze pakiet językowy.",
     translation_translate_download: "Przetłumacz (pobieranie {{size}})",

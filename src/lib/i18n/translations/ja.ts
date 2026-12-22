@@ -10153,6 +10153,8 @@ export const ja = {
     attachments: "添付ファイル",
     translation_offer: "このメッセージは{{language}}です。",
     translation_translate: "翻訳",
+    translation_translate_to: "{{language}}に翻訳",
+    translation_message_language: "メッセージの言語",
     translation_offer_download:
       "このメッセージは{{language}}です。翻訳すると言語パックをダウンロードします。",
     translation_translate_download: "翻訳（{{size}} をダウンロード）",

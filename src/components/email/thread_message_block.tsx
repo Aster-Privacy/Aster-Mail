@@ -43,6 +43,7 @@ import {
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
   PaperClipIcon,
+  LanguageIcon,
 } from "@heroicons/react/24/outline";
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
 import { IslandDivider, IslandIconButton, Tooltip } from "@aster/ui";
@@ -74,6 +75,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubTrigger,
@@ -107,6 +109,8 @@ import { get_cached_iframe_height } from "@/components/email/sandboxed_email_ren
 import { UNMEASURED_PLACEHOLDER_HEIGHT } from "@/components/email/sandboxed_email_renderer/helpers";
 import { SpamReasonsBanner } from "@/components/email/banners/spam_reasons_banner";
 import { TranslationBanner } from "@/components/email/banners/translation_banner";
+import { use_translation_sources } from "@/components/email/hooks/use_translation_sources";
+import { request_translation } from "@/components/email/translation_request_store";
 import { PendingSendStatus } from "@/components/email/pending_send_status";
 import { ThreadMessageActions } from "@/components/email/thread_message_actions";
 import {
@@ -269,6 +273,17 @@ export function ThreadMessageBlock(
     (email) => is_primary_address(email, auth?.user?.email),
     t("common.me"),
   );
+
+  const { target_name, sources: translation_sources } =
+    use_translation_sources();
+  const can_translate =
+    !viewing_source &&
+    !password_protected &&
+    !is_decrypt_pending &&
+    !is_ratchet_undecryptable &&
+    !message.payload_unavailable &&
+    message.item_type !== "draft" &&
+    !!(message.body || message.html_content);
 
   const shows_full_message =
     !message.is_deleted &&
@@ -797,6 +812,32 @@ export function ThreadMessageBlock(
                     ? t("mail.show_original")
                     : t("mail.show_plain_text")}
                 </DropdownMenuItem>
+              )}
+              {can_translate && (
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <LanguageIcon className="w-4 h-4 me-2" />
+                    {t("mail.translation_translate_to", {
+                      language: target_name,
+                    })}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="w-48">
+                    <DropdownMenuLabel>
+                      {t("mail.translation_message_language")}
+                    </DropdownMenuLabel>
+                    {translation_sources.map((source) => (
+                      <DropdownMenuItem
+                        key={source.code}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          request_translation(message.id, source.code);
+                        }}
+                      >
+                        {source.name}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
               )}
               <DropdownMenuItem
                 onClick={(e) => {

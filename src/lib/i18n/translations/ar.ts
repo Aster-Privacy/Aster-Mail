@@ -10240,6 +10240,8 @@ export const ar = {
     attachments: "المرفقات",
     translation_offer: "هذه الرسالة باللغة {{language}}.",
     translation_translate: "ترجمة",
+    translation_translate_to: "الترجمة إلى {{language}}",
+    translation_message_language: "لغة الرسالة",
     translation_offer_download:
       "هذه الرسالة بلغة {{language}}. ستؤدي ترجمتها إلى تنزيل حزمة لغة.",
     translation_translate_download: "ترجمة (تنزيل {{size}})",

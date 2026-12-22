@@ -10244,6 +10244,8 @@ export const hi = {
     pdf_password_protected: "पासवर्ड से सुरक्षित",
     translation_offer: "यह संदेश {{language}} में है।",
     translation_translate: "अनुवाद करें",
+    translation_translate_to: "{{language}} में अनुवाद करें",
+    translation_message_language: "संदेश की भाषा",
     translation_offer_download:
       "यह संदेश {{language}} में है। इसका अनुवाद करने पर एक भाषा पैक डाउनलोड होगा।",
     translation_translate_download: "अनुवाद करें ({{size}} डाउनलोड)",
