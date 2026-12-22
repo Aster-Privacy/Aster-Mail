@@ -9257,6 +9257,14 @@ export const es = {
     auto_forward_tab_label: "Reenvío automático",
     billing_postal: "Código postal de facturación",
     billing_postal_placeholder: "Código postal",
+    trusted_image_domains_label: "Dominios de imágenes de confianza",
+    trusted_image_domains_description:
+      "Las imágenes se cargan automáticamente en los correos verificados de estos dominios.",
+    trusted_image_domains_empty:
+      "No has marcado ningún dominio como de confianza. Para añadir uno, abre un correo con imágenes ocultas.",
+    trusted_image_domains_full:
+      "Puedes confiar en un máximo de {{max}} dominios. Para añadir otro, elimina uno en Configuración.",
+    trusted_image_domains_remove: "Eliminar {{domain}}",
     block_remote_css_description:
       "Impedir la carga de hojas de estilo externas.",
     block_remote_css_label: "Bloquear CSS remotos",
@@ -11894,6 +11902,7 @@ export const es = {
     trackers_blocked_count: "Rastreadores bloqueados: {{count}}",
     trackers_stay_blocked:
       "Los rastreadores siguen bloqueados al mostrar el contenido.",
+    always_load_images_from: "Cargar siempre las imágenes de {{domain}}",
     image_loading_settings: "Configuración de imágenes",
     location_label: "Ubicación",
     message_details: "Detalles del mensaje",
@@ -15419,6 +15428,8 @@ export const es = {
     tracking_protection_title:
       "Protección contra rastreo, rastreador, rastreo, píxel espía, privacidad",
     images_section_title: "Imágenes, imágenes remotas, fotos, cargar imágenes",
+    trusted_image_domains_label:
+      "dominios de confianza, cargar siempre imágenes, dominios permitidos, excepciones de imágenes",
     block_remote_images_label:
       "Bloquear imágenes remotas, imágenes remotas, cargar imágenes, imágenes externas, bloquear imágenes",
     html_content_section_title:

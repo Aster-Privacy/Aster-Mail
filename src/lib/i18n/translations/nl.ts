@@ -9207,6 +9207,14 @@ export const nl = {
     auto_forward_tab_label: "Automatisch doorsturen",
     billing_postal: "Postcode",
     billing_postal_placeholder: "1234 AB",
+    trusted_image_domains_label: "Vertrouwde afbeeldingsdomeinen",
+    trusted_image_domains_description:
+      "Afbeeldingen worden automatisch geladen in geverifieerde e-mails van deze domeinen.",
+    trusted_image_domains_empty:
+      "Je vertrouwt nog geen domeinen. Open een e-mail met verborgen afbeeldingen om er een toe te voegen.",
+    trusted_image_domains_full:
+      "Je kunt maximaal {{max}} domeinen vertrouwen. Verwijder er een in Instellingen om een ander toe te voegen.",
+    trusted_image_domains_remove: "{{domain}} verwijderen",
     block_remote_css_description:
       "Voorkom dat e-mails stijlbladen laden van externe servers",
     block_remote_css_label: "Externe CSS blokkeren",
@@ -11806,6 +11814,7 @@ export const nl = {
     trackers_blocked_count: "Geblokkeerde trackers: {{count}}",
     trackers_stay_blocked:
       "Trackers blijven geblokkeerd, ook als de inhoud wordt weergegeven.",
+    always_load_images_from: "Afbeeldingen van {{domain}} altijd laden",
     image_loading_settings: "Afbeeldingsinstellingen",
     image: "afbeelding",
     images: "afbeeldingen",
@@ -15325,6 +15334,8 @@ export const nl = {
       "tracker, tracking, spionagepixel, privacy, trackingbescherming",
     images_section_title:
       "afbeeldingen, externe afbeeldingen, plaatjes, afbeeldingen laden",
+    trusted_image_domains_label:
+      "vertrouwde domeinen, afbeeldingen altijd laden, toegestane domeinen, uitzonderingen voor afbeeldingen",
     block_remote_images_label:
       "externe afbeeldingen, afbeeldingen laden, afbeeldingen blokkeren",
     html_content_section_title: "html, opgemaakte inhoud, stijlen, lettertypen",

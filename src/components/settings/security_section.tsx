@@ -62,6 +62,7 @@ import { BasicsSection } from "@/components/settings/security/basics_section";
 import { VanguardSection } from "@/components/settings/security/vanguard_section";
 import { SessionSection } from "@/components/settings/security/session_section";
 import { SavedImagesRows } from "@/components/settings/security/saved_images_rows";
+import { TrustedImageDomainRows } from "@/components/settings/security/trusted_image_domain_rows";
 import { TrustedDevicesSection } from "@/components/settings/security/trusted_devices_section";
 import { AccountRecoverySection } from "@/components/settings/security/account_recovery_section";
 import { use_recovery_section_preload } from "@/components/settings/security/recovery_section_cache";
@@ -591,6 +592,8 @@ export function SecuritySection({
             )
           }
         />
+
+        <TrustedImageDomainRows />
 
         <SavedImagesRows
           images_load_automatically={

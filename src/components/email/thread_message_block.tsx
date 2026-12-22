@@ -134,6 +134,7 @@ import {
   is_sender_kept,
 } from "@/utils/kept_unsubscribe_senders";
 import { use_preferences } from "@/contexts/preferences_context";
+import { use_trust_image_domain } from "@/hooks/use_image_domain_trust";
 import { folder_option_indent } from "@/hooks/use_folders/tree";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
 import { SETTINGS_ANCHORS, open_settings_target } from "@/lib/settings_links";
@@ -203,6 +204,7 @@ export function ThreadMessageBlock(
   const { preferences, update_preference } = use_preferences();
   const [effective_dark_mode, set_effective_dark_mode] =
     useState(force_dark_mode);
+  const trust_image_domain = use_trust_image_domain();
   const phishing_reported = use_phishing_reported(message.id);
 
   use_unavailable_retry(message.id, !!message.payload_unavailable);
@@ -252,6 +254,7 @@ export function ThreadMessageBlock(
     clean_body,
     lockdown_active,
     image_grant_allowed,
+    offered_image_domain,
     is_system,
     is_ghost_sender,
     show_sender_name,
@@ -1023,6 +1026,7 @@ export function ThreadMessageBlock(
 
       <MessageNoticeRow
         external_action={external_action}
+        image_domain={offered_image_domain}
         tracker_count={tracker_count}
         on_keep_subscription={() => {
           set_unsub_state("done");
@@ -1039,6 +1043,7 @@ export function ThreadMessageBlock(
         on_load_external_content={(types) =>
           on_load_external_content?.(message.id, types)
         }
+        on_trust_image_domain={trust_image_domain}
         on_open_image_settings={() =>
           open_settings_target({
             section: "security",

@@ -142,6 +142,19 @@ describe("MessageNoticeRow", () => {
     expect(by_id("message-unsubscribe")).toBe(null);
   });
 
+  it("offers the sender's domain only when images can load", () => {
+    const on_trust_image_domain = vi.fn();
+    const props = { image_domain: "shop-example.com", on_trust_image_domain };
+
+    render({ ...props, external_action: { kind: "settings" } });
+    expect(by_id("trust-image-domain")).toBe(null);
+    render({ ...props, external_action: { kind: "load", types: ["css"] } });
+    expect(by_id("trust-image-domain")).toBe(null);
+    render({ ...props, external_action: { kind: "load", types: ["image"] } });
+    act(() => by_id("trust-image-domain")!.click());
+    expect(on_trust_image_domain).toHaveBeenCalledWith("shop-example.com");
+  });
+
   it("opens image settings when images can't be loaded here", () => {
     const handlers = render({ external_action: { kind: "settings" } });
 

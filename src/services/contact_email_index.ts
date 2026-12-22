@@ -284,6 +284,10 @@ function run_invalidation_handlers(
   });
 }
 
+export function has_contact_index(): boolean {
+  return index !== null;
+}
+
 export function subscribe_contact_index(listener: () => void): () => void {
   register_listeners();
   change_listeners.add(listener);

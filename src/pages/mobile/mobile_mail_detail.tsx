@@ -76,6 +76,7 @@ import {
   use_phishing_reported,
 } from "@/components/email/viewer_shared/report_phishing";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
+import { use_trust_image_domain } from "@/hooks/use_image_domain_trust";
 import { has_sender_identity_doubt, is_spam_reportable } from "@/lib/utils";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 import { use_can_translate } from "@/components/email/translation_request_store";
@@ -106,6 +107,7 @@ function MobilePendingMessageRow() {
 }
 
 function MobileMailDetail() {
+  const trust_image_domain = use_trust_image_domain();
   const {
     detail,
     format_email_detail,
@@ -126,6 +128,8 @@ function MobileMailDetail() {
     set_view_source_message,
     pending_external_content_report,
     record_external_content_report,
+    offered_image_domains,
+    record_image_domain_offer,
     remote_content_grants,
     lockdown_active,
     show_toolbar_customizer,
@@ -427,7 +431,9 @@ function MobileMailDetail() {
                         ? () => handle_load_external_content(msg.id)
                         : undefined
                     }
+                    image_domain={offered_image_domains.get(msg.id)}
                     on_open_settings={open_image_loading_settings}
+                    on_trust_image_domain={trust_image_domain}
                     report={pending_external_content_report(msg.id)!}
                     t={detail.t}
                   />
@@ -449,6 +455,7 @@ function MobileMailDetail() {
                 }
                 message={msg}
                 on_external_content_detected={record_external_content_report}
+                on_image_domain_offered={record_image_domain_offer}
                 on_forward={(m) => dispatch_compose(m, "forward")}
                 on_open_menu={(msg) => {
                   set_menu_source("message");

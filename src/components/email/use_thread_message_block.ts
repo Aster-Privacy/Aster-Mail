@@ -99,6 +99,7 @@ import {
   trusted_sender_name,
   use_sender_trust,
 } from "@/hooks/use_sender_trust";
+import { use_image_domain_trust } from "@/hooks/use_image_domain_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
 import { ignore_error } from "@/lib/ignore_error";
@@ -504,10 +505,21 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
 
   const image_grant_allowed =
     is_system || allows_remote_image_grant(preferences);
-  const loaded_content_types = useMemo(
-    () => honored_content_types(granted_content_types, image_grant_allowed),
-    [granted_content_types, image_grant_allowed],
-  );
+  const { offered_domain: offered_image_domain, loads_images } =
+    use_image_domain_trust(
+      message,
+      sender_trust,
+      lockdown_active,
+      is_body_visible,
+    );
+  const loaded_content_types = useMemo(() => {
+    const types = honored_content_types(
+      granted_content_types,
+      image_grant_allowed,
+    );
+
+    return loads_images ? new Set([...types, "image" as const]) : types;
+  }, [granted_content_types, image_grant_allowed, loads_images]);
   const has_loaded_types = loaded_content_types.size > 0;
 
   const preloaded_check = useMemo((): {
@@ -929,6 +941,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     collapsed_preview,
     lockdown_active,
     image_grant_allowed,
+    offered_image_domain,
     is_system,
     is_ghost_sender,
     show_sender_name,

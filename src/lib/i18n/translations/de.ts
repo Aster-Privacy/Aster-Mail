@@ -9156,6 +9156,14 @@ export const de = {
     auto_forward_tab_label: "Automatische Weiterleitung",
     billing_postal: "Postleitzahl",
     billing_postal_placeholder: "12345",
+    trusted_image_domains_label: "Vertrauenswürdige Bilddomains",
+    trusted_image_domains_description:
+      "Bilder werden in verifizierten E-Mails von diesen Domains automatisch geladen.",
+    trusted_image_domains_empty:
+      "Du vertraust noch keiner Domain. Öffne eine E-Mail mit ausgeblendeten Bildern, um eine hinzuzufügen.",
+    trusted_image_domains_full:
+      "Du kannst bis zu {{max}} Domains vertrauen. Entferne eine in den Einstellungen, um eine weitere hinzuzufügen.",
+    trusted_image_domains_remove: "{{domain}} entfernen",
     block_remote_css_description:
       "Verhindern, dass E-Mails Stylesheets von externen Servern laden",
     block_remote_css_label: "Externes CSS blockieren",
@@ -12003,6 +12011,7 @@ export const de = {
     trackers_blocked_count: "Blockierte Tracker: {{count}}",
     trackers_stay_blocked:
       "Tracker bleiben auch beim Anzeigen von Inhalten blockiert.",
+    always_load_images_from: "Bilder von {{domain}} immer laden",
     image_loading_settings: "Bildeinstellungen",
     location_label: "Ort:",
     message_details: "Nachrichtendetails",
@@ -15590,6 +15599,8 @@ export const de = {
     tracking_protection_title:
       "Tracking-Schutz, Tracker, Tracking, Spionagepixel, Datenschutz",
     images_section_title: "Bilder, externe Bilder, Fotos, Bilder laden",
+    trusted_image_domains_label:
+      "vertrauenswürdige Domains, Bilder immer laden, erlaubte Domains, Bildausnahmen",
     block_remote_images_label:
       "Externe Bilder blockieren, externe Bilder, Bilder laden, Bilder blockieren",
     html_content_section_title:

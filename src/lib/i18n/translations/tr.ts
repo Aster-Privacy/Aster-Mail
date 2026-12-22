@@ -9330,6 +9330,14 @@ export const tr = {
     block_remote_fonts_description:
       "E-postaların harici sunuculardan yazı tipi yüklemesini engelle",
     block_remote_css_label: "Uzak CSS'yi engelle",
+    trusted_image_domains_label: "Güvenilen görsel alan adları",
+    trusted_image_domains_description:
+      "Bu alan adlarından gelen doğrulanmış e-postalarda görseller otomatik olarak yüklenir.",
+    trusted_image_domains_empty:
+      "Güvendiğiniz alan adı yok. Eklemek için gizli görseller içeren bir e-posta açın.",
+    trusted_image_domains_full:
+      "En fazla {{max}} alan adına güvenebilirsiniz. Başka bir tane eklemek için Ayarlar'dan birini kaldırın.",
+    trusted_image_domains_remove: "{{domain}} alan adını kaldır",
     block_remote_css_description:
       "E-postaların harici sunuculardan stil sayfası yüklemesini engelle",
     strip_exif_on_compose_label: "Görüntü meta verilerini kaldır",
@@ -11637,6 +11645,7 @@ export const tr = {
     show_external_content: "İçeriği göster",
     trackers_blocked_count: "Engellenen izleyiciler: {{count}}",
     trackers_stay_blocked: "İçerik gösterildiğinde izleyiciler engelli kalır.",
+    always_load_images_from: "{{domain}} görsellerini her zaman yükle",
     image_loading_settings: "Görsel ayarları",
     image: "görsel",
     images: "görseller",
@@ -15122,6 +15131,8 @@ export const tr = {
       "izleme koruması, izleyici, izleme, casus piksel, gizlilik",
     images_section_title:
       "görseller, uzak görseller, resimler, görselleri yükle",
+    trusted_image_domains_label:
+      "güvenilen alan adları, görselleri her zaman yükle, izin verilen alan adları, görsel istisnaları",
     block_remote_images_label:
       "uzak görselleri engelle, uzak görseller, görselleri yükle, harici görseller, görselleri engelle",
     html_content_section_title:
