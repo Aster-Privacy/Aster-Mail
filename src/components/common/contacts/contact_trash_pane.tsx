@@ -103,44 +103,46 @@ export function ContactTrashPane({
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-2 pb-2">
-        {visible_contacts.map((contact) => (
-          <div
-            key={contact.id}
-            className="group/trash my-0.5 flex w-full items-center gap-3 rounded-[var(--aster-radius-control)] px-3 py-2 transition-colors hover:bg-[var(--aster-hover)]"
-          >
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[14px] font-medium text-txt-primary">
-                {display_name_of(contact)}
-              </p>
-              <p className="text-[12px] text-txt-muted">
-                {t("common.trash_days_left", {
-                  count: contact_trash_days_left(contact.deleted_at || ""),
-                })}
-              </p>
+      <div className="flex-1 overflow-y-auto px-4 pb-2">
+        <div className="contact_section_rows aster_island">
+          {visible_contacts.map((contact) => (
+            <div
+              key={contact.id}
+              className="contact_trash_row aster_island_row aster_island_row_pressable group/trash cursor-default"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14px] font-medium text-txt-primary">
+                  {display_name_of(contact)}
+                </p>
+                <p className="text-[12px] text-txt-muted">
+                  {t("common.trash_days_left", {
+                    count: contact_trash_days_left(contact.deleted_at || ""),
+                  })}
+                </p>
+              </div>
+              <Tooltip tip={t("mail.restore")}>
+                <button
+                  aria-label={t("mail.restore")}
+                  className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-txt-muted opacity-0 transition-opacity hover:text-txt-primary focus-visible:opacity-100 group-hover/trash:opacity-100 group-focus-within/trash:opacity-100"
+                  type="button"
+                  onClick={() => on_restore(contact)}
+                >
+                  <ArrowUturnLeftIcon className="h-4 w-4" />
+                </button>
+              </Tooltip>
+              <Tooltip tip={t("mail.delete_permanently")}>
+                <button
+                  aria-label={t("mail.delete_permanently")}
+                  className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-txt-muted opacity-0 transition-opacity hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:opacity-100 group-hover/trash:opacity-100 group-focus-within/trash:opacity-100"
+                  type="button"
+                  onClick={() => on_delete_forever(contact)}
+                >
+                  <TrashIcon className="h-4 w-4" />
+                </button>
+              </Tooltip>
             </div>
-            <Tooltip tip={t("mail.restore")}>
-              <button
-                aria-label={t("mail.restore")}
-                className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-txt-muted opacity-0 transition-opacity hover:text-txt-primary focus-visible:opacity-100 group-hover/trash:opacity-100 group-focus-within/trash:opacity-100"
-                type="button"
-                onClick={() => on_restore(contact)}
-              >
-                <ArrowUturnLeftIcon className="h-4 w-4" />
-              </button>
-            </Tooltip>
-            <Tooltip tip={t("mail.delete_permanently")}>
-              <button
-                aria-label={t("mail.delete_permanently")}
-                className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-txt-muted opacity-0 transition-opacity hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:opacity-100 group-hover/trash:opacity-100 group-focus-within/trash:opacity-100"
-                type="button"
-                onClick={() => on_delete_forever(contact)}
-              >
-                <TrashIcon className="h-4 w-4" />
-              </button>
-            </Tooltip>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
