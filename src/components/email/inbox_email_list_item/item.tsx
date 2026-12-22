@@ -108,6 +108,7 @@ import {
   outgoing_profile_email,
   outgoing_recipient_names,
   resolve_list_display_name,
+  row_text_state,
 } from "@/hooks/email_list_helpers";
 import { empty_selection_snapshot } from "@/components/email/inbox/selection_snapshot";
 import {
@@ -124,6 +125,8 @@ import { use_has_unseen_reaction } from "@/services/unseen_reactions";
 import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
 import { is_list_email_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import { resolve_mail_location } from "@/lib/system_move_targets";
+import { SkeletonLine } from "@/components/email/inbox_email_list_item/row_skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
@@ -166,6 +169,7 @@ export const InboxEmailListItem = memo(
         email.thread_message_count,
       );
       const has_new_reaction = use_has_unseen_reaction(email);
+      const text_state = row_text_state(email);
 
       use_unavailable_retry(email.id, email.payload_unavailable === true);
       const listed_attachments =
@@ -580,7 +584,9 @@ export const InboxEmailListItem = memo(
                       : "group-hover/avatar:opacity-0",
                   )}
                 >
-                  {is_system_email(email) && !system_contact_photo ? (
+                  {text_state.is_sender_pending ? (
+                    <Skeleton className="size-full rounded-full" />
+                  ) : is_system_email(email) && !system_contact_photo ? (
                     <img
                       alt={t("common.aster_mail")}
                       className={cn(
@@ -668,22 +674,28 @@ export const InboxEmailListItem = memo(
                   </span>
                 )}
 
-              <span
-                className={cn(
-                  "truncate text-sm",
-                  email.is_read
-                    ? "font-normal text-txt-muted"
-                    : "font-semibold text-txt-primary",
-                )}
-                dir="auto"
-              >
-                {resolve_list_display_name({
-                  outgoing_names,
-                  thread_participant_names: list_participant_names,
-                  fallback_name: list_sender_name,
-                  to_prefix: t("mail.to"),
-                })}
-              </span>
+              {text_state.is_sender_pending ? (
+                <SkeletonLine className="text-sm w-24 sm:w-28 max-w-full" />
+              ) : (
+                <span
+                  className={cn(
+                    "truncate text-sm",
+                    email.is_read
+                      ? "font-normal text-txt-muted"
+                      : "font-semibold text-txt-primary",
+                  )}
+                  dir="auto"
+                >
+                  {text_state.is_unreadable
+                    ? t("common.unknown_sender")
+                    : resolve_list_display_name({
+                        outgoing_names,
+                        thread_participant_names: list_participant_names,
+                        fallback_name: list_sender_name,
+                        to_prefix: t("mail.to"),
+                      })}
+                </span>
+              )}
 
               {via_domain && (
                 <span
@@ -931,43 +943,62 @@ export const InboxEmailListItem = memo(
                 </span>
               )}
 
-              <div
-                data-mail-text=""
-                className={cn(
-                  "text-sm min-w-[40%] flex-1 whitespace-nowrap truncate select-text",
-                  show_email_preview && (search_preview_node || email.preview)
-                    ? "text-txt-muted"
-                    : email.is_read
-                      ? "text-txt-tertiary"
-                      : "text-txt-primary",
-                )}
-              >
-                <span
+              {text_state.is_subject_pending ? (
+                <SkeletonLine className="text-sm w-2/5 shrink-0" />
+              ) : (
+                <div
+                  data-mail-text=""
                   className={cn(
-                    "truncate",
-                    email.is_read
-                      ? "font-normal text-txt-tertiary"
-                      : "font-medium text-txt-primary",
+                    "text-sm whitespace-nowrap truncate select-text",
+                    text_state.is_preview_pending && show_email_preview
+                      ? "max-w-[60%] shrink-0"
+                      : "min-w-[40%] flex-1",
+                    show_email_preview && (search_preview_node || email.preview)
+                      ? "text-txt-muted"
+                      : email.is_read
+                        ? "text-txt-tertiary"
+                        : "text-txt-primary",
                   )}
-                  dir="auto"
                 >
-                  {strip_preview_filler(email.subject) || t("mail.no_subject")}
-                </span>
-                {show_email_preview &&
-                  (search_preview_node || email.preview) && (
-                    <span className="text-txt-muted" dir="auto">
-                      {" - "}
-                      {search_preview_node ||
-                        (email.preview === RATCHET_UNDECRYPTABLE_SENTINEL ||
-                        email.preview === PGP_UNDECRYPTABLE_SENTINEL
-                          ? t("mail.encrypted_message_unavailable")
-                          : truncate_preview(
-                              email.preview,
-                              preferences.low_network_mode ? 80 : undefined,
-                            ))}
-                    </span>
-                  )}
-              </div>
+                  <span
+                    className={cn(
+                      "truncate",
+                      email.is_read
+                        ? "font-normal text-txt-tertiary"
+                        : "font-medium text-txt-primary",
+                    )}
+                    dir="auto"
+                  >
+                    {text_state.is_unreadable
+                      ? t(
+                          email.payload_unavailable
+                            ? "common.message_temporarily_unavailable"
+                            : "mail.encrypted_message_unavailable",
+                        )
+                      : strip_preview_filler(email.subject) ||
+                        t("mail.no_subject")}
+                  </span>
+                  {show_email_preview &&
+                    (search_preview_node || email.preview) && (
+                      <span className="text-txt-muted" dir="auto">
+                        {" - "}
+                        {search_preview_node ||
+                          (email.preview === RATCHET_UNDECRYPTABLE_SENTINEL ||
+                          email.preview === PGP_UNDECRYPTABLE_SENTINEL
+                            ? t("mail.encrypted_message_unavailable")
+                            : truncate_preview(
+                                email.preview,
+                                preferences.low_network_mode ? 80 : undefined,
+                              ))}
+                      </span>
+                    )}
+                </div>
+              )}
+              {text_state.is_preview_pending && show_email_preview && (
+                <div className="flex-1 min-w-0 opacity-60">
+                  <SkeletonLine className="text-sm w-4/5" />
+                </div>
+              )}
               {verification_code && (
                 <span
                   className={cn(

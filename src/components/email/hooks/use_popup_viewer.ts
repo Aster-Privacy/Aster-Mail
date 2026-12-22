@@ -114,6 +114,10 @@ import {
   await_preloaded_email,
   delete_preloaded_email,
 } from "@/components/email/hooks/preload_cache";
+import {
+  await_opened_preload,
+  pending_after_opened,
+} from "@/components/email/hooks/preload_opened";
 import { get_recipient_hint } from "@/stores/recipient_hint_store";
 import {
   type DecryptedEmail,
@@ -418,8 +422,7 @@ export function use_popup_viewer({
 
     requested_email_id_ref.current = email_id;
 
-    const keeps_shown =
-      is_same_email && shown_email_id_ref.current === email_id;
+    let keeps_shown = is_same_email && shown_email_id_ref.current === email_id;
 
     const schedule_mark_as_read = (
       mail_data: MailItem,
@@ -536,15 +539,22 @@ export function use_popup_viewer({
       set_thread_draft(null);
     }
 
-    const preloaded = await await_preloaded_email(
+    const groups_conversations = preferences.conversation_grouping !== false;
+    const preload_request = await_preloaded_email(
       email_id,
-      preferences.conversation_grouping !== false,
+      groups_conversations,
       { fresh_only: true, user_email: user?.email },
     );
+    const opened = is_same_email
+      ? null
+      : await Promise.race([
+          await_opened_preload(email_id, groups_conversations, user?.email),
+          preload_request.then(() => null),
+        ]);
 
     if (fetch_seq !== fetch_seq_ref.current) return;
 
-    const apply_preloaded = async (
+    const show_preloaded = (
       preloaded: PreloadedEmail,
       is_offline_copy: boolean,
     ) => {
@@ -605,7 +615,9 @@ export function use_popup_viewer({
       set_offline_id(is_offline_copy ? email_id : null);
       if (!is_offline_copy)
         schedule_mark_as_read(preloaded.mail_item, pe.is_read);
+    };
 
+    const load_preloaded_draft = async (preloaded: PreloadedEmail) => {
       if (preloaded.mail_item.thread_token) {
         const { get_vault_from_memory, wait_for_keys_ready, are_keys_ready } =
           await import("@/services/crypto/memory_key_store");
@@ -633,11 +645,34 @@ export function use_popup_viewer({
       }
     };
 
+    if (opened) {
+      show_preloaded(opened, false);
+      set_pending_thread_count(pending_after_opened(opened));
+      keeps_shown = true;
+    }
+
+    const preloaded = await preload_request;
+
+    if (fetch_seq !== fetch_seq_ref.current) return;
+
     if (preloaded) {
-      await apply_preloaded(preloaded, false);
+      if (opened) {
+        set_thread_messages((prev) =>
+          keep_unchanged_messages(
+            prev,
+            keep_readable_bodies(prev, preloaded.thread_messages),
+          ),
+        );
+        set_pending_thread_count(0);
+      } else {
+        show_preloaded(preloaded, false);
+      }
+      await load_preloaded_draft(preloaded);
 
       return;
     }
+
+    if (opened) set_pending_thread_count(0);
 
     const response = await get_mail_item(email_id);
 
@@ -652,7 +687,8 @@ export function use_popup_viewer({
 
       set_offline_id(email_id);
       if (offline_copy) {
-        await apply_preloaded(offline_copy, true);
+        show_preloaded(offline_copy, true);
+        await load_preloaded_draft(offline_copy);
 
         return;
       }
@@ -709,6 +745,15 @@ export function use_popup_viewer({
           ? request_thread()
           : null;
 
+      const readiness_before = capture_decrypt_readiness();
+      const envelope_request = decrypt_mail_envelope(
+        response.data.encrypted_envelope,
+        response.data.envelope_nonce,
+        response.data.id,
+      );
+
+      envelope_request.catch(() => {});
+
       let decrypted_metadata = response.data.metadata ?? null;
 
       if (
@@ -736,12 +781,7 @@ export function use_popup_viewer({
       set_is_read(get_read_intent(response.data.id) ?? is_read_on_server);
       set_is_pinned(decrypted_metadata?.is_pinned ?? false);
 
-      const readiness_before = capture_decrypt_readiness();
-      const envelope = await decrypt_mail_envelope(
-        response.data.encrypted_envelope,
-        response.data.envelope_nonce,
-        response.data.id,
-      );
+      const envelope = await envelope_request;
 
       if (fetch_seq !== fetch_seq_ref.current) return;
 

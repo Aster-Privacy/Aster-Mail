@@ -49,14 +49,14 @@ export interface MailToEmailOptions {
   collapsed_threads?: boolean;
   body_summary?: ListBodySummary;
   envelope_chars?: number;
+  decrypt_pending?: boolean;
 }
 
 export interface ListBodySummary {
   preview: string;
   is_undecryptable: boolean;
+  is_pending?: boolean;
 }
-
-const MASKED_PREVIEW = "•••••••••••••••••••••••••••";
 
 export function summarize_list_body(
   item_id: string,
@@ -69,7 +69,7 @@ export function summarize_list_body(
     is_pending_decrypt_body(resolved_text) ||
     is_pending_decrypt_body(raw_html)
   ) {
-    return { preview: MASKED_PREVIEW, is_undecryptable: false };
+    return { preview: "", is_undecryptable: false, is_pending: true };
   }
   const resolved_html = is_ratchet_envelope(raw_html) ? "" : raw_html;
   const is_undecryptable =
@@ -140,11 +140,11 @@ export function mail_to_email(
     return {
       id: item.id,
       item_type: effective_metadata.item_type as MailItem["item_type"],
-      sender_name: "•••••••",
+      sender_name: "",
       sender_email: "",
       sender_sort_text: "",
-      subject: "••••••••••••••",
-      preview: "•••••••••••••••••••••••••••",
+      subject: "",
+      preview: "",
       timestamp: format_timestamp(new Date(item.created_at), format_options),
       raw_timestamp: item.created_at,
       is_pinned: effective_metadata.is_pinned,
@@ -177,6 +177,10 @@ export function mail_to_email(
       send_status: effective_metadata.send_status,
       send_error: item.send_error,
       payload_unavailable: item.payload_unavailable === true || undefined,
+      is_decrypt_pending:
+        (options.decrypt_pending === true &&
+          item.payload_unavailable !== true) ||
+        undefined,
       size_bytes:
         effective_metadata.size_bytes ||
         Math.ceil(
@@ -196,8 +200,11 @@ export function mail_to_email(
     ?.map((r) => r.name || get_email_username(r.email))
     .filter(Boolean);
 
-  const { preview: preview_text, is_undecryptable: is_undecryptable_body } =
-    options.body_summary ?? summarize_list_body(item.id, envelope);
+  const {
+    preview: preview_text,
+    is_undecryptable: is_undecryptable_body,
+    is_pending: is_pending_body,
+  } = options.body_summary ?? summarize_list_body(item.id, envelope);
   const raw_ts =
     envelope.sent_at ||
     (envelope as unknown as Record<string, string>).date ||
@@ -243,6 +250,7 @@ export function mail_to_email(
     }),
     avatar_url: sender_profile?.profile_picture || "",
     is_encrypted: false,
+    is_decrypt_pending: is_pending_body || undefined,
     is_external: item.is_external,
     system_origin: item.system_origin,
     sender_verified_domain: item.sender_verified

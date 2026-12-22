@@ -31,7 +31,14 @@ import type { SettingsSection } from "@/components/settings/settings_content";
 import type { UndoSendEvent } from "@/hooks/use_undo_send";
 import type { OpenedMailRow } from "@/services/user_opened_mail";
 
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import {
+  startTransition,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+} from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { UNDO_SEND_PREVIEW_ID } from "@/components/email/email_viewer_types";
@@ -889,13 +896,15 @@ export function use_index_page_state() {
 
   const handle_header_view_change = useCallback(
     (route: string) => {
-      set_popup_email_id(null);
-      set_popup_scheduled(null);
-      set_split_email_id(null);
-      set_split_scheduled_data(null);
-      set_active_search_query(null);
-      set_sender_subscription(null);
-      navigate(route);
+      startTransition(() => {
+        set_popup_email_id(null);
+        set_popup_scheduled(null);
+        set_split_email_id(null);
+        set_split_scheduled_data(null);
+        set_active_search_query(null);
+        set_sender_subscription(null);
+        navigate(route);
+      });
     },
     [navigate],
   );
@@ -1006,6 +1015,29 @@ export function use_index_page_state() {
   };
 
   const current_view = get_current_view();
+  const [shown_route, set_shown_route] = useState({
+    pathname: location.pathname,
+    view: current_view,
+  });
+
+  if (
+    shown_route.pathname !== location.pathname ||
+    shown_route.view !== current_view
+  ) {
+    const linked_id = is_mobile ? null : email_id_from_hash(location.hash);
+    const nav_state = location.state as { search_query?: string } | null;
+
+    set_shown_route({ pathname: location.pathname, view: current_view });
+    set_popup_email_id(use_popup_mode ? linked_id : null);
+    set_split_email_id(use_popup_mode ? null : linked_id);
+    set_popup_scheduled(null);
+    set_split_scheduled_data(null);
+    set_preview_local_email(null);
+    if (shown_route.view !== current_view) {
+      set_focused_email_index(-1);
+      if (!nav_state?.search_query) set_active_search_query(null);
+    }
+  }
 
   useEffect(() => {
     const handle_remote_removed = (event: Event) => {
@@ -1886,29 +1918,7 @@ export function use_index_page_state() {
     },
   });
 
-  const previous_pathname = useRef(location.pathname);
-
-  useEffect(() => {
-    if (previous_pathname.current === location.pathname) return;
-    previous_pathname.current = location.pathname;
-    set_popup_email_id(null);
-    set_split_email_id(null);
-    set_popup_scheduled(null);
-    set_split_scheduled_data(null);
-  }, [location.pathname]);
-
   const previous_view = useRef(current_view);
-
-  useEffect(() => {
-    if (previous_view.current === current_view) return;
-    set_focused_email_index(-1);
-    const nav_state = location.state as { search_query?: string } | null;
-
-    if (!nav_state?.search_query) {
-      set_active_search_query(null);
-    }
-    set_split_email_id(null);
-  }, [current_view, location.state]);
 
   useEffect(() => {
     const left_view = previous_view.current;

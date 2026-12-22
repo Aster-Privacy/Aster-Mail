@@ -452,6 +452,19 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     !tag_not_found &&
     !locked_folder &&
     (skeleton_pending || filtered_emails.length === 0);
+  const is_wide_layout = use_min_width(WIDE_LAYOUT_MIN_WIDTH);
+  const is_full_view_mode =
+    preferences.email_view_mode === "fullpage" ||
+    (preferences.email_view_mode === "split" && !is_wide_layout);
+  const [expanded_email_id, set_expanded_email_id] = useState<string | null>(
+    null,
+  );
+  const is_reading_pane_expanded =
+    !is_full_view_mode && !!split_email_id && expanded_email_id !== null;
+  const show_full_email_viewer =
+    (is_full_view_mode || is_reading_pane_expanded) &&
+    !!split_email_id &&
+    !split_scheduled_data;
   const live_list_rows = useMemo(
     () => ({
       account_id: user?.id,
@@ -464,8 +477,10 @@ export function use_email_inbox_state(props: EmailInboxProps) {
       category: categories.enabled ? categories.active_category : null,
       page: current_page,
       filter: active_filter,
+      is_covered: show_full_email_viewer,
     }),
     [
+      show_full_email_viewer,
       categories.enabled,
       categories.active_category,
       current_page,
@@ -489,6 +504,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
   const safe_to_hold =
     held_list.is_held &&
     previous.row_count > 0 &&
+    !previous.is_covered &&
     previous.account_id === user?.id &&
     !locked_folder &&
     !folder_not_found &&
@@ -1279,19 +1295,6 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     (preferences.keep_empty_reading_pane === true &&
       preferences.email_view_mode === "split" &&
       preferences.reading_pane_position !== "hidden");
-  const is_wide_layout = use_min_width(WIDE_LAYOUT_MIN_WIDTH);
-  const is_full_view_mode =
-    preferences.email_view_mode === "fullpage" ||
-    (preferences.email_view_mode === "split" && !is_wide_layout);
-  const [expanded_email_id, set_expanded_email_id] = useState<string | null>(
-    null,
-  );
-  const is_reading_pane_expanded =
-    !is_full_view_mode && !!split_email_id && expanded_email_id !== null;
-  const show_full_email_viewer =
-    (is_full_view_mode || is_reading_pane_expanded) &&
-    !!split_email_id &&
-    !split_scheduled_data;
 
   full_viewer_open_ref.current = show_full_email_viewer;
 

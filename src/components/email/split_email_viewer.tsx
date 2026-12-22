@@ -609,7 +609,14 @@ export function SplitEmailViewer({
       {viewer.is_offline_copy && <OfflineCopyNotice />}
 
       <div className="relative flex-1 min-h-0">
-        {show_content_skeleton && <EmailOpenSkeleton variant="split" />}
+        {show_content_skeleton && (
+          <EmailOpenSkeleton
+            is_message_shown={
+              !!email && !viewer.is_loading && viewer.is_content_current
+            }
+            variant="split"
+          />
+        )}
         <div
           className="isolate h-full overflow-y-auto"
           style={{ scrollbarGutter: "stable" }}

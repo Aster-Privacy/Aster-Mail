@@ -89,6 +89,33 @@ describe("merge_silent_refresh_emails", () => {
     expect(merged.find((e) => e.id === "a")?.is_selected).toBe(true);
     expect(merged.find((e) => e.id === "b")?.is_selected).toBeFalsy();
   });
+
+  it("keeps readable text when a refreshed row is still being decrypted", () => {
+    const readable = {
+      ...make_email("a"),
+      sender_name: "Sender",
+      subject: "Quarterly report",
+      preview: "Numbers inside",
+      is_encrypted: false,
+    } as InboxEmail;
+    const sealed = {
+      ...make_email("a"),
+      sender_name: "",
+      subject: "",
+      preview: "",
+      is_encrypted: true,
+      is_decrypt_pending: true,
+      is_read: true,
+    } as InboxEmail;
+
+    const [row] = merge_silent_refresh_emails([readable], [sealed], Date.now());
+
+    expect(row.subject).toBe("Quarterly report");
+    expect(row.sender_name).toBe("Sender");
+    expect(row.preview).toBe("Numbers inside");
+    expect(row.is_decrypt_pending).toBeFalsy();
+  });
+
   it("keeps the existing row object when the refreshed row is equal", () => {
     const previous = [
       { ...make_email("a"), folders: [{ folder_token: "work" }] },
