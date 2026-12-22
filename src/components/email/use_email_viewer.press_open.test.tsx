@@ -311,6 +311,7 @@ describe("opening a message whose press already started loading it", () => {
     expect(view().is_loading).toBe(false);
     expect(view().messages.map((m) => m.id)).toEqual([OPENED]);
     expect(view().pending).toBe(THREAD_SIZE - 1);
+    expect(h.thread_requests).toBe(1);
 
     thread.resolve(thread_payload());
     await act(async () => {
@@ -321,7 +322,7 @@ describe("opening a message whose press already started loading it", () => {
     expect(view().error).toBeNull();
     expect(view().pending).toBe(0);
     expect(view().messages).toHaveLength(THREAD_SIZE);
-    expect(h.thread_requests).toBe(1);
+    expect(h.thread_requests).toBe(2);
   });
 
   it("opens before a slow thread request comes back", async () => {

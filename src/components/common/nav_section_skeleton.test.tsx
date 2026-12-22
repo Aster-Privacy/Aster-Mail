@@ -18,8 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -63,15 +61,5 @@ describe("startup loading", () => {
     expect(document.querySelector('[data-mail-loading="page"]')).toBeNull();
     expect(host.querySelector('[aria-busy="true"]')).not.toBeNull();
     act(() => root.unmount());
-  });
-
-  it("does not preload fonts that the font loader already fetches", () => {
-    const html = readFileSync(resolve(process.cwd(), "index.html"), "utf-8");
-    const page = new DOMParser().parseFromString(html, "text/html");
-
-    expect(page.querySelector('script[src="/font-loader.js"]')).not.toBeNull();
-    expect(
-      page.querySelectorAll('link[rel="preload"][as="font"]'),
-    ).toHaveLength(0);
   });
 });

@@ -131,14 +131,3 @@ describe("sidebar selection", () => {
     );
   });
 });
-
-describe("account menu rows", () => {
-  it("space the picture evenly from the edge and the name", () => {
-    expect(globals).toMatch(
-      /\.account_menu_row\.group \{\n {2}gap: 16px;\n\}/,
-    );
-    expect(globals).toMatch(
-      /\.account_menu_row\.group > span:first-child,\n\.account_menu_row\.group > span:first-child \.plan_ring \{\n {2}margin: 0;/,
-    );
-  });
-});

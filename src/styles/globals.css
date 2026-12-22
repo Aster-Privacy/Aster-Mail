@@ -8385,11 +8385,4 @@ html[data-input-modality="keyboard"]
   height: 18px !important;
 }
 
-.account_menu_row.group {
-  gap: 16px;
-}
 
-.account_menu_row.group > span:first-child,
-.account_menu_row.group > span:first-child .plan_ring {
-  margin: 0;
-}

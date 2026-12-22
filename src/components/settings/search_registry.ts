@@ -345,6 +345,24 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     crumb_key: "settings_search.manage",
   },
   {
+    id: "domain_manage_details_title",
+    label_key: "settings.domain_manage_details_title",
+    section: "domains",
+    crumb_key: "settings_search.manage",
+  },
+  {
+    id: "domain_manage_renewal_title",
+    label_key: "settings.domain_manage_renewal_title",
+    section: "domains",
+    crumb_key: "settings_search.manage",
+  },
+  {
+    id: "domain_manage_help_title",
+    label_key: "settings.domain_manage_help_title",
+    section: "domains",
+    crumb_key: "settings_search.manage",
+  },
+  {
     id: "verify_all_records",
     label_key: "settings.verify_all_records",
     section: "domains",

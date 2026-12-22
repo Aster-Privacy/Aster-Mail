@@ -79,7 +79,10 @@ describe("message chrome is not selectable", () => {
         )
         .filter((line): line is string => !!line && line.includes("className"));
 
-      expect(tag_classes.length, path).toBe(2);
+      expect(tag_classes.length, path).toBe(1);
+      expect(source("src/components/email/open_spam_tag.tsx")).toContain(
+        'className = "flex-shrink-0 select-none"',
+      );
       tag_classes.forEach((line) =>
         expect(line, path).toContain("select-none"),
       );

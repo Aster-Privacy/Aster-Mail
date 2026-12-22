@@ -25,7 +25,7 @@ import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
 
 const SHARED_SHA256 =
-  "759d27c2f6eab76d0e2183509df6565389a4ba5455980a22a4a0bed2a4cd855c";
+  "339e9bd74b7aa8f14ee652b9f34fe9caa7dc182990c9ed08fc3e7d3479f4a88f";
 
 function read_source(path: string): string {
   return readFileSync(resolve(process.cwd(), path), "utf8").replace(
@@ -41,6 +41,12 @@ describe("account chrome shared with every Aster web app", () => {
       .digest("hex");
 
     expect(digest).toBe(SHARED_SHA256);
+  });
+
+  it("sizes pictures without a ring to match ringed ones", () => {
+    expect(read_source("src/styles/account_chrome.css")).toContain(
+      ".account_menu_row > span:first-child:not(.plan_ring) > * {\n  width: 42px !important;\n  height: 42px !important;\n}",
+    );
   });
 
   it("loads the shared file right after the package styles", () => {
