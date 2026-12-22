@@ -32,6 +32,10 @@ import {
 import { get_stored_encrypted_vault } from "@/contexts/auth/session_passphrase";
 import { plan_rotation_history } from "@/services/crypto/rotation_history";
 import {
+  VAULT_JSON_LIMIT_BYTES,
+  json_bytes,
+} from "@/services/crypto/vault_size_fit";
+import {
   MASTER_KEY_VAULT_FORMAT,
   get_vault_owner_id,
 } from "@/services/crypto/memory_key_store";
@@ -449,6 +453,14 @@ export async function perform_key_rotation(
 
     delete new_vault.identity_rotation_pending;
     delete new_vault.pending_rekey_fingerprint;
+
+    if (json_bytes(new_vault) > VAULT_JSON_LIMIT_BYTES) {
+      return {
+        success: false,
+        error: "The vault is too large to rotate",
+        error_code: "VAULT_TOO_LARGE",
+      };
+    }
 
     const new_key_bytes = new TextEncoder().encode(new_keypair.public_key);
     const rotation_proof = await compute_rotation_proof(

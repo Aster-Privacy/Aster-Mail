@@ -28,6 +28,10 @@ import {
   type EncryptedVault,
 } from "./key_manager";
 import {
+  retain_previous_ratchet_keys,
+  type RatchetKeySet,
+} from "./key_manager_core";
+import {
   get_vault_from_memory,
   store_vault_in_memory,
   get_passphrase_from_memory,
@@ -42,6 +46,8 @@ import { capture_publish_owner } from "./publish_owner";
 import { ensure_lane_key_current } from "./ratchet_lane_key_store";
 import {
   carry_displaced_ratchet_keys,
+  current_ratchet_key_set,
+  merge_ratchet_key_history,
   retain_replaced_ratchet_keys,
   vault_holds_ratchet_keys,
 } from "./ratchet_key_continuity";
@@ -51,11 +57,11 @@ import {
 } from "./ratchet_state_store";
 import { report_envelope_capability_if_due } from "./envelope_capability";
 import { with_vault_write_lock } from "./vault_write_lock";
+import { complete_p256_private_jwk } from "./p256_jwk";
 import {
-  complete_p256_private_jwk,
-  is_compact_p256_private_jwk,
-} from "./p256_jwk";
-import { recover_ratchet_keys_from_history_locked } from "./vault_key_recovery";
+  fetch_history_vaults,
+  recover_ratchet_keys_from_history_locked,
+} from "./vault_key_recovery";
 import { open_vault_for_write, write_vault_merged } from "./vault_cas_write";
 import { published_bundle_needs_resigning } from "./published_signing_key";
 import { is_account_bound_bundle_current } from "./handshake_keys/account_bound_publication";
@@ -390,6 +396,78 @@ function derive_public_b64_from_jwk(jwk_string: string): string | null {
   } catch {
     return null;
   }
+}
+
+async function usable_private_key(
+  jwk_string: string | undefined,
+): Promise<{ jwk: string; public_b64: string } | null> {
+  if (!jwk_string) return null;
+
+  const public_b64 = derive_public_b64_from_jwk(jwk_string);
+
+  if (!public_b64) return null;
+
+  return (await keypairs_consistent(jwk_string, public_b64))
+    ? { jwk: jwk_string, public_b64 }
+    : null;
+}
+
+type PublishedKeySearch =
+  | { status: "unavailable" }
+  | { status: "found"; key_set: RatchetKeySet }
+  | { status: "none" };
+
+async function search_published_key_set(
+  vault: EncryptedVault,
+  passphrase: string,
+): Promise<PublishedKeySearch> {
+  const account = await get_current_account();
+  const email = account?.user?.email;
+
+  if (!email) return { status: "unavailable" };
+
+  const response = await api_client.get<PublishedBundleView>(
+    `/crypto/v1/ratchet/identity/${encodeURIComponent(email.split("@")[0])}?email=${encodeURIComponent(email)}`,
+  );
+
+  if (response.code === "NOT_FOUND") return { status: "none" };
+
+  const published = response.data?.kem_identity_key;
+
+  if (response.error || !published) return { status: "unavailable" };
+
+  const find_in = async (
+    key_sets: RatchetKeySet[],
+  ): Promise<RatchetKeySet | null> => {
+    let without_prekey: RatchetKeySet | null = null;
+
+    for (const key_set of key_sets) {
+      const identity = await usable_private_key(key_set.ratchet_identity_key);
+
+      if (identity?.public_b64 !== published) continue;
+      if (await usable_private_key(key_set.ratchet_signed_prekey)) {
+        return key_set;
+      }
+
+      without_prekey ??= key_set;
+    }
+
+    return without_prekey;
+  };
+
+  const held = await find_in(vault.ratchet_previous_keys ?? []);
+
+  if (held) return { status: "found", key_set: held };
+
+  const archived = await fetch_history_vaults(passphrase);
+
+  if (!archived) return { status: "unavailable" };
+
+  const key_set = await find_in(
+    archived.flatMap((source) => retain_previous_ratchet_keys(source)),
+  );
+
+  return key_set ? { status: "found", key_set } : { status: "none" };
 }
 
 interface PublishedBundleView {
@@ -770,12 +848,6 @@ async function run_locked_with_vault(
       (!!vault.ratchet_pq_identity_public || !!pq_from_seed) &&
       !!vault.ratchet_pq_identity_seed;
 
-    const need_forced_regen =
-      must_rotate ||
-      (!localStorage.getItem(FORCED_REGEN_KEY) &&
-        !vault.ratchet_regen_v4_done &&
-        !is_compact_p256_private_jwk(vault.ratchet_identity_key));
-
     if (
       vault.ratchet_regen_v4_done &&
       !localStorage.getItem(FORCED_REGEN_KEY)
@@ -784,7 +856,7 @@ async function run_locked_with_vault(
     }
 
     const ecdh_consistent =
-      !need_forced_regen &&
+      !must_rotate &&
       has_ecdh &&
       (await keypairs_consistent(
         vault.ratchet_identity_key!,
@@ -856,27 +928,23 @@ async function run_locked_with_vault(
       next_vault.ratchet_pq_identity_public = pq_from_seed.pq_identity_public;
     }
 
-    const repaired_identity_public =
-      !need_forced_regen && vault.ratchet_identity_key
-        ? derive_public_b64_from_jwk(vault.ratchet_identity_key)
-        : null;
-    const repaired_spk_public =
-      !need_forced_regen && vault.ratchet_signed_prekey
-        ? derive_public_b64_from_jwk(vault.ratchet_signed_prekey)
-        : null;
+    let kept_set: Partial<RatchetKeySet> = vault;
+    let kept_identity = must_rotate
+      ? null
+      : await usable_private_key(vault.ratchet_identity_key);
 
-    const can_repair =
-      !ecdh_consistent &&
-      !!repaired_identity_public &&
-      !!repaired_spk_public &&
-      (await keypairs_consistent(
-        vault.ratchet_identity_key!,
-        repaired_identity_public,
-      )) &&
-      (await keypairs_consistent(
-        vault.ratchet_signed_prekey!,
-        repaired_spk_public,
-      ));
+    if (!must_rotate && !kept_identity) {
+      const search = await search_published_key_set(vault, passphrase);
+
+      if (search.status === "unavailable") return false;
+
+      if (search.status === "found") {
+        kept_set = search.key_set;
+        kept_identity = await usable_private_key(
+          search.key_set.ratchet_identity_key,
+        );
+      }
+    }
 
     if (has_ecdh && ecdh_consistent && !has_pq) {
       const pq_keys = await generate_pq_identity_keys();
@@ -888,21 +956,42 @@ async function run_locked_with_vault(
         vault,
         next_vault,
       );
-    } else if (can_repair) {
-      next_vault.ratchet_identity_public = repaired_identity_public!;
-      next_vault.ratchet_signed_prekey_public = repaired_spk_public!;
+    } else if (kept_identity) {
+      const kept_prekey = await usable_private_key(
+        kept_set.ratchet_signed_prekey,
+      );
+      const generated = kept_prekey ? null : await generate_ratchet_keys();
 
-      if (!has_pq) {
+      if (!kept_prekey && !generated) return false;
+
+      next_vault.ratchet_identity_key = kept_identity.jwk;
+      next_vault.ratchet_identity_public = kept_identity.public_b64;
+      next_vault.ratchet_signed_prekey =
+        kept_prekey?.jwk ?? generated!.signed_prekey_jwk;
+      next_vault.ratchet_signed_prekey_public =
+        kept_prekey?.public_b64 ?? generated!.signed_prekey_public;
+
+      const restored_pq =
+        kept_set !== vault && kept_set.ratchet_pq_identity_seed
+          ? derive_pq_identity_from_seed(kept_set.ratchet_pq_identity_seed)
+          : null;
+
+      if (restored_pq) {
+        next_vault.ratchet_pq_identity_key = restored_pq.pq_identity_secret;
+        next_vault.ratchet_pq_identity_public = restored_pq.pq_identity_public;
+        next_vault.ratchet_pq_identity_seed = kept_set.ratchet_pq_identity_seed;
+      } else if (!has_pq) {
         const pq_keys = await generate_pq_identity_keys();
 
         next_vault.ratchet_pq_identity_key = pq_keys.pq_identity_secret;
         next_vault.ratchet_pq_identity_public = pq_keys.pq_identity_public;
         next_vault.ratchet_pq_identity_seed = pq_keys.pq_identity_seed;
-        next_vault.ratchet_previous_keys = retain_replaced_pq_identity(
-          vault,
-          next_vault,
-        );
       }
+
+      next_vault.ratchet_previous_keys = retain_replaced_pq_identity(
+        vault,
+        next_vault,
+      );
     } else {
       const ratchet_keys = await generate_ratchet_keys();
 
@@ -922,6 +1011,23 @@ async function run_locked_with_vault(
           vault,
           next_vault,
         );
+      } else {
+        const replaced = await usable_private_key(vault.ratchet_identity_key);
+
+        if (replaced) {
+          next_vault.ratchet_previous_keys = merge_ratchet_key_history(
+            current_ratchet_key_set(next_vault),
+            [
+              {
+                ratchet_identity_key: replaced.jwk,
+                ratchet_identity_public: replaced.public_b64,
+                ratchet_signed_prekey: "",
+                ratchet_signed_prekey_public: "",
+              },
+            ],
+            next_vault.ratchet_previous_keys,
+          );
+        }
       }
 
       clear_states = true;

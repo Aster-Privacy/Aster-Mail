@@ -25,6 +25,7 @@ import {
   cap_ratchet_history,
   ratchet_history_bytes,
 } from "./key_manager_core";
+import { MAX_LEGACY_KEKS } from "./legacy_keks";
 import { current_ratchet_key_set } from "./ratchet_key_continuity";
 
 export const ROTATION_VAULT_MAX_BYTES = 640 * 1024;
@@ -84,8 +85,12 @@ export function plan_rotation_history(
   );
 
   let total_bytes =
-    JSON.stringify({ ...vault, previous_keys: [], ratchet_previous_keys: [] })
-      .length +
+    JSON.stringify({
+      ...vault,
+      legacy_keks: vault.legacy_keks?.slice(0, MAX_LEGACY_KEKS),
+      previous_keys: [],
+      ratchet_previous_keys: [],
+    }).length +
     previous_keys.reduce((sum, key) => sum + string_entry_bytes(key), 0) +
     ratchet_history_bytes(ratchet_previous_keys);
 

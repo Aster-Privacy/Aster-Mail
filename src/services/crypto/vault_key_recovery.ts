@@ -203,7 +203,7 @@ function known_ratchet_identities(vault: EncryptedVault): Set<string> {
   return known;
 }
 
-async function fetch_history_vaults(
+export async function fetch_history_vaults(
   passphrase: string,
 ): Promise<EncryptedVault[] | null> {
   const response = await get_vault_history();

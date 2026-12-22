@@ -781,6 +781,33 @@ describe("device recovery", () => {
     }
   });
 
+  it("stops repeating a recovery when the list is full", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+
+    try {
+      await reset_with_snapshot();
+      commit_recovered_keys.mockResolvedValue({
+        written: true,
+        dropped_keks: 1,
+        dropped_ratchet_keys: 0,
+      });
+
+      await run_device_recovery(USER);
+      await run_device_recovery(USER);
+      expect(commit_recovered_keys).toHaveBeenCalledTimes(1);
+
+      for (let day = 0; day < 5; day += 1) {
+        vi.setSystemTime(Date.now() + 25 * 60 * 60 * 1000);
+        await run_device_recovery(USER);
+      }
+
+      expect(commit_recovered_keys).toHaveBeenCalledTimes(3);
+      expect(consume_inactive_key_set).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("does not spend an attempt when the vault could not be saved", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
 

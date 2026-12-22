@@ -22,10 +22,12 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   MAX_LEGACY_KEKS,
+  append_keks_to_list,
   clear_legacy_keks_from_memory,
   decrypt_account_context_with_fallback,
   keep_password_change_keks,
   load_legacy_keks_into_memory,
+  prepend_kek_to_list,
   serialize_kek_for_vault,
 } from "./legacy_keks";
 
@@ -71,6 +73,50 @@ describe("keep_password_change_keks", () => {
 
     expect(twice.map((entry) => entry.k)).toEqual(once.map((entry) => entry.k));
   });
+});
+
+describe("key list limit", () => {
+  const list_of = (count: number) =>
+    Array.from({ length: count }, (_, i) =>
+      serialize_kek_for_vault(raw_key(i)),
+    );
+  const fresh = serialize_kek_for_vault(raw_key(200));
+
+  it.each([
+    [0, 1],
+    [63, 64],
+    [64, 64],
+    [80, 80],
+  ])(
+    "puts a key first in a list of %i without shortening it",
+    (count, size) => {
+      const existing = list_of(count);
+      const list = prepend_kek_to_list(existing, fresh);
+
+      expect(list).toHaveLength(size);
+      expect(list).toEqual([fresh, ...existing].slice(0, size));
+    },
+  );
+
+  it.each([
+    [0, 2, 0],
+    [63, 64, 1],
+    [64, 64, 2],
+    [80, 80, 2],
+  ])(
+    "reports recovered keys that do not fit a list of %i",
+    (count, size, dropped) => {
+      const existing = list_of(count);
+      const result = append_keks_to_list(existing, [
+        fresh,
+        serialize_kek_for_vault(raw_key(201)),
+      ]);
+
+      expect(result.list).toHaveLength(size);
+      expect(result.list.slice(0, count)).toEqual(existing);
+      expect(result.dropped).toBe(dropped);
+    },
+  );
 });
 
 describe("decrypt_account_context_with_fallback without a primary key", () => {
