@@ -24,16 +24,21 @@ import type { SidebarCountKind } from "@/components/common/sidebar_count";
 import { MobileSidebarNavButton } from "@aster/ui";
 
 import { CountBadge } from "@/components/common/count_badge";
+import { SidebarRowTrailing } from "@/components/common/sidebar_row_trailing";
 import { app_locale } from "@/utils/date_format";
 
-export interface SidebarNavButtonProps
-  extends Omit<MobileSidebarNavButtonProps, "locale"> {
+export interface SidebarNavButtonProps extends Omit<
+  MobileSidebarNavButtonProps,
+  "locale"
+> {
   count_kind?: SidebarCountKind;
+  muted_label?: string;
 }
 
 export function SidebarNavButton({
   count,
   count_kind = "unread",
+  muted_label,
   trailing,
   ...props
 }: SidebarNavButtonProps) {
@@ -42,7 +47,7 @@ export function SidebarNavButton({
       {...props}
       locale={app_locale()}
       trailing={
-        <>
+        <SidebarRowTrailing is_mobile muted_label={muted_label}>
           {trailing}
           <CountBadge
             is_mobile
@@ -50,7 +55,7 @@ export function SidebarNavButton({
             is_active={props.active}
             kind={count_kind}
           />
-        </>
+        </SidebarRowTrailing>
       }
     />
   );

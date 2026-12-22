@@ -40,6 +40,7 @@ import { SidebarExpandRow } from "@/components/layout/sidebar/sidebar_section_co
 
 import { AllMailIcon } from "@/components/common/icons";
 import { CountBadge } from "@/components/common/count_badge";
+import { SidebarRowTrailing } from "@/components/common/sidebar_row_trailing";
 import { RailUnreadDot } from "@/components/common/rail_unread_dot";
 import { NewTabTarget } from "@/components/layout/sidebar/new_tab_target";
 import { use_i18n } from "@/lib/i18n/context";
@@ -350,11 +351,13 @@ export const SidebarNavSection = memo(function SidebarNavSection({
         selected={selected}
         trailing={
           item.count !== undefined && !item.hide_count && !stats_loading ? (
-            <CountBadge
-              count={item.count}
-              is_active={selected}
-              kind={item.count_kind ?? "total"}
-            />
+            <SidebarRowTrailing>
+              <CountBadge
+                count={item.count}
+                is_active={selected}
+                kind={item.count_kind ?? "total"}
+              />
+            </SidebarRowTrailing>
           ) : undefined
         }
       />

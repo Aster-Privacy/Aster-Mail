@@ -39,6 +39,7 @@ import {
   SidebarTagRow,
 } from "@aster/ui";
 import { CountBadge } from "@/components/common/count_badge";
+import { SidebarRowTrailing } from "@/components/common/sidebar_row_trailing";
 import { RailUnreadDot } from "@/components/common/rail_unread_dot";
 
 import {
@@ -443,10 +444,12 @@ export const SidebarTags = memo(function SidebarTags({
                     tag_icon={RowIcon}
                     trailing={
                       unread_count > 0 ? (
-                        <CountBadge
-                          count={unread_count}
-                          is_active={effective_selected === tag_item_id}
-                        />
+                        <SidebarRowTrailing>
+                          <CountBadge
+                            count={unread_count}
+                            is_active={effective_selected === tag_item_id}
+                          />
+                        </SidebarRowTrailing>
                       ) : undefined
                     }
                   />
