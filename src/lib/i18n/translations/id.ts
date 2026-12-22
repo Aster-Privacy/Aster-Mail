@@ -4363,6 +4363,10 @@ const settings_id_additional = {
     "Pengeditan dinonaktifkan karena domain ini kedaluwarsa. Perpanjang untuk membuat perubahan.",
   purchased_dns_lock_suspended:
     "Pengeditan dinonaktifkan karena domain ini ditangguhkan.",
+  purchased_dns_lock_editing_off:
+    "Anda dapat melihat data ini, tetapi pengeditan sedang tidak tersedia.",
+  purchased_dns_no_zone:
+    "Aster tidak mengelola data DNS untuk domain ini. Untuk mengubahnya, hubungi dukungan.",
   purchased_dns_unlock_title: "Konfirmasi identitas Anda",
   purchased_dns_add: "Tambahkan data",
   purchased_dns_add_title: "Tambahkan data",

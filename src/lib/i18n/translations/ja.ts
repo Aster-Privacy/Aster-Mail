@@ -8754,6 +8754,9 @@ export const ja = {
       "このドメインの有効期限が切れたため、編集はオフになっています。変更するには更新してください。",
     purchased_dns_lock_suspended:
       "このドメインは停止されているため、編集はオフになっています。",
+    purchased_dns_lock_editing_off: "これらのレコードは表示できますが、現在は編集できません。",
+    purchased_dns_no_zone:
+      "Aster はこのドメインの DNS レコードを管理していません。変更するには、サポートにお問い合わせください。",
     purchased_dns_unlock_title: "本人確認",
     purchased_dns_add: "レコードを追加",
     purchased_dns_add_title: "レコードを追加",

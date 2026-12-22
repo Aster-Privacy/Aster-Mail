@@ -56,21 +56,31 @@ import { DnsRecordCard } from "@/components/settings/aliases/dns_record_card";
 
 const POLL_INTERVAL_MS = 15000;
 
-const TONE_STYLES: Record<string, { wrap: string; icon: string }> = {
+const TONE_STYLES: Record<
+  string,
+  { alert: string; wrap: string; icon: string; background?: string }
+> = {
   ok: {
-    wrap: "bg-green-500/10 border-green-500/40",
-    icon: "text-green-600 dark:text-green-400",
+    alert: "success",
+    wrap: "text-white",
+    icon: "",
+    background: "linear-gradient(to bottom, #15803d, #166534)",
   },
   warning: {
-    wrap: "bg-yellow-500/10 border-yellow-500/40",
-    icon: "text-yellow-600 dark:text-yellow-400",
+    alert: "warning",
+    wrap: "text-white",
+    icon: "",
+    background: "linear-gradient(to bottom, #b45309, #92400e)",
   },
   critical: {
-    wrap: "bg-red-500/10 border-red-500/40",
-    icon: "text-red-600 dark:text-red-400",
+    alert: "error",
+    wrap: "text-white",
+    icon: "",
+    background: "linear-gradient(to bottom, #dc2626, #b91c1c)",
   },
   unknown: {
-    wrap: "bg-surf-secondary border-edge-secondary",
+    alert: "neutral",
+    wrap: "bg-[var(--aster-field-bg)] text-txt-secondary",
     icon: "text-txt-muted",
   },
 };
@@ -258,20 +268,21 @@ export function DomainHealthPanel({
 
   return (
     <div>
-      <div className={`p-4 rounded-lg border ${tone.wrap}`}>
-        <div className="flex items-start gap-3">
-          <HeroIcon
-            className={`w-6 h-6 flex-shrink-0 ${tone.icon}`}
-            tone={copy.tone}
-          />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-txt-primary">
-              {t(copy.title_key, { domain: domain_name })}
-            </p>
-            <p className="text-[13px] mt-0.5 text-txt-secondary">
-              {t(copy.body_key)}
-            </p>
-          </div>
+      <div
+        className={`flex items-start gap-2.5 rounded-lg px-3 py-2.5 ${tone.wrap}`}
+        data-status-alert={tone.alert}
+        role={tone.alert === "error" ? "alert" : "status"}
+        style={{ background: tone.background }}
+      >
+        <HeroIcon
+          className={`mt-0.5 h-4 w-4 flex-shrink-0 ${tone.icon}`}
+          tone={copy.tone}
+        />
+        <div className="min-w-0 flex-1 text-[13px] leading-5 [overflow-wrap:anywhere]">
+          <p className="font-medium">
+            {t(copy.title_key, { domain: domain_name })}
+          </p>
+          <p>{t(copy.body_key)}</p>
         </div>
       </div>
 

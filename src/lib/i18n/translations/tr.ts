@@ -8781,6 +8781,10 @@ export const tr = {
       "Bu alan adının süresi dolduğu için düzenleme kapalı. Değişiklik yapmak için alan adını yenileyin.",
     purchased_dns_lock_suspended:
       "Bu alan adı askıya alındığı için düzenleme kapalı.",
+    purchased_dns_lock_editing_off:
+      "Bu kayıtları görüntüleyebilirsiniz ancak düzenleme şu anda kullanılamıyor.",
+    purchased_dns_no_zone:
+      "Aster bu alan adının DNS kayıtlarını yönetmiyor. Bunları değiştirmek için destek ekibiyle iletişime geçin.",
     purchased_dns_unlock_title: "Kimliğinizi doğrulayın",
     purchased_dns_add: "Kayıt ekle",
     purchased_dns_add_title: "Kayıt ekle",

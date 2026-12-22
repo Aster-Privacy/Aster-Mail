@@ -8795,6 +8795,10 @@ export const de = {
       "Die Bearbeitung ist deaktiviert, weil diese Domain abgelaufen ist. Verlängern Sie sie, um Änderungen vorzunehmen.",
     purchased_dns_lock_suspended:
       "Die Bearbeitung ist deaktiviert, weil diese Domain gesperrt ist.",
+    purchased_dns_lock_editing_off:
+      "Sie können diese Einträge ansehen, aber die Bearbeitung ist derzeit nicht verfügbar.",
+    purchased_dns_no_zone:
+      "Aster verwaltet keine DNS-Einträge für diese Domain. Wenden Sie sich an den Support, um sie zu ändern.",
     purchased_dns_unlock_title: "Identität bestätigen",
     purchased_dns_add: "Eintrag hinzufügen",
     purchased_dns_add_title: "Eintrag hinzufügen",

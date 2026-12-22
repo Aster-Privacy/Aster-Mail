@@ -6797,6 +6797,10 @@ export const it = {
       "La modifica è disattivata perché questo dominio è scaduto. Rinnovalo per apportare modifiche.",
     purchased_dns_lock_suspended:
       "La modifica è disattivata perché questo dominio è sospeso.",
+    purchased_dns_lock_editing_off:
+      "Puoi visualizzare questi record, ma al momento la modifica non è disponibile.",
+    purchased_dns_no_zone:
+      "Aster non gestisce i record DNS di questo dominio. Per modificarli, contatta l'assistenza.",
     purchased_dns_unlock_title: "Conferma la tua identità",
     purchased_dns_add: "Aggiungi record",
     purchased_dns_add_title: "Aggiungi record",

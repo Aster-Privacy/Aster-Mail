@@ -9095,6 +9095,10 @@ export const fr = {
       "La modification est désactivée, car ce domaine a expiré. Renouvelez-le pour apporter des modifications.",
     purchased_dns_lock_suspended:
       "La modification est désactivée, car ce domaine est suspendu.",
+    purchased_dns_lock_editing_off:
+      "Vous pouvez consulter ces enregistrements, mais leur modification n'est pas disponible pour le moment.",
+    purchased_dns_no_zone:
+      "Aster ne gère pas les enregistrements DNS de ce domaine. Pour les modifier, contactez l'assistance.",
     purchased_dns_unlock_title: "Confirmez votre identité",
     purchased_dns_add: "Ajouter un enregistrement",
     purchased_dns_add_title: "Ajouter un enregistrement",

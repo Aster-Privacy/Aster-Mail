@@ -342,6 +342,35 @@ describe("DomainHealthPanel shorter DKIM key", () => {
 });
 
 describe("DomainHealthPanel", () => {
+  it.each([
+    ["ok", "success", "status"],
+    ["warning", "warning", "status"],
+    ["critical", "error", "alert"],
+    ["unknown", "neutral", "status"],
+  ] as const)(
+    "shows the %s summary as a filled alert without a border",
+    async (status, alert_tone, role) => {
+      get_domain_health.mockResolvedValue({
+        data:
+          status === "unknown"
+            ? health("ok", ALL_PASSING, { health_status: "unknown" })
+            : health(status, ALL_PASSING),
+      });
+
+      const el = await render();
+      const summary = el.querySelector(`[data-status-alert="${alert_tone}"]`);
+
+      expect(summary).toBeTruthy();
+      expect(summary!.getAttribute("role")).toBe(role);
+      expect(summary!.className).not.toMatch(/(^|\s)border/);
+      expect(summary!.className).toContain(
+        alert_tone === "neutral"
+          ? "bg-[var(--aster-field-bg)]"
+          : "text-white",
+      );
+    },
+  );
+
   it("tells the user mail is not arriving when MX is broken", async () => {
     get_domain_health.mockResolvedValue({
       data: health("critical", [

@@ -747,6 +747,7 @@ const SERVER_CODE_KEYS: Record<string, TranslationKey> = {
   DNS_PROTECTED_RECORD: "settings.purchased_dns_error_protected_record",
   DNS_TYPE_CHANGE: "settings.purchased_dns_error_type_change",
   DNS_LOCKED: "settings.purchased_dns_error_locked",
+  DNS_NO_ZONE: "settings.purchased_dns_no_zone",
   DNS_REGISTRAR_BUSY: "settings.purchased_dns_error_busy",
 };
 
