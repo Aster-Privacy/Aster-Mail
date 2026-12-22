@@ -401,3 +401,69 @@ describe("family invitations in the app", () => {
     expect(cards()).not.toBeNull();
   });
 });
+
+describe("family invitation information", () => {
+  const TITLE = "settings.family_invitation_info_title";
+  const FACTS = [
+    "settings.family_invitation_info_features",
+    "settings.family_invitation_info_visible",
+    "settings.family_invitation_info_private",
+    "settings.family_invitation_info_rules",
+    "settings.family_invitation_info_paid_plan",
+  ];
+
+  function info_buttons() {
+    return Array.from(
+      cards()?.querySelectorAll<HTMLButtonElement>(
+        'button[aria-haspopup="dialog"]',
+      ) ?? [],
+    );
+  }
+
+  it("explains joining from one labeled button on each invitation", async () => {
+    list({}, { id: "invitation-2", state: "full" });
+    await show();
+
+    const buttons = info_buttons();
+
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0].type).toBe("button");
+    expect(buttons[0].tabIndex).toBe(0);
+    expect(buttons[0].getAttribute("aria-label")).toBeTruthy();
+    expect(buttons[0].getAttribute("aria-expanded")).toBe("false");
+    expect(document.body.textContent).not.toContain(TITLE);
+
+    act(() => buttons[0].click());
+    await settle();
+
+    expect(buttons[0].getAttribute("aria-expanded")).toBe("true");
+    expect(document.body.textContent).toContain(TITLE);
+    for (const fact of FACTS) {
+      expect(document.body.textContent).toContain(fact);
+    }
+
+    act(() => {
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+    });
+    await settle();
+
+    expect(document.body.textContent).not.toContain(TITLE);
+    expect(h.accept).not.toHaveBeenCalled();
+    expect(h.decline).not.toHaveBeenCalled();
+  });
+
+  it("groups invitations in one island without outlines", async () => {
+    list({}, { id: "invitation-2" });
+    await show();
+
+    const islands = cards()!.querySelectorAll(".aster_island");
+
+    expect(islands).toHaveLength(1);
+    expect(islands[0].children).toHaveLength(2);
+    for (const row of Array.from(islands[0].children)) {
+      expect(row.className).not.toMatch(/(^|\s)(border|ring|outline)/);
+    }
+  });
+});

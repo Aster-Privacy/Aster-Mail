@@ -2760,10 +2760,26 @@ export const zh_CN = {
     family_invitation_shares_address: "{{ name }} 会看到您的主地址 {{ email }}。",
     family_invitation_open_link: "此链接只能使用一次。如果您加入，它将用于 {{ email }}。",
     family_invitation_two_factor: "此家庭要求使用双重身份验证。如果您尚未开启，请在加入后开启。",
+    family_invitation_info_title: "加入意味着什么",
+    family_invitation_info_features:
+      "您可以在自己的账户中使用套餐功能，费用由套餐所有者支付。",
+    family_invitation_info_visible:
+      "套餐所有者可以看到您的主地址、加入时间、存储空间用量，以及两步验证是否已开启。其他成员可以看到同样的信息，但看不到两步验证状态。",
+    family_invitation_info_private:
+      "套餐所有者无法阅读您的邮件，也无法看到您的密码。",
+    family_invitation_info_rules:
+      "套餐所有者可以设置安全规则，并选择垃圾邮件和回收站的保留时长。",
+    family_invitation_info_paid_plan:
+      "如果您已在为某个套餐付费，该套餐会在您加入后立即结束，剩余时间不予退款。如果您通过 Google Play 订阅，加入不会取消该订阅，请同时在 Google Play 中取消。",
     family_invitation_storage: "包含 {{ size }} 的专属存储空间",
     family_invitation_storage_shared: "包含共享存储空间",
     family_invite_self: "您不能邀请自己。请输入其他人的地址。",
     family_invite_member_exists: "此人已在您的家庭套餐中。",
+    family_join_benefits_heading: "您将获得",
+    family_join_benefit_private_inbox: "您自己的私密加密收件箱",
+    family_join_benefit_separate: "与其他家庭成员分开",
+    family_join_benefit_e2e: "端到端加密电子邮件",
+    family_join_benefit_no_tracking: "无广告，无跟踪",
     family_join_signed_in_as: "已登录为 {{ email }}",
     family_member_owner: "所有者",
     family_member_member: "成员",

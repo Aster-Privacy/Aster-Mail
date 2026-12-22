@@ -2934,10 +2934,26 @@ export const ko = {
     family_invitation_open_link:
       "이 링크는 한 번만 사용할 수 있습니다. 참여하면 {{ email }} 계정에 사용됩니다.",
     family_invitation_two_factor: "이 가족은 2단계 인증이 필요합니다. 꺼져 있다면 참여한 후에 켜세요.",
+    family_invitation_info_title: "참여하면 달라지는 점",
+    family_invitation_info_features:
+      "본인 계정에서 요금제 기능을 사용할 수 있으며, 비용은 요금제 소유자가 지불합니다.",
+    family_invitation_info_visible:
+      "요금제 소유자는 기본 주소, 참여한 날짜, 저장 공간 사용량, 2단계 인증이 켜져 있는지를 볼 수 있습니다. 다른 구성원은 2단계 인증을 제외한 같은 정보를 볼 수 있습니다.",
+    family_invitation_info_private:
+      "요금제 소유자는 메일을 읽거나 비밀번호를 볼 수 없습니다.",
+    family_invitation_info_rules:
+      "요금제 소유자는 보안 규칙과 스팸 및 휴지통 보관 기간을 설정할 수 있습니다.",
+    family_invitation_info_paid_plan:
+      "이미 유료 요금제를 사용 중이라면 참여하는 즉시 종료되며 남은 기간은 환불되지 않습니다. Google Play에서 구독했다면 참여해도 구독이 취소되지 않으므로 Google Play에서도 취소하세요.",
     family_invitation_storage: "전용 저장 공간 {{ size }} 포함",
     family_invitation_storage_shared: "공유 저장 공간 포함",
     family_invite_self: "본인은 초대할 수 없습니다. 다른 사람의 주소를 입력하세요.",
     family_invite_member_exists: "이 사람은 이미 가족 요금제에 속해 있습니다.",
+    family_join_benefits_heading: "받을 수 있는 혜택",
+    family_join_benefit_private_inbox: "나만의 비공개 암호화 받은편지함",
+    family_join_benefit_separate: "다른 가족 구성원과 분리됨",
+    family_join_benefit_e2e: "종단 간 암호화 이메일",
+    family_join_benefit_no_tracking: "광고 없음, 추적 없음",
     family_join_signed_in_as: "{{ email }}(으)로 로그인됨",
     family_member_owner: "소유자",
     family_member_member: "구성원",

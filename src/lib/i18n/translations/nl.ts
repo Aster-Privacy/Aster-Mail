@@ -2972,11 +2972,27 @@ export const nl = {
       "Deze link werkt één keer. Als je deelneemt, wordt de link gebruikt voor {{ email }}.",
     family_invitation_two_factor:
       "Dit gezin vereist tweestapsverificatie. Als die bij jou uitstaat, zet je die aan nadat je deelneemt.",
+    family_invitation_info_title: "Wat deelnemen betekent",
+    family_invitation_info_features:
+      "Je krijgt de functies van het abonnement in je eigen account, en de eigenaar van het abonnement betaalt ervoor.",
+    family_invitation_info_visible:
+      "De eigenaar van het abonnement ziet je hoofdadres, wanneer je bent gaan deelnemen, hoeveel opslag je gebruikt en of tweefactorauthenticatie aanstaat. Andere leden zien hetzelfde, behalve tweefactorauthenticatie.",
+    family_invitation_info_private:
+      "De eigenaar van het abonnement kan je e-mail niet lezen en je wachtwoord niet zien.",
+    family_invitation_info_rules:
+      "De eigenaar van het abonnement kan beveiligingsregels instellen en kiezen hoelang spam en prullenbak worden bewaard.",
+    family_invitation_info_paid_plan:
+      "Als je al voor een abonnement betaalt, eindigt dat zodra je deelneemt, en de resterende tijd wordt niet terugbetaald. Als je je via Google Play hebt geabonneerd, zeg het abonnement dan ook daar op, want deelnemen zegt het niet op.",
     family_invitation_storage: "Inclusief {{ size }} opslag voor jou",
     family_invitation_storage_shared: "Inclusief gedeelde opslag",
     family_invite_self:
       "Je kunt jezelf niet uitnodigen. Voer het adres van iemand anders in.",
     family_invite_member_exists: "Deze persoon zit al in je gezinsabonnement.",
+    family_join_benefits_heading: "Wat je krijgt",
+    family_join_benefit_private_inbox: "Je eigen privé, versleutelde inbox",
+    family_join_benefit_separate: "Gescheiden van andere gezinsleden",
+    family_join_benefit_e2e: "End-to-end versleutelde e-mail",
+    family_join_benefit_no_tracking: "Geen advertenties, geen tracking",
     family_join_signed_in_as: "Aangemeld als {{ email }}",
     family_member_owner: "Eigenaar",
     family_member_member: "Lid",

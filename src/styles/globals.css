@@ -8551,3 +8551,12 @@ html[data-input-modality="keyboard"]
   z-index: 1;
   white-space: nowrap;
 }
+
+.aster_info_popover {
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
+}
+
+.aster_info_popover_body {
+  white-space: pre-line;
+}

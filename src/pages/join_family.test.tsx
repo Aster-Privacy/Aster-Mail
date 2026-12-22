@@ -168,9 +168,9 @@ function spinning() {
 }
 
 function find_action(label: string) {
-  return Array.from(
-    container!.querySelectorAll<HTMLElement>("button, a"),
-  ).find((item) => item.textContent?.startsWith(label));
+  return Array.from(container!.querySelectorAll<HTMLElement>("button, a")).find(
+    (item) => item.textContent?.startsWith(label),
+  );
 }
 
 async function press(label: string) {
@@ -263,6 +263,10 @@ describe("family invitation page, signed in as the invited account", () => {
 
     expect(h.join_family).not.toHaveBeenCalled();
     expect(text()).toContain("settings.family_invitation_ends_card(Star)");
+    expect(text()).toContain("settings.family_join_benefits_heading");
+    expect(
+      container!.querySelectorAll('button[aria-haspopup="dialog"]'),
+    ).toHaveLength(1);
 
     const action = find_action(ACCEPT)!;
 
@@ -460,6 +464,10 @@ describe("family invitation page, signed out", () => {
     expect(h.join_family).not.toHaveBeenCalled();
     expect(ready).toHaveBeenCalled();
     expect(text()).toContain("settings.family_invitation_message(Sam|Nova)");
+    expect(container!.querySelectorAll("section li svg")).toHaveLength(4);
+    expect(
+      container!.querySelectorAll('button[aria-haspopup="dialog"]'),
+    ).toHaveLength(1);
     expect(
       find_action("settings.family_join_login")!.getAttribute("href"),
     ).toContain(`next=${next}`);

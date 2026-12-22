@@ -24,7 +24,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { Logo } from "@/components/auth/auth_styles";
+import { BenefitItem } from "@/components/common/benefit_item";
 import { ScrollablePage } from "@/components/common/scrollable_page";
+import { FamilyInvitationInfo } from "@/components/family/family_invitation_info";
 import {
   invitation_consequences,
   invitation_message,
@@ -55,10 +57,12 @@ const SECONDARY_ACTION =
 function JoinFamilyLayout({
   title,
   lines = [],
+  has_benefits = false,
   children,
 }: {
   title: string;
   lines?: (string | null | undefined)[];
+  has_benefits?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -82,9 +86,41 @@ function JoinFamilyLayout({
               ))}
           </div>
         </div>
+        {has_benefits && <JoinFamilyBenefits />}
         <div className="space-y-3">{children}</div>
       </main>
     </ScrollablePage>
+  );
+}
+
+function JoinFamilyBenefits() {
+  const { t } = use_i18n();
+
+  return (
+    <section
+      aria-labelledby="join_family_benefits"
+      className="account_menu_card rounded-xl p-5 space-y-3"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h2
+          className="text-[12px] font-semibold text-txt-muted"
+          id="join_family_benefits"
+        >
+          {t("settings.family_join_benefits_heading")}
+        </h2>
+        <FamilyInvitationInfo />
+      </div>
+      <ul className="space-y-3">
+        {[
+          t("settings.family_join_benefit_private_inbox"),
+          t("settings.family_join_benefit_separate"),
+          t("settings.family_join_benefit_e2e"),
+          t("settings.family_join_benefit_no_tracking"),
+        ].map((item) => (
+          <BenefitItem key={item} text={item} />
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -151,9 +187,7 @@ export default function JoinFamilyPage() {
     return () => clearTimeout(timer);
   }, [is_loading]);
 
-  const is_waiting = is_loading
-    ? !auth_wait_expired
-    : view.kind === "loading";
+  const is_waiting = is_loading ? !auth_wait_expired : view.kind === "loading";
 
   useEffect(() => {
     if (!is_waiting) {
@@ -269,6 +303,7 @@ export default function JoinFamilyPage() {
 
     return (
       <JoinFamilyLayout
+        has_benefits
         lines={[
           invitation_storage(t, preview.allocated_storage_bytes),
           t("settings.family_invitation_signed_out"),
@@ -320,6 +355,7 @@ export default function JoinFamilyPage() {
   if (invitation.state === "ready") {
     return (
       <JoinFamilyLayout
+        has_benefits
         lines={[
           invitation_storage(t, invitation.allocated_storage_bytes),
           ...invitation_consequences(t, invitation),
@@ -345,11 +381,9 @@ export default function JoinFamilyPage() {
   }
 
   const is_account_problem =
-    invitation.state === "other_account" ||
-    invitation.state === "not_eligible";
+    invitation.state === "other_account" || invitation.state === "not_eligible";
   const other_accounts = accounts.filter(
-    (account) =>
-      account.id !== current_account_id && account.kind !== "shared",
+    (account) => account.id !== current_account_id && account.kind !== "shared",
   );
 
   const handle_switch = async (account_id: string) => {

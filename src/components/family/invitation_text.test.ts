@@ -70,9 +70,9 @@ describe("invitation text", () => {
     expect(invite_error_message(t, { server_code: "FAMILY_INVITE_SELF" })).toBe(
       "settings.family_invite_self",
     );
-    expect(invite_error_message(t, { server_code: "FAMILY_INVITE_MEMBER" })).toBe(
-      "settings.family_invite_member_exists",
-    );
+    expect(
+      invite_error_message(t, { server_code: "FAMILY_INVITE_MEMBER" }),
+    ).toBe("settings.family_invite_member_exists");
     expect(invite_error_message(t, { error: "A pending invite exists" })).toBe(
       "settings.fam_org_invite_exists",
     );

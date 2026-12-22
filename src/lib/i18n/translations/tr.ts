@@ -2998,11 +2998,27 @@ export const tr = {
       "Bu bağlantı bir kez çalışır. Katılırsanız {{ email }} için kullanılır.",
     family_invitation_two_factor:
       "Bu aile iki faktörlü kimlik doğrulama gerektirir. Sizinki kapalıysa katıldıktan sonra açın.",
+    family_invitation_info_title: "Katılmak ne anlama gelir",
+    family_invitation_info_features:
+      "Planın özelliklerini kendi hesabınızda kullanırsınız ve ücretini plan sahibi öder.",
+    family_invitation_info_visible:
+      "Plan sahibi ana adresinizi, ne zaman katıldığınızı, ne kadar depolama alanı kullandığınızı ve iki faktörlü kimlik doğrulamanın açık olup olmadığını görür. Diğer üyeler, iki faktörlü kimlik doğrulama dışında aynı bilgileri görür.",
+    family_invitation_info_private:
+      "Plan sahibi e-postalarınızı okuyamaz ve parolanızı göremez.",
+    family_invitation_info_rules:
+      "Plan sahibi güvenlik kurallarını belirleyebilir ve önemsiz postalar ile çöp kutusunun ne kadar süre saklanacağını seçebilir.",
+    family_invitation_info_paid_plan:
+      "Zaten bir plan için ödeme yapıyorsanız, planınız katıldığınız anda sona erer ve kalan süre iade edilmez. Google Play üzerinden abone olduysanız, katılmak aboneliği iptal etmediği için aboneliği orada da iptal edin.",
     family_invitation_storage: "Size özel {{ size }} depolama alanı içerir",
     family_invitation_storage_shared: "Paylaşılan depolama alanı içerir",
     family_invite_self:
       "Kendinizi davet edemezsiniz. Başka bir kişinin adresini girin.",
     family_invite_member_exists: "Bu kişi zaten aile planınızda.",
+    family_join_benefits_heading: "Neler elde edersiniz",
+    family_join_benefit_private_inbox: "Kendi özel, şifreli gelen kutunuz",
+    family_join_benefit_separate: "Diğer aile üyelerinden ayrı",
+    family_join_benefit_e2e: "Uçtan uca şifreli e-posta",
+    family_join_benefit_no_tracking: "Reklam yok, takip yok",
     family_join_signed_in_as: "{{ email }} olarak oturum açıldı",
     family_member_owner: "Sahip",
     family_member_member: "Üye",

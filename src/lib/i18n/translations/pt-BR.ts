@@ -3046,11 +3046,28 @@ export const pt_br = {
       "Este link funciona uma vez. Se você entrar no plano, ele será usado para {{ email }}.",
     family_invitation_two_factor:
       "Esta família exige a autenticação de dois fatores. Se a sua estiver desativada, ative-a depois de entrar no plano.",
+    family_invitation_info_title: "O que significa entrar",
+    family_invitation_info_features:
+      "Você recebe os recursos do plano na sua própria conta, e o proprietário do plano paga por eles.",
+    family_invitation_info_visible:
+      "O proprietário do plano vê seu endereço principal, quando você entrou, quanto armazenamento você usa e se a autenticação de dois fatores está ativada. Os outros membros veem o mesmo, exceto a autenticação de dois fatores.",
+    family_invitation_info_private:
+      "O proprietário do plano não pode ler seus e-mails nem ver sua senha.",
+    family_invitation_info_rules:
+      "O proprietário do plano pode definir regras de segurança e escolher por quanto tempo o spam e a lixeira são mantidos.",
+    family_invitation_info_paid_plan:
+      "Se você já paga por um plano, ele termina assim que você entra, e o tempo restante não é reembolsado. Se você assinou pelo Google Play, cancele a assinatura lá também, porque entrar não a cancela.",
     family_invitation_storage: "Inclui {{ size }} de armazenamento para você",
     family_invitation_storage_shared: "Inclui armazenamento compartilhado",
     family_invite_self:
       "Você não pode convidar a si mesmo. Digite o endereço de outra pessoa.",
     family_invite_member_exists: "Esta pessoa já está no seu plano familiar.",
+    family_join_benefits_heading: "O que você recebe",
+    family_join_benefit_private_inbox:
+      "Sua própria caixa de entrada privada e criptografada",
+    family_join_benefit_separate: "Separada de outros membros da família",
+    family_join_benefit_e2e: "E-mail com criptografia de ponta a ponta",
+    family_join_benefit_no_tracking: "Sem anúncios, sem rastreamento",
     family_join_signed_in_as: "Conectado como {{ email }}",
     family_member_owner: "Proprietário",
     family_member_member: "Membro",

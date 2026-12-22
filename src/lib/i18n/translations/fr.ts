@@ -3067,12 +3067,29 @@ export const fr = {
       "Ce lien ne fonctionne qu'une fois. Si vous rejoignez le forfait, il est utilisé pour {{ email }}.",
     family_invitation_two_factor:
       "Cette famille exige l'authentification à deux facteurs. Si la vôtre est désactivée, activez-la après avoir rejoint le forfait.",
+    family_invitation_info_title: "Ce que signifie rejoindre un forfait",
+    family_invitation_info_features:
+      "Vous profitez des fonctionnalités du forfait dans votre propre compte, et le propriétaire du forfait les paie.",
+    family_invitation_info_visible:
+      "Le propriétaire du forfait voit votre adresse principale, votre date d'arrivée, l'espace de stockage que vous utilisez et si l'authentification à deux facteurs est activée. Les autres membres voient les mêmes informations, sauf l'authentification à deux facteurs.",
+    family_invitation_info_private:
+      "Le propriétaire du forfait ne peut ni lire vos e-mails ni voir votre mot de passe.",
+    family_invitation_info_rules:
+      "Le propriétaire du forfait peut définir des règles de sécurité et choisir la durée de conservation des indésirables et de la corbeille.",
+    family_invitation_info_paid_plan:
+      "Si vous payez déjà un forfait, il prend fin dès que vous rejoignez celui-ci, et le temps restant n'est pas remboursé. Si vous êtes abonné via Google Play, résiliez aussi l'abonnement dans Google Play, car rejoindre ce forfait ne le résilie pas.",
     family_invitation_storage: "Comprend {{ size }} de stockage pour vous",
     family_invitation_storage_shared: "Comprend un stockage partagé",
     family_invite_self:
       "Vous ne pouvez pas vous inviter vous-même. Saisissez l'adresse d'une autre personne.",
     family_invite_member_exists:
       "Cette personne fait déjà partie de votre forfait familial.",
+    family_join_benefits_heading: "Ce que vous obtenez",
+    family_join_benefit_private_inbox:
+      "Votre propre boîte de réception privée et chiffrée",
+    family_join_benefit_separate: "Séparée des autres membres de la famille",
+    family_join_benefit_e2e: "E-mail chiffré de bout en bout",
+    family_join_benefit_no_tracking: "Pas de publicité, pas de suivi",
     family_join_signed_in_as: "Connecté en tant que {{ email }}",
     family_member_owner: "Propriétaire",
     family_member_member: "Membre",

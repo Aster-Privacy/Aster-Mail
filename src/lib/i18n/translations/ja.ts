@@ -3014,10 +3014,27 @@ export const ja = {
       "{{ name }}さんにメインのアドレス（{{ email }}）が表示されます。",
     family_invitation_open_link: "このリンクは1回だけ使用できます。参加すると、{{ email }}用に使用されます。",
     family_invitation_two_factor: "このファミリーでは2要素認証が必要です。オフの場合は、参加後にオンにしてください。",
+    family_invitation_info_title: "参加するとどうなるか",
+    family_invitation_info_features:
+      "ご自身のアカウントでプランの機能を利用でき、料金はプランの所有者が支払います。",
+    family_invitation_info_visible:
+      "プランの所有者には、メインのアドレス、参加日、ストレージの使用量、二要素認証がオンかどうかが表示されます。ほかのメンバーには、二要素認証を除く同じ情報が表示されます。",
+    family_invitation_info_private:
+      "プランの所有者があなたのメールを読んだり、パスワードを見たりすることはできません。",
+    family_invitation_info_rules:
+      "プランの所有者は、セキュリティのルールと、スパムやゴミ箱の保存期間を設定できます。",
+    family_invitation_info_paid_plan:
+      "すでに有料プランをご利用の場合、そのプランは参加するとすぐに終了し、残りの期間は返金されません。Google Playで定期購入した場合は、参加しても解約されないため、Google Playでも解約してください。",
     family_invitation_storage: "{{ size }}の専用ストレージが含まれます",
     family_invitation_storage_shared: "共有ストレージが含まれます",
     family_invite_self: "自分自身を招待することはできません。別の人のアドレスを入力してください。",
     family_invite_member_exists: "この人はすでにファミリープランに参加しています。",
+    family_join_benefits_heading: "利用できる特典",
+    family_join_benefit_private_inbox:
+      "あなた専用のプライベートな暗号化受信トレイ",
+    family_join_benefit_separate: "他の家族メンバーとは分離",
+    family_join_benefit_e2e: "エンドツーエンドで暗号化されたメール",
+    family_join_benefit_no_tracking: "広告なし、追跡なし",
     family_join_signed_in_as: "{{ email }} としてログイン中",
     family_member_owner: "オーナー",
     family_member_member: "メンバー",

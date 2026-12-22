@@ -21,7 +21,6 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
-  CheckCircleIcon,
   ArrowRightIcon,
   ExclamationTriangleIcon,
 } from "@heroicons/react/24/solid";
@@ -32,6 +31,7 @@ import {
 } from "@/services/api/invite";
 import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";
+import { BenefitItem } from "@/components/common/benefit_item";
 import { ScrollablePage } from "@/components/common/scrollable_page";
 import { Logo } from "@/components/auth/auth_styles";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
@@ -203,16 +203,15 @@ export default function InvitePage() {
           <p className="text-[12px] font-semibold text-txt-muted">
             {t("settings.invite_benefits_heading")}
           </p>
-          {[
-            t("settings.invite_benefit_zero_access"),
-            t("settings.invite_benefit_no_ads"),
-            t("settings.invite_benefit_open_source"),
-          ].map((item) => (
-            <div key={item} className="flex items-center gap-2">
-              <CheckCircleIcon className="w-4 h-4 text-green-500 flex-shrink-0" />
-              <span className="text-sm text-txt-primary">{item}</span>
-            </div>
-          ))}
+          <ul className="space-y-3">
+            {[
+              t("settings.invite_benefit_zero_access"),
+              t("settings.invite_benefit_no_ads"),
+              t("settings.invite_benefit_open_source"),
+            ].map((item) => (
+              <BenefitItem key={item} text={item} />
+            ))}
+          </ul>
         </div>
 
         <div className="space-y-3">

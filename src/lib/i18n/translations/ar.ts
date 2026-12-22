@@ -3099,10 +3099,26 @@ export const ar = {
       "يعمل هذا الرابط مرة واحدة. إذا انضممت، فسيُستخدم لحساب {{ email }}.",
     family_invitation_two_factor:
       "تتطلب هذه العائلة المصادقة الثنائية. إذا كانت متوقفة لديك، فشغّلها بعد الانضمام.",
+    family_invitation_info_title: "ماذا يعني الانضمام",
+    family_invitation_info_features:
+      "تحصل على ميزات الخطة في حسابك الخاص، ويدفع مالك الخطة تكلفتها.",
+    family_invitation_info_visible:
+      "يرى مالك الخطة عنوانك الأساسي وتاريخ انضمامك ومقدار مساحة التخزين التي تستخدمها وما إذا كانت المصادقة الثنائية مفعّلة. ويرى الأعضاء الآخرون المعلومات نفسها باستثناء المصادقة الثنائية.",
+    family_invitation_info_private:
+      "لا يمكن لمالك الخطة قراءة بريدك أو رؤية كلمة مرورك.",
+    family_invitation_info_rules:
+      "يمكن لمالك الخطة تحديد قواعد الأمان ومدة الاحتفاظ بالرسائل المزعجة وسلة المهملات.",
+    family_invitation_info_paid_plan:
+      "إذا كنت تدفع بالفعل مقابل خطة، فستنتهي فور انضمامك، ولا يُسترد مبلغ المدة المتبقية. وإذا اشتركت عبر Google Play، فألغِ الاشتراك هناك أيضًا، لأن الانضمام لا يلغيه.",
     family_invitation_storage: "تشمل {{ size }} من مساحة التخزين لك",
     family_invitation_storage_shared: "تشمل مساحة تخزين مشتركة",
     family_invite_self: "لا يمكنك دعوة نفسك. أدخل عنوان شخص آخر.",
     family_invite_member_exists: "هذا الشخص موجود بالفعل في خطة عائلتك.",
+    family_join_benefits_heading: "ما الذي ستحصل عليه",
+    family_join_benefit_private_inbox: "صندوق وارد خاص ومشفّر خاص بك",
+    family_join_benefit_separate: "منفصل عن أفراد العائلة الآخرين",
+    family_join_benefit_e2e: "بريد إلكتروني مشفّر من طرف إلى طرف",
+    family_join_benefit_no_tracking: "بلا إعلانات، بلا تتبّع",
     family_join_signed_in_as: "تم تسجيل الدخول باسم {{ email }}",
     family_member_owner: "المالك",
     family_member_member: "عضو",

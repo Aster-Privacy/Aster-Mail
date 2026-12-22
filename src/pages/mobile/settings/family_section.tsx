@@ -367,8 +367,8 @@ export function FamilySection({
           title={t("settings.family_plan_title")}
         />
         <FamilyInvitationCards
-          card_class_name="rounded-2xl bg-[var(--mobile-bg-card)] px-4 py-3.5"
-          class_name="space-y-3 px-4 pt-4"
+          class_name="px-4 pt-4"
+          row_class_name="bg-[var(--mobile-bg-card)] px-4 py-3.5"
         />
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
           <p className="text-[15px] text-[var(--text-primary)]">
@@ -424,8 +424,8 @@ export function FamilySection({
 
       <div className="flex-1 overflow-y-auto pb-12">
         <FamilyInvitationCards
-          card_class_name="rounded-2xl bg-[var(--mobile-bg-card)] px-4 py-3.5"
-          class_name="space-y-3 px-4 pt-4"
+          class_name="px-4 pt-4"
+          row_class_name="bg-[var(--mobile-bg-card)] px-4 py-3.5"
         />
         <div className="px-4 pt-4 pb-1">
           <div className="rounded-2xl bg-[var(--mobile-bg-card)] px-4 py-3.5">

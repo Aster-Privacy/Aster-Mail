@@ -3082,12 +3082,29 @@ export const pt = {
       "Esta ligação funciona uma vez. Se aderir, é utilizada para {{ email }}.",
     family_invitation_two_factor:
       "Esta família exige a autenticação de dois fatores. Se a sua estiver desativada, ative-a depois de aderir.",
+    family_invitation_info_title: "O que significa aderir",
+    family_invitation_info_features:
+      "Recebe as funcionalidades do plano na sua própria conta, e o proprietário do plano paga por elas.",
+    family_invitation_info_visible:
+      "O proprietário do plano vê o seu endereço principal, quando aderiu, quanto armazenamento utiliza e se a autenticação de dois fatores está ativada. Os outros membros veem o mesmo, exceto a autenticação de dois fatores.",
+    family_invitation_info_private:
+      "O proprietário do plano não pode ler o seu correio nem ver a sua palavra-passe.",
+    family_invitation_info_rules:
+      "O proprietário do plano pode definir regras de segurança e escolher durante quanto tempo o spam e o lixo são guardados.",
+    family_invitation_info_paid_plan:
+      "Se já paga por um plano, este termina assim que aderir, e o tempo restante não é reembolsado. Se subscreveu através do Google Play, cancele também a subscrição aí, porque aderir não a cancela.",
     family_invitation_storage: "Inclui {{ size }} de armazenamento para si",
     family_invitation_storage_shared: "Inclui armazenamento partilhado",
     family_invite_self:
       "Não pode convidar-se a si próprio. Introduza o endereço de outra pessoa.",
     family_invite_member_exists:
       "Esta pessoa já pertence ao seu plano familiar.",
+    family_join_benefits_heading: "O que obtém",
+    family_join_benefit_private_inbox:
+      "A sua própria caixa de entrada privada e encriptada",
+    family_join_benefit_separate: "Separada de outros membros da família",
+    family_join_benefit_e2e: "E-mail com encriptação ponto a ponto",
+    family_join_benefit_no_tracking: "Sem anúncios, sem rastreamento",
     family_join_signed_in_as: "Sessão iniciada como {{ email }}",
     family_member_owner: "Proprietário",
     family_member_member: "Membro",

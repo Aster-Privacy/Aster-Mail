@@ -14890,12 +14890,29 @@ export const id: Translations = {
       "Tautan ini hanya berfungsi sekali. Jika Anda bergabung, tautan digunakan untuk {{ email }}.",
     family_invitation_two_factor:
       "Keluarga ini mewajibkan autentikasi dua faktor. Jika milik Anda nonaktif, aktifkan setelah bergabung.",
+    family_invitation_info_title: "Arti bergabung",
+    family_invitation_info_features:
+      "Anda mendapatkan fitur paket di akun Anda sendiri, dan pemilik paket yang membayarnya.",
+    family_invitation_info_visible:
+      "Pemilik paket melihat alamat utama Anda, kapan Anda bergabung, berapa banyak penyimpanan yang Anda gunakan, dan apakah autentikasi dua faktor aktif. Anggota lain melihat hal yang sama, kecuali autentikasi dua faktor.",
+    family_invitation_info_private:
+      "Pemilik paket tidak dapat membaca email atau melihat kata sandi Anda.",
+    family_invitation_info_rules:
+      "Pemilik paket dapat menetapkan aturan keamanan dan memilih berapa lama spam dan sampah disimpan.",
+    family_invitation_info_paid_plan:
+      "Jika Anda sudah membayar suatu paket, paket itu berakhir begitu Anda bergabung, dan sisa waktunya tidak dikembalikan dananya. Jika Anda berlangganan melalui Google Play, batalkan juga langganannya di sana, karena bergabung tidak membatalkannya.",
     family_invitation_storage: "Termasuk penyimpanan {{ size }} untuk Anda",
     family_invitation_storage_shared: "Termasuk penyimpanan bersama",
     family_invite_self:
       "Anda tidak dapat mengundang diri sendiri. Masukkan alamat orang lain.",
     family_invite_member_exists:
       "Orang ini sudah berada di paket keluarga Anda.",
+    family_join_benefits_heading: "Yang Anda dapatkan",
+    family_join_benefit_private_inbox:
+      "Kotak masuk pribadi terenkripsi milik Anda",
+    family_join_benefit_separate: "Terpisah dari anggota keluarga lainnya",
+    family_join_benefit_e2e: "Email terenkripsi ujung ke ujung",
+    family_join_benefit_no_tracking: "Tanpa iklan, tanpa pelacakan",
     family_join_signed_in_as: "Masuk sebagai {{ email }}",
     family_join_invalid_title: "Undangan ini tidak tersedia",
     family_join_terms_prefix: "Dengan bergabung, Anda menyetujui",

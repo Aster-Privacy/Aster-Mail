@@ -3048,11 +3048,28 @@ export const es = {
       "Este enlace funciona una sola vez. Si te unes, se usa para {{ email }}.",
     family_invitation_two_factor:
       "Esta familia exige la autenticación de dos factores. Si la tienes desactivada, actívala después de unirte.",
+    family_invitation_info_title: "Qué implica unirte",
+    family_invitation_info_features:
+      "Obtienes las funciones del plan en tu propia cuenta, y el propietario del plan las paga.",
+    family_invitation_info_visible:
+      "El propietario del plan ve tu dirección principal, cuándo te uniste, cuánto almacenamiento usas y si la autenticación de dos factores está activada. Los demás miembros ven lo mismo, excepto la autenticación de dos factores.",
+    family_invitation_info_private:
+      "El propietario del plan no puede leer tu correo ni ver tu contraseña.",
+    family_invitation_info_rules:
+      "El propietario del plan puede definir reglas de seguridad y elegir cuánto tiempo se conservan el spam y la papelera.",
+    family_invitation_info_paid_plan:
+      "Si ya pagas un plan, termina en cuanto te unes y no se reembolsa el tiempo restante. Si te suscribiste a través de Google Play, cancela también la suscripción allí, porque unirte no la cancela.",
     family_invitation_storage: "Incluye {{ size }} de almacenamiento para ti",
     family_invitation_storage_shared: "Incluye almacenamiento compartido",
     family_invite_self:
       "No puedes invitarte a ti mismo. Introduce la dirección de otra persona.",
     family_invite_member_exists: "Esta persona ya está en tu plan familiar.",
+    family_join_benefits_heading: "Lo que obtienes",
+    family_join_benefit_private_inbox:
+      "Tu propia bandeja de entrada privada y cifrada",
+    family_join_benefit_separate: "Separada de otros miembros de la familia",
+    family_join_benefit_e2e: "Correo cifrado de extremo a extremo",
+    family_join_benefit_no_tracking: "Sin anuncios, sin rastreo",
     family_join_signed_in_as: "Sesión iniciada como {{ email }}",
     family_member_owner: "Propietario",
     family_member_member: "Miembro",

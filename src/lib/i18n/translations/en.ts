@@ -4535,11 +4535,27 @@ export const en: Translations = {
       "This link works once. If you join, it's used for {{ email }}.",
     family_invitation_two_factor:
       "This family requires two-factor authentication. If yours is off, turn it on after you join.",
+    family_invitation_info_title: "What joining means",
+    family_invitation_info_features:
+      "You get the plan's features in your own account, and the plan owner pays for them.",
+    family_invitation_info_visible:
+      "The plan owner sees your main address, when you joined, how much storage you use, and whether two-factor authentication is on. Other members see the same, except for two-factor authentication.",
+    family_invitation_info_private:
+      "The plan owner can't read your mail or see your password.",
+    family_invitation_info_rules:
+      "The plan owner can set security rules and choose how long spam and trash are kept.",
+    family_invitation_info_paid_plan:
+      "If you already pay for a plan, it ends as soon as you join, and the remaining time isn't refunded. If you subscribed through Google Play, also cancel the subscription there, because joining doesn't cancel it.",
     family_invitation_storage: "Includes {{ size }} of storage for you",
     family_invitation_storage_shared: "Includes shared storage",
     family_invite_self:
       "You can't invite yourself. Enter another person's address.",
     family_invite_member_exists: "This person is already on your family plan.",
+    family_join_benefits_heading: "What you get",
+    family_join_benefit_private_inbox: "Your own private, encrypted inbox",
+    family_join_benefit_separate: "Separate from other family members",
+    family_join_benefit_e2e: "End-to-end encrypted email",
+    family_join_benefit_no_tracking: "No ads, no tracking",
     family_join_signed_in_as: "Signed in as {{ email }}",
     family_join_invalid_title: "This invitation isn't available",
     family_join_terms_prefix: "By joining, you agree to our",

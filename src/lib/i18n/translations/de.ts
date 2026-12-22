@@ -3037,12 +3037,29 @@ export const de = {
       "Dieser Link funktioniert einmal. Wenn Sie beitreten, wird er für {{ email }} verwendet.",
     family_invitation_two_factor:
       "Diese Familie verlangt die Zwei-Faktor-Authentifizierung. Falls sie bei Ihnen deaktiviert ist, aktivieren Sie sie nach dem Beitritt.",
+    family_invitation_info_title: "Was der Beitritt bedeutet",
+    family_invitation_info_features:
+      "Sie erhalten die Funktionen des Tarifs in Ihrem eigenen Konto, und der Tarifinhaber bezahlt dafür.",
+    family_invitation_info_visible:
+      "Der Tarifinhaber sieht Ihre Hauptadresse, das Datum Ihres Beitritts, wie viel Speicherplatz Sie nutzen und ob die Zwei-Faktor-Authentifizierung aktiviert ist. Andere Mitglieder sehen dasselbe, mit Ausnahme der Zwei-Faktor-Authentifizierung.",
+    family_invitation_info_private:
+      "Der Tarifinhaber kann weder Ihre E-Mails lesen noch Ihr Passwort sehen.",
+    family_invitation_info_rules:
+      "Der Tarifinhaber kann Sicherheitsregeln festlegen und bestimmen, wie lange Spam und Papierkorb aufbewahrt werden.",
+    family_invitation_info_paid_plan:
+      "Wenn Sie bereits für einen Tarif bezahlen, endet er mit dem Beitritt, und die verbleibende Zeit wird nicht erstattet. Wenn Sie das Abo über Google Play abgeschlossen haben, kündigen Sie es auch dort, da der Beitritt es nicht kündigt.",
     family_invitation_storage: "Enthält {{ size }} Speicherplatz für Sie",
     family_invitation_storage_shared: "Enthält gemeinsamen Speicherplatz",
     family_invite_self:
       "Sie können sich nicht selbst einladen. Geben Sie die Adresse einer anderen Person ein.",
     family_invite_member_exists:
       "Diese Person gehört bereits zu Ihrem Familientarif.",
+    family_join_benefits_heading: "Das erhalten Sie",
+    family_join_benefit_private_inbox:
+      "Ihr eigenes privates, verschlüsseltes Postfach",
+    family_join_benefit_separate: "Getrennt von anderen Familienmitgliedern",
+    family_join_benefit_e2e: "Ende-zu-Ende-verschlüsselte E-Mail",
+    family_join_benefit_no_tracking: "Keine Werbung, kein Tracking",
     family_join_signed_in_as: "Angemeldet als {{ email }}",
     family_member_owner: "Inhaber",
     family_member_member: "Mitglied",

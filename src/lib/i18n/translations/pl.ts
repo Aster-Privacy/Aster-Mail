@@ -3200,11 +3200,28 @@ export const pl = {
       "Ten link działa raz. Jeśli dołączysz, zostanie wykorzystany dla konta {{ email }}.",
     family_invitation_two_factor:
       "Ta rodzina wymaga uwierzytelniania dwuskładnikowego. Jeśli masz je wyłączone, włącz je po dołączeniu.",
+    family_invitation_info_title: "Co oznacza dołączenie",
+    family_invitation_info_features:
+      "Otrzymujesz funkcje planu na własnym koncie, a płaci za nie właściciel planu.",
+    family_invitation_info_visible:
+      "Właściciel planu widzi Twój główny adres, datę dołączenia, ilość używanego miejsca i to, czy uwierzytelnianie dwuskładnikowe jest włączone. Inni członkowie widzą to samo, z wyjątkiem uwierzytelniania dwuskładnikowego.",
+    family_invitation_info_private:
+      "Właściciel planu nie może czytać Twojej poczty ani zobaczyć Twojego hasła.",
+    family_invitation_info_rules:
+      "Właściciel planu może ustalać zasady bezpieczeństwa i wybierać, jak długo przechowywane są spam i kosz.",
+    family_invitation_info_paid_plan:
+      "Jeśli już płacisz za plan, kończy się on z chwilą dołączenia, a pozostały czas nie podlega zwrotowi. Jeśli subskrybujesz przez Google Play, anuluj subskrypcję również tam, ponieważ dołączenie jej nie anuluje.",
     family_invitation_storage: "Obejmuje {{ size }} miejsca dla Ciebie",
     family_invitation_storage_shared: "Obejmuje wspólne miejsce",
     family_invite_self: "Nie możesz zaprosić siebie. Wpisz adres innej osoby.",
     family_invite_member_exists:
       "Ta osoba należy już do Twojego planu rodzinnego.",
+    family_join_benefits_heading: "Co otrzymujesz",
+    family_join_benefit_private_inbox:
+      "Twoja własna prywatna, szyfrowana skrzynka odbiorcza",
+    family_join_benefit_separate: "Oddzielona od innych członków rodziny",
+    family_join_benefit_e2e: "Poczta szyfrowana end-to-end",
+    family_join_benefit_no_tracking: "Bez reklam, bez śledzenia",
     family_join_signed_in_as: "Zalogowano jako {{ email }}",
     family_member_owner: "Właściciel",
     family_member_member: "Członek",

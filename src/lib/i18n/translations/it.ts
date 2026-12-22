@@ -3053,12 +3053,29 @@ export const it = {
       "Questo link funziona una sola volta. Se ti unisci, viene usato per {{ email }}.",
     family_invitation_two_factor:
       "Questa famiglia richiede l'autenticazione a due fattori. Se la tua è disattivata, attivala dopo esserti unito.",
+    family_invitation_info_title: "Cosa comporta unirsi",
+    family_invitation_info_features:
+      "Ottieni le funzionalità del piano nel tuo account, e le paga il proprietario del piano.",
+    family_invitation_info_visible:
+      "Il proprietario del piano vede il tuo indirizzo principale, quando ti sei unito, quanto spazio di archiviazione usi e se l'autenticazione a due fattori è attiva. Gli altri membri vedono le stesse informazioni, tranne l'autenticazione a due fattori.",
+    family_invitation_info_private:
+      "Il proprietario del piano non può leggere la tua posta né vedere la tua password.",
+    family_invitation_info_rules:
+      "Il proprietario del piano può impostare regole di sicurezza e scegliere per quanto tempo conservare spam e cestino.",
+    family_invitation_info_paid_plan:
+      "Se paghi già un piano, questo termina appena ti unisci e il tempo rimanente non viene rimborsato. Se ti sei abbonato tramite Google Play, annulla l'abbonamento anche lì, perché unirsi non lo annulla.",
     family_invitation_storage: "Include {{ size }} di spazio per te",
     family_invitation_storage_shared: "Include spazio condiviso",
     family_invite_self:
       "Non puoi invitare te stesso. Inserisci l'indirizzo di un'altra persona.",
     family_invite_member_exists:
       "Questa persona fa già parte del tuo piano famiglia.",
+    family_join_benefits_heading: "Cosa ottieni",
+    family_join_benefit_private_inbox:
+      "La tua casella di posta privata e crittografata",
+    family_join_benefit_separate: "Separata dagli altri membri della famiglia",
+    family_join_benefit_e2e: "E-mail crittografata end-to-end",
+    family_join_benefit_no_tracking: "Niente pubblicità, niente tracciamento",
     family_join_signed_in_as: "Accesso effettuato come {{ email }}",
     family_member_owner: "Proprietario",
     family_member_member: "Membro",

@@ -21,7 +21,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  CheckCircleIcon,
   UserGroupIcon,
   ShieldCheckIcon,
   CircleStackIcon,
@@ -29,6 +28,7 @@ import {
 } from "@heroicons/react/24/solid";
 import { XMarkIcon } from "@heroicons/react/20/solid";
 
+import { BenefitItem } from "@/components/common/benefit_item";
 import { Modal } from "@/components/ui/modal";
 import { format_bytes } from "@/lib/utils";
 import { use_should_reduce_motion } from "@/provider";
@@ -171,12 +171,9 @@ export function FamilyWelcomeModal({
               </p>
             </div>
 
-            <ul className="space-y-3 bg-surf-secondary rounded-xl p-4 border border-edge-secondary">
-              {current.points.map((point, i) => (
-                <li key={i} className="flex items-start gap-2.5">
-                  <CheckCircleIcon className="w-4 h-4 flex-shrink-0 mt-0.5 text-green-500" />
-                  <span className="text-sm text-txt-primary">{t(point)}</span>
-                </li>
+            <ul className="space-y-3 bg-surf-secondary rounded-xl p-4">
+              {current.points.map((point) => (
+                <BenefitItem key={point} text={t(point)} />
               ))}
             </ul>
           </motion.div>
