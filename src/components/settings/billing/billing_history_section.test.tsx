@@ -57,17 +57,22 @@ vi.mock("@aster/ui", () => ({
     href,
     target,
     label,
+    value,
   }: {
     href?: string;
     target?: string;
     label: React.ReactNode;
+    value?: React.ReactNode;
   }) =>
     href ? (
       <a data-row="" href={href} target={target}>
         {label}
       </a>
     ) : (
-      <div data-row="">{label}</div>
+      <div data-row="">
+        {label}
+        {value}
+      </div>
     ),
 }));
 
@@ -153,5 +158,24 @@ describe("billing history invoice links", () => {
     ]);
 
     expect(rows.map((row) => row.tagName)).toEqual(["DIV", "A", "DIV"]);
+  });
+});
+
+describe("billing history status", () => {
+  it.each([
+    ["paid", "settings.invoice_status_paid"],
+    ["pending", "settings.invoice_status_pending"],
+    ["a_new_status", "common.unknown"],
+  ])("labels %s as %s", async (status, expected) => {
+    await act(async () => {
+      root.render(
+        <BillingHistorySection
+          history={[{ ...history_item("1", null), status }]}
+        />,
+      );
+    });
+
+    expect(container.textContent).toContain(expected);
+    expect(container.textContent).not.toContain("a_new_status");
   });
 });
