@@ -95,6 +95,7 @@ function message(source: Source) {
     sender_email: "updates@astermail.org",
     to: [],
     cc: [],
+    bcc: [],
     body: "",
     timestamp: "2026-12-01T10:00:00Z",
     is_read: true,
