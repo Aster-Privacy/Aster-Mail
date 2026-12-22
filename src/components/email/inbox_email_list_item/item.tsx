@@ -1015,7 +1015,7 @@ export const InboxEmailListItem = memo(
                   className={cn(
                     "hidden sm:inline-flex flex-shrink-0",
                     show_hover_actions &&
-                      "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
+                      "group-[:hover:not([data-menu-used])]:invisible group-[:has(:focus-visible):not([data-menu-used])]:invisible",
                   )}
                 >
                   <RowCodeCopyButton
@@ -1065,7 +1065,7 @@ export const InboxEmailListItem = memo(
                 className={cn(
                   "flex-shrink-0 inline-flex items-center text-[var(--accent-color,#3b82f6)]",
                   show_hover_actions &&
-                    "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
+                    "group-[:hover:not([data-menu-used])]:invisible group-[:has(:focus-visible):not([data-menu-used])]:invisible",
                 )}
                 data-testid="new-reaction-badge"
                 role="img"
@@ -1080,7 +1080,7 @@ export const InboxEmailListItem = memo(
                 className={cn(
                   "w-3.5 h-3.5 text-amber-400 flex-shrink-0",
                   show_hover_actions &&
-                    "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
+                    "group-[:hover:not([data-menu-used])]:invisible group-[:has(:focus-visible):not([data-menu-used])]:invisible",
                 )}
               />
             )}
@@ -1091,14 +1091,16 @@ export const InboxEmailListItem = memo(
                 email.sending_limited
                   ? "order-last inline-flex items-center"
                   : show_hover_actions &&
-                      "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
+                      "group-[:hover:not([data-menu-used])]:invisible group-[:has(:focus-visible):not([data-menu-used])]:invisible",
               )}
             >
               {email.sending_limited ? <SendingLimitedMark /> : email.timestamp}
             </span>
 
             {show_hover_actions && (
-              <RowActions>
+              <RowActions
+                trailing={email.sending_limited && <SendingLimitedMark />}
+              >
                 {verification_code && (
                   <span className="me-1 inline-flex">
                     <RowCodeCopyButton

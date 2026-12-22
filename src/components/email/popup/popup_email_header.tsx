@@ -223,7 +223,7 @@ export function PopupEmailHeader({
           color: "#3b82f6",
           icon: "info",
           show_icon: true,
-          kind: "system",
+          kind: "system" as const,
         },
         ...resolved,
       ];
