@@ -114,6 +114,10 @@ function segment(id: string): string {
 export function get_screener_settings(): Promise<
   ScreenerResult<ScreenerSettings>
 > {
+  if (import.meta.env.VITE_SCREENER_LIVE !== "true") {
+    return Promise.resolve({ status: "unsupported" });
+  }
+
   return run(() => api_client.get<ScreenerSettings>(`${BASE}/settings`));
 }
 

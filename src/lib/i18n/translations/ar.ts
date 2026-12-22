@@ -8233,6 +8233,10 @@ export const ar = {
     partner_field_audience: "الزوار أو المتابعون شهريًا",
     partner_field_commission: "نسبة العمولة",
     partner_field_plan: "كيف تخطط للترويج لـ Aster",
+    partner_company_placeholder: "مراجعات المثال",
+    partner_contact_name_placeholder: "سامي خليل",
+    partner_plan_placeholder:
+      "سأضيف Aster إلى دليلي للبريد الإلكتروني الخاص وأراجعه في فيديو.",
     partner_site_type_review_site: "موقع مراجعات أو مقارنات",
     partner_site_type_blog: "مدونة أو مطبوعة",
     partner_site_type_video: "قناة فيديو أو تواصل اجتماعي",

@@ -8538,6 +8538,10 @@ export const pl = {
     partner_field_audience: "Odwiedzający lub obserwujący miesięcznie",
     partner_field_commission: "Stawka prowizji",
     partner_field_plan: "Jak chcesz promować Aster",
+    partner_company_placeholder: "Przykładowe Recenzje",
+    partner_contact_name_placeholder: "Alex Nowak",
+    partner_plan_placeholder:
+      "Dodam Aster do mojego przewodnika po prywatnej poczcie i zrecenzuję go w filmie.",
     partner_site_type_review_site: "Serwis z recenzjami lub porównaniami",
     partner_site_type_blog: "Blog lub publikacja",
     partner_site_type_video: "Kanał wideo lub społecznościowy",

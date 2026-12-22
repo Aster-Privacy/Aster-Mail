@@ -8383,6 +8383,10 @@ export const ru = {
     partner_field_audience: "Посетители или подписчики в месяц",
     partner_field_commission: "Ставка комиссии",
     partner_field_plan: "Как вы планируете продвигать Aster",
+    partner_company_placeholder: "Пример Обзоры",
+    partner_contact_name_placeholder: "Саша Иванов",
+    partner_plan_placeholder:
+      "Я добавлю Aster в свой гид по приватной почте и сделаю видеообзор.",
     partner_site_type_review_site: "Сайт с обзорами или сравнениями",
     partner_site_type_blog: "Блог или издание",
     partner_site_type_video: "Видеоканал или соцсети",

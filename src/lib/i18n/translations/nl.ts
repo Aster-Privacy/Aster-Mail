@@ -8303,6 +8303,10 @@ export const nl = {
     partner_field_audience: "Bezoekers of volgers per maand",
     partner_field_commission: "Commissietarief",
     partner_field_plan: "Hoe je Aster wilt promoten",
+    partner_company_placeholder: "Voorbeeld Reviews",
+    partner_contact_name_placeholder: "Robin de Vries",
+    partner_plan_placeholder:
+      "Ik neem Aster op in mijn gids voor privé-e-mail en bespreek het in een video.",
     partner_site_type_review_site: "Review- of vergelijkingssite",
     partner_site_type_blog: "Blog of publicatie",
     partner_site_type_video: "Video- of socialmediakanaal",

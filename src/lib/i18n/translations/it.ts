@@ -6033,6 +6033,10 @@ export const it = {
     partner_field_audience: "Visitatori o follower al mese",
     partner_field_commission: "Tasso di commissione",
     partner_field_plan: "Come intendi promuovere Aster",
+    partner_company_placeholder: "Recensioni Esempio",
+    partner_contact_name_placeholder: "Andrea Rossi",
+    partner_plan_placeholder:
+      "Aggiungerò Aster alla mia guida alle email private e lo recensirò in un video.",
     partner_site_type_review_site: "Sito di recensioni o confronti",
     partner_site_type_blog: "Blog o pubblicazione",
     partner_site_type_video: "Canale video o social",

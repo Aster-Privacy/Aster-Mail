@@ -8342,6 +8342,10 @@ export const pt = {
     partner_field_audience: "Visitantes ou seguidores por mês",
     partner_field_commission: "Taxa de comissão",
     partner_field_plan: "Como pretende promover o Aster",
+    partner_company_placeholder: "Exemplo Análises",
+    partner_contact_name_placeholder: "Alex Silva",
+    partner_plan_placeholder:
+      "Vou incluir o Aster no meu guia de email privado e analisá-lo num vídeo.",
     partner_site_type_review_site: "Site de análises ou comparações",
     partner_site_type_blog: "Blogue ou publicação",
     partner_site_type_video: "Canal de vídeo ou rede social",

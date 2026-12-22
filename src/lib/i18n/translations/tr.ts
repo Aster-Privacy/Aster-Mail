@@ -8143,6 +8143,10 @@ export const tr = {
     partner_field_audience: "Aylık ziyaretçi veya takipçi",
     partner_field_commission: "Komisyon oranı",
     partner_field_plan: "Aster'i nasıl tanıtmayı planlıyorsunuz",
+    partner_company_placeholder: "Örnek İncelemeler",
+    partner_contact_name_placeholder: "Deniz Yılmaz",
+    partner_plan_placeholder:
+      "Aster'i özel e-posta rehberime ekleyeceğim ve bir videoda inceleyeceğim.",
     partner_site_type_review_site: "İnceleme veya karşılaştırma sitesi",
     partner_site_type_blog: "Blog veya yayın",
     partner_site_type_video: "Video veya sosyal medya kanalı",

@@ -2775,6 +2775,10 @@ const settings_id_additional = {
   partner_field_audience: "Pengunjung atau pengikut per bulan",
   partner_field_commission: "Tarif komisi",
   partner_field_plan: "Rencana Anda untuk mempromosikan Aster",
+  partner_company_placeholder: "Contoh Ulasan",
+  partner_contact_name_placeholder: "Dewi Lestari",
+  partner_plan_placeholder:
+    "Saya akan menambahkan Aster ke panduan email privat saya dan mengulasnya dalam video.",
   partner_site_type_review_site: "Situs ulasan atau perbandingan",
   partner_site_type_blog: "Blog atau publikasi",
   partner_site_type_video: "Kanal video atau media sosial",

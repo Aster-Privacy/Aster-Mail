@@ -46,6 +46,7 @@ import {
   seal_attachment_meta_v2,
 } from "./attachment_meta_v2";
 import { envelope_v2_write_key, wipe_envelope_v2_keys } from "./envelope_v2";
+import { is_level2_admitted } from "./vault_level2";
 import {
   is_unkeyed_nonce,
   read_imported_data,
@@ -286,7 +287,9 @@ export async function encrypt_attachments_for_send(
   }
 
   const results: EncryptedAttachmentForSend[] = [];
-  const meta_kek = envelope_v2_write_key(get_vault_from_memory());
+  const meta_kek = is_level2_admitted()
+    ? envelope_v2_write_key(get_vault_from_memory())
+    : null;
 
   try {
     const own_seal = await own_key_seal_when_enabled(attachments.length);

@@ -115,11 +115,13 @@ let live_vault: { identity_key: string } | null = {
   identity_key: "identity-key",
 };
 
-const vault_cleared_callbacks = new Set<() => void>();
+const vault_cleared_callbacks = new Set<
+  (event: { same_owner: boolean }) => void
+>();
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_from_memory: () => live_vault,
-  on_vault_cleared: (callback: () => void) => {
+  on_vault_cleared: (callback: (event: { same_owner: boolean }) => void) => {
     vault_cleared_callbacks.add(callback);
 
     return () => {
@@ -207,7 +209,9 @@ describe("preferences never leave one account's blob under another session", () 
     live_vault = null;
 
     await act(async () => {
-      for (const callback of vault_cleared_callbacks) callback();
+      for (const callback of vault_cleared_callbacks) {
+        callback({ same_owner: false });
+      }
     });
 
     await act(async () => {
