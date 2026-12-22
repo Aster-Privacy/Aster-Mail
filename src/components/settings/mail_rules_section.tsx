@@ -79,6 +79,8 @@ import {
   summarize_conditions,
   type RuleSummaryContext,
 } from "@/components/mail_rules/rule_summary";
+import { rule_icon } from "@/components/mail_rules/action_icon";
+import { rule_icon_look } from "@/components/mail_rules/rule_icon_tint";
 import { RuleEditorModal } from "@/components/modals/rule_editor_modal";
 import { TemplateGalleryModal } from "@/components/mail_rules/template_gallery_modal";
 import {
@@ -720,6 +722,8 @@ function RuleCard({
   on_move,
 }: RuleCardProps) {
   const { t } = use_i18n();
+  const RuleIcon = rule_icon(rule.actions);
+  const icon_look = rule_icon_look(rule.color);
   const [draggable_on, set_draggable_on] = React.useState(false);
   const uses_source = React.useMemo(
     () => contains_source(rule.conditions),
@@ -781,12 +785,13 @@ function RuleCard({
           type="button"
         >
           <span
-            className={`flex items-center gap-1.5 ${run_label !== null ? "mb-0.5" : "mb-1"}`}
+            className={`flex items-center gap-2 ${run_label !== null ? "mb-0.5" : "mb-1"}`}
           >
-            <span
+            <RuleIcon
               aria-hidden="true"
-              className="w-2 h-2 rounded-full flex-shrink-0"
-              style={{ backgroundColor: rule.color }}
+              className={`w-4 h-4 flex-shrink-0 ${icon_look.className} ${rule.enabled ? "" : "opacity-60"}`}
+              data-testid="rule_icon"
+              style={icon_look.style}
             />
             <span
               className={`text-[13px] font-medium truncate ${rule.enabled ? "text-txt-primary" : "text-txt-muted"}`}
@@ -807,13 +812,13 @@ function RuleCard({
           </span>
           {run_label !== null && (
             <span
-              className="block text-[11px] text-txt-tertiary ps-3.5 mb-1 break-words"
+              className="block text-[11px] text-txt-tertiary ps-6 mb-1 break-words"
               data-testid="rule_run_label"
             >
               {run_label}
             </span>
           )}
-          <span className={`block ps-3.5 ${rule.enabled ? "" : "opacity-70"}`}>
+          <span className={`block ps-6 ${rule.enabled ? "" : "opacity-70"}`}>
             {uses_source ? (
               <SourceAwareSummaryLines ctx={summary_ctx} rule={rule} />
             ) : (

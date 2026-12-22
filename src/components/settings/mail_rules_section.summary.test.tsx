@@ -309,6 +309,39 @@ describe("MailRulesSection", () => {
     ).toBe('When not From contains "boss"');
   });
 
+  it("marks each rule with its action icon instead of a colored dot", () => {
+    render_rules([make_rule("Receipts")]);
+
+    const icon = card("Receipts")!.querySelector("[data-testid='rule_icon']");
+
+    expect(icon?.tagName.toLowerCase()).toBe("svg");
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
+    expect(
+      card("Receipts")!.querySelector("[style*='background-color']"),
+    ).toBeNull();
+  });
+
+  it("tints the action icon with a chosen color and dims a paused rule", () => {
+    const icon_of = (name: string) =>
+      card(name)!.querySelector<SVGElement>("[data-testid='rule_icon']")!;
+
+    render_rules([
+      make_rule("Plain"),
+      { ...make_rule("Chosen"), color: "#ef4444" },
+      { ...make_rule("Resting"), color: "#ef4444", enabled: false },
+    ]);
+
+    expect(icon_of("Plain").getAttribute("class")).toContain(
+      "text-txt-secondary",
+    );
+    expect(icon_of("Plain").getAttribute("style")).toBeNull();
+    expect(
+      icon_of("Chosen").style.getPropertyValue("--rule_tint_light"),
+    ).toBe("#ef4444");
+    expect(icon_of("Chosen").getAttribute("class")).not.toContain("opacity-60");
+    expect(icon_of("Resting").getAttribute("class")).toContain("opacity-60");
+  });
+
   it("hides search until there are enough rules", () => {
     render_rules([make_rule("a"), make_rule("b"), make_rule("c")]);
 

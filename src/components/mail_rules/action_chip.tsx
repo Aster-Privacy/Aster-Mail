@@ -23,27 +23,11 @@ import type { DecryptedFolder } from "@/hooks/use_folders";
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import {
-  FolderIcon,
-  TagIcon,
-  StarIcon,
-  ArrowRightOnRectangleIcon,
-  TrashIcon,
-  PaperAirplaneIcon,
-  ChatBubbleLeftRightIcon,
-  ClockIcon,
-  BellIcon,
-  BellSlashIcon,
-} from "@heroicons/react/24/solid";
 
+import { action_icon } from "./action_icon";
 import { ChipPill, ChipSegment, use_chip_layout } from "./chip_pill";
 import { ActionTargetDropdown } from "./dropdowns/action_target_dropdown";
 
-import {
-  MarkReadIcon,
-  MarkUnreadIcon,
-} from "@/components/email/read_state_icons";
-import { PinIcon } from "@/components/common/icons";
 import { CreateFolderModal } from "@/components/folders/create_folder_modal";
 import {
   is_missing_rule_folder,
@@ -113,28 +97,7 @@ export function ActionChip({
     set_align_offset(pill_left - trigger_left - 1);
   }, [open]);
 
-  const action_icons: Record<Action["type"], React.ElementType> = {
-    move_to: FolderIcon,
-    apply_labels: TagIcon,
-    mark_as:
-      action.type === "mark_as" && action.state === "unread"
-        ? MarkUnreadIcon
-        : MarkReadIcon,
-    star: StarIcon,
-    skip_inbox: ArrowRightOnRectangleIcon,
-    delete: TrashIcon,
-    forward: PaperAirplaneIcon,
-    auto_reply: ChatBubbleLeftRightIcon,
-    pin: PinIcon,
-    snooze: ClockIcon,
-    categorize: TagIcon,
-    notify:
-      action.type === "notify" && action.enabled === false
-        ? BellSlashIcon
-        : BellIcon,
-  };
-
-  const Icon = action_icons[action.type] ?? TagIcon;
+  const Icon = action_icon(action);
 
   const label_for_action = (): string => {
     switch (action.type) {
