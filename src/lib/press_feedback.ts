@@ -399,7 +399,6 @@ export function start_press_feedback(): () => void {
     const rect = owner.getBoundingClientRect();
 
     if (rect.width === 0 || rect.height === 0) return true;
-    // A portaled ripple must never paint over a surface that now covers its owner.
     if (typeof document.elementFromPoint === "function") {
       const hit = document.elementFromPoint(
         rect.left + rect.width / 2,
