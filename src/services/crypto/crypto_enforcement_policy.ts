@@ -24,7 +24,7 @@ export const ENFORCE_STRICT_RECIPIENT_BUNDLE: boolean = true;
 
 export const ENABLE_PQXDH_TRANSCRIPT_BINDING: boolean = true;
 
-export const REQUIRE_SIGNED_RATCHET_KEYS: boolean = true;
+export const REQUIRE_SIGNED_RATCHET_KEYS: boolean = false;
 
 export const ADDRESS_IDENTITY_MODE: boolean = false;
 
@@ -32,9 +32,9 @@ export const ADVERTISE_HANDSHAKE_V5: boolean = true;
 
 export const SEND_RATCHET_KEY_COMMITMENT: boolean = true;
 
-export const REQUIRE_RATCHET_KEY_COMMITMENT: boolean = true;
+export const REQUIRE_RATCHET_KEY_COMMITMENT: boolean = false;
 
-export const ENFORCE_REMEMBERED_HANDSHAKE_FLOOR: boolean = true;
+export const ENFORCE_REMEMBERED_HANDSHAKE_FLOOR: boolean = false;
 
 export function is_authenticated_ratchet_enforced(): boolean {
   return ENFORCE_AUTHENTICATED_RATCHET;

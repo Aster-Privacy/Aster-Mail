@@ -478,6 +478,18 @@ function as_account_bound(
   return build_ratchet_envelope(sender_identity_public, { [RECIPIENT]: bound });
 }
 
+function without_commitment(
+  envelope_json: string,
+  sender_identity_public: string,
+): string {
+  const original = parse_ratchet_envelope(envelope_json)!.recipients[RECIPIENT];
+  const older: RatchetRecipientData = { ...original };
+
+  delete older.kc;
+
+  return build_ratchet_envelope(sender_identity_public, { [RECIPIENT]: older });
+}
+
 function recipient(
   fields: Partial<RatchetRecipientData>,
 ): RatchetRecipientData {
@@ -1399,6 +1411,53 @@ describe("decrypting an older start after an account bound opening", () => {
 
     expect(plaintext).toBe("first");
     expect(is_downgraded_plaintext(plaintext, "floor-14")).toBe(false);
+  });
+
+  it("opens a first message that carries no key commitment", async () => {
+    const { receiver_vault, sender_vault, envelope } =
+      await pinned_first_message();
+    const older = without_commitment(
+      envelope,
+      sender_vault.ratchet_identity_public!,
+    );
+    const data = parse_ratchet_envelope(older)!.recipients[RECIPIENT];
+
+    expect(data.kc).toBeUndefined();
+
+    expect(await receive(older, receiver_vault, "older-1", 2000)).toBe("first");
+  });
+
+  it("opens the recovery copy of a message that carries no key commitment", async () => {
+    const { receiver_vault, sender_vault, envelope } =
+      await pinned_first_message();
+    const older = without_commitment(
+      envelope,
+      sender_vault.ratchet_identity_public!,
+    );
+
+    h.one_time_secrets.clear();
+
+    expect(await receive(older, receiver_vault, "older-2", 2000)).toBe("first");
+  });
+
+  it("refuses a first message whose key commitment is wrong", async () => {
+    const { receiver_vault, sender_vault, envelope } =
+      await pinned_first_message();
+    const original = parse_ratchet_envelope(envelope)!.recipients[RECIPIENT];
+    const altered = build_ratchet_envelope(
+      sender_vault.ratchet_identity_public!,
+      {
+        [RECIPIENT]: {
+          ...original,
+          kc: btoa(String.fromCharCode(...new Uint8Array(32))),
+          recovery: undefined,
+        },
+      },
+    );
+
+    await expect(
+      receive(altered, receiver_vault, "older-3", 2000),
+    ).rejects.toThrow();
   });
 
   it("marks an escrowed older start sent after the floor as downgraded", async () => {
