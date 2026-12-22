@@ -169,6 +169,8 @@ export function schedule_legacy_envelope_migration(
         envelope_nonce: nonce,
       });
 
+      if (get_vault_from_memory()?.identity_key !== identity_key) return;
+
       if (response.status === 404 || response.status === 410) {
         legacy_migration_retired = true;
         legacy_migration_disabled = true;
@@ -176,6 +178,7 @@ export function schedule_legacy_envelope_migration(
       } else if (response.data) legacy_migration_succeeded = true;
       else if (!legacy_migration_succeeded) legacy_migration_disabled = true;
     } catch {
+      if (get_vault_from_memory()?.identity_key !== identity_key) return;
       if (!legacy_migration_succeeded) legacy_migration_disabled = true;
     } finally {
       if (legacy_migration_disabled) legacy_migration_queue.length = 0;

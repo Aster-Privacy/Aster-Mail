@@ -171,7 +171,9 @@ export function get_grant_signing_keys(): sender_signing_key[] {
   const passphrase = get_passphrase_from_memory();
 
   if (!vault || !passphrase) {
-    throw new Error("your account must be unlocked to manage shared mailboxes");
+    throw new Error(
+      get_active_translations().common.encryption_vault_not_available,
+    );
   }
 
   return [vault.identity_key, ...(vault.previous_keys ?? [])].map(
@@ -183,7 +185,9 @@ export async function get_own_grant_public_key(): Promise<string> {
   const vault = get_vault_from_memory();
 
   if (!vault?.identity_key) {
-    throw new Error("your account must be unlocked to manage shared mailboxes");
+    throw new Error(
+      get_active_translations().common.encryption_vault_not_available,
+    );
   }
 
   const [public_key] = await derive_public_keys_from_private([
