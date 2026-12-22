@@ -285,7 +285,10 @@ describe("a group send where one recipient has no ratchet keys", () => {
       issue_post_quantum_grant([LEGACY, READY], {}),
     ).catch((err: unknown) => err);
 
-    expect(error).toMatchObject({ type: "recipient_key_untrusted" });
+    expect(error).toMatchObject({
+      type: "encryption_failed",
+      message: en.errors.recipient_key_untrusted,
+    });
     expect(h.pgp_calls).toEqual([]);
   });
 });

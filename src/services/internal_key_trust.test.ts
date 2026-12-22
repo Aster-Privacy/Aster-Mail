@@ -25,6 +25,7 @@ const h = vi.hoisted(() => ({
     missing: string[];
     downgraded: string[];
     untrusted: string[];
+    unverified: string[];
     unreadable: string[];
   }>,
   check_calls: 0,

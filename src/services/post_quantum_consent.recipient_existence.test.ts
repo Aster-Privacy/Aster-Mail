@@ -144,7 +144,7 @@ describe("post-quantum prompt only for real Aster accounts", () => {
   it("still prompts for a real Aster account without post-quantum keys", async () => {
     const consent = await ensure_post_quantum_consent([REAL], SENDER);
 
-    expect(prompt).toHaveBeenCalledWith([REAL], []);
+    expect(prompt).toHaveBeenCalledWith([REAL], [], []);
     expect(consent).toEqual({
       proceed: true,
       post_quantum_grant: expect.objectContaining({ recipients: [REAL] }),
@@ -182,7 +182,7 @@ describe("post-quantum prompt only for real Aster accounts", () => {
   it("prompts only for the real account in a mixed send", async () => {
     const consent = await ensure_post_quantum_consent([REAL, OUTSIDE], SENDER);
 
-    expect(prompt).toHaveBeenCalledWith([REAL], []);
+    expect(prompt).toHaveBeenCalledWith([REAL], [], []);
     expect(consent.proceed).toBe(true);
   });
 
@@ -208,7 +208,7 @@ describe("post-quantum prompt only for real Aster accounts", () => {
 
     const consent = await ensure_post_quantum_consent([UNKNOWN], SENDER);
 
-    expect(prompt).toHaveBeenCalledWith([UNKNOWN], []);
+    expect(prompt).toHaveBeenCalledWith([UNKNOWN], [], []);
     expect(consent.proceed).toBe(true);
   });
 
