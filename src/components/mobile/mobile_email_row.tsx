@@ -85,6 +85,7 @@ import {
   outgoing_profile_email,
   outgoing_recipient_names,
   resolve_list_display_name,
+  sent_conversation_participants,
   row_text_state,
 } from "@/hooks/email_list_helpers";
 import { haptic_long_press, haptic_impact } from "@/native/haptic_feedback";
@@ -455,9 +456,13 @@ export const MobileEmailRow = memo(function MobileEmailRow(
     t("common.unknown_sender"),
   );
   const via_domain = outgoing_names ? null : custom_forward_via_domain(email);
+  const sent_participants = sent_conversation_participants(
+    email,
+    t("common.me"),
+  );
   const display_name_label = resolve_list_display_name({
-    outgoing_names,
-    thread_participant_names: undefined,
+    outgoing_names: sent_participants ? null : outgoing_names,
+    thread_participant_names: sent_participants ?? undefined,
     fallback_name: list_sender_name,
     to_prefix: t("mail.to"),
   });

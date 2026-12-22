@@ -178,6 +178,7 @@ export interface InboxEmail {
   expires_at?: string;
   expiry_type?: "sender" | "recipient";
   grouped_email_ids?: string[];
+  grouped_sent_count?: number;
   recipient_addresses?: string[];
   recipient_names?: string[];
   reply_to?: { name?: string; email: string };

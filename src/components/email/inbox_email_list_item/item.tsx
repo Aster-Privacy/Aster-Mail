@@ -113,6 +113,7 @@ import {
   outgoing_recipient_names,
   resolve_list_display_name,
   row_text_state,
+  sent_conversation_participants,
 } from "@/hooks/email_list_helpers";
 import { empty_selection_snapshot } from "@/components/email/inbox/selection_snapshot";
 import {
@@ -233,6 +234,10 @@ export const InboxEmailListItem = memo(
       const list_participant_names = sender_trust
         ? undefined
         : email.thread_participant_names;
+      const sent_participants = sent_conversation_participants(
+        email,
+        t("common.me"),
+      );
       const via_domain =
         outgoing_names || (list_participant_names?.length ?? 0) > 1
           ? null
@@ -693,8 +698,11 @@ export const InboxEmailListItem = memo(
                   {text_state.is_unreadable
                     ? t("common.unknown_sender")
                     : resolve_list_display_name({
-                        outgoing_names,
-                        thread_participant_names: list_participant_names,
+                        outgoing_names: sent_participants
+                          ? null
+                          : outgoing_names,
+                        thread_participant_names:
+                          sent_participants ?? list_participant_names,
                         fallback_name: list_sender_name,
                         to_prefix: t("mail.to"),
                       })}
