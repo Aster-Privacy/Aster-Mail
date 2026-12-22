@@ -22,6 +22,7 @@ import { trim_end_while } from "@/lib/linear_trim";
 import { public_web_url } from "@/lib/public_origin";
 
 const TRUSTED_LINK_DOMAINS = [
+  "aster.me",
   "astermail.org",
   "aster.cx",
   "realiased.me",

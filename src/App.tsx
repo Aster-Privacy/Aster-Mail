@@ -103,6 +103,7 @@ import { ignore_error } from "@/lib/ignore_error";
 import { safe_local_get } from "@/lib/safe_storage";
 import { lazy_with_retry } from "@/utils/lazy_with_retry";
 import { PUBLIC_CANCEL_ENABLED } from "@/pages/public_cancel/enabled";
+import { marketing_url } from "@/lib/site_hosts";
 
 const IndexPage = lazy_with_retry(() => import("@/pages/index"));
 
@@ -651,13 +652,11 @@ function App() {
                 path="/verify-recovery-email"
               />
               <Route
-                element={<ExternalRedirect url="https://astermail.org/terms" />}
+                element={<ExternalRedirect url={marketing_url("/terms")} />}
                 path="/terms"
               />
               <Route
-                element={
-                  <ExternalRedirect url="https://astermail.org/privacy" />
-                }
+                element={<ExternalRedirect url={marketing_url("/privacy")} />}
                 path="/privacy"
               />
               <Route
