@@ -557,10 +557,7 @@ function EmailContextMenuContentInner({
         )}
 
       {(show_move_menu ||
-        (supports_id_scope &&
-          on_tag_toggle &&
-          !is_drafts &&
-          !is_scheduled) ||
+        (supports_id_scope && on_tag_toggle && !is_drafts && !is_scheduled) ||
         show_category_menu ||
         ((is_archive || is_trash) && on_move_to_inbox)) && (
         <ContextMenuSeparator />
@@ -617,50 +614,47 @@ function EmailContextMenuContentInner({
         </ContextMenuSub>
       )}
 
-      {supports_id_scope &&
-        on_tag_toggle &&
-        !is_drafts &&
-        !is_scheduled && (
-          <ContextMenuSub>
-            <ContextMenuSubTrigger>
-              <TagIcon className="me-2 h-4 w-4" />
-              {t("common.labels")}
-            </ContextMenuSubTrigger>
-            <ContextMenuSubContent>
-              {tags.map((tag) => (
-                <ContextMenuItem
-                  key={tag.tag_token}
-                  onSelect={(e) => {
-                    e.preventDefault();
-                    on_tag_toggle(tag.tag_token);
-                  }}
-                >
-                  {tag.depth ? (
-                    <span
-                      aria-hidden="true"
-                      className="flex-shrink-0"
-                      style={{ width: tag_option_indent(tag.depth) }}
-                    />
-                  ) : null}
-                  {tag.is_assigned && (
-                    <CheckIcon className="me-0.5 h-3 w-3 flex-shrink-0" />
-                  )}
-                  <LabelMenuIcon
-                    icon={tag.icon}
-                    color={tag.color}
-                    className="me-2"
+      {supports_id_scope && on_tag_toggle && !is_drafts && !is_scheduled && (
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>
+            <TagIcon className="me-2 h-4 w-4" />
+            {t("common.labels")}
+          </ContextMenuSubTrigger>
+          <ContextMenuSubContent>
+            {tags.map((tag) => (
+              <ContextMenuItem
+                key={tag.tag_token}
+                onSelect={(e) => {
+                  e.preventDefault();
+                  on_tag_toggle(tag.tag_token);
+                }}
+              >
+                {tag.depth ? (
+                  <span
+                    aria-hidden="true"
+                    className="flex-shrink-0"
+                    style={{ width: tag_option_indent(tag.depth) }}
                   />
-                  <span className="truncate">{tag.name}</span>
-                </ContextMenuItem>
-              ))}
-              {tags.length > 0 && <ContextMenuSeparator />}
-              <ContextMenuItem onSelect={open_create_tag_modal}>
-                <PlusIcon className="me-2 h-4 w-4" />
-                {t("common.create_new_label")}
+                ) : null}
+                {tag.is_assigned && (
+                  <CheckIcon className="me-0.5 h-3 w-3 flex-shrink-0" />
+                )}
+                <LabelMenuIcon
+                  icon={tag.icon}
+                  color={tag.color}
+                  className="me-2"
+                />
+                <span className="truncate">{tag.name}</span>
               </ContextMenuItem>
-            </ContextMenuSubContent>
-          </ContextMenuSub>
-        )}
+            ))}
+            {tags.length > 0 && <ContextMenuSeparator />}
+            <ContextMenuItem onSelect={open_create_tag_modal}>
+              <PlusIcon className="me-2 h-4 w-4" />
+              {t("common.create_new_label")}
+            </ContextMenuItem>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+      )}
 
       {show_category_menu && on_category_change && (
         <ContextMenuSub>

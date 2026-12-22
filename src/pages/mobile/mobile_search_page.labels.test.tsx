@@ -54,6 +54,7 @@ vi.mock("@/contexts/preferences_context", () => ({
   use_preferences: () => ({ preferences: {}, update_preference: vi.fn() }),
 }));
 vi.mock("@/hooks/use_folders", () => ({
+  get_cached_folders: () => [],
   use_folders: () => ({ state: h.folders_state }),
 }));
 vi.mock("@/hooks/use_tags", () => ({

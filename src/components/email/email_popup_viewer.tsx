@@ -446,10 +446,10 @@ export function EmailPopupViewer({
         extraction_result={viewer.extraction_result}
         format_email_popup={viewer.format_email_popup}
         is_fullscreen={viewer.is_fullscreen}
+        is_hint_visible={is_hint_visible}
         is_offline_copy={viewer.is_offline_copy}
         is_spam={viewer.mail_item?.is_spam === true}
         is_trashed={viewer.mail_item?.is_trashed === true}
-        is_hint_visible={is_hint_visible}
         label_hints={label_hints}
         label_tokens={label_tokens}
         remote_content_grants={viewer.remote_content_grants}

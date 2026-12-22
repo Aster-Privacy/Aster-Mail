@@ -2021,9 +2021,13 @@ function MobileInbox({
       />
 
       <MobileLabelSheet
-        assigned_tokens={is_label_sheet_visible ? tokens_with_status("all") : []}
+        assigned_tokens={
+          is_label_sheet_visible ? tokens_with_status("all") : []
+        }
         is_open={is_label_sheet_visible}
-        partial_tokens={is_label_sheet_visible ? tokens_with_status("some") : []}
+        partial_tokens={
+          is_label_sheet_visible ? tokens_with_status("some") : []
+        }
         tags={tags_state.tags}
         on_close={() => set_label_sheet_open(false)}
         on_create={() => {
