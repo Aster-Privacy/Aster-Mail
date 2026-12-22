@@ -18,6 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  message_chip_tip,
+  system_folder_chip_tip,
+  type MessageChipKind,
+} from "@/components/email/message_chip_tip";
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
 import { OpenSpamTag } from "@/components/email/open_spam_tag";
@@ -115,6 +120,7 @@ interface SplitEmailViewerProps {
     color?: string;
     icon?: string;
     show_icon?: boolean;
+    kind?: MessageChipKind;
   }[];
 }
 
@@ -194,6 +200,7 @@ export function SplitEmailViewer({
       color?: string;
       icon?: string;
       show_icon: boolean;
+      kind: MessageChipKind;
     }[] = [];
 
     for (const f of viewer.mail_item?.labels ?? []) {
@@ -205,6 +212,7 @@ export function SplitEmailViewer({
           color: f.color as string | undefined,
           icon: f.icon,
           show_icon: true,
+          kind: "folder",
         });
       }
     }
@@ -217,6 +225,7 @@ export function SplitEmailViewer({
           color: (f.color as string | undefined) || "#3b82f6",
           icon: f.icon || "folder",
           show_icon: true,
+          kind: "folder",
         });
       }
     }
@@ -231,6 +240,7 @@ export function SplitEmailViewer({
           color: tag.color,
           icon: tag.icon,
           show_icon: true,
+          kind: "label",
         });
       }
     }
@@ -255,6 +265,7 @@ export function SplitEmailViewer({
           color: "#3b82f6",
           icon: "info",
           show_icon: true,
+          kind: "system",
         },
         ...resolved,
       ];
@@ -662,14 +673,8 @@ export function SplitEmailViewer({
                     custom_color={chip.color}
                     icon={(chip.icon as TagIconName) || "folder"}
                     label={chip.name}
-                    tip={
-                      chip.token === "__system__"
-                        ? t("common.system_email_tip")
-                        : chip.icon === "folder"
-                          ? undefined
-                          : t("common.personal_label_tip", { label: chip.name })
-                    }
                     show_icon={chip.show_icon}
+                    tip={message_chip_tip(t, chip.kind, chip.name)}
                     variant={
                       chip.color ? hex_to_variant(chip.color) : "neutral"
                     }

@@ -29,6 +29,14 @@ declare global {
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
+class StubResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.ResizeObserver ??=
+  StubResizeObserver as unknown as typeof ResizeObserver;
+
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
   use_translation: () => ({ t: (key: string) => key }),
@@ -84,10 +92,15 @@ describe("recipient badge encryption status", () => {
       lock?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
-    expect(container.textContent).toContain(
+    expect(document.body.textContent).toContain(
       "common.encryption_status_unknown_desc",
     );
-    expect(container.textContent).not.toContain("common.protected_in_transit");
+    expect(document.body.textContent).not.toContain(
+      "common.protected_in_transit",
+    );
+    expect(container.textContent).not.toContain(
+      "common.encryption_status_unknown_desc",
+    );
   });
 
   it("keeps the transport-only wording for a recipient with no keys", () => {

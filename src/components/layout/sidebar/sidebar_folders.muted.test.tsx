@@ -55,6 +55,8 @@ vi.mock("@/contexts/preferences_context", () => ({
 
 import { SidebarFolders } from "./sidebar_folders";
 
+import { MobileFolderRow } from "@/components/mobile/mobile_folder_row";
+
 function folder(token: string, name: string): DecryptedFolder {
   return {
     id: `id_${token}`,
@@ -77,6 +79,7 @@ let container: HTMLDivElement | null = null;
 function render_sidebar_folders(
   folders: DecryptedFolder[],
   is_collapsed = false,
+  folder_unread_counts: Record<string, number> = {},
 ) {
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -88,6 +91,7 @@ function render_sidebar_folders(
         is_collapsed,
         effective_selected: null,
         folders,
+        folder_unread_counts,
         folders_expanded: true,
         set_folders_expanded: () => {},
         is_loading: false,
@@ -142,6 +146,60 @@ describe("sidebar folder muted indicator", () => {
     expect(
       row_for("Home").querySelector("[data-folder-muted='true']"),
     ).toBeNull();
+  });
+
+  it("keeps the muted icon at the row edge with the count before it", () => {
+    muted_state.tokens = ["work"];
+    render_sidebar_folders(
+      [folder("work", "Work"), folder("home", "Home"), folder("bare", "Bare")],
+      false,
+      { work: 5852, home: 3 },
+    );
+
+    for (const name of ["Work", "Home", "Bare"]) {
+      const trailing = row_for(name).lastElementChild!;
+
+      expect(trailing.lastElementChild?.getAttribute("data-mute-slot")).toBe(
+        "true",
+      );
+    }
+
+    const muted_trailing = row_for("Work").lastElementChild!;
+
+    expect(muted_trailing.firstElementChild?.textContent).toBe("5,852");
+    expect(
+      muted_trailing.lastElementChild?.querySelector(
+        "[data-folder-muted='true']",
+      ),
+    ).not.toBeNull();
+  });
+
+  it("keeps the count before the muted icon in the mobile drawer", () => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    act(() => {
+      root!.render(
+        createElement(MobileFolderRow, {
+          label: "Work",
+          color: "#3b82f6",
+          depth: 1,
+          active: false,
+          count: 12,
+          muted_label: "common.notifications_muted",
+          on_click: () => {},
+        }),
+      );
+    });
+
+    const icon = container.querySelector("[data-folder-muted='true']")!;
+    const count = Array.from(container.querySelectorAll("[role='img']")).find(
+      (el) => el.textContent === "12",
+    )!;
+
+    expect(
+      count.compareDocumentPosition(icon) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("shows no muted icon when nothing is muted", () => {

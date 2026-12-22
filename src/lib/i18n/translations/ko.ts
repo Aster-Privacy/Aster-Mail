@@ -1413,7 +1413,9 @@ export const ko = {
       "일부 첨부 파일을 이 메시지에 추가하지 못했습니다.",
     image: "이미지",
     system_email_tip: "Aster에서 보낸 시스템 메일입니다",
-    personal_label_tip: "직접 만든 ‘{{label}}’ 라벨입니다",
+    chip_folder_tip: "폴더: {{folder}}",
+    chip_label_tip: "라벨: {{label}}",
+    chip_domain_tip: "{{domain}} 주소로 전송됨",
     system: "시스템",
     failed_to_permanently_delete:
       "항목을 삭제하지 못했습니다. 다시 시도하세요.",

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { MessageChipKind } from "@/components/email/message_chip_tip";
 import { trim_map_to_size } from "@/lib/bounded_map";
 
 export interface LabelHint {
@@ -26,6 +27,7 @@ export interface LabelHint {
   color?: string;
   icon?: string;
   show_icon?: boolean;
+  kind?: MessageChipKind;
 }
 
 const MAX_HINTS = 2000;

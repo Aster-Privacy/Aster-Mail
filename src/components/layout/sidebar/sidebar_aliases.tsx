@@ -24,13 +24,13 @@ import type { SettingsSection } from "@/components/settings/settings_content";
 
 import { memo } from "react";
 import {
-  SidebarEmptyText,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
   SidebarSectionToggle,
   SidebarTagRow,
   Tooltip,
 } from "@aster/ui";
+import { SidebarEmptyRow } from "@/components/layout/sidebar/sidebar_section_controls";
 import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
 
 import { SidebarExpandRow } from "@/components/layout/sidebar/sidebar_section_controls";
@@ -41,6 +41,7 @@ import {
   use_retry_on_recovery,
 } from "@/hooks/use_load_recovery";
 import { CountBadge } from "@/components/common/count_badge";
+import { SidebarRowTrailing } from "@/components/common/sidebar_row_trailing";
 import { ExplainTip } from "@/components/ui/explain_tip";
 import { NavSectionSkeleton } from "@/components/common/nav_section_skeleton";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
@@ -205,7 +206,7 @@ export const SidebarAliases = memo(function SidebarAliases({
                 rail_tip={is_collapsed || !is_removed}
                 selected={selected}
                 trailing={
-                  <>
+                  <SidebarRowTrailing>
                     {is_removed && (
                       <ShieldExclamationIcon
                         aria-label={t("errors.alias_removed_for_safety")}
@@ -214,7 +215,7 @@ export const SidebarAliases = memo(function SidebarAliases({
                       />
                     )}
                     <CountBadge count={unread_count} is_active={selected} />
-                  </>
+                  </SidebarRowTrailing>
                 }
               />
             );
@@ -292,11 +293,11 @@ export const SidebarAliases = memo(function SidebarAliases({
           (show_failure && on_retry ? (
             <LoadFailedNotice compact on_retry={on_retry} />
           ) : (
-            <SidebarEmptyText>
+            <SidebarEmptyRow>
               {hidden_alias_count > 0
                 ? t("common.aliases_all_hidden_from_sidebar")
                 : t("common.no_aliases_yet")}
-            </SidebarEmptyText>
+            </SidebarEmptyRow>
           ))}
       </div>
     </>

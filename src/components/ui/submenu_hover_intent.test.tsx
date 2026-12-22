@@ -84,4 +84,52 @@ describe("use_submenu_hover_intent", () => {
 
     expect(click).not.toHaveBeenCalled();
   });
+
+  function open_menu() {
+    const menu = document.createElement("div");
+    const trigger = document.createElement("div");
+    const sibling = document.createElement("div");
+
+    menu.setAttribute("role", "menu");
+    trigger.setAttribute("aria-expanded", "true");
+    for (const item of [trigger, sibling]) {
+      item.setAttribute("role", "menuitem");
+      item.tabIndex = -1;
+      menu.appendChild(item);
+    }
+    document.body.appendChild(menu);
+    trigger.focus();
+
+    const result = render_hover_intent();
+    const hover = () =>
+      sibling.dispatchEvent(new MouseEvent("pointermove", { bubbles: true }));
+
+    act(() => result.current.onPointerLeave(move(trigger)));
+
+    return { menu, trigger, sibling, hover };
+  }
+
+  it("hands focus to another item once the pointer rests on it", () => {
+    const { menu, sibling, hover } = open_menu();
+
+    hover();
+    vi.advanceTimersByTime(150);
+
+    expect(document.activeElement).toBe(sibling);
+    menu.remove();
+  });
+
+  it("keeps the submenu while the pointer crosses items on its way", () => {
+    const { menu, trigger, hover } = open_menu();
+
+    for (let step = 0; step < 6; step += 1) {
+      hover();
+      vi.advanceTimersByTime(60);
+    }
+    menu.dispatchEvent(new MouseEvent("pointerleave"));
+    vi.advanceTimersByTime(500);
+
+    expect(document.activeElement).toBe(trigger);
+    menu.remove();
+  });
 });

@@ -21,11 +21,12 @@
 import type { SidebarFolderRowViewProps } from "@aster/ui";
 
 import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/16/solid";
-import { BellSlashIcon, LockClosedIcon } from "@heroicons/react/24/outline";
+import { LockClosedIcon } from "@heroicons/react/24/outline";
 import { FolderIcon } from "@heroicons/react/24/solid";
 
 import { CountBadge } from "@/components/common/count_badge";
 import { RailUnreadDot } from "@/components/common/rail_unread_dot";
+import { SidebarRowTrailing } from "@/components/common/sidebar_row_trailing";
 
 function GuideLine({ level }: { level: number }) {
   return (
@@ -196,21 +197,13 @@ export function SidebarFolderRow({
         {!is_collapsed && (
           <>
             <span className="flex-1 text-start truncate">{label}</span>
-            {muted_label && (
-              <BellSlashIcon
-                aria-hidden={false}
-                aria-label={muted_label}
-                className="w-3.5 h-3.5 shrink-0 text-icon-muted"
-                data-folder-muted="true"
-                role="img"
-                title={muted_label}
-              />
-            )}
-            {is_locked_closed ? (
-              <LockClosedIcon className="w-3 h-3 ms-1 text-icon-muted" />
-            ) : (
-              <CountBadge count={unread_count} is_active={selected} />
-            )}
+            <SidebarRowTrailing muted_label={muted_label}>
+              {is_locked_closed ? (
+                <LockClosedIcon className="w-3 h-3 text-icon-muted" />
+              ) : (
+                <CountBadge count={unread_count} is_active={selected} />
+              )}
+            </SidebarRowTrailing>
           </>
         )}
       </button>
