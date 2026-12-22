@@ -135,9 +135,9 @@ describe("sender identity carried through the thread services", () => {
     clear_thread_decrypt_cache();
     clear_ratchet_verification_status();
     envelope_mocks.decrypt_mail_envelope.mockResolvedValue(ratchet_envelope());
-    ratchet_mocks.parse_ratchet_envelope.mockReturnValue({
-      version: "double_ratchet_v2",
-    });
+    ratchet_mocks.parse_ratchet_envelope.mockImplementation((text: string) =>
+      text === RATCHET_BODY ? { version: "double_ratchet_v2" } : null,
+    );
     ratchet_mocks.decrypt_ratchet_message.mockResolvedValue("Plain reply");
   });
 

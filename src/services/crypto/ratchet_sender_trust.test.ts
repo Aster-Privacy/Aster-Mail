@@ -143,6 +143,8 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
   get_cached_ratchet_plaintext: vi.fn(
     async (key: string) => h.cache.get(key)?.plaintext ?? null,
   ),
+  get_cached_ratchet_delivery: vi.fn(async () => null),
+  get_cached_ratchet_position: vi.fn(async () => null),
   get_cached_ratchet_sender_key: vi.fn(
     async (key: string) => h.cache.get(key)?.sender_key ?? null,
   ),

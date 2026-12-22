@@ -607,6 +607,7 @@ describe("storage name migration", () => {
       ACCOUNT,
       PEER,
     );
+    vault.owner = OTHER_ACCOUNT;
     const theirs = await tab.names.scoped_storage_name(
       "ratchet_identity_pin_",
       OTHER_ACCOUNT,
@@ -695,6 +696,7 @@ describe("names of contact entries", () => {
     expect(
       await tab.names.canonical_storage_name(PIN_PREFIX, ACCOUNT, PEER),
     ).toBe(current);
+    vault.owner = OTHER_ACCOUNT;
     expect(
       await tab.names.canonical_storage_name(PIN_PREFIX, OTHER_ACCOUNT, PEER),
     ).not.toBe(current);
@@ -933,6 +935,7 @@ describe("delete_account_storage", () => {
       `ratchet_conversation_index_${ACCOUNT}`,
       [CONVERSATION],
     );
+    vault.owner = OTHER_ACCOUNT;
     await tab.names.scoped_set(
       "ratchet_identity_pin_",
       OTHER_ACCOUNT,
@@ -940,6 +943,7 @@ describe("delete_account_storage", () => {
       { fingerprint: "b" },
       master,
     );
+    vault.owner = ACCOUNT;
 
     const kept = (await stored_names()).filter((name) =>
       name.includes(OTHER_ACCOUNT),

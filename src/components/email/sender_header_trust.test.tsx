@@ -94,6 +94,7 @@ function mail(sender_email: string, sender_identity?: string) {
     is_external: false,
     to: [],
     cc: [],
+    bcc: [],
     timestamp: "2026-10-01T09:16:00Z",
   } as never;
 }

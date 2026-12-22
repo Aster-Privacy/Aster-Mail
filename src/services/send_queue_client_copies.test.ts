@@ -56,7 +56,8 @@ vi.mock("./send_queue_envelope", () => ({
   })),
 }));
 
-vi.mock("./send_private_bcc", () => ({
+vi.mock("./send_private_bcc", async (load_original) => ({
+  ...(await load_original<typeof import("./send_private_bcc")>()),
   encrypt_with_private_bcc: vi.fn(async (body: string) => ({
     encrypted_body: body,
     is_encrypted: false,

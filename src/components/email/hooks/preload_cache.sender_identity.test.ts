@@ -164,9 +164,9 @@ describe("preload_email_detail sender identity", () => {
   });
 
   it.each([
-    ["Opened text", ""],
-    ["<p>Opened text</p>", "Opened text"],
-  ])("shows only the opened text for %s", async (opened, shown_html) => {
+    ["Opened text"],
+    ["<p>Opened text</p>"],
+  ])("shows only the opened text for %s", async (opened) => {
     mocks.try_decrypt_ratchet_body.mockImplementationOnce(async () => {
       mark_unconfirmed_sender_plaintext(opened, "msg_target");
 
@@ -184,8 +184,7 @@ describe("preload_email_detail sender identity", () => {
     await preload_email_detail("msg_target", "me@astermail.org", true, false);
 
     expect(cached_message()?.body).toBe(opened);
-    expect(cached_message()?.html_content ?? "").toContain(shown_html);
-    expect(cached_message()?.html_content ?? "").not.toContain("Other text");
+    expect(cached_message()?.html_content).toBeUndefined();
   });
 
   it("leaves internal reactions to be opened on this device", async () => {

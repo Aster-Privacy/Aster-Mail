@@ -192,7 +192,7 @@ describe("send_reply subject", () => {
     ["mixed", ["bob@astermail.org", "carol@example.com"]],
   ])(
     "changes only the subject fields for %s recipients",
-    async (_kind, to_recipients) => {
+    async (kind, to_recipients) => {
       const params = {
         original,
         message: "body",
@@ -200,7 +200,7 @@ describe("send_reply subject", () => {
         thread_token: "thread-1",
         in_reply_to: "<original@example.com>",
         expires_at: "2030-01-01T00:00:00.000Z",
-        require_encryption: true,
+        require_encryption: kind === "internal",
       };
 
       await send_reply(params, callbacks, 5000);
