@@ -329,7 +329,9 @@ describe("ThreadMessageBlock trusted image domains", () => {
     expect(tracker?.getAttribute("data-blocked")).toBe("true");
     expect(tracker?.getAttribute("src")).toMatch(/^data:image\/svg\+xml,/);
     expect(
-      [...rendered.images].filter(({ src }) => src.includes("open.gif")),
+      [...rendered.querySelectorAll("img")].filter(({ src }) =>
+        src.includes("open.gif"),
+      ),
     ).toHaveLength(0);
     expect(
       container!.querySelector("[data-testid='trackers-blocked']"),
