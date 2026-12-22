@@ -309,7 +309,7 @@ export async function generate_and_upload_prekeys(
     return false;
   }
 
-  const unchanged = capture_session_check();
+  const unchanged = await capture_session_check();
 
   if (force) {
     const deadline = Date.now() + 30000;

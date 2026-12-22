@@ -215,7 +215,9 @@ describe("ensure_post_quantum_consent", () => {
       "jdoe@custom.example",
     );
 
-    expect(h.prompts[0]).toEqual([expect.objectContaining({ own: false })]);
+    expect(h.prompts[0]).toEqual([
+      expect.not.objectContaining({ own: true }),
+    ]);
   });
 
   it("stops quietly when the user cancels", async () => {

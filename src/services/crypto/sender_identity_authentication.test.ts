@@ -152,6 +152,7 @@ import {
   IDENTITY_PIN_PREFIX,
   OWNER_KEY_PIN_PREFIX,
   SENDER_HISTORY_PREFIX,
+  SENDER_HISTORY_SOURCE_PREFIX,
   canonical_storage_name,
   forget_stored_names,
   reset_storage_name_state,
@@ -174,6 +175,13 @@ async function seed_history(id: string, keys: string[]): Promise<string> {
   return place(
     await canonical_storage_name(SENDER_HISTORY_PREFIX, "acct-1", id),
     keys,
+  );
+}
+
+async function seed_history_source(id: string, key: string): Promise<string> {
+  return place(
+    await canonical_storage_name(SENDER_HISTORY_SOURCE_PREFIX, "acct-1", id),
+    { [await compute_hash(base64_to_array(key))]: "owner_pin" },
   );
 }
 
@@ -381,9 +389,24 @@ describe("sender identity authentication", () => {
       expect(get_message_sender_identity("opened-message")).toBe("verified");
     });
 
+    it("does not verify a remembered rotated key the owner pin never vouched for", async () => {
+      await seed_owner_pin();
+      await seed_pin(SENDER, CURRENT_KEY);
+      await seed_history(SENDER, [ROTATED_KEY, CURRENT_KEY]);
+
+      expect(
+        await authenticate_sender_identity(
+          SENDER,
+          ROTATED_KEY,
+          ROTATED_SENT_AT,
+        ),
+      ).toBe("unverified");
+    });
+
     it("verifies a rotated key in its window that this device already verified", async () => {
       await seed_owner_pin();
       await seed_history(SENDER, [ROTATED_KEY]);
+      await seed_history_source(SENDER, ROTATED_KEY);
 
       expect(
         await authenticate_sender_identity(

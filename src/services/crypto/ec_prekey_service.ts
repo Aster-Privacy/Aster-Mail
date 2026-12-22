@@ -180,7 +180,7 @@ export async function replenish_ec_one_time_prekeys(): Promise<number> {
   replenishment_in_progress = true;
 
   const saved_ids: number[] = [];
-  const unchanged = capture_session_check();
+  const unchanged = await capture_session_check();
 
   try {
     if (Date.now() < not_accepted_until) return 0;
