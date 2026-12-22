@@ -11574,6 +11574,8 @@ export const pt = {
     password_requirements: "Requisitos da palavra-passe",
     account_chooser_title: "Escolha uma conta",
     account_chooser_body: "Este endereço não corresponde a nenhuma conta com sessão iniciada neste dispositivo. Escolha uma conta para continuar.",
+    account_chooser_signed_out_body:
+      "Escolha uma conta guardada neste dispositivo para continuar.",
     account_chooser_empty: "Não existe nenhuma conta com sessão iniciada neste dispositivo.",
     passkey_verification: "Verificar com passkey",
     use_passkey_or_key: "Utilize a chave de acesso deste dispositivo, do seu gestor de palavras-passe ou da sua chave de segurança",
@@ -12087,6 +12089,10 @@ export const pt = {
       "Este código expirou. Obtenha um novo na aplicação para computador.",
     device_code_expires_in: "Expira em",
     device_code_get_new: "Obter novo código",
+    device_code_for_account:
+      "Para iniciar sessão em {{email}}, aprove este código a partir dessa conta. Se o aprovar a partir de outra conta, inicia sessão nessa outra conta.",
+    device_code_any_account:
+      "Com este código, inicia sessão na conta a partir da qual o aprovar.",
     device_code_instruction:
       "Introduza este código em app.astermail.org/link-device para associar a sua conta.",
     device_code_open_browser: "Abrir navegador",

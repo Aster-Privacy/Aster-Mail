@@ -164,6 +164,7 @@ import { release_app_lock } from "@/services/app_lock_unlock";
 import { delete_category_index_for_account } from "@/services/category_index";
 import { delete_user_device_snapshots } from "@/services/crypto/device_recovery_store";
 import { use_i18n } from "@/lib/i18n/context";
+import { request_account_choice } from "@/lib/account_choice_request";
 import { ignore_error } from "@/lib/ignore_error";
 import { begin_account_transition } from "@/services/compose_owner";
 import { remember_current_user } from "@/services/current_identity";
@@ -1662,6 +1663,7 @@ export function use_auth_account_state() {
           const survivor = result.switched_to;
           const local = survivor.user.email.split("@")[0] ?? "";
 
+          request_account_choice();
           set_state({
             user: null,
             is_loading: false,

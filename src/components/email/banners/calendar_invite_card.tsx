@@ -846,6 +846,7 @@ export function CalendarInviteCard({
           "",
           new Date().toISOString(),
         );
+      let refusal: string | null = null;
       const sent = identity.blocked
         ? false
         : await send_reply({
@@ -861,6 +862,9 @@ export function CalendarInviteCard({
             sender: identity.sender,
             response: next,
             owner_account_id: send_owner(),
+            on_refused: (message) => {
+              refusal = message;
+            },
             t,
             language,
           }).catch(() => false);
@@ -883,7 +887,7 @@ export function CalendarInviteCard({
         show_toast(
           identity.blocked
             ? t("calendar.invite_card_reply_address_unavailable")
-            : t("calendar.invite_card_reply_send_failed"),
+            : (refusal ?? t("calendar.invite_card_reply_send_failed")),
           "error",
         );
 

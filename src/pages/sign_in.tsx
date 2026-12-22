@@ -302,6 +302,10 @@ export default function SignInPage() {
 
     return (
       <DesktopCodeSignIn
+        account_email={
+          accounts.find((account) => account.id === reauth_account_id)?.user
+            ?.email
+        }
         cancel_label={
           returns_to_link_device
             ? t("auth.back_to_link_device")

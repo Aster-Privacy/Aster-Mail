@@ -83,6 +83,7 @@ import {
   sealed_sender_name,
 } from "@/utils/sealed_message_details";
 import { format_bytes } from "@/lib/utils";
+import { refuse_send_for_owner } from "@/services/compose_owner";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import { get_active_translations } from "@/lib/i18n/translations";
 import {
@@ -111,6 +112,14 @@ export function resolve_client_send_id(
       (candidate) => !!candidate && CLIENT_SEND_ID_PATTERN.test(candidate),
     ) ?? crypto.randomUUID()
   );
+}
+
+function assert_send_owner(email: Pick<EmailParams, "owner_account_id">): void {
+  if (email.owner_account_id === undefined) return;
+
+  const refusal = refuse_send_for_owner(email.owner_account_id);
+
+  if (refusal) throw create_error("send_failed", refusal);
 }
 
 export async function execute_send(
@@ -171,6 +180,10 @@ async function execute_send_with_plans(
   ];
 
   await classify_recipients(all_recipients, { require_resolved: true });
+  assert_required_encryption_expiry(
+    email,
+    all_recipients.filter((recipient) => !is_internal_recipient(recipient)),
+  );
 
   const hosted_recipients = all_recipients.filter(
     (recipient) =>
@@ -372,6 +385,8 @@ async function execute_send_with_plans(
     obscure_subject,
   };
 
+  assert_send_owner(email);
+
   const result = await send_simple_email(request);
 
   if (!result.data?.success) {
@@ -551,6 +566,23 @@ export function strip_secure_footer(body: string): string {
   return cursor === 0 ? body : result + body.slice(cursor);
 }
 
+export function assert_required_encryption_expiry(
+  email: Pick<
+    EmailParams,
+    "encryption_options" | "expires_at" | "expiry_password"
+  >,
+  outside_recipients: string[],
+): void {
+  if (!email.encryption_options?.require_encryption) return;
+  if (!email.expires_at && !email.expiry_password) return;
+  if (outside_recipients.length === 0) return;
+
+  throw create_error(
+    "encryption_failed",
+    get_active_translations().common.expiry_no_pgp,
+  );
+}
+
 export async function assert_required_encryption_keys(
   recipients: string[],
   recipient_keys?: EmailParams["recipient_keys"],
@@ -603,6 +635,11 @@ export async function execute_external_send(
     ...(email.cc || []),
     ...(email.bcc || []),
   ];
+
+  if (!email.secure_external || !email.expiry_password) {
+    assert_required_encryption_expiry(email, all_recipients);
+  }
+
   const { processed_html: smtp_body, images: inline_images } =
     extract_inline_images(email.body);
 
@@ -889,6 +926,8 @@ export async function execute_external_send(
   }
 
   external_request.thread_token = effective_thread_id;
+
+  assert_send_owner(email);
 
   const result = await send_external_email(external_request);
 

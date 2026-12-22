@@ -11602,6 +11602,8 @@ export const fr = {
     password_requirements: "Exigences du mot de passe",
     account_chooser_title: "Choisissez un compte",
     account_chooser_body: "Cette adresse ne correspond à aucun compte connecté sur cet appareil. Choisissez un compte pour continuer.",
+    account_chooser_signed_out_body:
+      "Choisissez un compte enregistré sur cet appareil pour continuer.",
     account_chooser_empty: "Aucun compte n'est connecté sur cet appareil.",
     passkey_verification: "Vérifier avec une clé d'accès",
     use_passkey_or_key: "Utilisez la clé d'accès de cet appareil, de votre gestionnaire de mots de passe ou de votre clé de sécurité",
@@ -12119,6 +12121,10 @@ export const fr = {
     device_code_expired_description: "Ce code a expiré. Obtenez-en un nouveau depuis votre application de bureau.",
     device_code_expires_in: "Expire dans",
     device_code_get_new: "Obtenir un nouveau code",
+    device_code_for_account:
+      "Pour vous connecter à {{email}}, approuvez ce code depuis ce compte. Si vous l'approuvez depuis un autre compte, vous serez connecté à cet autre compte.",
+    device_code_any_account:
+      "Ce code vous connecte au compte depuis lequel vous l'approuvez.",
     device_code_instruction:
       "Entrez ce code sur votre autre appareil pour vous connecter.",
     device_code_open_browser: "Ouvrir dans le navigateur",

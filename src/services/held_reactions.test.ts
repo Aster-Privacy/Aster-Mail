@@ -35,6 +35,13 @@ vi.mock("@/lib/device_erase_latch", async (original) => ({
   device_traces_erased: () => latch.erased,
 }));
 
+const session = vi.hoisted(() => ({ live: "account-a" as string | null }));
+
+vi.mock("@/services/compose_owner", async (original) => ({
+  ...(await original<typeof import("@/services/compose_owner")>()),
+  live_account_id: () => session.live,
+}));
+
 const { hold_reaction } = await import("@/services/held_reactions");
 
 const message = { id: "msg_1" } as never;
@@ -59,6 +66,7 @@ describe("held reactions", () => {
 
   afterEach(() => {
     latch.erased = false;
+    session.live = "account-a";
     vi.useRealTimers();
   });
 
@@ -95,6 +103,21 @@ describe("held reactions", () => {
     expect(send_reaction).toHaveBeenCalledWith(message, "👍", undefined);
     expect(on_result).toHaveBeenCalledWith(
       expect.objectContaining({ success: true }),
+    );
+  });
+
+  it("does not send when another account is active after the undo window", async () => {
+    const on_result = vi.fn();
+
+    hold_reaction({ message, emoji: "👍", delay_ms: 5000, on_result });
+    session.live = "account-b";
+    vi.advanceTimersByTime(5000);
+    await flush();
+    await flush();
+
+    expect(send_reaction).not.toHaveBeenCalled();
+    expect(on_result).toHaveBeenCalledWith(
+      expect.objectContaining({ success: false, error: expect.any(String) }),
     );
   });
 

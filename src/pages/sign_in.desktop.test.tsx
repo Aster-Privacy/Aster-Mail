@@ -36,12 +36,13 @@ const update_account_device_id_mock = vi.fn(async () => true);
 const page_state = {
   is_adding_account: false,
   is_authenticated: false,
-  accounts: [] as Array<{ id: string }>,
+  accounts: [] as Array<{ id: string; user?: { email: string } }>,
   reauth_account_id: null as string | null,
   previous_account_id: null as string | null,
 };
 
 let captured_props: {
+  account_email?: string;
   on_signed_in: (session: unknown) => Promise<void>;
   on_cancel?: () => void;
 } | null = null;
@@ -315,5 +316,25 @@ describe("SignInPage on the desktop app", () => {
 
     expect(add_account_mock).toHaveBeenCalled();
     expect(login_mock).not.toHaveBeenCalled();
+  });
+
+  it("names the expired account on the code screen", async () => {
+    page_state.reauth_account_id = "user-1";
+    page_state.accounts = [
+      { id: "user-0", user: { email: "nora@example.test" } },
+      { id: "user-1", user: { email: "sam@example.test" } },
+    ];
+    await render_page();
+
+    expect(captured_props!.account_email).toBe("sam@example.test");
+  });
+
+  it("names no account when none was chosen", async () => {
+    page_state.accounts = [
+      { id: "user-0", user: { email: "nora@example.test" } },
+    ];
+    await render_page();
+
+    expect(captured_props!.account_email).toBeUndefined();
   });
 });

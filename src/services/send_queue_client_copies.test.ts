@@ -99,7 +99,19 @@ vi.mock("./undo_send_manager", () => ({
 import { queue_email_to_server } from "./send_queue";
 import { execute_send } from "./send_queue_execute";
 import { create_sent_envelope } from "./send_queue_envelope";
+import { encrypt_with_private_bcc } from "./send_private_bcc";
 import { create_sent_envelope as create_queued_sent_envelope } from "./send_queue_encryption";
+import { api_client } from "./api/client";
+import { register_account_count_source } from "./compose_owner";
+
+import { get_active_translations } from "@/lib/i18n/translations";
+
+const REQUIRED_ENCRYPTION = {
+  auto_discover_keys: true,
+  encrypt_emails: true,
+  require_encryption: true,
+  obscure_subject: false,
+};
 
 function sent_request(): Record<string, unknown> {
   return h.queue_email.mock.calls[0]![0] as Record<string, unknown>;
@@ -332,6 +344,60 @@ describe("execute_send outside copies", () => {
     });
     expect(simple_request().primary_only_signing).toBe(true);
   });
+
+  it("refuses an expiring outside message under required encryption", async () => {
+    await expect(
+      execute_send(
+        queued({
+          expires_at: "2030-01-01T00:00:00Z",
+          encryption_options: REQUIRED_ENCRYPTION,
+        }),
+      ),
+    ).rejects.toMatchObject({
+      message: get_active_translations().common.expiry_no_pgp,
+    });
+
+    expect(h.send_simple).not.toHaveBeenCalled();
+  });
+
+  it("still sends an expiring message to Aster recipients under required encryption", async () => {
+    vi.mocked(encrypt_with_private_bcc).mockResolvedValueOnce({
+      encrypted_body: "sealed",
+      is_encrypted: true,
+    });
+
+    await execute_send(
+      queued({
+        to: ["friend@astermail.org"],
+        expires_at: "2030-01-01T00:00:00Z",
+        encryption_options: REQUIRED_ENCRYPTION,
+      }),
+    );
+
+    expect(h.send_simple).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not send when the account changed while the message was prepared", async () => {
+    h.build_copies.mockResolvedValue(undefined);
+    register_account_count_source(() => 2);
+
+    const live = vi
+      .spyOn(api_client, "get_expected_user_id")
+      .mockReturnValue("account-b");
+
+    try {
+      await expect(
+        execute_send(queued({ owner_account_id: "account-a" })),
+      ).rejects.toMatchObject({
+        message: get_active_translations().common.send_now_other_account,
+      });
+    } finally {
+      live.mockRestore();
+      register_account_count_source(() => 0);
+    }
+
+    expect(h.send_simple).not.toHaveBeenCalled();
+  });
 });
 
 describe("queue_email_to_server expiring messages", () => {
@@ -362,6 +428,28 @@ describe("queue_email_to_server expiring messages", () => {
 
     expect(h.build_copies).not.toHaveBeenCalled();
     expect(sent_request().external_pgp_bodies).toBeUndefined();
+  });
+
+  it("refuses an expiring outside message under required encryption", async () => {
+    const on_error = vi.fn();
+
+    const result = await queue_email_to_server(
+      {
+        to: ["pal@example.com"],
+        subject: "s",
+        body: "b",
+        expires_at: "2030-01-01T00:00:00Z",
+        encryption_options: REQUIRED_ENCRYPTION,
+      },
+      5,
+      { on_error },
+    );
+
+    expect(result).toBeNull();
+    expect(on_error).toHaveBeenCalledWith(
+      get_active_translations().common.expiry_no_pgp,
+    );
+    expect(h.queue_email).not.toHaveBeenCalled();
   });
 });
 

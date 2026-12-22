@@ -415,6 +415,28 @@ describe("CalendarInviteCard", () => {
     );
   });
 
+  it("shows why a reply was refused", async () => {
+    send_reply.mockImplementationOnce(async (options: unknown) => {
+      (options as { on_refused: (message: string) => void }).on_refused(
+        "no key for this address",
+      );
+
+      return false;
+    });
+
+    const view = await render(
+      <CalendarInviteCard {...attached(request("uid-30"))} email_id="mail-30" />,
+    );
+
+    await tap(response_button(view, "tentative"));
+    await settle();
+
+    expect(show_toast).toHaveBeenLastCalledWith(
+      "no key for this address",
+      "error",
+    );
+  });
+
   it("sends No without a calendar and keeps the answer after a reload", async () => {
     calendar_on = false;
 

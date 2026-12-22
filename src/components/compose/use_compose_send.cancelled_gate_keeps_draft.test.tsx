@@ -32,11 +32,16 @@ const mocks = vi.hoisted(() => ({
   internal: false,
   save_draft: vi.fn(),
   drop_queued_saves: vi.fn(),
+  require_encryption: false,
 }));
 vi.mock("@/lib/i18n/context", () => ({ use_i18n: () => ({ t: mocks.t }) }));
 vi.mock("@/contexts/preferences_context", () => ({
   use_preferences: () => ({
-    preferences: { encrypt_emails: false, auto_save_drafts: true },
+    preferences: {
+      encrypt_emails: false,
+      auto_save_drafts: true,
+      require_encryption: mocks.require_encryption,
+    },
     has_loaded_from_server: true,
   }),
 }));
@@ -123,6 +128,7 @@ beforeEach(() => {
   mocks.key_trusted = false;
   mocks.consent = { proceed: true };
   mocks.internal = false;
+  mocks.require_encryption = false;
   options = {
     recipients: { to: ["bob@example.com"], cc: [], bcc: [] },
     subject: "Plans",
@@ -181,6 +187,25 @@ it("keeps the latest edits when the encryption consent is declined", async () =>
   expect(mocks.save_draft.mock.calls[0][1]).toMatchObject({
     message: "Latest edit typed just before Send",
   });
+});
+
+it("keeps an expiring outside message as a draft under required encryption", async () => {
+  mocks.key_trusted = true;
+  mocks.require_encryption = true;
+  options.expires_at = new Date("2026-10-08T12:00:00Z");
+  await render();
+  await act(async () => hook.handle_send());
+  expect(mocks.send).not.toHaveBeenCalled();
+  expect(mocks.toast).toHaveBeenCalledWith("common.expiry_no_pgp", "error");
+  expect(mocks.save_draft).toHaveBeenCalledTimes(1);
+});
+
+it("still sends an expiring outside message without required encryption", async () => {
+  mocks.key_trusted = true;
+  options.expires_at = new Date("2026-10-08T12:00:00Z");
+  await render();
+  await act(async () => hook.handle_send());
+  expect(mocks.send).toHaveBeenCalledTimes(1);
 });
 
 it("lets the same message be sent again after a declined prompt", async () => {

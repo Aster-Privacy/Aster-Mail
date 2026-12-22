@@ -60,19 +60,29 @@ export function PostQuantumSendPrompt(): React.ReactElement {
   const downgraded = state?.downgraded ?? [];
   const is_downgrade = downgraded.length > 0;
 
-  const named = is_downgrade ? downgraded : (state?.recipients ?? []);
+  const downgraded_keys = new Set(downgraded.map((r) => r.toLowerCase()));
+  const unavailable = (state?.recipients ?? []).filter(
+    (r) => !downgraded_keys.has(r.toLowerCase()),
+  );
+  const description = [
+    is_downgrade &&
+      t("common.post_quantum_downgrade_message", {
+        recipients: downgraded.join(", "),
+      }),
+    (!is_downgrade || unavailable.length > 0) &&
+      t("common.post_quantum_unavailable_message", {
+        recipients: unavailable.join(", "),
+      }),
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <ConfirmModal
       hide_dont_ask
       confirm_text={t("common.post_quantum_send_anyway")}
       confirm_variant="destructive"
-      description={t(
-        is_downgrade
-          ? "common.post_quantum_downgrade_message"
-          : "common.post_quantum_unavailable_message",
-        { recipients: named.join(", ") },
-      )}
+      description={description}
       dont_ask={false}
       on_cancel={() => settle(false)}
       on_confirm={() => settle(true)}

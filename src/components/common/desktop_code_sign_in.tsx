@@ -193,12 +193,14 @@ interface DesktopCodeSignInProps {
   on_signed_in: (session: DeviceSignInSession) => Promise<void>;
   on_cancel?: () => void;
   cancel_label?: string;
+  account_email?: string;
 }
 
 export function DesktopCodeSignIn({
   on_signed_in,
   on_cancel,
   cancel_label,
+  account_email,
 }: DesktopCodeSignInProps) {
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
@@ -709,6 +711,14 @@ export function DesktopCodeSignIn({
               </h1>
               <p className="text-sm mt-2 leading-relaxed text-txt-tertiary text-center">
                 {t("auth.device_code_instruction")}
+              </p>
+              <p
+                className="text-sm mt-2 leading-relaxed text-txt-tertiary text-center break-words max-w-full"
+                data-testid="device_code_account"
+              >
+                {account_email
+                  ? t("auth.device_code_for_account", { email: account_email })
+                  : t("auth.device_code_any_account")}
               </p>
 
               <div className="w-full mt-6">
