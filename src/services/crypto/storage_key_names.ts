@@ -42,6 +42,10 @@ import {
   account_write_refused,
 } from "./account_write_gate";
 import { array_to_base64, base64_to_array } from "./base64";
+import {
+  vault_belongs_to_another,
+  vault_owner_changes,
+} from "./vault_owner_note";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { ignore_error } from "@/lib/ignore_error";
@@ -343,6 +347,10 @@ export function name_key_created_here(uid: string): boolean {
 }
 
 async function load_or_create_name_key(uid: string | null): Promise<CryptoKey> {
+  if (vault_belongs_to_another(uid)) throw new StorageNamesUnavailableError();
+
+  const owner_at_start = vault_owner_changes();
+  const same_vault_owner = () => vault_owner_changes() === owner_at_start;
   const wrap = await wrapping_key();
   const existing = await read_name_key(uid, wrap);
 
@@ -379,7 +387,17 @@ async function load_or_create_name_key(uid: string | null): Promise<CryptoKey> {
     zero_uint8_array(fresh);
   }
 
-  await encrypted_set_if_absent(name_key_entry(uid), candidate);
+  await encrypted_set_if_absent(
+    name_key_entry(uid),
+    candidate,
+    undefined,
+    same_vault_owner,
+  );
+  if (!same_vault_owner()) {
+    if (uid) created_name_keys.delete(uid);
+    forget_stored_names();
+    throw new StorageNamesUnavailableError();
+  }
   note_stored_name(name_key_entry(uid), true);
 
   const settled = await read_name_key(uid, wrap);
@@ -922,6 +940,9 @@ async function run_scheduled_migration(): Promise<StorageNameMigrationResult> {
   const { get_current_account_id, get_all_accounts } =
     await import("@/services/account_manager");
   const uid = await get_current_account_id();
+
+  if (vault_belongs_to_another(uid)) return { moved: 0, unreadable: 0 };
+
   const others = (await get_all_accounts())
     .map((account) => account.id)
     .filter((id) => id !== uid);
