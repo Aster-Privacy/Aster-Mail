@@ -11619,6 +11619,8 @@ export const tr = {
     priority_low: "Düşük",
     high_priority: "Yüksek öncelik",
     low_priority: "Düşük öncelik",
+    edit_subject: "Konuyu düzenle",
+    reset_subject: "Konuyu sıfırla",
     field_not_editable: "Bu alanı düzenleyemezsiniz",
     reply_quote_header: "{{ date }} tarihinde {{ name }} yazdı:",
     download_file_named: "{{ filename }} dosyasını indir",

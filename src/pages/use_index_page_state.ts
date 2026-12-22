@@ -43,6 +43,7 @@ import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_auto_advance } from "@/components/email/hooks/use_auto_advance";
 import { use_metadata_migration } from "@/hooks/use_metadata_migration";
+import { KEYBOARD_LABELS_EVENT } from "@/constants/keyboard_shortcuts";
 import { announce_undo_send_consumer } from "@/hooks/use_undo_send";
 import { use_background_subscription_scan } from "@/hooks/use_background_subscription_scan";
 import { use_account_data_conversion } from "@/hooks/use_account_data_conversion";
@@ -1818,6 +1819,15 @@ export function use_index_page_state() {
     );
   }, [get_target_email_id]);
 
+  const handle_keyboard_labels = useCallback(() => {
+    const id = get_target_email_id();
+
+    if (!id) return;
+    window.dispatchEvent(
+      new CustomEvent(KEYBOARD_LABELS_EVENT, { detail: { id } }),
+    );
+  }, [get_target_email_id]);
+
   const handle_keyboard_select = useCallback(() => {
     if (!focused_email_id) return;
     window.dispatchEvent(
@@ -1855,6 +1865,7 @@ export function use_index_page_state() {
       on_mark_read: handle_keyboard_mark_read,
       on_mark_unread: handle_keyboard_mark_unread,
       on_snooze: handle_keyboard_snooze,
+      on_labels: handle_keyboard_labels,
       on_select_email: handle_keyboard_select,
       on_go_inbox: () => handle_keyboard_go("/"),
       on_go_starred: () => handle_keyboard_go("/starred"),

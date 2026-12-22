@@ -206,6 +206,22 @@ describe("ensure_post_quantum_consent", () => {
     expect(h.prompts[0]).toEqual([expect.objectContaining({ own: true })]);
   });
 
+  it("does not call a dotted address on another domain the sender's own", async () => {
+    h.coverage = [
+      coverage({ untrusted: ["j.doe@custom.example"] }),
+      coverage(),
+    ];
+
+    await ensure_post_quantum_consent(
+      ["bob@astermail.org"],
+      "jdoe@custom.example",
+    );
+
+    expect(h.prompts[0]).toEqual([
+      expect.not.objectContaining({ own: true }),
+    ]);
+  });
+
   it("stops quietly when the user cancels", async () => {
     h.answer = false;
     h.coverage = [coverage({ untrusted: ["bob@astermail.org"] })];

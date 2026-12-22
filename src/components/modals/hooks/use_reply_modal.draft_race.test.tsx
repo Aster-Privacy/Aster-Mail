@@ -440,6 +440,229 @@ describe("reply modal drafts around a send", () => {
       },
     });
 
+  const saved_subject_props = (subject: string) => {
+    const props = bcc_draft_props();
+
+    props.existing_draft!.content.subject = subject;
+
+    return props;
+  };
+
+  async function edit_subject(subject: string) {
+    await act(async () => {
+      latest!.set_is_editing_subject(true);
+      latest!.set_edited_subject(subject);
+    });
+  }
+
+  it("leaves the subject to the default when the user does not edit it", async () => {
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(base_props());
+    await type_reply("<p>See you</p>");
+
+    expect(latest!.subject_value).toBe("mail.reply_subject_prefix Plans");
+    expect(latest!.is_editing_subject).toBe(false);
+    expect(latest!.subject_override).toBeNull();
+
+    await act(async () => {
+      await latest!.handle_send();
+    });
+
+    expect(mocks.send_reply.mock.calls[0][0]).not.toHaveProperty("subject");
+  });
+
+  it("sends an edited subject in the same thread and keeps it for undo", async () => {
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(
+      base_props({ original_rfc_message_id: "<original@example.com>" }),
+    );
+    await type_reply("<p>See you</p>");
+    await edit_subject("Dinner");
+    await act(async () => {
+      await latest!.handle_send();
+    });
+
+    expect(mocks.send_reply.mock.calls[0][0]).toMatchObject({
+      subject: "Dinner",
+      thread_token: "thread_1",
+      in_reply_to: "<original@example.com>",
+    });
+    expect(store_pending_send_payload).toHaveBeenLastCalledWith(
+      "queue_1",
+      expect.objectContaining({ subject: "Dinner" }),
+    );
+    expect(mocks.undo_add).toHaveBeenLastCalledWith(
+      expect.objectContaining({ subject: "Dinner" }),
+    );
+  });
+
+  it("returns to the original subject after a reset", async () => {
+    mocks.send_reply.mockResolvedValue(queued_send_result());
+    await render_hook(base_props());
+    await type_reply("<p>See you</p>");
+    await edit_subject("Dinner");
+    await act(async () => latest!.reset_subject());
+
+    expect(latest!.subject_value).toBe("mail.reply_subject_prefix Plans");
+    expect(latest!.is_editing_subject).toBe(true);
+
+    await act(async () => {
+      await latest!.handle_send();
+    });
+
+    expect(mocks.send_reply.mock.calls[0][0]).not.toHaveProperty("subject");
+  });
+
+  it("keeps an edited subject when switching to reply all", async () => {
+    const props = base_props();
+
+    await render_hook(props);
+    await edit_subject("Dinner");
+    await render_hook({ ...props, reply_all: true });
+
+    expect(latest!.reply_subject).toBe("Dinner");
+  });
+
+  it("starts the next reply with its own subject", async () => {
+    await render_hook(base_props());
+    await edit_subject("Dinner");
+    await render_hook(
+      base_props({ original_email_id: "email_2", original_subject: "Rent" }),
+    );
+
+    expect(latest!.subject_value).toBe("mail.reply_subject_prefix Rent");
+    expect(latest!.is_editing_subject).toBe(false);
+  });
+
+  it("autosaves a subject change on its own", async () => {
+    mocks.create_draft.mockResolvedValue({
+      data: { id: "draft_s", version: 1 },
+    });
+    await render_hook(base_props());
+    await edit_subject("Dinner");
+    await advance(1_600);
+
+    expect(mocks.create_draft).toHaveBeenCalledTimes(1);
+    expect(mocks.create_draft.mock.calls[0][0].subject).toBe("Dinner");
+
+    await advance(5_000);
+    expect(mocks.update_draft).not.toHaveBeenCalled();
+  });
+
+  it("saves the original subject again after a reset", async () => {
+    mocks.update_draft.mockResolvedValue({
+      data: { id: "draft_bcc", version: 2 },
+    });
+    await render_hook(saved_subject_props("Dinner"));
+    await type_reply("<p>See you</p>");
+    await advance(1_600);
+    mocks.update_draft.mockClear();
+    await act(async () => latest!.reset_subject());
+    await advance(1_600);
+
+    expect(mocks.update_draft).toHaveBeenCalledTimes(1);
+    expect(mocks.update_draft.mock.calls[0][1].subject).toBe(
+      "mail.reply_subject_prefix Plans",
+    );
+  });
+
+  it("saves an edited subject when the composer closes", async () => {
+    mocks.create_draft.mockResolvedValue({
+      data: { id: "draft_s", version: 1 },
+    });
+    const props = base_props();
+
+    await render_hook(props);
+    await edit_subject("Dinner");
+    await render_hook({ ...props, is_open: false });
+    await advance(0);
+
+    expect(mocks.create_draft).toHaveBeenCalledTimes(1);
+    expect(mocks.create_draft.mock.calls[0][0].subject).toBe("Dinner");
+  });
+
+  it.each(["Plans", "Dinner", ""])(
+    "reopens a draft with its saved subject %j",
+    async (subject) => {
+      mocks.send_reply.mockResolvedValue(queued_send_result());
+      await render_hook(saved_subject_props(subject));
+      await advance(100);
+
+      expect(latest!.subject_value).toBe(subject);
+      expect(latest!.is_editing_subject).toBe(true);
+
+      await type_reply("<p>See you</p>");
+      await act(async () => {
+        await latest!.handle_send();
+      });
+
+      expect(mocks.send_reply.mock.calls[0][0].subject).toBe(subject);
+    },
+  );
+
+  it("schedules a reply with the edited subject", async () => {
+    const { create_scheduled_email } = await import("@/services/api/scheduled");
+    vi.mocked(create_scheduled_email).mockResolvedValue({
+      data: { id: "scheduled_subject" },
+    } as never);
+    await render_hook(base_props());
+    await type_reply("<p>See you</p>");
+    await edit_subject("Dinner");
+    await act(async () => {
+      latest!.set_scheduled_time(new Date("2027-01-01T10:00:00.000Z"));
+    });
+    await act(async () => {
+      await latest!.handle_scheduled_send();
+    });
+
+    expect(create_scheduled_email).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ subject: "Dinner", thread_id: "thread_1" }),
+      expect.anything(),
+    );
+  });
+
+  it("sends the edited subject from a connected account", async () => {
+    const external = {
+      id: "external_1",
+      email: "me@elsewhere.example",
+      type: "external",
+      is_enabled: true,
+      address_hash: "hash_1",
+    };
+
+    mocks.sender_state.options = [external];
+    mocks.sender_state.resolved = { option: external };
+    mocks.send_via_external_account.mockResolvedValue({ data: {} });
+    await render_hook(base_props());
+    await type_reply("<p>See you</p>");
+    await edit_subject("Dinner");
+    await act(async () => {
+      await latest!.handle_send();
+    });
+
+    expect(mocks.send_via_external_account.mock.calls[0]).toContain("Dinner");
+  });
+
+  it("keeps the edited subject in the draft of a failed reply", async () => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+
+    mocks.create_draft.mockResolvedValue({
+      data: { id: "draft_f", version: 1 },
+    });
+    await render_hook(base_props());
+    await type_reply("<p>See you</p>");
+    await edit_subject("Dinner");
+    mocks.create_draft.mockClear();
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    online.mockRestore();
+
+    expect(mocks.create_draft).toHaveBeenCalled();
+    expect(mocks.create_draft.mock.calls.at(-1)![0].subject).toBe("Dinner");
+  });
+
   it("preserves saved Bcc recipients when editing a reply from the thread", async () => {
     mocks.update_draft.mockResolvedValue({
       data: { id: "draft_bcc", version: 2 },

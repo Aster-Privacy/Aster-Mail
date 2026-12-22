@@ -370,4 +370,11 @@ describe("EmailContextMenuContent selection scope", () => {
 
     expect(on_archive).toHaveBeenCalledTimes(1);
   });
+
+  it("offers label creation when there are no labels yet", () => {
+    render({ tags: [] });
+
+    expect(text()).toContain("common.labels");
+    expect(button_labels()).toContain("common.create_new_label");
+  });
 });

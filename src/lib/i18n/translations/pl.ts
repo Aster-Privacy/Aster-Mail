@@ -11998,6 +11998,8 @@ export const pl = {
     priority_low: "Niski",
     high_priority: "Wysoki priorytet",
     low_priority: "Niski priorytet",
+    edit_subject: "Edytuj temat",
+    reset_subject: "Resetuj temat",
     field_not_editable: "Nie możesz edytować tego pola",
     reply_quote_header: "Dnia {{ date }} {{ name }} napisał(-a):",
     download_file_named: "Pobierz {{ filename }}",

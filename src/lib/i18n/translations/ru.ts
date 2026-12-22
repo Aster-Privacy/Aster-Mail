@@ -11980,6 +11980,8 @@ export const ru = {
     priority_low: "Низкий",
     high_priority: "Высокий приоритет",
     low_priority: "Низкий приоритет",
+    edit_subject: "Изменить тему",
+    reset_subject: "Сбросить тему",
     field_not_editable: "Это поле нельзя изменить",
     forwarded_count: "{{ count }} переслано",
     forwarded_count_k: "{{ count }}k переслано",

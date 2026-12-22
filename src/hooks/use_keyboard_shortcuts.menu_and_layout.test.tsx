@@ -151,4 +151,34 @@ describe("use_keyboard_shortcuts menus and layouts", () => {
     expect(on_delete).toHaveBeenCalledTimes(1);
     expect(on_search).toHaveBeenCalledTimes(1);
   });
+
+  it("opens labels for l and leaves Shift+L to folder locking", () => {
+    const on_labels = vi.fn();
+    const on_lock_folders = vi.fn();
+
+    mount({ on_labels, on_lock_folders });
+    press({ key: "l", code: "KeyL" });
+    expect(on_labels).toHaveBeenCalledTimes(1);
+
+    press({ key: "L", code: "KeyL", shiftKey: true });
+    expect(on_labels).toHaveBeenCalledTimes(1);
+    expect(on_lock_folders).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores l while you type", () => {
+    const on_labels = vi.fn();
+
+    mount({ on_labels });
+    const input = document.createElement("input");
+
+    document.body.appendChild(input);
+    input.focus();
+    act(() => {
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", { bubbles: true, key: "l", code: "KeyL" }),
+      );
+    });
+
+    expect(on_labels).not.toHaveBeenCalled();
+  });
 });

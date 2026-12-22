@@ -459,6 +459,7 @@ export async function save_pq_secret(
 
 export async function save_pq_secrets_bulk(
   items: { key_id: number; secret: Uint8Array }[],
+  unchanged?: () => Promise<boolean>,
 ): Promise<void> {
   if (items.length === 0) return;
 
@@ -481,6 +482,10 @@ export async function save_pq_secrets_bulk(
 
       return [...current, key_id];
     });
+  }
+
+  if (unchanged && !(await unchanged())) {
+    throw new Error("pq_secret_account_changed");
   }
 
   await upload_pq_secrets_bulk(items);

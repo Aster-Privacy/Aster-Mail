@@ -80,6 +80,7 @@ export interface CachedOpening {
   server_sent_at?: number;
   undecided?: boolean;
   weak_session?: number;
+  sender_confirmed?: boolean;
 }
 
 export interface CachedOpeningState {
@@ -583,7 +584,8 @@ function next_written_entry(
     plaintext,
     unauthenticated,
     binding,
-    unconfirmed_sender,
+    unconfirmed_sender ||
+      (heir?.unconfirmed_sender === true && !opening.sender_confirmed),
     sender_identity_key ?? heir?.sender_identity_key,
     kept,
     binding?.delivery ?? heir?.delivery,

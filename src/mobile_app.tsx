@@ -74,6 +74,7 @@ import { MobileBillingReturnHandler } from "@/pages/mobile/mobile_billing_return
 import { MobileDomainOrderReturn } from "@/pages/mobile/mobile_domain_order_return";
 import { UnsubscribeConfirmationModal } from "@/components/modals/unsubscribe_confirmation_modal";
 import { BlockSenderDialogHost } from "@/components/modals/block_sender_dialog_host";
+import { CreateTagModalHost } from "@/components/tags/create_tag_modal_host";
 import { PendingDeletionDialog } from "@/components/common/pending_deletion_dialog";
 import { SendingLimitedHost } from "@/components/common/sending_limited_host";
 import {
@@ -960,6 +961,7 @@ function MobileApp() {
         <UndoSendPreviewModal />
         <UnsubscribeConfirmationModal />
         <BlockSenderDialogHost />
+        <CreateTagModalHost />
         <KeyTrustChangePrompt />
         <SharedGrantPrompt />
         <SessionPasswordPrompt />

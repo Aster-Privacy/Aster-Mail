@@ -74,6 +74,21 @@ export async function is_owner_pin_satisfied(
   return is_identity_bound_by_current_bundle(peer_email, identity_key);
 }
 
+export async function owner_pin_keeps(
+  { address: peer_email, slot }: { address: string; slot: ContactSlot | null },
+  identity_key: string,
+): Promise<boolean> {
+  const address = peer_email.trim().toLowerCase();
+  const pin = await lookup_owner_key_pin(address);
+
+  if (pin === null) {
+    return is_locally_known_identity(address, slot, identity_key);
+  }
+  if (pin === "unreadable" || pin.conflict || !slot) return false;
+
+  return is_admitted_history_key(address, slot, identity_key);
+}
+
 export async function owner_pin_admits(
   { address: peer_email, slot }: { address: string; slot: ContactSlot | null },
   identity_key: string,

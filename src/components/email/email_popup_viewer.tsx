@@ -44,6 +44,7 @@ import {
   FULLSCREEN_MARGIN,
   use_popup_viewer,
 } from "@/components/email/hooks/use_popup_viewer";
+import { use_message_labels } from "@/components/email/hooks/use_message_labels";
 import { PopupEmailActions } from "@/components/email/popup/popup_email_actions";
 import { PopupEmailBody } from "@/components/email/popup/popup_email_body";
 import { use_spam_confirm } from "@/components/email/use_spam_confirm";
@@ -84,6 +85,16 @@ export function EmailPopupViewer({
     on_forward,
     snoozed_until,
     grouped_email_ids,
+  });
+  const {
+    labels,
+    tokens: label_tokens,
+    is_hint_visible,
+  } = use_message_labels({
+    email_id: email_id ?? viewer.mail_item?.id,
+    mail_item: viewer.mail_item,
+    grouped_email_ids,
+    label_hints,
   });
   const phishing_target = reportable_message(
     viewer.thread_messages,
@@ -372,6 +383,7 @@ export function EmailPopupViewer({
       onClick={(e) => e.stopPropagation()}
     >
       <PopupEmailActions
+        labels={labels}
         applied_folder_tokens={applied_folder_tokens}
         folders={folder_options}
         is_archive_loading={viewer.is_archive_loading}
@@ -434,10 +446,12 @@ export function EmailPopupViewer({
         extraction_result={viewer.extraction_result}
         format_email_popup={viewer.format_email_popup}
         is_fullscreen={viewer.is_fullscreen}
+        is_hint_visible={is_hint_visible}
         is_offline_copy={viewer.is_offline_copy}
         is_spam={viewer.mail_item?.is_spam === true}
         is_trashed={viewer.mail_item?.is_trashed === true}
         label_hints={label_hints}
+        label_tokens={label_tokens}
         remote_content_grants={viewer.remote_content_grants}
         mail_item={viewer.mail_item}
         on_close={on_close}

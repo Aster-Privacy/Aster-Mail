@@ -200,6 +200,42 @@ describe("prekey replenishment only uploads when the pool is actually low", () =
     expect(prekey_uploads().length).toBe(failed);
   });
 
+  it("uploads nothing when the account changes during the status check", async () => {
+    const service_mod = await fresh_prekey_service();
+
+    get_mock.mockImplementation(async (url: string) => {
+      if (String(url) !== STATUS_URL) return { error: "unexpected" };
+
+      account_state.id = "u2";
+
+      return { data: { pq_prekeys_available: 2, needs_pq_replenishment: true } };
+    });
+
+    expect(await service_mod.generate_and_upload_prekeys()).toBe(false);
+    expect(post_mock).not.toHaveBeenCalled();
+  });
+
+  it("publishes no keys when the account changes after the secrets upload", async () => {
+    const service_mod = await fresh_prekey_service();
+
+    set_status({
+      data: { pq_prekeys_available: 2, needs_pq_replenishment: true },
+    });
+    post_mock.mockImplementation(async (url: string) => {
+      if (String(url) === SECRETS_URL) account_state.id = "u2";
+
+      return { data: { status: "ok" } };
+    });
+
+    expect(await service_mod.generate_and_upload_prekeys()).toBe(false);
+    expect(prekey_uploads()).toHaveLength(0);
+    expect(delete_mock).not.toHaveBeenCalled();
+    expect(
+      JSON.parse(store.get("aster_pq_pending_rollback:u1") ?? "[]"),
+    ).not.toHaveLength(0);
+    expect(store.has("aster_pq_pending_rollback:u2")).toBe(false);
+  });
+
   it("keeps checking until a reported low pool is refilled", async () => {
     vi.useFakeTimers();
 

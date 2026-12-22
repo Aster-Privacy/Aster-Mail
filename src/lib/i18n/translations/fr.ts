@@ -11951,6 +11951,8 @@ export const fr = {
     priority_low: "Basse",
     high_priority: "Priorité haute",
     low_priority: "Priorité basse",
+    edit_subject: "Modifier l'objet",
+    reset_subject: "Réinitialiser l'objet",
     field_not_editable: "Vous ne pouvez pas modifier ce champ",
     forwarded_count: "{{count}} transféré",
     forwarded_count_k: "{{count}}k transférés",

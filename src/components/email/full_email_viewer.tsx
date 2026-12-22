@@ -61,6 +61,7 @@ import {
 import { execute_unsubscribe } from "@/utils/unsubscribe_detector";
 import { show_unsubscribe_toast } from "@/utils/unsubscribe_toast";
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
+import { use_message_labels } from "@/components/email/hooks/use_message_labels";
 import { get_label_hints } from "@/stores/label_hints_store";
 import {
   persist_unsubscribe,
@@ -146,6 +147,16 @@ export function FullEmailViewer({
     use_refresh_listener: !local_email,
     grouped_email_ids,
   });
+  const {
+    labels,
+    tokens: label_tokens,
+    is_hint_visible,
+  } = use_message_labels({
+    email_id,
+    mail_item: viewer.mail_item,
+    grouped_email_ids,
+    label_hints,
+  });
   const phishing_target = reportable_message(
     viewer.thread_messages,
     email_id,
@@ -196,7 +207,7 @@ export function FullEmailViewer({
         });
       }
     }
-    for (const token of viewer.mail_item?.tag_tokens ?? []) {
+    for (const token of label_tokens) {
       const tag = get_tag_by_token(token);
 
       if (tag?.name && !seen.has(token)) {
@@ -212,12 +223,15 @@ export function FullEmailViewer({
     }
     const resolved =
       from_item.length === 0
-        ? label_hints?.length
-          ? label_hints
-          : get_label_hints(email_id)
+        ? (label_hints?.length
+            ? label_hints
+            : get_label_hints(email_id)
+          ).filter(is_hint_visible)
         : [
             ...from_item,
-            ...(label_hints ?? []).filter((hint) => !seen.has(hint.token)),
+            ...(label_hints ?? []).filter(
+              (hint) => !seen.has(hint.token) && is_hint_visible(hint),
+            ),
           ];
 
     if (viewer.email && is_system_email(viewer.email)) {
@@ -237,7 +251,8 @@ export function FullEmailViewer({
   }, [
     viewer.mail_item?.labels,
     viewer.mail_item?.folders,
-    viewer.mail_item?.tag_tokens,
+    label_tokens,
+    is_hint_visible,
     label_hints,
     get_tag_by_token,
     viewer.email,
@@ -452,6 +467,7 @@ export function FullEmailViewer({
         {email ? (
           <>
             <ViewerToolbarActions
+              labels={labels}
               spread_layout
               can_go_next={can_go_next}
               can_go_prev={can_go_prev}

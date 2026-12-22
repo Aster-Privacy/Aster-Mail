@@ -25,6 +25,7 @@ import type {} from "@/services/api/multi_drafts";
 import type {} from "@/lib/html_sanitizer";
 import type { DecryptedEmail } from "@/components/email/use_email_viewer";
 import type {} from "@/components/email/hooks/preload_cache";
+import type { MessageLabels } from "@/components/email/hooks/use_message_labels";
 
 import React from "react";
 import {
@@ -36,6 +37,7 @@ import {
   ArchiveBoxIcon,
   InboxIcon,
   ClockIcon,
+  TagIcon,
 } from "@heroicons/react/24/solid";
 import { CheckIcon } from "@heroicons/react/16/solid";
 import {
@@ -58,6 +60,7 @@ import {
   ReportPhishingIcon,
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
+import { use_label_picker } from "@/components/email/hooks/use_label_picker";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { PinIcon } from "@/components/common/icons";
@@ -138,6 +141,7 @@ export interface ViewerToolbarActionsProps {
   show_nav?: boolean;
   show_pin?: boolean;
   show_read_toggle?: boolean;
+  labels?: MessageLabels;
 }
 
 export function ViewerToolbarActions({
@@ -186,9 +190,12 @@ export function ViewerToolbarActions({
   on_navigate_next,
   current_index,
   total_count,
+  labels,
 }: ViewerToolbarActionsProps): React.ReactElement {
   const { t } = use_i18n();
   const { preferences, update_preference } = use_preferences();
+  const { button_ref, more_ref, open_picker, keep_focus_in_picker, picker } =
+    use_label_picker(labels);
   const is_advanced = preferences.viewer_toolbar_mode === "advanced";
   const show_category_move =
     preferences.inbox_categories_enabled !== false &&
@@ -519,6 +526,23 @@ export function ViewerToolbarActions({
         </Tooltip>
       )}
 
+      {labels && (
+        <Tooltip tip={t("common.labels")}>
+          <Button
+            ref={button_ref}
+            aria-label={t("common.labels")}
+            className={btn_base}
+            data-testid="viewer-labels-button"
+            size="icon"
+            style={muted_style}
+            variant="ghost"
+            onClick={open_picker}
+          >
+            <TagIcon className={icon_size} />
+          </Button>
+        </Tooltip>
+      )}
+
       {is_advanced && (
         <>
           {on_snooze && (
@@ -574,6 +598,7 @@ export function ViewerToolbarActions({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
+            ref={more_ref}
             className={`${button_size} hover:!text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]`}
             size="icon"
             style={muted_style}
@@ -583,7 +608,11 @@ export function ViewerToolbarActions({
             <EllipsisHorizontalIcon className={icon_size} />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align={dropdown_align} className="min-w-48">
+        <DropdownMenuContent
+          align={dropdown_align}
+          className="min-w-48"
+          onCloseAutoFocus={keep_focus_in_picker}
+        >
           <DropdownMenuItem onClick={on_read_toggle}>
             {is_read ? (
               <>
@@ -648,6 +677,12 @@ export function ViewerToolbarActions({
                 {move_menu_items}
               </DropdownMenuSubContent>
             </DropdownMenuSub>
+          )}
+          {labels && (
+            <DropdownMenuItem onSelect={open_picker}>
+              <TagIcon className="w-4 h-4 me-2" />
+              {t("common.labels")}
+            </DropdownMenuItem>
           )}
           {show_category_move && mail_item && (
             <CategoryMoveDropdownSub
@@ -715,6 +750,8 @@ export function ViewerToolbarActions({
       {spread_layout && collapse_expand_button}
 
       {nav_buttons}
+
+      {picker}
     </>
   );
 }

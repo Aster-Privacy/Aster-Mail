@@ -90,7 +90,10 @@ function icon_markup(Icon: Icon): string | undefined {
   return markup;
 }
 
-function render_sheet(is_spam: boolean): HTMLDivElement {
+function render_sheet(
+  is_spam: boolean,
+  on_labels?: () => void,
+): HTMLDivElement {
   const container = document.createElement("div");
   const noop = () => {};
 
@@ -113,6 +116,7 @@ function render_sheet(is_spam: boolean): HTMLDivElement {
         on_copy_id={noop}
         on_customize_toolbar={noop}
         on_forward={noop}
+        on_labels={on_labels}
         on_message_details={noop}
         on_not_spam={noop}
         on_print={noop}
@@ -163,5 +167,19 @@ describe("MobileActionMenuSheet spam icons", () => {
     const container = render_sheet(true);
 
     expect(row_icon(container, "mail.not_spam")).toBe(icon_markup(NotSpamIcon));
+  });
+
+  it("opens labels only for a message that can be labeled", () => {
+    const on_labels = vi.fn();
+    const container = render_sheet(false, on_labels);
+    const row = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent === "common.labels",
+    );
+
+    act(() => row!.click());
+    expect(on_labels).toHaveBeenCalledTimes(1);
+
+    act(() => root?.unmount());
+    expect(render_sheet(false).textContent).not.toContain("common.labels");
   });
 });

@@ -19,9 +19,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import {
-  encrypted_set,
   encrypted_get,
   encrypted_delete,
+  encrypted_update,
 } from "./encrypted_storage";
 import { has_vault_in_memory } from "./memory_key_store";
 import { load_storage_write_key_bytes } from "./storage_write_key";
@@ -31,7 +31,6 @@ import {
   delete_scoped_entries,
   scoped_delete,
   scoped_get,
-  scoped_set,
   scoped_update,
 } from "./storage_key_names";
 import {
@@ -108,10 +107,12 @@ async function add_conversation_to_index(
   const key = index_key_for(uid);
   const index = (await encrypted_get<string[]>(key)) || [];
 
-  if (!index.includes(conversation_id)) {
-    index.push(conversation_id);
-    await encrypted_set(key, index);
-  }
+  if (index.includes(conversation_id)) return;
+
+  await encrypted_update<string[]>(key, (current) => [
+    ...(current ?? []).filter((id) => id !== conversation_id),
+    conversation_id,
+  ]);
 }
 
 function deserialize_or_null(
@@ -215,21 +216,6 @@ function stamp_and_prune(
   return { kept, changed };
 }
 
-async function write_archive(
-  storage_key: CryptoKey,
-  uid: string | null,
-  name: string,
-  entries: ArchivedRatchetState[],
-): Promise<void> {
-  if (entries.length === 0) {
-    await scoped_delete(RATCHET_STATE_PREFIX, uid, name);
-
-    return;
-  }
-
-  await scoped_set(RATCHET_STATE_PREFIX, uid, name, entries, storage_key);
-}
-
 async function prune_archive(
   storage_key: CryptoKey,
   uid: string | null,
@@ -246,11 +232,26 @@ async function prune_archive(
 
   if (!archived || archived.length === 0) return [];
 
-  const { kept, changed } = stamp_and_prune(archived, Date.now());
+  const now = Date.now();
+  const pruned = stamp_and_prune(archived, now);
 
-  if (changed) {
-    await write_archive(storage_key, uid, name, kept);
-  }
+  if (!pruned.changed) return pruned.kept;
+
+  let kept = pruned.kept;
+
+  await scoped_update<ArchivedRatchetState[]>(
+    RATCHET_STATE_PREFIX,
+    uid,
+    name,
+    (current) => {
+      kept = stamp_and_prune(current ?? [], now).kept;
+
+      return kept;
+    },
+    storage_key,
+  );
+
+  if (kept.length === 0) await scoped_delete(RATCHET_STATE_PREFIX, uid, name);
 
   return kept;
 }
@@ -290,32 +291,38 @@ export async function archive_ratchet_state(
   const uid = await current_account_uid();
   const name = archive_name(state.conversation_id);
   const now = Date.now();
-  const stored =
-    (await scoped_get<ArchivedRatchetState[]>(
-      RATCHET_STATE_PREFIX,
-      uid,
-      name,
-      storage_key,
-      { include_unscoped: false },
-    )) || [];
-  const { kept: live } = stamp_and_prune(stored, now);
-  const previous = live.find((entry) => same_archived_session(entry, state));
 
-  if (previous && archived_epoch(previous) > archived_epoch(state)) return;
-
-  const kept = live.filter((entry) => !same_archived_session(entry, state));
-
-  kept.push({
-    state: state.state,
-    conversation_id: state.conversation_id,
-    archived_at: previous?.archived_at ?? now,
-  });
-
-  await write_archive(
-    storage_key,
+  await scoped_get<ArchivedRatchetState[]>(
+    RATCHET_STATE_PREFIX,
     uid,
     name,
-    kept.slice(Math.max(0, kept.length - MAX_ARCHIVED_RATCHET_STATES)),
+    storage_key,
+    { include_unscoped: false },
+  );
+  await scoped_update<ArchivedRatchetState[]>(
+    RATCHET_STATE_PREFIX,
+    uid,
+    name,
+    (current) => {
+      const { kept: live } = stamp_and_prune(current ?? [], now);
+      const previous = live.find((entry) =>
+        same_archived_session(entry, state),
+      );
+
+      if (previous && archived_epoch(previous) > archived_epoch(state)) {
+        return live;
+      }
+
+      return [
+        ...live.filter((entry) => !same_archived_session(entry, state)),
+        {
+          state: state.state,
+          conversation_id: state.conversation_id,
+          archived_at: previous?.archived_at ?? now,
+        },
+      ].slice(-MAX_ARCHIVED_RATCHET_STATES);
+    },
+    storage_key,
   );
 }
 
@@ -357,12 +364,13 @@ export async function delete_ratchet_state(
 
   const index_key = index_key_for(uid);
   const index = (await encrypted_get<string[]>(index_key)) || [];
-  const filtered = index.filter((id) => id !== conversation_id);
 
-  if (filtered.length === 0) {
+  if (index.every((id) => id === conversation_id)) {
     await encrypted_delete(index_key);
   } else {
-    await encrypted_set(index_key, filtered);
+    await encrypted_update<string[]>(index_key, (current) =>
+      (current ?? []).filter((id) => id !== conversation_id),
+    );
   }
 }
 
