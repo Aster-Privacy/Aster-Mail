@@ -217,7 +217,7 @@ describe("message encryption panels", () => {
           readFileSync(join(src_root, path), "utf8").match(
             /<EncryptionInfoDropdown\b[\s\S]*?\/>/g,
           ) ?? []
-        ).map((tag) => ({ path: path.replaceAll("\\", "/"), tag })),
+        ).map((tag) => ({ path: path.replace(/\\/g, "/"), tag })),
       )
       .filter(
         ({ tag }) =>
