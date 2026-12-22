@@ -24,6 +24,7 @@ import {
   show_action_toast,
   hide_action_toast,
   subscribe_action_toast,
+  action_toast_message,
   type ActionToastState,
 } from "./action_toast";
 
@@ -130,5 +131,96 @@ describe("merged undo for rapid actions", () => {
     });
 
     await expect(latest()?.on_undo?.()).rejects.toThrow("boom");
+  });
+});
+
+function translate(key: string, params?: Record<string, string | number>) {
+  return `${key}:${params?.count}`;
+}
+
+function conversation(prefix: string, count: number) {
+  return Array.from({ length: count }, (_, i) => `${prefix}${i}`);
+}
+
+describe("stacked toast counts", () => {
+  it("shows the total number of conversations Undo reverses", async () => {
+    const restored: string[] = [];
+
+    for (const [prefix, count] of [
+      ["a", 1],
+      ["b", 2],
+      ["c", 13],
+    ] as const) {
+      const ids = conversation(prefix, count);
+
+      show_action_toast({
+        message: `${count}`,
+        action_type: "spam",
+        email_ids: ids,
+        on_undo: async () => {
+          restored.push(...ids);
+        },
+      });
+    }
+
+    const toast = latest()!;
+
+    expect(action_toast_message(toast, translate)).toBe(
+      "common.n_conversations_marked_as_spam:16",
+    );
+
+    await toast.on_undo?.();
+
+    expect(restored).toHaveLength(16);
+  });
+
+  it("counts a grouped conversation once", () => {
+    for (const row of ["a", "b"]) {
+      show_action_toast({
+        message: "one",
+        action_type: "trash",
+        email_ids: [`${row}1`, `${row}2`, `${row}3`],
+        conversation_ids: [row],
+        on_undo: async () => {},
+      });
+    }
+
+    expect(action_toast_message(latest()!, translate)).toBe(
+      "common.n_conversations_moved_to_trash:2",
+    );
+  });
+
+  it("does not stack single messages", () => {
+    for (const id of ["a", "b"]) {
+      show_action_toast({
+        message: id,
+        action_type: "trash",
+        email_ids: [id],
+        conversation_ids: [],
+        on_undo: async () => {},
+      });
+    }
+
+    expect(latest()?.merged_count).toBeUndefined();
+    expect(latest()?.email_ids).toEqual(["b"]);
+  });
+
+  it("undoes newest first and still runs older undos after a failure", async () => {
+    const order: string[] = [];
+
+    for (const id of ["a", "b"]) {
+      show_action_toast({
+        message: id,
+        action_type: "archive",
+        email_ids: [id],
+        on_undo: async () => {
+          order.push(id);
+          if (id === "b") throw new Error("boom");
+        },
+      });
+    }
+
+    await expect(latest()?.on_undo?.()).rejects.toThrow("boom");
+    expect(order).toEqual(["b", "a"]);
   });
 });

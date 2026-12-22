@@ -385,6 +385,7 @@ export const ThreadMessagesList = forwardRef<
           message: t("common.failed_to_move_email"),
           action_type: "folder",
           email_ids: [msg.id],
+          conversation_ids: [],
         });
 
         return;
@@ -410,6 +411,7 @@ export const ThreadMessagesList = forwardRef<
           : t("common.moved_to_folder", { folder: folder_name }),
         action_type: "folder",
         email_ids: [msg.id],
+        conversation_ids: [],
         on_undo: async () => {
           const undo_result = was_applied
             ? await bulk_add_folder([msg.id], folder_token)
@@ -1290,10 +1292,10 @@ export const ThreadMessagesList = forwardRef<
       regular_messages.length > 1
         ? ["message"]
         : pending_earlier_count + 1 > visible_tail_count + 2
-        ? is_desc
-          ? ["group", "message", "message"]
-          : ["message", "group", "message"]
-        : Array.from({ length: pending_earlier_count }, () => "message");
+          ? is_desc
+            ? ["group", "message", "message"]
+            : ["message", "group", "message"]
+          : Array.from({ length: pending_earlier_count }, () => "message");
     const placeholders = kinds.map((kind, idx) => ({
       key: `pending_${idx}`,
       node: (

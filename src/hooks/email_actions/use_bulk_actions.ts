@@ -367,7 +367,7 @@ export function use_bulk_actions(
               for (const { meta, emails: group } of groups.values()) {
                 await apply_archive_batch_for_undo(
                   meta,
-                  group.map((e) => e.id),
+                  group.flatMap((e) => e.grouped_email_ids ?? [e.id]),
                 );
                 await bulk_update_with_metadata(group, meta);
               }
@@ -380,7 +380,7 @@ export function use_bulk_actions(
             on_undo = async () => {
               await apply_archive_batch_for_undo(
                 fixed_undo,
-                successful_emails.map((e) => e.id),
+                successful_emails.flatMap((e) => e.grouped_email_ids ?? [e.id]),
               );
               await bulk_update_with_metadata(successful_emails, fixed_undo);
               await action_config.success_toast?.on_after_undo?.(
@@ -637,6 +637,7 @@ export function use_bulk_actions(
             is_trashed: email.is_trashed,
             is_spam: email.is_spam,
           }),
+          on_after_undo: (undone) => sync_grouped_siblings(undone, false),
         },
       });
 
@@ -686,6 +687,7 @@ export function use_bulk_actions(
           message_key: "common.moved_to_inbox_toast",
           toast_action_type: "restore",
           undo_metadata: { is_archived: true },
+          on_after_undo: (undone) => sync_grouped_siblings(undone, true),
         },
       });
 

@@ -437,6 +437,7 @@ export function use_single_actions_flags(params: SingleActionsFlagsParams) {
               : t("common.message_archived"),
           action_type: "archive",
           email_ids: grouped_ids,
+          conversation_ids: [email.id],
           on_undo: async () => {
             note_flag_intents(grouped_ids, original_state);
             const undo_result = await api_batch_unarchive({
@@ -623,6 +624,7 @@ export function use_single_actions_flags(params: SingleActionsFlagsParams) {
               : t("common.message_moved_to_trash"),
           action_type: "trash",
           email_ids: grouped_ids,
+          conversation_ids: [email.id],
           on_undo: async () => {
             revert_stat_deltas(deltas);
             note_flag_intents(grouped_ids, { is_trashed: false });
