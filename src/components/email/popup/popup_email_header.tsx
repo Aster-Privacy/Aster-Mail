@@ -20,7 +20,6 @@
 //
 import {
   message_chip_tip,
-  system_folder_chip_tip,
   type MessageChipKind,
 } from "@/components/email/message_chip_tip";
 import type { DecryptedThreadMessage } from "@/types/thread";

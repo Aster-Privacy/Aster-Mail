@@ -397,7 +397,7 @@ const MERGED_COUNT_KEYS: Partial<
   not_spam: "common.conversations_marked_as_not_spam_bulk",
   restore: "common.conversations_restored_bulk",
   star: "common.conversations_starred_bulk",
-  unstar: "common.unstarred_bulk",
+  unstar: "common.conversations_unstarred_bulk",
   read: "common.conversations_marked_as_read_bulk",
   unread: "common.conversations_marked_as_unread_bulk",
 };
@@ -449,7 +449,8 @@ function merge_toasts(
     email_ids: [...new Set([...previous.email_ids, ...next.email_ids])],
     merged_count: (previous.merged_count ?? 1) + 1,
     on_undo: async () => {
-      let result: Awaited<ReturnType<typeof next_undo>>;
+      let result: Awaited<ReturnType<typeof next_undo>> | undefined =
+        undefined;
       let failure: { reason: unknown } | null = null;
 
       for (const undo of [next_undo, previous_undo]) {

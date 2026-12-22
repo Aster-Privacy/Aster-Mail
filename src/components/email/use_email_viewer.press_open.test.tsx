@@ -300,7 +300,7 @@ describe("opening a message whose press already started loading it", () => {
     h.thread_response = thread.promise;
     const task = preload_email_detail(
       OPENED,
-      { email: "me@astermail.org" },
+      "me@astermail.org",
       false,
       true,
     );
@@ -333,7 +333,7 @@ describe("opening a message whose press already started loading it", () => {
     );
     void preload_email_detail(
       OPENED,
-      { email: "me@astermail.org" },
+      "me@astermail.org",
       false,
       true,
     );

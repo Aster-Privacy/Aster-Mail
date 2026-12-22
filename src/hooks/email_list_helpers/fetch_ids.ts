@@ -196,6 +196,7 @@ export async function fetch_mail_by_ids_reconciled(
       envelope: null,
       metadata: known_metadata.get(items[index].id) ?? null,
       body_summary: undefined,
+      decrypt_pending: false,
     }),
   );
 

@@ -39,7 +39,7 @@ import {
 const ordinary = {
   downgraded: false,
   disputed: false,
-  continuity: "first" as const,
+  continuity: "new" as const,
   key_standing: undefined,
   sender_status: "verified" as const,
   settled: false,
@@ -54,7 +54,7 @@ function reopen(
     identity_key: "key",
     sent_at: undefined,
     refuted: false,
-    continuity: async () => "first",
+    continuity: async () => "new",
     ...overrides,
   });
 }
