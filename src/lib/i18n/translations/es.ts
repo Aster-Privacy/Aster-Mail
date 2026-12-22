@@ -13095,7 +13095,7 @@ export const es = {
     rotate_conflict:
       "La lista de miembros cambió mientras renovabas las claves. Aster actualizó la lista. Vuelve a intentar renovar las claves.",
     revoke_rotation_pending:
-      "Acceso eliminado, pero no se pudieron renovar las claves. Para terminar, toca Actualizar acceso. El miembro conserva el acceso hasta que lo hagas.",
+      "Acceso eliminado, pero no se pudieron renovar las claves. Para terminar, toca Renovar claves. El miembro conserva el acceso hasta que lo hagas.",
     created_grant_pending:
       "Buzón creado, pero Aster no pudo configurar tu acceso. Para usarlo, abre la fila del buzón y date acceso.",
     load_failed_retry:
@@ -13146,6 +13146,8 @@ export const es = {
     access_unverified_tag: "Sin verificar",
     unknown_member_access:
       "Alguien que no es miembro activo de tu plan familiar tiene acceso a este buzón, así que sus claves no se renovaron. Contacta con el soporte de Aster.",
+    renew_confirm_message:
+      "Tú y las personas que aparecen aquí reciben las nuevas claves de {{address}}. Para excluir a alguien, cancela y quítale antes el acceso.",
   },
   found_us: {
     banner_message: "¿Cómo conociste Aster Mail? Es una sola pregunta y es opcional.",

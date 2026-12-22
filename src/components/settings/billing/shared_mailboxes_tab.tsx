@@ -81,7 +81,9 @@ import {
   get_grant_signing_keys,
   get_own_grant_public_key,
   plan_rotation_grantees,
+  same_grantees,
   SHARED_MAILBOX_GRANT_VERSION,
+  type RotationGrantee,
 } from "@/services/crypto/shared_mailbox";
 import { decrypt_vault } from "@/services/crypto/key_manager_pgp";
 import {
@@ -97,7 +99,9 @@ import {
 } from "@/services/shared_mailbox_session";
 import {
   confirm_member_keys,
+  confirm_renewal_keys,
   fetch_confirmed_member_key,
+  fetch_saved_member_key,
 } from "@/services/shared_mailbox_member_keys";
 import { get_session_passphrase } from "@/contexts/auth/session_passphrase";
 import { ignore_error } from "@/lib/ignore_error";
@@ -114,6 +118,12 @@ const mailbox_cache = new Map<
 interface SharedMailboxesTabProps {
   group: FamilyGroupResponse;
   my_user_id: string;
+}
+
+interface MailboxRenewal {
+  mailbox: SharedMailboxInfo;
+  grantees: RotationGrantee[];
+  after_removal: boolean;
 }
 
 export function SharedMailboxesTab({
@@ -142,6 +152,8 @@ export function SharedMailboxesTab({
   const [busy_mailbox, set_busy_mailbox] = useState<string | null>(null);
   const [pending_delete, set_pending_delete] =
     useState<SharedMailboxInfo | null>(null);
+  const [pending_renewal, set_pending_renewal] =
+    useState<MailboxRenewal | null>(null);
   const availability_timer = useRef<number | null>(null);
   const availability_request_ref = useRef(0);
 
@@ -384,14 +396,25 @@ export function SharedMailboxesTab({
     load,
   ]);
 
+  const other_grantees = useCallback(
+    (grantees: RotationGrantee[]) =>
+      grantees.filter((grantee) => grantee.member_user_id !== my_user_id),
+    [my_user_id],
+  );
+
+  const show_removal_pending = useCallback(
+    () => show_toast(t("shared_mailboxes.revoke_rotation_pending"), "error"),
+    [t],
+  );
+
   const handle_rotate = useCallback(
-    async (mailbox_id: string, silent = false): Promise<boolean> => {
-      if (busy_mailbox) return false;
-      set_busy_mailbox(mailbox_id);
+    async ({ mailbox: shown, grantees, after_removal }: MailboxRenewal) => {
+      if (busy_mailbox) return;
+      set_busy_mailbox(shown.id);
       try {
         const signing_key = get_grant_signing_keys();
         const fresh = await load();
-        const mailbox = fresh.find((m) => m.id === mailbox_id);
+        const mailbox = fresh.find((m) => m.id === shown.id);
 
         if (!mailbox || !mailbox.my_grant) {
           throw new Error(t("shared_mailboxes.access_unavailable"));
@@ -405,17 +428,23 @@ export function SharedMailboxesTab({
           throw new Error(t("shared_mailboxes.access_unavailable"));
         }
 
-        const grantees = plan_rotation_grantees(mailbox.grants, group.members);
+        const listed = plan_rotation_grantees(mailbox.grants, group.members);
 
-        if (!grantees) {
-          throw new Error(t("shared_mailboxes.unknown_member_access"));
+        if (!listed || !same_grantees(listed, grantees)) {
+          show_toast(t("shared_mailboxes.rotate_conflict"), "error");
+
+          return;
         }
 
-        const other_emails = grantees
-          .filter((grantee) => grantee.member_user_id !== my_user_id)
-          .map((grantee) => grantee.email);
+        const other_emails = other_grantees(grantees).map(
+          (grantee) => grantee.email,
+        );
 
-        if (!(await confirm_member_keys(other_emails))) return false;
+        if (!(await confirm_renewal_keys(other_emails))) {
+          if (after_removal) show_removal_pending();
+
+          return;
+        }
 
         const vault = await decrypt_vault(
           mailbox.my_grant.encrypted_vault,
@@ -440,10 +469,7 @@ export function SharedMailboxesTab({
           const public_key =
             grantee.member_user_id === my_user_id
               ? await get_own_grant_public_key()
-              : await fetch_confirmed_member_key(
-                  grantee.username,
-                  grantee.email,
-                );
+              : await fetch_saved_member_key(grantee.username, grantee.email);
           const wrapped = await seal_grant(
             {
               v: SHARED_MAILBOX_GRANT_VERSION,
@@ -478,7 +504,9 @@ export function SharedMailboxesTab({
         );
 
         if (response.error) {
-          if (!silent) {
+          if (after_removal) {
+            show_removal_pending();
+          } else {
             show_toast(
               response.code === "CONFLICT"
                 ? t("shared_mailboxes.rotate_conflict")
@@ -487,7 +515,7 @@ export function SharedMailboxesTab({
             );
           }
 
-          return false;
+          return;
         }
 
         await clear_shared_mailbox_session(mailbox.mailbox_user_id);
@@ -497,25 +525,77 @@ export function SharedMailboxesTab({
             caught,
           ),
         );
-        if (!silent) show_toast(t("shared_mailboxes.rotated"), "success");
+        show_toast(
+          after_removal
+            ? t("shared_mailboxes.grant_revoked")
+            : t("shared_mailboxes.rotated"),
+          "success",
+        );
         await load();
-
-        return true;
       } catch (e) {
-        if (!silent) {
+        if (after_removal) {
+          show_removal_pending();
+        } else {
           show_toast(
             user_facing_error(e, t("settings.fam_org_action_failed")),
             "error",
           );
         }
-
-        return false;
       } finally {
         set_busy_mailbox(null);
       }
     },
-    [busy_mailbox, t, load, my_user_id, group.members],
+    [
+      busy_mailbox,
+      t,
+      load,
+      my_user_id,
+      group.members,
+      other_grantees,
+      show_removal_pending,
+    ],
   );
+
+  const request_renewal = useCallback(
+    async (mailbox: SharedMailboxInfo, removed_user_id?: string) => {
+      const grantees = plan_rotation_grantees(
+        mailbox.grants.filter(
+          (grant) => grant.member_user_id !== removed_user_id,
+        ),
+        group.members,
+      );
+
+      if (!grantees) {
+        show_toast(t("shared_mailboxes.unknown_member_access"), "error");
+
+        return;
+      }
+
+      const renewal = {
+        mailbox,
+        grantees,
+        after_removal: removed_user_id !== undefined,
+      };
+
+      if (other_grantees(grantees).length === 0) {
+        await handle_rotate(renewal);
+      } else {
+        set_pending_renewal(renewal);
+      }
+    },
+    [group.members, handle_rotate, other_grantees, t],
+  );
+
+  const handle_confirm_renewal = () => {
+    if (!pending_renewal) return;
+    set_pending_renewal(null);
+    void handle_rotate(pending_renewal);
+  };
+
+  const handle_cancel_renewal = () => {
+    if (pending_renewal?.after_removal) show_removal_pending();
+    set_pending_renewal(null);
+  };
 
   const handle_toggle_member = useCallback(
     async (
@@ -539,15 +619,8 @@ export function SharedMailboxesTab({
 
             return;
           }
-          set_busy_mailbox(null);
-          const fully_removed = await handle_rotate(mailbox.id, true);
-
-          show_toast(
-            fully_removed
-              ? t("shared_mailboxes.grant_revoked")
-              : t("shared_mailboxes.revoke_rotation_pending"),
-            fully_removed ? "success" : "error",
-          );
+          await load();
+          await request_renewal(mailbox, member_user_id);
 
           return;
         } else {
@@ -571,7 +644,7 @@ export function SharedMailboxesTab({
         set_busy_mailbox(null);
       }
     },
-    [busy_mailbox, grant_to_member, handle_rotate, t, load],
+    [busy_mailbox, grant_to_member, request_renewal, t, load],
   );
 
   const handle_delete = useCallback(async () => {
@@ -837,7 +910,7 @@ export function SharedMailboxesTab({
                             }
                             size="sm"
                             variant="tonal"
-                            onClick={() => handle_rotate(mailbox.id)}
+                            onClick={() => request_renewal(mailbox)}
                           >
                             {t("shared_mailboxes.rotate")}
                           </PillButton>
@@ -950,6 +1023,26 @@ export function SharedMailboxesTab({
         on_confirm={handle_delete}
         title={t("shared_mailboxes.delete_confirm_title")}
         variant="danger"
+      />
+
+      <ConfirmationModal
+        confirm_text={t("shared_mailboxes.rotate")}
+        extra_content={
+          <ul className="mt-3 space-y-1 max-sm:text-center text-[14px] leading-normal text-txt-primary [overflow-wrap:anywhere]">
+            {other_grantees(pending_renewal?.grantees ?? []).map((grantee) => (
+              <li key={grantee.member_user_id}>{grantee.email}</li>
+            ))}
+          </ul>
+        }
+        is_open={pending_renewal !== null}
+        message={t("shared_mailboxes.renew_confirm_message", {
+          address: pending_renewal
+            ? `${pending_renewal.mailbox.username}@${pending_renewal.mailbox.email_domain}`
+            : "",
+        })}
+        on_cancel={handle_cancel_renewal}
+        on_confirm={handle_confirm_renewal}
+        title={t("shared_mailboxes.rotate")}
       />
     </div>
   );

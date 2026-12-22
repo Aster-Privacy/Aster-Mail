@@ -13071,7 +13071,7 @@ export const nl = {
     rotate_conflict:
       "De ledenlijst is gewijzigd terwijl je de sleutels vernieuwde. Aster heeft de lijst bijgewerkt. Probeer de sleutels opnieuw te vernieuwen.",
     revoke_rotation_pending:
-      "Toegang verwijderd, maar de sleutels konden niet worden vernieuwd. Tik op Toegang bijwerken om dit af te ronden. Tot die tijd behoudt het lid toegang.",
+      "Toegang verwijderd, maar de sleutels konden niet worden vernieuwd. Tik op Sleutels vernieuwen om dit af te ronden. Tot die tijd behoudt het lid toegang.",
     created_grant_pending:
       "Mailbox aangemaakt, maar Aster kon je toegang niet instellen. Open de mailboxregel en geef jezelf toegang om de mailbox te gebruiken.",
     load_failed_retry:
@@ -13122,6 +13122,8 @@ export const nl = {
     access_unverified_tag: "Niet geverifieerd",
     unknown_member_access:
       "Iemand die geen actief lid van je gezinsabonnement is, heeft toegang tot deze mailbox, dus de sleutels zijn niet vernieuwd. Neem contact op met Aster-support.",
+    renew_confirm_message:
+      "Jij en de personen in deze lijst krijgen de nieuwe sleutels voor {{address}}. Als je iemand wilt uitsluiten, annuleer je en verwijder je eerst de toegang van die persoon.",
   },
   found_us: {
     banner_message: "Hoe heb je voor het eerst van Aster Mail gehoord? Het is één vraag en die is optioneel.",

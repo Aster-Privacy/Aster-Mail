@@ -13152,7 +13152,7 @@ export const it = {
     rotate_conflict:
       "L'elenco dei membri è cambiato durante il rinnovo delle chiavi. Aster ha aggiornato l'elenco. Prova di nuovo a rinnovare le chiavi.",
     revoke_rotation_pending:
-      "Accesso rimosso, ma non è stato possibile rinnovare le chiavi. Per completare, tocca Aggiorna accesso. Fino ad allora il membro conserva l'accesso.",
+      "Accesso rimosso, ma non è stato possibile rinnovare le chiavi. Per completare, tocca Rinnova chiavi. Fino ad allora il membro conserva l'accesso.",
     created_grant_pending:
       "Casella creata, ma Aster non è riuscito a configurare il tuo accesso. Per usarla, apri la riga della casella e concediti l'accesso.",
     load_failed_retry:
@@ -13203,6 +13203,8 @@ export const it = {
     access_unverified_tag: "Non verificata",
     unknown_member_access:
       "Una persona che non è un membro attivo del tuo piano famiglia ha accesso a questa casella, quindi le sue chiavi non sono state rinnovate. Contatta l'assistenza Aster.",
+    renew_confirm_message:
+      "Tu e le persone elencate qui ricevete le nuove chiavi di {{address}}. Per escludere qualcuno, annulla e rimuovi prima il suo accesso.",
   },
   found_us: {
     banner_message: "Come hai conosciuto Aster Mail? È una sola domanda ed è facoltativa.",

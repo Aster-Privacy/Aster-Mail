@@ -12944,7 +12944,7 @@ export const tr = {
     rotate_conflict:
       "Siz anahtarları yenilerken üye listesi değişti. Aster listeyi yeniledi. Anahtarları yenilemeyi tekrar deneyin.",
     revoke_rotation_pending:
-      "Erişim kaldırıldı ancak anahtarlar yenilenemedi. İşlemi tamamlamak için Erişimi güncelle'ye dokunun. Siz bunu yapana kadar üye erişimini korur.",
+      "Erişim kaldırıldı ancak anahtarlar yenilenemedi. İşlemi tamamlamak için Anahtarları yenile'ye dokunun. Siz bunu yapana kadar üye erişimini korur.",
     created_grant_pending:
       "Posta kutusu oluşturuldu ancak Aster erişiminizi ayarlayamadı. Kullanmak için posta kutusu satırını açın ve kendinize erişim verin.",
     load_failed_retry:
@@ -12995,6 +12995,8 @@ export const tr = {
     access_unverified_tag: "Doğrulanmadı",
     unknown_member_access:
       "Aile planınızın etkin üyesi olmayan biri bu posta kutusuna erişebiliyor, bu nedenle anahtarları yenilenmedi. Aster destek ekibiyle iletişime geçin.",
+    renew_confirm_message:
+      "{{address}} için yeni anahtarları siz ve burada listelenen kişiler alır. Birini hariç tutmak için iptal edin ve önce o kişinin erişimini kaldırın.",
   },
   found_us: {
     banner_message: "Aster Mail'i ilk nereden duydunuz? Tek bir soru ve yanıtlamak isteğe bağlı.",

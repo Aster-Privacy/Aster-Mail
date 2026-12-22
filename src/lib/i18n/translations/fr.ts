@@ -13231,7 +13231,7 @@ export const fr = {
     rotate_conflict:
       "La liste des membres a changé pendant le renouvellement des clés. Aster a actualisé la liste. Renouvelez à nouveau les clés.",
     revoke_rotation_pending:
-      "Accès retiré, mais les clés n'ont pas pu être renouvelées. Pour terminer, touchez Mettre à jour l'accès. Le membre garde l'accès jusque-là.",
+      "Accès retiré, mais les clés n'ont pas pu être renouvelées. Pour terminer, touchez Renouveler les clés. Le membre garde l'accès jusque-là.",
     created_grant_pending:
       "Boîte créée, mais Aster n'a pas pu configurer votre accès. Pour l'utiliser, ouvrez la ligne de la boîte et accordez-vous l'accès.",
     load_failed_retry:
@@ -13282,6 +13282,8 @@ export const fr = {
     access_unverified_tag: "Non vérifiée",
     unknown_member_access:
       "Une personne qui n'est pas membre actif de votre forfait familial a accès à cette boîte, ses clés n'ont donc pas été renouvelées. Contactez l'assistance Aster.",
+    renew_confirm_message:
+      "Vous et les personnes indiquées ici recevez les nouvelles clés de {{address}}. Pour exclure quelqu'un, annulez et retirez d'abord son accès.",
   },
   found_us: {
     banner_message: "Comment avez-vous découvert Aster Mail ? Une seule question, facultative.",

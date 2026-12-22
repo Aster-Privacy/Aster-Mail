@@ -130,9 +130,40 @@ vi.mock("@/components/ui/spinner", () => ({ ButtonSpinner: () => null }));
 vi.mock("@/components/ui/profile_avatar", () => ({
   ProfileAvatar: () => null,
 }));
-vi.mock("@/components/modals/confirmation_modal", () => ({
-  ConfirmationModal: () => null,
-}));
+vi.mock("@/components/modals/confirmation_modal", async () => {
+  const react = await import("react");
+
+  return {
+    ConfirmationModal: ({
+      is_open,
+      extra_content,
+      on_confirm,
+      on_cancel,
+    }: {
+      is_open: boolean;
+      extra_content?: ReactNode;
+      on_confirm: () => void;
+      on_cancel: () => void;
+    }) =>
+      is_open
+        ? react.createElement(
+            "div",
+            { "data-dialog": "true" },
+            extra_content,
+            react.createElement(
+              "button",
+              { type: "button", onClick: on_confirm },
+              "dialog.confirm",
+            ),
+            react.createElement(
+              "button",
+              { type: "button", onClick: on_cancel },
+              "dialog.cancel",
+            ),
+          )
+        : null,
+  };
+});
 vi.mock("@/components/ui/select", () => ({
   Select: () => null,
   SelectContent: () => null,
@@ -395,6 +426,39 @@ async function press_rotate() {
   await act(async () => button_with("shared_mailboxes.rotate").click());
 }
 
+async function answer_dialog(answer: "confirm" | "cancel") {
+  const button = await vi.waitFor(() => button_with(`dialog.${answer}`));
+
+  await act(async () => button.click());
+}
+
+function dialog_people() {
+  return Array.from(container!.querySelectorAll("[data-dialog] li")).map(
+    (item) => item.textContent,
+  );
+}
+
+function drop_grant_on_revoke() {
+  vi.mocked(revoke_shared_mailbox_grant).mockImplementationOnce(
+    async (_mailbox_id, member_user_id) => {
+      listed.mailboxes = listed.mailboxes.map((mailbox) => ({
+        ...mailbox,
+        grants: mailbox.grants.filter(
+          (grant) => grant.member_user_id !== member_user_id,
+        ),
+      }));
+
+      return { data: { success: true, rotation_required: true } };
+    },
+  );
+}
+
+function renewed_for() {
+  const { grants } = vi.mocked(rotate_shared_mailbox).mock.calls[0]![1];
+
+  return grants.map((grant) => grant.member_user_id);
+}
+
 async function settled() {
   await vi.waitFor(() => expect(show_toast).toHaveBeenCalled(), {
     timeout: 20000,
@@ -576,6 +640,7 @@ describe("rotating a mailbox", () => {
 
     await open_mailbox();
     await press_rotate();
+    await answer_dialog("confirm");
     await vi.waitFor(() => expect(prompt).toHaveBeenCalledTimes(1), {
       timeout: 20000,
     });
@@ -597,6 +662,7 @@ describe("rotating a mailbox", () => {
 
     await open_mailbox();
     await press_rotate();
+    await answer_dialog("confirm");
     await settled();
 
     expect(prompt).toHaveBeenCalledTimes(1);
@@ -620,8 +686,10 @@ describe("rotating a mailbox", () => {
     await know(ALICE);
     const prompt = watch_prompt(false);
 
+    drop_grant_on_revoke();
     await open_mailbox();
     await press_access(BOB);
+    await answer_dialog("confirm");
     await settled();
 
     expect(revoke_shared_mailbox_grant).toHaveBeenCalledTimes(1);
@@ -633,13 +701,128 @@ describe("rotating a mailbox", () => {
     );
   });
 
-  it("does not ask when every member is a first contact or confirmed", async () => {
+  it("asks about a first contact before sealing to them", async () => {
+    const prompt = watch_prompt(() => {
+      expect(rotate_shared_mailbox).not.toHaveBeenCalled();
+
+      return true;
+    });
+
+    await open_mailbox();
+    await press_rotate();
+    await answer_dialog("confirm");
+    await settled();
+
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(prompt.mock.calls[0]![0].map((change) => change.email)).toEqual([
+      ALICE,
+    ]);
+    expect(renewed_for()).toEqual([OWNER_ID, "a", "b"]);
+  });
+
+  it("does not ask about keys when every member is confirmed", async () => {
+    await check_owner_key_pin(ALICE, alice.public_key);
     const prompt = watch_prompt(false);
 
     await open_mailbox();
     await press_rotate();
+    await answer_dialog("confirm");
     await settled();
     expect(prompt).not.toHaveBeenCalled();
     expect(rotate_shared_mailbox).toHaveBeenCalledTimes(1);
+  });
+
+  it("lists everyone who gets the new keys and writes nothing on cancel", async () => {
+    const prompt = watch_prompt(true);
+
+    await open_mailbox();
+    await press_rotate();
+    await vi.waitFor(() => button_with("dialog.cancel"));
+    expect(dialog_people()).toEqual([ALICE, BOB]);
+    await answer_dialog("cancel");
+
+    expect(prompt).not.toHaveBeenCalled();
+    expect(rotate_shared_mailbox).not.toHaveBeenCalled();
+    expect(show_toast).not.toHaveBeenCalled();
+  });
+
+  it("writes nothing when the list differs from the one shown", async () => {
+    listed.mailboxes = [await listed_mailbox(["owner", "alice"])];
+    const prompt = watch_prompt(true);
+
+    await open_mailbox();
+    listed.mailboxes = [await listed_mailbox(["owner", "alice", "bob"])];
+    await press_rotate();
+    await vi.waitFor(() => button_with("dialog.confirm"));
+    expect(dialog_people()).toEqual([ALICE]);
+    await answer_dialog("confirm");
+    await settled();
+
+    expect(prompt).not.toHaveBeenCalled();
+    expect(rotate_shared_mailbox).not.toHaveBeenCalled();
+    expect(show_toast).toHaveBeenCalledWith(
+      "shared_mailboxes.rotate_conflict",
+      "error",
+    );
+  });
+
+  it("renews for the remaining members after a removal", async () => {
+    await check_owner_key_pin(ALICE, alice.public_key);
+    drop_grant_on_revoke();
+
+    await open_mailbox();
+    await press_access(BOB);
+    await vi.waitFor(() => button_with("dialog.confirm"));
+    expect(dialog_people()).toEqual([ALICE]);
+    await answer_dialog("confirm");
+    await settled();
+
+    expect(renewed_for()).toEqual([OWNER_ID, "a"]);
+    expect(show_toast).toHaveBeenCalledWith(
+      "shared_mailboxes.grant_revoked",
+      "success",
+    );
+  });
+
+  it("writes nothing when a removed member is still listed", async () => {
+    await check_owner_key_pin(ALICE, alice.public_key);
+
+    await open_mailbox();
+    await press_access(BOB);
+    await answer_dialog("confirm");
+    await settled();
+
+    expect(revoke_shared_mailbox_grant).toHaveBeenCalledTimes(1);
+    expect(rotate_shared_mailbox).not.toHaveBeenCalled();
+    expect(show_toast).toHaveBeenCalledWith(
+      "shared_mailboxes.rotate_conflict",
+      "error",
+    );
+  });
+
+  it("says the renewal is still owed when the list is canceled after a removal", async () => {
+    drop_grant_on_revoke();
+
+    await open_mailbox();
+    await press_access(BOB);
+    await answer_dialog("cancel");
+    await settled();
+
+    expect(rotate_shared_mailbox).not.toHaveBeenCalled();
+    expect(show_toast).toHaveBeenCalledWith(
+      "shared_mailboxes.revoke_rotation_pending",
+      "error",
+    );
+  });
+
+  it("renews without a list when only the owner is left", async () => {
+    listed.mailboxes = [await listed_mailbox(["owner", "bob"])];
+    drop_grant_on_revoke();
+
+    await open_mailbox();
+    await press_access(BOB);
+    await settled();
+
+    expect(renewed_for()).toEqual([OWNER_ID]);
   });
 });

@@ -12564,7 +12564,7 @@ export const ko = {
     rotate_conflict:
       "키를 갱신하는 동안 구성원 목록이 변경되었습니다. Aster가 목록을 새로 고쳤습니다. 키 갱신을 다시 시도하세요.",
     revoke_rotation_pending:
-      "접근 권한을 제거했지만 키를 갱신하지 못했습니다. 완료하려면 접근 권한 업데이트를 누르세요. 그때까지 구성원은 접근 권한을 유지합니다.",
+      "접근 권한을 제거했지만 키를 갱신하지 못했습니다. 완료하려면 키 갱신를 누르세요. 그때까지 구성원은 접근 권한을 유지합니다.",
     created_grant_pending:
       "메일함을 만들었지만 Aster가 접근 권한을 설정하지 못했습니다. 사용하려면 메일함 행을 열어 본인에게 접근 권한을 부여하세요.",
     load_failed_retry:
@@ -12614,6 +12614,8 @@ export const ko = {
     access_unverified_tag: "확인되지 않음",
     unknown_member_access:
       "패밀리 요금제의 활성 구성원이 아닌 사람이 이 메일함에 액세스할 수 있어 키가 갱신되지 않았습니다. Aster 지원팀에 문의하세요.",
+    renew_confirm_message:
+      "나와 여기에 표시된 사람들이 {{address}}의 새 키를 받습니다. 제외할 사람이 있으면 취소한 다음 먼저 그 사람의 접근 권한을 제거하세요.",
   },
   found_us: {
     banner_message: "Aster Mail을 처음 어떻게 알게 되셨나요? 질문은 하나이며 선택 사항입니다.",

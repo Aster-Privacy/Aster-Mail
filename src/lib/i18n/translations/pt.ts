@@ -13203,7 +13203,7 @@ export const pt = {
     rotate_conflict:
       "A lista de membros mudou enquanto renovava as chaves. O Aster atualizou a lista. Tente renovar as chaves novamente.",
     revoke_rotation_pending:
-      "Acesso removido, mas não foi possível renovar as chaves. Para concluir, toque em Atualizar acesso. O membro mantém o acesso até o fazer.",
+      "Acesso removido, mas não foi possível renovar as chaves. Para concluir, toque em Renovar chaves. O membro mantém o acesso até o fazer.",
     created_grant_pending:
       "Caixa criada, mas o Aster não conseguiu configurar o seu acesso. Para a utilizar, abra a linha da caixa e conceda acesso a si próprio.",
     load_failed_retry:
@@ -13254,6 +13254,8 @@ export const pt = {
     access_unverified_tag: "Não verificada",
     unknown_member_access:
       "Alguém que não é membro ativo do seu plano familiar tem acesso a esta caixa de correio, por isso as chaves não foram renovadas. Contacte o suporte da Aster.",
+    renew_confirm_message:
+      "Você e as pessoas indicadas aqui recebem as novas chaves de {{address}}. Para excluir alguém, cancele e remova primeiro o acesso dessa pessoa.",
   },
   found_us: {
     banner_message: "Como conheceu o Aster Mail? É só uma pergunta e é opcional.",

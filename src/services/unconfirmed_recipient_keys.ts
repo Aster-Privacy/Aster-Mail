@@ -65,12 +65,12 @@ async function without_own_addresses(
 
 async function addresses_in_state(
   addresses: string[],
-  wanted: OwnerKeyState,
+  ...wanted: OwnerKeyState[]
 ): Promise<string[]> {
   const found: string[] = [];
 
   for (const address of addresses) {
-    if ((await owner_key_state(address)) === wanted) found.push(address);
+    if (wanted.includes(await owner_key_state(address))) found.push(address);
   }
 
   return found;
@@ -79,6 +79,14 @@ async function addresses_in_state(
 export async function is_first_contact(address: string): Promise<boolean> {
   return (
     (await owner_key_state(address.trim().toLowerCase())) === "first_contact"
+  );
+}
+
+export function find_unsaved_contacts(addresses: string[]): Promise<string[]> {
+  return addresses_in_state(
+    unique_addresses(addresses),
+    "first_contact",
+    "unconfirmed",
   );
 }
 

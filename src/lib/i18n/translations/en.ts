@@ -12798,7 +12798,7 @@ export const en: Translations = {
     rotate_conflict:
       "The member list changed while you were renewing keys. Aster refreshed the list. Try renewing keys again.",
     revoke_rotation_pending:
-      "Access removed, but the keys couldn't be renewed. To finish, tap Update access. The member keeps access until you do.",
+      "Access removed, but the keys couldn't be renewed. To finish, tap Renew keys. The member keeps access until you do.",
     created_grant_pending:
       "Mailbox created, but Aster couldn't set up your access. To use it, open the mailbox row and give yourself access.",
     load_failed_retry: "Couldn't load shared mailboxes. Tap to try again.",
@@ -12847,6 +12847,8 @@ export const en: Translations = {
     access_unverified_tag: "Not verified",
     unknown_member_access:
       "Someone who isn't an active member of your family plan has access to this mailbox, so its keys weren't renewed. Contact Aster support.",
+    renew_confirm_message:
+      "You and the people listed here get the new keys for {{address}}. To leave someone out, cancel and remove their access first.",
   },
   found_us: {
     banner_message: "How did you first hear about Aster Mail? It's one optional question.",

@@ -11741,7 +11741,7 @@ export const zh_CN = {
     rotated: "邮箱密钥已更新",
     rotate_conflict: "更新密钥期间成员列表发生了变化。Aster 已刷新列表。请重新更新密钥。",
     revoke_rotation_pending:
-      "已移除访问权限，但密钥未能更新。要完成操作，请点按“更新访问权限”。在此之前，该成员仍保有访问权限。",
+      "已移除访问权限，但密钥未能更新。要完成操作，请点按“更新密钥”。在此之前，该成员仍保有访问权限。",
     created_grant_pending:
       "邮箱已创建，但 Aster 无法设置您的访问权限。要使用此邮箱，请打开该邮箱行并为自己授予访问权限。",
     load_failed_retry: "无法加载共享邮箱。点按重试。",
@@ -11789,6 +11789,8 @@ export const zh_CN = {
     access_unverified_tag: "未验证",
     unknown_member_access:
       "有不属于你家庭方案活跃成员的人可以访问此邮箱，因此未更新其密钥。请联系 Aster 支持。",
+    renew_confirm_message:
+      "你和此处列出的人员将获得 {{address}} 的新密钥。如需排除某人，请先取消，再移除其访问权限。",
   },
   found_us: {
     banner_message: "您最初是从哪里了解到 Aster Mail 的？只有一个问题，可以不答。",

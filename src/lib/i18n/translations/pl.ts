@@ -13328,7 +13328,7 @@ export const pl = {
     rotate_conflict:
       "Lista członków zmieniła się podczas odnawiania kluczy. Aster odświeżył listę. Spróbuj ponownie odnowić klucze.",
     revoke_rotation_pending:
-      "Dostęp usunięty, ale nie udało się odnowić kluczy. Aby dokończyć, dotknij Zaktualizuj dostęp. Do tego czasu członek zachowuje dostęp.",
+      "Dostęp usunięty, ale nie udało się odnowić kluczy. Aby dokończyć, dotknij Odnów klucze. Do tego czasu członek zachowuje dostęp.",
     created_grant_pending:
       "Skrzynka utworzona, ale Aster nie zdołał skonfigurować Twojego dostępu. Aby z niej korzystać, otwórz wiersz skrzynki i przyznaj sobie dostęp.",
     load_failed_retry:
@@ -13378,6 +13378,8 @@ export const pl = {
     access_unverified_tag: "Niezweryfikowana",
     unknown_member_access:
       "Osoba, która nie jest aktywnym członkiem Twojego planu rodzinnego, ma dostęp do tej skrzynki, więc jej klucze nie zostały odnowione. Skontaktuj się z pomocą techniczną Aster.",
+    renew_confirm_message:
+      "Ty i wymienione tu osoby otrzymacie nowe klucze do {{address}}. Aby kogoś pominąć, anuluj i najpierw usuń dostęp tej osoby.",
   },
   found_us: {
     banner_message: "Skąd po raz pierwszy dowiedziałeś się o Aster Mail? To jedno pytanie i nie musisz odpowiadać.",

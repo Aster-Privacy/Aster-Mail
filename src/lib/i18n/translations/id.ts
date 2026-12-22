@@ -7195,7 +7195,7 @@ export const id: Translations = {
     rotate_conflict:
       "Daftar anggota berubah saat Anda memperbarui kunci. Aster telah menyegarkan daftar. Coba perbarui kunci lagi.",
     revoke_rotation_pending:
-      "Akses dihapus, tetapi kunci tidak dapat diperbarui. Untuk menyelesaikannya, ketuk Perbarui akses. Anggota tersebut tetap memiliki akses sampai Anda melakukannya.",
+      "Akses dihapus, tetapi kunci tidak dapat diperbarui. Untuk menyelesaikannya, ketuk Perbarui kunci. Anggota tersebut tetap memiliki akses sampai Anda melakukannya.",
     created_grant_pending:
       "Kotak surat dibuat, tetapi Aster tidak dapat menyiapkan akses Anda. Untuk menggunakannya, buka baris kotak surat dan berikan akses kepada diri sendiri.",
     load_failed_retry:
@@ -7245,6 +7245,8 @@ export const id: Translations = {
     access_unverified_tag: "Belum diverifikasi",
     unknown_member_access:
       "Seseorang yang bukan anggota aktif paket keluarga Anda memiliki akses ke kotak surat ini, sehingga kuncinya tidak diperbarui. Hubungi dukungan Aster.",
+    renew_confirm_message:
+      "Anda dan orang-orang yang tercantum di sini mendapatkan kunci baru untuk {{address}}. Untuk mengecualikan seseorang, batalkan dan hapus aksesnya terlebih dahulu.",
   },
   found_us: {
     banner_message:
