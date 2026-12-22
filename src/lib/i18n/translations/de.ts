@@ -11251,6 +11251,8 @@ export const de = {
     priority_low: "Niedrig",
     high_priority: "Hohe Priorität",
     low_priority: "Niedrige Priorität",
+    edit_subject: "Betreff bearbeiten",
+    reset_subject: "Betreff zurücksetzen",
     field_not_editable: "Dieses Feld kann nicht bearbeitet werden",
     forwarded_count: "{{ count }} weitergeleitet",
     forwarded_count_k: "{{ count }}k weitergeleitet",

@@ -10918,6 +10918,8 @@ export const ar = {
     priority_low: "منخفضة",
     high_priority: "أولوية عالية",
     low_priority: "أولوية منخفضة",
+    edit_subject: "تعديل الموضوع",
+    reset_subject: "إعادة تعيين الموضوع",
     field_not_editable: "لا يمكنك تعديل هذا الحقل",
     reply_quote_header: "بتاريخ {{ date }}، كتب {{ name }}:",
     download_file_named: "تنزيل {{ filename }}",

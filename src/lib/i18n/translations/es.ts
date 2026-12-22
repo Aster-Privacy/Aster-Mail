@@ -11160,6 +11160,8 @@ export const es = {
     priority_low: "Baja",
     high_priority: "Prioridad alta",
     low_priority: "Prioridad baja",
+    edit_subject: "Editar asunto",
+    reset_subject: "Restablecer asunto",
     field_not_editable: "No puedes editar este campo",
     forwarded_count: "{{count}} reenviado",
     forwarded_count_k: "{{count}}k reenviados",

@@ -10828,6 +10828,8 @@ export const ja = {
     priority_low: "低",
     high_priority: "優先度: 高",
     low_priority: "優先度: 低",
+    edit_subject: "件名を編集",
+    reset_subject: "件名をリセット",
     field_not_editable: "このフィールドは編集できません",
     reply_quote_header: "{{ date }}、{{ name }} は次のように書きました：",
     download_file_named: "{{ filename }} をダウンロード",

@@ -9589,6 +9589,8 @@ export interface MailTranslations {
   priority_low: string;
   high_priority: string;
   low_priority: string;
+  edit_subject: string;
+  reset_subject: string;
   field_not_editable: string;
   reply_quote_header: string;
   to: string;

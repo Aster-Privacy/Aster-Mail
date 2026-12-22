@@ -10218,6 +10218,8 @@ export const hi = {
     priority_low: "निम्न",
     high_priority: "उच्च प्राथमिकता",
     low_priority: "निम्न प्राथमिकता",
+    edit_subject: "विषय संपादित करें",
+    reset_subject: "विषय रीसेट करें",
     field_not_editable: "आप इस फ़ील्ड को संपादित नहीं कर सकते",
     reply_quote_header: "{{ date }} को, {{ name }} ने लिखा:",
     to: "प्रति",

@@ -11097,6 +11097,8 @@ export const nl = {
     priority_low: "Laag",
     high_priority: "Hoge prioriteit",
     low_priority: "Lage prioriteit",
+    edit_subject: "Onderwerp bewerken",
+    reset_subject: "Onderwerp resetten",
     field_not_editable: "Je kunt dit veld niet bewerken",
     reply_quote_header: "Op {{ date }} schreef {{ name }}:",
     download_file_named: "{{ filename }} downloaden",
