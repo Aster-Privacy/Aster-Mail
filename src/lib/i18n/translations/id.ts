@@ -9622,6 +9622,8 @@ export const id: Translations = {
     priority_low: "Rendah",
     high_priority: "Prioritas tinggi",
     low_priority: "Prioritas rendah",
+    edit_subject: "Edit subjek",
+    reset_subject: "Atur ulang subjek",
     field_not_editable: "Kolom ini tidak dapat diedit",
     reply_quote_header: "Pada {{ date }}, {{ name }} menulis:",
     to: "Kepada",

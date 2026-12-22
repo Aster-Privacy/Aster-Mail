@@ -9947,6 +9947,8 @@ export const zh_CN = {
     priority_low: "低",
     high_priority: "高优先级",
     low_priority: "低优先级",
+    edit_subject: "编辑主题",
+    reset_subject: "重置主题",
     field_not_editable: "此字段无法编辑",
     reply_quote_header: "{{ name }} 于 {{ date }} 写道：",
     all_on_page_selected: "此页所有 {{ count }} 个对话已选中。",

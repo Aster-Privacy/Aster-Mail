@@ -10657,6 +10657,8 @@ export const ko = {
     priority_low: "낮음",
     high_priority: "높은 중요도",
     low_priority: "낮은 중요도",
+    edit_subject: "제목 편집",
+    reset_subject: "제목 초기화",
     field_not_editable: "이 필드는 편집할 수 없습니다",
     reply_quote_header: "{{date}}, {{name}} 작성:",
     download_file_named: "{{filename}} 다운로드",

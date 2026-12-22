@@ -39,7 +39,11 @@ import { build_reply_recipients } from "@/services/mail_actions";
 import { strip_aster_footers_html } from "@/lib/aster_footer_strip";
 import { as_quotable_html } from "@/lib/html_text";
 import { clean_quoted_history_html } from "@/lib/quoted_history_clean";
-import { build_reply_subject } from "@/lib/reply_subject";
+import {
+  build_reply_subject,
+  resolve_subject_override,
+  restore_subject_override,
+} from "@/lib/reply_subject";
 import { safe_sender_name } from "@/lib/sender_trust_store";
 import {
   reply_includes_quoted_by_default,
@@ -297,6 +301,20 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     useState(false);
   const from_mismatch_ack_ref = useRef(false);
   const pending_send_kind_ref = useRef<"send" | "scheduled" | null>(null);
+  const reply_prefix = resolve_reply_prefix(t("mail.reply_subject_prefix"));
+  const default_subject = build_reply_subject(original_subject, reply_prefix);
+  const [edited_subject, set_edited_subject] = useState<string | null>(null);
+  const [is_editing_subject, set_is_editing_subject] = useState(false);
+  const subject_override = resolve_subject_override(
+    edited_subject,
+    default_subject,
+  );
+  const reply_subject = subject_override ?? default_subject;
+  const subject_source_ref = useRef({ original_subject, reply_prefix });
+
+  subject_source_ref.current = { original_subject, reply_prefix };
+
+  const reset_subject = useCallback(() => set_edited_subject(null), []);
   const handle_send_ref = useRef<() => void>(() => {});
   const handle_scheduled_send_ref = useRef<() => void>(() => {});
 
@@ -311,6 +329,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
   const last_saved_from = useRef<string | undefined>(undefined);
   const last_saved_recipients = useRef<string>("");
   const last_saved_attachments = useRef<string>("");
+  const last_saved_subject = useRef<string | null>(null);
   const is_sending_ref = useRef(false);
   const has_sent_ref = useRef(false);
   const pending_save_ref = useRef<Promise<void> | null>(null);
@@ -857,6 +876,15 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       cc: matching_draft?.content.cc_recipients ?? [],
       bcc: matching_draft?.content.bcc_recipients ?? [],
     });
+    const saved_subject = restore_subject_override(
+      matching_draft?.content.subject,
+      subject_source_ref.current.original_subject,
+      subject_source_ref.current.reply_prefix,
+    );
+
+    set_edited_subject(saved_subject);
+    set_is_editing_subject(saved_subject !== null);
+    last_saved_subject.current = saved_subject;
     last_saved_attachments.current = attachments_key(
       matching_draft?.content.attachments?.map((a) => a.id) ?? [],
     );
@@ -1020,7 +1048,13 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     async (text: string) => {
       if (!original_email_id) return;
       if (is_sending_ref.current || has_sent_ref.current) return;
-      if (!has_user_content(text) && attachments.length === 0) return;
+      if (
+        !has_user_content(text) &&
+        attachments.length === 0 &&
+        subject_override === null &&
+        last_saved_subject.current === null
+      )
+        return;
 
       const draft_owner = draft_owner_ref.current;
 
@@ -1049,17 +1083,12 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
 
       set_draft_status("saving");
 
-      const subject = build_reply_subject(
-        original_subject,
-        resolve_reply_prefix(t("mail.reply_subject_prefix")),
-      );
-
       const content: DraftContent = {
         to_recipients:
           recipients.to.length > 0 ? recipients.to : [recipient_email],
         cc_recipients: recipients.cc,
         bcc_recipients: recipients.bcc,
-        subject,
+        subject: reply_subject,
         message: is_plain_text_mode
           ? escape_plain_text(text).replace(/\n/g, "<br>")
           : text,
@@ -1127,6 +1156,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             last_saved_from.current = selected_sender?.email;
             last_saved_recipients.current = recipients_signature;
             last_saved_attachments.current = attachments_signature;
+            last_saved_subject.current = subject_override;
             set_draft_status("saved");
             set_last_saved_time(new Date());
 
@@ -1185,6 +1215,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
         last_saved_from.current = selected_sender?.email;
         last_saved_recipients.current = recipients_signature;
         last_saved_attachments.current = attachments_signature;
+        last_saved_subject.current = subject_override;
         set_draft_status("saved");
         set_last_saved_time(new Date());
 
@@ -1213,7 +1244,8 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
       t,
       thread_token,
       original_email_id,
-      original_subject,
+      reply_subject,
+      subject_override,
       recipient_email,
       selected_sender?.email,
       recipients.to,
@@ -1247,8 +1279,12 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
             is_plain_text_mode !== last_saved_plain.current ||
             recipients_signature !== last_saved_recipients.current ||
             attachments_signature !== last_saved_attachments.current ||
+            subject_override !== last_saved_subject.current ||
             selected_sender?.email !== last_saved_from.current) &&
-          (has_user_content(current_text) || attachments_signature !== "") &&
+          (has_user_content(current_text) ||
+            attachments_signature !== "" ||
+            subject_override !== null ||
+            last_saved_subject.current !== null) &&
           original_email_id
         ) {
           save_draft_fn_ref.current(current_text);
@@ -1264,17 +1300,24 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     selected_sender?.email,
     is_plain_text_mode,
     recipients_signature,
+    subject_override,
   ]);
 
   useEffect(() => {
     if (!is_open || !original_email_id) return;
-    if (!has_user_content(reply_message) && attachments_signature === "")
+    if (
+      !has_user_content(reply_message) &&
+      attachments_signature === "" &&
+      subject_override === null &&
+      last_saved_subject.current === null
+    )
       return;
     if (
       reply_message === last_saved_text.current &&
       is_plain_text_mode === last_saved_plain.current &&
       recipients_signature === last_saved_recipients.current &&
       attachments_signature === last_saved_attachments.current &&
+      subject_override === last_saved_subject.current &&
       selected_sender?.email === last_saved_from.current
     )
       return;
@@ -1302,6 +1345,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     has_user_content,
     attachments_signature,
     is_plain_text_mode,
+    subject_override,
   ]);
 
   useEffect(() => {
@@ -1330,6 +1374,13 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     set_selected_sender: select_sender,
     ghost_mode,
     preferred_sender_id,
+    subject_value: edited_subject ?? default_subject,
+    set_edited_subject,
+    reset_subject,
+    is_editing_subject,
+    set_is_editing_subject,
+    subject_override,
+    reply_subject,
     recipients,
     dispatch_recipients,
     inputs,

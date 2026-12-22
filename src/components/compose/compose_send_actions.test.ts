@@ -616,6 +616,26 @@ describe("a sent reply appears in its thread right away", () => {
     });
   }
 
+  it("keeps an edited subject in the same thread", async () => {
+    await execute_internal_send(reply_ctx(), {
+      ...reply_data,
+      subject: "Different topic",
+      in_reply_to: "<original@example.com>",
+    });
+
+    expect(queue_email_to_server.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        subject: "Different topic",
+        thread_id: "thread-7",
+        in_reply_to: "<original@example.com>",
+      }),
+    );
+    expect(store_pending_send_payload).toHaveBeenCalledWith(
+      "queue_echo",
+      expect.objectContaining({ subject: "Different topic" }),
+    );
+  });
+
   it("adds the reply to the thread as soon as it is queued", async () => {
     await execute_internal_send(reply_ctx(), reply_data);
 
