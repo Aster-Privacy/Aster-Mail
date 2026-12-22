@@ -43,8 +43,6 @@ import {
 } from "@/hooks/use_undo_send";
 import { send_reply, type OriginalEmail } from "@/services/mail_actions";
 import { outgoing_priority, type MailPriority } from "@/services/mail_priority";
-import { build_reply_subject } from "@/lib/reply_subject";
-import { resolve_reply_prefix } from "@/lib/reply_defaults";
 import {
   MAX_RECIPIENTS_PER_FIELD,
   MAX_RECIPIENTS_PER_SEND,
@@ -123,6 +121,7 @@ import {
   prompt_attachment_upgrade,
 } from "@/services/attachment_rejection";
 import { send_via_external_account } from "@/services/api/external_accounts";
+import { block_if_sending_limited } from "@/services/sending_state";
 import {
   draft_save_refused,
   refuse_send_for_owner,
@@ -179,6 +178,13 @@ export function use_reply_modal(props: UseReplyModalProps) {
     set_selected_sender,
     ghost_mode,
     preferred_sender_id,
+    subject_value,
+    set_edited_subject,
+    reset_subject,
+    is_editing_subject,
+    set_is_editing_subject,
+    subject_override,
+    reply_subject,
     recipients,
     dispatch_recipients,
     inputs,
@@ -452,6 +458,8 @@ export function use_reply_modal(props: UseReplyModalProps) {
       return;
     }
 
+    if (block_if_sending_limited()) return;
+
     const opened_owner_refusal = refuse_send_for_owner(send_owner());
 
     if (opened_owner_refusal) {
@@ -545,7 +553,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
     const send_fingerprint = build_send_fingerprint(
       [...send_recipients.to, ...send_recipients.cc, ...send_recipients.bcc],
-      original_subject,
+      reply_subject,
       reply_message,
     );
 
@@ -615,10 +623,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     }
 
     if (selected_sender?.type === "external" && selected_sender.address_hash) {
-      const subject = build_reply_subject(
-        original_subject,
-        resolve_reply_prefix(t("mail.reply_subject_prefix")),
-      );
+      const subject = reply_subject;
       const { body: external_body, attachments: external_attachments } =
         prepare_external_account_send(
           message_with_signature,
@@ -687,10 +692,6 @@ export function use_reply_modal(props: UseReplyModalProps) {
         ? selected_sender.display_name
         : undefined;
 
-    const reply_subject = build_reply_subject(
-      original_subject,
-      resolve_reply_prefix(t("mail.reply_subject_prefix")),
-    );
     const reply_id = crypto.randomUUID();
     const reply_sender_name =
       selected_sender?.display_name ||
@@ -1016,6 +1017,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
       const result = await send_reply(
         {
           original,
+          ...(subject_override !== null ? { subject: subject_override } : {}),
           message: message_with_signature,
           reply_all,
           to_recipients: send_recipients.to,
@@ -1079,6 +1081,8 @@ export function use_reply_modal(props: UseReplyModalProps) {
     recipient_email,
     recipient_name,
     original_subject,
+    reply_subject,
+    subject_override,
     original_body,
     original_timestamp,
     original_cc,
@@ -1121,6 +1125,8 @@ export function use_reply_modal(props: UseReplyModalProps) {
     if (schedule_gate_pending_ref.current || is_sending_ref.current) return;
 
     if (!reply_message.trim() || !user || !vault || !scheduled_time) return;
+
+    if (block_if_sending_limited()) return;
 
     const scheduled_owner_refusal = refuse_send_for_owner(send_owner());
 
@@ -1282,10 +1288,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
       to_recipients: send_recipients.to,
       cc_recipients: send_recipients.cc,
       bcc_recipients: send_recipients.bcc,
-      subject: build_reply_subject(
-        original_subject,
-        resolve_reply_prefix(t("mail.reply_subject_prefix")),
-      ),
+      subject: reply_subject,
       body: message_with_signature,
       scheduled_at: scheduled_time.toISOString(),
       ...(original_rfc_message_id
@@ -1364,6 +1367,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     commit_pending_recipient_inputs,
     inputs,
     original_subject,
+    reply_subject,
 
     build_quoted_content,
     await_quote_images,
@@ -1816,6 +1820,13 @@ export function use_reply_modal(props: UseReplyModalProps) {
     selected_sender,
     set_selected_sender,
     ghost_mode,
+    subject_value,
+    set_edited_subject,
+    reset_subject,
+    is_editing_subject,
+    set_is_editing_subject,
+    subject_override,
+    reply_subject,
     recipients,
     dispatch_recipients,
     inputs,

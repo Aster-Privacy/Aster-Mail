@@ -27,6 +27,10 @@ import {
   is_internal_recipient,
 } from "../recipient_classification";
 
+import {
+  block_if_sending_limited,
+  sending_limited_response,
+} from "@/services/sending_state";
 import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import { account_data_write_key } from "@/services/crypto/account_data_writer";
 import {
@@ -781,6 +785,8 @@ export async function reschedule_email(
     };
   }
 
+  if (block_if_sending_limited()) return sending_limited_response();
+
   const response = await api_client.patch<{ id: string; status: string }>(
     `/mail/v1/scheduled/${email_id}`,
     { scheduled_at: new_scheduled_at },
@@ -935,6 +941,8 @@ export async function create_scheduled_email(
 export async function send_scheduled_now(
   email_id: string,
 ): Promise<ApiResponse<{ success: boolean }>> {
+  if (block_if_sending_limited()) return sending_limited_response();
+
   const response = await api_client.patch<{ id: string; status: string }>(
     `/mail/v1/scheduled/${email_id}`,
     { send_now: true },

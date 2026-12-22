@@ -2228,7 +2228,9 @@ export const ja = {
     post_quantum_downgrade_title:
       "想定される耐量子鍵がない状態で送信しますか。",
     post_quantum_downgrade_message:
-      "{{recipients}} は耐量子鍵を公開していますが、このメッセージ用に取得した鍵バンドルには耐量子鍵が含まれていません。サーバーの問題のほか、鍵の取得が改ざんされた可能性もあります。耐量子保護を維持するには、キャンセルして後でもう一度お試しください。",
+      "{{recipients}} は耐量子鍵を公開していますが、このメッセージ用に Aster が確認できる耐量子鍵は見つかりませんでした。サーバーの問題のほか、鍵の取得が改ざんされた可能性もあります。耐量子保護を維持するには、キャンセルして後でもう一度お試しください。",
+    post_quantum_unverified_message:
+      "Aster が {{recipients}} の耐量子鍵を確認できなかったため、このメールは標準のエンドツーエンド暗号化しか使えません。しばらくしてからもう一度お試しいただくか、相手に Aster を開いて鍵を再公開してもらってください。",
     post_quantum_unavailable_message:
       "{{recipients}} はまだ耐量子鍵を公開していないため、このメールは標準のエンドツーエンド暗号化しか使えません。相手に Aster を開くかアプリを更新してもらうと、耐量子保護が戻ります。",
     too_many_attachments:
@@ -9946,6 +9948,9 @@ export const ja = {
     sidebar_show_all_folders_description: "サイドバーに最初の5件だけでなく、すべてのフォルダを表示します。",
     sidebar_spam_unread_count: "スパムに未読数を表示",
     sidebar_spam_unread_count_description: "スパム内の未読メッセージ数を表示し、そこに入った本物のメールを見逃さないようにします。",
+    sidebar_label_unread_count: "ラベルに未読数を表示",
+    sidebar_label_unread_count_description:
+      "各ラベルにある未読の会話の数を表示します。",
     sidebar_move_section_up: "{{name}}を上に移動",
     sidebar_move_section_down: "{{name}}を下に移動",
     screener_tab: "スクリーナー",
@@ -10155,6 +10160,8 @@ export const ja = {
     attachments: "添付ファイル",
     translation_offer: "このメッセージは{{language}}です。",
     translation_translate: "翻訳",
+    translation_translate_to: "{{language}}に翻訳",
+    translation_message_language: "メッセージの言語",
     translation_offer_download:
       "このメッセージは{{language}}です。翻訳すると言語パックをダウンロードします。",
     translation_translate_download: "翻訳（{{size}} をダウンロード）",
@@ -10823,6 +10830,8 @@ export const ja = {
     priority_low: "低",
     high_priority: "優先度: 高",
     low_priority: "優先度: 低",
+    edit_subject: "件名を編集",
+    reset_subject: "件名をリセット",
     field_not_editable: "このフィールドは編集できません",
     reply_quote_header: "{{ date }}、{{ name }} は次のように書きました：",
     download_file_named: "{{ filename }} をダウンロード",
@@ -11919,6 +11928,12 @@ export const ja = {
     rename_saved: "名前を更新しました",
   },
   errors: {
+    sending_limited: "送信が制限されています",
+    sending_limited_body: "通常とは異なるアクティビティを確認しているため、このアカウントからの送信を制限しています。すべてのメールの閲覧、検索、書き出しは引き続きご利用いただけます。",
+    sending_limited_body_verify: "通常とは異なるアクティビティを確認しているため、このアカウントからの送信を制限しています。すべてのメールの閲覧、検索、書き出しは引き続きご利用いただけます。有料プランにアップグレードすると、アカウントが確認され、送信が再び有効になります。",
+    sending_limited_verify_action: "アップグレードして確認",
+    alias_removed_for_safety: "安全のため削除済み",
+    alias_removed_for_safety_body: "このエイリアスは、ほかの人になりすますために使われる可能性があると判断されたため、削除されました。",
     alias_sending_disabled: "このエイリアスからの送信はオフになっています。このエイリアスから送信するには、先に送信をオンにしてください。",
     auth_salt_collision:
       "サーバーが安全でない値を送信したため、サインインを中止しました。何もロック解除されていません。再試行する前にサポートに問い合わせてください。",
@@ -12262,6 +12277,10 @@ export const ja = {
       "このファイルの {{count}} 件のメールは、いずれも送信者または本文がなかったためすべてスキップされ、何もインポートされませんでした。元のエクスポートを確認して、もう一度お試しください。",
     post_quantum_unavailable:
       "Aster アカウント間のメールは耐量子暗号で保護されますが、{{recipients}} はまだ耐量子鍵を公開していません。相手に Aster を開くかアプリを更新してもらってから、もう一度お試しください。下書きは保存されています。",
+    post_quantum_unverified:
+      "Aster アカウント間のメールは耐量子暗号で保護されますが、Aster は {{recipients}} の耐量子鍵を確認できませんでした。しばらくしてからもう一度お試しいただくか、相手に Aster を開いてもらってください。下書きは保存されています。",
+    post_quantum_downgraded:
+      "{{recipients}} は耐量子鍵を公開していますが、このメッセージ用に Aster が確認できる耐量子鍵は見つかりませんでした。サーバーの問題のほか、鍵の取得が改ざんされた可能性もあります。後でもう一度お試しください。下書きは保存されています。",
     load_failed: "読み込めませんでした。もう一度お試しください。",
     data_integrity_failed:
       "このデータは整合性チェックに失敗したため、読み込まれませんでした。",
@@ -13753,6 +13772,8 @@ export const ja = {
     sidebar_mail_items: "メール項目, サイドバー, メールボックス, フォルダ, フォルダを表示, フォルダを非表示",
     sidebar_show_all_folders: "フォルダ, すべてのフォルダを表示, その他のフォルダ, フォルダを展開, サイドバー",
     sidebar_spam_unread_count: "スパム, 迷惑メール, 未読, 件数, カウンター, サイドバー",
+    sidebar_label_unread_count:
+      "ラベル, タグ, 未読, 件数, カウンター, サイドバー",
     quick_preview_text: "プレビューテキスト, プレビュー, 本文の抜粋, メッセージのプレビュー, プレビュー行数",
     signature: "署名, 結びの言葉, フッター",
     haptic_feedback_title: "触覚フィードバック, 振動, バイブレーション, ハプティクス",

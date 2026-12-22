@@ -32,6 +32,7 @@ import {
 } from "./mail_events";
 import { invalidate_mail_stats } from "./use_mail_stats";
 
+import { is_scheduled_sending_limited } from "@/components/scheduled/scheduled_failure";
 import { build_plain_preview } from "@/utils/preview_text";
 import {
   list_scheduled_emails,
@@ -145,11 +146,14 @@ function transform_scheduled(
     sender_email: scheduled.content.to_recipients[0] || "",
     subject: scheduled.content.subject || "",
     preview: build_plain_preview(scheduled.content.body),
-    timestamp: format_scheduled_timestamp(
-      new Date(scheduled.scheduled_at),
-      format_options,
-      labels,
-    ),
+    timestamp: is_scheduled_sending_limited(scheduled)
+      ? t("errors.sending_limited")
+      : format_scheduled_timestamp(
+          new Date(scheduled.scheduled_at),
+          format_options,
+          labels,
+        ),
+    sending_limited: is_scheduled_sending_limited(scheduled),
     is_pinned: false,
     is_starred: false,
     is_selected: false,

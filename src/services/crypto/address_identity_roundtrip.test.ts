@@ -204,7 +204,7 @@ import {
 } from "@/services/crypto/sender_identity_authentication";
 import {
   check_and_pin_identity,
-  get_identity_change,
+  read_recipient_pins,
   lookup_identity_pin_record,
   lookup_owner_key_pin,
   owner_key_fingerprint,
@@ -887,8 +887,8 @@ describe("per-address key directory entries", () => {
     const record = await as_party(sender_store, () =>
       lookup_identity_pin_record(HELP_EMAIL),
     );
-    const change = await as_party(sender_store, () =>
-      get_identity_change(HELP_EMAIL),
+    const { change } = await as_party(sender_store, () =>
+      read_recipient_pins(HELP_EMAIL),
     );
 
     expect(record).toMatchObject({

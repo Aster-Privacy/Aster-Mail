@@ -361,6 +361,36 @@ describe("one-time prekey secret store", () => {
     expect(h.store.size).toBe(0);
   });
 
+  it("stops deleting from the server once the account changes", async () => {
+    h.api_delete.mockImplementation(async () => {
+      h.account_id = "user-2";
+
+      return { error: "offline" };
+    });
+
+    expect(await delete_ec_one_time_secret(KEY_ID)).toBe(false);
+    expect(h.api_delete).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not keep a fetched secret once the account changes", async () => {
+    const d = await fresh_scalar();
+    const row = await legacy_row(d, KEY_ID);
+
+    h.api_get.mockImplementationOnce(async () => {
+      h.account_id = "user-2";
+
+      return { data: row };
+    });
+
+    expect(await load_ec_one_time_secret(KEY_ID)).toBeNull();
+    expect(h.store.size).toBe(0);
+
+    h.account_id = "user-1";
+    h.api_get.mockResolvedValue({ data: row });
+
+    expect((await load_ec_one_time_secret(KEY_ID))?.d).toBe(d);
+  });
+
   it("deletes only the local copy on request", async () => {
     await save_ec_one_time_secret(KEY_ID, await fresh_scalar());
     await delete_local_ec_one_time_secret(KEY_ID);

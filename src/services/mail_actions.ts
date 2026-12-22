@@ -51,6 +51,10 @@ import { get_aster_footer } from "@/components/compose/compose_shared_core";
 import { sanitize_outgoing_html } from "@/lib/html_sanitizer";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { refuse_send_for_owner } from "@/services/compose_owner";
+import {
+  block_if_sending_limited,
+  sending_limited_message,
+} from "@/services/sending_state";
 import { resolve_reply_prefix } from "@/lib/reply_defaults";
 import { ignore_error } from "@/lib/ignore_error";
 import { safe_sender_name } from "@/lib/sender_trust_store";
@@ -58,6 +62,7 @@ import { hold_lane_arms } from "@/services/crypto/ratchet_verification_status";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
 import {
   build_reply_subject as build_reply_subject_value,
+  clamp_subject,
   strip_reply_prefix,
 } from "@/lib/reply_subject";
 
@@ -75,6 +80,7 @@ export interface OriginalEmail {
 
 export interface ReplyParams {
   original: OriginalEmail;
+  subject?: string;
   message: string;
   reply_all?: boolean;
   to_recipients?: string[];
@@ -379,6 +385,14 @@ async function dispatch_reply(
 
   if (refused_at_start) return refused_at_start;
 
+  if (block_if_sending_limited()) {
+    const error = sending_limited_message();
+
+    callbacks.on_error?.(error);
+
+    return { success: false, error };
+  }
+
   const { resolve_current_user } = await import("./current_identity");
   const current_user = await resolve_current_user();
 
@@ -406,9 +420,12 @@ async function dispatch_reply(
 
   const cc = cc_recipients.length > 0 ? cc_recipients : undefined;
   const bcc = params.bcc_recipients?.length ? params.bcc_recipients : undefined;
-  const subject = build_reply_subject(params.original.subject);
+  const edited_subject =
+    params.subject === undefined ? undefined : clamp_subject(params.subject);
+  const subject =
+    edited_subject ?? build_reply_subject(params.original.subject);
   const base_subject = strip_reply_prefix(
-    params.original.subject,
+    edited_subject ?? params.original.subject,
     get_active_translations().mail.reply_subject_prefix,
   );
   const delay_seconds = Math.max(0, undo_send_delay_ms) / 1000;
@@ -614,6 +631,14 @@ async function dispatch_forward(
   );
 
   if (refused_at_start) return refused_at_start;
+
+  if (block_if_sending_limited()) {
+    const error = sending_limited_message();
+
+    callbacks.on_error?.(error);
+
+    return { success: false, error };
+  }
 
   if (params.recipients.length === 0) {
     const error = get_active_translations().errors.no_recipients;

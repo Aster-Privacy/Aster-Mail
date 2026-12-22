@@ -22,12 +22,18 @@ import type { ApiResponse } from "./client";
 
 import { get_active_translations } from "@/lib/i18n/translations";
 import { SEND_VERIFICATION_REQUIRED_CODE } from "@/services/send_refusal";
+import {
+  block_if_sending_limited,
+  sending_limited_response,
+} from "@/services/sending_state";
 
 export { SEND_VERIFICATION_REQUIRED_CODE };
 
 export async function with_send_verification<T>(
   post: (captcha_token?: string) => Promise<ApiResponse<T>>,
 ): Promise<ApiResponse<T>> {
+  if (block_if_sending_limited()) return sending_limited_response();
+
   const response = await post();
 
   if (response.server_code !== SEND_VERIFICATION_REQUIRED_CODE) {

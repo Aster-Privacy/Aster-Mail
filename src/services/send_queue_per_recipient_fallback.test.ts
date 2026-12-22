@@ -23,9 +23,16 @@ import { encrypt_for_recipients } from "./send_queue_body_encryption";
 import { issue_post_quantum_grant } from "./crypto/post_quantum_grant";
 import { PostQuantumUnavailableError } from "./send_queue_types";
 
+import { en } from "@/lib/i18n/translations/en";
+
 const h = vi.hoisted(() => ({
   pgp_calls: [] as string[][],
   ratchet_for: [] as string[],
+  status: "unsupported",
+  status_by: {} as Record<string, string>,
+  classical: [] as string[],
+  untrusted: [] as string[],
+  status_calls: [] as unknown[][],
 }));
 
 const READY = "ready@astermail.org";
@@ -105,14 +112,24 @@ vi.mock("./crypto/ratchet_manager", async () => {
       _sender: string,
       recipient: string,
     ) => {
+      if (h.untrusted.includes(recipient)) {
+        throw new types.RecipientKeyUntrustedError(recipient);
+      }
       if (recipient === LEGACY) return null;
       h.ratchet_for.push(recipient);
 
       return { recipient };
     },
     is_post_quantum_recipient_data: () => true,
-    is_authenticated_post_quantum_recipient_data: () => true,
-    recipient_post_quantum_status: async () => "supported",
+    is_authenticated_post_quantum_recipient_data: (data: {
+      recipient: string;
+    }) => !h.classical.includes(data.recipient),
+    recipient_post_quantum_status: async (...args: unknown[]) => {
+      h.status_calls.push(args);
+      if (h.status === "throw") throw new Error("offline");
+
+      return h.status_by[args[1] as string] ?? h.status;
+    },
   };
 });
 
@@ -138,6 +155,11 @@ describe("a group send where one recipient has no ratchet keys", () => {
   beforeEach(() => {
     h.pgp_calls = [];
     h.ratchet_for = [];
+    h.status = "unsupported";
+    h.status_by = {};
+    h.classical = [];
+    h.untrusted = [];
+    h.status_calls = [];
   });
 
   it("keeps ratchet recipients in the envelope and seals only the other one with PGP", async () => {
@@ -166,6 +188,107 @@ describe("a group send where one recipient has no ratchet keys", () => {
 
     expect(error).toBeInstanceOf(PostQuantumUnavailableError);
     expect((error as PostQuantumUnavailableError).recipients).toEqual([LEGACY]);
+    expect(h.pgp_calls).toEqual([]);
+  });
+
+  it.each([
+    ["unsupported", "post_quantum_unavailable", [], []],
+    ["unverified", "post_quantum_unverified", [], [LEGACY]],
+    ["untrusted", "post_quantum_unverified", [], [LEGACY]],
+    ["throw", "post_quantum_unverified", [], [LEGACY]],
+    ["downgraded", "post_quantum_downgraded", [LEGACY], []],
+  ] as const)(
+    "gives the reason for a refused send when the key check says %s",
+    async (status, text, downgraded, unverified) => {
+      h.status = status;
+
+      const error = (await encrypt_for_recipients(
+        "body",
+        [READY, LEGACY],
+        "me@astermail.org",
+      ).catch((err: unknown) => err)) as PostQuantumUnavailableError;
+
+      expect(error).toBeInstanceOf(PostQuantumUnavailableError);
+      expect(error.recipients).toEqual([LEGACY]);
+      expect(h.pgp_calls).toEqual([]);
+      expect(error.downgraded).toEqual(downgraded);
+      expect(error.unverified).toEqual(unverified);
+      expect(error.message).toBe(
+        en.errors[text].replace("{{recipients}}", LEGACY),
+      );
+      expect(h.status_calls).toEqual([
+        ["me@astermail.org", LEGACY, "legacy", undefined, false],
+      ]);
+    },
+  );
+
+  it("refuses an unverified recipient whose session is not post-quantum", async () => {
+    h.classical = [READY];
+    h.status = "unverified";
+
+    const error = (await encrypt_for_recipients(
+      "body",
+      [READY],
+      "me@astermail.org",
+    ).catch((err: unknown) => err)) as PostQuantumUnavailableError;
+
+    expect(error).toBeInstanceOf(PostQuantumUnavailableError);
+    expect(error.recipients).toEqual([READY]);
+    expect(error.unverified).toEqual([READY]);
+    expect(h.pgp_calls).toEqual([]);
+  });
+
+  it.each([
+    [
+      { "old@astermail.org": "downgraded", "odd@astermail.org": "unverified" },
+      "post_quantum_downgraded",
+      "old@astermail.org",
+    ],
+    [
+      { "old@astermail.org": "unverified", "odd@astermail.org": "unverified" },
+      "post_quantum_unverified",
+      "old@astermail.org, odd@astermail.org",
+    ],
+  ] as const)(
+    "names only the recipients its reason applies to in case %#",
+    async (status_by, text, named) => {
+      const group = [
+        "new@astermail.org",
+        "old@astermail.org",
+        "odd@astermail.org",
+      ];
+
+      h.classical = group;
+      h.status_by = status_by;
+
+      const error = (await encrypt_for_recipients(
+        "body",
+        group,
+        "me@astermail.org",
+      ).catch((err: unknown) => err)) as PostQuantumUnavailableError;
+
+      expect(error.recipients).toEqual(group);
+      expect(error.message).toBe(
+        en.errors[text].replace("{{recipients}}", named),
+      );
+      expect(error.message).not.toContain("new@astermail.org");
+    },
+  );
+
+  it("blocks an untrusted recipient even when the group has consent", async () => {
+    h.untrusted = [READY];
+
+    const error = await encrypt_for_recipients(
+      "body",
+      [LEGACY, READY],
+      "me@astermail.org",
+      issue_post_quantum_grant([LEGACY, READY], {}),
+    ).catch((err: unknown) => err);
+
+    expect(error).toMatchObject({
+      type: "encryption_failed",
+      message: en.errors.recipient_key_untrusted,
+    });
     expect(h.pgp_calls).toEqual([]);
   });
 });

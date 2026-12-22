@@ -57,6 +57,9 @@ function escape_regex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+const REPLY_PREFIXES =
+  "(?:re|aw|antw|sv|odp|rép\\.?|رد|回复|回覆|答复)\\s*[:：]";
+
 export function strip_reply_prefix(
   subject: string | null | undefined,
   reply_prefix: string,
@@ -66,8 +69,10 @@ export function strip_reply_prefix(
 
   if (!localized) return trimmed;
 
-  const localized_pattern = `${escape_regex(localized)}|`;
-  const strip_re = new RegExp(`^(?:(?:${localized_pattern}re:)\\s*)+`, "i");
+  const strip_re = new RegExp(
+    `^(?:(?:${escape_regex(localized)}|${REPLY_PREFIXES})\\s*)+`,
+    "i",
+  );
 
   return trimmed.replace(strip_re, "").trim();
 }
@@ -85,4 +90,33 @@ export function build_reply_subject(
   if (!localized) return clamp_subject(base);
 
   return clamp_subject(`${localized} ${base}`);
+}
+
+export function resolve_subject_override(
+  edited_subject: string | null | undefined,
+  default_subject: string,
+): string | null {
+  if (edited_subject === null || edited_subject === undefined) return null;
+
+  const subject = clamp_subject(edited_subject).trim();
+
+  return subject === default_subject ? null : subject;
+}
+
+export function restore_subject_override(
+  saved_subject: string | null | undefined,
+  original_subject: string,
+  reply_prefix: string,
+): string | null {
+  const default_subject = build_reply_subject(original_subject, reply_prefix);
+  const override = resolve_subject_override(saved_subject, default_subject);
+
+  if (!override) return override;
+
+  const has_prefix = strip_reply_prefix(override, reply_prefix) !== override;
+
+  return has_prefix &&
+    build_reply_subject(override, reply_prefix) === default_subject
+    ? null
+    : override;
 }

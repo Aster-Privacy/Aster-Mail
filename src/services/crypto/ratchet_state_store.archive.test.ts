@@ -71,7 +71,9 @@ import {
   ARCHIVED_RATCHET_STATE_MAX_AGE_MS,
   archive_ratchet_state,
   load_archived_ratchet_states,
+  load_ratchet_state,
   prune_ratchet_archives,
+  read_ratchet_index,
 } from "@/services/crypto/ratchet_state_store";
 import {
   RATCHET_STATE_PREFIX,
@@ -285,6 +287,36 @@ describe("archived ratchet state expiry", () => {
       "root-b",
       "root-c",
     ]);
+  });
+
+  it("keeps both states when two are archived at the same time", async () => {
+    await Promise.all([
+      archive_ratchet_state(make_state("a")),
+      archive_ratchet_state(make_state("b")),
+    ]);
+
+    expect((await loaded_tags()).sort()).toEqual(["root-a", "root-b"]);
+  });
+
+  it("lists both conversations when two are indexed at the same time", async () => {
+    const key = await storage_key();
+
+    for (const id of ["conv-1", "conv-2"]) {
+      await scoped_set(
+        RATCHET_STATE_PREFIX,
+        "user-1",
+        id,
+        { ...make_state(id), conversation_id: id },
+        key,
+      );
+    }
+
+    await Promise.all([
+      load_ratchet_state("conv-1"),
+      load_ratchet_state("conv-2"),
+    ]);
+
+    expect((await read_ratchet_index()).sort()).toEqual(["conv-1", "conv-2"]);
   });
 
   it("hands the ratchet only the serialized state, not the archive time", async () => {

@@ -2143,7 +2143,9 @@ export const de = {
     post_quantum_downgrade_title:
       "Ohne die erwarteten post-quantensicheren Schlüssel senden?",
     post_quantum_downgrade_message:
-      "{{recipients}} veröffentlicht post-quantensichere Schlüssel, aber das für diese Nachricht gelieferte Schlüsselpaket enthält keine. Das kann an einem Serverproblem liegen oder an einer Manipulation der Schlüsselabfrage. Um den post-quantensicheren Schutz zu behalten, brechen Sie ab und versuchen Sie es später erneut.",
+      "{{recipients}} veröffentlicht post-quantensichere Schlüssel, aber Aster hat für diese Nachricht keinen gefunden, der sich bestätigen lässt. Das kann an einem Serverproblem liegen oder an einer Manipulation der Schlüsselabfrage. Um den post-quantensicheren Schutz zu behalten, brechen Sie ab und versuchen Sie es später erneut.",
+    post_quantum_unverified_message:
+      "Aster konnte die post-quantensicheren Schlüssel für {{recipients}} nicht bestätigen, daher kann diese Nachricht nur die normale Ende-zu-Ende-Verschlüsselung verwenden. Versuchen Sie es gleich noch einmal oder bitten Sie die Person, Aster zu öffnen, damit ihre Schlüssel neu veröffentlicht werden.",
     post_quantum_unavailable_message:
       "{{recipients}} hat noch keine post-quantensicheren Schlüssel veröffentlicht, daher kann diese Nachricht nur die normale Ende-zu-Ende-Verschlüsselung verwenden. Bitten Sie die Person, Aster zu öffnen oder ihre App zu aktualisieren.",
     too_many_attachments:
@@ -10313,6 +10315,9 @@ export const de = {
     sidebar_show_all_folders_description: "Zeigt alle Ordner in der Seitenleiste an, nicht nur die ersten fünf.",
     sidebar_spam_unread_count: "Ungelesen-Zähler bei Spam anzeigen",
     sidebar_spam_unread_count_description: "Zeigt, wie viele Nachrichten im Spam ungelesen sind, damit echte E-Mails dort nicht unbemerkt bleiben.",
+    sidebar_label_unread_count: "Ungelesen-Zähler bei Labels anzeigen",
+    sidebar_label_unread_count_description:
+      "Zeigt, wie viele Unterhaltungen mit dem jeweiligen Label ungelesen sind.",
     sidebar_move_section_up: "{{name}} nach oben verschieben",
     sidebar_move_section_down: "{{name}} nach unten verschieben",
     screener_tab: "Screener",
@@ -10516,6 +10521,8 @@ export const de = {
     attachments: "Anhänge",
     translation_offer: "Diese Nachricht ist auf {{language}}.",
     translation_translate: "Übersetzen",
+    translation_translate_to: "Auf {{language}} übersetzen",
+    translation_message_language: "Sprache der Nachricht",
     translation_offer_download:
       "Diese Nachricht ist auf {{language}}. Beim Übersetzen wird ein Sprachpaket heruntergeladen.",
     translation_translate_download: "Übersetzen ({{size}} Download)",
@@ -11246,6 +11253,8 @@ export const de = {
     priority_low: "Niedrig",
     high_priority: "Hohe Priorität",
     low_priority: "Niedrige Priorität",
+    edit_subject: "Betreff bearbeiten",
+    reset_subject: "Betreff zurücksetzen",
     field_not_editable: "Dieses Feld kann nicht bearbeitet werden",
     forwarded_count: "{{ count }} weitergeleitet",
     forwarded_count_k: "{{ count }}k weitergeleitet",
@@ -12357,6 +12366,12 @@ export const de = {
     rename_saved: "Name aktualisiert",
   },
   errors: {
+    sending_limited: "Das Senden ist eingeschränkt",
+    sending_limited_body: "Wir haben das Senden für dieses Konto eingeschränkt, während wir ungewöhnliche Aktivitäten prüfen. Du kannst weiterhin alle deine E-Mails lesen, durchsuchen und exportieren.",
+    sending_limited_body_verify: "Wir haben das Senden für dieses Konto eingeschränkt, während wir ungewöhnliche Aktivitäten prüfen. Du kannst weiterhin alle deine E-Mails lesen, durchsuchen und exportieren. Mit dem Wechsel zu einem kostenpflichtigen Tarif wird dein Konto verifiziert und das Senden wieder eingeschaltet.",
+    sending_limited_verify_action: "Zum Verifizieren erweitern",
+    alias_removed_for_safety: "Aus Sicherheitsgründen entfernt",
+    alias_removed_for_safety_body: "Dieser Alias wurde entfernt, weil er den Eindruck erweckte, dass sich damit jemand als eine andere Person ausgeben könnte.",
     alias_sending_disabled: "Das Senden von diesem Alias ist ausgeschaltet. Um von ihm zu senden, schalte das Senden zuerst ein.",
     auth_salt_collision:
       "Die Anmeldung wurde abgebrochen, weil der Server einen unsicheren Wert gesendet hat. Es wurde nichts entsperrt. Kontaktieren Sie den Support, bevor Sie es erneut versuchen.",
@@ -12706,6 +12721,10 @@ export const de = {
       "Dies wurde zuerst an anderer Stelle geändert. Aktualisieren Sie, um die neueste Version zu sehen.",
     post_quantum_unavailable:
       "Aster schützt Nachrichten zwischen Aster-Konten mit post-quantensicherer Verschlüsselung, und {{recipients}} hat noch keine post-quantensicheren Schlüssel veröffentlicht. Bitten Sie die Person, Aster zu öffnen oder ihre App zu aktualisieren, und versuchen Sie es erneut. Ihr Entwurf ist gespeichert.",
+    post_quantum_unverified:
+      "Aster schützt Nachrichten zwischen Aster-Konten mit post-quantensicherer Verschlüsselung und konnte die post-quantensicheren Schlüssel für {{recipients}} nicht bestätigen. Versuchen Sie es gleich noch einmal oder bitten Sie die Person, Aster zu öffnen. Ihr Entwurf ist gespeichert.",
+    post_quantum_downgraded:
+      "{{recipients}} veröffentlicht post-quantensichere Schlüssel, aber Aster hat für diese Nachricht keinen gefunden, der sich bestätigen lässt. Das kann an einem Serverproblem liegen oder an einer Manipulation der Schlüsselabfrage. Versuchen Sie es später erneut. Ihr Entwurf ist gespeichert.",
     load_failed: "Das konnte nicht geladen werden. Versuchen Sie es erneut.",
     data_integrity_failed:
       "Diese Daten haben die Integritätsprüfung nicht bestanden und wurden nicht geladen.",
@@ -14227,6 +14246,8 @@ export const de = {
     sidebar_mail_items: "Mail-Elemente, Seitenleiste, Postfächer, Ordner, Ordner anzeigen, Ordner ausblenden",
     sidebar_show_all_folders: "Ordner, alle Ordner anzeigen, weitere Ordner, Ordner erweitern, Seitenleiste",
     sidebar_spam_unread_count: "spam, junk, ungelesen, zähler, anzahl, seitenleiste",
+    sidebar_label_unread_count:
+      "labels, tags, etiketten, ungelesen, zähler, anzahl, seitenleiste",
     quick_preview_text: "Vorschautext, Vorschau, Textausschnitt, Nachrichtenvorschau, Vorschauzeilen",
     signature: "Signatur, Grußformel, Fußzeile, Unterschrift",
     haptic_feedback_title: "Haptisches Feedback, Haptik, Vibration, vibrieren, Rückmeldung",

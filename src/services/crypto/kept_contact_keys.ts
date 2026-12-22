@@ -222,6 +222,8 @@ export async function start_over_contact_keys(): Promise<boolean> {
     return false;
   }
 
+  if (session !== vault_session) return false;
+
   set_waiting(false);
   re_trigger_keys_ready();
 

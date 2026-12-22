@@ -112,6 +112,7 @@ import {
   save_ratchet_state,
 } from "./ratchet_state_store";
 import { record_received_chain } from "./ratchet_received_chains";
+import { attempt_digest } from "./ratchet_skipped_keys";
 import { same_point_x } from "./p256_point_form";
 import {
   archived_session_supersedes,
@@ -271,11 +272,11 @@ function note_session_decrypt_failure(
 }
 
 function remember_skip_limited_message(
-  dedupe_key: string,
+  skip_key: string,
   conversation_id: string,
 ): void {
-  skip_limited_messages.delete(dedupe_key);
-  skip_limited_messages.set(dedupe_key, conversation_id);
+  skip_limited_messages.delete(skip_key);
+  skip_limited_messages.set(skip_key, conversation_id);
 
   while (skip_limited_messages.size > MAX_SKIP_LIMITED_MESSAGES) {
     const oldest = skip_limited_messages.keys().next();
@@ -591,6 +592,7 @@ async function settle_cached_plaintext(
         binding,
         false,
         judged_key ?? undefined,
+        { sender_confirmed: true },
       );
     }
   }
@@ -642,8 +644,9 @@ async function attempt_ratchet_decrypt(
 
     let decrypted: RatchetSessionPlaintext | null = null;
     let decrypt_error: unknown = null;
+    const skip_key = attempt_digest([dedupe_key, data?.header, data?.kc]);
     const skip_limited =
-      dedupe_key !== undefined && skip_limited_messages.has(dedupe_key);
+      dedupe_key !== undefined && skip_limited_messages.has(skip_key);
 
     if (dedupe_key) {
       skip_limit_hits.delete(dedupe_key);
@@ -679,7 +682,7 @@ async function attempt_ratchet_decrypt(
     }
 
     if (dedupe_key && skip_limit_hits.delete(dedupe_key) && !decrypted) {
-      remember_skip_limited_message(dedupe_key, conversation_id);
+      remember_skip_limited_message(skip_key, conversation_id);
     }
 
     if (decrypted !== null) {

@@ -51,11 +51,15 @@ export function encode_u32(value: number): Uint8Array {
   return encoded;
 }
 
-function concat_bytes(parts: Uint8Array[]): Uint8Array {
-  const out = new Uint8Array(parts.reduce((n, part) => n + part.length, 0));
+export function concat_bytes(parts: (Uint8Array | null)[]): Uint8Array {
+  const out = new Uint8Array(
+    parts.reduce((total, part) => total + (part?.length ?? 0), 0),
+  );
   let offset = 0;
 
   for (const part of parts) {
+    if (!part) continue;
+
     out.set(part, offset);
     offset += part.length;
   }

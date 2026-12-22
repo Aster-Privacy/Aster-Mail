@@ -33,6 +33,7 @@ import {
 } from "./engine_bergamot";
 import { load_engine } from "./engine_registry";
 import { SUPPORTED_LANGUAGES } from "./engine_types";
+import { kept_segments } from "./language_detect";
 import {
   flatten_segments,
   protect_entities,
@@ -182,10 +183,11 @@ async function translate_texts(
   signal: AbortSignal,
 ): Promise<string[] | null> {
   const segmented = segment_nodes(texts, from);
-  const flat = flatten_segments(segmented);
+  const flat = flatten_segments(segmented).map((segment) => segment.text);
+  const kept = kept_segments(flat, from);
   const translated = await translate_segments(
     engine,
-    flat.map((segment) => segment.text),
+    flat.filter((_, index) => !kept[index]),
     from,
     to,
     signal,
@@ -193,7 +195,12 @@ async function translate_texts(
 
   if (!translated) return null;
 
-  return regroup_segments(segmented, translated);
+  let cursor = 0;
+
+  return regroup_segments(
+    segmented,
+    flat.map((text, index) => (kept[index] ? text : translated[cursor++])),
+  );
 }
 
 export async function translate_message_body({
@@ -320,6 +327,8 @@ export async function translate_plain_text(
   signal: AbortSignal,
 ): Promise<string | null> {
   if (from === to || !text.trim() || signal.aborted) return null;
+
+  if (kept_segments([text], from)[0]) return null;
 
   const engine = await get_engine();
 

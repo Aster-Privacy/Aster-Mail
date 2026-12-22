@@ -24,7 +24,7 @@ import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64, base64_to_array } from "./base64";
-import { encode_fields, encode_u32 } from "./handshake_encoding";
+import { concat_bytes, encode_fields, encode_u32 } from "./handshake_encoding";
 import {
   import_ke_public_key,
   import_ke_private_key,
@@ -293,11 +293,7 @@ async function derive_handshake_secret(
   const transcript = encode_fields(fields);
   const ikm = spec.framed
     ? encode_fields([...dh_outputs, pq_ss, transcript])
-    : Uint8Array.from(
-        [...dh_outputs, pq_ss, ...fields].flatMap((part) =>
-          part ? Array.from(part) : [],
-        ),
-      );
+    : concat_bytes([...dh_outputs, pq_ss, ...fields]);
 
   try {
     return {

@@ -2215,7 +2215,9 @@ export const ko = {
     key_trust_unconfirmed_confirm: "키 신뢰",
     post_quantum_downgrade_title: "예상된 양자 내성 키 없이 보낼까요?",
     post_quantum_downgrade_message:
-      "{{recipients}} 계정은 양자 내성 키를 게시하지만, 이 메시지에 전달된 키 번들에는 양자 내성 키가 없습니다. 서버 문제일 수도 있고 키 조회가 조작되었을 수도 있습니다. 양자 내성 보호를 유지하려면 취소하고 나중에 다시 시도하세요.",
+      "{{recipients}} 계정은 양자 내성 키를 게시하지만, Aster가 이 메시지에 대해 확인할 수 있는 키를 찾지 못했습니다. 서버 문제일 수도 있고 키 조회가 조작되었을 수도 있습니다. 양자 내성 보호를 유지하려면 취소하고 나중에 다시 시도하세요.",
+    post_quantum_unverified_message:
+      "Aster가 {{recipients}}님의 양자 내성 키를 확인하지 못해 이 메일은 표준 종단 간 암호화만 사용할 수 있습니다. 잠시 후 다시 시도하거나 상대방에게 Aster를 열어 키를 다시 게시해 달라고 요청하세요.",
     post_quantum_unavailable_message:
       "{{recipients}}님이 아직 양자 내성 키를 게시하지 않아 이 메일은 표준 종단 간 암호화만 사용할 수 있습니다. 상대방에게 Aster를 열거나 앱을 업데이트해 달라고 요청하세요.",
     too_many_attachments:
@@ -9788,6 +9790,9 @@ export const ko = {
     sidebar_show_all_folders_description: "사이드바에 처음 5개만이 아니라 모든 폴더를 표시합니다.",
     sidebar_spam_unread_count: "스팸에 읽지 않은 메일 수 표시",
     sidebar_spam_unread_count_description: "스팸에 읽지 않은 메시지가 몇 개인지 표시하여 그곳에 들어간 실제 메일을 놓치지 않게 합니다.",
+    sidebar_label_unread_count: "라벨에 읽지 않은 메일 수 표시",
+    sidebar_label_unread_count_description:
+      "라벨마다 읽지 않은 대화가 몇 개인지 표시합니다.",
     sidebar_move_section_up: "{{name}} 위로 이동",
     sidebar_move_section_down: "{{name}} 아래로 이동",
     screener_tab: "발신자 확인",
@@ -9998,6 +10003,8 @@ export const ko = {
     attachments: "첨부 파일",
     translation_offer: "이 메시지는 {{language}}입니다.",
     translation_translate: "번역",
+    translation_translate_to: "{{language}}(으)로 번역",
+    translation_message_language: "메시지 언어",
     translation_offer_download:
       "이 메시지는 {{language}}입니다. 번역하면 언어 팩을 다운로드합니다.",
     translation_translate_download: "번역({{size}} 다운로드)",
@@ -10659,6 +10666,8 @@ export const ko = {
     priority_low: "낮음",
     high_priority: "높은 중요도",
     low_priority: "낮은 중요도",
+    edit_subject: "제목 편집",
+    reset_subject: "제목 초기화",
     field_not_editable: "이 필드는 편집할 수 없습니다",
     reply_quote_header: "{{date}}, {{name}} 작성:",
     download_file_named: "{{filename}} 다운로드",
@@ -11726,6 +11735,12 @@ export const ko = {
     rename_saved: "이름이 업데이트되었습니다",
   },
   errors: {
+    sending_limited: "보내기가 제한되었습니다",
+    sending_limited_body: "평소와 다른 활동을 검토하는 동안 이 계정에서 보내기를 제한했습니다. 모든 메일을 계속 읽고 검색하고 내보낼 수 있습니다.",
+    sending_limited_body_verify: "평소와 다른 활동을 검토하는 동안 이 계정에서 보내기를 제한했습니다. 모든 메일을 계속 읽고 검색하고 내보낼 수 있습니다. 유료 요금제로 업그레이드하면 계정이 인증되고 보내기가 다시 켜집니다.",
+    sending_limited_verify_action: "업그레이드하여 인증",
+    alias_removed_for_safety: "안전을 위해 삭제됨",
+    alias_removed_for_safety_body: "이 별칭은 다른 사람을 사칭하는 데 사용될 수 있는 것으로 보여 삭제되었습니다.",
     alias_sending_disabled: "이 별칭에서 보내기가 꺼져 있습니다. 이 별칭으로 보내려면 먼저 보내기를 켜세요.",
     auth_salt_collision:
       "서버가 안전하지 않은 값을 보내 로그인이 중단되었으며 아무것도 잠금 해제되지 않았습니다. 다시 시도하기 전에 지원팀에 문의하세요.",
@@ -12057,6 +12072,10 @@ export const ko = {
       "문제가 발생했습니다. 다시 시도하세요.",
     post_quantum_unavailable:
       "Aster 계정 간 메일은 양자 내성 암호로 보호되지만 {{recipients}}님은 아직 양자 내성 키를 게시하지 않았습니다. 상대방에게 Aster를 열거나 앱을 업데이트해 달라고 요청한 뒤 다시 시도하세요. 임시보관한 메일은 저장되어 있습니다.",
+    post_quantum_unverified:
+      "Aster 계정 간 메일은 양자 내성 암호로 보호되지만 Aster가 {{recipients}}님의 양자 내성 키를 확인하지 못했습니다. 잠시 후 다시 시도하거나 상대방에게 Aster를 열어 달라고 요청하세요. 임시보관한 메일은 저장되어 있습니다.",
+    post_quantum_downgraded:
+      "{{recipients}} 계정은 양자 내성 키를 게시하지만, Aster가 이 메시지에 대해 확인할 수 있는 키를 찾지 못했습니다. 서버 문제일 수도 있고 키 조회가 조작되었을 수도 있습니다. 나중에 다시 시도하세요. 임시보관한 메일은 저장되어 있습니다.",
     load_failed: "불러오지 못했습니다. 다시 시도하세요.",
     data_integrity_failed:
       "이 데이터는 무결성 검사를 통과하지 못해 불러오지 않았습니다.",
@@ -13538,6 +13557,7 @@ export const ko = {
     sidebar_mail_items: "메일 항목, 사이드바, 메일함, 폴더, 폴더 표시, 폴더 숨기기",
     sidebar_show_all_folders: "폴더, 모든 폴더 표시, 더 많은 폴더, 폴더 펼치기, 사이드바",
     sidebar_spam_unread_count: "스팸, 정크, 읽지 않음, 개수, 카운터, 사이드바",
+    sidebar_label_unread_count: "라벨, 태그, 읽지 않음, 개수, 카운터, 사이드바",
     quick_preview_text: "미리보기 텍스트, 미리보기, 본문 요약, 메시지 미리보기, 미리보기 줄 수",
     signature: "서명, 맺음말, 바닥글",
     haptic_feedback_title: "햅틱 피드백, 햅틱, 진동, 진동 피드백",

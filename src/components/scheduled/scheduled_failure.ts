@@ -20,11 +20,27 @@
 //
 import type { TranslationKey } from "@/lib/i18n/types";
 
+import { SENDING_LIMITED_CODE } from "@/services/sending_state";
+
 export const SENDING_DISABLED_FAILURE = "ALIAS_SENDING_DISABLED";
+
+export function is_scheduled_sending_limited(scheduled: {
+  status?: string;
+  failure_reason?: string | null;
+}): boolean {
+  return (
+    scheduled.status === "failed" &&
+    scheduled.failure_reason?.trim() === SENDING_LIMITED_CODE
+  );
+}
 
 export function scheduled_failure_message_key(
   failure_reason: string | null | undefined,
 ): TranslationKey {
+  if (failure_reason?.trim() === SENDING_LIMITED_CODE) {
+    return "errors.sending_limited";
+  }
+
   if (failure_reason?.trim() === SENDING_DISABLED_FAILURE) {
     return "mail.scheduled_send_failed_sending_disabled";
   }

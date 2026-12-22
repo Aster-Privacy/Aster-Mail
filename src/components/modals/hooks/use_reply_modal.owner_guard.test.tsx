@@ -333,6 +333,8 @@ const { use_reply_modal } = await import("./use_reply_modal");
 const { begin_account_transition, register_account_count_source } =
   await import("@/services/compose_owner");
 const { get_translations_async } = await import("@/lib/i18n/translations");
+const { apply_sending_status, reset_sending_state } =
+  await import("@/services/sending_state");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -574,5 +576,30 @@ describe("reply modal sends stay with the account that opened them", () => {
 
     expect(mocks.create_draft).toHaveBeenCalledTimes(1);
     expect(mocks.create_draft.mock.calls[0][6]).toBe("account-a");
+  });
+
+  it("keeps a reply open while sending is limited", async () => {
+    const props = base_props();
+
+    await render_hook(props);
+    await type_reply("<p>See you on Friday</p>");
+    apply_sending_status({ sending_limited: true });
+    await act(async () => {
+      await latest!.handle_send();
+    });
+    await act(async () => {
+      latest!.set_scheduled_time(new Date("2027-01-01T10:00:00.000Z"));
+    });
+    await act(async () => {
+      await latest!.handle_scheduled_send();
+    });
+    reset_sending_state();
+
+    expect(mocks.send_reply).not.toHaveBeenCalled();
+    expect(mocks.send_via_external_account).not.toHaveBeenCalled();
+    expect(mocks.schedule).not.toHaveBeenCalled();
+    expect(mocks.undo_add).not.toHaveBeenCalled();
+    expect(mocks.delete_thread_draft).not.toHaveBeenCalled();
+    expect(props.on_close).not.toHaveBeenCalled();
   });
 });

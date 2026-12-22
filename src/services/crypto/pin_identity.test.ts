@@ -113,7 +113,7 @@ import {
   check_and_pin_identity,
   check_owner_key_pin,
   flag_recipient_untrusted,
-  get_recipient_pin_health,
+  read_recipient_pins,
   is_recipient_flagged_untrusted,
   lookup_identity_pin_record,
   lookup_owner_key_pin,
@@ -425,7 +425,7 @@ describe("identity pin across address variants", () => {
 
   it("pins a new contact on first use when nothing earlier is stored", async () => {
     expect(await check_and_pin_identity(STRANGER, KEY_A)).toBe("first");
-    expect(await get_recipient_pin_health(STRANGER)).toBe("settled");
+    expect((await read_recipient_pins(STRANGER)).health).toBe("settled");
   });
 
   it("finds a pin saved under a dotted spelling from the plain address", async () => {
@@ -437,7 +437,7 @@ describe("identity pin across address variants", () => {
     expect(h.store.has(await current_name(IDENTITY_PIN_PREFIX, PLAIN))).toBe(
       true,
     );
-    expect(await get_recipient_pin_health(DOTTED)).toBe("settled");
+    expect((await read_recipient_pins(DOTTED)).health).toBe("settled");
   });
 
   it("keeps a tagged pin saved under a readable name for the tagged address", async () => {
@@ -466,7 +466,7 @@ describe("identity pin across address variants", () => {
     const tagged_name = await seed_earlier_pin(TAGGED, KEY_A);
 
     expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("first");
-    expect(await get_recipient_pin_health(PLAIN)).toBe("settled");
+    expect((await read_recipient_pins(PLAIN)).health).toBe("settled");
     expect(await is_recipient_flagged_untrusted(PLAIN)).toBe(false);
     expect(h.store.has(tagged_name)).toBe(true);
     expect(await check_and_pin_identity(TAGGED, KEY_B)).toBe("drift");
@@ -484,7 +484,7 @@ describe("identity pin across address variants", () => {
     await seed_earlier_pin(OTHER, KEY_A);
 
     expect(await check_and_pin_identity(STRANGER, KEY_B)).toBe("first");
-    expect(await get_recipient_pin_health(STRANGER)).toBe("settled");
+    expect((await read_recipient_pins(STRANGER)).health).toBe("settled");
     expect(await is_recipient_flagged_untrusted(STRANGER)).toBe(false);
     expect(await check_and_pin_identity(STRANGER, KEY_B)).toBe("ok");
     expect(await check_and_pin_identity(STRANGER, KEY_A)).toBe("drift");
@@ -499,7 +499,7 @@ describe("identity pin across address variants", () => {
     expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("drift");
     expect(h.store.has(dotted_name)).toBe(true);
     expect(h.store.has(plain_name)).toBe(true);
-    expect(await get_recipient_pin_health(PLAIN)).toBe("conflict");
+    expect((await read_recipient_pins(PLAIN)).health).toBe("conflict");
   });
 
   it("clears every spelling once the keys are trusted", async () => {
@@ -514,7 +514,7 @@ describe("identity pin across address variants", () => {
     expect(names_under(IDENTITY_PIN_PREFIX)).toEqual([
       await current_name(IDENTITY_PIN_PREFIX, PLAIN),
     ]);
-    expect(await get_recipient_pin_health(PLAIN)).toBe("settled");
+    expect((await read_recipient_pins(PLAIN)).health).toBe("settled");
     expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("ok");
   });
 
@@ -600,7 +600,7 @@ describe("contacts on other domains", () => {
     expect(await lookup_identity_pin_record("j.doe@unknown.example")).toBe(
       "unreadable",
     );
-    expect(await get_recipient_pin_health("j.doe@unknown.example")).toBe(
+    expect((await read_recipient_pins("j.doe@unknown.example")).health).toBe(
       "unreadable",
     );
     await expect(
@@ -652,7 +652,7 @@ describe("unreadable pin entries", () => {
     h.unreadable.add(shared_pin);
     reset_contact_entry_state();
 
-    expect(await get_recipient_pin_health(PLAIN)).toBe("unreadable");
+    expect((await read_recipient_pins(PLAIN)).health).toBe("unreadable");
     expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("unreadable");
 
     await expect(trust_recipient_keys(PLAIN, KEY_B, null)).resolves.toBe(
@@ -661,7 +661,7 @@ describe("unreadable pin entries", () => {
     reset_contact_entry_state();
 
     expect(h.store.has(shared_pin)).toBe(true);
-    expect(await get_recipient_pin_health(PLAIN)).toBe("unreadable");
+    expect((await read_recipient_pins(PLAIN)).health).toBe("unreadable");
     expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("unreadable");
   });
 
@@ -686,7 +686,7 @@ describe("unreadable pin entries", () => {
     expect(await check_and_pin_identity(VARIANT, KEY_B)).toBe("unreadable");
     expect(await lookup_identity_pin_record(PLAIN)).toBe("unreadable");
     expect(h.store.get(name)).toEqual(stored);
-    expect(await get_recipient_pin_health(PLAIN)).toBe("unreadable");
+    expect((await read_recipient_pins(PLAIN)).health).toBe("unreadable");
   });
 
   it("reports an unreadable pin under every earlier name format", async () => {
@@ -709,7 +709,7 @@ describe("unreadable pin entries", () => {
         "unreadable",
       ]);
       expect(await lookup_identity_pin_record(PLAIN)).toBe("unreadable");
-      expect(await get_recipient_pin_health(PLAIN)).toBe("unreadable");
+      expect((await read_recipient_pins(PLAIN)).health).toBe("unreadable");
       expect(h.store.has(await current_name(IDENTITY_PIN_PREFIX, PLAIN))).toBe(
         false,
       );
@@ -745,7 +745,7 @@ describe("unreadable pin entries", () => {
     h.unreadable.add(name);
 
     expect((await read_sender_history(slot)).state).toBe("unreadable");
-    expect(await get_recipient_pin_health(PLAIN)).toBe("unreadable");
+    expect((await read_recipient_pins(PLAIN)).health).toBe("unreadable");
 
     h.unreadable.delete(name);
     h.store.delete(name);
@@ -778,7 +778,7 @@ describe("unreadable pin entries", () => {
     );
 
     expect(h.store.has(name)).toBe(true);
-    expect(await get_recipient_pin_health(PLAIN)).toBe("unreadable");
+    expect((await read_recipient_pins(PLAIN)).health).toBe("unreadable");
     expect(await check_and_pin_identity(PLAIN, KEY_B)).not.toBe("ok");
   });
 });

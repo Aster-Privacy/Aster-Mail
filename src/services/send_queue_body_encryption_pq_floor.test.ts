@@ -181,4 +181,32 @@ describe("check_post_quantum_status for a remembered post-quantum peer", () => {
     expect(coverage.missing).toEqual([]);
     expect(coverage.downgraded).toEqual([]);
   });
+
+  it("names a peer whose advertised key was never confirmed as unverified", async () => {
+    h.status = { [friend]: "unverified" };
+    h.floors = { [friend]: { pq_seen: true, pq_signed_seen: false } };
+
+    const coverage = await check_post_quantum_status(
+      [friend],
+      "me@astermail.org",
+    );
+
+    expect(coverage.missing).toEqual([friend]);
+    expect(coverage.unverified).toEqual([friend]);
+    expect(coverage.downgraded).toEqual([]);
+  });
+
+  it("names an unverified peer as downgraded when its key was confirmed before", async () => {
+    h.status = { [friend]: "unverified" };
+    h.floors = { [friend]: { pq_seen: true, pq_signed_seen: true } };
+
+    const coverage = await check_post_quantum_status(
+      [friend],
+      "me@astermail.org",
+    );
+
+    expect(coverage.missing).toEqual([friend]);
+    expect(coverage.unverified ?? []).toEqual([]);
+    expect(coverage.downgraded).toEqual([friend]);
+  });
 });

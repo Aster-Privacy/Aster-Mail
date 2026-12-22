@@ -93,6 +93,7 @@ import {
 } from "@/services/key_trust_consent";
 import { carries_files } from "@/services/outgoing_files";
 import { save_failed_send_as_draft } from "@/components/compose/compose_failed_send_draft";
+import { block_if_sending_limited } from "@/services/sending_state";
 import {
   capture_send_owner,
   refuse_send_for_owner,
@@ -337,6 +338,8 @@ export function use_compose_send({
 
       return;
     }
+
+    if (block_if_sending_limited()) return;
 
     const owner_refusal = refuse_send_for_owner(send_owner);
 
@@ -1101,6 +1104,8 @@ export function use_compose_send({
       !scheduled_time
     )
       return;
+
+    if (block_if_sending_limited()) return;
 
     const scheduled_owner = capture_send_owner(
       draft_manager,

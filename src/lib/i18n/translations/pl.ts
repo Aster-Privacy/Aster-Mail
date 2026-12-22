@@ -2248,7 +2248,9 @@ export const pl = {
     post_quantum_downgrade_title:
       "Wysłać bez oczekiwanych kluczy postkwantowych?",
     post_quantum_downgrade_message:
-      "{{recipients}} publikuje klucze postkwantowe, ale zestaw kluczy pobrany dla tej wiadomości nie zawiera żadnego z nich. Przyczyną może być problem serwera albo manipulacja przy pobieraniu kluczy. Aby zachować ochronę postkwantową, anuluj i spróbuj ponownie później.",
+      "{{recipients}} publikuje klucze postkwantowe, ale Aster nie znalazł żadnego, który może potwierdzić dla tej wiadomości. Przyczyną może być problem serwera albo manipulacja przy pobieraniu kluczy. Aby zachować ochronę postkwantową, anuluj i spróbuj ponownie później.",
+    post_quantum_unverified_message:
+      "Aster nie mógł potwierdzić kluczy postkwantowych odbiorcy {{recipients}}, więc ta wiadomość może użyć tylko standardowego szyfrowania end-to-end. Spróbuj ponownie za chwilę albo poproś tę osobę o otwarcie Aster, aby ponownie opublikować klucze.",
     post_quantum_unavailable_message:
       "{{recipients}} nie opublikował jeszcze kluczy postkwantowych, więc ta wiadomość może użyć tylko standardowego szyfrowania end-to-end. Poproś tę osobę o otwarcie Aster lub zaktualizowanie aplikacji.",
     too_many_attachments:
@@ -10436,6 +10438,10 @@ export const pl = {
     sidebar_show_all_folders_description: "Pokazuje wszystkie foldery na pasku bocznym, a nie tylko pierwsze pięć.",
     sidebar_spam_unread_count: "Pokazuj liczbę nieprzeczytanych w folderze Spam",
     sidebar_spam_unread_count_description: "Pokazuje, ile wiadomości w folderze Spam jest nieprzeczytanych, aby prawdziwa poczta, która tam trafi, nie umknęła uwadze.",
+    sidebar_label_unread_count:
+      "Pokazuj liczbę nieprzeczytanych przy etykietach",
+    sidebar_label_unread_count_description:
+      "Pokazuje, ile rozmów z każdą etykietą jest nieprzeczytanych.",
     sidebar_move_section_up: "Przenieś {{name}} w górę",
     sidebar_move_section_down: "Przenieś {{name}} w dół",
     screener_tab: "Filtr nadawców",
@@ -10652,6 +10658,8 @@ export const pl = {
     attachments: "Załączniki",
     translation_offer: "Ta wiadomość jest w języku {{language}}.",
     translation_translate: "Przetłumacz",
+    translation_translate_to: "Przetłumacz na: {{language}}",
+    translation_message_language: "Język wiadomości",
     translation_offer_download:
       "Ta wiadomość jest w języku {{language}}. Tłumaczenie pobierze pakiet językowy.",
     translation_translate_download: "Przetłumacz (pobieranie {{size}})",
@@ -11349,6 +11357,8 @@ export const pl = {
     priority_low: "Niski",
     high_priority: "Wysoki priorytet",
     low_priority: "Niski priorytet",
+    edit_subject: "Edytuj temat",
+    reset_subject: "Resetuj temat",
     field_not_editable: "Nie możesz edytować tego pola",
     reply_quote_header: "Dnia {{ date }} {{ name }} napisał(-a):",
     download_file_named: "Pobierz {{ filename }}",
@@ -12454,6 +12464,12 @@ export const pl = {
     rename_saved: "Nazwa zaktualizowana",
   },
   errors: {
+    sending_limited: "Wysyłanie jest ograniczone",
+    sending_limited_body: "Ograniczyliśmy wysyłanie z tego konta na czas sprawdzania nietypowej aktywności. Nadal możesz czytać, przeszukiwać i eksportować całą swoją pocztę.",
+    sending_limited_body_verify: "Ograniczyliśmy wysyłanie z tego konta na czas sprawdzania nietypowej aktywności. Nadal możesz czytać, przeszukiwać i eksportować całą swoją pocztę. Przejście na płatny plan weryfikuje konto i ponownie włącza wysyłanie.",
+    sending_limited_verify_action: "Ulepsz, aby zweryfikować",
+    alias_removed_for_safety: "Usunięto ze względów bezpieczeństwa",
+    alias_removed_for_safety_body: "Ten alias został usunięty, ponieważ wyglądało na to, że można go użyć do podszywania się pod inną osobę.",
     alias_sending_disabled: "Wysyłanie z tego aliasu jest wyłączone. Aby z niego wysyłać, najpierw włącz wysyłanie.",
     auth_salt_collision:
       "Logowanie zostało przerwane, ponieważ serwer wysłał niebezpieczną wartość, więc nic nie zostało odblokowane. Skontaktuj się z pomocą, zanim spróbujesz ponownie.",
@@ -12796,6 +12812,10 @@ export const pl = {
       "Pominięto wszystkie e-maile ({{count}}) w tym pliku, ponieważ w każdym brakowało nadawcy lub treści, więc niczego nie zaimportowano. Sprawdź eksport źródłowy i spróbuj ponownie.",
     post_quantum_unavailable:
       "Aster chroni wiadomości między kontami Aster szyfrowaniem postkwantowym, a {{recipients}} nie opublikował jeszcze kluczy postkwantowych. Poproś tę osobę o otwarcie Aster lub zaktualizowanie aplikacji i spróbuj ponownie. Twoja wersja robocza jest zapisana.",
+    post_quantum_unverified:
+      "Aster chroni wiadomości między kontami Aster szyfrowaniem postkwantowym, ale nie mógł potwierdzić kluczy postkwantowych odbiorcy {{recipients}}. Spróbuj ponownie za chwilę albo poproś tę osobę o otwarcie Aster. Twoja wersja robocza jest zapisana.",
+    post_quantum_downgraded:
+      "{{recipients}} publikuje klucze postkwantowe, ale Aster nie znalazł żadnego, który może potwierdzić dla tej wiadomości. Przyczyną może być problem serwera albo manipulacja przy pobieraniu kluczy. Spróbuj ponownie później. Twoja wersja robocza jest zapisana.",
     load_failed: "Nie udało się wczytać. Spróbuj ponownie.",
     data_integrity_failed:
       "Te dane nie przeszły kontroli integralności, więc nie zostały wczytane.",
@@ -14309,6 +14329,8 @@ export const pl = {
     sidebar_mail_items: "pasek boczny, skrzynki, foldery, pokaż foldery, ukryj foldery",
     sidebar_show_all_folders: "foldery, pokaż wszystkie foldery, więcej folderów, rozwiń foldery, pasek boczny",
     sidebar_spam_unread_count: "spam, niechciane, nieprzeczytane, licznik, pasek boczny",
+    sidebar_label_unread_count:
+      "etykiety, tagi, nieprzeczytane, licznik, pasek boczny",
     quick_preview_text: "podgląd, fragment, podgląd wiadomości, wiersze podglądu",
     signature: "podpis, zakończenie, stopka",
     haptic_feedback_title: "haptyka, wibracje, wibruj, informacja zwrotna",

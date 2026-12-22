@@ -134,7 +134,6 @@ import {
   check_sender_identity_continuity,
   clear_sender_identity_authentication_cache,
   note_message_sender_identity,
-  peek_sender_identity_status,
 } from "@/services/crypto/sender_identity_authentication";
 import {
   get_message_sender_identity,
@@ -153,6 +152,7 @@ import {
   IDENTITY_PIN_PREFIX,
   OWNER_KEY_PIN_PREFIX,
   SENDER_HISTORY_PREFIX,
+  SENDER_HISTORY_SOURCE_PREFIX,
   canonical_storage_name,
   forget_stored_names,
   reset_storage_name_state,
@@ -175,6 +175,13 @@ async function seed_history(id: string, keys: string[]): Promise<string> {
   return place(
     await canonical_storage_name(SENDER_HISTORY_PREFIX, "acct-1", id),
     keys,
+  );
+}
+
+async function seed_history_source(id: string, key: string): Promise<string> {
+  return place(
+    await canonical_storage_name(SENDER_HISTORY_SOURCE_PREFIX, "acct-1", id),
+    { [await compute_hash(base64_to_array(key))]: "owner_pin" },
   );
 }
 
@@ -320,8 +327,8 @@ describe("sender identity authentication", () => {
   });
 
   describe("with the owner pin gate in place", () => {
-    async function seed_owner_pin(): Promise<void> {
-      place(
+    async function seed_owner_pin(): Promise<string> {
+      return place(
         await canonical_storage_name(OWNER_KEY_PIN_PREFIX, "acct-1", SENDER),
         { fingerprint: "a".repeat(40), pinned_at: 1 },
       );
@@ -382,9 +389,24 @@ describe("sender identity authentication", () => {
       expect(get_message_sender_identity("opened-message")).toBe("verified");
     });
 
+    it("does not verify a remembered rotated key the owner pin never vouched for", async () => {
+      await seed_owner_pin();
+      await seed_pin(SENDER, CURRENT_KEY);
+      await seed_history(SENDER, [ROTATED_KEY, CURRENT_KEY]);
+
+      expect(
+        await authenticate_sender_identity(
+          SENDER,
+          ROTATED_KEY,
+          ROTATED_SENT_AT,
+        ),
+      ).toBe("unverified");
+    });
+
     it("verifies a rotated key in its window that this device already verified", async () => {
       await seed_owner_pin();
       await seed_history(SENDER, [ROTATED_KEY]);
+      await seed_history_source(SENDER, ROTATED_KEY);
 
       expect(
         await authenticate_sender_identity(
@@ -393,6 +415,43 @@ describe("sender identity authentication", () => {
           ROTATED_SENT_AT,
         ),
       ).toBe("verified");
+    });
+
+    it("verifies the saved identity beside an owner pin without a lookup", async () => {
+      await seed_owner_pin();
+      await seed_pin(SENDER, CURRENT_KEY);
+      await seed_history(SENDER, [CURRENT_KEY]);
+
+      expect(await authenticate_sender_identity(SENDER, CURRENT_KEY)).toBe(
+        "verified",
+      );
+      expect(h.history_calls).toBe(0);
+    });
+
+    it("does not verify a remembered key while the owner pin cannot be read", async () => {
+      h.unreadable.add(await seed_owner_pin());
+      await seed_pin(SENDER, CURRENT_KEY);
+      await seed_history(SENDER, [CURRENT_KEY]);
+
+      expect(await authenticate_sender_identity(SENDER, CURRENT_KEY)).toBe(
+        "unverified",
+      );
+    });
+
+    it("never calls a remembered key a mismatch", async () => {
+      h.unreadable.add(await seed_owner_pin());
+      await seed_pin(SENDER, CURRENT_KEY);
+      await seed_history(SENDER, [CURRENT_KEY]);
+      h.current_identity = OTHER_KEY;
+      h.history = {
+        identity_keys: [OTHER_KEY],
+        entries: dated([OTHER_KEY]),
+        history_complete: true,
+      };
+
+      expect(await authenticate_sender_identity(SENDER, CURRENT_KEY)).toBe(
+        "unverified",
+      );
     });
 
     it("does not verify a rotated key only the server vouches for once an owner key is pinned", async () => {
@@ -543,7 +602,6 @@ describe("sender identity authentication", () => {
     expect(await authenticate_sender_identity(SENDER, OTHER_KEY)).toBe(
       "unverified",
     );
-    expect(peek_sender_identity_status(SENDER, OTHER_KEY)).toBe("unverified");
     expect(await authenticate_sender_identity(SENDER, OTHER_KEY)).toBe(
       "unverified",
     );
@@ -564,7 +622,6 @@ describe("sender identity authentication", () => {
     expect(await authenticate_sender_identity(SENDER, OTHER_KEY)).toBe(
       "unverified",
     );
-    expect(peek_sender_identity_status(SENDER, OTHER_KEY)).toBe("unverified");
     expect(history_entries()).toEqual([[CURRENT_KEY]]);
   });
 
@@ -572,8 +629,6 @@ describe("sender identity authentication", () => {
     expect(await authenticate_sender_identity(SENDER, CURRENT_KEY)).toBe(
       "verified",
     );
-    expect(peek_sender_identity_status(SENDER, CURRENT_KEY)).toBe("verified");
-    expect(peek_sender_identity_status(SENDER, OTHER_KEY)).toBeNull();
 
     note_message_sender_identity("restored-without-status");
     expect(get_message_sender_identity("restored-without-status")).toBe(

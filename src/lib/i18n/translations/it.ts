@@ -2232,7 +2232,9 @@ export const it = {
     post_quantum_downgrade_title:
       "Inviare senza le chiavi post-quantistiche previste?",
     post_quantum_downgrade_message:
-      "{{recipients}} pubblica chiavi post-quantistiche, ma il set di chiavi fornito per questo messaggio non ne contiene nessuna. Può dipendere da un problema del server oppure da una manomissione della ricerca delle chiavi. Per mantenere la protezione post-quantistica, annulla e riprova più tardi.",
+      "{{recipients}} pubblica chiavi post-quantistiche, ma Aster non ne ha trovata nessuna che possa confermare per questo messaggio. Può dipendere da un problema del server oppure da una manomissione della ricerca delle chiavi. Per mantenere la protezione post-quantistica, annulla e riprova più tardi.",
+    post_quantum_unverified_message:
+      "Aster non ha potuto confermare le chiavi post-quantistiche di {{recipients}}, quindi questo messaggio può usare solo la cifratura end-to-end standard. Riprova tra poco oppure chiedi di aprire Aster per ripubblicare le chiavi.",
     post_quantum_unavailable_message:
       "{{recipients}} non ha ancora pubblicato chiavi post-quantistiche, quindi questo messaggio può usare solo la cifratura end-to-end standard. Chiedigli di aprire Aster o di aggiornare l’app per riattivare la protezione post-quantistica.",
     too_many_attachments:
@@ -10246,6 +10248,10 @@ export const it = {
     sidebar_show_all_folders_description: "Mostra tutte le cartelle nella barra laterale, non solo le prime cinque.",
     sidebar_spam_unread_count: "Mostra il conteggio dei non letti in Spam",
     sidebar_spam_unread_count_description: "Mostra quanti messaggi in Spam non sono stati letti, così la posta legittima finita lì non passa inosservata.",
+    sidebar_label_unread_count:
+      "Mostra il conteggio dei non letti sulle etichette",
+    sidebar_label_unread_count_description:
+      "Mostra quante conversazioni di ogni etichetta non sono state lette.",
     sidebar_move_section_up: "Sposta {{name}} in alto",
     sidebar_move_section_down: "Sposta {{name}} in basso",
     screener_tab: "Filtro mittenti",
@@ -10464,6 +10470,8 @@ export const it = {
     attachments: "Allegati",
     translation_offer: "Questo messaggio è in {{language}}.",
     translation_translate: "Traduci",
+    translation_translate_to: "Traduci in {{language}}",
+    translation_message_language: "Lingua del messaggio",
     translation_offer_download:
       "Questo messaggio è in {{language}}. Tradurlo scarica un pacchetto lingua.",
     translation_translate_download: "Traduci (download di {{size}})",
@@ -11164,6 +11172,8 @@ export const it = {
     priority_low: "Bassa",
     high_priority: "Priorità alta",
     low_priority: "Priorità bassa",
+    edit_subject: "Modifica oggetto",
+    reset_subject: "Ripristina oggetto",
     field_not_editable: "Non puoi modificare questo campo",
     reply_quote_header: "Il {{ date }}, {{ name }} ha scritto:",
     download_file_named: "Scarica {{ filename }}",
@@ -12278,6 +12288,12 @@ export const it = {
     rename_saved: "Nome aggiornato",
   },
   errors: {
+    sending_limited: "L'invio è limitato",
+    sending_limited_body: "Abbiamo limitato l'invio da questo account mentre esaminiamo alcune attività insolite. Puoi comunque leggere, cercare ed esportare tutta la tua posta.",
+    sending_limited_body_verify: "Abbiamo limitato l'invio da questo account mentre esaminiamo alcune attività insolite. Puoi comunque leggere, cercare ed esportare tutta la tua posta. Il passaggio a un piano a pagamento verifica il tuo account e riattiva l'invio.",
+    sending_limited_verify_action: "Aggiorna per verificare",
+    alias_removed_for_safety: "Rimosso per sicurezza",
+    alias_removed_for_safety_body: "Questo alias è stato rimosso perché sembrava poter essere usato per spacciarsi per qualcun altro.",
     alias_sending_disabled: "L'invio da questo alias è disattivato. Per inviare da questo alias, attiva prima l'invio.",
     auth_salt_collision:
       "L'accesso è stato interrotto perché il server ha inviato un valore non sicuro, quindi non è stato sbloccato nulla. Contatta l'assistenza prima di riprovare.",
@@ -12623,6 +12639,10 @@ export const it = {
       "Questo elemento è stato modificato altrove. Aggiorna per vedere la versione più recente.",
     post_quantum_unavailable:
       "Aster protegge i messaggi tra account Aster con crittografia post-quantistica e {{recipients}} non ha ancora pubblicato chiavi post-quantistiche. Chiedigli di aprire Aster o di aggiornare l’app, poi riprova. La tua bozza è salvata.",
+    post_quantum_unverified:
+      "Aster protegge i messaggi tra account Aster con crittografia post-quantistica e non ha potuto confermare le chiavi post-quantistiche di {{recipients}}. Riprova tra poco oppure chiedi di aprire Aster. La tua bozza è salvata.",
+    post_quantum_downgraded:
+      "{{recipients}} pubblica chiavi post-quantistiche, ma Aster non ne ha trovata nessuna che possa confermare per questo messaggio. Può dipendere da un problema del server oppure da una manomissione della ricerca delle chiavi. Riprova più tardi. La tua bozza è salvata.",
     load_failed: "Impossibile caricare questo elemento. Riprova.",
     data_integrity_failed:
       "Questi dati non hanno superato il controllo di integrità e non sono stati caricati.",
@@ -14133,6 +14153,8 @@ export const it = {
     sidebar_mail_items: "elementi posta, barra laterale, caselle di posta, cartelle, mostra cartelle, nascondi cartelle",
     sidebar_show_all_folders: "cartelle, mostra tutte le cartelle, altre cartelle, espandi cartelle, barra laterale",
     sidebar_spam_unread_count: "spam, posta indesiderata, non letti, conteggio, contatore, barra laterale",
+    sidebar_label_unread_count:
+      "etichette, tag, non letti, conteggio, contatore, barra laterale",
     quick_preview_text: "testo di anteprima, anteprima, estratto, anteprima messaggio, righe di anteprima",
     signature: "firma, chiusura, piè di pagina",
     haptic_feedback_title: "feedback aptico, vibrazione, vibra, aptica",

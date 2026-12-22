@@ -18,12 +18,18 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   clear_pending_send_stash,
   has_pending_send_stash,
   take_pending_send_stash,
 } from "@/components/compose/pending_send_stash";
+import { api_client } from "@/services/api/client";
+import { send_via_external_account } from "@/services/api/external_accounts";
+import {
+  apply_sending_status,
+  reset_sending_state,
+} from "@/services/sending_state";
 
 const queue_email_to_server = vi.fn();
 const queue_email = vi.fn();
@@ -106,6 +112,7 @@ vi.mock("@/hooks/mail_events", () => ({
 
 const {
   execute_internal_send,
+  execute_mixed_send,
   execute_external_email_send,
   execute_external_account_email_send,
 } = await import("@/components/compose/compose_send_actions");
@@ -615,6 +622,26 @@ describe("a sent reply appears in its thread right away", () => {
       ...overrides,
     });
   }
+
+  it("keeps an edited subject in the same thread", async () => {
+    await execute_internal_send(reply_ctx(), {
+      ...reply_data,
+      subject: "Different topic",
+      in_reply_to: "<original@example.com>",
+    });
+
+    expect(queue_email_to_server.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        subject: "Different topic",
+        thread_id: "thread-7",
+        in_reply_to: "<original@example.com>",
+      }),
+    );
+    expect(store_pending_send_payload).toHaveBeenCalledWith(
+      "queue_echo",
+      expect.objectContaining({ subject: "Different topic" }),
+    );
+  });
 
   it("adds the reply to the thread as soon as it is queued", async () => {
     await execute_internal_send(reply_ctx(), reply_data);
@@ -1239,5 +1266,45 @@ describe("undo entries keep the account that wrote the message", () => {
     );
 
     expect(added_owner()).toBe("account-a");
+  });
+});
+
+describe("send actions while sending is limited", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(api_client, "get").mockResolvedValue({ error: "offline" });
+    apply_sending_status({ sending_limited: true });
+  });
+
+  afterEach(() => {
+    reset_sending_state();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["internal", execute_internal_send],
+    ["mixed", execute_mixed_send],
+    ["external", execute_external_email_send],
+    ["connected account", execute_external_account_email_send],
+  ])("keeps the window open for a %s send", async (_name, execute) => {
+    const ctx = make_ctx() as unknown as {
+      on_close: ReturnType<typeof vi.fn>;
+      reset_form: ReturnType<typeof vi.fn>;
+    };
+
+    await expect(
+      execute(
+        ctx as never,
+        { ...email_data, sender_alias_hash: "token-1" } as never,
+      ),
+    ).resolves.toBe(false);
+
+    expect(queue_email).not.toHaveBeenCalled();
+    expect(queue_email_to_server).not.toHaveBeenCalled();
+    expect(execute_external_send).not.toHaveBeenCalled();
+    expect(send_via_external_account).not.toHaveBeenCalled();
+    expect(undo_send_add).not.toHaveBeenCalled();
+    expect(ctx.on_close).not.toHaveBeenCalled();
+    expect(ctx.reset_form).not.toHaveBeenCalled();
   });
 });

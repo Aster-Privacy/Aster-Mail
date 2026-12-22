@@ -31,6 +31,10 @@ import {
   STORAGE_KEY_PENDING_EVENT,
   type StorageKeyPendingDetail,
 } from "@/services/crypto/storage_rotation/pending_event";
+import {
+  announce_sending_limited,
+  is_sending_limited_text,
+} from "@/services/sending_state";
 import { use_translation } from "@/lib/i18n";
 import {
   use_toast_position,
@@ -56,6 +60,12 @@ const STORAGE_KEY_PENDING_TOAST_MS = 10000;
 export function show_toast(
   ...args: Parameters<typeof show_ui_toast>
 ): ReturnType<typeof show_ui_toast> {
+  if (is_sending_limited_text(args[0])) {
+    announce_sending_limited();
+
+    return "";
+  }
+
   if (args[1] === "error") play_iconic_sound("fail");
 
   return show_ui_toast(...args);

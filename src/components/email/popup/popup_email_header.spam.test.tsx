@@ -71,6 +71,8 @@ function render(is_spam: boolean | undefined) {
         }
         format_email_popup={() => "Today"}
         is_fullscreen={false}
+        is_hint_visible={() => true}
+        label_tokens={[]}
         mail_item={{ id: "1", is_spam } as never}
         on_close={() => {}}
         t={(key) => key}

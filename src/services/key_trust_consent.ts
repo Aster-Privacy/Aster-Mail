@@ -54,7 +54,6 @@ import {
 import { is_replaced_key } from "./crypto/retired_identity_keys";
 
 import { get_active_translations } from "@/lib/i18n/translations";
-import { same_address_ignoring_dots } from "@/utils/address_dots";
 
 export interface KeyFingerprintChange {
   email: string;
@@ -576,13 +575,13 @@ export async function confirm_internal_key_trust(
   if (addresses.length === 0) return "trusted";
   if (!prompt_handler) return "unavailable";
 
+  const own_form = canonical_address_form(own_address ?? "");
   const changes = await Promise.all(
     addresses.map((email) =>
       internal_key_change(
         email,
         unreadable_set.has(email),
-        Boolean(own_address) &&
-          same_address_ignoring_dots(email, own_address ?? ""),
+        own_form !== "" && canonical_address_form(email) === own_form,
       ),
     ),
   );

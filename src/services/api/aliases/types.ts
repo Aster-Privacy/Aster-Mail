@@ -47,6 +47,7 @@ export interface EmailAlias {
   last_received_at?: string | null;
   sidebar_order?: number | null;
   sidebar_hidden?: boolean;
+  removed_for_safety?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -76,6 +77,7 @@ export interface DecryptedEmailAlias {
   last_received_at?: string | null;
   sidebar_order?: number | null;
   sidebar_hidden?: boolean;
+  removed_for_safety?: boolean;
   created_at: string;
   updated_at: string;
 }

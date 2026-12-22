@@ -31,6 +31,9 @@ const fixtures = vi.hoisted(() => ({
   default_calls: vi.fn(),
   refresh_category: vi.fn(),
   refresh_default: vi.fn(),
+  toggle_tag: vi.fn(async (_token: string, _is_removing: boolean) => {}),
+  toggle_scope: [] as string[][],
+  tags: [{ id: "1", tag_token: "t-1", name: "Alpha" }],
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -117,7 +120,29 @@ vi.mock("@/hooks/use_scheduled_emails", () => ({
 vi.mock("@/hooks/use_email_actions", () => ({ use_email_actions: () => ({}) }));
 vi.mock("@/hooks/use_snooze", () => ({ use_snooze: () => ({}) }));
 vi.mock("@/hooks/use_tags", () => ({
-  use_tags: () => ({ get_tag_by_token: vi.fn(), state: { tags: [] } }),
+  use_tags: () => ({
+    get_tag_by_token: vi.fn(),
+    state: { tags: fixtures.tags },
+  }),
+}));
+vi.mock("@/components/email/inbox/use_folder_tag_actions", () => ({
+  use_folder_tag_actions: (options: {
+    email_state: { emails: InboxEmail[] };
+  }) => ({
+    handle_toolbar_toggle_tag: async (token: string, is_removing: boolean) => {
+      fixtures.toggle_scope.push(options.email_state.emails.map((e) => e.id));
+      await fixtures.toggle_tag(token, is_removing);
+    },
+  }),
+}));
+vi.mock("@/components/mobile/mobile_label_sheet", () => ({
+  MobileLabelSheet: (props: {
+    is_open: boolean;
+    on_toggle: (token: string, is_adding: boolean) => void;
+  }) =>
+    props.is_open ? (
+      <button onClick={() => props.on_toggle("t-1", true)}>Pick label</button>
+    ) : null,
 }));
 vi.mock("@/hooks/use_folders", () => ({
   use_folders: () => ({ get_folder_by_token: vi.fn(), state: { folders: [] } }),
@@ -222,6 +247,7 @@ function selected_ids() {
 beforeEach(() => {
   fixtures.categories_enabled = true;
   vi.clearAllMocks();
+  fixtures.toggle_scope = [];
 });
 afterEach(() => {
   act(() => root?.unmount());
@@ -339,5 +365,19 @@ describe("mobile inbox categories and selection", () => {
     expect(host.textContent).toContain("default");
     click(checkbox());
     expect(selected_ids()).toEqual(["default"]);
+  });
+
+  it("labels every selected email and keeps the selection", async () => {
+    mount();
+    click(checkbox());
+    click(button("common.labels"));
+    await act(async () => button("Pick label").click());
+
+    expect(fixtures.toggle_tag).toHaveBeenCalledWith("t-1", false);
+    expect(fixtures.toggle_scope).toEqual([
+      ["primary-0-unread", "primary-0-read"],
+    ]);
+    expect(selected_ids()).toEqual(["primary-0-unread", "primary-0-read"]);
+    expect(button("Pick label")).toBeTruthy();
   });
 });

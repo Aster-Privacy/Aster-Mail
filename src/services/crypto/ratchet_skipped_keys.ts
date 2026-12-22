@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { RatchetState, SkippedMessageKey } from "./double_ratchet";
+import type { RatchetHeaderFields } from "./handshake_encoding";
 
 import { sha256 } from "@noble/hashes/sha2.js";
 
@@ -28,24 +29,23 @@ import { MAX_TOTAL_SKIPPED_KEYS } from "./ratchet_state_shape";
 export const SKIPPED_KEY_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 export const MAX_UNBOUND_SKIP = 100;
 export const MESSAGE_SKIP_BUDGET = 3 * 1000;
+export const PAYLOAD_SKIP_BUDGET = 10 * MESSAGE_SKIP_BUDGET;
 
 const SKIP_BUDGET_TTL_MS = 60_000;
-const MAX_SKIP_BUDGET_ENTRIES = 512;
+const MAX_SKIP_BUDGET_ENTRIES = 1024;
 
 const spent_skip_budget = new Map<string, { spent: number; at: number }>();
 
 export interface SkipBudgetSubject {
   nonce: string;
   ciphertext: string;
+  header?: RatchetHeaderFields;
+  kc?: string;
 }
 
-function skip_budget_key(message: SkipBudgetSubject): string {
+export function attempt_digest(parts: unknown[]): string {
   return array_to_base64(
-    sha256(
-      new TextEncoder().encode(
-        JSON.stringify([message.nonce, message.ciphertext]),
-      ),
-    ),
+    sha256(new TextEncoder().encode(JSON.stringify(parts))),
   );
 }
 
@@ -147,19 +147,32 @@ export function consume_skip_budget(
   if (cost < 0) return false;
 
   const now = Date.now();
-  const key = skip_budget_key(message);
-  const current = spent_skip_budget.get(key);
-  const spent =
-    current && now - current.at <= SKIP_BUDGET_TTL_MS ? current.spent : 0;
+  const payload = attempt_digest([message.nonce, message.ciphertext]);
+  const exact = attempt_digest([payload, message.header, message.kc]);
+  const limits: [string, number][] = [
+    [exact, MESSAGE_SKIP_BUDGET],
+    [payload, PAYLOAD_SKIP_BUDGET],
+  ];
+  const spent = limits.map(([key]) => {
+    const entry = spent_skip_budget.get(key);
 
-  if (spent + cost > MESSAGE_SKIP_BUDGET) return false;
-
-  spent_skip_budget.delete(key);
-  prune_skip_budget(now);
-  spent_skip_budget.set(key, {
-    spent: spent + cost,
-    at: current && spent > 0 ? current.at : now,
+    return entry && now - entry.at <= SKIP_BUDGET_TTL_MS
+      ? entry
+      : { spent: 0, at: now };
   });
+
+  if (limits.some(([, limit], index) => spent[index].spent + cost > limit)) {
+    return false;
+  }
+
+  limits.forEach(([key]) => spent_skip_budget.delete(key));
+  prune_skip_budget(now);
+  limits.forEach(([key], index) =>
+    spent_skip_budget.set(key, {
+      spent: spent[index].spent + cost,
+      at: spent[index].spent > 0 ? spent[index].at : now,
+    }),
+  );
 
   return true;
 }

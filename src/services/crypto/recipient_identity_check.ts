@@ -264,16 +264,6 @@ async function fetch_recipient_keys(
   };
 }
 
-export async function snapshot_recipient_keys(
-  email: string,
-): Promise<RecipientKeySnapshot | null> {
-  const { pin_id, username } = lookup_parts(email);
-
-  if (!pin_id || !username) return null;
-
-  return fetch_recipient_keys(pin_id, username);
-}
-
 export async function describe_recipient_identity_change(
   email: string,
 ): Promise<RecipientIdentityChange> {

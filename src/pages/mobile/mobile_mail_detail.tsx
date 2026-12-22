@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { StarIcon } from "@heroicons/react/24/outline";
 import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
@@ -39,6 +39,7 @@ import {
   MobileToolbarCustomizerSheet,
   MobileMessageDetailsSheet,
 } from "./mobile_detail_sheets";
+import { MobileTranslateSheet } from "./mobile_translate_sheet";
 import { swipe_nav_state } from "./mobile_mail_detail_swipe";
 import { use_mobile_mail_detail } from "./use_mobile_mail_detail";
 
@@ -63,6 +64,12 @@ import {
 } from "@/components/email/inbox/category_move";
 import { use_category_tab_options } from "@/components/email/inbox/category_move_menu";
 import { MobileCategorySheet } from "@/components/mobile/mobile_category_sheet";
+import { MobileLabelSheet } from "@/components/mobile/mobile_label_sheet";
+import { MobileLabelChips } from "@/components/mobile/mobile_label_chips";
+import { open_create_tag_modal } from "@/components/tags/create_tag_modal_host";
+import { use_message_labels } from "@/components/email/hooks/use_message_labels";
+import { tags_from_tokens } from "@/components/search/search_results_page/selection_membership";
+import { use_tags } from "@/hooks/use_tags";
 import { displayed_category } from "@/services/effective_category";
 import {
   can_report_phishing,
@@ -71,6 +78,7 @@ import {
 import { same_address_ignoring_dots } from "@/utils/address_dots";
 import { has_sender_identity_doubt, is_spam_reportable } from "@/lib/utils";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
+import { use_can_translate } from "@/components/email/translation_request_store";
 
 function open_image_loading_settings() {
   open_settings_target({ section: "behavior" });
@@ -160,6 +168,7 @@ function MobileMailDetail() {
     handle_view_source,
     menu_plain_view,
     handle_toggle_plain_view,
+    handle_translate,
     handle_report_phishing,
     handle_menu_archive,
     handle_menu_trash,
@@ -175,6 +184,21 @@ function MobileMailDetail() {
     get_last_message,
   } = use_mobile_mail_detail();
   const [show_category_sheet, set_show_category_sheet] = useState(false);
+  const [show_label_sheet, set_show_label_sheet] = useState(false);
+  const { state: tags_state } = use_tags();
+  const { labels, tokens: label_tokens } = use_message_labels({
+    email_id: detail.email?.id,
+    mail_item: detail.mail_item,
+  });
+  const label_chips = useMemo(
+    () =>
+      tags_from_tokens(
+        label_tokens,
+        new Map(tags_state.tags.map((tag) => [tag.tag_token, tag])),
+      ),
+    [label_tokens, tags_state.tags],
+  );
+  const [translate_id, set_translate_id] = useState<string | null>(null);
   const category_options = use_category_tab_options();
   const category_item =
     preferences.inbox_categories_enabled !== false &&
@@ -200,6 +224,7 @@ function MobileMailDetail() {
         detail.current_user_email ?? "",
       ),
     );
+  const menu_is_translatable = use_can_translate(live_menu_message?.id ?? "");
   const menu_is_reported = use_phishing_reported(live_menu_message?.id);
   const code_extraction = use_email_extraction(
     detail.email
@@ -341,6 +366,7 @@ function MobileMailDetail() {
               ? t("mail.message_label")
               : t("mail.messages_label")}
           </p>
+          <MobileLabelChips show_all className="mt-1.5" tags={label_chips} />
         </div>
 
         <VerificationCodeCard
@@ -528,6 +554,14 @@ function MobileMailDetail() {
           set_menu_message(null);
           setTimeout(() => set_details_message(msg), 100);
         }}
+        on_labels={
+          labels
+            ? () => {
+                set_menu_message(null);
+                set_show_label_sheet(true);
+              }
+            : undefined
+        }
         on_move_to_category={
           category_item
             ? () => {
@@ -574,6 +608,14 @@ function MobileMailDetail() {
           set_menu_message(null);
         }}
         on_toggle_star={handle_toggle_star}
+        on_translate={
+          menu_is_translatable
+            ? () => {
+                set_translate_id(live_menu_message?.id ?? null);
+                set_menu_message(null);
+              }
+            : undefined
+        }
         on_trash={handle_menu_trash}
         on_view_source={handle_view_source}
         plain_view={menu_plain_view}
@@ -592,6 +634,20 @@ function MobileMailDetail() {
         on_close={() => set_details_message(null)}
         size_bytes={detail.mail_item?.metadata?.size_bytes}
         t={detail.t}
+      />
+
+      <MobileLabelSheet
+        assigned_tokens={label_tokens}
+        is_open={show_label_sheet && !!labels}
+        tags={tags_state.tags}
+        on_close={() => set_show_label_sheet(false)}
+        on_create={() => {
+          set_show_label_sheet(false);
+          open_create_tag_modal();
+        }}
+        on_toggle={(tag_token, is_adding) =>
+          void labels?.toggle(tag_token, is_adding)
+        }
       />
 
       <MobileCategorySheet
@@ -613,6 +669,15 @@ function MobileMailDetail() {
             category,
             { t: detail.t, custom_categories: preferences.custom_categories },
           );
+        }}
+      />
+
+      <MobileTranslateSheet
+        is_open={translate_id !== null}
+        on_close={() => set_translate_id(null)}
+        on_select={(language) => {
+          if (translate_id) handle_translate(translate_id, language);
+          set_translate_id(null);
         }}
       />
 

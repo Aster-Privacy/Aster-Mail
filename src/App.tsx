@@ -55,6 +55,7 @@ import { KeptContactKeysPrompt } from "@/components/common/kept_contact_keys_pro
 import { MailKeyUpgradeGate } from "@/components/common/mail_key_upgrade_gate";
 import { Family2faDialog } from "@/components/common/family_2fa_dialog";
 import { PendingDeletionDialog } from "@/components/common/pending_deletion_dialog";
+import { SendingLimitedHost } from "@/components/common/sending_limited_host";
 import { DesktopPairGate } from "@/components/common/desktop_pair_gate";
 import { UpdateBanner } from "@/components/updates/update_banner";
 import { WebSandboxNotice } from "@/components/common/web_sandbox_notice";
@@ -71,6 +72,7 @@ import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_pr
 import { CreationTokenPrompt } from "@/components/auth/creation_token_prompt";
 import { UnsubscribeConfirmationModal } from "@/components/modals/unsubscribe_confirmation_modal";
 import { BlockSenderDialogHost } from "@/components/modals/block_sender_dialog_host";
+import { CreateTagModalHost } from "@/components/tags/create_tag_modal_host";
 import {
   show_checkout_cancelled_upgrade,
   use_upgrade_prompt_events,
@@ -497,6 +499,7 @@ function App() {
       <CheckoutReturnHandler />
       <SuspensionStatusWatcher />
       <PendingDeletionDialog />
+      <SendingLimitedHost />
       <Family2faDialog />
       <OverlayBoundary reset_key={pathname}>
         <UpdateBanner />
@@ -796,6 +799,7 @@ function App() {
       </OverlayBoundary>
       <OverlayBoundary reset_key={pathname}>
         <BlockSenderDialogHost />
+        <CreateTagModalHost />
       </OverlayBoundary>
       <KeyTrustChangePrompt />
       <SharedGrantPrompt />

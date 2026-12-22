@@ -58,6 +58,7 @@ import {
   ensure_post_quantum_consent,
   set_post_quantum_prompt_handler,
 } from "@/services/post_quantum_consent";
+import { recipient_post_quantum_status } from "@/services/crypto/ratchet_manager";
 import { check_post_quantum_status } from "@/services/send_queue_encryption";
 
 const sender = "sender@astermail.org";
@@ -77,6 +78,7 @@ describe("post-quantum downgrade consent", () => {
       missing: [],
       downgraded: [],
       untrusted: [],
+      unverified: [],
       unreadable: [],
       identities: {},
     });
@@ -181,6 +183,9 @@ describe("post-quantum downgrade consent", () => {
 
     expect(coverage.untrusted).toEqual([classical]);
     expect(coverage.missing).toEqual([]);
+    expect(vi.mocked(recipient_post_quantum_status).mock.lastCall?.[4]).not.toBe(
+      false,
+    );
     expect(consent).toEqual({
       proceed: false,
       post_quantum_grant: undefined,
@@ -205,5 +210,50 @@ describe("post-quantum downgrade consent", () => {
       blocked_by: "errors.key_trust_check_failed",
     });
     expect(prompt).not.toHaveBeenCalled();
+  });
+
+  it("hands the unverified recipients to the prompt and to a declined result", async () => {
+    const unconfirmed = "unconfirmed@astermail.org";
+
+    h.status.set(classical, "unsupported");
+    h.status.set(stripped, "downgraded");
+    h.status.set(unconfirmed, "unverified");
+
+    const prompt = vi.fn(async () => false);
+
+    set_post_quantum_prompt_handler(prompt);
+
+    const consent = await ensure_post_quantum_consent(
+      [classical, stripped, unconfirmed],
+      sender,
+    );
+
+    expect(prompt).toHaveBeenCalledWith(
+      [classical, stripped, unconfirmed],
+      [stripped],
+      [unconfirmed],
+    );
+    expect(consent).toEqual({
+      proceed: false,
+      shortfall: {
+        missing: [classical, stripped, unconfirmed],
+        downgraded: [stripped],
+        unverified: [unconfirmed],
+      },
+    });
+  });
+
+  it("covers an unverified recipient with the same grant as any other", async () => {
+    h.status.set(classical, "unverified");
+
+    const prompt = vi.fn(async () => true);
+
+    set_post_quantum_prompt_handler(prompt);
+
+    const consent = await ensure_post_quantum_consent([classical], sender);
+
+    expect(prompt).toHaveBeenCalledOnce();
+    expect(consent.proceed).toBe(true);
+    expect(consent.post_quantum_grant?.recipients).toEqual([classical]);
   });
 });

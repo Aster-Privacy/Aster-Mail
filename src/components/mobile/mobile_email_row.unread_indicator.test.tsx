@@ -184,4 +184,21 @@ describe("MobileEmailRow forwarded via label", () => {
     expect(via!.classList.contains("shrink-[1000]")).toBe(true);
     expect(via!.classList.contains("truncate")).toBe(true);
   });
+
+  it("shows up to three labels and the number that remain", () => {
+    const row = render({
+      tags: ["One", "Two", "Three", "Four"].map((name) => ({ id: name, name })),
+    } as Partial<InboxEmail>);
+    const chips = row.querySelector('[data-testid="mobile-label-chips"]')!;
+
+    expect(chips.textContent).toContain("Three");
+    expect(chips.textContent).not.toContain("Four");
+    expect(chips.textContent).toContain("+1");
+  });
+
+  it("adds no label line to a message without labels", () => {
+    const row = render({});
+
+    expect(row.querySelector('[data-testid="mobile-label-chips"]')).toBeNull();
+  });
 });

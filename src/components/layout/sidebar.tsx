@@ -199,12 +199,15 @@ const sidebar_base = ({
     sort_folders_a_z,
     refresh: refresh_folders,
   } = use_folders();
+  const { preferences, update_preference } = use_preferences();
+  const show_label_unread = preferences.sidebar_label_unread_count === true;
   const {
     state: tags_state,
+    unread_counts: tag_unread_counts,
     refresh: refresh_tags,
     reorder_tags,
     sort_tags_a_z,
-  } = use_tags();
+  } = use_tags({ track_unread: show_label_unread });
   const {
     sidebar_aliases: aliases,
     sidebar_hidden_aliases: hidden_aliases,
@@ -216,7 +219,6 @@ const sidebar_base = ({
     unread_counts: alias_unread_counts,
     refresh: refresh_aliases,
   } = use_sidebar_aliases();
-  const { preferences, update_preference } = use_preferences();
 
   const inbox_token = useMemo(
     () =>
@@ -910,6 +912,7 @@ const sidebar_base = ({
         set_selected_item={set_selected_item}
         sort_tags_a_z={sort_tags_a_z}
         tag_refs={tag_refs}
+        tag_unread_counts={show_label_unread ? tag_unread_counts : undefined}
         tags={tags_state.tags}
       />
     ),
