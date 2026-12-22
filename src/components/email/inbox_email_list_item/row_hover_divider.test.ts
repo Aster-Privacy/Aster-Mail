@@ -32,7 +32,11 @@ const globals_css = readFileSync(
 const helpers_source = readFileSync(resolve(here, "helpers.tsx"), "utf8");
 
 function normalize(value: string): string {
-  return value.replace(/\s+/g, " ").trim();
+  return value
+    .replace(/\s+/g, " ")
+    .replace(/\( /g, "(")
+    .replace(/ \)/g, ")")
+    .trim();
 }
 
 function css_rules(): { selectors: string[]; body: string }[] {

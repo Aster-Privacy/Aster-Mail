@@ -106,7 +106,9 @@ describe("AttachmentChip", () => {
       chip.querySelector('[data-testid="attachment-chip-icon"]'),
     ).not.toBeNull();
     expect(chip.querySelector(".rounded-full")).toBeNull();
-    expect(chip.getAttribute("title")).toBe("261127_report.pdf");
+    expect(chip.querySelector(".truncate")?.textContent).toBe(
+      "261127_report.pdf",
+    );
     expect(chip.querySelector(".sr-only")?.textContent).toBe("PDF ");
   });
 

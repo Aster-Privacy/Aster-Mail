@@ -20,7 +20,7 @@
 //
 import type { ContactFormData } from "@/types/contacts";
 
-import { MapPinIcon } from "@heroicons/react/24/outline";
+import { MapPinIcon } from "@heroicons/react/24/solid";
 
 import { ContactFormSection } from "./contact_form_section";
 

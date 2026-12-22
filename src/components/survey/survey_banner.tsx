@@ -20,7 +20,7 @@
 //
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ClipboardDocumentListIcon } from "@heroicons/react/24/outline";
+import { ClipboardDocumentListIcon } from "@heroicons/react/24/solid";
 
 import { SurveyModal } from "./survey_modal";
 

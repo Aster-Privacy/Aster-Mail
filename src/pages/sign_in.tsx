@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -916,13 +917,15 @@ export default function SignInPage() {
                     type="button"
                     onClick={handle_resend_pending}
                   >
-                    {resend_cooldown > 0
-                      ? t("auth.resend_in_seconds", {
-                          seconds: resend_cooldown,
-                        })
-                      : is_resending
-                        ? t("common.loading")
-                        : t("auth.resend_verification_email")}
+                    {resend_cooldown > 0 ? (
+                      t("auth.resend_in_seconds", {
+                        seconds: resend_cooldown,
+                      })
+                    ) : is_resending ? (
+                      <SectionSpinner className="py-0" />
+                    ) : (
+                      t("auth.resend_verification_email")
+                    )}
                   </button>
                 </motion.div>
               )}
@@ -931,7 +934,7 @@ export default function SignInPage() {
             {hub_accounts.length > 0 && (
               <div className="w-full mt-6">
                 <p
-                  className="mb-2 text-start text-[11px] font-medium uppercase tracking-[0.06em]"
+                  className="mb-2 text-start text-[12px] font-medium"
                   style={{ color: "var(--text-muted)" }}
                 >
                   {t("auth.link_device_choose_account")}
@@ -1183,12 +1186,12 @@ export default function SignInPage() {
                 disabled={
                   is_loading || (!!TURNSTILE_SITE_KEY && !captcha_token)
                 }
+                is_loading={is_loading}
                 size="xl"
                 type="submit"
                 variant="depth"
               >
                 {t("auth.sign_in")}
-                {is_loading && <ButtonSpinner />}
               </Button>
             </form>
 

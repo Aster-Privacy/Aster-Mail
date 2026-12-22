@@ -25,9 +25,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   CheckCircleIcon,
   ExclamationCircleIcon,
-  FingerPrintIcon,
   TrashIcon,
-} from "@heroicons/react/24/outline";
+  FingerPrintIcon,
+} from "@heroicons/react/24/solid";
 import { Button, Badge, Island, IslandRow, IslandSection } from "@aster/ui";
 
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
@@ -233,7 +233,7 @@ export function SessionSection({
                           )}
                           <button
                             aria-label={t("settings.sign_out")}
-                            className="w-8 h-8 rounded-[var(--aster-radius-control)] flex items-center justify-center text-txt-muted hover:text-red-500 hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] transition-colors disabled:opacity-50"
                             disabled={revoking_id === session.id}
                             type="button"
                             onClick={() => set_show_confirm_single(session.id)}
@@ -251,7 +251,7 @@ export function SessionSection({
                 })}
 
                 {has_more && (
-                  <div className="px-4 pb-3">
+                  <div className="px-4 py-2">
                     <Button
                       className="w-full"
                       size="sm"

@@ -25,7 +25,7 @@ import type {
 import type { TranslationFn } from "@/components/settings/external_accounts/form_types";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AtSymbolIcon } from "@heroicons/react/24/outline";
+import { AtSymbolIcon } from "@heroicons/react/24/solid";
 import { Button, IslandSection, SettingNote, Spinner } from "@aster/ui";
 
 import {
@@ -245,10 +245,7 @@ export function ForwardingAddressSection({
     }
 
     const created = response.data;
-    const stored = await seal_and_store(
-      created.forwarding.id,
-      created.address,
-    );
+    const stored = await seal_and_store(created.forwarding.id, created.address);
 
     if (!mounted_ref.current) return;
     set_busy(null);
@@ -344,7 +341,9 @@ export function ForwardingAddressSection({
                     disabled={busy !== null}
                     size="sm"
                     variant="ghost"
-                    onClick={() => set_pending({ kind: "replace", id: entry.id })}
+                    onClick={() =>
+                      set_pending({ kind: "replace", id: entry.id })
+                    }
                   >
                     {t("settings.ext_v2_forwarding_replace")}
                   </Button>
@@ -352,7 +351,9 @@ export function ForwardingAddressSection({
                     disabled={busy !== null}
                     size="sm"
                     variant="ghost"
-                    onClick={() => set_pending({ kind: "remove", id: entry.id })}
+                    onClick={() =>
+                      set_pending({ kind: "remove", id: entry.id })
+                    }
                   >
                     {t("settings.ext_v2_forwarding_remove")}
                   </Button>

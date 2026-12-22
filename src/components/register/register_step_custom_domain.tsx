@@ -21,7 +21,7 @@
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 
 import { useState } from "react";
-import { GlobeAltIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import { GlobeAltIcon, MagnifyingGlassIcon } from "@heroicons/react/24/solid";
 
 import {
   OptionList,

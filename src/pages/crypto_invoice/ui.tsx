@@ -19,12 +19,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
+import { CheckIcon } from "@heroicons/react/16/solid";
 import {
   ArrowLeftIcon,
-  CheckIcon,
   ClipboardDocumentIcon,
   ExclamationCircleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { Spinner } from "@/components/ui/spinner";
 

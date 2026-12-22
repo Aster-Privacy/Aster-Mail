@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import "./review.css";
-import { ClockIcon } from "@heroicons/react/24/outline";
+import { ClockIcon } from "@/components/icons/theme_icons";
 import type { BlockMode } from "@/services/api/blocked_senders";
 import type { ScreenerScope } from "@/services/api/screener";
 import type {

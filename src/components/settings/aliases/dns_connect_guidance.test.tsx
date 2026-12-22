@@ -49,8 +49,10 @@ vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: translate, language: "en" }),
 }));
 
+const show_toast = vi.fn();
+
 vi.mock("@/components/toast/simple_toast", () => ({
-  show_toast: vi.fn(),
+  show_toast: (...args: unknown[]) => show_toast(...args),
 }));
 
 const copy_text_or_throw = vi.fn();
@@ -100,6 +102,7 @@ function record(overrides: Partial<DnsRecord> = {}): DnsRecord {
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   copy_text_or_throw.mockReset();
+  show_toast.mockReset();
   copy_text_or_throw.mockResolvedValue(undefined);
 });
 
@@ -114,14 +117,11 @@ afterEach(() => {
 });
 
 function visible_label(button: Element): string {
-  return Array.from(button.querySelectorAll("span span"))
-    .filter((el) => !el.className.includes("invisible"))
-    .map((el) => el.textContent)
-    .join("");
+  return button.textContent ?? "";
 }
 
 describe("copy button", () => {
-  it("shows Copied in place after copying, then returns to Copy", async () => {
+  it("confirms the copy with a toast and keeps the Copy label", async () => {
     const el = await mount(
       <DnsRecordRows domain="example.com" provider={null} record={record()} />,
     );
@@ -134,12 +134,7 @@ describe("copy button", () => {
     });
 
     expect(copy_text_or_throw).toHaveBeenCalledTimes(1);
-    expect(visible_label(button)).toBe("Copied");
-
-    await act(async () => {
-      vi.advanceTimersByTime(2100);
-    });
-
+    expect(show_toast).toHaveBeenCalledWith("Copied", "success");
     expect(visible_label(button)).toBe("Copy");
   });
 
@@ -154,6 +149,11 @@ describe("copy button", () => {
       (button as HTMLButtonElement).click();
     });
 
+    expect(show_toast).toHaveBeenCalledWith(
+      "Nothing was copied. Try again.",
+      "error",
+    );
+    expect(show_toast).not.toHaveBeenCalledWith("Copied", "success");
     expect(visible_label(button)).toBe("Copy");
   });
 });

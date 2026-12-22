@@ -22,13 +22,12 @@ import {
   ArrowDownIcon,
   ArrowRightIcon,
   ArrowUpIcon,
-  BarsArrowDownIcon,
   PencilIcon,
-  PlusIcon,
   SparklesIcon,
   TagIcon,
   TrashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { BarsArrowDownIcon, PlusIcon } from "@heroicons/react/16/solid";
 
 import {
   ContextMenu,

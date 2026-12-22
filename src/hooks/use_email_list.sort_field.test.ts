@@ -267,7 +267,7 @@ describe("use_email_list with a sort field", () => {
 
     await settle();
 
-    const options = mocks.fetch_mail_from_api.mock.calls[0][10];
+    const options = mocks.fetch_mail_from_api.mock.calls[0][9];
 
     expect(options).toMatchObject({
       sort_field: "sender",

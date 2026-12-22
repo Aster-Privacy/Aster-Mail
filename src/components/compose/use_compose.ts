@@ -152,6 +152,7 @@ export interface UseComposeOptions {
   load_contacts_trigger?: unknown;
   enable_offline_queue?: boolean;
   enable_ctrl_enter_send?: boolean;
+  initial_ghost_mode?: boolean;
   restore_undo_in_place?: boolean;
 }
 
@@ -289,6 +290,7 @@ export function use_compose({
   load_contacts_trigger,
   enable_offline_queue = false,
   enable_ctrl_enter_send = false,
+  initial_ghost_mode = false,
   restore_undo_in_place = true,
 }: UseComposeOptions): UseComposeReturn {
   const { t } = use_i18n();
@@ -447,6 +449,10 @@ export function use_compose({
     });
   }, []);
   const ghost_mode = use_ghost_mode();
+  const initial_ghost_resolved = useRef(false);
+  if (selected_sender?.type === "ghost") initial_ghost_resolved.current = true;
+  const initial_ghost_pending =
+    initial_ghost_mode && !initial_ghost_resolved.current;
 
   const attachment_hook = use_compose_attachments();
 
@@ -615,6 +621,7 @@ export function use_compose({
 
   const is_sender_pending = useCallback(
     () =>
+      initial_ghost_pending ||
       sender_is_pending({
         loading: aliases_loading,
         chosen_by_user:
@@ -625,6 +632,7 @@ export function use_compose({
         resolution_ready: preferred_sender_ready || !!preferred_sender_id,
       }),
     [
+      initial_ghost_pending,
       thread_addresses,
       aliases_loading,
       ghost_mode.is_ghost_enabled,

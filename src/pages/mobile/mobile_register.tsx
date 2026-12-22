@@ -102,7 +102,7 @@ export default function MobileRegisterPage() {
         paddingBottom: safe_area_insets.bottom,
       }}
     >
-      <div className="flex min-h-full items-start justify-center px-5 py-8">
+      <div className="flex min-h-full items-center justify-center px-5 py-8">
         <ErrorBoundary>
           <AnimatePresence mode="wait">{render_step_content()}</AnimatePresence>
         </ErrorBoundary>

@@ -19,14 +19,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useEffect, useCallback } from "react";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
-  XMarkIcon,
   ShieldCheckIcon,
   ExclamationTriangleIcon,
   ClockIcon,
   ComputerDesktopIcon,
   ArrowRightStartOnRectangleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Island, IslandRow, PillButton } from "@aster/ui";
 
 import { ConsentGateDialog, FamilyLoadFailed } from "./filters";
@@ -383,6 +383,7 @@ export function SecurityContent({
             </span>
           }
           toggle={{
+            size: "lg",
             checked: policy.require_2fa,
             aria_label: t("settings.fam_org_sec_require_2fa"),
             on_change: (val) => patch_draft({ require_2fa: val }),

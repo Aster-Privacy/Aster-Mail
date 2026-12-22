@@ -39,7 +39,7 @@ export default function MobileForgotPasswordPage() {
       }}
       transition={{ duration: flow.reduce_motion ? 0 : 0.3 }}
     >
-      <div className="flex min-h-full items-start justify-center px-2 py-8">
+      <div className="flex min-h-full items-center justify-center px-2 py-8">
         <AnimatePresence mode="wait">
           <RecoveryScreens key={flow.step} flow={flow} />
         </AnimatePresence>

@@ -34,13 +34,12 @@ import {
 import {
   CreditCardIcon,
   TrashIcon,
-  PlusIcon,
-  CheckIcon,
   StarIcon,
   BuildingLibraryIcon,
   BanknotesIcon,
-} from "@heroicons/react/24/outline";
-import { Button, Input } from "@aster/ui";
+} from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { Badge, Button, Input, IslandEmpty } from "@aster/ui";
 
 import {
   Modal,
@@ -186,8 +185,7 @@ function AddPaymentForm({
   };
 
   const field_wrapper_style = {
-    backgroundColor: "var(--bg-tertiary)",
-    borderColor: "var(--border-secondary)",
+    backgroundColor: "var(--aster-field-bg)",
   } as const;
 
   return (
@@ -200,7 +198,7 @@ function AddPaymentForm({
           {t("settings.card_number")}
         </label>
         <div
-          className="rounded-lg border px-3 py-2.5"
+          className="rounded-[var(--aster-radius-field)] px-4 py-3 focus-within:ring-2 focus-within:ring-brand"
           style={field_wrapper_style}
         >
           <CardNumberElement
@@ -217,7 +215,7 @@ function AddPaymentForm({
             {t("settings.card_expiry")}
           </label>
           <div
-            className="rounded-lg border px-3 py-2.5"
+            className="rounded-[var(--aster-radius-field)] px-4 py-3 focus-within:ring-2 focus-within:ring-brand"
             style={field_wrapper_style}
           >
             <CardExpiryElement options={{ style: element_style }} />
@@ -231,7 +229,7 @@ function AddPaymentForm({
             {t("settings.card_cvc")}
           </label>
           <div
-            className="rounded-lg border px-3 py-2.5"
+            className="rounded-[var(--aster-radius-field)] px-4 py-3 focus-within:ring-2 focus-within:ring-brand"
             style={field_wrapper_style}
           >
             <CardCvcElement options={{ style: element_style }} />
@@ -276,7 +274,7 @@ function AddPaymentForm({
         </Button>
         <Button
           disabled={!stripe || !elements || is_submitting}
-          variant="primary"
+          variant="depth"
           onClick={handle_submit}
         >
           {is_submitting ? (
@@ -536,7 +534,11 @@ export function PaymentMethodsModal({
           show_toast(t("settings.payment_retry_succeeded"), "success");
         } else {
           const retry_error = result.data.decline_reason
-            ? checkout_error_text(t, "CARD_DECLINED", result.data.decline_reason)
+            ? checkout_error_text(
+                t,
+                "CARD_DECLINED",
+                result.data.decline_reason,
+              )
             : t("settings.payment_retry_failed");
 
           show_toast(retry_error, "error");
@@ -563,10 +565,9 @@ export function PaymentMethodsModal({
     return (
       <div
         key={method.id}
-        className="flex items-center justify-between rounded-lg border p-3"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--aster-radius-field)] p-4"
         style={{
-          backgroundColor: "var(--bg-tertiary)",
-          borderColor: "var(--border-secondary)",
+          backgroundColor: "var(--aster-field-bg)",
         }}
       >
         <div className="flex items-center gap-3">
@@ -580,16 +581,9 @@ export function PaymentMethodsModal({
                 {method.display_name}
               </span>
               {method.is_default && (
-                <span
-                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold"
-                  style={{
-                    backgroundColor: "#16a34a",
-                    color: "#fff",
-                  }}
-                >
-                  <CheckIcon className="w-3 h-3" />
+                <Badge className="flex-shrink-0" color="blue">
                   {t("settings.default_card")}
-                </span>
+                </Badge>
               )}
             </div>
             {method.pm_type === "card" &&
@@ -620,7 +614,8 @@ export function PaymentMethodsModal({
             </button>
           )}
           <button
-            className="flex items-center justify-center rounded-xl p-1.5 transition-colors hover:opacity-80"
+            aria-label={t("common.remove")}
+            className="flex size-9 items-center justify-center rounded-full transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-brand"
             disabled={is_any_busy}
             style={{ color: "var(--text-tertiary)" }}
             onClick={() => handle_delete(method.id)}
@@ -652,21 +647,10 @@ export function PaymentMethodsModal({
         )}
 
         {methods.length === 0 && !show_add_form && !load_failed && (
-          <div
-            className="rounded-lg border p-6 text-center"
-            style={{
-              backgroundColor: "var(--bg-tertiary)",
-              borderColor: "var(--border-secondary)",
-            }}
-          >
-            <CreditCardIcon
-              className="w-8 h-8 mx-auto mb-2"
-              style={{ color: "var(--text-tertiary)" }}
-            />
-            <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>
-              {t("settings.no_payment_methods")}
-            </p>
-          </div>
+          <IslandEmpty
+            icon={<CreditCardIcon className="size-8" />}
+            title={t("settings.no_payment_methods")}
+          />
         )}
 
         {methods.length > 0 && (
@@ -702,7 +686,7 @@ export function PaymentMethodsModal({
             <Button
               className="w-full"
               disabled={is_preparing}
-              variant="outline"
+              variant="depth"
               onClick={handle_show_add_form}
             >
               <PlusIcon className="w-4 h-4" />

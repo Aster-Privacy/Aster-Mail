@@ -21,15 +21,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArchiveBoxArrowDownIcon,
-  InformationCircleIcon,
   ExclamationTriangleIcon,
   CheckCircleIcon,
+  InformationCircleIcon,
+  EyeIcon,
+  EyeSlashIcon,
   EnvelopeIcon,
   UserGroupIcon,
   Cog6ToothIcon,
-  EyeIcon,
-  EyeSlashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button, Checkbox } from "@aster/ui";
 
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
@@ -507,6 +507,11 @@ export function ExportModal({ is_open, on_close }: ExportModalProps) {
               }
             />
             <button
+              aria-label={
+                verify_show_password
+                  ? t("settings.hide_password_toggle")
+                  : t("settings.show_password_toggle")
+              }
               className="absolute end-3 top-1/2 -translate-y-1/2 text-txt-muted"
               type="button"
               onClick={() => set_verify_show_password(!verify_show_password)}

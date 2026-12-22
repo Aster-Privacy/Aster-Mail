@@ -22,9 +22,9 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ClipboardDocumentIcon,
-  ExclamationTriangleIcon,
   QuestionMarkCircleIcon,
-} from "@heroicons/react/24/outline";
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/solid";
 
 import { Button } from "@/components/ui/button";
 import { RoundedQrCode } from "@/components/ui/rounded_qr_code";

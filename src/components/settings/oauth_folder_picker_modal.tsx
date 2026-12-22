@@ -22,7 +22,7 @@ import type { OAuthFolderList } from "@/services/api/external_accounts/api";
 import type { PickerFolder } from "@/services/external_account_setup";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FolderIcon, InboxIcon } from "@heroicons/react/24/outline";
+import { FolderIcon, InboxIcon } from "@heroicons/react/24/solid";
 import {
   Button,
   Island,
@@ -78,44 +78,49 @@ export function OAuthFolderPickerModal({
   const [load_failed, set_load_failed] = useState(false);
   const [load_error, set_load_error] = useState<string | undefined>();
 
-  const load = useCallback(async (token: string, is_stale: () => boolean) => {
-    set_is_loading(true);
-    set_load_failed(false);
-    set_load_error(undefined);
-    const response = await list_oauth_folders(token);
+  const load = useCallback(
+    async (token: string, is_stale: () => boolean) => {
+      set_is_loading(true);
+      set_load_failed(false);
+      set_load_error(undefined);
+      const response = await list_oauth_folders(token);
 
-    if (is_stale()) return;
-    set_is_loading(false);
-    if (response.error || !response.data) {
-      set_load_failed(true);
-      set_load_error(
-        response.server_code === "EXTERNAL_ACCOUNT_PROVIDER_NOT_READY"
-          ? response.error
-          : undefined,
+      if (is_stale()) return;
+      set_is_loading(false);
+      if (response.error || !response.data) {
+        set_load_failed(true);
+        set_load_error(
+          response.server_code === "EXTERNAL_ACCOUNT_PROVIDER_NOT_READY"
+            ? response.error
+            : undefined,
+        );
+
+        return;
+      }
+      const offered = picker_folders(response.data.folders ?? []);
+
+      set_listed(response.data);
+      set_folders(offered);
+      const importable = new Set(
+        (response.data.folders ?? [])
+          .filter((folder) => !folder.excluded)
+          .map((folder) => folder.name),
       );
 
-      return;
-    }
-    const offered = picker_folders(response.data.folders ?? []);
-
-    set_listed(response.data);
-    set_folders(offered);
-    const importable = new Set(
-      (response.data.folders ?? [])
-        .filter((folder) => !folder.excluded)
-        .map((folder) => folder.name),
-    );
-
-    set_selected(
-      new Set(
-        for_import
-          ? offered
-              .filter((folder) => folder.is_inbox || importable.has(folder.name))
-              .map((folder) => folder.name)
-          : default_selected_folders(offered),
-      ),
-    );
-  }, [for_import]);
+      set_selected(
+        new Set(
+          for_import
+            ? offered
+                .filter(
+                  (folder) => folder.is_inbox || importable.has(folder.name),
+                )
+                .map((folder) => folder.name)
+            : default_selected_folders(offered),
+        ),
+      );
+    },
+    [for_import],
+  );
 
   useEffect(() => {
     set_listed(null);
@@ -249,6 +254,7 @@ export function OAuthFolderPickerModal({
                       </span>
                     }
                     toggle={{
+                      size: "lg",
                       checked: selected.has(folder.name),
                       on_change: (checked) => toggle(folder.name, checked),
                     }}

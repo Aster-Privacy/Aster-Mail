@@ -331,7 +331,7 @@ export function AdvancedSearchModal({
 
                 {!state.raw_query && (
                   <div className="search_divider_t p-4">
-                    <div className="text-xs font-semibold uppercase tracking-wider mb-3 text-txt-muted">
+                    <div className="text-[12px] font-semibold mb-3 text-txt-muted">
                       {t("mail.search_operators")}
                     </div>
                     <div className="grid grid-cols-2 gap-2">

@@ -25,7 +25,7 @@ import {
   ArrowRightStartOnRectangleIcon,
   EnvelopeIcon,
   LifebuoyIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -60,7 +60,7 @@ import { app_locale, get_display_time_zone } from "@/utils/date_format";
 const SUPPORT_ADDRESS = "hello@astermail.org";
 const EXPIRING_SOON_DAYS = 30;
 const TRANSFER_LOCK_DAYS = 60;
-const MAIL_SETUP_PATH = "/settings/domains";
+const MAIL_SETUP_PATH = "/domains/manage";
 const ROW_DIVIDER =
   "1px solid color-mix(in srgb, var(--text-primary) 8%, transparent)";
 

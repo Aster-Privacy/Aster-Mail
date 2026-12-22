@@ -25,6 +25,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+function without_mask_ids(markup: string | undefined): string | undefined {
+  return markup?.replace(/(not_spam|mark_unread)_[A-Za-z0-9_]+/g, "$1");
+}
+
+
 vi.mock("@/components/ui/dropdown_menu", () => {
   const Pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
   const Item = ({ children }: { children?: ReactNode }) => (
@@ -154,7 +159,7 @@ function icon_markup(Icon: Icon): string | undefined {
   const icon_root = createRoot(host);
 
   act(() => icon_root.render(<Icon />));
-  const markup = host.querySelector("svg")?.innerHTML;
+  const markup = without_mask_ids(host.querySelector("svg")?.innerHTML);
 
   act(() => icon_root.unmount());
 
@@ -166,7 +171,7 @@ function menu_icon(label: string): string | undefined {
     container!.querySelectorAll('[role="menuitem"]'),
   ).find((node) => node.textContent === label);
 
-  return item?.querySelector("svg")?.innerHTML;
+  return without_mask_ids(item?.querySelector("svg")?.innerHTML);
 }
 
 function render_block(

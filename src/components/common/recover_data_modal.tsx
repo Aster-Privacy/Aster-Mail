@@ -20,7 +20,7 @@
 //
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@aster/ui";
-import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
+import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/solid";
 
 import { show_toast } from "@/components/toast/simple_toast";
 import {
@@ -64,8 +64,7 @@ const FAILED_RECOVERY: LockedDataRecovery = {
   rate_limited: false,
   wrong_password: false,
 };
-const FIELD_CLASS =
-  "aster_input aster_input_lg";
+const FIELD_CLASS = "aster_input aster_input_lg";
 
 interface RecoverDataModalProps {
   account_id: string;

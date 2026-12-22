@@ -21,7 +21,7 @@
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
 import { Island, type IslandTone } from "@aster/ui";
-import { ExclamationCircleIcon } from "@heroicons/react/24/outline";
+import { ExclamationCircleIcon } from "@heroicons/react/24/solid";
 
 type NoticeTone = "warning" | "danger" | "neutral";
 

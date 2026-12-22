@@ -22,7 +22,7 @@ import type { DecryptedThreadMessage } from "@/types/thread";
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useCallback, useEffect, useRef, forwardRef } from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { ProfileAvatar } from "@/components/ui/profile_avatar";

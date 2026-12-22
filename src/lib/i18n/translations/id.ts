@@ -86,6 +86,7 @@ const common_id_additional = {
   apply: "Terapkan",
   manage: "Kelola",
   undo: "Urungkan",
+  undo_all: "Urungkan semua {count}",
   send_now: "Kirim sekarang",
   create_subfolder: "Buat subfolder",
   mute_notifications: "Bisukan notifikasi",
@@ -407,6 +408,8 @@ const common_id_additional = {
   password_strength_fair: "Sedang",
   password_strength_strong: "Kuat",
   password_strength_very_secure: "Sangat kuat",
+  password_strength_very_secure_tip:
+    "Your password is long and unique enough to resist guessing.",
   selected: "dipilih",
   are_you_sure: "Anda yakin?",
   go_back: "Kembali",
@@ -578,9 +581,32 @@ const common_id_additional = {
   host_name: "Nama host",
   dns_required: "Wajib",
   dns_recommended: "Disarankan",
+  dns_required_tip:
+    "Your domain needs this record for mail to work. Add it at your DNS provider, then verify.",
+  dns_recommended_tip:
+    "Optional. This record improves delivery and security, but mail works without it.",
+  dns_check_txt_tip:
+    "Proves you own the domain. Aster looks for this record to confirm it.",
+  dns_check_mx_tip:
+    "Sends incoming mail for your domain to Aster. Without it, you can't receive mail.",
+  dns_check_spf_tip:
+    "Lists the servers allowed to send mail for your domain, so it's less likely to land in spam.",
+  dns_check_dkim_tip:
+    "Adds a signature to your outgoing mail so recipients can tell it wasn't altered.",
+  dns_check_dmarc_tip:
+    "Tells recipients what to do with mail that fails SPF or DKIM checks.",
+  dns_status_verified: "Verified",
+  dns_status_warning: "Not set up yet",
+  dns_status_failed: "Record missing",
+  dns_status_verified_note: "Aster found this record and it is correct.",
+  dns_status_warning_note:
+    "Aster hasn't found this record yet. Add it at your DNS provider, then verify.",
+  dns_status_failed_note:
+    "This record worked before, but Aster can't find it now. Add it again at your DNS provider.",
   dns_caveat_mx_replaces_existing:
     "Ini akan menggantikan semua data MX yang sudah ada. Hapus data MX dari penyedia email lama Anda, atau email baru tidak akan sampai ke Aster.",
-  dns_caveat_spf_single_record_other_senders: "Domain Anda hanya boleh memiliki satu catatan TXT yang diawali v=spf1. Jika sudah ada, tambahkan {{include}} ke catatan tersebut, jangan membuat catatan kedua.",
+  dns_caveat_spf_single_record_other_senders:
+    "Domain Anda hanya boleh memiliki satu catatan TXT yang diawali v=spf1. Jika sudah ada, tambahkan {{include}} ke catatan tersebut, jangan membuat catatan kedua.",
   dns_caveat_dmarc_add_after_spf_dkim:
     "Tambahkan ini terakhir, setelah SPF dan DKIM sama-sama terverifikasi. Jika diterbitkan terlalu awal, email Anda sendiri dapat masuk ke spam.",
   dns_caveat_dkim_long_value:
@@ -1007,9 +1033,11 @@ const common_id_additional = {
   folder_label: "Folder",
   please_enter_valid_url:
     "Alamat web ini tidak valid. Masukkan tautan lengkap seperti https://example.com.",
-  contact_import_hint: "Nama perusahaan atau nomor telepon sudah cukup. Anda dapat meninjau setiap kontak sebelum mengimpor.",
+  contact_import_hint:
+    "Nama perusahaan atau nomor telepon sudah cukup. Anda dapat meninjau setiap kontak sebelum mengimpor.",
   contact_import_auto: "Otomatis",
-  contact_import_skips: "Detail kontak tidak ditemukan dalam entri berikut: {{records}}. Periksa pemetaan kolom atau tambahkan nama perusahaan atau nomor telepon.",
+  contact_import_skips:
+    "Detail kontak tidak ditemukan dalam entri berikut: {{records}}. Periksa pemetaan kolom atau tambahkan nama perusahaan atau nomor telepon.",
   csv_file_empty: "File CSV ini tidak berisi baris data. Coba file lain.",
   label_name_cannot_be_empty: "Masukkan nama untuk label ini.",
   folder_name_cannot_be_empty: "Masukkan nama untuk folder ini.",
@@ -1064,6 +1092,8 @@ const common_id_additional = {
   end_to_end_encrypted_label: "Dienkripsi ujung ke ujung",
   encrypted_in_transit_stored:
     "Dienkripsi saat transit dan disimpan dalam keadaan terenkripsi.",
+  encrypted_in_transit_from_aster:
+    "Pesan ini berasal dari Aster, jadi Aster mengetahui isinya saat mengirimnya. Pesan ini dilindungi saat transit, tetapi tidak dienkripsi ujung ke ujung.",
   only_you_and_sender: "Hanya Anda dan pengirim yang dapat membacanya.",
   only_you_and_sender_details_from_server:
     "Hanya Anda dan pengirim yang dapat membaca pesan ini. Server menyediakan nama pengirim, penerima, dan tanggal, sehingga informasi tersebut tidak tercakup dalam enkripsi ujung ke ujung.",
@@ -1141,14 +1171,12 @@ const common_id_additional = {
     "{{email}} kunci akun: sebelumnya {{prior}}, sekarang {{current}}.",
   key_trust_identity_key_detail:
     "{{email}} kunci identitas: sebelumnya {{prior}}, sekarang {{current}}.",
-  key_trust_unconfirmed_title:
-    "Kunci enkripsi belum dikonfirmasi",
+  key_trust_unconfirmed_title: "Kunci enkripsi belum dikonfirmasi",
   key_trust_unconfirmed_message:
     "Perangkat ini belum mengonfirmasi kunci enkripsi untuk {{recipients}}. Sebelum melanjutkan, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain.",
   key_trust_unconfirmed_detail:
     "Sidik jari kunci saat ini untuk {{email}}: {{current}}.",
-  key_trust_unconfirmed_confirm:
-    "Percayai kunci",
+  key_trust_unconfirmed_confirm: "Percayai kunci",
   post_quantum_downgrade_title:
     "Kirim tanpa kunci pascakuantum yang diharapkan?",
   post_quantum_downgrade_message:
@@ -1407,8 +1435,10 @@ const common_id_additional = {
   recover_data_success: "Data lama Anda berhasil dibuka.",
   recover_data_no_match:
     "Kata sandi tersebut tidak dapat membuka data apa pun. Coba kata sandi lama lainnya.",
-  recover_data_current_password: "Itu adalah kata sandi Anda saat ini. Masukkan kata sandi yang Anda gunakan sebelum perubahan kata sandi terakhir.",
-  recover_data_unrecoverable_note: "Pemulihan hanya berfungsi untuk data yang terkunci karena perubahan atau reset kata sandi. Jika Anda tidak pernah mengubah atau mereset kata sandi, item yang terkunci tidak dapat dipulihkan, dan Anda dapat meminta pengirim untuk mengirimkannya lagi.",
+  recover_data_current_password:
+    "Itu adalah kata sandi Anda saat ini. Masukkan kata sandi yang Anda gunakan sebelum perubahan kata sandi terakhir.",
+  recover_data_unrecoverable_note:
+    "Pemulihan hanya berfungsi untuk data yang terkunci karena perubahan atau reset kata sandi. Jika Anda tidak pernah mengubah atau mereset kata sandi, item yang terkunci tidak dapat dipulihkan, dan Anda dapat meminta pengirim untuk mengirimkannya lagi.",
   recover_data_code_description:
     "Untuk membuka email dari sebelum pengaturan ulang kata sandi, masukkan salah satu kode pemulihan yang Anda simpan sebelum pengaturan ulang.",
   recover_data_code_no_match:
@@ -1440,8 +1470,10 @@ const common_id_additional = {
     "Pembayaran terakhir Anda tidak berhasil. Perbarui metode pembayaran dalam {{days}} hari agar paket Anda tetap aktif.",
   payment_past_due_action: "Perbarui pembayaran",
   pay_now: "Bayar sekarang",
-  payment_past_due_pay_message: "Pembayaran terakhir Anda tidak berhasil. Bayar sekarang untuk mempertahankan {{plan}}.",
-  payment_past_due_pay_message_days: "Pembayaran terakhir Anda tidak berhasil. Bayar dalam {{days}} hari untuk mempertahankan {{plan}}.",
+  payment_past_due_pay_message:
+    "Pembayaran terakhir Anda tidak berhasil. Bayar sekarang untuk mempertahankan {{plan}}.",
+  payment_past_due_pay_message_days:
+    "Pembayaran terakhir Anda tidak berhasil. Bayar dalam {{days}} hari untuk mempertahankan {{plan}}.",
   subscriptions: "Langganan",
   unsubscribed_count: "Berhenti berlangganan ({{count}})",
   one_click_unsubscribe: "Mendukung berhenti berlangganan sekali klik",
@@ -2040,11 +2072,6 @@ const common_id_additional = {
   no_other_contacts: "Tidak ada kontak lainnya",
   other_contacts_hint:
     "Alamat yang disimpan dari email Anda tetapi belum memiliki nama akan muncul di sini.",
-  add_birthdays: "Tambahkan tanggal lahir",
-  add_birthdays_hint:
-    "Tambahkan tanggal lahir ke kontak dan Aster akan mengingatkan Anda sebelum harinya.",
-  birthdays_upcoming: "{{count}} ulang tahun akan datang",
-  birthdays_upcoming_one: "{{count}} ulang tahun akan datang",
   add_new_group: "Grup baru",
   add_to_group: "Tambahkan ke grup",
   added_to_group: "Ditambahkan ke grup",
@@ -2172,7 +2199,8 @@ const settings_id_additional = {
     "Paket {{plan}} diperlukan untuk pelacakan tanda terima dan pengiriman",
   plan_required_for_primary_renames:
     "Paket {{plan}} diperlukan untuk mengubah alamat utama",
-  plan_required_for_display_address: "Paket {{plan}} diperlukan untuk memilih alamat tampilan",
+  plan_required_for_display_address:
+    "Paket {{plan}} diperlukan untuk memilih alamat tampilan",
   plan_required_for_sender_pinning:
     "Paket {{plan}} diperlukan untuk menyematkan pengirim",
   plan_required_for_reverse_contacts:
@@ -2346,10 +2374,14 @@ const settings_id_additional = {
   cancel_reason_payment_issue: "Masalah pembayaran atau tagihan",
   cancel_reason_no_auto_renew: "Saya tidak ingin perpanjangan otomatis",
   cancel_reason_duplicate_account: "Saya punya akun Aster lain",
-  cancel_reason_placeholder_delivery_problems: "Pesan mana yang gagal terkirim atau tidak sampai?",
-  cancel_reason_placeholder_payment_issue: "Apa yang salah dengan pembayarannya?",
-  cancel_reason_placeholder_no_auto_renew: "Bagaimana Anda lebih suka membayar?",
-  cancel_reason_placeholder_duplicate_account: "Mengapa Anda mempertahankan akun yang lain?",
+  cancel_reason_placeholder_delivery_problems:
+    "Pesan mana yang gagal terkirim atau tidak sampai?",
+  cancel_reason_placeholder_payment_issue:
+    "Apa yang salah dengan pembayarannya?",
+  cancel_reason_placeholder_no_auto_renew:
+    "Bagaimana Anda lebih suka membayar?",
+  cancel_reason_placeholder_duplicate_account:
+    "Mengapa Anda mempertahankan akun yang lain?",
   cancel_reason_text_placeholder:
     "Ada hal lain yang ingin Anda sampaikan? (opsional)",
   cancel_reason_placeholder_too_expensive:
@@ -2730,7 +2762,7 @@ const settings_id_additional = {
     "Anda mengajukan pada {{ date }}. Kami membalas lewat email ke alamat di pengajuan Anda.",
   partner_apply_title: "Ajukan ke program afiliasi",
   partner_apply_description:
-    "Ceritakan perusahaan Anda dan cara Anda akan menampilkan Aster Mail.",
+    "Ceritakan perusahaan Anda dan cara Anda akan menampilkan Aster.",
   partner_field_company: "Perusahaan",
   partner_field_website: "Situs web",
   partner_field_contact_name: "Nama Anda",
@@ -2738,7 +2770,7 @@ const settings_id_additional = {
   partner_field_site_type: "Yang Anda kelola",
   partner_field_audience: "Pengunjung atau pengikut per bulan",
   partner_field_commission: "Tarif komisi",
-  partner_field_plan: "Rencana Anda untuk mempromosikan Aster Mail",
+  partner_field_plan: "Rencana Anda untuk mempromosikan Aster",
   partner_site_type_review_site: "Situs ulasan atau perbandingan",
   partner_site_type_blog: "Blog atau publikasi",
   partner_site_type_video: "Kanal video atau media sosial",
@@ -2755,9 +2787,9 @@ const settings_id_additional = {
   partner_higher_rate_hint:
     "Dalam rencana Anda, sebutkan tarif yang Anda inginkan dan audiens yang dapat Anda jangkau.",
   partner_plan_hint:
-    "Sertakan halaman, daftar, atau video tempat Aster Mail akan muncul.",
+    "Sertakan halaman, daftar, atau video tempat Aster akan muncul.",
   partner_apply_note:
-    "Kami menggunakan data ini hanya untuk meninjau pengajuan Anda. Komisi dibatasi $5.000 per bulan kalender, dan mitra wajib mengungkapkan bahwa mereka menerimanya di mana pun mereka mempromosikan Aster Mail.",
+    "Kami menggunakan data ini hanya untuk meninjau pengajuan Anda. Komisi dibatasi $5.000 per bulan kalender, dan mitra wajib mengungkapkan bahwa mereka menerimanya di mana pun mereka mempromosikan Aster.",
   partner_send: "Kirim pengajuan",
   partner_sent: "Pengajuan terkirim",
   partner_error_company: "Masukkan nama perusahaan Anda.",
@@ -2933,7 +2965,8 @@ const settings_id_additional = {
   dmarc_record: "Data DMARC (TXT)",
   tls_reporting: "Pelaporan TLS",
   tlsrpt_record: "Data TLS-RPT",
-  tlsrpt_description: "Server penerima mengirimi Anda ringkasan harian saat pengiriman terenkripsi ke domain Anda gagal, sehingga Anda tahu masalahnya sebelum pengguna Anda.",
+  tlsrpt_description:
+    "Server penerima mengirimi Anda ringkasan harian saat pengiriman terenkripsi ke domain Anda gagal, sehingga Anda tahu masalahnya sebelum pengguna Anda.",
   dns_instruction_set_tlsrpt_host:
     "Salin nama host yang ditampilkan di bawah ke kolom host",
   dns_instruction_set_tlsrpt_value:
@@ -3075,6 +3108,14 @@ const settings_id_additional = {
   keyserver_status_not_published: "Belum dipublikasikan",
   keyserver_status_awaiting: "Menunggu konfirmasi",
   keyserver_status_failed: "Gagal",
+  keyserver_tip_published:
+    "Your public key is listed on keyservers. People who look up your address can find it and encrypt mail to you.",
+  keyserver_tip_not_published:
+    "Your public key is not listed on any keyserver yet. Nobody can find it by searching, so publish it only if you want people to encrypt mail to you with a key lookup.",
+  keyserver_tip_awaiting:
+    "A keyserver sent a confirmation email. Open it and confirm to finish publishing your key.",
+  keyserver_tip_failed:
+    "Publishing your key did not work. Try again in a few minutes.",
   keyserver_awaiting_hint:
     "Kunci Anda telah diunggah. Periksa kotak masuk untuk email konfirmasi dari keys.openpgp.org dan klik tautannya untuk menyelesaikan publikasi.",
   keyserver_failed_hint:
@@ -3633,6 +3674,8 @@ const settings_id_additional = {
   font_size_description:
     "Mengubah ukuran teks email dan sebagian teks di aplikasi. Untuk memperbesar semuanya, gunakan zoom browser.",
   font_size_reset: "Atur ulang",
+  font_size_decrease: "Teks lebih kecil",
+  font_size_increase: "Teks lebih besar",
   font_size_description_desktop:
     "Mengubah ukuran teks email dan sebagian teks di aplikasi. Untuk memperbesar semuanya, ubah Ukuran antarmuka di Tampilan.",
   interface_zoom: "Ukuran antarmuka",
@@ -3721,6 +3764,88 @@ const settings_id_additional = {
   domain_receives_mail_send_pending:
     "Dapat menerima email. Untuk mengirim dari domain ini, selesaikan penyiapan.",
   used_count: "{{current}} / {{max}} digunakan",
+  domains_usage_tip:
+    "You have used {{current}} of {{max}} domains on your plan.",
+  domains_app_what_you_can_do: "What you can do",
+  domains_app_know_heading: "Good to know",
+  domains_app_know_middleman_title: "Aster handles the registrar for you",
+  domains_app_know_middleman_desc:
+    "Aster registers and manages your domain through NameSilo, an ICANN-accredited registrar. You work only with Aster, and you never need a separate registrar account.",
+  domains_app_know_privacy_title: "Your details stay private",
+  domains_app_know_privacy_desc:
+    "Aster keeps your contact details out of public WHOIS where the registry allows. A few extensions require public data, and Aster cannot hide it there.",
+  domains_app_know_accurate_title: "Registration details must be accurate",
+  domains_app_know_accurate_desc:
+    "ICANN rules require accurate contact details for every domain. A domain with false details can be suspended.",
+  domains_app_know_transfer_title: "New domains are locked for 60 days",
+  domains_app_know_transfer_desc:
+    "ICANN rules lock every new registration and transfer for 60 days. You can move the domain to another registrar after that.",
+  domains_app_know_renew_title: "Renewals keep your addresses working",
+  domains_app_know_renew_desc:
+    "You see the renewal price before you pay. If a domain expires, its website and email addresses stop working, so turn on automatic renewal or renew it yourself.",
+  domains_app_know_refund_title: "Registrations are final",
+  domains_app_know_refund_desc:
+    "Check the name before you pay. If the domain becomes unavailable before Aster registers it, you are refunded automatically.",
+  domains_app_info_dns:
+    "DNS records are public settings that tell the internet where to deliver your mail and how to check it came from you. MX records receive mail. SPF, DKIM, and DMARC help other servers trust mail from your domain.",
+  domains_app_info_whois:
+    "WHOIS is a public directory that lists who registered a domain. Aster keeps your details out of it where the registry allows.",
+  domains_app_info_icann:
+    "ICANN is the nonprofit that sets the rules for domain names. Every registrar must follow them.",
+  domains_app_info_lock:
+    "A registrar lock stops a domain from moving to another registrar. ICANN requires it for the first 60 days after a new registration or transfer.",
+  domains_app_terms: "Terms of service",
+  domains_app_moved_note:
+    "Your current domains have moved over to Aster Domains automatically. Nothing has changed, and this is a new interface for the same domains.",
+  domain_action_hide_records: "Hide DNS records",
+  domain_action_manage_dns: "Edit DNS records",
+  domain_action_registration: "Renewal and registration",
+  domains_app_process_heading: "How it works",
+  domains_app_step_choose_title: "Choose a domain",
+  domains_app_step_choose_desc:
+    "Search for a name, transfer one in, or connect your own.",
+  domains_app_step_register_title: "Pay and register",
+  domains_app_step_register_desc:
+    "Aster registers it for you, with no separate registrar account.",
+  domains_app_step_dns_title: "Set up DNS",
+  domains_app_step_dns_desc: "Aster adds and checks your mail records.",
+  domains_app_step_address_title: "Add addresses",
+  domains_app_step_address_desc:
+    "Create addresses on the domain and use them in Aster Mail.",
+  domains_app_step_renew_title: "Renew",
+  domains_app_step_renew_desc:
+    "See the price first, then turn on automatic renewal.",
+  domains_app_title: "Aster Domains",
+  domains_app_intro:
+    "Register domains, manage your DNS, and run everything through Aster as your DNS provider.",
+  domains_app_register_title: "Register new domains",
+  domains_app_register_desc:
+    "Search for a domain and buy it. Aster sets up your mail DNS records for you.",
+  domains_app_transfer_title: "Transfer domains in",
+  domains_app_transfer_desc:
+    "Move a domain you already own to Aster and manage it in one place.",
+  domains_app_dns_title: "Manage your DNS",
+  domains_app_dns_desc:
+    "Edit records, check your email setup, and control renewals without leaving Aster.",
+  domains_app_connect_title: "Connect a domain you own",
+  domains_app_connect_desc:
+    "Keep your registrar and use the domain with Aster Mail addresses.",
+  domains_app_more_note:
+    "We may add more services to Aster Domains, and some may be free with your Aster account.",
+  domains_app_open: "Open Aster Domains",
+  domains_app_path_heading: "Which one are you?",
+  domains_app_path_own_title: "I already have a domain",
+  domains_app_path_own_desc:
+    "Keep it at your current registrar. Aster shows you the DNS records to add there, then checks them for you.",
+  domains_app_manage_cta: "Manage my domains",
+  domains_app_path_own_cta: "Add my domain",
+  domains_app_path_buy_title: "I need a domain",
+  domains_app_path_buy_desc:
+    "Search for a name and buy it from Aster. We set up all DNS records for you, so there is nothing to copy.",
+  domains_app_path_buy_cta: "Buy a domain",
+  domains_app_learn_more: "Learn more",
+  app_version_tip:
+    "This is your current version number. It tells you which release of {{product}} you are using. Include it when you contact support so we can match your report to the right release, and check Settings to see if an update is available.",
   alias_usage_remaining: "{{count}} alias tersisa pada paket Anda",
   alias_usage_remaining_one: "{{count}} alias tersisa pada paket Anda",
   alias_usage_remaining_other: "{{count}} alias tersisa pada paket Anda",
@@ -3730,6 +3855,7 @@ const settings_id_additional = {
     "{{plan}} memberi Anda alias tanpa batas dengan harga {{price}} per bulan.",
   alias_cap_upsell_alternative:
     "{{plan}} menghapus batas alias jika Anda membutuhkan lebih banyak.",
+  alias_cap_upsell_title: "Dapatkan lebih banyak alias",
   alias_cap_upsell_cta: "Tingkatkan ke {{plan}}",
   special_offer_button: "Penawaran khusus",
   special_offer_title: "Email privat, setengah harga",
@@ -3778,8 +3904,10 @@ const settings_id_additional = {
     "Dapatkan diskon {{percent}}% untuk paket tahunan apa pun, atau paket bulanan apa pun kecuali Star, selama {{months}} bulan pertama.",
   holiday_offer_hero_off: "DISKON",
   holiday_offer_hero_first_months: "untuk {{months}} bulan pertama Anda",
-  holiday_offer_title: "Penawaran liburan: diskon {{percent}}% selama {{months}} bulan",
-  holiday_offer_body: "Dapatkan diskon {{percent}}% untuk {{months}} bulan pertama pada paket tahunan apa pun, atau paket bulanan apa pun kecuali Star.",
+  holiday_offer_title:
+    "Penawaran liburan: diskon {{percent}}% selama {{months}} bulan",
+  holiday_offer_body:
+    "Dapatkan diskon {{percent}}% untuk {{months}} bulan pertama pada paket tahunan apa pun, atau paket bulanan apa pun kecuali Star.",
   holiday_offer_mode_label: "Untuk siapa penawaran ini",
   holiday_offer_for_me: "Untuk saya",
   holiday_offer_as_gift: "Sebagai hadiah",
@@ -3794,14 +3922,19 @@ const settings_id_additional = {
   gift_button_hide: "Sembunyikan tombol hadiah",
   gift_button_dont_show: "Jangan tampilkan tombol hadiah lagi",
   gift_button_hidden_toast: "Tombol hadiah disembunyikan.",
-  gift_error_limit_reached: "Anda telah membeli jumlah hadiah maksimum untuk penawaran ini.",
-  gift_error_checkouts_open: "Anda memiliki beberapa pembelian hadiah yang belum selesai. Coba lagi nanti.",
+  gift_error_limit_reached:
+    "Anda telah membeli jumlah hadiah maksimum untuk penawaran ini.",
+  gift_error_checkouts_open:
+    "Anda memiliki beberapa pembelian hadiah yang belum selesai. Coba lagi nanti.",
   gift_error_unavailable: "Hadiah tidak tersedia saat ini.",
   gift_error_already_redeemed: "Hadiah ini sudah ditukarkan.",
   gift_error_void: "Hadiah ini tidak berlaku lagi.",
-  gift_error_not_found: "Tautan hadiah ini tidak valid. Pastikan Anda menyalin seluruh tautan.",
-  gift_error_own_purchase: "Anda tidak dapat menukarkan hadiah yang Anda beli. Kirim tautannya kepada penerima hadiah.",
-  gift_error_recipient_has_plan: "Akun ini sudah memiliki paket berbayar. Untuk menggunakan hadiah ini, masuk dengan akun yang memakai paket gratis.",
+  gift_error_not_found:
+    "Tautan hadiah ini tidak valid. Pastikan Anda menyalin seluruh tautan.",
+  gift_error_own_purchase:
+    "Anda tidak dapat menukarkan hadiah yang Anda beli. Kirim tautannya kepada penerima hadiah.",
+  gift_error_recipient_has_plan:
+    "Akun ini sudah memiliki paket berbayar. Untuk menggunakan hadiah ini, masuk dengan akun yang memakai paket gratis.",
   gift_error_generic: "Terjadi kesalahan. Coba lagi.",
   gift_status_ready: "Siap dikirim",
   gift_status_redeemed: "Sudah ditukarkan",
@@ -3810,35 +3943,42 @@ const settings_id_additional = {
   gift_row_title: "{{plan}} selama {{term}}",
   gift_copy_link: "Salin tautan",
   gift_buy_unavailable: "Hadiah sedang tidak dijual saat ini.",
-  gift_purchase_received: "Terima kasih atas pembelian Anda. Tautan hadiah Anda akan segera muncul di sini.",
+  gift_purchase_received:
+    "Terima kasih atas pembelian Anda. Tautan hadiah Anda akan segera muncul di sini.",
   gift_purchase_cancelled: "Pembayaran dibatalkan. Anda tidak dikenai biaya.",
   gift_back_to_mail: "Kembali ke Mail",
   gift_page_title: "Hadiah",
-  gift_page_body: "Kirim setiap tautan kepada orang yang dituju. Untuk menukarkannya, mereka masuk atau membuat akun.",
-  gift_pending: "Pembayaran Anda sedang dikonfirmasi. Tautan hadiah Anda akan segera muncul di sini.",
+  gift_page_body:
+    "Kirim setiap tautan kepada orang yang dituju. Untuk menukarkannya, mereka masuk atau membuat akun.",
+  gift_pending:
+    "Pembayaran Anda sedang dikonfirmasi. Tautan hadiah Anda akan segera muncul di sini.",
   gift_buy_title: "Berikan hadiah",
   gift_redeem_unavailable_title: "Hadiah ini tidak tersedia",
   gift_redeemed_title: "Anda sekarang memiliki {{plan}}",
   gift_redeemed_body: "Hadiah Anda berlaku selama {{term}}.",
   gift_open_mail: "Buka Aster Mail",
   gift_redeem_title: "Anda mendapatkan Aster {{plan}} sebagai hadiah",
-  gift_redeem_body: "Seseorang memberi Anda {{term}} Aster {{plan}}. Untuk menukarkannya, masuk dengan akun paket gratis.",
+  gift_redeem_body:
+    "Seseorang memberi Anda {{term}} Aster {{plan}}. Untuk menukarkannya, masuk dengan akun paket gratis.",
   gift_redeem_cta: "Tukarkan hadiah",
   gift_redeem_fine_print: "Hadiah berlaku untuk akun yang sedang Anda gunakan.",
   gift_create_account: "Buat akun",
   gift_sign_in: "Masuk",
   gift_billing_entry_title: "Berikan Aster sebagai hadiah",
-  gift_billing_entry_body: "Beli Aster untuk orang lain dan kirim tautan untuk menukarkannya.",
+  gift_billing_entry_body:
+    "Beli Aster untuk orang lain dan kirim tautan untuk menukarkannya.",
   gift_billing_entry_cta: "Berikan hadiah",
   gift_hero_line: "Hadiahkan Aster {{percent}}% lebih murah",
   gift_modal_title: "Hadiahkan Aster",
   gift_page_headline: "Hadiahkan Aster {{percent}}% lebih murah",
-  gift_recipient_benefit: "Penerima mendapat kotak masuk dan kalender pribadi yang terenkripsi, tanpa iklan.",
+  gift_recipient_benefit:
+    "Penerima mendapat kotak masuk dan kalender pribadi yang terenkripsi, tanpa iklan.",
   gift_offer_ends_on: "Penawaran berakhir {{date}}",
   gift_features_title: "Yang didapat dengan {{plan}}",
   gift_cta_full: "Hadiahkan {{plan}} {{term}} seharga {{price}}",
   gift_how_it_works: "Bayar sekali. Hadiah tidak pernah diperpanjang.",
-  gift_page_lead: "Berikan email pribadi dan kalender pribadi yang dilindungi enkripsi end-to-end kepada teman atau anggota keluarga. Pilih paket dan durasi, bayar sekali, lalu kirim tautan hadiahnya. Aster tidak punya iklan dan tidak punya investor, jadi setiap hadiah membantu mendanai pengembangan berikutnya.",
+  gift_page_lead:
+    "Berikan email pribadi dan kalender pribadi yang dilindungi enkripsi end-to-end kepada teman atau anggota keluarga. Pilih paket dan durasi, bayar sekali, lalu kirim tautan hadiahnya. Aster tidak punya iklan dan tidak punya investor, jadi setiap hadiah membantu mendanai pengembangan berikutnya.",
   gift_history_title: "Hadiah Anda",
   special_offer_ends_in: "Berakhir dalam {{time}}",
   special_offer_not_on_star_monthly: "Tidak tersedia untuk paket bulanan Star",
@@ -3870,28 +4010,37 @@ const settings_id_additional = {
   domain_purchase_spec_heading: "Detail domain",
   domain_purchase_spec_registrar_value: "NameSilo, terakreditasi ICANN",
   domain_purchase_spec_transfer: "Kunci transfer",
-  domain_purchase_spec_transfer_value: "60 hari setelah pendaftaran, sesuai aturan ICANN",
+  domain_purchase_spec_transfer_value:
+    "60 hari setelah pendaftaran, sesuai aturan ICANN",
   domain_purchase_spec_records: "Data DNS yang dapat Anda tambahkan",
   domain_purchase_spec_setup: "Waktu penyiapan",
   domain_purchase_spec_setup_value: "Sekitar satu menit setelah pembayaran",
   domain_purchase_after_heading: "Setelah Anda membayar",
   domain_purchase_how_search_title: "Cari nama",
-  domain_purchase_how_search_desc: "Aster memeriksa setiap ekstensi yang dijualnya dan menampilkan harga tahun pertama serta harga perpanjangan untuk masing-masing.",
+  domain_purchase_how_search_desc:
+    "Aster memeriksa setiap ekstensi yang dijualnya dan menampilkan harga tahun pertama serta harga perpanjangan untuk masing-masing.",
   domain_purchase_how_pay_title: "Bayar dengan aman",
-  domain_purchase_how_pay_desc: "Pilih 1 hingga 3 tahun dan bayar di halaman pembayaran Stripe. Anda melihat harga perpanjangan sebelum membayar.",
+  domain_purchase_how_pay_desc:
+    "Pilih 1 hingga 3 tahun dan bayar di halaman pembayaran Stripe. Anda melihat harga perpanjangan sebelum membayar.",
   domain_purchase_how_live_title: "Mulai gunakan",
-  domain_purchase_how_live_desc: "Aster mendaftarkan domain, menambahkan data DNS email, dan menyiapkannya untuk alamat baru dalam sekitar satu menit.",
+  domain_purchase_how_live_desc:
+    "Aster mendaftarkan domain, menambahkan data DNS email, dan menyiapkannya untuk alamat baru dalam sekitar satu menit.",
   domain_purchase_faq_heading: "Pertanyaan umum",
   domain_purchase_faq_registrar_q: "Di mana domain didaftarkan?",
-  domain_purchase_faq_registrar_a: "Aster mendaftarkannya untuk Anda melalui NameSilo, registrar yang terakreditasi ICANN. Untuk memindahkannya ke registrar lain nanti, hubungi dukungan. ICANN mengunci pendaftaran baru selama 60 hari pertama.",
+  domain_purchase_faq_registrar_a:
+    "Aster mendaftarkannya untuk Anda melalui NameSilo, registrar yang terakreditasi ICANN. Untuk memindahkannya ke registrar lain nanti, hubungi dukungan. ICANN mengunci pendaftaran baru selama 60 hari pertama.",
   domain_purchase_faq_renew_q: "Bagaimana cara kerja perpanjangan?",
-  domain_purchase_faq_renew_a: "Saat perpanjangan otomatis aktif, Aster mengirimkan harga lewat email, lalu menagih kartu tersimpan Anda 30 hari sebelum domain kedaluwarsa. Anda dapat menonaktifkannya dan memperpanjang domain sendiri.",
+  domain_purchase_faq_renew_a:
+    "Saat perpanjangan otomatis aktif, Aster mengirimkan harga lewat email, lalu menagih kartu tersimpan Anda 30 hari sebelum domain kedaluwarsa. Anda dapat menonaktifkannya dan memperpanjang domain sendiri.",
   domain_purchase_faq_web_q: "Bisakah saya memakai domain untuk situs web?",
-  domain_purchase_faq_web_a: "Ya. Di pengelolaan DNS, Anda dapat mengarahkan domain ke situs web atau menambahkan data lainnya.",
+  domain_purchase_faq_web_a:
+    "Ya. Di pengelolaan DNS, Anda dapat mengarahkan domain ke situs web atau menambahkan data lainnya.",
   domain_purchase_faq_refund_q: "Bisakah saya mendapatkan pengembalian dana?",
-  domain_purchase_faq_refund_a: "Pendaftaran bersifat final setelah domain dibuat. Jika domain tidak lagi tersedia sebelum Aster mendaftarkannya, pembayaran Anda dikembalikan secara otomatis.",
+  domain_purchase_faq_refund_a:
+    "Pendaftaran bersifat final setelah domain dibuat. Jika domain tidak lagi tersedia sebelum Aster mendaftarkannya, pembayaran Anda dikembalikan secara otomatis.",
   domain_purchase_faq_own_q: "Sudah punya domain?",
-  domain_purchase_faq_own_a: "Tambahkan di Pengaturan pada bagian Domain. Aster menampilkan data DNS yang perlu Anda tambahkan di registrar Anda saat ini.",
+  domain_purchase_faq_own_a:
+    "Tambahkan di Pengaturan pada bagian Domain. Aster menampilkan data DNS yang perlu Anda tambahkan di registrar Anda saat ini.",
   domain_purchase_taken: "Sudah digunakan",
   domain_purchase_unchecked: "Tidak dapat diperiksa",
   domain_purchase_unchecked_hint:
@@ -3904,11 +4053,14 @@ const settings_id_additional = {
   domain_purchase_pay_with: "Bayar dengan",
   domain_purchase_pay_card: "Kartu",
   domain_purchase_buy: "Beli seharga {{price}}",
-  domain_purchase_search_hint: "Masukkan nama atau domain lengkap, seperti namaanda.com.",
+  domain_purchase_search_hint:
+    "Masukkan nama atau domain lengkap, seperti namaanda.com.",
   domain_purchase_status_available: "Tersedia",
-  domain_purchase_taken_note: "Domain ini sudah terdaftar. Coba salah satu akhiran di bawah.",
+  domain_purchase_taken_note:
+    "Domain ini sudah terdaftar. Coba salah satu akhiran di bawah.",
   domain_purchase_not_offered: "Tidak ditawarkan",
-  domain_purchase_tld_not_offered: "Aster tidak menjual domain .{{tld}}. Coba salah satu akhiran di bawah.",
+  domain_purchase_tld_not_offered:
+    "Aster tidak menjual domain .{{tld}}. Coba salah satu akhiran di bawah.",
   domain_purchase_first_year: "Tahun pertama",
   domain_purchase_first_year_then: "Tahun pertama, lalu {{price}} per tahun",
   domain_purchase_per_year_note: "Per tahun",
@@ -3917,20 +4069,31 @@ const settings_id_additional = {
   domain_purchase_select: "Pilih",
   domain_purchase_select_domain: "Pilih {{domain}}",
   domain_purchase_other_endings: "Ekstensi lainnya",
-  domain_purchase_no_results_hint: "Coba kata lain atau nama yang lebih pendek.",
-  domain_purchase_included_privacy_desc: "Nama dan detail kontak Anda tidak dicantumkan di catatan WHOIS publik jika registri mengizinkannya.",
-  domain_purchase_included_dns_desc: "Aster menambahkan semua catatan DNS email untuk Anda.",
+  domain_purchase_no_results_hint:
+    "Coba kata lain atau nama yang lebih pendek.",
+  domain_purchase_included_privacy_desc:
+    "Nama dan detail kontak Anda tidak dicantumkan di catatan WHOIS publik jika registri mengizinkannya.",
+  domain_purchase_included_dns_desc:
+    "Aster menambahkan semua catatan DNS email untuk Anda.",
   domain_purchase_included_addresses_title: "Alamat di domain Anda",
-  domain_purchase_included_addresses_desc: "Buat alamat di domain ini. Alamat tersebut dihitung dalam batas alamat paket Anda.",
+  domain_purchase_included_addresses_desc:
+    "Buat alamat di domain ini. Alamat tersebut dihitung dalam batas alamat paket Anda.",
   domain_purchase_renewal_heading: "Perpanjangan",
-  domain_purchase_included_renewal_desc: "Perpanjang secara otomatis, atau perpanjang domain sendiri sebelum kedaluwarsa.",
-  domain_purchase_renews_on: "Kedaluwarsa pada {{date}}. Diperpanjang otomatis seharga {{price}} per tahun.",
-  domain_purchase_expires_on_many: "Domain ini kedaluwarsa pada {{date}}. Untuk mempertahankannya, perpanjang sebelum tanggal tersebut dengan total {{price}} per tahun.",
-  domain_purchase_expires_on: "Kedaluwarsa pada {{date}}. Untuk mempertahankan domain, perpanjang sebelum tanggal itu seharga {{price}} per tahun.",
-  domain_purchase_card_note: "Anda membayar di halaman checkout Stripe yang aman.",
+  domain_purchase_included_renewal_desc:
+    "Perpanjang secara otomatis, atau perpanjang domain sendiri sebelum kedaluwarsa.",
+  domain_purchase_renews_on:
+    "Kedaluwarsa pada {{date}}. Diperpanjang otomatis seharga {{price}} per tahun.",
+  domain_purchase_expires_on_many:
+    "Domain ini kedaluwarsa pada {{date}}. Untuk mempertahankannya, perpanjang sebelum tanggal tersebut dengan total {{price}} per tahun.",
+  domain_purchase_expires_on:
+    "Kedaluwarsa pada {{date}}. Untuk mempertahankan domain, perpanjang sebelum tanggal itu seharga {{price}} per tahun.",
+  domain_purchase_card_note:
+    "Anda membayar di halaman checkout Stripe yang aman.",
   domain_purchase_setting_up_label: "Harap tunggu, kami sedang menyiapkannya",
-  domain_purchase_agree_label: "Saya menyetujui {{aster}}, {{registrar}}, dan {{icann}}.",
-  domain_purchase_agree_details: "Aster mendaftarkan {{domain}} untuk Anda melalui NameSilo, registrar yang terakreditasi ICANN. Pendaftaran bersifat final setelah domain dibuat.",
+  domain_purchase_agree_label:
+    "Saya menyetujui {{aster}}, {{registrar}}, dan {{icann}}.",
+  domain_purchase_agree_details:
+    "Aster mendaftarkan {{domain}} untuk Anda melalui NameSilo, registrar yang terakreditasi ICANN. Pendaftaran bersifat final setelah domain dibuat.",
   domain_purchase_agree_required: "Setujui ketentuan untuk melanjutkan.",
   domain_purchase_detail_renewal: "Perpanjangan",
   domain_purchase_detail_term: "Pendaftaran",
@@ -3942,28 +4105,39 @@ const settings_id_additional = {
   domain_purchase_my_domains: "Domain saya",
   domain_purchase_nav_group: "Domain",
   domain_purchase_nav_dns: "Pengelolaan DNS",
-  domain_purchase_dns_desc: "Edit catatan DNS untuk domain yang Anda beli melalui Aster.",
-  domain_purchase_dns_empty_desc: "Setelah Anda membeli domain, Anda dapat mengelola catatan DNS-nya di sini.",
+  domain_purchase_dns_desc:
+    "Edit catatan DNS untuk domain yang Anda beli melalui Aster.",
+  domain_purchase_dns_empty_desc:
+    "Setelah Anda membeli domain, Anda dapat mengelola catatan DNS-nya di sini.",
   domain_purchase_settings_renewal_title: "Perpanjangan",
-  domain_purchase_settings_renewal_desc: "Pilih domain mana yang diperpanjang otomatis sebelum kedaluwarsa.",
+  domain_purchase_settings_renewal_desc:
+    "Pilih domain mana yang diperpanjang otomatis sebelum kedaluwarsa.",
   domain_purchase_settings_addresses_title: "Alamat dan pengiriman",
-  domain_purchase_settings_addresses_desc: "Buat alamat, siapkan catch-all, dan periksa kesehatan DNS di Pengaturan.",
+  domain_purchase_settings_addresses_desc:
+    "Buat alamat, siapkan catch-all, dan periksa kesehatan DNS di Pengaturan.",
   domain_purchase_orders_error: "Domain Anda tidak dapat dimuat. Coba lagi.",
   domain_purchase_hero_title: "Temukan domain untuk email Anda",
   domain_purchase_hero_title_accent: "domain",
-  domain_purchase_tld_kind_generic: "Ekstensi umum. Siapa pun dapat mendaftarkannya.",
-  domain_purchase_tld_kind_https: "Ekstensi umum. Situs web wajib memakai HTTPS, dan email berfungsi seperti biasa.",
-  domain_purchase_tld_kind_country_open: "Kode negara untuk {{country}}, terbuka untuk siapa pun di seluruh dunia.",
-  domain_purchase_tld_kind_country_local: "Kode negara untuk {{country}}. Registri mungkin mewajibkan alamat atau kehadiran lokal.",
+  domain_purchase_tld_kind_generic:
+    "Ekstensi umum. Siapa pun dapat mendaftarkannya.",
+  domain_purchase_tld_kind_https:
+    "Ekstensi umum. Situs web wajib memakai HTTPS, dan email berfungsi seperti biasa.",
+  domain_purchase_tld_kind_country_open:
+    "Kode negara untuk {{country}}, terbuka untuk siapa pun di seluruh dunia.",
+  domain_purchase_tld_kind_country_local:
+    "Kode negara untuk {{country}}. Registri mungkin mewajibkan alamat atau kehadiran lokal.",
   domain_purchase_tld_info_label: "Tentang .{{tld}}",
-  domain_purchase_hero_sub: "Cari nama, dan Aster menyiapkan domain untuk email Anda.",
+  domain_purchase_hero_sub:
+    "Cari nama, dan Aster menyiapkan domain untuk email Anda.",
   domain_purchase_buy_action: "Beli",
   domain_purchase_buy_domain: "Beli {{domain}}",
   domain_purchase_error: "Pembelian tidak dapat diselesaikan. Coba lagi.",
   domain_purchase_error_taken:
     "Domain tersebut baru saja digunakan orang lain. Pilih domain lain.",
-  domain_purchase_error_item_taken: "{{domain}} baru saja digunakan orang lain. Hapus dari pesanan, lalu coba lagi.",
-  domain_purchase_error_order_not_allowed: "Pesanan ini belum tersedia di akun Anda saat ini. Coba lebih sedikit domain atau periode yang lebih singkat, atau hubungi dukungan.",
+  domain_purchase_error_item_taken:
+    "{{domain}} baru saja digunakan orang lain. Hapus dari pesanan, lalu coba lagi.",
+  domain_purchase_error_order_not_allowed:
+    "Pesanan ini belum tersedia di akun Anda saat ini. Coba lebih sedikit domain atau periode yang lebih singkat, atau hubungi dukungan.",
   domain_purchase_error_limit:
     "Anda telah mencapai batas domain pada paket Anda. Tingkatkan paket untuk menambahkan domain lainnya.",
   domain_purchase_error_slow_down:
@@ -3978,7 +4152,8 @@ const settings_id_additional = {
   domain_purchase_step_dns: "Menyiapkan data DNS",
   domain_purchase_step_activating: "Menyiapkan kotak surat Anda",
   domain_purchase_step_done: "Domain aktif",
-  domain_purchase_done_note: "Sekarang Anda dapat membuat alamat di domain ini.",
+  domain_purchase_done_note:
+    "Sekarang Anda dapat membuat alamat di domain ini.",
   domain_purchase_slow_note:
     "Proses ini memerlukan waktu lebih lama dari biasanya. Kami akan menyelesaikannya di latar belakang dan mengirim email saat selesai.",
   domain_purchase_refunded:
@@ -4013,26 +4188,35 @@ const settings_id_additional = {
   domain_dns_check_records: "Periksa data",
   domain_dns_filter_placeholder: "Filter domain",
   domain_dns_preview_title: "Catatan yang ditambahkan Aster untuk Anda",
-  domain_dns_preview_desc: "Saat Anda membeli domain, Aster membuat catatan ini agar email Anda langsung berfungsi. Anda dapat menambahkan catatan untuk situs web atau layanan lain di sampingnya.",
-  domain_dns_preview_mx: "Mengirimkan email untuk domain Anda ke kotak masuk Aster Anda.",
-  domain_dns_preview_spf: "Mencantumkan server yang boleh mengirim email dari domain Anda.",
-  domain_dns_preview_dkim: "Menandatangani email keluar agar penyedia lain dapat memverifikasinya.",
-  domain_dns_preview_dmarc: "Memberi tahu penyedia lain apa yang harus dilakukan dengan email yang memalsukan domain Anda.",
+  domain_dns_preview_desc:
+    "Saat Anda membeli domain, Aster membuat catatan ini agar email Anda langsung berfungsi. Anda dapat menambahkan catatan untuk situs web atau layanan lain di sampingnya.",
+  domain_dns_preview_mx:
+    "Mengirimkan email untuk domain Anda ke kotak masuk Aster Anda.",
+  domain_dns_preview_spf:
+    "Mencantumkan server yang boleh mengirim email dari domain Anda.",
+  domain_dns_preview_dkim:
+    "Menandatangani email keluar agar penyedia lain dapat memverifikasinya.",
+  domain_dns_preview_dmarc:
+    "Memberi tahu penyedia lain apa yang harus dilakukan dengan email yang memalsukan domain Anda.",
   domain_settings_defaults_title: "Termasuk di setiap domain",
   domain_settings_registrar: "Registrar",
-  domain_settings_registrar_desc: "NameSilo, registrar yang terakreditasi ICANN. Untuk mentransfer domain, hubungi dukungan.",
+  domain_settings_registrar_desc:
+    "NameSilo, registrar yang terakreditasi ICANN. Untuk mentransfer domain, hubungi dukungan.",
   domain_settings_payments: "Pembayaran",
   domain_dns_connect_domain: "Hubungkan domain milik Anda",
-  domain_dns_empty_desc: "Beli domain atau hubungkan domain milik Anda untuk mengelola data DNS-nya di sini.",
+  domain_dns_empty_desc:
+    "Beli domain atau hubungkan domain milik Anda untuk mengelola data DNS-nya di sini.",
   domain_dns_empty_title: "Belum ada domain",
   domain_dns_filter_empty: "Tidak ada domain yang cocok dengan filter Anda.",
-  domain_dns_connected_desc: "Domain ini memakai penyedia DNS lain. Tambahkan data ini di sana, lalu periksa di sini.",
+  domain_dns_connected_desc:
+    "Domain ini memakai penyedia DNS lain. Tambahkan data ini di sana, lalu periksa di sini.",
   domain_dns_connected_title: "Domain terhubung",
   domain_dns_status_ready: "Semua data ditemukan",
   domain_dns_status_partial: "{{found}} dari {{total}} data ditemukan",
   domain_dns_show_records: "Tampilkan data",
   domain_dns_hide_records: "Sembunyikan data",
-  domain_dns_expires_soon: "Berakhir pada {{date}} dan tidak diperpanjang otomatis. Perpanjang untuk mempertahankan domain.",
+  domain_dns_expires_soon:
+    "Berakhir pada {{date}} dan tidak diperpanjang otomatis. Perpanjang untuk mempertahankan domain.",
   domain_purchase_intro_title: "Temukan domain email Anda",
   domain_purchase_intro_sub:
     "Jawab dua pertanyaan untuk melihat domain yang tersedia.",
@@ -4065,19 +4249,25 @@ const settings_id_additional = {
   domain_purchase_cart: "Keranjang",
   domain_purchase_add_to_cart_short: "Tambahkan ke keranjang",
   domain_purchase_cart_empty: "Keranjang Anda kosong",
-  domain_purchase_cart_empty_hint: "Cari nama lalu pilih Tambahkan ke keranjang.",
+  domain_purchase_cart_empty_hint:
+    "Cari nama lalu pilih Tambahkan ke keranjang.",
   domain_purchase_cart_first_year: "Total tahun pertama",
   domain_purchase_nav_pricing: "Harga",
   domain_purchase_nav_connect: "Hubungkan domain",
   domain_purchase_nav_search: "Cari domain",
   domain_purchase_pricing_filter: "Filter ekstensi",
-  domain_purchase_pricing_empty: "Tidak ada ekstensi yang cocok dengan pencarian Anda.",
-  domain_purchase_sample_prices: "Contoh harga untuk {{name}}. Cari domain Anda untuk melihat harganya.",
-  domain_transfer_in_support: "Tanyakan kepada tim dukungan tentang transfer domain",
+  domain_purchase_pricing_empty:
+    "Tidak ada ekstensi yang cocok dengan pencarian Anda.",
+  domain_purchase_sample_prices:
+    "Contoh harga untuk {{name}}. Cari domain Anda untuk melihat harganya.",
+  domain_transfer_in_support:
+    "Tanyakan kepada tim dukungan tentang transfer domain",
   domain_transfer_in_subject: "Transfer domain ke Aster",
   domain_purchase_prices_failed: "Harga gagal dimuat. Coba lagi nanti.",
-  domain_purchase_withdrawal_notice: "Aster memulai pendaftaran segera setelah Anda membayar. Setelah domain terdaftar, Anda tidak dapat membatalkan pesanan atau mendapatkan pengembalian dana.",
-  domain_purchase_auto_renew_consent: "Anda mengizinkan Aster menagih kartu Anda {{price}} setiap tahun saat domain diperpanjang. Anda dapat menonaktifkan perpanjangan otomatis di Domain saya kapan saja.",
+  domain_purchase_withdrawal_notice:
+    "Aster memulai pendaftaran segera setelah Anda membayar. Setelah domain terdaftar, Anda tidak dapat membatalkan pesanan atau mendapatkan pengembalian dana.",
+  domain_purchase_auto_renew_consent:
+    "Anda mengizinkan Aster menagih kartu Anda {{price}} setiap tahun saat domain diperpanjang. Anda dapat menonaktifkan perpanjangan otomatis di Domain saya kapan saja.",
   domain_purchase_cart_aria: "Keranjang, {{count}} domain",
   domain_purchase_cart_aria_one: "Keranjang, {{count}} domain",
   domain_purchase_add_to_cart: "Tambahkan {{domain}} ke keranjang",
@@ -4085,7 +4275,8 @@ const settings_id_additional = {
   domain_purchase_checkout: "Checkout",
   domain_purchase_one_domain: "1 domain",
   domain_purchase_n_domains: "{{count}} domain",
-  domain_purchase_cart_full: "Keranjang Anda dapat memuat hingga {{count}} domain.",
+  domain_purchase_cart_full:
+    "Keranjang Anda dapat memuat hingga {{count}} domain.",
   domain_purchase_search_button: "Cari",
   domain_purchase_popular_endings: "Ekstensi populer",
   domain_purchase_pricing_heading: "Harga domain",
@@ -4126,20 +4317,26 @@ const settings_id_additional = {
   domain_purchase_manage_support_subject: "Bantuan untuk {{domain}}",
   domain_manage_tab_registration: "Pendaftaran",
   domain_manage_summary_renews: "Aktif hingga {{date}}. Diperpanjang otomatis.",
-  domain_manage_summary_expires: "Aktif hingga {{date}}. Perpanjang sebelum itu agar tetap milik Anda.",
+  domain_manage_summary_expires:
+    "Aktif hingga {{date}}. Perpanjang sebelum itu agar tetap milik Anda.",
   domain_manage_summary_lapsed: "Kedaluwarsa pada {{date}}.",
-  domain_manage_dns_note: "Tambahkan catatan untuk situs web, verifikasi, dan layanan lain. Perubahan biasanya berlaku dalam satu jam.",
-  domain_manage_dns_unavailable: "Aster tidak meng-host DNS domain ini, jadi kelola catatannya di tempat Anda mendaftarkannya.",
+  domain_manage_dns_note:
+    "Tambahkan catatan untuk situs web, verifikasi, dan layanan lain. Perubahan biasanya berlaku dalam satu jam.",
+  domain_manage_dns_unavailable:
+    "Aster tidak meng-host DNS domain ini, jadi kelola catatannya di tempat Anda mendaftarkannya.",
   domain_manage_open_mail_setup: "Buka penyiapan email",
   domain_manage_renew_title: "Perpanjang sekarang",
-  domain_manage_renew_hint: "Bayar periode berikutnya sekarang tanpa menunggu tanggal perpanjangan.",
+  domain_manage_renew_hint:
+    "Bayar periode berikutnya sekarang tanpa menunggu tanggal perpanjangan.",
   domain_manage_details_title: "Detail",
   domain_manage_renewal_title: "Perpanjangan",
   domain_manage_help_title: "Transfer dan dukungan",
-  domain_manage_support_hint: "Kirim email ke tim kami tentang tagihan, transfer, atau DNS untuk domain ini.",
+  domain_manage_support_hint:
+    "Kirim email ke tim kami tentang tagihan, transfer, atau DNS untuk domain ini.",
   domain_manage_back_to_list: "Kembali ke Domain saya",
   domain_manage_missing_title: "Domain tidak ditemukan",
-  domain_manage_missing_desc: "Domain ini tidak ada di akun Anda atau tidak dapat dimuat. Kembali ke daftar dan coba lagi.",
+  domain_manage_missing_desc:
+    "Domain ini tidak ada di akun Anda atau tidak dapat dimuat. Kembali ke daftar dan coba lagi.",
   domain_manage_dns_unavailable_title: "DNS tidak dikelola di sini",
   domain_transfer_button: "Transfer",
   domain_transfer_title: "Transfer domain",
@@ -4272,11 +4469,15 @@ const settings_id_additional = {
   domain_purchase_done_next: "Opsi lainnya",
   domain_purchase_done_eyebrow: "Pembelian selesai",
   domain_purchase_done_renews: "Terdaftar hingga {{date}}",
-  domain_purchase_done_address_hint: "Kirim dan terima email di anda@{{domain}}.",
-  domain_purchase_done_dns_hint: "Arahkan domain Anda ke situs web atau tambahkan record lain.",
+  domain_purchase_done_address_hint:
+    "Kirim dan terima email di anda@{{domain}}.",
+  domain_purchase_done_dns_hint:
+    "Arahkan domain Anda ke situs web atau tambahkan record lain.",
   domain_purchase_done_registration: "Lihat pendaftaran",
-  domain_purchase_done_registration_hint: "Periksa perpanjangan, perpanjangan otomatis, dan opsi transfer.",
-  purchased_dns_unlock_description: "Untuk menyimpan perubahan record DNS, konfirmasi identitas Anda. Anda tidak akan ditanya lagi selama 15 menit.",
+  domain_purchase_done_registration_hint:
+    "Periksa perpanjangan, perpanjangan otomatis, dan opsi transfer.",
+  purchased_dns_unlock_description:
+    "Untuk menyimpan perubahan record DNS, konfirmasi identitas Anda. Anda tidak akan ditanya lagi selama 15 menit.",
   domain_purchase_filter_all: "Semua",
   domain_purchase_filter_available: "Tersedia",
   domain_purchase_filter_taken: "Sudah digunakan",
@@ -4299,6 +4500,8 @@ const settings_id_additional = {
     "Tautan ini akan membuka {{host}} di tab baru.",
   domain_purchase_purchased_label: "Domain yang dibeli",
   domain_purchase_purchased_empty: "Belum ada domain yang dibeli",
+  domain_purchase_renewal_empty_desc:
+    "After you buy a domain, you can turn on automatic renewal here so it never lapses.",
   domain_purchase_purchased_expires: "Kedaluwarsa {{date}}",
   domain_purchase_purchased_in_progress: "Menyiapkan...",
   domain_purchase_purchased_awaiting: "Menunggu pembayaran",
@@ -4307,7 +4510,8 @@ const settings_id_additional = {
   domain_purchase_done_warmup:
     "DNS domain Anda dapat memerlukan waktu hingga satu jam untuk tersebar di internet, dan penyedia email besar biasanya lebih berhati-hati terhadap domain baru. Kemampuan pengiriman email akan meningkat seiring bertambahnya riwayat domain Anda.",
   domain_purchase_create_first_address: "Buat alamat pertama Anda",
-  domain_purchase_progress_note: "Kami sedang menyiapkan {{domain}}. Biasanya ini memakan waktu sekitar satu menit.",
+  domain_purchase_progress_note:
+    "Kami sedang menyiapkan {{domain}}. Biasanya ini memakan waktu sekitar satu menit.",
   domain_purchase_complete_cta: "Selesaikan pembelian",
   domain_purchase_open_checkout: "Buka halaman pembayaran lagi",
   domain_purchase_cancel_payment_title: "Batalkan pembayaran ini?",
@@ -4354,36 +4558,38 @@ const settings_id_additional = {
   domain_health_ok_title: "{{domain}} berfungsi",
   domain_connect_field_type: "Jenis",
   domain_connect_host_blank: "Biarkan kosong atau masukkan @",
-  domain_connect_at_hint: "@ berarti {{domain}} itu sendiri. Jika host DNS Anda tidak menerima @, kosongkan kolom ini.",
+  domain_connect_at_hint:
+    "@ berarti {{domain}} itu sendiri. Jika host DNS Anda tidak menerima @, kosongkan kolom ini.",
   domain_connect_status_found: "Ditemukan",
   domain_connect_record_found: "Catatan ditemukan",
   domain_connect_moving_next: "Menuju langkah berikutnya",
   domain_connect_not_found_title: "Belum ditemukan",
   domain_connect_not_found_body:
     "Perubahan DNS bisa memerlukan beberapa menit untuk muncul. Periksa lagi sebentar lagi.",
+  domain_connect_progress: "{{verified}} of {{total}} records verified.",
   domain_connect_using_domain: "Aster akan menggunakan {{domain}}",
   domain_connect_howto_signin:
     "Masuk ke tempat Anda mengelola DNS domain. Biasanya ini adalah perusahaan tempat Anda membeli domain.",
-  domain_connect_howto_open:
-    "Buka pengaturan DNS dan tambahkan record baru.",
+  domain_connect_howto_open: "Buka pengaturan DNS dan tambahkan record baru.",
   domain_connect_howto_fill:
     "Pilih {{type}} sebagai jenis record, lalu salin nama host dan nilai dari atas ke kolom yang sesuai.",
   domain_connect_howto_fill_mx:
     "Pilih MX sebagai jenis record, lalu salin nama host, prioritas, dan server email dari atas ke kolom yang sesuai.",
-  domain_connect_howto_save:
-    "Simpan record, lalu klik Periksa sekarang.",
+  domain_connect_howto_save: "Simpan record, lalu klik Periksa sekarang.",
   domain_connect_ownership_description:
     "Tambahkan record TXT ini agar Aster dapat memastikan domain ini milik Anda. Record lain diperiksa setelah record ini ditemukan.",
   domain_connect_status_missing: "Belum ditemukan",
   domain_connect_status_checking: "Memeriksa",
   domain_connect_status_waiting: "Belum diperiksa",
   domain_connect_how_to: "Cara menambahkannya",
-  domain_connect_intro: "Gunakan domain milik Anda untuk alamat email. Selanjutnya, Anda menambahkan beberapa data DNS, dan Aster memeriksanya untuk Anda.",
+  domain_connect_intro:
+    "Gunakan domain milik Anda untuk alamat email. Selanjutnya, Anda menambahkan beberapa data DNS, dan Aster memeriksanya untuk Anda.",
   domain_connect_no_domain: "Belum punya domain?",
   domain_connect_buy_link: "Beli di Aster",
   domain_connect_title: "Hubungkan {{domain}}",
   domain_connect_done_title: "{{domain}} terhubung",
-  domain_connect_done_body: "Domain Anda siap. Sekarang Anda dapat membuat alamat yang menggunakannya.",
+  domain_connect_done_body:
+    "Domain Anda siap. Sekarang Anda dapat membuat alamat yang menggunakannya.",
   domain_connect_saved_note: "Semua data wajib sudah ada.",
   domain_connect_finish_later: "Selesaikan nanti",
   domain_connect_check_now: "Periksa sekarang",
@@ -4448,7 +4654,8 @@ const settings_id_additional = {
     "Masukkan nama domain Anda. Setelah menambahkannya, Aster akan memandu Anda menyiapkan DNS.",
   domain_limit_all_used:
     "Anda telah menggunakan semua {{count}} domain pada paket saat ini.",
-  domain_limit_all_used_one: "Paket Anda saat ini mencakup 1 domain, dan Anda sudah menggunakannya.",
+  domain_limit_all_used_one:
+    "Paket Anda saat ini mencakup 1 domain, dan Anda sudah menggunakannya.",
   domain_without_www_note: "Masukkan domain tanpa www atau https://",
   catch_all_label: "Catch-all",
   bimi_adj_added_title: "Menambahkan judul.",
@@ -5209,22 +5416,29 @@ const settings_id_additional = {
   block_dialog_title_sender: "Blokir {{sender}}?",
   block_dialog_title_domain: "Blokir {{domain}}?",
   block_mode_block: "Blokir sepenuhnya",
-  block_mode_block_description: "Pesan dari pengirim ini tidak dikirimkan. Pesan tidak muncul di folder mana pun, termasuk Spam.",
+  block_mode_block_description:
+    "Pesan dari pengirim ini tidak dikirimkan. Pesan tidak muncul di folder mana pun, termasuk Spam.",
   block_mode_spam: "Kirim ke Spam",
-  block_mode_spam_description: "Pesan dari pengirim ini masuk ke folder Spam Anda.",
-  block_move_existing: "Pindahkan juga pesan yang ada dari pengirim ini ke Sampah",
-  block_move_existing_count: "Pindahkan juga {{count}} pesan yang ada dari pengirim ini ke Sampah",
-  block_restore_hint_days: "Anda dapat memulihkannya dari Sampah selama {{count}} hari.",
+  block_mode_spam_description:
+    "Pesan dari pengirim ini masuk ke folder Spam Anda.",
+  block_move_existing:
+    "Pindahkan juga pesan yang ada dari pengirim ini ke Sampah",
+  block_move_existing_count:
+    "Pindahkan juga {{count}} pesan yang ada dari pengirim ini ke Sampah",
+  block_restore_hint_days:
+    "Anda dapat memulihkannya dari Sampah selama {{count}} hari.",
   block_restore_hint: "Anda dapat memulihkannya dari Sampah.",
   block_also_report: "Laporkan juga sebagai spam",
-  blocked_senders_mode_description: "Email dari pengirim dan domain yang diblokir tidak dikirimkan kepada Anda, atau masuk ke Spam, tergantung opsi yang Anda pilih untuk masing-masing. Memblokir domain juga memblokir subdomainnya.",
+  blocked_senders_mode_description:
+    "Email dari pengirim dan domain yang diblokir tidak dikirimkan kepada Anda, atau masuk ke Spam, tergantung opsi yang Anda pilih untuk masing-masing. Memblokir domain juga memblokir subdomainnya.",
   block_default_mode: "Default untuk blokir baru",
   blocked_mode_block_label: "Diblokir sepenuhnya",
   blocked_mode_spam_label: "Dikirim ke Spam",
   block_mode_label: "Opsi blokir",
   unblock_new_mail_only: "Membuka blokir hanya berlaku untuk email baru.",
   block_moved_to_trash: "{{count}} pesan dipindahkan ke Sampah",
-  block_move_partial: "Beberapa pesan yang ada tidak dapat dipindahkan ke Sampah. Coba lagi nanti.",
+  block_move_partial:
+    "Beberapa pesan yang ada tidak dapat dipindahkan ke Sampah. Coba lagi nanti.",
   block_system_sender_refused: "Anda tidak dapat memblokir pesan sistem Aster.",
   block_mode_updated: "Opsi blokir diperbarui",
   snooze_description:
@@ -5521,6 +5735,20 @@ const settings_id_additional = {
   status_in_progress: "Sedang berlangsung",
   status_completed: "Selesai",
   status_failed: "Gagal",
+  status_active_attention_tip:
+    "Aster can't find some of this domain's DNS records. Check that they're still in place, then verify them again.",
+  status_active_tip:
+    "Your domain is set up and ready to send and receive mail.",
+  status_pending_tip:
+    "Pending because Aster hasn't found your DNS records yet. Add them at your DNS provider, then verify.",
+  status_verifying_tip:
+    "Aster is checking your DNS records. This can take a few minutes after you add them.",
+  status_dns_pending_tip:
+    "Pending because some DNS records are missing or haven't spread yet. DNS changes can take up to 48 hours.",
+  status_suspended_tip:
+    "This domain is suspended. Contact support to restore it.",
+  status_failed_tip:
+    "Aster couldn't verify this domain. Check that your DNS records match, then verify again.",
   status_cancelled: "Dibatalkan",
   status_interrupted: "Terputus",
   import_interrupted_hint:
@@ -5757,6 +5985,7 @@ const settings_id_additional = {
   ghost_aliases_info:
     "Alias Ghost bersifat sementara dan kedaluwarsa secara otomatis, jadi Anda tidak perlu menghapusnya. Gunakan untuk pendaftaran sekali pakai atau di tempat yang tidak memerlukan alamat permanen.",
   ghost_aliases_this_month: "{{ count }} bulan ini",
+  ghost_aliases_usage_tip: "{{current}} dari {{max}} alias hantu terpakai",
   ghost_aliases_description:
     "Alias sekali pakai yang dibuat melalui Ghost Mode. Alamat asli Anda tetap tersembunyi.",
   ghost_aliases_empty:
@@ -6506,6 +6735,12 @@ const settings_id_additional = {
   export_security_vault_row_help:
     "Pemeriksaan ini hanya dilakukan di perangkat ini. Pemeriksaan menggunakan kata sandi yang sama dengan yang Anda gunakan untuk masuk, yang juga membuka kunci enkripsi di perangkat ini.",
   export_security_required_badge: "Wajib",
+  export_security_password_required_tip:
+    "Langkah ini tidak dapat dilewati. Setiap ekspor meminta kata sandi Anda, serta kode autentikator jika 2FA aktif.",
+  export_security_vault_required_tip:
+    "Pemeriksaan ini tidak dapat dilewati. Ekspor tetap terkunci sampai kata sandi Anda cocok di perangkat ini.",
+  domain_empty_address_prefix: "anda",
+  plan_features_see_other_plans: "Lihat fitur paket lain",
   alias_export_confirm_description: "Periksa data yang akan Anda unduh.",
   alias_export_source_domain_addresses: "Alamat domain khusus",
   alias_export_source_count: "{{count}} entri",
@@ -6665,6 +6900,30 @@ const settings_id_additional = {
   offer_modal_action: "Klaim penawaran ini",
   offer_modal_badge: "Diskon {{percent}}%",
   offer_modal_dismiss: "Nanti saja",
+  new_domain_title: "Selamat datang di aster.me",
+  new_domain_intro:
+    "aster.me adalah domain utama baru Aster Mail. Anda dapat masuk di mail.aster.me atau app.astermail.org dan melihat kotak surat yang sama.",
+  new_domain_keep_title: "Alamat Anda tetap berfungsi",
+  new_domain_keep_body:
+    "Tidak ada yang berubah untuk {{address}}. Anda dapat terus menggunakannya untuk mengirim dan menerima email, tanpa perlu memberi tahu kontak atau memperbarui akun.",
+  new_domain_move_title: "Pindah ke aster.me gratis",
+  new_domain_move_body:
+    "Nama Anda disimpan untuk Anda. Anda dapat mengubah alamat utama menjadi {{address}} satu kali, di paket apa pun, dan tetap memiliki alamat lama.",
+  new_domain_move_body_any:
+    "Anda dapat mengubah alamat utama menjadi nama yang tersedia di aster.me satu kali, di paket apa pun, dan tetap memiliki alamat lama.",
+  new_domain_move_action: "Ubah alamat Anda",
+  new_domain_cx_title: "aster.cx tetap milik Anda",
+  new_domain_cx_body:
+    "Akun Anda tetap dapat menggunakan aster.cx sepenuhnya. Untuk akun baru, alias aster.cx memerlukan paket berbayar.",
+  new_domain_terms_title: "Ketentuan Layanan yang diperbarui",
+  new_domain_terms_body:
+    "Kami memperbarui Ketentuan Layanan bersamaan dengan situs web baru kami. Ketentuan yang diperbarui mencakup semua produk dan domain Aster, termasuk aster.me.",
+  new_domain_terms_action: "Baca ketentuan",
+  new_domain_support_title: "Dukung perpindahan ini",
+  new_domain_support_body:
+    "Aster menginvestasikan {{amount}} untuk domain ini. Jika Anda ingin mendukung Aster, pilih paket berbayar.",
+  new_domain_support_paid:
+    "Aster menginvestasikan {{amount}} untuk domain ini. Paket berbayar Anda mendukung pekerjaan ini. Terima kasih.",
   offer_modal_fine_print:
     "Kode {{code}} berlaku saat pembayaran. Hanya dapat digunakan sekali per akun.",
   offer_modal_first_year_note:
@@ -6747,6 +7006,22 @@ const settings_id_additional = {
   alias_export_source_directories: "Direktori",
   alias_export_source_ghost: "Alias Ghost",
   plan_f_alias_transfer: "Pemindahan alias",
+  encryption_pq_heading:
+    "Perlindungan pascakuantum",
+  encryption_pq_detail:
+    "Jika kedua akun Aster memiliki kunci yang kompatibel, aplikasi menggabungkan kesepakatan kunci klasik dengan ML-KEM-768 dan menurunkan rahasia bersama menggunakan HKDF-SHA-256. Ini membantu melindungi pesan dari serangan kuantum di masa depan.",
+  encryption_pq_compatibility:
+    "OpenPGP standar tetap tersedia untuk penerima yang kompatibel di luar Aster. Perlindungan pascakuantum memerlukan kunci penerima yang kompatibel.",
+  export_private_key_confirm:
+    "Saya memahami risikonya dan akan menjaga kunci pribadi saya tetap aman.",
+  ghost_aliases_send_explanation:
+    "Buat alamat pengiriman sementara di Tulis untuk menjaga alamat utama Anda tetap pribadi.",
+  ghost_aliases_receive_explanation:
+    "Balasan dan percakapan berkelanjutan diperbolehkan. Untuk email yang hanya masuk, gunakan alias biasa.",
+  ghost_aliases_policy_explanation:
+    "Anda bertanggung jawab atas alias yang Anda buat. Aster dapat menyelidiki penyalahgunaan dan membatasi akun sesuai ketentuannya.",
+  sending_blocks_primary_always_enabled:
+    "Pengiriman selalu aktif untuk alamat utama Anda.",
 } satisfies Partial<Translations["settings"]>;
 
 export const id: Translations = {
@@ -6868,6 +7143,7 @@ export const id: Translations = {
     app_current_tip: "{{app}} (Saat ini)",
     app_description_mail: "Email terenkripsi ujung ke ujung",
     app_description_calendar: "Kalender terenkripsi ujung ke ujung",
+    app_description_domains: "Buy and manage your domains",
     aster_account: "Akun Aster saya",
     signs_in_as: "Alamat Aster: {{email}}",
     workspace_title: "Ruang kerja {{name}} | Aster Mail",
@@ -7004,7 +7280,8 @@ export const id: Translations = {
     safety_number_mark_verified: "Tandai sebagai terverifikasi",
     safety_number_clear: "Hapus verifikasi",
     safety_number_save_failed: "Verifikasi tidak tersimpan. Coba lagi.",
-    safety_number_unbound: "Anda belum dapat memverifikasi nomor keamanan ini karena kunci enkripsi kontak ini tidak cocok dengan akunnya. Kirim pesan kepadanya, lalu coba lagi.",
+    safety_number_unbound:
+      "Anda belum dapat memverifikasi nomor keamanan ini karena kunci enkripsi kontak ini tidak cocok dengan akunnya. Kirim pesan kepadanya, lalu coba lagi.",
     app_you_are_here: "Anda di sini",
     recovery_email_readable_notice:
       "Agar pesan verifikasi dan pengaturan ulang kata sandi dapat dikirim ke alamat ini, Aster Mail menyimpan salinan alamat tersebut yang dapat dibaca di server.",
@@ -7197,7 +7474,7 @@ export const id: Translations = {
     rotate_conflict:
       "Daftar anggota berubah saat Anda memperbarui kunci. Aster telah menyegarkan daftar. Coba perbarui kunci lagi.",
     revoke_rotation_pending:
-      "Akses dihapus, tetapi kunci tidak dapat diperbarui. Untuk menyelesaikannya, ketuk Perbarui akses. Anggota tersebut tetap memiliki akses sampai Anda melakukannya.",
+      "Akses dihapus, tetapi kunci tidak dapat diperbarui. Untuk menyelesaikannya, ketuk Perbarui kunci. Anggota tersebut tetap memiliki akses sampai Anda melakukannya.",
     created_grant_pending:
       "Kotak surat dibuat, tetapi Aster tidak dapat menyiapkan akses Anda. Untuk menggunakannya, buka baris kotak surat dan berikan akses kepada diri sendiri.",
     load_failed_retry:
@@ -7247,6 +7524,8 @@ export const id: Translations = {
     access_unverified_tag: "Belum diverifikasi",
     unknown_member_access:
       "Seseorang yang bukan anggota aktif paket keluarga Anda memiliki akses ke kotak surat ini, sehingga kuncinya tidak diperbarui. Hubungi dukungan Aster.",
+    renew_confirm_message:
+      "Anda dan orang-orang yang tercantum di sini mendapatkan kunci baru untuk {{address}}. Untuk mengecualikan seseorang, batalkan dan hapus aksesnya terlebih dahulu.",
   },
   found_us: {
     banner_message:
@@ -7355,11 +7634,15 @@ export const id: Translations = {
   auth: {
     mail_mobile_platforms: "iPhone, iPad, dan Android",
     mail_desktop_platforms: "Windows, Mac, dan Linux",
-    download_apps_sync_note: "Email, kontak, dan pengaturan Anda tetap sinkron di setiap perangkat tempat Anda masuk.",
-    custom_domain_later_note: "Anda dapat menambahkan domain nanti di Pengaturan.",
-    notifications_private_note: "Anda dapat memilih notifikasi yang diterima kapan saja di Pengaturan.",
+    download_apps_sync_note:
+      "Email, kontak, dan pengaturan Anda tetap sinkron di setiap perangkat tempat Anda masuk.",
+    custom_domain_later_note:
+      "Anda dapat menambahkan domain nanti di Pengaturan.",
+    notifications_private_note:
+      "Anda dapat memilih notifikasi yang diterima kapan saja di Pengaturan.",
     turn_on_notifications: "Aktifkan notifikasi",
-    recovery_codes_only_way: "Aster tidak dapat melihat kata sandi atau membaca email Anda. Jika Anda lupa kata sandi, Anda memerlukan kode ini untuk memulihkan akun.",
+    recovery_codes_only_way:
+      "Aster tidak dapat melihat kata sandi atau membaca email Anda. Jika Anda lupa kata sandi, Anda memerlukan kode ini untuk memulihkan akun.",
     password_requirements: "Persyaratan kata sandi",
     account_chooser_title: "Pilih akun",
     account_chooser_body:
@@ -7379,11 +7662,10 @@ export const id: Translations = {
     greeting_evening: "Selamat malam",
     greeting_comma: ",",
     greeting_night: "Larut malam",
-    manage_account: "Pengaturan akun",
+    manage_account: "Kelola akun Aster",
     sign_out_all: "Keluar dari semua akun",
     session_expired_tag: "Sesi berakhir",
     default_account: "Bawaan",
-    storage_of_used: "{{used}} dari {{total}} terpakai",
     change_photo: "Ubah foto",
     remove_photo: "Hapus foto",
     add_another_account: "Tambahkan akun lain",
@@ -7609,7 +7891,8 @@ export const id: Translations = {
     switch_domain: "Ganti domain",
     sign_in_domain_hint:
       "Pilih domain yang akan digunakan pada alamat Anda. Jika ragu, kedua pilihan dapat digunakan.",
-    terms_footer_continue: "Dengan melanjutkan, Anda menyatakan telah membaca dan menyetujui ketentuan Aster",
+    terms_footer_continue:
+      "Dengan melanjutkan, Anda menyatakan telah membaca dan menyetujui ketentuan Aster",
     terms_footer_next:
       "Dengan mengeklik Berikutnya di atas, Anda menyatakan telah membaca dan menyetujui ketentuan Aster",
     create_a_password: "Buat kata sandi",
@@ -7671,7 +7954,8 @@ export const id: Translations = {
     password_max_length_register: "Gunakan kurang dari 128 karakter.",
     password_invalid_chars: "Gunakan hanya karakter pada papan ketik standar.",
     password_error_length: "Gunakan setidaknya 8 karakter untuk kata sandi.",
-    password_error_length_register: "Gunakan setidaknya 12 karakter untuk kata sandi.",
+    password_error_length_register:
+      "Gunakan setidaknya 12 karakter untuk kata sandi.",
     complete_captcha_first:
       "Selesaikan pemeriksaan keamanan untuk melanjutkan.",
     password_error_uppercase: "Sertakan setidaknya satu huruf kapital.",
@@ -7703,9 +7987,11 @@ export const id: Translations = {
     install_limit_sign_in: "Masuk",
     install_limit_upgrade: "Tingkatkan paket",
     onboarding_address_label: "Alamat Aster Anda",
-    onboarding_address_subtitle: "Pilih alamat yang Anda gunakan untuk mengirim dan menerima email. Anda dapat menambahkan alamat lain nanti.",
+    onboarding_address_subtitle:
+      "Pilih alamat yang Anda gunakan untuk mengirim dan menerima email. Anda dapat menambahkan alamat lain nanti.",
     install_limit_sign_in_desc: "Gunakan akun yang sudah Anda miliki.",
-    install_limit_upgrade_desc: "Paket berbayar memungkinkan Anda membuat lebih banyak akun di perangkat ini. Masuk, lalu pilih paket.",
+    install_limit_upgrade_desc:
+      "Paket berbayar memungkinkan Anda membuat lebih banyak akun di perangkat ini. Masuk, lalu pilih paket.",
     sign_up_temporarily_unavailable:
       "Pendaftaran sementara tidak tersedia. Coba lagi dalam beberapa menit.",
     account_created_sign_in_pending:
@@ -7948,8 +8234,10 @@ export const id: Translations = {
     creating_your_account: "Membuat akun Anda...",
     setup_taking_longer:
       "Proses ini memakan waktu lebih lama dari biasanya. Biarkan halaman ini tetap terbuka sampai penyiapan akun selesai.",
-    username_taken_during_signup: "Alamat ini diambil saat Anda mendaftar. Pilih nama pengguna lain untuk melanjutkan.",
-    username_check_rate_limited: "Anda memeriksa terlalu banyak alamat. Coba lagi nanti.",
+    username_taken_during_signup:
+      "Alamat ini diambil saat Anda mendaftar. Pilih nama pengguna lain untuk melanjutkan.",
+    username_check_rate_limited:
+      "Anda memeriksa terlalu banyak alamat. Coba lagi nanti.",
     username_in_use: "Nama pengguna ini sudah digunakan. Coba yang lain.",
     password_breach_warning:
       "Kata sandi ini pernah muncul dalam kebocoran data. Sebaiknya gunakan kata sandi lain.",
@@ -9104,7 +9392,8 @@ export const id: Translations = {
     sign_in_rescue_submit: "Mulai pemulihan darurat",
     sign_in_rescue_invalid:
       "Kode penyelamatan tersebut tidak berhasil. Periksa, lalu coba lagi.",
-    sign_in_rescue_incomplete: "Itu baru sebagian dari kode penyelamatan Anda. Kode ini adalah satu kode berisi 25 karakter, jadi masukkan kelima grupnya sekaligus.",
+    sign_in_rescue_incomplete:
+      "Itu baru sebagian dari kode penyelamatan Anda. Kode ini adalah satu kode berisi 25 karakter, jadi masukkan kelima grupnya sekaligus.",
     sign_in_rescue_not_allowed:
       "Pemulihan darurat tidak dapat dimulai dari proses masuk ini. Kembali, masuk dengan kata sandi, lalu coba lagi.",
     sign_in_rescue_paused:
@@ -9115,13 +9404,18 @@ export const id: Translations = {
       "Pemulihan darurat tidak dapat dimulai. Periksa koneksi, lalu coba lagi.",
     sign_in_rescue_only:
       "Tidak ada perangkat Anda yang dapat menyetujui proses masuk ini. Masukkan kode penyelamatan untuk mendapatkan kembali akses.",
-    sign_in_code_or_rescue: "Tidak ada perangkat Anda yang dapat menyetujui proses masuk ini. Masukkan kode dari Aster Guard di salah satu perangkat Anda, atau gunakan kode penyelamat Anda.",
+    sign_in_code_or_rescue:
+      "Tidak ada perangkat Anda yang dapat menyetujui proses masuk ini. Masukkan kode dari Aster Guard di salah satu perangkat Anda, atau gunakan kode penyelamat Anda.",
     sign_in_no_approver_title: "Konfirmasikan identitas Anda",
-    setup_on_phone: "Untuk mengaktifkan Aster Guard, buka aplikasi Aster Mail di ponsel Anda, lalu buka Pengaturan > Aster Guard. Ponsel Anda kemudian menyetujui proses masuk baru.",
+    setup_on_phone:
+      "Untuk mengaktifkan Aster Guard, buka aplikasi Aster Mail di ponsel Anda, lalu buka Pengaturan > Aster Guard. Ponsel Anda kemudian menyetujui proses masuk baru.",
     setup_on_phone_done: "OK",
-    error_setup_on_phone: "Untuk mengaktifkan Aster Guard, buka aplikasi Aster Mail di ponsel Anda, lalu buka Pengaturan > Aster Guard. Anda tidak dapat mengaktifkannya di sini.",
-    error_phone_device_required: "Untuk mengaktifkan pengaturan ini, tambahkan dulu ponsel Anda ke Aster Guard di aplikasi Aster Mail.",
-    error_no_approver: "Tidak ada perangkat Aster Guard Anda yang dapat menyetujui ini. Keluar, masuk lagi, lalu gunakan kode penyelamat Anda.",
+    error_setup_on_phone:
+      "Untuk mengaktifkan Aster Guard, buka aplikasi Aster Mail di ponsel Anda, lalu buka Pengaturan > Aster Guard. Anda tidak dapat mengaktifkannya di sini.",
+    error_phone_device_required:
+      "Untuk mengaktifkan pengaturan ini, tambahkan dulu ponsel Anda ke Aster Guard di aplikasi Aster Mail.",
+    error_no_approver:
+      "Tidak ada perangkat Aster Guard Anda yang dapat menyetujui ini. Keluar, masuk lagi, lalu gunakan kode penyelamat Anda.",
     sign_in_no_method:
       "Tidak ada perangkat yang dapat menyetujui proses masuk ini dan akun Anda tidak memiliki kode penyelamatan. Untuk mendapatkan kembali akses, atur ulang kata sandi dengan kunci pemulihan.",
     sign_in_on_hold:
@@ -9133,11 +9427,15 @@ export const id: Translations = {
       "Guard aktif untuk akun ini, sehingga perangkat baru harus disetujui oleh perangkat yang memiliki Guard. Buka Aster di perangkat yang sudah Anda siapkan dengan Guard, lalu coba lagi.",
     link_device_keys_changed:
       "Kunci perangkat berubah saat proses penghubungan berlangsung. Mulai lagi dengan kode baru.",
-    link_device_replace_old: "Perangkat ini sudah tertaut ke akun Anda dengan kunci lama. Untuk menautkannya lagi, cabut tautan lama terlebih dahulu.",
+    link_device_replace_old:
+      "Perangkat ini sudah tertaut ke akun Anda dengan kunci lama. Untuk menautkannya lagi, cabut tautan lama terlebih dahulu.",
     link_device_replace_button: "Cabut tautan lama dan lanjutkan",
-    link_device_replace_failed: "Tidak dapat mencabut tautan lama. Cabut di Pengaturan > Keamanan > Perangkat tepercaya, lalu coba lagi.",
-    link_device_replace_held: "Aster Guard menahan penghapusan tautan lama untuk melindungi akun Anda. Setelah penahanan berakhir, tautkan perangkat ini lagi.",
-    link_device_not_allowed: "Perangkat ini sudah tertaut ke akun Anda dengan kunci lama. Cabut di Pengaturan > Keamanan > Perangkat tepercaya, lalu tautkan lagi.",
+    link_device_replace_failed:
+      "Tidak dapat mencabut tautan lama. Cabut di Pengaturan > Keamanan > Perangkat tepercaya, lalu coba lagi.",
+    link_device_replace_held:
+      "Aster Guard menahan penghapusan tautan lama untuk melindungi akun Anda. Setelah penahanan berakhir, tautkan perangkat ini lagi.",
+    link_device_not_allowed:
+      "Perangkat ini sudah tertaut ke akun Anda dengan kunci lama. Cabut di Pengaturan > Keamanan > Perangkat tepercaya, lalu tautkan lagi.",
     mail_app_activates_at:
       "Akun Anda menyetujui perangkat ini. Perangkat akan aktif pada {{date}} dan masuk secara otomatis saat itu. Biarkan Aster tetap terbuka.",
     mail_app_activation_title: "Menunggu perangkat ini diaktifkan",
@@ -9209,7 +9507,8 @@ export const id: Translations = {
       "Jika Anda kehilangan semua perangkat yang disetujui, kode ini dapat digunakan untuk menonaktifkan Aster Guard setelah masa tunggu 72 jam. Simpan di tempat yang aman karena Aster tidak dapat menampilkannya lagi.",
     setup_rescue_copied: "Kode penyelamatan disalin",
     setup_rescue_file_heading: "Kode penyelamatan Aster Guard",
-    setup_rescue_one_code: "Ini adalah satu kode, bukan lima kode terpisah. Saat menggunakannya, masukkan ke-25 karakternya.",
+    setup_rescue_one_code:
+      "Ini adalah satu kode, bukan lima kode terpisah. Saat menggunakannya, masukkan ke-25 karakternya.",
     setup_rescue_saved:
       "Saya sudah menyimpan kode penyelamatan di tempat yang aman",
     setup_rescue_confirm_label:
@@ -9242,7 +9541,8 @@ export const id: Translations = {
       "Masa tunggu pemulihan akan mulai melindungi pemulihan akun setelah periode tunggu berakhir.",
     switches_no_rescue_code:
       "Akun Anda tidak memiliki kode penyelamatan. Tanpa kode ini, Anda tidak dapat masuk kembali jika kehilangan semua perangkat yang dapat menyetujui.",
-    switches_single_approver: "Hanya satu perangkat yang dapat menyetujui proses masuk. Jika Anda kehilangan perangkat itu, Anda memerlukan kode penyelamatan untuk masuk kembali. Agar tetap dapat mengakses akun Anda, tambahkan perangkat kedua yang dapat menyetujui dan simpan kode penyelamatan Anda di tempat yang aman.",
+    switches_single_approver:
+      "Hanya satu perangkat yang dapat menyetujui proses masuk. Jika Anda kehilangan perangkat itu, Anda memerlukan kode penyelamatan untuk masuk kembali. Agar tetap dapat mengakses akun Anda, tambahkan perangkat kedua yang dapat menyetujui dan simpan kode penyelamatan Anda di tempat yang aman.",
     rescue_row_title: "Kode penyelamatan",
     rescue_row_body:
       "Buat kode baru jika kode Anda hilang atau Anda menduga orang lain pernah melihatnya.",
@@ -9868,7 +10168,8 @@ export const id: Translations = {
     sort_z_to_a: "Z ke A",
     sort_largest_first: "Terbesar dulu",
     sort_smallest_first: "Terkecil dulu",
-    sort_waiting_for_index: "Tersedia setelah pencarian selesai mengindeks ({{percent}}%)",
+    sort_waiting_for_index:
+      "Tersedia setelah pencarian selesai mengindeks ({{percent}}%)",
     sort_not_with_categories: "Tidak tersedia dengan kategori kotak masuk",
     sort_only_by_date_here: "Di sini hanya menurut tanggal",
     list_load_more_failed: "Tidak dapat memuat email lainnya.",
@@ -10038,6 +10339,9 @@ export const id: Translations = {
     empty_folder_subtitle:
       "Pesan yang Anda pindahkan ke folder ini akan muncul di sini",
     empty_tag_title: "Tidak ada pesan dengan label ini",
+    empty_folder_named_title: "{{name}} kosong",
+    empty_tag_named_title: "Tidak ada pesan berlabel {{name}}",
+    empty_alias_named_title: "Tidak ada pesan untuk {{name}}",
     empty_default_subtitle: "Tidak ada pesan untuk ditampilkan",
     add_label: "Tambahkan label",
     later_today_snooze: "Nanti hari ini (4 jam)",
@@ -10704,23 +11008,34 @@ export const id: Translations = {
     code_card_title: "Kode Anda",
     code_card_caption: "Aster menemukan kode ini di perangkat Anda.",
     screener_everyone_at: "semua di @{{domain}}",
-    screener_result_let_in: "{{who}} diizinkan masuk. {{count}} email dipindahkan ke {{place}}.",
-    screener_result_let_in_one: "{{who}} diizinkan masuk. {{count}} email dipindahkan ke {{place}}.",
-    screener_result_blocked: "{{who}} diblokir. {{count}} email dipindahkan ke Sampah.",
-    screener_result_blocked_one: "{{who}} diblokir. {{count}} email dipindahkan ke Sampah.",
-    screener_result_spam: "{{who}} dikirim ke Spam. {{count}} email dipindahkan ke Spam.",
-    screener_result_spam_one: "{{who}} dikirim ke Spam. {{count}} email dipindahkan ke Spam.",
+    screener_result_let_in:
+      "{{who}} diizinkan masuk. {{count}} email dipindahkan ke {{place}}.",
+    screener_result_let_in_one:
+      "{{who}} diizinkan masuk. {{count}} email dipindahkan ke {{place}}.",
+    screener_result_blocked:
+      "{{who}} diblokir. {{count}} email dipindahkan ke Sampah.",
+    screener_result_blocked_one:
+      "{{who}} diblokir. {{count}} email dipindahkan ke Sampah.",
+    screener_result_spam:
+      "{{who}} dikirim ke Spam. {{count}} email dipindahkan ke Spam.",
+    screener_result_spam_one:
+      "{{who}} dikirim ke Spam. {{count}} email dipindahkan ke Spam.",
     screener_sender_gone: "Pengirim ini sudah ditangani di perangkat lain.",
     screener_undo_failed: "Tidak dapat membatalkan. Coba lagi.",
     screener_banner_title: "{{count}} pengirim baru menunggu",
     screener_banner_title_one: "{{count}} pengirim baru menunggu",
-    screener_banner_body: "Email mereka ditahan sampai Anda memutuskan. Yang terlama sudah menunggu {{count}} hari.",
-    screener_banner_body_one: "Email mereka ditahan sampai Anda memutuskan. Yang terlama sudah menunggu {{count}} hari.",
-    screener_banner_body_today: "Email mereka ditahan sampai Anda memutuskan. Yang terlama tiba hari ini.",
+    screener_banner_body:
+      "Email mereka ditahan sampai Anda memutuskan. Yang terlama sudah menunggu {{count}} hari.",
+    screener_banner_body_one:
+      "Email mereka ditahan sampai Anda memutuskan. Yang terlama sudah menunggu {{count}} hari.",
+    screener_banner_body_today:
+      "Email mereka ditahan sampai Anda memutuskan. Yang terlama tiba hari ini.",
     screener_review: "Tinjau pengirim",
     screener_title: "Pengirim baru",
-    screener_subtitle: "{{count}} menunggu, yang terlama lebih dulu. Pengirim tidak pernah tahu keputusan Anda.",
-    screener_subtitle_one: "{{count}} menunggu. Pengirim tidak pernah tahu keputusan Anda.",
+    screener_subtitle:
+      "{{count}} menunggu, yang terlama lebih dulu. Pengirim tidak pernah tahu keputusan Anda.",
+    screener_subtitle_one:
+      "{{count}} menunggu. Pengirim tidak pernah tahu keputusan Anda.",
     screener_back_to_inbox: "Kembali ke Kotak masuk",
     screener_let_in: "Izinkan",
     screener_block: "Blokir",
@@ -10732,22 +11047,29 @@ export const id: Translations = {
     screener_only_address: "Hanya {{address}}",
     screener_everyone_at_domain: "Semua di @{{domain}}",
     screener_block_completely: "Blokir sepenuhnya",
-    screener_block_completely_hint: "Email yang menunggu dipindahkan ke Sampah. Email berikutnya tidak dikirim.",
+    screener_block_completely_hint:
+      "Email yang menunggu dipindahkan ke Sampah. Email berikutnya tidak dikirim.",
     screener_block_spam: "Kirim ke Spam",
-    screener_block_spam_hint: "Email yang menunggu dan berikutnya masuk ke Spam.",
+    screener_block_spam_hint:
+      "Email yang menunggu dan berikutnya masuk ke Spam.",
     screener_waiting_days: "Menunggu {{count}} hari",
     screener_waiting_days_one: "Menunggu {{count}} hari",
     screener_waiting_today: "Tiba hari ini",
     screener_show_all: "Tampilkan semua {{count}} email",
     screener_show_fewer: "Tampilkan lebih sedikit",
-    screener_more_hidden: "{{count}} email lainnya tidak dapat ditampilkan di sini.",
-    screener_more_hidden_one: "{{count}} email lainnya tidak dapat ditampilkan di sini.",
+    screener_more_hidden:
+      "{{count}} email lainnya tidak dapat ditampilkan di sini.",
+    screener_more_hidden_one:
+      "{{count}} email lainnya tidak dapat ditampilkan di sini.",
     screener_no_preview: "Email ini tidak dapat ditampilkan di sini.",
-    screener_read_only: "Ditampilkan sebagai teks biasa. Tautan dan gambar tetap nonaktif sampai Anda mengizinkan pengirimnya.",
+    screener_read_only:
+      "Ditampilkan sebagai teks biasa. Tautan dan gambar tetap nonaktif sampai Anda mengizinkan pengirimnya.",
     screener_empty_title: "Tidak ada yang menunggu",
-    screener_empty_body: "Pengirim baru akan muncul di sini dan di Kotak masuk.",
+    screener_empty_body:
+      "Pengirim baru akan muncul di sini dan di Kotak masuk.",
     screener_off_title: "Penyaring pengirim nonaktif",
-    screener_off_body: "Aktifkan untuk menahan email dari orang yang belum pernah menulis kepada Anda.",
+    screener_off_body:
+      "Aktifkan untuk menahan email dari orang yang belum pernah menulis kepada Anda.",
     screener_open_settings: "Pengaturan penyaring",
     screener_load_failed: "Tidak dapat memuat pengirim baru.",
     screener_shortcut_let_in: "Izinkan",
@@ -10759,7 +11081,8 @@ export const id: Translations = {
   },
 
   settings_keywords: {
-    date_headers: "tanggal, judul, kelompok, bagian, hari ini, kemarin, minggu, bulan, lebih lama, ciutkan, pengirim, dari",
+    date_headers:
+      "tanggal, judul, kelompok, bagian, hari ini, kemarin, minggu, bulan, lebih lama, ciutkan, pengirim, dari",
     theme_dark: with_id_keywords(
       "dark mode, night mode, theme",
       "mode gelap, tema gelap, tampilan malam",
@@ -10827,6 +11150,18 @@ export const id: Translations = {
     session_timeout: with_id_keywords(
       "auto-logout, auto logout, inactivity timeout, sign out automatically",
       "keluar otomatis, batas waktu sesi, waktu tidak aktif, otomatis keluar",
+    ),
+    timeout_duration: with_id_keywords(
+      "session length, sign out after, idle time, inactivity duration",
+      "durasi sesi, keluar setelah, waktu diam, durasi tidak aktif",
+    ),
+    key_rotation_interval: with_id_keywords(
+      "rotate keys automatically, rotation schedule, key age, how often to rotate",
+      "rotasi kunci otomatis, jadwal rotasi, usia kunci, seberapa sering rotasi",
+    ),
+    key_history_limit: with_id_keywords(
+      "old keys, keep previous keys, key archive, number of keys",
+      "kunci lama, simpan kunci sebelumnya, arsip kunci, jumlah kunci",
     ),
     common_delete_account: with_id_keywords(
       "close account, remove account",
@@ -11208,7 +11543,10 @@ export const id: Translations = {
       "toast duration, popup duration, how long",
       "durasi toast, durasi pop-up, berapa lama",
     ),
-    notification_content: with_id_keywords("privacy, hide sender, hide subject, notification preview, lock screen, content", "privasi, sembunyikan pengirim, sembunyikan subjek, pratinjau notifikasi, layar kunci, konten"),
+    notification_content: with_id_keywords(
+      "privacy, hide sender, hide subject, notification preview, lock screen, content",
+      "privasi, sembunyikan pengirim, sembunyikan subjek, pratinjau notifikasi, layar kunci, konten",
+    ),
     new_emails: with_id_keywords(
       "notify new mail, incoming mail alert",
       "notifikasi email baru, peringatan email masuk",
@@ -11906,7 +12244,8 @@ export const id: Translations = {
       "font color, text color, compose, default color",
       "warna font, warna teks, penulisan, warna default",
     ),
-    compose_spellcheck: "ejaan, pemeriksa ejaan, garis bawah merah, salah ketik, spelling",
+    compose_spellcheck:
+      "ejaan, pemeriksa ejaan, garis bawah merah, salah ketik, spelling",
     reply_defaults_title: with_id_keywords(
       "reply, replies, quoting",
       "balasan, kutipan",
@@ -12347,7 +12686,8 @@ export const id: Translations = {
       "berhenti berlangganan, konfirmasi berhenti berlangganan, milis",
     download_location:
       "unduhan, unduh, folder, lokasi simpan, simpan ke, jalur unduhan, lampiran",
-    screener_title: "penyaring pengirim, pengirim baru, pengirim tak dikenal, email pertama",
+    screener_title:
+      "penyaring pengirim, pengirim baru, pengirim tak dikenal, email pertama",
     screener_hold: "tahan email, karantina, setujui pengirim",
     screener_scope: "alias, alamat, alamat mana",
     screener_undecided: "hapus otomatis, kedaluwarsa, bersihkan",
@@ -12471,6 +12811,7 @@ export const id: Translations = {
     see_all_settings: "Lihat semua pengaturan",
     quick_inbox_list: "Daftar kotak masuk",
     quick_layout: "Tata letak",
+    quick_pane_hidden: "Tersembunyi",
     quick_more_appearance: "Tema lainnya",
     quick_preview_text: "Teks pratinjau",
     quick_sender_pictures: "Foto pengirim",
@@ -12480,7 +12821,8 @@ export const id: Translations = {
     quick_categories_turned_off: "Kategori kotak masuk dinonaktifkan",
     sender_pictures: "Foto pengirim",
     date_headers: "Judul grup",
-    date_headers_description: "Mengelompokkan email di bawah judul seperti Hari ini dan Minggu lalu, atau di bawah setiap pengirim saat diurutkan menurut pengirim. Setiap grup bisa diciutkan lewat judulnya.",
+    date_headers_description:
+      "Mengelompokkan email di bawah judul seperti Hari ini dan Minggu lalu, atau di bawah setiap pengirim saat diurutkan menurut pengirim. Setiap grup bisa diciutkan lewat judulnya.",
     sender_pictures_description:
       "Tampilkan foto atau inisial pengirim di samping setiap pesan dalam kotak masuk.",
     sender_logos: "Logo perusahaan",
@@ -12627,8 +12969,10 @@ export const id: Translations = {
     bridge_support_reddit_desc: "Ikuti pengumuman dan bergabung dalam diskusi",
     bridge_support_github_desc: "Baca kode sumber dan laporkan masalah",
     bridge_all_platforms: "Semua platform",
+    bridge_upgrade_headline:
+      "Gunakan klien email favorit Anda dengan {{ plan }}",
     bridge_upgrade_benefit_clients:
-      "Berfungsi dengan Apple Mail, Thunderbird, dan Outlook",
+      "Juga hampir semua aplikasi email lainnya. Jika mendukung IMAP dan SMTP, aplikasi itu berfungsi dengan Aster Bridge.",
     bridge_upgrade_benefit_local:
       "Berjalan secara lokal, sehingga email Anda tetap terenkripsi",
     bridge_upgrade_benefit_platforms:
@@ -12848,7 +13192,8 @@ export const id: Translations = {
     date_format: "Format tanggal",
     date_format_description: "Cara tanggal ditampilkan",
     calendar_invitations: "Undangan kalender",
-    calendar_invitations_description: "Pilih kapan undangan ditambahkan ke kalender Anda",
+    calendar_invitations_description:
+      "Pilih kapan undangan ditambahkan ke kalender Anda",
     calendar_invitations_when_responding: "Saat Anda merespons",
     calendar_invitations_on_open: "Saat Anda membuka undangan",
     week_starts_on: "Hari pertama dalam minggu",
@@ -13113,12 +13458,15 @@ export const id: Translations = {
 
     external_key_error_generic: "Terjadi kesalahan. Coba lagi.",
     key_publish_step_up_title: "Konfirmasi kata sandi Anda",
-    key_publish_step_up_renewal_description: "Kunci enkripsi Anda telah diperbarui. Untuk memublikasikan kunci baru agar orang lain dapat mengirimi Anda email terenkripsi, masukkan kata sandi Anda.",
-    key_publish_step_up_external_description: "Untuk memublikasikan kunci Anda agar orang lain dapat menemukannya, masukkan kata sandi Anda.",
+    key_publish_step_up_renewal_description:
+      "Kunci enkripsi Anda telah diperbarui. Untuk memublikasikan kunci baru agar orang lain dapat mengirimi Anda email terenkripsi, masukkan kata sandi Anda.",
+    key_publish_step_up_external_description:
+      "Untuk memublikasikan kunci Anda agar orang lain dapat menemukannya, masukkan kata sandi Anda.",
     key_publish_step_up_repair_description:
       "Untuk memperbarui kunci identitas akun Anda dan menyelesaikan penyegaran kunci, masukkan kata sandi Anda.",
     key_publish_step_up_confirm: "Publikasikan kunci",
-    external_key_error_step_up: "Untuk memublikasikan kunci Anda, konfirmasi kata sandi Anda lalu coba lagi.",
+    external_key_error_step_up:
+      "Untuk memublikasikan kunci Anda, konfirmasi kata sandi Anda lalu coba lagi.",
     external_key_error_file_too_large:
       "File ini lebih besar dari 1 MB. Pilih file yang hanya berisi kunci Anda.",
     external_key_error_rsa_too_large:
@@ -13150,6 +13498,9 @@ export const id: Translations = {
     info_fingerprint_title: "Apa arti kode ini?",
     info_fingerprint_description:
       "Kode singkat yang dibuat dari kunci enkripsi Anda. Jika seseorang yang Anda kirimi email membandingkannya dengan kode di pihak mereka dan hasilnya cocok, Anda berdua dapat memastikan bahwa pesan bersifat privat dan tidak dimanipulasi.",
+    info_active_key_title: "Kunci aktif",
+    info_active_key_description:
+      "Aster memakai kunci ini untuk mengenkripsi dan menandatangani email Anda. Kunci sebelumnya tetap tersimpan, jadi Anda masih bisa membaca pesan lama.",
     copy_fingerprint: "Salin kode verifikasi",
     copy_public_key: "Salin kunci publik",
     view_public_key: "Lihat kunci publik",
@@ -13283,6 +13634,7 @@ export const id: Translations = {
     rotate_keys_now: "Rotasikan kunci sekarang",
     rotate_keys_description:
       "Rotasikan kunci enkripsi secara manual. Email lama tetap dapat dibaca.",
+    rotate_keys_button: "Rotasi",
     password: "Kata sandi",
     change_password: "Ubah kata sandi",
     change_password_description: "Ubah kata sandi akun Anda",
@@ -13452,7 +13804,8 @@ export const id: Translations = {
     toast_duration_longer: "Lebih lama (10 dtk)",
     toast_duration_longest: "Paling lama (20 dtk)",
     notification_content: "Tampilkan",
-    notification_content_description: "Pilih apa yang ditampilkan notifikasi email baru",
+    notification_content_description:
+      "Pilih apa yang ditampilkan notifikasi email baru",
     notification_content_full: "Pengirim dan subjek",
     notification_content_sender: "Hanya pengirim",
     notification_content_hidden: "Tanpa pengirim atau subjek",
@@ -13481,7 +13834,8 @@ export const id: Translations = {
     emails_per_page_description:
       "Jumlah email yang ditampilkan per halaman di Kotak masuk, Arsip, dan folder lainnya",
     continuous_scrolling: "Gulir berkelanjutan",
-    continuous_scrolling_description: "Muat lebih banyak email saat Anda menggulir, alih-alih menampilkannya per halaman",
+    continuous_scrolling_description:
+      "Muat lebih banyak email saat Anda menggulir, alih-alih menampilkannya per halaman",
     immediately: "Langsung",
     after_1_second: "Setelah 1 detik",
     after_3_seconds: "Setelah 3 detik",
@@ -13741,6 +14095,9 @@ export const id: Translations = {
     account_security_dismiss: "Tutup",
     account_security_review_cta: "Periksa keamanan",
     account_security_dont_show_again: "Jangan tampilkan lagi",
+    account_security_hide_title: "Sembunyikan skor keamanan?",
+    account_security_hide_message:
+      "Skor keamanan tidak lagi muncul di pengaturan Keamanan Anda.",
     protection_breakdown_title: "Rincian perlindungan",
     security_center_recommended: "Tindakan yang disarankan",
     security_center_protected: "Terlindungi",
@@ -13893,6 +14250,10 @@ export const id: Translations = {
     default_sender_description:
       "Pesan baru dimulai dari alamat ini. Balasan menggunakan alamat yang menerima pesan.",
     default_sender_no_addresses: "Tidak ada alamat lain",
+    default_sender_summary: "Used when you start a new message.",
+    default_sender_info_title: "How your sender address is chosen",
+    default_sender_info_description:
+      "New messages start from the address you pick here. You can still change it in the From field while you write. When you reply, Aster uses the address the message was sent to, so your reply comes from the address the sender wrote to.",
     display_address_title: "Alamat tampilan",
     display_address_description:
       "Tampilkan alias atau alamat domain di akun Anda.",
@@ -14052,6 +14413,10 @@ export const id: Translations = {
     billing_storage_status_ok: "Ruang masih banyak",
     billing_storage_status_near: "Hampir penuh",
     billing_storage_status_full: "Tindakan diperlukan",
+    billing_storage_status_full_tip:
+      "You have reached the limit for your plan. Upgrade to add more.",
+    billing_storage_status_near_tip:
+      "You are close to the limit for your plan.",
     billing_upgrade_note: "Batalkan kapan saja. Email Anda tetap tersimpan.",
     billing_thanks_title: "Terima kasih telah mendukung Aster",
     billing_thanks_body:
@@ -14383,8 +14748,10 @@ export const id: Translations = {
     grace_period_remaining:
       "Anda memiliki {{days}} hari untuk memperbarui metode pembayaran sebelum paket beralih ke Gratis.",
     update_payment_method: "Perbarui metode pembayaran",
-    payment_past_due_pay_body: "Bayar tagihan yang terbuka untuk mempertahankan {{plan}}. Anda dapat membayar dengan kartu apa pun, dan email Anda tidak terpengaruh.",
-    payment_past_due_pay_body_days: "Bayar tagihan yang terbuka dalam {{days}} hari untuk mempertahankan {{plan}}. Setelah itu, paket Anda beralih ke Free. Anda dapat membayar dengan kartu apa pun, dan email Anda tidak terpengaruh.",
+    payment_past_due_pay_body:
+      "Bayar tagihan yang terbuka untuk mempertahankan {{plan}}. Anda dapat membayar dengan kartu apa pun, dan email Anda tidak terpengaruh.",
+    payment_past_due_pay_body_days:
+      "Bayar tagihan yang terbuka dalam {{days}} hari untuk mempertahankan {{plan}}. Setelah itu, paket Anda beralih ke Free. Anda dapat membayar dengan kartu apa pun, dan email Anda tidak terpengaruh.",
     currency: "Mata uang",
     select_currency: "Pilih mata uang",
     prices_in_usd_note:
@@ -14402,10 +14769,13 @@ export const id: Translations = {
     plan_change_confirm_description:
       "Tingkatkan ke {{plan}}. Sisa waktu paket saat ini akan dikreditkan ke paket baru.",
     plan_change_credit: "Kredit dari paket saat ini",
-    yearly_switch_description: "Paket Anda kini beralih ke penagihan tahunan. Hari ini Anda membayar harga tahunan, dikurangi kredit untuk sisa bulan ini yang belum terpakai.",
+    yearly_switch_description:
+      "Paket Anda kini beralih ke penagihan tahunan. Hari ini Anda membayar harga tahunan, dikurangi kredit untuk sisa bulan ini yang belum terpakai.",
     yearly_switch_credit: "Kredit untuk sisa bulan ini",
-    yearly_switch_discount_ends: "Diskon Anda saat ini tidak berlaku untuk penagihan tahunan, jadi jumlah di atas tidak termasuk diskon tersebut.",
-    yearly_switch_preview_failed: "Jumlah yang harus dibayar hari ini tidak dapat dimuat. Tutup jendela ini dan coba lagi.",
+    yearly_switch_discount_ends:
+      "Diskon Anda saat ini tidak berlaku untuk penagihan tahunan, jadi jumlah di atas tidak termasuk diskon tersebut.",
+    yearly_switch_preview_failed:
+      "Jumlah yang harus dibayar hari ini tidak dapat dimuat. Tutup jendela ini dan coba lagi.",
     plan_change_due_today: "Harus dibayar hari ini",
     plan_change_preview_failed: "Rincian harga tidak dapat dimuat. Coba lagi.",
     plan_change_confirm_button: "Konfirmasi dan bayar",
@@ -15599,6 +15969,7 @@ export const id: Translations = {
       "Pilih opsi terlebih dahulu untuk membeli penyimpanan tambahan.",
     storage_promo_cta: "Lihat add-on",
     storage_used_of_total: "{{used}} dari {{total}} digunakan",
+    storage_hero_title: "Aster storage",
     inbox_footer_legal: "Hukum",
     inbox_footer_terms: "Ketentuan",
     inbox_footer_privacy: "Privasi",
@@ -15633,6 +16004,29 @@ export const id: Translations = {
     storage_family_allocation: "Alokasi keluarga",
     storage_total_capacity: "Total kapasitas",
     storage_available: "Tersedia",
+    storage_folders_title: "Largest folders",
+    storage_folders_desc:
+      "Each block is sized by the space its folder uses. Select a block to see the details.",
+    storage_folders_empty: "No folder is using storage yet.",
+    storage_folder_share: "{{percent}} of used storage",
+    storage_folder_emails: "{{count}} emails",
+    storage_folder_emails_one: "{{count}} email",
+    storage_folder_attachments: "{{count}} attachments",
+    storage_folder_attachments_one: "{{count}} attachment",
+    storage_folder_average: "{{size}} average per email",
+    storage_other_folders: "Other folders",
+    storage_insights_title: "At a glance",
+    storage_insight_reclaimable: "Can be cleared",
+    storage_insight_reclaimable_hint: "Trash and spam",
+    storage_insight_largest: "Largest category",
+    storage_insight_average: "Average item size",
+    storage_insight_items: "Total items",
+    storage_status_healthy: "Plenty of space",
+    storage_status_filling: "Getting full",
+    storage_status_critical: "Almost full",
+    storage_status_full: "Storage full",
+    storage_meter_free: "Free",
+    storage_capacity_cell_note: "Each square is 1% of your storage.",
     storage_cleanup_done: "Ruang penyimpanan dikosongkan",
     storage_cleanup_failed:
       "Ruang penyimpanan tidak dapat dikosongkan. Coba lagi.",
@@ -15662,6 +16056,9 @@ export const id: Translations = {
     usage_loading: "Memuat data penggunaan...",
     usage_filters: "Filter khusus",
     usage_custom_categories: "Kategori khusus",
+    upgrade_headroom_title: "Dapatkan lebih banyak {{resource}}",
+    upgrade_headroom_subtitle:
+      "Anda menggunakan {{current}} dari {{max}} {{resource}} di {{plan}}. Tingkatkan paket untuk menaikkan batas.",
     upgrade_modal_title: "Anda telah mencapai batas paket",
     plan_picker_limit_subtitle:
       "Anda telah mencapai batas {{resource}} pada paket {{plan}}.",
@@ -15772,34 +16169,44 @@ export const id: Translations = {
       "Tampilkan penggunaan penyimpanan, tautan hukum, dan aktivitas perangkat terbaru di bawah daftar email Anda.",
     screener_tab: "Penyaring pengirim",
     screener_title: "Penyaring pengirim",
-    screener_description: "Tahan email dari orang yang belum pernah menulis kepada Anda sampai Anda memutuskan.",
+    screener_description:
+      "Tahan email dari orang yang belum pernah menulis kepada Anda sampai Anda memutuskan.",
     screener_hold: "Tahan email dari pengirim baru",
-    screener_hold_description: "Semua orang yang sudah ada di kotak surat Anda tetap bisa menghubungi Anda.",
+    screener_hold_description:
+      "Semua orang yang sudah ada di kotak surat Anda tetap bisa menghubungi Anda.",
     screener_scope: "Saring email yang dikirim ke",
-    screener_scope_description: "Alias dengan penyematan pengirim dilewati, karena penyematan sudah menentukan siapa yang bisa menghubunginya.",
+    screener_scope_description:
+      "Alias dengan penyematan pengirim dilewati, karena penyematan sudah menentukan siapa yang bisa menghubunginya.",
     screener_scope_all: "Semua alamat",
     screener_scope_some: "Hanya beberapa alamat",
-    screener_scope_pinned: "Penyematan pengirim sudah menentukan siapa yang bisa menghubungi alias ini",
+    screener_scope_pinned:
+      "Penyematan pengirim sudah menentukan siapa yang bisa menghubungi alias ini",
     screener_scope_none: "Pilih setidaknya satu alamat, atau saring semuanya.",
     screener_undecided: "Jika Anda tidak memutuskan",
-    screener_undecided_description: "Apa yang terjadi pada email dari pengirim yang tidak pernah Anda putuskan.",
+    screener_undecided_description:
+      "Apa yang terjadi pada email dari pengirim yang tidak pernah Anda putuskan.",
     screener_undecided_keep: "Tetap menunggu",
     screener_undecided_30: "Hapus setelah 30 hari",
     screener_undecided_90: "Hapus setelah 90 hari",
     screener_notify: "Beri tahu saya tentang pengirim baru",
-    screener_notify_description: "Dapatkan notifikasi saat ada orang baru yang menunggu.",
+    screener_notify_description:
+      "Dapatkan notifikasi saat ada orang baru yang menunggu.",
     screener_bypass_title: "Loloskan tanpa bertanya",
-    screener_bypass_description: "Email dari orang-orang ini melewati penyaring.",
+    screener_bypass_description:
+      "Email dari orang-orang ini melewati penyaring.",
     screener_bypass_contacts: "Orang di kontak Anda",
-    screener_bypass_contacts_description: "Diperiksa di perangkat Anda. Kontak Anda tidak pernah keluar dari perangkat.",
+    screener_bypass_contacts_description:
+      "Diperiksa di perangkat Anda. Kontak Anda tidak pernah keluar dari perangkat.",
     screener_bypass_sent_to: "Orang yang pernah Anda kirimi email",
     screener_bypass_replies: "Balasan untuk email yang Anda kirim",
     screener_bypass_allowlist: "Pengirim di daftar izin Anda",
     screener_decisions_title: "Keputusan Anda",
-    screener_decisions_description: "Ubah keputusan tentang siapa pun yang Anda izinkan atau blokir.",
+    screener_decisions_description:
+      "Ubah keputusan tentang siapa pun yang Anda izinkan atau blokir.",
     screener_decisions_search: "Cari pengirim...",
     screener_decisions_empty: "Anda belum memutuskan tentang siapa pun.",
-    screener_decisions_no_match: "Tidak ada pengirim yang cocok dengan pencarian Anda.",
+    screener_decisions_no_match:
+      "Tidak ada pengirim yang cocok dengan pencarian Anda.",
     screener_decision_let_in: "Diizinkan",
     screener_decision_block: "Diblokir sepenuhnya",
     screener_decision_spam: "Dikirim ke Spam",
@@ -15807,7 +16214,8 @@ export const id: Translations = {
     screener_decisions_more: "Tampilkan lainnya",
     screener_decisions_failed: "Keputusan Anda tidak dapat dimuat.",
     screener_decision_changed: "Keputusan diperbarui",
-    screener_footer: "Pengirim yang Anda izinkan tetap melewati filter spam. Pengirim yang Anda blokir juga muncul di Diblokir.",
+    screener_footer:
+      "Pengirim yang Anda izinkan tetap melewati filter spam. Pengirim yang Anda blokir juga muncul di Diblokir.",
     screener_settings_failed: "Pengaturan penyaring tidak dapat dimuat.",
   },
 };

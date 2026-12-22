@@ -170,6 +170,26 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     crumb_key: "settings_search.session",
   },
   {
+    id: "timeout_duration",
+    label_key: "settings.timeout_duration",
+    section: "security",
+    crumb_key: "settings_search.session",
+  },
+  {
+    id: "key_rotation_interval",
+    label_key: "settings.key_rotation_interval",
+    section: "security",
+    crumb_key: "settings_search.key_rotation",
+    description_key: "settings.info_key_rotation_interval_description",
+  },
+  {
+    id: "key_history_limit",
+    label_key: "settings.key_history_limit",
+    section: "security",
+    crumb_key: "settings_search.key_rotation",
+    description_key: "settings.key_history_description",
+  },
+  {
     id: "common_delete_account",
     label_key: "common.delete_account",
     section: "security",

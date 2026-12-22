@@ -32,6 +32,7 @@ import {
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
   FolderPlusIcon,
+  FolderIcon,
   TagIcon,
   PlusIcon,
   ArchiveBoxIcon,
@@ -41,12 +42,12 @@ import {
   ArrowPathIcon,
   ClockIcon,
   CalendarIcon,
-  CheckIcon,
   Squares2X2Icon,
   MagnifyingGlassIcon,
   ArrowTopRightOnSquareIcon,
   PaperClipIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { CheckIcon } from "@heroicons/react/16/solid";
 
 import {
   MarkReadIcon,
@@ -152,14 +153,6 @@ export interface EmailContextMenuContentProps {
 
 interface EmailContextMenuProps extends EmailContextMenuContentProps {
   children: React.ReactNode;
-}
-
-function get_folder_style(color: string): React.CSSProperties {
-  if (color.startsWith("#")) {
-    return { backgroundColor: color };
-  }
-
-  return {};
 }
 
 function EmailContextMenuContentInner({
@@ -603,9 +596,10 @@ function EmailContextMenuContentInner({
                     : current_folder_id === folder.id) && (
                     <CheckIcon className="me-0.5 h-3 w-3 flex-shrink-0" />
                   )}
-                  <span
-                    className="me-1.5 h-2.5 w-2.5 rounded-full flex-shrink-0"
-                    style={get_folder_style(folder.color)}
+                  <FolderIcon
+                    aria-hidden="true"
+                    className="me-2 h-4 w-4 flex-shrink-0"
+                    style={{ color: folder.color || "#3b82f6" }}
                   />
                   <span className="truncate">{folder.name}</span>
                 </ContextMenuItem>
@@ -664,7 +658,10 @@ function EmailContextMenuContentInner({
           </ContextMenuSubTrigger>
           <ContextMenuSubContent className="w-48">
             {get_active_tab_options().map(({ id, icon, label_key, name }) => {
-              const Icon = category_icon(icon);
+              const Icon = category_icon(
+                icon,
+                !selection && displayed_category(email) === id,
+              );
 
               return (
                 <ContextMenuItem
@@ -744,6 +741,7 @@ function EmailContextMenuContentInner({
         email.item_type !== "sent" &&
         on_spam && (
           <ContextMenuItem
+            className="text-amber-600 dark:text-amber-400"
             disabled={loading_action === "spam"}
             onClick={() => handle_action("spam", on_spam)}
           >
@@ -758,19 +756,22 @@ function EmailContextMenuContentInner({
         (is_selection || can_report_phishing(email.item_type)) &&
         on_report_phishing && (
           <ContextMenuItem
+            className="text-red-600 dark:text-red-400"
             disabled={loading_action === "report_phishing"}
             onClick={() => handle_action("report_phishing", on_report_phishing)}
           >
-            <ReportPhishingIcon className="me-2 h-4 w-4 text-amber-500" />
-            <span className="text-amber-500">
-              {t("common.report_phishing")}
-            </span>
+            <ReportPhishingIcon className="me-2 h-4 w-4" />
+            {t("common.report_phishing")}
           </ContextMenuItem>
         )}
 
       {on_delete && (
         <ContextMenuItem
-          className="text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400"
+          className={
+            is_trash || is_drafts
+              ? "text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400"
+              : undefined
+          }
           disabled={loading_action === "delete"}
           onClick={() => handle_action("delete", on_delete)}
         >

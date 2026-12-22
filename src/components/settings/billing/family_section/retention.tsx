@@ -25,7 +25,7 @@ import {
   PaperAirplaneIcon,
   ShieldCheckIcon,
   TrashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Island, IslandRow, PillButton } from "@aster/ui";
 
 import { ConsentGateDialog, FamilyLoadFailed } from "./filters";
@@ -288,6 +288,7 @@ export function RetentionContent({
             </span>
           }
           toggle={{
+            size: "lg",
             checked: policy.enforce_on_members,
             aria_label: t("settings.fam_org_ret_enforce"),
             on_change: (val) => {

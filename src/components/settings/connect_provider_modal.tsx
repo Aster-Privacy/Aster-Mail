@@ -21,7 +21,7 @@
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState, useRef, useEffect } from "react";
-import { ArrowRightIcon, LockClosedIcon } from "@heroicons/react/24/outline";
+import { ArrowRightIcon, LockClosedIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { Modal, ModalBody } from "@/components/ui/modal";

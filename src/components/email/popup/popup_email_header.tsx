@@ -30,7 +30,8 @@ import type { DecryptedEmail } from "@/components/email/hooks/use_popup_viewer";
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
 import { useState, useMemo, useSyncExternalStore } from "react";
-import { ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import {
   live_sender_identity_reader,
@@ -61,6 +62,7 @@ import {
 } from "@/components/ui/email_tag";
 import { use_tags } from "@/hooks/use_tags";
 import {
+  has_system_origin,
   is_system_email,
   trust_source_for_display,
   is_aster_trusted_sender,
@@ -288,6 +290,7 @@ export function PopupEmailHeader({
             has_recipient_key={!!mail_item?.has_recipient_key}
             is_external={!!mail_item?.is_external}
             is_received={mail_item?.item_type === "received"}
+            system_origin={has_system_origin(email)}
             sender_verification={email.sender_verification}
             size={20}
           />

@@ -21,13 +21,17 @@
 import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 import type { DomainOrder } from "@/services/api/domains";
 
+import { FLOATING_ROW_CLASS } from "./domain_purchase_flow/shared";
+import {
+  fetch_domain_orders,
+  read_domain_orders_cache,
+} from "./domain_orders_cache";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  CheckBadgeIcon,
   CheckCircleIcon,
-  ShieldCheckIcon,
-  ServerStackIcon,
-  CreditCardIcon,
+  Cog6ToothIcon,
   GlobeAltIcon,
   AtSymbolIcon,
   ArrowPathIcon,
@@ -43,42 +47,41 @@ import {
   SettingNote,
 } from "@aster/ui";
 
-import {
-  list_domain_orders,
-  set_domain_auto_renew,
-} from "@/services/api/domains";
+import { set_domain_auto_renew } from "@/services/api/domains";
 import { Input } from "@/components/ui/input";
 import { use_i18n } from "@/lib/i18n/context";
 import { format_registry_day } from "@/components/settings/aliases/registry_date";
 import { DomainsWordmark } from "@/components/settings/aliases/domain_purchase_flow/domains_wordmark";
 
-export const PURCHASED_DOMAINS_SETTINGS_PATH = "/settings/domains";
+export const PURCHASED_DOMAINS_SETTINGS_PATH = "/domains/manage";
 
 function is_registered(order: DomainOrder): boolean {
   return order.status === "complete" && order.order_type === "registration";
 }
 
 function use_registered_orders() {
-  const [orders, set_orders] = useState<DomainOrder[] | null>(null);
+  const [orders, set_orders] = useState<DomainOrder[] | null>(
+    () => read_domain_orders_cache()?.filter(is_registered) ?? null,
+  );
   const [failed, set_failed] = useState(false);
 
   useEffect(() => {
     let active = true;
 
-    list_domain_orders()
+    fetch_domain_orders()
       .then((response) => {
         if (!active) return;
         if (response.data) {
           set_orders(response.data.orders.filter(is_registered));
         } else {
           set_failed(true);
-          set_orders([]);
+          set_orders((current) => current ?? []);
         }
       })
       .catch(() => {
         if (!active) return;
         set_failed(true);
-        set_orders([]);
+        set_orders((current) => current ?? []);
       });
 
     return () => {
@@ -100,8 +103,10 @@ function NoDomains({
 
   return (
     <IslandEmpty
+      className="py-10"
       action={
         <Button variant="depth" onClick={on_buy}>
+          <GlobeAltIcon aria-hidden="true" className="h-4 w-4" />
           {t("settings.domain_purchase_title")}
         </Button>
       }
@@ -143,58 +148,57 @@ const PREVIEW_RECORDS = [
   { type: "TXT", name: "_dmarc", key: "settings.domain_dns_preview_dmarc" },
 ] as const;
 
-const DIVIDER = "border-[var(--aster-island-divider,var(--border-secondary))]";
-
 const ACCENT_TEXT = "text-[var(--accent-color,var(--color-primary))]";
 
 function DnsRecordsPreview() {
   const { t } = use_i18n();
 
   return (
-    <Island className="overflow-hidden" padding="none">
-      <div className={`border-b px-5 py-4 ${DIVIDER}`}>
-        <h3 className="text-[15px] font-semibold leading-6 text-txt-primary">
-          {t("settings.domain_dns_preview_title")}
-        </h3>
-        <p className="mt-1 text-[13px] leading-5 text-txt-secondary">
-          {t("settings.domain_dns_preview_desc")}
-        </p>
-      </div>
-      <div data-testid="dns-records-preview" role="table">
-        {PREVIEW_RECORDS.map((record, index) => (
-          <div
-            key={record.type + record.name}
-            className={`grid grid-cols-[52px_minmax(0,1fr)] items-center gap-x-4 gap-y-1 px-5 py-3.5 @2xl:grid-cols-[52px_minmax(0,150px)_minmax(0,1fr)_auto] ${index > 0 ? `border-t ${DIVIDER}` : ""}`}
-            role="row"
-          >
-            <span role="cell">
-              <Badge className="font-mono" color="blue">
-                {record.type}
-              </Badge>
-            </span>
-            <span
-              className="truncate font-mono text-[13px] font-medium text-txt-primary"
-              role="cell"
-            >
-              {record.name}
-            </span>
-            <span
-              className="col-span-2 text-[13px] leading-5 text-txt-secondary @2xl:col-span-1"
-              role="cell"
-            >
-              {t(record.key)}
-            </span>
-            <span
-              className={`hidden items-center gap-1.5 text-[13px] font-medium @2xl:flex ${ACCENT_TEXT}`}
-              role="cell"
-            >
-              <CheckCircleIcon aria-hidden="true" className="h-4 w-4" />
-              {t("settings.domain_purchase_summary_included")}
-            </span>
+    <div data-testid="dns-records-preview">
+      <IslandSections>
+        <IslandSection
+          bare
+          description={t("settings.domain_dns_preview_desc")}
+          icon={<GlobeAltIcon className="size-5" />}
+          title={t("settings.domain_dns_preview_title")}
+        >
+          <div className="flex flex-col gap-0.5" role="table">
+            {PREVIEW_RECORDS.map((record) => (
+              <div
+                key={record.type + record.name}
+                className={`grid grid-cols-[52px_minmax(0,1fr)] items-center gap-x-4 gap-y-1 px-5 min-h-[84px] py-3.5 @2xl:grid-cols-[52px_minmax(0,150px)_minmax(0,1fr)_auto] ${FLOATING_ROW_CLASS}`}
+                role="row"
+              >
+                <span role="cell">
+                  <Badge className="font-mono" color="blue">
+                    {record.type}
+                  </Badge>
+                </span>
+                <span
+                  className="truncate font-mono text-[13px] font-medium text-txt-primary"
+                  role="cell"
+                >
+                  {record.name}
+                </span>
+                <span
+                  className="col-span-2 text-[13px] leading-5 text-txt-secondary @2xl:col-span-1"
+                  role="cell"
+                >
+                  {t(record.key)}
+                </span>
+                <span
+                  className={`hidden items-center gap-1.5 text-[13px] font-medium @2xl:flex ${ACCENT_TEXT}`}
+                  role="cell"
+                >
+                  <CheckCircleIcon aria-hidden="true" className="h-4 w-4" />
+                  {t("settings.domain_purchase_summary_included")}
+                </span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-    </Island>
+        </IslandSection>
+      </IslandSections>
+    </div>
   );
 }
 
@@ -220,45 +224,31 @@ export function DnsIncluded() {
   ];
 
   return (
-    <Island
-      className="overflow-hidden"
-      data-testid="dns-hub-included"
-      padding="none"
-    >
-      <div className={`border-b px-5 py-4 ${DIVIDER}`}>
-        <h3 className="text-[15px] font-semibold leading-6 text-txt-primary">
-          {t("settings.domain_purchase_included_heading")}
-        </h3>
-      </div>
-      <dl>
-        {items.map((item, index) => (
-          <div
-            key={item.title}
-            className={`relative ps-14 pe-5 py-3.5 ${index > 0 ? `border-t ${DIVIDER}` : ""}`}
-          >
-            <dt className="text-[14px] font-medium leading-5 text-txt-primary">
-              <span
-                aria-hidden="true"
-                className="absolute start-5 top-4 text-txt-secondary"
+    <div data-testid="dns-hub-included">
+      <IslandSections>
+        <IslandSection
+          bare
+          icon={<CheckBadgeIcon className="size-5" />}
+          title={t("settings.domain_purchase_included_heading")}
+        >
+          <dl className="flex flex-col gap-0.5">
+            {items.map((item) => (
+              <div
+                key={item.title}
+                className={`flex min-h-[84px] flex-col justify-center px-5 py-3.5 ${FLOATING_ROW_CLASS}`}
               >
-                {
-                  [
-                    <ServerStackIcon key="dns" className="size-5" />,
-                    <ShieldCheckIcon key="privacy" className="size-5" />,
-                    <AtSymbolIcon key="address" className="size-5" />,
-                    <ArrowPathIcon key="renew" className="size-5" />,
-                  ][index]
-                }
-              </span>
-              {item.title}
-            </dt>
-            <dd className="mt-0.5 text-[13px] leading-5 text-txt-secondary">
-              {item.description}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </Island>
+                <dt className="text-[14px] font-medium leading-5 text-txt-primary">
+                  {item.title}
+                </dt>
+                <dd className="mt-0.5 text-[13px] leading-5 text-txt-secondary">
+                  {item.description}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </IslandSection>
+      </IslandSections>
+    </div>
   );
 }
 
@@ -273,7 +263,7 @@ function DnsHubHeader({
 
   return (
     <Island
-      className="bg-surf-secondary"
+      className="bg-[var(--settings-surface,var(--bg-secondary))]"
       data-testid="dns-hub-header"
       padding="none"
     >
@@ -310,10 +300,13 @@ function DomainDefaults() {
   const { t } = use_i18n();
 
   return (
-    <IslandSection divided title={t("settings.domain_settings_defaults_title")}>
+    <IslandSection
+      divided
+      icon={<Cog6ToothIcon className="size-5" />}
+      title={t("settings.domain_settings_defaults_title")}
+    >
       <IslandRow
         description={t("settings.domain_purchase_included_privacy_desc")}
-        icon={<ShieldCheckIcon className="size-5" />}
         label={t("settings.domain_purchase_summary_whois")}
         trailing={
           <span className="text-sm text-txt-muted">
@@ -323,7 +316,6 @@ function DomainDefaults() {
       />
       <IslandRow
         description={t("settings.domain_purchase_included_dns_desc")}
-        icon={<ServerStackIcon className="size-5" />}
         label={t("settings.domain_purchase_summary_dns")}
         trailing={
           <span className="text-sm text-txt-muted">
@@ -333,12 +325,10 @@ function DomainDefaults() {
       />
       <IslandRow
         description={t("settings.domain_settings_registrar_desc")}
-        icon={<GlobeAltIcon className="size-5" />}
         label={t("settings.domain_settings_registrar")}
       />
       <IslandRow
         description={t("settings.domain_purchase_card_note")}
-        icon={<CreditCardIcon className="size-5" />}
         label={t("settings.domain_settings_payments")}
       />
     </IslandSection>
@@ -366,11 +356,11 @@ export function PurchasedDnsPanel({ on_buy }: { on_buy: () => void }) {
       state: { domain_purchase_pushed: true },
     });
 
+  if (orders === null) return <PageLoadingNotice />;
+
   return (
     <div className="@container flex flex-col gap-4" data-testid="dns-hub">
-      {orders !== null && (
-        <DnsHubHeader empty={orders.length === 0} on_buy={on_buy} />
-      )}
+      <DnsHubHeader empty={orders.length === 0} on_buy={on_buy} />
       {failed && (
         <SettingNote tone="warning">
           {t("settings.domain_purchase_orders_error")}
@@ -391,11 +381,9 @@ export function PurchasedDnsPanel({ on_buy }: { on_buy: () => void }) {
           }
         />
       )}
-      {(orders === null || orders.length > 0) && (
+      {orders.length > 0 && (
         <IslandSection divided>
-          {orders === null ? (
-            <PageLoadingNotice />
-          ) : visible_orders && visible_orders.length === 0 ? (
+          {visible_orders && visible_orders.length === 0 ? (
             <IslandEmpty title={t("settings.domain_dns_filter_empty")} />
           ) : (
             visible_orders?.map((order) => {
@@ -448,7 +436,7 @@ export function PurchasedDnsPanel({ on_buy }: { on_buy: () => void }) {
           )}
         </IslandSection>
       )}
-      <div className="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-x-4 gap-y-7 @4xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <DnsRecordsPreview />
         <DnsIncluded />
       </div>
@@ -494,6 +482,8 @@ export function PurchasedDomainSettingsPanel({
     );
   };
 
+  if (orders === null) return <PageLoadingNotice />;
+
   return (
     <IslandSections>
       {failed && (
@@ -505,12 +495,14 @@ export function PurchasedDomainSettingsPanel({
       <IslandSection
         divided
         description={t("settings.domain_purchase_settings_renewal_desc")}
+        icon={<ArrowPathIcon className="size-5" />}
         title={t("settings.domain_purchase_settings_renewal_title")}
       >
-        {orders === null ? (
-          <PageLoadingNotice />
-        ) : orders.length === 0 ? (
-          <NoDomains on_buy={on_buy} />
+        {orders.length === 0 ? (
+          <NoDomains
+            description={t("settings.domain_purchase_renewal_empty_desc")}
+            on_buy={on_buy}
+          />
         ) : (
           orders.map((order) => {
             const can_toggle = order.auto_renew_available || order.auto_renew;
@@ -542,6 +534,7 @@ export function PurchasedDomainSettingsPanel({
       </IslandSection>
       <IslandSection
         divided
+        icon={<AtSymbolIcon className="size-5" />}
         title={t("settings.domain_purchase_settings_addresses_title")}
       >
         <IslandRow

@@ -20,7 +20,7 @@
 //
 import { useCallback, useEffect, useState } from "react";
 import { IslandRow } from "@aster/ui";
-import { ArrowRightIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { ArrowRightIcon, TrashIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { format_bytes } from "@/lib/utils";
@@ -115,7 +115,7 @@ export function TranslationPacks() {
                   </span>
                   <button
                     aria-label={t("settings.translation_packs_remove")}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-red-500/10 hover:text-red-500"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary"
                     title={t("settings.translation_packs_remove")}
                     type="button"
                     onClick={() => remove_one(pack.pair)}
@@ -133,7 +133,7 @@ export function TranslationPacks() {
                 })}
               </span>
               <button
-                className="rounded-full bg-[var(--aster-hover)] px-3 py-1 text-sm font-medium text-txt-secondary transition-colors hover:bg-red-500/10 hover:text-red-500"
+                className="rounded-full bg-[var(--aster-hover)] px-3 py-1 text-sm font-medium text-txt-secondary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary"
                 type="button"
                 onClick={remove_every}
               >

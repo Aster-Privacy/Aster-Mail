@@ -55,10 +55,10 @@ import {
 } from "@/components/email/inbox/inbox_view_helpers";
 import { InboxDialogs } from "@/components/email/inbox/inbox_dialogs";
 import { get_spam_total } from "@/components/email/inbox/spam_total";
+import { named_view_empty } from "@/components/email/inbox/named_view_empty";
 import { ConfirmModal } from "@/components/email/inbox/inbox_confirmation_dialog";
 import {
   EmailList,
-  LoadingState,
   EmptyState,
   FolderNotFoundState,
   TagNotFoundState,
@@ -277,10 +277,14 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     !list_pending && (filtered_emails.length > 0 || empty_state_visible);
   const rows_held = held_rows !== null;
   const shown_view = held_scope?.view ?? current_view;
+  const shown_category = held_scope
+    ? held_scope.category
+    : categories.enabled && categories.restored
+      ? categories.active_category
+      : null;
   const shown_row_count = held_rows
     ? held_rows.row_count
     : filtered_emails.length;
-  const cold_loading = list_pending && shown_row_count === 0;
   const held_region_ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -343,7 +347,17 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
         <div className="flex flex-col min-h-full">
           <div className="flex flex-1 flex-col">
             {held_scope?.row_count === 0 ? (
-              <EmptyState current_view={shown_view} has_load_error={false} on_retry={refresh_current_view} user_email={display_identity.email || user?.email} />
+              <EmptyState
+                current_view={shown_view}
+                {...named_view_empty(
+                  shown_view,
+                  folders_state.folders,
+                  tags_state.tags,
+                )}
+                has_load_error={false}
+                on_retry={refresh_current_view}
+                user_email={display_identity.email || user?.email}
+              />
             ) : active_filter !== "all" && !email_state.has_load_error ? (
               <FilterEmptyState on_clear={() => handle_filter_change("all")} />
             ) : categories.enabled && !email_state.has_load_error ? (
@@ -351,6 +365,11 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
             ) : (
               <EmptyState
                 current_view={current_view}
+                {...named_view_empty(
+                  current_view,
+                  folders_state.folders,
+                  tags_state.tags,
+                )}
                 has_load_error={email_state.has_load_error}
                 on_retry={refresh_current_view}
                 user_email={display_identity.email || user?.email}
@@ -378,7 +397,6 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
             onMouseDownCapture={block_held_event}
             onPointerDownCapture={block_held_event}
           >
-            {cold_loading && <LoadingState />}
             {shown_row_count > 0 && (
               <EmailList
                 categories_enabled={
@@ -446,7 +464,8 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
             )}
             {continuous.active &&
               filtered_emails.length > 0 &&
-              !list_pending && !rows_held && (
+              !list_pending &&
+              !rows_held && (
                 <ListEndStatus
                   key={`${current_view}|${active_filter}`}
                   on_near_end={continuous.request_more}
@@ -607,17 +626,17 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           <MailFilterChips on_search_submit={on_search_submit} />
         )}
 
-      {categories.enabled && categories.restored && !show_full_email_viewer && (
+      {shown_category && !show_full_email_viewer && (
         <CategoryTabs
-          active_category={categories.active_category}
+          active_category={shown_category}
           counts={categories.counts}
-          counts_pending={categories.counts_pending}
+          counts_pending={!!held_scope || categories.counts_pending}
           on_category_drop={handle_category_drop}
           on_change={categories.set_active_category}
         />
       )}
 
-      {!categories.enabled && !show_full_email_viewer && (
+      {!shown_category && !show_full_email_viewer && (
         <div
           aria-hidden="true"
           className="border-t border-edge-secondary shrink-0"
@@ -710,7 +729,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           on_go_back={return_to_held_list}
           on_retry={refresh_current_view}
           pending={list_pending}
-          quiet_loading={cold_loading}
+          quiet_loading={false}
           scope_key={list_scope_key}
         />
         {!chrome_in_list_column && list_chrome}
@@ -843,7 +862,11 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
                       on_snooze={handle_viewer_snooze}
                       snoozed_until={split_email_snoozed_until}
                     />
-                  ) : null}
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-sm text-txt-muted">
+                      Select a message to read
+                    </div>
+                  )}
                 </div>
               </>
             )}

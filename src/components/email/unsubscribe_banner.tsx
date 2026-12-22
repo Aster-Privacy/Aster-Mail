@@ -23,7 +23,7 @@ import type { UnsubscribeDelivery } from "@/utils/unsubscribe_detector";
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { EnvelopeIcon } from "@heroicons/react/24/outline";
+import { EnvelopeIcon } from "@heroicons/react/24/solid";
 
 import {
   get_unsubscribe_display_text,
@@ -125,7 +125,10 @@ export function UnsubscribeBanner({
               onClick={() => {
                 update_preference(
                   "kept_unsubscribe_senders",
-                  add_kept_sender(preferences.kept_unsubscribe_senders, sender_email),
+                  add_kept_sender(
+                    preferences.kept_unsubscribe_senders,
+                    sender_email,
+                  ),
                   true,
                 );
                 set_is_dismissed(true);

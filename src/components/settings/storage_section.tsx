@@ -21,19 +21,20 @@
 import type * as React from "react";
 import type { TranslationKey } from "@/lib/i18n";
 
+import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ChartPieIcon,
   CircleStackIcon,
   EnvelopeIcon,
-  ExclamationTriangleIcon,
   PaperClipIcon,
   PencilSquareIcon,
   ShieldExclamationIcon,
   TagIcon,
   TrashIcon,
-} from "@heroicons/react/24/outline";
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/solid";
 import {
+  Island,
   IslandRow,
   IslandSection,
   IslandSections,
@@ -62,7 +63,8 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_storage_palette } from "@/lib/storage_palette";
 import { payment_url_or_throw } from "@/lib/payment_url";
-import { format_bytes, format_decimal, format_number } from "@/lib/utils";
+import { format_bytes, format_number } from "@/lib/utils";
+import { AsterMarkIcon } from "@/components/common/aster_mark_icon";
 import {
   addon_return_url,
   clear_addon_purchase_param,
@@ -94,6 +96,9 @@ import {
 } from "@/components/settings/billing/billing_constants";
 import { use_sticky_value } from "@/hooks/use_sticky_value";
 import { ButtonSpinner } from "@/components/ui/spinner";
+import { ProfileAvatar } from "@/components/ui/profile_avatar";
+import { use_auth } from "@/contexts/auth_context";
+import { use_preferences } from "@/contexts/preferences_context";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
 export const STORAGE_PROMO_ENABLED = true;
@@ -138,8 +143,103 @@ const FALLBACK_STYLE: CategoryStyle = {
   label_key: "settings.storage",
 };
 
+const category_colors: Record<string, string> = {
+  emails: "#1f5cf0",
+  attachments: "#e76624",
+  drafts: "#00a888",
+  trash: "#e24d8b",
+  spam: "#d28e05",
+};
+
+function color_of(name: string): string {
+  return category_colors[name] ?? "#8b9bb4";
+}
+
 function style_of(name: string): CategoryStyle {
   return CATEGORY_STYLES[name] ?? FALLBACK_STYLE;
+}
+
+function CategoryGlyph({ name }: { name: string }) {
+  const Glyph = style_of(name).icon;
+
+  if (name === "emails") {
+    return (
+      <span className="flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center">
+        <AsterMarkIcon brand className="h-[22px] w-[22px]" />
+      </span>
+    );
+  }
+
+  return (
+    <Glyph
+      className="h-[22px] w-[22px] flex-shrink-0"
+      strokeWidth={1.75}
+      style={{ color: color_of(name) }}
+    />
+  );
+}
+
+const RING_RADIUS = 60;
+const RING_STROKE = 8;
+const RING_GAP = 3;
+const RING_MIN_ARC = 4;
+
+function StorageRing({
+  segments,
+  total,
+  children,
+}: {
+  segments: { name: string; bytes: number }[];
+  total: number;
+  children: ReactNode;
+}) {
+  const circumference = 2 * Math.PI * RING_RADIUS;
+  const visible = segments.filter((segment) => segment.bytes > 0);
+  let offset = 0;
+
+  return (
+    <div className="relative h-[136px] w-[136px] flex-shrink-0">
+      <svg className="h-full w-full -rotate-90" viewBox="0 0 136 136">
+        <circle
+          cx="68"
+          cy="68"
+          fill="none"
+          r={RING_RADIUS}
+          stroke="var(--storage-track)"
+          strokeWidth={RING_STROKE}
+        />
+        {total > 0 &&
+          visible.map((segment) => {
+            const arc = Math.max(
+              RING_MIN_ARC,
+              (Math.min(segment.bytes, total) / total) * circumference -
+                (visible.length > 1 ? RING_GAP : 0),
+            );
+            const start = offset;
+
+            offset += arc + RING_GAP;
+
+            return (
+              <circle
+                key={segment.name}
+                className="transition-[stroke-dasharray] duration-700 ease-out"
+                cx="68"
+                cy="68"
+                fill="none"
+                r={RING_RADIUS}
+                stroke={color_of(segment.name)}
+                strokeDasharray={`${arc} ${circumference - arc}`}
+                strokeDashoffset={-start}
+                strokeWidth={RING_STROKE}
+              />
+            );
+          })}
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">
+        {children}
+      </div>
+    </div>
+  );
 }
 
 const MIN_SEGMENT_SHARE = 1.2;
@@ -171,12 +271,6 @@ export function build_bar_segments(shares: number[]): number[] {
   const scale = visible_sum > budget ? budget / visible_sum : 1;
 
   return visible.map((share) => share * scale);
-}
-
-function share_of(bytes: number, total: number): number {
-  if (total <= 0 || bytes <= 0) return 0;
-
-  return Math.min(100, (bytes / total) * 100);
 }
 
 export function StorageSection() {
@@ -221,7 +315,6 @@ export function StorageSection() {
   const [cleanup_target, set_cleanup_target] = useState<
     "trash" | "spam" | null
   >(null);
-  const [active_category, set_active_category] = useState<string | null>(null);
 
   const cleanup_view = use_sticky_value(cleanup_target);
   const capacity_sources = useMemo(() => {
@@ -336,11 +429,6 @@ export function StorageSection() {
       ? (total_used / total_limit) * 100
       : (overview?.percentage_used ?? 0);
   const available_bytes = Math.max(0, total_limit - total_used);
-  const categories = useMemo(
-    () => (overview?.categories ?? []).filter((entry) => entry.bytes_used > 0),
-    [overview],
-  );
-
   const breakdown_rows = useMemo(() => {
     const by_name = new Map(
       (overview?.categories ?? []).map((entry) => [entry.name, entry]),
@@ -464,6 +552,9 @@ export function StorageSection() {
     set_cleanup_target(null);
   };
 
+  const { user } = use_auth();
+  const { preferences } = use_preferences();
+
   if (is_initial_load) {
     return <SettingsSkeleton />;
   }
@@ -479,58 +570,20 @@ export function StorageSection() {
     );
   }
 
-  const total_items = breakdown_rows.reduce(
-    (sum, entry) => sum + entry.item_count,
-    0,
-  );
-  const total_breakdown_bytes = breakdown_rows.reduce(
-    (sum, entry) => sum + entry.bytes_used,
-    0,
-  );
+  const status_label =
+    percentage >= 100
+      ? t("settings.storage_status_full")
+      : percentage >= 90
+        ? t("settings.storage_status_critical")
+        : percentage >= 75
+          ? t("settings.storage_status_filling")
+          : t("settings.storage_status_healthy");
 
-  const donut_rows = breakdown_rows.filter((entry) => entry.bytes_used > 0);
-  const focused_row =
-    donut_rows.find((entry) => entry.name === active_category) ?? null;
-  const donut_size_label = format_bytes(
-    focused_row ? focused_row.bytes_used : total_breakdown_bytes,
-  );
-  const donut_caption = focused_row
-    ? t(style_of(focused_row.name).label_key)
-    : t("settings.storage_items_count", { count: total_items });
-  const donut_segments = build_bar_segments(
-    donut_rows.map((entry) =>
-      share_of(entry.bytes_used, total_breakdown_bytes),
-    ),
-  ).reduce<{ name: string; color: string; share: number; offset: number }[]>(
-    (acc, share, index) => {
-      const previous = acc[acc.length - 1];
+  const account_email = user?.email ?? "";
+  const account_name =
+    user?.display_name || user?.username || account_email.split("@")[0];
 
-      acc.push({
-        name: donut_rows[index].name,
-        color: storage_palette[style_of(donut_rows[index].name).slot],
-        share,
-        offset: previous ? previous.offset + previous.share : 0,
-      });
-
-      return acc;
-    },
-    [],
-  );
-
-  const donut_gap = donut_segments.length > 1 ? 0.7 : 0;
-
-  const percent_label =
-    percentage > 0 && percentage < 1
-      ? t("common.storage_under_one_percent")
-      : `${format_decimal(percentage, percentage < 10 ? 1 : 0)}%`;
-
-  const meter_segments = build_bar_segments(
-    categories.map((entry) => share_of(entry.bytes_used, total_limit)),
-  ).map((share, index) => ({
-    name: categories[index].name,
-    share,
-    color: storage_palette[style_of(categories[index].name).slot],
-  }));
+  const used_parts = t("settings.storage_used_of_total").split("{{used}}");
 
   return (
     <IslandSections>
@@ -538,87 +591,115 @@ export function StorageSection() {
         !on_onion &&
         promo?.eligible &&
         available_addons.length > 0 && (
-          <IslandSection padding="md">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <div className="flex min-w-0 flex-1 items-start gap-3">
-                <TagIcon
-                  className="mt-0.5 h-5 w-5 flex-shrink-0"
-                  style={{ color: "var(--accent-color)" }}
-                />
-                <div className="min-w-0">
-                  <p className="text-[15px] font-semibold leading-5 text-txt-primary">
-                    {t("settings.storage_promo_title")}
-                  </p>
-                  <p className="mt-1 text-[14px] leading-5 text-txt-secondary">
-                    {(promo.duration_months === 1
-                      ? t("settings.storage_promo_body_singular")
-                      : t("settings.storage_promo_body")
-                    )
-                      .replace("{{percent}}", format_number(promo.percent_off))
-                      .replace(
-                        "{{months}}",
-                        format_number(promo.duration_months),
-                      )}
-                  </p>
-                  <p className="mt-1 text-[12.5px] text-txt-muted">
-                    {t("settings.storage_promo_note")}
-                  </p>
+          <Island className="free_plan_banner" padding="none" tone="accent">
+            <div className="px-5 py-4">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  <TagIcon
+                    className="mt-0.5 h-5 w-5 flex-shrink-0"
+                    style={{ color: "var(--accent-color)" }}
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-semibold leading-5 text-txt-primary">
+                      {t("settings.storage_promo_title")}
+                    </p>
+                    <p className="mt-1 text-[14px] leading-5 text-txt-secondary">
+                      {(promo.duration_months === 1
+                        ? t("settings.storage_promo_body_singular")
+                        : t("settings.storage_promo_body")
+                      )
+                        .replace(
+                          "{{percent}}",
+                          format_number(promo.percent_off),
+                        )
+                        .replace(
+                          "{{months}}",
+                          format_number(promo.duration_months),
+                        )}
+                    </p>
+                    <p className="mt-1 text-[12.5px] text-txt-muted">
+                      {t("settings.storage_promo_note")}
+                    </p>
+                  </div>
                 </div>
+                <PillButton
+                  className="flex-shrink-0 self-start sm:self-center"
+                  size="sm"
+                  type="button"
+                  variant="filled"
+                  onClick={scroll_to_storage_addons}
+                >
+                  {t("settings.storage_promo_cta")}
+                </PillButton>
+              </div>
+            </div>
+          </Island>
+        )}
+
+      <IslandSection padding="lg">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+          <StorageRing
+            segments={breakdown_rows.map((entry) => ({
+              name: entry.name,
+              bytes: entry.bytes_used,
+            }))}
+            total={total_limit}
+          >
+            <ProfileAvatar
+              email={account_email}
+              image_url={user?.profile_picture}
+              name={account_name}
+              profile_color={user?.profile_color || preferences.profile_color}
+              size="xl"
+            />
+          </StorageRing>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="truncate text-[16px] font-semibold leading-6 text-txt-primary">
+                  {account_name}
+                </p>
+                <p className="truncate text-[13px] leading-5 text-txt-secondary">
+                  {account_email}
+                </p>
               </div>
               <PillButton
-                className="flex-shrink-0 self-start sm:self-center"
+                className="flex-shrink-0"
                 size="sm"
                 type="button"
                 variant="filled"
                 onClick={scroll_to_storage_addons}
               >
-                {t("settings.storage_promo_cta")}
+                {t("settings.add_storage")}
               </PillButton>
             </div>
-          </IslandSection>
-        )}
-
-      <IslandSection padding="lg">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <div className="min-w-0">
-            <p className="flex items-baseline gap-2.5">
-              <span className="text-4xl font-semibold leading-none tabular-nums text-txt-primary">
-                {percent_label}
+            <p className="mt-5 flex flex-wrap items-baseline gap-x-2 tabular-nums text-[15px] font-medium text-txt-secondary">
+              {used_parts[0]}
+              <span className="text-[32px] font-semibold leading-9 text-txt-primary">
+                {format_bytes(total_used)}
               </span>
-              <span className="text-sm text-txt-muted">
-                {t("common.storage_used").toLowerCase()}
-              </span>
+              {(used_parts[1] ?? "").replace("{{total}}", format_bytes(total_limit))}
             </p>
-            <p className="mt-2.5 text-base text-txt-secondary">
-              {t("settings.storage_used_of_total")
-                .replace("{{used}}", format_bytes(total_used))
-                .replace("{{total}}", format_bytes(total_limit))}
+            <p className="mt-1.5 text-[13px] leading-5 text-txt-secondary">
+              {percentage >= 75 && (
+                <span
+                  className="me-2 font-medium"
+                  style={{
+                    color:
+                      percentage >= 90
+                        ? "var(--color-danger)"
+                        : "var(--color-warning, #d28e05)",
+                  }}
+                >
+                  {status_label}
+                </span>
+              )}
+              {t("settings.storage_available")}{" "}
+              <span className="font-semibold tabular-nums text-txt-primary">
+                {format_bytes(available_bytes)}
+              </span>
             </p>
           </div>
-          <p className="text-sm text-txt-muted">
-            {t("settings.storage_available")}{" "}
-            <span className="tabular-nums text-txt-primary">
-              {format_bytes(available_bytes)}
-            </span>
-          </p>
-        </div>
-
-        <div
-          aria-label={t("common.storage_used")}
-          className="mt-5 flex h-3.5 w-full gap-[3px] overflow-hidden rounded-full"
-          role="img"
-          style={{ backgroundColor: "var(--storage-track)" }}
-        >
-          {meter_segments.map((segment) => (
-            <div
-              key={segment.name}
-              className="transition-[width] duration-500"
-              style={{
-                width: `${segment.share}%`,
-                backgroundColor: segment.color,
-              }}
-            />
-          ))}
         </div>
 
         {overview?.is_over_limit && (
@@ -639,223 +720,121 @@ export function StorageSection() {
         )}
       </IslandSection>
 
-      <IslandSection
-        icon={<ChartPieIcon />}
-        padding="none"
-        title={t("settings.storage_breakdown_title")}
-      >
-        {total_breakdown_bytes === 0 ? (
-          <p className="px-5 py-8 text-center text-sm text-txt-muted">
-            {t("settings.storage_breakdown_empty")}
-          </p>
-        ) : (
-          <div className="flex flex-col sm:flex-row sm:items-center">
-            <div className="flex flex-shrink-0 items-center justify-center px-5 pt-5 sm:py-5 sm:pe-2">
-              <div className="relative h-32 w-32">
-                <svg
-                  aria-label={t("settings.storage_breakdown_title")}
-                  className="h-full w-full -rotate-90"
-                  role="img"
-                  viewBox="0 0 42 42"
-                >
-                  <circle
-                    cx="21"
-                    cy="21"
-                    fill="none"
-                    r="15.915494"
-                    stroke="var(--storage-track)"
-                    strokeWidth="3"
-                  />
-                  {donut_segments.map((segment) => {
-                    const dimmed =
-                      active_category !== null &&
-                      active_category !== segment.name;
+      <IslandSection divided title={t("settings.storage_breakdown_title")}>
+        {breakdown_rows.map((entry) => {
+          const is_cleanable =
+            (entry.name === "trash" || entry.name === "spam") &&
+            entry.item_count > 0;
+          const is_busy = is_action_loading && cleanup_target === entry.name;
+          const share =
+            total_limit > 0 ? (entry.bytes_used / total_limit) * 100 : 0;
+          const share_label =
+            entry.bytes_used === 0
+              ? "0%"
+              : share < 1
+                ? "<1%"
+                : `${format_number(Math.round(share))}%`;
 
-                    return (
-                      <circle
-                        key={segment.name}
-                        className="transition-all duration-300 motion-reduce:transition-none"
-                        cx="21"
-                        cy="21"
-                        fill="none"
-                        opacity={dimmed ? 0.25 : 1}
-                        r="15.915494"
-                        stroke={segment.color}
-                        strokeDasharray={`${Math.max(0, segment.share - donut_gap)} ${Math.min(100, 100 - segment.share + donut_gap)}`}
-                        strokeDashoffset={-segment.offset}
-                        strokeLinecap="butt"
-                        strokeWidth={active_category === segment.name ? 4.5 : 3}
-                        onMouseEnter={() => set_active_category(segment.name)}
-                        onMouseLeave={() => set_active_category(null)}
-                      >
-                        <title>{t(style_of(segment.name).label_key)}</title>
-                      </circle>
-                    );
-                  })}
-                </svg>
-                <div className="@container pointer-events-none absolute inset-[20%] flex flex-col items-center justify-center overflow-hidden text-center">
-                  <span
-                    className="max-w-full whitespace-nowrap font-semibold leading-tight tabular-nums text-txt-primary"
-                    style={{
-                      fontSize: `${donut_label_size_cqw(donut_size_label, 26)}cqw`,
-                    }}
-                  >
-                    {donut_size_label}
-                  </span>
-                  <span
-                    className="mt-[3cqw] max-w-full truncate leading-tight text-txt-muted"
-                    style={{
-                      fontSize: `${donut_label_size_cqw(donut_caption, 15, 12)}cqw`,
-                    }}
-                  >
-                    {donut_caption}
-                  </span>
+          return (
+            <IslandRow
+              key={entry.name}
+              description={t("settings.storage_items_count", {
+                count: entry.item_count,
+              })}
+              icon={<CategoryGlyph name={entry.name} />}
+              label={t(style_of(entry.name).label_key)}
+              trailing={
+                <div className="flex items-center gap-4">
+                  {is_cleanable && (
+                    <PillButton
+                      aria-busy={is_busy}
+                      disabled={is_action_loading}
+                      size="sm"
+                      type="button"
+                      variant="tonal"
+                      onClick={() =>
+                        set_cleanup_target(
+                          entry.name === "spam" ? "spam" : "trash",
+                        )
+                      }
+                    >
+                      {entry.name === "spam"
+                        ? t("mail.empty_spam")
+                        : t("mail.empty_trash")}
+                    </PillButton>
+                  )}
+                  <div className="min-w-[72px] text-end tabular-nums">
+                    <p className="text-[14px] font-semibold leading-5 text-txt-primary">
+                      {format_bytes(entry.bytes_used)}
+                    </p>
+                    <p className="text-[12px] leading-4 text-txt-muted">
+                      {share_label}
+                    </p>
+                  </div>
                 </div>
+              }
+            />
+          );
+        })}
+      </IslandSection>
+
+      {capacity_sources.length > 1 && (
+        <IslandSection
+          icon={<CircleStackIcon />}
+          padding="lg"
+          title={t("settings.storage_capacity_title")}
+        >
+          <div>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-sm text-txt-muted">
+                  {t("settings.storage_total_capacity")}
+                </p>
+                <p className="mt-1 text-3xl font-semibold tabular-nums text-txt-primary">
+                  {format_bytes(total_limit)}
+                </p>
               </div>
             </div>
 
-            <div className="aster_island_divided min-w-0 flex-1 py-1">
-              {breakdown_rows.map((entry) => {
-                const style = style_of(entry.name);
-                const Icon = style.icon;
-                const row_share = share_of(
-                  entry.bytes_used,
-                  total_breakdown_bytes,
-                );
-                const is_cleanable =
-                  entry.name === "trash" || entry.name === "spam";
-                const is_busy =
-                  is_action_loading && cleanup_target === entry.name;
-                const dimmed =
-                  active_category !== null && active_category !== entry.name;
-                const cleanup_label =
-                  entry.name === "spam"
-                    ? t("mail.empty_spam")
-                    : t("mail.empty_trash");
-
-                return (
-                  <IslandRow
-                    key={entry.name}
-                    className="flex-wrap [&>.aster_island_row_text]:min-w-[5.5rem] [&>.aster_island_row_trailing]:ms-auto [&>.aster_island_row_trailing]:max-w-full [&_.aster_island_row_value]:shrink-0"
-                    description={
-                      entry.item_count > 0
-                        ? t("settings.storage_items_count", {
-                            count: entry.item_count,
-                          })
-                        : undefined
-                    }
-                    icon={<Icon />}
-                    label={t(style.label_key)}
+            {capacity_sources.length > 1 && (
+              <div
+                className="mt-5 flex h-3.5 w-full gap-[3px] overflow-hidden rounded-full"
+                style={{ backgroundColor: "var(--storage-track)" }}
+              >
+                {capacity_sources.map((source) => (
+                  <div
+                    key={source.key}
                     style={{
-                      opacity: dimmed ? 0.4 : 1,
-                      transition: "opacity 0.2s",
+                      width: `${source.bar_share}%`,
+                      backgroundColor: storage_palette[source.slot],
                     }}
-                    trailing={
-                      is_cleanable && entry.item_count > 0 ? (
-                        <PillButton
-                          aria-busy={is_busy}
-                          aria-label={cleanup_label}
-                          disabled={is_action_loading}
-                          size="sm"
-                          type="button"
-                          variant="neutral"
-                          onClick={() =>
-                            set_cleanup_target(
-                              entry.name === "spam" ? "spam" : "trash",
-                            )
-                          }
-                        >
-                          {cleanup_label}
-                          {is_busy && <ButtonSpinner size="xs" />}
-                        </PillButton>
-                      ) : undefined
-                    }
-                    value={
-                      <span className="flex flex-col items-end">
-                        <span
-                          className={`text-[14px] font-medium leading-5 tabular-nums ${entry.bytes_used > 0 ? "text-txt-primary" : "text-txt-muted"}`}
-                        >
-                          {format_bytes(entry.bytes_used)}
-                        </span>
-                        <span className="flex items-center gap-1.5 text-[12px] leading-4 tabular-nums text-txt-muted">
-                          {entry.bytes_used > 0 && (
-                            <span
-                              aria-hidden="true"
-                              className="h-2 w-2 flex-shrink-0 rounded-full"
-                              style={{
-                                backgroundColor: storage_palette[style.slot],
-                              }}
-                            />
-                          )}
-                          {row_share > 0
-                            ? `${format_decimal(row_share, row_share < 10 ? 1 : 0)}%`
-                            : "0%"}
-                        </span>
-                      </span>
-                    }
                   />
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </IslandSection>
+                ))}
+              </div>
+            )}
 
-      <IslandSection
-        icon={<CircleStackIcon />}
-        padding="lg"
-        title={t("settings.storage_capacity_title")}
-      >
-        <div>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-sm text-txt-muted">
-                {t("settings.storage_total_capacity")}
-              </p>
-              <p className="mt-1 text-3xl font-semibold tabular-nums text-txt-primary">
-                {format_bytes(total_limit)}
-              </p>
-            </div>
-          </div>
-
-          {capacity_sources.length > 1 && (
-            <div
-              className="mt-5 flex h-3.5 w-full gap-[3px] overflow-hidden rounded-full"
-              style={{ backgroundColor: "var(--storage-track)" }}
-            >
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
               {capacity_sources.map((source) => (
-                <div
+                <span
                   key={source.key}
-                  style={{
-                    width: `${source.bar_share}%`,
-                    backgroundColor: storage_palette[source.slot],
-                  }}
-                />
+                  className="flex items-center gap-2 text-sm"
+                >
+                  <span
+                    className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
+                    style={{ backgroundColor: storage_palette[source.slot] }}
+                  />
+                  <span className="text-txt-secondary">
+                    {t(source.label_key)}
+                  </span>
+                  <span className="tabular-nums text-txt-primary">
+                    {format_bytes(source.bytes)}
+                  </span>
+                </span>
               ))}
             </div>
-          )}
-
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-            {capacity_sources.map((source) => (
-              <span
-                key={source.key}
-                className="flex items-center gap-2 text-sm"
-              >
-                <span
-                  className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
-                  style={{ backgroundColor: storage_palette[source.slot] }}
-                />
-                <span className="text-txt-secondary">
-                  {t(source.label_key)}
-                </span>
-                <span className="tabular-nums text-txt-primary">
-                  {format_bytes(source.bytes)}
-                </span>
-              </span>
-            ))}
           </div>
-        </div>
-      </IslandSection>
+        </IslandSection>
+      )}
 
       <StorageFormatPicker
         on_change={handle_storage_format_change}

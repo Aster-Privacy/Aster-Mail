@@ -25,9 +25,9 @@ import {
   CheckCircleIcon,
   ClockIcon,
   XCircleIcon,
-  ChevronDownIcon,
   ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 import { Tooltip } from "@aster/ui";
 
 import { Spinner } from "@/components/ui/spinner";

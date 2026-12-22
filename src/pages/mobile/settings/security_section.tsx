@@ -30,7 +30,7 @@ import {
   LockClosedIcon,
   EyeIcon,
   EyeSlashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -690,6 +690,11 @@ export function SecuritySection({
                   }
                 />
                 <button
+                  aria-label={
+                    show_current_pw
+                      ? t("settings.hide_password_toggle")
+                      : t("settings.show_password_toggle")
+                  }
                   className="absolute end-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                   type="button"
                   onClick={() => set_show_current_pw(!show_current_pw)}
@@ -724,6 +729,11 @@ export function SecuritySection({
                   }}
                 />
                 <button
+                  aria-label={
+                    show_new_pw
+                      ? t("settings.hide_password_toggle")
+                      : t("settings.show_password_toggle")
+                  }
                   className="absolute end-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                   type="button"
                   onClick={() => set_show_new_pw(!show_new_pw)}
@@ -806,7 +816,7 @@ export function SecuritySection({
                   {t("common.cancel")}
                 </button>
                 <motion.button
-                  className="flex flex-1 items-center justify-center rounded-xl py-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
+                  className="aster_btn_depth flex flex-1 items-center justify-center rounded-xl py-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
                   disabled={
                     !current_password ||
                     !new_password ||
@@ -815,10 +825,6 @@ export function SecuritySection({
                       !is_valid_second_factor_code(pw_totp_code)) ||
                     pw_loading
                   }
-                  style={{
-                    background:
-                      "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                  }}
                   type="button"
                   onClick={handle_change_password}
                 >
@@ -861,12 +867,7 @@ export function SecuritySection({
               {t("common.erase_all_data")}
             </p>
             <motion.button
-              className="flex w-full items-center justify-center rounded-xl py-3 text-[15px] font-semibold text-white"
-              style={{
-                background: "linear-gradient(180deg, #ef4444 0%, #dc2626 100%)",
-                boxShadow:
-                  "0 2px 4px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.15)",
-              }}
+              className="aster_btn_depth_destructive flex w-full items-center justify-center rounded-xl py-3 text-[15px] font-semibold text-white"
               type="button"
               onClick={() => set_show_delete_modal(true)}
             >

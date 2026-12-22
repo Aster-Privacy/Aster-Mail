@@ -108,6 +108,7 @@ describe("contact list page polish", () => {
             on_add_click={noop}
             on_add_selected_to_group={noop}
             on_bulk_create={async () => {}}
+            on_clear_selection={noop}
             on_compose_email={noop}
             on_compose_to_recipients={noop}
             on_compose_to_selected={noop}
@@ -173,8 +174,8 @@ describe("contact list page polish", () => {
   });
 
   const notice_for = (text: string) =>
-    Array.from(container.querySelectorAll(".contact_list_notice")).find(
-      (row) => row.textContent?.includes(text),
+    Array.from(container.querySelectorAll(".contact_list_notice")).find((row) =>
+      row.textContent?.includes(text),
     ) as HTMLElement | undefined;
 
   it("shows duplicates as a plain row without a tinted background", async () => {
@@ -190,51 +191,53 @@ describe("contact list page polish", () => {
     ).toBeTruthy();
   });
 
-  it("keeps the birthday notice icon and close button neutral", async () => {
+  it("shows no count row until a contact is selected", async () => {
     await render_list(base_contacts);
 
-    const notice = notice_for("common.add_birthdays");
-
-    expect(notice).toBeTruthy();
-    expect(notice!.innerHTML).not.toContain("accent-color");
-    expect(notice!.innerHTML).not.toContain("quick_contacts_notice_link");
-
-    const close = notice!.querySelector(
-      "button[aria-label='common.dismiss']",
-    ) as HTMLButtonElement;
-
-    expect(close.className).toContain("contact_list_icon_button");
+    expect(container.querySelector(".contact_list_header")).toBeNull();
+    expect(container.textContent).not.toContain("common.contact_count");
   });
 
-  it("shows the contact count beside select all when nothing is selected", async () => {
-    await render_list(base_contacts);
+  it("groups contacts under their letter with favorites first", async () => {
+    const favorite = {
+      ...base_contacts[1],
+      id: "c_favorite",
+      first_name: "Zoe",
+      is_favorite: true,
+    } as DecryptedContact;
 
-    const header = container.querySelector(".contact_list_header")!;
-
-    expect(header).toBeTruthy();
-    expect(header.querySelector(".contact_list_header_label")!.textContent).toBe(
-      "common.contact_count",
-    );
-  });
-
-  it("keeps the header count from selecting every contact", async () => {
-    const on_toggle_select_all = vi.fn();
-
-    await render_list(base_contacts, false, { on_toggle_select_all });
-
-    const header = container.querySelector(".contact_list_header")!;
-    const label = header.querySelector(".contact_list_header_label")!;
-
-    expect(label.tagName).toBe("SPAN");
-    expect(label.closest("label")).toBeNull();
-    expect(header.querySelector("label[for]")).toBeNull();
-
-    await act(async () => {
-      (label as HTMLElement).click();
-      (header as HTMLElement).click();
+    await render_list([favorite, ...base_contacts], false, {
+      sort_by: "name_asc",
     });
 
-    expect(on_toggle_select_all).not.toHaveBeenCalled();
+    expect(
+      Array.from(container.querySelectorAll(".contact_list_section")).map(
+        (heading) => heading.textContent,
+      ),
+    ).toEqual(["common.favorites", "A", "B"]);
+  });
+
+  it("leaves out the letters when the order is not by name", async () => {
+    await render_list(base_contacts, false, { sort_by: "recent" });
+
+    expect(container.querySelector(".contact_list_section")).toBeNull();
+  });
+
+  it("selects from the picture without opening the contact", async () => {
+    const on_toggle_select = vi.fn();
+    const set_selected_contact = vi.fn();
+
+    await render_list(base_contacts, false, {
+      on_toggle_select,
+      set_selected_contact,
+    });
+
+    await act(async () => {
+      (container.querySelector(".contact_row_select") as HTMLElement).click();
+    });
+
+    expect(on_toggle_select).toHaveBeenCalledWith("c0");
+    expect(set_selected_contact).not.toHaveBeenCalled();
   });
 
   it("toggles a row instead of opening it while contacts are selected", async () => {
@@ -284,11 +287,6 @@ describe("contact list page polish", () => {
   it("drops the loading skeleton once contacts are on screen", async () => {
     await render_list(base_contacts, true);
 
-    const header = container.querySelector(".contact_list_header")!;
-
-    expect(header.querySelector(".contact_list_header_label")!.textContent).toBe(
-      "common.contact_count",
-    );
     expect(container.querySelector(".aster_skeleton.w-32")).toBeNull();
     expect(container.querySelectorAll(".contact_row").length).toBe(
       base_contacts.length,

@@ -22,7 +22,7 @@ import type { LanguageCode } from "@/services/translation/engine_types";
 import type { TranslationStatus } from "@/components/email/hooks/use_email_translation";
 
 import { useEffect, useRef, useState } from "react";
-import { LanguageIcon } from "@heroicons/react/24/outline";
+import { LanguageIcon } from "@heroicons/react/24/solid";
 import { motion, type Transition } from "framer-motion";
 
 import { use_should_reduce_motion } from "@/provider";

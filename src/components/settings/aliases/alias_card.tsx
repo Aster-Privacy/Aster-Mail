@@ -28,14 +28,14 @@ import {
   TrashIcon,
   GlobeAltIcon,
   BoltIcon,
-  CameraIcon,
-  XMarkIcon,
-  LockClosedIcon,
-  ClockIcon,
   Cog6ToothIcon,
   EyeIcon,
   EyeSlashIcon,
-} from "@heroicons/react/24/outline";
+  CameraIcon,
+  LockClosedIcon,
+  ClockIcon,
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Badge, Button, Checkbox, Island, Switch } from "@aster/ui";
 
 import { get_grace_days_remaining } from "./grace_period";
@@ -62,9 +62,10 @@ import { AliasMetaEditor } from "@/components/settings/aliases/alias_meta_editor
 import { AliasNoteEditor } from "@/components/settings/aliases/alias_note_editor";
 import { AliasAtIcon, AliasGlyphAvatar } from "@/components/icons/alias_icons";
 
-function AliasAvatar({
+export function AliasAvatar({
   profile_picture,
   icon,
+  size = 40,
   is_locked,
   is_read_only = false,
   uploading,
@@ -73,6 +74,7 @@ function AliasAvatar({
 }: {
   profile_picture?: string;
   icon: React.ReactNode;
+  size?: number;
   is_locked: boolean;
   is_read_only?: boolean;
   uploading: boolean;
@@ -102,7 +104,10 @@ function AliasAvatar({
   return (
     <div className="relative group/avatar flex-shrink-0">
       {has_picture ? (
-        <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
+        <div
+          className="rounded-full overflow-hidden flex-shrink-0"
+          style={{ width: size, height: size }}
+        >
           <img
             alt=""
             className="w-full h-full object-cover"
@@ -111,7 +116,7 @@ function AliasAvatar({
           />
         </div>
       ) : (
-        <AliasGlyphAvatar size={40}>{icon}</AliasGlyphAvatar>
+        <AliasGlyphAvatar size={size}>{icon}</AliasGlyphAvatar>
       )}
       {!is_read_only && (
         <>
@@ -156,7 +161,7 @@ function AliasAvatar({
           {!is_locked && has_picture && (
             <button
               aria-label={t("common.remove_alias_avatar" as TranslationKey)}
-              className="absolute -top-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full border-0 bg-black/70 text-white opacity-0 transition hover:bg-black/85 hover:text-[var(--color-danger)] group-hover/avatar:opacity-100 focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:none)]:opacity-100"
+              className="absolute -top-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full border-0 bg-black/70 text-white opacity-0 transition hover:bg-black/85 group-hover/avatar:opacity-100 focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:none)]:opacity-100"
               disabled={uploading}
               title={t("common.remove_alias_avatar" as TranslationKey)}
               type="button"
@@ -540,7 +545,7 @@ export function AliasItem({
             {!alias.is_retained_primary && (
               <Button
                 aria-label={t("common.delete")}
-                className="h-8 w-8 hover:text-[var(--color-danger)] hover:bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)]"
+                className="h-8 w-8 hover:text-txt-primary hover:bg-[var(--aster-hover)]"
                 disabled={deleting}
                 size="icon"
                 variant="ghost"
@@ -805,7 +810,10 @@ export function DomainAddressItem({
             variant="ghost"
             onClick={toggle_primary}
           >
-            <PinIcon className="w-[18px] h-[18px]" filled={is_primary} />
+            <PinIcon
+              className={`w-[18px] h-[18px] transition-transform duration-200 ${is_primary ? "-rotate-[38deg]" : ""}`}
+              filled={is_primary}
+            />
           </Button>
 
           <Switch
@@ -853,7 +861,7 @@ export function DomainAddressItem({
 
           <Button
             aria-label={t("common.delete")}
-            className="h-8 w-8 hover:text-[var(--color-danger)] hover:bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)]"
+            className="h-8 w-8 hover:text-txt-primary hover:bg-[var(--aster-hover)]"
             disabled={deleting}
             size="icon"
             variant="ghost"

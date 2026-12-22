@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { FolderIcon } from "@heroicons/react/24/solid";
 import type { SpamSettings } from "@/services/api/preferences";
 import type { MemberRetentionPolicy } from "@/services/api/family_org";
 
@@ -42,7 +43,7 @@ import {
   ViewColumnsIcon,
   LanguageIcon,
   PaperAirplaneIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { SettingsSaveIndicatorInline } from "../settings_save_indicator";
 
@@ -93,7 +94,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert_dialog";
-import { cn } from "@/lib/utils";
 import { use_i18n } from "@/lib/i18n/context";
 import { type LanguageCode } from "@/services/translation/engine_types";
 import { derive_accepted_languages } from "@/services/translation/accepted_languages";
@@ -788,6 +788,15 @@ export function BehaviorSection() {
           value={active_reading_pane(preferences)}
         />
 
+        <SettingToggleRow
+          checked={preferences.keep_empty_reading_pane === true}
+          description="Keep the reading pane visible when no message is selected."
+          label="Keep reading pane open"
+          on_change={(value) =>
+            update_preference("keep_empty_reading_pane", value, true)
+          }
+        />
+
         <SelectSetting
           description={t("settings.thread_count_position_description")}
           on_change={(v) =>
@@ -1024,7 +1033,7 @@ export function BehaviorSection() {
         icon={<ViewColumnsIcon />}
         title={t("settings.navigation_panel")}
       >
-        <div className="px-4 py-4">
+        <div className="settings_preset_row">
           <div className="flex items-center justify-between mb-3">
             <div className="flex-1 pe-4">
               <p className="text-sm font-medium text-txt-primary">
@@ -1135,7 +1144,7 @@ export function BehaviorSection() {
             );
           })()}
 
-          <div className="flex items-center gap-2 mt-3">
+          <div className="flex flex-wrap items-center gap-2 mt-3">
             {SIDEBAR_PRESET_WIDTHS.map((width) => {
               const current = clamp_sidebar_width(
                 preferences.sidebar_width ?? SIDEBAR_DEFAULT_WIDTH,
@@ -1144,16 +1153,8 @@ export function BehaviorSection() {
               return (
                 <button
                   key={width}
-                  className={cn(
-                    "px-3 py-1.5 text-xs rounded-[var(--aster-radius-control)] border-0 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]",
-                    current === width
-                      ? "bg-[var(--accent-blue)] text-[var(--accent-fg,#ffffff)]"
-                      : "bg-surf-secondary hover:bg-surf-hover",
-                  )}
-                  style={{
-                    color:
-                      current === width ? undefined : "var(--text-secondary)",
-                  }}
+                  aria-pressed={current === width}
+                  className="settings_preset"
                   type="button"
                   onClick={() =>
                     update_preference("sidebar_width", width, true)
@@ -1306,6 +1307,7 @@ export function BehaviorSection() {
       <UpgradeGate
         description={t("settings.protected_folders_description")}
         feature_name={t("settings.feature_password_protected_folders")}
+        icon={FolderIcon}
         is_locked={is_feature_locked("has_password_protected_folders")}
         min_plan="Nova"
       >
@@ -1364,9 +1366,9 @@ export function BehaviorSection() {
         />
 
         {undo_send_active && (
-          <div className="px-4 py-4">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex-1 pe-4">
+          <div className="settings_preset_row">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 flex-[1_1_240px] [overflow-wrap:anywhere]">
                 <p className="text-sm font-medium text-txt-primary">
                   {t("settings.cancellation_period")}
                 </p>
@@ -1417,7 +1419,7 @@ export function BehaviorSection() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="settings_delay_presets">
               {UNDO_PRESET_SECONDS.map((seconds) => {
                 const current = clamp_undo_seconds(
                   preferences.undo_send_seconds ?? UNDO_DEFAULT_SECONDS,
@@ -1426,18 +1428,8 @@ export function BehaviorSection() {
                 return (
                   <button
                     key={seconds}
-                    className={cn(
-                      "px-3 py-1.5 text-xs rounded-[var(--aster-radius-control)] transition-colors",
-                      current === seconds
-                        ? "bg-[var(--accent-blue)] text-[var(--accent-fg,#ffffff)]"
-                        : "bg-surf-secondary hover:bg-surf-hover",
-                    )}
-                    style={{
-                      color:
-                        current === seconds
-                          ? undefined
-                          : "var(--text-secondary)",
-                    }}
+                    aria-pressed={current === seconds}
+                    className="settings_preset"
                     type="button"
                     onClick={() => {
                       set_undo_input_value(null);

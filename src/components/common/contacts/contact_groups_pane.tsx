@@ -33,15 +33,15 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeftIcon,
   CloudIcon,
-  EllipsisHorizontalIcon,
+  UserGroupIcon,
   EnvelopeIcon,
   PencilSquareIcon,
-  PlusIcon,
   TrashIcon,
-  UserGroupIcon,
   UserMinusIcon,
   UserPlusIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { EllipsisHorizontalIcon } from "@heroicons/react/20/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -534,7 +534,7 @@ export function ContactGroupsPane({
             data-testid="contact_group_add"
             disabled={!contacts_ready}
             size="sm"
-            variant="primary"
+            variant="depth"
             onClick={() => set_group_to_fill(open_group)}
           >
             <UserPlusIcon className="h-4 w-4" />

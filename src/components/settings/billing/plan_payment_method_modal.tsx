@@ -21,13 +21,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CheckIcon } from "@heroicons/react/20/solid";
 import {
-  ArrowPathIcon,
   CreditCardIcon,
   CurrencyDollarIcon,
+  ArrowPathIcon,
   ShieldCheckIcon,
   SparklesIcon,
   TagIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import {
@@ -108,9 +108,7 @@ const selected_tint =
 
 function section_heading(text: string) {
   return (
-    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-txt-muted">
-      {text}
-    </p>
+    <p className="mb-2 text-[12px] font-semibold text-txt-muted">{text}</p>
   );
 }
 
@@ -691,7 +689,7 @@ export function PlanPaymentMethodModal({
         <aside className="min-w-0">
           <div className="plan_galaxy rounded-[var(--aster-radius-control)] p-4">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wider plan_galaxy_text_muted">
+              <p className="text-[12px] font-semibold plan_galaxy_text_muted">
                 {t("settings.domain_purchase_order_summary")}
               </p>
               <img
@@ -819,7 +817,7 @@ export function PlanPaymentMethodModal({
             <Button
               className="mt-4 w-full"
               disabled={busy}
-              variant="primary"
+              variant="depth"
               onClick={handle_continue}
             >
               {summary_quote

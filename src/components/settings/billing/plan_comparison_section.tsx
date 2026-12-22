@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState } from "react";
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon } from "@heroicons/react/20/solid";
 import { PillButton } from "@aster/ui";
 
 import { PlanComparisonTable } from "@/components/settings/billing/plan_comparison_table";

@@ -21,6 +21,7 @@
 import type {} from "@/lib/i18n/types";
 
 import { useContext, useMemo } from "react";
+import { FilledIconsContext } from "@/components/icons/theme_icons";
 
 import {
   PreferencesContext,
@@ -82,7 +83,11 @@ export function PreferencesProvider({ children }: PreferencesProviderProps) {
   return (
     <PreferencesContext.Provider value={value}>
       <PreferencesSaveStatusContext.Provider value={save_status_value}>
-        {children}
+        <FilledIconsContext.Provider
+          value={preferences.fill_all_icons === true}
+        >
+          {children}
+        </FilledIconsContext.Provider>
       </PreferencesSaveStatusContext.Provider>
     </PreferencesContext.Provider>
   );

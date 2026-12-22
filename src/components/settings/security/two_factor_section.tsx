@@ -18,20 +18,37 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
+import {
+  FaWindows,
+  FaApple,
+  FaAndroid,
+  FaLinux,
+  FaUbuntu,
+} from "react-icons/fa";
 import type { LoginEventEntry } from "@/services/api/auth";
 import type { IslandRowToggle } from "@aster/ui";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useId, useState } from "react";
 import {
-  KeyIcon,
   ArrowPathIcon,
   FingerPrintIcon,
   ShieldCheckIcon,
-  ComputerDesktopIcon,
   LinkIcon,
-} from "@heroicons/react/24/outline";
-import { Button, IslandRow, IslandSection } from "@aster/ui";
+  ComputerDesktopIcon,
+} from "@heroicons/react/24/solid";
+import {
+  Button,
+  IslandRow,
+  IslandSection,
+  PillButton,
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
@@ -85,25 +102,6 @@ function SecuritySetting({
       toggle={toggle}
       trailing={action ? label_toggle_children(action, label_id) : undefined}
     />
-  );
-}
-
-interface OptionButtonProps {
-  is_selected: boolean;
-  label: string;
-  on_click: () => void;
-}
-
-function OptionButton({ is_selected, label, on_click }: OptionButtonProps) {
-  return (
-    <button
-      aria-pressed={is_selected}
-      className="aster_segmented_option"
-      type="button"
-      onClick={on_click}
-    >
-      {label}
-    </button>
   );
 }
 
@@ -191,8 +189,11 @@ export function TwoStepVerificationGroup({
       )}
 
       {show_inline_setup && !totp_status_failed && (
-        <div className="px-4 pb-4">
-          <TotpInlineSetup on_success={on_inline_setup_success} />
+        <div className="px-5 py-4">
+          <TotpInlineSetup
+            on_success={on_inline_setup_success}
+            on_cancel={on_two_factor_toggle}
+          />
         </div>
       )}
 
@@ -270,24 +271,27 @@ export function LoginAlertsSessionsGroup({
           }}
         />
         {session_timeout_enabled && (
-          <div className="px-4 pb-4">
-            <p className="text-sm font-medium mb-3 text-txt-primary">
-              {t("settings.timeout_duration")}
-            </p>
-            <div className="aster_segmented grid-flow-row grid-cols-2 sm:grid-cols-4">
-              {SESSION_TIMEOUT_OPTIONS.map((option) => (
-                <OptionButton
-                  key={option.value}
-                  is_selected={session_timeout_minutes === option.value}
-                  label={t(option.label_key)}
-                  on_click={() => on_timeout_change(option.value)}
-                />
-              ))}
-            </div>
-            <p className="text-xs mt-3 text-txt-muted">
-              {t("settings.timeout_logout_description")}
-            </p>
-          </div>
+          <IslandRow
+            label={t("settings.timeout_duration")}
+            description={t("settings.timeout_logout_description")}
+            trailing={
+              <Select
+                value={String(session_timeout_minutes)}
+                onValueChange={(value) => on_timeout_change(Number(value))}
+              >
+                <SelectTrigger aria-label={t("settings.timeout_duration")}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {SESSION_TIMEOUT_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={String(option.value)}>
+                      {t(option.label_key)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            }
+          />
         )}
         <SecuritySetting
           action={
@@ -349,7 +353,7 @@ export function LoginAlertsSessionsGroup({
         title={t("settings.recent_sign_ins")}
       >
         {login_events_loading ? (
-          <p className="px-1 text-xs text-txt-muted">{t("common.loading")}</p>
+          <SectionSpinner />
         ) : login_events_failed && login_events.length === 0 ? (
           <div className="px-4 py-6 text-center">
             <p className="text-xs text-txt-muted">
@@ -375,6 +379,7 @@ export function LoginAlertsSessionsGroup({
             <IslandRow
               key={event.id}
               description={event.location || undefined}
+              icon={<DeviceLogo device={event.device_type} />}
               label={
                 <span className="block truncate">
                   {event.device_type} - {event.browser}
@@ -506,103 +511,106 @@ export function ForwardSecrecyGroup({
       />
       {forward_secrecy_enabled && (
         <>
-          <div className="h-px bg-[var(--aster-island-divider)]" />
-          <div className="px-4 pt-4 pb-4 space-y-6">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <FingerPrintIcon className="w-4 h-4 text-txt-muted" />
-                <span className="text-[13px] font-medium text-txt-muted">
-                  {t("settings.current_key_status")}
-                </span>
-              </div>
-              <div className="flex justify-between items-center text-[13px]">
-                <span className="text-txt-secondary">{t("settings.age")}</span>
-                <span className="text-txt-primary">
-                  {key_age_hours !== null
-                    ? key_age_hours < 24
-                      ? t("settings.hours", { count: key_age_hours })
-                      : t("settings.days", {
-                          count: Math.floor(key_age_hours / 24),
-                        })
-                    : "—"}
-                </span>
-              </div>
-              <div className="flex justify-between items-center text-[13px] mt-1.5">
-                <span className="text-txt-secondary">
-                  {t("settings.fingerprint")}
-                </span>
-                <span className="font-mono text-txt-primary min-w-0 break-all text-end ms-4">
-                  {key_fingerprint || "—"}
-                </span>
-              </div>
-            </div>
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <ArrowPathIcon className="w-4 h-4 text-txt-muted" />
-                <span className="text-sm font-medium text-txt-primary flex items-center gap-1.5">
-                  {t("settings.key_rotation_interval")}
-                  <InfoPopover
-                    description={t(
-                      "settings.info_key_rotation_interval_description",
-                    )}
-                    title={t("settings.info_key_rotation_interval_title")}
-                  />
-                </span>
-              </div>
-              <div className="aster_segmented grid-flow-row grid-cols-2 sm:grid-cols-4">
-                {KEY_ROTATION_OPTIONS.map((option) => (
-                  <OptionButton
-                    key={option.value}
-                    is_selected={key_rotation_hours === option.value}
-                    label={t(option.label_key)}
-                    on_click={() => on_key_rotation_change(option.value)}
-                  />
-                ))}
-              </div>
-            </div>
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <KeyIcon className="w-4 h-4 text-txt-muted" />
-                <span className="text-sm font-medium text-txt-primary flex items-center gap-1.5">
-                  {t("settings.key_history_limit")}
-                  <InfoPopover
-                    description={t(
-                      "settings.info_key_history_limit_description",
-                    )}
-                    title={t("settings.info_key_history_limit_title")}
-                  />
-                </span>
-              </div>
-              <div className="aster_segmented grid-flow-row grid-cols-2 sm:grid-cols-4">
-                {KEY_HISTORY_OPTIONS.map((option) => (
-                  <OptionButton
-                    key={option.value}
-                    is_selected={key_history_limit === option.value}
-                    label={t(option.label_key)}
-                    on_click={() => on_key_history_change(option.value)}
-                  />
-                ))}
-              </div>
-              <p className="text-xs mt-2 text-txt-muted">
-                {t("settings.key_history_description")}
-              </p>
-            </div>
-            <div>
-              <Button
-                size="md"
-                variant="secondary"
+          <IslandRow
+            label={t("settings.age")}
+            value={
+              key_age_hours !== null
+                ? key_age_hours < 24
+                  ? t("settings.hours", { count: key_age_hours })
+                  : t("settings.days", {
+                      count: Math.floor(key_age_hours / 24),
+                    })
+                : "-"
+            }
+          />
+          <IslandRow
+            label={t("settings.fingerprint")}
+            trailing={
+              <span
+                className="font-mono text-[13px] tracking-wide text-txt-primary tabular-nums select-all"
+                dir="ltr"
+              >
+                {key_fingerprint
+                  ? (key_fingerprint.match(/.{1,4}/g) ?? []).join(" ")
+                  : "-"}
+              </span>
+            }
+          />
+          <IslandRow
+            description={t("settings.info_key_rotation_interval_description")}
+            label={t("settings.key_rotation_interval")}
+            trailing={
+              <Select
+                value={String(key_rotation_hours)}
+                onValueChange={(next) => on_key_rotation_change(Number(next))}
+              >
+                <SelectTrigger aria-label={t("settings.key_rotation_interval")}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {KEY_ROTATION_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={String(option.value)}>
+                      {t(option.label_key)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            }
+          />
+          <IslandRow
+            description={t("settings.key_history_description")}
+            label={t("settings.key_history_limit")}
+            trailing={
+              <Select
+                value={String(key_history_limit)}
+                onValueChange={(next) => on_key_history_change(Number(next))}
+              >
+                <SelectTrigger aria-label={t("settings.key_history_limit")}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {KEY_HISTORY_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={String(option.value)}>
+                      {t(option.label_key)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            }
+          />
+          <IslandRow
+            description={t("settings.rotate_keys_description")}
+            label={t("settings.rotate_keys_now")}
+            trailing={
+              <PillButton
+                size="sm"
+                variant="tonal"
                 onClick={on_rotate_keys_now}
               >
-                <ArrowPathIcon className="w-4 h-4 me-2" />
-                {t("settings.rotate_keys_now")}
-              </Button>
-              <p className="text-xs mt-2 text-txt-muted">
-                {t("settings.rotate_keys_description")}
-              </p>
-            </div>
-          </div>
+                <ArrowPathIcon className="h-4 w-4" />
+                {t("settings.rotate_keys_button")}
+              </PillButton>
+            }
+          />
         </>
       )}
     </IslandSection>
   );
+}
+
+function DeviceLogo({ device }: { device?: string | null }) {
+  const label = device ?? "";
+  const size = "h-5 w-5";
+
+  if (/\bwindows\b/i.test(label))
+    return <FaWindows aria-hidden className={size} color="#209cee" />;
+  if (/\bandroid\b/i.test(label))
+    return <FaAndroid aria-hidden className={size} color="#32b978" />;
+  if (/\b(iphone|ipad|ios|ipados|mac|macos|macintosh|os x)\b/i.test(label))
+    return <FaApple aria-hidden className={size} />;
+  if (/\bubuntu\b/i.test(label))
+    return <FaUbuntu aria-hidden className={size} color="#e95420" />;
+  if (/\blinux\b/i.test(label)) return <FaLinux aria-hidden className={size} />;
+
+  return <ComputerDesktopIcon aria-hidden className={size} />;
 }

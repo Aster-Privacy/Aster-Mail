@@ -143,9 +143,12 @@ async function click(label: string) {
 }
 
 function expect_score(percent: number) {
-  expect(
-    container.querySelector('[data-testid="score"]')?.textContent,
-  ).toContain(`"percent":${percent}`);
+  const score = container.querySelector(
+    '[data-testid="score"] button[data-percent]',
+  );
+
+  expect(score?.getAttribute("aria-label")).toContain(`"percent":${percent}`);
+  expect(score?.getAttribute("data-percent")).toBe(String(percent));
 }
 
 beforeEach(() => {

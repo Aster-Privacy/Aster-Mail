@@ -174,7 +174,9 @@ describe("InboxEmailListItem attachment indicator", () => {
     expect(row.classList.contains(height)).toBe(true);
     const chips = row.querySelector('[data-testid="attachment-chips-container"]');
 
-    expect(chips?.classList.contains("h-5")).toBe(true);
+    expect(chips?.classList.contains("mail_row_attachments")).toBe(true);
+    expect(chips?.classList.contains("items-center")).toBe(true);
+    expect(chips?.classList.contains("flex-wrap")).toBe(false);
     expect(chips?.children).toHaveLength(4);
   });
 

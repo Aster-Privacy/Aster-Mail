@@ -68,6 +68,7 @@ describe("theme before the app loads", () => {
 
   afterEach(() => {
     window.localStorage.clear();
+    window.sessionStorage.clear();
     document.documentElement.className = "";
     document.documentElement.removeAttribute("style");
     Object.defineProperty(window, "matchMedia", {
@@ -110,6 +111,29 @@ describe("theme before the app loads", () => {
     document.documentElement.className = "";
     prefer_dark_system(true);
     expect(run_theme_bootstrap().classList.contains("dark")).toBe(true);
+  });
+
+  it("prefers the color theme saved for the account in this tab", () => {
+    window.sessionStorage.setItem(
+      "aster_tab_account",
+      JSON.stringify({ id: "account_1", index: 0 }),
+    );
+    window.localStorage.setItem(
+      "aster_preferences_cache",
+      JSON.stringify({ color_theme: "aster-blue" }),
+    );
+    window.localStorage.setItem(
+      "aster_preferences_cache:account_1",
+      JSON.stringify({
+        color_theme: "aster-blue",
+        color_theme_web: "rose",
+        theme_sync_enabled_web: false,
+      }),
+    );
+    const html = run_theme_bootstrap();
+
+    expect(html.classList.contains("theme-rose")).toBe(true);
+    expect(html.classList.contains("theme-aster-blue")).toBe(false);
   });
 
   it("paints the saved color theme background in dark mode", () => {

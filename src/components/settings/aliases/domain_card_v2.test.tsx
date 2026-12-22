@@ -102,7 +102,15 @@ vi.mock("@aster/ui", () => ({
   Island: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),
+  Popover: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  PopoverContent: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  PopoverTrigger: ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  ),
   Switch: () => null,
+  Tooltip: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
 const rotate_dkim = vi.fn();

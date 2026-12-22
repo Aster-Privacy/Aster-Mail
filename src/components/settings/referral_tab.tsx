@@ -31,12 +31,14 @@ import {
   LightBulbIcon,
   ListBulletIcon,
   TrophyIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
 import {
   CheckCircleIcon,
   ClockIcon,
   UserGroupIcon,
 } from "@heroicons/react/16/solid";
+import { ArrowTurnDownRightIcon } from "@heroicons/react/20/solid";
+import { extract_invite_code } from "@/components/settings/invite_code";
 import {
   Button,
   Input,
@@ -355,8 +357,10 @@ export function ReferralTab() {
     }
   }, [referral_info, t, user]);
 
+  const claim_code = extract_invite_code(claim_input);
+
   const handle_claim = useCallback(async () => {
-    const code = claim_input.trim();
+    const code = extract_invite_code(claim_input);
 
     if (!code) return;
 
@@ -856,7 +860,7 @@ export function ReferralTab() {
         <p className="text-[13px] font-medium text-txt-secondary">
           {t("settings.affiliate_info_title")}
         </p>
-        <ol className="mt-3 space-y-2.5">
+        <ul className="mt-3 space-y-2.5">
           {[
             t("settings.affiliate_info_step_commission", {
               percent: my_affiliate_status.commission_percent,
@@ -870,10 +874,7 @@ export function ReferralTab() {
             null,
             t("settings.affiliate_info_step_account_binding"),
           ].map((step, index) => (
-            <li key={index} className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[var(--aster-hover)] text-[11px] font-semibold text-txt-secondary">
-                {index + 1}
-              </span>
+            <li key={index} className="flex items-start">
               <span className="text-[14px] leading-5 text-txt-secondary">
                 {step ?? (
                   <>
@@ -891,7 +892,7 @@ export function ReferralTab() {
               </span>
             </li>
           ))}
-        </ol>
+        </ul>
         <p className="mt-4 text-[12.5px] text-txt-muted">
           {t("settings.affiliate_info_footer_note")}
         </p>
@@ -948,6 +949,7 @@ export function ReferralTab() {
       : 0;
 
   const handle_share = async () => {
+    if (is_sharing) return;
     set_is_sharing(true);
 
     try {
@@ -985,17 +987,28 @@ export function ReferralTab() {
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input
           aria-label={t("settings.referral_claim_placeholder")}
-          className="min-w-0 flex-1 font-mono uppercase"
+          autoCapitalize="none"
+          autoComplete="off"
+          autoCorrect="off"
+          className="min-w-0 flex-1"
           disabled={is_claiming}
-          maxLength={16}
+          enterKeyHint="done"
+          maxLength={512}
           placeholder={t("settings.referral_claim_placeholder")}
           size="md"
+          spellCheck={false}
           value={claim_input}
-          onChange={(e) => set_claim_input(e.target.value.toUpperCase())}
+          onChange={(e) => set_claim_input(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && claim_code && !is_claiming) {
+              e.preventDefault();
+              handle_claim();
+            }
+          }}
         />
         <PillButton
           className="flex-shrink-0"
-          disabled={is_claiming || !claim_input.trim()}
+          disabled={is_claiming || !claim_code}
           leading={is_claiming ? <Spinner size="sm" /> : undefined}
           size="md"
           type="button"
@@ -1031,9 +1044,9 @@ export function ReferralTab() {
           padding="none"
           title={t("settings.referral_program")}
         >
-          <div className="px-2 pt-2">
+          <div className="overflow-hidden">
             <div
-              className="relative overflow-hidden rounded-[var(--aster-radius-field)] px-5 pb-5 pt-5 sm:min-h-[140px] sm:pe-[42%]"
+              className="relative overflow-hidden px-5 pb-5 pt-5 sm:min-h-[140px] sm:pe-[42%]"
               style={{ backgroundColor: "var(--accent-mix-b85, #326fd1)" }}
             >
               <img
@@ -1072,7 +1085,7 @@ export function ReferralTab() {
                   : t("settings.referral_commission_subhead")}
               </p>
               {referral_info.bonus_bytes_earned > 0 && (
-                <p className="relative z-10 mt-3 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold tabular-nums text-[var(--accent-fg,#ffffff)]">
+                <p className="relative z-10 mt-3 text-[13px] font-semibold tabular-nums text-[var(--accent-fg,#ffffff)]">
                   {t("settings.referral_storage_earned_badge", {
                     amount: bonus_earned,
                   })}
@@ -1107,13 +1120,9 @@ export function ReferralTab() {
             <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               <PillButton
                 disabled={is_sharing}
-                leading={
-                  is_sharing ? (
-                    <Spinner size="sm" />
-                  ) : (
-                    <ShareIcon className="h-4 w-4" />
-                  )
-                }
+                aria-busy={is_sharing}
+                className="bg-surf-tertiary text-txt-primary disabled:opacity-80"
+                leading={<ShareIcon className="h-4 w-4" />}
                 size="md"
                 type="button"
                 variant="neutral"
@@ -1123,6 +1132,7 @@ export function ReferralTab() {
               </PillButton>
               <PillButton
                 aria-pressed={is_qr_visible}
+                className="bg-surf-tertiary text-txt-primary"
                 leading={<QrCodeIcon className="h-4 w-4" />}
                 size="md"
                 type="button"
@@ -1232,13 +1242,26 @@ export function ReferralTab() {
         padding="md"
         title={t("settings.referral_how_it_works")}
       >
-        <ol className="space-y-2.5">
+        <ol className="flex flex-col gap-2">
           {how_it_works_steps.map((step, index) => (
-            <li key={index} className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[var(--aster-hover)] text-[11px] font-semibold text-txt-secondary">
-                {index + 1}
-              </span>
-              <span className="text-[14px] leading-5 text-txt-secondary">
+            <li
+              key={index}
+              className="flex items-start gap-2"
+              style={{ paddingInlineStart: index > 1 ? (index - 1) * 26 : 0 }}
+            >
+              {index > 0 && (
+                <ArrowTurnDownRightIcon
+                  aria-hidden="true"
+                  className="mt-px h-[18px] w-[18px] flex-shrink-0 text-txt-muted rtl:-scale-x-100"
+                />
+              )}
+              <span
+                className={
+                  index === how_it_works_steps.length - 1
+                    ? "text-[14px] font-medium leading-5 text-txt-primary"
+                    : "text-[14px] leading-5 text-txt-secondary"
+                }
+              >
                 {step}
               </span>
             </li>

@@ -33,7 +33,7 @@ export default function NotFoundPage() {
     <ScrollablePage
       as="main"
       class_name="bg-surf-secondary"
-      inner_class_name="flex-col p-6 text-center"
+      inner_class_name="flex-col px-6 py-6 text-center"
     >
       <img
         alt={t("common.app_name")}

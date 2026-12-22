@@ -78,6 +78,7 @@ vi.mock("@/lib/i18n/translations", () => ({
 import {
   fetch_member_public_key,
   plan_rotation_grantees,
+  same_grantees,
 } from "@/services/crypto/shared_mailbox";
 
 const MEMBER_EMAIL = "bob@astermail.org";
@@ -168,6 +169,35 @@ describe("fetch_member_public_key", () => {
     await expect(fetch_member_public_key("bob", MEMBER_EMAIL)).rejects.toThrow(
       "not found",
     );
+  });
+});
+
+describe("same_grantees", () => {
+  const alice = {
+    member_user_id: "alice-id",
+    username: "alice",
+    email: "alice@astermail.org",
+  };
+  const bob = {
+    member_user_id: "bob-id",
+    username: "bob",
+    email: "bob@astermail.org",
+  };
+
+  it("matches the same people in any order", () => {
+    expect(same_grantees([bob, alice], [alice, bob])).toBe(true);
+  });
+
+  it("differs when someone is added, missing, or replaced", () => {
+    expect(same_grantees([alice, bob], [alice])).toBe(false);
+    expect(same_grantees([alice], [alice, bob])).toBe(false);
+    expect(same_grantees([bob], [alice])).toBe(false);
+  });
+
+  it("differs when an address changed", () => {
+    expect(
+      same_grantees([{ ...alice, email: "alicia@astermail.org" }], [alice]),
+    ).toBe(false);
   });
 });
 

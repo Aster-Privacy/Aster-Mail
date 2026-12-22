@@ -25,7 +25,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { GlobeAltIcon, LanguageIcon } from "@heroicons/react/24/outline";
+import { GlobeAltIcon, LanguageIcon } from "@heroicons/react/20/solid";
 
 vi.mock("@/components/ui/dropdown_menu", () => {
   const Pass = ({ children }: { children?: ReactNode }) => <>{children}</>;

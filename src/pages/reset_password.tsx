@@ -25,7 +25,6 @@ import { Button, Checkbox } from "@aster/ui";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { show_toast } from "@/components/toast/simple_toast";
-import { COPY_FEEDBACK_MS } from "@/constants/timings";
 import { useTheme } from "@/contexts/theme_context";
 import { use_should_reduce_motion } from "@/provider";
 import {
@@ -311,7 +310,6 @@ export default function ResetPasswordPage() {
   );
   const [processing_status, set_processing_status] = useState("");
   const [new_recovery_codes, set_new_recovery_codes] = useState<string[]>([]);
-  const [copy_success, set_copy_success] = useState(false);
   const [codes_downloaded, set_codes_downloaded] = useState(false);
   const [second_factor, set_second_factor] =
     useState<ResetSecondFactorStatus | null>(null);
@@ -792,8 +790,7 @@ export default function ResetPasswordPage() {
 
     try {
       await copy_text_or_throw(codes_text);
-      set_copy_success(true);
-      setTimeout(() => set_copy_success(false), COPY_FEEDBACK_MS);
+      show_toast(t("common.copied"), "success");
     } catch {
       show_toast(t("common.failed_to_copy"), "error");
     }
@@ -1118,6 +1115,11 @@ export default function ResetPasswordPage() {
                   autoComplete="new-password"
                   end_content={
                     <button
+                      aria-label={
+                        is_password_visible
+                          ? t("settings.hide_password_toggle")
+                          : t("settings.show_password_toggle")
+                      }
                       className="focus:outline-none flex items-center justify-center"
                       type="button"
                       onClick={() =>
@@ -1141,6 +1143,11 @@ export default function ResetPasswordPage() {
                 autoComplete="new-password"
                 end_content={
                   <button
+                    aria-label={
+                      is_confirm_visible
+                        ? t("settings.hide_password_toggle")
+                        : t("settings.show_password_toggle")
+                    }
                     className="focus:outline-none flex items-center justify-center"
                     type="button"
                     onClick={() => set_is_confirm_visible(!is_confirm_visible)}
@@ -1267,11 +1274,7 @@ export default function ResetPasswordPage() {
                   <button
                     aria-label={t("auth.copy_codes")}
                     className="p-1.5 rounded transition-colors hover:opacity-80"
-                    style={{
-                      color: copy_success
-                        ? "var(--color-success)"
-                        : "var(--text-muted)",
-                    }}
+                    style={{ color: "var(--text-muted)" }}
                     type="button"
                     onClick={handle_copy_codes}
                   >

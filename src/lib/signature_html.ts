@@ -195,6 +195,9 @@ export function format_signature_html(
   return `<div data-aster-signature="1" data-aster-signature-id="${signature.id}">${separator}${content}</div>`;
 }
 
+const BREAK_TAG = "<br>";
+const FOOTER_LEAD_BREAKS = BREAK_TAG + BREAK_TAG;
+
 export function with_caret_block(
   html: string,
   caret_block: string = COMPOSE_CARET_BLOCK,
@@ -203,6 +206,10 @@ export function with_caret_block(
 
   if (html.startsWith(SIGNATURE_MARKER)) {
     return caret_block + SIGNATURE_GAP_BLOCK + html;
+  }
+
+  if (html.startsWith(FOOTER_LEAD_BREAKS)) {
+    return caret_block + html.slice(BREAK_TAG.length);
   }
 
   return caret_block + html;

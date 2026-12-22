@@ -25,7 +25,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { GlobeAltIcon, LanguageIcon } from "@heroicons/react/24/outline";
+import { GlobeAltIcon, LanguageIcon } from "@heroicons/react/24/solid";
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({

@@ -1,4 +1,4 @@
-﻿//
+//
 // Aster Communications Inc.
 //
 // Copyright (c) 2026 Aster Communications Inc.
@@ -22,7 +22,7 @@ import type { EmailCategory } from "@/types/email";
 import type { CategoryCounts } from "@/services/category_index";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { InboxIcon } from "@heroicons/react/24/outline";
+import { InboxIcon } from "@/components/icons/theme_icons";
 import { Tooltip } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -33,6 +33,7 @@ import {
   allowed_custom_categories,
 } from "@/data/category_catalog";
 import { category_icon } from "@/data/category_icons";
+import { nav_icon } from "@/lib/nav_icon_pairs";
 import {
   category_color_key,
   category_color_style,
@@ -176,6 +177,7 @@ export function CategoryTabs({
       {tabs.map((tab) => {
         const { key, label, Icon, color_style } = tab;
         const is_active = key === active_category;
+        const TabIcon = nav_icon(Icon, is_active);
         const bucket = counts[key];
         const counts_badge = key !== "primary";
         const unread_count = counts_badge ? (bucket?.unread ?? 0) : 0;
@@ -198,7 +200,7 @@ export function CategoryTabs({
               type="button"
               onClick={() => on_change(key)}
             >
-              <Icon className="h-4 w-4 shrink-0" />
+              <TabIcon className="h-4 w-4 shrink-0" />
               <span className="whitespace-nowrap">{label}</span>
               {is_active && (
                 <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-brand" />
@@ -252,8 +254,8 @@ export function CategoryTabs({
             onDrop={drop_enabled ? (e) => handle_drop(e, key) : undefined}
             onMouseDown={(e) => e.preventDefault()}
           >
-            <span className="flex min-w-0 flex-1 items-center gap-2 @max-[480px]/cats:justify-center">
-              <Icon
+            <span className="flex min-w-0 flex-1 items-center gap-2">
+              <TabIcon
                 className={`h-4 w-4 shrink-0 ${
                   is_active ? "text-brand" : "text-txt-muted"
                 }`}

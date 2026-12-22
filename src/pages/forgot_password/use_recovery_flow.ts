@@ -31,7 +31,6 @@ import { canonical_recovery_code } from "./recovery_code_input";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { show_toast } from "@/components/toast/simple_toast";
-import { COPY_FEEDBACK_MS } from "@/constants/timings";
 import { useTheme } from "@/contexts/theme_context";
 import { use_should_reduce_motion } from "@/provider";
 import {
@@ -344,8 +343,7 @@ export function use_recovery_flow() {
   const initial_step_ref = useRef<RecoveryStep>(
     resolve_recovery_step({
       requested:
-        read_history_step(location.state) ??
-        (handoff ? "other_ways" : "email"),
+        read_history_step(location.state) ?? (handoff ? "other_ways" : "email"),
       has_address: handoff !== null,
       has_session: false,
       has_code: false,
@@ -382,7 +380,6 @@ export function use_recovery_flow() {
   const [processing_status, set_processing_status] = useState("");
   const [new_recovery_codes, set_new_recovery_codes] = useState<string[]>([]);
   const [is_key_visible, set_is_key_visible] = useState(false);
-  const [copy_success, set_copy_success] = useState(false);
   const [codes_downloaded, set_codes_downloaded] = useState(false);
   const [codes_saved, set_codes_saved] = useState(false);
   const [codes_lost] = useState(
@@ -404,7 +401,6 @@ export function use_recovery_flow() {
     );
   const [resend_cooldown, set_resend_cooldown] = useState(0);
   const [is_resending, set_is_resending] = useState(false);
-  const copy_timer_ref = useRef<number | null>(null);
   const session_ref = useRef<RecoverySession | null>(null);
   const finished_step_ref = useRef<RecoveryStep | null>(
     TERMINAL_STEPS.has(initial_step_ref.current)
@@ -535,14 +531,6 @@ export function use_recovery_flow() {
 
     return () => window.removeEventListener("beforeunload", warn);
   }, [step, codes_saved]);
-
-  useEffect(() => {
-    return () => {
-      if (copy_timer_ref.current !== null) {
-        window.clearTimeout(copy_timer_ref.current);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     if (resend_cooldown <= 0) {
@@ -1208,16 +1196,7 @@ export function use_recovery_flow() {
 
     try {
       await copy_text_or_throw(codes_text);
-      set_copy_success(true);
-
-      if (copy_timer_ref.current !== null) {
-        window.clearTimeout(copy_timer_ref.current);
-      }
-
-      copy_timer_ref.current = window.setTimeout(() => {
-        copy_timer_ref.current = null;
-        set_copy_success(false);
-      }, COPY_FEEDBACK_MS);
+      show_toast(t("common.copied"), "success");
     } catch {
       show_toast(t("common.failed_to_copy"), "error");
     }
@@ -1297,7 +1276,6 @@ export function use_recovery_flow() {
     set_new_recovery_codes,
     is_key_visible,
     set_is_key_visible,
-    copy_success,
     codes_downloaded,
     codes_saved,
     set_codes_saved,

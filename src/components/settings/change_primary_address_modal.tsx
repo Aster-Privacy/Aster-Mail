@@ -21,22 +21,22 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
   ArrowPathIcon,
-  ArrowRightIcon,
   CheckCircleIcon,
-  ClockIcon,
-  EyeIcon,
-  EyeSlashIcon,
-  AtSymbolIcon,
-  ExclamationTriangleIcon,
   InboxArrowDownIcon,
-  KeyIcon,
-  LockClosedIcon,
-  XCircleIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
 import {
   ArrowPathIcon as ArrowPathSolidIcon,
   CheckCircleIcon as CheckCircleSolidIcon,
   InboxArrowDownIcon as InboxArrowDownSolidIcon,
+  ArrowRightIcon,
+  ClockIcon,
+  AtSymbolIcon,
+  ExclamationTriangleIcon,
+  KeyIcon,
+  LockClosedIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  XCircleIcon,
 } from "@heroicons/react/24/solid";
 
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
@@ -1035,7 +1035,7 @@ export function ChangePrimaryAddressModal({
           <ModalBody className="space-y-5">
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1 rounded-lg border border-edge-secondary px-3 py-2">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-txt-muted">
+                <p className="text-[12px] font-medium text-txt-muted">
                   {t("settings.address_change_from")}
                 </p>
                 <p className="text-sm mt-0.5 break-all text-txt-secondary">
@@ -1044,7 +1044,7 @@ export function ChangePrimaryAddressModal({
               </div>
               <ArrowRightIcon className="w-4 h-4 shrink-0 text-txt-muted" />
               <div className="min-w-0 flex-1 rounded-lg border border-accent-primary px-3 py-2">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-txt-muted">
+                <p className="text-[12px] font-medium text-txt-muted">
                   {t("settings.address_change_to")}
                 </p>
                 <p className="text-sm mt-0.5 break-all text-txt-primary">

@@ -28,11 +28,7 @@ import {
 } from "@/lib/account_index_url";
 
 export type UpgradeReason =
-  | "plan_limit"
-  | "storage_full"
-  | "checkout_cancelled"
-  | "offer"
-  | "manual";
+  "plan_limit" | "storage_full" | "checkout_cancelled" | "offer" | "manual";
 
 export type UpgradeInterval = "month" | "year" | "biennial";
 
@@ -47,6 +43,7 @@ export type UpgradeLimitKey =
   | "max_external_accounts"
   | "max_send_only_accounts"
   | "max_labels"
+  | "max_ghost_aliases_monthly"
   | "generic";
 
 export interface UpgradeState {
@@ -122,6 +119,8 @@ const RESOURCE_TO_LIMIT_KEY: Record<string, UpgradeLimitKey> = {
   "send-only accounts": "max_send_only_accounts",
   "send-only account": "max_send_only_accounts",
   labels: "max_labels",
+  "ghost aliases": "max_ghost_aliases_monthly",
+  "ghost alias": "max_ghost_aliases_monthly",
   folders: "max_labels",
 };
 

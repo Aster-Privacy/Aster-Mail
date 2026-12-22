@@ -18,14 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { LockClosedIcon } from "@heroicons/react/24/outline";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
 import { useState } from "react";
 
 import { use_i18n } from "@/lib/i18n";
-import {
-  find_paired_elements,
-  replace_matched_ranges,
-} from "@/lib/html_text";
+import { find_paired_elements, replace_matched_ranges } from "@/lib/html_text";
 import {
   decode_password_protected_body,
   decrypt_pgp_with_password,
@@ -46,7 +43,10 @@ function extract_links(html: string): string[] {
   return Array.from(new Set(found)).slice(0, 5);
 }
 
-export function replace_bracketed_tags(html: string, replacement: string): string {
+export function replace_bracketed_tags(
+  html: string,
+  replacement: string,
+): string {
   let start = html.indexOf("<");
 
   if (start === -1) return html;

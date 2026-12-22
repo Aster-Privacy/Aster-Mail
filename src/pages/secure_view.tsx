@@ -660,10 +660,7 @@ export default function SecureViewPage() {
       case "loading":
         return (
           <div className="flex w-full flex-col items-center gap-4 account_menu_card rounded-xl p-8">
-            <Spinner className="h-8 w-8 text-blue-500" size="lg" />
-            <p className="text-sm text-txt-tertiary">
-              {sv("secure_view.loading")}
-            </p>
+            <Spinner aria-label={sv("secure_view.loading")} size="lg" />
           </div>
         );
 
@@ -751,7 +748,7 @@ export default function SecureViewPage() {
                   className="w-full"
                   disabled={is_unlocking || !password}
                   size="xl"
-                  variant="primary"
+                  variant="depth"
                   onClick={handle_unlock}
                 >
                   {is_unlocking
@@ -769,7 +766,7 @@ export default function SecureViewPage() {
                   className="w-full"
                   disabled={is_unlocking}
                   size="xl"
-                  variant="primary"
+                  variant="depth"
                   onClick={handle_open_without_password}
                 >
                   {is_unlocking
@@ -837,7 +834,7 @@ export default function SecureViewPage() {
                     <Button
                       disabled={is_replying || !reply_text.trim()}
                       size="sm"
-                      variant="primary"
+                      variant="depth"
                       onClick={handle_reply}
                     >
                       {is_replying

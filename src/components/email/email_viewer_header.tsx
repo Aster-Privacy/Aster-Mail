@@ -21,7 +21,7 @@
 import type { UnsubscribeInfo } from "@/types/email";
 
 import { motion } from "framer-motion";
-import { EnvelopeIcon } from "@heroicons/react/24/outline";
+import { EnvelopeIcon } from "@heroicons/react/24/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import { TrashIcon, ArchiveIcon, SpamIcon } from "@/components/common/icons";

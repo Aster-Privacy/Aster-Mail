@@ -262,7 +262,7 @@ export function ViewerThreadContent({
         sender_email={email.sender_email}
         {...invite_sender_proof(thread_messages, email)}
       />
-      <div className="px-2.5 pb-4">
+      <div className="px-3 pb-4 @md:px-4">
         {on_load_older && (
           <OlderMessagesControl
             has_older={!!has_older_messages}

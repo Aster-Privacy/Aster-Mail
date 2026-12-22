@@ -29,11 +29,8 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import {
-  MinusIcon,
-  PlusIcon,
-  TableCellsIcon,
-} from "@heroicons/react/24/outline";
+import { MinusIcon, PlusIcon } from "@heroicons/react/16/solid";
+import { TableCellsIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
@@ -311,7 +308,8 @@ export function SignatureTableControl({
   const size = in_table && position ? table_dimensions(position.table) : null;
   const merged =
     in_table && position ? table_has_merged_cells(position.table) : false;
-  const viewport_height = typeof window === "undefined" ? 0 : window.innerHeight;
+  const viewport_height =
+    typeof window === "undefined" ? 0 : window.innerHeight;
   const viewport_width = typeof window === "undefined" ? 0 : window.innerWidth;
   const opens_below = anchor.top < viewport_height - anchor.bottom;
   const menu_label = in_table
@@ -454,10 +452,7 @@ export function SignatureTableControl({
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={t("common.table_insert")}
-        className={
-          button_class_name ??
-          toolbar_button_class(open)
-        }
+        className={button_class_name ?? toolbar_button_class(open)}
         data-testid="signature_table_button"
         title={t("common.table_insert")}
         type="button"

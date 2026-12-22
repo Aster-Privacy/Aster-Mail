@@ -24,25 +24,27 @@ import type { DecryptedFolder } from "@/hooks/use_folders/tree";
 
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
-  FunnelIcon,
   CheckIcon,
-  Cog6ToothIcon,
-  XMarkIcon,
-  ArchiveBoxIcon,
-  InboxIcon,
-  TrashIcon,
-  StarIcon,
-  FolderIcon,
-  TagIcon,
-  BellSnoozeIcon,
-  CalendarIcon,
-  ExclamationTriangleIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+} from "@heroicons/react/16/solid";
+import {
+  FolderIcon,
+  FunnelIcon,
+  Cog6ToothIcon,
+  ArchiveBoxIcon,
+  InboxIcon,
+  TrashIcon,
+  BellSnoozeIcon,
+  CalendarIcon,
   Squares2X2Icon,
-} from "@heroicons/react/24/outline";
+  TagIcon,
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { ScheduledFailureBanner } from "@/components/scheduled/scheduled_failure_banner";
 import { ReadToggleIcon } from "@/components/email/read_state_icons";
@@ -84,6 +86,7 @@ import { use_email_actions } from "@/hooks/use_email_actions";
 import { use_snooze } from "@/hooks/use_snooze";
 import { use_tags } from "@/hooks/use_tags";
 import { use_folders } from "@/hooks/use_folders";
+import { named_view_empty } from "@/components/email/inbox/named_view_empty";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_platform } from "@/hooks/use_platform";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -1419,6 +1422,7 @@ function MobileInbox({
             <>
               {is_trash_view && active_emails.length > 0 && (
                 <button
+                  aria-label={t("mail.empty_trash")}
                   className="flex h-11 w-11 items-center justify-center rounded-full text-red-500 active:bg-[var(--bg-tertiary)]"
                   type="button"
                   onClick={() => set_show_empty_trash_dialog(true)}
@@ -1427,6 +1431,7 @@ function MobileInbox({
                 </button>
               )}
               <button
+                aria-label={t("settings_search.settings")}
                 className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)]"
                 type="button"
                 onClick={() => navigate("/settings")}
@@ -1552,9 +1557,7 @@ function MobileInbox({
                 category_page === 0 || mail_state.is_loading || bulk_action_busy
               }
               type="button"
-              onClick={() =>
-                set_category_page(category_page - 1)
-              }
+              onClick={() => set_category_page(category_page - 1)}
             >
               <ChevronLeftIcon className="h-4 w-4 rtl:rotate-180" />
             </button>
@@ -1567,9 +1570,7 @@ function MobileInbox({
                 bulk_action_busy
               }
               type="button"
-              onClick={() =>
-                set_category_page(category_page + 1)
-              }
+              onClick={() => set_category_page(category_page + 1)}
             >
               <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" />
             </button>
@@ -1688,6 +1689,11 @@ function MobileInbox({
             key={list_scroll_key}
             collapsed_date_groups={date_groups.collapsed}
             current_view={current_view}
+            named_empty={named_view_empty(
+              current_view,
+              folders_state.folders,
+              tags_state.tags,
+            )}
             date_groups={date_groups.groups}
             emails={enriched_unpinned}
             fill_reset_key={active_filter}

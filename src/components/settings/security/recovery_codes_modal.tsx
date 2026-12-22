@@ -24,7 +24,7 @@ import {
   ArrowDownTrayIcon,
   ClipboardDocumentIcon,
   PrinterIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
 import { Button } from "@/components/ui/button";

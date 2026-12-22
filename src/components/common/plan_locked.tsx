@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { LockClosedIcon } from "@heroicons/react/24/outline";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
 import { Island, IslandRow, UpgradeBtn } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -71,7 +71,9 @@ interface PlanLockedPanelProps {
   description: string;
   feature?: string | null;
   on_upgrade?: () => void;
+  expanded?: boolean;
   className?: string;
+  icon?: React.ElementType;
 }
 
 export function PlanLockedPanel({
@@ -79,17 +81,44 @@ export function PlanLockedPanel({
   description,
   feature,
   on_upgrade,
+  expanded = false,
   className,
+  icon: PanelIcon = LockClosedIcon,
 }: PlanLockedPanelProps) {
+  const tier = min_plan_for_feature(feature ?? null);
+  if (expanded && tier) {
+    return (
+      <Island className={className} padding="none">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 p-6">
+          <div className="min-w-0 flex-1 basis-72">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-txt-primary">
+              <PanelIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <span>{title ?? description}</span>
+            </h2>
+            {title && (
+              <p className="mt-1 text-sm leading-relaxed text-txt-secondary">
+                {description}
+              </p>
+            )}
+          </div>
+          <PlanUpgradeButton
+            feature={feature}
+            message={description}
+            on_click={on_upgrade}
+          />
+        </div>
+      </Island>
+    );
+  }
   return (
     <Island className={className} padding="none">
       <IslandRow
         className="max-md:[&>span:first-child]:!hidden"
         description={title ? description : undefined}
-        icon={<LockClosedIcon aria-hidden="true" />}
+        icon={<PanelIcon aria-hidden="true" />}
         label={
           <>
-            <LockClosedIcon
+            <PanelIcon
               aria-hidden="true"
               className="mr-1.5 hidden h-4 w-4 align-[-0.125em] text-txt-secondary max-md:inline-block"
             />

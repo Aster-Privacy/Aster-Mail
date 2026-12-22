@@ -18,19 +18,17 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Switch } from "@aster/ui";
 
 import { SettingsGroup, SettingsHeader, SettingsRow } from "./shared";
 
 import {
   use_preferences,
-  FONT_SIZE_MIN,
-  FONT_SIZE_MAX,
-  FONT_SIZE_DEFAULT,
+  normalize_font_size_scale,
 } from "@/contexts/preferences_context";
+import { FontSizeControl } from "@/components/settings/font_size_control";
 import { use_i18n } from "@/lib/i18n/context";
-import { is_composing } from "@/utils/ime";
 import { KeyboardShortcutsModal } from "@/components/modals/keyboard_shortcuts_modal";
 
 export function AccessibilitySection({
@@ -43,25 +41,7 @@ export function AccessibilitySection({
   const { t } = use_i18n();
   const { preferences, update_preference } = use_preferences();
 
-  const font_size = preferences.font_size_scale;
-  const [font_size_input, set_font_size_input] = useState<string>(
-    String(font_size),
-  );
-
-  useEffect(() => {
-    set_font_size_input(String(font_size));
-  }, [font_size]);
-
-  const clamp_font_size = (n: number) =>
-    Math.max(FONT_SIZE_MIN, Math.min(FONT_SIZE_MAX, Math.round(n)));
-
-  const commit_font_size = (n: number, immediate = true) => {
-    const v = clamp_font_size(n);
-
-    set_font_size_input(String(v));
-    update_preference("font_size_scale", v, immediate);
-  };
-
+  const font_size = normalize_font_size_scale(preferences.font_size_scale);
   const [shortcuts_modal_open, set_shortcuts_modal_open] = useState(false);
 
   return (
@@ -73,66 +53,13 @@ export function AccessibilitySection({
       />
       <div className="flex-1 overflow-y-auto pb-8">
         <SettingsGroup title={t("settings.font_size")}>
-          <div className="px-4 py-3">
-            <div className="flex items-center gap-3">
-              <input
-                aria-label={t("settings.font_size")}
-                className="flex-1 accent-[var(--accent-color)]"
-                max={FONT_SIZE_MAX}
-                min={FONT_SIZE_MIN}
-                step={1}
-                type="range"
-                value={font_size}
-                onChange={(e) =>
-                  commit_font_size(Number(e.target.value), false)
-                }
-              />
-              <input
-                aria-label={t("settings.font_size")}
-                className="aster_input w-16 h-9 px-2 text-sm text-center"
-                inputMode="numeric"
-                maxLength={3}
-                type="text"
-                value={font_size_input}
-                onBlur={() => {
-                  const trimmed = font_size_input.trim();
-
-                  if (trimmed === "") {
-                    set_font_size_input(String(font_size));
-
-                    return;
-                  }
-                  const parsed = Number(trimmed);
-
-                  if (!Number.isFinite(parsed)) {
-                    set_font_size_input(String(font_size));
-
-                    return;
-                  }
-                  commit_font_size(parsed);
-                }}
-                onChange={(e) => set_font_size_input(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !is_composing(e)) {
-                    (e.target as HTMLInputElement).blur();
-                  }
-                }}
-              />
-              <span className="text-xs text-txt-muted">px</span>
-            </div>
-            <div className="flex justify-between mt-1 text-[10px] text-txt-muted">
-              <span>{FONT_SIZE_MIN}px</span>
-              <span>{FONT_SIZE_MAX}px</span>
-            </div>
-            <div className="mt-3 flex">
-              <button
-                className="px-3 py-1.5 rounded-[var(--aster-radius-control)] text-sm font-medium text-[var(--accent-fg,#ffffff)] bg-[var(--accent-color)] hover:bg-[var(--accent-color-hover)] transition-colors"
-                type="button"
-                onClick={() => commit_font_size(FONT_SIZE_DEFAULT)}
-              >
-                {t("settings.font_size_reset")}
-              </button>
-            </div>
+          <div className="px-4 py-4">
+            <FontSizeControl
+              value={font_size}
+              on_change={(v, immediate) =>
+                update_preference("font_size_scale", v, immediate)
+              }
+            />
           </div>
         </SettingsGroup>
 

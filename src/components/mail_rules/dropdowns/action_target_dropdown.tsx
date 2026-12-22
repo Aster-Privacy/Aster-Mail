@@ -18,18 +18,20 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
+import { FolderIcon as MenuFolderIcon } from "@heroicons/react/24/solid";
 import type { Action, CategoryValue } from "@/services/api/mail_rules";
 import type { DecryptedFolder } from "@/hooks/use_folders";
 
 import * as React from "react";
 import {
   ArchiveBoxIcon,
-  CheckIcon,
   ExclamationTriangleIcon,
-  FolderPlusIcon,
   InboxIcon,
   TrashIcon,
-} from "@heroicons/react/24/outline";
+  FolderPlusIcon,
+} from "@heroicons/react/24/solid";
+import { CheckIcon } from "@heroicons/react/16/solid";
 
 import {
   Popover,
@@ -286,9 +288,10 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
                     style={{ width: folder_option_indent(depth) }}
                   />
                 ) : null}
-                <span
-                  className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: folder.color || "#a3a3a3" }}
+                <MenuFolderIcon
+                  aria-hidden="true"
+                  className="w-4 h-4 flex-shrink-0"
+                  style={{ color: folder.color || "#3b82f6" }}
                 />
                 <span className="truncate">{folder.name}</span>
               </span>
@@ -335,7 +338,7 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
               disabled
               className="justify-center text-[12.5px] text-txt-muted"
             >
-              {t("common.loading")}
+              <SectionSpinner className="py-0.5" />
             </DropdownMenuItem>
           )}
           {label_options.length === 0 &&

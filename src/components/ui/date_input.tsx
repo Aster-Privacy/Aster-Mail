@@ -21,7 +21,7 @@
 import type { CSSProperties } from "react";
 
 import { useState } from "react";
-import { CalendarIcon } from "@heroicons/react/24/outline";
+import { CalendarIcon } from "@heroicons/react/24/solid";
 
 import { Calendar } from "@/components/ui/calendar";
 import {

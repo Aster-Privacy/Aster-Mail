@@ -26,8 +26,8 @@ import {
   ExclamationCircleIcon,
   ExclamationTriangleIcon,
   KeyIcon,
-} from "@heroicons/react/24/outline";
-import { IslandRow, IslandSection, SettingNote } from "@aster/ui";
+} from "@heroicons/react/24/solid";
+import { IslandRow, IslandSection, SettingNote, Tooltip } from "@aster/ui";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -152,6 +152,10 @@ export function PasswordSection({
   };
 
   const strength_badge = get_strength_badge();
+  const strength_tip =
+    password_strength_tier != null && password_strength_tier >= 4
+      ? t("common.password_strength_very_secure_tip")
+      : undefined;
   const is_weak_password =
     password_strength_tier !== null &&
     password_strength_tier !== undefined &&
@@ -177,16 +181,18 @@ export function PasswordSection({
               ••••••••••••
             </span>
             {strength_badge && (
-              <span
-                className="inline-flex items-center gap-1 text-xs font-medium"
-                style={{ color: strength_badge.color }}
-              >
-                {password_strength_tier != null &&
-                  password_strength_tier >= 4 && (
-                    <CheckCircleIcon className="w-3.5 h-3.5" />
-                  )}
-                {strength_badge.label}
-              </span>
+              <TipIf tip={strength_tip}>
+                <span
+                  className="inline-flex items-center gap-1 text-xs font-medium"
+                  style={{ color: strength_badge.color }}
+                >
+                  {password_strength_tier != null &&
+                    password_strength_tier >= 4 && (
+                      <CheckCircleIcon className="w-3.5 h-3.5" />
+                    )}
+                  {strength_badge.label}
+                </span>
+              </TipIf>
             )}
           </span>
           <span className="block mt-1">
@@ -253,15 +259,16 @@ export function PasswordSection({
         <ModalBody>
           <div className="space-y-4" onKeyDown={handle_password_key_down}>
             <div
-              className="flex items-start gap-2 p-2.5 rounded-lg text-xs"
+              className="flex items-start gap-2.5 p-3.5 rounded-xl text-sm leading-relaxed"
               style={{
-                backgroundColor: "#b45309",
-                color: "#fff",
+                backgroundColor:
+                  "color-mix(in srgb, #d97706 16%, var(--modal-bg))",
+                color: "var(--text-primary)",
               }}
             >
               <ExclamationTriangleIcon
-                className="w-3.5 h-3.5 flex-shrink-0 mt-0.5"
-                style={{ color: "#fff" }}
+                className="size-5 flex-shrink-0 mt-0.5"
+                style={{ color: "#d97706" }}
               />
               <span>
                 {t("settings.password_change_encrypted_data_warning")}
@@ -467,4 +474,8 @@ export function PasswordSection({
       </Modal>
     </>
   );
+}
+
+function TipIf({ tip, children }: { tip?: string; children: React.ReactNode }) {
+  return tip ? <Tooltip tip={tip}>{children}</Tooltip> : <>{children}</>;
 }

@@ -33,10 +33,8 @@ import {
   TrashIcon,
   UsersIcon,
   EnvelopeOpenIcon,
-} from "@heroicons/react/24/outline";
-import {
-  SidebarNavRow,
-} from "@aster/ui";
+} from "@/components/icons/theme_icons";
+import { SidebarNavRow } from "@aster/ui";
 import { SidebarExpandRow } from "@/components/layout/sidebar/sidebar_section_controls";
 
 import { AllMailIcon } from "@/components/common/icons";
@@ -60,6 +58,7 @@ import {
   is_system_drop_target,
   system_drop_verdict,
 } from "@/lib/system_drop_targets";
+import { nav_icon } from "@/lib/nav_icon_pairs";
 
 const DROP_OVER_CLASS =
   "[&_.sidebar-nav-btn]:!bg-brand/10 [&_.sidebar-nav-btn]:ring-2 [&_.sidebar-nav-btn]:ring-brand/60 forced-colors:[&_.sidebar-nav-btn]:outline-2 forced-colors:[&_.sidebar-nav-btn]:outline-solid forced-colors:[&_.sidebar-nav-btn]:outline-[Highlight]";
@@ -340,7 +339,7 @@ export const SidebarNavSection = memo(function SidebarNavSection({
             <RailUnreadDot count={stats.unread} label={item.label} />
           ) : undefined
         }
-        icon={item.icon}
+        icon={nav_icon(item.icon, selected)}
         is_collapsed={is_collapsed}
         label={item.label}
         on_click={go_to_item}
@@ -357,7 +356,11 @@ export const SidebarNavSection = memo(function SidebarNavSection({
     return (
       <Fragment key={item.id}>
         <div
-          className={drop_over_id === item.id ? `contents ${DROP_OVER_CLASS}` : "contents"}
+          className={
+            drop_over_id === item.id
+              ? `contents ${DROP_OVER_CLASS}`
+              : "contents"
+          }
           data-drop-target={item.id}
           {...drop_handlers(item.id)}
         >
@@ -394,10 +397,6 @@ export const SidebarNavSection = memo(function SidebarNavSection({
         <>
           {is_collapsed && <div className="mt-3" />}
 
-          {(!section_collapsed || is_collapsed) && (
-            <>{visible_more_items.map(render_item)}</>
-          )}
-
           {!is_collapsed && (
             <div className="contents" {...toggle_drop_handlers}>
               <SidebarExpandRow
@@ -407,6 +406,10 @@ export const SidebarNavSection = memo(function SidebarNavSection({
                 on_toggle={on_toggle_section}
               />
             </div>
+          )}
+
+          {(!section_collapsed || is_collapsed) && (
+            <>{visible_more_items.map(render_item)}</>
           )}
         </>
       )}

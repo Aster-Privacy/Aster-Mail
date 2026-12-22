@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { motion, AnimatePresence } from "framer-motion";
-import { TrashIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
+import { TrashIcon, ArrowPathIcon } from "@heroicons/react/24/solid";
 
 import { MobileContactList } from "./mobile_contact_list";
 import { ContactDetailView } from "./mobile_contact_detail_view";
@@ -127,14 +127,8 @@ function MobileContactsPage({
                   {s.t("common.cancel")}
                 </button>
                 <button
-                  className="flex-1 rounded-xl py-2.5 text-[15px] font-semibold text-white active:brightness-90"
+                  className="aster_btn_depth_destructive flex-1 rounded-xl py-2.5 text-[15px] font-semibold text-white active:brightness-90"
                   disabled={s.is_mass_deleting}
-                  style={{
-                    background:
-                      "linear-gradient(180deg, #ef4444 0%, #dc2626 100%)",
-                    boxShadow:
-                      "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-                  }}
                   type="button"
                   onClick={s.confirm_delete}
                 >
@@ -222,13 +216,7 @@ function MobileContactsPage({
                   {s.t("common.cancel")}
                 </button>
                 <button
-                  className="flex-1 rounded-xl py-2.5 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] active:brightness-90"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                    boxShadow:
-                      "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-                  }}
+                  className="aster_btn_depth flex-1 rounded-xl py-2.5 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] active:brightness-90"
                   type="button"
                   onClick={() => {
                     s.set_show_sync_confirm(false);

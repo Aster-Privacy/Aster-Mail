@@ -21,15 +21,16 @@
 import { useState } from "react";
 import {
   ArrowUpTrayIcon,
-  ArchiveBoxArrowDownIcon,
   EnvelopeIcon,
   UserGroupIcon,
   Cog6ToothIcon,
   ShieldCheckIcon,
   KeyIcon,
   LockClosedIcon,
+  ExclamationCircleIcon,
   ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+  ArchiveBoxArrowDownIcon,
+} from "@heroicons/react/24/solid";
 import {
   Button,
   Island,
@@ -47,9 +48,16 @@ export function ExportSection() {
   const { t } = use_i18n();
   const [is_open, set_is_open] = useState(false);
 
-  const required_value = (
-    <span className="text-[13px] font-medium text-txt-muted">
-      {t("settings.export_security_required_badge")}
+  const required_value = (tip: string) => (
+    <span
+      className="inline-flex cursor-default items-center gap-1.5 rounded-sm text-[13px] font-medium text-red-500"
+      tabIndex={0}
+      title={tip}
+    >
+      <ExclamationCircleIcon aria-hidden="true" className="size-3.5 shrink-0" />
+      <span className="[text-box:trim-both_cap_alphabetic]">
+        {t("settings.export_security_required_badge")}
+      </span>
     </span>
   );
 
@@ -119,7 +127,9 @@ export function ExportSection() {
           description={t("settings.export_security_password_row_body")}
           icon={<KeyIcon />}
           label={t("settings.export_security_password_row_title")}
-          value={required_value}
+          value={required_value(
+            t("settings.export_security_password_required_tip"),
+          )}
         />
         <IslandRow
           description={t("settings.export_security_vault_row_body")}
@@ -133,7 +143,9 @@ export function ExportSection() {
               />
             </span>
           }
-          value={required_value}
+          value={required_value(
+            t("settings.export_security_vault_required_tip"),
+          )}
         />
       </IslandSection>
 

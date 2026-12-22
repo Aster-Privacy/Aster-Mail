@@ -32,12 +32,12 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { ChevronRightIcon } from "@heroicons/react/16/solid";
 import {
   ArrowLeftIcon,
   ArrowUpTrayIcon,
-  ChevronRightIcon,
   PhotoIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button, Spinner } from "@aster/ui";
 
 import { GalleryThumb } from "@/components/profile/gallery_thumb";
@@ -79,8 +79,8 @@ function subscribe_connection(listener: () => void): () => void {
 }
 
 const VIEW_EASE: [number, number, number, number] = [0.2, 0, 0, 1];
-const VIEW_SHIFT = 32;
-const VIEW_DURATION = 0.24;
+const VIEW_SHIFT = 12;
+const VIEW_DURATION = 0.16;
 const GRID_SETTLE_FALLBACK_MS = VIEW_DURATION * 1000 + 120;
 
 const VIEW_VARIANTS = {
@@ -115,7 +115,7 @@ function OptionRow({ icon, label, hint, disabled, on_click }: OptionRowProps) {
       type="button"
       onClick={on_click}
     >
-      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center text-[var(--accent-color)]">
+      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center text-[var(--text-secondary)]">
         {icon}
       </span>
       <span className="min-w-0 flex-1">
@@ -404,8 +404,8 @@ export function ProfilePictureDialogView({
       size="md"
     >
       <ModalHeader>
-        <div className="relative h-8">
-          <AnimatePresence custom={slide_direction} initial={false}>
+        <div className="relative h-8 overflow-hidden">
+          <AnimatePresence custom={slide_direction} initial={false} mode="wait">
             <motion.div
               key={shown_view}
               className="absolute inset-0 flex items-center gap-2"
@@ -441,7 +441,7 @@ export function ProfilePictureDialogView({
               : undefined
           }
         >
-          <AnimatePresence custom={slide_direction} initial={false}>
+          <AnimatePresence custom={slide_direction} initial={false} mode="wait">
             {shown_view === "main" ? (
               <motion.div
                 key="main"

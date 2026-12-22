@@ -23,13 +23,8 @@ import { loadStripe } from "@stripe/stripe-js/pure";
 import {
   ChatBubbleLeftRightIcon,
   Squares2X2Icon,
-} from "@heroicons/react/24/outline";
-import {
-  Island,
-  IslandDivider,
-  IslandSection,
-  IslandSections,
-} from "@aster/ui";
+} from "@heroicons/react/24/solid";
+import { Island, IslandSection, IslandSections } from "@aster/ui";
 
 import {
   checkout_error_text,
@@ -1504,7 +1499,7 @@ export function BillingSection() {
       )}
 
       <IslandSection bare title={t("common.more")}>
-        <Island padding="none">
+        <Island className="billing_settings_rows" padding="none">
           <StorageAddonsSection
             embedded
             active_addons={active_addons}
@@ -1527,27 +1522,23 @@ export function BillingSection() {
             storage_percentage={storage_percentage}
             storage_used_bytes={storage_used_bytes}
           />
-          <IslandDivider />
           <BillingHistorySection
             embedded
             history={history}
             load_failed={history_load_failed}
             on_retry={() => void load_data()}
           />
-          <IslandDivider />
           <CreditsSection
             embedded
             credit_balance={credit_balance}
             preferred_currency={preferred_currency}
             set_credit_balance={set_credit_balance}
           />
-          <IslandDivider />
           <AcademicDiscountSection
             embedded
             academic_status={academic_status}
             refresh_academic_status={refresh_academic_status}
           />
-          <IslandDivider />
           <GiftBillingRow />
           <BillingMoreRow
             description={t("settings.billing_support_subtitle")}

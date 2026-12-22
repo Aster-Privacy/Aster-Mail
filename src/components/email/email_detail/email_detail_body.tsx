@@ -31,7 +31,7 @@ import {
   ExclamationCircleIcon,
   LockClosedIcon,
   DocumentTextIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_skeleton";
@@ -53,7 +53,7 @@ import { ThreadDraftBadge } from "@/components/email/thread_draft_badge";
 import { PriorityBadge } from "@/components/email/priority_badge";
 import { priority_from_headers } from "@/services/mail_priority";
 import { use_preferences } from "@/contexts/preferences_context";
-import { is_system_email } from "@/lib/utils";
+import { has_system_origin, is_system_email } from "@/lib/utils";
 import { is_mail_item_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import {
   FailedOpenPendingReplies,
@@ -229,6 +229,11 @@ export function EmailDetailBody({
                       has_recipient_key={!!mail_item?.has_recipient_key}
                       is_external={!!mail_item?.is_external}
                       is_received={mail_item?.item_type === "received"}
+                      system_origin={has_system_origin({
+                        system_origin: mail_item?.system_origin,
+                        is_external: mail_item?.is_external,
+                        sender_identity: header_email.sender_identity,
+                      })}
                       sender_verification={header_email.sender_verification}
                       size={20}
                     />
@@ -474,9 +479,10 @@ export function EmailDetailBody({
         </div>
       ) : mail_item ? (
         <div className="flex flex-col items-center justify-center h-full gap-4 px-4">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-            <LockClosedIcon className="w-7 h-7 sm:w-8 sm:h-8 text-amber-500" />
-          </div>
+          <LockClosedIcon
+            aria-hidden="true"
+            className="h-8 w-8 text-txt-muted"
+          />
           <div className="text-center max-w-sm">
             <h3 className="text-sm sm:text-base font-semibold mb-1 text-txt-primary">
               {t("common.unable_to_decrypt" as TranslationKey)}
@@ -485,11 +491,9 @@ export function EmailDetailBody({
               {t("common.decrypt_session_expired_message" as TranslationKey)}
             </p>
           </div>
-          <div className="p-3 rounded-lg max-w-sm w-full bg-amber-500/[0.08] border border-amber-500/20">
-            <p className="text-xs text-txt-secondary text-center">
-              {t("common.decrypt_try_sign_out" as TranslationKey)}
-            </p>
-          </div>
+          <p className="max-w-sm text-center text-xs text-txt-secondary">
+            {t("common.decrypt_try_sign_out" as TranslationKey)}
+          </p>
           <Button onClick={on_go_back}>{t("auth.back_to_inbox")}</Button>
         </div>
       ) : null}

@@ -29,6 +29,7 @@ import {
   TableCellsIcon as SolidTableCellsIcon,
   Cog6ToothIcon as SolidCog6ToothIcon,
 } from "@heroicons/react/24/solid";
+import { ArrowsRightLeftIcon } from "@heroicons/react/24/solid";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeftIcon,
@@ -41,8 +42,15 @@ import {
   ServerStackIcon,
   TableCellsIcon,
   XMarkIcon,
-} from "@heroicons/react/24/outline";
-import { Button, IslandEmpty, IslandSection, IslandSections } from "@aster/ui";
+} from "@/components/icons/theme_icons";
+import {
+  Button,
+  Island,
+  IslandEmpty,
+  IslandSection,
+  IslandSections,
+} from "@aster/ui";
+import { FLOATING_ROW_CLASS } from "@/components/settings/aliases/domain_purchase_flow/shared";
 
 import { TopBar } from "@/components/layout/top_bar";
 import { DomainFaq } from "@/components/settings/aliases/domain_purchase_flow/checkout_details";
@@ -61,7 +69,10 @@ import {
   manage_summary,
   use_domain_order,
 } from "@/components/settings/aliases/purchased_domain_manage";
+import { HeadingUsageSlot } from "@/components/settings/heading_usage";
 import { DomainsSection } from "@/components/settings/domains_section";
+import { fetch_domain_orders } from "@/components/settings/aliases/domain_orders_cache";
+import { ignore_error } from "@/lib/ignore_error";
 import {
   SETTINGS_ASIDE_CLASS,
   SETTINGS_ASIDE_FILL_CLASS,
@@ -192,6 +203,36 @@ export default function DomainsPage() {
   useEffect(() => {
     set_search_slot(document.getElementById("settings_search_slot"));
   }, []);
+
+  useEffect(() => {
+    const brand_title = t("common.aster_domains");
+    document
+      .querySelectorAll("link[data-domains-boot]")
+      .forEach((link) => link.remove());
+    const icon_links = Array.from(
+      document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]'),
+    );
+    const previous_title = document.title;
+    const apply_brand = () => {
+      if (document.title !== brand_title) document.title = brand_title;
+    };
+    const brand_icon = document.createElement("link");
+
+    brand_icon.rel = "icon";
+    brand_icon.type = "image/png";
+    brand_icon.href = "/aster_domains_favicon.png";
+    icon_links.forEach((link) => link.remove());
+    document.head.appendChild(brand_icon);
+    apply_brand();
+    const interval = window.setInterval(apply_brand, 500);
+
+    return () => {
+      window.clearInterval(interval);
+      brand_icon.remove();
+      icon_links.forEach((link) => document.head.appendChild(link));
+      document.title = previous_title;
+    };
+  }, [t]);
   const [shortcuts_open, set_shortcuts_open] = useState(false);
   const [shortcuts_mounted, set_shortcuts_mounted] = useState(false);
   const sidebar_width = Math.min(
@@ -199,6 +240,12 @@ export default function DomainsPage() {
     Math.max(200, preferences?.sidebar_width ?? 256),
   );
   const product_label = t("settings.domain_purchase_nav_group");
+
+  useEffect(() => {
+    void fetch_domain_orders().catch((caught) =>
+      ignore_error("pages/domains:prefetch_domain_orders", caught),
+    );
+  }, []);
 
   useEffect(() => {
     set_show_mobile_nav(false);
@@ -295,11 +342,6 @@ export default function DomainsPage() {
           icon: TableCellsIcon,
           selected_icon: SolidTableCellsIcon,
         },
-      ],
-    },
-    {
-      label: t("settings.general"),
-      items: [
         {
           key: "settings",
           path: DOMAINS_SETTINGS_PATH,
@@ -363,9 +405,11 @@ export default function DomainsPage() {
       style={{ height: "100dvh", backgroundColor: "var(--bg-secondary)" }}
     >
       <TopBar
+        product="domains"
         is_settings_view
+        on_brand_click={() => navigate(DOMAINS_PAGE_PATH)}
         on_mobile_menu_toggle={() => set_show_mobile_nav((open) => !open)}
-        on_settings_click={() => navigate("/settings")}
+        on_settings_click={() => navigate("/settings/appearance")}
         on_shortcuts_click={open_shortcuts}
       />
       {search_field}
@@ -439,6 +483,7 @@ export default function DomainsPage() {
             <div
               className={`${SETTINGS_CARD_CLASS} ${SETTINGS_CARD_RADIUS_CLASS}`}
               id="main-content"
+              data-settings-page="domains"
               role="main"
               tabIndex={-1}
             >
@@ -503,10 +548,7 @@ export default function DomainsPage() {
                 className={`@container ${SETTINGS_SCROLL_PADDING_CLASS} ${SETTINGS_SCROLL_CLASS} ${show_mobile_nav ? "hidden md:flex" : "flex"}`}
                 style={SETTINGS_SCROLL_STYLE}
               >
-                <div
-                  key={manage_order_id ?? active_path}
-                  className={SETTINGS_COLUMN_CLASS}
-                >
+                <div className={SETTINGS_COLUMN_CLASS}>
                   {manage_order_id ? (
                     <DomainManageScreen
                       order_id={manage_order_id}
@@ -519,36 +561,21 @@ export default function DomainsPage() {
                         <h1 className="sr-only">{active_item.label}</h1>
                       ) : (
                         <div className={SETTINGS_PAGE_HEADER_CLASS}>
-                          <h1 className={SETTINGS_PAGE_TITLE_CLASS}>
-                            {active_item.label}
-                          </h1>
+                          <div className="flex flex-wrap items-center gap-3">
+                            <h1 className={SETTINGS_PAGE_TITLE_CLASS}>
+                              {active_item.label}
+                            </h1>
+                            {active_path === DOMAINS_MANAGE_PATH && (
+                              <HeadingUsageSlot />
+                            )}
+                          </div>
                         </div>
                       )}
                       {active_path === DOMAINS_MANAGE_PATH ? (
                         <>
-                          <div className="mb-5 flex flex-wrap">
-                            <Button
-                              data-testid="domain-transfer-in"
-                              size="md"
-                              type="button"
-                              variant="outline"
-                              onClick={() => {
-                                set_pending_compose({
-                                  to: ["hello@astermail.org"],
-                                  subject: t(
-                                    "settings.domain_transfer_in_subject",
-                                  ),
-                                  body: "",
-                                });
-                                navigate("/");
-                              }}
-                            >
-                              {t("settings.domain_transfer_in_support")}
-                            </Button>
-                          </div>
                           <DomainsSection />
                           <div
-                            className="mt-10 flex flex-col gap-4"
+                            className="mt-7 flex flex-col gap-7"
                             data-testid="domains-manage-extras"
                           >
                             <DnsIncluded />
@@ -562,6 +589,35 @@ export default function DomainsPage() {
                                 <DomainFaq />
                               </IslandSection>
                             </IslandSections>
+                            <Island padding="none">
+                              <button
+                                className={`flex w-full items-center gap-4 px-5 py-4 text-start transition-colors hover:!bg-[var(--settings-hover)] ${FLOATING_ROW_CLASS} !rounded-[20px]`}
+                                data-testid="domain-transfer-in"
+                                type="button"
+                                onClick={() => {
+                                  set_pending_compose({
+                                    to: ["hello@astermail.org"],
+                                    subject: t(
+                                      "settings.domain_transfer_in_subject",
+                                    ),
+                                    body: "",
+                                  });
+                                  navigate("/");
+                                }}
+                              >
+                                <ArrowsRightLeftIcon
+                                  aria-hidden="true"
+                                  className="h-6 w-6 shrink-0 text-txt-primary"
+                                />
+                                <span className="min-w-0 flex-1 text-[15px] font-semibold text-txt-primary">
+                                  {t("settings.domain_transfer_in_support")}
+                                </span>
+                                <ChevronRightIcon
+                                  aria-hidden="true"
+                                  className="h-4 w-4 shrink-0 text-txt-muted"
+                                />
+                              </button>
+                            </Island>
                           </div>
                         </>
                       ) : active_path === DOMAINS_DNS_PATH ? (

@@ -20,8 +20,8 @@
 //
 import { useState } from "react";
 
-import { ListBulletIcon } from "@heroicons/react/24/outline";
-import { Island, IslandDivider, IslandRow, IslandSection } from "@aster/ui";
+import { ListBulletIcon } from "@heroicons/react/24/solid";
+import { Island, IslandRow, IslandSection } from "@aster/ui";
 
 import type { PlanFeature } from "@/components/settings/billing/plan_card";
 
@@ -57,22 +57,19 @@ export function BillingAdvantagesCard({
 
   return (
     <IslandSection bare title={title}>
-      <Island padding="none">
+      <Island className="billing_settings_rows" padding="none">
         {preview.map((feature, index) => {
           const Icon = feature.icon ? PLAN_FEATURE_ICONS[feature.icon] : null;
 
           return (
-            <div key={`${feature.label}-${index}`}>
-              {index > 0 && <IslandDivider />}
-              <IslandRow
-                description={feature.description}
-                icon={Icon ? <Icon className="h-[22px] w-[22px]" /> : undefined}
-                label={feature.label}
-              />
-            </div>
+            <IslandRow
+              key={`${feature.label}-${index}`}
+              description={feature.description}
+              icon={Icon ? <Icon className="h-[22px] w-[22px]" /> : undefined}
+              label={feature.label}
+            />
           );
         })}
-        <IslandDivider />
         <IslandRow
           chevron
           icon={<ListBulletIcon className="h-[22px] w-[22px]" />}

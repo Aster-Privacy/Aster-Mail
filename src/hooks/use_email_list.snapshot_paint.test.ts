@@ -442,6 +442,31 @@ describe("use_email_list snapshot first paint", () => {
     act(() => root.unmount());
   });
 
+  it("keeps the list in its loading state until the whole page is decrypted", async () => {
+    const network = deferred<FetchResult>();
+
+    mocks.fetch_mail_from_api.mockImplementation(() => network.promise);
+
+    const { states, root } = render_hook("all");
+
+    await flush();
+
+    expect(states.at(-1)!.subjects).toEqual([]);
+
+    await act(async () => {
+      network.resolve(fetch_ok(SERVER_ROWS));
+      await Promise.resolve();
+    });
+    await settle();
+
+    expect(states.at(-1)!.subjects).toEqual(["server one", "server two"]);
+    expect(states.some((seen) => seen.subjects.includes("head row"))).toBe(
+      false,
+    );
+
+    act(() => root.unmount());
+  });
+
   it("does not use snapshots for views outside the plain list views", async () => {
     const { root } = render_hook("trash");
 

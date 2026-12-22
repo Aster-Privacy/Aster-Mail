@@ -26,7 +26,7 @@ import {
   ArrowDownTrayIcon,
   ChatBubbleLeftRightIcon,
   InformationCircleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import {
   Button,
   Checkbox,

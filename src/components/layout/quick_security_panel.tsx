@@ -27,26 +27,25 @@ import type { SettingsTarget } from "@/lib/settings_links";
 
 import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import {
+  CheckCircleIcon,
   ArrowPathIcon,
+  ExclamationTriangleIcon,
   AtSymbolIcon,
   BellAlertIcon,
-  ChevronRightIcon,
   ClipboardDocumentCheckIcon,
   ComputerDesktopIcon,
   DevicePhoneMobileIcon,
   DocumentMinusIcon,
   EnvelopeIcon,
-  ExclamationTriangleIcon,
   EyeSlashIcon,
   FingerPrintIcon,
   KeyIcon,
   PhotoIcon,
   ShieldCheckIcon,
   ShieldExclamationIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
-import { CheckCircleIcon } from "@heroicons/react/24/solid";
-import { Badge, Button, Spinner, Tooltip } from "@aster/ui";
+} from "@heroicons/react/24/solid";
+import { ChevronRightIcon, XMarkIcon } from "@heroicons/react/20/solid";
+import { Badge, Button, Tooltip } from "@aster/ui";
 
 import {
   SECURITY_LOCK_COLOR,
@@ -77,12 +76,11 @@ import {
   open_settings_target,
   SECURITY_CENTER_TARGETS,
 } from "@/lib/settings_links";
+import { QuickPanelSkeleton } from "@/components/layout/quick_panel_skeleton";
 import { use_panel_inset } from "@/hooks/use_panel_inset";
-import { use_panel_transition } from "@/components/layout/use_panel_transition";
 
 interface QuickSecurityPanelProps {
   is_open: boolean;
-  is_swapping: boolean;
   on_close: () => void;
 }
 
@@ -138,7 +136,6 @@ function SectionHeading({ label }: { label: string }) {
 
 export function QuickSecurityPanel({
   is_open,
-  is_swapping,
   on_close,
 }: QuickSecurityPanelProps) {
   const { t } = use_i18n();
@@ -168,10 +165,8 @@ export function QuickSecurityPanel({
     [go_to_settings],
   );
 
-  const { is_visible, is_closing } = use_panel_transition(is_open, is_swapping);
-
   use_escape_layer(is_open, on_close, "quick_security_panel", false);
-  use_panel_inset(is_visible, panel_ref);
+  use_panel_inset(is_open, panel_ref);
 
   const remote_content = resolve_remote_content_preferences(preferences);
   const criteria = useMemo(
@@ -245,8 +240,8 @@ export function QuickSecurityPanel({
       ref={panel_ref}
       aria-label={t("common.security_center")}
       className={`quick_security_panel absolute inset-y-0 start-0 end-1.5 flex-col overflow-hidden rounded-lg bg-surf-primary md:end-2.5 md:rounded-xl ${
-        is_visible ? "flex" : "hidden"
-      } ${is_closing ? "quick_panel_closing" : "z-10"}`}
+        is_open ? "flex" : "hidden"
+      } z-10`}
     >
       <div className="flex h-12 flex-shrink-0 items-center gap-2 ps-3 pe-2">
         <AsterSecurityMark className="h-[18px] w-[18px] flex-shrink-0 text-brand-primary" />
@@ -266,9 +261,9 @@ export function QuickSecurityPanel({
         </Tooltip>
       </div>
       {!overview.is_loaded ? (
-        <div className="flex flex-1 items-center justify-center">
-          <Spinner size="md" />
-        </div>
+        is_open ? (
+          <QuickPanelSkeleton />
+        ) : null
       ) : (
         <div className="aster_scrollbar_thin flex-1 overflow-y-auto overscroll-contain px-3 pb-1">
           {overview.has_failed && (

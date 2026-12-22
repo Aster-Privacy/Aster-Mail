@@ -18,11 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import type { ContactGroup } from "@/types/contacts";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useCallback, useState } from "react";
-import { UserGroupIcon } from "@heroicons/react/24/outline";
+import { UserGroupIcon } from "@heroicons/react/24/solid";
 
 import { ContactGroupGlyph } from "@/components/common/contacts/contact_group_glyph";
 import {
@@ -69,7 +70,9 @@ export function ContactGroupAssignMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-48">
         {is_loading && groups.length === 0 ? (
-          <DropdownMenuItem disabled>{t("common.loading")}</DropdownMenuItem>
+          <DropdownMenuItem disabled>
+            <SectionSpinner className="py-0.5" />
+          </DropdownMenuItem>
         ) : groups.length === 0 ? (
           <DropdownMenuItem disabled>
             {t("common.no_groups_yet")}

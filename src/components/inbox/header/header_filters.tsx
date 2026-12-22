@@ -21,7 +21,8 @@
 import type { InboxFilterType } from "@/types/email";
 import type { AliasDirection } from "@/hooks/email_list_helpers/alias_view";
 
-import { FunnelIcon, CheckIcon } from "@heroicons/react/24/outline";
+import { FunnelIcon } from "@heroicons/react/24/solid";
+import { CheckIcon } from "@heroicons/react/16/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import {

@@ -19,7 +19,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useEffect, useState } from "react";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+  ArrowDownTrayIcon,
+  ArrowUpTrayIcon,
+  PlusIcon,
+} from "@heroicons/react/16/solid";
 import { Button, IslandSection, IslandSections, PillButton } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -105,7 +110,21 @@ export function AliasesSection() {
     (a) => a.id === hook.domain_addr_delete_confirm.id,
   );
 
-  const [active_tab, set_active_tab] = useState<AliasTab>(read_initial_tab);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [active_tab, set_active_tab] = useState<AliasTab>(
+    () =>
+      to_alias_tab(new URLSearchParams(location.search).get("tab")) ??
+      read_initial_tab(),
+  );
+  const [ghost_visited, set_ghost_visited] = useState(active_tab === "ghost");
+  useEffect(() => {
+    const tab =
+      to_alias_tab(new URLSearchParams(location.search).get("tab")) ??
+      "aliases";
+    set_active_tab(tab);
+    if (tab === "ghost") set_ghost_visited(true);
+  }, [location.search]);
   const [editing_alias_id, set_editing_alias_id] = useState<string | null>(
     null,
   );
@@ -147,6 +166,19 @@ export function AliasesSection() {
     const stored_tab = to_alias_tab(tab);
 
     if (!stored_tab) return;
+    if (tab === "ghost") set_ghost_visited(true);
+    const params = new URLSearchParams(location.search);
+    if (params.get("tab") !== tab) {
+      params.set("tab", tab);
+      navigate(
+        {
+          pathname: location.pathname,
+          search: `?${params.toString()}`,
+          hash: location.hash,
+        },
+        { state: location.state, preventScrollReset: true },
+      );
+    }
 
     try {
       sessionStorage.setItem(SESSION_TAB_KEY, stored_tab);
@@ -216,6 +248,7 @@ export function AliasesSection() {
         <AliasEditorPage
           alias={editing_alias}
           domain_address={editing_domain_address}
+          on_avatar_changed={emit_aliases_changed}
           on_back={close_editor}
           on_delivery_saved={hook.handle_delivery_saved}
           on_display_name_saved={hook.handle_display_name_saved}
@@ -241,10 +274,10 @@ export function AliasesSection() {
             icon={<AliasAtIcon />}
             title={t("settings.email_aliases")}
             trailing={
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
-                  size="sm"
-                  variant="ghost"
+                  size="md"
+                  variant="secondary"
                   onClick={
                     alias_csv_locked
                       ? () =>
@@ -256,23 +289,27 @@ export function AliasesSection() {
                       : () => set_show_export_modal(true)
                   }
                 >
+                  <ArrowDownTrayIcon
+                    className="size-4 shrink-0"
+                    aria-hidden="true"
+                  />
                   {t("settings.alias_export_csv")}
                 </Button>
                 <Button
-                  size="sm"
-                  variant="ghost"
+                  size="md"
+                  variant="secondary"
                   onClick={() => set_show_import_modal(true)}
                 >
+                  <ArrowUpTrayIcon
+                    className="size-4 shrink-0"
+                    aria-hidden="true"
+                  />
                   {t("settings.alias_import_csv")}
                 </Button>
               </div>
             }
           >
-            <AliasUsageMeter
-              className="mb-2"
-              limit={alias_limit}
-              used={alias_used}
-            />
+            <AliasUsageMeter in_heading limit={alias_limit} used={alias_used} />
 
             <TwinAddressCard
               on_claim={(local_part, domain) => {
@@ -351,7 +388,11 @@ export function AliasesSection() {
 
       {active_tab === "directories" && <AliasDirectoriesSection />}
 
-      {active_tab === "ghost" && <GhostAliasesSection />}
+      {ghost_visited && (
+        <div hidden={active_tab !== "ghost"}>
+          <GhostAliasesSection usage_active={active_tab === "ghost"} />
+        </div>
+      )}
 
       {active_tab === "sending" && <AliasSendingBlocksSection />}
 

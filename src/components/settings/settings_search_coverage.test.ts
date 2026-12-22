@@ -111,6 +111,12 @@ const NOT_SETTINGS = new Set([
   "settings.sync_settings",
   "settings.tls_method",
   "passkeys.unnamed_passkey",
+  "settings.domain_dns_preview_title",
+  "settings.domain_purchase_included_heading",
+  "settings.domains_app_process_heading",
+  "settings.domains_app_know_heading",
+  "settings.age",
+  "settings.fingerprint",
 ]);
 
 const DIRECT_KEY = /^\{\s*t\(\s*"([^"]+)"\s*(?:,[\s\S]*)?\)\s*\}$/;

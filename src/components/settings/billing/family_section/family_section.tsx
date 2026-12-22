@@ -18,17 +18,19 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { CheckIcon } from "@heroicons/react/24/outline";
+import { UsageRing } from "@/components/settings/usage_ring";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
   UserPlusIcon,
-  UserGroupIcon,
-  UsersIcon,
   LinkIcon,
   ArrowRightIcon,
+  UserGroupIcon,
+  UsersIcon,
   ArrowRightOnRectangleIcon,
-  XMarkIcon,
   ShieldCheckIcon,
   ArchiveBoxIcon,
   ExclamationTriangleIcon,
@@ -40,7 +42,7 @@ import {
   FunnelIcon,
   ChartBarIcon,
   InboxStackIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import {
   Button,
   Island,
@@ -939,9 +941,7 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
           <FamilyMeter
             label={t("settings.fam_org_meter_seats")}
             percent={
-              group.max_members > 0
-                ? (seats_used / group.max_members) * 100
-                : 0
+              group.max_members > 0 ? (seats_used / group.max_members) * 100 : 0
             }
             value={t("settings.usage_of", {
               current: seats_used,
@@ -1072,9 +1072,22 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
             {t("settings.fam_org_checklist_title")}
           </p>
           <div className="flex items-center gap-2">
-            <span className="text-[12.5px] tabular-nums text-txt-muted">
+            <UsageRing
+              icon={
+                <CheckIcon
+                  className="size-3.5 text-txt-primary"
+                  strokeWidth={2.4}
+                />
+              }
+              label={`${checklist_completed}/${checklist.length}`}
+              percent={
+                checklist.length > 0
+                  ? (checklist_completed / checklist.length) * 100
+                  : 0
+              }
+            >
               {checklist_completed}/{checklist.length}
-            </span>
+            </UsageRing>
             <button
               aria-label={t("settings.fam_org_2fa_dismiss")}
               className="-me-1.5 flex h-7 w-7 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary"

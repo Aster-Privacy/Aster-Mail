@@ -25,7 +25,7 @@ import {
   ArrowRightOnRectangleIcon,
   PencilIcon,
   ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Input, Island, IslandEmpty, IslandRow, PillButton } from "@aster/ui";
 
 import { SkeletonRows, StorageBar } from "./shared";

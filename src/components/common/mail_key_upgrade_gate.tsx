@@ -28,7 +28,7 @@ import {
 import {
   ExclamationTriangleIcon,
   ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { RecoverDataModal } from "@/components/common/recover_data_modal";

@@ -20,7 +20,7 @@
 //
 import type { SyntheticEvent } from "react";
 
-import { ClipboardDocumentIcon } from "@heroicons/react/24/outline";
+import { ClipboardDocumentIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { copy_with_toast } from "@/utils/copy_with_toast";

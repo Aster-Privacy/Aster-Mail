@@ -93,11 +93,16 @@ export function is_folder_tree_sorted_a_z(folders: DecryptedFolder[]): boolean {
 
 export function sort_folder_tree_a_z(
   folders: DecryptedFolder[],
+  descending = false,
 ): FolderOrderEntry[] {
   const entries: FolderOrderEntry[] = [];
 
   walk_sibling_groups(build_folder_tree(folders), (group) => {
-    const ordered = group.map((node) => node.folder).sort(compare_folders_a_z);
+    const ordered = group
+      .map((node) => node.folder)
+      .sort((a, b) =>
+        descending ? compare_folders_a_z(b, a) : compare_folders_a_z(a, b),
+      );
 
     entries.push(...renumber(ordered));
   });

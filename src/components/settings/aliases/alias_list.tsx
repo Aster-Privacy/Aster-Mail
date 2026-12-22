@@ -26,10 +26,9 @@ import {
   ExclamationTriangleIcon,
   InformationCircleIcon,
   TrashIcon,
-  MagnifyingGlassIcon,
   CheckCircleIcon,
   NoSymbolIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import {
   Button,
   Checkbox,
@@ -83,6 +82,7 @@ import {
   store_alias_sort_mode,
 } from "@/components/settings/aliases/alias_sort";
 import { AliasAtIcon } from "@/components/icons/alias_icons";
+import { SearchField } from "@/components/ui/search_field";
 
 type FilterMode = "all" | "enabled" | "disabled" | "hidden";
 
@@ -265,8 +265,8 @@ function UndecryptableAliasCard({
         <Button
           className={`h-8 w-8 flex-shrink-0 ${
             orphaned
-              ? "text-txt-muted hover:text-[var(--color-danger)] hover:bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)]"
-              : "text-[var(--color-danger)] hover:text-[var(--color-danger)] hover:bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)]"
+              ? "text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)]"
+              : "text-[var(--color-danger)] hover:bg-[var(--aster-hover)]"
           }`}
           disabled={deleting}
           size="icon"
@@ -704,16 +704,13 @@ export function AliasList({
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <div className="relative min-w-0 flex-1 basis-48">
-          <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-txt-muted pointer-events-none" />
-          <Input
-            className="ps-9"
-            placeholder={t("settings.alias_search_placeholder")}
-            size="md"
-            value={search_query}
-            onChange={(e) => set_search_query(e.target.value)}
-          />
-        </div>
+        <SearchField
+          placeholder={t("settings.alias_search_placeholder")}
+          size="sm"
+          value={search_query}
+          wrapper_class_name="flex-1 basis-48"
+          on_value_change={set_search_query}
+        />
         <Select
           value={filter_mode}
           onValueChange={(v) => set_filter_mode(v as FilterMode)}

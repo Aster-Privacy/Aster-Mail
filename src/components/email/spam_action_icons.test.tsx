@@ -89,10 +89,16 @@ describe("spam action icons", () => {
 
   it("draws not spam as an envelope with a check mark", () => {
     const svg = render_svg(NotSpamIcon);
-    const path = svg?.querySelector("path")?.getAttribute("d") ?? "";
+    const paths = Array.from(svg?.querySelectorAll("path") ?? [], (path) =>
+      path.getAttribute("d"),
+    );
 
-    expect(path).toContain("M15 18.75l2.25 2.25 4.5-4.5");
-    expect(path).toContain("l-7.5 4.615");
+    expect(paths).toContain("M14.75 18.5l2.5 2.5 4.75-4.75");
+    expect(paths).toContain(
+      render_svg(solid.EnvelopeIcon)
+        ?.querySelectorAll("path")[1]
+        ?.getAttribute("d"),
+    );
     expect(icon_markup(NotSpamIcon)).not.toBe(
       icon_markup(outline.EnvelopeIcon),
     );
@@ -101,23 +107,17 @@ describe("spam action icons", () => {
     );
   });
 
-  it("draws not spam in the same outline style as the heroicons around it", () => {
+  it("draws not spam in the same solid style as the heroicons around it", () => {
     const svg = render_svg(NotSpamIcon, { className: "w-4 h-4" });
-    const reference = render_svg(outline.EnvelopeIcon);
+    const reference = render_svg(solid.EnvelopeIcon);
 
-    for (const attribute of ["viewBox", "fill", "stroke", "stroke-width"]) {
+    for (const attribute of ["viewBox", "fill", "stroke"]) {
       expect(svg?.getAttribute(attribute)).toBe(
         reference?.getAttribute(attribute),
       );
     }
     expect(svg?.getAttribute("class")).toBe("w-4 h-4");
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
-    expect(svg?.querySelector("path")?.getAttribute("stroke-linecap")).toBe(
-      "round",
-    );
-    expect(svg?.querySelector("path")?.getAttribute("stroke-linejoin")).toBe(
-      "round",
-    );
   });
 
   it("gives report phishing a different icon from report spam and not spam", () => {

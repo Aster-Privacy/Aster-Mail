@@ -42,7 +42,11 @@ function rule_body(selector_start: string): string {
   const open = globals_css.indexOf("{", start);
   const close = globals_css.indexOf("}", open);
 
-  return globals_css.slice(start, close + 1);
+  return globals_css
+    .slice(start, close + 1)
+    .replace(/\s+/g, " ")
+    .replace(/\( /g, "(")
+    .replace(/ \)/g, ")");
 }
 
 function theme_block(class_name: string): string {

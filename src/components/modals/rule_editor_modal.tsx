@@ -785,13 +785,13 @@ export function RuleEditorModal({
         </ModalDescription>
       </ModalHeader>
 
-      <ModalBody className="min-h-0 space-y-5 overflow-y-auto">
+      <ModalBody className="min-h-0 space-y-6 overflow-y-auto">
         <p className="text-xs text-txt-muted">
           {t("mail_rules.editor_server_notice")}
         </p>
         <div>
           <label
-            className="mb-2 block text-[11px] font-semibold uppercase tracking-wide text-txt-muted"
+            className="mb-2 block text-[13px] font-semibold text-txt-primary"
             htmlFor={name_input_id}
           >
             {t("mail_rules.name_label")}
@@ -945,9 +945,9 @@ export function RuleEditorModal({
           >
             {tab === "visual" ? (
               <>
-                <div className="text-[11px] font-semibold uppercase tracking-wide text-txt-muted mb-2">
+                <div className="mb-2 text-[13px] font-semibold text-txt-primary">
                   {t("mail_rules.when_mail_matches")}{" "}
-                  <span className="lowercase font-normal">
+                  <span className="font-normal text-txt-muted">
                     {match_mode === "all"
                       ? t("mail_rules.match_all")
                       : t("mail_rules.match_any")}
@@ -1051,10 +1051,8 @@ export function RuleEditorModal({
           )}
         </div>
 
-        <div className="border-t border-[var(--aster-floating-divider,var(--border-secondary))]" />
-
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-txt-muted mb-2">
+          <div className="mb-2 text-[13px] font-semibold text-txt-primary">
             {t("mail_rules.do_this")}
           </div>
           <ChipLayoutContext.Provider value="row">

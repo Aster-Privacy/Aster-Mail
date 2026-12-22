@@ -21,13 +21,13 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   NoSymbolIcon,
-  PlusIcon,
+  ExclamationTriangleIcon,
+  GlobeAltIcon,
   TrashIcon,
   MagnifyingGlassIcon,
   ArrowPathIcon,
-  ExclamationTriangleIcon,
-  GlobeAltIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import { Button } from "@aster/ui";
 import {
   Checkbox,
@@ -41,7 +41,6 @@ import { safe_sender_name } from "@/lib/sender_trust_store";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_shift_range_select } from "@/lib/use_shift_range_select";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
-import { Input } from "@/components/ui/input";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
 import {
@@ -57,6 +56,7 @@ import {
 } from "@/services/api/blocked_senders";
 import { show_toast } from "@/components/toast/simple_toast";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
+import { SearchField } from "@/components/ui/search_field";
 
 export function BlockedSection() {
   const { t } = use_i18n();
@@ -272,17 +272,12 @@ export function BlockedSection() {
           />
         </div>
         <div className="flex items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-xs">
-            <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-txt-muted" />
-            <Input
-              className="aster_input_tonal"
-              placeholder={t("common.search_blocked_senders")}
-              size="md"
-              style={{ paddingInlineStart: "38px" }}
-              value={search_query}
-              onChange={(e) => set_search_query(e.target.value)}
-            />
-          </div>
+          <SearchField
+            placeholder={t("common.search_blocked_senders")}
+            value={search_query}
+            wrapper_class_name="max-w-xs flex-1"
+            on_value_change={set_search_query}
+          />
           {selected_ids.size > 0 && (
             <Button
               className="gap-2"
@@ -375,7 +370,9 @@ export function BlockedSection() {
                   use_domain_logo
                   className="flex-shrink-0"
                   email={sender.email}
-                  name={safe_sender_name(sender.name, sender.email) || sender.email}
+                  name={
+                    safe_sender_name(sender.name, sender.email) || sender.email
+                  }
                   size="md"
                 />
               )}

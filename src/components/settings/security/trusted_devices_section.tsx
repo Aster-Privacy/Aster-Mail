@@ -18,9 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import { useEffect, useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { ShieldCheckIcon } from "@heroicons/react/24/outline";
+import { ShieldCheckIcon } from "@heroicons/react/24/solid";
 import { Island, IslandRow, IslandSection } from "@aster/ui";
 
 import {
@@ -129,7 +130,7 @@ export function TrustedDevicesSection() {
         title={t("settings.trusted_2fa_title")}
       >
         {is_loading ? (
-          <p className="px-1 text-sm text-txt-muted">{t("common.loading")}</p>
+          <SectionSpinner />
         ) : error ? (
           <LoadFailedNotice on_retry={load} />
         ) : devices.length === 0 ? (

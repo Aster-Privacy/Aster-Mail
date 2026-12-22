@@ -40,7 +40,7 @@ import {
   CpuChipIcon,
   BugAntIcon,
   ComputerDesktopIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { TotpDisableModal } from "./totp_disable_modal";
 import { RegenerateBackupCodesModal } from "./regenerate_backup_codes_modal";
@@ -218,7 +218,10 @@ export function SecuritySection({
     guard_settled: !guard_status.loading,
   });
 
-  if (!is_ready) {
+  if (
+    !is_ready ||
+    (!security.security_score_loaded && !security.totp_status_failed)
+  ) {
     return <SettingsSkeleton />;
   }
 

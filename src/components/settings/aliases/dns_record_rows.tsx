@@ -21,8 +21,8 @@
 import type { ReactNode } from "react";
 import type { DnsRecord } from "@/services/api/domains";
 
-import { useCallback, useEffect, useState } from "react";
-import { CheckIcon, ClipboardDocumentIcon } from "@heroicons/react/24/outline";
+import { useCallback } from "react";
+import { ClipboardDocumentIcon } from "@/components/icons/theme_icons";
 
 import {
   CAVEAT_KEYS,
@@ -36,7 +36,6 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { describe_record_host, type DnsProvider } from "@/data/dns_providers";
 import { DkimShortKeyAction } from "@/components/settings/aliases/dkim_short_key_action";
 
-const COPIED_RESET_MS = 2000;
 const NOWRAP_TOKEN_MAX = 32;
 
 export function split_value(value: string): string[] {
@@ -45,19 +44,10 @@ export function split_value(value: string): string[] {
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const { t } = use_i18n();
-  const [copied, set_copied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => set_copied(false), COPIED_RESET_MS);
-
-    return () => clearTimeout(timer);
-  }, [copied]);
-
   const handle_copy = useCallback(async () => {
     try {
       await copy_text_or_throw(text);
-      set_copied(true);
+      show_toast(t("common.copied"), "success");
     } catch {
       show_toast(t("common.failed_to_copy"), "error");
     }
@@ -71,19 +61,8 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       type="button"
       onClick={handle_copy}
     >
-      {copied ? (
-        <CheckIcon className="h-4 w-4 text-[var(--accent-color)]" />
-      ) : (
-        <ClipboardDocumentIcon className="h-4 w-4" />
-      )}
-      <span aria-live="polite" className="grid">
-        <span className={`[grid-area:1/1] ${copied ? "invisible" : ""}`}>
-          {t("common.copy")}
-        </span>
-        <span className={`[grid-area:1/1] ${copied ? "" : "invisible"}`}>
-          {t("common.copied")}
-        </span>
-      </span>
+      <ClipboardDocumentIcon className="h-4 w-4" />
+      <span>{t("common.copy")}</span>
     </button>
   );
 }

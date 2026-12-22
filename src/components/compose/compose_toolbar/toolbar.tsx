@@ -22,7 +22,7 @@ import type {} from "@/lib/i18n/types";
 import type { ComposeToolbarState } from "@/components/compose/compose_shared";
 
 import { useEffect, useRef, useState } from "react";
-import { TrashIcon } from "@heroicons/react/24/outline";
+import { TrashIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { DraftStatusIndicator } from "./draft_status";
@@ -196,7 +196,7 @@ export function ComposeToolbar({
               title={t("mail.text_formatting")}
               onClick={toggle_format_bar}
             >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M5 17v2h14v-2H5zm4.5-4.2h5l.9 2.2h2.1L12.75 4h-1.5L6.5 15h2.1l.9-2.2zm2.5-6.13L13.87 11h-3.74L12 6.67z" />
               </svg>
             </ToolbarButton>
@@ -212,7 +212,7 @@ export function ComposeToolbar({
               }
               onClick={compose.toggle_plain_text_mode}
             >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M4 5h16v2H4V5zm0 4h16v2H4V9zm0 4h10v2H4v-2zm0 4h10v2H4v-2z" />
               </svg>
             </ToolbarButton>
@@ -241,7 +241,7 @@ export function ComposeToolbar({
               title={`${t("common.delete_draft")} (${discard_shortcut_label})`}
               onClick={compose.handle_show_delete_confirm}
             >
-              <TrashIcon className="w-4 h-4" />
+              <TrashIcon className="w-5 h-5" />
             </ToolbarButton>
           )}
         </div>

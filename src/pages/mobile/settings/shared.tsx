@@ -20,12 +20,8 @@
 //
 import { useCallback, useId, useRef, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import {
-  ChevronRightIcon,
-  ChevronLeftIcon,
-  XMarkIcon,
-  CheckIcon,
-} from "@heroicons/react/24/outline";
+import { ChevronRightIcon, ChevronLeftIcon } from "@heroicons/react/16/solid";
+import { CheckIcon, XMarkIcon } from "@heroicons/react/20/solid";
 
 import { label_toggle_child } from "@/lib/labeled_control";
 import { use_i18n } from "@/lib/i18n";
@@ -62,9 +58,7 @@ export type SettingsSection =
   | "developer";
 
 export const chip_selected_style: React.CSSProperties = {
-  background:
-    "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-  boxShadow: "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
+  background: "var(--accent-color)",
 };
 
 export function SettingsGroup({
@@ -77,13 +71,11 @@ export function SettingsGroup({
   return (
     <div className="px-4 py-1.5">
       {title && (
-        <p className="mb-1 px-1 pt-4 text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        <p className="mb-1 px-1 pt-4 text-[12px] font-semibold text-[var(--text-muted)]">
           {title}
         </p>
       )}
-      <div className="overflow-hidden rounded-2xl bg-[var(--mobile-bg-card)]">
-        {children}
-      </div>
+      <div className="settings_mobile_list overflow-hidden">{children}</div>
     </div>
   );
 }

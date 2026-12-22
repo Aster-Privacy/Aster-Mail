@@ -21,7 +21,7 @@
 import type { ConditionField, LeafCondition } from "@/services/api/mail_rules";
 
 import * as React from "react";
-import { NoSymbolIcon, TrashIcon, TagIcon } from "@heroicons/react/24/outline";
+import { NoSymbolIcon, TrashIcon, TagIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import {
@@ -261,7 +261,7 @@ export function AliasRuleEditorModal({
       <ModalBody className="space-y-6">
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <p className="text-xs font-semibold uppercase tracking-widest text-txt-muted">
+            <p className="text-[12px] font-semibold text-txt-muted">
               {t("settings.alias_rule_when")}
             </p>
           </div>
@@ -307,7 +307,7 @@ export function AliasRuleEditorModal({
         </div>
 
         <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-widest text-txt-muted">
+          <p className="text-[12px] font-semibold text-txt-muted">
             {t("settings.alias_rule_then")}
           </p>
           <div className="flex flex-wrap gap-2">

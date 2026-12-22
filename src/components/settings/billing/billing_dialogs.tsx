@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useEffect, useRef, useState } from "react";
-import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
+import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/solid";
 
 import { Input } from "@/components/ui/input";
 import { ButtonSpinner } from "@/components/ui/spinner";
@@ -198,8 +198,9 @@ export function BillingDialogs({
   const [is_impact_loading, set_is_impact_loading] = useState(false);
   const [cancel_totp_code, set_cancel_totp_code] = useState("");
   const [cancel_totp_required, set_cancel_totp_required] = useState(false);
-  const [pause_status, set_pause_status] =
-    useState<PauseStatusResponse | null>(null);
+  const [pause_status, set_pause_status] = useState<PauseStatusResponse | null>(
+    null,
+  );
   const [save_offer_status, set_save_offer_status] =
     useState<SaveOfferStatus | null>(null);
 
@@ -527,8 +528,7 @@ export function BillingDialogs({
   const cancel_offers = get_cancel_offers(subscription);
   const downgrade_offer = on_switch_plan ? cancel_offers.downgrade : null;
   const yearly_offer = on_switch_yearly ? cancel_offers.yearly : null;
-  const can_pause =
-    !!pause_status?.eligible && pause_status.status === "none";
+  const can_pause = !!pause_status?.eligible && pause_status.status === "none";
   const is_paused = pause_status?.status === "paused";
   const save_offer = get_save_offer_for(cancel_reason, save_offer_status);
   const has_offer = !!(downgrade_offer || yearly_offer);
@@ -554,9 +554,9 @@ export function BillingDialogs({
 
   const cancel_title =
     cancel_step === "reason"
-        ? t("settings.cancel_reason_title")
-        : cancel_step === "save"
-          ? t("settings.save_offer_title")
+      ? t("settings.cancel_reason_title")
+      : cancel_step === "save"
+        ? t("settings.save_offer_title")
         : cancel_step === "offer"
           ? offer_key === "both"
             ? t("settings.cancel_offer_both_title")
@@ -569,9 +569,9 @@ export function BillingDialogs({
 
   const cancel_description =
     cancel_step === "reason"
-        ? t("settings.cancel_reason_description")
-        : cancel_step === "save"
-          ? t("settings.save_offer_description")
+      ? t("settings.cancel_reason_description")
+      : cancel_step === "save"
+        ? t("settings.save_offer_description")
         : cancel_step === "offer"
           ? offer_key === "both"
             ? t("settings.cancel_offer_both_description")
@@ -583,19 +583,15 @@ export function BillingDialogs({
             : is_paused && cancel_step === "password"
               ? t("settings.pause_cancel_note")
               : cancel_effective_date
-                    ? t("settings.cancel_final_description", {
-                        date: cancel_effective_date,
-                        plan:
-                          cancel_impact?.plan_name ??
-                          subscription?.plan.name ??
-                          "",
-                      })
-                    : t("settings.cancel_final_description_nodate", {
-                        plan:
-                          cancel_impact?.plan_name ??
-                          subscription?.plan.name ??
-                          "",
-                      });
+                ? t("settings.cancel_final_description", {
+                    date: cancel_effective_date,
+                    plan:
+                      cancel_impact?.plan_name ?? subscription?.plan.name ?? "",
+                  })
+                : t("settings.cancel_final_description_nodate", {
+                    plan:
+                      cancel_impact?.plan_name ?? subscription?.plan.name ?? "",
+                  });
 
   return (
     <>
@@ -725,6 +721,11 @@ export function BillingDialogs({
                     }}
                   />
                   <button
+                    aria-label={
+                      show_cancel_password
+                        ? t("settings.hide_password_toggle")
+                        : t("settings.show_password_toggle")
+                    }
                     className="absolute end-2 top-1/2 -translate-y-1/2 p-1 text-txt-muted hover:text-txt-secondary"
                     tabIndex={-1}
                     type="button"
@@ -806,7 +807,9 @@ export function BillingDialogs({
                 }
                 is_busy={is_verifying_password || is_action_loading}
                 keep_plan_slot={
-                  <AlertDialogCancel>{t("settings.keep_plan")}</AlertDialogCancel>
+                  <AlertDialogCancel>
+                    {t("settings.keep_plan")}
+                  </AlertDialogCancel>
                 }
                 on_back={() =>
                   set_cancel_step(

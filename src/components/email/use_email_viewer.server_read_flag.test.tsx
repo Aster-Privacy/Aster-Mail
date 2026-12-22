@@ -221,6 +221,19 @@ describe("opening a message trusts the server read flag", () => {
     act(() => root.unmount());
   });
 
+  it("respects a read change made while the message is loading", async () => {
+    server_is_read = false;
+    metadata_is_read = false;
+
+    const { root } = render_hook();
+
+    begin_read_change(["m1"]);
+    await flush();
+
+    expect(update_item_metadata).not.toHaveBeenCalled();
+    act(() => root.unmount());
+  });
+
   it("does not mark again when the server already says read", async () => {
     server_is_read = true;
     metadata_is_read = false;

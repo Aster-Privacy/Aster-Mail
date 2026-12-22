@@ -28,6 +28,24 @@ export const REFRESH_WAIT_LIMIT_MS = 12_000;
 let collecting: RefreshTask[] | null = null;
 let active_refresh: Promise<RefreshOutcome> | null = null;
 
+const listeners = new Set<() => void>();
+
+export function subscribe_refreshing(listener: () => void): () => void {
+  listeners.add(listener);
+
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function is_refreshing_mail(): boolean {
+  return active_refresh !== null;
+}
+
+function notify_refreshing(): void {
+  listeners.forEach((listener) => listener());
+}
+
 export function report_refresh(task: RefreshTask): void {
   collecting?.push(task);
 }
@@ -66,10 +84,12 @@ export function refresh_mail(): Promise<RefreshOutcome> {
     () => {
       clearTimeout(limit_timer);
       active_refresh = null;
+      notify_refreshing();
     },
   );
 
   active_refresh = run;
+  notify_refreshing();
 
   return run;
 }

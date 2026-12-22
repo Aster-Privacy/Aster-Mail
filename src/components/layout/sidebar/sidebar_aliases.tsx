@@ -27,14 +27,14 @@ import {
   SidebarEmptyText,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
+  SidebarSectionToggle,
   SidebarTagRow,
+  Tooltip,
 } from "@aster/ui";
 import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
 
-import {
-  SidebarExpandRow,
-  SidebarSectionHeading,
-} from "@/components/layout/sidebar/sidebar_section_controls";
+import { SidebarExpandRow } from "@/components/layout/sidebar/sidebar_section_controls";
+
 import { use_i18n } from "@/lib/i18n/context";
 import {
   use_loading_deadline,
@@ -138,7 +138,7 @@ export const SidebarAliases = memo(function SidebarAliases({
 
   return (
     <>
-      <SidebarSectionHeading
+      <SidebarSectionToggle
         is_collapsed={is_collapsed}
         label={t("common.aliases")}
         on_toggle={on_toggle_section ?? (() => {})}
@@ -240,7 +240,9 @@ export const SidebarAliases = memo(function SidebarAliases({
                     : undefined
                 }
               >
-                {is_removed && !is_collapsed ? (
+                {is_collapsed ? (
+                  row
+                ) : is_removed ? (
                   <div>
                     <ExplainTip
                       delay={500}
@@ -251,7 +253,15 @@ export const SidebarAliases = memo(function SidebarAliases({
                     </ExplainTip>
                   </div>
                 ) : (
-                  row
+                  <div>
+                    <Tooltip
+                      delay={500}
+                      position="right"
+                      tip={alias.full_address}
+                    >
+                      {row}
+                    </Tooltip>
+                  </div>
                 )}
               </AliasContextMenu>
             );

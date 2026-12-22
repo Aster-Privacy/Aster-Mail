@@ -44,8 +44,7 @@ import {
   CONTENT_READY_FALLBACK_MS,
   MAX_FRAME_RESTORES,
   SETTLE_REMEASURE_DELAYS_MS,
-  SKELETON_DELAY_MEASURED_MS,
-  SKELETON_DELAY_MS,
+  LOADING_NOTICE_DELAY_MS,
   UNMEASURED_PLACEHOLDER_HEIGHT,
   MAX_FRAME_HEIGHT_PX,
   dispatch_iframe_ready,
@@ -119,6 +118,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { EmailImageViewer } from "@/components/email/email_image_viewer_modal";
 import { connection_store } from "@/services/routing/connection_store";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
+import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 import { reveal_on_fonts_ready } from "@/components/email/reveal_on_fonts_ready";
 import { ignore_error } from "@/lib/ignore_error";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
@@ -132,6 +132,7 @@ export interface SandboxedEmailRendererProps {
   variant?: "desktop" | "mobile";
   force_dark_mode?: boolean;
   disable_auto_dark_mode?: boolean;
+  on_effective_dark_mode?: (dark: boolean) => void;
   body_background?: string;
   email_id?: string;
   preserve_formatting?: boolean;
@@ -150,6 +151,7 @@ export function SandboxedEmailRenderer({
   variant: _variant = "desktop",
   force_dark_mode = false,
   disable_auto_dark_mode = false,
+  on_effective_dark_mode,
   body_background,
   email_id,
   preserve_formatting = false,
@@ -400,6 +402,9 @@ export function SandboxedEmailRenderer({
     !declares_light_scheme;
   const auto_dark_active =
     is_dark_theme && !force_dark_mode && (!is_html_email || simple_dark_html);
+  useEffect(() => {
+    on_effective_dark_mode?.(force_dark_mode || auto_dark_active);
+  }, [force_dark_mode, auto_dark_active, on_effective_dark_mode]);
   const html_text_color =
     force_dark_mode || simple_dark_html ? dark_ink : light_ink;
   const html_bg = force_dark_mode
@@ -887,12 +892,6 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
 
   const effective_bg = is_html_email ? html_bg : plain_bg;
   const frame_bg = force_light_scheme ? light_scheme_canvas : effective_bg;
-  const skeleton_canvas = normalize_hex(effective_bg);
-  const skeleton_canvas_ink = skeleton_canvas
-    ? relative_luminance(skeleton_canvas) > 0.4
-      ? "#111827"
-      : "#f5f5f5"
-    : undefined;
 
   useEffect(() => {
     let cancelled = false;
@@ -1015,22 +1014,6 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
 
     return () => clearTimeout(timer);
   }, [content_revealed, srcdoc_html]);
-  const [show_skeleton, set_show_skeleton] = useState(false);
-
-  useEffect(() => {
-    if (!is_settling) {
-      set_show_skeleton(false);
-
-      return;
-    }
-
-    const timer = setTimeout(
-      () => set_show_skeleton(true),
-      height_ready ? SKELETON_DELAY_MEASURED_MS : SKELETON_DELAY_MS,
-    );
-
-    return () => clearTimeout(timer);
-  }, [height_ready, is_settling, srcdoc_html]);
 
   return (
     <>
@@ -1051,53 +1034,7 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
           overflow: "hidden",
         }}
       >
-        {show_skeleton && (
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              pointerEvents: "none",
-              padding: "20px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "12px",
-              ["--aster-skeleton-ink" as string]: skeleton_canvas_ink,
-            }}
-          >
-            <div
-              className="animate-pulse aster_skeleton_bar"
-              style={{
-                height: "14px",
-                width: "85%",
-                borderRadius: "4px",
-              }}
-            />
-            <div
-              className="animate-pulse aster_skeleton_bar"
-              style={{
-                height: "14px",
-                width: "70%",
-                borderRadius: "4px",
-              }}
-            />
-            <div
-              className="animate-pulse aster_skeleton_bar"
-              style={{
-                height: "14px",
-                width: "60%",
-                borderRadius: "4px",
-              }}
-            />
-            <div
-              className="animate-pulse aster_skeleton_bar"
-              style={{
-                height: "14px",
-                width: "40%",
-                borderRadius: "4px",
-              }}
-            />
-          </div>
-        )}
+        {is_settling && <PageLoadingNotice delay={LOADING_NOTICE_DELAY_MS} />}
         <iframe
           key={frame_revision}
           ref={(el) => {

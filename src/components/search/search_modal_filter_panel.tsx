@@ -25,10 +25,7 @@ import type {
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  MagnifyingGlassIcon,
-  PaperClipIcon,
-} from "@heroicons/react/24/outline";
+import { MagnifyingGlassIcon, PaperClipIcon } from "@heroicons/react/24/solid";
 import { Checkbox, Input } from "@aster/ui";
 
 import {

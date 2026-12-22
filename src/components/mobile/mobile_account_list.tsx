@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useCallback, useMemo } from "react";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "@heroicons/react/20/solid";
 
 import { show_toast } from "@/components/toast/simple_toast";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";

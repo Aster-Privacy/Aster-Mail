@@ -27,11 +27,11 @@ import {
   MagnifyingGlassIcon,
   DocumentTextIcon,
   UserIcon,
-  CheckCircleIcon,
   DevicePhoneMobileIcon,
   ServerIcon,
   KeyIcon,
-} from "@heroicons/react/24/outline";
+  CheckCircleIcon,
+} from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { app_locale } from "@/utils/date_format";

@@ -167,7 +167,7 @@ export interface ThreadMessageBlockProps {
   on_external_content_detected?: (report: ExternalContentReport) => void;
   force_dark_mode?: boolean;
   disable_auto_dark_mode?: boolean;
-  on_toggle_dark_mode?: () => void;
+  on_toggle_dark_mode?: (value?: boolean) => void;
   show_inline_reply?: boolean;
   inline_reply_thread_token?: string;
   inline_reply_references?: string;

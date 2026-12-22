@@ -35,15 +35,15 @@ import {
   DevicePhoneMobileIcon,
   DocumentArrowDownIcon,
   EnvelopeIcon,
-  ExclamationTriangleIcon,
   FunnelIcon,
   KeyIcon,
   LifebuoyIcon,
   LockOpenIcon,
   PhoneIcon,
   QuestionMarkCircleIcon,
+  ExclamationTriangleIcon,
   ShieldExclamationIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { IslandRow, IslandSection } from "@aster/ui";
 
 import { guard_error_text } from "@/components/guard/guard_error_text";
@@ -290,79 +290,79 @@ export function GuardHeldChanges({
       title={t("guard.held_title")}
     >
       {shown.map((change) => {
-          const urgent = URGENT_KINDS.has(change.kind);
-          const Icon = HELD_KIND_ICONS[change.kind] ?? QuestionMarkCircleIcon;
-          const kind_label = t(
-            HELD_KIND_KEYS[change.kind] ?? HELD_KIND_KEYS.unknown,
-          );
+        const urgent = URGENT_KINDS.has(change.kind);
+        const Icon = HELD_KIND_ICONS[change.kind] ?? QuestionMarkCircleIcon;
+        const kind_label = t(
+          HELD_KIND_KEYS[change.kind] ?? HELD_KIND_KEYS.unknown,
+        );
 
-          return (
-            <IslandRow
-              key={change.id}
-              aria-label={kind_label}
-              data-testid={`guard_held_${change.id}`}
-              description={
-                <>
-                  {t("guard.held_applies_at", {
-                    time: format_guard_time(change.apply_after),
-                    left: format_time_left(change.apply_after, now),
-                  })}
-                  {urgent && (
-                    <span
-                      className="mt-1 flex items-start gap-1.5 text-red-500"
-                      data-testid="guard_held_urgent"
-                    >
-                      <ExclamationTriangleIcon
-                        aria-hidden
-                        className="mt-px h-4 w-4 shrink-0"
-                      />
-                      <span>{t("guard.held_urgent_body")}</span>
-                    </span>
-                  )}
-                </>
-              }
-              icon={<Icon />}
-              label={kind_label}
-              layout="stacked"
-              trailing={
-                <span className="flex flex-wrap items-center gap-2">
-                  <Button
-                    data-testid={`guard_held_not_me_${change.id}`}
-                    className="gap-1.5"
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => open_guard_panic()}
+        return (
+          <IslandRow
+            key={change.id}
+            aria-label={kind_label}
+            data-testid={`guard_held_${change.id}`}
+            description={
+              <>
+                {t("guard.held_applies_at", {
+                  time: format_guard_time(change.apply_after),
+                  left: format_time_left(change.apply_after, now),
+                })}
+                {urgent && (
+                  <span
+                    className="mt-1 flex items-start gap-1.5 text-red-500"
+                    data-testid="guard_held_urgent"
                   >
-                    <ShieldExclamationIcon aria-hidden className="h-4 w-4" />
-                    {t("guard.not_me")}
+                    <ExclamationTriangleIcon
+                      aria-hidden
+                      className="mt-px h-4 w-4 shrink-0"
+                    />
+                    <span>{t("guard.held_urgent_body")}</span>
+                  </span>
+                )}
+              </>
+            }
+            icon={<Icon />}
+            label={kind_label}
+            layout="stacked"
+            trailing={
+              <span className="flex flex-wrap items-center gap-2">
+                <Button
+                  data-testid={`guard_held_not_me_${change.id}`}
+                  className="gap-1.5"
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => open_guard_panic()}
+                >
+                  <ShieldExclamationIcon aria-hidden className="h-4 w-4" />
+                  {t("guard.not_me")}
+                </Button>
+                {device && can_cancel_hold(change) && (
+                  <Button
+                    data-testid={`guard_held_cancel_${change.id}`}
+                    disabled={busy_id !== null}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void cancel(change)}
+                  >
+                    {t("common.cancel")}
                   </Button>
-                  {device && can_cancel_hold(change) && (
-                    <Button
-                      data-testid={`guard_held_cancel_${change.id}`}
-                      disabled={busy_id !== null}
-                      size="sm"
-                      variant="outline"
-                      onClick={() => void cancel(change)}
-                    >
-                      {t("common.cancel")}
-                    </Button>
-                  )}
-                  {device && can_skip_hold(change, context) && (
-                    <Button
-                      data-testid={`guard_held_skip_${change.id}`}
-                      disabled={busy_id !== null}
-                      size="sm"
-                      variant="depth"
-                      onClick={() => void skip(change)}
-                    >
-                      {t("guard.held_skip")}
-                    </Button>
-                  )}
-                </span>
-              }
-            />
-          );
-        })}
+                )}
+                {device && can_skip_hold(change, context) && (
+                  <Button
+                    data-testid={`guard_held_skip_${change.id}`}
+                    disabled={busy_id !== null}
+                    size="sm"
+                    variant="depth"
+                    onClick={() => void skip(change)}
+                  >
+                    {t("guard.held_skip")}
+                  </Button>
+                )}
+              </span>
+            }
+          />
+        );
+      })}
       {step_up.step_up_modal}
     </IslandSection>
   );

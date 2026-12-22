@@ -26,7 +26,9 @@ import type {
 } from "@/services/api/auto_forward";
 
 import { useState } from "react";
-import { PlusIcon, TrashIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { TrashIcon } from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button, Checkbox } from "@aster/ui";
 
 import {

@@ -22,7 +22,7 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import type { CSSProperties } from "react";
 
 import { useEffect, useRef, useState } from "react";
-import { ClockIcon } from "@heroicons/react/16/solid";
+import { ClockIcon } from "@heroicons/react/24/solid";
 import { Tooltip } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";

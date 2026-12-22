@@ -124,7 +124,6 @@ async function run_prefetch(
       0,
       ctx.conversation_grouping,
       ctx.sort_order,
-      undefined,
       {
         sort_field: ctx.sort_field,
         categories_enabled: ctx.categories_enabled,

@@ -24,10 +24,10 @@ import type { StepUpProof } from "@/services/api/guard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  PlusIcon,
   ComputerDesktopIcon,
   PuzzlePieceIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { use_auth } from "@/contexts/auth_context";
@@ -389,7 +389,7 @@ function AccountChooser({
         <div className="flex flex-col gap-2">
           {other_accounts.length > 0 && (
             <p
-              className="px-3.5 pt-1.5 text-[11px] font-medium uppercase tracking-[0.06em]"
+              className="px-3.5 pt-1.5 text-[12px] font-medium"
               style={{ color: "var(--text-muted)" }}
             >
               {t("auth.link_device_other_accounts")}
@@ -646,7 +646,10 @@ function LinkDeviceFlow({
         return;
       }
 
-      if (!Array.isArray(response.data.envelope_versions) || !response.data.envelope_versions.includes(2)) {
+      if (
+        !Array.isArray(response.data.envelope_versions) ||
+        !response.data.envelope_versions.includes(2)
+      ) {
         set_error(t("auth.link_device_update_required"));
         return;
       }

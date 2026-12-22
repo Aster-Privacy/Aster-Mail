@@ -20,16 +20,24 @@
 //
 import type { ReactNode } from "react";
 
+import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
+import { Button } from "@aster/ui";
 
+import { AsterPlanTitle } from "@/components/common/aster_plan_title";
 import { PlanComparisonTable } from "@/components/settings/billing/plan_comparison_table";
+import { PlanFullFeatureList } from "@/components/settings/billing/plan_full_feature_list";
 import {
   Modal,
   ModalBody,
+  ModalFooter,
   ModalHeader,
   ModalTitle,
 } from "@/components/ui/modal";
 import { use_i18n } from "@/lib/i18n/context";
+import { open_external } from "@/utils/open_link";
+
+const PRICING_COMPARISON_URL = "https://astermail.org/pricing#comparison";
 
 interface plan_features_modal_props {
   is_open: boolean;
@@ -57,20 +65,39 @@ export function PlanFeaturesModal({
     return t("settings.checkout_full_features_title", { plan: plan_name });
   };
   const title = resolve_title();
+  const listed_plan = (["free", "star", "nova", "supernova"] as const).find(
+    (code) => code === highlight_plan_code,
+  );
 
   return (
     <Modal
       show_close_button
       is_open={is_open}
       on_close={on_close}
-      size={use_list ? "lg" : "2xl"}
+      size={use_list && !listed_plan ? "lg" : "2xl"}
       z_index={z_index}
     >
-      <ModalHeader className="pb-3">
-        <ModalTitle className="text-lg">{title}</ModalTitle>
+      <ModalHeader className={use_list && plan_name ? "pt-6 pb-5" : "pb-3"}>
+        <ModalTitle
+          className={use_list && plan_name ? "text-[26px]" : "text-lg"}
+        >
+          {use_list && plan_name ? (
+            <AsterPlanTitle className="ps-1.5" name={title} />
+          ) : (
+            title
+          )}
+        </ModalTitle>
       </ModalHeader>
-      <ModalBody>
-        {use_list ? (
+      <ModalBody
+        className={
+          use_list && listed_plan
+            ? "pb-10 [mask-image:linear-gradient(to_bottom,#000_calc(100%-48px),transparent)]"
+            : undefined
+        }
+      >
+        {use_list && listed_plan ? (
+          <PlanFullFeatureList plan={listed_plan} />
+        ) : use_list ? (
           <ul className="space-y-2.5">
             {feature_lines.map((feature, index) => (
               <li
@@ -93,6 +120,20 @@ export function PlanFeaturesModal({
           />
         )}
       </ModalBody>
+      {use_list && (
+        <ModalFooter className="justify-center !border-t-0 !pt-0">
+          <Button
+            className="gap-2"
+            size="md"
+            type="button"
+            variant="outline"
+            onClick={() => open_external(PRICING_COMPARISON_URL)}
+          >
+            {t("settings.plan_features_see_other_plans")}
+            <ArrowTopRightOnSquareIcon aria-hidden="true" className="h-4 w-4" />
+          </Button>
+        </ModalFooter>
+      )}
     </Modal>
   );
 }

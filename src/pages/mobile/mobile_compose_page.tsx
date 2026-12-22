@@ -23,17 +23,17 @@ import type { MobileComposePageProps } from "./mobile_compose_helpers";
 
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
-  XMarkIcon,
+  PaperAirplaneIcon,
+  LockClosedIcon,
   PaperClipIcon,
   PhotoIcon,
   TrashIcon,
-  PaperAirplaneIcon,
   ClockIcon,
   FireIcon,
-  ChevronDownIcon,
-  LockClosedIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import {
@@ -569,7 +569,10 @@ function MobileComposePage({
           </div>
         )}
 
-        <div ref={editor_container_ref} className="relative flex-1 px-4 py-3 isolate [contain:paint]">
+        <div
+          ref={editor_container_ref}
+          className="relative flex-1 px-4 py-3 isolate [contain:paint]"
+        >
           <div
             ref={compose.message_textarea_ref}
             contentEditable
@@ -651,6 +654,7 @@ function MobileComposePage({
           <PaperClipIcon className="h-5 w-5" />
         </button>
         <button
+          aria-label={t("mail.insert_image")}
           className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)]"
           type="button"
           onClick={() => {

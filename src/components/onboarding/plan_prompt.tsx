@@ -20,7 +20,7 @@
 //
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -144,7 +144,12 @@ export function PlanPrompt({
       window.removeEventListener(FIRST_RUN_TOUR_DONE_EVENT, handle_tour_done);
       if (timer) window.clearTimeout(timer);
     };
-  }, [checklist_complete, checklist_visible, is_free_plan, hide_email_reminder]);
+  }, [
+    checklist_complete,
+    checklist_visible,
+    is_free_plan,
+    hide_email_reminder,
+  ]);
 
   const close = () => {
     clear_first_run_plan();

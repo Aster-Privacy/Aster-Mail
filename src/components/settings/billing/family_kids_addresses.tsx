@@ -22,13 +22,13 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   UserIcon,
-  PlusIcon,
+  ExclamationTriangleIcon,
   LinkIcon,
   TrashIcon,
   ArrowPathIcon,
   ArrowRightIcon,
-  ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import {
   Island,
   IslandDivider,

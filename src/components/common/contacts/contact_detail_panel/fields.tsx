@@ -18,16 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { OptionSelect } from "@/components/ui/option_select";
 import type { AddressEntry, AddressEntryType } from "@/types/contacts";
 import type { TranslationKey } from "@/lib/i18n";
 
 import { useEffect, useState } from "react";
-import {
-  PlusIcon,
-  XMarkIcon,
-  ChevronDownIcon,
-  KeyIcon,
-} from "@heroicons/react/24/outline";
+import { KeyIcon } from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import {
@@ -35,7 +33,6 @@ import {
   CUSTOM_TYPE,
   entry_select_value,
   FIELD_CLASS,
-  SELECT_CLASS,
   type_label_key,
 } from "./helpers";
 
@@ -455,16 +452,17 @@ export function TypedList<T extends string>({
           </div>
         );
       })}
-      {!disabled && (max_entries === undefined || entries.length < max_entries) && (
-        <button
-          className="aster_pill aster_pill_tonal aster_pill_sm"
-          type="button"
-          onClick={on_add}
-        >
-          <PlusIcon className="w-3.5 h-3.5" />
-          {entries.length === 0 ? t("common.add") : t("common.add_more")}
-        </button>
-      )}
+      {!disabled &&
+        (max_entries === undefined || entries.length < max_entries) && (
+          <button
+            className="aster_pill aster_pill_tonal aster_pill_sm"
+            type="button"
+            onClick={on_add}
+          >
+            <PlusIcon className="w-3.5 h-3.5" />
+            {entries.length === 0 ? t("common.add") : t("common.add_more")}
+          </button>
+        )}
     </div>
   );
 }
@@ -492,16 +490,20 @@ export function AddressList({
         <div key={idx} className="relative space-y-2">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <select
-                className={`${SELECT_CLASS} pe-7 w-full`}
+              <OptionSelect
+                aria-label={t("common.entry_type")}
                 disabled={disabled}
+                options={[
+                  ...ADDRESS_TYPE_OPTIONS.map((opt) => ({
+                    value: opt as string,
+                    label: t(type_label_key(opt)),
+                  })),
+                  { value: CUSTOM_TYPE, label: t("common.type_custom") },
+                ]}
                 value={entry_select_value(entry, ADDRESS_TYPE_OPTIONS)}
-                onChange={(e) => {
-                  const value = e.target.value;
-
+                on_value_change={(value) => {
                   if (value === CUSTOM_TYPE) {
                     on_change(idx, { type: "other", label: entry.label ?? "" });
-
                     return;
                   }
                   on_change(idx, {
@@ -509,17 +511,10 @@ export function AddressList({
                     label: undefined,
                   });
                 }}
-              >
-                {ADDRESS_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {t(type_label_key(opt))}
-                  </option>
-                ))}
-                <option value={CUSTOM_TYPE}>{t("common.type_custom")}</option>
-              </select>
-              <ChevronDownIcon className="w-3.5 h-3.5 absolute end-2 top-1/2 -translate-y-1/2 pointer-events-none text-txt-muted" />
+              />
             </div>
-            {entry_select_value(entry, ADDRESS_TYPE_OPTIONS) === CUSTOM_TYPE && (
+            {entry_select_value(entry, ADDRESS_TYPE_OPTIONS) ===
+              CUSTOM_TYPE && (
               <CustomLabelInput
                 disabled={disabled}
                 t={t}

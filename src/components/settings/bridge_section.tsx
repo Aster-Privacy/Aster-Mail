@@ -18,21 +18,21 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { ChevronRightIcon } from "@heroicons/react/24/outline";
 import type { TranslationKey } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 import {
   ArrowDownTrayIcon,
   ArrowTopRightOnSquareIcon,
-  ChevronDownIcon,
   ClipboardDocumentIcon,
-  CommandLineIcon,
-  ComputerDesktopIcon,
-  EnvelopeIcon,
   LockClosedIcon,
   QuestionMarkCircleIcon,
   LinkSlashIcon,
-} from "@heroicons/react/24/outline";
+  ComputerDesktopIcon,
+  CommandLineIcon,
+} from "@heroicons/react/24/solid";
 import {
   Button,
   Island,
@@ -65,7 +65,6 @@ import { PageLoadingNotice } from "@/components/common/page_loading_notice";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { show_toast } from "@/components/toast/simple_toast";
 import { guard_error_text_or_null } from "@/components/guard/guard_error_text";
-import { PlanBadge } from "@/components/common/plan_badge";
 import { SmtpTokensSection } from "@/components/settings/smtp_tokens_section";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
@@ -413,7 +412,7 @@ function DownloadFormatMenu({
           <div key={group.id}>
             {group_index > 0 && <DropdownMenuSeparator />}
             {group.label_key && (
-              <DropdownMenuLabel className="text-[11px] font-medium uppercase tracking-wide text-txt-muted">
+              <DropdownMenuLabel className="text-[12px] font-medium text-txt-muted">
                 {t(group.label_key)}
               </DropdownMenuLabel>
             )}
@@ -513,39 +512,62 @@ interface BridgeUpgradeCardProps {
   on_upgrade: () => void;
 }
 
-const UPGRADE_BENEFITS: {
-  key: TranslationKey;
-  icon: typeof EnvelopeIcon;
-}[] = [
-  { key: "settings.bridge_upgrade_benefit_clients", icon: EnvelopeIcon },
-  { key: "settings.bridge_upgrade_benefit_local", icon: LockClosedIcon },
-  {
-    key: "settings.bridge_upgrade_benefit_platforms",
-    icon: ComputerDesktopIcon,
-  },
-  { key: "settings.bridge_upgrade_benefit_cli", icon: CommandLineIcon },
-];
-
-function BridgeUpgradeCard({ on_upgrade }: BridgeUpgradeCardProps) {
+export function BridgeUpgradeCard({ on_upgrade }: BridgeUpgradeCardProps) {
   const { t } = use_i18n();
+  const [title_start, title_end = ""] = t(
+    "settings.bridge_upgrade_headline",
+  ).split("{{ plan }}");
 
   return (
-    <Island padding="lg">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            <h3 className="text-[17px] font-semibold leading-6 text-txt-primary">
-              {t("settings.desktop_bridge_upgrade_title")}
-            </h3>
-            <PlanBadge plan_code="star" />
-          </div>
-          <p className="mt-1.5 max-w-[56ch] text-sm leading-5 text-txt-secondary">
+    <div className="space-y-2">
+      <Island padding="lg">
+        <ul className="grid grid-cols-4 gap-x-2 gap-y-5 py-2 lg:grid-cols-8">
+          {[
+            { name: "Apple Mail", file: "apple_mail_logo.png" },
+            { name: "Thunderbird", file: "thunderbird_logo.svg" },
+            { name: "Outlook", file: "outlook_logo.svg" },
+            { name: "Evolution", file: "evolution_logo.png" },
+            { name: "Betterbird", file: "betterbird_logo.png" },
+            { name: "Mailspring", file: "mailspring_logo.png" },
+            { name: "Geary", file: "geary_logo.png" },
+            { name: "Claws Mail", file: "claws_mail_logo.png" },
+          ].map((client) => (
+            <li key={client.name} className="flex flex-col items-center gap-2">
+              <img
+                alt=""
+                className="size-11 object-contain"
+                src={`/providers/${client.file}`}
+              />
+              <span className="text-center text-xs text-txt-muted">
+                {client.name}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mx-auto mt-4 max-w-xl text-balance text-center text-sm leading-relaxed text-txt-secondary">
+          {t("settings.bridge_upgrade_benefit_clients")}
+        </p>
+        <div className="mx-auto mt-7 flex max-w-xl flex-col items-center pb-1 text-center">
+          <h3 className="text-balance text-2xl font-semibold leading-9 tracking-[-0.02em] text-txt-primary">
+            {title_start}
+            <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
+              <img
+                alt="Aster"
+                className="h-[0.76em] w-auto select-none object-contain"
+                draggable={false}
+                height={199}
+                src="/text_logo.png"
+                width={800}
+              />
+              <span className="font-extrabold tracking-[-0.01em]">Star</span>
+            </span>
+            {title_end}
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-txt-secondary">
             {t("settings.bridge_upgrade_summary")}
           </p>
-        </div>
-        <div className="flex-shrink-0">
           <Button
-            className="w-full sm:w-auto"
+            className="mt-5 w-full sm:w-auto sm:min-w-56"
             size="md"
             variant="depth"
             onClick={on_upgrade}
@@ -553,22 +575,45 @@ function BridgeUpgradeCard({ on_upgrade }: BridgeUpgradeCardProps) {
             {t("settings.desktop_bridge_upgrade_cta")}
           </Button>
         </div>
-      </div>
-      <ul className="mt-5 grid gap-x-6 gap-y-3 md:grid-cols-2">
-        {UPGRADE_BENEFITS.map(({ key, icon: Icon }) => (
-          <li key={key} className="flex items-start gap-2.5">
-            <Icon
-              aria-hidden="true"
-              className="h-5 w-5 flex-shrink-0 text-txt-secondary"
-              strokeWidth={1.5}
-            />
-            <span className="text-[13px] leading-5 text-txt-primary">
-              {t(key)}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </Island>
+      </Island>
+      <Island padding="lg">
+        <ul className="grid gap-6 sm:grid-cols-3 sm:gap-0">
+          {[
+            {
+              icon: LockClosedIcon,
+              text: t("settings.bridge_upgrade_benefit_local"),
+            },
+            {
+              icon: ComputerDesktopIcon,
+              text: t("settings.bridge_upgrade_benefit_platforms"),
+            },
+            {
+              icon: CommandLineIcon,
+              text: t("settings.bridge_upgrade_benefit_cli"),
+            },
+          ].map(({ icon: Icon, text }, index) => (
+            <li
+              key={text}
+              className="relative flex flex-col items-center gap-3 px-4 text-center"
+            >
+              {index > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-[calc(50%+1.75rem)] top-0 hidden h-6 w-[calc(100%-3.5rem)] items-center text-txt-muted sm:flex"
+                >
+                  <span className="h-px flex-1 bg-current" />
+                  <ChevronRightIcon className="-ml-[11px] size-4 shrink-0" />
+                </span>
+              )}
+              <Icon className="size-6 text-txt-primary" />
+              <span className="text-balance text-sm font-medium leading-relaxed text-txt-primary">
+                {text}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Island>
+    </div>
   );
 }
 
@@ -724,13 +769,14 @@ const help_icon = (
 );
 
 const discord_icon = (
-  <svg className="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24">
+  <svg className="w-[18px] h-[18px]" fill="#5865F2" viewBox="0 0 24 24">
     <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
   </svg>
 );
 
 const reddit_icon = (
-  <svg className="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24">
+  <svg className="w-[18px] h-[18px]" fill="#FF4500" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" fill="#fff" r="11" />
     <path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z" />
   </svg>
 );
@@ -746,30 +792,35 @@ const SUPPORT_LINKS: {
   desc_key: TranslationKey;
   href: string;
   icon: React.ReactNode;
+  color_class: string;
 }[] = [
   {
     label_key: "settings.bridge_support_help",
     desc_key: "settings.bridge_support_help_desc",
     href: "https://astermail.org/help",
     icon: help_icon,
+    color_class: "text-txt-secondary",
   },
   {
     label_key: "settings.bridge_support_discord",
     desc_key: "settings.bridge_support_discord_desc",
     href: "https://discord.gg/EvZGep3Uqh",
     icon: discord_icon,
+    color_class: "",
   },
   {
     label_key: "settings.bridge_support_reddit",
     desc_key: "settings.bridge_support_reddit_desc",
     href: "https://www.reddit.com/r/AsterPrivacy/",
     icon: reddit_icon,
+    color_class: "",
   },
   {
     label_key: "settings.bridge_support_github",
     desc_key: "settings.bridge_support_github_desc",
     href: "https://github.com/Aster-Privacy",
     icon: github_icon,
+    color_class: "text-txt-primary",
   },
 ];
 
@@ -778,7 +829,7 @@ function BridgeSupportLinks() {
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {SUPPORT_LINKS.map(({ label_key, desc_key, href, icon }) => (
+      {SUPPORT_LINKS.map(({ label_key, desc_key, href, icon, color_class }) => (
         <a
           key={href}
           className="aster_island aster_island_interactive aster_island_pad_md group flex items-start gap-3"
@@ -786,7 +837,9 @@ function BridgeSupportLinks() {
           rel="noopener noreferrer"
           target="_blank"
         >
-          <span className="mt-0.5 flex-shrink-0 text-txt-secondary transition-colors group-hover:text-brand">
+          <span
+            className={`mt-0.5 flex-shrink-0 transition-colors ${color_class}`}
+          >
             {icon}
           </span>
           <span className="min-w-0 flex-1">

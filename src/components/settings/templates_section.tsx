@@ -19,13 +19,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useEffect, useCallback } from "react";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
-  PlusIcon,
   TrashIcon,
   PencilIcon,
-  XMarkIcon,
   DocumentDuplicateIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import {
   Button,
   Island,
@@ -358,7 +358,7 @@ export function TemplatesSection() {
                       <PencilIcon className="w-4 h-4" />
                     </IslandIconButton>
                     <IslandIconButton
-                      className="text-red-500 hover:text-red-500"
+                      className="text-txt-secondary hover:text-txt-primary"
                       disabled={deleting_id === template.id}
                       label={t("common.delete")}
                       size="sm"

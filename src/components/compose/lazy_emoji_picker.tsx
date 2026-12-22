@@ -51,7 +51,7 @@ function EmojiPickerFallback(): ReactElement {
     <div
       aria-busy="true"
       aria-label={t("common.loading")}
-      className="flex h-[calc(98px+min(300px,42vh))] w-[360px] sm:h-[390px] max-w-[calc(100vw-16px)] items-center justify-center text-txt-muted"
+      className="flex h-[calc(98px+min(340px,48vh))] w-[416px] sm:h-[430px] max-w-[calc(100vw-16px)] items-center justify-center text-txt-muted"
       role="status"
     >
       <Spinner size="md" />
@@ -62,7 +62,7 @@ function EmojiPickerFallback(): ReactElement {
 export function LazyEmojiPicker(props: EmojiPickerProps): ReactElement {
   return (
     <ErrorBoundary fallback={null} on_error={() => props.on_dismiss?.()}>
-      <div className="aster_floating flex w-[360px] max-w-[calc(100vw-16px)] flex-col overflow-hidden">
+      <div className="aster_floating flex w-[416px] max-w-[calc(100vw-16px)] flex-col overflow-hidden">
         <Suspense fallback={<EmojiPickerFallback />}>
           <EmojiPicker {...props} floating={false} />
         </Suspense>

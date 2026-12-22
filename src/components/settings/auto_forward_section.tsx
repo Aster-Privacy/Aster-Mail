@@ -18,14 +18,15 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { ArrowUturnRightIcon } from "@heroicons/react/24/solid";
 import { useState, useEffect, useCallback, type ReactNode } from "react";
 import {
   ArrowTopRightOnSquareIcon,
-  PlusIcon,
   TrashIcon,
   MagnifyingGlassIcon,
   PencilIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import {
   Button,
   Checkbox,
@@ -44,7 +45,6 @@ import {
 
 import { use_i18n } from "@/lib/i18n/context";
 import { use_shift_range_select } from "@/lib/use_shift_range_select";
-import { Input } from "@/components/ui/input";
 import {
   Modal,
   ModalHeader,
@@ -76,6 +76,7 @@ import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { format_decimal } from "@/lib/utils";
+import { SearchField } from "@/components/ui/search_field";
 
 export function AutoForwardSection() {
   const { t } = use_i18n();
@@ -473,6 +474,7 @@ export function AutoForwardSection() {
     <UpgradeGate
       description={t("settings.auto_forward_locked")}
       feature_name={t("settings.auto_forward_title")}
+      icon={ArrowUturnRightIcon}
       is_locked={is_feature_locked("has_auto_forwarding")}
       min_plan="Star"
     >
@@ -494,17 +496,12 @@ export function AutoForwardSection() {
           }
         >
           <div className="flex items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-xs">
-              <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-txt-muted" />
-              <Input
-                className="aster_input_tonal"
-                placeholder={t("common.search_forwarding_rules")}
-                size="md"
-                style={{ paddingInlineStart: "38px" }}
-                value={search_query}
-                onChange={(e) => set_search_query(e.target.value)}
-              />
-            </div>
+            <SearchField
+              placeholder={t("common.search_forwarding_rules")}
+              value={search_query}
+              wrapper_class_name="max-w-xs flex-1"
+              on_value_change={set_search_query}
+            />
             {selected_ids.size > 0 && (
               <Button
                 className="gap-2"

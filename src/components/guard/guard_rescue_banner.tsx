@@ -23,7 +23,7 @@ import type { GuardDevice } from "@/services/guard/guard_device";
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ExclamationTriangleIcon } from "@heroicons/react/20/solid";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/solid";
 
 import {
   guard_error_text,

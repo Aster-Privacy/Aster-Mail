@@ -21,7 +21,7 @@
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon } from "@heroicons/react/24/solid";
 import { useMemo } from "react";
 
 import { displayed_header } from "@/components/email/shared/displayed_header";
@@ -29,12 +29,15 @@ import { EncryptionInfoDropdown } from "@/components/common/encryption_info_drop
 import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
 import { TrackingProtectionShield } from "@/components/email/tracking_protection_shield";
 import { CONTENT_READY_FALLBACK_MS } from "@/components/email/sandboxed_email_renderer";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_skeleton";
 import { use_i18n } from "@/lib/i18n/context";
 import { OfflineCopyNotice } from "@/components/email/failed_open_pending_replies";
 import { type DraftWithContent } from "@/services/api/multi_drafts";
-import { is_system_email, is_spam_reportable } from "@/lib/utils";
+import {
+  has_system_origin,
+  is_system_email,
+  is_spam_reportable,
+} from "@/lib/utils";
 import {
   EmailTag,
   hex_to_variant,
@@ -534,11 +537,7 @@ export function FullEmailViewer({
             />
           </>
         ) : (
-          <div className="flex items-center gap-1 flex-shrink-0">
-            <Skeleton className="w-8 h-8 rounded-full" />
-            <Skeleton className="w-8 h-8 rounded-full" />
-            <Skeleton className="w-8 h-8 rounded-full" />
-          </div>
+          <div className="flex items-center gap-1 flex-shrink-0"></div>
         )}
       </div>
       {viewer.is_offline_copy && <OfflineCopyNotice />}
@@ -566,6 +565,7 @@ export function FullEmailViewer({
                       has_recipient_key={viewer.has_recipient_key}
                       is_external={viewer.is_external}
                       is_received={viewer.mail_item?.item_type === "received"}
+                      system_origin={has_system_origin(header_email)}
                       sender_verification={header_email.sender_verification}
                       size={22}
                     />

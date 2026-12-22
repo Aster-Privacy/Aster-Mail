@@ -18,31 +18,31 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { Island, UpgradeBtn, type IslandTone } from "@aster/ui";
+import { useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { AtSymbolIcon } from "@heroicons/react/24/outline";
+import { UpgradeBtn } from "@aster/ui";
 
-import { Progress } from "@/components/ui/progress";
+import { HeadingRingButton } from "@/components/settings/heading_ring_button";
 import { use_i18n } from "@/lib/i18n/context";
 import { compute_alias_usage, type AliasUsageLevel } from "@/lib/alias_usage";
 import { show_alias_cap_upsell } from "@/stores/alias_cap_upsell_store";
+
+export const ALIAS_USAGE_HEADING_ID = "settings-alias-usage";
 
 interface AliasUsageMeterProps {
   used: number;
   limit: number;
   on_upgrade?: () => void;
   show_upgrade_action?: boolean;
+  in_heading?: boolean;
   className?: string;
 }
 
-const BAR_CLASS: Record<AliasUsageLevel, string> = {
-  normal: "",
-  approaching: "[&>div]:bg-amber-500",
-  at_limit: "[&>div]:bg-red-500",
-};
-
-const ISLAND_TONE: Record<AliasUsageLevel, IslandTone> = {
-  normal: "default",
-  approaching: "warning",
-  at_limit: "danger",
+const RING_COLOR: Record<AliasUsageLevel, string> = {
+  normal: "var(--accent-color)",
+  approaching: "#f59e0b",
+  at_limit: "var(--destructive)",
 };
 
 export function AliasUsageMeter({
@@ -50,10 +50,18 @@ export function AliasUsageMeter({
   limit,
   on_upgrade,
   show_upgrade_action = true,
+  in_heading = false,
   className,
 }: AliasUsageMeterProps) {
   const { t } = use_i18n();
   const usage = compute_alias_usage(used, limit);
+  const [heading, set_heading] = useState<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (in_heading) {
+      set_heading(document.getElementById(ALIAS_USAGE_HEADING_ID));
+    }
+  }, [in_heading]);
 
   if (usage.is_unlimited) return null;
 
@@ -61,52 +69,41 @@ export function AliasUsageMeter({
     on_upgrade ??
     (() => show_alias_cap_upsell({ used: usage.used, limit: usage.limit }));
 
-  return (
-    <Island className={className} padding="md" tone={ISLAND_TONE[usage.level]}>
-      <div className="mb-1.5 flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-txt-primary">
-          {t("settings.usage_aliases")}
-        </span>
-        <span
-          className="text-xs font-medium tabular-nums"
-          style={{
-            color:
-              usage.level === "at_limit"
-                ? "var(--destructive)"
-                : "var(--text-secondary)",
-          }}
-        >
-          {t("settings.used_count", {
-            current: usage.used,
-            max: usage.limit,
-          })}
-        </span>
-      </div>
-
-      <Progress
-        className={`h-1.5 ${BAR_CLASS[usage.level]}`}
-        value={usage.percent}
-      />
-
-      {usage.level !== "normal" && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[13px] leading-5 text-txt-secondary">
-            {usage.level === "at_limit"
-              ? t("settings.alias_limit_all_used", {
-                  used: usage.used,
-                  count: usage.limit,
-                })
-              : t("settings.alias_usage_remaining", {
-                  count: usage.remaining,
-                })}
-          </p>
-          {show_upgrade_action && (
+  const used_of = t("settings.alias_usage_used_of", {
+    used: usage.used,
+    max: usage.limit,
+  });
+  const meter = (
+    <div
+      className={["flex flex-wrap items-center gap-x-3 gap-y-2", className]
+        .filter(Boolean)
+        .join(" ")}
+      data-testid="alias-usage-meter"
+    >
+      <HeadingRingButton
+        color={RING_COLOR[usage.level]}
+        icon={
+          <AtSymbolIcon
+            className="size-3.5 text-txt-primary"
+            strokeWidth={2.2}
+          />
+        }
+        label={used_of}
+        action={
+          show_upgrade_action ? (
             <UpgradeBtn size="sm" onClick={handle_upgrade}>
               {t("settings.alias_feature_locked_upgrade_cta")}
             </UpgradeBtn>
-          )}
-        </div>
-      )}
-    </Island>
+          ) : undefined
+        }
+        percent={usage.percent}
+        tip={t("settings.alias_usage_remaining", { count: usage.remaining })}
+        on_click={handle_upgrade}
+      >
+        {used_of}
+      </HeadingRingButton>
+    </div>
   );
+
+  return heading ? createPortal(meter, heading) : meter;
 }

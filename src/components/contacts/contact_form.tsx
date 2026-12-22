@@ -25,12 +25,12 @@ import type {
 } from "@/types/contacts";
 
 import { useState, useEffect, useMemo, useRef } from "react";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
-  XMarkIcon,
-  StarIcon,
   AdjustmentsHorizontalIcon,
   CameraIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { ContactCustomFields } from "./contact_custom_fields";
@@ -380,6 +380,11 @@ export function ContactForm({
               </button>
             )}
             <button
+              aria-label={t(
+                form_data.is_favorite
+                  ? "common.remove_from_favorites"
+                  : "common.add_to_favorites",
+              )}
               className={cn(
                 "absolute -bottom-1 -right-1 p-0.5 rounded transition-colors",
                 form_data.is_favorite

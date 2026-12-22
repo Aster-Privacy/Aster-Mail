@@ -23,7 +23,7 @@ import {
   IdentificationIcon,
   PencilSquareIcon,
   LinkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 

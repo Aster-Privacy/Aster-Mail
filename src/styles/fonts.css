@@ -1,4 +1,13 @@
 @font-face {
+  font-family: 'Twemoji';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/Twemoji.woff2') format('woff2');
+  unicode-range: U+00A9, U+00AE, U+203C, U+2049, U+2122, U+2139, U+2190-21FF, U+2300-23FF, U+24C2, U+25A0-25FF, U+2600-27BF, U+2900-297F, U+2B00-2BFF, U+3030, U+303D, U+3297, U+3299, U+200D, U+20E3, U+FE0F, U+1F000-1FAFF, U+E0020-E007F;
+}
+
+@font-face {
   font-family: 'Google Sans Flex';
   font-style: normal;
   font-weight: 400;

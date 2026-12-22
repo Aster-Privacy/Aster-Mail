@@ -21,7 +21,7 @@
 import type { SyncFrequency } from "@/services/api/external_accounts";
 import type { TranslationFn } from "@/components/settings/external_accounts/form_types";
 
-import { ArrowPathIcon } from "@heroicons/react/24/outline";
+import { ArrowPathIcon } from "@heroicons/react/24/solid";
 import { IslandSection, SettingControlRow, SettingToggleRow } from "@aster/ui";
 
 import {

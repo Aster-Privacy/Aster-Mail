@@ -19,7 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FolderIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { FolderIcon, TrashIcon } from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import {
   Button,
   Input,
@@ -362,7 +363,7 @@ export function AliasDirectoriesSection() {
                     (turnstile_required && !captcha_token)
                   }
                   size="lg"
-                  variant="primary"
+                  variant="depth"
                   onClick={handle_create}
                 >
                   <PlusIcon className="w-4 h-4" />
@@ -445,7 +446,7 @@ export function AliasDirectoriesSection() {
                         </span>
                         <Button
                           aria-label={t("common.delete")}
-                          className="h-8 w-8 text-red-500 hover:text-red-500 hover:bg-red-500/10"
+                          className="h-8 w-8 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
                           size="icon"
                           variant="ghost"
                           onClick={() => set_confirm_delete_id(directory.id)}

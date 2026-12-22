@@ -24,12 +24,12 @@ import type { UnsubscribeDelivery } from "@/utils/unsubscribe_detector";
 
 import { useState, useRef, useEffect } from "react";
 import {
-  ChevronRightIcon,
+  ShieldCheckIcon,
   EnvelopeIcon,
   ShieldExclamationIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
-import { ShieldCheckIcon } from "@heroicons/react/24/solid";
+} from "@heroicons/react/24/solid";
+import { ChevronRightIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { is_system_email } from "@/lib/utils";
 import {
@@ -90,7 +90,9 @@ export function MobileUnsubscribeBanner({
 
   if (dismissed || !email.unsubscribe_info?.has_unsubscribe) return null;
   if (is_system_email(email)) return null;
-  if (is_sender_kept(preferences.kept_unsubscribe_senders, email.sender_email)) {
+  if (
+    is_sender_kept(preferences.kept_unsubscribe_senders, email.sender_email)
+  ) {
     return null;
   }
   if (is_unsubscribed(email.sender_email)) return null;
@@ -287,6 +289,7 @@ export function MobileExternalContentBanner({
             </button>
           )}
           <button
+            aria-label={t("common.dismiss")}
             className="rounded-xl p-1 text-[var(--text-muted)] active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={() => set_dismissed(true)}

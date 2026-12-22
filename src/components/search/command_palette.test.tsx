@@ -238,9 +238,8 @@ describe("CommandPalette", () => {
 
     expect(mocks.emit_refresh_requested).toHaveBeenCalledTimes(1);
     expect(mocks.invalidate_mail_stats).toHaveBeenCalledTimes(1);
-    expect(mocks.show_action_toast).toHaveBeenCalledWith(
-      expect.objectContaining({ message: "common.inbox_refreshed" }),
-    );
+    expect(mocks.show_action_toast).not.toHaveBeenCalled();
+    expect(mocks.show_toast).not.toHaveBeenCalled();
     expect(on_close).toHaveBeenCalledTimes(1);
   });
 

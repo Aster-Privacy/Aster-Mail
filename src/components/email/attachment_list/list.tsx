@@ -29,8 +29,9 @@ import {
   useSyncExternalStore,
 } from "react";
 import { AnimatePresence } from "framer-motion";
+import { PaperClipIcon } from "@heroicons/react/24/solid";
 
-import { AttachmentCard } from "./card";
+import { AttachmentCard, AttachmentGrid } from "./card";
 import { AttachmentCardSkeleton } from "./icons";
 import { PendingAttachmentList } from "./pending_list";
 import { ImagePreviewModal } from "./preview_modal";
@@ -107,7 +108,6 @@ import {
 
 const UNAVAILABLE_TOAST_MS = 8000;
 
-
 function use_decrypted_mime_files(
   mail_item_id: string,
   content_tag: string | undefined,
@@ -119,9 +119,8 @@ function use_decrypted_mime_files(
     [mail_item_id, content_tag],
   );
 
-  const parts = useSyncExternalStore(
-    subscribe_decrypted_mime_attachments,
-    () => get_shown_decrypted_mime_attachments(mail_item_id, content_tag),
+  const parts = useSyncExternalStore(subscribe_decrypted_mime_attachments, () =>
+    get_shown_decrypted_mime_attachments(mail_item_id, content_tag),
   );
 
   return useMemo(
@@ -354,7 +353,7 @@ function ServerAttachmentList({
             meta.data_version,
           );
 
-          const thumbnail_promise = render_pdf_thumbnail(data, 400, 280);
+          const thumbnail_promise = render_pdf_thumbnail(data, 480, 960);
           let timed_out = false;
           const timeout_promise = new Promise<never>((_, reject) =>
             setTimeout(() => {
@@ -952,19 +951,7 @@ function ServerAttachmentList({
             set_user_expanded(true);
           }}
         >
-          <svg
-            className="w-3.5 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.8}
-            viewBox="0 0 24 24"
-          >
-            <path
-              d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <PaperClipIcon aria-hidden="true" className="w-3.5 h-3.5" />
           {t("mail.load_attachments")}
         </button>
       </div>
@@ -983,7 +970,7 @@ function ServerAttachmentList({
           className="h-3 w-20 rounded mb-2.5 animate-pulse"
           style={{ backgroundColor: "var(--aster-skeleton-fill)" }}
         />
-        <div className="flex flex-wrap gap-2.5">
+        <div className="message_attachment_grid">
           {Array.from({ length: skeleton_count }, (_, i) => (
             <AttachmentCardSkeleton key={i} />
           ))}
@@ -1018,19 +1005,7 @@ function ServerAttachmentList({
     <>
       <div className="px-3 @md:px-4 py-3">
         <div className="text-xs text-txt-muted mb-2.5 font-medium flex items-center gap-1.5">
-          <svg
-            className="w-3.5 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.8}
-            viewBox="0 0 24 24"
-          >
-            <path
-              d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <PaperClipIcon aria-hidden="true" className="w-3.5 h-3.5" />
           {shown_attachments.length}{" "}
           {shown_attachments.length === 1
             ? t("mail.attachment_singular")
@@ -1082,8 +1057,9 @@ function ServerAttachmentList({
             />
           </span>
         </div>
-        <div className="flex flex-wrap gap-2.5">
-          {shown_attachments.map((att) => (
+        <AttachmentGrid
+          attachments={shown_attachments}
+          render_card={(att) => (
             <AttachmentCard
               key={att.id}
               att={att}
@@ -1092,8 +1068,8 @@ function ServerAttachmentList({
               on_click={() => handle_click(att)}
               on_download={(e) => handle_download(att, e)}
             />
-          ))}
-        </div>
+          )}
+        />
       </div>
 
       <AnimatePresence>
