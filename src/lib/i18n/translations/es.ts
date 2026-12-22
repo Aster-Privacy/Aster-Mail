@@ -13075,7 +13075,7 @@ export const es = {
     rotate_conflict:
       "La lista de miembros cambió mientras renovabas las claves. Aster actualizó la lista. Vuelve a intentar renovar las claves.",
     revoke_rotation_pending:
-      "Acceso eliminado, pero no se pudieron renovar las claves. Para terminar, toca Actualizar acceso. El miembro conserva el acceso hasta que lo hagas.",
+      "Acceso eliminado, pero no se pudieron renovar las claves. Para terminar, toca Renovar claves. El miembro conserva el acceso hasta que lo hagas.",
     created_grant_pending:
       "Buzón creado, pero Aster no pudo configurar tu acceso. Para usarlo, abre la fila del buzón y date acceso.",
     load_failed_retry:

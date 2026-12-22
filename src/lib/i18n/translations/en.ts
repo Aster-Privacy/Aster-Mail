@@ -12779,7 +12779,7 @@ export const en: Translations = {
     rotate_conflict:
       "The member list changed while you were renewing keys. Aster refreshed the list. Try renewing keys again.",
     revoke_rotation_pending:
-      "Access removed, but the keys couldn't be renewed. To finish, tap Update access. The member keeps access until you do.",
+      "Access removed, but the keys couldn't be renewed. To finish, tap Renew keys. The member keeps access until you do.",
     created_grant_pending:
       "Mailbox created, but Aster couldn't set up your access. To use it, open the mailbox row and give yourself access.",
     load_failed_retry: "Couldn't load shared mailboxes. Tap to try again.",

@@ -1028,7 +1028,7 @@ export function SharedMailboxesTab({
       <ConfirmationModal
         confirm_text={t("shared_mailboxes.rotate")}
         extra_content={
-          <ul className="mt-3 space-y-1 text-[14px] leading-normal text-txt-primary [overflow-wrap:anywhere]">
+          <ul className="mt-3 space-y-1 max-sm:text-center text-[14px] leading-normal text-txt-primary [overflow-wrap:anywhere]">
             {other_grantees(pending_renewal?.grantees ?? []).map((grantee) => (
               <li key={grantee.member_user_id}>{grantee.email}</li>
             ))}

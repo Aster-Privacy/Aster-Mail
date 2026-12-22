@@ -13308,7 +13308,7 @@ export const pl = {
     rotate_conflict:
       "Lista członków zmieniła się podczas odnawiania kluczy. Aster odświeżył listę. Spróbuj ponownie odnowić klucze.",
     revoke_rotation_pending:
-      "Dostęp usunięty, ale nie udało się odnowić kluczy. Aby dokończyć, dotknij Zaktualizuj dostęp. Do tego czasu członek zachowuje dostęp.",
+      "Dostęp usunięty, ale nie udało się odnowić kluczy. Aby dokończyć, dotknij Odnów klucze. Do tego czasu członek zachowuje dostęp.",
     created_grant_pending:
       "Skrzynka utworzona, ale Aster nie zdołał skonfigurować Twojego dostępu. Aby z niej korzystać, otwórz wiersz skrzynki i przyznaj sobie dostęp.",
     load_failed_retry:

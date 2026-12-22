@@ -13222,7 +13222,7 @@ export const de = {
     rotate_conflict:
       "Die Mitgliederliste hat sich geändert, während Sie die Schlüssel erneuert haben. Aster hat die Liste aktualisiert. Versuchen Sie erneut, die Schlüssel zu erneuern.",
     revoke_rotation_pending:
-      "Zugriff entfernt, aber die Schlüssel konnten nicht erneuert werden. Um den Vorgang abzuschließen, tippen Sie auf Zugriff aktualisieren. Bis dahin behält das Mitglied Zugriff.",
+      "Zugriff entfernt, aber die Schlüssel konnten nicht erneuert werden. Um den Vorgang abzuschließen, tippen Sie auf Schlüssel erneuern. Bis dahin behält das Mitglied Zugriff.",
     created_grant_pending:
       "Postfach erstellt, aber Aster konnte Ihren Zugriff nicht einrichten. Um es zu nutzen, öffnen Sie die Postfachzeile und erteilen Sie sich selbst Zugriff.",
     load_failed_retry:

@@ -12925,7 +12925,7 @@ export const tr = {
     rotate_conflict:
       "Siz anahtarları yenilerken üye listesi değişti. Aster listeyi yeniledi. Anahtarları yenilemeyi tekrar deneyin.",
     revoke_rotation_pending:
-      "Erişim kaldırıldı ancak anahtarlar yenilenemedi. İşlemi tamamlamak için Erişimi güncelle'ye dokunun. Siz bunu yapana kadar üye erişimini korur.",
+      "Erişim kaldırıldı ancak anahtarlar yenilenemedi. İşlemi tamamlamak için Anahtarları yenile'ye dokunun. Siz bunu yapana kadar üye erişimini korur.",
     created_grant_pending:
       "Posta kutusu oluşturuldu ancak Aster erişiminizi ayarlayamadı. Kullanmak için posta kutusu satırını açın ve kendinize erişim verin.",
     load_failed_retry:

@@ -13052,7 +13052,7 @@ export const nl = {
     rotate_conflict:
       "De ledenlijst is gewijzigd terwijl je de sleutels vernieuwde. Aster heeft de lijst bijgewerkt. Probeer de sleutels opnieuw te vernieuwen.",
     revoke_rotation_pending:
-      "Toegang verwijderd, maar de sleutels konden niet worden vernieuwd. Tik op Toegang bijwerken om dit af te ronden. Tot die tijd behoudt het lid toegang.",
+      "Toegang verwijderd, maar de sleutels konden niet worden vernieuwd. Tik op Sleutels vernieuwen om dit af te ronden. Tot die tijd behoudt het lid toegang.",
     created_grant_pending:
       "Mailbox aangemaakt, maar Aster kon je toegang niet instellen. Open de mailboxregel en geef jezelf toegang om de mailbox te gebruiken.",
     load_failed_retry:

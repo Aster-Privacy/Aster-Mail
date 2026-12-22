@@ -13121,7 +13121,7 @@ export const pt_br = {
     rotate_conflict:
       "A lista de membros mudou enquanto você renovava as chaves. O Aster atualizou a lista. Tente renovar as chaves novamente.",
     revoke_rotation_pending:
-      "Acesso removido, mas não foi possível renovar as chaves. Para concluir, toque em Atualizar acesso. O membro mantém o acesso até você fazer isso.",
+      "Acesso removido, mas não foi possível renovar as chaves. Para concluir, toque em Renovar chaves. O membro mantém o acesso até você fazer isso.",
     created_grant_pending:
       "Caixa criada, mas o Aster não conseguiu configurar seu acesso. Para usá-la, abra a linha da caixa e conceda acesso a você mesmo.",
     load_failed_retry:

@@ -7190,7 +7190,7 @@ export const id: Translations = {
     rotate_conflict:
       "Daftar anggota berubah saat Anda memperbarui kunci. Aster telah menyegarkan daftar. Coba perbarui kunci lagi.",
     revoke_rotation_pending:
-      "Akses dihapus, tetapi kunci tidak dapat diperbarui. Untuk menyelesaikannya, ketuk Perbarui akses. Anggota tersebut tetap memiliki akses sampai Anda melakukannya.",
+      "Akses dihapus, tetapi kunci tidak dapat diperbarui. Untuk menyelesaikannya, ketuk Perbarui kunci. Anggota tersebut tetap memiliki akses sampai Anda melakukannya.",
     created_grant_pending:
       "Kotak surat dibuat, tetapi Aster tidak dapat menyiapkan akses Anda. Untuk menggunakannya, buka baris kotak surat dan berikan akses kepada diri sendiri.",
     load_failed_retry:
