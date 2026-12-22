@@ -30,6 +30,7 @@ import { browserslistToTargets } from "lightningcss";
 import browserslist from "browserslist";
 
 import pkg from "./package.json";
+import { node_shim_aliases } from "./vite.node_shims";
 
 function source_map_fix_plugin(): Plugin {
   const extension_patterns = [
@@ -191,9 +192,10 @@ function dev_manifest_plugin(): Plugin {
 export default defineConfig({
   base: "/",
   resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "src"),
-    },
+    alias: [
+      { find: "@", replacement: path.resolve(__dirname, "src") },
+      ...node_shim_aliases,
+    ],
   },
   worker: {
     format: "es",
