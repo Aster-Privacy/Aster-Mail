@@ -56,6 +56,19 @@ export function to_account_domain(raw: unknown): SignupDomain | null {
   return is_account_domain(raw) ? raw : null;
 }
 
+export function changeable_primary_domains(
+  offered: readonly string[] | undefined,
+): readonly string[] {
+  const known: readonly string[] = [
+    NEW_MAIN_DOMAIN,
+    LEGACY_MAIN_DOMAIN,
+    SHORT_DOMAIN,
+  ];
+  const usable = known.filter((domain) => offered?.includes(domain));
+
+  return usable.length > 0 ? usable : [LEGACY_MAIN_DOMAIN, SHORT_DOMAIN];
+}
+
 export function limit_to_offered_domains(
   known: readonly string[],
   offered: unknown,

@@ -206,12 +206,14 @@ let root: Root;
 let on_close: Mock<() => void>;
 let on_changed: Mock<(new_address: string) => void>;
 
-async function render_modal() {
+async function render_modal(
+  eligibility: PrimaryAddressEligibility = eligibility_fixture,
+) {
   await act(async () => {
     root.render(
       <ChangePrimaryAddressModal
         is_open
-        eligibility={eligibility_fixture}
+        eligibility={eligibility}
         on_changed={on_changed}
         on_close={on_close}
       />,
@@ -424,6 +426,54 @@ describe("ChangePrimaryAddressModal", () => {
     expect(text).not.toContain("disabled@astermail.org");
     expect(text).not.toContain("elsewhere@example.com");
     expect(text).not.toContain("retired@astermail.org");
+  });
+
+  it("offers the domains the server lists for the account", async () => {
+    mocked_cached_aliases.mockReturnValue([
+      {
+        full_address: "spare@aster.me",
+        is_enabled: true,
+        decryption_failed: false,
+      },
+    ] as never);
+    await render_modal({
+      ...eligibility_fixture,
+      offered_domains: ["aster.me", "astermail.org", "aster.cx"],
+    });
+    await click(continue_button());
+
+    const options = Array.from(container.querySelectorAll("option"));
+
+    expect(options.map((option) => option.value)).toEqual([
+      "aster.me",
+      "astermail.org",
+      "aster.cx",
+    ]);
+    await wait_until(() =>
+      (container.textContent ?? "").includes("spare@aster.me"),
+    );
+
+    set_input(local_part_input(), "newname");
+    await wait_until(() => !continue_button().disabled);
+    expect(mocked_availability).toHaveBeenLastCalledWith("newname", "aster.me");
+  });
+
+  it("keeps the standard domains when the server does not offer more", async () => {
+    for (const offered_domains of [
+      undefined,
+      [],
+      ["astermail.org", "aster.cx"],
+      ["astermail.org", "aster.cx", "example.com"],
+    ]) {
+      await render_modal({ ...eligibility_fixture, offered_domains });
+      if (!container.querySelector("option")) await click(continue_button());
+
+      expect(
+        Array.from(container.querySelectorAll("option")).map(
+          (option) => option.value,
+        ),
+      ).toEqual(["astermail.org", "aster.cx"]);
+    }
   });
 
   it("rejects a local part longer than sixty-four typed characters", async () => {
