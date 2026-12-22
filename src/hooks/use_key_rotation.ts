@@ -57,6 +57,7 @@ import {
 import { user_facing_error } from "@/utils/user_facing_error";
 
 const pending_rotation_accounts = new Set<string>();
+const PENDING_ROTATION_RETRY_DELAYS_MS = [30_000, 120_000, 600_000];
 
 const STALE_VAULT_ROTATION_CODES = new Set([
   "STALE_KEY_VAULT",
@@ -80,6 +81,10 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
   const { preferences } = use_preferences();
   const has_checked_ref = useRef(false);
   const is_rotating_ref = useRef(false);
+  const is_mounted_ref = useRef(true);
+  const failed_attempts_ref = useRef(0);
+  const retry_ref = useRef<{ account_id: string; timer: number } | null>(null);
+  const [retry_count, set_retry_count] = useState(0);
 
   const [state, set_state] = useState<KeyRotationState>({
     show_modal: false,
@@ -338,12 +343,53 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
 
       const failure = await perform_rotation(passphrase);
 
-      if (failure && !(await publish_owner_is_current(account_id))) {
+      if (!failure) {
+        failed_attempts_ref.current = 0;
         pending_rotation_accounts.delete(account_id);
+
+        return;
       }
+
+      const is_owner = await publish_owner_is_current(account_id);
+
+      if (!is_owner || !is_mounted_ref.current) {
+        pending_rotation_accounts.delete(account_id);
+
+        return;
+      }
+
+      const delay =
+        PENDING_ROTATION_RETRY_DELAYS_MS[
+          Math.min(
+            failed_attempts_ref.current,
+            PENDING_ROTATION_RETRY_DELAYS_MS.length - 1,
+          )
+        ];
+
+      failed_attempts_ref.current += 1;
+      retry_ref.current = {
+        account_id,
+        timer: window.setTimeout(() => {
+          retry_ref.current = null;
+          pending_rotation_accounts.delete(account_id);
+          set_retry_count((count) => count + 1);
+        }, delay),
+      };
     },
     [perform_rotation],
   );
+
+  useEffect(() => {
+    is_mounted_ref.current = true;
+
+    return () => {
+      is_mounted_ref.current = false;
+      if (!retry_ref.current) return;
+      window.clearTimeout(retry_ref.current.timer);
+      pending_rotation_accounts.delete(retry_ref.current.account_id);
+      retry_ref.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     if (!is_authenticated || !has_keys || !user || !preferences) return;
@@ -374,7 +420,14 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
     }
 
     void run_pending_rotation(user.id, passphrase);
-  }, [is_authenticated, has_keys, user, preferences, run_pending_rotation]);
+  }, [
+    is_authenticated,
+    has_keys,
+    user,
+    preferences,
+    run_pending_rotation,
+    retry_count,
+  ]);
 
   return {
     ...state,
