@@ -23,7 +23,7 @@ import type { UnsubscribeDelivery } from "@/utils/unsubscribe_detector";
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { EnvelopeIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { EnvelopeIcon } from "@heroicons/react/24/outline";
 
 import {
   get_unsubscribe_display_text,
@@ -111,7 +111,7 @@ export function UnsubscribeBanner({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <button
               className="rounded-[var(--aster-radius-control)] px-3 py-1 text-sm font-medium transition-colors bg-brand text-[var(--accent-fg,#ffffff)]"
               type="button"
@@ -120,7 +120,7 @@ export function UnsubscribeBanner({
               {t("mail.unsubscribe")}
             </button>
             <button
-              className="p-1.5 rounded-xl transition-colors hover:bg-[var(--aster-hover)] text-txt-muted"
+              className="rounded-[var(--aster-radius-control)] px-3 py-1 text-sm font-medium transition-colors hover:bg-[var(--aster-hover)] text-txt-secondary"
               type="button"
               onClick={() => {
                 update_preference(
@@ -131,7 +131,7 @@ export function UnsubscribeBanner({
                 set_is_dismissed(true);
               }}
             >
-              <XMarkIcon className="w-4 h-4" />
+              {t("mail.keep_subscription")}
             </button>
           </div>
         </div>

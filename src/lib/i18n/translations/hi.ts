@@ -10957,6 +10957,7 @@ export const hi = {
     unsubscribe_use_email_link: "ईमेल में दिए गए सदस्यता छोड़ने के लिंक का उपयोग करें।",
     unsubscribe_some_need_website: "कुछ प्रेषकों की सदस्यता उनकी वेबसाइट पर छोड़नी होगी।",
     open_page: "पेज खोलें",
+    keep_subscription: "सदस्यता बनाए रखें",
     open_unsubscribe_page: "सदस्यता छोड़ने का पेज खोलें",
     stop_receiving_from: "इनसे ईमेल आना बंद करें",
     send_email: "ईमेल भेजें",
