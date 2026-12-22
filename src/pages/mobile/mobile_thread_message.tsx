@@ -89,6 +89,7 @@ import {
   trusted_sender_name,
   use_sender_trust,
 } from "@/hooks/use_sender_trust";
+import { use_image_domain_trust } from "@/hooks/use_image_domain_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { use_preferences } from "@/contexts/preferences_context";
 import {
@@ -180,6 +181,7 @@ function MobileThreadMessageContent({
   on_forward,
   on_open_menu,
   on_external_content_detected,
+  on_image_domain_offered,
   format_detail,
   t,
   force_dark_mode,
@@ -189,6 +191,7 @@ function MobileThreadMessageContent({
   is_expanded: boolean;
   is_own_message: boolean;
   load_remote_content: boolean;
+  on_image_domain_offered?: (domain: string | null, message_id: string) => void;
   on_toggle: () => void;
   on_reply: (msg: DecryptedThreadMessage) => void;
   on_forward: (msg: DecryptedThreadMessage) => void;
@@ -379,6 +382,17 @@ function MobileThreadMessageContent({
     !password_protected &&
     !is_ratchet_undecryptable;
 
+  const { offered_domain, loads_images } = use_image_domain_trust(
+    message,
+    sender_trust,
+    lockdown_active,
+    is_body_visible,
+  );
+
+  useEffect(() => {
+    on_image_domain_offered?.(offered_domain, message.id);
+  }, [offered_domain, message.id, on_image_domain_offered]);
+
   const sanitize_job = useMemo((): SanitizeJob => {
     const fallback_content = (): SanitizeResult => ({
       html: readable_fallback_html(clean_body, message.body),
@@ -430,7 +444,10 @@ function MobileThreadMessageContent({
               }
             : is_system
               ? undefined
-              : resolve_remote_content_preferences(preferences),
+              : {
+                  ...resolve_remote_content_preferences(preferences),
+                  ...(loads_images && { block_remote_images: false }),
+                },
         });
 
       return {
@@ -457,6 +474,7 @@ function MobileThreadMessageContent({
     is_system,
     preferences,
     lockdown_active,
+    loads_images,
   ]);
 
   const [deferred_content, set_deferred_content] = useState<{
@@ -595,7 +613,7 @@ function MobileThreadMessageContent({
   useEffect(() => {
     if (
       is_expanded &&
-      sanitize_result.external_content.blocked_count > 0 &&
+      (loads_images || sanitize_result.external_content.blocked_count > 0) &&
       on_external_content_detected
     ) {
       on_external_content_detected(
@@ -605,6 +623,7 @@ function MobileThreadMessageContent({
     }
   }, [
     is_expanded,
+    loads_images,
     message.id,
     sanitize_result.external_content,
     on_external_content_detected,

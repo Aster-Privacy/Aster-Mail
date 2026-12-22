@@ -35,6 +35,7 @@ import {
   chip_selected_style,
 } from "./shared";
 import { MobileSidebarLayoutGroups } from "./sidebar_layout_groups";
+import { TrustedImageDomainRows } from "./trusted_image_domain_rows";
 
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_lockdown_active } from "@/hooks/use_lockdown_active";
@@ -759,6 +760,7 @@ export function BehaviorSection({
               />
             }
           />
+          <TrustedImageDomainRows />
         </SettingsGroup>
 
         <SettingsGroup title={t("settings.tracking_protection_title")}>

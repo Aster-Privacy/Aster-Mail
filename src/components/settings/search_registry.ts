@@ -2500,6 +2500,12 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     crumb_key: "settings.images_section_title",
   },
   {
+    id: "trusted_image_domains_label",
+    label_key: "settings.trusted_image_domains_label",
+    section: "security",
+    crumb_key: "settings.images_section_title",
+  },
+  {
     id: "html_content_section_title",
     label_key: "settings.html_content_section_title",
     section: "security",

@@ -452,6 +452,7 @@ export interface SettingsKeywordsTranslations {
   encryption: string;
   tracking_protection_title: string;
   images_section_title: string;
+  trusted_image_domains_label: string;
   block_remote_images_label: string;
   html_content_section_title: string;
   error_reports_title: string;
@@ -4295,6 +4296,11 @@ export interface SettingsTranslations {
   block_remote_fonts_label: string;
   block_remote_fonts_description: string;
   block_remote_css_label: string;
+  trusted_image_domains_label: string;
+  trusted_image_domains_description: string;
+  trusted_image_domains_empty: string;
+  trusted_image_domains_full: string;
+  trusted_image_domains_remove: string;
   block_remote_css_description: string;
   strip_exif_on_compose_label: string;
   strip_exif_on_compose_description: string;
@@ -9906,6 +9912,7 @@ export interface MailTranslations {
   show_external_content: string;
   trackers_blocked_count: string;
   trackers_stay_blocked: string;
+  always_load_images_from: string;
   image_loading_settings: string;
   image: string;
   images: string;

@@ -41,6 +41,7 @@ import {
   execute_unsubscribe,
   get_sender_domain,
 } from "@/utils/unsubscribe_detector";
+import { domain_for_display } from "@/lib/sender_trust";
 import { show_unsubscribe_toast } from "@/utils/unsubscribe_toast";
 import {
   persist_unsubscribe,
@@ -201,13 +202,17 @@ export function MobileUnsubscribeBanner({
 
 export function MobileExternalContentBanner({
   report,
+  image_domain,
   on_load,
   on_open_settings,
+  on_trust_image_domain,
   t,
 }: {
   report: ExternalContentReport;
+  image_domain?: string;
   on_load?: () => void;
   on_open_settings?: () => void;
+  on_trust_image_domain?: (domain: string) => void;
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
 }) {
   const [dismissed, set_dismissed] = useState(false);
@@ -218,11 +223,12 @@ export function MobileExternalContentBanner({
 
   if (dismissed || report.blocked_count === 0) return null;
   const parts: string[] = [];
+  const image_count = report.blocked_items.filter(
+    (i) => i.type === "image",
+  ).length;
 
-  if (report.has_remote_images) {
-    const count = report.blocked_items.filter((i) => i.type === "image").length;
-
-    if (count > 0) parts.push(t("common.images_count", { count }));
+  if (image_count > 0) {
+    parts.push(t("common.images_count", { count: image_count }));
   }
   if (report.has_remote_fonts) parts.push(t("common.fonts"));
   if (report.has_remote_css) parts.push(t("common.stylesheets"));
@@ -298,6 +304,18 @@ export function MobileExternalContentBanner({
           </button>
         </div>
       </div>
+      {image_domain && on_load && image_count > 0 && (
+        <button
+          className="ms-7 mt-1 max-w-[calc(100%-1.75rem)] break-words rounded-[var(--aster-radius-control)] px-1 py-1 text-start text-[12px] font-medium text-[var(--accent-color,#4f6ef7)] active:bg-[var(--bg-tertiary)]"
+          data-testid="trust-image-domain"
+          type="button"
+          onClick={() => on_trust_image_domain?.(image_domain)}
+        >
+          {t("mail.always_load_images_from", {
+            domain: domain_for_display(image_domain),
+          })}
+        </button>
+      )}
       <div
         className="contents"
         onTouchEnd={(e) => e.stopPropagation()}

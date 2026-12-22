@@ -10116,6 +10116,7 @@ export const id: Translations = {
     trackers_blocked_count: "Pelacak diblokir: {{count}}",
     trackers_stay_blocked:
       "Pelacak tetap diblokir saat Anda menampilkan konten.",
+    always_load_images_from: "Selalu muat gambar dari {{domain}}",
     image_loading_settings: "Pengaturan gambar",
     image: "gambar",
     images: "gambar",
@@ -12592,6 +12593,7 @@ export const id: Translations = {
       "images, remote images, pictures, load images",
       "gambar, gambar eksternal, foto, muat gambar",
     ),
+    trusted_image_domains_label: "domain tepercaya, selalu muat gambar, domain yang diizinkan, pengecualian gambar",
     block_remote_images_label: with_id_keywords(
       "remote images, load images, external images, block images",
       "gambar jarak jauh, muat gambar, gambar eksternal, blokir gambar",
@@ -14071,6 +14073,14 @@ export const id: Translations = {
     block_remote_fonts_description:
       "Cegah email memuat font dari server eksternal",
     block_remote_css_label: "Blokir CSS jarak jauh",
+    trusted_image_domains_label: "Domain gambar tepercaya",
+    trusted_image_domains_description:
+      "Gambar dimuat otomatis di email terverifikasi dari domain ini.",
+    trusted_image_domains_empty:
+      "Anda belum memercayai domain apa pun. Untuk menambahkannya, buka email dengan gambar tersembunyi.",
+    trusted_image_domains_full:
+      "Anda dapat memercayai hingga {{max}} domain. Untuk menambahkan yang lain, hapus satu di Pengaturan.",
+    trusted_image_domains_remove: "Hapus {{domain}}",
     block_remote_css_description:
       "Cegah email memuat stylesheet dari server eksternal",
     strip_exif_on_compose_label: "Hapus metadata gambar",

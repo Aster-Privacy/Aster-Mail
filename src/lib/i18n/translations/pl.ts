@@ -9611,6 +9611,14 @@ export const pl = {
     block_remote_fonts_description:
       "Zapobiegaj ładowaniu przez wiadomości e-mail czcionek z zewnętrznych serwerów",
     block_remote_css_label: "Blokuj zdalne CSS",
+    trusted_image_domains_label: "Zaufane domeny obrazów",
+    trusted_image_domains_description:
+      "Obrazy ładują się automatycznie w zweryfikowanych wiadomościach z tych domen.",
+    trusted_image_domains_empty:
+      "Nie masz zaufanych domen. Aby dodać domenę, otwórz wiadomość z ukrytymi obrazami.",
+    trusted_image_domains_full:
+      "Liczba zaufanych domen jest ograniczona do {{max}}. Aby dodać kolejną, usuń jedną w ustawieniach.",
+    trusted_image_domains_remove: "Usuń {{domain}}",
     block_remote_css_description:
       "Zapobiegaj ładowaniu przez wiadomości e-mail arkuszy stylów z zewnętrznych serwerów",
     strip_exif_on_compose_label: "Usuń metadane obrazów",
@@ -12023,6 +12031,7 @@ export const pl = {
     trackers_blocked_count: "Zablokowane elementy śledzące: {{count}}",
     trackers_stay_blocked:
       "Elementy śledzące pozostają zablokowane po wyświetleniu zawartości.",
+    always_load_images_from: "Zawsze ładuj obrazy z {{domain}}",
     image_loading_settings: "Ustawienia obrazów",
     image: "obraz",
     images: "obrazy",
@@ -15525,6 +15534,8 @@ export const pl = {
     tracking_protection_title:
       "tracker, śledzenie, piksel szpiegujący, prywatność, ochrona przed śledzeniem",
     images_section_title: "obrazy, zdalne obrazy, zdjęcia, ładuj obrazy",
+    trusted_image_domains_label:
+      "zaufane domeny, zawsze ładuj obrazy, dozwolone domeny, wyjątki dla obrazów",
     block_remote_images_label:
       "zdalne obrazy, ładuj obrazy, zewnętrzne obrazy, blokuj obrazy",
     html_content_section_title: "html, bogata treść, style, czcionki",

@@ -24,7 +24,7 @@ use pgp::composed::{
 };
 use pgp::crypto::ecc_curve::ECCCurve;
 use pgp::crypto::{hash::HashAlgorithm, sym::SymmetricKeyAlgorithm};
-use pgp::packet::SignatureType;
+use pgp::packet::{Signature, SignatureType};
 use pgp::ser::Serialize;
 use pgp::types::{CompressionAlgorithm, PublicKeyTrait, Tag};
 use rand::rngs::OsRng;
@@ -171,6 +171,7 @@ impl PublicKey {
         let wanted = email.trim().to_lowercase();
         let signed = self.signed_public();
         let primary = &signed.primary_key;
+        let now = chrono::Utc::now();
 
         if crate::key_selection::primary_revoked(&signed) {
             return false;
@@ -183,21 +184,27 @@ impl PublicKey {
                 return false;
             }
 
-            let self_signed = |types: &[SignatureType]| {
-                user.signatures.iter().any(|signature| {
-                    types.contains(&signature.typ())
-                        && signature
-                            .verify_certification(primary, Tag::UserId, &user.id)
-                            .is_ok()
-                })
+            let self_signed = |signature: &Signature| {
+                signature
+                    .verify_certification(primary, Tag::UserId, &user.id)
+                    .is_ok()
             };
+            let certified = user.signatures.iter().any(|signature| {
+                matches!(
+                    signature.typ(),
+                    SignatureType::CertGeneric
+                        | SignatureType::CertPersona
+                        | SignatureType::CertCasual
+                        | SignatureType::CertPositive
+                ) && signature.hash_alg() != HashAlgorithm::MD5
+                    && !crate::key_selection::signature_expired(signature, now)
+                    && self_signed(signature)
+            });
+            let revoked = user.signatures.iter().any(|signature| {
+                signature.typ() == SignatureType::CertRevocation && self_signed(signature)
+            });
 
-            self_signed(&[
-                SignatureType::CertGeneric,
-                SignatureType::CertPersona,
-                SignatureType::CertCasual,
-                SignatureType::CertPositive,
-            ]) && !self_signed(&[SignatureType::CertRevocation])
+            certified && !revoked
         })
     }
 
@@ -788,6 +795,64 @@ mod tests {
         );
         assert!(!forged.has_verified_user_id_for("mallory@astermail.org"));
         assert!(!forged.has_verified_user_id_for("alice@astermail.org"));
+    }
+
+    fn certified_key(
+        hash: HashAlgorithm,
+        signed_at: chrono::DateTime<chrono::Utc>,
+        lifetime: Option<chrono::Duration>,
+    ) -> PublicKey {
+        use chrono::SubsecRound;
+        use pgp::packet::{SignatureConfig, Subpacket, SubpacketData};
+        let secret = crate::external_key::test_support::build(
+            KeyType::Rsa(2048),
+            Some(KeyType::ECDH(ECCCurve::Curve25519)),
+            None,
+            None,
+        );
+        let mut signed = SignedPublicKey::from(secret.clone());
+        let user = &mut signed.details.users[0];
+        let mut config = SignatureConfig::v4(SignatureType::CertPositive, secret.algorithm(), hash);
+        config.hashed_subpackets = vec![Subpacket::regular(SubpacketData::SignatureCreationTime(
+            signed_at.trunc_subsecs(0),
+        ))];
+        config.hashed_subpackets.extend(
+            lifetime.map(|lifetime| {
+                Subpacket::regular(SubpacketData::SignatureExpirationTime(lifetime))
+            }),
+        );
+        config.unhashed_subpackets =
+            vec![Subpacket::regular(SubpacketData::Issuer(secret.key_id()))];
+        user.signatures = vec![config
+            .sign_certification(&secret, String::new, Tag::UserId, &user.id)
+            .unwrap()];
+        PublicKey {
+            inner: PublicKeyInner::Standalone(signed),
+        }
+    }
+
+    #[test]
+    fn verified_user_id_requires_a_certification_that_is_still_valid() {
+        let signed_at = chrono::Utc::now() - chrono::Duration::days(2);
+        let verified = |lifetime| {
+            certified_key(HashAlgorithm::SHA2_256, signed_at, lifetime)
+                .has_verified_user_id_for("owner@astermail.org")
+        };
+
+        assert!(verified(None));
+        assert!(verified(Some(chrono::Duration::days(3))));
+        assert!(!verified(Some(chrono::Duration::days(1))));
+    }
+
+    #[test]
+    fn verified_user_id_depends_on_the_certification_digest() {
+        let verified = |hash| {
+            certified_key(hash, chrono::Utc::now(), None)
+                .has_verified_user_id_for("owner@astermail.org")
+        };
+
+        assert!(verified(HashAlgorithm::SHA1));
+        assert!(!verified(HashAlgorithm::MD5));
     }
 
     #[test]
