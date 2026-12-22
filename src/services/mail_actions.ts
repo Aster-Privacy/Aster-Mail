@@ -62,6 +62,7 @@ import { hold_lane_arms } from "@/services/crypto/ratchet_verification_status";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
 import {
   build_reply_subject as build_reply_subject_value,
+  clamp_subject,
   strip_reply_prefix,
 } from "@/lib/reply_subject";
 
@@ -79,6 +80,7 @@ export interface OriginalEmail {
 
 export interface ReplyParams {
   original: OriginalEmail;
+  subject?: string;
   message: string;
   reply_all?: boolean;
   to_recipients?: string[];
@@ -433,9 +435,12 @@ async function dispatch_reply(
 
   const cc = cc_recipients.length > 0 ? cc_recipients : undefined;
   const bcc = params.bcc_recipients?.length ? params.bcc_recipients : undefined;
-  const subject = build_reply_subject(params.original.subject);
+  const edited_subject =
+    params.subject === undefined ? undefined : clamp_subject(params.subject);
+  const subject =
+    edited_subject ?? build_reply_subject(params.original.subject);
   const base_subject = strip_reply_prefix(
-    params.original.subject,
+    edited_subject ?? params.original.subject,
     get_active_translations().mail.reply_subject_prefix,
   );
   const delay_seconds = Math.max(0, undo_send_delay_ms) / 1000;

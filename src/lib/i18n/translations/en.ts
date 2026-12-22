@@ -10157,6 +10157,8 @@ export const en: Translations = {
     priority_low: "Low",
     high_priority: "High priority",
     low_priority: "Low priority",
+    edit_subject: "Edit subject",
+    reset_subject: "Reset subject",
     field_not_editable: "You can't edit this field",
     reply_quote_header: "On {{ date }}, {{ name }} wrote:",
     to: "To",

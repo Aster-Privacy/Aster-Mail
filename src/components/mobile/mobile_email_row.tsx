@@ -80,6 +80,7 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { list_select_slot_class } from "@/lib/list_density";
 import { custom_forward_via_domain } from "@/utils/forwarding_alias";
 import { strip_preview_filler } from "@/utils/preview_text";
+import { MobileLabelChips } from "@/components/mobile/mobile_label_chips";
 import { use_date_format } from "@/hooks/use_date_format";
 import {
   outgoing_profile_email,
@@ -724,6 +725,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             )}
           </div>
         </div>
+        <MobileLabelChips className="mt-1" tags={email.tags ?? []} />
       </div>
     </div>
   );

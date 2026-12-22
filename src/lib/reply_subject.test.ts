@@ -24,6 +24,8 @@ import {
   MAX_SUBJECT_LENGTH,
   build_reply_subject,
   clamp_subject,
+  resolve_subject_override,
+  restore_subject_override,
   strip_reply_prefix,
   with_sendable_subject,
 } from "./reply_subject";
@@ -161,5 +163,71 @@ describe("subjects with folded header line breaks", () => {
     const email = { subject: "Re: Hello", body: "hello" };
 
     expect(with_sendable_subject(email)).toBe(email);
+  });
+});
+
+describe("reply prefixes from other languages", () => {
+  it.each([
+    "Aw: Hello",
+    "AW: Re: Hello",
+    "Antw: Hello",
+    "Sv: Hello",
+    "Odp: Hello",
+    "Rép. : Hello",
+    "RÉP : Hello",
+    "رد: Hello",
+    "回复：Hello",
+    "回覆: Hello",
+    "Re： Hello",
+  ])("does not stack a second prefix on %s", (subject) => {
+    expect(build_reply_subject(subject, "Re:")).toBe("Re: Hello");
+    expect(build_reply_subject(subject, "Rép. :")).toBe("Rép. : Hello");
+  });
+
+  it.each(["Report: Hello", "Reply: Hello", "Sven: Hello", "YT: my video"])(
+    "keeps ordinary words in %s",
+    (subject) => {
+      expect(build_reply_subject(subject, "Re:")).toBe(`Re: ${subject}`);
+    },
+  );
+});
+
+describe("resolve_subject_override", () => {
+  it("is empty until the subject differs from the default", () => {
+    expect(resolve_subject_override(null, "Re: Hello")).toBeNull();
+    expect(resolve_subject_override("Re: Hello ", "Re: Hello")).toBeNull();
+  });
+
+  it("keeps a removed prefix and a cleared subject", () => {
+    expect(resolve_subject_override("Hello", "Re: Hello")).toBe("Hello");
+    expect(resolve_subject_override("", "Re: Hello")).toBe("");
+  });
+
+  it("folds line breaks and control characters and limits the length", () => {
+    expect(
+      resolve_subject_override("New\r\nBcc: x@example.com\u0000", "Re: Hello"),
+    ).toBe("New Bcc: x@example.com");
+    expect(
+      resolve_subject_override("a".repeat(1200), "Re: Hello"),
+    ).toHaveLength(998);
+  });
+});
+
+describe("restore_subject_override", () => {
+  it("treats the default subject in any language as untouched", () => {
+    expect(restore_subject_override("Re: Hello", "Hello", "Re:")).toBeNull();
+    expect(restore_subject_override("Aw: Hello", "Hello", "Re:")).toBeNull();
+    expect(
+      restore_subject_override("Re: Aw: Hello", "Aw: Hello", "Re:"),
+    ).toBeNull();
+    expect(restore_subject_override(undefined, "Hello", "Re:")).toBeNull();
+  });
+
+  it("does not put the prefix back on a saved subject without one", () => {
+    expect(restore_subject_override("Hello", "Hello", "Re:")).toBe("Hello");
+    expect(restore_subject_override("", "Hello", "Re:")).toBe("");
+    expect(restore_subject_override("Re: Lunch", "Hello", "Re:")).toBe(
+      "Re: Lunch",
+    );
   });
 });

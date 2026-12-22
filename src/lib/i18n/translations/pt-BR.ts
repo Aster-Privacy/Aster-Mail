@@ -11133,6 +11133,8 @@ export const pt_br = {
     priority_low: "Baixa",
     high_priority: "Prioridade alta",
     low_priority: "Prioridade baixa",
+    edit_subject: "Editar assunto",
+    reset_subject: "Redefinir assunto",
     field_not_editable: "Você não pode editar este campo",
     reply_quote_header: "Em {{ date }}, {{ name }} escreveu:",
     download_file_named: "Baixar {{ filename }}",

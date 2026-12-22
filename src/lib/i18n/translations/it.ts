@@ -11172,6 +11172,8 @@ export const it = {
     priority_low: "Bassa",
     high_priority: "Priorità alta",
     low_priority: "Priorità bassa",
+    edit_subject: "Modifica oggetto",
+    reset_subject: "Ripristina oggetto",
     field_not_editable: "Non puoi modificare questo campo",
     reply_quote_header: "Il {{ date }}, {{ name }} ha scritto:",
     download_file_named: "Scarica {{ filename }}",

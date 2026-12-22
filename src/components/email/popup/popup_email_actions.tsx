@@ -20,6 +20,7 @@
 //
 import type { UnsubscribeInfo } from "@/types/email";
 import type { MailItem } from "@/services/api/mail";
+import type { MessageLabels } from "@/components/email/hooks/use_message_labels";
 import type { TranslationKey } from "@/lib/i18n";
 import type { PopupSize } from "@/components/email/hooks/use_popup_viewer";
 
@@ -31,6 +32,7 @@ import {
   EllipsisHorizontalIcon,
   PrinterIcon,
   FolderIcon,
+  TagIcon,
 } from "@heroicons/react/24/solid";
 import {
   ArrowsPointingInIcon,
@@ -49,6 +51,7 @@ import {
   ReportPhishingIcon,
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
+import { use_label_picker } from "@/components/email/hooks/use_label_picker";
 import { PinIcon } from "@/components/common/icons";
 import { folder_option_indent } from "@/hooks/use_folders/tree";
 import { is_mail_item_in_trash } from "@/components/email/viewer_shared/trash_placement";
@@ -97,6 +100,7 @@ interface PopupEmailActionsProps {
   on_read_toggle: () => void;
   on_print: () => void;
   on_unsubscribe: () => void;
+  labels?: MessageLabels;
 }
 
 export function PopupEmailActions({
@@ -133,7 +137,10 @@ export function PopupEmailActions({
   on_read_toggle,
   on_print,
   on_unsubscribe,
+  labels,
 }: PopupEmailActionsProps) {
+  const { button_ref, more_ref, open_picker, keep_focus_in_picker, picker } =
+    use_label_picker(labels);
   const is_in_trash = is_mail_item_in_trash(mail_item);
   const trash_label = is_in_trash
     ? t("mail.delete_permanently")
@@ -306,9 +313,27 @@ export function PopupEmailActions({
         </Button>
       </Tooltip>
 
+      {labels && (
+        <Tooltip tip={t("common.labels")}>
+          <Button
+            ref={button_ref}
+            data-no-drag
+            aria-label={t("common.labels")}
+            className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
+            data-testid="viewer-labels-button"
+            size="icon"
+            variant="ghost"
+            onClick={open_picker}
+          >
+            <TagIcon className="size-5" />
+          </Button>
+        </Tooltip>
+      )}
+
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
+            ref={more_ref}
             data-no-drag
             className="h-9 w-9 rounded-full hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-[var(--icon-secondary)] hover:text-txt-primary"
             size="icon"
@@ -318,7 +343,11 @@ export function PopupEmailActions({
             <EllipsisHorizontalIcon className="size-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-48">
+        <DropdownMenuContent
+          align="end"
+          className="min-w-48"
+          onCloseAutoFocus={keep_focus_in_picker}
+        >
           <DropdownMenuItem onClick={on_read_toggle}>
             {is_read ? (
               <>
@@ -472,6 +501,12 @@ export function PopupEmailActions({
               {t("mail.move_to_folder")}
             </DropdownMenuItem>
           )}
+          {labels && (
+            <DropdownMenuItem onSelect={open_picker}>
+              <TagIcon className="w-4 h-4 me-2" />
+              {t("common.labels")}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={on_print}>
             <PrinterIcon className="w-4 h-4 me-2" />
@@ -485,6 +520,7 @@ export function PopupEmailActions({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+      {picker}
     </div>
   );
 }

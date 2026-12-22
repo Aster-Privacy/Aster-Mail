@@ -451,6 +451,12 @@ export function use_keyboard_shortcuts(
       return;
     }
 
+    if (key === "l" && !has_cmd && !has_shift) {
+      handle(h.on_labels);
+
+      return;
+    }
+
     if (key === "x" && !has_cmd && !has_shift) {
       handle(h.on_select_email);
 
