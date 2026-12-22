@@ -42,6 +42,7 @@ import {
   encrypt_import_attachments,
   encrypted_attachment_bytes,
 } from "./attachments";
+import { parse_mbox_header_summary } from "./mbox_parser";
 import { extract_part_filename, may_carry_attachments } from "./mime_utils";
 
 const PDF_BYTES = new TextEncoder().encode(
@@ -353,6 +354,108 @@ describe("EML attachments", () => {
     expect(email.text_body?.trim()).toBe("Hello plain");
     expect(email.html_body?.trim()).toBe("<p>Hello html</p>");
     expect(email.attachments).toEqual([]);
+  });
+});
+
+describe("body parts and attachments", () => {
+  function message(type: string, parts: [string, string][]): string {
+    return [
+      "From: sender@example.com",
+      "To: user@example.com",
+      "Subject: Parts",
+      "Message-ID: <parts@example.com>",
+      "Date: Mon, 05 Jan 2026 10:00:00 +0000",
+      `Content-Type: ${type}; boundary="b1"`,
+      "",
+      ...parts.flatMap(([part_type, content]) => [
+        "--b1",
+        `Content-Type: ${part_type}`,
+        "",
+        content,
+      ]),
+      "--b1--",
+      "",
+    ].join("\r\n");
+  }
+
+  it("keeps named body parts of an alternative message as the body", () => {
+    const email = parse_eml(
+      message("multipart/alternative", [
+        ['text/plain; name="body.txt"', "Hello plain"],
+        ['text/html; name="body.html"', "<p>Hello html</p>"],
+      ]),
+      { attachment_content: true },
+    );
+
+    expect(email.text_body?.trim()).toBe("Hello plain");
+    expect(email.html_body?.trim()).toBe("<p>Hello html</p>");
+    expect(email.attachments).toEqual([]);
+  });
+
+  it("keeps a named first part as the body and later named text as files", () => {
+    const email = parse_eml(
+      message("multipart/mixed", [
+        ['text/html; name="mail.html"', "<p>Invoice attached</p>"],
+        ['text/plain; name="notes.txt"', "Notes"],
+      ]),
+      { attachment_content: true },
+    );
+
+    expect(email.html_body?.trim()).toBe("<p>Invoice attached</p>");
+    expect(email.text_body).toBeNull();
+    expect(email.attachments.map((a) => a.filename)).toEqual(["notes.txt"]);
+  });
+
+  it("ignores unnamed alternative body formats", () => {
+    const email = parse_eml(
+      message("multipart/alternative", [
+        ["text/plain", "News"],
+        ["text/x-amp-html", "<html amp4email></html>"],
+        ["text/watch-html", "<b>News</b>"],
+        ["text/html", "<p>News</p>"],
+      ]),
+      { attachment_content: true },
+    );
+
+    expect(email.html_body?.trim()).toBe("<p>News</p>");
+    expect(email.attachments).toEqual([]);
+  });
+
+  it("ignores the text before the first boundary", () => {
+    const email = parse_eml(
+      message("multipart/mixed", [
+        ['text/plain; name="mail.txt"', "Real body"],
+      ]).replace(
+        "\r\n\r\n--b1",
+        "\r\n\r\nThis is a multi-part message.\r\n--b1",
+      ),
+      { attachment_content: true },
+    );
+
+    expect(email.text_body?.trim()).toBe("Real body");
+    expect(email.attachments).toEqual([]);
+  });
+
+  it("keeps the text of a message whose boundary never appears", () => {
+    const raw = message("multipart/mixed", [["text/plain", "Lost?"]])
+      .split("--b1")
+      .join("--other");
+
+    expect(parse_eml(raw).text_body).toContain("Lost?");
+  });
+
+  it("flags mbox invitations but not ordinary alternative messages", () => {
+    const invite = message("multipart/alternative", [
+      ["text/plain", "Sync"],
+      ["text/calendar; method=REQUEST", "BEGIN:VCALENDAR\r\nEND:VCALENDAR"],
+    ]);
+    const newsletter = message("multipart/alternative", [
+      ["text/plain", "News about text/calendar"],
+      ["text/html", "<p>News</p>"],
+    ]);
+
+    expect(parse_mbox_header_summary(invite).attachment_hint).toBe(true);
+    expect(parse_mbox_header_summary(newsletter).attachment_hint).toBe(false);
   });
 });
 

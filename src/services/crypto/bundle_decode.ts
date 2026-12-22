@@ -38,10 +38,18 @@ export function decode_optional_field(value: unknown): Uint8Array | null {
   }
 }
 
+export function is_uncompressed_p256_point(
+  raw: Uint8Array | null,
+): raw is Uint8Array {
+  return raw !== null && raw.length === 65 && raw[0] === 0x04;
+}
+
 function decode_bundle_field(value: unknown, field: string): Uint8Array {
   const decoded = decode_optional_field(value);
 
-  if (!decoded) throw new BundleUnreadableError(field);
+  if (!is_uncompressed_p256_point(decoded)) {
+    throw new BundleUnreadableError(field);
+  }
 
   return decoded;
 }

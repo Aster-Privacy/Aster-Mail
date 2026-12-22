@@ -10388,6 +10388,7 @@ export const id: Translations = {
     unsubscribe_some_need_website:
       "Anda perlu berhenti berlangganan melalui situs web beberapa pengirim.",
     open_page: "Buka halaman",
+    keep_subscription: "Tetap berlangganan",
     open_unsubscribe_page: "Buka halaman berhenti berlangganan",
     stop_receiving_from: "Berhenti menerima email dari",
     send_email: "Kirim email",

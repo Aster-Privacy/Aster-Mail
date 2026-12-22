@@ -11391,6 +11391,7 @@ export const fr = {
     op_starred_emails: "E-mails étoilés",
     op_unread_emails: "E-mails non lus",
     op_without_attachments: "Sans pièces jointes",
+    keep_subscription: "Conserver l’abonnement",
     open_unsubscribe_page: "Ouvrir la page de désinscription",
     param_removed_from_n_links: "{{param}} supprime de {{count}} lien(s)",
     reply_quote_header: "Le {{date}}, {{name}} a écrit :",

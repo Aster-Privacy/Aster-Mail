@@ -11172,6 +11172,7 @@ export const tr = {
     op_search_by_message_id: "Mesaj kimliğine göre ara",
     op_exclude_sender: "Göndericiden hariç tut",
     op_without_attachments: "Eksiz",
+    keep_subscription: "Aboneliği koru",
     open_unsubscribe_page: "Abonelik iptal sayfasını aç",
     tracking_protection: "İzleme Koruması",
     spy_pixels_blocked: "Gözetleme pikselleri engellendi",

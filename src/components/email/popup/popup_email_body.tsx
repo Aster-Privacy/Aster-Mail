@@ -408,6 +408,7 @@ export function PopupEmailBody({
               pending_earlier_count={pending_thread_count}
               subject={email.subject}
               thread_token={thread_token}
+              unsubscribe_sender={email.sender_email}
               unsubscribe_url={email.unsubscribe_info?.unsubscribe_link}
             />
           </div>

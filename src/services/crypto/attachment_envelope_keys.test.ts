@@ -340,12 +340,113 @@ describe("attachments of mail whose envelope lists no keys", () => {
     expect(new Uint8Array(opened)).toEqual(file_bytes);
   });
 
-  it("refuses imported attachments stored without encryption", async () => {
+  it("opens imported attachments stored without a key", async () => {
+    const meta = await decrypt_attachment_meta(
+      row_meta("", "imported.pdf"),
+      zero_nonce,
+      "mail-2",
+      0,
+    );
+
+    expect(meta.filename).toBe("imported.pdf");
+
+    const open = () =>
+      decrypt_attachment_data(
+        array_to_base64(file_bytes),
+        zero_nonce,
+        "",
+        "mail-2",
+        0,
+      );
+
+    await expect(open()).rejects.toThrow(/key unavailable/);
+
+    registry.note_opened_without_attachment_list("mail-2");
+
+    expect(new Uint8Array(await open())).toEqual(file_bytes);
+  });
+
+  it("opens imported attachments that an unsealed envelope lists", async () => {
+    list_keys("mail-1", [
+      {
+        seq: 0,
+        key: array_to_base64(random_bytes(32)),
+        filename: "imported.pdf",
+        size: file_bytes.byteLength,
+      },
+    ]);
+
+    const open = (data: Uint8Array, nonce = zero_nonce) =>
+      decrypt_attachment_data(array_to_base64(data), nonce, "", "mail-1", 0);
+
+    await expect(open(file_bytes)).rejects.toThrow();
+
+    registry.note_opened_without_attachment_list("mail-1");
+
+    expect(new Uint8Array(await open(file_bytes))).toEqual(file_bytes);
+    await expect(open(planted_bytes)).rejects.toThrow(/size differs/);
+    await expect(open(new Uint8Array(0))).rejects.toThrow();
     await expect(
-      decrypt_attachment_meta(row_meta("", "imported.pdf"), zero_nonce, "mail-2", 0),
+      open(file_bytes, array_to_base64(random_bytes(12))),
+    ).rejects.toThrow();
+  });
+
+  it.each([
+    ["with a digest", { sha256: "00".repeat(32) }],
+    ["without a digest", {}],
+  ])("keeps a sealed list strict %s", async (_label, extra) => {
+    registry.register_sealed_attachment_manifest("mail-1", [
+      {
+        seq: 0,
+        key: array_to_base64(random_bytes(32)),
+        filename: "sealed.pdf",
+        size: file_bytes.byteLength,
+        ...extra,
+      },
+    ]);
+    expect(registry.has_sealed_attachment_manifest("mail-1")).toBe(true);
+
+    for (const seq of [0, 1]) {
+      await expect(
+        decrypt_attachment_data(
+          array_to_base64(file_bytes),
+          zero_nonce,
+          "",
+          "mail-1",
+          seq,
+        ),
+      ).rejects.toThrow();
+    }
+
+    const meta = await resolve_attachment_meta({
+      encrypted_meta: row_meta("", "planted.pdf"),
+      meta_nonce: zero_nonce,
+      mail_item_id: "mail-1",
+      seq_num: 1,
+    });
+
+    expect(meta.filename).toBeNull();
+  });
+
+  it("keeps an empty sealed list strict", async () => {
+    registry.register_sealed_attachment_manifest("mail-1", []);
+
+    await expect(
+      decrypt_attachment_data(
+        array_to_base64(file_bytes),
+        zero_nonce,
+        "",
+        "mail-1",
+        0,
+      ),
     ).rejects.toThrow();
     await expect(
-      decrypt_attachment_data(array_to_base64(file_bytes), zero_nonce, "", "mail-2", 0),
+      decrypt_attachment_meta(
+        row_meta("", "planted.pdf"),
+        zero_nonce,
+        "mail-1",
+        0,
+      ),
     ).rejects.toThrow();
   });
 

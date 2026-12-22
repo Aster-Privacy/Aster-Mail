@@ -193,8 +193,14 @@ export default function SignInPage() {
                     { email: checkout_confirm_email },
                   )}
                 </p>
+                <TurnstileWidget
+                  ref={turnstile_ref}
+                  on_expire={() => set_captcha_token("")}
+                  on_verify={set_captcha_token}
+                />
                 <Button
-                  className="w-full"
+                  className="w-full mt-4"
+                  disabled={!!TURNSTILE_SITE_KEY && !captcha_token}
                   size="xl"
                   variant="depth"
                   onClick={confirm_checkout_login}

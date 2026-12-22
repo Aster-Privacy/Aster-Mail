@@ -118,11 +118,6 @@ export interface RecipientPinSnapshot {
   owner_retired?: string[];
 }
 
-export interface PinnedIdentity {
-  id: string;
-  fingerprint: string | null;
-}
-
 interface StoredUntrustedFlag {
   flagged_at: number;
   version?: number;
@@ -401,6 +396,19 @@ function load_untrusted_flag(
   );
 }
 
+async function note_identity_change_in_lock(
+  slot: ContactSlot,
+  previous_fingerprint: string,
+  fingerprint: string,
+): Promise<void> {
+  await settle_owner_pin_order_in_lock(slot);
+  await write_contact_entry(IDENTITY_CHANGE_PREFIX, slot, {
+    previous_fingerprint,
+    fingerprint,
+    changed_at: Date.now(),
+  } satisfies IdentityChangeRecord);
+}
+
 async function pin_identity_in_lock(
   slot: ContactSlot,
   pin_id: string,
@@ -460,7 +468,7 @@ async function pin_identity_in_lock(
       return "drift";
     }
 
-    await settle_owner_pin_order_in_lock(slot);
+    await note_identity_change_in_lock(slot, existing.fingerprint, fingerprint);
     await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       fingerprint,
       verified,
@@ -475,11 +483,6 @@ async function pin_identity_in_lock(
       ...keys_digest_field(null, keys_digest, signed_at),
       ...replaced_pin_field(existing, fingerprint),
     } satisfies StoredIdentityPin);
-    await write_contact_entry(IDENTITY_CHANGE_PREFIX, slot, {
-      previous_fingerprint: existing.fingerprint,
-      fingerprint,
-      changed_at: Date.now(),
-    } satisfies IdentityChangeRecord);
 
     record_peer_identity_event(pin_id, "rotated");
 
@@ -601,7 +604,7 @@ export async function adopt_endorsed_identity_in_lock(
   if (existing.rotated && existing.fingerprint !== fingerprint) return null;
   if (is_retired_key(existing, fingerprint)) return null;
   if (existing.fingerprint !== fingerprint) {
-    await settle_owner_pin_order_in_lock(slot);
+    await note_identity_change_in_lock(slot, existing.fingerprint, fingerprint);
   }
 
   await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
@@ -621,15 +624,7 @@ export async function adopt_endorsed_identity_in_lock(
     ...replaced_pin_field(existing, fingerprint),
   } satisfies StoredIdentityPin);
 
-  if (existing.fingerprint === fingerprint) return "ok";
-
-  await write_contact_entry(IDENTITY_CHANGE_PREFIX, slot, {
-    previous_fingerprint: existing.fingerprint,
-    fingerprint,
-    changed_at: Date.now(),
-  } satisfies IdentityChangeRecord);
-
-  return "rotated";
+  return existing.fingerprint === fingerprint ? "ok" : "rotated";
 }
 
 export async function flag_recipient_untrusted(pin_id: string): Promise<void> {
@@ -1496,27 +1491,6 @@ export async function identity_pin_presence(
     return read.state === "unreadable" ? "unreadable" : "unavailable";
   } catch {
     return "unreadable";
-  }
-}
-
-export async function lookup_pinned_identity(
-  pin_id: string,
-): Promise<PinnedIdentity | null> {
-  try {
-    const slot = await open_pins(pin_id);
-
-    if (!slot) return null;
-
-    const read = await load_identity_pin(slot);
-
-    if (!is_settled(read)) return null;
-
-    return {
-      id: slot.contact.id,
-      fingerprint: settled_value(read)?.fingerprint ?? null,
-    };
-  } catch {
-    return null;
   }
 }
 

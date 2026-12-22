@@ -11368,6 +11368,7 @@ export const de = {
     op_starred_emails: "Markierte E-Mails",
     op_unread_emails: "Ungelesene E-Mails",
     op_without_attachments: "Ohne Anhänge",
+    keep_subscription: "Abo behalten",
     open_unsubscribe_page: "Abmeldeseite öffnen",
     param_removed_from_n_links: "{{param}} aus {{count}} Link(s) entfernt",
     reply_quote_header: "Am {{ date }} schrieb {{ name }}:",

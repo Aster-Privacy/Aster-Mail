@@ -65,7 +65,10 @@ import {
 } from "./session_confirmation";
 
 import { ensure_ratchet_keys } from "@/services/crypto/ensure_ratchet_keys";
-import { retry_pending_contact_cleanup } from "@/services/crypto/pending_contact_cleanup";
+import {
+  finish_contact_cleanup_before_sign_in,
+  retry_pending_contact_cleanup,
+} from "@/services/crypto/pending_contact_cleanup";
 import { forget_reported_capability } from "@/services/crypto/envelope_capability";
 import { check_recovery_backup_coverage } from "@/services/crypto/recovery_backup_refresh";
 import {
@@ -1256,6 +1259,7 @@ export function use_auth_account_state() {
         end_session_confirmation();
 
         try {
+          await finish_contact_cleanup_before_sign_in(user.id);
           refuse_rolled_back_vault_with_notice(
             user.id,
             vault,
@@ -1430,6 +1434,7 @@ export function use_auth_account_state() {
       vault_recovered_write_count?: number,
     ) => {
       end_session_confirmation();
+      await finish_contact_cleanup_before_sign_in(user.id);
       refuse_rolled_back_vault_with_notice(
         user.id,
         vault,

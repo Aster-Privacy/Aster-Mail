@@ -11338,6 +11338,7 @@ export const it = {
     op_exclude_sender: "Escludi mittente",
     op_without_attachments: "Senza allegati",
     shortcut_next_email: "Email successiva",
+    keep_subscription: "Mantieni iscrizione",
     open_unsubscribe_page: "Apri pagina di annullamento iscrizione",
     tracking_protection: "Protezione dal tracciamento",
     spy_pixels_blocked: "Pixel spia bloccati",

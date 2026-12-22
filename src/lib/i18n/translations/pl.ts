@@ -11522,6 +11522,7 @@ export const pl = {
     op_search_by_message_id: "Szukaj według ID wiadomości",
     op_exclude_sender: "Wyklucz nadawcę",
     op_without_attachments: "Bez załączników",
+    keep_subscription: "Zachowaj subskrypcję",
     open_unsubscribe_page: "Otwórz stronę wypisania",
     tracking_protection: "Ochrona przed śledzeniem",
     spy_pixels_blocked: "Piksele szpiegowskie zablokowane",

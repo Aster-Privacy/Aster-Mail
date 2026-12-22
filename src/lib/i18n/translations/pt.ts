@@ -11360,6 +11360,7 @@ export const pt = {
     op_exclude_sender: "Excluir remetente",
     op_without_attachments: "Sem anexos",
     shortcut_next_email: "Próximo e-mail",
+    keep_subscription: "Manter subscrição",
     open_unsubscribe_page: "Abrir página de cancelamento da subscrição",
     tracking_protection: "Proteção contra rastreamento",
     spy_pixels_blocked: "Pixels espiões bloqueados",

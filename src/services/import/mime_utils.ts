@@ -653,6 +653,19 @@ function is_body_text_type(mime_type: string): boolean {
   return mime_type === "text/plain" || mime_type === "text/html";
 }
 
+const ALTERNATIVE_BODY_TYPES = new Set([
+  "text/x-amp-html",
+  "text/watch-html",
+  "text/enriched",
+  "text/richtext",
+]);
+
+export function has_calendar_part(raw_body: string): boolean {
+  return /^content-type:[ \t]*(?:\r?\n[ \t]+)?text\/calendar\b/im.test(
+    raw_body,
+  );
+}
+
 export function may_carry_attachments(
   content_type: string | undefined,
 ): boolean {
@@ -673,6 +686,8 @@ export function parse_multipart(
     remaining: MAX_IMPORT_ATTACHMENTS_TOTAL_BYTES,
     count: 0,
   },
+  container_type = "multipart/mixed",
+  first_part_is_body = true,
 ): {
   html: string | null;
   text: string | null;
@@ -683,11 +698,18 @@ export function parse_multipart(
   let html: string | null = null;
   let text: string | null = null;
   const attachments: ParsedAttachment[] = [];
+  const is_alternative = /^\s*multipart\/alternative\b/i.test(container_type);
+  let part_count = 0;
 
-  for (const part of parts) {
+  for (const part of parts.length > 1 ? parts.slice(1) : parts) {
     const trimmed = part.trim();
 
     if (trimmed === "" || trimmed === "--") continue;
+
+    const may_be_body =
+      is_alternative || (first_part_is_body && part_count === 0);
+
+    part_count += 1;
 
     const normalized_part = part.replace(/^[\r\n]+/, "");
     const { headers: part_headers_raw, body: part_body } =
@@ -701,7 +723,12 @@ export function parse_multipart(
       !mime_type.startsWith("multipart/") &&
       extract_part_filename(disposition, content_type) !== null;
 
-    if (!is_body_part(disposition) || has_name) {
+    const is_named_body =
+      may_be_body &&
+      ((mime_type === "text/html" && !html) ||
+        (mime_type === "text/plain" && !text));
+
+    if (!is_body_part(disposition) || (has_name && !is_named_body)) {
       attachments.push(
         build_attachment(
           part_headers,
@@ -722,6 +749,8 @@ export function parse_multipart(
           nested_boundary,
           options,
           budget,
+          mime_type,
+          may_be_body,
         );
 
         if (!html && nested.html) html = nested.html;
@@ -732,7 +761,11 @@ export function parse_multipart(
       html = decode_body(part_body, encoding, extract_charset(content_type));
     } else if (mime_type === "text/plain" && !text) {
       text = decode_text_part(part_body, encoding, content_type);
-    } else if (!is_body_text_type(mime_type) && part_body.trim().length > 0) {
+    } else if (
+      !is_body_text_type(mime_type) &&
+      !ALTERNATIVE_BODY_TYPES.has(mime_type) &&
+      part_body.trim().length > 0
+    ) {
       attachments.push(
         build_attachment(
           part_headers,

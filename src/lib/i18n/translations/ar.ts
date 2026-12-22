@@ -11149,6 +11149,7 @@ export const ar = {
     fonts: "الخطوط",
     image: "صورة",
     stylesheet: "ورقة أنماط",
+    keep_subscription: "الاحتفاظ بالاشتراك",
     open_unsubscribe_page: "فتح صفحة إلغاء الاشتراك",
     sort_by: "الترتيب حسب",
     sort_date: "التاريخ",

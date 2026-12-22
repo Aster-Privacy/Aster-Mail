@@ -10185,6 +10185,7 @@ export const zh_CN = {
     op_search_by_message_id: "按消息 ID 搜索",
     op_exclude_sender: "排除发件人",
     op_without_attachments: "无附件",
+    keep_subscription: "保留订阅",
     open_unsubscribe_page: "打开退订页面",
     message_label: "邮件",
     sort_by: "排序方式",
