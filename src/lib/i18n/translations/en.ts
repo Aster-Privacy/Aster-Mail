@@ -1382,7 +1382,9 @@ export const en: Translations = {
     post_quantum_downgrade_title:
       "Send without the expected post-quantum keys?",
     post_quantum_downgrade_message:
-      "{{recipients}} publishes post-quantum keys, but the key bundle delivered for this message has none. A server problem can cause this, and so can tampering with the key lookup. To keep post-quantum protection, cancel and try again later.",
+      "{{recipients}} publishes post-quantum keys, but Aster found none it can confirm for this message. A server problem can cause this, and so can tampering with the key lookup. To keep post-quantum protection, cancel and try again later.",
+    post_quantum_unverified_message:
+      "Aster could not confirm post-quantum keys for {{recipients}}, so this message can only use standard end-to-end encryption. Try again in a moment, or ask them to open Aster to republish their keys.",
     empty_body_error:
       "Add a subject or message text before you send.",
     duplicate_send_blocked:
@@ -9967,6 +9969,9 @@ export const en: Translations = {
     sidebar_show_all_folders_description: "Show every folder in the sidebar, not only the first five.",
     sidebar_spam_unread_count: "Show unread count on Spam",
     sidebar_spam_unread_count_description: "Show how many messages in Spam are unread, so real mail that lands there doesn't go unnoticed.",
+    sidebar_label_unread_count: "Show unread count on labels",
+    sidebar_label_unread_count_description:
+      "Show how many conversations with each label are unread.",
     sidebar_move_section_up: "Move {{name}} up",
     sidebar_move_section_down: "Move {{name}} down",
     screener_tab: "Screener",
@@ -10181,6 +10186,8 @@ export const en: Translations = {
     pdf_password_protected: "Password-protected",
     translation_offer: "This message is in {{language}}.",
     translation_translate: "Translate",
+    translation_translate_to: "Translate to {{language}}",
+    translation_message_language: "Message language",
     translation_offer_download:
       "This message is in {{language}}. Translating it downloads a language pack.",
     translation_translate_download: "Translate ({{size}} download)",
@@ -12108,6 +12115,10 @@ export const en: Translations = {
       "No Aster Mail account uses {{recipients}}. Check the spelling, then try again. Your draft is saved.",
     post_quantum_unavailable:
       "Aster keeps messages between Aster accounts under post-quantum encryption, and {{recipients}} has not published post-quantum keys yet. Ask them to open Aster or update their app, then try again. Your draft is saved.",
+    post_quantum_unverified:
+      "Aster keeps messages between Aster accounts under post-quantum encryption, and Aster could not confirm post-quantum keys for {{recipients}}. Try again in a moment, or ask them to open Aster. Your draft is saved.",
+    post_quantum_downgraded:
+      "{{recipients}} publishes post-quantum keys, but Aster found none it can confirm for this message. A server problem can cause this, and so can tampering with the key lookup. Try again later. Your draft is saved.",
     cannot_send_no_recovery_key:
       "Aster can't send this message yet because the recipient's account is missing the keys needed to read it. Ask them to open Aster on any device or update their app to refresh those keys, then try again. Your draft is saved.",
     message_password_too_weak:
@@ -13769,6 +13780,7 @@ export const en: Translations = {
     sidebar_mail_items: "sidebar, mailboxes, folders, show folders, hide folders",
     sidebar_show_all_folders: "folders, show all folders, more folders, expand folders, sidebar",
     sidebar_spam_unread_count: "spam, junk, unread, count, badge, sidebar",
+    sidebar_label_unread_count: "labels, tags, unread, count, badge, sidebar",
     quick_preview_text: "preview, snippet, message preview, preview lines",
     signature: "signature, sign off, footer",
     haptic_feedback_title: "haptics, vibration, vibrate, feedback",

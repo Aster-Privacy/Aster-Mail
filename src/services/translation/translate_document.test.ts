@@ -404,3 +404,81 @@ describe("digit preservation", () => {
     ).toBeNull();
   });
 });
+
+describe("mixed language content", () => {
+  const ENGLISH =
+    "The meeting is on Monday and you can bring your own lunch if it is easier for you.";
+  const GERMAN =
+    "Das Treffen ist am Montag und Sie können auch Ihr eigenes Essen mitbringen, wenn das für Sie einfacher ist.";
+
+  function track_inputs(): string[] {
+    const inputs: string[] = [];
+
+    translate_impl = async (segments) => {
+      inputs.push(...segments);
+
+      return segments.map((segment) => `[${segment}]`);
+    };
+
+    return inputs;
+  }
+
+  it("keeps the parts that are not in the source language", async () => {
+    const inputs = track_inputs();
+    const root = mount(
+      `<p>${ENGLISH}</p><p>See below.</p><p>${ENGLISH}</p><p>${GERMAN}</p><p>Bis bald.</p><p>${GERMAN}</p>`,
+    );
+
+    const result = await translate_message_body({
+      root,
+      account_id: "acct-1",
+      message_id: "mixed-parts",
+      from: "de",
+      to: "en",
+      signal: fresh_signal(),
+    });
+
+    const parts = Array.from(root.querySelectorAll("p")).map(
+      (node) => node.textContent,
+    );
+
+    expect(result.translated).toBe(true);
+    expect(parts.slice(0, 3)).toEqual([ENGLISH, "See below.", ENGLISH]);
+    expect(parts.slice(3)).toEqual([
+      `[${GERMAN}]`,
+      "[Bis bald.]",
+      `[${GERMAN}]`,
+    ]);
+    expect(inputs.some((text) => text.includes("Monday"))).toBe(false);
+  });
+
+  it("translates a japanese part written only in kanji", async () => {
+    track_inputs();
+
+    const address = "東京都千代田区丸の内一丁目九番一号";
+    const root = mount(`<p>本日はお知らせがあります。</p><p>${address}</p>`);
+
+    await translate_message_body({
+      root,
+      account_id: "acct-1",
+      message_id: "kanji-part",
+      from: "ja",
+      to: "en",
+      signal: fresh_signal(),
+    });
+
+    expect(root.querySelectorAll("p")[1].textContent).not.toBe(address);
+  });
+
+  it("keeps a subject that is not in the source language", async () => {
+    const inputs = track_inputs();
+
+    expect(
+      await translate_plain_text(ENGLISH, "de", "en", fresh_signal()),
+    ).toBeNull();
+    expect(inputs).toEqual([]);
+    expect(await translate_plain_text(GERMAN, "de", "en", fresh_signal())).toBe(
+      `[${GERMAN}]`,
+    );
+  });
+});

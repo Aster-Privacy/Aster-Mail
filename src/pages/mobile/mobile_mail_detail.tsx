@@ -39,6 +39,7 @@ import {
   MobileToolbarCustomizerSheet,
   MobileMessageDetailsSheet,
 } from "./mobile_detail_sheets";
+import { MobileTranslateSheet } from "./mobile_translate_sheet";
 import { swipe_nav_state } from "./mobile_mail_detail_swipe";
 import { use_mobile_mail_detail } from "./use_mobile_mail_detail";
 
@@ -77,6 +78,7 @@ import {
 import { same_address_ignoring_dots } from "@/utils/address_dots";
 import { has_sender_identity_doubt, is_spam_reportable } from "@/lib/utils";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
+import { use_can_translate } from "@/components/email/translation_request_store";
 
 function open_image_loading_settings() {
   open_settings_target({ section: "behavior" });
@@ -166,6 +168,7 @@ function MobileMailDetail() {
     handle_view_source,
     menu_plain_view,
     handle_toggle_plain_view,
+    handle_translate,
     handle_report_phishing,
     handle_menu_archive,
     handle_menu_trash,
@@ -195,6 +198,7 @@ function MobileMailDetail() {
       ),
     [label_tokens, tags_state.tags],
   );
+  const [translate_id, set_translate_id] = useState<string | null>(null);
   const category_options = use_category_tab_options();
   const category_item =
     preferences.inbox_categories_enabled !== false &&
@@ -220,6 +224,7 @@ function MobileMailDetail() {
         detail.current_user_email ?? "",
       ),
     );
+  const menu_is_translatable = use_can_translate(live_menu_message?.id ?? "");
   const menu_is_reported = use_phishing_reported(live_menu_message?.id);
   const code_extraction = use_email_extraction(
     detail.email
@@ -603,6 +608,14 @@ function MobileMailDetail() {
           set_menu_message(null);
         }}
         on_toggle_star={handle_toggle_star}
+        on_translate={
+          menu_is_translatable
+            ? () => {
+                set_translate_id(live_menu_message?.id ?? null);
+                set_menu_message(null);
+              }
+            : undefined
+        }
         on_trash={handle_menu_trash}
         on_view_source={handle_view_source}
         plain_view={menu_plain_view}
@@ -656,6 +669,15 @@ function MobileMailDetail() {
             category,
             { t: detail.t, custom_categories: preferences.custom_categories },
           );
+        }}
+      />
+
+      <MobileTranslateSheet
+        is_open={translate_id !== null}
+        on_close={() => set_translate_id(null)}
+        on_select={(language) => {
+          if (translate_id) handle_translate(translate_id, language);
+          set_translate_id(null);
         }}
       />
 

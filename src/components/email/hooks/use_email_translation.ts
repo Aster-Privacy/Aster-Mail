@@ -24,6 +24,11 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 import {
+  type TranslationRequest,
+  use_translation_request,
+  use_translation_request_scope,
+} from "@/components/email/translation_request_store";
+import {
   derive_accepted_languages,
   primary_target,
 } from "@/services/translation/accepted_languages";
@@ -242,6 +247,12 @@ export function use_email_translation({
   }, [preferences.translate_languages]);
 
   const mode = preferences.translate_incoming;
+  const request = use_translation_request(email_id);
+
+  use_translation_request_scope(email_id);
+
+  const requested_language =
+    request && request.language !== target_language ? request.language : null;
 
   const [status, set_status] = useState<TranslationStatus>("idle");
   const [source_language, set_source_language] = useState<LanguageCode | null>(
@@ -258,6 +269,7 @@ export function use_email_translation({
 
   const target_ref = useRef<RenderTarget | null>(null);
   const abort_ref = useRef<AbortController | null>(null);
+  const handled_request_ref = useRef<TranslationRequest | undefined>(undefined);
   const source_ref = useRef<LanguageCode | null>(null);
   const last_translated_subject_ref = useRef<string | null>(null);
   const status_ref = useRef<TranslationStatus>(status);
@@ -266,6 +278,7 @@ export function use_email_translation({
     target_language,
     configured_accepted,
     never_languages,
+    requested_language,
   });
 
   config_ref.current = {
@@ -273,6 +286,7 @@ export function use_email_translation({
     target_language,
     configured_accepted,
     never_languages,
+    requested_language,
   };
   status_ref.current = status;
 
@@ -425,7 +439,17 @@ export function use_email_translation({
         configured_accepted: current_configured,
         never_languages: current_never,
         target_language: current_target,
+        requested_language: current_request,
       } = config_ref.current;
+
+      if (current_request) {
+        source_ref.current = current_request;
+        set_source_language(current_request);
+        set_download_bytes(0);
+        void offer_translation(current_request, true);
+
+        return;
+      }
 
       const decision = decide_translation({
         mode: current_mode,
@@ -481,7 +505,7 @@ export function use_email_translation({
     [run_detection, abort_active],
   );
 
-  const revoke_translation = useCallback(() => {
+  const restore_body = useCallback(() => {
     const render = target_ref.current;
 
     abort_active();
@@ -493,14 +517,31 @@ export function use_email_translation({
       render.remeasure();
     }
 
-    source_ref.current = null;
     last_translated_subject_ref.current = null;
-    set_source_language(null);
     set_showing_original(false);
     set_translated_subject(null);
+  }, [abort_active]);
+
+  const revoke_translation = useCallback(() => {
+    restore_body();
+    source_ref.current = null;
+    set_source_language(null);
     set_download_bytes(0);
     set_status("idle");
-  }, [abort_active]);
+  }, [restore_body]);
+
+  useEffect(() => {
+    if (!request || handled_request_ref.current === request) return;
+
+    handled_request_ref.current = request;
+
+    const render = target_ref.current;
+
+    if (!render) return;
+
+    restore_body();
+    run_detection(render.body);
+  }, [request, restore_body, run_detection]);
 
   useEffect(() => {
     const render = target_ref.current;
@@ -510,6 +551,8 @@ export function use_email_translation({
     const current_status = status_ref.current;
 
     if (current_status === "translating" || current_status === "translated") {
+      if (config_ref.current.requested_language) return;
+
       const {
         mode: current_mode,
         target_language: current_target,

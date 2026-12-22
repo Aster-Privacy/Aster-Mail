@@ -2214,7 +2214,9 @@ export const nl = {
     post_quantum_downgrade_title:
       "Verzenden zonder de verwachte post-quantumsleutels?",
     post_quantum_downgrade_message:
-      "{{recipients}} publiceert post-quantumsleutels, maar de sleutelset die voor dit bericht is opgehaald bevat er geen. Dit kan door een serverprobleem komen of door manipulatie van de sleutelopvraging. Annuleer en probeer het later opnieuw om de post-quantumbescherming te behouden.",
+      "{{recipients}} publiceert post-quantumsleutels, maar Aster heeft er geen gevonden die voor dit bericht te bevestigen is. Dit kan door een serverprobleem komen of door manipulatie van de sleutelopvraging. Annuleer en probeer het later opnieuw om de post-quantumbescherming te behouden.",
+    post_quantum_unverified_message:
+      "Aster kon de post-quantumsleutels van {{recipients}} niet bevestigen, dus dit bericht kan alleen standaard end-to-endversleuteling gebruiken. Probeer het zo opnieuw of vraag of diegene Aster opent om de sleutels opnieuw te publiceren.",
     post_quantum_unavailable_message:
       "{{recipients}} heeft nog geen post-quantumsleutels gepubliceerd, dus dit bericht kan alleen standaard end-to-endversleuteling gebruiken. Vraag of diegene Aster opent of de app bijwerkt om post-quantumbeveiliging weer aan te zetten.",
     too_many_attachments:
@@ -10181,6 +10183,9 @@ export const nl = {
     sidebar_show_all_folders_description: "Toont alle mappen in de zijbalk, niet alleen de eerste vijf.",
     sidebar_spam_unread_count: "Aantal ongelezen bij Spam tonen",
     sidebar_spam_unread_count_description: "Toont hoeveel berichten in Spam ongelezen zijn, zodat echte e-mail die daar belandt niet onopgemerkt blijft.",
+    sidebar_label_unread_count: "Aantal ongelezen bij labels tonen",
+    sidebar_label_unread_count_description:
+      "Toont hoeveel gesprekken met elk label ongelezen zijn.",
     sidebar_move_section_up: "{{name}} omhoog verplaatsen",
     sidebar_move_section_down: "{{name}} omlaag verplaatsen",
     screener_tab: "Afzenderfilter",
@@ -10395,6 +10400,8 @@ export const nl = {
     attachments: "Bijlagen",
     translation_offer: "Dit bericht is in het {{language}}.",
     translation_translate: "Vertalen",
+    translation_translate_to: "Vertalen naar het {{language}}",
+    translation_message_language: "Taal van het bericht",
     translation_offer_download:
       "Dit bericht is in het {{language}}. Vertalen downloadt een taalpakket.",
     translation_translate_download: "Vertalen ({{size}} download)",
@@ -12547,6 +12554,10 @@ export const nl = {
       "Alle {{count}} e-mails in dit bestand zijn overgeslagen omdat bij elk een afzender of inhoud ontbrak, dus er is niets geïmporteerd. Controleer de bronexport en probeer het opnieuw.",
     post_quantum_unavailable:
       "Aster beveiligt berichten tussen Aster-accounts met post-quantumversleuteling, en {{recipients}} heeft nog geen post-quantumsleutels gepubliceerd. Vraag of diegene Aster opent of de app bijwerkt en probeer het opnieuw. Je concept is opgeslagen.",
+    post_quantum_unverified:
+      "Aster beveiligt berichten tussen Aster-accounts met post-quantumversleuteling en kon de post-quantumsleutels van {{recipients}} niet bevestigen. Probeer het zo opnieuw of vraag of diegene Aster opent. Je concept is opgeslagen.",
+    post_quantum_downgraded:
+      "{{recipients}} publiceert post-quantumsleutels, maar Aster heeft er geen gevonden die voor dit bericht te bevestigen is. Dit kan door een serverprobleem komen of door manipulatie van de sleutelopvraging. Probeer het later opnieuw. Je concept is opgeslagen.",
     load_failed: "Kan dit niet laden. Probeer het opnieuw.",
     data_integrity_failed:
       "Deze gegevens zijn niet door de integriteitscontrole gekomen en zijn niet geladen.",
@@ -14050,6 +14061,8 @@ export const nl = {
     sidebar_mail_items: "zijbalk, mailboxen, mappen, mappen tonen, mappen verbergen",
     sidebar_show_all_folders: "mappen, alle mappen tonen, meer mappen, mappen uitvouwen, zijbalk",
     sidebar_spam_unread_count: "spam, ongewenst, ongelezen, aantal, teller, zijbalk",
+    sidebar_label_unread_count:
+      "labels, tags, ongelezen, aantal, teller, zijbalk",
     quick_preview_text: "voorbeeld, fragment, berichtvoorbeeld, voorbeeldregels",
     signature: "handtekening, afsluiting, voettekst",
     haptic_feedback_title: "haptiek, trilling, trillen, haptische feedback",
