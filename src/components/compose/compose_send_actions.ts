@@ -428,6 +428,7 @@ export async function execute_internal_send(
     is_plain_text?: boolean;
     priority?: OutgoingPriority;
     thread_id?: string;
+    in_reply_to?: string;
   },
 ): Promise<boolean> {
   if (refused_for_owner(ctx)) return false;
