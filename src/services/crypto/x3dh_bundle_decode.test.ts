@@ -145,4 +145,32 @@ describe("a recipient bundle with an unreadable key", () => {
       expect(error).toBeInstanceOf(LaneKeyRecordRefusedError);
     },
   );
+
+  it.each([
+    ["kem_identity_key", "compressed"],
+    ["kem_identity_key", "short"],
+    ["signed_prekey", "compressed"],
+    ["signed_prekey", "short"],
+  ] as const)(
+    "refuses the bundle with a typed error when %s is %s",
+    async (field, form) => {
+      const parties = await build_parties();
+      const raw = Uint8Array.from(atob(parties.bundle[field]), (char) =>
+        char.charCodeAt(0),
+      );
+      const changed =
+        form === "short"
+          ? raw.slice(0, 64)
+          : Uint8Array.of(2 + (raw[64] & 1), ...raw.slice(1, 33));
+
+      parties.bundle[field] = array_to_base64(changed);
+
+      const error = await perform_x3dh_sender(
+        parties.sender_identity.secret_key_jwk,
+        parties.bundle,
+      ).catch((err: unknown) => err);
+
+      expect(error).toBeInstanceOf(BundleUnreadableError);
+    },
+  );
 });

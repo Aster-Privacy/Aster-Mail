@@ -656,6 +656,7 @@ export function FullEmailViewer({
                 thread_list_ref={viewer.thread_list_ref}
                 thread_messages={viewer.thread_messages}
                 thread_sanitized={viewer.thread_sanitized}
+                unsubscribe_sender={email.sender_email}
                 unsubscribe_url={email.unsubscribe_info?.unsubscribe_link}
               />
             </div>

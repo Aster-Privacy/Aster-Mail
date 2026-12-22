@@ -661,7 +661,7 @@ describe("bound ratchet header", () => {
     expect(unbound.is_session_bound()).toBe(false);
     expect(unbound.is_account_unbound()).toBe(true);
     expect(
-      DoubleRatchet.try_deserialize(await bob.serialize())?.is_session_bound(),
+      DoubleRatchet.deserialize(await bob.serialize()).is_session_bound(),
     ).toBe(true);
   });
 

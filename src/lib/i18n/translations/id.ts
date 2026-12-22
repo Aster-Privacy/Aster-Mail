@@ -7359,6 +7359,8 @@ export const id: Translations = {
     account_chooser_title: "Pilih akun",
     account_chooser_body:
       "Alamat ini tidak cocok dengan akun yang sedang masuk di perangkat ini. Pilih akun untuk melanjutkan.",
+    account_chooser_signed_out_body:
+      "Pilih akun yang tersimpan di perangkat ini untuk melanjutkan.",
     account_chooser_empty: "Tidak ada akun yang sedang masuk di perangkat ini.",
     captcha_load_failed:
       "Pemeriksaan keamanan tidak dapat dimuat. Periksa koneksi atau pemblokir konten Anda, lalu coba lagi.",
@@ -7409,6 +7411,10 @@ export const id: Translations = {
       "Pemasangan perangkat tidak selesai. Mulai lagi dari aplikasi desktop. Akun Anda tidak berubah.",
     signing_in: "Sedang masuk...",
     device_code_title: "Hubungkan perangkat ini",
+    device_code_for_account:
+      "Untuk masuk ke {{email}}, setujui kode ini dari akun tersebut. Jika Anda menyetujuinya dari akun lain, Anda akan masuk ke akun lain itu.",
+    device_code_any_account:
+      "Kode ini membuat Anda masuk ke akun yang Anda gunakan untuk menyetujuinya.",
     device_code_instruction:
       "Masukkan kode ini di app.astermail.org/link-device untuk menghubungkan akun Anda.",
     device_code_copy: "Salin kode",
@@ -10391,6 +10397,7 @@ export const id: Translations = {
     unsubscribe_some_need_website:
       "Anda perlu berhenti berlangganan melalui situs web beberapa pengirim.",
     open_page: "Buka halaman",
+    keep_subscription: "Tetap berlangganan",
     open_unsubscribe_page: "Buka halaman berhenti berlangganan",
     stop_receiving_from: "Berhenti menerima email dari",
     send_email: "Kirim email",

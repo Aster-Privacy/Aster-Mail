@@ -25,7 +25,8 @@ import {
   dismiss_recovery_code_refresh,
   has_outdated_recovery_codes,
   is_outdated_recovery_code,
-  is_recovery_code_refresh_due,
+  is_recovery_code_refresh_deferred,
+  needs_new_recovery_codes,
   reset_recovery_code_refresh,
 } from "./recovery_code_refresh";
 
@@ -66,19 +67,37 @@ describe("recovery code refresh", () => {
     expect(has_outdated_recovery_codes(null)).toBe(false);
   });
 
-  it("stays due until the set is replaced", () => {
-    expect(is_recovery_code_refresh_due([OUTDATED])).toBe(true);
-    expect(is_recovery_code_refresh_due([OUTDATED])).toBe(true);
-    expect(is_recovery_code_refresh_due([CURRENT])).toBe(false);
+  it("requires new codes for a backup without a version once supported", () => {
+    const vault = { recovery_codes: [CURRENT] } as never;
+
+    expect(needs_new_recovery_codes(vault, true)).toBe(true);
+    expect(needs_new_recovery_codes(vault, false)).toBe(false);
   });
 
-  it("stays quiet for the rest of the session after a dismissal", () => {
+  it("leaves a versioned backup with current codes alone", () => {
+    const vault = {
+      recovery_codes: [CURRENT],
+      recovery_backup_generation: 3,
+    } as never;
+
+    expect(needs_new_recovery_codes(vault, true)).toBe(false);
+  });
+
+  it("requires new codes for short codes either way", () => {
+    const vault = { recovery_codes: [OUTDATED] } as never;
+
+    expect(needs_new_recovery_codes(vault, false)).toBe(true);
+    expect(needs_new_recovery_codes(null, true)).toBe(false);
+  });
+
+  it("asks again in a new session after a deferral", () => {
     dismiss_recovery_code_refresh();
 
-    expect(is_recovery_code_refresh_due([OUTDATED])).toBe(false);
+    expect(is_recovery_code_refresh_deferred()).toBe(true);
+    expect(localStorage.length).toBe(0);
 
     reset_recovery_code_refresh();
 
-    expect(is_recovery_code_refresh_due([OUTDATED])).toBe(true);
+    expect(is_recovery_code_refresh_deferred()).toBe(false);
   });
 });

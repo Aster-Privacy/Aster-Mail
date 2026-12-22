@@ -10303,6 +10303,7 @@ export interface MailTranslations {
   unsubscribe_use_email_link: string;
   unsubscribe_some_need_website: string;
   open_page: string;
+  keep_subscription: string;
   open_unsubscribe_page: string;
   stop_receiving_from: string;
   send_email: string;
@@ -10553,6 +10554,7 @@ export interface AuthTranslations {
   terms_footer_continue: string;
   account_chooser_title: string;
   account_chooser_body: string;
+  account_chooser_signed_out_body: string;
   account_chooser_empty: string;
   captcha_load_failed: string;
   sign_in: string;
@@ -10624,6 +10626,8 @@ export interface AuthTranslations {
   pair_device_failed: string;
   signing_in: string;
   device_code_title: string;
+  device_code_for_account: string;
+  device_code_any_account: string;
   device_code_instruction: string;
   device_code_copy: string;
   device_code_open_browser: string;

@@ -20,7 +20,19 @@
 import type { SubjectBundle } from "@/utils/email_crypto";
 import type { SealedAddress } from "@/utils/sealed_message_details";
 
-import { register_sealed_attachment_manifest } from "./inbound_attachment_keys";
+import {
+  note_opened_without_attachment_list,
+  register_sealed_attachment_manifest,
+} from "./inbound_attachment_keys";
+
+import {
+  is_password_protected_body,
+  is_ratchet_envelope,
+} from "@/utils/email_crypto";
+import {
+  is_pending_decrypt_body,
+  is_undecryptable_body,
+} from "@/utils/undecryptable_body";
 
 export interface SealedFieldTarget {
   subject: string;
@@ -76,14 +88,30 @@ export function without_reply_to<Header extends { name: string }>(
   );
 }
 
+function is_body_opened(body: string): boolean {
+  return (
+    !is_undecryptable_body(body) &&
+    !is_pending_decrypt_body(body) &&
+    !is_password_protected_body(body) &&
+    !is_ratchet_envelope(body)
+  );
+}
+
 export function settle_sealed_fields(
   envelope: SealedFieldTarget,
   bundle: SubjectBundle,
   sealed: boolean,
   mail_item_id?: string,
 ): boolean {
+  const opened_without_list =
+    bundle.attachment_manifest === undefined && is_body_opened(bundle.body);
+
   if (!sealed) {
-    register_sealed_attachment_manifest(mail_item_id, undefined);
+    register_sealed_attachment_manifest(
+      mail_item_id,
+      bundle.attachment_manifest === undefined ? undefined : null,
+    );
+    if (opened_without_list) note_opened_without_attachment_list(mail_item_id);
 
     return false;
   }
@@ -92,10 +120,14 @@ export function settle_sealed_fields(
   envelope.raw_headers = without_reply_to(envelope.raw_headers);
   settle_sealed_details(envelope, bundle);
 
-  return register_sealed_attachment_manifest(
+  const listed = register_sealed_attachment_manifest(
     mail_item_id,
     bundle.attachment_manifest,
   );
+
+  if (opened_without_list) note_opened_without_attachment_list(mail_item_id);
+
+  return listed;
 }
 
 export function settle_bundle_subject(

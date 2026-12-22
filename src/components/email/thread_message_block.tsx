@@ -124,6 +124,11 @@ import {
   emit_refresh_requested,
 } from "@/hooks/mail_events";
 import { request_external_link } from "@/utils/external_link_request";
+import {
+  add_kept_sender,
+  is_sender_kept,
+} from "@/utils/kept_unsubscribe_senders";
+import { use_preferences } from "@/contexts/preferences_context";
 import { folder_option_indent } from "@/hooks/use_folders/tree";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
 import { SETTINGS_ANCHORS, open_settings_target } from "@/lib/settings_links";
@@ -185,10 +190,12 @@ export function ThreadMessageBlock(
     on_unsubscribe,
     on_manual_unsubscribed,
     unsubscribe_url,
+    unsubscribe_sender,
     on_load_external_content,
     island_ref,
   } = props;
   const state = use_thread_message_block(props);
+  const { preferences, update_preference } = use_preferences();
   const phishing_reported = use_phishing_reported(message.id);
 
   use_unavailable_retry(message.id, !!message.payload_unavailable);
@@ -370,8 +377,13 @@ export function ThreadMessageBlock(
   const tracker_count = blocked_tracker_count(
     sanitized_content.report?.blocked_items,
   );
-  const unsubscribe_notice_state: UnsubscribeNoticeState | null =
-    unsub_state === "manual"
+  const sender_kept = is_sender_kept(
+    preferences.kept_unsubscribe_senders,
+    unsubscribe_sender ?? "",
+  );
+  const unsubscribe_notice_state: UnsubscribeNoticeState | null = sender_kept
+    ? null
+    : unsub_state === "manual"
       ? unsubscribe_url && !lockdown_active
         ? "manual"
         : null
@@ -970,6 +982,18 @@ export function ThreadMessageBlock(
       <MessageNoticeRow
         external_action={external_action}
         tracker_count={tracker_count}
+        on_keep_subscription={() => {
+          set_unsub_state("done");
+          if (!unsubscribe_sender) return;
+          update_preference(
+            "kept_unsubscribe_senders",
+            add_kept_sender(
+              preferences.kept_unsubscribe_senders,
+              unsubscribe_sender,
+            ),
+            true,
+          );
+        }}
         on_load_external_content={(types) =>
           on_load_external_content?.(message.id, types)
         }

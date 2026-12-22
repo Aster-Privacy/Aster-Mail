@@ -374,6 +374,7 @@ describe("re-enable if disabled", () => {
     await load_csv(`${EXPORT_HEADER}\nbilling@example.com,Billing team,true\n`);
     await choose_reenable();
     const radios = container.querySelectorAll('input[name="conflict_mode"]');
+
     await click(radios[0]);
     await confirm_import();
 
@@ -618,6 +619,199 @@ describe("notes", () => {
     expect(update_alias).toHaveBeenCalledWith("alias-emptied", {
       is_enabled: true,
     });
+  });
+
+  it("keeps a quoted multi-line note with an email address as one alias", async () => {
+    await render_modal();
+    await load_csv(
+      '"address","display_name","note","enabled"\n' +
+        '"vendor@astermail.org","Vendor","First line\nsupport@vendor.example","false"\n',
+    );
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(1);
+    await confirm_import();
+
+    const items = vi.mocked(bulk_create_aliases).mock.calls[0][0];
+
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      encrypted_local_part: "enc:vendor",
+      encrypted_display_name: "enc:Vendor",
+      encrypted_note: "enc:First line\nsupport@vendor.example",
+      note_nonce: "nonce",
+      is_enabled: false,
+    });
+  });
+
+  it("round-trips a multi-line note with escaped quotes and enabled false", async () => {
+    const csv = exported_csv([
+      with_note(
+        make_alias("quoted", false, 'Team "Alpha"'),
+        'Line one with "quotes"\nsupport@vendor.example',
+      ),
+    ]);
+
+    await render_modal();
+    await load_csv(csv);
+    await confirm_import();
+
+    const items = vi.mocked(bulk_create_aliases).mock.calls[0][0];
+
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      encrypted_local_part: "enc:quoted",
+      encrypted_display_name: 'enc:Team "Alpha"',
+      encrypted_note: 'enc:Line one with "quotes"\nsupport@vendor.example',
+      note_nonce: "nonce",
+      is_enabled: false,
+    });
+  });
+
+  it("parses a single-line row with commas and escaped quotes", async () => {
+    await render_modal();
+    await load_csv(
+      '"address","display_name","note","enabled"\n' +
+        '"single@astermail.org","Acme, Inc.","Said ""hello"", then left","false"\n',
+    );
+    await confirm_import();
+
+    const items = vi.mocked(bulk_create_aliases).mock.calls[0][0];
+
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      encrypted_local_part: "enc:single",
+      encrypted_display_name: "enc:Acme, Inc.",
+      encrypted_note: 'enc:Said "hello", then left',
+      note_nonce: "nonce",
+      is_enabled: false,
+    });
+  });
+
+  it("treats a lone quote inside an unquoted field as literal", async () => {
+    await render_modal();
+    await load_csv(
+      "address,display_name,note,enabled\n" +
+        'desk@astermail.org,Desk,24" monitor,true\n' +
+        "chair@astermail.org,Chair,Mesh back,true\n",
+    );
+    await confirm_import();
+
+    const items = vi.mocked(bulk_create_aliases).mock.calls[0][0];
+
+    expect(items).toHaveLength(2);
+    expect(items[0]).toMatchObject({
+      encrypted_local_part: "enc:desk",
+      encrypted_display_name: "enc:Desk",
+      encrypted_note: 'enc:24" monitor',
+      note_nonce: "nonce",
+      is_enabled: true,
+    });
+    expect(items[1]).toMatchObject({
+      encrypted_local_part: "enc:chair",
+      encrypted_display_name: "enc:Chair",
+      encrypted_note: "enc:Mesh back",
+      note_nonce: "nonce",
+      is_enabled: true,
+    });
+  });
+
+  it("keeps a quoted multi-line note with CRLF line endings", async () => {
+    await render_modal();
+    await load_csv(
+      '"address","display_name","note","enabled"\r\n' +
+        '"crlf@astermail.org","Vendor","First line\r\nSecond line","false"\r\n',
+    );
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(1);
+    await confirm_import();
+
+    const items = vi.mocked(bulk_create_aliases).mock.calls[0][0];
+
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      encrypted_local_part: "enc:crlf",
+      encrypted_display_name: "enc:Vendor",
+      encrypted_note: "enc:First line\nSecond line",
+      note_nonce: "nonce",
+      is_enabled: false,
+    });
+  });
+});
+
+describe("damaged and unusual csv files", () => {
+  async function imported(csv: string) {
+    await render_modal();
+    await load_csv(csv);
+    await confirm_import();
+
+    return vi.mocked(bulk_create_aliases).mock.calls[0][0];
+  }
+
+  it("keeps the rows after a quote that is never closed", async () => {
+    const items = await imported(
+      "address,display_name,note,enabled\n" +
+        'one@astermail.org,One,"never closed,true\n' +
+        "two@astermail.org,Two,Second,true\n" +
+        "three@astermail.org,Three,Third,true\n",
+    );
+
+    expect(items.map((item) => item.encrypted_local_part)).toEqual([
+      "enc:one",
+      "enc:two",
+      "enc:three",
+    ]);
+  });
+
+  it("keeps the rows after an unclosed quote when later rows are quoted", async () => {
+    const items = await imported(
+      "address,display_name,note,enabled\n" +
+        'one@astermail.org,One,"never closed\n' +
+        '"two@astermail.org","Two","Second","true"\n' +
+        '"three@astermail.org","Three","Third","true"\n',
+    );
+
+    expect(items.map((item) => item.encrypted_local_part)).toEqual([
+      "enc:one",
+      "enc:two",
+      "enc:three",
+    ]);
+  });
+
+  it("reads a quoted field that follows a space", async () => {
+    const items = await imported(
+      "address,display_name,note\n" +
+        'space@astermail.org, "Acme, Inc.", "Rent, power" \n',
+    );
+
+    expect(items[0]).toMatchObject({
+      encrypted_display_name: "enc:Acme, Inc.",
+      encrypted_note: "enc:Rent, power",
+    });
+  });
+
+  it("puts a multi-line display name on one line", async () => {
+    const items = await imported(
+      '"address","display_name"\n' +
+        '"lines@astermail.org","Acme\r\nBcc: other@vendor.example"\n',
+    );
+
+    expect(items[0].encrypted_display_name).toBe(
+      "enc:Acme Bcc: other@vendor.example",
+    );
+  });
+
+  it("puts a multi-line note on one line when it becomes the display name", async () => {
+    const items = await imported(
+      '"address","note"\n"note@astermail.org","First line\nSecond line"\n',
+    );
+
+    expect(items[0].encrypted_display_name).toBe("enc:First line Second line");
+  });
+
+  it("limits a long display name to the length the editor accepts", async () => {
+    const items = await imported(
+      `address,display_name\nlong@astermail.org,${"a".repeat(200)}\n`,
+    );
+
+    expect(items[0].encrypted_display_name).toBe(`enc:${"a".repeat(128)}`);
   });
 });
 

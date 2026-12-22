@@ -29,6 +29,15 @@ const state = vi.hoisted(() => ({
   has_codes: true,
   server_codes: null as string[] | null,
   adopted: [] as string[][],
+  requires_bound: false,
+}));
+
+vi.mock("@/services/api/sync_format_readiness", () => ({
+  get_sync_format_readiness: async () => ({
+    ratchet_sync_bound: false,
+    recovery_backup_bound: state.requires_bound,
+    known: true,
+  }),
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -143,6 +152,7 @@ describe("recovery code refresh prompt", () => {
     state.has_codes = true;
     state.server_codes = null;
     state.adopted = [];
+    state.requires_bound = false;
   });
 
   afterEach(() => {
@@ -165,6 +175,15 @@ describe("recovery code refresh prompt", () => {
     await mount();
 
     expect(modal()).toBeNull();
+  });
+
+  it("opens for current codes on an older backup once supported", async () => {
+    state.codes = CURRENT;
+    state.requires_bound = true;
+
+    await mount();
+
+    expect(modal()?.textContent).toContain("required");
   });
 
   it("stays away when another device already replaced the codes", async () => {
@@ -193,7 +212,7 @@ describe("recovery code refresh prompt", () => {
     expect(modal()).toBeNull();
   });
 
-  it("stays quiet across sessions after the flow is put off", async () => {
+  it("asks again in a new session after the flow is put off", async () => {
     await mount();
 
     await act(async () => {

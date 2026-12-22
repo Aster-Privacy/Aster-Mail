@@ -185,6 +185,7 @@ interface ThreadMessagesListProps {
   on_unsubscribe?: () => Promise<"success" | "manual">;
   on_manual_unsubscribed?: () => void;
   unsubscribe_url?: string;
+  unsubscribe_sender?: string;
   remote_content_grants?: RemoteContentGrants;
   on_load_external_content?: (message_id: string, types: string[]) => void;
   footer?: React.ReactNode;
@@ -253,6 +254,7 @@ export const ThreadMessagesList = forwardRef<
     on_unsubscribe,
     on_manual_unsubscribed,
     unsubscribe_url,
+    unsubscribe_sender,
     remote_content_grants,
     on_load_external_content,
     footer,
@@ -1246,6 +1248,7 @@ export const ThreadMessagesList = forwardRef<
         related_message_ids={related_ids_by_message.get(msg.id)}
         show_inline_reply={inline_reply_msg?.id === msg.id}
         size_bytes={size_bytes}
+        unsubscribe_sender={is_last ? unsubscribe_sender : undefined}
         unsubscribe_url={is_last ? unsubscribe_url : undefined}
       />
     );

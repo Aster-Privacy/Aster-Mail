@@ -11276,6 +11276,7 @@ export const es = {
     op_starred_emails: "Correos con estrella",
     op_unread_emails: "Correos no leídos",
     op_without_attachments: "Sin adjuntos",
+    keep_subscription: "Mantener suscripción",
     open_unsubscribe_page: "Abrir página para cancelar suscripción",
     param_removed_from_n_links: "{{param}} eliminado de {{count}} enlace(s)",
     reply_quote_header: "El {{date}}, {{name}} escribió:",
@@ -11491,6 +11492,8 @@ export const es = {
     password_requirements: "Requisitos de la contraseña",
     account_chooser_title: "Elige una cuenta",
     account_chooser_body: "Esta dirección no corresponde a ninguna cuenta con la sesión iniciada en este dispositivo. Elige una cuenta para continuar.",
+    account_chooser_signed_out_body:
+      "Elige una cuenta guardada en este dispositivo para continuar.",
     account_chooser_empty: "No hay ninguna cuenta con la sesión iniciada en este dispositivo.",
     passkey_verification: "Verificar con clave de acceso",
     use_passkey_or_key: "Usa la clave de acceso de este dispositivo, de tu gestor de contraseñas o de tu llave de seguridad",
@@ -11993,6 +11996,10 @@ export const es = {
       "Este código ha caducado. Obtén uno nuevo desde tu app de escritorio.",
     device_code_expires_in: "Expira en",
     device_code_get_new: "Obtener nuevo código",
+    device_code_for_account:
+      "Para iniciar sesión en {{email}}, aprueba este código desde esa cuenta. Si lo apruebas desde otra cuenta, iniciarás sesión en esa otra cuenta.",
+    device_code_any_account:
+      "Con este código inicias sesión en la cuenta desde la que lo apruebes.",
     device_code_instruction:
       "Ingresa este código en tu otro dispositivo para iniciar sesión.",
     device_code_open_browser: "Abrir en el navegador",

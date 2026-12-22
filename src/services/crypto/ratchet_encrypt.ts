@@ -67,7 +67,6 @@ import {
   type OwnerKeyPinStatus,
 } from "./ratchet_identity_pin";
 import { get_vault_from_memory } from "./memory_key_store";
-import { detect_identity_pin_drift } from "./ratchet_prekey_bundle";
 import {
   can_seal_recovery_lane,
   recovery_lane_is_post_quantum,
@@ -129,6 +128,7 @@ import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
 import {
   commit_bundle_owner_pin,
   commit_owner_pin_on_reuse,
+  session_contradicts_pin,
 } from "./ratchet_owner_pin_reuse";
 import { null_unless_unavailable } from "./ratchet_lookup_outcome";
 
@@ -631,11 +631,11 @@ async function encrypt_for_ratchet_recipient_unlocked(
 
         const advertised = identity?.entry ?? bundle;
 
-        recipient_changed = await reused_session_below_floor(
-          bootstrap,
-          (recipient_email ?? recipient_username).toLowerCase(),
-          advertised,
-        );
+        const pin_id = (recipient_email ?? recipient_username).toLowerCase();
+
+        recipient_changed =
+          (await reused_session_below_floor(bootstrap, pin_id, advertised)) ||
+          (await session_contradicts_pin(pin_id, session_identity));
 
         if (advertised) {
           recipient_changed ||=
@@ -743,13 +743,6 @@ async function encrypt_for_ratchet_recipient_unlocked(
         await refuse_fallback();
 
         return null;
-      }
-
-      if (!resolved_bundle.scoped) {
-        await detect_identity_pin_drift(
-          (recipient_email ?? recipient_username).toLowerCase(),
-          bundle.kem_identity_key,
-        );
       }
 
       const bundle_peer = (recipient_email ?? recipient_username).toLowerCase();

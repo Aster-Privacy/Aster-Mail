@@ -169,6 +169,36 @@ describe("checkout sign-in link", () => {
     window.history.replaceState({}, "", "/");
   });
 
+  it("sends the captcha token with the checkout sign-in", async () => {
+    await mount();
+    await flush();
+
+    await act(async () => {
+      latest!.set_captcha_token("CAPTCHA");
+    });
+    await act(async () => {
+      latest!.confirm_checkout_login();
+    });
+    await flush();
+
+    expect(h.login_user).toHaveBeenCalledWith(
+      expect.objectContaining({ captcha_token: "CAPTCHA" }),
+    );
+    expect(latest!.captcha_token).toBe("");
+  });
+
+  it("keeps the aster.me domain from the checkout link", async () => {
+    window.history.replaceState(
+      {},
+      "",
+      CHECKOUT_URL.replace("astermail.org", "aster.me"),
+    );
+    await mount();
+    await flush();
+
+    expect(latest!.checkout_confirm_email).toBe("victim@aster.me");
+  });
+
   it("waits for the user to confirm the account before signing in", async () => {
     await mount();
     await flush();
