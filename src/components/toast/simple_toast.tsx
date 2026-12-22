@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import {
   SimpleToast as SimpleToastView,
   show_toast as show_ui_toast,
@@ -40,10 +40,6 @@ import {
   use_toast_position,
   type ToastPosition,
 } from "@/components/toast/toast_position";
-import {
-  lift_clear_of_compose_footer,
-  use_compose_footer_lift,
-} from "@/components/toast/compose_footer_lift";
 import {
   stack_clear_of_action_toast,
   use_action_toast_box,
@@ -143,19 +139,10 @@ export function SimpleToast({ position }: SimpleToastProps) {
 
   const { layout: base_layout, y_offset } = use_toast_position(position);
   const action_toast_box = use_action_toast_box();
-  const host_ref = useRef<HTMLDivElement>(null);
-  const footer_lift = use_compose_footer_lift(host_ref);
-  const layout = lift_clear_of_compose_footer(
-    stack_clear_of_action_toast(base_layout, action_toast_box),
-    footer_lift,
-  );
+  const layout = stack_clear_of_action_toast(base_layout, action_toast_box);
 
   return (
-    <div
-      ref={host_ref}
-      className="aster_simple_toast_host"
-      data-popup-outside-ignore=""
-    >
+    <div className="aster_simple_toast_host" data-popup-outside-ignore="">
       <SimpleToastView
         dismiss_label={t("common.dismiss")}
         layout={layout}

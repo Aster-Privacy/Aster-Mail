@@ -221,7 +221,6 @@ export function ComposeAttachments({
     <div
       ref={compose.attachments_scroll_ref}
       className="border-t flex-shrink-0 border-[var(--aster-floating-divider)] flex flex-col px-2 py-1.5 max-h-[140px] overflow-y-auto overscroll-contain"
-      data-compose-footer=""
     >
       {compose.attachments.map((attachment) => (
         <AttachmentRow
@@ -282,7 +281,6 @@ export function AttachmentListSimple({
     <div
       ref={attachments_scroll_ref}
       className="border-t border-[var(--aster-floating-divider)] flex flex-col px-2 py-1.5 max-h-[140px] overflow-y-auto overscroll-contain"
-      data-compose-footer=""
     >
       {listed.map((attachment) => (
         <AttachmentRow

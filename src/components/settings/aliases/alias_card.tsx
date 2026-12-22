@@ -43,6 +43,7 @@ import { format_created_at, format_relative_time } from "./alias_stats_format";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { compress_square_avatar } from "@/utils/square_avatar_image";
+import { AliasRemovedMark } from "@/components/common/alias_removed_mark";
 import { Spinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -418,11 +419,7 @@ export function AliasItem({
               >
                 {alias.full_address}
               </button>
-              {is_removed && (
-                <Badge className="flex-shrink-0" color="gray">
-                  {t("errors.alias_removed_for_safety")}
-                </Badge>
-              )}
+              {is_removed && <AliasRemovedMark />}
               {alias.is_random && (
                 <Badge className="flex-shrink-0" color="gray">
                   {t("common.random")}

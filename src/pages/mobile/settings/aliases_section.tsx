@@ -43,6 +43,7 @@ import { DkimShortKeyAction } from "@/components/settings/aliases/dkim_short_key
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { use_i18n } from "@/lib/i18n/context";
 import { format_number } from "@/lib/utils";
+import { AliasRemovedMark } from "@/components/common/alias_removed_mark";
 import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { show_upgrade_plans } from "@/stores/upgrade_store";
@@ -621,9 +622,7 @@ export function AliasesSection({
                 )}
                 {alias.removed_for_safety ? (
                   <>
-                    <p className="mt-1 text-[13px] font-medium text-[var(--mobile-text-secondary)]">
-                      {t("errors.alias_removed_for_safety")}
-                    </p>
+                    <AliasRemovedMark className="mt-1 text-[13px] text-[var(--mobile-text-secondary)]" />
                     <p className="mt-1 text-[12px] text-[var(--mobile-text-muted)]">
                       {t("errors.alias_removed_for_safety_body")}
                     </p>

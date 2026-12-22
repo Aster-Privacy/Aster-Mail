@@ -36,6 +36,10 @@ import {
 } from "./shared";
 
 import { use_i18n } from "@/lib/i18n/context";
+import {
+  SendingLimitedTip,
+  use_is_sending_limited,
+} from "@/components/common/sending_limited_tip";
 import { ButtonSpinner } from "@/components/ui/spinner";
 
 export interface ComposeToolbarProps {
@@ -126,11 +130,19 @@ export function ComposeToolbar({
     });
   };
 
+  const is_limited = use_is_sending_limited();
+  const send_shortcut = compose.is_mac ? "⌘+Enter" : "Ctrl+Enter";
+  const is_schedule_disabled =
+    !compose.has_recipients || compose.is_loading_attachments;
+  const is_send_disabled =
+    !compose.has_recipients ||
+    compose.is_sending ||
+    compose.is_loading_attachments;
+
   return (
     <div
       ref={root_ref}
       className="relative flex-shrink-0 border-t border-[var(--aster-floating-divider)]"
-      data-compose-footer=""
     >
       {show_format_bar && !compose.is_plain_text_mode && (
         <FormatBar className="px-3 pt-1.5" compose={compose} />
@@ -140,32 +152,32 @@ export function ComposeToolbar({
         className={`px-4 ${show_format_bar && !compose.is_plain_text_mode ? "pt-1" : "pt-2.5"} pb-2.5 flex min-w-0 items-center gap-2`}
       >
         {compose.scheduled_time ? (
-          <Button
-            className="px-5 rounded-[var(--aster-radius-control)]"
-            disabled={!compose.has_recipients || compose.is_loading_attachments}
-            is_loading={compose.is_scheduling}
-            size="lg"
-            variant="depth"
-            onClick={compose.handle_scheduled_send}
-          >
-            {t("mail.schedule")}
-          </Button>
+          <SendingLimitedTip is_disabled={is_schedule_disabled}>
+            <Button
+              className="px-5 rounded-[var(--aster-radius-control)]"
+              disabled={is_schedule_disabled}
+              is_loading={compose.is_scheduling}
+              size="lg"
+              variant="depth"
+              onClick={compose.handle_scheduled_send}
+            >
+              {t("mail.schedule")}
+            </Button>
+          </SendingLimitedTip>
         ) : (
-          <Button
-            className="px-6 rounded-[var(--aster-radius-control)]"
-            disabled={
-              !compose.has_recipients ||
-              compose.is_sending ||
-              compose.is_loading_attachments
-            }
-            size="lg"
-            title={compose.is_mac ? "⌘+Enter" : "Ctrl+Enter"}
-            variant="depth"
-            onClick={compose.handle_send}
-          >
-            {t("mail.send")}
-            {compose.is_sending && <ButtonSpinner />}
-          </Button>
+          <SendingLimitedTip is_disabled={is_send_disabled}>
+            <Button
+              className="px-6 rounded-[var(--aster-radius-control)]"
+              disabled={is_send_disabled}
+              size="lg"
+              title={is_limited ? undefined : send_shortcut}
+              variant="depth"
+              onClick={compose.handle_send}
+            >
+              {t("mail.send")}
+              {compose.is_sending && <ButtonSpinner />}
+            </Button>
+          </SendingLimitedTip>
         )}
 
         {compose.is_plain_text_mode && compose.toggle_plain_text_mode && (

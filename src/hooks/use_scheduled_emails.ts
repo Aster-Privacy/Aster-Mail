@@ -153,6 +153,7 @@ function transform_scheduled(
           format_options,
           labels,
         ),
+    sending_limited: is_scheduled_sending_limited(scheduled),
     is_pinned: false,
     is_starred: false,
     is_selected: false,
