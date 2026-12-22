@@ -213,13 +213,14 @@ describe("ThreadMessageBlock sender identity notice", () => {
   it("shows the mark on a collapsed message without expanding it", () => {
     const on_toggle = vi.fn();
 
-    render_block(base_message, false, on_toggle);
+    render_block(base_message, false, on_toggle, false);
     expect(mark()).toBe(null);
 
     render_block(
       { ...base_message, sender_identity: "unverified" },
       false,
       on_toggle,
+      false,
     );
     expect(mark()?.getAttribute("aria-label")).toBe(
       "mail.sender_identity_unverified",
