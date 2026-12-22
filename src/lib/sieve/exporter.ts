@@ -67,7 +67,7 @@ class NoSieveForm extends Error {}
 function quote(value: string): string {
   if (
     value.includes("\0") ||
-    /\r(?!\n)|(?<!\r)\n/.test(value) ||
+    /\r(?!\n)|(?:^|[^\r])\n/.test(value) ||
     utf8_length(value) > SIEVE_LIMITS.string_bytes
   ) {
     throw new NoSieveForm();
