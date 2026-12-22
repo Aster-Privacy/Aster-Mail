@@ -62,7 +62,9 @@ vi.mock("@/components/ui/modal", () => {
 });
 vi.mock("@/components/ui/dropdown_menu", () => ({
   DropdownMenu: ({ children }: { children: ReactNode }) => <>{children}</>,
-  DropdownMenuTrigger: () => null,
+  DropdownMenuTrigger: ({ children }: { children: ReactNode }) => (
+    <>{children}</>
+  ),
   DropdownMenuContent: ({ children }: { children: ReactNode }) => (
     <>{children}</>
   ),
@@ -331,6 +333,39 @@ describe("SieveScriptModal", () => {
     await click("confirm mail_rules.script_delete_title");
     expect(api.remove).toHaveBeenCalled();
     expect(on_close).toHaveBeenCalled();
+  });
+
+  it("shows the example only when no script is saved", async () => {
+    await render();
+    expect(editor().placeholder).toContain("fileinto");
+    act(() => root.unmount());
+    root = createRoot(container);
+    api.state = { status: "ready", script: { ...STORED, text: null } };
+    await render();
+    expect(editor().placeholder).toBe("");
+  });
+
+  it("exports nothing until a replacement is typed", async () => {
+    const other = {
+      id: "o",
+      name: "Other",
+      enabled: false,
+      match_mode: "all",
+      conditions: [],
+      actions: [],
+    } as unknown as Rule;
+
+    api.state = { status: "ready", script: { ...STORED, text: null } };
+    await render({ other_rules: [other] });
+    expect(button("mail_rules.script_export").disabled).toBe(true);
+    expect(button("mail_rules.script_export_this").disabled).toBe(true);
+    await click("mail_rules.script_export_this");
+    expect(download).not.toHaveBeenCalled();
+    await type(FILE_WORK);
+    expect(button("mail_rules.script_export").disabled).toBe(false);
+    await click("mail_rules.script_export_this");
+    expect(download).toHaveBeenCalledTimes(1);
+    expect(download.mock.calls[0][1]).toBe(FILE_WORK.replace(/\n/g, "\r\n"));
   });
 
   it("offers saving again when the saved rules drifted", async () => {

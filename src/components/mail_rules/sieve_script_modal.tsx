@@ -393,6 +393,7 @@ export function SieveScriptModal({
                 onChange={(event) => void handle_file(event)}
               />
               <Button
+                className="disabled:opacity-50"
                 disabled={busy}
                 size="sm"
                 variant="outline"
@@ -403,7 +404,10 @@ export function SieveScriptModal({
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
-                    disabled={is_empty && other_rules.length === 0}
+                    className="disabled:opacity-50"
+                    disabled={
+                      is_empty && (unreadable || other_rules.length === 0)
+                    }
                     size="sm"
                     variant="outline"
                   >
@@ -457,7 +461,7 @@ export function SieveScriptModal({
                 data-testid="script_source"
                 dir="ltr"
                 id={field_id}
-                placeholder={EXAMPLE_SCRIPT}
+                placeholder={unreadable ? "" : EXAMPLE_SCRIPT}
                 readOnly={busy}
                 spellCheck={false}
                 style={{ padding: "14px" }}
