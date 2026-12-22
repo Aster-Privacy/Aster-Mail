@@ -1089,6 +1089,8 @@ export const zh_CN = {
       "无法检查该收件人的密钥。请重试，以确认此邮件能否端到端加密。",
     end_to_end_encrypted_label: "端到端加密",
     encrypted_in_transit_stored: "传输中加密并以加密形式存储。",
+    encrypted_in_transit_from_aster:
+      "此邮件来自 Aster，因此 Aster 在发送时知道其内容。它在传输中受保护，但未进行端到端加密。",
     only_you_and_sender: "只有您和发件人可以阅读此邮件。",
     only_you_and_sender_details_from_server:
       "只有您和发件人可以阅读此邮件。发件人姓名、收件人和日期由服务器提供，不受端到端加密保护。",

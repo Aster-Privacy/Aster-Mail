@@ -1287,6 +1287,8 @@ export const fr = {
     end_to_end_encrypted_label: "Chiffré de bout en bout",
     encrypted_in_transit_stored:
       "Chiffré en transit et stocké de manière chiffrée.",
+    encrypted_in_transit_from_aster:
+      "Ce message vient d'Aster, qui en connaissait donc le contenu au moment de l'envoi. Il est protégé en transit, mais pas chiffré de bout en bout.",
     only_you_and_sender: "Seuls vous et l'expéditeur pouvez lire ceci.",
     only_you_and_sender_details_from_server:
       "Seuls vous et l'expéditeur pouvez lire ceci. Le nom de l'expéditeur, les destinataires et la date proviennent du serveur et ne sont pas couverts par le chiffrement de bout en bout.",

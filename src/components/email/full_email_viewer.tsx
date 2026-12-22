@@ -33,7 +33,11 @@ import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_s
 import { use_i18n } from "@/lib/i18n/context";
 import { OfflineCopyNotice } from "@/components/email/failed_open_pending_replies";
 import { type DraftWithContent } from "@/services/api/multi_drafts";
-import { is_system_email, is_spam_reportable } from "@/lib/utils";
+import {
+  has_system_origin,
+  is_system_email,
+  is_spam_reportable,
+} from "@/lib/utils";
 import {
   EmailTag,
   hex_to_variant,
@@ -546,6 +550,7 @@ export function FullEmailViewer({
                       has_recipient_key={viewer.has_recipient_key}
                       is_external={viewer.is_external}
                       is_received={viewer.mail_item?.item_type === "received"}
+                      system_origin={has_system_origin(email)}
                       sender_verification={email.sender_verification}
                       size={22}
                     />

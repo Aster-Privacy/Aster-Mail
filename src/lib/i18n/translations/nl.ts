@@ -1522,6 +1522,8 @@ export const nl = {
       "Je account kon niet worden verwijderd. Probeer het zo opnieuw. Als het probleem aanhoudt, neem dan contact op met hello@astermail.org.",
     encrypted_in_transit_stored:
       "Versleuteld tijdens verzending en opgeslagen als versleuteld.",
+    encrypted_in_transit_from_aster:
+      "Dit bericht komt van Aster, dus Aster kende de inhoud bij het verzenden. Het is beschermd tijdens verzending, maar niet end-to-end versleuteld.",
     files_end_to_end_encrypted: "Deze bestanden zijn end-to-end versleuteld.",
     files_protected_in_transit:
       "Deze bestanden waren beveiligd en versleuteld tijdens het transport.",

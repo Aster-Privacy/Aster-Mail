@@ -1278,6 +1278,8 @@ export const pl = {
     end_to_end_encrypted_label: "Szyfrowanie end-to-end",
     encrypted_in_transit_stored:
       "Szyfrowane podczas przesyłania i przechowywane w formie zaszyfrowanej.",
+    encrypted_in_transit_from_aster:
+      "Ta wiadomość pochodzi od firmy Aster, więc firma znała jej treść w chwili wysyłki. Jest chroniona w tranzycie, ale nie jest szyfrowana end-to-end.",
     only_you_and_sender: "Tylko Ty i nadawca możecie to przeczytać.",
     only_you_and_sender_details_from_server:
       "Tylko Ty i nadawca możecie to przeczytać. Nazwa nadawcy, odbiorcy i data pochodzą z serwera i nie są objęte szyfrowaniem end-to-end.",

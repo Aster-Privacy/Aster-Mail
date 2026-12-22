@@ -1255,6 +1255,8 @@ export const tr = {
     end_to_end_encrypted_label: "Uçtan uca şifreli",
     encrypted_in_transit_stored:
       "Aktarımda şifreli ve şifreli olarak depolanır.",
+    encrypted_in_transit_from_aster:
+      "Bu mesaj Aster'dan geliyor, bu nedenle Aster gönderirken içeriğini biliyordu. Aktarımda korunur ancak uçtan uca şifreli değildir.",
     only_you_and_sender: "Yalnızca siz ve gönderen bunu okuyabilir.",
     only_you_and_sender_details_from_server:
       "Yalnızca siz ve gönderen bunu okuyabilir. Gönderenin adı, alıcılar ve tarih sunucudan gelir ve uçtan uca şifreleme kapsamında değildir.",
