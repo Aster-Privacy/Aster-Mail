@@ -476,6 +476,17 @@ export function use_compose({
     return local_part ?? "";
   }, []);
 
+  const initial_plain_text_mode =
+    edit_draft &&
+    (edit_draft.id !== "" ||
+      Boolean(edit_draft.is_restored_send) ||
+      Boolean(edit_draft.is_plain_text))
+      ? Boolean(
+          edit_draft.is_plain_text &&
+          escaped_html_to_plain_text(edit_draft.message) !== null,
+        )
+      : undefined;
+
   const editor_hook = use_compose_editor({
     message_textarea_ref,
     set_message,
@@ -484,6 +495,7 @@ export function use_compose({
     get_inline_image_budget: () =>
       get_max_total_attachments_size() -
       attachment_hook.get_total_attachments_size(),
+    initial_plain_text_mode,
   });
 
   const is_plain_text_ref = useRef(editor_hook.is_plain_text_mode);
@@ -1089,13 +1101,20 @@ export function use_compose({
         emails: edit_draft.bcc_recipients,
       });
       set_subject(edit_draft.subject);
+      const is_saved_draft =
+        edit_draft.id !== "" || Boolean(edit_draft.is_restored_send);
       const plain_draft_text = edit_draft.is_plain_text
         ? escaped_html_to_plain_text(edit_draft.message)
         : null;
+      const next_plain_text_mode =
+        plain_draft_text !== null
+          ? true
+          : is_saved_draft
+            ? false
+            : preferences.compose_mode === "plain_text";
 
-      if (plain_draft_text !== null) {
-        editor_hook.set_plain_text_mode(true);
-      }
+      is_plain_text_ref.current = next_plain_text_mode;
+      editor_hook.set_plain_text_mode(next_plain_text_mode);
       set_message(plain_draft_text ?? edit_draft.message);
       const parsed_expiry = edit_draft.expires_at
         ? new Date(edit_draft.expires_at)
@@ -1231,6 +1250,10 @@ export function use_compose({
         );
       }
     } else {
+      const next_plain_text_mode = preferences.compose_mode === "plain_text";
+
+      is_plain_text_ref.current = next_plain_text_mode;
+      editor_hook.set_plain_text_mode(next_plain_text_mode);
       draft_context_id_ref.current = draft_manager.create_context("new");
       if (session_storage_key) {
         draft_manager.set_context_owner(
