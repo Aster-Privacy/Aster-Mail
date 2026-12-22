@@ -220,6 +220,7 @@ export function ReplyHeader({
           <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
             <RecipientField
               lock_scope={lock_scope}
+              sender_is_linked={selected_sender?.type === "external"}
               show_bcc={show_bcc}
               show_cc_bcc_buttons
               contacts={contacts}
@@ -254,6 +255,7 @@ export function ReplyHeader({
             <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
               <RecipientField
                 lock_scope={lock_scope}
+                sender_is_linked={selected_sender?.type === "external"}
                 contacts={contacts}
                 input_value={inputs.cc}
                 label={t("mail.cc")}
@@ -289,6 +291,7 @@ export function ReplyHeader({
             <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
               <RecipientField
                 lock_scope={lock_scope}
+                sender_is_linked={selected_sender?.type === "external"}
                 contacts={contacts}
                 input_value={inputs.bcc}
                 label={t("mail.bcc")}

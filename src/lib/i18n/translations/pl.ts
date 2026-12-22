@@ -1079,6 +1079,8 @@ export const pl = {
       "Zaplanowane wiadomości nie mogą jeszcze zawierać załączników. Wyślij teraz lub usuń pliki, aby zaplanować.",
     scheduled_connected_account:
       "Wysyłanie zaplanowane nie jest dostępne dla połączonych kont. Wyślij tę wiadomość teraz albo wybierz adres Aster.",
+    connected_account_no_protection:
+      "Z połączonych kont nie można wysyłać wiadomości zaszyfrowanych, chronionych hasłem ani wygasających. Aby wysłać tę wiadomość, wybierz adres Aster lub wyłącz te opcje.",
     scheduled_no_expiry:
       "Zaplanowane wiadomości nie obsługują jeszcze wygasania. Wyślij teraz albo usuń wygasanie, aby zaplanować wiadomość.",
     scheduled_too_far_ahead:

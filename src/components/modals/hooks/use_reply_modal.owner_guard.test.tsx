@@ -51,6 +51,7 @@ const stable = vi.hoisted(() => ({
     undo_send_period: "seconds",
     auto_save_recent_recipients: false,
     signature_placement: "below",
+    require_encryption: false,
   },
   auth: {
     user: {
@@ -395,6 +396,19 @@ async function notice(key: "send_now_other_account" | "send_kept_as_draft") {
   return (await get_translations_async("en")).common[key];
 }
 
+function choose_linked_sender() {
+  const option = {
+    id: "linked-1",
+    type: "external",
+    email: "me@outside.example",
+    address_hash: "account-token",
+    is_enabled: true,
+  };
+
+  mocks.sender_state.options = [option];
+  mocks.sender_state.resolved = { option };
+}
+
 let end_transition: (() => void) | null = null;
 
 describe("reply modal sends stay with the account that opened them", () => {
@@ -412,6 +426,7 @@ describe("reply modal sends stay with the account that opened them", () => {
     mocks.schedule.mockResolvedValue({ data: { id: "scheduled_1" } });
     mocks.sender_state.options = [];
     mocks.sender_state.resolved = null;
+    stable.preferences.require_encryption = false;
     mocks.live = "account-a";
     register_account_count_source(() => 2);
     container = document.createElement("div");
@@ -574,5 +589,48 @@ describe("reply modal sends stay with the account that opened them", () => {
 
     expect(mocks.create_draft).toHaveBeenCalledTimes(1);
     expect(mocks.create_draft.mock.calls[0][6]).toBe("account-a");
+  });
+
+  it.each([
+    ["encryption is required", true, null, null],
+    ["a password is set", false, null, "secret"],
+    ["an expiry is set", false, new Date("2027-01-01T10:00:00.000Z"), null],
+  ])(
+    "does not reply through a linked account when %s",
+    async (_name, required, expires_at, password) => {
+      choose_linked_sender();
+      stable.preferences.require_encryption = required;
+      const props = base_props();
+
+      await render_hook(props);
+      await type_reply("<p>See you on Friday</p>");
+      await act(async () => {
+        latest!.set_expires_at(expires_at);
+        latest!.set_expiry_password(password);
+      });
+      await act(async () => {
+        await latest!.handle_send();
+      });
+
+      expect(mocks.send_via_external_account).not.toHaveBeenCalled();
+      expect(mocks.send_reply).not.toHaveBeenCalled();
+      expect(props.on_close).not.toHaveBeenCalled();
+      expect(mocks.toast).toHaveBeenCalledWith(
+        "common.connected_account_no_protection",
+        "error",
+      );
+    },
+  );
+
+  it("replies through a linked account when no protection is chosen", async () => {
+    choose_linked_sender();
+    mocks.send_via_external_account.mockResolvedValue({ data: {} });
+    await render_hook(base_props());
+    await type_reply("<p>See you on Friday</p>");
+    await act(async () => {
+      await latest!.handle_send();
+    });
+
+    expect(mocks.send_via_external_account).toHaveBeenCalledTimes(1);
   });
 });

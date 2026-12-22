@@ -172,6 +172,19 @@ export function collect_pgp_recipients(
   return [...listed];
 }
 
+export function has_chosen_lock(
+  scope: RecipientLockScope | null | undefined,
+  outside_recipients: string[],
+  pgp_override: boolean | null,
+): boolean {
+  if (pgp_override !== true) return false;
+
+  return (
+    collect_pgp_recipients(scope, outside_recipients, true).length >
+    collect_pgp_recipients(scope, outside_recipients, null).length
+  );
+}
+
 export function is_listed_pgp_recipient(
   pgp_recipients: string[] | undefined,
   recipient: string,

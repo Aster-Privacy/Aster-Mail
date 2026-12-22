@@ -36,6 +36,7 @@ declare global {
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const hosted = new Set<string>();
+const lock_status = { current: "encrypted" };
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
@@ -63,7 +64,7 @@ vi.mock("@/services/api/keys", () => ({
 }));
 
 vi.mock("@/services/opportunistic_key_trust", () => ({
-  opportunistic_lock_status: async () => "encrypted",
+  opportunistic_lock_status: async () => lock_status.current,
 }));
 
 vi.mock("@/services/recipient_classification", () => ({
@@ -100,6 +101,8 @@ function render_field(
   target: Root,
   scope: RecipientLockScope,
   recipients: string[],
+  sender_is_linked = false,
+  pgp_override: boolean | null = null,
 ): void {
   target.render(
     <RecipientField
@@ -110,7 +113,10 @@ function render_field(
       on_input_change={() => undefined}
       on_remove_last={() => undefined}
       on_remove_recipient={() => undefined}
+      on_toggle_pgp={() => undefined}
+      pgp_override={pgp_override}
       recipients={recipients}
+      sender_is_linked={sender_is_linked}
     />,
   );
 }
@@ -125,6 +131,7 @@ async function settle(): Promise<void> {
 
 beforeEach(() => {
   hosted.clear();
+  lock_status.current = "encrypted";
   forget_recipient_lock_statuses();
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -212,5 +219,38 @@ describe("recipient field lock scope", () => {
     expect(
       collect_pgp_recipients(scope, ["team@custom-domain.example"], true),
     ).toEqual([]);
+  });
+
+  it("shows transit protection when the sender is a linked account", async () => {
+    const scope = create_recipient_lock_scope();
+    const has_label = (label: string) =>
+      container.querySelector(`button[aria-label="${label}"]`) !== null;
+
+    act(() => render_field(root, scope, ["bob@example.com"]));
+    await settle();
+
+    expect(has_label("common.end_to_end_encrypted_label")).toBe(true);
+
+    act(() => render_field(root, scope, ["bob@example.com"], true));
+    await settle();
+
+    expect(has_label("common.end_to_end_encrypted_label")).toBe(false);
+    expect(has_label("common.protected_in_transit")).toBe(true);
+  });
+
+  it("keeps a chosen lock switchable when the sender is a linked account", async () => {
+    const scope = create_recipient_lock_scope();
+    const switches = () => container.querySelectorAll("button[aria-pressed]");
+
+    lock_status.current = "available";
+    act(() => render_field(root, scope, ["bob@example.com"], true, true));
+    await settle();
+
+    expect(switches()).toHaveLength(1);
+
+    act(() => render_field(root, scope, ["bob@example.com"], true, null));
+    await settle();
+
+    expect(switches()).toHaveLength(0);
   });
 });

@@ -181,6 +181,7 @@ import {
   find_locked_expiry_feature,
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
+import { linked_sender_lacks_protection } from "@/components/compose/linked_sender_gate";
 
 export function use_forward_modal({
   is_open,
@@ -942,6 +943,19 @@ export function use_forward_modal({
       return;
     }
 
+    if (
+      linked_sender_lacks_protection({
+        sender: selected_sender,
+        require_encryption: preferences.require_encryption,
+        expires_at,
+        expiry_password,
+      })
+    ) {
+      show_toast(t("common.connected_account_no_protection"), "error");
+
+      return;
+    }
+
     if (attachment_session.has_pending_reads()) {
       show_toast(t("common.loading"), "info");
 
@@ -1284,6 +1298,8 @@ export function use_forward_modal({
     preferences_from_server,
     on_close,
     expires_at,
+    expiry_password,
+    preferences.require_encryption,
     plan_limits,
     is_feature_locked,
     selected_sender,

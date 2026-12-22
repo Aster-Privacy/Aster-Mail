@@ -365,6 +365,7 @@ interface RecipientFieldProps {
   pgp_override?: boolean | null;
   on_toggle_pgp?: () => void;
   lock_scope?: RecipientLockScope;
+  sender_is_linked?: boolean;
   all_recipients?: string[];
   label_class_name?: string;
   chip_class_name?: string;
@@ -396,6 +397,7 @@ export function RecipientField({
   pgp_override = null,
   on_toggle_pgp,
   lock_scope,
+  sender_is_linked = false,
   all_recipients,
   label_class_name,
   chip_class_name,
@@ -473,6 +475,14 @@ export function RecipientField({
     email: string,
   ): EncryptionStatus | undefined => {
     const status = encryption_map.get(email);
+
+    if (
+      sender_is_linked &&
+      (status === "encrypted" ||
+        (status === "available" && pgp_override !== true))
+    ) {
+      return "transit";
+    }
 
     if (
       status === "encrypted" &&
@@ -1266,6 +1276,7 @@ export function ComposeFormFields({
           on_show_cc={compose.show_cc_field}
           on_toggle_pgp={compose.toggle_pgp}
           lock_scope={compose.lock_scope}
+          sender_is_linked={compose.selected_sender?.type === "external"}
           pgp_override={compose.pgp_override}
           recent_recipients={compose.recent_recipients}
           recipients={compose.recipients.to}
@@ -1299,6 +1310,7 @@ export function ComposeFormFields({
             }
             on_toggle_pgp={compose.toggle_pgp}
             lock_scope={compose.lock_scope}
+            sender_is_linked={compose.selected_sender?.type === "external"}
             pgp_override={compose.pgp_override}
             recent_recipients={compose.recent_recipients}
             recipients={compose.recipients.cc}
@@ -1329,6 +1341,7 @@ export function ComposeFormFields({
             }
             on_toggle_pgp={compose.toggle_pgp}
             lock_scope={compose.lock_scope}
+            sender_is_linked={compose.selected_sender?.type === "external"}
             pgp_override={compose.pgp_override}
             recent_recipients={compose.recent_recipients}
             recipients={compose.recipients.bcc}

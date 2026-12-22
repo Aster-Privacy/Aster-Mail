@@ -23,7 +23,11 @@ import { createRoot, type Root } from "react-dom/client";
 import { beforeEach, afterEach, it, expect, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   t: (key: string) => key,
-  preferences: { encrypt_emails: false },
+  preferences: {
+    encrypt_emails: false,
+    require_encryption: false,
+    show_encryption_indicators: false,
+  },
   user: { email: "me@astermail.org" },
   vault: {},
   send: vi.fn(),
@@ -108,6 +112,7 @@ import {
 import { reset_recent_sends } from "./send_lock";
 
 import { RecipientLookupError } from "@/services/recipient_classification";
+import { record_field_lock_statuses } from "@/services/recipient_lock_state";
 let root: Root;
 let hook: UseComposeSendReturn;
 let options: UseComposeSendOptions;
@@ -123,6 +128,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-10-01T12:00:00Z"));
   reset_recent_sends();
+  mocks.preferences.require_encryption = false;
+  mocks.preferences.show_encryption_indicators = false;
   mocks.send.mockReset();
   mocks.send.mockResolvedValue(true);
   mocks.schedule.mockReset();
@@ -201,4 +208,86 @@ it("does not retry from the toast after the composer closes", async () => {
 
   expect(mocks.classify).toHaveBeenCalledTimes(1);
   expect(mocks.send).not.toHaveBeenCalled();
+});
+
+const LINKED_SENDER = {
+  id: "linked-1",
+  type: "external" as const,
+  email: "me@outside.example",
+  address_hash: "account-token",
+  is_enabled: true,
+};
+
+async function expect_linked_send_refused() {
+  await render();
+  await act(async () => hook.handle_send());
+
+  expect(mocks.send).not.toHaveBeenCalled();
+  expect(options.on_close).not.toHaveBeenCalled();
+  expect(options.reset_form).not.toHaveBeenCalled();
+  expect(mocks.toast).toHaveBeenCalledTimes(1);
+  expect(mocks.toast).toHaveBeenCalledWith(
+    "common.connected_account_no_protection",
+    "error",
+  );
+}
+
+it("keeps a password-protected message open when a linked account is chosen", async () => {
+  options.selected_sender = LINKED_SENDER;
+  options.expiry_password = "secret";
+
+  await expect_linked_send_refused();
+});
+
+it("keeps an expiring message open when a linked account is chosen", async () => {
+  options.selected_sender = LINKED_SENDER;
+  options.expires_at = new Date("2026-10-08T12:00:00Z");
+
+  await expect_linked_send_refused();
+});
+
+it("keeps the message open when encryption is required and a linked account is chosen", async () => {
+  options.selected_sender = LINKED_SENDER;
+  mocks.preferences.require_encryption = true;
+
+  await expect_linked_send_refused();
+});
+
+it("keeps the message open when the lock is turned on and a linked account is chosen", async () => {
+  options.selected_sender = LINKED_SENDER;
+  mocks.preferences.show_encryption_indicators = true;
+  await render();
+  record_field_lock_statuses(hook.lock_scope, "to", [
+    ["alice@example.com", { status: "available", internal: false }],
+  ]);
+  await act(async () => hook.toggle_pgp());
+
+  await expect_linked_send_refused();
+
+  await act(async () => hook.toggle_pgp());
+  await act(async () => hook.handle_send());
+
+  expect(mocks.send).toHaveBeenCalledTimes(1);
+});
+
+it("sends through a linked account when the lock covers nobody", async () => {
+  options.selected_sender = LINKED_SENDER;
+  mocks.preferences.show_encryption_indicators = true;
+  await render();
+  await act(async () => hook.toggle_pgp());
+  await act(async () => hook.handle_send());
+
+  expect(mocks.send).toHaveBeenCalledTimes(1);
+});
+
+it("sends through a linked account when no protection is chosen", async () => {
+  options.selected_sender = LINKED_SENDER;
+  await render();
+  await act(async () => hook.handle_send());
+
+  expect(mocks.send).toHaveBeenCalledTimes(1);
+  expect(mocks.toast).not.toHaveBeenCalledWith(
+    "common.connected_account_no_protection",
+    "error",
+  );
 });

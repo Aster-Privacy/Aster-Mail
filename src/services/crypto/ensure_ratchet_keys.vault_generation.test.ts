@@ -37,6 +37,7 @@ const h = vi.hoisted(() => ({
     encrypted_vault: string;
     vault_nonce: string;
     vault_recovered_write_count?: number;
+    vault_sha256?: string;
   } | null,
   stores: 0,
 }));
@@ -219,5 +220,28 @@ describe("sync_vault_with_server generation check", () => {
     expect(localStorage.getItem(`astermail_encrypted_vault_${USER_ID}`)).toBe(
       cached,
     );
+  });
+
+  it("reports the hash of the server vault it settled on", async () => {
+    const cached = await signed_in_at(vault_at(7, "current"));
+
+    h.server = {
+      encrypted_vault: cached,
+      vault_nonce: localStorage.getItem(`astermail_vault_nonce_${USER_ID}`)!,
+      vault_sha256: "Y3VycmVudA==",
+    };
+
+    expect(await sync_vault_with_server()).toMatchObject({
+      status: "current",
+      vault_sha256: "Y3VycmVudA==",
+    });
+
+    await serve(vault_at(8, "newer"));
+    h.server.vault_sha256 = "bmV3ZXI=";
+
+    expect(await sync_vault_with_server()).toMatchObject({
+      status: "adopted",
+      vault_sha256: "bmV3ZXI=",
+    });
   });
 });

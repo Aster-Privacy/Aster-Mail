@@ -1,0 +1,165 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  t: (key: string) => key,
+  auth: {
+    user: { id: "account-a", email: "me@astermail.org" },
+    is_authenticated: true,
+    has_keys: true,
+  },
+  preferences: { key_history_limit: 5 },
+  vault: { identity_key: "identity" },
+  sync: vi.fn(),
+  rotate: vi.fn(),
+  adopt: vi.fn(),
+  persist: vi.fn(),
+}));
+
+vi.mock("@/contexts/auth_context", () => ({ use_auth: () => mocks.auth }));
+vi.mock("@/contexts/preferences_context", () => ({
+  use_preferences: () => ({ preferences: mocks.preferences }),
+}));
+vi.mock("@/lib/i18n/context", () => ({ use_i18n: () => ({ t: mocks.t }) }));
+vi.mock("@/services/key_rotation_service", () => ({
+  check_rotation_needed: vi.fn(),
+  has_pending_identity_rotation: () => false,
+  perform_key_rotation: mocks.rotate,
+  verify_vault_password: async () => true,
+  VAULT_CHANGED_CODE: "VAULT_CHANGED",
+}));
+vi.mock("@/services/api/key_rotation", () => ({
+  get_identity_key_status: async () => ({
+    data: { current_public_key: "server-key" },
+  }),
+}));
+vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_from_memory: () => mocks.vault,
+  get_raw_passphrase_from_memory: () => null,
+}));
+vi.mock("@/contexts/auth/session_passphrase", () => ({
+  store_encrypted_vault: vi.fn(),
+}));
+vi.mock("@/services/crypto/gated_vault_write", () => ({
+  begin_gated_vault_write: () => ({
+    adopt: mocks.adopt,
+    persist: mocks.persist,
+  }),
+}));
+vi.mock("@/services/crypto/session_password_access", () => ({
+  session_password_needed: () => false,
+  with_session_password: vi.fn(),
+}));
+vi.mock("@/services/crypto/vault_write_lock", () => ({
+  with_vault_write_lock: (run: () => Promise<unknown>) => run(),
+}));
+vi.mock("@/services/crypto/ensure_ratchet_keys", () => ({
+  sync_vault_with_server: mocks.sync,
+}));
+vi.mock("@/services/crypto/rotation_history", () => ({
+  plan_rotation_history: () => ({ removed_key_count: 0 }),
+}));
+vi.mock("@/services/crypto/ensure_pgp_key_published", () => ({
+  ensure_pgp_key_published: async () => undefined,
+}));
+vi.mock("@/services/crypto/identity_republish", () => ({
+  repair_identity_key: vi.fn(),
+}));
+vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
+vi.mock("@/services/rotation_failure", () => ({
+  classify_rotation_failure: () => null,
+  rotation_failure_i18n_key: () => null,
+}));
+vi.mock("@/utils/user_facing_error", () => ({
+  user_facing_error: (_error: unknown, fallback: string) => fallback,
+}));
+
+import { use_key_rotation } from "./use_key_rotation";
+
+let root: Root;
+let hook: ReturnType<typeof use_key_rotation>;
+
+function Probe() {
+  hook = use_key_rotation({ auto_check: false });
+
+  return null;
+}
+
+async function rotate(): Promise<string | null> {
+  let message: string | null = null;
+
+  await act(async () => {
+    message = await hook.perform_rotation("password");
+  });
+
+  return message;
+}
+
+describe("key rotation against a changed vault", () => {
+  beforeEach(async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    mocks.sync.mockReset();
+    mocks.rotate.mockReset();
+    mocks.adopt.mockReset();
+    mocks.persist.mockReset();
+    root = createRoot(document.createElement("div"));
+    await act(async () => root.render(<Probe />));
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+  });
+
+  it("stops before rotating when the server vault cannot be verified", async () => {
+    mocks.sync.mockResolvedValue({ status: "unverified" });
+
+    expect(await rotate()).toBe("common.failed_to_rotate_keys");
+    expect(mocks.rotate).not.toHaveBeenCalled();
+    expect(mocks.adopt).not.toHaveBeenCalled();
+    expect(mocks.persist).not.toHaveBeenCalled();
+  });
+
+  it("syncs again and retries once when the vault changed", async () => {
+    mocks.sync
+      .mockResolvedValueOnce({ status: "current", vault_sha256: "first" })
+      .mockResolvedValueOnce({ status: "adopted", vault_sha256: "second" });
+    mocks.rotate
+      .mockResolvedValueOnce({
+        success: false,
+        error: "vault_changed",
+        error_code: "VAULT_CHANGED",
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        new_vault: { identity_key: "rotated" },
+      });
+
+    expect(await rotate()).toBeNull();
+    expect(mocks.rotate.mock.calls.map((call) => call[6])).toEqual([
+      "first",
+      "second",
+    ]);
+    expect(mocks.adopt).toHaveBeenCalledTimes(1);
+  });
+});

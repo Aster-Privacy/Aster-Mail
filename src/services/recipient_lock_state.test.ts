@@ -25,6 +25,7 @@ import {
   create_recipient_lock_scope,
   forget_field_lock_statuses,
   forget_recipient_lock_statuses,
+  has_chosen_lock,
   is_listed_pgp_recipient,
   record_field_lock_statuses,
   release_recipient_lock_scope,
@@ -215,5 +216,18 @@ describe("recipient lock state", () => {
       "encrypt",
     );
     expect(decide_recipient_encryption(undefined, {}, true)).toBe("server");
+  });
+
+  it("reports a chosen lock only while it covers a listed recipient", () => {
+    show(scope, "to", [
+      ["found@example.com", "available"],
+      ["always@example.com", "encrypted"],
+    ]);
+
+    expect(has_chosen_lock(scope, ["found@example.com"], true)).toBe(true);
+    expect(has_chosen_lock(scope, ["found@example.com"], null)).toBe(false);
+    expect(has_chosen_lock(scope, ["always@example.com"], true)).toBe(false);
+    expect(has_chosen_lock(scope, ["removed@example.com"], true)).toBe(false);
+    expect(has_chosen_lock(null, ["found@example.com"], true)).toBe(false);
   });
 });

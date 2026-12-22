@@ -259,6 +259,7 @@ export const InlineReplyComposer = forwardRef<
     <div className="py-0.5">
       <RecipientField
         lock_scope={forward_modal.lock_scope}
+        sender_is_linked={forward_modal.selected_sender?.type === "external"}
         all_recipients={forward_all_recipients}
         chip_class_name={field_chip_class}
         class_name="items-start"
@@ -458,6 +459,7 @@ export const InlineReplyComposer = forwardRef<
       <div className="py-0.5">
         <RecipientField
           lock_scope={reply_modal.lock_scope}
+          sender_is_linked={reply_modal.selected_sender?.type === "external"}
           show_bcc={reply_modal.show_bcc}
           show_cc_bcc_buttons
           all_recipients={reply_all_recipients}
@@ -499,6 +501,7 @@ export const InlineReplyComposer = forwardRef<
         <div className="py-0.5">
           <RecipientField
             lock_scope={reply_modal.lock_scope}
+            sender_is_linked={reply_modal.selected_sender?.type === "external"}
             all_recipients={reply_all_recipients}
             chip_class_name={field_chip_class}
             class_name="items-start"
@@ -549,6 +552,7 @@ export const InlineReplyComposer = forwardRef<
         <div className="py-0.5">
           <RecipientField
             lock_scope={reply_modal.lock_scope}
+            sender_is_linked={reply_modal.selected_sender?.type === "external"}
             all_recipients={reply_all_recipients}
             chip_class_name={field_chip_class}
             class_name="items-start"
@@ -630,6 +634,9 @@ export const InlineReplyComposer = forwardRef<
         <div className="py-0.5">
           <RecipientField
             lock_scope={forward_modal.lock_scope}
+            sender_is_linked={
+              forward_modal.selected_sender?.type === "external"
+            }
             auto_focus
             show_cc_bcc_buttons
             all_recipients={forward_all_recipients}
