@@ -427,6 +427,8 @@ export async function load_ec_one_time_secret(
   try {
     const fetched = await fetch_server_secret(key_id);
 
+    if ((await current_account_uid()) !== uid) return null;
+
     if (!fetched) {
       mark_missing(rk);
 
@@ -469,10 +471,14 @@ export async function delete_ec_one_time_secret(
 ): Promise<boolean> {
   if (!is_valid_key_id(key_id)) return true;
 
+  const uid = await current_account_uid();
+
   await delete_local_ec_one_time_secret(key_id);
 
   for (let attempt = 0; attempt < EC_DELETE_ATTEMPTS; attempt++) {
     try {
+      if ((await current_account_uid()) !== uid) return false;
+
       const response = await api_client.delete(`${EC_PREKEY_ROUTE}/${key_id}`);
 
       if (!response?.error || response.code === "NOT_FOUND") return true;

@@ -109,7 +109,6 @@ import {
   get_recipient_identity_status,
   RecipientKeysChangedError,
   trust_recipient_identity,
-  snapshot_recipient_keys,
 } from "@/services/crypto/recipient_identity_check";
 import { KeyPinUnavailableError } from "@/services/crypto/ratchet_types";
 
@@ -241,7 +240,7 @@ describe("get_recipient_identity_status", () => {
 
     await trust_recipient_identity(
       "alice@astermail.org",
-      await snapshot_recipient_keys("alice@astermail.org"),
+      (await describe_recipient_identity_change("alice@astermail.org")).keys,
     );
 
     expect(h.trusted).toHaveLength(1);
@@ -264,7 +263,7 @@ describe("get_recipient_identity_status", () => {
 
     await trust_recipient_identity(
       "Alice@astermail.org",
-      await snapshot_recipient_keys("Alice@astermail.org"),
+      (await describe_recipient_identity_change("Alice@astermail.org")).keys,
     );
 
     expect(h.trusted).toEqual([
@@ -284,7 +283,7 @@ describe("get_recipient_identity_status", () => {
 
     await trust_recipient_identity(
       "alice@astermail.org",
-      await snapshot_recipient_keys("alice@astermail.org"),
+      (await describe_recipient_identity_change("alice@astermail.org")).keys,
     );
 
     expect(h.trusted).toEqual([
@@ -300,7 +299,7 @@ describe("get_recipient_identity_status", () => {
 
     await trust_recipient_identity(
       "alice@astermail.org",
-      await snapshot_recipient_keys("alice@astermail.org"),
+      (await describe_recipient_identity_change("alice@astermail.org")).keys,
     );
 
     expect(h.trusted).toEqual([["alice@astermail.org", null, "new", null]]);
@@ -312,7 +311,7 @@ describe("get_recipient_identity_status", () => {
 
     await trust_recipient_identity(
       "alice@astermail.org",
-      await snapshot_recipient_keys("alice@astermail.org"),
+      (await describe_recipient_identity_change("alice@astermail.org")).keys,
     );
 
     expect(h.trusted).toEqual([
@@ -326,7 +325,7 @@ describe("get_recipient_identity_status", () => {
     await expect(
       trust_recipient_identity(
         "alice@astermail.org",
-        await snapshot_recipient_keys("alice@astermail.org"),
+        (await describe_recipient_identity_change("alice@astermail.org")).keys,
       ),
     ).rejects.toBeInstanceOf(KeyPinUnavailableError);
     expect(h.trusted).toEqual([]);
@@ -460,7 +459,7 @@ describe("get_recipient_identity_status", () => {
 
     await trust_recipient_identity(
       "Tej-Berlin@astermail.org",
-      await snapshot_recipient_keys("Tej-Berlin@astermail.org"),
+      (await describe_recipient_identity_change("Tej-Berlin@astermail.org")).keys,
     );
 
     expect(h.trusted).toEqual([
@@ -477,7 +476,7 @@ describe("get_recipient_identity_status", () => {
 
     await trust_recipient_identity(
       "alice@astermail.org",
-      await snapshot_recipient_keys("alice@astermail.org"),
+      (await describe_recipient_identity_change("alice@astermail.org")).keys,
     );
 
     expect(h.trusted).toEqual([

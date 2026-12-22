@@ -42,6 +42,7 @@ import {
   vault_bootstrap_seen,
 } from "./bootstrap_replay_sync";
 import type { BootstrapSeenView } from "./bootstrap_seen_map";
+import { decrypt_write_ticket } from "./bootstrap_seen_local";
 import {
   evicted_filters_have,
   remember_evicted_entries,
@@ -575,6 +576,9 @@ export async function claim_bootstrap(
     return "unknown";
   }
 
+  const { owner } = decrypt_write_ticket();
+  const same_owner = () => decrypt_write_ticket().owner === owner;
+
   try {
     const slot = await open_contact(sender);
 
@@ -597,6 +601,7 @@ export async function claim_bootstrap(
       );
 
       if (read.state !== "found" && read.state !== "absent") return "unknown";
+      if (!same_owner()) return "unknown";
 
       const outcome = claim_synced_bootstrap_record(
         read.state === "found" ? read.value : null,
@@ -612,6 +617,8 @@ export async function claim_bootstrap(
       if (outcome.changed) {
         await write_contact_entry(BOOTSTRAP_SEEN_PREFIX, slot, outcome.record);
       }
+
+      if (!same_owner()) return "unknown";
 
       if (outcome.shared !== null) {
         queue_bootstrap_seen(sender, key, outcome.shared);
