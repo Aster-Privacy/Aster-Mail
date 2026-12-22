@@ -335,6 +335,26 @@ export function use_preferences_core() {
     }, delay);
   }, []);
 
+  const prepare_page_hide_save = useCallback((prefs: UserPreferences) => {
+    const v = current_vault_for_save();
+
+    if (v && v.identity_key) {
+      const identity = v.identity_key;
+
+      prepare_preferences_payload(prefs, v).then((payload) => {
+        if (
+          latest_prefs_ref.current === prefs &&
+          has_loaded_ref.current &&
+          !fallback_base_ref.current
+        ) {
+          beacon_payload_ref.current = payload
+            ? { ...payload, identity }
+            : null;
+        }
+      });
+    }
+  }, []);
+
   const flush_save = useCallback(async () => {
     if (is_saving_ref.current) return;
 
@@ -401,6 +421,7 @@ export function use_preferences_core() {
 
       if (!latest_prefs_ref.current) {
         latest_prefs_ref.current = prefs;
+        prepare_page_hide_save(prefs);
       }
 
       is_saving_ref.current = false;
@@ -414,7 +435,7 @@ export function use_preferences_core() {
     if (latest_prefs_ref.current) {
       flush_save_ref.current();
     }
-  }, [do_save, schedule_save_retry]);
+  }, [do_save, prepare_page_hide_save, schedule_save_retry]);
 
   const flush_save_ref = useRef(flush_save);
 
@@ -483,44 +504,33 @@ export function use_preferences_core() {
     }
   }, [clear_save_timers, push_quiet_hours]);
 
-  const schedule_save = useCallback((prefs: UserPreferences) => {
-    latest_prefs_ref.current = prefs;
-    set_save_status("pending");
+  const schedule_save = useCallback(
+    (prefs: UserPreferences) => {
+      latest_prefs_ref.current = prefs;
+      set_save_status("pending");
 
-    if (saved_indicator_timer.current) {
-      clearTimeout(saved_indicator_timer.current);
-      saved_indicator_timer.current = null;
-    }
+      if (saved_indicator_timer.current) {
+        clearTimeout(saved_indicator_timer.current);
+        saved_indicator_timer.current = null;
+      }
 
-    if (debounce_timer.current) {
-      clearTimeout(debounce_timer.current);
-    }
+      if (debounce_timer.current) {
+        clearTimeout(debounce_timer.current);
+      }
 
-    const v = current_vault_for_save();
+      prepare_page_hide_save(prefs);
 
-    if (v && v.identity_key) {
-      const identity = v.identity_key;
+      const save_delay = latest_prefs_ref.current?.low_network_mode
+        ? 2000
+        : 400;
 
-      prepare_preferences_payload(prefs, v).then((payload) => {
-        if (
-          latest_prefs_ref.current === prefs &&
-          has_loaded_ref.current &&
-          !fallback_base_ref.current
-        ) {
-          beacon_payload_ref.current = payload
-            ? { ...payload, identity }
-            : null;
-        }
-      });
-    }
-
-    const save_delay = latest_prefs_ref.current?.low_network_mode ? 2000 : 400;
-
-    debounce_timer.current = window.setTimeout(() => {
-      debounce_timer.current = null;
-      flush_save_ref.current();
-    }, save_delay);
-  }, []);
+      debounce_timer.current = window.setTimeout(() => {
+        debounce_timer.current = null;
+        flush_save_ref.current();
+      }, save_delay);
+    },
+    [prepare_page_hide_save],
+  );
 
   const trigger_save = useCallback(
     (prefs: UserPreferences) => {
@@ -529,40 +539,27 @@ export function use_preferences_core() {
     [schedule_save],
   );
 
-  const save_immediately = useCallback((updated: UserPreferences) => {
-    latest_prefs_ref.current = updated;
-    beacon_payload_ref.current = null;
+  const save_immediately = useCallback(
+    (updated: UserPreferences) => {
+      latest_prefs_ref.current = updated;
+      beacon_payload_ref.current = null;
 
-    if (debounce_timer.current) {
-      clearTimeout(debounce_timer.current);
-      debounce_timer.current = null;
-    }
+      if (debounce_timer.current) {
+        clearTimeout(debounce_timer.current);
+        debounce_timer.current = null;
+      }
 
-    if (saved_indicator_timer.current) {
-      clearTimeout(saved_indicator_timer.current);
-      saved_indicator_timer.current = null;
-    }
+      if (saved_indicator_timer.current) {
+        clearTimeout(saved_indicator_timer.current);
+        saved_indicator_timer.current = null;
+      }
 
-    const v = current_vault_for_save();
+      prepare_page_hide_save(updated);
 
-    if (v && v.identity_key) {
-      const identity = v.identity_key;
-
-      prepare_preferences_payload(updated, v).then((payload) => {
-        if (
-          latest_prefs_ref.current === updated &&
-          has_loaded_ref.current &&
-          !fallback_base_ref.current
-        ) {
-          beacon_payload_ref.current = payload
-            ? { ...payload, identity }
-            : null;
-        }
-      });
-    }
-
-    void flush_save_ref.current();
-  }, []);
+      void flush_save_ref.current();
+    },
+    [prepare_page_hide_save],
+  );
 
   const update_preference = useCallback(
     <K extends keyof UserPreferences>(

@@ -260,6 +260,34 @@ describe("the save status always settles", () => {
     expect(status()).toBe("idle");
   });
 
+  it("sends a change on page hide after a slow save fails", async () => {
+    let fail: (() => void) | undefined;
+
+    save_mock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          fail = () => resolve({ data: { success: false } });
+        }),
+    );
+    await act(async () => {
+      captured.update_preference("undo_send_seconds", 20, true);
+    });
+    await settle();
+    await act(async () => {
+      fail?.();
+    });
+    await settle();
+    expect(status()).toBe("error");
+
+    await act(async () => {
+      window.dispatchEvent(new Event("pagehide"));
+    });
+    await settle();
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(status()).toBe("idle");
+  });
+
   it("saves again when the page-hide request is refused", async () => {
     page_hide_responses.push({ ok: false });
 
