@@ -3718,6 +3718,9 @@ export const hi = {
     account_security_dismiss: "खारिज करें",
     account_security_review_cta: "सुरक्षा की समीक्षा करें",
     account_security_dont_show_again: "दोबारा न दिखाएं",
+    account_security_hide_title: "सुरक्षा स्कोर छिपाएं?",
+    account_security_hide_message:
+      "सुरक्षा स्कोर अब आपकी सुरक्षा सेटिंग्स में नहीं दिखेगा।",
     protection_breakdown_title: "सुरक्षा का ब्योरा",
     security_center_recommended: "अनुशंसित कार्रवाई",
     security_center_protected: "सुरक्षित",
@@ -9833,6 +9836,21 @@ export const hi = {
     sending_blocks_toggle_label: "{{ email }} से भेजने की अनुमति दें",
     sending_blocks_update_failed:
       "इस पते के लिए भेजना अपडेट नहीं हो सका। फिर से कोशिश करें।",
+    encryption_pq_heading: "पोस्ट-क्वांटम सुरक्षा",
+    encryption_pq_detail:
+      "जब दोनों Aster खातों में संगत कुंजियां होती हैं, तो ऐप पारंपरिक कुंजी समझौते को ML-KEM-768 के साथ जोड़ता है और HKDF-SHA-256 से एक साझा सीक्रेट बनाता है। इससे संदेशों को भविष्य के क्वांटम हमलों से बचाने में मदद मिलती है।",
+    encryption_pq_compatibility:
+      "Aster के बाहर संगत प्राप्तकर्ताओं के लिए मानक OpenPGP उपलब्ध रहता है। पोस्ट-क्वांटम सुरक्षा के लिए प्राप्तकर्ता की संगत कुंजियां ज़रूरी हैं।",
+    export_private_key_confirm:
+      "मैं जोखिम समझता/समझती हूं और अपनी निजी कुंजी को सुरक्षित रखूंगा/रखूंगी।",
+    ghost_aliases_send_explanation:
+      "अपना प्राथमिक पता निजी रखने के लिए लिखें में एक अस्थायी भेजने वाला पता बनाएं।",
+    ghost_aliases_receive_explanation:
+      "जवाब और जारी बातचीत की अनुमति है। केवल आने वाले ईमेल के लिए, इसके बजाय सामान्य उपनाम इस्तेमाल करें।",
+    ghost_aliases_policy_explanation:
+      "आप अपने बनाए उपनामों के लिए ज़िम्मेदार हैं। Aster दुरुपयोग की जांच कर सकता है और अपनी शर्तों के तहत खातों को सीमित कर सकता है।",
+    sending_blocks_primary_always_enabled:
+      "आपके प्राथमिक पते के लिए भेजना हमेशा चालू रहता है।",
     sending_blocks_primary_label: "मुख्य पता",
     sending_blocks_all_disabled:
       "सभी पतों के लिए भेजना बंद है, इसलिए आप मेल नहीं भेज सकते। मेल भेजने के लिए कम से कम एक पते के लिए भेजना चालू करें।",
@@ -13908,6 +13926,12 @@ export const hi = {
     common_recovery_email_label: "रिकवरी ईमेल, बैकअप ईमेल, ईमेल रीसेट, पासवर्ड भूल गए",
     session_timeout:
       "सेशन टाइमआउट, ऑटो लॉगआउट, निष्क्रियता टाइमआउट, अपने आप साइन आउट",
+    timeout_duration:
+      "सत्र की अवधि, इतने समय बाद साइन आउट, निष्क्रिय समय, निष्क्रियता अवधि",
+    key_rotation_interval:
+      "कुंजियां अपने आप बदलें, रोटेशन शेड्यूल, कुंजी की उम्र, रोटेशन की आवृत्ति",
+    key_history_limit:
+      "पुरानी कुंजियां, पिछली कुंजियां रखें, कुंजी संग्रह, कुंजियों की संख्या",
     common_delete_account: "खाता हटाएं, अकाउंट डिलीट, खाता बंद करें",
     font_size: "टेक्स्ट का आकार, फ़ॉन्ट आकार, बड़ा टेक्स्ट, ज़ूम",
     reduce_motion: "मोशन कम करें, एनिमेशन, ट्रांज़िशन",

@@ -3528,6 +3528,21 @@ export const nl = {
     sending_blocks_toggle_label: "Verzenden vanaf {{ email }} toestaan",
     sending_blocks_update_failed:
       "Kan versturen voor dit adres niet bijwerken. Probeer het opnieuw.",
+    encryption_pq_heading: "Post-kwantumbescherming",
+    encryption_pq_detail:
+      "Als beide Aster-accounts compatibele sleutels hebben, combineert de app klassieke sleuteluitwisseling met ML-KEM-768 en leidt een gedeeld geheim af met HKDF-SHA-256. Dit helpt berichten te beschermen tegen toekomstige kwantumaanvallen.",
+    encryption_pq_compatibility:
+      "Standaard OpenPGP blijft beschikbaar voor compatibele ontvangers buiten Aster. Post-kwantumbescherming vereist compatibele sleutels van de ontvanger.",
+    export_private_key_confirm:
+      "Ik begrijp de risico's en houd mijn privésleutel veilig.",
+    ghost_aliases_send_explanation:
+      "Maak een tijdelijk verzendadres aan in Opstellen om je hoofdadres privé te houden.",
+    ghost_aliases_receive_explanation:
+      "Antwoorden en doorlopende gesprekken zijn toegestaan. Gebruik voor alleen inkomende mail gewone aliassen.",
+    ghost_aliases_policy_explanation:
+      "Je bent verantwoordelijk voor de aliassen die je aanmaakt. Aster kan misbruik onderzoeken en accounts beperken volgens de voorwaarden.",
+    sending_blocks_primary_always_enabled:
+      "Verzenden is altijd ingeschakeld voor je hoofdadres.",
     sending_blocks_primary_label: "Primair adres",
     sending_blocks_all_disabled:
       "Versturen staat uit voor elk adres, dus je kunt geen e-mail versturen. Schakel versturen in voor minstens één adres om e-mail te versturen.",
@@ -9215,6 +9230,9 @@ export const nl = {
     account_security_dismiss: "Sluiten",
     account_security_review_cta: "Beveiliging bekijken",
     account_security_dont_show_again: "Niet meer tonen",
+    account_security_hide_title: "Beveiligingsscore verbergen?",
+    account_security_hide_message:
+      "De beveiligingsscore wordt niet meer weergegeven in je beveiligingsinstellingen.",
     protection_breakdown_title: "Beveiligingsdetails",
     security_center_recommended: "Aanbevolen acties",
     security_center_protected: "Beveiligd",
@@ -14685,6 +14703,12 @@ export const nl = {
       "herstel e-mail, back-up e-mail, reset e-mail, wachtwoord vergeten",
     session_timeout:
       "automatisch afmelden, auto uitloggen, time-out bij inactiviteit, sessie verloopt",
+    timeout_duration:
+      "sessieduur, afmelden na, inactieve tijd, duur van inactiviteit",
+    key_rotation_interval:
+      "sleutels automatisch roteren, rotatieschema, leeftijd van sleutel, rotatiefrequentie",
+    key_history_limit:
+      "oude sleutels, vorige sleutels bewaren, sleutelarchief, aantal sleutels",
     common_delete_account:
       "account verwijderen, account sluiten, account opheffen",
     font_size: "lettergrootte, grotere tekst, tekstgrootte, zoomen",

@@ -3567,6 +3567,18 @@ export const ja = {
     sending_blocks_toggle_label: "{{ email }} からの送信を許可",
     sending_blocks_update_failed:
       "このアドレスの送信設定を更新できませんでした。もう一度お試しください。",
+    encryption_pq_heading: "耐量子保護",
+    encryption_pq_detail:
+      "双方の Aster アカウントに互換性のある鍵がある場合、アプリは従来の鍵合意と ML-KEM-768 を組み合わせ、HKDF-SHA-256 で共有シークレットを導出します。これにより、将来の量子攻撃からメッセージを保護できます。",
+    encryption_pq_compatibility:
+      "Aster 以外の互換性のある受信者には、標準の OpenPGP を引き続き利用できます。耐量子保護には、受信者の互換性のある鍵が必要です。",
+    export_private_key_confirm: "リスクを理解し、秘密鍵を安全に保管します。",
+    ghost_aliases_send_explanation: "作成画面で一時的な送信用アドレスを作成し、メインアドレスを非公開に保てます。",
+    ghost_aliases_receive_explanation:
+      "返信や継続的なやり取りも可能です。受信専用のメールには、通常のエイリアスを使用してください。",
+    ghost_aliases_policy_explanation:
+      "作成したエイリアスの責任はあなたにあります。Aster は不正利用を調査し、規約に基づいてアカウントを制限する場合があります。",
+    sending_blocks_primary_always_enabled: "メインアドレスでは常に送信が有効です。",
     sending_blocks_primary_label: "メインアドレス",
     sending_blocks_all_disabled:
       "すべてのアドレスで送信がオフになっているため、メールを送信できません。メールを送信するには、少なくとも 1 つのアドレスで送信をオンにしてください。",
@@ -9075,6 +9087,8 @@ export const ja = {
     account_security_dismiss: "閉じる",
     account_security_review_cta: "セキュリティを確認",
     account_security_dont_show_again: "今後表示しない",
+    account_security_hide_title: "セキュリティスコアを非表示にしますか？",
+    account_security_hide_message: "セキュリティスコアはセキュリティ設定に表示されなくなります。",
     protection_breakdown_title: "保護の詳細",
     security_center_recommended: "推奨される操作",
     security_center_protected: "保護済み",
@@ -14443,6 +14457,9 @@ export const ja = {
       "復旧用メール, 予備のメールアドレス, リセット用メール, パスワードを忘れた",
     session_timeout:
       "セッションタイムアウト, 自動ログアウト, 無操作タイムアウト, 自動サインアウト",
+    timeout_duration: "セッションの長さ, 自動サインアウトまでの時間, アイドル時間, 非アクティブ時間",
+    key_rotation_interval: "鍵の自動ローテーション, ローテーションの間隔, 鍵の使用期間, ローテーション頻度",
+    key_history_limit: "古い鍵, 以前の鍵を保持, 鍵のアーカイブ, 鍵の数",
     common_delete_account:
       "アカウント削除, 退会, アカウント解約, アカウントを閉じる",
     font_size: "文字サイズ, フォントサイズ, 文字を大きく, 拡大, ズーム",

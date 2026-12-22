@@ -3619,6 +3619,21 @@ export const fr = {
     sending_blocks_toggle_label: "Autoriser l'envoi depuis {{ email }}",
     sending_blocks_update_failed:
       "Impossible de mettre à jour l'envoi pour cette adresse. Réessayez.",
+    encryption_pq_heading: "Protection post-quantique",
+    encryption_pq_detail:
+      "Lorsque les deux comptes Aster ont des clés compatibles, l'app combine l'accord de clés classique avec ML-KEM-768 et dérive un secret partagé avec HKDF-SHA-256. Cela aide à protéger les messages contre de futures attaques quantiques.",
+    encryption_pq_compatibility:
+      "OpenPGP standard reste disponible pour les destinataires compatibles hors d'Aster. La protection post-quantique nécessite des clés de destinataire compatibles.",
+    export_private_key_confirm:
+      "Je comprends les risques et je garderai ma clé privée en sécurité.",
+    ghost_aliases_send_explanation:
+      "Créez une adresse d'envoi temporaire dans Rédiger pour garder votre adresse principale privée.",
+    ghost_aliases_receive_explanation:
+      "Les réponses et les conversations suivies sont les bienvenues. Pour le courrier uniquement entrant, utilisez plutôt des alias classiques.",
+    ghost_aliases_policy_explanation:
+      "Vous êtes responsable des alias que vous créez. Aster peut enquêter sur les abus et restreindre les comptes selon ses conditions.",
+    sending_blocks_primary_always_enabled:
+      "L'envoi est toujours activé pour votre adresse principale.",
     sending_blocks_primary_label: "Adresse principale",
     sending_blocks_all_disabled:
       "L'envoi est désactivé pour toutes les adresses, vous ne pouvez donc pas envoyer d'e-mails. Pour envoyer des e-mails, activez l'envoi pour au moins une adresse.",
@@ -9332,6 +9347,9 @@ export const fr = {
     account_security_dismiss: "Ignorer",
     account_security_review_cta: "Vérifier la sécurité",
     account_security_dont_show_again: "Ne plus afficher",
+    account_security_hide_title: "Masquer le score de sécurité ?",
+    account_security_hide_message:
+      "Le score de sécurité n'apparaîtra plus dans vos paramètres de sécurité.",
     protection_breakdown_title: "Détail de la protection",
     security_center_recommended: "Actions recommandées",
     security_center_protected: "Protégé",
@@ -14857,6 +14875,12 @@ export const fr = {
       "E-mail de récupération, adresse de secours, e-mail de réinitialisation, mot de passe oublié",
     session_timeout:
       "Expiration de session, déconnexion automatique, délai d'inactivité, se déconnecter automatiquement",
+    timeout_duration:
+      "durée de session, déconnexion après, temps d'inactivité, durée d'inactivité",
+    key_rotation_interval:
+      "rotation automatique des clés, calendrier de rotation, âge de la clé, fréquence de rotation",
+    key_history_limit:
+      "anciennes clés, conserver les clés précédentes, archive des clés, nombre de clés",
     common_delete_account:
       "Supprimer le compte, fermer le compte, effacer le compte",
     font_size: "Taille du texte, taille de police, texte plus grand, zoom",

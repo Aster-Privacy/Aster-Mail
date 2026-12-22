@@ -3745,6 +3745,9 @@ export const en: Translations = {
     account_security_dismiss: "Dismiss",
     account_security_review_cta: "Review security",
     account_security_dont_show_again: "Don't show again",
+    account_security_hide_title: "Hide the security score?",
+    account_security_hide_message:
+      "The security score no longer appears in your Security settings.",
     protection_breakdown_title: "Protection breakdown",
     security_center_recommended: "Recommended actions",
     security_center_protected: "Protected",
@@ -14258,6 +14261,12 @@ export const en: Translations = {
       "recovery email, backup email, reset email, forgot password",
     session_timeout:
       "auto-logout, auto logout, inactivity timeout, sign out automatically",
+    timeout_duration:
+      "session length, sign out after, idle time, inactivity duration",
+    key_rotation_interval:
+      "rotate keys automatically, rotation schedule, key age, how often to rotate",
+    key_history_limit:
+      "old keys, keep previous keys, key archive, number of keys",
     common_delete_account: "close account, remove account",
     font_size: "font size, larger text, zoom",
     reduce_motion: "animations, transitions",

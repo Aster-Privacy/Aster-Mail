@@ -3464,6 +3464,18 @@ export const ko = {
     sending_blocks_toggle_label: "{{ email }}에서 보내기 허용",
     sending_blocks_update_failed:
       "이 주소의 보내기 설정을 업데이트하지 못했습니다. 다시 시도하세요.",
+    encryption_pq_heading: "양자 내성 보호",
+    encryption_pq_detail:
+      "두 Aster 계정 모두 호환되는 키를 가지고 있으면 앱은 기존 키 합의와 ML-KEM-768을 결합하고 HKDF-SHA-256으로 공유 비밀을 도출합니다. 이를 통해 향후 양자 공격으로부터 메시지를 보호할 수 있습니다.",
+    encryption_pq_compatibility:
+      "Aster 외부의 호환되는 수신자에게는 표준 OpenPGP를 계속 사용할 수 있습니다. 양자 내성 보호에는 호환되는 수신자 키가 필요합니다.",
+    export_private_key_confirm: "위험을 이해하며 개인 키를 안전하게 보관하겠습니다.",
+    ghost_aliases_send_explanation: "작성 화면에서 임시 발신 주소를 만들어 기본 주소를 비공개로 유지하세요.",
+    ghost_aliases_receive_explanation:
+      "답장과 계속되는 대화도 가능합니다. 수신 전용 메일에는 일반 별칭을 사용하세요.",
+    ghost_aliases_policy_explanation:
+      "직접 만든 별칭에 대한 책임은 사용자에게 있습니다. Aster는 약관에 따라 악용을 조사하고 계정을 제한할 수 있습니다.",
+    sending_blocks_primary_always_enabled: "기본 주소에서는 항상 보내기가 활성화되어 있습니다.",
     sending_blocks_primary_label: "기본 주소",
     sending_blocks_all_disabled:
       "모든 주소에서 보내기가 꺼져 있어 메일을 보낼 수 없습니다. 메일을 보내려면 하나 이상의 주소에서 보내기를 켜세요.",
@@ -9129,6 +9141,8 @@ export const ko = {
     account_security_dismiss: "닫기",
     account_security_review_cta: "보안 검토",
     account_security_dont_show_again: "다시 보지 않기",
+    account_security_hide_title: "보안 점수를 숨길까요?",
+    account_security_hide_message: "보안 점수가 더 이상 보안 설정에 표시되지 않습니다.",
     protection_breakdown_title: "보호 세부 정보",
     security_center_recommended: "권장 작업",
     security_center_protected: "보호됨",
@@ -14099,6 +14113,9 @@ export const ko = {
       "복구 이메일, 보조 이메일, 재설정 이메일, 비밀번호 찾기",
     session_timeout:
       "세션 시간 초과, 자동 로그아웃, 비활성 시간 초과, 자동으로 로그아웃",
+    timeout_duration: "세션 길이, 로그아웃까지 시간, 유휴 시간, 비활성 시간",
+    key_rotation_interval: "키 자동 교체, 교체 주기, 키 사용 기간, 교체 빈도",
+    key_history_limit: "이전 키, 이전 키 보관, 키 보관함, 키 개수",
     common_delete_account: "계정 삭제, 회원 탈퇴, 계정 해지, 계정 제거",
     font_size: "텍스트 크기, 글자 크기, 글꼴 크기, 큰 글씨, 확대",
     reduce_motion: "동작 줄이기, 애니메이션, 전환 효과, 움직임 줄이기",

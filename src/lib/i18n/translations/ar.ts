@@ -3618,6 +3618,20 @@ export const ar = {
     sending_blocks_toggle_label: "السماح بالإرسال من {{ email }}",
     sending_blocks_update_failed:
       "تعذّر تحديث الإرسال لهذا العنوان. حاول مرة أخرى.",
+    encryption_pq_heading: "الحماية ما بعد الكمّية",
+    encryption_pq_detail:
+      "عندما يمتلك حسابا Aster مفاتيح متوافقة، يجمع التطبيق بين اتفاق المفاتيح التقليدي وML-KEM-768 ويشتق سرًا مشتركًا باستخدام HKDF-SHA-256. يساعد ذلك على حماية الرسائل من الهجمات الكمّية المستقبلية.",
+    encryption_pq_compatibility:
+      "يظل OpenPGP القياسي متاحًا للمستلمين المتوافقين خارج Aster. تتطلب الحماية ما بعد الكمّية مفاتيح متوافقة لدى المستلم.",
+    export_private_key_confirm: "أفهم المخاطر وسأحافظ على أمان مفتاحي الخاص.",
+    ghost_aliases_send_explanation:
+      "أنشئ عنوان إرسال مؤقتًا في نافذة الإنشاء للحفاظ على خصوصية عنوانك الأساسي.",
+    ghost_aliases_receive_explanation:
+      "الردود والمحادثات المستمرة مسموح بها. للبريد الوارد فقط، استخدم الأسماء المستعارة العادية بدلًا من ذلك.",
+    ghost_aliases_policy_explanation:
+      "أنت مسؤول عن الأسماء المستعارة التي تنشئها. قد يحقق Aster في إساءة الاستخدام ويقيّد الحسابات وفقًا لشروطه.",
+    sending_blocks_primary_always_enabled:
+      "الإرسال مفعّل دائمًا لعنوانك الأساسي.",
     sending_blocks_primary_label: "العنوان الأساسي",
     sending_blocks_all_disabled:
       "الإرسال متوقف لكل العناوين، لذا لا يمكنك إرسال البريد. لإرسال البريد، شغّل الإرسال لعنوان واحد على الأقل.",
@@ -9141,6 +9155,9 @@ export const ar = {
     account_security_dismiss: "إغلاق",
     account_security_review_cta: "مراجعة الأمان",
     account_security_dont_show_again: "عدم الإظهار مرة أخرى",
+    account_security_hide_title: "هل تريد إخفاء درجة الأمان؟",
+    account_security_hide_message:
+      "لن تظهر درجة الأمان بعد الآن في إعدادات الأمان.",
     protection_breakdown_title: "تفاصيل الحماية",
     security_center_recommended: "الإجراءات الموصى بها",
     security_center_protected: "محمي",
@@ -14200,6 +14217,12 @@ export const ar = {
       "بريد الاسترداد, بريد احتياطي, إعادة تعيين البريد, نسيت كلمة المرور",
     session_timeout:
       "تسجيل الخروج التلقائي, مهلة الخمول, انتهاء الجلسة, خروج تلقائي",
+    timeout_duration:
+      "مدة الجلسة, تسجيل الخروج بعد, وقت الخمول, مدة عدم النشاط",
+    key_rotation_interval:
+      "تدوير المفاتيح تلقائيًا, جدول التدوير, عمر المفتاح, عدد مرات التدوير",
+    key_history_limit:
+      "المفاتيح القديمة, الاحتفاظ بالمفاتيح السابقة, أرشيف المفاتيح, عدد المفاتيح",
     common_delete_account: "حذف الحساب, إغلاق الحساب, إزالة الحساب",
     font_size: "حجم الخط, حجم النص, نص أكبر, تكبير",
     reduce_motion: "تقليل الحركة, الرسوم المتحركة, الانتقالات",

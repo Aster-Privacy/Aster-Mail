@@ -3765,6 +3765,21 @@ export const pl = {
     sending_blocks_toggle_label: "Zezwól na wysyłanie z {{ email }}",
     sending_blocks_update_failed:
       "Nie udało się zaktualizować wysyłania dla tego adresu. Spróbuj ponownie.",
+    encryption_pq_heading: "Ochrona postkwantowa",
+    encryption_pq_detail:
+      "Gdy oba konta Aster mają zgodne klucze, aplikacja łączy klasyczne uzgadnianie kluczy z ML-KEM-768 i wyprowadza wspólny sekret za pomocą HKDF-SHA-256. Pomaga to chronić wiadomości przed przyszłymi atakami kwantowymi.",
+    encryption_pq_compatibility:
+      "Standardowy OpenPGP pozostaje dostępny dla zgodnych odbiorców spoza Aster. Ochrona postkwantowa wymaga zgodnych kluczy odbiorcy.",
+    export_private_key_confirm:
+      "Rozumiem ryzyko i będę chronić swój klucz prywatny.",
+    ghost_aliases_send_explanation:
+      "Utwórz tymczasowy adres nadawcy w oknie Napisz, aby zachować prywatność adresu głównego.",
+    ghost_aliases_receive_explanation:
+      "Odpowiedzi i dalsze rozmowy są dozwolone. Do poczty wyłącznie przychodzącej używaj zwykłych aliasów.",
+    ghost_aliases_policy_explanation:
+      "Odpowiadasz za utworzone przez siebie aliasy. Aster może badać nadużycia i ograniczać konta zgodnie ze swoimi warunkami.",
+    sending_blocks_primary_always_enabled:
+      "Wysyłanie jest zawsze włączone dla Twojego adresu głównego.",
     sending_blocks_primary_label: "Adres główny",
     sending_blocks_all_disabled:
       "Wysyłanie jest wyłączone dla wszystkich adresów, więc nie możesz wysyłać poczty. Aby wysyłać pocztę, włącz wysyłanie dla co najmniej jednego adresu.",
@@ -9613,6 +9628,9 @@ export const pl = {
     account_security_dismiss: "Odrzuć",
     account_security_review_cta: "Sprawdź zabezpieczenia",
     account_security_dont_show_again: "Nie pokazuj ponownie",
+    account_security_hide_title: "Ukryć wynik bezpieczeństwa?",
+    account_security_hide_message:
+      "Wynik bezpieczeństwa nie będzie już widoczny w ustawieniach bezpieczeństwa.",
     protection_breakdown_title: "Szczegóły ochrony",
     security_center_recommended: "Zalecane działania",
     security_center_protected: "Chronione",
@@ -14904,6 +14922,12 @@ export const pl = {
       "e-mail odzyskiwania, zapasowy e-mail, e-mail do resetu, nie pamiętam hasła",
     session_timeout:
       "automatyczne wylogowanie, auto wylogowanie, limit bezczynności, wyloguj automatycznie",
+    timeout_duration:
+      "długość sesji, wyloguj po, czas bezczynności, okres nieaktywności",
+    key_rotation_interval:
+      "automatyczna rotacja kluczy, harmonogram rotacji, wiek klucza, częstotliwość rotacji",
+    key_history_limit:
+      "stare klucze, zachowaj poprzednie klucze, archiwum kluczy, liczba kluczy",
     common_delete_account: "usuń konto, zamknij konto, likwidacja konta",
     font_size: "rozmiar czcionki, większy tekst, powiększenie, rozmiar tekstu",
     reduce_motion: "ogranicz ruch, animacje, przejścia",

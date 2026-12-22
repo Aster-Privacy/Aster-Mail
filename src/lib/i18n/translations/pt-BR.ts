@@ -3613,6 +3613,21 @@ export const pt_br = {
     sending_blocks_toggle_label: "Permitir envio de {{ email }}",
     sending_blocks_update_failed:
       "Não foi possível atualizar o envio deste endereço. Tente novamente.",
+    encryption_pq_heading: "Proteção pós-quântica",
+    encryption_pq_detail:
+      "Quando as duas contas Aster têm chaves compatíveis, o app combina o acordo de chaves clássico com ML-KEM-768 e deriva um segredo compartilhado com HKDF-SHA-256. Isso ajuda a proteger as mensagens contra futuros ataques quânticos.",
+    encryption_pq_compatibility:
+      "O OpenPGP padrão continua disponível para destinatários compatíveis fora do Aster. A proteção pós-quântica exige chaves de destinatário compatíveis.",
+    export_private_key_confirm:
+      "Entendo os riscos e vou manter minha chave privada segura.",
+    ghost_aliases_send_explanation:
+      "Crie um endereço de envio temporário em Escrever para manter seu endereço principal privado.",
+    ghost_aliases_receive_explanation:
+      "Respostas e conversas contínuas são permitidas. Para e-mails somente de entrada, use aliases comuns.",
+    ghost_aliases_policy_explanation:
+      "Você é responsável pelos aliases que cria. O Aster pode investigar abusos e restringir contas de acordo com seus termos.",
+    sending_blocks_primary_always_enabled:
+      "O envio está sempre ativado para seu endereço principal.",
     sending_blocks_primary_label: "Endereço principal",
     sending_blocks_all_disabled:
       "O envio está desativado em todos os endereços, então você não pode enviar e-mails. Para enviar e-mails, ative o envio em pelo menos um endereço.",
@@ -9414,6 +9429,9 @@ export const pt_br = {
     account_security_dismiss: "Dispensar",
     account_security_review_cta: "Revisar segurança",
     account_security_dont_show_again: "Não mostrar novamente",
+    account_security_hide_title: "Ocultar a pontuação de segurança?",
+    account_security_hide_message:
+      "A pontuação de segurança deixa de aparecer nas configurações de segurança.",
     protection_breakdown_title: "Detalhes da proteção",
     security_center_recommended: "Ações recomendadas",
     security_center_protected: "Protegido",
@@ -14738,6 +14756,12 @@ export const pt_br = {
       "email de recuperação, email alternativo, email de redefinição, esqueci a senha",
     session_timeout:
       "logout automático, sair automaticamente, tempo de inatividade, expiração da sessão",
+    timeout_duration:
+      "duração da sessão, sair após, tempo ocioso, duração da inatividade",
+    key_rotation_interval:
+      "girar chaves automaticamente, agenda de rotação, idade da chave, frequência de rotação",
+    key_history_limit:
+      "chaves antigas, manter chaves anteriores, arquivo de chaves, número de chaves",
     common_delete_account:
       "excluir conta, encerrar conta, remover conta, apagar conta",
     font_size: "tamanho do texto, tamanho da fonte, texto maior, zoom",

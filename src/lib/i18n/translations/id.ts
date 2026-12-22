@@ -11126,6 +11126,18 @@ export const id: Translations = {
       "auto-logout, auto logout, inactivity timeout, sign out automatically",
       "keluar otomatis, batas waktu sesi, waktu tidak aktif, otomatis keluar",
     ),
+    timeout_duration: with_id_keywords(
+      "session length, sign out after, idle time, inactivity duration",
+      "durasi sesi, keluar setelah, waktu diam, durasi tidak aktif",
+    ),
+    key_rotation_interval: with_id_keywords(
+      "rotate keys automatically, rotation schedule, key age, how often to rotate",
+      "rotasi kunci otomatis, jadwal rotasi, usia kunci, seberapa sering rotasi",
+    ),
+    key_history_limit: with_id_keywords(
+      "old keys, keep previous keys, key archive, number of keys",
+      "kunci lama, simpan kunci sebelumnya, arsip kunci, jumlah kunci",
+    ),
     common_delete_account: with_id_keywords(
       "close account, remove account",
       "tutup akun, hapus akun, nonaktifkan akun",
@@ -12975,8 +12987,7 @@ export const id: Translations = {
     desktop_bridge_not_opened:
       "Aster Bridge tidak terbuka. Pastikan aplikasi sudah terpasang dan berjalan, atau unduh dari Pengaturan > Bridge.",
     desktop_bridge_opening: "Membuka Aster Bridge...",
-    desktop_bridge_upgrade_title:
-      "Gunakan klien email favorit Anda dengan {{ plan }}",
+    desktop_bridge_upgrade_title: "Gunakan klien email pilihan Anda",
     desktop_bridge_upgrade_description:
       "Hubungkan Apple Mail, Thunderbird, atau Outlook ke Aster dengan Aster Bridge. Tersedia mulai paket Star.",
     desktop_bridge_upgrade_cta: "Tingkatkan ke Star",
@@ -14055,6 +14066,9 @@ export const id: Translations = {
     account_security_dismiss: "Tutup",
     account_security_review_cta: "Periksa keamanan",
     account_security_dont_show_again: "Jangan tampilkan lagi",
+    account_security_hide_title: "Sembunyikan skor keamanan?",
+    account_security_hide_message:
+      "Skor keamanan tidak lagi muncul di pengaturan Keamanan Anda.",
     protection_breakdown_title: "Rincian perlindungan",
     security_center_recommended: "Tindakan yang disarankan",
     security_center_protected: "Terlindungi",

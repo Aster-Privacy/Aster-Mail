@@ -3248,6 +3248,17 @@ export const zh_CN = {
     sending_blocks_sending_allowed: "允许发送",
     sending_blocks_toggle_label: "允许从 {{ email }} 发送",
     sending_blocks_update_failed: "无法更新此地址的发送设置。请重试。",
+    encryption_pq_heading: "后量子保护",
+    encryption_pq_detail:
+      "当双方的 Aster 账户都有兼容的密钥时，应用会将经典密钥协商与 ML-KEM-768 结合，并使用 HKDF-SHA-256 派生共享密钥。这有助于保护邮件免受未来的量子攻击。",
+    encryption_pq_compatibility:
+      "对于 Aster 之外的兼容收件人，标准 OpenPGP 仍然可用。后量子保护需要收件人拥有兼容的密钥。",
+    export_private_key_confirm: "我了解风险，并会妥善保管我的私钥。",
+    ghost_aliases_send_explanation: "在写邮件中创建临时发件地址，以保护你的主地址隐私。",
+    ghost_aliases_receive_explanation: "可以接收回复并持续对话。如果只需要接收邮件，请改用普通别名。",
+    ghost_aliases_policy_explanation:
+      "你需要对自己创建的别名负责。Aster 可能会调查滥用行为，并根据其条款限制账户。",
+    sending_blocks_primary_always_enabled: "你的主地址始终可以发送邮件。",
     sending_blocks_primary_label: "主地址",
     sending_blocks_all_disabled:
       "所有地址的发送均已关闭，因此你无法发送邮件。要发送邮件，请至少为一个地址开启发送。",
@@ -8393,6 +8404,8 @@ export const zh_CN = {
     account_security_dismiss: "关闭",
     account_security_review_cta: "查看安全设置",
     account_security_dont_show_again: "不再显示",
+    account_security_hide_title: "隐藏安全评分？",
+    account_security_hide_message: "安全评分将不再显示在你的安全设置中。",
     protection_breakdown_title: "保护详情",
     security_center_recommended: "建议的操作",
     security_center_protected: "已保护",
@@ -13005,6 +13018,9 @@ export const zh_CN = {
       "显示名称, 修改名称, 用户名, 头像, 头像照片, 更换头像",
     common_recovery_email_label: "恢复邮箱, 备用邮箱, 重置邮箱, 忘记密码",
     session_timeout: "会话超时, 自动退出, 自动登出, 闲置超时, 自动退出登录",
+    timeout_duration: "会话时长, 多久后退出, 空闲时间, 不活动时长",
+    key_rotation_interval: "自动轮换密钥, 轮换计划, 密钥使用时间, 轮换频率",
+    key_history_limit: "旧密钥, 保留以前的密钥, 密钥存档, 密钥数量",
     common_delete_account: "删除账户, 注销账户, 关闭账户, 移除账户",
     font_size: "文字大小, 字号, 字体大小, 放大文字, 缩放",
     reduce_motion: "减少动态效果, 动画, 过渡效果, 关闭动画",

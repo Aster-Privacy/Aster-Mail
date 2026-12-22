@@ -3601,6 +3601,21 @@ export const it = {
     sending_blocks_toggle_label: "Consenti l'invio da {{ email }}",
     sending_blocks_update_failed:
       "Impossibile aggiornare l'invio per questo indirizzo. Riprova.",
+    encryption_pq_heading: "Protezione post-quantistica",
+    encryption_pq_detail:
+      "Quando entrambi gli account Aster hanno chiavi compatibili, l'app combina l'accordo di chiavi classico con ML-KEM-768 e ricava un segreto condiviso con HKDF-SHA-256. Questo aiuta a proteggere i messaggi da futuri attacchi quantistici.",
+    encryption_pq_compatibility:
+      "OpenPGP standard resta disponibile per i destinatari compatibili al di fuori di Aster. La protezione post-quantistica richiede chiavi del destinatario compatibili.",
+    export_private_key_confirm:
+      "Comprendo i rischi e terrò al sicuro la mia chiave privata.",
+    ghost_aliases_send_explanation:
+      "Crea un indirizzo di invio temporaneo in Scrivi per mantenere privato il tuo indirizzo principale.",
+    ghost_aliases_receive_explanation:
+      "Risposte e conversazioni continue sono consentite. Per la posta solo in entrata, usa invece gli alias normali.",
+    ghost_aliases_policy_explanation:
+      "Sei responsabile degli alias che crei. Aster può indagare sugli abusi e limitare gli account secondo i suoi termini.",
+    sending_blocks_primary_always_enabled:
+      "L'invio è sempre attivo per il tuo indirizzo principale.",
     sending_blocks_primary_label: "Indirizzo principale",
     sending_blocks_all_disabled:
       "L'invio è disattivato per tutti gli indirizzi, quindi non puoi inviare email. Per inviare email, attiva l'invio per almeno un indirizzo.",
@@ -9474,6 +9489,9 @@ export const it = {
     account_security_dismiss: "Ignora",
     account_security_review_cta: "Rivedi sicurezza",
     account_security_dont_show_again: "Non mostrare più",
+    account_security_hide_title: "Nascondere il punteggio di sicurezza?",
+    account_security_hide_message:
+      "Il punteggio di sicurezza non apparirà più nelle impostazioni di sicurezza.",
     protection_breakdown_title: "Riepilogo protezione",
     security_center_recommended: "Azioni consigliate",
     security_center_protected: "Protetto",
@@ -14732,6 +14750,12 @@ export const it = {
       "email di recupero, email di backup, email di ripristino, password dimenticata",
     session_timeout:
       "disconnessione automatica, logout automatico, timeout inattività, esci automaticamente",
+    timeout_duration:
+      "durata della sessione, disconnetti dopo, tempo di inattività, durata inattività",
+    key_rotation_interval:
+      "ruota le chiavi automaticamente, pianificazione rotazione, età della chiave, frequenza di rotazione",
+    key_history_limit:
+      "chiavi vecchie, conserva le chiavi precedenti, archivio chiavi, numero di chiavi",
     common_delete_account:
       "elimina account, chiudi account, rimuovi account, cancella account",
     font_size: "dimensione testo, dimensione carattere, testo più grande, zoom",

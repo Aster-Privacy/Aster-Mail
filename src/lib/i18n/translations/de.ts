@@ -3607,6 +3607,21 @@ export const de = {
     sending_blocks_toggle_label: "Senden von {{ email }} erlauben",
     sending_blocks_update_failed:
       "Das Senden für diese Adresse konnte nicht aktualisiert werden. Versuche es erneut.",
+    encryption_pq_heading: "Post-Quanten-Schutz",
+    encryption_pq_detail:
+      "Wenn beide Aster-Konten kompatible Schlüssel haben, kombiniert die App die klassische Schlüsselvereinbarung mit ML-KEM-768 und leitet mit HKDF-SHA-256 ein gemeinsames Geheimnis ab. Das hilft, Nachrichten vor künftigen Quantenangriffen zu schützen.",
+    encryption_pq_compatibility:
+      "Standard-OpenPGP bleibt für kompatible Empfänger außerhalb von Aster verfügbar. Post-Quanten-Schutz erfordert kompatible Empfängerschlüssel.",
+    export_private_key_confirm:
+      "Ich verstehe die Risiken und bewahre meinen privaten Schlüssel sicher auf.",
+    ghost_aliases_send_explanation:
+      "Erstelle unter Verfassen eine temporäre Absenderadresse, damit deine Hauptadresse privat bleibt.",
+    ghost_aliases_receive_explanation:
+      "Antworten und laufende Unterhaltungen sind erlaubt. Für reine Eingangs-E-Mails verwende stattdessen normale Aliasse.",
+    ghost_aliases_policy_explanation:
+      "Du bist für die Aliasse verantwortlich, die du erstellst. Aster kann Missbrauch untersuchen und Konten gemäß seinen Bedingungen einschränken.",
+    sending_blocks_primary_always_enabled:
+      "Das Senden ist für deine Hauptadresse immer aktiviert.",
     sending_blocks_primary_label: "Primäre Adresse",
     sending_blocks_all_disabled:
       "Das Senden ist für alle Adressen deaktiviert, daher kannst du keine E-Mails senden. Aktiviere das Senden für mindestens eine Adresse, um E-Mails zu senden.",
@@ -9165,6 +9180,9 @@ export const de = {
     account_security_dismiss: "Verwerfen",
     account_security_review_cta: "Sicherheit prüfen",
     account_security_dont_show_again: "Nicht mehr anzeigen",
+    account_security_hide_title: "Sicherheitswert ausblenden?",
+    account_security_hide_message:
+      "Der Sicherheitswert wird in deinen Sicherheitseinstellungen nicht mehr angezeigt.",
     protection_breakdown_title: "Schutzübersicht",
     security_center_recommended: "Empfohlene Aktionen",
     security_center_protected: "Geschützt",
@@ -14906,6 +14924,12 @@ export const de = {
       "Wiederherstellungs-E-Mail, Ersatz-E-Mail, E-Mail zum Zurücksetzen, Passwort vergessen",
     session_timeout:
       "Sitzungs-Timeout, automatisch abmelden, Auto-Logout, Inaktivität, Zeitüberschreitung",
+    timeout_duration:
+      "Sitzungsdauer, abmelden nach, Leerlaufzeit, Inaktivitätsdauer",
+    key_rotation_interval:
+      "Schlüssel automatisch rotieren, Rotationsplan, Schlüsselalter, Rotationsintervall",
+    key_history_limit:
+      "alte Schlüssel, frühere Schlüssel behalten, Schlüsselarchiv, Anzahl der Schlüssel",
     common_delete_account:
       "Konto löschen, Konto schließen, Konto entfernen, Account löschen",
     font_size: "Textgröße, Schriftgröße, größerer Text, Zoom",

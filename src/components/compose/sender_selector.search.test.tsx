@@ -170,7 +170,7 @@ function open_dropdown() {
 }
 
 function get_search_input(): HTMLInputElement | null {
-  return document.body.querySelector("input[type=search]");
+  return document.body.querySelector("input[type=text]");
 }
 
 function type_query(input: HTMLInputElement, value: string) {

@@ -3609,6 +3609,21 @@ export const es = {
     sending_blocks_toggle_label: "Permitir enviar desde {{ email }}",
     sending_blocks_update_failed:
       "No se pudo actualizar el envío de esta dirección. Inténtalo de nuevo.",
+    encryption_pq_heading: "Protección poscuántica",
+    encryption_pq_detail:
+      "Cuando ambas cuentas de Aster tienen claves compatibles, la app combina el acuerdo de claves clásico con ML-KEM-768 y deriva un secreto compartido con HKDF-SHA-256. Esto ayuda a proteger los mensajes frente a futuros ataques cuánticos.",
+    encryption_pq_compatibility:
+      "OpenPGP estándar sigue disponible para destinatarios compatibles fuera de Aster. La protección poscuántica requiere claves compatibles del destinatario.",
+    export_private_key_confirm:
+      "Entiendo los riesgos y mantendré mi clave privada segura.",
+    ghost_aliases_send_explanation:
+      "Crea una dirección de envío temporal en Redactar para mantener privada tu dirección principal.",
+    ghost_aliases_receive_explanation:
+      "Se aceptan respuestas y conversaciones continuas. Para correo solo de entrada, usa alias normales.",
+    ghost_aliases_policy_explanation:
+      "Eres responsable de los alias que creas. Aster puede investigar abusos y restringir cuentas según sus términos.",
+    sending_blocks_primary_always_enabled:
+      "El envío siempre está activado para tu dirección principal.",
     sending_blocks_primary_label: "Dirección principal",
     sending_blocks_all_disabled:
       "El envío está desactivado en todas las direcciones, así que no puedes enviar correo. Para enviar correo, activa el envío en al menos una dirección.",
@@ -9266,6 +9281,9 @@ export const es = {
     account_security_dismiss: "Descartar",
     account_security_review_cta: "Revisar seguridad",
     account_security_dont_show_again: "No volver a mostrar",
+    account_security_hide_title: "¿Ocultar la puntuación de seguridad?",
+    account_security_hide_message:
+      "La puntuación de seguridad dejará de aparecer en tus ajustes de seguridad.",
     protection_breakdown_title: "Desglose de protección",
     security_center_recommended: "Acciones recomendadas",
     security_center_protected: "Protegido",
@@ -14715,6 +14733,12 @@ export const es = {
       "Correo de recuperación, correo alternativo, correo para restablecer, olvidé la contraseña",
     session_timeout:
       "Tiempo de espera de sesión, cierre de sesión automático, cerrar sesión automáticamente, inactividad",
+    timeout_duration:
+      "duración de la sesión, cerrar sesión tras, tiempo de inactividad, duración de inactividad",
+    key_rotation_interval:
+      "rotar claves automáticamente, calendario de rotación, antigüedad de la clave, frecuencia de rotación",
+    key_history_limit:
+      "claves antiguas, conservar claves anteriores, archivo de claves, número de claves",
     common_delete_account:
       "Eliminar cuenta, borrar cuenta, cerrar cuenta, quitar cuenta",
     font_size: "Tamaño del texto, tamaño de fuente, texto más grande, zoom",
