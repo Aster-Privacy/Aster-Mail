@@ -66,6 +66,7 @@ export interface TranslationNamespace {
   settings_search: SettingsSearchTranslations;
   guard: GuardTranslations;
   settings_keywords: SettingsKeywordsTranslations;
+  plan_pricing: PlanPricingTranslations;
 }
 
 export interface SettingsKeywordsTranslations {
@@ -11556,6 +11557,56 @@ export interface SurveyTranslations {
   submitted_thanks: string;
 }
 
+export interface PlanPricingTranslations {
+  title: string;
+  subtitle: string;
+  tabs_label: string;
+  tab_personal: string;
+  tab_family: string;
+  billing_label: string;
+  monthly: string;
+  annual: string;
+  save_note: string;
+  most_popular: string;
+  free_no_card: string;
+  per_month_annual: string;
+  per_month_monthly: string;
+  save_per_year: string;
+  save_if_annual: string;
+  cta_free: string;
+  cta_plan: string;
+  card_guarantee: string;
+  apps_label: string;
+  list_first: string;
+  list_next: string;
+  up_to: string;
+  unlimited: string;
+  storage: string;
+  shared_storage: string;
+  accounts: string;
+  alias_one: string;
+  aliases: string;
+  domain_one: string;
+  domains: string;
+  external_account_one: string;
+  external_accounts: string;
+  folders: string;
+  attachments: string;
+  calendar_one_booking: string;
+  calendar_bookings: string;
+  privacy: string;
+  bridge: string;
+  vanguard: string;
+  display_address: string;
+  family_aliases: string;
+  notes_line: string;
+  compare_all: string;
+  discounts_line: string;
+  discounts_link: string;
+  shared_line: string;
+  shared_link: string;
+}
+
 export interface GuardTranslations {
   step_up_title: string;
   step_up_description: string;
@@ -11893,6 +11944,7 @@ export type TranslationKey =
   | `calendar.${keyof CalendarTranslations}`
   | `settings_search.${keyof SettingsSearchTranslations}`
   | `guard.${keyof GuardTranslations}`
-  | `settings_keywords.${keyof SettingsKeywordsTranslations}`;
+  | `settings_keywords.${keyof SettingsKeywordsTranslations}`
+  | `plan_pricing.${keyof PlanPricingTranslations}`;
 
 export type Translations = TranslationNamespace;
