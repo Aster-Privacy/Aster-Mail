@@ -253,9 +253,11 @@ async function render_block(
       />,
     );
   });
-  await act(async () => {
-    vi.runAllTimers();
-  });
+  for (let pass = 0; pass < 2; pass += 1) {
+    await act(async () => {
+      vi.runAllTimers();
+    });
+  }
 }
 
 function load_button(): HTMLButtonElement | null {
@@ -305,17 +307,19 @@ describe("ThreadMessageBlock trusted image domains", () => {
     use_domains(["news.example"]);
     await render_block();
 
-    expect(blocked_types()).not.toContain("image");
-    expect(blocked_types()).toContain("tracking_pixel");
-    expect(blocked_types()).toContain("font");
     const html = probe.bodies.at(-1)?.html;
 
     expect(html).toContain("banner.png");
     expect(html).not.toContain("garden.woff2");
     expect(html).not.toContain("style.css");
     expect(html).not.toContain("fonts.css");
-    expect(load_button()).not.toBe(null);
+    expect(html).not.toContain("open.gif");
+    expect(
+      container!.querySelector("[data-testid='trackers-blocked']"),
+    ).not.toBe(null);
     expect(trust_button()).toBe(null);
+    act(() => load_button()!.click());
+    expect(load_requests).toEqual([{ id: "news_1", types: ["font"] }]);
   });
 
   it.each<[string, Partial<DecryptedThreadMessage>]>([
