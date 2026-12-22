@@ -417,6 +417,7 @@ export function AliasEditorPage({
               <ArrowLeftIcon className="rtl:-scale-x-100" />
             </IslandIconButton>
             <AliasAvatar
+              address={heading}
               icon={<AliasAtIcon className="h-5 w-5" />}
               is_locked={avatar_locked}
               on_file_select={avatar.handle_file_select}
