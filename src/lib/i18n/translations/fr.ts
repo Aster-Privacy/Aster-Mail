@@ -13711,6 +13711,7 @@ export const fr = {
     rule_deleted: "Règle {{name}} supprimée",
     delete_failed: "Impossible de supprimer la règle. Réessayez.",
     toggle_failed: "Impossible de mettre à jour la règle. Réessayez.",
+    toggle_from_script: "Cette règle provient d’un script. Pour l’activer ou la désactiver, modifiez le script.",
     summary_when: "Si",
     summary_then: "Alors",
     summary_and: "et",

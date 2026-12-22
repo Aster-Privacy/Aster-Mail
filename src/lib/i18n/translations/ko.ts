@@ -13068,6 +13068,7 @@ export const ko = {
     rule_deleted: "규칙 {{name}}을(를) 삭제했습니다",
     delete_failed: "규칙을 삭제하지 못했습니다. 다시 시도하세요.",
     toggle_failed: "규칙을 업데이트하지 못했습니다. 다시 시도하세요.",
+    toggle_from_script: "이 규칙은 스크립트에서 만들어졌습니다. 켜거나 끄려면 스크립트를 편집하세요.",
     summary_when: "조건",
     summary_then: "작업",
     summary_and: "그리고",

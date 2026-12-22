@@ -13670,6 +13670,7 @@ export const it = {
     rule_deleted: "Regola {{name}} eliminata",
     delete_failed: "Impossibile eliminare la regola. Riprova.",
     toggle_failed: "Impossibile aggiornare la regola. Riprova.",
+    toggle_from_script: "Questa regola proviene da uno script. Per attivarla o disattivarla, modifica lo script.",
     summary_when: "Se",
     summary_then: "Allora",
     summary_and: "e",

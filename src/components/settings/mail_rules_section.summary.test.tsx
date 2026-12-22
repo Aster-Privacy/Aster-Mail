@@ -33,7 +33,7 @@ const store = vi.hoisted(() => ({
 const mocks = vi.hoisted(() => ({
   reorder: vi.fn(async (_ids: string[]) => true),
   create_rule: vi.fn(async (_input: unknown) => ({ id: "new" }) as unknown),
-  update_rule: vi.fn(async (_id: string, _patch: unknown) => ({}) as unknown),
+  set_rule_enabled: vi.fn(async (_id: string, _enabled: boolean) => "saved"),
   delete_rule: vi.fn(async (_id: string) => true),
   show_toast: vi.fn(),
   show_action_toast: vi.fn(),
@@ -47,7 +47,7 @@ vi.mock("@/stores/mail_rules_store", () => ({
   reorder: mocks.reorder,
   take_rule_seed: () => null,
   create_rule: mocks.create_rule,
-  update_rule: mocks.update_rule,
+  set_rule_enabled: mocks.set_rule_enabled,
   delete_rule: mocks.delete_rule,
 }));
 
@@ -349,14 +349,12 @@ describe("MailRulesSection", () => {
     act(() => toggle.click());
     await flush();
 
-    expect(mocks.update_rule).toHaveBeenCalledWith("Receipts", {
-      enabled: false,
-    });
+    expect(mocks.set_rule_enabled).toHaveBeenCalledWith("Receipts", false);
     expect(mocks.show_toast).not.toHaveBeenCalled();
   });
 
   it("tells you when the switch could not save", async () => {
-    mocks.update_rule.mockResolvedValueOnce(null);
+    mocks.set_rule_enabled.mockResolvedValueOnce("failed");
     render_rules([make_rule("Receipts")]);
 
     act(() =>

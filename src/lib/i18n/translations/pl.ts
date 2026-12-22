@@ -13852,6 +13852,7 @@ export const pl = {
     rule_deleted: "Usunięto regułę {{name}}",
     delete_failed: "Nie udało się usunąć reguły. Spróbuj ponownie.",
     toggle_failed: "Nie udało się zaktualizować reguły. Spróbuj ponownie.",
+    toggle_from_script: "Ta reguła pochodzi ze skryptu. Aby ją włączyć lub wyłączyć, edytuj skrypt.",
     summary_when: "Gdy",
     summary_then: "Wtedy",
     summary_and: "i",

@@ -67,7 +67,7 @@ import {
   reorder,
   take_rule_seed,
   create_rule,
-  update_rule,
+  set_rule_enabled,
   delete_rule,
 } from "@/stores/mail_rules_store";
 import {
@@ -333,9 +333,13 @@ export function MailRulesSection({
   };
 
   const handle_toggle = async (rule: Rule, enabled: boolean) => {
-    const result = await update_rule(rule.id, { enabled });
+    const outcome = await set_rule_enabled(rule.id, enabled);
 
-    if (!result) {
+    if (outcome === "offline") {
+      show_toast(t("guard.error_offline"), "error");
+    } else if (outcome === "from_script") {
+      show_toast(t("mail_rules.toggle_from_script"), "error");
+    } else if (outcome === "failed") {
       show_toast(t("mail_rules.toggle_failed"), "error");
     }
   };

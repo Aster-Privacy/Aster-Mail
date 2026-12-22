@@ -13747,6 +13747,8 @@ export const de = {
       "Die Regel konnte nicht gelöscht werden. Versuchen Sie es erneut.",
     toggle_failed:
       "Die Regel konnte nicht aktualisiert werden. Versuchen Sie es erneut.",
+    toggle_from_script:
+      "Diese Regel stammt aus einem Skript. Um sie ein- oder auszuschalten, bearbeiten Sie das Skript.",
     summary_when: "Wenn",
     summary_then: "Dann",
     summary_and: "und",
