@@ -106,6 +106,20 @@ describe("AliasDeliveryTag", () => {
     expect(tag().getAttribute("title")).toContain(`${label}@my.example`);
   });
 
+  it("uses the same chip style as labels", () => {
+    act(() =>
+      root.render(
+        <AliasDeliveryTag
+          delivery={{ address: "box@aster.cx", label: "box" }}
+        />,
+      ),
+    );
+
+    expect(tag().className).toContain("mail_label_chip");
+    expect(tag().className).toContain("bg-blue-100");
+    expect(tag().className).not.toContain("border-edge-secondary");
+  });
+
   it("lets the caller narrow the tag", () => {
     act(() =>
       root.render(

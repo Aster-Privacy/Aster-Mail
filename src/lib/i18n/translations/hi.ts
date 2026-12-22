@@ -6175,6 +6175,10 @@ export const hi = {
     partner_field_audience: "हर महीने के विज़िटर या फ़ॉलोअर",
     partner_field_commission: "कमीशन दर",
     partner_field_plan: "आप Aster का प्रचार कैसे करेंगे",
+    partner_company_placeholder: "उदाहरण रिव्यूज़",
+    partner_contact_name_placeholder: "किरण शर्मा",
+    partner_plan_placeholder:
+      "मेरी योजना Aster को निजी ईमेल की अपनी गाइड में जोड़ने और वीडियो में उसकी समीक्षा करने की है।",
     partner_site_type_review_site: "समीक्षा या तुलना साइट",
     partner_site_type_blog: "ब्लॉग या प्रकाशन",
     partner_site_type_video: "वीडियो या सोशल चैनल",

@@ -8218,6 +8218,10 @@ export const de = {
     partner_field_audience: "Besucher oder Follower pro Monat",
     partner_field_commission: "Provisionssatz",
     partner_field_plan: "Wie Sie Aster bewerben möchten",
+    partner_company_placeholder: "Beispiel Reviews",
+    partner_contact_name_placeholder: "Robin Weber",
+    partner_plan_placeholder:
+      "Ich nehme Aster in meinen Ratgeber zu privaten E-Mail-Diensten auf und stelle es in einem Video vor.",
     partner_site_type_review_site: "Test- oder Vergleichsseite",
     partner_site_type_blog: "Blog oder Publikation",
     partner_site_type_video: "Video- oder Social-Media-Kanal",

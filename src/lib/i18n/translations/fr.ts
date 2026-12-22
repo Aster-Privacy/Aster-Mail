@@ -8352,6 +8352,10 @@ export const fr = {
     partner_field_audience: "Visiteurs ou abonnés par mois",
     partner_field_commission: "Taux de commission",
     partner_field_plan: "Comment vous comptez promouvoir Aster",
+    partner_company_placeholder: "Exemple Avis",
+    partner_contact_name_placeholder: "Camille Martin",
+    partner_plan_placeholder:
+      "J'ajouterai Aster à mon guide des messageries privées et je le présenterai dans une vidéo.",
     partner_site_type_review_site: "Site d'avis ou de comparaison",
     partner_site_type_blog: "Blog ou publication",
     partner_site_type_video: "Chaîne vidéo ou réseau social",

@@ -6278,6 +6278,10 @@ export const en: Translations = {
     partner_field_audience: "Monthly visitors or followers",
     partner_field_commission: "Commission rate",
     partner_field_plan: "How you plan to promote Aster",
+    partner_company_placeholder: "Example Reviews",
+    partner_contact_name_placeholder: "Robin Taylor",
+    partner_plan_placeholder:
+      "I'll add Aster to my guide to private email and review it in a video.",
     partner_site_type_review_site: "Review or comparison site",
     partner_site_type_blog: "Blog or publication",
     partner_site_type_video: "Video or social channel",

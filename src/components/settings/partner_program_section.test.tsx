@@ -184,6 +184,22 @@ describe("partner program section", () => {
     expect(container.querySelector("form")).toBeNull();
   });
 
+  it("shows an example in every field the person types in", () => {
+    render();
+    act(() => button("settings.partner_apply").click());
+
+    expect(field("company").placeholder).toBe(
+      "settings.partner_company_placeholder",
+    );
+    expect(field("website").placeholder).toBe("common.website_placeholder");
+    expect(field("contact_name").placeholder).toBe(
+      "settings.partner_contact_name_placeholder",
+    );
+    expect(field("promotion_plan").placeholder).toBe(
+      "settings.partner_plan_placeholder",
+    );
+  });
+
   it("shows the account address and keeps it fixed", () => {
     render();
     act(() => button("settings.partner_apply").click());
