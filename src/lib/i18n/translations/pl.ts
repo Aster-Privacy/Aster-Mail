@@ -2246,7 +2246,9 @@ export const pl = {
     post_quantum_downgrade_title:
       "Wysłać bez oczekiwanych kluczy postkwantowych?",
     post_quantum_downgrade_message:
-      "{{recipients}} publikuje klucze postkwantowe, ale zestaw kluczy pobrany dla tej wiadomości nie zawiera żadnego z nich. Przyczyną może być problem serwera albo manipulacja przy pobieraniu kluczy. Aby zachować ochronę postkwantową, anuluj i spróbuj ponownie później.",
+      "{{recipients}} publikuje klucze postkwantowe, ale Aster nie znalazł żadnego, który może potwierdzić dla tej wiadomości. Przyczyną może być problem serwera albo manipulacja przy pobieraniu kluczy. Aby zachować ochronę postkwantową, anuluj i spróbuj ponownie później.",
+    post_quantum_unverified_message:
+      "Aster nie mógł potwierdzić kluczy postkwantowych odbiorcy {{recipients}}, więc ta wiadomość może użyć tylko standardowego szyfrowania end-to-end. Spróbuj ponownie za chwilę albo poproś tę osobę o otwarcie Aster, aby ponownie opublikować klucze.",
     post_quantum_unavailable_message:
       "{{recipients}} nie opublikował jeszcze kluczy postkwantowych, więc ta wiadomość może użyć tylko standardowego szyfrowania end-to-end. Poproś tę osobę o otwarcie Aster lub zaktualizowanie aplikacji.",
     too_many_attachments:
@@ -12794,6 +12796,10 @@ export const pl = {
       "Pominięto wszystkie e-maile ({{count}}) w tym pliku, ponieważ w każdym brakowało nadawcy lub treści, więc niczego nie zaimportowano. Sprawdź eksport źródłowy i spróbuj ponownie.",
     post_quantum_unavailable:
       "Aster chroni wiadomości między kontami Aster szyfrowaniem postkwantowym, a {{recipients}} nie opublikował jeszcze kluczy postkwantowych. Poproś tę osobę o otwarcie Aster lub zaktualizowanie aplikacji i spróbuj ponownie. Twoja wersja robocza jest zapisana.",
+    post_quantum_unverified:
+      "Aster chroni wiadomości między kontami Aster szyfrowaniem postkwantowym, ale nie mógł potwierdzić kluczy postkwantowych odbiorcy {{recipients}}. Spróbuj ponownie za chwilę albo poproś tę osobę o otwarcie Aster. Twoja wersja robocza jest zapisana.",
+    post_quantum_downgraded:
+      "{{recipients}} publikuje klucze postkwantowe, ale Aster nie znalazł żadnego, który może potwierdzić dla tej wiadomości. Przyczyną może być problem serwera albo manipulacja przy pobieraniu kluczy. Spróbuj ponownie później. Twoja wersja robocza jest zapisana.",
     load_failed: "Nie udało się wczytać. Spróbuj ponownie.",
     data_integrity_failed:
       "Te dane nie przeszły kontroli integralności, więc nie zostały wczytane.",

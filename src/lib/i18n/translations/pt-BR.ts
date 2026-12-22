@@ -2207,7 +2207,9 @@ export const pt_br = {
     post_quantum_downgrade_title:
       "Enviar sem as chaves pós-quânticas esperadas?",
     post_quantum_downgrade_message:
-      "{{recipients}} publica chaves pós-quânticas, mas o conjunto de chaves entregue para esta mensagem não tem nenhuma. Isso pode ser um problema do servidor ou uma adulteração da busca de chaves. Para manter a proteção pós-quântica, cancele e tente novamente mais tarde.",
+      "{{recipients}} publica chaves pós-quânticas, mas o Aster não encontrou nenhuma que possa confirmar para esta mensagem. Isso pode ser um problema do servidor ou uma adulteração da busca de chaves. Para manter a proteção pós-quântica, cancele e tente novamente mais tarde.",
+    post_quantum_unverified_message:
+      "O Aster não conseguiu confirmar as chaves pós-quânticas de {{recipients}}, então esta mensagem só pode usar a criptografia de ponta a ponta padrão. Tente novamente daqui a pouco ou peça para essa pessoa abrir o Aster para publicar as chaves de novo.",
     post_quantum_unavailable_message:
       "{{recipients}} ainda não publicou chaves pós-quânticas, então esta mensagem só pode usar a criptografia de ponta a ponta padrão. Peça para essa pessoa abrir a Aster ou atualizar o app para reativar a proteção pós-quântica.",
     too_many_attachments:
@@ -12620,6 +12622,10 @@ export const pt_br = {
       "Isso foi alterado em outro lugar primeiro. Atualize para ver a versão mais recente.",
     post_quantum_unavailable:
       "O Aster mantém as mensagens entre contas Aster com criptografia pós-quântica, e {{recipients}} ainda não publicou chaves pós-quânticas. Peça para essa pessoa abrir o Aster ou atualizar o aplicativo e tente novamente. Seu rascunho está salvo.",
+    post_quantum_unverified:
+      "O Aster mantém as mensagens entre contas Aster com criptografia pós-quântica e não conseguiu confirmar as chaves pós-quânticas de {{recipients}}. Tente novamente daqui a pouco ou peça para essa pessoa abrir o Aster. Seu rascunho está salvo.",
+    post_quantum_downgraded:
+      "{{recipients}} publica chaves pós-quânticas, mas o Aster não encontrou nenhuma que possa confirmar para esta mensagem. Isso pode ser um problema do servidor ou uma adulteração da busca de chaves. Tente novamente mais tarde. Seu rascunho está salvo.",
     load_failed: "Não foi possível carregar. Tente novamente.",
     data_integrity_failed:
       "Esses dados não passaram na verificação de integridade e não foram carregados.",

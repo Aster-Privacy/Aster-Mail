@@ -2230,7 +2230,9 @@ export const it = {
     post_quantum_downgrade_title:
       "Inviare senza le chiavi post-quantistiche previste?",
     post_quantum_downgrade_message:
-      "{{recipients}} pubblica chiavi post-quantistiche, ma il set di chiavi fornito per questo messaggio non ne contiene nessuna. Può dipendere da un problema del server oppure da una manomissione della ricerca delle chiavi. Per mantenere la protezione post-quantistica, annulla e riprova più tardi.",
+      "{{recipients}} pubblica chiavi post-quantistiche, ma Aster non ne ha trovata nessuna che possa confermare per questo messaggio. Può dipendere da un problema del server oppure da una manomissione della ricerca delle chiavi. Per mantenere la protezione post-quantistica, annulla e riprova più tardi.",
+    post_quantum_unverified_message:
+      "Aster non ha potuto confermare le chiavi post-quantistiche di {{recipients}}, quindi questo messaggio può usare solo la cifratura end-to-end standard. Riprova tra poco oppure chiedi di aprire Aster per ripubblicare le chiavi.",
     post_quantum_unavailable_message:
       "{{recipients}} non ha ancora pubblicato chiavi post-quantistiche, quindi questo messaggio può usare solo la cifratura end-to-end standard. Chiedigli di aprire Aster o di aggiornare l’app per riattivare la protezione post-quantistica.",
     too_many_attachments:
@@ -12621,6 +12623,10 @@ export const it = {
       "Questo elemento è stato modificato altrove. Aggiorna per vedere la versione più recente.",
     post_quantum_unavailable:
       "Aster protegge i messaggi tra account Aster con crittografia post-quantistica e {{recipients}} non ha ancora pubblicato chiavi post-quantistiche. Chiedigli di aprire Aster o di aggiornare l’app, poi riprova. La tua bozza è salvata.",
+    post_quantum_unverified:
+      "Aster protegge i messaggi tra account Aster con crittografia post-quantistica e non ha potuto confermare le chiavi post-quantistiche di {{recipients}}. Riprova tra poco oppure chiedi di aprire Aster. La tua bozza è salvata.",
+    post_quantum_downgraded:
+      "{{recipients}} pubblica chiavi post-quantistiche, ma Aster non ne ha trovata nessuna che possa confermare per questo messaggio. Può dipendere da un problema del server oppure da una manomissione della ricerca delle chiavi. Riprova più tardi. La tua bozza è salvata.",
     load_failed: "Impossibile caricare questo elemento. Riprova.",
     data_integrity_failed:
       "Questi dati non hanno superato il controllo di integrità e non sono stati caricati.",

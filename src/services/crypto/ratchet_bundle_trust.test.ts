@@ -250,7 +250,7 @@ describe("recipient bundle trust", () => {
     });
     expect(
       await recipient_post_quantum_status(SENDER, RECIPIENT, "recipient"),
-    ).toBe("unsupported");
+    ).toBe("unverified");
   });
 
   it("does not pin a self-signed address entry as verified on first contact", async () => {

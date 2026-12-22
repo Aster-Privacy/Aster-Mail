@@ -2195,7 +2195,9 @@ export const tr = {
     post_quantum_downgrade_title:
       "Beklenen post-kuantum anahtarları olmadan gönderilsin mi?",
     post_quantum_downgrade_message:
-      "{{recipients}} post-kuantum anahtarları yayımlıyor, ancak bu ileti için alınan anahtar paketinde hiç yok. Bunun nedeni bir sunucu sorunu olabileceği gibi anahtar sorgusunun değiştirilmesi de olabilir. Post-kuantum korumasını sürdürmek için işlemi iptal edin ve daha sonra yeniden deneyin.",
+      "{{recipients}} kuantum sonrası anahtarlar yayımlıyor, ancak Aster bu ileti için doğrulayabileceği bir anahtar bulamadı. Bunun nedeni bir sunucu sorunu olabileceği gibi anahtar sorgusunun değiştirilmesi de olabilir. Kuantum sonrası korumayı sürdürmek için işlemi iptal edin ve daha sonra yeniden deneyin.",
+    post_quantum_unverified_message:
+      "Aster, {{recipients}} için kuantum sonrası anahtarları doğrulayamadı, bu yüzden bu ileti yalnızca standart uçtan uca şifreleme kullanabilir. Biraz sonra tekrar deneyin veya anahtarlarını yeniden yayımlaması için Aster’ı açmasını isteyin.",
     post_quantum_unavailable_message:
       "{{recipients}} henüz kuantum sonrası anahtar yayımlamadı, bu yüzden bu ileti yalnızca standart uçtan uca şifreleme kullanabilir. Kuantum sonrası korumayı geri açmak için Aster’ı açmasını veya uygulamasını güncellemesini isteyin.",
     too_many_attachments:
@@ -12433,6 +12435,10 @@ export const tr = {
       "Bu dosyadaki {{count}} e-postanın tamamı, her birinde gönderen veya içerik eksik olduğu için atlandı ve hiçbir şey içe aktarılmadı. Kaynak dışa aktarma dosyasını kontrol edin ve tekrar deneyin.",
     post_quantum_unavailable:
       "Aster, Aster hesapları arasındaki iletileri kuantum sonrası şifrelemeyle korur ve {{recipients}} henüz kuantum sonrası anahtar yayımlamadı. Aster’ı açmasını veya uygulamasını güncellemesini isteyip tekrar deneyin. Taslağınız kaydedildi.",
+    post_quantum_unverified:
+      "Aster, Aster hesapları arasındaki iletileri kuantum sonrası şifrelemeyle korur ve {{recipients}} için kuantum sonrası anahtarları doğrulayamadı. Biraz sonra tekrar deneyin veya Aster’ı açmasını isteyin. Taslağınız kaydedildi.",
+    post_quantum_downgraded:
+      "{{recipients}} kuantum sonrası anahtarlar yayımlıyor, ancak Aster bu ileti için doğrulayabileceği bir anahtar bulamadı. Bunun nedeni bir sunucu sorunu olabileceği gibi anahtar sorgusunun değiştirilmesi de olabilir. Daha sonra tekrar deneyin. Taslağınız kaydedildi.",
     load_failed: "Bu içerik yüklenemedi. Tekrar deneyin.",
     data_integrity_failed:
       "Bu veriler bütünlük denetiminden geçemediği için yüklenmedi.",
