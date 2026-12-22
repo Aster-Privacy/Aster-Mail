@@ -242,7 +242,8 @@ export function announce_own_address_change(change: OwnAddressChange): void {
 
   if (!change.account_id || size === 0) return;
 
-  if (post(change) || post(change)) return;
+  if (post(change)) return;
+  if (post(change)) return;
 
   signal_through_storage();
 }
