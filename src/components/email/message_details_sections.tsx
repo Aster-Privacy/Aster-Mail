@@ -36,6 +36,7 @@ import {
   InformationCircleIcon,
 } from "@heroicons/react/24/solid";
 
+import { RECORD_STATUS_CHIP_CLASS } from "@/components/settings/aliases/record_status_chip";
 import { use_i18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 import {
@@ -138,11 +139,11 @@ export function EmailAuthCheckPill({
     <Popover modal>
       <PopoverTrigger asChild>
         <button
-          className="inline-flex items-center gap-1.5 rounded-full border border-edge-secondary px-2 py-0.5 text-xs transition-colors hover:bg-surf-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
+          className={`${RECORD_STATUS_CHIP_CLASS} text-xs`}
           data-check={result.check}
           type="button"
         >
-          <span className="font-semibold text-txt-primary">
+          <span className="font-medium text-txt-primary">
             {CHECK_NAME[result.check]}
           </span>
           <EmailAuthCheckStatus result={result} />

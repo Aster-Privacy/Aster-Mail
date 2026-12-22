@@ -21,6 +21,7 @@
 
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import { OpenSpamTag } from "@/components/email/open_spam_tag";
 import { StarIcon } from "@/components/icons/theme_icons";
 import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
 
@@ -369,6 +370,14 @@ function MobileMailDetail() {
               ? t("mail.message_label")
               : t("mail.messages_label")}
           </p>
+          {detail.mail_item?.is_spam === true && (
+            <div className="mt-1.5 flex">
+              <OpenSpamTag
+                dmarc_result={detail.mail_item.dmarc_result}
+                raw_headers={header_email.raw_headers}
+              />
+            </div>
+          )}
           <MobileLabelChips show_all className="mt-1.5" tags={label_chips} />
         </div>
 

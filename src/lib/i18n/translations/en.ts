@@ -11657,6 +11657,16 @@ export const en: Translations = {
     scheduled_label: "Scheduled",
     trashed_label: "Trashed",
     spam_label: "Spam",
+    spam_tip_general: "This message is in your Spam folder.",
+    spam_tip_moved: "This message was moved to Spam after it arrived.",
+    spam_tip_sender: "You chose to send messages from this sender to Spam.",
+    spam_tip_rule:
+      "One of your rules or address settings sent this message to Spam.",
+    spam_tip_filter: "The spam filter flagged this message as likely spam.",
+    spam_tip_filter_unconfirmed:
+      "The spam filter flagged this message, and it failed the checks that confirm who sent it.",
+    spam_tip_caution:
+      "Don't open links or attachments, or share personal details, unless you trust the sender.",
     show_trimmed_content: "Show trimmed content",
     bounced: "Bounced",
     delivered: "Delivered",

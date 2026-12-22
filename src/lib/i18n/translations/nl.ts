@@ -11692,6 +11692,18 @@ export const nl = {
     scheduled_label: "Gepland",
     trashed_label: "Verwijderd",
     spam_label: "Spam",
+    spam_tip_general: "Dit bericht staat in je map Spam.",
+    spam_tip_moved: "Dit bericht is na ontvangst naar Spam verplaatst.",
+    spam_tip_sender:
+      "Je hebt ervoor gekozen om berichten van deze afzender naar Spam te sturen.",
+    spam_tip_rule:
+      "Een van je regels of adresinstellingen heeft dit bericht naar Spam gestuurd.",
+    spam_tip_filter:
+      "Het spamfilter heeft dit bericht als waarschijnlijke spam gemarkeerd.",
+    spam_tip_filter_unconfirmed:
+      "Het spamfilter heeft dit bericht gemarkeerd en het is niet geslaagd voor de controles die bevestigen wie het heeft verzonden.",
+    spam_tip_caution:
+      "Open geen links of bijlagen en deel geen persoonlijke gegevens, tenzij je de afzender vertrouwt.",
     attachment_chips_more: "+{{count}} meer",
     page_of_total: "Pagina {{current}} van {{total}}",
     page_jump_newest: "Nieuwste",

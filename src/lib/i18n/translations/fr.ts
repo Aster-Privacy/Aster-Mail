@@ -11834,6 +11834,19 @@ export const fr = {
     scheduled_label: "Programmé",
     trashed_label: "Supprimé",
     spam_label: "Indésirable",
+    spam_tip_general: "Ce message se trouve dans votre dossier Indésirables.",
+    spam_tip_moved:
+      "Ce message a été déplacé vers le dossier Indésirables après son arrivée.",
+    spam_tip_sender:
+      "Vous avez choisi d'envoyer les messages de cet expéditeur dans le dossier Indésirables.",
+    spam_tip_rule:
+      "L'une de vos règles ou l'un de vos réglages d'adresse a envoyé ce message dans le dossier Indésirables.",
+    spam_tip_filter:
+      "Le filtre antispam a signalé ce message comme probablement indésirable.",
+    spam_tip_filter_unconfirmed:
+      "Le filtre antispam a signalé ce message, qui a aussi échoué aux vérifications confirmant l'identité de l'expéditeur.",
+    spam_tip_caution:
+      "N'ouvrez pas les liens ni les pièces jointes et ne partagez pas d'informations personnelles, sauf si vous faites confiance à l'expéditeur.",
     attachment_chips_more: "+{{count}} de plus",
     page_of_total: "Page {{current}} sur {{total}}",
     page_jump_newest: "Plus récents",

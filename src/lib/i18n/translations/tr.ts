@@ -11535,6 +11535,17 @@ export const tr = {
     scheduled_label: "Zamanlandı",
     trashed_label: "Çöpe atıldı",
     spam_label: "Önemsiz",
+    spam_tip_general: "Bu ileti Önemsiz klasörünüzde.",
+    spam_tip_moved: "Bu ileti ulaştıktan sonra Önemsiz klasörüne taşındı.",
+    spam_tip_sender:
+      "Bu gönderenden gelen iletilerin Önemsiz klasörüne gitmesini seçtiniz.",
+    spam_tip_rule:
+      "Kurallarınızdan veya adres ayarlarınızdan biri bu iletiyi Önemsiz klasörüne gönderdi.",
+    spam_tip_filter: "Spam filtresi bu iletiyi olası spam olarak işaretledi.",
+    spam_tip_filter_unconfirmed:
+      "Spam filtresi bu iletiyi işaretledi ve ileti, göndereni doğrulayan denetimlerden geçemedi.",
+    spam_tip_caution:
+      "Gönderene güvenmiyorsanız bağlantıları veya ekleri açmayın ve kişisel bilgilerinizi paylaşmayın.",
     attachment_chips_more: "+{{count}} daha",
     page_of_total: "Sayfa {{current}} / {{total}}",
     page_jump_newest: "En yeni",

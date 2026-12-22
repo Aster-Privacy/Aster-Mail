@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { DecryptedThreadMessage } from "@/types/thread";
+import { OpenSpamTag } from "@/components/email/open_spam_tag";
 import {
   build_recipient_summary_labels,
   is_primary_address,
@@ -307,10 +308,9 @@ export function PopupEmailHeader({
             {email.subject || t("mail.no_subject")}
           </h1>
           {mail_item?.is_spam === true && (
-            <EmailTag
-              className="flex-shrink-0"
-              label={t("mail.spam_label")}
-              variant="spam"
+            <OpenSpamTag
+              dmarc_result={mail_item.dmarc_result}
+              raw_headers={email.raw_headers}
             />
           )}
           {label_chips.map((chip) => (

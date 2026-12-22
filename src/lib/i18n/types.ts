@@ -10619,6 +10619,13 @@ export interface MailTranslations {
   scheduled_label: string;
   trashed_label: string;
   spam_label: string;
+  spam_tip_general: string;
+  spam_tip_moved: string;
+  spam_tip_sender: string;
+  spam_tip_rule: string;
+  spam_tip_filter: string;
+  spam_tip_filter_unconfirmed: string;
+  spam_tip_caution: string;
   show_trimmed_content: string;
   search_exact_match: string;
   bounced: string;

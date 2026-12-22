@@ -22,11 +22,9 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import type { SenderTrust, SenderWarningKind } from "@/lib/sender_trust";
 import type { ReactNode } from "react";
 
-import {
-  InformationCircleIcon,
-  ShieldExclamationIcon,
-} from "@heroicons/react/24/solid";
+import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
 
+import { StatusAlert } from "@/components/ui/status_alert";
 import { use_i18n } from "@/lib/i18n/context";
 
 interface SenderTrustBannerProps {
@@ -53,12 +51,16 @@ const SLOT_MARKERS: SlotValues = {
   name: "[[name]]",
 };
 
-function render_with_values(template: string, values: SlotValues): ReactNode[] {
+function render_with_values(
+  template: string,
+  values: SlotValues,
+  value_class: string,
+): ReactNode[] {
   return template.split(SLOT).map((part, position) =>
     position % 2 === 1 ? (
       <bdi
         key={position}
-        className="font-semibold text-txt-primary [overflow-wrap:anywhere]"
+        className={`font-semibold [overflow-wrap:anywhere] ${value_class}`}
       >
         {values[part as keyof SlotValues]}
       </bdi>
@@ -90,62 +92,46 @@ export function SenderTrustBanner({
 
   if (contact_notice) {
     notices.push(
-      render_with_values(t("mail.sender_contact_notice", SLOT_MARKERS), values),
+      render_with_values(
+        t("mail.sender_contact_notice", SLOT_MARKERS),
+        values,
+        "text-txt-primary",
+      ),
     );
   }
   if (reply_to) {
     notices.push(
-      render_with_values(t("mail.sender_reply_to_notice", SLOT_MARKERS), {
-        ...values,
-        address: reply_to,
-      }),
+      render_with_values(
+        t("mail.sender_reply_to_notice", SLOT_MARKERS),
+        { ...values, address: reply_to },
+        "text-txt-primary",
+      ),
     );
   }
 
   return (
     <div className={`space-y-2 ${className}`} data-sender-trust-banner="">
       {warning && (
-        <div
-          className="flex items-start gap-2 rounded-xl border px-3 py-2"
+        <StatusAlert
           data-warning={warning.kind}
+          icon={ShieldExclamationIcon}
           role="alert"
-          style={{
-            backgroundColor: "var(--cat-amber-soft)",
-            borderColor: "var(--cat-amber-border)",
-          }}
+          title={t("mail.sender_warning_title")}
+          tone="warning"
         >
-          <ShieldExclamationIcon
-            aria-hidden="true"
-            className="mt-0.5 h-4 w-4 flex-shrink-0"
-            style={{ color: "var(--cat-amber-fg)" }}
-          />
-          <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-semibold leading-snug text-txt-primary">
-              {t("mail.sender_warning_title")}
-            </p>
-            <p className="mt-0.5 text-[13px] leading-snug text-txt-secondary">
-              {render_with_values(
-                t(WARNING_BODY[warning.kind], SLOT_MARKERS),
-                values,
-              )}
-            </p>
-          </div>
-        </div>
+          <p>
+            {render_with_values(
+              t(WARNING_BODY[warning.kind], SLOT_MARKERS),
+              values,
+              "text-white",
+            )}
+          </p>
+        </StatusAlert>
       )}
       {notices.map((notice, position) => (
-        <div
-          key={position}
-          className="flex items-start gap-2 rounded-xl border border-edge-secondary bg-surf-secondary px-3 py-2"
-          role="note"
-        >
-          <InformationCircleIcon
-            aria-hidden="true"
-            className="mt-0.5 h-4 w-4 flex-shrink-0 text-txt-muted"
-          />
-          <p className="min-w-0 flex-1 text-[13px] leading-snug text-txt-secondary">
-            {notice}
-          </p>
-        </div>
+        <StatusAlert key={position} role="note" tone="neutral">
+          <p>{notice}</p>
+        </StatusAlert>
       ))}
     </div>
   );

@@ -24,6 +24,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeftIcon } from "@heroicons/react/24/solid";
 import { useMemo } from "react";
 
+import { OpenSpamTag } from "@/components/email/open_spam_tag";
 import { displayed_header } from "@/components/email/shared/displayed_header";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
@@ -583,10 +584,9 @@ export function FullEmailViewer({
                   {header_email.subject || t("mail.no_subject")}
                 </h1>
                 {viewer.mail_item?.is_spam === true && (
-                  <EmailTag
-                    className="flex-shrink-0 select-none"
-                    label={t("mail.spam_label")}
-                    variant="spam"
+                  <OpenSpamTag
+                    dmarc_result={viewer.mail_item.dmarc_result}
+                    raw_headers={header_email.raw_headers}
                   />
                 )}
                 {label_chips.map((chip) => (
