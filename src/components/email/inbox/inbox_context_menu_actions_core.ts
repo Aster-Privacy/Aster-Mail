@@ -174,6 +174,7 @@ export function build_core_context_menu_actions(
                 }),
           action_type: "trash",
           email_ids: all_ids,
+          conversation_ids: [email.id],
         });
       } else {
         restore_emails(restore_entries);
@@ -225,6 +226,7 @@ export function build_core_context_menu_actions(
           message: t("common.conversation_moved_to_trash"),
           action_type: "trash",
           email_ids: grouped_ids,
+          conversation_ids: [email.id],
           on_undo: async () => {
             const undo_result = await set_thread_trashed(
               thread_token,
@@ -269,6 +271,7 @@ export function build_core_context_menu_actions(
               : t("common.message_moved_to_trash"),
           action_type: "trash",
           email_ids: grouped_ids,
+          conversation_ids: [email.id],
           on_undo: async () => {
             const undo_result = await bulk_update_metadata_by_ids(grouped_ids, {
               is_trashed: false,
@@ -350,6 +353,7 @@ export function build_core_context_menu_actions(
         message: t("common.conversation_archived"),
         action_type: "archive",
         email_ids: archive_ids,
+        conversation_ids: [email.id],
         on_undo: async () => {
           const undo_result = await batch_unarchive({ ids: archive_ids });
 
@@ -454,6 +458,7 @@ export function build_core_context_menu_actions(
             : t("common.conversation_marked_as_spam"),
         action_type: "spam",
         email_ids: combined_ids,
+        conversation_ids: [email.id, ...same_sender_emails.map((e) => e.id)],
         on_undo: async () => {
           const undo_result = await bulk_update_metadata_by_ids(combined_ids, {
             is_spam: false,

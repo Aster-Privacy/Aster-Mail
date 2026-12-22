@@ -564,6 +564,7 @@ export function use_delete_actions({
               : t("common.message_moved_to_trash"),
           action_type: "trash",
           email_ids: grouped_ids,
+          conversation_ids: [email.id],
           on_undo: async () => {
             removal.undo();
             revert_stat_deltas(deltas);

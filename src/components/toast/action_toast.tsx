@@ -87,6 +87,7 @@ export interface ActionToastState {
   actions?: ActionToastButton[];
   resume_key?: string;
   merged_count?: number;
+  conversation_ids?: string[];
   result_tone?: UndoResultTone;
   is_undoing?: boolean;
 }
@@ -387,20 +388,23 @@ export type ActionToastConfig = Omit<ActionToastState, "id"> & {
   duration_ms?: number;
 };
 
-const MERGEABLE_ACTIONS: ReadonlySet<ActionToastState["action_type"]> = new Set(
-  [
-    "archive",
-    "trash",
-    "spam",
-    "not_spam",
-    "restore",
-    "star",
-    "unstar",
-    "read",
-    "unread",
-    "pin",
-  ],
-);
+const MERGED_COUNT_KEYS: Partial<
+  Record<ActionToastState["action_type"], TranslationKey>
+> = {
+  archive: "common.n_conversations_archived",
+  trash: "common.n_conversations_moved_to_trash",
+  spam: "common.n_conversations_marked_as_spam",
+  not_spam: "common.conversations_marked_as_not_spam_bulk",
+  restore: "common.conversations_restored_bulk",
+  star: "common.conversations_starred_bulk",
+  unstar: "common.unstarred_bulk",
+  read: "common.conversations_marked_as_read_bulk",
+  unread: "common.conversations_marked_as_unread_bulk",
+};
+
+function conversations_of(toast: ActionToastConfig): string[] {
+  return toast.conversation_ids ?? toast.email_ids;
+}
 
 function can_merge_toast(
   previous: ActionToastState | null,
@@ -410,7 +414,9 @@ function can_merge_toast(
 } {
   return (
     previous !== null &&
-    MERGEABLE_ACTIONS.has(next.action_type) &&
+    MERGED_COUNT_KEYS[next.action_type] !== undefined &&
+    conversations_of(previous).length > 0 &&
+    conversations_of(next).length > 0 &&
     previous.action_type === next.action_type &&
     !!previous.on_undo &&
     !!next.on_undo &&
@@ -437,21 +443,42 @@ function merge_toasts(
 
   return {
     ...next,
+    conversation_ids: [
+      ...new Set([...conversations_of(previous), ...conversations_of(next)]),
+    ],
     email_ids: [...new Set([...previous.email_ids, ...next.email_ids])],
     merged_count: (previous.merged_count ?? 1) + 1,
     on_undo: async () => {
-      const outcomes = await Promise.allSettled([previous_undo(), next_undo()]);
-      const failed = outcomes.find((o) => o.status === "rejected");
+      let result: Awaited<ReturnType<typeof next_undo>>;
+      let failure: { reason: unknown } | null = null;
 
-      if (failed && failed.status === "rejected") throw failed.reason;
+      for (const undo of [next_undo, previous_undo]) {
+        try {
+          result = (await undo()) || result;
+        } catch (reason) {
+          failure ??= { reason };
+        }
+      }
 
-      const values = outcomes.flatMap((o) =>
-        o.status === "fulfilled" && o.value ? [o.value] : [],
-      );
+      if (failure) throw failure.reason;
 
-      return values[values.length - 1];
+      return result;
     },
   };
+}
+
+export function action_toast_message(
+  toast: ActionToastState,
+  t: (key: TranslationKey, params?: Record<string, string | number>) => string,
+): string {
+  const key = MERGED_COUNT_KEYS[toast.action_type];
+  const count = conversations_of(toast).length;
+
+  if (!key || !toast.merged_count || toast.merged_count < 2 || count < 2) {
+    return toast.message;
+  }
+
+  return t(key, { count });
 }
 
 export function show_action_toast(requested: ActionToastConfig) {
@@ -547,7 +574,12 @@ export function hide_action_toast() {
 }
 
 export type ActionToastIcon =
-  "check" | "error" | "info" | "warning" | "refresh" | "download";
+  | "check"
+  | "error"
+  | "info"
+  | "warning"
+  | "refresh"
+  | "download";
 
 export function resolve_toast_icon(toast: ActionToastState): ActionToastIcon {
   if (toast.result_tone === "error") return "error";
@@ -735,7 +767,7 @@ export function ActionToast({ position }: ActionToastProps) {
                   toast.progress ? "flex-1" : ""
                 }`}
               >
-                {toast.message}
+                {action_toast_message(toast, t)}
               </span>
               {!toast.progress &&
                 toast.actions?.map((action) => (
@@ -763,10 +795,7 @@ export function ActionToast({ position }: ActionToastProps) {
                   type="button"
                   onClick={handle_undo}
                 >
-                  {toast.action_label ||
-                    (toast.merged_count && toast.merged_count > 1
-                      ? t("common.undo_all", { count: toast.merged_count })
-                      : t("common.undo"))}
+                  {toast.action_label || t("common.undo")}
                   {is_undoing && <ButtonSpinner size="xs" />}
                 </button>
               )}

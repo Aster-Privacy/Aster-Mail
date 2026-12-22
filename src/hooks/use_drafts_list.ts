@@ -669,6 +669,7 @@ export function use_drafts_list(is_active: boolean): UseDraftsListReturn {
           : t("common.drafts_deleted", { count }),
       action_type: "trash",
       email_ids: all_live_ids,
+      conversation_ids: still_live.map((e) => e.ids[0]),
       on_undo: async () => {
         undo();
       },

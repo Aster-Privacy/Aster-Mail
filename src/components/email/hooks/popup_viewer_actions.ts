@@ -946,6 +946,7 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
           message: deps.t("common.message_archived"),
           action_type: "archive",
           email_ids: [msg.id],
+          conversation_ids: [],
           on_undo: async () => {
             const undo_result = await batch_unarchive({ ids: [msg.id] });
 
@@ -1001,6 +1002,7 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
           message: deps.t("common.message_moved_to_trash"),
           action_type: "trash",
           email_ids: [msg.id],
+          conversation_ids: [],
           on_undo: async () => {
             const undo_result = await update_item_metadata(
               msg.id,

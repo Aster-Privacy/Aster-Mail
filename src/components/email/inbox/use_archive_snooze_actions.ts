@@ -264,6 +264,7 @@ export function use_archive_snooze_actions({
         message: t("common.conversation_archived"),
         action_type: "archive",
         email_ids: all_ids,
+        conversation_ids: [email.id],
         on_undo: async () => {
           revert_stat_deltas(deltas);
           note_flag_intents(archive_ids, { is_archived: false });

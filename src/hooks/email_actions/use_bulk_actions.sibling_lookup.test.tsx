@@ -34,6 +34,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 const hoisted = vi.hoisted(() => ({
   get_thread_messages: vi.fn(),
   bulk_update_metadata_by_ids: vi.fn(),
+  batch_unarchive: vi.fn(async () => ({ data: { success: true } })),
+  show_action_toast: vi.fn(),
 }));
 
 vi.mock("@/services/api/mail", () => ({
@@ -46,7 +48,7 @@ vi.mock("@/services/api/mail", () => ({
 
 vi.mock("@/services/api/archive", () => ({
   batch_archive: async () => ({ data: { success: true } }),
-  batch_unarchive: async () => ({ data: { success: true } }),
+  batch_unarchive: (...a: unknown[]) => hoisted.batch_unarchive(...(a as [])),
 }));
 
 vi.mock("@/services/crypto/mail_metadata", () => ({
@@ -55,7 +57,7 @@ vi.mock("@/services/crypto/mail_metadata", () => ({
 }));
 
 vi.mock("@/components/toast/action_toast", () => ({
-  show_action_toast: () => {},
+  show_action_toast: (...a: unknown[]) => hoisted.show_action_toast(...a),
   hide_action_toast: () => {},
   update_progress_toast: () => {},
 }));
@@ -277,6 +279,37 @@ describe("bulk archive sibling lookup", () => {
     expect(hoisted.get_thread_messages).toHaveBeenCalledTimes(4);
     expect(hoisted.bulk_update_metadata_by_ids).toHaveBeenCalledWith(
       ["t0-a", "t0-b", "t3-a", "t3-b"],
+      { is_archived: false },
+    );
+  });
+});
+
+describe("bulk archive undo", () => {
+  it("restores every message of a grouped conversation", async () => {
+    hoisted.get_thread_messages.mockImplementation(async (token: string) =>
+      thread_response(token, `m-${token}`),
+    );
+    const actions = await render_actions();
+
+    await act(async () => {
+      await actions.bulk_archive([make_email("m-t0", "t0", ["m-t0", "g-0"])]);
+    });
+    await vi.waitFor(() =>
+      expect(hoisted.bulk_update_metadata_by_ids).toHaveBeenCalledTimes(1),
+    );
+    hoisted.batch_unarchive.mockClear();
+    await act(async () => {
+      await hoisted.show_action_toast.mock.calls.at(-1)![0].on_undo();
+    });
+    await vi.waitFor(() =>
+      expect(hoisted.bulk_update_metadata_by_ids).toHaveBeenCalledTimes(2),
+    );
+
+    expect(hoisted.batch_unarchive).toHaveBeenCalledWith({
+      ids: ["m-t0", "g-0"],
+    });
+    expect(hoisted.bulk_update_metadata_by_ids).toHaveBeenLastCalledWith(
+      ["g-0", "t0-a", "t0-b"],
       { is_archived: false },
     );
   });
