@@ -128,6 +128,8 @@ const SURFACES: Record<string, (source: Source) => ReactElement> = {
       email={message(source)}
       format_email_popup={() => "today"}
       is_fullscreen={false}
+      is_hint_visible={() => true}
+      label_tokens={[]}
       mail_item={message(source)}
       on_close={() => {}}
       t={t}
