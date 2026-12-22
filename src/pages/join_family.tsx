@@ -39,6 +39,7 @@ import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
 import { Logo } from "@/components/auth/auth_styles";
 import { ScrollablePage } from "@/components/common/scrollable_page";
 import { settle_within } from "@/lib/settle_within";
+import { marketing_url } from "@/lib/site_hosts";
 
 const PREVIEW_TIMEOUT_MS = 15000;
 const AUTH_WAIT_MS = 15000;
@@ -429,7 +430,7 @@ export default function JoinFamilyPage() {
           {t("settings.family_join_terms_prefix")}{" "}
           <a
             className="underline"
-            href="https://astermail.org/terms"
+            href={marketing_url("/terms")}
             rel="noopener noreferrer"
             target="_blank"
           >
@@ -438,7 +439,7 @@ export default function JoinFamilyPage() {
           {t("settings.family_join_terms_and")}{" "}
           <a
             className="underline"
-            href="https://astermail.org/privacy"
+            href={marketing_url("/privacy")}
             rel="noopener noreferrer"
             target="_blank"
           >

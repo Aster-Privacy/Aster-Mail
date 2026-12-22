@@ -29,6 +29,7 @@ import { useCallback, useEffect, useRef } from "react";
 
 import {
   BATCH_SIZE,
+  contact_from_form_data,
   contact_to_form_data,
   reconcile_entry_fields,
 } from "./contacts_state_helpers";
@@ -852,12 +853,11 @@ export function use_contacts_state() {
 
           return;
         }
-        const updated_contact: DecryptedContact = {
-          ...contact,
-          ...restored,
-          is_favorite: restored.is_favorite ?? contact.is_favorite,
-          updated_at: new Date().toISOString(),
-        };
+        const updated_contact = contact_from_form_data(
+          contact,
+          restored,
+          new Date().toISOString(),
+        );
 
         set_contacts((prev) =>
           prev.map((c) => (c.id === contact.id ? updated_contact : c)),

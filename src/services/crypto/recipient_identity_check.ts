@@ -198,7 +198,7 @@ export interface RecipientIdentityChange {
   retired?: boolean;
 }
 
-export function base64_to_hex(value: string): string {
+function base64_to_hex(value: string): string {
   return Array.from(base64_to_array(value))
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("");

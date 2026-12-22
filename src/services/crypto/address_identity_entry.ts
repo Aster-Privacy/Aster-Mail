@@ -75,6 +75,7 @@ const DOT_INSENSITIVE_DOMAINS = new Set([
   "aster.cx",
   "astermail.me",
   "astermail.net",
+  "aster.me",
   "realiased.me",
 ]);
 

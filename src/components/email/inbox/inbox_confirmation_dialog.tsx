@@ -67,12 +67,12 @@ export function ConfirmModal({
         className="gap-0 p-0 overflow-hidden max-w-[380px]"
         on_overlay_click={on_cancel}
       >
-        <div className="px-6 pt-6 pb-5">
+        <div className="min-w-0 px-6 pt-6 pb-5">
           <AlertDialogHeader className="space-y-2">
             <AlertDialogTitle className="text-base font-semibold">
               {title}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm leading-normal">
+            <AlertDialogDescription className="text-sm leading-normal [overflow-wrap:anywhere]">
               {description}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -147,12 +147,12 @@ export function EmptyTrashModal({
         className="gap-0 p-0 overflow-hidden max-w-[380px]"
         on_overlay_click={on_cancel}
       >
-        <div className="px-6 pt-6 pb-5">
+        <div className="min-w-0 px-6 pt-6 pb-5">
           <AlertDialogHeader className="space-y-2">
             <AlertDialogTitle className="text-base font-semibold">
               {t("mail.empty_trash_question")}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm leading-normal">
+            <AlertDialogDescription className="text-sm leading-normal [overflow-wrap:anywhere]">
               {t("mail.empty_trash_description", { count: trash_count })}
             </AlertDialogDescription>
           </AlertDialogHeader>

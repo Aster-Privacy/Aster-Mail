@@ -109,11 +109,11 @@ export async function refuse_classical_fallback(
   );
 
   if (floor === "unreadable") throw new RecipientPinUnreadableError(key);
-  if (!floor.pq_signed_seen) return;
+  if (!holds_handshake_floor(floor)) return;
 
   await note_persistent_downgrade(key);
 
-  throw new HandshakeFloorRefusedError(key);
+  if (floor.pq_signed_seen) throw new HandshakeFloorRefusedError(key);
 }
 
 const signed_drops = new Set<string>();

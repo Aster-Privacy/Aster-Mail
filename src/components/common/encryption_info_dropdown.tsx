@@ -34,9 +34,11 @@ import {
   reaches_outside_recipients,
   shows_end_to_end,
 } from "@/services/crypto/sent_encryption_evidence";
+import { marketing_url } from "@/lib/site_hosts";
 
-const ENCRYPTION_ARTICLE_URL =
-  "https://astermail.org/support/articles/security-encryption/how-encryption-works";
+const ENCRYPTION_ARTICLE_URL = marketing_url(
+  "/support/articles/security-encryption/how-encryption-works",
+);
 
 interface EncryptionInfoDropdownProps {
   is_external: boolean;

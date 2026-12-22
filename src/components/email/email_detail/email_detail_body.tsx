@@ -35,6 +35,7 @@ import {
 import { Button } from "@aster/ui";
 
 import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_skeleton";
+import { displayed_header } from "@/components/email/shared/displayed_header";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
 import { ExpirationCountdown } from "@/components/email/expiration_countdown";
@@ -150,6 +151,8 @@ export function EmailDetailBody({
     set_inline_reply_msg(null);
   }, []);
 
+  const header_email = email ? displayed_header(email, thread_messages) : null;
+
   const show_sender_name = email?.display_sender_name ?? email?.sender ?? "";
   const show_sender_email =
     email?.display_sender_email ?? email?.sender_email ?? "";
@@ -201,7 +204,7 @@ export function EmailDetailBody({
           </div>
           <FailedOpenPendingReplies email_id={email_id} thread_token={null} />
         </div>
-      ) : email ? (
+      ) : email && header_email ? (
         <div className="w-full flex flex-col h-full">
           {is_offline_copy && (
             <div className="mb-4">
@@ -218,10 +221,10 @@ export function EmailDetailBody({
                     style={{ verticalAlign: "-0.15em" }}
                   >
                     <EncryptionInfoDropdown
-                      e2e_verified={!!email.e2e_verified}
-                      sender_bound={!!email.e2e_sender_bound}
-                      details_sealed={!!email.e2e_details_sealed}
-                      sent_encryption_scope={email.sent_encryption_scope}
+                      e2e_verified={!!header_email.e2e_verified}
+                      sender_bound={!!header_email.e2e_sender_bound}
+                      details_sealed={!!header_email.e2e_details_sealed}
+                      sent_encryption_scope={header_email.sent_encryption_scope}
                       has_pq_protection={!!mail_item?.ephemeral_pq_key}
                       has_recipient_key={!!mail_item?.has_recipient_key}
                       is_external={!!mail_item?.is_external}
@@ -229,16 +232,17 @@ export function EmailDetailBody({
                       system_origin={has_system_origin({
                         system_origin: mail_item?.system_origin,
                         is_external: mail_item?.is_external,
-                        sender_identity: email.sender_identity,
+                        sender_identity: header_email.sender_identity,
                       })}
+                      sender_verification={header_email.sender_verification}
                       size={20}
                     />
                     <SafetyNumberNotice
-                      email={email.sender_email}
-                      name={email.sender}
+                      email={header_email.sender_email}
+                      name={header_email.sender}
                     />
                   </span>
-                  {email.subject || t("mail.no_subject")}
+                  {header_email.subject || t("mail.no_subject")}
                 </h1>
                 {mail_item?.expires_at && (
                   <ExpirationCountdown

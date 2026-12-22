@@ -511,6 +511,81 @@ describe("RecipientIdentityNotice post-quantum downgrade", () => {
     ).toBeNull();
   });
 
+  it("shows a changed key and a handshake warning together", async () => {
+    h.changed.add("alice@astermail.org");
+    h.downgraded.add("alice@astermail.org");
+    h.kinds.set("alice@astermail.org", "unsigned");
+
+    const { container } = await render(["alice@astermail.org"]);
+
+    expect(container.textContent).toContain(
+      "mail.recipient_identity_changed:alice@astermail.org",
+    );
+    expect(container.textContent).toContain(
+      "mail.recipient_handshake_unsigned:alice@astermail.org",
+    );
+  });
+
+  it("shows a handshake warning after a changed key was dismissed", async () => {
+    h.changed.add("alice@astermail.org");
+
+    const { container } = await render(["alice@astermail.org"]);
+
+    await act(async () => {
+      container.querySelector("button")?.click();
+    });
+    expect(container.innerHTML).toBe("");
+
+    h.changed.clear();
+    h.downgraded.add("alice@astermail.org");
+    h.kinds.set("alice@astermail.org", "unsigned");
+
+    await act(async () => {
+      h.listeners.forEach((listener) => listener());
+    });
+
+    expect(container.textContent).toContain(
+      "mail.recipient_handshake_unsigned:alice@astermail.org",
+    );
+  });
+
+  it("shows a second key change after the first was dismissed", async () => {
+    h.changed.add("alice@astermail.org");
+
+    const { container } = await render(["alice@astermail.org"]);
+
+    await act(async () => {
+      container.querySelector("button")?.click();
+    });
+    expect(container.innerHTML).toBe("");
+
+    h.pinned_fingerprint = "fp-newer";
+
+    await act(async () => {
+      h.listeners.forEach((listener) => listener());
+    });
+
+    expect(container.textContent).toContain(
+      "mail.recipient_identity_changed:alice@astermail.org",
+    );
+  });
+
+  it("still warns about one recipient when another cannot be checked", async () => {
+    h.changed.add("bob@astermail.org");
+    vi.mocked(get_recipient_identity_status).mockRejectedValueOnce(
+      new Error("unavailable"),
+    );
+
+    const { container } = await render([
+      "alice@astermail.org",
+      "bob@astermail.org",
+    ]);
+
+    expect(container.textContent).toContain(
+      "mail.recipient_identity_changed:bob@astermail.org",
+    );
+  });
+
   it("shows a missing lane key next to a handshake warning", async () => {
     h.downgraded.add("alice@astermail.org");
     h.kinds.set("alice@astermail.org", "older_opening");

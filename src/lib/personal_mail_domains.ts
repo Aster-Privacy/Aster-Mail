@@ -111,6 +111,7 @@ const EXACT_DOMAINS = new Set([
   "aster.cx",
   "astermail.me",
   "astermail.net",
+  "aster.me",
 ]);
 
 const ANY_SUFFIX_LABELS = new Set([

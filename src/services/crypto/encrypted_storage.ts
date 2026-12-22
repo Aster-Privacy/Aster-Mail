@@ -348,10 +348,11 @@ function put_entry(
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE_NAME, "readwrite");
     const store = transaction.objectStore(STORE_NAME);
-    const request = store.put(entry, key);
 
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(new Error("Failed to store encrypted data"));
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = transaction.onabort = () =>
+      reject(new Error("Failed to store encrypted data"));
+    store.put(entry, key);
   });
 }
 
@@ -466,11 +467,12 @@ export async function encrypted_set_if_absent(
   key: string,
   value: unknown,
   since: number = account_write_epoch(),
+  still_valid: () => boolean = () => true,
 ): Promise<boolean> {
   const db = await open_database();
   const entry = await seal_entry(key, value);
 
-  if (storage_write_refused(key, since)) return false;
+  if (storage_write_refused(key, since) || !still_valid()) return false;
 
   return new Promise<boolean>((resolve, reject) => {
     const transaction = db.transaction(STORE_NAME, "readwrite");
@@ -529,11 +531,11 @@ export async function encrypted_delete(key: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE_NAME, "readwrite");
     const store = transaction.objectStore(STORE_NAME);
-    const request = store.delete(key);
 
-    request.onsuccess = () => resolve();
-    request.onerror = () =>
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = transaction.onabort = () =>
       reject(new Error("Failed to delete encrypted data"));
+    store.delete(key);
   });
 }
 

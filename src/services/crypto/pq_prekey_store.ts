@@ -284,12 +284,20 @@ async function upload_pq_secret_to_server(
       enter_pq_upload_cooldown();
       throw new Error("pq_upload_rate_limited");
     }
+
+    await drop_uploads_already_used([key_id]);
   } catch (error) {
     if (error instanceof Error && error.message === "pq_upload_rate_limited") {
       throw error;
     }
     /* best-effort */
   }
+}
+
+async function drop_uploads_already_used(key_ids: number[]): Promise<void> {
+  const used = await pq_consumed_log.used_among(key_ids).catch(() => []);
+
+  for (const key_id of used) await drop_used_pq_secret(key_id);
 }
 
 const PQ_BACKFILL_CHUNK = 200;
@@ -340,8 +348,11 @@ async function post_pq_secrets_bulk(
       enter_pq_upload_cooldown();
       throw new Error("pq_upload_rate_limited");
     }
+    if (response.error) return false;
 
-    return !response.error;
+    await drop_uploads_already_used(items.map(({ key_id }) => key_id));
+
+    return true;
   } catch (error) {
     if (error instanceof Error && error.message === "pq_upload_rate_limited") {
       throw error;
@@ -491,6 +502,12 @@ export async function save_pq_secrets_bulk(
   await upload_pq_secrets_bulk(items);
 }
 
+async function copied_secret(
+  shared: Promise<Uint8Array | null>,
+): Promise<Uint8Array | null> {
+  return (await shared)?.slice() ?? null;
+}
+
 export async function load_pq_secret(
   key_id: number,
 ): Promise<Uint8Array | null> {
@@ -545,7 +562,7 @@ export async function load_pq_secret(
 
   const existing = pq_inflight.get(rk);
 
-  if (existing) return existing;
+  if (existing) return copied_secret(existing);
 
   const fetch_promise = (async (): Promise<Uint8Array | null> => {
     const { secret: remote, not_found } =
@@ -565,6 +582,10 @@ export async function load_pq_secret(
         await update_index(storage_key, uid, (current) =>
           current.includes(key_id) ? current : [...current, key_id],
         );
+
+        if ((await pq_prekey_consumer(key_id)) !== null) {
+          await delete_local_pq_secret(key_id);
+        }
       } catch {
         /* best-effort cache */
       }
@@ -581,7 +602,7 @@ export async function load_pq_secret(
   pq_inflight.set(rk, fetch_promise);
 
   try {
-    return await fetch_promise;
+    return await copied_secret(fetch_promise);
   } finally {
     pq_inflight.delete(rk);
   }
@@ -590,35 +611,37 @@ export async function load_pq_secret(
 async function delete_local_pq_secret(
   key_id: number,
   active?: () => boolean,
-): Promise<void> {
+): Promise<boolean> {
   try {
     const storage_key = await get_storage_key();
     const uid = await current_account_uid();
 
-    if (active && !active()) return;
+    if (active && !active()) return false;
 
     await encrypted_delete(record_key(uid, key_id));
-    if (active && !active()) return;
+    if (active && !active()) return false;
     if (uid) {
       await encrypted_delete(legacy_record_key(key_id));
     }
 
-    if (active && !active()) return;
+    if (active && !active()) return false;
     await update_index(
       storage_key,
       uid,
       (current) => current.filter((id) => id !== key_id),
       active,
     );
+
+    return true;
   } catch {
-    return;
+    return false;
   }
 }
 
 export async function delete_pq_secret(key_id: number): Promise<boolean> {
-  await delete_local_pq_secret(key_id);
+  const removed = await delete_local_pq_secret(key_id);
 
-  return (await delete_pq_secret_on_server(key_id)) !== "failed";
+  return (await delete_pq_secret_on_server(key_id)) !== "failed" && removed;
 }
 
 export async function drop_server_pq_secret(
@@ -656,18 +679,14 @@ export async function record_pq_prekey_consumed(
 }
 
 async function drop_used_pq_secret(key_id: number): Promise<void> {
-  await delete_local_pq_secret(key_id);
-
-  if ((await delete_pq_secret_on_server(key_id)) === "failed") {
+  if (!(await delete_pq_secret(key_id))) {
     await pq_consumed_log.defer_delete(key_id).catch(() => undefined);
   }
 }
 
 export async function retry_pq_prekey_deletes(): Promise<void> {
   await pq_consumed_log
-    .retry_deletes(
-      async (key_id) => (await delete_pq_secret_on_server(key_id)) !== "failed",
-    )
+    .retry_deletes(delete_pq_secret)
     .catch(() => undefined);
 }
 

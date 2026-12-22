@@ -99,12 +99,12 @@ export async function cache_email_list(
   try {
     const account_id = await get_current_account_id();
 
-    if (
-      account_id &&
-      is_server_wrapped_config(get_app_lock_config(account_id))
-    ) {
-      return;
+    if (!account_id) {
+      throw new Error("No current account. Offline cache is unavailable.");
     }
+
+    if (is_server_wrapped_config(get_app_lock_config(account_id))) return;
+
     const trimmed = emails.slice(0, MAX_EMAILS_PER_VIEW);
     const entry: CacheEntry = {
       emails: trimmed,
@@ -112,14 +112,19 @@ export async function cache_email_list(
     };
     const serialized = JSON.stringify(entry);
     const encrypted = await device_encrypt(serialized);
-    const cache_key = await build_cache_key(view);
     const db = await open_db();
+
+    if ((await get_current_account_id()) !== account_id) {
+      db.close();
+
+      return;
+    }
 
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readwrite");
       const store = tx.objectStore(STORE_NAME);
 
-      store.put(encrypted, cache_key);
+      store.put(encrypted, `${account_id}:${view}`);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });

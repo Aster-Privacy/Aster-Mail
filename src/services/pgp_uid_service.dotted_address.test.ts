@@ -37,6 +37,11 @@ const state = vi.hoisted(() => ({
   republish_fails: false,
 }));
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "user-1",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_from_memory: () => state.vault,
   get_passphrase_from_memory: () => PASSPHRASE,

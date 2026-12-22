@@ -101,6 +101,7 @@ import {
 } from "@/stores/upgrade_store";
 import { checkout_error_text } from "@/components/settings/billing/checkout_error_text";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
+import { marketing_url } from "@/lib/site_hosts";
 
 const LIMIT_LABEL_KEY: Record<UpgradeLimitKey, string> = {
   max_email_aliases: "settings.usage_aliases",
@@ -984,7 +985,7 @@ export function UpgradeModal() {
                   {" "}
                   <a
                     className="font-medium underline underline-offset-2"
-                    href="https://astermail.org/terms#section-2"
+                    href={marketing_url("/terms#section-2")}
                     rel="noopener noreferrer"
                     style={{ color: "var(--accent-color)" }}
                     target="_blank"

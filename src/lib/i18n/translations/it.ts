@@ -1116,6 +1116,8 @@ export const it = {
       "Le email programmate non possono ancora includere allegati. Invia ora oppure rimuovi i file per programmarla.",
     scheduled_connected_account:
       "L'invio programmato non è disponibile per gli account collegati. Invia subito questo messaggio oppure scegli un indirizzo Aster.",
+    connected_account_no_protection:
+      "Gli account collegati non possono inviare email crittografate, protette da password o con scadenza. Per inviare questo messaggio, scegli un indirizzo Aster o disattiva queste opzioni.",
     scheduled_no_expiry:
       "Le email programmate non supportano ancora la scadenza. Invia ora oppure rimuovi la scadenza per programmarla.",
     scheduled_too_far_ahead:
@@ -1903,6 +1905,8 @@ export const it = {
     files_end_to_end_encrypted: "Questi file sono crittografati end-to-end.",
     files_protected_in_transit:
       "Questi file sono stati protetti e crittografati durante il transito.",
+    file_unverified_desc:
+      "Aster non può confermare che questo file sia rimasto invariato dopo l'importazione.",
     files_outside_encrypted_label: "Fuori dal messaggio crittografato",
     files_outside_encrypted:
       "Questi file non fanno parte del messaggio crittografato. Aprili solo se ti fidi del mittente.",

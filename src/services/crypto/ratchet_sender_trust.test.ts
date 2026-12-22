@@ -87,6 +87,7 @@ vi.mock("@/services/crypto/vault_cas_write", async (import_original) => {
 });
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_owner_id: () => "user-1",
   on_vault_cleared: () => () => {},
   on_vault_stored: () => () => {},
   get_vault_account_epoch: () => 0,
@@ -142,6 +143,8 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
   get_cached_ratchet_plaintext: vi.fn(
     async (key: string) => h.cache.get(key)?.plaintext ?? null,
   ),
+  get_cached_ratchet_delivery: vi.fn(async () => null),
+  get_cached_ratchet_position: vi.fn(async () => null),
   get_cached_ratchet_sender_key: vi.fn(
     async (key: string) => h.cache.get(key)?.sender_key ?? null,
   ),

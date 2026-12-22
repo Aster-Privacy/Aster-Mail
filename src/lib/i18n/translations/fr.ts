@@ -1123,6 +1123,8 @@ export const fr = {
       "Les e-mails programmés ne peuvent pas encore inclure de pièces jointes. Envoyez maintenant, ou retirez les fichiers pour programmer.",
     scheduled_connected_account:
       "L'envoi programmé n'est pas disponible pour les comptes connectés. Envoie ce message maintenant ou choisis une adresse Aster.",
+    connected_account_no_protection:
+      "Les comptes connectés ne peuvent pas envoyer d'e-mails chiffrés, protégés par mot de passe ou avec expiration. Pour envoyer ce message, choisis une adresse Aster ou désactive ces options.",
     scheduled_no_expiry:
       "Les messages programmés ne prennent pas encore en charge l’expiration. Envoyez-le maintenant ou retirez l’expiration pour le programmer.",
     scheduled_too_far_ahead:
@@ -1924,6 +1926,8 @@ export const fr = {
     disabled: "Désactivé",
     files_protected_in_transit:
       "Ces fichiers ont été protégés et chiffrés en transit.",
+    file_unverified_desc:
+      "Aster ne peut pas confirmer que ce fichier est inchangé depuis son importation.",
     files_outside_encrypted_label: "Hors du message chiffré",
     files_outside_encrypted:
       "Ces fichiers ne font pas partie du message chiffré. Ouvrez-les uniquement si vous faites confiance à l'expéditeur.",

@@ -45,6 +45,7 @@ import { use_mobile_mail_detail } from "./use_mobile_mail_detail";
 
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
 import { MobileHeader } from "@/components/mobile/mobile_header";
+import { displayed_header } from "@/components/email/shared/displayed_header";
 import { invite_sender_proof } from "@/components/email/shared/sender_identity_carry";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
 import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
@@ -290,6 +291,7 @@ function MobileMailDetail() {
   }
 
   const email = detail.email;
+  const header_email = displayed_header(email, detail.thread_messages);
   const starred = is_starred ?? email.is_starred;
   const pinned = is_pinned ?? email.is_pinned ?? false;
   const thread_count = display_messages.length + pending_thread_count;
@@ -359,7 +361,7 @@ function MobileMailDetail() {
             type="button"
             onClick={() => set_subject_expanded((prev) => !prev)}
           >
-            {email.subject || t("mail.no_subject")}
+            {header_email.subject || t("mail.no_subject")}
           </button>
           <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
             {thread_count}{" "}

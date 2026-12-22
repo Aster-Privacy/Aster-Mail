@@ -1140,6 +1140,8 @@ export const ja = {
       "予約送信のメールにはまだ添付ファイルを含められません。今すぐ送信するか、ファイルを削除して予約してください。",
     scheduled_connected_account:
       "接続済みアカウントでは送信予約を利用できません。今すぐ送信するか、Aster のアドレスを選んでください。",
+    connected_account_no_protection:
+      "接続済みアカウントでは、暗号化、パスワード保護、有効期限付きのメールを送信できません。このメッセージを送信するには、Aster のアドレスを選択するか、これらのオプションをオフにしてください。",
     scheduled_no_expiry:
       "予約送信のメールはまだ有効期限を設定できません。すぐに送信するか、有効期限を削除して予約してください。",
     scheduled_too_far_ahead:
@@ -1607,6 +1609,8 @@ export const ja = {
       "これらのファイルはエンドツーエンドで暗号化されています。",
     files_protected_in_transit:
       "これらのファイルは転送中に保護・暗号化されていました。",
+    file_unverified_desc:
+      "このファイルがインポート後に変更されていないことを Aster では確認できません。",
     files_outside_encrypted_label: "暗号化されたメッセージ外",
     files_outside_encrypted:
       "これらのファイルは暗号化されたメッセージに含まれていません。送信者を信頼できる場合にのみ開いてください。",

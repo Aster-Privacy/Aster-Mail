@@ -479,7 +479,9 @@ export function ThreadMessageBlock(
             email={message.sender_email}
             name={sender_trust ? sender_trust.name : message.sender_name}
             plain={marks_hidden}
-            sender_authenticated={is_aster_trusted_sender(message)}
+            sender_authenticated={
+              !marks_hidden && is_aster_trusted_sender(message)
+            }
           >
             <ProfileAvatar
               use_domain_logo
@@ -514,7 +516,9 @@ export function ThreadMessageBlock(
                 name={sender_trust ? sender_trust.name : message.sender_name}
                 plain={marks_hidden}
                 selectable
-                sender_authenticated={is_aster_trusted_sender(message)}
+                sender_authenticated={
+                  !marks_hidden && is_aster_trusted_sender(message)
+                }
               >
                 {name}
               </SenderProfileTrigger>

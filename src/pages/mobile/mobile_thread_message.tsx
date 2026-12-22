@@ -226,15 +226,19 @@ function MobileThreadMessageContent({
     };
   }, [auth?.current_account_id]);
 
-  const [password_unlocked_body, set_password_unlocked_body] = useState<
-    string | null
-  >(null);
+  const [password_unlock, set_password_unlock] = useState<{
+    id: string;
+    body: string;
+    text: string;
+  } | null>(null);
+  const password_unlocked_body =
+    password_unlock?.id === message.id && password_unlock.body === message.body
+      ? password_unlock.text
+      : null;
+  const set_password_unlocked_body = (text: string) =>
+    set_password_unlock({ id: message.id, body: message.body, text });
   const password_protected =
     is_password_protected_body(message.body) && password_unlocked_body === null;
-
-  useEffect(() => {
-    set_password_unlocked_body(null);
-  }, [message.id]);
 
   const clean_body = useMemo(() => {
     if (password_unlocked_body !== null) {
@@ -527,6 +531,9 @@ function MobileThreadMessageContent({
 
   const translation_enabled = preferences.translate_incoming !== "off";
 
+  const [found_unverified_ids, set_found_unverified_ids] = useState<
+    ReadonlySet<string>
+  >(() => new Set());
   const [downloading_attachment_id, set_downloading_attachment_id] = useState<
     string | null
   >(null);
@@ -540,8 +547,11 @@ function MobileThreadMessageContent({
   );
 
   use_attachment_keys_version(message.id);
+  const is_unverified_row = (att: (typeof attachments)[number]): boolean =>
+    !!att.is_unverified || found_unverified_ids.has(att.id);
   const stored_files_encryption =
-    attachments.length > 0 && !attachments.some((att) => att.data)
+    attachments.length > 0 &&
+    !attachments.some((att) => att.data || is_unverified_row(att))
       ? stored_attachment_encryption({
           mail_item_id: message.id,
           is_external: message.is_external,
@@ -664,14 +674,17 @@ function MobileThreadMessageContent({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span
-                className={`flex-1 truncate text-[14px] ${
-                  message.is_read
-                    ? "text-[var(--text-secondary)]"
-                    : "font-semibold text-[var(--text-primary)]"
-                }`}
-              >
-                {show_sender_name}
+              <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                <span
+                  className={`truncate text-[14px] ${
+                    message.is_read
+                      ? "text-[var(--text-secondary)]"
+                      : "font-semibold text-[var(--text-primary)]"
+                  }`}
+                >
+                  {show_sender_name}
+                </span>
+                <SenderIdentityMark show_mismatch message={message} />
               </span>
               <span className="shrink-0 text-[11px] tabular-nums text-[var(--text-muted)]">
                 {format_safe_date(message.timestamp, format_detail)}
@@ -894,6 +907,7 @@ function MobileThreadMessageContent({
               content_type={att.content_type}
               filename={att.filename}
               is_downloading={downloading_attachment_id === att.id}
+              is_unverified={is_unverified_row(att)}
               on_download={async () => {
                 if (downloading_attachment_id) return;
                 if (att.data) {
@@ -908,7 +922,15 @@ function MobileThreadMessageContent({
                 set_downloading_attachment_id(att.id);
 
                 try {
-                  await download_attachment_by_id(att.id, message.id);
+                  const downloaded = await download_attachment_by_id(
+                    att.id,
+                    message.id,
+                  );
+
+                  if (downloaded?.is_unverified && !is_unverified_row(att)) {
+                    set_found_unverified_ids((ids) => new Set(ids).add(att.id));
+                    show_toast(t("common.file_unverified_desc"), "info");
+                  }
                   note_attachment_opened(user_id, att.id);
                 } catch (error) {
                   if (is_locked_attachment_error(error)) {

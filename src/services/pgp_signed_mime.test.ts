@@ -51,6 +51,7 @@ vi.mock("@/services/account_manager", () => ({
 vi.mock("./crypto/memory_key_store", () => ({
   get_vault_from_memory: () => ({ identity_key: memory_identity_key }),
   get_passphrase_from_memory: () => memory_passphrase,
+  get_vault_owner_id: () => "user-1",
 }));
 
 let memory_identity_key: string | undefined;

@@ -1114,6 +1114,8 @@ export const pl = {
       "Zaplanowane wiadomości nie mogą jeszcze zawierać załączników. Wyślij teraz lub usuń pliki, aby zaplanować.",
     scheduled_connected_account:
       "Wysyłanie zaplanowane nie jest dostępne dla połączonych kont. Wyślij tę wiadomość teraz albo wybierz adres Aster.",
+    connected_account_no_protection:
+      "Z połączonych kont nie można wysyłać wiadomości zaszyfrowanych, chronionych hasłem ani wygasających. Aby wysłać tę wiadomość, wybierz adres Aster lub wyłącz te opcje.",
     scheduled_no_expiry:
       "Zaplanowane wiadomości nie obsługują jeszcze wygasania. Wyślij teraz albo usuń wygasanie, aby zaplanować wiadomość.",
     scheduled_too_far_ahead:
@@ -1602,6 +1604,8 @@ export const pl = {
     files_end_to_end_encrypted: "Te pliki są szyfrowane end-to-end.",
     files_protected_in_transit:
       "Te pliki były chronione i szyfrowane podczas przesyłania.",
+    file_unverified_desc:
+      "Aster nie może potwierdzić, że ten plik nie zmienił się od czasu importu.",
     files_outside_encrypted_label: "Poza zaszyfrowaną wiadomością",
     files_outside_encrypted:
       "Te pliki nie są częścią zaszyfrowanej wiadomości. Otwieraj je tylko wtedy, gdy ufasz nadawcy.",

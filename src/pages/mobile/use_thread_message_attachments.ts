@@ -36,6 +36,7 @@ import {
 } from "@/services/attachment_meta_cache";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
+import { is_unverified_attachment } from "@/services/crypto/unverified_attachment";
 import { ignore_error } from "@/lib/ignore_error";
 import {
   extract_body_inline_refs,
@@ -51,12 +52,13 @@ import { is_pgp_mime_placeholder } from "@/lib/pgp_mime_placeholders";
 
 export interface MobileThreadAttachment extends ThreadAttachment {
   data?: ArrayBuffer;
+  is_unverified?: boolean;
 }
 
 export function to_thread_attachments(
   meta: CachedAttachmentMeta[],
   fallback_filename: string,
-): ThreadAttachment[] {
+): MobileThreadAttachment[] {
   return listed_attachment_rows(meta)
     .slice()
     .sort((a, b) => a.seq_num - b.seq_num)
@@ -66,6 +68,7 @@ export function to_thread_attachments(
       content_type: item.content_type || "application/octet-stream",
       size: item.size_bytes,
       content_id: item.content_id,
+      ...(is_unverified_attachment(item) ? { is_unverified: true } : {}),
     }));
 }
 
@@ -86,12 +89,14 @@ export function use_thread_message_attachments(
 ): MobileThreadAttachment[] {
   const keys_version = use_attachment_keys_version(mail_item_id);
   const shown_for_ref = useRef<string | null>(null);
-  const [attachments, set_attachments] = useState<ThreadAttachment[]>(() => {
-    if (!enabled) return [];
-    const listed = read_listed_meta(mail_item_id);
+  const [attachments, set_attachments] = useState<MobileThreadAttachment[]>(
+    () => {
+      if (!enabled) return [];
+      const listed = read_listed_meta(mail_item_id);
 
-    return listed ? to_thread_attachments(listed, fallback_filename) : [];
-  });
+      return listed ? to_thread_attachments(listed, fallback_filename) : [];
+    },
+  );
 
   useEffect(() => {
     if (!enabled || !mail_item_id) {

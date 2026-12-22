@@ -2376,6 +2376,7 @@ export interface CommonTranslations {
   attachment_content_mismatch: string;
   scheduled_no_attachments: string;
   scheduled_connected_account: string;
+  connected_account_no_protection: string;
   scheduled_no_expiry: string;
   scheduled_too_far_ahead: string;
   scheduled_requires_encryption: string;
@@ -2552,6 +2553,7 @@ export interface CommonTranslations {
   wkd_encrypted_description: string;
   files_end_to_end_encrypted: string;
   files_protected_in_transit: string;
+  file_unverified_desc: string;
   files_outside_encrypted_label: string;
   files_outside_encrypted: string;
   sender_verified: string;

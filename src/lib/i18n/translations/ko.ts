@@ -1135,6 +1135,8 @@ export const ko = {
       "예약 메일에는 아직 첨부 파일을 포함할 수 없습니다. 지금 보내거나 파일을 제거한 후 예약하세요.",
     scheduled_connected_account:
       "연결된 계정에서는 예약 보내기를 사용할 수 없습니다. 지금 보내거나 Aster 주소를 선택하세요.",
+    connected_account_no_protection:
+      "연결된 계정에서는 암호화되거나 비밀번호로 보호되거나 만료 기한이 있는 이메일을 보낼 수 없습니다. 이 메시지를 보내려면 Aster 주소를 선택하거나 이 옵션을 끄세요.",
     scheduled_no_expiry:
       "예약 메일은 아직 만료를 사용할 수 없습니다. 지금 보내거나 만료를 지우고 예약하세요.",
     scheduled_too_far_ahead:
@@ -1600,6 +1602,8 @@ export const ko = {
     files_end_to_end_encrypted: "이 파일은 종단간 암호화되어 있습니다.",
     files_protected_in_transit:
       "이 파일은 전송 중에 보호되고 암호화되었습니다.",
+    file_unverified_desc:
+      "Aster는 이 파일이 가져온 이후 변경되지 않았는지 확인할 수 없습니다.",
     files_outside_encrypted_label: "암호화된 메시지에 포함되지 않음",
     files_outside_encrypted:
       "이 파일은 암호화된 메시지에 포함되어 있지 않습니다. 보낸 사람을 신뢰하는 경우에만 여세요.",

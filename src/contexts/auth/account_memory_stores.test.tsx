@@ -84,8 +84,33 @@ vi.mock("@/services/crypto/sender_identity_authentication", () => ({
   ),
 }));
 
+vi.mock("@/services/crypto/sender_verification", () => ({
+  clear_sender_verification_cache: record("clear_sender_verification_cache"),
+}));
+
+vi.mock("@/services/crypto/lane_replay_sync", () => ({
+  reset_lane_replay_queue: record("reset_lane_replay_queue"),
+}));
+
 vi.mock("@/services/crypto/own_key_refresh", () => ({
   reset_own_key_refresh_state: record("reset_own_key_refresh_state"),
+}));
+
+vi.mock("@/services/crypto/rotation_notice", () => ({
+  reset_rotation_notices: record("reset_rotation_notices"),
+}));
+
+vi.mock("@/services/crypto/published_signing_key", () => ({
+  reset_published_signing_key_cache: record(
+    "reset_published_signing_key_cache",
+  ),
+  reset_published_key_heal_attempts: record(
+    "reset_published_key_heal_attempts",
+  ),
+}));
+
+vi.mock("@/services/crypto/ratchet_sync", () => ({
+  reset_ratchet_sync_memory: record("reset_ratchet_sync_memory"),
 }));
 
 vi.mock("@/services/recipient_classification", () => ({
@@ -240,7 +265,13 @@ describe("clearing account state held in memory", () => {
       "clear_signed_handshake_drops",
       "clear_unsaved_handshake_markers",
       "clear_sender_identity_authentication_cache",
+      "reset_lane_replay_queue",
+      "clear_sender_verification_cache",
       "reset_own_key_refresh_state",
+      "reset_rotation_notices",
+      "reset_published_signing_key_cache",
+      "reset_published_key_heal_attempts",
+      "reset_ratchet_sync_memory",
       "clear_recipient_classification_cache",
       "reset_account_key_capabilities_cache",
     ]);

@@ -24,7 +24,7 @@ import type {
 } from "@/types/calendar";
 
 import { is_own_address } from "@/services/calendar/own_addresses";
-import { CALENDAR_WEB_ORIGIN } from "@/lib/session_handoff/session_handoff_protocol";
+import { calendar_web_origin } from "@/lib/site_hosts";
 
 export const UP_NEXT_LOOKAHEAD_DAYS = 7;
 export const UP_NEXT_SOON_MS = 60 * 60 * 1000;
@@ -267,7 +267,7 @@ function local_date_param(day: Date): string {
 
 export function build_event_link(
   event: DecryptedCalendarEvent,
-  origin: string = CALENDAR_WEB_ORIGIN,
+  origin: string = calendar_web_origin(),
 ): string {
   const url = new URL("/", origin);
   const starts = new Date(event.starts_at);

@@ -1091,6 +1091,8 @@ export const tr = {
       "Zamanlanmış e-postalar henüz ek içeremez. Şimdi gönderin veya zamanlamak için dosyaları kaldırın.",
     scheduled_connected_account:
       "Zamanlanmış gönderim bağlı hesaplar için kullanılamaz. Bu iletiyi şimdi gönderin ya da bir Aster adresi seçin.",
+    connected_account_no_protection:
+      "Bağlı hesaplar şifrelenmiş, parola korumalı veya süresi dolan e-postalar gönderemez. Bu iletiyi göndermek için bir Aster adresi seçin veya bu seçenekleri kapatın.",
     scheduled_no_expiry:
       "Zamanlanmış e-postalar henüz süre sonu kullanamaz. Şimdi gönder ya da zamanlamak için süre sonunu kaldır.",
     scheduled_too_far_ahead:
@@ -1874,6 +1876,8 @@ export const tr = {
       "Anahtarlarınızı yeniden yüklemek için oturumu kapatıp yeniden oturum açın. Mesaj hâlâ açılmazsa hello@astermail.org ile iletişime geçin.",
     files_protected_in_transit:
       "Bu dosyalar aktarım sırasında korunmuş ve şifrelenmiştir.",
+    file_unverified_desc:
+      "Aster, bu dosyanın içe aktarıldıktan sonra değişmediğini doğrulayamıyor.",
     files_outside_encrypted_label: "Şifreli mesajın dışında",
     files_outside_encrypted:
       "Bu dosyalar şifreli mesajın parçası değil. Yalnızca gönderene güveniyorsanız açın.",

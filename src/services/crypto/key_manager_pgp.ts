@@ -43,7 +43,6 @@ export {
 export {
   read_ratchet_prekey_signature_format,
   sign_ratchet_prekey_bundle,
-  verify_key_binding,
   verify_prekey_signature,
   verify_ratchet_prekey_bundle,
   verify_ratchet_prekey_bundle_detailed,

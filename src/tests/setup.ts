@@ -255,22 +255,28 @@ if (typeof globalThis.indexedDB === "undefined") {
     };
   };
 
-  const mock_transaction = (store_names: string[]) => ({
-    objectStoreNames: store_names,
-    mode: "readwrite",
-    db: null,
-    durability: "default",
-    error: null,
-    onabort: null,
-    oncomplete: null,
-    onerror: null,
-    objectStore: vi.fn((name: string) => mock_object_store(name)),
-    abort: vi.fn(),
-    commit: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(() => true),
-  });
+  const mock_transaction = (store_names: string[]) => {
+    const transaction = {
+      objectStoreNames: store_names,
+      mode: "readwrite",
+      db: null,
+      durability: "default",
+      error: null,
+      onabort: null,
+      oncomplete: null as (() => void) | null,
+      onerror: null,
+      objectStore: vi.fn((name: string) => mock_object_store(name)),
+      abort: vi.fn(),
+      commit: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(() => true),
+    };
+
+    setTimeout(() => setTimeout(() => transaction.oncomplete?.(), 0), 0);
+
+    return transaction;
+  };
 
   const mock_database = {
     name: "astermail_secure_db",

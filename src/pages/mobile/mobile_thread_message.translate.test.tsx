@@ -188,6 +188,26 @@ describe("MobileThreadMessage translation", () => {
     expect(can_translate).toBe(true);
   });
 
+  it("asks for the password again when the locked text changes", async () => {
+    const locked = (payload: string): DecryptedThreadMessage => ({
+      ...received,
+      body: `${PGP_PASSWORD_PROTECTED_SENTINEL}${payload}`,
+    });
+    const unlock_button = () =>
+      container!.querySelector<HTMLButtonElement>('[data-testid="unlock"]');
+
+    await render_message(locked("e30="));
+    await act(async () => unlock_button()!.click());
+    expect(unlock_button()).toBe(null);
+
+    await render_message({ ...locked("e30="), is_starred: true });
+    expect(unlock_button()).toBe(null);
+
+    await render_message(locked("e31="));
+    expect(unlock_button()).not.toBe(null);
+    expect(can_translate).toBe(false);
+  });
+
   it("cannot be translated before the text is available", async () => {
     await render_message({ ...received, body: RATCHET_PENDING_SENTINEL });
     expect(can_translate).toBe(false);

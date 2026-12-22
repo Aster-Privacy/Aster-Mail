@@ -27,6 +27,7 @@ const show_toast_mock = vi.fn();
 const auth_state = vi.hoisted(() => ({
   user: null as { id: string } | null,
 }));
+const sealed_state = vi.hoisted(() => ({ sealed: false }));
 
 vi.mock("@/contexts/auth/use_auth_hook", () => ({
   use_auth: () => ({ user: auth_state.user }),
@@ -61,7 +62,7 @@ vi.mock("@/lib/pdf_utils", () => ({
 }));
 
 vi.mock("@/components/common/encryption_info_dropdown", () => ({
-  EncryptionInfoDropdown: () => null,
+  EncryptionInfoDropdown: () => <span data-testid="encryption_info" />,
 }));
 
 vi.mock("@/components/email/pdf_preview_modal", () => ({
@@ -87,7 +88,7 @@ vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
   attachment_keys_version: () => 0,
   get_attachment_key: () => "",
   get_attachment_entry: () => null,
-  has_sealed_attachment_manifest: () => false,
+  has_sealed_attachment_manifest: () => sealed_state.sealed,
   is_opened_without_attachment_list: () => true,
   subscribe_attachment_keys: () => () => {},
 }));
@@ -168,6 +169,7 @@ describe("AttachmentList download of an imported unencrypted attachment", () => 
     show_toast_mock.mockReset();
     captured = { blob: null, filename: "" };
     auth_state.user = null;
+    sealed_state.sealed = false;
     localStorage.clear();
 
     Object.defineProperty(URL, "createObjectURL", {
@@ -228,6 +230,30 @@ describe("AttachmentList download of an imported unencrypted attachment", () => 
     const bytes = new Uint8Array(await captured.blob!.arrayBuffer());
 
     expect(bytes).toEqual(PDF_BYTES);
+  });
+
+  it("marks the imported file as unverified and drops the encryption label", async () => {
+    list_attachments_mock.mockResolvedValue(imported_attachment_payload());
+
+    const el = await render_list();
+    const mark = el.querySelector('[data-testid="attachment_unverified"]');
+
+    expect(mark?.textContent).toContain("mail.email_auth_unverified");
+    expect(mark?.getAttribute("title")).toBe("common.file_unverified_desc");
+    expect(el.querySelector('[data-testid="encryption_info"]')).toBeNull();
+  });
+
+  it("does not mark a file whose message has a sealed file list", async () => {
+    sealed_state.sealed = true;
+    list_attachments_mock.mockResolvedValue(imported_attachment_payload());
+
+    const el = await render_list();
+
+    expect(el.textContent).toContain("statement.pdf");
+    expect(
+      el.querySelector('[data-testid="attachment_unverified"]'),
+    ).toBeNull();
+    expect(el.querySelector('[data-testid="encryption_info"]')).not.toBeNull();
   });
 
   it("shows the locked toast when the data really is undecryptable ciphertext", async () => {

@@ -56,8 +56,9 @@ import { use_should_reduce_motion } from "@/provider";
 import { Logo } from "@/components/auth/auth_styles";
 import { Spinner } from "@/components/ui/spinner";
 import { format_guard_time } from "@/components/guard/guard_waiting_screen";
+import { mail_web_origin } from "@/lib/site_hosts";
 
-const WEB_LINK_DEVICE_URL = "https://app.astermail.org/link-device";
+const WEB_LINK_DEVICE_URL = `${mail_web_origin()}/link-device`;
 
 export interface DeviceSignInSession {
   user: User;

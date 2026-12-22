@@ -24,6 +24,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const update_vault = vi.fn();
 const republish_pgp_key = vi.fn();
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "user-1",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("@/services/api/key_rotation", () => ({
   update_vault: (...args: unknown[]) => update_vault(...args),
   republish_pgp_key: (...args: unknown[]) => republish_pgp_key(...args),

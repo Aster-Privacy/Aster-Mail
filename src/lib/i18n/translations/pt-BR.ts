@@ -975,6 +975,8 @@ export const pt_br = {
       "E-mails agendados ainda não podem incluir anexos. Envie agora ou remova os arquivos para agendar.",
     scheduled_connected_account:
       "O envio agendado não está disponível para contas conectadas. Envie esta mensagem agora ou escolha um endereço Aster.",
+    connected_account_no_protection:
+      "As contas conectadas não podem enviar e-mails criptografados, protegidos por senha ou com expiração. Para enviar esta mensagem, escolha um endereço Aster ou desative essas opções.",
     scheduled_no_expiry:
       "E-mails agendados ainda não podem ter prazo de expiração. Envie agora ou remova a expiração para agendar.",
     scheduled_too_far_ahead:
@@ -1602,6 +1604,8 @@ export const pt_br = {
     empty: "Vazio",
     files_protected_in_transit:
       "Estes arquivos foram protegidos e criptografados em trânsito.",
+    file_unverified_desc:
+      "O Aster não consegue confirmar que este arquivo não mudou desde a importação.",
     files_outside_encrypted_label: "Fora da mensagem criptografada",
     files_outside_encrypted:
       "Estes arquivos não fazem parte da mensagem criptografada. Abra-os somente se você confiar no remetente.",

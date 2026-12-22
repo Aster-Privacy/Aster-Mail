@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
   cancelled: 0,
   complete_tx: true,
   held: [] as Array<() => void>,
+  on_encrypt: null as (() => void) | null,
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -33,7 +34,11 @@ vi.mock("@/services/account_manager", () => ({
 }));
 
 vi.mock("@/services/crypto/secure_storage", () => ({
-  device_encrypt: async (data: string) => data,
+  device_encrypt: async (data: string) => {
+    h.on_encrypt?.();
+
+    return data;
+  },
   device_decrypt: async (data: string) => data,
 }));
 
@@ -48,7 +53,7 @@ vi.mock("@/services/crypto/list_decrypt_cache", () => ({
   clear_list_decrypt_cache: () => undefined,
 }));
 
-import { clear_email_cache } from "./offline_email_cache";
+import { cache_email_list, clear_email_cache } from "./offline_email_cache";
 
 function fake_request<T>(result: T) {
   const request = {
@@ -76,6 +81,9 @@ const fake_db = {
       objectStore: () => ({
         delete: (key: string) => {
           h.disk.delete(key);
+        },
+        put: (value: unknown, key: string) => {
+          h.disk.set(key, value);
         },
         getAllKeys: () => fake_request([...h.disk.keys()]),
       }),
@@ -108,6 +116,7 @@ describe("clearing the stored mail lists", () => {
     h.cancelled = 0;
     h.complete_tx = true;
     h.held.length = 0;
+    h.on_encrypt = null;
     (globalThis as unknown as { indexedDB: unknown }).indexedDB = {
       open: () => fake_request(fake_db),
     };
@@ -174,5 +183,22 @@ describe("clearing the stored mail lists", () => {
 
     expect(settled).toBe(true);
     expect(h.disk.has("snapshot:acct-1:view:sent")).toBe(false);
+  });
+
+  it("stores a list under the account that loaded it", async () => {
+    await cache_email_list("archive", []);
+
+    expect(h.disk.has("acct-1:archive")).toBe(true);
+  });
+
+  it("stores nothing when the account changes while the list is sealed", async () => {
+    const before = [...h.disk.keys()];
+
+    h.on_encrypt = () => {
+      h.account_id = "acct-2";
+    };
+    await cache_email_list("archive", []);
+
+    expect([...h.disk.keys()]).toEqual(before);
   });
 });

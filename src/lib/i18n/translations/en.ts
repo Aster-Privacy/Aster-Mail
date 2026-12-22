@@ -1128,6 +1128,8 @@ export const en: Translations = {
       "Scheduled emails can't include attachments yet. Send now, or remove the files to schedule it.",
     scheduled_connected_account:
       "Scheduled sending isn't available for connected accounts. Send this message now, or choose an Aster address.",
+    connected_account_no_protection:
+      "Connected accounts can't send encrypted, password-protected, or expiring emails. To send this message, choose an Aster address or turn off these options.",
     scheduled_no_expiry:
       "Scheduled emails can't use an expiry yet. Send now, or remove the expiry to schedule it.",
     scheduled_too_far_ahead:
@@ -1348,6 +1350,8 @@ export const en: Translations = {
     files_end_to_end_encrypted: "These files are end-to-end encrypted.",
     files_protected_in_transit:
       "These files were protected and encrypted in transit.",
+    file_unverified_desc:
+      "Aster can't confirm that this file is unchanged since you imported it.",
     files_outside_encrypted_label: "Not in the encrypted message",
     files_outside_encrypted:
       "These files aren't part of the encrypted message. Open them only if you trust the sender.",

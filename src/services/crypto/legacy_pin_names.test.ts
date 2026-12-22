@@ -32,6 +32,7 @@ vi.mock("@/services/account_manager", () => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_owner_id: () => h.uid,
   get_derived_encryption_key: () => new Uint8Array(32).fill(3),
   on_vault_cleared: () => () => {},
   on_vault_stored: () => () => {},

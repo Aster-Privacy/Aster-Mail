@@ -37,6 +37,7 @@ const { vault } = vi.hoisted(() => ({
     key: new Uint8Array(32).fill(7) as Uint8Array | null,
     uid: "11111111-2222-4333-8444-555555555555" as string | null,
     others: [] as string[],
+    owner: undefined as string | null | undefined,
   },
 }));
 
@@ -45,6 +46,8 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_from_memory: () =>
     vault.key ? { data_kek: Buffer.from(vault.key).toString("base64") } : null,
   has_vault_in_memory: () => vault.key !== null,
+  get_vault_owner_id: () =>
+    vault.owner === undefined ? vault.uid : vault.owner,
   on_vault_cleared: () => () => undefined,
   on_keys_ready: () => () => undefined,
 }));
@@ -74,6 +77,7 @@ vi.mock("@/services/crypto/ratchet_verification_status", () => ({
 
 interface Tab {
   storage: typeof import("./encrypted_storage");
+  owner: typeof import("./vault_owner_note");
   names: typeof import("./storage_key_names");
   states: typeof import("./ratchet_state_store");
   plaintexts: typeof import("./ratchet_plaintext_cache");
@@ -87,6 +91,7 @@ async function open_tab(): Promise<Tab> {
 
   return {
     storage: await import("./encrypted_storage"),
+    owner: await import("./vault_owner_note"),
     names: await import("./storage_key_names"),
     states: await import("./ratchet_state_store"),
     plaintexts: await import("./ratchet_plaintext_cache"),
@@ -174,6 +179,7 @@ beforeEach(() => {
   install_database();
   vault.key = new Uint8Array(32).fill(7);
   vault.uid = ACCOUNT;
+  vault.owner = undefined;
   vault.others = [];
 });
 
@@ -603,6 +609,7 @@ describe("storage name migration", () => {
       ACCOUNT,
       PEER,
     );
+    vault.owner = OTHER_ACCOUNT;
     const theirs = await tab.names.scoped_storage_name(
       "ratchet_identity_pin_",
       OTHER_ACCOUNT,
@@ -649,6 +656,82 @@ describe("storage name migration", () => {
       (await stored_names()).filter((n) => n.startsWith("storage_name_key")),
     ).toHaveLength(1);
   });
+
+  it("creates no name key while another account's vault is open", async () => {
+    const tab = await open_tab();
+    const name_state = () =>
+      tab.names.scoped_storage_name("ratchet_state_", ACCOUNT, CONVERSATION);
+
+    vault.owner = OTHER_ACCOUNT;
+
+    await expect(name_state()).rejects.toThrow("storage names unavailable");
+    expect(
+      (await stored_names()).filter((n) => n.startsWith("storage_name_key")),
+    ).toHaveLength(0);
+
+    vault.owner = ACCOUNT;
+
+    await expect(name_state()).resolves.toBeTruthy();
+  });
+
+  it("creates no name key for an account while another account's vault is open", async () => {
+    const tab = await open_tab();
+
+    vault.key = new Uint8Array(32).fill(9);
+    tab.owner.note_vault_owner(OTHER_ACCOUNT);
+
+    await expect(
+      tab.names.scoped_storage_name("ratchet_identity_pin_", ACCOUNT, PEER),
+    ).rejects.toThrow("storage names unavailable");
+    expect(
+      (await stored_names()).filter((n) => n.startsWith("storage_name_key")),
+    ).toEqual([]);
+
+    vault.key = new Uint8Array(32).fill(7);
+    tab.owner.note_vault_owner(ACCOUNT);
+
+    await tab.names.scoped_storage_name("ratchet_identity_pin_", ACCOUNT, PEER);
+    expect(await tab.names.contact_key_state(ACCOUNT)).toBe("readable");
+  });
+
+  it("stores no name key when the vault owner changes while it is being made", async () => {
+    const tab = await open_tab();
+
+    tab.owner.note_vault_owner(ACCOUNT);
+
+    const pending = tab.names.scoped_storage_name(
+      "ratchet_identity_pin_",
+      ACCOUNT,
+      PEER,
+    );
+
+    vault.key = new Uint8Array(32).fill(9);
+    tab.owner.note_vault_owner(OTHER_ACCOUNT);
+
+    await expect(pending).rejects.toThrow("storage names unavailable");
+    expect(
+      (await stored_names()).filter((n) => n.startsWith("storage_name_key")),
+    ).toEqual([]);
+    expect(tab.names.name_key_created_here(ACCOUNT)).toBe(false);
+  });
+
+  it("leaves plain entries alone while another account's vault is open", async () => {
+    const tab = await open_tab();
+
+    await seed_plain_entries(tab);
+    const before = (await stored_names()).sort();
+
+    vault.key = new Uint8Array(32).fill(9);
+    tab.owner.note_vault_owner(OTHER_ACCOUNT);
+    tab.names.schedule_storage_name_migration();
+    await pause(50);
+
+    expect((await stored_names()).sort()).toEqual(before);
+
+    vault.key = new Uint8Array(32).fill(7);
+    tab.owner.note_vault_owner(ACCOUNT);
+    await expect_every_entry_readable(tab);
+  });
 });
 
 describe("names of contact entries", () => {
@@ -674,6 +757,7 @@ describe("names of contact entries", () => {
     expect(
       await tab.names.canonical_storage_name(PIN_PREFIX, ACCOUNT, PEER),
     ).toBe(current);
+    vault.owner = OTHER_ACCOUNT;
     expect(
       await tab.names.canonical_storage_name(PIN_PREFIX, OTHER_ACCOUNT, PEER),
     ).not.toBe(current);
@@ -912,6 +996,7 @@ describe("delete_account_storage", () => {
       `ratchet_conversation_index_${ACCOUNT}`,
       [CONVERSATION],
     );
+    vault.owner = OTHER_ACCOUNT;
     await tab.names.scoped_set(
       "ratchet_identity_pin_",
       OTHER_ACCOUNT,
@@ -919,6 +1004,7 @@ describe("delete_account_storage", () => {
       { fingerprint: "b" },
       master,
     );
+    vault.owner = ACCOUNT;
 
     const kept = (await stored_names()).filter((name) =>
       name.includes(OTHER_ACCOUNT),

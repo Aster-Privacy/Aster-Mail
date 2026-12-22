@@ -278,6 +278,21 @@ function locked_outside_recipients(
   );
 }
 
+function expiry_leaves_readable(
+  expires_at: string | undefined,
+  require_encryption: boolean | undefined,
+  recipients: string[],
+  pgp_recipients: string[],
+): boolean {
+  if (!expires_at) return false;
+  if (pgp_recipients.length > 0) return true;
+
+  return (
+    requires_encryption(require_encryption) &&
+    recipients.some((r) => !is_internal_recipient(r))
+  );
+}
+
 async function blocked_by_send_policy(
   recipients: string[],
   require_encryption: boolean | undefined,
@@ -500,7 +515,14 @@ async function dispatch_reply(
     ...(bcc ?? []),
   ]);
 
-  if (params.expires_at && pgp_recipients.length > 0) {
+  if (
+    expiry_leaves_readable(
+      params.expires_at,
+      params.require_encryption,
+      reply_recipients,
+      pgp_recipients,
+    )
+  ) {
     const message = get_active_translations().common.expiry_no_pgp;
 
     callbacks.on_error?.(message);
@@ -749,7 +771,14 @@ async function dispatch_forward(
     ...(params.bcc_recipients ?? []),
   ]);
 
-  if (params.expires_at && pgp_recipients.length > 0) {
+  if (
+    expiry_leaves_readable(
+      params.expires_at,
+      params.require_encryption,
+      forward_recipients,
+      pgp_recipients,
+    )
+  ) {
     const message = get_active_translations().common.expiry_no_pgp;
 
     callbacks.on_error?.(message);

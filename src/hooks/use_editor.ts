@@ -389,7 +389,16 @@ export function use_editor({
               }
 
               if (strip_exif_on_compose) {
-                data_url = await strip_image_metadata_data_url(data_url);
+                const cleaned = await strip_image_metadata_data_url(data_url);
+
+                data_url = cleaned.data_url;
+                if (!cleaned.stripped) {
+                  show_toast(
+                    t("common.metadata_not_removed", { names: file.name }),
+                    "warning",
+                    5000,
+                  );
+                }
               }
 
               const escaped_name = file.name
@@ -616,7 +625,16 @@ export function use_editor({
             }
 
             if (strip_exif_on_compose) {
-              data_url = await strip_image_metadata_data_url(data_url);
+              const cleaned = await strip_image_metadata_data_url(data_url);
+
+              data_url = cleaned.data_url;
+              if (!cleaned.stripped) {
+                show_toast(
+                  t("common.metadata_not_removed", { names: file.name }),
+                  "warning",
+                  5000,
+                );
+              }
             }
 
             const escaped_name = file.name

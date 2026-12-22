@@ -25,6 +25,7 @@ import {
   forget_external_route,
   is_external_route_blocked,
 } from "./crypto/hosted_contact_route";
+import { wait_for_account_key_load } from "./crypto/memory_key_store";
 import { canonical_peer_address } from "./crypto/peer_address";
 import { RecipientClassificationUnavailableError } from "./send_queue_types";
 
@@ -33,9 +34,11 @@ import { trim_end_while } from "@/lib/linear_trim";
 
 export type RecipientClassification = "internal" | "external";
 
+const SAVED_KEYS_WAIT_MS = 15_000;
+
 export class RecipientLookupError extends Error {
-  constructor() {
-    super(get_active_translations().errors.key_trust_check_failed);
+  constructor(message?: string) {
+    super(message ?? get_active_translations().errors.key_trust_check_failed);
     this.name = "RecipientLookupError";
   }
 }
@@ -218,6 +221,26 @@ async function settle_held(
   return false;
 }
 
+function are_saved_keys_unreadable(error: unknown): boolean {
+  return (
+    error instanceof Error && error.name === "StorageNamesUnavailableError"
+  );
+}
+
+async function settle_held_once_keys_load(
+  address: string,
+  answer: RecipientClassification,
+): Promise<boolean> {
+  try {
+    return await settle_held(address, answer);
+  } catch (error) {
+    if (!are_saved_keys_unreadable(error)) throw error;
+    await wait_for_account_key_load(SAVED_KEYS_WAIT_MS);
+
+    return settle_held(address, answer);
+  }
+}
+
 function remember_entry(address: string, entry: ClassificationEntry): void {
   const previous = entries.get(address);
 
@@ -231,6 +254,7 @@ function remember_entry(address: string, entry: ClassificationEntry): void {
 
 async function resolve_recipient(
   email: string,
+  on_saved_keys_unreadable?: () => void,
 ): Promise<RecipientClassification | null> {
   if (is_internal_email(email)) return "internal";
 
@@ -252,13 +276,15 @@ async function resolve_recipient(
     const entry = {
       answer: found.answer,
       session: found.session,
-      held: await settle_held(address, found.answer),
+      held: await settle_held_once_keys_load(address, found.answer),
     };
 
     remember_entry(address, entry);
 
     return entry_route(entry);
-  } catch {
+  } catch (error) {
+    if (are_saved_keys_unreadable(error)) on_saved_keys_unreadable?.();
+
     return null;
   }
 }
@@ -289,9 +315,14 @@ export async function classify_recipients(
         .filter((email) => email.length > 0),
     ),
   ];
+  let saved_keys_unreadable = false;
+  const note_unreadable = () => {
+    saved_keys_unreadable = true;
+  };
   const results = await Promise.all(
     unique.map(
-      async (email) => [email, await resolve_recipient(email)] as const,
+      async (email) =>
+        [email, await resolve_recipient(email, note_unreadable)] as const,
     ),
   );
   const outdated = session < oldest_valid_session;
@@ -303,13 +334,21 @@ export async function classify_recipients(
     .map(([email]) => email);
 
   if (unresolved.length > 0) {
-    if (!options.require_resolved) throw new RecipientLookupError();
+    const { common, errors } = get_active_translations();
+    const saved_keys_message = saved_keys_unreadable
+      ? common.saved_contact_keys_title
+      : undefined;
 
-    const template =
-      get_active_translations().errors.recipient_classification_unavailable;
+    if (!options.require_resolved) {
+      throw new RecipientLookupError(saved_keys_message);
+    }
 
     throw new RecipientClassificationUnavailableError(
-      template.replace("{{recipients}}", unresolved.join(", ")),
+      saved_keys_message ??
+        errors.recipient_classification_unavailable.replace(
+          "{{recipients}}",
+          unresolved.join(", "),
+        ),
       unresolved,
     );
   }

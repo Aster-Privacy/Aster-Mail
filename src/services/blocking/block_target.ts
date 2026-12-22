@@ -29,7 +29,7 @@ const MAX_ADDRESS_LENGTH = 320;
 const FORBIDDEN_DOMAIN_CHARS = /[\s/\?#:@<>,;"'()[\]]/;
 const ASCII_ONLY = /^[\x21-\x7e]*$/;
 
-const UNBLOCKABLE_DOMAINS = new Set(["astermail.org", "aster.cx"]);
+const UNBLOCKABLE_DOMAINS = new Set(["astermail.org", "aster.cx", "aster.me"]);
 const UNBLOCKABLE_LOCAL_PARTS = new Set([
   "noreply",
   "no-reply",

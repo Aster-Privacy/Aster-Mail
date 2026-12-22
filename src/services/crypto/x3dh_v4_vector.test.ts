@@ -68,10 +68,9 @@ import {
   compute_signed_prekey_id,
   encode_one_time_prekey_id,
   is_valid_one_time_prekey_id,
-  signed_prekey_id_from_private_jwk,
   X3DH_VERSION_KEY_BOUND,
   X3DH_VERSION_ONE_TIME_BOUND,
-  X3DH_VERSION_MAX,
+  X3DH_NEGOTIATED_VERSION_MAX,
   X3DH_READ_VERSION_MAX,
   PQ_IDENTITY_KEY_ID,
 } from "./x3dh";
@@ -238,7 +237,7 @@ async function receive(
 
 describe("x3dh one-time bound vectors", () => {
   it("keeps the write ceiling below the one-time bound version", () => {
-    expect(X3DH_VERSION_MAX).toBe(X3DH_VERSION_KEY_BOUND);
+    expect(X3DH_NEGOTIATED_VERSION_MAX).toBe(X3DH_VERSION_KEY_BOUND);
     expect(X3DH_READ_VERSION_MAX).toBe(X3DH_VERSION_ONE_TIME_BOUND + 1);
     expect(X3DH_VERSION_ONE_TIME_BOUND).toBe(4);
   });
@@ -272,9 +271,6 @@ describe("x3dh one-time bound vectors", () => {
   });
 
   it("derives the signed prekey id from the public key", async () => {
-    expect(
-      await signed_prekey_id_from_private_jwk(RECEIVER_SIGNED_PREKEY_JWK),
-    ).toBe(EXPECTED_SIGNED_PREKEY_ID);
     expect(
       await compute_signed_prekey_id(
         p256.getPublicKey(

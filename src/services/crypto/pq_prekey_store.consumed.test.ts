@@ -23,9 +23,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   storage: new Map<string, unknown>(),
   delete_mock: vi.fn(),
+  refuse_deletes: false,
   refuse_writes: false,
   refuse_reads: false,
   undecryptable: new Set<string>(),
+  before_update: null as (() => void) | null,
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -56,7 +58,19 @@ vi.mock("./encrypted_storage", () => ({
     if (h.refuse_writes) throw new Error("storage full");
     h.storage.set(key, JSON.parse(JSON.stringify(value)));
   },
+  encrypted_update: async (
+    key: string,
+    build: (current: unknown) => unknown,
+  ) => {
+    h.before_update?.();
+    if (h.refuse_writes) throw new Error("storage full");
+    h.storage.set(
+      key,
+      JSON.parse(JSON.stringify(build(h.storage.get(key) ?? null))),
+    );
+  },
   encrypted_delete: async (key: string) => {
+    if (h.refuse_deletes) throw new Error("storage busy");
     h.storage.delete(key);
   },
 }));
@@ -72,16 +86,19 @@ import {
   pq_prekey_consumer,
   pq_prekey_consumer_in,
   refuse_used_pq_prekey,
+  retry_pq_prekey_deletes,
   with_pq_prekey_consumed,
 } from "./pq_prekey_store";
 
 describe("one-time pq prekey consumption", () => {
   beforeEach(() => {
     h.delete_mock.mockReset();
+    h.refuse_deletes = false;
     h.delete_mock.mockResolvedValue({ data: { deleted: true } });
     h.refuse_writes = false;
     h.refuse_reads = false;
     h.undecryptable.clear();
+    h.before_update = null;
   });
 
   it("accepts a key nobody has used, or the same opening message again", () => {
@@ -172,6 +189,19 @@ describe("one-time pq prekey consumption", () => {
     );
   });
 
+  it("removes a used secret later when the first local delete fails", async () => {
+    const stored = "pq_prekey_secret_u1_611";
+
+    h.storage.set(stored, { key_id: 611, secret_key_b64: "AQID" });
+    h.refuse_deletes = true;
+    await consume_pq_prekey(611, "eph-a");
+    expect(h.storage.has(stored)).toBe(true);
+
+    h.refuse_deletes = false;
+    await retry_pq_prekey_deletes();
+    expect(h.storage.has(stored)).toBe(false);
+  });
+
   it("refuses a second opening message on a used key and deletes the secret again", async () => {
     await consume_pq_prekey(202, "eph-a");
     h.delete_mock.mockClear();
@@ -199,6 +229,22 @@ describe("one-time pq prekey consumption", () => {
 
     expect(await pq_prekey_consumer(405)).toBe("eph-a");
     expect(await pq_prekey_consumer(406)).toBe("eph-c");
+  });
+
+  it("keeps a use another tab saves while this one is being recorded", async () => {
+    h.before_update = () => {
+      h.before_update = null;
+      h.storage.set("pq_prekey_consumed_u1", [["407", "eph-other"]]);
+    };
+
+    await consume_pq_prekey(408, "eph-a");
+
+    expect(h.storage.get("pq_prekey_consumed_u1")).toEqual(
+      expect.arrayContaining([
+        ["407", "eph-other"],
+        ["408", "eph-a"],
+      ]),
+    );
   });
 
   it("fails the use when it cannot save it and still deletes the secret", async () => {

@@ -23,6 +23,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { marketing_url } from "@/lib/site_hosts";
+
 const root = process.cwd();
 const read = (...parts: string[]) => readFileSync(join(root, ...parts), "utf8");
 const shell_html = read("index.html");
@@ -124,9 +126,13 @@ describe("boot screen legal links match the app footer", () => {
     expect(footer.indexOf('inbox_footer_terms")')).toBeLessThan(
       footer.indexOf('inbox_footer_privacy")'),
     );
-    expect(footer).toContain('const TERMS_URL = "https://astermail.org/terms"');
-    expect(footer).toContain(
-      'const PRIVACY_URL = "https://astermail.org/privacy"',
+    expect(footer).toContain('const TERMS_URL = marketing_url("/terms")');
+    expect(footer).toContain('const PRIVACY_URL = marketing_url("/privacy")');
+    expect(marketing_url("/terms", "app.astermail.org")).toBe(
+      "https://astermail.org/terms",
+    );
+    expect(marketing_url("/privacy", "app.astermail.org")).toBe(
+      "https://astermail.org/privacy",
     );
     expect(footer).toContain(
       "flex items-center justify-center gap-2 text-txt-muted",

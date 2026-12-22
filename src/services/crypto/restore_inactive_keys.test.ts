@@ -611,6 +611,46 @@ describe("restore_inactive_key_sets", () => {
     expect(saved_keys.length).toBe(64);
   });
 
+  it("adds nothing and keeps the archives on a second run past the cap", async () => {
+    const held = Array.from({ length: 64 }, (_, index) => ({
+      k: btoa(`held-key-${index}`),
+      added_at: "2026-01-01T00:00:00.000Z",
+    }));
+
+    get_vault_from_memory.mockReturnValue({
+      ...current_vault(),
+      legacy_keks: held,
+    });
+    decrypt_vault.mockResolvedValue({
+      ...key_set("archived-public"),
+      vault_format: 2,
+      data_kek: ARCHIVED_DATA_KEK,
+    });
+
+    const first = await restore_inactive_key_sets("old-password");
+    const first_saved = encrypt_vault.mock.calls[0][0] as {
+      legacy_keks: Array<{ k: string }>;
+    };
+
+    get_vault_from_memory.mockReturnValue(first_saved);
+
+    const second = await restore_inactive_key_sets("old-password");
+    const second_saved = encrypt_vault.mock.calls[1][0] as {
+      legacy_keks: Array<{ k: string }>;
+    };
+
+    expect(first).toEqual({
+      restored: 1,
+      incomplete: 1,
+      wrong_password: false,
+    });
+    expect(second).toEqual(first);
+    expect(first_saved.legacy_keks).toEqual(held);
+    expect(second_saved.legacy_keks).toEqual(first_saved.legacy_keks);
+    expect(encrypt_vault).toHaveBeenCalledTimes(2);
+    expect(consume_inactive_key_set).not.toHaveBeenCalled();
+  });
+
   it("appends harvested keys after the keys the vault already held", async () => {
     decrypt_vault.mockResolvedValue({
       ...key_set("archived-public"),

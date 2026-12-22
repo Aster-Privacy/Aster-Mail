@@ -19,9 +19,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { open_external } from "@/utils/open_link";
-import { CALENDAR_WEB_ORIGIN } from "@/lib/session_handoff/session_handoff_protocol";
+import { calendar_web_origin } from "@/lib/site_hosts";
 import { sibling_app_launch_url } from "@/contexts/auth/sibling_session_handoff";
 
 export function open_calendar_externally(): void {
-  open_external(sibling_app_launch_url(CALENDAR_WEB_ORIGIN));
+  open_external(sibling_app_launch_url(calendar_web_origin()));
 }

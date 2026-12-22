@@ -1091,6 +1091,8 @@ export const nl = {
       "Geplande e-mails kunnen nog geen bijlagen bevatten. Verstuur nu of verwijder de bestanden om te plannen.",
     scheduled_connected_account:
       "Gepland verzenden is niet beschikbaar voor gekoppelde accounts. Verstuur dit bericht nu of kies een Aster-adres.",
+    connected_account_no_protection:
+      "Gekoppelde accounts kunnen geen versleutelde, met een wachtwoord beveiligde of verlopende e-mails verzenden. Als je dit bericht wilt verzenden, kies je een Aster-adres of schakel je deze opties uit.",
     scheduled_no_expiry:
       "Geplande e-mails kunnen nog geen vervaldatum hebben. Verstuur nu of verwijder de vervaldatum om te plannen.",
     scheduled_too_far_ahead:
@@ -1567,6 +1569,8 @@ export const nl = {
     files_end_to_end_encrypted: "Deze bestanden zijn end-to-end versleuteld.",
     files_protected_in_transit:
       "Deze bestanden waren beveiligd en versleuteld tijdens het transport.",
+    file_unverified_desc:
+      "Aster kan niet bevestigen dat dit bestand ongewijzigd is sinds je het hebt geïmporteerd.",
     files_outside_encrypted_label: "Niet in het versleutelde bericht",
     files_outside_encrypted:
       "Deze bestanden maken geen deel uit van het versleutelde bericht. Open ze alleen als je de afzender vertrouwt.",
