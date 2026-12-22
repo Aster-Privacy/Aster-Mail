@@ -195,6 +195,8 @@ export function use_preferences_core() {
   const save_retry_attempts = useRef(0);
   const latest_prefs_ref = useRef<UserPreferences | null>(null);
   const is_saving_ref = useRef(false);
+  const save_epoch_ref = useRef(0);
+  const quiet_hours_unsynced_ref = useRef(false);
   const beacon_payload_ref = useRef<{
     account_id?: string;
     expected_version?: number;
@@ -220,6 +222,31 @@ export function use_preferences_core() {
     });
   }, []);
 
+  const clear_save_timers = useCallback(() => {
+    for (const timer of [debounce_timer, save_retry_timer]) {
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = null;
+    }
+  }, []);
+
+  const clear_saved_indicator = useCallback(() => {
+    if (saved_indicator_timer.current) {
+      clearTimeout(saved_indicator_timer.current);
+    }
+    saved_indicator_timer.current = null;
+  }, []);
+
+  const discard_pending_save = useCallback(() => {
+    save_epoch_ref.current += 1;
+    clear_save_timers();
+    clear_saved_indicator();
+    save_retry_attempts.current = 0;
+    latest_prefs_ref.current = null;
+    beacon_payload_ref.current = null;
+    quiet_hours_unsynced_ref.current = false;
+    set_save_status("idle");
+  }, [clear_save_timers, clear_saved_indicator]);
+
   const do_save = useCallback(
     async (prefs: UserPreferences): Promise<UserPreferences | null> => {
       if (!has_loaded_ref.current) {
@@ -232,6 +259,7 @@ export function use_preferences_core() {
         return null;
       }
 
+      const epoch = save_epoch_ref.current;
       let to_save = prefs;
       const base = fallback_base_ref.current
         ? without_learned_base(fallback_base_ref.current)
@@ -245,6 +273,8 @@ export function use_preferences_core() {
         } catch {
           fresh = null;
         }
+
+        if (epoch !== save_epoch_ref.current) return null;
 
         if (fresh?.loaded_from_server && fresh.data) {
           if (!fresh.server_blob_unusable) {
@@ -260,7 +290,7 @@ export function use_preferences_core() {
       try {
         const result = await save_preferences(to_save, v);
 
-        if (!result.data.success) {
+        if (!result.data.success || epoch !== save_epoch_ref.current) {
           return null;
         }
 
@@ -287,12 +317,32 @@ export function use_preferences_core() {
     [push_muted_folders],
   );
 
+  const schedule_save_retry = useCallback(() => {
+    if (save_retry_timer.current) {
+      clearTimeout(save_retry_timer.current);
+      save_retry_timer.current = null;
+    }
+
+    const delay = compute_save_retry_delay(save_retry_attempts.current);
+
+    if (delay === null) return;
+
+    save_retry_attempts.current += 1;
+
+    save_retry_timer.current = window.setTimeout(() => {
+      save_retry_timer.current = null;
+      void flush_save_ref.current();
+    }, delay);
+  }, []);
+
   const flush_save = useCallback(async () => {
     if (is_saving_ref.current) return;
 
     const prefs = latest_prefs_ref.current;
 
     if (!prefs) return;
+
+    const epoch = save_epoch_ref.current;
 
     is_saving_ref.current = true;
     latest_prefs_ref.current = null;
@@ -304,6 +354,14 @@ export function use_preferences_core() {
     }
 
     const saved = await do_save(prefs);
+
+    if (epoch !== save_epoch_ref.current) {
+      is_saving_ref.current = false;
+
+      if (latest_prefs_ref.current) void flush_save_ref.current();
+
+      return;
+    }
 
     if (saved) {
       cache_preferences_locally(saved);
@@ -319,10 +377,10 @@ export function use_preferences_core() {
 
       beacon_payload_ref.current = null;
       save_retry_attempts.current = 0;
-      set_save_status("saved");
+      set_save_status(quiet_hours_unsynced_ref.current ? "error" : "saved");
 
       saved_indicator_timer.current = window.setTimeout(() => {
-        set_save_status("idle");
+        set_save_status(quiet_hours_unsynced_ref.current ? "error" : "idle");
         saved_indicator_timer.current = null;
       }, 2000);
 
@@ -346,29 +404,7 @@ export function use_preferences_core() {
       }
 
       is_saving_ref.current = false;
-
-      if (save_retry_timer.current) {
-        clearTimeout(save_retry_timer.current);
-        save_retry_timer.current = null;
-      }
-
-      if (!current_vault_for_save()) return;
-
-      const delay = compute_save_retry_delay(save_retry_attempts.current);
-
-      if (delay === null) return;
-
-      save_retry_attempts.current += 1;
-
-      save_retry_timer.current = window.setTimeout(() => {
-        save_retry_timer.current = null;
-
-        if (is_saving_ref.current) return;
-
-        if (latest_prefs_ref.current) {
-          flush_save_ref.current();
-        }
-      }, delay);
+      schedule_save_retry();
 
       return;
     }
@@ -378,11 +414,74 @@ export function use_preferences_core() {
     if (latest_prefs_ref.current) {
       flush_save_ref.current();
     }
-  }, [do_save]);
+  }, [do_save, schedule_save_retry]);
 
   const flush_save_ref = useRef(flush_save);
 
   flush_save_ref.current = flush_save;
+
+  const track_page_hide_save = useCallback(
+    async (prefs: UserPreferences, request: Promise<boolean>) => {
+      const epoch = save_epoch_ref.current;
+
+      clear_save_timers();
+      clear_saved_indicator();
+      set_save_status("saving");
+
+      const saved = await request;
+
+      if (epoch !== save_epoch_ref.current) return;
+      if (latest_prefs_ref.current || is_saving_ref.current) return;
+
+      if (!saved) {
+        latest_prefs_ref.current = prefs;
+        set_save_status("error");
+        schedule_save_retry();
+
+        return;
+      }
+
+      pending_keys_ref.current.clear();
+      save_retry_attempts.current = 0;
+      set_save_status(quiet_hours_unsynced_ref.current ? "error" : "idle");
+    },
+    [clear_save_timers, clear_saved_indicator, schedule_save_retry],
+  );
+
+  const push_quiet_hours = useCallback(async (prefs: UserPreferences) => {
+    const epoch = save_epoch_ref.current;
+    const synced = await sync_quiet_hours_to_server(
+      prefs.quiet_hours_enabled,
+      prefs.quiet_hours_start,
+      prefs.quiet_hours_end,
+    );
+
+    if (epoch !== save_epoch_ref.current) return;
+
+    const was_unsynced = quiet_hours_unsynced_ref.current;
+
+    quiet_hours_unsynced_ref.current = !synced;
+
+    if (!synced) {
+      set_save_status("error");
+    } else if (
+      was_unsynced &&
+      !latest_prefs_ref.current &&
+      !is_saving_ref.current
+    ) {
+      set_save_status("idle");
+    }
+  }, []);
+
+  const retry_save = useCallback(async () => {
+    clear_save_timers();
+    save_retry_attempts.current = 0;
+    await flush_save_ref.current();
+
+    if (quiet_hours_unsynced_ref.current) {
+      await push_quiet_hours(preferences_ref.current);
+    }
+  }, [clear_save_timers, push_quiet_hours]);
 
   const schedule_save = useCallback((prefs: UserPreferences) => {
     latest_prefs_ref.current = prefs;
@@ -505,13 +604,7 @@ export function use_preferences_core() {
         key === "quiet_hours_start" ||
         key === "quiet_hours_end"
       ) {
-        void sync_quiet_hours_to_server(
-          updated.quiet_hours_enabled,
-          updated.quiet_hours_start,
-          updated.quiet_hours_end,
-        ).then((synced) => {
-          if (!synced) set_save_status("error");
-        });
+        void push_quiet_hours(updated);
       }
 
       preferences_ref.current = updated;
@@ -523,7 +616,7 @@ export function use_preferences_core() {
         trigger_save(updated);
       }
     },
-    [trigger_save, save_immediately],
+    [trigger_save, save_immediately, push_quiet_hours],
   );
 
   const update_preferences = useCallback(
@@ -741,6 +834,9 @@ export function use_preferences_core() {
     push_muted_folders,
     synced_muted_folders_ref,
     flush_save,
+    retry_save,
+    discard_pending_save,
+    track_page_hide_save,
     schedule_save,
     update_preference,
     update_preferences,
