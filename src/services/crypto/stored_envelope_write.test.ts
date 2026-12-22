@@ -97,20 +97,24 @@ describe("encrypt_envelope_for_storage", () => {
     ).toBeNull();
   });
 
-  it("uses the storage key even without admission", async () => {
+  it("keeps the older format until the account is admitted", async () => {
     const sealed = await encrypt_envelope_for_storage(
       payload,
       vault_with({ data_kek }),
     );
 
-    expect(sealed.nonce).toBe(ENVELOPE_V2_NONCE);
+    expect(from_base64(sealed.nonce).length).toBe(12);
+    expect(await read_identity_format(sealed)).toEqual(payload);
   });
 
   it.each(["", "   ", "undefined", "null", "[object Object]"])(
     "rejects the placeholder identity %s in both directions",
     async (identity) => {
       await expect(
-        encrypt_envelope_for_storage(payload, vault_with({ identity_key: identity })),
+        encrypt_envelope_for_storage(
+          payload,
+          vault_with({ identity_key: identity }),
+        ),
       ).rejects.toThrow("identity key is not available");
       const finalize = vi.fn();
 
