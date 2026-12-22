@@ -28,6 +28,7 @@ import {
   generate_message_id,
   bytes_to_binary_string,
   trim_ascii_whitespace,
+  has_calendar_part,
   may_carry_attachments,
 } from "./mime_utils";
 
@@ -204,7 +205,9 @@ export async function* iterate_mbox_segments(
 }
 
 export function parse_mbox_header_summary(raw_email: string): ParsedEmail {
-  const headers = parse_headers(split_header_body(raw_email).headers);
+  const { headers: header_block, body } = split_header_body(raw_email);
+  const headers = parse_headers(header_block);
+  const content_type = headers["content-type"];
   const raw_headers: Record<string, string> = {};
 
   for (const key of SUMMARY_HEADER_KEYS) {
@@ -225,7 +228,10 @@ export function parse_mbox_header_summary(raw_email: string): ParsedEmail {
     html_body: null,
     text_body: null,
     attachments: [],
-    attachment_hint: may_carry_attachments(headers["content-type"]),
+    attachment_hint:
+      may_carry_attachments(content_type) ||
+      (/^\s*multipart\/alternative\b/i.test(content_type ?? "") &&
+        has_calendar_part(body)),
     raw_headers,
   };
 }
