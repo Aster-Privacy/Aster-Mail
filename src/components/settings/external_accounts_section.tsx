@@ -22,7 +22,8 @@ import type { DecryptedExternalAccount } from "@/services/api/external_accounts"
 
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { PlusIcon, ServerStackIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { ServerStackIcon } from "@heroicons/react/24/solid";
 import { Button, Checkbox, IslandSection, IslandSections } from "@aster/ui";
 
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";

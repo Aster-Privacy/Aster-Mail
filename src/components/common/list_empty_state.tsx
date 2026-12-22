@@ -36,6 +36,7 @@ export interface ListEmptyAction {
 
 interface ListEmptyStateProps {
   icon: ListEmptyIcon;
+  icon_color?: string;
   title: ReactNode;
   description?: ReactNode;
   caption?: ReactNode;
@@ -73,6 +74,7 @@ export function ListEmptyActions({
 
 export function ListEmptyState({
   icon: Icon,
+  icon_color,
   title,
   description,
   caption,
@@ -94,6 +96,7 @@ export function ListEmptyState({
       <Icon
         aria-hidden="true"
         className="mb-4 h-10 w-10 shrink-0 text-txt-muted"
+        style={{ color: icon_color }}
         strokeWidth={1.25}
       />
       <p className="max-w-[380px] text-balance break-words text-[15px] font-semibold leading-6 text-txt-primary">

@@ -26,8 +26,8 @@ import {
   CreditCardIcon,
   Squares2X2Icon,
   XCircleIcon,
-} from "@heroicons/react/24/outline";
-import { Button, Island, IslandDivider, IslandRow } from "@aster/ui";
+} from "@heroicons/react/24/solid";
+import { Button, Island, IslandRow } from "@aster/ui";
 
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -225,146 +225,147 @@ export function BillingHeroCard({
     : null;
 
   return (
-    <Island padding="none">
-      <div className="mx-2 mt-2 flex h-[88px] items-center justify-between gap-4 rounded-[var(--aster-radius-field)] bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-5">
-        <img
-          alt={t("common.aster_mail")}
-          className="h-8 w-auto select-none"
-          decoding="sync"
-          draggable={false}
-          fetchPriority="high"
-          height={199}
-          loading="eager"
-          src="/text_logo.png"
-          width={800}
-        />
-        <span className="aster_badge aster_badge_blue">
-          {t("settings.current_plan")}
-        </span>
-      </div>
-      <div className="flex flex-col gap-5 px-5 pb-5 pt-4">
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-          <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-              <h4 className="text-[21px] font-bold leading-7 tracking-[-0.02em] text-txt-primary">
-                {subscription?.plan.name || t("settings.free")}
-              </h4>
-              <span
-                className="text-[14px] font-semibold"
-                style={{ color: status_color }}
-              >
-                {status_text}
-              </span>
-            </div>
-            {is_paid_plan && period_start && (
-              <p className="text-[13px] text-txt-muted">
-                {t("settings.billing_member_since", {
-                  date: format_date(period_start),
-                })}
-              </p>
-            )}
-            {is_lifetime && (
-              <p className="text-[13px] text-txt-muted">
-                {t("settings.billing_lifetime_note")}
-              </p>
-            )}
+    <div className="space-y-2">
+      <Island padding="none">
+        <div className="p-2 pb-0">
+          <div className="flex h-[88px] items-center justify-between gap-4 rounded-[var(--aster-radius-field)] bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-5">
+            <img
+              alt="Aster"
+              className="h-8 w-auto select-none"
+              decoding="sync"
+              draggable={false}
+              fetchPriority="high"
+              height={199}
+              loading="eager"
+              src="/text_logo_84.webp"
+              width={800}
+            />
+            <span className="aster_badge aster_badge_blue">
+              {t("settings.current_plan")}
+            </span>
           </div>
-          {is_paid_plan && !is_lifetime && (
-            <div className="flex flex-col items-end gap-0.5">
-              <p className="flex items-baseline gap-x-1">
-                <span className="text-[21px] font-semibold tabular-nums leading-7 text-txt-primary">
-                  {price_label}
-                </span>
-                <span className="text-[13px] text-txt-muted">
-                  {interval_suffix}
-                </span>
-              </p>
-              {subscription.active_discount_description && (
-                <p
-                  className="text-[12.5px] font-medium"
-                  style={{ color: "var(--accent-color)" }}
+        </div>
+        <div className="flex flex-col gap-5 px-5 pb-5 pt-4">
+          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+            <div className="flex min-w-0 flex-col gap-1">
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h4 className="text-[21px] font-bold leading-7 tracking-[-0.02em] text-txt-primary">
+                  {subscription?.plan.name || t("settings.free")}
+                </h4>
+                <span
+                  className="text-[14px] font-semibold"
+                  style={{ color: status_color }}
                 >
-                  {subscription.active_discount_description}
+                  {status_text}
+                </span>
+              </div>
+              {is_paid_plan && period_start && (
+                <p className="text-[13px] text-txt-muted">
+                  {t("settings.billing_member_since", {
+                    date: format_date(period_start),
+                  })}
                 </p>
               )}
+              {is_lifetime && (
+                <p className="text-[13px] text-txt-muted">
+                  {t("settings.billing_lifetime_note")}
+                </p>
+              )}
+            </div>
+            {is_paid_plan && !is_lifetime && (
+              <div className="flex flex-col items-end gap-0.5">
+                <p className="flex items-baseline gap-x-1">
+                  <span className="text-[21px] font-semibold tabular-nums leading-7 text-txt-primary">
+                    {price_label}
+                  </span>
+                  <span className="text-[13px] text-txt-muted">
+                    {interval_suffix}
+                  </span>
+                </p>
+                {subscription.active_discount_description && (
+                  <p
+                    className="text-[12.5px] font-medium"
+                    style={{ color: "var(--accent-color)" }}
+                  >
+                    {subscription.active_discount_description}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <BillingMeter
+              label={t("settings.storage")}
+              limit_bytes={storage_limit_bytes}
+              over_limit={is_over_limit}
+              percent={storage_percentage}
+              trailing={
+                <button
+                  className="text-[12.5px] font-medium hover:underline"
+                  style={{ color: "var(--accent-color)" }}
+                  type="button"
+                  onClick={on_add_storage}
+                >
+                  {t("settings.add_storage")}
+                </button>
+              }
+              used_bytes={storage_used_bytes}
+            />
+            <BillingUsageMeter
+              current={aliases.current}
+              label={t("settings.usage_aliases")}
+              limit={aliases.limit}
+              loaded={aliases.loaded}
+              on_upgrade={on_show_plans}
+            />
+            <BillingUsageMeter
+              current={domains.current}
+              label={t("settings.usage_domains")}
+              limit={domains.limit}
+              loaded={domains.loaded}
+              on_upgrade={on_show_plans}
+            />
+          </div>
+
+          {!is_lifetime && next_tier && next_tier_from_label && (
+            <div
+              className="billing_upgrade_banner flex flex-col gap-3 rounded-[var(--aster-radius-field)] p-4 sm:flex-row sm:items-center"
+              style={{
+                backgroundColor:
+                  "color-mix(in srgb, var(--accent-color) 9%, transparent)",
+              }}
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-[15px] font-semibold leading-5 text-txt-primary">
+                  {t("settings.billing_upsell_title", { name: next_tier.name })}
+                </p>
+                {next_tier_highlights.length > 0 && (
+                  <p className="mt-1 text-[13px] leading-5 text-txt-secondary">
+                    {next_tier_highlights.join(" · ")}
+                  </p>
+                )}
+                <p className="mt-1 text-[12.5px] leading-5 text-txt-muted">
+                  {t("settings.billing_upsell_price", {
+                    price: next_tier_from_label,
+                  })}
+                </p>
+              </div>
+              <Button
+                className="w-full flex-shrink-0 sm:w-auto sm:min-w-[160px]"
+                disabled={is_action_loading}
+                size="lg"
+                type="button"
+                variant="depth"
+                onClick={on_upgrade_next}
+              >
+                {t("settings.get_plan", { name: next_tier.name })}
+              </Button>
             </div>
           )}
         </div>
-
-        <div className="flex flex-col gap-4">
-          <BillingMeter
-            label={t("settings.storage")}
-            limit_bytes={storage_limit_bytes}
-            over_limit={is_over_limit}
-            percent={storage_percentage}
-            trailing={
-              <button
-                className="text-[12.5px] font-medium hover:underline"
-                style={{ color: "var(--accent-color)" }}
-                type="button"
-                onClick={on_add_storage}
-              >
-                {t("settings.add_storage")}
-              </button>
-            }
-            used_bytes={storage_used_bytes}
-          />
-          <BillingUsageMeter
-            current={aliases.current}
-            label={t("settings.usage_aliases")}
-            limit={aliases.limit}
-            loaded={aliases.loaded}
-            on_upgrade={on_show_plans}
-          />
-          <BillingUsageMeter
-            current={domains.current}
-            label={t("settings.usage_domains")}
-            limit={domains.limit}
-            loaded={domains.loaded}
-            on_upgrade={on_show_plans}
-          />
-        </div>
-
-        {!is_lifetime && next_tier && next_tier_from_label && (
-          <div
-            className="flex flex-col gap-3 rounded-[var(--aster-radius-field)] p-4 sm:flex-row sm:items-center"
-            style={{
-              backgroundColor:
-                "color-mix(in srgb, var(--accent-color) 9%, transparent)",
-            }}
-          >
-            <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-semibold leading-5 text-txt-primary">
-                {t("settings.billing_upsell_title", { name: next_tier.name })}
-              </p>
-              {next_tier_highlights.length > 0 && (
-                <p className="mt-1 text-[13px] leading-5 text-txt-secondary">
-                  {next_tier_highlights.join(" · ")}
-                </p>
-              )}
-              <p className="mt-1 text-[12.5px] leading-5 text-txt-muted">
-                {t("settings.billing_upsell_price", {
-                  price: next_tier_from_label,
-                })}
-              </p>
-            </div>
-            <Button
-              className="w-full flex-shrink-0 sm:w-auto sm:min-w-[160px]"
-              disabled={is_action_loading}
-              size="lg"
-              type="button"
-              variant="primary"
-              onClick={on_upgrade_next}
-            >
-              {t("settings.get_plan", { name: next_tier.name })}
-            </Button>
-          </div>
-        )}
-      </div>
-
-      <IslandDivider />
-
-      <div>
+      </Island>
+      <Island className="billing_settings_rows" padding="none">
         {is_paid_plan && !is_lifetime && (
           <IslandRow
             aria-expanded={plans_open}
@@ -455,7 +456,7 @@ export function BillingHeroCard({
             on_press={on_cancel_plan}
           />
         )}
-      </div>
-    </Island>
+      </Island>
+    </div>
   );
 }

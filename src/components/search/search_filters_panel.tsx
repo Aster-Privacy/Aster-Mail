@@ -234,7 +234,7 @@ export function SearchHistorySection({
   return (
     <div className="p-2">
       <div className="flex items-center justify-between px-3.5 py-1.5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-txt-muted">
+        <span className="text-[12px] font-semibold text-txt-muted">
           {t("mail.recent_searches")}
         </span>
         <button
@@ -310,7 +310,7 @@ export function SavedSearchesSection({
   return (
     <div className="search_divider_t p-2">
       <div className="px-3.5 py-1.5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-txt-muted">
+        <span className="text-[12px] font-semibold text-txt-muted">
           {t("mail.saved_searches")}
         </span>
       </div>

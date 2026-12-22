@@ -56,9 +56,10 @@ it("keeps one notice during overlaps and releases it on unmount", () => {
   try {
     act(() => view.render(tree(false)));
     expect(statuses()).toEqual([]);
-    act(() => vi.advanceTimersByTime(400));
+    act(() => vi.advanceTimersByTime(800));
     expect(statuses()).toEqual(["common.loading"]);
     act(() => view.render(tree(true)));
+    act(() => vi.advanceTimersByTime(250));
     expect(statuses()).toEqual(["List"]);
     act(() => view.render(tree(false)));
     expect(statuses()).toEqual(["common.loading"]);

@@ -23,8 +23,8 @@ import {
   CheckCircleIcon,
   DocumentArrowUpIcon,
   InformationCircleIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button, Island, IslandRow, Radio, UpgradeBtn } from "@aster/ui";
 
@@ -87,10 +87,7 @@ import {
   import_email_bytes,
   import_request_fit,
 } from "@/services/import/attachments";
-import {
-  MAX_SINGLE_EMAIL_SIZE,
-  size_limit_mb,
-} from "@/services/import/types";
+import { MAX_SINGLE_EMAIL_SIZE, size_limit_mb } from "@/services/import/types";
 import {
   count_attachment_messages,
   count_store_outcome,

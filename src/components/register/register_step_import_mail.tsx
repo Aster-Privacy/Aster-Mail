@@ -21,10 +21,7 @@
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import {
-  DocumentArrowUpIcon,
-  LockClosedIcon,
-} from "@heroicons/react/24/outline";
+import { DocumentArrowUpIcon, LockClosedIcon } from "@heroicons/react/24/solid";
 import { useState } from "react";
 
 import {

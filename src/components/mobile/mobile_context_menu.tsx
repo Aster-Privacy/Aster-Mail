@@ -23,15 +23,15 @@ import type { MobileActionSheetItem } from "@aster/ui";
 
 import { memo, useCallback, useMemo } from "react";
 import { MobileContextMenuView } from "@aster/ui";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
-  StarIcon,
+  StarIcon as StarSolidIcon,
   ArchiveBoxIcon,
   FolderIcon,
   TagIcon,
   ClockIcon,
   TrashIcon,
-} from "@heroicons/react/24/outline";
-import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
+} from "@heroicons/react/24/solid";
 
 import { read_toggle_icon } from "@/components/email/read_state_icons";
 import { use_platform } from "@/hooks/use_platform";

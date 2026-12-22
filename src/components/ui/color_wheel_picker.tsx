@@ -358,7 +358,8 @@ export function CustomColorSwatch({
   const opened_with_ref = useRef<string | null>(null);
   const latest_ref = useRef<string | null>(null);
   const normalized = normalize_hex(value);
-  const is_custom = normalized !== null && !is_preset_color(normalized, presets);
+  const is_custom =
+    normalized !== null && !is_preset_color(normalized, presets);
 
   const handle_open_change = (next: boolean) => {
     if (next) {
@@ -382,7 +383,10 @@ export function CustomColorSwatch({
 
   const style: CSSProperties =
     is_custom && normalized
-      ? { backgroundColor: normalized }
+      ? ({
+          backgroundColor: normalized,
+          "--swatch-color": normalized,
+        } as CSSProperties)
       : { backgroundImage: COLOR_WHEEL_RAINBOW };
 
   return (
@@ -480,7 +484,12 @@ export function ColorSwatchRow({
             aria-pressed={is_selected}
             className={SWATCH_CLASS_NAME}
             data-selected={is_selected ? "true" : undefined}
-            style={{ backgroundColor: preset.hex }}
+            style={
+              {
+                backgroundColor: preset.hex,
+                "--swatch-color": preset.hex,
+              } as CSSProperties
+            }
             title={t(tag_color_label_key(preset.variant))}
             type="button"
             onClick={() => select_preset(preset.hex)}

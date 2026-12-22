@@ -25,18 +25,16 @@ import type { MobileActionSheetItem } from "@aster/ui";
 import { memo, useRef, useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import {
-  PaperClipIcon,
-  StarIcon as StarOutlineIcon,
-  CheckIcon,
-  InboxIcon,
-  ClipboardDocumentIcon,
-  DocumentDuplicateIcon,
-} from "@heroicons/react/24/outline";
+import { StarIcon as StarOutlineIcon } from "@/components/icons/theme_icons";
 import {
   FaceSmileIcon,
   StarIcon as StarSolidIcon,
+  PaperClipIcon,
+  InboxIcon,
+  ClipboardDocumentIcon,
+  DocumentDuplicateIcon,
 } from "@heroicons/react/24/solid";
+import { CheckIcon } from "@heroicons/react/20/solid";
 
 import { SendingLimitedMark } from "@/components/common/sending_limited_tip";
 import { MarkUnreadIcon } from "@/components/email/read_state_icons";

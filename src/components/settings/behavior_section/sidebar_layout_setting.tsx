@@ -18,10 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { useRef, useState } from "react";
 import type { SidebarSectionId } from "@/lib/sidebar_layout";
 
 import { Button, SettingControlRow, SettingToggleRow } from "@aster/ui";
-import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/16/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
@@ -36,9 +37,29 @@ const MOVE_BUTTON_CLASS =
 export function SidebarLayoutSetting() {
   const { t } = use_i18n();
   const layout = use_sidebar_layout_controls();
+  const dragged = useRef<SidebarSectionId | null>(null);
+  const [drop_target, set_drop_target] = useState<SidebarSectionId | null>(
+    null,
+  );
 
   const render_move_buttons = (id: SidebarSectionId, name: string) => (
     <span className="flex items-center gap-0.5">
+      <span
+        aria-hidden="true"
+        draggable
+        className="cursor-grab select-none px-2 text-txt-muted active:cursor-grabbing"
+        onDragStart={(event) => {
+          dragged.current = id;
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", id);
+        }}
+        onDragEnd={() => {
+          dragged.current = null;
+          set_drop_target(null);
+        }}
+      >
+        &#8942;&#8942;
+      </span>
       <button
         aria-label={t("settings.sidebar_move_section_up", { name })}
         className={MOVE_BUTTON_CLASS}
@@ -83,27 +104,54 @@ export function SidebarLayoutSetting() {
         {layout.sections.map((id) => {
           const name = t(SIDEBAR_SECTION_LABEL_KEYS[id]);
 
-          if (id === "mail") {
-            return (
-              <SettingControlRow
-                key={id}
-                control={render_move_buttons(id, name)}
-                control_width="auto"
-                description={t("settings.sidebar_mail_section_description")}
-                label={name}
-                layout="inline"
-              />
-            );
-          }
-
           return (
-            <SettingToggleRow
+            <div
               key={id}
-              checked={!layout.is_hidden(id)}
-              label={name}
-              trailing={render_move_buttons(id, name)}
-              on_change={(checked) => layout.set_hidden(id, !checked)}
-            />
+              className="sidebar_layout_drag_row"
+              data-drop-target={
+                drop_target === id && dragged.current !== id
+                  ? "true"
+                  : undefined
+              }
+              onDragOver={(event) => {
+                if (!dragged.current) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+                set_drop_target(id);
+              }}
+              onDragLeave={(event) => {
+                if (
+                  !event.currentTarget.contains(
+                    event.relatedTarget as Node | null,
+                  )
+                )
+                  set_drop_target(null);
+              }}
+              onDrop={(event) => {
+                if (!dragged.current) return;
+                event.preventDefault();
+                layout.move_to(dragged.current, id);
+                dragged.current = null;
+                set_drop_target(null);
+              }}
+            >
+              {id === "mail" ? (
+                <SettingControlRow
+                  control={render_move_buttons(id, name)}
+                  control_width="auto"
+                  description={t("settings.sidebar_mail_section_description")}
+                  label={name}
+                  layout="inline"
+                />
+              ) : (
+                <SettingToggleRow
+                  checked={!layout.is_hidden(id)}
+                  label={name}
+                  trailing={render_move_buttons(id, name)}
+                  on_change={(checked) => layout.set_hidden(id, !checked)}
+                />
+              )}
+            </div>
           );
         })}
       </>

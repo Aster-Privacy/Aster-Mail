@@ -24,7 +24,7 @@ import { useCallback, useState } from "react";
 import {
   ArrowRightIcon,
   ArrowTopRightOnSquareIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button, Island } from "@aster/ui";
 
 import { Modal, ModalBody } from "@/components/ui/modal";

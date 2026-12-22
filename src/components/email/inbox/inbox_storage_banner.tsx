@@ -22,8 +22,8 @@ import type { StorageAddonItem } from "@/services/api/billing";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useEffect, useMemo, useState } from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
 import { ExclamationCircleIcon } from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { IslandIconButton, IslandSection, PillButton } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";

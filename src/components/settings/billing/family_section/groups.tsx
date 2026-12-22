@@ -28,10 +28,9 @@ import {
   UsersIcon,
   TrashIcon,
   CheckCircleIcon,
-  ChevronRightIcon,
-  PlusIcon,
   ExclamationTriangleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { ChevronRightIcon, PlusIcon } from "@heroicons/react/16/solid";
 import {
   Island,
   IslandDivider,

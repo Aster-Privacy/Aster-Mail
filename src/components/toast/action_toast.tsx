@@ -34,8 +34,8 @@ import {
   InformationCircleIcon,
   ArrowPathIcon,
   ArrowDownTrayIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
@@ -86,6 +86,7 @@ export interface ActionToastState {
   hide_dismiss?: boolean;
   actions?: ActionToastButton[];
   resume_key?: string;
+  merged_count?: number;
   result_tone?: UndoResultTone;
   is_undoing?: boolean;
 }
@@ -386,7 +387,78 @@ export type ActionToastConfig = Omit<ActionToastState, "id"> & {
   duration_ms?: number;
 };
 
-export function show_action_toast(toast: ActionToastConfig) {
+const MERGEABLE_ACTIONS: ReadonlySet<ActionToastState["action_type"]> = new Set(
+  [
+    "archive",
+    "trash",
+    "spam",
+    "not_spam",
+    "restore",
+    "star",
+    "unstar",
+    "read",
+    "unread",
+    "pin",
+  ],
+);
+
+function can_merge_toast(
+  previous: ActionToastState | null,
+  next: ActionToastConfig,
+): previous is ActionToastState & {
+  on_undo: NonNullable<ActionToastState["on_undo"]>;
+} {
+  return (
+    previous !== null &&
+    MERGEABLE_ACTIONS.has(next.action_type) &&
+    previous.action_type === next.action_type &&
+    !!previous.on_undo &&
+    !!next.on_undo &&
+    !previous.is_undoing &&
+    !previous.progress &&
+    !next.progress &&
+    !previous.resume_key &&
+    !next.resume_key &&
+    !previous.actions &&
+    !next.actions &&
+    !previous.action_label &&
+    !next.action_label
+  );
+}
+
+function merge_toasts(
+  previous: ActionToastState & {
+    on_undo: NonNullable<ActionToastState["on_undo"]>;
+  },
+  next: ActionToastConfig,
+): ActionToastConfig {
+  const previous_undo = previous.on_undo;
+  const next_undo = next.on_undo!;
+
+  return {
+    ...next,
+    email_ids: [...new Set([...previous.email_ids, ...next.email_ids])],
+    merged_count: (previous.merged_count ?? 1) + 1,
+    on_undo: async () => {
+      const outcomes = await Promise.allSettled([previous_undo(), next_undo()]);
+      const failed = outcomes.find((o) => o.status === "rejected");
+
+      if (failed && failed.status === "rejected") throw failed.reason;
+
+      const values = outcomes.flatMap((o) =>
+        o.status === "fulfilled" && o.value ? [o.value] : [],
+      );
+
+      return values[values.length - 1];
+    },
+  };
+}
+
+export function show_action_toast(requested: ActionToastConfig) {
+  const toast = can_merge_toast(current_toast, requested)
+    ? merge_toasts(current_toast, requested)
+    : requested;
+
   if (toast_timeout) {
     clearTimeout(toast_timeout);
     toast_timeout = null;
@@ -585,7 +657,9 @@ export function ActionToast({ position }: ActionToastProps) {
     }
   }, [toast]);
 
-  const toast_icon = toast ? render_toast_icon(resolve_toast_icon(toast)) : null;
+  const toast_icon = toast
+    ? render_toast_icon(resolve_toast_icon(toast))
+    : null;
 
   const progress_percentage =
     toast?.progress && toast.progress.total > 0
@@ -689,7 +763,10 @@ export function ActionToast({ position }: ActionToastProps) {
                   type="button"
                   onClick={handle_undo}
                 >
-                  {toast.action_label || t("common.undo")}
+                  {toast.action_label ||
+                    (toast.merged_count && toast.merged_count > 1
+                      ? t("common.undo_all", { count: toast.merged_count })
+                      : t("common.undo"))}
                   {is_undoing && <ButtonSpinner size="xs" />}
                 </button>
               )}

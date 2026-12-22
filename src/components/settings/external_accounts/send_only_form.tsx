@@ -23,7 +23,7 @@ import type { TranslationFn } from "@/components/settings/external_accounts/form
 import type { TranslationKey } from "@/lib/i18n";
 
 import { useEffect, useRef, useState } from "react";
-import { PaperAirplaneIcon, UserCircleIcon } from "@heroicons/react/24/outline";
+import { PaperAirplaneIcon, UserCircleIcon } from "@heroicons/react/24/solid";
 import {
   Button,
   IslandDivider,

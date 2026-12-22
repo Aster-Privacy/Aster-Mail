@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useId } from "react";
-import { GlobeAltIcon } from "@heroicons/react/24/outline";
+import { GlobeAltIcon } from "@heroicons/react/24/solid";
 
 function ChromeGlyph({ className }: { className?: string }) {
   const uid = useId().replace(/:/g, "");
@@ -114,7 +114,12 @@ function FirefoxGlyph({ className }: { className?: string }) {
           <stop offset=".13" stopColor="#fff44f" />
           <stop offset=".53" stopColor="#ff980e" />
         </radialGradient>
-        <radialGradient cx="22.76%" cy="110.11%" id={`${uid}_firefox_e`} r="100%">
+        <radialGradient
+          cx="22.76%"
+          cy="110.11%"
+          id={`${uid}_firefox_e`}
+          r="100%"
+        >
           <stop offset=".35" stopColor="#3a8ee6" />
           <stop offset=".67" stopColor="#9059ff" />
           <stop offset="1" stopColor="#c139e6" />
@@ -160,13 +165,23 @@ function FirefoxGlyph({ className }: { className?: string }) {
           <stop offset=".57" stopColor="#ff3647" />
           <stop offset=".74" stopColor="#e31587" />
         </radialGradient>
-        <radialGradient cx="18.9%" cy="-42.5%" id={`${uid}_firefox_j`} r="238.4%">
+        <radialGradient
+          cx="18.9%"
+          cy="-42.5%"
+          id={`${uid}_firefox_j`}
+          r="238.4%"
+        >
           <stop offset=".14" stopColor="#fff44f" />
           <stop offset=".48" stopColor="#ff980e" />
           <stop offset=".66" stopColor="#ff3647" />
           <stop offset=".9" stopColor="#e31587" />
         </radialGradient>
-        <radialGradient cx="159.3%" cy="-44.72%" id={`${uid}_firefox_k`} r="313.1%">
+        <radialGradient
+          cx="159.3%"
+          cy="-44.72%"
+          id={`${uid}_firefox_k`}
+          r="313.1%"
+        >
           <stop offset=".09" stopColor="#fff44f" />
           <stop offset=".63" stopColor="#ff980e" />
         </radialGradient>
@@ -182,7 +197,13 @@ function FirefoxGlyph({ className }: { className?: string }) {
           <stop offset=".53" stopColor="#ff3647" />
           <stop offset=".7" stopColor="#e31587" />
         </linearGradient>
-        <linearGradient id={`${uid}_firefox_l`} x1="80%" x2="18%" y1="14%" y2="84%">
+        <linearGradient
+          id={`${uid}_firefox_l`}
+          x1="80%"
+          x2="18%"
+          y1="14%"
+          y2="84%"
+        >
           <stop offset=".17" stopColor="#fff44f" stopOpacity=".8" />
           <stop offset=".6" stopColor="#fff44f" stopOpacity="0" />
         </linearGradient>

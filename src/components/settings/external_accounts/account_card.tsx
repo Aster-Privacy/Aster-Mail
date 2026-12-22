@@ -26,7 +26,7 @@ import {
   TrashIcon,
   PencilIcon,
   ArrowPathIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 import { Switch } from "@aster/ui";
 import { Tooltip } from "@aster/ui";

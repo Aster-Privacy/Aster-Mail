@@ -32,7 +32,7 @@ import type { DraftContent } from "@/services/api/multi_drafts";
 import type { DecryptedEmail } from "@/components/email/hooks/use_popup_viewer";
 
 import { useState, useCallback, useMemo } from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";

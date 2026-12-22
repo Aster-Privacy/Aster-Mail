@@ -23,15 +23,14 @@ import type { MailItem } from "@/services/api/mail";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { CheckIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import {
-  MagnifyingGlassIcon,
-  XMarkIcon,
+  FolderIcon,
   ArchiveBoxIcon,
   TrashIcon,
   FolderArrowDownIcon,
-  FolderIcon,
-  CheckIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Checkbox } from "@aster/ui";
 
 import { Button } from "@/components/ui/button";
@@ -64,11 +63,11 @@ import {
   emit_mail_soft_refresh,
 } from "@/hooks/mail_events";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
-import { Input } from "@/components/ui/input";
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 import { map_in_chunks } from "@/lib/scheduling";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
+import { SearchField } from "@/components/ui/search_field";
 
 interface DecryptedEnvelope {
   from: { name: string; email: string };
@@ -616,21 +615,13 @@ export function SenderActionModal({
                 </button>
               </div>
 
-              <div className="p-4">
-                <div className="relative mb-3">
-                  <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-txt-muted" />
-                  <Input
-                    className="w-full"
-                    placeholder={t("common.search_senders")}
-                    style={{
-                      paddingInlineStart: "40px",
-                      paddingInlineEnd: "16px",
-                    }}
-                    type="text"
-                    value={search_query}
-                    onChange={(e) => set_search_query(e.target.value)}
-                  />
-                </div>
+              <div className="min-h-0 overflow-y-auto px-5 pb-3">
+                <SearchField
+                  placeholder={t("common.search_senders")}
+                  value={search_query}
+                  wrapper_class_name="mb-3"
+                  on_value_change={set_search_query}
+                />
 
                 <div className="overflow-hidden rounded-xl">
                   <div

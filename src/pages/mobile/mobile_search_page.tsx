@@ -27,8 +27,8 @@ import { motion } from "framer-motion";
 import {
   ExclamationTriangleIcon,
   MagnifyingGlassIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { use_search } from "@/hooks/use_search";
 import { use_email_actions } from "@/hooks/use_email_actions";

@@ -21,10 +21,8 @@
 import type { TlsMethod } from "@/components/settings/hooks/use_external_accounts";
 import type { TranslationFn } from "@/components/settings/external_accounts/form_types";
 
-import {
-  AdjustmentsHorizontalIcon,
-  ChevronDownIcon,
-} from "@heroicons/react/24/outline";
+import { AdjustmentsHorizontalIcon } from "@heroicons/react/24/solid";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 import { Island, IslandRow, SettingControlRow } from "@aster/ui";
 import { useState } from "react";
 

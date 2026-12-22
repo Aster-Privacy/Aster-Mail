@@ -23,7 +23,7 @@ import type { FilterOption } from "@/components/common/hooks/use_contacts_state"
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState } from "react";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "@heroicons/react/16/solid";
 
 import { ContactGroupModal } from "@/components/contacts/contact_group_modal";
 import { use_contact_groups } from "@/hooks/use_contact_groups";

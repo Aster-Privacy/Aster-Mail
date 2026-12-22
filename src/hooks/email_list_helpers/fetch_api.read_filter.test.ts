@@ -109,7 +109,6 @@ function fetch_page(options?: { is_read?: boolean }) {
     0,
     true,
     "newest_first",
-    undefined,
     options,
   );
 }

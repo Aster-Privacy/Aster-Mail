@@ -21,7 +21,7 @@
 import type { ExternalAccountFolder } from "@/services/api/external_accounts";
 import type { TranslationFn } from "@/components/settings/external_accounts/form_types";
 
-import { ArrowPathIcon, FolderIcon } from "@heroicons/react/24/outline";
+import { ArrowPathIcon, FolderIcon } from "@heroicons/react/24/solid";
 import { Button, Checkbox, IslandSection } from "@aster/ui";
 
 import { get_folder_depth } from "@/components/settings/hooks/use_external_accounts";

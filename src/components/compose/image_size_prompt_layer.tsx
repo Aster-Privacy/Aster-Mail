@@ -95,7 +95,7 @@ export function ImageSizePromptLayer() {
         <div className="flex flex-col gap-2 px-6 pb-6">
           <Button
             data-testid="image_size_reduce"
-            variant="primary"
+            variant="depth"
             onClick={() => finish("reduce")}
           >
             {t("mail.image_size_reduce")}

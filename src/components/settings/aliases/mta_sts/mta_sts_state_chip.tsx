@@ -28,7 +28,7 @@ import {
   ExclamationTriangleIcon,
   LockClosedIcon,
   PowerIcon,
-} from "@heroicons/react/16/solid";
+} from "@heroicons/react/24/solid";
 import { Badge } from "@aster/ui";
 
 import { MTA_STS_STATE_LABELS } from "./mta_sts_copy";

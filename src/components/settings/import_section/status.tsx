@@ -24,7 +24,7 @@ import {
   CheckCircleIcon,
   ExclamationCircleIcon,
   XCircleIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { Spinner } from "@/components/ui/spinner";
 import { type ImportDisplayStatus } from "@/services/import/job_state";
@@ -34,17 +34,17 @@ export function get_status_icon(status: ImportDisplayStatus) {
     case "completed":
       return (
         <CheckCircleIcon
-          className="w-4 h-4"
+          className="h-[22px] w-[22px]"
           style={{ color: "var(--color-success)" }}
         />
       );
     case "processing":
     case "pending":
-      return <Spinner className="text-brand" size="sm" />;
+      return <Spinner className="text-brand" size="md" />;
     case "interrupted":
       return (
         <ExclamationCircleIcon
-          className="w-4 h-4"
+          className="h-[22px] w-[22px]"
           style={{ color: "var(--color-warning)" }}
         />
       );
@@ -52,7 +52,7 @@ export function get_status_icon(status: ImportDisplayStatus) {
     case "cancelled":
       return (
         <XCircleIcon
-          className="w-4 h-4"
+          className="h-[22px] w-[22px]"
           style={{ color: "var(--color-danger)" }}
         />
       );

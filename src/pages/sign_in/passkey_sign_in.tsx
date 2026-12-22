@@ -21,7 +21,7 @@
 import type { TotpVerifyResponse } from "@/services/api/totp";
 
 import { useState, useCallback } from "react";
-import { FingerPrintIcon } from "@heroicons/react/24/outline";
+import { FingerPrintIcon } from "@heroicons/react/24/solid";
 import { motion } from "framer-motion";
 
 import { use_i18n } from "@/lib/i18n/context";

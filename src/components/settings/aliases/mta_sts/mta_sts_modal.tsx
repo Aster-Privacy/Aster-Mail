@@ -23,7 +23,7 @@ import type { CustomDomain } from "@/services/api/domains";
 import type { ApiResponse } from "@/services/api/client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowPathIcon } from "@heroicons/react/20/solid";
+import { ArrowPathIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { BimiAlert } from "../bimi/bimi_alert";

@@ -341,49 +341,32 @@ describe("ExternalLinkWarningModal", () => {
     expect(q("[aria-expanded]")).toBeNull();
   });
 
-  it("copies the exact link and confirms it", async () => {
+  it("copies the exact link, toasts, and leaves the button unchanged", async () => {
     render({ url: LONG_URL });
 
-    const copy = q<HTMLButtonElement>("[data-copied]")!;
-    const icon_before = copy.innerHTML;
+    const copy = q<HTMLButtonElement>("[data-testid=link_copy_button]")!;
+    const html_before = copy.outerHTML;
 
     await act(async () => {
       copy.click();
     });
 
-    expect(copy.innerHTML).toBe(icon_before);
-    expect(h.show_toast).toHaveBeenCalledWith("common.link_copied", "success");
-
-    const status = q('[data-testid="link_copy_status"]')!;
-
     expect(h.copy_text).toHaveBeenCalledWith(LONG_URL);
-    expect(copy.getAttribute("data-copied")).toBe("true");
-    expect(copy.getAttribute("aria-label")).toBe("common.copied");
-    expect(status.getAttribute("aria-live")).toBe("polite");
-    expect(status.getAttribute("role")).toBe("status");
-    expect(status.textContent).toBe("common.link_copied");
-
-    act(() => {
-      vi.advanceTimersByTime(2000);
-    });
-    expect(copy.getAttribute("data-copied")).toBe("false");
-    expect(status.textContent).toBe("");
+    expect(h.show_toast).toHaveBeenCalledWith("common.link_copied", "success");
+    expect(copy.outerHTML).toBe(html_before);
   });
 
-  it("announces a copied email address", async () => {
+  it("toasts a copied email address", async () => {
     render({ url: "mailto:ada@example.com" });
 
     await act(async () => {
-      q<HTMLButtonElement>("[data-copied]")!.click();
+      q<HTMLButtonElement>("[data-testid=link_copy_button]")!.click();
     });
 
     expect(h.copy_text).toHaveBeenCalledWith("ada@example.com");
     expect(h.show_toast).toHaveBeenCalledWith(
       "common.address_copied_to_clipboard",
       "success",
-    );
-    expect(q('[data-testid="link_copy_status"]')?.textContent).toBe(
-      "common.address_copied_to_clipboard",
     );
   });
 
@@ -392,7 +375,9 @@ describe("ExternalLinkWarningModal", () => {
 
     expect(q("[aria-expanded]")?.className).toContain("min-h-6");
     expect(q("[aria-expanded]")?.className).toContain("focus-visible:outline");
-    expect(q("[data-copied]")?.className).toContain("aster_island_icon_btn");
+    expect(q("[data-testid=link_copy_button]")?.className).toContain(
+      "aster_island_icon_btn",
+    );
     expect(
       q('label[for="external-link-dont-show-checkbox"]')?.className,
     ).toContain("min-h-11");
@@ -400,16 +385,16 @@ describe("ExternalLinkWarningModal", () => {
 
   it("names the copy button for what it copies", () => {
     render();
-    expect(q("[data-copied]")?.getAttribute("aria-label")).toBe(
-      "common.link_dialog_copy",
-    );
+    expect(
+      q("[data-testid=link_copy_button]")?.getAttribute("aria-label"),
+    ).toBe("common.link_dialog_copy");
     act(() => root?.unmount());
     container?.remove();
 
     render({ url: "mailto:ada@example.com" });
-    expect(q("[data-copied]")?.getAttribute("aria-label")).toBe(
-      "common.copy_address",
-    );
+    expect(
+      q("[data-testid=link_copy_button]")?.getAttribute("aria-label"),
+    ).toBe("common.copy_address");
   });
 
   it("groups the site, the address and the copy button in one card", () => {
@@ -424,7 +409,7 @@ describe("ExternalLinkWarningModal", () => {
     expect(
       card.querySelector('[data-testid="link_destination_url"]'),
     ).not.toBeNull();
-    expect(card.querySelector("[data-copied]")).not.toBeNull();
+    expect(card.querySelector("[data-testid=link_copy_button]")).not.toBeNull();
     expect(card.querySelector("[aria-expanded]")).not.toBeNull();
   });
 
@@ -482,11 +467,10 @@ describe("ExternalLinkWarningModal", () => {
     render();
 
     await act(async () => {
-      q<HTMLButtonElement>("[data-copied]")!.click();
+      q<HTMLButtonElement>("[data-testid=link_copy_button]")!.click();
     });
 
     expect(h.show_toast).toHaveBeenCalledWith("common.failed_to_copy", "error");
-    expect(q("[data-copied]")?.getAttribute("data-copied")).toBe("false");
   });
 
   it("focuses Cancel first for every kind of link", () => {
@@ -593,7 +577,7 @@ describe("ExternalLinkWarningModal", () => {
 
       expect(button("open")).toBeNull();
       expect(q("#external-link-dont-show-checkbox")).toBeNull();
-      expect(q("[data-copied]")).toBeNull();
+      expect(q("[data-testid=link_copy_button]")).toBeNull();
       expect(q('[role="alertdialog"]')?.getAttribute("data-link-kind")).toBe(
         "blocked",
       );

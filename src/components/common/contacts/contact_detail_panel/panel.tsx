@@ -30,10 +30,19 @@ import type {
 import type {} from "@/lib/i18n";
 
 import { useEffect, useRef, useState } from "react";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
-  TrashIcon,
+  StarIcon as StarSolidIcon,
   CameraIcon,
+  TrashIcon,
   EnvelopeIcon,
+  MagnifyingGlassIcon,
+  PencilSquareIcon,
+  ArrowUpOnSquareIcon,
+  ArrowDownTrayIcon,
+  ChatBubbleBottomCenterTextIcon,
+  IdentificationIcon,
+  ClockIcon,
   PhoneIcon,
   ChatBubbleLeftRightIcon,
   CakeIcon,
@@ -42,20 +51,13 @@ import {
   MapPinIcon,
   GlobeAltIcon,
   HashtagIcon,
-  StarIcon,
+} from "@heroicons/react/24/solid";
+import {
   ChevronDownIcon,
   ChevronRightIcon,
-  MagnifyingGlassIcon,
-  PencilSquareIcon,
-  ArrowUpOnSquareIcon,
-  ArrowDownTrayIcon,
-  ChatBubbleBottomCenterTextIcon,
-  IdentificationIcon,
-  EllipsisHorizontalIcon,
-  ClockIcon,
   CheckIcon,
-} from "@heroicons/react/24/outline";
-import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
+} from "@heroicons/react/16/solid";
+import { EllipsisHorizontalIcon } from "@heroicons/react/20/solid";
 import { Button, Tooltip } from "@aster/ui";
 import { useNavigate } from "react-router-dom";
 
@@ -540,7 +542,7 @@ export function ContactDetailPanel({
                       </DropdownMenuItem>
                       {can_share_native && (
                         <DropdownMenuItem onSelect={handle_download_vcard}>
-                          <ArrowDownTrayIcon className="w-4 h-4" />
+                          <ArrowDownTrayIcon className="w-4 h-4 stroke-current stroke-[1.1]" />
                           {t("common.export_selection_vcf")}
                         </DropdownMenuItem>
                       )}

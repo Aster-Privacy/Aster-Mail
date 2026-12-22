@@ -26,8 +26,8 @@ import { useMemo, useEffect, useRef, useState } from "react";
 import {
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
-  EllipsisHorizontalIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { EllipsisHorizontalIcon } from "@heroicons/react/20/solid";
 
 import {
   SandboxedEmailRenderer,

@@ -21,7 +21,7 @@
 import type { DecryptedFolder } from "@/hooks/use_folders";
 
 import { useMemo, forwardRef, memo } from "react";
-import { FolderIcon } from "@heroicons/react/24/outline";
+import { FolderIcon } from "@heroicons/react/24/solid";
 
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { SEARCH_RESULT_ROW_LAYOUT } from "@/components/search/search_results_list";

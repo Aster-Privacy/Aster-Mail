@@ -126,6 +126,21 @@ body {
   overflow-y: hidden;
 }
 
+:where(
+  body > :first-child,
+  body > :first-child > :first-child,
+  body > :first-child > :first-child > :first-child
+) {
+  margin-block-start: 0;
+}
+
+:where(
+  body > :last-child,
+  body > :last-child > :last-child,
+  body > :last-child > :last-child > :last-child
+) {
+  margin-block-end: 0;
+}
 
 .aster_quote,
 .gmail_quote,

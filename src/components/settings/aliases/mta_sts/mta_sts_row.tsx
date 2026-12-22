@@ -21,7 +21,7 @@
 import type { CustomDomain } from "@/services/api/domains";
 
 import { useState } from "react";
-import { ShieldCheckIcon } from "@heroicons/react/24/outline";
+import { ShieldCheckIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { MtaStsModal } from "./mta_sts_modal";

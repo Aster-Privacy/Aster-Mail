@@ -26,7 +26,7 @@ import {
   EnvelopeIcon,
   PaperAirplaneIcon,
   InboxIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";

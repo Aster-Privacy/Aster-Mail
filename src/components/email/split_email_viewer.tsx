@@ -22,7 +22,8 @@ import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
 import { quotable_source } from "@/lib/html_text";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { ArrowsPointingOutIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { ArrowsPointingOutIcon } from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Tooltip } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -38,7 +39,6 @@ import {
 import { use_tags } from "@/hooks/use_tags";
 import { use_remote_content_grants } from "@/hooks/use_remote_content_grants";
 import { CONTENT_READY_FALLBACK_MS } from "@/components/email/sandboxed_email_renderer";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_skeleton";
 import { use_preferences } from "@/contexts/preferences_context";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
@@ -577,11 +577,7 @@ export function SplitEmailViewer({
             total_count={total_count}
           />
         ) : (
-          <div className="flex items-center gap-1 flex-shrink-0">
-            <Skeleton className="w-7 h-7 rounded-full" />
-            <Skeleton className="w-7 h-7 rounded-full" />
-            <Skeleton className="w-7 h-7 rounded-full" />
-          </div>
+          <div className="flex items-center gap-1 flex-shrink-0"></div>
         )}
 
         <div className="flex-1" />

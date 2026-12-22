@@ -23,11 +23,11 @@ import type { MailItemMetadata } from "@/types/email";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
   InboxIcon,
   PaperAirplaneIcon,
   DocumentTextIcon,
-  StarIcon,
   ArchiveBoxIcon,
   TrashIcon,
   ExclamationTriangleIcon,
@@ -36,13 +36,13 @@ import {
   MoonIcon,
   SunIcon,
   ArrowRightOnRectangleIcon,
-  PlusIcon,
   ClockIcon,
   ArrowPathIcon,
   InboxStackIcon,
-  MagnifyingGlassIcon,
   LockClosedIcon,
-} from "@heroicons/react/24/outline";
+  MagnifyingGlassIcon,
+} from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/20/solid";
 
 import { MarkReadIcon } from "@/components/email/read_state_icons";
 import { ButtonSpinner } from "@/components/ui/spinner";

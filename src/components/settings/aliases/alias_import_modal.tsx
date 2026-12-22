@@ -20,14 +20,14 @@
 //
 import { Checkbox } from "@aster/ui";
 import { useMemo, useRef, useState } from "react";
+import { MinusCircleIcon } from "@heroicons/react/16/solid";
 import {
   ArrowPathIcon,
-  ArrowUpTrayIcon,
   CheckCircleIcon,
   ExclamationTriangleIcon,
-  MinusCircleIcon,
   XCircleIcon,
-} from "@heroicons/react/24/outline";
+  ArrowUpTrayIcon,
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import {

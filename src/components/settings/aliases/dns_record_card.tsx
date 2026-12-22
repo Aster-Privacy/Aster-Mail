@@ -22,8 +22,9 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import type { DnsRecord } from "@/services/api/domains";
 
 import { useCallback } from "react";
-import { ClipboardDocumentIcon } from "@heroicons/react/24/outline";
-import { Button } from "@aster/ui";
+import { ClipboardDocumentIcon } from "@heroicons/react/24/solid";
+import { ExclamationCircleIcon } from "@heroicons/react/24/solid";
+import { Badge, Button, Tooltip } from "@aster/ui";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { use_i18n } from "@/lib/i18n/context";
@@ -91,39 +92,58 @@ export function DnsRecordCard({
     [t],
   );
 
+  const copy_button = (text: string, label: string) => (
+    <Button
+      aria-label={label}
+      className="row_icon_action h-8 w-8 shrink-0"
+      size="icon"
+      variant="ghost"
+      onClick={(e) => {
+        e.stopPropagation();
+        copy_to_clipboard(text);
+      }}
+    >
+      <ClipboardDocumentIcon className="w-4 h-4 text-txt-muted" />
+    </Button>
+  );
+
   return (
-    <div className="p-3 rounded-[var(--aster-radius-field)] bg-[var(--aster-field-bg)]">
-      <div className="flex flex-wrap items-center gap-2 mb-2">
-        <span className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--aster-field-hover)] text-txt-secondary">
-          {record.record_type}
-        </span>
+    <div className="rounded-2xl bg-[var(--aster-field-bg)] p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge color="gray">{record.record_type}</Badge>
         {record.priority != null && (
           <span className="text-xs text-txt-muted">
             {t("common.priority")}: {record.priority}
           </span>
         )}
-        <span
-          className={`inline-flex items-center rounded-xl border px-2 py-0.5 text-[12px] font-medium ${
-            record.required === false ? "text-txt-muted" : "text-txt-secondary"
-          }`}
-          style={{
-            borderColor:
-              "color-mix(in srgb, var(--text-primary) 14%, transparent)",
-          }}
-        >
-          {record.required === false
-            ? t("common.dns_recommended")
-            : t("common.dns_required")}
-        </span>
+        {record.required === false ? (
+          <Tooltip tip={t("common.dns_recommended_tip")}>
+            <span className="ms-auto cursor-default text-[12px] font-medium text-txt-muted">
+              {t("common.dns_recommended")}
+            </span>
+          </Tooltip>
+        ) : (
+          <Tooltip tip={t("common.dns_required_tip")}>
+            <span className="ms-auto inline-flex cursor-default items-center gap-1.5 text-[12px] font-medium text-red-500">
+              <ExclamationCircleIcon
+                aria-hidden="true"
+                className="size-3.5 shrink-0"
+              />
+              <span className="[text-box:trim-both_cap_alphabetic]">
+                {t("common.dns_required")}
+              </span>
+            </span>
+          </Tooltip>
+        )}
       </div>
 
       {caveat && (
-        <p className="text-xs mb-2 text-txt-muted">
+        <p className="mt-3 text-xs leading-5 text-txt-muted">
           {t(caveat, caveat_params(record))}
         </p>
       )}
       {can_shorten && domain_id && on_record_replaced && (
-        <div className="mb-2">
+        <div className="mt-3">
           <DkimShortKeyAction
             domain_id={domain_id}
             on_record_replaced={on_record_replaced}
@@ -131,84 +151,62 @@ export function DnsRecordCard({
         </div>
       )}
 
-      <div className="mb-2">
-        <label className="text-xs block mb-1 text-txt-muted">
+      <div className="mt-4 grid gap-x-4 gap-y-4 sm:grid-cols-[6.5rem_minmax(0,1fr)]">
+        <span className="text-xs font-medium text-txt-muted sm:pt-2.5">
           {t("common.host_name")}
-        </label>
-        <div
-          className="flex items-center gap-2 group cursor-pointer rounded transition-colors hover:bg-[var(--aster-field-hover)]"
-          onClick={() => copy_to_clipboard(display_host)}
-        >
-          <code className="flex-1 p-2 rounded text-xs font-mono break-all text-txt-primary">
-            {host_is_blank ? (
-              <span className="italic text-txt-muted">
-                {t("common.dns_host_leave_blank")}
-              </span>
-            ) : (
-              display_host
-            )}
-          </code>
-          {!host_is_blank && (
-            <Button
-              className="row_icon_action h-7 w-7 flex-shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-              size="icon"
-              variant="ghost"
-              onClick={(e) => {
-                e.stopPropagation();
-                copy_to_clipboard(display_host);
-              }}
+        </span>
+        <div className="min-w-0">
+          <div
+            className="flex cursor-pointer items-center gap-1 rounded-xl bg-[var(--aster-field-hover)] ps-3 pe-1 transition-colors hover:brightness-110"
+            onClick={() => copy_to_clipboard(display_host)}
+          >
+            <code className="min-w-0 flex-1 break-all py-2 font-mono text-xs text-txt-primary">
+              {host_is_blank ? (
+                <span className="italic text-txt-muted">
+                  {t("common.dns_host_leave_blank")}
+                </span>
+              ) : (
+                display_host
+              )}
+            </code>
+            {!host_is_blank && copy_button(display_host, t("common.copy"))}
+          </div>
+          {provider && display_host !== host_names.zone_relative_host && (
+            <p className="mt-1.5 text-[11px] text-txt-muted">
+              {t("common.dns_host_provider_hint", { provider: provider.name })}
+            </p>
+          )}
+          {host_names.zone && (
+            <p
+              className="mt-1.5 text-[11px] text-txt-muted"
+              data-testid="dns-host-zone-hint"
             >
-              <ClipboardDocumentIcon className="w-3.5 h-3.5 text-txt-muted" />
-            </Button>
+              {t("common.dns_host_zone_hint", { zone: host_names.zone })}
+            </p>
+          )}
+          {host_names.fqdn && host_names.fqdn !== display_host && (
+            <div className="mt-1.5" data-testid="dns-full-record-name">
+              <span className="text-[11px] text-txt-muted">
+                {t("common.dns_full_record_name")}
+              </span>
+              <code className="block break-all py-1 font-mono text-xs text-txt-secondary">
+                {host_names.fqdn}
+              </code>
+            </div>
           )}
         </div>
-        {provider && display_host !== host_names.zone_relative_host && (
-          <p className="text-[11px] mt-1 text-txt-muted">
-            {t("common.dns_host_provider_hint", { provider: provider.name })}
-          </p>
-        )}
-        {host_names.zone && (
-          <p
-            className="text-[11px] mt-1 text-txt-muted"
-            data-testid="dns-host-zone-hint"
-          >
-            {t("common.dns_host_zone_hint", { zone: host_names.zone })}
-          </p>
-        )}
-        {host_names.fqdn && host_names.fqdn !== display_host && (
-          <div className="mt-1" data-testid="dns-full-record-name">
-            <span className="text-[11px] text-txt-muted">
-              {t("common.dns_full_record_name")}
-            </span>
-            <code className="block p-2 rounded text-xs font-mono break-all text-txt-secondary">
-              {host_names.fqdn}
-            </code>
-          </div>
-        )}
-      </div>
 
-      <div>
-        <label className="text-xs block mb-1 text-txt-muted">
+        <span className="text-xs font-medium text-txt-muted sm:pt-2.5">
           {t("common.value")}
-        </label>
+        </span>
         <div
-          className="flex items-center gap-2 group cursor-pointer rounded transition-colors hover:bg-[var(--aster-field-hover)]"
+          className="flex min-w-0 cursor-pointer items-center gap-1 rounded-xl bg-[var(--aster-field-hover)] ps-3 pe-1 transition-colors hover:brightness-110"
           onClick={() => copy_to_clipboard(record.value)}
         >
-          <code className="flex-1 p-2 rounded text-xs font-mono break-all text-txt-primary">
+          <code className="min-w-0 flex-1 break-all py-2 font-mono text-xs text-txt-primary">
             {record.value}
           </code>
-          <Button
-            className="row_icon_action h-7 w-7 flex-shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-            size="icon"
-            variant="ghost"
-            onClick={(e) => {
-              e.stopPropagation();
-              copy_to_clipboard(record.value);
-            }}
-          >
-            <ClipboardDocumentIcon className="w-3.5 h-3.5 text-txt-muted" />
-          </Button>
+          {copy_button(record.value, t("common.copy"))}
         </div>
       </div>
     </div>

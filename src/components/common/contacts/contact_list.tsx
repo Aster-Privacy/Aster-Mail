@@ -31,36 +31,37 @@ import type {
   ViewMode,
 } from "@/components/common/hooks/use_contacts_state";
 
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
+  StarIcon as StarIconSolid,
   MagnifyingGlassIcon,
-  PlusIcon,
+  SparklesIcon,
   ArrowUpTrayIcon,
   UserPlusIcon,
-  CheckIcon,
-  StarIcon,
   ClipboardDocumentIcon,
   ArrowDownTrayIcon,
   TrashIcon,
   PrinterIcon,
+  Square2StackIcon,
+  UserCircleIcon,
+  EnvelopeIcon,
+} from "@heroicons/react/24/solid";
+import {
+  PlusIcon,
   BarsArrowDownIcon,
   BarsArrowUpIcon,
   Bars2Icon,
   Bars3Icon,
-  ChevronDownIcon,
   EllipsisHorizontalIcon,
-  CakeIcon,
   XMarkIcon,
-  SparklesIcon,
-  Square2StackIcon,
-  UserCircleIcon,
-  EnvelopeIcon,
-} from "@heroicons/react/24/outline";
-import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
-import { Button, Checkbox, Switch, Tooltip } from "@aster/ui";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+} from "@heroicons/react/20/solid";
+import { CheckIcon, ChevronDownIcon } from "@heroicons/react/16/solid";
+import { Button, Checkbox, Tooltip } from "@aster/ui";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { ContactListSkeleton } from "@/components/common/contacts/contact_list_skeleton";
+import { contact_index_letter } from "@/lib/contact_index_letter";
 import { ListEmptyState } from "@/components/common/list_empty_state";
 import {
   ContactGroupsPane,
@@ -75,6 +76,7 @@ import { ManageGroupsMenu } from "@/components/contacts/manage_groups_menu";
 import { use_contact_groups } from "@/hooks/use_contact_groups";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -105,6 +107,7 @@ interface ContactListProps {
   selected_contact: DecryptedContact | null;
   set_selected_contact: (contact: DecryptedContact | null) => void;
   selected_ids: Set<string>;
+  is_full?: boolean;
   is_loading: boolean;
   error: string | null;
   view_mode: ViewMode;
@@ -133,6 +136,7 @@ interface ContactListProps {
   on_import_modal_open: () => void;
   on_toggle_select: (id: string) => void;
   on_toggle_select_all: () => void;
+  on_clear_selection: () => void;
   on_compose_to_selected: () => void;
   on_toggle_favorite_selected: () => void;
   on_copy_emails: () => void;
@@ -203,29 +207,31 @@ function GroupDots({ groups, label }: GroupDotsProps) {
   );
 }
 
-const BIRTHDAY_CARD_STORAGE_KEY = "aster_contacts_birthday_card_dismissed";
-
-function read_birthday_card_dismissed(): boolean {
-  try {
-    return localStorage.getItem(BIRTHDAY_CARD_STORAGE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function write_birthday_card_dismissed(): void {
-  try {
-    localStorage.setItem(BIRTHDAY_CARD_STORAGE_KEY, "1");
-  } catch {
-    return;
-  }
-}
-
 function parse_timestamp(value?: string): number {
   if (!value) return 0;
   const parsed = Date.parse(value);
 
   return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+const NAME_SORTS: ReadonlySet<SortOption> = new Set<SortOption>([
+  "name_asc",
+  "name_desc",
+  "last_name_asc",
+  "last_name_desc",
+]);
+
+const FAVORITES_SECTION = "favorites";
+
+function section_for(contact: DecryptedContact, sort_by: SortOption): string {
+  if (contact.is_favorite) return FAVORITES_SECTION;
+  const by_last_name =
+    sort_by === "last_name_asc" || sort_by === "last_name_desc";
+  const parts = by_last_name
+    ? [contact.last_name, contact.first_name]
+    : [contact.first_name, contact.last_name];
+
+  return contact_index_letter(parts.find((part) => part?.trim())?.trim());
 }
 
 function has_display_name(contact: DecryptedContact): boolean {
@@ -248,6 +254,7 @@ export function ContactList({
   selection_state,
   has_selection,
   selected_all_favorited,
+  is_full = false,
   is_loading,
   error,
   list_container_ref,
@@ -257,6 +264,7 @@ export function ContactList({
   on_import_modal_open,
   on_toggle_select,
   on_toggle_select_all,
+  on_clear_selection,
   on_toggle_favorite_selected,
   on_copy_emails,
   on_export_contacts,
@@ -288,8 +296,6 @@ export function ContactList({
 }: ContactListProps) {
   const { preferences, update_preference } = use_preferences();
   const auto_save = !!preferences.auto_save_recent_recipients;
-  const auto_save_switch_id = useId();
-  const select_all_id = useId();
   const { groups: all_groups } = use_contact_groups();
   const group_by_id = useMemo(
     () => new Map(all_groups.map((group) => [group.id, group])),
@@ -336,9 +342,6 @@ export function ContactList({
       ? "failed"
       : "ready";
   const [is_bulk_create_open, set_is_bulk_create_open] = useState(false);
-  const [birthday_card_dismissed, set_birthday_card_dismissed] = useState(() =>
-    read_birthday_card_dismissed(),
-  );
   const [group_count, set_group_count] = useState(0);
   const [is_group_modal_open, set_is_group_modal_open] = useState(false);
   const handle_group_count_change = useCallback((count: number) => {
@@ -382,22 +385,24 @@ export function ContactList({
         ? other_contacts
         : filtered_contacts;
 
-  const has_any_birthday = useMemo(
-    () => contacts.some((contact) => Boolean(contact.birthday)),
-    [contacts],
-  );
+  const is_selecting = is_list_tab && has_selection;
+  const show_letters =
+    tab === "contacts" && !search_query.trim() && NAME_SORTS.has(sort_by);
 
-  const show_birthday_card =
-    tab === "contacts" &&
-    !has_selection &&
-    !birthday_card_dismissed &&
-    contacts.length > 0 &&
-    (upcoming_birthdays_count > 0 || !has_any_birthday);
+  const contact_sections = useMemo(() => {
+    const sections: { section: string | null; items: DecryptedContact[] }[] =
+      [];
 
-  const dismiss_birthday_card = useCallback(() => {
-    set_birthday_card_dismissed(true);
-    write_birthday_card_dismissed();
-  }, []);
+    for (const contact of visible_contacts) {
+      const section = show_letters ? section_for(contact, sort_by) : null;
+      const last = sections[sections.length - 1];
+
+      if (last && last.section === section) last.items.push(contact);
+      else sections.push({ section, items: [contact] });
+    }
+
+    return sections;
+  }, [visible_contacts, show_letters, sort_by]);
 
   const open_merge_review = useCallback(() => {
     set_merge_targets(duplicate_clusters[0]?.contacts ?? []);
@@ -433,7 +438,10 @@ export function ContactList({
   ];
 
   return (
-    <div className="@container/contact-list w-full min-w-0 md:w-1/2 md:flex-shrink-0 md:border-e md:border-edge-primary min-h-0 flex flex-col">
+    <div
+      className="contact_list_pane @container/contact-list w-full min-w-0 min-h-0 flex flex-col"
+      data-full={is_full || undefined}
+    >
       <div
         className="contact_list_title_row"
         data-testid="contact_list_title_row"
@@ -543,7 +551,7 @@ export function ContactList({
               </DropdownMenuItem>
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger disabled={contacts.length === 0}>
-                  <ArrowDownTrayIcon className="w-4 h-4" />
+                  <ArrowDownTrayIcon className="w-4 h-4 stroke-current stroke-[1.1]" />
                   {t("common.export_all")}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -567,6 +575,19 @@ export function ContactList({
                 {t("common.print_contacts")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
+              <DropdownMenuCheckboxItem
+                checked={auto_save}
+                onCheckedChange={(checked) =>
+                  update_preference(
+                    "auto_save_recent_recipients",
+                    checked === true,
+                    true,
+                  )
+                }
+              >
+                {t("settings.auto_save_recipients_to_contacts")}
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => select_tab("trash")}>
                 <TrashIcon className="w-4 h-4" />
                 {t("mail.trash")}
@@ -582,7 +603,7 @@ export function ContactList({
                   aria-label={t("common.create_contact")}
                   className="h-8 flex-shrink-0 whitespace-nowrap gap-1.5 rounded-[var(--aster-radius-control)] px-3 text-[13px] font-medium"
                   size="sm"
-                  variant="primary"
+                  variant="depth"
                 >
                   <PlusIcon className="w-[18px] h-[18px]" />
                   <span className="hidden @min-[420px]/contact-list:inline">
@@ -621,7 +642,133 @@ export function ContactList({
         </div>
       </div>
 
-      <div className="flex flex-shrink-0 px-2 pb-2">
+      {is_selecting && (
+        <div
+          className="contact_list_header"
+          aria-label={t("common.selected_count", {
+            count: selection_state.selected_count,
+          })}
+          role="toolbar"
+        >
+          <span className="contact_select_slot">
+            <Checkbox
+              aria-label={
+                selection_state.all_selected
+                  ? t("common.deselect_all")
+                  : t("common.select_all")
+              }
+              checked={selection_state.all_selected}
+              indeterminate={selection_state.some_selected}
+              onCheckedChange={on_toggle_select_all}
+            />
+          </span>
+          <span aria-live="polite" className="contact_list_header_label">
+            {t("common.selected_count", {
+              count: selection_state.selected_count,
+            })}
+          </span>
+          <div className="flex flex-shrink-0 items-center gap-0.5">
+            <Tooltip
+              tip={
+                selected_all_favorited
+                  ? t("common.remove_from_favorites")
+                  : t("common.add_to_favorites")
+              }
+            >
+              <button
+                aria-label={
+                  selected_all_favorited
+                    ? t("common.remove_from_favorites")
+                    : t("common.add_to_favorites")
+                }
+                aria-pressed={selected_all_favorited}
+                className="contact_list_icon_button"
+                type="button"
+                onClick={on_toggle_favorite_selected}
+              >
+                {selected_all_favorited ? (
+                  <StarIconSolid className="h-4 w-4 text-amber-400" />
+                ) : (
+                  <StarIcon className="h-4 w-4" />
+                )}
+              </button>
+            </Tooltip>
+            <ManageGroupsMenu
+              on_set_membership={on_set_group_membership}
+              selected_contacts={selected_contacts}
+            />
+            <Tooltip tip={t("common.send_email")}>
+              <button
+                aria-label={t("common.send_email")}
+                className="contact_list_icon_button"
+                type="button"
+                onClick={on_compose_to_selected}
+              >
+                <EnvelopeIcon className="h-4 w-4" />
+              </button>
+            </Tooltip>
+            <Tooltip tip={t("common.copy")}>
+              <button
+                aria-label={t("common.copy")}
+                className="contact_list_icon_button"
+                type="button"
+                onClick={on_copy_emails}
+              >
+                <ClipboardDocumentIcon className="h-4 w-4" />
+              </button>
+            </Tooltip>
+            <DropdownMenu>
+              <Tooltip tip={t("common.export_selection")}>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    aria-label={t("common.export_selection")}
+                    className="contact_list_icon_button"
+                    type="button"
+                  >
+                    <ArrowDownTrayIcon className="h-4 w-4 stroke-current stroke-[1.1]" />
+                  </button>
+                </DropdownMenuTrigger>
+              </Tooltip>
+              <DropdownMenuContent align="end" className="min-w-48">
+                <DropdownMenuItem
+                  onClick={() => on_export_contacts(true, "vcard")}
+                >
+                  {t("common.export_selection_vcf")}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => on_export_contacts(true, "csv")}
+                >
+                  {t("common.export_selection_csv")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <span aria-hidden="true" className="contact_list_header_rule" />
+            <Tooltip tip={t("common.delete")}>
+              <button
+                aria-label={t("common.delete")}
+                className="contact_list_icon_button"
+                data-tone="danger"
+                type="button"
+                onClick={on_delete_selected}
+              >
+                <TrashIcon className="h-4 w-4" />
+              </button>
+            </Tooltip>
+          </div>
+          <button
+            aria-label={t("common.clear_selection")}
+            className="contact_list_icon_button"
+            type="button"
+            onClick={on_clear_selection}
+          >
+            <XMarkIcon className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      <div
+        className={cn("flex flex-shrink-0 px-2 pb-2", is_selecting && "hidden")}
+      >
         <div className="contact_list_tabs" role="tablist">
           {tab_items.map((item) => (
             <button
@@ -702,203 +849,29 @@ export function ContactList({
           is_list_tab ? "" : "hidden",
         )}
       >
-        {(show_birthday_card ||
-          (tab === "contacts" && !has_selection && duplicate_count > 0)) && (
+        {tab === "contacts" && !has_selection && duplicate_count > 0 && (
           <div className="aster_island aster_island_divided contact_list_notices mx-5 mt-1 mb-2 flex-shrink-0">
-            {tab === "contacts" && !has_selection && duplicate_count > 0 && (
-              <div className="aster_island_row contact_list_notice">
-                <span aria-hidden="true" className="contact_list_notice_icon">
-                  <Square2StackIcon />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="contact_list_notice_title">
-                    {t("common.duplicates_found", { count: duplicate_count })}
-                  </p>
-                  <p className="contact_list_notice_text">
-                    {t("common.duplicates_found_hint")}
-                  </p>
-                </div>
-                <button
-                  aria-label={t("common.review_duplicates")}
-                  className="aster_pill aster_pill_tonal aster_pill_sm flex-shrink-0"
-                  type="button"
-                  onClick={open_merge_review}
-                >
-                  {t("common.review")}
-                </button>
+            <div className="aster_island_row contact_list_notice">
+              <span aria-hidden="true" className="contact_list_notice_icon">
+                <Square2StackIcon />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="contact_list_notice_title">
+                  {t("common.duplicates_found", { count: duplicate_count })}
+                </p>
+                <p className="contact_list_notice_text">
+                  {t("common.duplicates_found_hint")}
+                </p>
               </div>
-            )}
-            {show_birthday_card && (
-              <div className="aster_island_row contact_list_notice">
-                <span aria-hidden="true" className="contact_list_notice_icon">
-                  <CakeIcon />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="contact_list_notice_title">
-                    {upcoming_birthdays_count > 0
-                      ? t("common.birthdays_upcoming", {
-                          count: upcoming_birthdays_count,
-                        })
-                      : t("common.add_birthdays")}
-                  </p>
-                  <p className="contact_list_notice_text">
-                    {t("common.add_birthdays_hint")}
-                  </p>
-                </div>
-                <Tooltip tip={t("common.dismiss")}>
-                  <button
-                    aria-label={t("common.dismiss")}
-                    className="contact_list_icon_button flex-shrink-0"
-                    type="button"
-                    onClick={dismiss_birthday_card}
-                  >
-                    <XMarkIcon className="h-4 w-4" />
-                  </button>
-                </Tooltip>
-              </div>
-            )}
-          </div>
-        )}
-        <div
-          className="contact_list_setting_row"
-          hidden={is_loading && contacts.length === 0}
-        >
-          <label
-            className="contact_list_setting_label"
-            htmlFor={auto_save_switch_id}
-          >
-            {t("settings.auto_save_recipients_to_contacts")}
-          </label>
-          <Switch
-            aria-checked={auto_save}
-            checked={auto_save}
-            id={auto_save_switch_id}
-            role="switch"
-            onCheckedChange={() =>
-              update_preference("auto_save_recent_recipients", !auto_save, true)
-            }
-          />
-        </div>
-        {(has_selection || filtered_contacts.length > 0) && (
-          <div
-            className="contact_list_header"
-            data-selecting={has_selection ? "true" : undefined}
-          >
-            <span className="contact_select_slot">
-              <Checkbox
-                aria-label={
-                  has_selection && selection_state.all_selected
-                    ? t("common.deselect_all")
-                    : t("common.select_all")
-                }
-                checked={has_selection && selection_state.all_selected}
-                id={select_all_id}
-                indeterminate={has_selection && selection_state.some_selected}
-                onCheckedChange={on_toggle_select_all}
-              />
-            </span>
-            <span
-              className="contact_list_header_label"
-              style={{ paddingInlineStart: avatar_px + 12 }}
-            >
-              {has_selection
-                ? t("common.selected_count", {
-                    count: selection_state.selected_count,
-                  })
-                : t("common.contact_count", {
-                    count: filtered_contacts.length,
-                  })}
-            </span>
-            {has_selection && (
-              <div className="flex flex-shrink-0 items-center gap-0.5">
-                <Tooltip
-                  tip={
-                    selected_all_favorited
-                      ? t("common.remove_from_favorites")
-                      : t("common.add_to_favorites")
-                  }
-                >
-                  <button
-                    aria-label={
-                      selected_all_favorited
-                        ? t("common.remove_from_favorites")
-                        : t("common.add_to_favorites")
-                    }
-                    aria-pressed={selected_all_favorited}
-                    className="contact_list_icon_button"
-                    type="button"
-                    onClick={on_toggle_favorite_selected}
-                  >
-                    {selected_all_favorited ? (
-                      <StarIconSolid className="h-4 w-4 text-amber-400" />
-                    ) : (
-                      <StarIcon className="h-4 w-4" />
-                    )}
-                  </button>
-                </Tooltip>
-                <ManageGroupsMenu
-                  on_set_membership={on_set_group_membership}
-                  selected_contacts={selected_contacts}
-                />
-                <Tooltip tip={t("common.send_email")}>
-                  <button
-                    aria-label={t("common.send_email")}
-                    className="contact_list_icon_button"
-                    type="button"
-                    onClick={on_compose_to_selected}
-                  >
-                    <EnvelopeIcon className="h-4 w-4" />
-                  </button>
-                </Tooltip>
-                <Tooltip tip={t("common.copy")}>
-                  <button
-                    aria-label={t("common.copy")}
-                    className="contact_list_icon_button"
-                    type="button"
-                    onClick={on_copy_emails}
-                  >
-                    <ClipboardDocumentIcon className="h-4 w-4" />
-                  </button>
-                </Tooltip>
-                <DropdownMenu>
-                  <Tooltip tip={t("common.export_selection")}>
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        aria-label={t("common.export_selection")}
-                        className="contact_list_icon_button"
-                        type="button"
-                      >
-                        <ArrowDownTrayIcon className="h-4 w-4" />
-                      </button>
-                    </DropdownMenuTrigger>
-                  </Tooltip>
-                  <DropdownMenuContent align="end" className="min-w-48">
-                    <DropdownMenuItem
-                      onClick={() => on_export_contacts(true, "vcard")}
-                    >
-                      {t("common.export_selection_vcf")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => on_export_contacts(true, "csv")}
-                    >
-                      {t("common.export_selection_csv")}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-                <span aria-hidden="true" className="contact_list_header_rule" />
-                <Tooltip tip={t("common.delete")}>
-                  <button
-                    aria-label={t("common.delete")}
-                    className="contact_list_icon_button"
-                    data-tone="danger"
-                    type="button"
-                    onClick={on_delete_selected}
-                  >
-                    <TrashIcon className="h-4 w-4" />
-                  </button>
-                </Tooltip>
-              </div>
-            )}
+              <button
+                aria-label={t("common.review_duplicates")}
+                className="aster_pill aster_pill_tonal aster_pill_sm flex-shrink-0"
+                type="button"
+                onClick={open_merge_review}
+              >
+                {t("common.review")}
+              </button>
+            </div>
           </div>
         )}
         {error && (
@@ -982,141 +955,172 @@ export function ContactList({
               }
             />
           ) : (
-            visible_contacts.map((contact) => {
-              const name =
-                `${contact.first_name} ${contact.last_name}`.trim() ||
-                contact.company ||
-                contact.nickname;
-              const primary_email = contact.emails[0];
-              const is_active = selected_contact?.id === contact.id;
-              const is_selected = selected_ids.has(contact.id);
-              const is_focused =
-                focused_index >= 0 &&
-                filtered_contacts[focused_index]?.id === contact.id;
-              const member_groups = (contact.groups || [])
-                .map((group_id) => group_by_id.get(group_id))
-                .filter((group): group is NonNullable<typeof group> => !!group);
-
-              return (
-                <div
-                  key={contact.id}
-                  ref={(el) => {
-                    if (el) contact_refs.current?.set(contact.id, el);
-                    else contact_refs.current?.delete(contact.id);
-                  }}
-                  aria-current={is_active ? "true" : undefined}
-                  className={cn(
-                    "contact_row group/contact w-full flex items-center gap-3 px-5 text-start cursor-pointer",
-                    is_compact ? "py-1" : "py-1.5",
-                  )}
-                  data-active={is_active}
-                  data-focused={is_focused || undefined}
-                  data-selected={is_selected}
-                  role="button"
-                  style={{
-                    contentVisibility: "auto",
-                    containIntrinsicSize: `auto ${avatar_px + (is_compact ? 10 : 14)}px`,
-                  }}
-                  tabIndex={0}
-                  onClick={() => {
-                    if (has_selection) {
-                      on_toggle_select(contact.id);
-                      return;
-                    }
-                    set_selected_contact(is_active ? null : contact);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.target !== e.currentTarget) return;
-                    if (e["key"] === "Enter" || e["key"] === " ") {
-                      e.preventDefault();
-                      if (has_selection) {
-                        on_toggle_select(contact.id);
-                        return;
-                      }
-                      set_selected_contact(is_active ? null : contact);
-                    }
-                  }}
-                >
-                  <span
-                    aria-checked={is_selected}
-                    aria-label={t("common.select_contact")}
-                    className="contact_select_slot contact_row_select aster_select_focus"
-                    role="checkbox"
-                    tabIndex={0}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      on_toggle_select(contact.id);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e["key"] === "Enter" || e["key"] === " ") {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        on_toggle_select(contact.id);
-                      }
-                    }}
-                  >
-                    <Checkbox
-                      aria-hidden="true"
-                      checked={is_selected}
-                      className="pointer-events-none"
-                      tabIndex={-1}
-                    />
-                  </span>
-                  <ContactAvatar
-                    avatar_url={contact.avatar_url}
-                    className="flex-shrink-0"
-                    email={primary_email}
-                    name={name || contact.phone || ""}
-                    show_stored_photo
-                    size_px={avatar_px}
-                  />
-                  <div className="flex-1 min-w-0">
-                    {name ? (
+            contact_sections.map(({ section, items }) => (
+              <section className="contact_section" key={section ?? "all"}>
+                {section !== null && (
+                  <p className="contact_list_section">
+                    {section === FAVORITES_SECTION ? (
                       <>
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <p className="contact_row_name text-[14px] font-medium truncate text-txt-primary">
-                            {name}
-                          </p>
-                          {contact.is_favorite && (
-                            <StarIconSolid
-                              aria-label={t("common.favorite")}
-                              className="w-3.5 h-3.5 text-amber-400 flex-shrink-0"
-                            />
-                          )}
-                          <GroupDots
-                            groups={member_groups}
-                            label={t("common.contact_groups")}
-                          />
-                        </div>
-                        {primary_email && !is_compact && (
-                          <p className="contact_row_sub text-[12px] truncate text-txt-muted">
-                            {primary_email}
-                          </p>
-                        )}
+                        <StarIcon aria-hidden="true" className="h-4 w-4" />
+                        <span className="sr-only">{t("common.favorites")}</span>
                       </>
                     ) : (
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <p className="contact_row_name text-[14px] font-medium truncate text-txt-primary">
-                          {primary_email ||
-                            contact.phone ||
-                            t("common.unnamed")}
-                        </p>
-                        <GroupDots
-                          groups={member_groups}
-                          label={t("common.contact_groups")}
-                        />
-                        {contact.is_favorite && (
-                          <StarIconSolid
-                            aria-label={t("common.favorite")}
-                            className="w-3.5 h-3.5 text-amber-400 flex-shrink-0"
-                          />
-                        )}
-                      </div>
+                      section
                     )}
-                  </div>
+                  </p>
+                )}
+                <div className="contact_section_rows">
+                  {items.map((contact) => {
+                    const name =
+                      `${contact.first_name} ${contact.last_name}`.trim() ||
+                      contact.company ||
+                      contact.nickname;
+                    const primary_email = contact.emails[0];
+                    const is_active = selected_contact?.id === contact.id;
+                    const is_selected = selected_ids.has(contact.id);
+                    const is_focused =
+                      focused_index >= 0 &&
+                      filtered_contacts[focused_index]?.id === contact.id;
+                    const member_groups = (contact.groups || [])
+                      .map((group_id) => group_by_id.get(group_id))
+                      .filter(
+                        (group): group is NonNullable<typeof group> => !!group,
+                      );
+
+                    return (
+                      <div
+                        key={contact.id}
+                        ref={(el) => {
+                          if (el) contact_refs.current?.set(contact.id, el);
+                          else contact_refs.current?.delete(contact.id);
+                        }}
+                        aria-current={is_active ? "true" : undefined}
+                        className={cn(
+                          "contact_row group/contact w-full flex items-center gap-3 text-start cursor-pointer",
+                          is_compact ? "py-1" : "py-1.5",
+                        )}
+                        data-active={is_active}
+                        data-focused={is_focused || undefined}
+                        data-selected={is_selected}
+                        role="button"
+                        style={{
+                          contentVisibility: "auto",
+                          containIntrinsicSize: `auto ${avatar_px + (is_compact ? 10 : 14)}px`,
+                        }}
+                        tabIndex={0}
+                        onClick={() => {
+                          if (has_selection) {
+                            on_toggle_select(contact.id);
+                            return;
+                          }
+                          set_selected_contact(is_active ? null : contact);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.target !== e.currentTarget) return;
+                          if (e["key"] === "Enter" || e["key"] === " ") {
+                            e.preventDefault();
+                            if (has_selection) {
+                              on_toggle_select(contact.id);
+                              return;
+                            }
+                            set_selected_contact(is_active ? null : contact);
+                          }
+                        }}
+                      >
+                        <span
+                          aria-checked={is_selected}
+                          aria-label={t("common.select_contact")}
+                          className="contact_row_select aster_select_focus"
+                          style={{ width: avatar_px, height: avatar_px }}
+                          role="checkbox"
+                          tabIndex={0}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            on_toggle_select(contact.id);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e["key"] === "Enter" || e["key"] === " ") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              on_toggle_select(contact.id);
+                            }
+                          }}
+                        >
+                          <ContactAvatar
+                            avatar_url={contact.avatar_url}
+                            className="contact_row_avatar flex-shrink-0"
+                            email={primary_email}
+                            name={name || contact.phone || ""}
+                            size_px={avatar_px}
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="contact_row_check"
+                          >
+                            <Checkbox
+                              checked={is_selected}
+                              className="pointer-events-none"
+                              tabIndex={-1}
+                            />
+                          </span>
+                        </span>
+                        <div className="contact_row_identity min-w-0">
+                          {name ? (
+                            <>
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <p className="contact_row_name text-[14px] font-medium truncate text-txt-primary">
+                                  {name}
+                                </p>
+                                <GroupDots
+                                  groups={member_groups}
+                                  label={t("common.contact_groups")}
+                                />
+                              </div>
+                              {primary_email && !is_compact && (
+                                <p className="contact_row_sub text-[12px] truncate text-txt-muted">
+                                  {primary_email}
+                                </p>
+                              )}
+                            </>
+                          ) : (
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <p className="contact_row_name text-[14px] font-medium truncate text-txt-primary">
+                                {primary_email ||
+                                  contact.phone ||
+                                  t("common.unnamed")}
+                              </p>
+                              <GroupDots
+                                groups={member_groups}
+                                label={t("common.contact_groups")}
+                              />
+                            </div>
+                          )}
+                        </div>
+                        <span
+                          className="contact_row_cell"
+                          data-cell="email"
+                          dir="auto"
+                        >
+                          {name ? primary_email : ""}
+                        </span>
+                        <span className="contact_row_cell" data-cell="phone">
+                          {contact.phone}
+                        </span>
+                        <span
+                          className="contact_row_cell"
+                          data-cell="company"
+                          dir="auto"
+                        >
+                          {[contact.job_title, contact.company]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })
+              </section>
+            ))
           )}
         </div>
       </div>

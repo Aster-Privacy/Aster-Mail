@@ -24,10 +24,10 @@ import { Button, Input, IslandRow } from "@aster/ui";
 import {
   ArrowLeftIcon,
   BackspaceIcon,
-  CheckIcon,
   EyeIcon,
   EyeSlashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { CheckIcon } from "@heroicons/react/16/solid";
 
 import { show_toast } from "@/components/toast/simple_toast";
 import {
@@ -108,6 +108,7 @@ function PinPad({
   on_check?: () => void;
   disabled?: boolean;
 }) {
+  const { t } = use_i18n();
   const [pressed_key, set_pressed_key] = useState<string | null>(null);
 
   const flash = useCallback((k: string) => {
@@ -160,6 +161,7 @@ function PinPad({
         </button>
       ))}
       <button
+        aria-label={t("common.delete")}
         className={btn(pressed_key === "Backspace")}
         disabled={disabled}
         type="button"
@@ -177,6 +179,7 @@ function PinPad({
         0
       </button>
       <button
+        aria-label={t("common.confirm")}
         className={btn(pressed_key === "Enter")}
         disabled={disabled}
         type="button"
@@ -396,6 +399,11 @@ function VerifyPinModal({
                   }}
                 />
                 <button
+                  aria-label={
+                    show_passphrase
+                      ? t("settings.hide_password_toggle")
+                      : t("settings.show_password_toggle")
+                  }
                   className="absolute end-3 top-1/2 -translate-y-1/2 text-txt-muted hover:text-txt-primary transition-colors"
                   tabIndex={-1}
                   type="button"
@@ -747,6 +755,7 @@ function SetupPinModal({
         <div className="flex items-center gap-2">
           {!is_first_step && (
             <button
+              aria-label={t("common.back")}
               className="p-1 -ms-1 rounded-[var(--aster-radius-control)] hover:bg-muted transition-colors"
               type="button"
               onClick={handle_back}
@@ -908,6 +917,11 @@ function SetupPinModal({
                 }
               />
               <button
+                aria-label={
+                  show_passphrase
+                    ? t("settings.hide_password_toggle")
+                    : t("settings.show_password_toggle")
+                }
                 className="absolute end-3 top-1/2 -translate-y-1/2 text-txt-muted hover:text-txt-primary transition-colors"
                 tabIndex={-1}
                 type="button"

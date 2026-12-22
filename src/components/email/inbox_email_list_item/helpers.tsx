@@ -24,7 +24,10 @@ import type { ListToggleOptions } from "@/lib/list_click_selection";
 import type { ReactNode } from "react";
 
 import { useRef, useState } from "react";
-import { EllipsisHorizontalIcon, StarIcon } from "@heroicons/react/24/outline";
+import {
+  EllipsisHorizontalIcon,
+  StarIcon,
+} from "@/components/icons/theme_icons";
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -80,7 +83,8 @@ export function get_density_classes(
 export const MAIL_ROW_LAYOUT = {
   row: "flex items-center gap-2 sm:gap-3 px-3 sm:px-4 w-full border-t border-edge-secondary",
   select_slot: "relative flex-shrink-0 flex items-center justify-center",
-  content: "flex-1 min-w-0 flex items-center gap-3 sm:gap-6 overflow-hidden",
+  content:
+    "mail_row_content flex-1 min-w-0 flex items-center gap-3 sm:gap-6 overflow-hidden",
   sender:
     "flex items-center gap-1.5 min-w-0 sm:w-44 sm:shrink-0 sm:max-w-[45%] overflow-hidden pe-px",
   subject: "flex-1 min-w-0 overflow-hidden flex items-center gap-1.5",
@@ -162,9 +166,7 @@ export function RowActions({ children }: { children: ReactNode }) {
 
   return (
     <div data-press-skip className="contents" data-testid="row-hover-actions">
-      <div
-        className="hidden h-0 shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex @max-[600px]/mail-list:hidden!"
-      >
+      <div className="hidden h-0 shrink-0 items-center gap-1 group-[:hover:not([data-menu-used])]:flex group-[:has(:focus-visible):not([data-menu-used])]:flex @max-[600px]/mail-list:hidden!">
         {children}
       </div>
       <button
@@ -172,7 +174,7 @@ export function RowActions({ children }: { children: ReactNode }) {
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={label}
-        className="hidden size-8 items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 focus-visible:ring-2 @max-[600px]/mail-list:group-hover:inline-flex @max-[600px]/mail-list:group-focus-within:inline-flex @max-[600px]/mail-list:aria-expanded:inline-flex"
+        className="hidden size-8 items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 focus-visible:ring-2 @max-[600px]/mail-list:group-[:hover:not([data-menu-used])]:inline-flex @max-[600px]/mail-list:group-[:has(:focus-visible):not([data-menu-used])]:inline-flex @max-[600px]/mail-list:aria-expanded:inline-flex"
         title={label}
         type="button"
         onClick={() => set_open(!open)}

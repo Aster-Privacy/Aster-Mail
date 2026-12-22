@@ -23,7 +23,6 @@ import type { SettingsSection } from "./settings/shared";
 import type { SettingsSearchHit } from "@/components/settings/use_settings_search";
 
 import {
-  ChevronRightIcon,
   ShieldCheckIcon,
   InformationCircleIcon,
   KeyIcon,
@@ -49,7 +48,8 @@ import {
   GlobeAltIcon,
   CircleStackIcon,
   ArrowsRightLeftIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { ChevronRightIcon } from "@heroicons/react/20/solid";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -100,6 +100,7 @@ import {
 } from "./settings/mobile_settings_search";
 import { SettingsSaveIndicatorInline } from "@/components/settings/settings_save_indicator";
 import { format_bytes } from "@/lib/utils";
+import { StorageMeter } from "@/components/layout/storage_meter";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { Spinner } from "@/components/ui/spinner";
 import { use_should_reduce_motion } from "@/provider";
@@ -175,6 +176,10 @@ function MobileSettingsPage() {
   const { stats } = use_mail_stats();
   const { preferences } = use_preferences();
   const { limits } = use_plan_limits();
+  const storage_percentage =
+    stats.storage_total_bytes > 0
+      ? (stats.storage_used_bytes / stats.storage_total_bytes) * 100
+      : 0;
   const is_paid_plan = !!limits && limits.plan_code !== "free";
   const reduce_motion = use_should_reduce_motion();
   const [section, set_section] = useState<SettingsSection | null>(null);
@@ -578,37 +583,26 @@ function MobileSettingsPage() {
                     </button>
 
                     <div className="mt-2.5 rounded-xl bg-[var(--mobile-bg-card)] px-3.5 py-3">
-                      <div className="flex items-center justify-between text-[12px]">
-                        <span className="text-[var(--mobile-text-secondary)]">
-                          {format_bytes(stats.storage_used_bytes)}
-                        </span>
-                        <span className="text-[var(--mobile-text-muted)]">
-                          {stats.storage_total_bytes > 0
-                            ? format_bytes(stats.storage_total_bytes)
-                            : "---"}
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--mobile-bg-card-hover)]">
-                        <div
-                          className="h-full rounded-full bg-[var(--mobile-accent)] transition-all"
-                          style={{
-                            width: `${stats.storage_total_bytes > 0 ? Math.min(Math.round((stats.storage_used_bytes / stats.storage_total_bytes) * 100), 100) : 0}%`,
-                          }}
-                        />
-                      </div>
-                      <button
-                        className="mt-2.5 w-full rounded-xl py-2 text-[13px] font-semibold text-[var(--accent-fg,#ffffff)]"
-                        style={{
-                          background:
-                            "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                          boxShadow:
-                            "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-                        }}
-                        type="button"
-                        onClick={() => open_section("billing")}
-                      >
-                        {t("common.upgrade")}
-                      </button>
+                      <StorageMeter
+                        on_buy_more={
+                          is_paid_plan
+                            ? () => open_section("billing")
+                            : undefined
+                        }
+                        on_open={() => open_section("billing")}
+                        storage_percentage={storage_percentage}
+                        storage_total_bytes={stats.storage_total_bytes}
+                        storage_used_bytes={stats.storage_used_bytes}
+                      />
+                      {!is_paid_plan && (
+                        <button
+                          className="aster_btn_depth mt-2.5 w-full rounded-xl py-2 text-[13px] font-semibold text-[var(--accent-fg,#ffffff)]"
+                          type="button"
+                          onClick={() => open_section("billing")}
+                        >
+                          {t("common.upgrade")}
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -931,13 +925,7 @@ function MobileSettingsPage() {
 
                   <div className="px-4 pt-4 pb-2">
                     <motion.button
-                      className="flex w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-3.5 text-white active:opacity-90"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, #ef4444 0%, #dc2626 100%)",
-                        boxShadow:
-                          "0 2px 4px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.15)",
-                      }}
+                      className="aster_btn_depth_destructive flex w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-3.5 text-white active:opacity-90"
                       type="button"
                       onClick={handle_logout}
                     >

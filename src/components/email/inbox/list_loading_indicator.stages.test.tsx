@@ -345,7 +345,8 @@ describe("ListLoadingIndicator on a first load", () => {
     )!;
 
     expect(stage()).toBe("hidden");
-    expect(chip.style.opacity).toBe("0");
+    expect(chip.getAttribute("data-state")).toBe("closed");
+    expect(chip.parentElement!.style.display).toBe("none");
     expect(status_text()).toBe("");
   });
 

@@ -30,9 +30,8 @@ import {
   TrashIcon,
   ArrowPathIcon,
   ClipboardDocumentIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/16/solid";
 
 import { SettingsHeader, SettingsGroup } from "./shared";
 
@@ -602,16 +601,12 @@ export function FamilySection({
                   </div>
                 )}
                 <button
-                  className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
+                  className="aster_btn_depth flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
                   disabled={
                     invite_loading ||
                     !invite_email.trim() ||
                     (turnstile_required && !invite_captcha)
                   }
-                  style={{
-                    background:
-                      "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                  }}
                   type="button"
                   onClick={handle_invite_email}
                 >
@@ -673,12 +668,7 @@ export function FamilySection({
         {!is_owner && (
           <div className="px-4 pt-2">
             <button
-              className="flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-semibold text-white active:opacity-90"
-              style={{
-                background: "linear-gradient(180deg, #ef4444 0%, #dc2626 100%)",
-                boxShadow:
-                  "0 2px 4px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.15)",
-              }}
+              className="aster_btn_depth_destructive flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-semibold text-white active:opacity-90"
               type="button"
               onClick={() => set_show_leave_dialog(true)}
             >

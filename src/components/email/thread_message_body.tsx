@@ -45,6 +45,7 @@ interface ThreadMessageBodyProps {
   sanitized_html: string;
   force_dark_mode?: boolean;
   disable_auto_dark_mode?: boolean;
+  on_effective_dark_mode?: (dark: boolean) => void;
   body_background?: string;
   email_id?: string;
   preserve_formatting?: boolean;
@@ -92,6 +93,7 @@ export function ThreadMessageBody({
   sanitized_html,
   force_dark_mode,
   disable_auto_dark_mode,
+  on_effective_dark_mode,
   body_background,
   email_id,
   preserve_formatting,
@@ -122,14 +124,14 @@ export function ThreadMessageBody({
             <div className="flex-1" />
             <Button
               size="md"
-              variant="primary"
+              variant="depth"
               onClick={() => set_wrap_source(!wrap_source)}
             >
               {wrap_source ? t("common.unwrap") : t("common.wrap")}
             </Button>
             <Button
               size="md"
-              variant="primary"
+              variant="depth"
               onClick={() => {
                 copy_text_or_throw(clean_body)
                   .then(() => {
@@ -206,6 +208,7 @@ export function ThreadMessageBody({
           <SandboxedEmailRenderer
             body_background={body_background}
             disable_auto_dark_mode={disable_auto_dark_mode}
+            on_effective_dark_mode={on_effective_dark_mode}
             email_id={email_id}
             force_dark_mode={force_dark_mode}
             is_plain_text={is_plain_text}

@@ -19,11 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useEffect, useRef, useState } from "react";
-import {
-  AcademicCapIcon,
-  CheckIcon,
-  ClipboardIcon,
-} from "@heroicons/react/24/outline";
+import { AcademicCapIcon, ClipboardIcon } from "@heroicons/react/24/solid";
 import { Input, Island, IslandSection, PillButton } from "@aster/ui";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
@@ -64,7 +60,6 @@ export function AcademicDiscountSection({
   const [academic_email, set_academic_email] = useState("");
   const [submitting, set_submitting] = useState(false);
   const [resend_cooldown, set_resend_cooldown] = useState(0);
-  const [copied, set_copied] = useState(false);
   const [turnstile_token, set_turnstile_token] = useState("");
   const turnstile_ref = useRef<TurnstileWidgetRef>(null);
   const captcha_required = !!TURNSTILE_SITE_KEY;
@@ -159,8 +154,7 @@ export function AcademicDiscountSection({
     if (!academic_status?.promo_code) return;
     try {
       await copy_text_or_throw(academic_status.promo_code);
-      set_copied(true);
-      setTimeout(() => set_copied(false), 2000);
+      show_toast(t("common.copied"), "success");
     } catch {
       show_toast(t("settings.academic_copy_failed"), "error");
     }
@@ -184,11 +178,7 @@ export function AcademicDiscountSection({
             type="button"
             onClick={handle_copy}
           >
-            {copied ? (
-              <CheckIcon className="h-4 w-4 text-txt-primary" />
-            ) : (
-              <ClipboardIcon className="h-4 w-4 text-txt-muted" />
-            )}
+            <ClipboardIcon className="h-4 w-4 text-txt-muted" />
           </button>
         </div>
         <p className="mt-2 text-xs text-txt-muted">

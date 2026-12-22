@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useEffect, useSyncExternalStore } from "react";
-import { UserPlusIcon } from "@heroicons/react/24/outline";
+import { UserPlusIcon } from "@/components/icons/theme_icons";
 import { IslandSection, PillButton } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";

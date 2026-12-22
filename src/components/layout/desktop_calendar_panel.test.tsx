@@ -227,11 +227,7 @@ describe("DesktopCalendarPanel", () => {
   const render = async (is_open = true) => {
     await act(async () => {
       root.render(
-        <DesktopCalendarPanel
-          is_open={is_open}
-          is_swapping={false}
-          on_close={on_close}
-        />,
+        <DesktopCalendarPanel is_open={is_open} on_close={on_close} />,
       );
     });
   };

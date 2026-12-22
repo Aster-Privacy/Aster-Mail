@@ -22,12 +22,14 @@ import type { UpdateInstallState } from "@/components/updates/use_update_install
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { XMarkIcon } from "@heroicons/react/24/outline";
 import {
   ArrowTopRightOnSquareIcon,
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/solid";
+import {
   CheckIcon,
   ChevronDownIcon,
-  ExclamationTriangleIcon,
+  XMarkIcon,
 } from "@heroicons/react/20/solid";
 
 import { Button } from "@/components/ui/button";

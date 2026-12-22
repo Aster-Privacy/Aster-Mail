@@ -23,7 +23,8 @@ import type { MemberRetentionPolicy } from "@/services/api/family_org";
 
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { CheckIcon, LockClosedIcon } from "@heroicons/react/24/outline";
+import { CheckIcon } from "@heroicons/react/20/solid";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
 import { Switch } from "@aster/ui";
 
 import {

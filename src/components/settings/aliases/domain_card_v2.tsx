@@ -19,22 +19,30 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useEffect, useState, type CSSProperties } from "react";
+import { FLOATING_ROW_CLASS } from "./domain_purchase_flow/shared";
 import {
   GlobeAltIcon,
+  ArrowRightIcon,
+  ArrowPathIcon,
+  CalendarDaysIcon,
+  PencilSquareIcon,
+  TrashIcon,
+} from "@heroicons/react/24/solid";
+import {
+  CheckCircleIcon as StatusCheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
-  ArrowRightIcon,
-  CheckCircleIcon,
-  XMarkIcon,
-  ArrowPathIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
-import { Button, Island, Switch } from "@aster/ui";
+  ExclamationCircleIcon as StatusFailedIcon,
+  ExclamationTriangleIcon as StatusWarningIcon,
+} from "@heroicons/react/16/solid";
+import { Button, Island, Switch, Tooltip } from "@aster/ui";
 
 import { DnsRecordCard } from "./dns_record_card";
+import { RecordStatusChip } from "./record_status_chip";
 import { BimiRow } from "./bimi/bimi_row";
 import { MtaStsRow } from "./mta_sts/mta_sts_row";
 
+import type { TranslationKey } from "@/lib/i18n/types";
 import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -60,7 +68,16 @@ interface DomainCardV2Props {
   on_delete: (id: string) => void;
   on_domains_changed: () => void;
   deleting: boolean;
+  on_manage?: (tab: "dns" | "registration") => void;
 }
+
+const STATUS_TIP_KEYS: Record<string, TranslationKey> = {
+  pending: "settings.status_pending_tip",
+  verifying: "settings.status_verifying_tip",
+  dns_pending: "settings.status_dns_pending_tip",
+  suspended: "settings.status_suspended_tip",
+  failed: "settings.status_failed_tip",
+};
 
 function get_status_text_class(status: string): string {
   switch (status) {
@@ -76,18 +93,13 @@ function get_status_text_class(status: string): string {
   }
 }
 
-function VerificationIcon({ verified }: { verified: boolean }) {
-  if (verified) return <CheckCircleIcon className="w-4 h-4 text-green-500" />;
-
-  return <XMarkIcon className="w-4 h-4 text-yellow-500" />;
-}
-
 export function DomainCardV2({
   domain,
   on_setup,
   on_delete,
   on_domains_changed,
   deleting,
+  on_manage,
 }: DomainCardV2Props) {
   const { t } = use_i18n();
   const is_shared = domain.is_shared === true;
@@ -275,6 +287,8 @@ export function DomainCardV2({
     label: string;
     class_name: string;
     style?: CSSProperties;
+    icon?: "verified" | "warning" | "failed";
+    tip?: string;
   }[] = [];
 
   if (is_shared) {
@@ -286,11 +300,29 @@ export function DomainCardV2({
       class_name: "font-medium text-txt-secondary",
     });
   }
+  if (domain.status === "active") {
+    meta_items.push({
+      key: "status",
+      label: get_status_label(domain.status, t),
+      class_name: core_pending
+        ? `font-semibold ${get_status_text_class("pending")}`
+        : "font-semibold text-green-600 dark:text-green-400",
+      icon: core_pending ? "warning" : "verified",
+      tip: core_pending
+        ? t("settings.status_active_attention_tip")
+        : t("settings.status_active_tip"),
+    });
+  }
   if (domain.status !== "active") {
     meta_items.push({
       key: "status",
       label: get_status_label(domain.status, t),
       class_name: `font-semibold ${get_status_text_class(domain.status)}`,
+      icon:
+        domain.status === "suspended" || domain.status === "failed"
+          ? "failed"
+          : "warning",
+      tip: t(STATUS_TIP_KEYS[domain.status] ?? "settings.status_pending_tip"),
     });
     meta_items.push({
       key: "count",
@@ -312,266 +344,362 @@ export function DomainCardV2({
   }
 
   return (
-    <Island className="@container overflow-hidden">
-      <div
-        className={`grid grid-cols-[1.5rem_1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 p-4 ${has_action ? "@lg:grid-cols-[1.5rem_1.25rem_minmax(0,1fr)_auto_auto]" : ""}`}
+    <>
+      <Island
+        className={`@container overflow-hidden !border-0 ${FLOATING_ROW_CLASS} !rounded-[4px] first:!rounded-t-[20px] last:!rounded-b-[20px]`}
       >
-        <Button
-          aria-expanded={expanded}
-          aria-label={domain.domain_name}
-          className="h-6 w-6"
-          size="icon"
-          variant="ghost"
-          onClick={() => set_expanded(!expanded)}
+        <div
+          className={`relative grid grid-cols-[1.5rem_1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 p-4 transition-colors duration-150 hover:bg-[var(--aster-field-hover)] ${has_action ? "@lg:grid-cols-[1.5rem_1.25rem_minmax(0,1fr)_auto_auto]" : ""}`}
         >
-          {expanded ? (
-            <ChevronDownIcon className="w-4 h-4 text-txt-muted" />
-          ) : (
-            <ChevronRightIcon className="w-4 h-4 text-txt-muted rtl:-scale-x-100" />
-          )}
-        </Button>
+          <button
+            aria-expanded={expanded}
+            aria-label={domain.domain_name}
+            className="absolute inset-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
+            type="button"
+            onClick={() => set_expanded(!expanded)}
+          />
 
-        <GlobeAltIcon className="w-5 h-5 text-txt-muted" />
+          <span className="pointer-events-none relative flex size-6 items-center justify-center">
+            <ChevronRightIcon
+              className={`size-4 text-txt-muted transition-transform duration-150 ${expanded ? "rotate-90" : "rtl:-scale-x-100"}`}
+            />
+          </span>
 
-        <div className="min-w-0">
-          <p className="text-sm font-medium truncate text-txt-primary">
-            {domain.domain_name}
-          </p>
-          {meta_items.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5 text-xs">
-              {meta_items.map((item, index) => (
-                <span
-                  key={item.key}
-                  className="inline-flex items-center gap-x-1.5"
-                >
-                  {index > 0 && (
-                    <span aria-hidden="true" className="text-txt-muted">
-                      ·
-                    </span>
-                  )}
+          <GlobeAltIcon className="pointer-events-none relative size-5 text-txt-muted" />
+
+          <div className="pointer-events-none relative min-w-0">
+            <p className="text-sm font-medium truncate text-txt-primary">
+              {domain.domain_name}
+            </p>
+            {meta_items.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5 text-xs">
+                {meta_items.map((item, index) => (
                   <span
-                    className={`whitespace-nowrap ${item.class_name}`}
-                    style={item.style}
+                    key={item.key}
+                    className="inline-flex items-center gap-x-1.5"
                   >
-                    {item.label}
+                    {index > 0 && (
+                      <span aria-hidden="true" className="text-txt-muted">
+                        ·
+                      </span>
+                    )}
+                    {item.tip ? (
+                      <Tooltip tip={item.tip}>
+                        <span
+                          className={`pointer-events-auto cursor-default inline-flex items-center gap-1 whitespace-nowrap ${item.class_name}`}
+                          style={item.style}
+                        >
+                          {item.icon === "verified" && (
+                            <StatusCheckIcon className="size-3.5 shrink-0" />
+                          )}
+                          {item.icon === "warning" && (
+                            <StatusWarningIcon className="size-3.5 shrink-0" />
+                          )}
+                          {item.icon === "failed" && (
+                            <StatusFailedIcon className="size-3.5 shrink-0" />
+                          )}
+                          {item.label}
+                        </span>
+                      </Tooltip>
+                    ) : (
+                      <span
+                        className={`inline-flex items-center gap-1 whitespace-nowrap ${item.class_name}`}
+                        style={item.style}
+                      >
+                        {item.icon === "verified" && (
+                          <StatusCheckIcon className="size-3.5 shrink-0" />
+                        )}
+                        {item.icon === "warning" && (
+                          <StatusWarningIcon className="size-3.5 shrink-0" />
+                        )}
+                        {item.icon === "failed" && (
+                          <StatusFailedIcon className="size-3.5 shrink-0" />
+                        )}
+                        {item.label}
+                      </span>
+                    )}
                   </span>
-                </span>
-              ))}
-            </div>
-          )}
-          {domain.status !== "active" &&
-            domain_receives_mail(domain.status) && (
-              <p className="text-xs mt-0.5 text-txt-muted">
-                {t("settings.domain_receives_mail_send_pending")}
-              </p>
-            )}
-          {domain.downgrade_grace_expires_at && (
-            <p className="text-xs mt-0.5 text-amber-700 dark:text-amber-400">
-              {t("settings.domain_grace_upgrade_hint")}
-            </p>
-          )}
-        </div>
-
-        {has_action && (
-          <div className="col-start-3 col-span-2 row-start-2 mt-2.5 flex @lg:col-start-4 @lg:col-span-1 @lg:row-start-1 @lg:mt-0">
-            {show_setup_action ? (
-              <Button
-                className="shrink-0 whitespace-nowrap"
-                size="md"
-                variant="secondary"
-                onClick={() => on_setup(domain)}
-              >
-                {t("settings.continue_setup")}
-                <ArrowRightIcon className="w-4 h-4 rtl:-scale-x-100" />
-              </Button>
-            ) : (
-              <Button
-                className="shrink-0 whitespace-nowrap"
-                disabled={verifying}
-                size="md"
-                variant="secondary"
-                onClick={handle_verify}
-              >
-                <ArrowPathIcon
-                  className={`w-4 h-4 ${verifying ? "animate-spin" : ""}`}
-                />
-                {t("settings.verify_all_records")}
-              </Button>
-            )}
-          </div>
-        )}
-
-        {!is_shared && (
-          <Button
-            aria-label={t("common.delete")}
-            className={`row-start-1 col-start-4 text-red-500 hover:text-red-500 hover:bg-red-500/10 ${has_action ? "@lg:col-start-5" : ""}`}
-            disabled={deleting}
-            size="icon"
-            variant="ghost"
-            onClick={() => on_delete(domain.id)}
-          >
-            {deleting ? (
-              <Spinner size="md" />
-            ) : (
-              <TrashIcon className="w-4 h-4" />
-            )}
-          </Button>
-        )}
-      </div>
-
-      {expanded && (
-        <div className="px-4 pb-4 pt-4 border-t border-[var(--aster-island-divider,var(--aster-floating-divider,var(--border-secondary)))]">
-          <div className="flex items-center gap-4 mb-4">
-            {[
-              { label: "TXT", verified: domain.txt_verified },
-              { label: "MX", verified: domain.mx_verified },
-              { label: "SPF", verified: domain.spf_verified },
-              { label: "DKIM", verified: domain.dkim_verified },
-              { label: "DMARC", verified: domain.dmarc_configured },
-            ].map(({ label, verified }) => (
-              <div key={label} className="flex items-center gap-1.5">
-                <VerificationIcon verified={verified} />
-                <span className="text-xs text-txt-secondary">{label}</span>
-              </div>
-            ))}
-          </div>
-
-          {is_shared && (
-            <p className="text-xs text-txt-muted mb-4">
-              {t("settings.domain_shared_hint")}
-            </p>
-          )}
-
-          {!is_shared &&
-            domain.status !== "active" &&
-            verification_count < 5 && (
-              <p className="text-xs text-txt-muted mb-4">
-                {t("settings.domain_pending_hint")}
-              </p>
-            )}
-
-          <div>
-            <button
-              className="flex items-center gap-2 text-sm font-medium text-txt-secondary hover:text-txt-primary transition-colors mb-3"
-              type="button"
-              onClick={handle_view_dns}
-            >
-              {dns_loading ? (
-                <ArrowPathIcon className="w-4 h-4 animate-spin" />
-              ) : show_dns ? (
-                <ChevronDownIcon className="w-4 h-4" />
-              ) : (
-                <ChevronRightIcon className="w-4 h-4 rtl:-scale-x-100" />
-              )}
-              {t("settings.view_dns_records")}
-            </button>
-
-            {show_dns && dns_records && (
-              <div className="space-y-2 mb-4 ps-6">
-                {dns_records.map((record, index) => (
-                  <DnsRecordCard
-                    key={index}
-                    domain_id={is_shared ? undefined : domain.id}
-                    record={record}
-                    on_record_replaced={handle_short_key_record}
-                  />
                 ))}
               </div>
             )}
-
-            {!is_shared && domain.bimi_available === true && (
-              <BimiRow domain={domain} on_changed={on_domains_changed} />
+            {domain.status !== "active" &&
+              domain_receives_mail(domain.status) && (
+                <p className="text-xs mt-0.5 text-txt-muted">
+                  {t("settings.domain_receives_mail_send_pending")}
+                </p>
+              )}
+            {domain.downgrade_grace_expires_at && (
+              <p className="text-xs mt-0.5 text-amber-700 dark:text-amber-400">
+                {t("settings.domain_grace_upgrade_hint")}
+              </p>
             )}
+          </div>
 
-            {!is_shared && domain.mta_sts_available === true && (
-              <MtaStsRow domain={domain} on_changed={on_domains_changed} />
-            )}
-
-            {!is_shared && domain.status === "active" && (
-              <>
-                <button
-                  className="flex items-center gap-2 text-sm font-medium text-txt-secondary hover:text-txt-primary transition-colors mb-3"
-                  type="button"
-                  onClick={() => set_show_advanced(!show_advanced)}
+          {has_action && (
+            <div className="relative col-start-3 col-span-2 row-start-2 mt-2.5 flex @lg:col-start-4 @lg:col-span-1 @lg:row-start-1 @lg:mt-0">
+              {show_setup_action ? (
+                <Button
+                  className="shrink-0 whitespace-nowrap"
+                  size="md"
+                  variant="secondary"
+                  onClick={() => on_setup(domain)}
                 >
-                  {show_advanced ? (
-                    <ChevronDownIcon className="w-4 h-4" />
+                  {t("settings.continue_setup")}
+                  <ArrowRightIcon className="w-4 h-4 rtl:-scale-x-100" />
+                </Button>
+              ) : (
+                <Button
+                  className="shrink-0 whitespace-nowrap"
+                  disabled={verifying}
+                  size="md"
+                  variant="secondary"
+                  onClick={handle_verify}
+                >
+                  <ArrowPathIcon
+                    className={`w-4 h-4 ${verifying ? "animate-spin" : ""}`}
+                  />
+                  {t("settings.verify_all_records")}
+                </Button>
+              )}
+            </div>
+          )}
+
+          {!is_shared && (
+            <Button
+              aria-label={t("common.delete")}
+              className={`relative row-start-1 col-start-4 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)] ${has_action ? "@lg:col-start-5" : ""}`}
+              disabled={deleting}
+              size="icon"
+              variant="ghost"
+              onClick={() => on_delete(domain.id)}
+            >
+              {deleting ? (
+                <Spinner size="md" />
+              ) : (
+                <TrashIcon className="w-4 h-4" />
+              )}
+            </Button>
+          )}
+        </div>
+      </Island>
+
+      {expanded && (
+        <div
+          className={`aster_island_panel ${FLOATING_ROW_CLASS} !rounded-[4px] last:!rounded-b-[20px]`}
+        >
+          <div className="flex flex-col gap-4 p-4">
+            <div className="flex flex-wrap gap-2">
+              {[
+                {
+                  label: "TXT" as const,
+                  verified: domain.txt_verified,
+                  tip: "common.dns_check_txt_tip" as const,
+                },
+                {
+                  label: "MX" as const,
+                  verified: domain.mx_verified,
+                  tip: "common.dns_check_mx_tip" as const,
+                },
+                {
+                  label: "SPF" as const,
+                  verified: domain.spf_verified,
+                  tip: "common.dns_check_spf_tip" as const,
+                },
+                {
+                  label: "DKIM" as const,
+                  verified: domain.dkim_verified,
+                  tip: "common.dns_check_dkim_tip" as const,
+                },
+                {
+                  label: "DMARC" as const,
+                  verified: domain.dmarc_configured,
+                  tip: "common.dns_check_dmarc_tip" as const,
+                },
+              ].map(({ label, verified, tip }) => (
+                <RecordStatusChip
+                  about={tip}
+                  key={label}
+                  label={label}
+                  status={verified ? "verified" : "warning"}
+                />
+              ))}
+            </div>
+
+            {is_shared && (
+              <p className="text-[13px] leading-5 text-txt-muted">
+                {t("settings.domain_shared_hint")}
+              </p>
+            )}
+
+            {!is_shared &&
+              domain.status !== "active" &&
+              verification_count < 5 && (
+                <p className="text-[13px] leading-5 text-txt-muted">
+                  {t("settings.domain_pending_hint")}
+                </p>
+              )}
+
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  disabled={dns_loading}
+                  size="md"
+                  variant="secondary"
+                  onClick={handle_view_dns}
+                >
+                  {dns_loading ? (
+                    <ArrowPathIcon className="w-4 h-4 animate-spin" />
                   ) : (
-                    <ChevronRightIcon className="w-4 h-4 rtl:-scale-x-100" />
+                    <GlobeAltIcon className="w-4 h-4" />
                   )}
-                  {t("settings.advanced_settings")}
-                </button>
+                  {show_dns
+                    ? t("settings.domain_action_hide_records")
+                    : t("settings.view_dns_records")}
+                </Button>
+                {!is_shared && (
+                  <Button
+                    disabled={verifying}
+                    size="md"
+                    variant="secondary"
+                    onClick={handle_verify}
+                  >
+                    <ArrowPathIcon
+                      className={`w-4 h-4 ${verifying ? "animate-spin" : ""}`}
+                    />
+                    {t("settings.verify_all_records")}
+                  </Button>
+                )}
+                {!is_shared && on_manage && (
+                  <>
+                    <Button
+                      size="md"
+                      variant="secondary"
+                      onClick={() => on_manage("dns")}
+                    >
+                      <PencilSquareIcon className="w-4 h-4" />
+                      {t("settings.domain_action_manage_dns")}
+                    </Button>
+                    <Button
+                      size="md"
+                      variant="secondary"
+                      onClick={() => on_manage("registration")}
+                    >
+                      <CalendarDaysIcon className="w-4 h-4" />
+                      {t("settings.domain_action_registration")}
+                    </Button>
+                  </>
+                )}
+              </div>
 
-                {show_advanced && (
-                  <div className="space-y-4 ps-6">
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-txt-primary">
-                          {t("settings.catch_all_label")}
-                        </p>
-                        <p className="text-xs mt-0.5 text-txt-muted">
-                          {t("settings.catch_all_description")}
-                        </p>
-                      </div>
-                      <Switch
-                        aria-label={t("settings.catch_all_label")}
-                        checked={catch_all_pending ?? domain.catch_all_enabled}
-                        disabled={catch_all_saving}
-                        size="lg"
-                        onCheckedChange={handle_toggle_catch_all}
-                      />
-                    </div>
+              {show_dns && dns_records && (
+                <div className="space-y-3">
+                  {dns_records.map((record, index) => (
+                    <DnsRecordCard
+                      key={index}
+                      domain_id={is_shared ? undefined : domain.id}
+                      record={record}
+                      on_record_replaced={handle_short_key_record}
+                    />
+                  ))}
+                </div>
+              )}
 
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-txt-primary">
-                          {t("settings.rotate_dkim_key")}
-                        </p>
-                        <p className="text-xs mt-0.5 text-txt-muted">
-                          {t(
-                            dns_managed_by_aster
-                              ? "settings.rotate_dkim_description_managed"
-                              : "settings.rotate_dkim_description",
-                          )}
-                        </p>
-                      </div>
-                      <Button
-                        disabled={dkim_rotating}
-                        variant="outline"
-                        onClick={() => set_dkim_rotate_confirm_open(true)}
-                      >
-                        <ArrowPathIcon
-                          className={`w-3.5 h-3.5 ${dkim_rotating ? "animate-spin" : ""}`}
-                        />
-                        {t("settings.rotate_label")}
-                      </Button>
-                    </div>
+              {!is_shared && domain.bimi_available === true && (
+                <BimiRow domain={domain} on_changed={on_domains_changed} />
+              )}
 
-                    {rotated_dkim_record && (
-                      <div className="space-y-2">
-                        <div
-                          className="p-3 rounded-lg border"
-                          data-testid="dkim_rotated_banner"
-                          style={{
-                            backgroundColor: "var(--color-warning)",
-                            borderColor: "var(--color-warning)",
-                            color: "#1a1200",
-                          }}
-                        >
-                          <p className="text-sm font-semibold">
-                            {t("settings.dkim_rotated_warning_title")}
+              {!is_shared && domain.mta_sts_available === true && (
+                <MtaStsRow domain={domain} on_changed={on_domains_changed} />
+              )}
+
+              {!is_shared && domain.status === "active" && (
+                <>
+                  <button
+                    className="flex items-center gap-2 text-sm font-medium text-txt-secondary hover:text-txt-primary transition-colors mb-3"
+                    type="button"
+                    onClick={() => set_show_advanced(!show_advanced)}
+                  >
+                    {show_advanced ? (
+                      <ChevronDownIcon className="w-4 h-4" />
+                    ) : (
+                      <ChevronRightIcon className="w-4 h-4 rtl:-scale-x-100" />
+                    )}
+                    {t("settings.advanced_settings")}
+                  </button>
+
+                  {show_advanced && (
+                    <div className="space-y-4 ps-6">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-txt-primary">
+                            {t("settings.catch_all_label")}
                           </p>
-                          <p className="text-xs mt-1">
-                            {t("settings.dkim_rotated_warning_body")}
+                          <p className="text-xs mt-0.5 text-txt-muted">
+                            {t("settings.catch_all_description")}
                           </p>
                         </div>
-                        <DnsRecordCard record={rotated_dkim_record} />
+                        <Switch
+                          aria-label={t("settings.catch_all_label")}
+                          checked={
+                            catch_all_pending ?? domain.catch_all_enabled
+                          }
+                          disabled={catch_all_saving}
+                          size="lg"
+                          onCheckedChange={handle_toggle_catch_all}
+                        />
                       </div>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
+
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-txt-primary">
+                            {t("settings.rotate_dkim_key")}
+                          </p>
+                          <p className="text-xs mt-0.5 text-txt-muted">
+                            {t(
+                              dns_managed_by_aster
+                                ? "settings.rotate_dkim_description_managed"
+                                : "settings.rotate_dkim_description",
+                            )}
+                          </p>
+                        </div>
+                        <Button
+                          disabled={dkim_rotating}
+                          variant="outline"
+                          onClick={() => set_dkim_rotate_confirm_open(true)}
+                        >
+                          <ArrowPathIcon
+                            className={`w-3.5 h-3.5 ${dkim_rotating ? "animate-spin" : ""}`}
+                          />
+                          {t("settings.rotate_label")}
+                        </Button>
+                      </div>
+
+                      {rotated_dkim_record && (
+                        <div className="space-y-2">
+                          <div
+                            className="p-3 rounded-lg border"
+                            data-testid="dkim_rotated_banner"
+                            style={{
+                              backgroundColor: "var(--color-warning)",
+                              borderColor: "var(--color-warning)",
+                              color: "#1a1200",
+                            }}
+                          >
+                            <p className="text-sm font-semibold">
+                              {t("settings.dkim_rotated_warning_title")}
+                            </p>
+                            <p className="text-xs mt-1">
+                              {t("settings.dkim_rotated_warning_body")}
+                            </p>
+                          </div>
+                          <DnsRecordCard record={rotated_dkim_record} />
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -594,6 +722,6 @@ export function DomainCardV2({
         title={t("settings.rotate_dkim_confirm_title")}
         variant={dns_managed_by_aster ? "info" : "warning"}
       />
-    </Island>
+    </>
   );
 }

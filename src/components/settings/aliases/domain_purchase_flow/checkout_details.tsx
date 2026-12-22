@@ -44,15 +44,14 @@ import {
   LockClosedIcon,
   ServerStackIcon,
   TagIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
 
 import { tld_description } from "./domain_rows";
 import { get_tld_info } from "./tld_info";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { domain_tld } from "@/components/settings/aliases/domain_results_utils";
-
-const DIVIDER = "border-[var(--aster-island-divider,var(--border-secondary))]";
+import { FLOATING_ROW_CLASS } from "./shared";
 
 type SpecIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -69,17 +68,15 @@ export const SUPPORTED_RECORD_TYPES = [
 function SpecRow({
   label,
   icon: RowIcon,
-  first,
   children,
 }: {
   label: string;
   icon: SpecIcon;
-  first: boolean;
   children: ReactNode;
 }) {
   return (
     <div
-      className={`grid grid-cols-1 gap-x-6 gap-y-0.5 px-5 py-3 @lg:grid-cols-[210px_minmax(0,1fr)] ${first ? "" : `border-t ${DIVIDER}`}`}
+      className={`grid grid-cols-1 gap-x-6 gap-y-0.5 px-5 py-3 @lg:grid-cols-[210px_minmax(0,1fr)] ${FLOATING_ROW_CLASS}`}
       data-testid="domain-spec-row"
     >
       <dt className="flex items-start gap-2.5 text-[13px] leading-5 text-txt-muted">
@@ -193,18 +190,13 @@ export function DomainSpecSheet({
 
   return (
     <Island
-      className="@container overflow-hidden"
+      className="@container overflow-hidden !bg-transparent"
       data-testid="domain-spec-sheet"
       padding="none"
     >
-      <dl>
-        {rows.map((row, index) => (
-          <SpecRow
-            key={row.label}
-            first={index === 0}
-            icon={row.icon}
-            label={row.label}
-          >
+      <dl className="grid gap-0.5">
+        {rows.map((row) => (
+          <SpecRow key={row.label} icon={row.icon} label={row.label}>
             {row.value}
           </SpecRow>
         ))}
@@ -225,11 +217,11 @@ export function AfterPaySteps() {
 
   return (
     <Island
-      className="@container overflow-hidden"
+      className="@container overflow-hidden !bg-transparent"
       data-testid="domain-after-pay"
       padding="none"
     >
-      <ol className="flex flex-col gap-x-2.5 gap-y-2 px-5 py-4 @2xl:flex-row @2xl:items-center @2xl:justify-between">
+      <ol className="flex flex-col gap-x-2.5 gap-y-2 rounded-[4px] rounded-t-[20px] bg-[var(--settings-surface,var(--bg-secondary))] px-5 py-4 @2xl:flex-row @2xl:items-center @2xl:justify-between">
         {steps.map((step, index) => (
           <li
             key={step}
@@ -245,9 +237,7 @@ export function AfterPaySteps() {
           </li>
         ))}
       </ol>
-      <p
-        className={`border-t px-5 py-3 text-[13px] leading-5 text-txt-secondary ${DIVIDER}`}
-      >
+      <p className="mt-0.5 rounded-[4px] rounded-b-[20px] bg-[var(--settings-surface,var(--bg-secondary))] px-5 py-3 text-[13px] leading-5 text-txt-secondary">
         {t("settings.domain_purchase_how_live_desc")}
       </p>
     </Island>
@@ -285,13 +275,9 @@ export function DomainFaq() {
   ];
 
   return (
-    <Island
-      className="divide-y divide-[var(--aster-island-divider,var(--border-secondary))]"
-      data-testid="domain-faq"
-      padding="none"
-    >
+    <Island className="domain_faq_rows" data-testid="domain-faq" padding="none">
       {items.map((item) => (
-        <details key={item.question} className="group">
+        <details key={item.question} className="group domain_faq_row">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-medium text-txt-primary [&::-webkit-details-marker]:hidden">
             <item.icon
               aria-hidden="true"
@@ -303,7 +289,7 @@ export function DomainFaq() {
               className="h-4 w-4 flex-shrink-0 text-txt-muted group-open:rotate-180"
             />
           </summary>
-          <p className="max-w-[72ch] ps-14 pe-5 pb-5 text-[14px] leading-relaxed text-txt-secondary">
+          <p className="text-pretty ps-14 pe-14 pb-5 text-[14px] leading-relaxed text-txt-secondary">
             {item.answer}
           </p>
         </details>

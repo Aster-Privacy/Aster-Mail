@@ -23,8 +23,9 @@ import type { UserPreferences } from "@/services/api/preferences";
 import type { TranslationKey } from "@/lib/i18n";
 
 import { useState } from "react";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
-  StarIcon,
+  StarIcon as StarSolidIcon,
   ArchiveBoxIcon,
   InboxIcon,
   TrashIcon,
@@ -41,12 +42,11 @@ import {
   MoonIcon,
   SunIcon,
   InformationCircleIcon,
-  ArrowDownTrayIcon,
   Squares2X2Icon,
+  ArrowDownTrayIcon,
   TagIcon,
   LanguageIcon,
-} from "@heroicons/react/24/outline";
-import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
+} from "@heroicons/react/24/solid";
 
 import { format_safe_date } from "./mobile_thread_message";
 import {
@@ -390,8 +390,8 @@ export function MobileActionMenuSheet({
               type="button"
               onClick={on_spam}
             >
-              <ReportSpamIcon className="h-5 w-5 text-[var(--text-muted)]" />
-              <span className="text-[14px] text-[var(--text-primary)]">
+              <ReportSpamIcon className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+              <span className="text-[14px] text-amber-600 dark:text-amber-400">
                 {t("mail.report_spam")}
               </span>
             </button>
@@ -401,8 +401,12 @@ export function MobileActionMenuSheet({
             type="button"
             onClick={on_trash}
           >
-            <TrashIcon className="h-5 w-5 text-[var(--color-danger,#ef4444)]" />
-            <span className="text-[14px] text-[var(--color-danger,#ef4444)]">
+            <TrashIcon
+              className={`h-5 w-5 ${menu_message?.is_trashed ? "text-[var(--color-danger,#ef4444)]" : "text-[var(--text-secondary)]"}`}
+            />
+            <span
+              className={`text-[14px] ${menu_message?.is_trashed ? "text-[var(--color-danger,#ef4444)]" : "text-[var(--text-primary)]"}`}
+            >
               {menu_message?.is_trashed
                 ? t("mail.delete_permanently")
                 : t("mail.move_to_trash")}
@@ -535,8 +539,8 @@ export function MobileActionMenuSheet({
                 type="button"
                 onClick={on_report_phishing}
               >
-                <ReportPhishingIcon className="h-5 w-5 text-amber-500" />
-                <span className="text-[14px] text-amber-500">
+                <ReportPhishingIcon className="h-5 w-5 text-red-600 dark:text-red-400" />
+                <span className="text-[14px] text-red-600 dark:text-red-400">
                   {is_phishing_reported
                     ? t("common.reported_as_phishing")
                     : t("common.report_phishing")}
@@ -739,7 +743,7 @@ export function MobileToolbarCustomizerSheet({
 
           return (
             <div key={group} className="mb-3">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <p className="mb-2 text-[12px] font-semibold text-[var(--text-muted)]">
                 {group_label}
               </p>
               <div className="space-y-1">

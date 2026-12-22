@@ -28,7 +28,7 @@ import {
   useMemo,
 } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { XMarkIcon } from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 
 import { useTheme } from "@/contexts/theme_context";

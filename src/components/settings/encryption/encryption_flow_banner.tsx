@@ -18,84 +18,60 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useMemo } from "react";
-import { LockClosedIcon } from "@heroicons/react/24/outline";
-import { Island } from "@aster/ui";
-
 import { use_i18n } from "@/lib/i18n/context";
 
-const GROUP_SIZE = 4;
-const GROUP_COUNT = 4;
-const HAIRLINE = "color-mix(in srgb, var(--text-primary) 12%, transparent)";
-
-function generate_hex_groups(): string {
-  const bytes = new Uint8Array((GROUP_COUNT * GROUP_SIZE) / 2);
-
-  crypto.getRandomValues(bytes);
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
-    "",
-  );
-
-  return hex.match(new RegExp(`.{1,${GROUP_SIZE}}`, "g"))?.join(" ") || hex;
-}
-
-function to_hex_groups(fingerprint: string): string {
-  const hex = fingerprint.replace(/[^0-9a-f]/gi, "").toLowerCase();
-  const truncated = hex.slice(0, GROUP_COUNT * GROUP_SIZE);
-
-  return (
-    truncated.match(new RegExp(`.{1,${GROUP_SIZE}}`, "g"))?.join(" ") ||
-    truncated
-  );
-}
-
-function flow_link() {
-  return (
-    <span className="flex flex-shrink-0 items-center gap-1.5">
-      <span className="h-px w-5" style={{ background: HAIRLINE }} />
-      <LockClosedIcon
-        aria-hidden="true"
-        className="h-4 w-4 text-txt-secondary"
-      />
-      <span className="h-px w-5" style={{ background: HAIRLINE }} />
-    </span>
-  );
-}
-
-interface EncryptionFlowBannerProps {
-  your_fingerprint?: string;
-}
-
-export function EncryptionFlowBanner({
-  your_fingerprint,
-}: EncryptionFlowBannerProps) {
+export function EncryptionFlowBanner() {
   const { t } = use_i18n();
-  const fallback_hex = useMemo(() => generate_hex_groups(), []);
-  const display_hex = your_fingerprint
-    ? to_hex_groups(your_fingerprint)
-    : fallback_hex;
 
   return (
-    <Island padding="md">
-      <p className="text-[15px] font-semibold text-txt-primary">
-        {t("settings.encryption_banner_title")}
-      </p>
-      <p className="mt-1 text-[14px] leading-5 text-txt-secondary">
-        {t("settings.encryption_banner_subtitle")}
-      </p>
-      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="text-[13px] font-medium text-txt-primary">
-          {t("settings.encryption_banner_you")}
-        </span>
-        {flow_link()}
-        <span className="font-mono text-[12.5px] tracking-wider text-txt-secondary">
-          {display_hex}
-        </span>
-        {flow_link()}
-        <span className="text-[13px] font-medium text-txt-primary">
-          {t("settings.encryption_banner_recipient")}
-        </span>
+    <>
+      <div className="flex min-h-[76px] select-none items-center px-6">
+        <div className="flex items-center gap-2.5">
+          <img
+            src="/text_logo.png"
+            alt="Aster"
+            width={800}
+            height={199}
+            className="encryption_brand_wordmark w-auto shrink-0 object-contain"
+            style={{
+              height: "calc(28px * var(--font-scale, 1))",
+              transform: "translateY(0px)",
+            }}
+            draggable={false}
+          />
+          <h2
+            className="encryption_brand_title text-[30px] font-semibold leading-none tracking-[-0.02em] text-txt-primary"
+            style={{ fontSize: "calc(30px * var(--font-scale, 1))" }}
+          >
+            {t("settings.encryption_title")}
+          </h2>
+        </div>
       </div>
-    </Island>
+      <div className="space-y-2 px-6 pb-5 pt-4">
+        <h3 className="text-base font-semibold text-txt-primary">
+          {t("settings.end_to_end_encryption")}
+        </h3>
+        <p className="text-sm leading-relaxed text-txt-secondary">
+          {t("settings.encryption_banner_subtitle")}
+        </p>
+        <h3 className="pt-2 text-base font-semibold text-txt-primary">
+          {t("settings.encryption_pq_heading")}
+        </h3>
+        <p className="text-sm leading-relaxed text-txt-secondary">
+          {t("settings.encryption_pq_detail")}
+        </p>
+        <p className="text-sm leading-relaxed text-txt-secondary">
+          {t("settings.encryption_pq_compatibility")}
+        </p>
+        <a
+          className="inline-block pt-1 text-sm font-medium text-brand hover:underline focus-visible:underline"
+          href="https://astermail.org/support/articles/security-encryption/how-encryption-works"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {t("common.learn_more")}
+        </a>
+      </div>
+    </>
   );
 }

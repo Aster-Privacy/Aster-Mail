@@ -28,6 +28,9 @@ const PENDING_ORDER_KEY = "aster_pending_domain_order";
 
 export type PurchaseView = "search" | "confirm" | "progress";
 
+export const FLOATING_ROW_CLASS =
+  "rounded-[4px] bg-[var(--settings-surface,var(--bg-secondary))] first:rounded-t-[20px] last:rounded-b-[20px]";
+
 const OPTION_CARD_CLASS =
   "flex h-full w-full flex-col items-start rounded-[var(--aster-island-radius,16px)] border-2 bg-[var(--island-bg,color-mix(in_srgb,var(--bg-primary)_96%,#000000))] dark:bg-[var(--island-bg,color-mix(in_srgb,var(--bg-primary)_94.5%,#ffffff))] px-4 py-4 text-start transition-[border-color,background-color] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]";
 

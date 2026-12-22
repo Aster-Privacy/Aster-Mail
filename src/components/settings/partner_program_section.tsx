@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useCallback, useState } from "react";
-import { BanknotesIcon } from "@heroicons/react/24/outline";
+import { BanknotesIcon } from "@/components/icons/theme_icons";
 import { IslandSection, PillButton } from "@aster/ui";
 
 import { PartnerApplicationModal } from "@/components/settings/partner_application_modal";

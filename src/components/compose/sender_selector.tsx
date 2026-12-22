@@ -35,10 +35,12 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronDownIcon,
-  CheckIcon,
   MagnifyingGlassIcon,
   PlusIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
+
+import { CheckCircleIcon } from "@heroicons/react/24/solid";
+import { ChevronUpDownIcon } from "@heroicons/react/16/solid";
 
 import { Badge } from "@aster/ui";
 
@@ -210,7 +212,7 @@ function render_option(
   return (
     <div
       key={option.id}
-      className="aster_menu_row w-full"
+      className="aster_menu_row w-full mb-0.5"
       data-active={is_active || undefined}
       data-disabled={disabled || undefined}
       data-ripple-row
@@ -248,7 +250,10 @@ function render_option(
           )}
         </span>
         {is_selected && (
-          <CheckIcon className="w-4 h-4 flex-shrink-0 text-txt-primary" />
+          <CheckCircleIcon
+            aria-hidden="true"
+            className="h-[18px] w-[18px] flex-shrink-0 text-[var(--accent-blue)]"
+          />
         )}
       </button>
       {pin_enabled && (
@@ -259,7 +264,7 @@ function render_option(
               : t("common.pin_preferred_sender")
           }
           aria-pressed={is_preferred}
-          className="aster_menu_row_action"
+          className="aster_menu_row_action size-8"
           data-on={is_preferred || undefined}
           title={
             is_preferred
@@ -273,7 +278,7 @@ function render_option(
           }}
         >
           <PinIcon
-            className={`w-4 h-4 transition-transform duration-200 ${is_preferred ? "-rotate-[38deg]" : ""}`}
+            className={`w-[17px] h-[17px] transition-transform duration-200 ${is_preferred ? "-rotate-[38deg]" : ""}`}
             filled={is_preferred}
           />
         </button>
@@ -807,21 +812,30 @@ export function SenderSelector({
                           </p>
                         </div>
                         {on_set_ghost_expiry && (
-                          <select
-                            className="text-[11px] h-7 px-2 rounded-[var(--aster-radius-item)] bg-[var(--aster-field-bg)] border-0 appearance-none cursor-pointer text-txt-secondary outline-none focus:ring-2 focus:ring-[var(--accent-color)]"
-                            value={ghost_expiry_days}
-                            onChange={(e) => {
-                              e.stopPropagation();
-                              on_set_ghost_expiry(Number(e.target.value));
-                            }}
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {GHOST_EXPIRY_OPTIONS.map((days) => (
-                              <option key={days} value={days}>
-                                {`${format_number(days)}${t("common.time_days_short")}`}
-                              </option>
-                            ))}
-                          </select>
+                          <span className="relative flex-shrink-0">
+                            <select
+                              aria-label={t("common.hide_real_address_expiry", {
+                                days: ghost_expiry_days,
+                              })}
+                              className="h-7 cursor-pointer appearance-none rounded-full border-0 bg-[var(--aster-field-bg)] pl-3 pr-7 text-xs font-medium text-txt-secondary outline-none transition-colors hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+                              value={ghost_expiry_days}
+                              onChange={(e) => {
+                                e.stopPropagation();
+                                on_set_ghost_expiry(Number(e.target.value));
+                              }}
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {GHOST_EXPIRY_OPTIONS.map((days) => (
+                                <option key={days} value={days}>
+                                  {`${format_number(days)}${t("common.time_days_short")}`}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronUpDownIcon
+                              aria-hidden="true"
+                              className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-txt-muted"
+                            />
+                          </span>
                         )}
                       </button>
                       {ghost_error && (

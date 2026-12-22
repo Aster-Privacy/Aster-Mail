@@ -21,7 +21,8 @@
 import type { RelatedPersonEntry } from "@/types/contacts";
 import type { TranslationKey } from "@/lib/i18n";
 
-import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Tooltip } from "@aster/ui";
 
 import { FIELD_CLASS } from "./helpers";
@@ -124,7 +125,10 @@ export function RelationList({
                 readOnly={disabled}
                 value={decoded.label}
                 onChange={(event) =>
-                  update_at(index, set_relation_label(entry, event.target.value))
+                  update_at(
+                    index,
+                    set_relation_label(entry, event.target.value),
+                  )
                 }
               />
             )}
@@ -150,7 +154,10 @@ export function RelationList({
           className="aster_pill aster_pill_tonal aster_pill_sm"
           type="button"
           onClick={() =>
-            on_change([...entries, encode_relation(DEFAULT_RELATION_KIND, "", "")])
+            on_change([
+              ...entries,
+              encode_relation(DEFAULT_RELATION_KIND, "", ""),
+            ])
           }
         >
           <PlusIcon className="w-3.5 h-3.5" />

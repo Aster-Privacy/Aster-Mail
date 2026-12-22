@@ -20,7 +20,7 @@
 //
 import type {} from "@/lib/i18n/types";
 
-import { ClockIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { ClockIcon, TrashIcon } from "@heroicons/react/24/solid";
 import { Island, IslandIconButton, IslandRow } from "@aster/ui";
 
 import {
@@ -31,7 +31,10 @@ import {
 
 import { use_i18n } from "@/lib/i18n/context";
 import { type ImportJob } from "@/services/api/email_import";
-import { can_delete_job, get_display_status } from "@/services/import/job_state";
+import {
+  can_delete_job,
+  get_display_status,
+} from "@/services/import/job_state";
 import { app_locale } from "@/utils/date_format";
 
 export function ImportJobCard({

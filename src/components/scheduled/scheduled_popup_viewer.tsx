@@ -18,21 +18,22 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import type { TranslationKey } from "@/lib/i18n";
 
 import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  XMarkIcon,
   ArrowsPointingOutIcon,
   ArrowsPointingInIcon,
   ArrowTopRightOnSquareIcon,
   PaperAirplaneIcon,
   PencilIcon,
   TrashIcon,
-  EllipsisHorizontalIcon,
   ClockIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { EllipsisHorizontalIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { Button } from "@/components/ui/button";
 import { ScheduledFailureBanner } from "@/components/scheduled/scheduled_failure_banner";
@@ -434,7 +435,7 @@ export function ScheduledPopupViewer({
         <Button
           data-no-drag
           aria-label={t("mail.cancel_scheduled_email")}
-          className="h-7 w-7 text-txt-muted hover:text-red-500"
+          className="h-7 w-7 text-txt-muted hover:text-txt-primary"
           disabled={is_cancelling}
           size="icon"
           variant="ghost"
@@ -471,9 +472,11 @@ export function ScheduledPopupViewer({
                     onClick={handle_edit}
                   >
                     <PencilIcon className="w-4 h-4 me-2" />
-                    {is_loading_content
-                      ? t("common.loading")
-                      : t("common.edit_reschedule")}
+                    {is_loading_content ? (
+                      <SectionSpinner className="w-auto py-0" />
+                    ) : (
+                      t("common.edit_reschedule")
+                    )}
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />

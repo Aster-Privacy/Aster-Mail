@@ -21,7 +21,7 @@
 import type { CSSProperties } from "react";
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 import { Checkbox, Tooltip } from "@aster/ui";
 
 import {

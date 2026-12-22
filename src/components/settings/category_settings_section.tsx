@@ -29,15 +29,15 @@ import {
   IslandSections,
   UpgradeBtn,
 } from "@aster/ui";
+import { PlusIcon } from "@heroicons/react/16/solid";
 import {
-  PlusIcon,
   PencilIcon,
   TrashIcon,
-  Squares2X2Icon,
   LockClosedIcon,
   BellIcon,
   BellSlashIcon,
-} from "@heroicons/react/24/outline";
+  Squares2X2Icon,
+} from "@heroicons/react/24/solid";
 
 import { CustomCategoryModal } from "./custom_category_modal";
 
@@ -49,6 +49,8 @@ import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import { show_plan_limit_upgrade } from "@/stores/upgrade_store";
+import { Squares2X2Icon as Squares2X2OutlineIcon } from "@heroicons/react/20/solid";
+import { HeadingUsage } from "@/components/settings/heading_usage";
 import {
   BUILTIN_CATEGORIES,
   allowed_custom_categories,
@@ -95,7 +97,11 @@ function MuteToggle({
   );
 }
 
-export function CategorySettingsSection() {
+export function CategorySettingsSection({
+  usage_active = true,
+}: {
+  usage_active?: boolean;
+}) {
   const { preferences, update_preference, update_preferences } =
     use_preferences();
   const { t } = use_i18n();
@@ -208,6 +214,16 @@ export function CategorySettingsSection() {
 
   return (
     <IslandSections>
+      {category_limit > 0 && (
+        <HeadingUsage
+          active={usage_active}
+          icon={<Squares2X2OutlineIcon className="size-3.5 text-txt-primary" />}
+          limit={category_limit}
+          on_upgrade={() => show_plan_limit_upgrade({ resource: "categories" })}
+          tip={t("settings.usage_custom_categories")}
+          used={custom_categories.length}
+        />
+      )}
       <IslandSection
         bare
         description={t("settings.categories_description")}
@@ -404,7 +420,7 @@ export function CategorySettingsSection() {
                             <PencilIcon className="w-4 h-4" />
                           </Button>
                           <Button
-                            className="text-red-500 hover:text-red-500 hover:bg-red-500/10"
+                            className="text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
                             size="icon"
                             title={t("common.delete")}
                             variant="ghost"

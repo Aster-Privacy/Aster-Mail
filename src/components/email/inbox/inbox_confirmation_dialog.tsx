@@ -108,7 +108,7 @@ export function ConfirmModal({
           <AlertDialogAction asChild>
             <Button
               className="whitespace-nowrap max-sm:flex-1"
-              variant={is_destructive ? "destructive" : "primary"}
+              variant={is_destructive ? "destructive" : "depth"}
               onClick={on_confirm}
             >
               {confirm_text}

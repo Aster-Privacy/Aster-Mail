@@ -18,6 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
+import mail_logo from "@/assets/app_icons/mail.png?inline";
+import { SettingControlRow } from "@aster/ui";
 import { useEffect, useMemo, useState } from "react";
 
 import { SelectSetting } from "@/components/settings/behavior_section/shared";
@@ -44,31 +47,71 @@ export function DefaultSenderSetting() {
   const options = useMemo(
     () =>
       sender_options.filter(
-        (option) => option.is_enabled && option.type !== "ghost",
+        (option) =>
+          option.is_enabled &&
+          option.type !== "ghost" &&
+          option.email.trim() !== "",
       ),
     [sender_options],
   );
 
   const selected = useMemo(() => {
-    if (!preferred_id) return PRIMARY_ID;
-    const match = options.find((option) =>
-      sender_id_matches(option.id, preferred_id),
-    );
+    const preferred = preferred_id
+      ? options.find((option) => sender_id_matches(option.id, preferred_id))
+      : undefined;
 
-    return match?.id ?? PRIMARY_ID;
+    return (
+      preferred ??
+      options.find((option) => option.id === PRIMARY_ID) ??
+      options[0]
+    );
   }, [options, preferred_id]);
 
-  const has_choices = options.length > 1;
+  if (loading || options.length < 2 || !selected) {
+    return (
+      <SettingControlRow
+        control={
+          <span
+            className="default_sender_readonly flex min-w-0 items-center gap-2 rounded-[var(--aster-radius-field)] bg-[var(--aster-field-bg)] px-3 py-2 text-sm font-medium text-txt-primary [overflow-wrap:anywhere]"
+            aria-live="polite"
+          >
+            <span
+              aria-hidden="true"
+              className="size-4 shrink-0 bg-current text-txt-muted"
+              style={{ mask: `url("${mail_logo}") center / contain no-repeat` }}
+            />
+            {loading ? (
+              <SectionSpinner className="w-auto py-0" />
+            ) : (
+              (selected?.email ?? t("settings.primary_address_label"))
+            )}
+          </span>
+        }
+        control_width="auto"
+        description={
+          loading ? (
+            t("settings.default_sender_summary")
+          ) : (
+            <>
+              {t("settings.default_sender_summary")}{" "}
+              <span className="block mt-1 text-txt-muted">
+                {t("settings.default_sender_no_addresses")}
+              </span>
+            </>
+          )
+        }
+        label={t("settings.default_sender_title")}
+      />
+    );
+  }
 
   return (
     <SelectSetting
-      description={t("settings.default_sender_description")}
-      disabled={loading || !has_choices}
-      disabled_note={
-        !loading && !has_choices
-          ? t("settings.default_sender_no_addresses")
-          : undefined
-      }
+      description={t("settings.default_sender_summary")}
+      info={{
+        title: t("settings.default_sender_info_title"),
+        description: t("settings.default_sender_info_description"),
+      }}
       on_change={(value) => {
         set_preferred_id(value);
         set_preferred_sender_id(value);
@@ -78,7 +121,7 @@ export function DefaultSenderSetting() {
         label: option.email,
       }))}
       title={t("settings.default_sender_title")}
-      value={selected}
+      value={selected.id}
     />
   );
 }

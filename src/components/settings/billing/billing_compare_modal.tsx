@@ -21,7 +21,8 @@
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useEffect, useState } from "react";
-import { CheckIcon, MinusIcon } from "@heroicons/react/24/outline";
+import { CheckIcon } from "@heroicons/react/20/solid";
+import { MinusIcon } from "@heroicons/react/16/solid";
 import { Button } from "@aster/ui";
 
 import { BillingSegmented } from "@/components/settings/billing/billing_segmented";

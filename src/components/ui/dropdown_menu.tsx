@@ -30,6 +30,8 @@ import {
   DropdownMenuSubTrigger as BaseDropdownMenuSubTrigger,
 } from "@aster/ui";
 
+import { use_submenu_hover_intent } from "./submenu_hover_intent";
+
 import { with_menu_item_labels } from "@/components/ui/menu_item_label";
 import { cn } from "@/lib/utils";
 import {
@@ -147,10 +149,14 @@ DropdownMenuRadioItem.displayName = "DropdownMenuRadioItem";
 export const DropdownMenuSubTrigger = React.forwardRef<
   React.ElementRef<typeof BaseDropdownMenuSubTrigger>,
   React.ComponentPropsWithoutRef<typeof BaseDropdownMenuSubTrigger>
->(({ children, ...props }, ref) => (
-  <BaseDropdownMenuSubTrigger ref={ref} {...props}>
-    {with_menu_item_labels(children)}
-  </BaseDropdownMenuSubTrigger>
-));
+>(({ children, ...props }, ref) => {
+  const hover_intent = use_submenu_hover_intent(props);
+
+  return (
+    <BaseDropdownMenuSubTrigger ref={ref} {...props} {...hover_intent}>
+      {with_menu_item_labels(children)}
+    </BaseDropdownMenuSubTrigger>
+  );
+});
 
 DropdownMenuSubTrigger.displayName = "DropdownMenuSubTrigger";

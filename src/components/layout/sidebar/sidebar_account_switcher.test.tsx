@@ -28,7 +28,10 @@ vi.mock("@/lib/i18n/context", () => ({
   }),
 }));
 
-vi.mock("@/components/layout/storage_meter", () => ({
+vi.mock("@/components/layout/storage_meter", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/components/layout/storage_meter")
+  >()),
   scroll_to_storage_addons: vi.fn(),
 }));
 

@@ -18,13 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  Input,
   IslandRow,
   IslandSection,
   IslandSections,
-  PillButton,
   SettingToggleRow,
 } from "@aster/ui";
 import {
@@ -33,23 +31,20 @@ import {
   DocumentTextIcon,
   Square2StackIcon,
   CommandLineIcon,
+  QuestionMarkCircleIcon,
   WifiIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { InfoPopover } from "@/components/ui/info_popover";
-import { Slider } from "@/components/ui/slider";
+import { FontSizeControl } from "@/components/settings/font_size_control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { KeyboardShortcutsModal } from "@/components/modals/keyboard_shortcuts_modal";
 import {
   use_preferences,
-  FONT_SIZE_MIN,
-  FONT_SIZE_MAX,
-  FONT_SIZE_DEFAULT,
   normalize_font_size_scale,
 } from "@/contexts/preferences_context";
 import { get_cached_preferences } from "@/services/api/preferences";
 import { use_i18n } from "@/lib/i18n/context";
-import { is_composing } from "@/utils/ime";
 import { is_interface_zoom_supported } from "@/native/desktop_interface_zoom";
 
 export function AccessibilitySection() {
@@ -63,24 +58,6 @@ export function AccessibilitySection() {
     has_loaded_from_server || !is_loading || has_cached_preferences;
 
   const font_size = normalize_font_size_scale(preferences.font_size_scale);
-  const [font_size_input, set_font_size_input] = useState<string>(
-    String(font_size),
-  );
-
-  useEffect(() => {
-    set_font_size_input(String(font_size));
-  }, [font_size]);
-
-  const clamp_font_size = (n: number) =>
-    Math.max(FONT_SIZE_MIN, Math.min(FONT_SIZE_MAX, Math.round(n)));
-
-  const commit_font_size = (n: number, immediate = true) => {
-    const v = clamp_font_size(n);
-
-    set_font_size_input(String(v));
-    update_preference("font_size_scale", v, immediate);
-  };
-
   const [shortcuts_modal_open, set_shortcuts_modal_open] = useState(false);
 
   return (
@@ -98,75 +75,23 @@ export function AccessibilitySection() {
         {!font_size_ready && (
           <div
             aria-busy="true"
-            className="flex items-center gap-4"
+            className="flex items-center gap-4 pt-4"
             data-testid="font_size_loading"
           >
             <Skeleton className="h-1.5 flex-1 rounded-full" />
             <Skeleton className="h-9 w-16 rounded-[var(--aster-radius-control)]" />
           </div>
         )}
-        <div
-          className={font_size_ready ? "flex items-center gap-4" : "hidden"}
-        >
-          <Slider
-            ariaLabel={t("settings.font_size")}
-            className="flex-1"
-            format_tooltip={(v) => `${v}px`}
-            max={FONT_SIZE_MAX}
-            min={FONT_SIZE_MIN}
-            value={font_size}
-            onChange={(v) => commit_font_size(v, false)}
-          />
-          <div className="flex items-center gap-2">
-            <Input
-              aria-label={t("settings.font_size")}
-              className="!w-16 px-2 text-center"
-              inputMode="numeric"
-              maxLength={3}
-              size="md"
-              type="text"
-              value={font_size_input}
-              onBlur={() => {
-                const trimmed = font_size_input.trim();
-
-                if (trimmed === "") {
-                  set_font_size_input(String(font_size));
-
-                  return;
-                }
-                const parsed = Number(trimmed);
-
-                if (!Number.isFinite(parsed)) {
-                  set_font_size_input(String(font_size));
-
-                  return;
-                }
-                commit_font_size(parsed);
-              }}
-              onChange={(e) => set_font_size_input(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !is_composing(e)) {
-                  (e.target as HTMLInputElement).blur();
-                }
-              }}
+        {font_size_ready && (
+          <div className="pt-4">
+            <FontSizeControl
+              value={font_size}
+              on_change={(v, immediate) =>
+                update_preference("font_size_scale", v, immediate)
+              }
             />
-            <span className="text-xs text-txt-muted">px</span>
           </div>
-        </div>
-        <div className="flex justify-between items-center mt-2">
-          <div className="flex justify-between flex-1 text-[10px] text-txt-muted">
-            <span>{FONT_SIZE_MIN}px</span>
-            <span>{FONT_SIZE_MAX}px</span>
-          </div>
-        </div>
-        <div className="mt-3 flex">
-          <PillButton
-            size="sm"
-            onClick={() => commit_font_size(FONT_SIZE_DEFAULT)}
-          >
-            {t("settings.font_size_reset")}
-          </PillButton>
-        </div>
+        )}
       </IslandSection>
 
       <IslandSection
@@ -250,11 +175,12 @@ export function AccessibilitySection() {
           trailing={
             <button
               aria-label={t("mail.view_keyboard_shortcuts")}
-              className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded bg-surf-tertiary px-1.5 font-mono text-[11px] font-medium text-txt-muted transition-colors hover:bg-surf-tertiary/80"
+              className="inline-flex size-7 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-[var(--bg-hover)] hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-brand"
+              title={t("mail.view_keyboard_shortcuts")}
               type="button"
               onClick={() => set_shortcuts_modal_open(true)}
             >
-              ?
+              <QuestionMarkCircleIcon aria-hidden="true" className="size-4" />
             </button>
           }
         />

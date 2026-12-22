@@ -21,9 +21,9 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import {
   ClipboardDocumentIcon,
-  ExclamationTriangleIcon,
   QuestionMarkCircleIcon,
-} from "@heroicons/react/24/outline";
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { RoundedQrCode } from "@/components/ui/rounded_qr_code";
@@ -54,9 +54,13 @@ import {
 
 interface TotpInlineSetupProps {
   on_success: () => void;
+  on_cancel?: () => void;
 }
 
-export function TotpInlineSetup({ on_success }: TotpInlineSetupProps) {
+export function TotpInlineSetup({
+  on_success,
+  on_cancel,
+}: TotpInlineSetupProps) {
   const { t } = use_i18n();
   const [setup_data, set_setup_data] =
     useState<TotpSetupInitiateResponse | null>(read_cached_totp_setup());
@@ -164,7 +168,8 @@ export function TotpInlineSetup({ on_success }: TotpInlineSetupProps) {
 
   const handle_step_up_close = () => {
     set_needs_step_up(false);
-    set_error(t("common.step_up_description"));
+    set_error("");
+    on_cancel?.();
   };
 
   const handle_code_change = (value: string) => {

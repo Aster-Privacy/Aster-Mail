@@ -20,7 +20,7 @@
 //
 import type {} from "@/lib/i18n/types";
 
-import { LinkIcon } from "@heroicons/react/24/outline";
+import { LinkIcon } from "@heroicons/react/24/solid";
 
 export function get_provider_icon(
   protocol: string,

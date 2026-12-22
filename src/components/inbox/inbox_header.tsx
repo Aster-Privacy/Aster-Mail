@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { FolderIcon as MenuFolderIcon } from "@heroicons/react/24/solid";
 import { LabelMenuIcon } from "@/components/ui/email_tag";
 import type { EmailCategory, InboxFilterType } from "@/types/email";
 import type { AliasDirection } from "@/hooks/email_list_helpers/alias_view";
@@ -25,22 +26,21 @@ import type { AliasDirection } from "@/hooks/email_list_helpers/alias_view";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ChevronDownIcon,
+  AdjustmentsHorizontalIcon,
+  CalendarIcon,
   ArchiveBoxArrowDownIcon,
   TrashIcon,
   ArrowUturnLeftIcon,
   InboxIcon,
   ClockIcon,
-  EllipsisHorizontalIcon,
   FolderIcon,
   TagIcon,
   PlusIcon,
-  CheckIcon,
   StarIcon,
-  AdjustmentsHorizontalIcon,
   ArrowPathIcon,
-  CalendarIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { ChevronDownIcon, CheckIcon } from "@heroicons/react/16/solid";
+import { EllipsisHorizontalIcon } from "@heroicons/react/20/solid";
 import { Button, Tooltip } from "@aster/ui";
 import { Capacitor } from "@capacitor/core";
 
@@ -452,9 +452,7 @@ export function InboxHeader({
               compact={compact_rows}
               disabled={!has_selection && (select_all_disabled ?? list_empty)}
               label={select_all_label}
-              on_select_by_filter={
-                hide_mail_actions ? undefined : on_select_by_filter
-              }
+              on_select_by_filter={on_select_by_filter}
               on_toggle={on_toggle_select_all}
               show_profile_pictures={show_profile_pictures}
               some_selected={some_selected}
@@ -597,6 +595,7 @@ export function InboxHeader({
                 }
               >
                 <button
+                  aria-label={t("common.delete")}
                   className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                   onClick={on_delete}
                 >
@@ -745,9 +744,10 @@ export function InboxHeader({
                               }}
                             />
                           ) : null}
-                          <div
-                            className="w-2.5 h-2.5 rounded-full me-2 flex-shrink-0"
-                            style={{ backgroundColor: folder.color }}
+                          <MenuFolderIcon
+                            aria-hidden="true"
+                            className="w-4 h-4 flex-shrink-0 me-2"
+                            style={{ color: folder.color || "#3b82f6" }}
                           />
                           <span className="flex-1 truncate">{folder.name}</span>
                           {(folder.status === "all" ||
@@ -851,7 +851,10 @@ export function InboxHeader({
                       !is_spam_view &&
                       !hide_mail_actions &&
                       on_spam && (
-                        <DropdownMenuItem onClick={on_spam}>
+                        <DropdownMenuItem
+                          className="text-amber-600 dark:text-amber-400"
+                          onClick={on_spam}
+                        >
                           <ReportSpamIcon className="w-4 h-4 me-2" />
                           {t("mail.report_spam")}
                         </DropdownMenuItem>
@@ -964,9 +967,10 @@ export function InboxHeader({
                                   }}
                                 />
                               ) : null}
-                              <div
-                                className="w-2.5 h-2.5 rounded-full me-2 flex-shrink-0"
-                                style={{ backgroundColor: folder.color }}
+                              <MenuFolderIcon
+                                aria-hidden="true"
+                                className="w-4 h-4 flex-shrink-0 me-2"
+                                style={{ color: folder.color || "#3b82f6" }}
                               />
                               <span className="flex-1 truncate">
                                 {folder.name}
@@ -1044,7 +1048,7 @@ export function InboxHeader({
         <div data-bar-space className="flex-1 min-w-0" />
 
         <div className="flex items-center gap-0.5 flex-shrink-0">
-          <div className="flex items-center gap-0.5 @max-[580px]/listbar:hidden!">
+          <div className="flex items-center gap-0.5 @max-[360px]/listbar:hidden">
             <HeaderToolbar
               filter_slot={
                 hide_filter ? undefined : (

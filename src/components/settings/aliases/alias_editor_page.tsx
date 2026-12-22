@@ -24,6 +24,7 @@ import type { DecryptedDomainAddress } from "@/services/api/domains";
 import { useMemo } from "react";
 import {
   ArrowLeftIcon,
+  Square2StackIcon,
   ChartBarIcon,
   IdentificationIcon,
   InboxArrowDownIcon,
@@ -31,17 +32,19 @@ import {
   ShieldCheckIcon,
   UserGroupIcon,
   WrenchScrewdriverIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import {
   Island,
   IslandSection,
+  IslandIconButton,
   IslandSections,
-  SettingControlRow,
   Switch,
 } from "@aster/ui";
 
 import { format_created_at } from "./alias_stats_format";
 
+import { AliasAvatar } from "@/components/settings/aliases/alias_card";
+import { use_alias_avatar_upload } from "@/components/settings/aliases/use_alias_avatar_upload";
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { Spinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
@@ -80,6 +83,7 @@ interface AliasEditorPageProps {
   domain_address?: DecryptedDomainAddress & { domain_name: string };
   toggling?: boolean;
   on_back: () => void;
+  on_avatar_changed?: () => void;
   on_toggle_enabled?: (alias_id: string, enabled: boolean) => void;
   on_display_name_saved?: (alias_id: string, name: string) => void;
   on_note_saved?: (alias_id: string, note: string) => void;
@@ -101,6 +105,7 @@ export function AliasEditorPage({
   domain_address,
   toggling,
   on_back,
+  on_avatar_changed,
   on_toggle_enabled,
   on_display_name_saved,
   on_note_saved,
@@ -124,6 +129,24 @@ export function AliasEditorPage({
   const heading = alias
     ? alias.full_address
     : `${domain_address?.local_part}@${domain_address?.domain_name}`;
+  const picture = alias
+    ? alias.profile_picture
+    : domain_address?.profile_picture;
+  const avatar = use_alias_avatar_upload({
+    profile_picture: picture,
+    save: async (value) => {
+      if (alias) {
+        return update_alias(alias.id, { profile_picture: value });
+      }
+
+      return update_domain_address(
+        domain_address?.domain_id ?? "",
+        domain_address?.id ?? "",
+        { profile_picture: value },
+      );
+    },
+    on_changed: on_avatar_changed,
+  });
   const created_label = alias
     ? format_created_at(alias.created_at, language)
     : "";
@@ -216,19 +239,31 @@ export function AliasEditorPage({
             is_locked={avatar_locked}
             note={domain_address.note}
             on_save_display_name={(name) =>
-              update_domain_address(domain_address.domain_id, domain_address.id, {
-                display_name: name,
-              })
+              update_domain_address(
+                domain_address.domain_id,
+                domain_address.id,
+                {
+                  display_name: name,
+                },
+              )
             }
             on_save_note={(note_value) =>
-              update_domain_address(domain_address.domain_id, domain_address.id, {
-                note: note_value,
-              })
+              update_domain_address(
+                domain_address.domain_id,
+                domain_address.id,
+                {
+                  note: note_value,
+                },
+              )
             }
             on_save_websites={(websites_value) =>
-              update_domain_address(domain_address.domain_id, domain_address.id, {
-                websites: websites_value.length > 0 ? websites_value : null,
-              })
+              update_domain_address(
+                domain_address.domain_id,
+                domain_address.id,
+                {
+                  websites: websites_value.length > 0 ? websites_value : null,
+                },
+              )
             }
             on_saved_display_name={(name) =>
               on_domain_address_display_name_saved?.(domain_address.id, name)
@@ -369,55 +404,68 @@ export function AliasEditorPage({
   return (
     <IslandSections>
       <div>
-        <div className="mb-3">
-          <div className="flex items-center gap-2 -ms-2">
-            <button
-              aria-label={t("common.back")}
-              className="w-9 h-9 flex-shrink-0 rounded-full flex items-center justify-center text-txt-secondary transition-colors hover:bg-surf-hover hover:text-txt-primary"
-              type="button"
+        <Island>
+          <div
+            className="flex items-center gap-3 px-4 py-3.5"
+            data-testid="alias_editor_header"
+          >
+            <IslandIconButton
+              className="shrink-0"
+              label={t("common.back")}
               onClick={on_back}
             >
-              <ArrowLeftIcon className="h-[18px] w-[18px] rtl:-scale-x-100" />
-            </button>
-            <h3 className="min-w-0 text-base font-semibold text-txt-primary flex items-center gap-2">
-              <AliasAtIcon className="w-[18px] h-[18px] text-txt-primary flex-shrink-0" />
-              <button
-                className="min-w-0 truncate rounded-none text-start transition-colors hover:text-txt-secondary"
-                title={t("common.copy_address")}
-                type="button"
-                onClick={copy_address}
-              >
-                {heading}
-              </button>
-            </h3>
-          </div>
-        </div>
-
-        {alias && on_toggle_enabled && (
-          <Island>
-            <SettingControlRow
-              control={
-                <Switch
-                  aria-label={heading}
-                  checked={alias.is_enabled}
-                  disabled={toggling}
-                  size="lg"
-                  onCheckedChange={(next) => on_toggle_enabled(alias.id, next)}
-                />
-              }
-              control_width="auto"
-              description={
-                created_label
-                  ? t("settings.alias_stats_created", { date: created_label })
-                  : undefined
-              }
-              label={
-                alias.is_enabled ? t("common.active") : t("common.inactive")
-              }
-              layout="inline"
+              <ArrowLeftIcon className="rtl:-scale-x-100" />
+            </IslandIconButton>
+            <AliasAvatar
+              icon={<AliasAtIcon className="h-5 w-5" />}
+              is_locked={avatar_locked}
+              on_file_select={avatar.handle_file_select}
+              on_remove={avatar.handle_remove}
+              profile_picture={avatar.displayed_picture}
+              size={44}
+              uploading={avatar.uploading}
             />
-          </Island>
-        )}
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1">
+                <h3 className="min-w-0 truncate text-base font-semibold text-txt-primary">
+                  {heading}
+                </h3>
+                <IslandIconButton
+                  className="shrink-0"
+                  label={t("common.copy_address")}
+                  onClick={copy_address}
+                >
+                  <Square2StackIcon />
+                </IslandIconButton>
+              </div>
+              {alias && (
+                <p className="truncate text-sm text-txt-muted">
+                  {[
+                    alias.is_enabled
+                      ? t("common.active")
+                      : t("common.inactive"),
+                    created_label
+                      ? t("settings.alias_stats_created", {
+                          date: created_label,
+                        })
+                      : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              )}
+            </div>
+            {alias && on_toggle_enabled && (
+              <Switch
+                aria-label={heading}
+                checked={alias.is_enabled}
+                disabled={toggling}
+                size="lg"
+                onCheckedChange={(next) => on_toggle_enabled(alias.id, next)}
+              />
+            )}
+          </div>
+        </Island>
       </div>
 
       {open_sections.map((section) => (

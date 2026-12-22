@@ -21,14 +21,15 @@
 import type { SettingsSection } from "@/components/settings/settings_content";
 
 import { memo } from "react";
-import { UserGroupIcon } from "@heroicons/react/24/outline";
+import { UserGroupIcon } from "@heroicons/react/24/solid";
 import { PanelToggleIcon, Tooltip } from "@aster/ui";
 
-import { scroll_to_storage_addons } from "@/components/layout/storage_meter";
-import { format_bytes, format_decimal } from "@/lib/utils";
+import {
+  StorageMeter,
+  scroll_to_storage_addons,
+} from "@/components/layout/storage_meter";
 import { use_i18n } from "@/lib/i18n/context";
 
-const CRITICAL_STORAGE_PERCENT = 90;
 export const STORAGE_VISIBLE_PERCENT = 80;
 
 const footer_row_class =
@@ -44,100 +45,6 @@ interface SidebarAccountSwitcherProps {
   on_toggle_collapse?: () => void;
 }
 
-interface SidebarStorageProps {
-  storage_percentage: number;
-  storage_used_bytes: number;
-  storage_total_bytes: number;
-  on_open: () => void;
-  on_buy_more: () => void;
-}
-
-const SidebarStorage = memo(function SidebarStorage({
-  storage_percentage,
-  storage_used_bytes,
-  storage_total_bytes,
-  on_open,
-  on_buy_more,
-}: SidebarStorageProps) {
-  const { t } = use_i18n();
-
-  if (
-    storage_total_bytes <= 0 ||
-    storage_percentage <= STORAGE_VISIBLE_PERCENT
-  ) {
-    return null;
-  }
-
-  const is_critical = storage_percentage >= CRITICAL_STORAGE_PERCENT;
-  const percent_text =
-    storage_percentage > 0 && storage_percentage < 1
-      ? t("common.storage_under_one_percent")
-      : `${format_decimal(storage_percentage, 0)}%`;
-
-  return (
-    <div className="px-2.5 pb-3 pt-1">
-      <button
-        aria-label={t("settings.storage")}
-        className="block w-full text-start rounded-md"
-        type="button"
-        onClick={on_open}
-      >
-        <span className="flex items-baseline justify-between gap-2 mb-1.5">
-          <span className="text-[13px] font-medium text-txt-secondary truncate">
-            {t("common.storage_used")}
-          </span>
-          <span
-            className="text-[13px] font-medium tabular-nums flex-shrink-0"
-            style={{
-              color: is_critical
-                ? "var(--color-danger)"
-                : "var(--text-tertiary)",
-            }}
-          >
-            {percent_text}
-          </span>
-        </span>
-        <span
-          aria-label={t("common.storage_used")}
-          aria-valuemax={100}
-          aria-valuemin={0}
-          aria-valuenow={Math.round(storage_percentage)}
-          className="block h-1.5 w-full rounded-full overflow-hidden"
-          role="progressbar"
-          style={{
-            backgroundColor:
-              "color-mix(in srgb, var(--text-muted) 26%, transparent)",
-          }}
-        >
-          <span
-            className="block h-full rounded-full"
-            style={{
-              minWidth: "6px",
-              width: `${Math.min(100, Math.max(0, storage_percentage))}%`,
-              backgroundColor: is_critical
-                ? "var(--color-danger)"
-                : "var(--accent-color)",
-            }}
-          />
-        </span>
-      </button>
-      <div className="flex items-center justify-between gap-2 mt-2">
-        <p className="text-xs text-txt-muted truncate tabular-nums">
-          {format_bytes(storage_used_bytes)} {t("common.of")}{" "}
-          {format_bytes(storage_total_bytes)}
-        </p>
-        <button
-          className="text-xs font-medium flex-shrink-0 text-txt-secondary hover:text-brand"
-          type="button"
-          onClick={on_buy_more}
-        >
-          {t("common.buy_more_storage")}
-        </button>
-      </div>
-    </div>
-  );
-});
-
 export const SidebarAccountSwitcher = memo(function SidebarAccountSwitcher({
   is_collapsed,
   storage_percentage,
@@ -148,6 +55,8 @@ export const SidebarAccountSwitcher = memo(function SidebarAccountSwitcher({
   on_toggle_collapse,
 }: SidebarAccountSwitcherProps) {
   const { t } = use_i18n();
+  const shows_storage =
+    storage_total_bytes > 0 && storage_percentage > STORAGE_VISIBLE_PERCENT;
   const invite_label = t("settings.invite_friends");
   const handle_invite = () => {
     on_modal_open?.();
@@ -186,18 +95,21 @@ export const SidebarAccountSwitcher = memo(function SidebarAccountSwitcher({
   }
 
   return (
-    <div className="sidebar_footer mt-auto flex-shrink-0 px-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <SidebarStorage
-        storage_percentage={storage_percentage}
-        storage_total_bytes={storage_total_bytes}
-        storage_used_bytes={storage_used_bytes}
-        on_buy_more={() => {
-          on_settings_click("storage");
-          scroll_to_storage_addons();
-        }}
-        on_open={() => on_settings_click("storage")}
-      />
-      <div className="sidebar_footer_bar flex items-center gap-1">
+    <div className="mt-auto flex-shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      {shows_storage && (
+        <StorageMeter
+          className="px-2.5 pb-3 pt-1"
+          storage_percentage={storage_percentage}
+          storage_total_bytes={storage_total_bytes}
+          storage_used_bytes={storage_used_bytes}
+          on_buy_more={() => {
+            on_settings_click("storage");
+            scroll_to_storage_addons();
+          }}
+          on_open={() => on_settings_click("storage")}
+        />
+      )}
+      <div className="flex items-center gap-1">
         <button
           className={`${footer_row_class} flex-1 min-w-0 gap-2.5 px-2.5 text-[14px]`}
           type="button"

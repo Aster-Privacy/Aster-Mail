@@ -23,15 +23,13 @@ import type {} from "@/hooks/use_attachment_previews";
 
 import { forwardRef, memo, useMemo, useState, useRef, useEffect } from "react";
 import {
+  StarIcon as StarIconSolid,
+  FaceSmileIcon,
   ArchiveBoxArrowDownIcon,
   ArrowUturnLeftIcon,
   InboxIcon,
   PaperClipIcon,
   TrashIcon,
-} from "@heroicons/react/24/outline";
-import {
-  FaceSmileIcon,
-  StarIcon as StarIconSolid,
 } from "@heroicons/react/24/solid";
 import { Checkbox } from "@aster/ui";
 
@@ -466,13 +464,28 @@ export const InboxEmailListItem = memo(
           )}
           role="button"
           tabIndex={0}
+          onContextMenuCapture={(event) => {
+            event.currentTarget.dataset.menuUsed = "true";
+          }}
+          onPointerMove={(event) => {
+            if (event.movementX || event.movementY)
+              delete event.currentTarget.dataset.menuUsed;
+          }}
+          onKeyDownCapture={(event) => {
+            delete event.currentTarget.dataset.menuUsed;
+          }}
           onPointerDownCapture={(e) => {
             e.currentTarget.draggable = !(
-              e.target instanceof Element && e.target.closest("[data-mail-text]")
+              e.target instanceof Element &&
+              e.target.closest("[data-mail-text]")
             );
           }}
           onClick={(e) => {
-            if (e.target instanceof Element && e.target.closest("[data-press-skip]")) return;
+            if (
+              e.target instanceof Element &&
+              e.target.closest("[data-press-skip]")
+            )
+              return;
             const selection = window.getSelection();
 
             if (
@@ -514,7 +527,11 @@ export const InboxEmailListItem = memo(
           onDragStart={handle_drag_start}
           onKeyDown={(e) => {
             if (e["key"] === "Enter" || e["key"] === " ") {
-              if (e.target instanceof Element && e.target.closest("[data-press-skip]")) return;
+              if (
+                e.target instanceof Element &&
+                e.target.closest("[data-press-skip]")
+              )
+                return;
               e.preventDefault();
               on_email_click(email.id);
             }
@@ -622,18 +639,20 @@ export const InboxEmailListItem = memo(
 
           <div className={MAIL_ROW_LAYOUT.content}>
             <div className={MAIL_ROW_LAYOUT.sender}>
+              {!email.is_read && (
+                <span className="sr-only">{t("mail.unread")}</span>
+              )}
+              <span
+                aria-hidden="true"
+                className="mail_unread_dot hidden sm:block"
+                data-read={email.is_read || undefined}
+              />
+
               {email.is_pinned && (
                 <PinIcon
                   filled
                   className="w-4 h-4 text-[var(--accent-color)] flex-shrink-0 -rotate-[38deg] hidden sm:block"
                 />
-              )}
-
-              {!email.is_read && (
-                <>
-                  <span className="sr-only">{t("mail.unread")}</span>
-                  <span className="mail_unread_dot w-2 h-2 rounded-full flex-shrink-0 hidden sm:block" />
-                </>
               )}
 
               {show_thread_count &&
@@ -953,7 +972,8 @@ export const InboxEmailListItem = memo(
                 <span
                   className={cn(
                     "hidden sm:inline-flex flex-shrink-0",
-                    show_hover_actions && "group-hover:hidden group-focus-within:hidden",
+                    show_hover_actions &&
+                      "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
                   )}
                 >
                   <RowCodeCopyButton
@@ -964,7 +984,7 @@ export const InboxEmailListItem = memo(
               )}
               {listed_attachments && listed_attachments.length > 0 && (
                 <div
-                  className="hidden md:flex h-5 min-w-0 items-center gap-1 whitespace-nowrap overflow-hidden"
+                  className="mail_row_attachments hidden md:flex items-center gap-1.5 mt-1.5 mb-1"
                   data-testid="attachment-chips-container"
                 >
                   {listed_attachments.slice(0, 3).map((att) => (
@@ -1002,7 +1022,8 @@ export const InboxEmailListItem = memo(
                 aria-label={t("mail.new_reaction")}
                 className={cn(
                   "flex-shrink-0 inline-flex items-center text-[var(--accent-color,#3b82f6)]",
-                  show_hover_actions && "group-hover:hidden group-focus-within:hidden",
+                  show_hover_actions &&
+                    "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
                 )}
                 data-testid="new-reaction-badge"
                 role="img"
@@ -1016,7 +1037,8 @@ export const InboxEmailListItem = memo(
               <StarIconSolid
                 className={cn(
                   "w-3.5 h-3.5 text-amber-400 flex-shrink-0",
-                  show_hover_actions && "group-hover:hidden group-focus-within:hidden",
+                  show_hover_actions &&
+                    "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
                 )}
               />
             )}
@@ -1027,7 +1049,7 @@ export const InboxEmailListItem = memo(
                 email.sending_limited
                   ? "order-last inline-flex items-center"
                   : show_hover_actions &&
-                      "group-hover:hidden group-focus-within:hidden",
+                      "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
               )}
             >
               {email.sending_limited ? <SendingLimitedMark /> : email.timestamp}

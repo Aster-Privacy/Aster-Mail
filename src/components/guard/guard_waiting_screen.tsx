@@ -24,7 +24,7 @@ import type {
 } from "@/services/guard/guard_sign_in";
 
 import { useState } from "react";
-import { ClockIcon } from "@heroicons/react/24/outline";
+import { ClockIcon } from "@heroicons/react/24/solid";
 
 import { GuardCodeEntry } from "@/components/guard/guard_code_entry";
 import {
@@ -158,7 +158,7 @@ function NumberCard({
 
   return (
     <div className="rounded-2xl border border-edge-primary bg-surf-primary px-6 py-6 text-center shadow-sm">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-txt-muted">
+      <p className="text-[12px] font-medium text-txt-muted">
         {t("guard.sign_in_number_label")}
       </p>
       <p
@@ -189,7 +189,9 @@ function NumberCard({
         </GuardChip>
         {!Number.isNaN(left) && left > 0 && (
           <GuardChip icon={<ClockIcon aria-hidden className="h-3.5 w-3.5" />}>
-            {t("guard.approve_expires_in", { time: format_guard_countdown(left) })}
+            {t("guard.approve_expires_in", {
+              time: format_guard_countdown(left),
+            })}
           </GuardChip>
         )}
       </div>
@@ -295,11 +297,19 @@ export function GuardWaitingScreen({
 
   if (state.phase === "denied") {
     body = (
-      <EndedState kind="denied" message={t("guard.sign_in_denied")} on_back={on_back} />
+      <EndedState
+        kind="denied"
+        message={t("guard.sign_in_denied")}
+        on_back={on_back}
+      />
     );
   } else if (state.phase === "expired") {
     body = (
-      <EndedState kind="expired" message={t("guard.sign_in_expired")} on_back={on_back} />
+      <EndedState
+        kind="expired"
+        message={t("guard.sign_in_expired")}
+        on_back={on_back}
+      />
     );
   } else if (state.phase === "error") {
     body = (

@@ -21,7 +21,7 @@
 import type { DecryptedContact } from "@/types/contacts";
 
 import { useMemo } from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { ManageGroupsMenu } from "@/components/contacts/manage_groups_menu";
 import { use_contact_groups } from "@/hooks/use_contact_groups";

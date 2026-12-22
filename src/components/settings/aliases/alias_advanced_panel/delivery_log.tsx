@@ -26,7 +26,7 @@ import {
   AdjustmentsHorizontalIcon,
   NoSymbolIcon,
   EyeSlashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Island, IslandEmpty, IslandRow } from "@aster/ui";
 
 import { format_relative_time } from "../alias_stats_format";

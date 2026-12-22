@@ -399,6 +399,13 @@ export function start_press_feedback(): () => void {
     const rect = owner.getBoundingClientRect();
 
     if (rect.width === 0 || rect.height === 0) return true;
+    if (typeof document.elementFromPoint === "function") {
+      const hit = document.elementFromPoint(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+      );
+      if (hit && hit !== owner && !owner.contains(hit)) return true;
+    }
     if (overlay_rect) {
       const center_dx =
         rect.left +
@@ -426,10 +433,14 @@ export function start_press_feedback(): () => void {
     if (!overlay) return;
     const rect = owner.getBoundingClientRect();
 
-    overlay.style.left = `${rect.left}px`;
-    overlay.style.top = `${rect.top}px`;
-    overlay.style.width = `${rect.width}px`;
-    overlay.style.height = `${rect.height}px`;
+    if (overlay.style.left !== `${rect.left}px`)
+      overlay.style.left = `${rect.left}px`;
+    if (overlay.style.top !== `${rect.top}px`)
+      overlay.style.top = `${rect.top}px`;
+    if (overlay.style.width !== `${rect.width}px`)
+      overlay.style.width = `${rect.width}px`;
+    if (overlay.style.height !== `${rect.height}px`)
+      overlay.style.height = `${rect.height}px`;
   };
 
   const guard_overlay = (): boolean => {
@@ -515,8 +526,10 @@ export function start_press_feedback(): () => void {
     clear_timers();
     pending_touch = null;
     if (current && current !== el) clear_element(current);
-    clear_element(el);
-    const mode = el.classList.contains("mail_row") ? "tint" : pick_press_mode(el);
+    if (el.hasAttribute(PRESS_ATTRIBUTE)) clear_element(el);
+    const mode = el.classList.contains("mail_row")
+      ? "tint"
+      : pick_press_mode(el);
     const rect = el.getBoundingClientRect();
     const geometry = ripple_geometry(
       rect.width,
@@ -562,7 +575,8 @@ export function start_press_feedback(): () => void {
           }
         : null;
     stop_size_watch();
-    if (!el.classList.contains("mail_row")) size_frame = requestAnimationFrame(watch_size);
+    if (!el.classList.contains("mail_row"))
+      size_frame = requestAnimationFrame(watch_size);
     down_at = performance.now();
     is_down = true;
   };
@@ -706,11 +720,36 @@ export function start_press_feedback(): () => void {
     const rect = field.getBoundingClientRect();
     if (rect.width <= 0) return;
     const ratio = ((event.clientX - rect.left) / rect.width) * 100;
-    field.style.setProperty("--aster-field-ox", `${Math.min(100, Math.max(0, ratio)).toFixed(1)}%`);
+    field.style.setProperty(
+      "--aster-field-ox",
+      `${Math.min(100, Math.max(0, ratio)).toFixed(1)}%`,
+    );
   };
 
+  const handle_selected_row_click = (event: MouseEvent) => {
+    if (event.detail === 0 || !(event.target instanceof Element)) return;
+    if (event.target.closest(INTERACTIVE_SELECTOR)) return;
+    const row = event.target.closest(".aster_island_row_pressable");
+    if (!row?.querySelector(".aster_island_toggle_stop")) return;
+    const selection = window.getSelection();
+    if (
+      !selection ||
+      selection.isCollapsed ||
+      !selection.anchorNode ||
+      !selection.focusNode
+    )
+      return;
+    if (
+      row.contains(selection.anchorNode) &&
+      row.contains(selection.focusNode)
+    ) {
+      event.stopPropagation();
+      cancel();
+    }
+  };
   const options = { capture: true, passive: true } as const;
 
+  document.addEventListener("click", handle_selected_row_click, true);
   document.addEventListener("pointerdown", handle_pointer_down, options);
   document.addEventListener("pointerdown", handle_field_origin, options);
   document.addEventListener("pointerup", handle_pointer_up, options);
@@ -726,6 +765,7 @@ export function start_press_feedback(): () => void {
 
   return () => {
     cancel();
+    document.removeEventListener("click", handle_selected_row_click, true);
     document.removeEventListener("pointerdown", handle_pointer_down, options);
     document.removeEventListener("pointerdown", handle_field_origin, options);
     document.removeEventListener("pointerup", handle_pointer_up, options);

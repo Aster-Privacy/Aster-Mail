@@ -24,7 +24,7 @@ import { useSyncExternalStore } from "react";
 import {
   InformationCircleIcon,
   ShieldExclamationIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import {
@@ -119,7 +119,10 @@ export function SenderIdentityMark({
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
       >
-        <p className="text-[13px] leading-snug text-txt-secondary" role="status">
+        <p
+          className="text-[13px] leading-snug text-txt-secondary"
+          role="status"
+        >
           {explanation}
         </p>
       </PopoverContent>

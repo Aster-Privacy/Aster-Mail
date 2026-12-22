@@ -26,8 +26,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   MagnifyingGlassIcon,
   CheckCircleIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button } from "@aster/ui";
 import { Checkbox } from "@aster/ui";
 

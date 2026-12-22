@@ -29,13 +29,14 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import {
+  ArrowDownTrayIcon,
   ArrowTopRightOnSquareIcon,
   MagnifyingGlassMinusIcon,
   MagnifyingGlassPlusIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
-import { DownloadIcon, PreviewChevronIcon } from "./icons";
+import { PreviewChevronIcon } from "./icons";
 
 import { use_dialog_shell } from "@/lib/use_dialog_shell";
 import { is_top_overlay_layer } from "@/lib/overlay_layer_stack";
@@ -482,7 +483,7 @@ export function ImagePreviewModal({
           type="button"
           onClick={on_download}
         >
-          <DownloadIcon className="h-5 w-5" />
+          <ArrowDownTrayIcon className="h-5 w-5" />
         </button>
         <button
           aria-label={t("common.close")}

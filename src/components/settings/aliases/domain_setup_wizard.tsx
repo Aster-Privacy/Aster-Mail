@@ -28,7 +28,7 @@ import {
   ArrowLeftIcon,
   ArrowPathIcon,
   CheckIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
 import { FieldLabel, Input, PillButton, SettingNote } from "@aster/ui";
 
 import {
@@ -43,6 +43,7 @@ import {
   type TurnstileWidgetRef,
   TURNSTILE_SITE_KEY,
 } from "@/components/auth/turnstile_widget";
+import { ButtonSpinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   Modal,
@@ -202,6 +203,7 @@ export function DomainSetupWizard({
   const reveal_after_check_ref = useRef<number | null>(null);
   const [check_nonce, set_check_nonce] = useState(0);
   const [is_verifying, set_is_verifying] = useState(false);
+  const verifying_ref = useRef(false);
   const verified_manually_this_session = useRef(false);
   const [verification_message, set_verification_message] = useState<
     string | null
@@ -435,8 +437,9 @@ export function DomainSetupWizard({
   };
 
   const run_verification = async () => {
-    if (!domain_id) return;
+    if (!domain_id || verifying_ref.current) return;
 
+    verifying_ref.current = true;
     const previous_statuses = step_statuses;
 
     set_is_verifying(true);
@@ -464,7 +467,7 @@ export function DomainSetupWizard({
             step.optional ? "pending" : (required_statuses[index] ?? "pending"),
           ),
         );
-        set_verification_message(result.message);
+        set_verification_message(result.message || null);
         on_domains_changed();
       } else {
         set_step_statuses(previous_statuses);
@@ -477,6 +480,7 @@ export function DomainSetupWizard({
       set_step_statuses(previous_statuses);
       set_verification_message(t("settings.verification_failed_retry"));
     } finally {
+      verifying_ref.current = false;
       set_is_verifying(false);
     }
   };
@@ -491,6 +495,10 @@ export function DomainSetupWizard({
   const any_checked = visible_statuses.some(
     (s) => s === "verified" || s === "failed",
   );
+  const required_total = wizard_steps.filter((w) => !w.optional).length;
+  const verified_count = step_statuses.filter(
+    (st, index) => !wizard_steps[index]?.optional && st === "verified",
+  ).length;
   const is_last_step = current_step === wizard_steps.length - 1;
   const is_first_step = current_step === 0;
   const normalized_input = normalize_domain_input(domain_input);
@@ -636,7 +644,9 @@ export function DomainSetupWizard({
                 (turnstile_required && !captcha_token)
               }
               trailing={
-                saving ? undefined : (
+                saving ? (
+                  <ButtonSpinner size="xs" />
+                ) : (
                   <ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />
                 )
               }
@@ -664,7 +674,6 @@ export function DomainSetupWizard({
 
   const checklist_props = {
     active_step: current_step,
-    disabled: is_verifying,
     on_step_click: set_current_step,
     steps: checklist_steps,
   };
@@ -677,7 +686,7 @@ export function DomainSetupWizard({
         </ModalTitle>
       </ModalHeader>
 
-      <ModalBody className="px-6">
+      <ModalBody className="h-[min(560px,62vh)] overflow-y-auto px-6">
         {!all_verified && (
           <div className="mb-4">
             <DnsChecklist {...checklist_props} />
@@ -721,13 +730,27 @@ export function DomainSetupWizard({
               </div>
             )}
 
-            {verification_message && !all_verified && (
-              <p className="text-[13px] leading-5 text-txt-muted">
-                {verification_message}
+            {!all_verified && (verification_message || any_checked) && (
+              <div aria-live="polite" className="space-y-0.5 pt-1">
                 {any_checked && (
-                  <> {t("settings.dns_propagation_close_note")}</>
+                  <p className="text-[13px] font-medium leading-5 text-txt-primary">
+                    {t("settings.domain_connect_progress", {
+                      verified: String(verified_count),
+                      total: String(required_total),
+                    })}
+                  </p>
                 )}
-              </p>
+                {verification_message && (
+                  <p className="text-[13px] leading-5 text-txt-secondary">
+                    {verification_message}
+                  </p>
+                )}
+                {any_checked && (
+                  <p className="text-[12px] leading-5 text-txt-muted">
+                    {t("settings.dns_propagation_close_note")}
+                  </p>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -744,20 +767,18 @@ export function DomainSetupWizard({
         </ModalFooter>
       ) : (
         <ModalFooter className="justify-between gap-3 max-[480px]:flex-row! max-[480px]:flex-wrap! max-[480px]:gap-2!">
-          {!is_first_step && (
-            <PillButton
-              className="max-[480px]:order-3 max-[480px]:basis-full"
-              disabled={is_verifying}
-              leading={<ArrowLeftIcon className="h-4 w-4 rtl:-scale-x-100" />}
-              variant="ghost"
-              onClick={() => set_current_step((s) => s - 1)}
-            >
-              {t("common.back")}
-            </PillButton>
-          )}
+          <PillButton
+            aria-hidden={is_first_step}
+            className={`max-[480px]:order-3 max-[480px]:basis-full ${is_first_step ? "pointer-events-none invisible" : ""}`}
+            tabIndex={is_first_step ? -1 : undefined}
+            leading={<ArrowLeftIcon className="h-4 w-4 rtl:-scale-x-100" />}
+            variant="ghost"
+            onClick={() => set_current_step((s) => s - 1)}
+          >
+            {t("common.back")}
+          </PillButton>
           <PillButton
             className="ms-auto max-[480px]:order-1 max-[480px]:ms-0 max-[480px]:flex-1"
-            disabled={is_verifying}
             leading={
               <ArrowPathIcon
                 className={`h-4 w-4 ${is_verifying ? "animate-spin" : ""}`}
@@ -771,7 +792,6 @@ export function DomainSetupWizard({
           {is_last_step ? (
             <PillButton
               className="max-[480px]:order-2 max-[480px]:flex-1"
-              disabled={is_verifying}
               variant="filled"
               onClick={on_close}
             >
@@ -780,7 +800,6 @@ export function DomainSetupWizard({
           ) : (
             <PillButton
               className="max-[480px]:order-2 max-[480px]:flex-1"
-              disabled={is_verifying}
               trailing={<ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />}
               variant="filled"
               onClick={handle_next}

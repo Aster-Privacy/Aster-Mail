@@ -1,4 +1,4 @@
-﻿//
+//
 // Aster Communications Inc.
 //
 // Copyright (c) 2026 Aster Communications Inc.
@@ -69,6 +69,9 @@ export interface TranslationNamespace {
 }
 
 export interface SettingsKeywordsTranslations {
+  timeout_duration: string;
+  key_rotation_interval: string;
+  key_history_limit: string;
   calendar_invitations: string;
   date_headers: string;
   theme_dark: string;
@@ -1359,6 +1362,7 @@ export interface CommonTranslations {
   app_description_mail: string;
   app_you_are_here: string;
   app_description_calendar: string;
+  app_description_domains: string;
   aster_account: string;
   signs_in_as: string;
   workspace_title: string;
@@ -1503,6 +1507,7 @@ export interface CommonTranslations {
   apply: string;
   manage: string;
   undo: string;
+  undo_all: string;
   send_now: string;
   create_subfolder: string;
   mute_notifications: string;
@@ -1828,6 +1833,7 @@ export interface CommonTranslations {
   password_strength_fair: string;
   password_strength_strong: string;
   password_strength_very_secure: string;
+  password_strength_very_secure_tip: string;
   selected: string;
   are_you_sure: string;
   go_back: string;
@@ -2004,6 +2010,19 @@ export interface CommonTranslations {
   host_name: string;
   dns_required: string;
   dns_recommended: string;
+  dns_required_tip: string;
+  dns_recommended_tip: string;
+  dns_check_txt_tip: string;
+  dns_check_mx_tip: string;
+  dns_check_spf_tip: string;
+  dns_check_dkim_tip: string;
+  dns_check_dmarc_tip: string;
+  dns_status_verified: string;
+  dns_status_warning: string;
+  dns_status_failed: string;
+  dns_status_verified_note: string;
+  dns_status_warning_note: string;
+  dns_status_failed_note: string;
   dns_caveat_mx_replaces_existing: string;
   dns_caveat_spf_single_record_other_senders: string;
   dns_caveat_dmarc_add_after_spf_dkim: string;
@@ -2957,10 +2976,6 @@ export interface CommonTranslations {
   frequent_contacts_hint: string;
   no_other_contacts: string;
   other_contacts_hint: string;
-  add_birthdays: string;
-  add_birthdays_hint: string;
-  birthdays_upcoming: string;
-  birthdays_upcoming_one?: string;
   add_new_group: string;
   contact_encryption_info: string;
   no_published_key: string;
@@ -3303,6 +3318,7 @@ export interface SettingsTranslations {
   sender_logos: string;
   sender_logos_description: string;
   quick_preview_text: string;
+  quick_pane_hidden: string;
   quick_more_appearance: string;
   quick_layout: string;
   quick_inbox_list: string;
@@ -3405,6 +3421,7 @@ export interface SettingsTranslations {
   bridge_format_rpm_desc: string;
   bridge_format_pacman_desc: string;
   bridge_all_platforms: string;
+  bridge_upgrade_headline: string;
   bridge_upgrade_benefit_clients: string;
   bridge_upgrade_benefit_local: string;
   bridge_upgrade_benefit_platforms: string;
@@ -3813,6 +3830,8 @@ export interface SettingsTranslations {
   key_fingerprint: string;
   info_fingerprint_title: string;
   info_fingerprint_description: string;
+  info_active_key_title: string;
+  info_active_key_description: string;
   copy_fingerprint: string;
   copy_public_key: string;
   view_public_key: string;
@@ -3874,6 +3893,9 @@ export interface SettingsTranslations {
   mail_management: string;
   change_appearance: string;
   encryption_banner_title: string;
+  encryption_pq_heading: string;
+  encryption_pq_detail: string;
+  encryption_pq_compatibility: string;
   encryption_banner_subtitle: string;
   encryption_banner_you: string;
   encryption_banner_recipient: string;
@@ -3926,6 +3948,7 @@ export interface SettingsTranslations {
   key_history_description: string;
   rotate_keys_now: string;
   rotate_keys_description: string;
+  rotate_keys_button: string;
   password: string;
   change_password: string;
   change_password_description: string;
@@ -4285,6 +4308,8 @@ export interface SettingsTranslations {
   account_protection_hint_partial: string;
   account_protection_hint_strong: string;
   account_security_percent_title: string;
+  account_security_hide_title: string;
+  account_security_hide_message: string;
   account_security_review_subtitle: string;
   account_security_dismiss: string;
   account_security_review_cta: string;
@@ -4407,6 +4432,9 @@ export interface SettingsTranslations {
   default_sender_group_description: string;
   default_sender_title: string;
   default_sender_description: string;
+  default_sender_summary: string;
+  default_sender_info_title: string;
+  default_sender_info_description: string;
   default_sender_no_addresses: string;
   display_address_title: string;
   display_address_description: string;
@@ -4548,6 +4576,8 @@ export interface SettingsTranslations {
   billing_storage_status_ok: string;
   billing_storage_status_near: string;
   billing_storage_status_full: string;
+  billing_storage_status_full_tip: string;
+  billing_storage_status_near_tip: string;
   billing_upgrade_note: string;
   billing_thanks_title: string;
   billing_thanks_body: string;
@@ -5688,6 +5718,7 @@ export interface SettingsTranslations {
   storage_promo_cta: string;
   storage_select_option_first: string;
   storage_used_of_total: string;
+  storage_hero_title: string;
   inbox_footer_legal: string;
   inbox_footer_terms: string;
   inbox_footer_privacy: string;
@@ -5717,6 +5748,28 @@ export interface SettingsTranslations {
   storage_family_allocation: string;
   storage_total_capacity: string;
   storage_available: string;
+  storage_folders_title: string;
+  storage_folders_desc: string;
+  storage_folders_empty: string;
+  storage_folder_share: string;
+  storage_folder_emails: string;
+  storage_folder_emails_one: string;
+  storage_folder_attachments: string;
+  storage_folder_attachments_one: string;
+  storage_folder_average: string;
+  storage_other_folders: string;
+  storage_insights_title: string;
+  storage_insight_reclaimable: string;
+  storage_insight_reclaimable_hint: string;
+  storage_insight_largest: string;
+  storage_insight_average: string;
+  storage_insight_items: string;
+  storage_status_healthy: string;
+  storage_status_filling: string;
+  storage_status_critical: string;
+  storage_status_full: string;
+  storage_meter_free: string;
+  storage_capacity_cell_note: string;
   storage_cleanup_done: string;
   storage_cleanup_failed: string;
   storage_cleanup_confirm: string;
@@ -5740,6 +5793,8 @@ export interface SettingsTranslations {
   usage_loading: string;
   usage_filters: string;
   usage_custom_categories: string;
+  upgrade_headroom_title: string;
+  upgrade_headroom_subtitle: string;
   upgrade_modal_title: string;
   plan_picker_limit_subtitle: string;
   plan_picker_generic_subtitle: string;
@@ -5984,6 +6039,10 @@ export interface SettingsTranslations {
   keyserver_status_not_published: string;
   keyserver_status_awaiting: string;
   keyserver_status_failed: string;
+  keyserver_tip_published: string;
+  keyserver_tip_not_published: string;
+  keyserver_tip_awaiting: string;
+  keyserver_tip_failed: string;
   keyserver_awaiting_hint: string;
   keyserver_failed_hint: string;
   keyserver_publish_btn: string;
@@ -6455,6 +6514,7 @@ export interface SettingsTranslations {
   domain_purchase_leave_message: string;
   domain_purchase_purchased_label: string;
   domain_purchase_purchased_empty: string;
+  domain_purchase_renewal_empty_desc: string;
   domain_purchase_purchased_expires: string;
   domain_purchase_purchased_in_progress: string;
   domain_purchase_purchased_awaiting: string;
@@ -6825,6 +6885,8 @@ export interface SettingsTranslations {
   windows_linux: string;
   font_size_description: string;
   font_size_reset: string;
+  font_size_decrease: string;
+  font_size_increase: string;
   font_size_description_desktop: string;
   interface_zoom: string;
   interface_zoom_description: string;
@@ -6843,6 +6905,7 @@ export interface SettingsTranslations {
   export_private_key_label: string;
   verify_identity_export: string;
   export_private_key_warning: string;
+  export_private_key_confirm: string;
   export_two_factor_hint: string;
   two_fa_code_label: string;
   codes_remaining_count: string;
@@ -6886,12 +6949,70 @@ export interface SettingsTranslations {
   verified_count: string;
   domain_receives_mail_send_pending: string;
   used_count: string;
+  domains_usage_tip: string;
+  domains_app_title: string;
+  domains_app_process_heading: string;
+  domains_app_step_choose_title: string;
+  domains_app_step_choose_desc: string;
+  domains_app_step_register_title: string;
+  domains_app_step_register_desc: string;
+  domains_app_step_dns_title: string;
+  domains_app_step_dns_desc: string;
+  domains_app_step_address_title: string;
+  domains_app_step_address_desc: string;
+  domains_app_step_renew_title: string;
+  domains_app_step_renew_desc: string;
+  domain_action_hide_records: string;
+  domain_action_manage_dns: string;
+  domain_action_registration: string;
+  domains_app_moved_note: string;
+  domains_app_know_heading: string;
+  domains_app_know_middleman_title: string;
+  domains_app_know_middleman_desc: string;
+  domains_app_know_privacy_title: string;
+  domains_app_know_privacy_desc: string;
+  domains_app_know_accurate_title: string;
+  domains_app_know_accurate_desc: string;
+  domains_app_know_transfer_title: string;
+  domains_app_know_transfer_desc: string;
+  domains_app_know_renew_title: string;
+  domains_app_know_renew_desc: string;
+  domains_app_know_refund_title: string;
+  domains_app_know_refund_desc: string;
+  domains_app_info_dns: string;
+  domains_app_info_whois: string;
+  domains_app_info_icann: string;
+  domains_app_info_lock: string;
+  domains_app_terms: string;
+  domains_app_what_you_can_do: string;
+  domains_app_intro: string;
+  domains_app_register_title: string;
+  domains_app_register_desc: string;
+  domains_app_transfer_title: string;
+  domains_app_transfer_desc: string;
+  domains_app_dns_title: string;
+  domains_app_dns_desc: string;
+  domains_app_connect_title: string;
+  domains_app_connect_desc: string;
+  domains_app_more_note: string;
+  domains_app_open: string;
+  domains_app_path_heading: string;
+  domains_app_path_own_title: string;
+  domains_app_path_own_desc: string;
+  domains_app_path_own_cta: string;
+  domains_app_manage_cta: string;
+  domains_app_path_buy_title: string;
+  domains_app_path_buy_desc: string;
+  domains_app_path_buy_cta: string;
+  domains_app_learn_more: string;
+  app_version_tip: string;
   alias_usage_remaining: string;
   alias_usage_remaining_one: string;
   alias_usage_remaining_other: string;
   alias_cap_upsell_benefit: string;
   alias_cap_upsell_benefit_unlimited: string;
   alias_cap_upsell_alternative: string;
+  alias_cap_upsell_title: string;
   alias_cap_upsell_cta: string;
   special_offer_button: string;
   special_offer_title: string;
@@ -7026,6 +7147,7 @@ export interface SettingsTranslations {
   domain_connect_moving_next: string;
   domain_connect_not_found_title: string;
   domain_connect_not_found_body: string;
+  domain_connect_progress: string;
   domain_connect_using_domain: string;
   domain_connect_howto_signin: string;
   domain_connect_howto_open: string;
@@ -7975,6 +8097,13 @@ export interface SettingsTranslations {
   status_in_progress: string;
   status_completed: string;
   status_failed: string;
+  status_active_tip: string;
+  status_active_attention_tip: string;
+  status_pending_tip: string;
+  status_verifying_tip: string;
+  status_dns_pending_tip: string;
+  status_suspended_tip: string;
+  status_failed_tip: string;
   status_cancelled: string;
   status_interrupted: string;
   import_interrupted_hint: string;
@@ -8121,6 +8250,22 @@ export interface SettingsTranslations {
   offer_modal_first_year_note: string;
   offer_modal_action: string;
   offer_modal_fine_print: string;
+  new_domain_title: string;
+  new_domain_intro: string;
+  new_domain_keep_title: string;
+  new_domain_keep_body: string;
+  new_domain_move_title: string;
+  new_domain_move_body: string;
+  new_domain_move_body_any: string;
+  new_domain_move_action: string;
+  new_domain_cx_title: string;
+  new_domain_cx_body: string;
+  new_domain_terms_title: string;
+  new_domain_terms_body: string;
+  new_domain_terms_action: string;
+  new_domain_support_title: string;
+  new_domain_support_body: string;
+  new_domain_support_paid: string;
   offer_modal_dismiss: string;
   offer_upgrade_title: string;
   offer_upgrade_description: string;
@@ -8820,7 +8965,11 @@ export interface SettingsTranslations {
   ghost_aliases_title: string;
   ghost_aliases_info: string;
   ghost_aliases_this_month: string;
+  ghost_aliases_usage_tip: string;
   ghost_aliases_description: string;
+  ghost_aliases_send_explanation: string;
+  ghost_aliases_receive_explanation: string;
+  ghost_aliases_policy_explanation: string;
   ghost_aliases_empty: string;
   ghost_alias_active: string;
   ghost_alias_expires_in: string;
@@ -9175,6 +9324,10 @@ export interface SettingsTranslations {
   export_security_vault_row_body: string;
   export_security_vault_row_help: string;
   export_security_required_badge: string;
+  export_security_password_required_tip: string;
+  export_security_vault_required_tip: string;
+  domain_empty_address_prefix: string;
+  plan_features_see_other_plans: string;
   export_warning_title: string;
   export_warning_body: string;
   export_warning_confirm: string;
@@ -9252,6 +9405,7 @@ export interface SettingsTranslations {
   sending_blocks_toggle_label: string;
   sending_blocks_update_failed: string;
   sending_blocks_primary_label: string;
+  sending_blocks_primary_always_enabled: string;
   sending_blocks_all_disabled: string;
   alias_tab_preferences: string;
   alias_search_placeholder: string;
@@ -9959,6 +10113,9 @@ export interface MailTranslations {
   empty_folder_title: string;
   empty_folder_subtitle: string;
   empty_tag_title: string;
+  empty_folder_named_title: string;
+  empty_tag_named_title: string;
+  empty_alias_named_title: string;
   empty_default_subtitle: string;
   add_label: string;
   later_today_snooze: string;
@@ -10606,7 +10763,6 @@ export interface AuthTranslations {
   sign_out_all: string;
   session_expired_tag: string;
   default_account: string;
-  storage_of_used: string;
   change_photo: string;
   remove_photo: string;
   add_another_account: string;

@@ -22,7 +22,7 @@ import type { UseRegistrationReturn } from "@/components/register/hooks/use_regi
 
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { AcademicCapIcon, NewspaperIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon, NewspaperIcon } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
 import { Logo } from "@/components/auth/auth_styles";

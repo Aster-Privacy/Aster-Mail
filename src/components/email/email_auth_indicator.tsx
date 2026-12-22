@@ -23,16 +23,14 @@ import type { ComponentType, SVGProps } from "react";
 
 import { useId, useRef, useState } from "react";
 import {
+  ExclamationTriangleIcon as ExclamationTriangleOutlineIcon,
+  XCircleIcon as XCircleOutlineIcon,
   ExclamationTriangleIcon,
   QuestionMarkCircleIcon,
   XCircleIcon,
-} from "@heroicons/react/16/solid";
-import {
   CheckCircleIcon as CheckCircleOutlineIcon,
-  ExclamationTriangleIcon as ExclamationTriangleOutlineIcon,
-  MinusCircleIcon as MinusCircleOutlineIcon,
-  XCircleIcon as XCircleOutlineIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { MinusCircleIcon as MinusCircleOutlineIcon } from "@heroicons/react/20/solid";
 import { Badge } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";

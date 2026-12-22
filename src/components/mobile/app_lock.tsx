@@ -22,7 +22,7 @@ import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BackspaceIcon } from "@heroicons/react/24/outline";
+import { BackspaceIcon } from "@heroicons/react/24/solid";
 import { PinLockOverlayView } from "@aster/ui";
 
 import { cn } from "@/lib/utils";

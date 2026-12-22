@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SearchField } from "@/components/ui/search_field";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { IconType } from "react-icons";
 import type { KeyboardEvent, MouseEvent, RefObject } from "react";
@@ -34,19 +35,19 @@ import {
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  LuApple,
-  LuCar,
-  LuClock,
-  LuFlag,
-  LuHand,
-  LuHeart,
-  LuLightbulb,
-  LuPawPrint,
-  LuSearch,
-  LuSmile,
-  LuVolleyball,
-  LuX,
-} from "react-icons/lu";
+  PiOrangeFill,
+  PiCarFill,
+  PiClockFill,
+  PiFlagFill,
+  PiHandFill,
+  PiHeartFill,
+  PiLightbulbFill,
+  PiPawPrintFill,
+  PiMagnifyingGlassBold,
+  PiSmileyFill,
+  PiVolleyballFill,
+  PiXBold,
+} from "react-icons/pi";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { use_should_reduce_motion } from "@/provider";
@@ -87,16 +88,16 @@ const CATEGORY_LABEL_KEYS: Record<string, TranslationKey> = {
 };
 
 const CATEGORY_ICONS: Record<string, IconType> = {
-  recent: LuClock,
-  smileys: LuSmile,
-  gestures: LuHand,
-  animals: LuPawPrint,
-  food: LuApple,
-  travel: LuCar,
-  objects: LuLightbulb,
-  symbols: LuHeart,
-  activities: LuVolleyball,
-  flags: LuFlag,
+  recent: PiClockFill,
+  smileys: PiSmileyFill,
+  gestures: PiHandFill,
+  animals: PiPawPrintFill,
+  food: PiOrangeFill,
+  travel: PiCarFill,
+  objects: PiLightbulbFill,
+  symbols: PiHeartFill,
+  activities: PiVolleyballFill,
+  flags: PiFlagFill,
 };
 
 const RECENT_STORAGE_KEY = "aster_emoji_recent";
@@ -131,7 +132,7 @@ function is_emoji_renderable(emoji: string): boolean {
 
   ctx.textBaseline = "top";
   ctx.font =
-    "16px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
+    "16px 'Twemoji','Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
   ctx.fillStyle = "#000";
   ctx.fillText(emoji, 0, 0);
   const data = ctx.getImageData(0, 0, 20, 20).data;
@@ -354,7 +355,7 @@ const EmojiGrid = memo(function EmojiGrid({
           <button
             key={`${entry.emoji}-${index}`}
             aria-label={entry.keywords[0] ?? toned}
-            className="flex aspect-square cursor-pointer touch-manipulation items-center justify-center rounded-full text-[28px] leading-none outline-none transition-[transform,background-color] duration-100 hover:bg-[var(--aster-hover)] focus-visible:bg-[var(--aster-hover)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color-mix(in_srgb,var(--accent-color)_70%,transparent)] sm:text-[26px]"
+            className="flex aspect-square cursor-pointer touch-manipulation items-center justify-center rounded-full text-[30px] leading-none outline-none transition-[transform,background-color] duration-100 hover:bg-[var(--aster-hover)] focus-visible:bg-[var(--aster-hover)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color-mix(in_srgb,var(--accent-color)_70%,transparent)] sm:text-[30px]"
             data-emoji={entry.emoji}
             type="button"
           >
@@ -445,7 +446,7 @@ function EmojiPicker({
         </div>
       ) : (
         <div className="flex h-full min-h-[160px] flex-col items-center justify-center gap-2 text-txt-muted">
-          <LuSearch className="h-5 w-5 opacity-60" />
+          <PiMagnifyingGlassBold className="h-5 w-5 opacity-60" />
           <p className="text-xs leading-5">{t("common.no_emojis_found")}</p>
         </div>
       );
@@ -643,11 +644,6 @@ function EmojiPicker({
     if (entry) select_entry(entry);
   };
 
-  const clear_search = () => {
-    set_search_query("");
-    input_ref.current?.focus();
-  };
-
   useLayoutEffect(() => {
     const grid = grid_ref.current;
 
@@ -774,7 +770,7 @@ function EmojiPicker({
       onClick={() => set_show_tones(!show_tones)}
     >
       {show_tones ? (
-        <LuX className="h-5 w-5 text-txt-secondary" />
+        <PiXBold className="h-5 w-5 text-txt-secondary" />
       ) : (
         skin_tone_swatches[skin_tone]
       )}
@@ -784,7 +780,7 @@ function EmojiPicker({
   return (
     <div
       ref={root_ref}
-      className={`flex w-[360px] max-w-[calc(100vw-16px)] flex-col overflow-hidden ${floating ? "aster_floating aster_floating_anim" : ""}`}
+      className={`flex w-[416px] max-w-[calc(100vw-16px)] flex-col overflow-hidden ${floating ? "aster_floating aster_floating_anim" : ""}`}
       data-state={floating ? "open" : undefined}
       onMouseDown={(e) => e.preventDefault()}
     >
@@ -792,7 +788,7 @@ function EmojiPicker({
         {section_keys.map((key, index) => {
           const is_active = !is_searching && active_section === key;
           const is_focus_target = is_searching ? index === 0 : is_active;
-          const Icon = CATEGORY_ICONS[key] ?? LuSmile;
+          const Icon = CATEGORY_ICONS[key] ?? PiSmileyFill;
 
           return (
             <button
@@ -871,35 +867,19 @@ function EmojiPicker({
               initial={reduce_motion ? false : { opacity: 0 }}
               transition={fade}
             >
-              <div className="relative flex h-10 min-w-0 flex-1 items-center rounded-full bg-[var(--aster-hover)] transition-[background-color,box-shadow] duration-150 focus-within:ring-1 focus-within:ring-inset focus-within:ring-[var(--aster-floating-divider)] sm:h-9">
-                <LuSearch className="pointer-events-none absolute start-3 h-4 w-4 text-txt-muted" />
-                <input
-                  ref={input_ref}
-                  autoCapitalize="off"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  className="h-full w-full bg-transparent ps-9 pe-9 text-base leading-normal text-txt-primary outline-none placeholder:text-txt-muted sm:text-sm"
-                  enterKeyHint="done"
-                  inputMode="search"
-                  placeholder={t("common.search_emojis")}
-                  spellCheck={false}
-                  type="text"
-                  value={search_query}
-                  onChange={(e) => set_search_query(e.target.value)}
-                  onKeyDown={handle_search_key}
-                  onMouseDown={(e) => e.stopPropagation()}
-                />
-                {is_searching && (
-                  <button
-                    aria-label={t("common.clear")}
-                    className="absolute end-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-txt-muted outline-none transition-colors hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--accent-color)_70%,transparent)] sm:h-7 sm:w-7"
-                    type="button"
-                    onClick={clear_search}
-                  >
-                    <LuX className="h-4 w-4" />
-                  </button>
-                )}
-              </div>
+              <SearchField
+                ref={input_ref}
+                autoCapitalize="off"
+                autoCorrect="off"
+                enterKeyHint="done"
+                inputMode="search"
+                placeholder={t("common.search_emojis")}
+                size="sm"
+                value={search_query}
+                on_value_change={set_search_query}
+                onKeyDown={handle_search_key}
+                onMouseDown={(e) => e.stopPropagation()}
+              />
             </motion.div>
           )}
         </AnimatePresence>
@@ -908,7 +888,7 @@ function EmojiPicker({
 
       <div
         ref={grid_ref}
-        className="relative h-[min(300px,42vh)] overflow-y-auto overscroll-contain scrollbar-hide px-2 pb-2 sm:h-[300px]"
+        className="relative h-[min(340px,48vh)] overflow-y-auto overscroll-contain scrollbar-hide px-2 pb-2 sm:h-[340px]"
         onClick={handle_grid_click}
         onKeyDown={handle_grid_key}
         onScroll={handle_scroll}

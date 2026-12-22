@@ -73,9 +73,7 @@ export function EmailListItem({
         <span className="text-xs whitespace-nowrap text-txt-muted shrink-0">
           {email.timestamp}
         </span>
-        {is_unread && (
-          <div className="mail_unread_dot w-2 h-2 rounded-full flex-shrink-0" />
-        )}
+        {is_unread && <div className="mail_unread_dot" />}
       </div>
     </button>
   );

@@ -27,8 +27,8 @@ import {
   CalendarIcon,
   MoonIcon,
   SunIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import { is_future_instant } from "@/utils/schedule_targets";
@@ -281,7 +281,7 @@ export function SchedulePicker({
               disabled={disabled}
               type="button"
             >
-              <ClockIcon className="w-4 h-4" />
+              <ClockIcon className="size-[18px] shrink-0" />
             </button>
           )}
         </PopoverTrigger>

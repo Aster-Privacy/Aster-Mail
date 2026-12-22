@@ -29,7 +29,7 @@ import {
   LockClosedIcon,
   MapPinIcon,
   ShoppingCartIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
 import {
   Badge,
   Button,
@@ -589,17 +589,22 @@ export function LandingItem({
   description: string;
 }) {
   return (
-    <>
+    <div className="flex items-start gap-4">
       {icon && (
-        <span aria-hidden="true" className="mb-3 block text-txt-primary">
+        <span
+          aria-hidden="true"
+          className="mt-0.5 flex shrink-0 text-txt-primary"
+        >
           {icon}
         </span>
       )}
-      <p className="text-[15px] font-semibold text-txt-primary">{title}</p>
-      <p className="mt-1.5 text-[14px] leading-relaxed text-txt-secondary">
-        {description}
-      </p>
-    </>
+      <div className="min-w-0">
+        <p className="text-[15px] font-semibold text-txt-primary">{title}</p>
+        <p className="mt-1 text-[14px] leading-relaxed text-txt-secondary">
+          {description}
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -623,8 +628,8 @@ export function TldPriceTable({
           {t("settings.domain_purchase_pricing_heading")}
         </h3>
       )}
-      <Island className="overflow-hidden" padding="none">
-        <ul className="divide-y divide-[var(--aster-island-divider,var(--border-secondary))]">
+      <Island className="overflow-hidden !bg-transparent" padding="none">
+        <ul className="grid gap-0.5">
           {prices.map((entry) => {
             const info = get_tld_info(`x.${entry.tld}`);
             const promo = entry.price_cents < entry.renewal_price_cents;
@@ -639,7 +644,10 @@ export function TldPriceTable({
             );
 
             return (
-              <li key={entry.tld}>
+              <li
+                key={entry.tld}
+                className="overflow-hidden rounded-[4px] bg-[var(--settings-surface,var(--bg-secondary))] first:rounded-t-[20px] last:rounded-b-[20px]"
+              >
                 <button
                   className="group flex w-full items-center gap-4 px-4 py-4 text-start transition-colors hover:bg-[var(--bg-hover)] focus-visible:bg-[var(--bg-hover)] focus-visible:outline-none @lg:px-5"
                   data-testid="domain-pricing-row"

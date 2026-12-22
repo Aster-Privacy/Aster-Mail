@@ -21,14 +21,13 @@
 import type { SignaturePlacement } from "@/services/api/signatures";
 
 import {
-  PlusIcon,
   TrashIcon,
   PencilIcon,
-  XMarkIcon,
   PhotoIcon,
   PencilSquareIcon,
-  Bars3BottomLeftIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { Bars3BottomLeftIcon, XMarkIcon } from "@heroicons/react/20/solid";
 import {
   Button,
   Island,
@@ -528,7 +527,7 @@ export function SignatureSection() {
                         <PencilIcon className="w-4 h-4" />
                       </IslandIconButton>
                       <IslandIconButton
-                        className="text-red-500 hover:text-red-500"
+                        className="text-txt-secondary hover:text-txt-primary"
                         disabled={deleting_id === signature.id}
                         label={t("common.delete")}
                         size="sm"

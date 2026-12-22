@@ -88,7 +88,7 @@ describe("LazyEmojiPicker", () => {
     const shell = view.querySelector<HTMLElement>('[role="status"]');
 
     expect(loader.count).toBe(1);
-    expect(shell?.className).toContain("w-[360px]");
+    expect(shell?.className).toContain("w-[416px]");
 
     loader.release();
     await vi.waitFor(async () => {

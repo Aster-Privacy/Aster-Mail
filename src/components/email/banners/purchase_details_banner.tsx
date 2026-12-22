@@ -23,15 +23,15 @@ import type { ReactNode } from "react";
 
 import { useId, useState } from "react";
 import {
-  ArrowTopRightOnSquareIcon,
   HandThumbDownIcon,
   HandThumbUpIcon,
-  InformationCircleIcon,
-  ReceiptPercentIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
 import {
   HandThumbDownIcon as HandThumbDownIconSolid,
   HandThumbUpIcon as HandThumbUpIconSolid,
+  ArrowTopRightOnSquareIcon,
+  InformationCircleIcon,
+  ReceiptPercentIcon,
 } from "@heroicons/react/24/solid";
 import { IslandDivider, IslandIconButton, Tooltip } from "@aster/ui";
 

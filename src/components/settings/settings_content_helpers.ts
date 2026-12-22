@@ -37,7 +37,7 @@ import {
   ChatBubbleBottomCenterTextIcon,
   CircleStackIcon,
   UserGroupIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
 
 import {
   read_last_settings_section,

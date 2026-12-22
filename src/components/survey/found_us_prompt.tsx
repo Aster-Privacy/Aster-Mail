@@ -20,7 +20,7 @@
 //
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { MapPinIcon } from "@heroicons/react/24/outline";
+import { MapPinIcon } from "@heroicons/react/24/solid";
 
 import { FoundUsModal } from "./found_us_modal";
 

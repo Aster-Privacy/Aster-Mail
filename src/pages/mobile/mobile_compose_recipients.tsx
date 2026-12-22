@@ -18,7 +18,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
@@ -76,6 +76,7 @@ export function MobileRecipientRow({
               />
               <span className="max-w-[140px] truncate">{email}</span>
               <button
+                aria-label={t("common.remove")}
                 className="text-[var(--text-muted)]"
                 type="button"
                 onClick={() => on_remove(email)}

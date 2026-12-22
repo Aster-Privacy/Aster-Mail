@@ -26,13 +26,14 @@ import type { SenderOption } from "@/hooks/use_sender_aliases";
 
 import { useEffect, useRef } from "react";
 import { Tooltip } from "@aster/ui";
-import { PencilIcon } from "@heroicons/react/24/outline";
+import { PencilIcon } from "@heroicons/react/24/solid";
 
 import { sanitize_compose_paste } from "@/lib/html_sanitizer";
 import { proxy_compose_image_sources } from "@/lib/compose_image_sources";
 import { use_compose_readable_color } from "@/hooks/use_compose_readable_color";
 import { use_compose_image_hydration } from "@/hooks/use_compose_image_hydration";
 import { defer_compose_images } from "@/lib/compose_deferred_images";
+import { ComposeNotice } from "@/components/compose/compose_notice";
 import { QuotedHtmlPreview } from "@/components/compose/quoted_html_preview";
 import { CloseIcon } from "@/components/common/icons";
 import { ImageResizeOverlay } from "@/components/compose/image_resize_overlay";
@@ -352,53 +353,17 @@ export function ReplyBody({
       )}
 
       {!is_minimized && error_message && (
-        <div
-          className="mx-3 mb-2 p-3 rounded-lg flex items-center gap-2 flex-shrink-0"
-          style={{
-            backgroundColor: "#dc2626",
-          }}
-        >
-          <svg
-            className="w-5 h-5 text-white flex-shrink-0"
-            fill="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
-          </svg>
-          <span className="text-xs text-white flex-1">{error_message}</span>
-          <button
-            className="text-white flex-shrink-0"
-            onClick={() => set_error_message(null)}
-          >
-            <CloseIcon className="w-4 h-4" />
-          </button>
-        </div>
+        <ComposeNotice
+          message={error_message}
+          on_dismiss={() => set_error_message(null)}
+        />
       )}
 
       {!is_minimized && attachment_error && (
-        <div
-          className="mx-3 mb-2 p-3 rounded-lg border flex items-center gap-2 flex-shrink-0"
-          style={{
-            backgroundColor: "#d97706",
-            borderColor: "#d97706",
-          }}
-        >
-          <svg
-            className="w-5 h-5 text-white flex-shrink-0"
-            fill="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
-          </svg>
-          <span className="text-xs text-white flex-1">{attachment_error}</span>
-          <button
-            className="text-white flex-shrink-0"
-            type="button"
-            onClick={() => set_attachment_error(null)}
-          >
-            <CloseIcon className="w-4 h-4" />
-          </button>
-        </div>
+        <ComposeNotice
+          message={attachment_error}
+          on_dismiss={() => set_attachment_error(null)}
+        />
       )}
 
       <ComposeFileInputSimple

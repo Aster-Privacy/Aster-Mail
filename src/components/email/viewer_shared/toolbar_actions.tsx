@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { FolderIcon as MenuFolderIcon } from "@heroicons/react/24/solid";
 import type { DecryptedThreadMessage } from "@/types/thread";
 import type { MailItem } from "@/services/api/mail";
 import type {} from "@/services/api/multi_drafts";
@@ -28,23 +29,25 @@ import type { MessageLabels } from "@/components/email/hooks/use_message_labels"
 
 import React from "react";
 import {
-  XMarkIcon,
   NoSymbolIcon,
-  ArchiveBoxIcon,
   TrashIcon,
-  EllipsisHorizontalIcon,
   PrinterIcon,
   FolderIcon,
+  AdjustmentsHorizontalIcon,
+  ArchiveBoxIcon,
   InboxIcon,
+  ClockIcon,
+  TagIcon,
+} from "@heroicons/react/24/solid";
+import { CheckIcon } from "@heroicons/react/16/solid";
+import {
+  EllipsisHorizontalIcon,
   ChevronDoubleUpIcon,
   ChevronDoubleDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  ClockIcon,
-  AdjustmentsHorizontalIcon,
-  CheckIcon,
-  TagIcon,
-} from "@heroicons/react/24/outline";
+  XMarkIcon,
+} from "@heroicons/react/20/solid";
 import { Button, Tooltip } from "@aster/ui";
 
 import {
@@ -322,13 +325,10 @@ export function ViewerToolbarActions({
               {is_current && (
                 <CheckIcon className="me-0.5 h-3 w-3 flex-shrink-0" />
               )}
-              <span
-                className="me-1.5 h-2.5 w-2.5 rounded-full flex-shrink-0"
-                style={
-                  folder.color.startsWith("#")
-                    ? { backgroundColor: folder.color }
-                    : {}
-                }
+              <MenuFolderIcon
+                aria-hidden="true"
+                className="w-4 h-4 flex-shrink-0 me-2"
+                style={{ color: folder.color || "#3b82f6" }}
               />
               <span className="truncate">{folder.name}</span>
             </DropdownMenuItem>
@@ -370,11 +370,11 @@ export function ViewerToolbarActions({
 
   const nav_buttons =
     (spread_layout || show_nav) && (on_navigate_prev || on_navigate_next) ? (
-      <div className="flex select-none items-center gap-0.5">
+      <div className="flex h-8 flex-shrink-0 select-none items-center rounded-full bg-[var(--aster-field-bg)]">
         <Tooltip tip={t("mail.shortcut_previous_email")}>
           <Button
             aria-disabled={!can_go_prev}
-            className={`flex-shrink-0 rounded-full ${button_size} ${can_go_prev ? "hover:!text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]" : "opacity-40 cursor-default"}`}
+            className={`flex-shrink-0 h-8 w-8 rounded-full ${can_go_prev ? "hover:!text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]" : "opacity-40 cursor-default"}`}
             size="icon"
             style={muted_style}
             tabIndex={can_go_prev ? undefined : -1}
@@ -383,11 +383,11 @@ export function ViewerToolbarActions({
               if (can_go_prev) on_navigate_prev?.();
             }}
           >
-            <ChevronLeftIcon className={icon_size} />
+            <ChevronLeftIcon className="h-4 w-4 rtl:-scale-x-100" />
           </Button>
         </Tooltip>
         {current_index != null && total_count != null && total_count > 0 && (
-          <span className="tabular-nums whitespace-nowrap px-1 text-[13px] text-[var(--text-muted)]">
+          <span className="tabular-nums whitespace-nowrap px-1 text-[13px] font-medium text-[var(--text-secondary)]">
             {(current_index + 1).toLocaleString(app_locale())} {t("common.of")}{" "}
             {total_count.toLocaleString(app_locale())}
           </span>
@@ -395,7 +395,7 @@ export function ViewerToolbarActions({
         <Tooltip tip={t("mail.shortcut_next_email")}>
           <Button
             aria-disabled={!can_go_next}
-            className={`flex-shrink-0 rounded-full ${button_size} ${can_go_next ? "hover:!text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]" : "opacity-40 cursor-default"}`}
+            className={`flex-shrink-0 h-8 w-8 rounded-full ${can_go_next ? "hover:!text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]" : "opacity-40 cursor-default"}`}
             size="icon"
             style={muted_style}
             tabIndex={can_go_next ? undefined : -1}
@@ -404,7 +404,7 @@ export function ViewerToolbarActions({
               if (can_go_next) on_navigate_next?.();
             }}
           >
-            <ChevronRightIcon className={icon_size} />
+            <ChevronRightIcon className="h-4 w-4 rtl:-scale-x-100" />
           </Button>
         </Tooltip>
       </div>
@@ -640,22 +640,25 @@ export function ViewerToolbarActions({
               {t("mail.not_spam")}
             </DropdownMenuItem>
           ) : on_spam ? (
-            <DropdownMenuItem disabled={is_spam_loading} onClick={on_spam}>
+            <DropdownMenuItem
+              className="text-amber-600 dark:text-amber-400"
+              disabled={is_spam_loading}
+              onClick={on_spam}
+            >
               <ReportSpamIcon className="w-4 h-4 me-2" />
               {t("mail.report_spam")}
             </DropdownMenuItem>
           ) : null}
           {on_report_phishing && (
             <DropdownMenuItem
+              className="text-red-600 dark:text-red-400"
               disabled={is_phishing_reported}
               onClick={on_report_phishing}
             >
-              <ReportPhishingIcon className="w-4 h-4 me-2 text-amber-500" />
-              <span className="text-amber-500">
-                {is_phishing_reported
-                  ? t("common.reported_as_phishing")
-                  : t("common.report_phishing")}
-              </span>
+              <ReportPhishingIcon className="w-4 h-4 me-2" />
+              {is_phishing_reported
+                ? t("common.reported_as_phishing")
+                : t("common.report_phishing")}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem disabled={is_trash_loading} onClick={on_trash}>

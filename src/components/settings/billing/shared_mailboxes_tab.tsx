@@ -20,16 +20,18 @@
 //
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowPathIcon,
-  ArrowRightIcon,
   CheckIcon,
   ChevronRightIcon,
+  PlusIcon,
+} from "@heroicons/react/16/solid";
+import {
+  ArrowPathIcon,
+  UsersIcon,
+  ArrowRightIcon,
   ExclamationTriangleIcon,
   InboxStackIcon,
-  PlusIcon,
   TrashIcon,
-  UsersIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import {
   Island,
   IslandDivider,

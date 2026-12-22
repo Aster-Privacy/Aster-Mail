@@ -26,7 +26,7 @@ import type {
 import type { TranslationFn } from "@/components/settings/external_accounts/form_types";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowsRightLeftIcon } from "@heroicons/react/24/outline";
+import { ArrowsRightLeftIcon } from "@heroicons/react/24/solid";
 import {
   IslandSection,
   SettingControlRow,

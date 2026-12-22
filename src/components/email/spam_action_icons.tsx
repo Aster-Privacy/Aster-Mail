@@ -20,31 +20,43 @@
 //
 import type { SVGProps } from "react";
 
+import { useId } from "react";
 import {
   ExclamationTriangleIcon,
   ShieldExclamationIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 export const ReportSpamIcon = ExclamationTriangleIcon;
 
 export const ReportPhishingIcon = ShieldExclamationIcon;
 
 export function NotSpamIcon(props: SVGProps<SVGSVGElement>) {
+  const mask_id = `not_spam_${useId().replace(/:/g, "")}`;
+
   return (
     <svg
       aria-hidden="true"
       data-slot="icon"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
+      fill="currentColor"
       viewBox="0 0 24 24"
       xmlns="http://www.w3.org/2000/svg"
       {...props}
     >
+      <mask id={mask_id}>
+        <rect fill="white" height="24" width="24" />
+        <circle cx="18.5" cy="18.75" fill="black" r="5.75" />
+      </mask>
+      <g mask={`url(#${mask_id})`}>
+        <path d="M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0L1.5 8.67Z" />
+        <path d="M22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0L22.5 6.908Z" />
+      </g>
       <path
-        d="M12 19.5H4.5a2.25 2.25 0 0 1-2.25-2.25V6.75A2.25 2.25 0 0 1 4.5 4.5h15a2.25 2.25 0 0 1 2.25 2.25v6M21.75 6.75v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75M15 18.75l2.25 2.25 4.5-4.5"
+        d="M14.75 18.5l2.5 2.5 4.75-4.75"
+        fill="none"
+        stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
+        strokeWidth={2}
       />
     </svg>
   );

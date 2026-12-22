@@ -93,7 +93,7 @@ export function TrackingProtectionDetails({
       <div className={`px-4 py-3 space-y-3 ${body_class_name}`}>
         {spy_pixels.count > 0 && (
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-txt-muted mb-1.5">
+            <div className="text-[12px] font-semibold text-txt-muted mb-1.5">
               {t("mail.spy_pixels_blocked")}
             </div>
             <TrackingPixelDomainList summary={spy_pixels} />
@@ -103,7 +103,7 @@ export function TrackingProtectionDetails({
         {cleaned_link_count > 0 && (
           <div>
             {spy_pixels.count > 0 && <div className="mb-2" />}
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-txt-muted mb-1.5">
+            <div className="text-[12px] font-semibold text-txt-muted mb-1.5">
               {t("mail.links_cleaned")}
             </div>
             <div className="space-y-0.5">

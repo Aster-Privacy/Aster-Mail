@@ -258,6 +258,8 @@ export interface UserPreferences {
   reduce_transparency: boolean;
   link_underlines: boolean;
   hide_scrollbars: boolean;
+  fill_all_icons: boolean;
+  keep_empty_reading_pane: boolean;
   hide_recovery_email_reminder: boolean;
   dyslexia_font: boolean;
   text_spacing: boolean;
@@ -1110,6 +1112,8 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   reduce_transparency: false,
   link_underlines: false,
   hide_scrollbars: false,
+  fill_all_icons: false,
+  keep_empty_reading_pane: false,
   hide_recovery_email_reminder: false,
   dyslexia_font: false,
   text_spacing: false,
@@ -1419,6 +1423,8 @@ export function build_merged_preferences(
       ? merged.learn_from_category_moves
       : true;
   merged.hide_scrollbars = merged.hide_scrollbars === true;
+  merged.fill_all_icons = merged.fill_all_icons === true;
+  merged.keep_empty_reading_pane = merged.keep_empty_reading_pane === true;
   merged.show_date_headers = merged.show_date_headers === true;
   merged.inbox_continuous_scroll = merged.inbox_continuous_scroll === true;
   merged.hide_recovery_email_reminder =
@@ -1765,7 +1771,11 @@ export async function save_preferences(
   mode: "save" | "register" = "save",
 ): Promise<{ data: { success: boolean; blob_marker?: string | null } }> {
   try {
-    const blob_marker = await save_preferences_via_http(preferences, vault, mode);
+    const blob_marker = await save_preferences_via_http(
+      preferences,
+      vault,
+      mode,
+    );
 
     return { data: { success: blob_marker !== null, blob_marker } };
   } catch {
@@ -1846,11 +1856,13 @@ export async function prepare_preferences_payload(
 } | null> {
   try {
     const account = preference_account();
-    const expected_version = mode === "register" ? 0 :
-      accepted_preferences_version(account) ??
-      (revision_writes(account) && may_initialize_preferences(account)
+    const expected_version =
+      mode === "register"
         ? 0
-        : undefined);
+        : (accepted_preferences_version(account) ??
+          (revision_writes(account) && may_initialize_preferences(account)
+            ? 0
+            : undefined));
     const sealed = await encrypt_preferences(
       preferences,
       vault,

@@ -118,7 +118,6 @@ describe("quick contacts panel letter headers", () => {
         <MemoryRouter>
           <QuickContactsPanel
             is_open
-            is_swapping={false}
             on_close={() => {}}
             on_compose={() => {}}
           />

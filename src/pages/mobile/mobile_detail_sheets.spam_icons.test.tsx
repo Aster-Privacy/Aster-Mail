@@ -25,6 +25,11 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+function without_mask_ids(markup: string | undefined): string | undefined {
+  return markup?.replace(/(not_spam|mark_unread)_[A-Za-z0-9_]+/g, "$1");
+}
+
+
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key, language: "en" }),
 }));
@@ -78,7 +83,7 @@ function icon_markup(Icon: Icon): string | undefined {
   const icon_root = createRoot(host);
 
   act(() => icon_root.render(<Icon />));
-  const markup = host.querySelector("svg")?.innerHTML;
+  const markup = without_mask_ids(host.querySelector("svg")?.innerHTML);
 
   act(() => icon_root.unmount());
 
@@ -140,7 +145,7 @@ function row_icon(container: HTMLElement, label: string): string | undefined {
     (button) => button.textContent === label,
   );
 
-  return row?.querySelector("svg")?.innerHTML;
+  return without_mask_ids(row?.querySelector("svg")?.innerHTML);
 }
 
 describe("MobileActionMenuSheet spam icons", () => {

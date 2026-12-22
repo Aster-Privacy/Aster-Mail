@@ -30,7 +30,7 @@ import {
   DevicePhoneMobileIcon,
   EnvelopeIcon,
   LifebuoyIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { GuardCodeCard } from "@/components/guard/guard_code_card";
 import {

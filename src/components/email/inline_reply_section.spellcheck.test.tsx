@@ -69,7 +69,7 @@ vi.mock("@aster/ui", async (import_original) => ({
   ),
 }));
 
-vi.mock("@heroicons/react/24/outline", () => ({
+vi.mock("@heroicons/react/20/solid", () => ({
   XMarkIcon: () => <span />,
 }));
 

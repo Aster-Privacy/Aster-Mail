@@ -18,14 +18,15 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { useState } from "react";
+import { FolderIcon as MenuFolderIcon } from "@heroicons/react/24/solid";
 import { request_undecryptable_recovery } from "@/services/crypto/undecryptable_recovery";
 import type { ThreadMessageBlockProps } from "./use_thread_message_block";
 
 import { quotable_source } from "@/lib/html_text";
+import { StarIcon } from "@/components/icons/theme_icons";
 import {
-  StarIcon,
-  EllipsisVerticalIcon,
-  ChevronDownIcon,
+  StarIcon as StarIconSolid,
   ArchiveBoxIcon,
   TrashIcon,
   PrinterIcon,
@@ -36,16 +37,16 @@ import {
   DocumentTextIcon,
   ClipboardDocumentIcon,
   FolderIcon,
-  CheckIcon,
   MoonIcon,
   SunIcon,
   InformationCircleIcon,
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
   PaperClipIcon,
+  EllipsisVerticalIcon,
   LanguageIcon,
-} from "@heroicons/react/24/outline";
-import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
+} from "@heroicons/react/20/solid";
+import { ChevronDownIcon, CheckIcon } from "@heroicons/react/16/solid";
 import { IslandDivider, IslandIconButton, Tooltip } from "@aster/ui";
 
 import { render_collapsed_thread_message } from "./thread_message_collapsed";
@@ -104,9 +105,9 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { AttachmentList } from "@/components/email/attachment_list";
 import { InlineReplyComposer } from "@/components/email/inline_reply_composer";
 import { build_reply_recipient_for_message } from "@/components/email/build_reply_recipient";
-import { ThreadMessageBody } from "@/components/email/thread_message_body";
 import { get_cached_iframe_height } from "@/components/email/sandboxed_email_renderer";
 import { UNMEASURED_PLACEHOLDER_HEIGHT } from "@/components/email/sandboxed_email_renderer/helpers";
+import { ThreadMessageBody } from "@/components/email/thread_message_body";
 import { SpamReasonsBanner } from "@/components/email/banners/spam_reasons_banner";
 import { TranslationBanner } from "@/components/email/banners/translation_banner";
 import { use_translation_sources } from "@/components/email/hooks/use_translation_sources";
@@ -200,6 +201,8 @@ export function ThreadMessageBlock(
   } = props;
   const state = use_thread_message_block(props);
   const { preferences, update_preference } = use_preferences();
+  const [effective_dark_mode, set_effective_dark_mode] =
+    useState(force_dark_mode);
   const phishing_reported = use_phishing_reported(message.id);
 
   use_unavailable_retry(message.id, !!message.payload_unavailable);
@@ -291,13 +294,12 @@ export function ThreadMessageBlock(
     !message.payload_unavailable &&
     message.item_type !== "draft" &&
     !!(message.body || message.html_content);
-
-  const shows_full_message =
-    !message.is_deleted &&
-    (is_expanded || is_last_in_thread || is_single_message);
   const pending_body_height = is_sanitize_pending
     ? get_cached_iframe_height(message.id)
     : undefined;
+  const shows_full_message =
+    !message.is_deleted &&
+    (is_expanded || is_last_in_thread || is_single_message);
 
   const wrap_in_island = (
     content: React.ReactNode,
@@ -492,7 +494,9 @@ export function ThreadMessageBlock(
           </SenderProfileTrigger>
         )}
         <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0">
+          <div
+            className={`flex items-center gap-x-1.5 gap-y-1 min-w-0 flex-wrap`}
+          >
             {is_own_message ? (
               <span
                 data-selectable
@@ -526,7 +530,7 @@ export function ThreadMessageBlock(
               )}
             {message.item_type === "received" && (
               <EmailAuthIndicator
-                className="min-w-0 max-w-full"
+                className="min-w-0 max-w-full flex-shrink-0"
                 on_show_details={() => set_show_details_modal(true)}
                 results={message}
                 sender_email={message.sender_email}
@@ -545,20 +549,20 @@ export function ThreadMessageBlock(
                 />
               </Tooltip>
             )}
-          </div>
-          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             {shown_address && shown_address !== name && (
               <span
                 data-selectable
-                className={`min-w-0 max-w-full truncate text-xs leading-5 text-txt-muted ${sender_trust ? "" : "hidden sm:inline"}`}
+                className={`min-w-0 truncate text-xs leading-5 text-txt-muted max-w-full ${sender_trust ? "" : "hidden sm:inline"}`}
               >
-                <bdi>{shown_address}</bdi>
+                <bdi>&lt;{shown_address}&gt;</bdi>
               </span>
             )}
+          </div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5">
             <Popover>
               <PopoverTrigger asChild>
                 <button
-                  className="group flex min-w-0 max-w-full items-center gap-1 bg-transparent px-0 py-0.5 text-start text-xs text-txt-secondary transition-colors hover:text-txt-primary data-[state=open]:text-txt-primary"
+                  className="group -ms-1.5 flex min-w-0 max-w-full items-center gap-1 rounded-[var(--aster-radius-control)] px-1.5 py-0.5 text-start text-xs text-txt-muted transition-colors hover:bg-[var(--aster-island-hover)] hover:text-txt-primary data-[state=open]:bg-[var(--aster-island-hover)] data-[state=open]:text-txt-primary"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {recipient_labels.length > 0
@@ -768,13 +772,10 @@ export function ThreadMessageBlock(
                           {is_current && (
                             <CheckIcon className="me-0.5 h-3 w-3 flex-shrink-0" />
                           )}
-                          <span
-                            className="me-1.5 h-2.5 w-2.5 rounded-full flex-shrink-0"
-                            style={
-                              folder.color.startsWith("#")
-                                ? { backgroundColor: folder.color }
-                                : {}
-                            }
+                          <MenuFolderIcon
+                            aria-hidden="true"
+                            className="w-4 h-4 flex-shrink-0 me-2"
+                            style={{ color: folder.color || "#3b82f6" }}
                           />
                           <span className="truncate">{folder.name}</span>
                         </DropdownMenuItem>
@@ -799,15 +800,15 @@ export function ThreadMessageBlock(
                 <DropdownMenuItem
                   onClick={(e) => {
                     e.stopPropagation();
-                    on_toggle_dark_mode();
+                    on_toggle_dark_mode(!effective_dark_mode);
                   }}
                 >
-                  {force_dark_mode ? (
+                  {effective_dark_mode ? (
                     <SunIcon className="w-4 h-4 me-2" />
                   ) : (
                     <MoonIcon className="w-4 h-4 me-2" />
                   )}
-                  {force_dark_mode
+                  {effective_dark_mode
                     ? t("mail.exit_dark_mode")
                     : t("mail.view_dark_mode")}
                 </DropdownMenuItem>
@@ -884,6 +885,7 @@ export function ThreadMessageBlock(
               {show_report_group && <DropdownMenuSeparator />}
               {show_report_spam && on_spam && (
                 <DropdownMenuItem
+                  className="text-amber-600 dark:text-amber-400"
                   onClick={(e) => {
                     e.stopPropagation();
                     on_spam(message);
@@ -906,18 +908,17 @@ export function ThreadMessageBlock(
               )}
               {show_report_phishing && on_report_phishing && (
                 <DropdownMenuItem
+                  className="text-red-600 dark:text-red-400"
                   disabled={phishing_menu.report_phishing === "reported"}
                   onClick={(e) => {
                     e.stopPropagation();
                     on_report_phishing(message);
                   }}
                 >
-                  <ReportPhishingIcon className="w-4 h-4 me-2 text-amber-500" />
-                  <span className="text-amber-500">
-                    {phishing_menu.report_phishing === "reported"
-                      ? t("common.reported_as_phishing")
-                      : t("common.report_phishing")}
-                  </span>
+                  <ReportPhishingIcon className="w-4 h-4 me-2" />
+                  {phishing_menu.report_phishing === "reported"
+                    ? t("common.reported_as_phishing")
+                    : t("common.report_phishing")}
                 </DropdownMenuItem>
               )}
               {show_block_sender && on_block_sender && (
@@ -1157,6 +1158,7 @@ export function ThreadMessageBlock(
             }
             clean_body={clean_body}
             disable_auto_dark_mode={disable_auto_dark_mode}
+            on_effective_dark_mode={set_effective_dark_mode}
             email_id={message.id}
             force_dark_mode={force_dark_mode}
             is_plain_text={show_as_text ? true : is_plain_text}

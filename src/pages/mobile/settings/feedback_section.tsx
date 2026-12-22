@@ -22,15 +22,15 @@ import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   CheckIcon,
-  EnvelopeIcon,
   InformationCircleIcon,
   QuestionMarkCircleIcon,
   ShieldExclamationIcon,
   SignalIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 import { SettingsGroup, SettingsHeader, SettingsRow } from "./shared";
 
+import { AsterMarkIcon } from "@/components/common/aster_mark_icon";
 import { use_i18n } from "@/lib/i18n/context";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { api_client } from "@/services/api/client";
@@ -194,14 +194,8 @@ export function FeedbackSection({
               {t("settings.feedback_not_encrypted")}
             </p>
             <motion.button
-              className="mt-4 flex w-full items-center justify-center rounded-xl px-4 py-3.5 text-[16px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
+              className="aster_btn_depth mt-4 flex w-full items-center justify-center rounded-xl px-4 py-3.5 text-[16px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
               disabled={!message.trim() || is_sending}
-              style={{
-                background:
-                  "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                boxShadow:
-                  "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-              }}
               type="button"
               onClick={handle_submit}
             >
@@ -213,7 +207,7 @@ export function FeedbackSection({
         <SettingsGroup title={t("settings.other_ways_to_reach")}>
           <SettingsRow
             description={SUPPORT_ADDRESS}
-            icon={<EnvelopeIcon className="h-4 w-4" />}
+            icon={<AsterMarkIcon className="h-4 w-4" />}
             label={t("settings.support_email_label")}
             on_press={() => compose_to(SUPPORT_ADDRESS)}
           />

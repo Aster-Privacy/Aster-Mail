@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { OptionSelect } from "@/components/ui/option_select";
 import type {
   AddressEntry,
   AddressEntryType,
@@ -25,7 +26,8 @@ import type {
 } from "@/types/contacts";
 import type { TranslationKey } from "@/lib/i18n";
 
-import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "@heroicons/react/16/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { Input } from "@/components/ui/input";
 import {
@@ -61,8 +63,7 @@ interface TypedEntry {
   label?: string;
 }
 
-const SELECT_CLASS =
-  "aster_input h-10 w-[7.5rem] shrink-0 rounded-lg px-2 text-[13px]";
+const SELECT_CLASS = "!w-[7.5rem] shrink-0";
 
 export function apply_type_choice<E extends { type: string; label?: string }>(
   entry: E,
@@ -78,23 +79,14 @@ export function apply_type_choice<E extends { type: string; label?: string }>(
   return { ...rest, type: choice } as E;
 }
 
-function TypeOptions({
-  t,
-  options,
-}: {
-  t: Translate;
-  options: readonly string[];
-}) {
-  return (
-    <>
-      {options.map((option) => (
-        <option key={option} value={option}>
-          {t(type_label_key(option))}
-        </option>
-      ))}
-      <option value={CUSTOM_TYPE}>{t("common.type_custom")}</option>
-    </>
-  );
+function type_options(t: Translate, options: readonly string[]) {
+  return [
+    ...options.map((option) => ({
+      value: option,
+      label: t(type_label_key(option)),
+    })),
+    { value: CUSTOM_TYPE, label: t("common.type_custom") },
+  ];
 }
 
 function CustomLabelInput({
@@ -157,16 +149,15 @@ export function MobileTypedEntryList<E extends TypedEntry>({
         return (
           <div key={index} className="space-y-2">
             <div className="flex items-center gap-2">
-              <select
+              <OptionSelect
                 aria-label={t("common.entry_type")}
                 className={SELECT_CLASS}
+                options={type_options(t, options)}
                 value={select_value}
-                onChange={(event) =>
-                  update_at(index, apply_type_choice(entry, event.target.value))
+                on_value_change={(choice) =>
+                  update_at(index, apply_type_choice(entry, choice))
                 }
-              >
-                <TypeOptions options={options} t={t} />
-              </select>
+              />
               <Input
                 className="w-full min-w-0"
                 maxLength={value_max_length}
@@ -182,7 +173,9 @@ export function MobileTypedEntryList<E extends TypedEntry>({
                   aria-label={t("common.remove")}
                   className="flex h-8 w-8 shrink-0 items-center justify-center text-[var(--text-muted)]"
                   type="button"
-                  onClick={() => on_change(entries.filter((_, i) => i !== index))}
+                  onClick={() =>
+                    on_change(entries.filter((_, i) => i !== index))
+                  }
                 >
                   <XMarkIcon className="h-4 w-4" />
                 </button>
@@ -246,19 +239,18 @@ export function MobileAddressList({
             className="space-y-2 border-b border-[var(--border-primary)] pb-3 last:border-b-0"
           >
             <div className="flex items-center gap-2">
-              <select
+              <OptionSelect
                 aria-label={t("common.entry_type")}
                 className={SELECT_CLASS}
+                options={type_options(t, ADDRESS_TYPE_OPTIONS)}
                 value={select_value}
-                onChange={(event) =>
+                on_value_change={(choice) =>
                   update_at(
                     index,
-                    apply_type_choice(entry, event.target.value) as AddressEntry,
+                    apply_type_choice(entry, choice) as AddressEntry,
                   )
                 }
-              >
-                <TypeOptions options={ADDRESS_TYPE_OPTIONS} t={t} />
-              </select>
+              />
               <span className="flex-1" />
               <button
                 aria-label={t("common.remove")}
@@ -335,23 +327,19 @@ export function MobileRelationList({
             data-testid="mobile_contact_relation_row"
           >
             <div className="flex items-center gap-2">
-              <select
+              <OptionSelect
                 aria-label={t("common.relation_type")}
                 className={SELECT_CLASS}
+                options={relation_kind_options(decoded.kind).map((kind) => ({
+                  value: kind,
+                  label: t(relation_kind_key(kind)),
+                }))}
                 value={decoded.kind}
-                onChange={(event) => {
-                  const choice = event.target.value;
-
+                on_value_change={(choice) => {
                   if (!is_relation_kind(choice)) return;
                   update_at(index, set_relation_kind(entry, choice));
                 }}
-              >
-                {relation_kind_options(decoded.kind).map((kind) => (
-                  <option key={kind} value={kind}>
-                    {t(relation_kind_key(kind))}
-                  </option>
-                ))}
-              </select>
+              />
               <Input
                 aria-label={t("common.name")}
                 className="w-full min-w-0"
@@ -360,7 +348,10 @@ export function MobileRelationList({
                 placeholder={t("common.name")}
                 value={entry.value ?? ""}
                 onChange={(event) =>
-                  update_at(index, set_relation_value(entry, event.target.value))
+                  update_at(
+                    index,
+                    set_relation_value(entry, event.target.value),
+                  )
                 }
               />
               <button
@@ -381,7 +372,10 @@ export function MobileRelationList({
                 placeholder={t("common.custom_label")}
                 value={decoded.label}
                 onChange={(event) =>
-                  update_at(index, set_relation_label(entry, event.target.value))
+                  update_at(
+                    index,
+                    set_relation_label(entry, event.target.value),
+                  )
                 }
               />
             )}

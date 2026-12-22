@@ -35,12 +35,12 @@ import {
   ExclamationTriangleIcon,
   TrashIcon,
   EnvelopeIcon,
-  BarsArrowDownIcon,
-  LockClosedIcon,
-  PlusIcon,
   UsersIcon,
   NewspaperIcon,
-} from "@heroicons/react/24/outline";
+  LockClosedIcon,
+} from "@/components/icons/theme_icons";
+import { nav_icon } from "@/lib/nav_icon_pairs";
+import { BarsArrowDownIcon, PlusIcon } from "@heroicons/react/16/solid";
 import {
   MobileDrawerBackButton,
   MobileDrawerFolderRow,
@@ -292,16 +292,21 @@ export const DrawerNavContent = memo(function DrawerNavContent({
     preferences.sidebar_section_order,
   ).filter((section_id) => !is_sidebar_item_hidden(hidden_items, section_id));
 
-  const render_nav_item = (item: NavItem) => (
-    <SidebarNavButton
-      key={item.id}
-      active={is_active(item.path)}
-      count={item.count}
-      icon={<item.icon className="h-5 w-5" />}
-      label={item.label}
-      on_click={() => handle_nav(item.path)}
-    />
-  );
+  const render_nav_item = (item: NavItem) => {
+    const active = is_active(item.path);
+    const NavGlyph = nav_icon(item.icon, active);
+
+    return (
+      <SidebarNavButton
+        key={item.id}
+        active={active}
+        count={item.count}
+        icon={<NavGlyph className="h-5 w-5" />}
+        label={item.label}
+        on_click={() => handle_nav(item.path)}
+      />
+    );
+  };
 
   const locale = app_locale();
 
@@ -323,7 +328,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
       {(on_sort_folders && can_sort_folders) || has_unlocked_folders ? (
         <div className={is_first ? "mb-1 px-2.5" : "mb-1 mt-5 px-2.5"}>
           <div className="flex w-full items-center justify-between">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)] opacity-70">
+            <span className="text-[12px] font-semibold text-[var(--text-muted)] opacity-70">
               {t("common.folders")}
             </span>
             <div className="flex items-center gap-2">
@@ -551,10 +556,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
             active={is_active(path)}
             count={unread_count}
             icon={
-              <AliasNavIcon
-                profile_picture={alias.profile_picture}
-                size={20}
-              />
+              <AliasNavIcon profile_picture={alias.profile_picture} size={20} />
             }
             label={alias.full_address}
             on_click={() => handle_nav(path)}

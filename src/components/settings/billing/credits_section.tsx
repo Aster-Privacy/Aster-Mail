@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { SectionSpinner } from "@/components/ui/section_spinner";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
 import { CheckIcon } from "@heroicons/react/20/solid";
@@ -26,7 +27,7 @@ import {
   CreditCardIcon,
   CurrencyDollarIcon,
   LockClosedIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import {
   Button,
   Island,
@@ -79,15 +80,14 @@ import text_logo_url from "@/assets/text_logo.webp";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
 const tile_base =
-  "relative rounded-xl border text-start transition-colors focus:outline-none disabled:pointer-events-none disabled:opacity-50";
+  "relative rounded-[var(--aster-radius-field)] border-2 border-transparent bg-[var(--aster-field-bg)] text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:pointer-events-none disabled:opacity-50";
 
 function tile_style(active: boolean) {
   return active
     ? {
         borderColor: "var(--accent-color)",
-        backgroundColor:
-          "color-mix(in srgb, var(--accent-color) 14%, transparent)",
-        boxShadow: "0 0 0 1px var(--accent-color)",
+        backgroundColor: "var(--aster-field-bg)",
+        boxShadow: "none",
       }
     : undefined;
 }
@@ -110,11 +110,7 @@ function tile_check(active: boolean) {
 }
 
 function section_heading(text: string) {
-  return (
-    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-txt-muted">
-      {text}
-    </p>
-  );
+  return <p className="mb-2 text-sm font-semibold text-txt-primary">{text}</p>;
 }
 
 function capitalize_words(value: string): string {
@@ -481,22 +477,20 @@ export function CreditsSection({
         <div className="min-w-0 space-y-5">
           <div>
             {section_heading(t("settings.top_up_credits"))}
-            {packages.length === 0 ? (
+            {packages.length === 0 && !packages_failed ? (
+              <SectionSpinner />
+            ) : packages.length === 0 ? (
               <div className="flex items-center justify-between gap-3 rounded-xl border border-edge-secondary px-3 py-4">
                 <p className="text-xs text-txt-muted">
-                  {packages_failed
-                    ? t("settings.credit_packages_failed")
-                    : t("settings.credit_packages_loading")}
+                  {t("settings.credit_packages_failed")}
                 </p>
-                {packages_failed && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => set_packages_tick((n) => n + 1)}
-                  >
-                    {t("common.retry")}
-                  </Button>
-                )}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => set_packages_tick((n) => n + 1)}
+                >
+                  {t("common.retry")}
+                </Button>
               </div>
             ) : (
               <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
@@ -519,10 +513,8 @@ export function CreditsSection({
                     <button
                       key={pkg.id}
                       aria-checked={active}
-                      className={`${tile_base} flex h-full flex-col px-3 pb-3 pt-3 ${
-                        active
-                          ? ""
-                          : "border-edge-secondary hover:bg-surf-tertiary"
+                      className={`${tile_base} flex h-full flex-col px-4 pb-4 pt-4 ${
+                        active ? "" : "hover:bg-[var(--aster-field-hover)]"
                       }`}
                       disabled={buying}
                       role="radio"
@@ -544,7 +536,7 @@ export function CreditsSection({
                           })}
                         </span>
                       )}
-                      <span className="mt-auto block pt-1 text-[11px] text-txt-muted">
+                      <span className="mt-auto block pt-1 text-xs text-txt-secondary">
                         {t("settings.credit_package_total", {
                           total: format_price(total, preferred_currency),
                         })}
@@ -568,10 +560,8 @@ export function CreditsSection({
                     <button
                       key={entry.id}
                       aria-checked={active}
-                      className={`${tile_base} flex h-full flex-col px-3 pb-3 pt-3 ${
-                        active
-                          ? ""
-                          : "border-edge-secondary hover:bg-surf-tertiary"
+                      className={`${tile_base} flex h-full flex-col px-4 pb-4 pt-4 ${
+                        active ? "" : "hover:bg-[var(--aster-field-hover)]"
                       }`}
                       disabled={buying}
                       role="radio"
@@ -586,7 +576,7 @@ export function CreditsSection({
                           {entry.label}
                         </span>
                       </span>
-                      <span className="mt-1 block text-[11px] leading-snug text-txt-muted">
+                      <span className="mt-1 block text-xs leading-relaxed text-txt-secondary">
                         {entry.note}
                       </span>
                       {entry.id === "card" ? (
@@ -611,7 +601,7 @@ export function CreditsSection({
         <aside className="min-w-0">
           <div className="plan_galaxy rounded-[var(--aster-radius-control)] p-4">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wider plan_galaxy_text_muted">
+              <p className="text-[12px] font-semibold plan_galaxy_text_muted">
                 {t("settings.domain_purchase_order_summary")}
               </p>
               <img
@@ -676,7 +666,7 @@ export function CreditsSection({
             <Button
               className="mt-4 w-full"
               disabled={buying || !selected_package}
-              variant="primary"
+              variant="depth"
               onClick={handle_buy}
             >
               {buying ? (

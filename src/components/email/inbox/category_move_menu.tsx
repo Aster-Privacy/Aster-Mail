@@ -21,7 +21,8 @@
 import type { EmailCategory } from "@/types/email";
 
 import { useSyncExternalStore } from "react";
-import { CheckIcon, Squares2X2Icon } from "@heroicons/react/24/outline";
+import { Squares2X2Icon } from "@heroicons/react/24/solid";
+import { CheckIcon } from "@heroicons/react/16/solid";
 
 import { category_icon } from "@/data/category_icons";
 import { displayed_category } from "@/services/effective_category";

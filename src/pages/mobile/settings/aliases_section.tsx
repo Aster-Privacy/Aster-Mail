@@ -18,21 +18,20 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { OptionSelect } from "@/components/ui/option_select";
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import { ChevronRightIcon, ChevronDownIcon } from "@heroicons/react/16/solid";
+import { PlusIcon } from "@heroicons/react/20/solid";
 import {
-  ChevronRightIcon,
-  ChevronDownIcon,
-  MagnifyingGlassIcon,
-  PlusIcon,
   ClipboardDocumentIcon,
   IdentificationIcon,
-  LinkIcon,
   TrashIcon,
   CheckCircleIcon,
   XCircleIcon,
+  LinkIcon,
   ShoppingBagIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 import { Switch } from "@aster/ui";
 
 import { SettingsHeader } from "./shared";
@@ -43,6 +42,7 @@ import { DkimShortKeyAction } from "@/components/settings/aliases/dkim_short_key
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { use_i18n } from "@/lib/i18n/context";
 import { format_number } from "@/lib/utils";
+import { SearchField } from "@/components/ui/search_field";
 import { AliasRemovedMark } from "@/components/common/alias_removed_mark";
 import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
@@ -490,13 +490,7 @@ export function AliasesSection({
 
         <div className="px-4">
           <motion.button
-            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
-            style={{
-              background:
-                "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-              boxShadow:
-                "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-            }}
+            className="aster_btn_depth flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
             type="button"
             onClick={() => {
               const has_custom_domains = hook.domains.some(
@@ -525,16 +519,12 @@ export function AliasesSection({
         {!hook.aliases_loading &&
           (hook.aliases.length > 0 || hook.domain_addresses.length > 0) && (
             <div className="px-4 pt-3">
-              <div className="relative">
-                <MagnifyingGlassIcon className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--mobile-text-muted)]" />
-                <input
-                  className="w-full rounded-xl bg-[var(--mobile-bg-card)] py-2.5 ps-9 pe-3 text-[14px] text-[var(--mobile-text-primary)] outline-none placeholder:text-[var(--mobile-text-muted)]"
-                  placeholder={t("settings.alias_search_placeholder")}
-                  type="text"
-                  value={search_query}
-                  onChange={(e) => set_search_query(e.target.value)}
-                />
-              </div>
+              <SearchField
+                className="text-[15px]"
+                placeholder={t("settings.alias_search_placeholder")}
+                value={search_query}
+                on_value_change={set_search_query}
+              />
               <div className="mt-2 flex items-center justify-end gap-2">
                 <label
                   className="text-[12px] text-[var(--mobile-text-muted)]"
@@ -542,25 +532,21 @@ export function AliasesSection({
                 >
                   {t("settings.alias_sort_label")}
                 </label>
-                <select
-                  className="rounded-lg bg-[var(--mobile-bg-card)] px-2 py-1 text-[13px] text-[var(--mobile-text-primary)] outline-none"
+                <OptionSelect
+                  className="!h-9 !w-auto"
                   data-testid="mobile_alias_sort"
                   id="mobile_alias_sort"
+                  options={ALIAS_SORT_MODES.map((mode) => ({
+                    value: mode,
+                    label: t(`settings.alias_sort_${mode}`),
+                  }))}
                   value={sort_mode}
-                  onChange={(e) => {
-                    const next = e.target.value;
-
+                  on_value_change={(next) => {
                     if (!is_alias_sort_mode(next)) return;
                     set_sort_mode(next);
                     store_alias_sort_mode(next);
                   }}
-                >
-                  {ALIAS_SORT_MODES.map((mode) => (
-                    <option key={mode} value={mode}>
-                      {t(`settings.alias_sort_${mode}`)}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
             </div>
           )}
@@ -608,6 +594,7 @@ export function AliasesSection({
                     {alias.full_address}
                   </span>
                   <button
+                    aria-label={t("common.copy")}
                     type="button"
                     onClick={() => handle_copy(alias.full_address)}
                   >
@@ -730,6 +717,7 @@ export function AliasesSection({
                     {addr.local_part}@{addr.domain_name}
                   </span>
                   <button
+                    aria-label={t("common.copy")}
                     type="button"
                     onClick={() =>
                       handle_copy(`${addr.local_part}@${addr.domain_name}`)
@@ -825,13 +813,7 @@ export function AliasesSection({
                 {t("settings.upgrade_plan_more_domains")}
               </p>
               <motion.button
-                className="rounded-xl px-5 py-2.5 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)]"
-                style={{
-                  background:
-                    "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                  boxShadow:
-                    "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-                }}
+                className="aster_btn_depth rounded-xl px-5 py-2.5 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)]"
                 type="button"
                 onClick={() =>
                   window.dispatchEvent(
@@ -848,13 +830,7 @@ export function AliasesSection({
                 {t("settings.domains_description")}
               </p>
               <motion.button
-                className="flex w-full items-center justify-center gap-2 rounded-xl py-3 mb-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)]"
-                style={{
-                  background:
-                    "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                  boxShadow:
-                    "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-                }}
+                className="aster_btn_depth flex w-full items-center justify-center gap-2 rounded-xl py-3 mb-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)]"
                 type="button"
                 onClick={hook.handle_open_add_domain}
               >
@@ -892,6 +868,9 @@ export function AliasesSection({
                       >
                         <div className="flex items-center gap-3 px-4 py-3.5">
                           <button
+                            aria-label={t(
+                              is_expanded ? "common.collapse" : "common.expand",
+                            )}
                             type="button"
                             onClick={() => handle_expand_domain(domain.id)}
                           >
@@ -932,11 +911,7 @@ export function AliasesSection({
                           <div className="flex items-center gap-2">
                             {domain.status !== "active" && (
                               <button
-                                className="rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[12px] font-medium text-[var(--accent-fg,#ffffff)]"
-                                style={{
-                                  background:
-                                    "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-                                }}
+                                className="aster_btn_depth rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[12px] font-medium text-[var(--accent-fg,#ffffff)]"
                                 type="button"
                                 onClick={() => hook.handle_open_setup(domain)}
                               >
@@ -944,6 +919,7 @@ export function AliasesSection({
                               </button>
                             )}
                             <button
+                              aria-label={t("common.delete_domain")}
                               className="text-[var(--color-danger,#ef4444)] disabled:opacity-50"
                               disabled={hook.domain_deleting_id === domain.id}
                               type="button"
@@ -1051,6 +1027,7 @@ export function AliasesSection({
                                           {record.value}
                                         </p>
                                         <button
+                                          aria-label={t("common.copy")}
                                           type="button"
                                           onClick={() =>
                                             handle_copy(record.value)
@@ -1120,13 +1097,7 @@ export function AliasesSection({
             {t("settings.domain_purchase_purchased_desc")}
           </p>
           <motion.button
-            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 mb-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)]"
-            style={{
-              background:
-                "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
-              boxShadow:
-                "0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
-            }}
+            className="aster_btn_depth flex w-full items-center justify-center gap-2 rounded-xl py-3 mb-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)]"
             type="button"
             onClick={() => {
               set_purchase_order_id(null);

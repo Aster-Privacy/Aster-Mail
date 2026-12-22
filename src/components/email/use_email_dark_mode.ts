@@ -52,7 +52,7 @@ export function use_email_dark_mode(force_all_dark_mode: boolean) {
     [overrides],
   );
   const toggle_dark_mode = useCallback(
-    (id: string) => {
+    (id: string, value?: boolean) => {
       const live = get_resolved_appearance();
 
       set_state((prev) => {
@@ -60,7 +60,10 @@ export function use_email_dark_mode(force_all_dark_mode: boolean) {
           prev.appearance === live ? prev.overrides : NO_OVERRIDES,
         );
 
-        next.set(id, !(next.get(id) ?? (live.is_dark && force_all_dark_mode)));
+        next.set(
+          id,
+          value ?? !(next.get(id) ?? (live.is_dark && force_all_dark_mode)),
+        );
 
         return { appearance: live, overrides: next };
       });

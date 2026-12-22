@@ -60,7 +60,9 @@ vi.mock("@/components/toast/simple_toast", () => ({
 }));
 
 vi.mock("@/components/ui/modal", () => {
-  const Pass = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
+  const Pass = ({ children }: { children?: ReactNode }) => (
+    <div>{children}</div>
+  );
 
   return {
     Modal: ({
@@ -106,9 +108,7 @@ const contacts: DecryptedContact[] = [
   make_contact("c_bruno", "Bruno", []),
 ];
 
-const trashed: DecryptedContact[] = [
-  make_contact("c_old", "Old", ["g_alpha"]),
-];
+const trashed: DecryptedContact[] = [make_contact("c_old", "Old", ["g_alpha"])];
 
 const alpha: ContactGroup = {
   id: "g_alpha",
@@ -180,6 +180,7 @@ describe("contact group member view", () => {
             on_add_click={noop}
             on_add_selected_to_group={noop}
             on_bulk_create={async () => {}}
+            on_clear_selection={noop}
             on_compose_email={noop}
             on_compose_to_recipients={noop}
             on_compose_to_selected={noop}

@@ -21,7 +21,7 @@
 import type { DecryptedThreadMessage } from "@/types/thread";
 
 import { useMemo } from "react";
-import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
+import { PaperAirplaneIcon } from "@heroicons/react/24/solid";
 
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import {

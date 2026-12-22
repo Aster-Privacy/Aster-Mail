@@ -137,7 +137,6 @@ afterAll(() => {
 const counted_keys: TranslationKey[] = [
   "auth.backup_codes_remaining_after_login",
   "settings.two_fa_enabled",
-  "common.birthdays_upcoming",
   "common.commands_count",
   "common.contacts_created",
   "common.delete_folder_purged_items",

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { FolderIcon } from "@heroicons/react/24/solid";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState, useEffect } from "react";
@@ -26,8 +27,8 @@ import {
   EyeIcon,
   EyeSlashIcon,
   ExclamationTriangleIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { XMarkIcon } from "@heroicons/react/20/solid";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -149,6 +150,7 @@ function PasswordInput({
   id?: string;
   status?: "default" | "success" | "error";
 }) {
+  const { t } = use_i18n();
   return (
     <div className="relative">
       <Input
@@ -164,6 +166,11 @@ function PasswordInput({
         onKeyDown={on_key_down}
       />
       <button
+        aria-label={
+          show_password
+            ? t("settings.hide_password_toggle")
+            : t("settings.show_password_toggle")
+        }
         className="absolute end-3 top-1/2 -translate-y-1/2 flex items-center justify-center focus:outline-none text-txt-muted"
         type="button"
         onClick={on_toggle_visibility}
@@ -610,6 +617,7 @@ export function FolderPasswordModal({
                   <p className="text-[13px] text-txt-muted">{folder_name}</p>
                 </div>
                 <button
+                  aria-label={t("common.close")}
                   className="p-1.5 rounded-xl hover:bg-[var(--aster-hover)] transition-colors text-txt-muted"
                   onClick={handle_close}
                 >
@@ -665,6 +673,7 @@ export function FolderPasswordModal({
                 <UpgradeGate
                   description={t("settings.folder_lock_locked")}
                   feature_name={t("settings.protect_folder")}
+                  icon={FolderIcon}
                   is_locked={true}
                   min_plan="Nova"
                 >
@@ -699,9 +708,7 @@ export function FolderPasswordModal({
                 <Button
                   disabled={is_loading}
                   is_loading={is_loading}
-                  variant={
-                    internal_mode === "remove" ? "destructive" : "primary"
-                  }
+                  variant={internal_mode === "remove" ? "destructive" : "depth"}
                   onClick={handle_submit}
                 >
                   {get_submit_label()}

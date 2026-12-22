@@ -103,6 +103,12 @@ vi.mock("@/services/crypto/mail_metadata", () => metadata_mock);
 
 vi.mock("@/services/api/archive", () => archive_mock);
 
+const snooze_mock = vi.hoisted(() => ({
+  undo_snooze: vi.fn(async (_ids: string[]) => {}),
+}));
+
+vi.mock("@/components/email/inbox/undo_snooze", () => snooze_mock);
+
 vi.mock("@/services/category_index", () => ({
   remove_ids: vi.fn(),
   remove_thread_entries: vi.fn(() => [] as string[]),
@@ -480,11 +486,9 @@ describe("context menu folder moves", () => {
     await menu.handle_folder_toggle(email, "receipts");
 
     expect(events_mock.removed).toEqual([["m1"]]);
-    expect(api_mock.bulk_add_folder).toHaveBeenCalledWith(
-      ["m1"],
-      "receipts",
-      { include_thread: false },
-    );
+    expect(api_mock.bulk_add_folder).toHaveBeenCalledWith(["m1"], "receipts", {
+      include_thread: false,
+    });
     expect(events_mock.updated).toContainEqual({
       id: "m1",
       folders: [
@@ -506,11 +510,9 @@ describe("context menu folder moves", () => {
       "receipts",
       { include_thread: false },
     );
-    expect(api_mock.bulk_add_folder).toHaveBeenCalledWith(
-      ["m1"],
-      "work",
-      { include_thread: false },
-    );
+    expect(api_mock.bulk_add_folder).toHaveBeenCalledWith(["m1"], "work", {
+      include_thread: false,
+    });
   });
 });
 
@@ -617,5 +619,36 @@ describe("toolbar folder moves for selected messages", () => {
         { folder_token: "receipts", name: "Receipts", color: "#222222" },
       ],
     });
+  });
+});
+
+describe("move to inbox from the snoozed view", () => {
+  it("clears the snooze and drops the row instead of leaving it archived", async () => {
+    const email = make_email({
+      is_archived: true,
+      snoozed_until: new Date(Date.now() + 3600_000).toISOString(),
+    } as Partial<InboxEmail>);
+    const update_email = vi.fn();
+    const remove_email = vi.fn();
+    const actions = build_context_menu_actions({
+      t: (key: string) => key,
+      current_view: "snoozed",
+      get_emails: () => [email],
+      update_email,
+      remove_email,
+      remove_emails: vi.fn(),
+      restore_emails: vi.fn(),
+      handle_open_compose: vi.fn(),
+      folders_lookup,
+      tags_lookup: new Map(),
+      preferences: {},
+    } as unknown as UseContextMenuActionsParams);
+
+    await actions.handle_move_to_inbox(email);
+
+    expect(snooze_mock.undo_snooze).toHaveBeenCalledWith(["m1"]);
+    expect(remove_email).toHaveBeenCalledWith("m1");
+    expect(update_email).not.toHaveBeenCalled();
+    expect(archive_mock.batch_unarchive).toHaveBeenCalledWith({ ids: ["m1"] });
   });
 });

@@ -20,7 +20,7 @@
 //
 import type { ReactElement } from "react";
 
-import { LockClosedIcon } from "@heroicons/react/20/solid";
+import { LockClosedIcon } from "@heroicons/react/24/solid";
 
 import { CoinIcon } from "@/components/ui/coin_icon";
 import visa_url from "@/vendor/payment_card_icons/visa.svg";

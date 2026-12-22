@@ -22,11 +22,8 @@ import {
   ArrowDownIcon,
   ArrowRightIcon,
   ArrowUpIcon,
-  BarsArrowDownIcon,
   BellIcon,
   BellSlashIcon,
-  ChevronDoubleDownIcon,
-  ChevronDoubleUpIcon,
   FolderIcon,
   FolderPlusIcon,
   KeyIcon,
@@ -34,7 +31,12 @@ import {
   LockOpenIcon,
   PencilIcon,
   TrashIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import {
+  BarsArrowDownIcon,
+  ChevronDoubleDownIcon,
+  ChevronDoubleUpIcon,
+} from "@heroicons/react/16/solid";
 
 import {
   ContextMenu,

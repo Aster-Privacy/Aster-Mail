@@ -37,7 +37,7 @@ import {
   MagnifyingGlassIcon,
   ShieldCheckIcon,
   UserPlusIcon,
-} from "@heroicons/react/24/outline";
+} from "@/components/icons/theme_icons";
 import {
   Button,
   IslandEmpty,

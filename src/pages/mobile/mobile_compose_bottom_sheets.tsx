@@ -23,14 +23,13 @@ import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState, useMemo, useCallback } from "react";
 import {
-  XMarkIcon,
   ClockIcon,
   MoonIcon,
   SunIcon,
   CalendarIcon,
-  CheckIcon,
   LockClosedIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
+import { CheckIcon, XMarkIcon } from "@heroicons/react/20/solid";
 import { addDays, addHours } from "date-fns";
 import { Button } from "@aster/ui";
 
@@ -796,7 +795,7 @@ export function MobileGhostSheet({
           </div>
         )}
         <div className="space-y-1">
-          <span className="text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+          <span className="text-[12px] font-medium text-[var(--text-muted)]">
             {t("common.auto_expire_after")}
           </span>
           {[7, 30, 90].map((days) => (

@@ -20,7 +20,7 @@
 //
 import type { YearlySwitchOffer } from "@/services/api/billing";
 
-import { CalendarIcon } from "@heroicons/react/24/outline";
+import { CalendarIcon } from "@heroicons/react/24/solid";
 import { PillButton } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";

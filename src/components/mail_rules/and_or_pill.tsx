@@ -21,6 +21,7 @@
 import type { MatchMode } from "@/services/api/mail_rules";
 
 import * as React from "react";
+import { ChevronDownIcon } from "@heroicons/react/16/solid";
 
 import {
   DropdownMenu,
@@ -45,8 +46,9 @@ export function AndOrPill({ mode, on_change, read_only }: AndOrPillProps) {
     mode === "all" ? t("mail_rules.and_label") : t("mail_rules.or_label");
 
   const pill = (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--aster-field-bg)] text-txt-muted text-[11px] font-medium uppercase tracking-wide select-none">
+    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--aster-field-bg)] text-txt-secondary text-[12px] font-medium select-none">
       {label}
+      {!read_only && <ChevronDownIcon className="h-3 w-3 text-txt-muted" />}
     </span>
   );
 
@@ -66,10 +68,7 @@ export function AndOrPill({ mode, on_change, read_only }: AndOrPillProps) {
   return (
     <DropdownMenu open={open} onOpenChange={set_open}>
       {is_row ? (
-        <div className="relative flex h-0 items-center justify-center">
-          <div className="absolute inset-x-0 top-0 border-t border-[var(--aster-floating-divider,var(--border-secondary))]" />
-          <div className="relative -my-3 bg-modal-bg px-1.5">{trigger}</div>
-        </div>
+        <div className="flex items-center ps-1">{trigger}</div>
       ) : (
         trigger
       )}

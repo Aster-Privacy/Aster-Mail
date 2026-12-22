@@ -335,7 +335,7 @@ export function RecipientIdentityNotice({
         status === "retired" ? (
           <div
             key={`${status}:${email}`}
-            className="flex items-start gap-2 rounded-[var(--aster-radius-control)] bg-red-500/10 px-3 py-2 text-xs text-txt-primary"
+            className="flex items-start gap-2 px-1 py-1.5 text-xs text-txt-primary"
             data-testid="recipient-identity-retired"
           >
             <ShieldExclamationIcon
@@ -349,7 +349,7 @@ export function RecipientIdentityNotice({
         ) : status === "untrusted" ? (
           <div
             key={`${status}:${email}`}
-            className="flex items-start gap-2 rounded-[var(--aster-radius-control)] bg-red-500/10 px-3 py-2 text-xs text-txt-primary"
+            className="flex items-start gap-2 px-1 py-1.5 text-xs text-txt-primary"
             data-testid="recipient-identity-untrusted"
           >
             <ShieldExclamationIcon
@@ -376,7 +376,7 @@ export function RecipientIdentityNotice({
         ) : (
           <div
             key={`${status}:${email}`}
-            className="flex items-start gap-2 rounded-[var(--aster-radius-control)] bg-amber-500/10 px-3 py-2 text-xs text-txt-primary"
+            className="flex items-start gap-2 px-1 py-1.5 text-xs text-txt-primary"
             data-lane-drop={status === "lane_dropped" ? "" : undefined}
           >
             <ShieldExclamationIcon

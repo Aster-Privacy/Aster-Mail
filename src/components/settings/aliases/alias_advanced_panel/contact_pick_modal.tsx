@@ -22,7 +22,7 @@ import type { DecryptedContact } from "@/types/contacts";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { MagnifyingGlassIcon, UsersIcon } from "@heroicons/react/24/outline";
+import { UsersIcon } from "@heroicons/react/24/solid";
 import { Button, Checkbox, IslandEmpty } from "@aster/ui";
 
 import {
@@ -53,13 +53,13 @@ import {
   ModalBody,
   ModalFooter,
 } from "@/components/ui/modal";
-import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { show_toast } from "@/components/toast/simple_toast";
 import { list_all_contacts, decrypt_contacts } from "@/services/api/contacts";
 import { sha256_base64 } from "@/services/api/alias_hash";
+import { SearchField } from "@/components/ui/search_field";
 
 type LoadState = "loading" | "ready" | "error";
 
@@ -384,23 +384,13 @@ export function ContactPickModal({
 
     return (
       <div className="space-y-3">
-        <div className="relative">
-          <MagnifyingGlassIcon
-            aria-hidden="true"
-            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-txt-muted"
-          />
-          <Input
-            autoFocus
-            aria-label={t("common.search_contacts")}
-            className="aster_input_tonal"
-            data-testid="alias_pick_search"
-            placeholder={t("common.search_contacts")}
-            size="md"
-            style={{ paddingInlineStart: "38px" }}
-            value={query}
-            onChange={(event) => set_query(event.target.value)}
-          />
-        </div>
+        <SearchField
+          autoFocus
+          data-testid="alias_pick_search"
+          placeholder={t("common.search_contacts")}
+          value={query}
+          on_value_change={set_query}
+        />
 
         {open_count === 0 && (
           <p
