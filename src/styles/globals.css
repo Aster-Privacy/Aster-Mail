@@ -5621,24 +5621,24 @@ html:not(.dark) .sender_logo_light {
 }
 
 .link_device_code_input {
-  background-color: color-mix(
-    in srgb,
-    var(--text-primary) 9%,
-    var(--dropdown-bg)
-  );
-  border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent);
+  background-color: var(--aster-field-bg, #f1f1f2);
+  border: 1px solid transparent;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    box-shadow 120ms ease;
+    background-color 140ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 140ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 140ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.link_device_code_input:hover {
-  background-color: color-mix(
-    in srgb,
-    var(--text-primary) 11%,
-    var(--dropdown-bg)
-  );
+.dark .link_device_code_input {
+  background-color: var(--aster-field-bg, #232324);
+}
+
+.link_device_code_input:hover:not(:focus) {
+  background-color: var(--aster-field-hover, #e8e8ea);
+}
+
+.dark .link_device_code_input:hover:not(:focus) {
+  background-color: var(--aster-field-hover, #2c2c2e);
 }
 
 .link_device_code_input:focus {
