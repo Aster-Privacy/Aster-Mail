@@ -10246,6 +10246,10 @@ export const it = {
     sidebar_show_all_folders_description: "Mostra tutte le cartelle nella barra laterale, non solo le prime cinque.",
     sidebar_spam_unread_count: "Mostra il conteggio dei non letti in Spam",
     sidebar_spam_unread_count_description: "Mostra quanti messaggi in Spam non sono stati letti, così la posta legittima finita lì non passa inosservata.",
+    sidebar_label_unread_count:
+      "Mostra il conteggio dei non letti sulle etichette",
+    sidebar_label_unread_count_description:
+      "Mostra quante conversazioni di ogni etichetta non sono state lette.",
     sidebar_move_section_up: "Sposta {{name}} in alto",
     sidebar_move_section_down: "Sposta {{name}} in basso",
     screener_tab: "Filtro mittenti",
@@ -14139,6 +14143,8 @@ export const it = {
     sidebar_mail_items: "elementi posta, barra laterale, caselle di posta, cartelle, mostra cartelle, nascondi cartelle",
     sidebar_show_all_folders: "cartelle, mostra tutte le cartelle, altre cartelle, espandi cartelle, barra laterale",
     sidebar_spam_unread_count: "spam, posta indesiderata, non letti, conteggio, contatore, barra laterale",
+    sidebar_label_unread_count:
+      "etichette, tag, non letti, conteggio, contatore, barra laterale",
     quick_preview_text: "testo di anteprima, anteprima, estratto, anteprima messaggio, righe di anteprima",
     signature: "firma, chiusura, piè di pagina",
     haptic_feedback_title: "feedback aptico, vibrazione, vibra, aptica",

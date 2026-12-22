@@ -10315,6 +10315,10 @@ export const fr = {
     sidebar_show_all_folders_description: "Affiche tous les dossiers dans la barre latérale, pas seulement les cinq premiers.",
     sidebar_spam_unread_count: "Afficher le nombre de non lus dans Indésirables",
     sidebar_spam_unread_count_description: "Affiche le nombre de messages non lus dans Indésirables, pour ne pas manquer un vrai message arrivé là par erreur.",
+    sidebar_label_unread_count:
+      "Afficher le nombre de non lus sur les libellés",
+    sidebar_label_unread_count_description:
+      "Affiche le nombre de conversations non lues pour chaque libellé.",
     sidebar_move_section_up: "Monter {{name}}",
     sidebar_move_section_down: "Descendre {{name}}",
     screener_tab: "Filtre d'expéditeurs",
@@ -14219,6 +14223,8 @@ export const fr = {
     sidebar_mail_items: "Éléments de messagerie, barre latérale, boîtes aux lettres, dossiers, afficher les dossiers, masquer les dossiers",
     sidebar_show_all_folders: "dossiers, afficher tous les dossiers, plus de dossiers, développer les dossiers, barre latérale",
     sidebar_spam_unread_count: "indésirables, spam, non lus, compteur, barre latérale",
+    sidebar_label_unread_count:
+      "libellés, étiquettes, tags, non lus, compteur, barre latérale",
     quick_preview_text: "Texte d'aperçu, aperçu, extrait, aperçu du message, lignes d'aperçu",
     signature: "Signature, formule de politesse, pied de page",
     haptic_feedback_title: "Retour haptique, haptique, vibration, vibrer",
