@@ -306,7 +306,7 @@ export function MobileExternalContentBanner({
       </div>
       {image_domain && on_load && image_count > 0 && (
         <button
-          className="ms-7 mt-1 max-w-full break-words rounded-[var(--aster-radius-control)] px-1 py-1 text-start text-[12px] font-medium text-[var(--accent-color,#4f6ef7)] active:bg-[var(--bg-tertiary)]"
+          className="ms-7 mt-1 max-w-[calc(100%-1.75rem)] break-words rounded-[var(--aster-radius-control)] px-1 py-1 text-start text-[12px] font-medium text-[var(--accent-color,#4f6ef7)] active:bg-[var(--bg-tertiary)]"
           data-testid="trust-image-domain"
           type="button"
           onClick={() => on_trust_image_domain?.(image_domain)}

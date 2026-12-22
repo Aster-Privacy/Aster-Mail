@@ -234,6 +234,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+async function flush_timers(): Promise<void> {
+  await act(async () => {
+    vi.runAllTimers();
+  });
+}
+
 async function render_block(
   extra: Partial<DecryptedThreadMessage> = {},
 ): Promise<void> {
@@ -253,11 +259,7 @@ async function render_block(
       />,
     );
   });
-  for (let pass = 0; pass < 2; pass += 1) {
-    await act(async () => {
-      vi.runAllTimers();
-    });
-  }
+  await flush_timers();
 }
 
 function load_button(): HTMLButtonElement | null {
@@ -307,6 +309,13 @@ describe("ThreadMessageBlock trusted image domains", () => {
     use_domains(["news.example"]);
     await render_block();
 
+    expect(probe.sanitize_calls).toBe(1);
+    expect(reports).toHaveLength(0);
+    expect(probe.bodies.some(({ html }) => html !== "")).toBe(false);
+
+    await flush_timers();
+
+    expect(probe.sanitize_calls).toBe(2);
     const html = probe.bodies.at(-1)?.html;
 
     expect(html).toContain("banner.png");
