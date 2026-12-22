@@ -22,11 +22,18 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const hoisted = vi.hoisted(() => ({
   key_cache_clears: 0,
+  lookup_miss_clears: 0,
 }));
 
 vi.mock("@/services/api/keys", () => ({
   clear_external_key_cache: () => {
     hoisted.key_cache_clears++;
+  },
+}));
+
+vi.mock("@/services/crypto/ratchet_prekey_bundle", () => ({
+  clear_ratchet_lookup_misses: () => {
+    hoisted.lookup_miss_clears++;
   },
 }));
 
@@ -47,11 +54,18 @@ import { clear_account_scoped_caches } from "./auth_helpers";
 describe("clear_account_scoped_caches and recipient key lookups", () => {
   beforeEach(() => {
     hoisted.key_cache_clears = 0;
+    hoisted.lookup_miss_clears = 0;
   });
 
   it("drops cached recipient keys when the account changes", async () => {
     await clear_account_scoped_caches();
 
     expect(hoisted.key_cache_clears).toBe(1);
+  });
+
+  it("forgets missed recipient key lookups when the account changes", async () => {
+    await clear_account_scoped_caches();
+
+    expect(hoisted.lookup_miss_clears).toBe(1);
   });
 });

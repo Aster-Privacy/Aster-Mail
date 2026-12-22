@@ -32,6 +32,7 @@ import {
 } from "./encrypted_storage";
 import {
   get_derived_encryption_key,
+  get_vault_owner_id,
   on_keys_ready,
   on_vault_cleared,
 } from "./memory_key_store";
@@ -349,6 +350,10 @@ async function load_or_create_name_key(uid: string | null): Promise<CryptoKey> {
     if (uid) note_kept_contact_keys(uid);
 
     return existing;
+  }
+
+  if (uid && get_vault_owner_id() !== uid) {
+    throw new StorageNamesUnavailableError();
   }
 
   let candidate: string | null = null;

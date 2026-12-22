@@ -42,6 +42,7 @@ vi.mock("./encrypted_storage", async () => ({
 }));
 
 vi.mock("./memory_key_store", () => ({
+  get_vault_owner_id: () => h.state.uid,
   get_derived_encryption_key: vi.fn(() => new Uint8Array(32).fill(1)),
   has_vault_in_memory: vi.fn(() => true),
 }));

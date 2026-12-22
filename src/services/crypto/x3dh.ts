@@ -178,6 +178,25 @@ async function generate_ephemeral_keypair(): Promise<{
   };
 }
 
+async function agree_on_all(
+  pairs: [CryptoKey, CryptoKey][],
+): Promise<Uint8Array[]> {
+  const settled = await Promise.allSettled(
+    pairs.map(([secret_key, public_key]) =>
+      compute_agreement_bits(secret_key, public_key),
+    ),
+  );
+  const secrets = settled.flatMap((result) =>
+    result.status === "fulfilled" ? [result.value] : [],
+  );
+  const failed = settled.find((result) => result.status === "rejected");
+
+  if (!failed) return secrets;
+  for (const secret of secrets) secret.fill(0);
+
+  throw failed.reason;
+}
+
 function jwk_to_raw_public(private_jwk: JsonWebKey): Uint8Array | null {
   const jwk = complete_p256_private_jwk(private_jwk);
 
@@ -661,10 +680,10 @@ export async function perform_x3dh_sender(
     recipient_bundle,
     account_bound,
   );
-  const [dh1, dh2, dh3] = await Promise.all([
-    compute_agreement_bits(own_ik_private, spk_public),
-    compute_agreement_bits(ephemeral.secret_key, ik_public),
-    compute_agreement_bits(ephemeral.secret_key, spk_public),
+  const [dh1, dh2, dh3] = await agree_on_all([
+    [own_ik_private, spk_public],
+    [ephemeral.secret_key, ik_public],
+    [ephemeral.secret_key, spk_public],
   ]);
 
   let dh4: Uint8Array | null = null;
@@ -833,10 +852,10 @@ export async function receive_handshake(
       import_ke_public_key(sender_identity_raw),
       import_ke_public_key(sender_ephemeral_raw),
     ]);
-  const [dh1, dh2, dh3] = await Promise.all([
-    compute_agreement_bits(signed_prekey_private, sender_ik),
-    compute_agreement_bits(identity_private, sender_ek),
-    compute_agreement_bits(signed_prekey_private, sender_ek),
+  const [dh1, dh2, dh3] = await agree_on_all([
+    [signed_prekey_private, sender_ik],
+    [identity_private, sender_ek],
+    [signed_prekey_private, sender_ek],
   ]);
 
   const from_identity = pq_input?.pq_key_id === PQ_IDENTITY_KEY_ID;

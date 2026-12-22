@@ -64,6 +64,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_owner_id: () => "user-1",
   is_vault_owned_by: () => true,
   on_vault_cleared: () => () => {},
   on_vault_stored: () => () => {},

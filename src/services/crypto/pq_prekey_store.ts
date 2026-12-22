@@ -491,6 +491,12 @@ export async function save_pq_secrets_bulk(
   await upload_pq_secrets_bulk(items);
 }
 
+async function copied_secret(
+  shared: Promise<Uint8Array | null>,
+): Promise<Uint8Array | null> {
+  return (await shared)?.slice() ?? null;
+}
+
 export async function load_pq_secret(
   key_id: number,
 ): Promise<Uint8Array | null> {
@@ -545,7 +551,7 @@ export async function load_pq_secret(
 
   const existing = pq_inflight.get(rk);
 
-  if (existing) return existing;
+  if (existing) return copied_secret(existing);
 
   const fetch_promise = (async (): Promise<Uint8Array | null> => {
     const { secret: remote, not_found } =
@@ -581,7 +587,7 @@ export async function load_pq_secret(
   pq_inflight.set(rk, fetch_promise);
 
   try {
-    return await fetch_promise;
+    return await copied_secret(fetch_promise);
   } finally {
     pq_inflight.delete(rk);
   }

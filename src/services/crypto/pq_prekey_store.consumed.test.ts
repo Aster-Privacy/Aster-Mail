@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
   refuse_writes: false,
   refuse_reads: false,
   undecryptable: new Set<string>(),
+  before_update: null as (() => void) | null,
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -56,6 +57,17 @@ vi.mock("./encrypted_storage", () => ({
     if (h.refuse_writes) throw new Error("storage full");
     h.storage.set(key, JSON.parse(JSON.stringify(value)));
   },
+  encrypted_update: async (
+    key: string,
+    build: (current: unknown) => unknown,
+  ) => {
+    h.before_update?.();
+    if (h.refuse_writes) throw new Error("storage full");
+    h.storage.set(
+      key,
+      JSON.parse(JSON.stringify(build(h.storage.get(key) ?? null))),
+    );
+  },
   encrypted_delete: async (key: string) => {
     h.storage.delete(key);
   },
@@ -82,6 +94,7 @@ describe("one-time pq prekey consumption", () => {
     h.refuse_writes = false;
     h.refuse_reads = false;
     h.undecryptable.clear();
+    h.before_update = null;
   });
 
   it("accepts a key nobody has used, or the same opening message again", () => {
@@ -199,6 +212,22 @@ describe("one-time pq prekey consumption", () => {
 
     expect(await pq_prekey_consumer(405)).toBe("eph-a");
     expect(await pq_prekey_consumer(406)).toBe("eph-c");
+  });
+
+  it("keeps a use another tab saves while this one is being recorded", async () => {
+    h.before_update = () => {
+      h.before_update = null;
+      h.storage.set("pq_prekey_consumed_u1", [["407", "eph-other"]]);
+    };
+
+    await consume_pq_prekey(408, "eph-a");
+
+    expect(h.storage.get("pq_prekey_consumed_u1")).toEqual(
+      expect.arrayContaining([
+        ["407", "eph-other"],
+        ["408", "eph-a"],
+      ]),
+    );
   });
 
   it("fails the use when it cannot save it and still deletes the secret", async () => {

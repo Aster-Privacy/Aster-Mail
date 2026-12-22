@@ -266,6 +266,22 @@ describe("pq secret fetch under a legacy key", () => {
     expect(post_mock).not.toHaveBeenCalled();
   });
 
+  it("gives each concurrent caller its own copy", async () => {
+    const secret = new Uint8Array(48).fill(7);
+
+    get_mock.mockResolvedValue(await vault_sealed_row(4112, secret));
+
+    const [first, second] = await Promise.all([
+      load_pq_secret(4112),
+      load_pq_secret(4112),
+    ]);
+
+    first!.fill(0);
+
+    expect(second).toEqual(secret);
+    await flush();
+  });
+
   it("still returns the secret when the re-upload fails", async () => {
     const secret = new Uint8Array(48).fill(5);
 

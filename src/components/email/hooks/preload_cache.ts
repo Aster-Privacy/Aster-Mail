@@ -41,6 +41,7 @@ import {
   fetch_and_decrypt_thread_messages,
   resolve_reaction_emojis,
 } from "@/services/thread_service";
+import { received_reactions } from "@/services/received_reactions";
 import {
   try_decrypt_ratchet_body,
   resolve_inbound_pgp_body,
@@ -50,6 +51,7 @@ import {
   extract_subject_bundle,
   unwrap_bundle_html,
   is_ratchet_envelope,
+  is_decrypted_ratchet_body,
   is_password_protected_body,
   is_ratchet_end_to_end_body,
   is_ratchet_verified_body,
@@ -631,7 +633,10 @@ export async function preload_email_detail(
         is_untrusted_ratchet_body(resolved_text, body_text, item.id),
       );
 
-      resolved_html = sealed_html_source(resolved_html, ratchet_sealed);
+      resolved_html = sealed_html_source(
+        resolved_html,
+        is_decrypted_ratchet_body(resolved_text, body_text),
+      );
       body_text = pgp_body_source(body_text, resolved_html, resolved_text);
       const pre_pgp_text = body_text;
       const pgp = await resolve_inbound_pgp_body(
@@ -810,7 +815,7 @@ export async function preload_email_detail(
         raw_headers: envelope.raw_headers,
         message_group_id: item.message_group_id,
         routing_token: item.routing_token,
-        reactions: item.reactions,
+        reactions: received_reactions(item.reactions),
         spf_result: item.spf_result,
         dkim_result: item.dkim_result,
         dmarc_result: item.dmarc_result,

@@ -52,6 +52,15 @@ vi.mock("./encrypted_storage", () => ({
   encrypted_set: async (key: string, value: unknown) => {
     h.storage.set(key, JSON.parse(JSON.stringify(value)));
   },
+  encrypted_update: async (
+    key: string,
+    build: (current: unknown) => unknown,
+  ) => {
+    h.storage.set(
+      key,
+      JSON.parse(JSON.stringify(build(h.storage.get(key) ?? null))),
+    );
+  },
   encrypted_delete: async (key: string) => {
     h.storage.delete(key);
   },

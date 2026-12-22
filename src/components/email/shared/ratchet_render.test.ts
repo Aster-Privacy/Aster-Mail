@@ -261,6 +261,28 @@ describe("internal ratchet mail rendering", () => {
     expect(result.e2e_details_sealed).toBeFalsy();
   });
 
+  it.each([
+    ["Sealed text", ""],
+    ["<p>Sealed text</p>", "Sealed text"],
+  ])("renders only what was sealed in %s", async (secret, shown_html) => {
+    const { envelope_json, receiver_vault } =
+      await build_real_internal_envelope(secret, false);
+
+    h.vault = receiver_vault;
+    h.continuity = "new";
+
+    const result = await process_envelope_body(
+      { ...envelope_with(envelope_json), body_html: "<p>Other text</p>" },
+      RECIPIENT,
+      "msg-sealed-only",
+    );
+
+    expect(result.body_text).toBe(secret);
+    expect(result.e2e_verified).toBe(true);
+    expect(result.safe_html ?? "").toContain(shown_html);
+    expect(result.safe_html ?? "").not.toContain("Other text");
+  });
+
   it("keeps a message from a changed sender key end to end encrypted without binding the sender", async () => {
     const secret = "A message after the sender key changed.";
     const { envelope_json, receiver_vault } =

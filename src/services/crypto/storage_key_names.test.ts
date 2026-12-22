@@ -37,6 +37,7 @@ const { vault } = vi.hoisted(() => ({
     key: new Uint8Array(32).fill(7) as Uint8Array | null,
     uid: "11111111-2222-4333-8444-555555555555" as string | null,
     others: [] as string[],
+    owner: undefined as string | null | undefined,
   },
 }));
 
@@ -45,6 +46,8 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_from_memory: () =>
     vault.key ? { data_kek: Buffer.from(vault.key).toString("base64") } : null,
   has_vault_in_memory: () => vault.key !== null,
+  get_vault_owner_id: () =>
+    vault.owner === undefined ? vault.uid : vault.owner,
   on_vault_cleared: () => () => undefined,
   on_keys_ready: () => () => undefined,
 }));
@@ -174,6 +177,7 @@ beforeEach(() => {
   install_database();
   vault.key = new Uint8Array(32).fill(7);
   vault.uid = ACCOUNT;
+  vault.owner = undefined;
   vault.others = [];
 });
 
@@ -648,6 +652,23 @@ describe("storage name migration", () => {
     expect(
       (await stored_names()).filter((n) => n.startsWith("storage_name_key")),
     ).toHaveLength(1);
+  });
+
+  it("creates no name key while another account's vault is open", async () => {
+    const tab = await open_tab();
+    const name_state = () =>
+      tab.names.scoped_storage_name("ratchet_state_", ACCOUNT, CONVERSATION);
+
+    vault.owner = OTHER_ACCOUNT;
+
+    await expect(name_state()).rejects.toThrow("storage names unavailable");
+    expect(
+      (await stored_names()).filter((n) => n.startsWith("storage_name_key")),
+    ).toHaveLength(0);
+
+    vault.owner = ACCOUNT;
+
+    await expect(name_state()).resolves.toBeTruthy();
   });
 });
 

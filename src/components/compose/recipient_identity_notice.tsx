@@ -122,6 +122,35 @@ async function identity_status_with_pin(email: string) {
   };
 }
 
+async function load_notices(email: string): Promise<ChangedRecipient[]> {
+  const { status, shown_fingerprint } = await identity_status_with_pin(email);
+  const downgraded = await restore_handshake_downgrade(email);
+  const notices: ChangedRecipient[] = [];
+
+  if (status !== "unchanged") {
+    notices.push({ email, status, shown_fingerprint });
+  }
+  if (downgraded) {
+    notices.push({
+      email,
+      status: "downgraded",
+      change: handshake_change_kind(email),
+    });
+  }
+  if (has_lane_drop(email)) notices.push({ email, status: "lane_dropped" });
+
+  return notices;
+}
+
+function notice_key(entry: ChangedRecipient): string {
+  return JSON.stringify([
+    entry.email,
+    entry.status,
+    entry.change ?? null,
+    entry.shown_fingerprint ?? null,
+  ]);
+}
+
 const CHANGE_MESSAGE_KEYS = {
   older_opening: "mail.recipient_handshake_older_opening",
   lowered: "mail.recipient_handshake_lowered",
@@ -176,46 +205,18 @@ export function RecipientIdentityNotice({
     let cancelled = false;
 
     Promise.all(
-      candidates.map(async (email) => ({
-        email,
-        ...(await identity_status_with_pin(email)),
-        downgraded: await restore_handshake_downgrade(email),
-      })),
-    )
-      .then((results) => {
-        if (cancelled) return;
+      candidates.map((email) => load_notices(email).catch(() => null)),
+    ).then((results) => {
+      if (cancelled) return;
 
-        set_changed(
-          results.flatMap((entry): ChangedRecipient[] => {
-            const lane: ChangedRecipient[] = has_lane_drop(entry.email)
-              ? [{ email: entry.email, status: "lane_dropped" }]
-              : [];
-
-            if (entry.status !== "unchanged") {
-              return [
-                {
-                  email: entry.email,
-                  status: entry.status,
-                  shown_fingerprint: entry.shown_fingerprint,
-                },
-                ...lane,
-              ];
-            }
-
-            return entry.downgraded
-              ? [
-                  {
-                    email: entry.email,
-                    status: "downgraded",
-                    change: handshake_change_kind(entry.email),
-                  },
-                  ...lane,
-                ]
-              : lane;
-          }),
-        );
-      })
-      .catch(() => undefined);
+      set_changed((prev) =>
+        results.flatMap(
+          (notices, index) =>
+            notices ??
+            prev.filter((entry) => entry.email === candidates[index]),
+        ),
+      );
+    });
 
     return () => {
       cancelled = true;
@@ -227,8 +228,11 @@ export function RecipientIdentityNotice({
       entry.status === "untrusted" ||
       entry.status === "retired" ||
       entry.status === "lane_dropped" ||
-      !dismissed.has(entry.email),
+      !dismissed.has(notice_key(entry)),
   );
+
+  const dismiss = (entry: ChangedRecipient) =>
+    set_dismissed((prev) => new Set(prev).add(notice_key(entry)));
 
   const seen_lane_key = visible
     .filter((entry) => entry.status === "lane_dropped")
@@ -331,8 +335,10 @@ export function RecipientIdentityNotice({
           : "status"
       }
     >
-      {visible.map(({ email, status, change, shown_fingerprint }) =>
-        status === "retired" ? (
+      {visible.map((entry) => {
+        const { email, status, change, shown_fingerprint } = entry;
+
+        return status === "retired" ? (
           <div
             key={`${status}:${email}`}
             className="flex items-start gap-2 rounded-[var(--aster-radius-control)] bg-red-500/10 px-3 py-2 text-xs text-txt-primary"
@@ -400,9 +406,7 @@ export function RecipientIdentityNotice({
                 type="button"
                 onClick={() => {
                   accept_handshake_change(email)
-                    .then(() =>
-                      set_dismissed((prev) => new Set(prev).add(email)),
-                    )
+                    .then(() => dismiss(entry))
                     .catch(() => {
                       show_toast(
                         t("mail.accept_handshake_change_failed"),
@@ -425,7 +429,7 @@ export function RecipientIdentityNotice({
                   return;
                 }
 
-                set_dismissed((prev) => new Set(prev).add(email));
+                dismiss(entry);
 
                 if (status === "downgraded") {
                   forget_handshake_downgrade(email).catch(() => undefined);
@@ -442,8 +446,8 @@ export function RecipientIdentityNotice({
               {t("common.dismiss")}
             </button>
           </div>
-        ),
-      )}
+        );
+      })}
     </div>
   );
 }

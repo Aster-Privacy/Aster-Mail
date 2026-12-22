@@ -44,8 +44,14 @@ import { zero_uint8_array } from "@/services/crypto/secure_memory";
 export type ContactRead<T> =
   | { state: "found"; value: T; conflict: boolean }
   | { state: "absent" }
-  | { state: "unreadable" }
+  | { state: "unreadable"; shared?: true }
   | { state: "unknown" };
+
+export function is_shared_unreadable(
+  read: ContactRead<unknown> | null,
+): boolean {
+  return read?.state === "unreadable" && read.shared === true;
+}
 
 export interface ContactSlot {
   contact: PinContact;
@@ -254,7 +260,11 @@ export async function read_contact_entry<T>(
     }
   }
 
-  if (current.state !== "found" && unreadable) return { state: "unreadable" };
+  if (current.state !== "found" && unreadable) {
+    return values.length === 0
+      ? { state: "unreadable", shared: true }
+      : { state: "unreadable" };
+  }
 
   if (values.length === 0) return { state: "absent" };
 

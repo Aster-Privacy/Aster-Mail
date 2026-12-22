@@ -42,6 +42,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_owner_id: () => "user-1",
   on_vault_cleared: () => () => {},
   on_vault_stored: () => () => {},
   on_keys_ready: () => () => {},

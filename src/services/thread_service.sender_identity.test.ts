@@ -190,4 +190,57 @@ describe("sender identity carried through the thread services", () => {
 
     expect(message.sender_identity).toBeUndefined();
   });
+
+  it.each([
+    ["a thread", thread_message],
+    ["a grouped conversation", group_message],
+  ])("shows only the opened text in %s", async (where, open_message) => {
+    const id = `opened ${where}`;
+
+    envelope_mocks.decrypt_mail_envelope.mockResolvedValue({
+      ...ratchet_envelope(),
+      body_html: "<p>Other text</p>",
+    });
+    ratchet_mocks.decrypt_ratchet_message.mockImplementationOnce(async () => {
+      mark_unconfirmed_sender_plaintext("Opened text", id);
+
+      return "Opened text";
+    });
+
+    const message = await open_message(id);
+
+    expect(message.sender_identity).toBe("unverified");
+    expect(message.body).toBe("Opened text");
+    expect(message.html_content).toBeUndefined();
+  });
+
+  it.each([
+    ["a thread", thread_message],
+    ["a grouped conversation", group_message],
+  ])("keeps HTML from the opened text in %s", async (where, open_message) => {
+    const id = `formatted ${where}`;
+
+    ratchet_mocks.decrypt_ratchet_message.mockImplementationOnce(async () => {
+      mark_unconfirmed_sender_plaintext("<p>Opened text</p>", id);
+
+      return "<p>Opened text</p>";
+    });
+
+    expect((await open_message(id)).html_content).toContain("Opened text");
+  });
+
+  it.each([
+    ["a thread", thread_message],
+    ["a grouped conversation", group_message],
+  ])("keeps the HTML of ordinary mail in %s", async (where, open_message) => {
+    envelope_mocks.decrypt_mail_envelope.mockResolvedValue({
+      ...ratchet_envelope(),
+      body_text: "Newsletter",
+      body_html: "<p>Newsletter</p>",
+    });
+
+    expect((await open_message(`ordinary ${where}`)).html_content).toContain(
+      "<p>Newsletter</p>",
+    );
+  });
 });
