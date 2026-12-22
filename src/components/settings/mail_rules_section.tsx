@@ -79,7 +79,10 @@ import {
   summarize_conditions,
   type RuleSummaryContext,
 } from "@/components/mail_rules/rule_summary";
-import { rule_icon } from "@/components/mail_rules/action_icon";
+import {
+  rule_icon,
+  rule_icon_mirrors,
+} from "@/components/mail_rules/action_icon";
 import { rule_icon_look } from "@/components/mail_rules/rule_icon_tint";
 import { RuleEditorModal } from "@/components/modals/rule_editor_modal";
 import { TemplateGalleryModal } from "@/components/mail_rules/template_gallery_modal";
@@ -785,30 +788,36 @@ function RuleCard({
           type="button"
         >
           <span
-            className={`flex items-center gap-2 ${run_label !== null ? "mb-0.5" : "mb-1"}`}
+            className={`flex items-start gap-2 ${run_label !== null ? "mb-0.5" : "mb-1"}`}
           >
             <RuleIcon
               aria-hidden="true"
-              className={`w-4 h-4 flex-shrink-0 ${icon_look.className} ${rule.enabled ? "" : "opacity-60"}`}
+              className={`mt-0.5 w-4 h-4 flex-shrink-0 ${icon_look.className} ${rule_icon_mirrors(rule.actions) ? "rtl:[rotate:y_180deg]" : ""} ${rule.enabled ? "" : "opacity-60"}`}
               data-testid="rule_icon"
               style={icon_look.style}
             />
-            <span
-              className={`text-[13px] font-medium truncate ${rule.enabled ? "text-txt-primary" : "text-txt-muted"}`}
-              title={rule.name}
-            >
-              {rule.name}
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 sm:flex-nowrap">
+              <span
+                className={`max-w-full text-[13px] font-medium truncate ${rule.enabled ? "text-txt-primary" : "text-txt-muted"}`}
+                title={rule.name}
+              >
+                {rule.name}
+              </span>
+              {(!rule.enabled || rule.applied_count > 0) && (
+                <span
+                  className="basis-full text-[11px] text-txt-tertiary sm:flex-shrink-0 sm:basis-auto"
+                  data-testid="rule_meta"
+                >
+                  <span className="hidden sm:inline">{"· "}</span>
+                  {!rule.enabled && t("mail_rules.status_off")}
+                  {!rule.enabled && rule.applied_count > 0 && " · "}
+                  {rule.applied_count > 0 &&
+                    t("mail_rules.applied_count", {
+                      count: rule.applied_count,
+                    })}
+                </span>
+              )}
             </span>
-            {!rule.enabled && (
-              <span className="text-[11px] text-txt-muted flex-shrink-0">
-                · {t("mail_rules.status_off")}
-              </span>
-            )}
-            {rule.applied_count > 0 && (
-              <span className="text-[11px] text-txt-tertiary flex-shrink-0">
-                · {t("mail_rules.applied_count", { count: rule.applied_count })}
-              </span>
-            )}
           </span>
           {run_label !== null && (
             <span

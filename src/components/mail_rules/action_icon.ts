@@ -71,6 +71,12 @@ export function action_icon(action: Action): ElementType {
   return known_action_icon(action) ?? TagIcon;
 }
 
+export function rule_icon_mirrors(actions: Action[]): boolean {
+  const type = actions[0]?.type;
+
+  return type === "forward" || type === "skip_inbox";
+}
+
 export function rule_icon(actions: Action[]): ElementType {
   const main_action = actions[0];
 

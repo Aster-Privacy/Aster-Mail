@@ -31,7 +31,7 @@ import {
   TrashIcon,
 } from "@heroicons/react/24/solid";
 
-import { action_icon, rule_icon } from "./action_icon";
+import { action_icon, rule_icon, rule_icon_mirrors } from "./action_icon";
 
 import {
   MarkReadIcon,
@@ -67,5 +67,16 @@ describe("rule_icon", () => {
 
   it("keeps the chip fallback", () => {
     expect(action_icon(unknown_action)).toBe(TagIcon);
+  });
+});
+
+describe("rule_icon_mirrors", () => {
+  it("mirrors only the icons that point outward", () => {
+    expect(rule_icon_mirrors([{ type: "skip_inbox" }])).toBe(true);
+    expect(rule_icon_mirrors([{ type: "forward", to: "a@example.com" }])).toBe(
+      true,
+    );
+    expect(rule_icon_mirrors([{ type: "star" }])).toBe(false);
+    expect(rule_icon_mirrors([])).toBe(false);
   });
 });
