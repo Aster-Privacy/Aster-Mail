@@ -266,6 +266,19 @@ describe("account session call sites", () => {
     );
   });
 
+  it("finishes contact cleanup before each sign-in opens the vault", () => {
+    const sign_ins = account_state.split(
+      "await store_vault_in_memory(vault, passphrase, user.id)",
+    );
+
+    expect(sign_ins).toHaveLength(3);
+    for (const before of sign_ins.slice(0, -1)) {
+      expect(before.trimEnd()).toMatch(
+        /await finish_contact_cleanup_before_sign_in\(user\.id\);\s*refuse_rolled_back_vault_with_notice\([^;]*\);$/,
+      );
+    }
+  });
+
   it("passes the reported recovery count with a session handed over", () => {
     expect(account_state).toContain(
       "await fetch_handoff_recovery_count(\n            handoff.user.id,\n            handoff.encrypted_vault,\n          )",

@@ -41,7 +41,12 @@ const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   cache: new Map<
     string,
-    { plaintext: string; sender_key: string | null; delivery?: string }
+    {
+      plaintext: string;
+      sender_key: string | null;
+      delivery?: string;
+      position?: string;
+    }
   >(),
   cache_on: false,
   real_cache: false,
@@ -140,6 +145,9 @@ vi.mock(
       get_cached_ratchet_delivery: vi.fn(
         async (key: string) => h.cache.get(key)?.delivery ?? null,
       ),
+      get_cached_ratchet_position: vi.fn(
+        async (key: string) => h.cache.get(key)?.position ?? null,
+      ),
       get_cached_ratchet_sender_key: vi.fn(
         async (key: string) =>
           h.sender_key_override ?? h.cache.get(key)?.sender_key ?? null,
@@ -149,18 +157,20 @@ vi.mock(
           key: string,
           plaintext: string,
           unauthenticated?: boolean,
-          binding?: { delivery?: string },
+          binding?: { delivery?: string; position?: string },
           _unconfirmed?: boolean,
           sender_key?: string,
         ) => {
           if (unauthenticated) return;
 
           const delivery = binding?.delivery ?? h.cache.get(key)?.delivery;
+          const position = binding?.position ?? h.cache.get(key)?.position;
 
           h.cache.set(key, {
             plaintext,
             sender_key: sender_key ?? h.cache.get(key)?.sender_key ?? null,
             ...(delivery ? { delivery } : {}),
+            ...(position ? { position } : {}),
           });
         },
       ),
@@ -272,6 +282,7 @@ import { seal_unbound_recovery_lane } from "@/services/crypto/ratchet_recovery_l
 import { derive_conversation_id } from "@/services/crypto/ratchet_conversation";
 import { array_to_base64 } from "@/services/crypto/base64";
 import { DoubleRatchet } from "@/services/crypto/double_ratchet";
+import { other_point_form } from "@/services/crypto/p256_point_form";
 import {
   load_ratchet_state,
   save_ratchet_state,
@@ -743,6 +754,141 @@ describe("repeated deliveries of one message", () => {
     expect(clean(["item-2"])).toEqual([]);
   });
 
+  const without_ephemeral: Reshape = (envelope) => {
+    for (const entry of Object.values(envelope.recipients)) {
+      Reflect.deleteProperty(entry, "ephemeral_key");
+    }
+  };
+  const with_other_ephemeral: Reshape = (envelope) => {
+    const entry = envelope.recipients[RECIPIENT];
+
+    entry.ephemeral_key = entry.header.dh_public;
+  };
+  const mirrored_ephemeral: Reshape = (envelope) => {
+    const entry = envelope.recipients[RECIPIENT];
+
+    entry.ephemeral_key = other_point_form(entry.ephemeral_key!)!;
+  };
+
+  it.each([
+    ["the opening key left out", without_ephemeral],
+    ["another opening key", with_other_ephemeral],
+    ["the opening key in its other point form", mirrored_ephemeral],
+  ])(
+    "marks the full message after a copy with %s was opened",
+    async (_, reshape) => {
+      const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
+
+      expect(
+        await view(envelopes[0], receiver_vault, "item-1", reshape),
+      ).toBe("pay the invoice");
+      expect(await view(envelopes[0], receiver_vault, "item-2")).toBe(
+        "pay the invoice",
+      );
+      expect(clean(["item-1", "item-2"])).toEqual(["item-1"]);
+      expect(is_repeated_delivery("item-2")).toBe(true);
+    },
+  );
+
+  it.each([
+    ["the opening key left out", without_ephemeral],
+    ["another opening key", with_other_ephemeral],
+    ["the opening key in its other point form", mirrored_ephemeral],
+  ])(
+    "marks a copy with %s after the full message was opened",
+    async (_, reshape) => {
+      const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
+
+      await view(envelopes[0], receiver_vault, "item-1");
+      expect(
+        await view(envelopes[0], receiver_vault, "item-2", reshape),
+      ).toBe("pay the invoice");
+      expect(clean(["item-1", "item-2"])).toEqual(["item-1"]);
+      expect(is_repeated_delivery("item-2")).toBe(true);
+    },
+  );
+
+  it("shows the saved text when the key commitment of an opened item is unreadable", async () => {
+    const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
+    const unreadable_commitment: Reshape = (envelope) => {
+      const entry = envelope.recipients[RECIPIENT];
+
+      entry.kc = "AA";
+      entry.header.v = Math.max(entry.header.v ?? 1, 3);
+    };
+
+    h.cache_on = true;
+    await view(envelopes[0], receiver_vault, "item-1");
+
+    expect(
+      await view(
+        envelopes[0],
+        receiver_vault,
+        "item-1",
+        unreadable_commitment,
+      ),
+    ).toBe("pay the invoice");
+    expect(
+      await view(
+        envelopes[0],
+        receiver_vault,
+        "item-2",
+        unreadable_commitment,
+      ),
+    ).toBeNull();
+  });
+
+  it("keeps the full message clean after a copy with changed bytes failed to open", async () => {
+    const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
+    const changed_body: Reshape = (envelope) => {
+      const entry = envelope.recipients[RECIPIENT];
+      const bytes = Uint8Array.from(atob(entry.ciphertext), (char) =>
+        char.charCodeAt(0),
+      );
+
+      bytes[0] ^= 1;
+      entry.ciphertext = btoa(String.fromCharCode(...bytes));
+    };
+
+    expect(
+      await view(envelopes[0], receiver_vault, "item-1", changed_body),
+    ).toBeNull();
+    await view(envelopes[0], receiver_vault, "item-2");
+
+    expect(clean(["item-1", "item-2"])).toEqual(["item-2"]);
+  });
+
+  it("keeps one item clean when it opens by the recovery data and then in full", async () => {
+    const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
+
+    for (const reshape of [
+      without_ephemeral,
+      without_ephemeral,
+      undefined,
+      with_other_ephemeral,
+    ]) {
+      await view(envelopes[0], receiver_vault, "item-1", reshape);
+
+      expect(clean(["item-1"])).toEqual(["item-1"]);
+    }
+  });
+
+  it("keeps the address and alias items clean when the second opens by the recovery data", async () => {
+    set_trust_own_addresses([ALIAS]);
+
+    const { envelopes, receiver_vault } = await mailbox(
+      ["pay the invoice"],
+      [RECIPIENT, ALIAS],
+    );
+    const items = ["to-address", "to-alias", "extra"];
+
+    await view(envelopes[0], receiver_vault, items[0]);
+    await view(envelopes[0], receiver_vault, items[1], without_ephemeral);
+    await view(envelopes[0], receiver_vault, items[2], without_ephemeral);
+
+    expect(clean(items)).toEqual(items.slice(0, 2));
+  });
+
   it("shares first openings with a second device through the vault", async () => {
     const { envelopes, receiver_vault } = await mailbox([
       "first note",
@@ -756,7 +902,7 @@ describe("repeated deliveries of one message", () => {
     h.queued = [];
     await open(envelopes[1], receiver_vault, "item-1");
 
-    expect(h.queued).toHaveLength(1);
+    expect(h.queued).toHaveLength(2);
 
     const synced_vault = {
       ...receiver_vault,
@@ -1190,7 +1336,7 @@ describe("repeated deliveries of one message", () => {
           clock += 60_000;
           await with_delivery_log((entries) => {
             const changed = Array.from(
-              { length: DELIVERY_LOG_LOCAL_LIMIT - 2 },
+              { length: DELIVERY_LOG_LOCAL_LIMIT - 4 },
               (_, index) => ({
                 k: label("k", index),
                 m: label("m", index),
