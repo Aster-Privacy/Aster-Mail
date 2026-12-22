@@ -24,6 +24,12 @@ const mocks = vi.hoisted(() => ({
   get_mail_item: vi.fn(),
   decrypt_mail_envelope: vi.fn(),
   fetch_and_decrypt_thread_messages: vi.fn(),
+  try_decrypt_ratchet_body: vi.fn(),
+}));
+
+vi.mock("@/utils/email_crypto", async (import_original) => ({
+  ...(await import_original<typeof import("@/utils/email_crypto")>()),
+  try_decrypt_ratchet_body: mocks.try_decrypt_ratchet_body,
 }));
 
 vi.mock("@/services/api/mail", () => ({
@@ -71,6 +77,7 @@ import {
 import { settle_envelope_binding } from "@/components/email/shared/sender_identity_carry";
 import {
   clear_ratchet_verification_status,
+  mark_unconfirmed_sender_plaintext,
   record_message_sender_identity,
 } from "@/services/crypto/ratchet_verification_status";
 
@@ -87,7 +94,16 @@ function envelope() {
   };
 }
 
-function seed_server(opened: Record<string, unknown>) {
+const RATCHET_BODY = JSON.stringify({
+  type: "double_ratchet_v2",
+  sender_identity_key: "sender-identity",
+  recipients: {},
+});
+
+function seed_server(
+  opened: Record<string, unknown>,
+  item: Record<string, unknown> = {},
+) {
   mocks.get_mail_item.mockResolvedValue({
     data: {
       id: "msg_target",
@@ -99,14 +115,18 @@ function seed_server(opened: Record<string, unknown>) {
       created_at: "2026-12-02T10:00:00Z",
       message_ts: "2026-12-02T10:00:00Z",
       metadata: { is_read: false, is_starred: false, has_attachments: false },
+      ...item,
     },
   });
   mocks.decrypt_mail_envelope.mockResolvedValue(opened);
 }
 
+function cached_message() {
+  return get_preload_cache().get("msg_target")?.thread_messages[0];
+}
+
 function cached_identity(): string | undefined {
-  return get_preload_cache().get("msg_target")?.thread_messages[0]
-    ?.sender_identity;
+  return cached_message()?.sender_identity;
 }
 
 describe("preload_email_detail sender identity", () => {
@@ -141,5 +161,51 @@ describe("preload_email_detail sender identity", () => {
     await preload_email_detail("msg_target", undefined, true, false);
 
     expect(cached_identity()).toBeUndefined();
+  });
+
+  it.each([
+    ["Opened text"],
+    ["<p>Opened text</p>"],
+  ])("shows only the opened text for %s", async (opened) => {
+    mocks.try_decrypt_ratchet_body.mockImplementationOnce(async () => {
+      mark_unconfirmed_sender_plaintext(opened, "msg_target");
+
+      return opened;
+    });
+    seed_server(
+      {
+        ...envelope(),
+        body_text: RATCHET_BODY,
+        body_html: "<p>Other text</p>",
+      },
+      { is_external: false },
+    );
+
+    await preload_email_detail("msg_target", "me@astermail.org", true, false);
+
+    expect(cached_message()?.body).toBe(opened);
+    expect(cached_message()?.html_content).toBeUndefined();
+  });
+
+  it("leaves internal reactions to be opened on this device", async () => {
+    seed_server(envelope(), {
+      reactions: [
+        {
+          reaction_mail_item_id: "reaction-1",
+          source: "internal",
+          emoji: "\u{1F44D}",
+          reactor_email: "olivia@astermail.org",
+          created_at: "2026-12-02T11:00:00Z",
+        },
+      ],
+    });
+
+    await preload_email_detail("msg_target", undefined, true, false);
+
+    const [reaction] = cached_message()?.reactions ?? [];
+
+    expect(reaction.reaction_mail_item_id).toBe("reaction-1");
+    expect(reaction.emoji).toBeUndefined();
+    expect(reaction.reactor_email).toBeUndefined();
   });
 });

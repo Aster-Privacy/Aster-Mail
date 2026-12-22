@@ -999,6 +999,8 @@ export const de = {
       "Geplante E-Mails können noch keine Anhänge enthalten. Senden Sie jetzt oder entfernen Sie die Dateien, um zu planen.",
     scheduled_connected_account:
       "Geplanter Versand ist für verbundene Konten nicht verfügbar. Senden Sie diese Nachricht jetzt oder wählen Sie eine Aster-Adresse.",
+    connected_account_no_protection:
+      "Verbundene Konten können keine verschlüsselten, passwortgeschützten oder ablaufenden E-Mails senden. Um diese Nachricht zu senden, wählen Sie eine Aster-Adresse oder deaktivieren Sie diese Optionen.",
     scheduled_no_expiry:
       "Geplante E-Mails können noch kein Ablaufdatum haben. Senden Sie jetzt oder entfernen Sie das Ablaufdatum, um sie zu planen.",
     scheduled_too_far_ahead:

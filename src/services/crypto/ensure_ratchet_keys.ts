@@ -161,7 +161,12 @@ export async function push_vault_to_server(
   return result.status === "written" ? result.vault : null;
 }
 
-let in_flight: Promise<boolean> | null = null;
+interface KeyRun {
+  owner: string | null;
+  done: Promise<boolean>;
+}
+
+let in_flight: KeyRun | null = null;
 let archives_pruned_at = 0;
 
 const ARCHIVE_PRUNE_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -211,27 +216,55 @@ async function report_capability(): Promise<void> {
   }
 }
 
+function current_owner(): string | null {
+  try {
+    return capture_publish_owner();
+  } catch {
+    return null;
+  }
+}
+
+function share_run(
+  owner: string | null,
+  work: Promise<boolean>,
+): Promise<boolean> {
+  const entry: KeyRun = {
+    owner,
+    done: work.finally(() => {
+      if (in_flight === entry) in_flight = null;
+    }),
+  };
+
+  in_flight = entry;
+
+  return entry.done;
+}
+
 export async function ensure_ratchet_keys(): Promise<boolean> {
-  if (in_flight) return in_flight;
+  const owner = current_owner();
 
-  in_flight = run().finally(() => {
-    in_flight = null;
-  });
-  track_own_report(in_flight.catch(() => false).then(report_capability));
+  if (in_flight?.owner === owner) return in_flight.done;
 
-  return in_flight;
+  const done = share_run(owner, run());
+
+  track_own_report(done.catch(() => false).then(report_capability));
+
+  return done;
 }
 
 export async function rotate_shared_ratchet_identity(): Promise<boolean> {
-  if (in_flight) await in_flight.catch(() => false);
+  const owner = current_owner();
 
-  in_flight = with_vault_write_lock(() =>
-    run_locked_with_vault(get_vault_from_memory(), true, true),
-  ).finally(() => {
-    in_flight = null;
-  });
+  if (in_flight) await in_flight.done.catch(() => false);
 
-  return in_flight;
+  return share_run(
+    owner,
+    with_vault_write_lock(async () =>
+      current_owner() === owner
+        ? run_locked_with_vault(get_vault_from_memory(), true, true)
+        : false,
+    ),
+  );
 }
 
 function base64url_to_bytes(b64url: string): Uint8Array {
@@ -441,11 +474,12 @@ interface ServerVaultView {
   vault_nonce?: string;
   vault_format?: number;
   vault_recovered_write_count?: number;
+  vault_sha256?: string;
 }
 
 export type VaultFreshness =
-  | { status: "current" }
-  | { status: "adopted"; vault: EncryptedVault }
+  | { status: "current"; vault_sha256?: string }
+  | { status: "adopted"; vault: EncryptedVault; vault_sha256?: string }
   | { status: "unverified" };
 
 type ServerVaultFetch =
@@ -454,6 +488,7 @@ type ServerVaultFetch =
       encrypted_vault: string;
       vault_nonce: string;
       vault_recovered_write_count?: number;
+      vault_sha256?: string;
     }
   | { kind: "missing" }
   | { kind: "error" };
@@ -462,6 +497,7 @@ async function fetch_server_vault(): Promise<ServerVaultFetch> {
   try {
     const response = await api_client.get<ServerVaultView>(
       "/crypto/v1/keys/vault",
+      { skip_cache: true, skip_dedup: true },
     );
 
     if (response.code === "NOT_FOUND") {
@@ -481,6 +517,7 @@ async function fetch_server_vault(): Promise<ServerVaultFetch> {
       encrypted_vault: response.data.encrypted_vault,
       vault_nonce: response.data.vault_nonce,
       vault_recovered_write_count: response.data.vault_recovered_write_count,
+      vault_sha256: response.data.vault_sha256,
     };
   } catch {
     return { kind: "error" };
@@ -524,7 +561,7 @@ export async function sync_vault_with_server(): Promise<VaultFreshness> {
     stored.encrypted_vault === server_vault.encrypted_vault &&
     stored.vault_nonce === server_vault.vault_nonce
   ) {
-    return { status: "current" };
+    return { status: "current", vault_sha256: server_vault.vault_sha256 };
   }
 
   const passphrase = get_passphrase_from_memory();
@@ -591,7 +628,11 @@ export async function sync_vault_with_server(): Promise<VaultFreshness> {
     );
   }
 
-  return { status: "adopted", vault: adopted };
+  return {
+    status: "adopted",
+    vault: adopted,
+    vault_sha256: server_vault.vault_sha256,
+  };
 }
 
 async function refresh_vault_write_stamp(): Promise<boolean> {
@@ -914,7 +955,9 @@ async function run_locked_with_vault(
     if (!pushed) return false;
 
     if (clear_states) {
-      await clear_all_ratchet_states();
+      const still_current = (await get_current_account())?.user?.id === user_id;
+
+      await clear_all_ratchet_states(still_current ? undefined : user_id);
     }
 
     await upload_prekey_bundle_with_retry(pushed);

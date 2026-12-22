@@ -51,6 +51,7 @@ const h = vi.hoisted(() => ({
   cache_on: false,
   real_cache: false,
   sender_key_override: null as string | null,
+  sender_key_fails: false,
   queued: [] as string[],
   queued_seen: new Set<string>(),
   escrow: null as unknown,
@@ -149,8 +150,11 @@ vi.mock(
         async (key: string) => h.cache.get(key)?.position ?? null,
       ),
       get_cached_ratchet_sender_key: vi.fn(
-        async (key: string) =>
-          h.sender_key_override ?? h.cache.get(key)?.sender_key ?? null,
+        async (key: string) => {
+          if (h.sender_key_fails) throw new Error("cache closed");
+
+          return h.sender_key_override ?? h.cache.get(key)?.sender_key ?? null;
+        },
       ),
       set_cached_ratchet_plaintext: vi.fn(
         async (
@@ -495,6 +499,7 @@ describe("repeated deliveries of one message", () => {
     h.real_cache = false;
     h.history = null;
     h.sender_key_override = null;
+    h.sender_key_fails = false;
     h.queued = [];
     h.queued_seen = new Set();
     h.escrow = null;
@@ -505,6 +510,18 @@ describe("repeated deliveries of one message", () => {
     clear_ratchet_verification_status();
     reset_contact_entry_state();
     set_trust_own_addresses([]);
+  });
+
+  it("leaves a message unverified when its delivery cannot be judged", async () => {
+    const { envelopes, receiver_vault } = await mailbox(["see you at noon"]);
+
+    h.sender_key_fails = true;
+
+    const text = await open(envelopes[0], receiver_vault, "item-1");
+
+    expect(text).toBe("see you at noon");
+    expect(get_message_sender_identity("item-1")).toBe("unverified");
+    expect(is_repeated_delivery("item-1")).toBe(false);
   });
 
   it("marks a message that arrives again under another item", async () => {
@@ -1765,6 +1782,7 @@ describe("the unconfirmed mark on a cached weak opening", () => {
     h.real_cache = true;
     h.history = null;
     h.sender_key_override = null;
+    h.sender_key_fails = false;
     h.escrow = null;
     h.escrow_verified = null;
     localStorage.clear();

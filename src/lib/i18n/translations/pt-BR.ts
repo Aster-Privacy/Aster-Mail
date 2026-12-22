@@ -975,6 +975,8 @@ export const pt_br = {
       "E-mails agendados ainda não podem incluir anexos. Envie agora ou remova os arquivos para agendar.",
     scheduled_connected_account:
       "O envio agendado não está disponível para contas conectadas. Envie esta mensagem agora ou escolha um endereço Aster.",
+    connected_account_no_protection:
+      "As contas conectadas não podem enviar e-mails criptografados, protegidos por senha ou com expiração. Para enviar esta mensagem, escolha um endereço Aster ou desative essas opções.",
     scheduled_no_expiry:
       "E-mails agendados ainda não podem ter prazo de expiração. Envie agora ou remova a expiração para agendar.",
     scheduled_too_far_ahead:

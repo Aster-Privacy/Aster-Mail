@@ -144,6 +144,7 @@ import {
   find_locked_expiry_feature,
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
+import { linked_sender_lacks_protection } from "@/components/compose/linked_sender_gate";
 
 export function use_reply_modal(props: UseReplyModalProps) {
   const lane_viewer = useId();
@@ -477,6 +478,19 @@ export function use_reply_modal(props: UseReplyModalProps) {
 
     if (selected_sender?.sending_disabled) {
       show_toast(t("errors.alias_sending_disabled"), "error");
+
+      return;
+    }
+
+    if (
+      linked_sender_lacks_protection({
+        sender: selected_sender,
+        require_encryption: preferences.require_encryption,
+        expires_at,
+        expiry_password,
+      })
+    ) {
+      show_toast(t("common.connected_account_no_protection"), "error");
 
       return;
     }
@@ -1103,6 +1117,8 @@ export function use_reply_modal(props: UseReplyModalProps) {
     on_close,
     discard_sent_draft,
     expires_at,
+    expiry_password,
+    preferences.require_encryption,
     plan_limits,
     is_feature_locked,
     build_quoted_content,

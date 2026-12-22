@@ -200,7 +200,7 @@ function stamp_and_prune(
       continue;
     }
 
-    if (typeof entry.archived_at !== "number") {
+    if (typeof entry.archived_at !== "number" || entry.archived_at > now) {
       changed = true;
       kept.push({ ...entry, archived_at: now });
       continue;

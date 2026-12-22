@@ -98,6 +98,7 @@ vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/memory_key_store")
   >()),
+  get_vault_owner_id: () => "bob-1",
   get_vault_account_epoch: () => 0,
   get_vault_from_memory: () => ({
     identity_key: h.own_secret,

@@ -35,6 +35,7 @@ import {
   has_sender_identity_doubt,
   is_aster_trusted_sender,
 } from "@/lib/utils";
+import { same_address_ignoring_dots } from "@/utils/address_dots";
 
 export interface SenderTrustMessage {
   sender_name?: string | null;
@@ -138,6 +139,21 @@ export function sender_trust_input(
     own_addresses: context.own_addresses,
     contacts: context.contacts,
   };
+}
+
+export function is_sender_judged(
+  item_type: string | null | undefined,
+  message: Pick<SenderTrustMessage, "sender_email" | "sender_identity">,
+  own_addresses: readonly string[],
+): boolean {
+  if ((item_type ?? "received") === "received") return true;
+
+  return (
+    has_sender_identity_doubt(message) &&
+    !own_addresses.some((address) =>
+      same_address_ignoring_dots(address, message.sender_email ?? ""),
+    )
+  );
 }
 
 export function trusted_sender_name(

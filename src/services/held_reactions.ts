@@ -22,7 +22,9 @@ import type { DecryptedThreadMessage } from "@/types/thread";
 import type { ReactionResult } from "@/services/reaction_actions";
 
 import { remove_reaction, send_reaction } from "@/services/reaction_actions";
+import { live_account_id } from "@/services/compose_owner";
 import { device_traces_erased } from "@/lib/device_erase_latch";
+import { get_active_translations } from "@/lib/i18n/translations";
 
 export interface HeldReaction {
   undo: () => Promise<boolean>;
@@ -62,6 +64,7 @@ export function hold_reaction(options: HoldReactionOptions): HeldReaction {
   let state: HeldState = "held";
   let timer: ReturnType<typeof setTimeout> | null = null;
   let sending: Promise<ReactionResult> | null = null;
+  const owner = live_account_id();
 
   const fire = () => {
     if (state !== "held") return;
@@ -71,10 +74,15 @@ export function hold_reaction(options: HoldReactionOptions): HeldReaction {
     state = "sending";
     sends_in_flight += 1;
 
-    sending = send_reaction(
-      options.message,
-      options.emoji,
-      options.thread_token,
+    const owner_changed = owner !== null && live_account_id() !== owner;
+
+    sending = (
+      owner_changed
+        ? Promise.resolve<ReactionResult>({
+            success: false,
+            error: get_active_translations().errors.failed_send_reaction,
+          })
+        : send_reaction(options.message, options.emoji, options.thread_token)
     ).finally(() => {
       sends_in_flight -= 1;
     });

@@ -2296,6 +2296,7 @@ export interface CommonTranslations {
   attachment_content_mismatch: string;
   scheduled_no_attachments: string;
   scheduled_connected_account: string;
+  connected_account_no_protection: string;
   scheduled_no_expiry: string;
   scheduled_too_far_ahead: string;
   scheduled_requires_encryption: string;

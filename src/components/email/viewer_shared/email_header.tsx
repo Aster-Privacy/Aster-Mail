@@ -57,7 +57,11 @@ import {
 } from "@/lib/utils";
 import { OfficialBadge } from "@/components/email/official_badge";
 import { VerifiedSenderBadge } from "@/components/email/verified_sender_badge";
-import { use_sender_trust } from "@/hooks/use_sender_trust";
+import {
+  is_sender_judged,
+  use_sender_trust,
+  use_sender_trust_context,
+} from "@/hooks/use_sender_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import {
   EmailTag,
@@ -166,10 +170,14 @@ export function ViewerEmailHeader({
       shown_email: show_sender_email,
     },
   );
-  const sender_trust =
-    (mail_item?.item_type ?? "received") === "received"
-      ? evaluated_trust
-      : null;
+  const { own_addresses } = use_sender_trust_context();
+  const sender_trust = is_sender_judged(
+    mail_item?.item_type,
+    email,
+    own_addresses,
+  )
+    ? evaluated_trust
+    : null;
 
   return (
     <>

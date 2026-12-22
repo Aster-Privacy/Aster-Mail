@@ -20,6 +20,7 @@
 //
 import type { DecryptedThreadMessage } from "@/types/thread";
 import type { PreloadedSanitizedContent } from "@/components/email/hooks/preload_cache";
+import type { PreloadedEmail } from "@/components/email/hooks/preload_cache_store";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
@@ -116,6 +117,9 @@ vi.mock("@/contexts/preferences_context", () => ({
 
 const { DEFAULT_PREFERENCES } = await import("@/services/api/preferences");
 const { ThreadMessageBlock } = await import("./thread_message_block");
+const { get_preload_cache } = await import(
+  "@/components/email/hooks/preload_cache_store"
+);
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -141,6 +145,29 @@ function make_message(id: string, html = RAW_HTML): DecryptedThreadMessage {
     is_external: true,
   };
 }
+
+function make_preloaded(
+  html_content: string,
+  html: string,
+): PreloadedSanitizedContent {
+  return {
+    source: { html_content, body: "Weekly digest" },
+    html,
+    external_content: {
+      has_remote_images: false,
+      has_remote_fonts: false,
+      has_remote_css: false,
+      has_tracking_pixels: false,
+      blocked_count: 0,
+      blocked_items: [],
+      cleaned_links: [],
+    },
+    is_plain_text: false,
+  };
+}
+
+const EARLIER_HTML = "<p>earlier words</p>";
+const CURRENT_HTML = "<p>current words</p>";
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
@@ -278,19 +305,10 @@ describe("ThreadMessageBlock sanitizing off the first render", () => {
   });
 
   it("does not sanitize again when the preloaded result is used", async () => {
-    const preloaded: PreloadedSanitizedContent = {
-      html: "<p>Weekly digest, already clean</p>",
-      external_content: {
-        has_remote_images: false,
-        has_remote_fonts: false,
-        has_remote_css: false,
-        has_tracking_pixels: false,
-        blocked_count: 0,
-        blocked_items: [],
-        cleaned_links: [],
-      },
-      is_plain_text: false,
-    };
+    const preloaded = make_preloaded(
+      RAW_HTML,
+      "<p>Weekly digest, already clean</p>",
+    );
 
     probe.sanitized_outputs.add(preloaded.html);
     render_block(make_message("news_1"), { preloaded_sanitized: preloaded });
@@ -301,6 +319,61 @@ describe("ThreadMessageBlock sanitizing off the first render", () => {
 
     expect(probe.sanitize_calls).toBe(0);
     expect_only_sanitized_bodies();
+  });
+
+  it("stops using the preloaded result once the body changes", async () => {
+    const preloaded = make_preloaded(EARLIER_HTML, EARLIER_HTML);
+
+    render_block(make_message("news_1", EARLIER_HTML), {
+      preloaded_sanitized: preloaded,
+    });
+    await flush_scheduled();
+
+    expect(probe.bodies.at(-1)?.html).toContain("earlier words");
+    expect(probe.sanitize_calls).toBe(0);
+
+    render_block(
+      {
+        ...make_message("news_1", CURRENT_HTML),
+        e2e_verified: true,
+        e2e_sender_bound: true,
+      },
+      { preloaded_sanitized: preloaded },
+    );
+    await flush_scheduled();
+
+    expect(probe.bodies.at(-1)?.html).toContain("current words");
+    expect(probe.bodies.at(-1)?.html).not.toContain("earlier words");
+  });
+
+  it("ignores preloaded inline images made from another body", async () => {
+    get_preload_cache().set("news_1", {
+      mail_item: { id: "news_1" },
+      thread_cid_resolved: new Map([
+        [
+          "news_1",
+          {
+            source: { html_content: EARLIER_HTML, body: "Weekly digest" },
+            html: EARLIER_HTML,
+            blob_urls: [],
+          },
+        ],
+      ]),
+      time: Date.now(),
+      is_stale: false,
+    } as unknown as PreloadedEmail);
+
+    try {
+      render_block(make_message("news_1", CURRENT_HTML));
+      await flush_scheduled();
+    } finally {
+      get_preload_cache().clear();
+    }
+
+    expect(probe.bodies.at(-1)?.html).toContain("current words");
+    for (const body of probe.bodies) {
+      expect(body.html).not.toContain("earlier words");
+    }
   });
 
   it("shows the readable fallback when the deferred sanitize throws", async () => {

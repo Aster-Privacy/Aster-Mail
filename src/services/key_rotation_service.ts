@@ -283,6 +283,7 @@ export async function submit_identity_rotation(
   fields: IdentityRotationFields,
   new_vault: EncryptedVault,
   password: string,
+  base_vault_sha256?: string,
 ): Promise<IdentityRotationSubmit> {
   const fetched = await fetch_latest_vault();
 
@@ -292,6 +293,18 @@ export async function submit_identity_rotation(
 
   const snapshot = fetched.kind === "ok" ? fetched.snapshot : null;
   const expected_vault_sha256 = snapshot?.vault_sha256 ?? null;
+
+  if (
+    base_vault_sha256 &&
+    expected_vault_sha256 &&
+    base_vault_sha256 !== expected_vault_sha256
+  ) {
+    return {
+      ok: false,
+      error: "vault_changed",
+      error_code: VAULT_CHANGED_CODE,
+    };
+  }
 
   const written = await write_vault_at_level(
     vault_write_iterations(snapshot?.encrypted_vault ?? null),
@@ -342,6 +355,7 @@ export async function perform_key_rotation(
   user_name: string,
   key_history_limit: number,
   server_public_key: string,
+  base_vault_sha256?: string,
 ): Promise<RotationResult> {
   const owner_user_id = get_vault_owner_id();
 
@@ -490,6 +504,7 @@ export async function perform_key_rotation(
       request,
       new_vault,
       password,
+      base_vault_sha256,
     );
 
     if (!submitted.ok) {

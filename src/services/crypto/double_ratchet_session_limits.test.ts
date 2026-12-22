@@ -375,7 +375,10 @@ describe("session start identity", () => {
   it("keeps an identity the session already holds", async () => {
     const { alice } = await make_pair();
 
-    alice.set_remote_identity_key("bob-identity");
+    alice.set_bootstrap({
+      ephemeral_key: "eph",
+      recipient_identity_key: "bob-identity",
+    });
     alice.set_bootstrap({
       ephemeral_key: "eph",
       recipient_identity_key: "someone-else",

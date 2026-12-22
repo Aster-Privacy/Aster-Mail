@@ -186,7 +186,7 @@ export async function settle_ratchet_attempt(
   return RATCHET_UNDECRYPTABLE_SENTINEL;
 }
 
-function is_decrypted_ratchet_body(
+export function is_decrypted_ratchet_body(
   raw_body: string | null | undefined,
   decrypted_body: string | null | undefined,
 ): decrypted_body is string {

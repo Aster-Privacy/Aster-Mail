@@ -89,6 +89,7 @@ export async function check_scheduled_send(
   }
 
   if (
+    (has_external && pgp_override === true) ||
     collect_pgp_recipients(
       lock_scope,
       recipients.filter((r) => !is_internal_recipient(r)),

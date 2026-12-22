@@ -30,10 +30,6 @@ export function stored_unbound_policy(
   return is_format_refused(format) ? "refuse_unbound" : "accept_unbound";
 }
 
-export function local_unbound_policy(): UnboundPolicy {
-  return "refuse_unbound";
-}
-
 export async function decrypt_aes_gcm_bound_or_unbound(
   key: CryptoKey,
   iv: BufferSource,

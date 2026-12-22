@@ -56,6 +56,16 @@ vi.mock("./encrypted_storage", () => ({
   encrypted_set: async (key: string, value: unknown) => {
     h.store.set(key, JSON.parse(JSON.stringify(value)));
   },
+  encrypted_has: async (key: string) => h.store.has(key),
+  encrypted_update: async (
+    key: string,
+    build: (current: unknown) => unknown,
+  ) => {
+    h.store.set(
+      key,
+      JSON.parse(JSON.stringify(build(h.store.get(key) ?? null))),
+    );
+  },
   encrypted_delete: async (key: string) => {
     h.store.delete(key);
   },
@@ -96,6 +106,7 @@ import {
   reset_ec_one_time_missing_cache,
   reseal_server_ec_secrets,
 } from "./ec_prekey_store";
+import { consume_ec_prekey } from "./ec_prekey_consumed";
 
 const KEY_ID = 918273;
 
@@ -370,6 +381,20 @@ describe("one-time prekey secret store", () => {
 
     expect(await delete_ec_one_time_secret(KEY_ID)).toBe(false);
     expect(h.api_delete).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not keep a fetched secret that was used in the meantime", async () => {
+    const row = await legacy_row(await fresh_scalar(), KEY_ID);
+
+    h.api_delete.mockResolvedValue({ data: { deleted: true } });
+    h.api_get.mockImplementationOnce(async () => {
+      await consume_ec_prekey(KEY_ID, "eph-a");
+
+      return { data: row };
+    });
+
+    expect(await load_ec_one_time_secret(KEY_ID)).not.toBeNull();
+    expect(await has_local_ec_one_time_secret(KEY_ID)).toBe(false);
   });
 
   it("does not keep a fetched secret once the account changes", async () => {

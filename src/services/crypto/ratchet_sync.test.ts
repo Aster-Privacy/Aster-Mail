@@ -58,7 +58,11 @@ vi.mock("./ratchet_state_store", () => ({
   archive_ratchet_state: vi.fn(),
 }));
 
-import { sync_ratchet_to_server, type RatchetSyncKey } from "./ratchet_sync";
+import {
+  reset_ratchet_sync_memory,
+  sync_ratchet_to_server,
+  type RatchetSyncKey,
+} from "./ratchet_sync";
 import { archive_ratchet_state } from "./ratchet_state_store";
 import { array_to_base64 } from "./base64";
 
@@ -191,6 +195,24 @@ describe("sync_ratchet_to_server", () => {
     expect(mock_get).toHaveBeenCalledTimes(1);
     expect(mock_put).toHaveBeenCalledTimes(1);
     expect(mock_put.mock.calls[0][1].expected_version).toBe(1);
+  });
+
+  it("looks up the server version again after a reset", async () => {
+    mock_get.mockResolvedValueOnce(ok_response(4));
+    mock_put.mockResolvedValueOnce(ok_response(5));
+
+    const ratchet = make_fake_ratchet("conv-reset");
+    const key = await make_fake_key();
+
+    await sync_ratchet_to_server(ratchet, key);
+
+    reset_ratchet_sync_memory();
+    mock_get.mockResolvedValueOnce(ok_response(9));
+    mock_put.mockResolvedValueOnce(ok_response(10));
+
+    expect(await sync_ratchet_to_server(ratchet, key)).toBe(10);
+    expect(mock_get).toHaveBeenCalledTimes(2);
+    expect(mock_put.mock.calls[1][1].expected_version).toBe(9);
   });
 
   it("concurrent calls for same conversation serialize via lock", async () => {

@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  get_vault_owner_id: () => "acct-1",
   get_derived_encryption_key: () => new Uint8Array(32).fill(7),
   on_vault_cleared: () => () => {},
 }));
@@ -78,6 +79,7 @@ import {
 } from "@/services/crypto/key_manager_core";
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
 import {
+  acknowledge_identity_change,
   check_and_pin_identity,
   check_owner_key_pin,
   lookup_identity_pin_record,
@@ -86,10 +88,14 @@ import {
   replace_owner_key_pin,
   trust_recipient_keys,
 } from "@/services/crypto/ratchet_identity_pin";
-import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
+import {
+  clear_ratchet_verification_status,
+  get_peer_identity_event,
+} from "@/services/crypto/ratchet_verification_status";
 import {
   IDENTITY_CHANGE_PREFIX,
   IDENTITY_PIN_PREFIX,
+  IDENTITY_UNTRUSTED_PREFIX,
   OWNER_KEY_PIN_PREFIX,
   canonical_storage_name,
   forget_stored_names,
@@ -369,5 +375,64 @@ describe("earlier entries that cannot be read", () => {
       trust_recipient_keys(PLAIN, KEY_C, null, null, false, true),
     ).resolves.toBe("trusted");
     expect(h.store.has(name)).toBe(true);
+  });
+
+  it("lets a confirmed key take over from a shared entry that cannot be read", async () => {
+    const name = place(`${IDENTITY_PIN_PREFIX}${PLAIN}`, {
+      fingerprint: await fingerprint_of(KEY_A),
+      verified: false,
+      pinned_at: 1,
+    });
+
+    h.unreadable.add(name);
+
+    await expect(trust_recipient_keys(PLAIN, KEY_B, null)).resolves.toBe(
+      "unreadable",
+    );
+    await expect(
+      trust_recipient_keys(PLAIN, KEY_B, null, null, false, true),
+    ).resolves.toBe("trusted");
+    expect(await pinned_fingerprint()).toBe(await fingerprint_of(KEY_B));
+    expect((await read_recipient_pins(PLAIN)).health).toBe("settled");
+    expect(h.store.has(name)).toBe(true);
+  });
+
+  it("reports an untrusted flag that cannot be read until the key is confirmed", async () => {
+    await check_and_pin_identity(PLAIN, KEY_A);
+
+    h.unreadable.add(
+      place(await current_name(IDENTITY_UNTRUSTED_PREFIX), {
+        flagged_at: 1,
+        version: 2,
+      }),
+    );
+
+    expect((await read_recipient_pins(PLAIN)).flagged).toBe(true);
+
+    await trust_recipient_keys(PLAIN, KEY_A, null, null, false, true);
+
+    expect((await read_recipient_pins(PLAIN)).flagged).toBe(false);
+  });
+
+  it("keeps a key change when the pin behind it cannot be read", async () => {
+    await replace_a_with_b();
+    h.unreadable.add(await current_name(IDENTITY_PIN_PREFIX));
+
+    await acknowledge_identity_change(PLAIN);
+
+    expect((await read_recipient_pins(PLAIN)).change).not.toBeNull();
+    expect(get_peer_identity_event(PLAIN)?.event).toBe("rotated");
+  });
+});
+
+describe("confirming an owner key alone", () => {
+  it("records the confirmation and keeps the identity change", async () => {
+    await replace_a_with_b();
+    await trust_recipient_keys(PLAIN, null, "owner", null, false, true);
+
+    expect(
+      h.store.get(await current_name(OWNER_KEY_PIN_PREFIX)),
+    ).toMatchObject({ confirmed: true });
+    expect((await read_recipient_pins(PLAIN)).change).not.toBeNull();
   });
 });

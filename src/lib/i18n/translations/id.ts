@@ -882,6 +882,8 @@ const common_id_additional = {
     "Email terjadwal belum dapat menyertakan lampiran. Kirim sekarang atau hapus file agar dapat menjadwalkannya.",
   scheduled_connected_account:
     "Pengiriman terjadwal tidak tersedia untuk akun yang terhubung. Kirim pesan ini sekarang atau pilih alamat Aster.",
+  connected_account_no_protection:
+    "Akun yang terhubung tidak dapat mengirim email terenkripsi, dilindungi kata sandi, atau dengan masa kedaluwarsa. Untuk mengirim pesan ini, pilih alamat Aster atau nonaktifkan opsi tersebut.",
   scheduled_no_expiry:
     "Email terjadwal belum dapat menggunakan masa kedaluwarsa. Kirim sekarang atau hapus masa kedaluwarsa agar dapat menjadwalkannya.",
   scheduled_too_far_ahead:

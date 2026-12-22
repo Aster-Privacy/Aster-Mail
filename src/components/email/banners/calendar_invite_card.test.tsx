@@ -211,7 +211,7 @@ const { EXTERNAL_LINK_EVENT } = await import("@/utils/external_link_request");
 const { record_message_sender_identity } =
   await import("@/services/crypto/ratchet_verification_status");
 const { get_mail_item } = await import("@/services/api/mail");
-const { apply_reply, mail_item_provenance } =
+const { apply_reply, find_message_event, mail_item_provenance } =
   await import("@/services/calendar/invite_store");
 const { decrypt_attachment_meta } =
   await import("@/services/crypto/attachment_crypto");
@@ -411,6 +411,28 @@ describe("CalendarInviteCard", () => {
     expect(answers.has("uid-3")).toBe(false);
     expect(show_toast).toHaveBeenLastCalledWith(
       "calendar.invite_card_reply_send_failed",
+      "error",
+    );
+  });
+
+  it("shows why a reply was refused", async () => {
+    send_reply.mockImplementationOnce(async (options: unknown) => {
+      (options as { on_refused: (message: string) => void }).on_refused(
+        "no key for this address",
+      );
+
+      return false;
+    });
+
+    const view = await render(
+      <CalendarInviteCard {...attached(request("uid-30"))} email_id="mail-30" />,
+    );
+
+    await tap(response_button(view, "tentative"));
+    await settle();
+
+    expect(show_toast).toHaveBeenLastCalledWith(
+      "no key for this address",
       "error",
     );
   });
@@ -930,7 +952,11 @@ describe("CalendarInviteCard", () => {
 });
 
 describe("adding invitations without a response", () => {
-  function card(preference: "always" | "when_responding", uid: string) {
+  function card(
+    preference: "always" | "when_responding",
+    uid: string,
+    e2e_sender_bound = true,
+  ) {
     const value = {
       preferences: { calendar_auto_add_invitations: preference },
     } as unknown as React.ContextType<typeof PreferencesContext>;
@@ -939,6 +965,7 @@ describe("adding invitations without a response", () => {
       <PreferencesContext.Provider value={value}>
         <CalendarInviteCard
           {...attached(request(uid))}
+          e2e_sender_bound={e2e_sender_bound}
           email_id={`mail-${uid}`}
           sender_email="olivia@example.com"
         />
@@ -978,5 +1005,106 @@ describe("adding invitations without a response", () => {
     await settle();
 
     expect(save_request_response).not.toHaveBeenCalled();
+  });
+
+  it("waits until the invitation is bound to its sender", async () => {
+    await render(card("always", "uid-auto-4", false));
+    await settle();
+
+    expect(save_request_response).not.toHaveBeenCalled();
+  });
+});
+
+describe("replies to your invitations", () => {
+  async function open_reply(
+    uid: string,
+    guest: string,
+    props: { e2e_sender_bound?: boolean; is_external?: boolean } = {},
+  ) {
+    const event = {
+      ...saved_event,
+      organizer_email: "me@example.com",
+      attendees: [
+        {
+          email: guest,
+          display_name: "Olivia",
+          response: "needs_action",
+          is_organizer: false,
+        },
+      ],
+    };
+
+    vi.mocked(find_message_event).mockResolvedValueOnce(event as never);
+    vi.mocked(apply_reply).mockResolvedValueOnce(event as never);
+    vi.mocked(get_mail_item).mockResolvedValueOnce({
+      data: { item_type: "received", is_external: props.is_external === true },
+    } as never);
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(
+          ics([
+            "METHOD:REPLY",
+            "BEGIN:VEVENT",
+            `UID:${uid}`,
+            "DTSTAMP:20261010T140000Z",
+            "DTSTART:20261012T130000Z",
+            "ORGANIZER:mailto:me@example.com",
+            `ATTENDEE;PARTSTAT=ACCEPTED:mailto:${guest}`,
+            "END:VEVENT",
+          ]),
+        )}
+        e2e_sender_bound={props.e2e_sender_bound}
+        email_id={`mail-${uid}`}
+        sender_email={guest}
+      />,
+    );
+
+    await settle();
+
+    return view;
+  }
+
+  it("records a reply bound to its sender", async () => {
+    await open_reply("uid-reply-1", "olivia@aster.cx", {
+      e2e_sender_bound: true,
+    });
+
+    expect(apply_reply).toHaveBeenCalledTimes(1);
+  });
+
+  it("records a reply from an outside address", async () => {
+    await open_reply("uid-reply-2", "olivia@example.com", {
+      is_external: true,
+    });
+
+    expect(apply_reply).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["uid-reply-3", false],
+    ["uid-reply-4", true],
+  ])(
+    "leaves an unconfirmed Aster reply alone (%s)",
+    async (uid, is_external) => {
+      const view = await open_reply(uid, "olivia@aster.cx", { is_external });
+
+      expect(apply_reply).not.toHaveBeenCalled();
+      expect(view.textContent).toContain(
+        "calendar.invite_card_reply_unmatched",
+      );
+    },
+  );
+
+  it("records the reply once its sender is confirmed", async () => {
+    await open_reply("uid-reply-5", "olivia@aster.cx");
+    expect(apply_reply).not.toHaveBeenCalled();
+
+    await act(async () => {
+      record_message_sender_identity("mail-uid-reply-5", "verified");
+    });
+    await settle();
+
+    expect(apply_reply).toHaveBeenCalledTimes(1);
   });
 });
