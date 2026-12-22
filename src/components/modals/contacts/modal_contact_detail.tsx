@@ -147,6 +147,11 @@ export function ModalContactDetail({
               <StarIcon className="w-5 h-5 fill-amber-400 text-amber-400" />
             )}
           </div>
+          {selected_contact.pronouns && (
+            <p className="text-[14px] mt-0.5 break-words text-txt-secondary">
+              {selected_contact.pronouns}
+            </p>
+          )}
           {(selected_contact.job_title || selected_contact.company) && (
             <p className="text-[14px] mt-0.5 text-txt-secondary">
               {selected_contact.job_title && selected_contact.company

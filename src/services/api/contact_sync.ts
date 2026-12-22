@@ -55,6 +55,7 @@ import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { HASH_ALG } from "@/services/crypto/constants";
 import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import { load_storage_write_key_bytes } from "@/services/crypto/storage_write_key";
+import { clean_pronouns } from "@/utils/contact_pronouns";
 import { parse_csv_records } from "@/utils/contact_utils";
 import { normalize_contact_date } from "@/utils/date_utils";
 import {
@@ -928,8 +929,10 @@ export function parse_vcard(
         case "X-PHONETIC-LAST-NAME":
           contact.phonetic_last_name = text;
           break;
+        case "PRONOUNS":
         case "X-PRONOUNS":
-          contact.pronouns = text;
+        case "X-ASTER-PRONOUNS":
+          contact.pronouns ??= clean_pronouns(text);
           break;
         case "X-ASTER-COMMENT":
           contact.comment = text;
@@ -1016,6 +1019,7 @@ export function parse_vcard(
 
 export type CsvFieldTarget =
   | "full_name"
+  | "pronouns"
   | "first_name"
   | "middle_name"
   | "last_name"
@@ -1108,6 +1112,7 @@ const PLACE_WORDS: Record<string, string> = {
 };
 
 const SIMPLE_HEADERS: Record<string, CsvFieldTarget> = {
+  pronouns: "pronouns",
   "first name": "first_name",
   "given name": "first_name",
   first: "first_name",
@@ -1814,6 +1819,9 @@ export function parse_csv(
         case "department":
         case "name_suffix":
           if (!contact[mapped]) contact[mapped] = value;
+          break;
+        case "pronouns":
+          contact.pronouns ??= clean_pronouns(value);
           break;
         case "name_prefix":
           if (!contact.title) contact.title = value;

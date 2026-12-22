@@ -27,6 +27,7 @@ import type {
   PhoneEntry,
 } from "@/types/contacts";
 
+import { edited_pronouns } from "@/utils/contact_pronouns";
 import { normalize_related_people } from "@/utils/contact_relations";
 import { normalize_social_networks } from "@/utils/contact_socials";
 
@@ -95,7 +96,10 @@ export function primary_address_index(entries: AddressEntry[]): number {
   return entries.length > 0 ? 0 : -1;
 }
 
-export function sync_legacy_fields(form: ContactFormData): ContactFormData {
+export function sync_legacy_fields(
+  form: ContactFormData,
+  original?: Pick<ContactFormData, "pronouns"> | null,
+): ContactFormData {
   const next: ContactFormData = { ...form };
 
   if (form.email_entries) {
@@ -132,6 +136,10 @@ export function sync_legacy_fields(form: ContactFormData): ContactFormData {
 
   if (form.social_networks !== undefined) {
     next.social_networks = normalize_social_networks(form.social_networks);
+  }
+
+  if (form.pronouns !== undefined) {
+    next.pronouns = edited_pronouns(form.pronouns, original?.pronouns);
   }
 
   return next;
@@ -259,23 +267,26 @@ export function reconcile_entry_fields(
   form: ContactFormData,
   original?: ContactFormData,
 ): ContactFormData {
-  return sync_legacy_fields({
-    ...form,
-    email_entries: merge_email_entries(
-      form.emails ?? [],
-      form.email_entries ?? [],
-    ),
-    phone_entries: merge_phone_entries(
-      form.phone,
-      form.phone_entries ?? [],
-      original,
-    ),
-    address_entries: merge_address_entries(
-      form.address,
-      form.address_entries ?? [],
-      original,
-    ),
-  });
+  return sync_legacy_fields(
+    {
+      ...form,
+      email_entries: merge_email_entries(
+        form.emails ?? [],
+        form.email_entries ?? [],
+      ),
+      phone_entries: merge_phone_entries(
+        form.phone,
+        form.phone_entries ?? [],
+        original,
+      ),
+      address_entries: merge_address_entries(
+        form.address,
+        form.address_entries ?? [],
+        original,
+      ),
+    },
+    original,
+  );
 }
 
 export function contact_to_form_data(
