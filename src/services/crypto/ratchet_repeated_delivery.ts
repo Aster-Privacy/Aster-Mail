@@ -45,7 +45,6 @@ import {
   mark_repeated_delivery,
   record_message_sender_identity,
 } from "./ratchet_verification_status";
-import { note_unproven_sender } from "./sender_evidence";
 
 import { get_sender_trust_context } from "@/lib/sender_trust_store";
 
@@ -354,7 +353,10 @@ async function settle_delivery(
 }
 
 function leave_undecided(message_id: string | undefined): void {
-  if (message_id) note_unproven_sender(message_id);
+  if (!message_id) return;
+  if (get_message_sender_identity(message_id) === "mismatch") return;
+
+  record_message_sender_identity(message_id, "unverified");
 }
 
 export async function delivered(result: {

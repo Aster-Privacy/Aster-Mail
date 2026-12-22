@@ -140,7 +140,6 @@ export function has_sender_identity_doubt(
   source: { sender_identity?: string | null } | null | undefined,
 ): boolean {
   return (
-    source?.sender_identity === "unknown" ||
     source?.sender_identity === "unverified" ||
     source?.sender_identity === "mismatch"
   );

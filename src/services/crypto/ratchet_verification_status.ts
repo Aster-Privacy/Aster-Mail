@@ -25,8 +25,7 @@ import {
 import { change_rank } from "./handshake_change_rank";
 import { canonical_peer_address } from "./peer_address";
 
-export type SenderIdentityStatus =
-  "verified" | "unknown" | "unverified" | "mismatch";
+export type SenderIdentityStatus = "verified" | "unverified" | "mismatch";
 
 export type PeerIdentityEvent =
   | "rotated"
