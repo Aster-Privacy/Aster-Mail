@@ -1926,6 +1926,8 @@ export const fr = {
     disabled: "Désactivé",
     files_protected_in_transit:
       "Ces fichiers ont été protégés et chiffrés en transit.",
+    file_unverified_desc:
+      "Aster ne peut pas confirmer que ce fichier est inchangé depuis son importation.",
     files_outside_encrypted_label: "Hors du message chiffré",
     files_outside_encrypted:
       "Ces fichiers ne font pas partie du message chiffré. Ouvrez-les uniquement si vous faites confiance à l'expéditeur.",

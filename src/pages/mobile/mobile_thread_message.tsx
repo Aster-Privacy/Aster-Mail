@@ -527,6 +527,9 @@ function MobileThreadMessageContent({
 
   const translation_enabled = preferences.translate_incoming !== "off";
 
+  const [found_unverified_ids, set_found_unverified_ids] = useState<
+    ReadonlySet<string>
+  >(() => new Set());
   const [downloading_attachment_id, set_downloading_attachment_id] = useState<
     string | null
   >(null);
@@ -540,8 +543,11 @@ function MobileThreadMessageContent({
   );
 
   use_attachment_keys_version(message.id);
+  const is_unverified_row = (att: (typeof attachments)[number]): boolean =>
+    !!att.is_unverified || found_unverified_ids.has(att.id);
   const stored_files_encryption =
-    attachments.length > 0 && !attachments.some((att) => att.data)
+    attachments.length > 0 &&
+    !attachments.some((att) => att.data || is_unverified_row(att))
       ? stored_attachment_encryption({
           mail_item_id: message.id,
           is_external: message.is_external,
@@ -894,6 +900,7 @@ function MobileThreadMessageContent({
               content_type={att.content_type}
               filename={att.filename}
               is_downloading={downloading_attachment_id === att.id}
+              is_unverified={is_unverified_row(att)}
               on_download={async () => {
                 if (downloading_attachment_id) return;
                 if (att.data) {
@@ -908,7 +915,15 @@ function MobileThreadMessageContent({
                 set_downloading_attachment_id(att.id);
 
                 try {
-                  await download_attachment_by_id(att.id, message.id);
+                  const downloaded = await download_attachment_by_id(
+                    att.id,
+                    message.id,
+                  );
+
+                  if (downloaded?.is_unverified && !is_unverified_row(att)) {
+                    set_found_unverified_ids((ids) => new Set(ids).add(att.id));
+                    show_toast(t("common.file_unverified_desc"), "info");
+                  }
                   note_attachment_opened(user_id, att.id);
                 } catch (error) {
                   if (is_locked_attachment_error(error)) {

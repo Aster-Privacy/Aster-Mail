@@ -1476,6 +1476,8 @@ export const de = {
       "Diese Dateien sind Ende-zu-Ende-verschlüsselt.",
     files_protected_in_transit:
       "Diese Dateien wurden beim Transport geschützt und verschlüsselt.",
+    file_unverified_desc:
+      "Aster kann nicht bestätigen, dass diese Datei seit dem Import unverändert ist.",
     files_outside_encrypted_label: "Nicht Teil der verschlüsselten Nachricht",
     files_outside_encrypted:
       "Diese Dateien sind nicht Teil der verschlüsselten Nachricht. Öffnen Sie sie nur, wenn Sie dem Absender vertrauen.",

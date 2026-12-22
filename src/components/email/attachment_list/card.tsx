@@ -38,6 +38,7 @@ interface AttachmentCardProps {
   att: DecryptedAttachmentInfo;
   is_downloading: boolean;
   is_password_protected?: boolean;
+  is_unverified?: boolean;
   on_click: () => void;
   on_download: (e: React.MouseEvent) => void;
 }
@@ -75,7 +76,7 @@ function DownloadButton({
 
 function FileMeta({ att }: { att: DecryptedAttachmentInfo }) {
   return (
-    <div className="mt-0.5 truncate text-[11px] leading-4 text-txt-muted tabular-nums">
+    <div className="mt-0.5 min-w-0 truncate text-[11px] leading-4 text-txt-muted tabular-nums">
       {get_type_label(att.content_type, att.filename)}
       <span aria-hidden="true"> · </span>
       {format_bytes(att.size_bytes)}
@@ -87,6 +88,7 @@ export function AttachmentCard({
   att,
   is_downloading,
   is_password_protected = false,
+  is_unverified = false,
   on_click,
   on_download,
 }: AttachmentCardProps) {
@@ -129,22 +131,33 @@ export function AttachmentCard({
             className="text-[13px] font-medium leading-[18px] text-txt-primary"
             name={att.filename}
           />
-          {is_pdf && is_password_protected ? (
-            <div
-              className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] leading-4 text-txt-muted"
-              data-testid="attachment-password-protected"
-            >
-              <LockClosedIcon
-                aria-hidden="true"
-                className="h-3 w-3 flex-shrink-0"
-              />
-              <span className="truncate">
-                {t("mail.pdf_password_protected")}
+          <div className="flex min-w-0 items-center">
+            {is_pdf && is_password_protected ? (
+              <div
+                className="mt-0.5 flex min-w-0 items-center gap-1 text-[11px] leading-4 text-txt-muted"
+                data-testid="attachment-password-protected"
+              >
+                <LockClosedIcon
+                  aria-hidden="true"
+                  className="h-3 w-3 flex-shrink-0"
+                />
+                <span className="truncate">
+                  {t("mail.pdf_password_protected")}
+                </span>
+              </div>
+            ) : (
+              <FileMeta att={att} />
+            )}
+            {is_unverified && (
+              <span
+                className="mt-0.5 flex-shrink-0 whitespace-pre text-[11px] leading-4 text-txt-muted"
+                data-testid="attachment_unverified"
+                title={t("common.file_unverified_desc")}
+              >
+                {` · ${t("mail.email_auth_unverified")}`}
               </span>
-            </div>
-          ) : (
-            <FileMeta att={att} />
-          )}
+            )}
+          </div>
         </div>
         <DownloadButton filename={att.filename} on_download={on_download} />
       </div>
