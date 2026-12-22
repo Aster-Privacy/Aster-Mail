@@ -28,6 +28,7 @@ import {
 } from "@/utils/email_crypto";
 import {
   get_message_sender_identity,
+  is_repeated_delivery,
   type SenderIdentityStatus,
 } from "@/services/crypto/ratchet_verification_status";
 
@@ -62,7 +63,11 @@ export function is_unbound_envelope(envelope: unknown): boolean {
 export function as_notice_kind(
   status: SenderIdentityStatus | string | null | undefined,
 ): SenderIdentityNoticeKind | undefined {
-  return status === "mismatch" || status === "unverified" ? status : undefined;
+  return status === "mismatch" ||
+    status === "unverified" ||
+    status === "unknown"
+    ? status
+    : undefined;
 }
 
 export function stronger_sender_identity(
@@ -72,7 +77,9 @@ export function stronger_sender_identity(
 
   if (notices.includes("mismatch")) return "mismatch";
 
-  return notices.includes("unverified") ? "unverified" : undefined;
+  if (notices.includes("unverified")) return "unverified";
+
+  return notices.includes("unknown") ? "unknown" : undefined;
 }
 
 export function is_untrusted_ratchet_body(
@@ -90,15 +97,27 @@ export function is_untrusted_ratchet_body(
   );
 }
 
+function untrusted_body_identity(
+  recorded: SenderIdentityStatus | null,
+  message_id: string | undefined,
+): SenderIdentityNoticeKind {
+  return !recorded || !message_id || is_repeated_delivery(message_id)
+    ? "unverified"
+    : "unknown";
+}
+
 export function carried_sender_identity(
   envelope: unknown,
   message_id: string | undefined,
   untrusted_ratchet_body: boolean,
 ): SenderIdentityNoticeKind | undefined {
+  const recorded = message_id ? get_message_sender_identity(message_id) : null;
+
   return stronger_sender_identity(
-    message_id ? get_message_sender_identity(message_id) : null,
-    is_unbound_envelope(envelope) || untrusted_ratchet_body
-      ? "unverified"
+    recorded,
+    is_unbound_envelope(envelope) ? "unverified" : null,
+    untrusted_ratchet_body
+      ? untrusted_body_identity(recorded, message_id)
       : null,
   );
 }

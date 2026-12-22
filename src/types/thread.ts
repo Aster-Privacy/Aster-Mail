@@ -43,7 +43,7 @@ export interface DecryptedThreadMessage {
   display_sender_email?: string;
   forwarding_service?: string;
   sender_verification?: SenderVerificationStatus;
-  sender_identity?: "unverified" | "mismatch";
+  sender_identity?: "unknown" | "unverified" | "mismatch";
   sender_verified_domain?: string;
   sender_aligned?: boolean;
   subject: string;

@@ -23,9 +23,7 @@ import type { EscrowedPlaintext } from "./message_escrow";
 import {
   clear_unauthenticated_plaintext,
   mark_unauthenticated_plaintext,
-  record_message_sender_identity,
 } from "./ratchet_verification_status";
-import { note_message_sender_identity } from "./sender_identity_authentication";
 
 export function settle_escrow_marks(
   escrowed: EscrowedPlaintext,
@@ -35,16 +33,5 @@ export function settle_escrow_marks(
     clear_unauthenticated_plaintext(escrowed.plaintext, dedupe_key);
   } else {
     mark_unauthenticated_plaintext(escrowed.plaintext, dedupe_key);
-  }
-}
-
-export function note_escrow_sender(
-  escrowed: EscrowedPlaintext,
-  item: string,
-): void {
-  if (escrowed.verified && !escrowed.unconfirmed_sender) {
-    note_message_sender_identity(item);
-  } else {
-    record_message_sender_identity(item, "unverified");
   }
 }
