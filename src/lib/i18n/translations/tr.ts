@@ -11362,6 +11362,8 @@ export const tr = {
     password_requirements: "Parola gereksinimleri",
     account_chooser_title: "Bir hesap seçin",
     account_chooser_body: "Bu adres, bu cihazda oturum açılmış hiçbir hesapla eşleşmiyor. Devam etmek için bir hesap seçin.",
+    account_chooser_signed_out_body:
+      "Devam etmek için bu cihazda kayıtlı bir hesap seçin.",
     account_chooser_empty: "Bu cihazda oturum açılmış hesap yok.",
     passkey_verification: "Passkey ile Doğrula",
     use_passkey_or_key: "Bu cihazdaki, parola yöneticinizdeki veya güvenlik anahtarınızdaki geçiş anahtarını kullanın",
@@ -11852,6 +11854,10 @@ export const tr = {
     pair_device_failed:
       "Eşleştirme tamamlanamadı. Masaüstü uygulamanızdan yeniden başlayın. Hesabınız değişmedi.",
     device_code_title: "Bu cihazı bağla",
+    device_code_for_account:
+      "{{email}} hesabında oturum açmak için bu kodu o hesaptan onaylayın. Kodu başka bir hesaptan onaylarsanız o diğer hesapta oturum açarsınız.",
+    device_code_any_account:
+      "Bu kodla, kodu onayladığınız hesapta oturum açarsınız.",
     device_code_instruction:
       "Hesabınızı bağlamak için app.astermail.org/link-device adresine bu kodu girin.",
     device_code_copy: "Kodu kopyala",

@@ -11221,6 +11221,8 @@ export const en: Translations = {
     password_requirements: "Password requirements",
     account_chooser_title: "Choose an account",
     account_chooser_body: "This address doesn't match an account that's signed in on this device. Choose an account to continue.",
+    account_chooser_signed_out_body:
+      "Choose an account that's saved on this device to continue.",
     account_chooser_empty: "No accounts are signed in on this device.",
     captcha_load_failed:
       "Couldn't load the security check. Check your connection or any content blocker, then try again.",
@@ -11271,6 +11273,10 @@ export const en: Translations = {
       "Couldn't finish pairing. Start over from your desktop app. Your account is unchanged.",
     signing_in: "Signing in...",
     device_code_title: "Link this device",
+    device_code_for_account:
+      "To sign in to {{email}}, approve this code from that account. If you approve it from a different account, you're signed in to that account instead.",
+    device_code_any_account:
+      "This code signs you in to the account you approve it from.",
     device_code_instruction:
       "Enter this code at app.astermail.org/link-device to link your account.",
     device_code_copy: "Copy code",

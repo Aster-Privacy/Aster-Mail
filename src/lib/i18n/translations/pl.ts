@@ -11720,6 +11720,8 @@ export const pl = {
     password_requirements: "Wymagania dotyczące hasła",
     account_chooser_title: "Wybierz konto",
     account_chooser_body: "Ten adres nie odpowiada żadnemu kontu zalogowanemu na tym urządzeniu. Wybierz konto, aby kontynuować.",
+    account_chooser_signed_out_body:
+      "Aby kontynuować, wybierz konto zapisane na tym urządzeniu.",
     account_chooser_empty: "Na tym urządzeniu nie jest zalogowane żadne konto.",
     passkey_verification: "Zweryfikuj za pomocą klucza dostępu",
     use_passkey_or_key: "Użyj klucza dostępu na tym urządzeniu, w menedżerze haseł lub na kluczu bezpieczeństwa",
@@ -12209,6 +12211,10 @@ export const pl = {
     pair_device_failed:
       "Nie udało się dokończyć parowania. Zacznij od nowa w aplikacji desktopowej. Twoje konto nie zostało zmienione.",
     device_code_title: "Połącz to urządzenie",
+    device_code_for_account:
+      "Aby zalogować się na {{email}}, zatwierdź ten kod z tego konta. Jeśli zatwierdzisz go z innego konta, zalogujesz się na tamto konto.",
+    device_code_any_account:
+      "Ten kod loguje Cię na konto, z którego go zatwierdzisz.",
     device_code_instruction:
       "Wprowadź ten kod na app.astermail.org/link-device, aby połączyć konto.",
     device_code_copy: "Kopiuj kod",

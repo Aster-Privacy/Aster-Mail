@@ -11013,6 +11013,8 @@ export const ko = {
     password_requirements: "비밀번호 요구 사항",
     account_chooser_title: "계정 선택",
     account_chooser_body: "이 주소는 이 기기에 로그인된 계정과 일치하지 않습니다. 계속하려면 계정을 선택하세요.",
+    account_chooser_signed_out_body:
+      "계속하려면 이 기기에 저장된 계정을 선택하세요.",
     account_chooser_empty: "이 기기에 로그인된 계정이 없습니다.",
     passkey_verification: "패스키로 인증",
     use_passkey_or_key: "이 기기, 비밀번호 관리자 또는 보안 키에 있는 패스키를 사용하세요",
@@ -11491,6 +11493,9 @@ export const ko = {
     pair_device_cancel: "취소",
     pair_device_failed: "페어링을 완료하지 못했습니다. 데스크톱 앱에서 처음부터 다시 시작하세요. 계정은 변경되지 않았습니다.",
     device_code_title: "기기 코드",
+    device_code_for_account:
+      "{{email}} 계정에 로그인하려면 해당 계정에서 이 코드를 승인하세요. 다른 계정에서 승인하면 그 다른 계정으로 로그인됩니다.",
+    device_code_any_account: "이 코드를 승인한 계정으로 로그인됩니다.",
     device_code_instruction:
       "브라우저에서 Aster Mail을 열고 설정으로 이동한 뒤 이 코드를 입력하여 기기를 페어링하세요.",
     device_code_copy: "코드 복사",

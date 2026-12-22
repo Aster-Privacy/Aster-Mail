@@ -11185,6 +11185,8 @@ export const ja = {
     password_requirements: "パスワードの条件",
     account_chooser_title: "アカウントを選択",
     account_chooser_body: "このアドレスは、このデバイスでサインインしているどのアカウントとも一致しません。続行するアカウントを選択してください。",
+    account_chooser_signed_out_body:
+      "続行するには、このデバイスに保存されているアカウントを選択してください。",
     account_chooser_empty: "このデバイスでサインインしているアカウントはありません。",
     passkey_verification: "パスキーで認証",
     use_passkey_or_key: "このデバイス、パスワードマネージャー、またはセキュリティキーにあるパスキーを使用します",
@@ -11675,6 +11677,10 @@ export const ja = {
     pair_device_failed:
       "ペアリングを完了できませんでした。デスクトップアプリから最初からやり直してください。アカウントは変更されていません。",
     device_code_title: "このデバイスをリンク",
+    device_code_for_account:
+      "{{email}} にサインインするには、そのアカウントでこのコードを承認してください。別のアカウントで承認すると、その別のアカウントにサインインします。",
+    device_code_any_account:
+      "このコードを承認したアカウントにサインインします。",
     device_code_instruction:
       "app.astermail.org/link-device でこのコードを入力してアカウントをリンクしてください。",
     device_code_copy: "コードをコピー",

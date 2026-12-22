@@ -41,8 +41,13 @@ const switch_account_mock = vi.fn();
 const auth_state = {
   is_authenticated: false,
   is_loading: false,
-  accounts: [] as { id: string; device_id?: string; kind?: string }[],
-  current_account_id: "account_1",
+  accounts: [] as {
+    id: string;
+    device_id?: string;
+    kind?: string;
+    user: { email: string };
+  }[],
+  current_account_id: "account_1" as string | null,
   switch_to_account: switch_account_mock,
 };
 
@@ -111,17 +116,24 @@ vi.mock("./desktop_code_sign_in", () => ({
   DesktopCodeSignIn: ({
     on_cancel,
     cancel_label,
+    account_email,
   }: {
     on_cancel?: () => void;
     cancel_label?: string;
+    account_email?: string;
   }) => (
     <>
       pair_screen
+      <i data-testid="link_account">{account_email ?? "any"}</i>
       {on_cancel && <button onClick={on_cancel}>{cancel_label}</button>}
     </>
   ),
   resolve_device_login_session: (...args: unknown[]) =>
     resolve_session_mock(...args),
+}));
+
+vi.mock("@/components/ui/profile_avatar", () => ({
+  ProfileAvatar: () => null,
 }));
 
 vi.mock("@/components/mobile/app_lock", () => ({
@@ -166,6 +178,12 @@ vi.mock("@/native/desktop_device_auth", () => ({
 }));
 
 const { DesktopPairGate } = await import("./desktop_pair_gate");
+const { clear_account_choice_request, request_account_choice } =
+  await import("@/lib/account_choice_request");
+
+function saved(id: string, device_id?: string, kind?: string) {
+  return { id, device_id, kind, user: { email: `${id}@example.test` } };
+}
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -208,6 +226,8 @@ describe("desktop pair gate with a PIN locked device", () => {
     auth_state.is_authenticated = false;
     auth_state.is_loading = false;
     auth_state.accounts = [];
+    auth_state.current_account_id = "account_1";
+    clear_account_choice_request();
     switch_account_mock.mockResolvedValue(undefined);
     invoke_mock.mockResolvedValue({ device_id: "device_1" });
     consume_pending_mock.mockReturnValue(null);
@@ -324,10 +344,10 @@ describe("desktop pair gate with a PIN locked device", () => {
     "offers a saved account when linking is %s",
     async (outcome) => {
       auth_state.accounts = [
-        { id: "account_1", device_id: "device_1" },
-        { id: "shared", kind: "shared", device_id: "device_shared" },
-        { id: "unlinked" },
-        { id: "account_2", device_id: "device_2" },
+        saved("account_1", "device_1"),
+        saved("shared", "device_shared", "shared"),
+        saved("unlinked"),
+        saved("account_2", "device_2"),
       ];
       relogin_mock.mockResolvedValue(outcome);
       await render_gate();
@@ -555,5 +575,161 @@ describe("desktop pair gate while the device check is still running", () => {
     await render_gate();
 
     expect(container!.textContent).toBe("boot_loader");
+  });
+});
+
+describe("desktop pair gate after signing out of an account", () => {
+  const options = () =>
+    Array.from(
+      container!.querySelectorAll<HTMLButtonElement>(
+        '[data-testid="account_chooser_option"]',
+      ),
+    );
+  const link_account = () =>
+    container!.querySelector('[data-testid="link_account"]')?.textContent;
+  const click = (button: Element | null | undefined) =>
+    act(async () => {
+      (button as HTMLButtonElement).click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    auth_state.is_authenticated = false;
+    auth_state.is_loading = false;
+    auth_state.current_account_id = "account_1";
+    auth_state.accounts = [saved("account_1", "device_1")];
+    storage_failure_mock.mockReturnValue("none");
+    switch_account_mock.mockResolvedValue(undefined);
+    invoke_mock.mockResolvedValue({ device_id: "device_1" });
+    consume_pending_mock.mockReturnValue(null);
+    relogin_mock.mockResolvedValue("rejected");
+    forget_mock.mockResolvedValue(undefined);
+    resolve_session_mock.mockResolvedValue(resolved_session);
+    login_mock.mockResolvedValue(undefined);
+    update_device_id_mock.mockResolvedValue(undefined);
+    current_account_mock.mockReturnValue({
+      id: "account_1",
+      device_id: "device_1",
+    });
+    request_account_choice();
+  });
+
+  afterEach(async () => {
+    if (root) await act(async () => root!.unmount());
+    container?.remove();
+    root = null;
+    container = null;
+    clear_account_choice_request();
+  });
+
+  it("shows the remaining account instead of the link screen", async () => {
+    await render_gate();
+
+    expect(container!.textContent).not.toContain("pair_screen");
+    expect(options()).toHaveLength(1);
+    expect(options()[0].textContent).toContain("account_1@example.test");
+    expect(login_mock).not.toHaveBeenCalled();
+  });
+
+  it("signs in to the remaining account when its device login works", async () => {
+    relogin_mock.mockResolvedValue("signed_in");
+    consume_pending_mock
+      .mockReturnValueOnce(null)
+      .mockReturnValue(resumed_login);
+
+    await render_gate();
+
+    expect(login_mock).toHaveBeenCalledTimes(1);
+    expect(options()).toHaveLength(0);
+    expect(container!.textContent).not.toContain("pair_screen");
+  });
+
+  it("shows the picker when the remaining account has no device link", async () => {
+    auth_state.accounts = [saved("account_1")];
+    current_account_mock.mockReturnValue({ id: "account_1" });
+    invoke_mock.mockResolvedValue({ device_id: null });
+
+    await render_gate();
+
+    expect(relogin_mock).not.toHaveBeenCalled();
+    expect(options()).toHaveLength(1);
+  });
+
+  it("shows the picker when the unlock of the remaining account is declined", async () => {
+    relogin_mock.mockResolvedValue("locked");
+    resume_mock.mockResolvedValue(null);
+
+    await render_gate();
+
+    expect(options()).toHaveLength(1);
+    expect(forget_mock).not.toHaveBeenCalled();
+  });
+
+  it("names the refused account on the link screen and goes back to the picker", async () => {
+    auth_state.accounts = [
+      saved("account_1", "device_1"),
+      saved("account_2", "device_2"),
+    ];
+
+    await render_gate();
+    await click(options()[0]);
+
+    expect(switch_account_mock).not.toHaveBeenCalled();
+    expect(link_account()).toBe("account_1@example.test");
+
+    await click(container!.querySelector("button"));
+
+    expect(options()).toHaveLength(2);
+  });
+
+  it("switches to another linked account and links an unlinked one", async () => {
+    auth_state.accounts = [
+      saved("account_1", "device_1"),
+      saved("account_2", "device_2"),
+      saved("account_3"),
+      saved("shared", "device_shared", "shared"),
+    ];
+
+    await render_gate();
+    expect(options()).toHaveLength(3);
+
+    await click(options()[2]);
+    expect(link_account()).toBe("account_3@example.test");
+    expect(switch_account_mock).not.toHaveBeenCalled();
+
+    await click(container!.querySelector("button"));
+    await click(options()[1]);
+    expect(switch_account_mock).toHaveBeenCalledWith("account_2");
+  });
+
+  it("names no account when linking one that is not saved here", async () => {
+    await render_gate();
+    await click(
+      container!.querySelector('[data-testid="account_chooser_add"]'),
+    );
+
+    expect(link_account()).toBe("any");
+  });
+
+  it("goes to the link screen when no account is left", async () => {
+    auth_state.accounts = [];
+    auth_state.current_account_id = null;
+    current_account_mock.mockReturnValue(null);
+    invoke_mock.mockResolvedValue({ device_id: null });
+
+    await render_gate();
+
+    expect(options()).toHaveLength(0);
+    expect(link_account()).toBe("any");
+  });
+
+  it("names the saved account whose session expired", async () => {
+    clear_account_choice_request();
+
+    await render_gate();
+
+    expect(options()).toHaveLength(0);
+    expect(link_account()).toBe("account_1@example.test");
   });
 });

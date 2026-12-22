@@ -11455,6 +11455,8 @@ export const nl = {
     password_requirements: "Wachtwoordvereisten",
     account_chooser_title: "Kies een account",
     account_chooser_body: "Dit adres hoort niet bij een account dat op dit apparaat is ingelogd. Kies een account om door te gaan.",
+    account_chooser_signed_out_body:
+      "Kies een account dat op dit apparaat is opgeslagen om door te gaan.",
     account_chooser_empty: "Er is geen account ingelogd op dit apparaat.",
     passkey_verification: "Verifiëren met passkey",
     use_passkey_or_key: "Gebruik de toegangssleutel op dit apparaat, in je wachtwoordmanager of op je beveiligingssleutel",
@@ -11955,6 +11957,10 @@ export const nl = {
     pair_device_failed:
       "Kan het koppelen niet voltooien. Begin opnieuw vanuit je desktop-app. Je account is ongewijzigd.",
     device_code_title: "Dit apparaat koppelen",
+    device_code_for_account:
+      "Als je wilt inloggen bij {{email}}, keur je deze code goed vanuit dat account. Als je de code vanuit een ander account goedkeurt, log je in bij dat andere account.",
+    device_code_any_account:
+      "Met deze code log je in bij het account waarmee je de code goedkeurt.",
     device_code_instruction:
       "Voer deze code in op app.astermail.org/link-device om je account te koppelen.",
     device_code_copy: "Code kopiëren",

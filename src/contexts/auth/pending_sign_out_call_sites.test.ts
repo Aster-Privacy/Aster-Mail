@@ -214,6 +214,25 @@ describe("saved account list call sites", () => {
     );
   });
 
+  it("asks for an account choice when the next account cannot resume", () => {
+    const logout = body_of(
+      provider,
+      "const logout = useCallback(",
+      "const logout_all_handler",
+    );
+    const resume = logout.indexOf("await resume_surviving_account(other)");
+    const request = logout.indexOf("request_account_choice();");
+
+    expect(logout).toContain(
+      "pick_sign_out_survivor(state.accounts, current_id)",
+    );
+    expect(resume).toBeGreaterThan(0);
+    expect(request).toBeGreaterThan(resume);
+    expect(request).toBeLessThan(
+      logout.indexOf("is_authenticated: false", resume),
+    );
+  });
+
   it("does not erase local data on a mismatch while the list cannot be read", () => {
     expect(
       account_state.indexOf("if (accounts_storage_unreadable()) {"),

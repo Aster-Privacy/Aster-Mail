@@ -11291,6 +11291,8 @@ export const ar = {
     password_requirements: "متطلبات كلمة المرور",
     account_chooser_title: "اختر حسابًا",
     account_chooser_body: "لا يطابق هذا العنوان أي حساب مسجَّل الدخول على هذا الجهاز. اختر حسابًا للمتابعة.",
+    account_chooser_signed_out_body:
+      "اختر حسابًا محفوظًا على هذا الجهاز للمتابعة.",
     account_chooser_empty: "لا توجد حسابات مسجَّلة الدخول على هذا الجهاز.",
     passkey_verification: "التحقق باستخدام مفتاح المرور",
     use_passkey_or_key: "استخدم مفتاح المرور على هذا الجهاز أو في مدير كلمات المرور أو على مفتاح الأمان",
@@ -11770,6 +11772,10 @@ export const ar = {
     pair_device_failed:
       "تعذّر إكمال الاقتران. ابدأ من جديد من تطبيق سطح المكتب. حسابك لم يتغير.",
     device_code_title: "ربط هذا الجهاز",
+    device_code_for_account:
+      "لتسجيل الدخول إلى {{email}}، وافِق على هذا الرمز من ذلك الحساب. إذا وافقت عليه من حساب آخر، فسيتم تسجيل دخولك إلى الحساب الآخر بدلاً منه.",
+    device_code_any_account:
+      "يسجّل هذا الرمز دخولك إلى الحساب الذي توافق عليه منه.",
     device_code_instruction:
       "أدخل هذا الرمز على app.astermail.org/link-device لربط حسابك.",
     device_code_copy: "نسخ الرمز",
