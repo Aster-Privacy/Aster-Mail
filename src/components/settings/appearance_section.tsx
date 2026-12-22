@@ -24,7 +24,7 @@ import type { LanguageCode, SettingsTranslations } from "@/lib/i18n/types";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/16/solid";
 import {
-  GlobeAltIcon,
+  LanguageIcon,
   PaintBrushIcon,
   PencilSquareIcon,
   SwatchIcon,
@@ -648,7 +648,7 @@ export function AppearanceSection() {
       </IslandSection>
 
       <IslandSection
-        icon={<GlobeAltIcon />}
+        icon={<LanguageIcon />}
         title={t("settings.language_format_title")}
       >
         <SettingRow

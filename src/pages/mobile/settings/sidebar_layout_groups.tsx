@@ -124,6 +124,17 @@ export function MobileSidebarLayoutGroups() {
             />
           }
         />
+        <SettingsRow
+          description={t("settings.sidebar_label_unread_count_description")}
+          label={t("settings.sidebar_label_unread_count")}
+          trailing={
+            <Switch
+              aria-label={t("settings.sidebar_label_unread_count")}
+              checked={layout.show_label_unread}
+              onCheckedChange={layout.set_show_label_unread}
+            />
+          }
+        />
         <button
           className="flex w-full items-center px-4 py-3.5 text-start text-[15px] text-[var(--accent-blue)] active:bg-[var(--mobile-bg-card-hover)] disabled:text-[var(--text-muted)] disabled:opacity-60"
           disabled={layout.is_default}

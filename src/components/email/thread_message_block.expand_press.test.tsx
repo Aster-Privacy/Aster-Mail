@@ -37,6 +37,7 @@ vi.mock("@/components/ui/dropdown_menu", () => {
     DropdownMenuSub: Pass,
     DropdownMenuSubTrigger: Pass,
     DropdownMenuSubContent: Pass,
+    DropdownMenuLabel: Pass,
   };
 });
 

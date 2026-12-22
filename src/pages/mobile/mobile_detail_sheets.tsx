@@ -44,6 +44,7 @@ import {
   InformationCircleIcon,
   Squares2X2Icon,
   ArrowDownTrayIcon,
+  LanguageIcon,
 } from "@heroicons/react/24/solid";
 
 import { format_safe_date } from "./mobile_thread_message";
@@ -144,6 +145,7 @@ export function MobileActionMenuSheet({
   on_view_source,
   plain_view,
   on_toggle_plain_view,
+  on_translate,
   on_copy_id,
   on_message_details,
   on_block,
@@ -181,6 +183,7 @@ export function MobileActionMenuSheet({
   on_view_source: () => void;
   plain_view?: { available: boolean; active: boolean };
   on_toggle_plain_view?: () => void;
+  on_translate?: () => void;
   on_copy_id: () => void;
   on_message_details: () => void;
   on_block: () => void;
@@ -450,6 +453,18 @@ export function MobileActionMenuSheet({
                 {plain_view.active
                   ? t("mail.show_original")
                   : t("mail.show_plain_text")}
+              </span>
+            </button>
+          )}
+          {on_translate && (
+            <button
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              type="button"
+              onClick={on_translate}
+            >
+              <LanguageIcon className="h-5 w-5 text-[var(--text-muted)]" />
+              <span className="text-[14px] text-[var(--text-primary)]">
+                {t("mail.translation_translate")}
               </span>
             </button>
           )}

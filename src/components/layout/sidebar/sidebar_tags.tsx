@@ -38,6 +38,12 @@ import {
   SidebarSectionToggle,
   SidebarTagRow,
 } from "@aster/ui";
+import { CountBadge } from "@/components/common/count_badge";
+import { RailUnreadDot } from "@/components/common/rail_unread_dot";
+import {
+  SidebarExpandRow,
+  SidebarSectionHeading,
+} from "@/components/layout/sidebar/sidebar_section_controls";
 
 import {
   is_email_drag,
@@ -48,6 +54,7 @@ import { NavSectionSkeleton } from "@/components/common/nav_section_skeleton";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { TagContextMenu } from "@/components/tags/tag_context_menu";
 import { tag_icon_map } from "@/components/ui/email_tag";
+import { resolve_label_icon_name } from "@/lib/label_icon";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   use_loading_deadline,
@@ -110,6 +117,7 @@ interface SidebarTagsProps {
   reorder_tags?: (entries: TagOrderEntry[]) => Promise<boolean>;
   sort_tags_a_z?: () => Promise<boolean>;
   on_reveal_section?: () => void;
+  tag_unread_counts?: Record<string, number>;
 }
 
 export const SidebarTags = memo(function SidebarTags({
@@ -135,6 +143,7 @@ export const SidebarTags = memo(function SidebarTags({
   reorder_tags,
   sort_tags_a_z,
   on_reveal_section,
+  tag_unread_counts,
 }: SidebarTagsProps) {
   const { t } = use_i18n();
   const skeleton_visible = is_loading;
@@ -275,10 +284,11 @@ export const SidebarTags = memo(function SidebarTags({
             const tag_item_id = `tag-${tag.tag_token}`;
             const tag_color = tag.color || "#3b82f6";
             const has_children = node.children.length > 0;
+            const unread_count = tag_unread_counts?.[tag.tag_token] ?? 0;
             const is_expanded = expanded_tags.has(tag.tag_token);
             const row_inset =
               !is_collapsed && node.depth > 0 ? node.depth * 16 + 4 : 0;
-            const RowIcon = tag.icon ? (tag_icon_map[tag.icon] ?? null) : null;
+            const RowIcon = tag_icon_map[resolve_label_icon_name(tag.icon)];
             const tag_data: TagModalData = {
               tag_id: tag.id,
               tag_name: tag.name,
@@ -345,6 +355,11 @@ export const SidebarTags = memo(function SidebarTags({
                     button_ref={(el: HTMLButtonElement | null) => {
                       tag_refs.current[tag.tag_token] = el;
                     }}
+                    collapsed_slot={
+                      unread_count > 0 ? (
+                        <RailUnreadDot count={unread_count} label={tag.name} />
+                      ) : undefined
+                    }
                     color={tag_color}
                     drag_over={drag_over_token === tag.tag_token}
                     icon_slot={
@@ -378,17 +393,10 @@ export const SidebarTags = memo(function SidebarTags({
                               <ChevronRightIcon className="w-3 h-3 rtl:-scale-x-100" />
                             )}
                           </span>
-                          {RowIcon ? (
-                            <RowIcon
-                              className="w-4 h-4 flex-shrink-0 ms-2"
-                              style={{ color: tag_color }}
-                            />
-                          ) : (
-                            <div
-                              className="w-2.5 h-2.5 rounded-full flex-shrink-0 ms-2"
-                              style={{ backgroundColor: tag_color }}
-                            />
-                          )}
+                          <RowIcon
+                            className="w-4 h-4 flex-shrink-0 ms-2"
+                            style={{ color: tag_color }}
+                          />
                         </>
                       ) : undefined
                     }
@@ -436,6 +444,14 @@ export const SidebarTags = memo(function SidebarTags({
                     }}
                     selected={effective_selected === tag_item_id}
                     tag_icon={RowIcon}
+                    trailing={
+                      unread_count > 0 ? (
+                        <CountBadge
+                          count={unread_count}
+                          is_active={effective_selected === tag_item_id}
+                        />
+                      ) : undefined
+                    }
                   />
                 </div>
               </TagContextMenu>

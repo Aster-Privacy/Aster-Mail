@@ -2232,7 +2232,9 @@ export const tr = {
     post_quantum_downgrade_title:
       "Beklenen post-kuantum anahtarları olmadan gönderilsin mi?",
     post_quantum_downgrade_message:
-      "{{recipients}} post-kuantum anahtarları yayımlıyor, ancak bu ileti için alınan anahtar paketinde hiç yok. Bunun nedeni bir sunucu sorunu olabileceği gibi anahtar sorgusunun değiştirilmesi de olabilir. Post-kuantum korumasını sürdürmek için işlemi iptal edin ve daha sonra yeniden deneyin.",
+      "{{recipients}} kuantum sonrası anahtarlar yayımlıyor, ancak Aster bu ileti için doğrulayabileceği bir anahtar bulamadı. Bunun nedeni bir sunucu sorunu olabileceği gibi anahtar sorgusunun değiştirilmesi de olabilir. Kuantum sonrası korumayı sürdürmek için işlemi iptal edin ve daha sonra yeniden deneyin.",
+    post_quantum_unverified_message:
+      "Aster, {{recipients}} için kuantum sonrası anahtarları doğrulayamadı, bu yüzden bu ileti yalnızca standart uçtan uca şifreleme kullanabilir. Biraz sonra tekrar deneyin veya anahtarlarını yeniden yayımlaması için Aster’ı açmasını isteyin.",
     post_quantum_unavailable_message:
       "{{recipients}} henüz kuantum sonrası anahtar yayımlamadı, bu yüzden bu ileti yalnızca standart uçtan uca şifreleme kullanabilir. Kuantum sonrası korumayı geri açmak için Aster’ı açmasını veya uygulamasını güncellemesini isteyin.",
     too_many_attachments:
@@ -10691,8 +10693,10 @@ export const tr = {
     sidebar_show_all_folders_description:
       "Kenar çubuğunda yalnızca ilk beşi değil, tüm klasörleri gösterir.",
     sidebar_spam_unread_count: "Önemsiz'de okunmamış sayısını göster",
-    sidebar_spam_unread_count_description:
-      "Önemsiz klasöründe kaç iletinin okunmadığını gösterir, böylece oraya düşen gerçek e-postaları gözden kaçırmazsınız.",
+    sidebar_spam_unread_count_description: "Önemsiz klasöründe kaç iletinin okunmadığını gösterir, böylece oraya düşen gerçek e-postaları gözden kaçırmazsınız.",
+    sidebar_label_unread_count: "Etiketlerde okunmamış sayısını göster",
+    sidebar_label_unread_count_description:
+      "Her etikette kaç görüşmenin okunmadığını gösterir.",
     sidebar_move_section_up: "{{name}} öğesini yukarı taşı",
     sidebar_move_section_down: "{{name}} öğesini aşağı taşı",
     screener_tab: "Gönderen filtresi",
@@ -10916,6 +10920,8 @@ export const tr = {
     attachments: "Ekler",
     translation_offer: "Bu ileti {{language}} dilinde.",
     translation_translate: "Çevir",
+    translation_translate_to: "Şu dile çevir: {{language}}",
+    translation_message_language: "İletinin dili",
     translation_offer_download:
       "Bu ileti {{language}} dilinde. Çevirmek bir dil paketi indirir.",
     translation_translate_download: "Çevir ({{size}} indirme)",
@@ -13074,6 +13080,10 @@ export const tr = {
       "Bu dosyadaki {{count}} e-postanın tamamı, her birinde gönderen veya içerik eksik olduğu için atlandı ve hiçbir şey içe aktarılmadı. Kaynak dışa aktarma dosyasını kontrol edin ve tekrar deneyin.",
     post_quantum_unavailable:
       "Aster, Aster hesapları arasındaki iletileri kuantum sonrası şifrelemeyle korur ve {{recipients}} henüz kuantum sonrası anahtar yayımlamadı. Aster’ı açmasını veya uygulamasını güncellemesini isteyip tekrar deneyin. Taslağınız kaydedildi.",
+    post_quantum_unverified:
+      "Aster, Aster hesapları arasındaki iletileri kuantum sonrası şifrelemeyle korur ve {{recipients}} için kuantum sonrası anahtarları doğrulayamadı. Biraz sonra tekrar deneyin veya Aster’ı açmasını isteyin. Taslağınız kaydedildi.",
+    post_quantum_downgraded:
+      "{{recipients}} kuantum sonrası anahtarlar yayımlıyor, ancak Aster bu ileti için doğrulayabileceği bir anahtar bulamadı. Bunun nedeni bir sunucu sorunu olabileceği gibi anahtar sorgusunun değiştirilmesi de olabilir. Daha sonra tekrar deneyin. Taslağınız kaydedildi.",
     load_failed: "Bu içerik yüklenemedi. Tekrar deneyin.",
     data_integrity_failed:
       "Bu veriler bütünlük denetiminden geçemediği için yüklenmedi.",
@@ -14881,8 +14891,9 @@ export const tr = {
     sidebar_show_all_folders:
       "klasörler, tüm klasörleri göster, daha fazla klasör, klasörleri genişlet, kenar çubuğu",
     sidebar_spam_unread_count: "önemsiz, spam, okunmamış, sayaç, kenar çubuğu",
-    quick_preview_text:
-      "önizleme metni, önizleme, özet, ileti önizlemesi, önizleme satırları",
+    sidebar_label_unread_count:
+      "etiketler, etiket, okunmamış, sayaç, kenar çubuğu",
+    quick_preview_text: "önizleme metni, önizleme, özet, ileti önizlemesi, önizleme satırları",
     signature: "imza, kapanış, alt bilgi",
     haptic_feedback_title:
       "dokunsal geri bildirim, titreşim, titret, geri bildirim",

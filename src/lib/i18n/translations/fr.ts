@@ -2288,7 +2288,9 @@ export const fr = {
     post_quantum_downgrade_title:
       "Envoyer sans les clés post-quantiques attendues ?",
     post_quantum_downgrade_message:
-      "{{recipients}} publie des clés post-quantiques, mais le jeu de clés fourni pour ce message n’en contient aucune. Cela peut venir d’un problème de serveur ou d’une altération de la recherche de clés. Pour conserver la protection post-quantique, annulez et réessayez plus tard.",
+      "{{recipients}} publie des clés post-quantiques, mais Aster n’en a trouvé aucune qu’il puisse confirmer pour ce message. Cela peut venir d’un problème de serveur ou d’une altération de la recherche de clés. Pour conserver la protection post-quantique, annulez et réessayez plus tard.",
+    post_quantum_unverified_message:
+      "Aster n’a pas pu confirmer les clés post-quantiques de {{recipients}} : ce message ne peut utiliser que le chiffrement de bout en bout standard. Réessayez dans un instant ou demandez à cette personne d’ouvrir Aster pour republier ses clés.",
     post_quantum_unavailable_message:
       "{{recipients}} n’a pas encore publié de clés post-quantiques : ce message ne peut utiliser que le chiffrement de bout en bout standard. Demandez à cette personne d’ouvrir Aster ou de mettre à jour son app pour réactiver la protection post-quantique.",
     too_many_attachments:
@@ -10959,12 +10961,13 @@ export const fr = {
     sidebar_mail_items_description:
       "Choisissez les boîtes qui apparaissent dans la section Courrier.",
     sidebar_show_all_folders: "Afficher tous les dossiers",
-    sidebar_show_all_folders_description:
-      "Affiche tous les dossiers dans la barre latérale, pas seulement les cinq premiers.",
-    sidebar_spam_unread_count:
-      "Afficher le nombre de non lus dans Indésirables",
-    sidebar_spam_unread_count_description:
-      "Affiche le nombre de messages non lus dans Indésirables, pour ne pas manquer un vrai message arrivé là par erreur.",
+    sidebar_show_all_folders_description: "Affiche tous les dossiers dans la barre latérale, pas seulement les cinq premiers.",
+    sidebar_spam_unread_count: "Afficher le nombre de non lus dans Indésirables",
+    sidebar_spam_unread_count_description: "Affiche le nombre de messages non lus dans Indésirables, pour ne pas manquer un vrai message arrivé là par erreur.",
+    sidebar_label_unread_count:
+      "Afficher le nombre de non lus sur les libellés",
+    sidebar_label_unread_count_description:
+      "Affiche le nombre de conversations non lues pour chaque libellé.",
     sidebar_move_section_up: "Monter {{name}}",
     sidebar_move_section_down: "Descendre {{name}}",
     screener_tab: "Filtre d'expéditeurs",
@@ -11193,6 +11196,8 @@ export const fr = {
     attachments: "Pièces jointes",
     translation_offer: "Ce message est en {{language}}.",
     translation_translate: "Traduire",
+    translation_translate_to: "Traduire en {{language}}",
+    translation_message_language: "Langue du message",
     translation_offer_download:
       "Ce message est en {{language}}. Le traduire télécharge un pack linguistique.",
     translation_translate_download: "Traduire (téléchargement de {{size}})",
@@ -13429,6 +13434,10 @@ export const fr = {
       "Cet élément a d'abord été modifié ailleurs. Actualisez pour voir la version la plus récente.",
     post_quantum_unavailable:
       "Aster protège les messages entre comptes Aster par un chiffrement post-quantique, et {{recipients}} n’a pas encore publié de clés post-quantiques. Demandez à cette personne d’ouvrir Aster ou de mettre à jour son app, puis réessayez. Votre brouillon est enregistré.",
+    post_quantum_unverified:
+      "Aster protège les messages entre comptes Aster par un chiffrement post-quantique, et n’a pas pu confirmer les clés post-quantiques de {{recipients}}. Réessayez dans un instant ou demandez à cette personne d’ouvrir Aster. Votre brouillon est enregistré.",
+    post_quantum_downgraded:
+      "{{recipients}} publie des clés post-quantiques, mais Aster n’en a trouvé aucune qu’il puisse confirmer pour ce message. Cela peut venir d’un problème de serveur ou d’une altération de la recherche de clés. Réessayez plus tard. Votre brouillon est enregistré.",
     load_failed: "Impossible de charger cet élément. Réessayez.",
     data_integrity_failed:
       "Ces données n'ont pas passé le contrôle d'intégrité et n'ont pas été chargées.",
@@ -15299,26 +15308,18 @@ export const fr = {
     auto_delete_trash_after:
       "Vider automatiquement la corbeille après, vider la corbeille, supprimer la corbeille, purger la corbeille, conservation de la corbeille",
     advanced: "Avancé, application de bureau, démarrage",
-    default_email_app:
-      "Application de messagerie par défaut, mailto, client par défaut, gestionnaire de liens",
-    launch_at_login:
-      "Ouvrir Aster Mail à la connexion, démarrage automatique, lancer au démarrage, ouvrir à l'ouverture de session",
-    start_minimized:
-      "Démarrer réduit, réduit, en arrière-plan, masqué au démarrage, zone de notification",
-    close_to_tray:
-      "Continuer à s'exécuter à la fermeture de la fenêtre, zone de notification, barre d'état système, arrière-plan, continuer à s'exécuter, fermer",
-    hide_dock_on_close:
-      "Masquer du Dock à la fermeture de la fenêtre, Dock, barre des menus, sélecteur d'apps, masquer l'app",
-    download_location:
-      "téléchargement, téléchargements, dossier, emplacement, enregistrer dans, chemin de téléchargement, pièces jointes",
-    sidebar_mail_items:
-      "Éléments de messagerie, barre latérale, boîtes aux lettres, dossiers, afficher les dossiers, masquer les dossiers",
-    sidebar_show_all_folders:
-      "dossiers, afficher tous les dossiers, plus de dossiers, développer les dossiers, barre latérale",
-    sidebar_spam_unread_count:
-      "indésirables, spam, non lus, compteur, barre latérale",
-    quick_preview_text:
-      "Texte d'aperçu, aperçu, extrait, aperçu du message, lignes d'aperçu",
+    default_email_app: "Application de messagerie par défaut, mailto, client par défaut, gestionnaire de liens",
+    launch_at_login: "Ouvrir Aster Mail à la connexion, démarrage automatique, lancer au démarrage, ouvrir à l'ouverture de session",
+    start_minimized: "Démarrer réduit, réduit, en arrière-plan, masqué au démarrage, zone de notification",
+    close_to_tray: "Continuer à s'exécuter à la fermeture de la fenêtre, zone de notification, barre d'état système, arrière-plan, continuer à s'exécuter, fermer",
+    hide_dock_on_close: "Masquer du Dock à la fermeture de la fenêtre, Dock, barre des menus, sélecteur d'apps, masquer l'app",
+    download_location: "téléchargement, téléchargements, dossier, emplacement, enregistrer dans, chemin de téléchargement, pièces jointes",
+    sidebar_mail_items: "Éléments de messagerie, barre latérale, boîtes aux lettres, dossiers, afficher les dossiers, masquer les dossiers",
+    sidebar_show_all_folders: "dossiers, afficher tous les dossiers, plus de dossiers, développer les dossiers, barre latérale",
+    sidebar_spam_unread_count: "indésirables, spam, non lus, compteur, barre latérale",
+    sidebar_label_unread_count:
+      "libellés, étiquettes, tags, non lus, compteur, barre latérale",
+    quick_preview_text: "Texte d'aperçu, aperçu, extrait, aperçu du message, lignes d'aperçu",
     signature: "Signature, formule de politesse, pied de page",
     haptic_feedback_title: "Retour haptique, haptique, vibration, vibrer",
     haptic_feedback_label:

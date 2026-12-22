@@ -170,6 +170,13 @@ export function SidebarLayoutSetting() {
         on_change={layout.set_show_spam_unread}
       />
 
+      <SettingToggleRow
+        checked={layout.show_label_unread}
+        description={t("settings.sidebar_label_unread_count_description")}
+        label={t("settings.sidebar_label_unread_count")}
+        on_change={layout.set_show_label_unread}
+      />
+
       <SettingControlRow
         description={t("settings.sidebar_mail_items_description")}
         label={t("settings.sidebar_mail_items")}

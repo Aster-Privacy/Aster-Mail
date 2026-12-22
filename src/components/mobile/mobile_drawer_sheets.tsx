@@ -58,6 +58,7 @@ import { show_upgrade_plans } from "@/stores/upgrade_store";
 import { PlanBadge, plan_badge_tier } from "@/components/common/plan_badge";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { use_resubscribe } from "@/hooks/use_resubscribe";
+import { resolve_label_icon_name } from "@/lib/label_icon";
 import { use_primary_identity } from "@/lib/primary_identity";
 import { MobileAccountList } from "@/components/mobile/mobile_account_list";
 
@@ -327,7 +328,7 @@ export function CreateLabelSheet({
           color={label_color}
           color_label={t("common.color_label")}
           colors={DRAWER_ROW_PLACEHOLDER}
-          icon={label_icon}
+          icon={resolve_label_icon_name(label_icon)}
           icon_label={t("common.icon_label")}
           icon_picker={
             <TagIconPicker
@@ -459,7 +460,7 @@ export function EditTagSheet({
           color_label={t("common.color_label")}
           colors={DRAWER_ROW_PLACEHOLDER}
           delete_label={t("common.delete")}
-          icon={edit_icon}
+          icon={resolve_label_icon_name(edit_icon)}
           icon_label={t("common.icon_label")}
           icon_picker={
             <TagIconPicker

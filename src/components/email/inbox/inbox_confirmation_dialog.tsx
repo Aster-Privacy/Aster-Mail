@@ -36,7 +36,7 @@ import { use_i18n } from "@/lib/i18n/context";
 interface ConfirmModalProps {
   show: boolean;
   title: string;
-  description: string;
+  description: React.ReactNode;
   confirm_text: string;
   confirm_variant: "default" | "destructive";
   dont_ask: boolean;

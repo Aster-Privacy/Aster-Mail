@@ -30,6 +30,7 @@ import type { TagColorVariant, TagIconName, TagVariant } from "@aster/ui";
 import { tag_icon_map, TAG_ICON_GROUPS as ui_tag_icon_groups } from "@aster/ui";
 
 import { normalize_hex } from "@/lib/color_wheel";
+import { resolve_label_icon_name } from "@/lib/label_icon";
 
 export {
   email_tag_variants,
@@ -71,10 +72,7 @@ export function LabelMenuIcon({
   color?: string | null;
   className?: string;
 }) {
-  const Glyph =
-    icon && Object.prototype.hasOwnProperty.call(tag_icon_map, icon)
-      ? tag_icon_map[icon as TagIconName]
-      : null;
+  const Glyph = tag_icon_map[resolve_label_icon_name(icon)];
   const tint = color || "var(--accent-color)";
   return (
     <span
@@ -82,11 +80,7 @@ export function LabelMenuIcon({
       className={`inline-flex size-4 shrink-0 items-center justify-center ${className}`}
       style={{ color: tint }}
     >
-      {Glyph ? (
-        <Glyph className="size-4" />
-      ) : (
-        <span className="size-2.5 rounded-full bg-current" />
-      )}
+      <Glyph className="size-4" />
     </span>
   );
 }

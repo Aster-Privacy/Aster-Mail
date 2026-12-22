@@ -2288,7 +2288,9 @@ export const pt = {
     post_quantum_downgrade_title:
       "Enviar sem as chaves pós-quânticas esperadas?",
     post_quantum_downgrade_message:
-      "{{recipients}} publica chaves pós-quânticas, mas o conjunto de chaves entregue para esta mensagem não tem nenhuma. Isto pode dever-se a um problema do servidor ou a uma adulteração da pesquisa de chaves. Para manter a proteção pós-quântica, cancele e tente novamente mais tarde.",
+      "{{recipients}} publica chaves pós-quânticas, mas o Aster não encontrou nenhuma que possa confirmar para esta mensagem. Isto pode dever-se a um problema do servidor ou a uma adulteração da pesquisa de chaves. Para manter a proteção pós-quântica, cancele e tente novamente mais tarde.",
+    post_quantum_unverified_message:
+      "O Aster não conseguiu confirmar as chaves pós-quânticas de {{recipients}}, por isso esta mensagem só pode usar a encriptação de ponta a ponta padrão. Tente novamente daqui a pouco ou peça a essa pessoa que abra o Aster para voltar a publicar as chaves.",
     post_quantum_unavailable_message:
       "{{recipients}} ainda não publicou chaves pós-quânticas, por isso esta mensagem só pode usar a encriptação de ponta a ponta padrão. Peça a essa pessoa que abra o Aster ou atualize a aplicação para reativar a proteção pós-quântica.",
     too_many_attachments:
@@ -10948,8 +10950,10 @@ export const pt = {
     sidebar_show_all_folders_description:
       "Mostra todas as pastas na barra lateral, não apenas as cinco primeiras.",
     sidebar_spam_unread_count: "Mostrar contagem de não lidas no Spam",
-    sidebar_spam_unread_count_description:
-      "Mostra quantas mensagens no Spam estão por ler, para que o correio legítimo que lá vá parar não passe despercebido.",
+    sidebar_spam_unread_count_description: "Mostra quantas mensagens no Spam estão por ler, para que o correio legítimo que lá vá parar não passe despercebido.",
+    sidebar_label_unread_count: "Mostrar contagem de não lidas nas etiquetas",
+    sidebar_label_unread_count_description:
+      "Mostra quantas conversas de cada etiqueta estão por ler.",
     sidebar_move_section_up: "Mover {{name}} para cima",
     sidebar_move_section_down: "Mover {{name}} para baixo",
     screener_tab: "Filtro de remetentes",
@@ -11176,6 +11180,8 @@ export const pt = {
     attachments: "Anexos",
     translation_offer: "Esta mensagem está em {{language}}.",
     translation_translate: "Traduzir",
+    translation_translate_to: "Traduzir para {{language}}",
+    translation_message_language: "Idioma da mensagem",
     translation_offer_download:
       "Esta mensagem está em {{language}}. Traduzi-la transfere um pacote de idioma.",
     translation_translate_download: "Traduzir (transferência de {{size}})",
@@ -13404,6 +13410,10 @@ export const pt = {
       "Isto foi alterado noutro local primeiro. Atualize para ver a versão mais recente.",
     post_quantum_unavailable:
       "O Aster protege as mensagens entre contas Aster com encriptação pós-quântica, e {{recipients}} ainda não publicou chaves pós-quânticas. Peça-lhe que abra o Aster ou atualize a aplicação e tente novamente. O seu rascunho está guardado.",
+    post_quantum_unverified:
+      "O Aster protege as mensagens entre contas Aster com encriptação pós-quântica e não conseguiu confirmar as chaves pós-quânticas de {{recipients}}. Tente novamente daqui a pouco ou peça a essa pessoa que abra o Aster. O seu rascunho está guardado.",
+    post_quantum_downgraded:
+      "{{recipients}} publica chaves pós-quânticas, mas o Aster não encontrou nenhuma que possa confirmar para esta mensagem. Isto pode dever-se a um problema do servidor ou a uma adulteração da pesquisa de chaves. Tente novamente mais tarde. O seu rascunho está guardado.",
     load_failed: "Não foi possível carregar isto. Tente novamente.",
     data_integrity_failed:
       "Estes dados não passaram na verificação de integridade e não foram carregados.",
@@ -15243,30 +15253,20 @@ export const pt = {
     auto_delete_spam_after:
       "eliminar spam automaticamente, esvaziar spam, apagar lixo, retenção do spam",
     mail_trash: "lixo, reciclagem, itens eliminados, correio eliminado",
-    auto_delete_trash_after:
-      "esvaziar lixo automaticamente, esvaziar lixo, eliminar lixo, retenção do lixo",
-    advanced:
-      "avançado, definições avançadas, aplicação para computador, arranque",
-    default_email_app:
-      "aplicação de email predefinida, mailto, cliente predefinido, gestor de email",
-    launch_at_login:
-      "iniciar automaticamente, abrir ao iniciar sessão, iniciar com o sistema, arranque",
-    start_minimized:
-      "iniciar minimizado, minimizado, em segundo plano, oculto ao iniciar, área de notificação",
-    close_to_tray:
-      "área de notificação, tabuleiro do sistema, segundo plano, continuar em execução, fechar janela",
-    hide_dock_on_close:
-      "Dock, barra de menus, alternador de aplicações, ocultar aplicação",
-    download_location:
-      "transferência, transferências, download, pasta, localização, guardar em, caminho, anexos",
-    sidebar_mail_items:
-      "itens de correio, barra lateral, caixas de correio, pastas, mostrar pastas, ocultar pastas",
-    sidebar_show_all_folders:
-      "pastas, mostrar todas as pastas, mais pastas, expandir pastas, barra lateral",
-    sidebar_spam_unread_count:
-      "spam, lixo eletrónico, não lidas, contagem, contador, barra lateral",
-    quick_preview_text:
-      "texto de pré-visualização, pré-visualização, excerto, pré-visualização da mensagem, linhas de pré-visualização",
+    auto_delete_trash_after: "esvaziar lixo automaticamente, esvaziar lixo, eliminar lixo, retenção do lixo",
+    advanced: "avançado, definições avançadas, aplicação para computador, arranque",
+    default_email_app: "aplicação de email predefinida, mailto, cliente predefinido, gestor de email",
+    launch_at_login: "iniciar automaticamente, abrir ao iniciar sessão, iniciar com o sistema, arranque",
+    start_minimized: "iniciar minimizado, minimizado, em segundo plano, oculto ao iniciar, área de notificação",
+    close_to_tray: "área de notificação, tabuleiro do sistema, segundo plano, continuar em execução, fechar janela",
+    hide_dock_on_close: "Dock, barra de menus, alternador de aplicações, ocultar aplicação",
+    download_location: "transferência, transferências, download, pasta, localização, guardar em, caminho, anexos",
+    sidebar_mail_items: "itens de correio, barra lateral, caixas de correio, pastas, mostrar pastas, ocultar pastas",
+    sidebar_show_all_folders: "pastas, mostrar todas as pastas, mais pastas, expandir pastas, barra lateral",
+    sidebar_spam_unread_count: "spam, lixo eletrónico, não lidas, contagem, contador, barra lateral",
+    sidebar_label_unread_count:
+      "etiquetas, tags, não lidas, contagem, contador, barra lateral",
+    quick_preview_text: "texto de pré-visualização, pré-visualização, excerto, pré-visualização da mensagem, linhas de pré-visualização",
     signature: "assinatura, despedida, rodapé",
     haptic_feedback_title: "resposta tátil, vibração, vibrar, háptico",
     haptic_feedback_label:

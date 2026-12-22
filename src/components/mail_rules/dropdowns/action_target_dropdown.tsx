@@ -45,6 +45,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown_menu";
+import { LabelMenuIcon } from "@/components/ui/email_tag";
 import { Input } from "@/components/ui/input";
 import {
   rule_custom_folder_options,
@@ -390,9 +391,9 @@ export function ActionTargetDropdown(props: ActionTargetDropdownProps) {
                       style={{ width: tag_option_indent(depth) }}
                     />
                   ) : null}
-                  <span
-                    className="w-2.5 h-2.5 rounded-sm flex-shrink-0"
-                    style={{ backgroundColor: label.color || "#a3a3a3" }}
+                  <LabelMenuIcon
+                    color={label.color || "#a3a3a3"}
+                    icon={label.icon}
                   />
                   <span className="truncate">{label.name}</span>
                 </span>

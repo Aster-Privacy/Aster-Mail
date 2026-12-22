@@ -62,6 +62,20 @@ describe("settings search matching", () => {
     expect(top_ids("Company")).toContain("sender_logos");
   });
 
+  it("finds the label unread count setting", () => {
+    for (const query of [
+      "Show unread count on labels",
+      "label unread",
+      "tags unread",
+      "label count",
+    ]) {
+      expect(top_ids(query, 3)).toContain("sidebar_label_unread_count");
+    }
+    expect(top_ids("label unread", 3, full_index)).toContain(
+      "sidebar_label_unread_count",
+    );
+  });
+
   it("ranks an exact title above everything else", () => {
     expect(top_ids("Company logos", 1)).toEqual(["sender_logos"]);
   });
