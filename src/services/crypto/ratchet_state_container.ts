@@ -167,7 +167,6 @@ export function decode_ratchet_state_container(
   floor: number,
   opened_bound: boolean,
   established = floor > 0,
-  allow_unversioned = false,
 ): RatchetStateContainerResult {
   let parsed: Record<string, unknown> | null;
 
@@ -208,8 +207,7 @@ export function decode_ratchet_state_container(
 
   if (
     (established || floor > 0) &&
-    (typeof bound_id !== "string" ||
-      (sync_version === null && !allow_unversioned))
+    (typeof bound_id !== "string" || sync_version === null)
   ) {
     return { kind: "unbound" };
   }

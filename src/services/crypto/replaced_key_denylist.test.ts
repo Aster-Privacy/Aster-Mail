@@ -132,7 +132,7 @@ import {
 } from "@/services/crypto/ratchet_identity_pin";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
 import {
-  snapshot_recipient_keys,
+  describe_recipient_identity_change,
   trust_recipient_identity,
 } from "@/services/crypto/recipient_identity_check";
 import { reset_storage_name_state } from "@/services/crypto/storage_key_names";
@@ -160,7 +160,7 @@ async function trust_served_keys_on_every_flag(): Promise<unknown[]> {
   const outcomes: unknown[] = [];
 
   for (const extra of [[], [true]]) {
-    const shown = await snapshot_recipient_keys(PLAIN);
+    const shown = (await describe_recipient_identity_change(PLAIN)).keys;
 
     outcomes.push(
       await (trust_recipient_identity as unknown as LooseCall)(
@@ -273,7 +273,7 @@ describe("replaced contact keys stay refused", () => {
 
     h.served = { kem: KEY_D, owner: OWNER };
 
-    const shown = await snapshot_recipient_keys(PLAIN);
+    const shown = (await describe_recipient_identity_change(PLAIN)).keys;
 
     await expect(trust_recipient_identity(PLAIN, shown)).resolves.toBe(
       "trusted",

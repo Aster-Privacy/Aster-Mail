@@ -25,8 +25,6 @@ import {
   IDENTITY_CHANGE_PREFIX,
   IDENTITY_PIN_PREFIX,
   IDENTITY_UNTRUSTED_PREFIX,
-  LANE_KEY_PIN_PREFIX,
-  LANE_SENDER_PIN_PREFIX,
   OWNER_KEY_PIN_PREFIX,
   SENDER_HISTORY_PREFIX,
 } from "./storage_key_names";
@@ -168,18 +166,6 @@ export interface IdentityChangeRecord {
   fingerprint: string;
   changed_at: number;
 }
-
-const PIN_PREFIXES: readonly string[] = [
-  IDENTITY_PIN_PREFIX,
-  IDENTITY_CHANGE_PREFIX,
-  OWNER_KEY_PIN_PREFIX,
-  IDENTITY_UNTRUSTED_PREFIX,
-  ACCEPTED_BUNDLE_PREFIX,
-  FIRST_CONTACT_PREFIX,
-  LANE_SENDER_PIN_PREFIX,
-  LANE_KEY_PIN_PREFIX,
-  HANDSHAKE_DOWNGRADE_PREFIX,
-];
 
 export const MAX_REMEMBERED_IDENTITIES = 12;
 
@@ -1166,14 +1152,6 @@ export async function read_recipient_pins(
   }
 }
 
-export async function get_recipient_pin_health(
-  pin_id: string,
-): Promise<RecipientPinHealth> {
-  if (!pin_id) return "settled";
-
-  return (await read_recipient_pins(pin_id)).health;
-}
-
 export async function trust_recipient_keys(
   pin_id: string,
   kem_identity_key: string | null,
@@ -1494,20 +1472,6 @@ export async function identity_pin_presence(
   }
 }
 
-export async function get_identity_change(
-  pin_id: string,
-): Promise<IdentityChangeRecord | null> {
-  try {
-    if (!pin_id) return null;
-
-    const slot = await open_pins(pin_id);
-
-    return slot ? settled_value(await load_identity_change(slot)) : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function acknowledge_identity_change(
   pin_id: string,
   shown?: string | null,
@@ -1540,18 +1504,4 @@ export async function acknowledge_identity_change(
   });
 
   if (settled) dismiss_peer_identity_event(pin_id);
-}
-
-export async function reset_identity_pin(pin_id: string): Promise<void> {
-  try {
-    const slot = await open_pins(pin_id);
-
-    if (!slot) return;
-
-    for (const prefix of PIN_PREFIXES) {
-      await delete_contact_entry(prefix, slot);
-    }
-  } catch {
-    /* best-effort */
-  }
 }

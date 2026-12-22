@@ -543,6 +543,24 @@ describe("the question about saved keys", () => {
     expect(await saved_entries(FIRST)).toEqual(before);
   });
 
+  it("reports nothing done when the vault closes during the delete", async () => {
+    await open_question();
+
+    const remove = names.delete_account_storage;
+
+    vi.spyOn(names, "delete_account_storage").mockImplementation(
+      async (...args) => {
+        const removed = await remove(...args);
+
+        clear_vault_from_memory();
+
+        return removed;
+      },
+    );
+
+    expect(await kept.start_over_contact_keys()).toBe(false);
+  });
+
   it("tells subscribers about each change", async () => {
     const seen: boolean[] = [];
     const unsubscribe = kept.subscribe_kept_contact_keys(() =>

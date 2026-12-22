@@ -123,7 +123,10 @@ import {
 } from "@/services/crypto/ratchet_manager";
 import { reset_vault_refresh_state } from "@/services/crypto/vault_refresh";
 import { reset_skip_limited_messages } from "@/services/crypto/ratchet_decrypt";
-import { DoubleRatchet } from "@/services/crypto/double_ratchet";
+import {
+  DoubleRatchet,
+  SkipLimitError,
+} from "@/services/crypto/double_ratchet";
 
 const SENDER = "sender@astermail.org";
 const RECIPIENT = "recipient@astermail.org";
@@ -246,6 +249,33 @@ describe("messages refused for too many skipped keys", () => {
     expect(decrypt_spy.mock.calls.length).toBeGreaterThan(after_progress);
 
     decrypt_spy.mockRestore();
+  });
+
+  it("opens the original after a copy with another header was refused", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(recipient_vault);
+    h.refreshed_vault = recipient_vault;
+
+    const first = await send("first", sender_vault);
+    const second = await send("second", sender_vault);
+    const copy = JSON.parse(second);
+
+    copy.recipients[RECIPIENT].header.previous_chain_length = 7;
+
+    expect(await receive(first, recipient_vault, "c1")).toBe("first");
+
+    const decrypt_spy = vi
+      .spyOn(DoubleRatchet.prototype, "decrypt")
+      .mockRejectedValue(new SkipLimitError());
+
+    await expect(
+      receive(JSON.stringify(copy), recipient_vault, "c2"),
+    ).rejects.toThrow();
+    decrypt_spy.mockRestore();
+
+    expect(await receive(second, recipient_vault, "c2")).toBe("second");
   });
 
   it("keeps retrying a message that failed for another reason", async () => {

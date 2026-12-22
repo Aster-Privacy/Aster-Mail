@@ -55,6 +55,7 @@ vi.mock("./encrypted_storage", () => ({
   encrypted_set: vi.fn(async () => undefined),
   encrypted_delete: vi.fn(async () => undefined),
   encrypted_delete_where: vi.fn(async () => undefined),
+  encrypted_update: vi.fn(async () => undefined),
 }));
 
 vi.mock("./memory_key_store", () => ({

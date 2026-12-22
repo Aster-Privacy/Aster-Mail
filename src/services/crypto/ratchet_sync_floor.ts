@@ -130,10 +130,13 @@ export async function flush_vault_sync_floors(): Promise<void> {
   try {
     const { write_vault_merged } = await import("./vault_cas_write");
 
-    await write_vault_merged({
-      next: { ...vault, ratchet_sync_floors: floors },
-      base: vault,
-    });
+    if (floor_owner() === owner) {
+      await write_vault_merged({
+        next: { ...vault, ratchet_sync_floors: floors },
+        base: vault,
+        user_id: owner || undefined,
+      });
+    }
   } catch (caught) {
     ignore_error("services/crypto/ratchet_sync_floor:vault", caught);
   }

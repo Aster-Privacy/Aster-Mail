@@ -403,6 +403,33 @@ describe("ratchet plaintext cache sender binding", () => {
     expect(is_unconfirmed_sender_plaintext("older start")).toBe(true);
   });
 
+  it("keeps the unconfirmed sender mark until the sender is confirmed", async () => {
+    await set_cached_ratchet_plaintext("k1", "new key body", false, ALICE, true);
+    await set_cached_ratchet_plaintext("k1", "new key body", false, ALICE);
+    clear_ratchet_verification_status();
+
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe(
+      "new key body",
+    );
+    expect(is_unconfirmed_sender_plaintext("new key body")).toBe(true);
+
+    await set_cached_ratchet_plaintext(
+      "k1",
+      "new key body",
+      false,
+      ALICE,
+      false,
+      "key-a",
+      { sender_confirmed: true },
+    );
+    clear_ratchet_verification_status();
+
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe(
+      "new key body",
+    );
+    expect(is_unconfirmed_sender_plaintext("new key body")).toBe(false);
+  });
+
   it("marks a cached entry as downgraded for its own sender only", async () => {
     await set_cached_ratchet_plaintext("k1", "older start", false, ALICE);
     await mark_cached_downgraded("k1", MALLORY);

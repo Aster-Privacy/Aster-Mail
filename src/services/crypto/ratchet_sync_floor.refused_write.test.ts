@@ -209,6 +209,25 @@ describe("the sync floor when its writes are refused", () => {
     expect(await read_sync_floor("conv-switched")).toBe(5);
   });
 
+  it("writes nothing when the account changes before the vault write", async () => {
+    vault.refuse_writes = false;
+    await raise_sync_floor("conv-before-write", 5);
+
+    const flush = flush_vault_sync_floors();
+
+    clear_vault_like_the_app();
+    unlock("account-b");
+    await flush;
+
+    expect(vault.writes).toBe(0);
+    expect(vault_for("account-b").ratchet_sync_floors).toEqual({});
+
+    clear_vault_like_the_app();
+    unlock("account-a");
+
+    expect(await read_sync_floor("conv-before-write")).toBe(5);
+  });
+
   it("keeps a floor raised while the vault is locked for the locked account", async () => {
     clear_vault_like_the_app();
     await raise_sync_floor("conv-late", 4);

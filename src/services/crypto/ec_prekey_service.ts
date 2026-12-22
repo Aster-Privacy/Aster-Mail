@@ -29,6 +29,7 @@ import {
   save_ec_one_time_secret,
 } from "./ec_prekey_store";
 import { sign_one_time_prekeys } from "./handshake_keys/bundle_signing";
+import { capture_session_check, type SessionCheck } from "./publish_owner";
 
 const EC_PREKEY_STATUS_ROUTE = "/crypto/v1/keys/ec-prekeys/status";
 const EC_PREKEY_UPLOAD_ROUTE = "/crypto/v1/keys/ec-prekeys";
@@ -108,6 +109,7 @@ async function allocate_key_id(taken: Set<number>): Promise<number | null> {
 
 async function generate_one_time_prekey(
   key_id: number,
+  unchanged: SessionCheck,
 ): Promise<EcPrekeyUpload | null> {
   const keypair = await crypto.subtle.generateKey(
     { name: "ECDH", namedCurve: "P-256" },
@@ -123,7 +125,7 @@ async function generate_one_time_prekey(
 
   const encrypted = await encrypt_ec_one_time_secret(private_jwk.d, key_id);
 
-  if (!encrypted) return null;
+  if (!encrypted || !(await unchanged())) return null;
 
   await save_ec_one_time_secret(key_id, private_jwk.d);
 
@@ -135,7 +137,12 @@ async function generate_one_time_prekey(
   };
 }
 
-async function discard_local_secrets(key_ids: number[]): Promise<void> {
+async function discard_local_secrets(
+  key_ids: number[],
+  unchanged: SessionCheck,
+): Promise<void> {
+  if (key_ids.length === 0 || !(await unchanged())) return;
+
   for (const key_id of key_ids) {
     await delete_local_ec_one_time_secret(key_id);
   }
@@ -173,6 +180,7 @@ export async function replenish_ec_one_time_prekeys(): Promise<number> {
   replenishment_in_progress = true;
 
   const saved_ids: number[] = [];
+  const unchanged = capture_session_check();
 
   try {
     if (Date.now() < not_accepted_until) return 0;
@@ -184,6 +192,8 @@ export async function replenish_ec_one_time_prekeys(): Promise<number> {
     }
 
     const status = await fetch_status();
+
+    if (!(await unchanged())) return 0;
 
     await rotate_identity_once(status);
 
@@ -205,7 +215,7 @@ export async function replenish_ec_one_time_prekeys(): Promise<number> {
 
       if (key_id === null) break;
 
-      const prekey = await generate_one_time_prekey(key_id);
+      const prekey = await generate_one_time_prekey(key_id, unchanged);
 
       if (!prekey) break;
 
@@ -213,7 +223,7 @@ export async function replenish_ec_one_time_prekeys(): Promise<number> {
       prekeys.push(prekey);
     }
 
-    if (prekeys.length === 0) return 0;
+    if (prekeys.length === 0 || !(await unchanged())) return 0;
 
     const response = await api_client.post<{ uploaded?: number }>(
       EC_PREKEY_UPLOAD_ROUTE,
@@ -221,14 +231,14 @@ export async function replenish_ec_one_time_prekeys(): Promise<number> {
     );
 
     if (response.error || !response.data) {
-      await discard_local_secrets(saved_ids);
+      await discard_local_secrets(saved_ids, unchanged);
 
       return 0;
     }
 
     return prekeys.length;
   } catch {
-    await discard_local_secrets(saved_ids).catch(() => undefined);
+    await discard_local_secrets(saved_ids, unchanged).catch(() => undefined);
 
     return 0;
   } finally {

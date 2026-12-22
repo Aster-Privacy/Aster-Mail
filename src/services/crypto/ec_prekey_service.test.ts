@@ -24,6 +24,7 @@ const h = vi.hoisted(() => ({
   secrets: new Map<number, string>(),
   storage_available: true,
   save_fails: false,
+  account_id: "user-1",
   api_get: vi.fn(),
   api_post: vi.fn(),
 }));
@@ -51,6 +52,11 @@ vi.mock("./pq_prekey_store", () => ({
   delete_pq_secret: vi.fn(async () => true),
   is_pq_upload_rate_limited: () => true,
   list_pq_secret_ids: vi.fn(async () => []),
+}));
+
+vi.mock("@/services/account_manager", () => ({
+  accounts_storage_unreadable: () => false,
+  get_current_account_id: async () => h.account_id,
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -88,6 +94,7 @@ beforeEach(() => {
   h.secrets.clear();
   h.storage_available = true;
   h.save_fails = false;
+  h.account_id = "user-1";
   h.api_get.mockReset();
   h.api_post.mockReset();
   h.api_post.mockResolvedValue({ data: { uploaded: 0, available: 0 } });
@@ -202,6 +209,21 @@ describe("one-time prekey replenishment", () => {
     await expect(replenish_ec_one_time_prekeys()).resolves.toBe(0);
 
     expect(h.api_post).not.toHaveBeenCalled();
+  });
+
+  it("uploads and saves nothing when the account changes during the status check", async () => {
+    h.api_get.mockImplementation(async () => {
+      h.account_id = "user-2";
+
+      return {
+        data: { accepted: true, available: 0, target: 20, max_upload: 20 },
+      };
+    });
+
+    await expect(replenish_ec_one_time_prekeys()).resolves.toBe(0);
+
+    expect(h.api_post).not.toHaveBeenCalled();
+    expect(h.secrets.size).toBe(0);
   });
 
   it("uploads nothing while the server reports the feature as off", async () => {

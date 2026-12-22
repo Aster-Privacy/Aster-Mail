@@ -31,6 +31,7 @@ import {
   is_pq_upload_rate_limited,
   list_pq_secret_ids,
 } from "./pq_prekey_store";
+import { capture_session_check } from "./publish_owner";
 
 const PQ_PREKEY_BATCH_SIZE = 20;
 const PQ_PREKEY_LOW_POOL = 8;
@@ -105,14 +106,11 @@ async function pending_rollback_storage_key(): Promise<string | null> {
   }
 }
 
-async function queue_pending_rollback(ids: number[]): Promise<void> {
-  if (ids.length === 0) {
-    return;
-  }
-
-  const key = await pending_rollback_storage_key();
-
-  if (!key) {
+async function queue_pending_rollback(
+  ids: number[],
+  key: string | null,
+): Promise<void> {
+  if (ids.length === 0 || !key) {
     return;
   }
 
@@ -196,14 +194,22 @@ async function drain_pending_rollbacks(): Promise<void> {
   }
 }
 
-async function rollback_persisted_secrets(ids: number[]): Promise<void> {
-  if (is_pq_upload_rate_limited() || Date.now() < rollback_retry_after) {
-    await queue_pending_rollback(ids);
+async function rollback_persisted_secrets(
+  ids: number[],
+  key: string | null,
+  same_session: boolean,
+): Promise<void> {
+  if (
+    !same_session ||
+    is_pq_upload_rate_limited() ||
+    Date.now() < rollback_retry_after
+  ) {
+    await queue_pending_rollback(ids, key);
 
     return;
   }
 
-  await queue_pending_rollback(await delete_prekey_ids_until_failing(ids));
+  await queue_pending_rollback(await delete_prekey_ids_until_failing(ids), key);
 }
 
 function generate_ml_kem_keypairs(count: number): {
@@ -303,6 +309,8 @@ export async function generate_and_upload_prekeys(
     return false;
   }
 
+  const unchanged = capture_session_check();
+
   if (force) {
     const deadline = Date.now() + 30000;
 
@@ -332,6 +340,10 @@ export async function generate_and_upload_prekeys(
     }
 
     const taken = await load_taken_key_ids();
+    const rollback_key = await pending_rollback_storage_key();
+
+    if (!(await unchanged())) return false;
+
     const pq = generate_pq_prekeys(PQ_PREKEY_BATCH_SIZE, taken);
 
     const persisted_pq_ids: number[] = [];
@@ -344,6 +356,7 @@ export async function generate_and_upload_prekeys(
           key_id: p.key_id,
           secret: pq.secret_keys[i],
         })),
+        unchanged,
       );
       for (const p of pq.prekeys) {
         persisted_pq_ids.push(p.key_id);
@@ -353,17 +366,22 @@ export async function generate_and_upload_prekeys(
     }
 
     if (!persistence_ok) {
-      await rollback_persisted_secrets(persisted_pq_ids);
+      await rollback_persisted_secrets(persisted_pq_ids, rollback_key, true);
 
       return false;
     }
 
-    const success = await upload_prekeys(pq.prekeys);
+    const success =
+      (await unchanged()) && (await upload_prekeys(pq.prekeys));
 
     if (success) {
       low_pool_reports_settled = reports_covered;
     } else {
-      await rollback_persisted_secrets(persisted_pq_ids);
+      await rollback_persisted_secrets(
+        persisted_pq_ids,
+        rollback_key,
+        await unchanged(),
+      );
     }
 
     return success;

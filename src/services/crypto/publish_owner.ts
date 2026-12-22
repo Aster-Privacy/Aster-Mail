@@ -36,6 +36,31 @@ async function session_user_id(): Promise<string | null> {
   }
 }
 
+function loaded_vault_owner(): string | null {
+  try {
+    return get_vault_owner_id();
+  } catch {
+    return null;
+  }
+}
+
+export type SessionCheck = () => Promise<boolean>;
+
+export function capture_session_check(): SessionCheck {
+  const owner = loaded_vault_owner();
+  const started = session_user_id();
+
+  return async () => {
+    const user_id = await session_user_id();
+
+    if (user_id !== (await started) && (!owner || user_id !== owner)) {
+      return false;
+    }
+
+    return loaded_vault_owner() === owner;
+  };
+}
+
 export async function publish_owner_is_current(
   owner_user_id: string | null | undefined,
 ): Promise<boolean> {
