@@ -65,6 +65,7 @@ import {
   custom_domain_skips_delete_wait,
   delete_eligible_at,
 } from "@/components/settings/aliases/alias_delete_wait";
+import { offered_alias_domains } from "@/lib/offered_alias_domains";
 
 const DEFAULT_DOMAINS = [
   "astermail.org",
@@ -156,6 +157,7 @@ export async function ensure_aliases_and_domains_loaded(): Promise<void> {
           count: counted,
           max: max_aliases,
           can_create: max_aliases === -1 || counted < max_aliases,
+          offered_domains: aliases_cache.alias_counts?.offered_domains,
         };
       }
 
@@ -300,14 +302,15 @@ export function use_aliases() {
     id: string | null;
   }>({ is_open: false, id: null });
 
+  const offered_domains = alias_counts?.offered_domains;
   const available_domains_for_aliases = useMemo(
     () => [
-      ...DEFAULT_DOMAINS,
+      ...offered_alias_domains(DEFAULT_DOMAINS, offered_domains),
       ...domains
         .filter((d) => d.status === "active" && d.can_create_aliases !== false)
         .map((d) => d.domain_name),
     ],
-    [domains],
+    [domains, offered_domains],
   );
 
   const custom_domains_for_import = useMemo(
@@ -359,6 +362,7 @@ export function use_aliases() {
           count: counted,
           max: max_aliases,
           can_create: max_aliases === -1 || counted < max_aliases,
+          offered_domains: aliases_cache.alias_counts?.offered_domains,
         };
 
         set_alias_counts(derived_counts);

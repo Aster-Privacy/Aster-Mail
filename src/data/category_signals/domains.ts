@@ -29,6 +29,7 @@ export const ASTER_DOMAIN_SUFFIXES: readonly string[] = [
   "aster.cx",
   "astermail.me",
   "astermail.net",
+  "aster.me",
 ];
 
 export const PERSONAL_MAILBOX_DOMAINS: readonly string[] = [

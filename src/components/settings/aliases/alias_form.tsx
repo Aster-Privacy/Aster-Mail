@@ -72,6 +72,7 @@ import {
   type DecryptedDomainAddress,
 } from "@/services/api/domains";
 import { DEFAULT_DOMAINS } from "@/components/settings/hooks/use_aliases";
+import { is_new_alias_domain } from "@/lib/offered_alias_domains";
 import {
   TurnstileWidget,
   type TurnstileWidgetRef,
@@ -81,6 +82,10 @@ import { is_composing } from "@/utils/ime";
 import { apply_input_transform } from "@/utils/input_transform";
 
 const ALIAS_AVAILABILITY_TIMEOUT_MS = 15_000;
+
+function is_built_in_domain(domain: string): boolean {
+  return DEFAULT_DOMAINS.includes(domain) || is_new_alias_domain(domain);
+}
 
 export function compute_alias_at_limit(
   max_aliases: number,
@@ -155,7 +160,7 @@ export function CreateAliasModal({
   const turnstile_ref = useRef<TurnstileWidgetRef>(null);
   const turnstile_required = !!TURNSTILE_SITE_KEY;
 
-  const is_custom_domain = !DEFAULT_DOMAINS.includes(domain);
+  const is_custom_domain = !is_built_in_domain(domain);
   const matched_custom_domain = custom_domains.find(
     (d) => d.domain_name === domain && d.status === "active",
   );
@@ -183,7 +188,7 @@ export function CreateAliasModal({
       return;
     }
 
-    const validation = validate_local_part(lp);
+    const validation = validate_local_part(lp, d);
 
     if (!validation.valid) {
       set_is_available(null);
@@ -269,7 +274,7 @@ export function CreateAliasModal({
 
     const validation = is_custom_domain
       ? validate_domain_local_part(local_part)
-      : validate_local_part(local_part);
+      : validate_local_part(local_part, domain);
 
     if (!validation.valid) {
       set_error(
@@ -383,10 +388,10 @@ export function CreateAliasModal({
 
   const current_validation = is_custom_domain
     ? validate_domain_local_part(local_part)
-    : validate_local_part(local_part);
+    : validate_local_part(local_part, domain);
 
   const standard_domains = available_domains.filter(
-    (d) => DEFAULT_DOMAINS.includes(d) && !is_premium_alias_domain(d),
+    (d) => is_built_in_domain(d) && !is_premium_alias_domain(d),
   );
   const premium_domains = available_domains.filter((d) =>
     is_premium_alias_domain(d),
@@ -402,7 +407,7 @@ export function CreateAliasModal({
     set_domain(next);
   };
   const custom_domain_options = available_domains.filter(
-    (d) => !DEFAULT_DOMAINS.includes(d),
+    (d) => !is_built_in_domain(d),
   );
 
   const remaining =

@@ -51,6 +51,7 @@ const ASTER_DOMAINS = new Set([
   "aster.cx",
   "astermail.me",
   "astermail.net",
+  "aster.me",
 ]);
 
 interface ContactAvatarProps {

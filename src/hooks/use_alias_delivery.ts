@@ -39,6 +39,7 @@ const PROVIDER_DOMAINS = new Set([
   "aster.cx",
   "astermail.me",
   "astermail.net",
+  "aster.me",
   "gs-cloud.space",
 ]);
 
