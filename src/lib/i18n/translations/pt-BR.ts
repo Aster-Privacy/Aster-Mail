@@ -418,7 +418,7 @@ export const pt_br = {
     archive_emails_from_sender: "Arquivar e-mails do remetente",
     delete_emails_from_sender: "Excluir e-mails do remetente",
     move_emails_from_sender: "Mover e-mails do remetente",
-    compose_new_email: "Escrever novo e-mail",
+    compose_new_email: "Redigir novo e-mail",
     refresh_inbox: "Atualizar caixa de entrada",
     inbox_refreshed: "Caixa de entrada atualizada",
     upgrade_plan: "Atualizar plano",
@@ -1595,7 +1595,7 @@ export const pt_br = {
     verify_setup: "Verificar configuração",
     share_aster_mail_label: "Compartilhar Aster Mail",
     more_actions: "Mais ações",
-    compose_email_label: "Escrever e-mail",
+    compose_email_label: "Redigir e-mail",
     open_menu_label: "Abrir menu",
     edit_contact: "Editar contato",
     new_contact: "Novo contato",
@@ -1691,6 +1691,8 @@ export const pt_br = {
     confirm_delete_label: "Tem certeza de que deseja excluir a etiqueta",
     add_another_email_count: "Adicionar outro e-mail ({{current}}/{{max}})",
     n_messages_count: "{{count}} mensagens",
+    n_messages_count_one: "{{count}} mensagem",
+    n_messages_count_other: "{{count}} mensagens",
     unable_to_decrypt: "Não foi possível abrir esta mensagem",
     decrypt_session_expired_message:
       "Não foi possível abrir esta mensagem neste dispositivo. Isso costuma acontecer quando sua sessão termina. Sua mensagem e suas chaves no servidor permanecem inalteradas.",
@@ -2976,7 +2978,7 @@ export const pt_br = {
     prefer_plain_text_label: "Preferir texto simples",
     prefer_plain_text_description:
       "Quando o remetente inclui uma versão em texto simples, ela é aberta no lugar da versão HTML. E-mails sem essa versão são exibidos normalmente.",
-    plain_text_compose_label: "Escrever em texto simples",
+    plain_text_compose_label: "Redigir em texto simples",
     plain_text_compose_description:
       "Novas mensagens, respostas e encaminhamentos começam em texto simples. Você ainda pode mudar cada mensagem pela barra de ferramentas.",
     family_plan_title: "Plano família",
@@ -3627,7 +3629,7 @@ export const pt_br = {
     export_private_key_confirm:
       "Entendo os riscos e vou manter minha chave privada segura.",
     ghost_aliases_send_explanation:
-      "Crie um endereço de envio temporário em Escrever para manter seu endereço principal privado.",
+      "Crie um endereço de envio temporário em Redigir para manter seu endereço principal privado.",
     ghost_aliases_receive_explanation:
       "Respostas e conversas contínuas são permitidas. Para e-mails somente de entrada, use aliases comuns.",
     ghost_aliases_policy_explanation:
@@ -7450,11 +7452,11 @@ export const pt_br = {
     info_emoji_skin_tone_title: "Tom de pele dos emojis",
     info_emoji_skin_tone_description:
       "Escolha o tom de pele para emojis de pessoas e mãos. Sua escolha vale para o seletor de emojis e para as reações que você envia, e é sincronizada com todos os seus dispositivos. Emojis sem tons de pele continuam iguais.",
-    compose_from_selected_alias: "Escrever a partir do alias selecionado",
+    compose_from_selected_alias: "Redigir a partir do alias selecionado",
     compose_from_selected_alias_description:
       "Novas mensagens usam como remetente o alias que você abriu na barra lateral",
     info_compose_from_selected_alias_title:
-      "Escrever a partir do alias selecionado",
+      "Redigir a partir do alias selecionado",
     info_compose_from_selected_alias_description:
       "Quando esta opção está ativada, uma nova mensagem que você começa com um alias aberto na barra lateral é enviada por esse alias. Respostas, encaminhamentos e rascunhos mantêm o próprio remetente, e você ainda pode alterar o endereço De antes de enviar.",
     show_alias_indicators: "Mostrar indicadores de alias",
@@ -8422,7 +8424,7 @@ export const pt_br = {
     encryption_banner_subtitle:
       "O Aster armazena seus e-mails criptografados, então não podemos lê-los. Os e-mails entre usuários do Aster também são criptografados no seu dispositivo antes do envio.",
     storage_format_description:
-      "Escolha onde seus arquivos cifrados e conteúdo estático são armazenados.",
+      "Escolha onde seus arquivos criptografados e conteúdo estático são armazenados.",
     storage_format_ipfs_confirm_description:
       "Tem certeza de que deseja mudar para IPFS com criptografia de ponta a ponta?",
     quiet_hours_schedule_description:
@@ -8433,7 +8435,7 @@ export const pt_br = {
     show_message_size_description:
       "Exibir o tamanho de cada e-mail na lista da caixa de entrada",
     auto_save_recipients_description:
-      "Lembrar automaticamente dos endereços de e-mail para os quais você envia para compor mais rápido",
+      "Lembrar automaticamente dos endereços de e-mail para os quais você envia para redigir mais rápido",
     disable_recent_recipients_description:
       "Isso exclui permanentemente todos os destinatários recentes salvos. Não é possível desfazer esta ação.",
     default_email_app_description:
@@ -9348,7 +9350,7 @@ export const pt_br = {
     remove_key: "Remover chave",
     confirm_remove_key: "Remover esta chave de segurança?",
     storage_format_ipfs_hint:
-      "O IPFS privado armazena seus arquivos cifrados pelo hash do conteúdo nos próprios servidores da Aster. Ele não está conectado à rede IPFS pública, e só suas chaves podem decifrar seus arquivos.",
+      "O IPFS privado armazena seus arquivos criptografados pelo hash do conteúdo nos próprios servidores da Aster. Ele não está conectado à rede IPFS pública, e só suas chaves podem descriptografar seus arquivos.",
     trusted_2fa_title: "Dispositivos 2FA confiáveis",
     trusted_2fa_description:
       "Os dispositivos que você marcou como confiáveis pulam a solicitação de 2FA por 30 dias. Uma mudança de senha invalida imediatamente todos os dispositivos confiáveis.",
@@ -11165,13 +11167,13 @@ export const pt_br = {
     cancel_sending: "Cancelar envio de e-mail",
     send_immediately: "Enviar e-mail imediatamente",
     new_message: "Nova mensagem",
-    expand_compose: "Expandir janela de redação",
-    minimize_compose: "Minimizar janela de redação",
-    resize_compose: "Redimensionar janela de redação",
+    expand_compose: "Expandir janela de composição",
+    minimize_compose: "Minimizar janela de composição",
+    resize_compose: "Redimensionar janela de composição",
     resize_image: "Redimensionar imagem",
     image_width_pixels: "Largura da imagem em pixels",
     delete_image: "Excluir imagem",
-    close_compose: "Fechar janela de redação",
+    close_compose: "Fechar janela de composição",
     enter_fullscreen: "Entrar em tela cheia",
     exit_fullscreen: "Sair da tela cheia",
     draft: "Rascunho",
@@ -11751,7 +11753,7 @@ export const pt_br = {
       "Bloquear {{email}}? Você não receberá mais e-mails desta pessoa.",
     unsubscribe_confirm_message: "Cancelar a inscrição desta lista de e-mails?",
     max_composers_warning:
-      "Você pode ter até três janelas de escrita abertas ao mesmo tempo. Para abrir uma nova, feche uma delas. Seus rascunhos estão salvos.",
+      "Você pode ter até três janelas de composição abertas ao mesmo tempo. Para abrir uma nova, feche uma delas. Seus rascunhos estão salvos.",
     self_destruct_tooltip:
       "Este e-mail será excluído permanentemente após o temporizador expirar",
     next_month_snooze: "Próximo mês",
@@ -14183,7 +14185,7 @@ export const pt_br = {
     checkup: "Verificação",
     children: "Crianças",
     code: "Código",
-    composing_and_replies: "Redação e respostas",
+    composing_and_replies: "Composição e respostas",
     configuration: "Configuração",
     confirmations: "Confirmações",
     connect_apple_mail: "Conectar o Apple Mail",

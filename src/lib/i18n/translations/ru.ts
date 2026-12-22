@@ -1894,6 +1894,10 @@ export const ru = {
     confirm_delete_label: "Вы уверены, что хотите удалить метку",
     add_another_email_count: "Добавить ещё email ({{current}}/{{max}})",
     n_messages_count: "{{count}} сообщений",
+    n_messages_count_one: "{{count}} сообщение",
+    n_messages_count_few: "{{count}} сообщения",
+    n_messages_count_many: "{{count}} сообщений",
+    n_messages_count_other: "{{count}} сообщения",
     unable_to_decrypt: "Открыть это сообщение не получилось",
     decrypt_session_expired_message:
       "Не удалось открыть это сообщение на этом устройстве. Обычно так бывает, когда сессия завершилась. Само сообщение и ключи на сервере остаются без изменений.",

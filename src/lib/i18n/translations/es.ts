@@ -1907,6 +1907,8 @@ export const es = {
     confirm_delete_label: "¿Seguro que quieres eliminar la etiqueta",
     add_another_email_count: "Añadir otro correo ({{current}}/{{max}})",
     n_messages_count: "{{count}} mensajes",
+    n_messages_count_one: "{{count}} mensaje",
+    n_messages_count_other: "{{count}} mensajes",
     unable_to_decrypt: "No se pudo abrir este mensaje",
     decrypt_session_expired_message:
       "No se pudo abrir este mensaje en este dispositivo. Suele ocurrir cuando tu sesión ha terminado. Tu mensaje y tus claves en el servidor no han cambiado.",

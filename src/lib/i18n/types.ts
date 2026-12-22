@@ -3066,6 +3066,8 @@ export interface CommonTranslations {
   confirm_delete_label: string;
   add_another_email_count: string;
   n_messages_count: string;
+  n_messages_count_one: string;
+  n_messages_count_other: string;
   unable_to_decrypt: string;
   decrypt_session_expired_message: string;
   decrypt_try_sign_out: string;

@@ -423,7 +423,7 @@ export const pt = {
     archive_emails_from_sender: "Arquivar e-mails do remetente",
     delete_emails_from_sender: "Eliminar e-mails do remetente",
     move_emails_from_sender: "Mover e-mails do remetente",
-    compose_new_email: "Escrever novo e-mail",
+    compose_new_email: "Compor novo e-mail",
     refresh_inbox: "Atualizar caixa de entrada",
     inbox_refreshed: "Caixa de entrada atualizada",
     upgrade_plan: "Atualizar plano",
@@ -1531,7 +1531,7 @@ export const pt = {
       "Não foi possível desbloquear alguns dados. Verifique a sua ligação e tente novamente.",
     recover_data_key_file_label: "Ficheiro de chave",
     recover_data_key_file_description:
-      "Para desbloquear emails antigos com uma chave privada que exportou do Aster, escolha o ficheiro .asc. Para desbloquear também emails cifrados com PGP, introduza a palavra-passe que a sua conta tinha quando exportou a chave.",
+      "Para desbloquear emails antigos com uma chave privada que exportou do Aster, escolha o ficheiro .asc. Para desbloquear também emails encriptados com PGP, introduza a palavra-passe que a sua conta tinha quando exportou a chave.",
     recover_data_choose_file: "Escolher ficheiro",
     recover_data_key_file_password: "Palavra-passe na exportação (opcional)",
     recover_data_key_file_invalid:
@@ -1541,7 +1541,7 @@ export const pt = {
     recover_data_key_file_already: "Esta chave já está na sua conta.",
     recover_data_key_file_success: "O seu ficheiro de chave foi importado.",
     recover_data_key_file_success_locked:
-      "O seu ficheiro de chave foi importado. Para desbloquear também emails cifrados com PGP, importe-o novamente com a palavra-passe que a sua conta tinha quando exportou a chave.",
+      "O seu ficheiro de chave foi importado. Para desbloquear também emails encriptados com PGP, importe-o novamente com a palavra-passe que a sua conta tinha quando exportou a chave.",
     payment_past_due_message:
       "O seu último pagamento não foi processado. Atualize o seu método de pagamento para manter o seu plano.",
     payment_past_due_message_days:
@@ -1606,7 +1606,7 @@ export const pt = {
     verify_setup: "Verificar configuração",
     share_aster_mail_label: "Partilhar o Aster Mail",
     more_actions: "Mais ações",
-    compose_email_label: "Escrever e-mail",
+    compose_email_label: "Compor e-mail",
     open_menu_label: "Abrir menu",
     edit_contact: "Editar contacto",
     new_contact: "Novo contacto",
@@ -1709,6 +1709,8 @@ export const pt = {
     confirm_delete_label: "Tem a certeza de que pretende eliminar a etiqueta",
     add_another_email_count: "Adicionar outro e-mail ({{current}}/{{max}})",
     n_messages_count: "{{count}} mensagens",
+    n_messages_count_one: "{{count}} mensagem",
+    n_messages_count_other: "{{count}} mensagens",
     unable_to_decrypt: "Não foi possível abrir esta mensagem",
     decrypt_session_expired_message:
       "Não foi possível abrir esta mensagem neste dispositivo. Isto acontece frequentemente quando a sessão terminou. A sua mensagem e as suas chaves no servidor permanecem inalteradas.",
@@ -2011,7 +2013,7 @@ export const pt = {
     plan_prompt_title: "Está no plano gratuito",
     recovery_codes_reminder_title: "Guarda os teus códigos de recuperação",
     recovery_codes_reminder_body:
-      "A Aster cifra o teu correio com a tua palavra-passe, por isso ninguém a pode repor por ti. Os códigos de recuperação são a única forma de voltares ao teu correio cifrado.",
+      "A Aster encripta o teu correio com a tua palavra-passe, por isso ninguém a pode repor por ti. Os códigos de recuperação são a única forma de voltares ao teu correio encriptado.",
     recovery_codes_reminder_action: "Obter códigos de recuperação",
     recovery_codes_low_reminder_title:
       "Restam-te poucos códigos de recuperação",
@@ -3013,7 +3015,7 @@ export const pt = {
     prefer_plain_text_label: "Preferir texto simples",
     prefer_plain_text_description:
       "Quando o remetente inclui uma versão em texto simples, abre-a em vez da versão HTML. Os e-mails sem essa versão são apresentados normalmente.",
-    plain_text_compose_label: "Escrever em texto simples",
+    plain_text_compose_label: "Compor em texto simples",
     plain_text_compose_description:
       "As novas mensagens, respostas e reencaminhamentos começam em texto simples. Pode mudar cada mensagem na barra de ferramentas.",
     family_plan_title: "Plano familiar",
@@ -3665,7 +3667,7 @@ export const pt = {
     export_private_key_confirm:
       "Compreendo os riscos e vou manter a minha chave privada segura.",
     ghost_aliases_send_explanation:
-      "Crie um endereço de envio temporário em Escrever para manter o seu endereço principal privado.",
+      "Crie um endereço de envio temporário em Compor para manter o seu endereço principal privado.",
     ghost_aliases_receive_explanation:
       "Respostas e conversas contínuas são permitidas. Para correio apenas de entrada, utilize antes aliases normais.",
     ghost_aliases_policy_explanation:
@@ -4353,7 +4355,7 @@ export const pt = {
     notifications_denied_help:
       "As notificações estão bloqueadas pelo navegador. Ative-as nas definições do site do navegador para as ligar.",
     preferences: "Preferências",
-    compose: "Escrever",
+    compose: "Compor",
     templates: "Modelos",
     feedback: "Comentários",
     feedback_description: "Diga-nos como podemos melhorar",
@@ -4458,12 +4460,12 @@ export const pt = {
     key_fingerprint: "Código de verificação",
     external_key_title: "A sua própria chave OpenPGP",
     external_key_description:
-      "Importe uma chave que já utiliza noutras apps. O Aster Mail utiliza-a para ler o correio cifrado com essa chave e, quando a publica, as pessoas fora do Aster podem encontrá-la.",
+      "Importe uma chave que já utiliza noutras apps. O Aster Mail utiliza-a para ler o correio encriptado com essa chave e, quando a publica, as pessoas fora do Aster podem encontrá-la.",
     external_key_none: "Não importou nenhuma chave.",
     external_key_import: "Importar chave",
     external_key_import_title: "Importar a sua chave OpenPGP",
     external_key_import_description:
-      "Escolha o ficheiro que contém a sua chave privada. O Aster Mail cifra a chave com as chaves da sua conta antes de sair deste dispositivo.",
+      "Escolha o ficheiro que contém a sua chave privada. O Aster Mail encripta a chave com as chaves da sua conta antes de sair deste dispositivo.",
     external_key_file_label: "Ficheiro da chave",
     external_key_choose_file: "Escolher ficheiro",
     external_key_passphrase_label: "Frase de acesso da chave",
@@ -4478,13 +4480,13 @@ export const pt = {
     external_key_never_expires: "Nunca expira",
     external_key_expires_on: "Expira a {{date}}",
     external_key_expires_soon:
-      "Esta chave expira a {{date}}. Para continuar a receber correio cifrado, prolongue a validade na app onde criou a chave e depois substitua-a aqui.",
+      "Esta chave expira a {{date}}. Para continuar a receber correio encriptado, prolongue a validade na app onde criou a chave e depois substitua-a aqui.",
     external_key_expires_soon_short: "Expira em breve",
     external_key_warning_rsa_2048:
       "Esta chave usa RSA de 2048 bits, abaixo das recomendações atuais. Considere criar uma chave mais forte.",
     external_key_changes_title: "O Aster Mail faz estas alterações à chave:",
     external_key_change_preferences:
-      "Atualiza as preferências de algoritmo para que os remetentes usem cifragem forte.",
+      "Atualiza as preferências de algoritmo para que os remetentes usem encriptação forte.",
     external_key_change_user_id: "Adiciona {{address}} à chave.",
     external_key_change_attributes: "Remove as fotografias anexadas à chave.",
     external_key_change_certifications:
@@ -4494,14 +4496,14 @@ export const pt = {
     external_key_change_subkeys_removed:
       "Remove subchaves que não são válidas.",
     external_key_replace_warning:
-      "Substituir a chave elimina a atual. O correio cifrado com a chave antiga deixa de poder ser lido em todos os dispositivos.",
+      "Substituir a chave elimina a atual. O correio encriptado com a chave antiga deixa de poder ser lido em todos os dispositivos.",
     external_key_imported: "Chave importada",
     external_key_your_key: "Chave importada",
     external_key_published: "Publicada",
     external_key_not_published: "Não publicada",
     external_key_publish_label: "Publicar para remetentes externos",
     external_key_publish_description:
-      "As pessoas fora do Aster que procuram {{address}} encontram esta chave e usam-na para cifrar o correio que lhe enviam.",
+      "As pessoas fora do Aster que procuram {{address}} encontram esta chave e usam-na para encriptar o correio que lhe enviam.",
     external_key_stop_publishing: "Deixar de publicar",
     external_key_published_toast: "Chave publicada",
     external_key_unpublished_toast: "A chave deixou de estar publicada",
@@ -4509,13 +4511,13 @@ export const pt = {
     external_key_delete: "Eliminar chave",
     external_key_delete_title: "Eliminar a chave importada?",
     external_key_delete_message:
-      "O correio que remetentes externos cifraram com esta chave deixa de poder ser lido em todos os dispositivos. Não é possível anular esta ação.",
+      "O correio que remetentes externos encriptaram com esta chave deixa de poder ser lido em todos os dispositivos. Não é possível anular esta ação.",
     external_key_deleted_toast: "Chave eliminada",
     external_key_devices_not_ready:
       "Alguns dos seus dispositivos ainda não podem usar esta chave. Atualize o Aster Mail nesses dispositivos e tente novamente.",
     external_key_device_row: "{{platform}}, última atividade a {{date}}",
     external_key_needs_reimport:
-      "O Aster Mail não consegue abrir a chave importada neste dispositivo. Para continuar a ler o correio cifrado com ela, importe a chave novamente.",
+      "O Aster Mail não consegue abrir a chave importada neste dispositivo. Para continuar a ler o correio encriptado com ela, importe a chave novamente.",
     external_key_needs_upgrade:
       "Para importar a sua própria chave, altere primeiro a palavra-passe. A alteração atualiza a sua conta para o formato de chave de que esta funcionalidade precisa.",
     external_key_open_password_settings: "Abrir definições da palavra-passe",
@@ -4556,7 +4558,7 @@ export const pt = {
     external_key_error_weak_signature:
       "Esta chave está assinada com um algoritmo de hash fraco. Assine-a novamente com SHA-256 ou superior.",
     external_key_error_no_encryption_subkey:
-      "Esta chave não tem nenhuma subchave capaz de cifrar correio.",
+      "Esta chave não tem nenhuma subchave capaz de encriptar correio.",
     external_key_error_fingerprint_changed:
       "O Aster Mail não consegue preparar esta chave sem alterar a impressão digital. Experimente outra chave.",
     external_key_error_exists:
@@ -4769,7 +4771,7 @@ export const pt = {
     password_change_identity_continuity_required:
       "O Aster Mail não alterou a sua palavra-passe porque a alteração removeria chaves de encriptação de que as suas mensagens mais antigas precisam. Para tentar novamente, termine sessão, inicie sessão novamente e altere a sua palavra-passe.",
     password_change_data_not_carried:
-      "O Aster Mail não alterou a sua palavra-passe porque alguns dos seus dados cifrados não puderam ser transferidos. Nada foi perdido. Para tentar de novo, termine sessão, inicie sessão novamente e altere a palavra-passe.",
+      "O Aster Mail não alterou a sua palavra-passe porque alguns dos seus dados encriptados não puderam ser transferidos. Nada foi perdido. Para tentar de novo, termine sessão, inicie sessão novamente e altere a palavra-passe.",
     password_change_vault_changed:
       "As suas chaves de encriptação mudaram noutro dispositivo enquanto alterava a palavra-passe, por isso o Aster Mail não a alterou. Tente novamente.",
     password_change_code_hint:
@@ -5474,7 +5476,7 @@ export const pt = {
     tls_reporting: "Relatórios TLS",
     tlsrpt_record: "Registo TLS-RPT",
     tlsrpt_description:
-      "Os servidores de receção enviam-lhe um resumo diário quando a entrega cifrada para o seu domínio falha, para detetar problemas antes dos seus utilizadores.",
+      "Os servidores de receção enviam-lhe um resumo diário quando a entrega encriptada para o seu domínio falha, para detetar problemas antes dos seus utilizadores.",
     dns_instruction_set_tlsrpt_host:
       "Copie o nome do anfitrião apresentado abaixo para o campo do anfitrião",
     dns_instruction_set_tlsrpt_value:
@@ -7584,11 +7586,11 @@ export const pt = {
     info_emoji_skin_tone_title: "Tom de pele dos emojis",
     info_emoji_skin_tone_description:
       "Escolha o tom de pele para emojis de pessoas e mãos. A sua escolha aplica-se ao seletor de emojis e às reações que envia, e é sincronizada com todos os seus dispositivos. Os emojis sem tons de pele ficam iguais.",
-    compose_from_selected_alias: "Escrever a partir do alias selecionado",
+    compose_from_selected_alias: "Compor a partir do alias selecionado",
     compose_from_selected_alias_description:
       "As novas mensagens usam como remetente o alias que tem aberto na barra lateral",
     info_compose_from_selected_alias_title:
-      "Escrever a partir do alias selecionado",
+      "Compor a partir do alias selecionado",
     info_compose_from_selected_alias_description:
       "Quando esta opção está ativada, uma nova mensagem que começa com um alias aberto na barra lateral é enviada a partir desse alias. As respostas, os reencaminhamentos e os rascunhos mantêm o respetivo remetente, e pode alterar o endereço De antes de enviar.",
     show_alias_indicators: "Mostrar indicadores de alias",
@@ -8564,7 +8566,7 @@ export const pt = {
     encryption_banner_subtitle:
       "O Aster armazena os seus e-mails encriptados, por isso não os conseguimos ler. Os e-mails entre utilizadores do Aster também são encriptados no seu dispositivo antes do envio.",
     storage_format_description:
-      "Escolha onde os seus ficheiros cifrados e conteúdo estático são armazenados.",
+      "Escolha onde os seus ficheiros encriptados e conteúdo estático são armazenados.",
     storage_format_ipfs_confirm_description:
       "Tem a certeza de que pretende mudar para IPFS com encriptação ponto a ponto?",
     quiet_hours_schedule_description:
@@ -10307,8 +10309,8 @@ export const pt = {
     ghost_aliases_description:
       "Aliases descartáveis criados através do Modo Ghost. O seu endereço real permanece oculto.",
     ghost_aliases_empty:
-      "Ainda não há aliases ghost. Use o Modo Ghost ao redigir para criar um.",
-    ghost_aliases_compose_cta: "Redigir com o modo ghost",
+      "Ainda não há aliases ghost. Use o Modo Ghost ao compor uma mensagem para criar um.",
+    ghost_aliases_compose_cta: "Compor com o modo ghost",
     ghost_aliases_this_month: "{{count}} este mês",
     ghost_aliases_usage_tip:
       "{{current}} de {{max}} aliases fantasma utilizados",
@@ -10526,7 +10528,7 @@ export const pt = {
     browse_folder: "Selecionar pasta",
     money_back_guarantee: "Garantia de reembolso de 30 dias",
     plan_every_plan_includes:
-      "Todos os planos incluem criptografia de ponta a ponta, armazenamento de acesso zero e apps de código aberto.",
+      "Todos os planos incluem encriptação ponto a ponto, armazenamento de acesso zero e apps de código aberto.",
     cancel_anytime: "Cancele quando quiser",
     billed_annually: "cobrado anualmente",
     save_annually_hint: "Poupe 20% no plano anual",
@@ -11160,7 +11162,7 @@ export const pt = {
     scheduled: "Agendados",
     snoozed: "Adiados",
     all_mail: "Todos os e-mails",
-    compose: "Redigir",
+    compose: "Compor",
     primary: "Principal",
     social: "Redes sociais",
     promotions: "Promoções",
@@ -11224,13 +11226,13 @@ export const pt = {
     cancel_sending: "Cancelar envio de e-mail",
     send_immediately: "Enviar e-mail imediatamente",
     new_message: "Nova mensagem",
-    expand_compose: "Expandir janela de redação",
-    minimize_compose: "Minimizar janela de redação",
-    resize_compose: "Redimensionar janela de redação",
+    expand_compose: "Expandir janela de composição",
+    minimize_compose: "Minimizar janela de composição",
+    resize_compose: "Redimensionar janela de composição",
     resize_image: "Redimensionar imagem",
     image_width_pixels: "Largura da imagem em píxeis",
     delete_image: "Eliminar imagem",
-    close_compose: "Fechar janela de redação",
+    close_compose: "Fechar janela de composição",
     enter_fullscreen: "Entrar em ecrã inteiro",
     exit_fullscreen: "Sair do ecrã inteiro",
     draft: "Rascunho",
@@ -11342,7 +11344,7 @@ export const pt = {
     archive_subtitle:
       "Arquive e-mails para manter a sua caixa de entrada limpa",
     trash_subtitle: "Os e-mails eliminados aparecerão aqui",
-    compose_email: "Redigir e-mail",
+    compose_email: "Compor e-mail",
     one_hour_option: "1 hora",
     twenty_four_hours_option: "24 horas",
     seven_days_option: "7 dias",
@@ -11822,7 +11824,7 @@ export const pt = {
     unsubscribe_confirm_message:
       "Cancelar a subscrição desta lista de correio?",
     max_composers_warning:
-      "Pode ter até três janelas de redação abertas ao mesmo tempo. Para abrir uma nova, feche uma. Os seus rascunhos estão guardados.",
+      "Pode ter até três janelas de composição abertas ao mesmo tempo. Para abrir uma nova, feche uma. Os seus rascunhos estão guardados.",
     self_destruct_tooltip:
       "Este e-mail será eliminado permanentemente quando o temporizador expirar",
     next_month_snooze: "Próximo mês",
@@ -12145,7 +12147,7 @@ export const pt = {
     shortcut_close_back: "Fechar / voltar à lista",
     shortcut_delete_trash: "Eliminar / Lixo",
     shortcut_star_unstar: "Marcar / desmarcar com estrela",
-    shortcut_compose_new: "Redigir novo e-mail",
+    shortcut_compose_new: "Compor novo e-mail",
     shortcut_search: "Pesquisar",
     shortcut_command_palette: "Paleta de comandos",
     shortcut_show_shortcuts: "Mostrar atalhos",
@@ -14263,7 +14265,7 @@ export const pt = {
     checkup: "Verificação",
     children: "Crianças",
     code: "Código",
-    composing_and_replies: "Redação e respostas",
+    composing_and_replies: "Composição e respostas",
     configuration: "Configuração",
     confirmations: "Confirmações",
     connect_apple_mail: "Ligar o Apple Mail",

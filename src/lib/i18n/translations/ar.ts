@@ -1829,6 +1829,11 @@ export const ar = {
     confirm_delete_label: "هل أنت متأكد أنك تريد حذف التصنيف",
     add_another_email_count: "إضافة بريد آخر ({{current}}/{{max}})",
     n_messages_count: "{{count}} رسائل",
+    n_messages_count_one: "{{count}} رسالة",
+    n_messages_count_two: "{{count}} رسالتين",
+    n_messages_count_few: "{{count}} رسائل",
+    n_messages_count_many: "{{count}} رسالة",
+    n_messages_count_other: "{{count}} رسالة",
     unable_to_decrypt: "تعذّر فتح هذه الرسالة",
     decrypt_session_expired_message:
       "تعذّر فتح هذه الرسالة على هذا الجهاز. يحدث هذا غالبًا عند انتهاء جلستك. لم تتغير رسالتك ولا مفاتيحك على الخادم.",

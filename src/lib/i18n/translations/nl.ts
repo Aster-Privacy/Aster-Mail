@@ -1898,6 +1898,8 @@ export const nl = {
     confirm_delete_label: "Weet je zeker dat je het label wilt verwijderen",
     add_another_email_count: "Nog een e-mail toevoegen ({{current}}/{{max}})",
     n_messages_count: "{{count}} berichten",
+    n_messages_count_one: "{{count}} bericht",
+    n_messages_count_other: "{{count}} berichten",
     unable_to_decrypt: "Dit bericht kon niet worden geopend",
     decrypt_session_expired_message:
       "Dit bericht kon op dit apparaat niet worden geopend. Dit gebeurt vaak als je sessie is beëindigd. Je bericht en sleutels op de server zijn ongewijzigd.",

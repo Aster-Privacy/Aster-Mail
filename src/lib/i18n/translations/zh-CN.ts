@@ -1738,6 +1738,8 @@ export const zh_CN = {
     confirm_delete_label: "确定要删除以下标签吗",
     add_another_email_count: "再添加一个邮箱（{{current}}/{{max}}）",
     n_messages_count: "{{count}} 封邮件",
+    n_messages_count_one: "{{count}} 封邮件",
+    n_messages_count_other: "{{count}} 封邮件",
     unable_to_decrypt: "无法打开这封邮件",
     decrypt_session_expired_message:
       "无法在这台设备上打开这封邮件。这通常是因为您的会话已结束。服务器上的邮件和密钥都未发生变化。",

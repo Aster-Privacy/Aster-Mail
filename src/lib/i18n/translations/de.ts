@@ -1662,6 +1662,8 @@ export const de = {
     confirm_delete_label: "Möchten Sie das Label wirklich löschen",
     add_another_email_count: "Weitere E-Mail hinzufügen ({{current}}/{{max}})",
     n_messages_count: "{{count}} Nachrichten",
+    n_messages_count_one: "{{count}} Nachricht",
+    n_messages_count_other: "{{count}} Nachrichten",
     unable_to_decrypt: "Diese Nachricht konnte nicht geöffnet werden",
     decrypt_session_expired_message:
       "Diese Nachricht konnte auf diesem Gerät nicht geöffnet werden. Das passiert oft, wenn Ihre Sitzung beendet ist. Ihre Nachricht und Ihre Schlüssel auf dem Server bleiben unverändert.",

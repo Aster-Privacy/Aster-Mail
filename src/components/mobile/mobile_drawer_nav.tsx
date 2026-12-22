@@ -20,6 +20,7 @@
 //
 import type { DecryptedFolder } from "@/hooks/use_folders";
 import type { DecryptedTag } from "@/hooks/use_tags";
+import type { SidebarCountKind } from "@/components/common/sidebar_count";
 
 import type { ReactNode } from "react";
 
@@ -43,7 +44,6 @@ import { nav_icon } from "@/lib/nav_icon_pairs";
 import { BarsArrowDownIcon, PlusIcon } from "@heroicons/react/16/solid";
 import {
   MobileDrawerBackButton,
-  MobileDrawerFolderRow,
   MobileDrawerNavIndicator,
   MobileDrawerSectionHeader,
   MobileDrawerSectionPlaceholder,
@@ -73,9 +73,9 @@ import {
 import { use_unlocked_folder_count } from "@/hooks/use_folder_unlock_state";
 import { show_toast } from "@/components/toast/simple_toast";
 import { AliasNavIcon } from "@/components/common/alias_nav_icon";
+import { MobileFolderRow } from "@/components/mobile/mobile_folder_row";
 import { SidebarNavButton } from "@/components/mobile/sidebar_nav_button";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
-import { app_locale } from "@/utils/date_format";
 
 interface NavItem {
   id: string;
@@ -83,6 +83,7 @@ interface NavItem {
   icon: typeof InboxIcon;
   path: string;
   count?: number;
+  count_kind?: SidebarCountKind;
 }
 
 interface SidebarAlias {
@@ -205,6 +206,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
       icon: InboxIcon,
       path: "/",
       count: stats.unread,
+      count_kind: "unread",
     },
     {
       id: "sent",
@@ -260,6 +262,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
       icon: ExclamationTriangleIcon,
       path: "/spam",
       count: spam_unread ?? stats.spam,
+      count_kind: spam_unread === null ? "total" : "unread",
     },
     {
       id: "trash",
@@ -274,6 +277,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
       icon: UsersIcon,
       path: "/contacts",
       count: stats.contacts,
+      count_kind: "contacts",
     },
     {
       id: "subscriptions",
@@ -301,14 +305,13 @@ export const DrawerNavContent = memo(function DrawerNavContent({
         key={item.id}
         active={active}
         count={item.count}
+        count_kind={item.count_kind ?? "total"}
         icon={<NavGlyph className="h-5 w-5" />}
         label={item.label}
         on_click={() => handle_nav(item.path)}
       />
     );
   };
-
-  const locale = app_locale();
 
   const render_mail_section = (is_first: boolean) => (
     <>
@@ -400,7 +403,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
             0);
 
         return (
-          <MobileDrawerFolderRow
+          <MobileFolderRow
             key={folder.folder_token}
             active={is_active(path)}
             color={folder.color || "#3b82f6"}
@@ -409,7 +412,6 @@ export const DrawerNavContent = memo(function DrawerNavContent({
             guide_has_next={guides?.has_next}
             guide_trail={guides?.trail}
             label={folder.name}
-            locale={locale}
             lock_closed={folder.is_locked || !is_folder_unlocked(folder.id)}
             muted_label={
               muted_folder_tokens.has(folder.folder_token)
@@ -504,6 +506,11 @@ export const DrawerNavContent = memo(function DrawerNavContent({
             <SidebarNavButton
               active={is_active(path)}
               count={tag_counts[tag.tag_token]}
+              count_kind={
+                preferences.sidebar_label_unread_count === true
+                  ? "unread"
+                  : "total"
+              }
               icon={
                 <LabelIcon
                   className="h-5 w-5"

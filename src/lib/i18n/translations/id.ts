@@ -1722,6 +1722,8 @@ const common_id_additional = {
   confirm_delete_label: "Anda yakin ingin menghapus label",
   add_another_email_count: "Tambahkan email lain ({{current}}/{{max}})",
   n_messages_count: "{{count}} pesan",
+  n_messages_count_one: "{{count}} pesan",
+  n_messages_count_other: "{{count}} pesan",
   unable_to_decrypt: "Pesan ini tidak dapat dibuka",
   decrypt_session_expired_message:
     "Pesan ini tidak dapat dibuka di perangkat ini. Hal ini sering terjadi saat sesi Anda berakhir. Pesan dan kunci Anda di server tidak berubah.",

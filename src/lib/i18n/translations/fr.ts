@@ -1762,6 +1762,8 @@ export const fr = {
     confirm_delete_label: "Voulez-vous vraiment supprimer le libellé",
     add_another_email_count: "Ajouter un autre e-mail ({{current}}/{{max}})",
     n_messages_count: "{{count}} messages",
+    n_messages_count_one: "{{count}} message",
+    n_messages_count_other: "{{count}} messages",
     unable_to_decrypt: "Impossible d'ouvrir ce message",
     decrypt_session_expired_message:
       "Impossible d'ouvrir ce message sur cet appareil. Cela arrive souvent lorsque votre session s'est terminée. Votre message et vos clés sur le serveur sont inchangés.",

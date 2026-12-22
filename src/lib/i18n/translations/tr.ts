@@ -1867,6 +1867,8 @@ export const tr = {
     confirm_delete_label: "Şu etiketi silmek istediğinizden emin misiniz",
     add_another_email_count: "Başka bir e-posta ekle ({{current}}/{{max}})",
     n_messages_count: "{{count}} mesaj",
+    n_messages_count_one: "{{count}} mesaj",
+    n_messages_count_other: "{{count}} mesaj",
     unable_to_decrypt: "Bu mesaj açılamadı",
     decrypt_session_expired_message:
       "Bu mesaj bu cihazda açılamadı. Bu durum çoğunlukla oturumunuz sona erdiğinde yaşanır. Mesajınız ve sunucudaki anahtarlarınız değişmedi.",

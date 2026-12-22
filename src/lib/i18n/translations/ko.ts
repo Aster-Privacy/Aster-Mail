@@ -1910,6 +1910,8 @@ export const ko = {
     confirm_delete_label: "정말로 라벨을 삭제하시겠습니까",
     add_another_email_count: "이메일 추가 ({{current}}/{{max}})",
     n_messages_count: "메시지 {{count}}개",
+    n_messages_count_one: "메시지 {{count}}개",
+    n_messages_count_other: "메시지 {{count}}개",
     unable_to_decrypt: "이 메시지를 열 수 없습니다",
     decrypt_session_expired_message:
       "이 기기에서 이 메시지를 열 수 없습니다. 세션이 종료된 경우 흔히 발생합니다. 서버의 메시지와 키는 변경되지 않았습니다.",
