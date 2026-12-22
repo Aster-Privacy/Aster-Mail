@@ -45,6 +45,7 @@ vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
   has_envelope_attachment_keys: () => false,
   get_attachment_key: vi.fn(() => ""),
   get_attachment_entry: vi.fn(() => null),
+  is_opened_without_attachment_list: () => false,
 }));
 
 import { decrypt_attachment_data } from "./attachment_crypto";
