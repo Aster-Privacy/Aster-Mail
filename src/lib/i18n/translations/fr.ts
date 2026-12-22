@@ -12367,6 +12367,12 @@ export const fr = {
     rename_saved: "Nom mis à jour",
   },
   errors: {
+    sending_limited: "L'envoi est limité",
+    sending_limited_body: "Nous avons limité l'envoi sur ce compte pendant que nous examinons une activité inhabituelle. Vous pouvez toujours lire, rechercher et exporter tous vos e-mails.",
+    sending_limited_body_verify: "Nous avons limité l'envoi sur ce compte pendant que nous examinons une activité inhabituelle. Vous pouvez toujours lire, rechercher et exporter tous vos e-mails. Passer à un forfait payant valide votre compte et réactive l'envoi.",
+    sending_limited_verify_action: "Mettre à niveau pour valider",
+    alias_removed_for_safety: "Supprimé par sécurité",
+    alias_removed_for_safety_body: "Cet alias a été supprimé, car il semblait pouvoir servir à usurper l'identité d'une autre personne.",
     alias_sending_disabled: "L'envoi depuis cet alias est désactivé. Pour envoyer depuis cet alias, activez d'abord l'envoi.",
     auth_salt_collision:
       "La connexion a été interrompue parce que le serveur a envoyé une valeur non sécurisée. Rien n'a été déverrouillé. Contactez l'assistance avant de réessayer.",

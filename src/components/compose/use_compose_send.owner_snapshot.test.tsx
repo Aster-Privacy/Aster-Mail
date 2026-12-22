@@ -110,6 +110,10 @@ import {
 import { reset_recent_sends } from "./send_lock";
 import { api_client } from "@/services/api/client";
 import {
+  apply_sending_status,
+  reset_sending_state,
+} from "@/services/sending_state";
+import {
   begin_account_transition,
   register_account_count_source,
 } from "@/services/compose_owner";
@@ -144,6 +148,8 @@ function sent_owner(): string | null | undefined {
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   reset_recent_sends();
+  reset_sending_state();
+  vi.spyOn(api_client, "get").mockResolvedValue({ error: "offline" });
   mocks.send.mockReset();
   mocks.send.mockResolvedValue(true);
   mocks.toast.mockClear();
@@ -314,4 +320,33 @@ it("schedules for the account that is still live", async () => {
   await act(async () => hook.handle_scheduled_send());
 
   expect(mocks.schedule).toHaveBeenCalledTimes(1);
+});
+
+it("keeps the compose open and sends nothing while sending is limited", async () => {
+  await render();
+  apply_sending_status({ sending_limited: true });
+
+  await act(async () => hook.handle_send());
+
+  expect(mocks.send).not.toHaveBeenCalled();
+  expect(mocks.delete_draft).not.toHaveBeenCalled();
+  expect(options.on_close).not.toHaveBeenCalled();
+  expect(options.reset_form).not.toHaveBeenCalled();
+
+  apply_sending_status({ sending_limited: false });
+  await act(async () => hook.handle_send());
+
+  expect(mocks.send).toHaveBeenCalledTimes(1);
+});
+
+it("schedules nothing while sending is limited", async () => {
+  options = { ...options, scheduled_time: new Date(Date.now() + 3_600_000) };
+  await render();
+  apply_sending_status({ sending_limited: true });
+
+  await act(async () => hook.handle_scheduled_send());
+
+  expect(mocks.schedule).not.toHaveBeenCalled();
+  expect(mocks.delete_draft).not.toHaveBeenCalled();
+  expect(options.on_close).not.toHaveBeenCalled();
 });

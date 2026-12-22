@@ -11066,6 +11066,12 @@ export interface AuthTranslations {
 }
 
 export interface ErrorTranslations {
+  sending_limited: string;
+  sending_limited_body: string;
+  sending_limited_body_verify: string;
+  sending_limited_verify_action: string;
+  alias_removed_for_safety: string;
+  alias_removed_for_safety_body: string;
   alias_sending_disabled: string;
   crypto_module_unavailable: string;
   ratchet_key_generation_failed: string;

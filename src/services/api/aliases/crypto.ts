@@ -312,6 +312,7 @@ export async function decrypt_alias(
       last_received_at: alias.last_received_at ?? null,
       sidebar_order: alias.sidebar_order ?? null,
       sidebar_hidden: alias.sidebar_hidden ?? false,
+      removed_for_safety: alias.removed_for_safety ?? false,
       created_at: alias.created_at,
       updated_at: alias.updated_at,
     };
@@ -392,6 +393,7 @@ export async function decrypt_alias(
       last_received_at: alias.last_received_at ?? null,
       sidebar_order: alias.sidebar_order ?? null,
       sidebar_hidden: alias.sidebar_hidden ?? false,
+      removed_for_safety: alias.removed_for_safety ?? false,
       created_at: alias.created_at,
       updated_at: alias.updated_at,
     };
@@ -426,6 +428,7 @@ export async function decrypt_alias(
       last_received_at: alias.last_received_at ?? null,
       sidebar_order: alias.sidebar_order ?? null,
       sidebar_hidden: alias.sidebar_hidden ?? false,
+      removed_for_safety: alias.removed_for_safety ?? false,
       created_at: alias.created_at,
       updated_at: alias.updated_at,
     };

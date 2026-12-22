@@ -12238,6 +12238,12 @@ export const es = {
     rename_saved: "Nombre actualizado",
   },
   errors: {
+    sending_limited: "El envío está limitado",
+    sending_limited_body: "Hemos limitado el envío en esta cuenta mientras revisamos cierta actividad inusual. Puedes seguir leyendo, buscando y exportando todo tu correo.",
+    sending_limited_body_verify: "Hemos limitado el envío en esta cuenta mientras revisamos cierta actividad inusual. Puedes seguir leyendo, buscando y exportando todo tu correo. Al cambiar a un plan de pago, se verifica tu cuenta y se vuelve a activar el envío.",
+    sending_limited_verify_action: "Mejorar plan para verificar",
+    alias_removed_for_safety: "Eliminado por seguridad",
+    alias_removed_for_safety_body: "Este alias se eliminó porque parecía que podía usarse para suplantar a otra persona.",
     alias_sending_disabled: "El envío desde este alias está desactivado. Para enviar desde él, activa primero el envío.",
     auth_salt_collision:
       "El inicio de sesión se detuvo porque el servidor envió un valor no seguro, así que no se desbloqueó nada. Contacta con soporte antes de volver a intentarlo.",

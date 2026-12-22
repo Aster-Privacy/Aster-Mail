@@ -11956,6 +11956,12 @@ export const en: Translations = {
       "Adds a second factor using Windows Hello, a YubiKey, or your password manager.",
   },
   errors: {
+    sending_limited: "Sending is limited",
+    sending_limited_body: "We've limited sending on this account while we review some unusual activity. You can still read, search and export all of your mail.",
+    sending_limited_body_verify: "We've limited sending on this account while we review some unusual activity. You can still read, search and export all of your mail. Upgrading to a paid plan verifies your account and turns sending back on.",
+    sending_limited_verify_action: "Upgrade to verify",
+    alias_removed_for_safety: "Removed for safety",
+    alias_removed_for_safety_body: "This alias was removed because it looked like it could be used to impersonate someone else.",
     alias_sending_disabled: "Sending from this alias is turned off. To send from it, turn sending on first.",
     auth_salt_collision:
       "Sign-in stopped because the server sent an unsafe value, so nothing was unlocked. Contact support before you try again.",

@@ -24,6 +24,12 @@ import {
   type QueuedEmailStatus,
 } from "./api/undo_send";
 import { describe_send_refusal } from "./send_refusal";
+import {
+  block_if_sending_limited,
+  is_sending_limited_text,
+  note_sending_limited,
+  sending_limited_message,
+} from "./sending_state";
 import { read_self_addresses } from "./own_address_registry";
 
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -201,6 +207,10 @@ class UndoSendManager {
       return false;
     }
 
+    if (block_if_sending_limited()) {
+      return false;
+    }
+
     window.clearTimeout(pending.timeout_id);
     pending.status = "sending";
     this.notify_listeners();
@@ -313,6 +323,9 @@ class UndoSendManager {
       pending.on_sent(sent_id);
     } else if (status === "cancelled" && pending.on_cancelled) {
       pending.on_cancelled();
+    } else if (status === "failed" && is_sending_limited_text(error_message)) {
+      note_sending_limited();
+      pending.on_error?.(sending_limited_message());
     } else if (status === "failed" && pending.on_error) {
       pending.on_error(
         error_message || get_active_translations().errors.failed_send,
@@ -347,7 +360,7 @@ class UndoSendManager {
           this.apply_terminal_status(
             pending,
             response.data.status,
-            response.data.error_message,
+            response.data.failure_reason || response.data.error_message,
             response.data.mail_item_id,
           );
 
@@ -511,7 +524,7 @@ class UndoSendManager {
       this.apply_terminal_status(
         pending,
         status.status,
-        status.error_message,
+        status.failure_reason || status.error_message,
         status.mail_item_id,
       );
 

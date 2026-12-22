@@ -21,6 +21,11 @@
 import type { OutgoingPriority } from "@/services/mail_priority";
 import { api_client, type ApiResponse } from "./client";
 import { is_session_failure, with_session_recovery } from "./session_recovery";
+
+import {
+  block_if_sending_limited,
+  sending_limited_response,
+} from "@/services/sending_state";
 import { upload_timeout_ms } from "./upload_timeout";
 import { with_send_verification } from "./send_verification";
 
@@ -96,6 +101,7 @@ export interface QueuedEmailStatus {
   subject_preview?: string;
   created_at: string;
   error_message?: string;
+  failure_reason?: string;
   mail_item_id?: string;
 }
 
@@ -168,6 +174,8 @@ export async function get_pending_emails(): Promise<
 export async function send_queued_now(
   queue_id: string,
 ): Promise<ApiResponse<{ success: boolean }>> {
+  if (block_if_sending_limited()) return sending_limited_response();
+
   return api_client.patch<{ success: boolean }>(
     `/mail/v1/undo_send/${queue_id}/send-now`,
     {},

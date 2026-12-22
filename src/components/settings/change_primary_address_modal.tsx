@@ -401,6 +401,7 @@ export function ChangePrimaryAddressModal({
             .filter(
               (alias) =>
                 alias.is_enabled &&
+                !alias.removed_for_safety &&
                 !alias.decryption_failed &&
                 !alias.is_retained_primary,
             )

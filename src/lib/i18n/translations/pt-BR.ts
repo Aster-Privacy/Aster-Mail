@@ -12275,6 +12275,12 @@ export const pt_br = {
     rename_saved: "Nome atualizado",
   },
   errors: {
+    sending_limited: "O envio está limitado",
+    sending_limited_body: "Limitamos o envio nesta conta enquanto analisamos algumas atividades incomuns. Você ainda pode ler, pesquisar e exportar todos os seus e-mails.",
+    sending_limited_body_verify: "Limitamos o envio nesta conta enquanto analisamos algumas atividades incomuns. Você ainda pode ler, pesquisar e exportar todos os seus e-mails. Fazer upgrade para um plano pago verifica sua conta e reativa o envio.",
+    sending_limited_verify_action: "Atualizar plano para verificar",
+    alias_removed_for_safety: "Removido por segurança",
+    alias_removed_for_safety_body: "Este alias foi removido porque parecia que poderia ser usado para se passar por outra pessoa.",
     alias_sending_disabled: "O envio a partir deste alias está desativado. Para enviar com ele, ative o envio primeiro.",
     auth_salt_collision:
       "O login foi interrompido porque o servidor enviou um valor inseguro, então nada foi desbloqueado. Entre em contato com o suporte antes de tentar novamente.",

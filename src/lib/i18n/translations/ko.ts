@@ -11731,6 +11731,12 @@ export const ko = {
     rename_saved: "이름이 업데이트되었습니다",
   },
   errors: {
+    sending_limited: "보내기가 제한되었습니다",
+    sending_limited_body: "평소와 다른 활동을 검토하는 동안 이 계정에서 보내기를 제한했습니다. 모든 메일을 계속 읽고 검색하고 내보낼 수 있습니다.",
+    sending_limited_body_verify: "평소와 다른 활동을 검토하는 동안 이 계정에서 보내기를 제한했습니다. 모든 메일을 계속 읽고 검색하고 내보낼 수 있습니다. 유료 요금제로 업그레이드하면 계정이 인증되고 보내기가 다시 켜집니다.",
+    sending_limited_verify_action: "업그레이드하여 인증",
+    alias_removed_for_safety: "안전을 위해 삭제됨",
+    alias_removed_for_safety_body: "이 별칭은 다른 사람을 사칭하는 데 사용될 수 있는 것으로 보여 삭제되었습니다.",
     alias_sending_disabled: "이 별칭에서 보내기가 꺼져 있습니다. 이 별칭으로 보내려면 먼저 보내기를 켜세요.",
     auth_salt_collision:
       "서버가 안전하지 않은 값을 보내 로그인이 중단되었으며 아무것도 잠금 해제되지 않았습니다. 다시 시도하기 전에 지원팀에 문의하세요.",
