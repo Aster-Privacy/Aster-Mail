@@ -69,6 +69,9 @@ export interface TranslationNamespace {
 }
 
 export interface SettingsKeywordsTranslations {
+  timeout_duration: string;
+  key_rotation_interval: string;
+  key_history_limit: string;
   calendar_invitations: string;
   date_headers: string;
   theme_dark: string;
@@ -4301,6 +4304,8 @@ export interface SettingsTranslations {
   account_protection_hint_partial: string;
   account_protection_hint_strong: string;
   account_security_percent_title: string;
+  account_security_hide_title: string;
+  account_security_hide_message: string;
   account_security_review_subtitle: string;
   account_security_dismiss: string;
   account_security_review_cta: string;
