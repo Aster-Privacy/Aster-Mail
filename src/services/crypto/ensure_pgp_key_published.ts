@@ -33,6 +33,10 @@ import {
   is_vault_owned_by,
 } from "@/services/crypto/memory_key_store";
 import {
+  capture_publish_owner,
+  publish_owner_is_current,
+} from "@/services/crypto/publish_owner";
+import {
   adopt_refreshed_vault,
   fetch_refreshed_vault,
 } from "@/services/crypto/vault_refresh";
@@ -108,6 +112,8 @@ export async function ensure_pgp_key_published(options?: {
   const vault = get_vault_from_memory();
   const passphrase = get_raw_passphrase_from_memory();
 
+  if (capture_publish_owner() !== account_id) return "skipped";
+
   if (
     vault &&
     !vault.identity_key &&
@@ -131,6 +137,7 @@ export async function ensure_pgp_key_published(options?: {
     .catch(() => null);
 
   if (!existing) return "skipped";
+  if (!(await publish_owner_is_current(account_id))) return "skipped";
   if (existing.data) {
     const held_as = await published_key_holder(existing.data, vault);
     const state = await identity_key_state(vault.identity_key);
@@ -156,6 +163,7 @@ export async function ensure_pgp_key_published(options?: {
         passphrase,
         account?.user?.email ?? null,
         account?.user?.display_name ?? null,
+        account_id,
       ))
     ) {
       attempted_account_ids.add(account_id);
@@ -167,6 +175,7 @@ export async function ensure_pgp_key_published(options?: {
       existing.data,
       account?.user?.email ?? null,
       account?.user?.display_name ?? null,
+      account_id,
     );
 
     return "already_published";
@@ -183,6 +192,7 @@ export async function ensure_pgp_key_published(options?: {
     passphrase,
     account?.user?.email ?? null,
     account?.user?.display_name ?? null,
+    account_id,
   );
 
   if (healed) {
@@ -319,11 +329,14 @@ async function heal_published_key_addresses(
   published: unknown,
   user_email: string | null,
   user_name: string | null,
+  owner_user_id: string,
 ): Promise<void> {
   const armored = (published as { public_key_armored?: unknown })
     .public_key_armored;
 
   if (!user_email || typeof armored !== "string" || !armored) return;
+
+  if (!(await publish_owner_is_current(owner_user_id))) return;
 
   try {
     const { ensure_published_key_has_account_addresses } =
@@ -333,6 +346,7 @@ async function heal_published_key_addresses(
       armored,
       user_email,
       user_name ?? "",
+      owner_user_id,
     );
   } catch {
     return;
@@ -349,6 +363,7 @@ async function install_identity_key_when_unpublished(
     .catch(() => null);
 
   if (!existing) return "skipped";
+  if (!(await publish_owner_is_current(account_id))) return "skipped";
   if (existing.data) {
     return recover_identity_key_when_published(account_id, existing.data);
   }
@@ -357,7 +372,7 @@ async function install_identity_key_when_unpublished(
   const { install_missing_identity_key } =
     await import("@/services/crypto/install_missing_identity_key");
 
-  if (await install_missing_identity_key(user_email, user_name)) {
+  if (await install_missing_identity_key(user_email, user_name, account_id)) {
     attempted_account_ids.add(account_id);
 
     return "healed";
@@ -392,10 +407,11 @@ async function recover_identity_key_when_published(
 async function rekey_unpublishable_identity_key(
   user_email: string | null,
   user_name: string | null,
+  owner_user_id: string,
 ): Promise<boolean> {
   const { rekey_pgp_if_needed } = await import("@/services/pgp_rekey_service");
 
-  return rekey_pgp_if_needed(user_email, user_name);
+  return rekey_pgp_if_needed(user_email, user_name, owner_user_id);
 }
 
 async function heal_identity_key(
@@ -404,19 +420,24 @@ async function heal_identity_key(
   passphrase: string,
   user_email: string | null,
   user_name: string | null,
+  owner_user_id: string,
 ): Promise<boolean> {
   if (state === "unreadable") return false;
   if (state === "publishable") {
-    return republish_identity_key(armored_identity_key, passphrase);
+    return republish_identity_key(
+      armored_identity_key,
+      passphrase,
+      owner_user_id,
+    );
   }
   if (state === "expired") {
     const { republish_renewed_identity_key } =
       await import("@/services/pgp_uid_service");
 
-    if (await republish_renewed_identity_key()) return true;
+    if (await republish_renewed_identity_key(owner_user_id)) return true;
   }
 
-  return rekey_unpublishable_identity_key(user_email, user_name);
+  return rekey_unpublishable_identity_key(user_email, user_name, owner_user_id);
 }
 
 type IdentityKeyState = "publishable" | "expired" | "known_bad" | "unreadable";
@@ -448,6 +469,7 @@ async function identity_key_state(
 export async function republish_identity_key(
   armored_identity_key: string,
   passphrase: string,
+  owner_user_id: string | null,
 ): Promise<boolean> {
   const openpgp = await load_openpgp();
 
@@ -468,6 +490,8 @@ export async function republish_identity_key(
       },
       passphrase,
     );
+
+    if (!(await publish_owner_is_current(owner_user_id))) return false;
 
     const result = await republish_pgp_key(
       pgp_key_data as unknown as Record<string, unknown>,

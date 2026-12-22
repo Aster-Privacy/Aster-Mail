@@ -62,6 +62,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_cleared: () => () => {},
   on_vault_stored: () => () => {},
   get_vault_account_epoch: () => 0,
+  get_vault_owner_id: () => "user-1",
   has_passphrase_in_memory: () => false,
   get_vault_from_memory: () =>
     h.vault
@@ -241,6 +242,7 @@ vi.mock("@/services/api/client", () => ({
 vi.mock("@/services/account_manager", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   get_current_account: vi.fn(async () => ({ user: { id: "user-1" } })),
+  get_current_account_id: vi.fn(async () => "user-1"),
 }));
 
 import {
