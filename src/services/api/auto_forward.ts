@@ -50,6 +50,7 @@ export interface ForwardingRuleResponse {
   forward_to: string[];
   keep_copy: boolean;
   conditions: ForwardingCondition[];
+  conditions_readable?: boolean;
   forwarded_count: number;
   last_forwarded_at: string | null;
   created_at: string;
@@ -129,6 +130,7 @@ export async function update_forwarding_rule(
   keep_copy?: boolean,
   priority?: number,
   is_enabled?: boolean,
+  removed_destinations?: string[],
 ): Promise<ApiResponse<ForwardingRuleResponse>> {
   try {
     const body: Record<string, unknown> = { id };
@@ -140,6 +142,8 @@ export async function update_forwarding_rule(
     if (keep_copy !== undefined) body.keep_copy = keep_copy;
     if (priority !== undefined) body.priority = priority;
     if (is_enabled !== undefined) body.is_enabled = is_enabled;
+    if (removed_destinations !== undefined)
+      body.removed_destinations = removed_destinations;
 
     const response = await api_client.put<ForwardingRuleResponse>(
       "/mail/v1/auto_forward/update",

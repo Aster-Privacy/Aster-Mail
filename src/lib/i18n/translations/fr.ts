@@ -6532,6 +6532,8 @@ export const fr = {
     this_account: "ce compte",
     storage_limit_reached: "Limite de stockage atteinte",
     auto_forward_title: "Transfert automatique",
+    forwarding_conditions_unreadable:
+      "Ces conditions sont illisibles, cette règle ne transfère donc aucun e-mail. Modifiez ou supprimez la règle.",
     forwarding_failed_badge: "Non distribué",
     forwarding_failed_encryption:
       "Exiger le chiffrement est activé, mais {{ address }} n'a pas de clé PGP. Les messages ne sont donc pas transférés. Désactivez Exiger le chiffrement dans les réglages de chiffrement, ou ajoutez la clé publique du destinataire.",

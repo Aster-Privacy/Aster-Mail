@@ -45,6 +45,7 @@ import { ForwardingRuleBuilder } from "@/components/settings/forwarding_rule_bui
 import {
   awaiting_code_addresses,
   forwarding_rule_state,
+  removed_forwarding_destinations,
   send_error_key,
   use_forwarding_destination_confirm,
   type DestinationUpdate,
@@ -274,6 +275,12 @@ export function AutoForwardTab() {
             forward_to,
             conditions,
             keep_copy,
+            undefined,
+            undefined,
+            removed_forwarding_destinations(
+              editing_rule.forward_to,
+              forward_to,
+            ),
           );
 
           if (held_of(result)) {
@@ -451,10 +458,16 @@ export function AutoForwardTab() {
                       </span>
                     )}
                   </div>
-                  <p className="text-[12px] text-[var(--mobile-text-muted)] truncate mt-0.5">
-                    {get_condition_summary(rule.conditions)} →{" "}
-                    {rule.forward_to.join(", ")}
-                  </p>
+                  {rule.conditions_readable === false ? (
+                    <p className="text-[12px] text-[var(--mobile-text-muted)] mt-0.5">
+                      {t("settings.forwarding_conditions_unreadable")}
+                    </p>
+                  ) : (
+                    <p className="text-[12px] text-[var(--mobile-text-muted)] truncate mt-0.5">
+                      {get_condition_summary(rule.conditions)} →{" "}
+                      {rule.forward_to.join(", ")}
+                    </p>
+                  )}
                   {pending_destinations(rule).length > 0 && (
                     <div className="mt-1">
                       {awaiting_code_addresses(rule.destinations).length >

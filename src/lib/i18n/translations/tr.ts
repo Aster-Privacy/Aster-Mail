@@ -6374,6 +6374,8 @@ export const tr = {
     this_account: "bu hesap",
     storage_limit_reached: "Depolama sınırına ulaşıldı",
     auto_forward_title: "Otomatik Yönlendirme",
+    forwarding_conditions_unreadable:
+      "Bu koşullar okunamıyor, bu nedenle bu kural e-posta iletmiyor. Kuralı düzenleyin veya silin.",
     forwarding_failed_badge: "Teslim edilmiyor",
     forwarding_failed_encryption:
       "Şifreleme zorunlu kıl açık, ancak {{ address }} için PGP anahtarı yok, bu yüzden iletiler iletilmiyor. Şifreleme ayarlarından Şifreleme zorunlu kıl seçeneğini kapatın veya alıcının açık anahtarını ekleyin.",
