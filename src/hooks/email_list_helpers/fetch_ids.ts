@@ -34,10 +34,53 @@ import { decrypt_mail_metadata } from "@/services/crypto/mail_metadata";
 import { type FormatOptions } from "@/utils/date_format";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
+import { is_decrypt_pending } from "@/services/crypto/decrypt_readiness";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
 import { apply_flag_intents } from "@/services/read_intent";
 
 const MAP_CHUNK_SIZE = 25;
+const SLOW_ROW_GRACE_MS = 1000;
+
+function settle_page_rows<T>(
+  tasks: Promise<T>[],
+  on_slow: (index: number) => T,
+): Promise<PromiseSettledResult<T>[]> {
+  const quorum = Math.ceil(tasks.length / 2);
+
+  return new Promise((resolve) => {
+    const settled = new Map<number, PromiseSettledResult<T>>();
+    let grace: ReturnType<typeof setTimeout> | null = null;
+
+    const finish = () => {
+      if (grace) clearTimeout(grace);
+      resolve(
+        tasks.map(
+          (_, index) =>
+            settled.get(index) ?? {
+              status: "fulfilled",
+              value: on_slow(index),
+            },
+        ),
+      );
+    };
+    const record = (index: number, result: PromiseSettledResult<T>) => {
+      settled.set(index, result);
+      if (settled.size === tasks.length) {
+        finish();
+      } else if (settled.size >= quorum && !grace) {
+        grace = setTimeout(finish, SLOW_ROW_GRACE_MS);
+      }
+    };
+
+    if (tasks.length === 0) finish();
+    tasks.forEach((task, index) => {
+      task.then(
+        (value) => record(index, { status: "fulfilled", value }),
+        (reason: unknown) => record(index, { status: "rejected", reason }),
+      );
+    });
+  });
+}
 
 export interface FetchByIdsResult {
   emails: InboxEmail[];
@@ -75,8 +118,10 @@ export async function fetch_mail_by_ids_reconciled(
   const server_ids = new Set(response.data.items.map((item) => item.id));
   const missing_ids = ids.filter((id) => !server_ids.has(id));
 
-  const results = await Promise.allSettled(
-    response.data.items.map(async (item) => {
+  const items = response.data.items;
+  const known_metadata = new Map<string, MailItemMetadata | null>();
+  const results = await settle_page_rows(
+    items.map(async (item) => {
       const { envelope, metadata, body_summary } =
         await decrypt_list_item_cached(item, user_email, async () => {
           let cacheable = true;
@@ -99,7 +144,11 @@ export async function fetch_mail_by_ids_reconciled(
                     item.encrypted_metadata!,
                     item.metadata_nonce!,
                     item.metadata_version,
-                  )
+                  ).then((opened) => {
+                    known_metadata.set(item.id, opened);
+
+                    return opened;
+                  })
                 : Promise.resolve(null),
             ]);
           } catch {
@@ -134,7 +183,20 @@ export async function fetch_mail_by_ids_reconciled(
           return { envelope, metadata, cacheable };
         });
 
-      return { item, envelope, metadata, body_summary };
+      return {
+        item,
+        envelope,
+        metadata,
+        body_summary,
+        decrypt_pending: !envelope && is_decrypt_pending(item.id),
+      };
+    }),
+    (index) => ({
+      item: items[index],
+      envelope: null,
+      metadata: known_metadata.get(items[index].id) ?? null,
+      body_summary: undefined,
+      decrypt_pending: false,
     }),
   );
 
@@ -143,9 +205,10 @@ export async function fetch_mail_by_ids_reconciled(
   );
   const mapped = await map_sync_in_chunks(
     decrypted,
-    ({ item, envelope, metadata, body_summary }) =>
+    ({ item, envelope, metadata, body_summary, decrypt_pending }) =>
       mail_to_email_safe(item, envelope, metadata, format_options, {
         body_summary,
+        decrypt_pending,
       }),
     MAP_CHUNK_SIZE,
   );

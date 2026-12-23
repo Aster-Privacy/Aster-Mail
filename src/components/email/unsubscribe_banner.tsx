@@ -25,6 +25,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { EnvelopeIcon } from "@heroicons/react/24/solid";
 
+import { NEUTRAL_ALERT_CLASS } from "@/components/ui/status_alert";
 import {
   get_unsubscribe_display_text,
   get_sender_domain,
@@ -93,11 +94,7 @@ export function UnsubscribeBanner({
         transition={{ duration: reduce_motion ? 0 : 0.2 }}
       >
         <div
-          className="mx-6 mt-4 p-4 rounded-lg border flex items-center gap-3"
-          style={{
-            backgroundColor: "var(--bg-secondary)",
-            borderColor: "var(--border-secondary)",
-          }}
+          className={`mx-6 mt-4 flex items-center gap-3 p-4 ${NEUTRAL_ALERT_CLASS}`}
         >
           <EnvelopeIcon className="w-5 h-5 flex-shrink-0 text-txt-muted" />
 

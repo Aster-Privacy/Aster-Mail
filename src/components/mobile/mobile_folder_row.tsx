@@ -20,11 +20,7 @@
 //
 import type { MobileDrawerFolderRowProps } from "@aster/ui";
 
-import {
-  BellSlashIcon,
-  LockClosedIcon,
-  LockOpenIcon,
-} from "@heroicons/react/24/outline";
+import { LockClosedIcon, LockOpenIcon } from "@heroicons/react/24/outline";
 import { FolderIcon } from "@heroicons/react/24/solid";
 
 import { SidebarNavButton } from "@/components/mobile/sidebar_nav_button";
@@ -93,37 +89,26 @@ export function MobileFolderRow({
         count={count}
         icon={<FolderIcon className="h-5 w-5" style={{ color }} />}
         label={label}
+        muted_label={muted_label}
         on_click={on_click}
         on_long_press={on_long_press}
         trailing={
-          <>
-            {muted_label && (
-              <BellSlashIcon
-                aria-hidden={false}
-                aria-label={muted_label}
-                className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
-                data-folder-muted="true"
-                role="img"
-                title={muted_label}
-              />
-            )}
-            {show_lock_toggle && (
-              <button
-                className="flex h-7 w-7 items-center justify-center rounded-[8px] text-[var(--text-muted)] active:bg-[var(--bg-tertiary)]"
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  on_toggle_lock?.();
-                }}
-              >
-                {lock_closed ? (
-                  <LockClosedIcon className="h-4 w-4" />
-                ) : (
-                  <LockOpenIcon className="h-4 w-4" />
-                )}
-              </button>
-            )}
-          </>
+          show_lock_toggle && (
+            <button
+              className="flex h-7 w-7 items-center justify-center rounded-[8px] text-[var(--text-muted)] active:bg-[var(--bg-tertiary)]"
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                on_toggle_lock?.();
+              }}
+            >
+              {lock_closed ? (
+                <LockClosedIcon className="h-4 w-4" />
+              ) : (
+                <LockOpenIcon className="h-4 w-4" />
+              )}
+            </button>
+          )
         }
       />
     </div>

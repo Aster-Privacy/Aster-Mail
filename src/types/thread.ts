@@ -49,6 +49,7 @@ export interface DecryptedThreadMessage {
   subject: string;
   body: string;
   payload_unavailable?: boolean;
+  decrypt_failed?: boolean;
   html_content?: string;
   text_part?: string;
   timestamp: string;

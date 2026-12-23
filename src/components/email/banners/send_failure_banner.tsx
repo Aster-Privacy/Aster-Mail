@@ -20,6 +20,7 @@
 //
 import { ExclamationTriangleIcon } from "@heroicons/react/24/solid";
 
+import { StatusAlert } from "@/components/ui/status_alert";
 import { use_i18n } from "@/lib/i18n/context";
 
 interface SendFailureBannerProps {
@@ -42,25 +43,14 @@ export function SendFailureBanner({
   const reason = send_error?.trim();
 
   return (
-    <div
-      className={`rounded-md bg-red-600 border border-red-600 ${className ?? ""}`}
+    <StatusAlert
+      className={className}
+      icon={ExclamationTriangleIcon}
+      title={t("mail.send_failed_title")}
+      tone="error"
     >
-      <div className="flex items-start gap-2 px-3 py-2">
-        <ExclamationTriangleIcon className="w-4 h-4 text-white flex-shrink-0 mt-0.5" />
-        <div className="flex-1 min-w-0">
-          <p className="text-[13px] text-white leading-snug">
-            {t("mail.send_failed_title")}
-          </p>
-          <p className="text-xs text-white mt-1 leading-snug">
-            {t("mail.send_failed_help")}
-          </p>
-          {reason && (
-            <p className="text-xs text-white mt-2 break-words font-mono leading-snug">
-              {reason}
-            </p>
-          )}
-        </div>
-      </div>
-    </div>
+      <p>{t("mail.send_failed_help")}</p>
+      {reason && <p className="mt-1 break-words font-mono text-xs">{reason}</p>}
+    </StatusAlert>
   );
 }

@@ -51,12 +51,15 @@ vi.mock("@/components/ui/context_menu", () => {
       children,
       onClick,
       onSelect,
+      className,
     }: {
       children?: unknown;
+      className?: string;
       onClick?: () => void;
       onSelect?: (e: { preventDefault: () => void }) => void;
     }) => (
       <button
+        className={className}
         onClick={() => {
           onClick?.();
           onSelect?.({ preventDefault: () => {} });
@@ -369,6 +372,21 @@ describe("EmailContextMenuContent selection scope", () => {
     });
 
     expect(on_archive).toHaveBeenCalledTimes(1);
+  });
+
+  it("turns move to trash red when no other item is colored", () => {
+    const trash_item = () =>
+      Array.from(container!.querySelectorAll("button")).find(
+        (button) => button.textContent === "mail.move_to_trash",
+      )!;
+
+    render({ on_spam: undefined, on_report_phishing: undefined });
+
+    expect(trash_item().className).toContain("text-red-600");
+
+    render({ on_spam: () => {}, on_report_phishing: undefined });
+
+    expect(trash_item().className).not.toContain("text-red-600");
   });
 
   it("offers label creation when there are no labels yet", () => {

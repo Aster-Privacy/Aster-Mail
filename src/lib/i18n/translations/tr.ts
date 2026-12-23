@@ -752,6 +752,13 @@ export const tr = {
     tag_icon_code: "Kod",
     tag_icon_key: "Anahtar",
     tag_icon_link: "Bağlantı",
+    tag_icon_graduation: "Mezuniyet kepi",
+    tag_icon_book: "Kitap",
+    tag_icon_pencil: "Kurşun kalem",
+    tag_icon_calculator: "Hesap makinesi",
+    tag_icon_beaker: "Beher",
+    tag_icon_language: "Dil",
+    pronouns_placeholder: "o/onun",
     tag_icon_package: "Paket",
     tag_icon_home: "Ana sayfa",
     tag_icon_truck: "Kamyon",
@@ -1167,7 +1174,7 @@ export const tr = {
     failed_to_send_verification:
       "Doğrulama e-postası gönderilemedi. Birazdan tekrar deneyin.",
     failed_to_load_email:
-      "Bu e-posta yüklenmedi. Sayfayı yenilemeyi deneyin. E-posta sunucuda güvende.",
+      "Bu e-posta yüklenmedi.",
     failed_to_decrypt_email:
       "Bu e-posta bu cihazda açılamadı. Sayfayı yenileyin. Sorun devam ederse oturumu kapatıp yeniden oturum açın.",
     failed_to_disable_2fa:
@@ -1371,7 +1378,9 @@ export const tr = {
     forward_attachments_unavailable: "Bazı ekler bu iletiye eklenemedi.",
     image: "Görsel",
     system_email_tip: "Bu bir Aster sistem e-postasıdır",
-    personal_label_tip: "“{{label}}” etiketini oluşturdunuz",
+    chip_folder_tip: "Klasör: {{folder}}",
+    chip_label_tip: "Etiket: {{label}}",
+    chip_domain_tip: "{{domain}} alan adındaki bir adrese gönderildi",
     system: "Sistem",
     failed_to_permanently_delete: "Bu öğeler kaldırılmadı. Tekrar deneyin.",
     failed_to_delete_emails: "Bu e-postalar kaldırılmadı. Tekrar deneyin.",
@@ -8162,6 +8171,9 @@ export const tr = {
     partner_choose: "Bir seçenek belirleyin",
     partner_higher_rate_hint:
       "Planınızda istediğiniz oranı ve ulaşabileceğiniz kitleyi belirtin.",
+    device_type_desktop: "Masaüstü",
+    device_type_mobile: "Mobil",
+    device_type_web: "Web tarayıcısı",
     partner_plan_hint:
       "Aster'in yer alacağı sayfaları, listeleri veya videoları ekleyin.",
     partner_apply_note:
@@ -8785,6 +8797,10 @@ export const tr = {
       "Bu alan adının süresi dolduğu için düzenleme kapalı. Değişiklik yapmak için alan adını yenileyin.",
     purchased_dns_lock_suspended:
       "Bu alan adı askıya alındığı için düzenleme kapalı.",
+    purchased_dns_lock_editing_off:
+      "Bu kayıtları görüntüleyebilirsiniz ancak düzenleme şu anda kullanılamıyor.",
+    purchased_dns_no_zone:
+      "Aster bu alan adının DNS kayıtlarını yönetmiyor. Bunları değiştirmek için destek ekibiyle iletişime geçin.",
     purchased_dns_unlock_title: "Kimliğinizi doğrulayın",
     purchased_dns_add: "Kayıt ekle",
     purchased_dns_add_title: "Kayıt ekle",
@@ -11429,6 +11445,8 @@ export const tr = {
     order_details: "Sipariş ayrıntıları",
     ordered_on: "{{date}} tarihinde sipariş edildi",
     merchant: "Satıcı",
+    merchant_placeholder: "Mağaza veya şirket adı",
+    add_subject_placeholder: "Konu ekleyin",
     order_number_label: "Sipariş numarası",
     show_details: "Ayrıntıları göster",
     hide_details: "Ayrıntıları gizle",
@@ -11539,6 +11557,17 @@ export const tr = {
     scheduled_label: "Zamanlandı",
     trashed_label: "Çöpe atıldı",
     spam_label: "Önemsiz",
+    spam_tip_general: "Bu ileti Önemsiz klasörünüzde.",
+    spam_tip_moved: "Bu ileti ulaştıktan sonra Önemsiz klasörüne taşındı.",
+    spam_tip_sender:
+      "Bu gönderenden gelen iletilerin Önemsiz klasörüne gitmesini seçtiniz.",
+    spam_tip_rule:
+      "Kurallarınızdan veya adres ayarlarınızdan biri bu iletiyi Önemsiz klasörüne gönderdi.",
+    spam_tip_filter: "Spam filtresi bu iletiyi olası spam olarak işaretledi.",
+    spam_tip_filter_unconfirmed:
+      "Spam filtresi bu iletiyi işaretledi ve ileti, göndereni doğrulayan denetimlerden geçemedi.",
+    spam_tip_caution:
+      "Gönderene güvenmiyorsanız bağlantıları veya ekleri açmayın ve kişisel bilgilerinizi paylaşmayın.",
     attachment_chips_more: "+{{count}} daha",
     page_of_total: "Sayfa {{current}} / {{total}}",
     page_jump_newest: "En yeni",
@@ -14430,8 +14459,10 @@ export const tr = {
       "Bu, Aster Guard için onaylı tek cihaz olduğundan onu kaldıramaz veya oturumunu kapatamazsınız. Önce başka bir cihazı onaylayın ya da Aster Guard'ı kapatın.",
     error_backup_device_required:
       "Aster Guard'ı açmak için önce telefonunuz veya başka bir bilgisayar gibi ikinci bir cihazda Aster'da oturum açın.",
-    setup_needs_backup_device:
-      "Aster Guard'ı kurmak için önce telefonunuz veya başka bir bilgisayar gibi ikinci bir cihazda Aster'da oturum açın. Kurulumdan sonra o cihazı Aster Guard'a ekleyin; böylece bu cihazı kaybetseniz bile oturum açma isteklerini onaylayabilirsiniz.",
+    step_phone_title: "Telefonunuzdan açın",
+    step_phone_body: "Aster Mail'i açıp Ayarlar > Aster Guard'a gidin.",
+    step_device_title: "İkinci bir cihaz ekleyin",
+    step_device_body: "Yedeğiniz olması için başka bir telefonda veya bilgisayarda oturum açın.",
     error_device_pending:
       "Bu cihaz {{time}} itibarıyla istekleri onaylayabilir.",
     error_device_pending_soon:
@@ -15195,5 +15226,58 @@ export const tr = {
     screener_bypass_allowlist: "beyaz liste, güvenli gönderenler",
     screener_decisions_title:
       "kabul et, engellenen gönderenler, kararı değiştir",
+  },
+  plan_pricing: {
+    title: "Tüm Aster için tek plan.",
+    subtitle:
+      "Her plan uçtan uca şifreli e-posta ve takvim içerir; her ücretli planda 30 gün para iade garantisi vardır.",
+    tabs_label: "Plan türü",
+    tab_personal: "Aster Personal",
+    tab_family: "Aster Family",
+    billing_label: "Faturalama dönemi",
+    monthly: "Aylık",
+    annual: "Yıllık",
+    save_note: "Yıllık ödemede %{{ percent }} oranına varan tasarruf",
+    most_popular: "En popüler",
+    free_no_card: "Sonsuza kadar ücretsiz. Kart gerekmez.",
+    per_month_annual: "aylık, yılda {{ amount }} olarak faturalanır",
+    per_month_monthly: "aylık, her ay faturalanır",
+    save_per_year: "Yılda {{ amount }} tasarruf edersiniz",
+    save_if_annual: "Yıllık faturalamayla {{ amount }} tasarruf edin",
+    cta_free: "Ücretsiz başlayın",
+    cta_plan: "{{ plan }} planını alın",
+    card_guarantee: "30 gün para iade garantisi",
+    apps_label: "Dahil uygulamalar",
+    list_first: "{{ plan }} şunları içerir:",
+    list_next: "{{ plan }} planındaki her şey ve ayrıca:",
+    up_to: "En fazla {{ number }}",
+    unlimited: "Sınırsız",
+    storage: "şifreli depolama",
+    shared_storage: "ortak depolama",
+    accounts: "ayrı hesap",
+    alias_one: "e-posta takma adı",
+    aliases: "e-posta takma adı",
+    domain_one: "özel alan adı",
+    domains: "özel alan adı",
+    external_account_one: "bağlı e-posta hesabı",
+    external_accounts: "bağlı e-posta hesabı",
+    folders: "klasör, etiket ve posta kuralı",
+    attachments: "ek boyutu",
+    calendar_one_booking: "takvim ve 1 rezervasyon sayfası",
+    calendar_bookings: "takvim ve {{ booking }} rezervasyon sayfası",
+    privacy: "Uçtan uca şifreleme ve izleyici engelleme",
+    bridge: "Aster e-postanızı diğer posta uygulamalarında kullanın",
+    vanguard: "Aster Vanguard uygulama kilidi ve Karantina Modu",
+    display_address: "Ana adres olarak alan adı veya takma ad",
+    family_aliases: "Ortak aile takma adları",
+    notes_line:
+      "Fiyatlar ABD doları cinsindendir. İlk ücretli planınızda 30 gün para iade garantisi vardır ve istediğiniz zaman iptal edebilirsiniz.",
+    compare_all: "Tüm özellikleri karşılaştır",
+    discounts_line:
+      "Öğrenciler ve gazeteciler, doğrulamadan sonra 12 ay boyunca Star, Nova ve Supernova planlarında %30 indirim alır.",
+    discounts_link: "Uygun olup olmadığınızı görün",
+    shared_line:
+      "Planı paylaşmak için iki kişiye Duo'yu, altı kişiye kadar Family'yi seçin.",
+    shared_link: "Duo ve Family'yi karşılaştır",
   },
 };

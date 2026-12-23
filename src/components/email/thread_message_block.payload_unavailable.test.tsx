@@ -97,6 +97,7 @@ vi.mock("@/hooks/use_alias_delivery", () => ({
 
 vi.mock("@/contexts/auth_context", () => ({
   use_auth_safe: () => null,
+  use_auth: () => ({ vault: null, user: null }),
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -157,12 +158,15 @@ afterEach(() => {
   container = null;
 });
 
-function render_block(message: DecryptedThreadMessage): void {
+function render_block(
+  message: DecryptedThreadMessage,
+  is_only_message = true,
+): void {
   act(() => {
     root!.render(
       <ThreadMessageBlock
-        is_expanded
-        is_single_message
+        is_expanded={is_only_message}
+        is_single_message={is_only_message}
         is_own_message={false}
         message={message}
         on_toggle={() => {}}
@@ -198,5 +202,29 @@ describe("ThreadMessageBlock for a message whose body could not be fetched", () 
     render_block({ ...base_message, subject: "Hello", body: "Hi" });
 
     expect(retry_button()).toBeUndefined();
+  });
+
+  it("shows the unopened state with a retry when the message cannot be opened", () => {
+    render_block({ ...base_message, decrypt_failed: true });
+
+    expect(container!.textContent).toContain("common.failed_to_decrypt_email");
+
+    const button = retry_button();
+
+    expect(button).toBeDefined();
+    act(() => button!.click());
+
+    expect(events.emit_refresh_requested).toHaveBeenCalledTimes(1);
+    expect(events.emit_mail_soft_refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("says why a collapsed message has no preview", () => {
+    render_block({ ...base_message, decrypt_failed: true }, false);
+    expect(container!.textContent).toContain("common.unable_to_decrypt");
+
+    render_block({ ...base_message, payload_unavailable: true }, false);
+    expect(container!.textContent).toContain(
+      "common.message_temporarily_unavailable",
+    );
   });
 });

@@ -96,6 +96,21 @@ vi.mock("@aster/ui", () => ({
   IslandEmpty: ({ title }: { title?: React.ReactNode }) => (
     <div data-testid="island-empty">{title}</div>
   ),
+  IslandSections: ({ children }: { children?: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  IslandSection: ({
+    children,
+    title,
+  }: {
+    children?: React.ReactNode;
+    title?: React.ReactNode;
+  }) => (
+    <section data-testid="island-section">
+      <h3>{title}</h3>
+      {children}
+    </section>
+  ),
   Skeleton: () => <div />,
   Switch: () => <input type="checkbox" />,
   Checkbox: () => <input type="checkbox" />,
@@ -267,6 +282,29 @@ describe("PurchasedDomainManageView", () => {
     expect(
       idle.querySelector('[data-testid="arrow-path-icon"]'),
     ).not.toBeNull();
+  });
+
+  it("shows registration details, renewal and support as floating rows", () => {
+    render({
+      order: make_order({
+        created_at: "2020-01-01T00:00:00Z",
+        expires_at: "2099-01-01T00:00:00Z",
+      }),
+      tab: "registration",
+    });
+    const sections = Array.from(
+      container.querySelectorAll('[data-testid="island-section"]'),
+    );
+    const rows = sections.map(
+      (section) => section.querySelectorAll('[class*="rounded-[4px]"]').length,
+    );
+
+    expect(sections.map((s) => s.querySelector("h3")!.textContent)).toEqual([
+      "settings.domain_manage_details_title",
+      "settings.domain_manage_renewal_title",
+      "settings.domain_manage_help_title",
+    ]);
+    expect(rows).toEqual([5, 2, 2]);
   });
 
   it("shows one support action instead of a button and a duplicate note", () => {

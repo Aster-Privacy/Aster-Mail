@@ -63,8 +63,6 @@ export function AliasUsageMeter({
     }
   }, [in_heading]);
 
-  if (usage.is_unlimited) return null;
-
   const handle_upgrade =
     on_upgrade ??
     (() => show_alias_cap_upsell({ used: usage.used, limit: usage.limit }));
@@ -73,7 +71,22 @@ export function AliasUsageMeter({
     used: usage.used,
     max: usage.limit,
   });
-  const meter = (
+  const meter = usage.is_unlimited ? (
+    <div
+      className={[
+        "inline-flex h-9 items-center gap-1.5 text-sm font-medium text-txt-secondary",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      data-testid="alias-usage-meter"
+    >
+      <span aria-hidden="true" className="text-lg leading-none">
+        ∞
+      </span>
+      {t("settings.unlimited")}
+    </div>
+  ) : (
     <div
       className={["flex flex-wrap items-center gap-x-3 gap-y-2", className]
         .filter(Boolean)

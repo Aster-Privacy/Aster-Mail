@@ -519,7 +519,7 @@ export function ClearDataMenu({
       exit={{ opacity: 0, transition: { duration: 0 } }}
       initial={reduce_motion ? false : { opacity: 0, scale: 0.98 }}
       style={{ transformOrigin: "top right" }}
-      transition={{ duration: reduce_motion ? 0 : 0.11, ease: [0.2, 0, 0, 1] }}
+      transition={{ duration: reduce_motion ? 0 : 0.06, ease: [0.2, 0, 0, 1] }}
       onClick={(e) => e.stopPropagation()}
     >
       <p className="text-xs font-medium mb-2 text-txt-primary">

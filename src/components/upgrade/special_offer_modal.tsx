@@ -668,6 +668,7 @@ export function SpecialOfferModal() {
             >
               <Segmented
                 neutral
+                class_name="max-w-none"
                 on_change={(next: offer_mode) => set_mode(next)}
                 options={[
                   { id: "self", label: t("settings.holiday_offer_for_me") },

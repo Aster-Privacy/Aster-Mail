@@ -51,6 +51,7 @@ export function TrustedImageDomainRows() {
             label={<bdi className="break-all">{name}</bdi>}
             trailing={
               <Button
+                className="trash_btn"
                 aria-label={t("settings.trusted_image_domains_remove", {
                   domain: name,
                 })}

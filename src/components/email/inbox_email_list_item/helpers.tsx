@@ -158,7 +158,13 @@ export function StarToggleButton({
   );
 }
 
-export function RowActions({ children }: { children: ReactNode }) {
+export function RowActions({
+  children,
+  trailing,
+}: {
+  children: ReactNode;
+  trailing?: ReactNode;
+}) {
   const { t } = use_i18n();
   const [open, set_open] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -166,15 +172,16 @@ export function RowActions({ children }: { children: ReactNode }) {
 
   return (
     <div data-press-skip className="contents" data-testid="row-hover-actions">
-      <div className="hidden h-0 shrink-0 items-center gap-1 group-[:hover:not([data-menu-used])]:flex group-[:has(:focus-visible):not([data-menu-used])]:flex @max-[600px]/mail-list:hidden!">
+      <div className="mail_row_actions absolute top-0 bottom-px end-0 z-10 hidden items-center gap-1 ps-3 pe-3 sm:pe-4 group-[:hover:not([data-menu-used])]:flex group-[:has(:focus-visible):not([data-menu-used])]:flex @max-[600px]/mail-list:hidden!">
         {children}
+        {trailing}
       </div>
       <button
         ref={trigger}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={label}
-        className="hidden size-8 items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 focus-visible:ring-2 @max-[600px]/mail-list:group-[:hover:not([data-menu-used])]:inline-flex @max-[600px]/mail-list:group-[:has(:focus-visible):not([data-menu-used])]:inline-flex @max-[600px]/mail-list:aria-expanded:inline-flex"
+        className="mail_row_actions absolute end-2 top-1/2 z-10 hidden size-8 -translate-y-1/2 items-center justify-center rounded-full focus-visible:ring-2 @max-[600px]/mail-list:group-[:hover:not([data-menu-used])]:inline-flex @max-[600px]/mail-list:group-[:has(:focus-visible):not([data-menu-used])]:inline-flex @max-[600px]/mail-list:aria-expanded:inline-flex"
         title={label}
         type="button"
         onClick={() => set_open(!open)}

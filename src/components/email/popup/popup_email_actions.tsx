@@ -411,7 +411,16 @@ export function PopupEmailActions({
                 : t("common.report_phishing")}
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem disabled={is_trash_loading} onClick={on_trash}>
+          <DropdownMenuItem
+            className={
+              is_in_trash ||
+              (!(on_spam && !(is_spam && on_not_spam)) && !on_report_phishing)
+                ? "text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400"
+                : undefined
+            }
+            disabled={is_trash_loading}
+            onClick={on_trash}
+          >
             <TrashIcon className="w-4 h-4 me-2" />
             {trash_label}
           </DropdownMenuItem>

@@ -282,8 +282,18 @@
     }, 500);
   }
 
+  function is_startup_crash(event) {
+    if (!event.error) return false;
+
+    return (
+      !event.filename ||
+      event.filename.indexOf(window.location.origin + "/") === 0
+    );
+  }
+
   function on_boot_error(event) {
     if (!document.getElementById("initial-loader")) return;
+    if (loader.hasAttribute("data-boot-app")) return;
 
     var target = event.target;
 
@@ -298,7 +308,7 @@
       return;
     }
 
-    if (root_is_empty()) set_state("failed");
+    if (is_startup_crash(event) && root_is_empty()) set_state("failed");
   }
 
   function clear_caches() {

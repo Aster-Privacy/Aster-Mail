@@ -25,6 +25,7 @@ import {
   LockClosedIcon,
 } from "@heroicons/react/24/solid";
 
+import { StatusAlert } from "@/components/ui/status_alert";
 import { Button } from "@/components/ui/button";
 import {
   Modal,
@@ -114,12 +115,9 @@ export function SmtpTokenDetailsModal({
           <ClipboardDocumentIcon className="w-4 h-4 me-2" />
           {t("settings.smtp_token_copy_all")}
         </Button>
-        <div className="flex items-start gap-2.5 rounded-xl border border-edge-secondary p-3.5">
-          <LockClosedIcon className="w-4 h-4 flex-shrink-0 text-txt-muted mt-0.5" />
-          <p className="text-xs text-txt-muted leading-relaxed">
-            {t("settings.smtp_token_password_hidden_note")}
-          </p>
-        </div>
+        <StatusAlert icon={LockClosedIcon} role="note" tone="neutral">
+          {t("settings.smtp_token_password_hidden_note")}
+        </StatusAlert>
       </ModalBody>
       <ModalFooter>
         <Button variant="depth" onClick={on_close}>

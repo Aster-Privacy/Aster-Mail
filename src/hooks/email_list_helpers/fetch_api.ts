@@ -59,6 +59,7 @@ import { decrypt_mail_metadata } from "@/services/crypto/mail_metadata";
 import { type FormatOptions } from "@/utils/date_format";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
+import { is_decrypt_pending } from "@/services/crypto/decrypt_readiness";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
 import { is_reaction_payload_body } from "@/lib/reaction_payload";
 import {
@@ -258,7 +259,7 @@ export async function fetch_mail_from_api(
 
         const known = reused.get(item.id);
 
-        if (known) return { item, ...known };
+        if (known) return { item, ...known, decrypt_pending: false };
 
         const { envelope, metadata, body_summary } =
           await decrypt_list_item_cached(item, user_email, async () => {
@@ -307,7 +308,13 @@ export async function fetch_mail_from_api(
             return { envelope, metadata, cacheable };
           });
 
-        return { item, envelope, metadata, body_summary };
+        return {
+          item,
+          envelope,
+          metadata,
+          body_summary,
+          decrypt_pending: !envelope && is_decrypt_pending(item.id),
+        };
       }),
     );
 
@@ -322,6 +329,7 @@ export async function fetch_mail_from_api(
               envelope: null as DecryptedEnvelope | null,
               metadata: null as MailItemMetadata | null,
               body_summary: undefined as ListBodySummary | undefined,
+              decrypt_pending: is_decrypt_pending(batch[index].id),
             },
       )
       .filter(({ envelope }) => {
@@ -346,10 +354,11 @@ export async function fetch_mail_from_api(
 
     const mapped = await map_sync_in_chunks(
       successful,
-      ({ item, envelope, metadata, body_summary }) =>
+      ({ item, envelope, metadata, body_summary, decrypt_pending }) =>
         mail_to_email_safe(item, envelope, metadata, format_options, {
           collapsed_threads: should_group,
           body_summary,
+          decrypt_pending,
           envelope_chars: reused.get(item.id)?.envelope_chars,
         }),
       MAP_CHUNK_SIZE,

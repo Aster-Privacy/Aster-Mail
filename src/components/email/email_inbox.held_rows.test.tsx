@@ -40,6 +40,7 @@ const hoisted = vi.hoisted(() => ({
   empty: false,
   skeleton: false,
   held: false,
+  held_view: "sent",
   blocked: false,
   row_clicks: 0,
   categories: false,
@@ -93,7 +94,9 @@ vi.mock("@/components/email/email_list_header", () => ({
   EmailListHeader: ({
     on_page_change,
     on_jump_to_page,
+    display_count,
   }: {
+    display_count?: number;
     on_page_change?: (page: number) => void;
     on_jump_to_page?: (page: number) => void;
   }) => {
@@ -101,6 +104,7 @@ vi.mock("@/components/email/email_list_header", () => ({
 
     return change_page ? (
       <button
+        data-count={display_count}
         data-testid="next-page"
         type="button"
         onClick={() => change_page(1)}
@@ -111,7 +115,9 @@ vi.mock("@/components/email/email_list_header", () => ({
   },
 }));
 vi.mock("@/components/email/inbox/category_tabs", () => ({
-  CategoryTabs: () => null,
+  CategoryTabs: ({ active_category }: { active_category: string }) => (
+    <div data-active={active_category} data-testid="category-tabs" />
+  ),
 }));
 vi.mock("@/components/email/inbox/mail_filter_chips", () => ({
   MailFilterChips: () => null,
@@ -200,7 +206,11 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
         tags_state: { tags: [] },
         current_page: 0,
         page_size: 100,
-        categories: { enabled: hoisted.categories, restored: true },
+        categories: {
+          enabled: hoisted.categories,
+          restored: true,
+          active_category: "social",
+        },
         is_drafts_view: false,
         is_scheduled_view: false,
         is_archive_view: false,
@@ -239,7 +249,14 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
         handle_category_drop: noop,
         empty_state_visible: hoisted.empty && !hoisted.skeleton,
         list_pending: hoisted.skeleton,
-        held_scope: hoisted.held ? { view: "sent", row_count: 1 } : null,
+        held_scope: hoisted.held
+          ? {
+              view: hoisted.held_view,
+              category: hoisted.categories ? "primary" : null,
+              filter: "all",
+              row_count: 1,
+            }
+          : null,
         held_rows: hoisted.held
           ? {
               view: "sent",
@@ -286,6 +303,9 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
   };
 });
 
+const { LoadingToastHost } = await import(
+  "@/components/common/loading_toast_host"
+);
 const { EmailInbox } = await import("@/components/email/email_inbox");
 
 let root: Root;
@@ -294,12 +314,15 @@ let host: HTMLDivElement;
 function render_inbox(open_email_id: string | null = null): void {
   act(() => {
     root.render(
-      <EmailInbox
-        active_email_id={open_email_id}
-        current_view="inbox"
-        on_settings_click={() => {}}
-        split_email_id={open_email_id}
-      />,
+      <>
+        <LoadingToastHost />
+        <EmailInbox
+          active_email_id={open_email_id}
+          current_view="inbox"
+          on_settings_click={() => {}}
+          split_email_id={open_email_id}
+        />
+      </>,
     );
   });
 }
@@ -316,6 +339,7 @@ beforeEach(() => {
   hoisted.empty = false;
   hoisted.skeleton = false;
   hoisted.held = false;
+  hoisted.held_view = "sent";
   hoisted.blocked = false;
   hoisted.row_clicks = 0;
   hoisted.categories = false;
@@ -350,6 +374,41 @@ describe("EmailInbox while a view loads", () => {
     expect(host.querySelector('[data-testid="loading-state"]')).toBeNull();
     expect(host.querySelector('[data-testid="empty-state"]')).toBeNull();
     expect(list_panel().getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("keeps the unread count while another page of the same list loads", () => {
+    const count = () =>
+      host
+        .querySelector('[data-testid="next-page"]')
+        ?.getAttribute("data-count");
+
+    render_inbox();
+    expect(count()).toBe("3");
+
+    hoisted.skeleton = true;
+    hoisted.empty = true;
+    hoisted.held = true;
+    hoisted.held_view = "inbox";
+    render_inbox();
+    expect(count()).toBe("3");
+
+    hoisted.held_view = "sent";
+    render_inbox();
+    expect(count()).toBeNull();
+  });
+
+  it("highlights the chosen category tab while the previous rows stay", () => {
+    hoisted.skeleton = true;
+    hoisted.empty = true;
+    hoisted.held = true;
+    hoisted.categories = true;
+    render_inbox();
+
+    expect(
+      host
+        .querySelector('[data-testid="category-tabs"]')!
+        .getAttribute("data-active"),
+    ).toBe("social");
   });
 
   it("makes held rows inert so they cannot be activated", () => {
@@ -405,7 +464,7 @@ describe("EmailInbox while a view loads", () => {
 
       expect(host.querySelector('[data-testid="loading-state"]')).toBeNull();
       expect(
-        host
+        document
           .querySelector("[data-list-loading-indicator]")
           ?.getAttribute("data-list-loading-indicator"),
       ).toBe("loading");
@@ -427,7 +486,7 @@ describe("EmailInbox while a view loads", () => {
 
       expect(host.querySelector('[data-testid="loading-state"]')).toBeNull();
       expect(
-        host
+        document
           .querySelector("[data-list-loading-indicator]")
           ?.getAttribute("data-list-loading-indicator"),
       ).toBe("loading");
@@ -459,7 +518,7 @@ describe("EmailInbox while a view loads", () => {
     expect(list().getAttribute("data-view")).toBe("sent");
     expect(host.querySelector('[data-testid="empty-state"]')).toBeNull();
     expect(
-      host
+      document
         .querySelector("[data-list-loading-indicator]")
         ?.getAttribute("data-list-loading-indicator"),
     ).toBe("error");

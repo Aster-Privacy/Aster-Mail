@@ -667,6 +667,13 @@ export const de = {
     tag_icon_code: "Code",
     tag_icon_key: "Schlüssel",
     tag_icon_link: "Link",
+    tag_icon_graduation: "Doktorhut",
+    tag_icon_book: "Buch",
+    tag_icon_pencil: "Bleistift",
+    tag_icon_calculator: "Taschenrechner",
+    tag_icon_beaker: "Becherglas",
+    tag_icon_language: "Sprache",
+    pronouns_placeholder: "sie/ihr, er/ihm",
     tag_icon_package: "Paket",
     tag_icon_home: "Zuhause",
     tag_icon_truck: "Lkw",
@@ -1064,7 +1071,7 @@ export const de = {
     failed_to_update_rule:
       "Diese Regel wurde nicht gespeichert. Versuchen Sie es erneut. Die vorherige Version ist weiterhin aktiv.",
     failed_to_load_email:
-      "Diese E-Mail wurde nicht geladen. Versuchen Sie, die Seite zu aktualisieren. Die E-Mail ist auf dem Server sicher.",
+      "Diese E-Mail wurde nicht geladen.",
     failed_to_decrypt_email:
       "Diese E-Mail konnte auf diesem Gerät nicht geöffnet werden. Aktualisieren Sie die Seite. Wenn der Fehler weiterhin auftritt, melden Sie sich ab und erneut an.",
     failed_to_disable_2fa:
@@ -1244,7 +1251,9 @@ export const de = {
       "Einige Anhänge konnten dieser Nachricht nicht hinzugefügt werden.",
     image: "Bild",
     system_email_tip: "Dies ist eine Systemnachricht von Aster",
-    personal_label_tip: "Du hast das Label „{{label}}“ erstellt",
+    chip_folder_tip: "Ordner: {{folder}}",
+    chip_label_tip: "Label: {{label}}",
+    chip_domain_tip: "An eine Adresse bei {{domain}} gesendet",
     system: "System",
     failed_to_permanently_delete: "Versuchen Sie es erneut.",
     failed_to_delete_emails: "Versuchen Sie es erneut.",
@@ -8237,6 +8246,9 @@ export const de = {
     partner_choose: "Option auswählen",
     partner_higher_rate_hint:
       "Nennen Sie in Ihrem Plan den gewünschten Satz und die Zielgruppe, die Sie erreichen.",
+    device_type_desktop: "Desktop",
+    device_type_mobile: "Mobilgerät",
+    device_type_web: "Webbrowser",
     partner_plan_hint:
       "Nennen Sie die Seiten, Listen oder Videos, in denen Aster erscheinen würde.",
     partner_apply_note:
@@ -8799,6 +8811,10 @@ export const de = {
       "Die Bearbeitung ist deaktiviert, weil diese Domain abgelaufen ist. Verlängern Sie sie, um Änderungen vorzunehmen.",
     purchased_dns_lock_suspended:
       "Die Bearbeitung ist deaktiviert, weil diese Domain gesperrt ist.",
+    purchased_dns_lock_editing_off:
+      "Sie können diese Einträge ansehen, aber die Bearbeitung ist derzeit nicht verfügbar.",
+    purchased_dns_no_zone:
+      "Aster verwaltet keine DNS-Einträge für diese Domain. Wenden Sie sich an den Support, um sie zu ändern.",
     purchased_dns_unlock_title: "Identität bestätigen",
     purchased_dns_add: "Eintrag hinzufügen",
     purchased_dns_add_title: "Eintrag hinzufügen",
@@ -11719,6 +11735,8 @@ export const de = {
     order_details: "Bestelldetails",
     ordered_on: "Bestellt am {{date}}",
     merchant: "Händler",
+    merchant_placeholder: "Name des Geschäfts oder Unternehmens",
+    add_subject_placeholder: "Betreff hinzufügen",
     order_number_label: "Bestellnummer",
     show_details: "Details anzeigen",
     hide_details: "Details ausblenden",
@@ -11836,6 +11854,19 @@ export const de = {
     scheduled_label: "Geplant",
     trashed_label: "Im Papierkorb",
     spam_label: "Spam",
+    spam_tip_general: "Diese Nachricht befindet sich in Ihrem Spam-Ordner.",
+    spam_tip_moved:
+      "Diese Nachricht wurde nach dem Eingang in den Spam-Ordner verschoben.",
+    spam_tip_sender:
+      "Sie haben festgelegt, dass Nachrichten von diesem Absender im Spam-Ordner landen.",
+    spam_tip_rule:
+      "Eine Ihrer Regeln oder Adresseinstellungen hat diese Nachricht in den Spam-Ordner verschoben.",
+    spam_tip_filter:
+      "Der Spamfilter hat diese Nachricht als wahrscheinlichen Spam eingestuft.",
+    spam_tip_filter_unconfirmed:
+      "Der Spamfilter hat diese Nachricht markiert, und sie hat die Prüfungen nicht bestanden, die den Absender bestätigen.",
+    spam_tip_caution:
+      "Öffnen Sie keine Links oder Anhänge und geben Sie keine persönlichen Daten weiter, es sei denn, Sie vertrauen dem Absender.",
     attachment_chips_more: "+{{count}} weitere",
     page_of_total: "Seite {{current}} von {{total}}",
     page_jump_newest: "Neueste",
@@ -14868,8 +14899,10 @@ export const de = {
       "Dies ist das einzige für Aster Guard bestätigte Gerät, daher kannst du es weder entfernen noch abmelden. Bestätige zuerst ein anderes Gerät oder deaktiviere Aster Guard.",
     error_backup_device_required:
       "Um Aster Guard zu aktivieren, melde dich zuerst auf einem zweiten Gerät bei Aster an, zum Beispiel auf deinem Smartphone oder einem anderen Computer.",
-    setup_needs_backup_device:
-      "Um Aster Guard einzurichten, melde dich zuerst auf einem zweiten Gerät bei Aster an, zum Beispiel auf deinem Smartphone oder einem anderen Computer. Füge dieses Gerät nach der Einrichtung zu Aster Guard hinzu, damit du Anmeldungen auch dann bestätigen kannst, wenn du dieses Gerät verlierst.",
+    step_phone_title: "Mit dem Smartphone aktivieren",
+    step_phone_body: "Öffne Aster Mail und gehe zu Einstellungen > Aster Guard.",
+    step_device_title: "Zweites Gerät hinzufügen",
+    step_device_body: "Melde dich auf einem anderen Smartphone oder Computer an, damit du ein Ersatzgerät hast.",
     error_device_pending: "Dieses Gerät kann ab {{time}} Anfragen bestätigen.",
     error_device_pending_soon:
       "Dieses Gerät ist noch nicht bestätigt. In wenigen Minuten kann es Anfragen bestätigen.",
@@ -15667,5 +15700,58 @@ export const de = {
     screener_bypass_allowlist: "Whitelist, sichere Absender",
     screener_decisions_title:
       "zulassen, blockierte Absender, Entscheidung ändern",
+  },
+  plan_pricing: {
+    title: "Ein Tarif für alle Aster-Dienste",
+    subtitle:
+      "Jeder Tarif enthält Ende-zu-Ende-verschlüsselte E-Mail und Kalender, und für jeden kostenpflichtigen Tarif gilt eine 30-tägige Geld-zurück-Garantie.",
+    tabs_label: "Tarifart",
+    tab_personal: "Aster Personal",
+    tab_family: "Aster Family",
+    billing_label: "Abrechnungszeitraum",
+    monthly: "Monatlich",
+    annual: "Jährlich",
+    save_note: "Bei jährlicher Zahlung bis zu {{ percent }} % sparen",
+    most_popular: "Am beliebtesten",
+    free_no_card: "Dauerhaft kostenlos. Keine Karte nötig.",
+    per_month_annual: "pro Monat, {{ amount }} jährlich abgerechnet",
+    per_month_monthly: "pro Monat, monatlich abgerechnet",
+    save_per_year: "Sie sparen {{ amount }} im Jahr",
+    save_if_annual: "Bei jährlicher Zahlung {{ amount }} sparen",
+    cta_free: "Kostenlos starten",
+    cta_plan: "{{ plan }} wählen",
+    card_guarantee: "30 Tage Geld-zurück-Garantie",
+    apps_label: "Enthaltene Apps",
+    list_first: "{{ plan }} enthält:",
+    list_next: "Alles aus {{ plan }}, dazu:",
+    up_to: "Bis zu {{ number }}",
+    unlimited: "Unbegrenzt",
+    storage: "verschlüsselter Speicher",
+    shared_storage: "gemeinsamer Speicher",
+    accounts: "getrennte Konten",
+    alias_one: "E-Mail-Alias",
+    aliases: "E-Mail-Aliasse",
+    domain_one: "eigene Domain",
+    domains: "eigene Domains",
+    external_account_one: "verbundenes E-Mail-Konto",
+    external_accounts: "verbundene E-Mail-Konten",
+    folders: "Ordner, Labels und E-Mail-Regeln",
+    attachments: "Anhänge",
+    calendar_one_booking: "Kalender und 1 Buchungsseite",
+    calendar_bookings: "Kalender und {{ booking }} Buchungsseiten",
+    privacy: "Ende-zu-Ende-Verschlüsselung und Tracker-Blockierung",
+    bridge: "Ihre Aster-E-Mails in anderen E-Mail-Programmen nutzen",
+    vanguard: "App-Sperre von Aster Vanguard und Lockdown-Modus",
+    display_address: "Domain oder Alias als Hauptadresse",
+    family_aliases: "Geteilte Familien-Aliasse",
+    notes_line:
+      "Preise in US-Dollar. Für Ihren ersten kostenpflichtigen Tarif gilt eine 30-tägige Geld-zurück-Garantie, und Sie können jederzeit kündigen.",
+    compare_all: "Alle Funktionen vergleichen",
+    discounts_line:
+      "Wer studiert oder journalistisch arbeitet, erhält nach der Verifizierung 12 Monate lang 30 % Rabatt auf Star, Nova und Supernova.",
+    discounts_link: "Berechtigung prüfen",
+    shared_line:
+      "Möchten Sie einen Tarif teilen, wählen Sie Duo für zwei Personen oder Family für bis zu sechs.",
+    shared_link: "Duo und Family vergleichen",
   },
 };

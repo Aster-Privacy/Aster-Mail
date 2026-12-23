@@ -21,10 +21,59 @@
 import { useCallback, useEffect, useRef } from "react";
 
 const HOVER_REST_MS = 90;
+const SIBLING_REST_MS = 120;
 
 interface SubTriggerPointerProps {
   onPointerMove?: (event: React.PointerEvent<HTMLDivElement>) => void;
   onPointerLeave?: (event: React.PointerEvent<HTMLDivElement>) => void;
+}
+
+function is_submenu_open(trigger: HTMLElement): boolean {
+  return trigger.getAttribute("aria-expanded") === "true";
+}
+
+function watch_sibling_rest(trigger: HTMLElement): () => void {
+  const menu = trigger.closest<HTMLElement>("[role='menu']");
+
+  if (!menu || !is_submenu_open(trigger)) return () => {};
+
+  let timer: number | undefined;
+
+  const cancel = () => window.clearTimeout(timer);
+
+  const stop = () => {
+    cancel();
+    menu.removeEventListener("pointermove", handle_move);
+    menu.removeEventListener("pointerleave", cancel);
+  };
+
+  const handle_move = (event: PointerEvent) => {
+    cancel();
+    if (!is_submenu_open(trigger)) {
+      stop();
+
+      return;
+    }
+
+    const item = (event.target as Element).closest<HTMLElement>(
+      "[role^='menuitem']",
+    );
+
+    if (!item || item === trigger) return;
+
+    timer = window.setTimeout(() => {
+      stop();
+      if (!is_submenu_open(trigger)) return;
+      const target = item.hasAttribute("data-disabled") ? menu : item;
+
+      target.focus({ preventScroll: true });
+    }, SIBLING_REST_MS);
+  };
+
+  menu.addEventListener("pointermove", handle_move);
+  menu.addEventListener("pointerleave", cancel);
+
+  return stop;
 }
 
 export function use_submenu_hover_intent({
@@ -32,10 +81,13 @@ export function use_submenu_hover_intent({
   onPointerLeave,
 }: SubTriggerPointerProps) {
   const timer = useRef<number | null>(null);
+  const stop_watching = useRef<(() => void) | null>(null);
 
   const clear = useCallback(() => {
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = null;
+    stop_watching.current?.();
+    stop_watching.current = null;
   }, []);
 
   useEffect(() => clear, [clear]);
@@ -48,7 +100,7 @@ export function use_submenu_hover_intent({
 
       clear();
       timer.current = window.setTimeout(() => {
-        if (trigger.getAttribute("aria-expanded") === "true") return;
+        if (is_submenu_open(trigger)) return;
         if (trigger.hasAttribute("data-disabled")) return;
         trigger.click();
       }, HOVER_REST_MS);
@@ -56,6 +108,8 @@ export function use_submenu_hover_intent({
     onPointerLeave: (event: React.PointerEvent<HTMLDivElement>) => {
       onPointerLeave?.(event);
       clear();
+      if (event.pointerType !== "mouse") return;
+      stop_watching.current = watch_sibling_rest(event.currentTarget);
     },
   };
 }

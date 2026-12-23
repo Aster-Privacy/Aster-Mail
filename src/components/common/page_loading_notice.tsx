@@ -18,32 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { Spinner } from "@/components/ui/spinner";
-import { use_loading_slot } from "@/hooks/use_loading_slot";
-import { createPortal } from "react-dom";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
-import { use_exit_presence } from "@/hooks/use_exit_presence";
 import { use_i18n } from "@/lib/i18n/context";
-
-export function LoadingPill({ show = true }: { show?: boolean }) {
-  const { t } = use_i18n();
-  const mounted = use_exit_presence(show);
-
-  if (!mounted) return null;
-
-  return createPortal(
-    <div
-      data-mail-loading="page"
-      data-state={show ? "open" : "closed"}
-      role="status"
-      className="app_loading_toast pointer-events-none fixed inset-x-0 mx-auto w-fit top-3 z-[100]"
-    >
-      <Spinner size="md" aria-hidden="true" />
-      {t("common.loading")}
-    </div>,
-    document.body,
-  );
-}
+import { use_loading_toast } from "@/lib/loading_toast_store";
 
 export function PageLoadingNotice({
   test_id,
@@ -52,11 +29,15 @@ export function PageLoadingNotice({
   test_id?: string;
   delay?: number;
 }) {
-  const visible = use_loading_slot(use_delayed_flag(true, delay, 0));
+  const { t } = use_i18n();
+  const due = use_delayed_flag(true, delay, 0);
+
+  use_loading_toast({
+    due,
+    content: { kind: "page", label: t("common.loading"), spinner: true },
+  });
 
   return (
-    <div aria-busy="true" data-testid={test_id} className="pointer-events-none">
-      <LoadingPill show={visible} />
-    </div>
+    <div aria-busy="true" data-testid={test_id} className="pointer-events-none" />
   );
 }

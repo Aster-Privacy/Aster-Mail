@@ -115,7 +115,7 @@ export function TranslationPacks() {
                   </span>
                   <button
                     aria-label={t("settings.translation_packs_remove")}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary"
+                    className="trash_btn flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-txt-muted transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary"
                     title={t("settings.translation_packs_remove")}
                     type="button"
                     onClick={() => remove_one(pack.pair)}

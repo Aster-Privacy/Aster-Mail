@@ -760,6 +760,13 @@ export const en: Translations = {
     tag_icon_code: "Code",
     tag_icon_key: "Key",
     tag_icon_link: "Link",
+    tag_icon_graduation: "Graduation cap",
+    tag_icon_book: "Book",
+    tag_icon_pencil: "Pencil",
+    tag_icon_calculator: "Calculator",
+    tag_icon_beaker: "Beaker",
+    tag_icon_language: "Language",
+    pronouns_placeholder: "they/them",
     tag_icon_package: "Package",
     tag_icon_home: "Home",
     tag_icon_truck: "Truck",
@@ -1201,7 +1208,7 @@ export const en: Translations = {
     failed_to_send_verification:
       "Couldn't send the verification email. Try again in a moment.",
     failed_to_load_email:
-      "This email didn't load. Try refreshing the page. The email is safe on the server.",
+      "This email didn't load.",
     failed_to_decrypt_email:
       "Couldn't open this email on this device. Refresh the page. If it keeps failing, sign out and sign back in.",
     failed_to_disable_2fa:
@@ -1486,7 +1493,9 @@ export const en: Translations = {
       "Some attachments couldn't be added to this message.",
     image: "Image",
     system_email_tip: "This is a system email from Aster",
-    personal_label_tip: "You created the label “{{label}}”",
+    chip_folder_tip: "Folder: {{folder}}",
+    chip_label_tip: "Label: {{label}}",
+    chip_domain_tip: "Sent to an address at {{domain}}",
     system: "System",
     failed_to_permanently_delete: "These items were not removed. Try again.",
     failed_to_delete_emails: "These emails were not removed. Try again.",
@@ -6297,6 +6306,9 @@ export const en: Translations = {
     partner_choose: "Choose an option",
     partner_higher_rate_hint:
       "In your plan, tell us the rate you want and the audience you can reach.",
+    device_type_desktop: "Desktop",
+    device_type_mobile: "Mobile",
+    device_type_web: "Web browser",
     partner_plan_hint:
       "Include the pages, lists, or videos where Aster would appear.",
     partner_apply_note:
@@ -7876,6 +7888,10 @@ export const en: Translations = {
       "Editing is off because this domain expired. Renew it to make changes.",
     purchased_dns_lock_suspended:
       "Editing is off because this domain is suspended.",
+    purchased_dns_lock_editing_off:
+      "You can view these records, but editing isn't available right now.",
+    purchased_dns_no_zone:
+      "Aster doesn't manage DNS records for this domain. To change them, contact support.",
     purchased_dns_unlock_title: "Confirm it's you",
     purchased_dns_add: "Add record",
     purchased_dns_add_title: "Add record",
@@ -11522,6 +11538,8 @@ export const en: Translations = {
     order_details: "Order details",
     ordered_on: "Ordered {{date}}",
     merchant: "Merchant",
+    merchant_placeholder: "Store or company name",
+    add_subject_placeholder: "Add a subject",
     order_number_label: "Order number",
     show_details: "Show details",
     hide_details: "Hide details",
@@ -11661,6 +11679,16 @@ export const en: Translations = {
     scheduled_label: "Scheduled",
     trashed_label: "Trashed",
     spam_label: "Spam",
+    spam_tip_general: "This message is in your Spam folder.",
+    spam_tip_moved: "This message was moved to Spam after it arrived.",
+    spam_tip_sender: "You chose to send messages from this sender to Spam.",
+    spam_tip_rule:
+      "One of your rules or address settings sent this message to Spam.",
+    spam_tip_filter: "The spam filter flagged this message as likely spam.",
+    spam_tip_filter_unconfirmed:
+      "The spam filter flagged this message, and it failed the checks that confirm who sent it.",
+    spam_tip_caution:
+      "Don't open links or attachments, or share personal details, unless you trust the sender.",
     show_trimmed_content: "Show trimmed content",
     bounced: "Bounced",
     delivered: "Delivered",
@@ -14211,8 +14239,10 @@ export const en: Translations = {
       "This is the only device approved for Aster Guard, so you can't remove it or sign it out. Approve another device first, or turn off Aster Guard.",
     error_backup_device_required:
       "To turn on Aster Guard, first sign in to Aster on a second device, such as your phone or another computer.",
-    setup_needs_backup_device:
-      "To set up Aster Guard, first sign in to Aster on a second device, such as your phone or another computer. After setup, add that device to Aster Guard so you can still approve sign-ins if you lose this one.",
+    step_phone_title: "Turn it on from your phone",
+    step_phone_body: "Open Aster Mail and go to Settings > Aster Guard.",
+    step_device_title: "Add a second device",
+    step_device_body: "Sign in on another phone or computer so you have a backup.",
     error_device_pending:
       "This device can approve requests starting at {{time}}.",
     error_device_pending_soon:
@@ -14820,5 +14850,58 @@ export const en: Translations = {
     screener_bypass_allowlist: "whitelist, safe senders",
     screener_decisions_title:
       "let in, blocked senders, change decision, undo screener",
+  },
+  plan_pricing: {
+    title: "One plan for all of Aster.",
+    subtitle:
+      "Every plan includes end-to-end encrypted mail and calendar, and every paid plan comes with a 30-day money-back guarantee.",
+    tabs_label: "Plan type",
+    tab_personal: "Aster Personal",
+    tab_family: "Aster Family",
+    billing_label: "Billing period",
+    monthly: "Monthly",
+    annual: "Annual",
+    save_note: "Save up to {{ percent }}% when you pay yearly",
+    most_popular: "Most popular",
+    free_no_card: "Free forever. No card needed.",
+    per_month_annual: "per month, billed {{ amount }} yearly",
+    per_month_monthly: "per month, billed monthly",
+    save_per_year: "You save {{ amount }} a year",
+    save_if_annual: "Save {{ amount }} with yearly billing",
+    cta_free: "Start free",
+    cta_plan: "Get {{ plan }}",
+    card_guarantee: "30-day money-back guarantee",
+    apps_label: "Included apps",
+    list_first: "{{ plan }} includes:",
+    list_next: "Everything in {{ plan }}, plus:",
+    up_to: "Up to {{ number }}",
+    unlimited: "Unlimited",
+    storage: "encrypted storage",
+    shared_storage: "shared storage",
+    accounts: "separate accounts",
+    alias_one: "email alias",
+    aliases: "email aliases",
+    domain_one: "custom domain",
+    domains: "custom domains",
+    external_account_one: "connected mail account",
+    external_accounts: "connected mail accounts",
+    folders: "folders, labels, and mail rules",
+    attachments: "attachments",
+    calendar_one_booking: "calendars and 1 booking page",
+    calendar_bookings: "calendars and {{ booking }} booking pages",
+    privacy: "End-to-end encryption and tracker blocking",
+    bridge: "Use your Aster email in other mail apps",
+    vanguard: "Aster Vanguard app lock and Lockdown Mode",
+    display_address: "Domain or alias as primary address",
+    family_aliases: "Shared family aliases",
+    notes_line:
+      "Prices are in US dollars. Your first paid plan comes with a 30-day money-back guarantee, and you can cancel anytime.",
+    compare_all: "Compare all features",
+    discounts_line:
+      "Students and journalists get 30% off Star, Nova, and Supernova for 12 months after verifying.",
+    discounts_link: "See if you qualify",
+    shared_line:
+      "To share a plan, choose Duo for two people or Family for up to six.",
+    shared_link: "Compare Duo and Family",
   },
 };

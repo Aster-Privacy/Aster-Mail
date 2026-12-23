@@ -34,6 +34,7 @@ import {
 } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
+import { OpenSpamTag } from "@/components/email/open_spam_tag";
 import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_skeleton";
 import { displayed_header } from "@/components/email/shared/displayed_header";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
@@ -244,6 +245,12 @@ export function EmailDetailBody({
                   </span>
                   {header_email.subject || t("mail.no_subject")}
                 </h1>
+                {mail_item?.is_spam === true && (
+                  <OpenSpamTag
+                    dmarc_result={mail_item.dmarc_result}
+                    raw_headers={header_email.raw_headers}
+                  />
+                )}
                 {mail_item?.expires_at && (
                   <ExpirationCountdown
                     expires_at={mail_item.expires_at}

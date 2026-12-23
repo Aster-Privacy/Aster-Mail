@@ -41,7 +41,7 @@ import {
   TrashIcon,
 } from "@/components/icons/theme_icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Island } from "@aster/ui";
+import { Button, Island, IslandEmpty } from "@aster/ui";
 
 import { Input } from "@/components/ui/input";
 import {
@@ -97,6 +97,7 @@ const LOCK_REASON_KEYS: Record<string, TranslationKey> = {
   payment: "settings.purchased_dns_lock_payment",
   lapsed: "settings.purchased_dns_lock_lapsed",
   suspended: "settings.purchased_dns_lock_suspended",
+  editing_off: "settings.purchased_dns_lock_editing_off",
 };
 
 const VALUE_LABEL_KEYS: Partial<
@@ -157,6 +158,7 @@ export function PurchasedDnsEditor({
   );
   const [loading, set_loading] = useState(!initial);
   const [load_error, set_load_error] = useState<string | null>(null);
+  const [no_zone, set_no_zone] = useState(false);
   const [editor, set_editor] = useState<EditorState | null>(null);
   const [form_error, set_form_error] = useState<DraftError | null>(null);
   const [server_error, set_server_error] = useState<string | null>(null);
@@ -201,6 +203,7 @@ export function PurchasedDnsEditor({
 
     if (seq !== request_seq.current) return;
     set_loading(false);
+    set_no_zone(response.server_code === "DNS_NO_ZONE");
     if (response.data) {
       set_load_error(null);
       apply_response(response.data);
@@ -225,6 +228,7 @@ export function PurchasedDnsEditor({
     set_editor(null);
     set_form_error(null);
     set_server_error(null);
+    set_no_zone(false);
     set_delete_target(null);
     set_discard_open(false);
     set_expanded_id(null);
@@ -1083,6 +1087,16 @@ export function PurchasedDnsEditor({
         <div className="flex justify-center py-16">
           <Spinner size="md" />
         </div>
+      );
+    }
+    if (no_zone) {
+      return (
+        <Island data-testid="purchased-dns-no-zone">
+          <IslandEmpty
+            description={t("settings.purchased_dns_no_zone")}
+            title={t("settings.domain_manage_dns_unavailable_title")}
+          />
+        </Island>
       );
     }
     if (load_error || !data) {

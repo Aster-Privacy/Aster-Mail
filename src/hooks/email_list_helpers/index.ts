@@ -25,6 +25,7 @@ export {
   outgoing_profile_email,
   outgoing_recipient_names,
   resolve_list_display_name,
+  sent_conversation_participants,
   should_keep_email_in_view,
 } from "./display";
 export { fetch_mail_from_api } from "./fetch_api";
@@ -50,3 +51,4 @@ export {
   grow_list_total,
 } from "./views";
 export type { MailView } from "./views";
+export { row_text_state } from "./row_store";

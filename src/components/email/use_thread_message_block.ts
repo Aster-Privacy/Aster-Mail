@@ -114,6 +114,7 @@ import {
   use_plain_view_override,
 } from "@/components/email/plain_view_store";
 import { run_after_next_paint } from "@/lib/run_after_next_paint";
+import { unopened_message_preview_key } from "@/components/email/unopened_message_notice";
 import { build_collapsed_preview } from "@/utils/preview_text";
 
 interface SanitizedContent {
@@ -270,11 +271,13 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
   }, [message.body, message.html_content, password_unlocked_body]);
   const has_reported_external_content = useRef(false);
 
+  const unopened_preview_key = unopened_message_preview_key(message);
   const collapsed_preview = useMemo(() => {
     if (password_protected) {
       return t("mail.pgp_password_protected_title");
     }
     if (is_decrypt_pending) return "";
+    if (unopened_preview_key) return t(unopened_preview_key);
 
     if (
       clean_body === RATCHET_UNDECRYPTABLE_SENTINEL ||
@@ -289,7 +292,13 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
       },
       () => "",
     );
-  }, [clean_body, is_decrypt_pending, password_protected, t]);
+  }, [
+    clean_body,
+    is_decrypt_pending,
+    password_protected,
+    t,
+    unopened_preview_key,
+  ]);
 
   const [lockdown_active, set_lockdown_active] = useState(() =>
     is_lockdown_enabled(account_id),

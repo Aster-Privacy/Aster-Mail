@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { message_chip_tip } from "@/components/email/message_chip_tip";
 import type { DecryptedThreadMessage } from "@/types/thread";
 import type { MailItem } from "@/services/api/mail";
 import type {} from "@/services/api/multi_drafts";
@@ -220,7 +221,7 @@ export function ViewerEmailHeader({
                 custom_color={label.color}
                 icon={(label.icon as TagIconName) || "folder"}
                 label={label.name}
-                tip={t("common.personal_label_tip", { label: label.name })}
+                tip={message_chip_tip(t, "folder", label.name)}
                 variant={label.color ? hex_to_variant(label.color) : "neutral"}
               />
             ))}

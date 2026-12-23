@@ -34,6 +34,7 @@ export function use_held_list<T>(
   scope_key: string,
   live: T,
   is_ready: boolean,
+  hold_same_scope = false,
 ): HeldList<T> {
   const committed_ref = useRef<CommittedList<T> | null>(null);
 
@@ -43,7 +44,11 @@ export function use_held_list<T>(
 
   const committed = committed_ref.current;
 
-  if (is_ready || !committed || committed.scope_key === scope_key) {
+  if (
+    is_ready ||
+    !committed ||
+    (committed.scope_key === scope_key && !hold_same_scope)
+  ) {
     return { value: live, is_held: false };
   }
 

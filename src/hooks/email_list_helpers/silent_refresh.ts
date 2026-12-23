@@ -22,6 +22,8 @@
 import type { InboxEmail } from "@/types/email";
 import type { ListReadFilter } from "@/hooks/email_list_types";
 
+import { fill_pending_rows } from "./row_store";
+
 import { drop_removed_after } from "@/services/removed_items";
 import { apply_flag_intents } from "@/services/read_intent";
 
@@ -69,14 +71,14 @@ export function merge_silent_refresh_emails(
   incoming: InboxEmail[],
   started_at: number,
 ): InboxEmail[] {
-  const surviving = apply_flag_intents(
-    drop_removed_after(incoming, started_at),
-    started_at,
+  const previous_by_id = new Map(previous.map((e) => [e.id, e]));
+  const surviving = fill_pending_rows(
+    apply_flag_intents(drop_removed_after(incoming, started_at), started_at),
+    [previous_by_id],
   );
   const selected_ids = new Set(
     previous.filter((e) => e.is_selected).map((e) => e.id),
   );
-  const previous_by_id = new Map(previous.map((e) => [e.id, e]));
 
   const merged = surviving.map((e) => {
     const next = selected_ids.has(e.id) ? { ...e, is_selected: true } : e;

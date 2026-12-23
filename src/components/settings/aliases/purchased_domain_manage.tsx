@@ -26,13 +26,19 @@ import {
   EnvelopeIcon,
   LifebuoyIcon,
 } from "@/components/icons/theme_icons";
+import {
+  ArrowPathIcon as RenewalSectionIcon,
+  IdentificationIcon,
+  LifebuoyIcon as SupportSectionIcon,
+} from "@heroicons/react/24/solid";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Button,
   Checkbox,
-  Island,
   IslandEmpty,
+  IslandSection,
+  IslandSections,
   Skeleton,
   Switch,
 } from "@aster/ui";
@@ -54,6 +60,7 @@ import { is_tauri_env } from "@/services/api/client/helpers";
 import { checked_payment_url } from "@/lib/payment_url";
 import { escape_html } from "@/hooks/editor_utils";
 import { use_i18n } from "@/lib/i18n/context";
+import { FLOATING_ROW_CLASS } from "@/components/settings/aliases/domain_purchase_flow/shared";
 import { format_registry_day } from "@/components/settings/aliases/registry_date";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 
@@ -63,6 +70,7 @@ const TRANSFER_LOCK_DAYS = 60;
 const MAIL_SETUP_PATH = "/domains/manage";
 const ROW_DIVIDER =
   "1px solid color-mix(in srgb, var(--text-primary) 8%, transparent)";
+const FLOATING_ROW = `min-h-[84px] px-5 py-3.5 ${FLOATING_ROW_CLASS}`;
 
 export type ManageTab = "dns" | "registration";
 
@@ -329,51 +337,58 @@ export function PurchasedDomainManageView({
     title: string,
     hint: string,
     control: React.ReactNode,
-    first = false,
   ) => (
     <div
-      className="flex items-center justify-between gap-4 px-4 py-3.5"
-      style={{ borderTop: first ? "none" : ROW_DIVIDER }}
+      className={`flex items-center justify-between gap-4 ${FLOATING_ROW}`}
     >
       <div className="min-w-0">
-        <p className="text-[13px] font-medium text-txt-primary">{title}</p>
-        <p className="mt-0.5 text-[12px] leading-snug text-txt-muted">{hint}</p>
+        <p className="text-[14px] font-medium leading-5 text-txt-primary">
+          {title}
+        </p>
+        <p className="mt-0.5 text-[13px] leading-5 text-txt-secondary">
+          {hint}
+        </p>
       </div>
       {control}
     </div>
   );
 
   const render_registration = () => (
-    <div className="space-y-6">
-      <section className="space-y-2">
-        <h3 className="px-1 text-[13px] font-semibold text-txt-primary">
-          {t("settings.domain_manage_details_title")}
-        </h3>
-        <Island className="overflow-hidden">
-          {rows.map((row, index) => (
+    <IslandSections>
+      <IslandSection
+        bare
+        icon={<IdentificationIcon className="size-5" />}
+        title={t("settings.domain_manage_details_title")}
+      >
+        <dl className="flex flex-col gap-0.5">
+          {rows.map((row) => (
             <div
               key={row.label}
-              className="flex items-center justify-between gap-4 px-4 py-3"
-              style={{ borderTop: index > 0 ? ROW_DIVIDER : "none" }}
+              className={`flex flex-col justify-center ${FLOATING_ROW}`}
             >
-              <span className="text-[13px] text-txt-muted">{row.label}</span>
-              <span
-                className={`text-end text-[13px] font-medium ${
-                  row.danger ? "text-[var(--color-danger)]" : "text-txt-primary"
+              <dt className="text-[14px] font-medium leading-5 text-txt-primary">
+                {row.label}
+              </dt>
+              <dd
+                className={`mt-0.5 text-[13px] leading-5 ${
+                  row.danger
+                    ? "text-[var(--color-danger)]"
+                    : "text-txt-secondary"
                 }`}
               >
                 {row.value}
-              </span>
+              </dd>
             </div>
           ))}
-        </Island>
-      </section>
+        </dl>
+      </IslandSection>
 
-      <section className="space-y-2">
-        <h3 className="px-1 text-[13px] font-semibold text-txt-primary">
-          {t("settings.domain_manage_renewal_title")}
-        </h3>
-        <Island className="overflow-hidden">
+      <IslandSection
+        bare
+        icon={<RenewalSectionIcon className="size-5" />}
+        title={t("settings.domain_manage_renewal_title")}
+      >
+        <div className="flex flex-col gap-0.5">
           {can_auto_renew ? (
             action_row(
               t("settings.domain_purchase_auto_renew_label"),
@@ -387,11 +402,10 @@ export function PurchasedDomainManageView({
                 size="lg"
                 onCheckedChange={toggle_auto_renew}
               />,
-              true,
             )
           ) : (
             <label
-              className="flex cursor-pointer select-none items-start gap-3 px-4 py-3.5"
+              className={`flex cursor-pointer select-none items-start gap-3 ${FLOATING_ROW}`}
               htmlFor="purchased-domain-renew-opt-in"
             >
               <Checkbox
@@ -404,10 +418,10 @@ export function PurchasedDomainManageView({
                 }
               />
               <span className="min-w-0">
-                <span className="block text-[13px] font-medium text-txt-primary">
+                <span className="block text-[14px] font-medium leading-5 text-txt-primary">
                   {t("settings.domain_purchase_auto_renew_label")}
                 </span>
-                <span className="mt-0.5 block text-[12px] leading-snug text-txt-muted">
+                <span className="mt-0.5 block text-[13px] leading-5 text-txt-secondary">
                   {t("settings.domain_purchase_manage_auto_renew_note")}{" "}
                   {t("settings.domain_purchase_auto_renew_hint")}
                 </span>
@@ -435,9 +449,12 @@ export function PurchasedDomainManageView({
               {t("settings.domain_purchase_renew")}
             </Button>,
           )}
-        </Island>
+        </div>
         {auto_renew_error && (
-          <p className="px-1 text-xs text-[var(--color-danger)]" role="alert">
+          <p
+            className="px-1 pt-2 text-xs text-[var(--color-danger)]"
+            role="alert"
+          >
             {auto_renew_error}
           </p>
         )}
@@ -448,17 +465,21 @@ export function PurchasedDomainManageView({
           />
         )}
         {renew_error && (
-          <p className="px-1 text-xs text-[var(--color-danger)]" role="alert">
+          <p
+            className="px-1 pt-2 text-xs text-[var(--color-danger)]"
+            role="alert"
+          >
             {renew_error}
           </p>
         )}
-      </section>
+      </IslandSection>
 
-      <section className="space-y-2">
-        <h3 className="px-1 text-[13px] font-semibold text-txt-primary">
-          {t("settings.domain_manage_help_title")}
-        </h3>
-        <Island className="overflow-hidden">
+      <IslandSection
+        bare
+        icon={<SupportSectionIcon className="size-5" />}
+        title={t("settings.domain_manage_help_title")}
+      >
+        <div className="flex flex-col gap-0.5">
           {can_transfer &&
             action_row(
               t("settings.domain_transfer_title"),
@@ -472,7 +493,6 @@ export function PurchasedDomainManageView({
                 <ArrowRightStartOnRectangleIcon className="me-1.5 h-4 w-4" />
                 {t("settings.domain_transfer_button")}
               </Button>,
-              true,
             )}
           {action_row(
             t("common.contact_support"),
@@ -487,11 +507,10 @@ export function PurchasedDomainManageView({
               <LifebuoyIcon className="me-1.5 h-4 w-4" />
               {t("common.contact_support")}
             </Button>,
-            !can_transfer,
           )}
-        </Island>
-      </section>
-    </div>
+        </div>
+      </IslandSection>
+    </IslandSections>
   );
 
   return (

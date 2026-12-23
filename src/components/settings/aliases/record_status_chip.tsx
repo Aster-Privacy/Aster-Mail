@@ -36,6 +36,9 @@ import type { TranslationKey } from "@/lib/i18n/types";
 
 export type RecordStatus = "verified" | "warning" | "failed";
 
+export const RECORD_STATUS_CHIP_CLASS =
+  "inline-flex items-center gap-1.5 rounded-lg bg-[var(--aster-field-bg)] px-2 py-1 transition-colors duration-150 hover:bg-[var(--aster-field-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand data-[state=open]:bg-[var(--aster-field-hover)]";
+
 interface RecordStatusChipProps {
   label: string;
   status: RecordStatus;
@@ -76,7 +79,7 @@ export function RecordStatusChip({
     <Popover>
       <PopoverTrigger asChild>
         <button
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--aster-field-bg)] px-2 py-1 transition-colors duration-150 hover:bg-[var(--aster-field-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand data-[state=open]:bg-[var(--aster-field-hover)]"
+          className={RECORD_STATUS_CHIP_CLASS}
           type="button"
         >
           <Icon className={`size-4 shrink-0 ${style.color}`} />

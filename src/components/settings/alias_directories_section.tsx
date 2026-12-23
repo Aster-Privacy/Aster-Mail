@@ -446,7 +446,7 @@ export function AliasDirectoriesSection() {
                         </span>
                         <Button
                           aria-label={t("common.delete")}
-                          className="h-8 w-8 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
+                          className="trash_btn h-8 w-8 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
                           size="icon"
                           variant="ghost"
                           onClick={() => set_confirm_delete_id(directory.id)}

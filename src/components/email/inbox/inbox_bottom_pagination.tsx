@@ -102,6 +102,7 @@ export function BottomPagination({
                 key={`e-${idx}`}
                 ref={input_ref}
                 className="text-center"
+                placeholder={String(current_page + 1)}
                 size="sm"
                 style={{ width: "3rem", flex: "0 0 auto" }}
                 value={input_value}

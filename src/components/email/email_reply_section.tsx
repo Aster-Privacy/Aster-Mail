@@ -23,6 +23,7 @@ import type { Email } from "@/types/email";
 import { motion } from "framer-motion";
 import { useState, useCallback, useEffect, useRef } from "react";
 
+import { StatusAlert } from "@/components/ui/status_alert";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import EmojiPicker from "@/components/compose/emoji_picker";
 import {
@@ -370,13 +371,11 @@ export function EmailReplySection({
           </motion.div>
 
           {error_message && (
-            <div className="px-3 py-2 rounded-lg bg-red-600 border border-red-600">
-              <p className="text-sm text-white">{error_message}</p>
-            </div>
+            <StatusAlert tone="error">{error_message}</StatusAlert>
           )}
 
           {send_state === "queued" && (
-            <div className="px-3 py-2 rounded-lg bg-brand border border-brand">
+            <div className="px-3 py-2 rounded-lg bg-brand">
               <div className="flex items-center justify-between">
                 <p className="text-sm text-[var(--accent-fg,#ffffff)]">
                   {`${t("mail.sending_in")} ${countdown}${t("common.seconds")}...`}
@@ -400,11 +399,9 @@ export function EmailReplySection({
           )}
 
           {send_state === "sent" && (
-            <div className="px-3 py-2 rounded-lg bg-green-700 border border-green-700">
-              <p className="text-sm text-white">
-                {t("mail.reply_sent_successfully")}
-              </p>
-            </div>
+            <StatusAlert tone="success">
+              {t("mail.reply_sent_successfully")}
+            </StatusAlert>
           )}
 
           <motion.div

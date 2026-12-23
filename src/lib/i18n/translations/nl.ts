@@ -754,6 +754,13 @@ export const nl = {
     tag_icon_code: "Code",
     tag_icon_key: "Sleutel",
     tag_icon_link: "Koppeling",
+    tag_icon_graduation: "Afstudeerhoed",
+    tag_icon_book: "Boek",
+    tag_icon_pencil: "Potlood",
+    tag_icon_calculator: "Rekenmachine",
+    tag_icon_beaker: "Bekerglas",
+    tag_icon_language: "Taal",
+    pronouns_placeholder: "zij/haar, hij/hem, die/hen",
     tag_icon_package: "Pakket",
     tag_icon_home: "Home",
     tag_icon_truck: "Vrachtwagen",
@@ -1164,7 +1171,7 @@ export const nl = {
     failed_to_send_verification:
       "De verificatie-e-mail kon niet worden verzonden. Probeer het zo opnieuw.",
     failed_to_load_email:
-      "Deze e-mail is niet geladen. Vernieuw de pagina. De e-mail staat veilig op de server.",
+      "Deze e-mail is niet geladen.",
     failed_to_decrypt_email:
       "Deze e-mail kon op dit apparaat niet worden geopend. Vernieuw de pagina. Als het blijft mislukken, meld je dan af en weer aan.",
     failed_to_disable_2fa:
@@ -1360,7 +1367,9 @@ export const nl = {
       "Sommige bijlagen konden niet aan dit bericht worden toegevoegd.",
     image: "Afbeelding",
     system_email_tip: "Dit is een systeembericht van Aster",
-    personal_label_tip: "Je hebt het label ‘{{label}}’ gemaakt",
+    chip_folder_tip: "Map: {{folder}}",
+    chip_label_tip: "Label: {{label}}",
+    chip_domain_tip: "Verzonden naar een adres op {{domain}}",
     system: "Systeem",
     failed_to_permanently_delete: "Probeer het opnieuw.",
     failed_to_delete_emails: "Probeer het opnieuw.",
@@ -8322,6 +8331,9 @@ export const nl = {
     partner_choose: "Kies een optie",
     partner_higher_rate_hint:
       "Vermeld in je plan welk tarief je wilt en welk publiek je kunt bereiken.",
+    device_type_desktop: "Desktop",
+    device_type_mobile: "Mobiel",
+    device_type_web: "Webbrowser",
     partner_plan_hint:
       "Noem de pagina's, lijsten of video's waarin Aster zou verschijnen.",
     partner_apply_note:
@@ -8852,6 +8864,10 @@ export const nl = {
       "Bewerken staat uit omdat dit domein is verlopen. Verleng het om wijzigingen aan te brengen.",
     purchased_dns_lock_suspended:
       "Bewerken staat uit omdat dit domein is opgeschort.",
+    purchased_dns_lock_editing_off:
+      "Je kunt deze records bekijken, maar bewerken is op dit moment niet beschikbaar.",
+    purchased_dns_no_zone:
+      "Aster beheert geen DNS-records voor dit domein. Neem contact op met support om ze te wijzigen.",
     purchased_dns_unlock_title: "Bevestig dat jij het bent",
     purchased_dns_add: "Record toevoegen",
     purchased_dns_add_title: "Record toevoegen",
@@ -11580,6 +11596,8 @@ export const nl = {
     order_details: "Bestelgegevens",
     ordered_on: "Besteld op {{date}}",
     merchant: "Winkel",
+    merchant_placeholder: "Naam van winkel of bedrijf",
+    add_subject_placeholder: "Onderwerp toevoegen",
     order_number_label: "Bestelnummer",
     show_details: "Details tonen",
     hide_details: "Details verbergen",
@@ -11696,6 +11714,18 @@ export const nl = {
     scheduled_label: "Gepland",
     trashed_label: "Verwijderd",
     spam_label: "Spam",
+    spam_tip_general: "Dit bericht staat in je map Spam.",
+    spam_tip_moved: "Dit bericht is na ontvangst naar Spam verplaatst.",
+    spam_tip_sender:
+      "Je hebt ervoor gekozen om berichten van deze afzender naar Spam te sturen.",
+    spam_tip_rule:
+      "Een van je regels of adresinstellingen heeft dit bericht naar Spam gestuurd.",
+    spam_tip_filter:
+      "Het spamfilter heeft dit bericht als waarschijnlijke spam gemarkeerd.",
+    spam_tip_filter_unconfirmed:
+      "Het spamfilter heeft dit bericht gemarkeerd en het is niet geslaagd voor de controles die bevestigen wie het heeft verzonden.",
+    spam_tip_caution:
+      "Open geen links of bijlagen en deel geen persoonlijke gegevens, tenzij je de afzender vertrouwt.",
     attachment_chips_more: "+{{count}} meer",
     page_of_total: "Pagina {{current}} van {{total}}",
     page_jump_newest: "Nieuwste",
@@ -14647,8 +14677,10 @@ export const nl = {
       "Dit is het enige apparaat dat voor Aster Guard is goedgekeurd, dus je kunt het niet verwijderen of afmelden. Keur eerst een ander apparaat goed of zet Aster Guard uit.",
     error_backup_device_required:
       "Als je Aster Guard wilt inschakelen, log je eerst in bij Aster op een tweede apparaat, zoals je telefoon of een andere computer.",
-    setup_needs_backup_device:
-      "Als je Aster Guard wilt instellen, log je eerst in bij Aster op een tweede apparaat, zoals je telefoon of een andere computer. Voeg dat apparaat na het instellen toe aan Aster Guard, zodat je aanmeldingen nog steeds kunt goedkeuren als je dit apparaat kwijtraakt.",
+    step_phone_title: "Schakel het in op je telefoon",
+    step_phone_body: "Open Aster Mail en ga naar Instellingen > Aster Guard.",
+    step_device_title: "Voeg een tweede apparaat toe",
+    step_device_body: "Log in op een andere telefoon of computer, zodat je een reserve hebt.",
     error_device_pending:
       "Dit apparaat kan vanaf {{time}} verzoeken goedkeuren.",
     error_device_pending_soon:
@@ -15396,5 +15428,58 @@ export const nl = {
     screener_bypass_allowlist: "whitelist, veilige afzenders",
     screener_decisions_title:
       "toelaten, geblokkeerde afzenders, beslissing wijzigen",
+  },
+  plan_pricing: {
+    title: "Eén abonnement voor heel Aster.",
+    subtitle:
+      "Elk abonnement bevat end-to-end versleutelde e-mail en agenda, en elk betaald abonnement heeft 30 dagen geld-terug-garantie.",
+    tabs_label: "Type abonnement",
+    tab_personal: "Aster Personal",
+    tab_family: "Aster Family",
+    billing_label: "Factureringsperiode",
+    monthly: "Maandelijks",
+    annual: "Jaarlijks",
+    save_note: "Bespaar tot {{ percent }}% als je per jaar betaalt",
+    most_popular: "Populairst",
+    free_no_card: "Altijd gratis. Geen betaalkaart nodig.",
+    per_month_annual: "per maand, {{ amount }} per jaar gefactureerd",
+    per_month_monthly: "per maand, maandelijks gefactureerd",
+    save_per_year: "Je bespaart {{ amount }} per jaar",
+    save_if_annual: "Bespaar {{ amount }} met jaarlijkse facturering",
+    cta_free: "Gratis beginnen",
+    cta_plan: "{{ plan }} nemen",
+    card_guarantee: "30 dagen geld-terug-garantie",
+    apps_label: "Inbegrepen apps",
+    list_first: "{{ plan }} bevat:",
+    list_next: "Alles van {{ plan }}, plus:",
+    up_to: "Tot {{ number }}",
+    unlimited: "Onbeperkt",
+    storage: "versleutelde opslag",
+    shared_storage: "gedeelde opslag",
+    accounts: "aparte accounts",
+    alias_one: "e-mailalias",
+    aliases: "e-mailaliassen",
+    domain_one: "eigen domein",
+    domains: "eigen domeinen",
+    external_account_one: "gekoppeld e-mailaccount",
+    external_accounts: "gekoppelde e-mailaccounts",
+    folders: "mappen, labels en e-mailregels",
+    attachments: "bijlagen",
+    calendar_one_booking: "agenda's en 1 boekingspagina",
+    calendar_bookings: "agenda's en {{ booking }} boekingspagina's",
+    privacy: "End-to-end versleuteling en blokkering van trackers",
+    bridge: "Gebruik je Aster-adres in andere e-mailapps",
+    vanguard: "Aster Vanguard-appvergrendeling en Lockdown-modus",
+    display_address: "Domein of alias als hoofdadres",
+    family_aliases: "Gedeelde familie-aliassen",
+    notes_line:
+      "Prijzen zijn in Amerikaanse dollars. Je eerste betaalde abonnement heeft 30 dagen geld-terug-garantie, en je kunt op elk moment opzeggen.",
+    compare_all: "Alle functies vergelijken",
+    discounts_line:
+      "Studenten en journalisten krijgen na verificatie 12 maanden lang 30% korting op Star, Nova en Supernova.",
+    discounts_link: "Kijk of je in aanmerking komt",
+    shared_line:
+      "Als je een abonnement wilt delen, kies je Duo voor twee personen of Family voor maximaal zes.",
+    shared_link: "Duo en Family vergelijken",
   },
 };

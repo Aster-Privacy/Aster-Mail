@@ -178,6 +178,7 @@ export interface InboxEmail {
   expires_at?: string;
   expiry_type?: "sender" | "recipient";
   grouped_email_ids?: string[];
+  grouped_sent_count?: number;
   recipient_addresses?: string[];
   recipient_names?: string[];
   reply_to?: { name?: string; email: string };
@@ -185,6 +186,7 @@ export interface InboxEmail {
   send_error?: string;
   size_bytes?: number;
   payload_unavailable?: boolean;
+  is_decrypt_pending?: boolean;
   phishing_level?: "safe" | "suspicious" | "dangerous";
   list_unsubscribe?: string;
   list_unsubscribe_post?: string;

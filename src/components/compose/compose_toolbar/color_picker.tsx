@@ -274,6 +274,7 @@ export function ColorPickerPopover({
                   ref={hex_input_ref}
                   className="w-full bg-transparent"
                   maxLength={7}
+                  placeholder="#000000"
                   size="sm"
                   type="text"
                   value={custom_hex}

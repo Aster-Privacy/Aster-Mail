@@ -69,7 +69,9 @@ describe("scheduled failure banner", () => {
     await act(async () => apply_sending_status({ sending_limited: true }));
     const banner = await render("failed", "SENDING_LIMITED");
 
-    expect(banner?.className).toContain("bg-red-600");
+    expect(banner?.getAttribute("data-status-alert")).toBe("error");
+    expect(banner?.className).toContain("text-white");
+    expect(banner?.className).not.toMatch(/\bborder\b/);
     expect(banner?.textContent).toContain("Sending is limited");
     expect(banner?.textContent).toContain(
       "You can still read, search and export all of your mail.",
@@ -86,7 +88,9 @@ describe("scheduled failure banner", () => {
     await act(async () => apply_sending_status({ sending_limited: true }));
     const banner = await render("failed", null);
 
-    expect(banner?.className).toContain("bg-red-600");
+    expect(banner?.getAttribute("data-status-alert")).toBe("error");
+    expect(banner?.className).toContain("text-white");
+    expect(banner?.className).not.toMatch(/\bborder\b/);
     expect(banner?.textContent).not.toContain("Sending is limited");
   });
 

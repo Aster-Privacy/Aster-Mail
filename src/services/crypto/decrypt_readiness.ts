@@ -204,6 +204,13 @@ export function is_decrypt_pending(id: string | undefined): boolean {
   return pending_ids.has(id ?? ANONYMOUS_PENDING_ID);
 }
 
+export function keep_decrypt_pending(ids: readonly string[]): void {
+  if (ids.length === 0) return;
+
+  ids.forEach((id) => pending_ids.add(id));
+  if (are_keys_settled()) schedule_backoff_retry();
+}
+
 export function on_pending_decrypt_retry(listener: RetryListener): () => void {
   retry_listeners.add(listener);
 

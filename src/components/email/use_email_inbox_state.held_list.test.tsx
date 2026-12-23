@@ -54,6 +54,13 @@ vi.mock("@/services/category_index", () => ({
   is_index_capped: () => false,
 }));
 
+vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/memory_key_store")
+  >()),
+  has_passphrase_in_memory: () => harness.has_passphrase,
+}));
+
 vi.mock("@/hooks/use_sidebar_aliases", () => ({
   get_alias_hash_by_address: () => null,
 }));
@@ -70,6 +77,7 @@ vi.mock("@/components/email/inbox/use_inbox_selection_menu", () => ({
   use_inbox_selection_menu: () => null,
 }));
 
+const { note_removed_ids } = await import("@/services/removed_items");
 const { use_email_inbox_state } =
   await import("@/components/email/use_email_inbox_state");
 
@@ -98,10 +106,14 @@ const harness: {
   email_state: EmailState;
   state: InboxState | null;
   view_overrides: Record<string, unknown>;
+  has_passphrase: boolean;
+  split_email_id: string | null;
 } = {
   email_state: loading_state(),
   state: null,
   view_overrides: {},
+  has_passphrase: true,
+  split_email_id: null,
 };
 
 const view_state = {
@@ -183,6 +195,7 @@ function sent_email(id: string): InboxEmail {
 function Probe({ current_view }: { current_view: string }): null {
   harness.state = use_email_inbox_state({
     current_view,
+    split_email_id: harness.split_email_id,
     on_settings_click: noop,
     on_view_change: spies.view_change,
   });
@@ -256,6 +269,8 @@ describe("use_email_inbox_state keeps the previous list while a view loads", () 
     spies.refresh.mockClear();
     spies.view_change.mockClear();
     harness.view_overrides = {};
+    harness.has_passphrase = true;
+    harness.split_email_id = null;
   });
 
   afterEach(() => {
@@ -293,6 +308,31 @@ describe("use_email_inbox_state keeps the previous list while a view loads", () 
       "se0",
       "se1",
     ]);
+  });
+
+  it("does not bring back a list that was behind the open message", async () => {
+    harness.view_overrides = {
+      preferences: {
+        conversation_grouping: true,
+        custom_categories: [],
+        email_view_mode: "fullpage",
+      },
+    };
+    harness.split_email_id = "in0";
+    await render("inbox", loaded("in", 3));
+
+    harness.split_email_id = null;
+    await render("sent", loading_state());
+    expect(state().held_rows).toBeNull();
+
+    await render("sent", loaded("se", 2));
+    expect(state().filtered_emails.map((row) => row.id)).toEqual([
+      "se0",
+      "se1",
+    ]);
+
+    await render("archive", loading_state());
+    expect(held_ids()).toEqual(["se0", "se1"]);
   });
 
   it("ends rapid switching on the last view only", async () => {
@@ -337,7 +377,9 @@ describe("use_email_inbox_state keeps the previous list while a view loads", () 
 
   it("goes back to the view whose rows are on screen", async () => {
     harness.view_overrides = {
-      folders_state: { folders: [{ folder_token: "abc", is_password_protected: false }] },
+      folders_state: {
+        folders: [{ folder_token: "abc", is_password_protected: false }],
+      },
     };
     await render("folder-abc", loaded("fo", 2));
     await render("sent", loading_state());
@@ -355,7 +397,9 @@ describe("use_email_inbox_state keeps the previous list while a view loads", () 
     expect(state().held_rows).toBeNull();
     expect(state().return_to_held_list).toBeNull();
     harness.view_overrides = {
-      folders_state: { folders: [{ folder_token: "abc", is_password_protected: true }] },
+      folders_state: {
+        folders: [{ folder_token: "abc", is_password_protected: true }],
+      },
     };
     await render("sent", loading_state());
     expect(state().held_rows).toBeNull();
@@ -380,5 +424,61 @@ describe("use_email_inbox_state keeps the previous list while a view loads", () 
     set_online(true);
 
     expect(spies.refresh).not.toHaveBeenCalled();
+  });
+
+  it("holds the rows while categories turn off and back on", async () => {
+    const categories_on = {
+      categories: { enabled: true, active_category: "primary", counts: {} },
+    };
+
+    harness.view_overrides = categories_on;
+    await render("inbox", loaded("ca", 3));
+
+    harness.view_overrides = {};
+    await render("inbox", loading_state());
+    expect(state().list_load_blocked).toBe(false);
+    expect(held_ids()).toEqual(["ca0", "ca1", "ca2"]);
+
+    await render("inbox", loaded("al", 2));
+    expect(state().held_rows).toBeNull();
+
+    harness.view_overrides = categories_on;
+    await render("inbox", loading_state());
+    expect(state().list_load_blocked).toBe(false);
+    expect(held_ids()).toEqual(["al0", "al1"]);
+
+    await render("inbox", loaded("ca", 3));
+    expect(state().held_rows).toBeNull();
+  });
+
+  it("holds the rows while the same list reloads from nothing", async () => {
+    await render("inbox", loaded("in", 3));
+    await render("inbox", loading_state());
+
+    expect(state().list_pending).toBe(true);
+    expect(held_ids()).toEqual(["in0", "in1", "in2"]);
+
+    await render("inbox", loaded("ne", 2));
+    expect(state().held_rows).toBeNull();
+  });
+
+  it("drops the rows of the same list once the keys are gone", async () => {
+    await render("inbox", loaded("in", 3));
+    harness.has_passphrase = false;
+    await render("inbox", loading_state());
+
+    expect(state().held_rows).toBeNull();
+  });
+
+  it("does not bring back rows that were removed", async () => {
+    await render("inbox", loaded("in", 1));
+    note_removed_ids(["in0"]);
+    await render("inbox", loading_state());
+    expect(state().held_rows).toBeNull();
+
+    await act(async () => {
+      vi.advanceTimersByTime(20_000);
+    });
+    expect(state().held_rows).toBeNull();
   });
 });

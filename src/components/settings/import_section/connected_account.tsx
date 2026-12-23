@@ -351,6 +351,7 @@ export function ConnectedAccountCard({
             </Button>
           )}
           <Button
+            className="trash_btn"
             aria-label={t("settings.connected_accounts_disconnect")}
             disabled={
               (is_setting_up_folders && !needs_reauth) || purging_active

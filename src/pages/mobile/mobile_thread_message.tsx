@@ -106,6 +106,11 @@ import {
 } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import { PgpPasswordProtectedMessage } from "@/components/email/pgp_password_prompt";
+import {
+  UnopenedMessageNotice,
+  unopened_message_preview_key,
+} from "@/components/email/unopened_message_notice";
+import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
 import { use_translatable_message } from "@/components/email/translation_request_store";
 import {
   is_lockdown_enabled,
@@ -270,6 +275,7 @@ function MobileThreadMessageContent({
       is_ratchet_envelope(message.body) ||
       is_ratchet_envelope(message.html_content));
 
+  use_unavailable_retry(message.id, !!message.payload_unavailable);
   use_translatable_message(
     message.id,
     !password_protected &&
@@ -306,11 +312,13 @@ function MobileThreadMessageContent({
     override: plain_view_override,
   });
 
+  const unopened_preview_key = unopened_message_preview_key(message);
   const collapsed_preview = useMemo(() => {
     if (password_protected) {
       return t("mail.pgp_password_protected_title");
     }
     if (is_decrypt_pending) return "";
+    if (unopened_preview_key) return t(unopened_preview_key);
 
     if (
       clean_body === RATCHET_UNDECRYPTABLE_SENTINEL ||
@@ -323,7 +331,13 @@ function MobileThreadMessageContent({
       .trim();
 
     return clip_with_ellipsis(plain, 60);
-  }, [clean_body, is_decrypt_pending, password_protected, t]);
+  }, [
+    clean_body,
+    is_decrypt_pending,
+    password_protected,
+    t,
+    unopened_preview_key,
+  ]);
 
   const is_system = is_system_email(message);
   const is_trusted_sender = is_aster_trusted_sender(message);
@@ -812,7 +826,9 @@ function MobileThreadMessageContent({
       <SenderIdentityNotice className="mx-4 mb-3" message={message} />
 
       <div className={`overflow-hidden ${is_system ? "pt-2 pb-1" : ""}`}>
-        {password_protected ? (
+        {message.payload_unavailable || message.decrypt_failed ? (
+          <UnopenedMessageNotice message={message} />
+        ) : password_protected ? (
           <PgpPasswordProtectedMessage
             body={message.body}
             className="px-4 py-3"

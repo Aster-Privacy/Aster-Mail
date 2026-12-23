@@ -38,11 +38,11 @@ import {
   IslandDivider,
   IslandRow,
   IslandSection,
+  Tooltip,
 } from "@aster/ui";
 
 import { EncryptionFlowBanner } from "@/components/settings/encryption/encryption_flow_banner";
 import { InfoPopover } from "@/components/ui/info_popover";
-import { HoverInfo } from "@/components/ui/hover_info";
 import { use_i18n } from "@/lib/i18n/context";
 import { clamp_password } from "@/services/sanitize";
 import { Input } from "@/components/ui/input";
@@ -142,13 +142,9 @@ export function KeyRotationPanel({
               }
               label={t("settings.your_encryption_key")}
               trailing={
-                <HoverInfo
-                  description={t("settings.info_active_key_description")}
-                  label={t("settings.info_active_key_title")}
-                  title={t("settings.info_active_key_title")}
-                >
+                <Tooltip tip={t("settings.info_active_key_description")}>
                   <span
-                    className="inline-flex items-center gap-1 text-[12px] font-semibold"
+                    className="inline-flex cursor-default items-center gap-1 text-[12px] font-semibold"
                     style={{ color: "var(--color-success)" }}
                   >
                     <CheckCircleIcon
@@ -157,7 +153,7 @@ export function KeyRotationPanel({
                     />
                     {t("common.active")}
                   </span>
-                </HoverInfo>
+                </Tooltip>
               }
             />
 

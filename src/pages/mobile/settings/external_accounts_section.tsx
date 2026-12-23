@@ -216,6 +216,7 @@ export function ExternalAccountsSection({
                     className="w-full"
                     max={65535}
                     min={1}
+                    placeholder={state.form_protocol === "imap" ? "993" : "995"}
                     type="number"
                     value={state.form_port}
                     onChange={(e) => state.handle_port_change(e.target.value)}
@@ -250,7 +251,7 @@ export function ExternalAccountsSection({
                     placeholder={
                       state.editing_account
                         ? state.t("settings.re_enter_password")
-                        : ""
+                        : state.t("settings.enter_your_password_placeholder")
                     }
                     type={state.show_password ? "text" : "password"}
                     value={state.form_password}
@@ -334,6 +335,7 @@ export function ExternalAccountsSection({
                         className="w-full"
                         max={65535}
                         min={1}
+                        placeholder="587"
                         type="number"
                         value={state.form_smtp_port}
                         onChange={(e) =>
@@ -372,7 +374,9 @@ export function ExternalAccountsSection({
                         placeholder={
                           state.editing_account
                             ? state.t("settings.re_enter_password")
-                            : ""
+                            : state.t(
+                                "settings.enter_your_password_placeholder",
+                              )
                         }
                         type={state.show_smtp_password ? "text" : "password"}
                         value={state.form_smtp_password}

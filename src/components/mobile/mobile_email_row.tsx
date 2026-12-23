@@ -64,6 +64,7 @@ import {
 } from "@/lib/utils";
 import { use_should_reduce_motion } from "@/provider";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   trusted_sender_name,
   use_sender_trust,
@@ -84,6 +85,8 @@ import {
   outgoing_profile_email,
   outgoing_recipient_names,
   resolve_list_display_name,
+  sent_conversation_participants,
+  row_text_state,
 } from "@/hooks/email_list_helpers";
 import { haptic_long_press, haptic_impact } from "@/native/haptic_feedback";
 import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
@@ -453,9 +456,13 @@ export const MobileEmailRow = memo(function MobileEmailRow(
     t("common.unknown_sender"),
   );
   const via_domain = outgoing_names ? null : custom_forward_via_domain(email);
+  const sent_participants = sent_conversation_participants(
+    email,
+    t("common.me"),
+  );
   const display_name_label = resolve_list_display_name({
-    outgoing_names,
-    thread_participant_names: undefined,
+    outgoing_names: sent_participants ? null : outgoing_names,
+    thread_participant_names: sent_participants ?? undefined,
     fallback_name: list_sender_name,
     to_prefix: t("mail.to"),
   });
@@ -468,6 +475,8 @@ export const MobileEmailRow = memo(function MobileEmailRow(
     email.item_type === "received" ? email.routing_token : undefined,
     email.item_type === "received" ? alias_candidates_key : "",
   );
+
+  const text_state = row_text_state(email);
 
   const row_content = (
     <div
@@ -496,19 +505,23 @@ export const MobileEmailRow = memo(function MobileEmailRow(
     >
       {show_avatar ? (
         <div className="relative mt-0.5 shrink-0">
-          <ProfileAvatar
-            email={show_sender_email}
-            name={list_sender_name}
-            plain={marks_hidden}
-            sender_authenticated={
-              !marks_hidden &&
-              is_aster_trusted_sender(
-                trust_source_for_display(email, show_sender_email),
-              )
-            }
-            size="md"
-            use_domain_logo={sender_logo_auth_ok(email)}
-          />
+          {text_state.is_sender_pending ? (
+            <Skeleton className="h-10 w-10 rounded-full" />
+          ) : (
+            <ProfileAvatar
+              email={show_sender_email}
+              name={list_sender_name}
+              plain={marks_hidden}
+              sender_authenticated={
+                !marks_hidden &&
+                is_aster_trusted_sender(
+                  trust_source_for_display(email, show_sender_email),
+                )
+              }
+              size="md"
+              use_domain_logo={sender_logo_auth_ok(email)}
+            />
+          )}
           {selection_mode && is_selected && (
             <motion.div
               animate={{ scale: 1, opacity: 1 }}
@@ -569,7 +582,13 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             }`}
             dir="auto"
           >
-            {display_name_label}
+            {text_state.is_sender_pending ? (
+              <Skeleton className="inline-block h-[0.75em] w-28 rounded-full" />
+            ) : text_state.is_unreadable ? (
+              t("common.unknown_sender")
+            ) : (
+              display_name_label
+            )}
           </span>
 
           {via_domain && (
@@ -659,7 +678,17 @@ export const MobileEmailRow = memo(function MobileEmailRow(
               if (!selection_mode) e.preventDefault();
             }}
           >
-            {email.subject || t("mail.no_subject")}
+            {text_state.is_subject_pending ? (
+              <Skeleton className="inline-block h-[0.75em] w-3/5 rounded-full" />
+            ) : text_state.is_unreadable ? (
+              t(
+                email.payload_unavailable
+                  ? "common.message_temporarily_unavailable"
+                  : "mail.encrypted_message_unavailable",
+              )
+            ) : (
+              email.subject || t("mail.no_subject")
+            )}
           </span>
 
           <div className="flex shrink-0 items-center gap-1">
@@ -704,7 +733,13 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             className="min-w-0 flex-1 truncate text-[13px] leading-tight text-[var(--text-muted)]"
             dir="auto"
           >
-            {show_preview ? strip_preview_filler(email.preview) : ""}
+            {show_preview && text_state.is_preview_pending ? (
+              <Skeleton className="inline-block h-[0.75em] w-4/5 rounded-full" />
+            ) : show_preview ? (
+              strip_preview_filler(email.preview)
+            ) : (
+              ""
+            )}
           </span>
 
           <div

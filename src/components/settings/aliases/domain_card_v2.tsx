@@ -467,7 +467,7 @@ export function DomainCardV2({
           {!is_shared && (
             <Button
               aria-label={t("common.delete")}
-              className={`relative row-start-1 col-start-4 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)] ${has_action ? "@lg:col-start-5" : ""}`}
+              className={`trash_btn relative row-start-1 col-start-4 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)] ${has_action ? "@lg:col-start-5" : ""}`}
               disabled={deleting}
               size="icon"
               variant="ghost"

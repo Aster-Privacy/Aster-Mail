@@ -798,6 +798,8 @@ export function use_category_inbox(
     return () => clearTimeout(timer);
   }, [enabled, state.is_loading, active_category]);
 
+  const prefetching_ref = useRef(new Set<string>());
+
   const page_cache_key = useCallback(
     (target_page: number, ids: string[]): string =>
       build_page_cache_key(active_category, target_page, page_variant, ids),
@@ -816,9 +818,17 @@ export function use_category_inbox(
 
       if (ids.length === 0) return true;
 
-      return page_cache.current.has(page_cache_key(target_page, ids));
+      return (
+        page_cache.current.has(page_cache_key(target_page, ids)) ||
+        (category_row_cache.owner === (user?.email ?? null) &&
+          assemble_cached_page(
+            row_store.current,
+            ids,
+            is_representative_unread,
+          ) !== null)
+      );
     },
-    [active_category, page_cache_key, read_filter],
+    [active_category, page_cache_key, read_filter, user?.email],
   );
 
   const load_page = useCallback(
@@ -1382,7 +1392,6 @@ export function use_category_inbox(
   // settled, so switching tabs renders from cache instead of a skeleton.
   useEffect(() => {
     if (!enabled) return;
-    if (page !== 0) return;
     if (read_filter !== "all") return;
     if (!state.has_initial_load || state.is_loading) return;
     if (!is_index_readable()) return;
@@ -1398,11 +1407,20 @@ export function use_category_inbox(
     const timer = setTimeout(() => {
       if (stale()) return;
       void (async () => {
-        const tabs = get_active_tabs()
-          .filter((tab) => tab !== active_category)
-          .slice(0, PREFETCH_MAX_TABS);
+        const other_tabs =
+          page === 0
+            ? get_active_tabs()
+                .filter((tab) => tab !== active_category)
+                .slice(0, PREFETCH_MAX_TABS)
+            : [];
+        const targets = [
+          ...(windowed_ref.current
+            ? []
+            : [{ tab: active_category, at: page + 1, limit: page_size }]),
+          ...other_tabs.map((tab) => ({ tab, at: 0, limit: batch_size })),
+        ];
 
-        for (const tab of tabs) {
+        for (const { tab, at, limit } of targets) {
           for (
             let waits = 0;
             fetch_in_flight_ref.current && waits < PREFETCH_BUSY_MAX_WAITS;
@@ -1413,13 +1431,14 @@ export function use_category_inbox(
           }
           if (cancelled || stale()) return;
 
-          const ids = get_page_ids(tab, 0, batch_size);
+          const ids = get_page_ids(tab, at, limit);
 
           if (ids.length === 0) continue;
 
-          const key = build_page_cache_key(tab, 0, page_variant, ids);
+          const key = build_page_cache_key(tab, at, page_variant, ids);
 
           if (page_cache.current.has(key)) continue;
+          if (prefetching_ref.current.has(key)) continue;
           if (
             assemble_cached_page(
               row_store.current,
@@ -1430,6 +1449,7 @@ export function use_category_inbox(
             continue;
           }
 
+          prefetching_ref.current.add(key);
           try {
             const { emails: fetched, request_ok } =
               await fetch_mail_by_ids_reconciled(ids, format_options, account);
@@ -1454,9 +1474,13 @@ export function use_category_inbox(
 
             touch_cache_entry(page_cache.current, key, grouped);
             remember_rows(row_store.current, grouped);
-            schedule_list_snapshot(`category:${tab}`, account, key, grouped);
+            if (at === 0) {
+              schedule_list_snapshot(`category:${tab}`, account, key, grouped);
+            }
           } catch {
             return;
+          } finally {
+            prefetching_ref.current.delete(key);
           }
         }
       })();
@@ -1514,7 +1538,7 @@ export function use_category_inbox(
       !is_build_stalled()
     ) {
       const can_paint_early =
-        page === 0 &&
+        (page === 0 || ids.length >= page_size) &&
         preferences.inbox_sort_order !== "oldest_first" &&
         ids.length > 0 &&
         (ids.length >= page_size ||

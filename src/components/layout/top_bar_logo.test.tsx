@@ -18,6 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -97,5 +100,19 @@ describe("TopBarLogo", () => {
     expect(logo("wordmark_light").classList.contains("hidden")).toBe(false);
     expect(logo("wordmark_light").classList.contains("dark:hidden")).toBe(true);
     expect(logo("wordmark_dark").classList.contains("dark:block")).toBe(true);
+  });
+
+  it("points every product at logo files that ship with the app", () => {
+    for (const product of ["mail", "domains"] as const) {
+      act(() => {
+        root.render(<TopBarLogo is_rail_header product={product} />);
+      });
+
+      for (const img of logo_images()) {
+        const src = img.getAttribute("src") ?? "";
+
+        expect(existsSync(resolve("public", src.slice(1))), src).toBe(true);
+      }
+    }
   });
 });

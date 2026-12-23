@@ -50,6 +50,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown_menu";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { show_toast } from "@/components/toast/simple_toast";
 import { copy_text } from "@/utils/copy_text";
 import {
@@ -166,6 +171,33 @@ export function RecipientBadge({
       : t("common.click_to_encrypt")
     : lock_label;
 
+  const has_info = encryption_status !== "checking" && !is_toggleable;
+
+  const lock_button = (
+    <button
+      aria-label={lock_title}
+      aria-pressed={is_toggleable ? pgp_active : undefined}
+      className={`flex items-center transition-opacity hover:opacity-80${is_toggleable ? " cursor-pointer" : ""}`}
+      style={{
+        color: lock_color,
+        opacity:
+          encryption_status === "checking"
+            ? 0.4
+            : is_toggleable && !pgp_active
+              ? 0.7
+              : 1,
+      }}
+      title={encryption_status === "checking" ? undefined : lock_title}
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        if (is_toggleable) on_toggle_encryption?.();
+      }}
+    >
+      <LockIcon size={12} />
+    </button>
+  );
+
   return (
     <div
       className={cn(
@@ -175,60 +207,30 @@ export function RecipientBadge({
     >
       {encryption_status && (
         <span className="relative flex-shrink-0 flex items-center">
-          <button
-            aria-label={lock_title}
-            aria-pressed={is_toggleable ? pgp_active : undefined}
-            className={`flex items-center transition-opacity hover:opacity-80${is_toggleable ? " cursor-pointer" : ""}`}
-            style={{
-              color: lock_color,
-              opacity:
-                encryption_status === "checking"
-                  ? 0.4
-                  : is_toggleable && !pgp_active
-                    ? 0.7
-                    : 1,
-            }}
-            title={encryption_status === "checking" ? undefined : lock_title}
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (encryption_status === "checking") return;
-              if (is_toggleable) {
-                on_toggle_encryption?.();
-
-                return;
-              }
-              set_info_open((o) => !o);
-            }}
-          >
-            <LockIcon size={12} />
-          </button>
-          {info_open && encryption_status !== "checking" && (
-            <>
-              <div
-                className="fixed inset-0 z-40"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  set_info_open(false);
-                }}
-              />
-              <div
-                className="aster_floating aster_floating_anim absolute start-0 top-full mt-1 z-50 w-60 p-2.5"
-                data-state="open"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="flex items-center gap-1.5">
-                  <span className="flex-shrink-0" style={{ color: lock_color }}>
-                    <LockIcon size={14} />
-                  </span>
-                  <p className="text-xs font-medium text-txt-primary">
-                    {lock_label}
-                  </p>
-                </div>
-                <p className="text-xs text-txt-muted mt-1 ps-5">{lock_desc}</p>
+          <Popover open={info_open && has_info} onOpenChange={set_info_open}>
+            {has_info ? (
+              <PopoverTrigger asChild>{lock_button}</PopoverTrigger>
+            ) : (
+              lock_button
+            )}
+            <PopoverContent
+              align="start"
+              aria-label={lock_label}
+              className="w-60 max-w-[calc(100vw-1rem)] p-2.5 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto"
+              collisionPadding={8}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="flex-shrink-0" style={{ color: lock_color }}>
+                  <LockIcon size={14} />
+                </span>
+                <p className="text-xs font-medium text-txt-primary">
+                  {lock_label}
+                </p>
               </div>
-            </>
-          )}
+              <p className="text-xs text-txt-muted mt-1 ps-5">{lock_desc}</p>
+            </PopoverContent>
+          </Popover>
         </span>
       )}
       {with_menu ? (

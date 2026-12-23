@@ -226,6 +226,7 @@ export function build_context_menu_actions(
       ),
       action_type: "restore",
       email_ids: all_ids,
+      conversation_ids: [email.id],
       on_undo: async () => {
         revert_stat_deltas(deltas);
         await result.undo();
@@ -494,6 +495,7 @@ export function build_context_menu_actions(
           message: t("common.restored_from_trash"),
           action_type: "restore",
           email_ids: grouped_ids,
+          conversation_ids: [email.id],
           on_undo: async () => {
             revert_stat_deltas(deltas);
             await set_thread_trashed(email.thread_token!, grouped_ids, true);
@@ -694,6 +696,7 @@ export function build_context_menu_actions(
         ),
         action_type: "restore",
         email_ids: all_ids,
+        conversation_ids: [email.id],
         on_undo: async () => {
           revert_stat_deltas(deltas);
           await batch_archive({ ids: all_ids, tier: "hot" });

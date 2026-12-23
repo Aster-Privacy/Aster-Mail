@@ -21,6 +21,7 @@
 import { useSyncExternalStore } from "react";
 import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
 
+import { StatusAlert } from "@/components/ui/status_alert";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   is_repeated_delivery,
@@ -46,23 +47,14 @@ export function RepeatedDeliveryNotice({
   if (!repeated) return null;
 
   return (
-    <div
-      className={`flex items-start gap-2 rounded-xl border px-3 py-2 ${className}`}
+    <StatusAlert
+      className={className}
       data-repeated-delivery=""
+      icon={ShieldExclamationIcon}
       role="alert"
-      style={{
-        backgroundColor: "var(--cat-amber-soft)",
-        borderColor: "var(--cat-amber-border)",
-      }}
+      tone="warning"
     >
-      <ShieldExclamationIcon
-        aria-hidden="true"
-        className="mt-0.5 h-4 w-4 flex-shrink-0"
-        style={{ color: "var(--cat-amber-fg)" }}
-      />
-      <p className="min-w-0 flex-1 text-[13px] leading-snug text-txt-secondary">
-        {t("mail.repeated_delivery")}
-      </p>
-    </div>
+      <p>{t("mail.repeated_delivery")}</p>
+    </StatusAlert>
   );
 }

@@ -54,6 +54,11 @@
   margin: 5px;
 }
 
+.account_menu_row > span:first-child:not(.plan_ring) > * {
+  width: 42px !important;
+  height: 42px !important;
+}
+
 .account_menu_manage {
   align-self: center;
   padding: 0 18px;

@@ -583,6 +583,7 @@ function SetupDuressPinModal({
                   disabled={verifying_creds}
                   maxLength={128}
                   name="password"
+                  placeholder={t("settings.enter_your_password_placeholder")}
                   size="md"
                   type={show_password ? "text" : "password"}
                   value={password}
@@ -622,6 +623,7 @@ function SetupDuressPinModal({
                   disabled={verifying_creds}
                   inputMode="numeric"
                   maxLength={6}
+                  placeholder="000000"
                   size="md"
                   type="text"
                   value={totp_code}

@@ -111,6 +111,7 @@ export function group_emails_by_thread(emails: InboxEmail[]): InboxEmail[] {
       const grouped: InboxEmail = {
         ...email,
         grouped_email_ids: [email.id],
+        grouped_sent_count: email.item_type === "sent" ? 1 : 0,
       };
 
       thread_map.set(email.thread_token, grouped);
@@ -120,6 +121,10 @@ export function group_emails_by_thread(emails: InboxEmail[]): InboxEmail[] {
         ...(existing.grouped_email_ids || [existing.id]),
         email.id,
       ];
+
+      if (email.item_type === "sent") {
+        existing.grouped_sent_count = (existing.grouped_sent_count ?? 0) + 1;
+      }
 
       const existing_count = existing.thread_message_count ?? 1;
       const incoming_count = email.thread_message_count ?? 1;

@@ -121,20 +121,26 @@ describe("checkout details", () => {
     );
   });
 
-  it("shows five steps joined by arrows after payment", async () => {
+  it("joins the five steps after payment with arrows at every width", async () => {
     await act(async () => {
       root.render(<AfterPaySteps />);
     });
 
-    const steps = container.querySelectorAll(
-      '[data-testid="domain-after-pay"] li',
+    const steps = Array.from(
+      container.querySelectorAll('[data-testid="domain-after-pay"] li'),
     );
+    const arrows = steps.map((step) => step.querySelector("svg"));
 
     expect(steps).toHaveLength(5);
     expect(steps[0].textContent).toBe("settings.domain_purchase_step_payment");
-    expect(steps[0].querySelector("svg")).not.toBeNull();
     expect(steps[4].textContent).toBe("settings.domain_purchase_step_done");
-    expect(steps[4].querySelector("svg")).toBeNull();
+    expect(arrows[0]).toBeNull();
+
+    for (const arrow of arrows.slice(1)) {
+      expect(arrow).not.toBeNull();
+      expect(arrow?.classList.contains("hidden")).toBe(false);
+      expect(arrow?.classList.contains("rtl:-scale-x-100")).toBe(true);
+    }
   });
 
   it("answers five common questions", async () => {

@@ -18,6 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  message_chip_tip,
+  system_folder_chip_tip,
+} from "@/components/email/message_chip_tip";
 import type {} from "@/types/email";
 import type {} from "@/hooks/use_attachment_previews";
 
@@ -108,6 +112,8 @@ import {
   outgoing_profile_email,
   outgoing_recipient_names,
   resolve_list_display_name,
+  row_text_state,
+  sent_conversation_participants,
 } from "@/hooks/email_list_helpers";
 import { empty_selection_snapshot } from "@/components/email/inbox/selection_snapshot";
 import {
@@ -124,6 +130,8 @@ import { use_has_unseen_reaction } from "@/services/unseen_reactions";
 import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
 import { is_list_email_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import { resolve_mail_location } from "@/lib/system_move_targets";
+import { SkeletonLine } from "@/components/email/inbox_email_list_item/row_skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
@@ -166,6 +174,7 @@ export const InboxEmailListItem = memo(
         email.thread_message_count,
       );
       const has_new_reaction = use_has_unseen_reaction(email);
+      const text_state = row_text_state(email);
 
       use_unavailable_retry(email.id, email.payload_unavailable === true);
       const listed_attachments =
@@ -225,6 +234,10 @@ export const InboxEmailListItem = memo(
       const list_participant_names = sender_trust
         ? undefined
         : email.thread_participant_names;
+      const sent_participants = sent_conversation_participants(
+        email,
+        t("common.me"),
+      );
       const via_domain =
         outgoing_names || (list_participant_names?.length ?? 0) > 1
           ? null
@@ -580,7 +593,9 @@ export const InboxEmailListItem = memo(
                       : "group-hover/avatar:opacity-0",
                   )}
                 >
-                  {is_system_email(email) && !system_contact_photo ? (
+                  {text_state.is_sender_pending ? (
+                    <Skeleton className="size-full rounded-full" />
+                  ) : is_system_email(email) && !system_contact_photo ? (
                     <img
                       alt={t("common.aster_mail")}
                       className={cn(
@@ -668,22 +683,31 @@ export const InboxEmailListItem = memo(
                   </span>
                 )}
 
-              <span
-                className={cn(
-                  "truncate text-sm",
-                  email.is_read
-                    ? "font-normal text-txt-muted"
-                    : "font-semibold text-txt-primary",
-                )}
-                dir="auto"
-              >
-                {resolve_list_display_name({
-                  outgoing_names,
-                  thread_participant_names: list_participant_names,
-                  fallback_name: list_sender_name,
-                  to_prefix: t("mail.to"),
-                })}
-              </span>
+              {text_state.is_sender_pending ? (
+                <SkeletonLine className="text-sm w-24 sm:w-28 max-w-full" />
+              ) : (
+                <span
+                  className={cn(
+                    "truncate text-sm",
+                    email.is_read
+                      ? "font-normal text-txt-muted"
+                      : "font-semibold text-txt-primary",
+                  )}
+                  dir="auto"
+                >
+                  {text_state.is_unreadable
+                    ? t("common.unknown_sender")
+                    : resolve_list_display_name({
+                        outgoing_names: sent_participants
+                          ? null
+                          : outgoing_names,
+                        thread_participant_names:
+                          sent_participants ?? list_participant_names,
+                        fallback_name: list_sender_name,
+                        to_prefix: t("mail.to"),
+                      })}
+                </span>
+              )}
 
               {via_domain && (
                 <span
@@ -799,6 +823,7 @@ export const InboxEmailListItem = memo(
                     className="flex-shrink-0 hidden sm:inline-flex text-xs"
                     label={t("mail.archived_label")}
                     muted={email.is_read}
+                    tip={system_folder_chip_tip(t, "archive", email)}
                     variant="archived"
                   />
                 )}
@@ -808,6 +833,7 @@ export const InboxEmailListItem = memo(
                   className="flex-shrink-0 hidden sm:inline-flex text-xs"
                   label={t("mail.trashed_label")}
                   muted={email.is_read}
+                  tip={system_folder_chip_tip(t, "trash", email)}
                   variant="trashed"
                 />
               )}
@@ -817,6 +843,7 @@ export const InboxEmailListItem = memo(
                   className="flex-shrink-0 hidden sm:inline-flex text-xs"
                   label={t("mail.spam_label")}
                   muted={email.is_read}
+                  tip={system_folder_chip_tip(t, "spam", email)}
                   variant="spam"
                 />
               )}
@@ -835,6 +862,9 @@ export const InboxEmailListItem = memo(
                   icon="globe"
                   label={custom_domain_label}
                   muted={email.is_read}
+                  tip={t("common.chip_domain_tip", {
+                    domain: custom_domain_label,
+                  })}
                   variant="blue"
                 />
               )}
@@ -880,6 +910,7 @@ export const InboxEmailListItem = memo(
                         icon={(folder.icon as TagIconName) || "folder"}
                         label={folder.name}
                         muted={email.is_read}
+                        tip={message_chip_tip(t, "folder", folder.name)}
                         variant={hex_to_variant(folder_color)}
                       />
                     );
@@ -901,8 +932,8 @@ export const InboxEmailListItem = memo(
                       custom_color={tag.color}
                       icon={tag.icon as TagIconName}
                       label={tag.name}
-                      tip={t("common.personal_label_tip", { label: tag.name })}
                       show_icon={!!tag.icon}
+                      tip={message_chip_tip(t, "label", tag.name)}
                       variant={
                         tag.color ? hex_to_variant(tag.color) : "neutral"
                       }
@@ -931,49 +962,68 @@ export const InboxEmailListItem = memo(
                 </span>
               )}
 
-              <div
-                data-mail-text=""
-                className={cn(
-                  "text-sm min-w-[40%] flex-1 whitespace-nowrap truncate select-text",
-                  show_email_preview && (search_preview_node || email.preview)
-                    ? "text-txt-muted"
-                    : email.is_read
-                      ? "text-txt-tertiary"
-                      : "text-txt-primary",
-                )}
-              >
-                <span
+              {text_state.is_subject_pending ? (
+                <SkeletonLine className="text-sm w-2/5 shrink-0" />
+              ) : (
+                <div
+                  data-mail-text=""
                   className={cn(
-                    "truncate",
-                    email.is_read
-                      ? "font-normal text-txt-tertiary"
-                      : "font-medium text-txt-primary",
+                    "text-sm whitespace-nowrap truncate select-text",
+                    text_state.is_preview_pending && show_email_preview
+                      ? "max-w-[60%] shrink-0"
+                      : "min-w-[40%] flex-1",
+                    show_email_preview && (search_preview_node || email.preview)
+                      ? "text-txt-muted"
+                      : email.is_read
+                        ? "text-txt-tertiary"
+                        : "text-txt-primary",
                   )}
-                  dir="auto"
                 >
-                  {strip_preview_filler(email.subject) || t("mail.no_subject")}
-                </span>
-                {show_email_preview &&
-                  (search_preview_node || email.preview) && (
-                    <span className="text-txt-muted" dir="auto">
-                      {" - "}
-                      {search_preview_node ||
-                        (email.preview === RATCHET_UNDECRYPTABLE_SENTINEL ||
-                        email.preview === PGP_UNDECRYPTABLE_SENTINEL
-                          ? t("mail.encrypted_message_unavailable")
-                          : truncate_preview(
-                              email.preview,
-                              preferences.low_network_mode ? 80 : undefined,
-                            ))}
-                    </span>
-                  )}
-              </div>
+                  <span
+                    className={cn(
+                      "truncate",
+                      email.is_read
+                        ? "font-normal text-txt-tertiary"
+                        : "font-medium text-txt-primary",
+                    )}
+                    dir="auto"
+                  >
+                    {text_state.is_unreadable
+                      ? t(
+                          email.payload_unavailable
+                            ? "common.message_temporarily_unavailable"
+                            : "mail.encrypted_message_unavailable",
+                        )
+                      : strip_preview_filler(email.subject) ||
+                        t("mail.no_subject")}
+                  </span>
+                  {show_email_preview &&
+                    (search_preview_node || email.preview) && (
+                      <span className="text-txt-muted" dir="auto">
+                        {" - "}
+                        {search_preview_node ||
+                          (email.preview === RATCHET_UNDECRYPTABLE_SENTINEL ||
+                          email.preview === PGP_UNDECRYPTABLE_SENTINEL
+                            ? t("mail.encrypted_message_unavailable")
+                            : truncate_preview(
+                                email.preview,
+                                preferences.low_network_mode ? 80 : undefined,
+                              ))}
+                      </span>
+                    )}
+                </div>
+              )}
+              {text_state.is_preview_pending && show_email_preview && (
+                <div className="flex-1 min-w-0 opacity-60">
+                  <SkeletonLine className="text-sm w-4/5" />
+                </div>
+              )}
               {verification_code && (
                 <span
                   className={cn(
                     "hidden sm:inline-flex flex-shrink-0",
                     show_hover_actions &&
-                      "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
+                      "group-[:hover:not([data-menu-used])]:invisible group-[:has(:focus-visible):not([data-menu-used])]:invisible",
                   )}
                 >
                   <RowCodeCopyButton
@@ -1023,7 +1073,7 @@ export const InboxEmailListItem = memo(
                 className={cn(
                   "flex-shrink-0 inline-flex items-center text-[var(--accent-color,#3b82f6)]",
                   show_hover_actions &&
-                    "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
+                    "group-[:hover:not([data-menu-used])]:invisible group-[:has(:focus-visible):not([data-menu-used])]:invisible",
                 )}
                 data-testid="new-reaction-badge"
                 role="img"
@@ -1038,7 +1088,7 @@ export const InboxEmailListItem = memo(
                 className={cn(
                   "w-3.5 h-3.5 text-amber-400 flex-shrink-0",
                   show_hover_actions &&
-                    "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
+                    "group-[:hover:not([data-menu-used])]:invisible group-[:has(:focus-visible):not([data-menu-used])]:invisible",
                 )}
               />
             )}
@@ -1049,14 +1099,16 @@ export const InboxEmailListItem = memo(
                 email.sending_limited
                   ? "order-last inline-flex items-center"
                   : show_hover_actions &&
-                      "group-[:hover:not([data-menu-used])]:hidden group-[:has(:focus-visible):not([data-menu-used])]:hidden",
+                      "group-[:hover:not([data-menu-used])]:invisible group-[:has(:focus-visible):not([data-menu-used])]:invisible",
               )}
             >
               {email.sending_limited ? <SendingLimitedMark /> : email.timestamp}
             </span>
 
             {show_hover_actions && (
-              <RowActions>
+              <RowActions
+                trailing={email.sending_limited && <SendingLimitedMark />}
+              >
                 {verification_code && (
                   <span className="me-1 inline-flex">
                     <RowCodeCopyButton

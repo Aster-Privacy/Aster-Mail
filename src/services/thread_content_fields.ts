@@ -42,6 +42,7 @@ export const THREAD_CONTENT_FIELDS = [
   "bcc_recipients",
   "raw_headers",
   "payload_unavailable",
+  "decrypt_failed",
 ] as const satisfies readonly (keyof DecryptedThreadMessage)[];
 
 export type ThreadContentField = (typeof THREAD_CONTENT_FIELDS)[number];

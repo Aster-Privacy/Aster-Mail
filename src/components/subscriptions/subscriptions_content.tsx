@@ -646,7 +646,9 @@ function SubscriptionRow({
           )}
         </div>
         <div className="flex items-center gap-2 text-xs text-txt-muted">
-          <span className="truncate">{sub.sender_email}</span>
+          <span className="truncate" data-selectable="">
+            {sub.sender_email}
+          </span>
           <span>·</span>
           <span className="flex-shrink-0">
             {sub.email_count === 1
@@ -694,7 +696,7 @@ function SubscriptionRow({
       )}
       <button
         aria-label={t("common.delete")}
-        className="flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 transition-colors hover:bg-[var(--aster-hover)] text-txt-muted"
+        className="trash_btn flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 transition-colors hover:bg-[var(--aster-hover)] text-txt-muted"
         title={t("common.delete")}
         type="button"
         onClick={(e) => on_request_delete(e, sub.sender_email)}

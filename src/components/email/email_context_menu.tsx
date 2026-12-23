@@ -214,6 +214,21 @@ function EmailContextMenuContentInner({
   const is_sent = current_view === "sent";
   const is_drafts = current_view === "drafts";
   const is_scheduled = current_view === "scheduled";
+  const show_report_spam =
+    !is_trash &&
+    !is_spam &&
+    !is_drafts &&
+    !is_scheduled &&
+    !is_sent &&
+    email.item_type !== "sent" &&
+    !!on_spam;
+  const show_report_phishing =
+    !is_drafts &&
+    !is_scheduled &&
+    !is_sent &&
+    (is_selection || can_report_phishing(email.item_type)) &&
+    !!on_report_phishing;
+  const has_colored_item = show_report_spam || show_report_phishing;
 
   const show_find_from_sender =
     !is_selection &&
@@ -733,42 +748,32 @@ function EmailContextMenuContentInner({
           </ContextMenuItem>
         )}
 
-      {!is_trash &&
-        !is_spam &&
-        !is_drafts &&
-        !is_scheduled &&
-        !is_sent &&
-        email.item_type !== "sent" &&
-        on_spam && (
-          <ContextMenuItem
-            className="text-amber-600 dark:text-amber-400"
-            disabled={loading_action === "spam"}
-            onClick={() => handle_action("spam", on_spam)}
-          >
-            <ReportSpamIcon className="me-2 h-4 w-4" />
-            {t("mail.report_spam")}
-          </ContextMenuItem>
-        )}
+      {show_report_spam && (
+        <ContextMenuItem
+          className="text-amber-600 dark:text-amber-400"
+          disabled={loading_action === "spam"}
+          onClick={() => handle_action("spam", on_spam)}
+        >
+          <ReportSpamIcon className="me-2 h-4 w-4" />
+          {t("mail.report_spam")}
+        </ContextMenuItem>
+      )}
 
-      {!is_drafts &&
-        !is_scheduled &&
-        !is_sent &&
-        (is_selection || can_report_phishing(email.item_type)) &&
-        on_report_phishing && (
-          <ContextMenuItem
-            className="text-red-600 dark:text-red-400"
-            disabled={loading_action === "report_phishing"}
-            onClick={() => handle_action("report_phishing", on_report_phishing)}
-          >
-            <ReportPhishingIcon className="me-2 h-4 w-4" />
-            {t("common.report_phishing")}
-          </ContextMenuItem>
-        )}
+      {show_report_phishing && (
+        <ContextMenuItem
+          className="text-red-600 dark:text-red-400"
+          disabled={loading_action === "report_phishing"}
+          onClick={() => handle_action("report_phishing", on_report_phishing)}
+        >
+          <ReportPhishingIcon className="me-2 h-4 w-4" />
+          {t("common.report_phishing")}
+        </ContextMenuItem>
+      )}
 
       {on_delete && (
         <ContextMenuItem
           className={
-            is_trash || is_drafts
+            is_trash || is_drafts || !has_colored_item
               ? "text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400"
               : undefined
           }

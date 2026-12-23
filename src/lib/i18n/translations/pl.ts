@@ -765,6 +765,13 @@ export const pl = {
     tag_icon_code: "Kod",
     tag_icon_key: "Klucz",
     tag_icon_link: "Łącze",
+    tag_icon_graduation: "Biret",
+    tag_icon_book: "Książka",
+    tag_icon_pencil: "Ołówek",
+    tag_icon_calculator: "Kalkulator",
+    tag_icon_beaker: "Zlewka",
+    tag_icon_language: "Język",
+    pronouns_placeholder: "ona/jej, on/jego",
     tag_icon_package: "Paczka",
     tag_icon_home: "Dom",
     tag_icon_truck: "Ciężarówka",
@@ -1191,7 +1198,7 @@ export const pl = {
     failed_to_send_verification:
       "Nie udało się wysłać e-maila weryfikacyjnego. Spróbuj ponownie za chwilę.",
     failed_to_load_email:
-      "Ta wiadomość się nie załadowała. Spróbuj odświeżyć stronę. Wiadomość jest bezpieczna na serwerze.",
+      "Ta wiadomość się nie załadowała.",
     failed_to_decrypt_email:
       "Nie udało się otworzyć tej wiadomości na tym urządzeniu. Odśwież stronę. Jeśli problem się powtarza, wyloguj się i zaloguj ponownie.",
     failed_to_disable_2fa:
@@ -1400,7 +1407,9 @@ export const pl = {
       "Nie można dodać niektórych załączników do tej wiadomości.",
     image: "Obraz",
     system_email_tip: "To jest wiadomość systemowa od Aster",
-    personal_label_tip: "Twoja etykieta „{{label}}”",
+    chip_folder_tip: "Folder: {{folder}}",
+    chip_label_tip: "Etykieta: {{label}}",
+    chip_domain_tip: "Wysłano na adres w domenie {{domain}}",
     system: "Systemowy",
     failed_to_permanently_delete:
       "Te elementy nie zostały usunięte. Spróbuj ponownie.",
@@ -8557,6 +8566,9 @@ export const pl = {
     partner_choose: "Wybierz opcję",
     partner_higher_rate_hint:
       "W planie podaj oczekiwaną stawkę i grupę odbiorców, do której możesz dotrzeć.",
+    device_type_desktop: "Komputer",
+    device_type_mobile: "Telefon",
+    device_type_web: "Przeglądarka",
     partner_plan_hint:
       "Wymień strony, listy lub filmy, w których pojawi się Aster.",
     partner_apply_note:
@@ -9048,6 +9060,10 @@ export const pl = {
       "Edycja jest wyłączona, ponieważ ta domena wygasła. Odnów ją, aby wprowadzić zmiany.",
     purchased_dns_lock_suspended:
       "Edycja jest wyłączona, ponieważ ta domena jest zawieszona.",
+    purchased_dns_lock_editing_off:
+      "Możesz przeglądać te rekordy, ale edycja jest obecnie niedostępna.",
+    purchased_dns_no_zone:
+      "Aster nie zarządza rekordami DNS tej domeny. Aby je zmienić, skontaktuj się z pomocą techniczną.",
     purchased_dns_unlock_title: "Potwierdź swoją tożsamość",
     purchased_dns_add: "Dodaj rekord",
     purchased_dns_add_title: "Dodaj rekord",
@@ -11809,6 +11825,8 @@ export const pl = {
     order_details: "Szczegóły zamówienia",
     ordered_on: "Zamówiono {{date}}",
     merchant: "Sprzedawca",
+    merchant_placeholder: "Nazwa sklepu lub firmy",
+    add_subject_placeholder: "Dodaj temat",
     order_number_label: "Numer zamówienia",
     show_details: "Pokaż szczegóły",
     hide_details: "Ukryj szczegóły",
@@ -11923,6 +11941,19 @@ export const pl = {
     scheduled_label: "Zaplanowane",
     trashed_label: "Usunięte",
     spam_label: "Spam",
+    spam_tip_general: "Ta wiadomość znajduje się w folderze Spam.",
+    spam_tip_moved:
+      "Ta wiadomość została przeniesiona do folderu Spam po dostarczeniu.",
+    spam_tip_sender:
+      "Wiadomości od tego nadawcy trafiają do folderu Spam zgodnie z Twoim wyborem.",
+    spam_tip_rule:
+      "Jedna z Twoich reguł lub ustawień adresu przeniosła tę wiadomość do folderu Spam.",
+    spam_tip_filter:
+      "Filtr spamu oznaczył tę wiadomość jako prawdopodobny spam.",
+    spam_tip_filter_unconfirmed:
+      "Filtr spamu oznaczył tę wiadomość, a ponadto nie przeszła ona kontroli potwierdzających nadawcę.",
+    spam_tip_caution:
+      "Nie otwieraj linków ani załączników i nie udostępniaj danych osobowych, chyba że ufasz nadawcy.",
     attachment_chips_more: "+{{count}} więcej",
     page_of_total: "Strona {{current}} z {{total}}",
     page_jump_newest: "Najnowsze",
@@ -14868,8 +14899,10 @@ export const pl = {
       "To jedyne urządzenie zatwierdzone w Aster Guard, więc nie możesz go usunąć ani wylogować. Najpierw zatwierdź inne urządzenie lub wyłącz Aster Guard.",
     error_backup_device_required:
       "Aby włączyć Aster Guard, najpierw zaloguj się do Aster na drugim urządzeniu, na przykład na telefonie lub innym komputerze.",
-    setup_needs_backup_device:
-      "Aby skonfigurować Aster Guard, najpierw zaloguj się do Aster na drugim urządzeniu, na przykład na telefonie lub innym komputerze. Po konfiguracji dodaj to urządzenie do Aster Guard, aby móc zatwierdzać logowania nawet po utracie tego urządzenia.",
+    step_phone_title: "Włącz na telefonie",
+    step_phone_body: "Otwórz Aster Mail i przejdź do Ustawienia > Aster Guard.",
+    step_device_title: "Dodaj drugie urządzenie",
+    step_device_body: "Zaloguj się na innym telefonie lub komputerze, aby mieć urządzenie zapasowe.",
     error_device_pending:
       "To urządzenie będzie mogło zatwierdzać żądania od {{time}}.",
     error_device_pending_soon:
@@ -15592,5 +15625,58 @@ export const pl = {
     screener_bypass_replies: "odpowiedź, rozmowa, wątek",
     screener_bypass_allowlist: "biała lista, bezpieczni nadawcy",
     screener_decisions_title: "wpuść, zablokowani nadawcy, zmień decyzję",
+  },
+  plan_pricing: {
+    title: "Jeden plan na całe Aster.",
+    subtitle:
+      "Każdy plan obejmuje pocztę i kalendarz z szyfrowaniem end-to-end, a każdy płatny plan ma 30-dniową gwarancję zwrotu pieniędzy.",
+    tabs_label: "Rodzaj planu",
+    tab_personal: "Aster Personal",
+    tab_family: "Aster Family",
+    billing_label: "Okres rozliczeniowy",
+    monthly: "Miesięcznie",
+    annual: "Rocznie",
+    save_note: "Oszczędzaj do {{ percent }}%, płacąc co rok",
+    most_popular: "Najpopularniejszy",
+    free_no_card: "Za darmo na zawsze. Karta nie jest potrzebna.",
+    per_month_annual: "miesięcznie, {{ amount }} rozliczane co rok",
+    per_month_monthly: "miesięcznie, rozliczane co miesiąc",
+    save_per_year: "Oszczędzasz {{ amount }} rocznie",
+    save_if_annual: "Oszczędź {{ amount }} przy rozliczeniu rocznym",
+    cta_free: "Zacznij za darmo",
+    cta_plan: "Wybierz {{ plan }}",
+    card_guarantee: "30-dniowa gwarancja zwrotu pieniędzy",
+    apps_label: "Dołączone aplikacje",
+    list_first: "{{ plan }} obejmuje:",
+    list_next: "Wszystko z planu {{ plan }}, a do tego:",
+    up_to: "Do {{ number }}",
+    unlimited: "Bez limitu",
+    storage: "szyfrowanego miejsca",
+    shared_storage: "wspólnego miejsca",
+    accounts: "osobne konta",
+    alias_one: "alias e-mail",
+    aliases: "aliasów e-mail",
+    domain_one: "własna domena",
+    domains: "własnych domen",
+    external_account_one: "podłączone konto pocztowe",
+    external_accounts: "podłączonych kont pocztowych",
+    folders: "foldery, etykiety i reguły poczty",
+    attachments: "na załączniki",
+    calendar_one_booking: "kalendarze i 1 strona rezerwacji",
+    calendar_bookings: "kalendarzy i strony rezerwacji: {{ booking }}",
+    privacy: "Szyfrowanie end-to-end i blokowanie elementów śledzących",
+    bridge: "Korzystaj z poczty Aster w innych aplikacjach pocztowych",
+    vanguard: "Blokada aplikacji Aster Vanguard i tryb Lockdown",
+    display_address: "Domena lub alias jako adres główny",
+    family_aliases: "Wspólne aliasy rodzinne",
+    notes_line:
+      "Ceny są w dolarach amerykańskich. Pierwszy płatny plan ma 30-dniową gwarancję zwrotu pieniędzy, a subskrypcję możesz anulować w każdej chwili.",
+    compare_all: "Porównaj wszystkie funkcje",
+    discounts_line:
+      "Studenci i dziennikarze po weryfikacji otrzymują 30% zniżki na Star, Nova i Supernova przez 12 miesięcy.",
+    discounts_link: "Sprawdź, czy się kwalifikujesz",
+    shared_line:
+      "Aby dzielić plan, wybierz Duo dla dwóch osób lub Family dla maksymalnie sześciu.",
+    shared_link: "Porównaj Duo i Family",
   },
 };

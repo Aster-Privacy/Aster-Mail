@@ -277,6 +277,12 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     !list_pending && (filtered_emails.length > 0 || empty_state_visible);
   const rows_held = held_rows !== null;
   const shown_view = held_scope?.view ?? current_view;
+  const other_list_held =
+    !!held_scope &&
+    (held_scope.view !== current_view ||
+      held_scope.category !==
+        (categories.enabled ? categories.active_category : null) ||
+      held_scope.filter !== active_filter);
   const shown_category = held_scope
     ? held_scope.category
     : categories.enabled && categories.restored
@@ -496,7 +502,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           current_email_index={nav.message_position.index}
           current_page={current_page}
           current_view={shown_view}
-          display_count={held_scope ? undefined : header_display_count}
+          display_count={other_list_held ? undefined : header_display_count}
           excluded_count={selection.excluded_ids.length}
           filtered_count={pager_total}
           folders={order_folders_as_tree(folders_state.folders).map(
@@ -628,7 +634,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
 
       {shown_category && !show_full_email_viewer && (
         <CategoryTabs
-          active_category={shown_category}
+          active_category={categories.active_category}
           counts={categories.counts}
           counts_pending={!!held_scope || categories.counts_pending}
           on_category_drop={handle_category_drop}

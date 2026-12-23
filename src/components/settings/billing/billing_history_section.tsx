@@ -29,6 +29,7 @@ import {
 } from "@/services/api/billing";
 import { use_i18n } from "@/lib/i18n/context";
 import { checked_invoice_pdf_url } from "@/lib/payment_url";
+import { invoice_status_label_key } from "@/lib/status_label_key";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import {
   BillingMoreRow,
@@ -106,7 +107,7 @@ export function BillingHistorySection({
                   className="text-[12px] font-medium"
                   style={{ color: status_color(item.status) }}
                 >
-                  {t(`settings.invoice_status_${item.status}` as any)}
+                  {t(invoice_status_label_key(item.status))}
                 </span>
               </span>
             }

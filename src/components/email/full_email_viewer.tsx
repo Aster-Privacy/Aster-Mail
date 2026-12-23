@@ -18,12 +18,17 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  message_chip_tip,
+  type MessageChipKind,
+} from "@/components/email/message_chip_tip";
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeftIcon } from "@heroicons/react/24/solid";
 import { useMemo } from "react";
 
+import { OpenSpamTag } from "@/components/email/open_spam_tag";
 import { displayed_header } from "@/components/email/shared/displayed_header";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
@@ -108,6 +113,7 @@ interface FullEmailViewerProps {
     color?: string;
     icon?: string;
     show_icon?: boolean;
+    kind?: MessageChipKind;
   }[];
 }
 
@@ -186,6 +192,7 @@ export function FullEmailViewer({
       color?: string;
       icon?: string;
       show_icon: boolean;
+      kind: MessageChipKind;
     }[] = [];
 
     for (const f of viewer.mail_item?.labels ?? []) {
@@ -197,6 +204,7 @@ export function FullEmailViewer({
           color: f.color as string | undefined,
           icon: f.icon,
           show_icon: true,
+          kind: "folder",
         });
       }
     }
@@ -209,6 +217,7 @@ export function FullEmailViewer({
           color: (f.color as string | undefined) || "#3b82f6",
           icon: f.icon || "folder",
           show_icon: true,
+          kind: "folder",
         });
       }
     }
@@ -223,6 +232,7 @@ export function FullEmailViewer({
           color: tag.color,
           icon: tag.icon,
           show_icon: true,
+          kind: "label",
         });
       }
     }
@@ -247,6 +257,7 @@ export function FullEmailViewer({
           color: "#3b82f6",
           icon: "info",
           show_icon: true,
+          kind: "system" as const,
         },
         ...resolved,
       ];
@@ -543,7 +554,13 @@ export function FullEmailViewer({
       {viewer.is_offline_copy && <OfflineCopyNotice />}
 
       <div className="relative flex-1 min-h-0">
-        {show_content_skeleton && <EmailOpenSkeleton />}
+        {show_content_skeleton && (
+          <EmailOpenSkeleton
+            is_message_shown={
+              !!email && !viewer.is_loading && viewer.is_content_current
+            }
+          />
+        )}
         <div
           className="isolate h-full overflow-y-auto"
           style={{ scrollbarGutter: "stable" }}
@@ -583,10 +600,9 @@ export function FullEmailViewer({
                   {header_email.subject || t("mail.no_subject")}
                 </h1>
                 {viewer.mail_item?.is_spam === true && (
-                  <EmailTag
-                    className="flex-shrink-0 select-none"
-                    label={t("mail.spam_label")}
-                    variant="spam"
+                  <OpenSpamTag
+                    dmarc_result={viewer.mail_item.dmarc_result}
+                    raw_headers={header_email.raw_headers}
                   />
                 )}
                 {label_chips.map((chip) => (
@@ -596,14 +612,8 @@ export function FullEmailViewer({
                     custom_color={chip.color}
                     icon={(chip.icon as TagIconName) || "folder"}
                     label={chip.name}
-                    tip={
-                      chip.token === "__system__"
-                        ? t("common.system_email_tip")
-                        : chip.icon === "folder"
-                          ? undefined
-                          : t("common.personal_label_tip", { label: chip.name })
-                    }
                     show_icon={chip.show_icon}
+                    tip={message_chip_tip(t, chip.kind, chip.name)}
                     variant={
                       chip.color ? hex_to_variant(chip.color) : "neutral"
                     }

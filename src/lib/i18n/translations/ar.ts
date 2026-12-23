@@ -740,6 +740,13 @@ export const ar = {
     tag_icon_code: "رمز",
     tag_icon_key: "مفتاح",
     tag_icon_link: "رابط",
+    tag_icon_graduation: "قبعة التخرج",
+    tag_icon_book: "كتاب",
+    tag_icon_pencil: "قلم رصاص",
+    tag_icon_calculator: "آلة حاسبة",
+    tag_icon_beaker: "كأس مختبر",
+    tag_icon_language: "لغة",
+    pronouns_placeholder: "هي، هو",
     tag_icon_package: "طرد",
     tag_icon_home: "الرئيسية",
     tag_icon_truck: "شاحنة",
@@ -1134,7 +1141,7 @@ export const ar = {
     failed_to_send_verification:
       "تعذّر إرسال بريد التحقق. حاول مرة أخرى بعد لحظات.",
     failed_to_load_email:
-      "لم يُحمَّل هذا البريد. جرّب تحديث الصفحة. البريد بأمان على الخادم.",
+      "لم يُحمَّل هذا البريد.",
     failed_to_decrypt_email:
       "تعذّر فتح هذا البريد على هذا الجهاز. حدّث الصفحة. إذا استمر الخطأ، سجّل الخروج ثم سجّل الدخول مجددًا.",
     failed_to_disable_2fa:
@@ -1329,7 +1336,9 @@ export const ar = {
       "تعذّرت إضافة بعض المرفقات إلى هذه الرسالة.",
     image: "صورة",
     system_email_tip: "هذه رسالة نظام من Aster",
-    personal_label_tip: "أنشأت التصنيف «{{label}}»",
+    chip_folder_tip: "المجلد: {{folder}}",
+    chip_label_tip: "التصنيف: {{label}}",
+    chip_domain_tip: "أُرسلت إلى عنوان على {{domain}}",
     system: "النظام",
     failed_to_permanently_delete: "لم تتم إزالة هذه العناصر. حاول مجددًا.",
     failed_to_delete_emails: "لم تتم إزالة هذه الرسائل. حاول مجددًا.",
@@ -8252,6 +8261,9 @@ export const ar = {
     partner_choose: "اختر خيارًا",
     partner_higher_rate_hint:
       "اذكر في خطتك النسبة التي تريدها والجمهور الذي يمكنك الوصول إليه.",
+    device_type_desktop: "الكمبيوتر",
+    device_type_mobile: "الهاتف",
+    device_type_web: "متصفح الويب",
     partner_plan_hint:
       "اذكر الصفحات أو القوائم أو مقاطع الفيديو التي سيظهر فيها Aster.",
     partner_apply_note:
@@ -8717,6 +8729,10 @@ export const ar = {
     purchased_dns_lock_lapsed:
       "التعديل متوقف لأن هذا النطاق انتهت صلاحيته. جدّده لإجراء تغييرات.",
     purchased_dns_lock_suspended: "التعديل متوقف لأن هذا النطاق معلّق.",
+    purchased_dns_lock_editing_off:
+      "يمكنك عرض هذه السجلات، لكن التعديل غير متاح حاليًا.",
+    purchased_dns_no_zone:
+      "لا يدير Aster سجلات DNS لهذا النطاق. لتغييرها، تواصل مع الدعم.",
     purchased_dns_unlock_title: "تأكيد هويتك",
     purchased_dns_add: "إضافة سجل",
     purchased_dns_add_title: "إضافة سجل",
@@ -11229,6 +11245,8 @@ export const ar = {
     order_details: "تفاصيل الطلب",
     ordered_on: "تم الطلب في {{date}}",
     merchant: "المتجر",
+    merchant_placeholder: "اسم المتجر أو الشركة",
+    add_subject_placeholder: "أضف موضوعًا",
     order_number_label: "رقم الطلب",
     show_details: "إظهار التفاصيل",
     hide_details: "إخفاء التفاصيل",
@@ -11335,6 +11353,18 @@ export const ar = {
     scheduled_label: "مجدول",
     trashed_label: "محذوف",
     spam_label: "مزعج",
+    spam_tip_general: "هذه الرسالة موجودة في مجلد الرسائل المزعجة.",
+    spam_tip_moved: "نُقلت هذه الرسالة إلى الرسائل المزعجة بعد وصولها.",
+    spam_tip_sender:
+      "لقد اخترت إرسال الرسائل الواردة من هذا المرسل إلى الرسائل المزعجة.",
+    spam_tip_rule:
+      "نقلت إحدى قواعدك أو إعدادات عناوينك هذه الرسالة إلى الرسائل المزعجة.",
+    spam_tip_filter:
+      "صنّف مرشّح الرسائل المزعجة هذه الرسالة على أنها رسالة مزعجة على الأرجح.",
+    spam_tip_filter_unconfirmed:
+      "وضع مرشّح الرسائل المزعجة علامة على هذه الرسالة، كما أنها لم تجتز عمليات التحقق التي تؤكد هوية المرسل.",
+    spam_tip_caution:
+      "لا تفتح الروابط أو المرفقات ولا تشارك بياناتك الشخصية إلا إذا كنت تثق بالمرسل.",
     attachment_chips_more: "+{{count}} المزيد",
     page_of_total: "صفحة {{current}} من {{total}}",
     page_jump_newest: "الأحدث",
@@ -14176,8 +14206,10 @@ export const ar = {
       "هذا هو الجهاز الوحيد المعتمد في Aster Guard، لذا لا يمكنك إزالته أو تسجيل خروجه. اعتمد جهازًا آخر أولًا، أو أوقف Aster Guard.",
     error_backup_device_required:
       "لتشغيل Aster Guard، سجّل الدخول أولًا إلى Aster على جهاز ثانٍ، مثل هاتفك أو كمبيوتر آخر.",
-    setup_needs_backup_device:
-      "لإعداد Aster Guard، سجّل الدخول أولًا إلى Aster على جهاز ثانٍ، مثل هاتفك أو كمبيوتر آخر. بعد الإعداد، أضف ذلك الجهاز إلى Aster Guard حتى تتمكن من اعتماد عمليات تسجيل الدخول حتى إذا فقدت هذا الجهاز.",
+    step_phone_title: "فعّله من هاتفك",
+    step_phone_body: "افتح Aster Mail وانتقل إلى الإعدادات > Aster Guard.",
+    step_device_title: "أضف جهازًا ثانيًا",
+    step_device_body: "سجّل الدخول على هاتف أو كمبيوتر آخر ليكون لديك جهاز احتياطي.",
     error_device_pending: "يمكن لهذا الجهاز اعتماد الطلبات بدءًا من {{time}}.",
     error_device_pending_soon:
       "لم يُعتمد هذا الجهاز بعد. سيتمكن من اعتماد الطلبات خلال بضع دقائق.",
@@ -14877,5 +14909,58 @@ export const ar = {
     screener_bypass_replies: "رد، محادثة، سلسلة",
     screener_bypass_allowlist: "القائمة البيضاء، مرسلون آمنون",
     screener_decisions_title: "السماح، المرسلون المحظورون، تغيير القرار",
+  },
+  plan_pricing: {
+    title: "خطة واحدة لجميع خدمات Aster",
+    subtitle:
+      "تشمل كل خطة بريداً وتقويماً مشفّرين من طرف إلى طرف، وتأتي كل خطة مدفوعة مع ضمان استرداد الأموال لمدة 30 يوماً.",
+    tabs_label: "نوع الخطة",
+    tab_personal: "Aster للأفراد",
+    tab_family: "Aster Family",
+    billing_label: "فترة الفوترة",
+    monthly: "شهرياً",
+    annual: "سنوياً",
+    save_note: "وفّر حتى {{ percent }}% عند الدفع سنوياً",
+    most_popular: "الأكثر شعبية",
+    free_no_card: "مجاني للأبد. بلا بطاقة.",
+    per_month_annual: "شهرياً، بفاتورة سنوية قدرها {{ amount }}",
+    per_month_monthly: "شهرياً، بفاتورة شهرية",
+    save_per_year: "توفّر {{ amount }} سنوياً",
+    save_if_annual: "وفّر {{ amount }} مع الفوترة السنوية",
+    cta_free: "ابدأ مجاناً",
+    cta_plan: "احصل على {{ plan }}",
+    card_guarantee: "ضمان استرداد الأموال لمدة 30 يوماً",
+    apps_label: "التطبيقات المشمولة",
+    list_first: "تشمل {{ plan }}:",
+    list_next: "كل ما في {{ plan }}، إضافةً إلى:",
+    up_to: "حتى {{ number }}",
+    unlimited: "غير محدود",
+    storage: "مساحة تخزين مشفّرة",
+    shared_storage: "مساحة تخزين مشتركة",
+    accounts: "حسابات منفصلة",
+    alias_one: "اسم مستعار للبريد",
+    aliases: "أسماء مستعارة للبريد",
+    domain_one: "نطاق مخصص",
+    domains: "نطاقات مخصصة",
+    external_account_one: "حساب بريد مرتبط",
+    external_accounts: "حسابات بريد مرتبطة",
+    folders: "مجلدات ووسوم وقواعد بريد",
+    attachments: "مرفقات",
+    calendar_one_booking: "تقاويم وصفحة حجز واحدة",
+    calendar_bookings: "تقاويم و{{ booking }} صفحات حجز",
+    privacy: "تشفير من طرف إلى طرف وحظر أدوات التتبع",
+    bridge: "استخدم بريدك على Aster في تطبيقات بريد أخرى",
+    vanguard: "قفل التطبيق Aster Vanguard ووضع Lockdown Mode",
+    display_address: "نطاق أو اسم مستعار كعنوان أساسي",
+    family_aliases: "أسماء مستعارة عائلية مشتركة",
+    notes_line:
+      "الأسعار بالدولار الأمريكي. تأتي أول خطة مدفوعة لك مع ضمان استرداد الأموال لمدة 30 يوماً، ويمكنك الإلغاء في أي وقت.",
+    compare_all: "قارن كل الميزات",
+    discounts_line:
+      "يحصل الطلاب والصحفيون على خصم 30% على Star وNova وSupernova لمدة 12 شهراً بعد التحقق.",
+    discounts_link: "تحقق من أهليتك",
+    shared_line:
+      "لمشاركة خطة، اختر Duo لشخصين أو Family لما يصل إلى ستة أشخاص.",
+    shared_link: "قارن بين Duo وFamily",
   },
 };

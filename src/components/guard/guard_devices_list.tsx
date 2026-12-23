@@ -134,7 +134,7 @@ export function GuardDevicesList({
               can_act ? (
                 <button
                   aria-label={t("guard.devices_remove")}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] transition-colors disabled:opacity-50"
+                  className="trash_btn w-8 h-8 rounded-full flex items-center justify-center text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] transition-colors disabled:opacity-50"
                   data-testid={`guard_device_remove_${item.id}`}
                   disabled={busy_id !== null}
                   type="button"

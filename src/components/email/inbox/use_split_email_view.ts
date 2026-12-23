@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { MessageChipKind } from "@/components/email/message_chip_tip";
 import type { InboxEmail } from "@/types/email";
 
 import { useCallback, useMemo } from "react";
@@ -91,6 +92,7 @@ export function use_split_email_view({
       color?: string;
       icon?: string;
       show_icon?: boolean;
+      kind?: MessageChipKind;
     }[] = [];
 
     for (const f of found.folders ?? []) {
@@ -101,6 +103,7 @@ export function use_split_email_view({
           color: f.color,
           icon: f.icon,
           show_icon: true,
+          kind: "folder",
         });
     }
     for (const tag of found.tags ?? []) {
@@ -111,6 +114,7 @@ export function use_split_email_view({
           color: tag.color,
           icon: tag.icon,
           show_icon: true,
+          kind: "label",
         });
     }
 

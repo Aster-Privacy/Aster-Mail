@@ -19,6 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
+import type { InboxEmail } from "@/types/email";
+
 import { is_outgoing_row, should_exclude_trashed_spam } from "./views";
 
 import { view_includes_archived } from "@/hooks/view_membership";
@@ -61,6 +63,29 @@ export function list_row_avatar_url(params: {
   if (params.is_outgoing) return undefined;
 
   return params.sender_avatar_url || undefined;
+}
+
+export function sent_conversation_participants(
+  email: Pick<
+    InboxEmail,
+    | "item_type"
+    | "recipient_names"
+    | "thread_message_count"
+    | "grouped_sent_count"
+  >,
+  me_label: string,
+): string[] | null {
+  if (email.item_type !== "sent" || email.grouped_sent_count === undefined) {
+    return null;
+  }
+
+  if ((email.thread_message_count ?? 1) <= email.grouped_sent_count) {
+    return null;
+  }
+
+  const others = (email.recipient_names ?? []).filter(Boolean);
+
+  return others.length > 0 ? [me_label, ...others] : null;
 }
 
 export function resolve_list_display_name(params: {

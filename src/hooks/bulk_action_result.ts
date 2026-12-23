@@ -72,6 +72,7 @@ interface BulkResultToastOptions {
   error_message: string;
   action_type: ActionToastConfig["action_type"];
   email_ids?: string[];
+  conversation_ids?: string[];
   on_undo?: () => Promise<void>;
   actions?: ActionToastConfig["actions"];
   duration_ms?: number;
@@ -84,6 +85,7 @@ export function show_bulk_result_toast({
   error_message,
   action_type,
   email_ids,
+  conversation_ids,
   on_undo,
   actions,
   duration_ms,
@@ -106,6 +108,7 @@ export function show_bulk_result_toast({
         message: partial_message,
         action_type,
         email_ids: email_ids ?? bulk_succeeded_ids(result),
+        conversation_ids,
         on_undo,
       });
 
@@ -120,6 +123,7 @@ export function show_bulk_result_toast({
     message: success_message,
     action_type,
     email_ids: email_ids ?? bulk_succeeded_ids(result),
+    conversation_ids,
     ...(on_undo ? { on_undo } : {}),
     ...(actions?.length ? { actions, duration_ms } : {}),
   });

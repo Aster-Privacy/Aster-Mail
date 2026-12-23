@@ -506,6 +506,13 @@ const common_id_additional = {
   tag_icon_code: "Kode",
   tag_icon_key: "Kunci",
   tag_icon_link: "Tautan",
+  tag_icon_graduation: "Topi wisuda",
+  tag_icon_book: "Buku",
+  tag_icon_pencil: "Pensil",
+  tag_icon_calculator: "Kalkulator",
+  tag_icon_beaker: "Gelas kimia",
+  tag_icon_language: "Bahasa",
+  pronouns_placeholder: "dia, ia",
   tag_icon_package: "Paket",
   tag_icon_home: "Beranda",
   tag_icon_truck: "Truk",
@@ -954,7 +961,7 @@ const common_id_additional = {
   failed_to_send_verification:
     "Email verifikasi tidak dapat dikirim. Coba lagi sebentar lagi.",
   failed_to_load_email:
-    "Email ini tidak dapat dimuat. Coba segarkan halaman. Email tetap aman di server.",
+    "Email ini tidak dapat dimuat.",
   failed_to_decrypt_email:
     "Email ini tidak dapat dibuka di perangkat ini. Segarkan halaman. Jika masalah terus terjadi, keluar lalu masuk kembali.",
   failed_to_disable_2fa:
@@ -1246,7 +1253,9 @@ const common_id_additional = {
     "Beberapa lampiran tidak dapat ditambahkan ke pesan ini.",
   image: "Gambar",
   system_email_tip: "Ini email sistem dari Aster",
-  personal_label_tip: "Anda membuat label “{{label}}”",
+  chip_folder_tip: "Folder: {{folder}}",
+  chip_label_tip: "Label: {{label}}",
+  chip_domain_tip: "Dikirim ke alamat di {{domain}}",
   system: "Sistem",
   failed_to_permanently_delete: "Item ini tidak berhasil dihapus. Coba lagi.",
   failed_to_delete_emails: "Email ini tidak berhasil dihapus. Coba lagi.",
@@ -2794,6 +2803,9 @@ const settings_id_additional = {
   partner_choose: "Pilih opsi",
   partner_higher_rate_hint:
     "Dalam rencana Anda, sebutkan tarif yang Anda inginkan dan audiens yang dapat Anda jangkau.",
+  device_type_desktop: "Desktop",
+  device_type_mobile: "Ponsel",
+  device_type_web: "Browser web",
   partner_plan_hint:
     "Sertakan halaman, daftar, atau video tempat Aster akan muncul.",
   partner_apply_note:
@@ -4367,6 +4379,10 @@ const settings_id_additional = {
     "Pengeditan dinonaktifkan karena domain ini kedaluwarsa. Perpanjang untuk membuat perubahan.",
   purchased_dns_lock_suspended:
     "Pengeditan dinonaktifkan karena domain ini ditangguhkan.",
+  purchased_dns_lock_editing_off:
+    "Anda dapat melihat data ini, tetapi pengeditan sedang tidak tersedia.",
+  purchased_dns_no_zone:
+    "Aster tidak mengelola data DNS untuk domain ini. Untuk mengubahnya, hubungi dukungan.",
   purchased_dns_unlock_title: "Konfirmasi identitas Anda",
   purchased_dns_add: "Tambahkan data",
   purchased_dns_add_title: "Tambahkan data",
@@ -9758,8 +9774,10 @@ export const id: Translations = {
       "Ini satu-satunya perangkat yang disetujui untuk Aster Guard, sehingga Anda tidak dapat menghapus atau mengeluarkannya. Setujui perangkat lain terlebih dahulu atau nonaktifkan Aster Guard.",
     error_backup_device_required:
       "Untuk mengaktifkan Aster Guard, masuklah ke Aster terlebih dahulu di perangkat kedua, seperti ponsel atau komputer lain.",
-    setup_needs_backup_device:
-      "Untuk menyiapkan Aster Guard, masuklah ke Aster terlebih dahulu di perangkat kedua, seperti ponsel atau komputer lain. Setelah penyiapan, tambahkan perangkat tersebut ke Aster Guard agar Anda tetap dapat menyetujui proses masuk jika kehilangan perangkat ini.",
+    step_phone_title: "Aktifkan dari ponsel Anda",
+    step_phone_body: "Buka Aster Mail, lalu masuk ke Setelan > Aster Guard.",
+    step_device_title: "Tambahkan perangkat kedua",
+    step_device_body: "Masuk di ponsel atau komputer lain agar Anda punya cadangan.",
     error_device_pending:
       "Perangkat ini dapat menyetujui permintaan mulai {{time}}.",
     error_device_pending_soon:
@@ -10757,6 +10775,8 @@ export const id: Translations = {
     order_details: "Detail pesanan",
     ordered_on: "Dipesan {{date}}",
     merchant: "Pedagang",
+    merchant_placeholder: "Nama toko atau perusahaan",
+    add_subject_placeholder: "Tambahkan subjek",
     order_number_label: "Nomor pesanan",
     show_details: "Tampilkan detail",
     hide_details: "Sembunyikan detail",
@@ -10900,6 +10920,17 @@ export const id: Translations = {
     scheduled_label: "Terjadwal",
     trashed_label: "Dibuang",
     spam_label: "Spam",
+    spam_tip_general: "Pesan ini ada di folder Spam Anda.",
+    spam_tip_moved: "Pesan ini dipindahkan ke Spam setelah diterima.",
+    spam_tip_sender:
+      "Anda memilih untuk mengirim pesan dari pengirim ini ke Spam.",
+    spam_tip_rule:
+      "Salah satu aturan atau pengaturan alamat Anda mengirim pesan ini ke Spam.",
+    spam_tip_filter: "Filter spam menandai pesan ini sebagai kemungkinan spam.",
+    spam_tip_filter_unconfirmed:
+      "Filter spam menandai pesan ini, dan pesan ini gagal dalam pemeriksaan yang memastikan siapa pengirimnya.",
+    spam_tip_caution:
+      "Jangan buka tautan atau lampiran, atau membagikan data pribadi, kecuali Anda memercayai pengirimnya.",
     show_trimmed_content: "Tampilkan konten yang dipotong",
     bounced: "Gagal terkirim",
     delivered: "Terkirim",
@@ -16239,5 +16270,58 @@ export const id: Translations = {
     screener_footer:
       "Pengirim yang Anda izinkan tetap melewati filter spam. Pengirim yang Anda blokir juga muncul di Diblokir.",
     screener_settings_failed: "Pengaturan penyaring tidak dapat dimuat.",
+  },
+  plan_pricing: {
+    title: "Satu paket untuk semua layanan Aster",
+    subtitle:
+      "Setiap paket mencakup email dan kalender terenkripsi ujung ke ujung, dan setiap paket berbayar disertai jaminan uang kembali 30 hari.",
+    tabs_label: "Jenis paket",
+    tab_personal: "Aster Personal",
+    tab_family: "Aster Family",
+    billing_label: "Periode penagihan",
+    monthly: "Bulanan",
+    annual: "Tahunan",
+    save_note: "Hemat hingga {{ percent }}% dengan bayar tahunan",
+    most_popular: "Paling populer",
+    free_no_card: "Gratis selamanya. Tanpa kartu.",
+    per_month_annual: "per bulan, ditagih {{ amount }} per tahun",
+    per_month_monthly: "per bulan, ditagih setiap bulan",
+    save_per_year: "Anda hemat {{ amount }} per tahun",
+    save_if_annual: "Hemat {{ amount }} dengan penagihan tahunan",
+    cta_free: "Mulai gratis",
+    cta_plan: "Pilih {{ plan }}",
+    card_guarantee: "Jaminan uang kembali 30 hari",
+    apps_label: "Aplikasi yang disertakan",
+    list_first: "{{ plan }} mencakup:",
+    list_next: "Semua yang ada di {{ plan }}, ditambah:",
+    up_to: "Hingga {{ number }}",
+    unlimited: "Tidak terbatas",
+    storage: "penyimpanan terenkripsi",
+    shared_storage: "penyimpanan bersama",
+    accounts: "akun terpisah",
+    alias_one: "alias email",
+    aliases: "alias email",
+    domain_one: "domain kustom",
+    domains: "domain kustom",
+    external_account_one: "akun email terhubung",
+    external_accounts: "akun email terhubung",
+    folders: "folder, label, dan aturan email",
+    attachments: "lampiran",
+    calendar_one_booking: "kalender dan 1 halaman pemesanan",
+    calendar_bookings: "kalender dan {{ booking }} halaman pemesanan",
+    privacy: "Enkripsi ujung ke ujung dan pemblokiran pelacak",
+    bridge: "Gunakan email Aster Anda di aplikasi email lain",
+    vanguard: "Kunci aplikasi Aster Vanguard dan Lockdown Mode",
+    display_address: "Domain atau alias sebagai alamat utama",
+    family_aliases: "Alias keluarga bersama",
+    notes_line:
+      "Harga dalam dolar AS. Paket berbayar pertama Anda disertai jaminan uang kembali 30 hari, dan Anda bisa membatalkan kapan saja.",
+    compare_all: "Bandingkan semua fitur",
+    discounts_line:
+      "Pelajar, mahasiswa, dan jurnalis mendapat diskon 30% untuk Star, Nova, dan Supernova selama 12 bulan setelah verifikasi.",
+    discounts_link: "Lihat apakah Anda memenuhi syarat",
+    shared_line:
+      "Untuk berbagi paket, pilih Duo untuk dua orang atau Family untuk hingga enam orang.",
+    shared_link: "Bandingkan Duo dan Family",
   },
 };

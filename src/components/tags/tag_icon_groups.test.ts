@@ -23,9 +23,37 @@ import { describe, it, expect } from "vitest";
 import {
   TAG_ICONS,
   TAG_ICON_GROUPS,
+  tag_icon_label_key,
   tag_icon_map,
 } from "@/components/ui/email_tag";
-import { en } from "@/lib/i18n/translations/en";
+
+const LOCALES = [
+  "en",
+  "es",
+  "fr",
+  "de",
+  "it",
+  "pt",
+  "pt-BR",
+  "zh-CN",
+  "ja",
+  "ko",
+  "ar",
+  "ru",
+  "nl",
+  "pl",
+  "tr",
+  "hi",
+  "id",
+];
+
+async function common_strings(code: string): Promise<Record<string, unknown>> {
+  const module = (await import(
+    `../../lib/i18n/translations/${code}.ts`
+  )) as Record<string, { common: Record<string, unknown> }>;
+
+  return Object.values(module)[0].common;
+}
 
 describe("tag icon groups", () => {
   it("covers every icon exactly once", () => {
@@ -41,11 +69,18 @@ describe("tag icon groups", () => {
     }
   });
 
-  it("has a translated heading for every group", () => {
-    for (const group of TAG_ICON_GROUPS) {
-      const key = group.label_key.replace("common.", "");
+  it.each(LOCALES)("names every icon and group in %s", async (code) => {
+    const common = await common_strings(code);
+    const keys = [
+      ...TAG_ICON_GROUPS.map((group) => group.label_key),
+      ...TAG_ICONS.map(tag_icon_label_key),
+    ];
+    const missing = keys.filter((key) => {
+      const text = common[key.replace("common.", "")];
 
-      expect(en.common[key as keyof typeof en.common]).toBeTruthy();
-    }
+      return typeof text !== "string" || !text.trim() || text === key;
+    });
+
+    expect(missing).toEqual([]);
   });
 });

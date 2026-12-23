@@ -233,7 +233,7 @@ export function SessionSection({
                           )}
                           <button
                             aria-label={t("settings.sign_out")}
-                            className="w-8 h-8 rounded-full flex items-center justify-center text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] transition-colors disabled:opacity-50"
+                            className="trash_btn w-8 h-8 rounded-full flex items-center justify-center text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] transition-colors disabled:opacity-50"
                             disabled={revoking_id === session.id}
                             type="button"
                             onClick={() => set_show_confirm_single(session.id)}

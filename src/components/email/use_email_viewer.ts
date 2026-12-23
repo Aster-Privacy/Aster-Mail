@@ -88,6 +88,10 @@ import {
   type PreloadedEmail,
   type PreloadedSanitizedContent,
 } from "@/components/email/hooks/preload_cache";
+import {
+  await_opened_preload,
+  pending_after_opened,
+} from "@/components/email/hooks/preload_opened";
 import { adjust_stats_unread } from "@/hooks/use_mail_stats";
 import { get_read_intent } from "@/services/read_intent";
 import { read_clears_conversation } from "@/hooks/unread_read_delta";
@@ -549,7 +553,26 @@ export function use_email_viewer({
     let cancelled = false;
     let disarm_load_deadline = () => {};
 
-    const commit_preloaded = (preloaded: PreloadedEmail) => {
+    const commit_preloaded_rest = (preloaded: PreloadedEmail) => {
+      set_thread_messages((prev) =>
+        keep_unchanged_messages(
+          prev,
+          keep_readable_bodies(prev, preloaded.thread_messages),
+        ),
+      );
+      set_thread_draft((prev) => prev ?? preloaded.thread_draft);
+      if (preloaded.current_user_name) {
+        set_current_user_name(preloaded.current_user_name);
+      }
+      set_pending_thread_count(0);
+      thread_sanitized_ref.current = preloaded.thread_sanitized;
+      loaded_email_id_ref.current = preloaded.email.id;
+    };
+
+    const commit_preloaded = (
+      preloaded: PreloadedEmail,
+      is_opened_only = false,
+    ) => {
       set_email(build_preloaded_email(preloaded));
       set_is_external(preloaded.mail_item.is_external);
       set_has_recipient_key(!!preloaded.mail_item.has_recipient_key);
@@ -571,12 +594,14 @@ export function use_email_viewer({
       set_unavailable_id(null);
       set_offline_id(null);
       set_sending_message(null);
-      set_pending_thread_count(0);
+      set_pending_thread_count(
+        is_opened_only ? pending_after_opened(preloaded) : 0,
+      );
       thread_sanitized_ref.current = preloaded.thread_sanitized;
       was_preloaded_ref.current = true;
       set_is_loading(false);
       set_committed_email_id(preloaded.email.id);
-      loaded_email_id_ref.current = preloaded.email.id;
+      if (!is_opened_only) loaded_email_id_ref.current = preloaded.email.id;
     };
 
     async function revalidate_preloaded_thread(preloaded: PreloadedEmail) {
@@ -658,22 +683,42 @@ export function use_email_viewer({
         });
       }
 
+      const groups_conversations = preferences.conversation_grouping !== false;
+      const preload_request = cached
+        ? Promise.resolve(cached)
+        : await_preloaded_email(email_id, groups_conversations, {
+            user_email: user?.email,
+          });
+      const opened =
+        cached || reloading_same_email
+          ? null
+          : usable_preloaded(
+              await Promise.race([
+                await_opened_preload(
+                  email_id,
+                  groups_conversations,
+                  user?.email,
+                ),
+                preload_request.then(() => null),
+              ]),
+              groups_conversations,
+            );
+      const shows_opened = !!opened && !cancelled;
+
+      if (shows_opened) commit_preloaded(opened, true);
+
       const preloaded =
-        cached ??
-        usable_preloaded(
-          await await_preloaded_email(
-            email_id,
-            preferences.conversation_grouping !== false,
-            { user_email: user?.email },
-          ),
-          preferences.conversation_grouping !== false,
-        );
+        cached ?? usable_preloaded(await preload_request, groups_conversations);
+      const keeps_shown = reloading_same_email || shows_opened;
+
+      if (shows_opened && !preloaded && !cancelled) set_pending_thread_count(0);
 
       if (preloaded) {
         const pe = preloaded.email;
 
         if (!cancelled) {
-          if (!cached) commit_preloaded(preloaded);
+          if (shows_opened) commit_preloaded_rest(preloaded);
+          else if (!cached) commit_preloaded(preloaded);
 
           if (!preloaded.current_user_name) {
             try {
@@ -824,7 +869,7 @@ export function use_email_viewer({
           set_offline_id(email_id);
         }
 
-        if (!cancelled && !reloading_same_email) {
+        if (!cancelled && !keeps_shown) {
           set_error(t("common.failed_to_load_email"));
           set_is_loading(false);
         }
@@ -837,7 +882,7 @@ export function use_email_viewer({
       if (!cancelled) set_offline_id(null);
 
       if (item.payload_unavailable === true) {
-        if (!cancelled && !reloading_same_email) {
+        if (!cancelled && !keeps_shown) {
           set_unavailable_id(email_id);
           set_error(t("common.message_temporarily_unavailable"));
           set_is_loading(false);
@@ -847,7 +892,7 @@ export function use_email_viewer({
       }
 
       if (!item.encrypted_envelope || item.envelope_nonce == null) {
-        if (!cancelled && !reloading_same_email) {
+        if (!cancelled && !keeps_shown) {
           set_error(t("common.email_data_missing"));
           set_is_loading(false);
         }
@@ -881,6 +926,24 @@ export function use_email_viewer({
           ? request_thread()
           : null;
 
+      const account_request = import("@/services/account_manager").then(
+        ({ get_current_account }) => get_current_account(),
+      );
+      const metadata_request =
+        !item.metadata && item.encrypted_metadata && item.metadata_nonce
+          ? import("@/services/crypto/mail_metadata").then(
+              ({ decrypt_mail_metadata }) =>
+                decrypt_mail_metadata(
+                  item.encrypted_metadata!,
+                  item.metadata_nonce!,
+                  item.metadata_version,
+                ),
+            )
+          : null;
+
+      account_request.catch(() => {});
+      metadata_request?.catch(() => {});
+
       const readiness_before = capture_decrypt_readiness();
       const envelope = await decrypt_mail_envelope<LocalDecryptedEnvelope>(
         item.encrypted_envelope,
@@ -897,7 +960,7 @@ export function use_email_viewer({
         } else {
           note_locked_message(account_id_ref.current, item.id);
         }
-        if (!cancelled && !reloading_same_email) {
+        if (!cancelled && !keeps_shown) {
           set_error(t("common.failed_to_decrypt_email"));
           set_decrypt_failure({
             id: email_id,
@@ -916,9 +979,7 @@ export function use_email_viewer({
       let user_name: string | undefined;
 
       try {
-        const { get_current_account } =
-          await import("@/services/account_manager");
-        const account = await get_current_account();
+        const account = await account_request;
 
         if (account) {
           user_email = account.user.email;
@@ -952,23 +1013,8 @@ export function use_email_viewer({
       if (is_pending_decrypt_body(body_text)) return;
       settle_decrypt_success(item.id);
 
-      let decrypted_metadata = item.metadata;
-
-      if (
-        !decrypted_metadata &&
-        item.encrypted_metadata &&
-        item.metadata_nonce
-      ) {
-        const { decrypt_mail_metadata } =
-          await import("@/services/crypto/mail_metadata");
-
-        decrypted_metadata =
-          (await decrypt_mail_metadata(
-            item.encrypted_metadata,
-            item.metadata_nonce,
-            item.metadata_version,
-          )) ?? undefined;
-      }
+      const decrypted_metadata =
+        item.metadata ?? (await metadata_request) ?? undefined;
 
       const item_with_metadata = {
         ...item,
@@ -1148,7 +1194,20 @@ export function use_email_viewer({
         sender_identity,
       );
 
-      await resolve_reaction_emojis([single_message], user_email);
+      const reacted_message = { ...single_message };
+
+      void resolve_reaction_emojis([reacted_message], user_email).then(() => {
+        if (cancelled || reacted_message.reactions === single_message.reactions)
+          return;
+        set_thread_messages((prev) =>
+          prev.map((message) =>
+            message.id === reacted_message.id &&
+            message.reactions === single_message.reactions
+              ? { ...message, reactions: reacted_message.reactions }
+              : message,
+          ),
+        );
+      });
 
       const group_ids =
         !should_load_thread &&
@@ -1160,7 +1219,7 @@ export function use_email_viewer({
           : null;
 
       if (should_load_thread) {
-        if (!cancelled && !reloading_same_email) {
+        if (!cancelled && !keeps_shown) {
           set_thread_messages([single_message]);
           set_pending_thread_count(
             Math.max(0, (item.thread_message_count ?? 1) - 1),
@@ -1206,7 +1265,7 @@ export function use_email_viewer({
         }
         if (!cancelled) set_pending_thread_count(0);
       } else if (!cancelled && group_ids) {
-        if (!reloading_same_email) {
+        if (!keeps_shown) {
           set_thread_messages([single_message]);
           set_is_loading(false);
           set_committed_email_id(email_id);
@@ -1224,7 +1283,7 @@ export function use_email_viewer({
               keep_readable_bodies(prev, group_messages),
             ),
           );
-        } else if (!cancelled && !reloading_same_email) {
+        } else if (!cancelled && !keeps_shown) {
           set_thread_messages([single_message]);
         }
       } else if (!cancelled) {
@@ -1235,7 +1294,7 @@ export function use_email_viewer({
 
       if (!cancelled) {
         disarm_load_deadline();
-        if (!reloading_same_email) set_error(null);
+        if (!keeps_shown) set_error(null);
         set_is_loading(false);
         set_committed_email_id(email_id);
         loaded_email_id_ref.current = email_id;

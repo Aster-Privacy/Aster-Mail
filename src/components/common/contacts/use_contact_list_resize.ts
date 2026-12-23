@@ -20,7 +20,13 @@
 //
 import type { KeyboardEvent, PointerEvent, RefObject } from "react";
 
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 const STORAGE_KEY = "aster_contact_list_width";
 export const MIN_CONTACT_LIST_WIDTH = 340;
@@ -65,7 +71,7 @@ export function use_contact_list_resize(
 ) {
   const [preferred, set_preferred] = useState(read_saved_width);
   const [container_width, set_container_width] = useState(0);
-  const [is_dragging, set_is_dragging] = useState(false);
+  const stop_drag_ref = useRef<(() => void) | null>(null);
 
   useLayoutEffect(() => {
     const el = container_ref.current;
@@ -98,30 +104,49 @@ export function use_contact_list_resize(
 
       if (!el || event.button !== 0) return;
       event.preventDefault();
+      stop_drag_ref.current?.();
       const handle = event.currentTarget;
-
-      handle.setPointerCapture(event.pointerId);
-      set_is_dragging(true);
+      const pane = el.querySelector<HTMLElement>(".contact_list_pane");
       const rect = el.getBoundingClientRect();
+      const available_width = el.clientWidth;
       const rtl = is_rtl();
       let latest = width;
+      let has_moved = false;
+      let frame = 0;
 
+      const apply_width = () => {
+        frame = 0;
+        if (pane) pane.style.width = `${latest}px`;
+      };
       const on_move = (move: globalThis.PointerEvent) => {
         const raw = rtl ? rect.right - move.clientX : move.clientX - rect.left;
 
-        latest = clamp_contact_list_width(raw, el.clientWidth);
-        set_preferred(latest);
+        latest = clamp_contact_list_width(raw, available_width);
+        has_moved = true;
+        if (!frame) frame = requestAnimationFrame(apply_width);
       };
-      const on_up = () => {
+      const stop_drag = () => {
+        stop_drag_ref.current = null;
+        cancelAnimationFrame(frame);
         handle.removeEventListener("pointermove", on_move);
         handle.removeEventListener("pointerup", on_up);
         handle.removeEventListener("pointercancel", on_up);
+        delete handle.dataset.dragging;
         document.body.style.removeProperty("cursor");
         document.body.style.removeProperty("user-select");
-        set_is_dragging(false);
+      };
+      const on_up = () => {
+        stop_drag();
+        if (!has_moved) return;
+        el.style.setProperty("--contact_list_width", `${latest}px`);
+        pane?.style.removeProperty("width");
+        set_preferred(latest);
         save_width(latest);
       };
 
+      stop_drag_ref.current = stop_drag;
+      handle.setPointerCapture(event.pointerId);
+      handle.dataset.dragging = "true";
       document.body.style.cursor = "col-resize";
       document.body.style.userSelect = "none";
       handle.addEventListener("pointermove", on_move);
@@ -152,17 +177,10 @@ export function use_contact_list_resize(
     save_width(DEFAULT_CONTACT_LIST_WIDTH);
   }, []);
 
-  useEffect(
-    () => () => {
-      document.body.style.removeProperty("cursor");
-      document.body.style.removeProperty("user-select");
-    },
-    [],
-  );
+  useEffect(() => () => stop_drag_ref.current?.(), []);
 
   return {
     width,
-    is_dragging,
     handle_pointer_down,
     handle_key_down,
     handle_reset,

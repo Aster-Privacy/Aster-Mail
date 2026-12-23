@@ -26,6 +26,7 @@ import {
   ClipboardDocumentIcon,
   ExclamationTriangleIcon,
 } from "@heroicons/react/24/solid";
+import { StatusAlert } from "@/components/ui/status_alert";
 import { Button } from "@/components/ui/button";
 
 import { is_composing } from "@/utils/ime";
@@ -327,14 +328,11 @@ export function SmtpTokenCreateModal({
             {t("settings.smtp_token_copy_all")}
           </Button>
           {created.activates_at && (
-            <p
-              className="rounded-xl border border-edge-secondary p-3 text-sm text-txt-secondary"
-              data-testid="smtp_token_activates_at"
-            >
+            <StatusAlert data-testid="smtp_token_activates_at" tone="neutral">
               {t("guard.mail_app_activates_at", {
                 time: format_guard_time(created.activates_at),
               })}
-            </p>
+            </StatusAlert>
           )}
           <DisclosureCallout />
         </ModalBody>
