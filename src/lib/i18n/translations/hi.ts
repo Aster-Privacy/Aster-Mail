@@ -2484,6 +2484,14 @@ export const hi = {
     gmail_wizard_title: "अपना मेलबॉक्स कनेक्ट करें",
     not_synced_tooltip: "यह खाता अभी तक सिंक नहीं हुआ है।",
     offer_modal_action: "यह ऑफ़र लें",
+    new_domain_title: "aster.me पर आपका स्वागत है",
+    new_domain_keep_title: "आपका पता काम करता रहेगा",
+    new_domain_move_title: "aster.me पर मुफ़्त में जाएँ",
+    new_domain_move_action: "अपना पता बदलें",
+    new_domain_cx_title: "aster.cx आपका ही रहेगा",
+    new_domain_terms_title: "सेवा की अपडेट की गई शर्तें",
+    new_domain_terms_action: "शर्तें पढ़ें",
+    new_domain_support_title: "इस बदलाव में सहयोग करें",
     offer_modal_dismiss: "अभी नहीं",
     offer_modal_first_year_note:
       "सालाना बिलिंग। पहले साल के लिए आप {{first}} चुकाते हैं। छूट खत्म होने पर, आपका प्लान रद्द करने तक {{price}} प्रति वर्ष पर नवीनीकृत होता है।",
@@ -2553,8 +2561,9 @@ export const hi = {
     fam_welcome_step1_title: "आपके परिवार प्लान में आपका स्वागत है",
     fam_welcome_step1_desc:
       "आपके परिवार के हर व्यक्ति को अपना निजी, एन्क्रिप्टेड इनबॉक्स मिलता है, जो आपके इनबॉक्स से अलग है।",
-    fam_welcome_step1_point1: "हर सदस्य को अपना @astermail.org पता मिलता है",
-    fam_welcome_step1_point2: "सदस्य एक-दूसरे के ईमेल नहीं देख सकते",
+    fam_welcome_step1_point1: "हर सदस्य को अपना @{{domain}} पता मिलता है",
+    fam_welcome_step1_point2:
+      "सदस्य एक-दूसरे के ईमेल नहीं देख सकते",
     fam_welcome_step1_point3: "Aster खातों के बीच पोस्ट-क्वांटम एन्क्रिप्शन",
     fam_welcome_step2_title: "एक स्टोरेज पूल, नियंत्रण आपका",
     fam_welcome_step2_desc:
@@ -5433,7 +5442,7 @@ export const hi = {
       "प्रेषक या विषय के आधार पर हर एलियास की ईमेल ब्लॉक करें या ट्रैश में भेजें।",
     plan_tip_reverse_alias: "अपना असली पता बताए बिना किसी भी ईमेल का जवाब दें।",
     plan_tip_alias_directory:
-      "anything.key@astermail.org पर भेजी गई मेल अपने आप एक नया एलियास बना देती है।",
+      "anything.key@{{domain}} पर भेजी गई मेल अपने आप एक नया एलियास बना देती है।",
     plan_tip_instant_alias_delete:
       "एलियास तुरंत हटाएं और घोस्ट एलियास तुरंत खत्म करें। Supernova में 30 दिन का इंतज़ार नहीं करना पड़ता।",
     plan_tip_zero_knowledge:
@@ -6759,6 +6768,8 @@ export const hi = {
     address_change_name_placeholder: "yourname",
     primary_address_info:
       "Supernova और Family प्लान हर 30 दिन में एक बार पता बदलने देते हैं। आपका पुराना पता आपका ही रहता है: यह मेल पाता रहता है और साइन इन भी कराता है।",
+    primary_address_info_new_domain:
+      "अगर आप aster.me के लॉन्च से पहले जुड़े थे, तो आप किसी भी प्लान पर एक बार मुफ़्त में अपना पता aster.me पर बदल सकते हैं। Supernova और Family प्लान हर 30 दिन में एक बार पता बदलने देते हैं। आपका पुराना पता आपका ही रहता है: यह मेल पाता रहता है और साइन इन भी कराता है।",
     address_change_checking: "उपलब्धता जाँची जा रही है",
     address_change_available: "{{email}} उपलब्ध है",
     address_change_unavailable: "{{email}} उपलब्ध नहीं है",
@@ -6801,6 +6812,11 @@ export const hi = {
     address_change_locked_cooldown_unknown:
       "आपने पिछले 30 दिनों में अपना पता बदला है, इसलिए आप इसे अभी दोबारा नहीं बदल सकते।",
     address_change_once_unknown: "इस बदलाव के बाद, आप 30 दिन में फिर से बदल सकते हैं।",
+    address_change_free_title: "aster.me पर आपका बदलाव मुफ़्त है",
+    address_change_free_body:
+      "आप किसी भी प्लान पर ऐसा एक बार कर सकते हैं। बाद के बदलावों पर आपके प्लान की सीमा लागू होती है।",
+    address_change_free_info:
+      "आप किसी भी प्लान पर एक बार मुफ़्त में अपना पता aster.me पर बदल सकते हैं। आपका पुराना पता आपका ही रहता है: यह मेल पाता रहता है और साइन इन भी कराता है।",
     address_change_password_wrong: "यह पासवर्ड सही नहीं है.",
     address_change_not_eligible: "आप अभी अपना पता नहीं बदल सकते.",
     address_change_too_many_requests:
@@ -9686,9 +9702,9 @@ export const hi = {
     alias_relay_mode_updated: "डिलीवरी का तरीका अपडेट हो गया",
     alias_directories_title: "डायरेक्टरी",
     alias_directories_info:
-      "कोई शब्द चुनें, और anything.keyword@astermail.org पर भेजा गया मेल बिना ऐप खोले अपने आप एक नया एलियास बना देता है। हर बार नया पता सोचे बिना सेवाओं में साइन अप करने के लिए इसका इस्तेमाल करें।",
+      "कोई शब्द चुनें, और anything.keyword@{{domain}} पर भेजा गया मेल बिना ऐप खोले अपने आप एक नया एलियास बना देता है। हर बार नया पता सोचे बिना सेवाओं में साइन अप करने के लिए इसका इस्तेमाल करें।",
     alias_directories_description:
-      "anything.<key>@astermail.org पर आया मेल आपके लिए अपने आप एक एलियास बना देता है।",
+      "anything.<key>@{{domain}} पर आया मेल आपके लिए अपने आप एक एलियास बना देता है।",
     alias_directories_empty: "अभी कोई डायरेक्टरी नहीं है।",
     alias_directory_key_label: "डायरेक्टरी शब्द",
     alias_directory_key_placeholder: "shopping",
@@ -10238,26 +10254,18 @@ export const hi = {
     gmail_wizard_step_4_title: "अपना ईमेल पता डालें",
     last_sync_tooltip: "यह खाता आखिरी बार कब सिंक हुआ",
     offer_modal_badge: "{{percent}}% छूट",
-    new_domain_title: "aster.me पर आपका स्वागत है",
     new_domain_intro:
       "aster.me, Aster Mail का नया मुख्य डोमेन है। आप mail.aster.me या app.astermail.org पर साइन इन करके वही मेलबॉक्स देख सकते हैं।",
-    new_domain_keep_title: "आपका पता काम करता रहेगा",
     new_domain_keep_body:
       "{{address}} के लिए कुछ नहीं बदलता। आप इससे मेल भेजना और पाना जारी रख सकते हैं, और आपको अपने संपर्कों को बताने या अपने खाते अपडेट करने की ज़रूरत नहीं है।",
-    new_domain_move_title: "aster.me पर मुफ़्त में जाएँ",
     new_domain_move_body:
       "आपका नाम आपके लिए सुरक्षित है। आप किसी भी प्लान पर एक बार अपना मुख्य पता बदलकर {{address}} कर सकते हैं और पुराना पता रख सकते हैं।",
     new_domain_move_body_any:
       "आप किसी भी प्लान पर एक बार अपना मुख्य पता बदलकर aster.me पर कोई उपलब्ध नाम चुन सकते हैं और पुराना पता रख सकते हैं।",
-    new_domain_move_action: "अपना पता बदलें",
-    new_domain_cx_title: "aster.cx आपका ही रहेगा",
     new_domain_cx_body:
       "आपका खाता aster.cx का पूरा उपयोग करता रहेगा। नए खातों में aster.cx उपनामों के लिए सशुल्क प्लान ज़रूरी है।",
-    new_domain_terms_title: "सेवा की अपडेट की गई शर्तें",
     new_domain_terms_body:
       "हम अपनी नई वेबसाइट के साथ अपनी सेवा की शर्तें अपडेट कर रहे हैं। अपडेट की गई शर्तें aster.me सहित Aster के सभी प्रॉडक्ट और डोमेन पर लागू होती हैं।",
-    new_domain_terms_action: "शर्तें पढ़ें",
-    new_domain_support_title: "इस बदलाव में सहयोग करें",
     new_domain_support_body:
       "Aster ने इस डोमेन में {{amount}} का निवेश किया है। अगर आप Aster का सहयोग करना चाहते हैं, तो सशुल्क प्लान चुनें।",
     new_domain_support_paid:
@@ -10304,6 +10312,8 @@ export const hi = {
       "एक तारीख तय करें जिसके बाद ईमेल प्राप्तकर्ता के दृश्य से खुद हट जाता है।",
     plan_tip_extra_alias_domains:
       "केवल astermail.org ही नहीं, अतिरिक्त Aster डोमेन पर भी उपनाम बनाएँ।",
+    plan_tip_extra_alias_domains_new_domain:
+      "केवल aster.me और astermail.org ही नहीं, अतिरिक्त Aster डोमेन पर भी उपनाम बनाएँ।",
     plan_tip_folder_auto_clean:
       "हर फ़ोल्डर के लिए तय की गई अवधि से पुरानी हर चीज़ हटाएँ।",
     plan_tip_sub_scanner:
@@ -12390,6 +12400,8 @@ export const hi = {
     try_again: "फिर से कोशिश करें।",
     sign_in_domain_unsupported:
       "जिस astermail.org या aster.cx पते से आपने पंजीकरण किया था, उसी से साइन इन करें। आपके अपने डोमेन के पते भी उसी खाते तक पहुंचते हैं।",
+    sign_in_domain_unsupported_new_domain:
+      "जिस aster.me, astermail.org या aster.cx पते से आपने पंजीकरण किया था, उसी से साइन इन करें। आपके अपने डोमेन के पते भी उसी खाते तक पहुंचते हैं।",
     invalid_username: "3 से 40 वर्णों के बीच का उपयोगकर्ता नाम दर्ज करें।",
     enter_password: "जारी रखने के लिए अपना पासवर्ड डालें।",
     password_too_long: "यह पासवर्ड बहुत लंबा है। छोटा पासवर्ड इस्तेमाल करें।",
@@ -12579,6 +12591,8 @@ export const hi = {
     domain_too_long: "यह डोमेन बहुत लंबा है। छोटा डोमेन इस्तेमाल करें।",
     domain_reserved:
       "आप यहां astermail.org या aster.cx इस्तेमाल नहीं कर सकते। अपना कोई दूसरा डोमेन इस्तेमाल करें।",
+    domain_reserved_new_domain:
+      "आप यहां aster.me, astermail.org या aster.cx इस्तेमाल नहीं कर सकते। अपना कोई दूसरा डोमेन इस्तेमाल करें।",
     domain_invalid_format: "मान्य डोमेन दर्ज करें।",
     domain_www_prefix: "अपना डोमेन www के बिना दर्ज करें।",
     domain_invalid_label:
@@ -13226,7 +13240,7 @@ export const hi = {
     address_placeholder: "परिवार",
     empty_title: "अभी कोई साझा मेलबॉक्स नहीं है",
     empty_desc:
-      "family@astermail.org जैसा पता बनाएं जिसे आपके परिवार का हर सदस्य पढ़ सके और उससे भेज सके, बिना किसी अलग पासवर्ड के।",
+      "family@{{domain}} जैसा पता बनाएं जिसे आपके परिवार का हर सदस्य पढ़ सके और उससे भेज सके, बिना किसी अलग पासवर्ड के।",
     frozen: "रोका हुआ",
     rotation_needed: "पहुंच अपडेट करें",
     rotation_explainer:

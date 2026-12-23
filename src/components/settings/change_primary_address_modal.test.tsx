@@ -48,7 +48,8 @@ import {
 import { get_user_salt } from "@/services/api/auth";
 import { derive_password_hash } from "@/services/crypto/key_manager";
 
-vi.mock("@/services/api/primary_address", () => ({
+vi.mock("@/services/api/primary_address", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/api/primary_address")>()),
   start_primary_address_change: vi.fn(),
   resend_primary_address_code: vi.fn(),
   confirm_primary_address_change: vi.fn(),
@@ -273,8 +274,8 @@ function local_part_input(): HTMLInputElement {
   ) as HTMLInputElement;
 }
 
-async function go_to_pick() {
-  await render_modal();
+async function go_to_pick(eligibility = eligibility_fixture) {
+  await render_modal(eligibility);
   await click(continue_button());
 }
 
@@ -474,6 +475,21 @@ describe("ChangePrimaryAddressModal", () => {
         ),
       ).toEqual(["astermail.org", "aster.cx"]);
     }
+  });
+
+  it("offers only the domains the server allows for this account", async () => {
+    await go_to_pick();
+    expect(container.textContent).toContain("aster.cx");
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    await go_to_pick({
+      ...eligibility_fixture,
+      offered_domains: ["astermail.org"],
+    });
+
+    expect(container.textContent).toContain("astermail.org");
+    expect(container.textContent).not.toContain("aster.cx");
   });
 
   it("rejects a local part longer than sixty-four typed characters", async () => {

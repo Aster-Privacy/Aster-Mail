@@ -125,6 +125,11 @@ import { open_external } from "@/utils/open_link";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { get_safe_next_path } from "@/pages/sign_in_helpers";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
+import {
+  type SignupDomain,
+  default_signup_domain,
+  parse_signup_domain,
+} from "@/lib/mail_domains";
 
 export class RatchetKeyGenerationError extends Error {
   constructor() {
@@ -201,7 +206,7 @@ export async function publish_registration_prekey_bundle(
 export interface RegistrationClaimOptions {
   claim_token?: string;
   claim_username?: string;
-  claim_domain?: "astermail.org" | "aster.cx";
+  claim_domain?: SignupDomain;
 }
 
 const USERNAME_CONFLICT_PATTERN = /^registration failed$|already taken/i;
@@ -249,7 +254,7 @@ interface RegistrationHistoryState {
 interface RegistrationResumeState {
   step: RegistrationStep;
   username: string;
-  email_domain: "astermail.org" | "aster.cx";
+  email_domain: SignupDomain;
   display_name: string;
   generated_email: string;
   recovery_email: string;
@@ -260,7 +265,8 @@ interface RegistrationResumeState {
   invite_return_path: string | null;
 }
 
-const INVITE_RETURN_PATH_REGEX = /^\/join\/family\?token=[A-Za-z0-9_-]{16,128}$/;
+const INVITE_RETURN_PATH_REGEX =
+  /^\/join\/family\?token=[A-Za-z0-9_-]{16,128}$/;
 
 function to_invite_return_path(path: unknown): string | null {
   return typeof path === "string" && INVITE_RETURN_PATH_REGEX.test(path)
@@ -276,10 +282,8 @@ function read_url_username(search: string): string {
   return sanitize_username_input(raw).replace(/_/g, "");
 }
 
-function read_url_domain(search: string): "astermail.org" | "aster.cx" | null {
-  const raw = new URLSearchParams(search).get("domain");
-
-  return raw === "astermail.org" || raw === "aster.cx" ? raw : null;
+function read_url_domain(search: string): SignupDomain | null {
+  return parse_signup_domain(new URLSearchParams(search).get("domain"));
 }
 
 function read_resume_state(): RegistrationResumeState | null {
@@ -295,7 +299,7 @@ function read_resume_state(): RegistrationResumeState | null {
       step: parsed.step,
       username: typeof parsed.username === "string" ? parsed.username : "",
       email_domain:
-        parsed.email_domain === "aster.cx" ? "aster.cx" : "astermail.org",
+        parse_signup_domain(parsed.email_domain) ?? default_signup_domain(),
       display_name:
         typeof parsed.display_name === "string" ? parsed.display_name : "",
       generated_email:
@@ -510,14 +514,12 @@ export function use_registration(options?: RegistrationClaimOptions) {
   const [display_name, set_display_name] = useState(
     resume_state_ref.current?.display_name ?? "",
   );
-  const [email_domain, set_email_domain] = useState<
-    "astermail.org" | "aster.cx"
-  >(
+  const [email_domain, set_email_domain] = useState<SignupDomain>(
     () =>
       options?.claim_domain ??
       resume_state_ref.current?.email_domain ??
       read_url_domain(location.search) ??
-      "astermail.org",
+      default_signup_domain(),
   );
   const [password, set_password] = useState("");
   const [confirm_password, set_confirm_password] = useState("");
@@ -531,9 +533,9 @@ export function use_registration(options?: RegistrationClaimOptions) {
   const [error, set_error] = useState("");
   const [is_abuse_blocked, set_is_abuse_blocked] = useState(false);
   const [abuse_block, set_abuse_block] = useState<AbuseBlock | null>(null);
-  const [install_limit_plan, set_install_limit_plan] = useState<
-    string | null
-  >(null);
+  const [install_limit_plan, set_install_limit_plan] = useState<string | null>(
+    null,
+  );
   const [session_issue, set_session_issue] =
     useState<RegistrationSessionIssue | null>(null);
   const [password_breach_warning, set_password_breach_warning] =

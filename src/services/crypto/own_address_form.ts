@@ -21,6 +21,7 @@
 import { canonical_address_form } from "./address_identity_entry";
 
 const BUILT_IN_DOMAINS = [
+  "aster.me",
   "astermail.org",
   "aster.cx",
   "astermail.me",

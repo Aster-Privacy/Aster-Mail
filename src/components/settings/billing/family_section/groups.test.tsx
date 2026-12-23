@@ -28,6 +28,7 @@ import { show_toast } from "@/components/toast/simple_toast";
 
 const mock = vi.hoisted(() => ({
   get: vi.fn(),
+  counts: vi.fn(async (): Promise<unknown> => ({})),
   navigate: vi.fn(),
   epoch: 1,
   translate: (key: string) => key,
@@ -40,6 +41,7 @@ vi.mock("@/lib/i18n/context", () => ({
 vi.mock("@/services/api/client", () => ({ api_client: { get: mock.get } }));
 vi.mock("@/services/api/aliases", () => ({
   check_alias_availability: vi.fn(),
+  get_alias_counts: mock.counts,
 }));
 vi.mock("@/services/api/domains", () => ({
   list_domains: async () => ({ data: { domains: [] } }),
@@ -212,5 +214,52 @@ describe("writing to a family group", () => {
     await act(async () => click("common.email_group"));
     expect(opened).not.toHaveBeenCalled();
     expect(show_toast).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("choosing the address for a new family group", () => {
+  let container: HTMLElement;
+  let root: Root;
+
+  async function open_groups(offered_domains: string[]) {
+    mock.get.mockReset().mockResolvedValue({ data: [] });
+    mock.counts.mockResolvedValueOnce({ data: { offered_domains } });
+    await act(async () => root.render(<GroupsContent members={[]} />));
+    await vi.waitFor(() => expect(mock.counts).toHaveBeenCalled());
+    await act(async () => {
+      await Promise.resolve();
+    });
+  }
+
+  beforeEach(() => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "true");
+    vi.clearAllMocks();
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("starts on aster.me when the server offers it", async () => {
+    await open_groups(["aster.me", "astermail.org"]);
+
+    expect(container.querySelector("[role=combobox]")?.textContent).toContain(
+      "aster.me",
+    );
+  });
+
+  it("starts on astermail.org when the server does not offer aster.me", async () => {
+    await open_groups(["astermail.org", "aster.cx"]);
+
+    expect(container.querySelector("[role=combobox]")?.textContent).toContain(
+      "astermail.org",
+    );
   });
 });

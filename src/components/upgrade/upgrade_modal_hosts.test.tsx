@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act } from "react";
+import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 declare global {
@@ -30,8 +30,10 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const h = vi.hoisted(() => ({
   imported: [] as string[],
   user_id: "user_1" as string | null,
+  email: "lena@astermail.org",
   idle_callbacks: [] as (() => void)[],
   get_currency_rates: vi.fn(),
+  load_eligibility: vi.fn(),
   refresh_plan_limits: vi.fn(),
   plan_code: "free" as string | null,
   status: {
@@ -47,7 +49,7 @@ const h = vi.hoisted(() => ({
 vi.mock("@/contexts/auth_context", () => ({
   use_auth: () => ({
     is_authenticated: h.user_id !== null,
-    user: h.user_id ? { id: h.user_id } : null,
+    user: h.user_id ? { id: h.user_id, email: h.email } : null,
   }),
 }));
 
@@ -60,6 +62,10 @@ vi.mock("@/hooks/use_plan_limits", () => ({
 
 vi.mock("@/stores/special_offer_status", () => ({
   use_special_offer_status: () => h.status,
+}));
+
+vi.mock("@/services/api/primary_address", () => ({
+  load_primary_address_eligibility: h.load_eligibility,
 }));
 
 vi.mock("@/services/api/billing", () => ({
@@ -108,11 +114,23 @@ vi.mock("@/components/upgrade/special_offer_modal", async () => {
   };
 });
 
+vi.mock("@/components/upgrade/offer_modal", () => ({
+  OfferModal: () => <div data-modal="offer_modal" />,
+}));
+
+vi.mock("@/components/announcements/new_domain_modal", () => ({
+  NewDomainModal: () => <div data-modal="new_domain_modal" />,
+}));
+
 import {
   AliasCapUpsellModalHost,
+  NewDomainModalHost,
+  OfferModalHost,
   SpecialOfferModalHost,
   UpgradeModalHost,
 } from "./upgrade_modal_hosts";
+
+import { reset_new_domain_status } from "@/components/announcements/use_new_domain_status";
 
 import {
   close_upgrade_modal,
@@ -131,18 +149,20 @@ import {
 let container: HTMLDivElement;
 let root: Root;
 
-async function mount() {
+async function mount(hosts?: ReactNode) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
 
   await act(async () => {
     root.render(
-      <>
-        <UpgradeModalHost />
-        <AliasCapUpsellModalHost />
-        <SpecialOfferModalHost />
-      </>,
+      hosts ?? (
+        <>
+          <UpgradeModalHost />
+          <AliasCapUpsellModalHost />
+          <SpecialOfferModalHost />
+        </>
+      ),
     );
   });
 }
@@ -185,6 +205,10 @@ describe("upgrade modal hosts", () => {
     });
     vi.stubGlobal("cancelIdleCallback", () => undefined);
     h.status = { status: null, is_loaded: false };
+    reset_new_domain_status();
+    h.load_eligibility.mockResolvedValue({
+      data: { predates_new_domain: true },
+    });
     h.get_currency_rates.mockResolvedValue({ data: { rates: { eur: 1 } } });
     window.history.pushState({}, "", "/");
   });
@@ -195,6 +219,7 @@ describe("upgrade modal hosts", () => {
     });
     container.remove();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it("loads no modal code and fetches no currency rates while closed", async () => {
@@ -287,5 +312,75 @@ describe("upgrade modal hosts", () => {
       request_special_offer_checkout("year");
     });
     await wait_for_modal("special_offer_modal");
+  });
+
+  const announcement_hosts = (
+    <>
+      <NewDomainModalHost />
+      <OfferModalHost />
+    </>
+  );
+
+  it("shows the new domain before the plan offer", async () => {
+    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "true");
+    await mount(announcement_hosts);
+    await wait_for_modal("new_domain_modal");
+
+    expect(rendered("offer_modal")).toBe(false);
+    expect(h.load_eligibility).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a new account the plan offer and never the new domain", async () => {
+    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "true");
+    h.load_eligibility.mockResolvedValue({
+      data: { predates_new_domain: false },
+    });
+    await mount(announcement_hosts);
+    await wait_for_modal("offer_modal");
+
+    expect(rendered("new_domain_modal")).toBe(false);
+  });
+
+  it("falls back to the plan offer when the server does not answer", async () => {
+    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "true");
+    h.load_eligibility.mockResolvedValue({
+      data: undefined,
+      code: "NETWORK_ERROR",
+    });
+    await mount(announcement_hosts);
+    await wait_for_modal("offer_modal");
+
+    expect(rendered("new_domain_modal")).toBe(false);
+  });
+
+  it("holds the plan offer until the server answers", async () => {
+    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "true");
+    h.load_eligibility.mockReturnValue(new Promise(() => undefined));
+    await mount(announcement_hosts);
+    await settle();
+
+    expect(rendered("offer_modal")).toBe(false);
+    expect(rendered("new_domain_modal")).toBe(false);
+  });
+
+  it("keeps the plan offer unchanged until the new domain is live", async () => {
+    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "");
+    await mount(announcement_hosts);
+    await wait_for_modal("offer_modal");
+
+    expect(rendered("new_domain_modal")).toBe(false);
+    expect(h.load_eligibility).not.toHaveBeenCalled();
+  });
+
+  it("holds the new domain while the special offer shows itself", async () => {
+    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "true");
+    h.status = {
+      status: { available: true, auto_show: true, dismissed: false },
+      is_loaded: true,
+    };
+    await mount(announcement_hosts);
+    await settle();
+
+    expect(rendered("new_domain_modal")).toBe(false);
   });
 });

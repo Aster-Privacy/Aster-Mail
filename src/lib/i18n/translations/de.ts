@@ -2610,7 +2610,7 @@ export const de = {
     fam_welcome_step1_desc:
       "Jedes Familienmitglied erhält ein eigenes privates, verschlüsseltes Postfach, getrennt von Ihrem.",
     fam_welcome_step1_point1:
-      "Jedes Mitglied erhält eine eigene @astermail.org-Adresse",
+      "Jedes Mitglied erhält eine eigene @{{domain}}-Adresse",
     fam_welcome_step1_point2:
       "Mitglieder können die E-Mails der anderen nicht sehen",
     fam_welcome_step1_point3:
@@ -3601,9 +3601,9 @@ export const de = {
     alias_relay_mode_updated: "Zustellungsmodus aktualisiert",
     alias_directories_title: "Verzeichnisse",
     alias_directories_info:
-      "Wählen Sie ein Stichwort, und E-Mails an irgendetwas.stichwort@astermail.org erstellen automatisch einen neuen Alias, ohne dass Sie die App öffnen müssen. So melden Sie sich bei Diensten an, ohne sich jedes Mal eine neue Adresse auszudenken.",
+      "Wählen Sie ein Stichwort, und E-Mails an irgendetwas.stichwort@{{domain}} erstellen automatisch einen neuen Alias, ohne dass Sie die App öffnen müssen. So melden Sie sich bei Diensten an, ohne sich jedes Mal eine neue Adresse auszudenken.",
     alias_directories_description:
-      "E-Mails an irgendetwas.<key>@astermail.org erstellen automatisch einen Alias für Sie.",
+      "E-Mails an irgendetwas.<key>@{{domain}} erstellen automatisch einen Alias für Sie.",
     alias_directories_empty: "Noch keine Verzeichnisse.",
     alias_directory_key_label: "Verzeichnis-Schlüssel",
     alias_directory_key_placeholder: "einkaufen",
@@ -5663,6 +5663,8 @@ export const de = {
     address_change_name_placeholder: "ihrname",
     primary_address_info:
       "Mit den Tarifen Supernova und Family können Sie Ihre Adresse alle 30 Tage einmal ändern. Ihre alte Adresse bleibt Ihre: Sie empfängt weiterhin Nachrichten, und Sie können sich weiterhin damit anmelden.",
+    primary_address_info_new_domain:
+      "Wenn Sie sich vor dem Start von aster.me registriert haben, können Sie Ihre Adresse in jedem Tarif einmal kostenlos zu aster.me ändern. Mit den Tarifen Supernova und Family können Sie Ihre Adresse alle 30 Tage einmal ändern. Ihre alte Adresse bleibt Ihre: Sie empfängt weiterhin Nachrichten, und Sie können sich weiterhin damit anmelden.",
     address_change_checking: "Verfügbarkeit wird geprüft",
     address_change_available: "{{email}} ist verfügbar",
     address_change_unavailable: "{{email}} ist nicht verfügbar",
@@ -5711,6 +5713,12 @@ export const de = {
       "Sie haben Ihre Adresse in den letzten 30 Tagen geändert und können sie deshalb noch nicht erneut ändern.",
     address_change_once_unknown:
       "Nach dieser Änderung können Sie sie in 30 Tagen erneut ändern.",
+    address_change_free_title:
+      "Ihr Wechsel zu aster.me ist kostenlos",
+    address_change_free_body:
+      "Das ist einmal möglich, in jedem Tarif. Für spätere Änderungen gilt das Limit Ihres Tarifs.",
+    address_change_free_info:
+      "Sie können Ihre Adresse in jedem Tarif einmal kostenlos zu aster.me ändern. Ihre alte Adresse bleibt Ihre: Sie empfängt weiterhin Nachrichten, und Sie können sich weiterhin damit anmelden.",
     address_change_password_wrong: "Dieses Passwort ist nicht korrekt.",
     address_change_not_eligible: "Sie können Ihre Adresse gerade nicht ändern.",
     address_change_too_many_requests:
@@ -7754,7 +7762,7 @@ export const de = {
     plan_tip_reverse_alias:
       "Antworten Sie auf jede E-Mail, ohne Ihre echte Adresse preiszugeben.",
     plan_tip_alias_directory:
-      "E-Mails an beliebig.schlüssel@astermail.org erstellen automatisch einen neuen Alias.",
+      "E-Mails an beliebig.schlüssel@{{domain}} erstellen automatisch einen neuen Alias.",
     plan_tip_instant_alias_delete:
       "Aliase sofort löschen und Ghost-Aliase sofort ablaufen lassen. Supernova überspringt die 30-tägige Wartezeit.",
     plan_tip_zero_knowledge:
@@ -10929,27 +10937,27 @@ export const de = {
     not_synced_tooltip: "Dieses Konto wurde noch nicht synchronisiert.",
     offer_modal_action: "Angebot sichern",
     offer_modal_badge: "{{percent}} % Rabatt",
-    offer_modal_dismiss: "Nicht jetzt",
     new_domain_title: "Willkommen bei aster.me",
+    new_domain_keep_title: "Ihre Adresse funktioniert weiter",
+    new_domain_move_title: "Kostenlos zu aster.me wechseln",
+    new_domain_move_action: "Adresse ändern",
+    new_domain_cx_title: "aster.cx bleibt Ihnen erhalten",
+    new_domain_terms_title: "Aktualisierte Nutzungsbedingungen",
+    new_domain_terms_action: "Bedingungen lesen",
+    new_domain_support_title: "Den Umzug unterstützen",
+    offer_modal_dismiss: "Nicht jetzt",
     new_domain_intro:
       "aster.me ist die neue Hauptdomain von Aster Mail. Sie können sich bei mail.aster.me oder app.astermail.org anmelden und sehen dasselbe Postfach.",
-    new_domain_keep_title: "Ihre Adresse funktioniert weiter",
     new_domain_keep_body:
       "Für {{address}} ändert sich nichts. Sie können damit weiterhin E-Mails senden und empfangen und müssen weder Ihre Kontakte informieren noch Ihre Konten aktualisieren.",
-    new_domain_move_title: "Kostenlos zu aster.me wechseln",
     new_domain_move_body:
       "Ihr Name ist für Sie reserviert. Sie können Ihre primäre Adresse in jedem Tarif einmal in {{address}} ändern und behalten Ihre alte Adresse.",
     new_domain_move_body_any:
       "Sie können Ihre primäre Adresse in jedem Tarif einmal in einen verfügbaren Namen auf aster.me ändern und behalten Ihre alte Adresse.",
-    new_domain_move_action: "Adresse ändern",
-    new_domain_cx_title: "aster.cx bleibt Ihnen erhalten",
     new_domain_cx_body:
       "Ihr Konto kann aster.cx weiterhin uneingeschränkt nutzen. Neue Konten benötigen für aster.cx-Aliasse einen kostenpflichtigen Tarif.",
-    new_domain_terms_title: "Aktualisierte Nutzungsbedingungen",
     new_domain_terms_body:
       "Mit unserer neuen Website aktualisieren wir auch unsere Nutzungsbedingungen. Die aktualisierten Bedingungen gelten für alle Produkte und Domains von Aster, einschließlich aster.me.",
-    new_domain_terms_action: "Bedingungen lesen",
-    new_domain_support_title: "Den Umzug unterstützen",
     new_domain_support_body:
       "Aster hat {{amount}} in diese Domain investiert. Wenn Sie Aster unterstützen möchten, wählen Sie einen kostenpflichtigen Tarif.",
     new_domain_support_paid:
@@ -11032,6 +11040,8 @@ export const de = {
       "Legen Sie ein Datum fest, ab dem sich eine E-Mail aus der Ansicht der Empfänger löscht.",
     plan_tip_extra_alias_domains:
       "Erstellen Sie Aliasse auf weiteren Aster-Domains, nicht nur auf astermail.org.",
+    plan_tip_extra_alias_domains_new_domain:
+      "Erstellen Sie Aliasse auf weiteren Aster-Domains, nicht nur auf aster.me und astermail.org.",
     plan_tip_folder_auto_clean:
       "Löschen Sie pro Ordner alles, was älter ist als der von Ihnen festgelegte Zeitraum.",
     plan_tip_sub_scanner:
@@ -13282,6 +13292,8 @@ export const de = {
       "Ihre Sitzung ist beendet. Melden Sie sich erneut an, um fortzufahren. Ihre Daten und Entwürfe sind auf dem Server gespeichert.",
     sign_in_domain_unsupported:
       "Melden Sie sich mit der astermail.org- oder aster.cx-Adresse an, mit der Sie sich registriert haben. Adressen auf Ihrer eigenen Domain führen zum selben Konto.",
+    sign_in_domain_unsupported_new_domain:
+      "Melden Sie sich mit der aster.me-, astermail.org- oder aster.cx-Adresse an, mit der Sie sich registriert haben. Adressen auf Ihrer eigenen Domain führen zum selben Konto.",
     invalid_username: "Geben Sie einen Benutzernamen mit 3 bis 40 Zeichen ein.",
     decrypt_failed:
       "Dieses Passwort hat Ihre Schlüssel auf diesem Gerät nicht entsperrt. Versuchen Sie es erneut. Falls es weiterhin fehlschlägt, verwenden Sie einen Wiederherstellungscode unter astermail.org/reset. Ihre Daten auf dem Server bleiben unverändert.",
@@ -13438,6 +13450,8 @@ export const de = {
       "Ein Teil dieser Domain ist zu lang oder zu kurz. Prüfen Sie die Domain und versuchen Sie es erneut.",
     domain_reserved:
       "astermail.org und aster.cx können hier nicht verwendet werden. Verwenden Sie eine andere Domain, die Ihnen gehört.",
+    domain_reserved_new_domain:
+      "aster.me, astermail.org und aster.cx können hier nicht verwendet werden. Verwenden Sie eine andere Domain, die Ihnen gehört.",
     domain_too_long: "Diese Domain ist zu lang. Verwenden Sie eine kürzere.",
     email_skipped_size:
       "E-Mail {{number}} wurde übersprungen, da sie das {{limit}}-MB-Limit überschreitet. Ihr Import wird fortgesetzt.",
@@ -14174,7 +14188,7 @@ export const de = {
     address_placeholder: "familie",
     empty_title: "Noch keine geteilten Postfächer",
     empty_desc:
-      "Erstellen Sie eine Adresse wie familie@astermail.org, die Ihre ganze Familie lesen und zum Senden nutzen kann, ohne zusätzliches Passwort.",
+      "Erstellen Sie eine Adresse wie familie@{{domain}}, die Ihre ganze Familie lesen und zum Senden nutzen kann, ohne zusätzliches Passwort.",
     frozen: "Eingefroren",
     rotation_needed: "Zugriff aktualisieren",
     rotation_explainer:

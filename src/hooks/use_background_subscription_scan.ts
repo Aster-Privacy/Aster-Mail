@@ -311,7 +311,7 @@ function merge_scanned_senders(
   }
 }
 
-const SYSTEM_DOMAINS = ["astermail.org", "astermail.com"];
+const SYSTEM_DOMAINS = ["aster.me", "astermail.org", "astermail.com"];
 
 const NEWSLETTER_DOMAINS = [
   "substack.com",

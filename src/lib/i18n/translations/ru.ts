@@ -2754,8 +2754,9 @@ export const ru = {
     fam_welcome_step1_desc:
       "Каждый член вашей семьи получает собственный приватный зашифрованный ящик, отдельный от вашего.",
     fam_welcome_step1_point1:
-      "Каждый участник получает собственный адрес @astermail.org",
-    fam_welcome_step1_point2: "Участники не видят письма друг друга",
+      "Каждый участник получает собственный адрес @{{domain}}",
+    fam_welcome_step1_point2:
+      "Участники не видят письма друг друга",
     fam_welcome_step1_point3: "Постквантовое шифрование между аккаунтами Aster",
     fam_welcome_step2_title: "Общее хранилище под вашим контролем",
     fam_welcome_step2_desc:
@@ -3724,9 +3725,9 @@ export const ru = {
     alias_relay_mode_updated: "Режим доставки обновлён",
     alias_directories_title: "Каталоги",
     alias_directories_info:
-      "Выберите ключевое слово, и письмо на anything.keyword@astermail.org автоматически создаст новый псевдоним, причём открывать приложение не нужно. Используйте это для регистрации в сервисах, не придумывая каждый раз новый адрес.",
+      "Выберите ключевое слово, и письмо на anything.keyword@{{domain}} автоматически создаст новый псевдоним, причём открывать приложение не нужно. Используйте это для регистрации в сервисах, не придумывая каждый раз новый адрес.",
     alias_directories_description:
-      "Почта на anything.<key>@astermail.org автоматически создаёт для вас псевдоним.",
+      "Почта на anything.<key>@{{domain}} автоматически создаёт для вас псевдоним.",
     alias_directories_empty: "Каталогов пока нет.",
     alias_directory_key_label: "Ключ каталога",
     alias_directory_key_placeholder: "shopping",
@@ -5880,6 +5881,8 @@ export const ru = {
     address_change_name_placeholder: "yourname",
     primary_address_info:
       "Тарифы Supernova и Family позволяют менять адрес раз в 30 дней. Старый адрес остается вашим: он продолжает получать почту и по-прежнему подходит для входа.",
+    primary_address_info_new_domain:
+      "Если вы зарегистрировались до запуска aster.me, вы можете один раз бесплатно сменить адрес на aster.me, на любом тарифе. Тарифы Supernova и Family позволяют менять адрес раз в 30 дней. Старый адрес остается вашим: он продолжает получать почту и по-прежнему подходит для входа.",
     address_change_checking: "Проверка доступности",
     address_change_available: "{{email}} доступен",
     address_change_unavailable: "{{email}} недоступен",
@@ -5925,6 +5928,11 @@ export const ru = {
       "Вы меняли адрес в последние 30 дней, поэтому пока не можете сменить его снова.",
     address_change_once_unknown:
       "После этого изменения вы сможете сменить адрес снова через 30 дней.",
+    address_change_free_title: "Переход на aster.me бесплатный",
+    address_change_free_body:
+      "Это можно сделать один раз, на любом тарифе. На последующие изменения действует ограничение вашего тарифа.",
+    address_change_free_info:
+      "Вы можете один раз бесплатно сменить адрес на aster.me, на любом тарифе. Старый адрес остается вашим: он продолжает получать почту и по-прежнему подходит для входа.",
     address_change_password_wrong: "Этот пароль неверен.",
     address_change_not_eligible: "Сейчас вы не можете сменить адрес.",
     address_change_too_many_requests:
@@ -7789,7 +7797,7 @@ export const ru = {
     plan_tip_reverse_alias:
       "Отвечайте на любое письмо, не раскрывая свой настоящий адрес.",
     plan_tip_alias_directory:
-      "Письмо на что-угодно.ключ@astermail.org автоматически создаёт новый псевдоним.",
+      "Письмо на что-угодно.ключ@{{domain}} автоматически создаёт новый псевдоним.",
     plan_tip_instant_alias_delete:
       "Удаляйте псевдонимы и сразу завершайте срок действия призрачных псевдонимов. В Supernova не нужно ждать 30 дней.",
     plan_tip_zero_knowledge:
@@ -8273,27 +8281,27 @@ export const ru = {
       "Оплатите один раз криптовалютой. Средства зачисляются после подтверждения платежа в блокчейне.",
     offer_modal_action: "Воспользоваться предложением",
     offer_modal_badge: "Скидка {{percent}} %",
-    offer_modal_dismiss: "Не сейчас",
     new_domain_title: "Добро пожаловать на aster.me",
+    new_domain_keep_title: "Ваш адрес продолжает работать",
+    new_domain_move_title: "Перейдите на aster.me бесплатно",
+    new_domain_move_action: "Сменить адрес",
+    new_domain_cx_title: "aster.cx остаётся у вас",
+    new_domain_terms_title: "Обновлённые Условия использования",
+    new_domain_terms_action: "Прочитать условия",
+    new_domain_support_title: "Поддержите переход",
+    offer_modal_dismiss: "Не сейчас",
     new_domain_intro:
       "aster.me - новый основной домен Aster Mail. Вы можете войти на mail.aster.me или app.astermail.org и увидеть один и тот же почтовый ящик.",
-    new_domain_keep_title: "Ваш адрес продолжает работать",
     new_domain_keep_body:
       "Для {{address}} ничего не меняется. Вы можете и дальше отправлять и получать почту с этим адресом. Сообщать контактам или обновлять аккаунты не нужно.",
-    new_domain_move_title: "Перейдите на aster.me бесплатно",
     new_domain_move_body:
       "Ваше имя закреплено за вами. Вы можете один раз, на любом тарифе, сменить основной адрес на {{address}} и сохранить старый.",
     new_domain_move_body_any:
       "Вы можете один раз, на любом тарифе, сменить основной адрес на свободное имя в aster.me и сохранить старый.",
-    new_domain_move_action: "Сменить адрес",
-    new_domain_cx_title: "aster.cx остаётся у вас",
     new_domain_cx_body:
       "Ваш аккаунт сохраняет полный доступ к aster.cx. В новых аккаунтах для псевдонимов aster.cx нужен платный тариф.",
-    new_domain_terms_title: "Обновлённые Условия использования",
     new_domain_terms_body:
       "Вместе с новым сайтом мы обновляем Условия использования. Обновлённые условия распространяются на все продукты и домены Aster, включая aster.me.",
-    new_domain_terms_action: "Прочитать условия",
-    new_domain_support_title: "Поддержите переход",
     new_domain_support_body:
       "Aster вложила {{amount}} в этот домен. Если вы хотите поддержать Aster, выберите платный тариф.",
     new_domain_support_paid:
@@ -8373,6 +8381,8 @@ export const ru = {
       "Задайте дату, после которой письмо удаляется из почты получателя.",
     plan_tip_extra_alias_domains:
       "Создавайте псевдонимы на других доменах Aster, а не только на astermail.org.",
+    plan_tip_extra_alias_domains_new_domain:
+      "Создавайте псевдонимы на других доменах Aster, а не только на aster.me и astermail.org.",
     plan_tip_folder_auto_clean:
       "Удаляйте всё старше заданного срока, папка за папкой.",
     plan_tip_sub_scanner:
@@ -13267,6 +13277,8 @@ export const ru = {
     try_again: "Попробуйте снова.",
     sign_in_domain_unsupported:
       "Войдите с адресом astermail.org или aster.cx, с которым вы регистрировались. Адреса на вашем домене ведут в тот же аккаунт.",
+    sign_in_domain_unsupported_new_domain:
+      "Войдите с адресом aster.me, astermail.org или aster.cx, с которым вы регистрировались. Адреса на вашем домене ведут в тот же аккаунт.",
     invalid_username: "Введите имя пользователя длиной от 3 до 40 символов.",
     enter_password: "Чтобы продолжить, введите пароль.",
     password_too_long:
@@ -13431,6 +13443,8 @@ export const ru = {
       "Одна из частей этого домена слишком длинная или слишком короткая. Проверьте домен и попробуйте снова.",
     domain_reserved:
       "Здесь нельзя использовать astermail.org или aster.cx. Укажите другой домен, которым вы владеете.",
+    domain_reserved_new_domain:
+      "Здесь нельзя использовать aster.me, astermail.org или aster.cx. Укажите другой домен, которым вы владеете.",
     domain_too_long: "Этот домен слишком длинный. Используйте более короткий.",
     email_skipped_size:
       "Письмо {{number}} пропущено, так как превышает лимит в {{limit}} МБ. Импорт продолжается.",
@@ -14153,7 +14167,7 @@ export const ru = {
     address_placeholder: "семья",
     empty_title: "Общих ящиков пока нет",
     empty_desc:
-      "Создайте адрес вроде family@astermail.org, который сможет читать и использовать для отправки вся семья, без дополнительного пароля.",
+      "Создайте адрес вроде family@{{domain}}, который сможет читать и использовать для отправки вся семья, без дополнительного пароля.",
     frozen: "Заморожен",
     rotation_needed: "Обновить доступ",
     rotation_explainer:

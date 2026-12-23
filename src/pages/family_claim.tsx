@@ -44,6 +44,11 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { DesktopSignUpHandoff } from "@/pages/desktop_sign_up_handoff";
 import { is_tauri } from "@/native/desktop_device_auth";
 import { public_web_url } from "@/lib/public_origin";
+import {
+  LEGACY_MAIN_DOMAIN,
+  to_account_domain,
+  type SignupDomain,
+} from "@/lib/mail_domains";
 
 const TRANSIENT_ERROR_CODES = [
   "NETWORK_ERROR",
@@ -55,7 +60,7 @@ type Preview =
   | { state: "loading" }
   | { state: "error" }
   | { state: "load_failed" }
-  | { state: "ready"; username: string; domain: "astermail.org" | "aster.cx" };
+  | { state: "ready"; username: string; domain: SignupDomain };
 
 function ClaimFlow({
   token,
@@ -64,7 +69,7 @@ function ClaimFlow({
 }: {
   token: string;
   username: string;
-  domain: "astermail.org" | "aster.cx";
+  domain: SignupDomain;
 }) {
   const reg = use_registration({
     claim_token: token,
@@ -176,7 +181,7 @@ function BrowserFamilyClaimPage() {
           state: "ready",
           username: r.data.username,
           domain:
-            r.data.email_domain === "aster.cx" ? "aster.cx" : "astermail.org",
+            to_account_domain(r.data.email_domain) ?? LEGACY_MAIN_DOMAIN,
         });
       } else if (TRANSIENT_ERROR_CODES.includes(r.code ?? "")) {
         set_preview({ state: "load_failed" });

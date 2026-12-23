@@ -2658,7 +2658,7 @@ export const pt = {
     fam_welcome_step1_desc:
       "Cada pessoa da sua família tem a sua própria caixa de entrada privada e encriptada, separada da sua.",
     fam_welcome_step1_point1:
-      "Cada membro recebe o seu próprio endereço @astermail.org",
+      "Cada membro recebe o seu próprio endereço @{{domain}}",
     fam_welcome_step1_point2:
       "Os membros não podem ver os e-mails uns dos outros",
     fam_welcome_step1_point3: "Encriptação pós-quântica entre contas Aster",
@@ -3644,9 +3644,9 @@ export const pt = {
     alias_relay_mode_updated: "Modo de entrega atualizado",
     alias_directories_title: "Diretórios",
     alias_directories_info:
-      "Escolha uma palavra-chave, e os e-mails enviados para qualquercoisa.palavrachave@astermail.org criam automaticamente um novo alias, sem abrir a aplicação. Utilize-a para se registar em serviços sem ter de inventar um novo endereço de cada vez.",
+      "Escolha uma palavra-chave, e os e-mails enviados para qualquercoisa.palavrachave@{{domain}} criam automaticamente um novo alias, sem abrir a aplicação. Utilize-a para se registar em serviços sem ter de inventar um novo endereço de cada vez.",
     alias_directories_description:
-      "Os e-mails para qualquercoisa.<chave>@astermail.org criam um alias automaticamente.",
+      "Os e-mails para qualquercoisa.<chave>@{{domain}} criam um alias automaticamente.",
     alias_directories_empty: "Ainda não há diretórios.",
     alias_directory_key_label: "Chave do diretório",
     alias_directory_key_placeholder: "compras",
@@ -5823,6 +5823,8 @@ export const pt = {
     address_change_name_placeholder: "seunome",
     primary_address_info:
       "Os planos Supernova e Family permitem alterar o seu endereço uma vez a cada 30 dias. O seu endereço antigo continua a ser seu: continua a receber correio e continua a permitir iniciar sessão.",
+    primary_address_info_new_domain:
+      "Se se registou antes do lançamento do aster.me, pode mudar o seu endereço para aster.me uma vez gratuitamente, em qualquer plano. Os planos Supernova e Family permitem alterar o seu endereço uma vez a cada 30 dias. O seu endereço antigo continua a ser seu: continua a receber correio e continua a permitir iniciar sessão.",
     address_change_checking: "A verificar a disponibilidade",
     address_change_available: "{{email}} está disponível",
     address_change_unavailable: "{{email}} não está disponível",
@@ -5870,6 +5872,12 @@ export const pt = {
       "Alterou o seu endereço nos últimos 30 dias, pelo que ainda não o pode voltar a alterar.",
     address_change_once_unknown:
       "Após esta alteração, pode voltar a alterá-lo dentro de 30 dias.",
+    address_change_free_title:
+      "A sua mudança para aster.me é gratuita",
+    address_change_free_body:
+      "Pode fazê-lo uma vez, em qualquer plano. As alterações seguintes respeitam o limite do seu plano.",
+    address_change_free_info:
+      "Pode mudar o seu endereço para aster.me uma vez gratuitamente, em qualquer plano. O seu endereço antigo continua a ser seu: continua a receber correio e continua a permitir iniciar sessão.",
     address_change_password_wrong: "Essa palavra-passe não está correta.",
     address_change_not_eligible:
       "Não é possível alterar o seu endereço neste momento.",
@@ -7755,7 +7763,7 @@ export const pt = {
     plan_tip_reverse_alias:
       "Responda a qualquer e-mail sem revelar o seu endereço real.",
     plan_tip_alias_directory:
-      "O correio enviado para qualquer.chave@astermail.org cria automaticamente um novo alias.",
+      "O correio enviado para qualquer.chave@{{domain}} cria automaticamente um novo alias.",
     plan_tip_instant_alias_delete:
       "Elimine aliases e faça expirar aliases fantasma de imediato. O Supernova dispensa a espera de 30 dias.",
     plan_tip_zero_knowledge:
@@ -8229,27 +8237,27 @@ export const pt = {
       "Pague uma vez em criptomoeda. Os créditos são adicionados depois de o pagamento ser confirmado na blockchain.",
     offer_modal_action: "Aproveitar esta oferta",
     offer_modal_badge: "{{percent}}% de desconto",
-    offer_modal_dismiss: "Agora não",
     new_domain_title: "Boas-vindas ao aster.me",
+    new_domain_keep_title: "O seu endereço continua a funcionar",
+    new_domain_move_title: "Mude para aster.me gratuitamente",
+    new_domain_move_action: "Mudar o seu endereço",
+    new_domain_cx_title: "aster.cx continua a ser seu",
+    new_domain_terms_title: "Termos de serviço atualizados",
+    new_domain_terms_action: "Ler os termos",
+    new_domain_support_title: "Apoie a mudança",
+    offer_modal_dismiss: "Agora não",
     new_domain_intro:
       "aster.me é o novo domínio principal do Aster Mail. Pode iniciar sessão em mail.aster.me ou app.astermail.org e ver a mesma caixa de correio.",
-    new_domain_keep_title: "O seu endereço continua a funcionar",
     new_domain_keep_body:
       "Nada muda para {{address}}. Pode continuar a usar este endereço para enviar e receber e-mails, sem avisar os seus contactos nem atualizar as suas contas.",
-    new_domain_move_title: "Mude para aster.me gratuitamente",
     new_domain_move_body:
       "O seu nome está reservado para si. Pode mudar o seu endereço principal para {{address}} uma vez, em qualquer plano, e manter o antigo.",
     new_domain_move_body_any:
       "Pode mudar o seu endereço principal para um nome disponível em aster.me uma vez, em qualquer plano, e manter o antigo.",
-    new_domain_move_action: "Mudar o seu endereço",
-    new_domain_cx_title: "aster.cx continua a ser seu",
     new_domain_cx_body:
       "A sua conta mantém a utilização completa de aster.cx. Nas contas novas, os aliases aster.cx requerem um plano pago.",
-    new_domain_terms_title: "Termos de serviço atualizados",
     new_domain_terms_body:
       "Estamos a atualizar os nossos Termos de serviço juntamente com o nosso novo site. Os termos atualizados abrangem todos os produtos e domínios da Aster, incluindo aster.me.",
-    new_domain_terms_action: "Ler os termos",
-    new_domain_support_title: "Apoie a mudança",
     new_domain_support_body:
       "A Aster investiu {{amount}} neste domínio. Se quiser apoiar a Aster, escolha um plano pago.",
     new_domain_support_paid:
@@ -8330,6 +8338,8 @@ export const pt = {
       "Defina uma data a partir da qual o e-mail desaparece da vista do destinatário.",
     plan_tip_extra_alias_domains:
       "Crie aliases em mais domínios da Aster, não só em astermail.org.",
+    plan_tip_extra_alias_domains_new_domain:
+      "Crie aliases em mais domínios da Aster, não só em aster.me e astermail.org.",
     plan_tip_folder_auto_clean:
       "Elimine tudo o que for mais antigo que o tempo definido, pasta por pasta.",
     plan_tip_sub_scanner:
@@ -13220,6 +13230,8 @@ export const pt = {
     try_again: "Tente novamente.",
     sign_in_domain_unsupported:
       "Inicie sessão com o endereço astermail.org ou aster.cx com que se registou. Os endereços no seu próprio domínio chegam à mesma conta.",
+    sign_in_domain_unsupported_new_domain:
+      "Inicie sessão com o endereço aster.me, astermail.org ou aster.cx com que se registou. Os endereços no seu próprio domínio chegam à mesma conta.",
     invalid_username: "Introduza um nome de utilizador com 3 a 40 caracteres.",
     enter_password: "Introduza a sua palavra-passe para continuar.",
     password_too_long:
@@ -13385,7 +13397,10 @@ export const pt = {
       "Uma parte deste domínio é demasiado longa ou demasiado curta. Verifique o domínio e tente novamente.",
     domain_reserved:
       "Não pode utilizar astermail.org nem aster.cx aqui. Utilize outro domínio que lhe pertença.",
-    domain_too_long: "Este domínio é demasiado longo. Utilize um mais curto.",
+    domain_reserved_new_domain:
+      "Não pode utilizar aster.me, astermail.org nem aster.cx aqui. Utilize outro domínio que lhe pertença.",
+    domain_too_long:
+      "Este domínio é demasiado longo. Utilize um mais curto.",
     email_skipped_size:
       "O e-mail {{number}} foi ignorado porque excede o limite de {{limit}} MB. O resto da importação continua.",
     emails_skipped_invalid:
@@ -14103,7 +14118,7 @@ export const pt = {
     address_placeholder: "familia",
     empty_title: "Ainda não há caixas partilhadas",
     empty_desc:
-      "Crie um endereço como familia@astermail.org que toda a sua família pode ler e utilizar para enviar, sem palavra-passe adicional.",
+      "Crie um endereço como familia@{{domain}} que toda a sua família pode ler e utilizar para enviar, sem palavra-passe adicional.",
     frozen: "Congelada",
     rotation_needed: "Atualizar acesso",
     rotation_explainer:

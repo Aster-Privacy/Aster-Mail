@@ -71,6 +71,7 @@ export function clear_address_key_set_cache(): void {
 }
 
 const DOT_INSENSITIVE_DOMAINS = new Set([
+  "aster.me",
   "astermail.org",
   "aster.cx",
   "astermail.me",

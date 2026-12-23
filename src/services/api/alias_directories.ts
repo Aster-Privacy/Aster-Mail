@@ -21,10 +21,10 @@
 import { api_client, type ApiResponse } from "./client";
 import { encrypt_alias_field, decrypt_alias_field } from "./aliases";
 import { sha256_base64 } from "./alias_hash";
+import { primary_address_domains } from "@/lib/mail_domains";
 
-export const DIRECTORY_DOMAINS = [
-  "astermail.org",
-  "aster.cx",
+export const DIRECTORY_DOMAINS: string[] = [
+  ...primary_address_domains(),
   "astermail.me",
   "astermail.net",
 ];

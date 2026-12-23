@@ -76,7 +76,10 @@ import {
 } from "@/services/crypto/memory_key_store";
 import { is_email_shape } from "@/lib/email_shape";
 import { show_toast } from "@/components/toast/simple_toast";
-import { check_alias_availability } from "@/services/api/aliases";
+import {
+  check_alias_availability,
+  get_alias_counts,
+} from "@/services/api/aliases";
 import { use_i18n } from "@/lib/i18n/context";
 import type {} from "@/lib/i18n/types";
 import {
@@ -91,6 +94,11 @@ import {
 } from "@/components/ui/alert_dialog";
 import { ignore_error } from "@/lib/ignore_error";
 import { is_composing } from "@/utils/ime";
+import {
+  limit_to_offered_domains,
+  primary_address_domains,
+} from "@/lib/mail_domains";
+import { is_system_alias_domain } from "@/services/crypto/own_address_form";
 
 export function GroupsContent({ members }: { members: FamilyMemberInfo[] }) {
   const { t } = use_i18n();
@@ -99,8 +107,12 @@ export function GroupsContent({ members }: { members: FamilyMemberInfo[] }) {
   const [loading, set_loading] = useState(true);
   const [new_name, set_new_name] = useState("");
   const [new_email_prefix, set_new_email_prefix] = useState("");
-  const [new_domain, set_new_domain] = useState("astermail.org");
+  const [chosen_domain, set_chosen_domain] = useState<string | null>(null);
   const [domains, set_domains] = useState<string[]>(["astermail.org"]);
+  const new_domain =
+    chosen_domain && domains.includes(chosen_domain)
+      ? chosen_domain
+      : (domains[0] ?? "astermail.org");
   const [creating, set_creating] = useState(false);
   const [expanded, set_expanded] = useState<string | null>(null);
   const [group_members, set_group_members] = useState<
@@ -222,13 +234,27 @@ export function GroupsContent({ members }: { members: FamilyMemberInfo[] }) {
     load_groups();
     import("@/services/api/domains")
       .then((m) => m.list_domains())
-      .then((r) => {
+      .then(async (r) => {
         const active_custom = (r.data?.domains ?? [])
           .filter((d) => d.status === "active" && !d.is_shared)
           .map((d) => d.domain_name)
-          .filter((n) => n !== "astermail.org" && n !== "aster.cx");
+          .filter((n) => !is_system_alias_domain(n));
 
-        set_domains(["astermail.org", "aster.cx", ...active_custom]);
+        let offered: unknown;
+
+        try {
+          offered = (await get_alias_counts()).data?.offered_domains;
+        } catch (caught) {
+          ignore_error(
+            "components/settings/billing/family_section/groups:offered_domains",
+            caught,
+          );
+        }
+
+        set_domains([
+          ...limit_to_offered_domains(primary_address_domains(), offered),
+          ...active_custom,
+        ]);
       })
       .catch((caught) =>
         ignore_error(
@@ -304,7 +330,7 @@ export function GroupsContent({ members }: { members: FamilyMemberInfo[] }) {
         set_groups((p) => [...p, r.data!]);
         set_new_name("");
         set_new_email_prefix("");
-        set_new_domain("astermail.org");
+        set_chosen_domain(null);
         show_toast(t("settings.fam_org_groups_created"), "success");
       } else if (r.code === "CONFLICT") {
         show_toast(t("settings.fam_org_groups_address_in_use"), "error");
@@ -511,7 +537,7 @@ export function GroupsContent({ members }: { members: FamilyMemberInfo[] }) {
               set_address_available(null);
             }}
           />
-          <Select value={new_domain} onValueChange={set_new_domain}>
+          <Select value={new_domain} onValueChange={set_chosen_domain}>
             <SelectTrigger className="rounded-[var(--aster-radius-field)] sm:w-44">
               <span className="me-0.5 text-txt-muted">@</span>
               <SelectValue

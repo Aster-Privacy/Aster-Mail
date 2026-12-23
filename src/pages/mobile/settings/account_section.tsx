@@ -82,6 +82,8 @@ import { format_date } from "@/utils/date_format";
 import { is_reauth_required } from "@/services/api/step_up";
 import { ChangePrimaryAddressModal } from "@/components/settings/change_primary_address_modal";
 import {
+  can_open_address_change,
+  has_free_address_move,
   load_primary_address_eligibility,
   primary_address_eligibility_failed,
   type PrimaryAddressEligibility,
@@ -237,6 +239,7 @@ export function AccountSection({
   }, []);
 
   const can_change_address = !!address_eligibility;
+  const address_change_open = can_open_address_change(address_eligibility);
 
   const address_cooldown_date = (() => {
     const raw = address_eligibility?.next_change_available_at;
@@ -248,7 +251,7 @@ export function AccountSection({
   })();
 
   const address_lock_message = (() => {
-    if (!address_eligibility || address_eligibility.eligible) return null;
+    if (!address_eligibility || address_change_open) return null;
 
     switch (address_eligibility.reason) {
       case "plan":
@@ -718,21 +721,25 @@ export function AccountSection({
               address_eligibility_failed
                 ? t("settings.address_change_eligibility_failed")
                 : can_change_address && address_eligibility
-                  ? address_eligibility.eligible
-                    ? t("settings.address_change_once_title")
+                  ? address_change_open
+                    ? t(
+                        has_free_address_move(address_eligibility)
+                          ? "settings.address_change_free_title"
+                          : "settings.address_change_once_title",
+                      )
                     : (address_lock_message ?? undefined)
                   : undefined
             }
             label={account_email}
             on_press={
-              address_eligibility?.eligible
+              address_change_open
                 ? () => set_show_address_change(true)
                 : () => void retry_address_eligibility()
             }
             value={
               address_eligibility_failed
                 ? t("common.retry")
-                : can_change_address && address_eligibility?.eligible
+                : can_change_address && address_change_open
                   ? t("settings.change_address")
                   : undefined
             }

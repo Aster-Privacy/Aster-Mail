@@ -40,6 +40,7 @@ import {
   SkipLink,
   StepShell,
 } from "@/components/register/register_shared";
+import { parse_signup_domain, signup_domains } from "@/lib/mail_domains";
 
 interface RegisterStepAccountProps {
   reg: UseRegistrationReturn;
@@ -48,7 +49,7 @@ interface RegisterStepAccountProps {
 export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
   const input_ref = useRef<HTMLInputElement>(null);
   const is_busy = reg.step === "generating";
-  const domains = ["astermail.org", "aster.cx"] as const;
+  const domains = signup_domains();
 
   return (
     <StepShell
@@ -115,11 +116,9 @@ export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
                 const domain_part = raw.substring(at_index + 1).toLowerCase();
 
                 reg.set_username(local);
-                if (domain_part === "aster.cx") {
-                  reg.set_email_domain("aster.cx");
-                } else if (domain_part === "astermail.org") {
-                  reg.set_email_domain("astermail.org");
-                }
+                const typed_domain = parse_signup_domain(domain_part);
+
+                if (typed_domain) reg.set_email_domain(typed_domain);
               } else {
                 reg.set_username(
                   apply_input_transform(e.target, sanitize_username_input),

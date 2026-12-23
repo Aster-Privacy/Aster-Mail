@@ -6704,6 +6704,7 @@ export interface SettingsTranslations {
   address_change_name_rule: string;
   address_change_name_placeholder: string;
   primary_address_info: string;
+  primary_address_info_new_domain: string;
   address_change_checking: string;
   address_change_available: string;
   address_change_unavailable: string;
@@ -6736,6 +6737,9 @@ export interface SettingsTranslations {
   address_change_locked_cooldown: string;
   address_change_locked_cooldown_unknown: string;
   address_change_once_unknown: string;
+  address_change_free_title: string;
+  address_change_free_body: string;
+  address_change_free_info: string;
   address_change_password_wrong: string;
   address_change_not_eligible: string;
   address_change_too_many_requests: string;
@@ -8497,6 +8501,7 @@ export interface SettingsTranslations {
   plan_tip_email_export: string;
   plan_tip_folder_auto_clean: string;
   plan_tip_extra_alias_domains: string;
+  plan_tip_extra_alias_domains_new_domain: string;
   plan_tip_alias_no_cooldown: string;
   plan_tip_alias_pin: string;
   plan_tip_alias_import: string;
@@ -11419,6 +11424,7 @@ export interface ErrorTranslations {
   session_expired: string;
   try_again: string;
   sign_in_domain_unsupported: string;
+  sign_in_domain_unsupported_new_domain: string;
   invalid_username: string;
   enter_password: string;
   password_too_long: string;
@@ -11539,6 +11545,7 @@ export interface ErrorTranslations {
   alias_invalid_chars: string;
   address_invalid_chars: string;
   domain_reserved: string;
+  domain_reserved_new_domain: string;
   file_too_large: string;
   no_emails_in_mbox: string;
   no_emails_in_pst: string;

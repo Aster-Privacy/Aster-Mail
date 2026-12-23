@@ -84,6 +84,9 @@ import {
   clear_pending_login_enrollment,
   derive_sign_in_proof,
 } from "@/services/crypto/login_proof";
+import {
+  is_account_domain,
+} from "@/lib/mail_domains";
 
 const HUB_AUTO_SIGN_IN_KEY = "aster_hub_auto_sign_in_attempted";
 
@@ -308,7 +311,7 @@ export function use_sign_in_page() {
     const domain = email.slice(at + 1).toLowerCase();
 
     set_username(at > 0 ? email.slice(0, at) : email);
-    if (domain === "astermail.org" || domain === "aster.cx") {
+    if (is_account_domain(domain)) {
       set_email_domain(domain);
     }
     set_password("");

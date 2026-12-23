@@ -62,6 +62,7 @@ import { GHOST_DOMAIN } from "@/services/api/ghost_aliases";
 import mail_logo_url from "@/assets/mail_logo.webp";
 import { lazy_with_retry } from "@/utils/lazy_with_retry";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
+import { is_new_domain_live } from "@/lib/mail_domains";
 
 const SenderProfileTrigger = lazy_with_retry(() =>
   import("@/components/profile/sender_profile_trigger").then((mod) => ({
@@ -93,11 +94,20 @@ const ASTER_SYSTEM_EMAILS = new Set([
   "system@aster.cx",
   "updates@astermail.org",
   "updates@aster.cx",
+  ...(is_new_domain_live()
+    ? [
+        "noreply@aster.me",
+        "no-reply@aster.me",
+        "system@aster.me",
+        "updates@aster.me",
+      ]
+    : []),
 ]);
 
 const SYSTEM_LOCAL_PARTS = new Set(["mailer-daemon", "postmaster"]);
 
 const ASTER_DOMAINS = new Set([
+  "aster.me",
   "astermail.org",
   "aster.cx",
   "astermail.me",

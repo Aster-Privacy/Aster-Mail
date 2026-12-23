@@ -71,7 +71,7 @@ import {
 const KEYSERVER_MAX_ADDRESSES = 10;
 const KEYSERVER_POLL_INTERVAL_MS = 60_000;
 const KEYSERVER_POLL_MIN_GAP_MS = 15_000;
-const WKD_SERVED_DOMAINS = ["astermail.org", "aster.cx"];
+const WKD_SERVED_DOMAINS = ["aster.me", "astermail.org", "aster.cx"];
 const WKD_NOTE_MAX_ADDRESSES = 3;
 
 export interface KeyserverAddressRow {

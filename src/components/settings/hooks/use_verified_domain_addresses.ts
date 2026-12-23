@@ -32,11 +32,11 @@ import {
 import { MAIL_EVENTS } from "@/hooks/mail_events";
 
 const DEFAULT_DOMAINS = [
+  "aster.me",
   "astermail.org",
   "aster.cx",
   "astermail.me",
   "astermail.net",
-  "aster.me",
 ];
 
 export interface VerifiedDomainAddress {

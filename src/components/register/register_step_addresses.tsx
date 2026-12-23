@@ -46,6 +46,7 @@ import {
   SkipLink,
   StepShell,
 } from "@/components/register/register_shared";
+import { signup_domains } from "@/lib/mail_domains";
 
 interface RegisterStepAddressesProps {
   reg: UseRegistrationReturn;
@@ -53,7 +54,7 @@ interface RegisterStepAddressesProps {
 
 const ADDRESS_SLOTS = [0, 1, 2];
 const ALIAS_CREATE_COOLDOWN_MS = 10_500;
-const DOMAINS = ["astermail.org", "aster.cx"] as const;
+const DOMAINS = signup_domains();
 
 const starts_and_ends_alphanumeric = (value: string) =>
   /^[a-z0-9]/i.test(value) && /[a-z0-9]$/i.test(value);

@@ -521,6 +521,7 @@ interface AliasImportModalProps {
 }
 
 const SYSTEM_DOMAINS = new Set([
+  "aster.me",
   "astermail.org",
   "aster.cx",
   "astermail.me",

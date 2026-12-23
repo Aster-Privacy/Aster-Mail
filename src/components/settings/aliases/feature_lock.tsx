@@ -21,6 +21,7 @@
 import { LockClosedIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { SHORT_DOMAIN, is_new_domain_live } from "@/lib/mail_domains";
 import { PlanLockedPanel } from "@/components/common/plan_locked";
 import { show_plan_limit_upgrade } from "@/stores/upgrade_store";
 import { show_alias_cap_upsell } from "@/stores/alias_cap_upsell_store";
@@ -44,6 +45,18 @@ export function prompt_upgrade(
 interface AliasCreateErrorResponse {
   error?: string | null;
   server_code?: string | null;
+  details?: Record<string, unknown> | null;
+}
+
+function is_short_domain_refusal(
+  response: AliasCreateErrorResponse,
+  domain: string,
+): boolean {
+  return (
+    is_new_domain_live() &&
+    domain.toLowerCase() === SHORT_DOMAIN &&
+    typeof response.details?.resource !== "string"
+  );
 }
 
 export function is_alias_domain_plan_error(
@@ -55,7 +68,8 @@ export function is_alias_domain_plan_error(
     response.server_code === "PLAN_LIMIT_EXCEEDED" &&
     !premium_domains_allowed &&
     !!domain &&
-    is_premium_alias_domain(domain)
+    (is_premium_alias_domain(domain) ||
+      is_short_domain_refusal(response, domain))
   );
 }
 

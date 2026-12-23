@@ -49,6 +49,7 @@ import {
   DIRECTORY_DOMAINS,
   type DecryptedAliasDirectory,
 } from "@/services/api/alias_directories";
+import { get_alias_counts } from "@/services/api/aliases";
 import { list_domains } from "@/services/api/domains";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
 import { RecentlyDeletedDirectoriesSection } from "@/components/settings/aliases/recently_deleted_directories_section";
@@ -71,6 +72,10 @@ import {
 } from "@/components/auth/turnstile_widget";
 import { is_composing } from "@/utils/ime";
 import { apply_input_transform } from "@/utils/input_transform";
+import {
+  default_signup_domain,
+  limit_to_offered_domains,
+} from "@/lib/mail_domains";
 
 const INPUT_CLASS = "w-auto flex-1 min-w-[180px]";
 
@@ -92,6 +97,7 @@ export function AliasDirectoriesSection() {
   const [load_error, set_load_error] = useState(false);
   const [directory_key, set_directory_key] = useState("");
   const [domain, set_domain] = useState<string>(DIRECTORY_DOMAINS[0]);
+  const [offered_domains, set_offered_domains] = useState<string[]>();
   const [custom_domains, set_custom_domains] = useState<string[]>([]);
   const [busy, set_busy] = useState(false);
   const [checking_availability, set_checking_availability] = useState(false);
@@ -164,6 +170,18 @@ export function AliasDirectoriesSection() {
         }
       } catch {
         set_custom_domains([]);
+      }
+    })();
+    (async () => {
+      try {
+        const response = await get_alias_counts();
+
+        set_offered_domains(response.data?.offered_domains);
+      } catch (caught) {
+        ignore_error(
+          "components/settings/alias_directories_section:offered_domains",
+          caught,
+        );
       }
     })();
   }, [limits_loading, locked]);
@@ -301,12 +319,16 @@ export function AliasDirectoriesSection() {
     <IslandSections>
       <IslandSection
         bare
-        description={t("settings.alias_directories_description")}
+        description={t("settings.alias_directories_description", {
+          domain: default_signup_domain(),
+        })}
         icon={<FolderIcon />}
         title={t("settings.alias_directories_title")}
         title_info={
           <InfoHint
-            tip={t("settings.alias_directories_info")}
+            tip={t("settings.alias_directories_info", {
+              domain: default_signup_domain(),
+            })}
             title={t("settings.alias_directories_title")}
           />
         }
@@ -342,7 +364,10 @@ export function AliasDirectoriesSection() {
                   <SelectContent>
                     {[
                       ...new Set([
-                        ...DIRECTORY_DOMAINS,
+                        ...limit_to_offered_domains(
+                          DIRECTORY_DOMAINS,
+                          offered_domains,
+                        ),
                         ...(premium_domains_allowed
                           ? PREMIUM_ALIAS_DOMAINS
                           : []),

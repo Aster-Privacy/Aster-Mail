@@ -53,8 +53,9 @@ import {
   LABEL_CLASS,
   INNER_INPUT_CLASS,
 } from "@/components/auth/mobile_auth_motion";
+import { primary_address_domains } from "@/lib/mail_domains";
 
-const MOBILE_SIGN_IN_DOMAINS = ["astermail.org", "aster.cx"] as const;
+const MOBILE_SIGN_IN_DOMAINS = primary_address_domains();
 
 export default function MobileSignInPage() {
   const {
@@ -83,6 +84,8 @@ export default function MobileSignInPage() {
     set_password,
     email_domain,
     set_email_domain,
+    is_domain_explicit,
+    set_is_domain_explicit,
     remember_me,
     set_remember_me,
     is_loading,
@@ -133,6 +136,9 @@ export default function MobileSignInPage() {
       password,
       set_password,
       email_domain,
+      set_email_domain,
+      is_domain_explicit,
+      set_is_domain_explicit,
       remember_me,
       set_is_loading,
       error,
@@ -408,17 +414,15 @@ export default function MobileSignInPage() {
                       const domain_part = raw
                         .substring(at_index + 1)
                         .toLowerCase();
-                      const matched =
-                        domain_part === "astermail.org" ||
-                        domain_part.endsWith(".astermail.org")
-                          ? "astermail.org"
-                          : domain_part === "aster.cx" ||
-                              domain_part.endsWith(".aster.cx")
-                            ? "aster.cx"
-                            : null;
+                      const matched = MOBILE_SIGN_IN_DOMAINS.find(
+                        (candidate) =>
+                          domain_part === candidate ||
+                          domain_part.endsWith(`.${candidate}`),
+                      );
 
                       if (matched) {
                         set_email_domain(matched);
+                        set_is_domain_explicit(true);
                         set_username(local);
                       } else {
                         set_username(
@@ -452,7 +456,10 @@ export default function MobileSignInPage() {
                         key={domain}
                         className="notranslate"
                         translate="no"
-                        onClick={() => set_email_domain(domain)}
+                        onClick={() => {
+                          set_email_domain(domain);
+                          set_is_domain_explicit(true);
+                        }}
                       >
                         @{domain}
                       </DropdownMenuItem>

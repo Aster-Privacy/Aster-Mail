@@ -86,8 +86,9 @@ import {
   type SeatBreakdown,
 } from "@/services/api/family";
 import { use_sticky_value } from "@/hooks/use_sticky_value";
+import { default_signup_domain, signup_domains } from "@/lib/mail_domains";
 
-const DOMAINS = ["astermail.org", "aster.cx"];
+const DOMAINS: readonly string[] = signup_domains();
 const GIB = 1073741824;
 
 type KidsSnapshot = {
@@ -131,7 +132,7 @@ export function KidsContent({ group }: { group: FamilyGroupResponse }) {
 
   const [show_form, set_show_form] = useState(false);
   const [username, set_username] = useState("");
-  const [domain, set_domain] = useState(DOMAINS[0]);
+  const [domain, set_domain] = useState<string>(default_signup_domain());
   const [nickname, set_nickname] = useState("");
   const default_alloc = Math.max(
     0,
@@ -235,7 +236,7 @@ export function KidsContent({ group }: { group: FamilyGroupResponse }) {
   const reset_form = () => {
     set_username("");
     set_nickname("");
-    set_domain(DOMAINS[0]);
+    set_domain(default_signup_domain());
     set_alloc(Math.min(default_alloc, pool_remaining));
     set_consent(false);
     set_availability({ state: "idle" });

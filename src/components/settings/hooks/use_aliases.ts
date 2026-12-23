@@ -66,10 +66,10 @@ import {
   delete_eligible_at,
 } from "@/components/settings/aliases/alias_delete_wait";
 import { offered_alias_domains } from "@/lib/offered_alias_domains";
+import { primary_address_domains } from "@/lib/mail_domains";
 
-const DEFAULT_DOMAINS = [
-  "astermail.org",
-  "aster.cx",
+const DEFAULT_DOMAINS: string[] = [
+  ...primary_address_domains(),
   "astermail.me",
   "astermail.net",
 ];

@@ -32,6 +32,8 @@ describe("is_astermail_sender", () => {
   it("accepts senders on verified aster domains", () => {
     expect(is_astermail_sender("Aster Mail", "hello@astermail.org")).toBe(true);
     expect(is_astermail_sender("Support", "support@aster.cx")).toBe(true);
+    expect(is_astermail_sender("Hello", "hello@aster.me")).toBe(true);
+    expect(is_astermail_sender("Hello", "hello@notaster.me")).toBe(false);
   });
 
   it("does not trust an attacker-controlled display name", () => {

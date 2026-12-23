@@ -2504,6 +2504,7 @@ export class ApiClient {
               code: "FORBIDDEN",
               status: response.status,
               server_code: "PLAN_LIMIT_EXCEEDED",
+              details: error_data.details,
             };
           }
 

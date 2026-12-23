@@ -148,6 +148,7 @@ import { user_facing_error } from "@/utils/user_facing_error";
 import { normalize_address_ignoring_dots } from "@/utils/address_dots";
 import { api_client } from "@/services/api/client";
 import { import_msgid_hash } from "@/services/import/msgid_hash";
+import { is_account_domain, is_new_domain_live } from "@/lib/mail_domains";
 
 const IMPORT_REPORT_FILE_NAME = "aster-import-report.csv";
 
@@ -331,10 +332,13 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
         if (domain) {
           const local = user.email.split("@")[0];
 
-          if (domain === "astermail.org" || domain === "aster.cx") {
+          if (is_account_domain(domain)) {
             for (const variant of new Set([local, local.replace(/\./g, "")])) {
               user_addresses.add(`${variant}@astermail.org`);
               user_addresses.add(`${variant}@aster.cx`);
+              if (is_new_domain_live()) {
+                user_addresses.add(`${variant}@aster.me`);
+              }
             }
           }
         }

@@ -168,6 +168,13 @@ vi.mock("@/services/api/domains", () => ({
   list_domains: () => list_domains(),
 }));
 
+const get_alias_counts = vi.hoisted(() => vi.fn());
+
+vi.mock("@/services/api/aliases", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/api/aliases")>()),
+  get_alias_counts: () => get_alias_counts(),
+}));
+
 import { AliasDirectoriesSection } from "./alias_directories_section";
 
 declare global {
@@ -194,6 +201,8 @@ describe("AliasDirectoriesSection availability", () => {
   };
 
   beforeEach(async () => {
+    get_alias_counts.mockReset();
+    get_alias_counts.mockResolvedValue({ data: undefined });
     check_directory_availability.mockReset();
     create_alias_directory.mockReset();
     list_alias_directories.mockClear();
@@ -285,6 +294,31 @@ describe("AliasDirectoriesSection availability", () => {
     expect(container.textContent).toContain("@aster.cx");
     expect(container.textContent).toContain("@example.com");
     expect(container.textContent).not.toContain("@pending.com");
+  });
+
+  it("hides a domain the server does not offer to this account", async () => {
+    get_alias_counts.mockResolvedValue({
+      data: { offered_domains: ["astermail.org"] },
+    });
+    await act(async () => {
+      root.render(<AliasDirectoriesSection key="limited" />);
+    });
+    await flush();
+
+    expect(container.textContent).toContain("@astermail.org");
+    expect(container.textContent).not.toContain("@aster.cx");
+    expect(container.textContent).toContain("@example.com");
+  });
+
+  it("keeps every domain when the offered list cannot be loaded", async () => {
+    get_alias_counts.mockRejectedValue(new Error("offline"));
+    await act(async () => {
+      root.render(<AliasDirectoriesSection key="offline" />);
+    });
+    await flush();
+
+    expect(container.textContent).toContain("@astermail.org");
+    expect(container.textContent).toContain("@aster.cx");
   });
 
   it("creates with the selected domain", async () => {

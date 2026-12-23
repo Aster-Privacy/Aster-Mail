@@ -109,6 +109,7 @@ import { get_session_passphrase } from "@/contexts/auth/session_passphrase";
 import { ignore_error } from "@/lib/ignore_error";
 import { is_composing } from "@/utils/ime";
 import { user_facing_error } from "@/utils/user_facing_error";
+import { default_signup_domain, signup_domains } from "@/lib/mail_domains";
 
 const DEFAULT_ALLOCATION_BYTES = 10 * 1024 ** 3;
 
@@ -147,7 +148,9 @@ export function SharedMailboxesTab({
   const [creating, set_creating] = useState(false);
   const [expanded, set_expanded] = useState<string | null>(null);
   const [new_prefix, set_new_prefix] = useState("");
-  const [new_domain, set_new_domain] = useState("astermail.org");
+  const [new_domain, set_new_domain] = useState<string>(
+    default_signup_domain(),
+  );
   const [address_available, set_address_available] = useState<boolean | null>(
     null,
   );
@@ -769,8 +772,11 @@ export function SharedMailboxesTab({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="astermail.org">astermail.org</SelectItem>
-              <SelectItem value="aster.cx">aster.cx</SelectItem>
+              {signup_domains().map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <PillButton
@@ -833,7 +839,9 @@ export function SharedMailboxesTab({
       ) : mailboxes.length === 0 ? (
         <Island padding="lg">
           <IslandEmpty
-            description={t("shared_mailboxes.empty_desc")}
+            description={t("shared_mailboxes.empty_desc", {
+              domain: default_signup_domain(),
+            })}
             icon={<InboxStackIcon />}
             title={t("shared_mailboxes.empty_title")}
           />
