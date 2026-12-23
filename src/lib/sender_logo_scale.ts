@@ -19,8 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 const PLATE_LOGO_SHARE = 0.76;
 
-export function sender_logo_box_px(avatar_px: number, tile: boolean): number {
-  return tile ? avatar_px : avatar_px * PLATE_LOGO_SHARE;
+export function sender_logo_box_px(avatar_px: number): number {
+  return avatar_px * PLATE_LOGO_SHARE;
 }
 
 export function crisp_logo_px(

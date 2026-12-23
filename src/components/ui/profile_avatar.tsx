@@ -385,19 +385,18 @@ export const ProfileAvatar = memo(function ProfileAvatar({
   const text_color = avatar_bg ? get_contrast_text(avatar_bg) : undefined;
 
   const pixel_size = String(AVATAR_PIXEL_SIZES[size]);
-  const crisp_px = is_domain_logo
-    ? crisp_logo_px(
-        logo_natural_px,
-        sender_logo_box_px(AVATAR_PIXEL_SIZES[size], !!logo_look?.tile),
-        typeof window === "undefined" ? 1 : window.devicePixelRatio,
-      )
-    : null;
+  const crisp_px =
+    is_domain_logo && !logo_look?.tile
+      ? crisp_logo_px(
+          logo_natural_px,
+          sender_logo_box_px(AVATAR_PIXEL_SIZES[size]),
+          typeof window === "undefined" ? 1 : window.devicePixelRatio,
+        )
+      : null;
   const crisp_class =
     crisp_px === null
       ? ""
-      : logo_look?.tile
-        ? "sender_logo_crisp sender_logo_crisp_tile"
-        : `${logo_look?.tone === "light" ? "sender_logo_light" : "sender_logo_plate"} sender_logo_crisp`;
+      : `${logo_look?.tone === "light" ? "sender_logo_light" : "sender_logo_plate"} sender_logo_crisp`;
   const avatar_look_class = crisp_class || logo_look_class;
 
   useLayoutEffect(() => {

@@ -230,6 +230,37 @@ describe("ProfileAvatar logo backdrop", () => {
     }
   });
 
+  it("lets a small full tile cover the whole circle", () => {
+    favicon_tile.mockReturnValue(true);
+
+    const avatar = render_logo("none");
+    const img = avatar.querySelector("img") as HTMLImageElement;
+
+    Object.defineProperty(img, "naturalWidth", { value: 16 });
+    Object.defineProperty(img, "naturalHeight", { value: 16 });
+    act(() => {
+      img.dispatchEvent(new Event("load"));
+    });
+
+    expect(avatar.className).not.toContain("sender_logo_crisp");
+    expect(avatar.className).not.toContain("sender_logo_plate");
+  });
+
+  it("keeps a small see-through logo at a whole pixel scale", () => {
+    favicon_tile.mockReturnValue(false);
+
+    const avatar = render_logo("none");
+    const img = avatar.querySelector("img") as HTMLImageElement;
+
+    Object.defineProperty(img, "naturalWidth", { value: 16 });
+    Object.defineProperty(img, "naturalHeight", { value: 16 });
+    act(() => {
+      img.dispatchEvent(new Event("load"));
+    });
+
+    expect(avatar.className).toContain("sender_logo_crisp");
+  });
+
   it("does not mark saved contact photos", () => {
     contact_photo.mockReturnValue(PHOTO);
     favicon_tone.mockReturnValue("dark");
