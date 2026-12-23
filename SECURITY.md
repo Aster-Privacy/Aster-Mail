@@ -51,12 +51,12 @@ Mail between Aster users is encrypted and decrypted on your device, so the serve
 
 | Channel | Protocol |
 |---|---|
-| Aster → Aster | X3DH + Double Ratchet with a hybrid ML-KEM-768 and P-256 key exchange (post-quantum). Signatures use Ed25519 and P-256 ECDSA, which are classical. |
+| Aster → Aster | X3DH + Double Ratchet with a hybrid ML-KEM-768 and P-256 key exchange (post-quantum) when both sides support it. Older sessions and OpenPGP delivery use classical encryption. Attachment keys are also sealed to the recipient's OpenPGP key, which is classical. Signatures use Ed25519 and P-256 ECDSA, which are classical. |
 | Aster → External | Ed25519 OpenPGP when the recipient publishes a key (classical, not post-quantum) – portable, works with GPG, Thunderbird, any PGP client |
 
 **Encrypted at rest:** subject lines, message content, contacts, folder structure, search indices, and attachment data. Stored mail is encrypted to your account's long-term keys, and the server keeps your private keys only in a vault encrypted with a key derived from your password. Routing data that mail delivery depends on, such as sender and recipient addresses and timestamps, stays visible to the server, and so does the subject line of incoming mail from outside Aster while the server processes it.
 
-The web app runs code that your browser downloads from Aster each time you open it, so it relies on the server delivering the published code. The desktop and mobile apps ship as signed builds that you can check against the public source, which removes that dependency.
+The web app runs code that your browser downloads from Aster each time you open it, so it relies on the server delivering the published code. The desktop and mobile apps ship as signed builds, so they don't load their code from the server each time you open them. The source for the desktop and Android apps is public.
 
 
 ## Coordinated Disclosure
