@@ -22,11 +22,7 @@ import type { verifiable_decrypted_message } from "@/services/crypto/key_manager
 import type { SenderVerificationStatus } from "@/types/email";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
-import {
-  binary_to_bytes,
-  bytes_to_binary,
-  extract_mime_attachments,
-} from "@/utils/mime_attachment_parts";
+import { extract_mime_attachments } from "@/utils/mime_attachment_parts";
 import {
   decrypted_content_tag,
   set_decrypted_mime_attachments,
@@ -701,16 +697,8 @@ interface sender_signature_evidence {
   verify: (keys: string[]) => Promise<SenderVerificationStatus>;
 }
 
-function signed_part_text(signed_text: string): string {
-  return signed_text.startsWith("\r\n") ? signed_text.slice(2) : signed_text;
-}
-
-function nested_signed_bytes(plaintext_bytes: Uint8Array): Uint8Array | null {
-  const nested = inspect_nested_signed_mime(bytes_to_binary(plaintext_bytes));
-
-  return nested.kind === "part"
-    ? binary_to_bytes(signed_part_text(nested.part.signed_text))
-    : null;
+function without_leading_line_break(bytes: Uint8Array): Uint8Array {
+  return bytes[0] === 0x0d && bytes[1] === 0x0a ? bytes.subarray(2) : bytes;
 }
 
 function signature_evidence(
@@ -725,7 +713,9 @@ function signature_evidence(
     };
   }
 
-  const nested = inspect_nested_signed_mime(decrypted.plaintext);
+  const nested = inspect_nested_signed_mime(
+    decrypted.plaintext_bytes ?? new TextEncoder().encode(decrypted.plaintext),
+  );
 
   if (nested.kind === "none") {
     return {
@@ -745,12 +735,14 @@ function signature_evidence(
     };
   }
 
+  const shown_bytes = without_leading_line_break(nested.part.signed_bytes);
+
   return {
     has_signature: true,
-    shown_text: signed_part_text(nested.part.signed_text),
-    shown_bytes: decrypted.plaintext_bytes
-      ? (nested_signed_bytes(decrypted.plaintext_bytes) ?? undefined)
-      : undefined,
+    shown_text: new TextDecoder("utf-8", { ignoreBOM: true }).decode(
+      shown_bytes,
+    ),
+    shown_bytes,
     verify: (keys) => verify_nested_signed_part(nested.part, keys),
   };
 }

@@ -25,17 +25,22 @@ import {
   judge_signatures,
   type checked_signature,
 } from "@/services/crypto/pgp_signature_verdict";
+import {
+  binary_to_bytes,
+  bytes_to_binary,
+} from "@/utils/mime_attachment_parts";
 
 const MAX_SIGNED_MIME_BYTES = 64 * 1024 * 1024;
+const PRINTABLE_ASCII = /^[\x20-\x7e]+$/;
 
 export interface nested_signed_part {
-  signed_text: string;
+  signed_bytes: Uint8Array;
   armored_signature: string;
 }
 
 function header_param(header: string, name: string): string | null {
   const match = new RegExp(
-    `;\\s*${name}\\s*=\\s*(?:"([^"]*)"|([^;\\s]+))`,
+    `;[ \\t]*${name}[ \\t]*=[ \\t]*(?:"([^"]*)"|([^; \\t]+))`,
     "i",
   ).exec(header);
 
@@ -72,11 +77,13 @@ function count_matches(text: string, pattern: RegExp): number {
 }
 
 export function inspect_nested_signed_mime(
-  plaintext: string,
+  plaintext_bytes: Uint8Array,
 ): nested_signed_inspection {
-  if (plaintext.length > MAX_SIGNED_MIME_BYTES) return MALFORMED;
+  if (plaintext_bytes.length > MAX_SIGNED_MIME_BYTES) return MALFORMED;
 
-  const canonical = plaintext.replace(/\r?\n/g, "\r\n");
+  const canonical = bytes_to_binary(plaintext_bytes)
+    .replace(/^\xef\xbb\xbf/, "")
+    .replace(/\r?\n/g, "\r\n");
   const entity = split_entity(canonical);
 
   if (!entity) return NOT_SIGNED;
@@ -95,6 +102,7 @@ export function inspect_nested_signed_mime(
   }
 
   if (
+    !PRINTABLE_ASCII.test(boundary) ||
     count_matches(entity.headers, /(?:^|\r\n)content-type\s*:/gi) !== 1 ||
     count_matches(entity.headers, /boundary\s*=/gi) !== 1
   ) {
@@ -148,7 +156,7 @@ export function inspect_nested_signed_mime(
   return {
     kind: "part",
     part: {
-      signed_text: body.slice(signed_start, second),
+      signed_bytes: binary_to_bytes(body.slice(signed_start, second)),
       armored_signature,
     },
   };
@@ -173,7 +181,7 @@ export async function verify_nested_signed_part(
     ).filter((key): key is NonNullable<typeof key> => key !== null);
     const result = await openpgp.verify({
       message: await openpgp.createMessage({
-        binary: new TextEncoder().encode(part.signed_text),
+        binary: part.signed_bytes,
       }),
       signature,
       verificationKeys: keys,
