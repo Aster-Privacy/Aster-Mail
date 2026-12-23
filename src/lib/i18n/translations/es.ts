@@ -6846,6 +6846,8 @@ export const es = {
     this_account: "esta cuenta",
     storage_limit_reached: "Límite de almacenamiento alcanzado",
     auto_forward_title: "Reenvío automático",
+    forwarding_conditions_unreadable:
+      "No se pueden leer estas condiciones, así que esta regla no reenvía correo. Edita o elimina la regla.",
     forwarding_failed_badge: "Sin entregar",
     forwarding_failed_encryption:
       "Requerir cifrado está activado, pero {{ address }} no tiene clave PGP, así que los mensajes no se reenvían. Desactiva Requerir cifrado en los ajustes de cifrado o añade la clave pública del destinatario.",

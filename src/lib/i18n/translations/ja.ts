@@ -6736,6 +6736,8 @@ export const ja = {
     this_account: "このアカウント",
     storage_limit_reached: "ストレージの上限に達しました",
     auto_forward_title: "自動転送",
+    forwarding_conditions_unreadable:
+      "この条件を読み取れないため、このルールはメールを転送しません。ルールを編集または削除してください。",
     forwarding_failed_badge: "配信されていません",
     forwarding_failed_encryption:
       "暗号化を必須にするがオンになっていますが、{{ address }} には PGP 鍵がないため、メッセージは転送されません。暗号化設定で暗号化を必須にするをオフにするか、受信者の公開鍵を追加してください。",

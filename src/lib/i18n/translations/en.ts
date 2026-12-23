@@ -8575,6 +8575,8 @@ export const en: Translations = {
     this_account: "this account",
     storage_limit_reached: "Storage limit reached",
     auto_forward_title: "Auto-forward",
+    forwarding_conditions_unreadable:
+      "These conditions can't be read, so this rule doesn't forward mail. Edit or delete the rule.",
     forwarding_failed_badge: "Not delivering",
     forwarding_failed_encryption:
       "Require encryption is turned on, but {{ address }} has no PGP key, so messages are not forwarded. Turn off Require encryption in the encryption settings, or add the recipient's public key.",

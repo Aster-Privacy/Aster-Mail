@@ -6686,6 +6686,8 @@ export const de = {
     this_account: "dieses Konto",
     storage_limit_reached: "Speicherlimit erreicht",
     auto_forward_title: "Automatische Weiterleitung",
+    forwarding_conditions_unreadable:
+      "Diese Bedingungen können nicht gelesen werden, daher leitet diese Regel keine E-Mails weiter. Bearbeite oder lösche die Regel.",
     forwarding_failed_badge: "Wird nicht zugestellt",
     forwarding_failed_encryption:
       "Verschlüsselung erforderlich ist aktiviert, aber für {{ address }} gibt es keinen PGP-Schlüssel. Nachrichten werden deshalb nicht weitergeleitet. Deaktivieren Sie Verschlüsselung erforderlich in den Verschlüsselungseinstellungen oder fügen Sie den öffentlichen Schlüssel des Empfängers hinzu.",

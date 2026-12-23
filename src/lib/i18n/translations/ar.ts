@@ -6754,6 +6754,8 @@ export const ar = {
     this_account: "هذا الحساب",
     storage_limit_reached: "تم الوصول إلى حد التخزين",
     auto_forward_title: "التحويل التلقائي",
+    forwarding_conditions_unreadable:
+      "تتعذر قراءة هذه الشروط، لذلك لا تعيد هذه القاعدة توجيه الرسائل. عدّل القاعدة أو احذفها.",
     forwarding_failed_badge: "لا يتم التسليم",
     forwarding_failed_encryption:
       "خيار طلب التشفير مفعّل، لكن {{ address }} لا يملك مفتاح PGP، لذلك لا تتم إعادة توجيه الرسائل. أوقف طلب التشفير في إعدادات التشفير، أو أضف المفتاح العام للمستلم.",

@@ -6962,6 +6962,8 @@ export const pl = {
     this_account: "tego konta",
     storage_limit_reached: "Osiągnięto limit miejsca",
     auto_forward_title: "Automatyczne przekierowanie",
+    forwarding_conditions_unreadable:
+      "Nie można odczytać tych warunków, więc ta reguła nie przekazuje poczty. Edytuj lub usuń regułę.",
     forwarding_failed_badge: "Nie dostarcza",
     forwarding_failed_encryption:
       "Opcja Wymagaj szyfrowania jest włączona, ale {{ address }} nie ma klucza PGP, więc wiadomości nie są przekazywane. Wyłącz Wymagaj szyfrowania w ustawieniach szyfrowania lub dodaj klucz publiczny odbiorcy.",

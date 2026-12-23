@@ -68,6 +68,7 @@ import {
   PendingDestinationControls,
   awaiting_code_addresses,
   forwarding_rule_state,
+  removed_forwarding_destinations,
 } from "@/components/settings/forwarding_destination_confirm";
 import { FaviconImg } from "@/components/ui/favicon_or_initial";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -379,6 +380,9 @@ export function AutoForwardSection() {
           forward_to,
           conditions,
           keep_copy,
+          undefined,
+          undefined,
+          removed_forwarding_destinations(editing_rule.forward_to, forward_to),
         );
 
         if (held_of(result)) {
@@ -649,11 +653,17 @@ export function AutoForwardSection() {
                       </StatusBadge>
                     )}
                   </div>
-                  <p className="text-[12px] truncate text-txt-muted">
-                    {get_condition_summary(rule.conditions)}
-                    {" → "}
-                    {rule.forward_to.join(", ")}
-                  </p>
+                  {rule.conditions_readable === false ? (
+                    <p className="text-[12px] text-txt-muted">
+                      {t("settings.forwarding_conditions_unreadable")}
+                    </p>
+                  ) : (
+                    <p className="text-[12px] truncate text-txt-muted">
+                      {get_condition_summary(rule.conditions)}
+                      {" → "}
+                      {rule.forward_to.join(", ")}
+                    </p>
+                  )}
                   {pending_destinations(rule).length > 0 && (
                     <div className="mt-1">
                       {awaiting_code_addresses(rule.destinations).length >

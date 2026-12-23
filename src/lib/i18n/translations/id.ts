@@ -5031,6 +5031,8 @@ const settings_id_additional = {
   this_account: "akun ini",
   storage_limit_reached: "Batas penyimpanan tercapai",
   auto_forward_title: "Penerusan otomatis",
+  forwarding_conditions_unreadable:
+    "Kondisi ini tidak dapat dibaca, sehingga aturan ini tidak meneruskan email. Edit atau hapus aturan ini.",
   forwarding_failed_badge: "Tidak terkirim",
   forwarding_failed_encryption:
     "Wajibkan enkripsi sedang aktif, tetapi {{ address }} tidak memiliki kunci PGP, sehingga pesan tidak diteruskan. Nonaktifkan Wajibkan enkripsi di pengaturan enkripsi atau tambahkan kunci publik penerima.",

@@ -6769,6 +6769,8 @@ export const pt_br = {
     this_account: "esta conta",
     storage_limit_reached: "Limite de armazenamento atingido",
     auto_forward_title: "Encaminhamento automático",
+    forwarding_conditions_unreadable:
+      "Não é possível ler estas condições, então esta regra não encaminha e-mails. Edite ou exclua a regra.",
     forwarding_failed_badge: "Não entregue",
     forwarding_failed_encryption:
       "Exigir criptografia está ativado, mas {{ address }} não tem chave PGP, então as mensagens não são encaminhadas. Desative Exigir criptografia nas configurações de criptografia ou adicione a chave pública do destinatário.",

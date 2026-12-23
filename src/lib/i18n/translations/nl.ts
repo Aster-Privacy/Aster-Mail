@@ -6680,6 +6680,8 @@ export const nl = {
     this_account: "dit account",
     storage_limit_reached: "Opslaglimiet bereikt",
     auto_forward_title: "Automatisch doorsturen",
+    forwarding_conditions_unreadable:
+      "Deze voorwaarden kunnen niet worden gelezen, dus deze regel stuurt geen e-mail door. Bewerk of verwijder de regel.",
     forwarding_failed_badge: "Wordt niet bezorgd",
     forwarding_failed_encryption:
       "Versleuteling vereisen staat aan, maar {{ address }} heeft geen PGP-sleutel, dus berichten worden niet doorgestuurd. Zet Versleuteling vereisen uit in de versleutelingsinstellingen of voeg de openbare sleutel van de ontvanger toe.",

@@ -8567,6 +8567,8 @@ export const it = {
     this_account: "questo account",
     storage_limit_reached: "Limite di archiviazione raggiunto",
     auto_forward_title: "Inoltro automatico",
+    forwarding_conditions_unreadable:
+      "Impossibile leggere queste condizioni, quindi questa regola non inoltra le email. Modifica o elimina la regola.",
     forwarding_failed_badge: "Non recapitato",
     forwarding_failed_encryption:
       "Richiedi crittografia è attivo, ma {{ address }} non ha una chiave PGP, quindi i messaggi non vengono inoltrati. Disattiva Richiedi crittografia nelle impostazioni di crittografia o aggiungi la chiave pubblica del destinatario.",

@@ -64,6 +64,15 @@ export function forwarding_rule_state(rule: {
   return "active";
 }
 
+export function removed_forwarding_destinations(
+  before: string[],
+  after: string[],
+): string[] {
+  const kept = new Set(after.map((address) => address.trim().toLowerCase()));
+
+  return before.filter((address) => !kept.has(address.trim().toLowerCase()));
+}
+
 export function awaiting_code_addresses(
   destinations: ForwardingDestinationStatus[] | undefined,
 ): string[] {
