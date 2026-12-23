@@ -44,7 +44,10 @@ const PUBLIC_ENTRY_PATHS = [
 
 const SIGNED_IN_ENTRY_PATHS = ["/join", "/family", "/link-device"];
 
+const FAMILY_INVITATION_PATH = "/join/family";
+
 let active_account_index: number | null = null;
+let url_named_account = true;
 
 export function account_index_routing_enabled(): boolean {
   if (typeof window === "undefined") return false;
@@ -97,6 +100,14 @@ export function is_gift_claim_path(pathname: string): boolean {
   return pathname.startsWith("/gift/");
 }
 
+export function is_family_invitation_path(pathname: string): boolean {
+  return pathname.replace(/\/+$/, "") === FAMILY_INVITATION_PATH;
+}
+
+export function stays_open_signed_out(pathname: string): boolean {
+  return is_gift_claim_path(pathname) || is_family_invitation_path(pathname);
+}
+
 export function is_public_entry_path(pathname: string): boolean {
   return PUBLIC_ENTRY_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
@@ -113,6 +124,10 @@ export function get_active_account_index(): number | null {
   return active_account_index;
 }
 
+export function was_account_named_in_url(): boolean {
+  return url_named_account;
+}
+
 export function account_index_path(index: number, pathname: string): string {
   return `/u/${index}${strip_account_prefix(pathname)}`;
 }
@@ -120,12 +135,15 @@ export function account_index_path(index: number, pathname: string): string {
 export function resolve_account_basename(): string {
   if (!account_index_routing_enabled()) {
     active_account_index = null;
+    url_named_account = true;
 
     return "";
   }
 
   const pathname = window.location.pathname;
   const raw = ACCOUNT_PREFIX_PATTERN.exec(pathname);
+
+  url_named_account = raw !== null;
 
   if (raw) {
     const index = Number(raw[1]);

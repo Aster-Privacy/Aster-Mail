@@ -3047,11 +3047,76 @@ export const pt = {
     family_invite_expires: "Expira em {{date}}",
     family_invite_pending: "Pendente",
     family_invite_revoke: "Revogar",
+    family_invitations_heading: "Convites para o plano familiar",
+    family_invitation_message: "{{ name }} convidou-o para o plano {{ plan }}",
+    family_invitation_accept: "Aceitar",
+    family_invitation_decline: "Recusar",
+    family_invitation_join: "Aderir ao plano",
+    family_invitation_joined: "Aderiu ao plano {{ plan }}",
+    family_invitation_declined: "Convite recusado",
+    family_invitation_changed:
+      "Este convite foi alterado. Reveja-o e tente novamente.",
+    family_invitation_retry:
+      "Não foi possível contactar o Aster. Verifique a sua ligação e tente novamente.",
+    family_invitation_gone:
+      "Este convite expirou, foi cancelado ou já foi utilizado. Peça ao proprietário do plano que envie um novo.",
+    family_invitation_full:
+      "Este plano já não tem lugar. Peça a {{ name }} que liberte espaço e tente novamente.",
+    family_invitation_unavailable:
+      "De momento, não pode aderir a este plano. Peça mais informações a {{ name }}.",
+    family_invitation_other_family:
+      "Já pertence a um plano familiar de {{ name }}. Para aceitar este convite, saia primeiro desse plano.",
+    family_invitation_own_family:
+      "Já tem um plano familiar próprio. Para aceitar este convite, transfira ou cancele primeiro o seu plano.",
+    family_invitation_not_eligible:
+      "Uma caixa de correio partilhada não pode aderir a um plano familiar. Para aceitar este convite, utilize a sua conta pessoal.",
+    family_invitation_other_account_title: "Este convite é para outra conta",
+    family_invitation_other_account:
+      "Tem sessão iniciada como {{ email }}. Para aderir, mude para a conta convidada.",
+    family_invitation_switch: "Mudar para {{ email }}",
+    family_invitation_use_another: "Utilizar outra conta",
+    family_invitation_already_member: "Já pertence a este plano familiar",
+    family_invitation_signed_out:
+      "Para aderir, inicie sessão ou crie uma conta. É adicionado ao plano assim que iniciar sessão.",
+    family_invitation_confirm_title: "Aderir ao plano {{ plan }}?",
+    family_invitation_ends_card:
+      "O seu plano {{ plan }} termina assim que aderir e não volta a ser cobrado. O tempo restante não é reembolsado.",
+    family_invitation_ends_google_play:
+      "O seu plano {{ plan }} termina assim que aderir. A sua subscrição do Google Play não é cancelada, por isso cancele-a no Google Play para evitar mais cobranças.",
+    family_invitation_ends_prepaid:
+      "O seu plano {{ plan }} termina assim que aderir. Perde o tempo pré-pago restante, que não é reembolsado.",
+    family_invitation_ends_lifetime:
+      "O seu plano {{ plan }} vitalício termina assim que aderir e não é reembolsado.",
+    family_invitation_shares_address:
+      "{{ name }} verá o seu endereço principal, {{ email }}.",
+    family_invitation_open_link:
+      "Esta ligação funciona uma vez. Se aderir, é utilizada para {{ email }}.",
+    family_invitation_two_factor:
+      "Esta família exige a autenticação de dois fatores. Se a sua estiver desativada, ative-a depois de aderir.",
+    family_invitation_info_title: "O que significa aderir",
+    family_invitation_info_features:
+      "Recebe as funcionalidades do plano na sua própria conta, e o proprietário do plano paga por elas.",
+    family_invitation_info_visible:
+      "O proprietário do plano vê o seu endereço principal, quando aderiu, quanto armazenamento utiliza e se a autenticação de dois fatores está ativada. Os outros membros veem o mesmo, exceto a autenticação de dois fatores.",
+    family_invitation_info_private:
+      "O proprietário do plano não pode ler o seu correio nem ver a sua palavra-passe.",
+    family_invitation_info_rules:
+      "O proprietário do plano pode definir regras de segurança e escolher durante quanto tempo o spam e o lixo são guardados.",
+    family_invitation_info_paid_plan:
+      "Se já paga por um plano, este termina assim que aderir, e o tempo restante não é reembolsado. Se subscreveu através do Google Play, cancele também a subscrição aí, porque aderir não a cancela.",
+    family_invitation_storage: "Inclui {{ size }} de armazenamento para si",
+    family_invitation_storage_shared: "Inclui armazenamento partilhado",
+    family_invite_self:
+      "Não pode convidar-se a si próprio. Introduza o endereço de outra pessoa.",
+    family_invite_member_exists:
+      "Esta pessoa já pertence ao seu plano familiar.",
+    family_join_benefits_heading: "O que obtém",
+    family_join_benefit_private_inbox:
+      "A sua própria caixa de entrada privada e encriptada",
+    family_join_benefit_separate: "Separada de outros membros da família",
+    family_join_benefit_e2e: "E-mail com encriptação ponto a ponto",
+    family_join_benefit_no_tracking: "Sem anúncios, sem rastreamento",
     family_join_signed_in_as: "Sessão iniciada como {{ email }}",
-    family_join_already_in_group:
-      "Esta conta já pertence a um plano familiar. Para aderir com outra conta, mude para essa conta e abra novamente esta ligação.",
-    family_invite_wrong_recipient:
-      "Este convite foi enviado para outro endereço. Peça à pessoa que o enviou para partilhar diretamente a ligação de convite.",
     family_member_owner: "Proprietário",
     family_member_member: "Membro",
     family_member_grace: "Período de carência",
@@ -3072,11 +3137,8 @@ export const pt = {
       "Terá 30 dias de acesso antes de o seu plano voltar ao Gratuito. O seu correio e os seus dados continuam consigo.",
     family_leave_confirm_action: "Sair",
     family_join_title: "Aderir a um plano familiar no Aster Mail",
-    family_join_body:
-      "Recebeu um convite para aderir a um plano familiar de e-mail privado e encriptado.",
     family_join_create_account: "Criar conta e aderir",
     family_join_login: "Iniciar sessão e aderir",
-    family_join_invalid: "Esta ligação de convite expirou ou já não é válida.",
     invite_title_named: "{{ name }} enviou-lhe um convite para o Aster Mail",
     invite_title_generic: "Recebeu um convite para o Aster Mail",
     invite_subtitle:
@@ -3096,29 +3158,7 @@ export const pt = {
       "Pode ter expirado ou o link pode estar incorreto. Ainda pode criar uma conta gratuita no Aster Mail.",
     invite_not_found_cta_register: "Criar a sua conta",
     invite_not_found_cta_sign_in: "Iniciar sessão",
-    family_join_inviter: "{{ name }} convidou-o",
-    family_join_shared_storage: "armazenamento partilhado",
-    family_join_storage_suffix: "{{ size }} de armazenamento",
-    family_join_benefits_heading: "O que obtém",
-    family_join_benefit_private_inbox:
-      "A sua própria caixa de entrada privada e encriptada",
-    family_join_benefit_separate: "Separada de outros membros da família",
-    family_join_benefit_e2e: "E-mail com encriptação ponto a ponto",
-    family_join_benefit_no_tracking: "Sem anúncios, sem rastreamento",
-    family_join_2fa_title: "Requisito de segurança",
-    family_join_2fa_body:
-      "Esta família exige autenticação de dois fatores. Depois de aderir, tem de ativar a 2FA.",
-    family_join_accept: "Aceitar e aderir",
-    family_join_joining: "A aderir...",
-    family_join_success_title: "Bem-vindo ao plano familiar",
-    family_join_success_body:
-      "Aderiu ao plano familiar com {{ size }} de armazenamento.",
-    family_join_redirecting: "A redirecionar para a sua caixa de entrada...",
-    family_join_invalid_title: "Convite inválido",
-    family_join_invalid_link: "Link de convite inválido.",
-    family_join_failed:
-      "Não foi possível adicioná-lo a esta família. O convite pode ter expirado ou já ter sido utilizado.",
-    family_join_sign_in_cta: "Iniciar sessão no Aster",
+    family_join_invalid_title: "Este convite não está disponível",
     family_join_terms_prefix: "Ao aderir, concorda com os nossos",
     family_join_terms_link: "Termos de Serviço",
     family_join_terms_and: "e",

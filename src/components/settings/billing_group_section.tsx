@@ -26,6 +26,7 @@ import {
   FamilySection,
 } from "./settings_lazy_sections";
 
+import { FamilyInvitationCards } from "@/components/family/family_invitation_cards";
 import { use_i18n } from "@/lib/i18n/context";
 import { SettingsTabBar } from "@/components/settings/settings_tab_bar";
 import { use_settings_tabs } from "@/components/settings/use_settings_tabs";
@@ -58,6 +59,7 @@ export function BillingGroupSection({
 
   return (
     <div className="space-y-6">
+      <FamilyInvitationCards />
       {tab_keys.length > 1 && (
         <SettingsTabBar
           active={active_tab}

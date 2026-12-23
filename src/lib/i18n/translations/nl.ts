@@ -2935,11 +2935,76 @@ export const nl = {
     family_invite_expires: "Verloopt op {{date}}",
     family_invite_pending: "In afwachting",
     family_invite_revoke: "Intrekken",
+    family_invitations_heading: "Uitnodigingen voor een gezinsabonnement",
+    family_invitation_message:
+      "{{ name }} heeft je uitgenodigd voor het {{ plan }}-abonnement",
+    family_invitation_accept: "Accepteren",
+    family_invitation_decline: "Weigeren",
+    family_invitation_join: "Deelnemen",
+    family_invitation_joined: "Je neemt nu deel aan het {{ plan }}-abonnement",
+    family_invitation_declined: "Uitnodiging geweigerd",
+    family_invitation_changed:
+      "Deze uitnodiging is gewijzigd. Bekijk de uitnodiging en probeer het opnieuw.",
+    family_invitation_retry:
+      "We kunnen Aster niet bereiken. Controleer je verbinding en probeer het opnieuw.",
+    family_invitation_gone:
+      "Deze uitnodiging is verlopen, ingetrokken of al gebruikt. Vraag de eigenaar van het abonnement om een nieuwe.",
+    family_invitation_full:
+      "Er is geen plaats meer in dit abonnement. Vraag {{ name }} om ruimte te maken en probeer het opnieuw.",
+    family_invitation_unavailable:
+      "Je kunt nu niet deelnemen aan dit abonnement. Vraag {{ name }} om meer informatie.",
+    family_invitation_other_family:
+      "Je zit al in een gezinsabonnement van {{ name }}. Verlaat eerst dat abonnement om deze uitnodiging te accepteren.",
+    family_invitation_own_family:
+      "Je hebt al een eigen gezinsabonnement. Draag je abonnement eerst over of zeg het op om deze uitnodiging te accepteren.",
+    family_invitation_not_eligible:
+      "Een gedeelde mailbox kan niet deelnemen aan een gezinsabonnement. Gebruik je persoonlijke account om deze uitnodiging te accepteren.",
+    family_invitation_other_account_title:
+      "Deze uitnodiging is voor een ander account",
+    family_invitation_other_account:
+      "Je bent ingelogd als {{ email }}. Schakel over naar het uitgenodigde account om deel te nemen.",
+    family_invitation_switch: "Overschakelen naar {{ email }}",
+    family_invitation_use_another: "Een ander account gebruiken",
+    family_invitation_already_member: "Je zit al in dit gezinsabonnement",
+    family_invitation_signed_out:
+      "Log in of maak een account aan om deel te nemen. Je wordt aan het abonnement toegevoegd zodra je bent ingelogd.",
+    family_invitation_confirm_title: "Deelnemen aan het {{ plan }}-abonnement?",
+    family_invitation_ends_card:
+      "Je {{ plan }}-abonnement eindigt zodra je deelneemt en wordt niet meer in rekening gebracht. De resterende tijd wordt niet terugbetaald.",
+    family_invitation_ends_google_play:
+      "Je {{ plan }}-abonnement eindigt zodra je deelneemt. Je Google Play-abonnement wordt niet opgezegd. Zeg het op in Google Play om verdere kosten te voorkomen.",
+    family_invitation_ends_prepaid:
+      "Je {{ plan }}-abonnement eindigt zodra je deelneemt. De resterende vooruitbetaalde tijd vervalt en wordt niet terugbetaald.",
+    family_invitation_ends_lifetime:
+      "Je levenslange {{ plan }}-abonnement eindigt zodra je deelneemt en wordt niet terugbetaald.",
+    family_invitation_shares_address:
+      "{{ name }} ziet dan je hoofdadres, {{ email }}.",
+    family_invitation_open_link:
+      "Deze link werkt één keer. Als je deelneemt, wordt de link gebruikt voor {{ email }}.",
+    family_invitation_two_factor:
+      "Dit gezin vereist tweestapsverificatie. Als die bij jou uitstaat, zet je die aan nadat je deelneemt.",
+    family_invitation_info_title: "Wat deelnemen betekent",
+    family_invitation_info_features:
+      "Je krijgt de functies van het abonnement in je eigen account, en de eigenaar van het abonnement betaalt ervoor.",
+    family_invitation_info_visible:
+      "De eigenaar van het abonnement ziet je hoofdadres, wanneer je bent gaan deelnemen, hoeveel opslag je gebruikt en of tweefactorauthenticatie aanstaat. Andere leden zien hetzelfde, behalve tweefactorauthenticatie.",
+    family_invitation_info_private:
+      "De eigenaar van het abonnement kan je e-mail niet lezen en je wachtwoord niet zien.",
+    family_invitation_info_rules:
+      "De eigenaar van het abonnement kan beveiligingsregels instellen en kiezen hoelang spam en prullenbak worden bewaard.",
+    family_invitation_info_paid_plan:
+      "Als je al voor een abonnement betaalt, eindigt dat zodra je deelneemt, en de resterende tijd wordt niet terugbetaald. Als je je via Google Play hebt geabonneerd, zeg het abonnement dan ook daar op, want deelnemen zegt het niet op.",
+    family_invitation_storage: "Inclusief {{ size }} opslag voor jou",
+    family_invitation_storage_shared: "Inclusief gedeelde opslag",
+    family_invite_self:
+      "Je kunt jezelf niet uitnodigen. Voer het adres van iemand anders in.",
+    family_invite_member_exists: "Deze persoon zit al in je gezinsabonnement.",
+    family_join_benefits_heading: "Wat je krijgt",
+    family_join_benefit_private_inbox: "Je eigen privé, versleutelde inbox",
+    family_join_benefit_separate: "Gescheiden van andere gezinsleden",
+    family_join_benefit_e2e: "End-to-end versleutelde e-mail",
+    family_join_benefit_no_tracking: "Geen advertenties, geen tracking",
     family_join_signed_in_as: "Aangemeld als {{ email }}",
-    family_join_already_in_group:
-      "Dit account hoort al bij een gezinsabonnement. Als je met een ander account wilt deelnemen, schakel je naar dat account en open je deze link opnieuw.",
-    family_invite_wrong_recipient:
-      "Deze uitnodiging is naar een ander adres gestuurd. Vraag de afzender om de link rechtstreeks te delen.",
     family_member_owner: "Eigenaar",
     family_member_member: "Lid",
     family_member_grace: "Respijtperiode",
@@ -2960,12 +3025,8 @@ export const nl = {
       "Je hebt 30 dagen toegang voordat je abonnement terugvalt naar Gratis. Je e-mail en gegevens blijven bij jou.",
     family_leave_confirm_action: "Verlaten",
     family_join_title: "Word lid van een gezinsabonnement op Aster Mail",
-    family_join_body:
-      "Je bent uitgenodigd om lid te worden van een privé, versleuteld e-mailgezinsabonnement.",
     family_join_create_account: "Account aanmaken en lid worden",
     family_join_login: "Aanmelden en lid worden",
-    family_join_invalid:
-      "Deze uitnodigingslink is verlopen of is niet meer geldig.",
     invite_title_named: "{{ name }} heeft je uitgenodigd voor Aster Mail",
     invite_title_generic: "Je bent uitgenodigd voor Aster Mail",
     invite_subtitle:
@@ -2983,28 +3044,7 @@ export const nl = {
       "Mogelijk is de link verlopen of onjuist. Je kunt nog steeds een gratis Aster Mail-account aanmaken.",
     invite_not_found_cta_register: "Maak je account aan",
     invite_not_found_cta_sign_in: "Inloggen",
-    family_join_inviter: "{{ name }} heeft je uitgenodigd",
-    family_join_shared_storage: "gedeelde opslag",
-    family_join_storage_suffix: "{{ size }} opslag",
-    family_join_benefits_heading: "Wat je krijgt",
-    family_join_benefit_private_inbox: "Je eigen privé, versleutelde inbox",
-    family_join_benefit_separate: "Gescheiden van andere gezinsleden",
-    family_join_benefit_e2e: "End-to-end versleutelde e-mail",
-    family_join_benefit_no_tracking: "Geen advertenties, geen tracking",
-    family_join_2fa_title: "Beveiligingsvereiste",
-    family_join_2fa_body:
-      "Dit gezin vereist tweefactorauthenticatie. Nadat je lid bent geworden, moet je 2FA inschakelen.",
-    family_join_accept: "Accepteren en lid worden",
-    family_join_joining: "Bezig met deelnemen...",
-    family_join_success_title: "Welkom bij het gezinsabonnement",
-    family_join_success_body:
-      "Je bent lid geworden van het gezinsabonnement met {{ size }} opslag.",
-    family_join_redirecting: "Doorverwijzen naar je inbox...",
-    family_join_invalid_title: "Ongeldige uitnodiging",
-    family_join_invalid_link: "Ongeldige uitnodigingslink.",
-    family_join_failed:
-      "We konden je niet aan dit gezin toevoegen. De uitnodiging is mogelijk verlopen of al gebruikt.",
-    family_join_sign_in_cta: "Inloggen bij Aster",
+    family_join_invalid_title: "Deze uitnodiging is niet beschikbaar",
     family_join_terms_prefix: "Door lid te worden ga je akkoord met onze",
     family_join_terms_link: "Servicevoorwaarden",
     family_join_terms_and: "en",

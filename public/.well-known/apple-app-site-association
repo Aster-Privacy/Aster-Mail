@@ -6,10 +6,17 @@
         "appIDs": ["UD4F4Q58WU.org.astermail.ios"],
         "components": [
           { "/": "/settings/billing", "comment": "billing settings" },
-          { "/": "/settings/billing/", "comment": "billing settings" }
+          { "/": "/settings/billing/", "comment": "billing settings" },
+          { "/": "/join/family", "comment": "family invitation" },
+          { "/": "/join/family/", "comment": "family invitation" }
         ],
         "appID": "UD4F4Q58WU.org.astermail.ios",
-        "paths": ["/settings/billing", "/settings/billing/"]
+        "paths": [
+          "/settings/billing",
+          "/settings/billing/",
+          "/join/family",
+          "/join/family/"
+        ]
       }
     ]
   },

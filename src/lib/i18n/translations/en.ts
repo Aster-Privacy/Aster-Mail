@@ -4498,33 +4498,77 @@ export const en: Translations = {
     family_invite_expires: "Expires {{date}}",
     family_invite_pending: "Pending",
     family_invite_revoke: "Revoke",
-    family_join_signed_in_as: "Signed in as {{ email }}",
-    family_join_already_in_group:
-      "This account already belongs to a family plan. To join with another account, switch to it and open this link again.",
-    family_invite_wrong_recipient:
-      "This invite was sent to a different address. Ask the sender to share the invite link directly instead.",
-    family_join_inviter: "{{ name }} invited you",
-    family_join_shared_storage: "shared storage",
-    family_join_storage_suffix: "{{ size }} storage",
+    family_invitations_heading: "Family plan invitations",
+    family_invitation_message:
+      "{{ name }} invited you to join the {{ plan }} plan",
+    family_invitation_accept: "Accept",
+    family_invitation_decline: "Decline",
+    family_invitation_join: "Join plan",
+    family_invitation_joined: "You joined the {{ plan }} plan",
+    family_invitation_declined: "Invitation declined",
+    family_invitation_changed:
+      "This invitation changed. Review it, and then try again.",
+    family_invitation_retry:
+      "We couldn't reach Aster. Check your connection, and then try again.",
+    family_invitation_gone:
+      "This invitation expired, was canceled, or was already used. Ask the plan owner to send a new one.",
+    family_invitation_full:
+      "This plan has no room left. Ask {{ name }} to make room, and then try again.",
+    family_invitation_unavailable:
+      "You can't join this plan right now. Ask {{ name }} for details.",
+    family_invitation_other_family:
+      "You're already on a family plan owned by {{ name }}. To accept this invitation, leave that plan first.",
+    family_invitation_own_family:
+      "You already own a family plan. To accept this invitation, transfer or cancel your plan first.",
+    family_invitation_not_eligible:
+      "A shared mailbox can't join a family plan. To accept this invitation, use your personal account.",
+    family_invitation_other_account_title:
+      "This invitation is for another account",
+    family_invitation_other_account:
+      "You're signed in as {{ email }}. To join, switch to the account that was invited.",
+    family_invitation_switch: "Switch to {{ email }}",
+    family_invitation_use_another: "Use another account",
+    family_invitation_already_member: "You're already on this family plan",
+    family_invitation_signed_out:
+      "To join, sign in or create an account. You're added to the plan as soon as you're signed in.",
+    family_invitation_confirm_title: "Join the {{ plan }} plan?",
+    family_invitation_ends_card:
+      "Your {{ plan }} plan ends as soon as you join, and you aren't charged for it again. The remaining time isn't refunded.",
+    family_invitation_ends_google_play:
+      "Your {{ plan }} plan ends as soon as you join. Joining doesn't cancel your Google Play subscription, so cancel it in Google Play to stop future charges.",
+    family_invitation_ends_prepaid:
+      "Your {{ plan }} plan ends as soon as you join. You lose the prepaid time that's left, and it isn't refunded.",
+    family_invitation_ends_lifetime:
+      "Your lifetime {{ plan }} plan ends as soon as you join, and it isn't refunded.",
+    family_invitation_shares_address:
+      "{{ name }} will see your main address, {{ email }}.",
+    family_invitation_open_link:
+      "This link works once. If you join, it's used for {{ email }}.",
+    family_invitation_two_factor:
+      "This family requires two-factor authentication. If yours is off, turn it on after you join.",
+    family_invitation_info_title: "What joining means",
+    family_invitation_info_features:
+      "You get the plan's features in your own account, and the plan owner pays for them.",
+    family_invitation_info_visible:
+      "The plan owner sees your main address, when you joined, how much storage you use, and whether two-factor authentication is on. Other members see the same, except for two-factor authentication.",
+    family_invitation_info_private:
+      "The plan owner can't read your mail or see your password.",
+    family_invitation_info_rules:
+      "The plan owner can set security rules and choose how long spam and trash are kept.",
+    family_invitation_info_paid_plan:
+      "If you already pay for a plan, it ends as soon as you join, and the remaining time isn't refunded. If you subscribed through Google Play, also cancel the subscription there, because joining doesn't cancel it.",
+    family_invitation_storage: "Includes {{ size }} of storage for you",
+    family_invitation_storage_shared: "Includes shared storage",
+    family_invite_self:
+      "You can't invite yourself. Enter another person's address.",
+    family_invite_member_exists: "This person is already on your family plan.",
     family_join_benefits_heading: "What you get",
     family_join_benefit_private_inbox: "Your own private, encrypted inbox",
     family_join_benefit_separate: "Separate from other family members",
     family_join_benefit_e2e: "End-to-end encrypted email",
     family_join_benefit_no_tracking: "No ads, no tracking",
-    family_join_2fa_title: "Security requirement",
-    family_join_2fa_body:
-      "This family requires two-factor authentication. After you join, you need to enable 2FA.",
-    family_join_accept: "Accept & join",
-    family_join_joining: "Joining...",
-    family_join_success_title: "Welcome to the family plan",
-    family_join_success_body:
-      "You've joined the family plan with {{ size }} of storage.",
-    family_join_redirecting: "Redirecting to your inbox...",
-    family_join_invalid_title: "Invalid invite",
-    family_join_invalid_link: "Invalid invite link.",
-    family_join_failed:
-      "We couldn't add you to this family. The invite may have expired or already been used.",
-    family_join_sign_in_cta: "Sign in to Aster",
+    family_join_signed_in_as: "Signed in as {{ email }}",
+    family_join_invalid_title: "This invitation isn't available",
     family_join_terms_prefix: "By joining, you agree to our",
     family_join_terms_link: "Terms of Service",
     family_join_terms_and: "and",
@@ -4549,11 +4593,8 @@ export const en: Translations = {
       "You will have 30 days of access before your plan reverts to Free. Your mail and data stay with you.",
     family_leave_confirm_action: "Leave",
     family_join_title: "Join a family plan on Aster Mail",
-    family_join_body:
-      "You've been invited to join a private, encrypted email family plan.",
     family_join_create_account: "Create account & join",
     family_join_login: "Sign in & join",
-    family_join_invalid: "This invite link has expired or is no longer valid.",
     invite_title_named: "{{ name }} invited you to Aster",
     invite_title_generic: "You are invited to Aster",
     invite_subtitle:

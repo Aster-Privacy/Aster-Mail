@@ -31,7 +31,9 @@ import {
   app_pathname,
   get_active_account_index,
   is_public_entry_path,
+  is_family_invitation_path,
   is_signed_in_entry_path,
+  was_account_named_in_url,
 } from "@/lib/account_index_url";
 import {
   bind_tab_account,
@@ -879,9 +881,15 @@ function resolve_tab_current_id(data: AccountsData): string | null {
     return null;
   }
 
+  const account_ids = data.accounts.map((a) => a.id);
+  const last_used_index =
+    is_family_invitation_path(entry_path) && !was_account_named_in_url()
+      ? account_ids.indexOf(data.current_account_id ?? "")
+      : -1;
+
   const choice = choose_tab_account(
-    data.accounts.map((a) => a.id),
-    url_index,
+    account_ids,
+    last_used_index === -1 ? url_index : last_used_index,
     read_tab_account_binding(),
     navigation_restores_tab(),
   );

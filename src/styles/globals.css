@@ -8360,6 +8360,15 @@ html[data-input-modality="keyboard"]
   white-space: nowrap;
 }
 
+.aster_info_popover {
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
+}
+
+.aster_info_popover_body {
+  white-space: pre-line;
+}
+
 .aster_input::placeholder,
 .dark .aster_input::placeholder {
   color: color-mix(in srgb, var(--text-primary) 60%, transparent);
@@ -8384,5 +8393,3 @@ html[data-input-modality="keyboard"]
   width: 18px !important;
   height: 18px !important;
 }
-
-

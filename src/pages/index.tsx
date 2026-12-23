@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { QueueListIcon } from "@heroicons/react/24/solid";
+import { FamilyInvitationBanner } from "@/components/family/family_invitation_banner";
 import { HeldViewContext } from "@/components/email/inbox/held_view_context";
 import type { SettingsSection } from "@/components/settings/settings_content";
 import type { ComponentProps } from "react";
@@ -476,6 +477,7 @@ export default function IndexPage() {
         >
           <ConnectionFallbackNotice />
           <LockedDataBanner />
+          <FamilyInvitationBanner is_suppressed={state.is_settings_route} />
           {has_billing_banner ? (
             <PaymentPastDueBanner
               on_update_payment={open_payment_methods_from_banner}

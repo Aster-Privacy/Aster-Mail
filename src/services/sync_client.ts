@@ -54,6 +54,7 @@ import {
   emit_contacts_changed,
   emit_folders_changed,
   emit_tags_changed,
+  emit_family_changed,
   emit_definitions_stale,
 } from "@/hooks/mail_events";
 import { mark_view_stale } from "@/hooks/email_list_cache";
@@ -105,6 +106,7 @@ type ServerMessageType =
   | "contacts_changed"
   | "folders_changed"
   | "tags_changed"
+  | "family_changed"
   | "preferences_changed"
   | "mail_mutation"
   | "guard"
@@ -777,6 +779,13 @@ class SyncClient {
     if (data.type === "tags_changed") {
       request_cache.invalidate("/mail/v1/tags");
       emit_tags_changed();
+
+      return;
+    }
+
+    if (data.type === "family_changed") {
+      request_cache.invalidate("/payments/v1");
+      emit_family_changed();
 
       return;
     }

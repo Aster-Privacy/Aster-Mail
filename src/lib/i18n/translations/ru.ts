@@ -3133,11 +3133,76 @@ export const ru = {
     family_invite_expires: "Истекает {{date}}",
     family_invite_pending: "Ожидание",
     family_invite_revoke: "Отозвать",
+    family_invitations_heading: "Приглашения в семейный план",
+    family_invitation_message: "{{ name }} приглашает вас в план {{ plan }}",
+    family_invitation_accept: "Принять",
+    family_invitation_decline: "Отклонить",
+    family_invitation_join: "Присоединиться",
+    family_invitation_joined: "Вы присоединились к плану {{ plan }}",
+    family_invitation_declined: "Приглашение отклонено",
+    family_invitation_changed:
+      "Это приглашение изменилось. Проверьте его и повторите попытку.",
+    family_invitation_retry:
+      "Не удалось связаться с Aster. Проверьте подключение и повторите попытку.",
+    family_invitation_gone:
+      "Это приглашение истекло, отменено или уже использовано. Попросите владельца плана отправить новое.",
+    family_invitation_full:
+      "В этом плане больше нет места. Попросите владельца ({{ name }}) освободить место и повторите попытку.",
+    family_invitation_unavailable:
+      "Сейчас к этому плану нельзя присоединиться. За подробностями обратитесь к владельцу: {{ name }}.",
+    family_invitation_other_family:
+      "Вы уже состоите в семейном плане, владелец которого {{ name }}. Чтобы принять это приглашение, сначала покиньте тот план.",
+    family_invitation_own_family:
+      "У вас уже есть собственный семейный план. Чтобы принять это приглашение, сначала передайте или отмените свой план.",
+    family_invitation_not_eligible:
+      "Общий почтовый ящик не может присоединиться к семейному плану. Чтобы принять это приглашение, используйте личный аккаунт.",
+    family_invitation_other_account_title:
+      "Это приглашение для другого аккаунта",
+    family_invitation_other_account:
+      "Вы вошли как {{ email }}. Чтобы присоединиться, переключитесь на приглашённый аккаунт.",
+    family_invitation_switch: "Переключиться на {{ email }}",
+    family_invitation_use_another: "Использовать другой аккаунт",
+    family_invitation_already_member: "Вы уже состоите в этом семейном плане",
+    family_invitation_signed_out:
+      "Чтобы присоединиться, войдите или создайте аккаунт. Вы будете добавлены в план сразу после входа.",
+    family_invitation_confirm_title: "Присоединиться к плану {{ plan }}?",
+    family_invitation_ends_card:
+      "Ваш план {{ plan }} закончится сразу после присоединения, и плата за него больше не взимается. Оставшееся время не возмещается.",
+    family_invitation_ends_google_play:
+      "Ваш план {{ plan }} закончится сразу после присоединения. Подписка в Google Play при этом не отменяется. Отмените её в Google Play, чтобы избежать дальнейших списаний.",
+    family_invitation_ends_prepaid:
+      "Ваш план {{ plan }} закончится сразу после присоединения. Оставшееся оплаченное время сгорает и не возмещается.",
+    family_invitation_ends_lifetime:
+      "Ваш бессрочный план {{ plan }} закончится сразу после присоединения и не возмещается.",
+    family_invitation_shares_address:
+      "{{ name }} увидит ваш основной адрес: {{ email }}.",
+    family_invitation_open_link:
+      "Эта ссылка действует один раз. Если вы присоединитесь, она будет использована для {{ email }}.",
+    family_invitation_two_factor:
+      "Эта семья требует двухфакторную аутентификацию. Если она у вас выключена, включите её после присоединения.",
+    family_invitation_info_title: "Что означает присоединение",
+    family_invitation_info_features:
+      "Вы получаете функции плана в собственном аккаунте, а платит за них владелец плана.",
+    family_invitation_info_visible:
+      "Владелец плана видит ваш основной адрес, дату присоединения, объём используемого хранилища и включена ли двухфакторная аутентификация. Другие участники видят то же самое, кроме двухфакторной аутентификации.",
+    family_invitation_info_private:
+      "Владелец плана не может читать вашу почту и видеть ваш пароль.",
+    family_invitation_info_rules:
+      "Владелец плана может задавать правила безопасности и выбирать, как долго хранятся спам и корзина.",
+    family_invitation_info_paid_plan:
+      "Если вы уже платите за план, он закончится сразу после присоединения, а деньги за оставшееся время не возвращаются. Если вы оформили подписку через Google Play, отмените её и там, потому что присоединение её не отменяет.",
+    family_invitation_storage: "Включает {{ size }} хранилища для вас",
+    family_invitation_storage_shared: "Включает общее хранилище",
+    family_invite_self:
+      "Нельзя пригласить себя. Введите адрес другого человека.",
+    family_invite_member_exists:
+      "Этот человек уже состоит в вашем семейном плане.",
+    family_join_benefits_heading: "Что вы получаете",
+    family_join_benefit_private_inbox: "Ваш личный зашифрованный почтовый ящик",
+    family_join_benefit_separate: "Отдельно от других членов семьи",
+    family_join_benefit_e2e: "Сквозное шифрование почты",
+    family_join_benefit_no_tracking: "Без рекламы и отслеживания",
     family_join_signed_in_as: "Вы вошли как {{ email }}",
-    family_join_already_in_group:
-      "Этот аккаунт уже входит в семейный тариф. Чтобы присоединиться с другим аккаунтом, переключитесь на него и снова откройте эту ссылку.",
-    family_invite_wrong_recipient:
-      "Это приглашение отправлено на другой адрес. Попросите отправителя поделиться ссылкой напрямую.",
     family_member_owner: "Владелец",
     family_member_member: "Участник",
     family_member_grace: "Льготный период",
@@ -3158,12 +3223,8 @@ export const ru = {
       "У вас будет доступ ещё 30 дней, после чего план вернётся к бесплатному. Почта и данные останутся у вас.",
     family_leave_confirm_action: "Покинуть",
     family_join_title: "Присоединиться к семейному плану в Aster Mail",
-    family_join_body:
-      "Вас пригласили присоединиться к приватному зашифрованному семейному почтовому плану.",
     family_join_create_account: "Создать аккаунт и присоединиться",
     family_join_login: "Войти и присоединиться",
-    family_join_invalid:
-      "Срок действия этой ссылки-приглашения истёк, или она больше недействительна.",
     invite_title_named: "{{ name }} пригласил(а) вас в Aster Mail",
     invite_title_generic: "Вас пригласили в Aster Mail",
     invite_subtitle:
@@ -3182,28 +3243,7 @@ export const ru = {
       "Возможно, срок её действия истёк, либо ссылка неверна. Вы всё равно можете создать бесплатный аккаунт Aster Mail.",
     invite_not_found_cta_register: "Создать аккаунт",
     invite_not_found_cta_sign_in: "Войти",
-    family_join_inviter: "{{ name }} пригласил(а) вас",
-    family_join_shared_storage: "общее хранилище",
-    family_join_storage_suffix: "{{ size }} хранилища",
-    family_join_benefits_heading: "Что вы получаете",
-    family_join_benefit_private_inbox: "Ваш личный зашифрованный почтовый ящик",
-    family_join_benefit_separate: "Отдельно от других членов семьи",
-    family_join_benefit_e2e: "Сквозное шифрование почты",
-    family_join_benefit_no_tracking: "Без рекламы и отслеживания",
-    family_join_2fa_title: "Требование безопасности",
-    family_join_2fa_body:
-      "Эта семья требует двухфакторной аутентификации. После присоединения вам нужно будет включить 2FA.",
-    family_join_accept: "Принять и присоединиться",
-    family_join_joining: "Присоединение...",
-    family_join_success_title: "Добро пожаловать в семейный план",
-    family_join_success_body:
-      "Вы присоединились к семейному плану с {{ size }} хранилища.",
-    family_join_redirecting: "Перенаправление в почтовый ящик...",
-    family_join_invalid_title: "Недействительное приглашение",
-    family_join_invalid_link: "Недействительная ссылка-приглашение.",
-    family_join_failed:
-      "Не удалось добавить вас в эту семью. Возможно, срок действия приглашения истёк или оно уже использовано.",
-    family_join_sign_in_cta: "Войти в Aster",
+    family_join_invalid_title: "Это приглашение недоступно",
     family_join_terms_prefix: "Присоединяясь, вы соглашаетесь с нашими",
     family_join_terms_link: "Условиями обслуживания",
     family_join_terms_and: "и",

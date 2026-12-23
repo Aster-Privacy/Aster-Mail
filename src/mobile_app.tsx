@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { FamilyInvitationBanner } from "@/components/family/family_invitation_banner";
 import type { EditDraftData } from "@/components/compose/compose_shared";
 
 import { Suspense, useState, useCallback, useRef, useEffect } from "react";
@@ -615,6 +616,14 @@ function MobileApp() {
         <MobileDomainOrderReturn />
         {!is_auth_route && <ConnectionFallbackNotice />}
         {!is_auth_route && <LockedDataBanner />}
+        {!is_auth_route && is_authenticated && (
+          <FamilyInvitationBanner
+            is_suppressed={
+              location.pathname.startsWith("/settings") ||
+              location.pathname.startsWith("/join/")
+            }
+          />
+        )}
         {!is_auth_route && is_authenticated && <BillingAlertBanner />}
         {!is_auth_route &&
           is_authenticated &&

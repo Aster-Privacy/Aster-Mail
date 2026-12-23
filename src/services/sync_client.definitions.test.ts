@@ -181,6 +181,20 @@ describe("sync_client folder and tag definition events", () => {
     expect(counts.folders).toBe(0);
   });
 
+  it("announces a family change pushed by the server", async () => {
+    const socket = await connect_first_time();
+    const invalidate = vi.spyOn(request_cache, "invalidate");
+    const listener = vi.fn();
+
+    window.addEventListener(MAIL_EVENTS.FAMILY_CHANGED, listener);
+    deliver(socket, { type: "family_changed" });
+    window.removeEventListener(MAIL_EVENTS.FAMILY_CHANGED, listener);
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(invalidate).toHaveBeenCalledWith("/payments/v1");
+    invalidate.mockRestore();
+  });
+
   it("drops the cached folder list when the server reports a folder change", async () => {
     const socket = await connect_first_time();
     const invalidate = vi.spyOn(request_cache, "invalidate");

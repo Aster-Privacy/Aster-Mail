@@ -4450,33 +4450,78 @@ export const hi = {
     family_invite_expires: "{{date}} को खत्म होगा",
     family_invite_pending: "बाकी",
     family_invite_revoke: "रद्द करें",
-    family_join_signed_in_as: "{{ email }} के रूप में साइन इन है",
-    family_join_already_in_group:
-      "यह खाता पहले से एक फ़ैमिली प्लान में है। किसी दूसरे खाते से जुड़ने के लिए, उस खाते पर जाएँ और यह लिंक फिर से खोलें।",
-    family_invite_wrong_recipient:
-      "यह आमंत्रण किसी दूसरे पते पर भेजा गया था। इसके बजाय भेजने वाले से आमंत्रण लिंक सीधे साझा करने को कहें।",
-    family_join_inviter: "{{ name }} ने आपको आमंत्रित किया",
-    family_join_shared_storage: "साझा स्टोरेज",
-    family_join_storage_suffix: "{{ size }} स्टोरेज",
+    family_invitations_heading: "फ़ैमिली प्लान के आमंत्रण",
+    family_invitation_message:
+      "{{ name }} ने आपको {{ plan }} प्लान में शामिल होने के लिए आमंत्रित किया है",
+    family_invitation_accept: "स्वीकार करें",
+    family_invitation_decline: "अस्वीकार करें",
+    family_invitation_join: "प्लान में शामिल हों",
+    family_invitation_joined: "आप {{ plan }} प्लान में शामिल हो गए हैं",
+    family_invitation_declined: "आमंत्रण अस्वीकार किया गया",
+    family_invitation_changed:
+      "यह आमंत्रण बदल गया है। इसे देखें और फिर से कोशिश करें।",
+    family_invitation_retry:
+      "Aster से संपर्क नहीं हो सका। अपना कनेक्शन जांचें और फिर से कोशिश करें।",
+    family_invitation_gone:
+      "यह आमंत्रण समाप्त हो गया है, रद्द कर दिया गया है या पहले ही इस्तेमाल हो चुका है। प्लान के मालिक से नया आमंत्रण भेजने के लिए कहें।",
+    family_invitation_full:
+      "इस प्लान में अब जगह नहीं है। {{ name }} से जगह बनाने के लिए कहें और फिर से कोशिश करें।",
+    family_invitation_unavailable:
+      "आप अभी इस प्लान में शामिल नहीं हो सकते। जानकारी के लिए {{ name }} से पूछें।",
+    family_invitation_other_family:
+      "आप पहले से {{ name }} के फ़ैमिली प्लान में हैं। यह आमंत्रण स्वीकार करने के लिए पहले वह प्लान छोड़ें।",
+    family_invitation_own_family:
+      "आपके पास पहले से अपना फ़ैमिली प्लान है। यह आमंत्रण स्वीकार करने के लिए पहले अपना प्लान ट्रांसफ़र करें या रद्द करें।",
+    family_invitation_not_eligible:
+      "साझा मेलबॉक्स फ़ैमिली प्लान में शामिल नहीं हो सकता। यह आमंत्रण स्वीकार करने के लिए अपना निजी खाता इस्तेमाल करें।",
+    family_invitation_other_account_title:
+      "यह आमंत्रण किसी दूसरे खाते के लिए है",
+    family_invitation_other_account:
+      "आपने {{ email }} के रूप में साइन इन किया है। शामिल होने के लिए आमंत्रित खाते पर जाएं।",
+    family_invitation_switch: "{{ email }} पर जाएं",
+    family_invitation_use_another: "दूसरा खाता इस्तेमाल करें",
+    family_invitation_already_member: "आप पहले से इस फ़ैमिली प्लान में हैं",
+    family_invitation_signed_out:
+      "शामिल होने के लिए साइन इन करें या खाता बनाएं। साइन इन करते ही आपको प्लान में जोड़ दिया जाता है।",
+    family_invitation_confirm_title: "{{ plan }} प्लान में शामिल हों?",
+    family_invitation_ends_card:
+      "शामिल होते ही आपका {{ plan }} प्लान समाप्त हो जाता है और आपसे दोबारा शुल्क नहीं लिया जाता। बचे हुए समय का रिफ़ंड नहीं मिलता।",
+    family_invitation_ends_google_play:
+      "शामिल होते ही आपका {{ plan }} प्लान समाप्त हो जाता है। इससे आपकी Google Play सदस्यता रद्द नहीं होती, इसलिए आगे के शुल्क रोकने के लिए उसे Google Play में रद्द करें।",
+    family_invitation_ends_prepaid:
+      "शामिल होते ही आपका {{ plan }} प्लान समाप्त हो जाता है। बचा हुआ प्रीपेड समय खत्म हो जाता है और उसका रिफ़ंड नहीं मिलता।",
+    family_invitation_ends_lifetime:
+      "शामिल होते ही आपका आजीवन {{ plan }} प्लान समाप्त हो जाता है और उसका रिफ़ंड नहीं मिलता।",
+    family_invitation_shares_address:
+      "{{ name }} को आपका मुख्य पता {{ email }} दिखेगा।",
+    family_invitation_open_link:
+      "यह लिंक एक बार काम करता है। शामिल होने पर यह {{ email }} के लिए इस्तेमाल हो जाता है।",
+    family_invitation_two_factor:
+      "इस परिवार के लिए दो-चरणीय प्रमाणीकरण ज़रूरी है। अगर आपका बंद है, तो शामिल होने के बाद उसे चालू करें।",
+    family_invitation_info_title: "शामिल होने का मतलब",
+    family_invitation_info_features:
+      "आपको अपने ही खाते में प्लान की सुविधाएँ मिलती हैं और उनका भुगतान प्लान का मालिक करता है।",
+    family_invitation_info_visible:
+      "प्लान का मालिक आपका मुख्य पता, आपके शामिल होने की तारीख, आपका इस्तेमाल किया गया स्टोरेज और दो-चरणीय प्रमाणीकरण चालू है या नहीं, यह देख सकता है। दूसरे सदस्य भी यही जानकारी देखते हैं, लेकिन दो-चरणीय प्रमाणीकरण की स्थिति नहीं।",
+    family_invitation_info_private:
+      "प्लान का मालिक आपका मेल नहीं पढ़ सकता और आपका पासवर्ड नहीं देख सकता।",
+    family_invitation_info_rules:
+      "प्लान का मालिक सुरक्षा नियम तय कर सकता है और चुन सकता है कि स्पैम और ट्रैश कितने समय तक रखे जाएँ।",
+    family_invitation_info_paid_plan:
+      "अगर आप पहले से किसी प्लान का भुगतान करते हैं, तो शामिल होते ही वह समाप्त हो जाता है और बचे हुए समय का रिफ़ंड नहीं मिलता। अगर आपने Google Play से सदस्यता ली है, तो उसे वहाँ भी रद्द करें, क्योंकि शामिल होने से वह रद्द नहीं होती।",
+    family_invitation_storage: "आपके लिए {{ size }} स्टोरेज शामिल है",
+    family_invitation_storage_shared: "साझा स्टोरेज शामिल है",
+    family_invite_self:
+      "आप खुद को आमंत्रित नहीं कर सकते। किसी दूसरे व्यक्ति का पता दर्ज करें।",
+    family_invite_member_exists:
+      "यह व्यक्ति पहले से आपके फ़ैमिली प्लान में है।",
     family_join_benefits_heading: "आपको क्या मिलता है",
     family_join_benefit_private_inbox: "आपका अपना निजी, एन्क्रिप्टेड इनबॉक्स",
     family_join_benefit_separate: "परिवार के दूसरे सदस्यों से अलग",
     family_join_benefit_e2e: "एंड-टू-एंड एन्क्रिप्टेड ईमेल",
     family_join_benefit_no_tracking: "कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं",
-    family_join_2fa_title: "सुरक्षा शर्त",
-    family_join_2fa_body:
-      "इस परिवार में दो-चरणीय प्रमाणीकरण ज़रूरी है। जुड़ने के बाद आपको 2FA चालू करना होगा।",
-    family_join_accept: "स्वीकार करें और जुड़ें",
-    family_join_joining: "जोड़ा जा रहा है...",
-    family_join_success_title: "परिवार प्लान में आपका स्वागत है",
-    family_join_success_body:
-      "आप {{ size }} स्टोरेज के साथ परिवार प्लान में शामिल हो गए हैं।",
-    family_join_redirecting: "आपके इनबॉक्स पर ले जाया जा रहा है...",
-    family_join_invalid_title: "आमंत्रण मान्य नहीं है",
-    family_join_invalid_link: "आमंत्रण लिंक मान्य नहीं है।",
-    family_join_failed:
-      "हम आपको इस परिवार में नहीं जोड़ सके। हो सकता है आमंत्रण खत्म हो गया हो या पहले ही इस्तेमाल हो चुका हो।",
-    family_join_sign_in_cta: "Aster में साइन इन करें",
+    family_join_signed_in_as: "{{ email }} के रूप में साइन इन है",
+    family_join_invalid_title: "यह आमंत्रण उपलब्ध नहीं है",
     family_join_terms_prefix: "जुड़ने पर आप सहमत होते हैं हमारी",
     family_join_terms_link: "सेवा की शर्तें",
     family_join_terms_and: "और",
@@ -4501,11 +4546,8 @@ export const hi = {
       "आपका प्लान Free पर लौटने से पहले आपके पास 30 दिन की पहुंच रहेगी। आपकी मेल और डेटा आपके पास ही रहते हैं।",
     family_leave_confirm_action: "छोड़ें",
     family_join_title: "Aster Mail पर किसी परिवार प्लान में शामिल हों",
-    family_join_body:
-      "आपको एक निजी, एन्क्रिप्टेड ईमेल परिवार प्लान में जुड़ने का आमंत्रण मिला है।",
     family_join_create_account: "खाता बनाएं और जुड़ें",
     family_join_login: "साइन इन करें और जुड़ें",
-    family_join_invalid: "यह आमंत्रण लिंक खत्म हो चुका है या अब मान्य नहीं है।",
     invite_title_named: "{{ name }} ने आपको Aster Mail पर आमंत्रित किया",
     invite_title_generic: "आपको Aster Mail का आमंत्रण मिला है",
     invite_subtitle:

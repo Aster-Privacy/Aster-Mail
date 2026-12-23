@@ -14884,34 +14884,78 @@ export const id: Translations = {
     family_invite_expires: "Kedaluwarsa {{date}}",
     family_invite_pending: "Menunggu",
     family_invite_revoke: "Cabut",
-    family_join_signed_in_as: "Masuk sebagai {{ email }}",
-    family_join_already_in_group:
-      "Akun ini sudah menjadi anggota paket keluarga. Untuk bergabung dengan akun lain, beralihlah ke akun tersebut lalu buka tautan ini lagi.",
-    family_invite_wrong_recipient:
-      "Undangan ini dikirim ke alamat yang berbeda. Minta pengirim membagikan tautan undangan secara langsung.",
-    family_join_inviter: "{{ name }} mengundang Anda",
-    family_join_shared_storage: "penyimpanan bersama",
-    family_join_storage_suffix: "penyimpanan {{ size }}",
+    family_invitations_heading: "Undangan paket keluarga",
+    family_invitation_message:
+      "{{ name }} mengundang Anda bergabung dengan paket {{ plan }}",
+    family_invitation_accept: "Terima",
+    family_invitation_decline: "Tolak",
+    family_invitation_join: "Gabung ke paket",
+    family_invitation_joined: "Anda bergabung dengan paket {{ plan }}",
+    family_invitation_declined: "Undangan ditolak",
+    family_invitation_changed:
+      "Undangan ini berubah. Tinjau undangan, lalu coba lagi.",
+    family_invitation_retry:
+      "Aster tidak dapat dihubungi. Periksa koneksi Anda, lalu coba lagi.",
+    family_invitation_gone:
+      "Undangan ini sudah kedaluwarsa, dibatalkan, atau sudah digunakan. Minta pemilik paket mengirim undangan baru.",
+    family_invitation_full:
+      "Tidak ada tempat lagi di paket ini. Minta {{ name }} menyediakan tempat, lalu coba lagi.",
+    family_invitation_unavailable:
+      "Anda tidak dapat bergabung dengan paket ini sekarang. Tanyakan detailnya kepada {{ name }}.",
+    family_invitation_other_family:
+      "Anda sudah berada di paket keluarga milik {{ name }}. Untuk menerima undangan ini, keluar dari paket itu terlebih dahulu.",
+    family_invitation_own_family:
+      "Anda sudah memiliki paket keluarga sendiri. Untuk menerima undangan ini, alihkan atau batalkan paket Anda terlebih dahulu.",
+    family_invitation_not_eligible:
+      "Kotak surat bersama tidak dapat bergabung dengan paket keluarga. Untuk menerima undangan ini, gunakan akun pribadi Anda.",
+    family_invitation_other_account_title: "Undangan ini untuk akun lain",
+    family_invitation_other_account:
+      "Anda masuk sebagai {{ email }}. Untuk bergabung, beralih ke akun yang diundang.",
+    family_invitation_switch: "Beralih ke {{ email }}",
+    family_invitation_use_another: "Gunakan akun lain",
+    family_invitation_already_member: "Anda sudah berada di paket keluarga ini",
+    family_invitation_signed_out:
+      "Untuk bergabung, masuk atau buat akun. Anda ditambahkan ke paket segera setelah masuk.",
+    family_invitation_confirm_title: "Gabung ke paket {{ plan }}?",
+    family_invitation_ends_card:
+      "Paket {{ plan }} Anda berakhir begitu Anda bergabung, dan Anda tidak ditagih lagi. Sisa waktunya tidak dikembalikan.",
+    family_invitation_ends_google_play:
+      "Paket {{ plan }} Anda berakhir begitu Anda bergabung. Langganan Google Play Anda tidak dibatalkan, jadi batalkan di Google Play untuk menghentikan tagihan berikutnya.",
+    family_invitation_ends_prepaid:
+      "Paket {{ plan }} Anda berakhir begitu Anda bergabung. Sisa waktu prabayar hangus dan tidak dikembalikan.",
+    family_invitation_ends_lifetime:
+      "Paket {{ plan }} seumur hidup Anda berakhir begitu Anda bergabung dan tidak dikembalikan.",
+    family_invitation_shares_address:
+      "{{ name }} akan melihat alamat utama Anda, {{ email }}.",
+    family_invitation_open_link:
+      "Tautan ini hanya berfungsi sekali. Jika Anda bergabung, tautan digunakan untuk {{ email }}.",
+    family_invitation_two_factor:
+      "Keluarga ini mewajibkan autentikasi dua faktor. Jika milik Anda nonaktif, aktifkan setelah bergabung.",
+    family_invitation_info_title: "Arti bergabung",
+    family_invitation_info_features:
+      "Anda mendapatkan fitur paket di akun Anda sendiri, dan pemilik paket yang membayarnya.",
+    family_invitation_info_visible:
+      "Pemilik paket melihat alamat utama Anda, kapan Anda bergabung, berapa banyak penyimpanan yang Anda gunakan, dan apakah autentikasi dua faktor aktif. Anggota lain melihat hal yang sama, kecuali autentikasi dua faktor.",
+    family_invitation_info_private:
+      "Pemilik paket tidak dapat membaca email atau melihat kata sandi Anda.",
+    family_invitation_info_rules:
+      "Pemilik paket dapat menetapkan aturan keamanan dan memilih berapa lama spam dan sampah disimpan.",
+    family_invitation_info_paid_plan:
+      "Jika Anda sudah membayar suatu paket, paket itu berakhir begitu Anda bergabung, dan sisa waktunya tidak dikembalikan dananya. Jika Anda berlangganan melalui Google Play, batalkan juga langganannya di sana, karena bergabung tidak membatalkannya.",
+    family_invitation_storage: "Termasuk penyimpanan {{ size }} untuk Anda",
+    family_invitation_storage_shared: "Termasuk penyimpanan bersama",
+    family_invite_self:
+      "Anda tidak dapat mengundang diri sendiri. Masukkan alamat orang lain.",
+    family_invite_member_exists:
+      "Orang ini sudah berada di paket keluarga Anda.",
     family_join_benefits_heading: "Yang Anda dapatkan",
     family_join_benefit_private_inbox:
       "Kotak masuk pribadi terenkripsi milik Anda",
     family_join_benefit_separate: "Terpisah dari anggota keluarga lainnya",
     family_join_benefit_e2e: "Email terenkripsi ujung ke ujung",
     family_join_benefit_no_tracking: "Tanpa iklan, tanpa pelacakan",
-    family_join_2fa_title: "Persyaratan keamanan",
-    family_join_2fa_body:
-      "Keluarga ini mewajibkan autentikasi dua faktor. Setelah bergabung, Anda harus mengaktifkan 2FA.",
-    family_join_accept: "Terima dan bergabung",
-    family_join_joining: "Bergabung...",
-    family_join_success_title: "Selamat datang di paket keluarga",
-    family_join_success_body:
-      "Anda telah bergabung dengan paket keluarga yang menyediakan penyimpanan {{ size }}.",
-    family_join_redirecting: "Mengalihkan ke kotak masuk Anda...",
-    family_join_invalid_title: "Undangan tidak valid",
-    family_join_invalid_link: "Tautan undangan tidak valid.",
-    family_join_failed:
-      "Anda tidak dapat ditambahkan ke keluarga ini. Undangan mungkin sudah kedaluwarsa atau pernah digunakan.",
-    family_join_sign_in_cta: "Masuk ke Aster",
+    family_join_signed_in_as: "Masuk sebagai {{ email }}",
+    family_join_invalid_title: "Undangan ini tidak tersedia",
     family_join_terms_prefix: "Dengan bergabung, Anda menyetujui",
     family_join_terms_link: "Ketentuan Layanan",
     family_join_terms_and: "dan",
@@ -14936,12 +14980,8 @@ export const id: Translations = {
       "Anda tetap memiliki akses selama 30 hari sebelum paket Anda beralih ke Gratis. Email dan data tetap menjadi milik Anda.",
     family_leave_confirm_action: "Keluar",
     family_join_title: "Bergabung dengan paket keluarga Aster Mail",
-    family_join_body:
-      "Anda diundang untuk bergabung dengan paket email keluarga yang privat dan terenkripsi.",
     family_join_create_account: "Buat akun dan bergabung",
     family_join_login: "Masuk dan bergabung",
-    family_join_invalid:
-      "Tautan undangan ini sudah kedaluwarsa atau tidak lagi valid.",
     invite_title_named: "{{ name }} mengundang Anda ke Aster",
     invite_title_generic: "Anda diundang ke Aster",
     invite_subtitle:

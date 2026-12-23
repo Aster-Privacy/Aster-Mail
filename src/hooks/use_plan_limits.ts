@@ -272,6 +272,14 @@ export function use_plan_limits() {
     };
   }, [fetch_limits]);
 
+  useEffect(() => {
+    const reload = () => void fetch_limits(true);
+
+    window.addEventListener("aster:plan-changed", reload);
+
+    return () => window.removeEventListener("aster:plan-changed", reload);
+  }, [fetch_limits]);
+
   const is_feature_locked = useCallback(
     (feature_key: string): boolean =>
       resolve_feature_locked(limits, feature_key),
