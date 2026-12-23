@@ -22,16 +22,7 @@ import { use_i18n } from "@/lib/i18n/context";
 
 export type SidebarCountKind = "unread" | "total" | "contacts";
 
-export function sidebar_count_class(
-  kind: SidebarCountKind,
-  is_active: boolean,
-): string {
-  if (kind !== "unread") return "font-medium tabular-nums text-txt-muted";
-
-  return is_active
-    ? "font-semibold tabular-nums text-txt-primary"
-    : "font-semibold tabular-nums text-txt-secondary";
-}
+export const SIDEBAR_COUNT_CLASS = "font-medium tabular-nums text-txt-muted";
 
 export function use_sidebar_count_label() {
   const { t } = use_i18n();

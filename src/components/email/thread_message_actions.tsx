@@ -237,7 +237,7 @@ export function ThreadMessageActions({
   return (
     <>
       {reaction_groups.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 px-4 pt-3 pb-1 select-none">
+        <div className="flex flex-wrap items-center gap-2 px-4 pt-3 pb-3 select-none">
           <AnimatePresence initial={false}>
             {reaction_groups.map((group) => {
               const tooltip = group.includes_self
@@ -271,7 +271,7 @@ export function ThreadMessageActions({
                   type="button"
                   onClick={() => handle_chip_click(group)}
                 >
-                  <span className="flex items-center justify-center w-5 h-5 text-[18px] leading-none">
+                  <span className="flex items-center justify-center shrink-0 w-5 h-5 text-[15px] leading-none">
                     {group.emoji}
                   </span>
                   <AnimatePresence initial={false} mode="popLayout">

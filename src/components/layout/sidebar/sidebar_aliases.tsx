@@ -214,7 +214,7 @@ export const SidebarAliases = memo(function SidebarAliases({
                         role="img"
                       />
                     )}
-                    <CountBadge count={unread_count} is_active={selected} />
+                    <CountBadge count={unread_count} />
                   </SidebarRowTrailing>
                 }
               />

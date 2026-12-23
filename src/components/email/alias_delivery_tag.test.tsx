@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { readFileSync } from "node:fs";
+
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -118,6 +120,14 @@ describe("AliasDeliveryTag", () => {
     expect(tag().className).toContain("mail_label_chip");
     expect(tag().className).toContain("bg-blue-100");
     expect(tag().className).not.toContain("border-edge-secondary");
+  });
+
+  it("keeps the chip smaller than the sender name line", () => {
+    const styles = readFileSync("src/styles/globals.css", "utf8");
+    const rule = styles.match(/\n\.mail_label_chip \{([^}]*)\}/)?.[1] ?? "";
+
+    expect(rule).toMatch(/height: 20px;/);
+    expect(rule).toMatch(/font-size: 12px;/);
   });
 
   it("lets the caller narrow the tag", () => {

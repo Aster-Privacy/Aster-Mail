@@ -105,7 +105,7 @@ interface SidebarEmptyRowProps {
 export function SidebarEmptyRow({ children }: SidebarEmptyRowProps) {
   return (
     <p
-      className="flex min-h-8 items-center py-1.5 ps-[38px] pe-2.5 text-[13px] leading-5 text-txt-muted"
+      className="flex min-h-8 items-end pt-1.5 ps-10 pe-2.5 text-[13px] leading-5 text-txt-muted"
       data-sidebar-empty
     >
       {children}

@@ -306,6 +306,7 @@ export const DrawerNavContent = memo(function DrawerNavContent({
         active={active}
         count={item.count}
         count_kind={item.count_kind ?? "total"}
+        has_mute_slot={false}
         icon={<NavGlyph className="h-5 w-5" />}
         label={item.label}
         on_click={() => handle_nav(item.path)}
