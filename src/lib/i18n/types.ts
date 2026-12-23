@@ -4881,6 +4881,7 @@ export interface SettingsTranslations {
   family_invitation_signed_out: string;
   family_invitation_confirm_title: string;
   family_invitation_ends_card: string;
+  family_invitation_ends_app_store: string;
   family_invitation_ends_google_play: string;
   family_invitation_ends_prepaid: string;
   family_invitation_ends_lifetime: string;

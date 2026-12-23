@@ -3070,6 +3070,8 @@ export const fr = {
     family_invitation_confirm_title: "Rejoindre le forfait {{ plan }} ?",
     family_invitation_ends_card:
       "Votre forfait {{ plan }} prend fin dès que vous rejoignez ce forfait et ne vous est plus facturé. Le temps restant n'est pas remboursé.",
+    family_invitation_ends_app_store:
+      "Votre forfait {{ plan }} prend fin dès que vous rejoignez ce forfait. Votre abonnement App Store n'est pas résilié pour autant : résiliez-le dans l'App Store pour arrêter les prélèvements.",
     family_invitation_ends_google_play:
       "Votre forfait {{ plan }} prend fin dès que vous rejoignez ce forfait. Votre abonnement Google Play n'est pas résilié pour autant : résiliez-le dans Google Play pour arrêter les prélèvements.",
     family_invitation_ends_prepaid:
@@ -3092,7 +3094,7 @@ export const fr = {
     family_invitation_info_rules:
       "Le propriétaire du forfait peut définir des règles de sécurité et choisir la durée de conservation des indésirables et de la corbeille.",
     family_invitation_info_paid_plan:
-      "Si vous payez déjà un forfait, il prend fin dès que vous rejoignez celui-ci, et le temps restant n'est pas remboursé. Si vous êtes abonné via Google Play, résiliez aussi l'abonnement dans Google Play, car rejoindre ce forfait ne le résilie pas.",
+      "Si vous payez déjà un forfait, il prend fin dès que vous rejoignez celui-ci, et le temps restant n'est pas remboursé. Si vous êtes abonné via l'App Store ou Google Play, résiliez aussi l'abonnement dans la boutique concernée, car rejoindre ce forfait ne le résilie pas.",
     family_invitation_storage: "Comprend {{ size }} de stockage pour vous",
     family_invitation_storage_shared: "Comprend un stockage partagé",
     family_invite_self:

@@ -3049,6 +3049,8 @@ export const pt_br = {
     family_invitation_confirm_title: "Entrar no plano {{ plan }}?",
     family_invitation_ends_card:
       "Seu plano {{ plan }} termina assim que você entra neste e não é mais cobrado. O tempo restante não é reembolsado.",
+    family_invitation_ends_app_store:
+      "Seu plano {{ plan }} termina assim que você entra neste. Sua assinatura da App Store não é cancelada, então cancele-a na App Store para evitar novas cobranças.",
     family_invitation_ends_google_play:
       "Seu plano {{ plan }} termina assim que você entra neste. Sua assinatura do Google Play não é cancelada, então cancele-a no Google Play para evitar novas cobranças.",
     family_invitation_ends_prepaid:
@@ -3071,7 +3073,7 @@ export const pt_br = {
     family_invitation_info_rules:
       "O proprietário do plano pode definir regras de segurança e escolher por quanto tempo o spam e a lixeira são mantidos.",
     family_invitation_info_paid_plan:
-      "Se você já paga por um plano, ele termina assim que você entra, e o tempo restante não é reembolsado. Se você assinou pelo Google Play, cancele a assinatura lá também, porque entrar não a cancela.",
+      "Se você já paga por um plano, ele termina assim que você entra, e o tempo restante não é reembolsado. Se você assinou pela App Store ou pelo Google Play, cancele a assinatura lá também, porque entrar não a cancela.",
     family_invitation_storage: "Inclui {{ size }} de armazenamento para você",
     family_invitation_storage_shared: "Inclui armazenamento compartilhado",
     family_invite_self:

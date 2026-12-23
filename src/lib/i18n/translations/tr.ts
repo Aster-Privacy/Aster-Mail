@@ -3001,6 +3001,8 @@ export const tr = {
       "{{ plan }} planına katılmak istiyor musunuz?",
     family_invitation_ends_card:
       "{{ plan }} planınız katıldığınız anda sona erer ve sizden bir daha ücret alınmaz. Kalan süre için iade yapılmaz.",
+    family_invitation_ends_app_store:
+      "{{ plan }} planınız katıldığınız anda sona erer. App Store aboneliğiniz iptal edilmez. Başka ücret alınmaması için aboneliği App Store'da iptal edin.",
     family_invitation_ends_google_play:
       "{{ plan }} planınız katıldığınız anda sona erer. Google Play aboneliğiniz iptal edilmez. Başka ücret alınmaması için aboneliği Google Play'de iptal edin.",
     family_invitation_ends_prepaid:
@@ -3023,7 +3025,7 @@ export const tr = {
     family_invitation_info_rules:
       "Plan sahibi güvenlik kurallarını belirleyebilir ve önemsiz postalar ile çöp kutusunun ne kadar süre saklanacağını seçebilir.",
     family_invitation_info_paid_plan:
-      "Zaten bir plan için ödeme yapıyorsanız, planınız katıldığınız anda sona erer ve kalan süre iade edilmez. Google Play üzerinden abone olduysanız, katılmak aboneliği iptal etmediği için aboneliği orada da iptal edin.",
+      "Zaten bir plan için ödeme yapıyorsanız, planınız katıldığınız anda sona erer ve kalan süre iade edilmez. App Store veya Google Play üzerinden abone olduysanız, katılmak aboneliği iptal etmediği için aboneliği orada da iptal edin.",
     family_invitation_storage: "Size özel {{ size }} depolama alanı içerir",
     family_invitation_storage_shared: "Paylaşılan depolama alanı içerir",
     family_invite_self:

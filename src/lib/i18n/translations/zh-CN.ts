@@ -2767,6 +2767,8 @@ export const zh_CN = {
     family_invitation_signed_out: "要加入，请登录或创建账户。登录后您会立即加入套餐。",
     family_invitation_confirm_title: "加入 {{ plan }} 套餐？",
     family_invitation_ends_card: "加入后，您的 {{ plan }} 套餐会立即结束，且不再收费。剩余时间不予退款。",
+    family_invitation_ends_app_store:
+      "加入后，您的 {{ plan }} 套餐会立即结束。您的 App Store 订阅不会取消，请在 App Store 中取消订阅，以免继续扣费。",
     family_invitation_ends_google_play:
       "加入后，您的 {{ plan }} 套餐会立即结束。您的 Google Play 订阅不会取消，请在 Google Play 中取消订阅，以免继续扣费。",
     family_invitation_ends_prepaid:
@@ -2785,7 +2787,7 @@ export const zh_CN = {
     family_invitation_info_rules:
       "套餐所有者可以设置安全规则，并选择垃圾邮件和回收站的保留时长。",
     family_invitation_info_paid_plan:
-      "如果您已在为某个套餐付费，该套餐会在您加入后立即结束，剩余时间不予退款。如果您通过 Google Play 订阅，加入不会取消该订阅，请同时在 Google Play 中取消。",
+      "如果您已在为某个套餐付费，该套餐会在您加入后立即结束，剩余时间不予退款。如果您通过 App Store 或 Google Play 订阅，加入不会取消该订阅，请同时在相应商店中取消。",
     family_invitation_storage: "包含 {{ size }} 的专属存储空间",
     family_invitation_storage_shared: "包含共享存储空间",
     family_invite_self: "您不能邀请自己。请输入其他人的地址。",

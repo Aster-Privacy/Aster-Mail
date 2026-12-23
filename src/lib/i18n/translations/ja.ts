@@ -3020,6 +3020,8 @@ export const ja = {
     family_invitation_confirm_title: "{{ plan }}プランに参加しますか？",
     family_invitation_ends_card:
       "参加すると、現在の{{ plan }}プランはすぐに終了し、以後の請求はありません。残りの期間は返金されません。",
+    family_invitation_ends_app_store:
+      "参加すると、現在の{{ plan }}プランはすぐに終了します。App Storeのサブスクリプションは解約されないため、今後の請求を止めるにはApp Storeで解約してください。",
     family_invitation_ends_google_play:
       "参加すると、現在の{{ plan }}プランはすぐに終了します。Google Playの定期購入は解約されないため、今後の請求を止めるにはGoogle Playで解約してください。",
     family_invitation_ends_prepaid:
@@ -3039,7 +3041,7 @@ export const ja = {
     family_invitation_info_rules:
       "プランの所有者は、セキュリティのルールと、スパムやゴミ箱の保存期間を設定できます。",
     family_invitation_info_paid_plan:
-      "すでに有料プランをご利用の場合、そのプランは参加するとすぐに終了し、残りの期間は返金されません。Google Playで定期購入した場合は、参加しても解約されないため、Google Playでも解約してください。",
+      "すでに有料プランをご利用の場合、そのプランは参加するとすぐに終了し、残りの期間は返金されません。App StoreまたはGoogle Playで定期購入した場合は、参加しても解約されないため、該当するストアでも解約してください。",
     family_invitation_storage: "{{ size }}の専用ストレージが含まれます",
     family_invitation_storage_shared: "共有ストレージが含まれます",
     family_invite_self: "自分自身を招待することはできません。別の人のアドレスを入力してください。",
