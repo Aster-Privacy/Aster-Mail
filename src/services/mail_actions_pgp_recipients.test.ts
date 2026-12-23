@@ -20,8 +20,17 @@
 //
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { queue_email_to_server, accepted_routes } = vi.hoisted(() => ({
+const {
+  queue_email_to_server,
+  accepted_routes,
+  resolve_thread_token,
+  read_account,
+} = vi.hoisted(() => ({
   accepted_routes: new Set<string>(),
+  resolve_thread_token: vi.fn(
+    async (): Promise<string | undefined> => undefined,
+  ),
+  read_account: vi.fn(async () => ({ user: { email: "me@astermail.org" } })),
   queue_email_to_server: vi.fn(
     async (
       _email: Record<string, unknown>,
@@ -71,13 +80,11 @@ vi.mock("./post_quantum_consent", () => ({
 }));
 
 vi.mock("./thread_service", () => ({
-  get_or_create_thread_token: vi.fn(async () => undefined),
+  get_or_create_thread_token: resolve_thread_token,
 }));
 
 vi.mock("./account_manager", () => ({
-  get_current_account: vi.fn(async () => ({
-    user: { email: "me@astermail.org" },
-  })),
+  get_current_account: read_account,
 }));
 
 vi.mock("@/components/compose/compose_shared_core", () => ({
@@ -141,6 +148,8 @@ function record_recipient_lock_status(
 describe("reply and forward carry the recipients shown with a lock", () => {
   beforeEach(() => {
     queue_email_to_server.mockClear();
+    resolve_thread_token.mockClear();
+    read_account.mockClear();
     accepted_routes.clear();
     forget_recipient_lock_statuses();
     lock_scope = create_recipient_lock_scope();
@@ -163,6 +172,78 @@ describe("reply and forward carry the recipients shown with a lock", () => {
 
     await send_reply(
       { original, message: "my reply", lock_scope },
+      make_callbacks(),
+      5000,
+    );
+
+    expect(queued_pgp_recipients()).toEqual(["bob@example.com"]);
+  });
+
+  it("keeps the lock shown at the click while a reply looks up its thread", async () => {
+    let finish_lookup: () => void = () => undefined;
+
+    resolve_thread_token.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish_lookup = () => resolve("thread-1");
+        }),
+    );
+    record_recipient_lock_status("bob@example.com", "encrypted", true);
+
+    const sending = send_reply(
+      {
+        original,
+        message: "my reply",
+        original_email_id: "email-1",
+        lock_scope,
+      },
+      make_callbacks(),
+      5000,
+    );
+
+    await vi.waitFor(() => expect(resolve_thread_token).toHaveBeenCalled());
+    record_recipient_lock_status("bob@example.com", "unknown", false);
+    finish_lookup();
+    await sending;
+
+    expect(queued_pgp_recipients()).toEqual(["bob@example.com"]);
+  });
+
+  it("keeps the lock shown at the click while a reply reads the account", async () => {
+    let finish_read: () => void = () => undefined;
+
+    read_account.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish_read = () => resolve({ user: { email: "me@astermail.org" } });
+        }),
+    );
+    record_recipient_lock_status("bob@example.com", "encrypted", true);
+
+    const sending = send_reply(
+      { original, message: "my reply", lock_scope },
+      make_callbacks(),
+      5000,
+    );
+
+    await vi.waitFor(() => expect(read_account).toHaveBeenCalled());
+    record_recipient_lock_status("bob@example.com", "unknown", false);
+    finish_read();
+    await sending;
+
+    expect(queued_pgp_recipients()).toEqual(["bob@example.com"]);
+  });
+
+  it("uses the locks the composer saw when it hands them over", async () => {
+    record_recipient_lock_status("bob@example.com", "unknown", false);
+
+    await send_reply(
+      {
+        original,
+        message: "my reply",
+        lock_scope,
+        shown_locked: ["bob@example.com"],
+      },
       make_callbacks(),
       5000,
     );

@@ -50,6 +50,21 @@ export function create_recipient_lock_scope(): RecipientLockScope {
   return { fields: new Map() };
 }
 
+export function copy_recipient_lock_scope(
+  scope: RecipientLockScope | null | undefined,
+): RecipientLockScope | null {
+  if (!scope) return null;
+
+  return {
+    fields: new Map(
+      [...scope.fields].map(([field_id, entries]) => [
+        field_id,
+        new Map(entries),
+      ]),
+    ),
+  };
+}
+
 export function release_recipient_lock_scope(scope: RecipientLockScope): void {
   scope.fields.clear();
   live_scopes.delete(scope);

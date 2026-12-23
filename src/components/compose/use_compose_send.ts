@@ -489,6 +489,17 @@ export function use_compose_send({
     last_send_time_ref.current = now;
     record_send(send_fingerprint, now);
 
+    const all_recipients = [
+      ...recipients.to,
+      ...recipients.cc,
+      ...recipients.bcc,
+    ];
+    const shown_locked = hosted_recipients_shown_locked(
+      lock_scope,
+      all_recipients,
+      pgp_override,
+    );
+
     if (save_timer_ref.current) {
       clearTimeout(save_timer_ref.current);
       save_timer_ref.current = null;
@@ -539,23 +550,14 @@ export function use_compose_send({
                 }))
               : undefined;
 
-          const offline_recipients = [
-            ...recipients.to,
-            ...recipients.cc,
-            ...recipients.bcc,
-          ];
           const offline_pgp_recipients = preferences.show_encryption_indicators
             ? [
                 ...collect_pgp_recipients(
                   lock_scope,
-                  offline_recipients.filter((r) => !is_internal_recipient(r)),
+                  all_recipients.filter((r) => !is_internal_recipient(r)),
                   pgp_override,
                 ),
-                ...hosted_recipients_shown_locked(
-                  lock_scope,
-                  offline_recipients,
-                  pgp_override,
-                ),
+                ...shown_locked,
               ]
             : [];
 
@@ -806,17 +808,6 @@ export function use_compose_send({
         is_plain_text: is_plain_text || undefined,
         priority: outgoing_priority(priority),
       };
-
-      const all_recipients = [
-        ...recipients.to,
-        ...recipients.cc,
-        ...recipients.bcc,
-      ];
-      const shown_locked = hosted_recipients_shown_locked(
-        lock_scope,
-        all_recipients,
-        pgp_override,
-      );
 
       if (auto_save_contacts && all_recipients.length > 0) {
         const existing_emails = new Set(

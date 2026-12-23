@@ -35,6 +35,7 @@ const mocks = vi.hoisted(() => ({
   toast: vi.fn(),
   classify: vi.fn(),
   accepted: vi.fn(async (_email: string) => false),
+  thread_token: vi.fn(async (): Promise<string | undefined> => undefined),
 }));
 vi.mock("@/lib/i18n/context", () => ({ use_i18n: () => ({ t: mocks.t }) }));
 vi.mock("@/contexts/preferences_context", () => ({
@@ -57,7 +58,7 @@ vi.mock("@/services/api/contact_history", () => ({
   log_contact_activity: vi.fn(),
 }));
 vi.mock("@/services/thread_service", () => ({
-  get_or_create_thread_token: vi.fn(),
+  get_or_create_thread_token: mocks.thread_token,
 }));
 vi.mock("@/services/recipient_classification", () => {
   class RecipientLookupError extends Error {
@@ -326,4 +327,52 @@ it("sends without the lock once the outside route was accepted", async () => {
   mocks.accepted.mockResolvedValue(true);
 
   expect(await send_to_moved_address()).toEqual([]);
+});
+
+it("keeps the lock shown at the click while a reply draft looks up its thread", async () => {
+  let finish_lookup: (token: string) => void = () => undefined;
+
+  mocks.thread_token.mockImplementationOnce(
+    () =>
+      new Promise<string>((resolve) => {
+        finish_lookup = resolve;
+      }),
+  );
+  mocks.preferences.show_encryption_indicators = true;
+  options.edit_draft = {
+    id: "draft-1",
+    version: 1,
+    draft_type: "reply",
+    reply_to_id: "email-1",
+    to_recipients: ["alice@example.com"],
+    cc_recipients: [],
+    bcc_recipients: [],
+    subject: "Report",
+    message: "Hello",
+    updated_at: "2026-10-01T11:00:00Z",
+  };
+  await render();
+  record_field_lock_statuses(hook.lock_scope, "to", [
+    ["alice@example.com", { status: "encrypted", internal: true }],
+  ]);
+
+  let sending: Promise<unknown> = Promise.resolve();
+
+  await act(async () => {
+    sending = Promise.resolve(hook.handle_send());
+    await vi.waitFor(() => expect(mocks.thread_token).toHaveBeenCalled());
+  });
+  expect(mocks.send).not.toHaveBeenCalled();
+  record_field_lock_statuses(hook.lock_scope, "to", [
+    ["alice@example.com", { status: "unknown", internal: false }],
+  ]);
+  await act(async () => {
+    finish_lookup("thread-1");
+    await sending;
+  });
+
+  expect(mocks.send).toHaveBeenCalledTimes(1);
+  expect(mocks.send.mock.calls[0][1]).toMatchObject({
+    pgp_recipients: ["alice@example.com"],
+  });
 });

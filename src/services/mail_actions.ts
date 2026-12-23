@@ -41,6 +41,7 @@ import {
 import { check_reply_send } from "./reply_send_gate";
 import { is_internal_recipient } from "./recipient_classification";
 import {
+  copy_recipient_lock_scope,
   hosted_recipients_shown_locked,
   type RecipientLockScope,
 } from "./recipient_lock_state";
@@ -100,6 +101,7 @@ export interface ReplyParams {
   is_plain_text?: boolean;
   priority?: OutgoingPriority;
   lock_scope?: RecipientLockScope | null;
+  shown_locked?: string[];
   owner_account_id?: string | null;
 }
 
@@ -396,6 +398,7 @@ async function dispatch_reply(
   callbacks: MailActionCallbacks,
   undo_send_delay_ms: number,
 ): Promise<MailActionResult> {
+  const locks_at_start = copy_recipient_lock_scope(params.lock_scope);
   const refused_at_start = refused_for_owner(
     params.owner_account_id,
     callbacks,
@@ -462,11 +465,9 @@ async function dispatch_reply(
   }
 
   const reply_recipients = [...recipients, ...(cc ?? []), ...(bcc ?? [])];
-  const reply_shown_locked = hosted_recipients_shown_locked(
-    params.lock_scope,
-    reply_recipients,
-    null,
-  );
+  const reply_shown_locked =
+    params.shown_locked ??
+    hosted_recipients_shown_locked(locks_at_start, reply_recipients, null);
   const reply_unrouted = await blocked_by_consent(
     settle_recipient_routes,
     reply_recipients,
