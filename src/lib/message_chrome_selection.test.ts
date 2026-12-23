@@ -58,7 +58,7 @@ describe("message chrome is not selectable", () => {
     expect(line_with(actions, "thread_message_actions flex")).toContain(
       "select-none",
     );
-    expect(line_with(actions, "gap-2 px-4 pt-3 pb-1")).toContain(
+    expect(line_with(actions, "gap-2 px-4 pt-3 pb-3")).toContain(
       "select-none",
     );
     expect(line_with(reply, "px-6 py-3 border-t")).toContain("select-none");
