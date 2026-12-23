@@ -116,6 +116,7 @@ import { set_thread_trashed } from "@/services/trash_state";
 import { with_rate_limit_retry } from "@/services/api/rate_limit_retry";
 import { batch_archive as api_batch_archive } from "@/services/api/archive";
 import { bulk_update_metadata_by_ids } from "@/services/crypto/mail_metadata";
+import { is_decrypt_pending } from "@/services/crypto/decrypt_readiness";
 import { emit_mail_soft_refresh } from "@/hooks/email_action_types";
 import { ignore_error } from "@/lib/ignore_error";
 import { within_deadline } from "@/lib/deadline";
@@ -132,6 +133,7 @@ import {
   is_pending_row,
   patch_row,
   remember_rows,
+  settle_pending_rows,
   type RowStore,
 } from "./email_list_helpers/row_store";
 
@@ -326,6 +328,7 @@ function wait_ms(ms: number): Promise<void> {
 function build_load_failed_state(prev: EmailListState): EmailListState {
   return {
     ...prev,
+    emails: settle_pending_rows(prev.emails, is_decrypt_pending),
     is_loading: false,
     has_initial_load: true,
     has_load_error: prev.emails.length === 0,
@@ -874,12 +877,12 @@ export function use_category_inbox(
         return true;
       };
 
-      const schedule_pending_retry = (page_ids: string[]): void => {
+      const schedule_pending_retry = (page_ids: string[]): boolean => {
         const pending_sig = `${active_category}|${target_page}|${page_ids.join(",")}`;
         const prev = pending_retry_ref.current;
         const attempts = prev.sig === pending_sig ? prev.attempts : 0;
 
-        if (attempts >= MAX_PENDING_ROW_RETRIES) return;
+        if (attempts >= MAX_PENDING_ROW_RETRIES) return false;
 
         pending_retry_ref.current = {
           sig: pending_sig,
@@ -899,6 +902,8 @@ export function use_category_inbox(
           },
           PENDING_ROW_RETRY_BASE_MS * 2 ** attempts,
         );
+
+        return true;
       };
 
       const clear_pending_retry = (): void => {
@@ -1275,12 +1280,16 @@ export function use_category_inbox(
 
         if (!short_page) refill_sig_ref.current = "";
 
+        let shown = grouped;
+
         if (pending) {
           remember_rows(
             row_store.current,
             grouped.filter((email) => !is_pending_row(email)),
           );
-          schedule_pending_retry(ids);
+          if (!schedule_pending_retry(ids)) {
+            shown = settle_pending_rows(grouped, is_decrypt_pending);
+          }
         } else {
           clear_pending_retry();
           if (!short_page) {
@@ -1308,7 +1317,7 @@ export function use_category_inbox(
           build_list_state(
             prev,
             pending
-              ? fill_pending_rows(grouped, [
+              ? fill_pending_rows(shown, [
                   new Map(prev.emails.map((email) => [email.id, email])),
                   row_store.current,
                 ])

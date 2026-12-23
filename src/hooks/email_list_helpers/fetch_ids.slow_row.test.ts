@@ -47,7 +47,12 @@ vi.mock("./decrypt", () => ({
   decrypt_envelope: (id: string) =>
     new Promise((resolve) => {
       setTimeout(
-        () => resolve({ subject: id, body_text: "", from: { email: "", name: "" } }),
+        () =>
+          resolve({
+            subject: id,
+            body_text: "",
+            from: { email: "", name: "" },
+          }),
         h.slow.has(id) ? SLOW_MS : 5,
       );
     }),
@@ -78,14 +83,19 @@ vi.mock("./mapping", () => ({
     item: { id: string },
     envelope: unknown,
     metadata: { is_read: boolean } | null,
+    _format: unknown,
+    options: { decrypt_pending?: boolean },
   ) => ({
     id: item.id,
+    subject: envelope === null ? "" : item.id,
     is_encrypted: envelope === null,
+    is_decrypt_pending: options.decrypt_pending || undefined,
     is_read: metadata?.is_read,
   }),
 }));
 
 import { fetch_mail_by_ids_reconciled } from "./fetch_ids";
+import { row_text_state } from "./row_store";
 
 type FormatOptions = Parameters<typeof fetch_mail_by_ids_reconciled>[1];
 
@@ -132,6 +142,22 @@ describe("fetch_mail_by_ids_reconciled with a slow row", () => {
     ).toEqual(["m7"]);
     expect(result.emails[7].is_read).toBe(false);
     expect(result.unrenderable_ids).toEqual([]);
+  });
+
+  it("shows a slow row as loading and not as unavailable", async () => {
+    h.slow.add("m7");
+
+    const { result } = await load();
+
+    expect(row_text_state(result.emails[7])).toEqual({
+      is_sender_pending: true,
+      is_subject_pending: true,
+      is_preview_pending: true,
+      is_unreadable: false,
+    });
+    expect(
+      result.emails.filter((email) => email.is_decrypt_pending).length,
+    ).toBe(1);
   });
 
   it("waits for the rows when most of the page is not open yet", async () => {
