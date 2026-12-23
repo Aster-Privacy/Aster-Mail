@@ -49,10 +49,15 @@ vi.mock("@/lib/i18n/context", () => {
   return { use_i18n: () => value };
 });
 
+const render_pdf_thumbnail_mock = vi.fn();
+
+class LockedPdfError extends Error {}
+
 vi.mock("@/lib/pdf_utils", () => ({
-  render_pdf_thumbnail: vi.fn(async () => {
-    throw new Error("no pdf rendering in tests");
-  }),
+  can_render_pdf_thumbnails: () => true,
+  is_pdf_password_error: (caught: unknown) => caught instanceof LockedPdfError,
+  render_pdf_thumbnail: (...args: unknown[]) =>
+    render_pdf_thumbnail_mock(...args),
 }));
 
 vi.mock("@/components/common/encryption_info_dropdown", () => ({
@@ -107,7 +112,15 @@ const ROW_ID = "att-image-1";
 
 const new_key = (): Uint8Array => crypto.getRandomValues(new Uint8Array(32));
 
-async function image_row(seq_num: number, key: Uint8Array, marker: number) {
+const PNG = { filename: "photo.png", content_type: "image/png" };
+const PDF = { filename: "report.pdf", content_type: "application/pdf" };
+
+async function file_row(
+  seq_num: number,
+  key: Uint8Array,
+  marker: number,
+  file = PNG,
+) {
   const session = await crypto.subtle.importKey("raw", key, "AES-GCM", false, [
     "encrypt",
   ]);
@@ -127,8 +140,7 @@ async function image_row(seq_num: number, key: Uint8Array, marker: number) {
     encrypted_meta: array_to_base64(
       new TextEncoder().encode(
         JSON.stringify({
-          filename: "photo.png",
-          content_type: "image/png",
+          ...file,
           session_key: array_to_base64(key),
         }),
       ),
@@ -138,18 +150,17 @@ async function image_row(seq_num: number, key: Uint8Array, marker: number) {
   };
 }
 
-function list_key(key: Uint8Array): void {
+function list_key(key: Uint8Array, file = PNG): void {
   register_sealed_attachment_manifest(MESSAGE, [
     {
       seq: 0,
       key: array_to_base64(key),
-      filename: "photo.png",
-      content_type: "image/png",
+      ...file,
     },
   ]);
 }
 
-let rows: Awaited<ReturnType<typeof image_row>>[] = [];
+let rows: Awaited<ReturnType<typeof file_row>>[] = [];
 let made = 0;
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
@@ -165,6 +176,16 @@ async function render_list(is_unopened = false) {
 function shown_images(): (string | null)[] {
   return Array.from(container!.querySelectorAll("img")).map((image) =>
     image.getAttribute("src"),
+  );
+}
+
+function open_preview(): Element | null {
+  return document.querySelector('[data-testid="image_preview_modal"]');
+}
+
+function locked_label(): Element | null {
+  return container!.querySelector(
+    '[data-testid="attachment-password-protected"]',
   );
 }
 
@@ -187,6 +208,9 @@ describe("AttachmentList previews when the attachment list changes", () => {
     clear_attachment_meta_cache();
     clear_attachment_preview_cache();
     made = 0;
+    render_pdf_thumbnail_mock
+      .mockReset()
+      .mockRejectedValue(new Error("no thumbnail"));
     get_attachment_mock.mockReset().mockResolvedValue({ data: null });
     list_attachments_mock.mockReset().mockImplementation(async () => ({
       data: { attachments: rows, total: rows.length },
@@ -228,12 +252,12 @@ describe("AttachmentList previews when the attachment list changes", () => {
     const first_key = new_key();
     const second_key = new_key();
 
-    rows = [await image_row(0, first_key, 1)];
+    rows = [await file_row(0, first_key, 1)];
     list_key(first_key);
     await render_list();
     await wait_for_images(["blob:picture-1"]);
 
-    rows = [await image_row(0, second_key, 2)];
+    rows = [await file_row(0, second_key, 2)];
     await act(async () => list_key(second_key));
     expect(shown_images()).not.toContain("blob:picture-1");
     await wait_for_images(["blob:picture-2"]);
@@ -242,7 +266,7 @@ describe("AttachmentList previews when the attachment list changes", () => {
   it("drops a shown preview when the file does not match the new key", async () => {
     const first_key = new_key();
 
-    rows = [await image_row(0, first_key, 1)];
+    rows = [await file_row(0, first_key, 1)];
     list_key(first_key);
     await render_list();
     await wait_for_images(["blob:picture-1"]);
@@ -254,10 +278,70 @@ describe("AttachmentList previews when the attachment list changes", () => {
     expect(shown_images()).toEqual([]);
   });
 
+  it("closes an open preview when the attachment list changes", async () => {
+    const first_key = new_key();
+
+    rows = [await file_row(0, first_key, 1)];
+    list_key(first_key);
+    await render_list();
+    await wait_for_images(["blob:picture-1"]);
+    await act(async () => container!.querySelector("img")!.click());
+    expect(open_preview()).not.toBeNull();
+
+    await act(async () => list_key(new_key()));
+    await vi.waitFor(async () => {
+      await settle(10);
+      expect(open_preview()).toBeNull();
+    });
+  });
+
+  it("tries a PDF thumbnail again when the attachment list changes", async () => {
+    const first_key = new_key();
+    const second_key = new_key();
+
+    rows = [await file_row(0, first_key, 1, PDF)];
+    list_key(first_key, PDF);
+    await render_list();
+    await vi.waitFor(async () => {
+      await settle(10);
+      expect(render_pdf_thumbnail_mock).toHaveBeenCalledTimes(1);
+    });
+    await settle();
+    expect(render_pdf_thumbnail_mock).toHaveBeenCalledTimes(1);
+    expect(shown_images()).toEqual([]);
+
+    render_pdf_thumbnail_mock.mockResolvedValue("blob:thumbnail");
+    rows = [await file_row(0, second_key, 2, PDF)];
+    await act(async () => list_key(second_key, PDF));
+    await wait_for_images(["blob:thumbnail"]);
+  });
+
+  it("drops the locked PDF label when the attachment list changes", async () => {
+    const first_key = new_key();
+    const second_key = new_key();
+
+    render_pdf_thumbnail_mock.mockRejectedValue(new LockedPdfError());
+    rows = [await file_row(0, first_key, 1, PDF)];
+    list_key(first_key, PDF);
+    await render_list();
+    await vi.waitFor(async () => {
+      await settle(10);
+      expect(locked_label()).not.toBeNull();
+    });
+
+    render_pdf_thumbnail_mock.mockRejectedValue(new Error("no thumbnail"));
+    rows = [await file_row(0, second_key, 2, PDF)];
+    await act(async () => list_key(second_key, PDF));
+    await settle();
+
+    expect(container!.textContent).toContain("report.pdf");
+    expect(locked_label()).toBeNull();
+  });
+
   it("keeps a shown preview when the same list registers again", async () => {
     const key = new_key();
 
-    rows = [await image_row(0, key, 1)];
+    rows = [await file_row(0, key, 1)];
     list_key(key);
     await render_list();
     await wait_for_images(["blob:picture-1"]);
@@ -289,7 +373,7 @@ describe("AttachmentList previews when the attachment list changes", () => {
         return decrypt(...args);
       });
 
-    rows = [await image_row(0, first_key, 1)];
+    rows = [await file_row(0, first_key, 1)];
     list_key(first_key);
     await render_list();
     await vi.waitFor(async () => {
@@ -297,7 +381,7 @@ describe("AttachmentList previews when the attachment list changes", () => {
       expect(decrypt_spy).toHaveBeenCalledTimes(1);
     });
 
-    rows = [await image_row(0, second_key, 2)];
+    rows = [await file_row(0, second_key, 2)];
     await act(async () => list_key(second_key));
     await wait_for_images(["blob:picture-1"]);
     await act(async () => release());
@@ -309,7 +393,7 @@ describe("AttachmentList previews when the attachment list changes", () => {
   });
 
   it("shows each row its own picture when two rows share an id", async () => {
-    rows = [await image_row(0, new_key(), 1), await image_row(1, new_key(), 2)];
+    rows = [await file_row(0, new_key(), 1), await file_row(1, new_key(), 2)];
     await render_list();
     await vi.waitFor(async () => {
       await settle(10);
@@ -322,7 +406,7 @@ describe("AttachmentList previews when the attachment list changes", () => {
   });
 
   it("prepares previews only once the message is open", async () => {
-    rows = [await image_row(0, new_key(), 1)];
+    rows = [await file_row(0, new_key(), 1)];
     await render_list(true);
     await settle();
 
