@@ -29,6 +29,7 @@ vi.mock("./ratchet_sync", () => ({
 }));
 
 vi.mock("./ratchet_state_store", () => ({
+  load_archived_ratchet_states: vi.fn(async () => []),
   archive_ratchet_state: vi.fn(),
 }));
 

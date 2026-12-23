@@ -275,6 +275,26 @@ describe("archived ratchet state expiry", () => {
     expect(await loaded_tags()).toEqual(["root-c", "root-d"]);
   });
 
+  it("keeps an archived state that still holds keys for late messages", async () => {
+    const waiting = make_state("a");
+
+    waiting.state.skipped_message_keys = [
+      {
+        dh_public: "dh-a",
+        message_number: 0,
+        message_key: "key-a",
+        timestamp: START,
+      },
+    ];
+    await archive_ratchet_state(waiting);
+
+    for (const tag of ["b", "c", "d"]) {
+      await archive_ratchet_state(make_state(tag));
+    }
+
+    expect(await loaded_tags()).toEqual(["root-a", "root-d"]);
+  });
+
   it("deletes an expired archive of an untouched conversation on the scheduled sweep", async () => {
     h.store.set("ratchet_conversation_index_user-1", [CONVERSATION]);
     await archive_ratchet_state(make_state("a"));

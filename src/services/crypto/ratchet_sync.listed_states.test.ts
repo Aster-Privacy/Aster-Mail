@@ -44,6 +44,7 @@ vi.mock("./double_ratchet", () => ({
 }));
 
 vi.mock("./ratchet_state_store", () => ({
+  load_archived_ratchet_states: vi.fn(async () => []),
   save_ratchet_state: vi.fn(),
   load_ratchet_state: vi.fn(),
   list_ratchet_conversations: vi.fn(),
@@ -282,7 +283,10 @@ describe("sync_all_ratchet_states with listed states", () => {
 
   it("reports a state that fails to decrypt and keeps going", async () => {
     mock_get.mockResolvedValue({
-      data: [await listed("conv-bad", 1, true, 9), await listed("conv-good", 1)],
+      data: [
+        await listed("conv-bad", 1, true, 9),
+        await listed("conv-good", 1),
+      ],
     });
     mock_list_local.mockResolvedValue([]);
 

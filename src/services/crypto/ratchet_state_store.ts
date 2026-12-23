@@ -42,6 +42,7 @@ import {
   type RatchetWriteStamp,
   type StoredRatchetState,
 } from "./ratchet_state_revision";
+import { merge_ratchet_states } from "./ratchet_state_merge";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
@@ -187,6 +188,20 @@ function is_archive_expired(entry: ArchivedRatchetState, now: number): boolean {
   );
 }
 
+function trim_archive(entries: ArchivedRatchetState[]): ArchivedRatchetState[] {
+  const kept = [...entries];
+
+  while (kept.length > MAX_ARCHIVED_RATCHET_STATES) {
+    const spent = kept
+      .slice(0, -1)
+      .findIndex((entry) => !entry.state.skipped_message_keys?.length);
+
+    kept.splice(Math.max(spent, 0), 1);
+  }
+
+  return kept;
+}
+
 function stamp_and_prune(
   stored: ArchivedRatchetState[],
   now: number,
@@ -210,7 +225,7 @@ function stamp_and_prune(
   }
 
   if (kept.length > MAX_ARCHIVED_RATCHET_STATES) {
-    return { kept: kept.slice(-MAX_ARCHIVED_RATCHET_STATES), changed: true };
+    return { kept: trim_archive(kept), changed: true };
   }
 
   return { kept, changed };
@@ -286,6 +301,7 @@ export async function load_archived_ratchet_states(
 
 export async function archive_ratchet_state(
   state: SerializedState,
+  { keep_progress = false }: { keep_progress?: boolean } = {},
 ): Promise<void> {
   const storage_key = await get_storage_encryption_key();
   const uid = await current_account_uid();
@@ -313,14 +329,19 @@ export async function archive_ratchet_state(
         return live;
       }
 
-      return [
+      const archived =
+        previous && keep_progress
+          ? merge_ratchet_states(previous, state)
+          : state;
+
+      return trim_archive([
         ...live.filter((entry) => !same_archived_session(entry, state)),
         {
-          state: state.state,
+          state: archived.state,
           conversation_id: state.conversation_id,
           archived_at: previous?.archived_at ?? now,
         },
-      ].slice(-MAX_ARCHIVED_RATCHET_STATES);
+      ]);
     },
     storage_key,
   );
