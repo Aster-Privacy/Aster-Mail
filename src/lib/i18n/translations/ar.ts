@@ -13283,6 +13283,8 @@ export const ar = {
     rule_deleted: "تم حذف القاعدة {{name}}",
     delete_failed: "تعذر حذف القاعدة. حاول مرة أخرى.",
     toggle_failed: "تعذر تحديث القاعدة. حاول مرة أخرى.",
+    toggle_from_script:
+      "هذه القاعدة مصدرها نص برمجي. لتشغيلها أو إيقافها، عدّل النص البرمجي.",
     summary_when: "عندما",
     summary_then: "ثم",
     summary_and: "و",

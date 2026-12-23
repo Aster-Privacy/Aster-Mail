@@ -12100,6 +12100,7 @@ export const zh_CN = {
     rule_deleted: "已删除规则 {{name}}",
     delete_failed: "无法删除规则。请重试。",
     toggle_failed: "无法更新规则。请重试。",
+    toggle_from_script: "此规则来自脚本。要开启或关闭它，请编辑脚本。",
     summary_when: "条件",
     summary_then: "操作",
     summary_and: "且",

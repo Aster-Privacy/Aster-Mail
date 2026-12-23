@@ -8974,6 +8974,8 @@ export const id: Translations = {
     rule_deleted: "Aturan {{name}} dihapus",
     delete_failed: "Tidak dapat menghapus aturan. Coba lagi.",
     toggle_failed: "Tidak dapat memperbarui aturan. Coba lagi.",
+    toggle_from_script:
+      "Aturan ini berasal dari skrip. Untuk mengaktifkan atau menonaktifkannya, edit skrip.",
     summary_when: "Jika",
     summary_then: "Maka",
     summary_and: "dan",

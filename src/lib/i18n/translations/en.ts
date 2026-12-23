@@ -13261,6 +13261,8 @@ export const en: Translations = {
     rule_deleted: "Rule {{name}} deleted",
     delete_failed: "Couldn't delete the rule. Try again.",
     toggle_failed: "Couldn't update the rule. Try again.",
+    toggle_from_script:
+      "This rule comes from a script. To turn it on or off, edit the script.",
     summary_when: "When",
     summary_then: "Then",
     summary_and: "and",

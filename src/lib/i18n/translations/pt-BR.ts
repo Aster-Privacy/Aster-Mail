@@ -13773,6 +13773,8 @@ export const pt_br = {
     rule_deleted: "Regra {{name}} excluída",
     delete_failed: "Não foi possível excluir a regra. Tente novamente.",
     toggle_failed: "Não foi possível atualizar a regra. Tente novamente.",
+    toggle_from_script:
+      "Esta regra vem de um script. Para ativá-la ou desativá-la, edite o script.",
     summary_when: "Quando",
     summary_then: "Então",
     summary_and: "e",

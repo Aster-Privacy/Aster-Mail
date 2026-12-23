@@ -12940,6 +12940,8 @@ export const hi = {
     rule_deleted: "नियम {{name}} हटाया गया",
     delete_failed: "नियम हटाया नहीं जा सका। फिर से कोशिश करें।",
     toggle_failed: "नियम अपडेट नहीं हो सका। फिर से कोशिश करें।",
+    toggle_from_script:
+      "यह नियम एक स्क्रिप्ट से आता है। इसे चालू या बंद करने के लिए, स्क्रिप्ट में बदलाव करें।",
     summary_when: "जब",
     summary_then: "तब",
     summary_and: "और",

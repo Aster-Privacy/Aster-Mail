@@ -157,6 +157,7 @@ export function reset_mail_rules_store(): void {
   pending_seed = null;
   last_save_error = null;
   last_save_server_message = null;
+  pending_switches.clear();
   set_state({
     rules: [],
     loading: false,
@@ -164,6 +165,147 @@ export function reset_mail_rules_store(): void {
     error: null,
     runs: {},
   });
+}
+
+interface PendingSwitch {
+  desired: boolean;
+  confirmed: boolean;
+}
+
+export type RuleSwitchOutcome =
+  "saved" | "held" | "offline" | "from_script" | "failed" | "superseded";
+
+const RULE_FROM_SCRIPT = "RULE_FROM_SCRIPT";
+
+const pending_switches = new Map<string, PendingSwitch>();
+
+function with_pending_switches(rules: Rule[]): Rule[] {
+  if (pending_switches.size === 0) return rules;
+
+  return rules.map((rule) => {
+    const pending = pending_switches.get(rule.id);
+
+    if (!pending) return rule;
+
+    return { ...rule, enabled: pending.desired };
+  });
+}
+
+function show_enabled(id: string, enabled: boolean): void {
+  set_state({
+    rules: state.rules.map((rule) =>
+      rule.id === id ? { ...rule, enabled } : rule,
+    ),
+  });
+}
+
+function restore_rule(previous: Rule[], id: string): void {
+  const index = previous.findIndex((rule) => rule.id === id);
+
+  if (index < 0) return;
+  const rules = state.rules.filter((rule) => rule.id !== id);
+  const after = new Set(previous.slice(index + 1).map((rule) => rule.id));
+  const position = rules.findIndex((rule) => after.has(rule.id));
+
+  rules.splice(position < 0 ? rules.length : position, 0, previous[index]);
+  set_state({ rules: with_pending_switches(rules) });
+}
+
+async function reload_quietly(generation: number): Promise<void> {
+  const response = await list_rules({ skip_cache: true });
+
+  if (generation !== store_generation || !response.data) return;
+
+  set_state({
+    rules: with_pending_switches(
+      [...response.data.rules].sort((a, b) => a.sort_order - b.sort_order),
+    ),
+  });
+}
+
+function is_offline(): boolean {
+  return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+function failed_switch_outcome(server_code?: string): RuleSwitchOutcome {
+  if (server_code === RULE_FROM_SCRIPT) return "from_script";
+
+  return is_offline() ? "offline" : "failed";
+}
+
+export async function set_rule_enabled(
+  id: string,
+  enabled: boolean,
+): Promise<RuleSwitchOutcome> {
+  const active = pending_switches.get(id);
+
+  if (active) {
+    active.desired = enabled;
+    show_enabled(id, enabled);
+
+    return "superseded";
+  }
+
+  const rule = state.rules.find((entry) => entry.id === id);
+
+  if (!rule) return "failed";
+  if (rule.enabled === enabled) return "saved";
+  if (is_offline()) return "offline";
+
+  const generation = store_generation;
+  const pending: PendingSwitch = { desired: enabled, confirmed: rule.enabled };
+  let outcome: RuleSwitchOutcome = "saved";
+
+  pending_switches.set(id, pending);
+  show_enabled(id, enabled);
+
+  while (pending.desired !== pending.confirmed) {
+    const target = pending.desired;
+    const response = await api_update_rule(id, { enabled: target });
+
+    if (generation !== store_generation) return "superseded";
+
+    if (held_of(response)) {
+      outcome = "held";
+      if (pending.desired === target) break;
+      continue;
+    }
+
+    if (!response.data) {
+      outcome = failed_switch_outcome(response.server_code);
+      break;
+    }
+
+    const saved = response.data;
+
+    outcome = "saved";
+    pending.confirmed = saved.enabled;
+    set_state({
+      rules: state.rules.map((entry) =>
+        entry.id === id
+          ? {
+              ...saved,
+              sort_order: entry.sort_order,
+              enabled: pending.desired,
+            }
+          : entry,
+      ),
+    });
+
+    if (saved.enabled !== target) {
+      outcome = "failed";
+      break;
+    }
+  }
+
+  pending_switches.delete(id);
+  show_enabled(id, pending.confirmed);
+
+  if (outcome === "failed" || outcome === "from_script") {
+    await reload_quietly(generation);
+  }
+
+  return outcome;
 }
 
 export async function load_rules(): Promise<void> {
@@ -179,7 +321,11 @@ export async function load_rules(): Promise<void> {
       (a, b) => a.sort_order - b.sort_order,
     );
 
-    set_state({ rules: sorted, loading: false, loaded: true });
+    set_state({
+      rules: with_pending_switches(sorted),
+      loading: false,
+      loaded: true,
+    });
   } else {
     set_state({
       loading: false,
@@ -288,7 +434,7 @@ export async function update_rule(
 
   if (held_of(response)) {
     last_save_held = true;
-    set_state({ rules: previous });
+    restore_rule(previous, id);
 
     return null;
   }
@@ -303,10 +449,8 @@ export async function update_rule(
 
   last_save_error = response.error ?? null;
   last_save_server_message = server_message_from(response.body);
-  set_state({
-    rules: previous,
-    error: response.error || "Failed to update rule",
-  });
+  restore_rule(previous, id);
+  set_state({ error: response.error || "Failed to update rule" });
 
   return null;
 }
@@ -325,13 +469,14 @@ export async function delete_rule(id: string): Promise<boolean> {
 
   if (held_of(response)) {
     last_save_held = true;
-    set_state({ rules: previous });
+    restore_rule(previous, id);
 
     return false;
   }
 
   if (response.error) {
-    set_state({ rules: previous, error: response.error });
+    restore_rule(previous, id);
+    set_state({ error: response.error });
 
     return false;
   }
@@ -358,7 +503,17 @@ export async function reorder(ordered_ids: string[]): Promise<boolean> {
   if (generation !== store_generation) return !response.error;
 
   if (response.error) {
-    set_state({ rules: previous, error: response.error });
+    const order = new Map(previous.map((rule) => [rule.id, rule.sort_order]));
+
+    set_state({
+      rules: state.rules
+        .map((rule) => ({
+          ...rule,
+          sort_order: order.get(rule.id) ?? rule.sort_order,
+        }))
+        .sort((x, y) => x.sort_order - y.sort_order),
+      error: response.error,
+    });
 
     return false;
   }

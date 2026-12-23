@@ -741,11 +741,14 @@ function update_request_to_wire(
 const BASE = "/mail/v1/mail-rules";
 const OPERATOR_VERSION_QUERY = "?ops=2";
 
-export async function list_rules(): Promise<ApiResponse<RulesListResponse>> {
+export async function list_rules(
+  options: { skip_cache?: boolean } = {},
+): Promise<ApiResponse<RulesListResponse>> {
   const response = await api_client.get<WireRulesListResponse>(
     `${BASE}${OPERATOR_VERSION_QUERY}`,
     {
       cache_ttl: 30_000,
+      skip_cache: options.skip_cache,
     },
   );
 
@@ -783,7 +786,7 @@ export async function create_rule(
     return { data: synthesized };
   }
 
-  return { error: response.error, code: response.code, body: response.body };
+  return { ...response, data: undefined };
 }
 
 export async function update_rule(
@@ -800,7 +803,7 @@ export async function update_rule(
     return { data: rule_from_wire(response.data) };
   }
 
-  return { error: response.error, code: response.code, body: response.body };
+  return { ...response, data: undefined };
 }
 
 export async function delete_rule(

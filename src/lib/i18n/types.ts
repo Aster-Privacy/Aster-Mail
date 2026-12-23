@@ -1144,6 +1144,7 @@ export interface MailRulesTranslations {
   rule_deleted: string;
   delete_failed: string;
   toggle_failed: string;
+  toggle_from_script: string;
   summary_when: string;
   summary_then: string;
   summary_and: string;
