@@ -60,6 +60,10 @@ vi.mock("@/hooks/use_plan_limits", () => ({
   }),
 }));
 
+vi.mock("@/hooks/use_rule_script", () => ({
+  use_rule_script: () => ({ state: { status: "unavailable" } }),
+}));
+
 vi.mock("@/hooks/use_folders", () => ({
   use_folders: () => ({
     state: { folders: [], is_loading: false },

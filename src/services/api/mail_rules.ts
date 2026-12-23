@@ -179,6 +179,7 @@ export interface Rule {
   sort_order: number;
   applied_count: number;
   expression?: string | null;
+  from_script?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -328,6 +329,7 @@ interface WireRule {
   actions: unknown[];
   applied_count: number;
   expression?: string | null;
+  from_script?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -699,12 +701,13 @@ function rule_from_wire(w: WireRule): Rule {
     sort_order: w.priority ?? 0,
     applied_count: w.applied_count ?? 0,
     expression: w.expression ?? null,
+    ...(w.from_script && { from_script: true }),
     created_at: w.created_at,
     updated_at: w.updated_at,
   };
 }
 
-function create_request_to_wire(
+export function create_request_to_wire(
   req: CreateRuleRequest,
 ): Record<string, unknown> {
   return {
@@ -716,6 +719,33 @@ function create_request_to_wire(
     actions: req.actions.map(action_to_wire).filter((a) => a !== null),
     ...(req.expression !== undefined && { expression: req.expression }),
   };
+}
+
+export function rule_effect_key(
+  rule: Pick<CreateRuleRequest, "match_mode" | "conditions" | "actions">,
+): string {
+  const conditions = rule.conditions
+    .map((condition) => condition_from_wire(condition_to_wire(condition)))
+    .filter((condition) => condition !== null)
+    .map(condition_to_wire);
+
+  return JSON.stringify(
+    [
+      rule.match_mode,
+      conditions,
+      rule.actions.map(action_to_wire).filter((action) => action !== null),
+    ],
+    (_key, value) =>
+      value && typeof value === "object" && !Array.isArray(value)
+        ? Object.fromEntries(
+            Object.entries(value)
+              .filter(
+                ([name, inner]) => name !== "case_sensitive" || inner === true,
+              )
+              .sort(([a], [b]) => (a < b ? -1 : 1)),
+          )
+        : value,
+  );
 }
 
 function update_request_to_wire(

@@ -129,6 +129,10 @@ vi.mock("@/hooks/use_plan_limits", () => ({
   }),
 }));
 
+vi.mock("@/hooks/use_rule_script", () => ({
+  use_rule_script: () => ({ state: { status: "unavailable" } }),
+}));
+
 vi.mock("@/hooks/use_folders", () => ({
   use_folders: () => ({
     state: { folders: [], is_loading: false },
@@ -392,7 +396,9 @@ describe("MailRulesSection", () => {
 
     act(() =>
       container
-        .querySelector<HTMLElement>("[aria-label='Turn rule Receipts on or off']")!
+        .querySelector<HTMLElement>(
+          "[aria-label='Turn rule Receipts on or off']",
+        )!
         .click(),
     );
     await flush();
@@ -486,7 +492,8 @@ describe("MailRulesSection", () => {
     render_rules([make_rule("a"), make_rule("b")]);
 
     expect(
-      container.querySelector("[data-testid='rules_limit_notice']")?.textContent,
+      container.querySelector("[data-testid='rules_limit_notice']")
+        ?.textContent,
     ).toContain("Your plan includes up to 2 rules.");
   });
 });
