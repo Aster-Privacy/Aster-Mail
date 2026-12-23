@@ -117,10 +117,12 @@ function signed_part(): string {
   );
 }
 
-async function signature_part(): Promise<string> {
+async function signature_part(
+  signed: Uint8Array = new TextEncoder().encode(signed_part()),
+): Promise<string> {
   const signature = (await openpgp.sign({
     message: await openpgp.createMessage({
-      binary: new TextEncoder().encode(signed_part()),
+      binary: signed,
     }),
     signingKeys: await openpgp.readPrivateKey({
       armoredKey: sender.privateKey,
@@ -218,9 +220,36 @@ async function extra_boundary_header(): Promise<string> {
   );
 }
 
-async function encrypt_to_owner(text: string): Promise<string> {
+async function second_structure_before_first_boundary(): Promise<Uint8Array> {
+  const signature = await signature_part();
+  const text = lines(
+    "Content-Type: multipart/signed; micalg=pgp-sha512;",
+    ' protocol="application/pgp-signature"; boundary=signed-b\u00a0',
+    "",
+    "--signed-b@",
+    added_file_part(),
+    "--signed-b@",
+    signature,
+    "--signed-b@--",
+    "--signed-b",
+    signed_part(),
+    "--signed-b",
+    signature,
+    "--signed-b--",
+    "",
+  );
+
+  return new TextEncoder()
+    .encode(text)
+    .map((byte) => (byte === "@".charCodeAt(0) ? 0xc2 : byte));
+}
+
+async function encrypt_to_owner(content: string | Uint8Array): Promise<string> {
   return (await openpgp.encrypt({
-    message: await openpgp.createMessage({ text }),
+    message:
+      typeof content === "string"
+        ? await openpgp.createMessage({ text: content })
+        : await openpgp.createMessage({ binary: content }),
     encryptionKeys: await openpgp.readKey({ armoredKey: own.publicKey }),
     format: "armored",
   })) as string;
@@ -312,6 +341,52 @@ describe("nested signed mail display", () => {
     expect(`${shown.body_text}${shown.safe_html ?? ""}`).not.toContain(
       "added html that nobody signed",
     );
+  });
+
+  it("never lists a file from outside the signed part", async () => {
+    const resolved = await resolve_inbound_pgp_body(
+      await encrypt_to_owner(await second_structure_before_first_boundary()),
+      OUTSIDE_SENDER,
+      "nested-second-structure",
+    );
+
+    expect(
+      resolved.verified && filenames(resolved).includes("invoice.pdf"),
+    ).toBe(false);
+    expect(resolved.body).toContain(SIGNED_HTML);
+  });
+
+  it("verifies a signed part that holds raw bytes", async () => {
+    const raw_byte = 0xe9;
+    const as_raw_bytes = (text: string) =>
+      new TextEncoder()
+        .encode(text)
+        .map((byte) => (byte === "@".charCodeAt(0) ? raw_byte : byte));
+    const signed = lines(
+      "Content-Type: application/octet-stream",
+      'Content-Disposition: attachment; filename="raw.bin"',
+      "Content-Transfer-Encoding: binary",
+      "",
+      "caf@",
+    );
+    const message = lines(
+      SIGNED_HEADER,
+      "",
+      "--signed-b",
+      signed,
+      "--signed-b",
+      await signature_part(as_raw_bytes(signed)),
+      "--signed-b--",
+      "",
+    );
+    const resolved = await resolve_inbound_pgp_body(
+      await encrypt_to_owner(as_raw_bytes(message)),
+      OUTSIDE_SENDER,
+      "nested-raw-bytes",
+    );
+
+    expect(resolved.sender_verification).toBe("verified");
+    expect(filenames(resolved)).toEqual(["raw.bin"]);
   });
 
   it("does not verify a message with a third part after the signature", async () => {

@@ -22,7 +22,11 @@ import { expect, it } from "vitest";
 import { inspect_nested_signed_mime } from "./nested_signed_mime";
 
 it("reports oversized signed content as unverifiable", () => {
-  const signed = "Content-Type: multipart/signed; boundary=sign\r\n\r\n" + "a".repeat(64 * 1024 * 1024);
+  const signed =
+    "Content-Type: multipart/signed; boundary=sign\r\n\r\n" +
+    "a".repeat(64 * 1024 * 1024);
 
-  expect(inspect_nested_signed_mime(signed).kind).toBe("malformed");
+  expect(
+    inspect_nested_signed_mime(new TextEncoder().encode(signed)).kind,
+  ).toBe("malformed");
 });
