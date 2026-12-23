@@ -295,6 +295,7 @@ export function ColorWheelPanel({ value, on_change }: ColorWheelPanelProps) {
             autoComplete="off"
             className="w-auto min-w-0 flex-1 font-mono"
             maxLength={FULL_HEX_DRAFT_LENGTH}
+            placeholder="#000000"
             size="sm"
             spellCheck={false}
             type="text"

@@ -515,7 +515,7 @@ export function PurchasedDomainSettingsPanel({
                     ? t("settings.domain_purchase_manage_auto_renew_on_note")
                     : t("settings.domain_purchase_manage_auto_renew_note")
                 }
-                label={order.domain}
+                label={<span data-selectable="">{order.domain}</span>}
                 toggle={
                   can_toggle
                     ? {

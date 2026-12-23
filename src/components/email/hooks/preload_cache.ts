@@ -83,6 +83,7 @@ import {
   is_untrusted_ratchet_body,
   sender_identity_field,
 } from "@/components/email/shared/sender_identity_carry";
+import { bounded_markup } from "@/lib/bounded_markup";
 import {
   sanitize_html,
   sanitize_preview_html,
@@ -144,6 +145,7 @@ import {
   type SpeculativePreload,
   type PreloadedSanitizedContent,
 } from "@/components/email/hooks/preload_cache_store";
+import { track_opened_preload } from "@/components/email/hooks/preload_opened";
 
 export {
   await_preloaded_email,
@@ -565,6 +567,7 @@ export async function preload_email_detail(
   const started_at = Date.now();
 
   const signal_ready = open_preload_ready_signal(target_id);
+  const settle_opened = track_opened_preload(target_id, started_generation);
   let task: Promise<void> | undefined;
 
   task = (async () => {
@@ -574,19 +577,16 @@ export async function preload_email_detail(
       if (response.error || !response.data) return;
 
       const item = response.data;
-      let decrypted_metadata = item.metadata ?? null;
+      const metadata_request =
+        !item.metadata && item.encrypted_metadata && item.metadata_nonce
+          ? decrypt_mail_metadata(
+              item.encrypted_metadata,
+              item.metadata_nonce,
+              item.metadata_version,
+            )
+          : Promise.resolve(item.metadata ?? null);
 
-      if (
-        !decrypted_metadata &&
-        item.encrypted_metadata &&
-        item.metadata_nonce
-      ) {
-        decrypted_metadata = await decrypt_mail_metadata(
-          item.encrypted_metadata,
-          item.metadata_nonce,
-          item.metadata_version,
-        );
-      }
+      metadata_request.catch(() => {});
 
       const thread_request =
         conversation_grouping !== false && item.thread_token && are_keys_ready()
@@ -606,6 +606,12 @@ export async function preload_email_detail(
       );
 
       if (!envelope) return;
+
+      const decrypted_metadata = await metadata_request;
+
+      if (decrypted_metadata) {
+        item.metadata = decrypted_metadata;
+      }
 
       let resolved_html = envelope.body_html ?? envelope.html_body ?? undefined;
 
@@ -711,7 +717,8 @@ export async function preload_email_detail(
 
       const html_bundle = unwrap_bundle_html(safe_html);
 
-      safe_html = html_bundle.html;
+      safe_html = bounded_markup(html_bundle.html);
+      if (!password_protected) body_text = bounded_markup(body_text);
       if (html_bundle.subject !== null && !envelope.subject) {
         envelope.subject = html_bundle.subject;
       }
@@ -839,6 +846,27 @@ export async function preload_email_detail(
           : {}),
       };
 
+      const is_current = () =>
+        get_preload_generation() === started_generation &&
+        get_preload_account_epoch() === started_account_epoch;
+
+      if (is_current() && has_readable_body(single_message)) {
+        settle_opened({
+          mail_item: item,
+          email: decrypted,
+          thread_messages: [{ ...single_message }],
+          thread_draft: null,
+          current_user_email: user_email || "",
+          current_user_name: "",
+          vault_account_epoch: started_account_epoch,
+          thread_sanitized: new Map(),
+          thread_cid_resolved: new Map(),
+          time: started_at,
+          is_stale: false,
+          conversation_grouping: conversation_grouping !== false,
+        });
+      }
+
       const reactions_ready = resolve_reaction_emojis(
         [single_message],
         user_email,
@@ -877,21 +905,13 @@ export async function preload_email_detail(
       await attachment_meta_ready;
       await prefetch_attachment_meta(thread_messages.map((msg) => msg.id));
 
-      if (decrypted_metadata) {
-        item.metadata = decrypted_metadata;
-      }
-
-      if (
-        get_preload_generation() !== started_generation ||
-        get_preload_account_epoch() !== started_account_epoch
-      ) {
-        return;
-      }
+      if (!is_current()) return;
 
       if (
         thread_messages.some(
           (message) =>
             message.payload_unavailable ||
+            message.decrypt_failed ||
             is_pending_decrypt_body(message.body),
         )
       ) {
@@ -1024,6 +1044,7 @@ export async function preload_email_detail(
         close_preload_ready_signal(target_id);
       }
       signal_ready();
+      settle_opened(null);
     }
   })();
 

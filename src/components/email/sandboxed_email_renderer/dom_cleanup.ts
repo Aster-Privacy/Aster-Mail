@@ -628,34 +628,64 @@ export function collapse_empty_block_runs(doc: Document): void {
   });
 }
 
+function is_removable_blank_node(node: Node): boolean {
+  if (node.nodeType === Node.TEXT_NODE) {
+    return !(node.textContent || "").trim();
+  }
+  if (node.nodeType === Node.COMMENT_NODE) return true;
+  if (node.nodeType !== Node.ELEMENT_NODE) return false;
+  const el = node as Element;
+
+  if (el.tagName === "BR") return true;
+  if (!["DIV", "P", "SECTION", "SPAN"].includes(el.tagName)) return false;
+  if ((el.textContent || "").trim()) return false;
+  if (
+    el.querySelector("img,hr,table,iframe,svg,video,object,embed,input,button")
+  ) {
+    return false;
+  }
+
+  return !/background|height|border|padding/i.test(
+    el.getAttribute("style") || "",
+  );
+}
+
+const HEAD_LIKE_TAGS = new Set(["STYLE", "META", "LINK", "TITLE"]);
+
+export function trim_leading_empty_blocks(doc: Document): void {
+  let container: Element | null = doc.body;
+
+  while (container) {
+    let first: ChildNode | null = container.firstChild;
+
+    while (first) {
+      const next: ChildNode | null = first.nextSibling;
+
+      if (is_removable_blank_node(first)) {
+        first.remove();
+      } else if (!HEAD_LIKE_TAGS.has(first.nodeName)) {
+        break;
+      }
+
+      first = next;
+    }
+
+    const element = first as Element | null;
+
+    container =
+      element &&
+      element.nodeType === Node.ELEMENT_NODE &&
+      ["DIV", "P"].includes(element.tagName) &&
+      !element.matches("[class*='quote'], [class*='cite']")
+        ? element
+        : null;
+  }
+}
+
 export function trim_trailing_empty_blocks(doc: Document): void {
   const body = doc.body;
 
   if (!body) return;
-
-  const is_removable = (node: Node): boolean => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      return !(node.textContent || "").trim();
-    }
-    if (node.nodeType === Node.COMMENT_NODE) return true;
-    if (node.nodeType !== Node.ELEMENT_NODE) return false;
-    const el = node as Element;
-
-    if (el.tagName === "BR") return true;
-    if (!["DIV", "P", "SECTION", "SPAN"].includes(el.tagName)) return false;
-    if ((el.textContent || "").trim()) return false;
-    if (
-      el.querySelector(
-        "img,hr,table,iframe,svg,video,object,embed,input,button",
-      )
-    ) {
-      return false;
-    }
-
-    return !/background|height|border|padding/i.test(
-      el.getAttribute("style") || "",
-    );
-  };
 
   let container: Element = body;
 
@@ -663,7 +693,7 @@ export function trim_trailing_empty_blocks(doc: Document): void {
     let last: Node | null = container.lastChild;
 
     for (;;) {
-      while (last && is_removable(last)) {
+      while (last && is_removable_blank_node(last)) {
         const removed = last;
 
         last = last.previousSibling;

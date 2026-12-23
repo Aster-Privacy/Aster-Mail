@@ -804,6 +804,13 @@ export const ja = {
     tag_icon_code: "コード",
     tag_icon_key: "鍵",
     tag_icon_link: "リンク",
+    tag_icon_graduation: "卒業帽",
+    tag_icon_book: "本",
+    tag_icon_pencil: "鉛筆",
+    tag_icon_calculator: "電卓",
+    tag_icon_beaker: "ビーカー",
+    tag_icon_language: "言語",
+    pronouns_placeholder: "彼女、彼",
     tag_icon_package: "荷物",
     tag_icon_home: "ホーム",
     tag_icon_truck: "トラック",
@@ -1216,7 +1223,7 @@ export const ja = {
     failed_to_send_verification:
       "認証メールを送信できませんでした。しばらくしてからもう一度お試しください。",
     failed_to_load_email:
-      "このメールを読み込めませんでした。ページを更新してください。メールはサーバー上で安全に保管されています。",
+      "このメールを読み込めませんでした。",
     failed_to_decrypt_email:
       "このデバイスでこのメールを開けませんでした。ページを更新してください。それでも失敗する場合は、サインアウトしてから再度サインインしてください。",
     failed_to_disable_2fa:
@@ -1420,7 +1427,9 @@ export const ja = {
       "一部の添付ファイルをこのメッセージに追加できませんでした。",
     image: "画像",
     system_email_tip: "Aster からのシステムメールです",
-    personal_label_tip: "あなたが作成したラベル「{{label}}」です",
+    chip_folder_tip: "フォルダ: {{folder}}",
+    chip_label_tip: "ラベル: {{label}}",
+    chip_domain_tip: "{{domain}} のアドレス宛てに送信",
     system: "システム",
     failed_to_permanently_delete: "もう一度お試しください。",
     failed_to_delete_emails: "もう一度お試しください。",
@@ -8284,6 +8293,9 @@ export const ja = {
     partner_field_audience: "月間の訪問者数またはフォロワー数",
     partner_field_commission: "報酬率",
     partner_field_plan: "Asterの宣伝方法",
+    partner_company_placeholder: "サンプルレビュー",
+    partner_contact_name_placeholder: "山田 薫",
+    partner_plan_placeholder: "プライベートメールのガイドにAsterを追加し、動画でレビューします。",
     partner_site_type_review_site: "レビューサイトまたは比較サイト",
     partner_site_type_blog: "ブログまたは出版物",
     partner_site_type_video: "動画またはSNSチャンネル",
@@ -8299,6 +8311,9 @@ export const ja = {
     partner_choose: "選択してください",
     partner_higher_rate_hint:
       "希望する料率と、リーチできる読者層を計画に記載してください。",
+    device_type_desktop: "デスクトップ",
+    device_type_mobile: "モバイル",
+    device_type_web: "ウェブブラウザ",
     partner_plan_hint:
       "Asterを掲載するページ、リスト、動画を記載してください。",
     partner_apply_note:
@@ -8787,6 +8802,9 @@ export const ja = {
       "このドメインの有効期限が切れたため、編集はオフになっています。変更するには更新してください。",
     purchased_dns_lock_suspended:
       "このドメインは停止されているため、編集はオフになっています。",
+    purchased_dns_lock_editing_off: "これらのレコードは表示できますが、現在は編集できません。",
+    purchased_dns_no_zone:
+      "Aster はこのドメインの DNS レコードを管理していません。変更するには、サポートにお問い合わせください。",
     purchased_dns_unlock_title: "本人確認",
     purchased_dns_add: "レコードを追加",
     purchased_dns_add_title: "レコードを追加",
@@ -11396,6 +11414,8 @@ export const ja = {
     order_details: "注文の詳細",
     ordered_on: "{{date}}に注文",
     merchant: "販売店",
+    merchant_placeholder: "店舗名または会社名",
+    add_subject_placeholder: "件名を追加",
     order_number_label: "注文番号",
     show_details: "詳細を表示",
     hide_details: "詳細を非表示",
@@ -11505,6 +11525,14 @@ export const ja = {
     scheduled_label: "予約済み",
     trashed_label: "ゴミ箱",
     spam_label: "スパム",
+    spam_tip_general: "このメッセージはスパムフォルダにあります。",
+    spam_tip_moved: "このメッセージは受信後にスパムに移動されました。",
+    spam_tip_sender: "この差出人からのメッセージは、スパムに振り分けるように設定されています。",
+    spam_tip_rule: "ルールまたはアドレスの設定により、このメッセージはスパムに振り分けられました。",
+    spam_tip_filter: "スパムフィルターが、このメッセージをスパムの可能性が高いと判定しました。",
+    spam_tip_filter_unconfirmed:
+      "スパムフィルターがこのメッセージを検出しました。また、差出人を確認するチェックにも合格していません。",
+    spam_tip_caution: "差出人を信頼できる場合を除き、リンクや添付ファイルを開いたり、個人情報を伝えたりしないでください。",
     attachment_chips_more: "+{{count}}件",
     page_of_total: "{{total}}ページ中{{current}}ページ",
     page_jump_newest: "最新",
@@ -13589,6 +13617,10 @@ export const ja = {
     rotated: "メールボックスの鍵を更新しました",
     rotate_conflict:
       "鍵の更新中にメンバー一覧が変更されました。Aster が一覧を更新しました。もう一度鍵を更新してください。",
+    grant_revoked_open_mailbox:
+      "アクセス権を削除しました。キーの更新を完了するには、メールボックスを開いてください。",
+    rotated_open_mailbox:
+      "メールボックスのパスワードを更新しました。キーの更新を完了するには、メールボックスを開いてください。",
     revoke_rotation_pending:
       "アクセスを削除しましたが、鍵を更新できませんでした。完了するには、「鍵を更新」をタップしてください。それまでメンバーはアクセスを保持します。",
     created_grant_pending:
@@ -14427,8 +14459,10 @@ export const ja = {
       "これは Aster Guard で唯一の承認済みデバイスのため、削除やサインアウトはできません。先に別のデバイスを承認するか、Aster Guard をオフにしてください。",
     error_backup_device_required:
       "Aster Guard をオンにするには、まずスマートフォンや別のコンピュータなど、2 台目のデバイスで Aster にサインインしてください。",
-    setup_needs_backup_device:
-      "Aster Guard を設定するには、まずスマートフォンや別のコンピュータなど、2 台目のデバイスで Aster にサインインしてください。設定後にそのデバイスを Aster Guard に追加すると、このデバイスをなくしてもサインインを承認できます。",
+    step_phone_title: "スマートフォンでオンにする",
+    step_phone_body: "Aster Mail を開き、設定 > Aster Guard に移動します。",
+    step_device_title: "2 台目のデバイスを追加",
+    step_device_body: "予備として、別のスマートフォンかパソコンでサインインします。",
     error_device_pending:
       "このデバイスは {{time}} からリクエストを承認できます。",
     error_device_pending_soon:
@@ -15156,5 +15190,58 @@ export const ja = {
     screener_bypass_replies: "返信, 会話, スレッド",
     screener_bypass_allowlist: "ホワイトリスト, 安全な送信者",
     screener_decisions_title: "許可, ブロックした送信者, 判断を変更",
+  },
+  plan_pricing: {
+    title: "すべての Aster サービスを 1 つのプランで",
+    subtitle:
+      "どのプランにもエンドツーエンド暗号化のメールとカレンダーが含まれ、すべての有料プランに 30 日間返金保証が付いています。",
+    tabs_label: "プランの種類",
+    tab_personal: "Aster Personal",
+    tab_family: "Aster Family",
+    billing_label: "お支払い期間",
+    monthly: "月払い",
+    annual: "年払い",
+    save_note: "年払いなら最大 {{ percent }}% お得",
+    most_popular: "一番人気",
+    free_no_card: "ずっと無料。カード登録は不要です。",
+    per_month_annual: "/ 月 (年額 {{ amount }} を一括請求)",
+    per_month_monthly: "/ 月 (毎月請求)",
+    save_per_year: "年間 {{ amount }} お得",
+    save_if_annual: "年払いなら {{ amount }} お得",
+    cta_free: "無料で始める",
+    cta_plan: "{{ plan }} を始める",
+    card_guarantee: "30 日間返金保証",
+    apps_label: "含まれるアプリ",
+    list_first: "{{ plan }} に含まれるもの:",
+    list_next: "{{ plan }} のすべてに加えて:",
+    up_to: "最大 {{ number }}",
+    unlimited: "無制限",
+    storage: "の暗号化ストレージ",
+    shared_storage: "の共有ストレージ",
+    accounts: "個の独立したアカウント",
+    alias_one: "個のメールエイリアス",
+    aliases: "個のメールエイリアス",
+    domain_one: "個の独自ドメイン",
+    domains: "個の独自ドメイン",
+    external_account_one: "個の連携メールアカウント",
+    external_accounts: "個の連携メールアカウント",
+    folders: "個のフォルダー、ラベル、メールルール",
+    attachments: "の添付ファイル",
+    calendar_one_booking: "個のカレンダーと 1 個の予約ページ",
+    calendar_bookings: "個のカレンダーと {{ booking }} 個の予約ページ",
+    privacy: "エンドツーエンド暗号化とトラッカーブロック",
+    bridge: "ほかのメールアプリで Aster のメールを利用",
+    vanguard: "Aster Vanguard のアプリロックとロックダウンモード",
+    display_address: "ドメインやエイリアスをメインアドレスに",
+    family_aliases: "共有のファミリーエイリアス",
+    notes_line:
+      "価格は米ドル表示です。初めての有料プランには 30 日間返金保証が付き、いつでも解約できます。",
+    compare_all: "すべての機能を比較",
+    discounts_line:
+      "学生とジャーナリストは、認証後 12 か月間、Star、Nova、Supernova が 30% オフになります。",
+    discounts_link: "対象かどうかを確認",
+    shared_line:
+      "プランを共有するなら、2 人向けの Duo か、最大 6 人で使える Family をお選びください。",
+    shared_link: "Duo と Family を比較",
   },
 };

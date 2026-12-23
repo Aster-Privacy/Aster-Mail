@@ -199,6 +199,7 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
               )}
               id="register_password"
               maxLength={128}
+              placeholder={reg.t("auth.enter_password_placeholder")}
               status={is_password_error ? "error" : "default"}
               type={reg.is_password_visible ? "text" : "password"}
               value={password}
@@ -222,6 +223,7 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
               )}
               id="register_confirm_password"
               maxLength={128}
+              placeholder={reg.t("auth.confirm_password_placeholder")}
               status={is_mismatch_error ? "error" : "default"}
               type={reg.is_confirm_password_visible ? "text" : "password"}
               value={reg.confirm_password}

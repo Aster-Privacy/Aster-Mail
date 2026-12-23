@@ -144,6 +144,7 @@ import { has_text_selection_within } from "@/lib/text_selection";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { MessageHeaderDate } from "@/components/email/message_header_date";
+import { UnopenedMessageNotice } from "@/components/email/unopened_message_notice";
 import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
 import { queue_rule_seed } from "@/stores/mail_rules_store";
 import { sender_to_rule_seed } from "@/components/mail_rules/search_filter_seed";
@@ -736,6 +737,16 @@ export function ThreadMessageBlock(
               )}
               {on_trash && (
                 <DropdownMenuItem
+                  className={
+                    message.is_trashed ||
+                    !(
+                      (show_report_spam && on_spam) ||
+                      (show_report_phishing && on_report_phishing) ||
+                      show_block_sender
+                    )
+                      ? "text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400"
+                      : undefined
+                  }
                   onClick={(e) => {
                     e.stopPropagation();
                     on_trash(message);
@@ -1109,23 +1120,8 @@ export function ThreadMessageBlock(
             />
           </div>
         )}
-        {message.payload_unavailable ? (
-          <div className="mx-4 mb-3 rounded-3xl bg-surf-primary px-4 py-3">
-            <p className="text-sm text-txt-muted">
-              {t("common.message_temporarily_unavailable")}
-            </p>
-            <button
-              className="mt-3 px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-surf-secondary text-txt-primary"
-              type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                emit_refresh_requested();
-                emit_mail_soft_refresh();
-              }}
-            >
-              {t("common.unavailable_try_again")}
-            </button>
-          </div>
+        {message.payload_unavailable || message.decrypt_failed ? (
+          <UnopenedMessageNotice message={message} />
         ) : password_protected ? (
           <PgpPasswordProtectedMessage
             body={message.body}

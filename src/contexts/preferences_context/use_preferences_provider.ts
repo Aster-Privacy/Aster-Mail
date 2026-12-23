@@ -136,6 +136,9 @@ export function use_preferences_provider() {
     push_muted_folders,
     synced_muted_folders_ref,
     flush_save,
+    retry_save,
+    discard_pending_save,
+    track_page_hide_save,
     schedule_save,
     update_preference,
     update_preferences,
@@ -287,18 +290,8 @@ export function use_preferences_provider() {
   const save_now = useCallback(async () => {
     if (!vault_ref.current) return;
 
-    if (debounce_timer.current) {
-      clearTimeout(debounce_timer.current);
-      debounce_timer.current = null;
-    }
-
-    if (save_retry_timer.current) {
-      clearTimeout(save_retry_timer.current);
-      save_retry_timer.current = null;
-    }
-
-    await flush_save();
-  }, [flush_save, vault_ref, debounce_timer, save_retry_timer]);
+    await retry_save();
+  }, [retry_save, vault_ref]);
 
   const vault_identity = vault?.identity_key ?? null;
 
@@ -321,11 +314,7 @@ export function use_preferences_provider() {
 
     let cancelled = false;
 
-    if (debounce_timer.current) {
-      clearTimeout(debounce_timer.current);
-      debounce_timer.current = null;
-    }
-    latest_prefs_ref.current = null;
+    discard_pending_save();
     pending_keys_ref.current.clear();
     has_loaded_ref.current = false;
     fallback_base_ref.current = null;
@@ -802,8 +791,14 @@ export function use_preferences_provider() {
       if (cancelled || in_flight) return;
       if (document.visibilityState !== "visible") return;
       if (is_saving_ref.current) return;
-      if (latest_prefs_ref.current) return;
       if (!has_loaded_ref.current) return;
+      if (latest_prefs_ref.current) {
+        if (!debounce_timer.current && !save_retry_timer.current) {
+          void flush_save();
+        }
+
+        return;
+      }
 
       const now = Date.now();
 
@@ -849,7 +844,12 @@ export function use_preferences_provider() {
       window.clearInterval(poll_id);
       unsubscribe_resume();
     };
-  }, [vault_identity, is_completing_registration, reload_preferences]);
+  }, [
+    vault_identity,
+    is_completing_registration,
+    reload_preferences,
+    flush_save,
+  ]);
 
   useEffect(() => {
     const flush_via_beacon = () => {
@@ -863,8 +863,7 @@ export function use_preferences_provider() {
       }
 
       if (!has_loaded_ref.current) {
-        beacon_payload_ref.current = null;
-        latest_prefs_ref.current = null;
+        discard_pending_save();
 
         return;
       }
@@ -875,8 +874,7 @@ export function use_preferences_provider() {
         live_vault &&
         live_vault.identity_key !== beacon_payload_ref.current.identity
       ) {
-        beacon_payload_ref.current = null;
-        latest_prefs_ref.current = null;
+        discard_pending_save();
 
         return;
       }
@@ -889,9 +887,6 @@ export function use_preferences_provider() {
         !is_relay_host_allowed(connection_store.get_cdn_relay_url() ?? "");
 
       if (method === "tor" || method === "tor_snowflake" || relay_unavailable) {
-        beacon_payload_ref.current = null;
-        latest_prefs_ref.current = null;
-
         return;
       }
 
@@ -902,9 +897,6 @@ export function use_preferences_provider() {
 
         url = `${get_effective_base_url(api_base)}/settings/v1/preferences`;
       } catch {
-        beacon_payload_ref.current = null;
-        latest_prefs_ref.current = null;
-
         return;
       }
 
@@ -932,22 +924,31 @@ export function use_preferences_provider() {
         headers["X-CSRF-Token"] = csrf;
       }
 
+      const prefs = latest_prefs_ref.current;
+
+      beacon_payload_ref.current = null;
+      latest_prefs_ref.current = null;
+
       request_cache.invalidate("/settings/v1/preferences");
-      fetch(url, {
+      const request = fetch(url, {
         method: "PUT",
         headers,
         credentials: transport.credentials,
         keepalive: true,
         body,
-      }).catch((caught) =>
-        ignore_error(
-          "contexts/preferences_context/use_preferences_provider:flush_via_beacon",
-          caught,
-        ),
+      }).then(
+        (response) => response.ok,
+        (caught) => {
+          ignore_error(
+            "contexts/preferences_context/use_preferences_provider:flush_via_beacon",
+            caught,
+          );
+
+          return false;
+        },
       );
 
-      beacon_payload_ref.current = null;
-      latest_prefs_ref.current = null;
+      void track_page_hide_save(prefs, request);
     };
 
     const flush_on_hide = () => {
@@ -956,9 +957,8 @@ export function use_preferences_provider() {
       flush_via_beacon();
     };
 
-    const drop_beacon_on_vault_clear = on_vault_cleared(() => {
-      beacon_payload_ref.current = null;
-      latest_prefs_ref.current = null;
+    const drop_beacon_on_vault_clear = on_vault_cleared((event) => {
+      if (!event.same_owner) discard_pending_save();
     });
 
     window.addEventListener("beforeunload", flush_via_beacon);
@@ -988,7 +988,7 @@ export function use_preferences_provider() {
         save_retry_timer.current = null;
       }
     };
-  }, [do_save]);
+  }, [do_save, discard_pending_save, track_page_hide_save]);
 
   const has_unsaved_changes =
     save_status === "pending" || save_status === "saving";

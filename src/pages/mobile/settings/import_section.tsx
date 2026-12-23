@@ -19,7 +19,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { ImportJob, ImportSource } from "@/services/api/email_import";
-import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState, useCallback, useEffect, type ReactNode } from "react";
 import {
@@ -48,6 +47,7 @@ import {
   PROVIDER_TO_OAUTH,
 } from "@/components/settings/import_section/providers";
 import { ignore_error } from "@/lib/ignore_error";
+import { import_status_label_key } from "@/lib/status_label_key";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
   emit_folders_changed,
@@ -378,12 +378,11 @@ export function ImportSection({
                   <span
                     className={`text-[12px] font-medium capitalize ${status_color(job.status)}`}
                   >
-                    {t(
-                      `settings.import_status_${job.status}` as TranslationKey,
-                    )}
+                    {t(import_status_label_key(job.status))}
                   </span>
                   {job.status !== "processing" && job.status !== "pending" && (
                     <button
+                      className="trash_btn"
                       aria-label={t("common.delete")}
                       type="button"
                       onClick={() => set_confirm_delete_id(job.id)}

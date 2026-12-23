@@ -498,7 +498,7 @@ export function InboxHeader({
                     {view_title}
                   </span>
                   {!!display_count && display_count > 0 && (
-                    <span className="text-[18px] leading-tight font-bold text-[var(--accent-color)] tabular-nums flex-shrink-0">
+                    <span className="text-base leading-tight font-semibold text-[var(--accent-color)] tabular-nums flex-shrink-0">
                       {display_count.toLocaleString(app_locale())}
                     </span>
                   )}
@@ -1114,7 +1114,7 @@ export function InboxHeader({
       </div>
 
       {select_all_banner !== "none" && (
-        <div className="flex items-center justify-center gap-2 px-4 py-2 border-b border-[var(--border-secondary)] bg-[var(--bg-secondary)] text-sm text-[var(--text-secondary)]">
+        <div className="flex items-center justify-center gap-2 px-4 py-2 border-y border-[var(--border-secondary)] bg-[var(--bg-secondary)] text-sm text-[var(--text-secondary)]">
           {select_all_banner === "offer" ||
           select_all_banner === "offer_unknown" ? (
             <>

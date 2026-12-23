@@ -85,7 +85,9 @@ function should_keep(
   earlier: DecryptedThreadMessage,
   incoming: DecryptedThreadMessage,
 ): boolean {
-  if (incoming.payload_unavailable) return !earlier.payload_unavailable;
+  if (incoming.payload_unavailable || incoming.decrypt_failed) {
+    return !earlier.payload_unavailable && !earlier.decrypt_failed;
+  }
 
   if (!has_readable_body(earlier)) return false;
   if (!has_readable_body(incoming)) return true;

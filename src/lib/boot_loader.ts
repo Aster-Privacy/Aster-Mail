@@ -23,6 +23,7 @@ import type { TranslationKey } from "@/lib/i18n/types";
 const LOADER_ID = "initial-loader";
 const ROOT_ID = "root";
 const STATE_ATTRIBUTE = "data-boot-state";
+const APP_ATTRIBUTE = "data-boot-app";
 const FAILED_STATE = "failed";
 
 export const BOOT_LOADER_TEXT_KEYS = {
@@ -63,6 +64,7 @@ let pending_removal: number | undefined;
 
 export function hold_boot_loader(): () => void {
   active_loaders++;
+  document.getElementById(LOADER_ID)?.setAttribute(APP_ATTRIBUTE, "running");
   if (pending_removal !== undefined) {
     window.clearTimeout(pending_removal);
     pending_removal = undefined;

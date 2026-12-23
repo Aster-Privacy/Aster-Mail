@@ -354,6 +354,7 @@ export async function report_message_spam_with_undo(
     message: t("common.message_marked_as_spam"),
     action_type: "spam",
     email_ids: [msg.id],
+    conversation_ids: [],
     on_undo: async () => {
       if (undone) return;
       const undo_result = await update_item_metadata(
@@ -567,6 +568,7 @@ export async function mark_message_not_spam(
     message: t("common.marked_as_not_spam"),
     action_type: "not_spam",
     email_ids: [msg.id],
+    conversation_ids: [],
     on_undo: !is_spam_reportable(msg)
       ? undefined
       : async () => {

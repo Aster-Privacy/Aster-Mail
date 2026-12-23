@@ -268,7 +268,7 @@ export function DomainPricingPanel({
           <DropdownMenuTrigger asChild>
             <Button
               aria-label={t("settings.domain_purchase_sort_by")}
-              className="flex-shrink-0"
+              className="!h-11 flex-shrink-0"
               data-testid="domain-pricing-sort"
               size="md"
               variant="outline"

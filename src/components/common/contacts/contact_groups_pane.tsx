@@ -585,7 +585,7 @@ export function ContactGroupsPane({
           </DropdownMenu>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-2">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-2">
           {contacts_status === "loading" ? (
             group_skeletons
           ) : contacts_status === "failed" ? (
@@ -634,7 +634,7 @@ export function ContactGroupsPane({
               aria-label={t("common.group_members_label", {
                 name: open_group.name,
               })}
-              className="flex flex-col px-1"
+              className="contact_section_rows aster_island"
             >
               {members.map((contact) => {
                 const name = contact_display_name(contact);
@@ -645,12 +645,12 @@ export function ContactGroupsPane({
                   <li
                     key={contact.id}
                     data-ripple-row
-                    className="contact_group_member_row relative my-px flex w-full items-center gap-3 px-2.5 py-1.5"
+                    className="contact_group_member_row aster_island_row aster_island_row_pressable"
                     data-active={is_selected}
                     data-testid={`contact_group_member_${contact.id}`}
                     style={{
                       contentVisibility: "auto",
-                      containIntrinsicSize: "auto 54px",
+                      containIntrinsicSize: "auto 60px",
                     }}
                   >
                     <button
@@ -708,7 +708,7 @@ export function ContactGroupsPane({
         className={
           open_group_id
             ? "hidden"
-            : "flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-2"
+            : "flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-2"
         }
         data-testid="contact_groups_list"
       >
@@ -760,72 +760,74 @@ export function ContactGroupsPane({
             )}
           </div>
         ) : (
-          visible_groups.map((group) => {
-            const count_label = t("common.group_member_count", {
-              count: count_of(group),
-            });
+          <div className="contact_section_rows aster_island">
+            {visible_groups.map((group) => {
+              const count_label = t("common.group_member_count", {
+                count: count_of(group),
+              });
 
-            return (
-              <div
-                key={group.id}
-                data-ripple-row
-                className="contact_group_row relative my-0.5 flex w-full items-center gap-1 rounded-[var(--aster-radius-control)] py-1.5 pe-2 ps-3"
-              >
-                <button
-                  ref={(element) => {
-                    if (element) row_refs.current.set(group.id, element);
-                    else row_refs.current.delete(group.id);
-                  }}
-                  aria-label={t("common.open_group_label", {
-                    name: group.name,
-                    count: count_label,
-                  })}
-                  data-row-primary
-                  className="aster_row_stretch flex min-w-0 flex-1 items-center gap-3 text-start"
-                  data-testid={`contact_group_row_${group.id}`}
-                  type="button"
-                  onClick={() => open_view(group)}
+              return (
+                <div
+                  key={group.id}
+                  data-ripple-row
+                  className="contact_group_row aster_island_row aster_island_row_pressable gap-1 pe-2"
                 >
-                  <ContactGroupAvatar
-                    color={group.color}
-                    icon={group.icon}
-                    size_px={40}
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="contact_group_row_name block truncate text-[14px] font-medium text-txt-primary">
-                      {group.name}
-                    </span>
-                    <span className="contact_group_row_sub block truncate text-[12px] text-txt-muted">
-                      {count_label}
-                    </span>
-                  </span>
-                </button>
-                <Tooltip tip={t("common.edit_group")}>
                   <button
-                    aria-label={`${t("common.edit_group")}: ${group.name}`}
-                    className="contact_group_icon_button contact_group_reveal"
-                    data-testid={`contact_group_row_edit_${group.id}`}
+                    ref={(element) => {
+                      if (element) row_refs.current.set(group.id, element);
+                      else row_refs.current.delete(group.id);
+                    }}
+                    aria-label={t("common.open_group_label", {
+                      name: group.name,
+                      count: count_label,
+                    })}
+                    data-row-primary
+                    className="aster_row_stretch flex min-w-0 flex-1 items-center gap-3 text-start"
+                    data-testid={`contact_group_row_${group.id}`}
                     type="button"
-                    onClick={() => set_group_to_edit(group)}
+                    onClick={() => open_view(group)}
                   >
-                    <PencilSquareIcon className="h-4 w-4" />
+                    <ContactGroupAvatar
+                      color={group.color}
+                      icon={group.icon}
+                      size_px={40}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="contact_group_row_name block truncate text-[14px] font-medium text-txt-primary">
+                        {group.name}
+                      </span>
+                      <span className="contact_group_row_sub block truncate text-[12px] text-txt-muted">
+                        {count_label}
+                      </span>
+                    </span>
                   </button>
-                </Tooltip>
-                <Tooltip tip={t("common.delete_group")}>
-                  <button
-                    aria-label={`${t("common.delete_group")}: ${group.name}`}
-                    className="contact_group_icon_button contact_group_reveal"
-                    data-testid={`contact_group_row_delete_${group.id}`}
-                    data-tone="danger"
-                    type="button"
-                    onClick={() => set_group_to_delete(group)}
-                  >
-                    <TrashIcon className="h-4 w-4" />
-                  </button>
-                </Tooltip>
-              </div>
-            );
-          })
+                  <Tooltip tip={t("common.edit_group")}>
+                    <button
+                      aria-label={`${t("common.edit_group")}: ${group.name}`}
+                      className="contact_group_icon_button contact_group_reveal"
+                      data-testid={`contact_group_row_edit_${group.id}`}
+                      type="button"
+                      onClick={() => set_group_to_edit(group)}
+                    >
+                      <PencilSquareIcon className="h-4 w-4" />
+                    </button>
+                  </Tooltip>
+                  <Tooltip tip={t("common.delete_group")}>
+                    <button
+                      aria-label={`${t("common.delete_group")}: ${group.name}`}
+                      className="trash_btn contact_group_icon_button contact_group_reveal"
+                      data-testid={`contact_group_row_delete_${group.id}`}
+                      data-tone="danger"
+                      type="button"
+                      onClick={() => set_group_to_delete(group)}
+                    >
+                      <TrashIcon className="h-4 w-4" />
+                    </button>
+                  </Tooltip>
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
       {modals}

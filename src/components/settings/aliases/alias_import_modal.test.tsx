@@ -44,6 +44,7 @@ import {
   DOMAIN_ADDRESS_COLUMNS,
 } from "./alias_export_utils";
 
+import { is_text_selectable } from "@/tests/text_selection";
 import { I18nProvider } from "@/lib/i18n/context";
 import { get_translations_async } from "@/lib/i18n/translations";
 import { bulk_create_aliases, update_alias } from "@/services/api/aliases";
@@ -297,6 +298,17 @@ afterEach(() => {
   });
   container.remove();
   vi.clearAllMocks();
+});
+
+describe("preview row text", () => {
+  it("keeps only the address selectable in a clickable row", async () => {
+    await render_modal();
+    await load_csv(`${EXPORT_HEADER}\nshopping@astermail.org,,true\n`);
+    const cells = row_for("shopping@astermail.org").querySelectorAll("td");
+
+    expect(is_text_selectable(cells[1])).toBe(true);
+    expect(is_text_selectable(cells[2])).toBe(false);
+  });
 });
 
 describe("re-enable if disabled", () => {

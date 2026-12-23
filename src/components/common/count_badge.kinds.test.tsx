@@ -232,8 +232,10 @@ function count_of(label: string): HTMLElement {
   const row = Array.from(
     container.querySelectorAll<HTMLElement>("button.sidebar-nav-btn"),
   ).find((button) => button.textContent?.startsWith(label));
-  const count = Array.from(row?.querySelectorAll("span") ?? []).find((span) =>
-    /^[0-9,]+\+?$/.test(span.textContent ?? ""),
+  const count = Array.from(row?.querySelectorAll("span") ?? []).find(
+    (span) =>
+      !span.hasAttribute("data-sidebar-trailing") &&
+      /^[0-9,]+\+?$/.test(span.textContent ?? ""),
   );
 
   if (!count) throw new Error(`no count for ${label}`);

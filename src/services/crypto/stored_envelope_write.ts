@@ -27,6 +27,7 @@ import {
   envelope_v2_write_key,
   wipe_envelope_v2_keys,
 } from "./envelope_v2";
+import { is_level2_admitted } from "./vault_level2";
 import {
   has_bound_envelope_floor,
   raise_bound_envelope_floor,
@@ -55,7 +56,7 @@ export async function encrypt_envelope_for_storage(
   vault: EncryptedVault,
   item_id?: string,
 ): Promise<{ encrypted: string; nonce: string }> {
-  const data_kek = envelope_v2_write_key(vault);
+  const data_kek = is_level2_admitted() ? envelope_v2_write_key(vault) : null;
 
   if (data_kek) {
     try {

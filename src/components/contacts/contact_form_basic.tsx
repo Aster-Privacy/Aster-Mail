@@ -107,6 +107,7 @@ export function ContactFormBasic({
           className="aster_input_tonal"
           id="contact-pronouns"
           maxLength={MAX_PRONOUNS_LENGTH}
+          placeholder={t("common.pronouns_placeholder")}
           size="md"
           value={form_data.pronouns ?? ""}
           onChange={(e) => on_change("pronouns", e.target.value || undefined)}

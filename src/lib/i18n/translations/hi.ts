@@ -747,6 +747,13 @@ export const hi = {
     tag_icon_code: "कोड",
     tag_icon_key: "कुंजी",
     tag_icon_link: "लिंक",
+    tag_icon_graduation: "दीक्षांत टोपी",
+    tag_icon_book: "किताब",
+    tag_icon_pencil: "पेंसिल",
+    tag_icon_calculator: "कैलकुलेटर",
+    tag_icon_beaker: "बीकर",
+    tag_icon_language: "भाषा",
+    pronouns_placeholder: "वह, वे",
     tag_icon_package: "पैकेज",
     tag_icon_home: "घर",
     tag_icon_truck: "ट्रक",
@@ -1172,7 +1179,7 @@ export const hi = {
     failed_to_send_verification:
       "सत्यापन ईमेल नहीं भेजा जा सका। थोड़ी देर बाद फिर से कोशिश करें।",
     failed_to_load_email:
-      "यह ईमेल लोड नहीं हुआ। पेज रीफ़्रेश करके देखें। ईमेल सर्वर पर सुरक्षित है।",
+      "यह ईमेल लोड नहीं हुआ।",
     failed_to_decrypt_email:
       "इस डिवाइस पर यह ईमेल नहीं खोला जा सका। पेज रीफ़्रेश करें। अगर यह बार-बार विफल होता है, तो साइन आउट करके फिर से साइन इन करें।",
     failed_to_disable_2fa:
@@ -1448,7 +1455,9 @@ export const hi = {
     forward_attachments_unavailable: "कुछ अटैचमेंट इस संदेश में नहीं जोड़े जा सके।",
     image: "छवि",
     system_email_tip: "यह Aster का सिस्टम ईमेल है",
-    personal_label_tip: "आपने “{{label}}” लेबल बनाया था",
+    chip_folder_tip: "फ़ोल्डर: {{folder}}",
+    chip_label_tip: "लेबल: {{label}}",
+    chip_domain_tip: "{{domain}} के एक पते पर भेजा गया",
     system: "सिस्टम",
     failed_to_permanently_delete: "फिर से कोशिश करें।",
     failed_to_delete_emails: "ये ईमेल हटाए नहीं गए। फिर से कोशिश करें।",
@@ -6217,6 +6226,10 @@ export const hi = {
     partner_field_audience: "हर महीने के विज़िटर या फ़ॉलोअर",
     partner_field_commission: "कमीशन दर",
     partner_field_plan: "आप Aster का प्रचार कैसे करेंगे",
+    partner_company_placeholder: "उदाहरण रिव्यूज़",
+    partner_contact_name_placeholder: "किरण शर्मा",
+    partner_plan_placeholder:
+      "मेरी योजना Aster को निजी ईमेल की अपनी गाइड में जोड़ने और वीडियो में उसकी समीक्षा करने की है।",
     partner_site_type_review_site: "समीक्षा या तुलना साइट",
     partner_site_type_blog: "ब्लॉग या प्रकाशन",
     partner_site_type_video: "वीडियो या सोशल चैनल",
@@ -6232,6 +6245,9 @@ export const hi = {
     partner_choose: "कोई विकल्प चुनें",
     partner_higher_rate_hint:
       "अपनी योजना में बताएँ कि आपको कौन सी दर चाहिए और आप कितने लोगों तक पहुँच सकते हैं।",
+    device_type_desktop: "डेस्कटॉप",
+    device_type_mobile: "मोबाइल",
+    device_type_web: "वेब ब्राउज़र",
     partner_plan_hint: "वे पेज, सूचियाँ या वीडियो बताएँ जिनमें Aster दिखेगा।",
     partner_apply_note:
       "हम इस जानकारी का उपयोग सिर्फ़ आपके आवेदन की समीक्षा के लिए करते हैं। कमीशन की सीमा हर कैलेंडर महीने $5,000 है, और पार्टनर को जहाँ भी वे Aster का प्रचार करें, वहाँ बताना होगा कि उन्हें कमीशन मिलता है।",
@@ -7767,6 +7783,10 @@ export const hi = {
     purchased_dns_lock_lapsed:
       "एडिटिंग बंद है क्योंकि इस डोमेन की अवधि खत्म हो गई है। बदलाव करने के लिए इसे रिन्यू करें।",
     purchased_dns_lock_suspended: "एडिटिंग बंद है क्योंकि यह डोमेन निलंबित है।",
+    purchased_dns_lock_editing_off:
+      "आप ये रिकॉर्ड देख सकते हैं, लेकिन अभी एडिटिंग उपलब्ध नहीं है।",
+    purchased_dns_no_zone:
+      "Aster इस डोमेन के DNS रिकॉर्ड प्रबंधित नहीं करता। उन्हें बदलने के लिए, सहायता से संपर्क करें।",
     purchased_dns_unlock_title: "पुष्टि करें कि यह आप हैं",
     purchased_dns_add: "रिकॉर्ड जोड़ें",
     purchased_dns_add_title: "रिकॉर्ड जोड़ें",
@@ -11281,6 +11301,8 @@ export const hi = {
     order_details: "ऑर्डर विवरण",
     ordered_on: "{{date}} को ऑर्डर किया",
     merchant: "विक्रेता",
+    merchant_placeholder: "दुकान या कंपनी का नाम",
+    add_subject_placeholder: "विषय जोड़ें",
     order_number_label: "ऑर्डर नंबर",
     show_details: "विवरण दिखाएं",
     hide_details: "विवरण छिपाएं",
@@ -11415,6 +11437,17 @@ export const hi = {
     scheduled_label: "शेड्यूल किया गया",
     trashed_label: "ट्रैश में डाला गया",
     spam_label: "स्पैम",
+    spam_tip_general: "यह संदेश आपके स्पैम फ़ोल्डर में है।",
+    spam_tip_moved: "यह संदेश आने के बाद स्पैम में ले जाया गया था।",
+    spam_tip_sender: "आपने इस प्रेषक के संदेशों को स्पैम में भेजना चुना है।",
+    spam_tip_rule:
+      "आपके किसी नियम या पते की सेटिंग ने इस संदेश को स्पैम में भेजा है।",
+    spam_tip_filter:
+      "स्पैम फ़िल्टर ने इस संदेश को संभावित स्पैम के रूप में चिह्नित किया है।",
+    spam_tip_filter_unconfirmed:
+      "स्पैम फ़िल्टर ने इस संदेश को चिह्नित किया है, और यह प्रेषक की पुष्टि करने वाली जाँचों में विफल रहा।",
+    spam_tip_caution:
+      "जब तक आपको प्रेषक पर भरोसा न हो, लिंक या अटैचमेंट न खोलें और व्यक्तिगत जानकारी साझा न करें।",
     show_trimmed_content: "छांटी गई सामग्री दिखाएं",
     bounced: "बाउंस हुआ",
     delivered: "पहुंचा दिया गया",
@@ -13108,6 +13141,10 @@ export const hi = {
     rotated: "मेलबॉक्स की कुंजियां नई हो गईं",
     rotate_conflict:
       "कुंजियां नई करते समय सदस्यों की सूची बदल गई। Aster ने सूची ताज़ा कर दी है। कुंजियां फिर से नई करके देखें।",
+    grant_revoked_open_mailbox:
+      "एक्सेस हटा दिया गया। कुंजियों का नवीनीकरण पूरा करने के लिए, मेलबॉक्स खोलें।",
+    rotated_open_mailbox:
+      "मेलबॉक्स का पासवर्ड नवीनीकृत हो गया। कुंजियों का नवीनीकरण पूरा करने के लिए, मेलबॉक्स खोलें।",
     revoke_rotation_pending:
       "पहुंच हटा दी गई, लेकिन कुंजियां नई नहीं हो सकीं। पूरा करने के लिए कुंजियां नई करें पर टैप करें। तब तक सदस्य की पहुंच बनी रहती है।",
     created_grant_pending:
@@ -13916,8 +13953,10 @@ export const hi = {
       "यह Aster Guard के लिए स्वीकृत एकमात्र डिवाइस है, इसलिए आप इसे हटा या साइन आउट नहीं कर सकते। पहले कोई दूसरा डिवाइस स्वीकृत करें या Aster Guard बंद करें।",
     error_backup_device_required:
       "Aster Guard चालू करने के लिए, पहले किसी दूसरे डिवाइस पर Aster में साइन इन करें, जैसे आपका फ़ोन या कोई दूसरा कंप्यूटर।",
-    setup_needs_backup_device:
-      "Aster Guard सेट अप करने के लिए, पहले किसी दूसरे डिवाइस पर Aster में साइन इन करें, जैसे आपका फ़ोन या कोई दूसरा कंप्यूटर। सेटअप के बाद उस डिवाइस को Aster Guard में जोड़ें, ताकि यह डिवाइस खो जाने पर भी आप साइन-इन स्वीकृत कर सकें।",
+    step_phone_title: "इसे अपने फ़ोन से चालू करें",
+    step_phone_body: "Aster Mail खोलें और सेटिंग्स > Aster Guard पर जाएँ।",
+    step_device_title: "दूसरा डिवाइस जोड़ें",
+    step_device_body: "बैकअप के लिए किसी दूसरे फ़ोन या कंप्यूटर पर साइन इन करें।",
     error_device_pending: "यह डिवाइस {{time}} से अनुरोध स्वीकृत कर सकता है।",
     error_device_pending_soon:
       "यह डिवाइस अभी स्वीकृत नहीं है। कुछ मिनटों में यह अनुरोध स्वीकृत कर सकेगा।",
@@ -14535,5 +14574,58 @@ export const hi = {
     screener_bypass_replies: "जवाब, बातचीत, थ्रेड",
     screener_bypass_allowlist: "व्हाइटलिस्ट, सुरक्षित प्रेषक",
     screener_decisions_title: "आने दें, ब्लॉक किए गए प्रेषक, निर्णय बदलें",
+  },
+  plan_pricing: {
+    title: "सभी Aster सेवाओं के लिए एक प्लान",
+    subtitle:
+      "हर प्लान में एंड-टू-एंड एन्क्रिप्टेड मेल और कैलेंडर शामिल है, और हर सशुल्क प्लान के साथ 30 दिन की पैसा-वापसी गारंटी मिलती है।",
+    tabs_label: "प्लान का प्रकार",
+    tab_personal: "Aster व्यक्तिगत",
+    tab_family: "Aster Family",
+    billing_label: "बिलिंग अवधि",
+    monthly: "मासिक",
+    annual: "सालाना",
+    save_note: "सालाना भुगतान पर {{ percent }}% तक बचाएं",
+    most_popular: "सबसे लोकप्रिय",
+    free_no_card: "हमेशा के लिए मुफ़्त। कार्ड की ज़रूरत नहीं।",
+    per_month_annual: "प्रति माह, सालाना {{ amount }} का बिल",
+    per_month_monthly: "प्रति माह, हर महीने बिल",
+    save_per_year: "आप साल में {{ amount }} बचाते हैं",
+    save_if_annual: "सालाना बिलिंग पर {{ amount }} बचाएं",
+    cta_free: "मुफ़्त शुरू करें",
+    cta_plan: "{{ plan }} लें",
+    card_guarantee: "30 दिन की पैसा-वापसी गारंटी",
+    apps_label: "शामिल ऐप",
+    list_first: "{{ plan }} में शामिल है:",
+    list_next: "{{ plan }} की हर चीज़, और साथ में:",
+    up_to: "{{ number }} तक",
+    unlimited: "असीमित",
+    storage: "एन्क्रिप्टेड स्टोरेज",
+    shared_storage: "साझा स्टोरेज",
+    accounts: "अलग-अलग खाते",
+    alias_one: "ईमेल उपनाम",
+    aliases: "ईमेल उपनाम",
+    domain_one: "कस्टम डोमेन",
+    domains: "कस्टम डोमेन",
+    external_account_one: "कनेक्ट किया हुआ मेल खाता",
+    external_accounts: "कनेक्ट किए हुए मेल खाते",
+    folders: "फ़ोल्डर, लेबल और मेल नियम",
+    attachments: "अटैचमेंट",
+    calendar_one_booking: "कैलेंडर और 1 बुकिंग पेज",
+    calendar_bookings: "कैलेंडर और {{ booking }} बुकिंग पेज",
+    privacy: "एंड-टू-एंड एन्क्रिप्शन और ट्रैकर ब्लॉकिंग",
+    bridge: "अपना Aster ईमेल दूसरे मेल ऐप में इस्तेमाल करें",
+    vanguard: "Aster Vanguard ऐप लॉक और Lockdown Mode",
+    display_address: "डोमेन या एलियास मुख्य पते के तौर पर",
+    family_aliases: "साझा परिवार एलियास",
+    notes_line:
+      "कीमतें अमेरिकी डॉलर में हैं। आपके पहले सशुल्क प्लान के साथ 30 दिन की पैसा-वापसी गारंटी मिलती है, और आप कभी भी रद्द कर सकते हैं।",
+    compare_all: "सभी सुविधाओं की तुलना करें",
+    discounts_line:
+      "सत्यापन के बाद छात्रों और पत्रकारों को Star, Nova और Supernova पर 12 महीने तक 30% की छूट मिलती है।",
+    discounts_link: "देखें कि आप पात्र हैं या नहीं",
+    shared_line:
+      "प्लान साझा करने के लिए, दो लोगों के लिए Duo या छह लोगों तक के लिए Family चुनें।",
+    shared_link: "Duo और Family की तुलना करें",
   },
 };

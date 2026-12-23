@@ -1219,7 +1219,7 @@ export type PurchasedDnsRecordType =
   "A" | "AAAA" | "CNAME" | "TXT" | "MX" | "SRV" | "CAA";
 
 export type PurchasedDnsLockReason =
-  "frozen" | "payment" | "lapsed" | "suspended";
+  "frozen" | "payment" | "lapsed" | "suspended" | "editing_off";
 
 export interface PurchasedDnsRecord {
   id: string;

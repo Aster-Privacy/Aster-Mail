@@ -70,7 +70,7 @@ export function PanelRow({
 }
 
 export const ROW_DELETE_BUTTON_CLASS =
-  "h-8 w-8 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]";
+  "trash_btn h-8 w-8 text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]";
 
 export function TextFieldRow({
   label,

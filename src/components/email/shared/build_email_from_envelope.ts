@@ -18,6 +18,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { bounded_markup } from "@/lib/bounded_markup";
 import type { DecryptedEnvelope, UnsubscribeInfo } from "@/types/email";
 import type { DecryptedThreadMessage } from "@/types/thread";
 
@@ -84,6 +85,14 @@ function as_displayable(value: unknown): string | undefined {
   return value;
 }
 
+function with_bounded_markup(processed: ProcessedEnvelope): ProcessedEnvelope {
+  return {
+    ...processed,
+    body_text: bounded_markup(processed.body_text),
+    safe_html: bounded_markup(processed.safe_html),
+  };
+}
+
 function sent_scope_fields(
   envelope: DecryptedEnvelope,
   verified = false,
@@ -128,13 +137,15 @@ export async function process_envelope_body(
   origin?: MailOrigin,
 ): Promise<ProcessedEnvelope> {
   try {
-    return await resolve_envelope_body(
-      envelope,
-      user_email,
-      message_id,
-      dkim_result,
-      created_at,
-      origin,
+    return with_bounded_markup(
+      await resolve_envelope_body(
+        envelope,
+        user_email,
+        message_id,
+        dkim_result,
+        created_at,
+        origin,
+      ),
     );
   } catch (caught) {
     ignore_error(
@@ -142,7 +153,7 @@ export async function process_envelope_body(
       caught,
     );
 
-    return raw_envelope_body(envelope, message_id);
+    return with_bounded_markup(raw_envelope_body(envelope, message_id));
   }
 }
 

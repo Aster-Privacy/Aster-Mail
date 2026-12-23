@@ -113,6 +113,7 @@ export function GuardRescueEntry({ error, on_submit }: GuardRescueEntryProps) {
         className="font-mono"
         disabled={is_busy}
         id="guard_rescue_input"
+        placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
         spellCheck={false}
         status={error ? "error" : "default"}
         type="text"

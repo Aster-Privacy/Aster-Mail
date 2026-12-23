@@ -24,6 +24,7 @@ import {
   negotiate_x3dh_version,
   signed_bundle_x3dh_floor,
   X3DH_VERSION_KEY_BOUND,
+  X3DH_VERSION_LEGACY,
   X3DH_VERSION_TRANSCRIPT_BOUND,
   type PrekeyBundle,
 } from "./x3dh";
@@ -51,30 +52,39 @@ function bundle(overrides: Partial<PrekeyBundle> = {}): PrekeyBundle {
 
 describe("handshake version floor from a signed bundle", () => {
   it("refuses a server-chosen legacy handshake when the owner signed the post-quantum key", () => {
-    const signed = bundle({ pq_kem_public_key: kem_key(), x3dh_max_version: 1 });
+    const signed = bundle({
+      pq_kem_public_key: kem_key(),
+      x3dh_max_version: 1,
+    });
     const floor = signed_bundle_x3dh_floor(signed, true, null);
 
     expect(floor).toBe(X3DH_VERSION_TRANSCRIPT_BOUND);
     expect(negotiate_x3dh_version(signed.x3dh_max_version, floor)).toBe(
-      X3DH_VERSION_KEY_BOUND,
+      X3DH_VERSION_TRANSCRIPT_BOUND,
     );
   });
 
   it("keeps a higher remembered version", () => {
-    const signed = bundle({ pq_kem_public_key: kem_key(), x3dh_max_version: 1 });
+    const signed = bundle({
+      pq_kem_public_key: kem_key(),
+      x3dh_max_version: 1,
+    });
 
-    expect(
-      signed_bundle_x3dh_floor(signed, true, X3DH_VERSION_KEY_BOUND),
-    ).toBe(X3DH_VERSION_KEY_BOUND);
+    expect(signed_bundle_x3dh_floor(signed, true, X3DH_VERSION_KEY_BOUND)).toBe(
+      X3DH_VERSION_KEY_BOUND,
+    );
   });
 
   it("leaves bundles without an owner-signed post-quantum key unchanged", () => {
-    const unsigned = bundle({ pq_kem_public_key: kem_key(), x3dh_max_version: 1 });
+    const unsigned = bundle({
+      pq_kem_public_key: kem_key(),
+      x3dh_max_version: 1,
+    });
 
     expect(signed_bundle_x3dh_floor(unsigned, false, null)).toBeNull();
     expect(signed_bundle_x3dh_floor(bundle(), true, null)).toBeNull();
     expect(
       negotiate_x3dh_version(1, signed_bundle_x3dh_floor(bundle(), true, null)),
-    ).toBe(X3DH_VERSION_KEY_BOUND);
+    ).toBe(X3DH_VERSION_LEGACY);
   });
 });

@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { CSSProperties } from "react";
 import type { FilterOption } from "@/components/common/hooks/use_contacts_state";
 import type { TranslationKey } from "@/lib/i18n/types";
 
@@ -28,7 +27,6 @@ import { PlusIcon } from "@heroicons/react/16/solid";
 import { ContactGroupModal } from "@/components/contacts/contact_group_modal";
 import { use_contact_groups } from "@/hooks/use_contact_groups";
 import { use_i18n } from "@/lib/i18n/context";
-import { use_readable_accent_fill } from "@/lib/resolved_accent";
 import { format_number } from "@/lib/utils";
 
 interface ContactGroupChipsProps {
@@ -56,19 +54,13 @@ export function ContactGroupChips({
   const { t } = use_i18n();
   const { groups } = use_contact_groups();
   const [is_create_open, set_is_create_open] = useState(false);
-  const { fill, fill_hover, fg } = use_readable_accent_fill();
 
   const is_all = !group_filter && filter_by === "all";
   const is_birthday = filter_by === "upcoming_birthdays" && !group_filter;
-  const chip_vars = {
-    "--contact-chip-active": fill,
-    "--contact-chip-active-hover": fill_hover,
-    "--contact-chip-active-fg": fg,
-  } as CSSProperties;
 
   return (
     <>
-      <div className="contact_chip_row" style={chip_vars}>
+      <div className="contact_chip_row">
         <button
           aria-pressed={is_all}
           className="contact_chip"
@@ -128,10 +120,6 @@ export function ContactGroupChips({
             </button>
           );
         })}
-
-        {groups.length > 0 && (
-          <span aria-hidden="true" className="contact_chip_divider" />
-        )}
 
         {groups.map((group) => {
           const is_active = group_filter === group.id;

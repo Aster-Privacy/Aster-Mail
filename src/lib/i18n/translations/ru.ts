@@ -753,6 +753,13 @@ export const ru = {
     tag_icon_code: "Код",
     tag_icon_key: "Ключ",
     tag_icon_link: "Ссылка",
+    tag_icon_graduation: "Шапочка выпускника",
+    tag_icon_book: "Книга",
+    tag_icon_pencil: "Карандаш",
+    tag_icon_calculator: "Калькулятор",
+    tag_icon_beaker: "Мензурка",
+    tag_icon_language: "Язык",
+    pronouns_placeholder: "она/её, он/его",
     tag_icon_package: "Посылка",
     tag_icon_home: "Дом",
     tag_icon_truck: "Грузовик",
@@ -1175,7 +1182,7 @@ export const ru = {
     failed_to_send_verification:
       "Не удалось отправить письмо для подтверждения. Попробуйте ещё раз через минуту.",
     failed_to_load_email:
-      "Это письмо не загрузилось. Попробуйте обновить страницу. Письмо на сервере в безопасности.",
+      "Это письмо не загрузилось.",
     failed_to_decrypt_email:
       "Не удалось открыть это письмо на этом устройстве. Обновите страницу. Если ошибка повторяется, выйдите из учётной записи и войдите снова.",
     failed_to_disable_2fa:
@@ -1382,7 +1389,9 @@ export const ru = {
       "Некоторые вложения не удалось добавить в это сообщение.",
     image: "Изображение",
     system_email_tip: "Это системное письмо от Aster",
-    personal_label_tip: "Вы создали ярлык «{{label}}»",
+    chip_folder_tip: "Папка: {{folder}}",
+    chip_label_tip: "Метка: {{label}}",
+    chip_domain_tip: "Отправлено на адрес в домене {{domain}}",
     system: "Система",
     failed_to_permanently_delete: "Эти элементы не удалены. Попробуйте снова.",
     failed_to_delete_emails: "Эти письма не удалены. Попробуйте снова.",
@@ -8423,6 +8432,10 @@ export const ru = {
     partner_field_audience: "Посетители или подписчики в месяц",
     partner_field_commission: "Ставка комиссии",
     partner_field_plan: "Как вы планируете продвигать Aster",
+    partner_company_placeholder: "Пример Обзоры",
+    partner_contact_name_placeholder: "Саша Иванов",
+    partner_plan_placeholder:
+      "Я добавлю Aster в свой гид по приватной почте и сделаю видеообзор.",
     partner_site_type_review_site: "Сайт с обзорами или сравнениями",
     partner_site_type_blog: "Блог или издание",
     partner_site_type_video: "Видеоканал или соцсети",
@@ -8438,6 +8451,9 @@ export const ru = {
     partner_choose: "Выберите вариант",
     partner_higher_rate_hint:
       "Укажите в плане желаемую ставку и аудиторию, которую вы можете охватить.",
+    device_type_desktop: "Компьютер",
+    device_type_mobile: "Телефон",
+    device_type_web: "Веб-браузер",
     partner_plan_hint:
       "Укажите страницы, подборки или видео, где появится Aster.",
     partner_apply_note:
@@ -9152,6 +9168,10 @@ export const ru = {
       "Редактирование выключено, потому что срок действия домена истёк. Продлите его, чтобы вносить изменения.",
     purchased_dns_lock_suspended:
       "Редактирование выключено, потому что домен заблокирован.",
+    purchased_dns_lock_editing_off:
+      "Вы можете просматривать эти записи, но редактирование сейчас недоступно.",
+    purchased_dns_no_zone:
+      "Aster не управляет DNS-записями этого домена. Чтобы изменить их, обратитесь в поддержку.",
     purchased_dns_unlock_title: "Подтвердите, что это вы",
     purchased_dns_add: "Добавить запись",
     purchased_dns_add_title: "Добавление записи",
@@ -11793,6 +11813,8 @@ export const ru = {
     order_details: "Сведения о заказе",
     ordered_on: "Заказано {{date}}",
     merchant: "Продавец",
+    merchant_placeholder: "Название магазина или компании",
+    add_subject_placeholder: "Добавьте тему",
     order_number_label: "Номер заказа",
     show_details: "Показать сведения",
     hide_details: "Скрыть сведения",
@@ -11907,6 +11929,17 @@ export const ru = {
     scheduled_label: "Запланировано",
     trashed_label: "В корзине",
     spam_label: "Спам",
+    spam_tip_general: "Это письмо находится в папке «Спам».",
+    spam_tip_moved: "Это письмо переместили в папку «Спам» после доставки.",
+    spam_tip_sender:
+      "Вы выбрали отправлять письма от этого отправителя в папку «Спам».",
+    spam_tip_rule:
+      "Одно из ваших правил или настроек адреса отправило это письмо в папку «Спам».",
+    spam_tip_filter: "Спам-фильтр отметил это письмо как вероятный спам.",
+    spam_tip_filter_unconfirmed:
+      "Спам-фильтр отметил это письмо, и оно не прошло проверки, подтверждающие отправителя.",
+    spam_tip_caution:
+      "Не открывайте ссылки и вложения и не сообщайте личные данные, если не доверяете отправителю.",
     attachment_chips_more: "+{{count}} ещё",
     page_of_total: "Страница {{current}} из {{total}}",
     page_jump_newest: "Новые",
@@ -14035,6 +14068,10 @@ export const ru = {
     rotated: "Ключи ящика обновлены",
     rotate_conflict:
       "Список участников изменился во время обновления ключей. Aster обновил список. Попробуйте обновить ключи ещё раз.",
+    grant_revoked_open_mailbox:
+      "Доступ удален. Чтобы завершить обновление ключей, откройте ящик.",
+    rotated_open_mailbox:
+      "Пароль ящика обновлен. Чтобы завершить обновление ключей, откройте ящик.",
     revoke_rotation_pending:
       "Доступ удалён, но ключи не удалось обновить. Чтобы завершить, нажмите «Обновить ключи». До этого участник сохраняет доступ.",
     created_grant_pending:
@@ -14865,8 +14902,10 @@ export const ru = {
       "Это единственное устройство, подтвержденное в Aster Guard, поэтому его нельзя удалить или вывести из аккаунта. Сначала подтвердите другое устройство или выключите Aster Guard.",
     error_backup_device_required:
       "Чтобы включить Aster Guard, сначала войдите в Aster на втором устройстве, например на телефоне или другом компьютере.",
-    setup_needs_backup_device:
-      "Чтобы настроить Aster Guard, сначала войдите в Aster на втором устройстве, например на телефоне или другом компьютере. После настройки добавьте это устройство в Aster Guard, чтобы подтверждать входы, даже если вы потеряете это устройство.",
+    step_phone_title: "Включите на телефоне",
+    step_phone_body: "Откройте Aster Mail и перейдите в «Настройки» > Aster Guard.",
+    step_device_title: "Добавьте второе устройство",
+    step_device_body: "Войдите на другом телефоне или компьютере, чтобы иметь запасное устройство.",
     error_device_pending:
       "Это устройство сможет подтверждать запросы с {{time}}.",
     error_device_pending_soon:
@@ -15613,5 +15652,58 @@ export const ru = {
     screener_bypass_allowlist: "белый список, надёжные отправители",
     screener_decisions_title:
       "впустить, заблокированные отправители, изменить решение",
+  },
+  plan_pricing: {
+    title: "Один тариф для всего Aster.",
+    subtitle:
+      "Каждый тариф включает почту и календарь со сквозным шифрованием, а на каждый платный тариф действует 30-дневная гарантия возврата денег.",
+    tabs_label: "Тип тарифа",
+    tab_personal: "Aster Personal",
+    tab_family: "Aster Family",
+    billing_label: "Период оплаты",
+    monthly: "Помесячно",
+    annual: "За год",
+    save_note: "Экономьте до {{ percent }}% при оплате за год",
+    most_popular: "Самый популярный",
+    free_no_card: "Бесплатно навсегда. Карта не нужна.",
+    per_month_annual: "в месяц, {{ amount }} при оплате за год",
+    per_month_monthly: "в месяц, оплата каждый месяц",
+    save_per_year: "Вы экономите {{ amount }} в год",
+    save_if_annual: "Сэкономьте {{ amount }} при оплате за год",
+    cta_free: "Начать бесплатно",
+    cta_plan: "Выбрать {{ plan }}",
+    card_guarantee: "30-дневная гарантия возврата денег",
+    apps_label: "Приложения в тарифе",
+    list_first: "{{ plan }} включает:",
+    list_next: "Всё из тарифа {{ plan }}, а также:",
+    up_to: "До {{ number }}",
+    unlimited: "Без ограничений",
+    storage: "зашифрованного хранилища",
+    shared_storage: "общего хранилища",
+    accounts: "отдельные учетные записи",
+    alias_one: "псевдоним почты",
+    aliases: "псевдонимов почты",
+    domain_one: "собственный домен",
+    domains: "собственных доменов",
+    external_account_one: "подключенный почтовый ящик",
+    external_accounts: "подключенных почтовых ящиков",
+    folders: "папки, метки и правила почты",
+    attachments: "для вложений",
+    calendar_one_booking: "календаря и 1 страница бронирования",
+    calendar_bookings: "календарей и страницы бронирования: {{ booking }}",
+    privacy: "Сквозное шифрование и блокировка трекеров",
+    bridge: "Почта Aster в других почтовых приложениях",
+    vanguard: "Блокировка приложений Aster Vanguard и режим Lockdown",
+    display_address: "Домен или псевдоним как основной адрес",
+    family_aliases: "Общие семейные псевдонимы",
+    notes_line:
+      "Цены указаны в долларах США. На первый платный тариф действует 30-дневная гарантия возврата денег, а отменить подписку можно в любой момент.",
+    compare_all: "Сравнить все функции",
+    discounts_line:
+      "Студенты и журналисты после проверки получают скидку 30% на Star, Nova и Supernova на 12 месяцев.",
+    discounts_link: "Проверить условия",
+    shared_line:
+      "Чтобы делить тариф, выберите Duo на двоих или Family до шести человек.",
+    shared_link: "Сравнить Duo и Family",
   },
 };

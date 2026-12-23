@@ -40,12 +40,14 @@ import { sort_folder_tree_a_z } from "@/hooks/use_folders/sort";
 import { BarsArrowDownIcon } from "@heroicons/react/16/solid";
 import { FolderIcon, LockClosedIcon } from "@heroicons/react/24/solid";
 import {
-  SidebarEmptyText,
   SidebarRailSectionButton,
   SidebarSectionAddButton,
   SidebarSectionToggle,
 } from "@aster/ui";
-import { SidebarExpandRow } from "@/components/layout/sidebar/sidebar_section_controls";
+import {
+  SidebarEmptyRow,
+  SidebarExpandRow,
+} from "@/components/layout/sidebar/sidebar_section_controls";
 
 import {
   build_folder_tree,
@@ -656,7 +658,7 @@ export const SidebarFolders = memo(function SidebarFolders({
           ) : show_failure && on_retry ? (
             <LoadFailedNotice compact on_retry={on_retry} />
           ) : (
-            <SidebarEmptyText>{t("common.no_folders_yet")}</SidebarEmptyText>
+            <SidebarEmptyRow>{t("common.no_folders_yet")}</SidebarEmptyRow>
           ))}
       </div>
     </>

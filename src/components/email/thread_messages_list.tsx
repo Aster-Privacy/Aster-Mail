@@ -39,7 +39,7 @@ import {
 import { ChevronDownIcon } from "@heroicons/react/20/solid";
 import { Island, IslandDivider } from "@aster/ui";
 
-import { PageLoadingNotice } from "@/components/common/page_loading_notice";
+import { Skeleton } from "@/components/ui/skeleton";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_email_dark_mode } from "@/components/email/use_email_dark_mode";
@@ -385,6 +385,7 @@ export const ThreadMessagesList = forwardRef<
           message: t("common.failed_to_move_email"),
           action_type: "folder",
           email_ids: [msg.id],
+          conversation_ids: [],
         });
 
         return;
@@ -410,6 +411,7 @@ export const ThreadMessagesList = forwardRef<
           : t("common.moved_to_folder", { folder: folder_name }),
         action_type: "folder",
         email_ids: [msg.id],
+        conversation_ids: [],
         on_undo: async () => {
           const undo_result = was_applied
             ? await bulk_add_folder([msg.id], folder_token)
@@ -1290,10 +1292,10 @@ export const ThreadMessagesList = forwardRef<
       regular_messages.length > 1
         ? ["message"]
         : pending_earlier_count + 1 > visible_tail_count + 2
-        ? is_desc
-          ? ["group", "message", "message"]
-          : ["message", "group", "message"]
-        : Array.from({ length: pending_earlier_count }, () => "message");
+          ? is_desc
+            ? ["group", "message", "message"]
+            : ["message", "group", "message"]
+          : Array.from({ length: pending_earlier_count }, () => "message");
     const placeholders = kinds.map((kind, idx) => ({
       key: `pending_${idx}`,
       node: (
@@ -1301,7 +1303,15 @@ export const ThreadMessagesList = forwardRef<
           aria-hidden="true"
           className={kind === "group" ? "h-[42px]" : "h-[68px]"}
         >
-          {idx === 0 && <PageLoadingNotice delay={400} />}
+          {kind === "message" && (
+            <div className="flex h-full items-center gap-3 px-4">
+              <Skeleton className="size-8 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-32 max-w-full" />
+                <Skeleton className="h-3 w-3/5" />
+              </div>
+            </div>
+          )}
         </div>
       ),
     }));

@@ -20,13 +20,13 @@
 //
 import { ExclamationTriangleIcon } from "@heroicons/react/24/solid";
 
+import { StatusAlert } from "@/components/ui/status_alert";
 import { use_is_sending_limited } from "@/components/common/sending_limited_tip";
 import {
   is_scheduled_sending_limited,
   scheduled_failure_message_key,
 } from "@/components/scheduled/scheduled_failure";
 import { use_i18n } from "@/lib/i18n/context";
-import { cn } from "@/lib/utils";
 
 interface ScheduledFailureBannerProps {
   scheduled: { status?: string; failure_reason?: string | null };
@@ -45,26 +45,16 @@ export function ScheduledFailureBanner({
   }
 
   return (
-    <div
-      className={cn("rounded-md bg-red-600 border border-red-600", className)}
+    <StatusAlert
+      className={className}
       data-testid="scheduled_failure_banner"
+      icon={ExclamationTriangleIcon}
+      tone="error"
     >
-      <div className="flex items-start gap-2 px-3 py-2">
-        <ExclamationTriangleIcon
-          aria-hidden="true"
-          className="w-4 h-4 text-white flex-shrink-0 mt-0.5"
-        />
-        <div className="flex-1 min-w-0">
-          <p className="text-[13px] text-white leading-snug">
-            {t(scheduled_failure_message_key(scheduled.failure_reason))}
-          </p>
-          {is_limited && is_scheduled_sending_limited(scheduled) && (
-            <p className="text-xs text-white mt-1 leading-snug">
-              {t("errors.sending_limited_body")}
-            </p>
-          )}
-        </div>
-      </div>
-    </div>
+      <p>{t(scheduled_failure_message_key(scheduled.failure_reason))}</p>
+      {is_limited && is_scheduled_sending_limited(scheduled) && (
+        <p className="mt-1">{t("errors.sending_limited_body")}</p>
+      )}
+    </StatusAlert>
   );
 }

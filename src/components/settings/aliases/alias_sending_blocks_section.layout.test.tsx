@@ -23,6 +23,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
+import { is_text_selectable } from "@/tests/text_selection";
+
 const long_email =
   "verylonglocalpartthatkeepsgoingwithoutanybreaks1234567890@an-extremely-long-custom-domain-name.example";
 
@@ -141,6 +143,19 @@ describe("AliasSendingBlocksSection layout", () => {
     expect(label).not.toBeNull();
     expect(label?.classList.contains("truncate")).toBe(true);
     expect(label?.closest(".aster_island_row_trailing")).toBeNull();
+  });
+
+  it("keeps addresses selectable in rows that ignore text selection", async () => {
+    await render_section();
+    const address = container.querySelector(`[title="${long_email}"]`)!;
+    const note = Array.from(container.querySelectorAll("span")).find(
+      (span) =>
+        span.childElementCount === 0 &&
+        span.textContent === "mail.sending_disabled_badge",
+    )!;
+
+    expect(is_text_selectable(address)).toBe(true);
+    expect(is_text_selectable(note)).toBe(false);
   });
 
   it("reflects the sending state on each switch", async () => {

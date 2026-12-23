@@ -268,6 +268,7 @@ let build_progress_ms = 0;
 let build_processed = 0;
 let build_token = 0;
 let build_owner_token = 0;
+let build_resumed = false;
 let build_resume: BuildResumePoint | null = null;
 let build_resume_timer: ReturnType<typeof setTimeout> | null = null;
 let build_resume_failures = 0;
@@ -669,6 +670,8 @@ function schedule_persist(): void {
   }, PERSIST_DEBOUNCE_MS);
 }
 
+let persist_done: Promise<void> = Promise.resolve();
+
 async function persist_now(): Promise<void> {
   if (device_traces_erased()) return;
   if (!active_account_id) return;
@@ -681,6 +684,12 @@ async function persist_now(): Promise<void> {
   }
 
   persist_running = true;
+
+  let finish_persist = (): void => undefined;
+
+  persist_done = new Promise<void>((resolve) => {
+    finish_persist = resolve;
+  });
 
   const account_key = active_account_id;
   const writing = Array.from(dirty_chunks);
@@ -785,7 +794,15 @@ async function persist_now(): Promise<void> {
       persist_rerun = false;
       void persist_now();
     }
+    finish_persist();
   }
+}
+
+async function flush_persist(): Promise<boolean> {
+  await persist_now();
+  while (persist_running) await persist_done;
+
+  return !device_traces_erased() && persist_failures === 0;
 }
 
 function read_store_record(
@@ -3074,6 +3091,7 @@ export async function build_index(options?: {
   const token = build_token;
 
   build_owner_token = token;
+  build_resumed = Boolean(resume || disk_resume);
   build_in_progress = true;
   build_progress_ms = now_ms();
   build_processed = 0;
@@ -3082,6 +3100,16 @@ export async function build_index(options?: {
     change_sync_storage_key(),
     fetch_change_sync_token(),
   ]).catch(() => [null, null] as const);
+
+  const resumed = build_resumed;
+  let change_seed_commit: Promise<void> | null = null;
+  const commit_change_seed = async (): Promise<void> => {
+    const [seed_key, seed_token] = await change_sync_seed;
+
+    if (!seed_key || !seed_token || token !== build_token) return;
+    if (resumed && read_change_sync_token(seed_key)) return;
+    await commit_change_position(seed_key, seed_token, [], token);
+  };
 
   const build_slicer = create_background_slicer();
   const stamp_at_start = current_build_stamp();
@@ -3163,6 +3191,7 @@ export async function build_index(options?: {
       if (has_more && next_cursor) {
         build_checkpoint = { cursor: next_cursor, processed };
         schedule_persist();
+        if (!resumed) change_seed_commit ??= commit_change_seed();
       }
 
       if (!has_more) {
@@ -3230,11 +3259,7 @@ export async function build_index(options?: {
     void persist_now();
     notify();
 
-    const [seed_key, seed_token] = await change_sync_seed;
-
-    if (seed_key && seed_token && token === build_token) {
-      store_change_sync_token(seed_key, seed_token);
-    }
+    await (change_seed_commit ?? commit_change_seed());
   } finally {
     if (build_owner_token === token) build_in_progress = false;
     schedule_persist();
@@ -3296,7 +3321,7 @@ export function sync_recent(
     return recent_sync.promise;
   }
 
-  const promise = run_sync_recent(notify_new, force).finally(() => {
+  const promise = run_sync_recent(notify_new).finally(() => {
     if (recent_sync?.promise === promise) recent_sync = null;
   });
 
@@ -3318,11 +3343,7 @@ function note_sync_failure(): void {
   schedule_resync();
 }
 
-async function run_sync_recent(
-  notify_new: boolean,
-  force: boolean,
-): Promise<SyncOutcome> {
-  if (build_in_progress && !force) return failed_sync();
+async function run_sync_recent(notify_new: boolean): Promise<SyncOutcome> {
   if (!has_vault_in_memory()) return failed_sync();
 
   prune_expired_suppressions();
@@ -3515,10 +3536,7 @@ async function run_sync_recent(
       server_changes.rebuild &&
       now_ms() - last_gap_rebuild_ms > GAP_REBUILD_MIN_INTERVAL_MS
     ) {
-      last_gap_rebuild_ms = now_ms();
-      serving_previous_build = true;
-      fully_built = false;
-      void build_index({ force: true });
+      rebuild_from_newest();
 
       return { ok: true, arrivals };
     }
@@ -3532,10 +3550,7 @@ async function run_sync_recent(
       page_oldest_ts > index_newest_ts &&
       now_ms() - last_gap_rebuild_ms > GAP_REBUILD_MIN_INTERVAL_MS
     ) {
-      last_gap_rebuild_ms = now_ms();
-      serving_previous_build = true;
-      fully_built = false;
-      void build_index({ force: true });
+      rebuild_from_newest();
 
       return { ok: true, arrivals };
     }
@@ -3548,6 +3563,17 @@ async function run_sync_recent(
 
     return failed_sync();
   }
+}
+
+function rebuild_from_newest(): void {
+  last_gap_rebuild_ms = now_ms();
+  serving_previous_build = true;
+  fully_built = false;
+  if (build_in_progress && build_resumed) {
+    build_token += 1;
+    build_in_progress = false;
+  }
+  void build_index({ force: true });
 }
 
 async function indexed_thread_count(): Promise<number> {
@@ -3640,6 +3666,27 @@ async function fetch_change_sync_token(): Promise<string | null> {
   }
 }
 
+function read_change_sync_token(storage_key: string): string | null {
+  try {
+    return localStorage.getItem(storage_key);
+  } catch {
+    return null;
+  }
+}
+
+async function commit_change_position(
+  storage_key: string,
+  value: string,
+  fetches: Promise<boolean>[],
+  token: number,
+): Promise<void> {
+  const fetched = await Promise.all(fetches);
+
+  if (!fetched.every(Boolean) || token !== build_token) return;
+  if (!(await flush_persist()) || token !== build_token) return;
+  store_change_sync_token(storage_key, value);
+}
+
 function store_change_sync_token(storage_key: string, value: string): void {
   try {
     localStorage.setItem(storage_key, value);
@@ -3652,6 +3699,7 @@ async function apply_changed_items(
   items: MailItem[],
   fetched_at: number,
   token: number,
+  fetches: Promise<boolean>[],
 ): Promise<boolean> {
   const received = items.filter(
     (item) => item.item_type === "received" && !is_recently_removed(item.id),
@@ -3681,6 +3729,18 @@ async function apply_changed_items(
   }
 
   void queue_envelope_fetch(fetch_ids, token, false);
+
+  if (fetch_ids.length > 0) {
+    const runs = envelope_fetch_runs.map((run) => run.promise);
+
+    fetches.push(
+      Promise.all(runs).then(
+        (results) =>
+          results.every(Boolean) &&
+          !fetch_ids.some((id) => envelope_fetch_queue.has(id)),
+      ),
+    );
+  }
 
   return changed;
 }
@@ -3953,6 +4013,7 @@ async function apply_server_changes(
     const query_since =
       rewind_sync_token(since, CHANGE_SYNC_OVERLAP_MS) ?? since;
     let cursor: string | undefined;
+    const fetches: Promise<boolean>[] = [];
 
     for (let page = 0; page < CHANGE_SYNC_MAX_PAGES; page += 1) {
       const fetched_at = now_ms();
@@ -3976,16 +4037,30 @@ async function apply_server_changes(
         }
       }
 
-      if (await apply_changed_items(data.items ?? [], fetched_at, token)) {
-        result.changed = true;
-      }
+      const applied = await apply_changed_items(
+        data.items ?? [],
+        fetched_at,
+        token,
+        fetches,
+      );
+
+      if (applied) result.changed = true;
 
       if (token !== build_token) return result;
 
       if (!data.has_more || !data.next_cursor) {
         const next = rewind_sync_token(data.sync_token, now_ms() - started_at);
 
-        if (next) store_change_sync_token(storage_key, next);
+        if (!next) return result;
+
+        const commit = commit_change_position(
+          storage_key,
+          next,
+          fetches,
+          token,
+        );
+
+        if (fetches.length === 0) await commit;
 
         return result;
       }
@@ -4559,14 +4634,8 @@ export function start_event_listeners(): void {
       build_in_progress = false;
     }
 
-    if (!fully_built) {
-      // The initial reconcile never finished (interrupted or wedged). Resume it
-      // instead of only running the cheap incremental sync, which bails while a
-      // build is in progress and would leave the index permanently incomplete.
-      void build_index();
-    } else {
-      schedule_resync();
-    }
+    if (!fully_built) void build_index();
+    schedule_resync();
   });
 
   on_mail_event(MAIL_EVENTS.MAIL_ITEM_UPDATED, (detail) => {
@@ -4669,7 +4738,10 @@ export async function init_category_index(): Promise<void> {
     return;
   }
 
+  const resumes_older_pages = build_checkpoint !== null;
+
   void build_index({ force: fully_built && entries_map.size === 0 });
+  if (resumes_older_pages) void sync_recent();
 }
 
 export interface CategoryMoveTarget {

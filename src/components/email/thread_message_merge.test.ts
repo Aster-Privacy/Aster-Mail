@@ -249,6 +249,37 @@ describe("rows that could not be fetched on a refresh", () => {
     expect(kept.timestamp).toBe("2026-10-01");
   });
 
+  it("replace a row that could not be opened so it is tried again", () => {
+    const failed = {
+      ...unavailable("a", "2026-10-01"),
+      payload_unavailable: undefined,
+      decrypt_failed: true,
+    };
+    const [kept] = keep_readable_bodies(
+      [failed],
+      [unavailable("a", "2026-10-01")],
+    );
+
+    expect(kept.payload_unavailable).toBe(true);
+    expect(kept.decrypt_failed).toBeUndefined();
+  });
+
+  it("keep a loaded row without text when a later open fails", () => {
+    const [kept] = keep_readable_bodies(
+      [message("a", "2026-10-01", "")],
+      [
+        {
+          ...unavailable("a", "2026-10-01"),
+          payload_unavailable: undefined,
+          decrypt_failed: true,
+        },
+      ],
+    );
+
+    expect(kept.sender_name).toBe("Sender");
+    expect(kept.decrypt_failed).toBeUndefined();
+  });
+
   it("give way to the opened message", () => {
     const [kept] = include_opened_message(
       [unavailable("a", "2026-10-02")],

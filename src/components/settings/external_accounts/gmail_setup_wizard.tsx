@@ -265,6 +265,7 @@ export function GmailSetupWizard({
                   className="w-full pe-10"
                   id="gmail-wizard-password"
                   maxLength={256}
+                  placeholder="xxxx xxxx xxxx xxxx"
                   type={show_password ? "text" : "password"}
                   value={form_password}
                   onChange={(event) =>

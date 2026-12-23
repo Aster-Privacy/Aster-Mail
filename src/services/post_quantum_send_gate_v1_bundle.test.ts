@@ -21,7 +21,7 @@
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
 
 vi.mock(
   "@/services/crypto/own_address_lookup",
@@ -216,7 +216,12 @@ function pq_ciphertext_of(encrypted_body: string): string | undefined {
 describe("post-quantum send gate for v1-signed recipient bundles", () => {
   const prompts: { missing: string[]; downgraded: string[] }[] = [];
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   beforeEach(() => {
+    vi.stubEnv("VITE_REQUIRE_SIGNED_RATCHET_KEYS", "1");
     h.vault = null;
     h.bundle = null;
     h.trust = null;

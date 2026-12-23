@@ -481,11 +481,13 @@ export function AliasesSection({
           <p className="text-[13px] text-[var(--text-muted)] mb-3">
             {t("settings.aliases_description")}
           </p>
-          <AliasUsageMeter
-            className="mb-3"
-            limit={max_count}
-            used={total_count}
-          />
+          {hook.alias_counts && max_count !== -1 && (
+            <AliasUsageMeter
+              className="mb-3"
+              limit={max_count}
+              used={total_count}
+            />
+          )}
         </div>
 
         <div className="px-4">
@@ -920,7 +922,7 @@ export function AliasesSection({
                             )}
                             <button
                               aria-label={t("common.delete_domain")}
-                              className="text-[var(--color-danger,#ef4444)] disabled:opacity-50"
+                              className="trash_btn text-[var(--color-danger,#ef4444)] disabled:opacity-50"
                               disabled={hook.domain_deleting_id === domain.id}
                               type="button"
                               onClick={() =>

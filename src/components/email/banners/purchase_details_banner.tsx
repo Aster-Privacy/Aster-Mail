@@ -164,6 +164,7 @@ function ReviewForm({
             data-testid="purchase_review_merchant"
             id={`${field_id}_merchant`}
             maxLength={MAX_FIELD_LENGTH}
+            placeholder={t("mail.merchant_placeholder")}
             size="sm"
             value={merchant_value}
             onChange={(event) => set_merchant_value(event.target.value)}
@@ -182,6 +183,7 @@ function ReviewForm({
             data-testid="purchase_review_order_id"
             id={`${field_id}_order`}
             maxLength={MAX_FIELD_LENGTH}
+            placeholder="123456"
             size="sm"
             value={order_value}
             onChange={(event) => set_order_value(event.target.value)}

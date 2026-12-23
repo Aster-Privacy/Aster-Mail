@@ -30,6 +30,7 @@ import {
 } from "@heroicons/react/24/solid";
 import { Button } from "@aster/ui";
 
+import { StatusAlert } from "@/components/ui/status_alert";
 import {
   Select,
   SelectContent,
@@ -1046,9 +1047,7 @@ export function AliasImportModal({
               onChange={handle_file_change}
             />
             {error_msg && (
-              <div className="px-3 py-2.5 rounded-lg text-sm bg-red-500/[0.08] border border-red-500/20 text-red-500">
-                {error_msg}
-              </div>
+              <StatusAlert tone="error">{error_msg}</StatusAlert>
             )}
           </div>
         )}
@@ -1138,7 +1137,7 @@ export function AliasImportModal({
                       className={[
                         "border-b border-[var(--aster-island-divider,var(--aster-floating-divider,var(--border-secondary)))] last:border-0",
                         row.status !== "invalid"
-                          ? "cursor-pointer hover:bg-[var(--aster-hover)]"
+                          ? "cursor-pointer select-none hover:bg-[var(--aster-hover)]"
                           : "opacity-50",
                       ].join(" ")}
                       onClick={() => row.status !== "invalid" && toggle_row(i)}
@@ -1154,7 +1153,10 @@ export function AliasImportModal({
                           onChange={() => toggle_row(i)}
                         />
                       </td>
-                      <td className="px-3 py-2 text-txt-primary font-mono truncate max-w-[220px]">
+                      <td
+                        className="px-3 py-2 text-txt-primary font-mono truncate max-w-[220px]"
+                        data-selectable=""
+                      >
                         {row.address}
                       </td>
                       <td className="px-3 py-2">

@@ -43,6 +43,7 @@ export const ENVELOPE_CAPABILITY_PGP_EXTERNAL_VERSION = 1;
 export const ENVELOPE_CAPABILITY_ADDRESS_IDENTITY_VERSION = 1;
 export const ENVELOPE_CAPABILITY_BOUND_VERSION = 3;
 export const ENVELOPE_CAPABILITY_STORED_KEY_VERSION = 1;
+export const ENVELOPE_CAPABILITY_STORED_FIELD_VERSION = 1;
 export const ENVELOPE_CAPABILITY_REPORT_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
 const ML_KEM_768_PUBLIC_KEY_LENGTH = 1184;
 
@@ -139,6 +140,7 @@ async function post_capability(
       address_identity_version,
       bound_envelope_version,
       stored_key_version,
+      stored_field_version: ENVELOPE_CAPABILITY_STORED_FIELD_VERSION,
       ratchet_sync_version: RATCHET_SYNC_VERSION_BOUND,
       recovery_backup_version: RECOVERY_BACKUP_VERSION_BOUND,
       recovery_lane_version: RECOVERY_LANE_CAPABILITY_VERSION,
@@ -292,7 +294,7 @@ export async function report_envelope_capability_if_due(
     ENVELOPE_CAPABILITY_ADDRESS_IDENTITY_VERSION,
   );
   const bound_marker = String(ENVELOPE_CAPABILITY_BOUND_VERSION);
-  const stored_key_marker = String(ENVELOPE_CAPABILITY_STORED_KEY_VERSION);
+  const stored_key_marker = `${ENVELOPE_CAPABILITY_STORED_KEY_VERSION}.${ENVELOPE_CAPABILITY_STORED_FIELD_VERSION}`;
   const lane_marker = String(RECOVERY_LANE_CAPABILITY_VERSION);
   const reported_x3dh_version = await resolve_reported_x3dh_version(
     deps.one_time_prekeys_readable,

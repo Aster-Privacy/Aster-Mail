@@ -365,6 +365,7 @@ export function HardwareKeysSection() {
                         autoFocus
                         className="!w-44 font-medium"
                         maxLength={100}
+                        placeholder={t("settings.key_name_placeholder")}
                         size="sm"
                         type="text"
                         value={rename_draft}
@@ -415,7 +416,7 @@ export function HardwareKeysSection() {
                         <PencilIcon className="w-4 h-4" />
                       </IslandIconButton>
                       <IslandIconButton
-                        className="text-txt-secondary hover:text-txt-primary"
+                        className="trash_btn text-txt-secondary hover:text-txt-primary"
                         disabled={removing_key_id === key.id}
                         label={t("common.delete")}
                         size="sm"

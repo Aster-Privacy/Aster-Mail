@@ -316,6 +316,7 @@ export function RecoverDataModal({
           disabled={recovering}
           id={field_id}
           maxLength={128}
+          placeholder={t("settings.enter_your_password_placeholder")}
           type={show_password ? "text" : "password"}
           value={password}
           onChange={(e) => set_password(clamp_password(e.target.value))}

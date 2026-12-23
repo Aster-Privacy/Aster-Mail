@@ -29,7 +29,11 @@ import {
   resolve_attachment_meta,
   DEFAULT_ATTACHMENT_CONTENT_TYPE,
 } from "@/services/crypto/attachment_crypto";
-import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
+import {
+  has_envelope_attachment_keys,
+  listed_attachment_rows,
+} from "@/services/crypto/inbound_attachment_keys";
+import { is_decrypt_pending } from "@/services/crypto/decrypt_readiness";
 import { get_type_label, get_type_color } from "@/lib/attachment_utils";
 
 export interface AttachmentPreviewInfo {
@@ -45,6 +49,7 @@ export interface AttachmentPreviewInfo {
 export interface AttachmentPreviewEntry {
   state: "loading" | "loaded" | "error";
   attachments: AttachmentPreviewInfo[];
+  unresolved?: "with_keys" | "without_keys";
 }
 
 interface CacheEntry {
@@ -98,6 +103,27 @@ function build_initial_state(
   }
 
   return map;
+}
+
+const AWAITING_KEYS_ENTRY: AttachmentPreviewEntry = {
+  state: "loading",
+  attachments: [],
+};
+
+function settled_entry(
+  mail_id: string,
+  entry: AttachmentPreviewEntry | undefined,
+  is_row_pending: boolean,
+): AttachmentPreviewEntry | undefined {
+  if (!entry?.unresolved) return entry;
+
+  const is_awaiting_keys =
+    is_row_pending ||
+    is_decrypt_pending(mail_id) ||
+    (entry.unresolved === "without_keys" &&
+      has_envelope_attachment_keys(mail_id));
+
+  return is_awaiting_keys ? AWAITING_KEYS_ENTRY : entry;
 }
 
 export function same_preview_entry(
@@ -206,9 +232,10 @@ export function use_attachment_previews(
         }
 
         const results = new Map<string, AttachmentPreviewEntry>();
-        const unresolved = new Set<string>();
 
-        const decrypt_promises = ids_to_fetch.map(async (mail_id) => {
+        const resolve_row = async (mail_id: string) => {
+          const had_keys = has_envelope_attachment_keys(mail_id);
+          let is_unresolved = false;
           const items = listed_attachment_rows(
             response.data!.items[mail_id] || [],
           );
@@ -229,7 +256,7 @@ export function use_attachment_previews(
                 size_bytes: item.size_bytes,
               });
 
-              if (meta.is_placeholder) unresolved.add(mail_id);
+              if (meta.is_placeholder) is_unresolved = true;
 
               const filename =
                 meta.filename ?? t("common.encrypted_attachment");
@@ -248,10 +275,26 @@ export function use_attachment_previews(
             }),
           );
 
-          results.set(mail_id, { state: "loaded", attachments });
-        });
+          results.set(mail_id, {
+            state: "loaded",
+            attachments,
+            unresolved: !is_unresolved
+              ? undefined
+              : had_keys
+                ? "with_keys"
+                : "without_keys",
+          });
+        };
 
-        await Promise.allSettled(decrypt_promises);
+        await Promise.allSettled(ids_to_fetch.map(resolve_row));
+
+        const keyed_since = ids_to_fetch.filter(
+          (mail_id) =>
+            results.get(mail_id)?.unresolved === "without_keys" &&
+            has_envelope_attachment_keys(mail_id),
+        );
+
+        await Promise.allSettled(keyed_since.map(resolve_row));
 
         if (controller.signal.aborted) return;
 
@@ -267,7 +310,7 @@ export function use_attachment_previews(
           for (const [mail_id, entry] of results) {
             next.set(mail_id, entry);
 
-            if (!unresolved.has(mail_id)) {
+            if (!entry.unresolved) {
               preview_cache.set(mail_id, { entry, timestamp: now });
             }
           }
@@ -346,12 +389,24 @@ export function use_attachment_previews(
     };
   }, []);
 
+  const pending_rows = useMemo(
+    () =>
+      new Set(
+        emails.filter((row) => row.is_decrypt_pending).map((row) => row.id),
+      ),
+    [emails],
+  );
+
   const merged = useMemo(() => {
     const result = new Map<string, AttachmentPreviewEntry>();
 
     for (const [email_id, member_ids] of group_map) {
       if (member_ids.length <= 1) {
-        const entry = raw_previews.get(email_id);
+        const entry = settled_entry(
+          email_id,
+          raw_previews.get(email_id),
+          pending_rows.has(email_id),
+        );
 
         if (entry) result.set(email_id, entry);
         continue;
@@ -363,7 +418,11 @@ export function use_attachment_previews(
       let any_loaded = false;
 
       for (const mid of member_ids) {
-        const entry = raw_previews.get(mid);
+        const entry = settled_entry(
+          mid,
+          raw_previews.get(mid),
+          pending_rows.has(mid),
+        );
 
         if (!entry) {
           any_loading = true;

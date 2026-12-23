@@ -551,7 +551,7 @@ export function FamilySection({
                 </div>
                 {is_owner && (
                   <button
-                    className="shrink-0 rounded-lg bg-[var(--mobile-bg-card-hover)] p-2 active:opacity-70"
+                    className="trash_btn shrink-0 rounded-lg bg-[var(--mobile-bg-card-hover)] p-2 active:opacity-70"
                     type="button"
                     onClick={() => set_revoke_target(invite)}
                   >

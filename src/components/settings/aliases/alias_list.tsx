@@ -263,7 +263,7 @@ function UndecryptableAliasCard({
       </div>
       {!removed && (
         <Button
-          className={`h-8 w-8 flex-shrink-0 ${
+          className={`trash_btn h-8 w-8 flex-shrink-0 ${
             orphaned
               ? "text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)]"
               : "text-[var(--color-danger)] hover:bg-[var(--aster-hover)]"

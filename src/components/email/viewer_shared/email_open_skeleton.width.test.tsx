@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -78,5 +78,22 @@ describe("EmailOpenSkeleton column", () => {
     expect(classes_of(column())).toEqual(
       expect.arrayContaining(["mx-auto", "w-full", "max-w-4xl"]),
     );
+  });
+
+  it("fills the pane with a loading layout within a tenth of a second", () => {
+    vi.useFakeTimers();
+    try {
+      act(() => root.render(<EmailOpenSkeleton variant="full" />));
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+
+      expect(
+        container.querySelectorAll(".aster_skeleton").length,
+      ).toBeGreaterThan(3);
+      expect(container.textContent).toBe("");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

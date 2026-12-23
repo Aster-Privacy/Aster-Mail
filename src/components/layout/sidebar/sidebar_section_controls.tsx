@@ -97,3 +97,18 @@ export function SidebarExpandRow({
     </button>
   );
 }
+
+interface SidebarEmptyRowProps {
+  children: ReactNode;
+}
+
+export function SidebarEmptyRow({ children }: SidebarEmptyRowProps) {
+  return (
+    <p
+      className="flex min-h-8 items-center py-1.5 ps-[38px] pe-2.5 text-[13px] leading-5 text-txt-muted"
+      data-sidebar-empty
+    >
+      {children}
+    </p>
+  );
+}

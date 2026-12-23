@@ -435,7 +435,7 @@ export function ScheduledPopupViewer({
         <Button
           data-no-drag
           aria-label={t("mail.cancel_scheduled_email")}
-          className="h-7 w-7 text-txt-muted hover:text-txt-primary"
+          className="trash_btn h-7 w-7 text-txt-muted hover:text-txt-primary"
           disabled={is_cancelling}
           size="icon"
           variant="ghost"

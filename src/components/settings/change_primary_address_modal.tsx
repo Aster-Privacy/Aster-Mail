@@ -84,6 +84,7 @@ import { clamp_password } from "@/services/sanitize";
 import { is_composing } from "@/utils/ime";
 import { apply_input_transform } from "@/utils/input_transform";
 import { ignore_error } from "@/lib/ignore_error";
+import { changeable_primary_domains } from "@/lib/mail_domains";
 import { format_date } from "@/utils/date_format";
 import {
   derive_current_account_proof,
@@ -91,7 +92,6 @@ import {
   user_hash_pin_key,
 } from "@/services/crypto/login_proof";
 
-const PRIMARY_DOMAINS = ["astermail.org", "aster.cx"];
 const CODE_LENGTH = 6;
 const REPUBLISH_TIMEOUT_MS = 30000;
 
@@ -314,10 +314,14 @@ export function ChangePrimaryAddressModal({
   const { user } = use_auth();
 
   const current_address = eligibility.current_address;
+  const primary_domains = useMemo(
+    () => changeable_primary_domains(eligibility.offered_domains),
+    [eligibility.offered_domains],
+  );
 
   const [step, set_step] = useState<Step>("intro");
   const [local_part, set_local_part] = useState("");
-  const [domain, set_domain] = useState(PRIMARY_DOMAINS[0]);
+  const [domain, set_domain] = useState(primary_domains[0]);
   const [checking, set_checking] = useState(false);
   const [is_available, set_is_available] = useState<boolean | null>(null);
   const [consumes_alias, set_consumes_alias] = useState(false);
@@ -355,12 +359,12 @@ export function ChangePrimaryAddressModal({
 
         return (
           at > 0 &&
-          PRIMARY_DOMAINS.includes(address.slice(at + 1).toLowerCase()) &&
+          primary_domains.includes(address.slice(at + 1).toLowerCase()) &&
           address.toLowerCase() !== current_address.toLowerCase() &&
           validate_primary_local_part(address.slice(0, at).toLowerCase()).valid
         );
       }),
-    [alias_addresses, current_address],
+    [alias_addresses, current_address, primary_domains],
   );
 
   const next_change_line = useMemo(() => {
@@ -429,7 +433,7 @@ export function ChangePrimaryAddressModal({
 
     set_step("intro");
     set_local_part("");
-    set_domain(PRIMARY_DOMAINS[0]);
+    set_domain(primary_domains[0]);
     set_checking(false);
     set_is_available(null);
     set_consumes_alias(false);
@@ -938,7 +942,7 @@ export function ChangePrimaryAddressModal({
                     <span className="truncate">{domain}</span>
                   </SelectTrigger>
                   <SelectContent>
-                    {PRIMARY_DOMAINS.map((d) => (
+                    {primary_domains.map((d) => (
                       <SelectItem key={d} value={d}>
                         {d}
                       </SelectItem>
@@ -1115,6 +1119,7 @@ export function ChangePrimaryAddressModal({
                 autoCapitalize="none"
                 autoCorrect="off"
                 id="primary-address-confirm"
+                placeholder={new_address}
                 spellCheck={false}
                 value={confirm_text}
                 onChange={(e) => set_confirm_text(e.target.value)}

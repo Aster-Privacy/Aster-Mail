@@ -160,7 +160,30 @@ export function assemble_known_rows(
 }
 
 export function is_pending_row(row: InboxEmail): boolean {
-  return row.is_encrypted === true;
+  return row.is_encrypted === true || row.is_decrypt_pending === true;
+}
+
+export interface RowTextState {
+  is_sender_pending: boolean;
+  is_subject_pending: boolean;
+  is_preview_pending: boolean;
+  is_unreadable: boolean;
+}
+
+export function row_text_state(row: InboxEmail): RowTextState {
+  const is_pending = row.is_decrypt_pending === true;
+  const is_sealed = row.is_encrypted === true && !row.subject;
+
+  return {
+    is_sender_pending: is_pending && is_sealed,
+    is_subject_pending: is_pending && !row.subject,
+    is_preview_pending: is_pending,
+    is_unreadable: is_sealed && !is_pending,
+  };
+}
+
+export function has_decrypting_rows(rows: readonly InboxEmail[]): boolean {
+  return rows.some((row) => row.is_decrypt_pending === true);
 }
 
 export function has_pending_rows(rows: readonly InboxEmail[]): boolean {

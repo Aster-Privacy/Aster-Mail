@@ -100,6 +100,21 @@ describe("domain pricing panel", () => {
     document.body.removeChild(container);
   });
 
+  it("keeps the sort button as tall as the search field", async () => {
+    mocked_prices.mockResolvedValue({
+      data: { prices: [entry("com", 1200)], cart_max: 5 },
+    } as never);
+    await render_panel();
+
+    const height_of = (id: string) =>
+      Array.from(
+        container.querySelector(`[data-testid="${id}"]`)!.classList,
+      ).filter((name) => /^!?h-/.test(name));
+
+    expect(height_of("domain-pricing-filter")).toEqual(["h-11"]);
+    expect(height_of("domain-pricing-sort")).toEqual(["!h-11"]);
+  });
+
   it("filters endings and shows an empty state", async () => {
     mocked_prices.mockResolvedValue({
       data: { prices: [entry("com", 1200), entry("io", 3000)], cart_max: 5 },

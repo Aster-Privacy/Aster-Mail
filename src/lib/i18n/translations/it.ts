@@ -766,6 +766,13 @@ export const it = {
     tag_icon_code: "Codice",
     tag_icon_key: "Chiave",
     tag_icon_link: "Collegamento",
+    tag_icon_graduation: "Tocco di laurea",
+    tag_icon_book: "Libro",
+    tag_icon_pencil: "Matita",
+    tag_icon_calculator: "Calcolatrice",
+    tag_icon_beaker: "Becher",
+    tag_icon_language: "Lingua",
+    pronouns_placeholder: "lei, lui, loro",
     tag_icon_package: "Pacco",
     tag_icon_home: "Home",
     tag_icon_truck: "Camion",
@@ -1191,7 +1198,7 @@ export const it = {
     failed_to_send_verification:
       "Impossibile inviare l'email di verifica. Riprova tra qualche istante.",
     failed_to_load_email:
-      "Questa email non si è caricata. Prova ad aggiornare la pagina. L'email è al sicuro sul server.",
+      "Questa email non si è caricata.",
     failed_to_decrypt_email:
       "Impossibile aprire questa email su questo dispositivo. Aggiorna la pagina. Se il problema persiste, esci e accedi di nuovo.",
     failed_to_disable_2fa:
@@ -1400,7 +1407,9 @@ export const it = {
       "Non è stato possibile aggiungere alcuni allegati a questo messaggio.",
     image: "Immagine",
     system_email_tip: "Questa è un’email di sistema di Aster",
-    personal_label_tip: "Hai creato l’etichetta «{{label}}»",
+    chip_folder_tip: "Cartella: {{folder}}",
+    chip_label_tip: "Etichetta: {{label}}",
+    chip_domain_tip: "Inviato a un indirizzo di {{domain}}",
     system: "Sistema",
     failed_to_permanently_delete:
       "Questi elementi non sono stati rimossi. Riprova.",
@@ -6075,6 +6084,10 @@ export const it = {
     partner_field_audience: "Visitatori o follower al mese",
     partner_field_commission: "Tasso di commissione",
     partner_field_plan: "Come intendi promuovere Aster",
+    partner_company_placeholder: "Recensioni Esempio",
+    partner_contact_name_placeholder: "Andrea Rossi",
+    partner_plan_placeholder:
+      "Aggiungerò Aster alla mia guida alle email private e lo recensirò in un video.",
     partner_site_type_review_site: "Sito di recensioni o confronti",
     partner_site_type_blog: "Blog o pubblicazione",
     partner_site_type_video: "Canale video o social",
@@ -6090,6 +6103,9 @@ export const it = {
     partner_choose: "Scegli un'opzione",
     partner_higher_rate_hint:
       "Nel tuo piano, indica il tasso che desideri e il pubblico che puoi raggiungere.",
+    device_type_desktop: "Desktop",
+    device_type_mobile: "Dispositivo mobile",
+    device_type_web: "Browser web",
     partner_plan_hint:
       "Includi le pagine, le liste o i video in cui apparirebbe Aster.",
     partner_apply_note:
@@ -6839,6 +6855,10 @@ export const it = {
       "La modifica è disattivata perché questo dominio è scaduto. Rinnovalo per apportare modifiche.",
     purchased_dns_lock_suspended:
       "La modifica è disattivata perché questo dominio è sospeso.",
+    purchased_dns_lock_editing_off:
+      "Puoi visualizzare questi record, ma al momento la modifica non è disponibile.",
+    purchased_dns_no_zone:
+      "Aster non gestisce i record DNS di questo dominio. Per modificarli, contatta l'assistenza.",
     purchased_dns_unlock_title: "Conferma la tua identità",
     purchased_dns_add: "Aggiungi record",
     purchased_dns_add_title: "Aggiungi record",
@@ -11670,6 +11690,8 @@ export const it = {
     order_details: "Dettagli dell'ordine",
     ordered_on: "Ordinato il {{date}}",
     merchant: "Venditore",
+    merchant_placeholder: "Nome del negozio o dell'azienda",
+    add_subject_placeholder: "Aggiungi un oggetto",
     order_number_label: "Numero d'ordine",
     show_details: "Mostra dettagli",
     hide_details: "Nascondi dettagli",
@@ -11786,6 +11808,19 @@ export const it = {
     scheduled_label: "Programmata",
     trashed_label: "Cestinata",
     spam_label: "Spam",
+    spam_tip_general: "Questo messaggio si trova nella cartella Spam.",
+    spam_tip_moved:
+      "Questo messaggio è stato spostato nello spam dopo l'arrivo.",
+    spam_tip_sender:
+      "Hai scelto di inviare allo spam i messaggi di questo mittente.",
+    spam_tip_rule:
+      "Una delle tue regole o impostazioni dell'indirizzo ha inviato questo messaggio allo spam.",
+    spam_tip_filter:
+      "Il filtro antispam ha segnalato questo messaggio come probabile spam.",
+    spam_tip_filter_unconfirmed:
+      "Il filtro antispam ha segnalato questo messaggio, che non ha superato i controlli che confermano chi l'ha inviato.",
+    spam_tip_caution:
+      "Non aprire link o allegati e non condividere dati personali, a meno che tu non ti fidi del mittente.",
     attachment_chips_more: "+{{count}} altri",
     page_of_total: "Pagina {{current}} di {{total}}",
     page_jump_newest: "Più recenti",
@@ -13892,6 +13927,10 @@ export const it = {
     rotated: "Chiavi della casella rinnovate",
     rotate_conflict:
       "L'elenco dei membri è cambiato durante il rinnovo delle chiavi. Aster ha aggiornato l'elenco. Prova di nuovo a rinnovare le chiavi.",
+    grant_revoked_open_mailbox:
+      "Accesso rimosso. Per completare il rinnovo delle chiavi, apri la casella.",
+    rotated_open_mailbox:
+      "Password della casella rinnovata. Per completare il rinnovo delle chiavi, apri la casella.",
     revoke_rotation_pending:
       "Accesso rimosso, ma non è stato possibile rinnovare le chiavi. Per completare, tocca Rinnova chiavi. Fino ad allora il membro conserva l'accesso.",
     created_grant_pending:
@@ -14728,8 +14767,10 @@ export const it = {
       "Questo è l'unico dispositivo approvato per Aster Guard, quindi non puoi rimuoverlo né disconnetterlo. Approva prima un altro dispositivo o disattiva Aster Guard.",
     error_backup_device_required:
       "Per attivare Aster Guard, accedi prima ad Aster su un secondo dispositivo, come il tuo telefono o un altro computer.",
-    setup_needs_backup_device:
-      "Per configurare Aster Guard, accedi prima ad Aster su un secondo dispositivo, come il tuo telefono o un altro computer. Dopo la configurazione, aggiungi quel dispositivo ad Aster Guard per poter approvare gli accessi anche se perdi questo.",
+    step_phone_title: "Attivalo dal telefono",
+    step_phone_body: "Apri Aster Mail e vai su Impostazioni > Aster Guard.",
+    step_device_title: "Aggiungi un secondo dispositivo",
+    step_device_body: "Accedi da un altro telefono o computer per avere una riserva.",
     error_device_pending:
       "Questo dispositivo potrà approvare richieste a partire dalle {{time}}.",
     error_device_pending_soon:
@@ -15512,5 +15553,58 @@ export const it = {
     screener_bypass_allowlist: "lista bianca, mittenti sicuri",
     screener_decisions_title:
       "accettare, mittenti bloccati, cambiare decisione",
+  },
+  plan_pricing: {
+    title: "Un piano per tutto Aster.",
+    subtitle:
+      "Ogni piano include posta e calendario con crittografia end-to-end, e ogni piano a pagamento ha una garanzia di rimborso di 30 giorni.",
+    tabs_label: "Tipo di piano",
+    tab_personal: "Aster Personal",
+    tab_family: "Aster Family",
+    billing_label: "Periodo di fatturazione",
+    monthly: "Mensile",
+    annual: "Annuale",
+    save_note: "Risparmia fino al {{ percent }}% con il pagamento annuale",
+    most_popular: "Più scelto",
+    free_no_card: "Gratis per sempre. Nessuna carta richiesta.",
+    per_month_annual: "al mese, {{ amount }} fatturati ogni anno",
+    per_month_monthly: "al mese, con fatturazione mensile",
+    save_per_year: "Risparmi {{ amount }} all'anno",
+    save_if_annual: "Risparmia {{ amount }} con la fatturazione annuale",
+    cta_free: "Inizia gratis",
+    cta_plan: "Passa a {{ plan }}",
+    card_guarantee: "Garanzia di rimborso di 30 giorni",
+    apps_label: "App incluse",
+    list_first: "{{ plan }} include:",
+    list_next: "Tutto ciò che include {{ plan }}, più:",
+    up_to: "Fino a {{ number }}",
+    unlimited: "Illimitati",
+    storage: "di spazio crittografato",
+    shared_storage: "di spazio condiviso",
+    accounts: "account separati",
+    alias_one: "alias email",
+    aliases: "alias email",
+    domain_one: "dominio personalizzato",
+    domains: "domini personalizzati",
+    external_account_one: "account di posta collegato",
+    external_accounts: "account di posta collegati",
+    folders: "cartelle, etichette e regole di posta",
+    attachments: "di allegati",
+    calendar_one_booking: "calendari e 1 pagina di prenotazione",
+    calendar_bookings: "calendari e {{ booking }} pagine di prenotazione",
+    privacy: "Crittografia end-to-end e blocco dei tracker",
+    bridge: "Usa la tua email Aster in altre app di posta",
+    vanguard: "Blocco app Aster Vanguard e modalità di isolamento",
+    display_address: "Dominio o alias come indirizzo principale",
+    family_aliases: "Alias di famiglia condivisi",
+    notes_line:
+      "I prezzi sono in dollari statunitensi. Il primo piano a pagamento ha una garanzia di rimborso di 30 giorni e puoi annullare quando vuoi.",
+    compare_all: "Confronta tutte le funzionalità",
+    discounts_line:
+      "Studenti e giornalisti ottengono il 30% di sconto su Star, Nova e Supernova per 12 mesi dopo la verifica.",
+    discounts_link: "Verifica se hai i requisiti",
+    shared_line:
+      "Per condividere un piano, scegli Duo per due persone o Family per un massimo di sei.",
+    shared_link: "Confronta Duo e Family",
   },
 };

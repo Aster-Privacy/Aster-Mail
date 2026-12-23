@@ -35,6 +35,11 @@ const h = vi.hoisted(() => ({
   status: null as GuardStatus | null,
   refresh: vi.fn(async () => undefined),
   wizard_open: false,
+  show_toast: vi.fn(),
+}));
+
+vi.mock("@/components/toast/simple_toast", () => ({
+  show_toast: h.show_toast,
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -157,6 +162,7 @@ beforeEach(() => {
   h.status = null;
   h.wizard_open = false;
   h.refresh.mockClear();
+  h.show_toast.mockClear();
 });
 
 afterEach(() => {
@@ -180,16 +186,20 @@ describe("guard_setup_blocked", () => {
 });
 
 describe("guard section setup button", () => {
-  it("disables setup and explains why without a second device", () => {
+  it("explains why setup can't start without a second device", () => {
     h.status = make_status({ backup_device_available: false });
     render();
     const button = find("guard_set_up") as HTMLButtonElement;
 
-    expect(button.disabled).toBe(true);
+    expect(button.disabled).toBe(false);
     expect(find("guard_setup_needs_backup")?.textContent).toBe(
-      "guard.setup_needs_backup_device",
+      "guard.step_device_body",
     );
     act(() => button.click());
+    expect(h.show_toast).toHaveBeenCalledWith(
+      "guard.error_backup_device_required",
+      "info",
+    );
     expect(find("guard_wizard")).toBeNull();
   });
 
@@ -208,7 +218,7 @@ describe("guard section setup button", () => {
     h.status = make_status();
     render();
     expect(find("guard_setup_on_phone_hint")?.textContent).toBe(
-      "guard.setup_on_phone",
+      "guard.step_phone_body",
     );
   });
 

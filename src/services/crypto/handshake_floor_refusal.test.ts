@@ -20,7 +20,7 @@
 //
 import type { PrekeyBundle } from "./x3dh";
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   floor: "unreadable" as unknown,
@@ -95,7 +95,24 @@ describe("account bound contact served a lower version", () => {
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("refuses to lower a remembered floor when the signing key is withheld", async () => {
+  it("keeps the remembered version and records it when the signing key is withheld", async () => {
+    expect(
+      await lowest_accepted_handshake(
+        PEER,
+        5,
+        { ...served_v4, signing_public_key: null, account_signature: null },
+        true,
+      ),
+    ).toBe(5);
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
+  });
+
+  it("refuses to lower a remembered floor when the signing key is withheld and the floor is enforced", async () => {
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "1");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
     await expect(
       lowest_accepted_handshake(
         PEER,

@@ -39,6 +39,7 @@ import {
   SidebarTagRow,
 } from "@aster/ui";
 import { CountBadge } from "@/components/common/count_badge";
+import { SidebarRowTrailing } from "@/components/common/sidebar_row_trailing";
 import { RailUnreadDot } from "@/components/common/rail_unread_dot";
 
 import {
@@ -47,6 +48,7 @@ import {
   run_scope_drop,
 } from "@/components/email/inbox/category_drag";
 import { NavSectionSkeleton } from "@/components/common/nav_section_skeleton";
+import { SidebarEmptyRow } from "@/components/layout/sidebar/sidebar_section_controls";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { TagContextMenu } from "@/components/tags/tag_context_menu";
 import { tag_icon_map } from "@/components/ui/email_tag";
@@ -442,10 +444,12 @@ export const SidebarTags = memo(function SidebarTags({
                     tag_icon={RowIcon}
                     trailing={
                       unread_count > 0 ? (
-                        <CountBadge
-                          count={unread_count}
-                          is_active={effective_selected === tag_item_id}
-                        />
+                        <SidebarRowTrailing>
+                          <CountBadge
+                            count={unread_count}
+                            is_active={effective_selected === tag_item_id}
+                          />
+                        </SidebarRowTrailing>
                       ) : undefined
                     }
                   />
@@ -472,8 +476,11 @@ export const SidebarTags = memo(function SidebarTags({
           (!is_loading || load_stalled) &&
           !is_collapsed &&
           !section_collapsed &&
-          show_failure &&
-          on_retry && <LoadFailedNotice compact on_retry={on_retry} />}
+          (show_failure && on_retry ? (
+            <LoadFailedNotice compact on_retry={on_retry} />
+          ) : (
+            <SidebarEmptyRow>{t("common.no_labels_yet")}</SidebarEmptyRow>
+          ))}
       </div>
     </>
   );

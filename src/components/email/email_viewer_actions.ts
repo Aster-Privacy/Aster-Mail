@@ -583,6 +583,7 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
         message: deps.t("common.message_archived"),
         action_type: "archive",
         email_ids: archive_ids,
+        conversation_ids: [deps.email_id],
         on_undo: async () => {
           if (deltas) revert_stat_deltas(deltas);
           const undo_result = await batch_unarchive({ ids: archive_ids });
@@ -891,6 +892,7 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
         message: deps.t("common.message_moved_to_trash"),
         action_type: "trash",
         email_ids: trashed_ids,
+        conversation_ids: [deps.email_id],
         on_undo: async () => {
           revert_stat_deltas(deltas);
 

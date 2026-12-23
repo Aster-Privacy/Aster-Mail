@@ -66,6 +66,7 @@ export interface TranslationNamespace {
   settings_search: SettingsSearchTranslations;
   guard: GuardTranslations;
   settings_keywords: SettingsKeywordsTranslations;
+  plan_pricing: PlanPricingTranslations;
 }
 
 export interface SettingsKeywordsTranslations {
@@ -765,6 +766,8 @@ export interface SharedMailboxesTranslations {
   rotation_explainer: string;
   rotate: string;
   rotated: string;
+  grant_revoked_open_mailbox: string;
+  rotated_open_mailbox: string;
   rotate_conflict: string;
   revoke_rotation_pending: string;
   created_grant_pending: string;
@@ -1927,6 +1930,13 @@ export interface CommonTranslations {
   tag_icon_code: string;
   tag_icon_key: string;
   tag_icon_link: string;
+  tag_icon_graduation: string;
+  tag_icon_book: string;
+  tag_icon_pencil: string;
+  tag_icon_calculator: string;
+  tag_icon_beaker: string;
+  tag_icon_language: string;
+  pronouns_placeholder: string;
   tag_icon_package: string;
   tag_icon_home: string;
   tag_icon_truck: string;
@@ -2548,7 +2558,9 @@ export interface CommonTranslations {
   forward_attachments_unavailable: string;
   image: string;
   system_email_tip: string;
-  personal_label_tip: string;
+  chip_folder_tip: string;
+  chip_label_tip: string;
+  chip_domain_tip: string;
   system: string;
   failed_to_permanently_delete: string;
   failed_to_delete_emails: string;
@@ -6437,6 +6449,8 @@ export interface SettingsTranslations {
   purchased_dns_lock_payment: string;
   purchased_dns_lock_lapsed: string;
   purchased_dns_lock_suspended: string;
+  purchased_dns_lock_editing_off: string;
+  purchased_dns_no_zone: string;
   purchased_dns_unlock_title: string;
   purchased_dns_add: string;
   purchased_dns_add_title: string;
@@ -8789,6 +8803,9 @@ export interface SettingsTranslations {
   partner_field_audience: string;
   partner_field_commission: string;
   partner_field_plan: string;
+  partner_company_placeholder: string;
+  partner_contact_name_placeholder: string;
+  partner_plan_placeholder: string;
   partner_site_type_review_site: string;
   partner_site_type_blog: string;
   partner_site_type_video: string;
@@ -8803,6 +8820,9 @@ export interface SettingsTranslations {
   partner_commission_higher: string;
   partner_choose: string;
   partner_higher_rate_hint: string;
+  device_type_desktop: string;
+  device_type_mobile: string;
+  device_type_web: string;
   partner_plan_hint: string;
   partner_apply_note: string;
   partner_send: string;
@@ -10528,6 +10548,8 @@ export interface MailTranslations {
   order_details: string;
   ordered_on: string;
   merchant: string;
+  merchant_placeholder: string;
+  add_subject_placeholder: string;
   order_number_label: string;
   show_details: string;
   hide_details: string;
@@ -10641,6 +10663,13 @@ export interface MailTranslations {
   scheduled_label: string;
   trashed_label: string;
   spam_label: string;
+  spam_tip_general: string;
+  spam_tip_moved: string;
+  spam_tip_sender: string;
+  spam_tip_rule: string;
+  spam_tip_filter: string;
+  spam_tip_filter_unconfirmed: string;
+  spam_tip_caution: string;
   show_trimmed_content: string;
   search_exact_match: string;
   bounced: string;
@@ -11578,6 +11607,56 @@ export interface SurveyTranslations {
   submitted_thanks: string;
 }
 
+export interface PlanPricingTranslations {
+  title: string;
+  subtitle: string;
+  tabs_label: string;
+  tab_personal: string;
+  tab_family: string;
+  billing_label: string;
+  monthly: string;
+  annual: string;
+  save_note: string;
+  most_popular: string;
+  free_no_card: string;
+  per_month_annual: string;
+  per_month_monthly: string;
+  save_per_year: string;
+  save_if_annual: string;
+  cta_free: string;
+  cta_plan: string;
+  card_guarantee: string;
+  apps_label: string;
+  list_first: string;
+  list_next: string;
+  up_to: string;
+  unlimited: string;
+  storage: string;
+  shared_storage: string;
+  accounts: string;
+  alias_one: string;
+  aliases: string;
+  domain_one: string;
+  domains: string;
+  external_account_one: string;
+  external_accounts: string;
+  folders: string;
+  attachments: string;
+  calendar_one_booking: string;
+  calendar_bookings: string;
+  privacy: string;
+  bridge: string;
+  vanguard: string;
+  display_address: string;
+  family_aliases: string;
+  notes_line: string;
+  compare_all: string;
+  discounts_line: string;
+  discounts_link: string;
+  shared_line: string;
+  shared_link: string;
+}
+
 export interface GuardTranslations {
   step_up_title: string;
   step_up_description: string;
@@ -11856,7 +11935,10 @@ export interface GuardTranslations {
   error_request_conflict: string;
   error_last_device: string;
   error_backup_device_required: string;
-  setup_needs_backup_device: string;
+  step_phone_title: string;
+  step_phone_body: string;
+  step_device_title: string;
+  step_device_body: string;
   error_device_pending: string;
   error_device_pending_soon: string;
   error_held: string;
@@ -11915,6 +11997,7 @@ export type TranslationKey =
   | `calendar.${keyof CalendarTranslations}`
   | `settings_search.${keyof SettingsSearchTranslations}`
   | `guard.${keyof GuardTranslations}`
-  | `settings_keywords.${keyof SettingsKeywordsTranslations}`;
+  | `settings_keywords.${keyof SettingsKeywordsTranslations}`
+  | `plan_pricing.${keyof PlanPricingTranslations}`;
 
 export type Translations = TranslationNamespace;

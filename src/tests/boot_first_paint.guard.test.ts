@@ -306,6 +306,40 @@ describe("boot screen failures", () => {
     expect(boot_loader_state()).toBe("failed");
   });
 
+  it("keeps loading through a browser notice with no error", () => {
+    window.dispatchEvent(
+      new ErrorEvent("error", {
+        message:
+          "ResizeObserver loop completed with undelivered notifications.",
+      }),
+    );
+
+    expect(boot_loader_state()).toBe("");
+  });
+
+  it("keeps loading through an error from an extension", () => {
+    window.dispatchEvent(
+      new ErrorEvent("error", {
+        error: new Error("extension"),
+        filename: "chrome-extension://abc/content.js",
+      }),
+    );
+
+    expect(boot_loader_state()).toBe("");
+  });
+
+  it("leaves errors to the app once it is running", () => {
+    const release = hold_boot_loader();
+
+    window.dispatchEvent(
+      new ErrorEvent("error", { error: new Error("late task") }),
+    );
+    fail_to_load("link");
+
+    expect(boot_loader_state()).toBe("");
+    release();
+  });
+
   it("ignores a broken image", () => {
     fail_to_load("img");
 

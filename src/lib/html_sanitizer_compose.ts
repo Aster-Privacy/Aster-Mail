@@ -24,6 +24,8 @@ import {
   sanitize_compose_style,
   is_transparent_color_value,
 } from "./html_sanitizer_css";
+import { degraded_text_html } from "./degraded_text";
+import { html_nesting_exceeds_limits } from "./html_nesting";
 import { restore_deferred_compose_images } from "./compose_deferred_markup";
 import { repair_comment_markup } from "./html_sanitizer_utils";
 import { collapse_source_whitespace_html } from "./html_source_whitespace";
@@ -234,6 +236,7 @@ export function sanitize_compose_paste(
   options: ComposePasteOptions = {},
 ): string {
   if (!html || typeof html !== "string") return "";
+  if (html_nesting_exceeds_limits(html)) return degraded_text_html(html);
 
   const source = options.collapse_source_whitespace
     ? collapse_source_whitespace_html(html, { plain_text: options.plain_text })

@@ -21,7 +21,8 @@
 import { act, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
-import { use_loading_slot } from "@/hooks/use_loading_slot";
+import { use_loading_toast } from "@/lib/loading_toast_store";
+import { LoadingToastHost } from "@/components/common/loading_toast_host";
 import { PageLoadingNotice } from "./page_loading_notice";
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -32,40 +33,50 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function List() {
-  return use_loading_slot(true, true) ? <div role="status">List</div> : null;
+function List({ active }: { active: boolean }) {
+  use_loading_toast(
+    active
+      ? {
+          due: true,
+          priority: true,
+          content: { kind: "list", label: "List", spinner: true },
+        }
+      : null,
+  );
+
+  return null;
 }
 
-it("keeps one notice during overlaps and releases it on unmount", () => {
+it("keeps one pill element while the sources overlap and take turns", () => {
   vi.useFakeTimers();
   const tree = (list: boolean) => (
     <StrictMode>
+      <LoadingToastHost />
       <PageLoadingNotice />
       <PageLoadingNotice />
-      {list && <List />}
+      <List active={list} />
     </StrictMode>
   );
   const host = document.createElement("div");
   document.body.appendChild(host);
   const view = createRoot(host);
-  const statuses = () =>
-    Array.from(
-      document.querySelectorAll('[role="status"]'),
-      (node) => node.textContent,
-    );
+  const pills = () => Array.from(document.querySelectorAll(".app_loading_toast"));
   try {
     act(() => view.render(tree(false)));
-    expect(statuses()).toEqual([]);
+    expect(pills()).toEqual([]);
     act(() => vi.advanceTimersByTime(800));
-    expect(statuses()).toEqual(["common.loading"]);
+    const [pill] = pills();
+    expect(pills()).toHaveLength(1);
+    expect(pill.textContent).toBe("common.loading");
     act(() => view.render(tree(true)));
     act(() => vi.advanceTimersByTime(250));
-    expect(statuses()).toEqual(["List"]);
+    expect(pills()).toEqual([pill]);
     act(() => view.render(tree(false)));
-    expect(statuses()).toEqual(["common.loading"]);
+    expect(pills()).toEqual([pill]);
+    expect(pill.getAttribute("data-state")).toBe("open");
   } finally {
     act(() => view.unmount());
     host.remove();
   }
-  expect(statuses()).toEqual([]);
+  expect(pills()).toEqual([]);
 });

@@ -38,6 +38,7 @@ import { use_background_subscription_scan } from "@/hooks/use_background_subscri
 import { use_account_data_conversion } from "@/hooks/use_account_data_conversion";
 import { use_mail_rule_local_apply } from "@/hooks/use_mail_rule_local_apply";
 import { use_device_recovery } from "@/hooks/use_device_recovery";
+import { use_key_rotation } from "@/hooks/use_key_rotation";
 import { AppLock } from "@/components/mobile/app_lock";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MobileDrawer } from "@/components/mobile/mobile_drawer";
@@ -300,6 +301,7 @@ function MobileApp() {
   use_account_data_conversion();
   use_mail_rule_local_apply();
   use_device_recovery();
+  use_key_rotation({ auto_check: false });
   use_upgrade_prompt_events();
 
   const handle_selection_mode_change = useCallback((active: boolean) => {

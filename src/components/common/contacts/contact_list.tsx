@@ -746,7 +746,7 @@ export function ContactList({
             <Tooltip tip={t("common.delete")}>
               <button
                 aria-label={t("common.delete")}
-                className="contact_list_icon_button"
+                className="trash_btn contact_list_icon_button"
                 data-tone="danger"
                 type="button"
                 onClick={on_delete_selected}
@@ -969,7 +969,7 @@ export function ContactList({
                     )}
                   </p>
                 )}
-                <div className="contact_section_rows">
+                <div className="contact_section_rows aster_island">
                   {items.map((contact) => {
                     const name =
                       `${contact.first_name} ${contact.last_name}`.trim() ||
@@ -996,7 +996,7 @@ export function ContactList({
                         }}
                         aria-current={is_active ? "true" : undefined}
                         className={cn(
-                          "contact_row group/contact w-full flex items-center gap-3 text-start cursor-pointer",
+                          "contact_row aster_island_row aster_island_row_pressable group/contact w-full flex items-center gap-3 text-start cursor-pointer",
                           is_compact ? "py-1" : "py-1.5",
                         )}
                         data-active={is_active}

@@ -358,7 +358,7 @@ export function TemplatesSection() {
                       <PencilIcon className="w-4 h-4" />
                     </IslandIconButton>
                     <IslandIconButton
-                      className="text-txt-secondary hover:text-txt-primary"
+                      className="trash_btn text-txt-secondary hover:text-txt-primary"
                       disabled={deleting_id === template.id}
                       label={t("common.delete")}
                       size="sm"

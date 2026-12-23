@@ -28,7 +28,10 @@ export interface StorageRekeyStatus {
 }
 
 export interface StorageRekeyStatusApi {
-  get<T>(path: string): Promise<{ data?: T; error?: string; status?: number }>;
+  get<T>(
+    path: string,
+    options?: { skip_cache?: boolean },
+  ): Promise<{ data?: T; error?: string; status?: number }>;
 }
 
 interface StatusBody {
@@ -42,9 +45,12 @@ let generation = 0;
 
 async function load_status(
   api: StorageRekeyStatusApi,
+  fresh: boolean,
 ): Promise<StorageRekeyStatus | null> {
   try {
-    const response = await api.get<StatusBody>(STORAGE_REKEY_STATUS_PATH);
+    const response = await (fresh
+      ? api.get<StatusBody>(STORAGE_REKEY_STATUS_PATH, { skip_cache: true })
+      : api.get<StatusBody>(STORAGE_REKEY_STATUS_PATH));
     const body = response.data;
 
     if (response.error || !body) return null;
@@ -64,14 +70,13 @@ async function load_status(
   }
 }
 
-export function fetch_storage_rekey_status(
+function request_status(
   api: StorageRekeyStatusApi,
-  now: number = Date.now(),
+  now: number,
+  fresh: boolean,
 ): Promise<StorageRekeyStatus | null> {
-  if (cached && now - cached_at < STORAGE_REKEY_STATUS_TTL_MS) return cached;
-
   const started = generation;
-  const request = load_status(api).then((status) => {
+  const request = load_status(api, fresh).then((status) => {
     if (status === null && cached === request) cached = null;
 
     return started === generation ? status : null;
@@ -81,6 +86,21 @@ export function fetch_storage_rekey_status(
   cached_at = now;
 
   return request;
+}
+
+export function fetch_storage_rekey_status(
+  api: StorageRekeyStatusApi,
+  now: number = Date.now(),
+): Promise<StorageRekeyStatus | null> {
+  if (cached && now - cached_at < STORAGE_REKEY_STATUS_TTL_MS) return cached;
+
+  return request_status(api, now, false);
+}
+
+export function refresh_storage_rekey_status(
+  api: StorageRekeyStatusApi,
+): Promise<StorageRekeyStatus | null> {
+  return request_status(api, Date.now(), true);
 }
 
 export function reset_storage_rekey_status(): void {

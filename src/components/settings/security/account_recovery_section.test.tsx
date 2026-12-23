@@ -25,6 +25,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { AccountRecoverySection } from "./account_recovery_section";
 import { clear_recovery_section_cache } from "./recovery_section_cache";
 
+import { InfoPopover } from "@/components/ui/info_popover";
+
 import {
   get_codes_status,
   get_recovery_methods,
@@ -179,6 +181,30 @@ describe("AccountRecoverySection", () => {
       container.querySelector('[data-testid="recover-data-modal"]')
         ?.textContent,
     ).toBe("account-1");
+  });
+
+  it("uses the shared info trigger for the protection note", async () => {
+    vi.mocked(get_recovery_methods).mockResolvedValue({
+      data: { ...methods(0).data, has_phrase: true },
+    } as never);
+    await render();
+    const triggers = Array.from(
+      container.querySelectorAll('button[aria-haspopup="dialog"]'),
+    );
+    const reference = document.createElement("div");
+    const reference_root = createRoot(reference);
+
+    act(() =>
+      reference_root.render(<InfoPopover description="body" title="title" />),
+    );
+
+    expect(triggers.length).toBeGreaterThan(0);
+    triggers.forEach((trigger) =>
+      expect(trigger.className).toBe(
+        reference.querySelector("button")!.className,
+      ),
+    );
+    act(() => reference_root.unmount());
   });
 
   it("hides the row when no older key sets are locked", async () => {

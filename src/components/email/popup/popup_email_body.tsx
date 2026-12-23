@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { MessageChipKind } from "@/components/email/message_chip_tip";
 import type { DecryptedThreadMessage } from "@/types/thread";
 import type {
   ExtractedPurchaseDetails,
@@ -129,6 +130,7 @@ interface PopupEmailBodyProps {
     color?: string;
     icon?: string;
     show_icon?: boolean;
+    kind?: MessageChipKind;
   }[];
   label_tokens: string[];
   is_hint_visible: (hint: LabelHint) => boolean;

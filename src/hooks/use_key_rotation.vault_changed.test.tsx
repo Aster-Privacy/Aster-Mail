@@ -263,4 +263,37 @@ describe("key rotation against a changed vault", () => {
 
     expect(mocks.sync).toHaveBeenCalledTimes(2);
   });
+
+  it("tries a waiting rotation again after a failure", async () => {
+    vi.useFakeTimers();
+
+    try {
+      mocks.pending = true;
+      mocks.raw_passphrase = "password";
+      mocks.sync.mockResolvedValue({
+        status: "current",
+        vault_sha256: "first",
+      });
+      mocks.rotate
+        .mockResolvedValueOnce({ success: false, error: "offline" })
+        .mockImplementationOnce(async () => {
+          mocks.pending = false;
+
+          return { success: true, new_vault: { identity_key: "rotated" } };
+        });
+      await act(async () => root.unmount());
+      root = createRoot(document.createElement("div"));
+      await act(async () => root.render(<Probe />));
+      expect(mocks.rotate).toHaveBeenCalledTimes(1);
+
+      await act(async () => vi.advanceTimersByTimeAsync(30_000));
+      expect(mocks.rotate).toHaveBeenCalledTimes(2);
+      expect(mocks.adopt).toHaveBeenCalledTimes(1);
+
+      await act(async () => vi.advanceTimersByTimeAsync(600_000));
+      expect(mocks.rotate).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

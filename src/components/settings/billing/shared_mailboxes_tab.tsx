@@ -529,8 +529,8 @@ export function SharedMailboxesTab({
         );
         show_toast(
           after_removal
-            ? t("shared_mailboxes.grant_revoked")
-            : t("shared_mailboxes.rotated"),
+            ? t("shared_mailboxes.grant_revoked_open_mailbox")
+            : t("shared_mailboxes.rotated_open_mailbox"),
           "success",
         );
         await load();

@@ -269,7 +269,7 @@ export function DomainCard({
 
           <Button
             aria-label={t("common.delete")}
-            className="text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
+            className="trash_btn text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover)]"
             disabled={deleting}
             size="icon"
             variant="ghost"

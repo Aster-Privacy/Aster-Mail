@@ -413,6 +413,7 @@ export function use_inbox_toolbar_actions({
             : t("common.conversation_marked_as_spam"),
         action_type: "spam",
         email_ids: combined_ids,
+        conversation_ids: [email.id, ...same_sender_emails.map((e) => e.id)],
         on_undo: async () => {
           revert_stat_deltas(deltas);
           for (const d of same_sender_deltas) {
@@ -889,13 +890,17 @@ export function use_inbox_toolbar_actions({
       error_message: t("common.failed_to_mark_as_spam"),
       action_type: "spam",
       email_ids: succeeded_message_ids,
+      conversation_ids: succeeded_emails.map((email) => email.id),
       on_undo: async () => {
         for (const d of succeeded_deltas) {
           revert_stat_deltas(d);
         }
-        await bulk_update_metadata_by_ids(succeeded_message_ids, {
-          is_spam: false,
-        });
+        const reverted = await bulk_update_metadata_by_ids(
+          succeeded_message_ids,
+          {
+            is_spam: false,
+          },
+        );
         await sync_thread_spam(succeeded_spam_tokens, false);
         reindex_ids(succeeded_message_ids);
         for (const sender of unique_senders) {
@@ -907,6 +912,8 @@ export function use_inbox_toolbar_actions({
           );
         }
         window.dispatchEvent(new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH));
+        if (reverted?.failed_ids?.length)
+          throw new Error("spam undo incomplete");
       },
     });
   }, [email_state.emails, remove_email, is_drafts_view, is_scheduled_view, t]);

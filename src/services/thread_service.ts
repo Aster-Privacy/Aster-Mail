@@ -27,6 +27,7 @@ import type {
 import type { ThreadMessageItem } from "@/services/api/mail_threads";
 import type { SenderVerificationStatus } from "@/types/email";
 
+import { bounded_markup } from "@/lib/bounded_markup";
 import {
   get_thread_messages,
   create_thread,
@@ -94,6 +95,7 @@ import { has_readable_body } from "@/components/email/thread_message_merge";
 import {
   capture_decrypt_readiness,
   settle_decrypt_failure,
+  settle_decrypt_success,
 } from "@/services/crypto/decrypt_readiness";
 import {
   get_message_sender_identity,
@@ -304,15 +306,63 @@ function thread_recipient_key(
     : {};
 }
 
+const pending_envelopes = new Set<string>();
+
+async function open_thread_envelope<T extends DecryptedEnvelope>(
+  msg: Pick<ThreadMessageItem, "id" | "encrypted_envelope" | "envelope_nonce">,
+): Promise<{ envelope: T | null; retry_later: boolean }> {
+  const readiness_before = capture_decrypt_readiness();
+  const envelope = await decrypt_mail_envelope<T>(
+    msg.encrypted_envelope,
+    msg.envelope_nonce,
+    msg.id,
+  );
+
+  if (envelope) {
+    if (pending_envelopes.delete(msg.id)) settle_decrypt_success(msg.id);
+
+    return { envelope, retry_later: false };
+  }
+
+  const retry_later =
+    settle_decrypt_failure(msg.id, readiness_before) === "pending";
+
+  if (retry_later) pending_envelopes.add(msg.id);
+  else pending_envelopes.delete(msg.id);
+
+  return { envelope: null, retry_later };
+}
+
+function unopened_message_fields(
+  is_temporary: boolean,
+): Pick<
+  DecryptedThreadMessage,
+  "subject" | "body" | "payload_unavailable" | "decrypt_failed"
+> {
+  const { common } = get_active_translations();
+
+  return is_temporary
+    ? {
+        subject: common.message_temporarily_unavailable,
+        body: "",
+        payload_unavailable: true,
+      }
+    : { subject: common.unable_to_decrypt, body: "", decrypt_failed: true };
+}
+
 async function decode_thread_envelope(
   msg: ThreadMessageItem,
   our_email: string | undefined,
-): Promise<{ value: ThreadMessageContent | null; cacheable: boolean }> {
-  const envelope = await decrypt_mail_envelope<
+): Promise<{
+  value: ThreadMessageContent | null;
+  cacheable: boolean;
+  retry_later?: boolean;
+}> {
+  const { envelope, retry_later } = await open_thread_envelope<
     DecryptedEnvelope & { attachment_keys?: unknown }
-  >(msg.encrypted_envelope, msg.envelope_nonce, msg.id);
+  >(msg);
 
-  if (!envelope) return { value: null, cacheable: false };
+  if (!envelope) return { value: null, cacheable: false, retry_later };
 
   const sent_encryption_scope = sent_copy_encryption_scope(envelope);
   let resolved_html: string | undefined =
@@ -460,7 +510,7 @@ async function decode_thread_envelope(
 
   const html_bundle = unwrap_bundle_html(effective_html);
 
-  effective_html = html_bundle.html;
+  effective_html = bounded_markup(html_bundle.html);
   if (html_bundle.subject !== null && !envelope.subject) {
     envelope.subject = html_bundle.subject;
   }
@@ -472,7 +522,7 @@ async function decode_thread_envelope(
     ...(resolve_forwarding_display(envelope.from, envelope.raw_headers, msg) ??
       {}),
     subject: envelope.subject,
-    body: body_content,
+    body: bounded_markup(body_content),
     html_content: effective_html,
     text_part:
       body_decrypted || ratchet_sealed
@@ -679,6 +729,7 @@ export async function fetch_and_decrypt_thread_messages(
 
   const decrypt_message = async (msg: ThreadMessageItem) => {
     const payload_unavailable = msg.payload_unavailable === true;
+    let is_temporary = payload_unavailable;
 
     if (payload_unavailable) complete = false;
 
@@ -695,6 +746,7 @@ export async function fetch_and_decrypt_thread_messages(
               const decoded = await decode_thread_envelope(msg, our_email);
 
               if (!decoded.cacheable) complete = false;
+              if (decoded.retry_later) is_temporary = true;
 
               return decoded;
             },
@@ -718,11 +770,7 @@ export async function fetch_and_decrypt_thread_messages(
         item_type: msg.item_type as "received" | "sent" | "draft",
         sender_name: get_active_translations().common.unknown_sender,
         sender_email: "",
-        subject: payload_unavailable
-          ? get_active_translations().common.message_temporarily_unavailable
-          : get_active_translations().common.unable_to_decrypt,
-        body: "",
-        ...(payload_unavailable ? { payload_unavailable: true } : {}),
+        ...unopened_message_fields(is_temporary),
         html_content: undefined,
         timestamp: msg.created_at,
         is_read: decrypted_metadata?.is_read ?? false,
@@ -864,14 +912,10 @@ export async function fetch_and_decrypt_virtual_group(
 
   const decrypt_promises = visible_items.map(async (item) => {
     const payload_unavailable = item.payload_unavailable === true;
-    const [envelope, decrypted_metadata] = await Promise.all([
+    const [{ envelope, retry_later }, decrypted_metadata] = await Promise.all([
       payload_unavailable
-        ? Promise.resolve(null)
-        : decrypt_mail_envelope<DecryptedEnvelope>(
-            item.encrypted_envelope,
-            item.envelope_nonce,
-            item.id,
-          ),
+        ? Promise.resolve({ envelope: null, retry_later: true })
+        : open_thread_envelope<DecryptedEnvelope>(item),
       item.encrypted_metadata && item.metadata_nonce
         ? decrypt_mail_metadata(
             item.encrypted_metadata,
@@ -887,11 +931,7 @@ export async function fetch_and_decrypt_virtual_group(
         item_type: item.item_type as "received" | "sent" | "draft",
         sender_name: get_active_translations().common.unknown_sender,
         sender_email: "",
-        subject: payload_unavailable
-          ? get_active_translations().common.message_temporarily_unavailable
-          : get_active_translations().common.unable_to_decrypt,
-        body: "",
-        ...(payload_unavailable ? { payload_unavailable: true } : {}),
+        ...unopened_message_fields(retry_later),
         html_content: undefined,
         timestamp: item.created_at,
         is_read: decrypted_metadata?.is_read ?? false,
@@ -1055,7 +1095,7 @@ export async function fetch_and_decrypt_virtual_group(
 
     const html_bundle = unwrap_bundle_html(effective_html);
 
-    effective_html = html_bundle.html;
+    effective_html = bounded_markup(html_bundle.html);
     if (html_bundle.subject !== null && !envelope.subject) {
       envelope.subject = html_bundle.subject;
     }
@@ -1072,7 +1112,7 @@ export async function fetch_and_decrypt_virtual_group(
         item,
       ) ?? {}),
       subject: envelope.subject,
-      body: body_content,
+      body: bounded_markup(body_content),
       html_content: effective_html,
       text_part:
         body_decrypted || ratchet_sealed

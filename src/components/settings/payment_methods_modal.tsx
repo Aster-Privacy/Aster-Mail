@@ -615,7 +615,7 @@ export function PaymentMethodsModal({
           )}
           <button
             aria-label={t("common.remove")}
-            className="flex size-9 items-center justify-center rounded-full transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-brand"
+            className="trash_btn flex size-9 items-center justify-center rounded-full transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-brand"
             disabled={is_any_busy}
             style={{ color: "var(--text-tertiary)" }}
             onClick={() => handle_delete(method.id)}

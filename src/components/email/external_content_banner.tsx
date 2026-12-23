@@ -27,6 +27,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
 import { XMarkIcon } from "@heroicons/react/20/solid";
 
+import { NEUTRAL_ALERT_CLASS } from "@/components/ui/status_alert";
 import { use_should_reduce_motion } from "@/provider";
 import { use_external_link } from "@/contexts/external_link_context";
 import { use_i18n } from "@/lib/i18n/context";
@@ -243,7 +244,7 @@ export function ExternalContentBanner({
 
   return (
     <div className="mb-4 px-4">
-      <div className="rounded-lg bg-surf-tertiary text-txt-secondary border border-edge-primary">
+      <div className={`${NEUTRAL_ALERT_CLASS} text-txt-secondary`}>
         <div className="flex items-center justify-between px-4 py-2.5">
           <div className="flex items-center gap-3 min-w-0">
             <div className="relative flex-shrink-0 flex items-center">
@@ -281,7 +282,7 @@ export function ExternalContentBanner({
                         maxWidth: `${POPOVER_MAX_WIDTH_PX}px`,
                       }}
                       transition={{
-                        duration: reduce_motion ? 0 : 0.12,
+                        duration: reduce_motion ? 0 : 0.06,
                       }}
                     >
                       <div className="px-3 py-2.5">

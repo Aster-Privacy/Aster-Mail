@@ -202,7 +202,7 @@ describe("ViewerErrorState for mail locked by a password reset", () => {
 
     const recover = find_button(view, "common.locked_data_banner_action")!;
 
-    expect(recover.className).toContain("bg-surf-secondary");
+    expect(recover.className).toContain("aster_btn_secondary");
 
     await act(async () => {
       recover.click();

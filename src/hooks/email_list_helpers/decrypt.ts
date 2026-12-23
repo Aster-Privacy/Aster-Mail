@@ -209,6 +209,10 @@ export function clear_envelope_cache(): void {
   forget_failed_envelopes();
 }
 
+function unsettled_readiness(): DecryptReadiness {
+  return { ...capture_decrypt_readiness(), keys_settled: false };
+}
+
 export async function decrypt_envelope(
   encrypted: string,
   nonce: string,
@@ -226,7 +230,11 @@ export async function decrypt_envelope(
         ENVELOPE_OPEN_DEADLINE_MS,
       );
     } catch (caught) {
-      if (is_deadline_exceeded(caught)) return null;
+      if (is_deadline_exceeded(caught)) {
+        settle_decrypt_failure(mail_item_id, unsettled_readiness());
+
+        return null;
+      }
       throw caught;
     }
 
@@ -265,7 +273,11 @@ export async function decrypt_envelope(
     attempt = await within_deadline(pending, ENVELOPE_OPEN_DEADLINE_MS);
   } catch (caught) {
     if (envelope_cache.get(key) === pending) drop_cached_envelope(key);
-    if (is_deadline_exceeded(caught)) return null;
+    if (is_deadline_exceeded(caught)) {
+      settle_decrypt_failure(mail_item_id, unsettled_readiness());
+
+      return null;
+    }
     throw caught;
   }
 
@@ -275,10 +287,7 @@ export async function decrypt_envelope(
     if (envelope_cache.get(key) === pending) drop_cached_envelope(key);
     const outcome = settle_decrypt_failure(
       mail_item_id,
-      pending_readiness.get(pending) ?? {
-        ...capture_decrypt_readiness(),
-        keys_settled: false,
-      },
+      pending_readiness.get(pending) ?? unsettled_readiness(),
     );
 
     if (
@@ -435,7 +444,12 @@ async function open_envelope_attempt(
   }
 
   if (is_stored_envelope_sentinel(nonce_bytes)) {
-    const vault = get_vault_from_memory();
+    let vault = get_vault_from_memory();
+
+    if (!vault) {
+      await wait_for_keys_ready();
+      vault = get_vault_from_memory();
+    }
 
     if (!vault) return UNRESOLVED_ATTEMPT;
 

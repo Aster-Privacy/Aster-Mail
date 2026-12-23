@@ -104,6 +104,10 @@ import {
   peek_preloaded_email,
   preload_email_detail,
 } from "@/components/email/hooks/preload_cache";
+import {
+  await_opened_preload,
+  pending_after_opened,
+} from "@/components/email/hooks/preload_opened";
 import { request_cache } from "@/services/api/request_cache";
 import { api_client } from "@/services/api/client";
 import { use_email_detail_actions } from "@/components/email/hooks/email_detail_actions";
@@ -667,6 +671,27 @@ export function use_email_detail_load() {
     const in_flight = claim_in_flight_preload(email_id);
 
     if (in_flight) {
+      const groups_conversations = preferences.conversation_grouping !== false;
+      const opened = is_new_open
+        ? await Promise.race([
+            await_opened_preload(email_id, groups_conversations, user?.email),
+            settle_within(in_flight, PRELOAD_CLAIM_WAIT_MS, () => undefined),
+          ])
+        : null;
+
+      if (is_stale()) return;
+
+      if (opened) {
+        note_loaded();
+        set_mail_item(opened.mail_item);
+        set_email(opened.email);
+        set_thread_messages(opened.thread_messages);
+        set_pending_thread_count(pending_after_opened(opened));
+        set_current_user_email(opened.current_user_email);
+        set_is_loading(false);
+        has_loaded_once.current = true;
+      }
+
       await settle_within(in_flight, PRELOAD_CLAIM_WAIT_MS, () => undefined);
     }
 
