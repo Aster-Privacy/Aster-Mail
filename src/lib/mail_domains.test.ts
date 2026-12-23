@@ -76,11 +76,24 @@ describe("limiting the choices to the domains the server offers", () => {
     expect(limit_to_offered_domains(all, ["aster.me"])).toEqual(["aster.me"]);
   });
 
-  it("keeps the known choices when the server sends no usable list", () => {
-    for (const offered of [undefined, null, "aster.me", [], ["example.com"]]) {
-      expect(limit_to_offered_domains(all, offered)).toEqual(all);
-    }
-  });
+  it.each(["", "true"])(
+    "waits for the server before listing the new domain with flag %j",
+    (flag) => {
+      vi.stubEnv("VITE_NEW_DOMAIN_LIVE", flag);
+
+      for (const offered of [
+        undefined,
+        null,
+        "aster.me",
+        [],
+        ["example.com"],
+      ]) {
+        expect(
+          limit_to_offered_domains([...all, "example.com"], offered),
+        ).toEqual(["astermail.org", "aster.cx", "example.com"]);
+      }
+    },
+  );
 
   it("never adds a domain this version does not know", () => {
     expect(

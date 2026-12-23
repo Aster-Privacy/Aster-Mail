@@ -74,15 +74,18 @@ export function limit_to_offered_domains(
   known: readonly string[],
   offered: unknown,
 ): readonly string[] {
-  if (!Array.isArray(offered)) return known;
-
   const primary: readonly string[] = [
     NEW_MAIN_DOMAIN,
     LEGACY_MAIN_DOMAIN,
     SHORT_DOMAIN,
   ];
 
-  if (!primary.some((domain) => offered.includes(domain))) return known;
+  if (
+    !Array.isArray(offered) ||
+    !primary.some((domain) => offered.includes(domain))
+  ) {
+    return known.filter((domain) => domain !== NEW_MAIN_DOMAIN);
+  }
 
   return known.filter(
     (domain) => !primary.includes(domain) || offered.includes(domain),
