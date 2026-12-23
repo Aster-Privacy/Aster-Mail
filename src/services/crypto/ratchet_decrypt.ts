@@ -117,10 +117,11 @@ import { attempt_digest } from "./ratchet_skipped_keys";
 import { same_point_x } from "./p256_point_form";
 import {
   archived_session_supersedes,
-  local_received_chains,
   merge_skipped_message_keys,
+  seen_chains,
   server_replacement_supersedes,
   server_session_predates,
+  shares_session_sender,
 } from "./ratchet_state_merge";
 import {
   load_ratchet_from_server,
@@ -1506,16 +1507,19 @@ async function carry_forward_skipped_keys(
   previous: SerializedState,
 ): Promise<void> {
   const previous_skipped = previous.state.skipped_message_keys ?? [];
-  const previous_chains = local_received_chains(previous.state);
+  const previous_chains = seen_chains(previous.state);
 
   if (previous_skipped.length === 0 && previous_chains.length === 0) return;
 
   const current = await snapshot_ratchet_state(ratchet);
 
-  current.state.skipped_message_keys = merge_skipped_message_keys(
-    previous_skipped,
-    current.state.skipped_message_keys ?? [],
-  );
+  if (shares_session_sender(previous.state, current.state)) {
+    current.state.skipped_message_keys = merge_skipped_message_keys(
+      previous_skipped,
+      current.state.skipped_message_keys ?? [],
+    );
+  }
+
   current.state.received_chains = (current.state.received_chains ?? []).reduce(
     (chains, chain) =>
       record_received_chain(chains, chain.dh_public, chain.next),
@@ -1577,8 +1581,8 @@ export function session_already_on_chain(
 ): boolean {
   return (
     same_point_x(snapshot.state.dh_remote_public, dh_public) ||
-    snapshot.state.skipped_message_keys.some((skipped) =>
-      same_point_x(skipped.dh_public, dh_public),
+    seen_chains(snapshot.state).some((chain) =>
+      same_point_x(chain.dh_public, dh_public),
     )
   );
 }

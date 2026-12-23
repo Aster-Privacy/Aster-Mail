@@ -18,16 +18,16 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { ArrowUturnRightIcon } from "@heroicons/react/24/solid";
-import { useState, useEffect, useCallback, type ReactNode } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
-  ArrowTopRightOnSquareIcon,
+  ArrowUturnRightIcon,
   TrashIcon,
   MagnifyingGlassIcon,
   PencilIcon,
 } from "@heroicons/react/24/solid";
 import { PlusIcon } from "@heroicons/react/16/solid";
 import {
+  Badge,
   Button,
   Checkbox,
   Island,
@@ -35,15 +35,20 @@ import {
   IslandIconButton,
   IslandSection,
   IslandSections,
+  IslandStack,
+  Switch,
 } from "@aster/ui";
 
 import {
-  FIELD_KEYS,
   ForwardingRuleBuilder,
-  OPERATOR_KEYS,
+  type ForwardingRuleDraft,
 } from "./forwarding_rule_builder";
+import { ForwardingRuleSummary } from "./forwarding_rule_summary";
+import { use_forwarding_rule_save } from "./hooks/use_forwarding_rule_save";
+import { use_forwarding_rule_switch } from "./hooks/use_forwarding_rule_switch";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { stored_scope } from "@/lib/mail_rules/forwarding_filter";
 import { use_shift_range_select } from "@/lib/use_shift_range_select";
 import {
   Modal,
@@ -55,22 +60,16 @@ import { UpgradeGate } from "@/components/common/upgrade_gate";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import {
   list_forwarding_rules,
-  create_forwarding_rule,
-  update_forwarding_rule,
   delete_forwarding_rule,
   bulk_delete_forwarding_rules,
-  toggle_forwarding_rule,
   type ForwardingRuleResponse,
-  type ForwardingCondition,
   type ForwardingDestinationStatus,
 } from "@/services/api/auto_forward";
 import {
   PendingDestinationControls,
   awaiting_code_addresses,
-  forwarding_rule_state,
-  removed_forwarding_destinations,
 } from "@/components/settings/forwarding_destination_confirm";
-import { FaviconImg } from "@/components/ui/favicon_or_initial";
+import { ForwardingStateBadge } from "@/components/settings/forwarding_state_badge";
 import { show_toast } from "@/components/toast/simple_toast";
 import { held_of } from "@/services/guard/held_outcome";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
@@ -95,6 +94,14 @@ export function AutoForwardSection() {
   const [editing_rule, set_editing_rule] =
     useState<ForwardingRuleResponse | null>(null);
   const [is_saving, set_is_saving] = useState(false);
+  const save_rule = use_forwarding_rule_save();
+  const {
+    switch_rule,
+    request_started,
+    show_list,
+    with_current_switch,
+    rules_deleted,
+  } = use_forwarding_rule_switch(set_rules);
 
   const open_builder = (rule?: ForwardingRuleResponse) => {
     set_editing_rule(rule ?? null);
@@ -107,11 +114,13 @@ export function AutoForwardSection() {
   }, []);
 
   const fetch_rules = useCallback(async () => {
+    const started = request_started();
+
     try {
       const result = await list_forwarding_rules();
 
       if (result.data) {
-        set_rules(result.data);
+        show_list(result.data, started);
         set_load_failed(false);
       } else {
         set_load_failed(true);
@@ -121,7 +130,7 @@ export function AutoForwardSection() {
     } finally {
       set_is_loading(false);
     }
-  }, []);
+  }, [request_started, show_list]);
 
   useEffect(() => {
     fetch_rules();
@@ -204,6 +213,7 @@ export function AutoForwardSection() {
         return;
       }
       if (result.data?.success) {
+        rules_deleted([rule.id]);
         set_rules((prev) => prev.filter((r) => r.id !== rule.id));
         show_toast(
           t("settings.removed_forwarding_rule", { name: rule.name }),
@@ -242,6 +252,7 @@ export function AutoForwardSection() {
 
           return;
         }
+        rules_deleted(ids);
         set_rules((prev) => prev.filter((r) => !selected_ids.has(r.id)));
         show_toast(
           t("settings.removed_forwarding_rules_count", {
@@ -257,42 +268,6 @@ export function AutoForwardSection() {
       show_toast(t("common.delete_failed"), "error");
     } finally {
       set_is_deleting(false);
-    }
-  };
-
-  const handle_toggle = async (rule: ForwardingRuleResponse) => {
-    const new_enabled = !rule.is_enabled;
-
-    set_rules((prev) =>
-      prev.map((r) =>
-        r.id === rule.id ? { ...r, is_enabled: new_enabled } : r,
-      ),
-    );
-
-    try {
-      const result = await toggle_forwarding_rule(rule.id, new_enabled);
-
-      if (held_of(result)) {
-        set_rules((prev) =>
-          prev.map((r) =>
-            r.id === rule.id ? { ...r, is_enabled: !new_enabled } : r,
-          ),
-        );
-      } else if (result.error) {
-        set_rules((prev) =>
-          prev.map((r) =>
-            r.id === rule.id ? { ...r, is_enabled: !new_enabled } : r,
-          ),
-        );
-        show_toast(t("common.failed_to_update_rule"), "error");
-      }
-    } catch {
-      set_rules((prev) =>
-        prev.map((r) =>
-          r.id === rule.id ? { ...r, is_enabled: !new_enabled } : r,
-        ),
-      );
-      show_toast(t("common.failed_to_update_rule"), "error");
     }
   };
 
@@ -316,20 +291,6 @@ export function AutoForwardSection() {
     rule: ForwardingRuleResponse,
   ): ForwardingDestinationStatus[] =>
     (rule.destinations ?? []).filter((d) => !d.confirmed);
-
-  const save_error_message = (result: {
-    error?: string;
-    server_code?: string;
-    details?: Record<string, unknown>;
-  }) => {
-    if (result.server_code === "FORWARDING_ENCRYPTION_KEY_MISSING") {
-      return t("settings.forwarding_failed_encryption", {
-        address: String(result.details?.address ?? ""),
-      });
-    }
-
-    return result.error || t("common.something_went_wrong_try_again");
-  };
 
   const notify_saved = (rule: ForwardingRuleResponse, created: boolean) => {
     const pending = pending_destinations(rule);
@@ -365,77 +326,40 @@ export function AutoForwardSection() {
     );
   };
 
-  const handle_save_rule = async (
-    name: string,
-    forward_to: string[],
-    conditions: ForwardingCondition[],
-    keep_copy: boolean,
-  ) => {
+  const handle_save_rule = async (draft: ForwardingRuleDraft) => {
     set_is_saving(true);
     try {
-      if (editing_rule) {
-        const result = await update_forwarding_rule(
-          editing_rule.id,
-          name,
-          forward_to,
-          conditions,
-          keep_copy,
-          undefined,
-          undefined,
-          removed_forwarding_destinations(editing_rule.forward_to, forward_to),
-        );
+      const started = request_started();
+      const outcome = await save_rule(editing_rule, draft);
 
-        if (held_of(result)) {
-          close_builder();
-        } else if (result.data) {
+      if (outcome.kind === "failed") {
+        const current = outcome.rule;
+
+        if (current) {
           set_rules((prev) =>
-            prev.map((r) => (r.id === editing_rule.id ? result.data! : r)),
+            prev.map((r) =>
+              r.id === current.id ? with_current_switch(current, started) : r,
+            ),
           );
-          notify_saved(result.data, false);
-          close_builder();
-        } else {
-          show_toast(save_error_message(result), "error");
         }
-      } else {
-        const result = await create_forwarding_rule(
-          name,
-          forward_to,
-          conditions,
-          keep_copy,
-        );
+        show_toast(outcome.message, "error");
 
-        if (held_of(result)) {
-          close_builder();
-        } else if (result.data) {
-          set_rules((prev) => [result.data!, ...prev]);
-          notify_saved(result.data, true);
-          close_builder();
-        } else {
-          show_toast(save_error_message(result), "error");
-        }
+        return;
       }
+      if (outcome.kind === "saved") {
+        const saved = with_current_switch(outcome.rule, started);
+
+        set_rules((prev) =>
+          editing_rule
+            ? prev.map((r) => (r.id === saved.id ? saved : r))
+            : [saved, ...prev],
+        );
+        notify_saved(saved, !editing_rule);
+      }
+      close_builder();
     } finally {
       set_is_saving(false);
     }
-  };
-
-  const get_condition_summary = (conditions: ForwardingCondition[]): string => {
-    if (conditions.length === 0 || conditions.some((c) => c.field === "all")) {
-      return t("settings.all_emails_filter");
-    }
-
-    return conditions
-      .map((c) => {
-        const field_key = FIELD_KEYS.find((opt) => opt.value === c.field)?.key;
-        const operator_key = OPERATOR_KEYS.find(
-          (opt) => opt.value === c.operator,
-        )?.key;
-
-        return `${field_key ? t(field_key) : c.field} ${
-          operator_key ? t(operator_key) : c.operator
-        } "${c.value}"`;
-      })
-      .join(` ${t("common.and")} `);
   };
 
   const format_date = (date_string: string) => {
@@ -459,17 +383,6 @@ export function AutoForwardSection() {
     return t("mail.forwarded_count", { count });
   };
 
-  const get_forward_favicon_domain = (forward_to: string[]): string | null => {
-    const first_email = forward_to[0];
-
-    if (!first_email || !first_email.includes("@")) return null;
-    const domain = first_email.split("@")[1];
-
-    if (!domain) return null;
-
-    return domain;
-  };
-
   if (is_loading) {
     return <SettingsSkeleton variant="list" />;
   }
@@ -486,7 +399,7 @@ export function AutoForwardSection() {
         <IslandSection
           bare
           description={t("settings.auto_forward_description")}
-          icon={<ArrowTopRightOnSquareIcon />}
+          icon={<ArrowUturnRightIcon className="rtl:-scale-x-100" />}
           title={t("settings.auto_forward_title")}
           trailing={
             <Button
@@ -499,27 +412,12 @@ export function AutoForwardSection() {
             </Button>
           }
         >
-          <div className="flex items-center justify-between gap-3">
-            <SearchField
-              placeholder={t("common.search_forwarding_rules")}
-              value={search_query}
-              wrapper_class_name="max-w-xs flex-1"
-              on_value_change={set_search_query}
-            />
-            {selected_ids.size > 0 && (
-              <Button
-                className="gap-2"
-                disabled={is_deleting}
-                is_loading={is_deleting}
-                size="md"
-                variant="depth_destructive"
-                onClick={() => set_confirm_bulk_delete(true)}
-              >
-                <TrashIcon className="w-4 h-4" />
-                {t("common.remove")} ({selected_ids.size})
-              </Button>
-            )}
-          </div>
+          <SearchField
+            placeholder={t("common.search_forwarding_rules")}
+            value={search_query}
+            wrapper_class_name="max-w-xs"
+            on_value_change={set_search_query}
+          />
         </IslandSection>
 
         <Modal
@@ -539,10 +437,12 @@ export function AutoForwardSection() {
           <ModalBody className="px-6 pb-6">
             <ForwardingRuleBuilder
               key={editing_rule?.id ?? "new"}
-              initial_conditions={editing_rule?.conditions}
               initial_forward_to={editing_rule?.forward_to}
               initial_keep_copy={editing_rule?.keep_copy}
               initial_name={editing_rule?.name}
+              initial_scope={
+                editing_rule ? stored_scope(editing_rule) : undefined
+              }
               is_saving={is_saving}
               on_cancel={close_builder}
               on_save={handle_save_rule}
@@ -568,7 +468,7 @@ export function AutoForwardSection() {
           />
         ) : rules.length === 0 ? (
           <IslandEmpty
-            icon={<ArrowTopRightOnSquareIcon />}
+            icon={<ArrowUturnRightIcon className="rtl:-scale-x-100" />}
             title={t("settings.no_forwarding_rules")}
           />
         ) : filtered_rules.length === 0 ? (
@@ -578,167 +478,166 @@ export function AutoForwardSection() {
             title={t("common.no_results")}
           />
         ) : (
-          <Island className="overflow-hidden">
-            <div className="flex items-center px-4 py-2.5 border-b border-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]">
-              <Checkbox
-                checked={all_filtered_selected}
-                onCheckedChange={handle_select_all}
-              />
-              <span className="ms-3 text-xs font-medium text-txt-muted">
-                {t("settings.forwarding_rules_count", {
-                  count: filtered_rules.length,
-                })}
-              </span>
-            </div>
-            {filtered_rules.map((rule, index) => (
-              <div
-                key={rule.id}
-                className={`flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[color-mix(in_srgb,var(--text-primary)_4%,transparent)] ${
-                  index > 0
-                    ? "border-t border-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]"
-                    : ""
-                }`}
-              >
+          <div>
+            <Island
+              className="flex min-h-12 flex-wrap items-center justify-between gap-2 mb-2"
+              padding="sm"
+            >
+              <div className="flex min-w-0 items-center gap-3 px-1">
                 <Checkbox
-                  checked={selected_ids.has(rule.id)}
-                  onCheckedChange={() => handle_select(index)}
+                  aria-label={t("common.select_all")}
+                  checked={all_filtered_selected}
+                  onCheckedChange={handle_select_all}
                 />
-
-                <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                  {get_forward_favicon_domain(rule.forward_to) ? (
-                    <FaviconImg
-                      alt=""
-                      className="w-5 h-5 rounded-full"
-                      domain={get_forward_favicon_domain(rule.forward_to)!}
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                        e.currentTarget.nextElementSibling?.classList.remove(
-                          "hidden",
-                        );
-                      }}
-                    />
-                  ) : null}
-                  <ArrowTopRightOnSquareIcon
-                    className={`w-4 h-4 text-txt-muted ${get_forward_favicon_domain(rule.forward_to) ? "hidden" : ""}`}
-                  />
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[13px] font-medium truncate text-txt-primary">
-                      {rule.name}
-                    </span>
-                    {forwarding_rule_state(rule) !== "pending" && (
-                      <StatusBadge
-                        tone={rule.is_enabled ? "success" : "warning"}
-                      >
-                        {rule.is_enabled
-                          ? t("common.active")
-                          : t("common.paused")}
-                      </StatusBadge>
-                    )}
-                    {rule.keep_copy && (
-                      <StatusBadge tone="neutral">
-                        {t("settings.keeps_copy")}
-                      </StatusBadge>
-                    )}
-                    {pending_destinations(rule).length > 0 && (
-                      <StatusBadge tone="warning">
-                        {t("settings.forwarding_pending_verification")}
-                      </StatusBadge>
-                    )}
-                    {is_failing(rule) && (
-                      <StatusBadge tone="danger">
-                        {t("settings.forwarding_failed_badge")}
-                      </StatusBadge>
-                    )}
-                  </div>
-                  {rule.conditions_readable === false ? (
-                    <p className="text-[12px] text-txt-muted">
-                      {t("settings.forwarding_conditions_unreadable")}
-                    </p>
-                  ) : (
-                    <p className="text-[12px] truncate text-txt-muted">
-                      {get_condition_summary(rule.conditions)}
-                      {" → "}
-                      {rule.forward_to.join(", ")}
-                    </p>
-                  )}
-                  {pending_destinations(rule).length > 0 && (
-                    <div className="mt-1">
-                      {awaiting_code_addresses(rule.destinations).length >
-                        0 && (
-                        <p className="text-[11px] text-txt-muted">
-                          {t("settings.forwarding_awaiting_verification", {
-                            addresses: awaiting_code_addresses(
-                              rule.destinations,
-                            ).join(", "),
-                          })}
-                        </p>
-                      )}
-                      {pending_destinations(rule).map((destination) => (
-                        <PendingDestinationControls
-                          key={destination.address}
-                          destination={destination}
-                          rule_id={rule.id}
-                          on_changed={() => fetch_rules()}
-                        />
-                      ))}
-                    </div>
-                  )}
-                  {is_failing(rule) && (
-                    <div className="mt-1">
-                      <p className="text-[11px] text-red-600 dark:text-red-500">
-                        {failure_message(rule)}
-                      </p>
-                      {(rule.failed_count ?? 0) > 0 && (
-                        <p className="text-[11px] text-txt-muted">
-                          {t("settings.forwarding_failed_count", {
-                            count: rule.failed_count ?? 0,
-                          })}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                  {(rule.forwarded_count > 0 || rule.last_forwarded_at) && (
-                    <p className="text-[11px] mt-0.5 text-txt-muted">
-                      {format_count(rule.forwarded_count)}
-                      {rule.last_forwarded_at &&
-                        ` · ${t("mail.last_forwarded", { date: format_date(rule.last_forwarded_at) })}`}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <span className="text-[11px] me-1 text-txt-muted">
-                    {format_date(rule.created_at)}
-                  </span>
-                  <IslandIconButton
-                    label={t("common.edit")}
-                    size="sm"
-                    onClick={() => open_builder(rule)}
-                  >
-                    <PencilIcon className="w-4 h-4" />
-                  </IslandIconButton>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handle_toggle(rule)}
-                  >
-                    {rule.is_enabled ? t("common.disable") : t("common.enable")}
-                  </Button>
-                  <Button
-                    disabled={is_deleting}
-                    size="sm"
-                    variant="depth_destructive"
-                    onClick={() => set_confirm_delete_rule(rule)}
-                  >
-                    {t("common.remove")}
-                  </Button>
-                </div>
+                <span className="text-sm text-txt-muted tabular-nums">
+                  {t("settings.forwarding_rules_count", {
+                    count: filtered_rules.length,
+                  })}
+                </span>
               </div>
-            ))}
-          </Island>
+              {selected_ids.size > 0 && (
+                <Button
+                  disabled={is_deleting}
+                  is_loading={is_deleting}
+                  size="sm"
+                  variant="depth_destructive"
+                  onClick={() => set_confirm_bulk_delete(true)}
+                >
+                  <TrashIcon className="w-3.5 h-3.5" />
+                  {t("common.remove")} ({selected_ids.size})
+                </Button>
+              )}
+            </Island>
+            <IslandStack>
+              {filtered_rules.map((rule, index) => (
+                <Island key={rule.id} data-forwarding-rule-id={rule.id}>
+                  <div className="flex flex-wrap items-center gap-3 p-4">
+                    <Checkbox
+                      aria-label={rule.name}
+                      checked={selected_ids.has(rule.id)}
+                      className="shrink-0"
+                      onCheckedChange={() => handle_select(index)}
+                    />
+
+                    <div className="flex-1 basis-56 min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <ArrowUturnRightIcon
+                          aria-hidden="true"
+                          className={`w-4 h-4 flex-shrink-0 text-txt-secondary rtl:-scale-x-100 ${rule.is_enabled ? "" : "opacity-60"}`}
+                          data-testid="forwarding_rule_icon"
+                        />
+                        <span
+                          className={`max-w-[calc(100%-1.5rem)] text-sm font-medium truncate ${rule.is_enabled ? "text-txt-primary" : "text-txt-muted"}`}
+                        >
+                          {rule.name}
+                        </span>
+                        <ForwardingStateBadge rule={rule} />
+                        {pending_destinations(rule).length > 0 && (
+                          <Badge className="flex-shrink-0" color="amber">
+                            {t("settings.forwarding_pending_verification")}
+                          </Badge>
+                        )}
+                        {is_failing(rule) && (
+                          <Badge className="flex-shrink-0" color="red">
+                            {t("settings.forwarding_failed_badge")}
+                          </Badge>
+                        )}
+                        {rule.keep_copy && (
+                          <Badge className="flex-shrink-0" color="gray">
+                            {t("settings.keeps_copy")}
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="mt-1 ps-6">
+                        <ForwardingRuleSummary
+                          className="text-xs text-txt-muted"
+                          rule={rule}
+                        />
+                        {pending_destinations(rule).length > 0 && (
+                          <div className="mt-1">
+                            {awaiting_code_addresses(rule.destinations).length >
+                              0 && (
+                              <p className="text-[11px] text-txt-muted">
+                                {t(
+                                  "settings.forwarding_awaiting_verification",
+                                  {
+                                    addresses: awaiting_code_addresses(
+                                      rule.destinations,
+                                    ).join(", "),
+                                  },
+                                )}
+                              </p>
+                            )}
+                            {pending_destinations(rule).map((destination) => (
+                              <PendingDestinationControls
+                                key={destination.address}
+                                destination={destination}
+                                rule_id={rule.id}
+                                on_changed={() => fetch_rules()}
+                              />
+                            ))}
+                          </div>
+                        )}
+                        {is_failing(rule) && (
+                          <div className="mt-1">
+                            <p className="text-[11px] text-red-600 dark:text-red-500">
+                              {failure_message(rule)}
+                            </p>
+                            {(rule.failed_count ?? 0) > 0 && (
+                              <p className="text-[11px] text-txt-muted">
+                                {t("settings.forwarding_failed_count", {
+                                  count: rule.failed_count ?? 0,
+                                })}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                        {(rule.forwarded_count > 0 ||
+                          rule.last_forwarded_at) && (
+                          <p className="text-[11px] mt-0.5 text-txt-muted">
+                            {format_count(rule.forwarded_count)}
+                            {rule.last_forwarded_at &&
+                              ` · ${t("mail.last_forwarded", { date: format_date(rule.last_forwarded_at) })}`}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="ms-auto flex items-center gap-2 flex-shrink-0">
+                      <span className="text-[11px] me-1 text-txt-muted">
+                        {format_date(rule.created_at)}
+                      </span>
+                      <IslandIconButton
+                        label={t("common.edit")}
+                        size="sm"
+                        onClick={() => open_builder(rule)}
+                      >
+                        <PencilIcon className="w-4 h-4" />
+                      </IslandIconButton>
+                      <Switch
+                        aria-label={t("mail_rules.toggle_rule_named", {
+                          name: rule.name,
+                        })}
+                        checked={rule.is_enabled}
+                        size="md"
+                        onCheckedChange={(checked) =>
+                          void switch_rule(rule, checked)
+                        }
+                      />
+                      <Button
+                        disabled={is_deleting}
+                        size="sm"
+                        variant="depth_destructive"
+                        onClick={() => set_confirm_delete_rule(rule)}
+                      >
+                        {t("common.remove")}
+                      </Button>
+                    </div>
+                  </div>
+                </Island>
+              ))}
+            </IslandStack>
+          </div>
         )}
       </IslandSections>
 
@@ -771,32 +670,5 @@ export function AutoForwardSection() {
         variant="danger"
       />
     </UpgradeGate>
-  );
-}
-
-const STATUS_BADGE_TONES = {
-  success:
-    "bg-[color-mix(in_srgb,#16a34a_14%,transparent)] text-green-700 dark:text-green-400",
-  warning:
-    "bg-[color-mix(in_srgb,#d97706_14%,transparent)] text-amber-700 dark:text-amber-400",
-  danger:
-    "bg-[color-mix(in_srgb,#dc2626_14%,transparent)] text-red-700 dark:text-red-400",
-  neutral:
-    "bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] text-txt-secondary",
-} as const;
-
-function StatusBadge({
-  tone,
-  children,
-}: {
-  tone: keyof typeof STATUS_BADGE_TONES;
-  children: ReactNode;
-}) {
-  return (
-    <span
-      className={`text-[11px] leading-4 px-2 py-0.5 rounded-full flex-shrink-0 font-medium ${STATUS_BADGE_TONES[tone]}`}
-    >
-      {children}
-    </span>
   );
 }

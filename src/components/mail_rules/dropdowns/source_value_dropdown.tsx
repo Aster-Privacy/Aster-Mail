@@ -79,6 +79,7 @@ export function SourceValueDropdown({
       <PopoverTrigger asChild>
         <ChipSegment
           is_active={open}
+          shows_full_text={values.length === 0}
           on_click={read_only ? undefined : on_open}
         >
           <span className={values.length === 0 ? "text-txt-muted" : undefined}>

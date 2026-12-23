@@ -42,6 +42,7 @@ vi.mock("./double_ratchet", () => ({
 }));
 
 vi.mock("./ratchet_state_store", () => ({
+  load_archived_ratchet_states: vi.fn(async () => []),
   save_ratchet_state: vi.fn(async () => undefined),
   load_ratchet_state: vi.fn(),
   list_ratchet_conversations: vi.fn(),
@@ -244,9 +245,7 @@ describe("copies this device already sealed", () => {
     const uploads = await upload_that_the_server_never_confirms(key);
 
     mock_load_local.mockResolvedValue(local_ratchet());
-    mock_get.mockResolvedValueOnce(
-      state_response(uploads[uploads.length - 1]),
-    );
+    mock_get.mockResolvedValueOnce(state_response(uploads[uploads.length - 1]));
 
     const loaded = await load_ratchet_from_server(CONV, key);
 

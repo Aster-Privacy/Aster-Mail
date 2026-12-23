@@ -108,7 +108,10 @@ vi.mock("@/services/crypto/vault_cas_write", async (import_original) => {
     ...original,
     write_vault_merged: vi.fn(
       async (request: Parameters<typeof original.write_vault_merged>[0]) => {
-        if (!h.vault || other_fields(request.next) !== other_fields(request.base)) {
+        if (
+          !h.vault ||
+          other_fields(request.next) !== other_fields(request.base)
+        ) {
           return original.write_vault_merged(request);
         }
 
@@ -230,6 +233,20 @@ import {
   parse_ratchet_envelope,
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
+import { derive_conversation_id } from "@/services/crypto/ratchet_conversation";
+import {
+  load_archived_ratchet_states,
+  load_ratchet_state,
+  save_ratchet_state,
+} from "@/services/crypto/ratchet_state_store";
+import { DoubleRatchet } from "@/services/crypto/double_ratchet";
+import {
+  derive_ratchet_sync_key,
+  reset_ratchet_sync_memory,
+  sync_ratchet_to_server,
+} from "@/services/crypto/ratchet_sync";
+import { forget_held_sync_floors } from "@/services/crypto/ratchet_sync_floor";
+import { api_client } from "@/services/api/client";
 import { flush_bootstrap_replay } from "@/services/crypto/bootstrap_replay_sync";
 import { RecipientKeyUntrustedError } from "@/services/crypto/ratchet_types";
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
@@ -330,6 +347,15 @@ function clear_local_ratchet_states() {
   for (const key of [...h.store.keys()]) {
     if (key.startsWith("ratchet_state_")) h.store.delete(key);
   }
+}
+
+function forget_archived_sessions() {
+  const archives = stored_ratchet_states().filter(([, value]) =>
+    Array.isArray(value),
+  );
+
+  expect(archives).toHaveLength(1);
+  archives.forEach(([key]) => h.store.delete(key));
 }
 
 async function send(body: string, sender_vault: EncryptedVault) {
@@ -444,6 +470,8 @@ describe("opening message key encoding", () => {
     h.owner_check = "ok";
     h.store.clear();
     localStorage.clear();
+    reset_ratchet_sync_memory();
+    forget_held_sync_floors();
     clear_sender_identity_authentication_cache();
   });
 
@@ -483,6 +511,8 @@ describe("bootstrap message for an established session", () => {
     h.owner_check = "ok";
     h.store.clear();
     localStorage.clear();
+    reset_ratchet_sync_memory();
+    forget_held_sync_floors();
     clear_sender_identity_authentication_cache();
   });
 
@@ -558,7 +588,9 @@ describe("bootstrap message for an established session", () => {
     const first = await send("first contact", other);
     restore(new Map());
     clear_sender_identity_authentication_cache();
-    expect(await settle(receive(first, receiver_vault, "new-contact"))).toBeNull();
+    expect(
+      await settle(receive(first, receiver_vault, "new-contact")),
+    ).toBeNull();
     expect(stored_ratchet_states()).toHaveLength(0);
   });
 
@@ -821,6 +853,143 @@ describe("bootstrap message for an established session", () => {
     }
   });
 
+  async function stored_session() {
+    const session = await load_ratchet_state(
+      await derive_conversation_id(RECIPIENT, SENDER),
+    );
+
+    return session!.serialize();
+  }
+
+  async function receive_out_of_order(rotate: boolean) {
+    const { receiver_vault, sender_vault, sender_store, receiver_store } =
+      await establish();
+    const next_vault = rotate
+      ? make_vault((await generate_ratchet_keys())!)
+      : sender_vault;
+
+    restore(sender_store);
+    const late = await send("late", sender_vault);
+    const prompt = await send("prompt", sender_vault);
+
+    if (rotate) {
+      next_vault.ratchet_previous_keys = [
+        key_set_of(sender_vault),
+      ] as EncryptedVault["ratchet_previous_keys"];
+      publish("davidw", next_vault);
+    }
+
+    clear_local_ratchet_states();
+    const restarted = await send("restarted", next_vault);
+
+    const restarted_store = snapshot();
+
+    restore(receiver_store);
+    expect(await receive(prompt, receiver_vault, "m-prompt")).toBe("prompt");
+    expect((await stored_session()).state.skipped_message_keys).toHaveLength(1);
+
+    if (rotate) {
+      pin_owner_key();
+      h.binding = "verified";
+    }
+
+    expect(await receive(restarted, receiver_vault, "m-restarted")).toBe(
+      "restarted",
+    );
+
+    return { receiver_vault, next_vault, late, restarted_store };
+  }
+
+  it("leaves the skipped keys of the earlier identity with its own session", async () => {
+    const { receiver_vault, next_vault, late } =
+      await receive_out_of_order(true);
+    const replaced = await stored_session();
+
+    expect(replaced.state.remote_identity_key).toBe(
+      next_vault.ratchet_identity_public,
+    );
+    expect(replaced.state.skipped_message_keys).toEqual([]);
+
+    expect(await receive(late, receiver_vault, "m-late")).toBe("late");
+    expect((await stored_session()).state.remote_identity_key).toBe(
+      next_vault.ratchet_identity_public,
+    );
+  });
+
+  it.each([
+    ["this device and the server hold", true],
+    ["only the server holds", false],
+  ])(
+    "opens delayed mail when %s the earlier session",
+    async (_holders, kept_here) => {
+      const { receiver_vault, next_vault, late, restarted_store } =
+        await receive_out_of_order(true);
+      const conversation_id = await derive_conversation_id(RECIPIENT, SENDER);
+      const receiver_store = snapshot();
+
+      restore(restarted_store);
+      const following = await send("following", next_vault);
+
+      restore(receiver_store);
+      h.vault = receiver_vault;
+
+      const [earlier] = await load_archived_ratchet_states(conversation_id);
+      const server_copy = await earlier.serialize();
+      const sync_key = await derive_ratchet_sync_key(
+        new Uint8Array(32).fill(5),
+        "user-1",
+      );
+
+      if (!kept_here) forget_archived_sessions();
+      server_copy.state.epoch = 7;
+      await sync_ratchet_to_server(
+        DoubleRatchet.deserialize(server_copy),
+        sync_key,
+      );
+
+      const uploaded = vi.mocked(api_client.post).mock.calls.at(-1)![1] as {
+        encrypted_state: string;
+        state_nonce: string;
+      };
+
+      reset_ratchet_sync_memory();
+      vi.mocked(api_client.get).mockResolvedValueOnce({
+        data: { ...uploaded, state_version: 1 },
+      } as never);
+
+      const current = (await load_ratchet_state(conversation_id))!;
+
+      await sync_ratchet_to_server(current, sync_key);
+      await save_ratchet_state(current);
+      expect((await stored_session()).state.epoch).toBe(7);
+
+      expect(await receive(following, receiver_vault, "m-following")).toBe(
+        "following",
+      );
+      expect(await receive(late, receiver_vault, "m-late")).toBe("late");
+    },
+  );
+
+  it("never verifies a message of the earlier identity under the new one", async () => {
+    const { receiver_vault, next_vault, late } =
+      await receive_out_of_order(true);
+    const relabeled = JSON.stringify({
+      ...JSON.parse(late),
+      sender_identity_key: next_vault.ratchet_identity_public,
+    });
+
+    await settle(receive(relabeled, receiver_vault, "m-relabeled"));
+
+    expect(get_message_sender_identity("m-relabeled")).not.toBe("verified");
+  });
+
+  it("still opens delayed mail after the same identity starts a new chain", async () => {
+    const { receiver_vault, late } = await receive_out_of_order(false);
+
+    expect((await stored_session()).state.skipped_message_keys).toHaveLength(1);
+    expect(await receive(late, receiver_vault, "m-late")).toBe("late");
+  });
+
   it("replaces the session when the same identity starts a new chain", async () => {
     const { receiver_vault, sender_vault, sender_store, receiver_store } =
       await establish();
@@ -853,6 +1022,8 @@ describe("opening message for a new conversation", () => {
     h.replay_claim = null;
     h.store.clear();
     localStorage.clear();
+    reset_ratchet_sync_memory();
+    forget_held_sync_floors();
     clear_sender_identity_authentication_cache();
   });
 

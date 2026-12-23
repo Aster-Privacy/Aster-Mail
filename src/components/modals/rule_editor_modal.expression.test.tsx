@@ -316,6 +316,13 @@ describe("rule editor expression tab", () => {
     expect(saved_request().match_mode).toBe("any");
   });
 
+  it("leaves the switch position out of an edit", async () => {
+    open_editor(MATCH_CASE_RULE());
+    await click("mail_rules.save_rule");
+
+    expect(saved_request()).not.toHaveProperty("enabled");
+  });
+
   it("sends case_sensitive to the server when creating a rule", async () => {
     open_new_editor();
     await click("mail_rules.tab_expression");

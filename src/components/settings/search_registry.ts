@@ -2228,6 +2228,12 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "folder_retention.subtitle",
   },
   {
+    id: "mail_rules_script",
+    label_key: "mail_rules.script_title",
+    section: "mail_rules",
+    description_key: "mail_rules.script_subtitle",
+  },
+  {
     id: "mail_rules_templates_button",
     label_key: "mail_rules.templates_button",
     section: "mail_rules",

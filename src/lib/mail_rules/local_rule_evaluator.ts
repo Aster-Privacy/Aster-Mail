@@ -36,6 +36,15 @@ import {
   text_matches,
 } from "@/lib/mail_rules/address_match";
 import {
+  collect_header_values,
+  collect_reply_to,
+  header_first,
+  header_values,
+  header_values_match,
+  type HeaderEntry,
+  type HeaderValues,
+} from "@/lib/mail_rules/message_headers";
+import {
   rule_regex_is_evaluable,
   rule_regex_matches,
 } from "@/lib/mail_rules/rule_regex";
@@ -77,7 +86,7 @@ export interface LocalRuleInput {
   bcc: string[];
   subject: string;
   body_text: string;
-  headers: Map<string, string>;
+  headers: HeaderValues;
   has_attachment: boolean;
   attachment_names: string[] | null;
   attachment_sizes: number[];
@@ -203,14 +212,6 @@ function attachment_name_matches(
     : haystack.endsWith(needle);
 }
 
-function header_value(input: LocalRuleInput, name: string): string {
-  const exact = input.headers.get(name);
-
-  if (exact !== undefined) return exact;
-
-  return input.headers.get(name.toLowerCase()) ?? "";
-}
-
 function integer_matches(
   actual: number,
   operator: "greater_than" | "less_than" | "equals",
@@ -263,7 +264,9 @@ export function is_forward_subject(subject: string): boolean {
 
 function has_calendar_invite(input: LocalRuleInput): boolean {
   if (
-    header_value(input, "content-type").toLowerCase().includes("text/calendar")
+    header_first(input.headers, "content-type")
+      .toLowerCase()
+      .includes("text/calendar")
   ) {
     return true;
   }
@@ -343,24 +346,19 @@ export function local_condition_matches(
     }
     case "subject":
     case "body":
-    case "list_id": {
-      const text =
-        condition.type === "subject"
-          ? input.subject
-          : condition.type === "body"
-            ? input.body_text
-            : (input.headers.get("list-id") ?? "");
-
       return text_matches(
-        text,
+        condition.type === "subject" ? input.subject : input.body_text,
         condition.operator,
         condition.value,
         condition.case_sensitive ?? false,
       );
-    }
+    case "list_id":
     case "header":
-      return text_matches(
-        header_value(input, condition.name),
+      return header_values_match(
+        header_values(
+          input.headers,
+          condition.type === "header" ? condition.name : "list-id",
+        ),
         condition.operator,
         condition.value,
         condition.case_sensitive ?? false,
@@ -382,20 +380,20 @@ export function local_condition_matches(
       return input.has_attachment === condition.value;
     case "has_list_id":
       return (
-        (input.headers.get("list-id") ?? "").trim().length > 0 ===
+        header_first(input.headers, "list-id").trim().length > 0 ===
         condition.value
       );
     case "is_reply": {
       const present =
-        (input.headers.get("in-reply-to") ?? "").trim().length > 0 ||
-        (input.headers.get("references") ?? "").trim().length > 0;
+        header_first(input.headers, "in-reply-to").trim().length > 0 ||
+        header_first(input.headers, "references").trim().length > 0;
 
       return present === condition.value;
     }
     case "is_forward":
       return is_forward_subject(input.subject) === condition.value;
     case "is_auto_submitted": {
-      const value = (input.headers.get("auto-submitted") ?? "")
+      const value = header_first(input.headers, "auto-submitted")
         .trim()
         .toLowerCase();
 
@@ -564,8 +562,8 @@ function parse_auth_result(
 const RFC2822_DATE_SHAPE =
   /^(?:[A-Za-z]{3},\s*)?\d{1,2}\s+[A-Za-z]{3}\s+\d{2,4}\s+\d{1,2}:\d{2}/;
 
-function parse_header_date_ms(value: string | undefined): number | null {
-  const trimmed = (value ?? "").trim();
+function parse_header_date_ms(value: string): number | null {
+  const trimmed = value.trim();
 
   if (!RFC2822_DATE_SHAPE.test(trimmed)) return null;
   const parsed = Date.parse(trimmed);
@@ -589,30 +587,14 @@ export function local_input_from_envelope(
     normalize_envelope_from(envelope.from_email);
   const from = from_entry?.email?.trim() ?? "";
 
-  const headers = new Map<string, string>();
-
-  if (Array.isArray(envelope.raw_headers)) {
-    for (const header of envelope.raw_headers as Array<{
-      name?: unknown;
-      value?: unknown;
-    }>) {
-      const name = envelope_string(header?.name).toLowerCase();
-
-      if (name && !headers.has(name)) {
-        headers.set(name, envelope_string(header?.value));
-      }
-    }
-  }
-
-  const reply_to_raw = headers.get("reply-to") ?? "";
-  const reply_to = reply_to_raw.trim()
-    ? reply_to_raw
-        .split(",")
-        .map((s) => s.trim())
-        .filter((s) => s.length > 0)
-    : from
-      ? [from]
-      : [];
+  const raw_headers: HeaderEntry[] = Array.isArray(envelope.raw_headers)
+    ? envelope.raw_headers.map((header) => [
+        envelope_string(header?.name),
+        envelope_string(header?.value),
+      ])
+    : [];
+  const headers = collect_header_values(raw_headers);
+  const reply_to = collect_reply_to(raw_headers, from);
 
   const has_attachment = item.has_attachments ?? false;
   const attachments = envelope_attachments(
@@ -639,7 +621,7 @@ export function local_input_from_envelope(
     total_size: item.size_bytes ?? 0,
     spam_score: typeof item.spam_score === "number" ? item.spam_score : null,
     date_received_ms:
-      parse_header_date_ms(headers.get("date")) ??
+      parse_header_date_ms(header_first(headers, "date")) ??
       parse_timestamp_ms(item.message_ts),
     dkim_result: parse_auth_result(item.dkim_result),
     spf_result: parse_auth_result(item.spf_result),

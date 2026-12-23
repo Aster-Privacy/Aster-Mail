@@ -59,6 +59,7 @@ vi.mock("./ratchet_conversation", () => ({
 }));
 
 vi.mock("./ratchet_state_store", () => ({
+  load_archived_ratchet_states: vi.fn(async () => []),
   save_ratchet_state: vi.fn(async () => undefined),
   load_ratchet_state: vi.fn(
     async (id: string) =>

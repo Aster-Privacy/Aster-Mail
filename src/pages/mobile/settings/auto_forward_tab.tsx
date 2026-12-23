@@ -21,10 +21,8 @@
 import { useState, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
 import { PlusIcon } from "@heroicons/react/16/solid";
-import {
-  TrashIcon,
-  ArrowTopRightOnSquareIcon,
-} from "@heroicons/react/24/solid";
+import { TrashIcon, ArrowUturnRightIcon } from "@heroicons/react/24/solid";
+import { Badge, Switch } from "@aster/ui";
 
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { use_i18n } from "@/lib/i18n/context";
@@ -33,23 +31,25 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { held_of } from "@/services/guard/held_outcome";
 import {
   list_forwarding_rules,
-  create_forwarding_rule,
-  update_forwarding_rule,
   delete_forwarding_rule,
-  toggle_forwarding_rule,
   type ForwardingRuleResponse,
-  type ForwardingCondition,
   type ForwardingDestinationStatus,
 } from "@/services/api/auto_forward";
-import { ForwardingRuleBuilder } from "@/components/settings/forwarding_rule_builder";
+import {
+  ForwardingRuleBuilder,
+  type ForwardingRuleDraft,
+} from "@/components/settings/forwarding_rule_builder";
+import { ForwardingRuleSummary } from "@/components/settings/forwarding_rule_summary";
+import { use_forwarding_rule_save } from "@/components/settings/hooks/use_forwarding_rule_save";
+import { use_forwarding_rule_switch } from "@/components/settings/hooks/use_forwarding_rule_switch";
+import { stored_scope } from "@/lib/mail_rules/forwarding_filter";
 import {
   awaiting_code_addresses,
-  forwarding_rule_state,
-  removed_forwarding_destinations,
   send_error_key,
   use_forwarding_destination_confirm,
   type DestinationUpdate,
 } from "@/components/settings/forwarding_destination_confirm";
+import { ForwardingStateBadge } from "@/components/settings/forwarding_state_badge";
 import { ignore_error } from "@/lib/ignore_error";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 
@@ -64,6 +64,14 @@ export function AutoForwardTab() {
     useState<ForwardingRuleResponse | null>(null);
   const [is_saving_rule, set_is_saving_rule] = useState(false);
   const [is_deleting_rule, set_is_deleting_rule] = useState(false);
+  const save_rule = use_forwarding_rule_save();
+  const {
+    switch_rule,
+    request_started,
+    show_list,
+    with_current_switch,
+    rules_deleted,
+  } = use_forwarding_rule_switch(set_rules);
   const [confirm_delete_rule, set_confirm_delete_rule] =
     useState<ForwardingRuleResponse | null>(null);
 
@@ -166,13 +174,15 @@ export function AutoForwardTab() {
     let cancelled = false;
 
     async function load_rules() {
+      const started = request_started();
+
       set_rules_loading(true);
       try {
         const result = await list_forwarding_rules();
 
         if (cancelled) return;
         if (result.data) {
-          set_rules(result.data);
+          show_list(result.data, started);
           set_rules_load_failed(false);
         } else {
           set_rules_load_failed(true);
@@ -192,45 +202,7 @@ export function AutoForwardTab() {
     return () => {
       cancelled = true;
     };
-  }, [rules_reload_token]);
-
-  const handle_toggle_rule = useCallback(
-    async (rule: ForwardingRuleResponse) => {
-      const new_enabled = !rule.is_enabled;
-
-      set_rules((prev) =>
-        prev.map((r) =>
-          r.id === rule.id ? { ...r, is_enabled: new_enabled } : r,
-        ),
-      );
-      try {
-        const result = await toggle_forwarding_rule(rule.id, new_enabled);
-
-        if (held_of(result)) {
-          set_rules((prev) =>
-            prev.map((r) =>
-              r.id === rule.id ? { ...r, is_enabled: !new_enabled } : r,
-            ),
-          );
-        } else if (result.error) {
-          set_rules((prev) =>
-            prev.map((r) =>
-              r.id === rule.id ? { ...r, is_enabled: !new_enabled } : r,
-            ),
-          );
-          show_toast(t("common.failed_to_update_rule"), "error");
-        }
-      } catch {
-        set_rules((prev) =>
-          prev.map((r) =>
-            r.id === rule.id ? { ...r, is_enabled: !new_enabled } : r,
-          ),
-        );
-        show_toast(t("common.failed_to_update_rule"), "error");
-      }
-    },
-    [t],
-  );
+  }, [rules_reload_token, request_started, show_list]);
 
   const handle_delete_rule = useCallback(
     async (rule: ForwardingRuleResponse) => {
@@ -242,6 +214,7 @@ export function AutoForwardTab() {
           return;
         }
         if (result.data?.success) {
+          rules_deleted([rule.id]);
           set_rules((prev) => prev.filter((r) => r.id !== rule.id));
           show_toast(
             t("settings.removed_forwarding_rule", { name: rule.name }),
@@ -256,94 +229,49 @@ export function AutoForwardTab() {
         set_is_deleting_rule(false);
       }
     },
-    [t],
+    [rules_deleted, t],
   );
 
-  const handle_save_rule = useCallback(
-    async (
-      name: string,
-      forward_to: string[],
-      conditions: ForwardingCondition[],
-      keep_copy: boolean,
-    ) => {
-      set_is_saving_rule(true);
-      try {
-        if (editing_rule) {
-          const result = await update_forwarding_rule(
-            editing_rule.id,
-            name,
-            forward_to,
-            conditions,
-            keep_copy,
-            undefined,
-            undefined,
-            removed_forwarding_destinations(
-              editing_rule.forward_to,
-              forward_to,
+  const close_builder = () => {
+    set_show_rule_builder(false);
+    set_editing_rule(null);
+  };
+
+  const handle_save_rule = async (draft: ForwardingRuleDraft) => {
+    set_is_saving_rule(true);
+    try {
+      const started = request_started();
+      const outcome = await save_rule(editing_rule, draft);
+
+      if (outcome.kind === "failed") {
+        const current = outcome.rule;
+
+        if (current) {
+          set_rules((prev) =>
+            prev.map((r) =>
+              r.id === current.id ? with_current_switch(current, started) : r,
             ),
           );
-
-          if (held_of(result)) {
-            set_show_rule_builder(false);
-            set_editing_rule(null);
-          } else if (result.data) {
-            set_rules((prev) =>
-              prev.map((r) => (r.id === editing_rule.id ? result.data! : r)),
-            );
-            notify_saved(result.data, false);
-            set_show_rule_builder(false);
-            set_editing_rule(null);
-          } else {
-            show_toast(
-              result.error || t("common.something_went_wrong_try_again"),
-              "error",
-            );
-          }
-        } else {
-          const result = await create_forwarding_rule(
-            name,
-            forward_to,
-            conditions,
-            keep_copy,
-          );
-
-          if (held_of(result)) {
-            set_show_rule_builder(false);
-            set_editing_rule(null);
-          } else if (result.data) {
-            set_rules((prev) => [result.data!, ...prev]);
-            notify_saved(result.data, true);
-            set_show_rule_builder(false);
-            set_editing_rule(null);
-          } else {
-            show_toast(
-              result.error || t("common.something_went_wrong_try_again"),
-              "error",
-            );
-          }
         }
-      } finally {
-        set_is_saving_rule(false);
-      }
-    },
-    [editing_rule, notify_saved, t],
-  );
+        show_toast(outcome.message, "error");
 
-  const get_condition_summary = useCallback(
-    (conditions: ForwardingCondition[]): string => {
-      if (
-        conditions.length === 0 ||
-        conditions.some((c) => c.field === "all")
-      ) {
-        return t("settings.all_emails_filter");
+        return;
       }
+      if (outcome.kind === "saved") {
+        const saved = with_current_switch(outcome.rule, started);
 
-      return conditions
-        .map((c) => `${c.field} ${c.operator.replace("_", " ")} "${c.value}"`)
-        .join(" & ");
-    },
-    [t],
-  );
+        set_rules((prev) =>
+          editing_rule
+            ? prev.map((r) => (r.id === saved.id ? saved : r))
+            : [saved, ...prev],
+        );
+        notify_saved(saved, !editing_rule);
+      }
+      close_builder();
+    } finally {
+      set_is_saving_rule(false);
+    }
+  };
 
   const format_rule_date = useCallback((date_string: string) => {
     return new Date(date_string).toLocaleDateString(app_locale(), {
@@ -389,7 +317,7 @@ export function AutoForwardTab() {
         </div>
       ) : rules.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 px-8 pt-12">
-          <ArrowTopRightOnSquareIcon className="h-16 w-16 text-[var(--mobile-text-muted)] opacity-40" />
+          <ArrowUturnRightIcon className="h-16 w-16 rtl:-scale-x-100 text-[var(--mobile-text-muted)] opacity-40" />
           <p className="text-center text-[14px] text-[var(--mobile-text-muted)]">
             {t("settings.no_forwarding_rules")}
           </p>
@@ -405,103 +333,84 @@ export function AutoForwardTab() {
               className="rounded-2xl bg-[var(--mobile-bg-card)] overflow-hidden"
             >
               <div className="px-4 py-3 flex items-center gap-3">
-                <ArrowTopRightOnSquareIcon className="w-4.5 h-4.5 shrink-0 text-[var(--mobile-text-muted)]" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <p className="max-w-full shrink-0 truncate text-[15px] font-medium text-[var(--mobile-text-primary)]">
-                      {rule.name}
-                    </p>
-                    {forwarding_rule_state(rule) !== "pending" && (
-                      <span
-                        className="text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0"
-                        style={{
-                          backgroundColor: rule.is_enabled
-                            ? "rgba(34, 197, 94, 0.15)"
-                            : "rgba(245, 158, 11, 0.15)",
-                          color: rule.is_enabled
-                            ? "rgb(34, 197, 94)"
-                            : "rgb(245, 158, 11)",
-                        }}
+                <div className="flex min-w-0 flex-1 items-start gap-2">
+                  <ArrowUturnRightIcon
+                    aria-hidden="true"
+                    className={`mt-1 w-4 h-4 shrink-0 rtl:-scale-x-100 text-[var(--mobile-text-secondary)] ${rule.is_enabled ? "" : "opacity-60"}`}
+                    data-testid="forwarding_rule_icon"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <p
+                        className={`max-w-full shrink-0 truncate text-[15px] font-medium ${rule.is_enabled ? "text-[var(--mobile-text-primary)]" : "text-[var(--mobile-text-muted)]"}`}
                       >
-                        {rule.is_enabled
-                          ? t("common.active")
-                          : t("common.paused")}
-                      </span>
-                    )}
-                    {rule.keep_copy && (
-                      <span
-                        className="text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0"
-                        style={{
-                          backgroundColor:
-                            "color-mix(in srgb, var(--accent-color) 15%, transparent)",
-                          color: "var(--accent-color)",
-                        }}
-                      >
-                        {t("settings.keeps_copy")}
-                      </span>
-                    )}
+                        {rule.name}
+                      </p>
+                      <ForwardingStateBadge rule={rule} />
+                      {pending_destinations(rule).length > 0 && (
+                        <Badge className="flex-shrink-0" color="amber">
+                          {t("settings.forwarding_pending_verification")}
+                        </Badge>
+                      )}
+                      {rule.keep_copy && (
+                        <Badge className="flex-shrink-0" color="gray">
+                          {t("settings.keeps_copy")}
+                        </Badge>
+                      )}
+                    </div>
+                    <ForwardingRuleSummary
+                      className="text-[12px] text-txt-secondary mt-0.5"
+                      rule={rule}
+                    />
                     {pending_destinations(rule).length > 0 && (
-                      <span
-                        className="text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0"
-                        style={{
-                          backgroundColor: "rgba(245, 158, 11, 0.15)",
-                          color: "rgb(245, 158, 11)",
-                        }}
-                      >
-                        {t("settings.forwarding_pending_verification")}
-                      </span>
+                      <div className="mt-1">
+                        {awaiting_code_addresses(rule.destinations).length >
+                          0 && (
+                          <p className="text-[11px] text-txt-secondary">
+                            {t("settings.forwarding_awaiting_verification", {
+                              addresses: awaiting_code_addresses(
+                                rule.destinations,
+                              ).join(", "),
+                            })}
+                          </p>
+                        )}
+                        {pending_destinations(rule).map((destination) => (
+                          <MobilePendingDestination
+                            key={destination.address}
+                            destination={destination}
+                            rule_id={rule.id}
+                            on_changed={(update) =>
+                              apply_destination_update(
+                                rule.id,
+                                destination.address,
+                                update,
+                              )
+                            }
+                          />
+                        ))}
+                      </div>
+                    )}
+                    {rule.forwarded_count > 0 && (
+                      <p className="text-[11px] text-txt-secondary mt-0.5">
+                        {t("mail.forwarded_count", {
+                          count: rule.forwarded_count,
+                        })}
+                        {rule.last_forwarded_at &&
+                          ` · ${format_rule_date(rule.last_forwarded_at)}`}
+                      </p>
                     )}
                   </div>
-                  {rule.conditions_readable === false ? (
-                    <p className="text-[12px] text-[var(--mobile-text-muted)] mt-0.5">
-                      {t("settings.forwarding_conditions_unreadable")}
-                    </p>
-                  ) : (
-                    <p className="text-[12px] text-[var(--mobile-text-muted)] truncate mt-0.5">
-                      {get_condition_summary(rule.conditions)} →{" "}
-                      {rule.forward_to.join(", ")}
-                    </p>
-                  )}
-                  {pending_destinations(rule).length > 0 && (
-                    <div className="mt-1">
-                      {awaiting_code_addresses(rule.destinations).length >
-                        0 && (
-                        <p className="text-[11px] text-[var(--mobile-text-muted)]">
-                          {t("settings.forwarding_awaiting_verification", {
-                            addresses: awaiting_code_addresses(
-                              rule.destinations,
-                            ).join(", "),
-                          })}
-                        </p>
-                      )}
-                      {pending_destinations(rule).map((destination) => (
-                        <MobilePendingDestination
-                          key={destination.address}
-                          destination={destination}
-                          rule_id={rule.id}
-                          on_changed={(update) =>
-                            apply_destination_update(
-                              rule.id,
-                              destination.address,
-                              update,
-                            )
-                          }
-                        />
-                      ))}
-                    </div>
-                  )}
-                  {rule.forwarded_count > 0 && (
-                    <p className="text-[11px] text-[var(--mobile-text-muted)] mt-0.5">
-                      {t("mail.forwarded_count", {
-                        count: rule.forwarded_count,
-                      })}
-                      {rule.last_forwarded_at &&
-                        ` · ${format_rule_date(rule.last_forwarded_at)}`}
-                    </p>
-                  )}
                 </div>
+                <Switch
+                  aria-label={t("mail_rules.toggle_rule_named", {
+                    name: rule.name,
+                  })}
+                  checked={rule.is_enabled}
+                  size="md"
+                  onCheckedChange={(checked) => void switch_rule(rule, checked)}
+                />
               </div>
-              <div className="px-4 py-2.5 border-t border-[var(--mobile-border)] flex gap-2">
+              <div className="px-4 pb-3 flex gap-2">
                 <button
                   className="flex-1 rounded-xl py-2 text-[13px] font-medium text-[var(--mobile-text-secondary)] bg-[var(--mobile-bg-card-hover)]"
                   type="button"
@@ -513,14 +422,7 @@ export function AutoForwardTab() {
                   {t("common.edit")}
                 </button>
                 <button
-                  className="flex-1 rounded-xl py-2 text-[13px] font-medium text-[var(--mobile-text-secondary)] bg-[var(--mobile-bg-card-hover)]"
-                  type="button"
-                  onClick={() => handle_toggle_rule(rule)}
-                >
-                  {rule.is_enabled ? t("common.disable") : t("common.enable")}
-                </button>
-                <button
-                  aria-label={t("common.delete")}
+                  aria-label={t("common.remove")}
                   className="rounded-xl px-3 py-2 text-[13px] font-medium text-[var(--mobile-danger)] bg-[var(--mobile-bg-card-hover)] disabled:opacity-50"
                   disabled={is_deleting_rule}
                   type="button"
@@ -537,10 +439,7 @@ export function AutoForwardTab() {
       {show_rule_builder && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center aster_scrim"
-          onClick={() => {
-            set_show_rule_builder(false);
-            set_editing_rule(null);
-          }}
+          onClick={close_builder}
         >
           <motion.div
             animate={{ y: 0 }}
@@ -558,22 +457,21 @@ export function AutoForwardTab() {
             </h3>
             <ForwardingRuleBuilder
               key={editing_rule?.id ?? "new"}
-              initial_conditions={editing_rule?.conditions}
               initial_forward_to={editing_rule?.forward_to}
               initial_keep_copy={editing_rule?.keep_copy}
               initial_name={editing_rule?.name}
+              initial_scope={
+                editing_rule ? stored_scope(editing_rule) : undefined
+              }
               is_saving={is_saving_rule}
-              on_cancel={() => {
-                set_show_rule_builder(false);
-                set_editing_rule(null);
-              }}
+              on_cancel={close_builder}
               on_save={handle_save_rule}
             />
           </motion.div>
         </div>
       )}
       <ConfirmationModal
-        confirm_text={t("common.delete")}
+        confirm_text={t("common.remove")}
         is_open={confirm_delete_rule !== null}
         message={t("settings.delete_forwarding_rule_message")}
         on_cancel={() => set_confirm_delete_rule(null)}
@@ -620,13 +518,13 @@ function MobilePendingDestination({
           {t(error_key, { address: destination.address })}
         </p>
       )}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <input
           aria-label={t("settings.forwarding_enter_code", {
             address: destination.address,
           })}
           autoComplete="one-time-code"
-          className="w-28 min-w-0 rounded-lg px-2.5 py-1.5 text-[13px] bg-[var(--mobile-bg-card-hover)] text-[var(--mobile-text-primary)] outline-none"
+          className="w-36 min-w-0 rounded-lg px-2.5 py-1.5 text-[13px] bg-[var(--mobile-bg-card-hover)] text-[var(--mobile-text-primary)] outline-none"
           inputMode="numeric"
           placeholder={t("settings.forwarding_code_placeholder")}
           value={state.code}

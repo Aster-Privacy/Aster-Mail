@@ -38,6 +38,7 @@ import {
   type UpdateRuleRequest,
 } from "@/services/api/mail_rules";
 import { emit_refresh_requested } from "@/hooks/mail_events";
+import { RuleSwitchHistory } from "@/lib/mail_rules/rule_switch_history";
 import { held_of } from "@/services/guard/held_outcome";
 
 interface MailRulesState {
@@ -158,6 +159,7 @@ export function reset_mail_rules_store(): void {
   last_save_error = null;
   last_save_server_message = null;
   pending_switches.clear();
+  switch_history = new RuleSwitchHistory();
   set_state({
     rules: [],
     loading: false,
@@ -179,16 +181,22 @@ const RULE_FROM_SCRIPT = "RULE_FROM_SCRIPT";
 
 const pending_switches = new Map<string, PendingSwitch>();
 
-function with_pending_switches(rules: Rule[]): Rule[] {
-  if (pending_switches.size === 0) return rules;
+let switch_history = new RuleSwitchHistory();
 
-  return rules.map((rule) => {
-    const pending = pending_switches.get(rule.id);
+function with_current_switch(rule: Rule, started: number): Rule {
+  const enabled =
+    pending_switches.get(rule.id)?.desired ??
+    switch_history.position(rule.id, rule.enabled, started);
 
-    if (!pending) return rule;
+  return enabled === rule.enabled ? rule : { ...rule, enabled };
+}
 
-    return { ...rule, enabled: pending.desired };
-  });
+function current_rules(reply: Rule[], started: number): Rule[] {
+  if (!switch_history.accept_list(started)) return state.rules;
+
+  return [...reply]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((rule) => with_current_switch(rule, started));
 }
 
 function show_enabled(id: string, enabled: boolean): void {
@@ -199,7 +207,7 @@ function show_enabled(id: string, enabled: boolean): void {
   });
 }
 
-function restore_rule(previous: Rule[], id: string): void {
+function restore_rule(previous: Rule[], id: string, started: number): void {
   const index = previous.findIndex((rule) => rule.id === id);
 
   if (index < 0) return;
@@ -207,20 +215,21 @@ function restore_rule(previous: Rule[], id: string): void {
   const after = new Set(previous.slice(index + 1).map((rule) => rule.id));
   const position = rules.findIndex((rule) => after.has(rule.id));
 
-  rules.splice(position < 0 ? rules.length : position, 0, previous[index]);
-  set_state({ rules: with_pending_switches(rules) });
+  rules.splice(
+    position < 0 ? rules.length : position,
+    0,
+    with_current_switch(previous[index], started),
+  );
+  set_state({ rules });
 }
 
 async function reload_quietly(generation: number): Promise<void> {
+  const started = switch_history.request_started();
   const response = await list_rules({ skip_cache: true });
 
   if (generation !== store_generation || !response.data) return;
 
-  set_state({
-    rules: with_pending_switches(
-      [...response.data.rules].sort((a, b) => a.sort_order - b.sort_order),
-    ),
-  });
+  set_state({ rules: current_rules(response.data.rules, started) });
 }
 
 function is_offline(): boolean {
@@ -280,6 +289,7 @@ export async function set_rule_enabled(
 
     outcome = "saved";
     pending.confirmed = saved.enabled;
+    switch_history.switch_saved(id, saved.enabled);
     set_state({
       rules: state.rules.map((entry) =>
         entry.id === id
@@ -312,17 +322,14 @@ export async function load_rules(): Promise<void> {
   const generation = store_generation;
 
   set_state({ loading: true, error: null });
+  const started = switch_history.request_started();
   const response = await list_rules();
 
   if (generation !== store_generation) return;
 
   if (response.data) {
-    const sorted = [...response.data.rules].sort(
-      (a, b) => a.sort_order - b.sort_order,
-    );
-
     set_state({
-      rules: with_pending_switches(sorted),
+      rules: current_rules(response.data.rules, started),
       loading: false,
       loaded: true,
     });
@@ -428,28 +435,34 @@ export async function update_rule(
   set_state({ rules: optimistic });
 
   const generation = store_generation;
+  const started = switch_history.request_started();
   const response = await api_update_rule(id, patch);
 
   if (generation !== store_generation) return null;
 
   if (held_of(response)) {
     last_save_held = true;
-    restore_rule(previous, id);
+    restore_rule(previous, id, started);
 
     return null;
   }
 
   if (response.data) {
-    const next = state.rules.map((r) => (r.id === id ? response.data! : r));
+    const current = with_current_switch(response.data, started);
 
-    set_state({ rules: next });
+    if (!pending_switches.has(id)) {
+      switch_history.switch_saved(id, current.enabled);
+    }
+    set_state({
+      rules: state.rules.map((r) => (r.id === id ? current : r)),
+    });
 
-    return response.data;
+    return current;
   }
 
   last_save_error = response.error ?? null;
   last_save_server_message = server_message_from(response.body);
-  restore_rule(previous, id);
+  restore_rule(previous, id, started);
   set_state({ error: response.error || "Failed to update rule" });
 
   return null;
@@ -463,19 +476,20 @@ export async function delete_rule(id: string): Promise<boolean> {
   stop_run_poll(id);
 
   const generation = store_generation;
+  const started = switch_history.request_started();
   const response = await api_delete_rule(id);
 
   if (generation !== store_generation) return !response.error;
 
   if (held_of(response)) {
     last_save_held = true;
-    restore_rule(previous, id);
+    restore_rule(previous, id, started);
 
     return false;
   }
 
   if (response.error) {
-    restore_rule(previous, id);
+    restore_rule(previous, id, started);
     set_state({ error: response.error });
 
     return false;

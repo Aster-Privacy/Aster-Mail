@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { MatchMode } from "./mail_rules";
+
 import { api_client, type ApiResponse } from "./client";
 
 import { user_facing_error } from "@/utils/user_facing_error";
@@ -31,6 +33,29 @@ export interface ForwardingCondition {
   field: ForwardingField;
   operator: ForwardingOperator;
   value: string;
+}
+
+export interface ForwardingFilterPayload {
+  match_mode: MatchMode;
+  conditions: unknown[];
+}
+
+export type ForwardingScopePayload =
+  { forward_all: true } | { filter: ForwardingFilterPayload };
+
+export interface CreateForwardingRuleInput {
+  name: string;
+  forward_to: string[];
+  scope: ForwardingScopePayload;
+  keep_copy: boolean;
+}
+
+export interface UpdateForwardingRuleInput {
+  name?: string;
+  forward_to?: string[];
+  scope?: ForwardingScopePayload;
+  keep_copy?: boolean;
+  removed_destinations?: string[];
 }
 
 export interface ForwardingDestinationStatus {
@@ -51,6 +76,8 @@ export interface ForwardingRuleResponse {
   keep_copy: boolean;
   conditions: ForwardingCondition[];
   conditions_readable?: boolean;
+  filter?: ForwardingFilterPayload | null;
+  forward_all?: boolean;
   forwarded_count: number;
   last_forwarded_at: string | null;
   created_at: string;
@@ -69,12 +96,13 @@ export interface ForwardingRulesListResponse {
   total: number;
 }
 
-export async function list_forwarding_rules(): Promise<
-  ApiResponse<ForwardingRuleResponse[]>
-> {
+export async function list_forwarding_rules(
+  options: { skip_cache?: boolean } = {},
+): Promise<ApiResponse<ForwardingRuleResponse[]>> {
   try {
     const response = await api_client.get<ForwardingRulesListResponse>(
       "/mail/v1/auto_forward",
+      { skip_cache: options.skip_cache },
     );
 
     if (response.error) {
@@ -92,22 +120,22 @@ export async function list_forwarding_rules(): Promise<
   }
 }
 
+function normalize_addresses(addresses: string[]): string[] {
+  return addresses.map((address) => address.toLowerCase().trim());
+}
+
 export async function create_forwarding_rule(
-  name: string,
-  forward_to: string[],
-  conditions: ForwardingCondition[],
-  keep_copy: boolean = true,
-  priority: number = 0,
+  input: CreateForwardingRuleInput,
 ): Promise<ApiResponse<ForwardingRuleResponse>> {
   try {
     const response = await api_client.post<ForwardingRuleResponse>(
       "/mail/v1/auto_forward",
       {
-        name,
-        forward_to: forward_to.map((e) => e.toLowerCase().trim()),
-        conditions,
-        keep_copy,
-        priority,
+        name: input.name,
+        forward_to: normalize_addresses(input.forward_to),
+        keep_copy: input.keep_copy,
+        priority: 0,
+        ...input.scope,
       },
     );
 
@@ -124,26 +152,18 @@ export async function create_forwarding_rule(
 
 export async function update_forwarding_rule(
   id: string,
-  name?: string,
-  forward_to?: string[],
-  conditions?: ForwardingCondition[],
-  keep_copy?: boolean,
-  priority?: number,
-  is_enabled?: boolean,
-  removed_destinations?: string[],
+  input: UpdateForwardingRuleInput,
 ): Promise<ApiResponse<ForwardingRuleResponse>> {
   try {
     const body: Record<string, unknown> = { id };
 
-    if (name !== undefined) body.name = name;
-    if (forward_to !== undefined)
-      body.forward_to = forward_to.map((e) => e.toLowerCase().trim());
-    if (conditions !== undefined) body.conditions = conditions;
-    if (keep_copy !== undefined) body.keep_copy = keep_copy;
-    if (priority !== undefined) body.priority = priority;
-    if (is_enabled !== undefined) body.is_enabled = is_enabled;
-    if (removed_destinations !== undefined)
-      body.removed_destinations = removed_destinations;
+    if (input.name !== undefined) body.name = input.name;
+    if (input.forward_to !== undefined)
+      body.forward_to = normalize_addresses(input.forward_to);
+    if (input.keep_copy !== undefined) body.keep_copy = input.keep_copy;
+    if (input.removed_destinations !== undefined)
+      body.removed_destinations = input.removed_destinations;
+    if (input.scope !== undefined) Object.assign(body, input.scope);
 
     const response = await api_client.put<ForwardingRuleResponse>(
       "/mail/v1/auto_forward/update",

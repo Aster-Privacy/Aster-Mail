@@ -30,6 +30,10 @@ const store = vi.hoisted(() => ({
 
 const reorder_mock = vi.hoisted(() => vi.fn(async (_ids: string[]) => true));
 
+const script_state = vi.hoisted(() => ({
+  value: { status: "unavailable" } as unknown,
+}));
+
 vi.mock("@/stores/mail_rules_store", () => ({
   use_mail_rules_store: () => store.state,
   load_rules: vi.fn(async () => undefined),
@@ -58,6 +62,10 @@ vi.mock("@/hooks/use_plan_limits", () => ({
     },
     is_loading: false,
   }),
+}));
+
+vi.mock("@/hooks/use_rule_script", () => ({
+  use_rule_script: () => ({ state: script_state.value }),
 }));
 
 vi.mock("@/hooks/use_folders", () => ({
@@ -215,5 +223,45 @@ describe("MailRulesSection drag to reorder", () => {
     await flush();
 
     expect(reorder_mock).not.toHaveBeenCalled();
+  });
+
+  it("moves the rules of a script together", async () => {
+    script_state.value = {
+      status: "ready",
+      script: { enabled: true, text: null, revision: "r" },
+    };
+    store.state = {
+      ...store.state,
+      rules: [
+        { ...make_rule("s1"), from_script: true },
+        { ...make_rule("s2"), from_script: true },
+        make_rule("a"),
+      ],
+    };
+    act(() => {
+      root.render(<MailRulesSection key="script" />);
+    });
+    const cards = rule_cards();
+
+    expect(cards).toHaveLength(2);
+    fire(cards[1], "dragstart");
+    fire(cards[0], "dragover");
+    fire(cards[0], "drop");
+    await flush();
+    expect(reorder_mock).toHaveBeenCalledWith(["a", "s1", "s2"]);
+    script_state.value = { status: "unavailable" };
+  });
+
+  it("shows one entry for a first script and none on an older server", () => {
+    const find = () =>
+      container.querySelectorAll('[data-rule-id="rule_script"]');
+
+    expect(find()).toHaveLength(0);
+    script_state.value = { status: "ready", script: null };
+    act(() => {
+      root.render(<MailRulesSection key="empty" />);
+    });
+    expect(find()).toHaveLength(1);
+    script_state.value = { status: "unavailable" };
   });
 });
