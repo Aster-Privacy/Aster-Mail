@@ -157,7 +157,7 @@ const notify_listeners_soon = (): void => {
 
 const mark_item_changed = (mail_item_id: string): void => {
   version += 1;
-  item_versions.set(mail_item_id, (item_versions.get(mail_item_id) ?? 0) + 1);
+  item_versions.set(mail_item_id, version);
   notify_listeners_soon();
 };
 

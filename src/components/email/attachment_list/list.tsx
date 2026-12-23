@@ -65,6 +65,7 @@ import { is_unverified_attachment } from "@/services/crypto/unverified_attachmen
 import { without_pgp_mime_placeholders } from "@/lib/pgp_mime_placeholders";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
 import {
+  attachment_preview_slot,
   fetch_attachment_bytes,
   get_cached_preview_url,
   set_cached_preview_url,
@@ -258,7 +259,10 @@ function ServerAttachmentList({
       await Promise.all(
         infos.map(async (info) => {
           if (!is_previewable_image(info.content_type)) return;
-          if (get_cached_preview_url(info.id)) return;
+
+          const slot = attachment_preview_slot(info);
+
+          if (get_cached_preview_url(slot)) return;
           if (!info.encrypted_data) return;
 
           try {
@@ -277,10 +281,7 @@ function ServerAttachmentList({
               meta.data_version,
             );
             const blob = build_previewable_image_blob(data, info.content_type);
-            const url = set_cached_preview_url(
-              info.id,
-              URL.createObjectURL(blob),
-            );
+            const url = set_cached_preview_url(slot, URL.createObjectURL(blob));
 
             if (is_cancelled()) return;
 
@@ -309,7 +310,7 @@ function ServerAttachmentList({
         (a) =>
           is_previewable_pdf(a.content_type, a.filename) &&
           !a.preview_url &&
-          !get_cached_preview_url(a.id) &&
+          !get_cached_preview_url(attachment_preview_slot(a)) &&
           a.encrypted_data &&
           !pdf_attempted_ref.current.has(a.id),
       );
@@ -332,6 +333,8 @@ function ServerAttachmentList({
 
       for (const att of pdf_atts) {
         if (is_cancelled()) return;
+
+        const slot = attachment_preview_slot(att);
 
         pdf_attempted_ref.current.add(att.id);
 
@@ -382,7 +385,7 @@ function ServerAttachmentList({
             return;
           }
 
-          const url = set_cached_preview_url(att.id, raw_url);
+          const url = set_cached_preview_url(slot, raw_url);
 
           set_attachments((prev) =>
             prev.map((a) => (a.id === att.id ? { ...a, preview_url: url } : a)),
@@ -465,6 +468,8 @@ function ServerAttachmentList({
 
       if (!row) return null;
 
+      const slot = attachment_preview_slot(row);
+
       try {
         const meta = await decrypt_attachment_meta(
           row.encrypted_meta,
@@ -484,7 +489,7 @@ function ServerAttachmentList({
           data_nonce,
           encrypted_meta: row.encrypted_meta,
           meta_nonce: row.meta_nonce,
-          preview_url: get_cached_preview_url(row.id),
+          preview_url: get_cached_preview_url(slot),
           content_id: meta.content_id,
         };
       } catch (error) {
@@ -504,7 +509,7 @@ function ServerAttachmentList({
           data_nonce,
           encrypted_meta: row.encrypted_meta,
           meta_nonce: row.meta_nonce,
-          preview_url: get_cached_preview_url(row.id),
+          preview_url: get_cached_preview_url(slot),
         };
       }
     }
@@ -818,6 +823,7 @@ function ServerAttachmentList({
       } else if (is_previewable_image(att.content_type)) {
         ensure_attachment_bytes(att)
           .then(async (hydrated) => {
+            const slot = attachment_preview_slot(hydrated);
             const meta = await decrypt_attachment_meta(
               hydrated.encrypted_meta,
               hydrated.meta_nonce,
@@ -836,10 +842,7 @@ function ServerAttachmentList({
               data,
               hydrated.content_type,
             );
-            const url = set_cached_preview_url(
-              att.id,
-              URL.createObjectURL(blob),
-            );
+            const url = set_cached_preview_url(slot, URL.createObjectURL(blob));
 
             set_attachments((prev) =>
               prev.map((a) =>
