@@ -81,6 +81,39 @@ export function local_received_chains(state: RatchetState): ReceivedChain[] {
   );
 }
 
+export function seen_chains(state: RatchetState): ReceivedChain[] {
+  const from_skipped = (state.skipped_message_keys ?? []).reduce<
+    ReceivedChain[]
+  >(
+    (chains, key) =>
+      record_received_chain(chains, key.dh_public, key.message_number + 1),
+    [],
+  );
+
+  return local_received_chains(state).reduce(
+    (chains, chain) =>
+      record_received_chain(chains, chain.dh_public, chain.next),
+    from_skipped,
+  );
+}
+
+function is_same_session(a: RatchetState, b: RatchetState): boolean {
+  const created = created_at_or_zero(a);
+
+  return created !== 0 && created === created_at_or_zero(b);
+}
+
+export function shares_session_sender(
+  a: RatchetState,
+  b: RatchetState,
+): boolean {
+  if (a.remote_identity_key && b.remote_identity_key) {
+    return a.remote_identity_key === b.remote_identity_key;
+  }
+
+  return is_same_session(a, b);
+}
+
 function receive_floors(state: RatchetState): Map<string, number> {
   const floors = new Map<string, number>();
 
@@ -283,6 +316,8 @@ export function merge_ratchet_states(
 
   if (!same_epoch(local.state, remote.state)) {
     const winner = pick_winner(local.state, remote.state, remote_versioned);
+    const loser = winner === local.state ? remote.state : local.state;
+    const same_sender = shares_session_sender(local.state, remote.state);
     const keep_local_skipped = !remote_versioned && winner === local.state;
     const header_bound =
       local.state.header_bound || remote.state.header_bound || undefined;
@@ -293,8 +328,7 @@ export function merge_ratchet_states(
         ...winner,
         remote_identity_key:
           winner.remote_identity_key ||
-          local.state.remote_identity_key ||
-          remote.state.remote_identity_key,
+          (same_sender ? loser.remote_identity_key : undefined),
         header_bound,
         key_committed:
           local.state.key_committed || remote.state.key_committed || undefined,
@@ -305,8 +339,12 @@ export function merge_ratchet_states(
         ),
         skipped_message_keys: keep_local_skipped
           ? merge_skipped_keys(local_skipped, [])
-          : merged_skipped,
-        received_chains: local_received_chains(local.state),
+          : same_sender
+            ? merged_skipped
+            : merge_skipped_keys(winner.skipped_message_keys ?? [], []),
+        received_chains: same_sender
+          ? local_received_chains(local.state)
+          : seen_chains(local.state),
         dirty_since_sync: true,
         updated_at: Math.max(local.state.updated_at, remote.state.updated_at),
       },

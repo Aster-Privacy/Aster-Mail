@@ -38,7 +38,11 @@ async function curve_point(): Promise<string> {
   return btoa(String.fromCharCode(...raw));
 }
 
-function snapshot(remote: string | null, skipped: string[]): SerializedState {
+function snapshot(
+  remote: string | null,
+  skipped: string[],
+  received: string[] = [],
+): SerializedState {
   return {
     conversation_id: "c",
     state: {
@@ -48,6 +52,7 @@ function snapshot(remote: string | null, skipped: string[]): SerializedState {
         message_number: 0,
         message_key: "",
       })),
+      received_chains: received.map((dh_public) => ({ dh_public, next: 1 })),
     },
   } as unknown as SerializedState;
 }
@@ -67,6 +72,17 @@ describe("session already on the chain of a ratchet key", () => {
     expect(
       session_already_on_chain(
         snapshot(await curve_point(), [point]),
+        other_point_form(point)!,
+      ),
+    ).toBe(true);
+  });
+
+  it("finds a ratchet key of a chain that was already received", async () => {
+    const point = await curve_point();
+
+    expect(
+      session_already_on_chain(
+        snapshot(await curve_point(), [], [point]),
         other_point_form(point)!,
       ),
     ).toBe(true);

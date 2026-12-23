@@ -295,6 +295,67 @@ describe("ratchet state merge", () => {
     expect(merged.state.updated_at).toBe(9_000);
   });
 
+  function diverged(
+    local: Record<string, unknown>,
+    remote: Record<string, unknown>,
+  ) {
+    return merge_ratchet_states(
+      make_state({
+        skipped_message_keys: [skipped("dh-a", 1, 10)],
+        epoch: 1,
+        ...local,
+      }),
+      make_state({
+        dh_keypair: { public_key: "other-dh-pub", secret_key: "other-dh-sec" },
+        root_key: "root-key-epoch-2",
+        skipped_message_keys: [skipped("dh-b", 1, 20)],
+        epoch: 2,
+        ...remote,
+      }),
+    ).state;
+  }
+
+  it.each([
+    ["two senders", { remote_identity_key: "a" }, { remote_identity_key: "b" }],
+    [
+      "an unknown sender and a later session",
+      {},
+      { remote_identity_key: "b", created_at: 2_000 },
+    ],
+  ])(
+    "keeps only the kept session's skipped keys for %s",
+    (_, local, remote) => {
+      const merged = diverged(local, remote);
+
+      expect(merged.skipped_message_keys.map((key) => key.dh_public)).toEqual([
+        "dh-b",
+      ]);
+      expect(merged.received_chains).toContainEqual({
+        dh_public: "dh-a",
+        next: 2,
+      });
+    },
+  );
+
+  it("keeps the skipped keys of both sessions of one sender", () => {
+    const merged = diverged(
+      { remote_identity_key: "a" },
+      { remote_identity_key: "a", created_at: 2_000 },
+    );
+
+    expect(merged.skipped_message_keys).toHaveLength(2);
+  });
+
+  it("does not name a sender for the kept session from another session", () => {
+    expect(
+      diverged({ remote_identity_key: "a" }, { created_at: 2_000 })
+        .remote_identity_key,
+    ).toBeUndefined();
+    expect(diverged({ remote_identity_key: "a" }, {}).remote_identity_key).toBe(
+      "a",
+    );
+  });
+
   it("keeps the higher epoch even when the other side was written later", () => {
     const local = make_state({
       root_key: "root-key-epoch-3",
