@@ -73,6 +73,7 @@ import { PinIcon } from "@/components/common/icons";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { OfficialBadge } from "@/components/email/official_badge";
 import { BadgeChip } from "@/components/ui/badge_chip";
+import { ErrorBoundary } from "@/components/ui/error_boundary";
 import { use_peer_profile } from "@/hooks/use_peer_profile";
 import { use_contact_photo } from "@/hooks/use_contact_photo";
 import {
@@ -1038,13 +1039,14 @@ export const InboxEmailListItem = memo(
                   data-testid="attachment-chips-container"
                 >
                   {listed_attachments.slice(0, 3).map((att) => (
-                    <AttachmentChip
-                      key={att.id}
-                      content_type={att.content_type}
-                      filename={att.filename}
-                      muted={email.is_read}
-                      type_label={att.type_label}
-                    />
+                    <ErrorBoundary key={att.id} fallback={null} reset_key={att}>
+                      <AttachmentChip
+                        content_type={att.content_type}
+                        filename={att.filename}
+                        muted={email.is_read}
+                        type_label={att.type_label}
+                      />
+                    </ErrorBoundary>
                   ))}
                   {listed_attachments.length > 3 && (
                     <span className="text-xs text-txt-muted">
