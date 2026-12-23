@@ -9901,7 +9901,7 @@ export const en: Translations = {
     alias_directories_info:
       "Choose a keyword, and mail sent to anything.keyword@{{domain}} creates a new alias automatically, without opening the app. Use it to sign up for services without making up a new address each time.",
     alias_directories_description:
-      "Create a directory, then use any address ending in its directory key. Aster automatically creates an alias when that address receives its first email.",
+      "Create a directory, then use any address like anything.key@{{domain}}. Aster automatically creates an alias when that address receives its first email.",
     alias_directories_empty: "No directories yet.",
     alias_directory_key_label: "Directory key",
     alias_directory_key_placeholder: "shopping",
