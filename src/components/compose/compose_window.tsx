@@ -33,6 +33,7 @@ import {
   WINDOW_WIDTH,
   WINDOW_WIDTH_MINIMIZED,
 } from "@/components/compose/compose_shell_mode";
+import { compose_fade } from "@/components/compose/compose_motion";
 import { CloseIcon } from "@/components/common/icons";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { ReplyFromMismatchModal } from "@/components/modals/reply_from_mismatch_modal";
@@ -104,6 +105,7 @@ export function ComposeWindow({
   initial_subject,
 }: ComposeWindowProps) {
   const reduce_motion = use_should_reduce_motion();
+  const fade = compose_fade(reduce_motion);
   const { t } = use_i18n();
   const attach_dropped_mail = use_mail_drop_attach();
   const { preferences } = use_preferences();
@@ -345,9 +347,9 @@ export function ComposeWindow({
             key="compose-backdrop"
             animate={{ opacity: 1 }}
             className="fixed inset-0 z-40 aster_scrim"
-            exit={{ opacity: 0 }}
-            initial={reduce_motion ? false : { opacity: 0 }}
-            transition={{ duration: reduce_motion ? 0 : 0.2 }}
+            exit={fade.exit}
+            initial={fade.initial}
+            transition={fade.transition}
             onClick={() => set_is_expanded(false)}
           />
         )}
