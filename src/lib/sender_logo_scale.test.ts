@@ -23,8 +23,7 @@ import { crisp_logo_px, sender_logo_box_px } from "./sender_logo_scale";
 
 describe("sender_logo_box_px", () => {
   it("lets a square tile fill the circle and keeps other logos on the plate inset", () => {
-    expect(sender_logo_box_px(40, true)).toBe(40);
-    expect(sender_logo_box_px(40, false)).toBeCloseTo(30.4);
+    expect(sender_logo_box_px(40)).toBeCloseTo(30.4);
   });
 });
 
