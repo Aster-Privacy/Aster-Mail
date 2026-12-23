@@ -35,6 +35,7 @@ vi.mock("@/services/api/client", () => ({
 }));
 
 vi.mock("./ratchet_state_store", () => ({
+  load_archived_ratchet_states: vi.fn(async () => []),
   save_ratchet_state: vi.fn(),
   load_ratchet_state: vi.fn(),
   list_ratchet_conversations: vi.fn(),

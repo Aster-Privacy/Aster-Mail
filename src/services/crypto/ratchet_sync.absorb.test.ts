@@ -45,6 +45,7 @@ vi.mock("./double_ratchet", () => ({
 }));
 
 vi.mock("./ratchet_state_store", () => ({
+  load_archived_ratchet_states: vi.fn(async () => []),
   save_ratchet_state: vi.fn(),
   load_ratchet_state: vi.fn(),
   list_ratchet_conversations: vi.fn(),
@@ -79,7 +80,11 @@ import {
   type RatchetSyncKey,
 } from "./ratchet_sync";
 import { DoubleRatchet } from "./double_ratchet";
-import { save_ratchet_state } from "./ratchet_state_store";
+import {
+  load_archived_ratchet_states,
+  save_ratchet_state,
+} from "./ratchet_state_store";
+import { RatchetArchiveUnavailableError } from "./ratchet_merge_archive";
 import {
   ratchet_state_sync_aad,
   split_ratchet_state_payload,
@@ -253,6 +258,33 @@ describe("ratchet sync never overwrites a server state it has not absorbed", () 
     );
 
     await expect(sync_ratchet_to_server(ratchet, key)).rejects.toThrow();
+    expect(mock_put).not.toHaveBeenCalled();
+    expect(mock_post).not.toHaveBeenCalled();
+    expect(ratchet.adopt_state).not.toHaveBeenCalled();
+  });
+
+  it("writes nothing when the earlier sessions cannot be read", async () => {
+    const key = await account_key(1);
+    const current = await seal(key, {
+      state: { root_key: "server" },
+      conversation_id: "conv-archive",
+    });
+    const ratchet = adoptable_ratchet("conv-archive");
+
+    mock_get.mockResolvedValueOnce(
+      state_response(
+        "conv-archive",
+        current.encrypted_state,
+        current.state_nonce,
+      ),
+    );
+    vi.mocked(load_archived_ratchet_states).mockRejectedValueOnce(
+      new Error("storage unavailable"),
+    );
+
+    await expect(sync_ratchet_to_server(ratchet, key)).rejects.toBeInstanceOf(
+      RatchetArchiveUnavailableError,
+    );
     expect(mock_put).not.toHaveBeenCalled();
     expect(mock_post).not.toHaveBeenCalled();
     expect(ratchet.adopt_state).not.toHaveBeenCalled();

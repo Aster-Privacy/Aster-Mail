@@ -59,7 +59,11 @@ vi.mock("@/services/account_manager", () => ({
 
 import { DoubleRatchet, generate_keypair } from "./double_ratchet";
 import { archive_session_left_by_merge } from "./ratchet_merge_archive";
-import { archived_session_supersedes } from "./ratchet_state_merge";
+import {
+  archived_session_supersedes,
+  merge_ratchet_states,
+  seen_chains,
+} from "./ratchet_state_merge";
 import {
   archive_ratchet_state,
   load_archived_ratchet_states,
@@ -221,5 +225,57 @@ describe("the session a merge leaves behind", () => {
     expect(
       archived_session_supersedes(await opened!.session.serialize(), active),
     ).toBe(false);
+  });
+
+  async function replace_session() {
+    const earlier = await receive_out_of_order("identity-a");
+    const next = await open_session("identity-b");
+
+    await next.receiver.decrypt(await next.sender.encrypt("restarted"));
+
+    const server = with_epoch(earlier.state, 7);
+    const opened = await next.receiver.serialize();
+    const current = {
+      ...opened,
+      state: { ...opened.state, received_chains: seen_chains(server.state) },
+    };
+
+    await archive_ratchet_state(server);
+
+    return { delayed: earlier.delayed, server, current };
+  }
+
+  async function absorb(local: SerializedState, server: SerializedState) {
+    const archived = await archive_session_left_by_merge(local, server, true);
+
+    return merge_ratchet_states(local, server, true, archived);
+  }
+
+  it("opens delayed mail after the server copy of a replaced session wins", async () => {
+    const { delayed, server, current } = await replace_session();
+    const merged = await absorb(current, server);
+
+    expect(await DoubleRatchet.deserialize(merged).decrypt(delayed)).toBe(
+      "delayed",
+    );
+
+    await archive_ratchet_state(merged);
+
+    expect((await open_archived(delayed))?.plaintext).toBe("delayed");
+  });
+
+  it("keeps a used key closed after the server copy of a replaced session wins", async () => {
+    const { delayed, server, current } = await replace_session();
+    const opened = await open_archived(delayed);
+
+    expect(opened?.plaintext).toBe("delayed");
+    await archive_ratchet_state(await opened!.session.serialize());
+
+    const merged = await absorb(current, server);
+
+    expect(merged.state.skipped_message_keys).toEqual([]);
+    await expect(
+      DoubleRatchet.deserialize(merged).decrypt(delayed),
+    ).rejects.toThrow();
   });
 });

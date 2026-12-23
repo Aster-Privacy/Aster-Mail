@@ -205,10 +205,14 @@ export async function adopt_server_state_before_send(
 
     const local = await ratchet.serialize();
 
-    await archive_session_left_by_merge(local, server.state, server.versioned);
+    const archived = await archive_session_left_by_merge(
+      local,
+      server.state,
+      server.versioned,
+    );
 
     ratchet.adopt_state(
-      merge_ratchet_states(local, server.state, server.versioned),
+      merge_ratchet_states(local, server.state, server.versioned, archived),
     );
   } catch (error) {
     if (error instanceof RatchetLookupUnavailableError) throw error;

@@ -231,7 +231,18 @@ import {
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
 import { derive_conversation_id } from "@/services/crypto/ratchet_conversation";
-import { load_ratchet_state } from "@/services/crypto/ratchet_state_store";
+import {
+  load_archived_ratchet_states,
+  load_ratchet_state,
+  save_ratchet_state,
+} from "@/services/crypto/ratchet_state_store";
+import { DoubleRatchet } from "@/services/crypto/double_ratchet";
+import {
+  derive_ratchet_sync_key,
+  reset_ratchet_sync_memory,
+  sync_ratchet_to_server,
+} from "@/services/crypto/ratchet_sync";
+import { api_client } from "@/services/api/client";
 import { flush_bootstrap_replay } from "@/services/crypto/bootstrap_replay_sync";
 import { RecipientKeyUntrustedError } from "@/services/crypto/ratchet_types";
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
@@ -852,6 +863,8 @@ describe("bootstrap message for an established session", () => {
     clear_local_ratchet_states();
     const restarted = await send("restarted", next_vault);
 
+    const restarted_store = snapshot();
+
     restore(receiver_store);
     expect(await receive(prompt, receiver_vault, "m-prompt")).toBe("prompt");
     expect((await stored_session()).state.skipped_message_keys).toHaveLength(1);
@@ -865,7 +878,7 @@ describe("bootstrap message for an established session", () => {
       "restarted",
     );
 
-    return { receiver_vault, next_vault, late };
+    return { receiver_vault, next_vault, late, restarted_store };
   }
 
   it("leaves the skipped keys of the earlier identity with its own session", async () => {
@@ -882,6 +895,53 @@ describe("bootstrap message for an established session", () => {
     expect((await stored_session()).state.remote_identity_key).toBe(
       next_vault.ratchet_identity_public,
     );
+  });
+
+  it("opens delayed mail after the server copy of the earlier session returns", async () => {
+    const { receiver_vault, next_vault, late, restarted_store } =
+      await receive_out_of_order(true);
+    const conversation_id = await derive_conversation_id(RECIPIENT, SENDER);
+    const receiver_store = snapshot();
+
+    restore(restarted_store);
+    const following = await send("following", next_vault);
+
+    restore(receiver_store);
+    h.vault = receiver_vault;
+
+    const [earlier] = await load_archived_ratchet_states(conversation_id);
+    const server_copy = await earlier.serialize();
+    const sync_key = await derive_ratchet_sync_key(
+      new Uint8Array(32).fill(5),
+      "user-1",
+    );
+
+    server_copy.state.epoch = 7;
+    await sync_ratchet_to_server(
+      DoubleRatchet.deserialize(server_copy),
+      sync_key,
+    );
+
+    const uploaded = vi.mocked(api_client.post).mock.calls.at(-1)![1] as {
+      encrypted_state: string;
+      state_nonce: string;
+    };
+
+    reset_ratchet_sync_memory();
+    vi.mocked(api_client.get).mockResolvedValueOnce({
+      data: { ...uploaded, state_version: 1 },
+    } as never);
+
+    const current = (await load_ratchet_state(conversation_id))!;
+
+    await sync_ratchet_to_server(current, sync_key);
+    await save_ratchet_state(current);
+    expect((await stored_session()).state.epoch).toBe(7);
+
+    expect(await receive(following, receiver_vault, "m-following")).toBe(
+      "following",
+    );
+    expect(await receive(late, receiver_vault, "m-late")).toBe("late");
   });
 
   it("never verifies a message of the earlier identity under the new one", async () => {

@@ -188,6 +188,20 @@ function is_archive_expired(entry: ArchivedRatchetState, now: number): boolean {
   );
 }
 
+function trim_archive(entries: ArchivedRatchetState[]): ArchivedRatchetState[] {
+  const kept = [...entries];
+
+  while (kept.length > MAX_ARCHIVED_RATCHET_STATES) {
+    const spent = kept
+      .slice(0, -1)
+      .findIndex((entry) => !entry.state.skipped_message_keys?.length);
+
+    kept.splice(Math.max(spent, 0), 1);
+  }
+
+  return kept;
+}
+
 function stamp_and_prune(
   stored: ArchivedRatchetState[],
   now: number,
@@ -211,7 +225,7 @@ function stamp_and_prune(
   }
 
   if (kept.length > MAX_ARCHIVED_RATCHET_STATES) {
-    return { kept: kept.slice(-MAX_ARCHIVED_RATCHET_STATES), changed: true };
+    return { kept: trim_archive(kept), changed: true };
   }
 
   return { kept, changed };
@@ -320,14 +334,14 @@ export async function archive_ratchet_state(
           ? merge_ratchet_states(previous, state)
           : state;
 
-      return [
+      return trim_archive([
         ...live.filter((entry) => !same_archived_session(entry, state)),
         {
           state: archived.state,
           conversation_id: state.conversation_id,
           archived_at: previous?.archived_at ?? now,
         },
-      ].slice(-MAX_ARCHIVED_RATCHET_STATES);
+      ]);
     },
     storage_key,
   );

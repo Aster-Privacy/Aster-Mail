@@ -857,6 +857,42 @@ describe("session binding across merges", () => {
   });
 });
 
+describe("session protections across merges", () => {
+  const protected_session = make_state({
+    remote_identity_key: "a",
+    header_bound: true,
+    key_committed: true,
+  });
+
+  it("does not move protections onto the session of another sender", () => {
+    const other = make_state({
+      remote_identity_key: "b",
+      root_key: "root-key-other",
+      dh_remote_public: "remote-dh-pub-other",
+      epoch: 1,
+    });
+    const merged = merge_ratchet_states(protected_session, other).state;
+
+    expect(merged.root_key).toBe("root-key-other");
+    expect(merged.header_bound).toBeUndefined();
+    expect(merged.key_committed).toBeUndefined();
+  });
+
+  it("keeps protections when the same sender steps forward", () => {
+    const stepped = make_state({
+      remote_identity_key: "a",
+      root_key: "root-key-epoch-2",
+      dh_remote_public: "remote-dh-pub-2",
+      epoch: 1,
+    });
+    const merged = merge_ratchet_states(protected_session, stepped).state;
+
+    expect(merged.root_key).toBe("root-key-epoch-2");
+    expect(merged.header_bound).toBe(true);
+    expect(merged.key_committed).toBe(true);
+  });
+});
+
 describe("session binding checks", () => {
   it("does not take a malformed binding from the other copy", () => {
     const local = make_state();

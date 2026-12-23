@@ -127,20 +127,39 @@ function receive_floors(state: RatchetState): Map<string, number> {
   return floors;
 }
 
+interface ReceiveProgress {
+  holds: (key: SkippedMessageKey) => boolean;
+  is_pending: (key: SkippedMessageKey) => boolean;
+}
+
+function receive_progress(state: RatchetState): ReceiveProgress {
+  const floors = receive_floors(state);
+  const held = new Set((state.skipped_message_keys ?? []).map(skipped_key_id));
+  const holds = (key: SkippedMessageKey) => held.has(skipped_key_id(key));
+
+  return {
+    holds,
+    is_pending: (key) =>
+      key.message_number >= (floors.get(key.dh_public) ?? 0) || holds(key),
+  };
+}
+
 function remote_keys_still_pending(
   local: RatchetState,
   remote: RatchetState,
+  archived: RatchetState[],
 ): SkippedMessageKey[] {
-  const remote_keys = remote.skipped_message_keys ?? [];
-  const floors = receive_floors(local);
-  const local_ids = new Set(
-    (local.skipped_message_keys ?? []).map(skipped_key_id),
-  );
+  const current = receive_progress(local);
+  const earlier = shares_session_sender(local, remote)
+    ? []
+    : archived
+        .filter((state) => shares_session_sender(state, remote))
+        .map(receive_progress);
 
-  return remote_keys.filter(
+  return (remote.skipped_message_keys ?? []).filter(
     (key) =>
-      key.message_number >= (floors.get(key.dh_public) ?? 0) ||
-      local_ids.has(skipped_key_id(key)),
+      earlier.every((session) => session.is_pending(key)) &&
+      (current.is_pending(key) || earlier.some((session) => session.holds(key))),
   );
 }
 
@@ -303,6 +322,7 @@ export function session_dropped_by_merge(
   local: SerializedState,
   remote: SerializedState,
   remote_versioned = true,
+  archived: RatchetState[] = [],
 ): SerializedState | null {
   if (!remote_versioned) return null;
   if (local.conversation_id !== remote.conversation_id) return null;
@@ -322,6 +342,7 @@ export function session_dropped_by_merge(
       skipped_message_keys: remote_keys_still_pending(
         local.state,
         remote.state,
+        archived,
       ),
     },
   };
@@ -331,13 +352,18 @@ export function merge_ratchet_states(
   local: SerializedState,
   remote: SerializedState,
   remote_versioned = true,
+  archived: RatchetState[] = [],
 ): SerializedState {
   if (local.conversation_id !== remote.conversation_id) {
     throw new Error("Ratchet state conversation mismatch");
   }
 
   const local_skipped = local.state.skipped_message_keys ?? [];
-  const pending_skipped = remote_keys_still_pending(local.state, remote.state);
+  const pending_skipped = remote_keys_still_pending(
+    local.state,
+    remote.state,
+    archived,
+  );
   const merged_skipped = merge_skipped_keys(local_skipped, pending_skipped);
 
   if (!same_epoch(local.state, remote.state)) {
@@ -345,19 +371,18 @@ export function merge_ratchet_states(
     const loser = winner === local.state ? remote.state : local.state;
     const same_sender = shares_session_sender(local.state, remote.state);
     const keep_local_skipped = !remote_versioned && winner === local.state;
-    const header_bound =
-      local.state.header_bound || remote.state.header_bound || undefined;
+    const inherited = same_sender ? loser : undefined;
 
     return {
       conversation_id: local.conversation_id,
       state: {
         ...winner,
         remote_identity_key:
-          winner.remote_identity_key ||
-          (same_sender ? loser.remote_identity_key : undefined),
-        header_bound,
+          winner.remote_identity_key || inherited?.remote_identity_key,
+        header_bound:
+          winner.header_bound || inherited?.header_bound || undefined,
         key_committed:
-          local.state.key_committed || remote.state.key_committed || undefined,
+          winner.key_committed || inherited?.key_committed || undefined,
         session_binding: carried_session_binding(
           winner,
           local.state,
