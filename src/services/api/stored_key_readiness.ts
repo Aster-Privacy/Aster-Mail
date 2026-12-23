@@ -22,34 +22,63 @@ import { api_client } from "./client";
 
 const READINESS_TTL_MS = 5 * 60 * 1000;
 
-let readiness_cache: { ready: boolean; fetched_at: number } | null = null;
+interface StoredReadiness {
+  keys: boolean;
+  fields: boolean;
+}
+
+const NOT_READY: StoredReadiness = { keys: false, fields: false };
+
+let readiness_cache:
+  | (StoredReadiness & { account: string | null; fetched_at: number })
+  | null = null;
 
 export function reset_stored_key_readiness_cache(): void {
   readiness_cache = null;
 }
 
-export async function get_stored_key_readiness(): Promise<boolean> {
-  if (
-    readiness_cache &&
-    Date.now() - readiness_cache.fetched_at < READINESS_TTL_MS
-  ) {
-    return readiness_cache.ready;
-  }
+function current_account(): string | null {
+  return api_client.get_expected_user_id?.() ?? null;
+}
 
+async function load_readiness(): Promise<StoredReadiness> {
   try {
-    const response = await api_client.get<{ stored_keys_ready?: unknown }>(
-      "/crypto/v1/ratchet/stored-key-readiness",
-      { cache_ttl: 0 },
-    );
+    const account = current_account();
 
-    if (response.error || !response.data) return false;
+    if (
+      readiness_cache &&
+      readiness_cache.account === account &&
+      Date.now() - readiness_cache.fetched_at < READINESS_TTL_MS
+    ) {
+      return readiness_cache;
+    }
 
-    const ready = response.data.stored_keys_ready === true;
+    const response = await api_client.get<{
+      stored_keys_ready?: unknown;
+      stored_fields_ready?: unknown;
+    }>("/crypto/v1/ratchet/stored-key-readiness", { cache_ttl: 0 });
 
-    readiness_cache = { ready, fetched_at: Date.now() };
+    if (response.error || !response.data || account !== current_account()) {
+      return NOT_READY;
+    }
 
-    return ready;
+    readiness_cache = {
+      keys: response.data.stored_keys_ready === true,
+      fields: response.data.stored_fields_ready === true,
+      account,
+      fetched_at: Date.now(),
+    };
+
+    return readiness_cache;
   } catch {
-    return false;
+    return NOT_READY;
   }
+}
+
+export async function get_stored_key_readiness(): Promise<boolean> {
+  return (await load_readiness()).keys;
+}
+
+export async function get_stored_field_readiness(): Promise<boolean> {
+  return (await load_readiness()).fields;
 }

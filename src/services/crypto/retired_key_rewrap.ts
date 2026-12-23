@@ -42,6 +42,7 @@ import { with_vault_write_lock_bounded } from "./vault_write_lock";
 import { api_client } from "@/services/api/client";
 import { get_current_account_id } from "@/services/account_manager";
 import { retired_preferences_baseline } from "@/services/api/preferences";
+import { get_stored_field_readiness } from "@/services/api/stored_key_readiness";
 import { ignore_error } from "@/lib/ignore_error";
 
 const LOCK_NAME = "aster-retired-key-rewrap";
@@ -631,7 +632,8 @@ const rewrap_preferences: PassHandler = async (env) => {
       if (
         typeof version !== "number" ||
         requires_revision(api_client.get_expected_user_id?.() ?? null) ||
-        import.meta.env.VITE_PREFERENCE_REVISION === "true"
+        import.meta.env.VITE_PREFERENCE_REVISION === "true" ||
+        (await get_stored_field_readiness())
       )
         return false;
 

@@ -361,7 +361,7 @@ describe("report_envelope_capability_if_due", () => {
     expect(helper.posts).toHaveLength(1);
     expect(
       helper.store.get(`astermail_envelope_capability_reported_${user_id}`),
-    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|3|1|2");
+    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|3|1.1|2");
 
     await report_envelope_capability_if_due(user_id, false, helper.deps);
 
@@ -415,7 +415,7 @@ describe("report_envelope_capability_if_due", () => {
     expect(helper.posts).toHaveLength(1);
     expect(
       helper.store.get(`astermail_envelope_capability_reported_${user_id}`),
-    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|3|1|2");
+    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|3|1.1|2");
 
     await report_envelope_capability_if_due(user_id, false, helper.deps);
 
@@ -428,6 +428,19 @@ describe("report_envelope_capability_if_due", () => {
     await report_envelope_capability_if_due(user_id, false, deps);
 
     expect(posts[0].stored_key_version).toBe(1);
+  });
+
+  it("re-reports at once when the stored report predates bound stored fields", async () => {
+    const helper = make_deps();
+
+    helper.store.set(
+      `astermail_envelope_capability_reported_${user_id}`,
+      "900|fixed-fingerprint|fixed-pq-fingerprint|1|1|3|1|2",
+    );
+    await report_envelope_capability_if_due(user_id, false, helper.deps);
+    await report_envelope_capability_if_due(user_id, false, helper.deps);
+
+    expect(helper.posts).toHaveLength(1);
   });
 
   it("re-reports at once when the stored report predates stored key support", async () => {

@@ -25,6 +25,7 @@ const h = vi.hoisted(() => ({
   write_key: null as CryptoKey | null,
   stored: null as Record<string, unknown> | null,
   get_calls: 0,
+  fields_ready: false,
   put_calls: [] as Record<string, unknown>[],
   put_response: { data: { success: true } } as Record<string, unknown>,
 }));
@@ -45,6 +46,10 @@ vi.mock("./client", () => ({
   },
 }));
 
+vi.mock("./stored_key_readiness", () => ({
+  get_stored_field_readiness: async () => h.fields_ready,
+}));
+
 vi.mock("@/services/crypto/account_data_writer", () => ({
   account_data_write_key: async () => h.write_key,
   retry_after_account_key_load: <T>(attempt: () => Promise<T>) => attempt(),
@@ -57,7 +62,11 @@ import {
   derive_preferences_key_raw,
 } from "./preferences";
 
-import { open_record, seal_record } from "@/services/crypto/preference_record";
+import {
+  has_revision,
+  open_record,
+  seal_record,
+} from "@/services/crypto/preference_record";
 import { array_to_base64, base64_to_array } from "@/services/crypto/envelope";
 
 const IDENTITY_KEY = "identity-key-armored";
@@ -115,6 +124,7 @@ beforeEach(() => {
   h.account = null;
   h.write_key = write_key;
   h.stored = null;
+  h.fields_ready = false;
   h.get_calls = 0;
   h.put_calls = [];
   h.put_response = { data: { success: true } };
@@ -182,6 +192,35 @@ describe("convert_preferences_to_account_key", () => {
     expect(await convert_preferences_to_account_key(vault)).toBe("failed");
     expect(h.put_calls).toHaveLength(1);
   });
+
+  it.each([true, false])(
+    "binds an older record to its account only when every client is ready: %s",
+    async (ready) => {
+      h.account = crypto.randomUUID();
+      h.fields_ready = ready;
+      h.stored = {
+        ...(await seal(legacy_key, PLAINTEXT)),
+        preferences_version: 3,
+      };
+      h.put_response = { data: { success: true, preferences_version: 4 } };
+
+      expect(await convert_preferences_to_account_key(vault)).toBe("converted");
+
+      const bytes = base64_to_array(
+        h.put_calls[0].encrypted_preferences as string,
+      );
+
+      expect(has_revision(bytes)).toBe(ready);
+
+      const payload = await prepare_preferences_payload(
+        DEFAULT_PREFERENCES,
+        vault,
+      );
+
+      expect(has_revision(base64_to_array(payload!.encrypted))).toBe(ready);
+      expect(payload!.expected_version).toBe(4);
+    },
+  );
 
   it("does nothing without an account write key", async () => {
     h.write_key = null;

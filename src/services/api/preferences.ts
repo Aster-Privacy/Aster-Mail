@@ -25,6 +25,7 @@ import type { SkinTone } from "@/config/emoji/skin_tones";
 import type { IcsSubscription } from "@/services/calendar/subscriptions";
 
 import { api_client } from "./client";
+import { get_stored_field_readiness } from "./stored_key_readiness";
 
 import {
   get_tab_account_id,
@@ -460,10 +461,11 @@ function preference_account(): string | null {
   return api_client.get_expected_user_id?.() ?? null;
 }
 
-function revision_writes(account: string | null): boolean {
+async function revision_writes(account: string | null): Promise<boolean> {
   return (
     import.meta.env.VITE_PREFERENCE_REVISION === "true" ||
-    requires_revision(account)
+    requires_revision(account) ||
+    (!!account && (await get_stored_field_readiness()))
   );
 }
 
@@ -479,9 +481,8 @@ async function encrypt_preferences(
   vault: EncryptedVault,
   account: string | null,
   expected: number | undefined,
+  bound: boolean,
 ): Promise<{ encrypted: string; nonce: string }> {
-  const bound = revision_writes(account);
-
   if (bound && expected === undefined)
     throw new Error("Load preferences first");
   const key =
@@ -714,7 +715,7 @@ export async function convert_preferences_to_account_key(
       ))
     )
       return "failed";
-    const bind = bound || revision_writes(account);
+    const bind = bound || (await revision_writes(account));
     const next = preferences_version + 1;
     const sealed = bind
       ? await seal_record(write_key, nonce, plaintext, account, next)
@@ -1324,7 +1325,7 @@ async function save_preferences_via_http(
 
   if (
     account !== preference_account() ||
-    (revision_writes(account) &&
+    (has_revision(base64_to_array(encrypted)) &&
       response.data.preferences_version !== (expected_version ?? 0) + 1) ||
     !(await accept_preferences_snapshot(
       account,
@@ -1871,11 +1872,12 @@ export async function prepare_preferences_payload(
 } | null> {
   try {
     const account = preference_account();
+    const bound = await revision_writes(account);
     const expected_version =
       mode === "register"
         ? 0
         : (accepted_preferences_version(account) ??
-          (revision_writes(account) && may_initialize_preferences(account)
+          (bound && may_initialize_preferences(account)
             ? 0
             : undefined));
     const sealed = await encrypt_preferences(
@@ -1883,6 +1885,7 @@ export async function prepare_preferences_payload(
       vault,
       account,
       expected_version,
+      bound,
     );
 
     return account === preference_account()
